@@ -10,7 +10,9 @@ function clamp(v,a,b,d){v=+v;return isNaN(v)||v<=0?d:Math.max(a,Math.min(b,v));}
 /* โหมดหลับ: ผู้ใช้เปิดเองเมื่อไม่อยู่หน้าจอ ค่าตั้งปกติ (2000 วินาที / 600K) ไม่เปลี่ยน ใช้ค่านี้ตอนหลับเท่านั้น */
 var SLEEP={timeLimitSec:86400,allowanceK:3000,maxTimeSec:100000,maxAllowanceK:5000};
 function sleeping(){try{return localStorage.getItem('nino.sleep')==='1';}catch(e){return false;}}
-function setSleep(on){try{localStorage.setItem('nino.sleep',on?'1':'0');}catch(e){}return sleeping();}
+/* งานที่กำลังรันอยู่ใช้งบตามโหมดปัจจุบันทันที: ตื่นแล้วหดกลับเป็นงบปกติ (นับจากเวลาเริ่มงาน) */
+function applyLimitsToRun(){if(!R.t0)return;var L=limits();R.limit=L.timeLimitSec;R.allow=L.allowanceK*1000;R.reserve=Math.max(L.minReserveK*1000,Math.round(R.allow*0.08));}
+function setSleep(on){try{localStorage.setItem('nino.sleep',on?'1':'0');}catch(e){}applyLimitsToRun();return sleeping();}
 function normalLimits(){var o=jget(LK,{});return{timeLimitSec:clamp(o.timeLimitSec,300,7200,DEF.timeLimitSec),allowanceK:clamp(o.allowanceK,20,5000,DEF.allowanceK),reservePct:DEF.reservePct,minReserveSec:DEF.minReserveSec,minReserveK:DEF.minReserveK};}
 function limits(){if(sleeping())return{timeLimitSec:SLEEP.timeLimitSec,allowanceK:SLEEP.allowanceK,reservePct:DEF.reservePct,minReserveSec:DEF.minReserveSec,minReserveK:DEF.minReserveK};return normalLimits();}
 function canExtend(){return sleeping()&&remaining()>0&&balance()>0;}
