@@ -1,6 +1,6 @@
 {
  "name": "NINO",
- "version": "1.0.1",
+ "version": "1.0.0",
  "readOnly": true,
  "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
  "files": [
@@ -136,8 +136,8 @@
   },
   {
    "path": "github-agent.js",
-   "bytes": 44268,
-   "sha": "4673b92d2c7ae6f9"
+   "bytes": 44471,
+   "sha": "25a2217d53f77c7e"
   },
   {
    "path": "index.html",
@@ -896,8 +896,8 @@
   },
   {
    "path": "version.js",
-   "bytes": 613,
-   "sha": "257e0d8395438a20"
+   "bytes": 562,
+   "sha": "1dbf9ba16f360b39"
   }
  ]
 }
