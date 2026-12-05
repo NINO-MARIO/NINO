@@ -1,0 +1,65 @@
+/* กติกา branch ของ NINO (github-agent.js): gh_commit ใช้ branch nino/* ได้เท่านั้น และ gh_pr ปฏิเสธ main
+   ไม่ใช้เครือข่ายจริง: เทสต์เฉพาะเส้นทางที่ตรวจชื่อ branch ก่อนเรียก API
+   รัน: node tools/test/gh-branch.test.js */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const SRC = path.resolve(__dirname, '../../github-agent.js');
+let pass = 0, fail = 0;
+function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
+
+const store = {};
+const ctx = {
+  console,
+  setTimeout, clearTimeout,
+  Promise, JSON, Math, Date, Object, Array, String, Number, RegExp, Error,
+  encodeURIComponent, decodeURIComponent,
+  localStorage: {
+    getItem: k => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: k => { delete store[k]; },
+  },
+  window: {},
+};
+ctx.window = ctx;
+vm.createContext(ctx);
+// github-agent.js อยู่ใน IIFE: เทสต์เติมบรรทัดเปิดเผย T และ workTarget ก่อนปิด IIFE (ในสำเนาในหน่วยความจำเท่านั้น)
+const src = fs.readFileSync(SRC, 'utf8');
+const cut = src.lastIndexOf('})();');
+if (cut < 0) throw new Error('ไม่พบจุดปิด IIFE ของ github-agent.js');
+vm.runInContext(src.slice(0, cut) + 'window.__t = { T: T, workTarget: workTarget };' + src.slice(cut), ctx, { filename: 'github-agent.js' });
+const t = ctx.window.__t;
+
+// ตั้งค่า GitHub ในตัวจำลอง (ไม่ใส่ token จริง)
+const c = { owner: 'NINO-MARIO', repo: 'NINO', branch: 'main', token: 'test-only' };
+
+// 1) workTarget: ค่าว่าง = main, nino/* ผ่าน, อย่างอื่นไม่ผ่าน
+ok(t.workTarget(undefined, c).name === 'main', 'ค่าว่างคือ main');
+ok(t.workTarget({}, c).name === 'main', 'ไม่มี branch คือ main');
+ok(t.workTarget({ branch: 'nino/fix-header-1a' }, c).name === 'nino/fix-header-1a', 'nino/* ผ่าน');
+ok(t.workTarget({ branch: 'nino/a/b.c_d-1' }, c).name === 'nino/a/b.c_d-1', 'nino/* ที่มี / . _ - ผ่าน');
+ok(!!t.workTarget({ branch: 'main' }, c).error, 'main ตรง ๆ ต้องถูกปฏิเสธ');
+ok(!!t.workTarget({ branch: 'feature/x' }, c).error, 'branch ที่ไม่ขึ้นต้น nino/ ต้องถูกปฏิเสธ');
+ok(!!t.workTarget({ branch: 'nino/../main' }, c).error, 'path traversal ต้องถูกปฏิเสธ');
+ok(!!t.workTarget({ branch: 'nino/a//b' }, c).error, 'ทับซ้อนสองตัวต้องถูกปฏิเสธ');
+ok(!!t.workTarget({ branch: 'nino/a/' }, c).error, 'ลงท้ายด้วย / ต้องถูกปฏิเสธ');
+ok(!!t.workTarget({ branch: 'nino/ตัวอักษรไทย' }, c).error, 'อักขระนอกชุดต้องถูกปฏิเสธ');
+ok(!!t.workTarget({ branch: 'nino/' + 'x'.repeat(90) }, c).error, 'ชื่อยาวเกิน 80 ต้องถูกปฏิเสธ');
+
+// 2) gh_pr ต้องปฏิเสธก่อนเรียก API: branch เป็น main, ว่าง, ไม่ใช่ nino/, หรือไม่มี title
+function pr(args) { return t.T.gh_pr(args); }
+store['nino-gh-config'] = JSON.stringify(c);
+(async () => {
+  const r1 = await pr({ branch: 'main', title: 't' });
+  ok(r1.ok === false, 'gh_pr ไม่รับ main');
+  const r2 = await pr({ title: 't' });
+  ok(r2.ok === false, 'gh_pr ไม่มี branch และไม่มี workBranch ต้องปฏิเสธ');
+  const r3 = await pr({ branch: 'feature/x', title: 't' });
+  ok(r3.ok === false, 'gh_pr ไม่รับ branch นอก nino/');
+  const r4 = await pr({ branch: 'nino/x' });
+  ok(r4.ok === false && /title/.test(String(r4.error)), 'gh_pr ต้องมี title');
+
+  console.log(`gh-branch: ผ่าน ${pass} ไม่ผ่าน ${fail}`);
+  process.exit(fail ? 1 : 0);
+})();

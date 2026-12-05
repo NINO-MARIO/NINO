@@ -1,0 +1,157 @@
+'use strict';
+function handleMemoryExport() {
+    const dump = JSON.stringify({
+        facts: session.memory.facts, events: session.memory.events, summaries: session.memory.summaries, episodic: episodicStore.episodes, roleplayMemory: SPACES.roleplay.memory, skill: window.ninoAgent ? window.ninoAgent.skill.get() : '', characters: allCharacters, exportedAt: Date.now()
+    }, null, 2);
+    const url = URL.createObjectURL(new Blob([dump], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nino-memory-' + Date.now() + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function handleMemoryImport(file) {
+    if (!file)
+        return;
+    try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.facts))
+            data.facts.forEach(x => session.memory.facts.push(x));
+        if (Array.isArray(data.events))
+            data.events.forEach(x => addMemoryEvent(x.desc, x.tags, x.importance));
+        if (Array.isArray(data.summaries))
+            data.summaries.forEach(x => session.memory.summaries.push(x));
+        if (Array.isArray(data.episodic))
+            data.episodic.forEach(x => episodicStore.episodes.push(x));
+        if (session.memory.facts.length > 50)
+            session.memory.facts = session.memory.facts.slice(-50);
+        normalizeMemory();
+        renderMemoryDrawer();
+        toast('Import สำเร็จ');
+    }
+    catch (err) {
+        toast('Import ล้มเหลว: ' + (err.message || err), 'err');
+    }
+}
+
+function openSettings() {
+    const cfg = getCfg();
+    document.getElementById('cfg-provider').value = cfg.provider || 'gemini';
+    document.getElementById('cfg-api-key').value = cfg.apiKey;
+    document.getElementById('cfg-model').value = cfg.model;
+    document.getElementById('cfg-model-list').value = (cfg.modelList || []).join(', ');
+    document.getElementById('cfg-temp').value = cfg.temperature;
+    {
+        const L = window.ninoAgent ? window.ninoAgent.limits() : { timeLimitSec: 2000, allowanceK: 600 };
+        const e1 = document.getElementById('cfg-time-limit'), e2 = document.getElementById('cfg-allow-k');
+        if (e1)
+            e1.value = L.timeLimitSec;
+        if (e2)
+            e2.value = L.allowanceK;
+    }
+    document.getElementById('cfg-9arm-key').value = cfg.ninearmApiKey || '';
+    document.getElementById('cfg-9arm-base').value = cfg.ninearmBaseUrl || 'https://gateway.9arm.co/v1'; // แหล่ง: ยังไม่ได้ตรวจ
+    document.getElementById('cfg-9arm-model').value = cfg.ninearmModel || 'qwen3.8-27b-fp8';
+    document.getElementById('cfg-9arm-temp').value = cfg.ninearmTemperature != null ? cfg.ninearmTemperature : 0.7;
+    document.getElementById('cfg-claude-url').value = cfg.claudeProxyUrl || '';
+    document.getElementById('cfg-claude-token').value = cfg.claudeProxyToken || '';
+    document.getElementById('cfg-claude-model').value = cfg.claudeModel || 'claude-haiku-5-5';
+    if (claudeIsUnlocked())
+        claudeAddOption();
+    gpLoadFields();
+    if (claudeIsUnlocked())
+        gpAddOption();
+    {
+        const e1 = document.getElementById('cfg-rp-length'), e2 = document.getElementById('cfg-vision-mode'), e3 = document.getElementById('cfg-img-ttl');
+        if (e1)
+            e1.value = cfg.rpLength || 'xlong';
+        if (e2)
+            e2.value = cfg.visionMode || 'auto';
+        if (e3)
+            e3.value = String(cfg.imgTtlMin != null ? cfg.imgTtlMin : 30);
+    }
+    toggleProviderFields(cfg.provider || 'gemini');
+    const st = document.getElementById('ninearm-status');
+    if (st) {
+        st.textContent = '—';
+        st.style.color = '#A79BB3';
+    }
+    document.getElementById('settings-modal').classList.remove('hidden');
+}
+
+function toggleProviderFields(provider) {
+    const g = document.getElementById('cfg-gemini-fields');
+    const n = document.getElementById('cfg-9arm-fields');
+    const c = document.getElementById('cfg-claude-fields');
+    if (c)
+        c.style.display = provider === 'claude' ? '' : 'none';
+    gpToggle(provider);
+    if (g)
+        g.style.display = provider === 'gemini' ? '' : 'none';
+    if (n)
+        n.style.display = provider === '9arm' ? '' : 'none';
+}
+
+function saveSettings() {
+    const cfg = getCfg();
+    cfg.provider = document.getElementById('cfg-provider').value || 'gemini';
+    cfg.apiKey = document.getElementById('cfg-api-key').value.trim();
+    cfg.model = document.getElementById('cfg-model').value.trim() || DEFAULT_CFG.model;
+    cfg.modelList = document.getElementById('cfg-model-list').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!cfg.modelList.length)
+        cfg.modelList = [cfg.model];
+    cfg.temperature = parseFloat(document.getElementById('cfg-temp').value) || 0.7;
+    if (window.ninoAgent) {
+        const e1 = document.getElementById('cfg-time-limit'), e2 = document.getElementById('cfg-allow-k');
+        window.ninoAgent.setLimits({ timeLimitSec: e1 ? e1.value : null, allowanceK: e2 ? e2.value : null });
+    }
+    cfg.ninearmApiKey = document.getElementById('cfg-9arm-key').value.trim();
+    cfg.ninearmBaseUrl = document.getElementById('cfg-9arm-base').value.trim() || 'https://gateway.9arm.co/v1'; // แหล่ง: ยังไม่ได้ตรวจ
+    cfg.ninearmModel = document.getElementById('cfg-9arm-model').value.trim() || 'qwen3.8-27b-fp8';
+    cfg.ninearmTemperature = parseFloat(document.getElementById('cfg-9arm-temp').value);
+    if (isNaN(cfg.ninearmTemperature))
+        cfg.ninearmTemperature = 0.7;
+    cfg.gpUrl = (document.getElementById('cfg-gp-url').value || '').trim();
+    cfg.gpToken = (document.getElementById('cfg-gp-token').value || '').trim();
+    cfg.gpModel = (document.getElementById('cfg-gp-model').value || '').trim();
+    cfg.claudeProxyUrl = (document.getElementById('cfg-claude-url').value || '').trim();
+    cfg.claudeProxyToken = (document.getElementById('cfg-claude-token').value || '').trim();
+    cfg.claudeModel = (document.getElementById('cfg-claude-model').value || '').trim() || 'claude-haiku-5-5';
+    {
+        const e1 = document.getElementById('cfg-rp-length'), e2 = document.getElementById('cfg-vision-mode'), e3 = document.getElementById('cfg-img-ttl');
+        if (e1)
+            cfg.rpLength = e1.value || 'xlong';
+        if (e2)
+            cfg.visionMode = e2.value || 'auto';
+        if (e3)
+            cfg.imgTtlMin = parseInt(e3.value, 10) >= 0 ? parseInt(e3.value, 10) : 30;
+    }
+    setCfg(cfg);
+    session.contextManager = new ContextManager(cfg.maxTokens, cfg.model);
+    updateModelBadge(activeModelName(cfg));
+    document.getElementById('settings-modal').classList.add('hidden');
+    toast('บันทึกแล้ว');
+    const hasKey = providerHasKey(cfg);
+    if (hasKey)
+        setTimeout(() => {
+            healthCheck();
+            ensureModelPool();
+        }, 200);
+}
+
+function bind(id, ev, fn) {
+    const el = document.getElementById(id);
+    if (el)
+        el.addEventListener(ev, fn);
+}
+
+function claudeAddOption() {
+    const sel = document.getElementById('cfg-provider');
+    if (!sel || sel.querySelector('option[value="claude"]'))
+        return;
+    const o = document.createElement('option');
+    o.value = 'claude';
+    o.textContent = 'Claude (ผ่าน proxy)';
+    sel.appendChild(o);
+}
