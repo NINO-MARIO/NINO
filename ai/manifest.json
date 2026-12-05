@@ -1,6 +1,6 @@
 {
  "name": "NINO",
- "version": "1.0.0",
+ "version": "1.0.1",
  "readOnly": true,
  "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
  "files": [
@@ -351,8 +351,8 @@
   },
   {
    "path": "js/loop-guard.js",
-   "bytes": 6420,
-   "sha": "4c3f2e1abe5cc799"
+   "bytes": 6865,
+   "sha": "74cc971c4efd3619"
   },
   {
    "path": "js/memory.js",
@@ -421,13 +421,13 @@
   },
   {
    "path": "js/orchestrator-core.js",
-   "bytes": 25437,
-   "sha": "1a1aff18db9bbe84"
+   "bytes": 25435,
+   "sha": "7df63a9df017796e"
   },
   {
    "path": "js/orchestrator-tools.js",
-   "bytes": 25604,
-   "sha": "c5f69cdd064edf8a"
+   "bytes": 25601,
+   "sha": "8e1e5b235aa75f8b"
   },
   {
    "path": "js/ota.js",
@@ -446,8 +446,8 @@
   },
   {
    "path": "js/research.js",
-   "bytes": 13628,
-   "sha": "7af945475dd92c95"
+   "bytes": 13718,
+   "sha": "ad2ea7c330d8f642"
   },
   {
    "path": "js/roleplay.js",
@@ -821,8 +821,8 @@
   },
   {
    "path": "nino-agent.js",
-   "bytes": 15564,
-   "sha": "56fd610005dc3316"
+   "bytes": 15855,
+   "sha": "146393c0af798e7e"
   },
   {
    "path": "nino-home.js",
@@ -896,8 +896,8 @@
   },
   {
    "path": "version.js",
-   "bytes": 562,
-   "sha": "1dbf9ba16f360b39"
+   "bytes": 613,
+   "sha": "257e0d8395438a20"
   }
  ]
 }
