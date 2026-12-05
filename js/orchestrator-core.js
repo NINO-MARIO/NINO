@@ -1,6 +1,7 @@
 'use strict';
 const ORCH_MAX_STEPS = 120;
 const ORCH_MAX_RETRIES = 8;
+const ORCH_MAX_PHASES_SLEEP = 60; // โหมดหลับ: จำนวนเฟสสูงสุดต่องาน (เฟสละ ORCH_MAX_STEPS ขั้น)
 const ORCH_BACKOFF = [500, 1500, 3000, 5000, 8000, 12000, 18000, 25000];
 const waitMs = ms => new Promise(r => setTimeout(r, ms));
 

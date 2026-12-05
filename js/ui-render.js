@@ -371,12 +371,14 @@ function renderQuickChips() {
     const isRoleplay = currentCharacter.mode === 'roleplay';
     let chips;
     if (isRoleplay) {
-        chips = ['*มองไปรอบๆ อย่างระวัง*', 'เดินเข้าไปใกล้', '"เป็นใครกัน?"', '*ถอนหายใจ*', FS_CHIP];
+        chips = ['เดินเข้าไปใกล้', '"เป็นใครกัน?"', '*ถอนหายใจ*', FS_CHIP];
     }
     else {
         chips = session.seedStep === 0 ? ['Todo App (Tailwind)', 'เครื่องคิดเลข', 'Pomodoro Timer', 'เกม OX + AI'] : [FS_CHIP, 'อธิบายการทำงานของโค้ด', 'รีวิวโค้ด', 'ปรับ Layout'];
     }
     ;
+    if (isRoleplay)
+        renderSleepChip();
     chips.concat(window.ninoAgent ? window.ninoAgent.chips(isRoleplay ? 'roleplay' : 'code') : []).forEach(t0 => {
         if (t0 === FS_CHIP) {
             if (window.ninoNative) renderFsChip();
@@ -393,6 +395,28 @@ function renderQuickChips() {
         });
         quickReplyContainer.appendChild(btn);
     });
+}
+
+/* ปุ่มนอนหลับ: ไม่ส่งข้อความ แค่สลับโหมดหลับของเอเจนต์ (เก็บใน localStorage nino.sleep) */
+function renderSleepChip() {
+    const btn = document.createElement('button');
+    btn.id = 'nino-sleep-chip';
+    btn.className = 'btn-tactile px-2.5 py-1 rounded-full bg-[#272030] hover:bg-[#3A3145] border border-[#3A3145] text-[#F28AB2] text-[11px] font-mono-code whitespace-nowrap flex-shrink-0';
+    const sleeping = () => !!(window.ninoAgent && window.ninoAgent.sleeping && window.ninoAgent.sleeping());
+    const paint = () => {
+        const on = sleeping();
+        btn.innerHTML = on
+            ? '<span style="position:relative;display:inline-block;line-height:1.2;padding-top:.55em;font-size:12px">˘ ˘<span style="position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.5em;line-height:1;white-space:nowrap;letter-spacing:.06em">z ᶻ</span></span>'
+            : 'นอนหลับ';
+        btn.title = on ? 'กดเพื่อตื่น' : 'เปิดโหมดหลับ: ให้เอเจนต์ทำงานต่อเนื่องได้นานขึ้นเมื่อคุณไม่อยู่';
+    };
+    paint();
+    btn.addEventListener('click', () => {
+        if (!window.ninoAgent || !window.ninoAgent.setSleep) return;
+        window.ninoAgent.setSleep(!sleeping());
+        paint();
+    });
+    quickReplyContainer.appendChild(btn);
 }
 
 function renderMemorySearchBar() {

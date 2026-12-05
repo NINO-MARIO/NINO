@@ -214,7 +214,17 @@ async function orchestratorRun(userText) {
     const LLM_CALL_CAP = 400;
     const history = orchestratorState.history;
     let output = { reply: '', action: 'explain', filename: '', code: '', reasoning: '', done: false };
-    for (let step = 1; step <= ORCH_MAX_STEPS; step++) {
+    let stepCap = ORCH_MAX_STEPS, phaseNo = 1;
+    for (let step = 1;; step++) {
+        if (step > stepCap) {
+            const _A = window.ninoAgent;
+            if (!(_A && _A.canExtend && _A.canExtend()) || phaseNo >= ORCH_MAX_PHASES_SLEEP)
+                break;
+            phaseNo++;
+            stepCap += ORCH_MAX_STEPS;
+            if (_A.journal && _A.journal.note)
+                try { _A.journal.note('เฟสต่อเนื่องอัตโนมัติ #' + phaseNo + ' (โหมดหลับ)'); } catch (e) { }
+        }
         if (_activeStreamController && _activeStreamController.signal.aborted) {
             output = { reply: 'ยกเลิกแล้ว', action: 'ask', done: true, reasoning: 'aborted' };
             break;
@@ -425,7 +435,7 @@ ${formatAgentHistory(history)}`;
         };
         break;
     }
-    if (orchestratorState.step >= ORCH_MAX_STEPS && !orchestratorState.done)
+    if (orchestratorState.step >= stepCap && !orchestratorState.done)
         output = { reply: 'ถึงขีดจำกัดขั้นตอน', action: 'explain', filename: '', code: '', reasoning: 'max steps', done: true };
     orchestratorState.paused = !!output.paused;
     if (window.ninoGH)
