@@ -1,0 +1,6 @@
+อ่านก่อน
+
+โฟลเดอร์นี้เก็บ workflow ของ NINO
+- unpack-zip.yml: แตก NINO.zip ที่หน้าแรกของรีโป (กดรันเองจากแท็บ Actions)
+- android.yml และ nds-*.yml: build และทดสอบอัตโนมัติ
+- android-keystore.yml: ต้องตั้ง secret NINO_SIGN_PASS ก่อนใช้งาน
