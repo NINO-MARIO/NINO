@@ -428,6 +428,8 @@ T.gh_discard=async function(a){
 if(a.path){var p=norm(a.path);if(!S.staged[p])return fail('ไม่ได้ stage '+p);delete S.staged[p];save();return good('ยกเลิก '+p);}
 var n=Object.keys(S.staged).length;S.staged={};save();return good('ยกเลิกทั้งหมด '+n+' ไฟล์');
 };
+/* เวอร์ชันคงที่ 1.0.0: ไม่ bump อัตโนมัติทุก commit (กติกาของเจ้าของ) */
+var AUTO_BUMP=false;
 async function bumpVersion(msg){
 var p='version.js',cur=await getText(p);
 if(cur===null)return null;
@@ -461,8 +463,8 @@ if(!ps.length)return fail('ไม่มีไฟล์ staged ให้ commit')
 var msg=String(a.message||'').trim();
 if(!msg)return fail('message required');
 var bump=null;
-if(!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(bump&&ps.indexOf('version.js')<0)ps.push('version.js');}
-var bumpSkipped=!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
+if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(bump&&ps.indexOf('version.js')<0)ps.push('version.js');}
+var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
 var pr=ps.filter(function(p){return PROT.test(p);});
 var big=ps.filter(function(p){var s=S.staged[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
 if(pr.length||big.length){var why=(pr.length?'แตะไฟล์ระบบ: '+pr.join(', ')+'. ':'')+(big.length?'ไฟล์โตผิดปกติ: '+big.join(', ')+'. ':'');if(!(a.confirm||a.approved))return fail(why+'ต้องส่ง confirm:true และผู้ใช้ต้องกดอนุมัติ');if(!askUser('NINO ขอ commit — '+why+'อนุมัติไหม?'))return fail('ผู้ใช้ไม่อนุมัติ');}
