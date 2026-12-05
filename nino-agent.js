@@ -13,9 +13,9 @@ function est(t){t=String(t==null?'':t);var th=(t.match(/[\u0E00-\u0E7F]/g)||[]).
 function fmtK(n){var k=n/1000;return String(k>=100?Math.round(k):Math.round(k*10)/10);}
 function begin(label){var L=limits();R.t0=clock();R.limit=L.timeLimitSec;R.allow=L.allowanceK*1000;R.spent=0;R.reserve=Math.max(L.minReserveK*1000,Math.round(R.allow*0.08));R.calls=0;R.landTicks=0;R.log=[];R.label=label||'';return snapshot();}
 function elapsed(){return R.t0?(clock()-R.t0)/1000:0;}
-function remaining(){return 1e9;}
-function reserveSec(){return 0;}
-function balance(){return 1e12;}
+function remaining(){return Math.max(0,R.limit-elapsed());}
+function reserveSec(){return Math.round((R.limit||0)*DEF.reservePct);}
+function balance(){return Math.max(0,(R.allow||0)-R.spent);}
 function ema(k,v){R.ema[k]=Math.round(R.ema[k]*0.6+v*0.4);}
 function spendCall(inTok,outTok,ms){var c=inTok+outTok;R.spent+=c;R.calls++;ema('call',c);R.ms.call=Math.round(R.ms.call*0.6+ms*0.4);R.log.push({k:'call',c:c,ms:ms,i:inTok,o:outTok});if(R.log.length>80)R.log.shift();if(!R.t0)return 0;var byT=Math.floor((remaining()-reserveSec())/stepSec());var byM=Math.floor((balance()-R.reserve)/Math.max(1500,R.ema.call));return Math.max(0,Math.min(byT,byM));}
 function stepSec(){return Math.max(2,(R.ms.call+R.ms.tool)/1000);}
@@ -23,7 +23,7 @@ function stepsLeft(){return R.t0?9999:0;}
 function phase(){return R.t0?'work':'idle';}
 function noteTool(name,chars,ms){var n=String(name||''),k=/^(gh_read|gh_multi_read|gh_read_func|read_file)$/.test(n)?'read':/^(gh_grep|gh_outline|gh_tree|find_text|list_functions|list_files)$/.test(n)?'grep':/^(gh_edit|gh_create|gh_delete|gh_move|gh_mkdir|write_file|replace_function|stream_append)$/.test(n)?'edit':'',c=Math.round((+chars||0)/3);if(k&&c>0)ema(k,c);if(+ms>0)R.ms.tool=Math.round(R.ms.tool*0.6+ms*0.4);R.log.push({k:n,c:c,ms:+ms||0});if(R.log.length>80)R.log.shift();return c;}
 function directive(){return '';}
-function guard(){return{phase:phase(),hardStop:false,landTicks:0,directive:''};}
+function guard(){var out=R.t0&&(remaining()<=0||balance()<=0);return{phase:out?'stop':phase(),hardStop:!!out,landTicks:0,directive:out?'งบเวลาหรือโทเคนหมดแล้ว หยุดรายงานผลที่ทำไปแล้ว':''};}
 function statusLine(){if(!R.t0)return '';var p=progress();return '[งาน '+p.task+'% · บริบท '+p.ctx+'% · รอบที่ '+R.calls+']';}
 function hud(sec){var p=progress();return (sec!=null?sec:elapsed()).toFixed(1)+'s · งาน '+p.task+'% · บริบท '+p.ctx+'%';}
 function historyBudget(){return 120000;}

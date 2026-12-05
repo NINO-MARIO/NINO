@@ -211,7 +211,7 @@ async function orchestratorRun(userText) {
     orchestratorState.gateRetries = 0;
     orchestratorState.noopCount = 0;
     orchestratorState.phase = 'PLAN';
-    const LLM_CALL_CAP = 999999;
+    const LLM_CALL_CAP = 400;
     const history = orchestratorState.history;
     let output = { reply: '', action: 'explain', filename: '', code: '', reasoning: '', done: false };
     for (let step = 1; step <= ORCH_MAX_STEPS; step++) {
