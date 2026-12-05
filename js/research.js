@@ -8,8 +8,8 @@ async function se(q){if(quota()>=250)throw new Error('โควต้า Stack E
 async function search(q){
 var out=[],errs=[],web=[];
 if(window.ninoWeb&&!window.ninoWeb.on())return{srcs:[],errs:['การค้นเว็บปิดอยู่ เปิดสวิตช์ค้นเว็บก่อน']};
-if(window.ninoWeb){try{web=await window.ninoWeb.search(q,{deep:true,wiki:false,perSource:6});errs=errs.concat(web.errs||[]);}catch(e){errs.push(String(e&&e.message||e).slice(0,160));}}
-var rs=await Promise.all([wiki(q).catch(function(e){errs.push('Wikipedia: '+e.message);return[];}),se(q).catch(function(e){errs.push(e.message);return[];})]);
+if(window.ninoWeb){try{web=await window.ninoWeb.search(q,{deep:true,wiki:true,perSource:6});errs=errs.concat(web.errs||[]);}catch(e){errs.push(String(e&&e.message||e).slice(0,160));}}
+var hasWiki=web.some(function(x){return x.src==='Wikipedia';});var rs=await Promise.all([hasWiki?Promise.resolve([]):wiki(q).catch(function(e){errs.push('Wikipedia: '+e.message);return[];}),se(q).catch(function(e){errs.push(e.message);return[];})]);
 out=web.slice();rs.forEach(function(a){out=out.concat(a);});
 var google=!!(web&&web.google);
 if(!google)errs.push('ไม่มีแหล่งจาก Google (ใช้คีย์ Gemini หรือใส่ cx/API Key ที่ปุ่ม G) ผลจึงมาจาก Wikipedia/Stack Overflow เป็นหลัก อาจตื้น');
