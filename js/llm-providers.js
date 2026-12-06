@@ -5,6 +5,7 @@ const SAFETY_SETTINGS = [
     { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' }, { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' }
 ];
 let _lastFinishReason = null;
+const GEMINI_FALLBACK = ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-1.5-flash', 'gemini-1.5-pro'];
 const CHAIN_CONTINUE_MAX = 40;
 const INTERRUPT_CONTINUE_MAX = 4;
 
@@ -172,6 +173,8 @@ function getModelPool() {
     add(cfg.model);
     [...OK_MODELS.keys()].forEach(add); // ทุกโมเดลที่ผ่านการค้นหาในรอบนี้ใช้ได้ทันที ไม่ต้องรอให้อยู่ในรายการที่บันทึก
     (cfg.modelList || []).forEach(add);
+    // ติดตั้งใหม่ยังไม่รู้จักโมเดลเลย: ใช้รายการสำรองก่อน แต่ถ้ามีโมเดลถูกพักแล้ว ไม่สลับเงียบๆ (ให้ตอบว่ากดค้นหา)
+    if (!pool.length && !BENCHED.size) GEMINI_FALLBACK.forEach(add);
     return pool;
 }
 

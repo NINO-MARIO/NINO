@@ -336,8 +336,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 57129,
-   "sha": "f3e326878bd47e3c"
+   "bytes": 57668,
+   "sha": "4868c90b857e6da7"
   },
   {
    "path": "js/llm-roster-ui.js",
@@ -516,8 +516,8 @@
   },
   {
    "path": "js/web-search.js",
-   "bytes": 19210,
-   "sha": "b3bf6a3b8c793378"
+   "bytes": 19233,
+   "sha": "891773f2b719ad50"
   },
   {
    "path": "js/zombie.js",

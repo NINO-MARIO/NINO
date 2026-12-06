@@ -93,7 +93,7 @@ var overall=chat?24000:12000;
 if(chat&&window.toast)toast('กำลังค้นเว็บ...');
 var errs=[];
 try{
-var rs=await Promise.race([search(text,{}),new Promise(function(r){setTimeout(function(){errs.push('การค้นใช้เวลานานเกิน '+overall/1000+' วินาที');r([]);},overall);})]);
+var rs=await Promise.race([search(text,{wiki:false}),new Promise(function(r){setTimeout(function(){errs.push('การค้นใช้เวลานานเกิน '+overall/1000+' วินาที');r([]);},overall);})]);
 errs=errs.concat((rs&&rs.errs)||[]);
 var srcs=(rs||[]).slice(0,6);
 pending={q:text,at:Date.now(),srcs:srcs,text:format(srcs),errs:errs,google:!!(rs&&rs.google)};
@@ -137,7 +137,7 @@ var pd=window.dispatchTool;
 window.dispatchTool=async function(call){
 if(call&&call.name==='web_search'){
 if(!on())return{ok:false,result:null,error:'การค้นเว็บปิดอยู่ ให้ผู้ใช้เปิดปุ่มค้นเว็บก่อน'};
-try{var a=call.args||{},rs=await search(String(a.query||a.q||''));return{ok:true,result:format(rs)||('ไม่พบผลลัพธ์'+(rs.errs&&rs.errs.length?' ('+rs.errs.join('; ')+')':''))};}
+try{var a=call.args||{},rs=await search(String(a.query||a.q||''),{wiki:false});return{ok:true,result:format(rs)||('ไม่พบผลลัพธ์'+(rs.errs&&rs.errs.length?' ('+rs.errs.join('; ')+')':''))};}
 catch(e){return{ok:false,result:null,error:String(e&&e.message||e)};}
 }
 return pd?pd.apply(this,arguments):{ok:false,result:null,error:'unknown tool'};
