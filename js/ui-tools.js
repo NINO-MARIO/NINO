@@ -43,7 +43,7 @@ function openSettings() {
     document.getElementById('cfg-model-list').value = (cfg.modelList || []).join(', ');
     document.getElementById('cfg-temp').value = cfg.temperature;
     {
-        const L = window.ninoAgent ? window.ninoAgent.limits() : { timeLimitSec: 2000, allowanceK: 600 };
+        const L = window.ninoAgent ? window.ninoAgent.normalLimits() : { timeLimitSec: 2000, allowanceK: 600 };
         const e1 = document.getElementById('cfg-time-limit'), e2 = document.getElementById('cfg-allow-k');
         if (e1)
             e1.value = L.timeLimitSec;

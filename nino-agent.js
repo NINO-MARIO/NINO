@@ -7,15 +7,23 @@ var clock=function(){return Date.now();};
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
 function clamp(v,a,b,d){v=+v;return isNaN(v)||v<=0?d:Math.max(a,Math.min(b,v));}
-function limits(){var o=jget(LK,{});return{timeLimitSec:clamp(o.timeLimitSec,300,7200,DEF.timeLimitSec),allowanceK:clamp(o.allowanceK,20,5000,DEF.allowanceK),reservePct:DEF.reservePct,minReserveSec:DEF.minReserveSec,minReserveK:DEF.minReserveK};}
-function setLimits(o){var c=limits();if(o&&o.timeLimitSec!=null)c.timeLimitSec=clamp(o.timeLimitSec,300,7200,c.timeLimitSec);if(o&&o.allowanceK!=null)c.allowanceK=clamp(o.allowanceK,20,5000,c.allowanceK);jset(LK,{timeLimitSec:c.timeLimitSec,allowanceK:c.allowanceK});return limits();}
+/* โหมดหลับ: ผู้ใช้เปิดเองเมื่อไม่อยู่หน้าจอ ค่าตั้งปกติ (2000 วินาที / 600K) ไม่เปลี่ยน ใช้ค่านี้ตอนหลับเท่านั้น */
+var SLEEP={timeLimitSec:86400,allowanceK:3000,maxTimeSec:100000,maxAllowanceK:5000};
+function sleeping(){try{return localStorage.getItem('nino.sleep')==='1';}catch(e){return false;}}
+/* งานที่กำลังรันอยู่ใช้งบตามโหมดปัจจุบันทันที: ตื่นแล้วหดกลับเป็นงบปกติ (นับจากเวลาเริ่มงาน) */
+function applyLimitsToRun(){if(!R.t0)return;var L=limits();R.limit=L.timeLimitSec;R.allow=L.allowanceK*1000;R.reserve=Math.max(L.minReserveK*1000,Math.round(R.allow*0.08));}
+function setSleep(on){try{localStorage.setItem('nino.sleep',on?'1':'0');}catch(e){}applyLimitsToRun();return sleeping();}
+function normalLimits(){var o=jget(LK,{});return{timeLimitSec:clamp(o.timeLimitSec,300,7200,DEF.timeLimitSec),allowanceK:clamp(o.allowanceK,20,5000,DEF.allowanceK),reservePct:DEF.reservePct,minReserveSec:DEF.minReserveSec,minReserveK:DEF.minReserveK};}
+function limits(){if(sleeping())return{timeLimitSec:SLEEP.timeLimitSec,allowanceK:SLEEP.allowanceK,reservePct:DEF.reservePct,minReserveSec:DEF.minReserveSec,minReserveK:DEF.minReserveK};return normalLimits();}
+function canExtend(){return sleeping()&&remaining()>0&&balance()>0;}
+function setLimits(o){var c=normalLimits();if(o&&o.timeLimitSec!=null)c.timeLimitSec=clamp(o.timeLimitSec,300,7200,c.timeLimitSec);if(o&&o.allowanceK!=null)c.allowanceK=clamp(o.allowanceK,20,5000,c.allowanceK);jset(LK,{timeLimitSec:c.timeLimitSec,allowanceK:c.allowanceK});return normalLimits();}
 function est(t){t=String(t==null?'':t);var th=(t.match(/[\u0E00-\u0E7F]/g)||[]).length;return Math.ceil(th/2.2+(t.length-th)/3.6);}
 function fmtK(n){var k=n/1000;return String(k>=100?Math.round(k):Math.round(k*10)/10);}
 function begin(label){var L=limits();R.t0=clock();R.limit=L.timeLimitSec;R.allow=L.allowanceK*1000;R.spent=0;R.reserve=Math.max(L.minReserveK*1000,Math.round(R.allow*0.08));R.calls=0;R.landTicks=0;R.log=[];R.label=label||'';return snapshot();}
 function elapsed(){return R.t0?(clock()-R.t0)/1000:0;}
-function remaining(){return 1e9;}
-function reserveSec(){return 0;}
-function balance(){return 1e12;}
+function remaining(){return Math.max(0,R.limit-elapsed());}
+function reserveSec(){return Math.round((R.limit||0)*DEF.reservePct);}
+function balance(){return Math.max(0,(R.allow||0)-R.spent);}
 function ema(k,v){R.ema[k]=Math.round(R.ema[k]*0.6+v*0.4);}
 function spendCall(inTok,outTok,ms){var c=inTok+outTok;R.spent+=c;R.calls++;ema('call',c);R.ms.call=Math.round(R.ms.call*0.6+ms*0.4);R.log.push({k:'call',c:c,ms:ms,i:inTok,o:outTok});if(R.log.length>80)R.log.shift();if(!R.t0)return 0;var byT=Math.floor((remaining()-reserveSec())/stepSec());var byM=Math.floor((balance()-R.reserve)/Math.max(1500,R.ema.call));return Math.max(0,Math.min(byT,byM));}
 function stepSec(){return Math.max(2,(R.ms.call+R.ms.tool)/1000);}
@@ -23,7 +31,7 @@ function stepsLeft(){return R.t0?9999:0;}
 function phase(){return R.t0?'work':'idle';}
 function noteTool(name,chars,ms){var n=String(name||''),k=/^(gh_read|gh_multi_read|gh_read_func|read_file)$/.test(n)?'read':/^(gh_grep|gh_outline|gh_tree|find_text|list_functions|list_files)$/.test(n)?'grep':/^(gh_edit|gh_create|gh_delete|gh_move|gh_mkdir|write_file|replace_function|stream_append)$/.test(n)?'edit':'',c=Math.round((+chars||0)/3);if(k&&c>0)ema(k,c);if(+ms>0)R.ms.tool=Math.round(R.ms.tool*0.6+ms*0.4);R.log.push({k:n,c:c,ms:+ms||0});if(R.log.length>80)R.log.shift();return c;}
 function directive(){return '';}
-function guard(){return{phase:phase(),hardStop:false,landTicks:0,directive:''};}
+function guard(){var out=R.t0&&(remaining()<=0||balance()<=0);return{phase:out?'stop':phase(),hardStop:!!out,landTicks:0,directive:out?'งบเวลาหรือโทเคนหมดแล้ว หยุดรายงานผลที่ทำไปแล้ว':''};}
 function statusLine(){if(!R.t0)return '';var p=progress();return '[งาน '+p.task+'% · บริบท '+p.ctx+'% · รอบที่ '+R.calls+']';}
 function hud(sec){var p=progress();return (sec!=null?sec:elapsed()).toFixed(1)+'s · งาน '+p.task+'% · บริบท '+p.ctx+'%';}
 function historyBudget(){return 120000;}
@@ -50,5 +58,5 @@ function rpToolsBlock(mission){var o=['## เครื่องมือโห�
 function chips(mode){var j=jr();if(mode==='roleplay')return[{label:'ตรวจโค้ดทั้งรีโปแล้ววางแผน',text:'NINO ลองเข้าโหมดโค้ดไปตรวจโค้ดทั้งรีโปแล้ววางแผนเป็นตารางให้ตัวเองหน่อย'}];var a=[];if((j.backlog||[]).length)a.push({label:'ต่อจากที่ค้าง',text:'ต่อจากที่ค้างใน JOURNAL'});a.push({label:'ตรวจโค้ดทั้งรีโปเอง',text:'ให้ NINO สลับเป็นโหมดโรลเพลย์เพื่อตรวจโค้ดทุกไฟล์ใน GitHub วางแผนเป็นตาราง เขียน Skill.md แล้วกลับมาโหมดโค้ดพร้อมติด Skill.md'});a.push({label:'ตรวจสุขภาพระบบ',text:'ตรวจสุขภาพระบบตัวเอง: gh_status, gh_history, gh_outline app.js หาฟังก์ชันซ้ำและโค้ดนอก IIFE แล้วรายงาน'});return a;}
 function selfCheck(){var t=parseTools('a [[TOOL:{"name":"x","args":{"q":"}]"}}]] b');if(t.calls.length!==1||t.text!=='a  b'||t.incomplete)throw new Error('parseTools');var t2=parseTools('x [[TOOL:{"name":"gh_edit","args":{"path":"a.js","ops":[{"find":"ab');if(!t2.incomplete||t2.calls.length)throw new Error('parseTools-incomplete');if(!limits().timeLimitSec)throw new Error('limits');planMd(planNorm({title:'t',rows:[['a']]}));return true;}
 function progress(){var task=0,ctx=0;try{var c=(typeof session!=='undefined'&&session.checklist)||[];if(c.length){var d=c.filter(function(x){return x&&(x.status==='done'||x.done===true);}).length;task=Math.round(d*100/c.length);}var h=(typeof orchestratorState!=='undefined'&&orchestratorState.history)?JSON.stringify(orchestratorState.history).length:0;ctx=Math.min(100,Math.round(h*100/historyBudget()));}catch(e){}return{task:task,ctx:ctx};}
-window.ninoAgent={progress:progress,limits:limits,setLimits:setLimits,begin:begin,guard:guard,phase:phase,statusLine:statusLine,hud:hud,spendCall:spendCall,noteTool:noteTool,balance:balance,remaining:remaining,elapsed:elapsed,stepsLeft:stepsLeft,historyBudget:historyBudget,est:est,fmtK:fmtK,walletBlock:walletBlock,budgetCheck:budgetCheck,journal:journal,jbrief:jbrief,skill:skill,sbrief:sbrief,plans:plans,planNorm:planNorm,planMd:planMd,planHtml:planHtml,parseTools:parseTools,allowed:allowed,rpToolsBlock:rpToolsBlock,chips:chips,snapshot:snapshot,selfCheck:selfCheck,_setClock:function(f){clock=f;},_R:R};
+window.ninoAgent={progress:progress,limits:limits,normalLimits:normalLimits,sleeping:sleeping,setSleep:setSleep,canExtend:canExtend,setLimits:setLimits,begin:begin,guard:guard,phase:phase,statusLine:statusLine,hud:hud,spendCall:spendCall,noteTool:noteTool,balance:balance,remaining:remaining,elapsed:elapsed,stepsLeft:stepsLeft,historyBudget:historyBudget,est:est,fmtK:fmtK,walletBlock:walletBlock,budgetCheck:budgetCheck,journal:journal,jbrief:jbrief,skill:skill,sbrief:sbrief,plans:plans,planNorm:planNorm,planMd:planMd,planHtml:planHtml,parseTools:parseTools,allowed:allowed,rpToolsBlock:rpToolsBlock,chips:chips,snapshot:snapshot,selfCheck:selfCheck,_setClock:function(f){clock=f;},_R:R};
 })();

@@ -317,7 +317,7 @@
   {
    "path": "js/learn.js",
    "bytes": 11117,
-   "sha": "dcada73ef769351f"
+   "sha": "3704238f70e34dac"
   },
   {
    "path": "js/level-up.js",
@@ -356,8 +356,8 @@
   },
   {
    "path": "js/loop-guard.js",
-   "bytes": 6420,
-   "sha": "4c3f2e1abe5cc799"
+   "bytes": 7486,
+   "sha": "aa34a0554093b6d4"
   },
   {
    "path": "js/memory.js",
@@ -426,13 +426,13 @@
   },
   {
    "path": "js/orchestrator-core.js",
-   "bytes": 25437,
-   "sha": "1a1aff18db9bbe84"
+   "bytes": 25605,
+   "sha": "565ad2b62b8aee8c"
   },
   {
    "path": "js/orchestrator-tools.js",
-   "bytes": 25604,
-   "sha": "c5f69cdd064edf8a"
+   "bytes": 26090,
+   "sha": "c570713dc42a9daa"
   },
   {
    "path": "js/ota.js",
@@ -452,7 +452,7 @@
   {
    "path": "js/research.js",
    "bytes": 13183,
-   "sha": "3b8f7111effe27b9"
+   "sha": "e278320a57c756ff"
   },
   {
    "path": "js/roleplay.js",
@@ -506,13 +506,13 @@
   },
   {
    "path": "js/ui-render.js",
-   "bytes": 32339,
-   "sha": "88e03d32dfd744d4"
+   "bytes": 33844,
+   "sha": "9009d1d0051d93cd"
   },
   {
    "path": "js/ui-tools.js",
-   "bytes": 7387,
-   "sha": "9b5a9e3c6ddc384c"
+   "bytes": 7393,
+   "sha": "cd096cd08e74cb01"
   },
   {
    "path": "js/web-search.js",
@@ -826,8 +826,8 @@
   },
   {
    "path": "nino-agent.js",
-   "bytes": 15564,
-   "sha": "56fd610005dc3316"
+   "bytes": 17277,
+   "sha": "19426ce362dced83"
   },
   {
    "path": "nino-home.js",
