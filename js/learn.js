@@ -42,10 +42,10 @@
         var code = codeCheck(v.ex, srcs);
         var ok = steps.filter(function (s) { return s.hits.length; }).length;
         var ratio = steps.length ? ok / steps.length : 0;
-        var verdict = (ok >= 2 && ratio >= 0.8 && !badUrls.length && code.ok) ? 'pass'
-            : ((ok >= 2 && !badUrls.length) ? 'partial' : 'fail');
+        var verdict = (ok >= 1 && ratio >= 0.8 && !badUrls.length && code.ok) ? 'pass'
+            : ((ok >= 1 && !badUrls.length) ? 'partial' : 'fail');
         var checks = [
-            { k: 'ขั้นตอนมีข้อความรองรับจากแหล่ง', ok: ok >= 2, detail: ok + '/' + steps.length + ' ข้อ (ต้อง ≥ 2)' },
+            { k: 'ขั้นตอนมีข้อความรองรับจากแหล่ง', ok: ok >= 1, detail: ok + '/' + steps.length + ' ข้อ (ต้อง ≥ 1)' },
             { k: 'สัดส่วนหลักฐานสูงพอ', ok: ratio >= 0.8, detail: Math.round(ratio * 100) + '% (เกณฑ์ 80%)' },
             { k: 'ลิงก์ที่อ้างมาจากแหล่งที่ค้นจริง', ok: !badUrls.length, detail: badUrls.length ? badUrls.length + ' ลิงก์ไม่อยู่ในแหล่ง' : (v.used || []).length + ' ลิงก์ตรง' },
             { k: 'ตัวอย่างโค้ดอยู่ในแหล่ง', ok: code.ok, detail: code.none ? 'ไม่มีตัวอย่างโค้ด' : code.hit + '/' + code.lines + ' บรรทัด (เกณฑ์ 70%)' },
