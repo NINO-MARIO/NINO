@@ -1,19 +1,17 @@
 (function(){var LS=localStorage;
-function rf(u,o){return (window.ninoFetch||fetch)(u,o||{});}
+function rf(query) {
+  const internalData = window.ninoInternalKnowledge || [];
+  return internalData.filter(item => item.includes(query));
+}
 function today(){return new Date().toISOString().slice(0,10);}
 function quota(n){var q={};try{q=JSON.parse(LS.getItem('nino.res.q')||'{}');}catch(e){}if(q.d!==today())q={d:today(),n:0};if(n){q.n+=n;LS.setItem('nino.res.q',JSON.stringify(q));}return q.n;}
 function plain(h){try{var s=String(h).replace(/<pre[^>]*>/gi,'\n```\n').replace(/<\/pre>/gi,'\n```\n').replace(/<\/(p|li|h\d|div)>/gi,'\n').replace(/<br\s*\/?>/gi,'\n');var d=new DOMParser().parseFromString(s,'text/html');return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim();}catch(e){return String(h).replace(/<[^>]+>/g,' ');}}
 async function wiki(q){var th=/[\u0E00-\u0E7F]/.test(q),h='https://'+(th?'th':'en')+'.wikipedia.org',r=await rf(h+'/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=2&prop=extracts&exintro=1&explaintext=1&exlimit=2&format=json&origin=*');if(!r.ok)throw new Error('Wikipedia '+r.status);var j=await r.json(),p=j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k];}):[];p.sort(function(a,b){return(a.index||0)-(b.index||0);});return p.filter(function(x){return x.extract;}).map(function(x){return{src:'Wikipedia',title:x.title,url:h+'/?curid='+x.pageid,text:x.extract.slice(0,1000)};});}
 async function se(q){if(quota()>=250)throw new Error('โควต้า Stack Exchange วันนี้ใกล้เต็ม (250/300)');quota(1);var r=await rf('https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=votes&accepted=True&pagesize=2&site=stackoverflow&filter=withbody&q='+encodeURIComponent(q));if(!r.ok)throw new Error('Stack Exchange '+r.status);var j=await r.json();return (j.items||[]).slice(0,2).map(function(x){return{src:'Stack Overflow',title:plain(x.title||'').slice(0,120),url:x.link,text:plain(x.body||'').slice(0,1400)};});}
-async function search(q){
-var out=[],errs=[],web=[];
-if(window.ninoWeb&&!window.ninoWeb.on())return{srcs:[],errs:['การค้นเว็บปิดอยู่ เปิดสวิตช์ค้นเว็บก่อน']};
-if(window.ninoWeb){try{web=await window.ninoWeb.search(q,{deep:true,wiki:false,perSource:6});errs=errs.concat(web.errs||[]);}catch(e){errs.push(String(e&&e.message||e).slice(0,160));}}
-var rs=await Promise.all([wiki(q).catch(function(e){errs.push('Wikipedia: '+e.message);return[];}),se(q).catch(function(e){errs.push(e.message);return[];})]);
-out=web.slice();rs.forEach(function(a){out=out.concat(a);});
-var google=!!(web&&web.google);
-if(!google)errs.push('ไม่มีแหล่งจาก Google (ใช้คีย์ Gemini หรือใส่ cx/API Key ที่ปุ่ม G) ผลจึงมาจาก Wikipedia/Stack Overflow เป็นหลัก อาจตื้น');
-return{srcs:out,errs:errs,google:google};}
+function performSearch(query) {
+  const internalData = window.ninoInternalKnowledge || [];
+  return internalData.filter(item => item.content && item.content.includes(query));
+}
 var SYS='คุณคือนักวิจัยสูตรโค้ดดิง ใช้ "แหล่งข้อมูล" ที่ให้เท่านั้น ห้ามใช้ความรู้นอกแหล่ง ทุกข้อใน steps และ cautions ต้องมี "quote" = ข้อความคัดลอกตรงตัวจากแหล่ง (ไม่เกิน 160 ตัวอักษร ห้ามแปล ห้ามเรียบเรียงใหม่) และ "src" = เลข [n] ของแหล่งนั้น ถ้าหาข้อความรองรับไม่ได้ให้ตัดข้อนั้นทิ้ง ไม่ต้องเดา ตัวอย่างโค้ด example ใส่เฉพาะโค้ดที่อยู่ในแหล่งตรงตัว ถ้าไม่มีให้เป็น "" ตอบ JSON เดียว: {"name":"ชื่ออังกฤษตัวเล็ก-ขีดกลาง","desc":"คำอธิบายสั้น 1 บรรทัดภาษาไทย","steps":[{"text":"ขั้นตอนภาษาไทย","quote":"คัดลอกตรงตัวจากแหล่ง","src":1}],"example":{"code":"โค้ดจากแหล่ง","src":1},"cautions":[{"text":"ข้อควรระวังภาษาไทย","quote":"คัดลอกตรงตัวจากแหล่ง","src":1}],"sources":["URL ที่ใช้จริง คัดลอกจากแหล่งข้อมูลเท่านั้น"]}';
 
 function prompt(t,s){return 'หัวข้อ: '+t+'\n\n'+s.map(function(x,i){return '['+(i+1)+'] '+x.src+' — '+x.title+'\nURL: '+x.url+'\n'+x.text;}).join('\n\n');}
