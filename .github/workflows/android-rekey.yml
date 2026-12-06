@@ -1,0 +1,83 @@
+name: NINO rotate signing password (manual)
+
+# ใช้เปลี่ยนรหัสที่เข้ารหัสกุญแจเซ็น APK โดยไม่เปลี่ยนตัวกุญแจ
+# APK เดิมยังอัปเดตทับได้ เพราะลายเซ็น (SHA-256) ของกุญแจไม่เปลี่ยน
+#
+# ขั้นตอนที่ผู้ดูแลทำเอง (ไม่ใส่รหัสในแชต):
+# 1) ตั้ง secret ชื่อ NINO_SIGN_PASS_NEW (ยาวอย่างน้อย 16 ตัว) ใน Settings > Secrets > Actions
+# 2) กดรัน workflow นี้ 1 ครั้ง
+# 3) เมื่อรันผ่าน ให้ตั้ง NINO_SIGN_PASS ให้เป็นค่าเดียวกับ NINO_SIGN_PASS_NEW
+# 4) ลบ secret NINO_SIGN_PASS_NEW
+# 5) ถ้ารหัสเดิมเคยหลุด ให้ถือว่าไฟล์ .enc เก่าใน git history ยังถอดรหัสด้วยรหัสเดิมได้
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nino-signing-key
+  cancel-in-progress: false
+
+jobs:
+  rekey:
+    runs-on: ubuntu-latest
+    env:
+      OLD_PASS: ${{ secrets.NINO_SIGN_PASS }}
+      NEW_PASS: ${{ secrets.NINO_SIGN_PASS_NEW }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check inputs before touching the key
+        run: |
+          if [ -z "$OLD_PASS" ]; then echo "::error::ยังไม่มี secret NINO_SIGN_PASS"; exit 1; fi
+          if [ -z "$NEW_PASS" ]; then echo "::error::ยังไม่มี secret NINO_SIGN_PASS_NEW"; exit 1; fi
+          if [ "${#NEW_PASS}" -lt 16 ]; then echo "::error::รหัสใหม่ต้องยาว 16 ตัวอักษรขึ้นไป"; exit 1; fi
+          if [ "$OLD_PASS" = "$NEW_PASS" ]; then echo "::error::รหัสใหม่ต้องไม่เหมือนรหัสเดิม"; exit 1; fi
+          if [ ! -f android/signing/nino.jks.enc ]; then echo "::error::ไม่พบไฟล์กุญแจที่เข้ารหัส"; exit 1; fi
+
+      - name: Decrypt with the current password
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:OLD_PASS \
+            -in android/signing/nino.jks.enc -out "$RUNNER_TEMP/nino.jks"
+          keytool -list -keystore "$RUNNER_TEMP/nino.jks" -storetype PKCS12 -storepass:env OLD_PASS -alias nino >/dev/null
+          keytool -list -v -keystore "$RUNNER_TEMP/nino.jks" -storetype PKCS12 -storepass:env OLD_PASS -alias nino \
+            | sed -n 's/^.*SHA256: //p' | head -1 > "$RUNNER_TEMP/fp_before.txt"
+          echo "ลายนิ้วมือกุญแจก่อนเปลี่ยน: $(cat "$RUNNER_TEMP/fp_before.txt")"
+
+      - name: Change the keystore password (key itself is unchanged)
+        run: |
+          keytool -storepasswd -keystore "$RUNNER_TEMP/nino.jks" -storetype PKCS12 \
+            -storepass:env OLD_PASS -new "$NEW_PASS"
+          keytool -list -v -keystore "$RUNNER_TEMP/nino.jks" -storetype PKCS12 -storepass:env NEW_PASS -alias nino \
+            | sed -n 's/^.*SHA256: //p' | head -1 > "$RUNNER_TEMP/fp_after.txt"
+          if ! cmp -s "$RUNNER_TEMP/fp_before.txt" "$RUNNER_TEMP/fp_after.txt"; then
+            echo "::error::ลายนิ้วมือกุญแจเปลี่ยน หยุดทันที ไม่เขียนไฟล์"; exit 1
+          fi
+          echo "ลายนิ้วมือกุญแจหลังเปลี่ยนรหัส: ตรงกับเดิม"
+
+      - name: Re-encrypt with the new password and commit
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:NEW_PASS \
+            -in "$RUNNER_TEMP/nino.jks" -out android/signing/nino.jks.enc
+          # ตรวจว่าถอดรหัสด้วยรหัสใหม่ได้จริงก่อน commit
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:NEW_PASS \
+            -in android/signing/nino.jks.enc -out "$RUNNER_TEMP/verify.jks"
+          keytool -list -keystore "$RUNNER_TEMP/verify.jks" -storetype PKCS12 -storepass:env NEW_PASS -alias nino >/dev/null
+          rm -f "$RUNNER_TEMP/nino.jks" "$RUNNER_TEMP/verify.jks"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/signing/nino.jks.enc
+          if git diff --cached --quiet; then echo "ไม่มีการเปลี่ยนแปลง"; exit 0; fi
+          git commit -m "Re-encrypt NINO signing key with rotated password"
+          git push origin HEAD
+
+      - name: Reminder
+        run: |
+          echo "::warning::ตั้ง NINO_SIGN_PASS ให้เท่ากับ NINO_SIGN_PASS_NEW แล้วลบ NINO_SIGN_PASS_NEW ทันที"
