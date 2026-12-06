@@ -1,7 +1,7 @@
 (function(){
-var LS=localStorage,KEY='nino.web',MAXCTX=3600;
+var LS=localStorage,KEY='nino.web',MAXCTX=5200;
 var pending=null;
-var CAP={gemini:20000,cse:10000,ddg:6000,wiki:6000,stack:6000};
+var CAP={gemini:20000,cse:10000,ddg:6000,ddgHtml:9000,wiki:6000,stack:6000};
 function cap(p,ms,name,errs){return Promise.race([p,new Promise(function(res){setTimeout(function(){errs.push(name+': หมดเวลาหลัง '+Math.round(ms/1000)+' วินาที');res([]);},ms);})]);}
 function on(){return LS.getItem(KEY)!=='0';}
 function setOn(v){LS.setItem(KEY,v?'1':'0');sync();document.dispatchEvent(new CustomEvent('nino:web',{detail:{on:!!v}}));}
@@ -24,6 +24,63 @@ return out;
 async function stack(q){
 var d=await get('https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&pagesize=3&site=stackoverflow&filter=default&q='+encodeURIComponent(q));
 return(d.items||[]).map(function(x){return{src:'Stack Overflow',title:plain(x.title),url:x.link,text:'score '+x.score+' · answers '+x.answer_count+(x.is_answered?' · answered':'')};});
+}
+/* DuckDuckGo HTML results page (ไม่ใช้คีย์). ในแอปเรียกผ่าน ninoGuard -> ninoFetch (native http) จึงไม่ติด CORS */
+var DDG_HTML='https://html.duckduckgo.com/html/?q=';
+function ddgUnwrap(h){try{var u=new URL(h,'https://duckduckgo.com');var x=u.searchParams.get('uddg');return x||u.href;}catch(e){return'';}}
+function parseDdgHtml(html){
+var doc=new DOMParser().parseFromString(String(html||''),'text/html');
+var out=[];
+doc.querySelectorAll('.result').forEach(function(el){
+if(el.classList.contains('result--ad'))return;
+var a=el.querySelector('a.result__a');if(!a)return;
+var url=ddgUnwrap(a.getAttribute('href')||'');
+if(!/^https?:\/\//.test(url))return;
+var sn=el.querySelector('.result__snippet');
+out.push({src:'DuckDuckGo',title:plain(a.textContent),url:url,text:sn?plain(sn.textContent):''});
+});
+if(!out.length&&/anomaly|unusual traffic|bot/i.test(String(html||'').slice(0,4000)))throw new Error('DuckDuckGo ขอให้ยืนยันว่าไม่ใช่บอท ลองใหม่ภายหลัง');
+return out.slice(0,6);
+}
+async function ddgHtml(q){
+var r=await G().fetch(DDG_HTML+encodeURIComponent(q),{headers:{Accept:'text/html','User-Agent':'NINO-app (+https://github.com/NINO-MARIO/NINO)'}},{timeout:9000,retries:1});
+if(!r.ok)throw new Error('DuckDuckGo HTML ตอบ '+r.status);
+return parseDdgHtml(await r.text());
+}
+/* Library books (skills/<cat>/<shelf>/<book>/Skill.md + notebook.md) and the knowledge shelf are searched locally. */
+var STOPW=/^(ที่|และ|ของ|ใน|เป็น|การ|ให้|ได้|มี|ไม่|จะ|กับ|ว่า|วันนี้|วัน|นี้|ไง|บ้าง|หน่อย|ค่ะ|ครับ|คะ|นะ|อยาก|เรื่อง|ฟัง|เล่า|คุย|อีก|ไหม|อะไร|สวัสดี|the|a|an|of|to|in|is|and|or)$/i;
+function terms(s){try{var seg=new Intl.Segmenter('th',{granularity:'word'});return Array.from(new Set(Array.from(seg.segment(String(s||'').toLowerCase())).filter(function(p){return p.isWordLike;}).map(function(p){return p.segment;}).filter(function(w){return w.length>1&&!STOPW.test(w);})));}catch(e){return String(s||'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function(w){return w.length>1;});}}
+function libraryHits(q,limit){
+var F=window.ninoLib&&window.ninoLib.fs;if(!F||!F.keys)return[];
+var qs=terms(q);if(!qs.length)return[];
+var dirs={};
+F.keys().forEach(function(k){var m=/^(skills\/[^\/]+\/[^\/]+\/[^\/]+\/)(Skill|notebook)\.md$/.exec(k);if(m)dirs[m[1]]=true;});
+/* เทียบเป็นคำทั้งคำ (ไม่ใช่ตัวอักษรที่ฝังอยู่ในคำอื่น) */
+var books=Object.keys(dirs).map(function(dir){
+var skill=F.read(dir+'Skill.md')||'',nb=F.read(dir+'notebook.md')||'';
+var lines=skill.split('\n');
+return{dir:dir,skill:skill,nb:nb,title:lines[0]||dir,words:new Set(terms(skill+' '+nb)),titleWords:new Set(terms(lines[0]||''))};
+});
+var N=books.length,df={};
+qs.forEach(function(w){df[w]=books.filter(function(b){return b.words.has(w);}).length;});
+var rows=[];
+books.forEach(function(b){
+var matched=qs.filter(function(w){return b.words.has(w);});
+var inTitle=qs.some(function(w){return b.titleWords.has(w);});
+/* ตรงเมื่อคำอยู่ในชื่อเรื่อง หรือมีคำตรงกันอย่างน้อยสองคำ (กันคำทักทายดึงหนังสือที่ไม่เกี่ยว) */
+if(!inTitle&&matched.length<2)return;
+var score=0;
+matched.forEach(function(w){if(df[w])score+=Math.log(1+N/df[w]);});
+var lines=b.skill.split('\n');
+rows.push({src:'ห้องสมุด',title:b.title.replace(/^#\s*/,'').slice(0,120),url:'library://'+b.dir,text:(lines.slice(1).join('\n')+'\n'+b.nb).replace(/\s+/g,' ').trim().slice(0,700),score:score});
+});
+return rows.sort(function(a,b){return b.score-a.score;}).slice(0,limit||4).map(function(x){delete x.score;return x;});
+}
+function localHits(q){
+var out=[];
+if(window.ninoInternalKnowledge){try{out=out.concat(window.ninoInternalKnowledge.search(q,4));}catch(e){}}
+try{out=out.concat(libraryHits(q,4));}catch(e){}
+return out;
 }
 function gcfg(){try{return JSON.parse(LS.getItem('nino.google')||'{}');}catch(e){return{};}}
 function setG(p){LS.setItem('nino.google',JSON.stringify(Object.assign(gcfg(),p)));}
@@ -60,6 +117,7 @@ var p=(window.getCfg&&getCfg().provider)||'gemini';
 var jobs=[safe(cse(q),'Google CSE',CAP.cse)];
 if(p==='gemini')jobs.push(safe(gemini(q,opt),'Google',CAP.gemini));
 jobs.push(safe(ddg(q),'DuckDuckGo',CAP.ddg));
+jobs.push(safe(ddgHtml(q),'DuckDuckGo HTML',CAP.ddgHtml));
 if(opt.wiki!==false)jobs.push(safe(wiki(q),'Wikipedia',CAP.wiki));
 if(/code|js|css|python|java|error|bug|api|regex|โค้ด|บั๊ก/i.test(q))jobs.push(safe(stack(q),'Stack Overflow',CAP.stack));
 var rs=await Promise.all(jobs);
@@ -84,7 +142,7 @@ function substantive(t){t=String(t||'').trim();return t.length>=4&&!/^(hi|hello|
 var CHAT_NEEDS=/ค้น|หาข้อมูล|ตอนนี้|วันนี้|เมื่อวาน|ปัจจุบัน|เดี๋ยวนี้|ล่าสุด|ข่าว|ราคา|อัตรา|ปีนี้|เมื่อไหร่|ใครเป็น|search|google|latest|news|price|today|current|now/i;
 function chatNeeds(t){return CHAT_NEEDS.test(String(t||''));}
 /* ฐานความรู้ที่ผู้ใช้สอนเอง (ninoInternalKnowledge) ค้นในเครื่อง ไม่ต้องใช้เน็ตหรือคีย์ */
-function internal(q){try{return window.ninoInternalKnowledge?window.ninoInternalKnowledge.search(q,4):[];}catch(e){return[];}}
+function internal(q){try{return localHits(q);}catch(e){return[];}}
 async function prepare(text,opt){
 pending=null;
 opt=opt||{};
@@ -104,7 +162,7 @@ var errs=[];
 try{
 var rs=await Promise.race([search(text,{wiki:false}),new Promise(function(r){setTimeout(function(){errs.push('การค้นใช้เวลานานเกิน '+overall/1000+' วินาที');r([]);},overall);})]);
 errs=errs.concat((rs&&rs.errs)||[]);
-var srcs=kb.concat(rs||[]).slice(0,6);
+var srcs=kb.slice(0,2).concat(rs||[]).slice(0,8);
 pending={q:text,at:Date.now(),srcs:srcs,text:format(srcs),errs:errs,google:!!(rs&&rs.google)};
 document.dispatchEvent(new CustomEvent('nino:web-used',{detail:{n:srcs.length}}));
 }catch(e){pending={q:text,at:Date.now(),srcs:[],text:'',errs:[String(e&&e.message||e).slice(0,140)],google:false};}
@@ -122,13 +180,13 @@ if(!on())return'';
 var p=pending;
 if(!p||Date.now()-p.at>120000)return'\n\n## ผลค้นเว็บ\nการค้นเว็บเปิดอยู่แต่ไม่มีผลสำหรับข้อความนี้ ตอบจากความรู้เดิม และบอกผู้ใช้ว่าไม่ได้ค้นข้อมูลล่าสุดให้';
 if(!p.text)return'\n\n## ผลค้นเว็บ\nค้นเว็บแล้วแต่ไม่พบผล'+(p.errs.length?' ('+p.errs.join('; ')+')':'')+'\nอย่าเดาข้อมูลล่าสุด บอกผู้ใช้ตรงๆ ว่าค้นไม่เจอ ถ้า error บอกสาเหตุสั้นๆ (เช่นยังไม่ได้ตั้งคีย์ Gemini หรือ cx)';
-var miss=p.google?'':'\nหมายเหตุ: ยังไม่มีแหล่งจาก Google (ยังไม่ได้ตั้งคีย์ Gemini หรือ cx) ผลมาจากฐานความรู้ภายในและ Stack Overflow เป็นหลัก อาจตื้น ให้บอกผู้ใช้ด้วย';
+var miss=p.google?'':'\nหมายเหตุ: ยังไม่มีแหล่งจาก Google (ยังไม่ได้ตั้งคีย์ Gemini หรือ cx) ผลมาจาก DuckDuckGo ห้องสมุดและฐานความรู้ภายในเป็นหลัก อาจตื้น ให้บอกผู้ใช้ด้วย';
 return'\n\n## ผลค้นเว็บ (ค้นให้ข้อความนี้แล้ว)\nตอบจากแหล่งนี้เป็นหลัก อ้างเลข [n] ของแหล่งที่ใช้ ห้ามเพิ่มข้อเท็จจริงที่ไม่มีในแหล่ง ถ้าแหล่งขัดกันให้บอกว่าขัดกัน'+miss+'\n'+p.text;
 }
 /* Source list appended under a chat answer so the person can check where it came from. */
 function sourcesText(){
 if(!on()||!pending||!pending.srcs||!pending.srcs.length)return'';
-return'\n\nแหล่งที่ค้น:\n'+pending.srcs.slice(0,4).map(function(x,i){return'['+(i+1)+'] '+x.title+(x.url?' — '+x.url:'');}).join('\n');
+return'\n\nแหล่งที่ค้น:\n'+pending.srcs.slice(0,6).map(function(x,i){return'['+(i+1)+'] '+x.title+(x.url?' — '+x.url:'');}).join('\n');
 }
 function sync(){
 var b=document.getElementById('btn-web');
@@ -227,5 +285,5 @@ if(!on())setOn(true);
 }
 draw(q||'');
 }
-window.ninoWeb={panel:openPanel,destination:destination,mode:mode,setMode:setMode,gcfg:gcfg,setGoogle:setG,on:on,setOn:setOn,search:search,format:format,prepare:prepare,promptBlock:promptBlock,chatBlock:chatBlock,sourcesText:sourcesText,wants:wants,sync:sync};
+window.ninoWeb={localHits:localHits,ddgHtml:ddgHtml,parseDdgHtml:parseDdgHtml,libraryHits:libraryHits,panel:openPanel,destination:destination,mode:mode,setMode:setMode,gcfg:gcfg,setGoogle:setG,on:on,setOn:setOn,search:search,format:format,prepare:prepare,promptBlock:promptBlock,chatBlock:chatBlock,sourcesText:sourcesText,wants:wants,sync:sync};
 })();

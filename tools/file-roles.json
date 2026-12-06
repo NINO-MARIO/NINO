@@ -169,6 +169,8 @@
   "tools/nds-core/gofront/check.py": "ตัวขับ gofront: ตรวจทุกแพ็กเกจต่อ GOOS และ self test (พร้อม --selftest)",
   "tools/test/nds-playtest.test.js": "ปฏิบัติการเล่นทดสอบ NDS: ผู้เล่นทำตามทีละขั้นบนเบราว์เซอร์และแคปหน้าจอ (แกนทดสอบที่วาดภาพ ไม่ใช่อีมูเลเตอร์)",
   "tools/test/fixtures/nino-test.nds": "ตลับ NDS ทดสอบ 4 KB: header ถูกต้อง, ARM ทำจอพื้นหลังสีแดง (ไม่ใช่เกม)",
+  "tools/test/fixtures/ddg-html-sample.html": "ผลค้น DuckDuckGo HTML จำลอง 2 รายการ + โฆษณา 1 รายการ (ใช้ทดสอบตัวแยกผล)",
+  "tools/test/fixtures/ddg-html-bot.html": "หน้า DuckDuckGo จำลองที่ขอให้ยืนยันว่าไม่ใช่บอท (ทดสอบข้อความแจ้งเตือน)",
   "tools/test/nds-library.test.js": "เทสต์คลังตลับ NDS: ส่งออก (ไม่มี BIOS), นำเข้าในโปรไฟล์ใหม่, ปฏิเสธไฟล์ที่ไม่ใช่คลัง",
   "tools/nds-core/detective.py": "นักสืบ NDS: ตรวจการประกาศซ้ำ, import ที่ไม่ได้ใช้, การเข้าถึงข้ามแพ็กเกจ, tag ของ build, และสัญญาระหว่างห้องกับแกน (พร้อม --selftest)",
   "tools/nds-core/probe-report.py": "อธิบายผล probe ของ NDS จากกราฟ import และตรวจการถดถอยกับ probe-baseline.txt",

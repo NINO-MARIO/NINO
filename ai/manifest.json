@@ -451,8 +451,8 @@
   },
   {
    "path": "js/research.js",
-   "bytes": 13139,
-   "sha": "132c50d3e3bf68f4"
+   "bytes": 13183,
+   "sha": "3b8f7111effe27b9"
   },
   {
    "path": "js/roleplay.js",
@@ -516,8 +516,8 @@
   },
   {
    "path": "js/web-search.js",
-   "bytes": 20131,
-   "sha": "98d0b2bf9fd4c767"
+   "bytes": 24565,
+   "sha": "b04a522b46576793"
   },
   {
    "path": "js/zombie.js",
