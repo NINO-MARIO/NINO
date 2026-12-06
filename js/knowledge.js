@@ -88,4 +88,5 @@
           });
     }
     window.ninoKnowledge = { list: list, add: add, remove: remove, search: search, chunksOf: chunksOf, slug: slug };
+    window.ninoInternalKnowledge = window.ninoKnowledge;
 })();

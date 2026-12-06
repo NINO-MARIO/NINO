@@ -206,8 +206,8 @@
   },
   {
    "path": "js/classroom.js",
-   "bytes": 18883,
-   "sha": "151e3c022f9e649b"
+   "bytes": 18914,
+   "sha": "b57f7f94dd8093b1"
   },
   {
    "path": "js/claude-api.js",
@@ -311,8 +311,8 @@
   },
   {
    "path": "js/knowledge.js",
-   "bytes": 5132,
-   "sha": "84dac9af14e9c552"
+   "bytes": 5189,
+   "sha": "09e7469838ec148a"
   },
   {
    "path": "js/learn.js",
@@ -451,8 +451,8 @@
   },
   {
    "path": "js/research.js",
-   "bytes": 13895,
-   "sha": "1ffb498086c508cc"
+   "bytes": 13139,
+   "sha": "132c50d3e3bf68f4"
   },
   {
    "path": "js/roleplay.js",
