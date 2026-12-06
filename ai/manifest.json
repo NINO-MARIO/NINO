@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 42629,
-   "sha": "7c04de5a096c985f"
+   "bytes": 43050,
+   "sha": "434b65daabd2d935"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 44733,
-   "sha": "23a4aae7e984ffed"
+   "bytes": 44781,
+   "sha": "86a51451f0bb8dc0"
   },
   {
    "path": "js/amongai-core.js",
@@ -310,6 +310,11 @@
    "sha": "1b17c149b1346ab5"
   },
   {
+   "path": "js/knowledge.js",
+   "bytes": 5132,
+   "sha": "84dac9af14e9c552"
+  },
+  {
    "path": "js/learn.js",
    "bytes": 11117,
    "sha": "dcada73ef769351f"
@@ -446,8 +451,8 @@
   },
   {
    "path": "js/research.js",
-   "bytes": 13718,
-   "sha": "ad2ea7c330d8f642"
+   "bytes": 13895,
+   "sha": "1ffb498086c508cc"
   },
   {
    "path": "js/roleplay.js",

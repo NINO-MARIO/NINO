@@ -11,6 +11,7 @@ if(window.ninoWeb&&!window.ninoWeb.on())return{srcs:[],errs:['การค้น
 if(window.ninoWeb){try{web=await window.ninoWeb.search(q,{deep:true,wiki:true,perSource:6});errs=errs.concat(web.errs||[]);}catch(e){errs.push(String(e&&e.message||e).slice(0,160));}}
 var hasWiki=web.some(function(x){return x.src==='Wikipedia';});var rs=await Promise.all([hasWiki?Promise.resolve([]):wiki(q).catch(function(e){errs.push('Wikipedia: '+e.message);return[];}),se(q).catch(function(e){errs.push(e.message);return[];})]);
 out=web.slice();rs.forEach(function(a){out=out.concat(a);});
+if(window.ninoKnowledge){try{out=out.concat(window.ninoKnowledge.search(q,4));}catch(e){errs.push('ชั้นความรู้: '+String(e&&e.message||e).slice(0,140));}}
 var google=!!(web&&web.google);
 if(!google)errs.push('ไม่มีแหล่งจาก Google (ใช้คีย์ Gemini หรือใส่ cx/API Key ที่ปุ่ม G) ผลจึงมาจาก Wikipedia/Stack Overflow เป็นหลัก อาจตื้น');
 return{srcs:out,errs:errs,google:google};}
