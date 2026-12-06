@@ -99,34 +99,20 @@ c2.ninoSys._hook();
   eq((c2.buildSystemPrompt().match(/ระบบแอปจริง/g) || []).length, 1, 'hook is idempotent (block appended once)');
   const r3 = await c2.dispatchTool({ name: 'app_versions' });
   ok(r3.ok === false && /APK/.test(r3.error), 'native-only tools explain themselves in the browser');
-  // ---- loop guard: อ่านรีโปซ้ำต้องไม่เด้งข้อความ "ตรวจพบว่าวนซ้ำ" ง่าย ๆ ----
-  console.log('== loop guard');
+  // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
+  console.log('== no tool loop guard');
   function lg(handler) {
     const c = load('js/loop-guard.js', { session: { files: {}, currentFile: 'app.js' }, orchestratorState: {}, orchestratorRun() {}, dispatchTool: handler });
-    c.orchestratorRun(); // เริ่มรอบใหม่ = เปิดตัวกัน
+    c.orchestratorRun();
     return c;
   }
   const tree = lg(async () => ({ ok: true, result: '[repo] app.js' }));
   let last;
-  let r4;
-  for (let i = 1; i <= 5; i++) { last = await tree.dispatchTool({ name: 'gh_tree', args: {} }); if (i === 4) r4 = last; }
-  ok(!last.pause && !/ตรวจพบว่าวนซ้ำ/.test(JSON.stringify(last)), 'gh_tree 5 ครั้งไม่หยุดและไม่มีข้อความเดิม');
-  ok(r4.loop_warning && !/ตรวจพบว่าวนซ้ำ/.test(r4.loop_warning), 'AI ได้คำใบ้เบา ๆ ในผลลัพธ์แทน');
-  const t3 = lg(async () => ({ ok: true, result: 'x' }));
-  let r6; for (let i = 1; i <= 6; i++) r6 = await t3.dispatchTool({ name: 'gh_tree', args: {} });
-  ok(r6.pause === true && !/ตรวจพบว่าวนซ้ำ|ฟังก์ชันที่มีจริง/.test(r6.result), 'ซ้ำ 6 ครั้งเท่านั้นถึงหยุด (ข้อความสั้น ไม่มี list_functions)');
-  t3.ninoLoopGuard.cfg.hardStop = false; t3.ninoLoopGuard.reset();
-  let r9; for (let i = 1; i <= 9; i++) r9 = await t3.dispatchTool({ name: 'gh_tree', args: {} });
-  ok(!r9.pause, 'hardStop=false ปิดการหยุดจริงได้');
-  const exp = lg(async () => ({ ok: true, result: 'x' }));
-  let re; for (let i = 1; i <= 40; i++) re = await exp.dispatchTool({ name: 'gh_outline', args: { path: 'f' + i + '.js' } });
-  ok(!re.pause && !re.loop_warning, 'อ่านไฟล์ต่างกัน 40 ครั้ง = สำรวจปกติ ไม่ใช่วน');
-  const ed = lg(async () => ({ ok: true, result: 'edited' }));
-  let rw; for (let i = 1; i <= 40; i++) { await ed.dispatchTool({ name: 'gh_read', args: { path: 'a', startLine: i } }); rw = await ed.dispatchTool({ name: 'gh_edit', args: { path: 'a', ops: [i] } }); }
-  ok(!rw.pause && !rw.loop_warning, 'gh_edit สำเร็จนับเป็นความคืบหน้า ไม่ถูกมองว่าว่างงาน');
+  for (let i = 1; i <= 12; i++) last = await tree.dispatchTool({ name: 'gh_tree', args: {} });
+  ok(!last.pause && !last.loop_warning && last.result === '[repo] app.js', 'gh_tree เรียกซ้ำ 12 ครั้งยังได้ผลปกติ ไม่หยุด ไม่มีคำใบ้');
   const bad = lg(async () => ({ ok: false, error: 'ไม่พบไฟล์' }));
-  let rb; for (let i = 1; i <= 8; i++) rb = await bad.dispatchTool({ name: 'gh_read', args: { path: 'p' + i } });
-  ok(rb.pause === true, 'ล้มเหลวติดกัน 8 ครั้งยังมีเบรกสุดท้าย');
+  let rb; for (let i = 1; i <= 10; i++) rb = await bad.dispatchTool({ name: 'gh_read', args: { path: 'p' + i } });
+  ok(!rb.pause && rb.error === 'ไม่พบไฟล์', 'ล้มเหลวติดกันไม่มีเบรกของตัวกันลูป');
   // ---- delegate: ฝากงานเล็กให้โมเดลถูก (skills/code/delegate/qwen-agent) ----
   console.log('== delegate');
   function dg(cfg, files, reply) {
