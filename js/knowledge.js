@@ -80,7 +80,8 @@
                 score += idf * ((f * 2.2) / (f + 1.2 * (0.25 + 0.75 * (d.len / avg))));
             });
             return { d: d, score: score };
-        }).filter(function (x) { return x.score > 0.8; })
+        })// เกณฑ์ 0.8 ทำให้คลังเล็ก (1–2 เอกสาร) ไม่มีผลเลย จึงรับทุกเอกสารที่มีคำตรงกัน แล้วเรียงตามคะแนน
+        .filter(function (x) { return x.score > 0; })
           .sort(function (a, b) { return b.score - a.score; })
           .slice(0, limit)
           .map(function (x) {

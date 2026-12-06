@@ -83,19 +83,28 @@ function substantive(t){t=String(t||'').trim();return t.length>=4&&!/^(hi|hello|
 /* Chat searches only when the question needs current facts or asks for a search, so ordinary chat is not slowed down. */
 var CHAT_NEEDS=/ค้น|หาข้อมูล|ตอนนี้|วันนี้|เมื่อวาน|ปัจจุบัน|เดี๋ยวนี้|ล่าสุด|ข่าว|ราคา|อัตรา|ปีนี้|เมื่อไหร่|ใครเป็น|search|google|latest|news|price|today|current|now/i;
 function chatNeeds(t){return CHAT_NEEDS.test(String(t||''));}
+/* ฐานความรู้ที่ผู้ใช้สอนเอง (ninoInternalKnowledge) ค้นในเครื่อง ไม่ต้องใช้เน็ตหรือคีย์ */
+function internal(q){try{return window.ninoInternalKnowledge?window.ninoInternalKnowledge.search(q,4):[];}catch(e){return[];}}
 async function prepare(text,opt){
 pending=null;
 opt=opt||{};
 var chat=!!opt.chat;
-if(!on()||!G().online())return null;
-if(chat?!(substantive(text)&&chatNeeds(text)):!wants(text))return null;
+if(!on())return null;
+var kb=internal(text);
+/* ไม่ต้องค้นเน็ต (ออฟไลน์ หรือไม่เข้าเงื่อนไข) ก็ยังใช้ฐานความรู้ภายในได้ถ้ามีผลตรง */
+if(!G().online()||(chat?!(substantive(text)&&chatNeeds(text)):!wants(text))){
+if(!kb.length)return null;
+pending={q:text,at:Date.now(),srcs:kb,text:format(kb),errs:[],google:false};
+document.dispatchEvent(new CustomEvent('nino:web-used',{detail:{n:kb.length}}));
+return pending;
+}
 var overall=chat?24000:12000;
 if(chat&&window.toast)toast('กำลังค้นเว็บ...');
 var errs=[];
 try{
 var rs=await Promise.race([search(text,{wiki:false}),new Promise(function(r){setTimeout(function(){errs.push('การค้นใช้เวลานานเกิน '+overall/1000+' วินาที');r([]);},overall);})]);
 errs=errs.concat((rs&&rs.errs)||[]);
-var srcs=(rs||[]).slice(0,6);
+var srcs=kb.concat(rs||[]).slice(0,6);
 pending={q:text,at:Date.now(),srcs:srcs,text:format(srcs),errs:errs,google:!!(rs&&rs.google)};
 document.dispatchEvent(new CustomEvent('nino:web-used',{detail:{n:srcs.length}}));
 }catch(e){pending={q:text,at:Date.now(),srcs:[],text:'',errs:[String(e&&e.message||e).slice(0,140)],google:false};}
@@ -113,7 +122,7 @@ if(!on())return'';
 var p=pending;
 if(!p||Date.now()-p.at>120000)return'\n\n## ผลค้นเว็บ\nการค้นเว็บเปิดอยู่แต่ไม่มีผลสำหรับข้อความนี้ ตอบจากความรู้เดิม และบอกผู้ใช้ว่าไม่ได้ค้นข้อมูลล่าสุดให้';
 if(!p.text)return'\n\n## ผลค้นเว็บ\nค้นเว็บแล้วแต่ไม่พบผล'+(p.errs.length?' ('+p.errs.join('; ')+')':'')+'\nอย่าเดาข้อมูลล่าสุด บอกผู้ใช้ตรงๆ ว่าค้นไม่เจอ ถ้า error บอกสาเหตุสั้นๆ (เช่นยังไม่ได้ตั้งคีย์ Gemini หรือ cx)';
-var miss=p.google?'':'\nหมายเหตุ: ยังไม่มีแหล่งจาก Google (ยังไม่ได้ตั้งคีย์ Gemini หรือ cx) ผลมาจาก Wikipedia/Stack Overflow เป็นหลัก อาจตื้น ให้บอกผู้ใช้ด้วย';
+var miss=p.google?'':'\nหมายเหตุ: ยังไม่มีแหล่งจาก Google (ยังไม่ได้ตั้งคีย์ Gemini หรือ cx) ผลมาจากฐานความรู้ภายในและ Stack Overflow เป็นหลัก อาจตื้น ให้บอกผู้ใช้ด้วย';
 return'\n\n## ผลค้นเว็บ (ค้นให้ข้อความนี้แล้ว)\nตอบจากแหล่งนี้เป็นหลัก อ้างเลข [n] ของแหล่งที่ใช้ ห้ามเพิ่มข้อเท็จจริงที่ไม่มีในแหล่ง ถ้าแหล่งขัดกันให้บอกว่าขัดกัน'+miss+'\n'+p.text;
 }
 /* Source list appended under a chat answer so the person can check where it came from. */
@@ -137,7 +146,7 @@ var pd=window.dispatchTool;
 window.dispatchTool=async function(call){
 if(call&&call.name==='web_search'){
 if(!on())return{ok:false,result:null,error:'การค้นเว็บปิดอยู่ ให้ผู้ใช้เปิดปุ่มค้นเว็บก่อน'};
-try{var a=call.args||{},rs=await search(String(a.query||a.q||''),{wiki:false});return{ok:true,result:format(rs)||('ไม่พบผลลัพธ์'+(rs.errs&&rs.errs.length?' ('+rs.errs.join('; ')+')':''))};}
+try{var a=call.args||{},rs=await search(String(a.query||a.q||''),{wiki:false}),all=internal(String(a.query||a.q||'')).concat(rs);return{ok:true,result:format(all)||('ไม่พบผลลัพธ์'+(rs.errs&&rs.errs.length?' ('+rs.errs.join('; ')+')':''))};}
 catch(e){return{ok:false,result:null,error:String(e&&e.message||e)};}
 }
 return pd?pd.apply(this,arguments):{ok:false,result:null,error:'unknown tool'};

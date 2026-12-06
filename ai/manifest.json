@@ -311,8 +311,8 @@
   },
   {
    "path": "js/knowledge.js",
-   "bytes": 5189,
-   "sha": "09e7469838ec148a"
+   "bytes": 5453,
+   "sha": "45bac97ea8f18f2e"
   },
   {
    "path": "js/learn.js",
@@ -516,8 +516,8 @@
   },
   {
    "path": "js/web-search.js",
-   "bytes": 19233,
-   "sha": "891773f2b719ad50"
+   "bytes": 20131,
+   "sha": "98d0b2bf9fd4c767"
   },
   {
    "path": "js/zombie.js",
