@@ -17,6 +17,10 @@ on:
     # Uploading only the zip (before it is unpacked) must not start a build: there is nothing to check yet.
     paths-ignore:
       - '*.zip'
+      # กุญแจเซ็นแก้ workflow หรือเก็บกุญแจไม่ควรสร้าง APK ใหม่ (ต้องรันด้วยมือเท่านั้น)
+      - 'android/signing/**'
+      - '.github/workflows/**'
+      - 'android/ci/**'
 
 permissions:
   contents: write
