@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 43565,
-   "sha": "ff8478ea23073372"
+   "bytes": 44047,
+   "sha": "a74a77ade4258e47"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 44879,
-   "sha": "530549c1aa40c31a"
+   "bytes": 44928,
+   "sha": "0fdc3403f6673ff6"
   },
   {
    "path": "js/amongai-core.js",
@@ -308,6 +308,11 @@
    "path": "js/hud-card.js",
    "bytes": 36074,
    "sha": "7ce77734a9572662"
+  },
+  {
+   "path": "js/hybrid-rrf.js",
+   "bytes": 9729,
+   "sha": "ce06caa364fbc050"
   },
   {
    "path": "js/image-bridge.js",
@@ -526,8 +531,8 @@
   },
   {
    "path": "js/web-search.js",
-   "bytes": 24565,
-   "sha": "b04a522b46576793"
+   "bytes": 24689,
+   "sha": "5d99ac1aa8d9fc38"
   },
   {
    "path": "js/zombie.js",

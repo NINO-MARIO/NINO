@@ -1,0 +1,552 @@
+{
+ "rows": [
+  {
+   "q": "reuse code ก่อนเขียนใหม่",
+   "want": "reuse-first",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "reuse-first",
+     "url": "library://skills/code/analysis/reuse-first/",
+     "text": "02500ff5:573"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-mantra",
+     "url": "library://skills/code/debug/debug-mantra/",
+     "text": "fe5fe024:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "qwen-agent",
+     "url": "library://skills/code/delegate/qwen-agent/",
+     "text": "fd357434:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "scrutinize",
+     "url": "library://skills/code/review/scrutinize/",
+     "text": "2083ee3e:700"
+    }
+   ]
+  },
+  {
+   "q": "debug วนซ้ำ",
+   "want": "debug-loop",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-mantra",
+     "url": "library://skills/code/debug/debug-mantra/",
+     "text": "fe5fe024:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "qwenchance",
+     "url": "library://skills/system/budget-plan/qwenchance/",
+     "text": "16b2025b:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-fix",
+     "url": "library://skills/system/repo-self/self-fix/",
+     "text": "e697def8:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "anti-loop",
+     "url": "library://skills/code/editing/anti-loop/",
+     "text": "2c1c64c3:700"
+    }
+   ]
+  },
+  {
+   "q": "post mortem หลังเกิดเหตุ",
+   "want": "post-mortem",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "post-mortem",
+     "url": "library://skills/code/debug/post-mortem/",
+     "text": "6de7f798:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "management-talk",
+     "url": "library://skills/work/comms/management-talk/",
+     "text": "361b16cb:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-mantra",
+     "url": "library://skills/code/debug/debug-mantra/",
+     "text": "fe5fe024:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-loop",
+     "url": "library://skills/code/debug/debug-loop/",
+     "text": "5a1dfd07:700"
+    }
+   ]
+  },
+  {
+   "q": "security review โค้ด",
+   "want": "security-review",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "security-review",
+     "url": "library://skills/code/review/security-review/",
+     "text": "1684345c:700"
+    }
+   ]
+  },
+  {
+   "q": "mobile UI แก้ไข",
+   "want": "ui-fix-mobile",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "ui-fix-mobile",
+     "url": "library://skills/code/web-files/ui-fix-mobile/",
+     "text": "7ec722a6:610"
+    }
+   ]
+  },
+  {
+   "q": "tdd test ก่อนเขียนโค้ด",
+   "want": "tdd-loop",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "tdd-loop",
+     "url": "library://skills/code/testing/tdd-loop/",
+     "text": "1d1228b5:645"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-mantra",
+     "url": "library://skills/code/debug/debug-mantra/",
+     "text": "fe5fe024:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "scrutinize",
+     "url": "library://skills/code/review/scrutinize/",
+     "text": "2083ee3e:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "prompt-cache",
+     "url": "library://skills/system/budget-plan/prompt-cache/",
+     "text": "4f047dbc:700"
+    }
+   ]
+  },
+  {
+   "q": "silent failure catch",
+   "want": "silent-failure-hunter",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "silent-failure-hunter",
+     "url": "library://skills/code/review/silent-failure-hunter/",
+     "text": "0e11cdaf:700"
+    }
+   ]
+  },
+  {
+   "q": "plan and budget งบประมาณ",
+   "want": "plan-and-budget",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "anti-loop",
+     "url": "library://skills/code/editing/anti-loop/",
+     "text": "2c1c64c3:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "plan-and-budget",
+     "url": "library://skills/system/budget-plan/plan-and-budget/",
+     "text": "f81674d2:635"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "compact-at-boundary",
+     "url": "library://skills/system/budget-plan/compact-at-boundary/",
+     "text": "5b5f527f:567"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "qwenchance",
+     "url": "library://skills/system/budget-plan/qwenchance/",
+     "text": "16b2025b:700"
+    }
+   ]
+  },
+  {
+   "q": "prompt cache",
+   "want": "prompt-cache",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "compact-at-boundary",
+     "url": "library://skills/system/budget-plan/compact-at-boundary/",
+     "text": "5b5f527f:567"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "prompt-cache",
+     "url": "library://skills/system/budget-plan/prompt-cache/",
+     "text": "4f047dbc:700"
+    }
+   ]
+  },
+  {
+   "q": "compact context ตอนถึงขอบเขต",
+   "want": "compact-at-boundary",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "fact-first",
+     "url": "library://skills/code/editing/fact-first/",
+     "text": "102190f7:656"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "qwen-agent",
+     "url": "library://skills/code/delegate/qwen-agent/",
+     "text": "fd357434:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "compact-at-boundary",
+     "url": "library://skills/system/budget-plan/compact-at-boundary/",
+     "text": "5b5f527f:567"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "plan-and-budget",
+     "url": "library://skills/system/budget-plan/plan-and-budget/",
+     "text": "f81674d2:635"
+    }
+   ]
+  },
+  {
+   "q": "github ops issue pr",
+   "want": "github-ops",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "pointer-audit",
+     "url": "library://skills/library/keep/pointer-audit/",
+     "text": "c0344f6c:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "github-ops",
+     "url": "library://skills/system/repo-self/github-ops/",
+     "text": "e4521324:328"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-fix",
+     "url": "library://skills/system/repo-self/self-fix/",
+     "text": "e697def8:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-upgrade",
+     "url": "library://skills/system/repo-self/self-upgrade/",
+     "text": "30d6dbd9:700"
+    }
+   ]
+  },
+  {
+   "q": "self upgrade",
+   "want": "self-upgrade",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-loop",
+     "url": "library://skills/code/debug/debug-loop/",
+     "text": "5a1dfd07:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "verify-loop",
+     "url": "library://skills/code/review/verify-loop/",
+     "text": "10e77fe6:696"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-upgrade",
+     "url": "library://skills/system/repo-self/self-upgrade/",
+     "text": "30d6dbd9:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-fix",
+     "url": "library://skills/system/repo-self/self-fix/",
+     "text": "e697def8:700"
+    }
+   ]
+  },
+  {
+   "q": "library audit ตรวจไลบรารี",
+   "want": "library-audit",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "library-audit",
+     "url": "library://skills/library/keep/library-audit/",
+     "text": "70474caf:287"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "outlaw",
+     "url": "library://skills/lab/games/outlaw/",
+     "text": "926903e3:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "pointer-audit",
+     "url": "library://skills/library/keep/pointer-audit/",
+     "text": "c0344f6c:700"
+    }
+   ]
+  },
+  {
+   "q": "notebook จดบันทึก",
+   "want": "notebook-keeping",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "notebook-keeping",
+     "url": "library://skills/library/keep/notebook-keeping/",
+     "text": "49b8f71c:524"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "pointer-audit",
+     "url": "library://skills/library/keep/pointer-audit/",
+     "text": "c0344f6c:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "decision-record",
+     "url": "library://skills/code/analysis/decision-record/",
+     "text": "d8a289de:507"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "debug-mantra",
+     "url": "library://skills/code/debug/debug-mantra/",
+     "text": "fe5fe024:700"
+    }
+   ]
+  },
+  {
+   "q": "เขียน skill ใหม่ skill-writer",
+   "want": "skill-writer",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "notebook-keeping",
+     "url": "library://skills/library/keep/notebook-keeping/",
+     "text": "49b8f71c:524"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "skill-writer",
+     "url": "library://skills/library/make/skill-writer/",
+     "text": "d6782f0e:698"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "pointer-audit",
+     "url": "library://skills/library/keep/pointer-audit/",
+     "text": "c0344f6c:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-fix",
+     "url": "library://skills/system/repo-self/self-fix/",
+     "text": "e697def8:700"
+    }
+   ]
+  },
+  {
+   "q": "ภาษาไทย thai text",
+   "want": "thai-text",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "thai-text",
+     "url": "library://skills/lang/thai/thai-text/",
+     "text": "b8271d46:356"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "self-fix",
+     "url": "library://skills/system/repo-self/self-fix/",
+     "text": "e697def8:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "skill-writer",
+     "url": "library://skills/library/make/skill-writer/",
+     "text": "d6782f0e:698"
+    }
+   ]
+  },
+  {
+   "q": "amongai เกม",
+   "want": "amongai",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "amongai",
+     "url": "library://skills/lab/games/amongai/",
+     "text": "985ea00d:700"
+    }
+   ]
+  },
+  {
+   "q": "outlaw เกมตะวันตก",
+   "want": "outlaw",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "outlaw",
+     "url": "library://skills/lab/games/outlaw/",
+     "text": "926903e3:700"
+    }
+   ]
+  },
+  {
+   "q": "management talk คุยกับหัวหน้า",
+   "want": "management-talk",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "management-talk",
+     "url": "library://skills/work/comms/management-talk/",
+     "text": "361b16cb:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "post-mortem",
+     "url": "library://skills/code/debug/post-mortem/",
+     "text": "6de7f798:700"
+    }
+   ]
+  },
+  {
+   "q": "decision record ทบทวนการตัดสินใจ",
+   "want": "decision-record",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "decision-record",
+     "url": "library://skills/code/analysis/decision-record/",
+     "text": "d8a289de:507"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "scrutinize",
+     "url": "library://skills/code/review/scrutinize/",
+     "text": "2083ee3e:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "pointer-audit",
+     "url": "library://skills/library/keep/pointer-audit/",
+     "text": "c0344f6c:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "qwenchance",
+     "url": "library://skills/system/budget-plan/qwenchance/",
+     "text": "16b2025b:700"
+    }
+   ]
+  },
+  {
+   "q": "fast edit แก้ไขเร็ว",
+   "want": "fast-edit",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "fast-edit",
+     "url": "library://skills/code/editing/fast-edit/",
+     "text": "1e76e20f:700"
+    },
+    {
+     "src": "ห้องสมุด",
+     "title": "fact-first",
+     "url": "library://skills/code/editing/fact-first/",
+     "text": "102190f7:656"
+    }
+   ]
+  },
+  {
+   "q": "careful mode",
+   "want": "careful-mode",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "careful-mode",
+     "url": "library://skills/system/repo-self/careful-mode/",
+     "text": "98a2e010:638"
+    }
+   ]
+  },
+  {
+   "q": "android native",
+   "want": "android-native",
+   "hits": [
+    {
+     "src": "ห้องสมุด",
+     "title": "android-native",
+     "url": "library://skills/system/android/android-native/",
+     "text": "814e5993:700"
+    }
+   ]
+  },
+  {
+   "q": "สวัสดี",
+   "want": null,
+   "hits": []
+  }
+ ],
+ "medianMs": [
+  7.800000000046566,
+  7.400000000023283,
+  7,
+  6.799999999930151,
+  7.099999999976717,
+  7.199999999953434,
+  7.100000000093132,
+  7.699999999953434,
+  7.599999999976717,
+  7.299999999930151,
+  7.299999999930151,
+  7.299999999930151,
+  7.199999999953434,
+  7.400000000023283,
+  7.700000000069849,
+  6.900000000023283,
+  7.099999999976717,
+  7.099999999976717,
+  7.099999999976717,
+  7.300000000046566,
+  6.600000000093132,
+  7.199999999953434,
+  7.599999999976717,
+  0
+ ],
+ "note": "snapshot ของ localHits บน main 78fcafc: text เก็บเป็น hash (FNV-1a ต่อ UTF-16 unit, ความยาว)"
+}

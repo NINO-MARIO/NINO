@@ -77,6 +77,7 @@ rows.push({src:'ห้องสมุด',title:b.title.replace(/^#\s*/,'').slic
 return rows.sort(function(a,b){return b.score-a.score;}).slice(0,limit||4).map(function(x){delete x.score;return x;});
 }
 function localHits(q){
+if(window.ninoRRF&&window.ninoRRF.enabled()){try{var rh=window.ninoRRF.localHits(q);if(rh&&rh.length)return rh;}catch(e){}}
 var out=[];
 if(window.ninoInternalKnowledge){try{out=out.concat(window.ninoInternalKnowledge.search(q,4));}catch(e){}}
 try{out=out.concat(libraryHits(q,4));}catch(e){}
