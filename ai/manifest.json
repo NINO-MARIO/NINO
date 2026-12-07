@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 44371,
-   "sha": "5cc7e128a5d914ac"
+   "bytes": 44878,
+   "sha": "d61d3c51219f80ee"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 44977,
-   "sha": "52a498514b4b600d"
+   "bytes": 45031,
+   "sha": "59c507c1bf456f02"
   },
   {
    "path": "js/amongai-core.js",
@@ -325,6 +325,11 @@
    "sha": "1b17c149b1346ab5"
   },
   {
+   "path": "js/knowledge-pages.js",
+   "bytes": 13986,
+   "sha": "7728db8e9781b6e1"
+  },
+  {
    "path": "js/knowledge.js",
    "bytes": 5453,
    "sha": "45bac97ea8f18f2e"
@@ -486,8 +491,8 @@
   },
   {
    "path": "js/shelf.js",
-   "bytes": 13894,
-   "sha": "28ae2a6ba78f1749"
+   "bytes": 14171,
+   "sha": "538a978e55a7e389"
   },
   {
    "path": "js/site-dl.js",

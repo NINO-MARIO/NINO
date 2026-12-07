@@ -16,6 +16,8 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "วันที่: เวลาจริงในพรอมต์ทุกโหมด + เครื่องมือ now + history.log (node)" node tools/test/date-utils.test.js
   step "Hybrid RRF: ปิด flag ตรง baseline ทุกไบต์, เปิดแล้ว recall/MRR ไม่แย่กว่า, เวลา (browser)" node tools/test/rrf-browser.test.js
   step "Hybrid RRF: ปุ่ม RRF ซ้ายของปุ่มตัวโน้ตทุกแท็บ, กดสลับ, จำค่า, ไม่ใส่ซ้ำ (browser)" node tools/test/rrf-toggle.test.js
+  step "คลังความรู้: ตรวจตรรกะ (node)" node tools/test/knowledge-pages.test.js
+  step "คลังความรู้: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิก บันทึก เก็บค่า เพดาน 100 (browser)" node tools/test/knowledge-pages-browser.test.js
   step "เมนูโหนด >_ (วงโคจร Sci-fi): เปิด/ปิด ย้ายปุ่มกลับที่เดิม ไม่แตะที่เก็บข้อมูล (browser)" node tools/test/drawer-orbit.test.js
   step "ศูนย์กลาง LLM (llm-hub): เส้นทาง API/โมเดล คิว แคช อุ่นเครื่อง log ตรวจระบบ หน้าจอ (browser)" node tools/test/llm-hub.test.js
   step "โมเดลในแอป Android (llm-native): ninoNative bridge 5, ดาวน์โหลด, โหลด, ตอบ, ลบ, ข้อความผิดพลาดไทย (browser)" node tools/test/llm-native.test.js
