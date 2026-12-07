@@ -39,7 +39,7 @@ run "บันทึกความพลาด L3: อักขระแปล�
 run "บันทึกความพลาด L4: URL ผู้ให้บริการต้องมีแหล่งหรือป้าย (lint-provider-source)" node tools/lessons/lint-provider-source.js
 
 # เทสต์ที่ไม่ใช้เบราว์เซอร์เท่านั้น (continue, card, research ใช้ harness ของเบราว์เซอร์ จึงอยู่ใน verify-all เท่านั้น)
-for t in music-logic music-playlist music-boost mood thought-filter assoc-recall cg-pick cutout-core chat-memory llm-roster llm-board llm-pool llm-search llm-background claude-api claude-proxy gemini-proxy nino-proxy-gemini; do
+for t in music-logic music-playlist music-boost mood thought-filter assoc-recall cg-pick cutout-core chat-memory llm-roster llm-board llm-pool llm-search llm-background claude-api claude-proxy gemini-proxy nino-proxy-gemini hybrid-rrf; do
   run "เทสต์ $t" node "tools/test/$t.test.js"
 done
 

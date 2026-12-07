@@ -14,6 +14,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "หน้าแชท: แถบชื่อ ช่องพิมพ์ โหมดหน้าจอ บับเบิล Build/Commit (browser)" node tools/test/chat-layout.test.js
   step "เว็บ: DuckDuckGo HTML ไม่ใช้คีย์ + ห้องสมุด + ชั้นความรู้ ในแชตและห้องเรียน (browser)" node tools/test/web-ddg-library.test.js
   step "วันที่: เวลาจริงในพรอมต์ทุกโหมด + เครื่องมือ now + history.log (node)" node tools/test/date-utils.test.js
+  step "Hybrid RRF: ปิด flag ตรง baseline ทุกไบต์, เปิดแล้ว recall/MRR ไม่แย่กว่า, เวลา (browser)" node tools/test/rrf-browser.test.js
   step "เมนูโหนด >_ (วงโคจร Sci-fi): เปิด/ปิด ย้ายปุ่มกลับที่เดิม ไม่แตะที่เก็บข้อมูล (browser)" node tools/test/drawer-orbit.test.js
   step "ศูนย์กลาง LLM (llm-hub): เส้นทาง API/โมเดล คิว แคช อุ่นเครื่อง log ตรวจระบบ หน้าจอ (browser)" node tools/test/llm-hub.test.js
   step "โมเดลในแอป Android (llm-native): ninoNative bridge 5, ดาวน์โหลด, โหลด, ตอบ, ลบ, ข้อความผิดพลาดไทย (browser)" node tools/test/llm-native.test.js
@@ -55,6 +56,7 @@ step "card + self-stop tests" node tools/test/card.test.js
 step "music logic tests" node tools/test/music-logic.test.js
 step "เพลง: ลิงก์เพลย์ลิสต์ การเล่นเพลย์ลิสต์ ตำแหน่งกรอบวิดีโอ ปุ่มขยาย (ไม่ใช้เบราว์เซอร์)" node tools/test/music-playlist.test.js
 step "mood label tests" node tools/test/mood.test.js
+step "Hybrid RRF: สูตร RRF, ตัดคำไทย, trigram, การค้นบนคลังทดสอบ, สวิตช์ flag (node)" node tools/test/hybrid-rrf.test.js
 step "CG picker pure tests" node tools/test/cg-pick.test.js
 step "research + Google tests" node tools/test/research.test.js
 step "มิ้ม engine tests (53 cases from the Local AI project)" node mim/tests/engine-tests.js

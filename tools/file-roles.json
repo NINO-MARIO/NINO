@@ -208,5 +208,10 @@
   "tools/test/assoc-recall.test.js": "เทสต์การเรียกความจำเชิงสัมพันธ์ (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)",
   "js/dateManager.js": "DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage",
   "js/connector.js": "ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง",
-  "tools/test/date-utils.test.js": "ทดสอบ DateUtils, บรรทัดเวลาในพรอมต์ทั้งสองโหมด, เครื่องมือ now, history.log และกรณี storage ใช้ไม่ได้"
+  "tools/test/date-utils.test.js": "ทดสอบ DateUtils, บรรทัดเวลาในพรอมต์ทั้งสองโหมด, เครื่องมือ now, history.log และกรณี storage ใช้ไม่ได้",
+  "js/hybrid-rrf.js": "Hybrid RRF (ค่าเริ่มต้นปิด เปิดด้วย nino.hybridRRF=1): BM25 ระดับคำ + BM25 trigram ของตัวอักษร รวมอันดับด้วย RRF k=60 ค้นห้องสมุดและชั้นความรู้ในเครื่อง ไม่แตะข้อมูลและไม่พึ่งไลบรารีภายนอก",
+  "tools/test/hybrid-rrf.test.js": "ทดสอบ Hybrid RRF (node): สูตร RRF ตัวเลข, ตัดคำไทย, trigram, การค้นบนคลังทดสอบ, สวิตช์ flag, localStorage ที่ใช้ไม่ได้",
+  "tools/test/rrf-browser.test.js": "ทดสอบ Hybrid RRF ในเบราว์เซอร์: ปิด flag ตรง snapshot ของ baseline ทุกไบต์, เปิดแล้ว recall@4 และ MRR ไม่แย่กว่า, เวลาสร้างดัชนีครั้งแรก ไม่เกิน 300 ms",
+  "tools/test/fixtures/rrf-fixture.json": "ชุดคำค้นทดสอบ Hybrid RRF (23 คำค้นมีเฉลย + 1 คำทักทายที่ต้องได้ผลว่าง) เฉลยคือชื่อเล่มในห้องสมุด",
+  "tools/test/fixtures/rrf-baseline.json": "snapshot ผล localHits และเวลาของระบบเดิมก่อนมี Hybrid RRF (main 78fcafc) ใช้เทียบว่าปิด flag แล้วผลไม่เปลี่ยน"
 }
