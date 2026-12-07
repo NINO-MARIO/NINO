@@ -26,6 +26,7 @@
 `bash tools/verify-all.sh` รันประมาณ 70 ขั้น แบ่งเป็นกลุ่มดังนี้
 
 - **โครงสร้างและเว็บ:** check strict, web.test.js (ตรวจหน้าเว็บ)
+- **วันที่:** date-utils.test.js (DateUtils และเครื่องมือ now)
 - **เบราว์เซอร์ทั่วไป:** browser, offline (service worker, ตัดเน็ตแล้วเปิดได้), หน้าแชต, เมนูวงโคจร, เพลง, เลเวลอัป, ศูนย์ LLM
 - **โมเดลในเครื่องและ Local AI:** local-llm, local-code-guard, llm-native (Android bridge จำลอง)
 - **NDS (เกมคอนโซล):** ห้อง, นำเข้า, เฟิร์มแวร์เป็นทางเลือก, FreeBIOS, player, คลังตลับ, playtest, detective และ gofront (python)

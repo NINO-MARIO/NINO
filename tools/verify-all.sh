@@ -13,6 +13,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "Outlaw: เสียงบนเครื่องช้า CPU 6x (วัดผล, browser)" node tools/test/outlaw-audio-slow.test.js
   step "หน้าแชท: แถบชื่อ ช่องพิมพ์ โหมดหน้าจอ บับเบิล Build/Commit (browser)" node tools/test/chat-layout.test.js
   step "เว็บ: DuckDuckGo HTML ไม่ใช้คีย์ + ห้องสมุด + ชั้นความรู้ ในแชตและห้องเรียน (browser)" node tools/test/web-ddg-library.test.js
+  step "วันที่: DateUtils + เครื่องมือ now + history.log (node)" node tools/test/date-utils.test.js
   step "เมนูโหนด >_ (วงโคจร Sci-fi): เปิด/ปิด ย้ายปุ่มกลับที่เดิม ไม่แตะที่เก็บข้อมูล (browser)" node tools/test/drawer-orbit.test.js
   step "ศูนย์กลาง LLM (llm-hub): เส้นทาง API/โมเดล คิว แคช อุ่นเครื่อง log ตรวจระบบ หน้าจอ (browser)" node tools/test/llm-hub.test.js
   step "โมเดลในแอป Android (llm-native): ninoNative bridge 5, ดาวน์โหลด, โหลด, ตอบ, ลบ, ข้อความผิดพลาดไทย (browser)" node tools/test/llm-native.test.js
