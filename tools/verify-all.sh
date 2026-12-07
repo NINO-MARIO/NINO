@@ -20,6 +20,8 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "คลังความรู้: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิก บันทึก เก็บค่า เพดาน 100 (browser)" node tools/test/knowledge-pages-browser.test.js
   step "คลังความรู้ (เฟส B): เครื่องมือ knowledge_read/write เพดาน บล็อกพรอมต์ ผู้เขียนหลังเรียน (node)" node tools/test/knowledge-tools.test.js
   step "คลังความรู้ (เฟส B): เครื่องมือในแอปจริง บล็อกพรอมต์ ห้องเรียนเรียกผู้เขียนหลังเรียน (browser)" node tools/test/knowledge-tools-browser.test.js
+  step "คลังความรู้ (เฟส C): ดัชนีค้นทุกเล่ม จัดอันดับ ตัวกรองเล่ม แก้/ลบ แคช เวลา (node)" node tools/test/knowledge-search.test.js
+  step "คลังความรู้ (เฟส C): ค้นในแอปจริงผ่านเครื่องมือ ตัวกรองเล่ม ผลไม่เกิน 5 เวลา (browser)" node tools/test/knowledge-search-browser.test.js
   step "เมนูโหนด >_ (วงโคจร Sci-fi): เปิด/ปิด ย้ายปุ่มกลับที่เดิม ไม่แตะที่เก็บข้อมูล (browser)" node tools/test/drawer-orbit.test.js
   step "ศูนย์กลาง LLM (llm-hub): เส้นทาง API/โมเดล คิว แคช อุ่นเครื่อง log ตรวจระบบ หน้าจอ (browser)" node tools/test/llm-hub.test.js
   step "โมเดลในแอป Android (llm-native): ninoNative bridge 5, ดาวน์โหลด, โหลด, ตอบ, ลบ, ข้อความผิดพลาดไทย (browser)" node tools/test/llm-native.test.js
