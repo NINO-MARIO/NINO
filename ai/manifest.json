@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 44047,
-   "sha": "a74a77ade4258e47"
+   "bytes": 44371,
+   "sha": "5cc7e128a5d914ac"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 44928,
-   "sha": "0fdc3403f6673ff6"
+   "bytes": 44977,
+   "sha": "52a498514b4b600d"
   },
   {
    "path": "js/amongai-core.js",
@@ -473,6 +473,11 @@
    "path": "js/roleplay.js",
    "bytes": 36429,
    "sha": "da82de9da6229b33"
+  },
+  {
+   "path": "js/rrf-toggle.js",
+   "bytes": 2463,
+   "sha": "a84d90b4e1a866a3"
   },
   {
    "path": "js/scenes.js",
