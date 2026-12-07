@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 45408,
-   "sha": "29db289fcf6bef2d"
+   "bytes": 45994,
+   "sha": "b25075a702181ad6"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45085,
-   "sha": "4b9524a2bb2d2de1"
+   "bytes": 45140,
+   "sha": "8a153bea7c1a499b"
   },
   {
    "path": "js/amongai-core.js",
@@ -311,8 +311,8 @@
   },
   {
    "path": "js/hybrid-rrf.js",
-   "bytes": 9729,
-   "sha": "ce06caa364fbc050"
+   "bytes": 9757,
+   "sha": "f8483b954b29bcbd"
   },
   {
    "path": "js/image-bridge.js",
@@ -330,9 +330,14 @@
    "sha": "7728db8e9781b6e1"
   },
   {
+   "path": "js/knowledge-search.js",
+   "bytes": 7907,
+   "sha": "c82fb7dee74bc135"
+  },
+  {
    "path": "js/knowledge-tools.js",
-   "bytes": 13536,
-   "sha": "4cfa411feb723b92"
+   "bytes": 15053,
+   "sha": "ac1257fab4ce66ed"
   },
   {
    "path": "js/knowledge.js",

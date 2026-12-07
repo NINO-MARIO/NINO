@@ -39,9 +39,9 @@ function setup(extraWin) {
     },
     getActiveCharacter: () => ({ name: 'มิ้ม', persona: 'ผู้ช่วยขี้สงสัย' })
   }, extraWin || {});
-  const ctx = { console, Math, Number, String, Object, Array, isFinite, Promise, RegExp, Map, Set, Error, JSON, window: win };
+  const ctx = { console, Math, Number, String, Object, Array, isFinite, Promise, RegExp, Map, Set, Error, JSON, setTimeout, window: win };
   vm.createContext(ctx);
-  for (const f of ['js/knowledge-pages.js', 'js/knowledge-tools.js']) {
+  for (const f of ['js/hybrid-rrf.js', 'js/knowledge-pages.js', 'js/knowledge-search.js', 'js/knowledge-tools.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   return { F, win, calls, T: win.ninoKnowledgeTools, W: win.ninoKnowledgeWriter };
@@ -139,7 +139,29 @@ async function main() {
     ok(win.buildSystemPrompt() === once, 'โหลดซ้ำต้องไม่ต่อบล็อกซ้ำ');
   }
 
-  // 9) ผู้เขียนหลังเรียน
+  // 9) knowledge_search ผ่านเครื่องมือ: ผลถูกจำกัด ตัวกรองเล่ม ข้อผิดพลาดชัด และพรอมต์บอกการค้น
+  {
+    const { T, win, F } = setup();
+    T.handle('knowledge_write', { book: 'debug-loop', text: 'ตั้งเงื่อนไขหยุดให้วนลูปก่อนเสมอ' });
+    T.handle('knowledge_write', { book: 'debug-loop', text: 'ลูปไม่หยุดคือสาเหตุหลักของการค้าง' });
+    const s1 = await T.handleAsync('knowledge_search', { query: 'ลูปหยุด' });
+    ok(s1.ok && s1.result.count >= 1 && s1.result.hits[0].book === BOOK, 'knowledge_search ต้องพบหน้าที่เขียนไว้: ' + JSON.stringify(s1).slice(0, 160));
+    ok(s1.result.hits.every(h => h.snippet.length <= 160), 'ข้อความตัวอย่างในผลต้องไม่เกิน 160 ตัวอักษร');
+    const s2 = await T.handleAsync('knowledge_search', { query: 'ลูป', limit: 99 });
+    ok(s2.ok && s2.result.count <= 5, 'limit ต้องถูกบีบไม่เกิน 5 ผล');
+    const s3 = await T.handleAsync('knowledge_search', { query: 'ลูป', book: 'debug-loop' });
+    ok(s3.ok && s3.result.hits.every(h => h.book === BOOK), 'ตัวกรองเล่มด้วยชื่อสั้นต้องใช้ได้');
+    const s4 = await T.handleAsync('knowledge_search', { query: 'ลูป', book: 'ไม่มีเล่มนี้' });
+    ok(!s4.ok && /ไม่พบเล่ม/.test(s4.error), 'เล่มที่ไม่มีต้องได้ข้อผิดพลาดชัด');
+    const s5 = await T.handleAsync('knowledge_search', { query: '   ' });
+    ok(!s5.ok, 'คำค้นว่างต้องถูกปฏิเสธ');
+    const s6 = await win.dispatchTool({ name: 'knowledge_search', args: { query: 'ลูป' } });
+    ok(s6 && s6.ok, 'dispatchTool ต้องส่ง knowledge_search มาที่ตัวค้น');
+    ok(T.promptBlock(F).indexOf('knowledge_search') >= 0, 'บล็อกพรอมต์ต้องบอกให้ใช้ knowledge_search');
+    ok(T.promptBlock(F).length < 400, 'บล็อกพรอมต์ยังต้องเล็กกว่า 400 ตัวอักษร');
+  }
+
+  // 10) ผู้เขียนหลังเรียน
   {
     const { W, F, calls } = setup();
     const r = await W.afterLesson([BOOK + 'Skill.md'], null);

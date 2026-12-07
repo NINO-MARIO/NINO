@@ -104,6 +104,21 @@
         return { ok: true, result: { book: dir, pages: written, count: S.count(dir) } };
     }
 
+    /* knowledge_search {query, book?, limit?} → ผลไม่เกิน 5 รายการ ข้อความตัวอย่างไม่เกิน 160 ตัวอักษร */
+    async function searchTool(a) {
+        var S = window.ninoKnowledgeSearch;
+        if (!S) return { ok: false, error: 'ระบบค้นคลังยังไม่พร้อม' };
+        var q = typeof a.query === 'string' ? a.query.trim() : '';
+        if (!q) return { ok: false, error: 'ต้องมี query เป็นคำค้น' };
+        var dir = null;
+        if (a.book != null && a.book !== '') {
+            dir = resolveBook(fsOf(), a.book);
+            if (!dir) return { ok: false, error: 'ไม่พบเล่มนี้ในห้องสมุด ลองใช้ชื่อเล่มจาก skill_index' };
+        }
+        var hits = await S.search(q, { book: dir, limit: a.limit });
+        return { ok: true, result: { hits: hits, count: hits.length } };
+    }
+
     /* บล็อกสั้นในพรอมต์: จำนวนหน้ารวมและวิธีใช้ ขนาดคงที่ไม่ขึ้นกับเนื้อหา */
     function promptBlock(F) {
         var pages = 0, books = {};
@@ -112,7 +127,7 @@
             if (m) { pages++; books[m[1]] = true; }
         });
         return '\n\n## คลังความรู้ (หน้า 1–100 ต่อเล่ม · ค้นได้ทั้งแอป)\n' +
-            'มี ' + pages + ' หน้าใน ' + Object.keys(books).length + ' เล่ม · knowledge_read {book} ดูสารบัญ · knowledge_read {book,page} อ่านหน้า (ไม่เกิน ' + MAX_READ + ' ตัวอักษร) · knowledge_write {book,text} จดต่อท้ายเป็นหน้าใหม่ เมื่อได้ความรู้ที่ควรเก็บ';
+            'มี ' + pages + ' หน้าใน ' + Object.keys(books).length + ' เล่ม · knowledge_read {book} ดูสารบัญ · knowledge_read {book,page} อ่านหน้า (ไม่เกิน ' + MAX_READ + ' ตัวอักษร) · knowledge_search {query} หาหน้าที่เกี่ยวข้องทั้งแอป (ไม่เกิน 5 ผล) · knowledge_write {book,text} จดต่อท้ายเป็นหน้าใหม่ เมื่อได้ความรู้ที่ควรเก็บ';
     }
 
     function handle(name, args) {
@@ -123,6 +138,14 @@
         } catch (e) {
             return { ok: false, error: String(e && e.message || e).slice(0, 160) };
         }
+    }
+
+    async function handleAsync(name, args) {
+        if (name === 'knowledge_search') {
+            try { return await searchTool(args || {}); }
+            catch (e) { return { ok: false, error: String(e && e.message || e).slice(0, 160) }; }
+        }
+        return handle(name, args);
     }
 
     /* ผู้เขียนหลังเรียน: ตัวละครที่ใช้งานอยู่เขียนบันทึกเป็นเสียงของตัวเอง จากสรุปบทเรียนที่ตรวจแล้วเท่านั้น */
@@ -181,7 +204,7 @@
     var dt = window.dispatchTool;
     if (typeof dt === 'function') window.dispatchTool = async function (call) {
         var n = String(call && call.name || '');
-        if (n === 'knowledge_read' || n === 'knowledge_write') return handle(n, (call && call.args) || {});
+        if (n === 'knowledge_read' || n === 'knowledge_write' || n === 'knowledge_search') return handleAsync(n, (call && call.args) || {});
         return dt.apply(this, arguments);
     };
     ['buildSystemPrompt', 'buildRoleplaySystemPrompt'].forEach(function (name) {
@@ -196,7 +219,7 @@
     });
 
     window.ninoKnowledgeTools = {
-        handle: handle, splitPages: splitPages, resolveBook: function (name) { return resolveBook(fsOf(), name); },
+        handle: handle, handleAsync: handleAsync, splitPages: splitPages, resolveBook: function (name) { return resolveBook(fsOf(), name); },
         promptBlock: promptBlock, afterLesson: afterLesson,
         MAX_READ: MAX_READ, MAX_WRITE: MAX_WRITE, MAX_PAGES_PER_WRITE: MAX_PAGES_PER_WRITE, LESSON_PAGES: LESSON_PAGES
     };

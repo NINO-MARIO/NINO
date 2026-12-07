@@ -183,6 +183,7 @@
         tokens: tokens,
         trigrams: trigrams,
         buildIndex: buildIndex,
+        rankBm25: rankBm25,
         search: search,
         rrf: rrf,
         RRF_K: RRF_K,
