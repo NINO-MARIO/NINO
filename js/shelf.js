@@ -157,9 +157,10 @@
             '<section class="sh-page sh-right"><div class="sh-pagehead">สมุดจด · notebook.md</div><textarea id="sh-nb" class="sh-nbta" spellcheck="false">' + esc(nb) + '</textarea><div class="sh-actions"><button type="button" class="sh-btn" id="sh-savenb">บันทึกสมุดจด</button></div></section>' +
             '</div>' +
             '<section class="sh-examwrap"><div class="sh-h4 big">ผลสอบตอนเรียน</div>' + examHtml(ex, dir) + '</section>' +
-            '<footer class="sh-foot"><button type="button" class="sh-btn danger" id="sh-del">ลบเล่มนี้</button></footer>' +
+            '<footer class="sh-foot"><button type="button" class="sh-btn" id="sh-kp">คลังความรู้ (' + (window.ninoPages ? window.ninoPages.count(dir) : 0) + ' หน้า)</button><button type="button" class="sh-btn danger" id="sh-del">ลบเล่มนี้</button></footer>' +
             '</div>';
         b.querySelector('#sh-back').onclick = closeBook;
+        b.querySelector('#sh-kp').onclick = function () { if (window.ninoPages) window.ninoPages.open(dir); };
         b.querySelector('#sh-savenb').onclick = function () { F.write(dir + 'notebook.md', b.querySelector('#sh-nb').value); msg('บันทึกสมุดจดแล้ว'); };
         b.querySelector('#sh-del').onclick = function () {
             if (!window.confirm('ลบเล่ม ' + name + ' และสมุดจดคู่เล่ม?')) return;
