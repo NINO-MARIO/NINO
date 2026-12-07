@@ -38,6 +38,7 @@
 - **Hybrid RRF (ฟีเจอร์ใหม่ ปิดเป็นค่าเริ่มต้น):** hybrid-rrf.test.js (node: สูตร RRF, ตัดคำ, trigram, สวิตช์) และ rrf-browser.test.js (browser: ปิด flag ตรง baseline ทุกไบต์ เปิดแล้ว recall@4 และ MRR ไม่แย่กว่า เวลาสร้างดัชนีครั้งแรก ไม่เกิน 300 ms) ชุดทดสอบอยู่ที่ tools/test/fixtures/rrf-fixture.json และ snapshot ของระบบเดิมที่ rrf-baseline.json (ถ้าเนื้อหาห้องสมุดเปลี่ยนโดยตั้งใจ ต้องสร้าง snapshot ใหม่จากระบบเดิม)
 - **ปุ่ม RRF:** rrf-toggle.test.js (browser): ปุ่มซ้ายของปุ่มตัวโน้ตในทุกแท็บที่มีปุ่มนี้ กดสลับแล้วจำค่า ไม่ใส่ซ้ำ
 - **คลังความรู้:** knowledge-pages.test.js (node: ไฟล์ pages/NNN.md, เพดาน 100, หน้าต่อเนื่อง, พื้นที่เก็บเต็ม) และ knowledge-pages-browser.test.js (browser: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิกพร้อมแอนิเมชัน บันทึก เก็บค่า)
+- **คลังความรู้ เฟส B (เครื่องมือ AI + ผู้เขียนหลังเรียน):** knowledge-tools.test.js (node: แบ่งหน้า ค้นเล่ม เพดานอ่าน 3000 เขียน 6000 บล็อกพรอมต์ dispatchTool ผู้เขียนกรณียกเลิกและ JSON ผิดรูปแบบ) และ knowledge-tools-browser.test.js (browser: พรอมต์มีบล็อก เขียนลงไฟล์จริง ห้องเรียนจริงเรียกผู้เขียนแล้วเขียนหน้าถัดไป)
 - **วิจัย:** research/llm/test_charlm.py (numpy)
 
 ## 4. รันเทสต์เดียว

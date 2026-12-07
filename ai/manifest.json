@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 44878,
-   "sha": "d61d3c51219f80ee"
+   "bytes": 45408,
+   "sha": "29db289fcf6bef2d"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45031,
-   "sha": "59c507c1bf456f02"
+   "bytes": 45085,
+   "sha": "4b9524a2bb2d2de1"
   },
   {
    "path": "js/amongai-core.js",
@@ -206,8 +206,8 @@
   },
   {
    "path": "js/classroom.js",
-   "bytes": 18914,
-   "sha": "b57f7f94dd8093b1"
+   "bytes": 19354,
+   "sha": "8e83216751b6ccec"
   },
   {
    "path": "js/claude-api.js",
@@ -328,6 +328,11 @@
    "path": "js/knowledge-pages.js",
    "bytes": 13986,
    "sha": "7728db8e9781b6e1"
+  },
+  {
+   "path": "js/knowledge-tools.js",
+   "bytes": 13536,
+   "sha": "4cfa411feb723b92"
   },
   {
    "path": "js/knowledge.js",
