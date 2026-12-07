@@ -205,8 +205,5 @@
   "js/thought-filter.js": "ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล",
   "tools/test/thought-filter.test.js": "เทสต์ตัวกรองบันทึกความคิด (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)",
   "js/assoc-recall.js": "การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม)",
-  "tools/test/assoc-recall.test.js": "เทสต์การเรียกความจำเชิงสัมพันธ์ (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)",
-  "js/dateManager.js": "DateUtils: อ่านเวลาเขต Asia/Bangkok (iso/date/time/datetime/thai/epoch) และ history.log แบบวนทับใน localStorage",
-  "js/connector.js": "ตัวเชื่อม AI กับ DateUtils: เครื่องมือ now ให้ AI อ่านเวลาจากแอป ส่งเครื่องมืออื่นต่อให้ตัวเดิม",
-  "tools/test/date-utils.test.js": "ทดสอบ DateUtils และเครื่องมือ now หลายรูปแบบ เขตเวลาไทย วนทับ history.log และ localStorage ใช้ไม่ได้"
+  "tools/test/assoc-recall.test.js": "เทสต์การเรียกความจำเชิงสัมพันธ์ (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)"
 }

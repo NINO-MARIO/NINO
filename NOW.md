@@ -90,57 +90,55 @@
 72. js/lib-health.js  
 73. js/prompt-cache.js  
 74. js/loop-guard.js  
-75. js/dateManager.js  
-76. js/connector.js  
-77. js/no-emoji.js  
-78. js/amongai-core.js  
-79. js/amongai.js  
-80. js/outlaw.js  
-81. js/site-dl.js  
-82. js/site168.js  
-83. js/zombie.js  
-84. js/nds.js  
-85. js/ui-dock.js  
-86. js/fonts.js  
-87. js/mood.js  
-88. js/thought-filter.js  
-89. js/assoc-recall.js  
-90. js/cg-library.js  
-91. js/cg-pick.js  
-92. js/chat-card.js  
-93. mim/engine/00-core.js  
-94. mim/engine/10-text.js  
-95. mim/engine/12-romanize.js  
-96. mim/engine/05-seed.js  
-97. mim/engine/38-profile.js  
-98. mim/engine/35-lexicon.js  
-99. mim/engine/36-graph.js  
-100. mim/engine/20-store.js  
-101. mim/engine/31-calibrate.js  
-102. mim/engine/30-retrieval.js  
-103. mim/engine/40-language.js  
-104. mim/engine/32-intent.js  
-105. mim/engine/33-links.js  
-106. mim/engine/37-thinker.js  
-107. mim/engine/45-manners.js  
-108. mim/engine/46-textpipe.js  
-109. mim/engine/39-learn.js  
-110. mim/engine/47-compose.js  
-111. mim/engine/48-selfstudy.js  
-112. mim/engine/49-sources.js  
-113. mim/engine/54-webcand.js  
-114. mim/engine/52-coin.js  
-115. mim/engine/53-skills.js  
-116. mim/engine/50-chat.js  
-117. mim/nadia.js  
-118. mim/data/sources-th.js  
-119. mim/data/pack-th.js  
-120. mim/data/aliases-th.js  
-121. mim/engine/34-aliases.js  
-122. mim/mim.js  
-123. app.js  
-124. js/drawer-orbit.js  
-125. js/llm-hub.js
+75. js/no-emoji.js  
+76. js/amongai-core.js  
+77. js/amongai.js  
+78. js/outlaw.js  
+79. js/site-dl.js  
+80. js/site168.js  
+81. js/zombie.js  
+82. js/nds.js  
+83. js/ui-dock.js  
+84. js/fonts.js  
+85. js/mood.js  
+86. js/thought-filter.js  
+87. js/assoc-recall.js  
+88. js/cg-library.js  
+89. js/cg-pick.js  
+90. js/chat-card.js  
+91. mim/engine/00-core.js  
+92. mim/engine/10-text.js  
+93. mim/engine/12-romanize.js  
+94. mim/engine/05-seed.js  
+95. mim/engine/38-profile.js  
+96. mim/engine/35-lexicon.js  
+97. mim/engine/36-graph.js  
+98. mim/engine/20-store.js  
+99. mim/engine/31-calibrate.js  
+100. mim/engine/30-retrieval.js  
+101. mim/engine/40-language.js  
+102. mim/engine/32-intent.js  
+103. mim/engine/33-links.js  
+104. mim/engine/37-thinker.js  
+105. mim/engine/45-manners.js  
+106. mim/engine/46-textpipe.js  
+107. mim/engine/39-learn.js  
+108. mim/engine/47-compose.js  
+109. mim/engine/48-selfstudy.js  
+110. mim/engine/49-sources.js  
+111. mim/engine/54-webcand.js  
+112. mim/engine/52-coin.js  
+113. mim/engine/53-skills.js  
+114. mim/engine/50-chat.js  
+115. mim/nadia.js  
+116. mim/data/sources-th.js  
+117. mim/data/pack-th.js  
+118. mim/data/aliases-th.js  
+119. mim/engine/34-aliases.js  
+120. mim/mim.js  
+121. app.js  
+122. js/drawer-orbit.js  
+123. js/llm-hub.js
 
 ## แผนที่ไฟล์ (บทบาทมาจาก tools/file-roles.json · เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นั่น)
 | ไฟล์ | บทบาท |
@@ -198,14 +196,12 @@
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน |
 | `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/TokenMe/Local) + getCfg/compatProfile |
-| `js/connector.js` | ตัวเชื่อม AI กับ DateUtils: เครื่องมือ now ให้ AI อ่านเวลาจากแอป ส่งเครื่องมืออื่นต่อให้ตัวเดิม |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล |
 | `js/continuation.js` | เขียนต่ออัตโนมัติแบบจัดประเภทเหตุผลที่โมเดลหยุด: ถูกตัด/สัญญาณหลุด = ต่อทันที · ขัดข้องชั่วคราว = ลองใหม่ · ตัวกรองเนื้อหา = ลองใหม่จำกัดรอบแล้วแจ้งตรงๆ ใช้ร่วมกันในโรลเพลย์และแชท |
 | `js/cutout-core.js` | ตัดพื้นหลังรูป: GrabCut เขียนเองด้วย JavaScript ไม่มีเครือข่าย ใช้ได้ทั้งเวิร์กเกอร์และ Node (ทดสอบด้วย tools/test/cutout-core.test.js) |
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) |
-| `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok (iso/date/time/datetime/thai/epoch) และ history.log แบบวนทับใน localStorage |
 | [ล็อก] `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm/TokenMe) พร้อมเพดานบริบทและตัวกันความลับ |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น |
