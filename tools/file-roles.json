@@ -205,5 +205,8 @@
   "js/thought-filter.js": "ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล",
   "tools/test/thought-filter.test.js": "เทสต์ตัวกรองบันทึกความคิด (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)",
   "js/assoc-recall.js": "การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม)",
-  "tools/test/assoc-recall.test.js": "เทสต์การเรียกความจำเชิงสัมพันธ์ (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)"
+  "tools/test/assoc-recall.test.js": "เทสต์การเรียกความจำเชิงสัมพันธ์ (ฟังก์ชันล้วน ไม่ต้องใช้เบราว์เซอร์)",
+  "js/dateManager.js": "DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage",
+  "js/connector.js": "ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง",
+  "tools/test/date-utils.test.js": "ทดสอบ DateUtils, บรรทัดเวลาในพรอมต์ทั้งสองโหมด, เครื่องมือ now, history.log และกรณี storage ใช้ไม่ได้"
 }
