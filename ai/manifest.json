@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 45994,
-   "sha": "b25075a702181ad6"
+   "bytes": 46275,
+   "sha": "9e2365d6a7e069e7"
   },
   {
    "path": "README.md",
@@ -381,8 +381,8 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 37720,
-   "sha": "5daeee7d2e457f6c"
+   "bytes": 46065,
+   "sha": "9f0481d02cbb6256"
   },
   {
    "path": "js/loop-guard.js",
