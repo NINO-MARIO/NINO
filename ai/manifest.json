@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 43050,
-   "sha": "434b65daabd2d935"
+   "bytes": 43565,
+   "sha": "ff8478ea23073372"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 44781,
-   "sha": "86a51451f0bb8dc0"
+   "bytes": 44879,
+   "sha": "530549c1aa40c31a"
   },
   {
    "path": "js/amongai-core.js",
@@ -230,6 +230,11 @@
    "sha": "a8f0c8a86ac5a5cb"
   },
   {
+   "path": "js/connector.js",
+   "bytes": 1827,
+   "sha": "343103e5e7661cb0"
+  },
+  {
    "path": "js/console-ui.js",
    "bytes": 69058,
    "sha": "a6354377257251e2"
@@ -258,6 +263,11 @@
    "path": "js/cutout-worker.js",
    "bytes": 897,
    "sha": "4155f03a8c9a573c"
+  },
+  {
+   "path": "js/dateManager.js",
+   "bytes": 3891,
+   "sha": "4a08c6fe0f365a34"
   },
   {
    "path": "js/delegate.js",
@@ -371,8 +381,8 @@
   },
   {
    "path": "js/modes-session.js",
-   "bytes": 28978,
-   "sha": "c9baed73656848c7"
+   "bytes": 29223,
+   "sha": "fc89f0b6f58394c0"
   },
   {
    "path": "js/mood.js",
