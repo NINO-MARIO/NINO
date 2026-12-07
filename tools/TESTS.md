@@ -36,6 +36,7 @@
 - **ความจำแชต:** chat-memory (node: ข้อเท็จจริง 12 ข้อหลัง 300 ข้อความ 16 เคส) และ chat-memory-ui (browser: chatTurn จริง สรุปเข้า system prompt คงอยู่หลังบันทึกและรีโหลด 13 การตรวจ)
 - **เว็บและห้องสมุด:** web-ddg-library.test.js (browser): DuckDuckGo HTML ไม่ใช้คีย์ (แยกผล, ตัดโฆษณา, แจ้งเมื่อถูกขอให้ยืนยันว่าไม่ใช่บอท), ห้องสมุด (หนังสือ + โน้ต, จัดอันดับตามคำหายาก), ชั้นความรู้ ในปุ่มเว็บ แชต และห้องเรียน
 - **Hybrid RRF (ฟีเจอร์ใหม่ ปิดเป็นค่าเริ่มต้น):** hybrid-rrf.test.js (node: สูตร RRF, ตัดคำ, trigram, สวิตช์) และ rrf-browser.test.js (browser: ปิด flag ตรง baseline ทุกไบต์ เปิดแล้ว recall@4 และ MRR ไม่แย่กว่า เวลาสร้างดัชนีครั้งแรก ไม่เกิน 300 ms) ชุดทดสอบอยู่ที่ tools/test/fixtures/rrf-fixture.json และ snapshot ของระบบเดิมที่ rrf-baseline.json (ถ้าเนื้อหาห้องสมุดเปลี่ยนโดยตั้งใจ ต้องสร้าง snapshot ใหม่จากระบบเดิม)
+- **ปุ่ม RRF:** rrf-toggle.test.js (browser): ปุ่มซ้ายของปุ่มตัวโน้ตในทุกแท็บที่มีปุ่มนี้ กดสลับแล้วจำค่า ไม่ใส่ซ้ำ
 - **วิจัย:** research/llm/test_charlm.py (numpy)
 
 ## 4. รันเทสต์เดียว
