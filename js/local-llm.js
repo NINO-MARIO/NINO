@@ -113,6 +113,10 @@
   var gen = 0, stallTimer = null, abandon = null; // abandon: ปฏิเสธการรอ load() ที่ค้างอยู่
   var listeners = [];
   var lastUsage = null;
+  var dl = null;          // การดาวน์โหลดที่ยังทำงานอยู่ {ac, w, native, p} ใช้ยกเลิกได้จริง
+  var modPromise = null;  // โมดูล wllama ที่โหลดแล้ว (ใช้ CacheManager ของมัน)
+  var stalledGen = 0;     // รอบที่ค้างและตั้งข้อความไว้แล้ว ไม่ให้ข้อผิดพลาดจากการยกเลิกทับข้อความ
+  var forgetting = false; // กำลังลบโมเดล ห้ามเริ่มโหลดระหว่างนี้
 
   function abortErr() { var e = new Error('ยกเลิกการตอบแล้ว'); e.name = 'AbortError'; return e; }
   function mb(bytes) { return Math.round(bytes / 1000000); }
@@ -147,6 +151,7 @@
     if (state === 'downloading') { lastError = 'รอให้การดาวน์โหลดปัจจุบันจบหรือยกเลิกก่อนเปลี่ยนโมเดล'; emit(); return false; }
     gen++;
     clearTimeout(stallTimer); stallTimer = null;
+    cancelDownload();
     var old = wl;
     if (old && typeof old.exit === 'function') { try { Promise.resolve(old.exit()).catch(function () { /* ปิดไม่สำเร็จ ไม่เป็นไร */ }); } catch (e) { /* ไม่เป็นไร */ } }
     MODEL = m; wl = null; loading = null; state = 'off'; progress = 0; lastError = '';
@@ -202,7 +207,9 @@
     clearTimeout(stallTimer);
     stallTimer = setTimeout(function () {
       var text = 'ดาวน์โหลดค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองใหม่เมื่อสัญญาณดีขึ้น';
+      stalledGen = myGen;
       fail(myGen, text);
+      if (myGen === gen) cancelDownload(); // ยกเลิกงานจริง ไม่ปล่อยให้ทำต่อเบื้องหลัง
       var e = new Error(text); e.stalled = true;
       if (abandon && myGen === gen) { var f = abandon; abandon = null; f(e); }
     }, stallMs);
@@ -214,18 +221,82 @@
     clearMarker(); emit();
   }
 
+  // ยกเลิกงานดาวน์โหลดที่ยังทำงานอยู่จริง: ฝั่งเว็บ abort ที่ fetch, ฝั่งแอป Android ส่งคำสั่ง cancel
+  // แล้วรอให้งานเดิมปิดตัวไม่เกิน SETTLE_MS (ไม่ใช่คูลดาวน์ของการลองใหม่ เป็นแค่เวลารอให้ปิดตัว)
+  var SETTLE_MS = 3000;
+  function cancelDownload() {
+    var d = dl; dl = null;
+    if (!d) return Promise.resolve();
+    try { if (d.ac) d.ac.abort(); } catch (e) { /* ยกเลิกไม่ได้ก็ปล่อยไป */ }
+    try { if (d.native && typeof d.native.cancel === 'function') d.native.cancel(); } catch (e) { /* ไม่เป็นไร */ }
+    try { if (d.w && typeof d.w.exit === 'function') Promise.resolve(d.w.exit()).catch(function () { /* ไม่เป็นไร */ }); } catch (e) { /* ไม่เป็นไร */ }
+    var settle = Promise.resolve(d.p).then(function () {}, function () {});
+    var bound = new Promise(function (r) { setTimeout(r, SETTLE_MS); });
+    return Promise.race([settle, bound]);
+  }
+  function getModule() {
+    if (!modPromise) modPromise = import(CDN + 'index.js').catch(function (e) { modPromise = null; throw e; });
+    return modPromise;
+  }
+  // URL เดียวกับที่ wllama ใช้ดาวน์โหลด (ใช้เป็นกุญแจหาไฟล์ในแคช)
+  function hfUrl(m) { return 'https://huggingface.co/' + m.repo + '/resolve/main/' + m.file; }
+  // ลบไฟล์ของโมเดลนั้นจากแคชของ wllama (ทั้งที่โหลดเสร็จและที่ค้าง) คืนข้อความผิดพลาดหรือ null
+  async function removeModelFiles(m) {
+    if (!m || m.backend === 'native') return null; // ไฟล์ในแอป Android ลบจากหน้านี้ไม่ได้ (ต้องมีคำสั่งลบในแอป)
+    var mod = await getModule().catch(function () { return null; });
+    if (!mod) return 'ลบไฟล์โมเดลไม่ได้ เพราะยังเปิดตัวจัดการไฟล์ไม่ได้ (ต้องมีอินเทอร์เน็ต)';
+    if (typeof mod.CacheManager !== 'function') return null; // ไม่มีตัวจัดการแคช (ไม่มีไฟล์ให้ลบ)
+    try { await new mod.CacheManager().delete(hfUrl(m)); return null; }
+    catch (e) { return 'ลบไฟล์โมเดลในเครื่องไม่สำเร็จ ลองกดลบอีกครั้ง'; }
+  }
+  // ก่อนดาวน์โหลดใหม่: ลบไฟล์ค้างที่ไม่มีข้อมูลกำกับ (ไฟล์ที่โหลดไม่จบ wllama ไม่ใช้ต่อ) ความล้มเหลวไม่ขัดการโหลด
+  async function pruneOrphans(mod) {
+    try {
+      if (!mod || typeof mod.CacheManager !== 'function') return;
+      var cm = new mod.CacheManager();
+      var list = await cm.list();
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        if (!(e.metadata && e.metadata.originalURL)) await cm.delete(e.name);
+      }
+    } catch (e) { /* ลบไม่ได้ก็ปล่อยไว้ */ }
+  }
+  // พื้นที่ที่ใช้จริงของแต่ละโมเดลในเว็บ และไฟล์ค้าง (ไบต์)
+  async function storageInfo() {
+    var out = { models: {}, partial: 0, native: null };
+    MODELS.forEach(function (m) { if (m.backend !== 'native') out.models[m.id] = 0; });
+    if (nativeHost()) {
+      try { var st = await nativeCall('llm.status', {}); out.native = { installed: !!(st.llm && st.llm.installed), bytes: (st.llm && st.llm.bytes) || 0 }; }
+      catch (e) { out.native = null; }
+    }
+    var mod = await getModule().catch(function () { return null; });
+    if (!mod || typeof mod.CacheManager !== 'function') return out;
+    var list = await new mod.CacheManager().list();
+    list.forEach(function (e) {
+      var url = e.metadata && e.metadata.originalURL;
+      var hit = MODELS.find(function (m) { return m.backend !== 'native' && hfUrl(m) === url; });
+      if (hit) out.models[hit.id] += e.size || 0;
+      else if (!url) out.partial += e.size || 0;
+    });
+    return out;
+  }
+
   // โหลดตัวรันและไฟล์โมเดล (เรียกหลังผู้ใช้ยืนยันแล้วเท่านั้น หรือเรียกเองเมื่อ canAutoLoad)
   // โหลดผ่านแอป Android: แอปดาวน์โหลดและตรวจ sha256 เอง แล้วโหลดเข้า llama.cpp
   function loadNative() {
     var myGen = ++gen;
     state = 'downloading'; progress = 0; lastError = '';
     setMarker(MODEL.id); armStall(myGen); emit();
+    var mine = { ac: null, w: null, native: null, p: null };
+    dl = mine;
     loading = (async function () {
-      await nativeCall('llm.download', {}, function (m) {
+      mine.native = nativeCall('llm.download', {}, function (m) {
         if (myGen !== gen) return;
         if (typeof m.progress === 'number') progress = Math.min(99, m.progress);
         armStall(myGen); emit();
       });
+      await mine.native;
+      if (dl === mine) dl = null;
       if (myGen !== gen) throw abortErr();
       await nativeCall('llm.load', {});
       if (myGen !== gen) throw abortErr();
@@ -234,16 +305,21 @@
       clearMarker(); clearInterrupted(); emit();
       return wl;
     })().catch(function (e) {
+      if (dl === mine) dl = null;
       if (e && e.name === 'AbortError') throw e;
+      if (stalledGen === myGen) throw e; // ค้างแล้ว ข้อความค้างเกินเวลาอยู่แล้ว
       fail(myGen, nativeFriendly(e));
       throw e;
     });
+    mine.p = loading;
     return loading;
   }
 
   function load() {
     if (isReady()) return Promise.resolve(wl);
     if (loading) return loading;
+    if (forgetting) return Promise.reject(new Error('กำลังลบโมเดลอยู่ รอให้เสร็จก่อน'));
+    if (dl) return cancelDownload().then(load); // งานเดิมยังค้าง: ยกเลิกและรอให้จบก่อนเริ่มใหม่
     refreshNative();
     if (MODEL.backend === 'native') return probeNative().then(function () { return loadNative(); });
     var reason = memoryReason();
@@ -253,11 +329,15 @@
     var stalledP = new Promise(function (_, reject) { abandon = reject; });
     stalledP.catch(function () { /* ถูกรอในขั้นตอนโหลดอยู่แล้ว */ });
     setMarker(MODEL.id); armStall(myGen); emit();
+    var mine = { ac: new AbortController(), w: null, native: null, p: null };
+    dl = mine;
     loading = (async function () {
-      var mod = await import(CDN + 'index.js');
+      var mod = await getModule();
       var Wllama = mod.Wllama;
       if (typeof Wllama !== 'function') throw new Error('ตัวรัน wllama ไม่ถูกต้อง');
       var w = new Wllama({ default: CDN + 'wasm/wllama.wasm' }, { parallelDownloads: 1 });
+      mine.w = w;
+      await pruneOrphans(mod);
       var threads = self.crossOriginIsolated ? undefined : 1;
       await Promise.race([w.loadModelFromHF({ repo: MODEL.repo, file: MODEL.file }, {
         progressCallback: function (p) {
@@ -265,9 +345,10 @@
           if (p && p.total > 0) progress = Math.min(100, Math.round(p.loaded / p.total * 100));
           armStall(myGen); emit();
         },
-        n_ctx: 2048, n_threads: threads
+        n_ctx: 2048, n_threads: threads, signal: mine.ac.signal
       }), stalledP]);
       abandon = null;
+      if (dl === mine) dl = null;
       if (myGen !== gen) { try { await w.exit(); } catch (e) { /* ปิดไม่สำเร็จ ไม่เป็นไร */ } throw abortErr(); }
       clearTimeout(stallTimer); stallTimer = null;
       wl = w; state = 'ready'; progress = 100;
@@ -275,10 +356,12 @@
       return w;
     })().catch(function (e) {
       abandon = null;
+      if (dl === mine) dl = null;
       if (e && e.name === 'AbortError') throw e;
-      if (!(e && e.stalled)) fail(myGen, friendly(e)); // กรณีค้างได้ตั้งสถานะไว้แล้วใน armStall
+      if (!(e && e.stalled) && stalledGen !== myGen) fail(myGen, friendly(e)); // กรณีค้างได้ตั้งสถานะไว้แล้วใน armStall
       throw e;
     });
+    mine.p = loading;
     return loading;
   }
 
@@ -384,15 +467,34 @@
     return text;
   }
 
-  // ลบโมเดลออกจากหน่วยความจำและยกเลิกการยินยอม ไฟล์ที่แคชโดยเบราว์เซอร์ยังอยู่จนกว่าจะล้างแคช
+  // ลบโมเดล: ยกเลิกการดาวน์โหลดที่ค้าง ปิดตัวรัน ลบไฟล์ของโมเดลนั้นจริง แล้วค่อยรีเซ็ตสถานะ
   async function forget() {
     gen++; // ทำให้การโหลดที่ค้างอยู่ไม่มีผล
-    clearTimeout(stallTimer); stallTimer = null;
-    try { if (wl && typeof wl.exit === 'function') await wl.exit(); } catch (e) { /* ปิดไม่สำเร็จ ไม่เป็นไร */ }
-    wl = null; loading = null; state = 'off'; progress = 0; lastError = '';
-    clearMarker(); clearInterrupted();
+    forgetting = true;
     setConsent(false);
-    emit();
+    clearTimeout(stallTimer); stallTimer = null;
+    try {
+      await cancelDownload();
+      try { if (wl && typeof wl.exit === 'function') await wl.exit(); } catch (e) { /* ปิดไม่สำเร็จ ไม่เป็นไร */ }
+      var removeErr = await removeModelFiles(MODEL);
+      wl = null; loading = null; state = 'off'; progress = 0; lastError = '';
+      if (removeErr) { state = 'error'; lastError = removeErr; }
+      clearMarker(); clearInterrupted();
+    } finally {
+      forgetting = false;
+      emit();
+    }
+  }
+
+  // ข้อความพื้นที่ที่ใช้ในเครื่อง (ใช้ mb() เดิม)
+  function storageText(i) {
+    var parts = MODELS.filter(function (m) { return m.backend !== 'native'; }).map(function (m) { return m.name + ' ' + mb(i.models[m.id] || 0) + ' MB'; });
+    var line = 'พื้นที่ที่ใช้ในเครื่อง: ' + parts.join(' · ');
+    if (i.partial > 0) line += '\nไฟล์โหลดค้าง ' + mb(i.partial) + ' MB (จะถูกลบเมื่อเริ่มโหลดรอบถัดไป)';
+    if (i.native) line += i.native.installed
+      ? '\nแอป Android: ติดตั้งแล้ว ' + mb(i.native.bytes) + ' MB (ลบจากหน้านี้ยังไม่ได้ ต้องมีการอัปเดตแอป)'
+      : '\nแอป Android: ยังไม่ได้ติดตั้งโมเดล';
+    return line;
   }
 
   // เปิดแท็บ LLM ใน NINO Console (>_) ถ้ายังไม่มีคอนโซล ไม่ทำอะไร
@@ -421,6 +523,17 @@
       return MODEL.name + ' · ประมาณ ' + mb(MODEL.bytes) + ' MB · ต้นทาง ' + MODEL.origin + ' · ใบอนุญาต ' + MODEL.license + '. ' + MODEL.note + ' แนะนำให้ใช้ Wi-Fi';
     }
     p.textContent = infoText();
+    var storageLine = document.createElement('p');
+    storageLine.className = 'nc-muted';
+    storageLine.style.cssText = 'margin:0 0 8px;line-height:1.5;white-space:pre-line';
+    var lastStoKey = null;
+    function refreshStorage(s) {
+      var key = s.state + ':' + (s.model && s.model.id) + ':' + s.consented;
+      if (key === lastStoKey) return;
+      lastStoKey = key;
+      storageInfo().then(function (i) { storageLine.textContent = storageText(i); },
+        function () { storageLine.textContent = 'พื้นที่ที่ใช้: ตรวจไม่ได้'; });
+    }
     var modelBtns = {};
     var modelRow = document.createElement('div');
     modelRow.className = 'nc-row';
@@ -468,7 +581,7 @@
       load().catch(function () { /* สถานะจะแสดงผ่าน subscribe */ });
     });
     row.appendChild(del); row.appendChild(go);
-    wrap.appendChild(h); wrap.appendChild(p); wrap.appendChild(modelRow); wrap.appendChild(modeNote); wrap.appendChild(modeRow); wrap.appendChild(msg); wrap.appendChild(bar); wrap.appendChild(row);
+    wrap.appendChild(h); wrap.appendChild(p); wrap.appendChild(storageLine); wrap.appendChild(modelRow); wrap.appendChild(modeNote); wrap.appendChild(modeRow); wrap.appendChild(msg); wrap.appendChild(bar); wrap.appendChild(row);
     el.appendChild(wrap);
 
     function render(s) {
@@ -479,6 +592,7 @@
         modelBtns[id].disabled = s.state === 'downloading';
       });
       p.textContent = infoText();
+      refreshStorage(s);
       fill.style.width = s.progress + '%';
       var busy = s.state === 'downloading';
       bar.style.display = busy || s.state === 'ready' ? 'block' : 'none';

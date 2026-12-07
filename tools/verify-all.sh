@@ -51,6 +51,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "มิ้ม popup: open, teach, enable, answer, persist, phone width (browser)" node mim/tests/mim-popup.test.js
 step "เลเวลอัปหลังรีบูต: จอรีบูต ป็อปอัพ LEVEL UP นับเลเวลเมื่ออัปเกรดเท่านั้น ลดการเคลื่อนไหว (browser)" node tools/test/level-up.test.js
 step "โมเดลในเครื่อง Gemma/Qwen (ทางสำรองแชตโค้ดและโรลเพลย์): แท็บ LLM ของคอนโซล ยินยอมก่อน ดาวน์โหลด ตอบแทน API ไม่ให้มิ้ม/นาเดียร์ ลดการค้าง โหลดค้างยกเลิก เด้งกลางคันไม่โหลดเอง" node tools/test/local-llm.test.js
+step "โมเดลในเครื่อง: ดาวน์โหลดค้างยกเลิกจริง ลองใหม่ไม่ซ้อน เรียกซ้ำได้งานเดียว ลบไฟล์โมเดลจริง ไฟล์กำพร้าถูกลบ แผงบอกขนาดตรงไฟล์ (ไม่มีเครือข่าย)" node tools/test/local-llm-download.test.js
 step "ชั้นโค้ดของโมเดลในเครื่อง: ตรวจคำตอบก่อนส่ง (ไวยากรณ์ js, json, รั้วโค้ดปิดครบ, ไม่บอกชื่อโมเดลอื่น)" node tools/test/local-code-guard.test.js
 step "โหมด 1 รวมกับมิ้ม: ตอบเฉพาะคำที่มิ้มไม่รู้ ดึงความรู้ตรงคำถาม ตรวจคำตอบ ห้ามบอกชื่อโมเดลอื่น (ไม่มีเครือข่าย)" node tools/test/mim-llm.test.js
 step "โหมด 1 ในหน้ามิ้มจริง (browser): ไม่รู้แล้วกลับไปตอบเดิมพร้อมเหตุผล โหมด 2 ไม่ใช้โมเดลในมิ้ม ปุ่มสลับโหมด" node tools/test/mim-llm-popup.test.js
