@@ -120,57 +120,10 @@ const KEY = 'sk-SECRET-UI-7781';
     return good;
 
   }), 'พรีเซ็ต Pollinations เพิ่มเป็นงานสาธารณะ บทบาท worker และปิดอยู่');
-  // การ์ดมิ้ม: ช่องความจำ นิสัยที่ล็อก และการล้าง
-  ok(await P.evaluate(() => /มิ้ม: สถานะและความจำ/.test(document.body.textContent)), 'การ์ดมิ้มแสดงอยู่บนหน้าโมเดล');
-  ok(await P.evaluate(() => { const b = [...document.querySelectorAll('#rt-host button')].find(x => x.textContent.indexOf('สนุก') === 0); return !!b && b.disabled === true; }), 'โหมดสนุกล็อกไว้เมื่อใช้งานไม่ครบ 7 วัน');
-  ok(await P.evaluate(() => {
-    const inp = document.querySelector('#rt-host input[placeholder^="เช่น ชื่อที่อยากให้เรียก"]');
-    inp.value = 'เรียกว่าน้องแพร';
-    [...document.querySelectorAll('#rt-host button')].find(x => x.textContent === 'เพิ่มช่องความจำ').click();
-    return ninoRoster.npc.snapshot().slots.length === 1 && document.body.textContent.indexOf('เรียกว่าน้องแพร') >= 0;
-  }), 'เพิ่มช่องความจำจากหน้าจอได้และแสดงผล');
-  ok(await P.evaluate(() => {
-    const b = [...document.querySelectorAll('#rt-host button')].find(x => x.textContent === 'ล้างสถานะทั้งหมด');
-    b.click();
-    return ninoRoster.npc.snapshot().slots.length === 0 && ninoRoster.npc.snapshot().mode === 'สุภาพ';
-  }), 'ปุ่มล้างสถานะทั้งหมดคืนค่าเริ่มต้น');
-
-  ok(await P.evaluate(() => [...document.querySelectorAll('#rt-host button')].some(x => x.textContent === 'ให้มิ้มอ่านสกิลนี้')), 'การ์ดมิ้มมีปุ่มให้อ่านสกิล');
   ok(await P.evaluate(() => /✓/.test(
 document.querySelector('#rt-host [data-hist]').textContent)), 'ประวัติการเรียกแสดงรายการที่สำเร็จหลังกดทดสอบ');
 
   ok(await P.evaluate(() => { const b = [...document.querySelectorAll('#rt-host button')].find(x => x.textContent === 'ล้างประวัติทั้งหมด'); if (!b) return false; window.confirm = () => true; b.click(); return ninoRoster.log().length === 0; }), 'ปุ่มล้างประวัติทั้งหมดบนหน้าจอทำงาน');
-
-  // คำถามสำเร็จรูป: กดแล้วใส่ข้อความลงช่องพิมพ์ของแชท ไม่ส่งเอง
-  const quickRes = await P.evaluate(() => {
-    const b = [...document.querySelectorAll('#rt-host button')].find(x => x.textContent === 'สรุปสิ่งที่เราคุยกันไว้ให้หน่อย');
-    if (!b) return { found: false };
-    const ta = document.getElementById('prompt-input');
-    if (ta) ta.value = '';
-    b.click();
-    return { found: true, value: ta ? ta.value : null, hasInput: !!ta };
-  });
-  ok(quickRes.found, 'การ์ดมิ้มมีปุ่มคำถามสำเร็จรูป');
-  ok(quickRes.hasInput && quickRes.value === 'สรุปสิ่งที่เราคุยกันไว้ให้หน่อย', 'กดคำถามสำเร็จรูปแล้วใส่ข้อความลงช่องพิมพ์ของแชท');
-  // ตัวนับเวลารอของมิ้ม: ขณะรอนับถอยหลังเองทุกวินาที และกลับเป็นพร้อมเมื่อพ้นเวลา
-  const waitRes = await P.evaluate(async () => {
-    const N = ninoRoster.npc, real = N.status, t0 = Date.now();
-    const pause = (ms) => new Promise(r => setTimeout(r, ms));
-    const wText = () => { const p = [...document.querySelectorAll('#rt-host p')].find(x => x.textContent.indexOf('มิ้ม: ') === 0); return p ? p.textContent : ''; };
-    N.status = () => { const left = Math.max(0, 5 - Math.floor((Date.now() - t0) / 1000)); return left > 0 ? { state: 'รอเวลา', secs: left, text: 'รอเวลา อีก ' + left + ' วินาที' } : { state: 'พร้อม', secs: 0, text: 'พร้อม' }; };
-    try {
-      [...document.querySelectorAll('#rt-host button')].find(x => x.textContent === 'สุภาพ').click();
-      const a = wText();
-      await pause(2200);
-      const m = wText();
-      await pause(3600);
-      const z = wText();
-      return { a, m, z };
-    } finally { N.status = real; }
-  });
-  ok(/อีก [45] วินาที/.test(waitRes.a), 'ตัวนับเวลารอแสดงจำนวนวินาทีที่เหลือ');
-  ok(/อีก [123] วินาที/.test(waitRes.m) && waitRes.m !== waitRes.a, 'ตัวนับเวลารอนับถอยหลังเองทุกวินาทีโดยไม่ต้องกดซ้ำ (' + waitRes.m + ')');
-  ok(/พร้อม/.test(waitRes.z) && !/รอเวลา/.test(waitRes.z), 'เมื่อพ้นเวลารอ ข้อความกลับเป็นพร้อม');
 
   ok(await P.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'หน้าโมเดลไม่มีการเลื่อนแนวนอนที่ความกว้างมือถือ');
 

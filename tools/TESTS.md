@@ -28,7 +28,7 @@
 - **โครงสร้างและเว็บ:** check strict, web.test.js (ตรวจหน้าเว็บ)
 - **วันที่:** date-utils.test.js (เวลาจริงในพรอมต์และเครื่องมือ now)
 - **เบราว์เซอร์ทั่วไป:** browser, offline (service worker, ตัดเน็ตแล้วเปิดได้), หน้าแชต, เมนูวงโคจร, เพลง, เลเวลอัป, ศูนย์ LLM
-- **โมเดลในเครื่องและ Local AI:** local-llm, local-llm-download, local-code-guard, llm-native (Android bridge จำลอง)
+- **โมเดลในเครื่องและ Local AI:** local-llm, local-llm-download, llm-page (หน้า LLM ของคอนโซล: ปุ่มใช้งาน ตรวจระบบ ส่งทดลองไม่ค้าง API จำลอง), local-code-guard, llm-native (Android bridge จำลอง)
 - **NDS (เกมคอนโซล):** ห้อง, นำเข้า, เฟิร์มแวร์เป็นทางเลือก, FreeBIOS, player, คลังตลับ, playtest, detective และ gofront (python)
 - **มิ้ม (ผู้ช่วยความรู้):** engine-tests (53 เคส), play-test, gaps, nadia (ไม่ใช้เครือข่าย), learn, chat-behavior, followup, adapt, feedback และ UI, memory-tools, selfstudy, eval-retrieval --gate (กันตอบผิด)
 - **ตัดพื้นหลังรูป (GrabCut):** cutout-core (ทดสอบอัลกอริทึม 18 เคส รวมความเร็ว) และ cutout-ui (ปุ่มกรรไกรในถาดรูป ตัดจริงในเบราว์เซอร์ 13 การตรวจ)

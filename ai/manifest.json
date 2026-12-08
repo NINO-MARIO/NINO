@@ -361,8 +361,8 @@
   },
   {
    "path": "js/llm-hub.js",
-   "bytes": 28371,
-   "sha": "7b5429b771acbd5f"
+   "bytes": 31302,
+   "sha": "8c6a05fb247168b3"
   },
   {
    "path": "js/llm-providers.js",
@@ -371,8 +371,8 @@
   },
   {
    "path": "js/llm-roster-ui.js",
-   "bytes": 20483,
-   "sha": "3f303894976e578b"
+   "bytes": 11858,
+   "sha": "d6b6f51a91deae61"
   },
   {
    "path": "js/llm-roster.js",
@@ -381,8 +381,8 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 46065,
-   "sha": "9f0481d02cbb6256"
+   "bytes": 48284,
+   "sha": "9bdb7525db418c69"
   },
   {
    "path": "js/loop-guard.js",

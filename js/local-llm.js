@@ -107,6 +107,8 @@
   var FORBIDDEN_ID = /SmolLM|Hugging\s*Face|Qwen|Gemma|Llama|OpenAI|ChatGPT|Gemini|Anthropic|Claude|GPT|Google|Alibaba|Meta\s*AI/i;
   var MIN_RAM_GB = 2;
   var stallMs = 90000;
+  // เพดานเวลาตอบของโมเดลในเครื่อง: บนมือถือตอบช้าได้ แต่ต้องไม่ค้างคิวตลอดไป (ตั้งได้เพื่อทดสอบ)
+  var genTimeoutMs = 120000;
 
   var state = 'off'; // off | downloading | ready | error
   var wl = null, loading = null, progress = 0, lastError = '';
@@ -187,6 +189,26 @@
     return t || 'โหลดไม่สำเร็จ';
   }
 
+  // จำกัดเวลาของงานหนึ่ง: เกินเวลาแล้วเรียก onTimeout และโยนข้อผิดพลาดที่มีข้อความไทย (มีคุณสมบัติ timeout = true)
+  function withTimeout(p, ms, onTimeout) {
+    var t = null;
+    var limit = new Promise(function (_, rej) {
+      t = setTimeout(function () {
+        var e = new Error('ตอบนานเกิน ' + Math.round(ms / 1000) + ' วินาที ลองส่งอีกครั้ง');
+        e.timeout = true;
+        if (onTimeout) { try { onTimeout(); } catch (x) { /* ไม่เป็นไร */ } }
+        rej(e);
+      }, ms);
+    });
+    return Promise.race([p, limit]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; });
+  }
+  // ตัวรันบนเว็บค้างหลังหมดเวลา: ทิ้งตัวนี้ ปิดตัว และให้การเรียกถัดไปโหลดใหม่จากไฟล์ที่แคชไว้ (ไม่ดาวน์โหลดซ้ำ)
+  function abandonRunner() {
+    var old = wl;
+    wl = null; loading = null; state = 'off'; progress = 0;
+    if (old && typeof old.exit === 'function') { try { Promise.resolve(old.exit()).catch(function () { /* ปิดไม่สำเร็จ ไม่เป็นไร */ }); } catch (e) { /* ไม่เป็นไร */ } }
+    emit();
+  }
   function emit() {
     var s = status();
     for (var i = 0; i < listeners.length; i++) { try { listeners[i](s); } catch (e) { /* ผู้ฟังพัง ไม่ลามไปยังผู้เรียก */ } }
@@ -429,8 +451,9 @@
       temperature: a.temperature != null ? Number(a.temperature) : 0.7
     }, function (m) { if (typeof m.chunk === 'string') text += m.chunk; });
     if (a.signal) a.signal.addEventListener('abort', function () { p.cancel(); });
-    try { await p; } catch (e) {
+    try { await withTimeout(p, genTimeoutMs, function () { try { p.cancel(); } catch (x) { /* ไม่เป็นไร */ } }); } catch (e) {
       if (a.signal && a.signal.aborted) throw abortErr();
+      if (e && e.timeout) throw e;
       throw new Error(nativeFriendly(e));
     }
     if (a.signal && a.signal.aborted) throw abortErr();
@@ -450,12 +473,12 @@
     if (a.signal && a.signal.aborted) throw abortErr();
     var messages = toMessages((a.systemInstruction ? a.systemInstruction + '\n\n' : '') + CODE_RULES, a.contents, a.maxPrompt);
     if (!messages.length) throw new Error('ไม่มีข้อความให้ตอบ');
-    var res = await wl.createChatCompletion({
+    var res = await withTimeout(wl.createChatCompletion({
       messages: messages,
       max_tokens: Math.min(MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : MAX_OUT_TOKENS),
       temperature: a.temperature != null ? Number(a.temperature) : 0.7,
       top_p: 0.9
-    });
+    }), genTimeoutMs, abandonRunner);
     if (a.signal && a.signal.aborted) throw abortErr();
     lastUsage = (res && res.usage) || null; // ถ้าตัวรันให้จำนวนโทเคนมา ใช้ค่านั้น
     var raw = (res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content) || '';
@@ -640,6 +663,10 @@
   };
   // MODEL เปลี่ยนได้ด้วย setModel จึงอ่านค่าปัจจุบันทุกครั้ง
   Object.defineProperty(window.NINOLocalLLM, 'MODEL', { get: function () { return MODEL; } });
+  Object.defineProperty(window.NINOLocalLLM, 'genTimeoutMs', {
+    get: function () { return genTimeoutMs; },
+    set: function (v) { if (typeof v === 'number' && v > 0) genTimeoutMs = v; }
+  });
   Object.defineProperty(window.NINOLocalLLM, 'stallMs', {
     get: function () { return stallMs; },
     set: function (v) { if (typeof v === 'number' && v > 0) stallMs = v; }

@@ -29,115 +29,6 @@
     return l;
   }
 
-  // การ์ดมิ้ม: สถานะ ความคืบหน้า นิสัย และช่องความจำ (ทั้งหมดเก็บในเครื่องและตั้งค่าได้เอง)
-  function mountNpc(host) {
-    var N = root.ninoRoster.npc;
-    var card = el('div', 'nc-card');
-    card.appendChild(el('h4', null, 'มิ้ม: สถานะและความจำ'));
-    var st = el('p', 'nc-muted', ''); st.style.cssText = 'margin:6px 0;line-height:1.5';
-    var modes = el('div', 'nc-row');
-    var slotBox = el('div');
-    var hint = el('p', 'nc-muted', 'ช่องความจำเก็บเฉพาะที่คุณเขียนเอง ใช้ได้เฉพาะโมเดลในเครื่อง ไม่ส่งไปผู้ให้บริการใด ล้างได้ทั้งหมดด้วยปุ่มล่าง');
-    var inp = el('input'); inp.placeholder = 'เช่น ชื่อที่อยากให้เรียก (ไม่เกิน 120 ตัวอักษร)'; inp.maxLength = 120; inp.style.cssText = 'display:block;width:100%;margin:4px 0';
-    var addB = el('button', 'nc-btn pri', 'เพิ่มช่องความจำ'); addB.type = 'button';
-    var clrB = el('button', 'nc-btn', 'ล้างสถานะทั้งหมด'); clrB.type = 'button';
-    var msg = el('p', 'nc-muted', '');
-    function say(t, bad) { msg.textContent = t; msg.style.color = bad ? '#c0392b' : ''; }
-    function npcHead(s, snap) { return 'มิ้ม: ' + s.text + ' · ใช้งานมาแล้ว ' + snap.counters.days + ' วัน · ต่อเนื่อง ' + snap.counters.streak + ' วัน'; }
-    /* ตัวนับเวลารอ: ขณะรอ นับถอยหลังเองทุกวินาทีในบรรทัดสถานะ ไม่สร้างปุ่มใหม่ และหยุดเมื่อการ์ดถูกถอดออก */
-    var waitTimer = 0;
-    function watchWait() {
-      if (waitTimer || N.status().state !== 'รอเวลา') return;
-      waitTimer = setInterval(function () {
-        if (!st.isConnected) { clearInterval(waitTimer); waitTimer = 0; return; }
-        var s = N.status();
-        if (s.state !== 'รอเวลา') { clearInterval(waitTimer); waitTimer = 0; paintNpc(); return; }
-        st.textContent = npcHead(s, N.snapshot());
-      }, 1000);
-    }
-    function paintNpc() {
-      var s = N.status(), snap = N.snapshot();
-      st.textContent = npcHead(s, snap);
-      watchWait();
-      modes.textContent = '';
-      N.modes().forEach(function (m) {
-        var b = el('button', 'nc-btn', m.name + (m.unlocked ? '' : ' (ปลดล็อกที่ 7 วัน)')); b.type = 'button';
-        b.disabled = !m.unlocked;
-        if (snap.mode === m.name) b.className = 'nc-btn pri';
-        b.addEventListener('click', function () { var r = N.setMode(m.name); say(r.ok ? 'ตั้งนิสัยเป็น ' + m.name : r.problems.join(' · '), !r.ok); paintNpc(); });
-        modes.appendChild(b);
-      });
-      slotBox.textContent = '';
-      if (!snap.slots.length) slotBox.appendChild(el('p', 'nc-muted', 'ยังไม่มีช่องความจำ'));
-      snap.slots.forEach(function (x, i) {
-        var row = el('div'); row.style.cssText = 'border:1px solid #8884;border-radius:8px;padding:6px;margin:4px 0';
-        row.appendChild(el('span', null, x.text));
-        if (x.faded) row.appendChild(el('span', 'nc-muted', '  · เลือนไปแล้ว'));
-        var rm = el('button', 'nc-btn', 'ลบ'); rm.type = 'button'; rm.style.marginLeft = '6px';
-        rm.addEventListener('click', function () { N.removeSlot(i); paintNpc(); });
-        row.appendChild(rm); slotBox.appendChild(row);
-      });
-    }
-    addB.addEventListener('click', function () { var r = N.addSlot(inp.value); if (!r.ok) return say(r.problems.join(' · '), true); inp.value = ''; say('เพิ่มช่องความจำแล้ว', false); paintNpc(); });
-    clrB.addEventListener('click', function () { if (root.confirm && !root.confirm('ล้างสถานะ ตัวนับ ช่องความจำ และนิสัยของมิ้มทั้งหมด?')) return; N.clear(); say('ล้างแล้ว', false); paintNpc(); });
-    /* คำถามสำเร็จรูป (ออกแบบโดยใบเตย): กดแล้วใส่ข้อความลงช่องพิมพ์ของแชท ไม่ส่งเอง ให้ผู้ใช้ตรวจก่อนส่ง */
-    var QUICK = ['สรุปสิ่งที่เราคุยกันไว้ให้หน่อย', 'อธิบายเรื่องนี้แบบสั้นๆ', 'ช่วยตั้งคำถามทบทวนให้หน่อย'];
-    var quick = el('div', 'nc-row');
-    QUICK.forEach(function (q) {
-      var qb = el('button', 'nc-btn', q); qb.type = 'button';
-      qb.addEventListener('click', function () {
-        var ta = document.getElementById('prompt-input');
-        if (!ta) return say('ยังไม่มีช่องพิมพ์ในหน้าแชท', true);
-        ta.value = q; try { ta.focus(); } catch (e) {}
-        say('ใส่คำถามในช่องพิมพ์แล้ว ตรวจก่อนส่ง', false);
-      });
-      quick.appendChild(qb);
-    });
-    card.appendChild(st); card.appendChild(modes); card.appendChild(quick); card.appendChild(slotBox); card.appendChild(inp); card.appendChild(addB); card.appendChild(hint); card.appendChild(clrB); card.appendChild(msg);
-    // ให้มิ้มอ่านสกิลจากห้องสมุด (อ่านอย่างเดียว ไม่แก้ไขไฟล์ใด) สกิลส่วนตัวจะรีวิวในเครื่องเท่านั้น
-    var sk = el('div'); sk.style.cssText = 'margin-top:10px;border-top:1px solid #8884;padding-top:8px';
-    sk.appendChild(el('p', 'nc-muted', 'ให้มิ้มอ่านสกิลจากห้องสมุดแล้วรีวิวสั้นๆ สกิลส่วนตัวจะรีวิวในเครื่องเท่านั้น'));
-    var skillItems = [];
-    var sel = el('select'); sel.style.cssText = 'display:block;width:100%;margin:4px 0';
-    var rvBtn = el('button', 'nc-btn pri', 'ให้มิ้มอ่านสกิลนี้'); rvBtn.type = 'button';
-    var rvOut = el('div', null, ''); rvOut.style.cssText = 'white-space:pre-wrap;margin:6px 0;line-height:1.5';
-    function libSkills() {
-      var F = root.ninoLib && root.ninoLib.fs;
-      if (!F || typeof F.keys !== 'function') return [];
-      return F.keys().filter(function (k) { return /^skills\/.+\/Skill\.md$/.test(k); }).slice(0, 30).map(function (k) {
-        var tx = String(F.read(k) || '');
-        var nm = (tx.split('\n')[0] || '').replace(/^#\s*/, '').slice(0, 80) || k;
-        return { key: k, name: nm, body: tx };
-      });
-    }
-    function paintSkills() {
-      skillItems = libSkills();
-      sel.textContent = '';
-      if (!skillItems.length) sel.appendChild(el('option', null, 'ไม่มีสกิลในห้องสมุด'));
-      skillItems.forEach(function (x, i) { var o = el('option', null, x.name); o.value = String(i); sel.appendChild(o); });
-    }
-    sel.addEventListener('focus', paintSkills);
-    rvBtn.addEventListener('click', async function () {
-      var it = skillItems[Number(sel.value)];
-      if (!it) { rvOut.style.color = ''; rvOut.textContent = 'ยังไม่มีสกิลให้รีวิว'; return; }
-      rvBtn.disabled = true; rvOut.style.color = ''; rvOut.textContent = 'มิ้มกำลังอ่าน…';
-      try {
-        var r = await root.ninoRoster.reviewSkill({ name: it.name, body: it.body });
-        rvOut.textContent = r.text + '\n— ตอบโดย ' + r.label;
-      } catch (err) {
-        rvOut.style.color = '#c0392b';
-        rvOut.textContent = 'รีวิวไม่ได้: ' + ((err && err.message) || err);
-      }
-      rvBtn.disabled = false;
-    });
-    sk.appendChild(sel); sk.appendChild(rvBtn); sk.appendChild(rvOut);
-    card.appendChild(sk);
-    paintSkills();
-
-    host.appendChild(card);
-    paintNpc();
-  }
-
   function mount(host) {
     if (!host || host.__rosterMounted || !root.ninoRoster) return;
     host.__rosterMounted = true;
@@ -191,7 +82,6 @@
     form.appendChild(roleRow); form.appendChild(presetRow); form.appendChild(addBtn);
     card.appendChild(form); card.appendChild(status);
     host.appendChild(card);
-    mountNpc(host);
 
     function setStatus(t, bad) { status.textContent = t; status.style.color = bad ? '#c0392b' : ''; }
 

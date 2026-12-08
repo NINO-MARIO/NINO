@@ -224,5 +224,6 @@
   "tools/test/knowledge-search.test.js": "ทดสอบดัชนีค้นคลัง (node): การจัดอันดับ หัวเรื่องเล่ม ตัวกรองเล่ม ขีดจำกัด คำทักทาย การแก้ ลบ เพิ่มหน้า การแคช การค้นพร้อมกันการเขียน เวลา 600 หน้า",
   "tools/test/knowledge-search-browser.test.js": "ทดสอบการค้นคลังในแอปจริง (browser): เขียนด้วยเครื่องมือแล้วค้นผ่าน dispatchTool ตัวกรองเล่ม ผลไม่เกิน 5 พรอมต์บอก knowledge_search และเวลาค้นกับหน้าประมาณ 100",
   "tools/test/fixtures/rrf-fixture.json": "ชุดคำค้นทดสอบ Hybrid RRF (23 คำค้นมีเฉลย + 1 คำทักทายที่ต้องได้ผลว่าง) เฉลยคือชื่อเล่มในห้องสมุด",
-  "tools/test/fixtures/rrf-baseline.json": "snapshot ผล localHits และเวลาของระบบเดิมก่อนมี Hybrid RRF (main 78fcafc) ใช้เทียบว่าปิด flag แล้วผลไม่เปลี่ยน"
+  "tools/test/fixtures/rrf-baseline.json": "snapshot ผล localHits และเวลาของระบบเดิมก่อนมี Hybrid RRF (main 78fcafc) ใช้เทียบว่าปิด flag แล้วผลไม่เปลี่ยน",
+  "tools/test/llm-page.test.js": "เทสต์เบราว์เซอร์: หน้า LLM ของคอนโซล ปุ่มใช้งานปิดโมเดลจริง ตรวจระบบและส่งทดลองไม่ค้างเมื่อโมเดลค้าง เส้นทาง API กับ mock 401/ออฟไลน์/ค้าง ปุ่มเส้นทาง และไม่มีการ์ดมิ้มในแท็บ LLM"
 }
