@@ -54,12 +54,23 @@
   function apiName() { try { return providerLabel(getCfg().provider); } catch (e) { return 'API'; } }
   function modelReady() { var m = L(); return !!(m && m.isReady()); }
   function modelOn() { var m = L(); return !!(m && (m.isReady() || m.consented())); }
+  // ปุ่มใช้งาน (โหมดปิด) มีผลกับทุกเส้นทางที่ใช้โมเดลในเครื่อง
+  var OFF_WHY = 'โมเดลในเครื่องถูกปิดอยู่ (เปิดที่ปุ่มใช้งานในแท็บ LLM)';
+  function modelOff() { var m = L(); return !!(m && typeof m.enabled === 'function' && !m.enabled()); }
+  // การตรวจแต่ละขั้นต้องจบภายในเวลานี้ ไม่ว่างานข้างในจะค้างหรือไม่ (ปุ่มตรวจระบบต้องกลับมากดได้เสมอ)
+  var CHECK_MS = 20000;
+  function limited(p, ms, fallback) {
+    var t = null;
+    var lim = new Promise(function (r) { t = setTimeout(function () { r(fallback); }, ms); });
+    return Promise.race([p, lim]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); return { ok: false, text: short(e) }; });
+  }
 
   // เลือกทางของการเรียกหนึ่งครั้ง
   function pick(a) {
     var r = route();
     if (a.noLocal) return { kind: 'prev' };
     if (r === 'model') {
+      if (modelOff()) return { kind: 'off', why: OFF_WHY };
       return modelOn() ? { kind: 'model' }
         : { kind: 'off', why: 'โหมดโมเดลในเครื่องยังไม่พร้อม (ยังไม่ยินยอมหรือยังไม่โหลด) เปิดแท็บ LLM ใน >_' };
     }
@@ -68,15 +79,16 @@
         : { kind: 'off', why: 'โหมด API ยังไม่มี API Key (โมเดลในเครื่องถูกปิดในโหมดนี้)' };
     }
     // อัตโนมัติ: ถ้ามีคีย์ใช้ห่วงโซ่เดิม ถ้าไม่มีและโมเดลพร้อมและผู้เรียกส่ง localOk จึงใช้โมเดลผ่านคิว
-    if (!hasApi() && a.localOk && modelReady()) return { kind: 'model' };
+    if (!hasApi() && a.localOk && modelReady() && !modelOff()) return { kind: 'model' };
     return { kind: 'prev' };
   }
 
   function describeNow() {
     var r = route();
-    if (r === 'model') return modelOn() ? 'โมเดลในเครื่อง (API ถูกปิด)' : 'โมเดลในเครื่องยังไม่พร้อม แชตจะไม่ตอบ';
+    if (r === 'model') return modelOff() ? 'โมเดลในเครื่องถูกปิด (ปุ่มใช้งาน) แชตจะไม่ตอบ' : modelOn() ? 'โมเดลในเครื่อง (API ถูกปิด)' : 'โมเดลในเครื่องยังไม่พร้อม แชตจะไม่ตอบ';
     if (r === 'api') return hasApi() ? 'API (' + apiName() + ') · โมเดลถูกปิด' : 'ไม่มี API Key · โมเดลถูกปิด จะไม่มีคำตอบจาก LLM';
     if (hasApi()) return 'API (' + apiName() + ') · โมเดลเป็นทางสำรองเมื่อไม่มีคีย์';
+    if (modelOff()) return 'ไม่มีคีย์ · โมเดลถูกปิด จะไม่มีคำตอบจาก LLM';
     return modelReady() ? 'ไม่มีคีย์ → โมเดลในเครื่อง' : 'ไม่มีคีย์และโมเดลยังไม่พร้อม จะไม่มีคำตอบจาก LLM';
   }
 
@@ -144,7 +156,7 @@
   // ---- อุ่นเครื่อง: ตอบสั้นหนึ่งครั้งหลังโมเดลพร้อม ทำให้คำตอบจริงครั้งแรกไม่ต้องเสียเวลาเริ่มทำงาน
   function warmup() {
     var m = L();
-    if (!m || !m.isReady() || warmedFor === m.MODEL.id) return;
+    if (!m || !m.isReady() || modelOff() || warmedFor === m.MODEL.id) return;
     warmedFor = m.MODEL.id;
     var t0 = performance.now();
     enqueue(function () {
@@ -232,15 +244,16 @@
     add('เครือข่าย', navigator.onLine !== false, navigator.onLine === false ? 'ออฟไลน์' : 'ออนไลน์');
 
     var c = getCfg();
+    var TIMEOUT_TXT = 'ไม่ตอบภายใน ' + Math.round(CHECK_MS / 1000) + ' วินาที (เครือข่ายช้าหรือหมดเวลา)';
     if (!hasApi()) add('API', false, 'ไม่มี API Key (ผู้ให้บริการ: ' + apiName() + ')');
     else if (c.provider === 'gemini' && typeof testModel === 'function') {
       var t1 = performance.now();
-      var r = await testModel(c.apiKey, c.model).catch(function () { return { ok: false }; });
-      add('API Gemini', r && r.ok, r && r.ok ? 'คีย์ใช้ได้ · ' + c.model : 'คีย์ไม่ได้ผลหรือเครือข่ายขัดข้อง', Math.round(performance.now() - t1));
+      var r = await limited(testModel(c.apiKey, c.model).catch(function () { return { ok: false }; }), CHECK_MS, { ok: false, timeout: true });
+      add('API Gemini', r && r.ok, r && r.ok ? 'คีย์ใช้ได้ · ' + c.model : (r && r.timeout ? TIMEOUT_TXT : 'คีย์ไม่ได้ผลหรือเครือข่ายขัดข้อง'), Math.round(performance.now() - t1));
     } else if (c.provider === 'local' && window.ninoLocal && window.ninoLocal.endpoint) {
       var t2 = performance.now();
-      try { var pg = await window.ninoLocal.endpoint.ping(); add('Local AI', true, 'ตอบกลับ · ' + (pg.ids || []).length + ' โมเดล', Math.round(performance.now() - t2)); }
-      catch (e) { add('Local AI', false, short(e), Math.round(performance.now() - t2)); }
+      var pr = await limited(window.ninoLocal.endpoint.ping().then(function (pg) { return { ok: true, pg: pg }; }, function (e) { return { ok: false, text: short(e) }; }), CHECK_MS, { ok: false, timeout: true });
+      add('Local AI', pr.ok, pr.ok ? 'ตอบกลับ · ' + ((pr.pg && pr.pg.ids) || []).length + ' โมเดล' : (pr.timeout ? TIMEOUT_TXT : (pr.text || 'ตอบไม่ได้')), Math.round(performance.now() - t2));
     } else add('API', true, apiName() + ' · ยังไม่ทดสอบเครือข่ายสำหรับผู้ให้บริการนี้');
 
     var m = L();
@@ -249,12 +262,14 @@
       var s = m.status();
       add('ยินยอมโหลดโมเดล', s.consented, s.consented ? 'ยินยอมแล้ว: ' + s.model.name : 'ยังไม่ยินยอม (กดยืนยันในแท็บ LLM)');
       var mem = s.memoryReason ? ' · ' + s.memoryReason : '';
+      add('ปุ่มใช้งาน', !modelOff(), modelOff() ? 'ปิดอยู่ โมเดลในเครื่องจะไม่ถูกใช้' : 'เปิดอยู่', 0);
       add('โมเดลพร้อม', s.state === 'ready', 'สถานะ: ' + s.state + (s.error ? ' · ' + s.error : '') + mem);
-      if (s.state === 'ready') {
+      if (modelOff()) add('ทดสอบตอบจริง (โมเดล)', false, 'ข้าม: ปิดอยู่ (ปุ่มใช้งาน)');
+      else if (s.state === 'ready') {
         var t3 = performance.now();
-        var res = await enqueue(function () {
+        var res = await limited(enqueue(function () {
           return m.generate({ systemInstruction: 'ตอบสั้นๆ', contents: [{ role: 'user', parts: [{ text: 'ตอบคำเดียวว่า พร้อม' }] }], temperature: 0.1, maxTokens: 8, maxPrompt: 300 });
-        }).then(function (t) { return { ok: !!t, text: t }; }, function (e) { return { ok: false, text: short(e) }; });
+        }).then(function (t) { return { ok: !!t, text: t }; }, function (e) { return { ok: false, text: short(e) }; }), CHECK_MS, { ok: false, text: TIMEOUT_TXT });
         add('ทดสอบตอบจริง (โมเดล)', res.ok, res.ok ? 'ตอบได้: ' + String(res.text).slice(0, 40) : 'ไม่ตอบ: ' + res.text, Math.round(performance.now() - t3));
       } else add('ทดสอบตอบจริง (โมเดล)', false, 'ข้าม: โมเดลยังไม่พร้อม');
     }
@@ -381,8 +396,14 @@
     logRow.appendChild(clearBtn); logRow.appendChild(copyBtn);
     card5.appendChild(statLine); card5.appendChild(logBox); card5.appendChild(logRow);
 
-    host.appendChild(card1); host.appendChild(card2); host.appendChild(card3); host.appendChild(card4); host.appendChild(card5);
-    if (window.ninoRosterUI) ninoRosterUI.mount(host); // โมเดลที่เปิดพร้อมกัน (js/llm-roster-ui.js)
+    // เรียงใหม่: เส้นทาง → ทดลองถาม → ตรวจระบบ · ที่เหลือ (ความเร็ว โมเดลที่เปิดพร้อมกัน log) พับไว้ใต้ "ตั้งค่าเพิ่มเติม"
+    var more = el('details', 'nc-more');
+    more.style.cssText = 'margin:8px 0';
+    more.appendChild(el('summary', null, 'ตั้งค่าเพิ่มเติม: ความเร็ว โมเดลที่เปิดพร้อมกัน และ log'));
+    host.appendChild(card1); host.appendChild(card3); host.appendChild(card4); host.appendChild(more);
+    more.appendChild(card2);
+    if (window.ninoRosterUI) ninoRosterUI.mount(more); // โมเดลที่เปิดพร้อมกัน (js/llm-roster-ui.js)
+    more.appendChild(card5);
 
     function paintCheck() {
       if (!lastCheck) return;
