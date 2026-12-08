@@ -105,6 +105,7 @@
       '    <span id="mim-status" class="mim-status"></span>' +
       '    <span class="mim-bar-acts">' +
       '      <button type="button" class="mim-btn mim-nadia" id="mim-nadia" aria-pressed="false">นาเดียร์: ปิด</button>' +
+      '      <button type="button" class="mim-btn" id="mim-suggest-toggle" aria-pressed="false">คำแนะนำพิมพ์: ปิด</button>' +
       '      <button type="button" class="mim-btn mim-primary" id="mim-enable" hidden>เปิดใช้งาน</button>' +
       '    </span>' +
       '  </div>' +
@@ -124,6 +125,10 @@
       '    <button type="submit" class="mim-send" id="mim-send">ส่ง</button>' +
       '    <button type="button" class="mim-btn" id="mim-classroom" title="ส่งข้อความที่พิมพ์ไปเป็นหัวข้อในห้องเรียน">ห้องเรียน</button>' +
       '  </form>' +
+      '  <div class="mim-suggest" id="mim-suggest" hidden>' +
+      '    <span id="mim-suggest-text"></span>' +
+      '    <button type="button" class="mim-btn mim-primary" id="mim-suggest-take">รับ</button>' +
+      '  </div>' +
       '  <input type="file" id="mim-file" accept=".txt,text/plain" hidden>' +
       '</div>';
   }
@@ -153,6 +158,13 @@
       }
     });
     $('mim-teach-input').addEventListener('input', renderMirror);
+    $('mim-input').addEventListener('input', refreshSuggest);
+    $('mim-suggest-toggle').addEventListener('click', function () {
+      setSuggestOn(!suggestOn());
+      refreshSuggest();
+    });
+    $('mim-suggest-take').addEventListener('click', takeSuggest);
+    refreshSuggest();
     $('mim-teach-input').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
@@ -633,11 +645,53 @@
     bubble('nino', NADIA().NAME + ' เข้าเวรแล้วค่ะ คำถามจะไปถึง ' + (apiLabel() || 'API ที่ตั้งไว้') + ' และคำตอบจาก API จะยังไม่ยืนยัน จนกว่าคุณจะกดจำคำตอบนั้นเอง', '', null, 'mim');
   }
 
+  // คำแนะนำพิมพ์ต่อ: โมเดลตัวอักษรที่เขียนเอง ทำงานในเครื่องทั้งหมด ค่าเริ่มต้นปิด เปิดด้วยปุ่มในแถบด้านบน
+  // ใช้เติมคำในช่องถามเท่านั้น ไม่ใช้ตอบคำถาม (คำตอบของมิ้มยังมาจากกฎและความรู้เดิม)
+  const SUGGEST_KEY = 'nino_mim_suggest_v1';
+  const SUGGEST_MIN_PROB = 0.1; // เกณฑ์เริ่มต้นที่ยังไม่ได้ปรับจากการใช้จริง
+  function suggestAvailable() { return !!(window.MimCharLM && window.MimCharLM.ready()); }
+  function suggestOn() {
+    try { return localStorage.getItem(SUGGEST_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setSuggestOn(v) {
+    try { localStorage.setItem(SUGGEST_KEY, v ? '1' : '0'); } catch (e) { /* เก็บไม่ได้ก็ใช้ค่าในหน้านี้ */ }
+  }
+  function hideSuggest() {
+    state.suggest = '';
+    const box = $('mim-suggest');
+    if (box) box.hidden = true;
+  }
+  function refreshSuggest() {
+    const on = suggestOn() && suggestAvailable();
+    const btn = $('mim-suggest-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(suggestOn()));
+      btn.textContent = 'คำแนะนำพิมพ์: ' + (suggestOn() ? 'เปิด' : 'ปิด');
+      btn.disabled = !suggestAvailable();
+    }
+    const input = $('mim-input');
+    if (!on || !input || !input.value || input.selectionStart !== input.value.length) { hideSuggest(); return; }
+    const s = window.MimCharLM.complete(input.value, 8, SUGGEST_MIN_PROB);
+    if (!s) { hideSuggest(); return; }
+    state.suggest = s;
+    $('mim-suggest-text').textContent = 'แนะนำ: ' + s;
+    $('mim-suggest').hidden = false;
+  }
+  function takeSuggest() {
+    if (!state.suggest) return;
+    const input = $('mim-input');
+    input.value = input.value + state.suggest;
+    hideSuggest();
+    input.focus();
+    refreshSuggest();
+  }
+
   function send() {
     const input = $('mim-input');
     const text = input.value.trim();
     if (!text || !state.booted) return;
     input.value = '';
+    hideSuggest();
     bubble('user', text, '');
     state.lastQ = text;
     if (NADIA().status().on) {

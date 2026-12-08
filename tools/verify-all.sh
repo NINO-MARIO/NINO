@@ -49,6 +49,8 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "NDS playtest: a player plays the room step by step, screenshots saved (browser)" node tools/test/nds-playtest.test.js
   step "NDS player: keys, touch pad, pause, audio, screenshot, settings, support list (browser)" node tools/test/nds-player.test.js
   step "มิ้ม popup: open, teach, enable, answer, persist, phone width (browser)" node mim/tests/mim-popup.test.js
+step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลตัวอักษร JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/charlm-infer-test.js
+step "มิ้ม คำแนะนำพิมพ์ต่อในป็อปอัพ: ปิดเป็นค่าเริ่มต้น เปิดแล้วแสดง กดรับเติมคำ จำค่าหลังรีโหลด (browser)" node mim/tests/charlm-suggest-popup-test.js
 step "เลเวลอัปหลังรีบูต: จอรีบูต ป็อปอัพ LEVEL UP นับเลเวลเมื่ออัปเกรดเท่านั้น ลดการเคลื่อนไหว (browser)" node tools/test/level-up.test.js
 step "โมเดลในเครื่อง Gemma/Qwen (ทางสำรองแชตโค้ดและโรลเพลย์): แท็บ LLM ของคอนโซล ยินยอมก่อน ดาวน์โหลด ตอบแทน API ไม่ให้มิ้ม/นาเดียร์ ลดการค้าง โหลดค้างยกเลิก เด้งกลางคันไม่โหลดเอง" node tools/test/local-llm.test.js
 step "โมเดลในเครื่อง: ดาวน์โหลดค้างยกเลิกจริง ลองใหม่ไม่ซ้อน เรียกซ้ำได้งานเดียว ลบไฟล์โมเดลจริง ไฟล์กำพร้าถูกลบ แผงบอกขนาดตรงไฟล์ (ไม่มีเครือข่าย)" node tools/test/local-llm-download.test.js
