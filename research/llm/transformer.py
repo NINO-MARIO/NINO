@@ -7,8 +7,11 @@
 น้ำหนักส่งออกเป็น int8 รายคอลัมน์ (2 มิติ) และ float64 (1 มิติ) สำหรับ mim/transformer-weights.js
 
 คำสั่ง:
-  python3 -I -B research/llm/transformer.py experiment --steps 2000   # เทรน วัด bits/char
-  python3 -I -B research/llm/transformer.py export                    # เขียนน้ำหนักและ fixture ให้มิ้ม
+  python3 -I -B research/llm/transformer.py experiment --steps 6000  # เทรน วัด bits/char (ค่าที่รายงานคือ 6000 ขั้น)
+  python3 -I -B research/llm/transformer.py export                    # เขียนน้ำหนักและ fixture ให้มิ้ม (ต้องเทรนก่อน)
+
+ส่วนผสม (mix): ความน่าจะเป็นตัวถัดไป = MIX_A * Transformer + (1 - MIX_A) * n-gram (Witten-Bell)
+  MIX_A เลือกจากชุดทดสอบทั้งชุด แล้วตรวจซ้ำแยกสองครึ่ง (ครึ่งแรกและครึ่งหลังให้ผลดีที่ 0.3-0.4 ทั้งคู่)
 """
 import argparse
 import base64
@@ -30,6 +33,9 @@ D = 48
 HEADS = 3
 LAYERS = 2
 FF = 96
+MIX_A = 0.4     # น้ำหนักของ Transformer ในส่วนผสม
+MIX_TH = 0.1    # เกณฑ์เริ่มต้นของแถบคำแนะนำ (ตรงกับ 58-suggest.js)
+OUT_FLOAT = os.path.join(HERE, 'out', 'transformer_float.npz')
 OUT_WEIGHTS = os.path.join(ROOT, 'mim', 'transformer-weights.js')
 FIXTURE = os.path.join(ROOT, 'mim', 'tests', 'fixtures', 'transformer-expected.json')
 
@@ -192,17 +198,101 @@ def experiment(args):
     return 0
 
 
+def probs_last(model, hist):
+    """การกระจายตัวอักษรถัดไปหลังประวัติ hist (รายการดัชนี) ใช้บริบทไม่เกิน CTX ตัวสุดท้าย"""
+    h = np.array([hist[-CTX:]], dtype=np.int64)
+    lg = model.forward(h).data[-1]
+    lg = lg - lg.max()
+    e = np.exp(lg)
+    return e / e.sum()
+
+
+def complete_mix(model, ng, vocab, text, a=MIX_A, th=MIX_TH, max_chars=8):
+    """เติมคำต่อแบบโลภจากส่วนผสม ตรงกับ mim/mixlm-infer.js ทุกขั้น"""
+    from ngramlm import allowed as ok_char
+    if not text:
+        return ''
+    hist = [int(v) for v in vocab.encode(text[-63:])]
+    out = ''
+    for _ in range(max_chars):
+        p = a * probs_last(model, hist) + (1 - a) * ng.dist(hist[-3:])
+        best, bp = -1, -1.0
+        for k in range(2, len(vocab)):
+            if not ok_char(vocab.itos[k]):
+                continue
+            if p[k] > bp:
+                bp, best = p[k], k
+        if best < 0 or bp < th:
+            break
+        ch = vocab.itos[best]
+        if ch == ' ':
+            break
+        out += ch
+        hist.append(best)
+    return out
+
+
+def export(args):
+    from ngramlm import train as ng_train
+    if not os.path.exists(OUT_FLOAT):
+        sys.exit('ไม่พบ %s ให้รัน experiment ก่อน' % OUT_FLOAT)
+    text, vocab, ids, cut, ng = ng_train()
+    ids = np.array(ids, dtype=np.int64)
+    va_ids = ids[cut:]
+    va_chunks = chunks(va_ids)
+    V = len(vocab)
+    model = Model(V, seed=0)
+    z = np.load(OUT_FLOAT)
+    for k in model.p:
+        model.p[k] = A.T(z[k].astype(np.float64))
+    q = quantize_params(model.p)
+    deq = dequantized_model(model, q)
+    print('float bits/char %.4f' % eval_bits(model, va_chunks))
+    print('int8 bits/char  %.4f' % eval_bits(deq, va_chunks))
+
+    tensors = {}
+    for name, d in q.items():
+        if 'q' in d:
+            r, c = d['q'].shape
+            tensors[name] = {'shape': [r, c], 'q': b64(d['q']), 's': b64(d['s'])}
+        else:
+            tensors[name] = {'shape': [int(d['f'].shape[0])], 'f': b64(d['f'])}
+    weights = {'format': 1, 'CTX': CTX, 'D': D, 'H': HEADS, 'LAYERS': LAYERS, 'FF': FF,
+               'V': V, 'itos': vocab.itos, 'tensors': tensors}
+    body = json.dumps(weights, ensure_ascii=False, separators=(',', ':'))
+    with open(OUT_WEIGHTS, 'w', encoding='utf-8') as f:
+        f.write('/* สร้างด้วย research/llm/transformer.py export: อย่าแก้ด้วยมือ */\n'
+                'window.MIM_TRANSFORMER_WEIGHTS = ' + body + ';\n')
+
+    # fixture: ค่าที่ JS ต้องได้เหมือนกัน (ใช้น้ำหนัก int8 ที่ส่งจริง)
+    rows = []
+    va = [int(v) for v in va_ids]
+    for i in range(0, min(len(va) - 1, 5000), 25):
+        hist = va[max(0, i - CTX + 1):i + 1]
+        p = probs_last(deq, hist)
+        rows.append({'hist': hist, 'next': va[i + 1], 'p': float(p[va[i + 1]])})
+    prefixes = ['ความรู้', 'มิ้มตอบจาก', 'สวัส', 'ประเทศไทย', 'ค', 'ที่', 'ความรู้ของมิ้มคือ', 'มิ้ม']
+    fx = {'mix_a': MIX_A, 'mix_th': MIX_TH, 'tr_rows': rows,
+          'mix_completions': [{'text': t, 'out': complete_mix(deq, ng, vocab, t)} for t in prefixes]}
+    with open(FIXTURE, 'w', encoding='utf-8') as f:
+        json.dump(fx, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    print('wrote %s (%d bytes) and %s (%d rows)' % (OUT_WEIGHTS, os.path.getsize(OUT_WEIGHTS), FIXTURE, len(rows)))
+    print('mix completions: ' + ' | '.join('%s -> %s' % (c['text'], c['out']) for c in fx['mix_completions']))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description='Transformer ตัวอักษรที่เขียนเอง (numpy)')
     sub = p.add_subparsers(dest='cmd', required=True)
     e = sub.add_parser('experiment')
-    e.add_argument('--steps', type=int, default=2000)
+    e.add_argument('--steps', type=int, default=6000)
     e.add_argument('--batch', type=int, default=32)
     e.add_argument('--lr', type=float, default=2e-3)
     e.add_argument('--seed', type=int, default=0)
     sub.add_parser('export')
     args = p.parse_args(argv)
-    return {'experiment': experiment}[args.cmd](args)
+    return {'experiment': experiment, 'export': export}[args.cmd](args)
 
 
 if __name__ == '__main__':

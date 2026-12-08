@@ -151,12 +151,15 @@
 133. mim/clustlm-infer.js  
 134. mim/ngramlm-weights.js  
 135. mim/ngramlm-infer.js  
-136. mim/mim.js  
-137. app.js  
-138. js/drawer-orbit.js  
-139. js/llm-hub.js  
-140. js/knowledge-search.js  
-141. js/knowledge-tools.js
+136. mim/transformer-weights.js  
+137. mim/transformer-infer.js  
+138. mim/mixlm-infer.js  
+139. mim/mim.js  
+140. app.js  
+141. js/drawer-orbit.js  
+142. js/llm-hub.js  
+143. js/knowledge-search.js  
+144. js/knowledge-tools.js
 
 ## แผนที่ไฟล์ (บทบาทมาจาก tools/file-roles.json · เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นั่น)
 | ไฟล์ | บทบาท |
