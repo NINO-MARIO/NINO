@@ -144,12 +144,14 @@
 126. mim/engine/34-aliases.js  
 127. mim/charlm-weights.js  
 128. mim/charlm-infer.js  
-129. mim/mim.js  
-130. app.js  
-131. js/drawer-orbit.js  
-132. js/llm-hub.js  
-133. js/knowledge-search.js  
-134. js/knowledge-tools.js
+129. mim/clustlm-weights.js  
+130. mim/clustlm-infer.js  
+131. mim/mim.js  
+132. app.js  
+133. js/drawer-orbit.js  
+134. js/llm-hub.js  
+135. js/knowledge-search.js  
+136. js/knowledge-tools.js
 
 ## แผนที่ไฟล์ (บทบาทมาจาก tools/file-roles.json · เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นั่น)
 | ไฟล์ | บทบาท |

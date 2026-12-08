@@ -660,7 +660,18 @@
   // ใช้เติมคำในช่องถามเท่านั้น ไม่ใช้ตอบคำถาม (คำตอบของมิ้มยังมาจากกฎและความรู้เดิม)
   const SUGGEST_KEY = 'nino_mim_suggest_v1';
   const SUGGEST_MIN_PROB = 0.1; // เกณฑ์เริ่มต้นที่ยังไม่ได้ปรับจากการใช้จริง
-  function suggestAvailable() { return !!(window.MimCharLM && window.MimCharLM.ready()); }
+  function suggestAvailable() { return !!((window.MimClustLM && window.MimClustLM.ready()) || (window.MimCharLM && window.MimCharLM.ready())); }
+  // เติมคำต่อ: ลองโมเดลระดับกลุ่มอักขระก่อน (bits/char ดีกว่าในการวัด)
+  // ถ้าโมเดลนั้นไม่มั่นใจพอ (ไม่คืนคำ) ให้ใช้โมเดลตัวอักษรแทน
+  function completeWithModels(text) {
+    const models = [window.MimClustLM, window.MimCharLM];
+    for (const m of models) {
+      if (!m || !m.ready()) continue;
+      const s = m.complete(text, 8, SUGGEST_MIN_PROB);
+      if (s) return s;
+    }
+    return '';
+  }
   function suggestOn() {
     try { return localStorage.getItem(SUGGEST_KEY) === '1'; } catch (e) { return false; }
   }
@@ -720,7 +731,7 @@
       else hideSuggest();
       return;
     }
-    const s = window.MimCharLM.complete(v, 8, SUGGEST_MIN_PROB);
+    const s = completeWithModels(v);
     if (!s) { hideSuggest(); return; }
     show('แนะนำ: ' + s, { type: 'append', text: s });
   }
