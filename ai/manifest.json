@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46275,
-   "sha": "9e2365d6a7e069e7"
+   "bytes": 46331,
+   "sha": "b822a38caeb85527"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45140,
-   "sha": "8a153bea7c1a499b"
+   "bytes": 45246,
+   "sha": "2f5f2e1cf1ea6bfc"
   },
   {
    "path": "js/amongai-core.js",
@@ -600,6 +600,16 @@
    "sha": "3ef2d15d53e61c8d"
   },
   {
+   "path": "mim/charlm-infer.js",
+   "bytes": 5883,
+   "sha": "51a9ae7dc93a3285"
+  },
+  {
+   "path": "mim/charlm-weights.js",
+   "bytes": 65907,
+   "sha": "637560dcfa874925"
+  },
+  {
    "path": "mim/data/aliases-th.js",
    "bytes": 1217,
    "sha": "691b88ec773f562d"
@@ -741,13 +751,13 @@
   },
   {
    "path": "mim/mim.css",
-   "bytes": 12104,
-   "sha": "73474595f4042c30"
+   "bytes": 12257,
+   "sha": "336a37030f700707"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 42284,
-   "sha": "205b068c1f944d7b"
+   "bytes": 45207,
+   "sha": "1ea2fa96cc9ff67c"
   },
   {
    "path": "mim/nadia.js",
@@ -763,6 +773,16 @@
    "path": "mim/tests/breadth-test.js",
    "bytes": 9401,
    "sha": "1229d737bc4a7877"
+  },
+  {
+   "path": "mim/tests/charlm-infer-test.js",
+   "bytes": 5497,
+   "sha": "a7fb7caa10731e12"
+  },
+  {
+   "path": "mim/tests/charlm-suggest-popup-test.js",
+   "bytes": 4914,
+   "sha": "081d189c3a2e107d"
   },
   {
    "path": "mim/tests/chat-behavior-test.js",
@@ -798,6 +818,11 @@
    "path": "mim/tests/feedback-ui-test.js",
    "bytes": 5330,
    "sha": "617f426fb549784c"
+  },
+  {
+   "path": "mim/tests/fixtures/charlm-expected.json",
+   "bytes": 7104,
+   "sha": "f601c3fc30edd83e"
   },
   {
    "path": "mim/tests/followup-eval.js",
