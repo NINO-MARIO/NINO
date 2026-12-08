@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46331,
-   "sha": "b822a38caeb85527"
+   "bytes": 46394,
+   "sha": "4a205f66f4ab857c"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45246,
-   "sha": "2f5f2e1cf1ea6bfc"
+   "bytes": 45359,
+   "sha": "8a59f636ea4a11f2"
   },
   {
    "path": "js/amongai-core.js",
@@ -731,8 +731,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 28376,
-   "sha": "d9c0d68a456d713d"
+   "bytes": 30544,
+   "sha": "e64fa53a7d2cb2ff"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -750,14 +750,24 @@
    "sha": "1019fce47723ac6f"
   },
   {
+   "path": "mim/engine/55-spell.js",
+   "bytes": 4862,
+   "sha": "a128e3519f7a5507"
+  },
+  {
+   "path": "mim/engine/56-nextword.js",
+   "bytes": 3089,
+   "sha": "3a6619276a0ac8b1"
+  },
+  {
    "path": "mim/mim.css",
-   "bytes": 12257,
-   "sha": "336a37030f700707"
+   "bytes": 12407,
+   "sha": "d85fad4ef4b02d04"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 45207,
-   "sha": "1ea2fa96cc9ff67c"
+   "bytes": 48061,
+   "sha": "92992209ad87a0bc"
   },
   {
    "path": "mim/nadia.js",
@@ -845,6 +855,11 @@
    "sha": "e2e9b4081dd82721"
   },
   {
+   "path": "mim/tests/mim-assist-popup-test.js",
+   "bytes": 5685,
+   "sha": "73b0b8c88ac9323d"
+  },
+  {
    "path": "mim/tests/mim-popup.test.js",
    "bytes": 13197,
    "sha": "5fde1338840e724f"
@@ -853,6 +868,11 @@
    "path": "mim/tests/nadia-test.js",
    "bytes": 8694,
    "sha": "4050ef327e700681"
+  },
+  {
+   "path": "mim/tests/nextword-test.js",
+   "bytes": 2949,
+   "sha": "3b3b3c2062fd2882"
   },
   {
    "path": "mim/tests/play-test.js",
@@ -873,6 +893,11 @@
    "path": "mim/tests/sources-test.js",
    "bytes": 11905,
    "sha": "fba58239ed4187b4"
+  },
+  {
+   "path": "mim/tests/spell-test.js",
+   "bytes": 6027,
+   "sha": "6cc80842241398bf"
   },
   {
    "path": "mim/tests/to-top-test.js",

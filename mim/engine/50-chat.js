@@ -99,6 +99,25 @@
     return r.value || {};
   }
 
+  // LOG ใต้คำตอบ: บอกว่าระบบยังขาดอะไรสำหรับคำถามนี้ (คำที่ไม่รู้จัก ความรู้ที่ยังไม่มี การสะกดที่อาจผิด)
+  // ใช้ข้อมูลจากรอยทางการคิดและตัวสะกดคำ ไม่เดาเพิ่ม
+  function buildLog(question, res, lexicon) {
+    const out = [];
+    const trace = (res && res.trace) || [];
+    const gaps = trace.filter(s => s.kind === 'gap').map(s => s.text.replace(/^ยังไม่รู้จัก: /, ''));
+    if (gaps.length) out.push('ยังไม่รู้จักคำ: ' + gaps.join(', '));
+    if (res && (res.kind === 'fallback' || res.kind === 'related')) out.push('ความรู้ในคลังยังไม่มีคำตอบตรงกับคำถามนี้');
+    if (res && res.fuzzy) out.push('ตอบจากคำถามที่ใกล้เคียง ไม่ได้ตรงทุกคำ');
+    if (lexicon && NINO.Speller) {
+      try {
+        for (const s of new NINO.Speller(lexicon).suggest(question)) {
+          out.push('อาจสะกดผิด: "' + s.from + '" ควรเป็น "' + s.to + '" (ความมั่นใจ ' + Math.round(s.conf * 100) + '%)');
+        }
+      } catch (e) { /* ตัวสะกดพัง ไม่ควรทำให้คำตอบหาย */ }
+    }
+    return out;
+  }
+
   class ChatNode extends NINO.Node {
     constructor(id, bus, store, thinker) {
       super(id, bus);
@@ -186,7 +205,7 @@
       return { status: 'saved' };
     }
 
-    reply(kind, text, meta, entryQ) {
+    reply(kind, text, meta, entryQ, log) {
       // คำถามที่มิ้มตอบไม่ได้ถูกจดไว้ให้ผู้ใช้สอนต่อ (ดูแท็บสอนของมิ้ม)
       if ((kind === 'fallback' || kind === 'related') && this._asked && this.store && this.store.noteQuestionGap) {
         this.store.noteQuestionGap(this._asked);
@@ -200,6 +219,8 @@
       const payload = { kind, text: out, meta: meta || '' };
       // คำตอบจากความรู้ของมิ้มบอกคำถามที่ตอบไว้ เพื่อให้ปุ่มตอบถูก/ไม่ถูกบันทึกเข้ารายการนั้น
       if (entryQ) payload.entryQ = entryQ;
+      // LOG บอกว่าระบบขาดอะไรในคำตอบนี้ แสดงใต้ฟองคำตอบ
+      if (log && log.length) payload.log = log;
       this.send('chat.out', payload);
     }
 
@@ -212,12 +233,16 @@
     // บันทึกเวลาถึงขั้นแรกและจำนวนขั้นไว้ในบันทึกของรอบนี้ (turn)
     _run(gen, id, turn) {
       let r = gen.next();
+      const trace = [];
       while (!r.done) {
         if (turn.firstStepMs === null) turn.firstStepMs = NINO.now() - turn.t0;
         turn.steps++;
+        trace.push({ kind: r.value.kind, text: r.value.text });
         this.send('think.step', { id, kind: r.value.kind, text: r.value.text });
         r = gen.next();
       }
+      // รอยทางการคิดของรอบนี้ ใช้ทำ LOG ใต้คำตอบ (ไม่เขียนลงที่เก็บถาวร)
+      if (r.value && typeof r.value === 'object') r.value.trace = trace;
       return r.value;
     }
 
@@ -285,7 +310,7 @@
       const meta = [res.meta, cite].filter(Boolean).join(' · ');
       this.store.logQuestion(text, res.kind);
       const answered = (res.kind === 'answer' || res.kind === 'composed') && res.entry ? res.entry.q : '';
-      this.reply(res.kind, res.text, meta, answered);
+      this.reply(res.kind, res.text, meta, answered, buildLog(text, res, this.thinker && this.thinker.lexicon));
     }
 
     // สัญญาณจากพฤติกรรมหลังคำตอบแบบคล้ายกัน:

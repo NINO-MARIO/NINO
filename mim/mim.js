@@ -218,9 +218,11 @@
         NINOMimLLM.answer(state.store, q).then(function (r) {
           waiting.remove();
           // ผู้ใช้ยืนยันเองก่อนมิ้มจำ: ปุ่มจะจำคำถามนี้พร้อมคำตอบที่สอนไว้ในคลังเดิม ไม่จำข้อความของโมเดล
-          if (r.ok && r.source === 'verbatim') bubble('nino', r.text, 'โหมด 1 · คำตอบที่มิ้มสอนไว้โดยตรง (โมเดลใช้ไม่ได้รอบนี้) · 100% จากคลังของมิ้ม', { learn: { q: q, entry: r.entry } }, 'mim');
-          else if (r.ok) bubble('nino', r.text, 'โหมด 1 · โมเดลเรียบเรียงจากความรู้ของมิ้ม ' + r.facts.length + ' รายการ · 100% จากคลังของมิ้ม', { learn: { q: q, entry: r.entry } }, 'mim');
-          else bubble('nino', m.text, 'โหมด 1 ใช้ไม่ได้: ' + r.reason, { fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: state.lastQ }, 'mim');
+          // LOG ของรอบนี้ต้องติดไปกับทุกฟองคำตอบ รวมถึงคำตอบจากโหมด 1
+          const logExtra = m.log && m.log.length ? { log: m.log } : {};
+          if (r.ok && r.source === 'verbatim') bubble('nino', r.text, 'โหมด 1 · คำตอบที่มิ้มสอนไว้โดยตรง (โมเดลใช้ไม่ได้รอบนี้) · 100% จากคลังของมิ้ม', Object.assign({ learn: { q: q, entry: r.entry } }, logExtra), 'mim');
+          else if (r.ok) bubble('nino', r.text, 'โหมด 1 · โมเดลเรียบเรียงจากความรู้ของมิ้ม ' + r.facts.length + ' รายการ · 100% จากคลังของมิ้ม', Object.assign({ learn: { q: q, entry: r.entry } }, logExtra), 'mim');
+          else bubble('nino', m.text, 'โหมด 1 ใช้ไม่ได้: ' + r.reason, Object.assign({ fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: state.lastQ }, logExtra), 'mim');
           refreshBar();
         });
         return;
@@ -233,6 +235,7 @@
       if (fixable) extra = { fix: state.lastQ };
       // คำตอบจากความรู้ของมิ้มมีปุ่มตอบถูก/ไม่ถูก เพื่อให้ผู้ใช้บอกผลได้โดยตรง
       if (m.entryQ) extra = Object.assign(extra || {}, { feedback: m.entryQ });
+      if (m.log && m.log.length) extra = Object.assign(extra || {}, { log: m.log });
       bubble('nino', m.text, m.meta, extra, 'mim');
       refreshBar();
     });
@@ -295,6 +298,14 @@
       box.appendChild(el('span', 'mim-chip ' + (isNadia ? 'mim-chip-nadia' : 'mim-chip-mim'), isNadia ? NADIA().NAME : 'มิ้ม'));
       box.appendChild(el('div', 'mim-bub-text', nameOf(text)));
       if (meta) box.appendChild(el('div', 'mim-bub-meta', meta));
+      if (extra && extra.log && extra.log.length) {
+        const d = el('details', 'mim-log');
+        d.appendChild(el('summary', 'mim-log-sum', 'LOG: ระบบยังขาดอะไร (' + extra.log.length + ')'));
+        const ul = el('ul', 'mim-log-list');
+        for (const line of extra.log) ul.appendChild(el('li', '', line));
+        d.appendChild(ul);
+        box.appendChild(d);
+      }
       const acts = el('div', 'mim-bub-acts');
       if (extra && extra.teach) acts.appendChild(teachButton(extra.teach));
       if (extra && extra.learn) acts.appendChild(learnButton(extra.learn));
@@ -657,9 +668,21 @@
     try { localStorage.setItem(SUGGEST_KEY, v ? '1' : '0'); } catch (e) { /* เก็บไม่ได้ก็ใช้ค่าในหน้านี้ */ }
   }
   function hideSuggest() {
-    state.suggest = '';
+    state.suggestAction = null;
     const box = $('mim-suggest');
     if (box) box.hidden = true;
+  }
+  // โมเดลคำถัดไปและตัวสะกด สร้างครั้งแรกเมื่อต้องใช้ จากคลังคำและชุดความรู้เริ่มต้นเท่านั้น
+  let assist = null;
+  function assistModels() {
+    if (assist) return assist;
+    if (!window.NINO || !NINO.Lexicon || !NINO.NextWord || !NINO.Speller) return null;
+    const lex = new NINO.Lexicon(NINO.BASE_WORDS);
+    const nw = new NINO.NextWord();
+    const pack = (window.NINO_PACK_TH && window.NINO_PACK_TH.entries) || [];
+    nw.trainLines(lex, pack.flat());
+    assist = { lex: lex, nw: nw, spell: new NINO.Speller(lex) };
+    return assist;
   }
   function refreshSuggest() {
     const on = suggestOn() && suggestAvailable();
@@ -671,16 +694,46 @@
     }
     const input = $('mim-input');
     if (!on || !input || !input.value || input.selectionStart !== input.value.length) { hideSuggest(); return; }
-    const s = window.MimCharLM.complete(input.value, 8, SUGGEST_MIN_PROB);
+    const v = input.value;
+    const label = $('mim-suggest-text');
+    const box = $('mim-suggest');
+    const show = (text, action) => {
+      state.suggestAction = action;
+      label.textContent = text;
+      box.hidden = false;
+    };
+    if (/\s$/.test(v)) {
+      // เว้นวรรคแล้ว: ถ้าคำล่าสุดน่าจะสะกดผิดให้เสนอแก้ก่อน ไม่งั้นเสนอคำถัดไปจากคู่คำที่เคยเห็น
+      const head = v.trimEnd();
+      const m = assistModels();
+      if (!head || !m) { hideSuggest(); return; }
+      const fixes = m.spell.suggest(head).filter(x => x.end === head.length);
+      if (fixes.length) {
+        const f = fixes[0];
+        show('สะกดเป็น: ' + f.to, { type: 'replace', start: f.start, end: f.end, to: f.to });
+        return;
+      }
+      const toks = m.lex.segment(head);
+      const last = toks.length ? toks[toks.length - 1].w : '';
+      const pred = last ? m.nw.predict(last, 1) : [];
+      if (pred.length) show('ต่อด้วย: ' + pred[0], { type: 'append', text: pred[0] + ' ' });
+      else hideSuggest();
+      return;
+    }
+    const s = window.MimCharLM.complete(v, 8, SUGGEST_MIN_PROB);
     if (!s) { hideSuggest(); return; }
-    state.suggest = s;
-    $('mim-suggest-text').textContent = 'แนะนำ: ' + s;
-    $('mim-suggest').hidden = false;
+    show('แนะนำ: ' + s, { type: 'append', text: s });
   }
   function takeSuggest() {
-    if (!state.suggest) return;
+    const a = state.suggestAction;
+    if (!a) return;
     const input = $('mim-input');
-    input.value = input.value + state.suggest;
+    if (a.type === 'replace') {
+      const v = input.value;
+      input.value = v.slice(0, a.start) + a.to + v.slice(a.end);
+    } else {
+      input.value = input.value + a.text;
+    }
     hideSuggest();
     input.focus();
     refreshSuggest();

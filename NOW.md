@@ -135,19 +135,21 @@
 117. mim/engine/52-coin.js  
 118. mim/engine/53-skills.js  
 119. mim/engine/50-chat.js  
-120. mim/nadia.js  
-121. mim/data/sources-th.js  
-122. mim/data/pack-th.js  
-123. mim/data/aliases-th.js  
-124. mim/engine/34-aliases.js  
-125. mim/charlm-weights.js  
-126. mim/charlm-infer.js  
-127. mim/mim.js  
-128. app.js  
-129. js/drawer-orbit.js  
-130. js/llm-hub.js  
-131. js/knowledge-search.js  
-132. js/knowledge-tools.js
+120. mim/engine/55-spell.js  
+121. mim/engine/56-nextword.js  
+122. mim/nadia.js  
+123. mim/data/sources-th.js  
+124. mim/data/pack-th.js  
+125. mim/data/aliases-th.js  
+126. mim/engine/34-aliases.js  
+127. mim/charlm-weights.js  
+128. mim/charlm-infer.js  
+129. mim/mim.js  
+130. app.js  
+131. js/drawer-orbit.js  
+132. js/llm-hub.js  
+133. js/knowledge-search.js  
+134. js/knowledge-tools.js
 
 ## แผนที่ไฟล์ (บทบาทมาจาก tools/file-roles.json · เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นั่น)
 | ไฟล์ | บทบาท |
