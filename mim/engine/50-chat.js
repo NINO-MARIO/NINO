@@ -300,14 +300,16 @@
         return this.reply('disabled', 'ระบบยังไม่เปิดใช้งานค่ะ กดปุ่มเปิดใช้งานก่อนนะคะ');
       }
 
-      const res = this._thought(this.thinker.think(text), 'ตอบ');
+      const fix = NINO.typoFix ? NINO.typoFix(text) : { text: text, changes: [] };
+      const res = this._thought(this.thinker.think(fix.text), 'ตอบ');
       if (res.entry) this.store.hit(res.entry);
       this._last = res.fuzzy && res.entry ? { entryQ: res.entry.q } : null;
       this._lastEntry = res.entry || null;
       this.store.save();
       // ที่มาของคำตอบ (แหล่งที่ติดตั้งไว้) ต่อท้ายคำตอบให้ตรวจได้
       const cite = NINO.Sources ? NINO.Sources.describe(this.store, res) : '';
-      const meta = [res.meta, cite].filter(Boolean).join(' · ');
+      const fixNote = fix.changes.length ? 'แก้คำพิมพ์: ' + fix.changes.map(c => c.from + ' → ' + c.to).join(', ') : '';
+      const meta = [fixNote, res.meta, cite].filter(Boolean).join(' · ');
       this.store.logQuestion(text, res.kind);
       const answered = (res.kind === 'answer' || res.kind === 'composed') && res.entry ? res.entry.q : '';
       this.reply(res.kind, res.text, meta, answered, buildLog(text, res, this.thinker && this.thinker.lexicon));

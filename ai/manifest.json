@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46544,
-   "sha": "6562ed52c55913cd"
+   "bytes": 46610,
+   "sha": "e37824c1d8bf3f95"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45634,
-   "sha": "255b4c9c77164a13"
+   "bytes": 45750,
+   "sha": "30df7428d17c3e13"
   },
   {
    "path": "js/amongai-core.js",
@@ -625,6 +625,11 @@
    "sha": "691b88ec773f562d"
   },
   {
+   "path": "mim/data/known-words-th.js",
+   "bytes": 88947,
+   "sha": "e1e07d18602f9e47"
+  },
+  {
    "path": "mim/data/pack-th.js",
    "bytes": 15149,
    "sha": "789eb43e0ca85512"
@@ -746,8 +751,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 30544,
-   "sha": "e64fa53a7d2cb2ff"
+   "bytes": 30783,
+   "sha": "80e4199096abcfb8"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -766,13 +771,18 @@
   },
   {
    "path": "mim/engine/55-spell.js",
-   "bytes": 5262,
-   "sha": "2d1d6902f54032d9"
+   "bytes": 6706,
+   "sha": "c70c2588ff286180"
   },
   {
    "path": "mim/engine/56-nextword.js",
    "bytes": 3089,
    "sha": "3a6619276a0ac8b1"
+  },
+  {
+   "path": "mim/engine/58-suggest.js",
+   "bytes": 4071,
+   "sha": "14d37f053017388e"
   },
   {
    "path": "mim/mim.css",
@@ -781,8 +791,8 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 48918,
-   "sha": "da15c17f81eec556"
+   "bytes": 46446,
+   "sha": "e21437d81f506d0c"
   },
   {
    "path": "mim/nadia.js",
@@ -885,6 +895,11 @@
    "sha": "a1ce0322dd3fdb04"
   },
   {
+   "path": "mim/tests/known-words-test.js",
+   "bytes": 4145,
+   "sha": "9404ef58e3934f5b"
+  },
+  {
    "path": "mim/tests/learn-test.js",
    "bytes": 11620,
    "sha": "8bf074b1b8ff18c7"
@@ -898,6 +913,11 @@
    "path": "mim/tests/mim-assist-popup-test.js",
    "bytes": 5685,
    "sha": "73b0b8c88ac9323d"
+  },
+  {
+   "path": "mim/tests/mim-e2e-browser-test.js",
+   "bytes": 3629,
+   "sha": "0613538f3ad68d98"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -950,9 +970,19 @@
    "sha": "6cc80842241398bf"
   },
   {
+   "path": "mim/tests/suggest-engine-test.js",
+   "bytes": 3084,
+   "sha": "d2a6bbbb7a7e1ab4"
+  },
+  {
    "path": "mim/tests/to-top-test.js",
    "bytes": 4851,
    "sha": "de7d3f6c91b046a4"
+  },
+  {
+   "path": "mim/tests/typofix-chat-test.js",
+   "bytes": 4015,
+   "sha": "b7bfddcb18f48620"
   },
   {
    "path": "mim/tests/webcand-test.js",
