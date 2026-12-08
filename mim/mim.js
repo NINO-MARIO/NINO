@@ -217,10 +217,20 @@
     if (N.Learn && window.NINO_PACK_TH) N.Learn.ensurePack(store, window.NINO_PACK_TH);
     if (store.settings.packVersion !== packBefore) store.save();
 
+    // ขั้นตอนคิดแสดงสดระหว่างเอนจินคิด: กล่องกำลังคิดจะถูกแทนด้วยฟองคำตอบเมื่อ chat.out มาถึง
+    bus.on('think.begin', function () { clearLive(); state.live = liveBubble(); });
+    bus.on('think.step', function (m) {
+      const ul = state.live && state.live.querySelector('.mim-live-steps');
+      if (!ul) return;
+      ul.appendChild(el('li', '', m.text));
+      const msgs = $('mim-msgs');
+      if (msgs) msgs.scrollTop = msgs.scrollHeight;
+    });
     bus.on('chat.out', function (m) {
+      clearLive();
       // คำตอบที่ผิดแก้ได้ และคำถามที่ตอบไม่ได้สอนต่อได้จากฟองเดียวกัน
       const fixable = (m.kind === 'answer' || m.kind === 'composed') && state.lastQ;
-      const teachable = (m.kind === 'fallback' || m.kind === 'related') && state.lastQ;
+      const teachable = (m.kind === 'fallback' || m.kind === 'related' || m.kind === 'generated') && state.lastQ;
       const webable = m.kind === 'fallback' && state.lastQ;
       let extra = teachable ? { fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: webable ? state.lastQ : '' } : null;
       if (fixable) extra = { fix: state.lastQ };
@@ -230,10 +240,13 @@
       if (m.refs && m.refs.length) extra = Object.assign(extra || {}, { refs: m.refs });
       if (m.steps && m.steps.length) extra = Object.assign(extra || {}, { steps: m.steps });
       if (m.unsure) extra = Object.assign(extra || {}, { unsure: true });
+      // คำตอบของมิ้มค่อยๆ ปรากฏทีละตัวอักษรในฟองเดียวกัน (เหมือนโมเดลภาษาสตรีมคำตอบ)
+      extra = Object.assign(extra || {}, { stream: true });
       bubble('nino', m.text, m.meta, extra, 'mim');
       refreshBar();
     });
     bus.on('error', function (e) {
+      clearLive();
       const msg = e && e.err && e.err.message ? e.err.message : 'ไม่ทราบสาเหตุ';
       bubble('nino', 'เกิดข้อผิดพลาด: ' + msg, '', null, 'mim');
     });
@@ -299,6 +312,64 @@
     return d;
   }
 
+  // กล่องกำลังคิด: แสดงขั้นตอนที่เอนจินคิดจริงทีละขั้นระหว่างรอคำตอบ (ไม่ใช่รายการที่เตรียมไว้ล่วงหน้า)
+  function liveBubble() {
+    const msgs = $('mim-msgs');
+    const wrap = el('div', 'flex flex-col items-start');
+    const box = el('div', 'mim-bub mim-bub-nino mim-live');
+    box.appendChild(el('span', 'mim-chip mim-chip-mim', 'มิ้ม'));
+    const head = el('div', 'mim-live-head');
+    head.appendChild(el('span', 'mim-live-dot'));
+    head.appendChild(el('span', '', 'กำลังคิด'));
+    box.appendChild(head);
+    box.appendChild(el('ul', 'mim-log-list mim-live-steps'));
+    wrap.appendChild(box);
+    msgs.appendChild(wrap);
+    msgs.scrollTop = msgs.scrollHeight;
+    return wrap;
+  }
+  function clearLive() {
+    if (state.live) { state.live.remove(); state.live = null; }
+  }
+
+  // แยกข้อความเป็นหน่วยอักขระที่แสดงผลได้ (ภาษาไทยมีตัวกำกับวรรณยุกต์ที่ต้องอยู่กับตัวหลัก)
+  const SEG = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+  function graphemes(text) {
+    return SEG ? Array.from(SEG.segment(text), s => s.segment) : Array.from(text);
+  }
+
+  // พิมพ์คำตอบแบบสตรีม: ข้อความเต็มอยู่ใน DOM ตั้งแต่แรก (อ่านและค้นได้ทันที)
+  // แต่ละหน่วยอักขระเริ่มเป็นโปร่งใสและค่อยปรากฏตามลำดับด้วย CSS ไม่ต้องใช้ตัวจับเวลาต่อตัวอักษร
+  // ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว หรือแตะข้อความระหว่างพิมพ์ จะเห็นข้อความเต็มทันที
+  const STREAM_MS_PER_CHAR = 22, STREAM_MIN_MS = 400, STREAM_MAX_MS = 2400;
+  function streamInto(node, text) {
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduce || !text) { node.textContent = text; return; }
+    const parts = graphemes(text);
+    const n = parts.length;
+    const total = Math.min(STREAM_MAX_MS, Math.max(STREAM_MIN_MS, n * STREAM_MS_PER_CHAR));
+    const step = total / n;
+    node.classList.add('mim-streaming');
+    parts.forEach(function (g, i) {
+      const s = document.createElement('span');
+      s.className = 'mim-tok';
+      s.style.animationDelay = Math.round(i * step) + 'ms';
+      s.textContent = g;
+      node.appendChild(s);
+    });
+    const caret = el('span', 'mim-caret');
+    caret.setAttribute('aria-hidden', 'true');
+    node.appendChild(caret);
+    const finish = function () {
+      node.classList.remove('mim-streaming');
+      node.classList.add('mim-done');
+      if (caret.isConnected) caret.remove();
+      node.removeEventListener('click', finish);
+    };
+    node.addEventListener('click', finish);
+    setTimeout(finish, total + 300);
+  }
+
   // source = 'mim' | 'nadia' ใช้เลือกป้ายชื่อที่หัวฟอง
   function bubble(role, text, meta, extra, source) {
     const msgs = $('mim-msgs');
@@ -311,7 +382,10 @@
       box = el('div', 'mim-bub mim-bub-nino');
       const isNadia = source === 'nadia';
       box.appendChild(el('span', 'mim-chip ' + (isNadia ? 'mim-chip-nadia' : 'mim-chip-mim'), isNadia ? NADIA().NAME : 'มิ้ม'));
-      box.appendChild(el('div', 'mim-bub-text', nameOf(text)));
+      const tx = el('div', 'mim-bub-text');
+      if (extra && extra.stream) streamInto(tx, nameOf(text));
+      else tx.textContent = nameOf(text);
+      box.appendChild(tx);
       if (meta) box.appendChild(el('div', 'mim-bub-meta', meta));
       if (extra && extra.log && extra.log.length) {
         const d = el('details', 'mim-log');
@@ -745,8 +819,8 @@
         state.bus.emit('chat.in', text);
       }
     } else {
-      // ChatNode รับข้อความทางบัส ตอบกลับทาง chat.out ซึ่งแสดงผลด้านบน
-      state.bus.emit('chat.in', text);
+      // ChatNode รับข้อความทางบัส คิดทีละขั้นให้เห็นระหว่างคิด แล้วตอบกลับทาง chat.out ซึ่งแสดงผลด้านบน
+      state.bus.emit('chat.stream', text);
     }
     input.focus();
   }

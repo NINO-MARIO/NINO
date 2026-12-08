@@ -6,8 +6,8 @@
  "files": [
   {
    "path": "CHANGES.md",
-   "bytes": 130716,
-   "sha": "8521016f388de12b"
+   "bytes": 135230,
+   "sha": "286deae50d0f0776"
   },
   {
    "path": "DECISIONS.md",
@@ -236,8 +236,8 @@
   },
   {
    "path": "js/console-ui.js",
-   "bytes": 69043,
-   "sha": "14663869d9a8e30c"
+   "bytes": 68830,
+   "sha": "b8c909ac0b3d9ee3"
   },
   {
    "path": "js/context-manager.js",
@@ -701,8 +701,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 62842,
-   "sha": "0081d2c97477e46d"
+   "bytes": 65383,
+   "sha": "2a4befd67b4d4241"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -746,8 +746,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 34213,
-   "sha": "6b97ec9531a5b456"
+   "bytes": 36836,
+   "sha": "6559382bdd269672"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -781,13 +781,13 @@
   },
   {
    "path": "mim/mim.css",
-   "bytes": 12840,
-   "sha": "ef21c696ea4694d3"
+   "bytes": 14450,
+   "sha": "2ea7e7b7f3380864"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 46897,
-   "sha": "4f1f27138d054b34"
+   "bytes": 51461,
+   "sha": "ddf5e9380c762a32"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -816,8 +816,8 @@
   },
   {
    "path": "mim/tests/brain-refs-test.js",
-   "bytes": 7135,
-   "sha": "d908b2827f0ac598"
+   "bytes": 10440,
+   "sha": "4163431af6ea25b4"
   },
   {
    "path": "mim/tests/breadth-test.js",
@@ -926,8 +926,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 4190,
-   "sha": "3f1fc173e3e616a0"
+   "bytes": 6298,
+   "sha": "5e9fabff169e7f62"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -991,8 +991,8 @@
   },
   {
    "path": "mim/tests/transformer-mix-test.js",
-   "bytes": 6726,
-   "sha": "ad035017d21d4655"
+   "bytes": 8021,
+   "sha": "d5ddb37673fdb954"
   },
   {
    "path": "mim/tests/typofix-chat-test.js",
@@ -1006,8 +1006,8 @@
   },
   {
    "path": "mim/transformer-infer.js",
-   "bytes": 8734,
-   "sha": "488637b41b826270"
+   "bytes": 10149,
+   "sha": "657713957d0bd571"
   },
   {
    "path": "mim/transformer-weights.js",

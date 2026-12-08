@@ -203,6 +203,27 @@
   color: var(--n-ink, #E9E2EE);
 }
 .mim-bub-text { white-space: pre-wrap; }
+/* คำตอบสตรีม: แต่ละหน่วยอักขระเริ่มโปร่งใสและค่อยปรากฏตามเวลาที่ตั้งไว้ในแต่ละ span */
+.mim-tok { opacity: 0; animation: mim-tok-in 140ms ease-out forwards; }
+@keyframes mim-tok-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.mim-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: mim-caret-blink 0.8s steps(1) infinite;
+}
+@keyframes mim-caret-blink { 50% { opacity: 0; } }
+.mim-done .mim-tok { opacity: 1; animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mim-tok { opacity: 1; animation: none; }
+  .mim-caret { display: none; }
+}
 .mim-bub-meta {
   font-family: 'Chakra Petch', 'Noto Sans Thai', system-ui, sans-serif;
   font-size: 10px;
@@ -389,3 +410,29 @@
 .mim-refs-label { opacity: 0.7; }
 .mim-ref { border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; }
 .mim-unsure { margin-top: 6px; font-size: 12px; color: #f5c26b; }
+
+/* กล่องกำลังคิด: ขั้นตอนที่เอนจินคิดจริงปรากฏทีละขั้นระหว่างรอคำตอบ */
+.mim-live-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Chakra Petch', 'Noto Sans Thai', system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--n-mute, #A79BB3);
+}
+.mim-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5EEAD4;
+  animation: mim-live-pulse 1s ease-in-out infinite;
+}
+@keyframes mim-live-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.mim-live-steps li { animation: mim-tok-in 180ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .mim-live-dot { animation: none; }
+  .mim-live-steps li { animation: none; }
+}

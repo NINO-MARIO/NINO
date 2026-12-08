@@ -173,6 +173,30 @@
     encode: function (text) { var m = model(); return m ? encode(m, text) : null; },
     probs: function (hist) { var m = model(); return m ? probs(m, hist) : null; },
     itos: function () { var m = model(); return m ? m.itos : null; },
-    vocabSize: function () { var m = model(); return m ? m.V : 0; }
+    vocabSize: function () { var m = model(); return m ? m.V : 0; },
+    // สุ่มตัวอักษรถัดไปทีละตัวจากการกระจายของโมเดล หลังข้อความ prompt (ผู้เรียกวนด้วย for...of)
+    // temp ต่ำ = ระมัดระวังขึ้น; rand ให้ผลซ้ำได้เมื่อส่งตัวสุ่มที่กำหนดค่าเริ่มต้นได้
+    // จบเมื่อครบ maxChars, ขึ้นบรรทัดใหม่, หรือได้ <pad>/<unk>
+    sample: function* (prompt, opts) {
+      var m = model();
+      if (!m) return;
+      opts = opts || {};
+      var maxChars = opts.maxChars || 80, temp = opts.temp || 0.8, rnd = opts.rand || Math.random;
+      var hist = encode(m, String(prompt || ''));
+      var nl = m.stoi.get('\n');
+      if (!hist.length) hist = [nl === undefined ? 2 : nl];
+      for (var n = 0; n < maxChars; n++) {
+        var p = probs(m, hist);
+        if (!p) return;
+        var q = new Float64Array(p.length), z = 0, t, k;
+        for (t = 0; t < p.length; t++) { q[t] = Math.pow(p[t], 1 / temp); z += q[t]; }
+        var u = rnd() * z, acc = 0;
+        for (k = 0; k < q.length - 1; k++) { acc += q[k]; if (u < acc) break; }
+        var ch = m.itos[k];
+        if (k <= 1 || ch === '\n') return;
+        hist.push(k);
+        yield ch;
+      }
+    }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

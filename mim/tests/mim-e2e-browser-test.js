@@ -27,6 +27,27 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const typoAns = await lastBubble();
   ok(typoAns.includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'คำถามที่พิมพ์ผิดได้คำตอบที่สอนไว้');
   ok(typoAns.includes('แก้คำพิมพ์: อะรไร → อะไร'), 'มีหมายเหตุการแก้คำพิมพ์ในข้อความ');
+  // คำตอบพิมพ์แบบสตรีมในฟองเดียวกัน: มีหน่วยอักขระ ข้อความเต็มอยู่ใน DOM และจบแล้วไม่มีตัวชี้กระพริบค้าง
+  const streamInfo = await P.evaluate(() => {
+    const kids = [...document.querySelectorAll('#mim-msgs > *')];
+    const b = kids[kids.length - 1];
+    const tx = b && b.querySelector('.mim-bub-text');
+    const steps = b && b.querySelector('.mim-steps');
+    return {
+      toks: tx ? tx.querySelectorAll('.mim-tok').length : -1,
+      full: tx ? tx.textContent.includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ') : false,
+      // ข้อความต้องอยู่เหนือขั้นตอนคิดและ LOG ไม่ใช่อยู่ใต้
+      aboveSteps: !steps || !!(tx && (tx.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    };
+  });
+  ok(streamInfo.toks > 0 && streamInfo.full, 'คำตอบมีหน่วยสตรีมและข้อความเต็มใน DOM: ' + JSON.stringify(streamInfo));
+  ok(streamInfo.aboveSteps, 'ข้อความคำตอบอยู่เหนือขั้นตอนคิดและ LOG');
+  // กล่องกำลังคิดต้องถูกแทนที่ด้วยคำตอบเมื่อจบ ไม่ค้างบนหน้าจอ
+  const liveLeft = await P.evaluate(() => document.querySelectorAll('#mim-msgs .mim-live').length);
+  ok(liveLeft === 0, 'กล่องกำลังคิดถูกแทนที่เมื่อคำตอบมาถึง: ' + liveLeft);
+  await sleep(2800);
+  const stillStreaming = await P.evaluate(() => document.querySelectorAll('#mim-msgs .mim-streaming').length);
+  ok(stillStreaming === 0, 'การพิมพ์สตรีมจบแล้วไม่ค้าง: ' + stillStreaming);
 
   await P.click('#mim-suggest-toggle');
   await sleep(200);

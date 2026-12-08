@@ -104,5 +104,39 @@ check('เมื่อยังไม่มีผลตอบรับ โมเ
   delete sb.MimMixLM;
 });
 
+// คิดทีละขั้นบนหน้าจอ: ขั้นถูกส่งออกระหว่างคิด (ก่อน chat.out) และผลเหมือนเส้นทางซิงโครนัส
+check('เส้นทางทีละขั้นให้ผลเท่ากับเส้นทางซิงโครนัส และส่งขั้นออกก่อนคำตอบ', () => {
+  const q = 'มิ้มคืออะไร';
+  const before = outs.length;
+  // ทำงานทีละ next() แล้วตรวจว่ายังไม่มี chat.out ระหว่างทาง
+  const g = chat._handleFlow(q);
+  let stepsSeen = 0, sawOutEarly = false, r = g.next();
+  while (!r.done) { stepsSeen++; if (outs.length > before) sawOutEarly = true; r = g.next(); }
+  assert.ok(stepsSeen >= 2, 'มีขั้นคิดให้เห็นทีละขั้น: ' + stepsSeen);
+  assert.strictEqual(sawOutEarly, false, 'ยังไม่มีคำตอบออกระหว่างขั้นคิด');
+  const live = outs[outs.length - 1];
+  assert.ok(live && live.text, 'มีคำตอบสุดท้ายออกมา');
+  // เทียบกับเส้นทางซิงโครนัสบนคำถามเดียวกัน
+  const syncBefore = outs.length;
+  chat.handle(q);
+  const sync = outs[outs.length - 1];
+  assert.strictEqual(sync.text, live.text, 'ข้อความเท่ากับเส้นทางซิงโครนัส');
+  assert.strictEqual(sync.kind, live.kind, 'ชนิดคำตอบเท่ากัน');
+  assert.ok(outs.length > syncBefore, 'เส้นทางซิงโครนัสยังทำงาน');
+});
+
+check('ร่างจากโมเดลตัวอักษร: รับเมื่อคำส่วนใหญ่รู้จัก ปฏิเสธเมื่อคำส่วนใหญ่ไม่รู้จัก สั้นเกิน หรือโมเดลไม่พร้อม', () => {
+  const mk = (s) => ({ ready: () => true, sample: function* () { for (const c of s) yield c; } });
+  sb.MimTransformerLM = mk('ความรู้ที่สอนไว้ค่ะ');
+  assert.strictEqual(N.draftWithCharModel(thinker.lexicon, 'คำถาม'), 'ความรู้ที่สอนไว้ค่ะ', 'คำที่รู้จักทั้งหมดผ่าน');
+  sb.MimTransformerLM = mk('ทบของโค้ด 16 มีของเดิม');
+  assert.strictEqual(N.draftWithCharModel(thinker.lexicon, 'คำถาม'), null, 'คำที่ไม่รู้จักมากเกินไปถูกปฏิเสธ');
+  sb.MimTransformerLM = mk('สั้น');
+  assert.strictEqual(N.draftWithCharModel(thinker.lexicon, 'คำถาม'), null, 'สั้นเกินไปถูกปฏิเสธ');
+  sb.MimTransformerLM = { ready: () => false, sample: mk('ความรู้ที่สอนไว้ค่ะ').sample };
+  assert.strictEqual(N.draftWithCharModel(thinker.lexicon, 'คำถาม'), null, 'โมเดลไม่พร้อมไม่ร่าง');
+  delete sb.MimTransformerLM;
+});
+
 console.log('');
 console.log('ผ่าน ' + passed + ' ข้อ');
