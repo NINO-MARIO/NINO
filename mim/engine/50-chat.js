@@ -166,6 +166,8 @@
       this._lastEntry = null; // รายการความรู้ที่ตอบไปรอบล่าสุด ใช้รับผลตอบรับรอบถัดไป
       this.drafter = null;      // ฟังก์ชันร่างคำตอบจากโมเดลในเครื่อง (ตั้งค่าจากหน้าจอ) รับคำถาม คืน Promise<string|null>
       this.listen('chat.in', text => this.handle(text));
+      // ข้อความจากช่องพิมพ์บนหน้าจอ: คิดทีละขั้นและให้หน้าจอวาดขั้นนั้นก่อนขั้นถัดไปเริ่ม
+      this.listen('chat.stream', text => this.handleLive(text));
       // ผลตอบรับที่ผู้ใช้กดเอง (ตอบถูก / ไม่ถูก) ส่งมาทางบัส
       this.listen('chat.feedback', m => this.feedback(m && m.q, m && m.ok));
       this.declareOutput('chat.out');
@@ -245,7 +247,7 @@
 
     reply(kind, text, meta, entryQ, log, extra) {
       // คำถามที่มิ้มตอบไม่ได้ถูกจดไว้ให้ผู้ใช้สอนต่อ (ดูแท็บสอนของมิ้ม)
-      if ((kind === 'fallback' || kind === 'related') && this._asked && this.store && this.store.noteQuestionGap) {
+      if ((kind === 'fallback' || kind === 'related' || kind === 'generated') && this._asked && this.store && this.store.noteQuestionGap) {
         this.store.noteQuestionGap(this._asked);
         this.store.save();
       }
@@ -305,7 +307,56 @@
       }
     }
 
+    // ผู้คิดแบบทีละขั้น: ทุกขั้นถูกส่งออกทันทีที่เอนจินคิดได้ (yield) ไม่ต้องรอจนจบ
+    *_thoughtFlow(gen, label) {
+      const id = ++this._seq;
+      const turn = { label, t0: NINO.now(), firstStepMs: null, steps: 0, totalMs: 0, stats: null };
+      this.send('think.begin', { id });
+      const trace = [];
+      try {
+        let r = gen.next();
+        while (!r.done) {
+          if (turn.firstStepMs === null) turn.firstStepMs = NINO.now() - turn.t0;
+          turn.steps++;
+          trace.push({ kind: r.value.kind, text: r.value.text });
+          this.send('think.step', { id, kind: r.value.kind, text: r.value.text });
+          yield r.value;
+          r = gen.next();
+        }
+        if (r.value && typeof r.value === 'object') r.value.trace = trace;
+        return r.value;
+      } finally {
+        turn.totalMs = NINO.now() - turn.t0;
+        turn.stats = this.thinker.lastStats;
+        if (turn.firstStepMs === null) turn.firstStepMs = turn.totalMs;
+        this.send('think.end', { id });
+        NINO.profiler.last = turn;
+        NINO.profiler.record('chat.turn', turn.totalMs);
+      }
+    }
+
+    // เส้นทางซิงโครนัสเดิม (เทสต์และการเรียกตรง): ทำทุกขั้นจนจบในครั้งเดียว
     handle(raw) {
+      drain(this._handleFlow(raw));
+    }
+
+    // เส้นทางบนหน้าจอ: ทำทีละขั้น ระหว่างขั้นคืนการควบคุมให้เบราว์เซอร์วาดผล
+    // ขั้นแต่ละขั้นคำนวณจริงในเอนจิน ไม่มีการหน่วงเวลาปลอม
+    handleLive(raw) {
+      const g = this._handleFlow(raw);
+      return new Promise((resolve, reject) => {
+        const pump = () => {
+          try {
+            const r = g.next();
+            if (r.done) resolve(r.value);
+            else setTimeout(pump, 0);
+          } catch (e) { reject(e); }
+        };
+        pump();
+      });
+    }
+
+    *_handleFlow(raw) {
       const text = String(raw ?? '').trim();
       if (!text) return;
       this._asked = text;
@@ -343,7 +394,7 @@
       }
 
       const fix = NINO.typoFix ? NINO.typoFix(text) : { text: text, changes: [] };
-      const res = this._thought(this.thinker.think(fix.text), 'ตอบ');
+      const res = yield* this._thoughtFlow(this.thinker.think(fix.text), 'ตอบ');
       if (res.entry) this.store.hit(res.entry);
       this._last = res.fuzzy && res.entry ? { entryQ: res.entry.q } : null;
       this._lastEntry = res.entry || null;
@@ -358,7 +409,7 @@
       const unsure = (res.kind === 'answer' || res.kind === 'composed') && !!res.entry
         && !sharesContent(this.thinker, fix.text, res.entry.q);
       this.reply(res.kind, res.text, meta, answered, buildLog(text, res, this.thinker && this.thinker.lexicon), {
-        refs: res.kind === 'fallback' ? nearbyRefs(this.thinker, this.store, fix.text, REF_LIMIT) : buildRefs(res),
+        refs: (res.kind === 'fallback' || res.kind === 'generated') ? nearbyRefs(this.thinker, this.store, fix.text, REF_LIMIT) : buildRefs(res),
         steps: res.trace || [],
         unsure: unsure
       });

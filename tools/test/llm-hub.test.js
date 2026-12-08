@@ -187,35 +187,6 @@ export class Wllama {
   ok(byName('API') === false, 'check: no API key is reported as a failure, not hidden');
   ok(items.some(i => i.name === 'เส้นทางตอนนี้'), 'check: current route described');
 
-  // O) หน้าจอในแท็บ LLM ของคอนโซล
-  await P.evaluate(() => ninoConsole.open('llm'));
-  await sleep(200);
-  const clickBtn = (label) => P.evaluate((t) => {
-    const b = [...document.querySelectorAll('#nino-console button')].find(x => x.textContent.trim() === t);
-    if (!b) return false; b.click(); return true;
-  }, label);
-  ok(await P.evaluate(() => (document.getElementById('nino-console').textContent || '').indexOf('เส้นทาง LLM') >= 0), 'console LLM tab shows the route card');
-  ok(await clickBtn('API อย่างเดียว'), 'route button found');
-  await sleep(100);
-  ok(await P.evaluate(() => ninoLLMHub.route() === 'api'), 'route button switches to api');
-  ok(await clickBtn('เร็ว'), 'preset button found');
-  await sleep(100);
-  ok(await P.evaluate(() => ninoLLMHub.preset() === 'fast'), 'preset button switches to fast');
-  ok(await clickBtn('โมเดลในเครื่องอย่างเดียว'), 'model route button found');
-  await sleep(100);
-  ok(await P.evaluate(() => ninoLLMHub.route() === 'model'), 'model route selected from the screen');
-  ok(await clickBtn('ตรวจระบบ'), 'check button found');
-  await sleep(1200);
-  const checkText = await P.evaluate(() => (document.getElementById('nino-console').textContent || ''));
-  ok(checkText.indexOf('WebAssembly') >= 0 && checkText.indexOf('เส้นทางตอนนี้') >= 0, 'check results are shown on screen');
-  await P.evaluate(() => { const t = [...document.querySelectorAll('#nino-console textarea')].pop(); t.value = 'ทดสอบจากหน้าจอ'; t.dispatchEvent(new Event('input')); });
-  ok(await clickBtn('ส่งทดลอง'), 'send test button found');
-  await sleep(400);
-  const shown = await P.evaluate(() => (document.getElementById('nino-console').textContent || ''));
-  ok(shown.indexOf('ตอบจากโมเดลในเครื่อง') >= 0, 'test chat shows the answer from the model');
-  ok(shown.indexOf('ทาง model') >= 0, 'test chat shows which backend answered and how long it took');
-  await P.evaluate(() => ninoConsole.close());
-
   // P) ความจำของมิ้ม/นาเดียร์และคีย์อื่นไม่ถูกแตะ
   const nonLlmAfter = await snapNonLlm();
   const changed = Object.keys(Object.assign({}, nonLlmBefore, nonLlmAfter)).filter(k => nonLlmBefore[k] !== nonLlmAfter[k]);

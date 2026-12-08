@@ -88,6 +88,18 @@ for (let i = 0; i < 100; i++) X.complete(longCtx, 8, 0.1);
 const ms2 = Date.now() - t1;
 ok(ms2 < 6000, 'เติมคำจากส่วนผสมบริบทยาว 100 ครั้งใช้เวลา ' + ms2 + ' ms (งบ 6000 ms, ประมาณ ' + (ms2 / 100).toFixed(1) + ' ms ต่อครั้ง)');
 
+// การสุ่มทีละตัวอักษร: ผลซ้ำได้เมื่อตัวสุ่มเหมือนเดิม ทุกตัวอยู่ในคลัง และหยุดตามเงื่อนไข
+(function () {
+  const run = (seed) => { let s = seed; const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; let out = ''; for (const c of T.sample('มิ้ม', { maxChars: 40, temp: 0.7, rand: rnd })) out += c; return out; };
+  const a = run(11), b = run(11), c = run(12);
+  ok(a === b, 'สุ่มด้วยตัวสุ่มเดิมได้ผลเดิม');
+  ok(a.length <= 40, 'ไม่เกินจำนวนตัวอักษรที่กำหนด (' + a.length + ')');
+  const vocab = new Set(T.itos());
+  ok(Array.from(a).every(ch => vocab.has(ch)), 'ทุกตัวอักษรที่สุ่มอยู่ในคลังของโมเดล');
+  ok(!/[\n]/.test(a) && a.indexOf('<') < 0, 'ไม่ปล่อยบรรทัดใหม่หรือโทเค็นพิเศษออกมา');
+  ok(a !== c || a.length === 0, 'ตัวสุ่มต่างกันให้ผลต่างกันได้');
+})();
+
 console.log('');
 console.log('ผ่าน ' + pass + ' ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);

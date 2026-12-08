@@ -292,7 +292,7 @@
     'รายชื่อนี้มาจากลำดับโหลดและชื่อหมวดสกิล ยังไม่ได้ทดสอบทุกโหมดในรอบนี้',
     '@ หมวดที่ 3 · ระบบและการทำงาน',
     '## คอนโซล ระบบ OTA และ APK',
-    'คอนโซล (แท็บ Terminal, Versions, Godview, Logs, LLM) เปิดจากปุ่ม #nd-console โค้ดอยู่ใน js/console-ui.js ซึ่งมี CSS เป็นสตริงฝังอยู่ในไฟล์เดียวกัน สถานะใน main ยังเป็นแบบราบ ไม่มีเอฟเฟกต์ตกแต่ง',
+    'คอนโซล (แท็บ Terminal, Versions, Godview, Logs, เอกสาร) เปิดจากปุ่ม #nd-console โค้ดอยู่ใน js/console-ui.js ซึ่งมี CSS เป็นสตริงฝังอยู่ในไฟล์เดียวกัน สถานะใน main ยังเป็นแบบราบ ไม่มีเอฟเฟกต์ตกแต่ง',
     'OTA (อัปเดตไม่ต้องติดตั้ง APK ใหม่): แอปดึงไฟล์เว็บจาก GitHub Release ชื่อ web-latest และตรวจเวอร์ชันด้วยเลข run ของ CI ไม่ใช่เลขเวอร์ชัน เก็บเวอร์ชันของแอปไว้สูงสุด 12 ชุด สามารถย้อนกลับได้เมื่อชุดใหม่ล้ม',
     'APK: แอปฝังเว็บทั้งชุดไว้ในตัวเอง (ประมาณ 19.8 MB ในนั้น games/outlaw เป็น 15.9 MB) รหัส OTA ถูกฝังตอน build จาก BuildConfig.NINO_REPO ซึ่งตรึงกับรีโปที่ build',
     'สิ่งที่ค้างอยู่: รีลีสเก่า 24 รายการยังคงอยู่ ยังไม่ได้ลบ รอการตัดสินใจจากเจ้าของ และรีโปต้องมีการอนุมัติ Gate ของ OTA และ APK ต้องตัดสินก่อนการลบ',
@@ -394,7 +394,6 @@
     Object.keys(tabs).forEach(function (k) { tabs[k].classList.toggle('on', k === t); panes[k].classList.toggle('on', k === t); });
     clearInterval(logTimer); logTimer = null;
     if (t === 'terminal') { if (!termView) termView = window.ninoTerm.mount(panes.terminal); setTimeout(function () { termView.focus(); }, 60); }
-    else if (t === 'llm') { if (window.NINOLocalLLM) window.NINOLocalLLM.mount(panes.llm); if (window.ninoLLMHub) window.ninoLLMHub.mount(panes.llm); }
     else if (t === 'doc') { renderDoc(); }
     else if (t === 'logs') { renderLogs(); logTimer = setInterval(function () { if (root.classList.contains('on') && !root.classList.contains('peek')) renderLogs(); }, 3000); }
     else { if (t === 'versions' && O() && O().native) O().refresh().catch(function () {}); render(); }
@@ -570,9 +569,8 @@
     root = h('div', { id: 'nino-console', role: 'dialog', 'aria-label': 'NINO Console' }, [h('canvas', { class: 'nc-gl', 'aria-hidden': 'true' }),
       h('div', { class: 'nc-top' }, [h('b', { text: 'NINO Console' }), chip, h('button', { class: 'nc-x', type: 'button', text: 'ปิด', 'aria-label': 'ปิด', onclick: function () { close(); } })]),
       h('div', { class: 'nc-tabs' }), h('div', { class: 'nc-body' })]);
-    [['terminal', 'Terminal'], ['versions', 'Versions'], ['godview', 'Godview'], ['logs', 'Logs'], ['llm', 'LLM'], ['doc', 'เอกสาร']].forEach(function (x) {
+    [['terminal', 'Terminal'], ['versions', 'Versions'], ['godview', 'Godview'], ['logs', 'Logs'], ['doc', 'เอกสาร']].forEach(function (x) {
       var b = h('button', { type: 'button', text: x[1] });
-      if (x[0] === 'llm') b.innerHTML = GHOST_SVG + ' LLM';
       b.addEventListener('click', function () { setTab(x[0]); });
       root.querySelector('.nc-tabs').appendChild(b); tabs[x[0]] = b;
       var p = h('div', { class: 'nc-pane', id: 'nc-p-' + x[0] }); root.querySelector('.nc-body').appendChild(p); panes[x[0]] = p;

@@ -65,9 +65,6 @@ step "มิ้ม ตัวสะกดคำ: แก้ได้เมื่�
 step "มิ้ม ตัวเดาคำถัดไป: ถอยไปใช้ความถี่เมื่อไม่มีคู่คำ top-3 ตามเกณฑ์ (node)" node mim/tests/nextword-test.js
 step "มิ้ม แถบช่วยพิมพ์และ LOG ใต้คำตอบ: แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ซ่อนเมื่อปิด LOG บอกสิ่งที่ขาด (browser)" node mim/tests/mim-assist-popup-test.js
 step "เลเวลอัปหลังรีบูต: จอรีบูต ป็อปอัพ LEVEL UP นับเลเวลเมื่ออัปเกรดเท่านั้น ลดการเคลื่อนไหว (browser)" node tools/test/level-up.test.js
-step "โมเดลในเครื่อง Gemma/Qwen (ทางสำรองแชตโค้ดและโรลเพลย์): แท็บ LLM ของคอนโซล ยินยอมก่อน ดาวน์โหลด ตอบแทน API ไม่ให้มิ้ม/นาเดียร์ ลดการค้าง โหลดค้างยกเลิก เด้งกลางคันไม่โหลดเอง" node tools/test/local-llm.test.js
-step "โมเดลในเครื่อง: ดาวน์โหลดค้างยกเลิกจริง ลองใหม่ไม่ซ้อน เรียกซ้ำได้งานเดียว ลบไฟล์โมเดลจริง ไฟล์กำพร้าถูกลบ แผงบอกขนาดตรงไฟล์ (ไม่มีเครือข่าย)" node tools/test/local-llm-download.test.js
-step "หน้า LLM ของคอนโซล (browser): ปุ่มใช้งานปิดโมเดลจริง ตรวจระบบกดซ้ำได้ ส่งทดลองไม่ค้าง เส้นทาง API (mock) ไม่ค้าง ปุ่มเส้นทาง ไม่มีการ์ดมิ้ม" node tools/test/llm-page.test.js
 step "ชั้นโค้ดของโมเดลในเครื่อง: ตรวจคำตอบก่อนส่ง (ไวยากรณ์ js, json, รั้วโค้ดปิดครบ, ไม่บอกชื่อโมเดลอื่น)" node tools/test/local-code-guard.test.js
 step "วิจัย: โมเดลตัวอักษรที่เขียนเอง gradient check ควอนไทซ์ การเรียนรู้ (numpy)" python3 -I -B research/llm/test_charlm.py
 else
@@ -97,7 +94,6 @@ step "มิ้ม เครื่องมือความจำ: การ�
 step "ตัดพื้นหลังรูป GrabCut (JS): ภาพสังเคราะห์ IoU ตามเกณฑ์ ผลเดิมกับอินพุตเดิม ความเร็วพอ" node tools/test/cutout-core.test.js
 step "ปุ่มกรรไกรในถาดรูป: แนบรูป ลากกรอบ ตัดเลย ใช้รูปนี้ ได้ผลพื้นหลังโปร่งใส (browser)" node tools/test/cutout-ui-test.js
 step "ความจำแชต: ย่อจริง ส่งสรุปเข้า system prompt จริง คงอยู่หลังบันทึกและรีโหลด (browser)" node tools/test/chat-memory-ui-test.js
-step "โมเดลที่เปิดพร้อมกัน: ฟอร์ม เปิด/ปิด ทดสอบ ลบ แชตจริงผ่านทะเบียน ทางเดิมเมื่อปิดทั้งหมด (browser)" node tools/test/llm-roster-ui-test.js
 step "มิ้ม เรียนเองจากข้อความที่อ่าน: ตรวจกลับ ไม่เขียนทับ คงอยู่หลังโหลด" node mim/tests/selfstudy-test.js
 step "มิ้ม แหล่งข้อมูลที่ติดตั้งได้: อ้างที่มา ถอนแล้วลบความรู้ของแหล่ง ติดตั้งซ้ำไม่เพิ่มเอง" node mim/tests/sources-test.js
 step "มิ้ม ค้นเว็บหาคำตอบ: ผู้สมัครพักไว้ ไม่เข้าความรู้จนกว่าจะยืนยัน ไม่เขียนทับความรู้เดิม" node mim/tests/webcand-test.js
