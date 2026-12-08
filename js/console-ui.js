@@ -276,7 +276,7 @@
     '## โครงสร้างแอป',
     'ชั้นบนสุดคือ APK ที่มี WebView เปิด index.html ซึ่งเป็นหน้าเดียวของแอป ชั้นนี้ไม่มีการแยกเฟรมเวิร์ก ไฟล์ถูกโหลดเป็นแท็ก script ตามลำดับใน index.html (ลำดับจริงอยู่ในหัวข้อลำดับโหลดของ NOW.md)',
     '1. ชั้นเริ่มต้นและระบบ: version.js, js/obs.js, lock.js, self-upgrade.js, nino-agent.js, github-agent.js, revive.js',
-    '2. ชั้นข้อมูลและโมเดล: js/config.js, js/memory.js, js/llm-providers.js, js/local-llm.js, js/mim-llm.js, local-ai/ (จุดเชื่อม Local AI)',
+    '2. ชั้นข้อมูลและโมเดล: js/config.js, js/memory.js, js/llm-providers.js, js/local-llm.js, local-ai/ (จุดเชื่อม Local AI)',
     '3. ชั้นหน้าจอและอินพุต: js/ui-render.js, js/ui-input.js, js/ui-tools.js, js/ui-dock.js, app.js (จุดรวมที่ผูกปุ่มเข้ากับโมดูลอื่นและโหลดสุดท้ายก่อน drawer-orbit.js กับ llm-hub.js)',
     '4. ชั้นเกมและโหมด: js/outlaw.js, js/amongai.js, js/scenes.js, js/roleplay.js, js/classroom.js, games/nds, games/outlaw',
     '5. ชั้นเอนจินแชทภาษาไทย: โฟลเดอร์ mim/ (ตัวค้นคืน ความตั้งใจ การเรียบเรียงประโยค และแหล่งข้อมูล)',

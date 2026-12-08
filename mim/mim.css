@@ -383,3 +383,9 @@
 .mim-tray-q { font-weight: 600; }
 .mim-tray-a { font-size: 14px; }
 .mim-tray-meta { font-size: 12px; opacity: 0.75; word-break: break-all; }
+
+/* อ้างอิงความรู้ต่อคำตอบ และป้ายไม่มั่นใจ */
+.mim-refs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 12px; opacity: 0.9; }
+.mim-refs-label { opacity: 0.7; }
+.mim-ref { border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; }
+.mim-unsure { margin-top: 6px; font-size: 12px; color: #f5c26b; }

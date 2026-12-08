@@ -51,9 +51,34 @@
     return out;
   }
 
+  // คะแนนความเข้ากันของคำตอบกับคำถาม: ค่าเฉลี่ย log-probability ต่อตัวอักษรของคำตอบ
+  // เมื่อให้คำถามเป็นบริบท (ยิ่งสูงยิ่งเข้ากัน) คืน null ถ้าไม่พร้อม ใช้เฉพาะตัวอักษรที่รู้จักและจำกัดความยาว
+  function score(context, answer, maxChars) {
+    if (!ready() || typeof context !== 'string' || typeof answer !== 'string' || !answer) return null;
+    var T = root.MimTransformerLM, N = root.MimNgramLM;
+    var hist = T.encode(Array.from(context).slice(-63).join(''));
+    if (!hist.length) return null;
+    var chars = Array.from(answer).slice(0, maxChars > 0 ? maxChars : 24);
+    var total = 0, n = 0, i, ids, k, pt, pn, p;
+    for (i = 0; i < chars.length; i++) {
+      ids = T.encode(chars[i]);
+      k = ids[0];
+      if (k === 1) continue;            // อักษรที่ไม่รู้จักไม่นับ
+      pt = T.probs(hist);
+      pn = N.distIds(hist.slice(-3));
+      if (!pt || !pn) return null;
+      p = MIX_A * pt[k] + (1 - MIX_A) * pn[k];
+      total += Math.log(Math.max(p, 1e-12));
+      n++;
+      hist.push(k);
+    }
+    return n ? total / n : null;
+  }
+
   root.MimMixLM = {
     ready: ready,
     complete: complete,
+    score: score,
     weight: MIX_A
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -348,6 +348,19 @@ const ALT_ANSWER_CHARS = 60;
       return r;
     }
 
+    // ให้คะแนนผู้สมัครด้วยโมเดลส่วนผสม แล้วเลือกคำตอบที่เข้ากับคำถามที่สุด (ถ้าโมเดลไม่พร้อม คืนผู้ชนะเดิม)
+    _lmPick(input, pool, pick) {
+      const LM = root.MimMixLM;
+      if (!LM || !LM.ready || !LM.ready()) return pick;
+      let best = pick, bestS = -Infinity;
+      for (const c of pool) {
+        const s = LM.score(input, c.entry.a, 24);
+        if (s === null) return pick;
+        if (s > bestS) { bestS = s; best = c; }
+      }
+      return best;
+    }
+
     // เลือกคำตอบจากผู้สมัครที่ผ่านเกณฑ์เดียวกันกับผู้ชนะ สุ่มตามผลตอบรับที่เรียนรู้
     _choose(input, ranked, pick) {
       const pool = [pick];
@@ -360,7 +373,9 @@ const ALT_ANSWER_CHARS = 60;
       // คำถามที่อ้างถึงสิ่งที่คุยก่อนหน้า (อันนั้น นั่น ...) ไม่สำรวจ เพราะความหมายขึ้นกับบริบทที่ต้องตรงหัวข้อ
       // ยังไม่มีผลตอบรับของผู้สมัครเลย ก็ยังไม่สำรวจ ตอบแบบเดิมจนกว่าจะมีข้อมูลให้เรียนรู้
       const informed = pool.some(c => c.entry.fb && c.entry.fb.a + c.entry.fb.b > 0);
-      if (this._noExplore || pool.length < 2 || !informed) return pick;
+      if (this._noExplore || pool.length < 2) return pick;
+      // ยังไม่มีผลตอบรับให้เรียนรู้: โมเดลที่เทรนเองเลือกจากกลุ่มที่ผ่านเกณฑ์เดิมเท่านั้น (ไม่สร้างคำตอบใหม่)
+      if (!informed) return this._lmPick(input, pool, pick);
       let best = pick;
       let bestV = -1;
       for (let i = 0; i < pool.length; i++) {
