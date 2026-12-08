@@ -64,8 +64,12 @@
 
     // คืน {to, conf} ถ้ามีผู้สมัครที่ชนะชัด ไม่เช่นนั้นคืน null
     correct(word) {
+      if (this.lex.freq.has(word)) return null;
+      // คู่คำผิดที่รู้จักแน่นอนจากชุดข้อมูลที่คัดกรองแล้ว (ไม่ต้องผ่านเกณฑ์ความถี่)
+      const pairs = root.NINO_SPELL_PAIRS;
+      if (pairs && Object.prototype.hasOwnProperty.call(pairs, word)) return { to: pairs[word], conf: 1 };
       const q = cps(word);
-      if (q.length < MIN_LEN || this.lex.freq.has(word)) return null;
+      if (q.length < MIN_LEN) return null;
       const cands = new Map();
       for (const d of deletes(q)) {
         for (const w of this.index.get(d) || []) {

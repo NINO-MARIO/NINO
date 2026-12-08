@@ -51,6 +51,8 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "มิ้ม popup: open, teach, enable, answer, persist, phone width (browser)" node mim/tests/mim-popup.test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลตัวอักษร JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/charlm-infer-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลระดับกลุ่มอักขระ JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/clustlm-infer-test.js
+step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลนับจำนวน (Witten-Bell) JS เทียบ Python ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/ngramlm-infer-test.js
+step "มิ้ม คู่คำผิด-คำถูกของตัวสะกดคำ: ไฟล์ข้อมูล คู่ที่แก้ได้ คำที่รู้จักไม่ถูกแก้ คู่กำกวมถูกกรอง (node)" node mim/tests/spell-pairs-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อในป็อปอัพ: ปิดเป็นค่าเริ่มต้น เปิดแล้วแสดง กดรับเติมคำ จำค่าหลังรีโหลด (browser)" node mim/tests/charlm-suggest-popup-test.js
 step "มิ้ม ตัวสะกดคำ: แก้ได้เมื่อชนะชัด ไม่แก้คำที่รู้จัก ไม่เดาเมื่อเสมอ แก้คำผิดสังเคราะห์ได้ตามเกณฑ์ (node)" node mim/tests/spell-test.js
 step "มิ้ม ตัวเดาคำถัดไป: ถอยไปใช้ความถี่เมื่อไม่มีคู่คำ top-3 ตามเกณฑ์ (node)" node mim/tests/nextword-test.js
