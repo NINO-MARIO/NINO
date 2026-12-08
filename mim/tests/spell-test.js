@@ -1,0 +1,94 @@
+// มิ้ม | เทสต์ตัวสะกดคำ (node, ไม่ใช้เครือข่าย, สุ่มด้วย seed คงที่)
+// ตรวจ: ระยะการแก้ไขหนึ่งครั้ง, คำที่รู้จักไม่ถูกแก้, ไม่เดาเมื่อผู้สมัครเสมอ,
+//       การแก้คำพิมพ์ผิดสังเคราะห์ (recall), และการแก้ผิดต้องเป็นศูนย์ (precision)
+// หมายเหตุ: ชุดผิดนี้สังเคราะห์จากคำในคลัง ไม่ใช่คำผิดจริงของผู้ใช้
+//   ค่าพื้นฐานที่วัดได้ (ห้ามลดลง): recall >= 0.85, ตอบผิด = 0, คำที่รู้จักถูกแก้ = 0
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..', '..');
+const FILES = [
+  'mim/engine/00-core.js',
+  'mim/engine/10-text.js',
+  'mim/engine/12-romanize.js',
+  'mim/engine/35-lexicon.js',
+  'mim/engine/55-spell.js',
+];
+
+let pass = 0, fail = 0;
+function ok(cond, name) {
+  if (cond) { pass++; console.log('  ok   ' + name); }
+  else { fail++; console.log('  FAIL ' + name); }
+}
+
+const sb = { console };
+sb.globalThis = sb;
+vm.createContext(sb);
+for (const f of FILES) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sb, { filename: f });
+const N = sb.NINO;
+
+console.log('== มิ้ม: ตัวสะกดคำ');
+const words = [...new Set(Array.isArray(N.BASE_WORDS) ? N.BASE_WORDS : String(N.BASE_WORDS).split(/\s+/).filter(Boolean))];
+const lex = new N.Lexicon(words);
+const sp = new N.Speller(lex);
+const within = N.spellWithin1;
+
+// 1) ระยะการแก้ไขหนึ่งครั้ง
+ok(within(Array.from('ความรู้'), Array.from('ความรู้')), 'เท่ากันถือว่าอยู่ในระยะ 1');
+ok(within(Array.from('ความรู'), Array.from('ความรู้')), 'ขาดหนึ่งตัวอยู่ในระยะ 1');
+ok(within(Array.from('ความรู้ที'), Array.from('ความรู้ที่')), 'ต่างกันหนึ่งตัวอักษรอยู่ในระยะ 1');
+ok(within(Array.from('กขคง'), Array.from('กขงค')), 'สลับตัวติดกันอยู่ในระยะ 1');
+ok(!within(Array.from('กขคง'), Array.from('งคขก')), 'ห่างมากเกินหนึ่งการแก้ไขถูกปฏิเสธ');
+ok(!within(Array.from('กข'), Array.from('กขคง')), 'ต่างความยาวเกินหนึ่งถูกปฏิเสธ');
+
+// 2) คำที่รู้จักแล้วไม่ถูกแก้ และคำสั้นไม่แก้
+let knownFalse = 0;
+for (const w of words) if (sp.correct(w)) knownFalse++;
+ok(knownFalse === 0, 'คำที่รู้จักแล้วไม่ถูกแก้ (ผิด ' + knownFalse + ')');
+ok(sp.correct('กิน') === null, 'คำสั้นกว่า 4 ตัวอักษรไม่ถูกแก้');
+
+// 3) ไม่เดาเมื่อผู้สมัครเสมอกัน
+const tieLex = new N.Lexicon(['กลาง', 'กลาย']);
+const tieSp = new N.Speller(tieLex);
+ok(tieSp.correct('กลางย') === null, 'ผู้สมัครที่เสมอกันไม่ถูกเดา');
+const tieA = new N.Lexicon(['ตาวัน', 'ตาวัก']);
+ok(new N.Speller(tieA).correct('ตาวัา') === null, 'ผู้สมัครสองคำที่ห่างเท่ากันไม่ถูกเดา');
+
+// 4) การแก้คำพิมพ์ผิดสังเคราะห์ (seed คงที่)
+let seed = 7;
+const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+const C = Array.from('กขคงจชดตทนบปพมยรลวสหอฮ');
+let tot = 0, hit = 0, none = 0, wrong = 0;
+for (const w of words) {
+  const a = Array.from(w);
+  if (a.length < 4) continue;
+  for (let k = 0; k < 3; k++) {
+    const b = a.slice();
+    const op = rnd(3), i = rnd(b.length);
+    if (op === 0) b.splice(i, 1);
+    else if (op === 1) b.splice(i, 0, C[rnd(C.length)]);
+    else b[i] = C[rnd(C.length)];
+    const typo = b.join('');
+    if (lex.freq.has(typo)) continue;
+    tot++;
+    const c = sp.correct(typo);
+    if (!c) none++;
+    else if (c.to === w) hit++;
+    else wrong++;
+  }
+}
+const recall = hit / tot;
+const answered = hit + wrong;
+ok(tot >= 200, 'ชุดทดสอบสังเคราะห์มีอย่างน้อย 200 เคส (' + tot + ')');
+ok(recall >= 0.85, 'recall บนคำผิดสังเคราะห์ >= 0.85 (' + recall.toFixed(3) + ' ถูก ' + hit + '/' + tot + ' ไม่เสนอ ' + none + ')');
+ok(wrong === 0, 'แก้ผิดต้องเป็นศูนย์ (ผิด ' + wrong + ' จาก ' + answered + ' ที่เสนอ)');
+
+// 5) ตำแหน่งในข้อความ และข้อความว่าง
+const sugg = sp.suggest('ความรูที่ดี');
+ok(sugg.length === 1 && sugg[0].to === 'ความรู้' && sugg[0].start === 0, 'ข้อเสนอชี้ตำแหน่งถูกต้อง');
+ok(sp.suggest('ประเทศไทยมีกี่จังหวัด').length === 0, 'ประโยคที่ถูกต้องไม่มีข้อเสนอ');
+ok(sp.suggest('').length === 0, 'ข้อความว่างไม่มีข้อเสนอ');
+
+console.log('\nผ่าน ' + pass + ' ไม่ผ่าน ' + fail);
+process.exit(fail ? 1 : 0);

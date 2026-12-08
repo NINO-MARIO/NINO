@@ -150,6 +150,9 @@
 .mim-compose textarea:focus { outline: none; border-color: var(--n-accent, #F28AB2); }
 .mim-suggest { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 13px; opacity: 0.9; }
 .mim-suggest[hidden] { display: none; }
+.mim-log { font-size: 12px; margin-top: 6px; opacity: 0.9; }
+.mim-log-sum { cursor: pointer; }
+.mim-log-list { margin: 4px 0 0; padding-left: 18px; }
 
 .mim-send {
   padding: 8px 14px;

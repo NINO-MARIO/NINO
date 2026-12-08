@@ -1,0 +1,107 @@
+/* มิ้ม | 55-spell
+ * ตัวสะกดคำ: เสนอแก้คำที่ไม่รู้จักซึ่งห่างจากคำในคลังหนึ่งการแก้ไข
+ *   (แทรก ลบ แทนที่ หรือสลับตัวอักษรติดกัน 1 ครั้ง ต่อกลุ่มอักขระ/code point)
+ * วิธี: ดัชนีการลบหนึ่งตัวอักษร (แนวเดียวกับ SymSpell ระยะ 1) ค้นได้เร็วแม้คลังโต
+ * หลักการไม่เดา:
+ *   - คำที่รู้จักแล้วไม่ถูกแก้เด็ดขาด
+ *   - คำสั้นกว่า MIN_LEN ตัวอักษรไม่แก้
+ *   - ผู้สมัครต้องชนะชัด (ไม่เสมอ และความถี่ของตัวชนะ/ผลรวม >= MIN_CONF) ไม่เช่นนั้นไม่เสนอ
+ * ไม่แก้ข้อความของผู้ใช้เอง: คืนรายการข้อเสนอให้ UI ให้ผู้ใช้กดรับเอง
+ */
+(function (root) {
+  'use strict';
+  const NINO = root.NINO;
+  const MIN_LEN = 4;
+  const MIN_CONF = 0.8;
+
+  function cps(s) { return Array.from(s); }
+
+  // ตรวจว่าสองลำดับห่างกันไม่เกินหนึ่งการแก้ไข
+  function withinOne(a, b) {
+    const n = a.length, m = b.length;
+    if (Math.abs(n - m) > 1) return false;
+    if (n > m) return withinOne(b, a);
+    let i = 0;
+    while (i < n && i < m && a[i] === b[i]) i++;
+    if (n === m) {
+      if (i === n) return true;
+      // สลับตัวติดกัน
+      if (i + 1 < n && a[i] === b[i + 1] && a[i + 1] === b[i] &&
+          a.slice(i + 2).join('') === b.slice(i + 2).join('')) return true;
+      // แทนที่ตัวเดียว
+      return a.slice(i + 1).join('') === b.slice(i + 1).join('');
+    }
+    // n < m: b ยาวกว่าหนึ่งตัว ต้องแทรกหนึ่งตัวใน a
+    return a.slice(i).join('') === b.slice(i + 1).join('');
+  }
+
+  // การลบหนึ่งตัวอักษรทุกตำแหน่ง รวมตัวมันเอง
+  function deletes(arr) {
+    const out = new Set([arr.join('')]);
+    for (let i = 0; i < arr.length; i++) out.add(arr.slice(0, i).concat(arr.slice(i + 1)).join(''));
+    return out;
+  }
+
+  class Speller {
+    constructor(lexicon) {
+      this.lex = lexicon;
+      this.index = new Map();
+      this.rebuild();
+    }
+
+    rebuild() {
+      this.index = new Map();
+      for (const [w] of this.lex.freq) {
+        const arr = cps(w);
+        if (arr.length < MIN_LEN) continue;
+        for (const d of deletes(arr)) {
+          let list = this.index.get(d);
+          if (!list) { list = []; this.index.set(d, list); }
+          list.push(w);
+        }
+      }
+    }
+
+    // คืน {to, conf} ถ้ามีผู้สมัครที่ชนะชัด ไม่เช่นนั้นคืน null
+    correct(word) {
+      const q = cps(word);
+      if (q.length < MIN_LEN || this.lex.freq.has(word)) return null;
+      const cands = new Map();
+      for (const d of deletes(q)) {
+        for (const w of this.index.get(d) || []) {
+          if (cands.has(w)) continue;
+          if (withinOne(q, cps(w))) cands.set(w, this.lex.freq.get(w));
+        }
+      }
+      if (!cands.size) return null;
+      const ranked = [...cands].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));
+      const total = ranked.reduce((s, x) => s + x[1], 0);
+      const [best, bf] = ranked[0];
+      if (ranked.length > 1 && ranked[1][1] === bf) return null; // เสมอ ไม่เดา
+      const conf = bf / total;
+      if (conf < MIN_CONF) return null;
+      return { to: best, conf: Math.round(conf * 1000) / 1000 };
+    }
+
+    // ข้อเสนอแก้ทั้งข้อความ: ตำแหน่งเป็นดัชนีในข้อความเดิม
+    suggest(text) {
+      const src = String(text ?? '');
+      const out = [];
+      let pos = 0;
+      for (const t of this.lex.segment(src)) {
+        const start = src.indexOf(t.w, pos);
+        if (start < 0) continue;
+        pos = start + t.w.length;
+        if (t.known) continue;
+        const c = this.correct(t.w);
+        if (c) out.push({ from: t.w, to: c.to, conf: c.conf, start, end: pos });
+      }
+      return out;
+    }
+  }
+
+  NINO.Speller = Speller;
+  NINO.spellWithin1 = withinOne;
+  NINO.SPELL_MIN_LEN = MIN_LEN;
+  NINO.SPELL_MIN_CONF = MIN_CONF;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

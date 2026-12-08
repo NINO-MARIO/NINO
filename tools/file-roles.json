@@ -231,5 +231,10 @@
   "mim/tests/charlm-infer-test.js": "เทสต์ node: ผล JS ตรงกับ Python ทุกตำแหน่งจาก fixtures/charlm-expected.json, ตัวกรองอักษร, ไม่มีเครือข่าย, ไม่มีน้ำหนักแล้วไม่พัง, ความเร็ว",
   "mim/tests/charlm-suggest-popup-test.js": "เทสต์เบราว์เซอร์: คำแนะนำพิมพ์ต่อในป็อปอัพมิ้ม ค่าเริ่มต้นปิด เปิดแล้วแสดง กดรับเติมคำ จำค่าหลังรีโหลด",
   "mim/tests/fixtures/charlm-expected.json": "ผลอ้างอิงจาก Python (bits/char และความน่าจะเป็นทีละตำแหน่ง) สำหรับเทสต์ charlm-infer-test.js สร้างด้วย research/llm/export_weights.py",
-  "research/llm/export_weights.py": "ส่งออกน้ำหนักโมเดลตัวอักษร (int8) เป็น mim/charlm-weights.js และ fixture ให้มิ้มใช้แบบออฟไลน์ (อ่านจาก research/llm/out/ หลังรัน charlm.py experiment)"
+  "research/llm/export_weights.py": "ส่งออกน้ำหนักโมเดลตัวอักษร (int8) เป็น mim/charlm-weights.js และ fixture ให้มิ้มใช้แบบออฟไลน์ (อ่านจาก research/llm/out/ หลังรัน charlm.py experiment)",
+  "mim/engine/55-spell.js": "ตัวสะกดคำ: เสนอแก้คำที่ไม่รู้จักซึ่งห่างจากคำในคลังหนึ่งการแก้ไข แก้เฉพาะเมื่อผู้สมัครชนะชัด ไม่แก้คำที่รู้จักแล้ว",
+  "mim/engine/56-nextword.js": "ตัวเดาคำถัดไปแบบนับคู่คำ บน CPU ล้วน ถอยไปใช้คำที่พบบ่อยเมื่อไม่มีคู่คำ ไม่ใช้โครงข่ายประสาทเทียม",
+  "mim/tests/spell-test.js": "เทสต์ node ของตัวสะกดคำ: ระยะการแก้ไข คำที่รู้จักไม่ถูกแก้ ไม่เดาเมื่อเสมอ recall บนคำผิดสังเคราะห์ และแก้ผิดต้องเป็นศูนย์",
+  "mim/tests/nextword-test.js": "เทสต์ node ของตัวเดาคำถัดไป: แบ่งชุดความรู้ฝึกและทดสอบ วัด top-3 แบบถอยไปใช้ความถี่",
+  "mim/tests/mim-assist-popup-test.js": "เทสต์เบราว์เซอร์: แถบช่วยพิมพ์ของมิ้ม (แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ปิดแล้วซ่อน) และ LOG ใต้คำตอบที่ความรู้ไม่มี"
 }
