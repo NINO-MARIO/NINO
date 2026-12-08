@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46394,
-   "sha": "4a205f66f4ab857c"
+   "bytes": 46452,
+   "sha": "1b6015883e5fddef"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45359,
-   "sha": "8a59f636ea4a11f2"
+   "bytes": 45467,
+   "sha": "c24da981619c8c82"
   },
   {
    "path": "js/amongai-core.js",
@@ -610,6 +610,16 @@
    "sha": "637560dcfa874925"
   },
   {
+   "path": "mim/clustlm-infer.js",
+   "bytes": 6861,
+   "sha": "e98e023328509311"
+  },
+  {
+   "path": "mim/clustlm-weights.js",
+   "bytes": 526681,
+   "sha": "d317670ad54dbd6a"
+  },
+  {
    "path": "mim/data/aliases-th.js",
    "bytes": 1217,
    "sha": "691b88ec773f562d"
@@ -766,8 +776,8 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 48061,
-   "sha": "92992209ad87a0bc"
+   "bytes": 48697,
+   "sha": "25f1ec45b3396d91"
   },
   {
    "path": "mim/nadia.js",
@@ -805,6 +815,11 @@
    "sha": "5372d93ab2c010f5"
   },
   {
+   "path": "mim/tests/clustlm-infer-test.js",
+   "bytes": 5338,
+   "sha": "e0483393d346bbbc"
+  },
+  {
    "path": "mim/tests/coin-test.js",
    "bytes": 7156,
    "sha": "0704834260e84103"
@@ -833,6 +848,11 @@
    "path": "mim/tests/fixtures/charlm-expected.json",
    "bytes": 7104,
    "sha": "f601c3fc30edd83e"
+  },
+  {
+   "path": "mim/tests/fixtures/clustlm-expected.json",
+   "bytes": 5203,
+   "sha": "e9c7538234bc1cef"
   },
   {
    "path": "mim/tests/followup-eval.js",
