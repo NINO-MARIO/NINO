@@ -16,6 +16,44 @@
   const SOURCE_UNLOAD_RE = /^ลบแหล่ง\s+(\S+)$/;
   const SOURCE_SEARCH_RE = /^ค้นแหล่ง\s+(.+)$/;
   const COIN_RE = /^(?:เสนอคำ|สร้างคำใหม่|สร้างคำ)(?:\s+(\S+))?$/;
+  const REF_LIMIT = 5;
+
+  // รายการความรู้ที่คำตอบนี้ใช้จริง: คำตอบหลักและทางเลือก (ไม่ใส่สิ่งที่ไม่ได้ใช้)
+  function buildRefs(res) {
+    const refs = [];
+    if (res && res.entry) refs.push({ q: res.entry.q, role: res.kind === 'related' ? 'ใกล้เคียง' : 'หลัก' });
+    if (res && Array.isArray(res.alts)) {
+      for (const e of res.alts) {
+        if (e && e.q && refs.length < REF_LIMIT) refs.push({ q: e.q, role: 'เผื่อพลาด' });
+      }
+    }
+    return refs;
+  }
+
+  // เมื่อมิ้มตอบไม่ได้: ความรู้ที่มีคำเนื้อหาร่วมกับคำถามมากที่สุด (กราฟคำของผู้คิด) แนะให้ดูหรือสอนต่อได้
+  function nearbyRefs(thinker, store, question, limit) {
+    if (!thinker || !thinker._content || !store || !Array.isArray(store.entries)) return [];
+    const qw = new Set(thinker._content(question));
+    if (!qw.size) return [];
+    const scored = [];
+    for (const e of store.entries) {
+      let n = 0;
+      for (const w of thinker._content(e.q)) if (qw.has(w)) n++;
+      if (n > 0) scored.push({ e: e, n: n });
+    }
+    scored.sort((a, b) => (b.n - a.n) || (a.e.q < b.e.q ? -1 : a.e.q > b.e.q ? 1 : 0));
+    return scored.slice(0, limit).map(x => ({ q: x.e.q, role: 'ใกล้เคียง' }));
+  }
+
+  // ตรวจรอบที่สอง: คำตอบจากความรู้ต้องมีคำเนื้อหาอย่างน้อยหนึ่งคำที่ตรงกับคำถาม
+  // ถ้าไม่มีเลย แปลว่าคำตอบอาจไม่ตรงเรื่องที่ถาม ระบบแสดงว่าไม่มั่นใจ แต่ไม่เปลี่ยนคำตอบ
+  function sharesContent(thinker, question, entryQ) {
+    if (!thinker || !thinker._content) return true;
+    const qWords = new Set(thinker._content(question));
+    const eWords = thinker._content(entryQ);
+    if (!qWords.size || !eWords.length) return true;
+    return eWords.some(w => qWords.has(w));
+  }
 
   // น้ำเสียงเริ่มต้นเป็นผู้หญิงสุภาพ (ลงท้ายค่ะ/คะ) ตามที่เจ้าของเลือก
   // ความซื่อสัตย์: ทุกข้อบอกตรงๆ ว่าไม่รู้ และเชิญให้สอน ไม่เดาคำตอบ
@@ -205,7 +243,7 @@
       return { status: 'saved' };
     }
 
-    reply(kind, text, meta, entryQ, log) {
+    reply(kind, text, meta, entryQ, log, extra) {
       // คำถามที่มิ้มตอบไม่ได้ถูกจดไว้ให้ผู้ใช้สอนต่อ (ดูแท็บสอนของมิ้ม)
       if ((kind === 'fallback' || kind === 'related') && this._asked && this.store && this.store.noteQuestionGap) {
         this.store.noteQuestionGap(this._asked);
@@ -221,6 +259,10 @@
       if (entryQ) payload.entryQ = entryQ;
       // LOG บอกว่าระบบขาดอะไรในคำตอบนี้ แสดงใต้ฟองคำตอบ
       if (log && log.length) payload.log = log;
+      // รายการอ้างอิง ขั้นตอนคิดที่เกิดขึ้นจริง และสัญญาณไม่มั่นใจ แสดงใต้ฟองคำตอบ
+      if (extra && extra.refs && extra.refs.length) payload.refs = extra.refs;
+      if (extra && extra.steps && extra.steps.length) payload.steps = extra.steps;
+      if (extra && extra.unsure) payload.unsure = true;
       this.send('chat.out', payload);
     }
 
@@ -312,7 +354,14 @@
       const meta = [fixNote, res.meta, cite].filter(Boolean).join(' · ');
       this.store.logQuestion(text, res.kind);
       const answered = (res.kind === 'answer' || res.kind === 'composed') && res.entry ? res.entry.q : '';
-      this.reply(res.kind, res.text, meta, answered, buildLog(text, res, this.thinker && this.thinker.lexicon));
+      // คำตอบจากความรู้ที่ไม่มีคำเนื้อหาร่วมกับคำถามเลย ถูกทำเครื่องหมายว่าไม่มั่นใจ (ไม่เปลี่ยนคำตอบ)
+      const unsure = (res.kind === 'answer' || res.kind === 'composed') && !!res.entry
+        && !sharesContent(this.thinker, fix.text, res.entry.q);
+      this.reply(res.kind, res.text, meta, answered, buildLog(text, res, this.thinker && this.thinker.lexicon), {
+        refs: res.kind === 'fallback' ? nearbyRefs(this.thinker, this.store, fix.text, REF_LIMIT) : buildRefs(res),
+        steps: res.trace || [],
+        unsure: unsure
+      });
     }
 
     // สัญญาณจากพฤติกรรมหลังคำตอบแบบคล้ายกัน:

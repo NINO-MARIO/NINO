@@ -53,6 +53,7 @@ step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเด�
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลระดับกลุ่มอักขระ JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/clustlm-infer-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลนับจำนวน (Witten-Bell) JS เทียบ Python ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/ngramlm-infer-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: Transformer ตัวอักษรและส่วนผสม JS เทียบ Python ทุกแถว ดัชนีตรงกัน ไม่มีอิโมจิ เวลาพิมพ์สด (node)" node mim/tests/transformer-mix-test.js
+step "มิ้ม การอ้างอิงและขั้นตอนคิดต่อคำตอบ ไม่ส่งต่อโมเดลภายนอก โมเดลเลือกได้เฉพาะกลุ่มที่ผ่านเกณฑ์เดิม (node)" node mim/tests/brain-refs-test.js
 step "มิ้ม คู่คำผิด-คำถูกของตัวสะกดคำ: ไฟล์ข้อมูล คู่ที่แก้ได้ คำที่รู้จักไม่ถูกแก้ คู่กำกวมถูกกรอง (node)" node mim/tests/spell-pairs-test.js
 step "มิ้ม ตัวกรองคำที่รู้จัก (Bloom จาก words_th): ไม่มีผลลบลวง ผลบวกลวงสุ่มไม่เกิน 4% (node)" node mim/tests/known-words-test.js
 step "มิ้ม แก้คำพิมพ์ในเส้นทางตอบ: คำผิดได้คำตอบเดียวกับคำถูก คำถูกในชุดพัฒนาไม่ถูกแก้ (node)" node mim/tests/typofix-chat-test.js
@@ -68,8 +69,6 @@ step "โมเดลในเครื่อง Gemma/Qwen (ทางสำร�
 step "โมเดลในเครื่อง: ดาวน์โหลดค้างยกเลิกจริง ลองใหม่ไม่ซ้อน เรียกซ้ำได้งานเดียว ลบไฟล์โมเดลจริง ไฟล์กำพร้าถูกลบ แผงบอกขนาดตรงไฟล์ (ไม่มีเครือข่าย)" node tools/test/local-llm-download.test.js
 step "หน้า LLM ของคอนโซล (browser): ปุ่มใช้งานปิดโมเดลจริง ตรวจระบบกดซ้ำได้ ส่งทดลองไม่ค้าง เส้นทาง API (mock) ไม่ค้าง ปุ่มเส้นทาง ไม่มีการ์ดมิ้ม" node tools/test/llm-page.test.js
 step "ชั้นโค้ดของโมเดลในเครื่อง: ตรวจคำตอบก่อนส่ง (ไวยากรณ์ js, json, รั้วโค้ดปิดครบ, ไม่บอกชื่อโมเดลอื่น)" node tools/test/local-code-guard.test.js
-step "โหมด 1 รวมกับมิ้ม: ตอบเฉพาะคำที่มิ้มไม่รู้ ดึงความรู้ตรงคำถาม ตรวจคำตอบ ห้ามบอกชื่อโมเดลอื่น (ไม่มีเครือข่าย)" node tools/test/mim-llm.test.js
-step "โหมด 1 ในหน้ามิ้มจริง (browser): ไม่รู้แล้วกลับไปตอบเดิมพร้อมเหตุผล โหมด 2 ไม่ใช้โมเดลในมิ้ม ปุ่มสลับโหมด" node tools/test/mim-llm-popup.test.js
 step "วิจัย: โมเดลตัวอักษรที่เขียนเอง gradient check ควอนไทซ์ การเรียนรู้ (numpy)" python3 -I -B research/llm/test_charlm.py
 else
   echo "skip browser tests (no playwright)"

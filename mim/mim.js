@@ -218,22 +218,6 @@
     if (store.settings.packVersion !== packBefore) store.save();
 
     bus.on('chat.out', function (m) {
-      // โหมด 1: เฉพาะเมื่อมิ้มตอบไม่ได้ ให้โมเดลในเครื่องตอบจากความรู้ของมิ้มที่ยกมาให้ (ตรวจแล้ว ความรู้ทั้งหมดต้องมาจากคลังของมิ้มจึงแสดง)
-      if (m.kind === 'fallback' && window.NINOMimLLM && NINOMimLLM.enabled() && state.lastQ) {
-        const q = state.lastQ;
-        const waiting = bubble('nino', 'มิ้มกำลังถามโมเดลในเครื่องค่ะ...', '', null, 'mim');
-        NINOMimLLM.answer(state.store, q).then(function (r) {
-          waiting.remove();
-          // ผู้ใช้ยืนยันเองก่อนมิ้มจำ: ปุ่มจะจำคำถามนี้พร้อมคำตอบที่สอนไว้ในคลังเดิม ไม่จำข้อความของโมเดล
-          // LOG ของรอบนี้ต้องติดไปกับทุกฟองคำตอบ รวมถึงคำตอบจากโหมด 1
-          const logExtra = m.log && m.log.length ? { log: m.log } : {};
-          if (r.ok && r.source === 'verbatim') bubble('nino', r.text, 'โหมด 1 · คำตอบที่มิ้มสอนไว้โดยตรง (โมเดลใช้ไม่ได้รอบนี้) · 100% จากคลังของมิ้ม', Object.assign({ learn: { q: q, entry: r.entry } }, logExtra), 'mim');
-          else if (r.ok) bubble('nino', r.text, 'โหมด 1 · โมเดลเรียบเรียงจากความรู้ของมิ้ม ' + r.facts.length + ' รายการ · 100% จากคลังของมิ้ม', Object.assign({ learn: { q: q, entry: r.entry } }, logExtra), 'mim');
-          else bubble('nino', m.text, 'โหมด 1 ใช้ไม่ได้: ' + r.reason, Object.assign({ fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: state.lastQ }, logExtra), 'mim');
-          refreshBar();
-        });
-        return;
-      }
       // คำตอบที่ผิดแก้ได้ และคำถามที่ตอบไม่ได้สอนต่อได้จากฟองเดียวกัน
       const fixable = (m.kind === 'answer' || m.kind === 'composed') && state.lastQ;
       const teachable = (m.kind === 'fallback' || m.kind === 'related') && state.lastQ;
@@ -243,6 +227,9 @@
       // คำตอบจากความรู้ของมิ้มมีปุ่มตอบถูก/ไม่ถูก เพื่อให้ผู้ใช้บอกผลได้โดยตรง
       if (m.entryQ) extra = Object.assign(extra || {}, { feedback: m.entryQ });
       if (m.log && m.log.length) extra = Object.assign(extra || {}, { log: m.log });
+      if (m.refs && m.refs.length) extra = Object.assign(extra || {}, { refs: m.refs });
+      if (m.steps && m.steps.length) extra = Object.assign(extra || {}, { steps: m.steps });
+      if (m.unsure) extra = Object.assign(extra || {}, { unsure: true });
       bubble('nino', m.text, m.meta, extra, 'mim');
       refreshBar();
     });
@@ -255,7 +242,7 @@
     state.store = store;
     state.booted = true;
 
-    bubble('nino', 'สวัสดีค่ะ นี่คือมิ้ม ระบบตอบคำถามที่ทำงานในเครื่องของคุณ ไม่ใช้โมเดลภาษาและไม่เรียกบริการภายนอก ถ้าอยากสอนฉัน กดปุ่มคำถาม พิมพ์คำถาม แล้วกดคำตอบค่ะ ถ้าอยากให้พี่นาเดียร์ช่วยตอบด้วย กดปุ่มนาเดียร์ได้ค่ะ', '', null, 'mim');
+    bubble('nino', 'สวัสดีค่ะ นี่คือมิ้ม ระบบตอบคำถามที่ทำงานในเครื่องของคุณ ใช้โมเดลตัวอักษรที่เขียนเองช่วยเลือกคำตอบและเติมคำ ไม่เรียกบริการภายนอก ถ้าอยากสอนฉัน กดปุ่มคำถาม พิมพ์คำถาม แล้วกดคำตอบค่ะ ถ้าอยากให้พี่นาเดียร์ช่วยตอบด้วย กดปุ่มนาเดียร์ได้ค่ะ', '', null, 'mim');
   }
 
   // ร่างคำตอบของคำถามที่มิ้มตอบไม่ได้ด้วยโมเดลในเครื่อง ถ้าโมเดลไม่พร้อมหรือไม่แน่ใจ คืน null
@@ -291,6 +278,27 @@
 
   // extra.teach = { q, a } ใส่ปุ่ม "จำคำตอบนี้" ให้คำตอบจากนาเดียร์ (จำได้เมื่อผู้ใช้กดเองเท่านั้น)
   // extra.fix = คำถาม ใส่ปุ่ม "ผิด ช่วยแก้" ให้เปิดช่องสอนพร้อมคำถามเดิม
+  // รายการความรู้ที่คำตอบใช้จริง (ของจริงจากเอนจิน ไม่ได้แต่งขึ้น)
+  function refsBlock(refs) {
+    const d = el('div', 'mim-refs');
+    d.appendChild(el('span', 'mim-refs-label', 'อ้างอิง:'));
+    refs.forEach(function (r) { d.appendChild(el('span', 'mim-ref', r.role + ' · ' + r.q)); });
+    return d;
+  }
+
+  // ขั้นตอนคิดที่เอนจินทำจริงสำหรับคำตอบนี้ แสดงทีละขั้นให้เห็นลำดับ (บันทึกไว้แล้ว ไม่ได้คำนวณใหม่ตอนแสดง)
+  function stepsBlock(steps) {
+    const d = el('details', 'mim-log mim-steps');
+    d.open = true;
+    d.appendChild(el('summary', 'mim-log-sum', 'ขั้นตอนคิด (' + steps.length + ')'));
+    const ul = el('ul', 'mim-log-list');
+    d.appendChild(ul);
+    steps.forEach(function (st, i) {
+      setTimeout(function () { ul.appendChild(el('li', '', st.text)); }, 120 * i);
+    });
+    return d;
+  }
+
   // source = 'mim' | 'nadia' ใช้เลือกป้ายชื่อที่หัวฟอง
   function bubble(role, text, meta, extra, source) {
     const msgs = $('mim-msgs');
@@ -313,6 +321,9 @@
         d.appendChild(ul);
         box.appendChild(d);
       }
+      if (extra && extra.unsure) box.appendChild(el('div', 'mim-unsure', 'ไม่มั่นใจ: คำตอบนี้ไม่มีคำเนื้อหาร่วมกับคำถาม ดูรายการอ้างอิงด้านล่าง หรือสอนคำตอบที่ถูกได้ค่ะ'));
+      if (extra && extra.refs && extra.refs.length) box.appendChild(refsBlock(extra.refs));
+      if (extra && extra.steps && extra.steps.length) box.appendChild(stepsBlock(extra.steps));
       const acts = el('div', 'mim-bub-acts');
       if (extra && extra.teach) acts.appendChild(teachButton(extra.teach));
       if (extra && extra.learn) acts.appendChild(learnButton(extra.learn));

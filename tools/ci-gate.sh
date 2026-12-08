@@ -25,7 +25,7 @@ run() {
 }
 
 # โครงสร้างและไฟล์ที่ต้องมี (ซิปไม่ครบต้องไม่ถูกคอมมิต)
-for f in index.html js/local-llm.js js/llm-hub.js js/mim-llm.js js/llm-providers.js mim/mim.js mim/engine/37-thinker.js tools/verify-all.sh tools/check.js; do
+for f in index.html js/local-llm.js js/llm-hub.js js/llm-providers.js mim/mim.js mim/engine/37-thinker.js tools/verify-all.sh tools/check.js; do
   run "มีไฟล์ $f" test -f "$f"
 done
 
@@ -47,7 +47,6 @@ for t in engine-tests nadia-test learn-test chat-behavior-test breadth-test skil
   run "มิ้ม $t" node "mim/tests/$t.js"
 done
 run "มิ้ม เกณฑ์กันตอบผิด (eval-retrieval --gate)" node mim/tests/eval-retrieval.js --gate
-run "ตัวตรวจโหมด 1 (mim-llm)" node tools/test/mim-llm.test.js
 run "ชั้นโค้ดของโมเดลในเครื่อง (local-code-guard)" node tools/test/local-code-guard.test.js
 
 echo ""

@@ -1,0 +1,108 @@
+/* มิ้ม | เทสต์การอ้างอิงและขั้นตอนคิดต่อคำตอบ (ระยะที่ 1)
+ * ตรวจว่า: คำตอบจากความรู้มีรายการอ้างอิงจริง มีขั้นตอนคิดที่เอนจินบันทึก
+ * คำถามที่ไม่มีความรู้ไม่ส่งต่อโมเดลภายนอก (ไม่มีข้อความ "โหมด 1")
+ * รัน: node mim/tests/brain-refs-test.js  (ไม่ใช้เครือข่าย)
+ */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const FILES = [
+  'engine/00-core.js', 'engine/10-text.js', 'engine/12-romanize.js', 'engine/05-seed.js',
+  'engine/38-profile.js', 'engine/35-lexicon.js', 'engine/36-graph.js', 'engine/20-store.js',
+  'engine/31-calibrate.js', 'engine/30-retrieval.js', 'engine/40-language.js', 'engine/32-intent.js',
+  'engine/33-links.js', 'engine/37-thinker.js', 'engine/45-manners.js', 'engine/46-textpipe.js',
+  'engine/39-learn.js', 'engine/47-compose.js', 'engine/48-selfstudy.js', 'engine/49-sources.js', 'engine/54-webcand.js', 'engine/52-coin.js', 'engine/53-skills.js', 'engine/50-chat.js', 'engine/34-aliases.js', 'data/aliases-th.js', 'data/sources-th.js', 'data/pack-th.js'
+];
+
+function memStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } };
+}
+
+const ls = memStorage();
+const sb = { console, localStorage: ls, setTimeout, clearTimeout, Date };
+sb.window = sb; sb.globalThis = sb;
+vm.createContext(sb);
+for (const f of FILES) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sb, { filename: f });
+const N = sb.NINO;
+const store = new N.KnowledgeStore(ls).load();
+if (store.ensureSeed(N.SEED_KNOWLEDGE)) store.save();
+N.Learn.ensurePack(store, sb.NINO_PACK_TH);
+store.settings.enabled = true;
+const bus = new N.Bus();
+const graph = new N.Graph();
+const retrieval = graph.add(new N.RetrievalNode('retrieval', bus, store));
+const language = graph.add(new N.LanguageNode('language', bus, store));
+const thinker = new N.ThinkNode('thinker', bus, store, retrieval, language);
+thinker.getGraph();
+const chat = new N.ChatNode('chat', bus, store, thinker);
+const outs = [];
+bus.on('chat.out', (m) => outs.push(m));
+
+let passed = 0;
+function check(name, fn) { fn(); passed++; console.log('ok  ' + name); }
+
+const seedQ = N.SEED_KNOWLEDGE[0].q;
+const seedA = N.SEED_KNOWLEDGE[0].a;
+
+check('คำตอบจากความรู้มีรายการอ้างอิงที่ชี้ไปยังรายการจริง', () => {
+  outs.length = 0;
+  chat.handle(seedQ);
+  const m = outs[outs.length - 1];
+  assert.ok(m, 'มีคำตอบ');
+  assert.ok(m.text, 'มีข้อความคำตอบ');
+  assert.ok(Array.isArray(m.refs) && m.refs.length >= 1, 'มีรายการอ้างอิงอย่างน้อยหนึ่งรายการ');
+  assert.strictEqual(m.refs[0].role, 'หลัก');
+  assert.ok(store.entries.some(e => e.q === m.refs[0].q), 'รายการอ้างอิงมีอยู่จริงในคลัง');
+});
+
+check('คำตอบมีขั้นตอนคิดที่เอนจินบันทึกไว้ (ไม่ใช่ข้อความที่แต่งขึ้น)', () => {
+  outs.length = 0;
+  chat.handle(seedQ);
+  const m = outs[outs.length - 1];
+  assert.ok(Array.isArray(m.steps) && m.steps.length >= 1, 'มีขั้นตอนอย่างน้อยหนึ่งขั้น');
+  for (const s of m.steps) assert.ok(typeof s.text === 'string' && s.text.length > 0 && typeof s.kind === 'string', 'ทุกขั้นมีข้อความและประเภท');
+});
+
+check('คำถามที่ไม่มีความรู้ไม่ส่งต่อโมเดลภายนอก และไม่มีรายการอ้างอิงปลอม', () => {
+  outs.length = 0;
+  chat.handle('ขอคำแนะนำเรื่องหุ่นยนต์ดาวพลูโตมาก');
+  const m = outs[outs.length - 1];
+  assert.ok(m && m.text, 'ยังตอบอยู่');
+  assert.ok(!/โหมด 1|โมเดลในเครื่อง/.test(m.text + ' ' + (m.meta || '')), 'ไม่มีข้อความการส่งต่อโมเดล');
+  assert.ok(!m.refs || m.refs.every(r => store.entries.some(e => e.q === r.q)), 'รายการอ้างอิงทั้งหมดเป็นของจริง');
+});
+
+check('ไม่มีการเรียกโมเดลภายนอกในเส้นทางตอบ (ไม่มี NINOMimLLM ในโค้ดแชต)', () => {
+  const mim = fs.readFileSync(path.join(ROOT, 'mim.js'), 'utf8');
+  const chatSrc = fs.readFileSync(path.join(ROOT, 'engine/50-chat.js'), 'utf8');
+  assert.ok(!/NINOMimLLM/.test(mim), 'mim.js ไม่อ้าง NINOMimLLM');
+  assert.ok(!/NINOMimLLM/.test(chatSrc), '50-chat.js ไม่อ้าง NINOMimLLM');
+});
+
+check('ป้ายไม่มั่นใจเป็นค่าบูลีนเสมอ และไม่เปลี่ยนคำตอบ', () => {
+  outs.length = 0;
+  chat.handle(seedQ);
+  const m = outs[outs.length - 1];
+  assert.ok(m.unsure === undefined || m.unsure === true, 'ค่า unsure ถูกต้อง');
+  assert.ok(m.text.indexOf(seedA.slice(0, 8)) >= 0, 'คำตอบยังเป็นคำตอบเดิมจากความรู้');
+});
+
+check('เมื่อยังไม่มีผลตอบรับ โมเดลเลือกจากกลุ่มที่ผ่านเกณฑ์ และถอยกลับเป็นผู้ชนะเดิมถ้าโมเดลไม่พร้อม', () => {
+  const pick = { entry: { q: 'ก', a: 'A-answer' }, score: 0.9 };
+  const other = { entry: { q: 'ข', a: 'B-answer' }, score: 0.85 };
+  sb.MimMixLM = { ready: () => true, score: (c, a) => (a.indexOf('B') === 0 ? 1 : 0) };
+  assert.strictEqual(thinker._lmPick('คำถาม', [pick, other], pick), other, 'เลือกคำตอบที่โมเดลให้คะแนนสูงกว่า');
+  sb.MimMixLM = { ready: () => false, score: () => 1 };
+  assert.strictEqual(thinker._lmPick('คำถาม', [pick, other], pick), pick, 'โมเดลไม่พร้อม คืนผู้ชนะเดิม');
+  sb.MimMixLM = { ready: () => true, score: () => null };
+  assert.strictEqual(thinker._lmPick('คำถาม', [pick, other], pick), pick, 'คะแนนว่างคืนผู้ชนะเดิม');
+  delete sb.MimMixLM;
+});
+
+console.log('');
+console.log('ผ่าน ' + passed + ' ข้อ');
