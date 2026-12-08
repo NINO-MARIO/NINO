@@ -158,7 +158,14 @@
       }
     });
     $('mim-teach-input').addEventListener('input', renderMirror);
-    $('mim-input').addEventListener('input', refreshSuggest);
+    // พิมพ์ใหม่: ซ่อนข้อเสนอเก่าทันที (กันกดรับข้อความที่ไม่ตรงแล้ว) แล้วคำนวณข้อเสนอใหม่หลังหยุดพิมพ์ 80 ms
+    // เพราะโมเดลส่วนผสมใช้เวลาหลายมิลลิวินาทีต่อครั้ง ไม่ควรทำทุกตัวอักษร
+    let suggestTimer = 0;
+    $('mim-input').addEventListener('input', function () {
+      hideSuggest();
+      clearTimeout(suggestTimer);
+      suggestTimer = setTimeout(refreshSuggest, 80);
+    });
     $('mim-suggest-toggle').addEventListener('click', function () {
       setSuggestOn(!suggestOn());
       refreshSuggest();

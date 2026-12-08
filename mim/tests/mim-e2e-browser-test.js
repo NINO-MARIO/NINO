@@ -34,6 +34,10 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(400);
   const strip = await P.evaluate(() => document.getElementById('mim-suggest-text').textContent);
   ok(strip === 'สะกดเป็น: กระทั่ง', 'แถบเสนอแก้คำผิด: ' + strip);
+  // พิมพ์ต่อ: ข้อเสนอเก่าต้องซ่อนทันที (ไม่ให้กดรับข้อความที่ไม่ตรงแล้ว)
+  await P.evaluate(() => { const i = document.getElementById('mim-input'); i.value = 'กระทั้ง ก'; i.dispatchEvent(new Event('input')); });
+  const hiddenNow = await P.evaluate(() => document.getElementById('mim-suggest').hidden);
+  ok(hiddenNow === true, 'พิมพ์ต่อ ซ่อนข้อเสนอเดิมทันที');
   await P.fill('#mim-input', 'เปิด ');
   await sleep(400);
   const hidden = await P.evaluate(() => document.getElementById('mim-suggest').hidden);

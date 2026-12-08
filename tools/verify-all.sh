@@ -52,6 +52,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลตัวอักษร JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/charlm-infer-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลระดับกลุ่มอักขระ JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/clustlm-infer-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลนับจำนวน (Witten-Bell) JS เทียบ Python ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/ngramlm-infer-test.js
+step "มิ้ม คำแนะนำพิมพ์ต่อ: Transformer ตัวอักษรและส่วนผสม JS เทียบ Python ทุกแถว ดัชนีตรงกัน ไม่มีอิโมจิ เวลาพิมพ์สด (node)" node mim/tests/transformer-mix-test.js
 step "มิ้ม คู่คำผิด-คำถูกของตัวสะกดคำ: ไฟล์ข้อมูล คู่ที่แก้ได้ คำที่รู้จักไม่ถูกแก้ คู่กำกวมถูกกรอง (node)" node mim/tests/spell-pairs-test.js
 step "มิ้ม ตัวกรองคำที่รู้จัก (Bloom จาก words_th): ไม่มีผลลบลวง ผลบวกลวงสุ่มไม่เกิน 4% (node)" node mim/tests/known-words-test.js
 step "มิ้ม แก้คำพิมพ์ในเส้นทางตอบ: คำผิดได้คำตอบเดียวกับคำถูก คำถูกในชุดพัฒนาไม่ถูกแก้ (node)" node mim/tests/typofix-chat-test.js

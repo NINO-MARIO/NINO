@@ -6,8 +6,8 @@
  "files": [
   {
    "path": "CHANGES.md",
-   "bytes": 125748,
-   "sha": "63e966ad3dc2b2b8"
+   "bytes": 128375,
+   "sha": "5dcbe6c1b26009ec"
   },
   {
    "path": "DECISIONS.md",
@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46610,
-   "sha": "e37824c1d8bf3f95"
+   "bytes": 46702,
+   "sha": "399c27e890bc93f0"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45750,
-   "sha": "30df7428d17c3e13"
+   "bytes": 45917,
+   "sha": "d4948f722f32eda2"
   },
   {
    "path": "js/amongai-core.js",
@@ -781,8 +781,8 @@
   },
   {
    "path": "mim/engine/58-suggest.js",
-   "bytes": 4071,
-   "sha": "14d37f053017388e"
+   "bytes": 4538,
+   "sha": "e567b5e9540b764c"
   },
   {
    "path": "mim/mim.css",
@@ -791,8 +791,13 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 46446,
-   "sha": "e21437d81f506d0c"
+   "bytes": 47082,
+   "sha": "1e6ba3a0c004c491"
+  },
+  {
+   "path": "mim/mixlm-infer.js",
+   "bytes": 2872,
+   "sha": "2f55df9914abd06b"
   },
   {
    "path": "mim/nadia.js",
@@ -885,6 +890,11 @@
    "sha": "7cf59fc3778c79cd"
   },
   {
+   "path": "mim/tests/fixtures/transformer-expected.json",
+   "bytes": 96283,
+   "sha": "33a0a76ecd46f15e"
+  },
+  {
    "path": "mim/tests/followup-eval.js",
    "bytes": 13500,
    "sha": "49de89d0c137f3fb"
@@ -916,8 +926,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 3629,
-   "sha": "0613538f3ad68d98"
+   "bytes": 4190,
+   "sha": "3f1fc173e3e616a0"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -980,6 +990,11 @@
    "sha": "de7d3f6c91b046a4"
   },
   {
+   "path": "mim/tests/transformer-mix-test.js",
+   "bytes": 6726,
+   "sha": "ad035017d21d4655"
+  },
+  {
    "path": "mim/tests/typofix-chat-test.js",
    "bytes": 4015,
    "sha": "b7bfddcb18f48620"
@@ -988,6 +1003,16 @@
    "path": "mim/tests/webcand-test.js",
    "bytes": 11133,
    "sha": "6e5d32a32a32531b"
+  },
+  {
+   "path": "mim/transformer-infer.js",
+   "bytes": 8734,
+   "sha": "488637b41b826270"
+  },
+  {
+   "path": "mim/transformer-weights.js",
+   "bytes": 82638,
+   "sha": "f7d3e70d0e50f46d"
   },
   {
    "path": "nino-agent.js",
@@ -1021,8 +1046,8 @@
   },
   {
    "path": "research/llm/README.md",
-   "bytes": 4461,
-   "sha": "c47c7f449f88f41e"
+   "bytes": 7081,
+   "sha": "079e9d9bb021d9b2"
   },
   {
    "path": "revive.js",
