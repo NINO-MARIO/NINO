@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46452,
-   "sha": "1b6015883e5fddef"
+   "bytes": 46544,
+   "sha": "6562ed52c55913cd"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45467,
-   "sha": "c24da981619c8c82"
+   "bytes": 45634,
+   "sha": "255b4c9c77164a13"
   },
   {
    "path": "js/amongai-core.js",
@@ -635,6 +635,11 @@
    "sha": "fafaa3ea7d836ddb"
   },
   {
+   "path": "mim/data/spell-pairs-th.js",
+   "bytes": 41070,
+   "sha": "2c1ebcd95fb27ff4"
+  },
+  {
    "path": "mim/engine/00-core.js",
    "bytes": 2800,
    "sha": "ea1a119aabb86596"
@@ -761,8 +766,8 @@
   },
   {
    "path": "mim/engine/55-spell.js",
-   "bytes": 4862,
-   "sha": "a128e3519f7a5507"
+   "bytes": 5262,
+   "sha": "2d1d6902f54032d9"
   },
   {
    "path": "mim/engine/56-nextword.js",
@@ -776,13 +781,23 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 48697,
-   "sha": "25f1ec45b3396d91"
+   "bytes": 48918,
+   "sha": "da15c17f81eec556"
   },
   {
    "path": "mim/nadia.js",
    "bytes": 8861,
    "sha": "8ba18329fddda182"
+  },
+  {
+   "path": "mim/ngramlm-infer.js",
+   "bytes": 5099,
+   "sha": "c0b6ca5d7f7a448e"
+  },
+  {
+   "path": "mim/ngramlm-weights.js",
+   "bytes": 755949,
+   "sha": "27bb66660d1739d8"
   },
   {
    "path": "mim/tests/adapt-test.js",
@@ -855,6 +870,11 @@
    "sha": "e9c7538234bc1cef"
   },
   {
+   "path": "mim/tests/fixtures/ngramlm-expected.json",
+   "bytes": 29914,
+   "sha": "7cf59fc3778c79cd"
+  },
+  {
    "path": "mim/tests/followup-eval.js",
    "bytes": 13500,
    "sha": "49de89d0c137f3fb"
@@ -895,6 +915,11 @@
    "sha": "3b3b3c2062fd2882"
   },
   {
+   "path": "mim/tests/ngramlm-infer-test.js",
+   "bytes": 3674,
+   "sha": "f2b6d404b8c21c2a"
+  },
+  {
    "path": "mim/tests/play-test.js",
    "bytes": 7414,
    "sha": "05a748ecc0929bd9"
@@ -913,6 +938,11 @@
    "path": "mim/tests/sources-test.js",
    "bytes": 11905,
    "sha": "fba58239ed4187b4"
+  },
+  {
+   "path": "mim/tests/spell-pairs-test.js",
+   "bytes": 3130,
+   "sha": "e17b9ec6418aa71a"
   },
   {
    "path": "mim/tests/spell-test.js",
@@ -993,6 +1023,16 @@
    "path": "style.css",
    "bytes": 52600,
    "sha": "73ab6d9d875186a8"
+  },
+  {
+   "path": "third_party/pythainlp-words/NOTICE.md",
+   "bytes": 869,
+   "sha": "b14efce218b93714"
+  },
+  {
+   "path": "third_party/thaieditbench/NOTICE.md",
+   "bytes": 1451,
+   "sha": "656922cb2196dd48"
   },
   {
    "path": "trash.js",
