@@ -6,8 +6,8 @@
  "files": [
   {
    "path": "CHANGES.md",
-   "bytes": 135230,
-   "sha": "286deae50d0f0776"
+   "bytes": 137615,
+   "sha": "c7e60953a181ef7d"
   },
   {
    "path": "DECISIONS.md",
@@ -701,8 +701,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 65383,
-   "sha": "2a4befd67b4d4241"
+   "bytes": 66924,
+   "sha": "4dc7807e84abcecd"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -746,8 +746,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 36836,
-   "sha": "6559382bdd269672"
+   "bytes": 38518,
+   "sha": "3f5afced475b8e31"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -781,13 +781,13 @@
   },
   {
    "path": "mim/mim.css",
-   "bytes": 14450,
-   "sha": "2ea7e7b7f3380864"
+   "bytes": 15101,
+   "sha": "3a691f1425463ca5"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 51461,
-   "sha": "ddf5e9380c762a32"
+   "bytes": 52513,
+   "sha": "589163152186adc3"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -816,8 +816,8 @@
   },
   {
    "path": "mim/tests/brain-refs-test.js",
-   "bytes": 10440,
-   "sha": "4163431af6ea25b4"
+   "bytes": 13725,
+   "sha": "38f46775f7c3c83c"
   },
   {
    "path": "mim/tests/breadth-test.js",
@@ -921,18 +921,18 @@
   },
   {
    "path": "mim/tests/mim-assist-popup-test.js",
-   "bytes": 5685,
-   "sha": "73b0b8c88ac9323d"
+   "bytes": 5975,
+   "sha": "fb45b1bd588c05d5"
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 6298,
-   "sha": "5e9fabff169e7f62"
+   "bytes": 7284,
+   "sha": "b7b7ebb75d2e36fc"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
-   "bytes": 13197,
-   "sha": "5fde1338840e724f"
+   "bytes": 13409,
+   "sha": "043f40747220e8eb"
   },
   {
    "path": "mim/tests/nadia-test.js",
