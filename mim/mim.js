@@ -219,6 +219,18 @@
 
     // ขั้นตอนคิดแสดงสดระหว่างเอนจินคิด: กล่องกำลังคิดจะถูกแทนด้วยฟองคำตอบเมื่อ chat.out มาถึง
     bus.on('think.begin', function () { clearLive(); state.live = liveBubble(); });
+    // ร่างดิบจากโมเดลตัวอักษรที่สุ่มออกมาทีละตัว (ยังไม่ผ่านการตรวจ จึงแสดงเป็นร่างเท่านั้น)
+    bus.on('think.token', function (m) {
+      if (!state.live) return;
+      let d = state.live.querySelector('.mim-live-draft');
+      if (!d) {
+        d = el('div', 'mim-live-draft');
+        d.appendChild(el('span', 'mim-live-draft-label', 'ร่างดิบ ยังไม่ผ่านการตรวจ: '));
+        d.appendChild(document.createElement('span'));
+        state.live.querySelector('.mim-bub').appendChild(d);
+      }
+      d.lastChild.textContent += m.text;
+    });
     bus.on('think.step', function (m) {
       const ul = state.live && state.live.querySelector('.mim-live-steps');
       if (!ul) return;
@@ -321,6 +333,11 @@
     const head = el('div', 'mim-live-head');
     head.appendChild(el('span', 'mim-live-dot'));
     head.appendChild(el('span', '', 'กำลังคิด'));
+    const stop = el('button', 'mim-live-stop', 'หยุด');
+    stop.type = 'button';
+    stop.setAttribute('aria-label', 'หยุดการคิด');
+    stop.addEventListener('click', function () { stop.disabled = true; state.bus.emit('chat.cancel'); });
+    head.appendChild(stop);
     box.appendChild(head);
     box.appendChild(el('ul', 'mim-log-list mim-live-steps'));
     wrap.appendChild(box);

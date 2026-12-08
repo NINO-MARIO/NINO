@@ -47,7 +47,9 @@ const A = 'ทดลองดาวจำลอง คือ ดาวสมม�
   const ask = async (q) => {
     await P.fill('#mim-input', q);
     await P.click('#mim-send');
-    await sleep(900);
+    // รอให้กล่องกำลังคิดหายไปเมื่อคำตอบมาถึง (การคิดแบบทีละขั้นกินเวลาตามจริง)
+    await P.waitForFunction(() => !document.querySelector('#mim-msgs .mim-live'), null, { timeout: 8000 });
+    await sleep(100);
     return P.evaluate(() => {
       const b = [...document.querySelectorAll('#mim-msgs .mim-bub-nino')];
       const last = b[b.length - 1];

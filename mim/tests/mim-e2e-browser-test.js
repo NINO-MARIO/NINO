@@ -27,6 +27,15 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const typoAns = await lastBubble();
   ok(typoAns.includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'คำถามที่พิมพ์ผิดได้คำตอบที่สอนไว้');
   ok(typoAns.includes('แก้คำพิมพ์: อะรไร → อะไร'), 'มีหมายเหตุการแก้คำพิมพ์ในข้อความ');
+  // ขั้นคิดแสดงทีละขั้นระหว่างเอนจินคิดจริง: จำนวนขั้นในกล่องกำลังคิดต้องเปลี่ยนหลายครั้งก่อนคำตอบมา
+  await P.evaluate(() => {
+    window.__liveSeen = new Set();
+    window.__liveObs = new MutationObserver(() => { window.__liveSeen.add(document.querySelectorAll('#mim-msgs .mim-live-steps li').length); });
+    window.__liveObs.observe(document.getElementById('mim-msgs'), { childList: true, subtree: true });
+  });
+  await send('มิ้มคืออะไร', 1500);
+  const liveSeen = await P.evaluate(() => { window.__liveObs.disconnect(); return [...window.__liveSeen].filter(n => n > 0); });
+  ok(liveSeen.length >= 2, 'ขั้นคิดปรากฏทีละขั้นระหว่างคิด (จำนวนที่เห็น ' + JSON.stringify(liveSeen) + ')');
   // คำตอบพิมพ์แบบสตรีมในฟองเดียวกัน: มีหน่วยอักขระ ข้อความเต็มอยู่ใน DOM และจบแล้วไม่มีตัวชี้กระพริบค้าง
   const streamInfo = await P.evaluate(() => {
     const kids = [...document.querySelectorAll('#mim-msgs > *')];

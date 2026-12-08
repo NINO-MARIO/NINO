@@ -43,7 +43,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
 
   await P.fill('#mim-input', TEACH_Q);
   await P.click('#mim-send');
-  await sleep(200);
+  await P.waitForFunction(() => !document.querySelector('#mim-msgs .mim-live'), null, { timeout: 5000 });
+  await sleep(100);
   const last = () => P.evaluate(() => {
     const w = document.querySelectorAll('#mim-msgs > div');
     return w.length ? w[w.length - 1].textContent : '';
@@ -89,7 +90,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(await P.evaluate(() => document.getElementById('mim-status').textContent.indexOf('พร้อมใช้งาน') >= 0), 'enabled state persists across reload');
   await P.fill('#mim-input', TEACH_Q);
   await P.click('#mim-send');
-  await sleep(200);
+  await P.waitForFunction(() => !document.querySelector('#mim-msgs .mim-live'), null, { timeout: 5000 });
+  await sleep(100);
   ok((await last()).indexOf(TEACH_A) >= 0, 'taught answer persists across reload');
 
   // พี่นาเดียร์: ไม่มี API ต้องไม่เปิด และต้องบอกผู้ใช้

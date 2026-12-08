@@ -130,6 +130,18 @@
     return gaps.map(g => '• ' + g.q + ' (ถามแล้ว ' + g.n + ' ครั้ง)');
   }
 
+  // ให้ขั้นถัดไปเริ่มหลังเบราว์เซอร์วาดขั้นก่อนหน้าแล้ว; ถ้าแท็บอยู่เบื้องหลังเฟรมไม่มา จึงมีเวลาสำรอง 50 ms
+  function nextFrame(fn) {
+    if (typeof requestAnimationFrame === 'function') {
+      let done = false;
+      const go = () => { if (!done) { done = true; fn(); } };
+      requestAnimationFrame(go);
+      setTimeout(go, 50);
+    } else {
+      setTimeout(fn, 0);
+    }
+  }
+
   // รันผู้คิดจนจบโดยไม่สนใจขั้นระหว่างทาง คืนผลสุดท้าย
   function drain(gen) {
     let r = gen.next();
@@ -168,6 +180,8 @@
       this.listen('chat.in', text => this.handle(text));
       // ข้อความจากช่องพิมพ์บนหน้าจอ: คิดทีละขั้นและให้หน้าจอวาดขั้นนั้นก่อนขั้นถัดไปเริ่ม
       this.listen('chat.stream', text => this.handleLive(text));
+      // ปุ่มหยุดบนหน้าจอ: มีผลกับการคิดแบบทีละขั้นเท่านั้น
+      this.listen('chat.cancel', () => { this._cancel = true; });
       // ผลตอบรับที่ผู้ใช้กดเอง (ตอบถูก / ไม่ถูก) ส่งมาทางบัส
       this.listen('chat.feedback', m => this.feedback(m && m.q, m && m.ok));
       this.declareOutput('chat.out');
@@ -279,6 +293,7 @@
       let r = gen.next();
       const trace = [];
       while (!r.done) {
+        if (r.value.kind === 'token') { this.send('think.token', { id, text: r.value.text }); r = gen.next(); continue; }
         if (turn.firstStepMs === null) turn.firstStepMs = NINO.now() - turn.t0;
         turn.steps++;
         trace.push({ kind: r.value.kind, text: r.value.text });
@@ -316,6 +331,12 @@
       try {
         let r = gen.next();
         while (!r.done) {
+          if (r.value.kind === 'token') {
+            this.send('think.token', { id, text: r.value.text });
+            yield r.value;
+            r = gen.next();
+            continue;
+          }
           if (turn.firstStepMs === null) turn.firstStepMs = NINO.now() - turn.t0;
           turn.steps++;
           trace.push({ kind: r.value.kind, text: r.value.text });
@@ -344,12 +365,21 @@
     // ขั้นแต่ละขั้นคำนวณจริงในเอนจิน ไม่มีการหน่วงเวลาปลอม
     handleLive(raw) {
       const g = this._handleFlow(raw);
+      this._cancel = false;
       return new Promise((resolve, reject) => {
         const pump = () => {
           try {
+            if (this._cancel) {
+              // ผู้ใช้กดหยุด: ปิดผู้คิด (ตัวสร้างเรียก finally และบันทึกรอบคิด) แล้วตอบว่าหยุดแล้ว
+              this._cancel = false;
+              g.return(undefined);
+              this.reply('cancelled', 'หยุดการคิดแล้วค่ะ ถามใหม่ได้เลย');
+              resolve(undefined);
+              return;
+            }
             const r = g.next();
             if (r.done) resolve(r.value);
-            else setTimeout(pump, 0);
+            else nextFrame(pump);
           } catch (e) { reject(e); }
         };
         pump();

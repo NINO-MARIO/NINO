@@ -138,5 +138,47 @@ check('ร่างจากโมเดลตัวอักษร: รับ�
   delete sb.MimTransformerLM;
 });
 
+check('โมเดลสุ่มร่างทีละตัวอักษรเป็น token ระหว่างคิด และร่างที่ผ่านการตรวจกลายเป็นคำตอบ generated', () => {
+  const text = 'ความรู้ที่สอนไว้ค่ะ';
+  sb.MimTransformerLM = { ready: () => true, sample: function* () { for (const c of text) yield c; } };
+  const g = thinker.think('ฝนตกที่ไหน');
+  let r = g.next(), tokens = [], steps = [];
+  while (!r.done) {
+    if (r.value.kind === 'token') tokens.push(r.value.text); else steps.push(r.value.kind);
+    r = g.next();
+  }
+  assert.strictEqual(tokens.join(''), text, 'ทุกตัวอักษรที่สุ่มถูกส่งออกเป็น token');
+  assert.strictEqual(r.value.kind, 'generated', 'ร่างที่ผ่านการตรวจเป็นคำตอบ');
+  assert.strictEqual(r.value.text, text, 'ข้อความคำตอบเท่ากับร่าง');
+  assert.ok(steps.indexOf('generate') >= 0, 'มีขั้นคิดบันทึกการใช้ร่าง');
+  // ร่างที่คำไม่รู้จักมาก: ยังส่ง token ออกมาให้เห็น แต่ไม่ใช้ และบันทึกขั้นตรวจไว้
+  sb.MimTransformerLM = { ready: () => true, sample: function* () { for (const c of 'ทบของโค้ด 16 มีของเดิม') yield c; } };
+  const g2 = thinker.think('ฝนตกที่ไหน');
+  let r2 = g2.next(), tokens2 = 0, checks = 0;
+  while (!r2.done) { if (r2.value.kind === 'token') tokens2++; if (r2.value.kind === 'check') checks++; r2 = g2.next(); }
+  assert.ok(tokens2 > 0, 'ร่างที่ไม่ผ่านก็ถูกส่งออกให้เห็นระหว่างคิด');
+  assert.strictEqual(checks, 1, 'มีขั้นตรวจร่างที่ไม่ผ่านหนึ่งขั้น');
+  assert.notStrictEqual(r2.value.kind, 'generated', 'ร่างที่ไม่ผ่านไม่ถูกใช้เป็นคำตอบ');
+  delete sb.MimTransformerLM;
+});
+
+// หยุดการคิดกลางคันได้: ตัวคิดปิดตัว และได้คำตอบ cancelled (ทำแบบ async เพราะขั้นถูกส่งทีละเฟรม)
+const cancelCheck = (async () => {
+  sb.MimTransformerLM = { ready: () => true, sample: function* () { for (let i = 0; i < 60; i++) yield 'ก'; } };
+  const seen = [];
+  const onOut = (m) => seen.push(m.kind);
+  bus.on('chat.out', onOut);
+  const p = chat.handleLive('ฝนตกที่ไหน');
+  setTimeout(() => bus.emit('chat.cancel'), 0);
+  await p;
+  bus.off && bus.off('chat.out', onOut);
+  delete sb.MimTransformerLM;
+  assert.strictEqual(seen[seen.length - 1], 'cancelled', 'คำตอบสุดท้ายหลังหยุดคือ cancelled');
+  passed++;
+  console.log('ok  หยุดการคิดกลางคันได้ และตอบว่าหยุดแล้ว');
+})();
+
+cancelCheck.then(() => {
 console.log('');
 console.log('ผ่าน ' + passed + ' ข้อ');
+});
