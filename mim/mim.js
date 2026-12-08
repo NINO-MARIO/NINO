@@ -659,19 +659,7 @@
   // คำแนะนำพิมพ์ต่อ: โมเดลตัวอักษรที่เขียนเอง ทำงานในเครื่องทั้งหมด ค่าเริ่มต้นปิด เปิดด้วยปุ่มในแถบด้านบน
   // ใช้เติมคำในช่องถามเท่านั้น ไม่ใช้ตอบคำถาม (คำตอบของมิ้มยังมาจากกฎและความรู้เดิม)
   const SUGGEST_KEY = 'nino_mim_suggest_v1';
-  const SUGGEST_MIN_PROB = 0.1; // เกณฑ์เริ่มต้นที่ยังไม่ได้ปรับจากการใช้จริง
-  function suggestAvailable() { return !!((window.MimNgramLM && window.MimNgramLM.ready()) || (window.MimCharLM && window.MimCharLM.ready()) || (window.MimClustLM && window.MimClustLM.ready())); }
-  // เติมคำต่อ: ลองโมเดลแบบนับจำนวนก่อน (ตรงที่สุดในการวัดคำแนะนำจริงบนชุดตรวจ)
-  // ถ้าไม่มั่นใจพอ (ไม่คืนคำ) ลองโมเดลตัวอักษรที่เป็นโครงข่าย แล้วโมเดลระดับกลุ่มเป็นลำดับสุดท้าย
-  function completeWithModels(text) {
-    const models = [window.MimNgramLM, window.MimCharLM, window.MimClustLM];
-    for (const m of models) {
-      if (!m || !m.ready()) continue;
-      const s = m.complete(text, 8, SUGGEST_MIN_PROB);
-      if (s) return s;
-    }
-    return '';
-  }
+  function suggestAvailable() { return !!(window.NINO && NINO.Suggest && NINO.Suggest.available()); }
   function suggestOn() {
     try { return localStorage.getItem(SUGGEST_KEY) === '1'; } catch (e) { return false; }
   }
@@ -684,17 +672,6 @@
     if (box) box.hidden = true;
   }
   // โมเดลคำถัดไปและตัวสะกด สร้างครั้งแรกเมื่อต้องใช้ จากคลังคำและชุดความรู้เริ่มต้นเท่านั้น
-  let assist = null;
-  function assistModels() {
-    if (assist) return assist;
-    if (!window.NINO || !NINO.Lexicon || !NINO.NextWord || !NINO.Speller) return null;
-    const lex = new NINO.Lexicon(NINO.BASE_WORDS);
-    const nw = new NINO.NextWord();
-    const pack = (window.NINO_PACK_TH && window.NINO_PACK_TH.entries) || [];
-    nw.trainLines(lex, pack.flat());
-    assist = { lex: lex, nw: nw, spell: new NINO.Speller(lex) };
-    return assist;
-  }
   function refreshSuggest() {
     const on = suggestOn() && suggestAvailable();
     const btn = $('mim-suggest-toggle');
@@ -713,27 +690,9 @@
       label.textContent = text;
       box.hidden = false;
     };
-    if (/\s$/.test(v)) {
-      // เว้นวรรคแล้ว: ถ้าคำล่าสุดน่าจะสะกดผิดให้เสนอแก้ก่อน ไม่งั้นเสนอคำถัดไปจากคู่คำที่เคยเห็น
-      const head = v.trimEnd();
-      const m = assistModels();
-      if (!head || !m) { hideSuggest(); return; }
-      const fixes = m.spell.suggest(head).filter(x => x.end === head.length);
-      if (fixes.length) {
-        const f = fixes[0];
-        show('สะกดเป็น: ' + f.to, { type: 'replace', start: f.start, end: f.end, to: f.to });
-        return;
-      }
-      const toks = m.lex.segment(head);
-      const last = toks.length ? toks[toks.length - 1].w : '';
-      const pred = last ? m.nw.predict(last, 1) : [];
-      if (pred.length) show('ต่อด้วย: ' + pred[0], { type: 'append', text: pred[0] + ' ' });
-      else hideSuggest();
-      return;
-    }
-    const s = completeWithModels(v);
-    if (!s) { hideSuggest(); return; }
-    show('แนะนำ: ' + s, { type: 'append', text: s });
+    const d = window.NINO && NINO.Suggest ? NINO.Suggest.decide(v) : null;
+    if (!d) { hideSuggest(); return; }
+    show(d.label, d.action);
   }
   function takeSuggest() {
     const a = state.suggestAction;

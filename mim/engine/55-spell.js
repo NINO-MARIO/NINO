@@ -65,6 +65,9 @@
     // คืน {to, conf} ถ้ามีผู้สมัครที่ชนะชัด ไม่เช่นนั้นคืน null
     correct(word) {
       if (this.lex.freq.has(word)) return null;
+      // คำที่อยู่ในพจนานุกรมจริง (ตัวกรอง Bloom จาก words_th) ไม่ถูกแก้ แม้คลังเล็กจะไม่มี
+      const known = root.NINO_KNOWN_WORDS;
+      if (known && known.has(word)) return null;
       // คู่คำผิดที่รู้จักแน่นอนจากชุดข้อมูลที่คัดกรองแล้ว (ไม่ต้องผ่านเกณฑ์ความถี่)
       const pairs = root.NINO_SPELL_PAIRS;
       if (pairs && Object.prototype.hasOwnProperty.call(pairs, word)) return { to: pairs[word], conf: 1 };
@@ -104,6 +107,26 @@
     }
   }
 
+  // แก้คำพิมพ์ทั้งข้อความก่อนส่งเข้าการค้นคำตอบ: แก้เฉพาะคำที่ตัวสะกดคำมั่นใจ
+  // ข้อความที่แก้แล้วจะถูกใช้ค้นเท่านั้น ข้อความที่ผู้ใช้พิมพ์ยังถูกบันทึกตามเดิม
+  let shared = null;
+  function sharedSpeller() {
+    if (!shared && NINO.Lexicon && NINO.BASE_WORDS) shared = new Speller(new NINO.Lexicon(NINO.BASE_WORDS));
+    return shared;
+  }
+  NINO.typoFix = function (text) {
+    const src = String(text ?? '');
+    const sp = sharedSpeller();
+    if (!sp || !src) return { text: src, changes: [] };
+    const fixes = sp.suggest(src);
+    if (!fixes.length) return { text: src, changes: [] };
+    let out = src;
+    for (let i = fixes.length - 1; i >= 0; i--) {
+      const f = fixes[i];
+      out = out.slice(0, f.start) + f.to + out.slice(f.end);
+    }
+    return { text: out, changes: fixes.map(f => ({ from: f.from, to: f.to })) };
+  };
   NINO.Speller = Speller;
   NINO.spellWithin1 = withinOne;
   NINO.SPELL_MIN_LEN = MIN_LEN;

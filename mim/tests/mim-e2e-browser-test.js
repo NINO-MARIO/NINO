@@ -1,0 +1,48 @@
+// มิ้ม | เทสต์เบราว์เซอร์แบบผู้ใช้จริง: เปิดมิ้ม สอน ถามคำถามที่พิมพ์ผิด และแถบคำแนะนำ
+// ตรวจ: คำตอบหลังสอนถูก, คำถามที่พิมพ์ผิดได้คำตอบถูกพร้อมหมายเหตุการแก้, แถบเสนอสะกดคำผิด, ไม่มีข้อผิดพลาดของหน้า
+const H = require('../../tools/test/harness.js');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let pass = 0, fail = 0;
+function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
+
+(async () => {
+  console.log('== มิ้ม: เดินตามผู้ใช้จริงในเบราว์เซอร์');
+  const h = await H.start();
+  const P = h.page;
+  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await sleep(1500);
+  await P.click('#mode-mim');
+  await sleep(600);
+  await P.click('#mim-enable');
+  await sleep(800);
+  const send = async (t, wait = 1500) => { await P.fill('#mim-input', t); await P.click('#mim-send'); await sleep(wait); };
+  const lastBubble = () => P.evaluate(() => {
+    const kids = [...document.querySelectorAll('#mim-msgs > *')];
+    const b = kids[kids.length - 1];
+    return b ? b.innerText.replace(/\s+/g, ' ').trim() : '';
+  });
+  await send('สอน มิ้มคืออะไร | มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ', 1800);
+  ok((await lastBubble()).includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'หลังสอนมิ้มตอบคำที่สอนได้');
+  await send('มิ้มคืออะรไร', 1800);
+  const typoAns = await lastBubble();
+  ok(typoAns.includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'คำถามที่พิมพ์ผิดได้คำตอบที่สอนไว้');
+  ok(typoAns.includes('แก้คำพิมพ์: อะรไร → อะไร'), 'มีหมายเหตุการแก้คำพิมพ์ในข้อความ');
+
+  await P.click('#mim-suggest-toggle');
+  await sleep(200);
+  await P.fill('#mim-input', 'กระทั้ง ');
+  await sleep(400);
+  const strip = await P.evaluate(() => document.getElementById('mim-suggest-text').textContent);
+  ok(strip === 'สะกดเป็น: กระทั่ง', 'แถบเสนอแก้คำผิด: ' + strip);
+  await P.fill('#mim-input', 'เปิด ');
+  await sleep(400);
+  const hidden = await P.evaluate(() => document.getElementById('mim-suggest').hidden);
+  const stripReal = await P.evaluate(() => document.getElementById('mim-suggest-text').textContent);
+  ok(hidden || !/สะกดเป็น/.test(stripReal), 'คำจริง เปิด ไม่ถูกเสนอให้แก้');
+
+  ok(h.errors.length === 0, 'ไม่มีข้อผิดพลาดของหน้า: ' + h.errors.slice(0, 2).join(' | '));
+  await h.close();
+  console.log('');
+  console.log('passed ' + pass + ', failed ' + fail);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.log('CRASH ' + e.message); process.exit(1); });

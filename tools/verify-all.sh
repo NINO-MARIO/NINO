@@ -53,7 +53,12 @@ step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเด�
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลระดับกลุ่มอักขระ JS เทียบ Python ทุกตำแหน่ง ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/clustlm-infer-test.js
 step "มิ้ม คำแนะนำพิมพ์ต่อ: โมเดลนับจำนวน (Witten-Bell) JS เทียบ Python ไม่มีเครือข่าย ไม่เสนออิโมจิ (node)" node mim/tests/ngramlm-infer-test.js
 step "มิ้ม คู่คำผิด-คำถูกของตัวสะกดคำ: ไฟล์ข้อมูล คู่ที่แก้ได้ คำที่รู้จักไม่ถูกแก้ คู่กำกวมถูกกรอง (node)" node mim/tests/spell-pairs-test.js
+step "มิ้ม ตัวกรองคำที่รู้จัก (Bloom จาก words_th): ไม่มีผลลบลวง ผลบวกลวงสุ่มไม่เกิน 4% (node)" node mim/tests/known-words-test.js
+step "มิ้ม แก้คำพิมพ์ในเส้นทางตอบ: คำผิดได้คำตอบเดียวกับคำถูก คำถูกในชุดพัฒนาไม่ถูกแก้ (node)" node mim/tests/typofix-chat-test.js
+step "มิ้ม สมองแถบคำแนะนำ (NINO.Suggest): สะกดผิด ต่อด้วย ตัวอักษร โดยไม่มี DOM (node)" node mim/tests/suggest-engine-test.js
+step "วิจัย: อนุพันธ์อัตโนมัติ 18 op และกราฟ Transformer เทียบ finite difference (numpy)" python3 -I -B research/llm/test_autodiff.py
 step "มิ้ม คำแนะนำพิมพ์ต่อในป็อปอัพ: ปิดเป็นค่าเริ่มต้น เปิดแล้วแสดง กดรับเติมคำ จำค่าหลังรีโหลด (browser)" node mim/tests/charlm-suggest-popup-test.js
+step "มิ้ม เดินตามผู้ใช้จริงในเบราว์เซอร์: เปิดมิ้ม สอน ถามคำพิมพ์ผิด แถบแก้คำผิด (browser)" node mim/tests/mim-e2e-browser-test.js
 step "มิ้ม ตัวสะกดคำ: แก้ได้เมื่อชนะชัด ไม่แก้คำที่รู้จัก ไม่เดาเมื่อเสมอ แก้คำผิดสังเคราะห์ได้ตามเกณฑ์ (node)" node mim/tests/spell-test.js
 step "มิ้ม ตัวเดาคำถัดไป: ถอยไปใช้ความถี่เมื่อไม่มีคู่คำ top-3 ตามเกณฑ์ (node)" node mim/tests/nextword-test.js
 step "มิ้ม แถบช่วยพิมพ์และ LOG ใต้คำตอบ: แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ซ่อนเมื่อปิด LOG บอกสิ่งที่ขาด (browser)" node mim/tests/mim-assist-popup-test.js
