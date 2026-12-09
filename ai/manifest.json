@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46520,
-   "sha": "9e5d105379ce27b0"
+   "bytes": 46557,
+   "sha": "f00e83ee5f6ebfbd"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46233,
-   "sha": "a0b739cf71270d6a"
+   "bytes": 46295,
+   "sha": "006345ad79bddec6"
   },
   {
    "path": "js/amongai-core.js",
@@ -746,8 +746,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 70501,
-   "sha": "01a2613ac5982ed2"
+   "bytes": 71191,
+   "sha": "a940bfc1be219107"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -791,8 +791,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 40132,
-   "sha": "488453c6daa5adde"
+   "bytes": 40186,
+   "sha": "4e02f0a728966267"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -801,8 +801,8 @@
   },
   {
    "path": "mim/engine/53-skills.js",
-   "bytes": 12791,
-   "sha": "c6ed64bd67de6b6f"
+   "bytes": 12872,
+   "sha": "f26abdd7b5b3b0f1"
   },
   {
    "path": "mim/engine/54-webcand.js",
@@ -840,6 +840,11 @@
    "sha": "1b7463890501b196"
   },
   {
+   "path": "mim/engine/60-brain-policy.js",
+   "bytes": 8559,
+   "sha": "c5670b2a788cb208"
+  },
+  {
    "path": "mim/mim.css",
    "bytes": 15301,
    "sha": "f96a2fb035ef5d0c"
@@ -873,6 +878,11 @@
    "path": "mim/tests/adapt-test.js",
    "bytes": 7534,
    "sha": "ffca437c8ca1fa9b"
+  },
+  {
+   "path": "mim/tests/brain-policy-test.js",
+   "bytes": 5661,
+   "sha": "8a732f592a065b7f"
   },
   {
    "path": "mim/tests/brain-refs-test.js",

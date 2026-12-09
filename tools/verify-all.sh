@@ -64,6 +64,8 @@ step "มิ้ม คำแนะนำพิมพ์ต่อในป็อ�
 step "มิ้ม เดินตามผู้ใช้จริงในเบราว์เซอร์: เปิดมิ้ม สอน ถามคำพิมพ์ผิด แถบแก้คำผิด (browser)" node mim/tests/mim-e2e-browser-test.js
 step "มิ้ม ตัวสะกดคำ: แก้ได้เมื่อชนะชัด ไม่แก้คำที่รู้จัก ไม่เดาเมื่อเสมอ แก้คำผิดสังเคราะห์ได้ตามเกณฑ์ (node)" node mim/tests/spell-test.js
 step "มิ้ม สถิติ neuropil จากข้อมูลวิจัย FlyBrain: 78 รายการ ตรงกับการคำนวณอิสระ ไม่นับซ้ำ (node)" node mim/tests/flybrain-stats-test.js
+step "มิ้ม นโยบายสมองจาก pre/post (สูตรเดิม) เรียนรู้จากฟีดแบค และบันทึกความคิด Oracle (node)" node mim/tests/brain-policy-test.js
+step "มิ้ม สมองตัดสินใจจาก FlyBrain: ค่าเริ่มต้นเลือก related เสมอ เรียนจากผลตอบรับ จำถาวร Oracle และสถิติตอบจากข้อมูล (node)" node mim/tests/brain-policy-test.js
 step "มิ้ม ชั้นบันทึกฟีดแบค: แยกจากความรู้เดิม ไม่เขียนทับ ทนข้อมูลเสีย (node)" node mim/tests/feedback-log-test.js
 step "มิ้ม ความรู้ภาษาไทยประถม ช่วงที่ 1: พยัญชนะ 44 ตัว สระ วรรณยุกต์ ตอบจากตารางเท่านั้น ไม่เดา (node)" node mim/tests/primary-test.js
 step "มิ้ม ตัวเดาคำถัดไป: ถอยไปใช้ความถี่เมื่อไม่มีคู่คำ top-3 ตามเกณฑ์ (node)" node mim/tests/nextword-test.js
