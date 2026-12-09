@@ -63,6 +63,7 @@ step "วิจัย: อนุพันธ์อัตโนมัติ 18 op
 step "มิ้ม คำแนะนำพิมพ์ต่อในป็อปอัพ: ปิดเป็นค่าเริ่มต้น เปิดแล้วแสดง กดรับเติมคำ จำค่าหลังรีโหลด (browser)" node mim/tests/charlm-suggest-popup-test.js
 step "มิ้ม เดินตามผู้ใช้จริงในเบราว์เซอร์: เปิดมิ้ม สอน ถามคำพิมพ์ผิด แถบแก้คำผิด (browser)" node mim/tests/mim-e2e-browser-test.js
 step "มิ้ม ตัวสะกดคำ: แก้ได้เมื่อชนะชัด ไม่แก้คำที่รู้จัก ไม่เดาเมื่อเสมอ แก้คำผิดสังเคราะห์ได้ตามเกณฑ์ (node)" node mim/tests/spell-test.js
+step "มิ้ม ชั้นบันทึกฟีดแบค: แยกจากความรู้เดิม ไม่เขียนทับ ทนข้อมูลเสีย (node)" node mim/tests/feedback-log-test.js
 step "มิ้ม ความรู้ภาษาไทยประถม ช่วงที่ 1: พยัญชนะ 44 ตัว สระ วรรณยุกต์ ตอบจากตารางเท่านั้น ไม่เดา (node)" node mim/tests/primary-test.js
 step "มิ้ม ตัวเดาคำถัดไป: ถอยไปใช้ความถี่เมื่อไม่มีคู่คำ top-3 ตามเกณฑ์ (node)" node mim/tests/nextword-test.js
 step "มิ้ม แถบช่วยพิมพ์และ LOG ใต้คำตอบ: แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ซ่อนเมื่อปิด LOG บอกสิ่งที่ขาด (browser)" node mim/tests/mim-assist-popup-test.js
