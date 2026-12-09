@@ -67,6 +67,7 @@ step "มิ้ม แถบช่วยพิมพ์และ LOG ใต้�
 step "เลเวลอัปหลังรีบูต: จอรีบูต ป็อปอัพ LEVEL UP นับเลเวลเมื่ออัปเกรดเท่านั้น ลดการเคลื่อนไหว (browser)" node tools/test/level-up.test.js
 step "ชั้นโค้ดของโมเดลในเครื่อง: ตรวจคำตอบก่อนส่ง (ไวยากรณ์ js, json, รั้วโค้ดปิดครบ, ไม่บอกชื่อโมเดลอื่น)" node tools/test/local-code-guard.test.js
 step "วิจัย: โมเดลตัวอักษรที่เขียนเอง gradient check ควอนไทซ์ การเรียนรู้ (numpy)" python3 -I -B research/llm/test_charlm.py
+step "วิจัย: Transformer ขนาดใหญ่ที่ตั้งค่าได้ gradient check ทุกชนิดพารามิเตอร์ causal จำนวนพารามิเตอร์ การเรียนรู้ (numpy)" python3 -I -B research/llm/test_bigtf.py
 else
   echo "skip browser tests (no playwright)"
 fi
