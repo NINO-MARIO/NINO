@@ -20,48 +20,89 @@
   const Text = NINO.Text;
 
   // ร่างคำตอบจากโมเดลตัวอักษรที่เขียนเอง (ชั้นสุดท้ายก่อนยอมรับว่าไม่รู้)
-  // ตัวสุ่มเริ่มจากคำถาม จึงคำถามเดิมได้ร่างเดิมเสมอ
-  const DRAFT_MAX = 60, DRAFT_TEMP = 0.7;
+  // ระหว่างสุ่ม ตัวตรวจคำจากคลังที่มิ้มรู้จักจะตัดตัวอักษรที่ต่อเป็นคำที่ไม่รู้จักทิ้ง (สับเปลี่ยนเป็นตัวรองลงมา)
+  const DRAFT_MAX = 48, DRAFT_TEMP = 0.7, DRAFT_TRIES = 3;
+  // โมเดลต้องเลือกตัวเองอย่างน้อย 75% ของตัวอักษร: ถ้าตัวตรวจต้องสับเปลี่ยนเกินนี้ ร่างนั้นมาจากตัวตรวจ ไม่ใช่โมเดล
+  const SWAP_MAX = 0.25;
+  const isThai = c => c >= '\u0E00' && c <= '\u0E7F';
 
-  // ตรวจร่าง: ยาวอย่างน้อย 10 ตัวอักษร และอย่างน้อย 90% ของตัวอักษรอยู่ในคำที่มิ้มรู้จัก
-  function checkDraft(lexicon, text) {
-    const len = Array.from(text).length;
+  // สัดส่วนตัวอักษรที่อยู่ในคำที่รู้จักของข้อความ (0-100)
+  function knownPct(lexicon, text) {
     let total = 0, known = 0;
     for (const t of lexicon.segment(text)) {
       const n = Array.from(t.w).length;
       total += n;
       if (t.known) known += n;
     }
-    const pct = total > 0 ? Math.round(100 * known / total) : 0;
-    return { len: len, pct: pct, ok: len >= 10 && total > 0 && known / total >= 0.9 };
+    return { pct: total > 0 ? Math.round(100 * known / total) : 0, total: total, known: known };
   }
 
-  // สุ่มร่างทีละตัวอักษรเป็นตัวสร้าง: ส่งออกทีละตัว (yield) แล้วคืนผลการตรวจเมื่อจบ
-  // ถ้าโมเดลไม่พร้อม จบทันทีโดยคืน null (ไม่ส่งตัวอักษรใด)
-  function* draftStream(lexicon, input) {
+  // ตรวจร่าง: ยาวอย่างน้อย 10 ตัวอักษร และอย่างน้อย 90% ของตัวอักษรอยู่ในคำที่รู้จัก
+  function checkDraft(lexicon, text) {
+    const len = Array.from(text).length;
+    const k = knownPct(lexicon, text);
+    return { len: len, pct: k.pct, ok: len >= 10 && k.total > 0 && k.known / k.total >= 0.9 };
+  }
+
+  // ตัวตรวจคำระหว่างสุ่ม: ตัวอักษรไทยต้องต่อคำนำหน้าในคลังได้ หรือเริ่มคำใหม่หลังคำที่รู้จักจบแล้ว
+  // อักษรที่ไม่ใช่ไทย (เว้นวรรค ตัวเลข เครื่องหมาย) ผ่านเสมอ
+  function wordTracker(lex) {
+    let cur = '';
+    return {
+      ok(ch) {
+        if (!isThai(ch)) return true;
+        const j = cur + ch;
+        if (lex.prefixes.has(j) || lex.freq.has(j)) return true;
+        return cur.length > 0 && lex.freq.has(cur) && lex.prefixes.has(ch);
+      },
+      push(ch) {
+        if (!isThai(ch)) { cur = ''; return; }
+        const j = cur + ch;
+        cur = (lex.prefixes.has(j) || lex.freq.has(j)) ? j : ch;
+      }
+    };
+  }
+
+  // ความพยายามหนึ่งครั้ง: ส่งตัวอักษรออกทีละตัว แล้วคืนผลตรวจเมื่อจบ (null ถ้าโมเดลไม่พร้อม)
+  function* draftAttempt(lexicon, input, seed) {
     const M = root.MimTransformerLM;
     if (!M || typeof M.ready !== 'function' || !M.ready() || typeof M.sample !== 'function' || !lexicon) return null;
-    let seed = 0;
-    for (const ch of String(input)) seed = (Math.imul(seed, 31) + ch.codePointAt(0)) >>> 0;
-    const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    let s = seed >>> 0;
+    const rand = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    const stats = { conf: [], swaps: 0 };
+    const word = wordTracker(lexicon);
     let out = '';
-    for (const ch of M.sample(String(input).trim() + '\n', { maxChars: DRAFT_MAX, temp: DRAFT_TEMP, rand: rand })) {
+    for (const ch of M.sample(String(input).trim() + '\n', { maxChars: DRAFT_MAX, temp: DRAFT_TEMP, rand: rand, word: word, stats: stats })) {
       out += ch;
-      yield ch;
+      const conf = stats.conf.length ? stats.conf[stats.conf.length - 1] : 0;
+      yield { text: ch, conf: conf, pct: knownPct(lexicon, out.trim()).pct, swaps: stats.swaps };
     }
     const text = out.trim();
-    return Object.assign({ text: text }, checkDraft(lexicon, text));
+    const v = checkDraft(lexicon, text);
+    const swapRatio = v.len > 0 ? stats.swaps / v.len : 1;
+    return { text: text, len: v.len, pct: v.pct, swaps: stats.swaps, swapRatio: swapRatio, ok: v.ok && swapRatio <= SWAP_MAX };
   }
 
-  // เวอร์ชันไม่สตรีม (ใช้ในเทสต์): คืนร่างเมื่อผ่านการตรวจ ไม่เช่นนั้นคืน null
+  // ความพยายามซ้ำด้วยตัวสุ่มคนละค่า (ค่าเริ่มจากคำถาม จึงคำถามเดิมได้ร่างเดิมเสมอ)
+  function seedOf(input, attempt) {
+    let h = 0;
+    for (const ch of String(input)) h = (Math.imul(h, 31) + ch.codePointAt(0)) >>> 0;
+    return (h + Math.imul(attempt, 2654435761)) >>> 0;
+  }
+
+  // เวอร์ชันไม่สตรีม (ใช้ในเทสต์): คืนร่างแรกที่ผ่านการตรวจ ไม่เช่นนั้นคืน null
   function draftWithCharModel(lexicon, input) {
-    const g = draftStream(lexicon, input);
-    let r = g.next();
-    while (!r.done) r = g.next();
-    return r.value && r.value.ok ? r.value.text : null;
+    for (let a = 1; a <= DRAFT_TRIES; a++) {
+      const g = draftAttempt(lexicon, input, seedOf(input, a));
+      let r = g.next();
+      while (!r.done) r = g.next();
+      if (!r.value) return null;
+      if (r.value.ok) return r.value.text;
+    }
+    return null;
   }
   NINO.draftWithCharModel = draftWithCharModel; // เปิดให้เทสต์ตรวจเกณฑ์ตรงๆ
-  NINO.draftStream = draftStream;
+  NINO.draftAttempt = draftAttempt;
 
   // ambiguousMargin: ถ้าผู้สมัครอันดับหนึ่งชนะอันดับสองไม่ถึงค่านี้ ถือว่ากำกวม ไม่ตอบจากการกระตุ้นความหมาย
 // RARE_DF: คำที่อยู่ในความรู้ไม่เกินค่านี้ถือว่าเฉพาะเจาะจง (ใช้กับเส้นทางความหมาย)
@@ -665,16 +706,24 @@ const ALT_ANSWER_CHARS = 60;
         return { kind: 'fallback', text: 'ฉันยังไม่แน่ใจว่าคุณหมายถึงเรื่องไหนค่ะ ลองเลือกข้อที่ใกล้เคียงที่สุด หรือถามให้ชัดขึ้นได้ไหมคะ\n' + altLines(choices), meta: 'เส้นทางเลือก', alts: choices.map(x => x.entry) };
       }
       // ไม่มีความรู้ที่ตรงและไม่มีเรื่องใกล้เคียงที่ตอบได้: โมเดลตัวอักษรเขียนร่างคำตอบ (ผ่านเกณฑ์คำที่รู้จักเท่านั้น)
-      // ตัวอักษรที่โมเดลสุ่มออกมาส่งเป็น token ทีละตัวระหว่างคิด (ไม่เข้ารอยทางการคิด)
-      const dg = draftStream(this.lexicon, input);
-      let dr = dg.next();
-      while (!dr.done) { yield { kind: 'token', text: dr.value }; dr = dg.next(); }
-      const draft = dr.value;
-      if (draft && draft.ok) {
-        yield step('generate', 'โมเดลตัวอักษรเขียนร่าง ' + draft.len + ' ตัวอักษร คำที่รู้จัก ' + draft.pct + '%');
-        return { kind: 'generated', text: draft.text, meta: 'โมเดลตัวอักษรของมิ้ม (ทดลอง) เขียนเอง ไม่ใช่ความรู้ที่สอนไว้' };
+      // ร่างจากโมเดลตัวอักษร: สูงสุด DRAFT_TRIES ครั้ง แต่ละตัวอักษรส่งออกเป็น token ระหว่างคิด (ไม่เข้ารอยทางการคิด)
+      let accepted = null;
+      for (let a = 1; a <= DRAFT_TRIES && !accepted; a++) {
+        const dg = draftAttempt(this.lexicon, input, seedOf(input, a));
+        let dr = dg.next();
+        while (!dr.done) {
+          yield { kind: 'token', text: dr.value.text, conf: dr.value.conf, pct: dr.value.pct, swaps: dr.value.swaps, attempt: a };
+          dr = dg.next();
+        }
+        const d = dr.value;
+        if (!d) break; // โมเดลไม่พร้อม
+        if (d.ok) { accepted = d; break; }
+        yield step('check', 'ความพยายามที่ ' + a + ': ร่าง ' + d.len + ' ตัวอักษร คำที่รู้จัก ' + d.pct + '% โมเดลเลือกเองได้ ' + Math.round(100 * (1 - d.swapRatio)) + '% ไม่ผ่านการตรวจ');
       }
-      if (draft) yield step('check', 'ร่าง ' + draft.len + ' ตัวอักษร คำที่รู้จักแค่ ' + draft.pct + '% จึงไม่ใช้');
+      if (accepted) {
+        yield step('generate', 'ร่างผ่านการตรวจ ' + accepted.len + ' ตัวอักษร คำที่รู้จัก ' + accepted.pct + '% โมเดลเลือกเองได้ ' + Math.round(100 * (1 - accepted.swapRatio)) + '%');
+        return { kind: 'generated', text: accepted.text, meta: 'โมเดลตัวอักษรของมิ้ม (ทดลอง) เขียนเอง ไม่ใช่ความรู้ที่สอนไว้' };
+      }
       yield step('decide', unknown.length ? 'ยังไม่มีความรู้เรื่องนี้ จึงขอให้สอน' : 'ยังไม่มีเส้นทางความหมายที่พอจะตอบได้');
       return { kind: 'fallback', text: pickOne(NINO.FALLBACKS), meta: '' };
     }

@@ -356,6 +356,23 @@
       }
     }
 
+    // จดความพยายามร่างของแต่ละคำถามไว้ (สูงสุด 20 รายการ ไม่เก็บลงที่เก็บถาวร)
+    _recordDraft(question, res) {
+      const trace = (res && res.trace) || [];
+      const checks = trace.filter(s => s.kind === 'check');
+      const accepted = res && res.kind === 'generated';
+      if (!checks.length && !accepted) return;
+      this._drafts = this._drafts || [];
+      this._drafts.push({ q: question, tries: checks.length + (accepted ? 1 : 0), accepted: accepted, last: (checks[checks.length - 1] || {}).text || '' });
+      if (this._drafts.length > 20) this._drafts.shift();
+    }
+
+    _draftLines() {
+      const list = this._drafts || [];
+      if (!list.length) return 'ยังไม่มีประวัติการร่างค่ะ คำถามที่มิ้มต้องร่างคำตอบเองจะถูกจดไว้ที่นี่';
+      return list.map(d => '• ' + d.q + ' — ' + d.tries + ' ครั้ง ' + (d.accepted ? 'ผ่านการตรวจ' : 'ไม่ผ่าน') + (d.last && !d.accepted ? ' (' + d.last + ')' : '')).join('\n');
+    }
+
     // เส้นทางซิงโครนัสเดิม (เทสต์และการเรียกตรง): ทำทุกขั้นจนจบในครั้งเดียว
     handle(raw) {
       drain(this._handleFlow(raw));
@@ -390,6 +407,8 @@
       const text = String(raw ?? '').trim();
       if (!text) return;
       this._asked = text;
+      // ประวัติการร่างของมิ้ม (เฉพาะรอบนี้ในหน่วยความจำ) ดูด้วยคำสั่ง "ประวัติร่าง"
+      if (text === 'ประวัติร่าง') return this.reply('draftlog', this._draftLines());
 
       // ก่อนประมวลผลข้อความใหม่ ดูว่าข้อความนี้บอกอะไรเกี่ยวกับคำตอบที่แล้ว (ตัวปรับเกณฑ์)
       this._observe(text);
@@ -425,6 +444,7 @@
 
       const fix = NINO.typoFix ? NINO.typoFix(text) : { text: text, changes: [] };
       const res = yield* this._thoughtFlow(this.thinker.think(fix.text), 'ตอบ');
+      this._recordDraft(text, res);
       if (res.entry) this.store.hit(res.entry);
       this._last = res.fuzzy && res.entry ? { entryQ: res.entry.q } : null;
       this._lastEntry = res.entry || null;

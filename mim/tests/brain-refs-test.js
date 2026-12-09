@@ -140,7 +140,7 @@ check('ร่างจากโมเดลตัวอักษร: รับ�
 
 check('โมเดลสุ่มร่างทีละตัวอักษรเป็น token ระหว่างคิด และร่างที่ผ่านการตรวจกลายเป็นคำตอบ generated', () => {
   const text = 'ความรู้ที่สอนไว้ค่ะ';
-  sb.MimTransformerLM = { ready: () => true, sample: function* () { for (const c of text) yield c; } };
+  sb.MimTransformerLM = { ready: () => true, sample: function* (p, o) { for (const c of text) { if (o && o.stats) { o.stats.conf.push(0.5); } yield c; } } };
   const g = thinker.think('ฝนตกที่ไหน');
   let r = g.next(), tokens = [], steps = [];
   while (!r.done) {
@@ -151,15 +151,29 @@ check('โมเดลสุ่มร่างทีละตัวอักษ�
   assert.strictEqual(r.value.kind, 'generated', 'ร่างที่ผ่านการตรวจเป็นคำตอบ');
   assert.strictEqual(r.value.text, text, 'ข้อความคำตอบเท่ากับร่าง');
   assert.ok(steps.indexOf('generate') >= 0, 'มีขั้นคิดบันทึกการใช้ร่าง');
+  // ร่างที่โมเดลต้องถูกตัวตรวจสับเปลี่ยนเกินเกณฑ์: ไม่ใช้ แม้คำจะรู้จักทั้งหมด
+  sb.MimTransformerLM = { ready: () => true, sample: function* (p, o) { for (const c of text) { if (o && o.stats) { o.stats.conf.push(0.5); o.stats.swaps += 1; } yield c; } } };
+  assert.strictEqual(N.draftWithCharModel(thinker.lexicon, 'คำถาม'), null, 'สับเปลี่ยนเกินเกณฑ์ถูกปฏิเสธ');
   // ร่างที่คำไม่รู้จักมาก: ยังส่ง token ออกมาให้เห็น แต่ไม่ใช้ และบันทึกขั้นตรวจไว้
   sb.MimTransformerLM = { ready: () => true, sample: function* () { for (const c of 'ทบของโค้ด 16 มีของเดิม') yield c; } };
   const g2 = thinker.think('ฝนตกที่ไหน');
   let r2 = g2.next(), tokens2 = 0, checks = 0;
   while (!r2.done) { if (r2.value.kind === 'token') tokens2++; if (r2.value.kind === 'check') checks++; r2 = g2.next(); }
   assert.ok(tokens2 > 0, 'ร่างที่ไม่ผ่านก็ถูกส่งออกให้เห็นระหว่างคิด');
-  assert.strictEqual(checks, 1, 'มีขั้นตรวจร่างที่ไม่ผ่านหนึ่งขั้น');
+  assert.strictEqual(checks, 3, 'ร่างไม่ผ่านทุกความพยายาม (3 ครั้ง) และมีขั้นตรวจครบทุกครั้ง');
   assert.notStrictEqual(r2.value.kind, 'generated', 'ร่างที่ไม่ผ่านไม่ถูกใช้เป็นคำตอบ');
   delete sb.MimTransformerLM;
+});
+
+check('คำสั่ง "ประวัติร่าง" ตอบรายการความพยายามร่าง (จำกัดไว้ในหน่วยความจำ)', () => {
+  outs.length = 0;
+  chat.handle('ฝนตกที่ไหน');
+  const before = outs.length;
+  chat.handle('ประวัติร่าง');
+  const last = outs[outs.length - 1];
+  assert.strictEqual(last.kind, 'draftlog', 'ตอบด้วยชนิดประวัติร่าง');
+  assert.ok(typeof last.text === 'string' && last.text.length > 0, 'มีข้อความประวัติ');
+  assert.ok(before >= 1, 'คำถามก่อนหน้าถูกคิด');
 });
 
 // หยุดการคิดกลางคันได้: ตัวคิดปิดตัว และได้คำตอบ cancelled (ทำแบบ async เพราะขั้นถูกส่งทีละเฟรม)
