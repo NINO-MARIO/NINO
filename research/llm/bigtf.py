@@ -186,15 +186,47 @@ def eval_bits(model, eval_chunks, batch=64):
     return total / n / LN2
 
 
+def save_ckpt(path, model, opt, step, rng, history):
+    """บันทึกจุดตรวจ: พารามิเตอร์ m v ของ AdamW สถานะตัวสุ่ม และประวัติ ให้เทรนต่อได้ผลเหมือนไม่หยุด"""
+    arrs = {'p:' + n: t.data for n, t in model.p.items()}
+    for i in range(len(opt.names)):
+        arrs['m:%d' % i] = opt.m[i]
+        arrs['v:%d' % i] = opt.v[i]
+    meta = {'step': step, 't': opt.t, 'lr': opt.lr, 'rng': rng.bit_generator.state, 'history': history}
+    arrs['meta'] = np.array(json.dumps(meta, ensure_ascii=False))
+    tmp = path + '.tmp.npz'
+    np.savez(tmp, **arrs)
+    os.replace(tmp, path)
+
+
+def load_ckpt(path, model, opt):
+    """กู้จุดตรวจเข้าโมเดลและ AdamW ในที่เดิม (ไม่เปลี่ยนออบเจกต์ที่ optimizer ถืออยู่) คืนขั้นล่าสุด ประวัติ สถานะตัวสุ่ม"""
+    z = np.load(path, allow_pickle=False)
+    meta = json.loads(str(z['meta']))
+    for n in model.p:
+        model.p[n].data[...] = z['p:' + n]
+    for i in range(len(opt.names)):
+        opt.m[i][...] = z['m:%d' % i]
+        opt.v[i][...] = z['v:%d' % i]
+    opt.t, opt.lr = meta['t'], meta['lr']
+    return meta['step'], meta['history'], meta['rng']
+
+
 def train(model, train_ids, steps, batch=32, lr=2e-3, wd=0.1, seed=0,
-          val_chunks=None, eval_every=500, patience=4, log=print):
-    """เทรนด้วยหน้าต่างสุ่มจากทุกตำแหน่งในข้อความฝึก คืนประวัติและจุดที่ดีที่สุด"""
+          val_chunks=None, eval_every=500, patience=4, log=print, ckpt_path=None, ckpt_every=0):
+    """เทรนด้วยหน้าต่างสุ่มจากทุกตำแหน่งในข้อความฝึก คืนประวัติและจุดที่ดีที่สุด
+    ckpt_path + ckpt_every > 0: บันทึกจุดตรวจทุก ckpt_every ขั้น และถ้ามีไฟล์จุดตรวจอยู่จะเทรนต่อจากนั้น"""
     rng = np.random.default_rng(seed)
     opt = AdamW(model, lr=lr, wd=wd)
     span = model.cfg.ctx + 1
     history, best, bad = [], None, 0
+    start = 0
+    if ckpt_path and os.path.exists(ckpt_path):
+        start, history, rng_state = load_ckpt(ckpt_path, model, opt)
+        rng.bit_generator.state = rng_state
+        log('เทรนต่อจากจุดตรวจที่ขั้น %d' % start)
     t0 = time.time()
-    for step in range(1, steps + 1):
+    for step in range(start + 1, steps + 1):
         starts = rng.integers(0, len(train_ids) - span, size=batch)
         b = np.stack([train_ids[s:s + span] for s in starts])
         loss = loss_on(model, b)
@@ -205,6 +237,8 @@ def train(model, train_ids, steps, batch=32, lr=2e-3, wd=0.1, seed=0,
         # กราฟ autodiff มีวงจรอ้างอิง (closure อ้างโหนดของมันเอง) ถ้าไม่เก็บ GC ทุกขั้น
         # อาร์เรย์ของกราฟเก่าจะค้างจนกว่า GC รอบปกติจะทำงาน ทำให้หน่วยความจำพุ่งจน OOM
         gc.collect()
+        if ckpt_path and ckpt_every and step % ckpt_every == 0 and step < steps:
+            save_ckpt(ckpt_path, model, opt, step, rng, history)
         if step % eval_every == 0 or step == steps:
             msg = 'step %d/%d train %.4f nats gnorm %.2f lr %.5f (%.1fs)' % (
                 step, steps, float(loss.data), norm, opt.lr, time.time() - t0)
@@ -264,9 +298,14 @@ def experiment(args):
     print('config %s, params %d (สูตร %d)' % (cfg.as_dict(), model.n_params(), expected_params(len(vocab), cfg)))
     if val_chunks is not None:
         print('untrained val %.3f bits/char' % eval_bits(model, val_chunks))
+    os.makedirs(OUT, exist_ok=True)
+    tag = 'd%d_l%d_h%d_f%d_c%d_tr%d' % (cfg.d, cfg.layers, cfg.heads, cfg.ff, cfg.ctx, round(args.train_end * 100))
+    if args.seed:
+        tag += '_s%d' % args.seed
     model, history, best_step = train(
         model, train_ids, args.steps, batch=args.batch, lr=args.lr, wd=args.wd, seed=args.seed,
-        val_chunks=val_chunks, eval_every=args.eval_every, patience=args.patience)
+        val_chunks=val_chunks, eval_every=args.eval_every, patience=args.patience,
+        ckpt_path=os.path.join(OUT, 'ckpt_%s.npz' % tag), ckpt_every=args.ckpt_every)
     val_best = eval_bits(model, val_chunks) if val_chunks is not None else None
     test_bits = eval_bits(model, test_chunks)
     ng = WittenBell(ORDER, len(vocab)).fit(train_ids)
@@ -340,6 +379,7 @@ def main(argv=None):
     e.add_argument('--patience', type=int, default=4)
     e.add_argument('--seed', type=int, default=0)
     e.add_argument('--train-end', type=float, default=0.8)
+    e.add_argument('--ckpt-every', type=int, default=500)
     args = p.parse_args(argv)
     return {'experiment': experiment, 'compare': compare}[args.cmd](args)
 
