@@ -340,6 +340,62 @@
     '- tools/file-roles.json: บทบาทของแต่ละไฟล์',
     'อ่าน NOW.md ก่อนเป็นอันแรกของสรุปนี้เสมอ ถ้าต้องการรายละเอียดมากขึ้น ให้เทียบกับโค้ดจริงในรีโป'
   ];
+  /* ---------- บ้านของ Claude: อ่าน house/state.json อย่างเดียว (สร้างด้วย node house/build.js --write) ---------- */
+  var HOUSE_SEV = { high: ['สูง', '#FF6B8A'], med: ['กลาง', '#F5C451'], low: ['ต่ำ', '#6FF3E6'], info: ['ข้อมูล', '#A79BB3'] };
+  function renderHouse() {
+    var P = panes.house; P.textContent = '';
+    P.appendChild(card('บ้านของ Claude', [h('div', { text: 'กำลังโหลด…' })]));
+    fetch('house/state.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (s) {
+      P.textContent = '';
+      P.appendChild(houseView(s));
+    }).catch(function () {
+      P.textContent = '';
+      P.appendChild(card('บ้านของ Claude', [h('div', { text: 'ยังไม่มี house/state.json ในรีโป: รัน node house/build.js --write แล้ว commit' })]));
+    });
+  }
+  function houseView(s) {
+    var wrap = h('div', { class: 'nc-house', style: 'word-break:break-word;overflow-wrap:anywhere' });
+    var ageDays = (Date.now() - Date.parse(s.generatedAt)) / 86400000;
+    var stale = !(ageDays <= 1);
+    wrap.appendChild(card('ภาพรวม', [h('div', { text: 'อัปเดตล่าสุด ' + when(s.generatedAt) }),
+      stale ? h('div', { text: 'ภาพนี้เก่าเกินหนึ่งวัน รัน node house/build.js --write แล้ว commit ใหม่', style: 'color:#F5C451' }) : null]));
+    var al = s.alerts || [];
+    wrap.appendChild(card('การแจ้งเตือน (' + al.length + ')', al.length ? al.map(function (a) {
+      var sv = HOUSE_SEV[a.sev] || [a.sev, '#A79BB3'];
+      return h('div', { style: 'border-left:3px solid ' + sv[1] + ';padding:4px 8px;margin:6px 0' }, [
+        h('b', { text: '[' + sv[0] + '] ', style: 'color:' + sv[1] }), h('span', { text: a.title }),
+        a.detail ? h('div', { class: 'nc-note', text: a.detail }) : null]);
+    }) : [h('div', { text: 'ไม่มีการแจ้งเตือน' })]));
+    if (s.git) {
+      var up = s.git.upstream ? 'upstream ' + s.git.upstream + (s.git.ahead != null ? ' · ยังไม่ push ' + s.git.ahead : '') : 'ยังไม่ได้ตั้ง upstream';
+      wrap.appendChild(card('Git', [h('div', { text: 'สาขา ' + s.git.branch + ' · ' + s.git.head.sha + ' ' + s.git.head.subject }), h('div', { class: 'nc-note', text: up })]));
+    }
+    if (s.gh) {
+      var pulls = s.gh.openPulls || [];
+      var kids = [];
+      if (!s.gh.ok) kids.push(h('div', { text: 'อ่าน GitHub ไม่ได้: ' + (s.gh.error || '') }));
+      kids.push(h('div', { text: 'PR เปิดอยู่ ' + pulls.length + ' รายการ' }));
+      pulls.slice(0, 5).forEach(function (p) { kids.push(h('div', { class: 'nc-note' }, [h('a', { href: p.url, target: '_blank', rel: 'noopener', text: '#' + p.number + ' ' + p.title })])); });
+      (s.gh.mainRuns || []).forEach(function (r) { kids.push(h('div', { class: 'nc-note', text: 'CI ' + r.name + ' · ' + (r.conclusion || r.status) + ' · ' + r.event })); });
+      wrap.appendChild(card('GitHub', kids));
+    }
+    if (s.context) {
+      wrap.appendChild(card('บริบทเซสชัน (ค่าประมาณ)', [h('div', { text: Number(s.context.tokens).toLocaleString('en-US') + ' โทเค็น · ' + (s.context.model || '?') }),
+        h('div', { class: 'nc-note', text: 'ล่าสุด ' + when(s.context.at) })]));
+    } else {
+      wrap.appendChild(card('บริบทเซสชัน', [h('div', { text: 'ไม่มีข้อมูลบนเครื่องนี้' })]));
+    }
+    if (s.inbox) {
+      var items = s.inbox.open.length ? s.inbox.open.map(function (t) { return h('div', { text: '○ ' + t }); }) : [h('div', { text: 'ไม่มีคิวค้าง' })];
+      items.push(h('div', { class: 'nc-note', text: 'ทำเสร็จแล้ว ' + s.inbox.done + ' ข้อ' }));
+      wrap.appendChild(card('คิวจากคุณ', items));
+    }
+    return wrap;
+  }
+
   function renderDoc() {
     var P = panes.doc; P.textContent = '';
     P.appendChild(card('เอกสารภาพรวมระบบ', [
@@ -395,6 +451,7 @@
     clearInterval(logTimer); logTimer = null;
     if (t === 'terminal') { if (!termView) termView = window.ninoTerm.mount(panes.terminal); setTimeout(function () { termView.focus(); }, 60); }
     else if (t === 'doc') { renderDoc(); }
+    else if (t === 'house') { renderHouse(); }
     else if (t === 'logs') { renderLogs(); logTimer = setInterval(function () { if (root.classList.contains('on') && !root.classList.contains('peek')) renderLogs(); }, 3000); }
     else { if (t === 'versions' && O() && O().native) O().refresh().catch(function () {}); render(); }
   }
@@ -569,7 +626,7 @@
     root = h('div', { id: 'nino-console', role: 'dialog', 'aria-label': 'NINO Console' }, [h('canvas', { class: 'nc-gl', 'aria-hidden': 'true' }),
       h('div', { class: 'nc-top' }, [h('b', { text: 'NINO Console' }), chip, h('button', { class: 'nc-x', type: 'button', text: 'ปิด', 'aria-label': 'ปิด', onclick: function () { close(); } })]),
       h('div', { class: 'nc-tabs' }), h('div', { class: 'nc-body' })]);
-    [['terminal', 'Terminal'], ['versions', 'Versions'], ['godview', 'Godview'], ['logs', 'Logs'], ['doc', 'เอกสาร']].forEach(function (x) {
+    [['terminal', 'Terminal'], ['versions', 'Versions'], ['godview', 'Godview'], ['house', 'บ้าน'], ['logs', 'Logs'], ['doc', 'เอกสาร']].forEach(function (x) {
       var b = h('button', { type: 'button', text: x[1] });
       b.addEventListener('click', function () { setTab(x[0]); });
       root.querySelector('.nc-tabs').appendChild(b); tabs[x[0]] = b;

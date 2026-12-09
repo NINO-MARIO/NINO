@@ -1,0 +1,91 @@
+/* บ้านของ Claude: กฎแจ้งเตือน (ฟังก์ชันบริสุทธิ์ ไม่มีเวลาเรียกเอง ไม่มีตัวตั้งเวลา)
+   evaluate(facts) รับข้อมูลที่เก็บแล้วจาก build.js แล้วคืนรายการแจ้งเตือนเรียงตามความรุนแรง
+   ไม่มีฟังก์ชันป้องกันหรือหยุดการทำงานใด ๆ: กฎแค่บอกสิ่งที่ควรมองเห็น
+   รันได้ทั้งใน node (module.exports) และในเบราว์เซอร์ (window.NINO_HOUSE_RULES) */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.NINO_HOUSE_RULES = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ค่าเริ่มต้นที่เลือกเอง แก้ได้ที่นี่ที่เดียว (ไม่ใช่ตัวตั้งเวลา)
+  var THRESHOLDS = {
+    PR_STALE_DAYS: 3,          // PR เปิดค้างเกินนี้ถือว่าค้าง
+    HANDOFF_STALE_DAYS: 3,     // HANDOFF.md เก่ากว่า commit ล่าสุดเกินนี้
+    CONTEXT_WARN_TOKENS: 400000 // โทเค็นของบริบทล่าสุดที่เริ่มเตือน (ค่าประมาณจาก transcript)
+  };
+  var RANK = { high: 0, med: 1, low: 2, info: 3 };
+
+  function days(a, b) { return (new Date(a).getTime() - new Date(b).getTime()) / 86400000; }
+
+  function alert(id, sev, title, detail) { return { id: id, sev: sev, title: title, detail: detail || '' }; }
+
+  // กฎที่ 1: CI ล่าสุดของแต่ละ workflow บน main ล้ม (นับเฉพาะการรันจาก push: การรันด้วยมือไม่ใช่สัญญาณของ main)
+  function ciRed(f) {
+    if (!f.gh || !f.gh.ok) return [];
+    var latest = {};
+    f.gh.mainRuns.forEach(function (r) {
+      if (r.event !== 'push') return;
+      if (!latest[r.name] || r.createdAt > latest[r.name].createdAt) latest[r.name] = r;
+    });
+    return Object.keys(latest).filter(function (n) { return latest[n].conclusion === 'failure'; }).map(function (n) {
+      return alert('ci-red', 'high', 'CI บน main ล้ม: ' + n, latest[n].url || '');
+    });
+  }
+
+  // กฎที่ 2: PR เปิดค้างนานเกินกำหนด
+  function prStale(f, now) {
+    if (!f.gh || !f.gh.ok) return [];
+    return f.gh.openPulls.filter(function (p) { return days(now, p.createdAt) > THRESHOLDS.PR_STALE_DAYS; }).map(function (p) {
+      return alert('pr-stale', 'med', 'PR ค้างเกิน ' + THRESHOLDS.PR_STALE_DAYS + ' วัน: #' + p.number + ' ' + p.title, p.url || '');
+    });
+  }
+
+  // กฎที่ 3: commit ที่ยังไม่ push หรือสาขาที่ไม่มี upstream (เฉพาะในเครื่อง)
+  function unpushed(f) {
+    if (f.mode !== 'local' || !f.git) return []; // ใน CI เช็กเอาต์เป็น detached ไม่มีความหมาย
+    if (!f.git.upstream) return [alert('unpushed', 'med', 'สาขา ' + f.git.branch + ' ยังไม่ได้ตั้ง upstream', 'ตรวจรีโมตด้วย git ls-remote ก่อนสรุปว่ายังไม่ push')];
+    if (f.git.ahead > 0) return [alert('unpushed', 'med', 'มี ' + f.git.ahead + ' commit ยังไม่ push: ' + f.git.branch)];
+    return [];
+  }
+
+  // กฎที่ 4: HANDOFF.md ไม่ได้อัปเดตตามโค้ดที่เปลี่ยน
+  function handoffStale(f) {
+    if (!f.git || !f.handoff || !f.handoff.lastCommitDate) return [];
+    var gap = days(f.git.head.date, f.handoff.lastCommitDate);
+    if (gap > THRESHOLDS.HANDOFF_STALE_DAYS) {
+      return [alert('handoff-stale', 'low', 'HANDOFF.md เก่ากว่า commit ล่าสุด ' + Math.floor(gap) + ' วัน', 'อัปเดต HANDOFF.md ก่อนปิดงาน')];
+    }
+    return [];
+  }
+
+  // กฎที่ 5: คิวจากผู้ใช้ที่ยังไม่ได้ทำ
+  function inboxOpen(f) {
+    if (!f.inbox || f.inbox.open.length === 0) return [];
+    return [alert('inbox-open', 'info', 'คิวจากคุณรออยู่ ' + f.inbox.open.length + ' ข้อ', f.inbox.open.slice(0, 3).join(' · '))];
+  }
+
+  // กฎที่ 6: บริบทเซสชันสูง (ค่าประมาณ ไม่ใช่การวัดจาก harness โดยตรง)
+  function contextHigh(f) {
+    if (!f.context || f.context.tokens < THRESHOLDS.CONTEXT_WARN_TOKENS) return [];
+    return [alert('context-high', 'med', 'บริบทเซสชันสูงประมาณ ' + Math.round(f.context.tokens / 1000) + 'k โทเค็น', 'ค่านี้มาจากบันทึกการใช้โทเค็นของ Claude Code')];
+  }
+
+  // กฎที่ 7: อ่าน GitHub ไม่ได้ ต้องบอกให้เห็น ไม่ใช่เงียบ
+  function ghUnavailable(f) {
+    if (!f.gh || f.gh.ok) return [];
+    return [alert('gh-unavailable', 'info', 'อ่านข้อมูล GitHub ไม่ได้', String(f.gh.error || '').slice(0, 200))];
+  }
+
+  function evaluate(facts) {
+    var now = facts.now || new Date().toISOString();
+    var out = [].concat(
+      ciRed(facts), prStale(facts, now), unpushed(facts), handoffStale(facts),
+      inboxOpen(facts), contextHigh(facts), ghUnavailable(facts));
+    out.sort(function (a, b) { return RANK[a.sev] - RANK[b.sev] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
+    return out;
+  }
+
+  return { evaluate: evaluate, THRESHOLDS: THRESHOLDS, RANK: RANK };
+});

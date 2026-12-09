@@ -281,9 +281,9 @@ const REL = (n, run, extra = {}) => ({ info: Object.assign({ id: 'web-' + n, tag
     ok(!(await ev(() => window.__xss)), 'repo-controlled text never executes (versions)');
     ok(/evil/.test(await ev(() => document.getElementById('nc-p-versions').innerText)), 'but is shown as text');
     await P.screenshot({ path: SHOTS + '/8-versions-history.png' });
-    const diag = await ev(() => { const b = document.querySelector('#nino-console .nc-tabs button:nth-child(4)'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { cls: document.getElementById('nino-console').className, top: t && (t.tagName + '#' + t.id + '.' + String(t.className).slice(0, 40)), z: t && getComputedStyle(t).zIndex }; });
+    const diag = await ev(() => { const b = document.querySelector('#nino-console .nc-tabs button:nth-child(5)'), r = b.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { cls: document.getElementById('nino-console').className, top: t && (t.tagName + '#' + t.id + '.' + String(t.className).slice(0, 40)), z: t && getComputedStyle(t).zIndex }; });
     if (!/nc-tabs|nc-/.test(diag.top || '')) console.log('  diag before logs click:', JSON.stringify(diag));
-    await P.click('#nino-console .nc-tabs button:nth-child(4)', { timeout: 8000 }); await sleep(900);
+    await P.click('#nino-console .nc-tabs button:nth-child(5)', { timeout: 8000 }); await sleep(900);
     const lt = await ev(() => document.getElementById('nc-p-logs').innerText);
     ok(/hello-from-js/.test(lt) && /boom/.test(lt) && /bundle web-bbbb222/.test(lt), 'logs + metrics render');
     ok(!(await ev(() => window.__xss)), 'repo-controlled text never executes (logs)');
