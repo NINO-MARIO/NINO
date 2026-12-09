@@ -458,3 +458,7 @@
   opacity: 0.85;
 }
 .mim-live-draft-label { font-style: normal; font-size: 11px; }
+.mim-live-draft-text { white-space: pre-wrap; margin-top: 4px; }
+.mim-conf-hi { color: #E9E2EE; }
+.mim-conf-mid { color: #A79BB3; }
+.mim-conf-lo { color: #6B6078; text-decoration: underline dotted; }

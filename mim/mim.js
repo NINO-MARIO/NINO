@@ -225,11 +225,22 @@
       let d = state.live.querySelector('.mim-live-draft');
       if (!d) {
         d = el('div', 'mim-live-draft');
-        d.appendChild(el('span', 'mim-live-draft-label', 'ร่างดิบ ยังไม่ผ่านการตรวจ: '));
-        d.appendChild(document.createElement('span'));
+        d.appendChild(el('div', 'mim-live-draft-label'));
+        d.appendChild(el('div', 'mim-live-draft-text'));
         state.live.querySelector('.mim-bub').appendChild(d);
+        d.__n = 0; d.__swaps = 0; d.__prevN = 0; d.__prevSwaps = 0; d.__att = 0;
       }
-      d.lastChild.textContent += m.text;
+      // นับข้ามความพยายาม: ความพยายามใหม่เริ่มตัวนับของตัวเองแต่ยังรวมยอดเดิม
+      if (m.attempt !== d.__att) { d.__prevN = d.__n; d.__prevSwaps = d.__swaps; d.__att = m.attempt; }
+      d.__n = d.__prevN + [...m.text].length;
+      d.__swaps = d.__prevSwaps + (m.swaps || 0);
+      const sp = document.createElement('span');
+      sp.textContent = m.text;
+      const c = m.conf || 0;
+      sp.className = 'mim-conf ' + (c >= 0.5 ? 'mim-conf-hi' : c >= 0.2 ? 'mim-conf-mid' : 'mim-conf-lo');
+      d.querySelector('.mim-live-draft-text').appendChild(sp);
+      const self = d.__n ? Math.round(100 * (1 - d.__swaps / d.__n)) : 100;
+      d.querySelector('.mim-live-draft-label').textContent = 'ร่างดิบ ยังไม่ผ่านการตรวจ · รู้จัก ' + (m.pct || 0) + '% · โมเดลเลือกเอง ' + self + '% · ความพยายามที่ ' + (m.attempt || 1);
     });
     bus.on('think.step', function (m) {
       const ul = state.live && state.live.querySelector('.mim-live-steps');
