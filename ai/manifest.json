@@ -16,8 +16,8 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 153330,
-   "sha": "9bfddb05136401f5"
+   "bytes": 153481,
+   "sha": "12512b5b3153d17f"
   },
   {
    "path": "NOW.md",
@@ -36,8 +36,8 @@
   },
   {
    "path": "Skill.md",
-   "bytes": 9869,
-   "sha": "cb7a36a9e46d9bf9"
+   "bytes": 10218,
+   "sha": "446583ca6d7b799e"
   },
   {
    "path": "app.js",
@@ -166,8 +166,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 4826,
-   "sha": "48144fd71b5f3ba1"
+   "bytes": 3883,
+   "sha": "9baf886d0a810530"
   },
   {
    "path": "house/test.js",

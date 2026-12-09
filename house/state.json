@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T10:08:00.105Z",
+  "generatedAt": "2026-12-09T10:35:22.734Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,33 +8,38 @@
   },
   "alerts": [
     {
+      "id": "unpushed",
+      "sev": "med",
+      "title": "สาขา feat/house-handoff ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
+    },
+    {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 3 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
-    },
-    {
-      "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/house-claude มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/house-claude",
-    "upstream": null,
-    "ahead": null,
+    "branch": "feat/house-handoff",
+    "upstream": "origin/main",
+    "ahead": 0,
     "head": {
-      "sha": "bae8b86",
-      "fullSha": "bae8b860b3220dfa5405a02bbeccf3d8725a0c4e",
-      "date": "2026-12-09T09:55:54+00:00",
-      "subject": "บ้านของ Claude: หน้าจอและการแจ้งเตือนสถานะรีโป (อ่านอย่างเดียว)"
+      "sha": "d638f91",
+      "fullSha": "d638f9142323566211cc2fad8392bbc69ed95ad1",
+      "date": "2026-12-09T10:28:52+00:00",
+      "subject": "บ้านของ Claude: ผสมทุกช่องทางสถานะ (git, ls-remote, gh, connector) (#31)"
     },
     "recent": [
       {
-        "sha": "bae8b86",
-        "date": "2026-12-09T09:55:54+00:00",
-        "subject": "บ้านของ Claude: หน้าจอและการแจ้งเตือนสถานะรีโป (อ่านอย่างเดียว)"
+        "sha": "d638f91",
+        "date": "2026-12-09T10:28:52+00:00",
+        "subject": "บ้านของ Claude: ผสมทุกช่องทางสถานะ (git, ls-remote, gh, connector) (#31)"
+      },
+      {
+        "sha": "fa82246",
+        "date": "2026-12-09T09:59:30+00:00",
+        "subject": "บ้านของ Claude: หน้าจอและการแจ้งเตือนสถานะรีโป (อ่านอย่างเดียว) (#30)"
       },
       {
         "sha": "db3f604",
@@ -50,18 +55,13 @@
         "sha": "e381840",
         "date": "2026-12-09T03:12:26+00:00",
         "subject": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด (#25)"
-      },
-      {
-        "sha": "a567294",
-        "date": "2026-12-08T22:48:14+00:00",
-        "subject": "มิ้ม: กล่องคิดสด คำตอบพิมพ์ทีละตัวอักษร โมเดลตัวอักษรร่างคำตอบ และลบแท็บ LLM (#23)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
-      "pullRefs": 30,
-      "mergedPrs": 26
+      "branchOnRemote": false,
+      "pullRefs": 31,
+      "mergedPrs": 28
     }
   },
   "gh": {
@@ -70,40 +70,25 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 26,
-        "title": "มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง",
-        "createdAt": "2026-12-09T03:34:22Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/26",
-        "draft": false
-      },
-      {
-        "number": 24,
-        "title": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด",
-        "createdAt": "2026-12-08T23:39:29Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/24",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "fa82246",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48276448272",
-        "createdAt": "2026-12-09T09:59:34Z"
-      },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "fa82246",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48276448458",
-        "createdAt": "2026-12-09T09:59:34Z"
+        "headSha": "d638f91",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48281545615",
+        "createdAt": "2026-12-09T10:28:55Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "d638f91",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48281545757",
+        "createdAt": "2026-12-09T10:28:55Z"
       },
       {
         "name": "NINO rotate signing password (manual)",
@@ -121,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 382146,
+    "tokens": 165411,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-09T10:07:57.712Z",
+    "at": "2026-12-09T10:35:19.793Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
