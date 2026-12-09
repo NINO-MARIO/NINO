@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46410,
-   "sha": "24d0eb9ef47b9023"
+   "bytes": 46447,
+   "sha": "870fe64cc915117e"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46048,
-   "sha": "2b412f6eccc8d87b"
+   "bytes": 46110,
+   "sha": "dc432fa3a4c4bb82"
   },
   {
    "path": "js/amongai-core.js",
@@ -820,6 +820,11 @@
    "sha": "a7912b86e378d4f7"
   },
   {
+   "path": "mim/engine/58-feedback-log.js",
+   "bytes": 3400,
+   "sha": "c47176dfe6a49c55"
+  },
+  {
    "path": "mim/engine/58-suggest.js",
    "bytes": 4538,
    "sha": "e567b5e9540b764c"
@@ -908,6 +913,11 @@
    "path": "mim/tests/eval-retrieval.js",
    "bytes": 22195,
    "sha": "d65bf0628261215b"
+  },
+  {
+   "path": "mim/tests/feedback-log-test.js",
+   "bytes": 4813,
+   "sha": "9cfc481ea4dd4fa9"
   },
   {
    "path": "mim/tests/feedback-test.js",
