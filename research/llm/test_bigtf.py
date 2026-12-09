@@ -144,8 +144,27 @@ def resume_matches():
     check('เทรนต่อจากจุดตรวจให้พารามิเตอร์เท่ากับเทรนรวดเดียว (ต่างสูงสุด < 1e-12)', worst < 1e-12, 'worst=%.3e' % worst)
 
 
+def frozen_corpus_used():
+    """ถ้ามีสแนปช็อต ต้องใช้สแนปช็อตนั้น ไม่ใช่ไฟล์ในรีโปที่อาจถูกแก้ไขภายหลัง"""
+    import charlm
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, 'frozen.txt')
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('ทดสอบสแนปช็อต\n')
+    old = os.environ.get('NINO_CORPUS_FROZEN')
+    os.environ['NINO_CORPUS_FROZEN'] = path
+    try:
+        check('ใช้สแนปช็อตคอร์ปัสที่ตรึงไว้เมื่อมีไฟล์', charlm.load_corpus() == 'ทดสอบสแนปช็อต\n')
+    finally:
+        if old is None:
+            del os.environ['NINO_CORPUS_FROZEN']
+        else:
+            os.environ['NINO_CORPUS_FROZEN'] = old
+
+
 def main():
     gradient_check()
+    frozen_corpus_used()
     causal()
     param_count()
     rejects_bad_config()

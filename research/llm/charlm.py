@@ -27,8 +27,20 @@ THAI = set(chr(c) for c in range(0x0E00, 0x0E80))
 LN2 = math.log(2.0)
 
 
+def frozen_corpus_path():
+    """สแนปช็อตคอร์ปัสที่ตรึงไว้ นอกรีโป (ตั้งเองได้ด้วย NINO_CORPUS_FROZEN)"""
+    return os.environ.get('NINO_CORPUS_FROZEN') or os.path.join(
+        os.path.expanduser('~'), '.cache', 'nino-research', 'llm', 'corpus_frozen.txt')
+
+
 def load_corpus():
-    """ข้อความไทย: เก็บเฉพาะบรรทัดที่มีอักษรไทย และตัดช่องว่างซ้ำ"""
+    """ข้อความไทย: เก็บเฉพาะบรรทัดที่มีอักษรไทย และตัดช่องว่างซ้ำ
+    ถ้ามีสแนปช็อตที่ตรึงไว้ จะใช้สแนปช็อตนั้นเสมอ เพื่อให้ทุกการทดลองใช้ข้อมูลชุดเดียวกัน
+    แม้ไฟล์ในรีโปจะถูกแก้ไขภายหลัง"""
+    frozen = frozen_corpus_path()
+    if os.path.exists(frozen):
+        with open(frozen, encoding='utf-8') as fh:
+            return fh.read()
     lines = []
     for f in CORPUS_FILES:
         with open(os.path.join(ROOT, f), encoding='utf-8') as fh:
