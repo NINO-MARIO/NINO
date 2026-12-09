@@ -42,10 +42,19 @@
     });
   }
 
-  // กฎที่ 3: commit ที่ยังไม่ push หรือสาขาที่ไม่มี upstream (เฉพาะในเครื่อง)
+  // กฎที่ 3: สถานะการ push (เฉพาะในเครื่อง) ใช้ทั้ง upstream และผล git ls-remote
   function unpushed(f) {
     if (f.mode !== 'local' || !f.git) return []; // ใน CI เช็กเอาต์เป็น detached ไม่มีความหมาย
-    if (!f.git.upstream) return [alert('unpushed', 'med', 'สาขา ' + f.git.branch + ' ยังไม่ได้ตั้ง upstream', 'ตรวจรีโมตด้วย git ls-remote ก่อนสรุปว่ายังไม่ push')];
+    var r = f.git.remote;
+    if (r && r.status === 'ok' && r.branchOnRemote === false) {
+      return [alert('unpushed', 'med', 'สาขา ' + f.git.branch + ' ยังไม่มีบนรีโมต', 'ผล git ls-remote ยืนยันแล้ว')];
+    }
+    if (!f.git.upstream) {
+      if (r && r.status === 'ok' && r.branchOnRemote === true) {
+        return [alert('unpushed', 'low', 'สาขา ' + f.git.branch + ' มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream', 'ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต')];
+      }
+      return [alert('unpushed', 'med', 'สาขา ' + f.git.branch + ' ยังไม่ได้ตั้ง upstream', 'ตรวจรีโมตด้วย git ls-remote ก่อนสรุปว่ายังไม่ push')];
+    }
     if (f.git.ahead > 0) return [alert('unpushed', 'med', 'มี ' + f.git.ahead + ' commit ยังไม่ push: ' + f.git.branch)];
     return [];
   }
@@ -72,6 +81,13 @@
     return [alert('context-high', 'med', 'บริบทเซสชันสูงประมาณ ' + Math.round(f.context.tokens / 1000) + 'k โทเค็น', 'ค่านี้มาจากบันทึกการใช้โทเค็นของ Claude Code')];
   }
 
+  // กฎที่ 8: ข้อมูล GitHub จากตัวเชื่อมของ Claude เก่าเกินหนึ่งวัน (ภาพเก่า ไม่ใช่ข้อมูลสด)
+  function connectorStale(f, now) {
+    if (!f.gh || !f.gh.ok || f.gh.channel !== 'connector' || !f.gh.takenAt) return [];
+    if (days(now, f.gh.takenAt) <= 1) return [];
+    return [alert('connector-stale', 'info', 'ข้อมูล GitHub จากตัวเชื่อมเก่าเกินหนึ่งวัน', 'ให้ Claude ป้อนใหม่ตอนเขียนภาพ (--write)')];
+  }
+
   // กฎที่ 7: อ่าน GitHub ไม่ได้ ต้องบอกให้เห็น ไม่ใช่เงียบ
   function ghUnavailable(f) {
     if (!f.gh || f.gh.ok) return [];
@@ -82,7 +98,7 @@
     var now = facts.now || new Date().toISOString();
     var out = [].concat(
       ciRed(facts), prStale(facts, now), unpushed(facts), handoffStale(facts),
-      inboxOpen(facts), contextHigh(facts), ghUnavailable(facts));
+      inboxOpen(facts), contextHigh(facts), ghUnavailable(facts), connectorStale(facts, now));
     out.sort(function (a, b) { return RANK[a.sev] - RANK[b.sev] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
     return out;
   }

@@ -10,6 +10,15 @@
 - `state.json` ภาพรวมที่แท็บ "บ้าน" ในคอนโซลอ่าน เขียนด้วยคำสั่งเท่านั้น
 - `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท และการประกอบสถานะ (ไม่ต้องใช้เครือข่าย)
 
+## แหล่งข้อมูล (ใช้ทุกช่องที่ทำได้ในที่นั้น)
+1. git ในเครื่อง: สาขา, ahead, วันที่ commit, HANDOFF.md, เลข PR จากชื่อ commit "(#N)"
+2. `git ls-remote`: สาขามีบนรีโมตหรือไม่ และเลข PR ทั้งหมดจาก refs/pull/<N>/head (โปรโตคอล git ไม่ใช่ API)
+3. gh CLI GraphQL: `gh pr list`, `gh run list` (ใช้ได้ในเซสชันที่อนุญาต)
+4. gh CLI REST: `gh api` (ใช้เมื่อข้อ 3 ใช้ไม่ได้)
+5. ตัวเชื่อม GitHub ของ Claude: `connector.json` ที่ Claude เขียนตอน `--write` ใช้เมื่อ 3 และ 4 ใช้ไม่ได้ มีเวลาที่ป้อนกำกับ และแท็บจะเตือนเมื่อเก่าเกินหนึ่งวัน
+
+ลำดับความสำคัญ: GraphQL > REST > connector.json > ไม่มี ค่า `NINO_HOUSE_OFFLINE=1` ข้าม gh ทั้งหมดเพื่อทดสอบทางสำรอง
+
 ## คำสั่ง
 - `node house/build.js` สรุปในเครื่อง
 - `node house/build.js --write` เขียน `state.json` แล้วค่อย commit เอง

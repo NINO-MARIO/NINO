@@ -23,6 +23,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const txt = await ev(() => document.getElementById('nc-p-house').innerText);
   ok(/อัปเดตล่าสุด/.test(txt), 'shows snapshot time');
   ok(/การแจ้งเตือน/.test(txt), 'shows alerts card');
+  ok(/แหล่งข้อมูล/.test(txt) && /GitHub:/.test(txt), 'shows data sources card');
   ok(/GitHub/.test(txt) && /Git/.test(txt) && /คิวจากคุณ/.test(txt), 'shows git, github and inbox cards');
 
   // ข้อความจากไฟล์ต้องไม่ถูกรันเป็นโค้ด
