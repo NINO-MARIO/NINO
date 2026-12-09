@@ -145,7 +145,7 @@
       if (!c) return null;
       if (CRISIS_RE.test(c)) return { id: 'crisis', text: CRISIS };
       const when = now || new Date();
-      return day(c, when) || nadia(c) || story(c) || antonym(c) || feelings(c) || praise(c) || null;
+      return day(c, when) || nadia(c) || story(c) || antonym(c) || feelings(c) || praise(c) || (NINO.Primary ? NINO.Primary.answer(c) : null) || null;
     },
     fmtDate: fmtDate
   };
