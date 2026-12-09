@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46308,
-   "sha": "2a7fc03cc79ff587"
+   "bytes": 46346,
+   "sha": "441c8aded09ba27b"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45871,
-   "sha": "ec2929e547704fe1"
+   "bytes": 45934,
+   "sha": "b63d940fa527be0c"
   },
   {
    "path": "js/amongai-core.js",
@@ -736,8 +736,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 70061,
-   "sha": "471b1cd57e9fa108"
+   "bytes": 70501,
+   "sha": "01a2613ac5982ed2"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -925,6 +925,11 @@
    "sha": "7cf59fc3778c79cd"
   },
   {
+   "path": "mim/tests/fixtures/transformer-big-fixture.json",
+   "bytes": 27336,
+   "sha": "e02293fd5474ae56"
+  },
+  {
    "path": "mim/tests/fixtures/transformer-expected.json",
    "bytes": 96283,
    "sha": "33a0a76ecd46f15e"
@@ -1025,6 +1030,11 @@
    "sha": "de7d3f6c91b046a4"
   },
   {
+   "path": "mim/tests/transformer-big-test.js",
+   "bytes": 4209,
+   "sha": "0e12705238157834"
+  },
+  {
    "path": "mim/tests/transformer-mix-test.js",
    "bytes": 8021,
    "sha": "d5ddb37673fdb954"
@@ -1040,9 +1050,14 @@
    "sha": "6e5d32a32a32531b"
   },
   {
+   "path": "mim/transformer-big-weights.js",
+   "bytes": 380664,
+   "sha": "6c543a1a109492b2"
+  },
+  {
    "path": "mim/transformer-infer.js",
-   "bytes": 11562,
-   "sha": "126dd191db60fbe7"
+   "bytes": 13680,
+   "sha": "5dd32bdda3851ac3"
   },
   {
    "path": "mim/transformer-weights.js",
