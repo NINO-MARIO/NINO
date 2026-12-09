@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46346,
-   "sha": "441c8aded09ba27b"
+   "bytes": 46410,
+   "sha": "24d0eb9ef47b9023"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 45934,
-   "sha": "b63d940fa527be0c"
+   "bytes": 46048,
+   "sha": "2b412f6eccc8d87b"
   },
   {
    "path": "js/amongai-core.js",
@@ -675,6 +675,11 @@
    "sha": "2c1ebcd95fb27ff4"
   },
   {
+   "path": "mim/data/thai-primary.js",
+   "bytes": 9273,
+   "sha": "2401289f50eb46af"
+  },
+  {
    "path": "mim/engine/00-core.js",
    "bytes": 2800,
    "sha": "ea1a119aabb86596"
@@ -791,8 +796,8 @@
   },
   {
    "path": "mim/engine/53-skills.js",
-   "bytes": 12741,
-   "sha": "02f10f8970b4c586"
+   "bytes": 12791,
+   "sha": "c6ed64bd67de6b6f"
   },
   {
    "path": "mim/engine/54-webcand.js",
@@ -808,6 +813,11 @@
    "path": "mim/engine/56-nextword.js",
    "bytes": 3089,
    "sha": "3a6619276a0ac8b1"
+  },
+  {
+   "path": "mim/engine/57-primary.js",
+   "bytes": 3421,
+   "sha": "a7912b86e378d4f7"
   },
   {
    "path": "mim/engine/58-suggest.js",
@@ -993,6 +1003,11 @@
    "path": "mim/tests/play-test.js",
    "bytes": 7414,
    "sha": "05a748ecc0929bd9"
+  },
+  {
+   "path": "mim/tests/primary-test.js",
+   "bytes": 3107,
+   "sha": "3f941c9b78dad7ae"
   },
   {
    "path": "mim/tests/selfstudy-test.js",
