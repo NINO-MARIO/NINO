@@ -63,6 +63,12 @@
     };
   }
 
+  // ส่วนผสมโมเดลใหญ่ปิดเป็นค่าเริ่มต้น เปิดได้ด้วย window.MIM_BIG_MIX = true หรือ localStorage 'mim.bigmix' = '1'
+  function bigMixOn() {
+    if (root.MIM_BIG_MIX === true) return true;
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem('mim.bigmix') === '1'; } catch (e) { return false; }
+  }
+
   // ความพยายามหนึ่งครั้ง: ส่งตัวอักษรออกทีละตัว แล้วคืนผลตรวจเมื่อจบ (null ถ้าโมเดลไม่พร้อม)
   function* draftAttempt(lexicon, input, seed) {
     const M = root.MimTransformerLM;
@@ -72,7 +78,7 @@
     const stats = { conf: [], swaps: 0 };
     const word = wordTracker(lexicon);
     let out = '';
-    for (const ch of M.sample(String(input).trim() + '\n', { maxChars: DRAFT_MAX, temp: DRAFT_TEMP, rand: rand, word: word, stats: stats })) {
+    for (const ch of M.sample(String(input).trim() + '\n', { maxChars: DRAFT_MAX, temp: DRAFT_TEMP, rand: rand, word: word, stats: stats, mixBig: bigMixOn() })) {
       out += ch;
       const conf = stats.conf.length ? stats.conf[stats.conf.length - 1] : 0;
       yield { text: ch, conf: conf, pct: knownPct(lexicon, out.trim()).pct, swaps: stats.swaps };

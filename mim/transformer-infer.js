@@ -56,6 +56,36 @@
     return M;
   }
 
+  // โมเดลใหญ่ (ไม่บังคับ) โหลดจาก MIM_TRANSFORMER_BIG_WEIGHTS ถ้าไม่มีหรือคำศัพท์ไม่ตรงจะไม่ใช้
+  var bigM = null, bigTried = false, bigOK = null;
+  function bigModel() {
+    if (!bigTried) {
+      bigTried = true;
+      try { bigM = load(root.MIM_TRANSFORMER_BIG_WEIGHTS); } catch (e) { bigM = null; }
+    }
+    return bigM;
+  }
+  function sameVocab(a, b) {
+    if (a.V !== b.V || a.itos.length !== b.itos.length) return false;
+    for (var i = 0; i < a.itos.length; i++) if (a.itos[i] !== b.itos[i]) return false;
+    return true;
+  }
+  // ส่วนผสม p = w*p_ใหญ่ + (1-w)*p_เดิม (เชิงความน่าจะเป็น ตรงกับ research/llm/ensemble.py)
+  // ใช้บริบทเท่าที่โมเดลเดิมใช้ (m.CTX) ให้ตรงกับการวัดใน Python และลดการคำนวณบนมือถือ
+  function mixed(m, hist, w) {
+    var h = hist.slice(-m.CTX);
+    var p = probs(m, h);
+    var b = bigModel();
+    if (!p || !b) return p;
+    if (bigOK === null) bigOK = sameVocab(b, m);
+    if (!bigOK) return p;
+    var q = probs(b, h);
+    if (!q) return p;
+    var out = new Float64Array(p.length);
+    for (var t = 0; t < p.length; t++) out[t] = w * q[t] + (1 - w) * p[t];
+    return out;
+  }
+
   // ดัชนีของอักษรในข้อความ (อักษรที่ไม่รู้จักเป็น <unk> ซึ่งเป็นดัชนี 1)
   function encode(m, text) {
     var out = [], chars = Array.from(text), i;
@@ -172,6 +202,14 @@
     ready: function () { return !!model(); },
     encode: function (text) { var m = model(); return m ? encode(m, text) : null; },
     probs: function (hist) { var m = model(); return m ? probs(m, hist) : null; },
+    // โมเดลใหญ่และส่วนผสม: ใช้เฉพาะเมื่อโหลดได้และคำศัพท์ตรงกันกับโมเดลเดิม
+    bigReady: function () { var m = model(); return !!(m && bigModel() && (bigOK === null ? (bigOK = sameVocab(bigM, m)) : bigOK)); },
+    bigProbs: function (hist) { var b = bigModel(); return b ? probs(b, hist) : null; },
+    mixProbs: function (hist, w) {
+      var m = model();
+      if (!m || !this.bigReady()) return null;
+      return mixed(m, hist, w === undefined ? 0.5 : w);
+    },
     itos: function () { var m = model(); return m ? m.itos : null; },
     vocabSize: function () { var m = model(); return m ? m.V : 0; },
     // สุ่มตัวอักษรถัดไปทีละตัวจากการกระจายของโมเดล หลังข้อความ prompt (ผู้เรียกวนด้วย for...of)
@@ -191,7 +229,7 @@
       var nl = m.stoi.get('\n');
       if (!hist.length) hist = [nl === undefined ? 2 : nl];
       for (var n = 0; n < maxChars; n++) {
-        var p = probs(m, hist);
+        var p = opts.mixBig ? mixed(m, hist, opts.mixW === undefined ? 0.5 : opts.mixW) : probs(m, hist);
         if (!p) return;
         var q = new Float64Array(p.length), z = 0, t, k, top = -1, topP = -1, ch0;
         for (t = 0; t < p.length; t++) {
