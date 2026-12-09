@@ -1,0 +1,65 @@
+name: "บ้านของ Claude: แจ้งเตือนสถานะรีโป"
+
+# อ่านอย่างเดียว: รันตาม PR และ push ไป main เท่านั้น (ไม่มี schedule และไม่มี timer)
+# ผลลัพธ์ลง GITHUB_STEP_SUMMARY และคอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: house-notify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  house:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: เทสต์กฎของบ้าน
+        run: node house/test.js
+
+      - name: รวมสถานะจาก GitHub
+        id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node house/build.js --ci > "$RUNNER_TEMP/house.md"
+          cat "$RUNNER_TEMP/house.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "path=$RUNNER_TEMP/house.md" >> "$GITHUB_OUTPUT"
+
+      - name: คอมเมนต์ PR (อัปเดตอันเดิม ไม่สร้างซ้ำ)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          REPORT: ${{ steps.report.outputs.path }}
+        run: |
+          set -euo pipefail
+          MARK='<!-- house-notify -->'
+          BODY="$RUNNER_TEMP/house-comment.md"
+          { echo "$MARK"; cat "$REPORT"; } > "$BODY"
+          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | head -1 || true)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$BODY" > /dev/null
+          fi

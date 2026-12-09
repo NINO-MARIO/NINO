@@ -6,8 +6,8 @@
  "files": [
   {
    "path": "CHANGES.md",
-   "bytes": 143414,
-   "sha": "79b9061d554d5729"
+   "bytes": 145413,
+   "sha": "19f9228e5073c017"
   },
   {
    "path": "DECISIONS.md",
@@ -140,6 +140,36 @@
    "sha": "25a2217d53f77c7e"
   },
   {
+   "path": "house/README.md",
+   "bytes": 3338,
+   "sha": "09d54c68c751cfcd"
+  },
+  {
+   "path": "house/build.js",
+   "bytes": 9667,
+   "sha": "5877790f33568368"
+  },
+  {
+   "path": "house/inbox.md",
+   "bytes": 412,
+   "sha": "bd87cc73c5f2566f"
+  },
+  {
+   "path": "house/rules.js",
+   "bytes": 6163,
+   "sha": "764dcb1c7867a6a9"
+  },
+  {
+   "path": "house/state.json",
+   "bytes": 4105,
+   "sha": "321b70f5da90027f"
+  },
+  {
+   "path": "house/test.js",
+   "bytes": 12150,
+   "sha": "1155dc6cc485d539"
+  },
+  {
    "path": "index.html",
    "bytes": 45871,
    "sha": "ec2929e547704fe1"
@@ -236,8 +266,8 @@
   },
   {
    "path": "js/console-ui.js",
-   "bytes": 68830,
-   "sha": "b8c909ac0b3d9ee3"
+   "bytes": 73138,
+   "sha": "5d67ded87a64504c"
   },
   {
    "path": "js/context-manager.js",

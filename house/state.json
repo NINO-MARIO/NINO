@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-09T09:34:23.693Z",
+  "mode": "local",
+  "alerts": [
+    {
+      "id": "unpushed",
+      "sev": "med",
+      "title": "สาขา feat/research-bigtf-main ยังไม่ได้ตั้ง upstream",
+      "detail": "ตรวจรีโมตด้วย git ls-remote ก่อนสรุปว่ายังไม่ push"
+    },
+    {
+      "id": "handoff-stale",
+      "sev": "low",
+      "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 3 วัน",
+      "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+    }
+  ],
+  "git": {
+    "branch": "feat/research-bigtf-main",
+    "upstream": null,
+    "ahead": null,
+    "head": {
+      "sha": "9333c91",
+      "date": "2026-12-09T05:29:22+00:00",
+      "subject": "วิจัย: Transformer ขนาดใหญ่ด้วย numpy วัดแล้ว ยังไม่ส่งเข้าแอป"
+    },
+    "recent": [
+      {
+        "sha": "9333c91",
+        "date": "2026-12-09T05:29:22+00:00",
+        "subject": "วิจัย: Transformer ขนาดใหญ่ด้วย numpy วัดแล้ว ยังไม่ส่งเข้าแอป"
+      },
+      {
+        "sha": "9f02ca1",
+        "date": "2026-12-09T03:34:54+00:00",
+        "subject": "มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง (#27)"
+      },
+      {
+        "sha": "e381840",
+        "date": "2026-12-09T03:12:26+00:00",
+        "subject": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด (#25)"
+      },
+      {
+        "sha": "a567294",
+        "date": "2026-12-08T22:48:14+00:00",
+        "subject": "มิ้ม: กล่องคิดสด คำตอบพิมพ์ทีละตัวอักษร โมเดลตัวอักษรร่างคำตอบ และลบแท็บ LLM (#23)"
+      },
+      {
+        "sha": "3d1e1db",
+        "date": "2026-12-08T21:52:12+00:00",
+        "subject": "มิ้ม: อ้างอิงความรู้ ขั้นตอนคิด และโมเดลช่วยเลือกคำตอบ (#22)"
+      }
+    ]
+  },
+  "gh": {
+    "ok": true,
+    "error": null,
+    "repo": "NINO-MARIO/nino",
+    "openPulls": [
+      {
+        "number": 26,
+        "title": "มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง",
+        "createdAt": "2026-12-09T03:34:22Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/26",
+        "draft": false
+      },
+      {
+        "number": 24,
+        "title": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด",
+        "createdAt": "2026-12-08T23:39:29Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/24",
+        "draft": false
+      }
+    ],
+    "mainRuns": [
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "db3f604",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48236499219",
+        "createdAt": "2026-12-09T05:30:15Z"
+      },
+      {
+        "name": "NINO rotate signing password (manual)",
+        "event": "workflow_dispatch",
+        "conclusion": "failure",
+        "status": "completed",
+        "headSha": "3394fd6",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/47655608110",
+        "createdAt": "2026-12-06T13:32:49Z"
+      }
+    ]
+  },
+  "inbox": {
+    "open": [],
+    "done": 0
+  },
+  "context": {
+    "tokens": 319226,
+    "model": "claude-haiku-5-5",
+    "at": "2026-12-09T09:34:23.525Z",
+    "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
+  }
+}

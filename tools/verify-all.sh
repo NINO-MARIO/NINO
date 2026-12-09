@@ -8,6 +8,7 @@ step "web tests" node tools/test/web.test.js
 step "gh branch/PR guard (node)" node tools/test/gh-branch.test.js
 if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || command -v npx >/dev/null 2>&1; then
   step "browser tests" node tools/test/browser.test.js
+  step "บ้านของ Claude: แท็บ บ้าน ในคอนโซล อ่าน state.json อย่างเดียว ไม่เลื่อนแนวนอนที่ 390 px (browser)" node tools/test/house-tab.test.js
   step "outlaw offline (service worker precache, network cut)" node tools/test/outlaw-offline.test.js
   step "Outlaw: เพลงฉากไม่หายเมื่อเฟรมค้าง (browser)" node tools/test/outlaw-audio-stall.test.js
   step "Outlaw: เสียงบนเครื่องช้า CPU 6x (วัดผล, browser)" node tools/test/outlaw-audio-slow.test.js
@@ -68,6 +69,7 @@ step "เลเวลอัปหลังรีบูต: จอรีบูต
 step "ชั้นโค้ดของโมเดลในเครื่อง: ตรวจคำตอบก่อนส่ง (ไวยากรณ์ js, json, รั้วโค้ดปิดครบ, ไม่บอกชื่อโมเดลอื่น)" node tools/test/local-code-guard.test.js
 step "วิจัย: โมเดลตัวอักษรที่เขียนเอง gradient check ควอนไทซ์ การเรียนรู้ (numpy)" python3 -I -B research/llm/test_charlm.py
 step "วิจัย: Transformer ขนาดใหญ่ที่ตั้งค่าได้ gradient check ทุกชนิดพารามิเตอร์ causal จำนวนพารามิเตอร์ การเรียนรู้ (numpy)" python3 -I -B research/llm/test_bigtf.py
+step "บ้านของ Claude: กฎแจ้งเตือน การอ่านคิว transcript และการประกอบสถานะ (node)" node house/test.js
 else
   echo "skip browser tests (no playwright)"
 fi
