@@ -20,27 +20,48 @@
   const Text = NINO.Text;
 
   // ร่างคำตอบจากโมเดลตัวอักษรที่เขียนเอง (ชั้นสุดท้ายก่อนยอมรับว่าไม่รู้)
-  // รับร่างเฉพาะเมื่อยาวพอ และอย่างน้อย 90% ของตัวอักษรอยู่ในคำที่มิ้มรู้จักจริง ไม่เช่นนั้นคืน null
   // ตัวสุ่มเริ่มจากคำถาม จึงคำถามเดิมได้ร่างเดิมเสมอ
-  function draftWithCharModel(lexicon, input) {
-    const M = root.MimTransformerLM;
-    if (!M || typeof M.ready !== 'function' || !M.ready() || typeof M.sample !== 'function' || !lexicon) return null;
-    let seed = 0;
-    for (const ch of String(input)) seed = (Math.imul(seed, 31) + ch.codePointAt(0)) >>> 0;
-    const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    let out = '';
-    for (const ch of M.sample(String(input).trim() + '\n', { maxChars: 80, temp: 0.7, rand: rand })) out += ch;
-    const text = out.trim();
-    if (Array.from(text).length < 10) return null;
+  const DRAFT_MAX = 60, DRAFT_TEMP = 0.7;
+
+  // ตรวจร่าง: ยาวอย่างน้อย 10 ตัวอักษร และอย่างน้อย 90% ของตัวอักษรอยู่ในคำที่มิ้มรู้จัก
+  function checkDraft(lexicon, text) {
+    const len = Array.from(text).length;
     let total = 0, known = 0;
     for (const t of lexicon.segment(text)) {
       const n = Array.from(t.w).length;
       total += n;
       if (t.known) known += n;
     }
-    return total > 0 && known / total >= 0.9 ? text : null;
+    const pct = total > 0 ? Math.round(100 * known / total) : 0;
+    return { len: len, pct: pct, ok: len >= 10 && total > 0 && known / total >= 0.9 };
+  }
+
+  // สุ่มร่างทีละตัวอักษรเป็นตัวสร้าง: ส่งออกทีละตัว (yield) แล้วคืนผลการตรวจเมื่อจบ
+  // ถ้าโมเดลไม่พร้อม จบทันทีโดยคืน null (ไม่ส่งตัวอักษรใด)
+  function* draftStream(lexicon, input) {
+    const M = root.MimTransformerLM;
+    if (!M || typeof M.ready !== 'function' || !M.ready() || typeof M.sample !== 'function' || !lexicon) return null;
+    let seed = 0;
+    for (const ch of String(input)) seed = (Math.imul(seed, 31) + ch.codePointAt(0)) >>> 0;
+    const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    let out = '';
+    for (const ch of M.sample(String(input).trim() + '\n', { maxChars: DRAFT_MAX, temp: DRAFT_TEMP, rand: rand })) {
+      out += ch;
+      yield ch;
+    }
+    const text = out.trim();
+    return Object.assign({ text: text }, checkDraft(lexicon, text));
+  }
+
+  // เวอร์ชันไม่สตรีม (ใช้ในเทสต์): คืนร่างเมื่อผ่านการตรวจ ไม่เช่นนั้นคืน null
+  function draftWithCharModel(lexicon, input) {
+    const g = draftStream(lexicon, input);
+    let r = g.next();
+    while (!r.done) r = g.next();
+    return r.value && r.value.ok ? r.value.text : null;
   }
   NINO.draftWithCharModel = draftWithCharModel; // เปิดให้เทสต์ตรวจเกณฑ์ตรงๆ
+  NINO.draftStream = draftStream;
 
   // ambiguousMargin: ถ้าผู้สมัครอันดับหนึ่งชนะอันดับสองไม่ถึงค่านี้ ถือว่ากำกวม ไม่ตอบจากการกระตุ้นความหมาย
 // RARE_DF: คำที่อยู่ในความรู้ไม่เกินค่านี้ถือว่าเฉพาะเจาะจง (ใช้กับเส้นทางความหมาย)
@@ -644,11 +665,16 @@ const ALT_ANSWER_CHARS = 60;
         return { kind: 'fallback', text: 'ฉันยังไม่แน่ใจว่าคุณหมายถึงเรื่องไหนค่ะ ลองเลือกข้อที่ใกล้เคียงที่สุด หรือถามให้ชัดขึ้นได้ไหมคะ\n' + altLines(choices), meta: 'เส้นทางเลือก', alts: choices.map(x => x.entry) };
       }
       // ไม่มีความรู้ที่ตรงและไม่มีเรื่องใกล้เคียงที่ตอบได้: โมเดลตัวอักษรเขียนร่างคำตอบ (ผ่านเกณฑ์คำที่รู้จักเท่านั้น)
-      const drafted = draftWithCharModel(this.lexicon, input);
-      if (drafted) {
-        yield step('generate', 'โมเดลตัวอักษรเขียนร่างคำตอบ ' + Array.from(drafted).length + ' ตัวอักษร และตรวจแล้วว่าคำส่วนใหญ่รู้จัก');
-        return { kind: 'generated', text: drafted, meta: 'โมเดลตัวอักษรของมิ้ม (ทดลอง) เขียนเอง ไม่ใช่ความรู้ที่สอนไว้' };
+      // ตัวอักษรที่โมเดลสุ่มออกมาส่งเป็น token ทีละตัวระหว่างคิด (ไม่เข้ารอยทางการคิด)
+      const dg = draftStream(this.lexicon, input);
+      let dr = dg.next();
+      while (!dr.done) { yield { kind: 'token', text: dr.value }; dr = dg.next(); }
+      const draft = dr.value;
+      if (draft && draft.ok) {
+        yield step('generate', 'โมเดลตัวอักษรเขียนร่าง ' + draft.len + ' ตัวอักษร คำที่รู้จัก ' + draft.pct + '%');
+        return { kind: 'generated', text: draft.text, meta: 'โมเดลตัวอักษรของมิ้ม (ทดลอง) เขียนเอง ไม่ใช่ความรู้ที่สอนไว้' };
       }
+      if (draft) yield step('check', 'ร่าง ' + draft.len + ' ตัวอักษร คำที่รู้จักแค่ ' + draft.pct + '% จึงไม่ใช้');
       yield step('decide', unknown.length ? 'ยังไม่มีความรู้เรื่องนี้ จึงขอให้สอน' : 'ยังไม่มีเส้นทางความหมายที่พอจะตอบได้');
       return { kind: 'fallback', text: pickOne(NINO.FALLBACKS), meta: '' };
     }

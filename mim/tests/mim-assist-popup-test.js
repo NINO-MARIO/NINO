@@ -78,7 +78,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(200);
   await P.fill('#mim-input', 'ซองแซงแฟงห่าง ตรวจสอบไม่ได้');
   await P.click('#mim-send');
-  await sleep(600);
+  // รอให้คำตอบจบ (กล่องกำลังคิดถูกแทนด้วยคำตอบ) แทนการรอเวลาตายตัว
+  await P.waitForFunction(() => !document.querySelector('#mim-msgs .mim-live'), null, { timeout: 5000 });
+  await sleep(200);
   const logInfo = await P.evaluate(() => {
     const bubbles = document.querySelectorAll('#mim-msgs .mim-bub-nino');
     const last = bubbles[bubbles.length - 1];

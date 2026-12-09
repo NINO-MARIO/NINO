@@ -436,3 +436,25 @@
   .mim-live-dot { animation: none; }
   .mim-live-steps li { animation: none; }
 }
+.mim-live-stop {
+  margin-left: auto;
+  background: transparent;
+  color: var(--n-mute, #A79BB3);
+  border: 1px solid var(--n-line, #3A3145);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.mim-live-stop:hover { color: #F26D78; border-color: #F26D78; }
+.mim-live-stop:disabled { opacity: 0.5; cursor: default; }
+.mim-live-stop:focus-visible { outline: 2px solid #5EEAD4; outline-offset: 2px; }
+.mim-live-draft {
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: var(--n-mute, #A79BB3);
+  font-style: italic;
+  opacity: 0.85;
+}
+.mim-live-draft-label { font-style: normal; font-size: 11px; }
