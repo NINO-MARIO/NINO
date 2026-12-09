@@ -33,6 +33,7 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 4. ก่อน gh_commit ที่แตะไฟล์ [ล็อก] หรือแก้เกิน 3 ไฟล์ → skill_read scrutinize แล้วไล่ gh_diff · อาการทำซ้ำไม่ได้หรือแก้แล้วอาการเดิมยังอยู่ → skill_read debug-mantra
 5. commit ไฟล์รันไทม์ → รอผู้ใช้รีโหลดยืนยันก่อนแก้ซ้ำ
 6. ก่อนหมดเวลา/เงิน/บริบทตึง: commit ที่ผ่านตรวจ + journal_note → done · จบงานให้จด skill_note ที่เล่มที่ใช้
+7. จบงานทุกครั้ง: `node house/build.js --write` แล้ว commit house/state.json ไปพร้อมงาน เพื่อให้แท็บบ้านของ Claude แสดงภาพล่าสุด (ภาพที่เก่าเกินหนึ่งวันแท็บจะเตือน)
 
 ## โหมด Roleplay เขียนรีโปได้
 - เครื่องมือที่อนุญาตอยู่ที่ rpAllowed ใน js/modes-session.js และ RP_OK ใน nino-agent.js ([ล็อก]) · แฟ้มใหม่ = gh_mkdir (Git ไม่เก็บแฟ้มว่าง)

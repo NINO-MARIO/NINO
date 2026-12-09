@@ -8,7 +8,7 @@
 ## เริ่มงานทุกครั้ง (3 คำสั่ง)
 1. `bash tools/verify-all.sh` ต้องเขียวทั้งหมดก่อนแตะอะไร (static gate + web test + browser test + ตรวจเอกสาร/แมนิเฟสต์/แพ็ก)
 2. อ่าน NOW.md (แผนที่ไฟล์ ด่าน เครื่องมือ) · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
-3. จบงาน: `node tools/make-now.js && python3 tools/make-manifests.py && python3 tools/make-packs.py` แล้วรัน verify-all อีกรอบ
+3. จบงาน: `node tools/make-now.js && python3 tools/make-manifests.py && python3 tools/make-packs.py && node house/build.js --write` แล้วรัน verify-all อีกรอบ (ขั้น `house/build.js --write` อัปเดตภาพบ้านของ Claude ใน house/state.json)
 
 ## กฎที่ห้ามหลุด
 - **กฎถาวร (ผู้ใช้สั่งไว้ 2026-11-18): ทุกครั้งที่อัปเดตอะไรในแอป ให้เช็คสองจุดนี้ด้วยเสมอ**
