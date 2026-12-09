@@ -35,7 +35,9 @@ LAYERS = 2
 FF = 96
 MIX_A = 0.4     # น้ำหนักของ Transformer ในส่วนผสม
 MIX_TH = 0.1    # เกณฑ์เริ่มต้นของแถบคำแนะนำ (ตรงกับ 58-suggest.js)
-OUT_FLOAT = os.path.join(HERE, 'out', 'transformer_float.npz')
+# ผลการเทรนอยู่นอกต้นไม้ของรีโป (check.js ตรวจทุกไฟล์ในต้นไม้) ตั้งค่าได้ด้วย NINO_RESEARCH_OUT
+OUT_DIR = os.environ.get('NINO_RESEARCH_OUT') or os.path.join(os.path.expanduser('~'), '.cache', 'nino-research', 'llm')
+OUT_FLOAT = os.path.join(OUT_DIR, 'transformer_float.npz')
 OUT_WEIGHTS = os.path.join(ROOT, 'mim', 'transformer-weights.js')
 FIXTURE = os.path.join(ROOT, 'mim', 'tests', 'fixtures', 'transformer-expected.json')
 
@@ -193,8 +195,8 @@ def experiment(args):
     print('untrained val %.3f bits/char' % eval_bits(model, va_chunks))
     train(model, tr_ids, args.steps, batch=args.batch, lr=args.lr, seed=args.seed)
     print('trained val %.3f bits/char (float)' % eval_bits(model, va_chunks))
-    os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
-    np.savez(os.path.join(HERE, 'out', 'transformer_float.npz'), **{k: t.data for k, t in model.p.items()})
+    os.makedirs(OUT_DIR, exist_ok=True)
+    np.savez(OUT_FLOAT, **{k: t.data for k, t in model.p.items()})
     return 0
 
 
