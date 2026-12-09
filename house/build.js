@@ -1,10 +1,17 @@
 #!/usr/bin/env node
-/* บ้านของ Claude: รวบรวมสถานะจริงแล้วประเมินด้วยกฎใน rules.js
-   node house/build.js            สรุปในเครื่อง (git + GitHub + คิว + บริบทเซสชัน)
-   node house/build.js --write    เขียน house/state.json (ภาพรวมที่แท็บ "บ้าน" อ่าน) แล้วค่อย commit เอง
-   node house/build.js --ci       โหมด CI: ใช้ GitHub อย่างเดียว พิมพ์ markdown สำหรับคอมเมนต์ PR
-   ไม่มีตัวตั้งเวลา ไม่มี keep-alive และไม่ยิง API ถี่ ทุกการรันเกิดจากคำสั่งหรือเหตุการณ์ CI เท่านั้น
-   อ่านอย่างเดียว: ไม่แก้ git, ไม่เขียน GitHub, ไม่อ่านเนื้อหาข้อความของ transcript */
+/* บ้านของ Claude: รวบรวมสถานะจริงจากหลายช่องทาง แล้วประเมินด้วยกฎใน rules.js
+   ช่องทาง (ใช้ทุกช่องที่ทำได้ในที่นั้น และบันทึกว่าข้อมูลมาจากช่องไหนไว้ใน state.sources):
+     1. git (ในเครื่อง)              สาขา, ahead, วันที่ commit, HANDOFF.md, เลข PR จากชื่อ commit "(#N)"
+     2. git ls-remote (โปรโตคอล git) สาขามีบนรีโมตหรือไม่, เลข PR ทั้งหมดจาก refs/pull/<N>/head
+     3. gh CLI (GraphQL)             gh pr list, gh run list
+     4. gh CLI (REST)                gh api repos/.../pulls, .../actions/runs  (ใช้เมื่อ 3 ใช้ไม่ได้ เช่นเซสชัน Claude Code)
+     5. ตัวเชื่อม GitHub ของ Claude   house/connector.json ที่ Claude เขียนตอน --write (ใช้เมื่อ 3 และ 4 ใช้ไม่ได้)
+   ลำดับความสำคัญของ GitHub: gh GraphQL > gh REST > connector.json > ไม่มี
+   คำสั่ง:
+     node house/build.js            สรุปในเครื่อง
+     node house/build.js --write    เขียน house/state.json (ภาพที่แท็บ "บ้าน" อ่าน)
+     node house/build.js --ci       โหมด CI: พิมพ์ markdown สำหรับ Job Summary และคอมเมนต์ PR
+   ไม่มีตัวตั้งเวลา ไม่มี keep-alive ไม่เขียนอะไรบน GitHub (ยกเว้นเวิร์กโฟลว์ที่คอมเมนต์ PR) */
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -14,12 +21,21 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const rules = require('./rules.js');
 
-// ---------- git ----------
+// ---------- คำสั่งภายนอก ----------
+function run(cmd, args, timeout) {
+  try {
+    return { ok: true, out: execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeout || 30000 }) };
+  } catch (e) {
+    const msg = String((e.stderr && e.stderr.toString()) || e.message || 'ไม่ทราบสาเหตุ').split('\n').find(l => l.trim()) || 'ไม่ทราบสาเหตุ';
+    return { ok: false, error: msg.slice(0, 200) };
+  }
+}
 function git(args) {
-  try { return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
-  catch (e) { return null; }
+  const r = run('git', args, 15000);
+  return r.ok ? r.out.trim() : null;
 }
 
+// ---------- 1. git ในเครื่อง ----------
 function collectGit() {
   const sha = git(['rev-parse', 'HEAD']);
   if (!sha) return null;
@@ -33,14 +49,45 @@ function collectGit() {
     return { sha: h, date: d, subject: s };
   });
   const handoffCommit = git(['log', '-1', '--format=%cI', '--', 'HANDOFF.md']);
+  const subjects = (git(['log', '-n', '2000', '--format=%s']) || '').split('\n');
+  const merged = [];
+  subjects.forEach(s => { const m = /\(#(\d+)\)\s*$/.exec(s); if (m) merged.push(Number(m[1])); });
   return {
     branch, upstream: upstream || null, ahead: Number.isFinite(ahead) ? ahead : null,
-    head: { sha: sha.slice(0, 7), date: headDate, subject }, recent,
+    head: { sha: sha.slice(0, 7), fullSha: sha, date: headDate, subject }, recent,
     handoffLastCommit: handoffCommit || null,
+    mergedPrNumbers: Array.from(new Set(merged)),
   };
 }
 
-// ---------- GitHub (REST เท่านั้น: GraphQL ถูกบล็อกในเซสชัน Claude Code) ----------
+// ---------- 2. git ls-remote ----------
+function parsePullRefs(text) {
+  return Array.from(new Set(String(text || '').split('\n').map(l => {
+    const m = /refs\/pull\/(\d+)\/head\s*$/.exec(l);
+    return m ? Number(m[1]) : null;
+  }).filter(n => n !== null))).sort((a, b) => a - b);
+}
+function parseRemoteBranch(text, branch) {
+  const want = 'refs/heads/' + branch;
+  for (const l of String(text || '').split('\n')) {
+    const parts = l.split(/\s+/);
+    if (parts.length >= 2 && parts[1] === want) return parts[0];
+  }
+  return null;
+}
+function collectRemote(branch) {
+  const pulls = run('git', ['ls-remote', 'origin', 'refs/pull/*/head'], 30000);
+  const heads = run('git', ['ls-remote', 'origin', 'refs/heads/' + branch], 30000);
+  if (!pulls.ok && !heads.ok) return { status: 'unavailable', error: heads.error, pullRefs: [], branchSha: null, branchOnRemote: null };
+  return {
+    status: 'ok', error: null,
+    pullRefs: pulls.ok ? parsePullRefs(pulls.out) : [],
+    branchSha: heads.ok ? parseRemoteBranch(heads.out, branch) : null,
+    branchOnRemote: heads.ok ? parseRemoteBranch(heads.out, branch) !== null : null,
+  };
+}
+
+// ---------- 3-4. gh (GraphQL ก่อน แล้ว REST) ----------
 function repoSlug() {
   if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
   const url = git(['remote', 'get-url', 'origin']) || '';
@@ -48,29 +95,52 @@ function repoSlug() {
   return m ? m[1] : null;
 }
 
-function ghApi(endpoint) {
-  try {
-    const out = execFileSync('gh', ['api', endpoint], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 });
-    return { ok: true, data: JSON.parse(out) };
-  } catch (e) {
-    const msg = String((e.stderr && e.stderr.toString()) || e.message || 'ไม่ทราบสาเหตุ').split('\n')[0];
-    return { ok: false, error: msg };
-  }
+function ghPullsGraphql() {
+  const r = run('gh', ['pr', 'list', '--state', 'open', '--limit', '30', '--json', 'number,title,createdAt,url,isDraft']);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, data: JSON.parse(r.out).map(p => ({ number: p.number, title: p.title, createdAt: p.createdAt, url: p.url, draft: !!p.isDraft })) };
+}
+function ghPullsRest(slug) {
+  const r = run('gh', ['api', 'repos/' + slug + '/pulls?state=open&per_page=30']);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, data: JSON.parse(r.out).map(p => ({ number: p.number, title: p.title, createdAt: p.created_at, url: p.html_url, draft: !!p.draft })) };
+}
+function ghRunsGraphql() {
+  const r = run('gh', ['run', 'list', '--branch', 'main', '--limit', '30', '--json', 'name,event,conclusion,status,headSha,createdAt,url']);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, data: JSON.parse(r.out).map(x => ({ name: x.name, event: x.event, conclusion: x.conclusion, status: x.status, headSha: (x.headSha || '').slice(0, 7), url: x.url, createdAt: x.createdAt })) };
+}
+function ghRunsRest(slug) {
+  const r = run('gh', ['api', 'repos/' + slug + '/actions/runs?branch=main&per_page=30']);
+  if (!r.ok) return { ok: false, error: r.error };
+  return { ok: true, data: (JSON.parse(r.out).workflow_runs || []).map(x => ({ name: x.name, event: x.event, conclusion: x.conclusion, status: x.status, headSha: (x.head_sha || '').slice(0, 7), url: x.html_url, createdAt: x.created_at })) };
 }
 
-function collectGh() {
+// ---------- 5. ตัวเชื่อม GitHub ของ Claude (house/connector.json) ----------
+function readConnector() {
+  const file = path.join(__dirname, 'connector.json');
+  if (!fs.existsSync(file)) return null;
+  try {
+    const c = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return { takenAt: c.takenAt || null, repo: c.repo || null, openPulls: Array.isArray(c.openPulls) ? c.openPulls : [], mainRuns: Array.isArray(c.mainRuns) ? c.mainRuns : [] };
+  } catch (e) { return null; }
+}
+
+function collectGithub(allowLive) {
   const slug = repoSlug();
-  if (!slug) return { ok: false, error: 'หาชื่อรีโป GitHub ไม่พบ', openPulls: [], mainRuns: [] };
-  const pulls = ghApi('repos/' + slug + '/pulls?state=open&per_page=30');
-  const runs = ghApi('repos/' + slug + '/actions/runs?branch=main&per_page=30');
-  if (!pulls.ok || !runs.ok) {
-    return { ok: false, error: pulls.error || runs.error, openPulls: [], mainRuns: [] };
+  if (allowLive) {
+    const pullsG = ghPullsGraphql();
+    const runsG = ghRunsGraphql();
+    if (pullsG.ok && runsG.ok) return { ok: true, channel: 'gh-graphql', repo: slug, openPulls: pullsG.data, mainRuns: runsG.data, error: null };
+    if (slug) {
+      const pullsR = ghPullsRest(slug);
+      const runsR = ghRunsRest(slug);
+      if (pullsR.ok && runsR.ok) return { ok: true, channel: 'gh-rest', repo: slug, openPulls: pullsR.data, mainRuns: runsR.data, error: null };
+    }
   }
-  const openPulls = pulls.data.map(p => ({ number: p.number, title: p.title, createdAt: p.created_at, url: p.html_url, draft: !!p.draft }));
-  const mainRuns = (runs.data.workflow_runs || []).map(r => ({
-    name: r.name, event: r.event, conclusion: r.conclusion, status: r.status, headSha: (r.head_sha || '').slice(0, 7), url: r.html_url, createdAt: r.created_at,
-  }));
-  return { ok: true, repo: slug, openPulls, mainRuns };
+  const c = readConnector();
+  if (c) return { ok: true, channel: 'connector', repo: c.repo || slug, openPulls: c.openPulls, mainRuns: c.mainRuns, takenAt: c.takenAt, error: null };
+  return { ok: false, channel: 'none', repo: slug, openPulls: [], mainRuns: [], error: 'gh ใช้ไม่ได้ในที่นี้และไม่มี house/connector.json' };
 }
 
 // ---------- คิวจากผู้ใช้ (house/inbox.md) ----------
@@ -83,14 +153,13 @@ function parseInbox(text) {
   });
   return { open, done: done.length };
 }
-
 function collectInbox() {
   const file = path.join(__dirname, 'inbox.md');
   if (!fs.existsSync(file)) return null;
   return parseInbox(fs.readFileSync(file, 'utf8'));
 }
 
-// ---------- บริบทเซสชัน: อ่านเฉพาะตัวเลขการใช้โทเค็นจาก transcript ของ Claude Code ----------
+// ---------- บริบทเซสชัน: เฉพาะตัวเลขการใช้โทเค็นจาก transcript (ไม่อ่านเนื้อข้อความ) ----------
 function newestTranscript(dir) {
   let best = null;
   let projects = [];
@@ -107,8 +176,7 @@ function newestTranscript(dir) {
   }
   return best ? best.file : null;
 }
-
-// ดึงการใช้โทเค็นของการเรียกโมเดลล่าสุด: ขนาด prompt = input + cache สร้าง + cache อ่าน
+// ขนาด prompt ของการเรียกโมเดลล่าสุด = input + cache สร้าง + cache อ่าน
 function contextFromTranscript(file) {
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -123,7 +191,6 @@ function contextFromTranscript(file) {
   }
   return null;
 }
-
 function collectContext() {
   const dir = process.env.NINO_TRANSCRIPT_DIR || path.join(os.homedir(), '.claude', 'projects');
   const file = newestTranscript(dir);
@@ -131,34 +198,26 @@ function collectContext() {
   try { return contextFromTranscript(file); } catch (e) { return null; }
 }
 
-// ---------- ประกอบสถานะ ----------
+// ---------- ประกอบข้อมูลและสถานะ ----------
 function collectFacts(mode) {
   const now = new Date().toISOString();
-  if (mode === 'ci') {
-    const gh = collectGh();
-    const g = collectGit();
-    return { now: now, mode: 'ci', git: g ? Object.assign({}, g, { upstream: null, ahead: null }) : null,
-      handoff: g ? { lastCommitDate: g.handoffLastCommit } : null, gh: gh, inbox: null, context: null };
-  }
+  const isCi = mode === 'ci';
   const g = collectGit();
-  return {
-    now: now, mode: 'local', git: g,
-    handoff: g ? { lastCommitDate: g.handoffLastCommit } : null,
-    gh: collectGh(), inbox: collectInbox(), context: collectContext(),
+  const remote = g ? collectRemote(g.branch) : null;
+  const gh = collectGithub(process.env.NINO_HOUSE_OFFLINE !== '1');
+  const sources = {
+    git: g ? 'local' : 'none',
+    lsRemote: remote ? remote.status : 'skipped',
+    github: gh.channel,
   };
-}
-
-function buildState(facts) {
-  const alerts = rules.evaluate(facts);
+  if (g) g.remote = remote;
   return {
-    generatedAt: facts.now,
-    mode: facts.mode,
-    alerts: alerts,
-    git: facts.git ? { branch: facts.git.branch, upstream: facts.git.upstream, ahead: facts.git.ahead, head: facts.git.head, recent: facts.git.recent } : null,
-    gh: facts.gh ? { ok: facts.gh.ok, error: facts.gh.error || null, repo: facts.gh.repo || null,
-      openPulls: facts.gh.openPulls, mainRuns: latestPerWorkflow(facts.gh.mainRuns) } : null,
-    inbox: facts.inbox,
-    context: facts.context,
+    now: now, mode: isCi ? 'ci' : 'local',
+    git: isCi && g ? Object.assign({}, g, { upstream: null, ahead: null }) : g,
+    handoff: g ? { lastCommitDate: g.handoffLastCommit } : null,
+    gh: gh, sources: sources,
+    inbox: isCi ? null : collectInbox(),
+    context: isCi ? null : collectContext(),
   };
 }
 
@@ -168,10 +227,29 @@ function latestPerWorkflow(runs) {
   return Object.keys(latest).map(k => latest[k]);
 }
 
+function buildState(facts) {
+  const alerts = rules.evaluate(facts);
+  return {
+    generatedAt: facts.now,
+    mode: facts.mode,
+    sources: facts.sources || null,
+    alerts: alerts,
+    git: facts.git ? {
+      branch: facts.git.branch, upstream: facts.git.upstream, ahead: facts.git.ahead, head: facts.git.head, recent: facts.git.recent,
+      remote: facts.git.remote ? { status: facts.git.remote.status, branchOnRemote: facts.git.remote.branchOnRemote, pullRefs: facts.git.remote.pullRefs.length, mergedPrs: (facts.git.mergedPrNumbers || []).length } : null,
+    } : null,
+    gh: facts.gh ? { ok: facts.gh.ok, channel: facts.gh.channel, error: facts.gh.error || null, repo: facts.gh.repo || null,
+      takenAt: facts.gh.takenAt || null, openPulls: facts.gh.openPulls, mainRuns: latestPerWorkflow(facts.gh.mainRuns) } : null,
+    inbox: facts.inbox,
+    context: facts.context,
+  };
+}
+
 // ---------- ผลลัพธ์ที่มนุษย์อ่าน ----------
 const SEV_LABEL = { high: 'สูง', med: 'กลาง', low: 'ต่ำ', info: 'ข้อมูล' };
 function markdown(state) {
   const lines = ['### บ้านของ Claude: สถานะรีโป'];
+  if (state.sources) lines.push('_แหล่งข้อมูล: git ' + state.sources.git + ' · ls-remote ' + state.sources.lsRemote + ' · GitHub ' + state.sources.github + '_');
   if (!state.alerts.length) lines.push('ไม่มีการแจ้งเตือน');
   state.alerts.forEach(a => lines.push('- **[' + SEV_LABEL[a.sev] + '] ' + a.title + '**' + (a.detail ? ' ' + a.detail : '')));
   return lines.join('\n');
@@ -180,17 +258,22 @@ function markdown(state) {
 function main(argv) {
   const ci = argv.indexOf('--ci') >= 0;
   const write = argv.indexOf('--write') >= 0;
+  if (ci && write) { console.error('--write ใช้ได้เฉพาะโหมดในเครื่อง'); return 2; }
   const state = buildState(collectFacts(ci ? 'ci' : 'local'));
   if (write) {
-    if (ci) { console.error('--write ใช้ได้เฉพาะโหมดในเครื่อง'); return 2; }
     fs.writeFileSync(path.join(__dirname, 'state.json'), JSON.stringify(state, null, 2) + '\n', 'utf8');
-    console.log('เขียน house/state.json แล้ว (' + state.alerts.length + ' การแจ้งเตือน)');
+    console.log('เขียน house/state.json แล้ว (' + state.alerts.length + ' การแจ้งเตือน, GitHub ผ่าน ' + state.sources.github + ')');
+  } else if (ci) {
+    console.log(markdown(state));
+  } else {
+    console.log(markdown(state));
   }
-  if (ci) console.log(markdown(state));
-  else if (!write) console.log(markdown(state) + '\n\n' + JSON.stringify({ branch: state.git && state.git.branch, ahead: state.git && state.git.ahead, openPulls: state.gh && state.gh.openPulls.length, context: state.context }, null, 2));
   return 0;
 }
 
-module.exports = { parseInbox, contextFromTranscript, newestTranscript, buildState, markdown, collectFacts };
+module.exports = {
+  parseInbox, contextFromTranscript, newestTranscript, parsePullRefs, parseRemoteBranch,
+  buildState, markdown, collectFacts, readConnector, collectGithub,
+};
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

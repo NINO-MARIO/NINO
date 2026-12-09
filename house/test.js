@@ -198,5 +198,73 @@ check('markdown: ไม่มีการแจ้งเตือนแสดง
   assert.ok(build.markdown({ alerts: [] }).indexOf('ไม่มีการแจ้งเตือน') >= 0);
 });
 
+// ---------- git ls-remote ----------
+check('parsePullRefs: ดึงเลข PR จาก refs/pull/<N>/head เรียงและไม่ซ้ำ', () => {
+  const t = 'aaa\trefs/pull/12/head\nbbb\trefs/pull/3/head\nccc\trefs/pull/12/head\nddd\trefs/heads/main\n';
+  assert.deepStrictEqual(build.parsePullRefs(t), [3, 12]);
+});
+check('parsePullRefs: ข้อความว่างคืนรายการว่าง', () => {
+  assert.deepStrictEqual(build.parsePullRefs(''), []);
+});
+check('parseRemoteBranch: หา sha ของสาขาที่ตรงชื่อเท่านั้น', () => {
+  const t = 'f00ba7\trefs/heads/feat/x\n1234567\trefs/heads/feat/x-long\n';
+  assert.strictEqual(build.parseRemoteBranch(t, 'feat/x'), 'f00ba7');
+  assert.strictEqual(build.parseRemoteBranch(t, 'feat'), null);
+});
+
+// ---------- กฎ push ที่ใช้ ls-remote ----------
+const remoteOk = over => Object.assign({ status: 'ok', branchOnRemote: true, pullRefs: [], branchSha: 'x' }, over || {});
+check('unpushed: ls-remote ยืนยันว่าไม่มีบนรีโมต = กลาง', () => {
+  const a = rules.evaluate(facts({ git: gitOk({ upstream: null, ahead: null, remote: remoteOk({ branchOnRemote: false }) }) }));
+  assert.deepStrictEqual(ids(a), ['unpushed']);
+  assert.strictEqual(a[0].sev, 'med');
+  assert.ok(a[0].title.indexOf('ยังไม่มีบนรีโมต') >= 0);
+});
+check('unpushed: มีบนรีโมตแล้วแค่ยังไม่ตั้ง upstream = ต่ำ (ไม่เตือนว่าไม่ push)', () => {
+  const a = rules.evaluate(facts({ git: gitOk({ upstream: null, ahead: null, remote: remoteOk() }) }));
+  assert.deepStrictEqual(ids(a), ['unpushed']);
+  assert.strictEqual(a[0].sev, 'low');
+  assert.ok(a[0].title.indexOf('มีบนรีโมตแล้ว') >= 0);
+});
+check('unpushed: ls-remote ใช้ไม่ได้ ตกกลับไปข้อความเดิม', () => {
+  const a = rules.evaluate(facts({ git: gitOk({ upstream: null, ahead: null, remote: { status: 'unavailable', branchOnRemote: null } }) }));
+  assert.strictEqual(a[0].sev, 'med');
+  assert.ok(a[0].title.indexOf('ตั้ง upstream') >= 0);
+});
+
+// ---------- กฎ connector-stale ----------
+check('connector-stale: ข้อมูลจากตัวเชื่อมเก่าเกินหนึ่งวันแจ้ง ข้อมูล', () => {
+  const a = rules.evaluate(facts({ gh: { ok: true, channel: 'connector', takenAt: daysAgo(2), openPulls: [], mainRuns: [] } }));
+  assert.deepStrictEqual(ids(a), ['connector-stale']);
+  assert.strictEqual(a[0].sev, 'info');
+});
+check('connector-stale: ข้อมูลสดจาก gh ไม่แจ้ง', () => {
+  const a = rules.evaluate(facts({ gh: { ok: true, channel: 'gh-rest', openPulls: [], mainRuns: [] } }));
+  assert.deepStrictEqual(ids(a), []);
+});
+check('connector-stale: ตัวเชื่อมสดภายในหนึ่งวันไม่แจ้ง', () => {
+  const a = rules.evaluate(facts({ gh: { ok: true, channel: 'connector', takenAt: daysAgo(0), openPulls: [], mainRuns: [] } }));
+  assert.deepStrictEqual(ids(a), []);
+});
+
+// ---------- ตัวเชื่อมและการประกอบแหล่งข้อมูล ----------
+check('readConnector: ไม่มีไฟล์คืน null (ไม่พัง)', () => {
+  const c = build.readConnector();
+  assert.ok(c === null || (Array.isArray(c.openPulls) && Array.isArray(c.mainRuns)));
+});
+check('markdown: แสดงแหล่งข้อมูลเมื่อมี sources', () => {
+  const md = build.markdown({ sources: { git: 'local', lsRemote: 'ok', github: 'gh-rest' }, alerts: [] });
+  assert.ok(md.indexOf('GitHub gh-rest') >= 0);
+  assert.ok(md.indexOf('ไม่มีการแจ้งเตือน') >= 0);
+});
+
+check('collectGithub ปิด gh (offline): ใช้ตัวเชื่อม connector.json เป็นทางสำรอง', () => {
+  const g = build.collectGithub(false);
+  assert.strictEqual(g.channel, 'connector');
+  assert.strictEqual(g.ok, true);
+  assert.ok(g.takenAt, 'ต้องมีเวลาที่ป้อนข้อมูล');
+  assert.ok(Array.isArray(g.openPulls));
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('PASS ' + passed + ' checks');

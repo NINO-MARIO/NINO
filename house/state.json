@@ -1,34 +1,45 @@
 {
-  "generatedAt": "2026-12-09T09:34:23.693Z",
+  "generatedAt": "2026-12-09T10:08:00.105Z",
   "mode": "local",
+  "sources": {
+    "git": "local",
+    "lsRemote": "ok",
+    "github": "gh-rest"
+  },
   "alerts": [
-    {
-      "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/research-bigtf-main ยังไม่ได้ตั้ง upstream",
-      "detail": "ตรวจรีโมตด้วย git ls-remote ก่อนสรุปว่ายังไม่ push"
-    },
     {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 3 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+    },
+    {
+      "id": "unpushed",
+      "sev": "low",
+      "title": "สาขา feat/house-claude มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/research-bigtf-main",
+    "branch": "feat/house-claude",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "9333c91",
-      "date": "2026-12-09T05:29:22+00:00",
-      "subject": "วิจัย: Transformer ขนาดใหญ่ด้วย numpy วัดแล้ว ยังไม่ส่งเข้าแอป"
+      "sha": "bae8b86",
+      "fullSha": "bae8b860b3220dfa5405a02bbeccf3d8725a0c4e",
+      "date": "2026-12-09T09:55:54+00:00",
+      "subject": "บ้านของ Claude: หน้าจอและการแจ้งเตือนสถานะรีโป (อ่านอย่างเดียว)"
     },
     "recent": [
       {
-        "sha": "9333c91",
-        "date": "2026-12-09T05:29:22+00:00",
-        "subject": "วิจัย: Transformer ขนาดใหญ่ด้วย numpy วัดแล้ว ยังไม่ส่งเข้าแอป"
+        "sha": "bae8b86",
+        "date": "2026-12-09T09:55:54+00:00",
+        "subject": "บ้านของ Claude: หน้าจอและการแจ้งเตือนสถานะรีโป (อ่านอย่างเดียว)"
+      },
+      {
+        "sha": "db3f604",
+        "date": "2026-12-09T05:30:12+00:00",
+        "subject": "วิจัย: Transformer ขนาดใหญ่ด้วย numpy วัดแล้ว ยังไม่ส่งเข้าแอป (#29)"
       },
       {
         "sha": "9f02ca1",
@@ -44,18 +55,21 @@
         "sha": "a567294",
         "date": "2026-12-08T22:48:14+00:00",
         "subject": "มิ้ม: กล่องคิดสด คำตอบพิมพ์ทีละตัวอักษร โมเดลตัวอักษรร่างคำตอบ และลบแท็บ LLM (#23)"
-      },
-      {
-        "sha": "3d1e1db",
-        "date": "2026-12-08T21:52:12+00:00",
-        "subject": "มิ้ม: อ้างอิงความรู้ ขั้นตอนคิด และโมเดลช่วยเลือกคำตอบ (#22)"
       }
-    ]
+    ],
+    "remote": {
+      "status": "ok",
+      "branchOnRemote": true,
+      "pullRefs": 30,
+      "mergedPrs": 26
+    }
   },
   "gh": {
     "ok": true,
+    "channel": "gh-rest",
     "error": null,
     "repo": "NINO-MARIO/nino",
+    "takenAt": null,
     "openPulls": [
       {
         "number": 26,
@@ -78,9 +92,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "db3f604",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48236499219",
-        "createdAt": "2026-12-09T05:30:15Z"
+        "headSha": "fa82246",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48276448272",
+        "createdAt": "2026-12-09T09:59:34Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "fa82246",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48276448458",
+        "createdAt": "2026-12-09T09:59:34Z"
       },
       {
         "name": "NINO rotate signing password (manual)",
@@ -98,9 +121,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 319226,
+    "tokens": 382146,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-09T09:34:23.525Z",
+    "at": "2026-12-09T10:07:57.712Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

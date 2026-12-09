@@ -362,6 +362,7 @@
     var stale = !(ageDays <= 1);
     wrap.appendChild(card('ภาพรวม', [h('div', { text: 'อัปเดตล่าสุด ' + when(s.generatedAt) }),
       stale ? h('div', { text: 'ภาพนี้เก่าเกินหนึ่งวัน รัน node house/build.js --write แล้ว commit ใหม่', style: 'color:#F5C451' }) : null]));
+    if (s.sources) wrap.appendChild(card('แหล่งข้อมูล', [h('div', { text: 'git: ' + s.sources.git + ' · ls-remote: ' + s.sources.lsRemote + ' · GitHub: ' + s.sources.github })]));
     var al = s.alerts || [];
     wrap.appendChild(card('การแจ้งเตือน (' + al.length + ')', al.length ? al.map(function (a) {
       var sv = HOUSE_SEV[a.sev] || [a.sev, '#A79BB3'];
