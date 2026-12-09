@@ -5,6 +5,7 @@
 """
 import os
 import sys
+import tempfile
 
 import numpy as np
 
@@ -116,12 +117,40 @@ def clipping_and_snapshot():
           all(np.array_equal(m.p[k].data, snap[k]) for k in snap))
 
 
+def resume_matches():
+    """หยุดกลางทาง (จำลองการปิดโปรเซสหลังจุดตรวจขั้น 30) แล้วเทรนต่อจากจุดตรวจ ต้องได้พารามิเตอร์เท่ากับเทรนรวดเดียว"""
+    ids = np.random.default_rng(7).integers(0, 10, size=120).astype(np.int64)
+    kw = dict(batch=8, lr=1e-2, wd=0.0, seed=0, eval_every=30)
+    straight, _ = tiny(seed=3)
+    bigtf.train(straight, ids, steps=60, log=lambda s: None, **kw)
+    path = os.path.join(tempfile.mkdtemp(), 'ckpt.npz')
+
+    class Crash(Exception):
+        pass
+
+    def crash_at_30(msg):
+        if msg.startswith('step 30/'):
+            raise Crash()
+    first, _ = tiny(seed=3)
+    try:
+        bigtf.train(first, ids, steps=60, log=crash_at_30, ckpt_path=path, ckpt_every=30, **kw)
+        crashed = False
+    except Crash:
+        crashed = True
+    check('จำลองการหยุดกลางทางหลังจุดตรวจ', crashed and os.path.exists(path))
+    resumed, _ = tiny(seed=3)
+    bigtf.train(resumed, ids, steps=60, log=lambda s: None, ckpt_path=path, ckpt_every=30, **kw)
+    worst = max(float(np.abs(straight.p[n].data - resumed.p[n].data).max()) for n in straight.p)
+    check('เทรนต่อจากจุดตรวจให้พารามิเตอร์เท่ากับเทรนรวดเดียว (ต่างสูงสุด < 1e-12)', worst < 1e-12, 'worst=%.3e' % worst)
+
+
 def main():
     gradient_check()
     causal()
     param_count()
     rejects_bad_config()
     learns()
+    resume_matches()
     clipping_and_snapshot()
     print('PASS %d checks' % passed)
     return 0
