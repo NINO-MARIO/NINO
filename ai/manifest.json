@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46447,
-   "sha": "870fe64cc915117e"
+   "bytes": 46520,
+   "sha": "9e5d105379ce27b0"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46110,
-   "sha": "dc432fa3a4c4bb82"
+   "bytes": 46233,
+   "sha": "a0b739cf71270d6a"
   },
   {
    "path": "js/amongai-core.js",
@@ -655,6 +655,11 @@
    "sha": "691b88ec773f562d"
   },
   {
+   "path": "mim/data/flybrain-neuropil.js",
+   "bytes": 3038,
+   "sha": "720165ec95543c8a"
+  },
+  {
    "path": "mim/data/known-words-th.js",
    "bytes": 88947,
    "sha": "e1e07d18602f9e47"
@@ -830,6 +835,11 @@
    "sha": "e567b5e9540b764c"
   },
   {
+   "path": "mim/engine/59-brain-stats.js",
+   "bytes": 2843,
+   "sha": "1b7463890501b196"
+  },
+  {
    "path": "mim/mim.css",
    "bytes": 15301,
    "sha": "f96a2fb035ef5d0c"
@@ -953,6 +963,11 @@
    "path": "mim/tests/fixtures/transformer-expected.json",
    "bytes": 96283,
    "sha": "33a0a76ecd46f15e"
+  },
+  {
+   "path": "mim/tests/flybrain-stats-test.js",
+   "bytes": 3176,
+   "sha": "bebf34e836db2b28"
   },
   {
    "path": "mim/tests/followup-eval.js",
