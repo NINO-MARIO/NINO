@@ -177,23 +177,38 @@
     // สุ่มตัวอักษรถัดไปทีละตัวจากการกระจายของโมเดล หลังข้อความ prompt (ผู้เรียกวนด้วย for...of)
     // temp ต่ำ = ระมัดระวังขึ้น; rand ให้ผลซ้ำได้เมื่อส่งตัวสุ่มที่กำหนดค่าเริ่มต้นได้
     // จบเมื่อครบ maxChars, ขึ้นบรรทัดใหม่, หรือได้ <pad>/<unk>
+    // opts.word (ไม่บังคับ): {ok(ch), push(ch)} ตัวตรวจระหว่างสุ่ม ตัวอักษรที่ตรวจไม่ผ่านถูกตัดออกก่อนสุ่ม
+    //   (สับเปลี่ยนไปตัวที่โมเดลให้รองลงมา) ส่วนนี้ไม่แตะค่าของโมเดล
+    // opts.stats (ไม่บังคับ): {conf: [], swaps: 0} เก็บความน่าจะเป็นของตัวที่เลือก (ก่อนตัดตัวตรวจ)
+    //   และจำนวนครั้งที่ตัวที่โมเดลชอบที่สุดถูกตัดทิ้ง
     sample: function* (prompt, opts) {
       var m = model();
       if (!m) return;
       opts = opts || {};
       var maxChars = opts.maxChars || 80, temp = opts.temp || 0.8, rnd = opts.rand || Math.random;
+      var word = opts.word || null, stats = opts.stats || null;
       var hist = encode(m, String(prompt || ''));
       var nl = m.stoi.get('\n');
       if (!hist.length) hist = [nl === undefined ? 2 : nl];
       for (var n = 0; n < maxChars; n++) {
         var p = probs(m, hist);
         if (!p) return;
-        var q = new Float64Array(p.length), z = 0, t, k;
-        for (t = 0; t < p.length; t++) { q[t] = Math.pow(p[t], 1 / temp); z += q[t]; }
+        var q = new Float64Array(p.length), z = 0, t, k, top = -1, topP = -1, ch0;
+        for (t = 0; t < p.length; t++) {
+          if (p[t] > topP) { topP = p[t]; top = t; }
+          ch0 = m.itos[t];
+          // ดัชนี 0 และ 1 เป็นโทเค็นพิเศษ และบรรทัดใหม่ไม่ใช้ระหว่างร่าง
+          var okc = t > 1 && ch0 !== '\n' && (!word || word.ok(ch0));
+          q[t] = okc ? Math.pow(p[t], 1 / temp) : 0;
+          z += q[t];
+        }
+        if (z <= 0) return;
         var u = rnd() * z, acc = 0;
         for (k = 0; k < q.length - 1; k++) { acc += q[k]; if (u < acc) break; }
+        if (q[k] === 0) { for (k = q.length - 1; k > 1 && q[k] === 0; k--) {} }
         var ch = m.itos[k];
-        if (k <= 1 || ch === '\n') return;
+        if (stats) { stats.conf.push(p[k]); if (k !== top) stats.swaps++; }
+        if (word) word.push(ch);
         hist.push(k);
         yield ch;
       }
