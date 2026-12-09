@@ -702,7 +702,11 @@ const ALT_ANSWER_CHARS = 60;
       const sharesOwn = e => ownWords.some(w => String(e.q).indexOf(w) >= 0);
       const near = ranked.slice(0, 5).find(r => sharesOwn(r.entry) && r.cover >= 0.3);
       const nearEntry = comp0 ? comp0.entry : (near ? near.entry : null);
-      if (nearEntry && nearEntry.a && hard.length === 0) {
+      // สมอง (60-brain-policy): เลือกระหว่าง related กับ alt ค่าเริ่มต้นเลือก related เสมอ จนกว่าจะเรียนจากผลตอบรับ
+      // เรียกสมองเฉพาะเมื่อมีเส้นทาง alt จริง เพื่อให้บันทึกการตัดสินตรงกับสิ่งที่แสดงผล
+      const altOpts = (nearEntry && nearEntry.a && hard.length === 0 && NINO.Brain) ? altsFrom(ranked, null) : [];
+      const brainAlt = altOpts.length > 0 && NINO.Brain.decide(input) === 'alt';
+      if (nearEntry && nearEntry.a && hard.length === 0 && !brainAlt) {
         yield step('decide', 'ไม่มีคำตอบตรง จึงบอกเรื่องใกล้เคียงที่รู้');
         return { kind: 'related', text: 'ยังไม่มีคำตอบตรงเรื่อง "' + String(input).trim() + '" ค่ะ แต่เรื่องใกล้เคียงที่ฉันรู้คือ "' + nearEntry.q + '" ' + nearEntry.a, meta: 'เรื่องใกล้เคียง (ไม่ใช่คำตอบตรง)', entry: nearEntry };
       }

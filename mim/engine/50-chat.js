@@ -255,6 +255,7 @@
       if (!entry) return { status: 'missing' };
       if (this._lastEntry && this._lastEntry.q === entry.q) { this._lastEntry = null; this._last = null; }
       this.thinker.reward(entry, !!ok);
+      if (NINO.Brain) NINO.Brain.onFeedback(q, !!ok);
       this.store.save();
       return { status: 'saved' };
     }
