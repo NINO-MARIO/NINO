@@ -254,6 +254,7 @@
   "tools/test/house-tab.test.js": "เทสต์แท็บ บ้าน ในเบราว์เซอร์: โหลด state.json แสดงการ์ด ข้อความไม่ถูกรัน ไม่เลื่อนแนวนอนที่ 390 px",
   ".github/workflows/house-notify.yml": "แจ้งเตือนสถานะรีโปที่ PR และ push ไป main: อ่านอย่างเดียว คอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง ไม่มี timer",
   "research/llm/bigtf.py": "Transformer ขนาดใหญ่ที่ตั้งค่าได้ (numpy) เขียนเอง ใช้วัดว่าขนาดเพิ่มช่วยหรือไม่ ยังไม่ส่งเข้าแอป",
+  "research/llm/ensemble.py": "วัดการผสมโมเดลใหญ่กับโมเดลเดิม (ค่าเฉลี่ยถ่วงน้ำหนักของความน่าจะเป็น) น้ำหนักเลือกจากชุดตรวจ วัดบนชุดทดสอบครั้งเดียว ไม่เกี่ยวกับแอป",
   "research/llm/test_bigtf.py": "เทสต์ Transformer ขนาดใหญ่ gradient check causal จำนวนพารามิเตอร์ การเรียนรู้",
   "research/llm/transformer.py": "Transformer ระดับตัวอักษร (numpy) ที่เขียนเอง เทรนและส่งออกน้ำหนัก int8 ให้มิ้ม ใช้ผสมกับนับจำนวนในการเติมคำต่อ (MIX_A=0.4)",
   "mim/transformer-weights.js": "น้ำหนัก Transformer ตัวอักษรแบบ int8 (base64) ฝังไปกับแอป สร้างด้วย research/llm/transformer.py export อย่าแก้ด้วยมือ",
