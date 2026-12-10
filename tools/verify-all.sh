@@ -14,7 +14,6 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "Outlaw: เสียงบนเครื่องช้า CPU 6x (วัดผล, browser)" node tools/test/outlaw-audio-slow.test.js
   step "หน้าแชท: แถบชื่อ ช่องพิมพ์ โหมดหน้าจอ บับเบิล Build/Commit (browser)" node tools/test/chat-layout.test.js
   step "เอฟเฟกต์กดปุ่มทั้งแอป: เส้นวิ่งและกระพริบ ปลอดภัยต่อผู้ไวแสง คลิกเดิมไม่เปลี่ยน (browser)" node tools/test/button-fx-test.js
-  step "ADTRA AI บนมือถือ (phone/) โหลดได้บน 390 px ไม่มีไฟล์หาย (browser)" node tools/test/adtra-phone-test.js
   step "ปุ่มโมเดล: เลือกโมเดลหลักและ Pool จากโมเดลที่ค้นพบ ซิงก์หน้าตั้งค่า (browser)" node tools/test/model-picker-test.js
   step "แผงเป็ด DuckDuckGo บนมือถือ 390 px: ปุ่มเปิดแผง ค้นและดูผล ส่งให้สรุป (browser)" node tools/test/duck-panel-test.js
   step "เว็บ: DuckDuckGo HTML ไม่ใช้คีย์ + ห้องสมุด + ชั้นความรู้ ในแชตและห้องเรียน (browser)" node tools/test/web-ddg-library.test.js

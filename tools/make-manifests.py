@@ -1,6 +1,6 @@
 import os,json,re,hashlib
 ex=('.js','.css','.html','.json','.md')
-hj=sorted(os.path.join(d,f).replace('./','') for d,ds,fs in os.walk('.') for f in fs if f.endswith(ex) and not re.match(r'^\./(skills|icons|ai|tools|android|\.github|games/168ro)',os.path.join(d,f)) and not re.search(r'(^|/)build(/|$)',os.path.join(d,f)) and f not in('home.json','data-trash.json','make-manifests.py','offline-files.json'))
+hj=sorted(os.path.join(d,f).replace('./','') for d,ds,fs in os.walk('.') for f in fs if f.endswith(ex) and not re.match(r'^\./(skills|icons|ai|tools|android|\.github|games/168ro)',os.path.join(d,f)) and f not in('home.json','data-trash.json','make-manifests.py','offline-files.json'))
 json.dump(hj,open('home.json','w',encoding='utf8'))
 sk=sorted(os.path.join(d,f) for d,_,fs in os.walk('skills') for f in fs if f!='manifest.json')
 json.dump(sk,open('skills/manifest.json','w',encoding='utf8'),ensure_ascii=False)
