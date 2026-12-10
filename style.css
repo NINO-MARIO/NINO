@@ -590,3 +590,32 @@ html.bub-wide .msg-wrap{max-width:100% !important;}
   #nino-m-sheet.nino-sheet.open{animation:mpPower .35s ease-out}
 }
 @keyframes mpPower{from{opacity:0;transform:scaleY(.96)}to{opacity:1;transform:none}}
+
+/* เอฟเฟกต์กดปุ่มทั้งแอป: เส้นขาววิ่งซ้ายไปขวา + กระพริบ 3 ครั้งใน 1 วินาที (ไม่เกิน 3 ครั้ง/วินาที) */
+.nino-fx-rel{position:relative}
+.nino-fx-beam{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:3}
+.nino-fx-beam::before{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;transform:translateX(-120%) skewX(-18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.4),rgba(255,255,255,0))}
+.nino-fx-beam i{position:absolute;left:0;top:50%;width:100%;height:2px;margin-top:-1px;border-radius:2px;transform:translateX(-105%);opacity:0}
+.nino-fx-beam i.w{background:linear-gradient(90deg,rgba(255,255,255,0) 0%,#fff 96%,#fff);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(120,230,255,.85))}
+.nino-fx-beam i.c{margin-top:-5px;height:1px;background:linear-gradient(90deg,rgba(25,246,255,0) 30%,#19f6ff);animation-delay:.04s!important}
+.nino-fx-beam i.m{margin-top:3px;height:1px;background:linear-gradient(90deg,rgba(255,61,189,0) 30%,#ff3dbd);animation-delay:.08s!important}
+.nino-fx .nino-fx-beam i{animation:ninoFxRun .52s cubic-bezier(.2,.8,.2,1) both}
+.nino-fx .nino-fx-beam::before{animation:ninoFxSheen .52s ease-out both}
+.nino-fx{animation:ninoFxBlink 1s steps(1,end) 1}
+@keyframes ninoFxRun{0%{transform:translateX(-105%);opacity:1}85%{opacity:1}100%{transform:translateX(105%);opacity:0}}
+@keyframes ninoFxSheen{from{transform:translateX(-120%) skewX(-18deg)}to{transform:translateX(320%) skewX(-18deg)}}
+@keyframes ninoFxBlink{
+  0%{filter:none}
+  4%{filter:brightness(1.9) saturate(1.3);box-shadow:0 0 0 1px #fff,0 0 14px 3px rgba(80,240,255,.85)}
+  14%{filter:none;box-shadow:none}
+  37%{filter:brightness(1.9) saturate(1.3);box-shadow:0 0 0 1px #fff,0 0 14px 3px rgba(80,240,255,.85)}
+  47%{filter:none;box-shadow:none}
+  70%{filter:brightness(1.9) saturate(1.3);box-shadow:0 0 0 1px #fff,0 0 14px 3px rgba(80,240,255,.85)}
+  80%,100%{filter:none;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .nino-fx{animation:none}
+  .nino-fx .nino-fx-beam::before{animation:none;opacity:0}
+  .nino-fx .nino-fx-beam i{animation:ninoFxFade .3s ease-out both;transform:none}
+}
+@keyframes ninoFxFade{from{opacity:.9}to{opacity:0}}
