@@ -257,7 +257,9 @@
       this.thinker.reward(entry, !!ok);
       if (NINO.Brain) NINO.Brain.onFeedback(q, !!ok);
       // ฟีดแบคผูกกับการสังเกตล่าสุดเท่านั้น (คำถามล่าสุดของผู้ใช้)
-      try { if (NINO.Spiking) NINO.Spiking.feedback(q, !!ok); } catch (e) { /* ข้าม */ }
+      try {
+        if (NINO.Spiking && NINO.Spiking.boundTo() === entry.q) { NINO.Spiking.feedback(entry.q, !!ok); NINO.Spiking.bind(null); }
+      } catch (e) { /* ข้าม */ }
       this.store.save();
       return { status: 'saved' };
     }
@@ -453,6 +455,7 @@
       if (res.entry) this.store.hit(res.entry);
       this._last = res.fuzzy && res.entry ? { entryQ: res.entry.q } : null;
       this._lastEntry = res.entry || null;
+      try { if (NINO.Spiking) NINO.Spiking.bind(res.entry ? res.entry.q : null); } catch (e) { /* ข้าม */ }
       this.store.save();
       // ที่มาของคำตอบ (แหล่งที่ติดตั้งไว้) ต่อท้ายคำตอบให้ตรวจได้
       const cite = NINO.Sources ? NINO.Sources.describe(this.store, res) : '';

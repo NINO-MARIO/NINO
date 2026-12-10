@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผนที่ neuropil</title>
+<style>
+:root { --bg:#f7f7f4; --fg:#1d1d1b; --muted:#6b6b66; --line:#d9d9d2; --pre:#2f6fb0; --post:#c0702a; --card:#ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#161714; --fg:#ecece6; --muted:#9a9a92; --line:#3a3b35; --pre:#6aa6e6; --post:#e39a5b; --card:#1f201c; } }
+:root[data-theme="dark"] { --bg:#161714; --fg:#ecece6; --muted:#9a9a92; --line:#3a3b35; --pre:#6aa6e6; --post:#e39a5b; --card:#1f201c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Sarabun", sans-serif; }
+main { padding: 16px; max-width: 720px; margin: 0 auto; overflow-x: hidden; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 12px; font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+.stat b { display: block; font-size: 18px; }
+.stat span { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+input[type=search] { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); font: inherit; margin-bottom: 12px; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: grid; grid-template-columns: minmax(0, 92px) minmax(0, 1fr); gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.id { font-size: 13px; overflow-wrap: anywhere; }
+.bars { display: grid; gap: 3px; min-width: 0; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > div { height: 100%; }
+.pre > div { background: var(--pre); }
+.post > div { background: var(--post); }
+.val { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); padding: 12px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>แผนที่ neuropil</h1>
+  <p class="sub">ข้อมูลวิจัยสมองแมลงวัน (ระดับ neuropil) อ่านอย่างเดียว ไม่แก้ค่า</p>
+  <div class="stats" id="stats"></div>
+  <input type="search" id="q" placeholder="ค้นหา neuropil เช่น AME_L" aria-label="ค้นหา neuropil">
+  <div class="legend"><span><i style="background:var(--pre)"></i>pre</span><span><i style="background:var(--post)"></i>post</span></div>
+  <ul id="list"></ul>
+  <div class="empty" id="empty" hidden>ไม่พบ neuropil ที่ค้นหา</div>
+</main>
+<script src="data/flybrain-neuropil.js"></script>
+<script src="engine/59-brain-stats.js"></script>
+<script>
+(function () {
+  'use strict';
+  var data = (window.NINO_FLYBRAIN && window.NINO_FLYBRAIN.records) || [];
+  var items = data.map(function (r) { return { id: String(r.id), pre: Number(r.pre), post: Number(r.post) }; });
+  var statsEl = document.getElementById('stats');
+  var listEl = document.getElementById('list');
+  var emptyEl = document.getElementById('empty');
+  var qEl = document.getElementById('q');
+
+  function addStat(label, value) {
+    var d = document.createElement('div'); d.className = 'stat';
+    var b = document.createElement('b'); b.textContent = value;
+    var s = document.createElement('span'); s.textContent = label;
+    d.appendChild(b); d.appendChild(s); statsEl.appendChild(d);
+  }
+  var S = window.NINO && window.NINO.BrainStats ? window.NINO.BrainStats.compute(items) : null;
+  if (S) {
+    addStat('จำนวน neuropil', String(S.count));
+    addStat('pre เฉลี่ย', S.pre.avg.toFixed(4));
+    addStat('post เฉลี่ย', S.post.avg.toFixed(4));
+    addStat('pre ต่ำสุด → สูงสุด', S.pre.minId + ' → ' + S.pre.maxId);
+  } else {
+    addStat('จำนวน neuropil', String(items.length));
+  }
+
+  function bar(cls, v) {
+    var w = document.createElement('div'); w.className = 'bar ' + cls;
+    var f = document.createElement('div'); f.style.width = Math.max(0, Math.min(1, v)) * 100 + '%';
+    w.appendChild(f);
+    var t = document.createElement('div'); t.className = 'val'; t.textContent = cls + ' ' + v.toFixed(4);
+    var box = document.createElement('div'); box.appendChild(w); box.appendChild(t);
+    return box;
+  }
+  function render(filter) {
+    listEl.textContent = '';
+    var f = String(filter || '').trim().toLowerCase();
+    var shown = items.filter(function (it) { return !f || it.id.toLowerCase().indexOf(f) >= 0; });
+    shown.forEach(function (it) {
+      var li = document.createElement('li');
+      var id = document.createElement('div'); id.className = 'id'; id.textContent = it.id;
+      var bars = document.createElement('div'); bars.className = 'bars';
+      bars.appendChild(bar('pre', it.pre)); bars.appendChild(bar('post', it.post));
+      li.appendChild(id); li.appendChild(bars); listEl.appendChild(li);
+    });
+    emptyEl.hidden = shown.length > 0;
+  }
+  qEl.addEventListener('input', function () { render(qEl.value); });
+  render('');
+})();
+</script>
+</body>
+</html>

@@ -711,6 +711,13 @@ const ALT_ANSWER_CHARS = 60;
         return { kind: 'related', text: 'ยังไม่มีคำตอบตรงเรื่อง "' + String(input).trim() + '" ค่ะ แต่เรื่องใกล้เคียงที่ฉันรู้คือ "' + nearEntry.q + '" ' + nearEntry.a, meta: 'เรื่องใกล้เคียง (ไม่ใช่คำตอบตรง)', entry: nearEntry };
       }
       const choices = hard.length === 0 ? altsFrom(ranked, null) : [];
+      // สมองเข็มจัดลำดับตัวเลือกใหม่ตามสไปก์ (ไม่มีการเรียน = ลำดับเดิม)
+      try {
+        if (choices.length > 1 && NINO.Spiking) {
+          const order = NINO.Spiking.rerank(NINO.Spiking.tokensOf(input), choices.map(c => c.entry.q));
+          choices.sort((a, b) => order.indexOf(a.entry.q) - order.indexOf(b.entry.q));
+        }
+      } catch (e) { /* ใช้ลำดับเดิม */ }
       if (choices.length) {
         yield step('alt', 'ยังไม่มั่นใจ จึงเสนอ ' + choices.length + ' เส้นทางให้เลือก');
         return { kind: 'fallback', text: 'ฉันยังไม่แน่ใจว่าคุณหมายถึงเรื่องไหนค่ะ ลองเลือกข้อที่ใกล้เคียงที่สุด หรือถามให้ชัดขึ้นได้ไหมคะ\n' + altLines(choices), meta: 'เส้นทางเลือก', alts: choices.map(x => x.entry) };
