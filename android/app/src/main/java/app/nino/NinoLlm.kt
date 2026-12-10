@@ -47,20 +47,34 @@ class NinoLlm(private val ctx: Context) {
         const val LONG_MAX_TOKENS_CAP = 1536
         const val LONG_TIME_LIMIT_MS = 240000
         private val UTF8 = StandardCharsets.UTF_8
+
+        /** โมเดลหนึ่งตัวที่แอปรับได้: ไฟล์ Release, ขนาด, sha256 และสถาปัตยกรรม (ตรงกับ tools/model-release.json) */
+        data class Spec(
+            val id: String, val tag: String, val file: String, val bytes: Long,
+            val sha256: String, val arch: String, val fileType: Int
+        )
+
+        /** โมเดลทั้งหมดที่ปล่อยเป็น Release ของรีโป รุ่นแรก (ค่าเริ่มต้น) คือ SakThai */
+        val SPECS: Map<String, Spec> = listOf(
+            Spec(MODEL_ID, TAG, FILE, BYTES, SHA256, ARCH, FILE_TYPE),
+            Spec(
+                "native:qwen3-0.6b:q8_0", "model-qwen3-0.6b-q8_0", "Qwen3-0.6B-Q8_0.gguf", 639446688L,
+                "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031", "qwen3", 7
+            ),
+        ).associateBy { it.id }
     }
 
     private val lock = Any()
     @Volatile private var handle = 0L
     @Volatile private var loaded = false
+    @Volatile private var loadedId = ""
     @Volatile private var generating = false
 
-    private fun modelFile(): File = File(File(ctx.filesDir, "llm"), FILE)
+    private fun modelFile(spec: Spec = SPECS.getValue(MODEL_ID)): File = File(File(ctx.filesDir, "llm"), spec.file)
 
-    fun isInstalled(): Boolean = modelFile().let { it.isFile && it.length() == BYTES }
+    fun isInstalled(spec: Spec = SPECS.getValue(MODEL_ID)): Boolean = modelFile(spec).let { it.isFile && it.length() == spec.bytes }
 
-    private fun requireModel(id: String) {
-        if (id != MODEL_ID) throw LlmError("UNKNOWN_MODEL")
-    }
+    private fun specOf(id: String): Spec = SPECS[id] ?: throw LlmError("UNKNOWN_MODEL")
 
     /** Whether the bundled library loads on this device. */
     fun libraryOk(): Boolean = try {
@@ -74,7 +88,9 @@ class NinoLlm(private val ctx: Context) {
         .put("model", MODEL_ID)
         .put("installed", isInstalled())
         .put("loaded", loaded)
+        .put("loadedModel", loadedId)
         .put("bytes", BYTES)
+        .put("models", JSONArray(SPECS.values.map { JSONObject().put("id", it.id).put("installed", isInstalled(it)).put("bytes", it.bytes) }))
         .put("libraryOk", libraryOk())
 
     /**
@@ -85,7 +101,7 @@ class NinoLlm(private val ctx: Context) {
         if (url.protocol != "https") return false
         val host = url.host
         if (host == "objects.githubusercontent.com" || host == "release-assets.githubusercontent.com") return true
-        return host == "github.com" && url.path == "/NINO-MARIO/NINO/releases/download/$TAG/$FILE"
+        return host == "github.com" && SPECS.values.any { url.path == "/NINO-MARIO/NINO/releases/download/${it.tag}/${it.file}" }
     }
 
     /**
@@ -137,23 +153,23 @@ class NinoLlm(private val ctx: Context) {
      */
     @Synchronized
     fun download(model: String, cancel: AtomicBoolean, onProgress: (Int) -> Unit) {
-        requireModel(model)
-        if (isInstalled()) {
+        val spec = specOf(model)
+        if (isInstalled(spec)) {
             onProgress(100)
             return
         }
-        val target = modelFile()
+        val target = modelFile(spec)
         val dir = target.parentFile ?: throw LlmError("STORAGE")
         dir.mkdirs()
-        val part = File(dir, "$FILE.part")
-        if (part.length() > BYTES) part.delete()
+        val part = File(dir, "${spec.file}.part")
+        if (part.length() > spec.bytes) part.delete()
         var have = part.length()
         // ต้องมีที่ว่างพอสำหรับส่วนที่เหลือ และเผื่อไว้อีกนิดให้ระบบไฟล์
-        if (have < BYTES && dir.usableSpace < (BYTES - have) + SPACE_MARGIN) throw LlmError("STORAGE_LOW")
+        if (have < spec.bytes && dir.usableSpace < (spec.bytes - have) + SPACE_MARGIN) throw LlmError("STORAGE_LOW")
         val digest = MessageDigest.getInstance("SHA-256")
         var got = have
-        if (have < BYTES) {
-            val conn = openFollowing(URL("https://github.com/NINO-MARIO/NINO/releases/download/$TAG/$FILE"), have)
+        if (have < spec.bytes) {
+            val conn = openFollowing(URL("https://github.com/NINO-MARIO/NINO/releases/download/${spec.tag}/${spec.file}"), have)
             try {
                 val resumed = have > 0 && conn.responseCode == 206
                 if (resumed) {
@@ -174,7 +190,7 @@ class NinoLlm(private val ctx: Context) {
                             out.write(buf, 0, n)
                             digest.update(buf, 0, n)
                             got += n
-                            val pct = (got * 100 / BYTES).toInt().coerceAtMost(99)
+                            val pct = (got * 100 / spec.bytes).toInt().coerceAtMost(99)
                             if (pct != last) {
                                 last = pct
                                 onProgress(pct)
@@ -190,7 +206,7 @@ class NinoLlm(private val ctx: Context) {
             hashInto(part, digest)
         }
         val hex = digest.digest().joinToString("") { String.format("%02x", it.toInt() and 0xff) }
-        if (got != BYTES || hex != SHA256) {
+        if (got != spec.bytes || hex != spec.sha256) {
             part.delete()
             throw LlmError("CHECKSUM")
         }
@@ -203,20 +219,21 @@ class NinoLlm(private val ctx: Context) {
 
     /** Loads the installed file into a native handle. */
     fun load(model: String) {
-        requireModel(model)
-        if (!isInstalled()) throw LlmError("NOT_INSTALLED")
+        val spec = specOf(model)
+        if (!isInstalled(spec)) throw LlmError("NOT_INSTALLED")
         synchronized(lock) {
             if (handle == 0L) handle = NativeLlama.create()
             if (loaded) NativeLlama.unload(handle)
             NativeLlama.reset(handle)
             NativeLlama.load(
                 handle,
-                modelFile().absolutePath.toByteArray(UTF8),
-                ARCH.toByteArray(UTF8),
-                FILE_TYPE,
+                modelFile(spec).absolutePath.toByteArray(UTF8),
+                spec.arch.toByteArray(UTF8),
+                spec.fileType,
                 true
             )
             loaded = true
+            loadedId = model
         }
     }
 
@@ -233,10 +250,10 @@ class NinoLlm(private val ctx: Context) {
         cancel: AtomicBoolean,
         onChunk: (String) -> Unit
     ): JSONObject {
-        requireModel(model)
+        specOf(model)
         if (messages.length() == 0) throw LlmError("INVALID_INPUT")
         synchronized(lock) {
-            if (!loaded || handle == 0L) throw LlmError("NOT_LOADED")
+            if (!loaded || handle == 0L || loadedId != model) throw LlmError("NOT_LOADED")
             val n = messages.length()
             val roles = Array(n) { messages.getJSONObject(it).optString("role", "user").toByteArray(UTF8) }
             val contents = Array(n) { messages.getJSONObject(it).optString("content", "").toByteArray(UTF8) }
@@ -271,6 +288,7 @@ class NinoLlm(private val ctx: Context) {
         synchronized(lock) {
             if (loaded && handle != 0L) NativeLlama.unload(handle)
             loaded = false
+            loadedId = ""
         }
     }
 

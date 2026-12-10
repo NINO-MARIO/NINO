@@ -23,6 +23,8 @@ for (const m of rel.models) {
 }
 const sak = rel.models.find(m => m.id === 'native_sakthai_coder15_q4km');
 ok(sak && kt.includes('const val SHA256 = "' + sak.sha256 + '"') && kt.includes('const val BYTES = ' + sak.bytes + 'L'), 'SakThai ตรงกับ NinoLlm.kt');
+const qw = rel.models.find(m => m.id === 'native:qwen3-0.6b:q8_0');
+ok(qw && kt.includes('"' + qw.sha256 + '"') && kt.includes('"' + qw.file + '"') && kt.includes(String(qw.bytes) + 'L'), 'qwen3-0.6b ตรงกับรายการ Spec ใน NinoLlm.kt');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
