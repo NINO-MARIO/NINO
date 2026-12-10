@@ -436,8 +436,8 @@
   },
   {
    "path": "js/model-picker.js",
-   "bytes": 9560,
-   "sha": "495eb8f10870bada"
+   "bytes": 10695,
+   "sha": "6c5cfd1536f9bc23"
   },
   {
    "path": "js/modes-session.js",
@@ -1206,8 +1206,8 @@
   },
   {
    "path": "style.css",
-   "bytes": 53643,
-   "sha": "a5fe94839dfb8079"
+   "bytes": 56483,
+   "sha": "d7c08a3f2acb0aac"
   },
   {
    "path": "third_party/pythainlp-words/NOTICE.md",
