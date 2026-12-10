@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46557,
-   "sha": "f00e83ee5f6ebfbd"
+   "bytes": 46589,
+   "sha": "2468a0eff7dd3789"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46295,
-   "sha": "006345ad79bddec6"
+   "bytes": 46352,
+   "sha": "8ca20eb1eec5f573"
   },
   {
    "path": "js/amongai-core.js",
@@ -791,8 +791,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 40186,
-   "sha": "4e02f0a728966267"
+   "bytes": 40789,
+   "sha": "6ffe284bf034218e"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -843,6 +843,11 @@
    "path": "mim/engine/60-brain-policy.js",
    "bytes": 8559,
    "sha": "c5670b2a788cb208"
+  },
+  {
+   "path": "mim/engine/61-spiking.js",
+   "bytes": 7704,
+   "sha": "95ba174df17321f4"
   },
   {
    "path": "mim/mim.css",
@@ -1068,6 +1073,11 @@
    "path": "mim/tests/spell-test.js",
    "bytes": 6027,
    "sha": "6cc80842241398bf"
+  },
+  {
+   "path": "mim/tests/spiking-test.js",
+   "bytes": 5518,
+   "sha": "687e26a75aa57b5a"
   },
   {
    "path": "mim/tests/suggest-engine-test.js",

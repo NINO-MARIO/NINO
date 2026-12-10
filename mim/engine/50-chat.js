@@ -256,6 +256,8 @@
       if (this._lastEntry && this._lastEntry.q === entry.q) { this._lastEntry = null; this._last = null; }
       this.thinker.reward(entry, !!ok);
       if (NINO.Brain) NINO.Brain.onFeedback(q, !!ok);
+      // ฟีดแบคผูกกับการสังเกตล่าสุดเท่านั้น (คำถามล่าสุดของผู้ใช้)
+      try { if (NINO.Spiking) NINO.Spiking.feedback(q, !!ok); } catch (e) { /* ข้าม */ }
       this.store.save();
       return { status: 'saved' };
     }
@@ -444,6 +446,8 @@
       }
 
       const fix = NINO.typoFix ? NINO.typoFix(text) : { text: text, changes: [] };
+      // สมองสไปก์แค่สังเกตคำถาม ไม่มีผลต่อคำตอบ (ป้องกันความล้มเหลวด้วย try)
+      try { if (NINO.Spiking) NINO.Spiking.present(NINO.Spiking.tokensOf(fix.text), fix.text); } catch (e) { /* ข้าม */ }
       const res = yield* this._thoughtFlow(this.thinker.think(fix.text), 'ตอบ');
       this._recordDraft(text, res);
       if (res.entry) this.store.hit(res.entry);

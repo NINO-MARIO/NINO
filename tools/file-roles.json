@@ -274,6 +274,8 @@
   "mim/tests/brain-policy-test.js": "เทสต์นโยบายสมองและบันทึกความคิด Oracle",
   "mim/engine/60-brain-policy.js": "สมองตัดสินใจจาก FlyBrain: ระหว่าง related กับ alt ค่าเริ่มต้นเลือก related เสมอ เรียนจากผลตอบรับ จำในคีย์ nino_mim_brain_v1 และตอบ Oracle กับสถิติ",
   "mim/tests/brain-policy-test.js": "เทสต์สมองตัดสินใจ: พฤติกรรมเริ่มต้นไม่เปลี่ยน การเรียน การจำถาวร Oracle และสถิติ",
+  "mim/engine/61-spiking.js": "สมองสไปก์ LIF แบบสังเกตอย่างเดียว: เก็บความสัมพันธ์คู่อักษรกับคำตอบ เรียนจากฟีดแบคล่าสุด ไม่เปลี่ยนคำตอบ",
+  "mim/tests/spiking-test.js": "เทสต์สมองสไปก์: ตัดสินได้ เรียนจากรางวัลและโทษ และไม่แตะคำตอบ",
   "mim/transformer-infer.js": "Transformer ตัวอักษรใน JS (causal attention, layernorm, gelu) ออฟไลน์ ใช้เติมคำต่อเท่านั้น ไม่ใช้ตอบคำถาม ตรงกับ Python ทดสอบด้วย mim/tests/transformer-mix-test.js",
   "mim/mixlm-infer.js": "ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python",
   "mim/tests/brain-refs-test.js": "เทสต์ระยะที่ 1-2: การอ้างอิงและขั้นตอนคิดต่อคำตอบ ไม่มีการส่งต่อโมเดลภายนอก โมเดลเลือกเฉพาะกลุ่มที่ผ่านเกณฑ์เดิม",
