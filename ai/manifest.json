@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 46884,
-   "sha": "482f22e5c230e110"
+   "bytes": 47228,
+   "sha": "e7161496b12995da"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46401,
-   "sha": "71c5cc7c5c005328"
+   "bytes": 46452,
+   "sha": "64c3e5b83a453d10"
   },
   {
    "path": "js/amongai-core.js",
@@ -406,8 +406,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 57668,
-   "sha": "4868c90b857e6da7"
+   "bytes": 57950,
+   "sha": "c3eb1dcfc7e5d501"
   },
   {
    "path": "js/llm-roster-ui.js",
@@ -433,6 +433,11 @@
    "path": "js/memory.js",
    "bytes": 18691,
    "sha": "45c842cf0155b5a3"
+  },
+  {
+   "path": "js/model-picker.js",
+   "bytes": 9560,
+   "sha": "495eb8f10870bada"
   },
   {
    "path": "js/modes-session.js",
@@ -1201,8 +1206,8 @@
   },
   {
    "path": "style.css",
-   "bytes": 53275,
-   "sha": "2dc1e14ad5d2e2bd"
+   "bytes": 53643,
+   "sha": "a5fe94839dfb8079"
   },
   {
    "path": "third_party/pythainlp-words/NOTICE.md",
