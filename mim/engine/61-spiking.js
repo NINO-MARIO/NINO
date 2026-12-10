@@ -6,7 +6,7 @@
  *   - การเรียน (ตามผลวิจัย KC->MBON): ลงโทษลดน้ำหนักเส้นที่มีสไปก์ก่อนหน้า รางวัลเพิ่มน้ำหนัก
  *     ลงโทษหลังรางวัลย้อนกลับได้ (reversible) และน้ำหนักถูกจำกัดช่วง [0, WMAX]
  *   - ไม่สุ่ม: ผลกำหนดได้จากสถานะเดิมเสมอ
- * ยังไม่เชื่อมกับเส้นทางตอบของมิ้ม: เป็นชั้นสมองที่เรียนได้และตอบคำถามเรื่องความคิดเท่านั้น
+ * เชื่อมกับเส้นทางตอบเฉพาะการจัดลำดับตัวเลือกทางเลือก และฟีดแบคต้องผูกกับคำตอบที่แสดง ส่วนการตอบคำถามเรื่องความคิดเท่านั้น
  */
 (function (root) {
   'use strict';
@@ -122,5 +122,27 @@
     return out;
   }
 
-  NINO.Spiking = { present: present, feedback: feedback, thoughtReply: thoughtReply, tokensOf: tokensOf, state: load, KEY: KEY, WMAX: WMAX, ETA: ETA };
+  // ผูกการสังเกตกับคำตอบที่แสดงจริง: ฟีดแบคจะเรียนเฉพาะเมื่อผูกกับคำตอบนั้นเท่านั้น
+  function bind(answerKey) {
+    const s = load();
+    s.lastAnswer = answerKey ? String(answerKey) : null;
+    save(s);
+    return true;
+  }
+  function boundTo() { return load().lastAnswer || null; }
+
+  // จัดลำดับตัวเลือกตามสไปก์ ไม่เปลี่ยนผลถ้ายังไม่เคยเรียน (ค่าเท่ากันคงลำดับเดิม)
+  function rerank(tokens, cands) {
+    const list = (cands || []).map(function (c) { return String(c); });
+    const s = load();
+    const toks = (tokens || []).filter(function (t) { return typeof t === 'string' && t.length > 0; }).slice(0, 32);
+    if (!toks.length || list.length < 2 || !Object.keys(s.w).length) return list;
+    const outs = s.out.concat(list.filter(function (c) { return s.out.indexOf(c) < 0; }));
+    const r = simulate(s, toks, outs);
+    return list.map(function (c, i) { return { c: c, i: i, n: r.counts[c] || 0 }; })
+      .sort(function (a, b) { return (b.n - a.n) || (a.i - b.i); })
+      .map(function (x) { return x.c; });
+  }
+
+  NINO.Spiking = { present: present, feedback: feedback, thoughtReply: thoughtReply, tokensOf: tokensOf, bind: bind, boundTo: boundTo, rerank: rerank, state: load, KEY: KEY, WMAX: WMAX, ETA: ETA };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

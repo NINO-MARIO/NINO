@@ -67,7 +67,8 @@ step "มิ้ม สถิติ neuropil จากข้อมูลวิจ
 step "มิ้ม นโยบายสมองจาก pre/post (สูตรเดิม) เรียนรู้จากฟีดแบค และบันทึกความคิด Oracle (node)" node mim/tests/brain-policy-test.js
 step "มิ้ม สมองตัดสินใจจาก FlyBrain: ค่าเริ่มต้นเลือก related เสมอ เรียนจากผลตอบรับ จำถาวร Oracle และสถิติตอบจากข้อมูล (node)" node mim/tests/brain-policy-test.js
 step "มิ้ม ชั้นบันทึกฟีดแบค: แยกจากความรู้เดิม ไม่เขียนทับ ทนข้อมูลเสีย (node)" node mim/tests/feedback-log-test.js
-step "มิ้ม สมองสไปก์ (สังเกตอย่างเดียว): ตัดสิน เรียนจากรางวัลและโทษ ไม่แตะคำตอบ (node)" node mim/tests/spiking-test.js
+step "มิ้ม สมองสไปก์: ตัดสิน เรียนจากรางวัลและโทษ จัดลำดับตัวเลือกตามการเรียน ผูกฟีดแบคกับคำตอบ (node)" node mim/tests/spiking-test.js
+step "มิ้ม หน้าแผนที่ neuropil บนมือถือ 390 px: 78 แถว ค้นได้ ไม่มีแถบเลื่อนแนวนอน (browser)" node mim/tests/neuropil-map-test.js
 step "มิ้ม ความรู้ภาษาไทยประถม ช่วงที่ 1: พยัญชนะ 44 ตัว สระ วรรณยุกต์ ตอบจากตารางเท่านั้น ไม่เดา (node)" node mim/tests/primary-test.js
 step "มิ้ม ตัวเดาคำถัดไป: ถอยไปใช้ความถี่เมื่อไม่มีคู่คำ top-3 ตามเกณฑ์ (node)" node mim/tests/nextword-test.js
 step "มิ้ม แถบช่วยพิมพ์และ LOG ใต้คำตอบ: แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ซ่อนเมื่อปิด LOG บอกสิ่งที่ขาด (browser)" node mim/tests/mim-assist-popup-test.js

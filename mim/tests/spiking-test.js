@@ -88,5 +88,25 @@ check('ถ้าพื้นที่เก็บใช้ไม่ได้ ย
   S.present(['ก'], 'a'); assert.ok(S.feedback('ข', true) === true);
 });
 
+check('จัดลำดับ: ยังไม่เคยเรียน คงลำดับเดิมทุกครั้ง', () => {
+  const S = load(memStorage());
+  assert.deepStrictEqual(S.rerank(['ดอย', 'สูง'], ['ก', 'ข', 'ค']), ['ก', 'ข', 'ค']);
+  S.present(['ดอย', 'สูง'], 'q'); S.feedback('ค', true);
+  assert.deepStrictEqual(S.rerank(['ดอย', 'สูง'], ['ก', 'ข', 'ค']), ['ค', 'ก', 'ข']);
+});
+
+check('จัดลำดับ: ไม่มีโทเคนที่รู้จัก คงลำดับเดิม', () => {
+  const S = load(memStorage());
+  S.present(['ดอย'], 'q'); S.feedback('ค', true);
+  assert.deepStrictEqual(S.rerank(['ฟ้า'], ['ก', 'ค']), ['ก', 'ค']);
+});
+
+check('ผูกคำตอบ: อ่านค่าที่ผูกไว้ และเคลียร์ได้', () => {
+  const S = load(memStorage());
+  assert.strictEqual(S.boundTo(), null);
+  S.bind('ดอยอินทนนท์'); assert.strictEqual(S.boundTo(), 'ดอยอินทนนท์');
+  S.bind(null); assert.strictEqual(S.boundTo(), null);
+});
+
 console.log('\nผ่าน ' + ok + ' ไม่ผ่าน ' + bad);
 process.exit(bad ? 1 : 0);

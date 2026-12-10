@@ -746,8 +746,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 71191,
-   "sha": "a940bfc1be219107"
+   "bytes": 71709,
+   "sha": "53976bfc35c0457d"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -791,8 +791,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 40789,
-   "sha": "6ffe284bf034218e"
+   "bytes": 40992,
+   "sha": "73c0952a2117a6c2"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -846,8 +846,8 @@
   },
   {
    "path": "mim/engine/61-spiking.js",
-   "bytes": 7704,
-   "sha": "95ba174df17321f4"
+   "bytes": 9174,
+   "sha": "e9b66103c641318e"
   },
   {
    "path": "mim/mim.css",
@@ -868,6 +868,11 @@
    "path": "mim/nadia.js",
    "bytes": 8861,
    "sha": "8ba18329fddda182"
+  },
+  {
+   "path": "mim/neuropil-map.html",
+   "bytes": 5520,
+   "sha": "de9f7031b5865578"
   },
   {
    "path": "mim/ngramlm-infer.js",
@@ -1030,6 +1035,11 @@
    "sha": "4050ef327e700681"
   },
   {
+   "path": "mim/tests/neuropil-map-test.js",
+   "bytes": 2192,
+   "sha": "90c0cc8a19c2b758"
+  },
+  {
    "path": "mim/tests/nextword-test.js",
    "bytes": 2949,
    "sha": "3b3b3c2062fd2882"
@@ -1076,8 +1086,8 @@
   },
   {
    "path": "mim/tests/spiking-test.js",
-   "bytes": 5518,
-   "sha": "687e26a75aa57b5a"
+   "bytes": 6685,
+   "sha": "811dd5b204089d16"
   },
   {
    "path": "mim/tests/suggest-engine-test.js",
