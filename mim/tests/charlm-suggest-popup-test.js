@@ -7,13 +7,12 @@ let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
 
 (async () => {
-  console.log('== มิ้ม: คำแนะนำพิมพ์ต่อ (โมเดลตัวอักษร) ในป็อปอัพ');
+  console.log('== มิ้ม: คำแนะนำพิมพ์ต่อ (โมเดลตัวอักษร) ทำงานอัตโนมัติ');
   let h = await H.start();
   let P = h.page;
 
   await P.goto(h.base + '/index.html', { waitUntil: 'load' });
   await sleep(1500);
-  await P.evaluate(() => { try { localStorage.removeItem('nino_mim_suggest_v1'); } catch (e) { /* ไม่มี */ } });
   await P.click('#mode-mim');
   await sleep(300);
 
@@ -21,22 +20,15 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const boxHidden = () => P.evaluate(() => document.getElementById('mim-suggest').hidden);
   const boxText = () => P.evaluate(() => document.getElementById('mim-suggest-text').textContent);
 
+
   ok(await P.evaluate(() => !!(window.MimCharLM && window.MimCharLM.ready())), 'โมเดลตัวอักษรพร้อมในหน้า');
-  ok((await btnText()) === 'คำแนะนำพิมพ์: ปิด', 'ค่าเริ่มต้นปิด: ' + (await btnText()));
-  ok(await P.evaluate(() => document.getElementById('mim-suggest-toggle').getAttribute('aria-pressed') === 'false'), 'aria-pressed เป็น false ตอนปิด');
+  ok(await P.evaluate(() => !document.getElementById('mim-suggest-toggle')), 'ไม่มีปุ่มเปิดปิดคำแนะนำพิมพ์แล้ว');
+  ok(await P.evaluate(() => !Array.from(document.querySelectorAll('button')).some(b => /คำแนะนำพิมพ์/.test(b.textContent))), 'ไม่มีปุ่มที่มีข้อความ คำแนะนำพิมพ์');
 
-  // ปิดอยู่: พิมพ์แล้วต้องไม่มีคำแนะนำ
+  // ทำงานอัตโนมัติ: พิมพ์แล้วต้องมีคำแนะนำโดยไม่ต้องกดอะไร
   await P.fill('#mim-input', 'ความรู้');
-  await sleep(150);
-  ok(await boxHidden(), 'ปิดอยู่: ไม่แสดงคำแนะนำ');
-
-  // เปิด: ต้องแสดงคำแนะนำจากโมเดล
-  await P.click('#mim-suggest-toggle');
-  await sleep(150);
-  ok((await btnText()) === 'คำแนะนำพิมพ์: เปิด', 'กดแล้วปุ่มเป็นเปิด');
-  await P.fill('#mim-input', 'ความรู้');
-  await sleep(150);
-  ok(!(await boxHidden()), 'เปิดแล้ว: แสดงคำแนะนำหลังพิมพ์ "ความรู้"');
+  await sleep(200);
+  ok(!(await boxHidden()), 'พิมพ์ "ความรู้" แล้วมีคำแนะนำอัตโนมัติ');
   const shown = await boxText();
   ok(/^แนะนำ: .+/.test(shown), 'ข้อความคำแนะนำขึ้นต้นด้วย แนะนำ: ได้ค่า: ' + shown);
   const sugg = shown.replace('แนะนำ: ', '');
@@ -53,17 +45,14 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(150);
   ok(await boxHidden(), 'ข้อความว่างซ่อนคำแนะนำ');
 
-  // ค่าคงอยู่หลังรีโหลด
+  // หลังรีโหลดยังทำงานอัตโนมัติ (ไม่มีค่าที่ต้องจำ)
   await P.reload({ waitUntil: 'load' });
   await sleep(1500);
   await P.click('#mode-mim');
   await sleep(300);
-  ok((await btnText()) === 'คำแนะนำพิมพ์: เปิด', 'เปิดไว้แล้วรีโหลด ยังเป็นเปิด');
-
-  // ปิดกลับ เพื่อไม่ให้ค่าค้างกับชุดทดสอบอื่น
-  await P.click('#mim-suggest-toggle');
-  await sleep(120);
-  ok((await btnText()) === 'คำแนะนำพิมพ์: ปิด', 'กดปิดกลับได้');
+  await P.fill('#mim-input', 'ความรู้');
+  await sleep(200);
+  ok(!(await boxHidden()), 'หลังรีโหลดยังแสดงคำแนะนำอัตโนมัติ');
 
   ok(h.errors.length === 0, 'ไม่มีข้อผิดพลาดของหน้า: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
