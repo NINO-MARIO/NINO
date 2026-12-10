@@ -43,6 +43,8 @@
       return done(m, { stats: [5, 12, 40, 0, 300, 340] });
     }
     if (m.op === 'llm.unload') { LLM.loaded = false; return done(m, { unloaded: true }); }
+    // สถานะของแอป: ถ้าตั้ง window.__llmModels แอปจะบอกรายการโมเดลที่รันได้ (แอปรุ่นใหม่) ไม่งั้นเป็นแอปรุ่นเก่า
+    if (m.op === 'llm.status') return done(m, { llm: { model: window.__llmActive || 'native_qwen25_05b_q4km', installed: LLM.installed, loaded: LLM.loaded, bytes: 491400032, libraryOk: true, models: window.__llmModels } });
     return out(m, { error: 'UNKNOWN_OP' });
   }
 

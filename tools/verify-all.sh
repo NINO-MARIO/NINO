@@ -30,6 +30,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "เมนูโหนด >_ (วงโคจร Sci-fi): เปิด/ปิด ย้ายปุ่มกลับที่เดิม ไม่แตะที่เก็บข้อมูล (browser)" node tools/test/drawer-orbit.test.js
   step "ศูนย์กลาง LLM (llm-hub): เส้นทาง API/โมเดล คิว แคช อุ่นเครื่อง log ตรวจระบบ หน้าจอ (browser)" node tools/test/llm-hub.test.js
   step "โมเดลในแอป Android (llm-native): ninoNative bridge 5, ดาวน์โหลด, โหลด, ตอบ, ลบ, ข้อความผิดพลาดไทย (browser)" node tools/test/llm-native.test.js
+  step "โมเดลในแอป Android หลายตัว (llm-native-multi): รายการจาก llm.status.models, สลับ SakThai/Qwen3, ชื่อโมเดลที่ส่งถูกต้อง (browser)" node tools/test/llm-native-multi.test.js
   step "เอเจนต์ในเชลล์ (agent): ยืนยันก่อนรัน บล็อกคำสั่งอันตราย ส่งผลกลับ (browser)" node tools/test/term-agent.test.js
   step "CG library and chat card (browser)" node tools/test/cg-card.test.js
   step "chat card across streaming (browser)" node tools/test/stream-transition.test.js

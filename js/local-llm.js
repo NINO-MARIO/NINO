@@ -50,6 +50,14 @@
     bytes: 1117320768, license: 'apache-2.0', origin: 'Nanthasit/sakthai-coder-1.5b', backend: 'native',
     note: 'รันบนเครื่องด้วย llama.cpp ในแอป Android โมเดลนี้เน้นโค้ด ยังไม่ได้ทดสอบการตอบภาษาไทย'
   };
+  var NATIVE_QWEN3 = {
+    id: 'native:qwen3-0.6b:q8_0', name: 'Qwen3 0.6B (Q8_0) ในแอป Android',
+    repo: 'Qwen/Qwen3-0.6B-GGUF', file: 'Qwen3-0.6B-Q8_0.gguf',
+    bytes: 639446688, license: 'Apache-2.0', origin: 'Qwen/Qwen3-0.6B-GGUF', backend: 'native',
+    note: 'รันบนเครื่องด้วย llama.cpp ในแอป Android ดาวน์โหลดครั้งเดียว ใช้ได้โดยไม่ต้องต่อเน็ต'
+  };
+  // รายการโมเดลในแอปที่เว็บรู้จัก: แอปจะบอกเองว่ารันตัวไหนได้ (llm.status.models) ตัวที่ไม่อยู่ในรายการไม่ปรากฏ
+  var NATIVE_KNOWN = [NATIVE_SAKTHAI, NATIVE_QWEN3];
   var NATIVE_RUNNER = { native: true, exit: function () { return nativeCall('llm.unload', {}).catch(function () { /* ปิดไม่สำเร็จ ไม่เป็นไร */ }); } };
   var LONG_PROMPT_CHARS = 8000, LONG_OUT_TOKENS = 1536; // longOut (ห้องเรียนบน native) ใช้ค่านี้แทน
   var NATIVE_PROMPT_CHARS = 1500; // บริบทของโมเดลในแอปคือ 2048 โทเคน จึงตัดข้อความให้สั้นกว่า wllama
@@ -70,12 +78,32 @@
     if (MODEL && MODEL.backend === 'native') MODEL = m;
     NATIVE_MODEL = m;
   }
+  // แอปรุ่นใหม่บอกรายการโมเดลที่รันได้ (llm.status.models) จัดรายการในเว็บให้ตรงกับแอป ไม่มีการเดา
+  function applyNativeList(list, activeId) {
+    var want = NATIVE_KNOWN.filter(function (k) { return list.some(function (x) { return x && x.id === k.id; }); });
+    for (var i = MODELS.length - 1; i >= 0; i--) {
+      if (MODELS[i].backend === 'native' && !want.some(function (k) { return k.id === MODELS[i].id; })) MODELS.splice(i, 1);
+    }
+    want.forEach(function (k) {
+      var j = MODELS.findIndex(function (x) { return x.id === k.id; });
+      if (j >= 0) MODELS[j] = k; else MODELS.unshift(k);
+    });
+    var pick = want.find(function (k) { return k.id === activeId; }) || want[0] || null;
+    if (pick) NATIVE_MODEL = pick;
+    if (MODEL && MODEL.backend === 'native') {
+      var still = want.find(function (k) { return k.id === MODEL.id; });
+      MODEL = still || pick || MODELS.find(function (x) { return x.backend !== 'native'; }) || MODELS[0];
+    }
+  }
+  // โมเดลที่กำลังเรียกผ่านสะพาน: ตัวที่เลือกอยู่ถ้าเป็นโมเดลในแอป ไม่งั้นตัวหลักของแอป
+  function activeNativeId() { return MODEL && MODEL.backend === 'native' ? MODEL.id : NATIVE_MODEL.id; }
   function probeNative() {
     if (nativeProbe) return nativeProbe;
     var limit = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('PROBE_TIMEOUT')); }, 3000); });
     nativeProbe = Promise.race([nativeCall('llm.status', {}), limit]).then(function (m) {
-      var id = m && m.llm && m.llm.model;
-      if (id === NATIVE_SAKTHAI.id) setNative(NATIVE_SAKTHAI);
+      var llm = (m && m.llm) || {};
+      if (Array.isArray(llm.models)) applyNativeList(llm.models, llm.model);
+      else if (llm.model === NATIVE_SAKTHAI.id) setNative(NATIVE_SAKTHAI);
       emit();
     }, function () { /* APK ไม่ตอบหรือเป็นรุ่นเก่า ใช้ค่าเดิม (Qwen) */ });
     return nativeProbe;
@@ -88,7 +116,7 @@
     var saved = null; try { saved = localStorage.getItem(KEY_MODEL); } catch (e) { /* ไม่มีที่เก็บ */ }
     if (!saved) MODEL = NATIVE_MODEL;
   }
-  function nativeCall(op, params, onEv) { return window.ninoNative.call(op, Object.assign({ model: NATIVE_MODEL.id }, params || {}), onEv); }
+  function nativeCall(op, params, onEv) { return window.ninoNative.call(op, Object.assign({ model: activeNativeId() }, params || {}), onEv); }
   function nativeFriendly(e) { var c = e && e.message; return c && NATIVE_ERRORS[c] ? NATIVE_ERRORS[c] : friendly(e); }
 
   var KEY_MODEL = 'nino.llm.model'; // รหัสโมเดลที่เลือก ไม่มีหรือไม่รู้จัก = ตัวแรก
