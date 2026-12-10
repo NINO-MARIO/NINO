@@ -1,0 +1,126 @@
+/* มิ้ม | 61-spiking: สมองเข็มแบบ LIF บนกราฟเชื่อมโยง เรียนจากรางวัลและการลงโทษ
+ * แนวคิดจากงานวิจัยสมองแมลงวันทั้งตัว (connectome + leaky integrate-and-fire + dopamine)
+ *   - เซลล์: leaky integrate-and-fire ค่าพารามิเตอร์เป็นของเราเอง ไม่ได้คัดลอกจาก model.py
+ *   - อินพุต: โทเคนของคำถาม กระตุ้นเซลล์อินพุตที่ผูกกับโทเคนนั้น
+ *   - เอาต์พุต: เซลล์ต่อหนึ่งคำตอบ (คีย์ของความรู้) ตัดสินจากจำนวนสไปก์สูงสุด เสมอให้คีย์ที่เรียงก่อน
+ *   - การเรียน (ตามผลวิจัย KC->MBON): ลงโทษลดน้ำหนักเส้นที่มีสไปก์ก่อนหน้า รางวัลเพิ่มน้ำหนัก
+ *     ลงโทษหลังรางวัลย้อนกลับได้ (reversible) และน้ำหนักถูกจำกัดช่วง [0, WMAX]
+ *   - ไม่สุ่ม: ผลกำหนดได้จากสถานะเดิมเสมอ
+ * ยังไม่เชื่อมกับเส้นทางตอบของมิ้ม: เป็นชั้นสมองที่เรียนได้และตอบคำถามเรื่องความคิดเท่านั้น
+ */
+(function (root) {
+  'use strict';
+  const NINO = root.NINO || (root.NINO = {});
+  const KEY = 'nino_mim_spiking_v1';
+  const DT = 1, TAU = 20, THR = 1.0, RESET = 0.0, REFRAC = 2, STEPS = 20;
+  const ETA = 0.2, WMAX = 2.0, EDGES_MAX = 4000, THOUGHT_MAX = 10;
+
+  let mem = null;
+  function fresh() { return { w: {}, out: [], lastTokens: [], lastOut: null, lastCounts: {}, thoughts: [] }; }
+  function load() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(KEY);
+        if (raw) { const s = JSON.parse(raw); if (s && typeof s === 'object' && s.w) return Object.assign(fresh(), s); }
+        return fresh();
+      }
+    } catch (e) { /* ใช้หน่วยความจำชั่วคราว */ }
+    return mem || fresh();
+  }
+  function save(s) {
+    try { if (typeof localStorage !== 'undefined') { localStorage.setItem(KEY, JSON.stringify(s)); return; } } catch (e) { /* ตกไปหน่วยความจำชั่วคราว */ }
+    mem = s;
+  }
+
+  // ทำให้ปุ่มเชื่อมเป็นสตริงคงที่ เพื่อให้ผลกำหนดได้
+  function edgeKey(a, b) { return a + '>' + b; }
+
+  // ส่งอินพุตผ่านเครือข่าย: เซลล์อินพุตยิงเป็นพัลส์ทุกสองขั้นเวลา แล้วคืนจำนวนสไปก์ของเอาต์พุต
+  function simulate(s, tokens, outs) {
+    const counts = {}, v = {}, refr = {};
+    for (const o of outs) { v[o] = 0; refr[o] = 0; counts[o] = 0; }
+    for (let step = 0; step < STEPS; step++) {
+      const pulse = step % 2 === 0;
+      const cur = {};
+      if (pulse) {
+        for (const t of tokens) {
+          for (const o of outs) {
+            const w = s.w[edgeKey(t, o)];
+            if (w) cur[o] = (cur[o] || 0) + w;
+          }
+        }
+      }
+      for (const o of outs) {
+        if (refr[o] > 0) { refr[o] -= DT; continue; }
+        v[o] += DT * (-v[o] / TAU) + (cur[o] || 0);
+        if (v[o] >= THR) { v[o] = RESET; refr[o] = REFRAC; counts[o]++; }
+      }
+    }
+    return { counts: counts };
+  }
+
+  // ตัดสินจากอินพุต: คืนรายการเอาต์พุตเรียงตามจำนวนสไปก์ และเก็บความคิด
+  function present(tokens, question) {
+    const s = load();
+    const toks = (tokens || []).filter(function (t) { return typeof t === 'string' && t.length > 0; }).slice(0, 32);
+    const outs = s.out.slice();
+    s.lastTokens = toks;
+    let ranked = [], top = null, spikes = 0;
+    if (toks.length && outs.length) {
+      const r = simulate(s, toks, outs);
+      ranked = outs.slice().sort(function (a, b) {
+        return (r.counts[b] - r.counts[a]) || (a < b ? -1 : a > b ? 1 : 0);
+      }).map(function (o) { return { out: o, spikes: r.counts[o] }; });
+      top = ranked[0].spikes > 0 ? ranked[0].out : null;
+      spikes = ranked[0].spikes;
+    }
+    s.lastOut = top;
+    s.thoughts.push({ q: String(question || '').slice(0, 80), top: top, spikes: spikes });
+    s.thoughts = s.thoughts.slice(-THOUGHT_MAX);
+    save(s);
+    return { ranked: ranked, top: top };
+  }
+
+  // สอนหรือลงโทษตามผลการตัดสินล่าสุด: reward = true รางวัล, false ลงโทษ
+  function feedback(answerKey, reward) {
+    const s = load();
+    if (!s.lastTokens.length || !answerKey) return false;
+    const sign = reward ? 1 : -1;
+    const o = String(answerKey);
+    if (s.out.indexOf(o) < 0) s.out.push(o);
+    for (const t of s.lastTokens) {
+      const k = edgeKey(t, o);
+      const cur = s.w[k] || 0;
+      const next = Math.max(0, Math.min(WMAX, cur + sign * ETA));
+      if (next > 0) s.w[k] = next; else delete s.w[k];
+    }
+    // จำกัดจำนวนเส้น: ตัดเส้นที่อ่อนที่สุดก่อน
+    const keys = Object.keys(s.w);
+    if (keys.length > EDGES_MAX) {
+      keys.sort(function (a, b) { return s.w[a] - s.w[b] || (a < b ? -1 : 1); });
+      for (let i = 0; i < keys.length - EDGES_MAX; i++) delete s.w[keys[i]];
+    }
+    save(s);
+    return true;
+  }
+
+  // คำตอบของเรื่อง "สมองคิดถึงอะไร" จากการตัดสินล่าสุดเท่านั้น
+  function thoughtReply(c) {
+    if (!/สมอง.*(คิด|ทำอะไร|สังเกต)|(คิด|ทำอะไร).*สมอง/.test(c)) return null;
+    const s = load();
+    const last = s.thoughts[s.thoughts.length - 1];
+    if (!last) return { id: 'spiking', text: 'สมองยังไม่ได้คิดอะไรค่ะ ยังไม่มีคำถามให้ประมวลผล' };
+    if (!last.top) return { id: 'spiking', text: 'ล่าสุด (คำถาม: ' + last.q + ') ไม่มีเซลล์ใดยิงถึงเกณฑ์ค่ะ' };
+    return { id: 'spiking', text: 'ล่าสุด คำถาม: ' + last.q + ' | เซลล์ที่ยิงมากที่สุด: ' + last.top + ' (' + last.spikes + ' สไปก์)' };
+  }
+
+  // แบ่งข้อความเป็นคู่อักษรติดกัน (bigram) ไม่นับช่องว่าง สูงสุด 32 คู่
+  function tokensOf(text) {
+    const s = String(text || '').replace(/\s+/g, '');
+    const out = [];
+    for (let i = 0; i < s.length - 1 && out.length < 32; i++) out.push(s.slice(i, i + 2));
+    return out;
+  }
+
+  NINO.Spiking = { present: present, feedback: feedback, thoughtReply: thoughtReply, tokensOf: tokensOf, state: load, KEY: KEY, WMAX: WMAX, ETA: ETA };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
