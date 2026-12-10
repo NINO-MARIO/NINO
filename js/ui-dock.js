@@ -12,6 +12,8 @@ tb.appendChild(gh);
 }
 var g=$('btn-google');
 if(!g){g=document.createElement('button');g.id='btn-google';g.type='button';g.className='nino-iconbtn';g.setAttribute('aria-label','ค้นด้วย Google');g.textContent='G';g.addEventListener('click',function(){if(window.ninoWeb)window.ninoWeb.panel('');});tb.appendChild(g);}
+var d=$('btn-duck');
+if(!d){d=document.createElement('button');d.id='btn-duck';d.type='button';d.className='nino-iconbtn';d.setAttribute('aria-label','ค้นด้วย DuckDuckGo');d.textContent='🦆';d.addEventListener('click',function(){if(window.ninoDuck)window.ninoDuck.panel('');});tb.appendChild(d);}
 var sc=$('btn-scenes');
 if(sc&&sc.parentNode!==tb)tb.appendChild(sc);
 return !!(gh&&sc);
