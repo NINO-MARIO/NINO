@@ -9,7 +9,7 @@
    - one source of truth: every file has a role (tools/file-roles.json); NOW.md and the manifests match the code (warning, or failure with --strict)
    - skill library structure (book = Skill.md + notebook.md, referenced paths exist, index fits the prompt)
    - human-in-the-loop gates: protected files, commit approval, one approval word, default repo, Skill.md size/rev */
-const fs = require('fs'), path = require('path'), vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm'), os = require('os'), cp = require('child_process');
 const ri = process.argv.indexOf('--root');
 const ROOT = path.resolve(ri > 0 ? process.argv[ri + 1] : path.join(__dirname, '..'));
 let bad = 0, checks = 0;
@@ -28,6 +28,16 @@ const section = s => console.log('== ' + s);
 
 section('JavaScript syntax');
 for (const f of files.filter(f => f.endsWith('.js') && !f.startsWith('android'))) {
+  // phone/ คือแอป ES module (import/export) จึงตรวจด้วย node --check บนสำเนา .mjs แทนการแปลเป็นสคริปต์ธรรมดา
+  if (f.startsWith('phone/')) {
+    const tmp = path.join(os.tmpdir(), 'nino-check-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.mjs');
+    try {
+      fs.writeFileSync(tmp, rd(f));
+      const r = cp.spawnSync(process.execPath, ['--check', tmp], { encoding: 'utf8' });
+      if (r.status === 0) ok(); else fail(f + ': ' + String(r.stderr || '').split('\n').filter(Boolean).slice(-1)[0]);
+    } finally { try { fs.unlinkSync(tmp); } catch (e) {} }
+    continue;
+  }
   try { const src = rd(f); new vm.Script(/(^|\/)scripts\//.test(f) ? '(function(){' + src + '\n})' : src, { filename: f }); ok(); } catch (e) { fail(f + ': ' + e.message); }
 }
 

@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "ADTRA AI บนมือถือ",
+  "short_name": "ADTRA AI",
+  "description": "AI ที่รันบนมือถือของคุณเอง — แชท พูดคุยกับตัวละคร 3D สร้างรูป ไม่ส่งข้อมูลไปที่เซิร์ฟเวอร์",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "./aura-ai-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./aura-ai-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./aura-ai-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "พูดกับ AI", "short_name": "พูด", "url": "./index.html?go=mic", "icons": [{ "src": "./aura-ai-icon-192.png", "sizes": "192x192" }] },
+    { "name": "แชทด่วน", "short_name": "แชท", "url": "./index.html?go=chat", "icons": [{ "src": "./aura-ai-icon-192.png", "sizes": "192x192" }] },
+    { "name": "คุยกับตัวละคร 3D", "short_name": "3D", "url": "./index.html?go=talk", "icons": [{ "src": "./aura-ai-icon-192.png", "sizes": "192x192" }] },
+    { "name": "สร้างรูป", "short_name": "รูป", "url": "./index.html?go=image", "icons": [{ "src": "./aura-ai-icon-192.png", "sizes": "192x192" }] }
+  ]
+}
