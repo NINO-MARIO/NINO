@@ -34,6 +34,28 @@ const SEED_STATE = { v: 2, ok: { 'gemini-3-test': Date.now() }, red: {} };
   ok(shown.open, 'กดปุ่มโมเดลแล้วแผงเปิด');
   ok(shown.pool.some(t => /gemini-2\.5-flash/.test(t)) && shown.pool.some(t => /gemini-3-test/.test(t)), 'แผงแสดงโมเดลที่ค้นพบ: ' + JSON.stringify(shown.pool));
 
+  // 2b) ดีไซน์ใหม่: ปุ่มย่อ _ ด้านบนปิดแผงได้ ลำดับส่วนคือ โมเดลที่ใช้ได้ > โมเดลหลัก > Pool และคอนทราสต์อ่านได้
+  const layout = await page.evaluate(() => {
+    const order = Array.from(document.querySelectorAll('#nino-m-sheet [data-section]')).map(e => e.getAttribute('data-section'));
+    const minTxt = (document.getElementById('m-min') || {}).textContent;
+    const bg = getComputedStyle(document.getElementById('nino-m-sheet')).backgroundColor;
+    const pick = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).color : null; };
+    return { order, minTxt, bg, title: pick('#nino-m-sheet .gd-title'), note: pick('#nino-m-sheet .np-note'), head: pick('#nino-m-sheet .mp-h'), btn: pick('#nino-m-sheet .np-b') };
+  });
+  ok(JSON.stringify(layout.order) === JSON.stringify(['cand', 'primary', 'pool']), 'ลำดับส่วน: โมเดลที่ใช้ได้ > โมเดลหลัก > Pool: ' + JSON.stringify(layout.order));
+  ok(layout.minTxt === '_', 'ปุ่มย่อด้านบนแสดง _');
+  const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const [k, v] of [['หัวข้อ', layout.title], ['หมายเหตุ', layout.note], ['หัวส่วน', layout.head], ['ปุ่ม', layout.btn]]) {
+    if (!v) { ok(false, 'ไม่พบองค์ประกอบ ' + k); continue; }
+    const r = ratio(v, layout.bg);
+    ok(r >= 4.5, 'คอนทราสต์ ' + k + ' ' + r.toFixed(2) + ' (ต้องอย่างน้อย 4.5)');
+  }
+  await page.click('#m-min');
+  const closedByTop = await page.evaluate(() => !document.getElementById('nino-m-sheet').classList.contains('open'));
+  ok(closedByTop, 'ปุ่ม _ ด้านบนปิดแผงได้');
+  await openSheet();
+
   // 3) จัดลำดับ Pool: เลื่อน gemini-1.5-pro ขึ้น
   await page.evaluate(() => document.getElementById('m-up-1').click());
   let c = await cfgNow();

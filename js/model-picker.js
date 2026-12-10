@@ -43,15 +43,51 @@
         b.title = 'โมเดลหลัก: ' + (c.model || '(ยังไม่ตั้ง)') + ' · Pool ' + (c.modelList || []).length + ' ตัว';
     }
 
+    function section(key, title) {
+        var s = el('section', 'mp-sec');
+        s.setAttribute('data-section', key);
+        s.appendChild(el('h4', 'mp-h', title));
+        return s;
+    }
+
     function render(sh, notice) {
         sh.textContent = '';
         var c = cfg();
         var pool = (c.modelList || []).slice();
         var provider = c.provider || 'gemini';
 
-        sh.appendChild(el('h3', 'nino-sheet-title', 'โมเดล'));
+        /* หัวแผง: หัวข้อกับปุ่มย่อ/ปิดด้านบน */
+        var head = el('div', 'mp-head');
+        head.appendChild(el('div', 'mp-title', 'โมเดล'));
+        var min = el('button', 'mp-min', '_');
+        min.type = 'button';
+        min.id = 'm-min';
+        min.setAttribute('aria-label', 'ปิดแผงโมเดล');
+        min.addEventListener('click', function () { sh.classList.remove('open'); });
+        head.appendChild(min);
+        sh.appendChild(head);
+
         sh.appendChild(el('div', 'np-note', 'โมเดลหลัก: ' + (c.model || '(ยังไม่ตั้ง)')));
 
+        /* 1) โมเดลที่ใช้ได้จากการค้นหา (อยู่บนสุด) */
+        var cand = section('cand', 'โมเดลที่ใช้ได้ (จากการค้นหาโมเดล)');
+        var cands = candidates().filter(function (m) { return m !== c.model; });
+        if (!cands.length) cand.appendChild(el('div', 'np-note', 'ยังไม่มีโมเดลที่ค้นพบ กด "ค้นหา + ทดสอบโมเดล" ในหน้าตั้งค่า LLM Provider ก่อน'));
+        cands.forEach(function (name) {
+            var row = el('div', 'gd-item');
+            row.appendChild(el('div', 'gd-title', name));
+            var acts = el('div', 'gp-tools');
+            acts.append(
+                btn('ตั้งเป็นหลัก', function () { setPrimary(name); }),
+                btn(pool.indexOf(name) >= 0 ? 'อยู่ใน Pool แล้ว' : 'เพิ่มใน Pool', function () { addPool(name); })
+            );
+            row.appendChild(acts);
+            cand.appendChild(row);
+        });
+        sh.appendChild(cand);
+
+        /* 2) โมเดลหลัก: ช่องพิมพ์ชื่อเอง */
+        var prim = section('primary', 'โมเดลหลัก');
         var setRow = el('div', 'gp-bar');
         var input = el('input');
         input.id = 'm-custom';
@@ -64,10 +100,12 @@
             if (!validName(v)) return fail(sh, 'ชื่อโมเดลไม่ถูกต้อง (ใช้ได้เฉพาะตัวอักษร ตัวเลข . _ / -)');
             setPrimary(v);
         }, 'm-set'));
-        sh.appendChild(setRow);
+        prim.appendChild(setRow);
+        sh.appendChild(prim);
 
-        sh.appendChild(el('h4', null, 'Model Pool (สำรอง เรียงตามลำดับ)'));
-        if (!pool.length) sh.appendChild(el('div', 'np-note', 'ยังไม่มีโมเดลในสำรอง'));
+        /* 3) Model Pool: อยู่ล่างสุดก่อนปุ่มปิด */
+        var pl = section('pool', 'Model Pool (สำรอง เรียงตามลำดับ)');
+        if (!pool.length) pl.appendChild(el('div', 'np-note', 'ยังไม่มีโมเดลในสำรอง'));
         pool.forEach(function (name, i) {
             var row = el('div', 'gd-item');
             row.appendChild(el('div', 'gd-title', (i + 1) + '. ' + name));
@@ -78,23 +116,9 @@
                 btn('เอาออก', function () { removePool(i); }, 'm-rm-' + i)
             );
             row.appendChild(acts);
-            sh.appendChild(row);
+            pl.appendChild(row);
         });
-
-        sh.appendChild(el('h4', null, 'โมเดลที่ใช้ได้ (จากการค้นหาโมเดล)'));
-        var cands = candidates().filter(function (m) { return m !== c.model; });
-        if (!cands.length) sh.appendChild(el('div', 'np-note', 'ยังไม่มีโมเดลที่ค้นพบ กด "ค้นหา + ทดสอบโมเดล" ในหน้าตั้งค่า LLM Provider ก่อน'));
-        cands.forEach(function (name) {
-            var row = el('div', 'gd-item');
-            row.appendChild(el('div', 'gd-title', name));
-            var acts = el('div', 'gp-tools');
-            acts.append(
-                btn('ตั้งเป็นหลัก', function () { setPrimary(name); }),
-                btn(pool.indexOf(name) >= 0 ? 'อยู่ใน Pool แล้ว' : 'เพิ่มใน Pool', function () { addPool(name); })
-            );
-            row.appendChild(acts);
-            sh.appendChild(row);
-        });
+        sh.appendChild(pl);
 
         if (provider !== 'gemini' && provider !== 'gemini-proxy')
             sh.appendChild(el('div', 'np-note', 'รายการนี้เป็นโมเดลของ Gemini: ถ้า Provider ปัจจุบันเป็น ' + provider + ' การเปลี่ยนค่าจะมีผลเมื่อกลับมาใช้ Gemini'));

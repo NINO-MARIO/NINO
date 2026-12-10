@@ -560,9 +560,33 @@ html.bub-wide .msg-wrap{max-width:100% !important;}
 .nino-sheet .gd-url{font-size:12px;color:var(--n-mute);overflow-wrap:anywhere}
 .nino-sheet .gd-snip{font-size:13px;overflow-wrap:anywhere}
 
-/* แผงเลือกโมเดล */
-#nino-m-sheet.nino-sheet{max-width:560px;margin:0 auto;max-height:80vh;overflow-y:auto;overflow-x:hidden}
-#nino-m-sheet h3,#nino-m-sheet h4{margin:10px 0 6px;overflow-wrap:anywhere}
-#nino-m-sheet input{min-width:0;flex:1}
-#nino-m-sheet .gd-item{min-width:0;overflow-wrap:anywhere}
-#nino-m-sheet .gp-tools{flex-wrap:wrap}
+/* แผงโมเดล: สไตล์ไซไฟเรโทร (ตัวอักษร monospace สแกนไลน์ ขอบเรืองแสง) ไม่โหลดฟอนต์ภายนอก */
+#nino-m-sheet.nino-sheet{max-width:560px;margin:0 auto;max-height:82vh;overflow-y:auto;overflow-x:hidden;
+  background-color:#0b0a14;background-image:radial-gradient(ellipse at top,rgba(120,60,255,.18),transparent 60%);
+  color:#d8fff5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  border:1px solid #39f5d0;border-radius:4px;box-shadow:0 0 24px rgba(57,245,208,.25),inset 0 0 40px rgba(120,60,255,.15);padding:14px}
+#nino-m-sheet .mp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;border-bottom:1px dashed rgba(57,245,208,.45);padding-bottom:6px}
+#nino-m-sheet .mp-title{font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#39f5d0;text-shadow:0 0 8px rgba(57,245,208,.7)}
+#nino-m-sheet .mp-title::before{content:"[ ";color:#ff3dbd}
+#nino-m-sheet .mp-title::after{content:" ]";color:#ff3dbd}
+#nino-m-sheet .mp-min{min-width:40px;min-height:36px;background:transparent;border:1px solid #ff3dbd;color:#ff3dbd;font:700 16px/1 ui-monospace,monospace;border-radius:2px;box-shadow:0 0 8px rgba(255,61,189,.4);cursor:pointer}
+#nino-m-sheet .mp-min:focus-visible,#nino-m-sheet button:focus-visible,#nino-m-sheet input:focus-visible{outline:2px solid #39f5d0;outline-offset:2px}
+#nino-m-sheet .mp-sec{margin:12px 0}
+#nino-m-sheet .mp-h{margin:10px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ff3dbd;border-left:3px solid #ff3dbd;padding-left:8px;overflow-wrap:anywhere}
+#nino-m-sheet .mp-h::before{content:"> "}
+#nino-m-sheet .np-note{color:#9fb8d0;font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+#nino-m-sheet input{min-width:0;flex:1;background:#05040b;border:1px solid #7a5cff;border-radius:2px;color:#d8fff5;padding:8px 10px;font:inherit}
+#nino-m-sheet input::placeholder{color:#7f93aa}
+#nino-m-sheet .gp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#nino-m-sheet .gp-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#nino-m-sheet .np-b,#nino-m-sheet button{background:transparent;border:1px solid #39f5d0;color:#39f5d0;border-radius:2px;padding:8px 10px;min-height:40px;font:600 12px/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;box-shadow:0 0 6px rgba(57,245,208,.25);cursor:pointer}
+#nino-m-sheet button:hover{background:rgba(57,245,208,.1)}
+#nino-m-sheet button#m-close{border-color:#ff3dbd;color:#ff3dbd;box-shadow:0 0 6px rgba(255,61,189,.3);width:100%;margin-top:10px}
+#nino-m-sheet .gd-item{min-width:0;overflow-wrap:anywhere;border:1px dashed rgba(57,245,208,.35);padding:8px;margin:6px 0;background:rgba(5,4,11,.6)}
+#nino-m-sheet .gd-title{font-weight:700;color:#d8fff5;overflow-wrap:anywhere}
+#nino-m-sheet .gd-url{color:#9fb8d0}
+#nino-m-sheet .gp-tools button{flex:1 1 auto;min-width:0}
+@media (prefers-reduced-motion:no-preference){
+  #nino-m-sheet.nino-sheet.open{animation:mpPower .35s ease-out}
+}
+@keyframes mpPower{from{opacity:0;transform:scaleY(.96)}to{opacity:1;transform:none}}
