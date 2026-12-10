@@ -1103,3 +1103,7 @@ loadModelState();
 window.ninoDiagnose = () => diagnoseModels();
 window.ninoFailReason = () => failReason();
 window.ninoModelStatus = () => _lastStatusText;
+// ตัวอ่านอย่างเดียวสำหรับแผงเลือกโมเดล (ไม่เปลี่ยนการทำงานของ pool)
+window.ninoModels = {
+    candidates: () => [...OK_MODELS.keys()].filter(m => !BENCHED.has(m)),
+};
