@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 47556,
-   "sha": "4246507a7c4a9548"
+   "bytes": 47820,
+   "sha": "50d1b223baff6d6d"
   },
   {
    "path": "README.md",
@@ -473,6 +473,11 @@
    "path": "js/native-bridge.js",
    "bytes": 3900,
    "sha": "331ee544d71e0eab"
+  },
+  {
+   "path": "js/native-catalog.js",
+   "bytes": 14803,
+   "sha": "44bef1b12fdc90df"
   },
   {
    "path": "js/nds.js",
