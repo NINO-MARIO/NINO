@@ -302,5 +302,8 @@
   "mim/tests/nextword-test.js": "เทสต์ node ของตัวเดาคำถัดไป: แบ่งชุดความรู้ฝึกและทดสอบ วัด top-3 แบบถอยไปใช้ความถี่",
   "mim/tests/mim-assist-popup-test.js": "เทสต์เบราว์เซอร์: แถบช่วยพิมพ์ของมิ้ม (แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ปิดแล้วซ่อน) และ LOG ใต้คำตอบที่ความรู้ไม่มี",
   "js/native-catalog.js": "แคตตาล็อกโมเดลในเครื่อง 24 รายการ (ข้อมูล) จาก native-models.json ของแพ็กเดิม ใช้ยืนยันไฟล์ด้วย sha256",
-  "tools/test/native-catalog-test.js": "เทสต์ข้อมูลแคตตาล็อกโมเดลในเครื่อง และการตรงกับ NinoLlm.kt"
+  "tools/test/native-catalog-test.js": "เทสต์ข้อมูลแคตตาล็อกโมเดลในเครื่อง และการตรงกับ NinoLlm.kt",
+  "tools/model-release.py": "ดาวน์โหลดโมเดลจาก Hugging Face ที่ revision ที่ปักไว้ ตรวจขนาดและ sha256 แล้วปล่อยเป็น GitHub Release (รันใน CI เท่านั้น)",
+  "tools/model-release.json": "รายการโมเดลที่ปล่อยเป็น Release พร้อม revision, sha256, ขนาด และใบอนุญาต",
+  ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ"
 }

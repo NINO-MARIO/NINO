@@ -317,6 +317,8 @@
 | `tools/make-packs.py` | สร้าง packs/manifest.json (ขนาด+sha256+เวอร์ชันจากเนื้อไฟล์) --check = ตรวจว่าตรงไหม |
 | `tools/mirror-168ro.sh` | ดาวน์โหลดเว็บ 168ro.online เก็บเป็นสำเนาในเครื่อง (รันบนเครื่องที่มีเน็ต) ไม่เก็บรหัสผ่าน ดู js/site168.js |
 | `tools/mirror-zombie.sh` | ดาวน์โหลดเกม Zombie Warehouse เก็บเป็นสำเนาใน games/zombie-warehouse (รันบนเครื่องที่มีเน็ต) ดู js/zombie.js |
+| `tools/model-release.json` | รายการโมเดลที่ปล่อยเป็น Release พร้อม revision, sha256, ขนาด และใบอนุญาต |
+| `tools/model-release.py` | ดาวน์โหลดโมเดลจาก Hugging Face ที่ revision ที่ปักไว้ ตรวจขนาดและ sha256 แล้วปล่อยเป็น GitHub Release (รันใน CI เท่านั้น) |
 | `tools/nds-core/` | แกน NDS: ซอร์ส ndsemu (MIT) และ entry wasm ทดสอบ ไม่เข้าบันเดิลเว็บ (prepare-web ข้าม tools/) |
 | `tools/perf-formula.js` | สูตรเปรียบเทียบประสิทธิภาพ (ค่ากลาง ความกระจาย การตัดสิน) ใช้ร่วมกับ perf-startup.js |
 | `tools/perf-startup.js` | วัดเวลาเปิดแอปด้วยเบราว์เซอร์จำลอง เทียบกับค่าพื้นฐาน (ยังไม่อยู่ในประตูตรวจ จนกว่าจะมีค่าพื้นฐานที่นิ่งแล้ว) |

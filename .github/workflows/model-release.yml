@@ -1,0 +1,43 @@
+name: model-release
+
+# ปล่อยโมเดลในเครื่องเป็น GitHub Release asset ด้วยมือเท่านั้น (workflow_dispatch)
+# ดาวน์โหลดจาก Hugging Face ที่ revision ที่ปักไว้ใน tools/model-release.json แล้วตรวจขนาดและ sha256 ก่อนปล่อย
+on:
+  workflow_dispatch:
+    inputs:
+      model_id:
+        description: 'id ตาม tools/model-release.json'
+        required: true
+        type: choice
+        options:
+          - native_sakthai_coder15_q4km
+          - native:qwen3-0.6b:q8_0
+      dry_run:
+        description: 'ทดสอบการเข้าถึงต้นทางอย่างเดียว ไม่ปล่อย release'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: model-release-${{ inputs.model_id }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: ดาวน์โหลด ตรวจ และปล่อย
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 tools/model-release.py "${{ inputs.model_id }}" --dry-run
+          else
+            python3 tools/model-release.py "${{ inputs.model_id }}"
+          fi
