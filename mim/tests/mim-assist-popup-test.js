@@ -23,14 +23,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   // ปิดอยู่เป็นค่าเริ่มต้น
   await P.fill('#mim-input', 'ความรู ');
   await sleep(120);
-  ok(!(await boxVisible()), 'ค่าเริ่มต้นปิด: ไม่มีแถบช่วยพิมพ์');
+  ok(await boxVisible(), 'ทำงานอัตโนมัติ: มีแถบช่วยพิมพ์โดยไม่ต้องเปิด');
 
-  // เปิด แล้วแก้คำสะกดผิดหลังเว้นวรรค
-  await P.click('#mim-suggest-toggle');
-  await sleep(120);
+  // แก้คำสะกดผิดหลังเว้นวรรค
   await P.fill('#mim-input', 'ความรู ');
   await sleep(120);
-  ok(await boxVisible(), 'เปิดแล้ว: แสดงข้อเสนอ');
+  ok(await boxVisible(), 'แสดงข้อเสนอ');
   ok((await boxText()) === 'สะกดเป็น: ความรู้', 'เสนอแก้ "ความรู" เป็น "ความรู้": ' + (await boxText()));
   await P.click('#mim-suggest-take');
   await sleep(120);
@@ -62,16 +60,10 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     ok((await inputVal()) === pair.a + ' ' + pair.b + ' ', 'รับคำถัดไปแล้วต่อท้ายได้');
   }
 
-  // ปิดแล้วซ่อน
+  // ไม่มีปุ่มปิด: ข้อความว่างซ่อนแถบ
   await P.fill('#mim-input', '');
-  await P.click('#mim-suggest-toggle');
   await sleep(120);
-  await P.fill('#mim-input', 'ความรู ');
-  await sleep(120);
-  ok(!(await boxVisible()), 'ปิดแล้วซ่อนแถบ');
-  await P.click('#mim-suggest-toggle');
-  await sleep(120);
-  await P.fill('#mim-input', '');
+  ok(!(await boxVisible()), 'ข้อความว่างซ่อนแถบ');
 
   // LOG ใต้คำตอบที่ความรู้ไม่มี
   await P.click('#mim-enable');

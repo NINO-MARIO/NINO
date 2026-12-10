@@ -58,8 +58,6 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const stillStreaming = await P.evaluate(() => document.querySelectorAll('#mim-msgs .mim-streaming').length);
   ok(stillStreaming === 0, 'การพิมพ์สตรีมจบแล้วไม่ค้าง: ' + stillStreaming);
 
-  await P.click('#mim-suggest-toggle');
-  await sleep(200);
   await P.fill('#mim-input', 'กระทั้ง ');
   await sleep(400);
   const strip = await P.evaluate(() => document.getElementById('mim-suggest-text').textContent);

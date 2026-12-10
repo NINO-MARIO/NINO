@@ -105,7 +105,6 @@
       '    <span id="mim-status" class="mim-status"></span>' +
       '    <span class="mim-bar-acts">' +
       '      <button type="button" class="mim-btn mim-nadia" id="mim-nadia" aria-pressed="false">นาเดียร์: ปิด</button>' +
-      '      <button type="button" class="mim-btn" id="mim-suggest-toggle" aria-pressed="false">คำแนะนำพิมพ์: ปิด</button>' +
       '      <button type="button" class="mim-btn mim-primary" id="mim-enable" hidden>เปิดใช้งาน</button>' +
       '    </span>' +
       '  </div>' +
@@ -165,10 +164,6 @@
       hideSuggest();
       clearTimeout(suggestTimer);
       suggestTimer = setTimeout(refreshSuggest, 80);
-    });
-    $('mim-suggest-toggle').addEventListener('click', function () {
-      setSuggestOn(!suggestOn());
-      refreshSuggest();
     });
     $('mim-suggest-take').addEventListener('click', takeSuggest);
     refreshSuggest();
@@ -778,14 +773,8 @@
 
   // คำแนะนำพิมพ์ต่อ: โมเดลตัวอักษรที่เขียนเอง ทำงานในเครื่องทั้งหมด ค่าเริ่มต้นปิด เปิดด้วยปุ่มในแถบด้านบน
   // ใช้เติมคำในช่องถามเท่านั้น ไม่ใช้ตอบคำถาม (คำตอบของมิ้มยังมาจากกฎและความรู้เดิม)
-  const SUGGEST_KEY = 'nino_mim_suggest_v1';
+  // ไม่มีปุ่มเปิดปิดแล้ว: ทำงานอัตโนมัติเมื่อโมเดลพร้อม (ตามแนวทางสมองอัตโนมัติ ไม่มีสวิตช์ปิด)
   function suggestAvailable() { return !!(window.NINO && NINO.Suggest && NINO.Suggest.available()); }
-  function suggestOn() {
-    try { return localStorage.getItem(SUGGEST_KEY) === '1'; } catch (e) { return false; }
-  }
-  function setSuggestOn(v) {
-    try { localStorage.setItem(SUGGEST_KEY, v ? '1' : '0'); } catch (e) { /* เก็บไม่ได้ก็ใช้ค่าในหน้านี้ */ }
-  }
   function hideSuggest() {
     state.suggestAction = null;
     const box = $('mim-suggest');
@@ -793,13 +782,7 @@
   }
   // โมเดลคำถัดไปและตัวสะกด สร้างครั้งแรกเมื่อต้องใช้ จากคลังคำและชุดความรู้เริ่มต้นเท่านั้น
   function refreshSuggest() {
-    const on = suggestOn() && suggestAvailable();
-    const btn = $('mim-suggest-toggle');
-    if (btn) {
-      btn.setAttribute('aria-pressed', String(suggestOn()));
-      btn.textContent = 'คำแนะนำพิมพ์: ' + (suggestOn() ? 'เปิด' : 'ปิด');
-      btn.disabled = !suggestAvailable();
-    }
+    const on = suggestAvailable();
     const input = $('mim-input');
     if (!on || !input || !input.value || input.selectionStart !== input.value.length) { hideSuggest(); return; }
     const v = input.value;

@@ -851,8 +851,8 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 53545,
-   "sha": "377df4c395424abb"
+   "bytes": 52868,
+   "sha": "9205114709095c64"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -901,8 +901,8 @@
   },
   {
    "path": "mim/tests/charlm-suggest-popup-test.js",
-   "bytes": 4914,
-   "sha": "081d189c3a2e107d"
+   "bytes": 4323,
+   "sha": "69672b7f4c71a130"
   },
   {
    "path": "mim/tests/chat-behavior-test.js",
@@ -1006,13 +1006,13 @@
   },
   {
    "path": "mim/tests/mim-assist-popup-test.js",
-   "bytes": 5975,
-   "sha": "fb45b1bd588c05d5"
+   "bytes": 5758,
+   "sha": "4edfa5263e78f668"
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 7284,
-   "sha": "b7b7ebb75d2e36fc"
+   "bytes": 7224,
+   "sha": "820b6a065577e7a9"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
