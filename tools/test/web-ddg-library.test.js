@@ -6,16 +6,24 @@ let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
 const SAMPLE = fs.readFileSync(path.join(__dirname, 'fixtures', 'ddg-html-sample.html'), 'utf8');
 const BOT = fs.readFileSync(path.join(__dirname, 'fixtures', 'ddg-html-bot.html'), 'utf8');
+const EMPTY = '<!DOCTYPE html><html><body><div id="links" class="results"><div class="result result--no-result">No results.</div></div></body></html>';
+const FALLBACK = '<html><body><div class="result"><h2><a href="https://www.example.org/alt">Alt title</a></h2><span class="result__snippet">Alt snippet</span></div><div class="result"><h2><a href="https://www.example.org/alt">Alt title</a></h2></div><div class="result"><h2><a href="https://duckduckgo.com/y.js?ad=1">Ad</a></h2></div><div class="result"><p>robot and bottle words, no link</p></div></body></html>';
 const DDG_URL = 'https://www.example.org/arsenic-rivers';
 
 (async () => {
   console.log('== DuckDuckGo HTML + library (no keys)');
   const h = await start();
   const { page } = h;
-  const ddg = { calls: 0, queries: [], mode: 'ok' };
+  const ddg = { calls: 0, queries: [], methods: [], mode: 'ok' };
   await h.ctx.route(u => /html\.duckduckgo\.com/.test(u.href), async r => {
-    ddg.calls++; ddg.queries.push(new URL(r.request().url()).searchParams.get('q'));
-    await r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ddg.mode === 'bot' ? BOT : SAMPLE });
+    ddg.calls++; const m = r.request().method(); ddg.methods.push(m);
+    ddg.queries.push(new URL(r.request().url()).searchParams.get('q') || new URLSearchParams(r.request().postData() || '').get('q'));
+    let body = SAMPLE;
+    if (ddg.mode === 'bot') body = BOT;
+    else if (ddg.mode === 'postonly') body = m === 'POST' ? SAMPLE : EMPTY;
+    else if (ddg.mode === 'empty') body = EMPTY;
+    else if (ddg.mode === 'fallback') body = FALLBACK;
+    await r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: body });
   });
   await h.ctx.route(u => /api\.duckduckgo\.com|stackexchange\.com/.test(u.href), r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"items":[],"RelatedTopics":[]}' }));
   await h.ctx.route(u => /generativelanguage/.test(u.href), r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: 'สรุป' }] } }] }) }));
@@ -35,6 +43,24 @@ const DDG_URL = 'https://www.example.org/arsenic-rivers';
   ok(p.first && /Mining runoff releases arsenic into rivers/.test(p.first.text), 'snippet text extracted');
   ok(!JSON.stringify(p).includes('Sponsored') && !JSON.stringify(p).includes('Ad text'), 'ad text never returned');
   ok(p.bot && /ยืนยันว่าไม่ใช่บอท/.test(p.bot), 'bot challenge raises a clear error: ' + p.bot);
+
+  // 1b) parser edge cases: no-result page is empty (not an error), fallback selectors, duplicate and ad links skipped, the word "robot" alone is not a bot challenge
+  const p2 = await page.evaluate(([e, f]) => {
+    const empty = ninoWeb.parseDdgHtml(e);
+    const fb = ninoWeb.parseDdgHtml(f);
+    return { empty: empty.length, fb: fb, fbUrls: fb.map(x => x.url) };
+  }, [EMPTY, FALLBACK]);
+  ok(p2.empty === 0, 'no-result page returns zero results without an error');
+  ok(p2.fb.length === 1 && p2.fb[0].url === 'https://www.example.org/alt', 'fallback h2 selector finds the link once: ' + JSON.stringify(p2.fbUrls));
+  ok(p2.fb[0] && p2.fb[0].text === 'Alt snippet', 'fallback snippet read from .result__snippet');
+  ok(!p2.fbUrls.some(u => /y\.js/.test(u)), 'ad redirect links are skipped');
+
+  // 1c) GET empty -> one POST form retry returns the results
+  await page.evaluate(() => { delete window.ninoFetch; });
+  ddg.mode = 'postonly'; ddg.methods = [];
+  const s1cRaw = await page.evaluate(async () => { const r = await ninoWeb.search('สารหนูในดินทราย', {}); return { urls: r.map(x => x.url), errs: r.errs, on: ninoWeb.on(), guard: JSON.stringify(window.ninoGuard.state()).slice(0, 200) }; }); const s1c = s1cRaw.urls;
+  ok(s1c.includes(DDG_URL) && ddg.methods.includes('GET') && ddg.methods.includes('POST'), 'empty GET falls back to one POST: methods=' + ddg.methods.join(',') + ' calls=' + ddg.calls + ' urls=' + JSON.stringify(s1cRaw));
+  ddg.mode = 'ok';
 
   // 2) no keys, browser fetch path (no ninoFetch)
   await page.evaluate(() => { delete window.ninoFetch; localStorage.removeItem('nino-config-v3'); localStorage.removeItem('nino.google'); });
