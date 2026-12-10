@@ -1,7 +1,7 @@
 (function(){
 var LS=localStorage,KEY='nino.web',MAXCTX=5200;
 var pending=null;
-var CAP={gemini:20000,cse:10000,ddg:6000,ddgHtml:9000,wiki:6000,stack:6000};
+var CAP={gemini:20000,cse:10000,ddg:6000,ddgHtml:20000,wiki:6000,stack:6000};
 function cap(p,ms,name,errs){return Promise.race([p,new Promise(function(res){setTimeout(function(){errs.push(name+': หมดเวลาหลัง '+Math.round(ms/1000)+' วินาที');res([]);},ms);})]);}
 function on(){return LS.getItem(KEY)!=='0';}
 function setOn(v){LS.setItem(KEY,v?'1':'0');sync();document.dispatchEvent(new CustomEvent('nino:web',{detail:{on:!!v}}));}
@@ -25,27 +25,46 @@ async function stack(q){
 var d=await get('https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&pagesize=3&site=stackoverflow&filter=default&q='+encodeURIComponent(q));
 return(d.items||[]).map(function(x){return{src:'Stack Overflow',title:plain(x.title),url:x.link,text:'score '+x.score+' · answers '+x.answer_count+(x.is_answered?' · answered':'')};});
 }
-/* DuckDuckGo HTML results page (ไม่ใช้คีย์). ในแอปเรียกผ่าน ninoGuard -> ninoFetch (native http) จึงไม่ติด CORS */
-var DDG_HTML='https://html.duckduckgo.com/html/?q=';
+/* DuckDuckGo HTML results page (ไม่ใช้คีย์). ในแอปเรียกผ่าน ninoGuard -> ninoFetch (native http) จึงไม่ติด CORS
+ * ลำดับ: ขอด้วย GET ก่อน ถ้าไม่มีผลลัพธ์เลยและหน้าไม่ใช่หน้าบอท ลองแบบฟอร์ม (POST) หนึ่งครั้ง
+ * ทุกความล้มเหลวบอกสาเหตุชัด: สถานะ HTTP, ขอให้ยืนยันบอท, หรือหมดเวลา */
+var DDG_HTML='https://html.duckduckgo.com/html/';
+var DDG_UA='NINO-app (+https://github.com/NINO-MARIO/NINO)';
 function ddgUnwrap(h){try{var u=new URL(h,'https://duckduckgo.com');var x=u.searchParams.get('uddg');return x||u.href;}catch(e){return'';}}
+function ddgText(el){return el?String(el.textContent||'').replace(/\s+/g,' ').trim():'';}
+function ddgIsBot(html){return /anomaly-modal|unusual traffic|confirm this is not a robot/i.test(String(html||''));}
 function parseDdgHtml(html){
 var doc=new DOMParser().parseFromString(String(html||''),'text/html');
-var out=[];
-doc.querySelectorAll('.result').forEach(function(el){
-if(el.classList.contains('result--ad'))return;
-var a=el.querySelector('a.result__a');if(!a)return;
+var out=[],seen={};
+var els=doc.querySelectorAll('.result');
+for(var i=0;i<els.length&&out.length<6;i++){
+var el=els[i];
+if(el.classList.contains('result--ad')||el.classList.contains('result--no-result'))continue;
+var a=el.querySelector('a.result__a')||el.querySelector('.result__title a')||el.querySelector('h2 a');
+if(!a)continue;
 var url=ddgUnwrap(a.getAttribute('href')||'');
-if(!/^https?:\/\//.test(url))return;
-var sn=el.querySelector('.result__snippet');
-out.push({src:'DuckDuckGo',title:plain(a.textContent),url:url,text:sn?plain(sn.textContent):''});
-});
-if(!out.length&&/anomaly|unusual traffic|bot/i.test(String(html||'').slice(0,4000)))throw new Error('DuckDuckGo ขอให้ยืนยันว่าไม่ใช่บอท ลองใหม่ภายหลัง');
-return out.slice(0,6);
+if(!/^https?:\/\//.test(url))continue;
+if(/duckduckgo\.com\/y\.js/.test(url))continue;
+if(seen[url])continue;seen[url]=1;
+var sn=el.querySelector('.result__snippet')||el.querySelector('.result__body > a:not(.result__a)');
+out.push({src:'DuckDuckGo',title:ddgText(a),url:url,text:ddgText(sn)});
+}
+if(!out.length&&ddgIsBot(html))throw new Error('DuckDuckGo ขอให้ยืนยันว่าไม่ใช่บอท ลองใหม่ภายหลัง');
+return out;
+}
+async function ddgRequest(q,method){
+var h={Accept:'text/html','Accept-Language':'th,en;q=0.8','User-Agent':DDG_UA};
+var o={headers:h},url=DDG_HTML;
+if(method==='POST'){h['Content-Type']='application/x-www-form-urlencoded';o.method='POST';o.body='q='+encodeURIComponent(q)+'&kl=th-th';}
+else{url=DDG_HTML+'?q='+encodeURIComponent(q)+'&kl=th-th';}
+var r=await G().fetch(url,o,{timeout:8000,retries:1});
+if(!r.ok)throw new Error('DuckDuckGo HTML ตอบ '+r.status+(r.status===202?' (รอการยืนยัน)':''));
+return r.text();
 }
 async function ddgHtml(q){
-var r=await G().fetch(DDG_HTML+encodeURIComponent(q),{headers:{Accept:'text/html','User-Agent':'NINO-app (+https://github.com/NINO-MARIO/NINO)'}},{timeout:9000,retries:1});
-if(!r.ok)throw new Error('DuckDuckGo HTML ตอบ '+r.status);
-return parseDdgHtml(await r.text());
+var out=parseDdgHtml(await ddgRequest(q,'GET'));
+if(out.length)return out;
+return parseDdgHtml(await ddgRequest(q,'POST'));
 }
 /* Library books (skills/<cat>/<shelf>/<book>/Skill.md + notebook.md) and the knowledge shelf are searched locally. */
 var STOPW=/^(ที่|และ|ของ|ใน|เป็น|การ|ให้|ได้|มี|ไม่|จะ|กับ|ว่า|วันนี้|วัน|นี้|ไง|บ้าง|หน่อย|ค่ะ|ครับ|คะ|นะ|อยาก|เรื่อง|ฟัง|เล่า|คุย|อีก|ไหม|อะไร|สวัสดี|the|a|an|of|to|in|is|and|or)$/i;
