@@ -278,6 +278,8 @@
   "mim/tests/spiking-test.js": "เทสต์สมองสไปก์: ตัดสินได้ เรียนจากรางวัลและโทษ และไม่แตะคำตอบ",
   "mim/neuropil-map.html": "หน้าแผนที่ neuropil สมองแมลงวัน (อ่านอย่างเดียว) ออกแบบสำหรับมือถือ 390 px ค้นหาและดูค่า pre/post",
   "mim/tests/neuropil-map-test.js": "เทสต์หน้าแผนที่ neuropil บนเบราว์เซอร์ 390 px: 78 แถว ค้นได้ ไม่มีแถบเลื่อนแนวนอน ไม่มีข้อผิดพลาด",
+  "js/duck-panel.js": "แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป",
+  "tools/test/duck-panel-test.js": "เทสต์แผงเป็ดบนเบราว์เซอร์ 390 px: ปุ่มเปิดแผง ค้นและดูผล ส่งให้สรุป ไม่มีข้อผิดพลาด",
   "mim/transformer-infer.js": "Transformer ตัวอักษรใน JS (causal attention, layernorm, gelu) ออฟไลน์ ใช้เติมคำต่อเท่านั้น ไม่ใช้ตอบคำถาม ตรงกับ Python ทดสอบด้วย mim/tests/transformer-mix-test.js",
   "mim/mixlm-infer.js": "ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python",
   "mim/tests/brain-refs-test.js": "เทสต์ระยะที่ 1-2: การอ้างอิงและขั้นตอนคิดต่อคำตอบ ไม่มีการส่งต่อโมเดลภายนอก โมเดลเลือกเฉพาะกลุ่มที่ผ่านเกณฑ์เดิม",
