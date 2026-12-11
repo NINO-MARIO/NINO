@@ -33,7 +33,7 @@ export class Wllama {
   console.log('== llm-hub: เส้นทาง, คิว, แคช, อุ่นเครื่อง, พรีเซ็ต, log, ตรวจระบบ, หน้าจอ');
   const h = await H.start();
   const P = h.page;
-  await h.ctx.route(u => u.href === 'https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/esm/index.js',
+  await h.ctx.route(u => u.href.endsWith('/third_party/wllama/esm/index.mjs'),
     r => r.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE }));
   let apiHits = 0;
   const apiUrls = [];
@@ -122,6 +122,9 @@ export class Wllama {
   ok(await P.evaluate(() => ninoLLMHub.pick({ noLocal: true }).kind === 'prev'), 'noLocal (Nadia) never picks the model');
   await P.evaluate(() => ninoLLMHub.setRoute('auto'));
   ok(await P.evaluate(() => ninoLLMHub.pick({ localOk: true }).kind === 'prev'), 'auto with key uses the original chain');
+  await P.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }));
+  ok(await P.evaluate(() => ninoLLMHub.pick({ localOk: true }).kind === 'model'), 'auto offline with key + ready model picks model');
+  await P.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => true, configurable: true }));
   await setCfgKey('');
   ok(await P.evaluate(() => ninoLLMHub.pick({ localOk: true }).kind === 'model'), 'auto without key + ready model + localOk picks model');
   ok(await P.evaluate(() => ninoLLMHub.pick({ localOk: false }).kind === 'prev'), 'auto without localOk keeps the original behaviour');
