@@ -181,8 +181,8 @@
   },
   {
    "path": "js/agent-offline.js",
-   "bytes": 11852,
-   "sha": "9e8a1f3ca01fd55e"
+   "bytes": 12685,
+   "sha": "0d8672ce691d8459"
   },
   {
    "path": "js/amongai-core.js",
@@ -331,8 +331,8 @@
   },
   {
    "path": "js/focus-chat.js",
-   "bytes": 6141,
-   "sha": "857641f254951299"
+   "bytes": 6341,
+   "sha": "16c975dc278d3d4f"
   },
   {
    "path": "js/fonts.js",
