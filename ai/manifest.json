@@ -421,8 +421,8 @@
   },
   {
    "path": "js/llm-hub.js",
-   "bytes": 31302,
-   "sha": "8c6a05fb247168b3"
+   "bytes": 31593,
+   "sha": "feb4ebd92526a9cb"
   },
   {
    "path": "js/llm-providers.js",
@@ -441,8 +441,8 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 52872,
-   "sha": "81545493b70325f9"
+   "bytes": 53963,
+   "sha": "ea59594f54a57346"
   },
   {
    "path": "js/loop-guard.js",
@@ -1253,6 +1253,11 @@
    "path": "third_party/thaieditbench/NOTICE.md",
    "bytes": 1451,
    "sha": "656922cb2196dd48"
+  },
+  {
+   "path": "third_party/wllama/NOTICE.md",
+   "bytes": 781,
+   "sha": "d42c5e066b24a639"
   },
   {
    "path": "trash.js",

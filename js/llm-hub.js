@@ -79,7 +79,9 @@
         : { kind: 'off', why: 'โหมด API ยังไม่มี API Key (โมเดลในเครื่องถูกปิดในโหมดนี้)' };
     }
     // อัตโนมัติ: ถ้ามีคีย์ใช้ห่วงโซ่เดิม ถ้าไม่มีและโมเดลพร้อมและผู้เรียกส่ง localOk จึงใช้โมเดลผ่านคิว
-    if (!hasApi() && a.localOk && modelReady() && !modelOff()) return { kind: 'model' };
+    // ออฟไลน์: ไม่มีทางเรียก API ได้ จึงใช้โมเดลในเครื่องที่พร้อมแม้มีคีย์
+    var offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if ((!hasApi() || offline) && a.localOk && modelReady() && !modelOff()) return { kind: 'model' };
     return { kind: 'prev' };
   }
 

@@ -14,7 +14,11 @@
 (function () {
   'use strict';
   var WLLAMA_VERSION = '3.8.1'; // เผยแพร่ 2026-10-02 (เก่ากว่า 2 สัปดาห์)
-  var CDN = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@' + WLLAMA_VERSION + '/esm/';
+  // ตัวรัน wllama คัดลอกมาไว้ในรีโป (third_party/wllama, MIT) เพื่อใช้ออฟไลน์ได้และไม่เรียกเครือข่ายภายนอก
+  var CDN = (function () {
+    try { return new URL('third_party/wllama/esm/', typeof document !== 'undefined' ? document.baseURI : location.href).href; }
+    catch (e) { return 'third_party/wllama/esm/'; } // ไม่มีหน้าเว็บ (เช่นตอนทดสอบแบบ vm) ใช้พาธสัมพันธ์
+  })();
   // ขนาดเป็นค่าประมาณจากหน้าไฟล์ของ Hugging Face (ไม่ใช่จำนวนไบต์แน่นอน)
   var MODELS = [
     {
@@ -287,7 +291,12 @@
     return Promise.race([settle, bound]);
   }
   function getModule() {
-    if (!modPromise) modPromise = import(CDN + 'index.js').catch(function (e) { modPromise = null; throw e; });
+    // โหลดโค้ด wllama เป็นข้อความแล้วส่งเข้า import() ผ่าน blob ที่เป็น text/javascript
+    // จึงไม่พึ่ง MIME ของเซิร์ฟเวอร์หรือ WebView (ไฟล์ .mjs บางที่ถูกส่งเป็น octet-stream)
+    if (!modPromise) modPromise = fetch(CDN + 'index.mjs')
+      .then(function (r) { if (!r.ok) throw new Error('wllama HTTP ' + r.status); return r.text(); })
+      .then(function (code) { return import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); })
+      .catch(function (e) { modPromise = null; throw e; });
     return modPromise;
   }
   // URL เดียวกับที่ wllama ใช้ดาวน์โหลด (ใช้เป็นกุญแจหาไฟล์ในแคช)
