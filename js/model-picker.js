@@ -111,6 +111,13 @@
             gBtn.setAttribute('aria-pressed', guardOn ? 'true' : 'false');
             ns.appendChild(el('div', 'np-note', 'ไม่โหลดโมเดลที่เกินงบ RAM ของเครื่อง (ค่า RAM จากเบราว์เซอร์เป็นค่าประมาณ)'));
             ns.appendChild(gBtn);
+            var sp = (root.NINOLocalLLM && typeof root.NINOLocalLLM.speedLog === 'function') ? root.NINOLocalLLM.speedLog().slice(-3) : [];
+            if (sp.length) {
+                ns.appendChild(el('div', 'np-note', 'สถิติการตอบล่าสุดจากแอป (ค่าดิบ ยังไม่แปลงเป็นความเร็ว):'));
+                sp.slice().reverse().forEach(function (e) {
+                    ns.appendChild(el('div', 'np-note', (e.model || 'โมเดล') + ': ' + JSON.stringify(e.stats).slice(0, 120)));
+                });
+            }
             var using = (root.NINOLocalLLM && root.NINOLocalLLM.MODEL) || null;
             nat.forEach(function (m) {
                 var row = el('div', 'gd-item');
