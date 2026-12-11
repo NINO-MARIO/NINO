@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48297,
-   "sha": "23bffd0bc132ae9c"
+   "bytes": 48664,
+   "sha": "c9a3bd5daef24835"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46500,
-   "sha": "993c72334ae2dfed"
+   "bytes": 46551,
+   "sha": "ebb044f876dcc0d6"
   },
   {
    "path": "js/amongai-core.js",
@@ -426,13 +426,18 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 50666,
-   "sha": "853ab300962b76dd"
+   "bytes": 51385,
+   "sha": "1b25a4d11885eb89"
   },
   {
    "path": "js/loop-guard.js",
    "bytes": 856,
    "sha": "126c1c126562b5bf"
+  },
+  {
+   "path": "js/memory-guard.js",
+   "bytes": 2432,
+   "sha": "e6c01ebe327a3c08"
   },
   {
    "path": "js/memory.js",
@@ -441,8 +446,8 @@
   },
   {
    "path": "js/model-picker.js",
-   "bytes": 13642,
-   "sha": "3f4cfbaf3c8772af"
+   "bytes": 14634,
+   "sha": "4d0f4c4052ab8bc9"
   },
   {
    "path": "js/modes-session.js",

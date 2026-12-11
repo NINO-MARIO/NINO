@@ -17,6 +17,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "แคตตาล็อกโมเดลในเครื่อง: sha256 ขนาด และตรงกับ NinoLlm.kt" node tools/test/native-catalog-test.js
   step "ปุ่มโมเดล: เลือกโมเดลหลักและ Pool จากโมเดลที่ค้นพบ ซิงก์หน้าตั้งค่า (browser)" node tools/test/model-picker-test.js
   step "ปุ่มโมเดล: หมวดโมเดลในเครื่อง (แอป Android) เลือกได้ ส่งชื่อโมเดลถูก ไม่แตะ config, ไม่แสดงเมื่อไม่มีแอป (browser)" node tools/test/model-picker-native.test.js
+  step "กันเครื่องค้าง: งบ RAM ตาม zip, โหลดที่เกินงบถูกปฏิเสธก่อนดาวน์โหลด, สวิตช์ปิดได้, เครื่องใหญ่ผ่าน (browser)" node tools/test/memory-guard-test.js
   step "แผงเป็ด DuckDuckGo บนมือถือ 390 px: ปุ่มเปิดแผง ค้นและดูผล ส่งให้สรุป (browser)" node tools/test/duck-panel-test.js
   step "เว็บ: DuckDuckGo HTML ไม่ใช้คีย์ + ห้องสมุด + ชั้นความรู้ ในแชตและห้องเรียน (browser)" node tools/test/web-ddg-library.test.js
   step "วันที่: เวลาจริงในพรอมต์ทุกโหมด + เครื่องมือ now + history.log (node)" node tools/test/date-utils.test.js

@@ -39,8 +39,9 @@ async function openSheet(P) {
   ok(Array.isArray(sec) && sec.length === 2, 'หมวดโมเดลในเครื่องแสดงสองรายการเมื่อแอปรายงานสองตัว: ' + JSON.stringify(sec));
 
   // ตัวที่กำลังใช้มีป้ายกำกับ ตัวอื่นมีปุ่ม "ใช้โมเดลนี้"
-  const useBtns = await P.evaluate(() => Array.from(document.querySelectorAll('#nino-m-sheet [data-section="native"] button')).map(b => b.textContent));
-  ok(useBtns.length === 1 && useBtns[0] === 'ใช้โมเดลนี้', 'มีปุ่มใช้โมเดลนี้ 1 ปุ่ม (ตัวที่ไม่ได้ใช้): ' + JSON.stringify(useBtns));
+  // นับเฉพาะปุ่ม "ใช้โมเดลนี้" (สวิตช์กันเครื่องค้างอยู่ในหมวดเดียวกันแต่ไม่ใช่ปุ่มเลือกโมเดล)
+  const useBtns = await P.evaluate(() => Array.from(document.querySelectorAll('#nino-m-sheet [data-section="native"] button')).map(b => b.textContent).filter(t => t === 'ใช้โมเดลนี้'));
+  ok(useBtns.length === 1, 'มีปุ่มใช้โมเดลนี้ 1 ปุ่ม (ตัวที่ไม่ได้ใช้): ' + JSON.stringify(useBtns));
   const usingLabel = await P.evaluate(() => { const s = document.querySelector('#nino-m-sheet [data-section="native"]'); return s && s.textContent.indexOf('กำลังใช้') >= 0; });
   ok(usingLabel === true, 'มีป้าย "กำลังใช้" ตรงตัวที่ใช้อยู่');
 

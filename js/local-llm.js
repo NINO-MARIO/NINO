@@ -65,7 +65,8 @@
     NOT_INSTALLED: 'ยังไม่มีไฟล์โมเดลในแอป', CHECKSUM: 'ไฟล์ที่ดาวน์โหลดไม่ตรงกับค่าตรวจสอบ ลองใหม่',
     DOWNLOAD_HOST: 'ที่อยู่ดาวน์โหลดไม่ได้รับอนุญาต', DOWNLOAD_HTTP: 'ดาวน์โหลดโมเดลไม่สำเร็จ ลองใหม่เมื่อสัญญาณดีขึ้น',
     STORAGE: 'บันทึกไฟล์โมเดลไม่ได้ ตรวจพื้นที่ว่าง', NOT_LOADED: 'โมเดลยังไม่ได้โหลด', CANCELLED: 'ยกเลิกแล้ว',
-    UNKNOWN_MODEL: 'ไม่รู้จักโมเดลนี้', INVALID_INPUT: 'ไม่มีข้อความให้ตอบ'
+    UNKNOWN_MODEL: 'ไม่รู้จักโมเดลนี้', INVALID_INPUT: 'ไม่มีข้อความให้ตอบ',
+    MEMORY_BUDGET: 'โมเดลนี้ใหญ่เกินงบ RAM ของเครื่อง ลองรุ่นที่เล็กกว่า (ปิดกันเครื่องค้างได้ที่ชีตโมเดล)'
   };
   // llm เป็น true เมื่อแอปยืนยันว่ารองรับ llm.* (js/native-bridge.js ถาม info แล้วตั้งค่า)
   function nativeHost() { var n = window.ninoNative; return !!(n && n.llm === true && typeof n.call === 'function'); }
@@ -334,6 +335,10 @@
   // โหลดตัวรันและไฟล์โมเดล (เรียกหลังผู้ใช้ยืนยันแล้วเท่านั้น หรือเรียกเองเมื่อ canAutoLoad)
   // โหลดผ่านแอป Android: แอปดาวน์โหลดและตรวจ sha256 เอง แล้วโหลดเข้า llama.cpp
   function loadNative() {
+    /* กันเครื่องค้าง: เช็กงบก่อนดาวน์โหลด เพื่อไม่โหลดไฟล์ที่เครื่องจะรันไม่ได้ */
+    var guard = window.ninoMemoryGuard;
+    var gr = (guard && guard.enabled() && guard.reason(MODEL.bytes)) || '';
+    if (gr) { state = 'error'; lastError = NATIVE_ERRORS[gr] || gr; emit(); return Promise.reject(new Error(gr)); }
     var myGen = ++gen;
     state = 'downloading'; progress = 0; lastError = '';
     setMarker(MODEL.id); armStall(myGen); emit();
