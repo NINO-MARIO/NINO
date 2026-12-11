@@ -314,5 +314,7 @@
   "tools/model-release.py": "ดาวน์โหลดโมเดลจาก Hugging Face ที่ revision ที่ปักไว้ ตรวจขนาดและ sha256 แล้วปล่อยเป็น GitHub Release (รันใน CI เท่านั้น)",
   "tools/model-release.json": "รายการโมเดลที่ปล่อยเป็น Release พร้อม revision, sha256, ขนาด และใบอนุญาต",
   ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ",
-  "tools/test/native-ram-warn-test.js": "เทสต์เบราว์เซอร์: กันเครื่องค้าง (js/memory-guard.js) งบ RAM ตาม zip, โหลดที่เกินงบถูกปฏิเสธก่อนดาวน์โหลด, สวิตช์ในชีตโมเดลสลับค่าได้, ไม่มีผลเมื่อสวิตช์ปิด"
+  "tools/test/native-ram-warn-test.js": "เทสต์เบราว์เซอร์: กันเครื่องค้าง (js/memory-guard.js) งบ RAM ตาม zip, โหลดที่เกินงบถูกปฏิเสธก่อนดาวน์โหลด, สวิตช์ในชีตโมเดลสลับค่าได้, ไม่มีผลเมื่อสวิตช์ปิด",
+  "js/agent-online.js": "เอเจนต์ขั้นที่ 2 ส่วนออฟไลน์: เครื่องคิดเลข วันที่และเวลา แปลงหน่วย พอร์ตจาก zip ADTRA (agent.js) ไม่ยิงเครือข่าย ไม่ใช้ eval ยังไม่ต่อเข้าการตอบแชต",
+  "tools/test/agent-online-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย"
 }

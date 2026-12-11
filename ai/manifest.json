@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 49090,
-   "sha": "0e9f6e11529b48d6"
+   "bytes": 49514,
+   "sha": "5a73033bd89502d3"
   },
   {
    "path": "README.md",
@@ -176,13 +176,18 @@
   },
   {
    "path": "index.html",
-   "bytes": 46603,
-   "sha": "3ea0afd3dcc0736e"
+   "bytes": 46654,
+   "sha": "8c47945b5eeea97c"
   },
   {
    "path": "js/agent-offline.js",
    "bytes": 12685,
    "sha": "0d8672ce691d8459"
+  },
+  {
+   "path": "js/agent-online.js",
+   "bytes": 10277,
+   "sha": "54a047200dd02a36"
   },
   {
    "path": "js/amongai-core.js",
