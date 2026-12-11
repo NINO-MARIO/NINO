@@ -30,7 +30,7 @@
 - หลังเพิ่ม/ลบไฟล์: `node tools/make-now.js && python3 tools/make-manifests.py` (CI รีเฟรชให้ในบันเดิลที่ปล่อยอยู่แล้ว)
 
 ## ตั้งค่า GitHub ให้ AI แก้โค้ดได้
-กดปุ่ม ใส่ owner / repo (`nino-app`) / branch / token (สิทธิ์ Contents: read & write) — token เก็บใน localStorage เครื่องเดียว ห้าม commit
+กดปุ่ม ใส่ owner / repo (`NINO`) / branch / token (สิทธิ์ Contents: read & write) — token เก็บใน localStorage เครื่องเดียว ห้าม commit
 
 ## หอสมุดสกิล
 `skills/` (หมวด › ชั้น › เล่ม สารบัญอยู่ท้าย `NOW.md`) · `skill-lib.js` (เครื่องมือ sh/skill_*/self_patch) · `lock.js` (หน้าต่างรหัสผ่าน) · เปิดแอปด้วย `?safe=1` เพื่อล้างการแก้ตัวเองในเครื่อง
