@@ -159,22 +159,17 @@
 141. mim/data/spell-pairs-th.js  
 142. mim/data/known-words-th.js  
 143. mim/engine/34-aliases.js  
-144. mim/charlm-weights.js  
-145. mim/charlm-infer.js  
-146. mim/clustlm-weights.js  
-147. mim/clustlm-infer.js  
-148. mim/ngramlm-weights.js  
-149. mim/ngramlm-infer.js  
-150. mim/transformer-weights.js  
-151. mim/transformer-big-weights.js  
-152. mim/transformer-infer.js  
-153. mim/mixlm-infer.js  
-154. mim/mim.js  
-155. app.js  
-156. js/drawer-orbit.js  
-157. js/llm-hub.js  
-158. js/knowledge-search.js  
-159. js/knowledge-tools.js
+144. mim/charlm-infer.js  
+145. mim/clustlm-infer.js  
+146. mim/ngramlm-infer.js  
+147. mim/transformer-infer.js  
+148. mim/mixlm-infer.js  
+149. mim/mim.js  
+150. app.js  
+151. js/drawer-orbit.js  
+152. js/llm-hub.js  
+153. js/knowledge-search.js  
+154. js/knowledge-tools.js
 
 ## แผนที่ไฟล์ (บทบาทมาจาก tools/file-roles.json · เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นั่น)
 | ไฟล์ | บทบาท |

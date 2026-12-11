@@ -49,7 +49,7 @@
   }
 
   function model() {
-    if (!tried) {
+    if (!tried && root.MIM_TRANSFORMER_WEIGHTS) {
       tried = true;
       try { M = load(root.MIM_TRANSFORMER_WEIGHTS); } catch (e) { M = null; }
     }
@@ -59,7 +59,7 @@
   // โมเดลใหญ่ (ไม่บังคับ) โหลดจาก MIM_TRANSFORMER_BIG_WEIGHTS ถ้าไม่มีหรือคำศัพท์ไม่ตรงจะไม่ใช้
   var bigM = null, bigTried = false, bigOK = null;
   function bigModel() {
-    if (!bigTried) {
+    if (!bigTried && root.MIM_TRANSFORMER_BIG_WEIGHTS) {
       bigTried = true;
       try { bigM = load(root.MIM_TRANSFORMER_BIG_WEIGHTS); } catch (e) { bigM = null; }
     }

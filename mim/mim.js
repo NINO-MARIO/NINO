@@ -816,6 +816,7 @@
     const input = $('mim-input');
     const text = input.value.trim();
     if (!text || !state.booted) return;
+    if (!weightsDone) { waitWeightsThen(send); return; }
     input.value = '';
     hideSuggest();
     bubble('user', text, '');
@@ -885,9 +886,41 @@
     reader.readAsText(file);
   }
 
+  /* น้ำหนักโมเดลของมิ้ม (รวมราว 1.8 MB) โหลดตอนเปิดมิ้มครั้งแรก ไม่โหลดตอนเปิดแอป */
+  const WEIGHT_FILES = ['./mim/charlm-weights.js', './mim/clustlm-weights.js', './mim/ngramlm-weights.js', './mim/transformer-weights.js', './mim/transformer-big-weights.js'];
+  let weightsDone = false, weightsPromise = null;
+  function ensureWeights() {
+    if (weightsDone) return Promise.resolve();
+    if (!weightsPromise) {
+      weightsPromise = WEIGHT_FILES.reduce(function (p, src) {
+        return p.then(function () {
+          return new Promise(function (res, rej) {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = function () { res(); };
+            s.onerror = function () { rej(new Error('โหลดไม่ได้: ' + src)); };
+            document.head.appendChild(s);
+          });
+        });
+      }, Promise.resolve()).then(function () { weightsDone = true; }, function (e) { weightsPromise = null; throw e; });
+    }
+    return weightsPromise;
+  }
+  // รอน้ำหนักก่อนตอบ: ระหว่างรอจะแสดงข้อความสั้นๆ ข้อความที่พิมพ์ค้างไว้ในช่องจะไม่หาย
+  function waitWeightsThen(fn) {
+    if (state.weightWait) return;
+    state.weightWait = true;
+    bubble('nino', 'กำลังโหลดความรู้ของมิ้มนิดหนึ่งนะคะ', '', null, 'mim');
+    ensureWeights().then(function () { state.weightWait = false; fn(); }, function () {
+      state.weightWait = false;
+      bubble('nino', 'โหลดความรู้ของมิ้มไม่สำเร็จ ลองส่งอีกครั้งนะคะ', '', null, 'mim');
+    });
+  }
+
   function open() {
     build();
     loadFonts();
+    ensureWeights().then(function () { if (state.open) refreshQa(); }, function () {});
     boot();
     state.root.hidden = false;
     state.open = true;
