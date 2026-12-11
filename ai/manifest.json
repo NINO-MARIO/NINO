@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 49514,
-   "sha": "5a73033bd89502d3"
+   "bytes": 50338,
+   "sha": "c2cef6d923b08e59"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46654,
-   "sha": "8c47945b5eeea97c"
+   "bytes": 46744,
+   "sha": "a409bfd9c819d9c3"
   },
   {
    "path": "js/agent-offline.js",
@@ -218,6 +218,11 @@
    "path": "js/boot.js",
    "bytes": 3072,
    "sha": "2b142468ec4b0f75"
+  },
+  {
+   "path": "js/brain.js",
+   "bytes": 7228,
+   "sha": "04d3ae1f57a23eb7"
   },
   {
    "path": "js/button-fx.js",
@@ -336,8 +341,8 @@
   },
   {
    "path": "js/focus-chat.js",
-   "bytes": 6341,
-   "sha": "16c975dc278d3d4f"
+   "bytes": 6683,
+   "sha": "6bfc4e70f092bf0b"
   },
   {
    "path": "js/fonts.js",
@@ -543,6 +548,11 @@
    "path": "js/prompt-cache.js",
    "bytes": 10252,
    "sha": "df50a7c29e4c571e"
+  },
+  {
+   "path": "js/quality.js",
+   "bytes": 8757,
+   "sha": "c571591f165a3325"
   },
   {
    "path": "js/research.js",
