@@ -3,12 +3,37 @@ function handleMemoryExport() {
     const dump = JSON.stringify({
         facts: session.memory.facts, events: session.memory.events, summaries: session.memory.summaries, episodic: episodicStore.episodes, roleplayMemory: SPACES.roleplay.memory, skill: window.ninoAgent ? window.ninoAgent.skill.get() : '', characters: allCharacters, exportedAt: Date.now()
     }, null, 2);
+    const name = 'nino-memory-' + Date.now() + '.json';
+    const nat = window.ninoNative && typeof window.ninoNative.call === 'function' ? window.ninoNative : null;
+    // ในแอป WebView การดาวน์โหลดไฟล์ถูกทิ้ง จึงบันทึกผ่านตัวเลือกไฟล์ของแอป (bridge รุ่น 4 ขึ้นไป เหมือน site168)
+    if (nat && Number(nat.bridge) >= 4) {
+        exportNative(nat, name, dump);
+        return;
+    }
     const url = URL.createObjectURL(new Blob([dump], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'nino-memory-' + Date.now() + '.json';
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportNative(nat, name, dump) {
+    const blob = new Blob([dump], { type: 'application/json' });
+    const say = function (m, ok) { if (typeof toast === 'function') toast(m, ok ? 'ok' : 'err'); };
+    if (blob.size > 16 * 1024 * 1024) { say('ไฟล์ความจำใหญ่เกินไปสำหรับบันทึกในแอป', false); return; }
+    const fr = new FileReader();
+    fr.onload = function () {
+        const s = String(fr.result), k = s.indexOf(',');
+        nat.call('saveFile', { name: name, mime: 'application/json', data: k < 0 ? '' : s.slice(k + 1) })
+            .then(function (r) {
+                const saved = !!(r && r.saved);
+                say(saved ? 'ส่งออกความจำแล้ว' : 'ยังไม่ได้บันทึก: ' + ((r && r.error) || 'ไม่ได้บันทึก'), saved);
+            })
+            .catch(function (e) { say('ส่งออกไม่สำเร็จ: ' + String((e && e.message) || e), false); });
+    };
+    fr.onerror = function () { say('ส่งออกไม่สำเร็จ: อ่านข้อมูลไม่ได้', false); };
+    fr.readAsDataURL(blob);
 }
 
 async function handleMemoryImport(file) {
