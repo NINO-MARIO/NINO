@@ -441,8 +441,8 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 51866,
-   "sha": "32acc202e090384d"
+   "bytes": 52872,
+   "sha": "81545493b70325f9"
   },
   {
    "path": "js/loop-guard.js",
