@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 50338,
-   "sha": "c2cef6d923b08e59"
+   "bytes": 50177,
+   "sha": "8c9ff2f120f338d6"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46744,
-   "sha": "a409bfd9c819d9c3"
+   "bytes": 46458,
+   "sha": "39a60d86c4c791ce"
   },
   {
    "path": "js/agent-offline.js",
@@ -676,8 +676,8 @@
   },
   {
    "path": "mim/charlm-infer.js",
-   "bytes": 5883,
-   "sha": "51a9ae7dc93a3285"
+   "bytes": 5910,
+   "sha": "5984c672a304bc1f"
   },
   {
    "path": "mim/charlm-weights.js",
@@ -686,8 +686,8 @@
   },
   {
    "path": "mim/clustlm-infer.js",
-   "bytes": 6861,
-   "sha": "e98e023328509311"
+   "bytes": 6889,
+   "sha": "7f67d5920feb5fd1"
   },
   {
    "path": "mim/clustlm-weights.js",
@@ -901,8 +901,8 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 52868,
-   "sha": "9205114709095c64"
+   "bytes": 54961,
+   "sha": "c248579bd682757b"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -921,8 +921,8 @@
   },
   {
    "path": "mim/ngramlm-infer.js",
-   "bytes": 5099,
-   "sha": "c0b6ca5d7f7a448e"
+   "bytes": 5125,
+   "sha": "7b6e6652e26a6f16"
   },
   {
    "path": "mim/ngramlm-weights.js",
@@ -1050,6 +1050,11 @@
    "sha": "9404ef58e3934f5b"
   },
   {
+   "path": "mim/tests/lazy-weights-test.js",
+   "bytes": 5060,
+   "sha": "f5de8b6e8b305dbb"
+  },
+  {
    "path": "mim/tests/learn-test.js",
    "bytes": 11620,
    "sha": "8bf074b1b8ff18c7"
@@ -1171,8 +1176,8 @@
   },
   {
    "path": "mim/transformer-infer.js",
-   "bytes": 13680,
-   "sha": "5dd32bdda3851ac3"
+   "bytes": 13748,
+   "sha": "6eb5863cdc4258ed"
   },
   {
    "path": "mim/transformer-weights.js",

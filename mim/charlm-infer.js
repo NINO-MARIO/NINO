@@ -42,7 +42,7 @@
   }
 
   function model() {
-    if (!tried) {
+    if (!tried && root.MIM_CHARLM_WEIGHTS) {
       tried = true;
       try { M = load(root.MIM_CHARLM_WEIGHTS); } catch (e) { M = null; }
     }

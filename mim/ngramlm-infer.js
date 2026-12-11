@@ -36,7 +36,7 @@
   }
 
   function model() {
-    if (!tried) {
+    if (!tried && root.MIM_NGRAM_WEIGHTS) {
       tried = true;
       try { M = load(root.MIM_NGRAM_WEIGHTS); } catch (e) { M = null; }
     }

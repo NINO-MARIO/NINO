@@ -51,7 +51,7 @@
   }
 
   function model() {
-    if (!tried) {
+    if (!tried && root.MIM_CLUSTLM_WEIGHTS) {
       tried = true;
       try { M = load(root.MIM_CLUSTLM_WEIGHTS); } catch (e) { M = null; }
     }
