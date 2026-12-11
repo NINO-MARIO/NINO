@@ -221,8 +221,8 @@
   },
   {
    "path": "js/brain.js",
-   "bytes": 7228,
-   "sha": "04d3ae1f57a23eb7"
+   "bytes": 9718,
+   "sha": "05cd3c1f543d8a57"
   },
   {
    "path": "js/button-fx.js",
@@ -341,8 +341,8 @@
   },
   {
    "path": "js/focus-chat.js",
-   "bytes": 6683,
-   "sha": "6bfc4e70f092bf0b"
+   "bytes": 7512,
+   "sha": "30c310b08c2e9c4e"
   },
   {
    "path": "js/fonts.js",

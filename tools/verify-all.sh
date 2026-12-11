@@ -22,6 +22,9 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "เอเจนต์ออฟไลน์: เครื่องคิดเลข (ไม่ใช้ eval) วันที่ แปลงหน่วย ไม่ยิงเครือข่าย (browser)" node tools/test/agent-offline-test.js
   step "เอเจนต์ออฟไลน์: เครื่องคิดเลข (ไม่ใช้ eval) วันที่ แปลงหน่วย ไม่ยิงเครือข่าย (browser)" node tools/test/agent-online-test.js
   step "เอเจนต์ออฟไลน์: เครื่องคิดเลข (ไม่ใช้ eval) วันที่ แปลงหน่วย ไม่ยิงเครือข่าย (browser)" node tools/test/brain-quality-test.js
+  step "เอเจนต์ออฟไลน์: เครื่องคิดเลข (ไม่ใช้ eval) วันที่ แปลงหน่วย ไม่ยิงเครือข่าย (browser)" node tools/test/online-chat-wire-test.js
+  step "เอเจนต์ออฟไลน์: เครื่องคิดเลข (ไม่ใช้ eval) วันที่ แปลงหน่วย ไม่ยิงเครือข่าย (browser)" node tools/test/brain-shelf-test.js
+  step "เอเจนต์ออฟไลน์: เครื่องคิดเลข (ไม่ใช้ eval) วันที่ แปลงหน่วย ไม่ยิงเครือข่าย (browser)" node tools/test/quality-retry-test.js
   step "ไม่มีป้ายเหลืองเริ่มแอปตอนยังไม่มีคีย์ สถานะรอ API Key ยังอยู่ (browser)" node tools/test/no-key-banner-test.js
   step "เครื่องมือออฟไลน์ในแชตจริง: ข้อเท็จจริงคำนวณไปถึงคำขอ API, คำถามทั่วไปไม่มี (browser)" node tools/test/agent-chat-wiring-test.js
   step "แผงเป็ด DuckDuckGo บนมือถือ 390 px: ปุ่มเปิดแผง ค้นและดูผล ส่งให้สรุป (browser)" node tools/test/duck-panel-test.js
