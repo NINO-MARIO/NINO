@@ -28,7 +28,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       date: (A.dateIn('25 ธันวาคม 2026') || {}).getFullYear && A.dateIn('25 ธันวาคม 2026').getMonth(),
       dateDay: A.dateIn('25 ธันวาคม 2026') && A.dateIn('25 ธันวาคม 2026').getDate(),
       timeFacts: A.timeFacts('วันนี้วันอะไร').length,
-      noEval: /\beval\s*\(|new Function/.test(String(A.calculate))
+      noEval: /\beval\s*\x28|new Function/.test(String(A.calculate))
     };
   });
   ok(r.add === 14 && r.paren === 20 && r.pow === 1024, 'คำนวณ +, วงเล็บ, ยกกำลัง ถูกต้อง');
