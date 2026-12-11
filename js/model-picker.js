@@ -102,6 +102,15 @@
         var nat = nativeModels();
         if (nat && nat.length) {
             var ns = section('native', 'โมเดลในเครื่อง (แอป Android)');
+            /* กันเครื่องค้าง: สวิตช์เปิด/ปิดเก็บที่ localStorage (ดู js/memory-guard.js) */
+            var guardOn = !!(root.ninoMemoryGuard && root.ninoMemoryGuard.enabled());
+            var gBtn = btn(guardOn ? 'กันเครื่องค้าง: เปิด (กดเพื่อปิด)' : 'กันเครื่องค้าง: ปิด (กดเพื่อเปิด)', function () {
+                if (root.ninoMemoryGuard) root.ninoMemoryGuard.setEnabled(!guardOn);
+                render(sh, '');
+            }, 'm-guard');
+            gBtn.setAttribute('aria-pressed', guardOn ? 'true' : 'false');
+            ns.appendChild(el('div', 'np-note', 'ไม่โหลดโมเดลที่เกินงบ RAM ของเครื่อง (ค่า RAM จากเบราว์เซอร์เป็นค่าประมาณ)'));
+            ns.appendChild(gBtn);
             var using = (root.NINOLocalLLM && root.NINOLocalLLM.MODEL) || null;
             nat.forEach(function (m) {
                 var row = el('div', 'gd-item');
