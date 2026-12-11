@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48664,
-   "sha": "c9a3bd5daef24835"
+   "bytes": 49090,
+   "sha": "0e9f6e11529b48d6"
   },
   {
    "path": "README.md",
@@ -41,8 +41,8 @@
   },
   {
    "path": "app.js",
-   "bytes": 15891,
-   "sha": "39f73c955befec08"
+   "bytes": 15553,
+   "sha": "195eadc9e4d3856a"
   },
   {
    "path": "assetlinks.json",
@@ -176,8 +176,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 46551,
-   "sha": "ebb044f876dcc0d6"
+   "bytes": 46603,
+   "sha": "3ea0afd3dcc0736e"
+  },
+  {
+   "path": "js/agent-offline.js",
+   "bytes": 11852,
+   "sha": "9e8a1f3ca01fd55e"
   },
   {
    "path": "js/amongai-core.js",

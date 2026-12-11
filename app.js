@@ -363,10 +363,7 @@ async function init() {
     const _hasKey = providerHasKey(cfg);
     if (!_hasKey) {
         setStatus('', 'รอ API Key');
-        const _remind = () => toast('กดปุ่ม เพื่อตั้งค่า API (' + providerLabel(cfg.provider) + ') ก่อน', 'warn');
-        // ถ้าเทอร์มินัล/คอนโซลเปิดอยู่ ให้รอจนปิดก่อน ไม่งั้นแถบจะทับผลลัพธ์
-        const _waitConsole = () => (window.ninoConsole && window.ninoConsole.isOpen && window.ninoConsole.isOpen()) ? setTimeout(_waitConsole, 500) : _remind();
-        setTimeout(_waitConsole, 600);
+        /* ไม่มีป้ายเตือนสีเหลืองตอนเริ่มแอปแล้ว (สถานะ "รอ API Key" ยังแสดงอยู่ในแถบสถานะ) */
     }
     else {
         setStatus('on', 'พร้อม');
