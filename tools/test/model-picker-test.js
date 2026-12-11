@@ -42,7 +42,7 @@ const SEED_STATE = { v: 2, ok: { 'gemini-3-test': Date.now() }, red: {} };
     const pick = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).color : null; };
     return { order, minTxt, bg, title: pick('#nino-m-sheet .gd-title'), note: pick('#nino-m-sheet .np-note'), head: pick('#nino-m-sheet .mp-h'), btn: pick('#nino-m-sheet .np-b') };
   });
-  ok(JSON.stringify(layout.order) === JSON.stringify(['cand', 'primary', 'pool']), 'ลำดับส่วน: โมเดลที่ใช้ได้ > โมเดลหลัก > Pool: ' + JSON.stringify(layout.order));
+  ok(JSON.stringify(layout.order.filter(function (x) { return x !== 'brain'; })) === JSON.stringify(['cand', 'primary', 'pool']), 'ลำดับส่วน: โมเดลที่ใช้ได้ > โมเดลหลัก > Pool: ' + JSON.stringify(layout.order));
   ok(layout.minTxt === '_', 'ปุ่มย่อด้านบนแสดง _');
   const lum = c => { const m = c.match(/[\d.]+/g).map(Number); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };

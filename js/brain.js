@@ -172,5 +172,15 @@ function searchShelf(rows, question, limit = 3) {
   }
   function memories() { return load().map(function (r) { return { id: r.id, text: r.text, at: r.at }; }); }
   function forget() { save([]); saveShelf([]); }
-  root.ninoBrain = { onUserText: onUserText, promptBlock: promptBlock, polish: polish, memories: memories, forget: forget };
+  /** นำเข้าเนื้อหาเพื่อสอนมิ้ม (จากไฟล์หรือข้อความ) คืน true เมื่อบันทึกได้ */
+  function teach(text) {
+    var body = String(text || '').trim().slice(0, 200000);
+    if (body.length < 20) return false;
+    var sh = loadShelf();
+    sh.push({ id: 'k' + String(Date.now()) + Math.random().toString(36).slice(2, 6), name: 'ที่ผู้ใช้สอน', text: body, at: Date.now() });
+    saveShelf(sh);
+    return true;
+  }
+  function shelfCount() { return loadShelf().length; }
+  root.ninoBrain = { onUserText: onUserText, promptBlock: promptBlock, polish: polish, memories: memories, forget: forget, teach: teach, shelfCount: shelfCount };
 })(typeof window !== 'undefined' ? window : globalThis);
