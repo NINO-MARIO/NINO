@@ -29,6 +29,18 @@
     }
     function validName(s) { return NAME_RE.test(String(s || '').trim()); }
 
+    /* โมเดลในแอป Android: รายการจาก NINOLocalLLM.MODELS ที่เป็น native (แอปรายงานผ่าน llm.status) แสดงเมื่อแอปรองรับ llm.* เท่านั้น */
+    function nativeModels() {
+        var n = root.ninoNative, L = root.NINOLocalLLM;
+        if (!n || n.llm !== true || !L || !L.MODELS) return null;
+        return L.MODELS.filter(function (m) { return m && m.backend === 'native'; });
+    }
+    /* เลือกโมเดลในเครื่อง: เปลี่ยนค่าที่ใช้เท่านั้น ไม่โหลด ไม่ดาวน์โหลด ไม่แตะ config */
+    function useNative(id, sh) {
+        try { if (root.NINOLocalLLM && root.NINOLocalLLM.setModel) root.NINOLocalLLM.setModel(id); } catch (e) { /* เลือกไม่ได้ แสดงสถานะเดิม */ }
+        render(sh, '');
+    }
+
     /* ซิงก์หน้าตั้งค่า LLM Provider: ค่าเดียวกันกับที่แผงเปลี่ยน */
     function syncSettings(c) {
         var m = document.getElementById('cfg-model');
@@ -85,6 +97,23 @@
             cand.appendChild(row);
         });
         sh.appendChild(cand);
+
+        /* 1b) โมเดลในเครื่อง (แอป Android) */
+        var nat = nativeModels();
+        if (nat && nat.length) {
+            var ns = section('native', 'โมเดลในเครื่อง (แอป Android)');
+            var using = (root.NINOLocalLLM && root.NINOLocalLLM.MODEL) || null;
+            nat.forEach(function (m) {
+                var row = el('div', 'gd-item');
+                row.appendChild(el('div', 'gd-title', m.name || m.id));
+                var acts = el('div', 'gp-tools');
+                if (using && using.id === m.id) acts.appendChild(el('span', 'np-note', 'กำลังใช้'));
+                else acts.appendChild(btn('ใช้โมเดลนี้', function () { useNative(m.id, sh); }));
+                row.appendChild(acts);
+                ns.appendChild(row);
+            });
+            sh.appendChild(ns);
+        }
 
         /* 2) โมเดลหลัก: ช่องพิมพ์ชื่อเอง */
         var prim = section('primary', 'โมเดลหลัก');
@@ -177,12 +206,25 @@
     }
 
     function open() {
+        subscribeNative(); /* ถ้าโมเดลในเครื่องโหลดหลังปุ่มสร้างแล้ว จะยังติดตามได้ */
         var sh = sheetEl();
         render(sh, '');
         sh.classList.add('open');
+        /* ขอ llm.status จากแอป (ครั้งเดียวต่อการเปิดแอป) แล้วรายการโมเดลในเครื่องจะถูกวาดใหม่ผ่าน subscribe */
+        try { if (root.NINOLocalLLM && root.NINOLocalLLM.status) root.NINOLocalLLM.status(); } catch (e) { /* ไม่มีแอป ไม่ต้องทำอะไร */ }
+    }
+    var subscribed = false;
+    function subscribeNative() {
+        if (subscribed || !root.NINOLocalLLM || typeof root.NINOLocalLLM.subscribe !== 'function') return;
+        subscribed = true;
+        root.NINOLocalLLM.subscribe(function () {
+            var sh = document.getElementById(SHEET);
+            if (sh && sh.classList.contains('open')) render(sh, '');
+        });
     }
 
     function mount() {
+        subscribeNative();
         var rrf = document.getElementById('rrf-btn');
         var mb = document.getElementById('music-btn');
         if (document.getElementById(BTN)) return true;
