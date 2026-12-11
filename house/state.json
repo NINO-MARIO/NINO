@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T10:35:22.734Z",
+  "generatedAt": "2026-12-11T21:04:27.201Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,58 +10,52 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/house-handoff ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/state-handoff-refresh ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
-    },
-    {
-      "id": "handoff-stale",
-      "sev": "low",
-      "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 3 วัน",
-      "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
     }
   ],
   "git": {
-    "branch": "feat/house-handoff",
-    "upstream": "origin/main",
-    "ahead": 0,
+    "branch": "docs/state-handoff-refresh",
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "d638f91",
-      "fullSha": "d638f9142323566211cc2fad8392bbc69ed95ad1",
-      "date": "2026-12-09T10:28:52+00:00",
-      "subject": "บ้านของ Claude: ผสมทุกช่องทางสถานะ (git, ls-remote, gh, connector) (#31)"
+      "sha": "d5fa1b0",
+      "fullSha": "d5fa1b0801d7079f5b02a345f976c2a014dbfeaa",
+      "date": "2026-12-11T20:39:19+00:00",
+      "subject": "perf: น้ำหนักมิ้มโหลดเมื่อเปิดมิ้มครั้งแรก (#69)"
     },
     "recent": [
       {
-        "sha": "d638f91",
-        "date": "2026-12-09T10:28:52+00:00",
-        "subject": "บ้านของ Claude: ผสมทุกช่องทางสถานะ (git, ls-remote, gh, connector) (#31)"
+        "sha": "d5fa1b0",
+        "date": "2026-12-11T20:39:19+00:00",
+        "subject": "perf: น้ำหนักมิ้มโหลดเมื่อเปิดมิ้มครั้งแรก (#69)"
       },
       {
-        "sha": "fa82246",
-        "date": "2026-12-09T09:59:30+00:00",
-        "subject": "บ้านของ Claude: หน้าจอและการแจ้งเตือนสถานะรีโป (อ่านอย่างเดียว) (#30)"
+        "sha": "b6b414e",
+        "date": "2026-12-11T20:25:40+00:00",
+        "subject": "fix: ส่งออกความจำในแอปผ่านการบันทึกของแอป (#68)"
       },
       {
-        "sha": "db3f604",
-        "date": "2026-12-09T05:30:12+00:00",
-        "subject": "วิจัย: Transformer ขนาดใหญ่ด้วย numpy วัดแล้ว ยังไม่ส่งเข้าแอป (#29)"
+        "sha": "c05a451",
+        "date": "2026-12-11T20:06:26+00:00",
+        "subject": "feat: wllama ในรีโป และโมเดลในเครื่องเมื่อออฟไลน์ (#67)"
       },
       {
-        "sha": "9f02ca1",
-        "date": "2026-12-09T03:34:54+00:00",
-        "subject": "มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง (#27)"
+        "sha": "26025e2",
+        "date": "2026-12-11T19:56:18+00:00",
+        "subject": "feat: ค่าเริ่มต้นโมเดล Qwen3 และ 100dvh (#66)"
       },
       {
-        "sha": "e381840",
-        "date": "2026-12-09T03:12:26+00:00",
-        "subject": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด (#25)"
+        "sha": "1e4879e",
+        "date": "2026-12-11T14:44:40+00:00",
+        "subject": "test: แก้ lint-evaluate ใน agent-offline-test (#65)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 31,
-      "mergedPrs": 28
+      "pullRefs": 69,
+      "mergedPrs": 66
     }
   },
   "gh": {
@@ -77,27 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d638f91",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48281545615",
-        "createdAt": "2026-12-09T10:28:55Z"
+        "headSha": "d5fa1b0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48871083650",
+        "createdAt": "2026-12-11T20:39:22Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d638f91",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48281545757",
-        "createdAt": "2026-12-09T10:28:55Z"
-      },
-      {
-        "name": "NINO rotate signing password (manual)",
-        "event": "workflow_dispatch",
-        "conclusion": "failure",
-        "status": "completed",
-        "headSha": "3394fd6",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/47655608110",
-        "createdAt": "2026-12-06T13:32:49Z"
+        "headSha": "d5fa1b0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48871083570",
+        "createdAt": "2026-12-11T20:39:22Z"
       }
     ]
   },
@@ -106,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 165411,
+    "tokens": 347403,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-09T10:35:19.793Z",
+    "at": "2026-12-11T21:04:27.027Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

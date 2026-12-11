@@ -6,8 +6,8 @@
  "files": [
   {
    "path": "CHANGES.md",
-   "bytes": 145870,
-   "sha": "253ce62a2f717648"
+   "bytes": 149001,
+   "sha": "4067b691e3f99a6e"
   },
   {
    "path": "DECISIONS.md",
@@ -16,18 +16,18 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 153481,
-   "sha": "12512b5b3153d17f"
+   "bytes": 157769,
+   "sha": "650895d03d87a71e"
   },
   {
    "path": "NOW.md",
-   "bytes": 50177,
-   "sha": "8c9ff2f120f338d6"
+   "bytes": 50144,
+   "sha": "53b81b7593393aa1"
   },
   {
    "path": "README.md",
-   "bytes": 9792,
-   "sha": "cb3d72e725f98244"
+   "bytes": 9788,
+   "sha": "ba9cb5d1316426a1"
   },
   {
    "path": "Readme.html",
@@ -166,8 +166,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3883,
-   "sha": "9baf886d0a810530"
+   "bytes": 3034,
+   "sha": "757700a2db856f0e"
   },
   {
    "path": "house/test.js",
