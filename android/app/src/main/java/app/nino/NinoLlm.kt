@@ -1,5 +1,6 @@
 package app.nino
 
+import android.app.ActivityManager
 import android.content.Context
 import com.avendrasolviera.adtraphone.NativeLlama
 import org.json.JSONArray
@@ -218,9 +219,15 @@ class NinoLlm(private val ctx: Context) {
     }
 
     /** Loads the installed file into a native handle. */
-    fun load(model: String) {
+    /**
+     * Loads one installed model. Returns true when the phone's free RAM looks too small for it.
+     * The web side refuses such loads itself while its memory guard is on; with the guard off,
+     * this only reports the warning and still loads (same budget formula as memory-guard.js).
+     */
+    fun load(model: String, guard: Boolean = true): Boolean {
         val spec = specOf(model)
         if (!isInstalled(spec)) throw LlmError("NOT_INSTALLED")
+        val low = !guard && lowMemory(spec)
         synchronized(lock) {
             if (handle == 0L) handle = NativeLlama.create()
             if (loaded) NativeLlama.unload(handle)
@@ -235,6 +242,16 @@ class NinoLlm(private val ctx: Context) {
             loaded = true
             loadedId = model
         }
+        return low
+    }
+
+    private fun lowMemory(spec: Spec): Boolean {
+        val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
+        val mi = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(mi)
+        val needMb = spec.bytes / (1024.0 * 1024.0) * 1.5 + 448.0
+        val availMb = mi.availMem / (1024.0 * 1024.0)
+        return needMb > availMb
     }
 
     /**

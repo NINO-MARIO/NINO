@@ -141,8 +141,8 @@ class NativeBridge(
                 JSONObject().put("installed", llm.isInstalled())
             }
             "llm.load" -> llmOp(send, id, op) {
-                llm.load(m.optString("model"))
-                JSONObject().put("loaded", true)
+                val low = llm.load(m.optString("model"), m.optBoolean("guard", true))
+                JSONObject().put("loaded", true).apply { if (low) put("warning", "LOW_MEMORY") }
             }
             "llm.chat" -> llmOp(send, id, op) { flag ->
                 val msgs = m.optJSONArray("messages") ?: JSONArray()
