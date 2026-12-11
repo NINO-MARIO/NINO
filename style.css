@@ -3,10 +3,10 @@ html,body{background:var(--n-bg);color:var(--n-ink);font-family:'Noto Sans Thai'
 button,[role=button]{min-height:36px}
 #app-header{padding-top:max(env(safe-area-inset-top),6px)}
 *,*::before,*::after{box-sizing:border-box;}
-html,body{margin:0;padding:0;height:100%;background:#14111A;color:#E9E2EE;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai","Thonburi",Tahoma,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;height:100dvh;background:#14111A;color:#E9E2EE;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai","Thonburi",Tahoma,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .font-mono-code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
 .font-roleplay{font-family:"Sarabun","Noto Sans Thai","Thonburi",Georgia,serif;line-height:1.85;letter-spacing:0.2px;}
-#nino{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#14111A;position:relative;}
+#nino{width:100%;height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#14111A;position:relative;}
 img,canvas,video,svg{max-width:100%;}
 button:active,[role="button"]:active{transform:scale(0.96);opacity:0.9;}
 .pulse-dot{animation:soft-pulse 2s cubic-bezier(0.4,0,0.6,1) infinite;}

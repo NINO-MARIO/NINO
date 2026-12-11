@@ -29,6 +29,8 @@ class LlmError(val code: String) : Exception(code)
 class NinoLlm(private val ctx: Context) {
     companion object {
         const val MODEL_ID = "native_sakthai_coder15_q4km"
+        /** ค่าเริ่มต้นของแอป: Qwen3-0.6B (เล็กสุดในชุดและโหลดได้บนเครื่องที่ RAM น้อย) */
+        const val DEFAULT_MODEL_ID = "native:qwen3-0.6b:q8_0"
         const val TAG = "model-sakthai-coder-1.5b-q4km"
         const val ORIGIN_REVISION = "948ff67096a06702d3ef5e747fc04f506bef6231"
         const val FILE = "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
@@ -55,7 +57,7 @@ class NinoLlm(private val ctx: Context) {
             val sha256: String, val arch: String, val fileType: Int
         )
 
-        /** โมเดลทั้งหมดที่ปล่อยเป็น Release ของรีโป รุ่นแรก (ค่าเริ่มต้น) คือ SakThai */
+        /** โมเดลทั้งหมดที่ปล่อยเป็น Release ของรีโป รุ่นแรก ค่าเริ่มต้นคือ DEFAULT_MODEL_ID */
         val SPECS: Map<String, Spec> = listOf(
             Spec(MODEL_ID, TAG, FILE, BYTES, SHA256, ARCH, FILE_TYPE),
             Spec(
@@ -71,9 +73,9 @@ class NinoLlm(private val ctx: Context) {
     @Volatile private var loadedId = ""
     @Volatile private var generating = false
 
-    private fun modelFile(spec: Spec = SPECS.getValue(MODEL_ID)): File = File(File(ctx.filesDir, "llm"), spec.file)
+    private fun modelFile(spec: Spec = SPECS.getValue(DEFAULT_MODEL_ID)): File = File(File(ctx.filesDir, "llm"), spec.file)
 
-    fun isInstalled(spec: Spec = SPECS.getValue(MODEL_ID)): Boolean = modelFile(spec).let { it.isFile && it.length() == spec.bytes }
+    fun isInstalled(spec: Spec = SPECS.getValue(DEFAULT_MODEL_ID)): Boolean = modelFile(spec).let { it.isFile && it.length() == spec.bytes }
 
     private fun specOf(id: String): Spec = SPECS[id] ?: throw LlmError("UNKNOWN_MODEL")
 
@@ -86,7 +88,7 @@ class NinoLlm(private val ctx: Context) {
     }
 
     fun status(): JSONObject = JSONObject()
-        .put("model", MODEL_ID)
+        .put("model", DEFAULT_MODEL_ID)
         .put("installed", isInstalled())
         .put("loaded", loaded)
         .put("loadedModel", loadedId)
