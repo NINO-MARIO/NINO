@@ -469,6 +469,20 @@
   }
 
   // ตอบผ่านแอป Android: แอปรันโมเดลและส่งข้อความกลับทีละส่วน ตรวจคำตอบด้วยกติกาเดียวกับ wllama
+  /* บันทึกสถิติความเร็วที่แอปส่งกลับมา (stats) ไว้ในเครื่อง 20 รายการล่าสุด ไม่ส่งออกไปไหน */
+  var SPEED_KEY = 'nino.llm.speed';
+  function recordSpeed(res, model) {
+    try {
+      var stats = res && Array.isArray(res.stats) ? res.stats : null;
+      if (!stats) return;
+      var log = JSON.parse(window.localStorage.getItem(SPEED_KEY) || '[]');
+      log.push({ at: Date.now(), model: model || '', stats: stats.slice(0, 8) });
+      window.localStorage.setItem(SPEED_KEY, JSON.stringify(log.slice(-20)));
+    } catch (e) { /* ไม่มีที่เก็บ ไม่บันทึก */ }
+  }
+  function speedLog() {
+    try { var a = JSON.parse(window.localStorage.getItem(SPEED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
   async function generateNative(a) {
     if (a.signal && a.signal.aborted) throw abortErr();
     var cap = a.longOut ? LONG_PROMPT_CHARS : NATIVE_PROMPT_CHARS;
@@ -486,12 +500,14 @@
       temperature: a.temperature != null ? Number(a.temperature) : 0.7
     }, function (m) { if (typeof m.chunk === 'string') text += m.chunk; });
     if (a.signal) a.signal.addEventListener('abort', function () { p.cancel(); });
-    try { await withTimeout(p, genTimeoutMs, function () { try { p.cancel(); } catch (x) { /* ไม่เป็นไร */ } }); } catch (e) {
+    var res = null;
+    try { res = await withTimeout(p, genTimeoutMs, function () { try { p.cancel(); } catch (x) { /* ไม่เป็นไร */ } }); } catch (e) {
       if (a.signal && a.signal.aborted) throw abortErr();
       if (e && e.timeout) throw e;
       throw new Error(nativeFriendly(e));
     }
     if (a.signal && a.signal.aborted) throw abortErr();
+    recordSpeed(res, activeNativeId());
     lastUsage = null; // แอปยังไม่ส่งจำนวนโทเคนกลับมาในรูปแบบที่ยืนยันแล้ว
     var why = checkCode(String(text).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, ''));
     if (why) throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why);
@@ -687,6 +703,7 @@
     canAutoLoad: canAutoLoad,
     load: load,
     generate: generate,
+    speedLog: speedLog,
     checkCode: checkCode,
     CODE_RULES: CODE_RULES,
     forget: forget,

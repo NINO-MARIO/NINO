@@ -323,5 +323,6 @@
   "tools/test/online-chat-wire-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย",
   "tools/test/brain-shelf-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย",
   "tools/test/quality-retry-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย",
-  "tools/test/brain-ui-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย"
+  "tools/test/brain-ui-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย",
+  "tools/test/llm-speed-test.js": "เทสต์เบราว์เซอร์: เอเจนต์ออฟไลน์ (js/agent-offline.js) เครื่องคิดเลขไม่ใช้ eval วันที่ แปลงหน่วย และไม่ยิงเครือข่าย"
 }
