@@ -313,5 +313,6 @@
   "tools/test/native-catalog-test.js": "เทสต์ข้อมูลแคตตาล็อกโมเดลในเครื่อง และการตรงกับ NinoLlm.kt",
   "tools/model-release.py": "ดาวน์โหลดโมเดลจาก Hugging Face ที่ revision ที่ปักไว้ ตรวจขนาดและ sha256 แล้วปล่อยเป็น GitHub Release (รันใน CI เท่านั้น)",
   "tools/model-release.json": "รายการโมเดลที่ปล่อยเป็น Release พร้อม revision, sha256, ขนาด และใบอนุญาต",
-  ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ"
+  ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ",
+  "tools/test/native-ram-warn-test.js": "เทสต์เบราว์เซอร์: กันเครื่องค้าง (js/memory-guard.js) งบ RAM ตาม zip, โหลดที่เกินงบถูกปฏิเสธก่อนดาวน์โหลด, สวิตช์ในชีตโมเดลสลับค่าได้, ไม่มีผลเมื่อสวิตช์ปิด"
 }

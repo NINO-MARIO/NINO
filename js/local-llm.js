@@ -118,6 +118,7 @@
     if (!saved) MODEL = NATIVE_MODEL;
   }
   function nativeCall(op, params, onEv) { return window.ninoNative.call(op, Object.assign({ model: activeNativeId() }, params || {}), onEv); }
+  function memoryGuardOn() { return window.ninoMemoryGuard && typeof window.ninoMemoryGuard.enabled === 'function' ? !!window.ninoMemoryGuard.enabled() : true; }
   function nativeFriendly(e) { var c = e && e.message; return c && NATIVE_ERRORS[c] ? NATIVE_ERRORS[c] : friendly(e); }
 
   var KEY_MODEL = 'nino.llm.model'; // รหัสโมเดลที่เลือก ไม่มีหรือไม่รู้จัก = ตัวแรก
@@ -353,7 +354,8 @@
       await mine.native;
       if (dl === mine) dl = null;
       if (myGen !== gen) throw abortErr();
-      await nativeCall('llm.load', {});
+      var lr = await nativeCall('llm.load', { guard: memoryGuardOn() });
+      if (lr && lr.warning === 'LOW_MEMORY' && typeof toast === 'function') toast('แรมของเครื่องอาจไม่พอ โหลดโมเดลต่อแล้ว อาจทำให้เครื่องช้าหรือค้าง', 'warn');
       if (myGen !== gen) throw abortErr();
       clearTimeout(stallTimer); stallTimer = null;
       wl = NATIVE_RUNNER; state = 'ready'; progress = 100;
