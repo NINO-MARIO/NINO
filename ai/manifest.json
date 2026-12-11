@@ -221,8 +221,8 @@
   },
   {
    "path": "js/brain.js",
-   "bytes": 9718,
-   "sha": "05cd3c1f543d8a57"
+   "bytes": 10363,
+   "sha": "19ab9004b877052e"
   },
   {
    "path": "js/button-fx.js",
@@ -461,8 +461,8 @@
   },
   {
    "path": "js/model-picker.js",
-   "bytes": 14634,
-   "sha": "4d0f4c4052ab8bc9"
+   "bytes": 17513,
+   "sha": "6be41b8119d9c876"
   },
   {
    "path": "js/modes-session.js",

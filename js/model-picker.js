@@ -124,6 +124,41 @@
             sh.appendChild(ns);
         }
 
+        /* 1c) สมอง: สวิตช์ข้อมูลออนไลน์ และนำเข้าเอกสารให้มิ้มเรียน (ดู js/agent-online.js และ js/brain.js) */
+        var bs = section('brain', 'สมอง');
+        var onOn = false;
+        try { onOn = localStorage.getItem('nino.agentOnline') === '1'; } catch (e) { onOn = false; }
+        var oBtn = btn(onOn ? 'ข้อมูลออนไลน์: เปิด (กดเพื่อปิด)' : 'ข้อมูลออนไลน์: ปิด (กดเพื่อเปิด)', function () {
+            try { localStorage.setItem('nino.agentOnline', onOn ? '0' : '1'); } catch (e) { /* ไม่มีที่เก็บ */ }
+            render(sh, '');
+        }, 'm-online');
+        oBtn.setAttribute('aria-pressed', onOn ? 'true' : 'false');
+        bs.appendChild(el('div', 'np-note', 'เมื่อเปิด คำถามเรื่องอากาศ ค่าเงิน สถานที่ หรือวิกิ จะส่งคำค้นไปยังบริการภายนอก (ค่าเริ่มต้นปิด)'));
+        bs.appendChild(oBtn);
+        var shelfCount = (root.ninoBrain && root.ninoBrain.shelfCount) ? root.ninoBrain.shelfCount() : 0;
+        bs.appendChild(el('div', 'np-note', 'เอกสารที่มิ้มเรียนไว้: ' + shelfCount + ' รายการ'));
+        var fileIn = el('input');
+        fileIn.type = 'file';
+        fileIn.accept = '.txt,.md,text/plain,text/markdown';
+        fileIn.id = 'm-import-file';
+        fileIn.style.display = 'none';
+        fileIn.addEventListener('change', function () {
+            var f = fileIn.files && fileIn.files[0];
+            fileIn.value = '';
+            if (!f) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                var ok = !!(root.ninoBrain && root.ninoBrain.teach && root.ninoBrain.teach(String(reader.result || '')));
+                if (typeof root.toast === 'function') root.toast(ok ? 'นำเข้าเอกสารแล้ว มิ้มจะค้นเนื้อหานี้ตามคำถาม' : 'ไฟล์สั้นเกินไปหรือว่างเปล่า ยังไม่ได้นำเข้า', ok ? 'ok' : 'warn');
+                render(sh, '');
+            };
+            reader.onerror = function () { if (typeof root.toast === 'function') root.toast('อ่านไฟล์ไม่ได้', 'warn'); };
+            reader.readAsText(f);
+        });
+        bs.appendChild(fileIn);
+        bs.appendChild(btn('สอนมิ้ม: นำเข้าเอกสาร (.txt / .md)', function () { fileIn.click(); }, 'm-import'));
+        sh.appendChild(bs);
+
         /* 2) โมเดลหลัก: ช่องพิมพ์ชื่อเอง */
         var prim = section('primary', 'โมเดลหลัก');
         var setRow = el('div', 'gp-bar');
