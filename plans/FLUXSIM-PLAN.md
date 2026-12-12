@@ -475,7 +475,7 @@
 | ขั้น | สถานะ | หลักฐาน |
 |---|---|---|
 | A0 build type sim | ทำแล้ว | PR #87, assembleSim ผ่าน และ assembleRelease ผ่านบน PR |
-| A1 หน้าโฮม มีไอคอน NINO กดเปิดได้ | ทำแล้ว | run 49010409191 ผ่านทุกข้อ, tap_attempts = 1 |
+| A1 หน้าโฮม มีไอคอน NINO กดเปิดได้ | ทำแล้ว (แก้: หน้า NINO ไม่โหลดเพราะ APK ไม่มีไฟล์เว็บ) | ภาพผู้ใช้แสดง ERR_INVALID_RESPONSE: sim workflow ข้ามขั้น prepare-web.sh; เช็กเดิมตรวจแค่ MainActivity บนสุด จึงผ่านทั้งที่หน้าไม่โหลด |
 | A2 ปิด OTA ใน SIM | ทำแล้ว (ตรรกะทดสอบบน JVM) | SimGate + SimGateTests: 13 เคส ผ่าน 227/0 ใน android/core-tests; การเรียกจริงจากสะพาน NativeBridge ตรวจด้วยการคอมไพล์ sim บน PR |
 | A3 ฉีด sim-agent จาก native | ยังไม่ทำ | ไม่จำเป็นต่อการเปิดแอปและแตะไอคอน |
 | A4 เวิร์กโฟลว์ emulator | ทำแล้ว | android-sim.yml ผ่านบน main (adc00c1) |
