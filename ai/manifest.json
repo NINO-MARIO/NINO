@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3300,
-   "sha": "757101a2d368abce"
+   "bytes": 3216,
+   "sha": "1c6850caab99477c"
   },
   {
    "path": "house/test.js",
