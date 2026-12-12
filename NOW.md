@@ -317,6 +317,7 @@
 | `tools/ci-gate.sh` | ประตูตรวจที่ไม่ใช้เบราว์เซอร์ สำหรับ CI ของ unpack-zip (ซิปต้องครบ, check, NOW, packs และเทสต์ node ทั้งหมด) รันทุกขั้นแล้วสรุปผล |
 | [ล็อก] `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
 | `tools/file-roles.json` | บทบาทของแต่ละไฟล์ (ต้นทางของแผนที่ไฟล์ใน NOW.md) — เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นี่ |
+| `tools/gen-codemap.js` | ตัวสร้างแผนที่โค้ด house/CODEMAP.md จากไฟล์จริง (บทบาท บรรทัด ชื่อระดับบนสุด ลำดับ script ops ของ native) กำหนดผลได้ ด่าน check.js เทียบทุกครั้ง |
 | `tools/make-manifests.py` | สร้าง home.json · skills/manifest.json · ai/manifest.json |
 | [ล็อก] `tools/make-now.js` | สร้าง NOW.md จากโค้ดจริง (--check = ตรวจว่าตรงไหม) |
 | `tools/make-packs.py` | สร้าง packs/manifest.json (ขนาด+sha256+เวอร์ชันจากเนื้อไฟล์) --check = ตรวจว่าตรงไหม |

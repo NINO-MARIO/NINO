@@ -16,13 +16,13 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 157769,
-   "sha": "650895d03d87a71e"
+   "bytes": 160106,
+   "sha": "91ac9687c97c498c"
   },
   {
    "path": "NOW.md",
-   "bytes": 50144,
-   "sha": "53b81b7593393aa1"
+   "bytes": 50496,
+   "sha": "2bb040f3f50f6afa"
   },
   {
    "path": "README.md",
@@ -140,6 +140,11 @@
    "sha": "25a2217d53f77c7e"
   },
   {
+   "path": "house/CODEMAP.md",
+   "bytes": 46298,
+   "sha": "de8c4f7e6330ac86"
+  },
+  {
    "path": "house/README.md",
    "bytes": 4595,
    "sha": "52b317380051629e"
@@ -156,8 +161,8 @@
   },
   {
    "path": "house/inbox.md",
-   "bytes": 412,
-   "sha": "bd87cc73c5f2566f"
+   "bytes": 1159,
+   "sha": "240bc1917be97261"
   },
   {
    "path": "house/rules.js",
@@ -166,8 +171,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3034,
-   "sha": "757700a2db856f0e"
+   "bytes": 3043,
+   "sha": "0029e9411bb01294"
   },
   {
    "path": "house/test.js",

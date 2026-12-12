@@ -252,5 +252,118 @@ if (exists('version.js')) {
   if (exists('service-worker.js') && !/NINO_GEN/.test(rd('service-worker.js'))) fail('service-worker.js: ชื่อแคชต้องมี NINO_GEN'); else ok();
 }
 
+// ---- ประตูความจำและสุขอนามัย (รอบ 2026-12-12: state ค้างหลังโค้ด, คำอธิบายซ้ำ, เส้นทางเครื่องส่วนตัวหลุด) ----
+const { execFileSync } = require('child_process');
+const gitOut = a => { try { return execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
+
+section('house state: state.json ต้องตรงกับโค้ดที่ commit ล่าสุด');
+{
+  if (!exists('house/state.json')) fail('house/state.json หายไป');
+  else if (gitOut(['rev-parse', '--git-dir']) === null) console.log('  (ข้าม: ROOT นี้ไม่ใช่ git repo)');
+  else {
+    const st = JSON.parse(rd('house/state.json'));
+    const sha = st.git && st.git.head && st.git.head.fullSha;
+    const hasParent = gitOut(['rev-parse', '-q', '--verify', 'HEAD^']) !== null;
+    // state สร้างจากต้นไม้ก่อน commit จึงชี้ไปที่ HEAD^ เมื่อ commit นี้เป็นตัวอัปเดต state เอง
+    const touched = hasParent && (gitOut(['diff', '--name-only', 'HEAD^', 'HEAD', '--', 'house/state.json']) || '').trim() !== '';
+    const headSha = (gitOut(['rev-parse', 'HEAD']) || '').trim();
+    const base = touched && sha !== headSha ? 'HEAD^' : 'HEAD';
+    if (!sha) fail('house/state.json: ไม่มี git.head.fullSha');
+    else if (gitOut(['cat-file', '-e', sha + '^{commit}']) === null) console.log('  (ข้าม: ไม่มี commit ' + sha.slice(0, 7) + ' ในสำเนานี้ ประวัติไม่เต็ม)');
+    else if (gitOut(['merge-base', '--is-ancestor', sha, base]) === null) fail('house/state.json อ้าง commit ' + sha.slice(0, 7) + ' ที่ไม่อยู่ในประวัติของ ' + base);
+    else {
+      const EXCL = [':!house/state.json', ':!house/inbox.md', ':!house/connector.json', ':!house/CODEMAP.md', ':!HANDOFF.md', ':!CHANGES.md', ':!NOW.md', ':!ai/manifest.json', ':!home.json', ':!tools/file-roles.json', ':!README.md'];
+      const changed = (gitOut(['diff', '--name-only', sha, base, '--', '.', ...EXCL]) || '').split('\n').filter(Boolean);
+      if (changed.length) fail('house/state.json เก่ากว่าโค้ด: ' + changed.length + ' ไฟล์เปลี่ยนหลัง ' + sha.slice(0, 7) + ' (รัน node house/build.js --write แล้ว commit ไปพร้อมกัน): ' + changed.slice(0, 5).join(', '));
+      else ok();
+    }
+  }
+}
+
+section('file-roles: ไม่มีคำอธิบายซ้ำ');
+{
+  const fr = JSON.parse(rd('tools/file-roles.json'));
+  const seen = new Map(), dup = [];
+  for (const [k, v] of Object.entries(fr)) {
+    if (typeof v !== 'string') continue;
+    if (seen.has(v)) dup.push(k + ' = ' + seen.get(v)); else seen.set(v, k);
+  }
+  if (dup.length) fail('คำอธิบายซ้ำใน file-roles (ให้เขียนจากหัวไฟล์ของแต่ละไฟล์): ' + dup.slice(0, 5).join('; ')); else ok();
+}
+
+section('สุขอนามัย: ไม่มีเส้นทางเครื่องส่วนตัวในไฟล์ที่ติดตาม');
+{
+  const PRIV = /[A-Z]:[\\/]Users[\\/]|\/home\/claude\/|\/root\/\.claude\//;
+  const hits = [];
+  for (const f of files) {
+    if (!/\.(md|js|json|html|yml|py|sh|txt)$/.test(f)) continue;
+    if (/^(research|legacy)\//.test(f) || /node_modules/.test(f)) continue;
+    let t; try { t = rd(f); } catch (e) { continue; }
+    const m = PRIV.exec(t); if (m) hits.push(f + ' (' + m[0] + ')');
+  }
+  if (hits.length) fail('เส้นทางเครื่องส่วนตัวหลุดในไฟล์: ' + hits.slice(0, 5).join(', ')); else ok();
+}
+
+section('แผนที่โค้ด: house/CODEMAP.md ตรงกับโค้ดจริง');
+{
+  const want = require('./gen-codemap.js').build(ROOT);
+  if (!exists('house/CODEMAP.md')) fail('house/CODEMAP.md หายไป (รัน node tools/gen-codemap.js --write)');
+  else if (rd('house/CODEMAP.md') !== want) fail('house/CODEMAP.md ไม่ตรงกับโค้ด (รัน node tools/gen-codemap.js --write แล้ว commit ไปพร้อมกัน)');
+  else ok();
+}
+
+section('เส้นทางลัด (Router) ใน HANDOFF: ทุกเป้าหมายมีอยู่จริง');
+{
+  const m = /^## Router[^\n]*\n([\s\S]*?)(?=^## )/m.exec(rd('HANDOFF.md'));
+  if (!m) fail('HANDOFF.md ไม่มีหัวข้อ "## Router"');
+  else {
+    const targets = [...new Set([...m[1].matchAll(/`([^`\s]+)`/g)].map(x => x[1]).filter(t => /[\/.]/.test(t) && !/[*<>]/.test(t)))];
+    const missing = targets.filter(t => !fs.existsSync(path.join(ROOT, t.replace(/\/$/, ''))));
+    if (!targets.length) fail('Router ไม่มีเป้าหมายรูปแบบ `path`');
+    else if (missing.length) fail('Router ชี้ไปที่ไม่มีอยู่จริง: ' + missing.join(', '));
+    else ok();
+  }
+}
+
+section('HANDOFF: แม่แบบตรวจก่อนปิดงานมี 5 ข้อ');
+{
+  const m = /^## ตรวจก่อนปิดงาน[^\n]*\n([\s\S]*?)(?=^## )/m.exec(rd('HANDOFF.md'));
+  const n = m ? (m[1].match(/^\d+\. /gm) || []).length : 0;
+  if (n !== 5) fail('HANDOFF ต้องมีหัวข้อ "## ตรวจก่อนปิดงาน" และรายการเลข 5 ข้อ (พบ ' + n + ')'); else ok();
+}
+
+section('คิวงาน: แม่แบบ 4 ช่องมีอยู่และไม่ถูกนับเป็นงาน');
+{
+  const text = rd('house/inbox.md');
+  const { parseInbox } = require('../house/build.js');
+  const r = parseInbox(text);
+  const SLOTS = ['เป้าหมาย:', 'ไฟล์ในขอบเขต:', 'เกณฑ์ผ่าน:', 'สิ่งที่ห้ามแตะ:'];
+  const leaked = r.open.filter(t => SLOTS.some(s => t.startsWith(s)));
+  if (leaked.length) fail('แม่แบบ 4 ช่องถูกนับเป็นงานเปิด: ' + leaked.join(' / '));
+  else if (!SLOTS.every(s => text.includes(s))) fail('house/inbox.md ไม่มีแม่แบบ 4 ช่องครบ');
+  else ok();
+}
+
+section('wllama ที่ vendored: SHA-256 ตรง NOTICE และ wasm มีหัวไฟล์ถูกต้อง');
+{
+  const crypto = require('crypto');
+  const notice = rd('third_party/wllama/NOTICE.md');
+  const pairs = [['third_party/wllama/esm/index.mjs', 'esm/index.mjs'], ['third_party/wllama/esm/wasm/wllama.wasm', 'esm/wasm/wllama.wasm']];
+  for (const [file, key] of pairs) {
+    if (!exists(file)) { fail(file + ' หายไป'); continue; }
+    const re = new RegExp('SHA-256 ' + key.replace(/[.\/]/g, c => '\\' + c) + ': ([0-9a-f]{64})');
+    const want = (notice.match(re) || [])[1];
+    const buf = fs.readFileSync(path.join(ROOT, file));
+    const got = crypto.createHash('sha256').update(buf).digest('hex');
+    if (!want) fail('NOTICE.md ไม่มี SHA-256 ของ ' + key);
+    else if (got !== want) fail(file + ' hash ไม่ตรง NOTICE (' + got.slice(0, 12) + ' ≠ ' + want.slice(0, 12) + ')');
+    else ok();
+    if (file.endsWith('.wasm')) {
+      const magic = buf.subarray(0, 8).toString('hex');
+      if (magic !== '0061736d01000000') fail(file + ' หัวไฟล์ไม่ใช่ wasm เวอร์ชัน 1 (' + magic + ')'); else ok();
+    }
+  }
+}
+
 console.log('\n' + (bad ? '✗ ' + bad + ' problem(s)' : '✓ all clear') + ' (' + checks + ' checks)');
 process.exit(bad ? 1 : 0);

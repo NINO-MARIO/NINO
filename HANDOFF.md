@@ -5,6 +5,27 @@
 - แอปหลักคือแอป Android (WebView + Kotlin/Java) · ไม่มีเซิร์ฟเวอร์ของเราเอง · โฮสต์แบบสแตติกบน GitHub (Pages/Releases/raw) เท่านั้น
 - งานหลักของ AI ในแอป = แก้แอป NINO ที่รันอยู่ด้วยตัวเอง (gh_* + home/) · Files/Preview ถูกย้ายไป Workshop
 
+## Router: ทำอะไร → ไปที่ไหน
+| ทำอะไร | ไปที่ |
+|---|---|
+| ตรวจทั้งหมดก่อนแตะโค้ด | `tools/verify-all.sh` |
+| ดูว่าไฟล์ไหนทำหน้าที่อะไร และลำดับโหลด | `house/CODEMAP.md` |
+| สถานะจริงของรีโป (สร้างจากโค้ด ห้ามแก้มือ) | `NOW.md` |
+| หลักการและกติกาที่เลือกไว้ | `DECISIONS.md` |
+| ประวัติการเปลี่ยนแปลง | `CHANGES.md` |
+| สกิลและความรู้ (หอสมุด) | `skills/` |
+| ความพลาดที่เคยเกิดและประตูที่กันไว้ | `tools/lessons/ledger.json` |
+| งานที่คุณฝากไว้ | `house/inbox.md` |
+| ด่านตรวจสถิตทั้งหมด | `tools/check.js` |
+| บทบาทของทุกไฟล์ | `tools/file-roles.json` |
+
+## ตรวจก่อนปิดงาน (5 ข้อ ทำทุกครั้งก่อนบอกว่าเสร็จ)
+1. เปิด diff ดูด้วยตาว่าไม่มีไฟล์นอกขอบเขตและไม่มีบรรทัดเดิมหายไป
+2. รันด่านที่เกี่ยวข้องและจดผลจริง (ตัวเลข EXIT) ห้ามเขียนว่าผ่านถ้ายังไม่ได้รัน
+3. ถ้าแก้โค้ด: สร้าง NOW.md, CODEMAP.md, manifests และ state.json ใหม่ตามลำดับ แล้ว commit ไปพร้อมกัน
+4. ถ้าเป็นความพลาดซ้ำ: เพิ่มใน tools/lessons/ledger.json พร้อมประตูที่เป็นไฟล์จริง
+5. ไม่มีเส้นทางเครื่องส่วนตัวหรือความลับในไฟล์ที่ติดตาม และรายงานเฉพาะผลที่รันแล้ว
+
 ## เริ่มงานทุกครั้ง (3 คำสั่ง)
 1. `bash tools/verify-all.sh` ต้องเขียวทั้งหมดก่อนแตะอะไร (static gate + web test + browser test + ตรวจเอกสาร/แมนิเฟสต์/แพ็ก)
 2. อ่าน NOW.md (แผนที่ไฟล์ ด่าน เครื่องมือ) · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
@@ -56,7 +77,7 @@
 - ยังไม่ได้ทดสอบบนมือถือจริง หรือคอมไพล์ APK (ไม่มี Android SDK ในเครื่องนี้)
 
 ## ข้อสังเกต (รอบ 2026-11-26): ไลบรารี native ที่ส่งไปแล้วมีเส้นทาง build ของเครื่องนักพัฒนา
-- android/app/src/main/jniLibs/arm64-v8a/libadtra_inference.so (llama.cpp commit 44c51e52, JNI ของ com.avendrasolviera.adtraphone.NativeLlama) มีเส้นทาง C:/Users/sakdi/mysite-adtra-native/.runtime/... ฝังอยู่ 130 รายการ
+- android/app/src/main/jniLibs/arm64-v8a/libadtra_inference.so (llama.cpp commit 44c51e52, JNI ของ com.avendrasolviera.adtraphone.NativeLlama) มีเส้นทางบนเครื่องผู้พัฒนา (<เครื่องผู้พัฒนา>/mysite-adtra-native/.runtime/...) ฝังอยู่ 130 รายการ
 - rea audit-release-exposure ไม่รายงานจุดนี้ เพราะ credential check ของ rea ไม่สแกนข้อความในไบนารี ตรวจด้วย strings เอง
 - ผลอื่นที่ตรวจแล้ว: ไม่มี socket หรือ connect ใน import, ไม่มี URL ที่ฝังในโค้ด (มีเพียงลิงก์ใน comment), ไม่พบคีย์ที่รู้จักทั่วไป
 - ยังไม่มีสคริปต์ build ของไลบรารีนี้ในรีโป
