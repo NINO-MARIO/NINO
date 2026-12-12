@@ -147,7 +147,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 43026,
-   "sha": "3fdd82786101fdce"
+   "sha": "8c3c5014a40fd3fd"
   },
   {
    "path": "house/README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 2728,
-   "sha": "e620e786b8c79548"
+   "bytes": 2786,
+   "sha": "c1f9d3af9caf7391"
   },
   {
    "path": "house/test.js",

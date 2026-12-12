@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:04:36.622Z",
+  "generatedAt": "2026-12-12T18:06:19.493Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/flux-android-v3.2 ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/android-sim-buildtype ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/flux-android-v3.2",
+    "branch": "feat/android-sim-buildtype",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "f5f74c8",
-      "fullSha": "f5f74c88c289d98b3048eb1d24376612b242bae1",
-      "date": "2026-12-12T17:56:30+00:00",
-      "subject": "docs: ตรวจแผน Flux-Sim v3.1 รอบที่ 2 (#85)"
+      "sha": "8b84bc7",
+      "fullSha": "8b84bc7965e5b5acb861aa8316d1ccd581669724",
+      "date": "2026-12-12T18:05:19+00:00",
+      "subject": "docs: แผน Flux-Sim v3.2 สถาปัตยกรรม Android (#86)"
     },
     "recent": [
+      {
+        "sha": "8b84bc7",
+        "date": "2026-12-12T18:05:19+00:00",
+        "subject": "docs: แผน Flux-Sim v3.2 สถาปัตยกรรม Android (#86)"
+      },
       {
         "sha": "f5f74c8",
         "date": "2026-12-12T17:56:30+00:00",
@@ -44,18 +49,13 @@
         "sha": "da26cce",
         "date": "2026-12-12T17:41:24+00:00",
         "subject": "docs: แผน Flux-Sim v3 (#82)"
-      },
-      {
-        "sha": "3f5a173",
-        "date": "2026-12-12T14:26:51+00:00",
-        "subject": "docs: แผน Flux-Sim v2 (#81)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 85,
-      "mergedPrs": 82
+      "pullRefs": 86,
+      "mergedPrs": 83
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "f5f74c8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49006832006",
-        "createdAt": "2026-12-12T17:56:33Z"
+        "headSha": "8b84bc7",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49007747077",
+        "createdAt": "2026-12-12T18:05:22Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "f5f74c8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49006832011",
-        "createdAt": "2026-12-12T17:56:33Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "8b84bc7",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49007747159",
+        "createdAt": "2026-12-12T18:05:22Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 228079,
+    "tokens": 245647,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T18:04:36.047Z",
+    "at": "2026-12-12T18:06:19.365Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
