@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:04:27.201Z",
+  "generatedAt": "2026-12-12T01:42:09.619Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/state-handoff-refresh ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/harness-gates ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/state-handoff-refresh",
+    "branch": "feat/harness-gates",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "d5fa1b0",
-      "fullSha": "d5fa1b0801d7079f5b02a345f976c2a014dbfeaa",
-      "date": "2026-12-11T20:39:19+00:00",
-      "subject": "perf: น้ำหนักมิ้มโหลดเมื่อเปิดมิ้มครั้งแรก (#69)"
+      "sha": "00bf61e",
+      "fullSha": "00bf61e8535ade1a6dd68b84eda4f3f3799f2b7a",
+      "date": "2026-12-11T21:05:33+00:00",
+      "subject": "docs: อัปเดตบันทึกงานและสถานะรอบ PR #51–#69 (#70)"
     },
     "recent": [
+      {
+        "sha": "00bf61e",
+        "date": "2026-12-11T21:05:33+00:00",
+        "subject": "docs: อัปเดตบันทึกงานและสถานะรอบ PR #51–#69 (#70)"
+      },
       {
         "sha": "d5fa1b0",
         "date": "2026-12-11T20:39:19+00:00",
@@ -44,18 +49,13 @@
         "sha": "26025e2",
         "date": "2026-12-11T19:56:18+00:00",
         "subject": "feat: ค่าเริ่มต้นโมเดล Qwen3 และ 100dvh (#66)"
-      },
-      {
-        "sha": "1e4879e",
-        "date": "2026-12-11T14:44:40+00:00",
-        "subject": "test: แก้ lint-evaluate ใน agent-offline-test (#65)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 69,
-      "mergedPrs": 66
+      "pullRefs": 70,
+      "mergedPrs": 67
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d5fa1b0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48871083650",
-        "createdAt": "2026-12-11T20:39:22Z"
+        "headSha": "00bf61e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48875597306",
+        "createdAt": "2026-12-11T21:05:37Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d5fa1b0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48871083570",
-        "createdAt": "2026-12-11T20:39:22Z"
+        "headSha": "00bf61e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48875597374",
+        "createdAt": "2026-12-11T21:05:37Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 347403,
+    "tokens": 252091,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-11T21:04:27.027Z",
+    "at": "2026-12-12T01:42:09.367Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
