@@ -27,6 +27,8 @@ async function start(opts = {}) {
   const browser = await chromium.launch({ args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: false });
   await ctx.addInitScript(() => { window.NINO_CI_POLL = 150; window.NINO_AFTER_MS = 1500; try { localStorage.setItem('nino.local.welcome', '1'); } catch (e) { /* first-run chooser is a separate feature */ } });
+  // หน้าล็อบบี้เปิดแอป: เปิดเฉพาะเทสต์ล็อบบี้ (intro: true) ที่เหลือข้ามโดยอัตโนมัติ
+  await ctx.addInitScript(on => { window.NINO_INTRO_TEST = on; }, !!opts.intro);
   await ctx.addInitScript({ path: path.join(__dirname, 'native-mock.js') });
   // nothing leaves the machine: CDN scripts fail fast, GitHub API is answered by the test
   await ctx.route(url => !url.href.startsWith(base), r => r.abort());
