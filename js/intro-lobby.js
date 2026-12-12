@@ -19,8 +19,9 @@
         '.nl-sub{margin:10px 0 22px;font-size:13px;color:#F28AB2;letter-spacing:.08em}',
         '.nl-enter{padding:12px 26px;border:1px solid #F28AB2;border-radius:999px;background:linear-gradient(90deg,rgba(0,217,255,.15),rgba(242,138,178,.2));color:#fff;font:inherit;font-size:16px;letter-spacing:.12em;box-shadow:0 0 14px rgba(242,138,178,.5);cursor:pointer}',
         '.nl-enter:active{transform:scale(.97)}',
-        '#nl-video{display:none;width:100%;max-height:100%;background:#000;object-fit:contain}',
+        '#nl-video{display:none;width:100%;max-height:100%;background:#000;object-fit:contain;opacity:0;transition:opacity .25s ease}',
         '#nl-video.nl-on{display:block}',
+        '#nl-video.nl-live{opacity:1}',
         '.nl-skip{position:absolute;right:14px;bottom:18px;padding:6px 14px;border:1px solid #00d9ff;border-radius:999px;background:rgba(0,0,0,.5);color:#00d9ff;font:inherit;font-size:13px;display:none;cursor:pointer}',
         '.nl-skip.nl-on{display:block}',
         '@keyframes nino-glow{0%{box-shadow:inset 0 0 0 0 rgba(0,217,255,0)}35%{box-shadow:inset 0 0 120px 10px rgba(0,217,255,.35),inset 0 0 40px 4px rgba(242,138,178,.25)}100%{box-shadow:inset 0 0 0 0 rgba(0,217,255,0)}}',
@@ -53,6 +54,8 @@
         video = lobby.querySelector('#nl-video');
         lobby.querySelector('#nl-enter').addEventListener('click', begin);
         lobby.querySelector('#nl-skip').addEventListener('click', finish);
+        /* ซ่อนคลิปจนกว่าเบราว์เซอร์จะเริ่มเล่นจริง กันกรอบ placeholder สีเทาพร้อมปุ่มเล่นสามเหลี่ยมโผล่ตอนโหลด */
+        video.addEventListener('playing', function () { video.classList.add('nl-live'); });
         video.addEventListener('ended', next);
         video.addEventListener('error', finish);
     }
@@ -70,6 +73,7 @@
         clip = i;
         clearTimeout(timer);
         timer = setTimeout(finish, START_TIMEOUT_MS);
+        video.classList.remove('nl-live');
         video.src = CLIPS[i];
         var p = video.play();
         if (p && typeof p.then === 'function') {
