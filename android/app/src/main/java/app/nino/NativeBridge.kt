@@ -344,7 +344,13 @@ class NativeBridge(
                 for (s in app.shell.list()) a.put(JSONObject().put("sid", s.id).put("alive", s.alive()))
                 send(done().put("sessions", a).put("granted", termGranted))
             }
-            "term.exec" -> async(send, op) { termExec(m) }
+            "term.exec" -> {
+                val flag = AtomicBoolean(false)
+                cancels[id] = flag
+                async(send, op) {
+                    try { termExec(m, flag) } finally { cancels.remove(id) }
+                }
+            }
 
             // ---- observability ----
             "log.tail" -> async(send, op) {
@@ -528,7 +534,7 @@ class NativeBridge(
         }
     }
 
-    private fun termExec(m: JSONObject): JSONObject {
+    private fun termExec(m: JSONObject, cancel: AtomicBoolean? = null): JSONObject {
         val cmd = m.optString("cmd").trim()
         if (cmd.isEmpty() || cmd.length > 4000) throw BridgeError("คำสั่งว่างหรือยาวเกินไป", "bad_cmd")
         val why = Shell.dangerous(cmd)
@@ -547,8 +553,8 @@ class NativeBridge(
         }
         app.log.log(RingLog.I, "term", "exec: $cmd")
         app.log.incr("term.exec")
-        val r = app.shell.exec(cmd, m.optLong("timeoutMs", 30000L).coerceIn(1000L, 120000L), 60000)
-        return JSONObject().put("code", r.code).put("out", r.out).put("timedOut", r.timedOut).put("truncated", r.truncated)
+        val r = app.shell.exec(cmd, m.optLong("timeoutMs", 30000L).coerceIn(1000L, 120000L), 60000, cancel)
+        return JSONObject().put("code", r.code).put("out", r.out).put("timedOut", r.timedOut).put("truncated", r.truncated).put("cancelled", r.cancelled)
     }
 
     // ---------- unchanged from 2.7: info, vault, http ----------

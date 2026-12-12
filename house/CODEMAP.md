@@ -118,7 +118,7 @@
 | `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 182 | — |
 | `js/site-dl.js` | ดาวน์โหลดเว็บ 168ro.online ไปเก็บในเครื่องแล้วแปลงแต่ละหน้าเป็นไฟล์ HTML หน้าเดียวเพื่อเล่นออฟไลน์ (Cache Storage) | 379 | BASE, ROOT, OLD_CACHE, SITE_DB_NAME, MAX_FILES, busy, lpOf, absOf, resolve, CSS_URL, cssRefs, URL_ATTRS … (+31) |
 | `js/site168.js` | ปุ่มเปิด 168ro.online และหน้าเว็บเต็มจอที่ฝังเว็บจริงในไอเฟรม โหลดครั้งแรกครั้งเดียว ซ่อนแทนการปิด (ดู js/site168.js) | 281 | URL_SITE, LOCAL, CSS, ICON_FULL, ICON_EXIT, root, loaded, WAIT_MS, MSG_FIRST, MSG_FAIL, immersiveOk, $ … (+24) |
-| `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino | 421 | — |
+| `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino | 544 | — |
 | `js/thought-filter.js` | ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล | 51 | — |
 | `js/threads.js` | หัวข้อแชท: แต่ละแชทมีข้อความ ประวัติ LLM ไฟล์ และตัวละครของตัวเอง ตั้งชื่อจากบริบท เปิด เปลี่ยนชื่อ ลบ และคืนแชทที่ใช้งานอยู่หลังรีโหลด | 281 | schedule |
 | `js/ui-dock.js` | จัดตำแหน่งปุ่ม: ย้าย GH และศูนย์ดาวน์โหลดฉากไปแถบเลื่อนด้านบน และเปลี่ยนปุ่มแนบรูปเป็นเครื่องหมายบวก | 31 | $, bar, dock, tb, gh, g, d, sc, plus, b, run |
@@ -150,7 +150,7 @@
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 511 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setImmersive, onResume, onWindowFocusChanged, syncImmersive … (+11) |
-| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 647 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, saveFile, BridgeError, NativeBridge, onPostMessage, done, dispatch … (+13) |
+| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 653 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, saveFile, BridgeError, NativeBridge, onPostMessage, done, dispatch … (+13) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
 | `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
 | `android/app/src/main/java/app/nino/Snap.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 118 | Snap, take, drawFallback, save, prune, list, delete |
@@ -161,4 +161,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `cancel` · `http` · `immersive` · `info` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 125 ไฟล์ · 29033 บรรทัด
+รวม 125 ไฟล์ · 29162 บรรทัด

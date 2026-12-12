@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:29:52.405Z",
+  "generatedAt": "2026-12-12T12:33:20.208Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/lobby-chat-split ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/terminal-v2 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/lobby-chat-split",
+    "branch": "feat/terminal-v2",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "28e8064",
-      "fullSha": "28e8064d00161e2fc3da02019a7cc9ac2ed384e4",
-      "date": "2026-12-12T04:55:02+00:00",
-      "subject": "fix(video): กันปุ่มสามเหลี่ยมสีเทาของระบบโผล่ทุกจุดที่มีวิดีโอ (#75)"
+      "sha": "73affcc",
+      "fullSha": "73affccecdcc7446c308d373af3ed863a36d82e9",
+      "date": "2026-12-12T11:44:10+00:00",
+      "subject": "feat(lobby): แยกหน้าล็อบบี้ (index.html) ออกจากหน้าแชท (chat.html) (#76)"
     },
     "recent": [
+      {
+        "sha": "73affcc",
+        "date": "2026-12-12T11:44:10+00:00",
+        "subject": "feat(lobby): แยกหน้าล็อบบี้ (index.html) ออกจากหน้าแชท (chat.html) (#76)"
+      },
       {
         "sha": "28e8064",
         "date": "2026-12-12T04:55:02+00:00",
@@ -44,18 +49,13 @@
         "sha": "8c46772",
         "date": "2026-12-12T01:49:43+00:00",
         "subject": "fix(ci): ด่านรีโปเต็มข้ามเมื่อชุดเว็บ OTA ไม่มี tools/file-roles.json (#72)"
-      },
-      {
-        "sha": "fe528a9",
-        "date": "2026-12-12T01:44:43+00:00",
-        "subject": "harness: ประตูกันการลืม แผนที่โค้ด เส้นทางลัด และเทสต์เปิดแอป (#71)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 75,
-      "mergedPrs": 72
+      "pullRefs": 76,
+      "mergedPrs": 73
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "28e8064",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48933349444",
-        "createdAt": "2026-12-12T04:55:05Z"
+        "headSha": "73affcc",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48970201642",
+        "createdAt": "2026-12-12T11:44:14Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "28e8064",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48933349452",
-        "createdAt": "2026-12-12T04:55:05Z"
+        "headSha": "73affcc",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48970201543",
+        "createdAt": "2026-12-12T11:44:14Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 296640,
+    "tokens": 375284,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T11:29:51.698Z",
+    "at": "2026-12-12T12:33:19.902Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
