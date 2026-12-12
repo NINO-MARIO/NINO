@@ -10,6 +10,12 @@ on:
       - 'android/**'
       - 'tools/ci/sim-test.sh'
       - '.github/workflows/android-sim.yml'
+  # ทดสอบบน PR ได้โดยไม่ต้องรวมเข้า main และไม่แตะ android.yml ที่เผยแพร่ release
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'tools/ci/sim-test.sh'
+      - '.github/workflows/android-sim.yml'
 
 permissions:
   contents: read
