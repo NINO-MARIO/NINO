@@ -18,7 +18,7 @@ function init() {
 async function run(guardValue, label) {
   const h = await start();
   await h.ctx.addInitScript({ content: '(' + init().toString() + ')(' + JSON.stringify({ g: guardValue }) + ');' });
-  await h.page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await h.page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1200);
   // ดักเฉพาะ llm.load: บันทึก guard ที่ส่งไป และเพิ่ม warning เหมือนแอป Kotlin เมื่อเครื่องแรมไม่พอ
   await h.page.evaluate(() => {

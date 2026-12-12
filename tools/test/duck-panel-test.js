@@ -16,7 +16,7 @@ const DDG_URL = 'https://www.example.org/arsenic-rivers';
     ddg.calls++;
     await r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: SAMPLE });
   });
-  await page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await page.waitForFunction(() => !!window.ninoDuck && !!window.ninoWeb && !!document.getElementById('btn-duck'), null, { timeout: 30000 });
   await page.evaluate(() => { delete window.ninoFetch; });
 

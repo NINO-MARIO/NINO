@@ -48,7 +48,7 @@ async function turn(P, text) {
   console.log('== ความจำแชต (เบราว์เซอร์จริง)');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   ok(await P.evaluate(() => !!(window.ninoChatMemory && window.ninoFocusChat && typeof session !== 'undefined')), 'ninoChatMemory, ninoFocusChat และ session โหลดแล้ว');
   await stubModel(P);

@@ -10,7 +10,7 @@ const IDS = ['nd-font', 'nd-brain', 'nd-hc', 'nd-class', 'nd-lib', 'nd-cg', 'nd-
   const P = h.page;
   const errs = [];
   P.on('pageerror', e => errs.push(String(e && e.message || e)));
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(2000);
 
   ok(await P.evaluate(() => typeof window.ninoOrbit === 'object'), 'orbit module loaded');

@@ -17,7 +17,7 @@ const QW3 = 'native:qwen3-0.6b:q8_0';
     window.__llmModels = [{ id: 'native_sakthai_coder15_q4km', installed: false, bytes: 1117320768 }, { id: 'native:qwen3-0.6b:q8_0', installed: false, bytes: 639446688 }];
   });
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1800);
   // แผงโมเดลเรียก status() ตอนเปิด (ดู refreshNative) จึงจำลองเส้นทางเดียวกัน แล้วรอให้ llm.status ตอบ
   await P.evaluate(() => NINOLocalLLM.status());
@@ -55,7 +55,7 @@ const QW3 = 'native:qwen3-0.6b:q8_0';
   // แอปรุ่นเก่า: ไม่มี models ได้รายการเดิม
   const g = await H.start();
   await g.ctx.addInitScript(() => { window.__mockLLM = true; });
-  await g.page.goto(g.base + '/index.html', { waitUntil: 'load' });
+  await g.page.goto(g.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   await g.page.evaluate(() => NINOLocalLLM.status());
   await sleep(800);

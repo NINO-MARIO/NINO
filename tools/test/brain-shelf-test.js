@@ -10,7 +10,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== ชั้นความรู้จากการสอน ที่ 390 px');
   const h = await start();
   const seen = [];
-  await h.page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await h.page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(800);
   await h.page.route('**/*', async (route) => {
     const url = route.request().url();

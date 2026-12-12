@@ -6,7 +6,7 @@ function ok(c, name) { if (c) pass++; else { fail++; console.log('  FAIL: ' + na
 (async () => {
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(2000);
   console.log('== link parsing');
   const parsed = await P.evaluate(() => ({

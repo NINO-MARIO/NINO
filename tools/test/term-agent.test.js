@@ -11,7 +11,7 @@ const FLOOR = 9;
   console.log('== เอเจนต์ในเชลล์ (agent) ผ่านเทอร์มินัลจริง');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   await P.evaluate(() => ninoConsole.open('terminal'));
   await sleep(400);

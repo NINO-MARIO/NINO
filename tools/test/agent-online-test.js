@@ -21,7 +21,7 @@ function canned(url, failGeo) {
 
 async function scenario(failGeo) {
   const h = await start();
-  await h.page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await h.page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(800);
   const seen = [];
   await h.page.route('**/*', async (route) => {

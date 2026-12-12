@@ -12,6 +12,7 @@ rm -rf "$DEST"; mkdir -p "$DEST"
 tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./tools --exclude=./legacy --exclude=./packs \
   --exclude='*.zip' --exclude=./.gitignore --exclude=./.nojekyll . | tar -xf - -C "$DEST"
 [ -f "$DEST/index.html" ] || { echo "::error::index.html is missing from the web tree"; exit 1; }
+[ -f "$DEST/chat.html" ] || { echo "::error::chat.html is missing from the web tree"; exit 1; }
 
 # Tailwind: build the CSS once at CI time so the app never needs the CDN (best effort, keeps the CDN tag on failure)
 (
@@ -20,11 +21,11 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
   if curl -sSfL -o "$TW" https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64; then
     chmod +x "$TW"
     printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > "${RUNNER_TEMP:-/tmp}/in.css"
-    "$TW" -i "${RUNNER_TEMP:-/tmp}/in.css" -o tailwind.css --minify --content "./index.html,./*.js,./js/**/*.js,./local-ai/*.js" || true
+    "$TW" -i "${RUNNER_TEMP:-/tmp}/in.css" -o tailwind.css --minify --content "./index.html,./chat.html,./*.js,./js/**/*.js,./local-ai/*.js" || true
     SIZE=$( [ -f tailwind.css ] && wc -c < tailwind.css || echo 0 )
     if [ "$SIZE" -gt 10000 ]; then
-      sed -i 's#<script src="https://cdn.tailwindcss.com"></script>#<link rel="stylesheet" href="./tailwind.css">#' index.html
-      if grep -q 'cdn.tailwindcss.com' index.html; then echo "::warning::CDN tag not replaced"; else echo "Tailwind CSS built ($SIZE bytes), CDN removed"; fi
+      sed -i 's#<script src="https://cdn.tailwindcss.com"></script>#<link rel="stylesheet" href="./tailwind.css">#' index.html chat.html
+      if grep -q 'cdn.tailwindcss.com' index.html chat.html; then echo "::warning::CDN tag not replaced"; else echo "Tailwind CSS built ($SIZE bytes), CDN removed"; fi
     else
       rm -f tailwind.css
       echo "::warning::Tailwind build failed or too small, keeping the CDN"

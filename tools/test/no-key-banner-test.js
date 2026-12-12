@@ -8,7 +8,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
 (async () => {
   console.log('== ไม่มีป้ายเตือนเริ่มแอป (ยังไม่มีคีย์) บนมือถือ 390 px');
   const h = await start();
-  await h.page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await h.page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(3000);
   const txt = await h.page.evaluate(() => document.body.innerText || '');
   ok(txt.indexOf('กดปุ่ม เพื่อตั้งค่า API') < 0, 'ไม่มีข้อความป้ายเตือนเริ่มแอป');

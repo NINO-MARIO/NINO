@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:40:48.321Z",
+  "generatedAt": "2026-12-12T11:29:52.405Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/video-surface ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/lobby-chat-split ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/video-surface",
+    "branch": "feat/lobby-chat-split",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "053954b",
-      "fullSha": "053954be910a88036e57773fdda69bbbaa86039b",
-      "date": "2026-12-12T04:24:05+00:00",
-      "subject": "fix(lobby): ซ่อนคลิปจนกว่าจะเล่นจริง กันกรอบ placeholder ปุ่มเล่นโผล่ตอนโหลด (#74)"
+      "sha": "28e8064",
+      "fullSha": "28e8064d00161e2fc3da02019a7cc9ac2ed384e4",
+      "date": "2026-12-12T04:55:02+00:00",
+      "subject": "fix(video): กันปุ่มสามเหลี่ยมสีเทาของระบบโผล่ทุกจุดที่มีวิดีโอ (#75)"
     },
     "recent": [
+      {
+        "sha": "28e8064",
+        "date": "2026-12-12T04:55:02+00:00",
+        "subject": "fix(video): กันปุ่มสามเหลี่ยมสีเทาของระบบโผล่ทุกจุดที่มีวิดีโอ (#75)"
+      },
       {
         "sha": "053954b",
         "date": "2026-12-12T04:24:05+00:00",
@@ -44,18 +49,13 @@
         "sha": "fe528a9",
         "date": "2026-12-12T01:44:43+00:00",
         "subject": "harness: ประตูกันการลืม แผนที่โค้ด เส้นทางลัด และเทสต์เปิดแอป (#71)"
-      },
-      {
-        "sha": "00bf61e",
-        "date": "2026-12-11T21:05:33+00:00",
-        "subject": "docs: อัปเดตบันทึกงานและสถานะรอบ PR #51–#69 (#70)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 74,
-      "mergedPrs": 71
+      "pullRefs": 75,
+      "mergedPrs": 72
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "053954b",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48930515595",
-        "createdAt": "2026-12-12T04:24:08Z"
+        "headSha": "28e8064",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48933349444",
+        "createdAt": "2026-12-12T04:55:05Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "053954b",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48930515579",
-        "createdAt": "2026-12-12T04:24:08Z"
+        "headSha": "28e8064",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48933349452",
+        "createdAt": "2026-12-12T04:55:05Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 238600,
+    "tokens": 296640,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T04:40:47.662Z",
+    "at": "2026-12-12T11:29:51.698Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

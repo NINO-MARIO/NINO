@@ -34,7 +34,7 @@ async function ask(text, switchValue) {
       if (sw !== null) localStorage.setItem('nino.agentOnline', sw); else localStorage.removeItem('nino.agentOnline');
     } catch (e) {}
   }, switchValue);
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   await P.fill('#prompt-input', text);
   await P.click('#btn-send').catch(() => {});

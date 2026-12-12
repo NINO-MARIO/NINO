@@ -98,11 +98,12 @@
         clearTimeout(timer);
         clearTimeout(overall);
         try { video.pause(); } catch (e) { /* ไม่มีผลกับการเข้าแอป */ }
-        if (lobby) {
-            lobby.classList.add('nl-out');
-            setTimeout(function () { if (lobby && lobby.parentNode) lobby.parentNode.removeChild(lobby); }, 650);
-        }
-        reveal();
+        if (lobby) lobby.classList.add('nl-out');
+        setTimeout(function () { go(true); }, lobby ? 650 : 0);
+    }
+
+    function go(withReveal) {
+        root.location.replace('./chat.html' + (withReveal ? '?reveal=1' : ''));
     }
 
     function reveal() {
@@ -126,10 +127,14 @@
     }
 
     function boot() {
+        if (document.documentElement.getAttribute('data-nino-page') === 'chat') {
+            if (/[?&]reveal=1\b/.test(location.search)) { injectCss(); reveal(); }
+            return;
+        }
         /* เบราว์เซอร์อัตโนมัติ (navigator.webdriver) ข้ามล็อบบี้ เครื่องผู้ใช้จริงและ WebView ไม่ตั้งค่านี้ */
         var automated = !!(root.navigator && root.navigator.webdriver === true);
         var skip = root.NINO_INTRO_TEST ? false : automated;
-        if (skip || reduced()) { done = true; return; }
+        if (skip || reduced()) { done = true; go(false); return; }
         injectCss();
         build();
     }

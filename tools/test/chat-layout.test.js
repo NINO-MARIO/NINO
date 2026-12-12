@@ -18,7 +18,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   P.on('pageerror', e => errors.push(String(e).slice(0, 160)));
   if (hasTw) await P.route('https://cdn.tailwindcss.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(TW) }));
   await P.setViewportSize({ width: 390, height: 844 });
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(2000);
   await P.evaluate(() => { localStorage.removeItem('nino.uimode'); localStorage.removeItem('nino.bubble'); });
   await P.reload({ waitUntil: 'load' });

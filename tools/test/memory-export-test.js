@@ -10,7 +10,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== ส่งออกความจำ บนมือถือ 390 px');
   const h = await start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   await P.evaluate(() => {
     window.__saves = []; window.__clicks = 0;

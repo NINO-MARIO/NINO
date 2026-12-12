@@ -23,7 +23,7 @@ function init(devMem, mobile) {
   // 1) ตัวคำนวณงบ (ค่าเทียบกับ zip: น้ำหนัก x1.5 + 448 MB เทียบกับ RAM - 768 MB บนเดสก์ท็อป, - 1024 MB บนมือถือ)
   const h = await start();
   await h.ctx.addInitScript({ content: '(' + init({ dm: 2, mobile: false }).toString() + ')({dm:2,mobile:false});' });
-  await h.page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await h.page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   const r2 = await h.page.evaluate(() => ({
     sak2: ninoMemoryGuard.reason(1117320768),
@@ -63,7 +63,7 @@ function init(devMem, mobile) {
   const g = await start();
   await g.ctx.addInitScript({ content: '(' + init({ dm: 2, mobile: false }).toString() + ')({dm:2,mobile:false});' });
   await g.ctx.addInitScript({ content: "try { localStorage.setItem('nino.memoryGuard','0'); } catch (e) {}" });
-  await g.page.goto(g.base + '/index.html', { waitUntil: 'load' });
+  await g.page.goto(g.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   await g.page.evaluate(() => NINOLocalLLM.setModel('native_sakthai_coder15_q4km'));
   await g.page.evaluate(() => { window.__llmCalls = []; });
@@ -76,7 +76,7 @@ function init(devMem, mobile) {
   // 5) เครื่องใหญ่ (8 GB): โมเดลทั้งสองอยู่ในงบ
   const big = await start();
   await big.ctx.addInitScript({ content: '(' + init({ dm: 8, mobile: false }).toString() + ')({dm:8,mobile:false});' });
-  await big.page.goto(big.base + '/index.html', { waitUntil: 'load' });
+  await big.page.goto(big.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   const r8 = await big.page.evaluate(() => ninoMemoryGuard.reason(1117320768));
   ok(r8 === '', '8 GB: SakThai อยู่ในงบ');
@@ -85,7 +85,7 @@ function init(devMem, mobile) {
   // 6) มือถือ 2 GB: RAM ที่ปลอดภัยน้อยลง โมเดลเล็กที่สุดก็เกินงบ
   const mob = await start();
   await mob.ctx.addInitScript({ content: '(' + init({ dm: 2, mobile: true }).toString() + ')({dm:2,mobile:true});' });
-  await mob.page.goto(mob.base + '/index.html', { waitUntil: 'load' });
+  await mob.page.goto(mob.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   const rm = await mob.page.evaluate(() => ninoMemoryGuard.reason(491400032));
   ok(rm === 'MEMORY_BUDGET', 'มือถือ 2 GB: Qwen2.5 0.5B เกินงบ (เผื่อระบบมากกว่าเดสก์ท็อป): ' + rm);

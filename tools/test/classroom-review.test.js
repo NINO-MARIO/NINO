@@ -13,7 +13,7 @@ const SKILL_PATH = 'skills/lab/research/t1/Skill.md';
   const h = await H.start();
   const P = h.page;
   P.on('dialog', d => d.accept());
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
 
   await P.evaluate((path) => {

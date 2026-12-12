@@ -10,7 +10,7 @@ const PL = 'PLIa05JMgYhhZwUEbl-hf9sFmewPYnOo5f';
   console.log('== กรอบวิดีโอ: ไม่โดนขอบจอ, ปุ่มขยาย, เพลย์ลิสต์');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await P.evaluate(() => localStorage.setItem('nino.music.q', JSON.stringify(['aaaaaaaaaaa'])));
   await P.reload({ waitUntil: 'load' });
   await sleep(1800);

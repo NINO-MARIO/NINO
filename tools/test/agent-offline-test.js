@@ -11,7 +11,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const h = await start();
   const P = h.page;
   const netCalls = [];
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   // ดักเครือข่ายหลังหน้าโหลดเสร็จ เพื่อดูเฉพาะที่โมดูลนี้ทำ (CDN ของหน้าเองไม่นับ)
   await h.ctx.route(u => !u.href.startsWith(h.base) && !/^(data|blob):/.test(u.href), r => { netCalls.push(r.request().url()); r.abort(); });

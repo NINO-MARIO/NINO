@@ -14,7 +14,7 @@ const SEED_STATE = { v: 2, ok: { 'gemini-3-test': Date.now() }, red: {} };
   const { page } = h;
   let apiCalls = 0;
   await h.ctx.route(u => /googleapis\.com|generativelanguage/.test(u.href), async r => { apiCalls++; await r.abort(); });
-  await page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await page.evaluate(([k, v, sk, sv]) => { localStorage.setItem(k, JSON.stringify(v)); localStorage.setItem(sk, JSON.stringify(sv)); }, [CFG_KEY, SEED_CFG, STATE_KEY, SEED_STATE]);
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => !!window.ninoModelPicker && !!document.getElementById('model-btn'), null, { timeout: 30000 });

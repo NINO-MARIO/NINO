@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 51282,
-   "sha": "1f2a280760022feb"
+   "bytes": 47886,
+   "sha": "9b0a60bb702b7af8"
   },
   {
    "path": "README.md",
@@ -58,6 +58,11 @@
    "path": "assets/scenes.json",
    "bytes": 1070,
    "sha": "efc7b69416dc43c4"
+  },
+  {
+   "path": "chat.html",
+   "bytes": 46866,
+   "sha": "f5c93db856b9bb0b"
   },
   {
    "path": "code-brain.js",
@@ -141,8 +146,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 47117,
-   "sha": "66bd2d0305e923f9"
+   "bytes": 43051,
+   "sha": "798032fa9ef4f7e2"
   },
   {
    "path": "house/README.md",
@@ -171,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3311,
-   "sha": "dd27369e00154594"
+   "bytes": 3368,
+   "sha": "6d51a9bda67b2e73"
   },
   {
    "path": "house/test.js",
@@ -181,8 +186,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46560,
-   "sha": "495ea391a1707dff"
+   "bytes": 802,
+   "sha": "04f94ab2fb120638"
   },
   {
    "path": "js/agent-offline.js",
@@ -386,8 +391,8 @@
   },
   {
    "path": "js/intro-lobby.js",
-   "bytes": 8988,
-   "sha": "3a0bf17a5a6bfd04"
+   "bytes": 9219,
+   "sha": "c2fad2ab88625a1d"
   },
   {
    "path": "js/keep-awake.js",
@@ -546,8 +551,8 @@
   },
   {
    "path": "js/ota.js",
-   "bytes": 7335,
-   "sha": "f9bd71b14f0fa80d"
+   "bytes": 7515,
+   "sha": "fe052fb1c7b85d7b"
   },
   {
    "path": "js/outlaw.js",
@@ -1251,8 +1256,8 @@
   },
   {
    "path": "service-worker.js",
-   "bytes": 4466,
-   "sha": "ba5391bc612defff"
+   "bytes": 4531,
+   "sha": "e5e896029ae871a2"
   },
   {
    "path": "skill-lib.js",

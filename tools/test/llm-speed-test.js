@@ -14,7 +14,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     window.__mockLLM = true; window.__llmActive = 'native_sakthai_coder15_q4km';
     window.__llmModels = [{ id: 'native_sakthai_coder15_q4km', installed: true, bytes: 1117320768 }];
   });
-  await h.page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await h.page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(800);
   await h.page.route('**/*', async (route) => {
     const url = route.request().url();

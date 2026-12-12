@@ -54,7 +54,7 @@ export class Wllama {
   const setCfgKey = (key) => P.evaluate((k) => { const c = getCfg(); c.apiKey = k; c.provider = 'gemini'; setCfg(c); }, key);
   const resetAll = () => P.evaluate(() => { NINOLocalLLM.forget(); ninoLLMHub.setRoute('auto'); ninoLLMHub.setPreset('normal'); ninoLLMHub.clearLog(); });
 
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   const cfgBefore = await P.evaluate(() => localStorage.getItem('nino-config-v3'));
   const nonLlmBefore = await snapNonLlm();
