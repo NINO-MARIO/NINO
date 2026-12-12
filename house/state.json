@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:30:25.704Z",
+  "generatedAt": "2026-12-12T18:38:38.922Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,33 +8,27 @@
   },
   "alerts": [
     {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834998"
-    },
-    {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา fix/android-sim-tap-wait มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา docs/flux-android-status ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/android-sim-tap-wait",
+    "branch": "docs/flux-android-status",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "14de058",
-      "fullSha": "14de0587c995bb6b7e1cef05dafc720a18ac7503",
-      "date": "2026-12-12T18:30:18+00:00",
-      "subject": "fix(android-sim): รอหน้าโฮมมีโฟกัสก่อนแตะ และลองแตะได้ 3 ครั้ง"
+      "sha": "adc00c1",
+      "fullSha": "adc00c11131ef201f07a00dac15a3c8d098c0df5",
+      "date": "2026-12-12T18:34:49+00:00",
+      "subject": "fix(android-sim): รอโฟกัสก่อนแตะไอคอน NINO (#88)"
     },
     "recent": [
       {
-        "sha": "14de058",
-        "date": "2026-12-12T18:30:18+00:00",
-        "subject": "fix(android-sim): รอหน้าโฮมมีโฟกัสก่อนแตะ และลองแตะได้ 3 ครั้ง"
+        "sha": "adc00c1",
+        "date": "2026-12-12T18:34:49+00:00",
+        "subject": "fix(android-sim): รอโฟกัสก่อนแตะไอคอน NINO (#88)"
       },
       {
         "sha": "00b4b86",
@@ -59,9 +53,9 @@
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
+      "branchOnRemote": false,
       "pullRefs": 88,
-      "mergedPrs": 84
+      "mergedPrs": 85
     }
   },
   "gh": {
@@ -70,42 +64,34 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 88,
-        "title": "fix(android-sim): รอโฟกัสก่อนแตะไอคอน NINO",
-        "createdAt": "2026-12-12T18:30:20Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/88",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "00b4b86",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834977",
-        "createdAt": "2026-12-12T18:25:29Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": "failure",
-        "status": "completed",
-        "headSha": "00b4b86",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834998",
-        "createdAt": "2026-12-12T18:25:29Z"
+        "headSha": "adc00c1",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49010812696",
+        "createdAt": "2026-12-12T18:34:52Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "00b4b86",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834957",
-        "createdAt": "2026-12-12T18:25:29Z"
+        "headSha": "adc00c1",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49010812669",
+        "createdAt": "2026-12-12T18:34:52Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "adc00c1",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49010812699",
+        "createdAt": "2026-12-12T18:34:52Z"
       }
     ]
   },
@@ -114,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 295262,
+    "tokens": 298480,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T18:30:25.537Z",
+    "at": "2026-12-12T18:38:38.708Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
