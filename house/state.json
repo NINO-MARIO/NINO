@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T17:44:45.962Z",
+  "generatedAt": "2026-12-12T17:48:08.134Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/fluxsim-plan-v3.1 ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/fluxsim-purpose ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/fluxsim-plan-v3.1",
+    "branch": "docs/fluxsim-purpose",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "da26cce",
-      "fullSha": "da26cce3f390dab52679e46fd559c65d43e12ad1",
-      "date": "2026-12-12T17:41:24+00:00",
-      "subject": "docs: แผน Flux-Sim v3 (#82)"
+      "sha": "c56d34f",
+      "fullSha": "c56d34f50917e123b953ff298c5215a560743a54",
+      "date": "2026-12-12T17:45:10+00:00",
+      "subject": "docs: แผน Flux-Sim v3.1 (#83)"
     },
     "recent": [
+      {
+        "sha": "c56d34f",
+        "date": "2026-12-12T17:45:10+00:00",
+        "subject": "docs: แผน Flux-Sim v3.1 (#83)"
+      },
       {
         "sha": "da26cce",
         "date": "2026-12-12T17:41:24+00:00",
@@ -44,18 +49,13 @@
         "sha": "036ce30",
         "date": "2026-12-12T13:54:10+00:00",
         "subject": "chore: ลบ TokenMe ออกจาก RRF และประวัติ (#79)"
-      },
-      {
-        "sha": "e601e9c",
-        "date": "2026-12-12T13:26:30+00:00",
-        "subject": "fix(terminal): เอเจนต์ใช้โมเดลในเครื่องได้ + ลบ API TokenMe (#78)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 82,
-      "mergedPrs": 79
+      "pullRefs": 83,
+      "mergedPrs": 80
     }
   },
   "gh": {
@@ -67,22 +67,22 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "da26cce",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49005297015",
-        "createdAt": "2026-12-12T17:41:27Z"
-      },
-      {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "da26cce",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49005297034",
-        "createdAt": "2026-12-12T17:41:27Z"
+        "headSha": "c56d34f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49005683778",
+        "createdAt": "2026-12-12T17:45:13Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "c56d34f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49005683775",
+        "createdAt": "2026-12-12T17:45:13Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 340981,
+    "tokens": 345423,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T17:44:42.515Z",
+    "at": "2026-12-12T17:48:07.601Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
