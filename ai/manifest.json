@@ -147,7 +147,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 43026,
-   "sha": "8c3c5014a40fd3fd"
+   "sha": "a441e579f02e5384"
   },
   {
    "path": "house/README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3229,
-   "sha": "cda55bb25c6acc03"
+   "bytes": 3156,
+   "sha": "f2bb0fc237628a86"
   },
   {
    "path": "house/test.js",
@@ -1236,8 +1236,8 @@
   },
   {
    "path": "plans/FLUXSIM-PLAN.md",
-   "bytes": 61687,
-   "sha": "987f9e50ecf6f647"
+   "bytes": 61849,
+   "sha": "67ff981cb38d2170"
   },
   {
    "path": "research/llm/README.md",

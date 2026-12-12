@@ -5,6 +5,7 @@ public final class TestMain {
         long t0 = System.currentTimeMillis();
         UnitTests.all();
         OtaTests.all();
+        SimGateTests.all();
         System.out.println();
         System.out.println("passed " + T.pass + ", failed " + T.fail + " in " + (System.currentTimeMillis() - t0) + " ms");
         System.exit(T.fail == 0 ? 0 : 1);

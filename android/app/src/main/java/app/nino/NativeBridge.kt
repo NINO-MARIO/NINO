@@ -17,6 +17,7 @@ import app.nino.core.HostPolicy
 import app.nino.core.MiniJson
 import app.nino.core.OtaCore
 import app.nino.core.RingLog
+import app.nino.core.SimGate
 import app.nino.core.Shell
 import app.nino.core.Trust
 import org.json.JSONArray
@@ -115,7 +116,7 @@ class NativeBridge(
 
     private fun dispatch(op: String, m: JSONObject, id: String, send: (JSONObject) -> Unit) {
         // Flux-Sim (BuildConfig.SIM): ไม่เช็กและไม่ติดตั้ง OTA เพื่อให้ผลทดสอบทำซ้ำได้ ยกเว้น ota.state อ่านอย่างเดียว
-        if (BuildConfig.SIM && op.startsWith("ota.") && op != "ota.state") {
+        if (SimGate.blocksOta(BuildConfig.SIM, op)) {
             send(JSONObject().put("error", "OTA ปิดอยู่ในเครื่องทดสอบ").put("code", "ota-disabled-sim"))
             return
         }
