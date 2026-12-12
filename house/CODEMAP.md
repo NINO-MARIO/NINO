@@ -55,7 +55,7 @@
 | `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages | 116 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ | 34 | S, ok, esc, P, starts, lineOf, findAll, res, an, prev, editBatch, v … (+12) |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
-| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/TokenMe/Local) + getCfg/compatProfile | 100 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, getCfg, setCfg, isCompat, providerHasKey, providerLabel, activeModelName … (+2) |
+| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 100 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, getCfg, setCfg, isCompat, providerHasKey, providerLabel, activeModelName … (+2) |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง | 46 | — |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 673 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
@@ -64,7 +64,7 @@
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) | 348 | — |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) | 22 | — |
 | `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage | 72 | — |
-| `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm/TokenMe) พร้อมเพดานบริบทและตัวกันความลับ | 130 | — |
+| `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ | 130 | — |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ | 249 | — |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น | 16 | CSYS, plain, rosterHas, chatMemBlock, chatMemUpdate, txt, chatTurn, cs, out, or |
@@ -85,7 +85,7 @@
 | `js/level-up.js` | ป๊อปอัพจอรีบูตและเลเวลอัปหลังติดตั้งเวอร์ชันใหม่ (อ่านเครื่องหมาย nino.ota.rebooted หลังโหลด) | 225 | — |
 | `js/lib-health.js` | ตรวจสุขภาพหอสมุดสกิล (แดง >500 บรรทัด / pointer คลุมเครือ / ประตูตัดสินใจ) เครื่องมือ lib_health + `nino lib` + ผู้ใช้เรียกสกิลเองด้วย /ชื่อเล่ม | 182 | — |
 | `js/llm-hub.js` | ศูนย์กลาง LLM: เส้นทาง API/โมเดลในเครื่อง คิว แคช อุ่นเครื่อง พรีเซ็ตความเร็ว log วัดผล ตรวจระบบ และหน้าจอในแท็บ LLM | 463 | — |
-| `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm, TokenMe / Local) + ลองโมเดลสำรอง | 1109 | GEMINI_HOST, GEMINI_VERSIONS, SAFETY_SETTINGS, _lastFinishReason, GEMINI_FALLBACK, CHAIN_CONTINUE_MAX, INTERRUPT_CONTINUE_MAX, finishNeedsContinue, OK_MODELS, BENCHED, _activeModel, MODEL_ERR … (+56) |
+| `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm / Local) + ลองโมเดลสำรอง | 1109 | GEMINI_HOST, GEMINI_VERSIONS, SAFETY_SETTINGS, _lastFinishReason, GEMINI_FALLBACK, CHAIN_CONTINUE_MAX, INTERRUPT_CONTINUE_MAX, finishNeedsContinue, OK_MODELS, BENCHED, _activeModel, MODEL_ERR … (+56) |
 | `js/llm-roster-ui.js` | หน้าตั้งค่าโมเดลที่เปิดพร้อมกัน ใต้การ์ดเส้นทาง LLM: เพิ่ม เปิด/ปิด บทบาท ลำดับ ทดสอบ ลบ (ทดสอบด้วย tools/test/llm-roster-ui-test.js) | 152 | — |
 | `js/llm-roster.js` | ทะเบียนโมเดลหลายตัวที่เปิดพร้อมกัน: แต่ละตัวมีบทบาท (chat/summary/memory/worker) ลองตามลำดับเมื่อพลาด ไม่มีตัวเปิดไว้ = ทางเดิมของแอป (ทดสอบด้วย tools/test/llm-roster.test.js) | 497 | — |
 | `js/local-llm.js` | โมเดลภาษาในเครื่องเป็นทางสำรองเมื่อไม่มี API (แชตโค้ดและโรลเพลย์เท่านั้น): ยินยอมก่อนดาวน์โหลด, wllama 3.8.1 ปักเวอร์ชัน, ยกเลิกการโหลดที่ค้างจริง (abort), ลบไฟล์ของโมเดลตอนกดลบ, ลบไฟล์กำพร้าก่อนโหลดรอบใหม่ (ทดสอบด้วย tools/test/local-llm-download.test.js) | 735 | — |

@@ -71,7 +71,7 @@
 - L3 (อักขระแปลกปลอมในค่า JSON): ประตู tools/lessons/lint-thai-json.js ตรวจ JSON ทุกไฟล์ ตอนเพิ่มประตูจับได้ 4 ตำแหน่ง (ชื่อจีนในวงเล็บของ Outlaw Immortals ใน tools/file-roles.json) แก้แล้ว ตอนนี้ 0
 - L4 (URL ผู้ให้บริการจากความจำ): ประตู tools/lessons/lint-provider-source.js ตอนเพิ่มประตูจับได้ 19 จุด (รวมไฟล์เทสต์ ซึ่งถูกข้ามแล้ว เพราะ tools/test/ ล็อก และเป็นข้อมูลตัวอย่าง)
   - เทียบกับเอกสารทางการแล้ว: DeepSeek, Gemini (OpenAI-compat และ generateContent), Claude, Ollama Cloud (/v1) ตรงกับเอกสาร ติดป้าย "แหล่ง:" แล้ว
-  - ยังไม่ได้ตรวจ: DashScope (เอกสารระบุว่า dashscope-intl เป็นโดเมนเดิม และให้ใช้โดเมนแบบ workspace ยังไม่ได้เปลี่ยนเพราะเป็นการเปลี่ยนพฤติกรรม ต้องให้เจ้าของตัดสิน), 9arm และ tokenme (ไม่พบเอกสาร), Pollinations เส้นทาง /openai, และ header การส่งคีย์ของ Gemini generateContent
+  - ยังไม่ได้ตรวจ: DashScope (เอกสารระบุว่า dashscope-intl เป็นโดเมนเดิม และให้ใช้โดเมนแบบ workspace ยังไม่ได้เปลี่ยนเพราะเป็นการเปลี่ยนพฤติกรรม ต้องให้เจ้าของตัดสิน), 9arm (ไม่พบเอกสาร), Pollinations เส้นทาง /openai, และ header การส่งคีย์ของ Gemini generateContent
 - ทั้งสองประตูต่อเข้า tools/ci-gate.sh แล้ว และ check-ledger ปิดหมดทั้ง 6 รายการ
 - ยังไม่ได้ทำ: ชื่อโมเดลในโค้ด (เช่น gemini-2.5-pro, qwen3.8-27b-fp8) ยังไม่อยู่ในประตูนี้และยังไม่ได้เทียบ
 - ยังไม่ได้ทดสอบบนมือถือจริง หรือคอมไพล์ APK (ไม่มี Android SDK ในเครื่องนี้)

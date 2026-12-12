@@ -56,10 +56,8 @@ function tools(root) {
 
 function providers(root) {
   const c = readIf(root, 'js/config.js') || '';
-  const tb = /const TOKENME_BASE = '([^']+)'/.exec(c), tm = /const TOKENME_MODELS = \[([^\]]*)\]/.exec(c);
   const nb = /(https:\/\/gateway[^']+)'/.exec(c), nm = /ninearmModel:\s*'([^']+)'/.exec(c);
   return {
-    tokenme: tb ? tb[1] : '?', tokenmeModels: tm ? [...tm[1].matchAll(/'([^']+)'/g)].map(x => x[1]) : [],
     ninearm: nb ? nb[1] : '?', ninearmModel: nm ? nm[1] : '?'
   };
 }
@@ -139,14 +137,13 @@ function build(root) {
   L.push('- หอสมุด/ไฟล์: ' + (T.lib.join(' ') || '?'));
   L.push('- ทางลัดแก้โค้ด: ' + (T.fast.join(' ') || '?'));
   L.push('- สมุดงาน/แผน/Skill.md: ' + (T.common.join(' ') || '?'));
-  L.push('- ฝากงานโมเดลถูก: ' + (T.delegate.join(' ') || '?') + ' (ใช้ได้เมื่อตั้งคีย์ 9arm หรือ TokenMe)');
+  L.push('- ฝากงานโมเดลถูก: ' + (T.delegate.join(' ') || '?') + ' (ใช้ได้เมื่อตั้งคีย์ 9arm)');
   L.push('- ตรวจสุขภาพ: ' + (T.diag.join(' ') || '?') + ' (ผู้ใช้: `nino lib` `nino cache` ในเทอร์มินัล · เรียกสกิลเองด้วย /ชื่อเล่ม ในแชท)');
   L.push('');
   const P = providers(root);
   L.push('## ผู้ให้บริการโมเดล');
   L.push('- Gemini (ค่าเริ่มต้น) · Local AI (OpenAI-compatible บนเครื่อง/เครือข่าย)');
   L.push('- 9arm: ' + P.ninearm + ' · โมเดลเริ่มต้น ' + P.ninearmModel);
-  L.push('- TokenMe: ' + P.tokenme + ' · โมเดล ' + (P.tokenmeModels.join(', ') || '?'));
   L.push('');
   L.push('## ด่านตรวจ (รันก่อนส่งงานเสมอ)');
   L.push('- `node tools/check.js` ด่านสถิต (เพิ่ม `--strict` = เอกสาร/แมนิเฟสต์ที่สร้างอัตโนมัติต้องตรงเป๊ะ) · `node tools/test/web.test.js` · `node tools/test/browser.test.js` (ต้องมี Playwright) · `node tools/make-now.js`');

@@ -414,7 +414,7 @@
       var G = window.geminiGenerate;
       if (typeof G !== 'function') return '';
       try {
-        var r = await G({ systemInstruction: AGENT_SYS, jsonMode: false, temperature: 0.2,
+        var r = await G({ systemInstruction: AGENT_SYS, jsonMode: false, temperature: 0.2, localOk: true,
           contents: [{ role: 'user', parts: [{ text: 'อธิบายคำสั่งนี้เป็นภาษาไทยสั้นๆ (อย่าเสนอ RUN): ระบุว่าทำอะไร อ่าน เขียน หรือลบไฟล์ไหน และส่งข้อมูลออกไปหรือไม่\n' + cmd }] }] });
         return agentParse(r).text;
       } catch (e) { return ''; }
@@ -477,7 +477,7 @@
       var contents = agentHist.map(function (h) { return { role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] }; });
       view.note('เอเจนต์กำลังคิด…');
       var reply;
-      try { reply = await G({ systemInstruction: AGENT_SYS, contents: contents, jsonMode: false, temperature: 0.3 }); }
+      try { reply = await G({ systemInstruction: AGENT_SYS, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
       catch (e) { agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
       var p = agentParse(reply);
       agentHist.push({ role: 'assistant', text: String(reply || '') });
