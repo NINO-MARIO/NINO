@@ -187,6 +187,7 @@
 | `tools/release.sh` | ปล่อย NINO.zip ด้วยคำสั่งเดียว ตามลำดับเดิม หยุดทันทีเมื่อขั้นใดล้ม ไม่คัดลอกไปปลายทางถ้าไม่ผ่าน |
 | `tools/safe-edit.py` | แก้ไฟล์ที่มีอยู่แบบปลอดภัย: ต้องส่ง hash ที่อ่านไว้ และข้อความเดิมต้องเจอครั้งเดียว |
 | `tools/setup-browser.sh` | ติดตั้ง Playwright + Chromium สำหรับเทสต์เบราว์เซอร์ (ไม่รวมเบราว์เซอร์ในซิป) ขนาดจอเทสต์ 390x844 |
+| `tools/sim/` | Flux-Sim: เปลือกตัวจำลองมือถือ (หน้า HTML ล้วน ไม่อยู่ในชุดแอปที่ใช้จริง; prepare-web ตัดโฟลเดอร์ tools ออก) ระยะ P1 หน้าโฮมและแผงควบคุม |
 | `tools/test-zip.sh` | ทดสอบ NINO.zip ตัวที่ส่งจริง: ตรวจซิป แตกลงโฟลเดอร์ใหม่ แล้วรันประตูตรวจ (และ verify-all ด้วย --full) |
 | [ล็อก] `tools/test/` | เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock |
 | `tools/verify-all.sh` | รันด่านตรวจทั้งหมดในคำสั่งเดียว (static, web test, browser test, เอกสารตรงโค้ด, แพ็ก, JVM) |
