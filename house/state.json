@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:09:42.840Z",
+  "generatedAt": "2026-12-12T04:40:48.321Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/intro-lobby-placeholder ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/video-surface ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/intro-lobby-placeholder",
+    "branch": "feat/video-surface",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "182babb",
-      "fullSha": "182babb8d1cef555c44c9f9cd33396a9411ba286",
-      "date": "2026-12-12T04:00:50+00:00",
-      "subject": "feat(lobby): หน้าล็อบบี้เปิดแอป เล่นคลิปสองไฟล์ก่อนเข้า NINO (#73)"
+      "sha": "053954b",
+      "fullSha": "053954be910a88036e57773fdda69bbbaa86039b",
+      "date": "2026-12-12T04:24:05+00:00",
+      "subject": "fix(lobby): ซ่อนคลิปจนกว่าจะเล่นจริง กันกรอบ placeholder ปุ่มเล่นโผล่ตอนโหลด (#74)"
     },
     "recent": [
+      {
+        "sha": "053954b",
+        "date": "2026-12-12T04:24:05+00:00",
+        "subject": "fix(lobby): ซ่อนคลิปจนกว่าจะเล่นจริง กันกรอบ placeholder ปุ่มเล่นโผล่ตอนโหลด (#74)"
+      },
       {
         "sha": "182babb",
         "date": "2026-12-12T04:00:50+00:00",
@@ -44,18 +49,13 @@
         "sha": "00bf61e",
         "date": "2026-12-11T21:05:33+00:00",
         "subject": "docs: อัปเดตบันทึกงานและสถานะรอบ PR #51–#69 (#70)"
-      },
-      {
-        "sha": "d5fa1b0",
-        "date": "2026-12-11T20:39:19+00:00",
-        "subject": "perf: น้ำหนักมิ้มโหลดเมื่อเปิดมิ้มครั้งแรก (#69)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 73,
-      "mergedPrs": 70
+      "pullRefs": 74,
+      "mergedPrs": 71
     }
   },
   "gh": {
@@ -67,22 +67,22 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "182babb",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48928323799",
-        "createdAt": "2026-12-12T04:00:52Z"
-      },
-      {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "182babb",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48928323711",
-        "createdAt": "2026-12-12T04:00:52Z"
+        "headSha": "053954b",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48930515595",
+        "createdAt": "2026-12-12T04:24:08Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "053954b",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48930515579",
+        "createdAt": "2026-12-12T04:24:08Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 189286,
+    "tokens": 238600,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T04:09:42.475Z",
+    "at": "2026-12-12T04:40:47.662Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
