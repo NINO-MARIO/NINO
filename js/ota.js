@@ -4,7 +4,8 @@
   'use strict';
   var N = window.NINO_NATIVE && window.ninoNative && window.ninoNative.call ? window.ninoNative : null;
   var GHKEY = 'nino-gh-config';
-  var REQUIRED = ['dispatchTool', 'ninoGH', 'ninoLib', 'renderMessages'];
+  var PAGE = (typeof document !== 'undefined' && document.documentElement && document.documentElement.getAttribute('data-nino-page')) || 'chat';
+  var REQUIRED = PAGE === 'lobby' ? ['ninoVideo'] : ['dispatchTool', 'ninoGH', 'ninoLib', 'renderMessages'];
   var state = null, binfo = null, listeners = [];
 
   function say(m, t) { if (typeof toast === 'function') toast(m, t || 'ok'); }

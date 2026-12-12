@@ -37,7 +37,7 @@ async function openApp(browser, base, live, local) {
   await page.route('**/' + LOCAL, r => local
     ? r.fulfill({ status: 200, contentType: 'text/html', body: '<html>local copy</html>' })
     : r.fulfill({ status: 404, body: 'nf' }));
-  await page.goto(base + '/index.html', { waitUntil: 'load' }).catch(() => null);
+  await page.goto(base + '/chat.html', { waitUntil: 'load' }).catch(() => null);
   await page.waitForSelector('#btn-zombie', { timeout: 15000 }).catch(() => null);
   return { c, page };
 }

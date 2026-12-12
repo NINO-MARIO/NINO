@@ -51,7 +51,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
     page.on('pageerror', e => pageErrors.push(String(e.message || e)));
 
     console.log('== online install: service worker precaches the game');
-    await page.goto(base + '/index.html', { waitUntil: 'load' });
+    await page.goto(base + '/chat.html', { waitUntil: 'load' });
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true)).catch(() => null);
     await page.waitForLoadState('load').catch(() => null);
     const started = Date.now();

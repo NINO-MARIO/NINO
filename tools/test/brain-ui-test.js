@@ -13,7 +13,7 @@ const DIR = process.env.BRAIN_UI_DIR || '/tmp/claude-0/-home-claude/75d0c95c-0a4
   const h = await start();
   const P = h.page;
   const seen = [];
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1000);
   await P.evaluate(() => { localStorage.removeItem('nino.brain.shelf'); localStorage.removeItem('nino.agentOnline'); });
   await P.route('**/*', async (route) => {

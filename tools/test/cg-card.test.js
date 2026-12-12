@@ -7,7 +7,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   console.log('== CG library and AI-picked chat card (browser)');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(2000);
   ok(await P.evaluate(() => typeof window.ninoCg === 'object' && typeof window.ninoCgPick === 'object' && typeof window.ninoChatCard === 'object'), 'modules loaded');
   ok(await P.evaluate(() => !!document.getElementById('nd-cg')), 'CG button in drawer');

@@ -46,7 +46,7 @@ async function openApp(browser, base, initScript) {
     const errors = [];
     page.on('pageerror', e => errors.push(String(e && e.message || e)));
     await page.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
-    await page.goto(base + '/index.html', { waitUntil: 'load' }).catch(() => null);
+    await page.goto(base + '/chat.html', { waitUntil: 'load' }).catch(() => null);
     await page.waitForSelector('#boost-btn', { timeout: 15000 }).catch(() => null);
     return { c, page, errors };
 }

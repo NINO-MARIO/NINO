@@ -11,7 +11,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
   const h = await H.start();
   try {
     const { page } = h;
-    await page.goto(h.base + '/index.html');
+    await page.goto(h.base + '/chat.html');
     await page.waitForFunction(w => window.ninoKnowledgeTools && window.ninoKnowledgeWriter && window.ninoLib && window.ninoLib.fs &&
       window.ninoLib.fs.keys().filter(k => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(k)).length >= w, want, { timeout: 120000 });
 

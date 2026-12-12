@@ -2,165 +2,15 @@
 
 สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`
 
-## ลำดับโหลดใน index.html — 157 รายการ
+## ลำดับโหลดใน index.html — 7 รายการ
 
-1. `https://cdn.tailwindcss.com`
-2. `./version.js`
-3. `./js/obs.js`
-4. `./lock.js`
-5. `./self-upgrade.js`
-6. `./nino-agent.js`
-7. `./github-agent.js`
-8. `./code-brain.js`
-9. `./roleplay-callback.js`
-10. `./trash.js`
-11. `./revive.js`
-12. `./update-notifier.js`
-13. `./js/boot.js`
-14. `./js/config.js`
-15. `./js/context-manager.js`
-16. `./js/memory.js`
-17. `./js/llm-providers.js`
-18. `./js/claude-api.js`
-19. `./js/gemini-proxy.js`
-20. `./js/memory-guard.js`
-21. `./js/agent-offline.js`
-22. `./js/agent-online.js`
-23. `./js/quality.js`
-24. `./js/brain.js`
-25. `./js/local-llm.js`
-26. `./js/code-utils.js`
-27. `./js/characters.js`
-28. `./js/keep-awake.js`
-29. `./js/modes-session.js`
-30. `./js/orchestrator-core.js`
-31. `./js/orchestrator-tools.js`
-32. `./js/continuation.js`
-33. `./js/hud-card.js`
-34. `./js/roleplay.js`
-35. `./js/ui-render.js`
-36. `./js/ui-input.js`
-37. `./js/ui-tools.js`
-38. `./js/cutout-core.js`
-39. `./js/cutout-editor.js`
-40. `./js/image-bridge.js`
-41. `./skill-lib.js`
-42. `./js/knowledge.js`
-43. `./nino-home.js`
-44. `./local-ai/endpoint.js`
-45. `./local-ai/bridge.js`
-46. `./local-ai/key.js`
-47. `./local-ai/ui.js`
-48. `./local-ai/health.js`
-49. `./js/native-bridge.js`
-50. `./js/api-guard.js`
-51. `./js/ota.js`
-52. `./js/level-up.js`
-53. `./js/term.js`
-54. `./js/music.js`
-55. `./js/music-library.js`
-56. `./js/music-boost.js`
-57. `./js/threads.js`
-58. `./js/notes.js`
-59. `./js/godview.js`
-60. `./js/nino-sys.js`
-61. `./js/console-ui.js`
-62. `./js/llm-roster.js`
-63. `./js/llm-roster-ui.js`
-64. `./js/chat-memory.js`
-65. `./js/focus-chat.js`
-66. `./js/chat-layout.js`
-67. `./js/auto-route.js`
-68. `./js/home-check.js`
-69. `./js/research.js`
-70. `./js/learn.js`
-71. `./js/shelf.js`
-72. `./js/knowledge-pages.js`
-73. `./js/web-search.js`
-74. `./js/hybrid-rrf.js`
-75. `./js/rrf-toggle.js`
-76. `./js/model-picker.js`
-77. `./js/button-fx.js`
-78. `./js/video-surface.js`
-79. `./js/intro-lobby.js`
-80. `./js/classroom.js`
-81. `./js/scenes.js`
-82. `./js/code-fast.js`
-83. `./js/delegate.js`
-84. `./js/lib-health.js`
-85. `./js/prompt-cache.js`
-86. `./js/loop-guard.js`
-87. `./js/dateManager.js`
-88. `./js/connector.js`
-89. `./js/no-emoji.js`
-90. `./js/amongai-core.js`
-91. `./js/amongai.js`
-92. `./js/outlaw.js`
-93. `./js/site-dl.js`
-94. `./js/site168.js`
-95. `./js/zombie.js`
-96. `./js/nds.js`
-97. `./js/duck-panel.js`
-98. `./js/ui-dock.js`
-99. `./js/fonts.js`
-100. `./js/mood.js`
-101. `./js/thought-filter.js`
-102. `./js/assoc-recall.js`
-103. `./js/cg-library.js`
-104. `./js/cg-pick.js`
-105. `./js/chat-card.js`
-106. `./mim/engine/00-core.js`
-107. `./mim/engine/10-text.js`
-108. `./mim/engine/12-romanize.js`
-109. `./mim/engine/05-seed.js`
-110. `./mim/engine/38-profile.js`
-111. `./mim/engine/35-lexicon.js`
-112. `./mim/engine/36-graph.js`
-113. `./mim/engine/20-store.js`
-114. `./mim/engine/31-calibrate.js`
-115. `./mim/engine/30-retrieval.js`
-116. `./mim/engine/40-language.js`
-117. `./mim/engine/32-intent.js`
-118. `./mim/engine/33-links.js`
-119. `./mim/engine/37-thinker.js`
-120. `./mim/engine/45-manners.js`
-121. `./mim/engine/46-textpipe.js`
-122. `./mim/engine/39-learn.js`
-123. `./mim/engine/47-compose.js`
-124. `./mim/engine/48-selfstudy.js`
-125. `./mim/engine/49-sources.js`
-126. `./mim/engine/54-webcand.js`
-127. `./mim/engine/52-coin.js`
-128. `./mim/data/thai-primary.js`
-129. `./mim/engine/53-skills.js`
-130. `./mim/engine/50-chat.js`
-131. `./mim/engine/55-spell.js`
-132. `./mim/engine/57-primary.js`
-133. `./mim/data/flybrain-neuropil.js`
-134. `./mim/engine/59-brain-stats.js`
-135. `./mim/engine/60-brain-policy.js`
-136. `./mim/engine/61-spiking.js`
-137. `./mim/engine/58-feedback-log.js`
-138. `./mim/engine/56-nextword.js`
-139. `./mim/engine/58-suggest.js`
-140. `./mim/nadia.js`
-141. `./mim/data/sources-th.js`
-142. `./mim/data/pack-th.js`
-143. `./mim/data/aliases-th.js`
-144. `./mim/data/spell-pairs-th.js`
-145. `./mim/data/known-words-th.js`
-146. `./mim/engine/34-aliases.js`
-147. `./mim/charlm-infer.js`
-148. `./mim/clustlm-infer.js`
-149. `./mim/ngramlm-infer.js`
-150. `./mim/transformer-infer.js`
-151. `./mim/mixlm-infer.js`
-152. `./mim/mim.js`
-153. `./app.js`
-154. `./js/drawer-orbit.js`
-155. `./js/llm-hub.js`
-156. `./js/knowledge-search.js`
-157. `./js/knowledge-tools.js`
+1. `./version.js`
+2. `./js/obs.js`
+3. `./js/boot.js`
+4. `./js/native-bridge.js`
+5. `./js/ota.js`
+6. `./js/video-surface.js`
+7. `./js/intro-lobby.js`
 
 ## หน้าแอป (ระดับบนสุด) — 14 ไฟล์
 
@@ -175,7 +25,7 @@
 | `revive.js` | ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ) | 39 | CK, jget, jset, drop, say, last, markGood, revert, gh, done, f, r … (+4) |
 | `roleplay-callback.js` | จุดตรวจ (checkpoint) และกู้ต่อเมื่อการเรียกโหมดโรลเพลย์ขาดกลางทาง | 92 | CB_KEY, MAX_RETRIES, jget, jset, state, checkpoint, markPending, clearPending, onDisconnect, resume, hasPending, getResumePrompt |
 | `self-upgrade.js` | แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก | 206 | — |
-| `service-worker.js` | แคชออฟไลน์ (ชื่อแคช = เวอร์ชัน + รุ่นกำเนิด) + ชั้นไฟล์ที่แก้ในเครื่อง nino-ovr | 104 | gameLookup, ovrMatch, CACHE, BASE_ASSETS, listAssets, GAME_LISTS, precacheGame |
+| `service-worker.js` | แคชออฟไลน์ (ชื่อแคช = เวอร์ชัน + รุ่นกำเนิด) + ชั้นไฟล์ที่แก้ในเครื่อง nino-ovr | 106 | gameLookup, ovrMatch, CACHE, BASE_ASSETS, listAssets, GAME_LISTS, precacheGame |
 | `skill-lib.js` | หอสมุดสกิล: sh/skill_*/self_patch/self_reset + เมล็ดสกิลจาก skills/manifest.json | 59 | K, save, S, norm, isLib, ok, bad, fs, toks, run, sh, slug … (+15) |
 | `trash.js` | ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา | 98 | DBN, DEF, MEM, openDB, tx, idbPut, idbDel, idbClear, idbGet, idbAll, fire, newId … (+13) |
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
@@ -225,7 +75,7 @@
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด | 325 | AC, T, AVATAR, KEYS, ALIAS, KRE, OPEN, esc, parse, ents, m, tidy … (+69) |
 | `js/hybrid-rrf.js` | Hybrid RRF (ค่าเริ่มต้นปิด เปิดด้วย nino.hybridRRF=1): BM25 ระดับคำ + BM25 trigram ของตัวอักษร รวมอันดับด้วย RRF k=60 ค้นห้องสมุดและชั้นความรู้ในเครื่อง ไม่แตะข้อมูลและไม่พึ่งไลบรารีภายนอก | 192 | — |
 | `js/image-bridge.js` | แนบรูป → บีบอัด → รอในช่องข้อความ + ดวงตาช่วยโมเดลที่มองรูปไม่ได้ | 714 | — |
-| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 141 | — |
+| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 146 | — |
 | `js/keep-awake.js` | ให้จอไม่ดับระหว่าง NINO กำลังเขียนคำตอบ (Screen Wake Lock) ซ้อนได้ ปล่อยเมื่อเสร็จ ยกเลิกเมื่อแอปไปพื้นหลังแล้วขอใหม่เมื่อกลับมา | 44 | — |
 | `js/knowledge-pages.js` | คลังความรู้ของแต่ละเล่ม: หน้า 1–100 เป็นไฟล์ pages/NNN.md ในโฟลเดอร์เล่ม หน้าเรียงต่อเนื่อง ตรวจการเขียนทุกครั้ง มีหน้าหนังสือกางสองหน้า ลูกศรที่ขอบ พลิกพร้อมแอนิเมชัน | 219 | — |
 | `js/knowledge-search.js` | ดัชนีค้นคลังความรู้ทุกเล่ม (เฟส C): BM25 คำทั้งหน้า และ trigram หัวหน้า รวมด้วย RRF แคชทีละหน้า ประกอบดัชนีเฉพาะเมื่อหน้าเปลี่ยน ตัดคำเป็นช่วงให้หน้าจอไม่ค้าง ผลไม่เกิน 5 และข้อความตัวอย่างไม่เกิน 160 | 151 | — |
@@ -257,7 +107,7 @@
 | `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) | 108 | — |
 | `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH | 492 | ORCH_MAX_STEPS, ORCH_MAX_RETRIES, ORCH_MAX_PHASES_SLEEP, ORCH_BACKOFF, waitMs, getContextTier, buildSectionedView, pushUndoSnapshot, recordDiff, detectIntent, buildSystemPrompt, numberLines … (+6) |
 | `js/orchestrator-tools.js` | รันเครื่องมือของโหมดโค้ด (dispatchTool) + เริ่มรอบงาน | 458 | dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, orchestratorRun, resumeOrchestrator |
-| `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) | 141 | — |
+| `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) | 142 | — |
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) | 175 | SRC, CSS, ICON_FULL, ICON_EXIT, root, WAIT_MS, MSG_LOAD, MSG_FAIL, immersiveOk, check, $, css … (+17) |
 | `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` | 127 | — |
 | `js/quality.js` | ด่านตรวจคำตอบ: นับอักษรต่างสคริปต์ ตรวจภาษาผิด คำซ้ำ น้ำเสียงหุ่นยนต์ และคำสั่งหลุด แล้วขัดคำตอบก่อนส่ง (ไม่ยิงเครือข่าย) | 153 | SCRIPTS, HOME, count, stripCode, scriptCounts, foreignScripts, cleanLeaks, repeats, garbage, TABLE_ASK, strayTable, BOILERPLATE … (+3) |
@@ -311,4 +161,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `cancel` · `http` · `immersive` · `info` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 125 ไฟล์ · 29025 บรรทัด
+รวม 125 ไฟล์ · 29033 บรรทัด

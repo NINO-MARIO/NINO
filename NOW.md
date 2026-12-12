@@ -18,160 +18,11 @@
 ## ลำดับโหลด script (index.html)
 1. version.js  
 2. js/obs.js  
-3. lock.js  
-4. self-upgrade.js  
-5. nino-agent.js  
-6. github-agent.js  
-7. code-brain.js  
-8. roleplay-callback.js  
-9. trash.js  
-10. revive.js  
-11. update-notifier.js  
-12. js/boot.js  
-13. js/config.js  
-14. js/context-manager.js  
-15. js/memory.js  
-16. js/llm-providers.js  
-17. js/claude-api.js  
-18. js/gemini-proxy.js  
-19. js/memory-guard.js  
-20. js/agent-offline.js  
-21. js/agent-online.js  
-22. js/quality.js  
-23. js/brain.js  
-24. js/local-llm.js  
-25. js/code-utils.js  
-26. js/characters.js  
-27. js/keep-awake.js  
-28. js/modes-session.js  
-29. js/orchestrator-core.js  
-30. js/orchestrator-tools.js  
-31. js/continuation.js  
-32. js/hud-card.js  
-33. js/roleplay.js  
-34. js/ui-render.js  
-35. js/ui-input.js  
-36. js/ui-tools.js  
-37. js/cutout-core.js  
-38. js/cutout-editor.js  
-39. js/image-bridge.js  
-40. skill-lib.js  
-41. js/knowledge.js  
-42. nino-home.js  
-43. local-ai/endpoint.js  
-44. local-ai/bridge.js  
-45. local-ai/key.js  
-46. local-ai/ui.js  
-47. local-ai/health.js  
-48. js/native-bridge.js  
-49. js/api-guard.js  
-50. js/ota.js  
-51. js/level-up.js  
-52. js/term.js  
-53. js/music.js  
-54. js/music-library.js  
-55. js/music-boost.js  
-56. js/threads.js  
-57. js/notes.js  
-58. js/godview.js  
-59. js/nino-sys.js  
-60. js/console-ui.js  
-61. js/llm-roster.js  
-62. js/llm-roster-ui.js  
-63. js/chat-memory.js  
-64. js/focus-chat.js  
-65. js/chat-layout.js  
-66. js/auto-route.js  
-67. js/home-check.js  
-68. js/research.js  
-69. js/learn.js  
-70. js/shelf.js  
-71. js/knowledge-pages.js  
-72. js/web-search.js  
-73. js/hybrid-rrf.js  
-74. js/rrf-toggle.js  
-75. js/model-picker.js  
-76. js/button-fx.js  
-77. js/video-surface.js  
-78. js/intro-lobby.js  
-79. js/classroom.js  
-80. js/scenes.js  
-81. js/code-fast.js  
-82. js/delegate.js  
-83. js/lib-health.js  
-84. js/prompt-cache.js  
-85. js/loop-guard.js  
-86. js/dateManager.js  
-87. js/connector.js  
-88. js/no-emoji.js  
-89. js/amongai-core.js  
-90. js/amongai.js  
-91. js/outlaw.js  
-92. js/site-dl.js  
-93. js/site168.js  
-94. js/zombie.js  
-95. js/nds.js  
-96. js/duck-panel.js  
-97. js/ui-dock.js  
-98. js/fonts.js  
-99. js/mood.js  
-100. js/thought-filter.js  
-101. js/assoc-recall.js  
-102. js/cg-library.js  
-103. js/cg-pick.js  
-104. js/chat-card.js  
-105. mim/engine/00-core.js  
-106. mim/engine/10-text.js  
-107. mim/engine/12-romanize.js  
-108. mim/engine/05-seed.js  
-109. mim/engine/38-profile.js  
-110. mim/engine/35-lexicon.js  
-111. mim/engine/36-graph.js  
-112. mim/engine/20-store.js  
-113. mim/engine/31-calibrate.js  
-114. mim/engine/30-retrieval.js  
-115. mim/engine/40-language.js  
-116. mim/engine/32-intent.js  
-117. mim/engine/33-links.js  
-118. mim/engine/37-thinker.js  
-119. mim/engine/45-manners.js  
-120. mim/engine/46-textpipe.js  
-121. mim/engine/39-learn.js  
-122. mim/engine/47-compose.js  
-123. mim/engine/48-selfstudy.js  
-124. mim/engine/49-sources.js  
-125. mim/engine/54-webcand.js  
-126. mim/engine/52-coin.js  
-127. mim/data/thai-primary.js  
-128. mim/engine/53-skills.js  
-129. mim/engine/50-chat.js  
-130. mim/engine/55-spell.js  
-131. mim/engine/57-primary.js  
-132. mim/data/flybrain-neuropil.js  
-133. mim/engine/59-brain-stats.js  
-134. mim/engine/60-brain-policy.js  
-135. mim/engine/61-spiking.js  
-136. mim/engine/58-feedback-log.js  
-137. mim/engine/56-nextword.js  
-138. mim/engine/58-suggest.js  
-139. mim/nadia.js  
-140. mim/data/sources-th.js  
-141. mim/data/pack-th.js  
-142. mim/data/aliases-th.js  
-143. mim/data/spell-pairs-th.js  
-144. mim/data/known-words-th.js  
-145. mim/engine/34-aliases.js  
-146. mim/charlm-infer.js  
-147. mim/clustlm-infer.js  
-148. mim/ngramlm-infer.js  
-149. mim/transformer-infer.js  
-150. mim/mixlm-infer.js  
-151. mim/mim.js  
-152. app.js  
-153. js/drawer-orbit.js  
-154. js/llm-hub.js  
-155. js/knowledge-search.js  
-156. js/knowledge-tools.js
+3. js/boot.js  
+4. js/native-bridge.js  
+5. js/ota.js  
+6. js/video-surface.js  
+7. js/intro-lobby.js
 
 ## แผนที่ไฟล์ (บทบาทมาจาก tools/file-roles.json · เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นั่น)
 | ไฟล์ | บทบาท |
@@ -187,11 +38,12 @@
 | `Skill.md` | กติกาที่ไม่เปลี่ยนของ NINO (ถูกแนบในพรอมต์ทุกรอบ — สั้นไว้) ข้อเท็จจริงที่เปลี่ยนอยู่ที่ NOW.md |
 | `app.js` | จุดเริ่มแอป: ผูกปุ่ม/เหตุการณ์ UI เข้ากับโมดูลอื่น โหลดสุดท้าย |
 | `assetlinks.json` | Digital Asset Links ให้ TWA/APK ยืนยันโดเมน |
+| `chat.html` | หน้าแชท NINO เต็มรูปแบบ (ของเดิมจาก index.html) เปิดหลังล็อบบี้ มีปุ่มกลับล็อบบี้ |
 | `code-brain.js` | วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด |
 | `data-trash.json` | ค่าตัวอย่างของถังขยะรูป (ค่าจริงอยู่ใน trash.js) |
 | [ล็อก] `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js |
 | `home.json` | รายชื่อไฟล์ 'บ้าน' ให้หน้าตรวจบ้านโหลด (สร้างโดย tools/make-manifests.py) |
-| `index.html` | หน้าเดียวของแอป ลำดับ <script> คือลำดับโหลดจริง |
+| `index.html` | หน้าล็อบบี้ (เปิดแอป): วิดีโอเปิดแอป แล้วส่งต่อไป chat.html โหลดเฉพาะสิ่งที่ล็อบบี้ต้องใช้ |
 | `llms.txt` | ทางเข้าสำหรับ AI ภายนอกที่ท่องเว็บ: ชี้ไป NOW.md และ ai/manifest.json |
 | [ล็อก] `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) |
 | `manifest.json` | Web App Manifest (PWA) |

@@ -16,7 +16,7 @@ async function waitFor(fn, ms) {
   console.log('== ปุ่มกรรไกรตัดพื้นหลังในถาดรูป');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
 
   ok(await P.evaluate(() => !document.querySelector('#nino-img-tray .nino-tray-cut')), 'no scissors button before an image is attached');

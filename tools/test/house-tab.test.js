@@ -10,7 +10,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== บ้านของ Claude: แท็บในคอนโซล อ่าน state.json อย่างเดียว');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1200);
   const ev = fn => P.evaluate(fn);
 

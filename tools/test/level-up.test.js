@@ -12,7 +12,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const P = h.page;
 
   async function freshLoad() {
-    await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+    await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
     await sleep(1200);
   }
   const overlay = () => P.evaluate(() => {

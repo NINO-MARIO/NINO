@@ -22,7 +22,7 @@ const { start } = require('./harness');
   });
   h.page.on('requestfailed', r => { if (isOwn(r.url())) failed.push(r.url().slice(h.base.length)); });
   try {
-    await h.page.goto(h.base + '/', { waitUntil: 'load', timeout: 60000 });
+    await h.page.goto(h.base + '/chat.html', { waitUntil: 'load', timeout: 60000 });
     await h.page.waitForTimeout(2000);
     assert.deepStrictEqual(h.errors, [], 'pageerror: ' + h.errors.slice(0, 3).join(' | '));
     assert.deepStrictEqual(consoleErrors, [], 'console.error: ' + consoleErrors.slice(0, 3).join(' | '));

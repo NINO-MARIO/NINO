@@ -3,12 +3,13 @@ function gameLookup(req){return new URL(req.url).pathname.indexOf('/games/')>=0?
 function ovrMatch(req){return caches.open('nino-ovr').then((c)=>c.match(req.url.split('?')[0])).then((o)=>o||caches.match(req,gameLookup(req))).catch(()=>caches.match(req,gameLookup(req)));}
 importScripts('./version.js');
 const CACHE = 'nino-v' + self.NINO_VERSION + '-g' + (self.NINO_GEN || 1);
-const BASE_ASSETS = ['./', './index.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './assets/intro/intro-first.mp4', './assets/intro/intro-second.mp4', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js'];
+const BASE_ASSETS = ['./', './index.html', './chat.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './assets/intro/intro-first.mp4', './assets/intro/intro-second.mp4', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js'];
 
 async function listAssets() {
   const list = BASE_ASSETS.slice();
+  for (const page of ['./index.html', './chat.html']) {
   try {
-    const res = await fetch('./index.html', { cache: 'reload' });
+    const res = await fetch(page, { cache: 'reload' });
     const html = await res.text();
     const re = /<script[^>]+src=["']([^"']+)["']/gi;
     let m;
@@ -16,6 +17,7 @@ async function listAssets() {
       if (!/^(https?:)?\/\//.test(m[1])) list.push(m[1].indexOf('./') === 0 ? m[1] : './' + m[1]);
     }
   } catch (e) {}
+  }
   return Array.from(new Set(list));
 }
 

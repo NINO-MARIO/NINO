@@ -27,7 +27,7 @@ const DDG_URL = 'https://www.example.org/arsenic-rivers';
   });
   await h.ctx.route(u => /api\.duckduckgo\.com|stackexchange\.com/.test(u.href), r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"items":[],"RelatedTopics":[]}' }));
   await h.ctx.route(u => /generativelanguage/.test(u.href), r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: 'สรุป' }] } }] }) }));
-  await page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await page.waitForFunction(() => !!window.ninoWeb && !!window.ninoLib && !!window.ninoKnowledge && !!window.ninoResearch, null, { timeout: 30000 });
 
   // 1) parser: results, decoded uddg URLs, snippets, ad skipped; bot page refused

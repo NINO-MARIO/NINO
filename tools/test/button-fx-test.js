@@ -7,7 +7,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== เอฟเฟกต์กดปุ่มทั้งแอป 390 px');
   const h = await start();
   const { page } = h;
-  await page.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await page.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await page.waitForFunction(() => !!window.ninoButtonFx, null, { timeout: 30000 });
 
   // ปุ่มทดสอบ: คลาสที่ใช้จริงในแอป + ปุ่มสร้างทีหลัง + ปุ่มปิดใช้งาน + ปุ่มใน data-nofx

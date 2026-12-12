@@ -95,7 +95,7 @@ async function clickIn(page, id) {
 }
 async function openApp(page, base) {
   for (let i = 0; i < 5; i++) {
-    await page.goto(base + '/index.html', { waitUntil: 'load' }).catch(() => null);
+    await page.goto(base + '/chat.html', { waitUntil: 'load' }).catch(() => null);
     await sleep(1200);
     if (await page.evaluate(() => !!window.nino168dl).catch(() => false)) return true;
   }

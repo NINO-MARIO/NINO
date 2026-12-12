@@ -8,7 +8,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
   const h = await H.start();
   try {
     const { page } = h;
-    await page.goto(h.base + '/index.html');
+    await page.goto(h.base + '/chat.html');
     await page.waitForFunction(() => document.getElementById('rrf-btn') && document.getElementById('music-btn') && document.getElementById('boost-btn'), null, { timeout: 60000 });
 
     const layout = await page.evaluate(() => {

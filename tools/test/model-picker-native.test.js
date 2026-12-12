@@ -27,7 +27,7 @@ async function openSheet(P) {
     window.__mockLLM = true; window.__llmActive = 'native:qwen3-0.6b:q8_0';
     window.__llmModels = [{ id: 'native_sakthai_coder15_q4km', installed: false, bytes: 1117320768 }, { id: 'native:qwen3-0.6b:q8_0', installed: false, bytes: 639446688 }];
   });
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(2000);
   await P.evaluate((k) => { try { localStorage.setItem(k, JSON.stringify({ provider: 'gemini', apiKey: '', model: 'gemini-2.0-flash', modelList: ['gemini-2.5-flash'] })); } catch (e) {} }, CFG_KEY);
   await P.evaluate(() => { try { window.NINOLocalLLM.forget && window.NINOLocalLLM.forget(); } catch (e) {} });
@@ -75,7 +75,7 @@ async function openSheet(P) {
   // 2) แอปรุ่นเก่า (ไม่มี llm.*): หมวดนี้ต้องไม่แสดง
   const g = await start();
   const Q = g.page;
-  await Q.goto(g.base + '/index.html', { waitUntil: 'load' });
+  await Q.goto(g.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1800);
   await openSheet(Q);
   const oldHidden = await Q.evaluate(() => !document.querySelector('#nino-m-sheet [data-section="native"]'));

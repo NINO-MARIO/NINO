@@ -18,7 +18,7 @@ const REL = (n, run, extra = {}) => ({ info: Object.assign({ id: 'web-' + n, tag
   const T0 = Date.now(), navLog = [];
   P.on('framenavigated', f => { if (f === P.mainFrame()) navLog.push(((Date.now() - T0) / 1000).toFixed(1) + 's ' + f.url().replace(h.base, '')); });
   const ev = async (f, a) => { for (let i = 0; ; i++) { try { return await P.evaluate(f, a); } catch (e) { if (i < 3 && /context was destroyed|Target closed|navigation/.test(String(e.message))) { await P.waitForLoadState('load').catch(() => {}); await sleep(400); continue; } throw e; } } };
-  async function load(wait = 800) { await P.goto(h.base + '/index.html', { waitUntil: 'load' }); await sleep(wait); }
+  async function load(wait = 800) { await P.goto(h.base + '/chat.html', { waitUntil: 'load' }); await sleep(wait); }
   async function reloadAfter(action) { const nav = P.waitForEvent('load', { timeout: 20000 }); await action(); await nav; await sleep(500); }
   async function waitUntil(fn, ms = 15000, step = 150) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) { /* page may be reloading */ } await sleep(step); } return false; }
   const mock = (f, a) => ev(([src, arg]) => { const fn = new Function('S', 'arg', 'return (' + src + ')(S,arg)'); const r = fn(window.__mock, arg); window.__mockSave(); return r; }, [f.toString(), a]);

@@ -15,7 +15,7 @@ async function ask(text) {
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: 'ตอบแล้ว' }] } }] }) });
   });
   await P.addInitScript(() => { try { localStorage.setItem('nino-config-v3', JSON.stringify({ provider: 'gemini', apiKey: 'TEST-KEY-NOT-REAL', model: 'gemini-2.0-flash', modelList: [] })); } catch (e) {} });
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   await P.fill('#prompt-input', text);
   await P.click('#btn-send').catch(() => {});

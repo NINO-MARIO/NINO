@@ -36,25 +36,36 @@ for (const f of files.filter(f => f.endsWith('.js') && !f.startsWith('android') 
   const src = rd(f);
   if (/<video\b/.test(src) || /createElement\([^)]*['"]video['"]/.test(src)) fail(f + ': สร้าง <video> นอก ninoVideo (ใช้ window.ninoVideo.create/enhance)'); else ok();
 }
-section('index.html scripts');
-if (files.includes('index.html')) {
-  const html = rd('index.html');
+section('index.html / chat.html scripts');
+const PAGE_RULES = {
+  'chat.html': { required: ['js/obs.js', 'js/ota.js', 'js/native-bridge.js', 'js/term.js', 'js/godview.js', 'js/nino-sys.js', 'js/console-ui.js'], forbidden: [] },
+  'index.html': { required: ['js/obs.js', 'js/ota.js', 'js/native-bridge.js', 'js/boot.js', 'js/video-surface.js', 'js/intro-lobby.js'], forbidden: ['app.js', 'js/term.js', 'js/godview.js', 'js/nino-sys.js', 'js/console-ui.js', 'js/chat-card.js', 'js/cg-library.js'] },
+};
+for (const page of Object.keys(PAGE_RULES)) {
+  if (!files.includes(page)) { fail(page + ' is missing'); continue; }
+  const html = rd(page);
   const srcs = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"([^>]*)>/g)].map(m => ({ src: m[1], defer: /defer/.test(m[0]) }));
   const seen = new Set();
   for (const s of srcs) {
     if (/^https?:/.test(s.src)) continue;
     const p = s.src.replace(/^\.\//, '').split('?')[0];
-    if (!files.includes(p)) fail('index.html references missing file ' + p); else ok();
-    if (seen.has(p)) fail('index.html loads ' + p + ' twice'); seen.add(p);
+    if (!files.includes(p)) fail(page + ' references missing file ' + p); else ok();
+    if (seen.has(p)) fail(page + ' loads ' + p + ' twice'); seen.add(p);
   }
   const local = srcs.filter(s => !/^https?:/.test(s.src)).map(s => s.src.replace(/^\.\//, ''));
   const idx = n => local.indexOf(n);
-  if (idx('js/obs.js') < 0) fail('js/obs.js is not loaded'); else if (idx('js/obs.js') > idx('version.js') + 1 || srcs.find(s => s.src.endsWith('js/obs.js')).defer) fail('js/obs.js must load early and not deferred (it captures boot errors)'); else ok();
-  const nb = idx('js/native-bridge.js');
-  for (const m of ['js/ota.js', 'js/term.js', 'js/godview.js', 'js/nino-sys.js', 'js/console-ui.js']) {
-    if (idx(m) < 0) fail(m + ' is not loaded'); else if (idx(m) < nb) fail(m + ' must load after js/native-bridge.js'); else ok();
+  for (const f of PAGE_RULES[page].forbidden) { if (idx(f) >= 0) fail(page + ' must stay light: ไม่ควรโหลด ' + f); else ok(); }
+  if (page === 'chat.html') {
+    if (idx('js/obs.js') < 0) fail('js/obs.js is not loaded'); else if (idx('js/obs.js') > idx('version.js') + 1 || srcs.find(s => s.src.endsWith('js/obs.js')).defer) fail('js/obs.js must load early and not deferred (it captures boot errors)'); else ok();
+    const nb = idx('js/native-bridge.js');
+    for (const m of ['js/ota.js', 'js/term.js', 'js/godview.js', 'js/nino-sys.js', 'js/console-ui.js']) {
+      if (idx(m) < 0) fail(m + ' is not loaded'); else if (idx(m) < nb) fail(m + ' must load after js/native-bridge.js'); else ok();
+    }
+    if (idx('js/console-ui.js') < idx('js/nino-sys.js')) fail('console-ui.js must load after nino-sys.js'); else ok();
+  } else {
+    for (const m of PAGE_RULES[page].required) { if (idx(m) < 0) fail(page + ' ต้องโหลด ' + m); else ok(); }
+    if (idx('js/obs.js') < 0 || idx('js/obs.js') > idx('version.js') + 1 || srcs.find(s => s.src.endsWith('js/obs.js')).defer) fail(page + ': js/obs.js ต้องโหลดตั้งแต่ต้นและไม่ defer'); else ok();
   }
-  if (idx('js/console-ui.js') < idx('js/nino-sys.js')) fail('console-ui.js must load after nino-sys.js'); else ok();
 }
 
 section('JS <-> Kotlin native bridge contract');

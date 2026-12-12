@@ -75,7 +75,7 @@ async function session(newApk) {
 
 /* The app reloads once when the service worker takes control; wait until it is stable and controlled. */
 async function settle(P, base) {
-  await P.goto(base + '/index.html', { waitUntil: 'load' });
+  await P.goto(base + '/chat.html', { waitUntil: 'load' });
   const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) { /* navigating */ } await sleep(300); } return false; };
   await until(() => P.evaluate(() => !!document.getElementById('btn-outlaw')), 20000);
   await until(() => P.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)), 40000);

@@ -6,7 +6,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== roleplay bubbles keep their data after direct DOM writes');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1800);
   await P.evaluate(() => {
     currentCharacter = Object.assign({}, currentCharacter || {}, { mode: 'roleplay' });

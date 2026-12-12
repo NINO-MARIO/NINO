@@ -14,7 +14,7 @@ const A = 'ทดลองดาวจำลอง คือ ดาวสมม�
   console.log('== มิ้มค้นเว็บหาคำตอบ: ถาดรอยืนยัน, ยืนยันแล้วจึงตอบได้, ปิดค้นเว็บแล้วไม่มีปุ่ม');
   const h = await H.start();
   const P = h.page;
-  await P.goto(h.base + '/index.html', { waitUntil: 'load' });
+  await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1500);
   // ผลค้นปลอม: ค้นได้เฉพาะตอนเปิดสวิตช์ (ตรงกับ ninoWeb.on ของจริง)
   await P.evaluate((a) => {
