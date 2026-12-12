@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3286,
-   "sha": "636f806cf4967633"
+   "bytes": 3113,
+   "sha": "e937624a0147db94"
   },
   {
    "path": "house/test.js",
@@ -1233,6 +1233,11 @@
    "path": "patches/thai-llm-patch.md",
    "bytes": 221,
    "sha": "cdbcd03a5c5f44a0"
+  },
+  {
+   "path": "plans/FLUXSIM-PLAN.md",
+   "bytes": 19686,
+   "sha": "07b2b135c6d5011f"
   },
   {
    "path": "research/llm/README.md",
