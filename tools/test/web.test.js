@@ -136,7 +136,7 @@ c2.ninoSys._hook();
     const calls = [];
     const c = load('js/delegate.js', {
       session: { files: files || {} }, getCfg: () => cfg, AbortController,
-      compatProfile: x => x.provider === 'tokenme' ? { label: 'TokenMe', base: 'https://tm.example/v1', key: x.tokenmeApiKey, models: ['tm-model'] } : { label: '9arm', base: 'https://gw.example/v1', key: x.ninearmApiKey, models: ['qwen-x'] },
+      compatProfile: x => ({ label: '9arm', base: 'https://gw.example/v1', key: x.ninearmApiKey, models: ['qwen-x'] }),
       dispatchTool: async () => ({ ok: true, result: 'passthrough' }), buildSystemPrompt: () => 'BASE',
       fetch: async (url, opt) => { calls.push({ url, opt, body: JSON.parse(opt.body) }); return reply || { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '<think>hmm</think>ผลลัพธ์' }, finish_reason: 'stop' }], usage: { completion_tokens: 7 } }) }; }
     });

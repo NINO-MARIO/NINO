@@ -16,18 +16,18 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 160106,
-   "sha": "91ac9687c97c498c"
+   "bytes": 160088,
+   "sha": "02b6ac24bc639427"
   },
   {
    "path": "NOW.md",
-   "bytes": 47886,
-   "sha": "9b0a60bb702b7af8"
+   "bytes": 47806,
+   "sha": "d628698007f479cc"
   },
   {
    "path": "README.md",
-   "bytes": 9788,
-   "sha": "ba9cb5d1316426a1"
+   "bytes": 10007,
+   "sha": "904bb92c734c4629"
   },
   {
    "path": "Readme.html",
@@ -146,8 +146,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 43051,
-   "sha": "a204a43f306db545"
+   "bytes": 43026,
+   "sha": "3fdd82786101fdce"
   },
   {
    "path": "house/README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3277,
-   "sha": "9cc1eca28c251be8"
+   "bytes": 3306,
+   "sha": "25df40e757859c52"
   },
   {
    "path": "house/test.js",
@@ -606,8 +606,8 @@
   },
   {
    "path": "js/term.js",
-   "bytes": 40444,
-   "sha": "89a22e53ffe6692e"
+   "bytes": 40474,
+   "sha": "1e5a63d739f024f0"
   },
   {
    "path": "js/thought-filter.js",

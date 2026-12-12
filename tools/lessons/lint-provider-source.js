@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DIRS = ['js', 'mim', 'tools'];
 const HOSTS = [
   'api.deepseek.com', 'api.anthropic.com', 'generativelanguage.googleapis.com',
-  'dashscope-intl.aliyuncs.com', 'gateway.9arm.co', 'api.tokenme.limited',
+  'dashscope-intl.aliyuncs.com', 'gateway.9arm.co',
   'ollama.com', 'text.pollinations.ai',
 ];
 const TAG = /แหล่ง:|ยังไม่ได้ตรวจ/;

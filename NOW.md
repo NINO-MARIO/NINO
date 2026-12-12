@@ -84,7 +84,7 @@
 | `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน |
-| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/TokenMe/Local) + getCfg/compatProfile |
+| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล |
@@ -93,7 +93,7 @@
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) |
 | `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage |
-| [ล็อก] `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm/TokenMe) พร้อมเพดานบริบทและตัวกันความลับ |
+| [ล็อก] `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น |
@@ -114,7 +114,7 @@
 | `js/level-up.js` | ป๊อปอัพจอรีบูตและเลเวลอัปหลังติดตั้งเวอร์ชันใหม่ (อ่านเครื่องหมาย nino.ota.rebooted หลังโหลด) |
 | [ล็อก] `js/lib-health.js` | ตรวจสุขภาพหอสมุดสกิล (แดง >500 บรรทัด / pointer คลุมเครือ / ประตูตัดสินใจ) เครื่องมือ lib_health + `nino lib` + ผู้ใช้เรียกสกิลเองด้วย /ชื่อเล่ม |
 | `js/llm-hub.js` | ศูนย์กลาง LLM: เส้นทาง API/โมเดลในเครื่อง คิว แคช อุ่นเครื่อง พรีเซ็ตความเร็ว log วัดผล ตรวจระบบ และหน้าจอในแท็บ LLM |
-| `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm, TokenMe / Local) + ลองโมเดลสำรอง |
+| `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm / Local) + ลองโมเดลสำรอง |
 | `js/llm-roster-ui.js` | หน้าตั้งค่าโมเดลที่เปิดพร้อมกัน ใต้การ์ดเส้นทาง LLM: เพิ่ม เปิด/ปิด บทบาท ลำดับ ทดสอบ ลบ (ทดสอบด้วย tools/test/llm-roster-ui-test.js) |
 | `js/llm-roster.js` | ทะเบียนโมเดลหลายตัวที่เปิดพร้อมกัน: แต่ละตัวมีบทบาท (chat/summary/memory/worker) ลองตามลำดับเมื่อพลาด ไม่มีตัวเปิดไว้ = ทางเดิมของแอป (ทดสอบด้วย tools/test/llm-roster.test.js) |
 | `js/local-llm.js` | โมเดลภาษาในเครื่องเป็นทางสำรองเมื่อไม่มี API (แชตโค้ดและโรลเพลย์เท่านั้น): ยินยอมก่อนดาวน์โหลด, wllama 3.8.1 ปักเวอร์ชัน, ยกเลิกการโหลดที่ค้างจริง (abort), ลบไฟล์ของโมเดลตอนกดลบ, ลบไฟล์กำพร้าก่อนโหลดรอบใหม่ (ทดสอบด้วย tools/test/local-llm-download.test.js) |
@@ -197,13 +197,12 @@
 - หอสมุด/ไฟล์: sh skill_index skill_read skill_note skill_new self_patch self_reset
 - ทางลัดแก้โค้ด: edit_batch edit outline read_range grep_files undo multi progress_check
 - สมุดงาน/แผน/Skill.md: wallet budget_check journal_note skill_load skill_save skill_sync skill_pull plan_table recall remember switch_mode
-- ฝากงานโมเดลถูก: delegate (ใช้ได้เมื่อตั้งคีย์ 9arm หรือ TokenMe)
+- ฝากงานโมเดลถูก: delegate (ใช้ได้เมื่อตั้งคีย์ 9arm)
 - ตรวจสุขภาพ: lib_health cache_report (ผู้ใช้: `nino lib` `nino cache` ในเทอร์มินัล · เรียกสกิลเองด้วย /ชื่อเล่ม ในแชท)
 
 ## ผู้ให้บริการโมเดล
 - Gemini (ค่าเริ่มต้น) · Local AI (OpenAI-compatible บนเครื่อง/เครือข่าย)
 - 9arm: https://gateway.9arm.co/v1 · โมเดลเริ่มต้น qwen3.8-27b-fp8
-- TokenMe: ? · โมเดล ?
 
 ## ด่านตรวจ (รันก่อนส่งงานเสมอ)
 - `node tools/check.js` ด่านสถิต (เพิ่ม `--strict` = เอกสาร/แมนิเฟสต์ที่สร้างอัตโนมัติต้องตรงเป๊ะ) · `node tools/test/web.test.js` · `node tools/test/browser.test.js` (ต้องมี Playwright) · `node tools/make-now.js`
