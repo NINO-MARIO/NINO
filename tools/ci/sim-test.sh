@@ -51,9 +51,21 @@ PY
 )
 [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
+echo "แตะที่ x=$TX y=$TY"
 if [ "${TX:-0}" -gt 0 ]; then adb shell input tap "$TX" "$TY"; fi
 sleep 15
-adb shell dumpsys activity activities | grep "mResumedActivity" | grep -q "MainActivity"
+adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1
+adb shell uiautomator dump /sdcard/ui-after.xml > /dev/null 2>&1
+adb pull /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" > /dev/null 2>&1
+echo "--- หลังแตะ: กิจกรรมที่กำลังทำงาน"
+grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt" | cut -c1-220 || true
+echo "--- หลังแตะ: ข้อความบนหน้าจอ"
+python3 - "$OUT/ui-after-tap.xml" <<'PY' || true
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+print(" | ".join(t for t in re.findall(r'text="([^"]+)"', s) if t)[:600])
+PY
+grep -q "MainActivity" <(grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt")
 check "แตะไอคอน NINO แล้วหน้า NINO (MainActivity) ขึ้นเป็นหน้าบนสุด" $?
 adb exec-out screencap -p > "$OUT/screenshots/02-nino.png"
 
