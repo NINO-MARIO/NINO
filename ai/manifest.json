@@ -6,13 +6,13 @@
  "files": [
   {
    "path": "CHANGES.md",
-   "bytes": 149001,
-   "sha": "4067b691e3f99a6e"
+   "bytes": 148978,
+   "sha": "c19ef410e168a821"
   },
   {
    "path": "DECISIONS.md",
-   "bytes": 92303,
-   "sha": "59b21249f99b81de"
+   "bytes": 92279,
+   "sha": "b31bcd5b4bbbc1ba"
   },
   {
    "path": "HANDOFF.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3306,
-   "sha": "25df40e757859c52"
+   "bytes": 3286,
+   "sha": "636f806cf4967633"
   },
   {
    "path": "house/test.js",
