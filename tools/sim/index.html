@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flux-Sim · เปลือกตัวจำลอง</title>
+<style>
+  :root {
+    --bg: #05070d; --panel: #0a1220; --cyan: #3ff3ff; --pink: #ff3fb4;
+    --gold: #ffd23f; --ice: #f5fbff; --line: rgba(63,243,255,.35); --w: 390px;
+  }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #05070d; } }
+  :root[data-theme="dark"] { --bg: #05070d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ice); font-family: "Orbitron", "Sarabun", system-ui, sans-serif; overflow-x: hidden; }
+  body { min-height: 100vh; padding: 16px; }
+  body::before { /* scanline */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  }
+  body::after { /* vignette */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 4;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  header { text-align: center; margin: 4px 0 14px; }
+  header h1 { font-size: 14px; letter-spacing: .3em; color: var(--cyan); margin: 0; }
+  header p { font-size: 11px; color: var(--pink); margin: 4px 0 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .btn {
+    position: relative; overflow: hidden; cursor: pointer; font: inherit; font-size: 11px; letter-spacing: .08em;
+    color: var(--cyan); background: rgba(63,243,255,.06); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; min-height: 44px; min-width: 44px;
+  }
+  .btn[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); }
+  .btn::before { /* เส้นขาววิ่งซ้ายไปขวาเมื่อกด */
+    content: ""; position: absolute; top: 50%; left: -100%; width: 100%; height: 2px;
+    background: #fff; opacity: 0; pointer-events: none;
+  }
+  .btn.fx::before { animation: sweep .55s ease-out; }
+  .btn.fx { animation: blink .5s steps(2, start) 2; }
+  @keyframes sweep { 0% { left: -100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes blink { 50% { box-shadow: 0 0 14px var(--cyan), inset 0 0 10px rgba(63,243,255,.5); } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn.fx, .btn.fx::before { animation: none; }
+  }
+
+  .stage { display: flex; gap: 18px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .device {
+    width: var(--w); max-width: 100%; height: 760px; border-radius: 34px; padding: 12px;
+    background: #000; border: 2px solid var(--line); box-shadow: 0 0 28px rgba(63,243,255,.18);
+    display: flex; flex-direction: column;
+  }
+  .screen {
+    flex: 1; position: relative; overflow: hidden; border-radius: 24px;
+    background: radial-gradient(circle at 50% 20%, #0b2236 0%, #05070d 70%);
+    display: flex; flex-direction: column;
+  }
+  .screen.kbd { height: 300px; flex: none; }
+  .statusbar { height: 28px; font-size: 10px; color: var(--ice); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; opacity: .8; }
+  .grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px;
+    padding: 18px 12px; justify-items: center;
+  }
+  .app { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; position: relative; overflow: hidden; border-radius: 16px; padding: 4px 0; }
+  .app .ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(160deg, #0f2a40, #071321); border: 1px solid var(--line); font-size: 24px; color: var(--cyan); }
+  .app.pink .ic { color: var(--pink); border-color: rgba(255,63,180,.45); }
+  .app .lb { font-size: 10px; letter-spacing: .05em; color: var(--ice); text-align: center; white-space: nowrap; }
+  .app:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .app::before { content: ""; position: absolute; top: 50%; left: -100%; width: 100%; height: 2px; background: #fff; opacity: 0; pointer-events: none; }
+  .app.fx::before { animation: sweep .55s ease-out; }
+  .app.fx .ic { animation: blink .5s steps(2, start) 2; }
+  .navbar { margin-top: auto; height: 44px; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--line); }
+  .navbar .btn { padding: 6px 12px; min-height: 36px; min-width: 44px; font-size: 12px; }
+
+  .panel {
+    width: 300px; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel h2 { font-size: 11px; letter-spacing: .2em; color: var(--gold); margin: 0; }
+  .panel p { font-size: 11px; margin: 0; color: var(--ice); opacity: .85; line-height: 1.5; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* มือถือแคบ: แผงกลายเป็นชีตด้านล่าง */
+  @media (max-width: 599px) {
+    .panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; border-radius: 18px 18px 0 0; z-index: 6; }
+    .stage { padding-bottom: 240px; }
+  }
+  /* เดสก์ท็อป: แผงอยู่ด้านขวาของเครื่อง */
+  @media (min-width: 900px) {
+    .stage { flex-wrap: nowrap; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>FLUX-SIM</h1>
+  <p>เปลือกตัวจำลอง · ไม่มีข้อมูลจริงในหน้านี้</p>
+</header>
+
+<div class="toolbar" role="group" aria-label="ขนาดจอ">
+  <button class="btn" data-w="360" aria-pressed="false">360 px</button>
+  <button class="btn" data-w="390" aria-pressed="true">390 px</button>
+  <button class="btn" data-w="430" aria-pressed="false">430 px</button>
+  <button class="btn" id="kbd" aria-pressed="false">คีย์บอร์ด 300 px</button>
+</div>
+
+<div class="stage">
+  <div class="device" id="device">
+    <div class="screen" id="screen">
+      <div class="statusbar"><span>09:41</span><span>▮▮▮ 87%</span></div>
+      <div class="grid" id="home">
+        <button class="app" data-app="lobby" type="button"><span class="ic">◈</span><span class="lb">NINO Lobby</span></button>
+        <button class="app pink" data-app="chat" type="button"><span class="ic">◉</span><span class="lb">NINO Chat</span></button>
+      </div>
+      <div class="navbar">
+        <button class="btn" type="button" aria-label="ย้อนกลับ">◁</button>
+        <button class="btn" type="button" aria-label="โฮม">○</button>
+        <button class="btn" type="button" aria-label="ล่าสุด">▢</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="แผงควบคุม">
+    <h2>แผงควบคุม</h2>
+    <p>สิทธิ์ของ AI: อ่านอย่างเดียว (ค่าเริ่มต้น) — ยังไม่เชื่อมบัส (ระยะ P3)</p>
+    <div class="row">
+      <button class="btn" type="button" aria-pressed="true">อ่านอย่างเดียว</button>
+      <button class="btn" type="button" aria-pressed="false">ให้แตะ</button>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="kill">หยุดทันที</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+  // เลือกขนาดจอ: ตั้งความกว้างของเครื่องตามปุ่ม
+  const device = document.getElementById('device');
+  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    device.style.setProperty('--w', b.dataset.w + 'px');
+  }));
+  // คีย์บอร์ดจำลอง: ลดความสูงหน้าจอเหลือ 300 px
+  const kbd = document.getElementById('kbd');
+  kbd.addEventListener('click', () => {
+    const on = document.getElementById('screen').classList.toggle('kbd');
+    kbd.setAttribute('aria-pressed', String(on));
+  });
+  // ทุกปุ่มมีแอนิเมชันเส้นขาวกวาดและกระพริบเมื่อกด (ปิดด้วยโหมดลดการเคลื่อนไหวใน CSS)
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.btn, .app');
+    if (!b) return;
+    b.classList.remove('fx'); void b.offsetWidth; b.classList.add('fx');
+  });
+  document.addEventListener('animationend', e => {
+    if (e.target.classList) e.target.classList.remove('fx');
+  });
+</script>
+</body>
+</html>
