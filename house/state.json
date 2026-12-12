@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T14:26:24.362Z",
+  "generatedAt": "2026-12-12T17:40:49.827Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/fluxsim-plan-v2 ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/fluxsim-plan-v3 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/fluxsim-plan-v2",
+    "branch": "docs/fluxsim-plan-v3",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "0b02c23",
-      "fullSha": "0b02c2379a82d8eefb603882e97867eb7989d122",
-      "date": "2026-12-12T14:13:44+00:00",
-      "subject": "docs: เพิ่มแผนตัวจำลองมือถือ Flux-Sim (ร่าง) (#80)"
+      "sha": "3f5a173",
+      "fullSha": "3f5a17332f62217c197263710cb201795b4399f2",
+      "date": "2026-12-12T14:26:51+00:00",
+      "subject": "docs: แผน Flux-Sim v2 (#81)"
     },
     "recent": [
+      {
+        "sha": "3f5a173",
+        "date": "2026-12-12T14:26:51+00:00",
+        "subject": "docs: แผน Flux-Sim v2 (#81)"
+      },
       {
         "sha": "0b02c23",
         "date": "2026-12-12T14:13:44+00:00",
@@ -44,18 +49,13 @@
         "sha": "b1ecc7e",
         "date": "2026-12-12T12:47:51+00:00",
         "subject": "feat(terminal): เชลล์เสถียรขึ้นและยกเลิกคำสั่งได้ (เว็บ + Android) (#77)"
-      },
-      {
-        "sha": "73affcc",
-        "date": "2026-12-12T11:44:10+00:00",
-        "subject": "feat(lobby): แยกหน้าล็อบบี้ (index.html) ออกจากหน้าแชท (chat.html) (#76)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 80,
-      "mergedPrs": 77
+      "pullRefs": 81,
+      "mergedPrs": 78
     }
   },
   "gh": {
@@ -67,22 +67,22 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "0b02c23",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48984163449",
-        "createdAt": "2026-12-12T14:13:47Z"
-      },
-      {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "0b02c23",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48984163535",
-        "createdAt": "2026-12-12T14:13:47Z"
+        "headSha": "3f5a173",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48985461449",
+        "createdAt": "2026-12-12T14:26:54Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "3f5a173",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48985461463",
+        "createdAt": "2026-12-12T14:26:54Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 288673,
+    "tokens": 316110,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T14:26:24.220Z",
+    "at": "2026-12-12T17:40:48.391Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
