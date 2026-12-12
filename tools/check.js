@@ -255,6 +255,8 @@ if (exists('version.js')) {
 // ---- ประตูความจำและสุขอนามัย (รอบ 2026-12-12: state ค้างหลังโค้ด, คำอธิบายซ้ำ, เส้นทางเครื่องส่วนตัวหลุด) ----
 const { execFileSync } = require('child_process');
 const gitOut = a => { try { return execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
+// ชุดเว็บของ OTA มีเฉพาะบางส่วนของรีโป ด่านที่ต้องใช้รีโปเต็มจะข้ามเมื่อไม่ครบ
+const FULL_TREE = exists('tools/file-roles.json') && exists('HANDOFF.md') && exists('house/inbox.md') && exists('third_party/wllama/NOTICE.md');
 
 section('house state: state.json ต้องตรงกับโค้ดที่ commit ล่าสุด');
 {
@@ -281,7 +283,7 @@ section('house state: state.json ต้องตรงกับโค้ดท�
 }
 
 section('file-roles: ไม่มีคำอธิบายซ้ำ');
-{
+if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
   const fr = JSON.parse(rd('tools/file-roles.json'));
   const seen = new Map(), dup = [];
   for (const [k, v] of Object.entries(fr)) {
@@ -305,7 +307,7 @@ section('สุขอนามัย: ไม่มีเส้นทางเค
 }
 
 section('แผนที่โค้ด: house/CODEMAP.md ตรงกับโค้ดจริง');
-{
+if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
   const want = require('./gen-codemap.js').build(ROOT);
   if (!exists('house/CODEMAP.md')) fail('house/CODEMAP.md หายไป (รัน node tools/gen-codemap.js --write)');
   else if (rd('house/CODEMAP.md') !== want) fail('house/CODEMAP.md ไม่ตรงกับโค้ด (รัน node tools/gen-codemap.js --write แล้ว commit ไปพร้อมกัน)');
@@ -313,7 +315,7 @@ section('แผนที่โค้ด: house/CODEMAP.md ตรงกับโ�
 }
 
 section('เส้นทางลัด (Router) ใน HANDOFF: ทุกเป้าหมายมีอยู่จริง');
-{
+if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
   const m = /^## Router[^\n]*\n([\s\S]*?)(?=^## )/m.exec(rd('HANDOFF.md'));
   if (!m) fail('HANDOFF.md ไม่มีหัวข้อ "## Router"');
   else {
@@ -326,14 +328,14 @@ section('เส้นทางลัด (Router) ใน HANDOFF: ทุกเป
 }
 
 section('HANDOFF: แม่แบบตรวจก่อนปิดงานมี 5 ข้อ');
-{
+if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
   const m = /^## ตรวจก่อนปิดงาน[^\n]*\n([\s\S]*?)(?=^## )/m.exec(rd('HANDOFF.md'));
   const n = m ? (m[1].match(/^\d+\. /gm) || []).length : 0;
   if (n !== 5) fail('HANDOFF ต้องมีหัวข้อ "## ตรวจก่อนปิดงาน" และรายการเลข 5 ข้อ (พบ ' + n + ')'); else ok();
 }
 
 section('คิวงาน: แม่แบบ 4 ช่องมีอยู่และไม่ถูกนับเป็นงาน');
-{
+if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
   const text = rd('house/inbox.md');
   const { parseInbox } = require('../house/build.js');
   const r = parseInbox(text);
@@ -345,7 +347,7 @@ section('คิวงาน: แม่แบบ 4 ช่องมีอยู่
 }
 
 section('wllama ที่ vendored: SHA-256 ตรง NOTICE และ wasm มีหัวไฟล์ถูกต้อง');
-{
+if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
   const crypto = require('crypto');
   const notice = rd('third_party/wllama/NOTICE.md');
   const pairs = [['third_party/wllama/esm/index.mjs', 'esm/index.mjs'], ['third_party/wllama/esm/wasm/wllama.wasm', 'esm/wasm/wllama.wasm']];
