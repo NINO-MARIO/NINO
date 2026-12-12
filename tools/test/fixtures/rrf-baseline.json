@@ -20,7 +20,7 @@
      "src": "ห้องสมุด",
      "title": "qwen-agent",
      "url": "library://skills/code/delegate/qwen-agent/",
-     "text": "fd357434:700"
+     "text": "77eacc2b:700"
     },
     {
      "src": "ห้องสมุด",
@@ -140,7 +140,7 @@
      "src": "ห้องสมุด",
      "title": "prompt-cache",
      "url": "library://skills/system/budget-plan/prompt-cache/",
-     "text": "4f047dbc:700"
+     "text": "7da34e2e:700"
     }
    ]
   },
@@ -200,7 +200,7 @@
      "src": "ห้องสมุด",
      "title": "prompt-cache",
      "url": "library://skills/system/budget-plan/prompt-cache/",
-     "text": "4f047dbc:700"
+     "text": "7da34e2e:700"
     }
    ]
   },
@@ -218,7 +218,7 @@
      "src": "ห้องสมุด",
      "title": "qwen-agent",
      "url": "library://skills/code/delegate/qwen-agent/",
-     "text": "fd357434:700"
+     "text": "77eacc2b:700"
     },
     {
      "src": "ห้องสมุด",
@@ -548,5 +548,5 @@
   7.599999999976717,
   0
  ],
- "note": "snapshot ของ localHits บน main 78fcafc: text เก็บเป็น hash (FNV-1a ต่อ UTF-16 unit, ความยาว)"
+ "note": "snapshot ของ localHits บน main 78fcafc: text เก็บเป็น hash (FNV-1a ต่อ UTF-16 unit, ความยาว) · อัปเดต hash ของ 4 รายการจาก Skill.md 2 ไฟล์ (qwen-agent และ prompt-cache) หลังลบชื่อ TokenMe ออก ผลค้นและอันดับไม่เปลี่ยน"
 }

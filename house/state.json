@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T13:12:25.539Z",
+  "generatedAt": "2026-12-12T13:40:19.872Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/term-agent-hub ยังไม่มีบนรีโมต",
+      "title": "สาขา chore/remove-tokenme-rrf-history ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/term-agent-hub",
+    "branch": "chore/remove-tokenme-rrf-history",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "b1ecc7e",
-      "fullSha": "b1ecc7e125e1cc7180111c77f79c01b7a20a2deb",
-      "date": "2026-12-12T12:47:51+00:00",
-      "subject": "feat(terminal): เชลล์เสถียรขึ้นและยกเลิกคำสั่งได้ (เว็บ + Android) (#77)"
+      "sha": "e601e9c",
+      "fullSha": "e601e9c8435efc0847671cd3ed6202ad32b4bf23",
+      "date": "2026-12-12T13:26:30+00:00",
+      "subject": "fix(terminal): เอเจนต์ใช้โมเดลในเครื่องได้ + ลบ API TokenMe (#78)"
     },
     "recent": [
+      {
+        "sha": "e601e9c",
+        "date": "2026-12-12T13:26:30+00:00",
+        "subject": "fix(terminal): เอเจนต์ใช้โมเดลในเครื่องได้ + ลบ API TokenMe (#78)"
+      },
       {
         "sha": "b1ecc7e",
         "date": "2026-12-12T12:47:51+00:00",
@@ -44,18 +49,13 @@
         "sha": "053954b",
         "date": "2026-12-12T04:24:05+00:00",
         "subject": "fix(lobby): ซ่อนคลิปจนกว่าจะเล่นจริง กันกรอบ placeholder ปุ่มเล่นโผล่ตอนโหลด (#74)"
-      },
-      {
-        "sha": "182babb",
-        "date": "2026-12-12T04:00:50+00:00",
-        "subject": "feat(lobby): หน้าล็อบบี้เปิดแอป เล่นคลิปสองไฟล์ก่อนเข้า NINO (#73)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 77,
-      "mergedPrs": 74
+      "pullRefs": 78,
+      "mergedPrs": 75
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "b1ecc7e",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48976059287",
-        "createdAt": "2026-12-12T12:47:54Z"
+        "headSha": "e601e9c",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48979682591",
+        "createdAt": "2026-12-12T13:26:33Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "b1ecc7e",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48976059297",
-        "createdAt": "2026-12-12T12:47:54Z"
+        "headSha": "e601e9c",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48979682574",
+        "createdAt": "2026-12-12T13:26:33Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 206984,
+    "tokens": 228698,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T13:12:25.404Z",
+    "at": "2026-12-12T13:40:19.718Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
