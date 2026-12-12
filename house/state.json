@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:42:11.621Z",
+  "generatedAt": "2026-12-12T18:57:49.165Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/android-ota-gate-test ยังไม่มีบนรีโมต",
+      "title": "สาขา fix/sim-web-assets ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/android-ota-gate-test",
+    "branch": "fix/sim-web-assets",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "77a94c4",
-      "fullSha": "77a94c40aedad889b0b9dcf6eed298281b164b46",
-      "date": "2026-12-12T18:39:13+00:00",
-      "subject": "docs: สถานะ Flux-Sim ระยะ A (#89)"
+      "sha": "22c0c02",
+      "fullSha": "22c0c02fac25cb7afb5a4e3ebab124d6f294e4f8",
+      "date": "2026-12-12T18:46:56+00:00",
+      "subject": "feat(android): A2 ปิด OTA ใน Flux-Sim ผ่าน SimGate (#90)"
     },
     "recent": [
+      {
+        "sha": "22c0c02",
+        "date": "2026-12-12T18:46:56+00:00",
+        "subject": "feat(android): A2 ปิด OTA ใน Flux-Sim ผ่าน SimGate (#90)"
+      },
       {
         "sha": "77a94c4",
         "date": "2026-12-12T18:39:13+00:00",
@@ -44,18 +49,13 @@
         "sha": "8b84bc7",
         "date": "2026-12-12T18:05:19+00:00",
         "subject": "docs: แผน Flux-Sim v3.2 สถาปัตยกรรม Android (#86)"
-      },
-      {
-        "sha": "f5f74c8",
-        "date": "2026-12-12T17:56:30+00:00",
-        "subject": "docs: ตรวจแผน Flux-Sim v3.1 รอบที่ 2 (#85)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 89,
-      "mergedPrs": 86
+      "pullRefs": 90,
+      "mergedPrs": 87
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "77a94c4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49011270848",
-        "createdAt": "2026-12-12T18:39:16Z"
+        "headSha": "22c0c02",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49012073317",
+        "createdAt": "2026-12-12T18:46:59Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "77a94c4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49011270836",
-        "createdAt": "2026-12-12T18:39:16Z"
+        "headSha": "22c0c02",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49012073327",
+        "createdAt": "2026-12-12T18:46:59Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "adc00c1",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49010812699",
-        "createdAt": "2026-12-12T18:34:52Z"
+        "headSha": "22c0c02",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49012073334",
+        "createdAt": "2026-12-12T18:46:59Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 312987,
+    "tokens": 329453,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T18:42:11.484Z",
+    "at": "2026-12-12T18:57:48.420Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

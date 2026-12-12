@@ -39,6 +39,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: ใส่ไฟล์เว็บของ NINO เข้า APK (เหมือน android.yml)
+        run: |
+          bash tools/ci/prepare-web.sh "$RUNNER_TEMP/web"
+          rm -rf android/app/src/main/assets/web
+          mkdir -p android/app/src/main/assets
+          cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
       - name: สร้าง APK ของ sim
         run: gradle -p android assembleSim --stacktrace --console=plain
       - name: ตรวจว่า release ยังสร้างได้และ path เดิม (ไม่ลงนามบน PR)
