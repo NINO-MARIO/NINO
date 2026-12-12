@@ -34,6 +34,29 @@ check "หน้าของ $PKG อยู่ในสแต็กกิจก�
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"
 check "ถ่ายภาพหน้าจอได้" $?
 
+# หน้าโฮม: หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
+adb shell uiautomator dump /sdcard/ui-home.xml > /dev/null 2>&1
+adb pull /sdcard/ui-home.xml "$OUT/ui-home.xml" > /dev/null 2>&1
+read -r TX TY < <(python3 - "$OUT/ui-home.xml" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r'text="NINO"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s) \
+    or re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="NINO"', s)
+if not m:
+    print("0 0")
+else:
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+PY
+)
+[ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]
+check "หาไอคอน NINO บนหน้าโฮมได้" $?
+if [ "${TX:-0}" -gt 0 ]; then adb shell input tap "$TX" "$TY"; fi
+sleep 15
+adb shell dumpsys activity activities | grep "mResumedActivity" | grep -q "MainActivity"
+check "แตะไอคอน NINO แล้วหน้า NINO (MainActivity) ขึ้นเป็นหน้าบนสุด" $?
+adb exec-out screencap -p > "$OUT/screenshots/02-nino.png"
+
 CRASHES=$(adb logcat -d 2>/dev/null | grep -c "Process: $PKG" || true)
 [ "${CRASHES:-0}" -eq 0 ]
 check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" $?
