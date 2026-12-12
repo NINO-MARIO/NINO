@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:15:58.934Z",
+  "generatedAt": "2026-12-12T18:30:25.704Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,37 +8,38 @@
   },
   "alerts": [
     {
+      "id": "ci-red",
+      "sev": "high",
+      "title": "CI บน main ล้ม: Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834998"
+    },
+    {
       "id": "unpushed",
       "sev": "low",
-      "title": "สาขา feat/android-sim-buildtype มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "title": "สาขา fix/android-sim-tap-wait มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/android-sim-buildtype",
+    "branch": "fix/android-sim-tap-wait",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "022e080",
-      "fullSha": "022e08020274480d53fbe433c88592d1dfa9b290",
-      "date": "2026-12-12T18:11:54+00:00",
-      "subject": "ci(android-sim): ตรวจ assembleRelease บน PR ด้วย"
+      "sha": "14de058",
+      "fullSha": "14de0587c995bb6b7e1cef05dafc720a18ac7503",
+      "date": "2026-12-12T18:30:18+00:00",
+      "subject": "fix(android-sim): รอหน้าโฮมมีโฟกัสก่อนแตะ และลองแตะได้ 3 ครั้ง"
     },
     "recent": [
       {
-        "sha": "022e080",
-        "date": "2026-12-12T18:11:54+00:00",
-        "subject": "ci(android-sim): ตรวจ assembleRelease บน PR ด้วย"
+        "sha": "14de058",
+        "date": "2026-12-12T18:30:18+00:00",
+        "subject": "fix(android-sim): รอหน้าโฮมมีโฟกัสก่อนแตะ และลองแตะได้ 3 ครั้ง"
       },
       {
-        "sha": "cbb9634",
-        "date": "2026-12-12T18:07:53+00:00",
-        "subject": "ci(android-sim): ทดสอบบน pull request ด้วย"
-      },
-      {
-        "sha": "8acb210",
-        "date": "2026-12-12T18:07:12+00:00",
-        "subject": "feat(android): build type sim และปิด OTA ใน Flux-Sim (ระยะ A0–A4)"
+        "sha": "00b4b86",
+        "date": "2026-12-12T18:25:26+00:00",
+        "subject": "feat(android): Flux-Sim build type sim และ emulator ใน CI (#87)"
       },
       {
         "sha": "8b84bc7",
@@ -49,13 +50,18 @@
         "sha": "f5f74c8",
         "date": "2026-12-12T17:56:30+00:00",
         "subject": "docs: ตรวจแผน Flux-Sim v3.1 รอบที่ 2 (#85)"
+      },
+      {
+        "sha": "7f7d9df",
+        "date": "2026-12-12T17:48:36+00:00",
+        "subject": "docs: จดวัตถุประสงค์ร่วมของแผน Flux-Sim (#84)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 87,
-      "mergedPrs": 83
+      "pullRefs": 88,
+      "mergedPrs": 84
     }
   },
   "gh": {
@@ -66,31 +72,40 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 87,
-        "title": "feat(android): Flux-Sim build type sim และ emulator ใน CI",
-        "createdAt": "2026-12-12T18:07:56Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/87",
+        "number": 88,
+        "title": "fix(android-sim): รอโฟกัสก่อนแตะไอคอน NINO",
+        "createdAt": "2026-12-12T18:30:20Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/88",
         "draft": false
       }
     ],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "8b84bc7",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49007747159",
-        "createdAt": "2026-12-12T18:05:22Z"
-      },
-      {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "8b84bc7",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49007747077",
-        "createdAt": "2026-12-12T18:05:22Z"
+        "headSha": "00b4b86",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834977",
+        "createdAt": "2026-12-12T18:25:29Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "failure",
+        "status": "completed",
+        "headSha": "00b4b86",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834998",
+        "createdAt": "2026-12-12T18:25:29Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "00b4b86",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49009834957",
+        "createdAt": "2026-12-12T18:25:29Z"
       }
     ]
   },
@@ -99,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 277497,
+    "tokens": 295262,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T18:15:58.762Z",
+    "at": "2026-12-12T18:30:25.537Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
