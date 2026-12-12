@@ -41,6 +41,11 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: สร้าง APK ของ sim
         run: gradle -p android assembleSim --stacktrace --console=plain
+      - name: ตรวจว่า release ยังสร้างได้และ path เดิม (ไม่ลงนามบน PR)
+        run: |
+          gradle -p android assembleRelease --stacktrace --console=plain
+          find android/app/build/outputs/apk/release -name '*.apk' | grep -q . || { echo "::error::ไม่พบ APK ของ release"; exit 1; }
+          find android/app/build/outputs/apk/release -name '*.apk' -print
       - name: รันบน emulator (API 34, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:
