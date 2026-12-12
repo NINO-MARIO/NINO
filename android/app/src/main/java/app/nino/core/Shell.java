@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -34,6 +35,7 @@ public final class Shell {
         public String out = "";
         public boolean timedOut;
         public boolean truncated;
+        public boolean cancelled;
     }
 
     public static final class Session {
@@ -145,6 +147,7 @@ public final class Shell {
         env.put("TMPDIR", tmp.getAbsolutePath());
         env.put("TERM", "dumb");
         env.put("PS1", "");
+        env.put("ENV", "");
         String path = env.get("PATH");
         env.put("PATH", new File(home, "bin").getAbsolutePath() + ":" + (path == null || path.length() == 0 ? "/system/bin:/system/xbin" : path));
         return pb;
@@ -161,7 +164,7 @@ public final class Shell {
         if (live >= maxSessions) throw new IOException("too many terminal sessions (max " + maxSessions + ")");
         List<String> cmd = new ArrayList<String>();
         cmd.add(shellPath);
-        cmd.add("-i");
+        cmd.add("-s");
         Session s = new Session("t" + seq.incrementAndGet(), builder(cmd).start(), sink);
         sessions.put(s.id, s);
         s.pump();
@@ -183,6 +186,11 @@ public final class Shell {
 
     /** One-shot command with a hard timeout and an output cap. */
     public ExecResult exec(String command, long timeoutMs, int maxOut) throws IOException {
+        return exec(command, timeoutMs, maxOut, null);
+    }
+
+    /** เหมือนข้างบน แต่ยกเลิกกลางทางได้: เมื่อ cancelled เป็น true จะฆ่าโปรเซสภายใน ~100 มิลลิวินาที */
+    public ExecResult exec(String command, long timeoutMs, int maxOut, AtomicBoolean cancelled) throws IOException {
         List<String> cmd = new ArrayList<String>();
         cmd.add(shellPath);
         cmd.add("-c");
@@ -213,12 +221,24 @@ public final class Shell {
         t.setDaemon(true);
         t.start();
         try {
-            if (p.waitFor(Math.max(500, timeoutMs), TimeUnit.MILLISECONDS)) {
-                r.code = p.exitValue();
-            } else {
-                r.timedOut = true;
-                p.destroyForcibly();
-                p.waitFor(2, TimeUnit.SECONDS);
+            long deadline = System.currentTimeMillis() + Math.max(500, timeoutMs);
+            while (true) {
+                if (cancelled != null && cancelled.get()) {
+                    r.cancelled = true;
+                    p.destroyForcibly();
+                    p.waitFor(2, TimeUnit.SECONDS);
+                    break;
+                }
+                if (p.waitFor(100, TimeUnit.MILLISECONDS)) {
+                    r.code = p.exitValue();
+                    break;
+                }
+                if (System.currentTimeMillis() >= deadline) {
+                    r.timedOut = true;
+                    p.destroyForcibly();
+                    p.waitFor(2, TimeUnit.SECONDS);
+                    break;
+                }
             }
             t.join(1500);
         } catch (InterruptedException e) {

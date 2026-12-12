@@ -16,6 +16,23 @@ function load(file, extra) {
 
 console.log('== terminal helpers');
 const term = load('js/term.js').ninoTerm;
+console.log('== terminal: ตัวแยกแถบสถานะ (exit code + โฟลเดอร์) และเติมคำอัตโนมัติ');
+{
+  const M = '\x1b]9;NINO_DONE:0:/home/a b\x07';
+  const one = term._splitOsc('', 'hi\n' + M);
+  eq(one.text, 'hi\n', 'OSC ถูกตัดออกจากข้อความที่แสดง');
+  eq(one.events, [{ code: 0, cwd: '/home/a b' }], 'OSC ให้ exit code และ cwd');
+  const p1 = term._splitOsc('', 'out\x1b]9;NINO_DO');
+  eq(p1.text, 'out', 'เศษลำดับที่ยังไม่จบถูกเก็บไว้');
+  const p2 = term._splitOsc(p1.carry, 'NE:127:/x\x07tail');
+  eq(p2.text, 'tail', 'เศษที่ต่อกันทีหลังถูกประกอบแล้วตัดได้');
+  eq(p2.events, [{ code: 127, cwd: '/x' }], 'ได้ exit code 127 จากลำดับที่ถูกตัดคร่อม');
+  eq(term._commonPrefix(['nino status', 'nino snap']), 'nino s', 'คำนำหน้าร่วมของตัวเลือก');
+  ok(term._completions('nino e', []).indexOf('nino env') >= 0, 'เติม nino env ได้');
+  ok(term._completions('nino', ['nino lib']).indexOf('nino lib') >= 0, 'ประวัติคำสั่งก็ถูกเสนอ');
+  eq(term._completions('zzz', []), [], 'ไม่มีตัวเลือกเมื่อไม่ตรง');
+}
+
 eq(term._ansi('\x1b[31mred\x1b[0m plain'), '<span style="color:#ff7b72">red</span> plain', 'SGR red -> span');
 eq(term._ansi('<b>x</b> & "y"'), '&lt;b&gt;x&lt;/b&gt; &amp; "y"', 'HTML is escaped');
 eq(term._ansi('\x1b[1;32mok\x1b[0m'), '<span style="color:#8FD3B0;font-weight:700">ok</span>', 'bold + green');

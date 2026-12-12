@@ -65,42 +65,118 @@
   function broadcast(text) { sess.views.forEach(function (v) { v.write(text); }); }
   function status(msg) { sess.views.forEach(function (v) { v.note(msg); }); }
 
+  var pend = null, oscBuf = '', opening = null, lastExec = null;
+  /* บรรทัดท้ายที่ต่อหลังคำสั่งผู้ใช้: ส่งกลับ exit code และโฟลเดอร์ปัจจุบันเป็น OSC 9 (ไม่ต้องใช้ PTY) */
+  var SENTINEL = "\n__nino_ec=$?; printf '\\033]9;NINO_DONE:%d:%s\\007' \"$__nino_ec\" \"$PWD\"\n";
+  var OSC_RE = /\x1b\]9;NINO_DONE:(\d+):([^\x07]*)\x07/g;
+
+  /* แยกลำดับ OSC ออกจากข้อมูล: คืนข้อความที่ต้องแสดง เศษที่ต้องรอ และเหตุการณ์ที่พบ (ฟังก์ชันบริสุทธิ์ ทดสอบได้) */
+  function splitOsc(carry, data) {
+    var s = String(carry || '') + String(data), next = '', events = [];
+    /* เศษท้ายข้อมูลที่เป็นต้นของลำดับ (อาจโผล่ครึ่งทางข้าม chunk) ต้องรอชิ้นถัดไป */
+    var MARK = '\x1b]9;NINO_DONE', k = s.lastIndexOf('\x1b');
+    if (k >= 0) {
+      var tail = s.slice(k);
+      if (MARK.indexOf(tail) === 0 || (tail.indexOf(MARK) === 0 && tail.indexOf('\x07') < 0)) { next = tail; s = s.slice(0, k); }
+    }
+    s = s.replace(OSC_RE, function (_, code, cwd) { events.push({ code: Number(code), cwd: cwd }); return ''; });
+    return { text: s, carry: next, events: events };
+  }
+  function sessEvents() { sess.views.forEach(function (v) { if (v.status) v.status({ cwd: sess.cwd, code: sess.lastCode, busy: sess.busy }); }); }
+  /* ตัดลำดับ OSC ออกจากผลลัพธ์ แล้วอัปเดตแถบสถานะ (รองรับกรณีลำดับถูกตัดคร่อมสองชิ้นส่ง) */
+  function feed(data) {
+    var r = splitOsc(oscBuf, data); oscBuf = r.carry;
+    r.events.forEach(function (e) { sess.lastCode = e.code; sess.cwd = e.cwd; sess.busy = false; });
+    if (r.events.length) sessEvents();
+    if (r.text) broadcast(r.text);
+  }
+  function settle(ok, v) { if (!pend) return; var p = pend; pend = null; if (ok) p.res(v); else p.rej(v); }
   function onEvent(m) {
-    if (m.open) { sess.sid = m.open.sid; sess.alive = true; try { localStorage.setItem(SKEY, sess.sid); } catch (e) {} status('เชลล์พร้อมแล้ว (' + sess.sid + ')'); }
-    else if (m.attach) { sess.sid = m.attach.sid; sess.alive = !!m.attach.alive; if (m.attach.backlog) broadcast(m.attach.backlog); status('เชื่อมต่อเซสชัน ' + sess.sid + ' ต่อแล้ว'); }
-    else if (m.out) broadcast(m.out.data);
-    else if (m.exit) { sess.alive = false; status('เชลล์จบการทำงาน (รหัส ' + m.exit.code + ')'); }
+    if (m.open) { sess.sid = m.open.sid; sess.alive = true; try { localStorage.setItem(SKEY, sess.sid); } catch (e) {} status('เชลล์พร้อมแล้ว (' + sess.sid + ')'); settle(true, sess.sid); }
+    else if (m.attach) { sess.sid = m.attach.sid; sess.alive = !!m.attach.alive; if (m.attach.backlog) feed(m.attach.backlog); status('เชื่อมต่อเซสชัน ' + sess.sid + ' ต่อแล้ว'); settle(true, sess.sid); }
+    else if (m.out) feed(m.out.data);
+    else if (m.exit) { sess.alive = false; sess.busy = false; sessEvents(); status('เชลล์จบการทำงาน (รหัส ' + m.exit.code + ')'); }
   }
 
+  /* รอผลจริงจาก event (ไม่มีการเดาเวลาและไม่มีเพดานเวลา เพราะผู้ใช้อาจกำลังกดอนุญาตในกล่องยืนยัน) */
+  function waitReady(call, label) {
+    return new Promise(function (res, rej) {
+      pend = { res: res, rej: rej };
+      sess.call = call;
+      call.catch(function (e) { sess.alive = false; if (label) status(label + e.message); settle(false, e); });
+    });
+  }
+  /* ล็อกระหว่างเปิด: กด Enter ซ้ำระหว่างรอ จะได้ Promise เดิม ไม่เปิดเซสชันซ้อน */
   async function ensure() {
     if (!N) throw new Error('เชลล์จริงใช้ได้ในแอป NINO.apk เท่านั้น (เบราว์เซอร์ใช้ได้เฉพาะคำสั่ง nino …)');
     if (sess.alive) return sess.sid;
-    var old = ''; try { old = localStorage.getItem(SKEY) || ''; } catch (e) {}
-    if (old) {
-      try {
-        var l = await N.call('term.list');
-        var f = (l.sessions || []).filter(function (x) { return x.sid === old && x.alive; })[0];
-        if (f) { sess.call = N.call('term.attach', { sid: old }, onEvent); sess.call.catch(function () { sess.alive = false; }); await new Promise(function (r) { setTimeout(r, 120); }); if (sess.alive) return sess.sid; }
-      } catch (e) {}
-    }
-    sess.call = N.call('term.open', {}, onEvent);
-    sess.call.catch(function (e) { sess.alive = false; status('เปิดเชลล์ไม่สำเร็จ: ' + e.message); });
-    for (var i = 0; i < 80 && !sess.alive; i++) await new Promise(function (r) { setTimeout(r, 100); });
-    if (!sess.alive) throw new Error('เปิดเชลล์ไม่สำเร็จ (ผู้ใช้ปฏิเสธหรือหมดเวลา)');
-    return sess.sid;
+    if (opening) return opening;
+    opening = (async function () {
+      var old = ''; try { old = localStorage.getItem(SKEY) || ''; } catch (e) {}
+      if (old) {
+        try {
+          var l = await N.call('term.list');
+          var f = (l.sessions || []).filter(function (x) { return x.sid === old && x.alive; })[0];
+          if (f) return await waitReady(N.call('term.attach', { sid: old }, onEvent), '');
+        } catch (e) {}
+      }
+      return await waitReady(N.call('term.open', {}, onEvent), 'เปิดเชลล์ไม่สำเร็จ: ');
+    })().finally(function () { opening = null; });
+    return opening;
   }
-  async function send(text) { var sid = await ensure(); await N.call('term.write', { sid: sid, data: text }); }
+  async function send(text) {
+    var sid = await ensure();
+    sess.busy = true; sessEvents();
+    try { await N.call('term.write', { sid: sid, data: String(text) + SENTINEL }); }
+    catch (e) { sess.busy = false; sessEvents(); throw e; }
+  }
   async function restart() {
     if (N && sess.sid) { try { await N.call('term.kill', { sid: sess.sid }); } catch (e) {} }
-    sess.alive = false; sess.sid = null;
+    sess.alive = false; sess.sid = null; sess.busy = false;
     try { localStorage.removeItem(SKEY); } catch (e) {}
     return ensure();
   }
-  /* one-shot command for the AI: native shows its own approval dialog */
+  /* คำสั่งเดียวจบ (ใช้โดยเอเจนต์และคำสั่ง nino): ยกเลิกกลางทางได้ด้วย cancelExec() */
   async function exec(cmd, opt) {
     if (!N) throw new Error('ต้องใช้ในแอป NINO.apk');
-    var r = await N.call('term.exec', { cmd: String(cmd), timeoutMs: (opt && opt.timeoutMs) || 30000 });
-    return { code: r.code, out: r.out, timedOut: !!r.timedOut, truncated: !!r.truncated };
+    var c = N.call('term.exec', { cmd: String(cmd), timeoutMs: (opt && opt.timeoutMs) || 30000 });
+    lastExec = c;
+    var r;
+    try { r = await c; } finally { if (lastExec === c) lastExec = null; }
+    return { code: r.code, out: r.out, timedOut: !!r.timedOut, truncated: !!r.truncated, cancelled: !!r.cancelled };
+  }
+  function cancelExec() { if (lastExec && typeof lastExec.cancel === 'function') { lastExec.cancel(); return true; } return false; }
+
+  /* รายการเติมคำอัตโนมัติ: คำสั่งในตัว + ประวัติที่เคยพิมพ์ */
+  var CMDS = ['help', 'clear', 'agent', 'agent explain', 'agent reset', 'nino status', 'nino versions', 'nino update', 'nino build',
+    'nino back', 'nino next', 'nino use', 'nino log', 'nino lib', 'nino cache', 'nino snap', 'nino diag', 'nino env', 'nino packs'];
+  function completions(v, hist) {
+    var out = [];
+    CMDS.concat(hist.slice().reverse()).forEach(function (c) { if (c.indexOf(v) === 0 && c !== v && out.indexOf(c) < 0) out.push(c); });
+    return out;
+  }
+  function commonPrefix(list) {
+    var p = list[0] || '';
+    list.forEach(function (c) { while (c.indexOf(p) !== 0) p = p.slice(0, -1); });
+    return p;
+  }
+  async function envReport() {
+    var lines = ['โหมด: ' + (N ? 'แอป NINO.apk (เชลล์จริงใช้ได้)' : 'เว็บ (เชลล์จริงใช้ไม่ได้)'),
+      'bridge: ' + (window.ninoNative && window.ninoNative.bridge !== undefined ? window.ninoNative.bridge : '-'),
+      'LLM ในเครื่อง: ' + (window.ninoNative && window.ninoNative.llm ? 'เปิด' : 'ปิด')];
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        var q = await navigator.storage.estimate();
+        lines.push('พื้นที่เก็บข้อมูล: ใช้ ' + Math.round((q.usage || 0) / 1048576) + ' MB จาก ' + Math.round((q.quota || 0) / 1048576) + ' MB');
+      }
+    } catch (e) {}
+    return lines.join('\n');
+  }
+  async function packsReport() {
+    try {
+      var names = (await caches.keys()).filter(function (n) { return /pack/i.test(n); });
+      return names.length ? 'แคชแพ็กในเครื่อง: ' + names.join(', ') : 'ยังไม่มีแคชแพ็กในเครื่อง';
+    } catch (e) { return 'อ่านแคชไม่ได้: ' + (e.message || e); }
   }
 
   /* ---------- built-in `nino` commands ---------- */
@@ -113,6 +189,8 @@
     '  nino back | next      ย้อนกลับ/ถัดไปหนึ่งเวอร์ชัน แล้วรีบูต',
     '  nino use <id>         ใช้เวอร์ชันนี้ (id จาก nino versions)',
     '  nino log [n]          log เนทีฟ n บรรทัดล่าสุด (ค่าเริ่มต้น 40)',
+    '  nino env              โหมดแอป/เว็บ, bridge, พื้นที่เก็บข้อมูล',
+    '  nino packs            แคชแพ็กที่มีในเครื่อง',
     '  nino diag             รายงานวินิจฉัยทั้งระบบ (คัดลอกส่ง AI ได้)',
     '  nino lib [all]        สุขภาพหอสมุดสกิล (สีแดง = เกิน 500 บรรทัด/ชี้ผิด · สีเหลือง = pointer คลุมเครือ/ไม่มีประตูตัดสินใจ)',
     '  nino cache            สถานะแคชพรีฟิกซ์ของพรอมต์ + โทเคนที่ผู้ให้บริการรายงาน',
@@ -130,6 +208,8 @@
     if (cmd === 'help') return out({ __rows: true, lines: HELP.split('\n') });
     if (cmd === 'lib') return out(window.ninoLibHealth ? window.ninoLibHealth.report({ ansi: true, all: args[1] === 'all' }) : 'ninoLibHealth ยังไม่พร้อม');
     if (cmd === 'cache') return out(window.ninoPC ? window.ninoPC.report() : 'ninoPC ยังไม่พร้อม');
+    if (cmd === 'env') return out(await envReport());
+    if (cmd === 'packs') return out(await packsReport());
     if (!O || !O.native) return out('คำสั่งนี้ต้องใช้ในแอป NINO.apk');
     if (cmd === 'status') {
       var s = await O.refresh(); await O.buildInfo();
@@ -229,8 +309,10 @@
 
   /* ---------- view ---------- */
   function mount(host) {
-    host.innerHTML = '<div class="nc-term"><div class="nc-out" tabindex="0"></div><div class="nc-keys"></div><form class="nc-in" autocomplete="off"><span class="nc-ps">$</span><input type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="พิมพ์คำสั่ง… (help)"><button type="submit">ส่ง</button></form></div>';
+    host.innerHTML = '<div class="nc-term"><div class="nc-bar"></div><div class="nc-out" tabindex="0"></div><div class="nc-keys"></div><form class="nc-in" autocomplete="off"><span class="nc-ps">$</span><input type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="พิมพ์คำสั่ง… (help)"><button type="submit">ส่ง</button></form></div>';
     var outEl = host.querySelector('.nc-out'), keys = host.querySelector('.nc-keys'), form = host.querySelector('form'), inp = host.querySelector('input');
+    var bar = host.querySelector('.nc-bar'), blk = [];
+    bar.style.cssText = 'font:12px ui-monospace,monospace;padding:4px 8px;color:#A79BB3;background:#1D1824;border-bottom:1px solid #3A3145;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     var lines = [], cur = null, hist = histLoad(), hi = hist.length, stick = true;
 
     function newLine(cls) { var d = document.createElement('div'); d.className = 'nc-l' + (cls ? ' ' + cls : ''); outEl.appendChild(d); lines.push(d); if (lines.length > MAXLINES) { var x = lines.shift(); if (x.parentNode) x.parentNode.removeChild(x); } return d; }
@@ -240,6 +322,7 @@
     var view = {
       write: function (text) {
         text = String(text).replace(/\r\n/g, '\n');
+        blk.push(text);
         var parts = text.split('\n');
         for (var i = 0; i < parts.length; i++) {
           var seg = parts[i], k = seg.lastIndexOf('\r');
@@ -252,11 +335,16 @@
         scroll();
       },
       note: function (msg) { cur = null; var d = newLine('nc-note'); d.textContent = '· ' + msg; scroll(); },
-      echo: function (cmd) { cur = null; var d = newLine('nc-cmd'); d.textContent = '$ ' + cmd; scroll(); },
+      echo: function (cmd) { cur = null; blk = []; var d = newLine('nc-cmd'); d.textContent = '$ ' + cmd; scroll(); },
       clear: function () { outEl.innerHTML = ''; lines = []; cur = null; },
-      card: function () { cur = null; return newLine('nc-agent'); }
+      card: function () { cur = null; return newLine('nc-agent'); },
+      status: function (st) {
+        var state = st.busy ? '⏳ กำลังรัน' : (st.code === undefined || st.code === null ? '' : (st.code === 0 ? '✓ 0' : '✗ ' + st.code));
+        bar.textContent = (st.cwd || '~') + '  ·  ' + state;
+      }
     };
     sess.views.push(view);
+    view.status({ cwd: sess.cwd, code: sess.lastCode, busy: sess.busy });
     view.note('NINO Terminal · พิมพ์ help ดูคำสั่งในตัว · เชลล์จริงเปิดเมื่อพิมพ์คำสั่งแรก' + (N ? '' : ' (เบราว์เซอร์: ไม่มีเชลล์จริง)'));
     if (sess.alive) view.note('เซสชัน ' + sess.sid + ' ยังทำงานอยู่');
 
@@ -403,12 +491,39 @@
       return agentTurn(rest);
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); var v = inp.value; inp.value = ''; submit(v); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); tab(); } });
+    function tab() {
+      var v = inp.value, c = completions(v, hist);
+      if (!c.length) return;
+      if (c.length === 1) { inp.value = c[0] + ' '; return; }
+      var cp = commonPrefix(c);
+      if (cp.length > v.length) { inp.value = cp; return; }
+      view.note('เติมได้: ' + c.slice(0, 8).join(' · '));
+    }
+    function copyLast() {
+      var text = blk.join('');
+      if (!text) return view.note('ยังไม่มีผลลัพธ์ให้คัดลอก');
+      try { navigator.clipboard.writeText(text).then(function () { view.note('คัดลอกผลล่าสุดแล้ว'); }, function () { view.note('คัดลอกไม่ได้ (สิทธิ์คลิปบอร์ด)'); }); }
+      catch (e) { view.note('คัดลอกไม่ได้ในเบราว์เซอร์นี้'); }
+    }
+    function pasteClip() {
+      try { navigator.clipboard.readText().then(function (t) { inp.value += t; inp.focus(); }, function () { view.note('วางไม่ได้ (สิทธิ์คลิปบอร์ด)'); }); }
+      catch (e) { view.note('วางไม่ได้ในเบราว์เซอร์นี้'); }
+    }
+    function stopExec() { view.note(cancelExec() ? 'กำลังยกเลิกคำสั่ง…' : 'ไม่มีคำสั่งที่กำลังรันอยู่'); }
     function key(label, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); keys.appendChild(b); }
     key('agent', function () { inp.value = 'agent '; inp.focus(); });
     key('↑', function () { if (hi > 0) { hi--; inp.value = hist[hi] || ''; } inp.focus(); });
     key('↓', function () { if (hi < hist.length) { hi++; inp.value = hist[hi] || ''; } inp.focus(); });
     key('Ctrl-C', function () { view.note('^C — รีสตาร์ทเชลล์ (ไม่มี PTY จึงส่งสัญญาณขัดจังหวะไม่ได้)'); restart().catch(function (e) { view.note('✗ ' + e.message); }); });
-    key('Tab', function () { inp.value += '  '; inp.focus(); });
+    key('Tab', function () { tab(); inp.focus(); });
+    key('-', function () { inp.value += '-'; inp.focus(); });
+    key('>', function () { inp.value += '>'; inp.focus(); });
+    key('&&', function () { inp.value += ' && '; inp.focus(); });
+    key('ls', function () { inp.value += 'ls'; inp.focus(); });
+    key('คัดลอก', copyLast);
+    key('วาง', pasteClip);
+    key('หยุดคำสั่ง', stopExec);
     key('/', function () { inp.value += '/'; inp.focus(); });
     key('~', function () { inp.value += '~'; inp.focus(); });
     key('|', function () { inp.value += '|'; inp.focus(); });
@@ -416,6 +531,14 @@
     return { focus: function () { inp.focus(); }, view: view, destroy: function () { var i = sess.views.indexOf(view); if (i >= 0) sess.views.splice(i, 1); } };
   }
 
-  window.ninoTerm = { mount: mount, exec: exec, send: send, restart: restart, ensure: ensure, session: function () { return { sid: sess.sid, alive: sess.alive }; },
+  /* คีย์บอร์ดมือถือเปิด: ย่อคอนโซลให้สูงเท่าพื้นที่ที่เหลือ ช่องพิมพ์จึงไม่ถูกบัง */
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {
+    var c = document.getElementById('nino-console');
+    if (!c || !c.classList.contains('on')) return;
+    var vv = window.visualViewport;
+    c.style.height = vv.height < window.innerHeight - 80 ? vv.height + 'px' : '';
+  });
+
+  window.ninoTerm = { mount: mount, exec: exec, cancelExec: cancelExec, send: send, restart: restart, ensure: ensure, _splitOsc: splitOsc, _completions: completions, _commonPrefix: commonPrefix, session: function () { return { sid: sess.sid, alive: sess.alive }; },
     _ansi: ansiToHtml, _strip: stripAnsi, _words: words, _help: HELP };
 })();

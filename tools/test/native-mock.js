@@ -103,9 +103,15 @@
     if (op === 'term.list') return done(m, { sessions: [], granted: S.granted });
     if (op === 'term.write') {
       done(m);
-      var line = String(m.data).replace(/\n$/, '');
       var term = window.__mockTerm; if (!term) return;
-      var text = line === 'colors' ? '\x1b[31mred\x1b[0m \x1b[1;32mgreen\x1b[0m <b>not html</b>\n' : line.indexOf('echo ') === 0 ? line.slice(5) + '\n' : 'sh: ' + line + ': not found\n';
+      /* เลียนเชลล์จริง: ตอบทีละบรรทัด และบรรทัดท้าย (__nino_ec) ส่งลำดับ OSC 9 กลับเหมือนเชลล์ */
+      var text = '';
+      String(m.data).split('\n').forEach(function (line) {
+        if (!line) return;
+        if (line.indexOf('__nino_ec=') === 0) { text += '\x1b]9;NINO_DONE:0:/home/mock\x07'; return; }
+        text += line === 'colors' ? '\x1b[31mred\x1b[0m \x1b[1;32mgreen\x1b[0m <b>not html</b>\n' : line.indexOf('echo ') === 0 ? line.slice(5) + '\n' : 'sh: ' + line + ': not found\n';
+      });
+      if (!text) return;
       return setTimeout(function () { out(term.m, { out: { sid: term.sid, data: text } }); }, 10);
     }
     if (op === 'term.kill') return done(m);

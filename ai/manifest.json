@@ -147,7 +147,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 43051,
-   "sha": "798032fa9ef4f7e2"
+   "sha": "a204a43f306db545"
   },
   {
    "path": "house/README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3368,
-   "sha": "6d51a9bda67b2e73"
+   "bytes": 3277,
+   "sha": "9cc1eca28c251be8"
   },
   {
    "path": "house/test.js",
@@ -606,8 +606,8 @@
   },
   {
    "path": "js/term.js",
-   "bytes": 31596,
-   "sha": "6c36417d742f950d"
+   "bytes": 40444,
+   "sha": "89a22e53ffe6692e"
   },
   {
    "path": "js/thought-filter.js",

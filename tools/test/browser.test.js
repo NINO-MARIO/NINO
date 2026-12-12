@@ -159,6 +159,7 @@ const REL = (n, run, extra = {}) => ({ info: Object.assign({ id: 'web-' + n, tag
     ok(/.*web-bbbb222/.test(await out()), 'nino versions marks the active one');
     await type('echo hello-from-shell');
     ok(await waitUntil(async () => /hello-from-shell/.test(await out()), 4000), 'shell command goes to the native session and output comes back');
+    ok(await waitUntil(async () => /✓ 0/.test(await ev(() => (document.querySelector('.nc-bar') || {}).textContent || '')), 3000), 'แถบสถานะแสดง exit code จริงหลังจบคำสั่ง');
     await type('colors');
     await sleep(200);
     const col = await ev(() => ({ spans: [...document.querySelectorAll('.nc-out span[style*="color"]')].length, hasB: !!document.querySelector('.nc-out b'), text: document.querySelector('.nc-out').innerText }));
