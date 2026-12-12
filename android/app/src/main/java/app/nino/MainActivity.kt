@@ -3,6 +3,7 @@ package app.nino
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -78,6 +79,8 @@ class MainActivity : Activity(), BridgeHost {
     /** A fullscreen view requested by the web page (requestFullscreen), shown above the WebView. */
     private var customView: View? = null
     private var customCallback: WebChromeClient.CustomViewCallback? = null
+    /* โปสเตอร์โปร่งใส 1x1 แทนปุ่มสามเหลี่ยมสีเทาของ Android WebView ที่วาดทับ <video> ก่อนเฟรมแรก */
+    private val transparentPoster: Bitmap by lazy { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
 
     /** Whether we currently hide the system bars, and the values we changed so they can be restored exactly. */
     private var immersiveOn = false
@@ -308,6 +311,8 @@ class MainActivity : Activity(), BridgeHost {
         }
 
         w.webChromeClient = object : WebChromeClient() {
+            override fun getDefaultVideoPoster(): Bitmap = transparentPoster
+
             override fun onShowFileChooser(
                 view: WebView,
                 callback: ValueCallback<Array<Uri>>,

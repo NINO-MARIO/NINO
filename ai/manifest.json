@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 51024,
-   "sha": "c241043d446af09f"
+   "bytes": 51282,
+   "sha": "1f2a280760022feb"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46840,
-   "sha": "3bf205ed6facc836"
+   "bytes": 47117,
+   "sha": "66bd2d0305e923f9"
   },
   {
    "path": "house/README.md",
@@ -171,8 +171,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3233,
-   "sha": "5a538ab8d62aa991"
+   "bytes": 3311,
+   "sha": "dd27369e00154594"
   },
   {
    "path": "house/test.js",
@@ -181,8 +181,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46508,
-   "sha": "9bb0f8b1e9ad3dbd"
+   "bytes": 46560,
+   "sha": "495ea391a1707dff"
   },
   {
    "path": "js/agent-offline.js",
@@ -236,8 +236,8 @@
   },
   {
    "path": "js/cg-library.js",
-   "bytes": 17830,
-   "sha": "96322f0eddf49822"
+   "bytes": 17936,
+   "sha": "69dbebcf264a75ab"
   },
   {
    "path": "js/cg-pick.js",
@@ -251,8 +251,8 @@
   },
   {
    "path": "js/chat-card.js",
-   "bytes": 5992,
-   "sha": "be4febee5f8753a7"
+   "bytes": 6070,
+   "sha": "899e817de47aff86"
   },
   {
    "path": "js/chat-layout.js",
@@ -266,8 +266,8 @@
   },
   {
    "path": "js/classroom.js",
-   "bytes": 19354,
-   "sha": "8e83216751b6ccec"
+   "bytes": 19352,
+   "sha": "ce08bf5127750ea1"
   },
   {
    "path": "js/claude-api.js",
@@ -386,8 +386,8 @@
   },
   {
    "path": "js/intro-lobby.js",
-   "bytes": 8732,
-   "sha": "ac59e6aabd0be251"
+   "bytes": 8988,
+   "sha": "3a0bf17a5a6bfd04"
   },
   {
    "path": "js/keep-awake.js",
@@ -633,6 +633,11 @@
    "path": "js/ui-tools.js",
    "bytes": 9116,
    "sha": "db5922e78150c3cd"
+  },
+  {
+   "path": "js/video-surface.js",
+   "bytes": 3334,
+   "sha": "5192718346186c0b"
   },
   {
    "path": "js/web-search.js",

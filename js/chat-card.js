@@ -47,7 +47,7 @@
   var prim = {}, ready = false, busy = false, gen = 0, els = new Map(), ELS_MAX = 60;
 
   function make(it) {
-    var el = document.createElement(it.kind === 'video' ? 'video' : 'img');
+    var el = it.kind === 'video' ? window.ninoVideo.create({ muted: true, loop: true, autoplay: true, preload: 'auto' }) : document.createElement('img');
     if (it.kind === 'video') {
       el.muted = true;
       el.loop = true;

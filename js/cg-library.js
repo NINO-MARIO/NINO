@@ -271,7 +271,7 @@
         urlOf(it).then(function (u) {
           var card = document.createElement('div');
           card.className = 'ncg-card' + (it.primary ? ' is-primary' : '');
-          var m = document.createElement(it.kind === 'video' ? 'video' : 'img');
+          var m = it.kind === 'video' ? window.ninoVideo.create({ className: 'ncg-media', muted: true, loop: true, preload: 'metadata', controls: true }) : document.createElement('img');
           m.className = 'ncg-media';
           if (it.kind === 'video') { m.muted = true; m.loop = true; m.playsInline = true; m.setAttribute('playsinline', ''); m.setAttribute('preload', 'metadata'); m.controls = true; }
           else m.alt = it.name || cat;

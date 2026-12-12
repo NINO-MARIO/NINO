@@ -2,7 +2,7 @@
 
 สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`
 
-## ลำดับโหลดใน index.html — 156 รายการ
+## ลำดับโหลดใน index.html — 157 รายการ
 
 1. `https://cdn.tailwindcss.com`
 2. `./version.js`
@@ -81,85 +81,86 @@
 75. `./js/rrf-toggle.js`
 76. `./js/model-picker.js`
 77. `./js/button-fx.js`
-78. `./js/intro-lobby.js`
-79. `./js/classroom.js`
-80. `./js/scenes.js`
-81. `./js/code-fast.js`
-82. `./js/delegate.js`
-83. `./js/lib-health.js`
-84. `./js/prompt-cache.js`
-85. `./js/loop-guard.js`
-86. `./js/dateManager.js`
-87. `./js/connector.js`
-88. `./js/no-emoji.js`
-89. `./js/amongai-core.js`
-90. `./js/amongai.js`
-91. `./js/outlaw.js`
-92. `./js/site-dl.js`
-93. `./js/site168.js`
-94. `./js/zombie.js`
-95. `./js/nds.js`
-96. `./js/duck-panel.js`
-97. `./js/ui-dock.js`
-98. `./js/fonts.js`
-99. `./js/mood.js`
-100. `./js/thought-filter.js`
-101. `./js/assoc-recall.js`
-102. `./js/cg-library.js`
-103. `./js/cg-pick.js`
-104. `./js/chat-card.js`
-105. `./mim/engine/00-core.js`
-106. `./mim/engine/10-text.js`
-107. `./mim/engine/12-romanize.js`
-108. `./mim/engine/05-seed.js`
-109. `./mim/engine/38-profile.js`
-110. `./mim/engine/35-lexicon.js`
-111. `./mim/engine/36-graph.js`
-112. `./mim/engine/20-store.js`
-113. `./mim/engine/31-calibrate.js`
-114. `./mim/engine/30-retrieval.js`
-115. `./mim/engine/40-language.js`
-116. `./mim/engine/32-intent.js`
-117. `./mim/engine/33-links.js`
-118. `./mim/engine/37-thinker.js`
-119. `./mim/engine/45-manners.js`
-120. `./mim/engine/46-textpipe.js`
-121. `./mim/engine/39-learn.js`
-122. `./mim/engine/47-compose.js`
-123. `./mim/engine/48-selfstudy.js`
-124. `./mim/engine/49-sources.js`
-125. `./mim/engine/54-webcand.js`
-126. `./mim/engine/52-coin.js`
-127. `./mim/data/thai-primary.js`
-128. `./mim/engine/53-skills.js`
-129. `./mim/engine/50-chat.js`
-130. `./mim/engine/55-spell.js`
-131. `./mim/engine/57-primary.js`
-132. `./mim/data/flybrain-neuropil.js`
-133. `./mim/engine/59-brain-stats.js`
-134. `./mim/engine/60-brain-policy.js`
-135. `./mim/engine/61-spiking.js`
-136. `./mim/engine/58-feedback-log.js`
-137. `./mim/engine/56-nextword.js`
-138. `./mim/engine/58-suggest.js`
-139. `./mim/nadia.js`
-140. `./mim/data/sources-th.js`
-141. `./mim/data/pack-th.js`
-142. `./mim/data/aliases-th.js`
-143. `./mim/data/spell-pairs-th.js`
-144. `./mim/data/known-words-th.js`
-145. `./mim/engine/34-aliases.js`
-146. `./mim/charlm-infer.js`
-147. `./mim/clustlm-infer.js`
-148. `./mim/ngramlm-infer.js`
-149. `./mim/transformer-infer.js`
-150. `./mim/mixlm-infer.js`
-151. `./mim/mim.js`
-152. `./app.js`
-153. `./js/drawer-orbit.js`
-154. `./js/llm-hub.js`
-155. `./js/knowledge-search.js`
-156. `./js/knowledge-tools.js`
+78. `./js/video-surface.js`
+79. `./js/intro-lobby.js`
+80. `./js/classroom.js`
+81. `./js/scenes.js`
+82. `./js/code-fast.js`
+83. `./js/delegate.js`
+84. `./js/lib-health.js`
+85. `./js/prompt-cache.js`
+86. `./js/loop-guard.js`
+87. `./js/dateManager.js`
+88. `./js/connector.js`
+89. `./js/no-emoji.js`
+90. `./js/amongai-core.js`
+91. `./js/amongai.js`
+92. `./js/outlaw.js`
+93. `./js/site-dl.js`
+94. `./js/site168.js`
+95. `./js/zombie.js`
+96. `./js/nds.js`
+97. `./js/duck-panel.js`
+98. `./js/ui-dock.js`
+99. `./js/fonts.js`
+100. `./js/mood.js`
+101. `./js/thought-filter.js`
+102. `./js/assoc-recall.js`
+103. `./js/cg-library.js`
+104. `./js/cg-pick.js`
+105. `./js/chat-card.js`
+106. `./mim/engine/00-core.js`
+107. `./mim/engine/10-text.js`
+108. `./mim/engine/12-romanize.js`
+109. `./mim/engine/05-seed.js`
+110. `./mim/engine/38-profile.js`
+111. `./mim/engine/35-lexicon.js`
+112. `./mim/engine/36-graph.js`
+113. `./mim/engine/20-store.js`
+114. `./mim/engine/31-calibrate.js`
+115. `./mim/engine/30-retrieval.js`
+116. `./mim/engine/40-language.js`
+117. `./mim/engine/32-intent.js`
+118. `./mim/engine/33-links.js`
+119. `./mim/engine/37-thinker.js`
+120. `./mim/engine/45-manners.js`
+121. `./mim/engine/46-textpipe.js`
+122. `./mim/engine/39-learn.js`
+123. `./mim/engine/47-compose.js`
+124. `./mim/engine/48-selfstudy.js`
+125. `./mim/engine/49-sources.js`
+126. `./mim/engine/54-webcand.js`
+127. `./mim/engine/52-coin.js`
+128. `./mim/data/thai-primary.js`
+129. `./mim/engine/53-skills.js`
+130. `./mim/engine/50-chat.js`
+131. `./mim/engine/55-spell.js`
+132. `./mim/engine/57-primary.js`
+133. `./mim/data/flybrain-neuropil.js`
+134. `./mim/engine/59-brain-stats.js`
+135. `./mim/engine/60-brain-policy.js`
+136. `./mim/engine/61-spiking.js`
+137. `./mim/engine/58-feedback-log.js`
+138. `./mim/engine/56-nextword.js`
+139. `./mim/engine/58-suggest.js`
+140. `./mim/nadia.js`
+141. `./mim/data/sources-th.js`
+142. `./mim/data/pack-th.js`
+143. `./mim/data/aliases-th.js`
+144. `./mim/data/spell-pairs-th.js`
+145. `./mim/data/known-words-th.js`
+146. `./mim/engine/34-aliases.js`
+147. `./mim/charlm-infer.js`
+148. `./mim/clustlm-infer.js`
+149. `./mim/ngramlm-infer.js`
+150. `./mim/transformer-infer.js`
+151. `./mim/mixlm-infer.js`
+152. `./mim/mim.js`
+153. `./app.js`
+154. `./js/drawer-orbit.js`
+155. `./js/llm-hub.js`
+156. `./js/knowledge-search.js`
+157. `./js/knowledge-tools.js`
 
 ## หน้าแอป (ระดับบนสุด) — 14 ไฟล์
 
@@ -180,7 +181,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 8 | — |
 
-## js/ (ชั้นแอป) — 92 ไฟล์
+## js/ (ชั้นแอป) — 93 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -200,7 +201,7 @@
 | `js/chat-card.js` | การ์ดแชท: แสดงเฉพาะข้อความที่ AI เลือก CG ไว้ (เปิดสวิตช์) พร้อมแถบพลังงานบริบท; วิดีโอคงอยู่ข้ามการวาดใหม่ | 154 | — |
 | `js/chat-layout.js` | ปุ่มโหมดหน้าจอ (มือถือ/เต็มจอ/เดสก์ท็อป) และความกว้างบับเบิลแชทบอท | 84 | — |
 | `js/chat-memory.js` | ความจำระยะยาวของแชต: ย่อข้อความเก่าเป็นสรุป (กฎทุกครั้ง + โมเดลทุก 8 ข้อความ) ส่งไปกับ system prompt (ทดสอบด้วย tools/test/chat-memory.test.js) | 141 | — |
-| `js/classroom.js` | ห้องเรียน NINO: ฉากวิดีโอวนลูป + วิจัยสูตรโค้ดเป็นร่างสกิล | 53 | esc, msg, CSS, STAGE, board, open, stage, sync, mode, vis, clip, shut … (+16) |
+| `js/classroom.js` | ห้องเรียน NINO: ฉากวิดีโอวนลูป + วิจัยสูตรโค้ดเป็นร่างสกิล | 54 | esc, msg, CSS, STAGE, board, swapVideos, open, stage, sync, mode, vis, clip … (+17) |
 | `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages | 116 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ | 34 | S, ok, esc, P, starts, lineOf, findAll, res, an, prev, editBatch, v … (+12) |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
@@ -224,7 +225,7 @@
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด | 325 | AC, T, AVATAR, KEYS, ALIAS, KRE, OPEN, esc, parse, ents, m, tidy … (+69) |
 | `js/hybrid-rrf.js` | Hybrid RRF (ค่าเริ่มต้นปิด เปิดด้วย nino.hybridRRF=1): BM25 ระดับคำ + BM25 trigram ของตัวอักษร รวมอันดับด้วย RRF k=60 ค้นห้องสมุดและชั้นความรู้ในเครื่อง ไม่แตะข้อมูลและไม่พึ่งไลบรารีภายนอก | 192 | — |
 | `js/image-bridge.js` | แนบรูป → บีบอัด → รอในช่องข้อความ + ดวงตาช่วยโมเดลที่มองรูปไม่ได้ | 714 | — |
-| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 135 | — |
+| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 141 | — |
 | `js/keep-awake.js` | ให้จอไม่ดับระหว่าง NINO กำลังเขียนคำตอบ (Screen Wake Lock) ซ้อนได้ ปล่อยเมื่อเสร็จ ยกเลิกเมื่อแอปไปพื้นหลังแล้วขอใหม่เมื่อกลับมา | 44 | — |
 | `js/knowledge-pages.js` | คลังความรู้ของแต่ละเล่ม: หน้า 1–100 เป็นไฟล์ pages/NNN.md ในโฟลเดอร์เล่ม หน้าเรียงต่อเนื่อง ตรวจการเขียนทุกครั้ง มีหน้าหนังสือกางสองหน้า ลูกศรที่ขอบ พลิกพร้อมแอนิเมชัน | 219 | — |
 | `js/knowledge-search.js` | ดัชนีค้นคลังความรู้ทุกเล่ม (เฟส C): BM25 คำทั้งหน้า และ trigram หัวหน้า รวมด้วย RRF แคชทีละหน้า ประกอบดัชนีเฉพาะเมื่อหน้าเปลี่ยน ตัดคำเป็นช่วงให้หน้าจอไม่ค้าง ผลไม่เกิน 5 และข้อความตัวอย่างไม่เกิน 160 | 151 | — |
@@ -274,6 +275,7 @@
 | `js/ui-input.js` | ส่งข้อความ ยกเลิกงาน คัดลอก ตัวตรวจ (inspector) และแท็บ | 343 | _sendLock, updatePhaseUI, endPhaseUI, enterTaskMode, exitTaskMode, handleUserSend, cancelCurrent, copyToClipboard, fallbackCopy, installLogs, switchTab |
 | `js/ui-render.js` | วาดแชท/ข้อความ/เช็กลิสต์/แบนเนอร์/ toast และแถบงบ | 601 | chatContainer, quickReplyContainer, budgetProgressBar, budgetTokenText, sessionPhaseBadge, memoryDrawer, escapeHtml, ninoHardRefresh, sensoryCueState, updateSensoryBanner, stripSensoryCueForDisplay, requestSensoryCueFallback … (+32) |
 | `js/ui-tools.js` | หน้าต่างเครื่องมือ UI: นำเข้าไฟล์ นำเข้า/ส่งออกความจำ ตั้งค่า ค้น/แทนที่ | 182 | handleMemoryExport, exportNative, handleMemoryImport, openSettings, toggleProviderFields, saveSettings, bind, claudeAddOption |
+| `js/video-surface.js` | ศูนย์กลางวิดีโอ (ninoVideo): ซ่อนคลิปจนกว่าเฟรมแรกพร้อม และดักจับ <video> ทุกตัวใน DOM | 93 | — |
 | `js/web-search.js` | ค้นเว็บ (เปิด/ปิดได้) ใช้ในแชทและห้องเรียน: Wikipedia, DuckDuckGo, Stack Overflow, Google ผ่าน Gemini; เครื่องมือ web_search | 309 | LS, pending, CAP, cap, on, setOn, G, get, plain, isThai, wiki, h … (+91) |
 | `js/zombie.js` | ปุ่มเปิด Zombie Warehouse และหน้าเกมเต็มจอในไอเฟรม ใช้สำเนาในแอปก่อน ไม่มีก็เปิดเว็บจริง (ดู js/zombie.js) | 204 | URL_SITE, LOCAL, WAIT_MS, PROBE_MS, MSG_FIRST, MSG_FAIL, CSS, ICON_FULL, ICON_EXIT, ICON_DOCK, root, loaded … (+21) |
 
@@ -297,7 +299,7 @@
 | `android/app/src/main/java/app/nino/AppTrust.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 46 | AppTrust, certDer, archiveCertDer, isDebuggable, installedVersionCode |
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
-| `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 506 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setImmersive, onResume, onWindowFocusChanged, syncImmersive … (+11) |
+| `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 511 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setImmersive, onResume, onWindowFocusChanged, syncImmersive … (+11) |
 | `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 647 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, saveFile, BridgeError, NativeBridge, onPostMessage, done, dispatch … (+13) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
 | `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
@@ -309,4 +311,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `cancel` · `http` · `immersive` · `info` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 124 ไฟล์ · 28920 บรรทัด
+รวม 125 ไฟล์ · 29025 บรรทัด

@@ -31,6 +31,11 @@ for (const f of files.filter(f => f.endsWith('.js') && !f.startsWith('android'))
   try { const src = rd(f); new vm.Script(/(^|\/)scripts\//.test(f) ? '(function(){' + src + '\n})' : src, { filename: f }); ok(); } catch (e) { fail(f + ': ' + e.message); }
 }
 
+section('video: สร้าง <video> ผ่าน ninoVideo เท่านั้น');
+for (const f of files.filter(f => f.endsWith('.js') && !f.startsWith('android') && !f.startsWith('tools/') && !f.startsWith('third_party/') && f !== 'js/video-surface.js')) {
+  const src = rd(f);
+  if (/<video\b/.test(src) || /createElement\([^)]*['"]video['"]/.test(src)) fail(f + ': สร้าง <video> นอก ninoVideo (ใช้ window.ninoVideo.create/enhance)'); else ok();
+}
 section('index.html scripts');
 if (files.includes('index.html')) {
   const html = rd('index.html');

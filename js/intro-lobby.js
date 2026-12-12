@@ -48,8 +48,14 @@
             '<div class="nl-frame" id="nl-frame"><div class="nl-title">NINO</div>' +
             '<div class="nl-sub">ผู้ช่วยภาษาไทย · ออนไลน์ / ออฟไลน์</div>' +
             '<button type="button" class="nl-enter" id="nl-enter">เข้า NINO</button></div>' +
-            '<video id="nl-video" playsinline webkit-playsinline preload="auto"></video>' +
+            '<i id="nl-slot"></i>' +
             '<button type="button" class="nl-skip" id="nl-skip">ข้าม</button>';
+        var slot = lobby.querySelector('#nl-slot');
+        video = window.ninoVideo.create({ muted: false, preload: 'auto' });
+        video.id = 'nl-video';
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        slot.parentNode.replaceChild(video, slot);
         document.body.appendChild(lobby);
         video = lobby.querySelector('#nl-video');
         lobby.querySelector('#nl-enter').addEventListener('click', begin);
