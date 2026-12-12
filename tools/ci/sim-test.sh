@@ -51,10 +51,21 @@ PY
 )
 [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
-echo "แตะที่ x=$TX y=$TY"
-if [ "${TX:-0}" -gt 0 ]; then adb shell input tap "$TX" "$TY"; fi
-sleep 15
+topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
+# รอให้หน้าโฮมเป็นหน้าบนสุดและมีโฟกัสก่อนแตะ (ไม่งั้นการแตะอาจหายไป)
+for i in $(seq 1 12); do topname | grep -q "SimHomeActivity" && break; sleep 5; done
+sleep 3
+TAPS=0
+for t in 1 2 3; do
+  [ "${TX:-0}" -gt 0 ] || break
+  adb shell input tap "$TX" "$TY"; TAPS=$t
+  sleep 12
+  topname | grep -q "MainActivity" && break
+done
+echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แตะ=$TAPS"
+sleep 3
 adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1
+echo "tap_attempts=$TAPS" >> "$OUT/checks.txt"
 adb shell uiautomator dump /sdcard/ui-after.xml > /dev/null 2>&1
 adb pull /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" > /dev/null 2>&1
 echo "--- หลังแตะ: กิจกรรมที่กำลังทำงาน"
