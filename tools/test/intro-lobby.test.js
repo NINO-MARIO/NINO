@@ -19,17 +19,22 @@ async function lobbyGone(page, ms) {
       window.__srcs = [];
       const v = document.getElementById('nl-video');
       v.addEventListener('loadstart', () => window.__srcs.push(String(v.currentSrc || v.src).split('/').pop()));
+      // ทุกคลิปต้องแสดงเฉพาะตอนเล่นจริง (มีคลาส nl-live ตอน playing) ไม่โชว์ placeholder ตอนโหลด
+      window.__liveAtPlaying = [];
+      v.addEventListener('playing', () => window.__liveAtPlaying.push(v.classList.contains('nl-live')));
     });
     await h.page.click('#nl-enter');
     await lobbyGone(h.page, 30000);
     const after = await h.page.evaluate(() => ({
       srcs: window.__srcs,
+      live: window.__liveAtPlaying,
       reveal: document.getElementById('nino').classList.contains('nino-reveal'),
       done: window.ninoLobby.finished(),
     }));
     assert.strictEqual(after.done, true, 'ล็อบบี้ต้องจบ');
     assert.strictEqual(after.reveal, true, 'ต้องมีแสงไซไฟตอนเข้าแอป');
     if (canMp4) assert.deepStrictEqual(after.srcs, ['intro-first.mp4', 'intro-second.mp4'], 'ลำดับคลิปต้องเป็น first แล้ว second');
+    if (canMp4) assert.deepStrictEqual(after.live, [true, true], 'ทุกคลิปต้องโชว์เฉพาะตอน playing (nl-live)');
     assert.deepStrictEqual(h.errors, [], 'pageerror: ' + h.errors.slice(0, 3).join(' | '));
     console.log('ผ่าน 1) เข้า→คลิป→แอป: คลิป=' + JSON.stringify(after.srcs) + ' · เบราว์เซอร์นี้เล่น mp4 ได้=' + canMp4);
   } finally { await h.close(); }

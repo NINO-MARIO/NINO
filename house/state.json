@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T03:45:06.396Z",
+  "generatedAt": "2026-12-12T04:09:42.840Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/intro-lobby ยังไม่มีบนรีโมต",
+      "title": "สาขา fix/intro-lobby-placeholder ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/intro-lobby",
+    "branch": "fix/intro-lobby-placeholder",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "8c46772",
-      "fullSha": "8c46772456195c75f80b3c246398da534259c758",
-      "date": "2026-12-12T01:49:43+00:00",
-      "subject": "fix(ci): ด่านรีโปเต็มข้ามเมื่อชุดเว็บ OTA ไม่มี tools/file-roles.json (#72)"
+      "sha": "182babb",
+      "fullSha": "182babb8d1cef555c44c9f9cd33396a9411ba286",
+      "date": "2026-12-12T04:00:50+00:00",
+      "subject": "feat(lobby): หน้าล็อบบี้เปิดแอป เล่นคลิปสองไฟล์ก่อนเข้า NINO (#73)"
     },
     "recent": [
+      {
+        "sha": "182babb",
+        "date": "2026-12-12T04:00:50+00:00",
+        "subject": "feat(lobby): หน้าล็อบบี้เปิดแอป เล่นคลิปสองไฟล์ก่อนเข้า NINO (#73)"
+      },
       {
         "sha": "8c46772",
         "date": "2026-12-12T01:49:43+00:00",
@@ -44,18 +49,13 @@
         "sha": "d5fa1b0",
         "date": "2026-12-11T20:39:19+00:00",
         "subject": "perf: น้ำหนักมิ้มโหลดเมื่อเปิดมิ้มครั้งแรก (#69)"
-      },
-      {
-        "sha": "b6b414e",
-        "date": "2026-12-11T20:25:40+00:00",
-        "subject": "fix: ส่งออกความจำในแอปผ่านการบันทึกของแอป (#68)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 72,
-      "mergedPrs": 69
+      "pullRefs": 73,
+      "mergedPrs": 70
     }
   },
   "gh": {
@@ -67,22 +67,22 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "8c46772",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48915519551",
-        "createdAt": "2026-12-12T01:51:34Z"
-      },
-      {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "8c46772",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48915519695",
-        "createdAt": "2026-12-12T01:51:34Z"
+        "headSha": "182babb",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48928323799",
+        "createdAt": "2026-12-12T04:00:52Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "182babb",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48928323711",
+        "createdAt": "2026-12-12T04:00:52Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 379324,
+    "tokens": 189286,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T03:45:06.090Z",
+    "at": "2026-12-12T04:09:42.475Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

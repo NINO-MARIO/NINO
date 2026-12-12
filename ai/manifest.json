@@ -142,7 +142,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 46840,
-   "sha": "01038c448dee7484"
+   "sha": "3bf205ed6facc836"
   },
   {
    "path": "house/README.md",
@@ -171,8 +171,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3175,
-   "sha": "013814c411dca7c5"
+   "bytes": 3233,
+   "sha": "5a538ab8d62aa991"
   },
   {
    "path": "house/test.js",
@@ -386,8 +386,8 @@
   },
   {
    "path": "js/intro-lobby.js",
-   "bytes": 8231,
-   "sha": "d4f846a3c2fa0730"
+   "bytes": 8732,
+   "sha": "ac59e6aabd0be251"
   },
   {
    "path": "js/keep-awake.js",
