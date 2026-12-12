@@ -415,7 +415,7 @@
 
 **ส่วนประกอบ:**
 - **A0 build type `sim`:** `initWith(debug)`, `applicationIdSuffix = ".sim"`, `versionNameSuffix = "-sim"`, `BuildConfig.SIM = true`, ใช้ debug signing ไม่แตะ signingConfig `nino` ใช้ build type ไม่ใช้ product flavor เพราะ flavor จะเปลี่ยน output ของ `assembleRelease` (หัวข้อ 23 ข้อ 1)
-- **A1 หน้าโฮม Flux-Sim:** แอป sim แสดงกริดของไอคอน มีไอคอน NINO (ไอคอนเดียวกับแอปจริง) แตะแล้วเปิด NINO ใน WebView ของแอปเอง เป็นหน้าในแอป ไม่ใช่ system launcher
+- **A1 หน้าโฮม Flux-Sim:** หน้าโฮมแบบ launcher: วอลเปเปอร์ไล่สีว่าง ไอคอนแอปคอลัมน์เดียว มีไอคอน NINO (ไอคอนเดียวกับแอปจริง) แตะแล้วเปิด NINO ใน WebView ของแอปเอง เป็นหน้าในแอป ไม่ใช่ system launcher
 - **A2 OTA ปิดใน SIM:** เครื่องทดสอบไม่เช็กหรือติดตั้งจาก GitHub Releases เพื่อให้ผลทดสอบซ้ำได้ ใช้บันเดิลที่ build มากับ APK เท่านั้น
 - **A3 ตัวควบคุมทดสอบ (sim-agent):** ฉีดจาก native ผ่าน `evaluateJavascript` เมื่อ `BuildConfig.SIM` เป็นจริงเท่านั้น ไม่อยู่ในบันเดิลของการผลิต
 - **A4 เวิร์กโฟลว์ emulator:** ไฟล์ใหม่ `.github/workflows/android-sim.yml` รันเมื่อ `workflow_dispatch` และเมื่อมีการเปลี่ยนแปลงใน `android/**` ไม่รันทุก push
