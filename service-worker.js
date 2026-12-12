@@ -3,7 +3,7 @@ function gameLookup(req){return new URL(req.url).pathname.indexOf('/games/')>=0?
 function ovrMatch(req){return caches.open('nino-ovr').then((c)=>c.match(req.url.split('?')[0])).then((o)=>o||caches.match(req,gameLookup(req))).catch(()=>caches.match(req,gameLookup(req)));}
 importScripts('./version.js');
 const CACHE = 'nino-v' + self.NINO_VERSION + '-g' + (self.NINO_GEN || 1);
-const BASE_ASSETS = ['./', './index.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js'];
+const BASE_ASSETS = ['./', './index.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './assets/intro/intro-first.mp4', './assets/intro/intro-second.mp4', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js'];
 
 async function listAssets() {
   const list = BASE_ASSETS.slice();

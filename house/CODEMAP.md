@@ -2,7 +2,7 @@
 
 สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`
 
-## ลำดับโหลดใน index.html — 155 รายการ
+## ลำดับโหลดใน index.html — 156 รายการ
 
 1. `https://cdn.tailwindcss.com`
 2. `./version.js`
@@ -81,84 +81,85 @@
 75. `./js/rrf-toggle.js`
 76. `./js/model-picker.js`
 77. `./js/button-fx.js`
-78. `./js/classroom.js`
-79. `./js/scenes.js`
-80. `./js/code-fast.js`
-81. `./js/delegate.js`
-82. `./js/lib-health.js`
-83. `./js/prompt-cache.js`
-84. `./js/loop-guard.js`
-85. `./js/dateManager.js`
-86. `./js/connector.js`
-87. `./js/no-emoji.js`
-88. `./js/amongai-core.js`
-89. `./js/amongai.js`
-90. `./js/outlaw.js`
-91. `./js/site-dl.js`
-92. `./js/site168.js`
-93. `./js/zombie.js`
-94. `./js/nds.js`
-95. `./js/duck-panel.js`
-96. `./js/ui-dock.js`
-97. `./js/fonts.js`
-98. `./js/mood.js`
-99. `./js/thought-filter.js`
-100. `./js/assoc-recall.js`
-101. `./js/cg-library.js`
-102. `./js/cg-pick.js`
-103. `./js/chat-card.js`
-104. `./mim/engine/00-core.js`
-105. `./mim/engine/10-text.js`
-106. `./mim/engine/12-romanize.js`
-107. `./mim/engine/05-seed.js`
-108. `./mim/engine/38-profile.js`
-109. `./mim/engine/35-lexicon.js`
-110. `./mim/engine/36-graph.js`
-111. `./mim/engine/20-store.js`
-112. `./mim/engine/31-calibrate.js`
-113. `./mim/engine/30-retrieval.js`
-114. `./mim/engine/40-language.js`
-115. `./mim/engine/32-intent.js`
-116. `./mim/engine/33-links.js`
-117. `./mim/engine/37-thinker.js`
-118. `./mim/engine/45-manners.js`
-119. `./mim/engine/46-textpipe.js`
-120. `./mim/engine/39-learn.js`
-121. `./mim/engine/47-compose.js`
-122. `./mim/engine/48-selfstudy.js`
-123. `./mim/engine/49-sources.js`
-124. `./mim/engine/54-webcand.js`
-125. `./mim/engine/52-coin.js`
-126. `./mim/data/thai-primary.js`
-127. `./mim/engine/53-skills.js`
-128. `./mim/engine/50-chat.js`
-129. `./mim/engine/55-spell.js`
-130. `./mim/engine/57-primary.js`
-131. `./mim/data/flybrain-neuropil.js`
-132. `./mim/engine/59-brain-stats.js`
-133. `./mim/engine/60-brain-policy.js`
-134. `./mim/engine/61-spiking.js`
-135. `./mim/engine/58-feedback-log.js`
-136. `./mim/engine/56-nextword.js`
-137. `./mim/engine/58-suggest.js`
-138. `./mim/nadia.js`
-139. `./mim/data/sources-th.js`
-140. `./mim/data/pack-th.js`
-141. `./mim/data/aliases-th.js`
-142. `./mim/data/spell-pairs-th.js`
-143. `./mim/data/known-words-th.js`
-144. `./mim/engine/34-aliases.js`
-145. `./mim/charlm-infer.js`
-146. `./mim/clustlm-infer.js`
-147. `./mim/ngramlm-infer.js`
-148. `./mim/transformer-infer.js`
-149. `./mim/mixlm-infer.js`
-150. `./mim/mim.js`
-151. `./app.js`
-152. `./js/drawer-orbit.js`
-153. `./js/llm-hub.js`
-154. `./js/knowledge-search.js`
-155. `./js/knowledge-tools.js`
+78. `./js/intro-lobby.js`
+79. `./js/classroom.js`
+80. `./js/scenes.js`
+81. `./js/code-fast.js`
+82. `./js/delegate.js`
+83. `./js/lib-health.js`
+84. `./js/prompt-cache.js`
+85. `./js/loop-guard.js`
+86. `./js/dateManager.js`
+87. `./js/connector.js`
+88. `./js/no-emoji.js`
+89. `./js/amongai-core.js`
+90. `./js/amongai.js`
+91. `./js/outlaw.js`
+92. `./js/site-dl.js`
+93. `./js/site168.js`
+94. `./js/zombie.js`
+95. `./js/nds.js`
+96. `./js/duck-panel.js`
+97. `./js/ui-dock.js`
+98. `./js/fonts.js`
+99. `./js/mood.js`
+100. `./js/thought-filter.js`
+101. `./js/assoc-recall.js`
+102. `./js/cg-library.js`
+103. `./js/cg-pick.js`
+104. `./js/chat-card.js`
+105. `./mim/engine/00-core.js`
+106. `./mim/engine/10-text.js`
+107. `./mim/engine/12-romanize.js`
+108. `./mim/engine/05-seed.js`
+109. `./mim/engine/38-profile.js`
+110. `./mim/engine/35-lexicon.js`
+111. `./mim/engine/36-graph.js`
+112. `./mim/engine/20-store.js`
+113. `./mim/engine/31-calibrate.js`
+114. `./mim/engine/30-retrieval.js`
+115. `./mim/engine/40-language.js`
+116. `./mim/engine/32-intent.js`
+117. `./mim/engine/33-links.js`
+118. `./mim/engine/37-thinker.js`
+119. `./mim/engine/45-manners.js`
+120. `./mim/engine/46-textpipe.js`
+121. `./mim/engine/39-learn.js`
+122. `./mim/engine/47-compose.js`
+123. `./mim/engine/48-selfstudy.js`
+124. `./mim/engine/49-sources.js`
+125. `./mim/engine/54-webcand.js`
+126. `./mim/engine/52-coin.js`
+127. `./mim/data/thai-primary.js`
+128. `./mim/engine/53-skills.js`
+129. `./mim/engine/50-chat.js`
+130. `./mim/engine/55-spell.js`
+131. `./mim/engine/57-primary.js`
+132. `./mim/data/flybrain-neuropil.js`
+133. `./mim/engine/59-brain-stats.js`
+134. `./mim/engine/60-brain-policy.js`
+135. `./mim/engine/61-spiking.js`
+136. `./mim/engine/58-feedback-log.js`
+137. `./mim/engine/56-nextword.js`
+138. `./mim/engine/58-suggest.js`
+139. `./mim/nadia.js`
+140. `./mim/data/sources-th.js`
+141. `./mim/data/pack-th.js`
+142. `./mim/data/aliases-th.js`
+143. `./mim/data/spell-pairs-th.js`
+144. `./mim/data/known-words-th.js`
+145. `./mim/engine/34-aliases.js`
+146. `./mim/charlm-infer.js`
+147. `./mim/clustlm-infer.js`
+148. `./mim/ngramlm-infer.js`
+149. `./mim/transformer-infer.js`
+150. `./mim/mixlm-infer.js`
+151. `./mim/mim.js`
+152. `./app.js`
+153. `./js/drawer-orbit.js`
+154. `./js/llm-hub.js`
+155. `./js/knowledge-search.js`
+156. `./js/knowledge-tools.js`
 
 ## หน้าแอป (ระดับบนสุด) — 14 ไฟล์
 
@@ -179,7 +180,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 8 | — |
 
-## js/ (ชั้นแอป) — 91 ไฟล์
+## js/ (ชั้นแอป) — 92 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -223,6 +224,7 @@
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด | 325 | AC, T, AVATAR, KEYS, ALIAS, KRE, OPEN, esc, parse, ents, m, tidy … (+69) |
 | `js/hybrid-rrf.js` | Hybrid RRF (ค่าเริ่มต้นปิด เปิดด้วย nino.hybridRRF=1): BM25 ระดับคำ + BM25 trigram ของตัวอักษร รวมอันดับด้วย RRF k=60 ค้นห้องสมุดและชั้นความรู้ในเครื่อง ไม่แตะข้อมูลและไม่พึ่งไลบรารีภายนอก | 192 | — |
 | `js/image-bridge.js` | แนบรูป → บีบอัด → รอในช่องข้อความ + ดวงตาช่วยโมเดลที่มองรูปไม่ได้ | 714 | — |
+| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 131 | — |
 | `js/keep-awake.js` | ให้จอไม่ดับระหว่าง NINO กำลังเขียนคำตอบ (Screen Wake Lock) ซ้อนได้ ปล่อยเมื่อเสร็จ ยกเลิกเมื่อแอปไปพื้นหลังแล้วขอใหม่เมื่อกลับมา | 44 | — |
 | `js/knowledge-pages.js` | คลังความรู้ของแต่ละเล่ม: หน้า 1–100 เป็นไฟล์ pages/NNN.md ในโฟลเดอร์เล่ม หน้าเรียงต่อเนื่อง ตรวจการเขียนทุกครั้ง มีหน้าหนังสือกางสองหน้า ลูกศรที่ขอบ พลิกพร้อมแอนิเมชัน | 219 | — |
 | `js/knowledge-search.js` | ดัชนีค้นคลังความรู้ทุกเล่ม (เฟส C): BM25 คำทั้งหน้า และ trigram หัวหน้า รวมด้วย RRF แคชทีละหน้า ประกอบดัชนีเฉพาะเมื่อหน้าเปลี่ยน ตัดคำเป็นช่วงให้หน้าจอไม่ค้าง ผลไม่เกิน 5 และข้อความตัวอย่างไม่เกิน 160 | 151 | — |
@@ -307,4 +309,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `cancel` · `http` · `immersive` · `info` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 123 ไฟล์ · 28785 บรรทัด
+รวม 124 ไฟล์ · 28916 บรรทัด

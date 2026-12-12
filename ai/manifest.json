@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 50496,
-   "sha": "2bb040f3f50f6afa"
+   "bytes": 51024,
+   "sha": "c241043d446af09f"
   },
   {
    "path": "README.md",
@@ -141,8 +141,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46298,
-   "sha": "de8c4f7e6330ac86"
+   "bytes": 46840,
+   "sha": "01038c448dee7484"
   },
   {
    "path": "house/README.md",
@@ -171,8 +171,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3390,
-   "sha": "d276209e50b95f87"
+   "bytes": 3175,
+   "sha": "013814c411dca7c5"
   },
   {
    "path": "house/test.js",
@@ -181,8 +181,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 46458,
-   "sha": "39a60d86c4c791ce"
+   "bytes": 46508,
+   "sha": "9bb0f8b1e9ad3dbd"
   },
   {
    "path": "js/agent-offline.js",
@@ -383,6 +383,11 @@
    "path": "js/image-bridge.js",
    "bytes": 34413,
    "sha": "2080c6dfd2b471a8"
+  },
+  {
+   "path": "js/intro-lobby.js",
+   "bytes": 8231,
+   "sha": "d4f846a3c2fa0730"
   },
   {
    "path": "js/keep-awake.js",
@@ -1241,8 +1246,8 @@
   },
   {
    "path": "service-worker.js",
-   "bytes": 4397,
-   "sha": "b396beb21a354aab"
+   "bytes": 4466,
+   "sha": "ba5391bc612defff"
   },
   {
    "path": "skill-lib.js",

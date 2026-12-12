@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:48:10.741Z",
+  "generatedAt": "2026-12-12T03:45:06.396Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,29 +8,28 @@
   },
   "alerts": [
     {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: NINO Android APK",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/48914798796"
-    },
-    {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/check-bundle-guard ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/intro-lobby ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/check-bundle-guard",
+    "branch": "feat/intro-lobby",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "fe528a9",
-      "fullSha": "fe528a90fecd9721d8f24e980c8e0a1671f285c7",
-      "date": "2026-12-12T01:44:43+00:00",
-      "subject": "harness: ประตูกันการลืม แผนที่โค้ด เส้นทางลัด และเทสต์เปิดแอป (#71)"
+      "sha": "8c46772",
+      "fullSha": "8c46772456195c75f80b3c246398da534259c758",
+      "date": "2026-12-12T01:49:43+00:00",
+      "subject": "fix(ci): ด่านรีโปเต็มข้ามเมื่อชุดเว็บ OTA ไม่มี tools/file-roles.json (#72)"
     },
     "recent": [
+      {
+        "sha": "8c46772",
+        "date": "2026-12-12T01:49:43+00:00",
+        "subject": "fix(ci): ด่านรีโปเต็มข้ามเมื่อชุดเว็บ OTA ไม่มี tools/file-roles.json (#72)"
+      },
       {
         "sha": "fe528a9",
         "date": "2026-12-12T01:44:43+00:00",
@@ -50,18 +49,13 @@
         "sha": "b6b414e",
         "date": "2026-12-11T20:25:40+00:00",
         "subject": "fix: ส่งออกความจำในแอปผ่านการบันทึกของแอป (#68)"
-      },
-      {
-        "sha": "c05a451",
-        "date": "2026-12-11T20:06:26+00:00",
-        "subject": "feat: wllama ในรีโป และโมเดลในเครื่องเมื่อออฟไลน์ (#67)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 71,
-      "mergedPrs": 68
+      "pullRefs": 72,
+      "mergedPrs": 69
     }
   },
   "gh": {
@@ -77,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "fe528a9",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48914798718",
-        "createdAt": "2026-12-12T01:44:46Z"
+        "headSha": "8c46772",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48915519551",
+        "createdAt": "2026-12-12T01:51:34Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "failure",
+        "conclusion": "success",
         "status": "completed",
-        "headSha": "fe528a9",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48914798796",
-        "createdAt": "2026-12-12T01:44:46Z"
+        "headSha": "8c46772",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/48915519695",
+        "createdAt": "2026-12-12T01:51:34Z"
       }
     ]
   },
@@ -97,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 295152,
+    "tokens": 379324,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-12T01:48:10.616Z",
+    "at": "2026-12-12T03:45:06.090Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
