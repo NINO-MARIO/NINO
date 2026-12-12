@@ -150,7 +150,7 @@
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 511 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setImmersive, onResume, onWindowFocusChanged, syncImmersive … (+11) |
-| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 653 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, saveFile, BridgeError, NativeBridge, onPostMessage, done, dispatch … (+13) |
+| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 658 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, saveFile, BridgeError, NativeBridge, onPostMessage, done, dispatch … (+13) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
 | `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
 | `android/app/src/main/java/app/nino/Snap.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 118 | Snap, take, drawFallback, save, prune, list, delete |
@@ -161,4 +161,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `cancel` · `http` · `immersive` · `info` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 125 ไฟล์ · 29162 บรรทัด
+รวม 125 ไฟล์ · 29167 บรรทัด

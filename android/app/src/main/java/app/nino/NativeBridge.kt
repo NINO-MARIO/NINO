@@ -114,6 +114,11 @@ class NativeBridge(
     private fun done(): JSONObject = JSONObject().put("done", true)
 
     private fun dispatch(op: String, m: JSONObject, id: String, send: (JSONObject) -> Unit) {
+        // Flux-Sim (BuildConfig.SIM): ไม่เช็กและไม่ติดตั้ง OTA เพื่อให้ผลทดสอบทำซ้ำได้ ยกเว้น ota.state อ่านอย่างเดียว
+        if (BuildConfig.SIM && op.startsWith("ota.") && op != "ota.state") {
+            send(JSONObject().put("error", "OTA ปิดอยู่ในเครื่องทดสอบ").put("code", "ota-disabled-sim"))
+            return
+        }
         when (op) {
             "info" -> send(done().put("info", info()))
             "vault.has" -> send(done().put("has", vault.has(m.optString("name"))))

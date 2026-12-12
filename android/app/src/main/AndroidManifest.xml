@@ -21,7 +21,8 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- ค่าจริงของแอปคือ LAUNCHER; build type sim เปลี่ยนเป็น DEFAULT เพื่อให้หน้าโฮมของ Flux-Sim เป็นตัวเปิดแทน -->
+                <category android:name="${launcherCategory}" />
             </intent-filter>
         </activity>
     </application>

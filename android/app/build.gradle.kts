@@ -24,6 +24,9 @@ android {
         versionCode = ninoCode
         versionName = ninoName
         buildConfigField("String", "NINO_REPO", "\"$ninoRepo\"")
+        // false ในแอปจริง; build type "sim" ตั้งเป็น true (Flux-Sim: ปิด OTA เพื่อให้ผลทดสอบซ้ำได้)
+        buildConfigField("boolean", "SIM", "false")
+        manifestPlaceholders["launcherCategory"] = "android.intent.category.LAUNCHER"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
@@ -46,6 +49,15 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("nino")
+        }
+        // Flux-Sim: แอปแยกที่ติดตั้งคู่กับแอปจริงได้ (applicationId ต่างกัน = ที่เก็บข้อมูลคนละชุด)
+        // ใช้ debug signing และไม่แตะกุญแจ nino. ไม่ใช้ product flavor เพราะจะเปลี่ยน output ของ assembleRelease
+        create("sim") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".sim"
+            versionNameSuffix = "-sim"
+            buildConfigField("boolean", "SIM", "true")
+            manifestPlaceholders["launcherCategory"] = "android.intent.category.DEFAULT"
         }
     }
 
