@@ -37,6 +37,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "วันที่: เวลาจริงในพรอมต์ทุกโหมด + เครื่องมือ now + history.log (node)" node tools/test/date-utils.test.js
   step "Hybrid RRF: ปิด flag ตรง baseline ทุกไบต์, เปิดแล้ว recall/MRR ไม่แย่กว่า, เวลา (browser)" node tools/test/rrf-browser.test.js
   step "Hybrid RRF: ปุ่ม RRF ซ้ายของปุ่มตัวโน้ตทุกแท็บ, กดสลับ, จำค่า, ไม่ใส่ซ้ำ (browser)" node tools/test/rrf-toggle.test.js
+  step "Flux-Sim P0: iframe ข้าม origin แยกข้อมูลจริงของแม่, รูปแบบที่รั่วถูกตรวจพบ (browser)" node tools/test/sim-isolation.test.js
   step "คลังความรู้: ตรวจตรรกะ (node)" node tools/test/knowledge-pages.test.js
   step "คลังความรู้: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิก บันทึก เก็บค่า เพดาน 100 (browser)" node tools/test/knowledge-pages-browser.test.js
   step "คลังความรู้ (เฟส B): เครื่องมือ knowledge_read/write เพดาน บล็อกพรอมต์ ผู้เขียนหลังเรียน (node)" node tools/test/knowledge-tools.test.js
