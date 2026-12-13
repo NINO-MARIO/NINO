@@ -63,8 +63,16 @@ async function run() {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(String(e.message)));
-    // คำขอภายนอกที่ถูกบล็อก (เช่น CDN ของ Tailwind ในเครื่องทดสอบ) ไม่นับ เหมือนเทส P4
-    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(m.text()); });
+    // ไม่นับเฉพาะการโหลดทรัพยากรจากโฮสต์ภายนอกที่อนุญาตในโค้ด (ALLOW_HOSTS) ที่ถูกบล็อกในเครื่องทดสอบ
+    // ข้อผิดพลาดอื่นทั้งหมด รวมถึง ERR_ จากต้นทางของแอปเอง ยังนับ
+    const { ALLOW_HOSTS } = require('../sim/copy-server.js');
+    const extHost = new RegExp('^https://(' + ALLOW_HOSTS.map(h => h.replace(/\./g, '\\.')).join('|') + ')/');
+    page.on('console', m => {
+      if (m.type() !== 'error') return;
+      const url = (m.location() || {}).url || '';
+      if (/Failed to load resource/.test(m.text()) && extHost.test(url)) return;
+      errors.push(m.text() + (url ? ' @ ' + url : ''));
+    });
     await page.goto(base);
     await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
 
