@@ -15,6 +15,7 @@
   var ACCENTS = ['cyan', 'pink'];
   var ID_RE = /^[a-z][a-z0-9-]{1,31}$/;
   var PATH_RE = /^[a-z0-9][a-z0-9_-]{0,63}\.html$/;
+  var GAME_PATH_RE = /^games\/[a-z0-9][a-z0-9_-]{0,63}\/index\.html$/;   // S4: หน้าเกมในโฟลเดอร์ games/<slug>/
   var ORIGIN_RE = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/;
   var MAX_OPS = 12;
 
@@ -29,7 +30,7 @@
     if (m.v !== 1) errors.push('bad-version');
     if (typeof m.id !== 'string' || !ID_RE.test(m.id)) errors.push('bad-id');
     if (typeof m.name !== 'string' || m.name.trim().length < 1 || m.name.length > 40) errors.push('bad-name');
-    if (typeof m.path !== 'string' || !PATH_RE.test(m.path)) errors.push('bad-path');
+    if (typeof m.path !== 'string' || !(PATH_RE.test(m.path) || GAME_PATH_RE.test(m.path))) errors.push('bad-path');
     if (typeof m.icon !== 'string' || !Object.prototype.hasOwnProperty.call(ICONS, m.icon)) errors.push('bad-icon');
     if (ACCENTS.indexOf(m.accent) < 0) errors.push('bad-accent');
     if (!Array.isArray(m.ops) || m.ops.length < 1 || m.ops.length > MAX_OPS) {
