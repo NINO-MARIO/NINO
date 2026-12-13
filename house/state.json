@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:44:40.207Z",
+  "generatedAt": "2026-12-13T16:09:54.792Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/flux-os-s5 ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/remove-onboarding-apikey-badge ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/flux-os-s5",
+    "branch": "feat/remove-onboarding-apikey-badge",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "dd3a94f",
-      "fullSha": "dd3a94fe0583a0f2548adb6c3fbaed8fa693c9fa",
-      "date": "2026-12-13T10:13:40+00:00",
-      "subject": "fix: CSP ของ H1 ใช้โฮสต์จริง -tbqp (#109)"
+      "sha": "c2e00ab",
+      "fullSha": "c2e00ab5f839450e7177a1a9f87c457d29e41884",
+      "date": "2026-12-13T15:32:11+00:00",
+      "subject": "feat(sim): S5 เปลือกเดียวและปุ่มนำทาง ≡ ▢ ◁ (Flux-Sim) (#110)"
     },
     "recent": [
+      {
+        "sha": "c2e00ab",
+        "date": "2026-12-13T15:32:11+00:00",
+        "subject": "feat(sim): S5 เปลือกเดียวและปุ่มนำทาง ≡ ▢ ◁ (Flux-Sim) (#110)"
+      },
       {
         "sha": "dd3a94f",
         "date": "2026-12-13T10:13:40+00:00",
@@ -44,18 +49,13 @@
         "sha": "ee2223d",
         "date": "2026-12-13T09:13:53+00:00",
         "subject": "feat(sim): Flux-OS S4 แอปที่สาม เกม Outlaw (#106)"
-      },
-      {
-        "sha": "3816cde",
-        "date": "2026-12-13T06:32:19+00:00",
-        "subject": "docs(sim): พรอมป์ S4 แอปที่สาม เกม Outlaw (#105)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 109,
-      "mergedPrs": 106
+      "pullRefs": 110,
+      "mergedPrs": 107
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "dd3a94f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49097022734",
-        "createdAt": "2026-12-13T10:13:43Z"
+        "headSha": "c2e00ab",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49128299918",
+        "createdAt": "2026-12-13T15:32:14Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "dd3a94f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49097022738",
-        "createdAt": "2026-12-13T10:13:43Z"
+        "headSha": "c2e00ab",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49128299924",
+        "createdAt": "2026-12-13T15:32:14Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 174066,
+    "tokens": 351933,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T11:44:39.174Z",
+    "at": "2026-12-13T16:09:54.199Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

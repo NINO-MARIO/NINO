@@ -362,8 +362,10 @@ async function init() {
     catch (_) { }
     const _hasKey = providerHasKey(cfg);
     if (!_hasKey) {
-        setStatus('', 'รอ API Key');
-        /* ไม่มีป้ายเตือนสีเหลืองตอนเริ่มแอปแล้ว (สถานะ "รอ API Key" ยังแสดงอยู่ในแถบสถานะ) */
+        /* ไม่มีข้อความแจ้งให้ใส่ API Key แล้ว: แสดงจุดสถานะปิดและไม่มีข้อความ */
+        setStatus('', '');
+        const _ind = document.getElementById('status-indicator');
+        if (_ind) _ind.textContent = '';
     }
     else {
         setStatus('on', 'พร้อม');
