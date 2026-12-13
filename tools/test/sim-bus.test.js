@@ -122,7 +122,7 @@ async function browserTests() {
     check(`ทุกคำสั่งมีรายการในล็อก (${sent.length - missing.length}/${sent.length})`, missing.length === 0);
 
     // ปุ่มหยุด: คำสั่งค้าง (หน้าที่ไม่มีตัวแทน) ต้องถูกยกเลิกภายใน 500 ms
-    await page.evaluate((u) => { document.getElementById('frame').src = u + '/chat.html'; }, appB);
+    await page.evaluate((u) => { document.querySelector('#screen iframe:not([hidden])').src = u + '/chat.html'; }, appB);
     await sleep(1500);
     const pendingP = page.evaluate(() => window.simBus({ v: 1, id: 'hang-1', op: 'tap', args: { selector: 'body' } }).then(r => ({ r, at: Date.now() })));
     await sleep(300);

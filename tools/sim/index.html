@@ -58,6 +58,11 @@
   .screen.kbd { height: 300px; flex: none; }
   [hidden] { display: none !important; }
   .screen iframe { flex: 1; width: 100%; border: 0; background: #05070d; min-height: 0; }
+  .recents { position: absolute; inset: 0; z-index: 5; background: rgba(5,7,13,.96); padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .recents[hidden] { display: none !important; }
+  .recents .rrow { display: flex; gap: 8px; align-items: center; }
+  .recents .rrow .btn { flex: 1; }
+  .recents .rrow .btn.x { flex: 0 0 44px; }
   .msg { margin: auto; padding: 12px; font-size: 12px; line-height: 1.5; text-align: center; color: var(--gold); }
   .statusbar { height: 28px; font-size: 10px; color: var(--ice); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; opacity: .8; }
   .grid {
@@ -114,11 +119,11 @@
       <div class="grid" id="home">
       </div>
       <div class="msg" id="msg" role="status" hidden></div>
-      <iframe id="frame" title="แอป NINO" sandbox="allow-scripts allow-same-origin allow-forms" allow="autoplay" hidden></iframe>
+      <div class="recents" id="recents" hidden aria-label="แอปที่เปิดอยู่"></div>
       <div class="navbar">
         <button class="btn" type="button" aria-label="ย้อนกลับ">◁</button>
         <button class="btn" type="button" id="home-btn" aria-label="โฮม">○</button>
-        <button class="btn" type="button" aria-label="ล่าสุด">▢</button>
+        <button class="btn" type="button" id="recents-btn" aria-label="ล่าสุด" aria-expanded="false">▢</button>
       </div>
     </div>
   </div>
@@ -162,7 +167,12 @@
     if (e.target.classList) e.target.classList.remove('fx');
   });
   // ระยะ P2-P3: เปิดแอปในกรอบต่างต้นทาง และบัสควบคุม schema v1 (ดูแผนหัวข้อ 12-13)
-  const frame = document.getElementById('frame');
+  const screenEl = document.getElementById('screen');
+  const recentsEl = document.getElementById('recents');
+  const apps = new Map();   // id -> {frame, origin, ready}: แอปที่เปิดอยู่ เฟรมแยกต่อแอปและถูกซ่อนแทนการทำลาย (สถานะคงอยู่)
+  const MAX_OPEN = 3;
+  let current = null;       // id ของแอปที่อยู่หน้าจอ
+  const fg = () => (current && apps.get(current)) || null;
   const msg = document.getElementById('msg');
   const home = document.getElementById('home');
   const PAGES = {};   // id -> path ของแอป จาก manifest เท่านั้น
@@ -183,7 +193,6 @@
     });
   }
   fetch('apps.json', { cache: 'no-store' }).then(r => r.json()).then(renderApps).catch(() => renderApps([]));
-  let frameOrigin = null, ready = false;
   const agentCalls = new Map();   // id -> {resolve, t}: คำสั่งที่ส่งไปยังตัวแทนในกรอบ
   const strip = d => { const { sim, ...rest } = d; return rest; };
   function setMsg(t) { msg.textContent = t; msg.hidden = !t; }
@@ -196,31 +205,71 @@
     if (u.origin === location.origin) return { error: 'ไม่โหลด: ที่อยู่แอปต้องต่างต้นทางกับเชลล์ (กันข้อมูลจริงรั่ว)' };
     return { origin: u.origin };
   }
-  function clearFrame() { frame.hidden = true; frame.removeAttribute('src'); frameOrigin = null; ready = false; }
-  function goHome() { clearFrame(); home.hidden = false; setMsg(''); }
+  function showOnly(id) { apps.forEach((w, k) => { w.frame.hidden = k !== id; }); }
+  function goHome() { current = null; showOnly(null); home.hidden = false; setMsg(''); closeRecents(); }
   function openApp(name) {
     const b = frameBase();
-    if (b.error) { clearFrame(); home.hidden = true; setMsg(b.error); return; }
-    frameOrigin = b.origin;
-    ready = false;
-    setMsg('');
+    if (b.error) { current = null; showOnly(null); home.hidden = true; setMsg(b.error); return; }
+    if (!apps.has(name)) {
+      if (apps.size >= MAX_OPEN) { setMsg('เปิดได้ไม่เกิน ' + MAX_OPEN + ' แอป ปิดแอปก่อน'); return; }
+      const f = document.createElement('iframe');
+      f.id = 'frame-' + name;
+      f.title = 'แอป NINO';
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+      f.setAttribute('allow', 'autoplay');
+      f.hidden = true;
+      f.src = b.origin + '/' + PAGES[name] + '?sim=1';
+      screenEl.insertBefore(f, recentsEl);
+      apps.set(name, { frame: f, origin: b.origin, ready: false });
+    }
+    current = name;
+    showOnly(name);
     home.hidden = true;
-    frame.hidden = false;
-    frame.src = frameOrigin + '/' + PAGES[name] + '?sim=1';
+    setMsg('');
+    closeRecents();
   }
+  // ปิดแอป: ลบเฟรม และตอบคำสั่งที่ค้างของแอปนั้นด้วย closed
+  function closeApp(name) {
+    const w = apps.get(name);
+    if (!w) return;
+    agentCalls.forEach((c, id) => { if (c.app === name) { clearTimeout(c.t); agentCalls.delete(id); c.resolve({ ok: false, error: 'closed' }); } });
+    w.frame.remove();
+    apps.delete(name);
+    if (current === name) goHome();
+    renderRecents();
+  }
+  function renderRecents() {
+    recentsEl.textContent = '';
+    if (!apps.size) { const e = document.createElement('p'); e.textContent = 'ยังไม่มีแอปที่เปิดอยู่'; recentsEl.appendChild(e); return; }
+    apps.forEach((w, k) => {
+      const row = document.createElement('div'); row.className = 'rrow';
+      const sw = document.createElement('button'); sw.className = 'btn'; sw.type = 'button'; sw.dataset.switch = k;
+      sw.textContent = (k === current ? '● ' : '○ ') + (document.querySelector('.app[data-app="' + k + '"] .lb') || { textContent: k }).textContent;
+      sw.addEventListener('click', () => openApp(k));
+      const x = document.createElement('button'); x.className = 'btn x'; x.type = 'button'; x.dataset.close = k;
+      x.setAttribute('aria-label', 'ปิด ' + k); x.textContent = '✕';
+      x.addEventListener('click', () => closeApp(k));
+      row.append(sw, x); recentsEl.appendChild(row);
+    });
+  }
+  function openRecents() { renderRecents(); recentsEl.hidden = false; document.getElementById('recents-btn').setAttribute('aria-expanded', 'true'); }
+  function closeRecents() { recentsEl.hidden = true; document.getElementById('recents-btn').setAttribute('aria-expanded', 'false'); }
   home.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.app[data-app]'); if (a) openApp(a.dataset.app); });
   document.getElementById('home-btn').addEventListener('click', goHome);
-  // ส่งคำสั่งที่ตัดสินสิทธิ์แล้วไปยังตัวแทนในกรอบ และรอคำตอบที่มี id เดียวกัน
+  document.getElementById('recents-btn').addEventListener('click', () => { recentsEl.hidden ? openRecents() : closeRecents(); });
+  // ส่งคำสั่งที่ตัดสินสิทธิ์แล้วไปยังแอปที่อยู่หน้าจอ และรอคำตอบที่มี id เดียวกัน
   function toAgent(m) {
     return new Promise((resolve, reject) => {
-      if (!frameOrigin || !frame.contentWindow || !ready) { reject(new Error('no-app')); return; }
+      const w = fg();
+      if (!w || !w.ready) { reject(new Error('no-app')); return; }
       const id = m.id;
       const t = setTimeout(() => { agentCalls.delete(id); reject(new Error('timeout')); }, 8000);
       agentCalls.set(id, {
+        app: current,
         resolve: d => { d.ok ? resolve(strip(d)) : reject(new Error(d.error || 'agent-error')); },
         t
       });
-      frame.contentWindow.postMessage({ sim: 'cmd', id, op: m.op, args: m.args || {} }, frameOrigin);
+      w.frame.contentWindow.postMessage({ sim: 'cmd', id, op: m.op, args: m.args || {} }, w.origin);
     });
   }
   const bus = window.SimBus.createBus({
@@ -234,24 +283,26 @@
     },
     onKill: () => {
       agentCalls.forEach((w, id) => { clearTimeout(w.t); agentCalls.delete(id); w.resolve({ ok: false, error: 'killed' }); });
-      if (frameOrigin && frame.contentWindow) frame.contentWindow.postMessage({ sim: 'cmd', id: 'kill', op: 'kill' }, frameOrigin);
+      apps.forEach(w => { try { w.frame.contentWindow.postMessage({ sim: 'cmd', id: 'kill', op: 'kill' }, w.origin); } catch (e) { /* เฟรมปิดไปแล้ว */ } });
       paintLevel();
     }
   });
-  // ข้อความจากกรอบ: ต้องมาจาก origin ของแอปและ source ของกรอบเท่านั้น
+  // ข้อความจากกรอบ: ต้องมาจาก origin และ source ของกรอบที่เปิดอยู่ในรายการเท่านั้น
   // ข้อความจากคอนโทรลเลอร์: ต้องมาจาก origin ของเชลล์ ที่อื่นถูกทิ้งและถูกบันทึก
   window.addEventListener('message', e => {
     const d = e.data;
-    if (frameOrigin && e.origin === frameOrigin && e.source === frame.contentWindow) {
+    let owner = null;
+    apps.forEach((w, k) => { if (!owner && w.frame.contentWindow === e.source) owner = { k, w }; });
+    if (owner && e.origin === owner.w.origin) {
       if (!d) return;
-      if (d.sim === 'ready') { ready = true; return; }
+      if (d.sim === 'ready') { owner.w.ready = true; return; }
       if (d.sim === 'reply') {
-        const w = agentCalls.get(d.id);
-        if (w) { agentCalls.delete(d.id); clearTimeout(w.t); w.resolve(d); }
+        const c = agentCalls.get(d.id);
+        if (c) { agentCalls.delete(d.id); clearTimeout(c.t); c.resolve(d); }
         return;
       }
-      if (d.sim === 'log') { bus.note('console.error', 'log', String(d.msg || '').slice(0, 200), frameOrigin); return; }
-      bus.note(String(d.op || d.sim || ''), 'drop', 'unknown-frame-message', frameOrigin);
+      if (d.sim === 'log') { bus.note('console.error', 'log', String(d.msg || '').slice(0, 200), owner.w.origin); return; }
+      bus.note(String(d.op || d.sim || ''), 'drop', 'unknown-frame-message', owner.w.origin);
       return;
     }
     if (!d || typeof d !== 'object' || d.sim !== undefined) return;
@@ -261,13 +312,16 @@
   window.simBus = (m) => bus.dispatch(m, location.origin);
   window.simLog = () => bus.log();
   window.simLevel = () => bus.level();
-  window.simReady = () => ready;
-  // สิทธิ์: ปุ่มในแผงควบคุมเท่านั้นที่เปลี่ยนระดับ (การแตะหรือพิมพ์ต้องเปิดจากแผงก่อน)
+  window.simReady = () => { const w = fg(); return !!(w && w.ready); };
+  window.simApps = window.simApps || { list: [], rejected: [] };
+  window.simOpenApps = () => Array.from(apps.keys());
+  // สิทธิ์: ปุ่มในแผงควบคุมเท่านั้นที่เปลี่ยนระดับ
   const LV = { read: document.getElementById('lv-read'), tap: document.getElementById('lv-tap'), type: document.getElementById('lv-type') };
   function paintLevel() { Object.keys(LV).forEach(k => LV[k].setAttribute('aria-pressed', String(bus.level() === k))); }
   Object.keys(LV).forEach(k => LV[k].addEventListener('click', () => {
     bus.setLevel(k);
-    if (frameOrigin && frame.contentWindow) frame.contentWindow.postMessage({ sim: 'cmd', id: 'resume', op: 'resume' }, frameOrigin);
+    const w = fg();
+    if (w) { try { w.frame.contentWindow.postMessage({ sim: 'cmd', id: 'resume', op: 'resume' }, w.origin); } catch (e) { /* ยังไม่พร้อม */ } }
     paintLevel();
   }));
   document.getElementById('kill').addEventListener('click', () => { bus.kill(); paintLevel(); });

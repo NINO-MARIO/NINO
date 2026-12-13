@@ -43,6 +43,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "Flux-Sim P3: บัสควบคุม schema v1: เมทริกซ์สิทธิ์ 100%, origin ถูกทิ้ง, ล็อก, ปุ่มหยุด ≤ 500 ms, เชลล์+แอปจริง (browser)" node tools/test/sim-bus.test.js
   step "Flux-Sim P4: CSP สำเนาทดสอบ, allowlist จากโค้ด, console error = 0 (ปกติ ลดการเคลื่อนไหว ออฟไลน์หลังโหลด ล็อบบี้→แชท)" node tools/test/sim-p4.test.js
   step "Flux-Sim S1: ทะเบียน manifest (ตัวตรวจ 23 กรณีผิด 100%), ปุ่มจาก manifest, แอปใหม่โดยไม่แก้เชลล์" node tools/test/sim-s1.test.js
+  step "Flux-OS S2: เปิด-กลับ 10/10, สถานะคงอยู่หลังสลับ, จำกัด 3 แอป, ปิดแอปไม่มีเฟรมค้าง, หยุดทันที (node)" node tools/test/sim-s2.test.js
   step "คลังความรู้: ตรวจตรรกะ (node)" node tools/test/knowledge-pages.test.js
   step "คลังความรู้: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิก บันทึก เก็บค่า เพดาน 100 (browser)" node tools/test/knowledge-pages-browser.test.js
   step "คลังความรู้ (เฟส B): เครื่องมือ knowledge_read/write เพดาน บล็อกพรอมต์ ผู้เขียนหลังเรียน (node)" node tools/test/knowledge-tools.test.js
