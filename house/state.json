@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T22:46:30.369Z",
+  "generatedAt": "2026-12-13T22:56:23.246Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/browserstack-after-release ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/device-check-runbook ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/browserstack-after-release",
+    "branch": "docs/device-check-runbook",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "b6243e8",
-      "fullSha": "b6243e8f97166f8d448c1630adb236d01bf3c264",
-      "date": "2026-12-13T22:33:51+00:00",
-      "subject": "feat(home): บิลด์จริงประกาศ NINO เป็นหน้าโฮมที่เลือกได้ (H1) (#119)"
+      "sha": "aa3b682",
+      "fullSha": "aa3b6823f231f7a65903c90d624ce7e4d4e74411",
+      "date": "2026-12-13T22:47:26+00:00",
+      "subject": "docs(capabilities): อัปโหลด APK ขึ้น BrowserStack ทุกครั้งหลังรีลีสใหม่ (#120)"
     },
     "recent": [
+      {
+        "sha": "aa3b682",
+        "date": "2026-12-13T22:47:26+00:00",
+        "subject": "docs(capabilities): อัปโหลด APK ขึ้น BrowserStack ทุกครั้งหลังรีลีสใหม่ (#120)"
+      },
       {
         "sha": "b6243e8",
         "date": "2026-12-13T22:33:51+00:00",
@@ -44,18 +49,13 @@
         "sha": "8e0e803",
         "date": "2026-12-13T21:18:02+00:00",
         "subject": "docs: คู่มือสิ่งที่ Claude เชื่อมต่อและทำได้ (#117)"
-      },
-      {
-        "sha": "d832c6d",
-        "date": "2026-12-13T18:22:20+00:00",
-        "subject": "docs: พรอมป์ A6 Launcher หน้าแรกจริง (#115)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 119,
-      "mergedPrs": 116
+      "pullRefs": 120,
+      "mergedPrs": 117
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "b6243e8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49173200509",
-        "createdAt": "2026-12-13T22:33:54Z"
+        "headSha": "aa3b682",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49174625306",
+        "createdAt": "2026-12-13T22:47:29Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "b6243e8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49173200552",
-        "createdAt": "2026-12-13T22:33:54Z"
+        "headSha": "aa3b682",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49174625334",
+        "createdAt": "2026-12-13T22:47:29Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 340706,
+    "tokens": 369963,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T22:46:30.063Z",
+    "at": "2026-12-13T22:56:21.134Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
