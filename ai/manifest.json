@@ -41,8 +41,8 @@
   },
   {
    "path": "app.js",
-   "bytes": 15553,
-   "sha": "195eadc9e4d3856a"
+   "bytes": 15615,
+   "sha": "5df0d3ae5feea938"
   },
   {
    "path": "assetlinks.json",
@@ -147,7 +147,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 43026,
-   "sha": "a441e579f02e5384"
+   "sha": "30aac9c38f262009"
   },
   {
    "path": "house/README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 2836,
-   "sha": "cadbf7b86c1a499a"
+   "bytes": 2947,
+   "sha": "ee5e43e29054e2f0"
   },
   {
    "path": "house/test.js",
@@ -671,8 +671,8 @@
   },
   {
    "path": "local-ai/key.js",
-   "bytes": 4029,
-   "sha": "03789c5956ab8757"
+   "bytes": 2400,
+   "sha": "967517fcfa5182da"
   },
   {
    "path": "local-ai/ui.js",
