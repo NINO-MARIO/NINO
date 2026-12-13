@@ -6,6 +6,17 @@
    - ถ้าตั้ง SIM_H1_SHELL และ SIM_H1_COPY จะทดสอบกับ URL จริงแทน (ใช้หลัง deploy)
    รัน: node tools/test/sim-h1.test.js */
 'use strict';
+async function waitChat(page) {
+  // แอป NINO เริ่มจากล็อบบี้ (วิดีโอ) แล้วพาไปหน้าแชทเอง: รอให้เฟรมถึง chat.html และเอเจนต์พร้อมก่อนส่งคำสั่ง
+  for (let i = 0; i < 160 && !page.frames().some(f => /\/chat\.html/.test(f.url())); i++) await page.waitForTimeout(250);
+  // ยืนยันว่าเอเจนต์ของหน้าแชทตอบจริง: ส่ง read-state จนกว่าจะตอบ (ไม่เชื่อค่าพร้อมที่ค้างจากหน้าก่อน)
+  for (let i = 0; i < 30; i++) {
+    const r = await page.evaluate(() => window.simBus({ v: 1, id: 'wait-' + Math.random().toString(36).slice(2), op: 'read-state', args: { keys: ['nino.local.welcome'] } })).catch(() => null);
+    if (r && r.ok) break;
+    await page.waitForTimeout(500);
+  }
+}
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -80,11 +91,13 @@ function serveDir(dir, cspOf) {
     await page.goto(shellUrl + '?frame=' + encodeURIComponent(copyOrigin), { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#home .app[data-app]', { timeout: 20000 });
     const apps = await page.$$eval('#home .app[data-app]', els => els.map(e => e.dataset.app).sort());
-    check('ปุ่มแอปสามปุ่มปรากฏจากรายการที่ตรวจแล้ว', apps.join(',') === 'chat,lobby,outlaw', apps.join(','));
+    check('ปุ่มแอปสี่ปุ่มปรากฏ (NINO, Outlaw, ตั้งค่า, ร้านแอป)', apps.join(',') === 'nino,outlaw,settings,store', apps.join(','));
 
-    await page.click('#home .app[data-app="chat"]');
+    await page.click('#home .app[data-app="nino"]');
+    await waitChat(page);
     const frameSrc = await page.waitForFunction(() => { const f = document.querySelector('#screen iframe:not([hidden])'); return f && f.src; }, null, { timeout: 15000 }).then(h => h.jsonValue());
-    check('แอปแชทเปิดที่ origin ของสำเนา (ข้ามต้นทาง)', frameSrc.startsWith(copyOrigin + '/chat.html'), frameSrc.slice(0, 80));
+    check('แอป NINO เปิดที่ origin ของสำเนา (ข้ามต้นทาง)', frameSrc.startsWith(copyOrigin + '/index.html'), frameSrc.slice(0, 80));
+    await page.waitForFunction(() => window.simReady && window.simReady(), null, { timeout: 25000 }).catch(() => {});
     const st = await page.evaluate(() => window.simBus({ v: 1, id: 'h1-chat', op: 'read-state', args: { keys: ['nino.local.welcome'] } })).catch(e => ({ ok: false, error: String(e) }));
     check('คอนโทรลอ่านสถานะแอปแชทได้', !!st && st.ok === true, st && (st.ok ? '' : st.error));
 

@@ -7,31 +7,39 @@
 <style>
   :root {
     --bg: #05070d; --panel: #0a1220; --cyan: #3ff3ff; --pink: #ff3fb4;
-    --gold: #ffd23f; --ice: #f5fbff; --line: rgba(63,243,255,.35); --w: 390px;
+    --gold: #ffd23f; --ice: #f5fbff; --line: rgba(63,243,255,.35); --nav: 60px;
   }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #05070d; } }
   :root[data-theme="dark"] { --bg: #05070d; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ice); font-family: "Orbitron", "Sarabun", system-ui, sans-serif; overflow-x: hidden; }
-  body { min-height: 100vh; padding: 16px; }
-  body::before { /* scanline */
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5;
-    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ice); font-family: "Orbitron", "Sarabun", system-ui, sans-serif; overflow: hidden; }
+  [hidden] { display: none !important; }
+  body::before { /* เส้นสแกน */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 7;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
   }
-  body::after { /* vignette */
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 4;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+  body::after { /* ขอบมืด */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 6;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.5) 100%);
   }
-  header { text-align: center; margin: 4px 0 14px; }
-  header h1 { font-size: 14px; letter-spacing: .3em; color: var(--cyan); margin: 0; }
-  header p { font-size: 11px; color: var(--pink); margin: 4px 0 0; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; }
+
+  /* พื้นที่แอปเต็มจอ: ไม่มีกรอบซ้อนที่บีบความสูง มีเพียงแถบนำทางด้านล่าง */
+  #screen {
+    position: fixed; left: 0; right: 0; top: 0; bottom: var(--nav); overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #0b2236 0%, #05070d 70%);
+  }
+  #screen > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #05070d; }
+  .view { position: absolute; inset: 0; overflow-y: auto; padding: 18px 14px 24px; }
+  #settings, #store { z-index: 4; background: rgba(5,7,13,.97); }
+  .msg { position: absolute; left: 14px; right: 14px; top: 14px; z-index: 4; padding: 10px 12px; font-size: 12px; line-height: 1.5; text-align: center; color: var(--gold); border: 1px solid rgba(255,210,63,.4); border-radius: 12px; background: rgba(5,7,13,.8); }
+
   .btn {
-    position: relative; overflow: hidden; cursor: pointer; font: inherit; font-size: 11px; letter-spacing: .08em;
-    color: var(--cyan); background: rgba(63,243,255,.06); border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 12px; min-height: 44px; min-width: 44px;
+    position: relative; overflow: hidden; cursor: pointer; font: inherit; font-size: 12px; letter-spacing: .06em;
+    color: var(--cyan); background: linear-gradient(180deg, rgba(63,243,255,.10), rgba(63,243,255,.03));
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; min-width: 44px;
+    box-shadow: inset 0 0 12px rgba(63,243,255,.08);
   }
-  .btn[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); }
+  .btn[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); box-shadow: 0 0 12px rgba(255,63,180,.35); }
   .btn::before { /* เส้นขาววิ่งซ้ายไปขวาเมื่อกด */
     content: ""; position: absolute; top: 50%; left: -100%; width: 100%; height: 2px;
     background: #fff; opacity: 0; pointer-events: none;
@@ -44,119 +52,77 @@
     .btn.fx, .btn.fx::before, .app.fx, .app.fx::before, .app.fx .ic { animation: none; }
   }
 
-  .stage { display: flex; gap: 18px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
-  .device {
-    width: var(--w); max-width: 100%; height: 760px; border-radius: 34px; padding: 12px;
-    background: #000; border: 2px solid var(--line); box-shadow: 0 0 28px rgba(63,243,255,.18);
-    display: flex; flex-direction: column;
-  }
-  .screen {
-    flex: 1; position: relative; overflow: hidden; border-radius: 24px;
-    background: radial-gradient(circle at 50% 20%, #0b2236 0%, #05070d 70%);
-    display: flex; flex-direction: column;
-  }
-  .screen.kbd { height: 300px; flex: none; }
-  [hidden] { display: none !important; }
-  .screen iframe { flex: 1; width: 100%; border: 0; background: #05070d; min-height: 0; }
-  .recents { position: absolute; inset: 0; z-index: 5; background: rgba(5,7,13,.96); padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-  .recents[hidden] { display: none !important; }
-  .recents .rrow { display: flex; gap: 8px; align-items: center; }
-  .recents .rrow .btn { flex: 1; }
-  .recents .rrow .btn.x { flex: 0 0 44px; }
-  .msg { margin: auto; padding: 12px; font-size: 12px; line-height: 1.5; text-align: center; color: var(--gold); }
-  .statusbar { height: 28px; font-size: 10px; color: var(--ice); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; opacity: .8; }
-  .grid {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px;
-    padding: 18px 12px; justify-items: center;
-  }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; padding-top: 22px; justify-items: center; }
   .app { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px; position: relative; overflow: hidden; border-radius: 16px; padding: 4px 0; }
-  .app .ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(160deg, #0f2a40, #071321); border: 1px solid var(--line); font-size: 24px; color: var(--cyan); }
-  .app.pink .ic { color: var(--pink); border-color: rgba(255,63,180,.45); }
+  .app .ic { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(160deg, #0f2a40, #071321); border: 1px solid var(--line); box-shadow: 0 0 14px rgba(63,243,255,.12); font-size: 24px; color: var(--cyan); }
+  .app.pink .ic { color: var(--pink); border-color: rgba(255,63,180,.45); box-shadow: 0 0 14px rgba(255,63,180,.14); }
   .app .lb { font-size: 10px; letter-spacing: .05em; color: var(--ice); text-align: center; white-space: nowrap; }
   .app:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .app::before { content: ""; position: absolute; top: 50%; left: -100%; width: 100%; height: 2px; background: #fff; opacity: 0; pointer-events: none; }
   .app.fx::before { animation: sweep .55s ease-out; }
   .app.fx .ic { animation: blink .5s steps(2, start) 2; }
-  .navbar { margin-top: auto; height: 44px; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--line); }
-  .navbar .btn { padding: 6px 12px; min-height: 36px; min-width: 44px; font-size: 12px; }
 
-  .panel {
-    width: 300px; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px;
+  /* แถบนำทาง: ≡ ซ้าย (ล่าสุด) · ▢ กลาง (โฮม) · ◁ ขวา (ย้อนกลับ) */
+  .navbar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: var(--nav); z-index: 8;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; padding: 0 12px;
+    border-top: 1px solid var(--line); background: rgba(5,7,13,.94); box-shadow: 0 -6px 18px rgba(63,243,255,.08);
   }
-  .panel h2 { font-size: 11px; letter-spacing: .2em; color: var(--gold); margin: 0; }
-  .panel p { font-size: 11px; margin: 0; color: var(--ice); opacity: .85; line-height: 1.5; }
+  .navbar .btn { justify-self: center; width: 64px; height: 44px; padding: 0; font-size: 18px; }
+
+  .recents { position: absolute; inset: 0; z-index: 5; background: rgba(5,7,13,.96); padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  .recents .rrow { display: flex; gap: 8px; align-items: center; }
+  .recents .rrow .btn { flex: 1; text-align: left; }
+  .recents .rrow .btn.x { flex: 0 0 44px; text-align: center; }
+  .recents > .btn[data-close-all] { margin-top: 6px; }
+  .recents p { color: var(--ice); opacity: .8; font-size: 12px; }
+
+  .sec { font-size: 11px; letter-spacing: .2em; color: var(--gold); margin: 18px 0 8px; }
+  .sec:first-of-type { margin-top: 4px; }
+  .view p { font-size: 12px; line-height: 1.6; margin: 0 0 6px; opacity: .85; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
-
-  /* มือถือแคบ: แผงกลายเป็นชีตด้านล่าง */
-  @media (max-width: 599px) {
-    .panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; border-radius: 18px 18px 0 0; z-index: 6; }
-    .stage { padding-bottom: 240px; }
-  }
-  /* เดสก์ท็อป: แผงอยู่ด้านขวาของเครื่อง */
-  @media (min-width: 900px) {
-    .stage { flex-wrap: nowrap; }
-  }
+  .srow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: rgba(10,18,32,.7); }
+  .srow .btn { min-width: 72px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>FLUX-SIM</h1>
-  <p>เปลือกตัวจำลอง · ไม่มีข้อมูลจริงในหน้านี้</p>
-</header>
 
-<div class="toolbar" role="group" aria-label="ขนาดจอ">
-  <button class="btn" data-w="360" aria-pressed="false">360 px</button>
-  <button class="btn" data-w="390" aria-pressed="true">390 px</button>
-  <button class="btn" data-w="430" aria-pressed="false">430 px</button>
-  <button class="btn" id="kbd" aria-pressed="false">คีย์บอร์ด 300 px</button>
-</div>
-
-<div class="stage">
-  <div class="device" id="device">
-    <div class="screen" id="screen">
-      <div class="statusbar"><span>09:41</span><span>▮▮▮ 87%</span></div>
-      <div class="grid" id="home">
-      </div>
-      <div class="msg" id="msg" role="status" hidden></div>
-      <div class="recents" id="recents" hidden aria-label="แอปที่เปิดอยู่"></div>
-      <div class="navbar">
-        <button class="btn" type="button" aria-label="ย้อนกลับ">◁</button>
-        <button class="btn" type="button" id="home-btn" aria-label="โฮม">○</button>
-        <button class="btn" type="button" id="recents-btn" aria-label="ล่าสุด" aria-expanded="false">▢</button>
-      </div>
-    </div>
-  </div>
-
-  <aside class="panel" id="panel" aria-label="แผงควบคุม">
-    <h2>แผงควบคุม</h2>
-    <p>สิทธิ์ของ AI: อ่านอย่างเดียว (ค่าเริ่มต้น) — คำสั่งผ่านบัส schema v1 และถูกบันทึกล็อก</p>
+<div id="screen">
+  <div class="msg" id="msg" role="status" hidden></div>
+  <div class="view grid" id="home"></div>
+  <section class="view" id="settings" aria-label="ตั้งค่า" hidden>
+    <h2 class="sec">ตั้งค่า</h2>
+    <p>เปลือกตัวจำลอง · ไม่มีข้อมูลจริง ไม่มีคีย์ในหน้านี้</p>
+    <h2 class="sec">สิทธิ์ของ AI</h2>
+    <p>ค่าเริ่มต้นคืออ่านอย่างเดียว คำสั่งทุกคำสั่งผ่านบัส schema v1 และถูกบันทึกล็อก</p>
     <div class="row">
       <button class="btn" type="button" id="lv-read" aria-pressed="true">อ่านอย่างเดียว</button>
       <button class="btn" type="button" id="lv-tap" aria-pressed="false">ให้แตะ</button>
       <button class="btn" type="button" id="lv-type" aria-pressed="false">ให้พิมพ์</button>
     </div>
+    <h2 class="sec">การควบคุม</h2>
     <div class="row">
       <button class="btn" type="button" id="kill">หยุดทันที</button>
+      <button class="btn" type="button" id="close-all">ปิดแอปทั้งหมด</button>
     </div>
-  </aside>
+  </section>
+  <section class="view" id="store" aria-label="ร้านแอป" hidden>
+    <h2 class="sec">ร้านแอป</h2>
+    <p>แสดงเฉพาะแอปในทะเบียนของรีโปที่ผ่านตัวตรวจ การดาวน์โหลดจากอินเทอร์เน็ตยังไม่เปิดในเวอร์ชันนี้</p>
+    <div id="store-list"></div>
+  </section>
+  <div class="recents" id="recents" hidden aria-label="แอปที่เปิดอยู่"></div>
 </div>
+
+<nav class="navbar" aria-label="แถบนำทาง">
+  <button class="btn" type="button" id="recents-btn" aria-label="ล่าสุด" aria-expanded="false">≡</button>
+  <button class="btn" type="button" id="home-btn" aria-label="โฮม">▢</button>
+  <button class="btn" type="button" id="back-btn" aria-label="ย้อนกลับ">◁</button>
+</nav>
 
 <script src="bus.js"></script>
 <script src="manifest.js"></script>
 <script>
-  // เลือกขนาดจอ: ตั้งความกว้างของเครื่องตามปุ่ม
-  const device = document.getElementById('device');
-  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    device.style.setProperty('--w', b.dataset.w + 'px');
-  }));
-  // คีย์บอร์ดจำลอง: ลดความสูงหน้าจอเหลือ 300 px
-  const kbd = document.getElementById('kbd');
-  kbd.addEventListener('click', () => {
-    const on = document.getElementById('screen').classList.toggle('kbd');
-    kbd.setAttribute('aria-pressed', String(on));
-  });
   // ทุกปุ่มมีแอนิเมชันเส้นขาวกวาดและกระพริบเมื่อกด (ปิดด้วยโหมดลดการเคลื่อนไหวใน CSS)
   document.addEventListener('pointerdown', e => {
     const b = e.target.closest('.btn, .app');
@@ -166,6 +132,14 @@
   document.addEventListener('animationend', e => {
     if (e.target.classList) e.target.classList.remove('fx');
   });
+  // มุมมองของเชลล์: หน้าหลัก ตั้งค่า ร้านแอป หรือแอปหนึ่งตัว
+  let shellView = 'home';
+  const settingsEl = document.getElementById('settings');
+  const storeEl = document.getElementById('store');
+  const SHELL_APPS = [
+    { id: 'settings', name: 'ตั้งค่า', glyph: '⚙', accent: 'cyan' },
+    { id: 'store', name: 'ร้านแอป', glyph: '▤', accent: 'pink' }
+  ];
   // ระยะ P2-P3: เปิดแอปในกรอบต่างต้นทาง และบัสควบคุม schema v1 (ดูแผนหัวข้อ 12-13)
   const screenEl = document.getElementById('screen');
   const recentsEl = document.getElementById('recents');
@@ -193,6 +167,16 @@
       b.append(ic, lb);
       home.appendChild(b);
     });
+    SHELL_APPS.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'app shell' + (s.accent === 'pink' ? ' pink' : '');
+      b.dataset.app = s.id;
+      b.type = 'button';
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = s.glyph;
+      const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = s.name;
+      b.append(ic, lb);
+      home.appendChild(b);
+    });
   }
   fetch('apps.json', { cache: 'no-store' }).then(r => r.json()).then(renderApps).catch(() => renderApps([]));
   const agentCalls = new Map();   // id -> {resolve, t}: คำสั่งที่ส่งไปยังตัวแทนในกรอบ
@@ -208,10 +192,20 @@
     return { origin: u.origin };
   }
   function showOnly(id) { apps.forEach((w, k) => { w.frame.hidden = k !== id; }); }
-  function goHome() { current = null; showOnly(null); home.hidden = false; setMsg(''); closeRecents(); }
+  function setView(v) {
+    shellView = v;
+    home.hidden = v !== 'home';
+    if (v !== 'app') showOnly(null);
+  }
+  // ตั้งค่าและร้านแอปเป็นแผ่นซ้อนบนสุด: ไม่ปิดแอปที่เปิดอยู่ ปิดแล้วกลับไปที่เดิม
+  let overlay = null;
+  function openOverlay(v) { closeRecents(); setMsg(''); if (v === 'store') renderStore(); overlay = v; settingsEl.hidden = v !== 'settings'; storeEl.hidden = v !== 'store'; }
+  function closeOverlay() { overlay = null; settingsEl.hidden = true; storeEl.hidden = true; }
+  function goHome() { closeOverlay(); current = null; setView('home'); setMsg(''); closeRecents(); }
+  function openShell(v) { openOverlay(v); }
   function openApp(name) {
     const b = frameBase();
-    if (b.error) { current = null; showOnly(null); home.hidden = true; setMsg(b.error); return; }
+    if (b.error) { current = null; setView('app'); setMsg(b.error); return; }
     if (!apps.has(name)) {
       if (apps.size >= MAX_OPEN) { setMsg('เปิดได้ไม่เกิน ' + MAX_OPEN + ' แอป ปิดแอปก่อน'); return; }
       const f = document.createElement('iframe');
@@ -225,8 +219,9 @@
       apps.set(name, { frame: f, origin: b.origin, ready: false });
     }
     current = name;
+    closeOverlay();
+    setView('app');
     showOnly(name);
-    home.hidden = true;
     setMsg('');
     closeRecents();
   }
@@ -253,10 +248,35 @@
       x.addEventListener('click', () => closeApp(k));
       row.append(sw, x); recentsEl.appendChild(row);
     });
+    const foot = document.createElement('div'); foot.className = 'rrow';
+    [['settings', 'ตั้งค่า'], ['store', 'ร้านแอป']].forEach(([v, t]) => {
+      const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.shell = v; b.textContent = t; foot.appendChild(b);
+    });
+    const all = document.createElement('button'); all.className = 'btn'; all.type = 'button'; all.setAttribute('data-close-all', '1'); all.textContent = 'ปิดทั้งหมด';
+    foot.appendChild(all); recentsEl.appendChild(foot);
+  }
+  recentsEl.addEventListener('click', e => {
+    const c = e.target.closest && e.target.closest('[data-close-all]');
+    if (c) { Array.from(apps.keys()).forEach(closeApp); goHome(); return; }
+    const sh = e.target.closest && e.target.closest('[data-shell]');
+    if (sh) openShell(sh.dataset.shell);
+  });
+  function renderStore() {
+    const list = document.getElementById('store-list');
+    list.textContent = '';
+    const ids = Object.keys(MANIFEST);
+    if (!ids.length) { const p = document.createElement('p'); p.textContent = 'ยังไม่มีแอปในทะเบียนที่ผ่านตัวตรวจ'; list.appendChild(p); return; }
+    ids.forEach(id => {
+      const row = document.createElement('div'); row.className = 'srow';
+      const nm = document.createElement('span'); nm.textContent = MANIFEST[id].name;
+      const go = document.createElement('button'); go.className = 'btn'; go.type = 'button'; go.dataset.storeOpen = id; go.textContent = 'เปิด';
+      go.addEventListener('click', () => openApp(id));
+      row.append(nm, go); list.appendChild(row);
+    });
   }
   function openRecents() { renderRecents(); recentsEl.hidden = false; document.getElementById('recents-btn').setAttribute('aria-expanded', 'true'); }
   function closeRecents() { recentsEl.hidden = true; document.getElementById('recents-btn').setAttribute('aria-expanded', 'false'); }
-  home.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.app[data-app]'); if (a) openApp(a.dataset.app); });
+  home.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.app[data-app]'); if (!a) return; if (a.classList.contains('shell')) openShell(a.dataset.app); else openApp(a.dataset.app); });
   document.getElementById('home-btn').addEventListener('click', goHome);
   document.getElementById('recents-btn').addEventListener('click', () => { recentsEl.hidden ? openRecents() : closeRecents(); });
   // ส่งคำสั่งที่ตัดสินสิทธิ์แล้วไปยังแอปที่อยู่หน้าจอ และรอคำตอบที่มี id เดียวกัน
@@ -342,7 +362,7 @@
   window.simReady = () => { const w = fg(); return !!(w && w.ready); };
   window.simApps = window.simApps || { list: [], rejected: [] };
   window.simOpenApps = () => Array.from(apps.keys());
-  // สิทธิ์: ปุ่มในแผงควบคุมเท่านั้นที่เปลี่ยนระดับ
+  // สิทธิ์: ปุ่มในหน้าตั้งค่าเท่านั้นที่เปลี่ยนระดับ
   const LV = { read: document.getElementById('lv-read'), tap: document.getElementById('lv-tap'), type: document.getElementById('lv-type') };
   function paintLevel() { Object.keys(LV).forEach(k => LV[k].setAttribute('aria-pressed', String(bus.level() === k))); }
   Object.keys(LV).forEach(k => LV[k].addEventListener('click', () => {
@@ -352,6 +372,14 @@
     paintLevel();
   }));
   document.getElementById('kill').addEventListener('click', () => { bus.kill(); paintLevel(); });
+  document.getElementById('close-all').addEventListener('click', () => { Array.from(apps.keys()).forEach(closeApp); goHome(); });
+  // ปุ่มย้อนกลับ: ปิดรายการล่าสุดก่อน แล้วกลับหน้าหลักจากทุกหน้าที่ไม่ใช่หน้าหลัก (ไม่ค้างและไม่ย้อนไม่ได้)
+  document.getElementById('back-btn').addEventListener('click', () => {
+    if (!recentsEl.hidden) { closeRecents(); return; }
+    if (overlay) { closeOverlay(); return; }
+    if (shellView !== 'home') goHome();
+  });
+  setView('home');
   paintLevel();
 </script>
 </body>

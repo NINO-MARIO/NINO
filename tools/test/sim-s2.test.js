@@ -29,8 +29,8 @@ function loadPlaywright() {
   const appB = `http://127.0.0.1:${await listen(appSrv)}`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flux-s2-'));
   // แอปทดสอบ: ทั้งหมดเป็นหน้าแชท (ไม่มีวิดีโอเปิดและไม่พาไปหน้าอื่น) เพื่อให้สถานะวัดได้
-  const chatM = JSON.parse(fs.readFileSync(path.join(APPS, 'chat.json'), 'utf8'));
-  const mk = (id) => Object.assign({}, chatM, { id, name: 'Chat ' + id.toUpperCase() });
+  const chatM = JSON.parse(fs.readFileSync(path.join(APPS, 'nino.json'), 'utf8'));
+  const mk = (id) => Object.assign({}, chatM, { id, name: 'Chat ' + id.toUpperCase(), path: 'chat.html' });
   ['chat', 'd1', 'd2', 'd3'].forEach(id => fs.writeFileSync(path.join(tmp, id + '.json'), JSON.stringify(mk(id), null, 2)));
   const shellSrv = serve(false, { appsDir: tmp });
   const shell = `http://127.0.0.1:${await listen(shellSrv)}`;
@@ -90,8 +90,8 @@ function loadPlaywright() {
     check('ปิดแอป d1 แล้วไม่มีเฟรมค้าง', !afterClose.frames.includes('frame-d1') && !afterClose.open.includes('d1'), afterClose.frames.join(','));
 
     // 5) ปุ่มหยุดทันทียังทำงานกับแอปที่เปิดอยู่
-    await page.click('#lv-tap');
-    await page.click('#kill');
+    await page.click('[data-shell="settings"]'); await page.click('#lv-tap');
+    await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#kill');
     const lvl = await page.evaluate(() => window.simLevel());
     check('ปุ่มหยุดทันทียังทำงานหลังมีหลายเฟรม', lvl === 'none', 'ระดับ=' + lvl);
 

@@ -66,7 +66,7 @@ function loadPlaywright() {
     try {
       await page.goto(`${shellA}/tools/sim/index.html?frame=${encodeURIComponent(appB)}`, { waitUntil: 'load' });
       if (o.lobby) {
-        await page.click('[data-app="lobby"]');
+        await page.click('[data-app="nino"]');
         const end = Date.now() + 30000;
         let fr = null;
         while (!fr && Date.now() < end) { fr = page.frames().find(f => f !== page.mainFrame() && f.url().startsWith(appB)) || null; if (!fr) await sleep(150); }
@@ -74,15 +74,15 @@ function loadPlaywright() {
         await fr.click('#nl-enter');
         await fr.waitForURL(/chat\.html\?reveal=1/, { timeout: 45000 });
       } else {
-        await page.click('[data-app="chat"]');
+        await page.click('[data-app="nino"]');
         await page.waitForFunction(() => window.simReady && window.simReady(), null, { timeout: 30000 });
-        await page.click('#lv-tap');
+        await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#lv-tap');
         await page.evaluate(() => window.simBus({ v: 1, id: 'p4-s', op: 'state', args: {} }));
         await page.evaluate(() => window.simBus({ v: 1, id: 'p4-t', op: 'tap', args: { selector: 'body' } }));
         if (o.reduce) {
           const anim = await page.evaluate(() => { const b = document.getElementById('lv-tap'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return getComputedStyle(b).animationName; });
           if (anim !== 'none') { ok = false; detail += ' animation=' + anim; }
-          const appAnim = await page.evaluate(() => { const b = document.querySelector('[data-app="chat"]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return getComputedStyle(b).animationName; });
+          const appAnim = await page.evaluate(() => { const b = document.querySelector('[data-app="nino"]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return getComputedStyle(b).animationName; });
           if (appAnim !== 'none') { ok = false; detail += ' app-animation=' + appAnim; }
         }
       }
@@ -93,10 +93,10 @@ function loadPlaywright() {
         await fr.waitForLoadState('load', { timeout: 30000 });
         await fr.waitForLoadState('networkidle', { timeout: 30000 });
         await ctx.setOffline(true);
-        await page.click('#lv-type');
+        await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#lv-type');
         await page.evaluate(() => window.simBus({ v: 1, id: 'p4-o1', op: 'state', args: {} }));
         await page.evaluate(() => window.simBus({ v: 1, id: 'p4-o2', op: 'kill', args: {} }));
-        await page.click('#lv-read');
+        await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#lv-read');
       }
       await sleep(1200);
     } catch (e) {

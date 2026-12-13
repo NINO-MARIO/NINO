@@ -43,7 +43,7 @@ function serve(isApp, opts) {
       if (!isApp) headers['Content-Security-Policy'] = CSP_SHELL;
       else if (url.searchParams.get('sim') === '1') headers['Content-Security-Policy'] = CSP_APP;
     }
-    if (isApp && ext === '.html' && url.searchParams.get('sim') === '1') {
+    if (isApp && ext === '.html') {
       const tags = '<script src="/tools/test/native-mock.js"></script><script src="/tools/sim/sim-agent.js"></script>';
       res.writeHead(200, headers);
       return res.end(fs.readFileSync(f, 'utf8').replace(/<head[^>]*>/i, m => m + tags));

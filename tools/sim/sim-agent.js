@@ -14,8 +14,9 @@
   var killed = false;
   var bridgePending = Object.create(null);
   var seq = 0;
+  // origin ของเชลล์ (ผู้เรียก) ต้องอ่านจาก ancestorOrigins: referrer ของหน้าหลังพาไปหน้าอื่น (เช่น ล็อบบี้ไปแชท) จะเป็นของแอป
   var parentOrigin = '*';
-  try { if (document.referrer) { var o = new URL(document.referrer).origin; if (o && o !== 'null') parentOrigin = o; } } catch (e) { parentOrigin = '*'; }
+  try { var anc = window.location.ancestorOrigins; if (anc && anc.length && anc[0] && anc[0] !== 'null') parentOrigin = anc[0]; } catch (e) { parentOrigin = '*'; }
 
   function reply(src, origin, body) {
     try { src.postMessage(Object.assign({ sim: 'reply' }, body), origin); } catch (e) { /* เชลล์ปิดไปแล้ว */ }
@@ -152,4 +153,5 @@
 
   // บอกเชลล์ว่าพร้อม (ไม่มีข้อมูลในข้อความ)
   try { window.parent.postMessage({ sim: 'ready', v: 1 }, parentOrigin); } catch (e) { /* ไม่มีเชลล์ */ }
+  // พร้อมอีกครั้งเมื่อโหลดหน้าเสร็จ: เชลล์ตั้งค่าว่ายังไม่พร้อมทุกครั้งที่เฟรมเปลี่ยนหน้า
 }());
