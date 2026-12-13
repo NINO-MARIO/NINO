@@ -27,8 +27,8 @@ android {
         // false ในแอปจริง; build type "sim" ตั้งเป็น true (Flux-Sim: ปิด OTA เพื่อให้ผลทดสอบซ้ำได้)
         buildConfigField("boolean", "SIM", "false")
         manifestPlaceholders["launcherCategory"] = "android.intent.category.LAUNCHER"
-        // หมวดหน้าแรก: บิลด์จริงใช้ DEFAULT (ไม่ตั้งเป็นหน้าแรกของเครื่อง) บิลด์ sim ใช้ HOME
-        manifestPlaceholders["homeCategory"] = "android.intent.category.DEFAULT"
+        // หมวดหน้าแรก: ประกาศ HOME เพื่อให้ NINO ปรากฏเป็นตัวเลือกหน้าแรก (ผู้ใช้เลือกเองบนเครื่อง ไม่ตั้งอัตโนมัติ)
+        manifestPlaceholders["homeCategory"] = "android.intent.category.HOME"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
