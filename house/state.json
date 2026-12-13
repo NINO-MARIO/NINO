@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:21:01.289Z",
+  "generatedAt": "2026-12-13T21:41:43.162Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,26 +9,31 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/sim-a6-home มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา fix/sim-shell-console-filter ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/sim-a6-home",
+    "branch": "fix/sim-shell-console-filter",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "02b146a",
-      "fullSha": "02b146aa94021ac4420e16f2ab52bdb04a8923ff",
-      "date": "2026-12-13T20:45:59+00:00",
-      "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน"
+      "sha": "fa10af4",
+      "fullSha": "fa10af43c0355e4c3606327282e9236ebfb8024b",
+      "date": "2026-12-13T21:41:19+00:00",
+      "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน (#116)"
     },
     "recent": [
       {
-        "sha": "02b146a",
-        "date": "2026-12-13T20:45:59+00:00",
-        "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน"
+        "sha": "fa10af4",
+        "date": "2026-12-13T21:41:19+00:00",
+        "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน (#116)"
+      },
+      {
+        "sha": "8e0e803",
+        "date": "2026-12-13T21:18:02+00:00",
+        "subject": "docs: คู่มือสิ่งที่ Claude เชื่อมต่อและทำได้ (#117)"
       },
       {
         "sha": "d832c6d",
@@ -44,18 +49,13 @@
         "sha": "ed106ce",
         "date": "2026-12-13T17:36:02+00:00",
         "subject": "docs: พรอมป์ A5-BrowserStack ทดสอบ APK บนมือถือจริงใน CI (#113)"
-      },
-      {
-        "sha": "aa7ce5d",
-        "date": "2026-12-13T17:03:18+00:00",
-        "subject": "docs: อัปเดตสถานะ A5 และผลรัน emulator หลังลบหน้าเริ่มต้น (#112)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
+      "branchOnRemote": false,
       "pullRefs": 117,
-      "mergedPrs": 112
+      "mergedPrs": 114
     }
   },
   "gh": {
@@ -64,42 +64,34 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 116,
-        "title": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน",
-        "createdAt": "2026-12-13T21:05:51Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/116",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "fa10af4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614404",
+        "createdAt": "2026-12-13T21:41:22Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "fa10af4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614564",
+        "createdAt": "2026-12-13T21:41:22Z"
+      },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "8e0e803",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49165123491",
-        "createdAt": "2026-12-13T21:18:05Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "8e0e803",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49165123495",
-        "createdAt": "2026-12-13T21:18:05Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "workflow_dispatch",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "60d4bdd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49135638529",
-        "createdAt": "2026-12-13T16:41:21Z"
+        "headSha": "fa10af4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614413",
+        "createdAt": "2026-12-13T21:41:22Z"
       }
     ]
   },
@@ -108,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 204537,
+    "tokens": 223619,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T21:21:01.095Z",
+    "at": "2026-12-13T21:41:43.026Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
