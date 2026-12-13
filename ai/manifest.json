@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3375,
-   "sha": "3672e5be0f5b4be1"
+   "bytes": 3304,
+   "sha": "bc785cc00438748d"
   },
   {
    "path": "house/test.js",
@@ -1236,8 +1236,8 @@
   },
   {
    "path": "plans/FLUXSIM-PLAN.md",
-   "bytes": 78199,
-   "sha": "70ea5cd94b1120c0"
+   "bytes": 78700,
+   "sha": "b3a377d232a7c7c7"
   },
   {
    "path": "research/llm/README.md",

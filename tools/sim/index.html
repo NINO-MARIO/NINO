@@ -169,6 +169,7 @@
   // ระยะ P2-P3: เปิดแอปในกรอบต่างต้นทาง และบัสควบคุม schema v1 (ดูแผนหัวข้อ 12-13)
   const screenEl = document.getElementById('screen');
   const recentsEl = document.getElementById('recents');
+  const MANIFEST = {};      // id -> manifest ที่ผ่านตัวตรวจ (ใช้ตรวจ relay)
   const apps = new Map();   // id -> {frame, origin, ready}: แอปที่เปิดอยู่ เฟรมแยกต่อแอปและถูกซ่อนแทนการทำลาย (สถานะคงอยู่)
   const MAX_OPEN = 3;
   let current = null;       // id ของแอปที่อยู่หน้าจอ
@@ -182,6 +183,7 @@
     window.simApps = { list: r.ok.map(m => m.id), rejected: r.rejected };
     r.ok.forEach(m => {
       PAGES[m.id] = m.path;
+      MANIFEST[m.id] = m;
       const b = document.createElement('button');
       b.className = 'app' + (m.accent === 'pink' ? ' pink' : '');
       b.dataset.app = m.id;
@@ -279,6 +281,7 @@
       state: m => toAgent(m), native: m => toAgent(m), 'read-state': m => toAgent(m),
       tap: m => toAgent(m), type: m => toAgent(m), back: m => toAgent(m),
       home: async () => { goHome(); return { home: true }; },
+      relay: async () => { throw new Error('relay-from-app-only'); },   // S3: คอนโทรลเลอร์ส่ง relay เองไม่ได้
       screenshot: async () => ({ delegated: 'playwright' })   // Playwright เป็นผู้ถ่าย
     },
     onKill: () => {
@@ -288,6 +291,29 @@
     }
   });
   // ข้อความจากกรอบ: ต้องมาจาก origin และ source ของกรอบที่เปิดอยู่ในรายการเท่านั้น
+  // S3: ส่งต่อข้อความระหว่างแอปผ่านเชลล์ ตรวจผู้ส่ง ผู้รับ ขนาด ความลับ และบันทึกล็อกทุกครั้ง (ไม่บันทึกเนื้อหา)
+  function handleRelay(fromId, d, e) {
+    const reply = (ok, error) => { try { e.source.postMessage(error ? { sim: 'reply', id: d.id, ok: false, error } : { sim: 'reply', id: d.id, ok: true }, e.origin); } catch (x) { /* ผู้ส่งปิดไปแล้ว */ } };
+    const a = (d.args && typeof d.args === 'object') ? d.args : {};
+    const label = fromId + '->' + String(a.to) + ':' + String(a.op);
+    const fail = (reason) => { bus.note('relay', 'deny', label + ' ' + reason, e.origin); reply(false, reason); };
+    const from = MANIFEST[fromId];
+    if (!from || (from.ops || []).indexOf('relay') < 0) return fail('not-declared');
+    if (a.to === fromId) return fail('self');
+    const target = apps.get(a.to);
+    if (!target) return fail('target-closed');
+    const tm = MANIFEST[a.to];
+    if (!tm || (tm.accepts || []).indexOf(a.op) < 0) return fail('not-accepted');
+    const payload = a.payload === undefined ? null : a.payload;
+    let text;
+    try { text = JSON.stringify(payload); } catch (x) { return fail('bad-payload'); }
+    if (text === undefined) return fail('bad-payload');
+    if (text.length > 4096) return fail('too-large');
+    if (window.SimBus.isSensitive(text)) return fail('sensitive');
+    try { target.frame.contentWindow.postMessage({ sim: 'relay', from: fromId, op: a.op, payload }, target.origin); } catch (x) { return fail('deliver-failed'); }
+    bus.note('relay', 'allow', label, target.origin);
+    reply(true);
+  }
   // ข้อความจากคอนโทรลเลอร์: ต้องมาจาก origin ของเชลล์ ที่อื่นถูกทิ้งและถูกบันทึก
   window.addEventListener('message', e => {
     const d = e.data;
@@ -302,6 +328,7 @@
         return;
       }
       if (d.sim === 'log') { bus.note('console.error', 'log', String(d.msg || '').slice(0, 200), owner.w.origin); return; }
+      if (d.op === 'relay' && d.v === 1) { handleRelay(owner.k, d, e); return; }
       bus.note(String(d.op || d.sim || ''), 'drop', 'unknown-frame-message', owner.w.origin);
       return;
     }
