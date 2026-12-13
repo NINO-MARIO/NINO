@@ -112,8 +112,6 @@
     <div class="screen" id="screen">
       <div class="statusbar"><span>09:41</span><span>▮▮▮ 87%</span></div>
       <div class="grid" id="home">
-        <button class="app" data-app="lobby" type="button"><span class="ic">◈</span><span class="lb">NINO Lobby</span></button>
-        <button class="app pink" data-app="chat" type="button"><span class="ic">◉</span><span class="lb">NINO Chat</span></button>
       </div>
       <div class="msg" id="msg" role="status" hidden></div>
       <iframe id="frame" title="แอป NINO" sandbox="allow-scripts allow-same-origin allow-forms" allow="autoplay" hidden></iframe>
@@ -140,6 +138,7 @@
 </div>
 
 <script src="bus.js"></script>
+<script src="manifest.js"></script>
 <script>
   // เลือกขนาดจอ: ตั้งความกว้างของเครื่องตามปุ่ม
   const device = document.getElementById('device');
@@ -166,7 +165,24 @@
   const frame = document.getElementById('frame');
   const msg = document.getElementById('msg');
   const home = document.getElementById('home');
-  const PAGES = { lobby: 'index.html', chat: 'chat.html' };
+  const PAGES = {};   // id -> path ของแอป จาก manifest เท่านั้น
+  // สร้างปุ่มแอปจาก manifest ที่ผ่านตัวตรวจ ที่ถูกปฏิเสธจะไม่มีปุ่มและบันทึกไว้ใน simApps.rejected
+  function renderApps(list) {
+    const r = window.SimManifest.validateList(list);
+    window.simApps = { list: r.ok.map(m => m.id), rejected: r.rejected };
+    r.ok.forEach(m => {
+      PAGES[m.id] = m.path;
+      const b = document.createElement('button');
+      b.className = 'app' + (m.accent === 'pink' ? ' pink' : '');
+      b.dataset.app = m.id;
+      b.type = 'button';
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = window.SimManifest.glyph(m.icon);
+      const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = m.name;
+      b.append(ic, lb);
+      home.appendChild(b);
+    });
+  }
+  fetch('apps.json', { cache: 'no-store' }).then(r => r.json()).then(renderApps).catch(() => renderApps([]));
   let frameOrigin = null, ready = false;
   const agentCalls = new Map();   // id -> {resolve, t}: คำสั่งที่ส่งไปยังตัวแทนในกรอบ
   const strip = d => { const { sim, ...rest } = d; return rest; };
@@ -192,7 +208,7 @@
     frame.hidden = false;
     frame.src = frameOrigin + '/' + PAGES[name] + '?sim=1';
   }
-  document.querySelectorAll('.app[data-app]').forEach(a => a.addEventListener('click', () => openApp(a.dataset.app)));
+  home.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.app[data-app]'); if (a) openApp(a.dataset.app); });
   document.getElementById('home-btn').addEventListener('click', goHome);
   // ส่งคำสั่งที่ตัดสินสิทธิ์แล้วไปยังตัวแทนในกรอบ และรอคำตอบที่มี id เดียวกัน
   function toAgent(m) {

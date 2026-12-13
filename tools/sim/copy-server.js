@@ -16,10 +16,24 @@ const ALLOW_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstat
 const CSP_SHELL = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'";
 const CSP_APP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; frame-ancestors http://127.0.0.1:*; object-src 'none'; base-uri 'self'";
 
-function serve(isApp) {
+function appsList(dir) {
+  const list = [];
+  if (fs.existsSync(dir)) fs.readdirSync(dir).filter(n => n.endsWith('.json')).sort().forEach(n => {
+    try { list.push(JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'))); } catch (e) { /* ข้าม */ }
+  });
+  return list;
+}
+
+function serve(isApp, opts) {
+  const appsDir = (opts && opts.appsDir) || path.join(ROOT, 'tools', 'sim', 'apps');
   return http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     const u = decodeURIComponent(url.pathname);
+    if (u === '/tools/sim/apps.json') {
+      // รายการ manifest ดิบ (ตัวตรวจอยู่ฝั่งเชลล์) ไฟล์ JSON ที่อ่านไม่ได้จะถูกข้าม
+      res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify(appsList(appsDir)));
+    }
     if (isApp && u === '/build-info.json') { res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ commit: 'sim', run: 0, version: 'sim' })); }
     const f = path.join(ROOT, u === '/' ? 'index.html' : u);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
@@ -40,4 +54,4 @@ function serve(isApp) {
 }
 
 
-module.exports = { serve, ROOT, ALLOW_HOSTS, CSP_SHELL, CSP_APP };
+module.exports = { serve, appsList, ROOT, ALLOW_HOSTS, CSP_SHELL, CSP_APP };

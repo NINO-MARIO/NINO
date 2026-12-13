@@ -19,6 +19,7 @@ async function run() {
   const { chromium } = loadPlaywright();
   const server = http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
+    if (decodeURIComponent(new URL(req.url, 'http://x').pathname) === '/tools/sim/apps.json') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(require('../sim/copy-server.js').appsList(require('path').join(__dirname, '..', 'sim', 'apps')))); }
     const f = path.join(ROOT, u);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
@@ -36,6 +37,7 @@ async function run() {
       const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
       const page = await ctx.newPage();
       await page.goto(base);
+      await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
       await page.click(`[data-w="${w}"]`);
       const m = await page.evaluate(() => {
         const screen = document.getElementById('screen').getBoundingClientRect();
@@ -53,6 +55,7 @@ async function run() {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
       const page = await ctx.newPage();
       await page.goto(base);
+      await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
       await page.click('#kbd');
       const m = await page.evaluate(() => {
         const screen = document.getElementById('screen').getBoundingClientRect();
@@ -70,6 +73,7 @@ async function run() {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
       const page = await ctx.newPage();
       await page.goto(base);
+      await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
       const m = await page.evaluate(() => {
         const p = document.getElementById('panel').getBoundingClientRect();
         return { bottomSheet: Math.abs(p.bottom - window.innerHeight) < 1 && p.width >= window.innerWidth - 1 };
@@ -81,6 +85,7 @@ async function run() {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(base);
+      await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
       const m = await page.evaluate(() => {
         const p = document.getElementById('panel').getBoundingClientRect();
         const d = document.getElementById('device').getBoundingClientRect();
@@ -96,6 +101,7 @@ async function run() {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
       const page = await ctx.newPage();
       await page.goto(base);
+      await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
       const fx = await page.evaluate(() => {
         const b = document.querySelector('[data-app="lobby"]');
         b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -108,6 +114,7 @@ async function run() {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       await page.goto(base);
+      await page.waitForSelector('#home .app[data-app]', { timeout: 15000 });
       const anim = await page.evaluate(() => {
         const b = document.querySelector('.navbar .btn');
         b.classList.add('fx');
