@@ -46,7 +46,7 @@ async function run() {
         return { noHScroll: document.documentElement.scrollWidth <= window.innerWidth + 1, inside, count: apps.length };
       });
       check(`${w} px: ไม่มีการเลื่อนแนวนอน`, m.noHScroll);
-      check(`${w} px: ไอคอนทั้งหมดอยู่ในหน้าจอ (${m.count} ไอคอน)`, m.inside && m.count === 2);
+      check(`${w} px: ไอคอนทั้งหมดอยู่ในหน้าจอ (${m.count} ไอคอน)`, m.inside && m.count === 3);
       await ctx.close();
     }
 

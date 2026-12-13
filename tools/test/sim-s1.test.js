@@ -81,7 +81,7 @@ check('id ซ้ำตัวหลังถูกปฏิเสธ', dupRes.ok.
     await page2.goto(`${realShell}/tools/sim/index.html?frame=${encodeURIComponent(appB)}`, { waitUntil: 'load' });
     await page2.waitForFunction(() => document.querySelectorAll('#home .app[data-app]').length >= 2, null, { timeout: 15000 }).catch(() => {});
     const real = await page2.evaluate(() => ({ ids: [...document.querySelectorAll('#home .app[data-app]')].map(b => b.dataset.app), rej: window.simApps ? window.simApps.rejected.length : -1 }));
-    check('เชลล์สร้างปุ่มจาก manifest จริง 2 แอป (lobby, chat)', real.ids.slice().sort().join(',') === 'chat,lobby' && real.rej === 0, JSON.stringify(real));
+    check('เชลล์สร้างปุ่มจาก manifest จริง 3 แอป (lobby, chat, outlaw)', real.ids.slice().sort().join(',') === 'chat,lobby,outlaw' && real.rej === 0, JSON.stringify(real));
     check('โฟลเดอร์แอปจริง: console error = 0 และ pageerror = 0', errors2.length === 0, errors2.slice(0, 2).join(' | '));
     await ctx2.close();
     realSrv.close();
