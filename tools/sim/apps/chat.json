@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "id": "chat",
+  "name": "NINO Chat",
+  "path": "chat.html",
+  "icon": "chat",
+  "accent": "pink",
+  "ops": ["state", "native", "read-state", "tap", "type", "back", "home", "screenshot", "kill"],
+  "offline": true
+}

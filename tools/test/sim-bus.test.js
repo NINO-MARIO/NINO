@@ -30,6 +30,7 @@ async function browserTests() {
   const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp4': 'video/mp4' };
   const serve = (inject) => http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (decodeURIComponent(new URL(req.url, 'http://x').pathname) === '/tools/sim/apps.json') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(require('../sim/copy-server.js').appsList(require('path').join(__dirname, '..', 'sim', 'apps')))); }
     const f = path.join(ROOT, decodeURIComponent(url.pathname) === '/' ? 'index.html' : decodeURIComponent(url.pathname));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
     const ext = path.extname(f);

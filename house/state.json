@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T04:09:02.002Z",
+  "generatedAt": "2026-12-13T04:45:49.387Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/flux-os-s1-prompt ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/flux-os-s1 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/flux-os-s1-prompt",
+    "branch": "feat/flux-os-s1",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "86747cf",
-      "fullSha": "86747cf915a8514efeb20db0b334dc3ab963eb61",
-      "date": "2026-12-13T04:07:34+00:00",
-      "subject": "feat(sim): Flux-Sim P4 ความปลอดภัย ดีไซน์ และ CI (#98)"
+      "sha": "fdc1f1a",
+      "fullSha": "fdc1f1a25333ddb4bb7680f94914c8a4033e5b6b",
+      "date": "2026-12-13T04:27:32+00:00",
+      "subject": "docs(sim): พรอมป์ S1 ทะเบียนและตัวเรียก (#99)"
     },
     "recent": [
+      {
+        "sha": "fdc1f1a",
+        "date": "2026-12-13T04:27:32+00:00",
+        "subject": "docs(sim): พรอมป์ S1 ทะเบียนและตัวเรียก (#99)"
+      },
       {
         "sha": "86747cf",
         "date": "2026-12-13T04:07:34+00:00",
@@ -44,18 +49,13 @@
         "sha": "3a899be",
         "date": "2026-12-13T00:18:42+00:00",
         "subject": "feat(flux-sim): P2 NINO ในกรอบต่างต้นทาง (#95)"
-      },
-      {
-        "sha": "05b1ebd",
-        "date": "2026-12-12T23:26:36+00:00",
-        "subject": "feat(flux-sim): P1 เปลือกตัวจำลองและหน้าโฮม (#94)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 98,
-      "mergedPrs": 95
+      "pullRefs": 99,
+      "mergedPrs": 96
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "86747cf",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49065015037",
-        "createdAt": "2026-12-13T04:07:37Z"
+        "headSha": "fdc1f1a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49066691048",
+        "createdAt": "2026-12-13T04:27:35Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "86747cf",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49065015158",
-        "createdAt": "2026-12-13T04:07:37Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "fdc1f1a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49066691042",
+        "createdAt": "2026-12-13T04:27:35Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 224790,
+    "tokens": 268033,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T04:09:01.773Z",
+    "at": "2026-12-13T04:45:49.245Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
