@@ -115,6 +115,11 @@ function loadPlaywright() {
         }
       }
       if (o.offline) {
+        // ออฟไลน์หลังโหลดจริง: รอให้เฟรมแอปโหลดเสร็จ (load + networkidle) ก่อนตัดเน็ต
+        const fr = page.frames().find(f => f !== page.mainFrame() && f.url().includes('chat.html'));
+        if (!fr) throw new Error('ไม่พบเฟรมแชทก่อนตัดเน็ต');
+        await fr.waitForLoadState('load', { timeout: 30000 });
+        await fr.waitForLoadState('networkidle', { timeout: 30000 });
         await ctx.setOffline(true);
         await page.click('#lv-type');
         await page.evaluate(() => window.simBus({ v: 1, id: 'p4-o1', op: 'state', args: {} }));
