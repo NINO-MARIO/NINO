@@ -3,6 +3,17 @@
    ส่วนที่ 2 (เบราว์เซอร์): เชลล์ + แอปในกรอบ + ตัวแทนจริง ผ่านบัสจริง
    รัน: node tools/test/sim-bus.test.js */
 'use strict';
+async function waitChat(page) {
+  // แอป NINO เริ่มจากล็อบบี้ (วิดีโอ) แล้วพาไปหน้าแชทเอง: รอให้เฟรมถึง chat.html และเอเจนต์พร้อมก่อนส่งคำสั่ง
+  for (let i = 0; i < 160 && !page.frames().some(f => /\/chat\.html/.test(f.url())); i++) await page.waitForTimeout(250);
+  // ยืนยันว่าเอเจนต์ของหน้าแชทตอบจริง: ส่ง read-state จนกว่าจะตอบ (ไม่เชื่อค่าพร้อมที่ค้างจากหน้าก่อน)
+  for (let i = 0; i < 30; i++) {
+    const r = await page.evaluate(() => window.simBus({ v: 1, id: 'wait-' + Math.random().toString(36).slice(2), op: 'read-state', args: { keys: ['nino.local.welcome'] } })).catch(() => null);
+    if (r && r.ok) break;
+    await page.waitForTimeout(500);
+  }
+}
+
 const assert = require('assert');
 const { RANK, OPS, decide, isSensitive, createBus, LOG_MAX } = require('../sim/bus.js');
 const path = require('path');
@@ -34,7 +45,7 @@ async function browserTests() {
     const f = path.join(ROOT, decodeURIComponent(url.pathname) === '/' ? 'index.html' : decodeURIComponent(url.pathname));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
     const ext = path.extname(f);
-    if (inject && ext === '.html' && url.searchParams.get('sim') === '1') {
+    if (inject && ext === '.html') {
       const tags = '<script src="/tools/test/native-mock.js"></script><script src="/tools/sim/sim-agent.js"></script>';
       res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': 'no-store' });
       return res.end(fs.readFileSync(f, 'utf8').replace(/<head[^>]*>/i, m => m + tags));
@@ -69,7 +80,8 @@ async function browserTests() {
   };
   try {
     await page.goto(`${shellA}/tools/sim/index.html?frame=${encodeURIComponent(appB)}`, { waitUntil: 'load' });
-    await page.click('[data-app="chat"]');
+    await page.click('[data-app="nino"]');
+    await waitChat(page);
     await page.waitForFunction(() => window.simReady && window.simReady(), null, { timeout: 30000 });
     const fr = page.frames().find(f => f !== page.mainFrame() && f.url().startsWith(appB));
 
@@ -93,14 +105,14 @@ async function browserTests() {
     const info = await send('native', { op: 'info' });
     check('native info ผ่านสะพานได้ระดับ read', info.ok === true && !!info.result && !!info.result.info && info.result.info.package === 'app.nino');
 
-    await page.click('#lv-tap');
+    await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#lv-tap');
     const lvl1 = await page.evaluate(() => window.simLevel());
     const tapOk = await send('tap', { selector: 'body' });
     check('ระดับแตะ: tap ผ่าน', lvl1 === 'tap' && tapOk.ok === true, JSON.stringify(tapOk).slice(0, 120));
     const typeNo = await send('type', { selector: '#prompt-input', text: 'ทดสอบ' });
     check('ระดับแตะ: type ยังถูกปฏิเสธ', typeNo.ok === false && typeNo.error === 'no-permission');
 
-    await page.click('#lv-type');
+    await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#lv-type');
     const typed = await send('type', { selector: '#prompt-input', text: 'สวัสดี ทดสอบ' });
     const val = fr ? await fr.evaluate(() => document.getElementById('prompt-input').value) : null;
     check('ระดับพิมพ์: type ผ่าน และค่าถูกเขียนในแอป', typed.ok === true && val === 'สวัสดี ทดสอบ', JSON.stringify(typed).slice(0, 80) + ' ค่า=' + val);
@@ -122,12 +134,13 @@ async function browserTests() {
     check(`ทุกคำสั่งมีรายการในล็อก (${sent.length - missing.length}/${sent.length})`, missing.length === 0);
 
     // ปุ่มหยุด: คำสั่งค้าง (หน้าที่ไม่มีตัวแทน) ต้องถูกยกเลิกภายใน 500 ms
-    await page.evaluate((u) => { document.querySelector('#screen iframe:not([hidden])').src = u + '/chat.html'; }, appB);
+    // หน้าที่ไม่มีตัวแทน: about:blank (ทุกหน้าของสำเนาทดสอบมีตัวแทนแล้ว จึงใช้หน้าว่างแทน)
+    await page.evaluate(() => { document.querySelector('#screen iframe:not([hidden])').src = 'about:blank'; });
     await sleep(1500);
     const pendingP = page.evaluate(() => window.simBus({ v: 1, id: 'hang-1', op: 'tap', args: { selector: 'body' } }).then(r => ({ r, at: Date.now() })));
     await sleep(300);
     const tk = Date.now();
-    await page.click('#kill');
+    await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#kill');
     const got = await pendingP;
     const ms = got.at - tk;
     check(`ปุ่มหยุดยกเลิกคำสั่งค้างภายใน 500 ms (${ms} ms)`, !!got.r && got.r.ok === false && got.r.error === 'killed' && ms <= 500 && ms >= -50);

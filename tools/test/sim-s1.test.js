@@ -25,10 +25,10 @@ function loadPlaywright() {
 }
 
 // 1) ตัวตรวจ: กรณีถูกต้องผ่านหมด กรณีผิดทั้งหมดถูกปฏิเสธ
-const good = [read('lobby.json'), read('chat.json')];
+const good = [read('nino.json'), read('outlaw.json')];
 const goodOk = good.every(m => M.validate(m).length === 0);
 check('manifest จริงสองไฟล์ผ่านตัวตรวจ', goodOk, good.map(m => m.id).join(', '));
-const base = () => JSON.parse(JSON.stringify(read('lobby.json')));
+const base = () => JSON.parse(JSON.stringify(read('nino.json')));
 const bad = [
   ['ไม่ใช่ object', 'x'], ['เป็น array', []], ['null', null],
   ['ฟิลด์ไม่รู้จัก', Object.assign(base(), { extra: 1 })],
@@ -59,7 +59,7 @@ for (const [label, m] of bad) {
   if (errs.length === 0) badMissed.push(label);
 }
 check(`กรณีผิด ${bad.length} กรณีถูกปฏิเสธ 100%`, badMissed.length === 0, badMissed.length ? 'หลุด: ' + badMissed.join(', ') : '');
-const dupRes = M.validateList([read('lobby.json'), read('lobby.json')]);
+const dupRes = M.validateList([read('nino.json'), read('nino.json')]);
 check('id ซ้ำตัวหลังถูกปฏิเสธ', dupRes.ok.length === 1 && dupRes.rejected.length === 1 && dupRes.rejected[0].errors.includes('dup-id'));
 
 (async () => {
@@ -81,14 +81,14 @@ check('id ซ้ำตัวหลังถูกปฏิเสธ', dupRes.ok.
     await page2.goto(`${realShell}/tools/sim/index.html?frame=${encodeURIComponent(appB)}`, { waitUntil: 'load' });
     await page2.waitForFunction(() => document.querySelectorAll('#home .app[data-app]').length >= 2, null, { timeout: 15000 }).catch(() => {});
     const real = await page2.evaluate(() => ({ ids: [...document.querySelectorAll('#home .app[data-app]')].map(b => b.dataset.app), rej: window.simApps ? window.simApps.rejected.length : -1 }));
-    check('เชลล์สร้างปุ่มจาก manifest จริง 3 แอป (lobby, chat, outlaw)', real.ids.slice().sort().join(',') === 'chat,lobby,outlaw' && real.rej === 0, JSON.stringify(real));
+    check('เชลล์สร้างปุ่มจาก manifest จริง 2 แอป (nino, outlaw) และปุ่มเปลือก 2 (ตั้งค่า, ร้านแอป)', real.ids.slice().sort().join(',') === 'nino,outlaw,settings,store' && real.rej === 0, JSON.stringify(real));
     check('โฟลเดอร์แอปจริง: console error = 0 และ pageerror = 0', errors2.length === 0, errors2.slice(0, 2).join(' | '));
     await ctx2.close();
     realSrv.close();
 
     // 3) เพิ่มแอปด้วยไฟล์ใหม่ในโฟลเดอร์ทดสอบ โดยไม่แก้ tools/sim/index.html
-    fs.copyFileSync(path.join(APPS, 'lobby.json'), path.join(tmp, 'lobby.json'));
-    fs.copyFileSync(path.join(APPS, 'chat.json'), path.join(tmp, 'chat.json'));
+    fs.copyFileSync(path.join(APPS, 'nino.json'), path.join(tmp, 'nino.json'));
+    fs.copyFileSync(path.join(APPS, 'outlaw.json'), path.join(tmp, 'outlaw.json'));
     fs.writeFileSync(path.join(tmp, 'demo.json'), JSON.stringify({ v: 1, id: 'demo', name: 'Demo S1', path: 'index.html', icon: 'spark', accent: 'cyan', ops: ['state', 'tap'], offline: true }, null, 2));
     fs.writeFileSync(path.join(tmp, 'bad.json'), JSON.stringify({ v: 1, id: 'bad', name: 'Bad', path: '../x.html', icon: 'Z', accent: 'red', ops: ['eval'], offline: 1 }));
     const shellIndexBefore = fs.readFileSync(path.join(ROOT, 'tools', 'sim', 'index.html'), 'utf8');
@@ -103,9 +103,9 @@ check('id ซ้ำตัวหลังถูกปฏิเสธ', dupRes.ok.
     page3.on('pageerror', e => errors3.push('pageerror: ' + e.message));
     page3.on('console', m => { if (m.type() === 'error') errors3.push(m.text()); });
     await page3.goto(`${extShell}/tools/sim/index.html?frame=${encodeURIComponent(appB)}`, { waitUntil: 'load' });
-    await page3.waitForFunction(() => document.querySelectorAll('#home .app[data-app]').length >= 3, null, { timeout: 15000 }).catch(() => {});
+    await page3.waitForFunction(() => document.querySelectorAll('#home .app[data-app]').length >= 5, null, { timeout: 15000 }).catch(() => {});
     const ext = await page3.evaluate(() => ({ ids: [...document.querySelectorAll('#home .app[data-app]')].map(b => b.dataset.app), rej: window.simApps ? window.simApps.rejected.map(r => r.id) : [] }));
-    check('แอปใหม่ demo ปรากฏจากไฟล์ manifest โดยไม่แก้เชลล์', ext.ids.includes('demo') && ext.ids.length === 3, ext.ids.join(','));
+    check('แอปใหม่ demo ปรากฏจากไฟล์ manifest โดยไม่แก้เชลล์', ext.ids.includes('demo') && ext.ids.length === 5, ext.ids.join(','));
     check('manifest ผิด (bad) ถูกปฏิเสธและไม่มีปุ่ม', ext.rej.includes('bad') && !ext.ids.includes('bad'), 'rejected=' + ext.rej.join(','));
     await page3.click('.app[data-app="demo"]');
     await sleep(800);

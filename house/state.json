@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T09:41:31.903Z",
+  "generatedAt": "2026-12-13T11:44:40.207Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,31 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/flux-os-h1 ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/flux-os-s5 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/flux-os-h1",
+    "branch": "feat/flux-os-s5",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "d41ee4a",
-      "fullSha": "d41ee4a1d14db7a718d37412c78a5db97073d108",
-      "date": "2026-12-13T09:38:29+00:00",
-      "subject": "docs: คำสั่งเฟส H1 โฮสต์ตัวเลือก A (#107)"
+      "sha": "dd3a94f",
+      "fullSha": "dd3a94fe0583a0f2548adb6c3fbaed8fa693c9fa",
+      "date": "2026-12-13T10:13:40+00:00",
+      "subject": "fix: CSP ของ H1 ใช้โฮสต์จริง -tbqp (#109)"
     },
     "recent": [
+      {
+        "sha": "dd3a94f",
+        "date": "2026-12-13T10:13:40+00:00",
+        "subject": "fix: CSP ของ H1 ใช้โฮสต์จริง -tbqp (#109)"
+      },
+      {
+        "sha": "34685a9",
+        "date": "2026-12-13T09:57:19+00:00",
+        "subject": "feat: Flux-Sim H1 โฮสต์ตัวเลือก A (#108)"
+      },
       {
         "sha": "d41ee4a",
         "date": "2026-12-13T09:38:29+00:00",
@@ -39,23 +49,13 @@
         "sha": "3816cde",
         "date": "2026-12-13T06:32:19+00:00",
         "subject": "docs(sim): พรอมป์ S4 แอปที่สาม เกม Outlaw (#105)"
-      },
-      {
-        "sha": "272e2fb",
-        "date": "2026-12-13T06:16:10+00:00",
-        "subject": "feat(sim): Flux-OS S3 บัสระหว่างแอป relay ผ่านเชลล์ (#104)"
-      },
-      {
-        "sha": "f2425c2",
-        "date": "2026-12-13T05:55:18+00:00",
-        "subject": "docs(sim): พรอมป์ S3 บัสระหว่างแอป (#103)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 107,
-      "mergedPrs": 104
+      "pullRefs": 109,
+      "mergedPrs": 106
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d41ee4a",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49093760139",
-        "createdAt": "2026-12-13T09:38:31Z"
+        "headSha": "dd3a94f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49097022734",
+        "createdAt": "2026-12-13T10:13:43Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d41ee4a",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49093760132",
-        "createdAt": "2026-12-13T09:38:31Z"
+        "headSha": "dd3a94f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49097022738",
+        "createdAt": "2026-12-13T10:13:43Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 230603,
+    "tokens": 174066,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T09:41:31.761Z",
+    "at": "2026-12-13T11:44:39.174Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

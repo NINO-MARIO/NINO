@@ -28,8 +28,8 @@ function loadPlaywright() {
   const appSrv = serve(true);
   const appB = `http://127.0.0.1:${await listen(appSrv)}`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flux-s3-'));
-  const base = JSON.parse(fs.readFileSync(path.join(APPS, 'chat.json'), 'utf8'));
-  const write = (id, extra) => fs.writeFileSync(path.join(tmp, id + '.json'), JSON.stringify(Object.assign({}, base, { id, name: 'App ' + id }, extra), null, 2));
+  const base = JSON.parse(fs.readFileSync(path.join(APPS, 'nino.json'), 'utf8'));
+  const write = (id, extra) => fs.writeFileSync(path.join(tmp, id + '.json'), JSON.stringify(Object.assign({}, base, { id, name: 'App ' + id, path: 'chat.html' }, extra), null, 2));
   write('chat', { ops: base.ops.concat([]), accepts: ['state'] });            // ผู้ส่งหลัก: ประกาศ relay, รับ state
   write('d1', { accepts: [] });                                                // ประกาศ relay แต่ไม่รับอะไร
   write('d2', { ops: base.ops.filter(o => o !== 'relay'), accepts: ['state'] }); // รับ state แต่ไม่ประกาศ relay
@@ -83,7 +83,7 @@ function loadPlaywright() {
     // ถูกต้อง: ประกาศครบ ผู้รับรับ state
     const okRes = await send('chat', { to: 'd2', op: 'state', payload: { hello: 'สวัสดี' } });
     // คอนโทรลเลอร์ห้ามส่ง relay เอง (ต้องมาจากแอป)
-    await page.click('#lv-tap');
+    await page.click('#recents-btn'); await page.click('[data-shell="settings"]'); await page.click('#lv-tap');
     const ctrl = await page.evaluate(() => window.simBus({ v: 1, id: 'ctrl-relay', op: 'relay', args: { to: 'd2', op: 'state', payload: {} } }).then(r => r, e => ({ ok: false, error: String(e.message || e) })));
 
     check('ผู้ส่งที่ไม่ได้ประกาศ relay ถูกปฏิเสธ', notDeclared.ok === false && notDeclared.error === 'not-declared', JSON.stringify(notDeclared));

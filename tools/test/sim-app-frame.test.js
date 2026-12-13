@@ -28,7 +28,7 @@ function makeServer(inject) {
     const f = path.join(ROOT, u === '/' ? 'index.html' : u);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
     const ext = path.extname(f);
-    if (inject && ext === '.html' && url.searchParams.get('sim') === '1') {
+    if (inject && ext === '.html') {
       const tags = '<script src="/tools/test/native-mock.js"></script><script src="/tools/sim/sim-agent.js"></script>';
       const html = fs.readFileSync(f, 'utf8').replace(/<head[^>]*>/i, m => m + tags);
       res.writeHead(200, { 'Content-Type': MIME[ext], 'Cache-Control': 'no-store' });
@@ -86,7 +86,7 @@ async function main() {
       const ctx = await newCtx(false);
       const page = await ctx.newPage();
       await openShell(page, shellA);
-      await page.click('[data-app="chat"]');
+      await page.click('[data-app="nino"]');
       const st = await page.evaluate(() => {
         const f = document.querySelector('#screen iframe:not([hidden])');
         return { none: !f && document.querySelectorAll('#screen iframe').length === 0, msg: document.getElementById('msg').textContent };
@@ -102,18 +102,21 @@ async function main() {
       const errs = [];
       page.on('pageerror', e => errs.push(String(e.message || e)));
       await openShell(page, appB);
-      await page.click('[data-app="chat"]');
+      await page.click('[data-app="nino"]');
       await page.waitForFunction(() => window.simReady && window.simReady(), null, { timeout: 30000 });
       const fr = await page.evaluate(() => {
         const f = document.querySelector('#screen iframe:not([hidden])');
         return { src: f.getAttribute('src'), sandbox: f.getAttribute('sandbox'), allow: f.getAttribute('allow'), hidden: f.hidden };
       });
-      check('เปิดแชทในกรอบต่างต้นทาง: sandbox มี allow-same-origin และ allow มี autoplay',
-        !fr.hidden && fr.src === appB + '/chat.html?sim=1' && /allow-same-origin/.test(fr.sandbox) && /autoplay/.test(fr.allow),
+      check('เปิดแอป NINO ในกรอบต่างต้นทาง: sandbox มี allow-same-origin และ allow มี autoplay',
+        !fr.hidden && fr.src === appB + '/index.html?sim=1' && /allow-same-origin/.test(fr.sandbox) && /autoplay/.test(fr.allow),
         fr.src);
       const call = (op, args) => page.evaluate(m => window.simBus(m), { v: 1, id: 'p2-' + op + '-' + Math.random().toString(36).slice(2, 7), op, args: args || {} });
+      // ล็อบบี้อาจพาไปแชทระหว่างคำสั่ง: รอให้ถึงหน้าแชทก่อนส่งคำสั่งที่ต้องการตัวแทนที่พร้อม
+      for (let i = 0; i < 160 && !page.frames().some(f => /\/chat\.html/.test(f.url())); i++) await page.waitForTimeout(250);
+      await page.waitForTimeout(800);
       const st = await call('state');
-      check('sim-agent ตอบ state จากกรอบ (ที่ /chat.html, สะพานมีอยู่)', st.ok === true && st.bridge === true && st.path === '/chat.html', JSON.stringify(st).slice(0, 120));
+      check('sim-agent ตอบ state จากกรอบ (ล็อบบี้หรือแชท, สะพานมีอยู่)', st.ok === true && st.bridge === true && ['/index.html', '/chat.html'].includes(st.path), JSON.stringify(st).slice(0, 120));
       const info = await call('native', { op: 'info' });
       check('อ่านค่าผ่าน NinoNative (mock) ได้: package = app.nino', info.ok === true && !!info.result && !!info.result.info && info.result.info.package === 'app.nino', JSON.stringify(info).slice(0, 140));
       const denied = await call('native', { op: 'ota.install' });
@@ -147,7 +150,7 @@ async function main() {
       let reached = false, reveal = false;
       try {
         await openShell(page, appB);
-        await page.click('[data-app="lobby"]');
+        await page.click('[data-app="nino"]');
         const fr = await waitAppFrame(page);
         await fr.waitForSelector('#nl-enter', { state: 'visible', timeout: 20000 });
         await fr.click('#nl-enter');
