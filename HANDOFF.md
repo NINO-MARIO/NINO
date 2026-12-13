@@ -17,6 +17,7 @@
 | ความพลาดที่เคยเกิดและประตูที่กันไว้ | `tools/lessons/ledger.json` |
 | งานที่คุณฝากไว้ | `house/inbox.md` |
 | สิ่งที่เชื่อมต่อและทำได้ (BrowserStack, GitHub, Render) และขีดจำกัด | `house/CAPABILITIES.md` |
+| ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (อัปโหลด เปิดเซสชัน ตรวจภาพ รายงาน) | `house/DEVICE-CHECK.md` |
 | ด่านตรวจสถิตทั้งหมด | `tools/check.js` |
 | บทบาทของทุกไฟล์ | `tools/file-roles.json` |
 

@@ -16,8 +16,8 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 160256,
-   "sha": "9460cc8c2f2c306d"
+   "bytes": 160495,
+   "sha": "5f2f7e73d09aaa28"
   },
   {
    "path": "NOW.md",
@@ -155,9 +155,14 @@
    "sha": "30aac9c38f262009"
   },
   {
+   "path": "house/DEVICE-CHECK.md",
+   "bytes": 5889,
+   "sha": "dca468f131e35cd4"
+  },
+  {
    "path": "house/README.md",
-   "bytes": 4755,
-   "sha": "b3a25334be4dd57f"
+   "bytes": 4955,
+   "sha": "9a718c00a8ebbb49"
   },
   {
    "path": "house/build.js",
@@ -181,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3514,
-   "sha": "313b6dd7bc3aecbe"
+   "bytes": 3568,
+   "sha": "46164063ff56b5ce"
   },
   {
    "path": "house/test.js",
