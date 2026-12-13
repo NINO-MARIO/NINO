@@ -564,3 +564,31 @@
 ขั้นถัดไป:
 1. ผู้ใช้แนบ artifact flux-sim ของ run 49135638529 หรือเปิดดูภาพ `02-nino.png` เพื่อยืนยันการลบหน้าเริ่มต้น
 2. ถ้าต้องการให้ CI รัน BrowserStack อัตโนมัติ ผู้ใช้ใส่ secret ของ BrowserStack แล้วบอก Claude เพื่อเขียนขั้นตอนนั้นเป็นเฟสแยกพร้อมพรอมป์อนุมัติ
+
+---
+
+## 27. พรอมป์ A5-BrowserStack: ทดสอบ APK บนมือถือจริงใน CI (รออนุมัติลงมือ)
+
+**ภารกิจ:** เพิ่มขั้นทดสอบที่ดึง APK ของ NINO จาก Release `nino-latest` ส่งไป BrowserStack App Automate ติดตั้งและเปิดแอปบน Galaxy S24 Android 14 แล้วบันทึกภาพหน้าจอกับผล ไม่แก้โค้ดแอป ไม่สร้าง APK ใหม่
+
+**Secret ที่ตั้งแล้วในรีโป (ผู้ใช้ยืนยันแล้ว):** `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`
+
+**วิธีทำ:**
+1. เพิ่ม `android/ci/browserstack-smoke.sh` (ไฟล์ใหม่) ทำสามขั้น: (ก) อัปโหลด APK จาก URL ของ Release ไปยัง App Automate (ข) สร้าง session บน Samsung Galaxy S24 Android 14 (ค) เปิด `app.nino` รอให้ activity บนสุดเป็นของแอป ถ่ายภาพหน้าจอ แล้วปิด session
+2. ก่อนลงมือ ตรวจ endpoint และรูปแบบ capabilities กับเอกสาร App Automate ของ BrowserStack ให้แน่ใจ (รายละเอียดในไฟล์นี้มาจากความจำ ยังไม่ได้ตรวจกับเอกสาร)
+3. เพิ่ม `.github/workflows/browserstack.yml` ที่รันเมื่อ `workflow_dispatch` เท่านั้น ไม่รันทุก push เพื่อไม่ใช้โควต้าอุปกรณ์โดยไม่จำเป็น
+4. ส่งคีย์เข้าสคริปต์ผ่าน env และให้ Basic Auth อยู่ในหัวคำขอ ไม่ใส่คีย์ใน URL
+
+**ข้อควรระวัง:**
+- ห้าม echo หรือ print ค่า secret และตรวจว่า log ไม่มีค่าเหล่านี้
+- ห้ามรันบน fork และห้ามทำงานอัตโนมัติจาก push
+- ไม่แก้ `android/**` ที่เป็นโค้ดแอป และไม่กดปุ่ม build APK
+- ไม่แตะ zombie-warehouse และ nino-proxy-oregon
+- ก่อนรันจริง ตรวจโควต้าของแพ็กเกจ BrowserStack ว่าพอ
+
+**เกณฑ์ 100%:**
+- ติดตั้งได้ และ activity ของ `app.nino` อยู่บนสุดภายใน 30 วินาที
+- สคริปต์จบด้วย exit 0 และภาพหน้าจอถูกบันทึกเป็น artifact
+- ไม่มี secret ใน log
+- check --strict, ci-gate และ verify-all --full ผ่านก่อนรวม
+- workflow รันด้วยมือหนึ่งครั้งแล้วผ่านทุกขั้น และผู้ใช้เปิดภาพหน้าจอดูหน้าแรกได้ (Claude ดาวน์โหลด artifact จากเครื่องนี้ไม่ได้)
