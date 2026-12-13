@@ -345,5 +345,6 @@
   "tools/ci/build-sim-shell.js": "สร้างเปลือกตัวจำลอง (Flux-Sim H1) ลงโฟลเดอร์นอกรีโป ใช้ใน Render static site nino-sim-shell",
   "tools/ci/build-sim-copy.js": "สร้างสำเนาทดสอบของ NINO (Flux-Sim H1) ลงโฟลเดอร์นอกรีโป แทรกตัวแทนทดสอบเฉพาะสำเนา ตรวจไม่มีคีย์จริง",
   "render.yaml": "การตั้งค่า Render Blueprint ของ Flux-Sim H1: สองไซต์ static คนละ origin พร้อม CSP header",
-  "tools/test/sim-h1.test.js": "ทดสอบ Flux-Sim H1: สร้างเปลือกและสำเนา เสิร์ฟคนละ origin ตาม CSP ใน render.yaml และตรวจการเปิดแอป"
+  "tools/test/sim-h1.test.js": "ทดสอบ Flux-Sim H1: สร้างเปลือกและสำเนา เสิร์ฟคนละ origin ตาม CSP ใน render.yaml และตรวจการเปิดแอป",
+  "house/CAPABILITIES.md": "บ้านของ Claude: สิ่งที่เชื่อมต่อและทำได้จริง (BrowserStack, GitHub, Render) ขีดจำกัด และกติกาการใช้เป็นดวงตา"
 }
