@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T08:55:17.584Z",
+  "generatedAt": "2026-12-13T09:21:48.303Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/flux-os-s4 ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/flux-os-h1-prompt ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/flux-os-s4",
+    "branch": "docs/flux-os-h1-prompt",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "3816cde",
-      "fullSha": "3816cde29acd85c919f6cfee162309236aaa738f",
-      "date": "2026-12-13T06:32:19+00:00",
-      "subject": "docs(sim): พรอมป์ S4 แอปที่สาม เกม Outlaw (#105)"
+      "sha": "ee2223d",
+      "fullSha": "ee2223d646e12fdb44821561f89869021f1af443",
+      "date": "2026-12-13T09:13:53+00:00",
+      "subject": "feat(sim): Flux-OS S4 แอปที่สาม เกม Outlaw (#106)"
     },
     "recent": [
+      {
+        "sha": "ee2223d",
+        "date": "2026-12-13T09:13:53+00:00",
+        "subject": "feat(sim): Flux-OS S4 แอปที่สาม เกม Outlaw (#106)"
+      },
       {
         "sha": "3816cde",
         "date": "2026-12-13T06:32:19+00:00",
@@ -44,18 +49,13 @@
         "sha": "25816ba",
         "date": "2026-12-13T05:39:07+00:00",
         "subject": "feat(sim): Flux-OS S2 ตัวจัดการหน้าต่าง เปิด ปิด สลับแอป (#102)"
-      },
-      {
-        "sha": "4aab4f7",
-        "date": "2026-12-13T05:18:22+00:00",
-        "subject": "docs(sim): พรอมป์ S2 ตัวจัดการหน้าต่าง (#101)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 105,
-      "mergedPrs": 102
+      "pullRefs": 106,
+      "mergedPrs": 103
     }
   },
   "gh": {
@@ -71,27 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "3816cde",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49077153856",
-        "createdAt": "2026-12-13T06:32:22Z"
+        "headSha": "ee2223d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49091447352",
+        "createdAt": "2026-12-13T09:13:57Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "3816cde",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49077153829",
-        "createdAt": "2026-12-13T06:32:22Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "364b107",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49015456699",
-        "createdAt": "2026-12-12T19:20:07Z"
+        "headSha": "ee2223d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49091447353",
+        "createdAt": "2026-12-13T09:13:57Z"
       }
     ]
   },
@@ -100,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 368017,
+    "tokens": 379171,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T08:55:15.987Z",
+    "at": "2026-12-13T09:21:48.014Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
