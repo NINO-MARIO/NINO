@@ -49,6 +49,7 @@
 | `manifest.json` | Web App Manifest (PWA) |
 | [ล็อก] `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % |
 | `nino-home.js` | หน้าต่างดู/แก้สกิลและไฟล์บ้านในแอป (ตัวแก้ Skill.md/notebook ของหอสมุด) |
+| `render.yaml` | การตั้งค่า Render Blueprint ของ Flux-Sim H1: สองไซต์ static คนละ origin พร้อม CSP header |
 | [ล็อก] `revive.js` | ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ) |
 | `roleplay-callback.js` | จุดตรวจ (checkpoint) และกู้ต่อเมื่อการเรียกโหมดโรลเพลย์ขาดกลางทาง |
 | [ล็อก] `self-upgrade.js` | แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก |

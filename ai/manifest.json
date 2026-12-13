@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48142,
-   "sha": "25fd88fd9d5d2331"
+   "bytes": 48309,
+   "sha": "3c22318a43a54fa7"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 2936,
-   "sha": "9039b8668b966b17"
+   "bytes": 2894,
+   "sha": "6fc1dc245eaac308"
   },
   {
    "path": "house/test.js",
