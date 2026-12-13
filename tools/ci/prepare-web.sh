@@ -9,7 +9,7 @@ REPO="$(pwd)"
 node "$REPO/tools/make-now.js" || echo "::warning::could not refresh NOW.md"
 python3 "$REPO/tools/make-manifests.py" > /dev/null || echo "::warning::could not refresh manifests"
 rm -rf "$DEST"; mkdir -p "$DEST"
-tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./tools --exclude=./legacy --exclude=./packs \
+tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./tools --exclude=./legacy --exclude=./dist --exclude=./packs \
   --exclude='*.zip' --exclude=./.gitignore --exclude=./.nojekyll . | tar -xf - -C "$DEST"
 [ -f "$DEST/index.html" ] || { echo "::error::index.html is missing from the web tree"; exit 1; }
 [ -f "$DEST/chat.html" ] || { echo "::error::chat.html is missing from the web tree"; exit 1; }

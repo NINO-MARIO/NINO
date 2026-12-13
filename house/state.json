@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T09:21:48.303Z",
+  "generatedAt": "2026-12-13T09:41:31.903Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/flux-os-h1-prompt ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/flux-os-h1 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/flux-os-h1-prompt",
+    "branch": "feat/flux-os-h1",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "ee2223d",
-      "fullSha": "ee2223d646e12fdb44821561f89869021f1af443",
-      "date": "2026-12-13T09:13:53+00:00",
-      "subject": "feat(sim): Flux-OS S4 แอปที่สาม เกม Outlaw (#106)"
+      "sha": "d41ee4a",
+      "fullSha": "d41ee4a1d14db7a718d37412c78a5db97073d108",
+      "date": "2026-12-13T09:38:29+00:00",
+      "subject": "docs: คำสั่งเฟส H1 โฮสต์ตัวเลือก A (#107)"
     },
     "recent": [
+      {
+        "sha": "d41ee4a",
+        "date": "2026-12-13T09:38:29+00:00",
+        "subject": "docs: คำสั่งเฟส H1 โฮสต์ตัวเลือก A (#107)"
+      },
       {
         "sha": "ee2223d",
         "date": "2026-12-13T09:13:53+00:00",
@@ -44,18 +49,13 @@
         "sha": "f2425c2",
         "date": "2026-12-13T05:55:18+00:00",
         "subject": "docs(sim): พรอมป์ S3 บัสระหว่างแอป (#103)"
-      },
-      {
-        "sha": "25816ba",
-        "date": "2026-12-13T05:39:07+00:00",
-        "subject": "feat(sim): Flux-OS S2 ตัวจัดการหน้าต่าง เปิด ปิด สลับแอป (#102)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 106,
-      "mergedPrs": 103
+      "pullRefs": 107,
+      "mergedPrs": 104
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ee2223d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49091447352",
-        "createdAt": "2026-12-13T09:13:57Z"
+        "headSha": "d41ee4a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49093760139",
+        "createdAt": "2026-12-13T09:38:31Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ee2223d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49091447353",
-        "createdAt": "2026-12-13T09:13:57Z"
+        "headSha": "d41ee4a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49093760132",
+        "createdAt": "2026-12-13T09:38:31Z"
       }
     ]
   },
@@ -91,9 +91,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 379171,
+    "tokens": 230603,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T09:21:48.014Z",
+    "at": "2026-12-13T09:41:31.761Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

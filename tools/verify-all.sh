@@ -46,6 +46,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "Flux-OS S2: เปิด-กลับ 10/10, สถานะคงอยู่หลังสลับ, จำกัด 3 แอป, ปิดแอปไม่มีเฟรมค้าง, หยุดทันที (node)" node tools/test/sim-s2.test.js
   step "Flux-OS S3: บัสระหว่างแอป relay ผ่านเชลล์ ปฏิเสธที่ไม่ประกาศ 100%, ล็อกครบไม่มีเนื้อหา (node)" node tools/test/sim-s3.test.js
   step "Flux-OS S4: แอปที่สาม เกม Outlaw ผ่าน manifest เดียว แสดงผลและยังแสดงผลหลังตัดเน็ต ไม่มีคำขอภายนอก (node)" node tools/test/sim-s4.test.js
+  step "Flux-Sim H1: โฮสต์ตัวเลือก A (เปลือกและสำเนาคนละ origin, CSP ตาม render.yaml, เกมแสดงผลข้ามต้นทาง) (node)" node tools/test/sim-h1.test.js
   step "คลังความรู้: ตรวจตรรกะ (node)" node tools/test/knowledge-pages.test.js
   step "คลังความรู้: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิก บันทึก เก็บค่า เพดาน 100 (browser)" node tools/test/knowledge-pages-browser.test.js
   step "คลังความรู้ (เฟส B): เครื่องมือ knowledge_read/write เพดาน บล็อกพรอมต์ ผู้เขียนหลังเรียน (node)" node tools/test/knowledge-tools.test.js
