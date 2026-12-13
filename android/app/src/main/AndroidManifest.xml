@@ -23,6 +23,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <!-- ค่าจริงของแอปคือ LAUNCHER; build type sim เปลี่ยนเป็น DEFAULT เพื่อให้หน้าโฮมของ Flux-Sim เป็นตัวเปิดแทน -->
                 <category android:name="${launcherCategory}" />
+                <category android:name="${homeCategory}" />
             </intent-filter>
         </activity>
     </application>

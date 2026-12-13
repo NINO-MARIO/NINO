@@ -85,6 +85,18 @@ WV=$(grep -c "android.webkit.WebView" "$OUT/ui-after-tap.xml" 2>/dev/null || tru
 [ "${PAGE_ERR:-1}" -eq 0 ] && [ "${WV:-0}" -gt 0 ]
 check "หน้า NINO โหลดได้ (มี WebView และไม่มีหน้าข้อผิดพลาด)" $?
 
+# A6 หน้าแรก: ตั้ง NINO เป็นหน้าแรกชั่วคราวบน emulator (ไม่ใช่เครื่องผู้ใช้) แล้วเปิดหน้าอื่นก่อน
+# จากนั้นกดโฮมต้องพากลับมาที่ NINO เป็นหน้าบนสุด
+adb shell cmd package set-home-activity "$PKG/app.nino.MainActivity" > "$OUT/home-set.txt" 2>&1
+adb shell am start -a android.settings.SETTINGS > /dev/null 2>&1
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 6
+adb shell dumpsys activity activities > "$OUT/activities-home.txt" 2>&1
+grep -E "topResumedActivity" "$OUT/activities-home.txt" | head -1 | cut -c1-220 || true
+grep -q "$PKG/app.nino.MainActivity" <(grep -E "topResumedActivity" "$OUT/activities-home.txt")
+check "กดโฮมแล้ว NINO (MainActivity) กลับมาเป็นหน้าบนสุด" $?
+
 CRASHES=$(adb logcat -d 2>/dev/null | grep -c "Process: $PKG" || true)
 [ "${CRASHES:-0}" -eq 0 ]
 check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" $?
