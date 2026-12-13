@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:09:54.792Z",
+  "generatedAt": "2026-12-13T16:47:03.674Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/remove-onboarding-apikey-badge ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/flux-sim-a5-status ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/remove-onboarding-apikey-badge",
+    "branch": "docs/flux-sim-a5-status",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "c2e00ab",
-      "fullSha": "c2e00ab5f839450e7177a1a9f87c457d29e41884",
-      "date": "2026-12-13T15:32:11+00:00",
-      "subject": "feat(sim): S5 เปลือกเดียวและปุ่มนำทาง ≡ ▢ ◁ (Flux-Sim) (#110)"
+      "sha": "60d4bdd",
+      "fullSha": "60d4bdde6b74813228be1a5cdf32445fd08d1c10",
+      "date": "2026-12-13T16:36:27+00:00",
+      "subject": "feat: ลบหน้าเริ่มต้นใช้งาน NINO และป้ายแจ้งให้ใส่ API Key (#111)"
     },
     "recent": [
+      {
+        "sha": "60d4bdd",
+        "date": "2026-12-13T16:36:27+00:00",
+        "subject": "feat: ลบหน้าเริ่มต้นใช้งาน NINO และป้ายแจ้งให้ใส่ API Key (#111)"
+      },
       {
         "sha": "c2e00ab",
         "date": "2026-12-13T15:32:11+00:00",
@@ -44,18 +49,13 @@
         "sha": "d41ee4a",
         "date": "2026-12-13T09:38:29+00:00",
         "subject": "docs: คำสั่งเฟส H1 โฮสต์ตัวเลือก A (#107)"
-      },
-      {
-        "sha": "ee2223d",
-        "date": "2026-12-13T09:13:53+00:00",
-        "subject": "feat(sim): Flux-OS S4 แอปที่สาม เกม Outlaw (#106)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 110,
-      "mergedPrs": 107
+      "pullRefs": 111,
+      "mergedPrs": 108
     }
   },
   "gh": {
@@ -67,22 +67,31 @@
     "openPulls": [],
     "mainRuns": [
       {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "workflow_dispatch",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "60d4bdd",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49135638529",
+        "createdAt": "2026-12-13T16:41:21Z"
+      },
+      {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "c2e00ab",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49128299918",
-        "createdAt": "2026-12-13T15:32:14Z"
+        "headSha": "60d4bdd",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49135120702",
+        "createdAt": "2026-12-13T16:36:31Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "c2e00ab",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49128299924",
-        "createdAt": "2026-12-13T15:32:14Z"
+        "headSha": "60d4bdd",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49135120664",
+        "createdAt": "2026-12-13T16:36:31Z"
       }
     ]
   },
@@ -91,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 351933,
+    "tokens": 217597,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T16:09:54.199Z",
+    "at": "2026-12-13T16:47:03.526Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
