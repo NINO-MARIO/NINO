@@ -571,7 +571,7 @@
 
 **ภารกิจ:** เพิ่มขั้นทดสอบที่ดึง APK ของ NINO จาก Release `nino-latest` ส่งไป BrowserStack App Automate ติดตั้งและเปิดแอปบน Galaxy S24 Android 14 แล้วบันทึกภาพหน้าจอกับผล ไม่แก้โค้ดแอป ไม่สร้าง APK ใหม่
 
-**Secret ที่ตั้งแล้วในรีโป (ผู้ใช้ยืนยันแล้ว):** `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`
+**Secret ในรีโป:** ยังไม่ได้ตั้ง (ผู้ใช้ยังหา Access Key ไม่เจอ) ตามที่อนุมัติข้อ 1: ทดสอบผ่านตัวเชื่อม BrowserStack โดยตรงก่อน และจะทำขั้น CI เมื่อมี secret ชื่อ `BROWSERSTACK_USERNAME` และ `BROWSERSTACK_ACCESS_KEY`
 
 **วิธีทำ:**
 1. เพิ่ม `android/ci/browserstack-smoke.sh` (ไฟล์ใหม่) ทำสามขั้น: (ก) อัปโหลด APK จาก URL ของ Release ไปยัง App Automate (ข) สร้าง session บน Samsung Galaxy S24 Android 14 (ค) เปิด `app.nino` รอให้ activity บนสุดเป็นของแอป ถ่ายภาพหน้าจอ แล้วปิด session
@@ -592,3 +592,10 @@
 - ไม่มี secret ใน log
 - check --strict, ci-gate และ verify-all --full ผ่านก่อนรวม
 - workflow รันด้วยมือหนึ่งครั้งแล้วผ่านทุกขั้น และผู้ใช้เปิดภาพหน้าจอดูหน้าแรกได้ (Claude ดาวน์โหลด artifact จากเครื่องนี้ไม่ได้)
+
+**ผลทดสอบผ่านตัวเชื่อม (13 ธ.ค. 2026, Samsung Galaxy S24 Android 14, APK nino-android):**
+- ปุ่ม "เข้า NINO" ในล็อบบี้ทำงาน และวิดีโอเปิดแสดงก่อนหน้าหลัก
+- หลังกดข้าม หน้า "เริ่มต้นใช้งาน NINO" ยังขึ้นบนเครื่อง ทั้งที่ซอร์สบน main ลบไปแล้ว (#111)
+- สาเหตุที่น่าจะเป็น: ตัวชี้ OTA `web-latest/latest.json` อาจไม่ขยับ เพราะ `tools/ci/publish-release.sh` ขยับเฉพาะเมื่อหมายเลขรันใหม่สูงกว่าที่ค้างอยู่ และรีโปถูกสร้างใหม่วันที่ 6 ธ.ค. ยังไม่ได้ยืนยันค่า `run` ในไฟล์นั้น
+- วิธียืนยันเอง: เปิด https://github.com/NINO-MARIO/NINO/releases/download/web-latest/latest.json แล้วดูค่า `run` เทียบกับ 109 (รัน Android ล่าสุด)
+- ยังไม่ได้แก้ตัวชี้ เพราะเป็นการเขียนทับ release และต้องขออนุมัติก่อน
