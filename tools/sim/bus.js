@@ -16,6 +16,7 @@
     'back':       { need: 'tap' },
     'home':       { need: 'tap' },
     'type':       { need: 'type' },
+    'relay':      { need: 'tap' },   // S3: ส่งต่อระหว่างแอปผ่านเชลล์ (รับจากแอปเท่านั้น ไม่รับจากคอนโทรลเลอร์)
     'kill':       { need: 'none' }    // ทุกระดับ
   };
   var SENSITIVE = /(password|passwd|รหัสผ่าน|api[_-]?key|secret|token|sk-[a-z0-9])/i;

@@ -5,6 +5,17 @@
   "path": "index.html",
   "icon": "lobby",
   "accent": "cyan",
-  "ops": ["state", "native", "read-state", "tap", "type", "back", "home", "screenshot", "kill"],
+  "ops": [
+    "state",
+    "native",
+    "read-state",
+    "tap",
+    "type",
+    "back",
+    "home",
+    "screenshot",
+    "kill",
+    "relay"
+  ],
   "offline": true
 }

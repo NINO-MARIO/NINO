@@ -5,6 +5,17 @@
   "path": "chat.html",
   "icon": "chat",
   "accent": "pink",
-  "ops": ["state", "native", "read-state", "tap", "type", "back", "home", "screenshot", "kill"],
+  "ops": [
+    "state",
+    "native",
+    "read-state",
+    "tap",
+    "type",
+    "back",
+    "home",
+    "screenshot",
+    "kill",
+    "relay"
+  ],
   "offline": true
 }

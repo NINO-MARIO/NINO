@@ -10,7 +10,7 @@
     : root.SimBus.OPS;
 
   var REQUIRED = ['v', 'id', 'name', 'path', 'icon', 'accent', 'ops', 'offline'];
-  var ALLOWED_KEYS = REQUIRED.concat(['origin']);
+  var ALLOWED_KEYS = REQUIRED.concat(['origin', 'accepts']);
   var ICONS = { lobby: '◈', chat: '◉', spark: '◇', ring: '◎', block: '▣', half: '◐' };
   var ACCENTS = ['cyan', 'pink'];
   var ID_RE = /^[a-z][a-z0-9-]{1,31}$/;
@@ -43,6 +43,17 @@
       });
     }
     if (typeof m.offline !== 'boolean') errors.push('bad-offline');
+    if (Object.prototype.hasOwnProperty.call(m, 'accepts')) {
+      if (!Array.isArray(m.accepts) || m.accepts.length > MAX_OPS) errors.push('bad-accepts');
+      else {
+        var seenA = {};
+        m.accepts.forEach(function (op) {
+          if (typeof op !== 'string' || !Object.prototype.hasOwnProperty.call(OPS, op)) errors.push('unknown-accept:' + String(op));
+          else if (seenA[op]) errors.push('dup-accept:' + op);
+          seenA[op] = true;
+        });
+      }
+    }
     if (Object.prototype.hasOwnProperty.call(m, 'origin') && (typeof m.origin !== 'string' || !ORIGIN_RE.test(m.origin))) errors.push('bad-origin');
     return errors;
   }
