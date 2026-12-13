@@ -127,10 +127,11 @@
 
   <aside class="panel" id="panel" aria-label="แผงควบคุม">
     <h2>แผงควบคุม</h2>
-    <p>สิทธิ์ของ AI: อ่านอย่างเดียว (ค่าเริ่มต้น) — ยังไม่เชื่อมบัส (ระยะ P3)</p>
+    <p>สิทธิ์ของ AI: อ่านอย่างเดียว (ค่าเริ่มต้น) — คำสั่งผ่านบัส schema v1 และถูกบันทึกล็อก</p>
     <div class="row">
-      <button class="btn" type="button" aria-pressed="true">อ่านอย่างเดียว</button>
-      <button class="btn" type="button" aria-pressed="false">ให้แตะ</button>
+      <button class="btn" type="button" id="lv-read" aria-pressed="true">อ่านอย่างเดียว</button>
+      <button class="btn" type="button" id="lv-tap" aria-pressed="false">ให้แตะ</button>
+      <button class="btn" type="button" id="lv-type" aria-pressed="false">ให้พิมพ์</button>
     </div>
     <div class="row">
       <button class="btn" type="button" id="kill">หยุดทันที</button>
@@ -138,6 +139,7 @@
   </aside>
 </div>
 
+<script src="bus.js"></script>
 <script>
   // เลือกขนาดจอ: ตั้งความกว้างของเครื่องตามปุ่ม
   const device = document.getElementById('device');
@@ -160,13 +162,14 @@
   document.addEventListener('animationend', e => {
     if (e.target.classList) e.target.classList.remove('fx');
   });
-  // ระยะ P2: เปิดแอปในกรอบต่างต้นทาง ที่อยู่แอปมาจาก ?frame= (ยังไม่มีโฮสต์ถาวร ตามแผนหัวข้อ 5)
+  // ระยะ P2-P3: เปิดแอปในกรอบต่างต้นทาง และบัสควบคุม schema v1 (ดูแผนหัวข้อ 12-13)
   const frame = document.getElementById('frame');
   const msg = document.getElementById('msg');
   const home = document.getElementById('home');
   const PAGES = { lobby: 'index.html', chat: 'chat.html' };
-  let frameOrigin = null, nonce = 0, ready = false;
-  const pending = new Map();
+  let frameOrigin = null, ready = false;
+  const agentCalls = new Map();   // id -> {resolve, t}: คำสั่งที่ส่งไปยังตัวแทนในกรอบ
+  const strip = d => { const { sim, ...rest } = d; return rest; };
   function setMsg(t) { msg.textContent = t; msg.hidden = !t; }
   function frameBase() {
     const raw = new URLSearchParams(location.search).get('frame');
@@ -178,6 +181,7 @@
     return { origin: u.origin };
   }
   function clearFrame() { frame.hidden = true; frame.removeAttribute('src'); frameOrigin = null; ready = false; }
+  function goHome() { clearFrame(); home.hidden = false; setMsg(''); }
   function openApp(name) {
     const b = frameBase();
     if (b.error) { clearFrame(); home.hidden = true; setMsg(b.error); return; }
@@ -188,32 +192,70 @@
     frame.hidden = false;
     frame.src = frameOrigin + '/' + PAGES[name] + '?sim=1';
   }
-  function goHome() { clearFrame(); home.hidden = false; setMsg(''); }
   document.querySelectorAll('.app[data-app]').forEach(a => a.addEventListener('click', () => openApp(a.dataset.app)));
   document.getElementById('home-btn').addEventListener('click', goHome);
-  window.addEventListener('message', e => {
-    if (!frameOrigin || e.origin !== frameOrigin || e.source !== frame.contentWindow) return;
-    const d = e.data;
-    if (!d) return;
-    if (d.sim === 'ready') ready = true;
-    if (d.sim === 'reply' && pending.has(d.id)) {
-      const p = pending.get(d.id);
-      pending.delete(d.id);
-      clearTimeout(p.t);
-      p.resolve(d);
+  // ส่งคำสั่งที่ตัดสินสิทธิ์แล้วไปยังตัวแทนในกรอบ และรอคำตอบที่มี id เดียวกัน
+  function toAgent(m) {
+    return new Promise((resolve, reject) => {
+      if (!frameOrigin || !frame.contentWindow || !ready) { reject(new Error('no-app')); return; }
+      const id = m.id;
+      const t = setTimeout(() => { agentCalls.delete(id); reject(new Error('timeout')); }, 8000);
+      agentCalls.set(id, {
+        resolve: d => { d.ok ? resolve(strip(d)) : reject(new Error(d.error || 'agent-error')); },
+        t
+      });
+      frame.contentWindow.postMessage({ sim: 'cmd', id, op: m.op, args: m.args || {} }, frameOrigin);
+    });
+  }
+  const bus = window.SimBus.createBus({
+    expectedOrigin: location.origin,   // คำสั่งจากคอนโทรลเลอร์ต้องมาจาก origin ของเชลล์เอง
+    timeoutMs: 8000,
+    handlers: {
+      state: m => toAgent(m), native: m => toAgent(m), 'read-state': m => toAgent(m),
+      tap: m => toAgent(m), type: m => toAgent(m), back: m => toAgent(m),
+      home: async () => { goHome(); return { home: true }; },
+      screenshot: async () => ({ delegated: 'playwright' })   // Playwright เป็นผู้ถ่าย
+    },
+    onKill: () => {
+      agentCalls.forEach((w, id) => { clearTimeout(w.t); agentCalls.delete(id); w.resolve({ ok: false, error: 'killed' }); });
+      if (frameOrigin && frame.contentWindow) frame.contentWindow.postMessage({ sim: 'cmd', id: 'kill', op: 'kill' }, frameOrigin);
+      paintLevel();
     }
   });
-  // คำสั่งจากเชลล์ไปยังแอปในกรอบ (P2: state และ native เฉพาะ op ที่อนุญาต; P3 เพิ่มบัสและสิทธิ์)
-  window.simCall = function (body, timeout = 8000) {
-    return new Promise((resolve, reject) => {
-      if (!frameOrigin || !frame.contentWindow) { reject(new Error('no-app')); return; }
-      const id = 'c' + (++nonce);
-      const t = setTimeout(() => { pending.delete(id); reject(new Error('timeout')); }, timeout);
-      pending.set(id, { resolve, reject, t });
-      frame.contentWindow.postMessage(Object.assign({ sim: 'cmd', id }, body), frameOrigin);
-    });
-  };
+  // ข้อความจากกรอบ: ต้องมาจาก origin ของแอปและ source ของกรอบเท่านั้น
+  // ข้อความจากคอนโทรลเลอร์: ต้องมาจาก origin ของเชลล์ ที่อื่นถูกทิ้งและถูกบันทึก
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (frameOrigin && e.origin === frameOrigin && e.source === frame.contentWindow) {
+      if (!d) return;
+      if (d.sim === 'ready') { ready = true; return; }
+      if (d.sim === 'reply') {
+        const w = agentCalls.get(d.id);
+        if (w) { agentCalls.delete(d.id); clearTimeout(w.t); w.resolve(d); }
+        return;
+      }
+      if (d.sim === 'log') { bus.note('console.error', 'log', String(d.msg || '').slice(0, 200), frameOrigin); return; }
+      bus.note(String(d.op || d.sim || ''), 'drop', 'unknown-frame-message', frameOrigin);
+      return;
+    }
+    if (!d || typeof d !== 'object' || d.sim !== undefined) return;
+    bus.dispatch(d, e.origin).then(r => { if (r && e.source) { try { e.source.postMessage(r, e.origin); } catch (x) { /* ผู้ส่งปิดไปแล้ว */ } } });
+  });
+  // คอนโทรลเลอร์ในหน้าเดียวกัน (เช่น Claude ผ่านเครื่องมือทดสอบ) เรียกบัสได้โดยตรง
+  window.simBus = (m) => bus.dispatch(m, location.origin);
+  window.simLog = () => bus.log();
+  window.simLevel = () => bus.level();
   window.simReady = () => ready;
+  // สิทธิ์: ปุ่มในแผงควบคุมเท่านั้นที่เปลี่ยนระดับ (การแตะหรือพิมพ์ต้องเปิดจากแผงก่อน)
+  const LV = { read: document.getElementById('lv-read'), tap: document.getElementById('lv-tap'), type: document.getElementById('lv-type') };
+  function paintLevel() { Object.keys(LV).forEach(k => LV[k].setAttribute('aria-pressed', String(bus.level() === k))); }
+  Object.keys(LV).forEach(k => LV[k].addEventListener('click', () => {
+    bus.setLevel(k);
+    if (frameOrigin && frame.contentWindow) frame.contentWindow.postMessage({ sim: 'cmd', id: 'resume', op: 'resume' }, frameOrigin);
+    paintLevel();
+  }));
+  document.getElementById('kill').addEventListener('click', () => { bus.kill(); paintLevel(); });
+  paintLevel();
 </script>
 </body>
 </html>

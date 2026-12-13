@@ -110,12 +110,12 @@ async function main() {
       check('เปิดแชทในกรอบต่างต้นทาง: sandbox มี allow-same-origin และ allow มี autoplay',
         !fr.hidden && fr.src === appB + '/chat.html?sim=1' && /allow-same-origin/.test(fr.sandbox) && /autoplay/.test(fr.allow),
         fr.src);
-      const call = (body) => page.evaluate(b => window.simCall(b).catch(e => ({ ok: false, error: String(e.message || e) })), body);
-      const st = await call({ cmd: 'state' });
+      const call = (op, args) => page.evaluate(m => window.simBus(m), { v: 1, id: 'p2-' + op + '-' + Math.random().toString(36).slice(2, 7), op, args: args || {} });
+      const st = await call('state');
       check('sim-agent ตอบ state จากกรอบ (ที่ /chat.html, สะพานมีอยู่)', st.ok === true && st.bridge === true && st.path === '/chat.html', JSON.stringify(st).slice(0, 120));
-      const info = await call({ cmd: 'native', op: 'info' });
+      const info = await call('native', { op: 'info' });
       check('อ่านค่าผ่าน NinoNative (mock) ได้: package = app.nino', info.ok === true && !!info.result && !!info.result.info && info.result.info.package === 'app.nino', JSON.stringify(info).slice(0, 140));
-      const denied = await call({ cmd: 'native', op: 'ota.install' });
+      const denied = await call('native', { op: 'ota.install' });
       check('op ที่ไม่ได้อนุญาต (ota.install) ถูกปฏิเสธ: op-not-allowed', denied.ok === false && denied.error === 'op-not-allowed', JSON.stringify(denied).slice(0, 120));
       check('ไม่มี pageerror ระหว่างการทดสอบชุดนี้', errs.length === 0, errs[0] || '');
       await ctx.close();
