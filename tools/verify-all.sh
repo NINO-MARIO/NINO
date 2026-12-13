@@ -41,6 +41,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "Flux-Sim P1: เปลือกตัวจำลองและหน้าโฮม 360/390/430 px, คีย์บอร์ด, แผง, ปุ่มกด (browser)" node tools/test/sim-shell.test.js
   step "Flux-Sim P2: NINO ในกรอบต่างต้นทาง: แชทจากล็อบบี้ 10/10, state และสะพานผ่าน sim-agent, วิดีโอมีเสียง (browser)" node tools/test/sim-app-frame.test.js
   step "Flux-Sim P3: บัสควบคุม schema v1: เมทริกซ์สิทธิ์ 100%, origin ถูกทิ้ง, ล็อก, ปุ่มหยุด ≤ 500 ms, เชลล์+แอปจริง (browser)" node tools/test/sim-bus.test.js
+  step "Flux-Sim P4: CSP สำเนาทดสอบ, allowlist จากโค้ด, console error = 0 (ปกติ ลดการเคลื่อนไหว ออฟไลน์หลังโหลด ล็อบบี้→แชท)" node tools/test/sim-p4.test.js
   step "คลังความรู้: ตรวจตรรกะ (node)" node tools/test/knowledge-pages.test.js
   step "คลังความรู้: ปุ่มในหน้าเล่ม ลูกศรขอบกระดาษ พลิก บันทึก เก็บค่า เพดาน 100 (browser)" node tools/test/knowledge-pages-browser.test.js
   step "คลังความรู้ (เฟส B): เครื่องมือ knowledge_read/write เพดาน บล็อกพรอมต์ ผู้เขียนหลังเรียน (node)" node tools/test/knowledge-tools.test.js

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:31:22.975Z",
+  "generatedAt": "2026-12-13T01:04:08.646Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,22 +9,37 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/sim-p3-bus ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/sim-p4-copy-csp มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/sim-p3-bus",
+    "branch": "feat/sim-p4-copy-csp",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "d82101c",
-      "fullSha": "d82101c0bbfcae024c724cc23b3453edd189e6a8",
-      "date": "2026-12-13T00:25:23+00:00",
-      "subject": "docs(flux-sim): บันทึก Q4/Q5 และพรอมป์ P3 (#96)"
+      "sha": "f110139",
+      "fullSha": "f11013988fe4f3d9ee6b13bff086abcf072d2bf7",
+      "date": "2026-12-13T00:53:23+00:00",
+      "subject": "test(sim): P4 รอโหลดเฟรมแอปก่อนตัดเน็ต (ออฟไลน์หลังโหลด)"
     },
     "recent": [
+      {
+        "sha": "f110139",
+        "date": "2026-12-13T00:53:23+00:00",
+        "subject": "test(sim): P4 รอโหลดเฟรมแอปก่อนตัดเน็ต (ออฟไลน์หลังโหลด)"
+      },
+      {
+        "sha": "6211213",
+        "date": "2026-12-13T00:51:18+00:00",
+        "subject": "wip(sim): P4 test (ยังไม่ผ่านเกณฑ์ออฟไลน์ ยังไม่ลงทะเบียน verify-all)"
+      },
+      {
+        "sha": "43405b4",
+        "date": "2026-12-13T00:45:37+00:00",
+        "subject": "feat(flux-sim): P3 บัสควบคุม schema v1 + ล็อก + ปุ่มหยุด (#97)"
+      },
       {
         "sha": "d82101c",
         "date": "2026-12-13T00:25:23+00:00",
@@ -34,28 +49,13 @@
         "sha": "3a899be",
         "date": "2026-12-13T00:18:42+00:00",
         "subject": "feat(flux-sim): P2 NINO ในกรอบต่างต้นทาง (#95)"
-      },
-      {
-        "sha": "05b1ebd",
-        "date": "2026-12-12T23:26:36+00:00",
-        "subject": "feat(flux-sim): P1 เปลือกตัวจำลองและหน้าโฮม (#94)"
-      },
-      {
-        "sha": "9e0fad1",
-        "date": "2026-12-12T23:11:17+00:00",
-        "subject": "test(sim): P0 การแยกข้อมูลของ iframe ตัวจำลอง (#93)"
-      },
-      {
-        "sha": "364b107",
-        "date": "2026-12-12T19:20:04+00:00",
-        "subject": "feat(android-sim): หน้าโฮมแบบ launcher (#92)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 96,
-      "mergedPrs": 93
+      "branchOnRemote": true,
+      "pullRefs": 97,
+      "mergedPrs": 94
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d82101c",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49045548941",
-        "createdAt": "2026-12-13T00:25:26Z"
+        "headSha": "43405b4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49047397272",
+        "createdAt": "2026-12-13T00:45:40Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d82101c",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49045548935",
-        "createdAt": "2026-12-13T00:25:26Z"
+        "headSha": "43405b4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49047397220",
+        "createdAt": "2026-12-13T00:45:40Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 362734,
+    "tokens": 198290,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T00:31:22.796Z",
+    "at": "2026-12-13T01:04:08.416Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
