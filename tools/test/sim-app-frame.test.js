@@ -88,10 +88,10 @@ async function main() {
       await openShell(page, shellA);
       await page.click('[data-app="chat"]');
       const st = await page.evaluate(() => {
-        const f = document.getElementById('frame');
-        return { hidden: f.hidden, src: f.getAttribute('src'), msg: document.getElementById('msg').textContent };
+        const f = document.querySelector('#screen iframe:not([hidden])');
+        return { none: !f && document.querySelectorAll('#screen iframe').length === 0, msg: document.getElementById('msg').textContent };
       });
-      check('ที่อยู่แอปต้นทางเดียวกับเชลล์: ไม่โหลด และแจ้งเหตุผล', st.hidden && !st.src && st.msg.includes('ต่างต้นทาง'), st.msg.slice(0, 60));
+      check('ที่อยู่แอปต้นทางเดียวกับเชลล์: ไม่สร้างเฟรม และแจ้งเหตุผล', st.none && st.msg.includes('ต่างต้นทาง'), st.msg.slice(0, 60));
       await ctx.close();
     }
 
@@ -105,7 +105,7 @@ async function main() {
       await page.click('[data-app="chat"]');
       await page.waitForFunction(() => window.simReady && window.simReady(), null, { timeout: 30000 });
       const fr = await page.evaluate(() => {
-        const f = document.getElementById('frame');
+        const f = document.querySelector('#screen iframe:not([hidden])');
         return { src: f.getAttribute('src'), sandbox: f.getAttribute('sandbox'), allow: f.getAttribute('allow'), hidden: f.hidden };
       });
       check('เปิดแชทในกรอบต่างต้นทาง: sandbox มี allow-same-origin และ allow มี autoplay',
