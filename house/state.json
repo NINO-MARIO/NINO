@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T18:05:59.831Z",
+  "generatedAt": "2026-12-13T21:17:04.020Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/flux-sim-a6-launcher-prompt ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/capabilities-manual ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/flux-sim-a6-launcher-prompt",
+    "branch": "docs/capabilities-manual",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "4ca3171",
-      "fullSha": "4ca31710a5ac3f5e5cbde01380747aac0e3a5e9b",
-      "date": "2026-12-13T18:00:16+00:00",
-      "subject": "docs: แก้ข้อความ secret ในส่วน 27 และบันทึกผลทดสอบผ่านตัวเชื่อม (#114)"
+      "sha": "d832c6d",
+      "fullSha": "d832c6d89b4534ffd38a64fb71dbbeb47d675737",
+      "date": "2026-12-13T18:22:20+00:00",
+      "subject": "docs: พรอมป์ A6 Launcher หน้าแรกจริง (#115)"
     },
     "recent": [
+      {
+        "sha": "d832c6d",
+        "date": "2026-12-13T18:22:20+00:00",
+        "subject": "docs: พรอมป์ A6 Launcher หน้าแรกจริง (#115)"
+      },
       {
         "sha": "4ca3171",
         "date": "2026-12-13T18:00:16+00:00",
@@ -44,18 +49,13 @@
         "sha": "60d4bdd",
         "date": "2026-12-13T16:36:27+00:00",
         "subject": "feat: ลบหน้าเริ่มต้นใช้งาน NINO และป้ายแจ้งให้ใส่ API Key (#111)"
-      },
-      {
-        "sha": "c2e00ab",
-        "date": "2026-12-13T15:32:11+00:00",
-        "subject": "feat(sim): S5 เปลือกเดียวและปุ่มนำทาง ≡ ▢ ◁ (Flux-Sim) (#110)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 114,
-      "mergedPrs": 111
+      "pullRefs": 116,
+      "mergedPrs": 112
     }
   },
   "gh": {
@@ -64,25 +64,33 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [],
+    "openPulls": [
+      {
+        "number": 116,
+        "title": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน",
+        "createdAt": "2026-12-13T21:05:51Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/116",
+        "draft": false
+      }
+    ],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "4ca3171",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49143993448",
-        "createdAt": "2026-12-13T18:00:19Z"
+        "headSha": "d832c6d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49146379418",
+        "createdAt": "2026-12-13T18:22:23Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "4ca3171",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49143993607",
-        "createdAt": "2026-12-13T18:00:19Z"
+        "headSha": "d832c6d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49146379425",
+        "createdAt": "2026-12-13T18:22:23Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -100,9 +108,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 321395,
+    "tokens": 373840,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T18:05:59.192Z",
+    "at": "2026-12-13T21:17:03.609Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

@@ -16,8 +16,8 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 160088,
-   "sha": "02b6ac24bc639427"
+   "bytes": 160256,
+   "sha": "9460cc8c2f2c306d"
   },
   {
    "path": "NOW.md",
@@ -145,14 +145,19 @@
    "sha": "25a2217d53f77c7e"
   },
   {
+   "path": "house/CAPABILITIES.md",
+   "bytes": 6500,
+   "sha": "8aa579e87cc3a7e7"
+  },
+  {
    "path": "house/CODEMAP.md",
    "bytes": 43026,
    "sha": "30aac9c38f262009"
   },
   {
    "path": "house/README.md",
-   "bytes": 4595,
-   "sha": "52b317380051629e"
+   "bytes": 4755,
+   "sha": "b3a25334be4dd57f"
   },
   {
    "path": "house/build.js",
@@ -176,8 +181,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3599,
-   "sha": "e8cab0b621ffee06"
+   "bytes": 3807,
+   "sha": "e743235b7deda28b"
   },
   {
    "path": "house/test.js",
