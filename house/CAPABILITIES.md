@@ -28,7 +28,7 @@
 
 ## 4. วิธีใช้ BrowserStack เป็นดวงตา
 
-1. ตรวจ build ก่อนว่ามีของใหม่ (`list_app_builds`) ถ้าไม่มี อัปโหลดจาก URL สาธารณะของ Release
+1. หลังรีลีส APK ใหม่ทุกครั้ง (รวม PR ที่แก้ `android/`) อัปโหลดขึ้น BrowserStack ทันทีด้วย `upload_app_build` จาก URL ของ `nino-latest/NINO.apk` และ custom_id `nino-android` แล้วตรวจด้วย `list_app_builds` ว่าบิลด์ใหม่อยู่บนสุด บิลด์เก่ายังค้างในรายการ ลบเองไม่ได้ ให้ผู้ใช้ลบในแดชบอร์ด custom_id ชี้ไปบิลด์ที่อัปโหลดล่าสุดเสมอ
 2. ขออนุมัติผู้ใช้ครั้งเดียวต่อรอบทดสอบ แล้วใส่ `user_permission` เป็น granted พร้อม `change_summary`
 3. เปิดเซสชัน ถ่ายภาพ แตะตามต้องการ แล้วอ่านผลจากภาพและข้อความบนหน้าจอ
 4. จบทุกครั้งด้วย `set_session_status` แล้วค่อย `delete_session` เพื่อคืนเครื่อง
