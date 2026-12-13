@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:04:08.646Z",
+  "generatedAt": "2026-12-13T03:52:22.737Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "f110139",
-      "fullSha": "f11013988fe4f3d9ee6b13bff086abcf072d2bf7",
-      "date": "2026-12-13T00:53:23+00:00",
-      "subject": "test(sim): P4 รอโหลดเฟรมแอปก่อนตัดเน็ต (ออฟไลน์หลังโหลด)"
+      "sha": "d12b859",
+      "fullSha": "d12b8594bea5f816b8c06871558b35553ec7a444",
+      "date": "2026-12-13T01:18:31+00:00",
+      "subject": "feat(sim): P4 ลงทะเบียนเทสใน verify-all, พรอมป์ P4 ในแผนรอการอนุมัติ"
     },
     "recent": [
+      {
+        "sha": "d12b859",
+        "date": "2026-12-13T01:18:31+00:00",
+        "subject": "feat(sim): P4 ลงทะเบียนเทสใน verify-all, พรอมป์ P4 ในแผนรอการอนุมัติ"
+      },
       {
         "sha": "f110139",
         "date": "2026-12-13T00:53:23+00:00",
@@ -44,11 +49,6 @@
         "sha": "d82101c",
         "date": "2026-12-13T00:25:23+00:00",
         "subject": "docs(flux-sim): บันทึก Q4/Q5 และพรอมป์ P3 (#96)"
-      },
-      {
-        "sha": "3a899be",
-        "date": "2026-12-13T00:18:42+00:00",
-        "subject": "feat(flux-sim): P2 NINO ในกรอบต่างต้นทาง (#95)"
       }
     ],
     "remote": {
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 198290,
+    "tokens": 212290,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T01:04:08.416Z",
+    "at": "2026-12-13T03:52:22.595Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

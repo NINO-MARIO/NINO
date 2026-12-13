@@ -41,7 +41,7 @@
   @keyframes sweep { 0% { left: -100%; opacity: 1; } 100% { left: 100%; opacity: 0; } }
   @keyframes blink { 50% { box-shadow: 0 0 14px var(--cyan), inset 0 0 10px rgba(63,243,255,.5); } }
   @media (prefers-reduced-motion: reduce) {
-    .btn.fx, .btn.fx::before { animation: none; }
+    .btn.fx, .btn.fx::before, .app.fx, .app.fx::before, .app.fx .ic { animation: none; }
   }
 
   .stage { display: flex; gap: 18px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }

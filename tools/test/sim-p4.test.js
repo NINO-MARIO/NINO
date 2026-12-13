@@ -5,39 +5,9 @@
    - console error = 0 และ pageerror = 0 ในทุกเซสชัน: ปกติ, ลดการเคลื่อนไหว, ออฟไลน์หลังโหลด, ล็อบบี้→แชท
    รัน: node tools/test/sim-p4.test.js */
 'use strict';
-const http = require('http');
+const { serve, ROOT, ALLOW_HOSTS } = require('../sim/copy-server.js');
 const fs = require('fs');
 const path = require('path');
-const ROOT = path.resolve(__dirname, '..', '..');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.mp4': 'video/mp4' };
-const ALLOW_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-
-// CSP ของสำเนาทดสอบ (ไม่ใช่ของแอปจริง): ไม่มีโฮสต์ API ภายนอกใน connect-src
-const CSP_SHELL = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'";
-const CSP_APP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; frame-ancestors http://127.0.0.1:*; object-src 'none'; base-uri 'self'";
-
-function serve(isApp) {
-  return http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://x');
-    const u = decodeURIComponent(url.pathname);
-    if (isApp && u === '/build-info.json') { res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ commit: 'sim', run: 0, version: 'sim' })); }
-    const f = path.join(ROOT, u === '/' ? 'index.html' : u);
-    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }
-    const ext = path.extname(f);
-    const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' };
-    if (ext === '.html') {
-      if (!isApp) headers['Content-Security-Policy'] = CSP_SHELL;
-      else if (url.searchParams.get('sim') === '1') headers['Content-Security-Policy'] = CSP_APP;
-    }
-    if (isApp && ext === '.html' && url.searchParams.get('sim') === '1') {
-      const tags = '<script src="/tools/test/native-mock.js"></script><script src="/tools/sim/sim-agent.js"></script>';
-      res.writeHead(200, headers);
-      return res.end(fs.readFileSync(f, 'utf8').replace(/<head[^>]*>/i, m => m + tags));
-    }
-    res.writeHead(200, headers);
-    fs.createReadStream(f).pipe(res);
-  });
-}
 
 const listen = (srv) => new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv.address().port)));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -112,6 +82,8 @@ function loadPlaywright() {
         if (o.reduce) {
           const anim = await page.evaluate(() => { const b = document.getElementById('lv-tap'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return getComputedStyle(b).animationName; });
           if (anim !== 'none') { ok = false; detail += ' animation=' + anim; }
+          const appAnim = await page.evaluate(() => { const b = document.querySelector('[data-app="chat"]'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return getComputedStyle(b).animationName; });
+          if (appAnim !== 'none') { ok = false; detail += ' app-animation=' + appAnim; }
         }
       }
       if (o.offline) {
