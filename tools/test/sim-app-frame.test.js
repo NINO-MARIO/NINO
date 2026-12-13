@@ -130,22 +130,26 @@ async function main() {
       const clipReqs = [];
       page.on('pageerror', e => errs.push(String(e.message || e)));
       page.on('request', r => { if (/intro-.*\.mp4$/.test(r.url())) clipReqs.push(r.url().split('/').pop()); });
+      const evs = [];
+      await page.exposeFunction('__vev', (n, ms, src, muted) => evs.push({ n, ms, src, muted }));
+      await ctx.addInitScript(() => {
+        const T0 = performance.now();
+        const hook = (v) => {
+          if (v.__h) return; v.__h = true;
+          ['loadstart', 'playing', 'waiting', 'stalled', 'error', 'ended'].forEach(n => v.addEventListener(n, () => {
+            try { window.__vev(n, Math.round(performance.now() - T0), String(v.currentSrc).split('/').pop(), v.muted); } catch (e) { /* ไม่มีบริดจ์ */ }
+          }));
+        };
+        setInterval(() => { const v = document.getElementById('nl-video'); if (v) hook(v); }, 5);
+      });
       const t0 = Date.now();
-      let reached = false, reveal = false, video = null;
+      let reached = false, reveal = false;
       try {
         await openShell(page, appB);
         await page.click('[data-app="lobby"]');
         const fr = await waitAppFrame(page);
         await fr.waitForSelector('#nl-enter', { state: 'visible', timeout: 20000 });
         await fr.click('#nl-enter');
-        // รอให้คลิปเริ่มเล่นจริงภายในงบเริ่มของล็อบบี้เอง (START_TIMEOUT_MS = 6000 ใน js/intro-lobby.js) แล้วอ่านสถานะ
-        video = await fr.evaluate(async () => {
-          const v = document.getElementById('nl-video');
-          if (!v) return null;
-          const t = Date.now();
-          while (Date.now() - t < 6000 && !(v.currentTime > 0)) await new Promise(r => setTimeout(r, 100));
-          return { muted: v.muted, paused: v.paused, currentTime: Math.round(v.currentTime * 100) / 100, readyState: v.readyState, clip: String(v.currentSrc).split('/').pop() };
-        }).catch(() => null);
         await fr.waitForURL(/chat\.html\?reveal=1/, { timeout: 45000 });
         reached = true;
         await fr.waitForFunction(() => {
@@ -156,16 +160,18 @@ async function main() {
       } catch (e) {
         errs.push('run: ' + String(e.message || e).split('\n')[0]);
       }
+      // เสียง: playing ของคลิปแรกและคลิปที่สอง โดย muted = false (อ่านจากเหตุการณ์ของสื่อจริง)
+      const soundOk = (clip) => evs.some(e => e.n === 'playing' && e.src === clip && e.muted === false);
+      const video = { first: soundOk('intro-first.mp4'), second: soundOk('intro-second.mp4') };
       runs.push({ i, reached, reveal, pageErrors: errs.length, clips: clipReqs.length, video, ms: Date.now() - t0 });
-      console.log(`รอบ ${i}: ${reached && reveal && errs.length === 0 ? 'ผ่าน' : 'ไม่ผ่าน'} (ถึงแชท=${reached}, แสง=${reveal}, error=${errs.length}, คลิปที่ขอโหลด=${clipReqs.length}, วิดีโอ=${JSON.stringify(video)}, ${Date.now() - t0} ms)`);
+      console.log(`รอบ ${i}: ${reached && reveal && errs.length === 0 ? 'ผ่าน' : 'ไม่ผ่าน'} (ถึงแชท=${reached}, แสง=${reveal}, error=${errs.length}, เสียงคลิป1=${video.first}, เสียงคลิป2=${video.second}, ${Date.now() - t0} ms)`);
       await ctx.close();
     }
     const passed = runs.filter(r => r.reached && r.reveal && r.pageErrors === 0).length;
     check(`ล็อบบี้ → แชท ทำงาน ${RUNS}/${RUNS} ครั้ง (ผ่าน ${passed})`, passed === RUNS);
-    const playing = runs.filter(r => r.video && r.video.currentTime > 0 && !r.video.paused).length;
-    const withSound = runs.filter(r => r.video && r.video.currentTime > 0 && !r.video.paused && r.video.muted === false).length;
-    console.log(`วิดีโอ: รอบที่คลิปเล่นจริง ${playing}/${RUNS}, เล่นพร้อมเสียง (ไม่ปิดเสียง) ${withSound}/${RUNS}`);
-    check(`วิดีโอเล่นจริงพร้อมเสียง ${RUNS}/${RUNS} รอบ`, withSound === RUNS, `เล่นจริง ${playing}, มีเสียง ${withSound}`);
+    const withSound = runs.filter(r => r.video.first && r.video.second).length;
+    console.log(`วิดีโอ: รอบที่คลิปทั้งสองเล่นพร้อมเสียง ${withSound}/${RUNS}`);
+    check(`วิดีโอทั้งสองคลิปเล่นพร้อมเสียง ${RUNS}/${RUNS} รอบ`, withSound === RUNS, `ครบ ${withSound}`);
   } finally {
     await browser.close();
     serverA.close();
