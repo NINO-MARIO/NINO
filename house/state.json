@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:41:43.162Z",
+  "generatedAt": "2026-12-13T22:13:15.744Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/sim-shell-console-filter ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/real-home-h1 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/sim-shell-console-filter",
+    "branch": "feat/real-home-h1",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "fa10af4",
-      "fullSha": "fa10af43c0355e4c3606327282e9236ebfb8024b",
-      "date": "2026-12-13T21:41:19+00:00",
-      "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน (#116)"
+      "sha": "2e5cbf7",
+      "fullSha": "2e5cbf79665a326d96ba5b584ededbcc87b9a1b2",
+      "date": "2026-12-13T21:57:53+00:00",
+      "subject": "test(sim-shell): แคบตัวกรอง console ให้ไม่ทิ้ง error ของแอปเอง (#118)"
     },
     "recent": [
+      {
+        "sha": "2e5cbf7",
+        "date": "2026-12-13T21:57:53+00:00",
+        "subject": "test(sim-shell): แคบตัวกรอง console ให้ไม่ทิ้ง error ของแอปเอง (#118)"
+      },
       {
         "sha": "fa10af4",
         "date": "2026-12-13T21:41:19+00:00",
@@ -44,18 +49,13 @@
         "sha": "4ca3171",
         "date": "2026-12-13T18:00:16+00:00",
         "subject": "docs: แก้ข้อความ secret ในส่วน 27 และบันทึกผลทดสอบผ่านตัวเชื่อม (#114)"
-      },
-      {
-        "sha": "ed106ce",
-        "date": "2026-12-13T17:36:02+00:00",
-        "subject": "docs: พรอมป์ A5-BrowserStack ทดสอบ APK บนมือถือจริงใน CI (#113)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 117,
-      "mergedPrs": 114
+      "pullRefs": 118,
+      "mergedPrs": 115
     }
   },
   "gh": {
@@ -67,30 +67,30 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "fa10af4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614404",
-        "createdAt": "2026-12-13T21:41:22Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "fa10af4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614564",
-        "createdAt": "2026-12-13T21:41:22Z"
-      },
-      {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
+        "headSha": "2e5cbf7",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49169331681",
+        "createdAt": "2026-12-13T21:57:55Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "2e5cbf7",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49169331677",
+        "createdAt": "2026-12-13T21:57:55Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "fa10af4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614413",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49167614404",
         "createdAt": "2026-12-13T21:41:22Z"
       }
     ]
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 223619,
+    "tokens": 314579,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T21:41:43.026Z",
+    "at": "2026-12-13T22:13:15.323Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
