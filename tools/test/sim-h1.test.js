@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const { chromium } = require('playwright');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
-const SHELL_HOST = 'nino-sim-shell.onrender.com', COPY_HOST = 'nino-sim-copy.onrender.com';
+const SHELL_HOST = 'nino-sim-shell-tbqp.onrender.com', COPY_HOST = 'nino-sim-copy-tbqp.onrender.com';
 const KEY_RE = /AIza[0-9A-Za-z_-]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}/;
 
 const results = [];
