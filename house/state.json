@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T20:45:54.643Z",
+  "generatedAt": "2026-12-13T21:21:01.289Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,9 +9,9 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/sim-a6-home ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/sim-a6-home มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "d832c6d",
-      "fullSha": "d832c6d89b4534ffd38a64fb71dbbeb47d675737",
-      "date": "2026-12-13T18:22:20+00:00",
-      "subject": "docs: พรอมป์ A6 Launcher หน้าแรกจริง (#115)"
+      "sha": "02b146a",
+      "fullSha": "02b146aa94021ac4420e16f2ab52bdb04a8923ff",
+      "date": "2026-12-13T20:45:59+00:00",
+      "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน"
     },
     "recent": [
+      {
+        "sha": "02b146a",
+        "date": "2026-12-13T20:45:59+00:00",
+        "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน"
+      },
       {
         "sha": "d832c6d",
         "date": "2026-12-13T18:22:20+00:00",
@@ -44,17 +49,12 @@
         "sha": "aa7ce5d",
         "date": "2026-12-13T17:03:18+00:00",
         "subject": "docs: อัปเดตสถานะ A5 และผลรัน emulator หลังลบหน้าเริ่มต้น (#112)"
-      },
-      {
-        "sha": "60d4bdd",
-        "date": "2026-12-13T16:36:27+00:00",
-        "subject": "feat: ลบหน้าเริ่มต้นใช้งาน NINO และป้ายแจ้งให้ใส่ API Key (#111)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 115,
+      "branchOnRemote": true,
+      "pullRefs": 117,
       "mergedPrs": 112
     }
   },
@@ -64,25 +64,33 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [],
+    "openPulls": [
+      {
+        "number": 116,
+        "title": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน",
+        "createdAt": "2026-12-13T21:05:51Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/116",
+        "draft": false
+      }
+    ],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d832c6d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49146379418",
-        "createdAt": "2026-12-13T18:22:23Z"
+        "headSha": "8e0e803",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49165123491",
+        "createdAt": "2026-12-13T21:18:05Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d832c6d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49146379425",
-        "createdAt": "2026-12-13T18:22:23Z"
+        "headSha": "8e0e803",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49165123495",
+        "createdAt": "2026-12-13T21:18:05Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -100,9 +108,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 339606,
+    "tokens": 204537,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T20:45:54.156Z",
+    "at": "2026-12-13T21:21:01.095Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
