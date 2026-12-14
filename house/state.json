@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:08:07.588Z",
+  "generatedAt": "2026-12-14T23:39:55.513Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/settings-wallpaper-pick ยังไม่มีบนรีโมต",
+      "title": "สาขา fix/home-diag-overlay ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/settings-wallpaper-pick",
+    "branch": "fix/home-diag-overlay",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "5a7ea3a",
-      "fullSha": "5a7ea3a14cba29dcba57f8fa463ce79ce7ed5dc6",
-      "date": "2026-12-14T17:23:02+00:00",
-      "subject": "feat(home): ท่ายืนนิ่ง 8 ทิศ และจอยสติ๊กลอยตามนิ้วในครึ่งซ้าย (#129)"
+      "sha": "af76964",
+      "fullSha": "af769646765757882e2ebf721ec593b5530535bd",
+      "date": "2026-12-14T23:28:02+00:00",
+      "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
     },
     "recent": [
+      {
+        "sha": "af76964",
+        "date": "2026-12-14T23:28:02+00:00",
+        "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
+      },
       {
         "sha": "5a7ea3a",
         "date": "2026-12-14T17:23:02+00:00",
@@ -44,18 +49,13 @@
         "sha": "cd026ae",
         "date": "2026-12-14T07:45:26+00:00",
         "subject": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม (#126)"
-      },
-      {
-        "sha": "a504698",
-        "date": "2026-12-14T03:21:14+00:00",
-        "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 129,
-      "mergedPrs": 126
+      "pullRefs": 130,
+      "mergedPrs": 127
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "5a7ea3a",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49346967745",
-        "createdAt": "2026-12-14T17:23:06Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "5a7ea3a",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49346967976",
-        "createdAt": "2026-12-14T17:23:06Z"
+        "headSha": "af76964",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49419609409",
+        "createdAt": "2026-12-14T23:28:05Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "5a7ea3a",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49346967783",
-        "createdAt": "2026-12-14T17:23:06Z"
+        "headSha": "af76964",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49419609417",
+        "createdAt": "2026-12-14T23:28:05Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "af76964",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49419609492",
+        "createdAt": "2026-12-14T23:28:05Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 265733,
+    "tokens": 338533,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T23:08:05.057Z",
+    "at": "2026-12-14T23:39:53.303Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
