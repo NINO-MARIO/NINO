@@ -356,5 +356,17 @@
   "android/app/src/main/java/app/nino/StoreActivity.kt": "หน้าโฮม NINO (H2d): Activity ร้านแอป แสดงแอปที่เปิดได้ เลือกไฟล์ .apk คัดลอกเข้าแคชแล้วให้ระบบติดตั้งพร้อมยืนยัน",
   "android/app/src/main/assets/settings/index.html": "หน้าโฮม NINO (H2c): หน้าตั้งค่า วอลเปเปอร์ ตารางหน้าโฮม และข้อมูลเครื่อง เก็บค่าในที่เก็บของแอปเท่านั้น",
   "android/app/src/main/assets/store/index.html": "หน้าโฮม NINO (H2d): หน้าร้านแอป รายการแอปที่ติดตั้ง ปุ่มเลือก .apk และสถานะการติดตั้ง",
-  "tools/test/home-apps.test.js": "หน้าโฮม NINO (H2c-H2d): ทดสอบหน้าตั้งค่า ร้านแอป การจัดตาราง และ refresh()"
+  "tools/test/home-apps.test.js": "หน้าโฮม NINO (H2c-H2d): ทดสอบหน้าตั้งค่า ร้านแอป การจัดตาราง และ refresh()",
+  "android/app/src/main/assets/home/sprite/d0.webp": "ท่าตัวละคร H3 ทิศที่ 0 (หันหลัง) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d1.webp": "ท่าตัวละคร H3 ทิศที่ 1 (หันหลังเฉียงขวา) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d2.webp": "ท่าตัวละคร H3 ทิศที่ 2 (หันด้านข้างขวา) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d3.webp": "ท่าตัวละคร H3 ทิศที่ 3 (หันหน้าเฉียงขวา) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d4.webp": "ท่าตัวละคร H3 ทิศที่ 4 (หันหน้า) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d5.webp": "ท่าตัวละคร H3 ทิศที่ 5 (หันหน้าเฉียงซ้าย) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d6.webp": "ท่าตัวละคร H3 ทิศที่ 6 (หันด้านข้างซ้าย) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/sprite/d7.webp": "ท่าตัวละคร H3 ทิศที่ 7 (หันหลังเฉียงซ้าย) พื้นหลังโปร่งใส ใช้กับจอยสติ๊กบนหน้าโฮม",
+  "android/app/src/main/assets/home/wp/w0.webp": "วอลเปเปอร์หน้าโฮม H3 เบอร์ 1 ภาพฉากคลังที่ 1 (สลับหน้าได้ และเป็นภาพอ้างอิงฉากเกม)",
+  "android/app/src/main/assets/home/wp/w1.webp": "วอลเปเปอร์หน้าโฮม H3 เบอร์ 2 ภาพฉากคลังที่ 2 (สลับหน้าได้ และเป็นภาพอ้างอิงฉากเกม)",
+  "android/app/src/main/assets/home/wp/w2.webp": "วอลเปเปอร์หน้าโฮม H3 เบอร์ 3 ภาพฉากคลังที่ 3 (สลับหน้าได้ และเป็นภาพอ้างอิงฉากเกม)",
+  "android/app/src/main/assets/home/wp/w3.webp": "วอลเปเปอร์หน้าโฮม H3 เบอร์ 4 ภาพฉากคลังที่ 4 (สลับหน้าได้ และเป็นภาพอ้างอิงฉากเกม)"
 }

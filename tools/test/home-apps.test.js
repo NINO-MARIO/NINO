@@ -166,20 +166,27 @@ function loadPlaywright() {
     await page.evaluate(() => { localStorage.setItem('nino.home.columns', '5'); localStorage.setItem('nino.home.iconSize', 'l'); });
     await page.reload({ waitUntil: 'load' });
     await sleep(200);
-    const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.page')).gridTemplateColumns.split(' ').length);
-    check('ตั้งค่า 5 คอลัมน์แล้วตารางมี 5 คอลัมน์', cols === 5, 'คอลัมน์ = ' + cols);
-    const iconW = await page.evaluate(() => Math.round(document.querySelector('.icon').getBoundingClientRect().width));
+    // H3: แอปอยู่ในลิ้นชัก ตั้งค่าคอลัมน์และขนาดไอคอนมีผลกับลิ้นชัก
+    await page.evaluate(() => window.ninoHomeGrid.openDrawer());
+    await sleep(300);
+    const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length);
+    check('ตั้งค่า 5 คอลัมน์แล้วลิ้นชักมี 5 คอลัมน์', cols === 5, 'คอลัมน์ = ' + cols);
+    const iconW = await page.evaluate(() => Math.round(document.querySelector('#drawer-grid .icon').getBoundingClientRect().width));
     check('ไอคอนขนาด L ไม่กว้างเกินช่องตาราง (ไม่ล้นจอ)', iconW <= 412, 'กว้าง = ' + iconW);
     const noHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     check('หน้าโฮมไม่เลื่อนแนวนอนเกินจอเมื่อใช้ 5 คอลัมน์และไอคอน L', noHScroll);
-    check('มี 1 หน้าเมื่อรายการไม่ถึง 20 ไอคอนต่อหน้า (5 คอลัมน์ x 4 แถว)', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 1);
+    check('วอลเปเปอร์ยังมี 4 หน้าไม่ว่าตั้งค่าตารางอย่างไร', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 4);
+    await page.evaluate(() => window.ninoHomeGrid.closeDrawer());
+    await sleep(300);
 
-    // 8) refresh(): โหลดแอปที่ติดตั้งใหม่และจัดหน้าใหม่
+    // 8) refresh(): โหลดแอปที่ติดตั้งใหม่เข้าลิ้นชักต่อจากแอประบบ 2 รายการ
     await page.evaluate(() => { window.__apps = [{ id: 'com.example.c', label: 'แอปC' }]; window.ninoHomeGrid.refresh(); });
     await sleep(100);
-    const tiles = await page.evaluate(() => [...document.querySelectorAll('#pages .tile')].map(t => t.getAttribute('aria-label')));
-    check('refresh() แสดงแอปที่ติดตั้งใหม่ต่อจากไอคอนระบบ', tiles.length === 4 && tiles[3] === 'แอปC', tiles.join(' | '));
-    await page.getByRole('button', { name: 'แอปC' }).click();
+    const tiles = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(t => t.getAttribute('aria-label')));
+    check('refresh() แสดงแอปที่ติดตั้งใหม่ในลิ้นชักต่อจากแอประบบ', tiles.length === 3 && tiles[2] === 'แอปC', tiles.join(' | '));
+    await page.evaluate(() => window.ninoHomeGrid.openDrawer());
+    await sleep(300);
+    await page.locator('#drawer-grid').getByRole('button', { name: 'แอปC' }).click();
     check('แตะแอปหลัง refresh เรียก launchApp', (await page.evaluate(() => window.__launched.join(','))) === 'com.example.c');
     check('หน้าโฮมที่มีแอปติดตั้งไม่มี error', errors.length === 0, errors.join(' | '));
     await ctx.close();

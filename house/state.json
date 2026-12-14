@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T07:40:36.946Z",
+  "generatedAt": "2026-12-14T08:21:51.271Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,60 +8,54 @@
   },
   "alerts": [
     {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743067"
-    },
-    {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/home-dock-flow มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา feat/h3-game-drawer ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/home-dock-flow",
+    "branch": "feat/h3-game-drawer",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "2bdf762",
-      "fullSha": "2bdf7625e417fdf429969128d762dc3ec33e7030",
-      "date": "2026-12-14T07:35:31+00:00",
-      "subject": "ci(sim): พิมพ์ผล am start และเหตุการณ์ ActivityManager ลงล็อก"
+      "sha": "cd026ae",
+      "fullSha": "cd026aee138e2084ea29645e21f5b1794ad0c53d",
+      "date": "2026-12-14T07:45:26+00:00",
+      "subject": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม (#126)"
     },
     "recent": [
       {
-        "sha": "2bdf762",
-        "date": "2026-12-14T07:35:31+00:00",
-        "subject": "ci(sim): พิมพ์ผล am start และเหตุการณ์ ActivityManager ลงล็อก"
+        "sha": "cd026ae",
+        "date": "2026-12-14T07:45:26+00:00",
+        "subject": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม (#126)"
       },
       {
-        "sha": "80fa8a4",
-        "date": "2026-12-14T07:30:19+00:00",
-        "subject": "ci(sim): เช็กสแต็กตอนยังอยู่ในอินโทร (สาเหตุที่ล้มซ้ำ)"
+        "sha": "a504698",
+        "date": "2026-12-14T03:21:14+00:00",
+        "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
       },
       {
-        "sha": "106f655",
-        "date": "2026-12-14T07:24:08+00:00",
-        "subject": "ci(sim): เช็กสแต็กรอได้ 60 วินาที และพิมพ์ผล dumpsys ลงล็อกเสมอ"
+        "sha": "e408977",
+        "date": "2026-12-14T02:42:23+00:00",
+        "subject": "feat(home): หน้าโฮม NINO H2b: วอลเปเปอร์ (#124)"
       },
       {
-        "sha": "c49d7ad",
-        "date": "2026-12-14T07:19:02+00:00",
-        "subject": "ci(sim): แก้เช็ก 'อยู่ในสแต็กกิจกรรม' ที่ล้มทั้งที่แอปเปิดแล้ว"
+        "sha": "c3c8a19",
+        "date": "2026-12-14T02:15:00+00:00",
+        "subject": "feat(home): หน้าโฮม NINO H2a: ตารางไอคอนและสไลด์หลายหน้า (#123)"
       },
       {
-        "sha": "98a2330",
-        "date": "2026-12-14T07:13:43+00:00",
-        "subject": "house: ซิงก์สถานะหลังเปลี่ยน sim-test.sh (am start -W)"
+        "sha": "ae7501e",
+        "date": "2026-12-13T23:02:48+00:00",
+        "subject": "docs(house): สรุปความสามารถและข้อจำกัดสำหรับ AI ที่ออกแบบพรอมป์ (#122)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
+      "branchOnRemote": false,
       "pullRefs": 126,
-      "mergedPrs": 122
+      "mergedPrs": 123
     }
   },
   "gh": {
@@ -70,42 +64,34 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 126,
-        "title": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม",
-        "createdAt": "2026-12-14T07:02:09Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/126",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "a504698",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743112",
-        "createdAt": "2026-12-14T03:21:18Z"
+        "headSha": "cd026ae",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49237941498",
+        "createdAt": "2026-12-14T07:45:29Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "a504698",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743110",
-        "createdAt": "2026-12-14T03:21:18Z"
+        "headSha": "cd026ae",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49237941486",
+        "createdAt": "2026-12-14T07:45:29Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "failure",
+        "conclusion": "success",
         "status": "completed",
-        "headSha": "a504698",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743067",
-        "createdAt": "2026-12-14T03:21:17Z"
+        "headSha": "cd026ae",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49237941621",
+        "createdAt": "2026-12-14T07:45:29Z"
       }
     ]
   },
@@ -114,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 266122,
+    "tokens": 213876,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T07:40:36.713Z",
+    "at": "2026-12-14T08:21:51.083Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
