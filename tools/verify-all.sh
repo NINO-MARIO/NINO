@@ -42,6 +42,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "Flux-Sim P2: NINO ในกรอบต่างต้นทาง: แชทจากล็อบบี้ 10/10, state และสะพานผ่าน sim-agent, วิดีโอมีเสียง (browser)" node tools/test/sim-app-frame.test.js
   step "Flux-Sim P3: บัสควบคุม schema v1: เมทริกซ์สิทธิ์ 100%, origin ถูกทิ้ง, ล็อก, ปุ่มหยุด ≤ 500 ms, เชลล์+แอปจริง (browser)" node tools/test/sim-bus.test.js
   step "Flux-Sim P4: CSP สำเนาทดสอบ, allowlist จากโค้ด, console error = 0 (ปกติ ลดการเคลื่อนไหว ออฟไลน์หลังโหลด ล็อบบี้→แชท)" node tools/test/sim-p4.test.js
+  step "หน้าโฮม NINO (H2a): ตาราง 4 คอลัมน์ สไลด์หลายหน้า แตะ NINO เรียกสะพาน, ไม่มีคำขอออกนอก, console error = 0 (browser)" node tools/test/home-grid.test.js
   step "Flux-Sim S1: ทะเบียน manifest (ตัวตรวจ 23 กรณีผิด 100%), ปุ่มจาก manifest, แอปใหม่โดยไม่แก้เชลล์" node tools/test/sim-s1.test.js
   step "Flux-OS S2: เปิด-กลับ 10/10, สถานะคงอยู่หลังสลับ, จำกัด 3 แอป, ปิดแอปไม่มีเฟรมค้าง, หยุดทันที (node)" node tools/test/sim-s2.test.js
   step "Flux-OS S3: บัสระหว่างแอป relay ผ่านเชลล์ ปฏิเสธที่ไม่ประกาศ 100%, ล็อกครบไม่มีเนื้อหา (node)" node tools/test/sim-s3.test.js

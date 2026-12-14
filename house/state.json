@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T23:01:51.411Z",
+  "generatedAt": "2026-12-14T01:53:52.486Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/capabilities-for-other-ai ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/home-h2a-grid-swipe ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/capabilities-for-other-ai",
+    "branch": "feat/home-h2a-grid-swipe",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "c2a6880",
-      "fullSha": "c2a688060b861714bf31bbc4ebed32f27bb7de8d",
-      "date": "2026-12-13T22:56:58+00:00",
-      "subject": "docs(house): คู่มือตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (#121)"
+      "sha": "ae7501e",
+      "fullSha": "ae7501ed75aa7f7f057b1af57152870a5fb375b6",
+      "date": "2026-12-13T23:02:48+00:00",
+      "subject": "docs(house): สรุปความสามารถและข้อจำกัดสำหรับ AI ที่ออกแบบพรอมป์ (#122)"
     },
     "recent": [
+      {
+        "sha": "ae7501e",
+        "date": "2026-12-13T23:02:48+00:00",
+        "subject": "docs(house): สรุปความสามารถและข้อจำกัดสำหรับ AI ที่ออกแบบพรอมป์ (#122)"
+      },
       {
         "sha": "c2a6880",
         "date": "2026-12-13T22:56:58+00:00",
@@ -44,18 +49,13 @@
         "sha": "2e5cbf7",
         "date": "2026-12-13T21:57:53+00:00",
         "subject": "test(sim-shell): แคบตัวกรอง console ให้ไม่ทิ้ง error ของแอปเอง (#118)"
-      },
-      {
-        "sha": "fa10af4",
-        "date": "2026-12-13T21:41:19+00:00",
-        "subject": "feat(sim): A6 หน้าแรก: บิลด์ sim ประกาศ HOME ได้ บิลด์จริงไม่เปลี่ยน (#116)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 121,
-      "mergedPrs": 118
+      "pullRefs": 122,
+      "mergedPrs": 119
     }
   },
   "gh": {
@@ -71,18 +71,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "c2a6880",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49175604544",
-        "createdAt": "2026-12-13T22:57:01Z"
+        "headSha": "ae7501e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49176220852",
+        "createdAt": "2026-12-13T23:02:51Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "c2a6880",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49175604464",
-        "createdAt": "2026-12-13T22:57:01Z"
+        "headSha": "ae7501e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49176220844",
+        "createdAt": "2026-12-13T23:02:51Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 374966,
+    "tokens": 274621,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-13T23:01:51.226Z",
+    "at": "2026-12-14T01:53:52.372Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
