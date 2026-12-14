@@ -109,15 +109,25 @@
     filter: drop-shadow(0 0 10px rgba(79, 209, 255, 0.35));
   }
   /* จอยสติ๊ก: วงกลมมุมล่างซ้าย เหนือแถบด่วน */
+  /* พื้นที่รับนิ้วของจอยสติ๊ก: ครึ่งซ้ายของจอ (วอลเปเปอร์ปัดได้จากครึ่งขวา) */
+  .joyzone {
+    position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 50%;
+    touch-action: none;
+  }
+  /* จอยสติ๊กวางตรงจุดที่นิ้วแตะ ซ่อนไว้เมื่อไม่มีนิ้วอยู่บนจอ */
   .pad {
     position: absolute; z-index: 6;
-    left: 18px; bottom: 112px;
+    left: 0; top: 0;
     width: 128px; height: 128px;
+    margin: -64px 0 0 -64px;
     border-radius: 50%;
     background: rgba(6, 11, 24, 0.55);
     border: 1px solid var(--edge);
-    touch-action: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
   }
+  .pad.show { opacity: 1; }
   .knob {
     position: absolute; left: 50%; top: 50%;
     width: 52px; height: 52px; margin: -26px 0 0 -26px;
@@ -180,6 +190,7 @@
 <body>
 <div class="stage" id="stage">
   <div class="pages" id="pages" aria-label="วอลเปเปอร์"></div>
+  <div class="joyzone" id="joyzone" aria-hidden="true"></div>
   <div class="statusbar" aria-hidden="false">
     <span id="clock">--:--</span>
     <button type="button" class="drawer-btn" id="drawer-open" aria-controls="drawer">แอป ▴</button>
@@ -501,20 +512,61 @@
     saveTimer = setTimeout(function () { writeSession(KEY_PAGE, pageIndex()); }, 150);
   }, { passive: true });
 
-  padEl.addEventListener('pointerdown', function (e) {
+  var joyzoneEl = document.getElementById('joyzone');
+  var joyHideTimer = 0;
+  var JOY_R = 64;          // รัศมีจอยสติ๊ก (ครึ่งหนึ่งของความกว้าง 128px)
+  var JOY_IDLE_MS = 1200;  // ไม่มีนิ้วบนจอนานเท่านี้แล้วจอยจะจางหาย
+  function stageXY(e) {
+    var r = stageEl.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  // จุดศูนย์กลางจอยต้องอยู่ในครึ่งซ้ายและไม่ล้นขอบจอ
+  function clampPad(x, y) {
+    var W = stageEl.clientWidth, H = stageEl.clientHeight;
+    var pad = JOY_R + 8;
+    return {
+      x: Math.min(Math.max(x, pad), Math.max(pad, W / 2 - pad)),
+      y: Math.min(Math.max(y, pad), Math.max(pad, H - pad))
+    };
+  }
+  function joyDown(e) {
+    clearTimeout(joyHideTimer);
     padDown = true;
-    padEl.setPointerCapture(e.pointerId);
+    joyzoneEl.setPointerCapture(e.pointerId);
+    var p = stageXY(e), c = clampPad(p.x, p.y);
+    padEl.style.left = c.x + 'px';
+    padEl.style.top = c.y + 'px';
+    padEl.classList.add('show');
     padMove(e);
-  });
-  padEl.addEventListener('pointermove', function (e) { if (padDown) padMove(e); });
+  }
+  function joyMove(e) {
+    if (!padDown) return;
+    var p = stageXY(e);
+    var cx = parseFloat(padEl.style.left), cy = parseFloat(padEl.style.top);
+    var dx = p.x - cx, dy = p.y - cy, len = Math.hypot(dx, dy), lim = JOY_R * 0.9;
+    if (len > lim) {
+      // ติดตามนิ้ว: ดึงจอยตามไปโดยให้นิ้วอยู่ขอบวง
+      var c = clampPad(cx + dx * (len - lim) / len, cy + dy * (len - lim) / len);
+      padEl.style.left = c.x + 'px';
+      padEl.style.top = c.y + 'px';
+    }
+    padMove(e);
+  }
+  function joyUp() {
+    padRelease();
+    clearTimeout(joyHideTimer);
+    joyHideTimer = setTimeout(function () { padEl.classList.remove('show'); }, JOY_IDLE_MS);
+  }
+  joyzoneEl.addEventListener('pointerdown', joyDown);
+  joyzoneEl.addEventListener('pointermove', joyMove);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
-    padEl.addEventListener(t, padRelease);
+    joyzoneEl.addEventListener(t, joyUp);
   });
 
   // ปัดขึ้นจากครึ่งล่างของจอ (ไม่นับการเริ่มจากจอยสติ๊กหรือแถบด่วน) เพื่อเปิดลิ้นชัก
   var swipeStartY = null;
   stageEl.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('#pad, #dock, #nino-slot, .drawer-btn')) { swipeStartY = null; return; }
+    if (e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn')) { swipeStartY = null; return; }
     swipeStartY = e.clientY;
   });
   stageEl.addEventListener('pointerup', function (e) {

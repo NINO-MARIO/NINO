@@ -208,6 +208,53 @@ function loadPlaywright() {
     await s.ctx.close();
   }
 
+  // 2c) จอยสติ๊กลอยตามนิ้วในครึ่งซ้าย: โผล่ตรงจุดแตะ ติดตามนิ้ว จางหายเมื่อไม่มีนิ้ว และไม่เปิดลิ้นชัก
+  {
+    const s = await open({});
+    const { page } = s;
+    const padState = () => page.evaluate(() => {
+      const p = document.getElementById('pad');
+      return { show: p.classList.contains('show'), left: parseFloat(p.style.left), top: parseFloat(p.style.top) };
+    });
+    const W = await page.evaluate(() => document.getElementById('stage').clientWidth);
+    await page.mouse.move(100, 500);
+    await page.mouse.down();
+    await sleep(80);
+    const a = await padState();
+    check('แตะครึ่งซ้ายแล้วจอยโผล่ที่จุดแตะ', a.show && Math.abs(a.left - 100) < 2 && Math.abs(a.top - 500) < 2, JSON.stringify(a));
+    await page.mouse.move(100, 200, { steps: 8 });
+    await sleep(80);
+    const b = await padState();
+    check('ลากนิ้วขึ้น จอยตามนิ้วไปด้วย (ไม่ค้างที่จุดเดิม)', b.top < 500 - 100, 'top = ' + b.top);
+    check('ติดตามนิ้วแล้วทิศยังชี้ขึ้น (ทิศ 0)', (await page.evaluate(() => window.ninoHomeGrid.heroFacing())) === 0);
+    check('จอยไม่ล้นออกนอกครึ่งซ้ายของจอ', b.left <= W / 2, 'left = ' + b.left + ' / ' + (W / 2));
+    await page.mouse.up();
+    await sleep(200);
+    check('ปล่อยนิ้วแล้วจอยยังอยู่ช่วงสั้นๆ', (await padState()).show);
+    await sleep(1400);
+    check('ไม่มีนิ้วบนจอนานพอแล้วจอยจางหาย', !(await padState()).show);
+
+    // ครึ่งขวาไม่ใช่จอยสติ๊ก และการปัดขึ้นจากครึ่งขวาเปิดลิ้นชักได้
+    await page.mouse.move(W - 60, 500);
+    await page.mouse.down();
+    await page.mouse.up();
+    await sleep(200);
+    check('แตะครึ่งขวาไม่เปิดจอยสติ๊ก', !(await padState()).show);
+    await page.mouse.move(100, 800);
+    await page.mouse.down();
+    await page.mouse.move(100, 600, { steps: 8 });
+    await page.mouse.up();
+    await sleep(200);
+    check('ปัดขึ้นที่ครึ่งซ้ายไม่เปิดลิ้นชัก', !(await page.evaluate(() => window.ninoHomeGrid.drawerOpen())));
+    await page.mouse.move(W - 60, 800);
+    await page.mouse.down();
+    await page.mouse.move(W - 60, 600, { steps: 8 });
+    await page.mouse.up();
+    await sleep(200);
+    check('ปัดขึ้นที่ครึ่งขวาเปิดลิ้นชัก', await page.evaluate(() => window.ninoHomeGrid.drawerOpen()));
+    await s.ctx.close();
+  }
+
   // 8) รายการแปลกปลอมในลิ้นชักถูกคัดออก และข้อความแทรกโค้ดไม่ถูกรัน
   {
     const s = await open({});
