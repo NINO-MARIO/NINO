@@ -185,6 +185,29 @@ function loadPlaywright() {
     await s.ctx.close();
   }
 
+  // 2b) คลิปเดินของแต่ละทิศมีไฟล์ครบ และเดินแล้วใช้คลิปของทิศนั้น หยุดแล้วกลับเป็นภาพนิ่ง
+  {
+    const base = path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'home');
+    const missing = [];
+    for (let d = 0; d < 8; d++) {
+      for (const f of [path.join(base, 'walk', 'walk-d' + d + '.webp'), path.join(base, 'sprite', 'd' + d + '.webp')]) {
+        if (!fs.existsSync(f)) missing.push(path.relative(base, f));
+      }
+    }
+    check('มีคลิปเดินและภาพนิ่งครบ 8 ทิศ', missing.length === 0, missing.join(', ') || '16/16');
+    const s = await open({});
+    const { page } = s;
+    await page.evaluate(() => window.ninoHomeGrid.setJoystick(0, -1)); // เหนือ = ทิศ 0
+    await sleep(150);
+    const walkSrc = await page.evaluate(() => document.getElementById('hero').getAttribute('src'));
+    check('ตอนเดินขึ้นเหนือใช้คลิปเดินทิศ 0', walkSrc === './walk/walk-d0.webp', String(walkSrc));
+    await page.evaluate(() => window.ninoHomeGrid.stopJoystick());
+    await sleep(150);
+    const idleSrc = await page.evaluate(() => document.getElementById('hero').getAttribute('src'));
+    check('หยุดแล้วกลับเป็นภาพนิ่งทิศเดิม', idleSrc === './sprite/d0.webp', String(idleSrc));
+    await s.ctx.close();
+  }
+
   // 8) รายการแปลกปลอมในลิ้นชักถูกคัดออก และข้อความแทรกโค้ดไม่ถูกรัน
   {
     const s = await open({});

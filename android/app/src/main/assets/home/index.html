@@ -108,13 +108,6 @@
     pointer-events: none;
     filter: drop-shadow(0 0 10px rgba(79, 209, 255, 0.35));
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero.walk { animation: bob 0.36s ease-in-out infinite; }
-  }
-  @keyframes bob {
-    0%, 100% { margin-top: 0; }
-    50% { margin-top: -6px; }
-  }
   /* จอยสติ๊ก: วงกลมมุมล่างซ้าย เหนือแถบด่วน */
   .pad {
     position: absolute; z-index: 6;
@@ -237,6 +230,7 @@
   var pagesEl = document.getElementById('pages');
   var dotsEl = document.getElementById('dots');
   var heroEl = document.getElementById('hero');
+  var isMoving = false;
   var padEl = document.getElementById('pad');
   var knobEl = document.getElementById('knob');
   var drawerEl = document.getElementById('drawer');
@@ -378,14 +372,19 @@
     var h = Math.round(stageEl.clientHeight * 0.24);
     return Math.max(150, Math.min(230, h));
   }
+  function reducedMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
   function placeHero() {
     heroEl.style.setProperty('--hero-h', heroH() + 'px');
     heroEl.style.left = Math.round(pos.x) + 'px';
     heroEl.style.top = Math.round(pos.y) + 'px';
-    // เปลี่ยนภาพเฉพาะตอนเปลี่ยนทิศ ไม่ตั้ง src ทุกเฟรม
-    if (heroEl.dataset.pose !== String(facing)) {
-      heroEl.src = './sprite/d' + facing + '.webp';
-      heroEl.dataset.pose = String(facing);
+    // ตอนเดินใช้คลิปเดินของทิศนั้น ตอนหยุดใช้ภาพนิ่ง เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
+    var wantWalk = isMoving && !reducedMotion();
+    var key = facing + (wantWalk ? 'w' : 's');
+    if (heroEl.dataset.pose !== key) {
+      heroEl.src = wantWalk ? './walk/walk-d' + facing + '.webp' : './sprite/d' + facing + '.webp';
+      heroEl.dataset.pose = key;
     }
   }
 
@@ -433,11 +432,12 @@
     var dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
     last = t;
     if (inMag > 0) {
+      isMoving = true;
       step(dt);
-      heroEl.classList.add('walk');
       raf = requestAnimationFrame(tick);
     } else {
-      heroEl.classList.remove('walk');
+      isMoving = false;
+      placeHero();
       raf = 0; last = 0;
     }
   }
