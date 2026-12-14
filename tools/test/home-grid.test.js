@@ -1,0 +1,134 @@
+/* หน้าโฮม NINO (H2a): ตารางไอคอน 4 คอลัมน์ สไลด์ไปหน้าอื่น จุดบอกหน้า และการแตะ
+   - ตาราง 4 คอลัมน์บนจอโทรศัพท์ ไม่มีแนวนอนล้นหน้า
+   - รายการเกิน 16 ไอคอนแบ่งเป็นหลายหน้า และสไลด์ด้วยล้อเลื่อนแนวนอนไปหน้าถัดไปได้
+   - แตะ NINO เรียกสะพาน NinoHome.openNino() และแตะแอปที่ยังไม่เปิดแสดงข้อความ ไม่เรียกสะพาน
+   - ไม่มีคำขอออกนอกไฟล์ของแอป, console error = 0, pageerror = 0 (ปกติ และลดการเคลื่อนไหว)
+   รัน: node tools/test/home-grid.test.js */
+'use strict';
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const PAGE = path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'home', 'index.html');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function loadPlaywright() {
+  const tries = ['playwright', '/opt/npm-tools/node_modules/playwright', path.join(process.env.HOME || '', '.npm-global/lib/node_modules/playwright')];
+  for (const t of tries) { try { return require(t); } catch (e) { /* next */ } }
+  throw new Error('playwright is not installed');
+}
+
+(async () => {
+  const results = [];
+  const check = (name, ok, extra) => { results.push([name, !!ok]); console.log((ok ? 'ผ่าน: ' : 'ไม่ผ่าน: ') + name + (extra ? ' — ' + extra : '')); };
+  const { chromium } = loadPlaywright();
+  const browser = await chromium.launch();
+  const url = pathToFileURL(PAGE).href;
+
+  async function open(opts) {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: false, ...opts.ctx });
+    await ctx.addInitScript(() => {
+      window.__opened = 0;
+      window.NinoHome = { openNino() { window.__opened += 1; } };
+    });
+    const page = await ctx.newPage();
+    const errors = [];
+    const external = [];
+    page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    page.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith('data:')) external.push(r.url()); });
+    await page.goto(url);
+    await sleep(200);
+    return { ctx, page, errors, external };
+  }
+
+  // 1) หน้าเริ่มต้น: NINO กับแอปที่ยังไม่เปิด ตาราง 4 คอลัมน์ ไม่ล้นแนวนอน
+  {
+    const s = await open({});
+    const { page } = s;
+    const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.page')).gridTemplateColumns.split(' ').length);
+    check('ตาราง 4 คอลัมน์บนจอโทรศัพท์', cols === 4, 'คอลัมน์ = ' + cols);
+    const tiles = await page.evaluate(() => document.querySelectorAll('.tile').length);
+    check('มีไอคอนเริ่มต้น 3 รายการ (NINO, ตั้งค่า, ร้านแอป)', tiles === 3, 'จำนวน = ' + tiles);
+    const nino = await page.getByRole('button', { name: 'NINO' }).count();
+    check('มีปุ่ม NINO ที่เข้าถึงได้ด้วยชื่อ', nino === 1);
+    const noHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    check('หน้าไม่มีการเลื่อนแนวนอนเกินจอ', noHScroll);
+    check('หน้าเริ่มต้นมี 1 หน้า', await page.evaluate(() => window.ninoHomeGrid.pageCount()) === 1);
+    await s.ctx.close();
+  }
+
+  // 2) แตะ NINO เรียกสะพาน, แตะแอปที่ยังไม่เปิดไม่เรียก
+  {
+    const s = await open({});
+    const { page } = s;
+    await page.getByRole('button', { name: 'NINO' }).click();
+    check('แตะ NINO เรียกสะพาน openNino ครั้งเดียว', await page.evaluate(() => window.__opened) === 1);
+    await page.getByRole('button', { name: /ตั้งค่า/ }).click();
+    await sleep(100);
+    const toastText = await page.evaluate(() => document.getElementById('toast').textContent);
+    check('แตะแอปที่ยังไม่เปิดแสดงข้อความและไม่เรียกสะพาน', toastText.includes('ยังไม่เปิดใช้งาน') && await page.evaluate(() => window.__opened) === 1, toastText);
+    check('แอปที่ยังไม่เปิดมีป้าย (ยังไม่เปิดใช้งาน) ใน aria-label', await page.getByRole('button', { name: /ตั้งค่า.*ยังไม่เปิดใช้งาน/ }).count() === 1);
+    await s.ctx.close();
+  }
+
+  // 3) 40 รายการ: แบ่ง 3 หน้า (16, 16, 8) และสไลด์ไปหน้าถัดไปด้วยล้อเลื่อนแนวนอน
+  {
+    const s = await open({});
+    const { page } = s;
+    const list = [{ id: 'nino', label: 'NINO' }];
+    for (let i = 1; i < 40; i++) list.push({ id: 'app' + i, label: 'แอป' + i });
+    await page.evaluate((l) => window.ninoHomeGrid.setApps(l), list);
+    await sleep(150);
+    const pages = await page.evaluate(() => window.ninoHomeGrid.pageCount());
+    check('40 ไอคอนแบ่งเป็น 3 หน้า', pages === 3, 'หน้า = ' + pages);
+    const dots = await page.evaluate(() => document.querySelectorAll('.dot').length);
+    check('จุดบอกหน้ามี 3 จุด', dots === 3, 'จุด = ' + dots);
+    await page.mouse.move(206, 450);
+    await page.mouse.wheel(380, 0);
+    await sleep(900);
+    const now = await page.evaluate(() => window.ninoHomeGrid.currentPage());
+    check('ล้อเลื่อนแนวนอนพาไปหน้า 2', now === 1, 'หน้าปัจจุบัน = ' + now);
+    const active = await page.evaluate(() => [...document.querySelectorAll('.dot')].findIndex(d => d.getAttribute('aria-current') === 'true'));
+    check('จุดหน้าปัจจุบันตรงกับหน้าที่สไลด์ไป', active === 1, 'จุดที่ใช้งาน = ' + active);
+    await s.ctx.close();
+  }
+
+  // 4) รายการแปลกปลอม (ไม่มี id หรือ label) ถูกคัดออก และข้อความแทรกโค้ดไม่ถูกรัน
+  {
+    const s = await open({});
+    const { page } = s;
+    await page.evaluate(() => window.ninoHomeGrid.setApps([
+      { id: 'ok', label: 'ปกติ' }, { label: 'ไม่มี id' }, { id: 'x' }, null,
+      { id: 'evil', label: '<img src=x onerror="window.__xss=1">' }
+    ]));
+    await sleep(100);
+    const n = await page.evaluate(() => document.querySelectorAll('.tile').length);
+    const xss = await page.evaluate(() => window.__xss === 1);
+    check('คัดรายการที่ไม่ครบออก เหลือ 2 รายการ', n === 2, 'จำนวน = ' + n);
+    check('ข้อความที่มีแท็ก HTML ไม่ถูกรัน', !xss);
+    await s.ctx.close();
+  }
+
+  // 5) ลดการเคลื่อนไหว และไม่มีคำขอออกนอก / error ในทุกเซสชัน
+  {
+    const s = await open({ ctx: { reducedMotion: 'reduce' } });
+    const { page, errors, external } = s;
+    await page.getByRole('button', { name: 'NINO' }).click();
+    await sleep(300);
+    check('ลดการเคลื่อนไหว: ทำงานได้ ไม่มี error', errors.length === 0, errors.join(' | '));
+    check('ไม่มีคำขอออกนอกไฟล์ของแอป', external.length === 0, external.join(' , '));
+    await s.ctx.close();
+  }
+  {
+    const s = await open({});
+    const { errors, external, ctx } = s;
+    await sleep(300);
+    check('ปกติ: console error = 0 และ pageerror = 0', errors.length === 0, errors.join(' | '));
+    check('ปกติ: ไม่มีคำขอออกนอกไฟล์ของแอป', external.length === 0, external.join(' , '));
+    await ctx.close();
+  }
+
+  await browser.close();
+  const fail = results.filter(([, ok]) => !ok).length;
+  console.log(`สรุป: ${results.length - fail}/${results.length} ผ่าน`);
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error('ผิดพลาด: ' + e.message); process.exit(1); });

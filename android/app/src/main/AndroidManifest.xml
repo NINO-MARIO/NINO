@@ -21,9 +21,22 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <!-- ค่าจริงของแอปคือ LAUNCHER; build type sim เปลี่ยนเป็น DEFAULT เพื่อให้หน้าโฮมของ Flux-Sim เป็นตัวเปิดแทน -->
+                <!-- ค่าจริงของแอปคือ LAUNCHER; build type sim เปลี่ยนเป็น DEFAULT เพื่อให้เปิดจากลิ้นชักแอปได้ -->
                 <category android:name="${launcherCategory}" />
+            </intent-filter>
+        </activity>
+
+        <!-- หน้าโฮม (H2a): ตัวที่ผู้ใช้เลือกเป็นหน้าแรกได้ ค่า HOME มาจาก homeCategory ใน build.gradle.kts -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="${homeCategory}" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
     </application>

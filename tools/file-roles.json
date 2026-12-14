@@ -347,5 +347,8 @@
   "render.yaml": "การตั้งค่า Render Blueprint ของ Flux-Sim H1: สองไซต์ static คนละ origin พร้อม CSP header",
   "tools/test/sim-h1.test.js": "ทดสอบ Flux-Sim H1: สร้างเปลือกและสำเนา เสิร์ฟคนละ origin ตาม CSP ใน render.yaml และตรวจการเปิดแอป",
   "house/CAPABILITIES.md": "บ้านของ Claude: สิ่งที่เชื่อมต่อและทำได้จริง (BrowserStack, GitHub, Render) ขีดจำกัด และกติกาการใช้เป็นดวงตา",
-  "house/DEVICE-CHECK.md": "บ้านของ Claude: ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (ตรงกับสกิล nino-device-check)"
+  "house/DEVICE-CHECK.md": "บ้านของ Claude: ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (ตรงกับสกิล nino-device-check)",
+  "android/app/src/main/java/app/nino/HomeActivity.kt": "หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น",
+  "android/app/src/main/assets/home/index.html": "หน้าโฮม NINO (H2a): ตารางไอคอน 4 คอลัมน์ สไลด์หลายหน้า จุดบอกหน้า ไม่มีเครือข่าย จุดเชื่อม setApps สำหรับร้านแอปในอนาคต",
+  "tools/test/home-grid.test.js": "หน้าโฮม NINO (H2a): ทดสอบตาราง สไลด์ การแตะ NINO การคัดกรองรายการ ความปลอดภัย console error = 0 (browser)"
 }

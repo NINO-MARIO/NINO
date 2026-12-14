@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>หน้าโฮม NINO</title>
+<style>
+  :root {
+    --bg-top: #0b1d3a;
+    --bg-low: #060b18;
+    --ink: #e6f6ff;
+    --muted: #7fa3c2;
+    --accent: #4fd1ff;
+    --tile: rgba(20, 46, 84, 0.55);
+    --edge: rgba(79, 209, 255, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-low);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg-top) 0%, var(--bg-low) 70%);
+  }
+  .stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .pages {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pages::-webkit-scrollbar { display: none; }
+  .page {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: 22px 8px;
+    padding: 48px 16px 16px;
+  }
+  .tile {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    background: var(--tile);
+    border: 1px solid var(--edge);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    box-shadow: 0 0 18px rgba(79, 209, 255, 0.18);
+  }
+  .tile[data-soon="1"] .icon { color: var(--muted); opacity: 0.6; box-shadow: none; }
+  .label {
+    max-width: 100%;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 0 18px;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    opacity: 0.4;
+  }
+  .dot[aria-current="true"] { opacity: 1; background: var(--accent); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom) + 84px);
+    transform: translateX(-50%);
+    background: rgba(6, 11, 24, 0.92);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .toast { transition: opacity 0.2s; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="pages" id="pages"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var PER_PAGE = 16;
+  var apps = [
+    { id: 'nino', label: 'NINO' },
+    { id: 'settings', label: 'ตั้งค่า', soon: true },
+    { id: 'store', label: 'ร้านแอป', soon: true }
+  ];
+
+  var pagesEl = document.getElementById('pages');
+  var dotsEl = document.getElementById('dots');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = 0;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1600);
+  }
+
+  // รับเฉพาะรายการที่มี id และ label เป็นข้อความ ป้องกันค่าแปลกปลอม
+  function clean(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (a) {
+      if (a && typeof a.id === 'string' && a.id && typeof a.label === 'string' && a.label) {
+        out.push({ id: a.id.slice(0, 64), label: a.label.slice(0, 24), soon: !!a.soon });
+      }
+    });
+    return out;
+  }
+
+  function paginate(list) {
+    var pages = [];
+    for (var i = 0; i < list.length; i += PER_PAGE) pages.push(list.slice(i, i + PER_PAGE));
+    return pages.length ? pages : [[]];
+  }
+
+  function launch(app) {
+    if (app.soon) { toast(app.label + ' ยังไม่เปิดใช้งาน'); return; }
+    if (app.id === 'nino' && window.NinoHome && typeof window.NinoHome.openNino === 'function') {
+      window.NinoHome.openNino();
+      return;
+    }
+    toast('ยังไม่มีการเชื่อมต่อ');
+  }
+
+  function tileEl(app) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.dataset.app = app.id;
+    b.setAttribute('aria-label', app.label + (app.soon ? ' (ยังไม่เปิดใช้งาน)' : ''));
+    if (app.soon) b.setAttribute('data-soon', '1');
+    var ic = document.createElement('span');
+    ic.className = 'icon';
+    ic.setAttribute('aria-hidden', 'true');
+    ic.textContent = app.label.charAt(0);
+    var lb = document.createElement('span');
+    lb.className = 'label';
+    lb.textContent = app.label;
+    b.appendChild(ic);
+    b.appendChild(lb);
+    b.addEventListener('click', function () { launch(app); });
+    return b;
+  }
+
+  function pageIndex() {
+    var w = pagesEl.clientWidth || 1;
+    return Math.round(pagesEl.scrollLeft / w);
+  }
+
+  function updateDots() {
+    var idx = pageIndex();
+    Array.prototype.forEach.call(dotsEl.children, function (d, i) {
+      d.setAttribute('aria-current', i === idx ? 'true' : 'false');
+    });
+  }
+
+  function render(list) {
+    pagesEl.textContent = '';
+    dotsEl.textContent = '';
+    paginate(list).forEach(function (chunk) {
+      var page = document.createElement('div');
+      page.className = 'page';
+      chunk.forEach(function (app) { page.appendChild(tileEl(app)); });
+      pagesEl.appendChild(page);
+      var d = document.createElement('span');
+      d.className = 'dot';
+      dotsEl.appendChild(d);
+    });
+    pagesEl.scrollLeft = 0;
+    updateDots();
+  }
+
+  pagesEl.addEventListener('scroll', updateDots, { passive: true });
+
+  // จุดเชื่อมสำหรับการเพิ่มแอปในอนาคต (H2d ร้านแอป) ใช้ได้เฉพาะรายการที่ผ่านการตรวจแล้ว
+  window.ninoHomeGrid = {
+    setApps: function (list) {
+      var c = clean(list);
+      apps = c.length ? c : apps;
+      render(apps);
+    },
+    pageCount: function () { return pagesEl.children.length; },
+    currentPage: function () { return pageIndex(); }
+  };
+
+  render(apps);
+})();
+</script>
+</body>
+</html>

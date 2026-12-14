@@ -151,8 +151,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 43026,
-   "sha": "30aac9c38f262009"
+   "bytes": 43402,
+   "sha": "a4e3ec6c8088ceef"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3583,
-   "sha": "526d348e842711c9"
+   "bytes": 3611,
+   "sha": "d0226acb7871b1b3"
   },
   {
    "path": "house/test.js",
