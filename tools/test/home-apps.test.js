@@ -192,6 +192,56 @@ function loadPlaywright() {
     await ctx.close();
   }
 
+  // 9) วอลเปเปอร์ของฉัน: เลือกรูปในหน้าตั้งค่า ย่อและเก็บในเครื่อง แล้วลบได้
+  const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+  {
+    const s = await open(SETTINGS, settingsBridge, DEVICE);
+    const { page, errors } = s;
+    check('ตอนยังไม่มีรูปของฉัน ปุ่มลบถูกซ่อน', (await page.evaluate(() => document.getElementById('clear-wp').hidden)) === true);
+    await page.setInputFiles('#file-wp', { name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(PNG_B64, 'base64') });
+    await page.waitForFunction(() => (localStorage.getItem('nino.home.wallpaperCustom') || '').indexOf('data:image/jpeg') === 0, null, { timeout: 5000 }).catch(() => {});
+    const stored = await page.evaluate(() => localStorage.getItem('nino.home.wallpaperCustom') || '');
+    check('รูปที่เลือกถูกย่อเป็น JPEG และเก็บในเครื่อง', stored.indexOf('data:image/jpeg') === 0, stored.slice(0, 24));
+    check('เลือกรูปแล้วตั้งเป็นวอลเปเปอร์ที่ 5 ทันที', (await page.evaluate(() => localStorage.getItem('nino.home.wallpaper'))) === '4');
+    check('มีช่องรูปของฉันหนึ่งช่องและปุ่มลบแสดง', await page.evaluate(() => document.querySelectorAll('#swatches .custom').length === 1 && document.getElementById('clear-wp').hidden === false));
+    await page.evaluate(() => localStorage.setItem('nino.home.wallpaper', '0'));
+    await page.locator('#swatches .custom').click();
+    check('แตะช่องรูปของฉันตั้งค่าเป็นวอลเปเปอร์ที่ 5', (await page.evaluate(() => localStorage.getItem('nino.home.wallpaper'))) === '4');
+    await page.getByRole('button', { name: 'ลบ', exact: true }).click();
+    check('ลบรูปของฉันแล้วเอาออกจากเครื่อง', (await page.evaluate(() => localStorage.getItem('nino.home.wallpaperCustom'))) === null);
+    check('ลบแล้ววอลเปเปอร์กลับเป็นแบบแรก', (await page.evaluate(() => localStorage.getItem('nino.home.wallpaper'))) === '0');
+    check('ลบแล้วปุ่มลบถูกซ่อนและไม่มีช่องรูปของฉัน', await page.evaluate(() => document.getElementById('clear-wp').hidden === true && document.querySelectorAll('#swatches .custom').length === 0));
+    check('หน้าตั้งค่าเลือกและลบรูปไม่มี error', errors.length === 0, errors.join(' | '));
+    await s.ctx.close();
+  }
+
+  // 9b) หน้าโฮมรับรูปของฉัน: โหลดใหม่เห็นหน้าที่ 5 และ refresh() เมื่อกลับจากแอปตั้งค่า
+  {
+    const homeBridge = () => {
+      window.NinoHome = {
+        openNino() {}, openSettings() {}, openStore() {},
+        listApps() { return '[]'; }, launchApp() {}
+      };
+    };
+    const s = await open(HOME, homeBridge);
+    const { page, errors } = s;
+    check('ไม่มีรูปของฉัน หน้าโฮมมี 4 หน้า', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 4);
+    await page.evaluate((url) => {
+      localStorage.setItem('nino.home.wallpaperCustom', url);
+      localStorage.setItem('nino.home.wallpaper', '4');
+    }, 'data:image/png;base64,' + PNG_B64);
+    await page.evaluate(() => window.ninoHomeGrid.refresh());
+    await sleep(200);
+    check('หลังมีรูปของฉัน refresh() สร้างหน้าที่ 5', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 5);
+    check('หน้าโฮมเปิดที่รูปของฉันตามที่เลือกไว้', (await page.evaluate(() => window.ninoHomeGrid.currentPage())) === 4);
+    await page.evaluate(() => localStorage.removeItem('nino.home.wallpaperCustom'));
+    await page.evaluate(() => window.ninoHomeGrid.refresh());
+    await sleep(200);
+    check('ลบรูปแล้ว refresh() กลับเป็น 4 หน้า', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 4);
+    check('หน้าโฮมที่ใช้รูปของฉันไม่มี error', errors.length === 0, errors.join(' | '));
+    await s.ctx.close();
+  }
+
   await browser.close();
   const fail = results.filter(([, ok]) => !ok).length;
   console.log(`สรุป: ${results.length - fail}/${results.length} ผ่าน`);
