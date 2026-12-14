@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T14:26:19.674Z",
+  "generatedAt": "2026-12-14T23:08:07.588Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/h3-idle-floating-joy ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/settings-wallpaper-pick ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/h3-idle-floating-joy",
+    "branch": "feat/settings-wallpaper-pick",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "141b6f1",
-      "fullSha": "141b6f1c2b64ea5b0ac8e0ea1aec5bda2518a298",
-      "date": "2026-12-14T13:28:52+00:00",
-      "subject": "feat(home): คลิปเดินตามทิศจอยสติ๊ก 8 ทิศจากวิดีโอตัวละคร (#128)"
+      "sha": "5a7ea3a",
+      "fullSha": "5a7ea3a14cba29dcba57f8fa463ce79ce7ed5dc6",
+      "date": "2026-12-14T17:23:02+00:00",
+      "subject": "feat(home): ท่ายืนนิ่ง 8 ทิศ และจอยสติ๊กลอยตามนิ้วในครึ่งซ้าย (#129)"
     },
     "recent": [
+      {
+        "sha": "5a7ea3a",
+        "date": "2026-12-14T17:23:02+00:00",
+        "subject": "feat(home): ท่ายืนนิ่ง 8 ทิศ และจอยสติ๊กลอยตามนิ้วในครึ่งซ้าย (#129)"
+      },
       {
         "sha": "141b6f1",
         "date": "2026-12-14T13:28:52+00:00",
@@ -44,18 +49,13 @@
         "sha": "a504698",
         "date": "2026-12-14T03:21:14+00:00",
         "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
-      },
-      {
-        "sha": "e408977",
-        "date": "2026-12-14T02:42:23+00:00",
-        "subject": "feat(home): หน้าโฮม NINO H2b: วอลเปเปอร์ (#124)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 128,
-      "mergedPrs": 125
+      "pullRefs": 129,
+      "mergedPrs": 126
     }
   },
   "gh": {
@@ -67,31 +67,31 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "141b6f1",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49297404786",
-        "createdAt": "2026-12-14T13:28:56Z"
+        "headSha": "5a7ea3a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49346967745",
+        "createdAt": "2026-12-14T17:23:06Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "141b6f1",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49297404673",
-        "createdAt": "2026-12-14T13:28:56Z"
+        "headSha": "5a7ea3a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49346967976",
+        "createdAt": "2026-12-14T17:23:06Z"
       },
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "141b6f1",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49297404825",
-        "createdAt": "2026-12-14T13:28:56Z"
+        "headSha": "5a7ea3a",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49346967783",
+        "createdAt": "2026-12-14T17:23:06Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 348794,
+    "tokens": 265733,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T14:26:15.318Z",
+    "at": "2026-12-14T23:08:05.057Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
