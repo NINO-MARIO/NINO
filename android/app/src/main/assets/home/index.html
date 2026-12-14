@@ -13,6 +13,8 @@
     --accent: #4fd1ff;
     --tile: rgba(20, 46, 84, 0.55);
     --edge: rgba(79, 209, 255, 0.35);
+    --cols: 4;
+    --icon: 60px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -27,6 +29,9 @@
   body {
     background: radial-gradient(120% 80% at 50% 0%, var(--bg-top) 0%, var(--bg-low) 70%);
   }
+  body.wp-1 { background: radial-gradient(120% 80% at 50% 0%, #2a0f4a 0%, #07040f 70%); }
+  body.wp-2 { background: radial-gradient(120% 80% at 50% 0%, #0d4a4a 0%, #04100f 70%); }
+  body.wp-3 { background: #05070d; }
   .stage {
     height: 100%;
     display: flex;
@@ -49,7 +54,7 @@
     height: 100%;
     scroll-snap-align: start;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--cols), 1fr);
     grid-auto-rows: min-content;
     align-content: start;
     gap: 22px 8px;
@@ -67,22 +72,22 @@
     gap: 8px;
     padding: 0;
     cursor: pointer;
+    min-width: 0;
     -webkit-tap-highlight-color: transparent;
   }
   .icon {
-    width: 60px;
-    height: 60px;
+    width: min(var(--icon), 100%);
+    aspect-ratio: 1 / 1;
     border-radius: 16px;
     background: var(--tile);
     border: 1px solid var(--edge);
     display: grid;
     place-items: center;
-    font-size: 24px;
+    font-size: calc(var(--icon) * 0.4);
     font-weight: 700;
     color: var(--accent);
     box-shadow: 0 0 18px rgba(79, 209, 255, 0.18);
   }
-  .tile[data-soon="1"] .icon { color: var(--muted); opacity: 0.6; box-shadow: none; }
   .label {
     max-width: 100%;
     font-size: 12px;
@@ -121,10 +126,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .toast { transition: opacity 0.2s; }
   }
-  /* วอลเปเปอร์ (H2b): 4 แบบ เลือกจากแผ่นล่างที่เปิดด้วยการกดค้างบนพื้นที่ว่าง */
-  body.wp-1 { background: radial-gradient(120% 80% at 50% 0%, #2a0f4a 0%, #07040f 70%); }
-  body.wp-2 { background: radial-gradient(120% 80% at 50% 0%, #0d4a4a 0%, #04100f 70%); }
-  body.wp-3 { background: #05070d; }
+  /* แผ่นวอลเปเปอร์: เปิดด้วยการกดค้างบนพื้นที่ว่าง */
   .sheet {
     position: fixed;
     left: 0;
@@ -179,17 +181,28 @@
 <script>
 (function () {
   'use strict';
-  var PER_PAGE = 16;
-  var apps = [
-    { id: 'nino', label: 'NINO' },
-    { id: 'settings', label: 'ตั้งค่า', soon: true },
-    { id: 'store', label: 'ร้านแอป', soon: true }
+
+  // ค่าที่ผู้ใช้ตั้งไว้ในแอปตั้งค่า (ใช้ localStorage ของ origin เดียวกัน)
+  var KEY_WP = 'nino.home.wallpaper';
+  var KEY_COLS = 'nino.home.columns';
+  var KEY_ICON = 'nino.home.iconSize';
+  var WALLPAPER_NAMES = ['ค่าเริ่มต้น', 'ม่วงลึก', 'เขียวมรกต', 'ดำสนิท'];
+  var ICON_PX = { s: 52, m: 60, l: 72 };
+
+  // ไอคอนระบบ 3 ตัวเสมอ: NINO เปิดแชต, ตั้งค่า และร้านแอปเปิดแอปจริง
+  var SYSTEM = [
+    { id: 'nino', label: 'NINO', kind: 'nino' },
+    { id: 'settings', label: 'ตั้งค่า', kind: 'settings' },
+    { id: 'store', label: 'ร้านแอป', kind: 'store' }
   ];
 
   var pagesEl = document.getElementById('pages');
   var dotsEl = document.getElementById('dots');
   var toastEl = document.getElementById('toast');
+  var sheetEl = document.getElementById('sheet');
+  var swatchesEl = document.getElementById('swatches');
   var toastTimer = 0;
+  var installed = [];
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -203,44 +216,81 @@
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (a) {
       if (a && typeof a.id === 'string' && a.id && typeof a.label === 'string' && a.label) {
-        out.push({ id: a.id.slice(0, 64), label: a.label.slice(0, 24), soon: !!a.soon });
+        out.push({ id: a.id.slice(0, 128), label: a.label.slice(0, 24), kind: 'app' });
       }
     });
     return out;
   }
 
-  function paginate(list) {
-    var pages = [];
-    for (var i = 0; i < list.length; i += PER_PAGE) pages.push(list.slice(i, i + PER_PAGE));
-    return pages.length ? pages : [[]];
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch (e) { /* ไม่มีที่เก็บ: ใช้ได้เฉพาะรอบนี้ */ }
+  }
+  function readInt(key, allowed, fallback) {
+    var v = parseInt(readStore(key), 10);
+    return allowed.indexOf(v) >= 0 ? v : fallback;
+  }
+  function readIcon() {
+    var v = readStore(KEY_ICON);
+    return ICON_PX[v] ? v : 'm';
   }
 
-  function launch(app) {
-    if (app.soon) { toast(app.label + ' ยังไม่เปิดใช้งาน'); return; }
-    if (app.id === 'nino' && window.NinoHome && typeof window.NinoHome.openNino === 'function') {
-      window.NinoHome.openNino();
+  function cols() { return readInt(KEY_COLS, [4, 5], 4); }
+  function perPage() { return cols() * 4; }
+
+  function applyLayout() {
+    document.documentElement.style.setProperty('--cols', String(cols()));
+    document.documentElement.style.setProperty('--icon', ICON_PX[readIcon()] + 'px');
+  }
+
+  function readWallpaper() { return readInt(KEY_WP, [0, 1, 2, 3], 0); }
+  function applyWallpaper(id) {
+    document.body.className = 'wp-' + id;
+    Array.prototype.forEach.call(swatchesEl.children, function (b, i) {
+      b.setAttribute('aria-pressed', i === id ? 'true' : 'false');
+    });
+  }
+  function chooseWallpaper(id) { applyWallpaper(id); writeStore(KEY_WP, id); }
+  function openSheet() { sheetEl.classList.add('open'); document.getElementById('sheet-close').focus(); }
+  function closeSheet() { sheetEl.classList.remove('open'); }
+
+  function launch(item) {
+    var bridge = window.NinoHome;
+    if (item.kind === 'nino') {
+      if (bridge && typeof bridge.openNino === 'function') bridge.openNino(); else toast('ยังไม่มีการเชื่อมต่อ');
       return;
     }
-    toast('ยังไม่มีการเชื่อมต่อ');
+    if (item.kind === 'settings') {
+      if (bridge && typeof bridge.openSettings === 'function') bridge.openSettings(); else toast('ยังไม่มีการเชื่อมต่อ');
+      return;
+    }
+    if (item.kind === 'store') {
+      if (bridge && typeof bridge.openStore === 'function') bridge.openStore(); else toast('ยังไม่มีการเชื่อมต่อ');
+      return;
+    }
+    if (item.kind === 'app') {
+      if (bridge && typeof bridge.launchApp === 'function') bridge.launchApp(item.id); else toast('ยังไม่มีการเชื่อมต่อ');
+    }
   }
 
-  function tileEl(app) {
+  function tileEl(item) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'tile';
-    b.dataset.app = app.id;
-    b.setAttribute('aria-label', app.label + (app.soon ? ' (ยังไม่เปิดใช้งาน)' : ''));
-    if (app.soon) b.setAttribute('data-soon', '1');
+    b.dataset.app = item.id;
+    b.setAttribute('aria-label', item.label);
     var ic = document.createElement('span');
     ic.className = 'icon';
     ic.setAttribute('aria-hidden', 'true');
-    ic.textContent = app.label.charAt(0);
+    ic.textContent = item.label.charAt(0);
     var lb = document.createElement('span');
     lb.className = 'label';
-    lb.textContent = app.label;
+    lb.textContent = item.label;
     b.appendChild(ic);
     b.appendChild(lb);
-    b.addEventListener('click', function () { launch(app); });
+    b.addEventListener('click', function () { launch(item); });
     return b;
   }
 
@@ -248,7 +298,6 @@
     var w = pagesEl.clientWidth || 1;
     return Math.round(pagesEl.scrollLeft / w);
   }
-
   function updateDots() {
     var idx = pageIndex();
     Array.prototype.forEach.call(dotsEl.children, function (d, i) {
@@ -256,13 +305,21 @@
     });
   }
 
-  function render(list) {
+  function currentList() { return SYSTEM.concat(installed); }
+
+  function render() {
+    applyLayout();
+    var list = currentList();
+    var n = perPage();
+    var chunks = [];
+    for (var i = 0; i < list.length; i += n) chunks.push(list.slice(i, i + n));
+    if (!chunks.length) chunks.push([]);
     pagesEl.textContent = '';
     dotsEl.textContent = '';
-    paginate(list).forEach(function (chunk) {
+    chunks.forEach(function (chunk) {
       var page = document.createElement('div');
       page.className = 'page';
-      chunk.forEach(function (app) { page.appendChild(tileEl(app)); });
+      chunk.forEach(function (item) { page.appendChild(tileEl(item)); });
       pagesEl.appendChild(page);
       var d = document.createElement('span');
       d.className = 'dot';
@@ -272,45 +329,35 @@
     updateDots();
   }
 
-  pagesEl.addEventListener('scroll', updateDots, { passive: true });
-
-  // ---- วอลเปเปอร์ (H2b) ----
-  var WP_KEY = 'nino.home.wallpaper';
-  var WALLPAPER_NAMES = ['ค่าเริ่มต้น', 'ม่วงลึก', 'เขียวมรกต', 'ดำสนิท'];
-  var sheetEl = document.getElementById('sheet');
-  var swatchesEl = document.getElementById('swatches');
-
-  function readWallpaper() {
+  // อ่านรายการแอปที่ติดตั้งจากสะพาน ถ้าอ่านไม่ได้ก็แสดงเฉพาะไอคอนระบบ
+  function loadInstalled() {
     try {
-      var v = parseInt(localStorage.getItem(WP_KEY), 10);
-      return v >= 0 && v < WALLPAPER_NAMES.length ? v : 0;
-    } catch (e) { return 0; }
+      var bridge = window.NinoHome;
+      if (bridge && typeof bridge.listApps === 'function') {
+        installed = clean(JSON.parse(bridge.listApps() || '[]'));
+        return;
+      }
+    } catch (e) { /* รูปแบบผิด: ไม่แสดงแอปที่ติดตั้ง */ }
+    installed = [];
   }
-  function saveWallpaper(id) {
-    try { localStorage.setItem(WP_KEY, String(id)); } catch (e) { /* ไม่มีที่เก็บ: ใช้ได้เฉพาะรอบนี้ */ }
-  }
-  function applyWallpaper(id) {
-    document.body.className = 'wp-' + id;
-    Array.prototype.forEach.call(swatchesEl.children, function (b, i) {
-      b.setAttribute('aria-pressed', i === id ? 'true' : 'false');
+
+  function setChooserSheet() {
+    WALLPAPER_NAMES.forEach(function (name, id) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch s' + id;
+      b.setAttribute('aria-label', 'วอลเปเปอร์ ' + name);
+      b.addEventListener('click', function () { chooseWallpaper(id); });
+      swatchesEl.appendChild(b);
     });
   }
-  function chooseWallpaper(id) { applyWallpaper(id); saveWallpaper(id); }
-  function openSheet() { sheetEl.classList.add('open'); document.getElementById('sheet-close').focus(); }
-  function closeSheet() { sheetEl.classList.remove('open'); }
 
-  WALLPAPER_NAMES.forEach(function (name, id) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'swatch s' + id;
-    b.setAttribute('aria-label', 'วอลเปเปอร์ ' + name);
-    b.addEventListener('click', function () { chooseWallpaper(id); });
-    swatchesEl.appendChild(b);
-  });
+  pagesEl.addEventListener('scroll', updateDots, { passive: true });
+  setChooserSheet();
   document.getElementById('sheet-close').addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
-  // กดค้าง 0.7 วินาทีบนพื้นที่ว่าง (ไม่ใช่ไอคอน) เพื่อเปิดแผ่นวอลเปเปอร์ ลากนิ้วเกิน 10 จุดจะยกเลิก
+  // กดค้าง 0.7 วินาทีบนพื้นที่ว่าง (ไม่ใช่ไอคอน) เปิดแผ่นวอลเปเปอร์ ลากนิ้วเกิน 10 จุดจะยกเลิก
   var pressTimer = 0, pressX = 0, pressY = 0;
   pagesEl.addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('.tile')) return;
@@ -326,19 +373,19 @@
     pagesEl.addEventListener(t, function () { clearTimeout(pressTimer); });
   });
 
-  // จุดเชื่อมสำหรับการเพิ่มแอปในอนาคต (H2d ร้านแอป) ใช้ได้เฉพาะรายการที่ผ่านการตรวจแล้ว
   window.ninoHomeGrid = {
-    setApps: function (list) {
-      var c = clean(list);
-      apps = c.length ? c : apps;
-      render(apps);
-    },
+    // เติมรายการแอป (ใช้ในการทดสอบ และร้านแอปจะใช้ refresh แทน)
+    setApps: function (list) { installed = clean(list); render(); },
+    // อ่านแอปที่ติดตั้งใหม่และจัดหน้าใหม่ (เรียกจากแอปเมื่อกลับมาที่หน้าโฮม)
+    refresh: function () { loadInstalled(); render(); },
     pageCount: function () { return pagesEl.children.length; },
-    currentPage: function () { return pageIndex(); }
+    currentPage: function () { return pageIndex(); },
+    layout: function () { return { cols: cols(), icon: readIcon() }; }
   };
 
   applyWallpaper(readWallpaper());
-  render(apps);
+  loadInstalled();
+  render();
 })();
 </script>
 </body>
