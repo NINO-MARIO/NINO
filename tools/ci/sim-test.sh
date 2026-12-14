@@ -38,9 +38,17 @@ PS_OUT=$(adb shell ps -A 2>/dev/null)
 grep -q "$PKG" <<< "$PS_OUT"
 check "กระบวนการ $PKG ยังทำงานหลังเปิด 25 วินาที" $?
 
-ACT_OUT=$(adb shell dumpsys activity activities 2>/dev/null)
-grep -q "$PKG" <<< "$ACT_OUT"
-check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $?
+# รอได้สูงสุด 60 วินาที (อีมูเลเตอร์อาจช้า) และพิมพ์สิ่งที่เห็นลงล็อกทุกครั้ง เพื่อให้รู้สาเหตุเมื่อยังล้ม
+ACT_OK=1
+for _w in 1 2 3 4 5 6; do
+  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+  if grep -q "$PKG" <<< "$ACT_OUT"; then ACT_OK=0; break; fi
+  sleep 10
+done
+echo "--- dumpsys activity ยาว ${#ACT_OUT} ตัวอักษร; บรรทัดของ $PKG:"
+grep "$PKG" <<< "$ACT_OUT" | head -3 | cut -c1-200
+[ "$ACT_OK" -ne 0 ] && { echo "--- ไม่พบ $PKG ต้นของผล:"; head -c 400 <<< "$ACT_OUT"; echo; }
+check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $ACT_OK
 
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"
 check "ถ่ายภาพหน้าจอได้" $?
