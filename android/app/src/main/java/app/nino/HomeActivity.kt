@@ -44,7 +44,8 @@ class HomeActivity : Activity() {
         view.settings.javaScriptEnabled = true
         view.settings.allowFileAccess = false
         view.settings.allowContentAccess = false
-        view.settings.domStorageEnabled = false
+        // localStorage ใช้เก็บแค่วอลเปเปอร์ที่เลือก (H2b) ของหน้าโฮมเอง ไม่มีข้อมูลของแชท
+        view.settings.domStorageEnabled = true
         view.addJavascriptInterface(HomeBridge(), "NinoHome")
         view.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse? =

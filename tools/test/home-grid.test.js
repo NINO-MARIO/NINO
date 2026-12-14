@@ -127,6 +127,49 @@ function loadPlaywright() {
     await ctx.close();
   }
 
+  // 6) วอลเปเปอร์ (H2b): กดค้างบนพื้นที่ว่างเปิดแผ่น, กดค้างบนไอคอนไม่เปิด, เลือกแล้วจำไว้ข้ามการเปิดใหม่, ค่าเสียหายใช้ค่าเริ่มต้น
+  {
+    const s = await open({});
+    const { page, errors, external, ctx } = s;
+    const tileBox = await page.locator('.tile').first().boundingBox();
+    await page.mouse.move(tileBox.x + tileBox.width / 2, tileBox.y + tileBox.height / 2);
+    await page.mouse.down();
+    await sleep(900);
+    await page.mouse.up();
+    check('กดค้างบนไอคอนไม่เปิดแผ่นวอลเปเปอร์', !(await page.evaluate(() => document.getElementById('sheet').classList.contains('open'))));
+
+    await page.mouse.move(206, 760);
+    await page.mouse.down();
+    await sleep(900);
+    await page.mouse.up();
+    const opened = await page.evaluate(() => document.getElementById('sheet').classList.contains('open'));
+    check('กดค้างบนพื้นที่ว่างเปิดแผ่นวอลเปเปอร์', opened);
+    await page.keyboard.press('Escape');
+    check('กด Escape ปิดแผ่นวอลเปเปอร์', !(await page.evaluate(() => document.getElementById('sheet').classList.contains('open'))));
+
+    await page.mouse.move(206, 760);
+    await page.mouse.down();
+    await sleep(900);
+    await page.mouse.up();
+    await page.getByRole('button', { name: 'วอลเปเปอร์ เขียวมรกต' }).click();
+    const cls = await page.evaluate(() => document.body.className);
+    check('เลือกเขียวมรกตแล้วเปลี่ยนพื้นหลัง', cls === 'wp-2', 'class = ' + cls);
+    const pressed = await page.getByRole('button', { name: 'วอลเปเปอร์ เขียวมรกต' }).getAttribute('aria-pressed');
+    check('ปุ่มที่เลือกแสดงสถานะกดแล้ว', pressed === 'true');
+
+    await page.reload();
+    await sleep(200);
+    check('เปิดหน้าใหม่ยังจำวอลเปเปอร์ที่เลือก', (await page.evaluate(() => document.body.className)) === 'wp-2');
+
+    await page.evaluate(() => localStorage.setItem('nino.home.wallpaper', 'x'));
+    await page.reload();
+    await sleep(200);
+    check('ค่าที่เสียหายในที่เก็บใช้ค่าเริ่มต้น', (await page.evaluate(() => document.body.className)) === 'wp-0');
+    check('การเลือกวอลเปเปอร์ไม่ทำให้เกิด error', errors.length === 0, errors.join(' | '));
+    check('การเลือกวอลเปเปอร์ไม่มีคำขอออกนอก', external.length === 0, external.join(' , '));
+    await ctx.close();
+  }
+
   await browser.close();
   const fail = results.filter(([, ok]) => !ok).length;
   console.log(`สรุป: ${results.length - fail}/${results.length} ผ่าน`);

@@ -121,6 +121,48 @@
   @media (prefers-reduced-motion: no-preference) {
     .toast { transition: opacity 0.2s; }
   }
+  /* วอลเปเปอร์ (H2b): 4 แบบ เลือกจากแผ่นล่างที่เปิดด้วยการกดค้างบนพื้นที่ว่าง */
+  body.wp-1 { background: radial-gradient(120% 80% at 50% 0%, #2a0f4a 0%, #07040f 70%); }
+  body.wp-2 { background: radial-gradient(120% 80% at 50% 0%, #0d4a4a 0%, #04100f 70%); }
+  body.wp-3 { background: #05070d; }
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    background: rgba(6, 11, 24, 0.97);
+    border-top: 1px solid var(--edge);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 18px calc(env(safe-area-inset-bottom) + 18px);
+  }
+  .sheet.open { display: block; }
+  .sheet h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .swatch {
+    appearance: none;
+    height: 72px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .swatch.s0 { background: radial-gradient(120% 80% at 50% 0%, #0b1d3a 0%, #060b18 70%); }
+  .swatch.s1 { background: radial-gradient(120% 80% at 50% 0%, #2a0f4a 0%, #07040f 70%); }
+  .swatch.s2 { background: radial-gradient(120% 80% at 50% 0%, #0d4a4a 0%, #04100f 70%); }
+  .swatch.s3 { background: #05070d; }
+  .swatch[aria-pressed="true"] { border-color: var(--accent); }
+  .sheet-close {
+    margin-top: 14px;
+    appearance: none;
+    background: none;
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -129,6 +171,11 @@
   <div class="dots" id="dots" aria-hidden="true"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <h2 id="sheet-title">วอลเปเปอร์</h2>
+  <div class="swatches" id="swatches"></div>
+  <button type="button" class="sheet-close" id="sheet-close">ปิด</button>
+</div>
 <script>
 (function () {
   'use strict';
@@ -227,6 +274,58 @@
 
   pagesEl.addEventListener('scroll', updateDots, { passive: true });
 
+  // ---- วอลเปเปอร์ (H2b) ----
+  var WP_KEY = 'nino.home.wallpaper';
+  var WALLPAPER_NAMES = ['ค่าเริ่มต้น', 'ม่วงลึก', 'เขียวมรกต', 'ดำสนิท'];
+  var sheetEl = document.getElementById('sheet');
+  var swatchesEl = document.getElementById('swatches');
+
+  function readWallpaper() {
+    try {
+      var v = parseInt(localStorage.getItem(WP_KEY), 10);
+      return v >= 0 && v < WALLPAPER_NAMES.length ? v : 0;
+    } catch (e) { return 0; }
+  }
+  function saveWallpaper(id) {
+    try { localStorage.setItem(WP_KEY, String(id)); } catch (e) { /* ไม่มีที่เก็บ: ใช้ได้เฉพาะรอบนี้ */ }
+  }
+  function applyWallpaper(id) {
+    document.body.className = 'wp-' + id;
+    Array.prototype.forEach.call(swatchesEl.children, function (b, i) {
+      b.setAttribute('aria-pressed', i === id ? 'true' : 'false');
+    });
+  }
+  function chooseWallpaper(id) { applyWallpaper(id); saveWallpaper(id); }
+  function openSheet() { sheetEl.classList.add('open'); document.getElementById('sheet-close').focus(); }
+  function closeSheet() { sheetEl.classList.remove('open'); }
+
+  WALLPAPER_NAMES.forEach(function (name, id) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch s' + id;
+    b.setAttribute('aria-label', 'วอลเปเปอร์ ' + name);
+    b.addEventListener('click', function () { chooseWallpaper(id); });
+    swatchesEl.appendChild(b);
+  });
+  document.getElementById('sheet-close').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  // กดค้าง 0.7 วินาทีบนพื้นที่ว่าง (ไม่ใช่ไอคอน) เพื่อเปิดแผ่นวอลเปเปอร์ ลากนิ้วเกิน 10 จุดจะยกเลิก
+  var pressTimer = 0, pressX = 0, pressY = 0;
+  pagesEl.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.tile')) return;
+    pressX = e.clientX;
+    pressY = e.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(openSheet, 700);
+  });
+  pagesEl.addEventListener('pointermove', function (e) {
+    if (Math.abs(e.clientX - pressX) > 10 || Math.abs(e.clientY - pressY) > 10) clearTimeout(pressTimer);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    pagesEl.addEventListener(t, function () { clearTimeout(pressTimer); });
+  });
+
   // จุดเชื่อมสำหรับการเพิ่มแอปในอนาคต (H2d ร้านแอป) ใช้ได้เฉพาะรายการที่ผ่านการตรวจแล้ว
   window.ninoHomeGrid = {
     setApps: function (list) {
@@ -238,6 +337,7 @@
     currentPage: function () { return pageIndex(); }
   };
 
+  applyWallpaper(readWallpaper());
   render(apps);
 })();
 </script>
