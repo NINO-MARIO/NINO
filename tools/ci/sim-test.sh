@@ -23,7 +23,12 @@ adb install -r "$APK" > "$OUT/install.txt" 2>&1
 check "ติดตั้ง $PKG สำเร็จ" $?
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
-adb shell am start -n "$PKG/app.nino.MainActivity" > "$OUT/launch.txt" 2>&1
+# อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
+for _try in 1 2 3; do
+  adb shell am start -n "$PKG/app.nino.MainActivity" >> "$OUT/launch.txt" 2>&1
+  sleep 10
+  adb shell dumpsys activity activities 2>/dev/null | grep -q "$PKG" && break
+done
 sleep 25
 
 adb shell ps -A | grep -q "$PKG"
@@ -40,6 +45,8 @@ adb shell cmd package set-home-activity "$PKG/app.nino.HomeActivity" > "$OUT/hom
 adb shell input keyevent KEYCODE_HOME
 sleep 6
 # หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
+TX=0; TY=0
+for _dump in 1 2 3; do
 adb shell uiautomator dump /sdcard/ui-home.xml > /dev/null 2>&1
 adb pull /sdcard/ui-home.xml "$OUT/ui-home.xml" > /dev/null 2>&1
 read -r TX TY < <(python3 - "$OUT/ui-home.xml" <<'PY'
@@ -54,6 +61,9 @@ else:
     print((x1 + x2) // 2, (y1 + y2) // 2)
 PY
 )
+  [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ] && break
+  sleep 5
+done
 [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
 topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
