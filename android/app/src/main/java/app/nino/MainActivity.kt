@@ -46,6 +46,12 @@ class MainActivity : Activity(), BridgeHost {
 
         /** The UI is served from /app/: the active OTA bundle on disk, falling back to the web files baked into the APK. */
         const val START = "$ORIGIN/app/index.html"
+
+        /** เปิดจากปุ่ม NINO บนหน้าโฮม: ข้ามวิดีโออินโทรและเปิดแชตเลย */
+        const val EXTRA_SKIP_INTRO = "app.nino.SKIP_INTRO"
+
+        /** ลิงก์ที่ชี้กลับหน้าโฮม: เว็บส่ง nino://home แล้วกิจกรรมนี้ปิดตัวลงและกลับไปหน้าโฮม */
+        const val HOME_LINK = "nino://home"
         const val REQ_FILE = 7
         const val REQ_SAVE = 8
         private const val HEALTH_MS = 30_000L
@@ -132,7 +138,7 @@ class MainActivity : Activity(), BridgeHost {
         }
         app.log.incr("boot.count")
         app.log.log(RingLog.I, "boot", "loading $START bundle=${app.store.active()} pending=${app.store.isPending}")
-        web?.loadUrl(START)
+        web?.loadUrl(startUrl())
         ui.removeCallbacks(watchdog)
         if (app.store.isPending) ui.postDelayed(watchdog, HEALTH_MS)
     }
@@ -275,6 +281,7 @@ class MainActivity : Activity(), BridgeHost {
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
+                if (u.toString() == HOME_LINK) { finish(); return true }
                 if (u.toString().startsWith(ORIGIN)) return false
                 if (u.scheme == "https") {
                     try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: ActivityNotFoundException) {}
@@ -434,6 +441,10 @@ class MainActivity : Activity(), BridgeHost {
             super.onActivityResult(requestCode, resultCode, data)
         }
     }
+
+    /** หน้าเริ่มต้น: ถ้าเปิดจากหน้าโฮม (EXTRA_SKIP_INTRO) ไปที่แชตเลย ไม่ใช่วิดีโออินโทร */
+    private fun startUrl(): String =
+        if (intent?.getBooleanExtra(EXTRA_SKIP_INTRO, false) == true) "$ORIGIN/app/chat.html" else START
 
     override fun onBackPressed() {
         if (customView != null) {

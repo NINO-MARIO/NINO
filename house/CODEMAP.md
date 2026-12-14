@@ -75,7 +75,7 @@
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด | 325 | AC, T, AVATAR, KEYS, ALIAS, KRE, OPEN, esc, parse, ents, m, tidy … (+69) |
 | `js/hybrid-rrf.js` | Hybrid RRF (ค่าเริ่มต้นปิด เปิดด้วย nino.hybridRRF=1): BM25 ระดับคำ + BM25 trigram ของตัวอักษร รวมอันดับด้วย RRF k=60 ค้นห้องสมุดและชั้นความรู้ในเครื่อง ไม่แตะข้อมูลและไม่พึ่งไลบรารีภายนอก | 192 | — |
 | `js/image-bridge.js` | แนบรูป → บีบอัด → รอในช่องข้อความ + ดวงตาช่วยโมเดลที่มองรูปไม่ได้ | 714 | — |
-| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 146 | — |
+| `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 148 | — |
 | `js/keep-awake.js` | ให้จอไม่ดับระหว่าง NINO กำลังเขียนคำตอบ (Screen Wake Lock) ซ้อนได้ ปล่อยเมื่อเสร็จ ยกเลิกเมื่อแอปไปพื้นหลังแล้วขอใหม่เมื่อกลับมา | 44 | — |
 | `js/knowledge-pages.js` | คลังความรู้ของแต่ละเล่ม: หน้า 1–100 เป็นไฟล์ pages/NNN.md ในโฟลเดอร์เล่ม หน้าเรียงต่อเนื่อง ตรวจการเขียนทุกครั้ง มีหน้าหนังสือกางสองหน้า ลูกศรที่ขอบ พลิกพร้อมแอนิเมชัน | 219 | — |
 | `js/knowledge-search.js` | ดัชนีค้นคลังความรู้ทุกเล่ม (เฟส C): BM25 คำทั้งหน้า และ trigram หัวหน้า รวมด้วย RRF แคชทีละหน้า ประกอบดัชนีเฉพาะเมื่อหน้าเปลี่ยน ตัดคำเป็นช่วงให้หน้าจอไม่ค้าง ผลไม่เกิน 5 และข้อความตัวอย่างไม่เกิน 160 | 151 | — |
@@ -149,9 +149,9 @@
 | `android/app/src/main/java/app/nino/AppInfo.kt` | หน้าโฮม NINO (H2c): ข้อมูลเครื่องและรายการแอปที่เปิดได้ (ใช้ร่วมกับหน้าตั้งค่าและร้านแอป) ไม่มีสิทธิ์พิเศษ | 71 | AppInfo, ownPackage, deviceJson, launchableJson, launch |
 | `android/app/src/main/java/app/nino/AppTrust.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 46 | AppTrust, certDer, archiveCertDer, isDebuggable, installedVersionCode |
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
-| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น | 92 | HomeActivity, onCreate, onResume, onDestroy |
+| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น | 97 | HomeActivity, onCreate, onResume, onDestroy |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
-| `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 511 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setImmersive, onResume, onWindowFocusChanged, syncImmersive … (+11) |
+| `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 522 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setImmersive, onResume, onWindowFocusChanged, syncImmersive … (+12) |
 | `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 659 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, saveFile, BridgeError, NativeBridge, onPostMessage, done, dispatch … (+13) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
 | `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
@@ -165,4 +165,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `cancel` · `http` · `immersive` · `info` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 129 ไฟล์ · 29560 บรรทัด
+รวม 129 ไฟล์ · 29578 บรรทัด

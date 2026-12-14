@@ -14,7 +14,7 @@
 <body>
 <div id="nino" class="flex flex-col w-full h-full text-slate-200">
 <header id="app-header" class="flex-shrink-0 bg-[#1D1824] border-b border-[#3A3145] px-3 py-2 flex flex-col gap-1.5 z-40">
-<button type="button" id="nino-to-lobby" onclick="location.href='./index.html?from=chat'" style="align-self:flex-start;background:transparent;border:1px solid #00d9ff;border-radius:999px;color:#00d9ff;font-size:12px;padding:3px 12px;cursor:pointer">← ล็อบบี้</button>
+<button type="button" id="nino-to-lobby" onclick="location.href=(location.hostname==='appassets.androidplatform.net'?'nino://home':'./index.html?from=chat')" style="align-self:flex-start;background:transparent;border:1px solid #00d9ff;border-radius:999px;color:#00d9ff;font-size:12px;padding:3px 12px;cursor:pointer">← หน้าโฮม</button>
 <div class="flex flex-wrap sm:flex-nowrap sm:overflow-x-auto items-center justify-between gap-x-2 gap-y-1.5 w-full hide-scrollbar">
 <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0 sm:flex-shrink-0">
 <div class="w-7 h-7 rounded bg-[#272030] border border-[#3A3145] flex items-center justify-center text-[#F28AB2] flex-shrink-0">

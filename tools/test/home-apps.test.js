@@ -177,7 +177,7 @@ function loadPlaywright() {
     // 8) refresh(): โหลดแอปที่ติดตั้งใหม่และจัดหน้าใหม่
     await page.evaluate(() => { window.__apps = [{ id: 'com.example.c', label: 'แอปC' }]; window.ninoHomeGrid.refresh(); });
     await sleep(100);
-    const tiles = await page.evaluate(() => [...document.querySelectorAll('.tile')].map(t => t.getAttribute('aria-label')));
+    const tiles = await page.evaluate(() => [...document.querySelectorAll('#pages .tile')].map(t => t.getAttribute('aria-label')));
     check('refresh() แสดงแอปที่ติดตั้งใหม่ต่อจากไอคอนระบบ', tiles.length === 4 && tiles[3] === 'แอปC', tiles.join(' | '));
     await page.getByRole('button', { name: 'แอปC' }).click();
     check('แตะแอปหลัง refresh เรียก launchApp', (await page.evaluate(() => window.__launched.join(','))) === 'com.example.c');

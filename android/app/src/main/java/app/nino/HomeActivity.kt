@@ -28,7 +28,12 @@ class HomeActivity : Activity() {
     inner class HomeBridge {
         @JavascriptInterface
         fun openNino() {
-            runOnUiThread { startActivity(Intent(this@HomeActivity, MainActivity::class.java)) }
+            runOnUiThread {
+                startActivity(
+                    Intent(this@HomeActivity, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
+                )
+            }
         }
 
         @JavascriptInterface

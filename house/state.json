@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T02:55:45.806Z",
+  "generatedAt": "2026-12-14T06:46:43.803Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,23 +8,34 @@
   },
   "alerts": [
     {
+      "id": "ci-red",
+      "sev": "high",
+      "title": "CI บน main ล้ม: Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743067"
+    },
+    {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/home-h2c-settings ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/home-dock-flow ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/home-h2c-settings",
+    "branch": "feat/home-dock-flow",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "e408977",
-      "fullSha": "e4089776dc99e698504046146f1a34be04921525",
-      "date": "2026-12-14T02:42:23+00:00",
-      "subject": "feat(home): หน้าโฮม NINO H2b: วอลเปเปอร์ (#124)"
+      "sha": "a504698",
+      "fullSha": "a5046986847d745f00f2d79bd438e14e9349db92",
+      "date": "2026-12-14T03:21:14+00:00",
+      "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
     },
     "recent": [
+      {
+        "sha": "a504698",
+        "date": "2026-12-14T03:21:14+00:00",
+        "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
+      },
       {
         "sha": "e408977",
         "date": "2026-12-14T02:42:23+00:00",
@@ -44,18 +55,13 @@
         "sha": "c2a6880",
         "date": "2026-12-13T22:56:58+00:00",
         "subject": "docs(house): คู่มือตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (#121)"
-      },
-      {
-        "sha": "aa3b682",
-        "date": "2026-12-13T22:47:26+00:00",
-        "subject": "docs(capabilities): อัปโหลด APK ขึ้น BrowserStack ทุกครั้งหลังรีลีสใหม่ (#120)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 124,
-      "mergedPrs": 121
+      "pullRefs": 125,
+      "mergedPrs": 122
     }
   },
   "gh": {
@@ -71,27 +77,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "e408977",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49200240023",
-        "createdAt": "2026-12-14T02:42:26Z"
+        "headSha": "a504698",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743112",
+        "createdAt": "2026-12-14T03:21:18Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "e408977",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49200239993",
-        "createdAt": "2026-12-14T02:42:26Z"
+        "headSha": "a504698",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743110",
+        "createdAt": "2026-12-14T03:21:18Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "success",
+        "conclusion": "failure",
         "status": "completed",
-        "headSha": "e408977",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49200240142",
-        "createdAt": "2026-12-14T02:42:26Z"
+        "headSha": "a504698",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49204743067",
+        "createdAt": "2026-12-14T03:21:17Z"
       }
     ]
   },
@@ -100,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 263256,
+    "tokens": 358674,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T02:55:45.468Z",
+    "at": "2026-12-14T06:46:43.674Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
