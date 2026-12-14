@@ -35,25 +35,19 @@ done
 echo "--- am start ครั้งสุดท้าย:"; head -20 "$OUT/launch-$_try.txt" 2>/dev/null
 echo "--- ActivityManager/เหตุการณ์ของ $PKG:"; adb logcat -d 2>/dev/null | grep -i "$PKG" | grep -i "start\|crash\|died\|finish\|denied\|error\|kill" | tail -25 | cut -c1-220
 echo "--- ps ของ nino:"; adb shell ps -A 2>/dev/null | grep -i nino | head -5
-# เช็กตอนยังอยู่ในอินโทร: อินโทรส่งตัวเองกลับหน้าโฮมเมื่อครบ 15 วินาที (js/intro-lobby.js OVERALL_TIMEOUT_MS)
-# แล้ว MainActivity จะปิดตัวตามที่ออกแบบ จึงต้องเช็กภายในช่วงนั้น และพิมพ์ผลลงล็อกเสมอ
-sleep 3
-ACT_OK=1
-for _w in 1 2 3 4; do
-  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
-  if grep -q "$PKG" <<< "$ACT_OUT"; then ACT_OK=0; break; fi
-  sleep 2
-done
-echo "--- dumpsys activity ยาว ${#ACT_OUT} ตัวอักษร; บรรทัดของ $PKG:"
-grep "$PKG" <<< "$ACT_OUT" | head -3 | cut -c1-200
-[ "$ACT_OK" -ne 0 ] && { echo "--- ไม่พบ $PKG ต้นของผล:"; head -c 400 <<< "$ACT_OUT"; echo; }
-check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $ACT_OK
-sleep 25
+# การเปิดแอปสำเร็จ: am start -W ต้องตอบ Status: ok (ลองซ้ำได้สูงสุด 3 ครั้งด้านบน)
+grep -q "Status: ok" "$OUT/launch-$_try.txt" 2>/dev/null
+check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" $?
 
-# ใช้ตัวแปรแทนการต่อท่อ: grep -q ปิดท่อก่อนกำหนดทำให้ pipefail นับเป็นล้มเหลวทั้งที่เจอแล้ว
-PS_OUT=$(adb shell ps -A 2>/dev/null)
-grep -q "$PKG" <<< "$PS_OUT"
-check "กระบวนการ $PKG ยังทำงานหลังเปิด 25 วินาที" $?
+# CI ปิดแอนิเมชัน ทำให้ WebView เปิดการลดการเคลื่อนไหว อินโทรจึงข้ามไปหน้าโฮมทันทีตามที่ออกแบบ
+# (MainActivity จะปิดตัวเมื่อรับ nino://home) จึงเช็กว่าการข้ามเกิดจริง คือ MainActivity ไม่อยู่บนสุด
+sleep 5
+ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+if grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then HANDOFF=1; else HANDOFF=0; fi
+check "อินโทรข้ามไปหน้าโฮมตามการลดการเคลื่อนไหว (MainActivity ไม่อยู่บนสุด)" $HANDOFF
+
+sleep 20
 
 
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"

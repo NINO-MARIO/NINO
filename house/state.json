@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T07:35:27.664Z",
+  "generatedAt": "2026-12-14T07:40:36.946Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -25,12 +25,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "80fa8a4",
-      "fullSha": "80fa8a43fd4a0adc142eb709add045e34c5c28ea",
-      "date": "2026-12-14T07:30:19+00:00",
-      "subject": "ci(sim): เช็กสแต็กตอนยังอยู่ในอินโทร (สาเหตุที่ล้มซ้ำ)"
+      "sha": "2bdf762",
+      "fullSha": "2bdf7625e417fdf429969128d762dc3ec33e7030",
+      "date": "2026-12-14T07:35:31+00:00",
+      "subject": "ci(sim): พิมพ์ผล am start และเหตุการณ์ ActivityManager ลงล็อก"
     },
     "recent": [
+      {
+        "sha": "2bdf762",
+        "date": "2026-12-14T07:35:31+00:00",
+        "subject": "ci(sim): พิมพ์ผล am start และเหตุการณ์ ActivityManager ลงล็อก"
+      },
       {
         "sha": "80fa8a4",
         "date": "2026-12-14T07:30:19+00:00",
@@ -50,11 +55,6 @@
         "sha": "98a2330",
         "date": "2026-12-14T07:13:43+00:00",
         "subject": "house: ซิงก์สถานะหลังเปลี่ยน sim-test.sh (am start -W)"
-      },
-      {
-        "sha": "f6854a8",
-        "date": "2026-12-14T07:12:41+00:00",
-        "subject": "ci(sim): เปิดหน้า NINO ด้วย am start -W และรอผล Status: ok"
       }
     ],
     "remote": {
@@ -114,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 249693,
+    "tokens": 266122,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T07:35:27.392Z",
+    "at": "2026-12-14T07:40:36.713Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
