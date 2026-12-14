@@ -31,6 +31,10 @@ for _try in 1 2 3; do
   grep -q "Status: ok" "$OUT/launch-$_try.txt" && break
   sleep 10
 done
+# วินิจฉัย: พิมพ์ผล am start และเหตุการณ์ของ ActivityManager ลงล็อก (ไฟล์ใน sim-out ดาวน์โหลดไม่ได้จากภายนอก)
+echo "--- am start ครั้งสุดท้าย:"; head -20 "$OUT/launch-$_try.txt" 2>/dev/null
+echo "--- ActivityManager/เหตุการณ์ของ $PKG:"; adb logcat -d 2>/dev/null | grep -i "$PKG" | grep -i "start\|crash\|died\|finish\|denied\|error\|kill" | tail -25 | cut -c1-220
+echo "--- ps ของ nino:"; adb shell ps -A 2>/dev/null | grep -i nino | head -5
 # เช็กตอนยังอยู่ในอินโทร: อินโทรส่งตัวเองกลับหน้าโฮมเมื่อครบ 15 วินาที (js/intro-lobby.js OVERALL_TIMEOUT_MS)
 # แล้ว MainActivity จะปิดตัวตามที่ออกแบบ จึงต้องเช็กภายในช่วงนั้น และพิมพ์ผลลงล็อกเสมอ
 sleep 3
