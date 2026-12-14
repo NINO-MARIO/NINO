@@ -33,10 +33,13 @@ for _try in 1 2 3; do
 done
 sleep 25
 
-adb shell ps -A | grep -q "$PKG"
+# ใช้ตัวแปรแทนการต่อท่อ: grep -q ปิดท่อก่อนกำหนดทำให้ pipefail นับเป็นล้มเหลวทั้งที่เจอแล้ว
+PS_OUT=$(adb shell ps -A 2>/dev/null)
+grep -q "$PKG" <<< "$PS_OUT"
 check "กระบวนการ $PKG ยังทำงานหลังเปิด 25 วินาที" $?
 
-adb shell dumpsys activity activities | grep -q "$PKG"
+ACT_OUT=$(adb shell dumpsys activity activities 2>/dev/null)
+grep -q "$PKG" <<< "$ACT_OUT"
 check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $?
 
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"
@@ -70,14 +73,14 @@ done
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
 topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
 # รอให้หน้าโฮมเป็นหน้าบนสุดและมีโฟกัสก่อนแตะ (ไม่งั้นการแตะอาจหายไป)
-for i in $(seq 1 12); do topname | grep -q "HomeActivity" && break; sleep 5; done
+for i in $(seq 1 12); do TOP=$(topname); grep -q "HomeActivity" <<< "$TOP" && break; sleep 5; done
 sleep 3
 TAPS=0
 for t in 1 2 3; do
   [ "${TX:-0}" -gt 0 ] || break
   adb shell input tap "$TX" "$TY"; TAPS=$t
   sleep 12
-  topname | grep -q "MainActivity" && break
+  TOP=$(topname); grep -q "MainActivity" <<< "$TOP" && break
 done
 echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แตะ=$TAPS"
 sleep 3

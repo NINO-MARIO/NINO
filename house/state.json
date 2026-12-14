@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T07:13:38.153Z",
+  "generatedAt": "2026-12-14T07:18:59.391Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -25,12 +25,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "f6854a8",
-      "fullSha": "f6854a897d545d9e9baed8e67258e62c9742fb84",
-      "date": "2026-12-14T07:12:41+00:00",
-      "subject": "ci(sim): เปิดหน้า NINO ด้วย am start -W และรอผล Status: ok"
+      "sha": "98a2330",
+      "fullSha": "98a2330689399ad0330fe01d159c64b98cff4327",
+      "date": "2026-12-14T07:13:43+00:00",
+      "subject": "house: ซิงก์สถานะหลังเปลี่ยน sim-test.sh (am start -W)"
     },
     "recent": [
+      {
+        "sha": "98a2330",
+        "date": "2026-12-14T07:13:43+00:00",
+        "subject": "house: ซิงก์สถานะหลังเปลี่ยน sim-test.sh (am start -W)"
+      },
       {
         "sha": "f6854a8",
         "date": "2026-12-14T07:12:41+00:00",
@@ -50,11 +55,6 @@
         "sha": "21b42c3",
         "date": "2026-12-14T06:46:52+00:00",
         "subject": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม"
-      },
-      {
-        "sha": "a504698",
-        "date": "2026-12-14T03:21:14+00:00",
-        "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
       }
     ],
     "remote": {
@@ -114,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 205781,
+    "tokens": 222737,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T07:13:38.002Z",
+    "at": "2026-12-14T07:18:58.987Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
