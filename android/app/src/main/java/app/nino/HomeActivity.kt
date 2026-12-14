@@ -11,7 +11,7 @@ import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 
 /**
- * หน้าโฮมของ NINO (H2a): หน้าจอเริ่มต้นของเครื่องเมื่อผู้ใช้เลือก NINO เป็นหน้าแรก
+ * หน้าโฮมของ NINO (H2a-H2c): หน้าจอเริ่มต้นของเครื่องเมื่อผู้ใช้เลือก NINO เป็นหน้าแรก
  * หน้านี้เป็นไฟล์ในแอปเอง (assets/home) ไม่ขึ้นกับชุดอัปเดตเว็บ OTA
  * ไม่มีการเรียกเครือข่าย: โหลดได้แค่ origin ของแอป ลิงก์ภายนอกถูกปิดกั้น
  */
@@ -24,13 +24,29 @@ class HomeActivity : Activity() {
     private var web: WebView? = null
     private lateinit var loader: WebViewAssetLoader
 
-    /** สะพานเดียวที่หน้าโฮมมี: เปิดแชท NINO เท่านั้น ไม่มีความสามารถอื่น */
+    /** สะพานของหน้าโฮม: เปิดแอปของ NINO และแอปที่ติดตั้งแล้ว อ่านรายการแอปและข้อมูลเครื่อง */
     inner class HomeBridge {
         @JavascriptInterface
         fun openNino() {
-            runOnUiThread {
-                startActivity(Intent(this@HomeActivity, MainActivity::class.java))
-            }
+            runOnUiThread { startActivity(Intent(this@HomeActivity, MainActivity::class.java)) }
+        }
+
+        @JavascriptInterface
+        fun openSettings() {
+            runOnUiThread { startActivity(Intent(this@HomeActivity, SettingsActivity::class.java)) }
+        }
+
+        @JavascriptInterface
+        fun openStore() {
+            runOnUiThread { startActivity(Intent(this@HomeActivity, StoreActivity::class.java)) }
+        }
+
+        @JavascriptInterface
+        fun listApps(): String = AppInfo.launchableJson(this@HomeActivity)
+
+        @JavascriptInterface
+        fun launchApp(pkg: String) {
+            runOnUiThread { AppInfo.launch(this@HomeActivity, pkg) }
         }
     }
 
@@ -44,7 +60,7 @@ class HomeActivity : Activity() {
         view.settings.javaScriptEnabled = true
         view.settings.allowFileAccess = false
         view.settings.allowContentAccess = false
-        // localStorage ใช้เก็บแค่วอลเปเปอร์ที่เลือก (H2b) ของหน้าโฮมเอง ไม่มีข้อมูลของแชท
+        // localStorage ใช้เก็บการตั้งค่าของหน้าโฮม (วอลเปเปอร์ คอลัมน์ ขนาดไอคอน) ร่วมกับแอปตั้งค่า ไม่มีข้อมูลของแชท
         view.settings.domStorageEnabled = true
         view.addJavascriptInterface(HomeBridge(), "NinoHome")
         view.webViewClient = object : WebViewClient() {
@@ -57,6 +73,15 @@ class HomeActivity : Activity() {
         setContentView(view)
         web = view
         view.loadUrl(URL)
+    }
+
+    /** กลับมาที่หน้าโฮมหลังเปิดแอปอื่น: อ่านรายการแอปใหม่ (แอปที่เพิ่งติดตั้งจากร้านจะขึ้นทันที) */
+    override fun onResume() {
+        super.onResume()
+        web?.evaluateJavascript(
+            "(function(){try{window.ninoHomeGrid&&window.ninoHomeGrid.refresh&&window.ninoHomeGrid.refresh();}catch(e){}})();",
+            null
+        )
     }
 
     override fun onDestroy() {

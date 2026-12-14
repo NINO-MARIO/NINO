@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ร้านแอป NINO</title>
+<style>
+  :root {
+    --bg-top: #0b1d3a;
+    --bg-low: #060b18;
+    --ink: #e6f6ff;
+    --muted: #7fa3c2;
+    --accent: #4fd1ff;
+    --card: rgba(20, 46, 84, 0.45);
+    --edge: rgba(79, 209, 255, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg-top) 0%, var(--bg-low) 70%) fixed;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  h1 { font-size: 20px; font-weight: 700; color: var(--accent); }
+  h2 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 22px 4px 8px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 14px; }
+  .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .apps { list-style: none; display: grid; gap: 8px; }
+  .app {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(6, 11, 24, 0.5);
+    border: 1px solid rgba(79, 209, 255, 0.18);
+    border-radius: 12px;
+    color: inherit;
+    font: inherit;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .app .mark {
+    width: 36px; height: 36px; flex: 0 0 36px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(20, 46, 84, 0.8);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .app .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn {
+    appearance: none;
+    width: 100%;
+    margin-top: 12px;
+    background: var(--accent);
+    color: #04121f;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.ghost {
+    background: none;
+    color: var(--ink);
+    border: 1px solid var(--edge);
+    font-weight: 400;
+  }
+  .back {
+    appearance: none;
+    background: none;
+    border: 1px solid var(--edge);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .status {
+    margin-top: 12px;
+    font-size: 14px;
+    min-height: 1.5em;
+    color: var(--ink);
+  }
+  .empty { padding: 10px 4px; }
+</style>
+</head>
+<body>
+<header>
+  <button type="button" class="back" id="back">กลับ</button>
+  <h1>ร้านแอป</h1>
+</header>
+
+<h2>แอปที่ติดตั้งในเครื่อง</h2>
+<div class="card">
+  <ul class="apps" id="apps" aria-live="polite"></ul>
+  <p class="muted empty" id="apps-empty" hidden>ยังไม่พบแอปที่เปิดได้ในเครื่องนี้</p>
+</div>
+
+<h2>ติดตั้งจากไฟล์ .apk</h2>
+<div class="card">
+  <p class="muted">เลือกไฟล์ .apk ที่คุณมีในเครื่อง แล้ว Android จะถามยืนยันก่อนติดตั้งทุกครั้ง แอปนี้จะไม่ติดตั้งโดยไม่ได้รับการยืนยันจากคุณ</p>
+  <button type="button" class="btn" id="pick">เลือกไฟล์ .apk</button>
+  <button type="button" class="btn ghost" id="permit">อนุญาตการติดตั้งจากแอปนี้</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var appsEl = document.getElementById('apps');
+  var emptyEl = document.getElementById('apps-empty');
+  var statusEl = document.getElementById('status');
+
+  function bridge() { return window.NinoStore || null; }
+
+  function show(text) { statusEl.textContent = text; }
+
+  // ใช้ตัวอักษรแรกของชื่อเป็นไอคอน ไม่ดึงไอคอนจริงของแอปอื่นเข้ามา
+  function row(app) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'app';
+    b.setAttribute('aria-label', 'เปิด ' + app.label);
+    var mark = document.createElement('span');
+    mark.className = 'mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = app.label.charAt(0);
+    var name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = app.label;
+    b.appendChild(mark);
+    b.appendChild(name);
+    b.addEventListener('click', function () {
+      var br = bridge();
+      if (br && typeof br.launchApp === 'function') br.launchApp(app.id);
+      else show('ยังไม่มีการเชื่อมต่อ');
+    });
+    li.appendChild(b);
+    return li;
+  }
+
+  function loadApps() {
+    var list = [];
+    try {
+      var br = bridge();
+      if (br && typeof br.listApps === 'function') {
+        list = JSON.parse(br.listApps() || '[]');
+      }
+    } catch (e) { list = []; }
+    appsEl.textContent = '';
+    emptyEl.hidden = list.length > 0;
+    (Array.isArray(list) ? list : []).forEach(function (a) {
+      if (a && typeof a.id === 'string' && typeof a.label === 'string') appsEl.appendChild(row(a));
+    });
+  }
+
+  document.getElementById('pick').addEventListener('click', function () {
+    var br = bridge();
+    if (br && typeof br.pickApk === 'function') { show('กำลังเปิดตัวเลือกไฟล์…'); br.pickApk(); }
+    else show('ยังไม่มีการเชื่อมต่อ');
+  });
+
+  document.getElementById('permit').addEventListener('click', function () {
+    var br = bridge();
+    if (br && typeof br.openInstallPermission === 'function') br.openInstallPermission();
+    else show('ยังไม่มีการเชื่อมต่อ');
+  });
+
+  // รับสถานะจากฝั่งแอปขณะคัดลอกและติดตั้งไฟล์
+  window.ninoStore = {
+    status: function (text) { show(String(text || '').slice(0, 200)); }
+  };
+
+  document.getElementById('back').addEventListener('click', function () {
+    try { window.NinoStore.close(); } catch (e) { /* ไม่มีสะพาน */ }
+  });
+
+  loadApps();
+})();
+</script>
+</body>
+</html>

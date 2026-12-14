@@ -1,7 +1,7 @@
 /* หน้าโฮม NINO (H2a): ตารางไอคอน 4 คอลัมน์ สไลด์ไปหน้าอื่น จุดบอกหน้า และการแตะ
    - ตาราง 4 คอลัมน์บนจอโทรศัพท์ ไม่มีแนวนอนล้นหน้า
    - รายการเกิน 16 ไอคอนแบ่งเป็นหลายหน้า และสไลด์ด้วยล้อเลื่อนแนวนอนไปหน้าถัดไปได้
-   - แตะ NINO เรียกสะพาน NinoHome.openNino() และแตะแอปที่ยังไม่เปิดแสดงข้อความ ไม่เรียกสะพาน
+   - แตะ NINO เรียกสะพาน NinoHome.openNino(); แตะตั้งค่าและร้านแอปเรียก openSettings / openStore; แตะแอปที่ติดตั้งเรียก launchApp(แพ็กเกจ)
    - ไม่มีคำขอออกนอกไฟล์ของแอป, console error = 0, pageerror = 0 (ปกติ และลดการเคลื่อนไหว)
    รัน: node tools/test/home-grid.test.js */
 'use strict';
@@ -27,7 +27,15 @@ function loadPlaywright() {
     const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: false, ...opts.ctx });
     await ctx.addInitScript(() => {
       window.__opened = 0;
-      window.NinoHome = { openNino() { window.__opened += 1; } };
+      window.__calls = [];
+      window.__launched = [];
+      window.NinoHome = {
+        openNino() { window.__opened += 1; },
+        openSettings() { window.__calls.push('openSettings'); },
+        openStore() { window.__calls.push('openStore'); },
+        listApps() { return '[]'; },
+        launchApp(id) { window.__launched.push(id); }
+      };
     });
     const page = await ctx.newPage();
     const errors = [];
@@ -56,17 +64,22 @@ function loadPlaywright() {
     await s.ctx.close();
   }
 
-  // 2) แตะ NINO เรียกสะพาน, แตะแอปที่ยังไม่เปิดไม่เรียก
+  // 2) แตะ NINO เรียกสะพาน openNino; ตั้งค่าและร้านแอปเรียกสะพานของตัวเอง; แอปที่ติดตั้งเรียก launchApp
   {
     const s = await open({});
     const { page } = s;
     await page.getByRole('button', { name: 'NINO' }).click();
     check('แตะ NINO เรียกสะพาน openNino ครั้งเดียว', await page.evaluate(() => window.__opened) === 1);
-    await page.getByRole('button', { name: /ตั้งค่า/ }).click();
+    await page.getByRole('button', { name: 'ตั้งค่า' }).click();
+    await page.getByRole('button', { name: 'ร้านแอป' }).click();
+    const calls = await page.evaluate(() => window.__calls.join(','));
+    check('แตะตั้งค่าและร้านแอปเรียกสะพานของแต่ละหน้า', calls === 'openSettings,openStore', calls);
+    check('ไอคอนระบบไม่มีป้ายยังไม่เปิดใช้งาน', await page.getByRole('button', { name: /ยังไม่เปิดใช้งาน/ }).count() === 0);
+    await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
     await sleep(100);
-    const toastText = await page.evaluate(() => document.getElementById('toast').textContent);
-    check('แตะแอปที่ยังไม่เปิดแสดงข้อความและไม่เรียกสะพาน', toastText.includes('ยังไม่เปิดใช้งาน') && await page.evaluate(() => window.__opened) === 1, toastText);
-    check('แอปที่ยังไม่เปิดมีป้าย (ยังไม่เปิดใช้งาน) ใน aria-label', await page.getByRole('button', { name: /ตั้งค่า.*ยังไม่เปิดใช้งาน/ }).count() === 1);
+    await page.getByRole('button', { name: 'เกม' }).click();
+    const launched = await page.evaluate(() => window.__launched.slice());
+    check('แตะแอปที่ติดตั้งเรียก launchApp ด้วยชื่อแพ็กเกจ', launched.length === 1 && launched[0] === 'com.example.game', JSON.stringify(launched));
     await s.ctx.close();
   }
 
@@ -103,7 +116,7 @@ function loadPlaywright() {
     await sleep(100);
     const n = await page.evaluate(() => document.querySelectorAll('.tile').length);
     const xss = await page.evaluate(() => window.__xss === 1);
-    check('คัดรายการที่ไม่ครบออก เหลือ 2 รายการ', n === 2, 'จำนวน = ' + n);
+    check('คัดรายการที่ไม่ครบออก เหลือ 3 ระบบ + 2 ที่ถูกต้อง = 5 รายการ', n === 5, 'จำนวน = ' + n);
     check('ข้อความที่มีแท็ก HTML ไม่ถูกรัน', !xss);
     await s.ctx.close();
   }
@@ -157,13 +170,13 @@ function loadPlaywright() {
     const pressed = await page.getByRole('button', { name: 'วอลเปเปอร์ เขียวมรกต' }).getAttribute('aria-pressed');
     check('ปุ่มที่เลือกแสดงสถานะกดแล้ว', pressed === 'true');
 
-    await page.reload();
-    await sleep(200);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => document.body.className === 'wp-2', null, { timeout: 3000 }).catch(() => {});
     check('เปิดหน้าใหม่ยังจำวอลเปเปอร์ที่เลือก', (await page.evaluate(() => document.body.className)) === 'wp-2');
 
     await page.evaluate(() => localStorage.setItem('nino.home.wallpaper', 'x'));
-    await page.reload();
-    await sleep(200);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => document.body.className === 'wp-0', null, { timeout: 3000 }).catch(() => {});
     check('ค่าที่เสียหายในที่เก็บใช้ค่าเริ่มต้น', (await page.evaluate(() => document.body.className)) === 'wp-0');
     check('การเลือกวอลเปเปอร์ไม่ทำให้เกิด error', errors.length === 0, errors.join(' | '));
     check('การเลือกวอลเปเปอร์ไม่มีคำขอออกนอก', external.length === 0, external.join(' , '));

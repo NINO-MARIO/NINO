@@ -22,7 +22,8 @@ adb logcat -c
 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 check "ติดตั้ง $PKG สำเร็จ" $?
 
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > "$OUT/launch.txt" 2>&1
+# เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
+adb shell am start -n "$PKG/app.nino.MainActivity" > "$OUT/launch.txt" 2>&1
 sleep 25
 
 adb shell ps -A | grep -q "$PKG"
@@ -34,7 +35,11 @@ check "หน้าของ $PKG อยู่ในสแต็กกิจก�
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"
 check "ถ่ายภาพหน้าจอได้" $?
 
-# หน้าโฮม: หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
+# หน้าโฮม: ตั้ง HomeActivity เป็นหน้าแรกชั่วคราวบน emulator (ไม่ใช่เครื่องผู้ใช้) แล้วกดโฮม
+adb shell cmd package set-home-activity "$PKG/app.nino.HomeActivity" > "$OUT/home-set-early.txt" 2>&1
+adb shell input keyevent KEYCODE_HOME
+sleep 6
+# หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
 adb shell uiautomator dump /sdcard/ui-home.xml > /dev/null 2>&1
 adb pull /sdcard/ui-home.xml "$OUT/ui-home.xml" > /dev/null 2>&1
 read -r TX TY < <(python3 - "$OUT/ui-home.xml" <<'PY'
@@ -53,7 +58,7 @@ PY
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
 topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
 # รอให้หน้าโฮมเป็นหน้าบนสุดและมีโฟกัสก่อนแตะ (ไม่งั้นการแตะอาจหายไป)
-for i in $(seq 1 12); do topname | grep -q "SimHomeActivity" && break; sleep 5; done
+for i in $(seq 1 12); do topname | grep -q "HomeActivity" && break; sleep 5; done
 sleep 3
 TAPS=0
 for t in 1 2 3; do

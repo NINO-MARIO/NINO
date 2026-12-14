@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตั้งค่า NINO</title>
+<style>
+  :root {
+    --bg-top: #0b1d3a;
+    --bg-low: #060b18;
+    --ink: #e6f6ff;
+    --muted: #7fa3c2;
+    --accent: #4fd1ff;
+    --card: rgba(20, 46, 84, 0.45);
+    --edge: rgba(79, 209, 255, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg-top) 0%, var(--bg-low) 70%) fixed;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 { font-size: 20px; font-weight: 700; color: var(--accent); }
+  h2 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 22px 4px 8px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  .row + .row { border-top: 1px solid rgba(79, 209, 255, 0.12); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 999px; overflow: hidden; }
+  .seg button {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 14px;
+    cursor: pointer;
+    min-width: 48px;
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #04121f; font-weight: 700; }
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+  .swatch {
+    appearance: none;
+    height: 56px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .swatch.s0 { background: radial-gradient(120% 80% at 50% 0%, #0b1d3a 0%, #060b18 70%); }
+  .swatch.s1 { background: radial-gradient(120% 80% at 50% 0%, #2a0f4a 0%, #07040f 70%); }
+  .swatch.s2 { background: radial-gradient(120% 80% at 50% 0%, #0d4a4a 0%, #04100f 70%); }
+  .swatch.s3 { background: #05070d; }
+  .swatch[aria-pressed="true"] { border-color: var(--accent); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { word-break: break-all; }
+  .back {
+    appearance: none;
+    background: none;
+    border: 1px solid var(--edge);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<header>
+  <button type="button" class="back" id="back">กลับ</button>
+  <h1>ตั้งค่า</h1>
+</header>
+
+<h2>วอลเปเปอร์</h2>
+<div class="card">
+  <div class="swatches" id="swatches"></div>
+</div>
+
+<h2>ตารางหน้าโฮม</h2>
+<div class="card">
+  <div class="row">
+    <div>
+      <div>จำนวนคอลัมน์</div>
+      <div class="muted">แต่ละหน้ามี 4 แถว</div>
+    </div>
+    <div class="seg" id="cols" role="group" aria-label="จำนวนคอลัมน์">
+      <button type="button" data-cols="4">4</button>
+      <button type="button" data-cols="5">5</button>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <div>ขนาดไอคอน</div>
+      <div class="muted">มีผลทันทีที่กลับไปหน้าโฮม</div>
+    </div>
+    <div class="seg" id="icon" role="group" aria-label="ขนาดไอคอน">
+      <button type="button" data-icon="s">S</button>
+      <button type="button" data-icon="m">M</button>
+      <button type="button" data-icon="l">L</button>
+    </div>
+  </div>
+</div>
+
+<h2>เกี่ยวกับการเชื่อมต่อโดย NINO</h2>
+<div class="card">
+  <dl>
+    <dt>สะพานเครื่อง</dt><dd id="bridge">กำลังอ่าน…</dd>
+    <dt>พื้นที่เก็บข้อมูล</dt><dd>เก็บเฉพาะค่าวอลเปเปอร์และตารางหน้าโฮมในเครื่องนี้ ไม่มีข้อมูลแชตในส่วนนี้</dd>
+  </dl>
+</div>
+
+<h2>ข้อมูลเครื่อง</h2>
+<div class="card">
+  <dl id="device">
+    <dt>รุ่น</dt><dd id="model">กำลังอ่าน…</dd>
+    <dt>ผู้ผลิต</dt><dd id="maker">กำลังอ่าน…</dd>
+    <dt>Android</dt><dd id="android">กำลังอ่าน…</dd>
+    <dt>NINO เวอร์ชัน</dt><dd id="app">กำลังอ่าน…</dd>
+  </dl>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY_WP = 'nino.home.wallpaper';
+  var KEY_COLS = 'nino.home.columns';
+  var KEY_ICON = 'nino.home.iconSize';
+  var WP_NAMES = ['ค่าเริ่มต้น', 'ม่วงลึก', 'เขียวมรกต', 'ดำสนิท'];
+
+  function get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function set(key, value) { try { localStorage.setItem(key, String(value)); } catch (e) { /* ไม่มีที่เก็บ */ } }
+  function pick(key, allowed, fallback) {
+    var v = get(key);
+    if (v === null) return fallback;
+    var n = parseInt(v, 10);
+    if (allowed.indexOf(n) >= 0) return n;
+    return allowed.indexOf(v) >= 0 ? v : fallback;
+  }
+
+  // วอลเปเปอร์
+  var swatches = document.getElementById('swatches');
+  function paintWallpaper(id) {
+    Array.prototype.forEach.call(swatches.children, function (b, i) {
+      b.setAttribute('aria-pressed', i === id ? 'true' : 'false');
+    });
+  }
+  WP_NAMES.forEach(function (name, id) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch s' + id;
+    b.setAttribute('aria-label', 'วอลเปเปอร์ ' + name);
+    b.addEventListener('click', function () { set(KEY_WP, id); paintWallpaper(id); });
+    swatches.appendChild(b);
+  });
+  paintWallpaper(pick(KEY_WP, [0, 1, 2, 3], 0));
+
+  // จำนวนคอลัมน์และขนาดไอคอน
+  function paintSeg(container, attr, current) {
+    Array.prototype.forEach.call(container.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(current)));
+    });
+  }
+  var colsEl = document.getElementById('cols');
+  var iconEl = document.getElementById('icon');
+  var cols = pick(KEY_COLS, [4, 5], 4);
+  var icon = pick(KEY_ICON, ['s', 'm', 'l'], 'm');
+  paintSeg(colsEl, 'data-cols', cols);
+  paintSeg(iconEl, 'data-icon', icon);
+  colsEl.addEventListener('click', function (e) {
+    var v = e.target.getAttribute && e.target.getAttribute('data-cols');
+    if (!v) return;
+    set(KEY_COLS, v);
+    paintSeg(colsEl, 'data-cols', v);
+  });
+  iconEl.addEventListener('click', function (e) {
+    var v = e.target.getAttribute && e.target.getAttribute('data-icon');
+    if (!v) return;
+    set(KEY_ICON, v);
+    paintSeg(iconEl, 'data-icon', v);
+  });
+
+  // ข้อมูลจากเครื่องผ่านสะพาน NinoSettings
+  function text(id, value) { document.getElementById(id).textContent = value; }
+  try {
+    var info = JSON.parse(window.NinoSettings.deviceInfo());
+    text('model', info.model || '-');
+    text('maker', info.manufacturer || '-');
+    text('android', (info.android || '-') + ' (API ' + (info.sdk || '-') + ')');
+    text('app', (info.appVersionName || '-') + ' (' + (info.appVersionCode || '-') + ')');
+    text('bridge', 'เวอร์ชัน ' + (info.bridgeApi || '-'));
+  } catch (e) {
+    text('bridge', 'ไม่มีการเชื่อมต่อ');
+    text('model', 'ไม่ทราบ');
+    text('maker', 'ไม่ทราบ');
+    text('android', 'ไม่ทราบ');
+    text('app', 'ไม่ทราบ');
+  }
+
+  function close() {
+    try { window.NinoSettings.close(); } catch (e) { /* ไม่มีสะพาน: ปล่อยให้ปุ่มย้อนกลับของเครื่องจัดการ */ }
+  }
+  document.getElementById('back').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') close();
+  });
+})();
+</script>
+</body>
+</html>

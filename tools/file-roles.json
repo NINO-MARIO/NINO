@@ -350,5 +350,11 @@
   "house/DEVICE-CHECK.md": "บ้านของ Claude: ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (ตรงกับสกิล nino-device-check)",
   "android/app/src/main/java/app/nino/HomeActivity.kt": "หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น",
   "android/app/src/main/assets/home/index.html": "หน้าโฮม NINO (H2a): ตารางไอคอน 4 คอลัมน์ สไลด์หลายหน้า จุดบอกหน้า ไม่มีเครือข่าย จุดเชื่อม setApps สำหรับร้านแอปในอนาคต",
-  "tools/test/home-grid.test.js": "หน้าโฮม NINO (H2a): ทดสอบตาราง สไลด์ การแตะ NINO การคัดกรองรายการ ความปลอดภัย console error = 0 (browser)"
+  "tools/test/home-grid.test.js": "หน้าโฮม NINO (H2a): ทดสอบตาราง สไลด์ การแตะ NINO การคัดกรองรายการ ความปลอดภัย console error = 0 (browser)",
+  "android/app/src/main/java/app/nino/AppInfo.kt": "หน้าโฮม NINO (H2c): ข้อมูลเครื่องและรายการแอปที่เปิดได้ (ใช้ร่วมกับหน้าตั้งค่าและร้านแอป) ไม่มีสิทธิ์พิเศษ",
+  "android/app/src/main/java/app/nino/SettingsActivity.kt": "หน้าโฮม NINO (H2c): Activity หน้าตั้งค่า ให้ข้อมูลเครื่องผ่านสะพาน NinoSettings และปิดหน้าด้วย close()",
+  "android/app/src/main/java/app/nino/StoreActivity.kt": "หน้าโฮม NINO (H2d): Activity ร้านแอป แสดงแอปที่เปิดได้ เลือกไฟล์ .apk คัดลอกเข้าแคชแล้วให้ระบบติดตั้งพร้อมยืนยัน",
+  "android/app/src/main/assets/settings/index.html": "หน้าโฮม NINO (H2c): หน้าตั้งค่า วอลเปเปอร์ ตารางหน้าโฮม และข้อมูลเครื่อง เก็บค่าในที่เก็บของแอปเท่านั้น",
+  "android/app/src/main/assets/store/index.html": "หน้าโฮม NINO (H2d): หน้าร้านแอป รายการแอปที่ติดตั้ง ปุ่มเลือก .apk และสถานะการติดตั้ง",
+  "tools/test/home-apps.test.js": "หน้าโฮม NINO (H2c-H2d): ทดสอบหน้าตั้งค่า ร้านแอป การจัดตาราง และ refresh()"
 }
