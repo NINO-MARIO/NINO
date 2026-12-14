@@ -24,10 +24,12 @@ check "ติดตั้ง $PKG สำเร็จ" $?
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
 # อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
+# -W รอจนระบบรายงานผล (Status: ok) เก็บผลทุกรอบไว้ตรวจย้อนหลังใน launch-N.txt
 for _try in 1 2 3; do
-  adb shell am start -n "$PKG/app.nino.MainActivity" >> "$OUT/launch.txt" 2>&1
+  adb shell am start -W -n "$PKG/app.nino.MainActivity" > "$OUT/launch-$_try.txt" 2>&1
+  cat "$OUT/launch-$_try.txt" >> "$OUT/launch.txt"
+  grep -q "Status: ok" "$OUT/launch-$_try.txt" && break
   sleep 10
-  adb shell dumpsys activity activities 2>/dev/null | grep -q "$PKG" && break
 done
 sleep 25
 
