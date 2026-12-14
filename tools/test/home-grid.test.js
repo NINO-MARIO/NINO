@@ -54,9 +54,9 @@ function loadPlaywright() {
     const { page } = s;
     const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.page')).gridTemplateColumns.split(' ').length);
     check('ตาราง 4 คอลัมน์บนจอโทรศัพท์', cols === 4, 'คอลัมน์ = ' + cols);
-    const tiles = await page.evaluate(() => document.querySelectorAll('.tile').length);
+    const tiles = await page.evaluate(() => document.querySelectorAll('#pages .tile').length);
     check('มีไอคอนเริ่มต้น 3 รายการ (NINO, ตั้งค่า, ร้านแอป)', tiles === 3, 'จำนวน = ' + tiles);
-    const nino = await page.getByRole('button', { name: 'NINO' }).count();
+    const nino = await page.locator('#pages').getByRole('button', { name: 'NINO' }).count();
     check('มีปุ่ม NINO ที่เข้าถึงได้ด้วยชื่อ', nino === 1);
     const noHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     check('หน้าไม่มีการเลื่อนแนวนอนเกินจอ', noHScroll);
@@ -68,16 +68,16 @@ function loadPlaywright() {
   {
     const s = await open({});
     const { page } = s;
-    await page.getByRole('button', { name: 'NINO' }).click();
+    await page.locator('#pages').getByRole('button', { name: 'NINO' }).click();
     check('แตะ NINO เรียกสะพาน openNino ครั้งเดียว', await page.evaluate(() => window.__opened) === 1);
-    await page.getByRole('button', { name: 'ตั้งค่า' }).click();
-    await page.getByRole('button', { name: 'ร้านแอป' }).click();
+    await page.locator('#pages').getByRole('button', { name: 'ตั้งค่า' }).click();
+    await page.locator('#pages').getByRole('button', { name: 'ร้านแอป' }).click();
     const calls = await page.evaluate(() => window.__calls.join(','));
     check('แตะตั้งค่าและร้านแอปเรียกสะพานของแต่ละหน้า', calls === 'openSettings,openStore', calls);
     check('ไอคอนระบบไม่มีป้ายยังไม่เปิดใช้งาน', await page.getByRole('button', { name: /ยังไม่เปิดใช้งาน/ }).count() === 0);
     await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
     await sleep(100);
-    await page.getByRole('button', { name: 'เกม' }).click();
+    await page.locator('#pages').getByRole('button', { name: 'เกม' }).click();
     const launched = await page.evaluate(() => window.__launched.slice());
     check('แตะแอปที่ติดตั้งเรียก launchApp ด้วยชื่อแพ็กเกจ', launched.length === 1 && launched[0] === 'com.example.game', JSON.stringify(launched));
     await s.ctx.close();
@@ -114,7 +114,7 @@ function loadPlaywright() {
       { id: 'evil', label: '<img src=x onerror="window.__xss=1">' }
     ]));
     await sleep(100);
-    const n = await page.evaluate(() => document.querySelectorAll('.tile').length);
+    const n = await page.evaluate(() => document.querySelectorAll('#pages .tile').length);
     const xss = await page.evaluate(() => window.__xss === 1);
     check('คัดรายการที่ไม่ครบออก เหลือ 3 ระบบ + 2 ที่ถูกต้อง = 5 รายการ', n === 5, 'จำนวน = ' + n);
     check('ข้อความที่มีแท็ก HTML ไม่ถูกรัน', !xss);
@@ -125,7 +125,7 @@ function loadPlaywright() {
   {
     const s = await open({ ctx: { reducedMotion: 'reduce' } });
     const { page, errors, external } = s;
-    await page.getByRole('button', { name: 'NINO' }).click();
+    await page.locator('#pages').getByRole('button', { name: 'NINO' }).click();
     await sleep(300);
     check('ลดการเคลื่อนไหว: ทำงานได้ ไม่มี error', errors.length === 0, errors.join(' | '));
     check('ไม่มีคำขอออกนอกไฟล์ของแอป', external.length === 0, external.join(' , '));
@@ -144,7 +144,7 @@ function loadPlaywright() {
   {
     const s = await open({});
     const { page, errors, external, ctx } = s;
-    const tileBox = await page.locator('.tile').first().boundingBox();
+    const tileBox = await page.locator('#pages .tile').first().boundingBox();
     await page.mouse.move(tileBox.x + tileBox.width / 2, tileBox.y + tileBox.height / 2);
     await page.mouse.down();
     await sleep(900);
@@ -181,6 +181,46 @@ function loadPlaywright() {
     check('การเลือกวอลเปเปอร์ไม่ทำให้เกิด error', errors.length === 0, errors.join(' | '));
     check('การเลือกวอลเปเปอร์ไม่มีคำขอออกนอก', external.length === 0, external.join(' , '));
     await ctx.close();
+  }
+
+
+  // 7) Dock คงที่ด้านล่าง: แชทเปิดได้ เรียนและเทอร์มินัลขึ้น toast ว่ายังไม่พร้อม, นาฬิกาบนแถบสถานะ, จำหน้าล่าสุด
+  {
+    const s = await open({});
+    const { page } = s;
+    const dock = await page.evaluate(() => [...document.querySelectorAll('#dock .tile')].map(b => b.getAttribute('aria-label')));
+    check('Dock มี 4 ปุ่ม: แชท เรียน เทอร์มินัล ตั้งค่า', dock.join(',') === 'แชท,เรียน,เทอร์มินัล,ตั้งค่า', dock.join(','));
+    await page.locator('#dock').getByRole('button', { name: 'แชท' }).click();
+    check('แตะแชทใน Dock เรียกสะพาน openNino', (await page.evaluate(() => window.__opened)) === 1);
+    await page.locator('#dock').getByRole('button', { name: 'เรียน' }).click();
+    await sleep(100);
+    const t = await page.evaluate(() => document.getElementById('toast').textContent);
+    check('แตะเรียนใน Dock ขึ้นว่ายังไม่พร้อมใช้งาน และไม่เรียกสะพาน', t.includes('ยังไม่พร้อมใช้งาน') && (await page.evaluate(() => window.__opened)) === 1, t);
+    const clockText = await page.evaluate(() => document.getElementById('clock').textContent);
+    check('นาฬิกาบนแถบสถานะแสดงรูปแบบ HH:MM', /^\d\d:\d\d$/.test(clockText), clockText);
+    await s.ctx.close();
+  }
+  {
+    const s = await open({});
+    const { page } = s;
+    const list = [{ id: 'nino', label: 'NINO' }];
+    for (let i = 1; i < 40; i++) list.push({ id: 'app' + i, label: 'แอป' + i });
+    await page.evaluate((l) => { sessionStorage.setItem('nino.home.page', '1'); window.ninoHomeGrid.setApps(l); }, list);
+    await sleep(300);
+    check('กลับมาที่หน้าที่เปิดค้างไว้ล่าสุด (หน้า 2)', (await page.evaluate(() => window.ninoHomeGrid.currentPage())) === 1);
+    await s.ctx.close();
+  }
+
+  // 8) สัญญาเนทีฟ-เว็บ: ปลายทาง nino://home ต้องอยู่ทั้งฝั่งเว็บและฝั่ง MainActivity, และปุ่ม NINO บนหน้าโฮมข้ามอินโทร
+  {
+    const root = path.join(__dirname, '..', '..');
+    const read = (f) => require('fs').readFileSync(path.join(root, f), 'utf-8');
+    check('อินโทรจบแล้วไป nino://home ใน NINO.apk', read('js/intro-lobby.js').includes("'nino://home'"));
+    check('ปุ่มกลับในแชทชี้ไป nino://home ใน NINO.apk', read('chat.html').includes("'nino://home'"));
+    const main = read('android/app/src/main/java/app/nino/MainActivity.kt');
+    check('MainActivity ปิดตัวเมื่อได้รับ nino://home', main.includes('HOME_LINK') && main.includes('finish()'));
+    check('MainActivity ข้ามอินโทรเมื่อเปิดจากปุ่ม NINO บนหน้าโฮม', main.includes('EXTRA_SKIP_INTRO') && main.includes('chat.html'));
+    check('หน้าโฮมส่งคำสั่งข้ามอินโทร', read('android/app/src/main/java/app/nino/HomeActivity.kt').includes('EXTRA_SKIP_INTRO'));
   }
 
   await browser.close();

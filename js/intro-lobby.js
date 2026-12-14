@@ -103,6 +103,8 @@
     }
 
     function go(withReveal) {
+        // ใน NINO.apk: จบอินโทรแล้วกลับไปหน้าโฮม (nino://home ให้ MainActivity ปิดตัวลง)
+        if (root.location.hostname === 'appassets.androidplatform.net') { root.location.replace('nino://home'); return; }
         root.location.replace('./chat.html' + (withReveal ? '?reveal=1' : ''));
     }
 

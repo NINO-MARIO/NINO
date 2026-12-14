@@ -23,14 +23,32 @@ adb install -r "$APK" > "$OUT/install.txt" 2>&1
 check "ติดตั้ง $PKG สำเร็จ" $?
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
-adb shell am start -n "$PKG/app.nino.MainActivity" > "$OUT/launch.txt" 2>&1
-sleep 25
+# อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
+# -W รอจนระบบรายงานผล (Status: ok) เก็บผลทุกรอบไว้ตรวจย้อนหลังใน launch-N.txt
+for _try in 1 2 3; do
+  adb shell am start -W -n "$PKG/app.nino.MainActivity" > "$OUT/launch-$_try.txt" 2>&1
+  cat "$OUT/launch-$_try.txt" >> "$OUT/launch.txt"
+  grep -q "Status: ok" "$OUT/launch-$_try.txt" && break
+  sleep 10
+done
+# วินิจฉัย: พิมพ์ผล am start และเหตุการณ์ของ ActivityManager ลงล็อก (ไฟล์ใน sim-out ดาวน์โหลดไม่ได้จากภายนอก)
+echo "--- am start ครั้งสุดท้าย:"; head -20 "$OUT/launch-$_try.txt" 2>/dev/null
+echo "--- ActivityManager/เหตุการณ์ของ $PKG:"; adb logcat -d 2>/dev/null | grep -i "$PKG" | grep -i "start\|crash\|died\|finish\|denied\|error\|kill" | tail -25 | cut -c1-220
+echo "--- ps ของ nino:"; adb shell ps -A 2>/dev/null | grep -i nino | head -5
+# การเปิดแอปสำเร็จ: am start -W ต้องตอบ Status: ok (ลองซ้ำได้สูงสุด 3 ครั้งด้านบน)
+grep -q "Status: ok" "$OUT/launch-$_try.txt" 2>/dev/null
+check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" $?
 
-adb shell ps -A | grep -q "$PKG"
-check "กระบวนการ $PKG ยังทำงานหลังเปิด 25 วินาที" $?
+# CI ปิดแอนิเมชัน ทำให้ WebView เปิดการลดการเคลื่อนไหว อินโทรจึงข้ามไปหน้าโฮมทันทีตามที่ออกแบบ
+# (MainActivity จะปิดตัวเมื่อรับ nino://home) จึงเช็กว่าการข้ามเกิดจริง คือ MainActivity ไม่อยู่บนสุด
+sleep 5
+ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+if grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then HANDOFF=1; else HANDOFF=0; fi
+check "อินโทรข้ามไปหน้าโฮมตามการลดการเคลื่อนไหว (MainActivity ไม่อยู่บนสุด)" $HANDOFF
 
-adb shell dumpsys activity activities | grep -q "$PKG"
-check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $?
+sleep 20
+
 
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"
 check "ถ่ายภาพหน้าจอได้" $?
@@ -40,6 +58,8 @@ adb shell cmd package set-home-activity "$PKG/app.nino.HomeActivity" > "$OUT/hom
 adb shell input keyevent KEYCODE_HOME
 sleep 6
 # หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
+TX=0; TY=0
+for _dump in 1 2 3; do
 adb shell uiautomator dump /sdcard/ui-home.xml > /dev/null 2>&1
 adb pull /sdcard/ui-home.xml "$OUT/ui-home.xml" > /dev/null 2>&1
 read -r TX TY < <(python3 - "$OUT/ui-home.xml" <<'PY'
@@ -54,18 +74,21 @@ else:
     print((x1 + x2) // 2, (y1 + y2) // 2)
 PY
 )
+  [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ] && break
+  sleep 5
+done
 [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
 topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
 # รอให้หน้าโฮมเป็นหน้าบนสุดและมีโฟกัสก่อนแตะ (ไม่งั้นการแตะอาจหายไป)
-for i in $(seq 1 12); do topname | grep -q "HomeActivity" && break; sleep 5; done
+for i in $(seq 1 12); do TOP=$(topname); grep -q "HomeActivity" <<< "$TOP" && break; sleep 5; done
 sleep 3
 TAPS=0
 for t in 1 2 3; do
   [ "${TX:-0}" -gt 0 ] || break
   adb shell input tap "$TX" "$TY"; TAPS=$t
   sleep 12
-  topname | grep -q "MainActivity" && break
+  TOP=$(topname); grep -q "MainActivity" <<< "$TOP" && break
 done
 echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แตะ=$TAPS"
 sleep 3

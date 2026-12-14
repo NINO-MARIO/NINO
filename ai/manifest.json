@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 46866,
-   "sha": "f5c93db856b9bb0b"
+   "bytes": 46934,
+   "sha": "f03102d23d91e88f"
   },
   {
    "path": "code-brain.js",
@@ -152,7 +152,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 44563,
-   "sha": "22fe137e70295e82"
+   "sha": "2528c4ad51ac27e6"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3468,
-   "sha": "43307828b4d696a7"
+   "bytes": 4200,
+   "sha": "e6af19f111e2e7fe"
   },
   {
    "path": "house/test.js",
@@ -401,8 +401,8 @@
   },
   {
    "path": "js/intro-lobby.js",
-   "bytes": 9219,
-   "sha": "c2fad2ab88625a1d"
+   "bytes": 9507,
+   "sha": "a8dff0142876d22d"
   },
   {
    "path": "js/keep-awake.js",

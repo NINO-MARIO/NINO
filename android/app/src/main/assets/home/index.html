@@ -95,6 +95,21 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: calc(env(safe-area-inset-top) + 6px) 18px 0;
+    height: calc(env(safe-area-inset-top) + 30px);
+    font-size: 13px; color: var(--muted);
+  }
+  .statusbar #clock { color: var(--ink); font-weight: 600; }
+  .dock {
+    display: flex; justify-content: space-around; align-items: center; gap: 6px;
+    margin: 0 12px; padding: 10px 8px;
+    background: rgba(6, 11, 24, 0.72);
+    border: 1px solid var(--edge); border-radius: 22px;
+  }
+  .dock .tile { flex: 1; }
+  .dock .icon { width: 52px; height: 52px; font-size: 20px; }
   .dots {
     display: flex;
     justify-content: center;
@@ -168,9 +183,11 @@
 </style>
 </head>
 <body>
+<div class="statusbar" aria-hidden="true"><span id="clock">--:--</span><span id="net">ออนไลน์</span></div>
 <div class="stage">
   <div class="pages" id="pages"></div>
   <div class="dots" id="dots" aria-hidden="true"></div>
+  <nav class="dock" id="dock" aria-label="แถบด่วน"></nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
@@ -184,6 +201,7 @@
 
   // ค่าที่ผู้ใช้ตั้งไว้ในแอปตั้งค่า (ใช้ localStorage ของ origin เดียวกัน)
   var KEY_WP = 'nino.home.wallpaper';
+  var KEY_PAGE = 'nino.home.page';
   var KEY_COLS = 'nino.home.columns';
   var KEY_ICON = 'nino.home.iconSize';
   var WALLPAPER_NAMES = ['ค่าเริ่มต้น', 'ม่วงลึก', 'เขียวมรกต', 'ดำสนิท'];
@@ -224,6 +242,13 @@
 
   function readStore(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  // หน้าที่เปิดค้างไว้ใช้ sessionStorage (อยู่ตลอดรอบการใช้งาน ไม่ถาวร)
+  function readSession(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function writeSession(key, value) {
+    try { sessionStorage.setItem(key, String(value)); } catch (e) { /* ไม่มีที่เก็บ */ }
   }
   function writeStore(key, value) {
     try { localStorage.setItem(key, String(value)); } catch (e) { /* ไม่มีที่เก็บ: ใช้ได้เฉพาะรอบนี้ */ }
@@ -307,6 +332,29 @@
 
   function currentList() { return SYSTEM.concat(installed); }
 
+  var DOCK = [
+    { id: 'dock-chat', label: 'แชท', kind: 'nino' },
+    { id: 'dock-class', label: 'เรียน', kind: 'soon' },
+    { id: 'dock-term', label: 'เทอร์มินัล', kind: 'soon' },
+    { id: 'dock-settings', label: 'ตั้งค่า', kind: 'settings' }
+  ];
+  function renderDock() {
+    var dock = document.getElementById('dock');
+    dock.textContent = '';
+    DOCK.forEach(function (item) {
+      var b = tileEl(item);
+      b.id = item.id;
+      if (item.kind === 'soon') b.addEventListener('click', function () { toast(item.label + ' ยังไม่พร้อมใช้งาน'); }, true);
+      dock.appendChild(b);
+    });
+  }
+  function clock() {
+    var d = new Date();
+    var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+    document.getElementById('clock').textContent = hh + ':' + mm;
+    document.getElementById('net').textContent = navigator.onLine === false ? 'ออฟไลน์' : 'ออนไลน์';
+  }
+
   function render() {
     applyLayout();
     var list = currentList();
@@ -325,7 +373,9 @@
       d.className = 'dot';
       dotsEl.appendChild(d);
     });
-    pagesEl.scrollLeft = 0;
+    var saved = parseInt(readSession(KEY_PAGE) || '0', 10);
+    if (!(saved >= 0 && saved < chunks.length)) saved = 0;
+    pagesEl.scrollLeft = saved * (pagesEl.clientWidth || 1);
     updateDots();
   }
 
@@ -352,7 +402,17 @@
     });
   }
 
-  pagesEl.addEventListener('scroll', updateDots, { passive: true });
+  var saveTimer = 0;
+  pagesEl.addEventListener('scroll', function () {
+    updateDots();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { writeSession(KEY_PAGE, pageIndex()); }, 150);
+  }, { passive: true });
+  window.addEventListener('online', clock);
+  window.addEventListener('offline', clock);
+  setInterval(clock, 30000);
+  clock();
+  renderDock();
   setChooserSheet();
   document.getElementById('sheet-close').addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
