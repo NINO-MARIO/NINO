@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T06:46:43.803Z",
+  "generatedAt": "2026-12-14T07:07:16.124Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -15,9 +15,9 @@
     },
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/home-dock-flow ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/home-dock-flow มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
@@ -25,12 +25,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "a504698",
-      "fullSha": "a5046986847d745f00f2d79bd438e14e9349db92",
-      "date": "2026-12-14T03:21:14+00:00",
-      "subject": "feat(home): หน้าตั้งค่า ร้านแอป และการจัดตารางหน้าโฮม (H2c-H2d) (#125)"
+      "sha": "77a8852",
+      "fullSha": "77a88521991d30020867aa9f050c8c516b99a56c",
+      "date": "2026-12-14T07:07:09+00:00",
+      "subject": "ci(sim): ลองเปิดหน้า NINO และหาไอคอนซ้ำได้ไม่เกิน 3 ครั้ง (อีมูเลเตอร์บูตไม่ทันรอบแรก)"
     },
     "recent": [
+      {
+        "sha": "77a8852",
+        "date": "2026-12-14T07:07:09+00:00",
+        "subject": "ci(sim): ลองเปิดหน้า NINO และหาไอคอนซ้ำได้ไม่เกิน 3 ครั้ง (อีมูเลเตอร์บูตไม่ทันรอบแรก)"
+      },
+      {
+        "sha": "21b42c3",
+        "date": "2026-12-14T06:46:52+00:00",
+        "subject": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม"
+      },
       {
         "sha": "a504698",
         "date": "2026-12-14T03:21:14+00:00",
@@ -45,22 +55,12 @@
         "sha": "c3c8a19",
         "date": "2026-12-14T02:15:00+00:00",
         "subject": "feat(home): หน้าโฮม NINO H2a: ตารางไอคอนและสไลด์หลายหน้า (#123)"
-      },
-      {
-        "sha": "ae7501e",
-        "date": "2026-12-13T23:02:48+00:00",
-        "subject": "docs(house): สรุปความสามารถและข้อจำกัดสำหรับ AI ที่ออกแบบพรอมป์ (#122)"
-      },
-      {
-        "sha": "c2a6880",
-        "date": "2026-12-13T22:56:58+00:00",
-        "subject": "docs(house): คู่มือตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (#121)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 125,
+      "branchOnRemote": true,
+      "pullRefs": 126,
       "mergedPrs": 122
     }
   },
@@ -70,7 +70,15 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [],
+    "openPulls": [
+      {
+        "number": 126,
+        "title": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม",
+        "createdAt": "2026-12-14T07:02:09Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/126",
+        "draft": false
+      }
+    ],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
@@ -106,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 358674,
+    "tokens": 378500,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T06:46:43.674Z",
+    "at": "2026-12-14T07:07:15.798Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
