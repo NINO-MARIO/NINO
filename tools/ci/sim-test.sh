@@ -31,6 +31,19 @@ for _try in 1 2 3; do
   grep -q "Status: ok" "$OUT/launch-$_try.txt" && break
   sleep 10
 done
+# เช็กตอนยังอยู่ในอินโทร: อินโทรส่งตัวเองกลับหน้าโฮมเมื่อครบ 15 วินาที (js/intro-lobby.js OVERALL_TIMEOUT_MS)
+# แล้ว MainActivity จะปิดตัวตามที่ออกแบบ จึงต้องเช็กภายในช่วงนั้น และพิมพ์ผลลงล็อกเสมอ
+sleep 3
+ACT_OK=1
+for _w in 1 2 3 4; do
+  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+  if grep -q "$PKG" <<< "$ACT_OUT"; then ACT_OK=0; break; fi
+  sleep 2
+done
+echo "--- dumpsys activity ยาว ${#ACT_OUT} ตัวอักษร; บรรทัดของ $PKG:"
+grep "$PKG" <<< "$ACT_OUT" | head -3 | cut -c1-200
+[ "$ACT_OK" -ne 0 ] && { echo "--- ไม่พบ $PKG ต้นของผล:"; head -c 400 <<< "$ACT_OUT"; echo; }
+check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $ACT_OK
 sleep 25
 
 # ใช้ตัวแปรแทนการต่อท่อ: grep -q ปิดท่อก่อนกำหนดทำให้ pipefail นับเป็นล้มเหลวทั้งที่เจอแล้ว
@@ -38,17 +51,6 @@ PS_OUT=$(adb shell ps -A 2>/dev/null)
 grep -q "$PKG" <<< "$PS_OUT"
 check "กระบวนการ $PKG ยังทำงานหลังเปิด 25 วินาที" $?
 
-# รอได้สูงสุด 60 วินาที (อีมูเลเตอร์อาจช้า) และพิมพ์สิ่งที่เห็นลงล็อกทุกครั้ง เพื่อให้รู้สาเหตุเมื่อยังล้ม
-ACT_OK=1
-for _w in 1 2 3 4 5 6; do
-  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
-  if grep -q "$PKG" <<< "$ACT_OUT"; then ACT_OK=0; break; fi
-  sleep 10
-done
-echo "--- dumpsys activity ยาว ${#ACT_OUT} ตัวอักษร; บรรทัดของ $PKG:"
-grep "$PKG" <<< "$ACT_OUT" | head -3 | cut -c1-200
-[ "$ACT_OK" -ne 0 ] && { echo "--- ไม่พบ $PKG ต้นของผล:"; head -c 400 <<< "$ACT_OUT"; echo; }
-check "หน้าของ $PKG อยู่ในสแต็กกิจกรรม" $ACT_OK
 
 adb exec-out screencap -p > "$OUT/screenshots/01-launch.png"
 check "ถ่ายภาพหน้าจอได้" $?
