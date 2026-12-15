@@ -168,7 +168,8 @@ function loadPlaywright() {
     await sleep(200);
     // H3: แอปอยู่ในลิ้นชัก ตั้งค่าคอลัมน์และขนาดไอคอนมีผลกับลิ้นชัก
     await page.evaluate(() => window.ninoHomeGrid.openDrawer());
-    await sleep(300);
+    // รอให้ลิ้นชักจัดคอลัมน์เสร็จ (เดิมใช้ sleep 300 ms ซึ่งล้มเมื่อเครื่องทดสอบรันหลายชุดพร้อมกัน)
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length === 5, null, { timeout: 4000 }).catch(() => {});
     const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length);
     check('ตั้งค่า 5 คอลัมน์แล้วลิ้นชักมี 5 คอลัมน์', cols === 5, 'คอลัมน์ = ' + cols);
     const iconW = await page.evaluate(() => Math.round(document.querySelector('#drawer-grid .icon').getBoundingClientRect().width));
