@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T10:24:58.632Z",
+  "generatedAt": "2026-12-15T15:54:33.472Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,31 +9,26 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/music-m1-service มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา feat/home-sit-run-buttons ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/music-m1-service",
+    "branch": "feat/home-sit-run-buttons",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "d4faa04",
-      "fullSha": "d4faa04de023dc748c920a0f40cd9cf5d9f32773",
-      "date": "2026-12-15T06:26:23+00:00",
-      "subject": "fix(android): ลบ import Uri ซ้ำใน NativeBridge.kt (คอมไพล์ไม่ผ่านบน CI)"
+      "sha": "faaf406",
+      "fullSha": "faaf406a64d9e7805394e624486e94d4f5b292fb",
+      "date": "2026-12-15T10:30:50+00:00",
+      "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7) (#134)"
     },
     "recent": [
       {
-        "sha": "d4faa04",
-        "date": "2026-12-15T06:26:23+00:00",
-        "subject": "fix(android): ลบ import Uri ซ้ำใน NativeBridge.kt (คอมไพล์ไม่ผ่านบน CI)"
-      },
-      {
-        "sha": "3119e47",
-        "date": "2026-12-15T06:08:24+00:00",
-        "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7)"
+        "sha": "faaf406",
+        "date": "2026-12-15T10:30:50+00:00",
+        "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7) (#134)"
       },
       {
         "sha": "ef7e315",
@@ -49,13 +44,18 @@
         "sha": "df4439c",
         "date": "2026-12-15T00:00:14+00:00",
         "subject": "fix(home): แถบวินิจฉัยหน้าโฮม (ชั่วคราว) (#131)"
+      },
+      {
+        "sha": "af76964",
+        "date": "2026-12-14T23:28:02+00:00",
+        "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
+      "branchOnRemote": false,
       "pullRefs": 134,
-      "mergedPrs": 130
+      "mergedPrs": 131
     }
   },
   "gh": {
@@ -64,42 +64,34 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 134,
-        "title": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1)",
-        "createdAt": "2026-12-15T06:24:08Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/134",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ef7e315",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49471731455",
-        "createdAt": "2026-12-15T05:31:53Z"
+        "headSha": "faaf406",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318366",
+        "createdAt": "2026-12-15T10:30:54Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ef7e315",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49471731446",
-        "createdAt": "2026-12-15T05:31:53Z"
+        "headSha": "faaf406",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318316",
+        "createdAt": "2026-12-15T10:30:54Z"
       },
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ef7e315",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49471731440",
-        "createdAt": "2026-12-15T05:31:53Z"
+        "headSha": "faaf406",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318539",
+        "createdAt": "2026-12-15T10:30:54Z"
       }
     ]
   },
@@ -108,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 294942,
+    "tokens": 374320,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-15T10:24:58.223Z",
+    "at": "2026-12-15T15:54:32.572Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
