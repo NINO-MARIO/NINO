@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T06:08:06.514Z",
+  "generatedAt": "2026-12-15T10:24:58.632Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,9 +9,9 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/music-m1-service ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/music-m1-service มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
@@ -19,12 +19,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "ef7e315",
-      "fullSha": "ef7e315581063c1a08aef3b7cd3b2116ef15cebd",
-      "date": "2026-12-15T05:31:50+00:00",
-      "subject": "feat(music): เล่นเพลงต่อเมื่อกดโฮมหรือพักหน้าจอ (#133)"
+      "sha": "d4faa04",
+      "fullSha": "d4faa04de023dc748c920a0f40cd9cf5d9f32773",
+      "date": "2026-12-15T06:26:23+00:00",
+      "subject": "fix(android): ลบ import Uri ซ้ำใน NativeBridge.kt (คอมไพล์ไม่ผ่านบน CI)"
     },
     "recent": [
+      {
+        "sha": "d4faa04",
+        "date": "2026-12-15T06:26:23+00:00",
+        "subject": "fix(android): ลบ import Uri ซ้ำใน NativeBridge.kt (คอมไพล์ไม่ผ่านบน CI)"
+      },
+      {
+        "sha": "3119e47",
+        "date": "2026-12-15T06:08:24+00:00",
+        "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7)"
+      },
       {
         "sha": "ef7e315",
         "date": "2026-12-15T05:31:50+00:00",
@@ -39,22 +49,12 @@
         "sha": "df4439c",
         "date": "2026-12-15T00:00:14+00:00",
         "subject": "fix(home): แถบวินิจฉัยหน้าโฮม (ชั่วคราว) (#131)"
-      },
-      {
-        "sha": "af76964",
-        "date": "2026-12-14T23:28:02+00:00",
-        "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
-      },
-      {
-        "sha": "5a7ea3a",
-        "date": "2026-12-14T17:23:02+00:00",
-        "subject": "feat(home): ท่ายืนนิ่ง 8 ทิศ และจอยสติ๊กลอยตามนิ้วในครึ่งซ้าย (#129)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 133,
+      "branchOnRemote": true,
+      "pullRefs": 134,
       "mergedPrs": 130
     }
   },
@@ -64,7 +64,15 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [],
+    "openPulls": [
+      {
+        "number": 134,
+        "title": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1)",
+        "createdAt": "2026-12-15T06:24:08Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/134",
+        "draft": false
+      }
+    ],
     "mainRuns": [
       {
         "name": "NINO Android APK",
@@ -100,9 +108,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 304799,
+    "tokens": 294942,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-15T06:08:06.357Z",
+    "at": "2026-12-15T10:24:58.223Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
