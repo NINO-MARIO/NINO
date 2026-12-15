@@ -137,8 +137,10 @@
     pointer-events: none;
   }
   .dock {
-    position: absolute; z-index: 6;
-    left: 12px; right: 12px; bottom: 12px;
+    position: absolute; z-index: 7;
+    left: 12px; right: 12px; top: calc(var(--bar) + 6px);
+    transform: translateY(calc(-100% - 24px)); visibility: hidden;
+    transition: transform .25s ease, visibility .25s;
     display: flex; justify-content: space-around; align-items: center; gap: 6px;
     padding: 10px 8px;
     background: rgba(6, 11, 24, 0.72);
@@ -146,6 +148,15 @@
   }
   .dock .tile { flex: 1; }
   .dock .icon { width: 52px; height: 52px; font-size: 20px; }
+  .dock.open { transform: none; visibility: visible; }
+  .dock-pull {
+    position: absolute; z-index: 6; top: 0; left: 50%; transform: translateX(-50%);
+    width: 96px; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  }
+  .dock-pull::after {
+    content: ''; position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    width: 36px; height: 4px; border-radius: 2px; background: rgba(230, 240, 255, 0.55);
+  }
   /* ลิ้นชักแอป: แอปทั้งหมดของผู้ใช้ เปิดด้วยปุ่มแอปหรือปัดขึ้นจากด้านล่าง */
   .drawer {
     position: fixed; inset: 0; z-index: 20;
@@ -199,6 +210,7 @@
   <nav class="nino" id="nino-slot" aria-label="ไอคอนหลัก"></nav>
   <img class="hero" id="hero" alt="" draggable="false" src="./sprite/d4.webp">
   <div class="pad" id="pad" role="application" aria-label="จอยสติ๊กควบคุมตัวละคร"><div class="knob" id="knob"></div></div>
+  <button type="button" class="dock-pull" id="dock-pull" aria-controls="dock" aria-expanded="false" aria-label="แสดงแถบด่วน"></button>
   <nav class="dock" id="dock" aria-label="แถบด่วน"></nav>
 </div>
 <section class="drawer" id="drawer" aria-label="ลิ้นชักแอป" aria-hidden="true">
@@ -582,6 +594,28 @@
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
     joyzoneEl.addEventListener(t, joyUp);
   });
+
+  // แถบด่วนอยู่ด้านบน: แตะที่ปุ่มดึงหรือปัดลงจากขอบบนเพื่อเปิด แตะนอกแถบหรือกด Escape เพื่อปิด
+  var dockEl = document.getElementById('dock');
+  var dockPull = document.getElementById('dock-pull');
+  function setDock(open) {
+    dockEl.classList.toggle('open', open);
+    dockPull.setAttribute('aria-expanded', String(open));
+  }
+  dockPull.addEventListener('click', function () { setDock(!dockEl.classList.contains('open')); });
+  var dockStartY = null;
+  stageEl.addEventListener('pointerdown', function (e) {
+    dockStartY = e.clientY < stageEl.clientHeight * 0.12 && !(e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn')) ? e.clientY : null;
+  });
+  stageEl.addEventListener('pointerup', function (e) {
+    if (dockStartY !== null && e.clientY - dockStartY > 70) setDock(true);
+    dockStartY = null;
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (dockEl.classList.contains('open') && !(e.target.closest && e.target.closest('#dock, #dock-pull'))) setDock(false);
+  }, true);
+  dockEl.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.tile')) setDock(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDock(false); });
 
   // ปัดขึ้นจากครึ่งล่างของจอ (ไม่นับการเริ่มจากจอยสติ๊กหรือแถบด่วน) เพื่อเปิดลิ้นชัก
   var swipeStartY = null;
