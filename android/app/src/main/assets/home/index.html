@@ -433,12 +433,15 @@
     heroEl.style.setProperty('--hero-h', heroH() + 'px');
     heroEl.style.left = Math.round(pos.x) + 'px';
     heroEl.style.top = Math.round(pos.y) + 'px';
-    // ตอนเดินใช้คลิปเดินของทิศนั้น ตอนหยุดใช้ภาพนิ่ง เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
-    var wantWalk = (isMoving || actMode === 'run') && !reducedMotion();
-    var key = actMode === 'sit' ? 'sit' : facing + (wantWalk ? 'w' : 's');
+    // ปุ่มวิ่งใช้คลิปวิ่ง (run/run-dN.webp) กับที่ ตอนจอยเดินใช้คลิปเดิน ตอนหยุดใช้ภาพนิ่ง
+    // เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
+    var wantRun = actMode === 'run' && !reducedMotion();
+    var wantWalk = isMoving && !reducedMotion();
+    var key = actMode === 'sit' ? 'sit' : facing + (wantRun ? 'r' : (wantWalk ? 'w' : 's'));
     if (heroEl.dataset.pose !== key || actKick) {
       actKick = false;
       if (actMode === 'sit') heroEl.src = './sit/sit-front.webp?n=' + (++actCount);
+      else if (wantRun) heroEl.src = './run/run-d' + facing + '.webp';
       else heroEl.src = wantWalk ? './walk/walk-d' + facing + '.webp' : './sprite/d' + facing + '.webp';
       heroEl.dataset.pose = key;
     }

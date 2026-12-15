@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T15:54:33.472Z",
+  "generatedAt": "2026-12-15T21:18:24.705Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,9 +9,9 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/home-sit-run-buttons ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/home-sit-run-buttons มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "faaf406",
-      "fullSha": "faaf406a64d9e7805394e624486e94d4f5b292fb",
-      "date": "2026-12-15T10:30:50+00:00",
-      "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7) (#134)"
+      "sha": "05f4b2b",
+      "fullSha": "05f4b2bba8c6b274ca7aa11b961c2599de7785db",
+      "date": "2026-12-15T15:54:44+00:00",
+      "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)"
     },
     "recent": [
+      {
+        "sha": "05f4b2b",
+        "date": "2026-12-15T15:54:44+00:00",
+        "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)"
+      },
       {
         "sha": "faaf406",
         "date": "2026-12-15T10:30:50+00:00",
@@ -44,17 +49,12 @@
         "sha": "df4439c",
         "date": "2026-12-15T00:00:14+00:00",
         "subject": "fix(home): แถบวินิจฉัยหน้าโฮม (ชั่วคราว) (#131)"
-      },
-      {
-        "sha": "af76964",
-        "date": "2026-12-14T23:28:02+00:00",
-        "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 134,
+      "branchOnRemote": true,
+      "pullRefs": 135,
       "mergedPrs": 131
     }
   },
@@ -64,7 +64,15 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [],
+    "openPulls": [
+      {
+        "number": 135,
+        "title": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)",
+        "createdAt": "2026-12-15T16:10:47Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/135",
+        "draft": false
+      }
+    ],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
@@ -100,9 +108,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 374320,
+    "tokens": 254916,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-15T15:54:32.572Z",
+    "at": "2026-12-15T21:18:24.231Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

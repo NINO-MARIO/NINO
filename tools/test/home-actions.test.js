@@ -1,6 +1,6 @@
 /* หน้าโฮม NINO (P-A1): ปุ่มนั่งและปุ่มวิ่งเล็กมุมขวาล่าง
    - กดนั่ง: เล่นคลิปนั่งหน้าตรง (sit/sit-front.webp) กดซ้ำเพื่อลุก
-   - กดวิ่ง: เล่นคลิปเดินของทิศที่หันอยู่ (walk/walk-dN.webp) กันอยู่กับที่ กดซ้ำเพื่อหยุด
+   - กดวิ่ง: เล่นคลิปวิ่งของทิศที่หันอยู่ (run/run-dN.webp, 56 เฟรมวนเนียน) กับที่ กดซ้ำเพื่อหยุด
    - ขยับจอยสติ๊กตอนนั่งอยู่ ท่านั่งจะถูกยกเลิก
    - ไม่มี error ในคอนโซล
    รัน: node tools/test/home-actions.test.js */
@@ -24,7 +24,7 @@ function loadPlaywright() {
   let fails = 0;
   const ok = (cond, msg) => { if (cond) console.log('ok   ' + msg); else { fails++; console.log('FAIL ' + msg); } };
 
-  for (const f of ['sit/sit-front.webp', 'walk/walk-d4.webp', 'sprite/d4.webp']) {
+  for (const f of ['sit/sit-front.webp', 'run/run-d4.webp', 'walk/walk-d4.webp', 'sprite/d4.webp']) {
     ok(fs.existsSync(path.join(HOME, f)), 'มีไฟล์ ' + f);
   }
 
@@ -50,7 +50,7 @@ function loadPlaywright() {
   ok(!(await pressed('btn-sit')) && !/sit\/sit-front\.webp/.test(await heroSrc()), 'กดนั่งซ้ำ: ลุกขึ้น');
 
   await page.click('#btn-run'); await sleep(150);
-  ok(await pressed('btn-run') && /walk\/walk-d\d\.webp/.test(await heroSrc()), 'กดวิ่ง: เล่นคลิปเดินของทิศนั้นกับที่');
+  ok(await pressed('btn-run') && /run\/run-d\d\.webp/.test(await heroSrc()), 'กดวิ่ง: เล่นคลิปวิ่งของทิศนั้นกับที่');
   await page.click('#btn-run'); await sleep(150);
   ok(!(await pressed('btn-run')), 'กดวิ่งซ้ำ: หยุด');
 
