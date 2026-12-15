@@ -136,6 +136,10 @@
     box-shadow: 0 0 14px rgba(79, 209, 255, 0.5);
     pointer-events: none;
   }
+  /* ปุ่มนั่งและปุ่มวิ่ง: เล็ก มุมขวาล่าง ไม่ทับจอยสติ๊กที่อยู่ครึ่งซ้าย */
+  .actbtns { position: absolute; z-index: 5; right: 12px; bottom: 16px; display: flex; gap: 8px; }
+  .act { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: rgba(6, 11, 24, 0.6); color: #bff0ff; font: inherit; font-size: 13px; cursor: pointer; }
+  .act[aria-pressed="true"] { background: rgba(79, 209, 255, 0.35); }
   .dock {
     position: absolute; z-index: 7;
     left: 12px; right: 12px; top: calc(var(--bar) + 6px);
@@ -209,6 +213,10 @@
   <div class="dots" id="dots" aria-hidden="true"></div>
   <nav class="nino" id="nino-slot" aria-label="ไอคอนหลัก"></nav>
   <img class="hero" id="hero" alt="" draggable="false" src="./sprite/d4.webp">
+  <div class="actbtns" role="group" aria-label="ท่าตัวละคร">
+    <button type="button" class="act" id="btn-sit" aria-pressed="false">นั่ง</button>
+    <button type="button" class="act" id="btn-run" aria-pressed="false">วิ่ง</button>
+  </div>
   <div class="pad" id="pad" role="application" aria-label="จอยสติ๊กควบคุมตัวละคร"><div class="knob" id="knob"></div></div>
   <button type="button" class="dock-pull" id="dock-pull" aria-controls="dock" aria-expanded="false" aria-label="แสดงแถบด่วน"></button>
   <nav class="dock" id="dock" aria-label="แถบด่วน"></nav>
@@ -256,6 +264,9 @@
   var dotsEl = document.getElementById('dots');
   var heroEl = document.getElementById('hero');
   var isMoving = false;
+  var actMode = null;   // null | 'sit' | 'run' (ปุ่มท่าตัวละคร)
+  var actKick = false;  // บังคับให้เปลี่ยนภาพตอนสลับท่า
+  var actCount = 0;     // ตัวนับเพื่อโหลดคลิปนั่งใหม่ทุกครั้งที่กด
   var padEl = document.getElementById('pad');
   var knobEl = document.getElementById('knob');
   var drawerEl = document.getElementById('drawer');
@@ -422,11 +433,16 @@
     heroEl.style.setProperty('--hero-h', heroH() + 'px');
     heroEl.style.left = Math.round(pos.x) + 'px';
     heroEl.style.top = Math.round(pos.y) + 'px';
-    // ตอนเดินใช้คลิปเดินของทิศนั้น ตอนหยุดใช้ภาพนิ่ง เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
+    // ปุ่มวิ่งใช้คลิปวิ่ง (run/run-dN.webp) กับที่ ตอนจอยเดินใช้คลิปเดิน ตอนหยุดใช้ภาพนิ่ง
+    // เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
+    var wantRun = actMode === 'run' && !reducedMotion();
     var wantWalk = isMoving && !reducedMotion();
-    var key = facing + (wantWalk ? 'w' : 's');
-    if (heroEl.dataset.pose !== key) {
-      heroEl.src = wantWalk ? './walk/walk-d' + facing + '.webp' : './sprite/d' + facing + '.webp';
+    var key = actMode === 'sit' ? 'sit' : facing + (wantRun ? 'r' : (wantWalk ? 'w' : 's'));
+    if (heroEl.dataset.pose !== key || actKick) {
+      actKick = false;
+      if (actMode === 'sit') heroEl.src = './sit/sit-front.webp?n=' + (++actCount);
+      else if (wantRun) heroEl.src = './run/run-d' + facing + '.webp';
+      else heroEl.src = wantWalk ? './walk/walk-d' + facing + '.webp' : './sprite/d' + facing + '.webp';
       heroEl.dataset.pose = key;
     }
   }
@@ -561,7 +577,20 @@
       y: Math.min(Math.max(y, pad), Math.max(pad, H - pad))
     };
   }
+  function setAct(mode) {
+    actMode = actMode === mode ? null : mode;
+    actKick = true;
+    syncActBtns();
+    placeHero();
+  }
+  function syncActBtns() {
+    document.getElementById('btn-sit').setAttribute('aria-pressed', String(actMode === 'sit'));
+    document.getElementById('btn-run').setAttribute('aria-pressed', String(actMode === 'run'));
+  }
+  document.getElementById('btn-sit').addEventListener('click', function () { setAct('sit'); });
+  document.getElementById('btn-run').addEventListener('click', function () { setAct('run'); });
   function joyDown(e) {
+    if (actMode === 'sit') { actMode = null; actKick = true; syncActBtns(); }  // ขยับจอยจะลุกจากท่านั่ง
     clearTimeout(joyHideTimer);
     padDown = true;
     joyzoneEl.setPointerCapture(e.pointerId);
@@ -605,7 +634,7 @@
   dockPull.addEventListener('click', function () { setDock(!dockEl.classList.contains('open')); });
   var dockStartY = null;
   stageEl.addEventListener('pointerdown', function (e) {
-    dockStartY = e.clientY < stageEl.clientHeight * 0.12 && !(e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn')) ? e.clientY : null;
+    dockStartY = e.clientY < stageEl.clientHeight * 0.12 && !(e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn, .act')) ? e.clientY : null;
   });
   stageEl.addEventListener('pointerup', function (e) {
     if (dockStartY !== null && e.clientY - dockStartY > 70) setDock(true);
@@ -620,7 +649,7 @@
   // ปัดขึ้นจากครึ่งล่างของจอ (ไม่นับการเริ่มจากจอยสติ๊กหรือแถบด่วน) เพื่อเปิดลิ้นชัก
   var swipeStartY = null;
   stageEl.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn')) { swipeStartY = null; return; }
+    if (e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn, .act')) { swipeStartY = null; return; }
     swipeStartY = e.clientY;
   });
   stageEl.addEventListener('pointerup', function (e) {

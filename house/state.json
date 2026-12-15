@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T10:24:58.632Z",
+  "generatedAt": "2026-12-15T21:18:24.705Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,30 +10,30 @@
     {
       "id": "unpushed",
       "sev": "low",
-      "title": "สาขา feat/music-m1-service มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "title": "สาขา feat/home-sit-run-buttons มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/music-m1-service",
+    "branch": "feat/home-sit-run-buttons",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "d4faa04",
-      "fullSha": "d4faa04de023dc748c920a0f40cd9cf5d9f32773",
-      "date": "2026-12-15T06:26:23+00:00",
-      "subject": "fix(android): ลบ import Uri ซ้ำใน NativeBridge.kt (คอมไพล์ไม่ผ่านบน CI)"
+      "sha": "05f4b2b",
+      "fullSha": "05f4b2bba8c6b274ca7aa11b961c2599de7785db",
+      "date": "2026-12-15T15:54:44+00:00",
+      "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)"
     },
     "recent": [
       {
-        "sha": "d4faa04",
-        "date": "2026-12-15T06:26:23+00:00",
-        "subject": "fix(android): ลบ import Uri ซ้ำใน NativeBridge.kt (คอมไพล์ไม่ผ่านบน CI)"
+        "sha": "05f4b2b",
+        "date": "2026-12-15T15:54:44+00:00",
+        "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)"
       },
       {
-        "sha": "3119e47",
-        "date": "2026-12-15T06:08:24+00:00",
-        "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7)"
+        "sha": "faaf406",
+        "date": "2026-12-15T10:30:50+00:00",
+        "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7) (#134)"
       },
       {
         "sha": "ef7e315",
@@ -54,8 +54,8 @@
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 134,
-      "mergedPrs": 130
+      "pullRefs": 135,
+      "mergedPrs": 131
     }
   },
   "gh": {
@@ -66,40 +66,40 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 134,
-        "title": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1)",
-        "createdAt": "2026-12-15T06:24:08Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/134",
+        "number": 135,
+        "title": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)",
+        "createdAt": "2026-12-15T16:10:47Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/135",
         "draft": false
       }
     ],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ef7e315",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49471731455",
-        "createdAt": "2026-12-15T05:31:53Z"
+        "headSha": "faaf406",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318366",
+        "createdAt": "2026-12-15T10:30:54Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ef7e315",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49471731446",
-        "createdAt": "2026-12-15T05:31:53Z"
+        "headSha": "faaf406",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318316",
+        "createdAt": "2026-12-15T10:30:54Z"
       },
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ef7e315",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49471731440",
-        "createdAt": "2026-12-15T05:31:53Z"
+        "headSha": "faaf406",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318539",
+        "createdAt": "2026-12-15T10:30:54Z"
       }
     ]
   },
@@ -108,9 +108,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 294942,
+    "tokens": 254916,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-15T10:24:58.223Z",
+    "at": "2026-12-15T21:18:24.231Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
