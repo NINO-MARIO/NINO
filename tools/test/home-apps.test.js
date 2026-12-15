@@ -162,9 +162,9 @@ function loadPlaywright() {
     const errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-    await page.goto(pathToFileURL(HOME).href);
-    await page.evaluate(() => { localStorage.setItem('nino.home.columns', '5'); localStorage.setItem('nino.home.iconSize', 'l'); });
-    await page.reload({ waitUntil: 'load' });
+    // ตั้งค่าก่อนหน้าโหลดทุกครั้ง (ไม่ใช้ reload ซึ่งเคยทำให้ค่าไม่ทันเมื่อเครื่องรันหลายชุด)
+    await page.addInitScript(() => { try { localStorage.setItem('nino.home.columns', '5'); localStorage.setItem('nino.home.iconSize', 'l'); } catch (e) { } });
+    await page.goto(pathToFileURL(HOME).href, { waitUntil: 'load' });
     await sleep(200);
     // H3: แอปอยู่ในลิ้นชัก ตั้งค่าคอลัมน์และขนาดไอคอนมีผลกับลิ้นชัก
     await page.evaluate(() => window.ninoHomeGrid.openDrawer());
