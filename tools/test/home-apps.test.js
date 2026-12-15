@@ -162,13 +162,14 @@ function loadPlaywright() {
     const errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-    await page.goto(pathToFileURL(HOME).href);
-    await page.evaluate(() => { localStorage.setItem('nino.home.columns', '5'); localStorage.setItem('nino.home.iconSize', 'l'); });
-    await page.reload({ waitUntil: 'load' });
+    // ตั้งค่าก่อนหน้าโหลดทุกครั้ง (ไม่ใช้ reload ซึ่งเคยทำให้ค่าไม่ทันเมื่อเครื่องรันหลายชุด)
+    await page.addInitScript(() => { try { localStorage.setItem('nino.home.columns', '5'); localStorage.setItem('nino.home.iconSize', 'l'); } catch (e) { } });
+    await page.goto(pathToFileURL(HOME).href, { waitUntil: 'load' });
     await sleep(200);
     // H3: แอปอยู่ในลิ้นชัก ตั้งค่าคอลัมน์และขนาดไอคอนมีผลกับลิ้นชัก
     await page.evaluate(() => window.ninoHomeGrid.openDrawer());
-    await sleep(300);
+    // รอให้ลิ้นชักจัดคอลัมน์เสร็จ (เดิมใช้ sleep 300 ms ซึ่งล้มเมื่อเครื่องทดสอบรันหลายชุดพร้อมกัน)
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length === 5, null, { timeout: 4000 }).catch(() => {});
     const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length);
     check('ตั้งค่า 5 คอลัมน์แล้วลิ้นชักมี 5 คอลัมน์', cols === 5, 'คอลัมน์ = ' + cols);
     const iconW = await page.evaluate(() => Math.round(document.querySelector('#drawer-grid .icon').getBoundingClientRect().width));

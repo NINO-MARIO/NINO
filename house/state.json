@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T23:39:55.513Z",
+  "generatedAt": "2026-12-15T04:54:53.065Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,53 +9,53 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา fix/home-diag-overlay ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/home-dock-top มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "fix/home-diag-overlay",
+    "branch": "feat/home-dock-top",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "af76964",
-      "fullSha": "af769646765757882e2ebf721ec593b5530535bd",
-      "date": "2026-12-14T23:28:02+00:00",
-      "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
+      "sha": "0769f0c",
+      "fullSha": "0769f0cf90a37e9296138e68aaddaa54d83c7408",
+      "date": "2026-12-15T04:45:32+00:00",
+      "subject": "test(home): ตั้งคอลัมน์ก่อนโหลดหน้า แทน setItem + reload"
     },
     "recent": [
+      {
+        "sha": "0769f0c",
+        "date": "2026-12-15T04:45:32+00:00",
+        "subject": "test(home): ตั้งคอลัมน์ก่อนโหลดหน้า แทน setItem + reload"
+      },
+      {
+        "sha": "5e7fd06",
+        "date": "2026-12-15T04:29:42+00:00",
+        "subject": "chore(home): สร้างสถานะบ้านใหม่หลังแก้หน้าโฮม และรอคอลัมน์ลิ้นชักแทน sleep"
+      },
+      {
+        "sha": "310ffe6",
+        "date": "2026-12-15T04:13:52+00:00",
+        "subject": "feat(home): ย้ายแถบด่วน 4 แอปขึ้นด้านบนเป็นแผงดึงลง"
+      },
+      {
+        "sha": "df4439c",
+        "date": "2026-12-15T00:00:14+00:00",
+        "subject": "fix(home): แถบวินิจฉัยหน้าโฮม (ชั่วคราว) (#131)"
+      },
       {
         "sha": "af76964",
         "date": "2026-12-14T23:28:02+00:00",
         "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
-      },
-      {
-        "sha": "5a7ea3a",
-        "date": "2026-12-14T17:23:02+00:00",
-        "subject": "feat(home): ท่ายืนนิ่ง 8 ทิศ และจอยสติ๊กลอยตามนิ้วในครึ่งซ้าย (#129)"
-      },
-      {
-        "sha": "141b6f1",
-        "date": "2026-12-14T13:28:52+00:00",
-        "subject": "feat(home): คลิปเดินตามทิศจอยสติ๊ก 8 ทิศจากวิดีโอตัวละคร (#128)"
-      },
-      {
-        "sha": "d2ad7d3",
-        "date": "2026-12-14T12:22:50+00:00",
-        "subject": "feat(home): H3 หน้าโฮมเต็มจอ ลิ้นชักแอป วอลเปเปอร์ และจอยสติ๊ก 8 ทิศ (#127)"
-      },
-      {
-        "sha": "cd026ae",
-        "date": "2026-12-14T07:45:26+00:00",
-        "subject": "feat(home): Dock คงที่ เวลาบนแถบสถานะ จำหน้าล่าสุด และเส้นทางกลับหน้าโฮม (#126)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 130,
-      "mergedPrs": 127
+      "branchOnRemote": true,
+      "pullRefs": 131,
+      "mergedPrs": 128
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "af76964",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49419609409",
-        "createdAt": "2026-12-14T23:28:05Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "af76964",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49419609417",
-        "createdAt": "2026-12-14T23:28:05Z"
+        "headSha": "df4439c",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49424886271",
+        "createdAt": "2026-12-15T00:00:16Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "af76964",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49419609492",
-        "createdAt": "2026-12-14T23:28:05Z"
+        "headSha": "df4439c",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49424886215",
+        "createdAt": "2026-12-15T00:00:16Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "df4439c",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49424886256",
+        "createdAt": "2026-12-15T00:00:16Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 338533,
+    "tokens": 304521,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-14T23:39:53.303Z",
+    "at": "2026-12-15T04:54:50.426Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

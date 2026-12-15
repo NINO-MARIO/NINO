@@ -159,6 +159,8 @@ function loadPlaywright() {
     check('แตะ NINO เรียกสะพาน openNino ครั้งเดียว', (await page.evaluate(() => window.__opened)) === 1);
     const dock = await page.evaluate(() => [...document.querySelectorAll('#dock .tile')].map(b => b.getAttribute('aria-label')));
     check('Dock มี 4 ปุ่ม: แชท เรียน เทอร์มินัล ตั้งค่า', dock.join(',') === 'แชท,เรียน,เทอร์มินัล,ตั้งค่า', dock.join(','));
+    await page.locator('#dock-pull').click();
+    check('ปุ่มดึงเปิดแถบด่วนด้านบน', await page.evaluate(() => document.getElementById('dock').classList.contains('open')));
     await page.locator('#dock').getByRole('button', { name: 'เรียน' }).click();
     await sleep(100);
     const t = await page.evaluate(() => document.getElementById('toast').textContent);
