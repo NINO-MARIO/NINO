@@ -183,6 +183,14 @@ class MainActivity : Activity(), BridgeHost {
         }
     }
 
+    /** Starts or stops the foreground playback service so the process keeps running while music plays. */
+    override fun setKeepAlive(on: Boolean) {
+        runOnUiThread {
+            val svc = android.content.Intent(this, PlaybackService::class.java)
+            if (on) startForegroundService(svc) else stopService(svc)
+        }
+    }
+
     override fun setImmersive(on: Boolean) {
         runOnUiThread {
             gameOpen = on

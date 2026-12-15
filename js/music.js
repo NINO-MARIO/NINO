@@ -395,10 +395,21 @@
         paintOpts();
     }
 
+    /* Keep the app alive in the background while music plays (native bridge >= 6). Silently a no-op on older APKs. */
+    function keepAlive(on) {
+        try {
+            var nn = window.ninoNative;
+            if (!nn || !(nn.bridge >= 6) || typeof nn.call !== 'function') return;
+            var p = nn.call('keepAlive', { on: !!on });
+            if (p && typeof p.catch === 'function') p.catch(function () { });
+        } catch (e) { }
+    }
+
     function setState(st) {
         S.state = st;
         refresh();
         if (st === 'playing') startNotes(); else stopNotes();
+        keepAlive(st === 'playing');
     }
 
     function spawnNote() {

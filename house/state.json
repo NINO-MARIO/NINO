@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T04:54:53.065Z",
+  "generatedAt": "2026-12-15T05:11:56.825Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,36 +9,26 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/home-dock-top มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา feat/music-background ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/home-dock-top",
+    "branch": "feat/music-background",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "0769f0c",
-      "fullSha": "0769f0cf90a37e9296138e68aaddaa54d83c7408",
-      "date": "2026-12-15T04:45:32+00:00",
-      "subject": "test(home): ตั้งคอลัมน์ก่อนโหลดหน้า แทน setItem + reload"
+      "sha": "b13652d",
+      "fullSha": "b13652da64f1ea0c7f72b1f8d0d324340a235139",
+      "date": "2026-12-15T05:10:39+00:00",
+      "subject": "feat(home): ย้ายแถบด่วนขึ้นด้านบนเป็นแผงดึงลง (#132)"
     },
     "recent": [
       {
-        "sha": "0769f0c",
-        "date": "2026-12-15T04:45:32+00:00",
-        "subject": "test(home): ตั้งคอลัมน์ก่อนโหลดหน้า แทน setItem + reload"
-      },
-      {
-        "sha": "5e7fd06",
-        "date": "2026-12-15T04:29:42+00:00",
-        "subject": "chore(home): สร้างสถานะบ้านใหม่หลังแก้หน้าโฮม และรอคอลัมน์ลิ้นชักแทน sleep"
-      },
-      {
-        "sha": "310ffe6",
-        "date": "2026-12-15T04:13:52+00:00",
-        "subject": "feat(home): ย้ายแถบด่วน 4 แอปขึ้นด้านบนเป็นแผงดึงลง"
+        "sha": "b13652d",
+        "date": "2026-12-15T05:10:39+00:00",
+        "subject": "feat(home): ย้ายแถบด่วนขึ้นด้านบนเป็นแผงดึงลง (#132)"
       },
       {
         "sha": "df4439c",
@@ -49,13 +39,23 @@
         "sha": "af76964",
         "date": "2026-12-14T23:28:02+00:00",
         "subject": "feat(settings): เลือกรูปของฉันเป็นวอลเปเปอร์ (#130)"
+      },
+      {
+        "sha": "5a7ea3a",
+        "date": "2026-12-14T17:23:02+00:00",
+        "subject": "feat(home): ท่ายืนนิ่ง 8 ทิศ และจอยสติ๊กลอยตามนิ้วในครึ่งซ้าย (#129)"
+      },
+      {
+        "sha": "141b6f1",
+        "date": "2026-12-14T13:28:52+00:00",
+        "subject": "feat(home): คลิปเดินตามทิศจอยสติ๊ก 8 ทิศจากวิดีโอตัวละคร (#128)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
-      "pullRefs": 131,
-      "mergedPrs": 128
+      "branchOnRemote": false,
+      "pullRefs": 132,
+      "mergedPrs": 129
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "df4439c",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49424886271",
-        "createdAt": "2026-12-15T00:00:16Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "df4439c",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49424886215",
-        "createdAt": "2026-12-15T00:00:16Z"
+        "headSha": "b13652d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49468869957",
+        "createdAt": "2026-12-15T05:10:42Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "df4439c",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49424886256",
-        "createdAt": "2026-12-15T00:00:16Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "b13652d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49468869926",
+        "createdAt": "2026-12-15T05:10:42Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "b13652d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49468869937",
+        "createdAt": "2026-12-15T05:10:42Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 304521,
+    "tokens": 318639,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-15T04:54:50.426Z",
+    "at": "2026-12-15T05:11:56.638Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

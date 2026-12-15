@@ -44,6 +44,7 @@ interface BridgeHost {
 
     /** Hides the system bars while the game is open (true) and gives them back exactly as they were (false). */
     fun setImmersive(on: Boolean)
+    fun setKeepAlive(on: Boolean)
 
     /** Lets the user pick where to save [bytes] (system file picker). Calls done(true, "") or done(false, reason). */
     fun saveFile(name: String, mime: String, bytes: ByteArray, done: (Boolean, String) -> Unit)
@@ -66,8 +67,9 @@ class NativeBridge(
          * getting OTA web bundles, so the web layer feature-detects the op instead.
          * 4 = "saveFile" op (system file picker). Same rule: the web layer feature-detects bridge >= 4.
          * 5 = "llm.*" ops (on-device chat model, see NinoLlm.kt). Same rule: the web layer feature-detects bridge >= 5.
+         * 6 = "keepAlive" op (foreground playback service so music keeps playing in the background). Same rule: feature-detect >= 6.
          */
-        const val BRIDGE_API = 5
+        const val BRIDGE_API = 6
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
     }
@@ -244,6 +246,12 @@ class NativeBridge(
             }
             "immersive" -> {
                 host.setImmersive(m.optBoolean("on", false))
+                send(done())
+            }
+
+            // ---- keep music playing in the background (bridge 6) ----
+            "keepAlive" -> {
+                host.setKeepAlive(m.optBoolean("on", false))
                 send(done())
             }
 
