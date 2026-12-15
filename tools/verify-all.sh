@@ -116,6 +116,7 @@ fi
 step "auto-continue tests" node tools/test/continue.test.js
 step "card + self-stop tests" node tools/test/card.test.js
 step "music logic tests" node tools/test/music-logic.test.js
+step "เพลงไฟล์ในเครื่อง (bridge 7)" node tools/test/music-local.test.js
 step "เพลง: ลิงก์เพลย์ลิสต์ การเล่นเพลย์ลิสต์ ตำแหน่งกรอบวิดีโอ ปุ่มขยาย (ไม่ใช้เบราว์เซอร์)" node tools/test/music-playlist.test.js
 step "mood label tests" node tools/test/mood.test.js
 step "Hybrid RRF: สูตร RRF, ตัดคำไทย, trigram, การค้นบนคลังทดสอบ, สวิตช์ flag (node)" node tools/test/hybrid-rrf.test.js

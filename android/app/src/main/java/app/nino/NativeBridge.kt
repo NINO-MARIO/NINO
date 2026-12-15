@@ -27,6 +27,7 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.InetAddress
+import android.net.Uri
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -46,6 +47,12 @@ interface BridgeHost {
     fun setImmersive(on: Boolean)
     fun setKeepAlive(on: Boolean)
 
+    /** Opens the system audio picker. Calls done(uri) with the picked file, or done(null) when cancelled. */
+    fun pickAudio(done: (Uri?) -> Unit)
+
+    /** Asks for the notification permission (Android 13+) so the playback controls can show. */
+    fun askNotifications()
+
     /** Lets the user pick where to save [bytes] (system file picker). Calls done(true, "") or done(false, reason). */
     fun saveFile(name: String, mime: String, bytes: ByteArray, done: (Boolean, String) -> Unit)
 }
@@ -57,7 +64,8 @@ class NativeBridge(
     private val vault: Vault,
     private val consent: Consent,
     private val apk: ApkUpdater,
-    private val snaps: Snap
+    private val snaps: Snap,
+    private val audio: LocalAudio
 ) : WebViewCompat.WebMessageListener {
 
     companion object {
@@ -68,8 +76,10 @@ class NativeBridge(
          * 4 = "saveFile" op (system file picker). Same rule: the web layer feature-detects bridge >= 4.
          * 5 = "llm.*" ops (on-device chat model, see NinoLlm.kt). Same rule: the web layer feature-detects bridge >= 5.
          * 6 = "keepAlive" op (foreground playback service so music keeps playing in the background). Same rule: feature-detect >= 6.
+         * 7 = "audio.*" ops (local audio files played by PlaybackService, which keeps playing after the home key).
+         *     keepAlive is now a no-op. Same rule: feature-detect >= 7.
          */
-        const val BRIDGE_API = 6
+        const val BRIDGE_API = 7
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
     }
@@ -254,6 +264,34 @@ class NativeBridge(
                 host.setKeepAlive(m.optBoolean("on", false))
                 send(done())
             }
+
+            // ---- local audio that keeps playing in the background (bridge 7) ----
+            "audio.add" -> host.pickAudio { uri ->
+                if (uri == null) {
+                    send(JSONObject().put("error", "ยกเลิกการเลือกไฟล์").put("code", "cancelled"))
+                } else {
+                    pool.execute {
+                        try {
+                            send(done().put("item", audio.add(uri)))
+                        } catch (e: IllegalArgumentException) {
+                            send(JSONObject().put("error", e.message ?: "ไฟล์ไม่ถูกต้อง").put("code", "too-big"))
+                        } catch (e: Exception) {
+                            send(JSONObject().put("error", "คัดลอกไฟล์ไม่สำเร็จ").put("code", "copy-failed"))
+                        }
+                    }
+                }
+            }
+            "audio.list" -> send(done().put("items", audio.list()))
+            "audio.play" -> {
+                host.askNotifications()
+                audio.play(m.optString("id")) { err ->
+                    send(if (err == null) done() else JSONObject().put("error", err).put("code", "play-failed"))
+                }
+            }
+            "audio.ctl" -> audio.control(m.optString("act"), m.optDouble("sec", 0.0)) { st ->
+                send(if (st == null) JSONObject().put("error", "เล่นไม่ได้ ลองอีกครั้ง").put("code", "unreachable") else done().put("state", st))
+            }
+            "audio.state" -> audio.snapshot { st -> send(done().put("state", st)) }
 
             // ---- save a file through the system file picker (bridge 4) ----
             "saveFile" -> {

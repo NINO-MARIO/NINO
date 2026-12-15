@@ -151,8 +151,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 44907,
-   "sha": "6ab29f539752d1ac"
+   "bytes": 45308,
+   "sha": "670fd03a80abc250"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3481,
-   "sha": "3fa52b228e212b45"
+   "bytes": 3468,
+   "sha": "e166264ae47aae25"
   },
   {
    "path": "house/test.js",
@@ -511,13 +511,13 @@
   },
   {
    "path": "js/music.js",
-   "bytes": 32457,
-   "sha": "b5fab95c5366b08d"
+   "bytes": 36263,
+   "sha": "b30c90b17958cb26"
   },
   {
    "path": "js/native-bridge.js",
    "bytes": 3900,
-   "sha": "8cb1f7b03921e20e"
+   "sha": "33812ff0b4979afb"
   },
   {
    "path": "js/native-catalog.js",
