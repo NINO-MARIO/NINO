@@ -18,10 +18,19 @@
     function validList(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{10,64}$/.test(id); }
     /* A queue item is either a video id (11 characters) or a playlist as "list:<playlist id>". */
     function isList(item) { return typeof item === 'string' && item.indexOf(LIST_PREFIX) === 0 && validList(item.slice(LIST_PREFIX.length)); }
-    function validItem(item) { return valid(item) || isList(item); }
+    function validItem(item) { return valid(item) || isList(item) || isFile(item); }
     function itemId(item) { return isList(item) ? item.slice(LIST_PREFIX.length) : item; }
-    function labelOf(item) { return S.titles[item] || (isList(item) ? 'เพลย์ลิสต์ YouTube' : item); }
-    function urlOf(item) { return isList(item) ? 'https://www.youtube.com/playlist?list=' + itemId(item) : 'https://youtu.be/' + item; }
+    function labelOf(item) { return S.titles[item] || (isList(item) ? 'เพลย์ลิสต์ YouTube' : isFile(item) ? 'ไฟล์เสียง' : item); }
+    function urlOf(item) { return isFile(item) ? '' : isList(item) ? 'https://www.youtube.com/playlist?list=' + itemId(item) : 'https://youtu.be/' + item; }
+    /* ไฟล์เสียงในเครื่องเก็บเป็น "file:<id 16 ตัวอักษร hex>" เล่นผ่านแอป (บริดจ์ 7 ขึ้นไป) และเล่นต่อได้เมื่อกดโฮม */
+    function isFile(item) { return typeof item === 'string' && /^file:[0-9a-f]{16}$/.test(item); }
+    function fileId(item) { return item.slice(5); }
+    function nativeAudio() { var nn = window.ninoNative; return nn && nn.bridge >= 7 && typeof nn.call === 'function' ? nn : null; }
+    function nat(op, params) {
+        var nn = nativeAudio();
+        if (!nn) return Promise.reject(new Error('ต้องใช้แอป NINO เวอร์ชันที่เล่นไฟล์เสียงได้'));
+        return nn.call(op, params || {});
+    }
     /* เพลย์ลิสต์: ลิงก์ /playlist?list=… หรือ /watch?list=… ที่ไม่มี v (ถ้ามี v จะเป็นเพลงเดียวตามเดิม) */
     function listId(raw) {
         var u;
@@ -149,6 +158,8 @@
     function play(i) {
         if (!S.q.length) return;
         S.i = (i + S.q.length) % S.q.length;
+        if (isFile(S.q[S.i])) return playLocal(S.q[S.i]);
+        if (S.local) leaveLocal();
         var f = frame();
         S.t = 0; S.d = 0; S.unm = false; S.volDone = false; S.ptitle = '';
         f.src = embed(S.q[S.i], true);
@@ -158,6 +169,7 @@
         paintSeek();
     }
     function toggle() {
+        if (S.local) return localToggle();
         if (S.state === 'playing' || S.state === 'loading') { disarm(); cmd('pauseVideo'); setState('paused'); }
         else if (S.state === 'paused') { cmd('unMute'); cmd('playVideo'); setState('loading'); arm(); }
         else play(S.i);
@@ -166,6 +178,7 @@
     function prev() { play(S.i - 1); }
     function stop() {
         disarm();
+        if (S.local) leaveLocal();
         var f = $('nino-yt');
         if (f) { cmd('stopVideo'); f.src = 'about:blank'; f.style.cssText = HIDDEN; }
         S.fails = 0; S.t = 0; S.d = 0;
@@ -327,15 +340,17 @@
             '<div class="ms-hint">วางลิงก์ทีละบรรทัด หรือคั่นด้วยเว้นวรรค ใช้ได้ทั้ง youtu.be, youtube.com และลิงก์เพลย์ลิสต์</div>' +
             '<textarea id="ms-text" class="ms-text" rows="4" spellcheck="false" placeholder="https://youtu.be/..."></textarea>' +
             '<div class="ms-count" id="ms-count">ยังไม่มีลิงก์</div>' +
+            '<div class="ms-row"><button type="button" class="ms-cancel" data-act="file">+ เพิ่มไฟล์เสียงจากเครื่อง</button></div>' +
             '<div class="ms-row"><button type="button" class="ms-cancel" data-act="cancel">ยกเลิก</button><button type="button" class="ms-ok" data-act="ok">เริ่มเล่น</button></div>';
         s.addEventListener('click', function (e) {
             e.__inMusic = true;
             var b = e.target.closest && e.target.closest('[data-act]');
             if (!b) return;
             if (b.getAttribute('data-act') === 'cancel') return closeSheet();
+            if (b.getAttribute('data-act') === 'file') return addLocal();
             var ids = parseList($('ms-text').value);
             if (!ids.length) { flash('ไม่พบลิงก์ YouTube ที่ใช้ได้'); return; }
-            S.q = ids; S.i = 0; S.fails = 0; saveQ();
+            S.q = ids.concat(S.q.filter(isFile)); S.i = 0; S.fails = 0; saveQ();
             closeSheet();
             play(0);
             openPanel();
@@ -350,7 +365,7 @@
     function openSheet() {
         closePanel();
         var s = $('music-sheet');
-        $('ms-text').value = S.q.map(urlOf).join('\n');
+        $('ms-text').value = S.q.filter(function (x) { return !isFile(x); }).map(urlOf).join('\n');
         $('ms-count').textContent = S.q.length ? 'พบ ' + S.q.length + ' เพลง' : 'ยังไม่มีลิงก์';
         s.classList.add('show');
         setTimeout(function () { $('ms-text').focus(); }, 60);
@@ -384,7 +399,7 @@
         var id = S.q[S.i] || '', t = $('mp-title'), sub = $('mp-sub'), main = document.querySelector('#music-panel [data-act="toggle"]');
         var list = isList(id);
         if (t) t.textContent = list ? (S.ptitle || 'เพลย์ลิสต์ YouTube') : labelOf(id);
-        if (sub) sub.textContent = (list ? 'เพลย์ลิสต์ ' : 'เพลง ') + (S.i + 1) + ' / ' + S.q.length + ' · YouTube';
+        if (sub) sub.textContent = (list ? 'เพลย์ลิสต์ ' : 'เพลง ') + (S.i + 1) + ' / ' + S.q.length + (isFile(id) ? ' · ในเครื่อง' : ' · YouTube');
         if (sub) sub.title = id ? urlOf(id) : '';
         if (main) main.innerHTML = S.state === 'playing' || S.state === 'loading' ? ICON.pause : ICON.play;
         var p = $('music-panel');
@@ -395,21 +410,69 @@
         paintOpts();
     }
 
-    /* Keep the app alive in the background while music plays (native bridge >= 6). Silently a no-op on older APKs. */
-    function keepAlive(on) {
-        try {
-            var nn = window.ninoNative;
-            if (!nn || !(nn.bridge >= 6) || typeof nn.call !== 'function') return;
-            var p = nn.call('keepAlive', { on: !!on });
-            if (p && typeof p.catch === 'function') p.catch(function () { });
-        } catch (e) { }
-    }
-
     function setState(st) {
         S.state = st;
         refresh();
         if (st === 'playing') startNotes(); else stopNotes();
-        keepAlive(st === 'playing');
+    }
+
+    /* ---------- ไฟล์เสียงในเครื่อง: เล่นใน PlaybackService ของแอป จึงเล่นต่อเมื่อกดโฮมหรือพักหน้าจอ ---------- */
+    function addLocal() {
+        nat('audio.add').then(function (m) {
+            var item = 'file:' + m.item.id;
+            if (S.q.indexOf(item) < 0) S.q.push(item);
+            S.titles[item] = m.item.name;
+            saveQ(); saveT();
+            closeSheet();
+            refresh();
+            flash('เพิ่มแล้ว: ' + m.item.name);
+        }, function (e) { flash(e && e.message ? e.message : 'เพิ่มไฟล์ไม่สำเร็จ'); });
+    }
+    function silenceYt() {
+        disarm();
+        var f = $('nino-yt');
+        if (f) { cmd('stopVideo'); f.src = 'about:blank'; f.style.cssText = HIDDEN; }
+    }
+    function playLocal(item) {
+        silenceYt();
+        S.local = true;
+        S.t = 0; S.d = 0; S.unm = false; S.volDone = false; S.ptitle = '';
+        setState('loading');
+        paintSeek();
+        nat('audio.play', { id: fileId(item) }).then(function () {
+            startLocalPoll();
+        }, function (e) {
+            S.local = false;
+            setState('paused');
+            flash(e && e.message ? e.message : 'เล่นไฟล์นี้ไม่ได้');
+        });
+    }
+    function leaveLocal() {
+        S.local = false;
+        stopLocalPoll();
+        nat('audio.ctl', { act: 'stop' }).then(function () { }, function () { });
+    }
+    function localToggle() {
+        nat('audio.ctl', { act: 'toggle' }).then(applyLocal, function () { flash('เล่นไม่ได้ ลองอีกครั้ง'); });
+    }
+    function applyLocal(st) {
+        if (!st || !S.local) return;
+        S.t = st.pos || 0; S.d = st.dur || 0;
+        setState(st.playing ? 'playing' : 'paused');
+        paintSeek();
+    }
+    function startLocalPoll() {
+        stopLocalPoll();
+        S.localIv = setInterval(pollLocal, 1000);
+        pollLocal();
+    }
+    function stopLocalPoll() { if (S.localIv) { clearInterval(S.localIv); S.localIv = null; } }
+    function pollLocal() {
+        nat('audio.state').then(function (m) {
+            if (!S.local || !m || !m.state) return;
+            if (m.state.ended) { stopLocalPoll(); return next(true); }
+            applyLocal(m.state);
+        }, function () { });
     }
 
     function spawnNote() {
@@ -486,6 +549,7 @@
         if (!(S.d > 0)) return;
         S.t = Math.min(S.d, Math.max(0, sec));
         paintSeek();
+        if (S.local) { nat('audio.ctl', { act: 'seek', sec: S.t }).then(applyLocal, function () { }); return; }
         cmd('seekTo', [S.t, true]);
     }
     function seekAt(clientX, commit) {
@@ -530,12 +594,17 @@
     function pauseForGame() {
         if (S.state !== 'playing' && S.state !== 'loading') return;
         S.gameResume = true;
-        disarm(); cmd('pauseVideo'); setState('paused');
+        disarm();
+        if (S.local) { nat('audio.ctl', { act: 'pause' }).then(applyLocal, function () { }); setState('paused'); return; }
+        cmd('pauseVideo'); setState('paused');
     }
     function resumeAfterGame() {
         if (!S.gameResume) return;
         S.gameResume = false;
-        if (S.state === 'paused' && S.q.length) { cmd('unMute'); cmd('playVideo'); setState('loading'); arm(); }
+        if (S.state === 'paused' && S.q.length) {
+            if (S.local) { nat('audio.ctl', { act: 'play' }).then(applyLocal, function () { }); return; }
+            cmd('unMute'); cmd('playVideo'); setState('loading'); arm();
+        }
     }
     window.ninoMusic = { parse: parseList, ytId: ytId, play: play, stop: stop, pauseForGame: pauseForGame, resumeAfterGame: resumeAfterGame, state: function () { return { state: S.state, i: S.i, n: S.q.length }; } };
 })();

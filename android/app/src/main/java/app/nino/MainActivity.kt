@@ -54,6 +54,8 @@ class MainActivity : Activity(), BridgeHost {
         const val HOME_LINK = "nino://home"
         const val REQ_FILE = 7
         const val REQ_SAVE = 8
+        const val REQ_AUDIO = 9
+        const val REQ_NOTI = 10
         private const val HEALTH_MS = 30_000L
         private const val MAX_RENDER_DEATHS = 3
 
@@ -73,6 +75,8 @@ class MainActivity : Activity(), BridgeHost {
     private lateinit var snaps: Snap
     private var web: WebView? = null
     private var chooser: ValueCallback<Array<Uri>>? = null
+    private var pendingAudio: ((Uri?) -> Unit)? = null
+    private val audio by lazy { LocalAudio(applicationContext) }
     private var pendingSave: ByteArray? = null
     private var pendingSaveDone: ((Boolean, String) -> Unit)? = null
     private val ui = Handler(Looper.getMainLooper())
@@ -184,10 +188,30 @@ class MainActivity : Activity(), BridgeHost {
     }
 
     /** Starts or stops the foreground playback service so the process keeps running while music plays. */
-    override fun setKeepAlive(on: Boolean) {
+    /** Bridge 6 only. From bridge 7 the music plays through PlaybackService (see LocalAudio), so nothing to do here. */
+    override fun setKeepAlive(on: Boolean) = Unit
+
+    override fun pickAudio(done: (Uri?) -> Unit) {
         runOnUiThread {
-            val svc = android.content.Intent(this, PlaybackService::class.java)
-            if (on) startForegroundService(svc) else stopService(svc)
+            pendingAudio = done
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+            try {
+                startActivityForResult(i, REQ_AUDIO)
+            } catch (e: ActivityNotFoundException) {
+                pendingAudio = null
+                done(null)
+            }
+        }
+    }
+
+    override fun askNotifications() {
+        runOnUiThread {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTI)
+            }
         }
     }
 
@@ -391,7 +415,7 @@ class MainActivity : Activity(), BridgeHost {
         w.setDownloadListener { _, _, _, _, _ -> }
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(w, "NinoNative", setOf(ORIGIN), NativeBridge(this, vault, consent, apk, snaps))
+            WebViewCompat.addWebMessageListener(w, "NinoNative", setOf(ORIGIN), NativeBridge(this, vault, consent, apk, snaps, audio))
         }
 
         root.addView(
@@ -445,6 +469,10 @@ class MainActivity : Activity(), BridgeHost {
                     finishSave(false, "write-failed")
                 }
             }
+        } else if (requestCode == REQ_AUDIO) {
+            val cb = pendingAudio
+            pendingAudio = null
+            cb?.invoke(if (resultCode == RESULT_OK) data?.data else null)
         } else {
             super.onActivityResult(requestCode, resultCode, data)
         }
