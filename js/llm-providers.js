@@ -182,8 +182,8 @@ const TEST_TIMEOUT = 9000;
 
 async function _probeModelVersion(apiKey, model, ver) {
     try {
-        const res = await _fetchWithTimeout(`https://${GEMINI_HOST}/${ver}/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: 'hi' }] }], generationConfig: { maxOutputTokens: 1 } })
+        const res = await _fetchWithTimeout(`https://${GEMINI_HOST}/${ver}/models/${model}:generateContent`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify({ contents: [{ parts: [{ text: 'hi' }] }], generationConfig: { maxOutputTokens: 1 } })
         }, TEST_TIMEOUT);
         if (!res.ok) {
             const ed = await res.json().catch(() => ({}));
@@ -485,7 +485,7 @@ async function healthCheck() {
 
 let _bgSearchKey = null;
 async function listGeminiModels(apiKey) {
-    const verTries = GEMINI_VERSIONS.map(ver => _fetchWithTimeout(`https://${GEMINI_HOST}/${ver}/models?key=${encodeURIComponent(apiKey)}`, {}, TEST_TIMEOUT).then(res => res.ok ? res.json() : null).catch(() => null));
+    const verTries = GEMINI_VERSIONS.map(ver => _fetchWithTimeout(`https://${GEMINI_HOST}/${ver}/models`, { headers: { 'x-goog-api-key': apiKey } }, TEST_TIMEOUT).then(res => res.ok ? res.json() : null).catch(() => null));
     const verResults = await Promise.all(verTries);
     for (const data of verResults) {
         if (data && data.models) {
@@ -565,7 +565,7 @@ async function geminiGenerate({ systemInstruction, contents, jsonMode = false, o
                 try {
                     setStatus('busy', `${model} (${ver})`);
                     const endpoint = onChunk ? 'streamGenerateContent' : 'generateContent';
-                    const url = `https://${GEMINI_HOST}/${ver}/models/${model}:${endpoint}?key=${encodeURIComponent(cfg.apiKey)}${onChunk ? '&alt=sse' : ''}`;
+                    const url = `https://${GEMINI_HOST}/${ver}/models/${model}:${endpoint}${onChunk ? '?alt=sse' : ''}`;
                     const controller = new AbortController();
                     const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
                     const combinedSignal = signal;
@@ -578,7 +578,7 @@ async function geminiGenerate({ systemInstruction, contents, jsonMode = false, o
                     let res;
                     try {
                         res = await fetch(url, {
-                            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyBase), signal: controller.signal
+                            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.apiKey }, body: JSON.stringify(bodyBase), signal: controller.signal
                         });
                     }
                     finally {
@@ -730,7 +730,7 @@ async function discoverModelsUI(apiKey) {
     const container = document.getElementById('model-list-container');
     if (container)
         container.innerHTML = '<div class="model-item pending">กำลังค้นหา...</div>';
-    const verTries = GEMINI_VERSIONS.map(ver => _fetchWithTimeout(`https://${GEMINI_HOST}/${ver}/models?key=${encodeURIComponent(apiKey)}`, {}, TEST_TIMEOUT).then(res => res.ok ? res.json() : null).catch(() => null));
+    const verTries = GEMINI_VERSIONS.map(ver => _fetchWithTimeout(`https://${GEMINI_HOST}/${ver}/models`, { headers: { 'x-goog-api-key': apiKey } }, TEST_TIMEOUT).then(res => res.ok ? res.json() : null).catch(() => null));
     const verResults = await Promise.all(verTries);
     let discovered = null;
     for (const data of verResults) {

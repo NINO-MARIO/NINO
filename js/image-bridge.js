@@ -445,7 +445,7 @@
         + 'Error / Stack trace: (คัดลอกตรงตัว ถ้าไม่มีเขียนว่า ไม่มี)\n'
         + 'ข้อสังเกตอื่น: (...)';
 
-    function fetchT(url, body, ms, signal) {
+    function fetchT(url, body, ms, signal, extraHeaders) {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), ms);
         if (signal) {
@@ -454,7 +454,7 @@
             else
                 signal.addEventListener('abort', () => ctl.abort(), { once: true });
         }
-        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }).finally(() => clearTimeout(to));
+        return fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {}), body: JSON.stringify(body), signal: ctl.signal }).finally(() => clearTimeout(to));
     }
 
     function eyeModels() {
@@ -488,8 +488,8 @@
                     };
                     if (/gemini-2\.5-flash/.test(model))
                         body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-                    const url = `https://${GEMINI_HOST}/${ver}/models/${model}:generateContent?key=${encodeURIComponent(c.apiKey)}`;
-                    const res = await fetchT(url, body, 40000, o.signal);
+                    const url = `https://${GEMINI_HOST}/${ver}/models/${model}:generateContent`;
+                    const res = await fetchT(url, body, 40000, o.signal, { 'x-goog-api-key': c.apiKey });
                     if (!res.ok) {
                         const ed = await res.json().catch(() => ({}));
                         const msg = (ed.error && ed.error.message) || '';
