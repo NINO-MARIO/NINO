@@ -84,6 +84,13 @@ class HomeActivity : Activity() {
         fun launchApp(pkg: String) {
             runOnUiThread { AppInfo.launch(this@HomeActivity, pkg) }
         }
+
+        /** หน้าโฮมส่งความคืบหน้าการโหลดฉากลงแถบ LOG (ข้อความสั้นๆ เท่านั้น) */
+        @JavascriptInterface
+        fun sceneLog(msg: String) {
+            val text = msg.take(120)
+            runOnUiThread { diag("ฉาก: $text") }
+        }
     }
 
     /** เวลาตั้งแต่เปิดหน้าโฮม (มิลลิวินาที) ใช้วัดว่าเข้าแอปช้าตรงช่วงไหน */

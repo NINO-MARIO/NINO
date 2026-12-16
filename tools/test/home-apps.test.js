@@ -176,7 +176,7 @@ function loadPlaywright() {
     check('ไอคอนขนาด L ไม่กว้างเกินช่องตาราง (ไม่ล้นจอ)', iconW <= 412, 'กว้าง = ' + iconW);
     const noHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
     check('หน้าโฮมไม่เลื่อนแนวนอนเกินจอเมื่อใช้ 5 คอลัมน์และไอคอน L', noHScroll);
-    check('วอลเปเปอร์ยังมี 4 หน้าไม่ว่าตั้งค่าตารางอย่างไร', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 4);
+    check('หน้าโฮมมี 4 ผนังไม่ว่าตั้งค่าตารางอย่างไร', (await page.evaluate(() => window.ninoHomeGrid.faceCount())) === 4);
     await page.evaluate(() => window.ninoHomeGrid.closeDrawer());
     await sleep(300);
 
@@ -226,19 +226,19 @@ function loadPlaywright() {
     };
     const s = await open(HOME, homeBridge);
     const { page, errors } = s;
-    check('ไม่มีรูปของฉัน หน้าโฮมมี 4 หน้า', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 4);
+    check('ไม่มีรูปของฉัน หน้าโฮมมี 4 ผนัง', (await page.evaluate(() => window.ninoHomeGrid.faceCount())) === 4);
     await page.evaluate((url) => {
       localStorage.setItem('nino.home.wallpaperCustom', url);
       localStorage.setItem('nino.home.wallpaper', '4');
     }, 'data:image/png;base64,' + PNG_B64);
     await page.evaluate(() => window.ninoHomeGrid.refresh());
     await sleep(200);
-    check('หลังมีรูปของฉัน refresh() สร้างหน้าที่ 5', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 5);
-    check('หน้าโฮมเปิดที่รูปของฉันตามที่เลือกไว้', (await page.evaluate(() => window.ninoHomeGrid.currentPage())) === 4);
+    check('หลังมีรูปของฉัน refresh() ตั้งรูปเป็นฉากหลังของห้อง', (await page.evaluate(() => document.getElementById('stage').classList.contains('has-backdrop'))) === true);
+    check('ฉากหลังใช้รูปของฉันที่บันทึกไว้', (await page.evaluate(() => document.getElementById('stage').style.backgroundImage.indexOf('data:image/png') >= 0)) === true);
     await page.evaluate(() => localStorage.removeItem('nino.home.wallpaperCustom'));
     await page.evaluate(() => window.ninoHomeGrid.refresh());
     await sleep(200);
-    check('ลบรูปแล้ว refresh() กลับเป็น 4 หน้า', (await page.evaluate(() => window.ninoHomeGrid.pageCount())) === 4);
+    check('ลบรูปแล้ว refresh() เอาฉากหลังออก', (await page.evaluate(() => !document.getElementById('stage').classList.contains('has-backdrop'))) === true);
     check('หน้าโฮมที่ใช้รูปของฉันไม่มี error', errors.length === 0, errors.join(' | '));
     await s.ctx.close();
   }

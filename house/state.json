@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T02:41:57.765Z",
+  "generatedAt": "2026-12-16T07:13:08.472Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/home-h5-stability ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/home-h6-scene ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/home-h5-stability",
+    "branch": "feat/home-h6-scene",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "8af7d5d",
-      "fullSha": "8af7d5ddca0625c0e7fdbc3e2413a68a0f69b2e3",
-      "date": "2026-12-15T21:35:31+00:00",
-      "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม + คลิปวิ่ง 56 เฟรม (#135)"
+      "sha": "ece3fd9",
+      "fullSha": "ece3fd996edfada79ab8d599475a3f3470e1767d",
+      "date": "2026-12-16T03:02:52+00:00",
+      "subject": "fix(home): แก้เด้งออกตอนกลับหน้าโฮม, LOG แสดง % และพับเอง, จับเวลาเข้าแอป (#136)"
     },
     "recent": [
+      {
+        "sha": "ece3fd9",
+        "date": "2026-12-16T03:02:52+00:00",
+        "subject": "fix(home): แก้เด้งออกตอนกลับหน้าโฮม, LOG แสดง % และพับเอง, จับเวลาเข้าแอป (#136)"
+      },
       {
         "sha": "8af7d5d",
         "date": "2026-12-15T21:35:31+00:00",
@@ -44,18 +49,13 @@
         "sha": "b13652d",
         "date": "2026-12-15T05:10:39+00:00",
         "subject": "feat(home): ย้ายแถบด่วนขึ้นด้านบนเป็นแผงดึงลง (#132)"
-      },
-      {
-        "sha": "df4439c",
-        "date": "2026-12-15T00:00:14+00:00",
-        "subject": "fix(home): แถบวินิจฉัยหน้าโฮม (ชั่วคราว) (#131)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 135,
-      "mergedPrs": 132
+      "pullRefs": 136,
+      "mergedPrs": 133
     }
   },
   "gh": {
@@ -67,31 +67,31 @@
     "openPulls": [],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "8af7d5d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49653226826",
-        "createdAt": "2026-12-15T21:35:35Z"
-      },
-      {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "8af7d5d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49653226977",
-        "createdAt": "2026-12-15T21:35:35Z"
+        "headSha": "ece3fd9",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49706651692",
+        "createdAt": "2026-12-16T03:02:55Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "8af7d5d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49653226824",
-        "createdAt": "2026-12-15T21:35:35Z"
+        "headSha": "ece3fd9",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49706651749",
+        "createdAt": "2026-12-16T03:02:55Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "ece3fd9",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49706651703",
+        "createdAt": "2026-12-16T03:02:55Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 296092,
+    "tokens": 335601,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-16T02:41:54.012Z",
+    "at": "2026-12-16T07:13:07.710Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
