@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T19:38:45.952Z",
+  "generatedAt": "2026-12-16T20:21:30.331Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/security-csp-keyvault ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/security-vault-claude-gp ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/security-csp-keyvault",
+    "branch": "feat/security-vault-claude-gp",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "295db8d",
-      "fullSha": "295db8d73ae2840e79600fdc7e069c30fe301af9",
-      "date": "2026-12-16T19:12:51+00:00",
-      "subject": "fix(security): คีย์ Gemini ไปใน header x-goog-api-key แทน URL (#139)"
+      "sha": "6538fed",
+      "fullSha": "6538fedc5bb37a00a1c834b1bbf6c4189799942a",
+      "date": "2026-12-16T19:56:08+00:00",
+      "subject": "feat(security): CSP ในหน้าเข้าแอป และคีย์ Gemini ไปตู้นิรภัย (bridge 8) (#140)"
     },
     "recent": [
+      {
+        "sha": "6538fed",
+        "date": "2026-12-16T19:56:08+00:00",
+        "subject": "feat(security): CSP ในหน้าเข้าแอป และคีย์ Gemini ไปตู้นิรภัย (bridge 8) (#140)"
+      },
       {
         "sha": "295db8d",
         "date": "2026-12-16T19:12:51+00:00",
@@ -44,18 +49,13 @@
         "sha": "ece3fd9",
         "date": "2026-12-16T03:02:52+00:00",
         "subject": "fix(home): แก้เด้งออกตอนกลับหน้าโฮม, LOG แสดง % และพับเอง, จับเวลาเข้าแอป (#136)"
-      },
-      {
-        "sha": "8af7d5d",
-        "date": "2026-12-15T21:35:31+00:00",
-        "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม + คลิปวิ่ง 56 เฟรม (#135)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 139,
-      "mergedPrs": 136
+      "pullRefs": 140,
+      "mergedPrs": 137
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "295db8d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49881526746",
-        "createdAt": "2026-12-16T19:12:55Z"
+        "headSha": "6538fed",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49890555410",
+        "createdAt": "2026-12-16T19:56:12Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "295db8d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49881526165",
-        "createdAt": "2026-12-16T19:12:55Z"
+        "headSha": "6538fed",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49890555424",
+        "createdAt": "2026-12-16T19:56:12Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "f9163f0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576623",
-        "createdAt": "2026-12-16T08:16:23Z"
+        "headSha": "6538fed",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49890555483",
+        "createdAt": "2026-12-16T19:56:12Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 302189,
+    "tokens": 381944,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-16T19:38:45.258Z",
+    "at": "2026-12-16T20:20:59.601Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

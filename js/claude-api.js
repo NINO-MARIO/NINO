@@ -83,9 +83,9 @@ async function claudeGenerate({ systemInstruction, contents, jsonMode = false, o
     let res;
     try {
         setStatus('busy', 'Claude (' + model + ')');
-        res = await fetch(url + '/v1/messages', {
-            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify(body), signal: controller.signal
-        });
+        res = await keyedFetch(url + '/v1/messages', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal
+        }, token, { vault: 'claude_proxy_token', bearer: true });
     }
     catch (e) {
         if (e.name === 'AbortError' && !(signal && signal.aborted))

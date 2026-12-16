@@ -26,18 +26,57 @@ function getCfg() {
 
 // คีย์ Gemini อยู่ในตู้นิรภัยของเครื่อง (bridge 8) เมื่อค่าใน cfg เป็นตัวแทนนี้ ค่าจริงไม่ถูกเก็บใน localStorage
 const KEY_PH = '••••(ตู้นิรภัย)';
+// รหัสที่เก็บในตู้นิรภัยของเครื่อง: ชื่อในตู้ และเวอร์ชัน bridge ขั้นต่ำที่รองรับ
+const VAULT_FIELDS = [
+    { field: 'apiKey', vault: 'gemini_key', min: 8 },
+    { field: 'claudeProxyToken', vault: 'claude_proxy_token', min: 8 },
+    { field: 'gpToken', vault: 'gp_token', min: 9 },
+];
 function setCfg(c) {
-    if (window.ninoNative && window.ninoNative.keyVault) {
-        const k = c.apiKey;
-        if (k && k !== KEY_PH) {
-            window.ninoNative.vaultSet('gemini_key', k).catch(() => {});
-            c = Object.assign({}, c, { apiKey: KEY_PH });
-        }
-        else if (k === '') {
-            window.ninoNative.vaultDel('gemini_key').catch(() => {});
+    const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
+    if (lvl >= 8) {
+        c = Object.assign({}, c);
+        for (const f of VAULT_FIELDS) {
+            if (lvl < f.min)
+                continue;
+            const v = c[f.field];
+            if (v && v !== KEY_PH) {
+                window.ninoNative.vaultSet(f.vault, v).catch(() => {});
+                c[f.field] = KEY_PH;
+            }
+            else if (v === '') {
+                window.ninoNative.vaultDel(f.vault).catch(() => {});
+            }
         }
     }
     localStorage.setItem(CFG_KEY, JSON.stringify(c));
+}
+// ส่งคำขอที่ต้องใช้รหัส: ถ้ารหัสอยู่ในตู้ (PH) เนทีฟใส่รหัสเองตาม how, ถ้าไม่ใช่ก็ส่งตามเดิม
+// how: { vault, bearer: true } | { vault, header: 'x-...' } | { vault, query: 'key' }
+function keyedFetch(url, opts, value, how) {
+    const o = Object.assign({}, opts || {});
+    const h = Object.assign({}, o.headers || {});
+    delete h['Authorization'];
+    delete h['x-goog-api-key'];
+    if (value === KEY_PH) {
+        const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
+        if (!(window.ninoNative && window.ninoNative.keyVault && window.ninoFetch) || (how.query && lvl < 9))
+            return Promise.reject(new Error('รหัสอยู่ในตู้นิรภัยของแอป แต่ bridge ยังไม่พร้อม ลองเปิดแอปใหม่'));
+        o.headers = h;
+        o.authVault = how.vault;
+        if (how.header)
+            o.authHeader = how.header;
+        if (how.query)
+            o.authQuery = how.query;
+        return window.ninoFetch(url, o);
+    }
+    if (how.bearer)
+        h['Authorization'] = 'Bearer ' + value;
+    else if (how.header)
+        h[how.header] = value;
+    o.headers = h;
+    const u = how.query ? url + (url.indexOf('?') >= 0 ? '&' : '?') + encodeURIComponent(how.query) + '=' + encodeURIComponent(value) : url;
+    return fetch(u, o);
 }
 // ใส่ header คีย์ Gemini: คีย์ตัวแทนให้เนทีฟใส่ header เอง คีย์จริงไม่ผ่าน JS
 function geminiOpts(key, opts) {
@@ -64,7 +103,7 @@ function geminiFetch(url, opts, key) {
     return fetch(url, geminiOpts(k, opts));
 }
 // เมื่อเปิดแอปแล้วรู้ว่ารองรับตู้นิรภัย ย้ายคีย์เดิมที่ค้างใน localStorage เข้าตู้
-window.addEventListener('ninoKeyVault', () => { try { const c = getCfg(); if (c.apiKey && c.apiKey !== KEY_PH) setCfg(c); } catch (e) {} });
+window.addEventListener('ninoKeyVault', () => { try { const c = getCfg(); if (VAULT_FIELDS.some(f => c[f.field] && c[f.field] !== KEY_PH)) setCfg(c); } catch (e) {} });
 
 
 function isCompat(p) {

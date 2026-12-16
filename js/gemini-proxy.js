@@ -33,7 +33,7 @@ async function gpFetch(url, init, timeoutMs) {
             signal.addEventListener('abort', () => controller.abort(), { once: true });
     }
     try {
-        return await fetch(url, { ...init, signal: controller.signal });
+        return await keyedFetch(url, { ...init, signal: controller.signal }, gpToken(), { vault: 'gp_token', query: 'key' });
     }
     finally {
         clearTimeout(timer);
@@ -47,7 +47,7 @@ function gpText(data) {
 
 async function gpCallModel(model, body, signal, timeoutMs = 90000) {
     const base = gpBase();
-    const url = base + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(gpToken());
+    const url = base + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
     const r = await gpFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal }, timeoutMs);
     const data = await r.json().catch(() => ({}));
     const msg = String((data.error && (data.error.message || data.error)) || ('HTTP ' + r.status)).slice(0, 160);
@@ -57,7 +57,7 @@ async function gpCallModel(model, body, signal, timeoutMs = 90000) {
 async function gpListNames() {
     if (!gpBase() || !gpToken())
         throw new Error('ยังไม่ได้ตั้งค่า Gemini proxy (URL และรหัส)');
-    const r = await gpFetch(gpBase() + '/v1beta/models?key=' + encodeURIComponent(gpToken()), { method: 'GET' }, 30000);
+    const r = await gpFetch(gpBase() + '/v1beta/models', { method: 'GET' }, 30000);
     const d = await r.json().catch(() => ({}));
     if (!r.ok)
         throw new Error('Gemini proxy: ' + String((d.error && (d.error.message || d.error)) || ('HTTP ' + r.status)).slice(0, 160));

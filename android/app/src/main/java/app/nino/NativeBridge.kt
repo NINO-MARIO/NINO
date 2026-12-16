@@ -28,6 +28,7 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
+import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -79,9 +80,12 @@ class NativeBridge(
          *     keepAlive is now a no-op. Same rule: feature-detect >= 7.
          */
         // 8 = http ตั้ง authHeader ได้ เนทีฟเติมคีย์จากตู้นิรภัยเอง คีย์ไม่ต้องไปถึง JS
-        const val BRIDGE_API = 8
+        // 9 = http ตั้ง authQuery ได้ เนทีฟใส่รหัสในพารามิเตอร์ URL จากตู้นิรภัย (รหัสไม่ถึง JS)
+        const val BRIDGE_API = 9
         /** header ที่เนทีฟเติมค่าจากตู้นิรภัยได้ (นอกรายการนี้ไม่รับ) */
         val AUTH_HEADERS = setOf("x-goog-api-key")
+        /** พารามิเตอร์ URL ที่เนทีฟเติมค่าจากตู้นิรภัยได้ */
+        val AUTH_QUERY = setOf("key")
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
     }
@@ -649,12 +653,24 @@ class NativeBridge(
 
     private fun http(m: JSONObject, id: String, send: (JSONObject) -> Unit) {
         var c: HttpURLConnection? = null
+        var qsec: String? = null
         app.log.incr("net.requests")
         try {
-            val url = URL(m.getString("url"))
+            var url = URL(m.getString("url"))
             if (!allowed(url)) {
                 send(JSONObject().put("error", "นโยบายความปลอดภัยบล็อกที่อยู่นี้ (http อนุญาตเฉพาะเครื่องนี้/เครือข่ายในบ้าน)"))
                 return
+            }
+            val aq = m.optString("authQuery")
+            if (aq.isNotEmpty()) {
+                val qv = m.optString("authVault")
+                if (!AUTH_QUERY.contains(aq.lowercase()) || !Vault.validName(qv)) throw IllegalArgumentException("authQuery ไม่รองรับ")
+                val sec = vault.get(qv)
+                if (sec != null) {
+                    qsec = sec
+                    val sep = if (url.query.isNullOrEmpty()) "?" else "&"
+                    url = URL(url.toString() + sep + URLEncoder.encode(aq, "UTF-8") + "=" + URLEncoder.encode(sec, "UTF-8"))
+                }
             }
             c = url.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false
@@ -676,7 +692,7 @@ class NativeBridge(
                 if (!Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
                 val secret = vault.get(av)
                 if (ah.isEmpty()) {
-                    if (secret != null) c.setRequestProperty("Authorization", "Bearer $secret")
+                    if (secret != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $secret")
                 } else {
                     if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
                     if (secret != null) c.setRequestProperty(ah, secret)
@@ -705,7 +721,9 @@ class NativeBridge(
             send(JSONObject().put("done", true))
         } catch (e: Exception) {
             app.log.incr("net.errors")
-            send(JSONObject().put("error", e.message ?: e.javaClass.simpleName))
+            var msg = e.message ?: e.javaClass.simpleName
+            qsec?.let { msg = msg.replace(it, "••••") }
+            send(JSONObject().put("error", msg))
         } finally {
             jobs.remove(id)
             c?.disconnect()
