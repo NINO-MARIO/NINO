@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T21:18:24.705Z",
+  "generatedAt": "2026-12-16T02:41:57.765Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,26 +9,26 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/home-sit-run-buttons มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา fix/home-h5-stability ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/home-sit-run-buttons",
+    "branch": "fix/home-h5-stability",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "05f4b2b",
-      "fullSha": "05f4b2bba8c6b274ca7aa11b961c2599de7785db",
-      "date": "2026-12-15T15:54:44+00:00",
-      "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)"
+      "sha": "8af7d5d",
+      "fullSha": "8af7d5ddca0625c0e7fdbc3e2413a68a0f69b2e3",
+      "date": "2026-12-15T21:35:31+00:00",
+      "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม + คลิปวิ่ง 56 เฟรม (#135)"
     },
     "recent": [
       {
-        "sha": "05f4b2b",
-        "date": "2026-12-15T15:54:44+00:00",
-        "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)"
+        "sha": "8af7d5d",
+        "date": "2026-12-15T21:35:31+00:00",
+        "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม + คลิปวิ่ง 56 เฟรม (#135)"
       },
       {
         "sha": "faaf406",
@@ -53,9 +53,9 @@
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
+      "branchOnRemote": false,
       "pullRefs": 135,
-      "mergedPrs": 131
+      "mergedPrs": 132
     }
   },
   "gh": {
@@ -64,42 +64,34 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 135,
-        "title": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม (P-A1)",
-        "createdAt": "2026-12-15T16:10:47Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/135",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "faaf406",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318366",
-        "createdAt": "2026-12-15T10:30:54Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "faaf406",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318316",
-        "createdAt": "2026-12-15T10:30:54Z"
+        "headSha": "8af7d5d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49653226826",
+        "createdAt": "2026-12-15T21:35:35Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "faaf406",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49519318539",
-        "createdAt": "2026-12-15T10:30:54Z"
+        "headSha": "8af7d5d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49653226977",
+        "createdAt": "2026-12-15T21:35:35Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "8af7d5d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49653226824",
+        "createdAt": "2026-12-15T21:35:35Z"
       }
     ]
   },
@@ -108,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 254916,
+    "tokens": 296092,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-15T21:18:24.231Z",
+    "at": "2026-12-16T02:41:54.012Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
