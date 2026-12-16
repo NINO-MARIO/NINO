@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3638,
-   "sha": "0fce2d935441869d"
+   "bytes": 3627,
+   "sha": "757ebd7532bdb4b0"
   },
   {
    "path": "house/test.js",
@@ -396,8 +396,8 @@
   },
   {
    "path": "js/image-bridge.js",
-   "bytes": 34413,
-   "sha": "2080c6dfd2b471a8"
+   "bytes": 34458,
+   "sha": "341eeb5cbe0f7363"
   },
   {
    "path": "js/intro-lobby.js",
@@ -451,8 +451,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 57950,
-   "sha": "c3eb1dcfc7e5d501"
+   "bytes": 57944,
+   "sha": "727f77a116c87508"
   },
   {
    "path": "js/llm-roster-ui.js",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T07:13:08.472Z",
+  "generatedAt": "2026-12-16T14:10:38.140Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,31 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/home-h6-scene ยังไม่มีบนรีโมต",
+      "title": "สาขา fix/security-key-header-csp ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/home-h6-scene",
+    "branch": "fix/security-key-header-csp",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "ece3fd9",
-      "fullSha": "ece3fd996edfada79ab8d599475a3f3470e1767d",
-      "date": "2026-12-16T03:02:52+00:00",
-      "subject": "fix(home): แก้เด้งออกตอนกลับหน้าโฮม, LOG แสดง % และพับเอง, จับเวลาเข้าแอป (#136)"
+      "sha": "f9163f0",
+      "fullSha": "f9163f06e699fb336032e1248c5ae11ce8389d1c",
+      "date": "2026-12-16T08:16:20+00:00",
+      "subject": "fix(security): run_js ใน Web Worker ไม่เห็น API key และปิด HTTP ธรรมดา (#138)"
     },
     "recent": [
+      {
+        "sha": "f9163f0",
+        "date": "2026-12-16T08:16:20+00:00",
+        "subject": "fix(security): run_js ใน Web Worker ไม่เห็น API key และปิด HTTP ธรรมดา (#138)"
+      },
+      {
+        "sha": "78a672b",
+        "date": "2026-12-16T07:35:19+00:00",
+        "subject": "feat(home): ฉากห้อง 3 มิติ ประตูสี่บาน และประตูเป็นหลอดโหลด (H6) (#137)"
+      },
       {
         "sha": "ece3fd9",
         "date": "2026-12-16T03:02:52+00:00",
@@ -39,23 +49,13 @@
         "sha": "faaf406",
         "date": "2026-12-15T10:30:50+00:00",
         "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7) (#134)"
-      },
-      {
-        "sha": "ef7e315",
-        "date": "2026-12-15T05:31:50+00:00",
-        "subject": "feat(music): เล่นเพลงต่อเมื่อกดโฮมหรือพักหน้าจอ (#133)"
-      },
-      {
-        "sha": "b13652d",
-        "date": "2026-12-15T05:10:39+00:00",
-        "subject": "feat(home): ย้ายแถบด่วนขึ้นด้านบนเป็นแผงดึงลง (#132)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 136,
-      "mergedPrs": 133
+      "pullRefs": 138,
+      "mergedPrs": 135
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ece3fd9",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49706651692",
-        "createdAt": "2026-12-16T03:02:55Z"
+        "headSha": "f9163f0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576652",
+        "createdAt": "2026-12-16T08:16:23Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ece3fd9",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49706651749",
-        "createdAt": "2026-12-16T03:02:55Z"
+        "headSha": "f9163f0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576623",
+        "createdAt": "2026-12-16T08:16:23Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ece3fd9",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49706651703",
-        "createdAt": "2026-12-16T03:02:55Z"
+        "headSha": "f9163f0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576567",
+        "createdAt": "2026-12-16T08:16:23Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 335601,
+    "tokens": 367658,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-16T07:13:07.710Z",
+    "at": "2026-12-16T14:10:37.798Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
