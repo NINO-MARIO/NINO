@@ -28,7 +28,11 @@ function loadPlaywright() {
   const fontHosts = [...new Set([...fonts.matchAll(/https?:\/\/([a-z.]+)/g)].map(m => m[1]))].filter(h => h.endsWith('googleapis.com') || h.endsWith('gstatic.com'));
   const codeHosts = [...new Set([...chatHosts, ...fontHosts])];
   check('โฮสต์ที่แอปโหลดเองจากโค้ด อยู่ใน allowlist ทั้งหมด', codeHosts.length > 0 && codeHosts.every(h => ALLOW_HOSTS.includes(h)), codeHosts.join(', '));
-  check('ไฟล์ของแอปจริงไม่มี CSP (meta)', !/Content-Security-Policy/i.test(chat) && !/Content-Security-Policy/i.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
+  // CSP อยู่ในหน้าเข้าแอปจริงแล้ว (meta) ตามการตัดสินใจเรื่องความปลอดภัย: ไม่ใช่แค่ header ของสำเนาทดสอบ
+  const ENTRY_PAGES = ['chat.html', 'index.html', 'android/app/src/main/assets/home/index.html', 'android/app/src/main/assets/settings/index.html', 'android/app/src/main/assets/store/index.html'];
+  const entryCsp = ENTRY_PAGES.map(p => { const m = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i.exec(fs.readFileSync(path.join(ROOT, p), 'utf8')); return m ? m[1] : ''; });
+  check('หน้าเข้าแอปทั้ง 5 มี CSP (meta) ที่มี default-src self, object-src none, base-uri self', entryCsp.every(c => /default-src 'self'/.test(c) && /object-src 'none'/.test(c) && /base-uri 'self'/.test(c)), entryCsp.map(c => c ? 'มี' : 'ไม่มี').join(' / '));
+  check('CSP ของหน้าแอปไม่เปิด script-src เป็นดอกจัน (*)', entryCsp.every(c => c && !/script-src[^;]*\*/.test(c)));
 
   const S = serve(false), B = serve(true);
   const shellA = `http://127.0.0.1:${await listen(S)}`;

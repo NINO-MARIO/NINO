@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T14:10:38.140Z",
+  "generatedAt": "2026-12-16T19:38:45.952Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/security-key-header-csp ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/security-csp-keyvault ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/security-key-header-csp",
+    "branch": "feat/security-csp-keyvault",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "f9163f0",
-      "fullSha": "f9163f06e699fb336032e1248c5ae11ce8389d1c",
-      "date": "2026-12-16T08:16:20+00:00",
-      "subject": "fix(security): run_js ใน Web Worker ไม่เห็น API key และปิด HTTP ธรรมดา (#138)"
+      "sha": "295db8d",
+      "fullSha": "295db8d73ae2840e79600fdc7e069c30fe301af9",
+      "date": "2026-12-16T19:12:51+00:00",
+      "subject": "fix(security): คีย์ Gemini ไปใน header x-goog-api-key แทน URL (#139)"
     },
     "recent": [
+      {
+        "sha": "295db8d",
+        "date": "2026-12-16T19:12:51+00:00",
+        "subject": "fix(security): คีย์ Gemini ไปใน header x-goog-api-key แทน URL (#139)"
+      },
       {
         "sha": "f9163f0",
         "date": "2026-12-16T08:16:20+00:00",
@@ -44,18 +49,13 @@
         "sha": "8af7d5d",
         "date": "2026-12-15T21:35:31+00:00",
         "subject": "feat(home): ปุ่มนั่งและปุ่มวิ่งบนหน้าโฮม + คลิปวิ่ง 56 เฟรม (#135)"
-      },
-      {
-        "sha": "faaf406",
-        "date": "2026-12-15T10:30:50+00:00",
-        "subject": "feat(music): เล่นไฟล์เสียงในเครื่องต่อเมื่อกดโฮม (M1, บริดจ์ 7) (#134)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 138,
-      "mergedPrs": 135
+      "pullRefs": 139,
+      "mergedPrs": 136
     }
   },
   "gh": {
@@ -67,13 +67,22 @@
     "openPulls": [],
     "mainRuns": [
       {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "295db8d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49881526746",
+        "createdAt": "2026-12-16T19:12:55Z"
+      },
+      {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "f9163f0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576652",
-        "createdAt": "2026-12-16T08:16:23Z"
+        "headSha": "295db8d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49881526165",
+        "createdAt": "2026-12-16T19:12:55Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -83,15 +92,6 @@
         "headSha": "f9163f0",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576623",
         "createdAt": "2026-12-16T08:16:23Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "f9163f0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49751576567",
-        "createdAt": "2026-12-16T08:16:23Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 367658,
+    "tokens": 302189,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-16T14:10:37.798Z",
+    "at": "2026-12-16T19:38:45.258Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

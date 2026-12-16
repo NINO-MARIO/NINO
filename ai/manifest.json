@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 46934,
-   "sha": "f03102d23d91e88f"
+   "bytes": 47629,
+   "sha": "79a3ce15fbcd44a4"
   },
   {
    "path": "code-brain.js",
@@ -151,8 +151,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45381,
-   "sha": "89d9dd0e817247e3"
+   "bytes": 45366,
+   "sha": "30f4e7e0d0d45d12"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3627,
-   "sha": "757ebd7532bdb4b0"
+   "bytes": 3534,
+   "sha": "8aa9187e8681bae5"
   },
   {
    "path": "house/test.js",
@@ -196,8 +196,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 802,
-   "sha": "04f94ab2fb120638"
+   "bytes": 1497,
+   "sha": "4e8ddbbcab05b9dc"
   },
   {
    "path": "js/agent-offline.js",
@@ -301,8 +301,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 4551,
-   "sha": "a8f0c8a86ac5a5cb"
+   "bytes": 6709,
+   "sha": "711702c85e0dac6c"
   },
   {
    "path": "js/connector.js",
@@ -396,8 +396,8 @@
   },
   {
    "path": "js/image-bridge.js",
-   "bytes": 34458,
-   "sha": "341eeb5cbe0f7363"
+   "bytes": 34464,
+   "sha": "a32ca91c0ff2e2ef"
   },
   {
    "path": "js/intro-lobby.js",
@@ -451,8 +451,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 57944,
-   "sha": "727f77a116c87508"
+   "bytes": 57956,
+   "sha": "238179245f2d35d2"
   },
   {
    "path": "js/llm-roster-ui.js",
@@ -516,8 +516,8 @@
   },
   {
    "path": "js/native-bridge.js",
-   "bytes": 3900,
-   "sha": "33812ff0b4979afb"
+   "bytes": 4068,
+   "sha": "1545ff00f34c9e0b"
   },
   {
    "path": "js/native-catalog.js",
@@ -656,8 +656,8 @@
   },
   {
    "path": "js/web-search.js",
-   "bytes": 25991,
-   "sha": "07d36d4fda7650a4"
+   "bytes": 25986,
+   "sha": "709d0eccaf9795fe"
   },
   {
    "path": "js/zombie.js",
