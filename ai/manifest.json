@@ -151,8 +151,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45345,
-   "sha": "3d6d0148beb88a23"
+   "bytes": 45381,
+   "sha": "89d9dd0e817247e3"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -551,13 +551,13 @@
   },
   {
    "path": "js/orchestrator-core.js",
-   "bytes": 25605,
-   "sha": "565ad2b62b8aee8c"
+   "bytes": 25652,
+   "sha": "f40e654397b959da"
   },
   {
    "path": "js/orchestrator-tools.js",
-   "bytes": 26090,
-   "sha": "c570713dc42a9daa"
+   "bytes": 28675,
+   "sha": "6128ca1f7995fb05"
   },
   {
    "path": "js/ota.js",

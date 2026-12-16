@@ -106,7 +106,7 @@
 | `js/notes.js` | บันทึกย่อ: สรุปทุก 8 รอบที่คุยจบ แก้ไข สร้างใหม่ ลบ ไปยังเนื้อเรื่อง และส่งบันทึกย่อล่าสุดเข้า system prompt ทุกโหมด · เมนู + มีตัวเลือกบันทึกย่อ | 280 | — |
 | `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) | 108 | — |
 | `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH | 492 | ORCH_MAX_STEPS, ORCH_MAX_RETRIES, ORCH_MAX_PHASES_SLEEP, ORCH_BACKOFF, waitMs, getContextTier, buildSectionedView, pushUndoSnapshot, recordDiff, detectIntent, buildSystemPrompt, numberLines … (+6) |
-| `js/orchestrator-tools.js` | รันเครื่องมือของโหมดโค้ด (dispatchTool) + เริ่มรอบงาน | 458 | dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, orchestratorRun, resumeOrchestrator |
+| `js/orchestrator-tools.js` | รันเครื่องมือของโหมดโค้ด (dispatchTool) + เริ่มรอบงาน | 509 | _RUNJS_WORKER_SRC, _runJsSandboxed, dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, orchestratorRun, resumeOrchestrator |
 | `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) | 142 | — |
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) | 175 | SRC, CSS, ICON_FULL, ICON_EXIT, root, WAIT_MS, MSG_LOAD, MSG_FAIL, immersiveOk, check, $, css … (+17) |
 | `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` | 127 | — |
@@ -167,4 +167,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 131 ไฟล์ · 30171 บรรทัด
+รวม 131 ไฟล์ · 30222 บรรทัด

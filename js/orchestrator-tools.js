@@ -1,5 +1,62 @@
 'use strict';
 
+/* รัน JS ที่โมเดลเขียนใน Web Worker แยกเธรด:
+ * - Worker ไม่มี DOM, localStorage, คุกกี้ ของแอป จึงอ่าน API key ไม่ได้
+ * - ลบ fetch / XHR / WebSocket / importScripts / Worker / IndexedDB / Cache ก่อนรันโค้ดของโมเดล
+ * - หมดเวลาแล้ว terminate ทั้ง worker ได้ แม้โค้ดวนลูปไม่รู้จบ (ไม่ค้างแอป) */
+const _RUNJS_WORKER_SRC = [
+    "'use strict';",
+    "['fetch','XMLHttpRequest','WebSocket','EventSource','importScripts','Worker','SharedWorker','indexedDB','caches'].forEach(function (k) {",
+    "  try { delete self[k]; } catch (e) {}",
+    "  try { self[k] = undefined; } catch (e) {}",
+    "});",
+    "self.onmessage = function (ev) {",
+    "  var code = String((ev.data && ev.data.code) || '');",
+    "  var logs = [];",
+    "  function fmt(a) { return Array.prototype.map.call(a, function (v) { return String(v); }).join(' '); }",
+    "  var c = {",
+    "    log: function () { logs.push(fmt(arguments)); },",
+    "    error: function () { logs.push('ERR:' + fmt(arguments)); },",
+    "    warn: function () { logs.push('WARN:' + fmt(arguments)); }",
+    "  };",
+    "  try {",
+    "    var fn = new Function('console', code);",
+    "    var ret = fn(c);",
+    "    self.postMessage({ ok: true, logs: logs, ret: String(ret) });",
+    "  } catch (e) {",
+    "    self.postMessage({ ok: false, logs: logs, error: String((e && e.message) || e) });",
+    "  }",
+    "};"
+].join('\n');
+
+function _runJsSandboxed(code, timeoutMs) {
+    return new Promise(function (resolve) {
+        var done = false, w = null, url = null, timer = null;
+        function finish(r) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            try { if (w) w.terminate(); } catch (e) {}
+            try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+            resolve(r);
+        }
+        try {
+            url = URL.createObjectURL(new Blob([_RUNJS_WORKER_SRC], { type: 'text/javascript' }));
+            w = new Worker(url);
+        } catch (e) {
+            finish({ ok: false, error: 'sandbox unavailable: ' + String(e && e.message || e) });
+            return;
+        }
+        w.onmessage = function (ev) {
+            var d = ev.data || {};
+            finish({ ok: !!d.ok, logs: d.logs || [], ret: d.ret, error: d.error });
+        };
+        w.onerror = function (ev) { finish({ ok: false, error: String(ev && ev.message || 'worker error') }); };
+        timer = setTimeout(function () { finish({ ok: false, error: 'timeout ' + timeoutMs + 'ms' }); }, timeoutMs);
+        w.postMessage({ code: String(code) });
+    });
+}
+
 async function dispatchTool(call) {
     const a = call.args || {};
     try {
@@ -29,7 +86,7 @@ async function dispatchTool(call) {
         }
         if (call.name === 'web_fetch') {
             const url = String(a.url || '');
-            if (!/^https?:\/\//i.test(url))
+            if (!/^https:\/\//i.test(url))
                 return { ok: false, result: null, error: 'invalid url' };
             try {
                 const res = await _fetchWithTimeout(url, { method: 'GET' });
@@ -46,20 +103,14 @@ async function dispatchTool(call) {
             const code = String(a.code || '');
             if (!code)
                 return { ok: false, result: null, error: 'code empty' };
-            const logs = [];
-            const fakeConsole = {
-                log: (...x) => logs.push(x.map(String).join(' ')), error: (...x) => logs.push('ERR:' + x.map(String).join(' ')), warn: (...x) => logs.push('WARN:' + x.map(String).join(' '))
-            };
-            try {
-                const fn = new Function('console', code);
-                const ret = fn(fakeConsole);
-                logs.push('RETURN:' + String(ret));
-                recordMemoryEvent('run_js ' + code.length + ' chars', ['runjs'], 2);
-                return { ok: true, result: logs.join('\n').slice(0, 2000), error: null };
-            }
-            catch (err) {
-                return { ok: false, result: null, error: 'run_js error: ' + String(err && err.message || err) };
-            }
+            if (code.length > 20000)
+                return { ok: false, result: null, error: 'code too long (max 20000 chars)' };
+            const r = await _runJsSandboxed(code, 3000);
+            if (!r.ok)
+                return { ok: false, result: null, error: 'run_js error: ' + String(r.error || 'unknown') };
+            recordMemoryEvent('run_js ' + code.length + ' chars', ['runjs'], 2);
+            const out = (r.logs || []).concat(['RETURN:' + String(r.ret)]);
+            return { ok: true, result: out.join('\n').slice(0, 2000), error: null };
         }
         if (call.name === 'self_diagnose') {
             const r = await selfDiagnose();

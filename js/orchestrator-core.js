@@ -150,7 +150,7 @@ ${window.ninoHud ? window.ninoHud.spec('code') : ''}
   "done": false
 }
 - web_fetch: url in args.url, returns page text up to 4000 chars, use for docs/api lookup
-- run_js: code in args.code, runs in isolated Function sandbox, returns console output, use to self-test logic before writing final code
+- run_js: code in args.code, runs in a separate worker with no network, no DOM and no app storage, 3s timeout, returns console output, use to self-test logic before writing final code
 
 ## SENSORY CUE (ช่องทางที่ 3 — แยกจาก reply)
 ทุกครั้งที่ตอบ ให้ใส่ "sensoryCue" เป็นประโยคสั้นภาษาไทย (ไม่เกิน 1 ประโยค) บรรยายบรรยากาศ ท่าที ความรู้สึก สภาพแวดล้อม หรือสถานะเบื้องหลังของคุณขณะทำงาน เลือกเองได้อย่างอิสระตามธรรมชาติ ไม่ต้องยึดรูปแบบตายตัว ห้ามใส่ข้อมูลนี้ซ้ำใน reply ถ้าไม่มีอะไรน่าสนใจให้ส่งเป็นค่าว่าง ""
