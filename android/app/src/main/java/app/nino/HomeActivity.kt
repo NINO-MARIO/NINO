@@ -5,6 +5,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.webkit.ConsoleMessage
@@ -35,11 +38,21 @@ class HomeActivity : Activity() {
     companion object {
         const val URL = "${MainActivity.ORIGIN}/assets/home/index.html"
         private const val DIAG_LINES = 8
+        private const val RENDER_MS = 200L
+        private const val COLLAPSE_MS = 1000L
     }
 
     private var web: WebView? = null
     private var diagView: TextView? = null
     private val diagLines = ArrayList<String>()
+    private val ui = Handler(Looper.getMainLooper())
+    private var t0 = 0L
+    private var progress = -1
+    private var collapsed = false
+    private var hadProblem = false
+    private var renderQueued = false
+    private val renderTask = Runnable { renderQueued = false; renderDiag() }
+    private val collapseTask = Runnable { collapsed = true; scheduleRender() }
     private lateinit var loader: WebViewAssetLoader
 
     /** สะพานของหน้าโฮม: เปิดแอปของ NINO และแอปที่ติดตั้งแล้ว อ่านรายการแอป และเปิดแอปตั้งค่า/ร้านแอป */
@@ -73,13 +86,36 @@ class HomeActivity : Activity() {
         }
     }
 
-    /** เพิ่มบรรทัดในแถบวินิจฉัย เก็บเฉพาะบรรทัดล่าสุด */
-    private fun diag(msg: String) {
-        runOnUiThread {
-            diagLines.add(msg)
-            while (diagLines.size > DIAG_LINES) diagLines.removeAt(0)
-            diagView?.text = "NINO diag\n" + diagLines.joinToString("\n")
+    /** เวลาตั้งแต่เปิดหน้าโฮม (มิลลิวินาที) ใช้วัดว่าเข้าแอปช้าตรงช่วงไหน */
+    private fun elapsed(): String = "+${SystemClock.uptimeMillis() - t0}ms"
+
+    /** เพิ่มบรรทัดในแถบวินิจฉัย เก็บเฉพาะบรรทัดล่าสุด และวาดซ้ำเป็นช่วง ไม่วาดทุกข้อความ */
+    private fun diag(msg: String, problem: Boolean = false) {
+        diagLines.add(msg)
+        while (diagLines.size > DIAG_LINES) diagLines.removeAt(0)
+        if (problem) {
+            hadProblem = true
+            collapsed = false
+            ui.removeCallbacks(collapseTask)
         }
+        scheduleRender()
+    }
+
+    private fun scheduleRender() {
+        if (renderQueued) return
+        renderQueued = true
+        ui.postDelayed(renderTask, RENDER_MS)
+    }
+
+    /** กำลังโหลดแสดง % พอโหลดเสร็จและไม่มีปัญหาจะพับเหลือบรรทัดเดียว แตะเพื่อกางได้ */
+    private fun renderDiag() {
+        val tv = diagView ?: return
+        val header = when {
+            collapsed -> "NINO โหลดเสร็จ ▸ แตะเพื่อดู LOG"
+            progress in 0..99 -> "NINO โหลด $progress%"
+            else -> "NINO diag"
+        }
+        tv.text = if (collapsed) header else header + "\n" + diagLines.joinToString("\n")
     }
 
     /** เต็มจอ: ให้เนื้อหาใช้พื้นที่เต็มหน้าจอแล้วซ่อนแถบระบบ */
@@ -97,6 +133,7 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        t0 = SystemClock.uptimeMillis()
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideSystemBars()
         loader = WebViewAssetLoader.Builder()
@@ -118,32 +155,47 @@ class HomeActivity : Activity() {
                 request.url.host != WebViewAssetLoader.DEFAULT_DOMAIN
 
             override fun onPageStarted(v: WebView, url: String?, favicon: Bitmap?) {
-                diag("เริ่มโหลด ${url ?: ""}")
+                hadProblem = false
+                collapsed = false
+                progress = 0
+                ui.removeCallbacks(collapseTask)
+                diag("เริ่มโหลด ${elapsed()}")
             }
 
             override fun onPageFinished(v: WebView, url: String?) {
-                diag("โหลดเสร็จ ${url ?: ""}")
+                diag("โหลดเสร็จ ${elapsed()}")
                 v.evaluateJavascript("(typeof window.ninoHomeGrid) + ' ' + document.readyState") { r ->
-                    diag("JS: $r")
+                    diag("JS: $r ${elapsed()}")
+                    if (!hadProblem && r.contains("complete")) {
+                        progress = 100
+                        ui.removeCallbacks(collapseTask)
+                        ui.postDelayed(collapseTask, COLLAPSE_MS)
+                        scheduleRender()
+                    }
                 }
             }
 
             override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) diag("โหลดไม่ได้ code=${error.errorCode} ${error.description}")
+                if (request.isForMainFrame) diag("โหลดไม่ได้ code=${error.errorCode} ${error.description}", problem = true)
             }
 
             override fun onReceivedHttpError(v: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                diag("HTTP ${response.statusCode} ${request.url}")
+                diag("HTTP ${response.statusCode} ${request.url}", problem = true)
             }
 
             override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
-                diag("เรนเดอร์หยุด didCrash=${detail.didCrash()}")
+                diag("เรนเดอร์หยุด didCrash=${detail.didCrash()}", problem = true)
                 return true
             }
         }
         view.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(v: WebView, newProgress: Int) {
+                progress = newProgress
+                scheduleRender()
+            }
+
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
-                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) diag("js error: ${m.message()}".take(160))
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) diag(problem = true, msg = "js error: ${m.message()}".take(160))
                 return true
             }
         }
@@ -153,8 +205,13 @@ class HomeActivity : Activity() {
             setBackgroundColor(0xAA000000.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setPadding(16, 8, 16, 8)
-            isClickable = false
+            isClickable = true
             isFocusable = false
+            setOnClickListener {
+                ui.removeCallbacks(collapseTask)
+                collapsed = !collapsed
+                renderDiag()
+            }
         }
         diagView = diagText
         val root = FrameLayout(this)
@@ -168,14 +225,14 @@ class HomeActivity : Activity() {
         )
         setContentView(root)
         web = view
-        diag("HomeActivity เริ่ม")
+        diag("HomeActivity เริ่ม ${elapsed()}")
         view.loadUrl(URL)
     }
 
     /** กลับมาที่หน้าโฮมหลังเปิดแอปอื่น: อ่านรายการแอปใหม่ (แอปที่เพิ่งติดตั้งจะขึ้นในลิ้นชัก) */
     override fun onResume() {
         super.onResume()
-        diag("onResume")
+        diag("onResume ${elapsed()}")
         web?.evaluateJavascript(
             "(function(){try{window.ninoHomeGrid&&window.ninoHomeGrid.refresh&&window.ninoHomeGrid.refresh();}catch(e){}})();",
             null
@@ -183,6 +240,7 @@ class HomeActivity : Activity() {
     }
 
     override fun onDestroy() {
+        ui.removeCallbacksAndMessages(null)
         diagView = null
         web?.destroy()
         web = null

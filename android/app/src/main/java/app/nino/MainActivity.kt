@@ -313,7 +313,15 @@ class MainActivity : Activity(), BridgeHost {
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
-                if (u.toString() == HOME_LINK) { finish(); return true }
+                if (u.toString() == HOME_LINK) {
+                    app.log.log(RingLog.I, "nav", "nino://home taskRoot=${this@MainActivity.isTaskRoot}")
+                    startActivity(
+                        Intent(this@MainActivity, HomeActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    )
+                    finish()
+                    return true
+                }
                 if (u.toString().startsWith(ORIGIN)) return false
                 if (u.scheme == "https") {
                     try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: ActivityNotFoundException) {}
