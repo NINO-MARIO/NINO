@@ -138,7 +138,7 @@ async function _fetchWithTimeout(url, options, timeoutMs) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT);
     try {
-        return await fetch(url, { ...options, signal: controller.signal });
+        return await geminiFetch(url, { ...options, signal: controller.signal });
     }
     finally {
         clearTimeout(timeoutId);
@@ -577,7 +577,7 @@ async function geminiGenerate({ systemInstruction, contents, jsonMode = false, o
                     }
                     let res;
                     try {
-                        res = await fetch(url, {
+                        res = await geminiFetch(url, {
                             method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.apiKey }, body: JSON.stringify(bodyBase), signal: controller.signal
                         });
                     }

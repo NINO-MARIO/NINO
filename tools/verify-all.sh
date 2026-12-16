@@ -10,6 +10,8 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "browser tests" node tools/test/browser.test.js
   step "run_js: iframe/worker sandbox ไม่เห็น API key ไม่ต่อเครือข่าย หมดเวลาแล้วจบ web_fetch เฉพาะ https" node tools/test/run-js-sandbox-test.js
   step "คีย์ Gemini อยู่ใน header ไม่อยู่ใน URL" node tools/test/key-header-csp-test.js
+  step "CSP meta ในหน้าเข้าแอป 5 หน้า ไม่มีการละเมิด CSP ตอนเปิดหน้า" node tools/test/csp-meta-test.js
+  step "คีย์ Gemini ในตู้นิรภัย: ย้ายเข้าตู้ ส่งผ่าน bridge ล้างได้" node tools/test/key-vault-gemini-test.js
   step "หน้าล็อบบี้เปิดแอป: เข้า→คลิปตามลำดับ→แอป, กดข้าม, ลดการเคลื่อนไหว, คลิปเสียหาย (browser)" node tools/test/intro-lobby.test.js
   step "เปิดแอป: ไม่มี error และไฟล์ในรีโปที่ index.html อ้างโหลดได้ครบ (browser)" node tools/test/boot-smoke.test.js
   step "บ้านของ Claude: แท็บ บ้าน ในคอนโซล อ่าน state.json อย่างเดียว ไม่เลื่อนแนวนอนที่ 390 px (browser)" node tools/test/house-tab.test.js

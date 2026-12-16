@@ -78,7 +78,10 @@ class NativeBridge(
          * 7 = "audio.*" ops (local audio files played by PlaybackService, which keeps playing after the home key).
          *     keepAlive is now a no-op. Same rule: feature-detect >= 7.
          */
-        const val BRIDGE_API = 7
+        // 8 = http ตั้ง authHeader ได้ เนทีฟเติมคีย์จากตู้นิรภัยเอง คีย์ไม่ต้องไปถึง JS
+        const val BRIDGE_API = 8
+        /** header ที่เนทีฟเติมค่าจากตู้นิรภัยได้ (นอกรายการนี้ไม่รับ) */
+        val AUTH_HEADERS = setOf("x-goog-api-key")
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
     }
@@ -659,18 +662,25 @@ class NativeBridge(
             c.readTimeout = 90000
             val method = m.optString("method", "GET").uppercase()
             c.requestMethod = method
+            val ah = m.optString("authHeader")
             val hs = m.optJSONObject("headers")
             if (hs != null) {
                 val names = hs.keys()
                 while (names.hasNext()) {
                     val k = names.next()
-                    if (!k.equals("host", true) && !k.equals("authorization", true)) c.setRequestProperty(k, hs.getString(k))
+                    if (!k.equals("host", true) && !k.equals("authorization", true) && !(ah.isNotEmpty() && k.equals(ah, true))) c.setRequestProperty(k, hs.getString(k))
                 }
             }
             val av = m.optString("authVault")
             if (av.isNotEmpty()) {
+                if (!Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
                 val secret = vault.get(av)
-                if (secret != null) c.setRequestProperty("Authorization", "Bearer $secret")
+                if (ah.isEmpty()) {
+                    if (secret != null) c.setRequestProperty("Authorization", "Bearer $secret")
+                } else {
+                    if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
+                    if (secret != null) c.setRequestProperty(ah, secret)
+                }
             }
             val body = m.optString("body", "")
             if (body.isNotEmpty() && method != "GET" && method != "HEAD") {

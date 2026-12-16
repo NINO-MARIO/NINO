@@ -454,7 +454,7 @@
             else
                 signal.addEventListener('abort', () => ctl.abort(), { once: true });
         }
-        return fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {}), body: JSON.stringify(body), signal: ctl.signal }).finally(() => clearTimeout(to));
+        return geminiFetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {}), body: JSON.stringify(body), signal: ctl.signal }).finally(() => clearTimeout(to));
     }
 
     function eyeModels() {

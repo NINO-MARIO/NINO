@@ -24,9 +24,47 @@ function getCfg() {
     }
 }
 
+// คีย์ Gemini อยู่ในตู้นิรภัยของเครื่อง (bridge 8) เมื่อค่าใน cfg เป็นตัวแทนนี้ ค่าจริงไม่ถูกเก็บใน localStorage
+const KEY_PH = '••••(ตู้นิรภัย)';
 function setCfg(c) {
+    if (window.ninoNative && window.ninoNative.keyVault) {
+        const k = c.apiKey;
+        if (k && k !== KEY_PH) {
+            window.ninoNative.vaultSet('gemini_key', k).catch(() => {});
+            c = Object.assign({}, c, { apiKey: KEY_PH });
+        }
+        else if (k === '') {
+            window.ninoNative.vaultDel('gemini_key').catch(() => {});
+        }
+    }
     localStorage.setItem(CFG_KEY, JSON.stringify(c));
 }
+// ใส่ header คีย์ Gemini: คีย์ตัวแทนให้เนทีฟใส่ header เอง คีย์จริงไม่ผ่าน JS
+function geminiOpts(key, opts) {
+    const o = Object.assign({}, opts || {});
+    const h = Object.assign({}, o.headers || {});
+    delete h['x-goog-api-key'];
+    o.headers = h;
+    if (key === KEY_PH) {
+        o.authVault = 'gemini_key';
+        o.authHeader = 'x-goog-api-key';
+    }
+    else if (key) {
+        h['x-goog-api-key'] = key;
+    }
+    return o;
+}
+function geminiFetch(url, opts, key) {
+    const k = key !== undefined ? key : ((opts && opts.headers) || {})['x-goog-api-key'];
+    if (k === KEY_PH) {
+        if (!(window.ninoNative && window.ninoNative.keyVault && window.ninoFetch))
+            return Promise.reject(new Error('คีย์ Gemini อยู่ในตู้นิรภัยของแอป แต่ bridge ยังไม่พร้อม ลองเปิดแอปใหม่'));
+        return window.ninoFetch(url, geminiOpts(k, opts));
+    }
+    return fetch(url, geminiOpts(k, opts));
+}
+// เมื่อเปิดแอปแล้วรู้ว่ารองรับตู้นิรภัย ย้ายคีย์เดิมที่ค้างใน localStorage เข้าตู้
+window.addEventListener('ninoKeyVault', () => { try { const c = getCfg(); if (c.apiKey && c.apiKey !== KEY_PH) setCfg(c); } catch (e) {} });
 
 
 function isCompat(p) {

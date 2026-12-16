@@ -109,7 +109,7 @@ var c=window.getCfg?getCfg():{},k=c.apiKey||'';
 if(!k||!window.ninoGuard)return[];
 var m=c.model||'gemini-2.5-flash';
 var ask=opt&&opt.deep?'ค้นข้อมูลล่าสุดจากเว็บเกี่ยวกับ "'+q+'" แล้วเขียนสรุปประเด็นเชิงเทคนิคที่ตรวจสอบได้ ใช้ถ้อยคำเฉพาะตามแหล่งเดิม ไม่ต้องเดา ไม่ต้องเขียนเกินแหล่ง':q;
-var r=await G().fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts:[{text:ask}]}],tools:[{google_search:{}}]})},{timeout:25000,retries:1}); // แหล่ง: ยังไม่ได้ตรวจ (เส้นทาง generateContent ยืนยันจาก ai.google.dev/api/generate-content; วิธีส่งคีย์ใน header x-goog-api-key ยังไม่ได้ตรวจ)
+var r=await G().fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',geminiOpts(k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:ask}]}],tools:[{google_search:{}}]})}),{timeout:25000,retries:1}); // แหล่ง: ยังไม่ได้ตรวจ (เส้นทาง generateContent ยืนยันจาก ai.google.dev/api/generate-content; วิธีส่งคีย์ใน header x-goog-api-key ยังไม่ได้ตรวจ)
 if(!r.ok){var eb='';try{eb=(await r.json()).error.message;}catch(e){}throw new Error('Google ผ่าน Gemini ไม่สำเร็จ (HTTP '+r.status+(eb?': '+String(eb).slice(0,120):'')+')');}
 var d=await r.json(),cd=d.candidates&&d.candidates[0];
 if(!cd)return[];
