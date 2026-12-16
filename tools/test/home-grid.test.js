@@ -50,17 +50,17 @@ function loadPlaywright() {
     return { ctx, page, errors, external };
   }
 
-  // 1) โครงหน้าโฮม: NINO หนึ่งไอคอน Dock สี่ปุ่ม ปุ่มแอป ตัวละคร วอลเปเปอร์สี่หน้า ไม่ล้นแนวนอน
+  // 1) โครงหน้าโฮม: NINO หนึ่งไอคอน Dock สี่ปุ่ม ปุ่มแอป ตัวละคร ห้องสี่ผนัง ไม่ล้นแนวนอน
   {
     const s = await open({});
     const { page } = s;
     const nino = await page.evaluate(() => document.querySelectorAll('#nino-slot .tile').length);
     check('มีไอคอน NINO บนหน้าโฮม 1 ไอคอน', nino === 1, 'จำนวน = ' + nino);
-    const wp = await page.evaluate(() => window.ninoHomeGrid.pageCount());
-    check('วอลเปเปอร์สี่หน้า', wp === 4, 'หน้า = ' + wp);
-    const dotCount = await page.evaluate(() => document.querySelectorAll('.dot').length);
-    check('จุดบอกหน้ามี 4 จุด', dotCount === 4, 'จุด = ' + dotCount);
-    const hero = await page.evaluate(() => { const h = document.getElementById('hero'); return { w: h.naturalWidth, src: h.getAttribute('src') }; });
+    const faces = await page.evaluate(() => window.ninoHomeGrid.faceCount());
+    check('ห้องมีสี่ผนัง', faces === 4, 'ผนัง = ' + faces);
+    const doorsShown = await page.evaluate(() => document.querySelectorAll('#room .door').length);
+    check('มีประตูสี่บาน ผนังละหนึ่งบาน', doorsShown === 4, 'ประตู = ' + doorsShown);
+        const hero = await page.evaluate(() => { const h = document.getElementById('hero'); return { w: h.naturalWidth, src: h.getAttribute('src') }; });
     check('ตัวละครโหลดภาพนิ่งได้', hero.w > 0, JSON.stringify(hero));
     check('ปุ่มเปิดลิ้นชักแอปอยู่บนแถบสถานะ', await page.getByRole('button', { name: /แอป/ }).count() === 1);
     const noHScroll = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
@@ -90,7 +90,7 @@ function loadPlaywright() {
     await s.ctx.close();
   }
 
-  // 3) เดินไปทางขวาจนชนขอบ: ปัดไปวอลเปเปอร์ถัดไป และตัวละครไปอยู่ฝั่งซ้าย
+  // 3) เดินไปทางขวาจนชนขอบ: หมุนห้องไปผนังถัดไป และตัวละครไปอยู่ฝั่งซ้าย
   {
     const s = await open({});
     const { page } = s;
@@ -99,12 +99,12 @@ function loadPlaywright() {
     let pg = 0, hx = -1;
     for (let i = 0; i < 60 && pg === 0; i++) {
       await sleep(70);
-      pg = await page.evaluate(() => window.ninoHomeGrid.currentPage());
+      pg = await page.evaluate(() => window.ninoHomeGrid.currentFace());
       if (pg === 1) hx = await page.evaluate(() => window.ninoHomeGrid.heroPos().x);
     }
     await page.evaluate(() => window.ninoHomeGrid.stopJoystick());
-    check('เดินชนขอบขวาแล้วปัดไปวอลเปเปอร์ที่ 2', pg === 1, 'หน้า = ' + pg);
-    check('ตัวละครวาปไปอยู่ฝั่งซ้ายของจอทันทีหลังปัด', hx >= 0 && hx < 206, 'x = ' + Math.round(hx));
+    check('เดินชนขอบขวาแล้วหมุนห้องไปผนังที่ 2', pg === 1, 'ผนัง = ' + pg);
+    check('ตัวละครวาปไปอยู่ฝั่งซ้ายของจอทันทีหลังหมุน', hx >= 0 && hx < 206, 'x = ' + Math.round(hx));
     await s.ctx.close();
   }
 
@@ -179,11 +179,11 @@ function loadPlaywright() {
     await page.evaluate(() => window.ninoHomeGrid.stopJoystick());
     await page.reload({ waitUntil: 'load' });
     await sleep(300);
-    check('รีโหลดแล้วยังอยู่ที่วอลเปเปอร์หน้าเดิม', (await page.evaluate(() => window.ninoHomeGrid.currentPage())) === 1);
+    check('รีโหลดแล้วยังอยู่ที่ผนังเดิม', (await page.evaluate(() => window.ninoHomeGrid.currentFace())) === 1);
     await page.evaluate(() => { sessionStorage.clear(); localStorage.setItem('nino.home.wallpaper', 'x'); });
     await page.reload({ waitUntil: 'load' });
     await sleep(300);
-    check('ค่าวอลเปเปอร์ที่เสียหายเริ่มที่หน้าแรก', (await page.evaluate(() => window.ninoHomeGrid.currentPage())) === 0);
+    check('ค่าผนังที่เสียหายเริ่มที่ผนังแรก', (await page.evaluate(() => window.ninoHomeGrid.currentFace())) === 0);
     await s.ctx.close();
   }
 
@@ -296,9 +296,9 @@ function loadPlaywright() {
   // 10) ทรัพยากรที่หน้าใช้ต้องมีอยู่จริง และฝั่งเนทีฟเปิดโหมดเต็มจอ
   {
     const home = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'home');
-    const need = [...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'sprite/d' + i + '.webp'), ...[0, 1, 2, 3].map(i => 'wp/w' + i + '.webp')];
+    const need = [...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'sprite/d' + i + '.webp'), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'walk/walk-d' + i + '.webp'), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => 'run/run-d' + i + '.webp'), 'sit/sit-front.webp'];
     const missing = need.filter(f => !fs.existsSync(path.join(home, f)));
-    check('ภาพตัวละคร 8 ทิศและวอลเปเปอร์ 4 ภาพมีอยู่ครบ', missing.length === 0, missing.join(' , ') || '12/12');
+    check('ภาพตัวละคร ท่าเดิน ท่าวิ่ง และท่านั่งมีอยู่ครบ', missing.length === 0, missing.join(' , ') || '12/12');
     const hs = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/app/nino/HomeActivity.kt'), 'utf-8');
     check('หน้าโฮมเต็มจอ: ซ่อนแถบระบบด้วย WindowInsetsController', hs.includes('setDecorFitsSystemWindows') && hs.includes('hide(WindowInsetsCompat.Type.systemBars())'));
     check('หน้าโฮมให้แถบระบบโผล่ชั่วคราวเมื่อปัด', hs.includes('BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE'));
@@ -313,6 +313,37 @@ function loadPlaywright() {
     check('MainActivity ปิดตัวเมื่อได้รับ nino://home', main.includes('HOME_LINK') && main.includes('finish()'));
     check('MainActivity ข้ามอินโทรเมื่อเปิดจากปุ่ม NINO บนหน้าโฮม', main.includes('EXTRA_SKIP_INTRO') && main.includes('chat.html'));
     check('หน้าโฮมส่งคำสั่งข้ามอินโทร', read('android/app/src/main/java/app/nino/HomeActivity.kt').includes('EXTRA_SKIP_INTRO'));
+  }
+
+  // 12) ฉาก 3 มิติ: โหลดครบแล้วแผ่นประตูหาย กดสวิตช์แล้วเปิด เดินถึงประตูแล้วเข้าห้อง ห้องอื่นปิด และออกได้
+  {
+    const s = await open({});
+    const { page, errors } = s;
+    await page.waitForFunction(() => window.ninoHomeGrid.sceneReady() || window.ninoHomeGrid.sceneFailed(), null, { timeout: 20000 }).catch(() => {});
+    const ready = await page.evaluate(() => window.ninoHomeGrid.sceneReady());
+    const prog = await page.evaluate(() => window.ninoHomeGrid.sceneProgress());
+    check('ฉากโหลดไฟล์ครบและถึง 100%', ready === true && prog === 100, 'พร้อม = ' + ready + ', % = ' + prog);
+    const leafGone = await page.evaluate(() => [0, 1, 2, 3].every(k => window.ninoHomeGrid.doorLeafHidden(k)));
+    check('โหลดครบแล้วแผ่นประตูทั้งสี่หายไป', leafGone);
+    const gated = await page.evaluate(() => [0, 1, 2, 3].every(k => window.ninoHomeGrid.doorShowsGate(k)));
+    check('ประตูทั้งสี่มีกำแพงพลังงานรอการเปิด', gated);
+    await page.getByRole('button', { name: 'สวิตช์ประตู 1' }).click();
+    check('กดสวิตช์ประตู 1 แล้วประตูเปิด', await page.evaluate(() => window.ninoHomeGrid.doorOpen(0)));
+    check('ประตูที่เปิดแล้วกำแพงพลังงานหายไป', !(await page.evaluate(() => window.ninoHomeGrid.doorShowsGate(0))));
+    await page.evaluate(() => window.ninoHomeGrid.setJoystick(0, -1));
+    for (let i = 0; i < 80 && (await page.evaluate(() => window.ninoHomeGrid.insideRoom())) < 0; i++) await sleep(60);
+    await page.evaluate(() => window.ninoHomeGrid.stopJoystick());
+    const inside = await page.evaluate(() => window.ninoHomeGrid.insideRoom());
+    check('เดินถึงประตูที่เปิดแล้วเข้าห้องที่ 1', inside === 0, 'ห้อง = ' + inside);
+    const others = await page.evaluate(() => [1, 2, 3].map(k => window.ninoHomeGrid.doorOpen(k)));
+    check('ห้องอื่นสามห้องปิดอยู่', others.every(v => v === false), others.join(','));
+    await page.evaluate(() => window.ninoHomeGrid.pressSwitch(1));
+    check('ขณะอยู่ในห้อง กดสวิตช์ประตูอื่นไม่เปิด', !(await page.evaluate(() => window.ninoHomeGrid.doorOpen(1))));
+    await page.getByRole('button', { name: 'ออกจากห้อง' }).click();
+    await sleep(100);
+    check('กดออกจากห้องแล้วกลับเป็นไม่อยู่ในห้อง', (await page.evaluate(() => window.ninoHomeGrid.insideRoom())) === -1);
+    check('หน้าฉากไม่มี error', errors.length === 0, errors.join(' | '));
+    await s.ctx.close();
   }
 
   await browser.close();

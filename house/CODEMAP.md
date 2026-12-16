@@ -149,7 +149,7 @@
 | `android/app/src/main/java/app/nino/AppInfo.kt` | หน้าโฮม NINO (H2c): ข้อมูลเครื่องและรายการแอปที่เปิดได้ (ใช้ร่วมกับหน้าตั้งค่าและร้านแอป) ไม่มีสิทธิ์พิเศษ | 71 | AppInfo, ownPackage, deviceJson, launchableJson, launch |
 | `android/app/src/main/java/app/nino/AppTrust.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 46 | AppTrust, certDer, archiveCertDer, isDebuggable, installedVersionCode |
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
-| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น | 249 | HomeActivity, elapsed, diag, scheduleRender, renderDiag, hideSystemBars, onWindowFocusChanged, onCreate, onResume, onDestroy |
+| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น | 256 | HomeActivity, elapsed, diag, scheduleRender, renderDiag, hideSystemBars, onWindowFocusChanged, onCreate, onResume, onDestroy |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/LocalAudio.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 185 | LocalAudio, readIndex, writeIndex, newId, add, list, lookup, withController, play, control, snapshot, state |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 566 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setKeepAlive, pickAudio, askNotifications, setImmersive … (+15) |
@@ -167,4 +167,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 131 ไฟล์ · 30164 บรรทัด
+รวม 131 ไฟล์ · 30171 บรรทัด

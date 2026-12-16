@@ -16,6 +16,7 @@
     --icon: 60px;
     --bar: 36px;
     --hero-h: 180px;
+    --wa: 0.96;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -28,26 +29,65 @@
     user-select: none;
   }
   /* เต็มจอ: หน้าโฮมไม่มีแถบสถานะและแถบนำทางของเครื่อง (ซ่อนจากฝั่ง Android) */
-  .stage { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y; }
-  .pages {
-    position: absolute; inset: 0;
-    display: flex;
-    overflow-x: auto; overflow-y: hidden;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .pages::-webkit-scrollbar { display: none; }
-  /* วอลเปเปอร์ 1 หน้า = ฉากหนึ่งภาพ ปัดซ้ายขวาเพื่อสลับ */
-  .wp {
-    flex: 0 0 100%;
-    height: 100%;
-    scroll-snap-align: start;
+  .stage {
+    position: fixed; inset: 0; overflow: hidden; touch-action: pan-y;
     background-color: var(--bg-low);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
   }
+  /* ฉาก 3 มิติ: ห้องสี่ผนัง หมุนด้วย CSS 3D แต่ละผนังมีประตูหนึ่งบาน */
+  .scene { position: absolute; inset: 0; z-index: 1; perspective: 1600px; perspective-origin: 50% 50%; }
+  .room { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.45s ease; }
+  .wall {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: linear-gradient(180deg,
+      rgba(12, 26, 51, var(--wa)) 0%, rgba(12, 26, 51, var(--wa)) 66%,
+      rgba(79, 209, 255, 0.45) 66%, rgba(79, 209, 255, 0.45) calc(66% + 2px),
+      rgba(6, 14, 30, var(--wa)) calc(66% + 2px), rgba(6, 14, 30, var(--wa)) 100%);
+    border: 1px solid rgba(79, 209, 255, 0.12);
+  }
+  .door {
+    position: absolute; left: 50%; bottom: 34%;
+    width: var(--dw, 80px); height: var(--dh, 130px);
+    transform: translateX(-50%);
+    overflow: hidden;
+    border: 2px solid var(--edge); border-bottom: 0; border-radius: 8px 8px 0 0;
+    background: #03091a;
+  }
+  .door.open { background: radial-gradient(ellipse at 50% 60%, #15436b, #03091a 70%); box-shadow: inset 0 0 26px rgba(79, 209, 255, 0.55); }
+  .door.locked { opacity: 0.55; }
+  /* แผ่นประตูที่เลื่อนขึ้นตาม % การโหลด: ตอนเริ่มปิดสนิท ตอนครบจะเลื่อนพ้นกรอบและถูกซ่อน */
+  .leaf {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(79, 209, 255, 0.12) 0 2px, transparent 2px 10px),
+      linear-gradient(180deg, #2a4d78, #13294a);
+  }
+  /* กำแพงพลังงานหน้าประตู: แสดงเมื่อโหลดครบแล้วแต่ยังไม่กดสวิตช์ */
+  .gate {
+    position: absolute; inset: 0; display: none;
+    background: repeating-linear-gradient(90deg, rgba(79, 209, 255, 0) 0 10px, rgba(79, 209, 255, 0.35) 10px 12px);
+    animation: gate-flow 1.4s linear infinite;
+  }
+  @keyframes gate-flow { from { background-position: 0 0; } to { background-position: 24px 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .room { transition: none; }
+    .gate { animation: none; }
+  }
+  .door-cap {
+    position: absolute; left: 50%; bottom: calc(34% + var(--dh, 130px) + 8px);
+    transform: translateX(-50%); white-space: nowrap;
+    font-size: 12px; color: var(--muted); text-shadow: 0 1px 4px #000;
+  }
+  .switch {
+    position: absolute; left: calc(50% + var(--dw, 80px) / 2 + 14px);
+    bottom: calc(34% + var(--dh, 130px) * 0.45);
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--edge); background: rgba(6, 11, 24, 0.8);
+    color: var(--ink); font: inherit; font-size: 11px; cursor: pointer;
+  }
+  .switch.on { background: rgba(79, 209, 255, 0.45); }
+  .switch[aria-disabled="true"] { opacity: 0.4; }
   .statusbar {
     position: absolute; top: 0; left: 0; right: 0; z-index: 5;
     height: var(--bar);
@@ -63,20 +103,18 @@
     border: 1px solid var(--edge); border-radius: 999px;
     padding: 4px 12px; font: inherit; font-size: 13px;
   }
-  .dots {
-    position: absolute; top: calc(var(--bar) + 4px); left: 0; right: 0; z-index: 4;
-    display: flex; justify-content: center; gap: 8px;
-    pointer-events: none;
-  }
-  .dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--muted); opacity: 0.4;
-  }
-  .dot[aria-current="true"] { opacity: 1; background: var(--accent); }
   .nino {
     position: absolute; z-index: 4;
     top: calc(var(--bar) + 26px); left: 16px;
   }
+  .exit-btn {
+    position: absolute; z-index: 6; right: 12px; top: calc(var(--bar) + 26px);
+    appearance: none; cursor: pointer;
+    background: rgba(6, 11, 24, 0.75); color: var(--ink);
+    border: 1px solid var(--edge); border-radius: 999px;
+    padding: 6px 12px; font: inherit; font-size: 13px;
+  }
+  .exit-btn[hidden] { display: none; }
   .tile {
     appearance: none; border: 0; background: none; color: inherit; font: inherit;
     display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -108,8 +146,7 @@
     pointer-events: none;
     filter: drop-shadow(0 0 10px rgba(79, 209, 255, 0.35));
   }
-  /* จอยสติ๊ก: วงกลมมุมล่างซ้าย เหนือแถบด่วน */
-  /* พื้นที่รับนิ้วของจอยสติ๊ก: ครึ่งซ้ายของจอ (วอลเปเปอร์ปัดได้จากครึ่งขวา) */
+  /* พื้นที่รับนิ้วของจอยสติ๊ก: ครึ่งซ้ายของจอ (การปัดหมุนห้องทำได้จากครึ่งขวา) */
   .joyzone {
     position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 50%;
     touch-action: none;
@@ -200,18 +237,19 @@
   @media (prefers-reduced-motion: no-preference) {
     .toast { transition: opacity 0.2s; }
   }
+  .stage.has-backdrop { --wa: 0.6; }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
-  <div class="pages" id="pages" aria-label="วอลเปเปอร์"></div>
+  <div class="scene" id="scene"><div class="room" id="room"></div></div>
   <div class="joyzone" id="joyzone" aria-hidden="true"></div>
   <div class="statusbar" aria-hidden="false">
     <span id="clock">--:--</span>
     <button type="button" class="drawer-btn" id="drawer-open" aria-controls="drawer">แอป ▴</button>
   </div>
-  <div class="dots" id="dots" aria-hidden="true"></div>
   <nav class="nino" id="nino-slot" aria-label="ไอคอนหลัก"></nav>
+  <button type="button" class="exit-btn" id="exit-btn" hidden>ออกจากห้อง</button>
   <img class="hero" id="hero" alt="" draggable="false" src="./sprite/d4.webp">
   <div class="actbtns" role="group" aria-label="ท่าตัวละคร">
     <button type="button" class="act" id="btn-sit" aria-pressed="false">นั่ง</button>
@@ -231,14 +269,17 @@
   'use strict';
 
   // ค่าที่ผู้ใช้ตั้งไว้ในแอปตั้งค่า (ใช้ localStorage ของ origin เดียวกัน)
-  var KEY_WP = 'nino.home.wallpaper';
-  var KEY_PAGE = 'nino.home.page';
-  var KEY_COLS = 'nino.home.columns';
   var KEY_ICON = 'nino.home.iconSize';
+  var KEY_COLS = 'nino.home.columns';
   var KEY_CUSTOM = 'nino.home.wallpaperCustom';
-  var CUSTOM_WP = 4;
-  var WALLPAPERS = ['./wp/w0.webp', './wp/w1.webp', './wp/w2.webp', './wp/w3.webp'];
+  var KEY_FACE = 'nino.home.face';
   var ICON_PX = { s: 52, m: 60, l: 72 };
+
+  // ฉาก: ห้องสี่ผนัง ผนังละหนึ่งประตู
+  var FACES = 4;
+  var PERSP = 1600;      // ต้องตรงกับ perspective ใน CSS ของ .scene
+  var FLOOR = 0.66;      // เส้นพื้นอยู่ที่ 66% จากบนของผนัง
+  var ENTER_R = 46;      // รัศมีบนจอที่ถือว่าเดินถึงประตูแล้ว
 
   // ความเร็วจอยสติ๊กเป็นพิกเซลต่อวินาที และระยะขอบบนของพื้นที่เดิน
   var SPEED = 150;
@@ -246,6 +287,12 @@
   // ทิศ 8 ทิศ (k = มุม/45 องศาทวนเข็ม เริ่มที่ตะวันออก) ชี้ไปที่ภาพนิ่งจากชุดที่ผู้ใช้วาด
   // ลำดับภาพ d0..d7: หลัง, หลัง-ขวา, ข้างขวา, หน้า-ขวา, หน้า, หน้า-ซ้าย, ข้างซ้าย, หลัง-ซ้าย
   var POSE_FOR_K = [2, 1, 0, 7, 6, 5, 4, 3];
+
+  // ไฟล์ของฉากที่ต้องโหลดให้ครบก่อนเปิดประตู (ตัวเลขบนประตูคือ % ของไฟล์ที่โหลดได้จริง)
+  var SCENE_ASSETS = ['./sit/sit-front.webp'];
+  for (var sd = 0; sd < 8; sd++) {
+    SCENE_ASSETS.push('./sprite/d' + sd + '.webp', './walk/walk-d' + sd + '.webp', './run/run-d' + sd + '.webp');
+  }
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
   var DRAWER_SYSTEM = [
@@ -260,9 +307,9 @@
   ];
 
   var stageEl = document.getElementById('stage');
-  var pagesEl = document.getElementById('pages');
-  var dotsEl = document.getElementById('dots');
+  var roomEl = document.getElementById('room');
   var heroEl = document.getElementById('hero');
+  var exitBtn = document.getElementById('exit-btn');
   var isMoving = false;
   var actMode = null;   // null | 'sit' | 'run' (ปุ่มท่าตัวละคร)
   var actKick = false;  // บังคับให้เปลี่ยนภาพตอนสลับท่า
@@ -275,12 +322,23 @@
   var toastTimer = 0;
   var installed = [];
 
+  // สถานะฉาก: ผนังที่หันอยู่ ประตูแต่ละบาน และห้องที่เข้าอยู่ (-1 = ยังไม่เข้า)
+  var face = 0;
+  var doors = [];
+  var doorEls = [];
+  var activeRoom = -1;
+  var nearWarned = false;
+  var sceneTotal = SCENE_ASSETS.length, sceneDone = 0, sceneOk = 0;
+  var pct = 0, sceneLoaded = false, sceneFailed = false, sceneNextLog = 25;
+
   // สถานะตัวละคร: ตำแหน่งบนจอ (พิกเซล) ทิศที่หันอยู่ และอินพุตจากจอยสติ๊ก
   var pos = { x: 0, y: 0 };
   var facing = 4;
   var inX = 0, inY = 0, inMag = 0;
   var padDown = false;
   var raf = 0, last = 0;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -302,9 +360,6 @@
 
   function readStore(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function writeStore(key, value) {
-    try { localStorage.setItem(key, String(value)); } catch (e) { /* ไม่มีที่เก็บ: ใช้ได้เฉพาะรอบนี้ */ }
   }
   // หน้าที่เปิดค้างไว้ใช้ sessionStorage (อยู่ตลอดรอบการใช้งาน ไม่ถาวร)
   function readSession(key) {
@@ -362,66 +417,190 @@
     return b;
   }
 
-  // ---------- วอลเปเปอร์แบบปัดได้ ----------
-  function pageCount() { return pagesEl.children.length; }
-  function pageIndex() {
-    var w = pagesEl.clientWidth || 1;
-    return Math.round(pagesEl.scrollLeft / w);
-  }
-  function updateDots() {
-    var idx = pageIndex();
-    Array.prototype.forEach.call(dotsEl.children, function (d, i) {
-      d.setAttribute('aria-current', i === idx ? 'true' : 'false');
-    });
-  }
-  function jumpToPage(i) {
-    var n = pageCount();
-    var target = ((i % n) + n) % n;
-    pagesEl.scrollLeft = target * (pagesEl.clientWidth || 1);
-    updateDots();
-    return target;
-  }
-
-  // รูปของฉันจากแอปตั้งค่า (data URL ที่ย่อไว้แล้ว) เป็นหน้าที่ 5 เมื่อมีรูปเท่านั้น
+  // ---------- ฉาก 3 มิติ: ห้องสี่ผนัง ประตู และสวิตช์ ----------
+  // รูปพื้นหลังที่ผู้ใช้ตั้งเอง (data URL ที่ย่อไว้แล้ว) ใช้เป็นฉากหลังของห้อง
   function readCustom() {
     try {
       var v = localStorage.getItem(KEY_CUSTOM);
       return v && v.indexOf('data:image/') === 0 ? v : null;
     } catch (e) { return null; }
   }
-  // ลายเซ็นของชุดวอลเปเปอร์ที่สร้างไว้ ใช้ตรวจว่าต้องสร้างหน้าใหม่หรือไม่
-  function wallpaperSig() {
-    return (readCustom() ? 'c' : '-') + '|' + readStore(KEY_WP);
-  }
-  var builtSig = null;
-
-  function buildPages() {
-    builtSig = wallpaperSig();
-    pagesEl.textContent = '';
-    dotsEl.textContent = '';
-    var pages = WALLPAPERS.slice();
+  function applyBackdrop() {
     var custom = readCustom();
-    if (custom) pages.push(custom);
-    pages.forEach(function (src, i) {
-      var p = document.createElement('div');
-      p.className = 'wp';
-      p.style.backgroundImage = 'url("' + src + '")';
-      p.setAttribute('aria-label', 'วอลเปเปอร์ ' + (i + 1));
-      pagesEl.appendChild(p);
-      var d = document.createElement('span');
-      d.className = 'dot';
-      dotsEl.appendChild(d);
-    });
-    var saved = parseInt(readSession(KEY_PAGE), 10);
-    if (!(saved >= 0 && saved < pages.length)) {
-      saved = readInt(KEY_WP, [0, 1, 2, 3, CUSTOM_WP], 0);
-      if (saved >= pages.length) saved = 0;
-    }
-    pagesEl.scrollLeft = saved * (pagesEl.clientWidth || 1);
-    updateDots();
+    stageEl.style.backgroundImage = custom ? 'url("' + custom + '")' : '';
+    stageEl.classList.toggle('has-backdrop', !!custom);
   }
 
-  // ---------- ตัวละคร จอยสติ๊ก และการวาปข้ามขอบ ----------
+  // ขนาดประตูคำนวณจากขนาดจอ: ค่าในผนัง (ก่อนขยายตามมุมมอง)
+  function layoutRoom() {
+    var W = stageEl.clientWidth || 360, H = stageEl.clientHeight || 640;
+    var root = document.documentElement.style;
+    root.setProperty('--half', (W / 2) + 'px');
+    root.setProperty('--dw', clamp(W * 0.22, 60, 104) + 'px');
+    root.setProperty('--dh', clamp(H * 0.2, 110, 170) + 'px');
+  }
+
+  function buildRoom() {
+    for (var k = 0; k < FACES; k++) {
+      var wall = document.createElement('section');
+      wall.className = 'wall';
+      wall.setAttribute('aria-label', 'ผนังที่ ' + (k + 1));
+      wall.style.transform = 'rotateY(' + (k * 90) + 'deg) translateZ(var(--half))';
+
+      var cap = document.createElement('span');
+      cap.className = 'door-cap';
+      var door = document.createElement('div');
+      door.className = 'door';
+      var gate = document.createElement('div');
+      gate.className = 'gate';
+      var leaf = document.createElement('div');
+      leaf.className = 'leaf';
+      door.appendChild(gate);
+      door.appendChild(leaf);
+      var sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'switch';
+      sw.setAttribute('aria-label', 'สวิตช์ประตู ' + (k + 1));
+      sw.textContent = 'เปิด';
+      (function (idx) { sw.addEventListener('click', function () { pressSwitch(idx); }); })(k);
+
+      wall.appendChild(cap);
+      wall.appendChild(door);
+      wall.appendChild(sw);
+      roomEl.appendChild(wall);
+      doorEls.push({ cap: cap, door: door, leaf: leaf, gate: gate, sw: sw });
+      doors.push({ open: false });
+    }
+  }
+
+  // หมุนห้องให้ผนังที่ face หันเข้าหาผู้ใช้ (ไม่มีแอนิเมชันตอนเริ่มหรือรีเฟรช)
+  function placeRoom(animate) {
+    if (!animate) roomEl.style.transition = 'none';
+    roomEl.style.transform = 'rotateY(' + (-face * 90) + 'deg)';
+    if (!animate) {
+      void roomEl.offsetWidth;
+      roomEl.style.transition = '';
+    }
+  }
+  function turn(dir) {
+    face = (face + dir + FACES) % FACES;
+    writeSession(KEY_FACE, face);
+    placeRoom(true);
+  }
+
+  function capText(k) {
+    var d = doors[k];
+    var n = k + 1;
+    if (sceneFailed) return 'ประตู ' + n + ' · โหลดไม่ครบ';
+    if (!sceneLoaded) return 'ประตู ' + n + ' · โหลด ' + pct + '%';
+    if (activeRoom === k) return 'ประตู ' + n + ' · อยู่ในห้อง';
+    if (activeRoom >= 0) return 'ประตู ' + n + ' · ปิดแล้ว';
+    return 'ประตู ' + n + (d.open ? ' · เปิดแล้ว' : ' · กดสวิตช์เพื่อเปิด');
+  }
+
+  function renderDoors() {
+    for (var k = 0; k < FACES; k++) {
+      var el = doorEls[k], d = doors[k];
+      var lockedOut = activeRoom >= 0 && activeRoom !== k;
+      // แผ่นประตูเลื่อนขึ้นตาม % การโหลด และถูกซ่อนเมื่อโหลดครบ
+      el.leaf.style.display = sceneLoaded ? 'none' : '';
+      el.leaf.style.transform = 'translateY(' + (-pct) + '%)';
+      // กำแพงพลังงานหน้าประตูอยู่จนกว่าจะกดสวิตช์ (หลังโหลดครบเท่านั้น)
+      el.gate.style.display = (sceneLoaded && !d.open) ? 'block' : 'none';
+      el.door.classList.toggle('open', d.open);
+      el.door.classList.toggle('locked', lockedOut);
+      el.sw.classList.toggle('on', d.open);
+      el.sw.setAttribute('aria-pressed', String(d.open));
+      el.sw.setAttribute('aria-disabled', String(lockedOut));
+      el.cap.textContent = capText(k);
+    }
+    exitBtn.hidden = activeRoom < 0;
+  }
+
+  // สวิตช์: เปิดหรือปิดประตูตรงผนังที่หันอยู่ ได้เมื่อโหลดครบ และไม่ได้อยู่ในห้องอื่น
+  function pressSwitch(k) {
+    if (activeRoom >= 0) {
+      if (activeRoom !== k) toast('อยู่ในห้องแล้ว ประตูอื่นปิดอยู่');
+      return;
+    }
+    if (sceneFailed) { toast('โหลดไม่ครบ ประตูยังเปิดไม่ได้'); return; }
+    if (!sceneLoaded) { toast('กำลังโหลด ' + pct + '% ยังเปิดประตูไม่ได้'); return; }
+    doors[k].open = !doors[k].open;
+    renderDoors();
+    toast('ประตู ' + (k + 1) + (doors[k].open ? ' เปิดแล้ว' : ' ปิดแล้ว'));
+  }
+
+  // ตำแหน่งบนจอของพื้นที่หน้าประตูที่หันอยู่ (คำนวณจากมุมมอง 3 มิติ)
+  function doorPoint() {
+    var W = stageEl.clientWidth, H = stageEl.clientHeight;
+    var S = PERSP / (PERSP - W / 2);
+    return { x: W / 2, y: H / 2 + H * (FLOOR - 0.5) * S };
+  }
+
+  function enterRoom(k) {
+    activeRoom = k;
+    for (var i = 0; i < FACES; i++) if (i !== k) doors[i].open = false;
+    renderDoors();
+    toast('เข้าห้องที่ ' + (k + 1) + ' แล้ว');
+  }
+  function leaveRoom() {
+    if (activeRoom < 0) return;
+    doors[activeRoom].open = false;
+    activeRoom = -1;
+    renderDoors();
+    toast('ออกจากห้องแล้ว');
+  }
+
+  // เดินถึงประตูของผนังที่หันอยู่: ถ้าเปิดแล้วก็เข้าห้อง ถ้ายังปิดจะเตือนครั้งเดียว
+  function checkDoor() {
+    if (activeRoom >= 0) return;
+    var pt = doorPoint();
+    var near = Math.hypot(pos.x - pt.x, pos.y - pt.y) <= ENTER_R;
+    if (!near) { nearWarned = false; return; }
+    if (doors[face].open && sceneLoaded) { enterRoom(face); return; }
+    if (!nearWarned) {
+      nearWarned = true;
+      toast(sceneLoaded ? 'ประตูยังปิดอยู่ กดสวิตช์ก่อน' : 'ประตูยังไม่พร้อม กำลังโหลด ' + pct + '%');
+    }
+  }
+
+  // ---------- โหลดไฟล์ของฉากจริง และรายงาน % ลง LOG ----------
+  function sceneLog(msg) {
+    try {
+      var b = window.NinoHome;
+      if (b && typeof b.sceneLog === 'function') b.sceneLog(msg);
+    } catch (e) { /* ไม่มีสะพาน: ข้าม */ }
+  }
+  function startSceneLoad() {
+    SCENE_ASSETS.forEach(function (src) {
+      var im = new Image();
+      im.onload = function () { sceneStep(true); };
+      im.onerror = function () { sceneStep(false); };
+      im.src = src;
+    });
+  }
+  function sceneStep(ok) {
+    sceneDone += 1;
+    if (ok) sceneOk += 1;
+    pct = Math.round(sceneOk * 100 / sceneTotal);
+    if (!sceneFailed && pct >= sceneNextLog && sceneDone < sceneTotal) {
+      sceneLog('ฉากโหลด ' + pct + '%');
+      sceneNextLog = Math.min(100, sceneNextLog + 25);
+    }
+    if (sceneDone === sceneTotal) {
+      if (sceneOk === sceneTotal) {
+        sceneLoaded = true;
+        pct = 100;
+        sceneLog('ฉากโหลดครบ 100%');
+      } else {
+        sceneFailed = true;
+        sceneLog('ฉากโหลดไม่ครบ ขาด ' + (sceneTotal - sceneOk) + ' ไฟล์');
+      }
+    }
+    renderDoors();
+  }
+
+  // ---------- ตัวละคร จอยสติ๊ก ----------
   function heroH() {
     var h = Math.round(stageEl.clientHeight * 0.24);
     return Math.max(150, Math.min(230, h));
@@ -478,13 +657,18 @@
     var half = heroH() * 0.3;
     var nx = pos.x + inX * SPEED * dt;
     var ny = pos.y + inY * SPEED * dt;
-    // ชนขอบซ้ายหรือขวา: ปัดไปวอลเปเปอร์ถัดไป/ก่อนหน้า แล้ววาปตัวละครไปอีกฝั่ง
-    if (nx > W) { jumpToPage(pageIndex() + 1); nx = half; }
-    else if (nx < 0) { jumpToPage(pageIndex() - 1); nx = W - half; }
+    // ชนขอบซ้ายหรือขวา: หมุนห้องไปผนังถัดไป แล้ววาปตัวละครไปอีกฝั่ง (ถ้าอยู่ในห้องจะไม่หมุน)
+    if (activeRoom < 0) {
+      if (nx > W) { turn(1); nx = half; }
+      else if (nx < 0) { turn(-1); nx = W - half; }
+    } else {
+      nx = clamp(nx, half, W - half);
+    }
     var top = 60, bottom = H - 150;
     pos.x = nx;
     pos.y = Math.max(top, Math.min(bottom, ny));
     placeHero();
+    checkDoor();
   }
 
   function tick(t) {
@@ -552,13 +736,6 @@
     var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
     document.getElementById('clock').textContent = hh + ':' + mm;
   }
-
-  var saveTimer = 0;
-  pagesEl.addEventListener('scroll', function () {
-    updateDots();
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { writeSession(KEY_PAGE, pageIndex()); }, 150);
-  }, { passive: true });
 
   var joyzoneEl = document.getElementById('joyzone');
   var joyHideTimer = 0;
@@ -631,10 +808,11 @@
     dockEl.classList.toggle('open', open);
     dockPull.setAttribute('aria-expanded', String(open));
   }
+  var NO_GESTURE = '#joyzone, #dock, #nino-slot, .drawer-btn, .act, .switch, #exit-btn';
   dockPull.addEventListener('click', function () { setDock(!dockEl.classList.contains('open')); });
   var dockStartY = null;
   stageEl.addEventListener('pointerdown', function (e) {
-    dockStartY = e.clientY < stageEl.clientHeight * 0.12 && !(e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn, .act')) ? e.clientY : null;
+    dockStartY = e.clientY < stageEl.clientHeight * 0.12 && !(e.target.closest && e.target.closest(NO_GESTURE)) ? e.clientY : null;
   });
   stageEl.addEventListener('pointerup', function (e) {
     if (dockStartY !== null && e.clientY - dockStartY > 70) setDock(true);
@@ -649,20 +827,36 @@
   // ปัดขึ้นจากครึ่งล่างของจอ (ไม่นับการเริ่มจากจอยสติ๊กหรือแถบด่วน) เพื่อเปิดลิ้นชัก
   var swipeStartY = null;
   stageEl.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('#joyzone, #dock, #nino-slot, .drawer-btn, .act')) { swipeStartY = null; return; }
+    if (e.target.closest && e.target.closest(NO_GESTURE)) { swipeStartY = null; return; }
     swipeStartY = e.clientY;
   });
   stageEl.addEventListener('pointerup', function (e) {
     if (swipeStartY !== null && swipeStartY - e.clientY > 90 && swipeStartY > stageEl.clientHeight * 0.5) openDrawer();
     swipeStartY = null;
   });
+  // ปัดซ้ายขวาบนครึ่งขวาของจอเพื่อหมุนห้องไปผนังถัดไป (ไม่ทำในห้อง)
+  var turnStart = null;
+  stageEl.addEventListener('pointerdown', function (e) {
+    var onRight = e.clientX > stageEl.clientWidth / 2;
+    turnStart = (onRight && activeRoom < 0 && !(e.target.closest && e.target.closest(NO_GESTURE)))
+      ? { x: e.clientX, y: e.clientY } : null;
+  });
+  stageEl.addEventListener('pointerup', function (e) {
+    if (turnStart && Math.abs(e.clientX - turnStart.x) > 70 && Math.abs(e.clientY - turnStart.y) < 50) {
+      turn(e.clientX < turnStart.x ? 1 : -1);
+    }
+    turnStart = null;
+  });
+  stageEl.addEventListener('pointercancel', function () { turnStart = null; dockStartY = null; swipeStartY = null; });
   document.getElementById('drawer-open').addEventListener('click', openDrawer);
   document.getElementById('drawer-close').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  exitBtn.addEventListener('click', leaveRoom);
 
   window.addEventListener('resize', function () {
+    layoutRoom();
+    placeRoom(false);
     placeHero();
-    jumpToPage(pageIndex());
   });
   window.addEventListener('pageshow', function () { clock(); });
   setInterval(clock, 30000);
@@ -670,11 +864,19 @@
 
   function start() {
     loadInstalled();
-    buildPages();
+    layoutRoom();
+    buildRoom();
+    applyBackdrop();
     renderHome();
+    var saved = parseInt(readSession(KEY_FACE), 10);
+    face = saved >= 0 && saved < FACES ? saved : 0;
+    placeRoom(false);
+    renderDoors();
     pos.x = (stageEl.clientWidth || 360) / 2;
-    pos.y = (stageEl.clientHeight || 640) * 0.55;
+    // เริ่มยืนบนพื้นหน้าประตูที่หันอยู่ (ไม่ทับประตูและข้อความบนประตู)
+    pos.y = Math.min(doorPoint().y + 70, (stageEl.clientHeight || 640) - 170);
     placeHero();
+    startSceneLoad();
   }
 
   window.ninoHomeGrid = {
@@ -684,14 +886,10 @@
     refresh: function () {
       loadInstalled();
       renderDrawer();
-      // วอลเปเปอร์ที่เปลี่ยนในแอปตั้งค่ามีผลทันทีเมื่อกลับมาหน้าโฮม
-      if (wallpaperSig() !== builtSig) {
-        try { sessionStorage.removeItem(KEY_PAGE); } catch (e) { /* ไม่มีที่เก็บ */ }
-        buildPages();
-      }
+      applyBackdrop();
     },
-    pageCount: function () { return pageCount(); },
-    currentPage: function () { return pageIndex(); },
+    faceCount: function () { return FACES; },
+    currentFace: function () { return face; },
     layout: function () { return { cols: cols(), icon: readIcon() }; },
     heroFacing: function () { return facing; },
     heroPos: function () { return { x: pos.x, y: pos.y }; },
@@ -704,6 +902,15 @@
       startLoop();
     },
     stopJoystick: padRelease,
+    sceneProgress: function () { return pct; },
+    sceneReady: function () { return sceneLoaded; },
+    sceneFailed: function () { return sceneFailed; },
+    doorOpen: function (k) { return doors[k].open; },
+    doorShowsGate: function (k) { return doorEls[k].gate.style.display === 'block'; },
+    doorLeafHidden: function (k) { return doorEls[k].leaf.style.display === 'none'; },
+    pressSwitch: pressSwitch,
+    insideRoom: function () { return activeRoom; },
+    doorPoint: doorPoint,
     openDrawer: openDrawer,
     closeDrawer: closeDrawer,
     drawerOpen: function () { return drawerEl.classList.contains('open'); }
