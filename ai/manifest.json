@@ -151,8 +151,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45366,
-   "sha": "30f4e7e0d0d45d12"
+   "bytes": 45369,
+   "sha": "99c123585f07e895"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3534,
-   "sha": "8aa9187e8681bae5"
+   "bytes": 3584,
+   "sha": "edde50d76775268a"
   },
   {
    "path": "house/test.js",
@@ -286,8 +286,8 @@
   },
   {
    "path": "js/claude-api.js",
-   "bytes": 5726,
-   "sha": "953735c6ba4267b0"
+   "bytes": 5749,
+   "sha": "7a583505279eefcc"
   },
   {
    "path": "js/code-fast.js",
@@ -301,8 +301,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 6709,
-   "sha": "711702c85e0dac6c"
+   "bytes": 8843,
+   "sha": "1b0db62f74d9c52a"
   },
   {
    "path": "js/connector.js",
@@ -371,8 +371,8 @@
   },
   {
    "path": "js/gemini-proxy.js",
-   "bytes": 14611,
-   "sha": "bd812510d2459200"
+   "bytes": 14590,
+   "sha": "3ad6b0adb2431d50"
   },
   {
    "path": "js/godview.js",
@@ -516,8 +516,8 @@
   },
   {
    "path": "js/native-bridge.js",
-   "bytes": 4068,
-   "sha": "1545ff00f34c9e0b"
+   "bytes": 4148,
+   "sha": "c2300534af7d4048"
   },
   {
    "path": "js/native-catalog.js",
