@@ -477,6 +477,7 @@
   // หมุนห้องให้ผนังที่ face หันเข้าหาผู้ใช้ (ไม่มีแอนิเมชันตอนเริ่มหรือรีเฟรช)
   function placeRoom(animate) {
     if (!animate) roomEl.style.transition = 'none';
+    else roomEl.style.transition = '';
     roomEl.style.transform = 'rotateY(' + (-face * 90) + 'deg)';
     if (!animate) {
       void roomEl.offsetWidth;
@@ -836,19 +837,45 @@
     swipeStartY = null;
   });
   // ปัดซ้ายขวาบนครึ่งขวาของจอเพื่อหมุนห้องไปผนังถัดไป (ไม่ทำในห้อง)
+  // ระหว่างปัดห้องหมุนตามนิ้วแบบ 3 มิติ ปล่อยนิ้วแล้วเด้งเข้าผนังถัดไปหรือกลับที่เดิม
   var turnStart = null;
+  var turnDragging = false;
+  function turnDrag(dx) {
+    var W = stageEl.clientWidth || 1;
+    var deg = Math.max(-80, Math.min(80, (dx / W) * 180));
+    roomEl.style.transition = 'none';
+    roomEl.style.transform = 'rotateY(' + (-face * 90 + deg) + 'deg)';
+  }
   stageEl.addEventListener('pointerdown', function (e) {
     var onRight = e.clientX > stageEl.clientWidth / 2;
     turnStart = (onRight && activeRoom < 0 && !(e.target.closest && e.target.closest(NO_GESTURE)))
       ? { x: e.clientX, y: e.clientY } : null;
+    turnDragging = false;
+  });
+  stageEl.addEventListener('pointermove', function (e) {
+    if (!turnStart) return;
+    var dx = e.clientX - turnStart.x;
+    if (Math.abs(dx) < 8 || Math.abs(e.clientY - turnStart.y) > 50) return;
+    turnDragging = true;
+    turnDrag(dx);
   });
   stageEl.addEventListener('pointerup', function (e) {
-    if (turnStart && Math.abs(e.clientX - turnStart.x) > 70 && Math.abs(e.clientY - turnStart.y) < 50) {
+    if (turnStart && turnDragging) {
+      var dx = e.clientX - turnStart.x;
+      var flatEnough = Math.abs(e.clientY - turnStart.y) < 50;
+      void roomEl.offsetWidth; // ให้ตำแหน่งที่ลากถูกวาดก่อน แล้วค่อยเด้งต่อจากตรงนั้น
+      if (flatEnough && Math.abs(dx) > 70) turn(dx < 0 ? 1 : -1);
+      else placeRoom(true);
+    } else if (turnStart && Math.abs(e.clientX - turnStart.x) > 70 && Math.abs(e.clientY - turnStart.y) < 50) {
       turn(e.clientX < turnStart.x ? 1 : -1);
     }
     turnStart = null;
+    turnDragging = false;
   });
-  stageEl.addEventListener('pointercancel', function () { turnStart = null; dockStartY = null; swipeStartY = null; });
+  stageEl.addEventListener('pointercancel', function () {
+    if (turnDragging) { turnDragging = false; placeRoom(true); }
+    turnStart = null; dockStartY = null; swipeStartY = null;
+  });
   document.getElementById('drawer-open').addEventListener('click', openDrawer);
   document.getElementById('drawer-close').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });

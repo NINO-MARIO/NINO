@@ -51,6 +51,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "หน้าโฮม NINO (H2a-H2b): ตาราง 4 คอลัมน์ สไลด์หลายหน้า วอลเปเปอร์ แตะ NINO เรียกสะพาน, ไม่มีคำขอออกนอก, console error = 0 (browser)" node tools/test/home-grid.test.js
   step "หน้าโฮม NINO (H2c-H2d): หน้าตั้งค่า ร้านแอป การจัดตาราง refresh แอปที่ติดตั้ง (browser)" node tools/test/home-apps.test.js
   step "หน้าโฮม NINO (P-A1): ปุ่มนั่งและปุ่มวิ่ง กดซ้ำลุก/หยุด ขยับจอยยกเลิกท่านั่ง ไม่มี error" node tools/test/home-actions.test.js
+  step "หน้าโฮม NINO (เฟส 2): ปัดหมุนฉาก 3 มิติตามนิ้ว เด้งเข้าผนังถัดไปหรือกลับ ไม่มี error (browser)" node tools/test/home-turn-drag.test.js
   step "Flux-Sim S1: ทะเบียน manifest (ตัวตรวจ 23 กรณีผิด 100%), ปุ่มจาก manifest, แอปใหม่โดยไม่แก้เชลล์" node tools/test/sim-s1.test.js
   step "Flux-OS S2: เปิด-กลับ 10/10, สถานะคงอยู่หลังสลับ, จำกัด 3 แอป, ปิดแอปไม่มีเฟรมค้าง, หยุดทันที (node)" node tools/test/sim-s2.test.js
   step "Flux-OS S3: บัสระหว่างแอป relay ผ่านเชลล์ ปฏิเสธที่ไม่ประกาศ 100%, ล็อกครบไม่มีเนื้อหา (node)" node tools/test/sim-s3.test.js
