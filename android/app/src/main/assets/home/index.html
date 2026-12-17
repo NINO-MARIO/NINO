@@ -248,16 +248,30 @@
   .stage .scene { transition: opacity 0.6s ease; }
   .stage.inside .scene { opacity: 0; }
   .enemies { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-  .enemy {
-    position: absolute; left: 0; top: 0;
-    height: var(--eh, 120px); width: auto;
-    transform: translate(-50%, -50%) scale(0.05);
-    opacity: 0;
-    transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.4s ease;
+  .enemy { position: absolute; left: 0; top: 0; height: var(--eh, 120px); width: auto; will-change: transform; }
+  /* ปุ่มต่อสู้ (แสดงเฉพาะตอนอยู่ในห้อง) */
+  .cbtns { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 7; display: none; gap: 12px; }
+  .stage.inside .cbtns { display: flex; }
+  .cbtn {
+    min-width: 76px; height: 64px; padding: 6px 10px; border-radius: 16px;
+    border: 1px solid rgba(79, 209, 255, 0.55); background: rgba(6, 11, 24, 0.7);
+    color: #e6f7ff; font: 600 13px/1 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   }
-  .enemy.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  .cbtn[aria-pressed="true"] { background: rgba(79, 209, 255, 0.35); }
+  .cbtn:disabled { opacity: 0.4; }
+  .cbtn.fire { border-color: rgba(255, 92, 140, 0.8); }
+  .cbtn svg { width: 26px; height: 26px; }
+  .hud { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); white-space: nowrap; z-index: 7; display: none; color: #e6f7ff; font: 600 14px/1.4 system-ui, sans-serif; text-shadow: 0 0 6px rgba(0,0,0,0.8); pointer-events: none; }
+  .stage.inside .hud { display: block; }
+  .stage.inside .actbtns { display: none; }
+  .bunker { position: absolute; left: 50%; bottom: 120px; width: 170px; height: 70px; transform: translateX(-50%); z-index: 1; display: none; border-radius: 10px 10px 4px 4px; background: linear-gradient(#2a3446, #121a2a); border-top: 3px solid rgba(79, 209, 255, 0.7); box-shadow: 0 0 14px rgba(79, 209, 255, 0.25); pointer-events: none; }
+  .stage.inside .bunker { display: block; }
+  #btn-restart { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 8; display: none; min-width: 140px; height: 48px; }
+  .stage.over #btn-restart { display: block; }
+  .stage.flash .hud { color: #ff8fb0; }
+  .hero.muzzle { filter: drop-shadow(0 0 16px rgba(255, 92, 140, 0.95)) drop-shadow(0 0 10px rgba(79, 209, 255, 0.35)); }
   @media (prefers-reduced-motion: reduce) {
-    .enemy, .stage .scene, .interior { transition: none; }
+    .stage .scene, .interior { transition: none; }
   }
 </style>
 </head>
@@ -274,6 +288,17 @@
   <nav class="nino" id="nino-slot" aria-label="ไอคอนหลัก"></nav>
   <button type="button" class="exit-btn" id="exit-btn" hidden>ออกจากห้อง</button>
   <img class="hero" id="hero" alt="" draggable="false" src="./sprite/d4.webp">
+  <div class="bunker" aria-hidden="true"></div>
+  <div class="hud" id="hud" aria-live="polite"></div>
+  <div class="cbtns" role="group" aria-label="การต่อสู้">
+    <button type="button" class="cbtn" id="btn-hand" aria-pressed="false" aria-label="ถือปืนหรือวางปืน">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M7 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V12m0-2.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L4 15.5a1.5 1.5 0 0 1 2.2-2L7 14.5"/></svg>
+      <span id="hand-label">ถือปืน</span>
+    </button>
+    <button type="button" class="cbtn fire" id="btn-fire" disabled>ยิง</button>
+    <button type="button" class="cbtn" id="btn-cover" aria-pressed="false">หลบ</button>
+  </div>
+  <button type="button" class="cbtn" id="btn-restart">เริ่มใหม่</button>
   <div class="actbtns" role="group" aria-label="ท่าตัวละคร">
     <button type="button" class="act" id="btn-sit" aria-pressed="false">นั่ง</button>
     <button type="button" class="act" id="btn-run" aria-pressed="false">วิ่ง</button>
@@ -563,48 +588,200 @@
   }
 
   // เอฟเฟกต์เข้าประตู: ห้องเลื่อนเข้าหาจอตามแนวลึก และตัวละครจางหาย (ปิดเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว)
+  var heroBackTimer = 0;
   function enterFx(k, on) {
     if (reducedMotion()) return;
     roomEl.style.transition = 'transform 0.6s ease';
     roomEl.style.transform = 'rotateY(' + (-k * 90) + 'deg) translateZ(' + (on ? ENTER_Z : 0) + 'px)';
     heroEl.classList.toggle('entering', on);
+    // ตัวละครจางหายตอนพุ่งเข้าประตู แล้วกลับมาแสดงในห้อง
+    clearTimeout(heroBackTimer);
+    if (on) heroBackTimer = setTimeout(function () { heroEl.classList.remove('entering'); }, 900);
   }
 
-  // ศัตรูชุดแรกโผล่จากกลางจอทีละตัว ขนาดโตจากเล็กไปเต็ม (ยังยิงไม่ได้ในเฟสนี้)
+  // ---------- การต่อสู้ในห้อง ----------
+  // ศัตรูโผล่จากกลางจอ วิ่งเข้าหาตัวละครใน ENEMY_TIME วินาที ยิงโดนได้เมื่อเล็งใกล้ตัว
+  // ถึงตัวแล้ว: ถ้าหลบอยู่หลังบังเกอร์จะถูกกัน ไม่งั้นเสียชีวิต 1 ดวง ครบ 0 ดวงแพ้
   var ENEMY_SRC = ['./room/enemy-a.webp', './room/enemy-b.webp'];
+  var LANES = [[-95, 30], [0, -40], [95, 50]];
+  var ENEMY_TIME = 8;      // วินาทีที่ศัตรูวิ่งจากกลางจอถึงตัวละคร
   var WAVE_SIZE = 3;
-  var WAVE_GAP = 900;     // มิลลิวินาทีระหว่างตัว
-  var WAVE_DELAY = 600;   // รอให้ฉากเลื่อนเข้าก่อน
+  var WAVE_EVERY = 7;      // วินาทีระหว่างลูกคลื่น
+  var MAX_ALIVE = 6;
+  var HIT_W = 120;         // ระยะแนวนอน (พิกเซล) ที่ยิงโดนจากตัวละคร
+  var COVER_W = 130;       // ระยะแนวนอนจากกลางบังเกอร์ที่หลบได้
+  var HP_MAX = 3;
+  var IDLE_MS = 250, SHOOT_MS = 180, COVER_MS = 120;
+  var hudEl = document.getElementById('hud');
+  var handBtn = document.getElementById('btn-hand');
+  var handLabel = document.getElementById('hand-label');
+  var fireBtn = document.getElementById('btn-fire');
+  var coverBtn = document.getElementById('btn-cover');
+  var restartBtn = document.getElementById('btn-restart');
   var enemyEl = document.getElementById('enemies');
-  var waveTimers = [];
+  var combat = null;       // สถานะรอบต่อสู้ของห้องที่เข้าอยู่ (null = ไม่อยู่ในห้อง)
+  var combatRaf = 0, combatLast = 0;
 
-  function clearWave() {
-    waveTimers.forEach(function (t) { clearTimeout(t); });
-    waveTimers = [];
-    enemyEl.textContent = '';
+  handBtn.addEventListener('click', toggleHand);
+  fireBtn.addEventListener('click', fire);
+  coverBtn.addEventListener('click', toggleCover);
+  restartBtn.addEventListener('click', restartCombat);
+
+  function combatNow() { return performance.now(); }
+  function coverActive() {
+    return !!(combat && combat.covered && Math.abs(pos.x - stageEl.clientWidth / 2) <= COVER_W);
   }
-  function spawnEnemy(i) {
-    var im = new Image();
-    im.className = 'enemy';
-    im.alt = '';
-    im.draggable = false;
-    im.src = ENEMY_SRC[i % ENEMY_SRC.length];
-    im.style.setProperty('--eh', Math.round(stageEl.clientHeight * 0.2) + 'px');
-    var W = stageEl.clientWidth, H = stageEl.clientHeight;
-    // สามตำแหน่งกระจายจากกลางจอ ไม่ซ้อนกัน
-    var dx = [-95, 0, 95][i % 3], dy = [30, -40, 50][i % 3];
-    im.style.left = Math.round(W / 2 + dx) + 'px';
-    im.style.top = Math.round(H / 2 + dy) + 'px';
-    enemyEl.appendChild(im);
-    requestAnimationFrame(function () { im.classList.add('on'); });
+  function renderCombat() {
+    if (!combat) return;
+    var over = combat.hp <= 0;
+    stageEl.classList.toggle('over', over);
+    handBtn.setAttribute('aria-pressed', String(combat.armed));
+    handLabel.textContent = combat.armed ? 'วางปืน' : 'ถือปืน';
+    fireBtn.disabled = over || !combat.armed || combat.covered;
+    coverBtn.setAttribute('aria-pressed', String(combat.covered));
+    coverBtn.disabled = over;
+    handBtn.disabled = over;
+    hudEl.textContent = '❤ ' + Math.max(0, combat.hp) + ' / ' + HP_MAX + '   ·   ฆ่าแล้ว ' + combat.kills
+      + (combat.covered && !coverActive() ? '   ·   ไปยืนตรงบังเกอร์ก่อน' : '');
   }
-  function startWave() {
-    clearWave();
+  function spawnWave() {
     for (var i = 0; i < WAVE_SIZE; i++) {
-      (function (n) {
-        waveTimers.push(setTimeout(function () { spawnEnemy(n); }, WAVE_DELAY + n * WAVE_GAP));
-      })(i);
+      var im = new Image();
+      im.className = 'enemy';
+      im.alt = '';
+      im.draggable = false;
+      im.src = ENEMY_SRC[(combat.wave + i) % ENEMY_SRC.length];
+      im.style.setProperty('--eh', Math.round(stageEl.clientHeight * 0.2) + 'px');
+      enemyEl.appendChild(im);
+      combat.enemies.push({ el: im, d: 0, lane: i % LANES.length });
     }
+    combat.wave += 1;
+  }
+  function placeEnemy(e) {
+    var W = stageEl.clientWidth, H = stageEl.clientHeight;
+    var s = 0.05 + 0.95 * e.d;
+    var lane = LANES[e.lane];
+    var x = W / 2 + lane[0] * s;
+    var y = H / 2 + lane[1] * (0.5 + e.d) + e.d * H * 0.12;
+    e.el.style.left = Math.round(x) + 'px';
+    e.el.style.top = Math.round(y) + 'px';
+    e.el.style.opacity = String(Math.min(1, 0.3 + e.d * 2));
+    e.el.style.transform = 'translate(-50%, -50%) scale(' + s.toFixed(3) + ')';
+  }
+  function removeEnemy(e) {
+    if (e.el.parentNode) e.el.parentNode.removeChild(e.el);
+  }
+  function combatSrc(now) {
+    if (combat.covered) {
+      var cIdx = Math.min(2, Math.floor(combat.coverT / COVER_MS));
+      return './combat/cover-' + cIdx + '.webp';
+    }
+    // ท่ายิงใช้ภาพท่ารอพร้อมยิงที่หันหน้าเข้าหาศัตรู (คลิปยิงเดิมหันหลังให้จอ จึงยังไม่ใช้)
+    if (combat.armed || now < combat.shootUntil) return './combat/idle-' + (Math.floor(now / IDLE_MS) % 3) + '.webp';
+    return null;
+  }
+  function applyCombatPose(now) {
+    var src = combatSrc(now);
+    if (!src) src = './sprite/d4.webp';
+    if (heroEl.getAttribute('src') !== src) heroEl.src = src;
+    heroEl.dataset.pose = 'combat';
+  }
+  function damage(n) {
+    combat.hp -= n;
+    stageEl.classList.add('flash');
+    setTimeout(function () { stageEl.classList.remove('flash'); }, 240);
+    if (combat.hp <= 0) {
+      combat.hp = 0;
+      combat.enemies.forEach(removeEnemy);
+      combat.enemies = [];
+      toast('ตัวละครพ่ายแพ้ กดเริ่มใหม่');
+    }
+  }
+  function combatTick(t) {
+    if (!combat) { combatRaf = 0; return; }
+    var dt = combatLast ? Math.min(0.05, (t - combatLast) / 1000) : 0;
+    combatLast = t;
+    var now = combatNow();
+    if (combat.hp > 0) {
+      combat.nextWave -= dt;
+      if (combat.nextWave <= 0) {
+        if (combat.enemies.length + WAVE_SIZE <= MAX_ALIVE) spawnWave();
+        combat.nextWave = WAVE_EVERY;
+      }
+      var blocked = coverActive();
+      combat.enemies = combat.enemies.filter(function (e) {
+        e.d += dt / ENEMY_TIME;
+        if (e.d >= 1) {
+          removeEnemy(e);
+          if (blocked) toast('บังเกอร์กันไว้ได้');
+          else damage(1);
+          return false;
+        }
+        placeEnemy(e);
+        return true;
+      });
+      if (combat.covered) combat.coverT = Math.min(COVER_MS * 3, combat.coverT + dt * 1000);
+      else combat.coverT = 0;
+    }
+    applyCombatPose(now);
+    renderCombat();
+    combatRaf = requestAnimationFrame(combatTick);
+  }
+  function startCombat() {
+    stopCombat();
+    combat = { hp: HP_MAX, kills: 0, armed: false, covered: false, coverT: 0,
+      shootStart: 0, shootUntil: 0, enemies: [], wave: 0, nextWave: 0.6 };
+    combatLast = 0;
+    combatRaf = requestAnimationFrame(combatTick);
+    renderCombat();
+  }
+  function stopCombat() {
+    if (combatRaf) cancelAnimationFrame(combatRaf);
+    combatRaf = 0;
+    if (combat) combat.enemies.forEach(removeEnemy);
+    combat = null;
+    enemyEl.textContent = '';
+    stageEl.classList.remove('over', 'flash');
+  }
+  function toggleHand() {
+    if (!combat || combat.hp <= 0) return;
+    combat.armed = !combat.armed;
+    if (!combat.armed) combat.shootUntil = 0;
+    renderCombat();
+  }
+  function toggleCover() {
+    if (!combat || combat.hp <= 0) return;
+    combat.covered = !combat.covered;
+    if (combat.covered) combat.coverT = 0;
+    if (combat.covered && !coverActive()) toast('ไปยืนตรงบังเกอร์ก่อนจึงจะหลบได้');
+    renderCombat();
+  }
+  function fire() {
+    if (!combat || combat.hp <= 0 || !combat.armed || combat.covered) return;
+    var now = combatNow();
+    if (now < combat.shootUntil) return;
+    combat.shootStart = now;
+    combat.shootUntil = now + SHOOT_MS * 4;
+    heroEl.classList.add('muzzle');
+    setTimeout(function () { heroEl.classList.remove('muzzle'); }, SHOOT_MS * 2);
+    var best = null;
+    combat.enemies.forEach(function (e) {
+      var x = stageEl.clientWidth / 2 + LANES[e.lane][0] * (0.05 + 0.95 * e.d);
+      if (Math.abs(x - pos.x) <= HIT_W && (!best || e.d > best.d)) best = e;
+    });
+    if (best) {
+      removeEnemy(best);
+      combat.enemies = combat.enemies.filter(function (e) { return e !== best; });
+      combat.kills += 1;
+      toast('โดนแล้ว');
+    } else {
+      toast('พลาด');
+    }
+    renderCombat();
+  }
+  function restartCombat() {
+    if (!combat) return;
+    startCombat();
   }
 
   function enterRoom(k) {
@@ -612,7 +789,7 @@
     for (var i = 0; i < FACES; i++) if (i !== k) doors[i].open = false;
     enterFx(k, true);
     stageEl.classList.add('inside');
-    startWave();
+    startCombat();
     renderDoors();
     toast('เข้าห้องที่ ' + (k + 1) + ' แล้ว');
   }
@@ -623,7 +800,7 @@
     activeRoom = -1;
     enterFx(k, false);
     stageEl.classList.remove('inside');
-    clearWave();
+    stopCombat();
     renderDoors();
     toast('ออกจากห้องแล้ว');
   }
@@ -648,7 +825,9 @@
       if (b && typeof b.sceneLog === 'function') b.sceneLog(msg);
     } catch (e) { /* ไม่มีสะพาน: ข้าม */ }
   }
-  ['./room/interior.webp'].concat(ENEMY_SRC).forEach(function (src) { new Image().src = src; });
+  ['./room/interior.webp', './combat/idle-0.webp', './combat/idle-1.webp', './combat/idle-2.webp',
+    './combat/cover-0.webp', './combat/cover-1.webp', './combat/cover-2.webp'].concat(ENEMY_SRC)
+    .forEach(function (src) { new Image().src = src; });
   function startSceneLoad() {
     SCENE_ASSETS.forEach(function (src) {
       var im = new Image();
@@ -690,6 +869,7 @@
     heroEl.style.setProperty('--hero-h', heroH() + 'px');
     heroEl.style.left = Math.round(pos.x) + 'px';
     heroEl.style.top = Math.round(pos.y) + 'px';
+    if (combat) { applyCombatPose(combatNow()); return; }
     // ปุ่มวิ่งใช้คลิปวิ่ง (run/run-dN.webp) กับที่ ตอนจอยเดินใช้คลิปเดิน ตอนหยุดใช้ภาพนิ่ง
     // เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
     var wantRun = actMode === 'run' && !reducedMotion();
@@ -1015,6 +1195,9 @@
     pressSwitch: pressSwitch,
     insideRoom: function () { return activeRoom; },
     doorPoint: doorPoint,
+    combatState: function () { return combat ? { hp: combat.hp, kills: combat.kills, armed: combat.armed, covered: combat.covered, enemies: combat.enemies.length, over: combat.hp <= 0 } : null; },
+    heroX: function () { return pos.x; },
+    setHeroX: function (x) { pos.x = x; placeHero(); },
     openDrawer: openDrawer,
     closeDrawer: closeDrawer,
     drawerOpen: function () { return drawerEl.classList.contains('open'); }

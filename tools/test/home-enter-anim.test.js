@@ -47,6 +47,9 @@ function loadPlaywright() {
   await sleep(700);
   const heroOpacity = await page.$eval('#hero', el => getComputedStyle(el).opacity);
   ok(heroOpacity === '0', 'หลังเอฟเฟกต์ ตัวละครจางจนมองไม่เห็น (opacity = ' + heroOpacity + ')');
+  await sleep(1000);
+  const heroBack = await page.$eval('#hero', el => getComputedStyle(el).opacity);
+  ok(heroBack === '1', 'ตัวละครกลับมาแสดงในห้อง (opacity = ' + heroBack + ')');
 
   await page.getByRole('button', { name: 'ออกจากห้อง' }).click();
   await sleep(700);
