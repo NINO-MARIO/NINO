@@ -72,7 +72,7 @@
   }
   @keyframes gate-flow { from { background-position: 0 0; } to { background-position: 24px 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .room { transition: none; }
+    .room, .hero { transition: none; }
     .gate { animation: none; }
   }
   .door-cap {
@@ -143,10 +143,13 @@
     position: absolute; z-index: 3;
     left: 0; top: 0;
     height: var(--hero-h); width: auto;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(var(--hero-s, 1));
+    transition: opacity 0.5s ease, transform 0.5s ease;
     pointer-events: none;
     filter: drop-shadow(0 0 10px rgba(79, 209, 255, 0.35));
   }
+  /* ตอนเดินเข้าประตู: ตัวละครเล็กลงและจางหาย ระหว่างที่ห้องพุ่งเข้าหาจอ */
+  .hero.entering { opacity: 0; --hero-s: 0.55; }
   /* พื้นที่รับนิ้วของจอยสติ๊ก: ครึ่งซ้ายของจอ (การปัดหมุนห้องทำได้จากครึ่งขวา) */
   .joyzone {
     position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 50%;
@@ -281,6 +284,7 @@
   var PERSP = 1600;      // ต้องตรงกับ perspective ใน CSS ของ .scene
   var FLOOR = 0.66;      // เส้นพื้นอยู่ที่ 66% จากบนของผนัง
   var ENTER_R = 46;      // รัศมีบนจอที่ถือว่าเดินถึงประตูแล้ว
+  var ENTER_Z = 700;     // ระยะที่ห้องเลื่อนเข้าหาจอตอนเดินเข้าประตู (พิกเซลตามแนวลึก)
 
   // ความเร็วจอยสติ๊กเป็นพิกเซลต่อวินาที และระยะขอบบนของพื้นที่เดิน
   var SPEED = 150;
@@ -539,16 +543,27 @@
     return { x: W / 2, y: H / 2 + H * (FLOOR - 0.5) * S };
   }
 
+  // เอฟเฟกต์เข้าประตู: ห้องเลื่อนเข้าหาจอตามแนวลึก และตัวละครจางหาย (ปิดเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว)
+  function enterFx(k, on) {
+    if (reducedMotion()) return;
+    roomEl.style.transition = 'transform 0.6s ease';
+    roomEl.style.transform = 'rotateY(' + (-k * 90) + 'deg) translateZ(' + (on ? ENTER_Z : 0) + 'px)';
+    heroEl.classList.toggle('entering', on);
+  }
+
   function enterRoom(k) {
     activeRoom = k;
     for (var i = 0; i < FACES; i++) if (i !== k) doors[i].open = false;
+    enterFx(k, true);
     renderDoors();
     toast('เข้าห้องที่ ' + (k + 1) + ' แล้ว');
   }
   function leaveRoom() {
     if (activeRoom < 0) return;
-    doors[activeRoom].open = false;
+    var k = activeRoom;
+    doors[k].open = false;
     activeRoom = -1;
+    enterFx(k, false);
     renderDoors();
     toast('ออกจากห้องแล้ว');
   }
