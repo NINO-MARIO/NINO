@@ -137,6 +137,8 @@ c2.ninoSys._hook();
     const c = load('js/delegate.js', {
       session: { files: files || {} }, getCfg: () => cfg, AbortController,
       compatProfile: x => ({ label: '9arm', base: 'https://gw.example/v1', key: x.ninearmApiKey, models: ['qwen-x'] }),
+      // เลียนแบบ keyedFetch ของ config.js เมื่อค่าไม่ใช่ตัวแทนตู้นิรภัย (ทางเดิม)
+      keyedFetch: (url, opts, value, how) => { const h = Object.assign({}, opts.headers || {}); if (how.bearer) h.Authorization = 'Bearer ' + value; return c.fetch(url, Object.assign({}, opts, { headers: h })); },
       dispatchTool: async () => ({ ok: true, result: 'passthrough' }), buildSystemPrompt: () => 'BASE',
       fetch: async (url, opt) => { calls.push({ url, opt, body: JSON.parse(opt.body) }); return reply || { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '<think>hmm</think>ผลลัพธ์' }, finish_reason: 'stop' }], usage: { completion_tokens: 7 } }) }; }
     });

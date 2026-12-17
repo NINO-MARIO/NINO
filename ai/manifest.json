@@ -152,7 +152,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 45369,
-   "sha": "99c123585f07e895"
+   "sha": "e8596fd5f0afbe6d"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -186,8 +186,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3584,
-   "sha": "edde50d76775268a"
+   "bytes": 3544,
+   "sha": "8baef22bfd8c2afa"
   },
   {
    "path": "house/test.js",
@@ -301,8 +301,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 8843,
-   "sha": "1b0db62f74d9c52a"
+   "bytes": 8905,
+   "sha": "22efabfa73fe76e3"
   },
   {
    "path": "js/connector.js",
@@ -346,8 +346,8 @@
   },
   {
    "path": "js/delegate.js",
-   "bytes": 8466,
-   "sha": "0b872ee393e1e665"
+   "bytes": 8482,
+   "sha": "ec87dddfc688e6f6"
   },
   {
    "path": "js/drawer-orbit.js",
@@ -451,8 +451,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 57956,
-   "sha": "238179245f2d35d2"
+   "bytes": 58497,
+   "sha": "40ea170c2ddfb29b"
   },
   {
    "path": "js/llm-roster-ui.js",
