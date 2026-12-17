@@ -73,12 +73,12 @@
     var maxTok = Math.min(16000, Math.max(256, Number(a.max_tokens) || 4096));
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, TIMEOUT), res;
     try {
-      res = await fetch(pf.base + '/chat/completions', {
+      res = await keyedFetch(pf.base + '/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pf.key },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: model, temperature: 0.2, max_tokens: maxTok, stream: false, messages: [{ role: 'system', content: SYS }, { role: 'user', content: b.prompt }] }),
         signal: ctl.signal
-      });
+      }, pf.key, { vault: 'ninearm_key', bearer: true });
     } catch (e) {
       clearTimeout(timer);
       return bad(e && e.name === 'AbortError' ? pf.label + ': หมดเวลา ' + (TIMEOUT / 1000) + ' วินาที' : pf.label + ': ต่อเครือข่ายไม่ได้ (' + String(e && e.message || e).slice(0, 100) + ')');

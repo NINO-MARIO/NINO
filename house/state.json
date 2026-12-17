@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T20:21:30.331Z",
+  "generatedAt": "2026-12-17T00:34:38.329Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/security-vault-claude-gp ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/security-vault-ninearm ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "feat/security-vault-claude-gp",
+    "branch": "feat/security-vault-ninearm",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "6538fed",
-      "fullSha": "6538fedc5bb37a00a1c834b1bbf6c4189799942a",
-      "date": "2026-12-16T19:56:08+00:00",
-      "subject": "feat(security): CSP ในหน้าเข้าแอป และคีย์ Gemini ไปตู้นิรภัย (bridge 8) (#140)"
+      "sha": "2979c34",
+      "fullSha": "2979c345d98c3857ea06bfea8d0470d1c7a00372",
+      "date": "2026-12-16T20:39:49+00:00",
+      "subject": "feat(security): ย้ายรหัส Claude proxy และ Gemini proxy ไปตู้นิรภัยเนทีฟ (bridge 9) (#141)"
     },
     "recent": [
+      {
+        "sha": "2979c34",
+        "date": "2026-12-16T20:39:49+00:00",
+        "subject": "feat(security): ย้ายรหัส Claude proxy และ Gemini proxy ไปตู้นิรภัยเนทีฟ (bridge 9) (#141)"
+      },
       {
         "sha": "6538fed",
         "date": "2026-12-16T19:56:08+00:00",
@@ -44,18 +49,13 @@
         "sha": "78a672b",
         "date": "2026-12-16T07:35:19+00:00",
         "subject": "feat(home): ฉากห้อง 3 มิติ ประตูสี่บาน และประตูเป็นหลอดโหลด (H6) (#137)"
-      },
-      {
-        "sha": "ece3fd9",
-        "date": "2026-12-16T03:02:52+00:00",
-        "subject": "fix(home): แก้เด้งออกตอนกลับหน้าโฮม, LOG แสดง % และพับเอง, จับเวลาเข้าแอป (#136)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 140,
-      "mergedPrs": 137
+      "pullRefs": 141,
+      "mergedPrs": 138
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "6538fed",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49890555410",
-        "createdAt": "2026-12-16T19:56:12Z"
+        "headSha": "2979c34",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49899586013",
+        "createdAt": "2026-12-16T20:39:52Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "6538fed",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49890555424",
-        "createdAt": "2026-12-16T19:56:12Z"
+        "headSha": "2979c34",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49899585980",
+        "createdAt": "2026-12-16T20:39:52Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "6538fed",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49890555483",
-        "createdAt": "2026-12-16T19:56:12Z"
+        "headSha": "2979c34",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49899586037",
+        "createdAt": "2026-12-16T20:39:52Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 381944,
+    "tokens": 360094,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-16T20:20:59.601Z",
+    "at": "2026-12-17T00:34:37.962Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

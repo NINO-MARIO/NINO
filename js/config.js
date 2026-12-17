@@ -31,6 +31,7 @@ const VAULT_FIELDS = [
     { field: 'apiKey', vault: 'gemini_key', min: 8 },
     { field: 'claudeProxyToken', vault: 'claude_proxy_token', min: 8 },
     { field: 'gpToken', vault: 'gp_token', min: 9 },
+    { field: 'ninearmApiKey', vault: 'ninearm_key', min: 8 },
 ];
 function setCfg(c) {
     const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;

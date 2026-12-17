@@ -235,14 +235,27 @@ async function testModel(apiKey, model) {
     return last.invalid || last.quota || last.key ? last : { ok: false };
 }
 
+// คีย์ 9arm อยู่ในตู้นิรภัยชื่อ ninearm_key (Bearer) เมื่อค่าเป็นตัวแทน
+const NINEARM_KEY = { vault: 'ninearm_key', bearer: true };
+async function _ninearmFetch(url, options, timeoutMs, value) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT);
+    try {
+        return await keyedFetch(url, { ...options, signal: controller.signal }, value, NINEARM_KEY);
+    }
+    finally {
+        clearTimeout(timeoutId);
+    }
+}
+
 async function testNinearm(cfg) {
     const pf = compatProfile(cfg);
     if (!pf.key)
         return { ok: false, error: 'ยังไม่ได้ใส่ API Key' };
     try {
-        const res = await _fetchWithTimeout(`${pf.base}/chat/completions`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pf.key }, body: JSON.stringify({ model: pf.models[0], messages: [{ role: 'user', content: 'hi' }], max_tokens: 1 })
-        }, TEST_TIMEOUT);
+        const res = await _ninearmFetch(`${pf.base}/chat/completions`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: pf.models[0], messages: [{ role: 'user', content: 'hi' }], max_tokens: 1 })
+        }, TEST_TIMEOUT, pf.key);
         if (!res.ok) {
             const ed = await res.json().catch(() => ({}));
             return { ok: false, error: (ed.error && (ed.error.message || ed.error)) || ('HTTP ' + res.status) };
@@ -270,9 +283,9 @@ async function compatOnce(pf, model, o) {
         }
         try {
             setStatus('busy', `${pf.label} (${model})`);
-            res = await fetch(`${pf.base}/chat/completions`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + pf.key }, body: JSON.stringify(body), signal: controller.signal
-            });
+            res = await keyedFetch(`${pf.base}/chat/completions`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal
+            }, pf.key, NINEARM_KEY);
         }
         catch (e) {
             if (e.name === 'AbortError' && !(o.signal && o.signal.aborted))
