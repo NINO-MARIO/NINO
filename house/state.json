@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T06:13:19.130Z",
+  "generatedAt": "2026-12-17T06:36:17.972Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,17 @@
     "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "37b65c3",
-      "fullSha": "37b65c3b074c858ece26c9203ab5c9388121be24",
-      "date": "2026-12-17T06:04:14+00:00",
-      "subject": "feat(home): เอฟเฟกต์เดินเข้าประตู (เฟส 3 ย่อย) (#144)"
+      "sha": "917ce3e",
+      "fullSha": "917ce3e102f5aa467d5e4716441a8f72438c88f1",
+      "date": "2026-12-17T06:29:59+00:00",
+      "subject": "feat(home): ภายในห้องและศัตรูชุดแรก (เฟส 3) (#145)"
     },
     "recent": [
+      {
+        "sha": "917ce3e",
+        "date": "2026-12-17T06:29:59+00:00",
+        "subject": "feat(home): ภายในห้องและศัตรูชุดแรก (เฟส 3) (#145)"
+      },
       {
         "sha": "37b65c3",
         "date": "2026-12-17T06:04:14+00:00",
@@ -44,18 +49,13 @@
         "sha": "2979c34",
         "date": "2026-12-16T20:39:49+00:00",
         "subject": "feat(security): ย้ายรหัส Claude proxy และ Gemini proxy ไปตู้นิรภัยเนทีฟ (bridge 9) (#141)"
-      },
-      {
-        "sha": "6538fed",
-        "date": "2026-12-16T19:56:08+00:00",
-        "subject": "feat(security): CSP ในหน้าเข้าแอป และคีย์ Gemini ไปตู้นิรภัย (bridge 8) (#140)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 144,
-      "mergedPrs": 141
+      "pullRefs": 145,
+      "mergedPrs": 142
     }
   },
   "gh": {
@@ -71,27 +71,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "37b65c3",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49988790487",
-        "createdAt": "2026-12-17T06:04:17Z"
+        "headSha": "917ce3e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49992473840",
+        "createdAt": "2026-12-17T06:30:02Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "37b65c3",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49988790452",
-        "createdAt": "2026-12-17T06:04:17Z"
+        "headSha": "917ce3e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49992473796",
+        "createdAt": "2026-12-17T06:30:02Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "37b65c3",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49988790473",
-        "createdAt": "2026-12-17T06:04:17Z"
+        "headSha": "917ce3e",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49992473725",
+        "createdAt": "2026-12-17T06:30:02Z"
       }
     ]
   },
@@ -100,9 +100,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 292540,
+    "tokens": 342423,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-17T06:13:18.229Z",
+    "at": "2026-12-17T06:36:17.460Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

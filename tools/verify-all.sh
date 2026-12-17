@@ -54,6 +54,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "หน้าโฮม NINO (เฟส 2): ปัดหมุนฉาก 3 มิติตามนิ้ว เด้งเข้าผนังถัดไปหรือกลับ ไม่มี error (browser)" node tools/test/home-turn-drag.test.js
   step "หน้าโฮม NINO (เฟส 3): เดินเข้าประตูแล้วฉากเลื่อนเข้า ตัวละครจาง ออกแล้วกลับ ไม่มี error (browser)" node tools/test/home-enter-anim.test.js
   step "หน้าโฮม NINO (เฟส 3 ภายในห้อง): ภาพภายในห้อง ศัตรู 3 ตัวโผล่จากกลางจอ แล้วเก็บเมื่อออก ไม่มี error (browser)" node tools/test/home-room-scene.test.js
+  step "หน้าโฮม NINO (เฟส 4 การต่อสู้): ถือปืน ยิงโดนศัตรู หลบหลังบังเกอร์ หัวใจลด แพ้และเริ่มใหม่ ไม่มี error (browser)" node tools/test/home-combat.test.js
   step "Flux-Sim S1: ทะเบียน manifest (ตัวตรวจ 23 กรณีผิด 100%), ปุ่มจาก manifest, แอปใหม่โดยไม่แก้เชลล์" node tools/test/sim-s1.test.js
   step "Flux-OS S2: เปิด-กลับ 10/10, สถานะคงอยู่หลังสลับ, จำกัด 3 แอป, ปิดแอปไม่มีเฟรมค้าง, หยุดทันที (node)" node tools/test/sim-s2.test.js
   step "Flux-OS S3: บัสระหว่างแอป relay ผ่านเชลล์ ปฏิเสธที่ไม่ประกาศ 100%, ล็อกครบไม่มีเนื้อหา (node)" node tools/test/sim-s3.test.js

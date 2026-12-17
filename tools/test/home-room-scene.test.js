@@ -1,6 +1,6 @@
 /* หน้าโฮม NINO (เฟส 3 ภายในห้อง): ภาพภายในห้อง และศัตรูโผล่จากกลางจอ
    - เข้าห้อง: ฉากผนังจางออก ภาพภายในห้องปรากฏ
-   - ศัตรู 3 ตัวทยอยโผล่จากกลางจอ ขนาดโตเต็มตัว
+   - ศัตรู 3 ตัวโผล่จากกลางจอและโตขึ้นเรื่อย ๆ ขณะวิ่งเข้าหา
    - ออกจากห้อง: ภาพภายในห้องหาย ศัตรูถูกเก็บ
    - ไม่มี error ในคอนโซล
    รัน: node tools/test/home-room-scene.test.js */
@@ -45,12 +45,12 @@ function loadPlaywright() {
   const sceneOp = await page.$eval('#scene', el => getComputedStyle(el).opacity);
   ok(sceneOp === '0', 'ผนังฉากจางออกหลังเข้าห้อง (opacity = ' + sceneOp + ')');
 
-  await sleep(3000);
-  const enemies = await page.$$eval('#enemies .enemy', els => els.map(el => ({ on: el.classList.contains('on'), t: getComputedStyle(el).transform })));
-  ok(enemies.length === 3, 'ศัตรูทยอยโผล่ครบ 3 ตัว (ได้ ' + enemies.length + ')');
-  ok(enemies.every(e => e.on), 'ศัตรูทุกตัวอยู่ในสถานะโผล่แล้ว');
-  const scales = enemies.map(e => { const m = /matrix\(([^,]+)/.exec(e.t); return m ? parseFloat(m[1]) : 0; });
-  ok(scales.every(v => v > 0.95), 'ศัตรูโตเต็มขนาด (scale = ' + scales.map(v => v.toFixed(2)).join(', ') + ')');
+  await sleep(2000);
+  const first = await page.$$eval('#enemies .enemy', els => els.map(el => { const m = /matrix\(([^,]+)/.exec(getComputedStyle(el).transform); return m ? parseFloat(m[1]) : 0; }));
+  ok(first.length === 3, 'ศัตรูโผล่จากกลางจอครบ 3 ตัว (ได้ ' + first.length + ')');
+  await sleep(1000);
+  const later = await page.$$eval('#enemies .enemy', els => els.map(el => { const m = /matrix\(([^,]+)/.exec(getComputedStyle(el).transform); return m ? parseFloat(m[1]) : 0; }));
+  ok(later.length === 3 && later.every((v, i) => v > first[i] && v < 1), 'ศัตรูโตขึ้นเรื่อย ๆ ขณะวิ่งเข้าหาตัวละคร (scale ' + first.map(v => v.toFixed(2)).join(',') + ' -> ' + later.map(v => v.toFixed(2)).join(',') + ')');
 
   await page.getByRole('button', { name: 'ออกจากห้อง' }).click();
   await sleep(800);
