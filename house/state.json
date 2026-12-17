@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T06:36:17.972Z",
+  "generatedAt": "2026-12-17T12:52:38.576Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,6 +8,12 @@
   },
   "alerts": [
     {
+      "id": "unpushed",
+      "sev": "med",
+      "title": "สาขา docs/lessons-workflow ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
+    },
+    {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 3 วัน",
@@ -15,16 +21,26 @@
     }
   ],
   "git": {
-    "branch": "main",
-    "upstream": "origin/main",
-    "ahead": 0,
+    "branch": "docs/lessons-workflow",
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "917ce3e",
-      "fullSha": "917ce3e102f5aa467d5e4716441a8f72438c88f1",
-      "date": "2026-12-17T06:29:59+00:00",
-      "subject": "feat(home): ภายในห้องและศัตรูชุดแรก (เฟส 3) (#145)"
+      "sha": "9bf38b2",
+      "fullSha": "9bf38b2f319bbb4f1803df2af446126a37be73ec",
+      "date": "2026-12-17T07:30:42+00:00",
+      "subject": "fix(home): ซ่อมรูและขอบดำของสไปร์ตัวละครและศัตรู (#147)"
     },
     "recent": [
+      {
+        "sha": "9bf38b2",
+        "date": "2026-12-17T07:30:42+00:00",
+        "subject": "fix(home): ซ่อมรูและขอบดำของสไปร์ตัวละครและศัตรู (#147)"
+      },
+      {
+        "sha": "12a6ff8",
+        "date": "2026-12-17T06:53:28+00:00",
+        "subject": "feat(home): การต่อสู้ในห้อง (เฟส 4) (#146)"
+      },
       {
         "sha": "917ce3e",
         "date": "2026-12-17T06:29:59+00:00",
@@ -39,23 +55,13 @@
         "sha": "05ad59e",
         "date": "2026-12-17T01:52:20+00:00",
         "subject": "feat(home): ปัดหมุนฉาก 3 มิติตามนิ้ว (เฟส 2) (#143)"
-      },
-      {
-        "sha": "c27d42e",
-        "date": "2026-12-17T01:07:57+00:00",
-        "subject": "feat(security): ย้ายคีย์ 9arm ไปตู้นิรภัยเนทีฟ (Bearer, ninearm_key) (#142)"
-      },
-      {
-        "sha": "2979c34",
-        "date": "2026-12-16T20:39:49+00:00",
-        "subject": "feat(security): ย้ายรหัส Claude proxy และ Gemini proxy ไปตู้นิรภัยเนทีฟ (bridge 9) (#141)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
-      "pullRefs": 145,
-      "mergedPrs": 142
+      "branchOnRemote": false,
+      "pullRefs": 147,
+      "mergedPrs": 144
     }
   },
   "gh": {
@@ -71,27 +77,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "917ce3e",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49992473840",
-        "createdAt": "2026-12-17T06:30:02Z"
+        "headSha": "9bf38b2",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50001356433",
+        "createdAt": "2026-12-17T07:30:45Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "917ce3e",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49992473796",
-        "createdAt": "2026-12-17T06:30:02Z"
+        "headSha": "9bf38b2",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50001356243",
+        "createdAt": "2026-12-17T07:30:45Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "917ce3e",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/49992473725",
-        "createdAt": "2026-12-17T06:30:02Z"
+        "headSha": "9bf38b2",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50001356222",
+        "createdAt": "2026-12-17T07:30:45Z"
       }
     ]
   },
@@ -100,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 342423,
+    "tokens": 239041,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-17T06:36:17.460Z",
+    "at": "2026-12-17T12:52:38.312Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
