@@ -242,11 +242,30 @@
     .toast { transition: opacity 0.2s; }
   }
   .stage.has-backdrop { --wa: 0.6; }
+  /* ภายในห้อง: ฉากผนังจางออก แล้วเห็นภาพภายในห้องและศัตรูที่โผล่จากกลางจอ */
+  .interior { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+  .stage.inside .interior { opacity: 1; }
+  .stage .scene { transition: opacity 0.6s ease; }
+  .stage.inside .scene { opacity: 0; }
+  .enemies { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .enemy {
+    position: absolute; left: 0; top: 0;
+    height: var(--eh, 120px); width: auto;
+    transform: translate(-50%, -50%) scale(0.05);
+    opacity: 0;
+    transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.4s ease;
+  }
+  .enemy.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .enemy, .stage .scene, .interior { transition: none; }
+  }
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
+  <img class="interior" id="interior" alt="" draggable="false" src="./room/interior.webp">
   <div class="scene" id="scene"><div class="room" id="room"></div></div>
+  <div class="enemies" id="enemies" aria-hidden="true"></div>
   <div class="joyzone" id="joyzone" aria-hidden="true"></div>
   <div class="statusbar" aria-hidden="false">
     <span id="clock">--:--</span>
@@ -551,10 +570,49 @@
     heroEl.classList.toggle('entering', on);
   }
 
+  // ศัตรูชุดแรกโผล่จากกลางจอทีละตัว ขนาดโตจากเล็กไปเต็ม (ยังยิงไม่ได้ในเฟสนี้)
+  var ENEMY_SRC = ['./room/enemy-a.webp', './room/enemy-b.webp'];
+  var WAVE_SIZE = 3;
+  var WAVE_GAP = 900;     // มิลลิวินาทีระหว่างตัว
+  var WAVE_DELAY = 600;   // รอให้ฉากเลื่อนเข้าก่อน
+  var enemyEl = document.getElementById('enemies');
+  var waveTimers = [];
+
+  function clearWave() {
+    waveTimers.forEach(function (t) { clearTimeout(t); });
+    waveTimers = [];
+    enemyEl.textContent = '';
+  }
+  function spawnEnemy(i) {
+    var im = new Image();
+    im.className = 'enemy';
+    im.alt = '';
+    im.draggable = false;
+    im.src = ENEMY_SRC[i % ENEMY_SRC.length];
+    im.style.setProperty('--eh', Math.round(stageEl.clientHeight * 0.2) + 'px');
+    var W = stageEl.clientWidth, H = stageEl.clientHeight;
+    // สามตำแหน่งกระจายจากกลางจอ ไม่ซ้อนกัน
+    var dx = [-95, 0, 95][i % 3], dy = [30, -40, 50][i % 3];
+    im.style.left = Math.round(W / 2 + dx) + 'px';
+    im.style.top = Math.round(H / 2 + dy) + 'px';
+    enemyEl.appendChild(im);
+    requestAnimationFrame(function () { im.classList.add('on'); });
+  }
+  function startWave() {
+    clearWave();
+    for (var i = 0; i < WAVE_SIZE; i++) {
+      (function (n) {
+        waveTimers.push(setTimeout(function () { spawnEnemy(n); }, WAVE_DELAY + n * WAVE_GAP));
+      })(i);
+    }
+  }
+
   function enterRoom(k) {
     activeRoom = k;
     for (var i = 0; i < FACES; i++) if (i !== k) doors[i].open = false;
     enterFx(k, true);
+    stageEl.classList.add('inside');
+    startWave();
     renderDoors();
     toast('เข้าห้องที่ ' + (k + 1) + ' แล้ว');
   }
@@ -564,6 +622,8 @@
     doors[k].open = false;
     activeRoom = -1;
     enterFx(k, false);
+    stageEl.classList.remove('inside');
+    clearWave();
     renderDoors();
     toast('ออกจากห้องแล้ว');
   }
@@ -588,6 +648,7 @@
       if (b && typeof b.sceneLog === 'function') b.sceneLog(msg);
     } catch (e) { /* ไม่มีสะพาน: ข้าม */ }
   }
+  ['./room/interior.webp'].concat(ENEMY_SRC).forEach(function (src) { new Image().src = src; });
   function startSceneLoad() {
     SCENE_ASSETS.forEach(function (src) {
       var im = new Image();
