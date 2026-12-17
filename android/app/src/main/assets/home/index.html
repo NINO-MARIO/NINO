@@ -142,7 +142,8 @@
   .hero {
     position: absolute; z-index: 3;
     left: 0; top: 0;
-    height: var(--hero-h); width: auto;
+    height: var(--hero-h); width: calc(var(--hero-h) * 0.8);
+    object-fit: contain; object-position: 50% 100%;
     transform: translate(-50%, -50%) scale(var(--hero-s, 1));
     transition: opacity 0.5s ease, transform 0.5s ease;
     pointer-events: none;
@@ -150,23 +151,29 @@
   }
   /* ตอนเดินเข้าประตู: ตัวละครเล็กลงและจางหาย ระหว่างที่ห้องพุ่งเข้าหาจอ */
   .hero.entering { opacity: 0; --hero-s: 0.55; }
-  /* พื้นที่รับนิ้วของจอยสติ๊ก: ครึ่งซ้ายของจอ (การปัดหมุนห้องทำได้จากครึ่งขวา) */
-  .joyzone {
-    position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 50%;
-    touch-action: none;
-  }
-  /* จอยสติ๊กวางตรงจุดที่นิ้วแตะ ซ่อนไว้เมื่อไม่มีนิ้วอยู่บนจอ */
+  /* ไม่มีโซนห้ามแล้ว: ตัวแยกท่าทางในสคริปต์รับนิ้วทั้งจอ จึงซ่อนองค์ประกอบนี้ */
+  .joyzone { display: none; }
+  /* จอยสติ๊กไซไฟ: กรอบสี่เหลี่ยมมุมตัด พื้นในเป็นลายนิ้วโค้งซ้อนศูนย์กลาง */
   .pad {
     position: absolute; z-index: 6;
     left: 0; top: 0;
     width: 128px; height: 128px;
     margin: -64px 0 0 -64px;
-    border-radius: 50%;
-    background: rgba(6, 11, 24, 0.55);
-    border: 1px solid var(--edge);
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.35s ease;
+  }
+  .pad::before, .pad::after {
+    content: ''; position: absolute; z-index: -1;
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  }
+  .pad::before { inset: 0; background: rgba(79, 209, 255, 0.7); }
+  .pad::after {
+    inset: 2px;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    background:
+      repeating-radial-gradient(circle at 50% 50%, rgba(79, 209, 255, 0.24) 0 1.5px, transparent 1.5px 7px),
+      rgba(6, 11, 24, 0.68);
   }
   .pad.show { opacity: 1; }
   .knob {
@@ -1003,12 +1010,12 @@
     var r = stageEl.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
-  // จุดศูนย์กลางจอยต้องอยู่ในครึ่งซ้ายและไม่ล้นขอบจอ
+  // จุดศูนย์กลางจอยต้องไม่ล้นขอบจอ
   function clampPad(x, y) {
     var W = stageEl.clientWidth, H = stageEl.clientHeight;
     var pad = JOY_R + 8;
     return {
-      x: Math.min(Math.max(x, pad), Math.max(pad, W / 2 - pad)),
+      x: Math.min(Math.max(x, pad), Math.max(pad, W - pad)),
       y: Math.min(Math.max(y, pad), Math.max(pad, H - pad))
     };
   }
@@ -1024,11 +1031,10 @@
   }
   document.getElementById('btn-sit').addEventListener('click', function () { setAct('sit'); });
   document.getElementById('btn-run').addEventListener('click', function () { setAct('run'); });
-  function joyDown(e) {
+  function joyStart(e) {
     if (actMode === 'sit') { actMode = null; actKick = true; syncActBtns(); }  // ขยับจอยจะลุกจากท่านั่ง
     clearTimeout(joyHideTimer);
     padDown = true;
-    joyzoneEl.setPointerCapture(e.pointerId);
     var p = stageXY(e), c = clampPad(p.x, p.y);
     padEl.style.left = c.x + 'px';
     padEl.style.top = c.y + 'px';
@@ -1053,10 +1059,85 @@
     clearTimeout(joyHideTimer);
     joyHideTimer = setTimeout(function () { padEl.classList.remove('show'); }, JOY_IDLE_MS);
   }
-  joyzoneEl.addEventListener('pointerdown', joyDown);
-  joyzoneEl.addEventListener('pointermove', joyMove);
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) {
-    joyzoneEl.addEventListener(t, joyUp);
+  // ---------- ตัวแยกท่าทางบนจอทั้งจอ ----------
+  // นิ้วแรกที่แตะ (ไม่นับปุ่มและแถบ) เริ่มในสถานะ "รอ" HOLD_MS:
+  //  - ปัดแนวนอนเร็วก่อนครบเวลา และไม่อยู่ในห้อง = หมุนห้องตามนิ้ว
+  //  - ค้างนิ่งครบเวลา = จอยปรากฏที่จุดนั้น ลากเดินได้ 8 ทิศ
+  //  - ขยับแนวตั้งก่อนครบเวลา = ปล่อยให้ลิ้นชักและแถบด่วนทำงาน (gestUsed = false)
+  var HOLD_MS = 150, SLOP_PX = 8;
+  var gest = null;        // {id, kind: 'pending'|'turn'|'joy'|'off', x0, y0, ev, timer}
+  var gestUsed = false;   // นิ้วนี้กลายเป็นจอยหรือการหมุนแล้ว ลิ้นชักและแถบด่วนต้องข้าม
+  var turnDragging = false;
+  function turnDrag(dx) {
+    var W = stageEl.clientWidth || 1;
+    var deg = Math.max(-80, Math.min(80, (dx / W) * 180));
+    roomEl.style.transition = 'none';
+    roomEl.style.transform = 'rotateY(' + (-face * 90 + deg) + 'deg)';
+  }
+  function gestHold() {
+    if (!gest || gest.kind !== 'pending') return;
+    gest.kind = 'joy';
+    gestUsed = true;
+    joyStart(gest.ev);
+  }
+  stageEl.addEventListener('pointerdown', function (e) {
+    gestUsed = false;
+    if (gest) return;  // นิ้วที่สองไม่เริ่มท่าใหม่
+    if (e.target.closest && e.target.closest(NO_GESTURE + ', button, .cbtns')) return;
+    gest = { id: e.pointerId, kind: 'pending', x0: e.clientX, y0: e.clientY, ev: e, timer: 0 };
+    gest.timer = setTimeout(gestHold, HOLD_MS);
+  });
+  stageEl.addEventListener('pointermove', function (e) {
+    if (!gest || e.pointerId !== gest.id) return;
+    if (gest.kind === 'pending') {
+      var dx = e.clientX - gest.x0, dy = e.clientY - gest.y0;
+      if (Math.hypot(dx, dy) <= SLOP_PX) { gest.ev = e; return; }
+      if (actMode === 'sit') {  // กำลังนั่งอยู่: การขยับนิ้วคือการลุกเดิน เหมือนพฤติกรรมเดิมของจอย
+        clearTimeout(gest.timer);
+        gest.kind = 'joy';
+        gestUsed = true;
+        joyStart(e);
+        return;
+      }
+      if (Math.abs(dx) > Math.abs(dy) * 1.5 && activeRoom < 0) {
+        clearTimeout(gest.timer);
+        gest.kind = 'turn';
+        gestUsed = true;
+        turnDragging = true;
+      } else if (Math.abs(dy) > Math.abs(dx) * 1.5) {
+        clearTimeout(gest.timer);
+        gest.kind = 'off';
+        return;
+      } else {
+        gest.ev = e;  // เฉียงหรือในห้อง: รอให้ค้างครบแล้วค่อยเป็นจอย
+        return;
+      }
+    }
+    if (gest.kind === 'turn') { turnDrag(e.clientX - gest.x0); return; }
+    if (gest.kind === 'joy') joyMove(e);
+  });
+  function gestEnd(e) {
+    if (!gest || e.pointerId !== gest.id) return;
+    clearTimeout(gest.timer);
+    if (gest.kind === 'turn') {
+      var dx = e.clientX - gest.x0;
+      var flatEnough = Math.abs(e.clientY - gest.y0) < 50;
+      void roomEl.offsetWidth; // ให้ตำแหน่งที่ลากถูกวาดก่อน แล้วค่อยเด้งต่อจากตรงนั้น
+      if (flatEnough && Math.abs(dx) > 70) turn(dx < 0 ? 1 : -1);
+      else placeRoom(true);
+    } else if (gest.kind === 'joy') {
+      joyUp();
+    }
+    turnDragging = false;
+    gest = null;
+  }
+  stageEl.addEventListener('pointerup', gestEnd);
+  stageEl.addEventListener('pointercancel', function (e) {
+    if (gest && gest.kind === 'turn' && turnDragging) placeRoom(true);
+    if (gest && gest.kind === 'joy') joyUp();
+    turnDragging = false;
+    gest = null;
+    dockStartY = null; swipeStartY = null;
   });
 
   // แถบด่วนอยู่ด้านบน: แตะที่ปุ่มดึงหรือปัดลงจากขอบบนเพื่อเปิด แตะนอกแถบหรือกด Escape เพื่อปิด
@@ -1073,7 +1154,7 @@
     dockStartY = e.clientY < stageEl.clientHeight * 0.12 && !(e.target.closest && e.target.closest(NO_GESTURE)) ? e.clientY : null;
   });
   stageEl.addEventListener('pointerup', function (e) {
-    if (dockStartY !== null && e.clientY - dockStartY > 70) setDock(true);
+    if (!gestUsed && dockStartY !== null && e.clientY - dockStartY > 70) setDock(true);
     dockStartY = null;
   });
   document.addEventListener('pointerdown', function (e) {
@@ -1089,48 +1170,8 @@
     swipeStartY = e.clientY;
   });
   stageEl.addEventListener('pointerup', function (e) {
-    if (swipeStartY !== null && swipeStartY - e.clientY > 90 && swipeStartY > stageEl.clientHeight * 0.5) openDrawer();
+    if (!gestUsed && swipeStartY !== null && swipeStartY - e.clientY > 90 && swipeStartY > stageEl.clientHeight * 0.5) openDrawer();
     swipeStartY = null;
-  });
-  // ปัดซ้ายขวาบนครึ่งขวาของจอเพื่อหมุนห้องไปผนังถัดไป (ไม่ทำในห้อง)
-  // ระหว่างปัดห้องหมุนตามนิ้วแบบ 3 มิติ ปล่อยนิ้วแล้วเด้งเข้าผนังถัดไปหรือกลับที่เดิม
-  var turnStart = null;
-  var turnDragging = false;
-  function turnDrag(dx) {
-    var W = stageEl.clientWidth || 1;
-    var deg = Math.max(-80, Math.min(80, (dx / W) * 180));
-    roomEl.style.transition = 'none';
-    roomEl.style.transform = 'rotateY(' + (-face * 90 + deg) + 'deg)';
-  }
-  stageEl.addEventListener('pointerdown', function (e) {
-    var onRight = e.clientX > stageEl.clientWidth / 2;
-    turnStart = (onRight && activeRoom < 0 && !(e.target.closest && e.target.closest(NO_GESTURE)))
-      ? { x: e.clientX, y: e.clientY } : null;
-    turnDragging = false;
-  });
-  stageEl.addEventListener('pointermove', function (e) {
-    if (!turnStart) return;
-    var dx = e.clientX - turnStart.x;
-    if (Math.abs(dx) < 8 || Math.abs(e.clientY - turnStart.y) > 50) return;
-    turnDragging = true;
-    turnDrag(dx);
-  });
-  stageEl.addEventListener('pointerup', function (e) {
-    if (turnStart && turnDragging) {
-      var dx = e.clientX - turnStart.x;
-      var flatEnough = Math.abs(e.clientY - turnStart.y) < 50;
-      void roomEl.offsetWidth; // ให้ตำแหน่งที่ลากถูกวาดก่อน แล้วค่อยเด้งต่อจากตรงนั้น
-      if (flatEnough && Math.abs(dx) > 70) turn(dx < 0 ? 1 : -1);
-      else placeRoom(true);
-    } else if (turnStart && Math.abs(e.clientX - turnStart.x) > 70 && Math.abs(e.clientY - turnStart.y) < 50) {
-      turn(e.clientX < turnStart.x ? 1 : -1);
-    }
-    turnStart = null;
-    turnDragging = false;
-  });
-  stageEl.addEventListener('pointercancel', function () {
-    if (turnDragging) { turnDragging = false; placeRoom(true); }
-    turnStart = null; dockStartY = null; swipeStartY = null;
   });
   document.getElementById('drawer-open').addEventListener('click', openDrawer);
   document.getElementById('drawer-close').addEventListener('click', closeDrawer);
