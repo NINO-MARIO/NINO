@@ -1,0 +1,21 @@
+name: trial-bot-push
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: trial/protected
+          fetch-depth: 0
+      - name: push as github-actions bot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "trial $(date -u +%FT%TZ)" >> trial-push.txt
+          git add trial-push.txt
+          git commit -m "trial: bot push test"
+          git push origin HEAD:trial/protected
