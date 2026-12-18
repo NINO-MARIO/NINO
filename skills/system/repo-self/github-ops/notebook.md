@@ -28,3 +28,8 @@
 - สถานะ repo ที่ตรวจ: ยังไม่พบ .github/workflows/actions.lock; workflow files อยู่ในกลุ่มล็อกและต้องอัปโหลดด้วยมือ; environment ChatGPT นี้ไม่มี checkout/terminal จึงยังเรียก generator หรือยืนยัน lockfile ไม่ได้
 - กฎ: อย่าปิด policy และอย่าคิด SHA เอง; ให้ agent ที่มี checkout/gh actions-lock สร้าง lockfile จาก workflow จริง ตรวจผล แล้วส่งให้เจ้าของอัปโหลดผ่านช่องทางที่กำหนด
 - แหล่งอ้างอิง: GitHub Docs — Workflow dependency lockfiles และ Managing GitHub Actions settings for a repository
+
+## 2026-12-19 — รักษา workflow ภายในแอปควบคู่กับ GitHub connector
+- เบาะแส: สกิล github-ops เดิมมีคำสั่ง gh_grep/gh_outline/gh_read/gh_edit/gh_diff/gh_commit ซึ่งเป็น workflow ของ agent ภายใน NINO; การเพิ่มขั้นตอนสำหรับ GitHub connector ภายนอกต้องไม่ลบหรือแทนที่ workflow เดิม
+- กฎ: ระบุขอบเขตการใช้งานแยกกันให้ชัด (in-app gh_* กับ external GitHub API) และห้ามอ้างว่ามีเครื่องมือใดใน runtime หากไม่ได้ตรวจพบจริง
+- ประตู: github-ops ส่วน 0 และ 2
