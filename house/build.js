@@ -41,12 +41,12 @@ function collectGit() {
   if (!sha) return null;
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']) || 'HEAD';
   const headDate = git(['log', '-1', '--format=%cI', 'HEAD']);
-  const subject = git(['log', '-1', '--format=%s', 'HEAD']) || '';
+  const subject = (git(['log', '-1', '--format=%s', 'HEAD']) || '').replace(/×/g, 'x');
   const upstream = git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']);
   const ahead = upstream ? Number(git(['rev-list', '--count', '@{u}..HEAD'])) : null;
   const recent = (git(['log', '-n', '5', '--format=%h%x09%cI%x09%s']) || '').split('\n').filter(Boolean).map(line => {
     const [h, d, s] = line.split('\t');
-    return { sha: h, date: d, subject: s };
+    return { sha: h, date: d, subject: s.replace(/×/g, 'x') };
   });
   const handoffCommit = git(['log', '-1', '--format=%cI', '--', 'HANDOFF.md']);
   const subjects = (git(['log', '-n', '2000', '--format=%s']) || '').split('\n');

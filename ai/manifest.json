@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48309,
-   "sha": "3c22318a43a54fa7"
+   "bytes": 48632,
+   "sha": "6e071516cc177715"
   },
   {
    "path": "README.md",
@@ -176,8 +176,8 @@
   },
   {
    "path": "house/build.js",
-   "bytes": 14599,
-   "sha": "f9791c59c073bc15"
+   "bytes": 14641,
+   "sha": "cd46446b8af1fdab"
   },
   {
    "path": "house/connector.json",
@@ -196,8 +196,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 4038,
-   "sha": "025b21a868ab7258"
+   "bytes": 4024,
+   "sha": "5ba5bb6cbfd23401"
   },
   {
    "path": "house/test.js",
