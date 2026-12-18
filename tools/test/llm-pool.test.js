@@ -18,7 +18,7 @@ const calls = []; const mode = {};
 const MODELS = ['gemini-4-hydrogen', 'gemini-A', 'gemini-B', 'gemini-C'];
 function mockFetch(url) {
   calls.push(url);
-  if (/\/models\?key=/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: MODELS.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
+  if (/\/models(\?key=|$)/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: MODELS.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
   const model = /\/models\/([^:/?]+):generateContent/.exec(url)[1];
   const st = mode[model] || 'ok';
   return Promise.resolve().then(() => {
@@ -28,7 +28,7 @@ function mockFetch(url) {
     return { ok: false, status: 404, json: async () => ({ error: { status: 'NOT_FOUND', message: model + ' is not found' } }) };
   });
 }
-const ctx = { window: {}, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, encodeURIComponent };
+const ctx = { window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, encodeURIComponent };
 vm.createContext(ctx); vm.runInContext(code, ctx);
 vm.runInContext(`setCfg({ ...getCfg(), apiKey: 'FAKE-KEY', preferredModel: 'gemini-4-hydrogen', model: 'gemini-A', modelList: ['gemini-A', 'gemini-B'] })`, ctx);
 const writesAfterSetup = lsWrites.length;

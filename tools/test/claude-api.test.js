@@ -23,7 +23,7 @@ function mockFetch(url, opt) {
     return Promise.resolve({ ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.body, text: async () => JSON.stringify(r.body) });
 }
 const ctx = {
-    window: {}, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, Number, String, Error, isFinite
+    window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, Number, String, Error, isFinite
 };
 vm.createContext(ctx);
 vm.runInContext(code, ctx);
