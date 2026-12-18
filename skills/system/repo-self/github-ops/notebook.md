@@ -1,13 +1,30 @@
 # ประสบการณ์ของ github-ops
+
 ## 2026-12-19 — ส่งต่องานข้ามเซสชัน
 - อาการ: เปลี่ยนแชทแล้วงานเริ่มสำรวจใหม่หรือสร้างงานซ้ำ เพราะสถานะสำคัญอยู่ในบทสนทนา
 - กฎ: ใช้ branch, commit, PR และ journal เป็นหลักฐานถาวร; เมื่อกลับมาให้อ่าน NOW/HANDOFF ที่เกี่ยวข้องและตรวจ SHA/CI จาก GitHub จริงก่อนทำต่อ
-- ประตู: github-ops ส่วน 1 และ 5
+- ประตู: github-ops ส่วน 1 และ 6
+
 ## 2026-12-19 — ห้าม merge จากสถานะสรุป
 - อาการ: สถานะ PR บอก mergeable แต่ check บางตัวอาจยังทำงานหรือเป็นผลของ SHA เก่า
 - กฎ: ตรวจ check-runs ทุกตัวของ head SHA ปัจจุบัน และยืนยัน SHA ซ้ำก่อน merge
-- ประตู: github-ops ส่วน 4; สอดคล้องกับบทเรียน L13 ใน tools/lessons/ledger.json
+- ประตู: github-ops ส่วน 5; สอดคล้องกับบทเรียน L13 ใน tools/lessons/ledger.json
+
 ## 2026-12-19 — แยกการเขียน GitHub ออกจากการตรวจ
 - อาการ: API สร้าง commit ได้ แต่ไม่มี checkout/terminal จึงยังพิสูจน์ผลทดสอบไม่ได้
 - กฎ: commit ที่สร้างได้ไม่ใช่หลักฐานว่า verify-all ผ่าน; รายงานข้อจำกัดและห้ามแต่งผลตรวจ
-- ประตู: github-ops ส่วน 3
+- ประตู: github-ops ส่วน 4
+
+## 2026-12-19 — ความสามารถของ Claude ใช้แทน ChatGPT ไม่ได้
+- เบาะแส: house/CAPABILITIES.md เป็น snapshot ของ Claude (เอกสารระบุ BrowserStack, Node/Python/Chromium และการ dispatch workflow) ไม่ใช่รายการเครื่องมือของ agent ทุกตัว
+- หลักฐานจาก ChatGPT session นี้: มี GitHub connector สำหรับอ่าน/เขียนไฟล์, branch, commit และ PR; ไม่มี repo checkout/terminal, ไม่มี BrowserStack tool namespace และไม่มี workflow_dispatch tool ในรายการเครื่องมือที่ตรวจ พบเพียงเครื่องมืออ่านสถานะและ rerun workflow/job
+- กฎ: ทุก agent ต้องสำรวจเครื่องมือจริงใน runtime ของตัวเองก่อนเริ่มงาน ห้ามยืม capability จากเอกสารของ agent อื่น และต้องระบุวันที่/เซสชันเมื่อบันทึกข้อจำกัด
+- ประตู: github-ops ส่วน 2 และ 6
+
+## 2026-12-19 — เบาะแส policy ของ GitHub Actions
+- อาการ: PR #160 รัน house-notify.yml แล้ว job หยุดที่ Set up job ก่อนถึง test เพราะ repository บังคับให้ Actions pin ด้วย full-length commit SHA แต่ workflow ใช้ @v4
+- หลักฐาน: run 50357587565 / job 155350900971; log ระบุ actions/checkout@v4 และ actions/setup-node@v4 ไม่ได้รับอนุญาตภายใต้ policy นี้
+- เบาะแสจากเอกสาร GitHub: workflow dependency lockfile ที่ .github/workflows/actions.lock สามารถ pin action dependencies รวมถึง transitive dependencies และทำให้ผ่าน policy ได้; ต้องสร้างด้วย `gh actions-lock` ไม่แก้ lockfile ด้วยมือ
+- สถานะ repo ที่ตรวจ: ยังไม่พบ .github/workflows/actions.lock; workflow files อยู่ในกลุ่มล็อกและต้องอัปโหลดด้วยมือ; environment ChatGPT นี้ไม่มี checkout/terminal จึงยังเรียก generator หรือยืนยัน lockfile ไม่ได้
+- กฎ: อย่าปิด policy และอย่าคิด SHA เอง; ให้ agent ที่มี checkout/gh actions-lock สร้าง lockfile จาก workflow จริง ตรวจผล แล้วส่งให้เจ้าของอัปโหลดผ่านช่องทางที่กำหนด
+- แหล่งอ้างอิง: GitHub Docs — Workflow dependency lockfiles และ Managing GitHub Actions settings for a repository
