@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T02:52:41.130Z",
+  "generatedAt": "2026-12-18T03:02:14.567Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -25,15 +25,15 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "b8d73ed",
-      "fullSha": "b8d73ed3426d1d6c05fd04b05af39e5672f0e002",
-      "date": "2026-12-18T02:52:31+00:00",
+      "sha": "1375f9f",
+      "fullSha": "1375f9f7f92b5ffbf41b32a00daca4bcace23e7d",
+      "date": "2026-12-18T02:52:44+00:00",
       "subject": "feat(home): เฟส W ตัวแยกท่าทางทั้งจอ จอยไซไฟ และความกว้างตัวละครคงที่"
     },
     "recent": [
       {
-        "sha": "b8d73ed",
-        "date": "2026-12-18T02:52:31+00:00",
+        "sha": "1375f9f",
+        "date": "2026-12-18T02:52:44+00:00",
         "subject": "feat(home): เฟส W ตัวแยกท่าทางทั้งจอ จอยไซไฟ และความกว้างตัวละครคงที่"
       },
       {
@@ -90,8 +90,8 @@
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "47521e0",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50212761894",
         "createdAt": "2026-12-18T02:52:24Z"
@@ -99,8 +99,8 @@
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "47521e0",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50212761856",
         "createdAt": "2026-12-18T02:52:24Z"
@@ -121,9 +121,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 271861,
+    "tokens": 273640,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T02:52:35.458Z",
+    "at": "2026-12-18T03:02:11.312Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
