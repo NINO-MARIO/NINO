@@ -1,6 +1,8 @@
 name: trial-bot-push
 on:
   workflow_dispatch:
+  push:
+    branches: [trial/bot-runner]
 permissions:
   contents: write
 jobs:
