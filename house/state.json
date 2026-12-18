@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T08:17:35.176Z",
+  "generatedAt": "2026-12-18T08:18:01.484Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,32 +8,32 @@
   },
   "alerts": [
     {
-      "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา fix/ci-six-tests ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
-    },
-    {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+    },
+    {
+      "id": "unpushed",
+      "sev": "low",
+      "title": "สาขา fix/ci-six-tests มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
     "branch": "fix/ci-six-tests",
-    "upstream": "origin/main",
-    "ahead": 1,
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "996ae90",
-      "fullSha": "996ae901c717e2c821cf7f69116449f4b98b97ea",
-      "date": "2026-12-18T08:17:21+00:00",
+      "sha": "b6b2ef5",
+      "fullSha": "b6b2ef5d8b63ef6d1f668cb6a0cc663cbe75cb78",
+      "date": "2026-12-18T08:17:42+00:00",
       "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (เฉพาะ mock ของเทสต์)"
     },
     "recent": [
       {
-        "sha": "996ae90",
-        "date": "2026-12-18T08:17:21+00:00",
+        "sha": "b6b2ef5",
+        "date": "2026-12-18T08:17:42+00:00",
         "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (เฉพาะ mock ของเทสต์)"
       },
       {
@@ -59,7 +59,7 @@
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
+      "branchOnRemote": true,
       "pullRefs": 155,
       "mergedPrs": 152
     }
@@ -106,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 320100,
+    "tokens": 323897,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T08:17:34.921Z",
+    "at": "2026-12-18T08:18:01.354Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
