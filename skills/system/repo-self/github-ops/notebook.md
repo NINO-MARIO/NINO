@@ -46,3 +46,10 @@
 - เพิ่ม action ที่ตกหล่นจาก inventory เดิม: `reactivecircus/android-emulator-runner@v2` ใน `android-sim.yml`
 - เบาะแสจาก GitHub Docs: dependency lockfile ไม่ pin `jobs.<id>.uses`; reusable workflow จาก repo อื่นต้องใช้ full SHA ส่วน same-repo `./.github/workflows/...` ใช้ commit เดียวกับ caller
 - กฎ: ตรวจ `uses:` ทุกตำแหน่ง ไม่ใช่เฉพาะ `steps[*].uses`; แยก action, local action และ reusable workflow ให้ถูกก่อนสร้าง lockfile
+
+## 2026-12-19 — ยืนยัน blocker ซ้ำบน head ล่าสุด
+- Head SHA: `cb3a50e6f068d24b03f168efae4da68a4b9558f5`
+- Run ล่าสุด: `50359406711`; job `155357212210`; check `house` จบด้วย failure ที่ `Set up job`
+- Log ล่าสุดยังปฏิเสธ `actions/checkout@v4` และ `actions/setup-node@v4` ด้วย policy full-length commit SHA; ไม่มี test step เริ่มทำงาน
+- กฎ: การแก้เอกสารสกิลไม่ได้แก้ workflow policy; อย่ารันซ้ำเพื่อหวังผลต่างจนกว่า actions.lock หรือ workflow references จะถูกแก้จาก checkout จริงและอัปโหลดตามกติกา
+- ประตู: github-ops ส่วน 4.1 และ 5
