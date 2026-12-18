@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T18:09:43.516Z",
+  "generatedAt": "2026-12-18T03:02:14.567Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,29 +8,44 @@
   },
   "alerts": [
     {
-      "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/home-anim-restore ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
-    },
-    {
       "id": "handoff-stale",
       "sev": "low",
-      "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 3 วัน",
+      "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+    },
+    {
+      "id": "unpushed",
+      "sev": "low",
+      "title": "สาขา feat/home-walk-w มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/home-anim-restore",
-    "upstream": "origin/main",
-    "ahead": 0,
+    "branch": "feat/home-walk-w",
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "d9b61aa",
-      "fullSha": "d9b61aaf6a51d8e9a75dd728178ab9ee8237bb99",
-      "date": "2026-12-17T12:53:46+00:00",
-      "subject": "docs: เพิ่มบทเรียนกระบวนการ L12-L17 และซ่อม state/manifest ที่ค้างหลัง #147 (#148)"
+      "sha": "1375f9f",
+      "fullSha": "1375f9f7f92b5ffbf41b32a00daca4bcace23e7d",
+      "date": "2026-12-18T02:52:44+00:00",
+      "subject": "feat(home): เฟส W ตัวแยกท่าทางทั้งจอ จอยไซไฟ และความกว้างตัวละครคงที่"
     },
     "recent": [
+      {
+        "sha": "1375f9f",
+        "date": "2026-12-18T02:52:44+00:00",
+        "subject": "feat(home): เฟส W ตัวแยกท่าทางทั้งจอ จอยไซไฟ และความกว้างตัวละครคงที่"
+      },
+      {
+        "sha": "47521e0",
+        "date": "2026-12-18T02:52:21+00:00",
+        "subject": "docs(art): เพิ่มหนังสือวาดประตู 4×2 และแม่แบบ SVG พร้อมปุ่มส่งออก PNG (#151)"
+      },
+      {
+        "sha": "7a28756",
+        "date": "2026-12-18T02:32:22+00:00",
+        "subject": "fix(home): คืนแอนิเมชันเดิน วิ่ง นั่ง ที่หายจากการซ่อมสไปร์ต (#150)"
+      },
       {
         "sha": "d9b61aa",
         "date": "2026-12-17T12:53:46+00:00",
@@ -40,28 +55,13 @@
         "sha": "9bf38b2",
         "date": "2026-12-17T07:30:42+00:00",
         "subject": "fix(home): ซ่อมรูและขอบดำของสไปร์ตัวละครและศัตรู (#147)"
-      },
-      {
-        "sha": "12a6ff8",
-        "date": "2026-12-17T06:53:28+00:00",
-        "subject": "feat(home): การต่อสู้ในห้อง (เฟส 4) (#146)"
-      },
-      {
-        "sha": "917ce3e",
-        "date": "2026-12-17T06:29:59+00:00",
-        "subject": "feat(home): ภายในห้องและศัตรูชุดแรก (เฟส 3) (#145)"
-      },
-      {
-        "sha": "37b65c3",
-        "date": "2026-12-17T06:04:14+00:00",
-        "subject": "feat(home): เอฟเฟกต์เดินเข้าประตู (เฟส 3 ย่อย) (#144)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 149,
-      "mergedPrs": 145
+      "branchOnRemote": true,
+      "pullRefs": 152,
+      "mergedPrs": 147
     }
   },
   "gh": {
@@ -71,6 +71,13 @@
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 152,
+        "title": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง",
+        "createdAt": "2026-12-18T02:52:05Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/152",
+        "draft": false
+      },
       {
         "number": 149,
         "title": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่",
@@ -85,27 +92,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d9b61aa",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50057491068",
-        "createdAt": "2026-12-17T12:53:50Z"
+        "headSha": "47521e0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50212761894",
+        "createdAt": "2026-12-18T02:52:24Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d9b61aa",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50057491173",
-        "createdAt": "2026-12-17T12:53:50Z"
+        "headSha": "47521e0",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50212761856",
+        "createdAt": "2026-12-18T02:52:24Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "9bf38b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50001356222",
-        "createdAt": "2026-12-17T07:30:45Z"
+        "headSha": "7a28756",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50210193248",
+        "createdAt": "2026-12-18T02:32:25Z"
       }
     ]
   },
@@ -114,9 +121,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 269364,
+    "tokens": 273640,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-17T18:09:43.151Z",
+    "at": "2026-12-18T03:02:11.312Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
