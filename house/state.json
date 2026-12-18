@@ -1,39 +1,66 @@
 {
-  "generatedAt": "2026-12-18T10:09:57.837Z",
+  "generatedAt": "2026-12-18T15:10:02.733Z",
   "mode": "local",
   "sources": {
     "git": "local",
     "lsRemote": "ok",
-    "github": "gh-graphql"
+    "github": "gh-rest"
   },
-  "alerts": [],
+  "alerts": [
+    {
+      "id": "handoff-stale",
+      "sev": "low",
+      "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
+      "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+    }
+  ],
   "git": {
-    "branch": "main",
-    "upstream": "origin/main",
+    "branch": "feat/home-agents-apk",
+    "upstream": "origin/feat/home-agents-apk",
     "ahead": 0,
     "head": {
-      "sha": "f38c00d",
-      "fullSha": "f38c00de261ae7143b6ca0e03c06e14ac423bfbe",
-      "date": "2026-12-18T08:20:03Z",
-      "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (#156)"
+      "sha": "f357d72",
+      "fullSha": "f357d7200206b3aa06e8b28c0dd3111f5920e1e6",
+      "date": "2026-12-18T10:29:57+00:00",
+      "subject": "ci: เก็บไฟล์ APK จากชุดบิลด์จำลอง"
     },
     "recent": [
       {
+        "sha": "f357d72",
+        "date": "2026-12-18T10:29:57+00:00",
+        "subject": "ci: เก็บไฟล์ APK จากชุดบิลด์จำลอง"
+      },
+      {
+        "sha": "34293d4",
+        "date": "2026-12-18T10:21:30+00:00",
+        "subject": "feat: เพิ่ม Agent บนหน้าโฮมและเชื่อมเทอร์มินัล"
+      },
+      {
         "sha": "f38c00d",
-        "date": "2026-12-18T08:20:03Z",
+        "date": "2026-12-18T08:20:03+00:00",
         "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (#156)"
+      },
+      {
+        "sha": "8cd4a44",
+        "date": "2026-12-18T07:24:23+00:00",
+        "subject": "feat(ci): ประตูก่อนรวม PR (merge-guard) และแก้ป้ายรายการที่ตรวจไม่ผ่าน (#155)"
+      },
+      {
+        "sha": "cb42860",
+        "date": "2026-12-18T07:12:51+00:00",
+        "subject": "docs(plans): เพิ่มแผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) (#154)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
       "pullRefs": 157,
-      "mergedPrs": 1
+      "mergedPrs": 153
     }
   },
   "gh": {
     "ok": true,
-    "channel": "gh-graphql",
+    "channel": "gh-rest",
     "error": null,
     "repo": "NINO-MARIO/NINO",
     "takenAt": null,
@@ -80,5 +107,10 @@
     "open": [],
     "done": 0
   },
-  "context": null
+  "context": {
+    "tokens": 338993,
+    "model": "claude-haiku-5-5",
+    "at": "2026-12-18T15:10:00.705Z",
+    "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
+  }
 }
