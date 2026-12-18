@@ -36,6 +36,22 @@
 4. ไฟล์ [ล็อก] ใน NOW.md ต้องผ่านขั้นอนุมัติ confirm:true ตามกลไกจริง ห้ามสร้างธงอนุมัติหรืออ้อมตัวป้องกันเอง
 5. ห้ามแก้ workflow, test, checker, branch rules หรือสิทธิ์เพื่อทำให้ด่านผ่านง่ายขึ้น เว้นแต่ผู้ใช้สั่งตรงและมีเหตุผลตรวจสอบได้
 
+## 4.1 กู้ workflow เมื่อ policy บังคับ full-length SHA
+ใช้เมื่อ log ของ Actions ปฏิเสธ action เพราะไม่ได้ pin ด้วย full-length commit SHA
+1. ห้ามปิด/ลด policy และห้ามเดา SHA หรือแก้ lockfile ด้วยมือ
+2. ตรวจ workflow ทั้งโฟลเดอร์ `.github/workflows/` และตรวจทุก `uses:` ทั้งใน steps และ jobs; แยก action dependency ออกจาก reusable workflow call
+3. ถ้า repo รองรับ GitHub Workflow Dependency Lockfile ให้ใช้ checkout จริงและ GitHub CLI:
+   - `gh extension install github/gh-actions-lock`
+   - `gh actions-lock` เพื่อสแกน workflow ทั้งโฟลเดอร์ รวม transitive action dependencies และสร้าง `.github/workflows/actions.lock`
+4. อ่าน diff ทั้งหมดหลัง generator ทำงาน เพราะอาจปรับ `uses:` ให้เจาะจง tag มากขึ้นและสร้าง lockfile; ตรวจทุก commit SHA, owner_id/repo_id, ref และที่มาของ action ก่อนส่งต่อ
+5. ห้ามแก้ `actions.lock` เอง; ใช้ `gh actions-lock --verify` เพื่อตรวจออนไลน์ก่อน mergeเมื่อ extension รุ่นที่ติดตั้งรองรับ; `--verify-local` ตรวจเพียง coverage ในไฟล์ ไม่ใช่ provenance
+6. lockfile ไม่ครอบคลุม reusable workflow call ที่ `jobs.<id>.uses`: reusable workflow จาก repo อื่นต้องอ้าง full SHA; reusable workflow ใน repo เดียวกันที่เรียกด้วย `./.github/workflows/...` หรือ `$/.github/workflows/...` จะใช้ commit เดียวกับ caller ตาม semantics ของ GitHub
+7. lockfile ไม่ครอบคลุม local action ที่เรียกด้วย `./...`; ถ้าพบ local action ที่มี remote dependencies ให้หยุดอ่าน error ก่อนพิจารณา `--migrate-local-actions` และ review การ rewrite เป็น `$/...` ทุกจุด ห้ามเปิด option นี้แบบอัตโนมัติ
+8. ตรวจ allowlist เพิ่มเติม: เมื่อ workflow ถูก onboard แล้ว policy อาจตรวจ SHA แทน tag; อย่าเปลี่ยน Actions settings เอง ถ้า allowlist ขัดกันให้รายงานผู้ดูแลพร้อมรายการที่ต้องอนุญาต
+9. ใน NINO โฟลเดอร์ `.github/workflows/` เป็นไฟล์ล็อกและต้องอัปโหลดด้วยมือ: สร้าง diff/ไฟล์ผลลัพธ์ให้ครบและบอกผู้ใช้เฉพาะสิ่งที่ต้องอัปโหลด; ห้ามใช้ GitHub API แก้ข้ามด่าน
+10. หลังไฟล์ถูกอัปโหลด ให้ตรวจ `gh actions-lock --verify`, รัน workflow บน head SHA ใหม่ และรัน `tools/verify-all.sh` ตาม HANDOFF ก่อนพิจารณา merge
+11. ถ้า runtime ไม่มี checkout/terminal/gh CLI ให้หยุดก่อนสร้าง lockfile; บันทึกข้อจำกัดและอย่าอ้างว่าปัญหาแก้แล้ว
+
 ## 4. ตรวจและ commit
 1. ก่อนแก้ ให้ทำตาม HANDOFF.md: รัน tools/verify-all.sh ให้ผ่านก่อน หากสภาพแวดล้อมทำไม่ได้ ให้บันทึกคำสั่งที่พยายาม ผลจริง และข้อจำกัด แล้วหยุดก่อนเปลี่ยนโค้ดที่พึ่งพาด่านนั้น
 2. หลังแก้ รันชุดตรวจที่ HANDOFF.md กำหนดอีกครั้ง โดยเฉพาะ verify-all.sh; ใช้ ci-gate.sh แทนได้เฉพาะเมื่อระบุชัดว่าเป็นการตรวจบางส่วนและ verify-all ยังไม่ผ่าน/ยังไม่ได้รัน
