@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:10:02.733Z",
+  "generatedAt": "2026-12-18T15:32:28.663Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,6 +8,12 @@
   },
   "alerts": [
     {
+      "id": "unpushed",
+      "sev": "med",
+      "title": "สาขา chore/house-after-158 ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
+    },
+    {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
@@ -15,25 +21,20 @@
     }
   ],
   "git": {
-    "branch": "feat/home-agents-apk",
-    "upstream": "origin/feat/home-agents-apk",
+    "branch": "chore/house-after-158",
+    "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "f357d72",
-      "fullSha": "f357d7200206b3aa06e8b28c0dd3111f5920e1e6",
-      "date": "2026-12-18T10:29:57+00:00",
-      "subject": "ci: เก็บไฟล์ APK จากชุดบิลด์จำลอง"
+      "sha": "c41d893",
+      "fullSha": "c41d893f31fcc42661d186cbaafca29bb937c333",
+      "date": "2026-12-18T15:32:14+00:00",
+      "subject": "Agents บนหน้าโฮมและ workflow จำลอง Android (#158)"
     },
     "recent": [
       {
-        "sha": "f357d72",
-        "date": "2026-12-18T10:29:57+00:00",
-        "subject": "ci: เก็บไฟล์ APK จากชุดบิลด์จำลอง"
-      },
-      {
-        "sha": "34293d4",
-        "date": "2026-12-18T10:21:30+00:00",
-        "subject": "feat: เพิ่ม Agent บนหน้าโฮมและเชื่อมเทอร์มินัล"
+        "sha": "c41d893",
+        "date": "2026-12-18T15:32:14+00:00",
+        "subject": "Agents บนหน้าโฮมและ workflow จำลอง Android (#158)"
       },
       {
         "sha": "f38c00d",
@@ -49,20 +50,25 @@
         "sha": "cb42860",
         "date": "2026-12-18T07:12:51+00:00",
         "subject": "docs(plans): เพิ่มแผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) (#154)"
+      },
+      {
+        "sha": "7496096",
+        "date": "2026-12-18T06:48:14+00:00",
+        "subject": "feat(home): เฟสปืนและการเล็ง ถือปืนแล้วล็อกการเดิน หมุนทิศได้ และออโต้เล็งพร้อมวงเป้า (#153)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
-      "pullRefs": 157,
-      "mergedPrs": 153
+      "branchOnRemote": false,
+      "pullRefs": 158,
+      "mergedPrs": 154
     }
   },
   "gh": {
     "ok": true,
     "channel": "gh-rest",
     "error": null,
-    "repo": "NINO-MARIO/NINO",
+    "repo": "NINO-MARIO/nino",
     "takenAt": null,
     "openPulls": [
       {
@@ -75,31 +81,31 @@
     ],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "f38c00d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50255815654",
-        "createdAt": "2026-12-18T08:20:07Z"
-      },
-      {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "f38c00d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50255815671",
-        "createdAt": "2026-12-18T08:20:07Z"
+        "conclusion": null,
+        "status": "queued",
+        "headSha": "c41d893",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50327572173",
+        "createdAt": "2026-12-18T15:32:17Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "7496096",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50242922940",
-        "createdAt": "2026-12-18T06:48:17Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "c41d893",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50327572122",
+        "createdAt": "2026-12-18T15:32:17Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "c41d893",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50327571915",
+        "createdAt": "2026-12-18T15:32:17Z"
       }
     ]
   },
@@ -108,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 338993,
+    "tokens": 346725,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T15:10:00.705Z",
+    "at": "2026-12-18T15:32:28.175Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
