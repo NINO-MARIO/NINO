@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:52:38.576Z",
+  "generatedAt": "2026-12-17T18:09:43.516Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,7 +10,7 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/lessons-workflow ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/home-anim-restore ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     },
     {
@@ -21,16 +21,21 @@
     }
   ],
   "git": {
-    "branch": "docs/lessons-workflow",
-    "upstream": null,
-    "ahead": null,
+    "branch": "feat/home-anim-restore",
+    "upstream": "origin/main",
+    "ahead": 0,
     "head": {
-      "sha": "9bf38b2",
-      "fullSha": "9bf38b2f319bbb4f1803df2af446126a37be73ec",
-      "date": "2026-12-17T07:30:42+00:00",
-      "subject": "fix(home): ซ่อมรูและขอบดำของสไปร์ตัวละครและศัตรู (#147)"
+      "sha": "d9b61aa",
+      "fullSha": "d9b61aaf6a51d8e9a75dd728178ab9ee8237bb99",
+      "date": "2026-12-17T12:53:46+00:00",
+      "subject": "docs: เพิ่มบทเรียนกระบวนการ L12-L17 และซ่อม state/manifest ที่ค้างหลัง #147 (#148)"
     },
     "recent": [
+      {
+        "sha": "d9b61aa",
+        "date": "2026-12-17T12:53:46+00:00",
+        "subject": "docs: เพิ่มบทเรียนกระบวนการ L12-L17 และซ่อม state/manifest ที่ค้างหลัง #147 (#148)"
+      },
       {
         "sha": "9bf38b2",
         "date": "2026-12-17T07:30:42+00:00",
@@ -50,18 +55,13 @@
         "sha": "37b65c3",
         "date": "2026-12-17T06:04:14+00:00",
         "subject": "feat(home): เอฟเฟกต์เดินเข้าประตู (เฟส 3 ย่อย) (#144)"
-      },
-      {
-        "sha": "05ad59e",
-        "date": "2026-12-17T01:52:20+00:00",
-        "subject": "feat(home): ปัดหมุนฉาก 3 มิติตามนิ้ว (เฟส 2) (#143)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 147,
-      "mergedPrs": 144
+      "pullRefs": 149,
+      "mergedPrs": 145
     }
   },
   "gh": {
@@ -70,25 +70,33 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [],
+    "openPulls": [
+      {
+        "number": 149,
+        "title": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่",
+        "createdAt": "2026-12-17T13:30:09Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/149",
+        "draft": false
+      }
+    ],
     "mainRuns": [
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "9bf38b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50001356433",
-        "createdAt": "2026-12-17T07:30:45Z"
+        "headSha": "d9b61aa",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50057491068",
+        "createdAt": "2026-12-17T12:53:50Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "9bf38b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50001356243",
-        "createdAt": "2026-12-17T07:30:45Z"
+        "headSha": "d9b61aa",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50057491173",
+        "createdAt": "2026-12-17T12:53:50Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -106,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 239041,
+    "tokens": 269364,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-17T12:52:38.312Z",
+    "at": "2026-12-17T18:09:43.151Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
