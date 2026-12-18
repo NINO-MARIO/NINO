@@ -10,12 +10,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: trial/protected
-          fetch-depth: 0
-      - name: push as github-actions bot
+      - name: probe push to protected trial branch
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo "trial $(date -u +%FT%TZ)" >> trial-push.txt
-          git add trial-push.txt
-          git commit -m "trial: bot push test"
+          git config user.name "trial-bot"
+          git config user.email "trial-bot@users.noreply.github.com"
+          echo "probe $(date -u +%FT%TZ)" > trial-bot-probe.txt
+          git add trial-bot-probe.txt
+          git commit -m "trial: bot push probe"
           git push origin HEAD:trial/protected
