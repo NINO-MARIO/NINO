@@ -1,6 +1,7 @@
 package app.nino
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -25,6 +26,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
+import app.nino.core.Shell
+import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * หน้าโฮมของ NINO (H2a-H3): หน้าจอเริ่มต้นของเครื่องเมื่อผู้ใช้เลือก NINO เป็นหน้าเริ่มต้น
@@ -51,6 +55,10 @@ class HomeActivity : Activity() {
     private var collapsed = false
     private var hadProblem = false
     private var renderQueued = false
+    private var terminalGranted = false
+    @Volatile
+    private var terminalDestroyed = false
+    private val terminalSessions = ConcurrentHashMap<String, Shell.Session>()
     private val renderTask = Runnable { renderQueued = false; renderDiag() }
     private val collapseTask = Runnable { collapsed = true; scheduleRender() }
     private lateinit var loader: WebViewAssetLoader
@@ -63,6 +71,18 @@ class HomeActivity : Activity() {
                 startActivity(
                     Intent(this@HomeActivity, MainActivity::class.java)
                         .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun openAgent(mode: String) {
+            val safeMode = if (mode == "terminal") "terminal" else "code"
+            runOnUiThread {
+                startActivity(
+                    Intent(this@HomeActivity, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
+                        .putExtra(MainActivity.EXTRA_AGENT_MODE, safeMode)
                 )
             }
         }
@@ -83,6 +103,105 @@ class HomeActivity : Activity() {
         @JavascriptInterface
         fun launchApp(pkg: String) {
             runOnUiThread { AppInfo.launch(this@HomeActivity, pkg) }
+        }
+
+        @JavascriptInterface
+        fun termOpen() {
+            runOnUiThread {
+                if (terminalGranted) {
+                    openTerminalSession()
+                    return@runOnUiThread
+                }
+                AlertDialog.Builder(this@HomeActivity)
+                    .setTitle("เปิดเทอร์มินัล")
+                    .setMessage("อนุญาตให้เปิดเชลล์จริงบนเครื่องและรันคำสั่งบรรทัดต่อบรรทัด?")
+                    .setPositiveButton("อนุญาต") { _, _ ->
+                        terminalGranted = true
+                        openTerminalSession()
+                    }
+                    .setNegativeButton("ยกเลิก") { _, _ -> terminalCallback("ninoHomeTerminalOpened", "''") }
+                    .show()
+            }
+        }
+
+        @JavascriptInterface
+        fun termWrite(sid: String, data: String) {
+            val s = terminalSessions[sid]
+            if (s == null) {
+                terminalText("เซสชันจบแล้ว กดเริ่มใหม่เพื่อเปิดเทอร์มินัล\n")
+                ui.post { terminalCallback("ninoHomeTerminalDone", "") }
+                return
+            }
+            val why = Shell.dangerous(data)
+            if (why != null) {
+                terminalText("คำสั่งถูกบล็อกเพื่อความปลอดภัย: $why\n")
+                ui.post { terminalCallback("ninoHomeTerminalDone", "") }
+                return
+            }
+            Thread {
+                try {
+                    s.write(data + "\n")
+                    ui.post { terminalCallback("ninoHomeTerminalDone", "") }
+                } catch (e: Exception) {
+                    terminalText("เขียนคำสั่งไม่สำเร็จ: ${e.message}\n")
+                    ui.post { terminalCallback("ninoHomeTerminalDone", "") }
+                }
+            }.apply { isDaemon = true }.start()
+        }
+
+        @JavascriptInterface
+        fun termKill(sid: String) {
+            val s = terminalSessions.remove(sid)
+            s?.kill()
+        }
+
+        private fun openTerminalSession() {
+            if (terminalDestroyed) {
+                ui.post { terminalCallback("ninoHomeTerminalOpened", "''") }
+                return
+            }
+            Thread {
+                try {
+                    val s = NinoApp.instance.shell.open(object : Shell.Sink {
+                        override fun onOutput(sid: String, data: String) {
+                            terminalText(data)
+                        }
+                        override fun onExit(sid: String, code: Int) {
+                            terminalSessions.remove(sid)
+                            ui.post {
+                                terminalCallback(
+                                    "ninoHomeTerminalExit",
+                                    JSONObject().put("sid", sid).put("code", code).toString()
+                                )
+                            }
+                        }
+                    })
+                    if (terminalDestroyed) {
+                        s.kill()
+                        ui.post { terminalCallback("ninoHomeTerminalOpened", "''") }
+                        return@Thread
+                    }
+                    terminalSessions[s.id] = s
+                    ui.post {
+                        terminalCallback("ninoHomeTerminalOpened", JSONObject.quote(s.id))
+                    }
+                } catch (e: Exception) {
+                    terminalText("เปิดเชลล์ไม่สำเร็จ: ${e.message}\n")
+                    ui.post {
+                        terminalCallback("ninoHomeTerminalOpened", "''")
+                    }
+                }
+            }.apply { isDaemon = true }.start()
+        }
+
+        private fun terminalText(text: String) {
+            ui.post {
+                terminalCallback("ninoHomeTerminalOutput", JSONObject.quote(text.take(65536)))
+            }
+        }
+
+        private fun terminalCallback(name: String, arg: String) {
+            web?.evaluateJavascript("window.$name($arg)", null)
         }
 
         /** หน้าโฮมส่งความคืบหน้าการโหลดฉากลงแถบ LOG (ข้อความสั้นๆ เท่านั้น) */
@@ -247,6 +366,9 @@ class HomeActivity : Activity() {
     }
 
     override fun onDestroy() {
+        terminalDestroyed = true
+        terminalSessions.values.forEach { it.kill() }
+        terminalSessions.clear()
         ui.removeCallbacksAndMessages(null)
         diagView = null
         web?.destroy()
