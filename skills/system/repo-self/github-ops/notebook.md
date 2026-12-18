@@ -33,3 +33,9 @@
 - เบาะแส: สกิล github-ops เดิมมีคำสั่ง gh_grep/gh_outline/gh_read/gh_edit/gh_diff/gh_commit ซึ่งเป็น workflow ของ agent ภายใน NINO; การเพิ่มขั้นตอนสำหรับ GitHub connector ภายนอกต้องไม่ลบหรือแทนที่ workflow เดิม
 - กฎ: ระบุขอบเขตการใช้งานแยกกันให้ชัด (in-app gh_* กับ external GitHub API) และห้ามอ้างว่ามีเครื่องมือใดใน runtime หากไม่ได้ตรวจพบจริง
 - ประตู: github-ops ส่วน 0 และ 2
+
+## 2026-12-19 — ขอบเขตการ pin Actions กว้างกว่า workflow ที่ล้ม
+- ตรวจรายการ .github/workflows พบ workflow 9 ไฟล์: android-keystore, android-rekey, android-sim, android, house-notify, model-release, nds-room-tests, nds-wasm และ unpack-zip
+- ตรวจบรรทัด uses ของ workflow ทั้ง 9 ไฟล์ พบ action references แบบ tag ได้แก่ actions/checkout@v4, actions/setup-java@v4, actions/setup-node@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v5 และ actions/setup-go@v5
+- กฎ: อย่าแก้เฉพาะ house-notify.yml แล้วคิดว่าระบบ CI ทั้งหมดพร้อม; ถ้าใช้ actions.lock ต้องสร้างจาก workflow ทั้งชุดตามที่ gh actions-lock รองรับ และตรวจ lockfile ที่ generator สร้าง
+- ประตู: github-ops ส่วน 2, 4 และ 5
