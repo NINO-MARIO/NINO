@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T03:23:54.339Z",
+  "generatedAt": "2026-12-18T06:25:55.430Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,7 +10,7 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/home-door-payload-v2 ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/combat-aim ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     },
     {
@@ -21,16 +21,21 @@
     }
   ],
   "git": {
-    "branch": "feat/home-door-payload-v2",
+    "branch": "feat/combat-aim",
     "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "b42ceac",
-      "fullSha": "b42ceac99f9658944a0b467134795ca169377512",
-      "date": "2026-12-18T03:23:04+00:00",
-      "subject": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่ (#149)"
+      "sha": "1732117",
+      "fullSha": "1732117dcccad9daa53c573ff92d79c0ba6ecdeb",
+      "date": "2026-12-18T03:43:54+00:00",
+      "subject": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง (ชีต 8 เฟรม) (#152)"
     },
     "recent": [
+      {
+        "sha": "1732117",
+        "date": "2026-12-18T03:43:54+00:00",
+        "subject": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง (ชีต 8 เฟรม) (#152)"
+      },
       {
         "sha": "b42ceac",
         "date": "2026-12-18T03:23:04+00:00",
@@ -50,18 +55,13 @@
         "sha": "d9b61aa",
         "date": "2026-12-17T12:53:46+00:00",
         "subject": "docs: เพิ่มบทเรียนกระบวนการ L12-L17 และซ่อม state/manifest ที่ค้างหลัง #147 (#148)"
-      },
-      {
-        "sha": "9bf38b2",
-        "date": "2026-12-17T07:30:42+00:00",
-        "subject": "fix(home): ซ่อมรูและขอบดำของสไปร์ตัวละครและศัตรู (#147)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
       "pullRefs": 152,
-      "mergedPrs": 148
+      "mergedPrs": 149
     }
   },
   "gh": {
@@ -70,42 +70,34 @@
     "error": null,
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
-    "openPulls": [
-      {
-        "number": 152,
-        "title": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง",
-        "createdAt": "2026-12-18T02:52:05Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/152",
-        "draft": false
-      }
-    ],
+    "openPulls": [],
     "mainRuns": [
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "1732117",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50219358958",
+        "createdAt": "2026-12-18T03:43:57Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "1732117",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50219358925",
+        "createdAt": "2026-12-18T03:43:57Z"
+      },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "b42ceac",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50216738370",
-        "createdAt": "2026-12-18T03:23:08Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "b42ceac",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50216738353",
-        "createdAt": "2026-12-18T03:23:08Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "b42ceac",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50216738346",
-        "createdAt": "2026-12-18T03:23:08Z"
+        "headSha": "1732117",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50219358933",
+        "createdAt": "2026-12-18T03:43:57Z"
       }
     ]
   },
@@ -114,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 281769,
+    "tokens": 312600,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T03:23:50.174Z",
+    "at": "2026-12-18T06:25:49.966Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

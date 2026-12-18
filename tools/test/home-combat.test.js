@@ -46,13 +46,40 @@ function loadPlaywright() {
   await sleep(300);
   ok((await st(page)).armed === true, 'กดถือปืนแล้วสถานะถือปืน');
   ok((await page.getAttribute('#hero', 'src')).includes('./combat/idle-'), 'ตอนถือปืนตัวละครใช้ท่ารอพร้อมยิง');
+  // ถือปืนแล้วขยับไม่ได้ แต่หมุนทิศได้
   await page.evaluate(() => window.ninoHomeGrid.setHeroX(195));
+  const lockX0 = await page.evaluate(() => window.ninoHomeGrid.heroPos().x);
+  await page.evaluate(() => window.ninoHomeGrid.setJoystick(1, 0));
+  await sleep(400);
+  const lockX1 = await page.evaluate(() => window.ninoHomeGrid.heroPos().x);
+  ok(await page.evaluate(() => window.ninoHomeGrid.armedLocked()) === true, 'ถือปืนอยู่ ระบบล็อกการเดิน');
+  ok(Math.abs(lockX1 - lockX0) < 0.5, 'ถือปืนแล้วจอยสติ๊กไม่ทำให้ตัวละครขยับ (' + lockX0 + ' -> ' + lockX1 + ')');
+  await page.evaluate(() => window.ninoHomeGrid.setJoystick(-1, 0));
+  const faceL = await page.evaluate(() => window.ninoHomeGrid.heroFacing());
+  await page.evaluate(() => window.ninoHomeGrid.setJoystick(1, 0));
+  const faceR = await page.evaluate(() => window.ninoHomeGrid.heroFacing());
+  ok(faceL !== faceR, 'ถือปืนแล้วหมุนทิศตัวละครได้ (ซ้าย ' + faceL + ' ขวา ' + faceR + ')');
+  await page.evaluate(() => window.ninoHomeGrid.stopJoystick());
   await sleep(2200);
+  ok((await page.evaluate(() => window.ninoHomeGrid.autoAimTarget())) !== null, 'ออโต้เล็งจับเป้าศัตรูได้ขณะถือปืน');
   await page.click('#btn-fire');
   await sleep(100);
   ok(await page.$eval('#hero', el => el.classList.contains('muzzle')), 'กดยิงแล้วตัวละครมีแสงปากกระบอกปืน');
   ok(((await st(page)).kills) >= 1, 'ยิงโดนศัตรูที่อยู่ใกล้ตัว (ฆ่า ' + (await st(page)).kills + ')');
   await sleep(900);
+
+  // วางปืนแล้วกลับมาเดินได้ จากนั้นถือปืนใหม่
+  await page.click('#btn-hand');
+  await sleep(200);
+  ok((await page.evaluate(() => window.ninoHomeGrid.armedLocked())) === false, 'วางปืนแล้วไม่ล็อกการเดิน');
+  const freeX0 = await page.evaluate(() => window.ninoHomeGrid.heroPos().x);
+  await page.evaluate(() => window.ninoHomeGrid.setJoystick(1, 0));
+  await sleep(400);
+  await page.evaluate(() => window.ninoHomeGrid.stopJoystick());
+  const freeX1 = await page.evaluate(() => window.ninoHomeGrid.heroPos().x);
+  ok(Math.abs(freeX1 - freeX0) > 1, 'วางปืนแล้วเดินได้ (' + freeX0 + ' -> ' + freeX1 + ')');
+  await page.click('#btn-hand');
+  await sleep(200);
 
   // หลบหลังบังเกอร์ที่กลางจอ: ศัตรูที่วิ่งมาไม่ทำให้หัวใจลด
   await page.click('#btn-cover');
