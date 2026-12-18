@@ -35,8 +35,19 @@ function loadPlaywright() {
         openNino() { window.__opened += 1; },
         openSettings() { window.__calls.push('openSettings'); },
         openStore() { window.__calls.push('openStore'); },
+        openAgent(mode) { window.__calls.push('openAgent:' + mode); },
         listApps() { return '[]'; },
-        launchApp(id) { window.__launched.push(id); }
+        launchApp(id) { window.__launched.push(id); },
+        termOpen() {
+          window.__calls.push('termOpen');
+          window.ninoHomeTerminalOpened('t-test');
+        },
+        termWrite(sid, cmd) {
+          window.__calls.push('termWrite:' + sid + ':' + cmd);
+          window.ninoHomeTerminalOutput('mock: ' + cmd + '\n');
+          window.ninoHomeTerminalDone();
+        },
+        termKill(sid) { window.__calls.push('termKill:' + sid); }
       };
     });
     const page = await ctx.newPage();
@@ -151,20 +162,31 @@ function loadPlaywright() {
     await s.ctx.close();
   }
 
-  // 6) แตะ NINO เรียกสะพาน openNino; Dock: แชทเปิดได้ เรียนและเทอร์มินัลขึ้นว่ายังไม่พร้อม
+  // 6) แตะ NINO เรียกสะพาน openNino; Dock: แชท Agent Terminal เรียน ตั้งค่า
   {
     const s = await open({});
     const { page } = s;
     await page.locator('#nino-slot').getByRole('button', { name: 'NINO' }).click();
     check('แตะ NINO เรียกสะพาน openNino ครั้งเดียว', (await page.evaluate(() => window.__opened)) === 1);
     const dock = await page.evaluate(() => [...document.querySelectorAll('#dock .tile')].map(b => b.getAttribute('aria-label')));
-    check('Dock มี 4 ปุ่ม: แชท เรียน เทอร์มินัล ตั้งค่า', dock.join(',') === 'แชท,เรียน,เทอร์มินัล,ตั้งค่า', dock.join(','));
+    check('Dock มี 5 ปุ่ม: แชท เอเจนต์ เรียน เทอร์มินัล ตั้งค่า', dock.join(',') === 'แชท,เอเจนต์,เรียน,เทอร์มินัล,ตั้งค่า', dock.join(','));
     await page.locator('#dock-pull').click();
     check('ปุ่มดึงเปิดแถบด่วนด้านบน', await page.evaluate(() => document.getElementById('dock').classList.contains('open')));
+    await page.locator('#dock').getByRole('button', { name: 'เอเจนต์' }).click();
+    check('แตะ Agent บน Dock เปิดโหมด Code Agent', (await page.evaluate(() => window.__calls.includes('openAgent:code'))));
     await page.locator('#dock').getByRole('button', { name: 'เรียน' }).click();
     await sleep(100);
     const t = await page.evaluate(() => document.getElementById('toast').textContent);
     check('แตะเรียนใน Dock ขึ้นว่ายังไม่พร้อมใช้งาน', t.includes('ยังไม่พร้อมใช้งาน'), t);
+    await page.locator('#dock-pull').click();
+    await page.locator('#dock').getByRole('button', { name: 'เทอร์มินัล' }).click();
+    await sleep(100);
+    check('แตะเทอร์มินัลเปิดหน้าต่างเชลล์', await page.evaluate(() => document.getElementById('home-term').classList.contains('open')));
+    await page.getByRole('textbox', { name: 'คำสั่ง' }).fill('pwd');
+    await page.getByRole('button', { name: 'รัน' }).click();
+    await sleep(100);
+    const termText = await page.evaluate(() => document.getElementById('home-term-out').textContent);
+    check('เทอร์มินัลรันคำสั่งและรับผลผ่านสะพาน', termText.includes('mock: pwd'), termText);
     const clockText = await page.evaluate(() => document.getElementById('clock').textContent);
     check('นาฬิกาบนแถบสถานะแสดงรูปแบบ HH:MM', /^\d\d:\d\d$/.test(clockText), clockText);
     await s.ctx.close();
@@ -313,6 +335,8 @@ function loadPlaywright() {
     check('MainActivity ปิดตัวเมื่อได้รับ nino://home', main.includes('HOME_LINK') && main.includes('finish()'));
     check('MainActivity ข้ามอินโทรเมื่อเปิดจากปุ่ม NINO บนหน้าโฮม', main.includes('EXTRA_SKIP_INTRO') && main.includes('chat.html'));
     check('หน้าโฮมส่งคำสั่งข้ามอินโทร', read('android/app/src/main/java/app/nino/HomeActivity.kt').includes('EXTRA_SKIP_INTRO'));
+    check('Agent เปิดโหมด Code จากหน้าโฮม', read('android/app/src/main/java/app/nino/HomeActivity.kt').includes('openAgent') && main.includes('EXTRA_AGENT_MODE') && main.includes('chat.html?agent=$mode'));
+    check('Agent Terminal เปิดหน้าคอนโซลจาก query agent=terminal', read('js/agent-launch.js').includes("ninoConsole.open('terminal')"));
   }
 
   // 12) ฉาก 3 มิติ: โหลดครบแล้วแผ่นประตูหาย กดสวิตช์แล้วเปิด เดินถึงประตูแล้วเข้าห้อง ห้องอื่นปิด และออกได้

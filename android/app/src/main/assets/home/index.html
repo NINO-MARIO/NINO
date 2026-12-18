@@ -199,6 +199,42 @@
     content: ''; position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
     width: 36px; height: 4px; border-radius: 2px; background: rgba(230, 240, 255, 0.55);
   }
+  .home-term {
+    position: fixed; inset: 0; z-index: 30;
+    display: none; flex-direction: column;
+    background: #05090f; color: #e9e2ee;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .home-term.open { display: flex; }
+  .home-term-head {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 52px; padding: 8px 12px;
+    border-bottom: 1px solid var(--edge); background: #111827;
+  }
+  .home-term-head b { flex: 1; }
+  .home-term-head button, .home-term-form button {
+    min-height: 44px; border: 1px solid var(--edge); border-radius: 8px;
+    background: #172238; color: #e9e2ee; font: inherit;
+  }
+  .home-term-head button { padding: 6px 12px; }
+  .home-term-out {
+    flex: 1; min-height: 0; overflow: auto; margin: 0;
+    padding: 12px; white-space: pre-wrap; word-break: break-all;
+    background: #02050a; color: #dbeafe;
+    font: 13px/1.55 ui-monospace, Menlo, monospace;
+  }
+  .home-term-form {
+    display: flex; gap: 8px; padding: 8px 10px;
+    border-top: 1px solid var(--edge); background: #111827;
+  }
+  .home-term-form input {
+    flex: 1; min-width: 0; min-height: 44px;
+    border: 1px solid var(--edge); border-radius: 8px;
+    background: #05090f; color: #f8fafc;
+    padding: 8px 10px; font: 14px ui-monospace, Menlo, monospace;
+  }
+  .home-term-form button { padding: 6px 14px; }
   /* ลิ้นชักแอป: แอปทั้งหมดของผู้ใช้ เปิดด้วยปุ่มแอปหรือปัดขึ้นจากด้านล่าง */
   .drawer {
     position: fixed; inset: 0; z-index: 20;
@@ -313,6 +349,18 @@
   <div class="drawer-head"><span>แอปทั้งหมด</span><button type="button" class="drawer-close" id="drawer-close">ปิด</button></div>
   <div class="drawer-grid" id="drawer-grid"></div>
 </section>
+<section class="home-term" id="home-term" aria-label="เทอร์มินัล" aria-hidden="true">
+  <header class="home-term-head">
+    <b>เทอร์มินัล NINO</b>
+    <button type="button" id="home-term-restart">เริ่มใหม่</button>
+    <button type="button" id="home-term-close">ปิด</button>
+  </header>
+  <pre class="home-term-out" id="home-term-out" role="log" aria-live="polite"></pre>
+  <form class="home-term-form" id="home-term-form">
+    <input id="home-term-input" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="คำสั่ง" placeholder="พิมพ์คำสั่งเชลล์" />
+    <button type="submit">รัน</button>
+  </form>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function () {
@@ -352,8 +400,9 @@
   ];
   var DOCK = [
     { id: 'dock-chat', label: 'แชท', kind: 'nino' },
+    { id: 'dock-agent', label: 'เอเจนต์', kind: 'agent' },
     { id: 'dock-class', label: 'เรียน', kind: 'soon' },
-    { id: 'dock-term', label: 'เทอร์มินัล', kind: 'soon' },
+    { id: 'dock-term', label: 'เทอร์มินัล', kind: 'terminal' },
     { id: 'dock-settings', label: 'ตั้งค่า', kind: 'settings' }
   ];
 
@@ -437,6 +486,15 @@
   // เปิดแอปจริงผ่านสะพาน ถ้าไม่มีสะพานจะแจ้งเตือน
   function launch(item) {
     var bridge = window.NinoHome;
+    if (item.kind === 'agent') {
+      if (bridge && typeof bridge.openAgent === 'function') bridge.openAgent('code');
+      else toast('ยังไม่มีการเชื่อมต่อ');
+      return;
+    }
+    if (item.kind === 'terminal') {
+      openHomeTerminal();
+      return;
+    }
     if (item.kind === 'nino' || item.kind === 'app' || item.kind === 'settings' || item.kind === 'store') {
       var fn = item.kind === 'nino' ? 'openNino'
         : item.kind === 'settings' ? 'openSettings'
@@ -448,6 +506,101 @@
       }
     }
   }
+
+  var homeTermSid = '';
+  var homeTermBusy = false;
+  var homeTermOpening = false;
+  var homeTermHistory = [];
+  var homeTermHistoryIndex = 0;
+  var homeTermEl = null;
+  var homeTermOut = null;
+  var homeTermInput = null;
+
+  function homeTermAppend(text) {
+    if (!homeTermOut) return;
+    homeTermOut.textContent += String(text || '');
+    homeTermOut.scrollTop = homeTermOut.scrollHeight;
+  }
+  function closeHomeTerminal() {
+    if (homeTermEl) {
+      homeTermEl.classList.remove('open');
+      homeTermEl.setAttribute('aria-hidden', 'true');
+    }
+  }
+  function openHomeTerminal() {
+    if (!homeTermEl) {
+      homeTermEl = document.getElementById('home-term');
+      homeTermOut = document.getElementById('home-term-out');
+      homeTermInput = document.getElementById('home-term-input');
+    }
+    homeTermEl.classList.add('open');
+    homeTermEl.setAttribute('aria-hidden', 'false');
+    if (!homeTermSid && !homeTermOpening) {
+      homeTermOpening = true;
+      homeTermOut.textContent = '';
+      var bridge = window.NinoHome;
+      if (!bridge || typeof bridge.termOpen !== 'function') {
+        homeTermOpening = false;
+        homeTermAppend('เทอร์มินัลใช้ได้ในแอป NINO.apk เท่านั้น\n');
+        return;
+      }
+      bridge.termOpen();
+    }
+    setTimeout(function () { homeTermInput.focus(); }, 50);
+  }
+  function restartHomeTerminal() {
+    if (homeTermOpening) return;
+    var bridge = window.NinoHome;
+    if (homeTermSid && bridge && typeof bridge.termKill === 'function') bridge.termKill(homeTermSid);
+    homeTermSid = '';
+    homeTermBusy = false;
+    homeTermOut.textContent = '';
+    openHomeTerminal();
+  }
+  function sendHomeTerminal() {
+    var cmd = homeTermInput.value;
+    if (!cmd.trim() || homeTermBusy) return;
+    var agentCode = /^agent(?:\s+code)?$/i.test(cmd.trim());
+    var agentTerminal = /^agent\s+terminal$/i.test(cmd.trim());
+    if (agentCode || agentTerminal) {
+      var bridge = window.NinoHome;
+      if (bridge && typeof bridge.openAgent === 'function') {
+        bridge.openAgent(agentTerminal ? 'terminal' : 'code');
+        closeHomeTerminal();
+      } else {
+        homeTermAppend('ยังไม่มีการเชื่อมต่อเอเจนต์\n');
+      }
+      homeTermInput.value = '';
+      return;
+    }
+    if (!homeTermSid) return;
+    homeTermHistory.push(cmd);
+    homeTermHistoryIndex = homeTermHistory.length;
+    homeTermAppend('$ ' + cmd + '\n');
+    homeTermInput.value = '';
+    homeTermBusy = true;
+    var bridge = window.NinoHome;
+    if (bridge && typeof bridge.termWrite === 'function') bridge.termWrite(homeTermSid, cmd);
+  }
+  window.ninoHomeTerminalOpened = function (sid) {
+    homeTermOpening = false;
+    homeTermSid = String(sid || '');
+    homeTermBusy = false;
+    homeTermAppend(homeTermSid ? 'เชลล์พร้อมแล้ว (' + homeTermSid + ')\n' : 'ไม่สามารถเปิดเชลล์ได้\n');
+  };
+  window.ninoHomeTerminalOutput = function (text) {
+    homeTermAppend(text);
+  };
+  window.ninoHomeTerminalDone = function () {
+    homeTermBusy = false;
+  };
+  window.ninoHomeTerminalExit = function (event) {
+    event = event || {};
+    if (event.sid && homeTermSid && event.sid !== homeTermSid) return;
+    homeTermBusy = false;
+    homeTermAppend('เชลล์จบการทำงาน (รหัส ' + event.code + ')\n');
+    homeTermSid = '';
+  };
 
   function tileEl(item) {
     var b = document.createElement('button');
@@ -1188,6 +1341,23 @@
   document.getElementById('drawer-open').addEventListener('click', openDrawer);
   document.getElementById('drawer-close').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  document.getElementById('home-term-close').addEventListener('click', closeHomeTerminal);
+  document.getElementById('home-term-restart').addEventListener('click', restartHomeTerminal);
+  document.getElementById('home-term-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    sendHomeTerminal();
+  });
+  document.getElementById('home-term-input').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowUp' && homeTermHistory.length) {
+      e.preventDefault();
+      homeTermHistoryIndex = Math.max(0, homeTermHistoryIndex - 1);
+      this.value = homeTermHistory[homeTermHistoryIndex] || '';
+    } else if (e.key === 'ArrowDown' && homeTermHistory.length) {
+      e.preventDefault();
+      homeTermHistoryIndex = Math.min(homeTermHistory.length, homeTermHistoryIndex + 1);
+      this.value = homeTermHistoryIndex < homeTermHistory.length ? homeTermHistory[homeTermHistoryIndex] : '';
+    }
+  });
   exitBtn.addEventListener('click', leaveRoom);
 
   window.addEventListener('resize', function () {

@@ -21,6 +21,7 @@
   "index.html": "หน้าล็อบบี้ (เปิดแอป): วิดีโอเปิดแอป แล้วส่งต่อไป chat.html โหลดเฉพาะสิ่งที่ล็อบบี้ต้องใช้",
   "chat.html": "หน้าแชท NINO เต็มรูปแบบ (ของเดิมจาก index.html) เปิดหลังล็อบบี้ มีปุ่มกลับล็อบบี้",
   "js/boot.js": "ลงทะเบียน service worker (เว็บล้วน) + รีโหลดเมื่อมีตัวควบคุมใหม่",
+  "js/agent-launch.js": "เปิดโหมด Agent จากหน้าโฮม Android: Code เปิดโมเดลโค้ด ส่วน Terminal เปิดหน้าเทอร์มินัลพร้อมคำสั่ง agent",
   "js/characters.js": "ตัวละคร: สร้าง/เก็บ/สลับ/แชทต่อตัวละคร และลิ้นชักตัวละคร",
   "js/classroom.js": "ห้องเรียน NINO: ฉากวิดีโอวนลูป + วิจัยสูตรโค้ดเป็นร่างสกิล",
   "js/code-fast.js": "ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์",

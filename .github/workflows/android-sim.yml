@@ -52,6 +52,20 @@ jobs:
           gradle -p android assembleRelease --stacktrace --console=plain
           find android/app/build/outputs/apk/release -name '*.apk' | grep -q . || { echo "::error::ไม่พบ APK ของ release"; exit 1; }
           find android/app/build/outputs/apk/release -name '*.apk' -print
+      - name: เก็บไฟล์ APK จำลองและ release-debug
+        run: |
+          mkdir -p apk-artifacts
+          SIM_APK=$(find android/app/build/outputs/apk/sim -name '*.apk' | head -n 1)
+          RELEASE_APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -n "$SIM_APK"
+          test -n "$RELEASE_APK"
+          cp "$SIM_APK" apk-artifacts/NINO-sim.apk
+          cp "$RELEASE_APK" apk-artifacts/NINO-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NINO-built-apks
+          path: apk-artifacts/*.apk
+          retention-days: 7
       - name: รันบน emulator (API 34, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:

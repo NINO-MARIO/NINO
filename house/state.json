@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T08:18:01.484Z",
+  "generatedAt": "2026-12-18T15:10:02.733Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -12,29 +12,33 @@
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
-    },
-    {
-      "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา fix/ci-six-tests มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "fix/ci-six-tests",
-    "upstream": null,
-    "ahead": null,
+    "branch": "feat/home-agents-apk",
+    "upstream": "origin/feat/home-agents-apk",
+    "ahead": 0,
     "head": {
-      "sha": "b6b2ef5",
-      "fullSha": "b6b2ef5d8b63ef6d1f668cb6a0cc663cbe75cb78",
-      "date": "2026-12-18T08:17:42+00:00",
-      "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (เฉพาะ mock ของเทสต์)"
+      "sha": "f357d72",
+      "fullSha": "f357d7200206b3aa06e8b28c0dd3111f5920e1e6",
+      "date": "2026-12-18T10:29:57+00:00",
+      "subject": "ci: เก็บไฟล์ APK จากชุดบิลด์จำลอง"
     },
     "recent": [
       {
-        "sha": "b6b2ef5",
-        "date": "2026-12-18T08:17:42+00:00",
-        "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (เฉพาะ mock ของเทสต์)"
+        "sha": "f357d72",
+        "date": "2026-12-18T10:29:57+00:00",
+        "subject": "ci: เก็บไฟล์ APK จากชุดบิลด์จำลอง"
+      },
+      {
+        "sha": "34293d4",
+        "date": "2026-12-18T10:21:30+00:00",
+        "subject": "feat: เพิ่ม Agent บนหน้าโฮมและเชื่อมเทอร์มินัล"
+      },
+      {
+        "sha": "f38c00d",
+        "date": "2026-12-18T08:20:03+00:00",
+        "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (#156)"
       },
       {
         "sha": "8cd4a44",
@@ -45,50 +49,48 @@
         "sha": "cb42860",
         "date": "2026-12-18T07:12:51+00:00",
         "subject": "docs(plans): เพิ่มแผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) (#154)"
-      },
-      {
-        "sha": "7496096",
-        "date": "2026-12-18T06:48:14+00:00",
-        "subject": "feat(home): เฟสปืนและการเล็ง ถือปืนแล้วล็อกการเดิน หมุนทิศได้ และออโต้เล็งพร้อมวงเป้า (#153)"
-      },
-      {
-        "sha": "1732117",
-        "date": "2026-12-18T03:43:54+00:00",
-        "subject": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง (ชีต 8 เฟรม) (#152)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 155,
-      "mergedPrs": 152
+      "pullRefs": 157,
+      "mergedPrs": 153
     }
   },
   "gh": {
     "ok": true,
     "channel": "gh-rest",
     "error": null,
-    "repo": "NINO-MARIO/nino",
+    "repo": "NINO-MARIO/NINO",
     "takenAt": null,
-    "openPulls": [],
-    "mainRuns": [
+    "openPulls": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "8cd4a44",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50247848758",
-        "createdAt": "2026-12-18T07:24:26Z"
-      },
+        "number": 157,
+        "title": "Trial/bot runner",
+        "createdAt": "2026-12-18T09:11:00Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/157",
+        "draft": false
+      }
+    ],
+    "mainRuns": [
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "8cd4a44",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50247848697",
-        "createdAt": "2026-12-18T07:24:25Z"
+        "headSha": "f38c00d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50255815654",
+        "createdAt": "2026-12-18T08:20:07Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "f38c00d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50255815671",
+        "createdAt": "2026-12-18T08:20:07Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -106,9 +108,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 323897,
+    "tokens": 338993,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T08:18:01.354Z",
+    "at": "2026-12-18T15:10:00.705Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
