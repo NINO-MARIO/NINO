@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T03:02:14.567Z",
+  "generatedAt": "2026-12-18T03:23:54.339Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,33 +8,33 @@
   },
   "alerts": [
     {
+      "id": "unpushed",
+      "sev": "med",
+      "title": "สาขา feat/home-door-payload-v2 ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
+    },
+    {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
-    },
-    {
-      "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา feat/home-walk-w มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/home-walk-w",
-    "upstream": null,
-    "ahead": null,
+    "branch": "feat/home-door-payload-v2",
+    "upstream": "origin/main",
+    "ahead": 0,
     "head": {
-      "sha": "1375f9f",
-      "fullSha": "1375f9f7f92b5ffbf41b32a00daca4bcace23e7d",
-      "date": "2026-12-18T02:52:44+00:00",
-      "subject": "feat(home): เฟส W ตัวแยกท่าทางทั้งจอ จอยไซไฟ และความกว้างตัวละครคงที่"
+      "sha": "b42ceac",
+      "fullSha": "b42ceac99f9658944a0b467134795ca169377512",
+      "date": "2026-12-18T03:23:04+00:00",
+      "subject": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่ (#149)"
     },
     "recent": [
       {
-        "sha": "1375f9f",
-        "date": "2026-12-18T02:52:44+00:00",
-        "subject": "feat(home): เฟส W ตัวแยกท่าทางทั้งจอ จอยไซไฟ และความกว้างตัวละครคงที่"
+        "sha": "b42ceac",
+        "date": "2026-12-18T03:23:04+00:00",
+        "subject": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่ (#149)"
       },
       {
         "sha": "47521e0",
@@ -59,9 +59,9 @@
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
+      "branchOnRemote": false,
       "pullRefs": 152,
-      "mergedPrs": 147
+      "mergedPrs": 148
     }
   },
   "gh": {
@@ -77,13 +77,6 @@
         "createdAt": "2026-12-18T02:52:05Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/152",
         "draft": false
-      },
-      {
-        "number": 149,
-        "title": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่",
-        "createdAt": "2026-12-17T13:30:09Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/149",
-        "draft": false
       }
     ],
     "mainRuns": [
@@ -92,27 +85,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "47521e0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50212761894",
-        "createdAt": "2026-12-18T02:52:24Z"
+        "headSha": "b42ceac",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50216738370",
+        "createdAt": "2026-12-18T03:23:08Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "47521e0",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50212761856",
-        "createdAt": "2026-12-18T02:52:24Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "b42ceac",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50216738353",
+        "createdAt": "2026-12-18T03:23:08Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "7a28756",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50210193248",
-        "createdAt": "2026-12-18T02:32:25Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "b42ceac",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50216738346",
+        "createdAt": "2026-12-18T03:23:08Z"
       }
     ]
   },
@@ -121,9 +114,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 273640,
+    "tokens": 281769,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T03:02:11.312Z",
+    "at": "2026-12-18T03:23:50.174Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
