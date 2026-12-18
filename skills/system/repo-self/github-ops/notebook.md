@@ -53,3 +53,10 @@
 - Log ล่าสุดยังปฏิเสธ `actions/checkout@v4` และ `actions/setup-node@v4` ด้วย policy full-length commit SHA; ไม่มี test step เริ่มทำงาน
 - กฎ: การแก้เอกสารสกิลไม่ได้แก้ workflow policy; อย่ารันซ้ำเพื่อหวังผลต่างจนกว่า actions.lock หรือ workflow references จะถูกแก้จาก checkout จริงและอัปโหลดตามกติกา
 - ประตู: github-ops ส่วน 4.1 และ 5
+
+## 2026-12-19 — ยืนยัน blocker ซ้ำบน head ล่าสุดหลังเพิ่มขั้นตอน recovery
+- Head SHA: `48d705b8ffcce35dc863de56fc2911dfb63a4702`
+- Run ล่าสุด: `50359506124`; job `155357572003`; check `house` ล้มที่ `Set up job`
+- Log ล่าสุดยังปฏิเสธ `actions/checkout@v4` และ `actions/setup-node@v4` เพราะ policy บังคับ full-length commit SHA; ไม่มี test step เริ่มทำงาน
+- ข้อสรุป: เอกสาร recovery ใน PR ไม่สามารถแก้ policy ได้เอง ต้องมี checkout/gh CLI เพื่อสร้าง lockfile หรืออัปเดต workflow ตามกระบวนการที่อนุญาต
+- ประตู: github-ops ส่วน 4.1 และ 5
