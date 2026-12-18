@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T06:25:55.430Z",
+  "generatedAt": "2026-12-18T07:05:04.129Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,7 +10,7 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา feat/combat-aim ยังไม่มีบนรีโมต",
+      "title": "สาขา docs/process-plan ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     },
     {
@@ -21,16 +21,21 @@
     }
   ],
   "git": {
-    "branch": "feat/combat-aim",
+    "branch": "docs/process-plan",
     "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "1732117",
-      "fullSha": "1732117dcccad9daa53c573ff92d79c0ba6ecdeb",
-      "date": "2026-12-18T03:43:54+00:00",
-      "subject": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง (ชีต 8 เฟรม) (#152)"
+      "sha": "7496096",
+      "fullSha": "7496096d5dd76f9a84c03d6ff94b0f0fdc1eaf41",
+      "date": "2026-12-18T06:48:14+00:00",
+      "subject": "feat(home): เฟสปืนและการเล็ง ถือปืนแล้วล็อกการเดิน หมุนทิศได้ และออโต้เล็งพร้อมวงเป้า (#153)"
     },
     "recent": [
+      {
+        "sha": "7496096",
+        "date": "2026-12-18T06:48:14+00:00",
+        "subject": "feat(home): เฟสปืนและการเล็ง ถือปืนแล้วล็อกการเดิน หมุนทิศได้ และออโต้เล็งพร้อมวงเป้า (#153)"
+      },
       {
         "sha": "1732117",
         "date": "2026-12-18T03:43:54+00:00",
@@ -50,18 +55,13 @@
         "sha": "7a28756",
         "date": "2026-12-18T02:32:22+00:00",
         "subject": "fix(home): คืนแอนิเมชันเดิน วิ่ง นั่ง ที่หายจากการซ่อมสไปร์ต (#150)"
-      },
-      {
-        "sha": "d9b61aa",
-        "date": "2026-12-17T12:53:46+00:00",
-        "subject": "docs: เพิ่มบทเรียนกระบวนการ L12-L17 และซ่อม state/manifest ที่ค้างหลัง #147 (#148)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 152,
-      "mergedPrs": 149
+      "pullRefs": 153,
+      "mergedPrs": 150
     }
   },
   "gh": {
@@ -73,31 +73,31 @@
     "openPulls": [],
     "mainRuns": [
       {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "7496096",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50242923250",
+        "createdAt": "2026-12-18T06:48:17Z"
+      },
+      {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "1732117",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50219358958",
-        "createdAt": "2026-12-18T03:43:57Z"
+        "headSha": "7496096",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50242923069",
+        "createdAt": "2026-12-18T06:48:17Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "1732117",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50219358925",
-        "createdAt": "2026-12-18T03:43:57Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "1732117",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50219358933",
-        "createdAt": "2026-12-18T03:43:57Z"
+        "headSha": "7496096",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50242922940",
+        "createdAt": "2026-12-18T06:48:17Z"
       }
     ]
   },
@@ -106,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 312600,
+    "tokens": 340925,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T06:25:49.966Z",
+    "at": "2026-12-18T07:05:02.895Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
