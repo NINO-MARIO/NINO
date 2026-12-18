@@ -36,6 +36,13 @@
 
 ## 2026-12-19 — ขอบเขตการ pin Actions กว้างกว่า workflow ที่ล้ม
 - ตรวจรายการ .github/workflows พบ workflow 9 ไฟล์: android-keystore, android-rekey, android-sim, android, house-notify, model-release, nds-room-tests, nds-wasm และ unpack-zip
-- ตรวจบรรทัด uses ของ workflow ทั้ง 9 ไฟล์ พบ action references แบบ tag ได้แก่ actions/checkout@v4, actions/setup-java@v4, actions/setup-node@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v5 และ actions/setup-go@v5
+- ตรวจบรรทัด uses ของ workflow ทั้ง 9 ไฟล์ พบ action references แบบ tag ได้แก่ actions/checkout@v4, actions/setup-java@v4, actions/setup-node@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v5, actions/setup-go@v5 และ reactivecircus/android-emulator-runner@v2
 - กฎ: อย่าแก้เฉพาะ house-notify.yml แล้วคิดว่าระบบ CI ทั้งหมดพร้อม; ถ้าใช้ actions.lock ต้องสร้างจาก workflow ทั้งชุดตามที่ gh actions-lock รองรับ และตรวจ lockfile ที่ generator สร้าง
 - ประตู: github-ops ส่วน 2, 4 และ 5
+
+## 2026-12-19 — รายละเอียด reusable workflow และขอบเขต lockfile
+- ตรวจ `.github/workflows/android.yml` พบ job-level reusable workflow call `uses: ./.github/workflows/nds-wasm.yml`; เป็น workflow ใน repo เดียวกันและอ้างอิง commit เดียวกับ caller ตามเอกสาร GitHub จึงไม่ใช่ remote action dependency
+- ตรวจ workflow ทั้ง 9 ไฟล์แล้วไม่พบ remote reusable workflow call หรือ local action call `uses: ./path` ใน steps; มี local reusable workflow call ข้างต้นหนึ่งจุด
+- เพิ่ม action ที่ตกหล่นจาก inventory เดิม: `reactivecircus/android-emulator-runner@v2` ใน `android-sim.yml`
+- เบาะแสจาก GitHub Docs: dependency lockfile ไม่ pin `jobs.<id>.uses`; reusable workflow จาก repo อื่นต้องใช้ full SHA ส่วน same-repo `./.github/workflows/...` ใช้ commit เดียวกับ caller
+- กฎ: ตรวจ `uses:` ทุกตำแหน่ง ไม่ใช่เฉพาะ `steps[*].uses`; แยก action, local action และ reusable workflow ให้ถูกก่อนสร้าง lockfile
