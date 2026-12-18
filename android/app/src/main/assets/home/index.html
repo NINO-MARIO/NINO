@@ -246,6 +246,11 @@
   .stage.inside .scene { opacity: 0; }
   .enemies { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   .enemy { position: absolute; left: 0; top: 0; height: var(--eh, 120px); width: auto; will-change: transform; }
+  /* เป้าเล็งของออโต้เล็ง: วงแหวนรอบศัตรูที่จะถูกยิง */
+  .reticle { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid rgba(255, 92, 140, 0.9); border-radius: 50%; box-shadow: 0 0 10px rgba(255, 92, 140, 0.55); pointer-events: none; }
+  .reticle::before, .reticle::after { content: ''; position: absolute; background: rgba(255, 92, 140, 0.9); }
+  .reticle::before { left: 50%; top: -8px; bottom: -8px; width: 2px; margin-left: -1px; }
+  .reticle::after { top: 50%; left: -8px; right: -8px; height: 2px; margin-top: -1px; }
   /* ปุ่มต่อสู้ (แสดงเฉพาะตอนอยู่ในห้อง) */
   .cbtns { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 7; display: none; gap: 12px; }
   .stage.inside .cbtns { display: flex; }
@@ -624,9 +629,9 @@
   var WAVE_SIZE = 3;
   var WAVE_EVERY = 7;      // วินาทีระหว่างลูกคลื่น
   var MAX_ALIVE = 6;
-  var HIT_W = 120;         // ระยะแนวนอน (พิกเซล) ที่ยิงโดนจากตัวละคร
   var COVER_W = 130;       // ระยะแนวนอนจากกลางบังเกอร์ที่หลบได้
   var HP_MAX = 3;
+  var AIM_W = 260;         // ระยะแนวนอนที่ออโต้เล็งจับเป้าได้ (พิกเซล)
   var IDLE_MS = 250, SHOOT_MS = 180, COVER_MS = 120;
   var hudEl = document.getElementById('hud');
   var handBtn = document.getElementById('btn-hand');
@@ -637,6 +642,7 @@
   var enemyEl = document.getElementById('enemies');
   var combat = null;       // สถานะรอบต่อสู้ของห้องที่เข้าอยู่ (null = ไม่อยู่ในห้อง)
   var combatRaf = 0, combatLast = 0;
+  var reticleEl = null;    // เป้าเล็งของออโต้เล็ง (สร้างตอนใช้งานครั้งแรก)
 
   handBtn.addEventListener('click', toggleHand);
   fireBtn.addEventListener('click', fire);
@@ -644,6 +650,34 @@
   restartBtn.addEventListener('click', restartCombat);
 
   function combatNow() { return performance.now(); }
+  // ถือปืนอยู่แล้วตัวละครขยับไม่ได้ เหลือหมุนทิศได้อย่างเดียว
+  function armedLock() { return !!(combat && combat.armed && combat.hp > 0); }
+  // ออโต้เล็ง: เลือกศัตรูที่ใกล้ประตูที่สุด (d มากสุด) ในระยะ AIM_W
+  function pickTarget() {
+    if (!combat || !combat.armed) return null;
+    var best = null;
+    combat.enemies.forEach(function (e) {
+      var x = stageEl.clientWidth / 2 + LANES[e.lane][0] * (0.05 + 0.95 * e.d);
+      if (Math.abs(x - pos.x) <= AIM_W && (!best || e.d > best.d)) best = e;
+    });
+    return best;
+  }
+  function placeReticle() {
+    var t = combat && combat.target;
+    if (!t || !t.el.parentNode) {
+      if (reticleEl) reticleEl.style.display = 'none';
+      return;
+    }
+    if (!reticleEl) {
+      reticleEl = document.createElement('div');
+      reticleEl.className = 'reticle';
+      reticleEl.setAttribute('aria-hidden', 'true');
+    }
+    if (reticleEl.parentNode !== enemyEl) enemyEl.appendChild(reticleEl);
+    reticleEl.style.display = '';
+    reticleEl.style.left = t.el.style.left;
+    reticleEl.style.top = t.el.style.top;
+  }
   function coverActive() {
     return !!(combat && combat.covered && Math.abs(pos.x - stageEl.clientWidth / 2) <= COVER_W);
   }
@@ -739,6 +773,8 @@
       if (combat.covered) combat.coverT = Math.min(COVER_MS * 3, combat.coverT + dt * 1000);
       else combat.coverT = 0;
     }
+    combat.target = pickTarget();
+    placeReticle();
     applyCombatPose(now);
     renderCombat();
     combatRaf = requestAnimationFrame(combatTick);
@@ -757,6 +793,7 @@
     if (combat) combat.enemies.forEach(removeEnemy);
     combat = null;
     enemyEl.textContent = '';
+    reticleEl = null;
     stageEl.classList.remove('over', 'flash');
   }
   function toggleHand() {
@@ -780,11 +817,8 @@
     combat.shootUntil = now + SHOOT_MS * 4;
     heroEl.classList.add('muzzle');
     setTimeout(function () { heroEl.classList.remove('muzzle'); }, SHOOT_MS * 2);
-    var best = null;
-    combat.enemies.forEach(function (e) {
-      var x = stageEl.clientWidth / 2 + LANES[e.lane][0] * (0.05 + 0.95 * e.d);
-      if (Math.abs(x - pos.x) <= HIT_W && (!best || e.d > best.d)) best = e;
-    });
+    // ยิงตามเป้าของออโต้เล็ง (ตัดสินการเล็งจากเป้า ไม่ใช่จากตำแหน่งตัวละคร)
+    var best = pickTarget();
     if (best) {
       removeEnemy(best);
       combat.enemies = combat.enemies.filter(function (e) { return e !== best; });
@@ -918,6 +952,7 @@
     var m = Math.min(1, len / (R * 0.7));
     if (len > 0) { dx /= len; dy /= len; }
     if (m < DEADZONE) { inX = 0; inY = 0; inMag = 0; }
+    else if (armedLock()) { inX = 0; inY = 0; inMag = 0; facing = dirFromVector(dx, dy); }
     else { inX = dx * m; inY = dy * m; inMag = m; facing = dirFromVector(dx, dy); }
     knobEl.style.transform = 'translate(' + (dx * m * R * 0.6) + 'px,' + (dy * m * R * 0.6) + 'px)';
     if (inMag > 0) startLoop();
@@ -1194,11 +1229,14 @@
     currentFace: function () { return face; },
     layout: function () { return { cols: cols(), icon: readIcon() }; },
     heroFacing: function () { return facing; },
+    armedLocked: function () { return armedLock(); },
+    autoAimTarget: function () { return combat && combat.target ? combat.target.lane : null; },
     heroPos: function () { return { x: pos.x, y: pos.y }; },
     setJoystick: function (dx, dy) {
       // ใช้ทดสอบ: จำลองการเอียงจอยสติ๊ก (dx, dy อยู่ในช่วง -1..1, dy บวกคือลงล่าง)
       var m = Math.min(1, Math.hypot(dx, dy));
       if (m < DEADZONE) { padRelease(); return; }
+      if (armedLock()) { inX = 0; inY = 0; inMag = 0; facing = dirFromVector(dx, dy); return; }
       inX = (dx / Math.hypot(dx, dy)) * m; inY = (dy / Math.hypot(dx, dy)) * m; inMag = m;
       facing = dirFromVector(dx, dy);
       startLoop();
