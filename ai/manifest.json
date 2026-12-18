@@ -75,6 +75,11 @@
    "sha": "d8cf21921c6be7f8"
   },
   {
+   "path": "docs/plans/NINO-process-plan.md",
+   "bytes": 10162,
+   "sha": "7343e357fc0519f4"
+  },
+  {
    "path": "games/nds/CORE-CONTRACT.md",
    "bytes": 6859,
    "sha": "638073e6d7b2668f"
@@ -191,8 +196,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3857,
-   "sha": "3b642b98d9329026"
+   "bytes": 4038,
+   "sha": "025b21a868ab7258"
   },
   {
    "path": "house/test.js",
