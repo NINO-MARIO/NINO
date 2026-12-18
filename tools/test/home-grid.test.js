@@ -142,14 +142,12 @@ function loadPlaywright() {
   {
     const s = await open({});
     const { page } = s;
-    // ค้างนิ่งก่อนแล้วลาก = จอยสติ๊ก ต้องไม่เปิดลิ้นชัก (เฟส W: ตัวแยกท่าทางบนจอทั้งจอ)
     await page.mouse.move(70, 740);
     await page.mouse.down();
-    await sleep(220);
     await page.mouse.move(70, 560, { steps: 8 });
     await page.mouse.up();
     await sleep(350);
-    check('ค้างแล้วลากเป็นจอยสติ๊กไม่เปิดลิ้นชัก', !(await page.evaluate(() => window.ninoHomeGrid.drawerOpen())));
+    check('การปัดที่เริ่มจากจอยสติ๊กไม่เปิดลิ้นชัก', !(await page.evaluate(() => window.ninoHomeGrid.drawerOpen())));
     await s.ctx.close();
   }
 
@@ -223,7 +221,7 @@ function loadPlaywright() {
     const W = await page.evaluate(() => document.getElementById('stage').clientWidth);
     await page.mouse.move(100, 500);
     await page.mouse.down();
-    await sleep(220);  // ต้องค้างครบ HOLD_MS (150 ms) จอยจึงปรากฏ
+    await sleep(80);
     const a = await padState();
     check('แตะครึ่งซ้ายแล้วจอยโผล่ที่จุดแตะ', a.show && Math.abs(a.left - 100) < 2 && Math.abs(a.top - 500) < 2, JSON.stringify(a));
     await page.mouse.move(100, 200, { steps: 8 });
@@ -231,7 +229,7 @@ function loadPlaywright() {
     const b = await padState();
     check('ลากนิ้วขึ้น จอยตามนิ้วไปด้วย (ไม่ค้างที่จุดเดิม)', b.top < 500 - 100, 'top = ' + b.top);
     check('ติดตามนิ้วแล้วทิศยังชี้ขึ้น (ทิศ 0)', (await page.evaluate(() => window.ninoHomeGrid.heroFacing())) === 0);
-    check('จอยไม่ล้นออกนอกจอ', b.left <= W, 'left = ' + b.left + ' / ' + W);
+    check('จอยไม่ล้นออกนอกครึ่งซ้ายของจอ', b.left <= W / 2, 'left = ' + b.left + ' / ' + (W / 2));
     await page.mouse.up();
     await sleep(200);
     check('ปล่อยนิ้วแล้วจอยยังอยู่ช่วงสั้นๆ', (await padState()).show);
@@ -243,14 +241,13 @@ function loadPlaywright() {
     await page.mouse.down();
     await page.mouse.up();
     await sleep(200);
-    check('แตะเฉยๆ (ไม่ค้าง ไม่ขยับ) ไม่เปิดจอยสติ๊ก', !(await padState()).show);
-    // ปัดขึ้นเร็วจากครึ่งซ้ายล่าง = ลิ้นชัก (ไม่มีโซนห้ามแล้ว)
+    check('แตะครึ่งขวาไม่เปิดจอยสติ๊ก', !(await padState()).show);
     await page.mouse.move(100, 800);
     await page.mouse.down();
     await page.mouse.move(100, 600, { steps: 8 });
     await page.mouse.up();
     await sleep(200);
-    check('ปัดขึ้นเร็วที่ครึ่งซ้ายล่างเปิดลิ้นชัก', await page.evaluate(() => window.ninoHomeGrid.drawerOpen()));
+    check('ปัดขึ้นที่ครึ่งซ้ายไม่เปิดลิ้นชัก', !(await page.evaluate(() => window.ninoHomeGrid.drawerOpen())));
     await page.mouse.move(W - 60, 800);
     await page.mouse.down();
     await page.mouse.move(W - 60, 600, { steps: 8 });
@@ -326,12 +323,13 @@ function loadPlaywright() {
     const ready = await page.evaluate(() => window.ninoHomeGrid.sceneReady());
     const prog = await page.evaluate(() => window.ninoHomeGrid.sceneProgress());
     check('ฉากโหลดไฟล์ครบและถึง 100%', ready === true && prog === 100, 'พร้อม = ' + ready + ', % = ' + prog);
-    const leafGone = await page.evaluate(() => [0, 1, 2, 3].every(k => window.ninoHomeGrid.doorLeafHidden(k)));
-    check('โหลดครบแล้วแผ่นประตูทั้งสี่หายไป', leafGone);
+    const frames0 = await page.evaluate(() => [0, 1, 2, 3].map(k => window.ninoHomeGrid.doorFrame(k)));
+    check('ก่อนกดสวิตช์ประตูทั้งสี่ใช้เฟรม 1 (ปิดสนิท)', frames0.every(f => f === 0), frames0.join(','));
     const gated = await page.evaluate(() => [0, 1, 2, 3].every(k => window.ninoHomeGrid.doorShowsGate(k)));
     check('ประตูทั้งสี่มีกำแพงพลังงานรอการเปิด', gated);
     await page.getByRole('button', { name: 'สวิตช์ประตู 1' }).click();
     check('กดสวิตช์ประตู 1 แล้วประตูเปิด', await page.evaluate(() => window.ninoHomeGrid.doorOpen(0)));
+    check('ประตูที่เปิดแล้วใช้เฟรม 8 (เปิดสุด)', (await page.evaluate(() => window.ninoHomeGrid.doorFrame(0))) === 7);
     check('ประตูที่เปิดแล้วกำแพงพลังงานหายไป', !(await page.evaluate(() => window.ninoHomeGrid.doorShowsGate(0))));
     await page.evaluate(() => window.ninoHomeGrid.setJoystick(0, -1));
     for (let i = 0; i < 80 && (await page.evaluate(() => window.ninoHomeGrid.insideRoom())) < 0; i++) await sleep(60);
