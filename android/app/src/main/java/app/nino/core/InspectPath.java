@@ -62,7 +62,7 @@ public final class InspectPath {
         if (raw.length() > 512) throw new InspectError(PATH_INVALID, "path too long");
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
-            if (c < 0x20 || c == 0x7f) throw new InspectError(PATH_INVALID, "control character");
+            if (Character.isISOControl(c)) throw new InspectError(PATH_INVALID, "control character");
             if (c == '\\') throw new InspectError(PATH_INVALID, "backslash");
             if (c == '%') throw new InspectError(PATH_INVALID, "percent escape");
         }

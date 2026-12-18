@@ -6,7 +6,7 @@ final class InspectTests {
     static void all() {
         // ---- path safety: every escape must be refused with PATH_INVALID ----
         String[] bad = {"", "../x.js", "a/../b.js", "./a.js", "a//b.js", "/etc/passwd", "js\\app.js",
-            "%2e%2e/x.js", "%252e%252e/x.js", "a\u0000b.js", "a\nb.js", "a/", "js/."};
+            "%2e%2e/x.js", "%252e%252e/x.js", "a\u0000b.js", "a\nb.js", "a\u007fb.js", "a\u0080b.js", "a\u009fb.js", "a/", "js/."};
         for (String b : bad) {
             try {
                 InspectPath.normalize(b);
