@@ -178,6 +178,8 @@
 | `tools/make-manifests.py` | สร้าง home.json · skills/manifest.json · ai/manifest.json |
 | [ล็อก] `tools/make-now.js` | สร้าง NOW.md จากโค้ดจริง (--check = ตรวจว่าตรงไหม) |
 | `tools/make-packs.py` | สร้าง packs/manifest.json (ขนาด+sha256+เวอร์ชันจากเนื้อไฟล์) --check = ตรวจว่าตรงไหม |
+| `tools/merge-guard.js` | ตรรกะประตูก่อนรวม PR: ปฏิเสธถ้า check-run ยังไม่จบหรือไม่ผ่าน |
+| `tools/merge-guard.sh` | คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh) |
 | `tools/mirror-168ro.sh` | ดาวน์โหลดเว็บ 168ro.online เก็บเป็นสำเนาในเครื่อง (รันบนเครื่องที่มีเน็ต) ไม่เก็บรหัสผ่าน ดู js/site168.js |
 | `tools/mirror-zombie.sh` | ดาวน์โหลดเกม Zombie Warehouse เก็บเป็นสำเนาใน games/zombie-warehouse (รันบนเครื่องที่มีเน็ต) ดู js/zombie.js |
 | `tools/model-release.json` | รายการโมเดลที่ปล่อยเป็น Release พร้อม revision, sha256, ขนาด และใบอนุญาต |

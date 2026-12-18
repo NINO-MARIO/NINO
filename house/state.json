@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T07:05:04.129Z",
+  "generatedAt": "2026-12-18T07:18:56.926Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,7 +10,7 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา docs/process-plan ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/merge-guard ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     },
     {
@@ -21,16 +21,21 @@
     }
   ],
   "git": {
-    "branch": "docs/process-plan",
+    "branch": "feat/merge-guard",
     "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "7496096",
-      "fullSha": "7496096d5dd76f9a84c03d6ff94b0f0fdc1eaf41",
-      "date": "2026-12-18T06:48:14+00:00",
-      "subject": "feat(home): เฟสปืนและการเล็ง ถือปืนแล้วล็อกการเดิน หมุนทิศได้ และออโต้เล็งพร้อมวงเป้า (#153)"
+      "sha": "cb42860",
+      "fullSha": "cb42860d383c4a5d751527fcd9d49cf715d45f99",
+      "date": "2026-12-18T07:12:51+00:00",
+      "subject": "docs(plans): เพิ่มแผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) (#154)"
     },
     "recent": [
+      {
+        "sha": "cb42860",
+        "date": "2026-12-18T07:12:51+00:00",
+        "subject": "docs(plans): เพิ่มแผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) (#154)"
+      },
       {
         "sha": "7496096",
         "date": "2026-12-18T06:48:14+00:00",
@@ -49,19 +54,14 @@
       {
         "sha": "47521e0",
         "date": "2026-12-18T02:52:21+00:00",
-        "subject": "docs(art): เพิ่มหนังสือวาดประตู 4×2 และแม่แบบ SVG พร้อมปุ่มส่งออก PNG (#151)"
-      },
-      {
-        "sha": "7a28756",
-        "date": "2026-12-18T02:32:22+00:00",
-        "subject": "fix(home): คืนแอนิเมชันเดิน วิ่ง นั่ง ที่หายจากการซ่อมสไปร์ต (#150)"
+        "subject": "docs(art): เพิ่มหนังสือวาดประตู 4x2 และแม่แบบ SVG พร้อมปุ่มส่งออก PNG (#151)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 153,
-      "mergedPrs": 150
+      "pullRefs": 154,
+      "mergedPrs": 151
     }
   },
   "gh": {
@@ -77,18 +77,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "7496096",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50242923250",
-        "createdAt": "2026-12-18T06:48:17Z"
+        "headSha": "cb42860",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50246247284",
+        "createdAt": "2026-12-18T07:12:55Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "7496096",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50242923069",
-        "createdAt": "2026-12-18T06:48:17Z"
+        "headSha": "cb42860",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50246247174",
+        "createdAt": "2026-12-18T07:12:55Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -106,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 340925,
+    "tokens": 356654,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T07:05:02.895Z",
+    "at": "2026-12-18T07:18:53.793Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
