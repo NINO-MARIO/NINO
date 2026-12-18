@@ -18,7 +18,7 @@ const mode = {};
 const MODELS = ['gemini-4-hydrogen', 'gemini-A', 'gemini-B', 'gemini-C'];
 const KEYERR = { status: 400, errStatus: 'INVALID_ARGUMENT', message: 'API key not valid. Please pass a valid API key.' };
 function mockFetch(url) {
-  if (/\/models\?key=/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: MODELS.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
+  if (/\/models(\?key=|$)/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: MODELS.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
   const model = /\/models\/([^:/?]+):(?:stream)?[gG]enerateContent/.exec(url)[1];
   const st = mode[model] || mode.all || 'ok';
   return Promise.resolve().then(() => {
@@ -30,7 +30,7 @@ function mockFetch(url) {
     if (st === 'busy') return { ok: false, status: 503, json: async () => ({ error: { status: 'UNAVAILABLE', message: 'overloaded' } }) };
   });
 }
-const ctx = { window: {}, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, TypeError, encodeURIComponent };
+const ctx = { window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, TypeError, encodeURIComponent };
 vm.createContext(ctx); vm.runInContext(code, ctx);
 vm.runInContext(`setCfg({ ...getCfg(), apiKey: 'FAKE-KEY', model: 'gemini-A', modelList: ['gemini-A', 'gemini-B'] })`, ctx);
 const run = s => vm.runInContext(s, ctx);

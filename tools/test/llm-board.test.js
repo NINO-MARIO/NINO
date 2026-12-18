@@ -26,7 +26,7 @@ const mode = {};
 let calls = [];
 const MODELS = ['gemini-4-hydrogen', 'gemini-A', 'gemini-B', 'gemini-C', 'gemini-D'];
 function mockFetch(url) {
-  if (/\/models\?key=/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: MODELS.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
+  if (/\/models(\?key=|$)/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: MODELS.map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
   const m = /\/(v1beta|v1)\/models\/([^:/?]+):(?:stream)?[gG]enerateContent/.exec(url);
   const ver = m[1], model = m[2];
   calls.push(model + '@' + ver);
@@ -46,7 +46,7 @@ const MINUTE = { status: 429, errStatus: 'RESOURCE_EXHAUSTED', message: 'Too man
   { '@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{ quotaMetric: 'x', quotaId: 'GenerateContentPerMinutePerProjectPerModel-FreeTier', quotaValue: '10' }] },
   { '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '12s' }] };
 const NODETAIL = { status: 429, errStatus: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded' };
-const ctx = { window: {}, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, TypeError, encodeURIComponent, isFinite, parseFloat };
+const ctx = { window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, TypeError, encodeURIComponent, isFinite, parseFloat };
 vm.createContext(ctx); vm.runInContext(code, ctx);
 const run = s => vm.runInContext(s, ctx);
 run(`setCfg({ ...getCfg(), apiKey: 'FAKE-KEY', model: 'gemini-A', modelList: ['gemini-A','gemini-B'] })`);

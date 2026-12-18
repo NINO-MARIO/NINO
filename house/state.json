@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T07:18:56.926Z",
+  "generatedAt": "2026-12-18T08:18:01.484Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,29 +8,39 @@
   },
   "alerts": [
     {
-      "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/merge-guard ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
-    },
-    {
       "id": "handoff-stale",
       "sev": "low",
       "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 4 วัน",
       "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+    },
+    {
+      "id": "unpushed",
+      "sev": "low",
+      "title": "สาขา fix/ci-six-tests มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "feat/merge-guard",
-    "upstream": "origin/main",
-    "ahead": 0,
+    "branch": "fix/ci-six-tests",
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "cb42860",
-      "fullSha": "cb42860d383c4a5d751527fcd9d49cf715d45f99",
-      "date": "2026-12-18T07:12:51+00:00",
-      "subject": "docs(plans): เพิ่มแผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) (#154)"
+      "sha": "b6b2ef5",
+      "fullSha": "b6b2ef5d8b63ef6d1f668cb6a0cc663cbe75cb78",
+      "date": "2026-12-18T08:17:42+00:00",
+      "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (เฉพาะ mock ของเทสต์)"
     },
     "recent": [
+      {
+        "sha": "b6b2ef5",
+        "date": "2026-12-18T08:17:42+00:00",
+        "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (เฉพาะ mock ของเทสต์)"
+      },
+      {
+        "sha": "8cd4a44",
+        "date": "2026-12-18T07:24:23+00:00",
+        "subject": "feat(ci): ประตูก่อนรวม PR (merge-guard) และแก้ป้ายรายการที่ตรวจไม่ผ่าน (#155)"
+      },
       {
         "sha": "cb42860",
         "date": "2026-12-18T07:12:51+00:00",
@@ -45,23 +55,13 @@
         "sha": "1732117",
         "date": "2026-12-18T03:43:54+00:00",
         "subject": "feat(home): ประตูไล่เฟรมตาม % การโหลดจริง (ชีต 8 เฟรม) (#152)"
-      },
-      {
-        "sha": "b42ceac",
-        "date": "2026-12-18T03:23:04+00:00",
-        "subject": "feat(home): เฟส W ตัวแยกท่าทาง จอยไซไฟ และกล่องตัวละครคงที่ (#149)"
-      },
-      {
-        "sha": "47521e0",
-        "date": "2026-12-18T02:52:21+00:00",
-        "subject": "docs(art): เพิ่มหนังสือวาดประตู 4x2 และแม่แบบ SVG พร้อมปุ่มส่งออก PNG (#151)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 154,
-      "mergedPrs": 151
+      "branchOnRemote": true,
+      "pullRefs": 155,
+      "mergedPrs": 152
     }
   },
   "gh": {
@@ -77,18 +77,18 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "cb42860",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50246247284",
-        "createdAt": "2026-12-18T07:12:55Z"
+        "headSha": "8cd4a44",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50247848758",
+        "createdAt": "2026-12-18T07:24:26Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "cb42860",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50246247174",
-        "createdAt": "2026-12-18T07:12:55Z"
+        "headSha": "8cd4a44",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50247848697",
+        "createdAt": "2026-12-18T07:24:25Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -106,9 +106,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 356654,
+    "tokens": 323897,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T07:18:53.793Z",
+    "at": "2026-12-18T08:18:01.354Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

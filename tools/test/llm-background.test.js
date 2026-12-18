@@ -15,7 +15,7 @@ const MODELS = ['gemini-4-hydrogen', 'gemini-A', 'gemini-B', 'gemini-N', 'gemini
 function makeCtx(modes, calls, extra = []) {
   const mockFetch = url => {
     calls.push(url);
-    if (/\/models\?key=/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: [...MODELS, ...extra].map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
+    if (/\/models(\?key=|$)/.test(url)) return Promise.resolve().then(() => ({ ok: true, json: async () => ({ models: [...MODELS, ...extra].map(n => ({ name: 'models/' + n, supportedGenerationMethods: ['generateContent'] })) }) }));
     const m = /\/(v1beta|v1)\/models\/([^:/?]+):(?:stream)?[gG]enerateContent/.exec(url);
     const ver = m[1], model = m[2];
     const st = modes[model] || 'ok';
@@ -26,7 +26,7 @@ function makeCtx(modes, calls, extra = []) {
       return { ok: false, status: 404, json: async () => ({ error: { status: 'NOT_FOUND', message: model + ' is not found' } }) };
     });
   };
-  const ctx = { window: {}, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, TypeError, encodeURIComponent };
+  const ctx = { window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, String, Number, RegExp, Error, TypeError, encodeURIComponent };
   vm.createContext(ctx); vm.runInContext(code, ctx);
   return ctx;
 }
