@@ -18,7 +18,7 @@ function bridgePageIds(seed) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/native-bridge.js'), 'utf8'), ctx, { filename: 'js/native-bridge.js' });
   const request = win.ninoNative.call('probe');
   request.cancel();
-  return { sent, request };
+  return { sent, request, native: win.NinoNative };
 }
 {
   const oldPage = bridgePageIds(100);
@@ -29,6 +29,11 @@ function bridgePageIds(seed) {
   ok(oldTarget !== newTarget, 'bridge request IDs differ across WebView page lifetimes');
   ok(oldCancel && oldCancel.target === oldTarget, 'cancel retains the exact originating page request ID');
   ok(newTarget.indexOf('n') === 0 && newTarget.indexOf('-') > 1, 'bridge request ID includes page nonce and per-page sequence');
+  oldPage.request.cancel();
+  ok(oldPage.sent.filter(m => m.op === 'cancel').length === 1, 'repeated cancel calls send only one native cancellation request');
+  oldPage.native.onmessage({ data: JSON.stringify({ id: oldTarget, done: true }) });
+  oldPage.request.cancel();
+  ok(oldPage.sent.filter(m => m.op === 'cancel').length === 1, 'cancel after terminal completion is a no-op');
 }
 
 function load(file, extra) {
