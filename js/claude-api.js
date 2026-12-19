@@ -60,10 +60,11 @@ function claudeMessages(contents) {
 
 async function claudeGenerate({ systemInstruction, contents, jsonMode = false, onChunk = null, onTokenUsage = null, signal = null, temperature = null }) {
     const cfg = getCfg();
-    const url = String(cfg.claudeProxyUrl || '').trim().replace(/\/+$/, '');
+    const rawUrl = String(cfg.claudeProxyUrl || '').trim().replace(/\/+$/, '');
     const token = String(cfg.claudeProxyToken || '').trim();
-    if (!url || !token)
+    if (!rawUrl || !token)
         throw new Error('ยังไม่ได้ตั้งค่า Claude proxy (URL และรหัส)');
+    const url = assertProviderEndpoint('claudeProxyUrl', rawUrl);
     const model = String(cfg.claudeModel || '').trim() || CLAUDE_DEFAULT_MODEL;
     const system = (systemInstruction || '') + (jsonMode ? '\nตอบเป็น JSON เท่านั้น' : '');
     const t = temperature != null ? temperature : (Number(cfg.temperature) || 0.7);
