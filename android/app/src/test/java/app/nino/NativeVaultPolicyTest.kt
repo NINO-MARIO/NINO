@@ -82,6 +82,21 @@ class NativeVaultPolicyTest {
     }
 
     @Test
+    fun vaultAuthenticatedHttpErrorsNeverExposeTransportDetails() {
+        val urlError = "failed to connect to https://proxy.example/v1?key=secret%2Bvalue"
+        val headerError = "request failed with x-goog-api-key: secret-value"
+        assertEquals(
+            "คำขอที่ใช้ข้อมูลรับรองจากตู้นิรภัยล้มเหลว",
+            NativeBridge.safeHttpErrorMessage(urlError, true)
+        )
+        assertEquals(
+            "คำขอที่ใช้ข้อมูลรับรองจากตู้นิรภัยล้มเหลว",
+            NativeBridge.safeHttpErrorMessage(headerError, true)
+        )
+        assertEquals("connection reset", NativeBridge.safeHttpErrorMessage("connection reset", false))
+    }
+
+    @Test
     fun unknownVaultCredentialsAreDeniedUntilTheyHaveAnExplicitPolicy() {
         assertFalse(allowed("unregistered_secret", "https://example.com/api"))
     }
