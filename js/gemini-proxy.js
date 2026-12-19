@@ -191,9 +191,11 @@ function gpLoadFields() {
 async function gpSaveFields() {
     const g = id => String((document.getElementById(id) || {}).value || '').trim();
     try {
-        await gpPatch({ gpUrl: g('cfg-gp-url'), gpToken: g('cfg-gp-token'), gpModel: g('cfg-gp-model') });
+        const gpUrl = assertProviderEndpoint('gpUrl', g('cfg-gp-url') || DEFAULT_CFG.gpUrl);
+        await gpPatch({ gpUrl, gpToken: g('cfg-gp-token'), gpModel: g('cfg-gp-model') });
     } catch (e) {
-        toast('บันทึก Gemini proxy ไม่สำเร็จ: ตู้นิรภัยเขียนข้อมูลไม่ได้ (' + String(e && e.message || e).slice(0, 100) + ')');
+        toast('บันทึก Gemini proxy ไม่สำเร็จ: ' + String(e && e.message || e).slice(0, 140));
+        throw e;
     }
 }
 
@@ -283,7 +285,7 @@ async function gpDiscoverUI() {
     const board = { ok: [...(c0.gpModels || [])], bad: [...(c0.gpBad || [])], pending: [] };
     const drop = (list, m) => { const i = list.indexOf(m); if (i >= 0) list.splice(i, 1); };
     try {
-        gpSaveFields();
+        await gpSaveFields();
         gpBoardRender(board);
         setSt('กำลังค้นหา...', '#A79BB3');
         const r = await gpDiscover(
