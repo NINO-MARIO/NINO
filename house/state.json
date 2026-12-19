@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:50:00.273Z",
+  "generatedAt": "2026-12-20T02:50:31.886Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "19eda7d",
-      "fullSha": "19eda7d2f0c218ec6331675961fa208758cf213a",
-      "date": "2026-12-20T02:49:48+00:00",
-      "subject": "fix(ci): add source label to 9arm base URL (#206)"
+      "sha": "2804a69",
+      "fullSha": "2804a69c8efc54fc144bd7b9ab38592cc1d509f8",
+      "date": "2026-12-20T02:50:13+00:00",
+      "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
     },
     "recent": [
+      {
+        "sha": "2804a69",
+        "date": "2026-12-20T02:50:13+00:00",
+        "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
+      },
       {
         "sha": "19eda7d",
         "date": "2026-12-20T02:49:48+00:00",
@@ -44,11 +49,6 @@
         "sha": "a2e7c23",
         "date": "2026-12-20T01:47:32+00:00",
         "subject": "docs: add RepoScout operator guide (#203)"
-      },
-      {
-        "sha": "653e3d8",
-        "date": "2026-12-20T08:12:21+07:00",
-        "subject": "docs: add RepoScout shared tooling plan and skill"
       }
     ],
     "remote": {
@@ -131,15 +131,6 @@
     ],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": null,
-        "status": "queued",
-        "headSha": "19eda7d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373087",
-        "createdAt": "2026-12-20T02:49:51Z"
-      },
-      {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": null,
@@ -156,6 +147,15 @@
         "headSha": "19eda7d",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373070",
         "createdAt": "2026-12-20T02:49:51Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "19eda7d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373087",
+        "createdAt": "2026-12-20T02:49:51Z"
       }
     ]
   },
@@ -164,9 +164,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 323710,
+    "tokens": 325499,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T02:50:00.007Z",
+    "at": "2026-12-20T02:50:31.715Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
