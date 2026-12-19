@@ -55,8 +55,8 @@
     return out;
   }
 
-  function histLoad() { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) { return []; } }
-  function histSave(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(-100))); } catch (e) {} }
+  function histLoad() { try { var h = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(h) ? h.map(function (v) { return redactCredentials(v); }) : []; } catch (e) { return []; } }
+  function histSave(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(-100).map(function (v) { return redactCredentials(v); }))); } catch (e) {} }
 
   /* Splits a command line into words, honouring simple quotes. */
   function words(line) {
@@ -281,7 +281,8 @@
   var agentHist = [];
   function agentTrimHistory() {
     agentHist.forEach(function (h) {
-      var value = String(h.text == null ? '' : h.text);
+      var value = redactCredentials(h.text == null ? '' : h.text);
+      h.text = value;
       if (value.length > AGENT_HISTORY_ITEM_MAX) {
         var markerRe = /\[(?:next:\s*startLine=\d+|EOF|LINE_CONTENT_TRUNCATED[^\]]*|OUTPUT_LIMIT[^\]]*|TREE_LIMIT[^\]]*|READ_FAILED[^\]]*|SCAN_LIMIT[^\]]*|HIT_LIMIT[^\]]*|FILE_LIMIT[^\]]*|ตัด \d+ chars|\+\d+ chars[^\]]*)\]/g;
         var systemMarkerRe = /\[ระบบ\]\s*(?:OUTPUT_TRUNCATED|LINE_CONTENT_INCOMPLETE|CONTINUATION_REQUIRED|GH directive|พบ GH directive)[^\r\n]*/g;
@@ -304,7 +305,7 @@
     var out = [];
     agentHist.forEach(function (h) {
       var role = h.role === 'user' ? 'user' : 'model';
-      var value = String(h.text == null ? '' : h.text);
+      var value = redactCredentials(h.text == null ? '' : h.text);
       var last = out[out.length - 1];
       if (last && last.role === role) last.parts[0].text += '\n\n' + value;
       else out.push({ role: role, parts: [{ text: value }] });
@@ -407,7 +408,7 @@
 
     function println(t) {
       if (t && t.__rows) return helpRows(t.lines);
-      view.write(String(t) + '\n');
+      view.write(redactCredentials(String(t)) + '\n');
     }
     /* วิธีใช้: คำสั่งอยู่คอลัมน์ซ้าย คำอธิบายขึ้นบรรทัดใหม่ใต้คอลัมน์ขวาได้เมื่อจอแคบ */
     function helpRows(lines) {
@@ -465,20 +466,20 @@
       return c;
     }
     function agentLog(msg) {
-      try { if (N) N.call('log.add', { level: 'I', tag: 'agent', msg: String(msg).slice(0, 300) }).catch(function () {}); } catch (e) {}
+      try { if (N) N.call('log.add', { level: 'I', tag: 'agent', msg: redactCredentials(msg).slice(0, 300) }).catch(function () {}); } catch (e) {}
     }
     async function agentExplain(cmd) {
       var G = window.geminiGenerate;
       if (typeof G !== 'function') return '';
       try {
         var r = await G({ systemInstruction: AGENT_SYS, jsonMode: false, temperature: 0.2, localOk: true,
-          contents: [{ role: 'user', parts: [{ text: 'อธิบายคำสั่งนี้เป็นภาษาไทยสั้นๆ (อย่าเสนอ RUN): ระบุว่าทำอะไร อ่าน เขียน หรือลบไฟล์ไหน และส่งข้อมูลออกไปหรือไม่\n' + cmd }] }] });
+          contents: [{ role: 'user', parts: [{ text: 'อธิบายคำสั่งนี้เป็นภาษาไทยสั้นๆ (อย่าเสนอ RUN): ระบุว่าทำอะไร อ่าน เขียน หรือลบไฟล์ไหน และส่งข้อมูลออกไปหรือไม่\n' + redactCredentials(cmd) }] }] });
         return agentParse(r).text;
       } catch (e) { return ''; }
     }
     async function agentOffer(cmd) {
       var d = view.card();
-      var t = document.createElement('div'); t.textContent = '▸ เอเจนต์เสนอ: ' + cmd; d.appendChild(t);
+      var t = document.createElement('div'); t.textContent = '▸ เอเจนต์เสนอ: ' + redactCredentials(cmd); d.appendChild(t);
       var face = agentFace('กำลังตรวจคำสั่ง…'); d.appendChild(face.box);
       var expl = await agentExplain(cmd);
       if (expl) { var ex = document.createElement('div'); ex.className = 'nc-agent-explain'; ex.textContent = expl; d.appendChild(ex); }
@@ -502,28 +503,28 @@
       if (outside) {
         face.smash('ไม่ผ่าน: ' + outside);
         setTimeout(function () { yes.remove(); }, 400); // ทุบปุ่มรันแล้วปุ่มหาย
-        agentLog('refused: ' + cmd + ' (' + outside + ')');
-        agentHist.push({ role: 'user', text: 'ระบบไม่อนุญาตคำสั่ง ' + cmd + ' เพราะ ' + outside });
+        agentLog('refused: ' + redactCredentials(cmd) + ' (' + outside + ')');
+        agentHist.push({ role: 'user', text: 'ระบบไม่อนุญาตคำสั่ง ' + redactCredentials(cmd) + ' เพราะ ' + outside });
         return;
       }
       face.pass(expl ? 'ผ่าน' : 'ผ่าน (อธิบายไม่ได้)');
       var armed = !danger; // คำสั่งอันตรายต้องกดสองครั้ง
       yes.addEventListener('click', function () {
         if (!armed) { armed = true; yes.textContent = 'กดอีกครั้งเพื่อยืนยัน'; return; }
-        lock(); view.note('รัน: ' + cmd); agentLog('run: ' + cmd);
+        lock(); view.note('รัน: ' + redactCredentials(cmd)); agentLog('run: ' + cmd);
         exec(cmd, { timeoutMs: 30000 }).then(function (r) {
-          var o = String(r.out || ''); if (o.length > AGENT_OUT_MAX) o = o.slice(0, AGENT_OUT_MAX) + '\n…(ตัดทอน)';
+          var o = redactCredentials(r.out || ''); if (o.length > AGENT_OUT_MAX) o = o.slice(0, AGENT_OUT_MAX) + '\n…(ตัดทอน)';
           println(o || '(ไม่มีผลลัพธ์)');
           println('[รหัส ' + r.code + (r.timedOut ? ', หมดเวลา' : '') + ']');
-          agentHist.push({ role: 'user', text: 'ผลลัพธ์ของคำสั่ง ' + cmd + ' (รหัส ' + r.code + '):\n' + o });
+          agentHist.push({ role: 'user', text: 'ผลลัพธ์ของคำสั่ง ' + redactCredentials(cmd) + ' (รหัส ' + r.code + '):\n' + o });
         }, function (e) {
-          view.note('✗ ' + e.message);
-          agentHist.push({ role: 'user', text: 'คำสั่ง ' + cmd + ' รันไม่สำเร็จ: ' + e.message });
+          view.note('✗ ' + redactCredentials(e.message));
+          agentHist.push({ role: 'user', text: 'คำสั่ง ' + redactCredentials(cmd) + ' รันไม่สำเร็จ: ' + redactCredentials(e.message) });
         });
       });
       no.addEventListener('click', function () {
         lock(); view.note('ไม่รัน: ' + cmd); agentLog('skip: ' + cmd);
-        agentHist.push({ role: 'user', text: 'ผู้ใช้ไม่รันคำสั่ง ' + cmd });
+        agentHist.push({ role: 'user', text: 'ผู้ใช้ไม่รันคำสั่ง ' + redactCredentials(cmd) });
       });
     }
     async function agentTurn(msg) {
