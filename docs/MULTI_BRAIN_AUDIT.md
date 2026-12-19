@@ -360,3 +360,33 @@ The remaining integration gap is the feedback route:
 2. Run the MiM feedback UI browser test and all remaining browser suites.
 3. Design a turn-scoped feedback payload that distinguishes the knowledge entry being rated from the original policy decision question. Preserve stale-bubble protection and prevent one rating from updating a newer decision.
 4. Add tests for both `related` and `alt` outcomes before changing the live feedback UI.
+## Checkpoint 9 — turn-scoped Brain Policy feedback integration
+
+**Date:** 2026-12-19  
+**Scope:** First runtime integration for the already-audited Thinker → Brain Policy related/alternative fork.
+
+### Problem being addressed
+
+The Thinker could make a Brain Policy decision, but the UI feedback event carried only the knowledge-entry question. That key is not necessarily the original policy decision question, and Brain Policy previously retained only one global latest decision. Repeated questions and delayed feedback from an older bubble could therefore fail to train the intended decision or be confused with a newer turn.
+
+### Changes made
+
+- `60-brain-policy.js` now provides `decideWithContext(question)`, returning the existing action plus a unique, persisted `decisionId`. The existing `decide(question)` string-returning API remains for compatibility.
+- Brain Policy stores a bounded list of pending decision records and exposes `onDecisionFeedback(decisionId, ok)`. A rating consumes only the matching record; duplicate or unknown IDs are rejected. Rating an older decision does not clear or overwrite a newer `last` decision.
+- `37-thinker.js` carries the decision ID through both outcomes of the related/alternative fork: `related` and the `fallback` that presents alternative routes. It uses the new API when available and retains a compatibility path for older Brain Policy implementations.
+- `50-chat.js` carries the policy decision ID to `chat.out` and accepts it on `chat.feedback`. It keeps the knowledge-entry key (`q` / `entryQ`) separate. When both are present, the rating can update the shown knowledge entry and the exact policy decision; policy-only feedback works for alternative-route bubbles.
+- `mim.js` renders feedback controls when either target exists and sends both fields independently. Existing knowledge-only feedback remains supported.
+
+### Regression coverage added
+
+- Brain Policy tests cover distinct IDs for repeated identical questions, independent feedback to an older pending decision, one-time consumption, preservation of a newer latest decision, and persistence across reload.
+- Chat feedback tests cover entry + policy targets together, policy-only feedback, exact ID forwarding through the event bus, and avoidance of the legacy latest-question policy path when a decision ID is supplied.
+- Existing specialist and browser feedback tests remain in the PR workflow.
+
+### Boundaries and remaining verification
+
+- Brain Policy pending records remain local in its existing localStorage key; no network or online-provider path was added.
+- The existing Spiking guard remains unchanged: Spiking feedback is still accepted only when its latest bound knowledge entry matches.
+- The UI currently has one verdict pair; a verdict on a related answer may update both its displayed knowledge entry and its originating policy decision, while an alternative-route bubble updates the policy decision only. These are separate identifiers and separate code paths, not one overloaded question string.
+- The bounded pending list retains the newest 50 unrated decisions. Feedback for an evicted/unknown ID is rejected by the engine. UI success-state behavior for that rare stale case should be reviewed separately if product expectations require visible failure acknowledgement.
+- No Android APK build, emulator test, or physical-device benchmark is claimed by this checkpoint. The new code awaits exact-head CI.
