@@ -28,7 +28,8 @@ function validateProviderEndpoint(field, value) {
     catch (_) { return { ok: false, message: 'รูปแบบ URL ไม่ถูกต้อง' }; }
     if (u.protocol !== 'https:' || u.origin !== policy.origin || u.username || u.password || u.search || u.hash)
         return { ok: false, message: 'URL นี้ไม่อยู่ในรายการปลอดภัย: อนุญาตเฉพาะ ' + policy.origin + (policy.path || '/') };
-    const path = u.pathname.replace(/\\/+$/, '');
+    let path = u.pathname;
+    while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
     if (path !== policy.path)
         return { ok: false, message: 'Path ของ URL ไม่ถูกต้อง: ต้องเป็น ' + (policy.path || '/') };
     return { ok: true, url: policy.origin + policy.path };
