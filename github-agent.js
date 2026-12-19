@@ -45,16 +45,21 @@ function treeScopeKey(c){c=c||cfg();return c.owner+'/'+c.repo+'@'+c.branch;}
 function syncStageScope(){
 var key=stageStorageKey();
 if(S.stageKey===key)return;
-if(S.stageKey){try{localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){}}
-var raw=null;
-try{raw=localStorage.getItem(key);}catch(e){}
+if(S.stageKey){try{localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){throw new Error('บันทึก Staging ของ Repository เดิมไม่สำเร็จ — ยังคงข้อมูลเดิมไว้: '+e.message);}}
+var raw=null,legacy=null;
+try{raw=localStorage.getItem(key);}catch(e){throw new Error('อ่าน Staging ของ Repository นี้ไม่สำเร็จ: '+e.message);}
 if(raw===null&&!S.stageKey){
-try{
-var legacy=localStorage.getItem(SKEY);
-if(legacy!==null){raw=legacy;localStorage.setItem(key,legacy);localStorage.removeItem(SKEY);}
-}catch(e){}
+try{legacy=localStorage.getItem(SKEY);}catch(e){throw new Error('ตรวจข้อมูล Staging รุ่นเก่าไม่สำเร็จ: '+e.message);}
+if(legacy!==null){
+try{localStorage.setItem(key,legacy);}catch(e){throw new Error('ย้ายข้อมูล Staging รุ่นเก่าไม่สำเร็จ — เก็บข้อมูลต้นฉบับไว้: '+e.message);}
+raw=legacy;
+try{localStorage.removeItem(SKEY);}catch(e){}
 }
-try{var j=JSON.parse(raw||'{}');S.staged=j&&typeof j==='object'&&!Array.isArray(j)?j:{};}catch(e){S.staged={};}
+}
+var j={};
+if(raw!==null){try{j=JSON.parse(raw);}catch(e){throw new Error('ข้อมูล Staging ของ '+key+' เสียหาย — ไม่เขียนทับหรือลบทิ้ง: '+e.message);}}
+if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('รูปแบบข้อมูล Staging ของ '+key+' ไม่ถูกต้อง — เก็บข้อมูลต้นฉบับไว้');
+S.staged=j;
 S.stageKey=key;
 }
 function save(){try{if(!S.stageKey||S.stageKey!==stageStorageKey())return;localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){}}
