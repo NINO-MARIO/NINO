@@ -93,13 +93,13 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "import { value } from './value.js';\nexport const result = value;\n" });
     }
     if (u.pathname.endsWith('/git/blobs/blob-page-valid-1')) {
-      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<!doctype html>\\n<script>const first = 1;</script>\\n<script>window.second = first + 1;</script>\\n<script src="/app.js"></script>\\n' });
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<!doctype html>\n<script>const first = 1;</script>\n<script>window.second = first + 1;</script>\n<script src="/app.js"></script>\n' });
     }
     if (u.pathname.endsWith('/git/blobs/blob-page-broken-1')) {
-      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<script>const broken = ;</script>\\n' });
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<script>const broken = ;</script>\n' });
     }
     if (u.pathname.endsWith('/git/blobs/blob-page-unclosed-1')) {
-      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<script>window.ready = true;\\n' });
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<script>window.ready = true;\n' });
     }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
