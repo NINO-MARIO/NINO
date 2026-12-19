@@ -15,6 +15,7 @@
   "assetlinks.json": "Digital Asset Links ให้ TWA/APK ยืนยันโดเมน",
   "code-brain.js": "วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด",
   "data-trash.json": "ค่าตัวอย่างของถังขยะรูป (ค่าจริงอยู่ใน trash.js)",
+  "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาสถาปัตยกรรมการสตรีมคำตอบ: request ID, การยืนยันผล, การยกเลิก, การแสดงภาษาไทย และขอบเขตความเป็นส่วนตัว",
   "github-agent.js": "เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js",
   "home.json": "รายชื่อไฟล์ 'บ้าน' ให้หน้าตรวจบ้านโหลด (สร้างโดย tools/make-manifests.py)",
   "icons/": "ไอคอนแอป",
