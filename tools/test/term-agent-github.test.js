@@ -247,7 +247,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'จะใช้ Shell สำรวจ Repository\\nRUN: ls -la',
+      'จะใช้ Shell สำรวจ Repository\nRUN: ls -la',
       'ต้องใช้ GH read-only เท่านั้น; จะไม่ใช้ Shell สำรวจ Repository'
     ];
   });
