@@ -595,6 +595,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   // Gemini transport/provider errors must be redacted before they reach the visible status note.
   await P.evaluate(token => {
     window.__agentFailureMessage = 'provider rejected request: ' + token;
+    window.geminiGenerate = async () => { throw new Error(window.__agentFailureMessage); };
     const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
     i.value = 'agent ตรวจสอบ Repository เมื่อ Gemini แจ้งข้อผิดพลาด';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
