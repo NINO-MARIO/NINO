@@ -838,3 +838,5 @@
 
 - ขยายขอบเขต redaction ใน `js/term.js`: ปกปิด credential ไม่เฉพาะผล GH แต่รวม Shell stdout/stderr, Shell error, คำสั่งที่แสดงใน UI, Terminal command history ที่เก็บใน Local Storage, agent logs และทุกข้อความก่อนประกอบ Gemini contents. `agentTrimHistory` และ `agentGeminiContents` ทำ redaction ซ้ำเป็นด่านป้องกันก่อนส่งออก.
 - ขยาย Browser fixture ให้ทดสอบ GitHub token, generic และ Google API key, Bearer token, OpenAI-style key, Slack token, AWS access-key ID, JWT และ PEM private key; เพิ่ม assertions ว่าค่าดิบทุกชนิดไม่ปรากฏใน Terminal หรือ Gemini payload. ยังต้องรอ CI ของ HEAD ปัจจุบันยืนยัน.
+
+- CI ยืนยันบน PR head `449e0383295b6d4ced4eb144caabd01c135f429b`: House workflow run #481 สำเร็จ; Terminal Agent browser integration ผ่าน Static Gate 1,160 checks, Web unit tests 158/0, Shell safety 24/0 และ GitHub read-only Browser integration 51/0. Android Flux-Sim run #143 สำเร็จ: สร้าง sim APK และ release-debug, ติดตั้ง/เปิด `app.nino.sim` บน Emulator API 34 x86_64, หน้า WebView NINO โหลดได้, กลับ Home ได้ และไม่พบ FATAL EXCEPTION. ไม่ใช่การทดสอบ Gemini API จริงหรืออุปกรณ์จริง.
