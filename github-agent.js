@@ -356,7 +356,7 @@ var tree=S.tree,key=S.treeKey;
 function valid(){return stamp===JSON.stringify(cfg())&&scope===stageStorageKey()&&tree===S.tree&&key===S.treeKey&&key===treeScopeKey(c);}
 if(!valid())return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างโหลด Tree — กรุณาลองใหม่');
 var p=isRoot(a.path)?'':norm(a.path),scopeInfo=null;
-if(p&&!tree.map[p])scopeInfo=await loadScopedTree(p);
+if(p&&(tree.truncated||!tree.map[p]))scopeInfo=await loadScopedTree(p);
 if(!valid())return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างสำรวจ path — กรุณาลองใหม่');
 var d=Math.max(1,+a.depth||(p?3:2)),o=listing(p,d),total=allPaths().length;
 if(!valid())return fail('GitHub Tree เปลี่ยนระหว่างสร้างรายการ — กรุณาลองใหม่');
@@ -366,7 +366,7 @@ if(n>200)o=o.slice(0,200).concat(['…+'+(n-200)+' รายการ — ระ
 var body=o.join('\n'),outputLimit=body.length>LIM.result;
 if(outputLimit)body=body.slice(0,LIM.result)+'\n…[OUTPUT_LIMIT รายการถูกตัด; ระบุ path ที่แคบลงเพื่อสำรวจต่อ]';
 if(!valid())return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนก่อนส่งรายการ — กรุณาลองใหม่');
-return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+total+' ไฟล์'+(tree.truncated?' (tree ถูกตัด)':'')+(scopeInfo?' [โหลด subtree '+p+': '+scopeInfo.added+' ไฟล์'+(scopeInfo.truncated?'; subtree ถูกตัด':'')+']':'')+(outputLimit?' — OUTPUT_LIMIT':'')+']\n'+body);
+return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+total+' ไฟล์'+(tree.truncated?' (root tree ถูกตัด)':'')+(scopeInfo?' [โหลด subtree '+p+': '+scopeInfo.added+' ไฟล์'+(scopeInfo.truncated?'; TREE_LIMIT subtree ถูกตัด':'')+']':'')+(outputLimit?' — OUTPUT_LIMIT':'')+']\n'+body);
 };
 T.gh_outline=async function(a){
 if(isRoot(a.path))return T.gh_tree({depth:1});
@@ -410,7 +410,7 @@ await loadTree(false);
 var pre=a.path?[].concat(a.path).map(function(x){return norm(x).replace(/\/$/,'');}):null,scopeTruncated=false;
 if(initialStamp!==JSON.stringify(cfg())||initialScope!==stageStorageKey())return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนเริ่มค้นหา — กรุณาลองใหม่');
 var initialTree=S.tree,initialTreeKey=S.treeKey;
-if(pre&&S.tree.truncated)for(var pi=0;pi<pre.length;pi++){if(!S.tree.map[pre[pi]]){var si=await loadScopedTree(pre[pi]);if(si.truncated)scopeTruncated=true;if(initialStamp!==JSON.stringify(cfg())||initialScope!==stageStorageKey()||initialTree!==S.tree||initialTreeKey!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างเตรียมค้นหา — กรุณาลองใหม่');}}
+if(pre)for(var pi=0;pi<pre.length;pi++){if(S.tree.truncated||!S.tree.map[pre[pi]]){var si=await loadScopedTree(pre[pi]);if(si.truncated)scopeTruncated=true;if(initialStamp!==JSON.stringify(cfg())||initialScope!==stageStorageKey()||initialTree!==S.tree||initialTreeKey!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างเตรียมค้นหา — กรุณาลองใหม่');}}
 var exts=a.ext?[].concat(a.ext).map(function(x){return String(x).replace(/^\./,'').toLowerCase();}):null,excludedBinary=0,excludedLarge=0;
 var paths=allPaths().filter(function(p){
 if(pre&&!pre.some(function(x){return p===x||p.indexOf(x+'/')===0;}))return false;
