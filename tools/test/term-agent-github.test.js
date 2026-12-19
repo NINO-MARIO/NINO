@@ -221,7 +221,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'จะลองใช้ Shell ตรวจ Repository\\nRUN: ls -la',
+      'จะลองใช้ Shell ตรวจ Repository\nRUN: ls -la',
       'ยังไม่มี GitHub config จึงตรวจ Repository ไม่ได้ และจะไม่ใช้ Shell แทน'
     ];
   });
