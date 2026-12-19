@@ -269,6 +269,17 @@
     while (agentHist.length > AGENT_MAX_TURNS) agentHist.shift();
     while (agentHist.length && agentHist[0].role !== 'user') agentHist.shift();
   }
+  function agentGeminiContents() {
+    var out = [];
+    agentHist.forEach(function (h) {
+      var role = h.role === 'user' ? 'user' : 'model';
+      var value = String(h.text == null ? '' : h.text);
+      var last = out[out.length - 1];
+      if (last && last.role === role) last.parts[0].text += '\n\n' + value;
+      else out.push({ role: role, parts: [{ text: value }] });
+    });
+    return out;
+  }
   /* เส้นทางที่เอเจนต์แตะได้ = พื้นที่ส่วนตัวของแอป NINO เท่านั้น (คำสั่งอื่นรันได้ตามปกติ) */
   var AGENT_ROOTS = ['/data/data/app.nino', '/data/user/0/app.nino'];
   /* คืนเหตุผลถ้าคำสั่งพาออกนอกแอปหรือซ่อนเส้นทางไว้ ไม่งั้นคืน null */
@@ -498,7 +509,7 @@
       agentTrimHistory();
       view.note('เอเจนต์กำลังคิด…');
       for (var turn = 0; turn < 5; turn++) {
-        var contents = agentHist.map(function (h) { return { role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] }; });
+        var contents = agentGeminiContents();
         var reply;
         try { reply = await G({ systemInstruction: sys, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
         catch (e) { if (turn === 0) agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
@@ -522,7 +533,7 @@
           }
           if (p.invalidGh) ghReports.push('[ระบบ] พบ GH directive ที่รูปแบบไม่ถูกต้อง ' + p.invalidGh + ' รายการ; ส่งใหม่เป็นบรรทัดเดี่ยว GH: gh_tool {"key":"value"} โดย JSON ต้องอยู่บรรทัดเดียว');
           if (called || p.invalidGh) {
-            if (p.gh.length && p.runs.length) ghReports.push('[ระบบ] คำตอบเดียวกันมีทั้ง GH และ RUN; ยังไม่รัน RUN เพื่อแยกการอ่าน Repository ออกจากคำสั่ง Shell. หากจำเป็นให้เสนอ RUN แยกในรอบถัดไปหลังตรวจ Repository เสร็จ');
+            if ((p.gh.length || p.invalidGh) && p.runs.length) ghReports.push('[ระบบ] คำตอบเดียวกันมีทั้ง GH และ RUN หรือ GH ที่รูปแบบไม่ถูกต้อง; ยังไม่รัน RUN เพื่อแยกการอ่าน Repository ออกจากคำสั่ง Shell. หากจำเป็นให้เสนอ RUN แยกในรอบถัดไปหลังตรวจ Repository เสร็จ');
             agentHist.push({ role: 'user', text: ghReports.join('\n\n---\n\n') });
             agentTrimHistory();
             continue;
