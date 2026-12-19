@@ -108,6 +108,12 @@ if (files.includes(MAIN_KT) && files.includes(BRIDGE_KT)) {
   else ok();
   if (!main.includes('WebViewCompat.addWebMessageListener(w, "NinoNative", setOf(ORIGIN),')) fail('WebView native listener must restrict allowed origins to ORIGIN');
   else ok();
+  if (!bridge.includes('url.host.equals("api.github.com", true)') || !bridge.includes('url.protocol.equals("https", true)') || !bridge.includes('(url.port == -1 || url.port == 443)') || !bridge.includes('url.userInfo == null')) fail('GitHub Native Vault credential must be bound to exact HTTPS api.github.com origin');
+  else ok();
+  if (!bridge.includes('authHeader.isEmpty()') || !bridge.includes('authQuery.isEmpty()')) fail('GitHub Native Vault credential must only be sent as Authorization header, never custom header/query');
+  else ok();
+  if (!bridge.includes('if (av == "github_token" && secret.isNullOrEmpty())')) fail('GitHub Native Vault request must fail closed when token is missing or unreadable');
+  else ok();
 }
 
 section('Kotlin structure');
