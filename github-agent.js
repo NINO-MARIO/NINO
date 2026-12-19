@@ -35,7 +35,7 @@ if(body)h['Content-Type']='application/json';
 res=await fetch(url,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
 var rem=res.headers.get('x-ratelimit-remaining');
 if(rem!==null)S.rate=+rem;
-if(res.status>=500&&i===0){await sleep(700);continue;}
+if(res.status>=500&&i===0&&(method==='GET'||method==='HEAD')){await sleep(700);continue;}
 break;
 }
 return res;
@@ -610,11 +610,19 @@ if(targetExists){
 var latestRef=await api('GET','/git/ref/heads/'+encPath(target.name));
 if(!latestRef.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจ branch ก่อนอัปเดตไม่สำเร็จ: '+await errText(latestRef)+' — Commit ยังไม่ถูกเชื่อมกับ branch');
 if((await latestRef.json()).object.sha!==parent)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ Branch '+target.name+' เปลี่ยนระหว่าง commit — ไม่อัปเดต branch เพื่อป้องกันเขียนทับ');
-r=await api('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:false});
-}else{
-r=await api('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:cm.sha});
 }
-if(!r.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่เชื่อม branch '+target.name+' ไม่สำเร็จ: '+await errText(r)+' — Commit ยังอยู่บน GitHub แต่ branch ไม่ได้อัปเดต');
+var refWriteError=null;
+try{
+if(targetExists)r=await api('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:false});
+else r=await api('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:cm.sha});
+if(!r.ok)refWriteError=await errText(r);
+}catch(writeErr){refWriteError=writeErr.message||String(writeErr);}
+var verifyRef;
+try{verifyRef=await api('GET','/git/ref/heads/'+encPath(target.name));}
+catch(verifyErr){return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจสอบผลการเชื่อม branch '+target.name+' ไม่ได้: '+(verifyErr.message||verifyErr)+' — คง Staging ไว้ ห้าม commit ซ้ำจนกว่าจะตรวจ branch');}
+if(!verifyRef.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจสอบผลการเชื่อม branch '+target.name+' ไม่สำเร็จ: '+await errText(verifyRef)+' — คง Staging ไว้และตรวจ branch ก่อนทำซ้ำ');
+var observedHead=(await verifyRef.json()).object.sha;
+if(observedHead!==cm.sha)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ branch '+target.name+' ชี้ไปที่ '+observedHead+' ไม่ใช่ commit นี้'+(refWriteError?' (API แจ้ง: '+refWriteError+')':'')+' — คง Staging ไว้เพื่อป้องกันข้อมูลสูญหาย');
 var cleared={};ps.forEach(function(p){if(S.staged[p]&&S.staged[p].rev===snapshot[p].rev){cleared[p]=S.staged[p];delete S.staged[p];}});
 var storageWarning='';try{save();}catch(e){Object.keys(cleared).forEach(function(p){S.staged[p]=cleared[p];});storageWarning='\\nCommit สำเร็จแล้ว แต่ล้าง Staging ลง Local Storage ไม่สำเร็จ — เก็บรายการไว้เพื่อป้องกันข้อมูลสูญหาย; เมื่ออ่าน Repository ใหม่ ระบบจะตรวจ Base SHA ก่อน commit ซ้ำ';}S.tree=null;
 var direct=target.name===c.branch;if(!direct)S.workBranch=target.name;
