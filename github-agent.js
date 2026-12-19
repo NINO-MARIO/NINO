@@ -758,7 +758,43 @@ function setHooks(h){Object.keys(h||{}).forEach(function(k){H[k]=h[k];});}
 function ensureTree(){return configured()?loadTree(false).catch(function(){return null;}):Promise.resolve(null);}
 function stageText(p,text){syncStageScope();var pp=norm(p),scope=stageStorageKey(),startRev=rev(pp);return getText(pp).then(function(cur){if(scope!==stageStorageKey()||S.stageKey!==scope)throw new Error('Repository/Branch เปลี่ยนระหว่างเตรียม stage — กรุณาลองใหม่');if(rev(pp)!==startRev)throw new Error('ไฟล์ '+pp+' ถูก stage เปลี่ยนระหว่างเตรียม — กรุณาอ่านใหม่แล้วลองอีกครั้ง');var e0=S.tree&&S.tree.map[pp];put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
 function readText(p){return getText(norm(p));}
-T.gh_diagnose=async function(a){var p=norm(a.path),txt=await getText(p);if(txt===null)return fail('not found '+p);var L=txt.split('\n'),iss=[],bc=0,pr=0,br=0;for(var i=0;i<L.length;i++){for(var j=0;j<L[i].length;j++){var c=L[i][j];if(c==='{')bc++;else if(c==='}')bc--;else if(c==='(')pr++;else if(c===')')pr--;else if(c==='[')br++;else if(c===']')br--;}}if(bc)iss.push('brace \u0394'+bc);if(pr)iss.push('paren \u0394'+pr);if(br)iss.push('bracket \u0394'+br);var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;if(sc>1)iss.push('script blocks: '+sc);var fns=txt.match(/(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)/g)||[],nm={};fns.forEach(function(f){var n=f.replace(/^(?:function|const|let|var)\s+/,'');if(nm[n])iss.push('dup: '+n);nm[n]=1;});return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK'));};
+T.gh_diagnose=async function(a){
+var p=norm(a.path),scope=stageStorageKey(),stamp=JSON.stringify(cfg()),txt=await getText(p);
+if(scope!==stageStorageKey()||JSON.stringify(cfg())!==stamp)return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างวิเคราะห์ — ยกเลิกผลลัพธ์');
+if(txt===null)return fail('not found '+p);
+var L=txt.split('\n'),iss=[],stack=[],i=0,prev='',n=txt.length;
+function issue(x){if(iss.indexOf(x)<0)iss.push(x);}
+while(i<n){
+var ch=txt[i],nx=txt[i+1];
+if(ch==='\''||ch==='"'||ch==='\x60'){i=skipStr(txt,i);prev='s';continue;}
+if(ch==='/'){
+if(nx==='/'){while(i<n&&txt[i]!=='\n')i++;continue;}
+if(nx==='*'){var ce=txt.indexOf('*/',i+2);if(ce<0){issue('unterminated block comment');break;}i=ce+2;continue;}
+if(prev===''||'(,=:[!&|?{};+-*%<>~^'.indexOf(prev)>=0){
+i++;var cls=false,closed=false;
+while(i<n){var rc=txt[i];if(rc==='\\'){i+=2;continue;}if(rc==='\n')break;if(rc==='[')cls=true;else if(rc===']')cls=false;else if(rc==='/'&&!cls){i++;closed=true;break;}i++;}
+if(!closed)issue('unterminated regular-expression literal');
+while(i<n&&/[a-z]/i.test(txt[i]))i++;
+prev='s';continue;
+}
+}
+if(ch==='{'||ch==='('||ch==='[')stack.push({ch:ch,line:lineAt(txt,i)});
+else if(ch==='}'||ch===')'||ch===']'){
+var want=ch==='}'?'{':ch===')'?'(': '[';
+if(!stack.length||stack[stack.length-1].ch!==want)issue('unmatched '+ch+' at line '+lineAt(txt,i));
+else stack.pop();
+}
+if(/[\w$]/.test(ch))prev='a';else if(!/\s/.test(ch))prev=ch;
+i++;
+}
+stack.forEach(function(x){issue('unclosed '+x.ch+' from line '+x.line);});
+var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;
+if(sc>1)issue('script blocks: '+sc);
+var sy=jsSymbols(txt),dups=sy.filter(function(x){return / DUP$/.test(x);});
+dups.forEach(function(x){issue('duplicate declaration: '+x.replace(/ DUP$/,''));});
+if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งผลวิเคราะห์ — กรุณาลองใหม่');
+return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK (lexical delimiter scan; not a full JavaScript parser)'));
+};
 restore();
 window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
 })();
