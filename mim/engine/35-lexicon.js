@@ -106,6 +106,10 @@
           const w = s.substr(i, L);
           // ถ้าไม่มีคำในคลังขึ้นต้นด้วย w ก็ไม่มีคำที่ยาวกว่านี้เช่นกัน จึงหยุดได้
           if (!this.prefixes.has(w)) break;
+          // คำในพจนานุกรมต้องเริ่มและจบตรงขอบเขตกลุ่มอักขระ
+          // ป้องกันการเลือกพยัญชนะเดี่ยวแล้วทิ้งสระ/วรรณยุกต์ไว้เป็นโทเค็นถัดไป
+          const end = i + L;
+          if (ends[end - 1] !== end) continue;
           const f = this.freq.get(w);
           if (f === undefined) continue;
           const c = best[i] + (logTotal - Math.log(f));
