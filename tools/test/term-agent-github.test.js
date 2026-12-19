@@ -350,6 +350,45 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(vaultRequests.every(r => r.authorization === 'Bearer test-token-native-vault'), 'native transport attaches the vaulted token to GitHub requests');
   ok(!JSON.stringify(vaultRead.config).includes('test-token-native-vault'), 'GitHub token is absent from persisted GitHub config');
 
+  // หาก Repository/Branch เปลี่ยนระหว่างตรวจ Vault ต้องยกเลิกก่อนส่งคำขอด้วย Token
+  const raceRequestsBefore = apiRequests.length;
+  const raceFetchesBefore = await P.evaluate(() => window.__nativeFetchCalls.length);
+  const vaultRace = await P.evaluate(async () => {
+    let entered = false, release;
+    const original = window.ninoNative.vaultHas;
+    window.ninoNative.vaultHas = () => {
+      entered = true;
+      return new Promise(resolve => { release = () => resolve(true); });
+    };
+    const pending = window.ninoGH.ensureTree();
+    for (let i = 0; i < 40 && !entered; i++) await new Promise(resolve => setTimeout(resolve, 5));
+    const c = JSON.parse(localStorage.getItem('nino-gh-config') || '{}');
+    c.branch = 'stale-branch';
+    localStorage.setItem('nino-gh-config', JSON.stringify(c));
+    if (release) release();
+    const result = await pending;
+    window.ninoNative.vaultHas = original;
+    c.branch = 'main';
+    localStorage.setItem('nino-gh-config', JSON.stringify(c));
+    return { tree: !!result, nativeFetches: window.__nativeFetchCalls.length, entered };
+  });
+  ok(vaultRace.entered, 'stale-scope regression pauses during native vault verification');
+  ok(!vaultRace.tree, 'Repository/Branch change during vault verification cancels the stale read');
+  ok(vaultRace.nativeFetches === raceFetchesBefore && apiRequests.length === raceRequestsBefore, 'stale repository scope sends no request with the vaulted GitHub token');
+
+  // หากค่าใน Vault หาย/ถอดรหัสไม่ได้ ต้อง fail closed ไม่ส่งคำขอแบบ anonymous
+  const missingVaultFetches = await P.evaluate(() => {
+    const before = window.__nativeFetchCalls.length;
+    delete window.__nativeVault.github_token;
+    return before;
+  });
+  const missingVaultTree = await P.evaluate(async () => {
+    const result = await window.ninoGH.ensureTree();
+    return { tree: !!result, fetches: window.__nativeFetchCalls.length };
+  });
+  ok(!missingVaultTree.tree && missingVaultTree.fetches === missingVaultFetches, 'missing GitHub vault token fails closed before native network transport');
+  await P.evaluate(() => { window.__nativeVault.github_token = 'test-token-native-vault'; });
+
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
   await P.evaluate(() => {
