@@ -60,7 +60,7 @@ async function main() {
 
   const keyboardMeta = R.get('keyboard.suggest');
   assert.ok(keyboardMeta, 'Keyboard suggestion adapter registered');
-  assert.strictEqual(keyboardMeta.kind, 'assistive');
+  assert.strictEqual(keyboardMeta.kind, 'decision');
   assert.strictEqual(keyboardMeta.privacy, 'local-only');
   assert.ok(Array.from(keyboardMeta.capabilities).includes('keyboard.suggest'));
   assert.strictEqual(keyboardMeta.run, undefined, 'keyboard implementation is not exposed publicly');
