@@ -301,7 +301,7 @@
   }
   /* แยกบรรทัด RUN: ออกจากข้อความตอบ (รับได้สูงสุด 3 คำสั่งต่อรอบ) */
   function agentParse(text) {
-    var runs = [], gh = [], keep = [], extra = 0;
+    var runs = [], gh = [], keep = [], extra = 0, invalidGh = 0;
     String(text || '').split('\n').forEach(function (l) {
       var m = /^\s*RUN:\s*(.+?)\s*$/.exec(l);
       if (m) { if (runs.length < 3) runs.push(m[1]); else extra++; return; }
@@ -312,13 +312,14 @@
           var args = JSON.parse(g[2]);
           if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('args must be an object');
           gh.push({ name: g[1], args: args });
-        } catch (e) { keep.push('(คำสั่ง GitHub มี JSON object ไม่ถูกต้อง)'); }
+        } catch (e) { invalidGh++; keep.push('(คำสั่ง GitHub มี JSON object ไม่ถูกต้อง)'); }
         return;
       }
+      if (/^\s*GH:/.test(l)) invalidGh++;
       keep.push(l);
     });
     if (extra) keep.push('(เกิน 3 คำสั่ง RUN ต่อรอบ ข้าม ' + extra + ' บรรทัด)');
-    return { text: keep.join('\n').trim(), runs: runs, gh: gh };
+    return { text: keep.join('\n').trim(), runs: runs, gh: gh, invalidGh: invalidGh };
   }
 
   /* ---------- view ---------- */
@@ -491,7 +492,7 @@
       if (ghReady && GH.resetTurn) GH.resetTurn();
       var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
       var sys = AGENT_SYS + (ghReady
-        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. รูปแบบคำสั่งต้องเป็นบรรทัดเดี่ยว เริ่มด้วย GH: ตามด้วยชื่อเครื่องมือและ JSON object ที่ถูกต้องทั้งหมดในบรรทัดเดียว; ห้ามครอบด้วย Markdown code fence หรือแยก JSON หลายบรรทัด. ส่งได้ไม่เกิน 3 คำสั่งต่อคำตอบ และควรเรียกเฉพาะสิ่งที่จำเป็น. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
+        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. รูปแบบคำสั่งต้องเป็นบรรทัดเดี่ยว เริ่มด้วย GH: ตามด้วยชื่อเครื่องมือและ JSON object ที่ถูกต้องทั้งหมดในบรรทัดเดียว; ห้ามครอบด้วย Markdown code fence หรือแยก JSON หลายบรรทัด. ส่งได้ไม่เกิน 3 คำสั่งต่อคำตอบ และควรเรียกเฉพาะสิ่งที่จำเป็น. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. ห้ามส่ง GH และ RUN ในคำตอบเดียวกัน; แยกการอ่าน Repository ออกจากคำสั่ง Shell. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
         : '\n\nยังไม่มีการตั้งค่า GitHub ใน NINO Agent จึงตรวจ Repository ผ่าน GH ไม่ได้; อย่าแสร้งว่าอ่านไฟล์แล้ว และอย่าใช้คำสั่ง Shell แทนการเข้าถึง Repository.');
       agentHist.push({ role: 'user', text: msg });
       agentTrimHistory();
@@ -519,7 +520,9 @@
             ghReports.push('[ผลเครื่องมือ ' + call.name + ']\n' + report);
             called = true;
           }
-          if (called) {
+          if (p.invalidGh) ghReports.push('[ระบบ] พบ GH directive ที่รูปแบบไม่ถูกต้อง ' + p.invalidGh + ' รายการ; ส่งใหม่เป็นบรรทัดเดี่ยว GH: gh_tool {"key":"value"} โดย JSON ต้องอยู่บรรทัดเดียว');
+          if (called || p.invalidGh) {
+            if (p.gh.length && p.runs.length) ghReports.push('[ระบบ] คำตอบเดียวกันมีทั้ง GH และ RUN; ยังไม่รัน RUN เพื่อแยกการอ่าน Repository ออกจากคำสั่ง Shell. หากจำเป็นให้เสนอ RUN แยกในรอบถัดไปหลังตรวจ Repository เสร็จ');
             agentHist.push({ role: 'user', text: ghReports.join('\n\n---\n\n') });
             agentTrimHistory();
             continue;
