@@ -340,6 +340,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     };
   });
   const vaultRequests = apiRequests.slice(vaultRequestStart);
+  console.log('  VAULT DIAGNOSTIC: ' + JSON.stringify({ tree: vaultRead.tree, configToken: vaultRead.config.token, vaultPresent: !!vaultRead.vault, nativeCalls: vaultRead.nativeCalls, requests: vaultRequests, nativeFlag: await P.evaluate(() => ({ NINO_NATIVE: !!window.NINO_NATIVE, bridge: window.ninoNative && window.ninoNative.bridgeLevel, keyVault: window.ninoNative && window.ninoNative.keyVault })) }));
   ok(vaultRead.config.token === '••••(ตู้นิรภัย)', 'Android GitHub config stores only the vault placeholder in localStorage');
   ok(vaultRead.vault === 'test-token-native-vault', 'GitHub token is persisted in the native vault');
   ok(vaultRead.tree && vaultRequests.length >= 2, 'GitHub Agent can read the repository through the native vault transport');
