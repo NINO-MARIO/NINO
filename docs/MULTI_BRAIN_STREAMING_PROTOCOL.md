@@ -186,3 +186,25 @@ Before changing production code, inspect the native bridge's operation lifecycle
 - abort/timeout stops generation and closes the stream once;
 - legacy callers without streaming opt-in retain their existing result and callback semantics;
 - WebAssembly is explicitly reported as non-streaming until a real streaming API is available.
+
+
+## 12. Native cancellation/concurrency audit: global-stop cross-request hazard
+
+Source audit of `NativeBridge.kt` and `NinoLlm.kt` found a cancellation-isolation issue that must be resolved before exposing concurrent streaming:
+
+- Each `llmOp` receives its own `AtomicBoolean` and is stored in `cancels[id]`. The LLM chat path passes that flag into `NinoLlm.chat(..., cancel, onChunk)`.
+- `NinoLlm.chat()` serializes model use with `synchronized(lock)`. Its native byte sink checks the operation's own cancellation flag before forwarding a chunk.
+- However, the generic bridge `cancel` operation always calls `llm.stopGeneration()`, regardless of the target operation's type or whether that target is the currently active LLM chat.
+- `stopGeneration()` calls `NativeLlama.cancel(handle)` against the model's single current handle whenever `generating == true`. It is not correlated to the target request ID.
+- Consequence: cancelling an unrelated HTTP/other bridge request while an LLM generation is active can stop that LLM generation. Cancelling a queued LLM chat can also stop a different chat currently holding the model lock. The target's own flag does not scope the native stop.
+
+### Required correction before concurrent streaming
+
+1. Track the active LLM operation ID at the native bridge/model boundary.
+2. Invoke native stop only when the cancel target is confirmed to be the active LLM chat. Cancelling HTTP or another operation must never stop model generation.
+3. A queued LLM request whose own flag is set must exit when it acquires the model lock without cancelling the active request.
+4. Clear active request ownership in `finally` and ensure a stale cancel cannot stop a later request (generation epoch / identity check).
+5. Preserve cooperative cancellation and return one terminal cancelled result for the target request.
+6. Add deterministic tests for cancelling HTTP during LLM generation, cancelling a queued chat, cancelling the active chat, stale cancel after completion, and simultaneous completion/cancel races.
+
+Do not add parallel native generation until these semantics are explicit and tested. The synchronized model lock means generation is serialized; request-ID-aware streaming must not imply parallel inference.
