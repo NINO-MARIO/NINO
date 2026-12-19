@@ -24,7 +24,7 @@ function mockFetch(url, opt) {
     return Promise.resolve({ ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.body, text: async () => JSON.stringify(r.body) });
 }
 const ctx = {
-    window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, Number, String, Error, isFinite
+    window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, URL, JSON, Math, Set, Map, Array, Object, Number, String, Error, isFinite
 };
 vm.createContext(ctx);
 vm.runInContext(code, ctx);
@@ -117,7 +117,7 @@ const modelsBody = { models: [
     check('7 preferred model is tried first', out7 === 'b' && calls[0].url.indexOf('gemini-b') >= 0, out7);
 
     // 8) URL เก่าที่ค้างในตั้งค่าถูกแทนด้วย URL ใหม่ตอนเรียกใช้
-    run(`setCfg({ ...getCfg(), gpUrl: 'https://nino-claude-proxy.onrender.com', gpModels: ['gemini-a'], gpBad: [], gpModel: '' })`);
+    run(`localStorage.setItem('nino-config-v3', JSON.stringify({ ...getCfg(), gpUrl: 'https://nino-claude-proxy.onrender.com', gpModels: ['gemini-a'], gpBad: [], gpModel: '' }))`);
     route = () => ({ status: 200, body: textBody('ok') });
     calls.length = 0;
     await run(`gpGenerate({ systemInstruction: '', contents: [{ role: 'user', parts: [{ text: 'x' }] }] })`);
