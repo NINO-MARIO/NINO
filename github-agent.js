@@ -20,6 +20,8 @@ var stored=String(raw.token||'').trim();
 if(c.token===TOKEN_PH){
 if(stored!==TOKEN_PH)throw new Error('GitHub Config เปลี่ยนระหว่างเตรียมใช้ตู้นิรภัย — กรุณาอ่านใหม่');
 if(!(await window.ninoNative.vaultHas(TOKEN_VAULT)))throw new Error('ไม่พบ GitHub Token ในตู้นิรภัยของ Android — กรุณาบันทึก Token ใหม่');
+var latestPlaceholder;try{latestPlaceholder=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){throw new Error('อ่าน GitHub Config หลังตรวจตู้นิรภัยไม่สำเร็จ');}
+if(String(latestPlaceholder.owner||'').trim()!==String(raw.owner||'').trim()||String(latestPlaceholder.repo||'NINO').trim()!==String(raw.repo||'NINO').trim()||String(latestPlaceholder.branch||'main').trim()!==String(raw.branch||'main').trim()||String(latestPlaceholder.token||'').trim()!==TOKEN_PH)throw new Error('GitHub Config/Repository/Branch เปลี่ยนระหว่างตรวจตู้นิรภัย — ยกเลิกคำขอเก่า');
 return c;
 }
 if(stored!==c.token)throw new Error('GitHub Config เปลี่ยนระหว่างเตรียมคำขอ — ยกเลิกเพื่อป้องกันการใช้ Token เก่า');
@@ -31,7 +33,7 @@ await window.ninoNative.vaultSet(TOKEN_VAULT,stored);
 if(!(await window.ninoNative.vaultHas(TOKEN_VAULT)))throw new Error('บันทึก GitHub Token ลงตู้นิรภัยไม่สำเร็จ — เก็บค่าเดิมไว้');
 var latest;
 try{latest=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){throw new Error('อ่าน GitHub Config หลังบันทึกตู้นิรภัยไม่สำเร็จ');}
-if(String(latest.token||'').trim()!==stored)throw new Error('GitHub Token เปลี่ยนระหว่างบันทึกตู้นิรภัย — ยกเลิกคำขอ');
+if(String(latest.token||'').trim()!==stored||String(latest.owner||'').trim()!==String(raw.owner||'').trim()||String(latest.repo||'NINO').trim()!==String(raw.repo||'NINO').trim()||String(latest.branch||'main').trim()!==String(raw.branch||'main').trim())throw new Error('GitHub Config/Repository/Branch เปลี่ยนระหว่างบันทึกตู้นิรภัย — ยกเลิกคำขอ');
 latest.token=TOKEN_PH;
 localStorage.setItem(KEY,JSON.stringify(latest));
 c.token=TOKEN_PH;
@@ -71,8 +73,10 @@ return res.status+' '+message;
 async function api(method,path,body,accept,configOverride){
 var nativeHost=!!window.NINO_NATIVE;
 if(nativeHost&&(!window.ninoNative||typeof window.ninoNative.bridgeLevel!=='number'))throw new Error('Android Native Bridge กำลังเริ่มระบบตู้นิรภัย — กรุณาลองอ่าน Repository อีกครั้ง');
-var c=configOverride||cfg();
+var live=cfg(),scope=function(x){return JSON.stringify([x.owner,x.repo,x.branch]);},scopeAtStart=scope(live),c=configOverride||live;
+if(scope(c)!==scopeAtStart)throw new Error('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งคำขอ — กรุณาอ่านใหม่');
 if(!nativeHost||window.ninoNative.bridgeLevel>=9)c=await secureToken(c);
+if(scope(cfg())!==scopeAtStart)throw new Error('GitHub Config/Repository/Branch เปลี่ยนระหว่างเตรียม Token — ยกเลิกคำขอเก่า');
 if(!c.owner||!c.repo||!c.token)throw new Error('ยังไม่ได้ตั้งค่า GitHub — กดปุ่ม ใส่ owner/repo/token');
 var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,res;
 var vaulted=c.token===TOKEN_PH;
