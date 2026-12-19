@@ -760,3 +760,37 @@ These results confirm the configured CI and emulator workflow for this exact PR 
 2. Keep the ordinary-chat typo-correction and popup suggestion contracts separate until parity tests demonstrate a safe shared adapter.
 3. Continue the Keyboard Brain interface audit and add narrow contract tests before considering any normal-chat Registry routing.
 4. Keep the PR open pending formal review; re-run all required checks after any further commit.
+
+## 18. NativeLlama binding provenance and cancellation contract boundary
+
+**Audit date:** 2026-12-20  
+**Scope:** Read-only inspection of the exact PR head's Android source tree, Gradle module, JNI wrapper, and packaged native-library paths.
+
+### Confirmed provenance
+
+- `android/app/src/main/java/com/avendrasolviera/adtraphone/NativeLlama.kt` is the Kotlin JNI wrapper. Its companion object loads `adtra_inference` with `System.loadLibrary("adtra_inference")` and declares the native `generate(handle, ..., sink)` and `cancel(handle)` methods.
+- The exact PR tree contains `android/app/src/main/jniLibs/arm64-v8a/libadtra_inference.so` (4,414,472 bytes). The recursive tree contains no checked-in C/C++ implementation, CMake file, or other native source for this library.
+- `android/app/build.gradle.kts` declares JUnit and AndroidX dependencies but no Maven/AAR dependency that supplies NativeLlama. The Android module's `jniLibs` directory is therefore the repository-visible packaged native-library input.
+- The wrapper's class comment states that calls for one handle must not run simultaneously, that NinoLlm serializes them, and that `cancel()` may be called from another thread while `generate()` runs.
+
+### What this proves — and what it does not
+
+The Kotlin wrapper explicitly intends cross-thread cancellation during an active generation. This is useful evidence that the call is not designed to require the model lock. However, neither the wrapper declaration nor the packaged binary's presence documents the native implementation's exact synchronization semantics.
+
+In particular, source inspection cannot establish whether `cancel(handle)`:
+- latches a cancellation request made just before `generate()` enters its native cancellable section;
+- returns promptly or waits for generation to stop;
+- is safe when called immediately as native generation is returning; or
+- guarantees that a later generation on the same handle starts with a cleared cancellation state.
+
+The native implementation is not available in this repository for source-level review. The current ownership gate's synchronized call to native `cancel()` therefore still has a theoretical lock-order risk if native cancellation blocks until the generation thread exits and that thread must acquire the same gate in `finish()`. This is not evidence that a deadlock occurs; it is an unresolved contract question.
+
+### Required verification before changing the gate or enabling streaming
+
+1. Obtain the native library's matching source/build revision or an authoritative JNI contract from its publisher.
+2. If source/contract is unavailable, run controlled Android emulator/device tests against this exact packaged `.so` for cancellation during active generation, at generation start, near normal completion, repeated cancellation, and cancellation after completion.
+3. Measure whether `NativeLlama.cancel()` returns while generation is still unwinding; verify a subsequent generation on the same handle succeeds after every case.
+4. Do not move the native stop call outside the ownership gate, add sleeps, or alter lock ordering based only on speculation. Any gate redesign must preserve protection against stale cancellation reaching a subsequent generation.
+5. Keep final-answer streaming and MiM/Bubble integration blocked until the cancellation behavior is proven and the exact PR head passes Android unit tests and CI.
+
+No production code was changed by this audit checkpoint. No APK build, emulator test, or physical-device test was performed.
