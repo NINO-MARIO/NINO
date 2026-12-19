@@ -13,6 +13,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   let transientCommitFailures = 1, persistentCommitFailures = 0;
   let activeCommitSha = 'commit-test-1', activeTreeSha = 'tree-test-1';
   let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\nRepository read works.\n';
+  let missingReadmeBlob = false;
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
@@ -42,6 +43,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
     }
     if (u.pathname.endsWith('/git/blobs/' + activeReadmeSha)) {
+      if (missingReadmeBlob) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'Not Found' }) });
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: activeReadmeText });
     }
     return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'unexpected test URL: ' + u.pathname }) });
@@ -141,6 +143,32 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(apiRequests.some(r => r.path.endsWith('/git/trees/tree-test-2?recursive=1')), 'new branch commit loads its new Git tree');
   ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-readme-2')), 'new branch commit fetches the updated README blob');
 
+  // GitHub API ตอบ 404 ตอนอ่าน Blob: ต้องรายงานข้อผิดพลาด ไม่แปลว่าไฟล์ว่างหรือ fallback ไป Shell
+  activeCommitSha = 'commit-test-3';
+  activeTreeSha = 'tree-test-3';
+  activeReadmeSha = 'blob-missing-3';
+  missingReadmeBlob = true;
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'อ่าน README เพื่อตรวจข้อมูลล่าสุด\\nGH: gh_read {"path":"README.md","startLine":1}',
+      'GitHub แจ้งว่าอ่าน Blob ไม่ได้ จึงยังสรุปเนื้อหาไม่ได้'
+    ];
+  });
+  const missingCallStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent อ่าน README แต่ GitHub ตอบ 404';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, missingCallStart, { timeout: 10000 });
+  const missingBlob = await P.evaluate(n => ({
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)),
+    cards: document.querySelectorAll('#nino-console .nc-agent').length
+  }), missingCallStart);
+  ok(missingBlob.calls[1] && missingBlob.calls[1].includes('404') && missingBlob.calls[1].includes('ไม่พบ'), 'GitHub Blob 404 is returned to Gemini as an explicit read failure');
+  ok(missingBlob.cards === 0, 'GitHub Blob 404 does not fall back to Shell RUN');
+  
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
   await P.evaluate(() => {
