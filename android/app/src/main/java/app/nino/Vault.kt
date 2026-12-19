@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.io.IOException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -43,7 +44,9 @@ class Vault(ctx: Context) {
         c.init(Cipher.ENCRYPT_MODE, key())
         val ct = c.doFinal(value.toByteArray(Charsets.UTF_8))
         val packed = Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(ct, Base64.NO_WRAP)
-        prefs.edit().putString(name, packed).apply()
+        if (!prefs.edit().putString(name, packed).commit()) {
+            throw IOException("ไม่สามารถบันทึกข้อมูลลงตู้นิรภัยได้")
+        }
     }
 
     @Synchronized
@@ -65,6 +68,8 @@ class Vault(ctx: Context) {
     fun has(name: String): Boolean = validName(name) && prefs.contains(name)
 
     fun delete(name: String) {
-        if (validName(name)) prefs.edit().remove(name).apply()
+        if (validName(name) && !prefs.edit().remove(name).commit()) {
+            throw IOException("ไม่สามารถลบรหัสออกจากตู้นิรภัยได้")
+        }
     }
 }
