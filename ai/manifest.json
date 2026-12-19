@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48891,
-   "sha": "6efa80e17bdd8024"
+   "bytes": 48189,
+   "sha": "95edf9271544117e"
   },
   {
    "path": "README.md",
@@ -151,8 +151,8 @@
   },
   {
    "path": "github-agent.js",
-   "bytes": 44471,
-   "sha": "25a2217d53f77c7e"
+   "bytes": 44156,
+   "sha": "a3847fbe5c62f881"
   },
   {
    "path": "house/CAPABILITIES.md",
@@ -196,8 +196,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 4018,
-   "sha": "8c533beb48a6384b"
+   "bytes": 4872,
+   "sha": "fe4302ec589b5333"
   },
   {
    "path": "house/test.js",

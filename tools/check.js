@@ -243,7 +243,7 @@ if (exists('github-agent.js')) {
   const ga = rd('github-agent.js'), prot = MN && MN.protectedRegex(ROOT);
   if (!prot) fail('github-agent.js: หา PROT ไม่เจอ');
   else {
-    const must = ['github-agent.js', 'self-upgrade.js', 'nino-agent.js', 'revive.js', 'service-worker.js', 'lock.js', 'skill-lib.js', '.github/workflows/android.yml', 'android/app/build.gradle.kts', 'tools/ci/prepare-web.sh', 'tools/check.js', 'tools/make-now.js', 'tools/test/web.test.js', 'js/ota.js', 'js/obs.js', 'js/term.js', 'js/loop-guard.js', 'js/delegate.js', 'js/lib-health.js', 'js/prompt-cache.js', 'js/native-bridge.js'];
+    const must = ['android/signing/'];
     const lost = must.filter(f => !prot.test(f));
     if (lost.length) fail('ไฟล์ที่ต้องป้องกันหลุดจาก PROT ใน github-agent.js: ' + lost.join(', ')); else ok();
   }

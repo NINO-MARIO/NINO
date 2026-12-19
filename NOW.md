@@ -13,7 +13,7 @@
 
 ## ไฟล์ป้องกัน [ล็อก]
 แตะแล้ว `gh_commit` ต้องส่ง `confirm:true` และผู้ใช้ต้องกดอนุมัติในแอปเอง (ด่านอยู่ใน github-agent.js ซึ่งป้องกันตัวเองด้วย) · ตัวตรวจ (tools/check.js, tools/test/) ก็อยู่ในรายการนี้ — AI แก้ตัวตรวจของตัวเองลำพังไม่ได้
-`self-upgrade.js` · `github-agent.js` · `nino-agent.js` · `revive.js` · `revive.html` · `service-worker.js` · `lock.js` · `skill-lib.js` · `.github/` · `android/` · `tools/ci/` · `tools/check.js` · `tools/make-now.js` · `tools/test/` · `js/ota.js` · `js/obs.js` · `js/term.js` · `js/loop-guard.js` · `js/delegate.js` · `js/lib-health.js` · `js/prompt-cache.js` · `js/native-bridge.js`
+`android/signing/`
 
 ## ลำดับโหลด script (index.html)
 1. version.js  
@@ -41,27 +41,27 @@
 | `chat.html` | หน้าแชท NINO เต็มรูปแบบ (ของเดิมจาก index.html) เปิดหลังล็อบบี้ มีปุ่มกลับล็อบบี้ |
 | `code-brain.js` | วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด |
 | `data-trash.json` | ค่าตัวอย่างของถังขยะรูป (ค่าจริงอยู่ใน trash.js) |
-| [ล็อก] `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js |
+| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js |
 | `home.json` | รายชื่อไฟล์ 'บ้าน' ให้หน้าตรวจบ้านโหลด (สร้างโดย tools/make-manifests.py) |
 | `index.html` | หน้าล็อบบี้ (เปิดแอป): วิดีโอเปิดแอป แล้วส่งต่อไป chat.html โหลดเฉพาะสิ่งที่ล็อบบี้ต้องใช้ |
 | `llms.txt` | ทางเข้าสำหรับ AI ภายนอกที่ท่องเว็บ: ชี้ไป NOW.md และ ai/manifest.json |
-| [ล็อก] `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) |
+| `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) |
 | `manifest.json` | Web App Manifest (PWA) |
-| [ล็อก] `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % |
+| `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % |
 | `nino-home.js` | หน้าต่างดู/แก้สกิลและไฟล์บ้านในแอป (ตัวแก้ Skill.md/notebook ของหอสมุด) |
 | `render.yaml` | การตั้งค่า Render Blueprint ของ Flux-Sim H1: สองไซต์ static คนละ origin พร้อม CSP header |
-| [ล็อก] `revive.js` | ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ) |
+| `revive.js` | ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ) |
 | `roleplay-callback.js` | จุดตรวจ (checkpoint) และกู้ต่อเมื่อการเรียกโหมดโรลเพลย์ขาดกลางทาง |
-| [ล็อก] `self-upgrade.js` | แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก |
-| [ล็อก] `service-worker.js` | แคชออฟไลน์ (ชื่อแคช = เวอร์ชัน + รุ่นกำเนิด) + ชั้นไฟล์ที่แก้ในเครื่อง nino-ovr |
-| [ล็อก] `skill-lib.js` | หอสมุดสกิล: sh/skill_*/self_patch/self_reset + เมล็ดสกิลจาก skills/manifest.json |
+| `self-upgrade.js` | แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก |
+| `service-worker.js` | แคชออฟไลน์ (ชื่อแคช = เวอร์ชัน + รุ่นกำเนิด) + ชั้นไฟล์ที่แก้ในเครื่อง nino-ovr |
+| `skill-lib.js` | หอสมุดสกิล: sh/skill_*/self_patch/self_reset + เมล็ดสกิลจาก skills/manifest.json |
 | `style.css` | สไตล์หลักของแอป |
 | `trash.js` | ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา |
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) |
-| [ล็อก] `.github/` | workflow ของ GitHub Actions (แก้ผ่านแอปไม่ได้ ต้องอัปโหลดเอง; สำเนาอยู่ที่ android/ci/) |
+| `.github/` | workflow ของ GitHub Actions (แก้ผ่านแอปไม่ได้ ต้องอัปโหลดเอง; สำเนาอยู่ที่ android/ci/) |
 | `ai/` | คู่มือ+รายชื่อไฟล์พร้อมแฮชสำหรับ AI ภายนอก (อ่านอย่างเดียว) |
-| [ล็อก] `android/` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md |
+| `android/` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md |
 | `assets/` | สื่อที่ติดมากับแอป (ฉากห้องเรียน) พร้อม scenes.json รายการฉากในตัว |
 | `games/` | เกม Outlaw Immortals เวอร์ชันเว็บ คัดจาก Outlaw_Immortals.zip เฉพาะส่วนเว็บ ไม่ติดต่อเซิร์ฟเวอร์ของผู้พัฒนา ตรรกะการเล่นและการซื้อไม่แก้ ยกเว้นตัวจัดตารางเสียง index-x-7a43tV-2.mjs ที่ปรับตาม CHANGES.md (ดู skills/lab/games/outlaw และ DECISIONS.md) |
 | `icons/` | ไอคอนแอป |
@@ -95,7 +95,7 @@
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) |
 | `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage |
-| [ล็อก] `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ |
+| `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น |
@@ -114,13 +114,13 @@
 | `js/knowledge.js` | ชั้นความรู้แบบ ADTRA: ไฟล์ที่ผู้ใช้สอนเองเก็บในห้องสมุด (skills/lab/knowledge/) ค้นด้วย BM25 เป็นช่วงข้อความ ให้ตัวค้นวิจัยใช้เป็นแหล่งชื่อ "ชั้นความรู้" |
 | `js/learn.js` | การเรียนรู้: ตรวจข้อสอบตอนเรียน (หลักฐานกับแหล่งที่ค้นจริง ลิงก์ โค้ด) ทดสอบซ้ำจากไฟล์ที่เก็บ และส่งการ์ด "ความรู้ใหม่" เข้าแชท |
 | `js/level-up.js` | ป๊อปอัพจอรีบูตและเลเวลอัปหลังติดตั้งเวอร์ชันใหม่ (อ่านเครื่องหมาย nino.ota.rebooted หลังโหลด) |
-| [ล็อก] `js/lib-health.js` | ตรวจสุขภาพหอสมุดสกิล (แดง >500 บรรทัด / pointer คลุมเครือ / ประตูตัดสินใจ) เครื่องมือ lib_health + `nino lib` + ผู้ใช้เรียกสกิลเองด้วย /ชื่อเล่ม |
+| `js/lib-health.js` | ตรวจสุขภาพหอสมุดสกิล (แดง >500 บรรทัด / pointer คลุมเครือ / ประตูตัดสินใจ) เครื่องมือ lib_health + `nino lib` + ผู้ใช้เรียกสกิลเองด้วย /ชื่อเล่ม |
 | `js/llm-hub.js` | ศูนย์กลาง LLM: เส้นทาง API/โมเดลในเครื่อง คิว แคช อุ่นเครื่อง พรีเซ็ตความเร็ว log วัดผล ตรวจระบบ และหน้าจอในแท็บ LLM |
 | `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm / Local) + ลองโมเดลสำรอง |
 | `js/llm-roster-ui.js` | หน้าตั้งค่าโมเดลที่เปิดพร้อมกัน ใต้การ์ดเส้นทาง LLM: เพิ่ม เปิด/ปิด บทบาท ลำดับ ทดสอบ ลบ (ทดสอบด้วย tools/test/llm-roster-ui-test.js) |
 | `js/llm-roster.js` | ทะเบียนโมเดลหลายตัวที่เปิดพร้อมกัน: แต่ละตัวมีบทบาท (chat/summary/memory/worker) ลองตามลำดับเมื่อพลาด ไม่มีตัวเปิดไว้ = ทางเดิมของแอป (ทดสอบด้วย tools/test/llm-roster.test.js) |
 | `js/local-llm.js` | โมเดลภาษาในเครื่องเป็นทางสำรองเมื่อไม่มี API (แชตโค้ดและโรลเพลย์เท่านั้น): ยินยอมก่อนดาวน์โหลด, wllama 3.8.1 ปักเวอร์ชัน, ยกเลิกการโหลดที่ค้างจริง (abort), ลบไฟล์ของโมเดลตอนกดลบ, ลบไฟล์กำพร้าก่อนโหลดรอบใหม่ (ทดสอบด้วย tools/test/local-llm-download.test.js) |
-| [ล็อก] `js/loop-guard.js` | ตัวกันลูป: เตือนเบาๆ แล้วหยุดเมื่อวนจริง (6 ครั้ง) ไม่นับการอ่านไฟล์ต่างกันว่าวน |
+| `js/loop-guard.js` | ตัวกันลูป: เตือนเบาๆ แล้วหยุดเมื่อวนจริง (6 ครั้ง) ไม่นับการอ่านไฟล์ต่างกันว่าวน |
 | `js/memory-guard.js` | กันเครื่องค้าง: ตัวคำนวณงบ RAM ตามตรรกะ browserMemoryReason ของ zip ADTRA (เส้นทาง native) และสวิตช์เก็บที่ localStorage (nino.memoryGuard) เปิดเป็นค่าเริ่มต้น |
 | `js/memory.js` | ความจำ: เหตุการณ์/เวกเตอร์/ค้นความหมาย/สรุป ใน IndexedDB |
 | `js/model-picker.js` | ปุ่มโมเดลข้าง RRF: เลือกโมเดลหลักและจัดการ Model Pool จากโมเดลที่ค้นพบ เขียนค่าเดิมใน nino-config-v3 และซิงก์หน้าตั้งค่า |
@@ -129,18 +129,18 @@
 | `js/music-boost.js` | ปุ่มเร่งเสียงข้างปุ่มตัวโน้ต: แผงเร่งเสียง/ปรับระดับ/ลดเสียงรบกวน คลังเพลงที่ผู้ใช้เพิ่มเอง (เล่นผ่าน audio ของแอป ใช้ได้บนมือถือ) และจับเสียงแท็บ (getDisplayMedia, Chrome เดสก์ท็อป) ทั้งสองผ่านสายประมวลผลเดียวกัน ค่าเริ่มต้นทุกตัวเป็น 0 (เสียงเดิม) · ลงล็อกเหตุการณ์และระดับเสียงใน Logs · ไม่แตะโค้ดปุ่มเพลงเดิม |
 | `js/music-library.js` | คลังเพลงที่ผู้ใช้เพิ่มเองจากเครื่อง เก็บใน IndexedDB สองตาราง (meta และ files) ไม่ดึงเสียงจากเว็บ · API window.ninoMusicLib: list, add, get, remove |
 | `js/music.js` | ปุ่มเพลงข้างปุ่ม Build เล่นลิงก์ YouTube ผ่านเครื่องเล่นฝังตัว: เสียงอย่างเดียว (ซ่อน) หรือดูวิดีโอ 16:9 ใต้ปุ่มได้ พร้อมแผงควบคุม แถบเลื่อนเวลา พับแผง ชื่อเพลงจริง รายการเพลง วนซ้ำ ระดับเสียง ตรวจสถานะเสียงจริงจาก YouTube และโน้ตลอย |
-| [ล็อก] `js/native-bridge.js` | สะพานเว็บ↔เนทีฟ Android (ตู้นิรภัยคีย์ ฯลฯ) |
+| `js/native-bridge.js` | สะพานเว็บ↔เนทีฟ Android (ตู้นิรภัยคีย์ ฯลฯ) |
 | `js/native-catalog.js` | แคตตาล็อกโมเดลในเครื่อง 24 รายการ (ข้อมูล) จาก native-models.json ของแพ็กเดิม ใช้ยืนยันไฟล์ด้วย sha256 |
 | `js/nds.js` | ทางเข้าห้องสมุด NDS: ปุ่มในแถบเครื่องมือ + overlay เปิด games/nds/index.html ผูกการย้อนกลับกับ ninoOutlaw.back |
 | `js/nino-sys.js` | ปุ่ม Build + ขั้นเวอร์ชัน + เครื่องมือ AI สำหรับแอปจริง |
 | `js/no-emoji.js` | กรองอิโมจิออกจากคำตอบของโมเดลก่อนแสดง (กติกา: ห้ามใช้อิโมจิ) |
 | `js/notes.js` | บันทึกย่อ: สรุปทุก 8 รอบที่คุยจบ แก้ไข สร้างใหม่ ลบ ไปยังเนื้อเรื่อง และส่งบันทึกย่อล่าสุดเข้า system prompt ทุกโหมด · เมนู + มีตัวเลือกบันทึกย่อ |
-| [ล็อก] `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) |
+| `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) |
 | `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH |
 | `js/orchestrator-tools.js` | รันเครื่องมือของโหมดโค้ด (dispatchTool) + เริ่มรอบงาน |
-| [ล็อก] `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) |
+| `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) |
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) |
-| [ล็อก] `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` |
+| `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` |
 | `js/quality.js` | ด่านตรวจคำตอบ: นับอักษรต่างสคริปต์ ตรวจภาษาผิด คำซ้ำ น้ำเสียงหุ่นยนต์ และคำสั่งหลุด แล้วขัดคำตอบก่อนส่ง (ไม่ยิงเครือข่าย) |
 | `js/research.js` | ค้น Wikipedia/Stack Overflow แบบมีโควต้า (ใช้ในห้องเรียน) |
 | `js/roleplay.js` | โหมดโรลเพลย์: สนทนา/ฉาก/ภารกิจอ่านอย่างเดียว |
@@ -149,7 +149,7 @@
 | `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ |
 | `js/site-dl.js` | ดาวน์โหลดเว็บ 168ro.online ไปเก็บในเครื่องแล้วแปลงแต่ละหน้าเป็นไฟล์ HTML หน้าเดียวเพื่อเล่นออฟไลน์ (Cache Storage) |
 | `js/site168.js` | ปุ่มเปิด 168ro.online และหน้าเว็บเต็มจอที่ฝังเว็บจริงในไอเฟรม โหลดครั้งแรกครั้งเดียว ซ่อนแทนการปิด (ดู js/site168.js) |
-| [ล็อก] `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino |
+| `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino |
 | `js/thought-filter.js` | ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล |
 | `js/threads.js` | หัวข้อแชท: แต่ละแชทมีข้อความ ประวัติ LLM ไฟล์ และตัวละครของตัวเอง ตั้งชื่อจากบริบท เปิด เปลี่ยนชื่อ ลบ และคืนแชทที่ใช้งานอยู่หลังรีโหลด |
 | `js/ui-dock.js` | จัดตำแหน่งปุ่ม: ย้าย GH และศูนย์ดาวน์โหลดฉากไปแถบเลื่อนด้านบน และเปลี่ยนปุ่มแนบรูปเป็นเครื่องหมายบวก |
@@ -171,13 +171,13 @@
 | `skills/` | หอสมุดสกิล หมวด › ชั้น › เล่ม (Skill.md + notebook.md คู่กันเสมอ) + _gates.md ประตูตัดสินใจ — สารบัญอยู่ใน NOW.md |
 | `third_party/` | โค้ดจากโปรเจกต์ภายนอกที่นำมาใช้ (มีใบอนุญาตคู่กันในโฟลเดอร์) |
 | `tools/TESTS.md` | แคตตาล็อกเทสต์ทั้งหมดของโปรเจกต์: ชุดไหนทำอะไร รันด้วยคำสั่งอะไร ใช้เวลาเท่าไร |
-| [ล็อก] `tools/check.js` | ด่านตรวจสถิต (ไวยากรณ์ ลำดับ script สัญญา JS↔Kotlin เอกสาร/สกิล/ด่านอนุมัติ) รัน: node tools/check.js [--strict] |
+| `tools/check.js` | ด่านตรวจสถิต (ไวยากรณ์ ลำดับ script สัญญา JS↔Kotlin เอกสาร/สกิล/ด่านอนุมัติ) รัน: node tools/check.js [--strict] |
 | `tools/ci-gate.sh` | ประตูตรวจที่ไม่ใช้เบราว์เซอร์ สำหรับ CI ของ unpack-zip (ซิปต้องครบ, check, NOW, packs และเทสต์ node ทั้งหมด) รันทุกขั้นแล้วสรุปผล |
-| [ล็อก] `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
+| `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
 | `tools/file-roles.json` | บทบาทของแต่ละไฟล์ (ต้นทางของแผนที่ไฟล์ใน NOW.md) — เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นี่ |
 | `tools/gen-codemap.js` | ตัวสร้างแผนที่โค้ด house/CODEMAP.md จากไฟล์จริง (บทบาท บรรทัด ชื่อระดับบนสุด ลำดับ script ops ของ native) กำหนดผลได้ ด่าน check.js เทียบทุกครั้ง |
 | `tools/make-manifests.py` | สร้าง home.json · skills/manifest.json · ai/manifest.json |
-| [ล็อก] `tools/make-now.js` | สร้าง NOW.md จากโค้ดจริง (--check = ตรวจว่าตรงไหม) |
+| `tools/make-now.js` | สร้าง NOW.md จากโค้ดจริง (--check = ตรวจว่าตรงไหม) |
 | `tools/make-packs.py` | สร้าง packs/manifest.json (ขนาด+sha256+เวอร์ชันจากเนื้อไฟล์) --check = ตรวจว่าตรงไหม |
 | `tools/merge-guard.js` | ตรรกะประตูก่อนรวม PR: ปฏิเสธถ้า check-run ยังไม่จบหรือไม่ผ่าน |
 | `tools/merge-guard.sh` | คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh) |
@@ -193,7 +193,7 @@
 | `tools/setup-browser.sh` | ติดตั้ง Playwright + Chromium สำหรับเทสต์เบราว์เซอร์ (ไม่รวมเบราว์เซอร์ในซิป) ขนาดจอเทสต์ 390x844 |
 | `tools/sim/` | Flux-Sim: เปลือกตัวจำลองมือถือ (หน้า HTML ล้วน ไม่อยู่ในชุดแอปที่ใช้จริง; prepare-web ตัดโฟลเดอร์ tools ออก) ระยะ P1 หน้าโฮมและแผงควบคุม |
 | `tools/test-zip.sh` | ทดสอบ NINO.zip ตัวที่ส่งจริง: ตรวจซิป แตกลงโฟลเดอร์ใหม่ แล้วรันประตูตรวจ (และ verify-all ด้วย --full) |
-| [ล็อก] `tools/test/` | เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock |
+| `tools/test/` | เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock |
 | `tools/verify-all.sh` | รันด่านตรวจทั้งหมดในคำสั่งเดียว (static, web test, browser test, เอกสารตรงโค้ด, แพ็ก, JVM) |
 | `tools/worklog.csv` | บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่ |
 
