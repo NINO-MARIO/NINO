@@ -33,6 +33,8 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: Brain Registry contract tests (offline)
+        run: node mim/tests/brain-registry-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
       - name: MiM specialist unit and integration tests (offline)
