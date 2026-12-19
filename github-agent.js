@@ -6,7 +6,7 @@ var BIN=/\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|jar|apk|aab|jks|keystore|woff2
 var PROT=/^(android\/signing\/)/;
 var RUNTIME=/^(app\.js|js\/[\w.-]+\.js|index\.html|style\.css|version\.js|update-notifier\.js|revive\.js|github-agent\.js|nino-agent\.js|service-worker\.js|self-upgrade\.js|code-brain\.js|roleplay-callback\.js|trash\.js)$/;
 var SECRET=/ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_\-]{35}|sk-[A-Za-z0-9]{32,}/;
-var S={tree:null,treeAt:0,staged:{},blobs:{},turn:{read:0,seen:{}},active:false,rate:null};
+var S={tree:null,treeAt:0,staged:{},blobs:{},scopes:{},turn:{read:0,seen:{}},active:false,rate:null};
 var H={};
 var T={};
 function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||'{}');return{owner:String(c.owner||'').trim(),repo:String(c.repo||'NINO').trim(),branch:String(c.branch||'main').trim(),token:String(c.token||'').trim()};}catch(e){return{owner:'',repo:'nino-app',branch:'main',token:''};}}
@@ -50,11 +50,14 @@ if(!res.ok)throw new Error(await errText(res));
 var j=await res.json(),map={};
 (j.tree||[]).forEach(function(e){if(e.type==='blob')map[e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};});
 S.tree={sha:j.sha,map:map,truncated:!!j.truncated};
+S.scopes={};
 S.treeAt=Date.now();
 return S.tree;
 }
 async function loadScopedTree(prefix){
-var root=await loadTree(false),parts=norm(prefix).split('/'),sha=root.sha;
+var key=norm(prefix);
+if(S.scopes[key])return S.scopes[key];
+var root=await loadTree(false),parts=key.split('/'),sha=root.sha;
 for(var i=0;i<parts.length;i++){
 var res=await api('GET','/git/trees/'+encodeURIComponent(sha));
 if(!res.ok)throw new Error(await errText(res));
@@ -66,7 +69,8 @@ var res=await api('GET','/git/trees/'+encodeURIComponent(sha)+'?recursive=1');
 if(!res.ok)throw new Error(await errText(res));
 var tree=await res.json(),added=0;
 (tree.tree||[]).forEach(function(e){if(e.type==='blob'){S.tree.map[parts.join('/')+'/'+e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};added++;}});
-return{added:added,truncated:!!tree.truncated};
+S.scopes[key]={added:added,truncated:!!tree.truncated};
+return S.scopes[key];
 }
 async function blob(sha){
 if(S.blobs[sha]!==undefined)return S.blobs[sha];
@@ -344,7 +348,7 @@ paths.sort(function(x,y){return hot(y)-hot(x);});
 var scan=paths.slice(0,LIM.grepFiles),skipped=paths.length-scan.length;
 var scanResults=await mapLimit(scan,6,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
 var failed=scanResults.map(function(r,k){return r.text===null?scan[k]+' ('+r.error+')':null;}).filter(Boolean),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join('; ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
-var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไไฟล์':'';
+var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไฟล์':'';
 var treeNote=(S.tree.truncated&&!pre||scopeTruncated)?' — TREE_LIMIT โครงสร้าง Git tree ยังถูกตัด ต้องแบ่ง path ย่อยเพิ่ม':'';
 var ctx=Math.max(0,Math.min(3,+a.context||0)),max=Math.max(1,Math.min(60,+a.max||30)),out=[],cnt=0;
 function snip(l,idx,len){return l.length<=180?l:'…'+l.slice(Math.max(0,idx-70),idx+len+70)+'…';}
