@@ -130,7 +130,25 @@ builtin ──activate──X (pending) ──หน้าเว็บเรี�
 | JS ที่เสียหายสั่งเชลล์เอง | กล่องยืนยันเนทีฟ + ตัวกรองคำสั่ง + เชลล์อยู่ใน sandbox ของแอป |
 | บั๊กใน bundle ใหม่ทำให้ใช้ไม่ได้ | health check + watchdog + rollback อัตโนมัติ |
 
-ที่ **ไม่ได้แก้** (มีมาตั้งแต่ก่อนการปรับปรุง): `authVault` ของ `http` ส่งคีย์ที่เก็บในตู้นิรภัยเป็น Bearer ไปยัง URL ใดก็ได้ที่ผ่านนโยบาย ถ้า JS ถูกยึดมันขโมยคีย์ Local AI ได้ OTA ที่ลงนามทำให้ JS น่าเชื่อถือเท่า APK แต่ถ้าจะให้แน่นขึ้นควรผูกคีย์กับโฮสต์ปลายทางตอนบันทึก (ทำได้ในเฟส 2)
+**Native Vault สำหรับ API credentials (bridge 9)**
+
+- คีย์เข้ารหัสด้วย AES-256-GCM; กุญแจเข้ารหัสอยู่ใน Android Keystore และ ciphertext อยู่ใน SharedPreferences
+- `NativeBridge.allowsVaultTarget` ตรวจ HTTPS, พอร์ตมาตรฐานเท่านั้น (ไม่มีพอร์ตหรือ 443), ไม่มี user-info และผูกแต่ละชื่อคีย์กับ host/ช่องทางยืนยันตัวตนแบบตรงตัว
+- รายการที่อนุญาต:
+
+| ชื่อใน Vault | HTTPS host ที่อนุญาต | ช่องทาง |
+|---|---|---|
+| `github_token` | `api.github.com` | `Authorization: Bearer` |
+| `gemini_key` | `generativelanguage.googleapis.com` | `x-goog-api-key` |
+| `ninearm_key` | `gateway.9arm.co` | `Authorization: Bearer` |
+| `gp_token` | `nino-proxy-oregon.onrender.com` | query `key` |
+| `claude_proxy_token` | `nino-proxy-oregon.onrender.com` | `Authorization: Bearer` |
+
+- host อื่น, credential ที่ไม่ลงทะเบียน, header/query ที่ไม่ตรงนโยบาย และ redirect ถูกปฏิเสธ; คีย์ที่หายหรืออ่านไม่ได้จะ fail closed พร้อม error แทนการส่งคำขอแบบไม่มี credential
+- การเขียน/ลบ Vault ใช้ `SharedPreferences.commit()` และส่งข้อผิดพลาดกลับถึงเว็บ; `setCfg` จะบันทึก placeholder หลังการเขียนสำเร็จเท่านั้น หากล้มเหลว config เดิมยังคงอยู่
+- ข้อแลกเปลี่ยน: URL proxy แบบกำหนด host เองจะใช้ credential ใน Vault ไม่ได้ ต้องใช้ host ที่ระบุในตารางนี้
+
+Browser tests ใช้ Native Bridge จำลองเพื่อตรวจการไหลของคีย์ ส่วน Kotlin policy tests และ Flux-Sim Android Emulator ตรวจนโยบาย/การคอมไพล์ฝั่ง native; ยังไม่ได้ทดสอบการเรียก API ภายนอกด้วยคีย์จริงบนอุปกรณ์ผู้ใช้
 
 ## 11. ข้อจำกัดที่ยังมีจริง
 
