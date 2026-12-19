@@ -822,3 +822,31 @@ The binary's build ID and SHA/blob identity should be recorded when a reproducib
 4. Until that evidence exists, retain the current conservative gate and keep true streaming / MiM-Bubble integration blocked.
 
 No native binary, production Kotlin, or JS behavior was modified in this checkpoint. The inspection was static ELF metadata/string inspection only; no binary execution, emulator test, APK build, or device test was performed.
+
+## 20. Native library repository-history provenance
+
+**Audit date:** 2026-12-20
+
+GitHub's path-specific commit history for both:
+- `android/app/src/main/jniLibs/arm64-v8a/libadtra_inference.so`
+- `android/app/src/main/java/com/avendrasolviera/adtraphone/NativeLlama.kt`
+
+returns the same first/only path-introduction commit currently visible in history: `aa634f563ec56547440d321c2689236be6f45ed1` (2026-12-05), authored/committed by `github-actions[bot]`, message `Update NINO from zip`.
+
+This establishes that the wrapper and native binary entered this repository together through an automated ZIP update. It does **not** identify the ZIP's original author, source repository, native source commit, or build pipeline. The commit is unsigned, so it is not a provenance attestation for the binary.
+
+### Provenance status
+
+- Repository-visible wrapper source: present, but first imported together with the binary.
+- Native source/build recipe: not located.
+- Original supplier/source repository: unknown.
+- Upstream llama.cpp commit/version: unknown.
+- Toolchain metadata: Android Clang/LLD 12.0.9 (from ELF `.comment`).
+- Binary identity: GNU build ID `9fffe8d96548314f11f0d3c1a2f0b1e91a82c82c`; Git blob SHA `9d2f67365cb689b3841d0baaa2d49820ac3f0d5d`.
+- Runtime cancellation contract: unverified.
+
+### Follow-up
+
+The most efficient provenance route is to inspect the ZIP/update source or ask the maintainer who supplied the original Android package for the native source repository and exact build revision. Do not assume the GitHub Actions bot authored or compiled the native library merely because it committed the ZIP contents.
+
+No production behavior was changed. This remains a repository-history and metadata audit only.
