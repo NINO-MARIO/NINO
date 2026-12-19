@@ -544,7 +544,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจ JavaScript syntax ที่ผิดรูปแบบ\\nGH: gh_diagnose {"path":"src/syntax-broken.js"}',
+      'ตรวจ JavaScript syntax ที่ผิดรูปแบบ\nGH: gh_diagnose {"path":"src/syntax-broken.js"}',
       'พบ JavaScript syntax error'
     ];
   });
@@ -561,7 +561,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจไฟล์ ES module ที่ถูกต้อง\\nGH: gh_diagnose {"path":"src/module.js"}',
+      'ตรวจไฟล์ ES module ที่ถูกต้อง\nGH: gh_diagnose {"path":"src/module.js"}',
       'ES module ไม่ถูกตรวจด้วย script parser'
     ];
   });
