@@ -120,6 +120,9 @@ class NativeBridge(
         internal fun safeHttpErrorMessage(message: String?, vaultAuthUsed: Boolean): String =
             if (vaultAuthUsed) "คำขอที่ใช้ข้อมูลรับรองจากตู้นิรภัยล้มเหลว"
             else message ?: "เกิดข้อผิดพลาดในการเชื่อมต่อ"
+
+        internal fun shouldForwardHttpBody(statusCode: Int, vaultAuthUsed: Boolean): Boolean =
+            !(vaultAuthUsed && statusCode !in 200..299)
         internal fun vaultCredentialLabel(name: String): String? = when (name) {
             "github_token" -> "GitHub Token"
             "gemini_key" -> "Gemini API key"
@@ -756,7 +759,8 @@ class NativeBridge(
             val code = c.responseCode
             send(JSONObject().put("status", code).put("ok", code in 200..299))
             val stream = if (code in 200..299) c.inputStream else c.errorStream
-            if (stream != null) {
+            // Error bodies from authenticated gateways may echo request URLs or auth details.
+            if (stream != null && shouldForwardHttpBody(code, vaultAuthUsed)) {
                 InputStreamReader(stream, Charsets.UTF_8).use { r ->
                     val buf = CharArray(4096)
                     while (true) {
