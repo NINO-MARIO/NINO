@@ -118,7 +118,7 @@ function toggleProviderFields(provider) {
         n.style.display = provider === '9arm' ? '' : 'none';
 }
 
-function saveSettings() {
+async function saveSettings() {
     const cfg = getCfg();
     cfg.provider = document.getElementById('cfg-provider').value || 'gemini';
     cfg.apiKey = document.getElementById('cfg-api-key').value.trim();
@@ -152,7 +152,12 @@ function saveSettings() {
         if (e3)
             cfg.imgTtlMin = parseInt(e3.value, 10) >= 0 ? parseInt(e3.value, 10) : 30;
     }
-    setCfg(cfg);
+    try {
+        await setCfg(cfg);
+    } catch (e) {
+        toast('บันทึกไม่สำเร็จ: ตู้นิรภัยเขียนข้อมูลไม่ได้ (' + String(e && e.message || e).slice(0, 100) + ')');
+        return;
+    }
     session.contextManager = new ContextManager(cfg.maxTokens, cfg.model);
     updateModelBadge(activeModelName(cfg));
     document.getElementById('settings-modal').classList.add('hidden');
