@@ -506,7 +506,7 @@
         if (p.text) println(p.text);
         if (p.gh.length) {
           if (!ghReady) { println('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'); return; }
-          var called = false;
+          var called = false, ghReports = [];
           for (var k = 0; k < p.gh.length; k++) {
             var call = p.gh[k];
             if (!Object.prototype.hasOwnProperty.call(ghReadOnly, call.name)) { println('ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name); continue; }
@@ -516,11 +516,14 @@
             catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
             var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
             println(report);
-            agentHist.push({ role: 'user', text: '[ผลเครื่องมือ ' + call.name + ']\n' + report });
-            agentTrimHistory();
+            ghReports.push('[ผลเครื่องมือ ' + call.name + ']\n' + report);
             called = true;
           }
-          if (called) continue;
+          if (called) {
+            agentHist.push({ role: 'user', text: ghReports.join('\n\n---\n\n') });
+            agentTrimHistory();
+            continue;
+          }
         }
         for (var j = 0; j < p.runs.length; j++) await agentOffer(p.runs[j]);
         return;
