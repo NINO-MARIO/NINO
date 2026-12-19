@@ -142,6 +142,7 @@ class NativeBridge(
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
+    private val requestIds = BridgeRequestIds()
 
     @Volatile
     private var termGranted = false
@@ -161,10 +162,18 @@ class NativeBridge(
         if (!isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return
         val raw = message.data ?: return
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
-        val id = m.optString("id")
+        val id = m.opt("id") as? String ?: return
+        // IDs are bounded correlation keys, never credentials. Reject duplicates
+        // before dispatch so they cannot overwrite an in-flight cancellation handle.
+        if (!requestIds.claim(id)) {
+            app.log.log(RingLog.W, "bridge", "rejected invalid or duplicate request id")
+            return
+        }
         val send: (JSONObject) -> Unit = { o ->
+            val terminal = o.optBoolean("done", false) || o.has("error")
             o.put("id", id)
             val s = o.toString()
+            if (terminal) requestIds.release(id)
             ui.post { try { replyProxy.postMessage(s) } catch (_: Exception) {} }
         }
         try {
