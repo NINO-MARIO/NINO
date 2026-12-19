@@ -44,7 +44,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
-    apiRequests.push({ method, path: u.pathname, search: u.search });
+    apiRequests.push({ method, path: u.pathname, search: u.search, authorization: route.request().headers()['authorization'] || '' });
     if (method !== 'GET') return route.fulfill({ status: 405, body: 'read-only test server' });
     if (u.pathname.endsWith('/commits/main') && persistentCommitFailures > 0) {
       persistentCommitFailures--;
@@ -306,6 +306,46 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(typedSecretState.output.includes('[REDACTED TOKEN]'), 'user-entered credential is redacted in the echoed Terminal command');
   ok(!typedSecretState.output.includes(secretGitHubToken), 'raw user-entered credential never appears in Terminal output');
   ok(typedSecretState.calls.every(v => !v.includes(secretGitHubToken)), 'raw user-entered credential never enters Gemini request history');
+
+  // Android Native Vault migration: GitHub token ต้องถูกย้ายออกจาก localStorage และไม่ส่งผ่าน JavaScript fetch options
+  await P.evaluate(() => {
+    window.__nativeVault = {};
+    window.__nativeFetchCalls = [];
+    window.ninoNative = {
+      keyVault: true, bridgeLevel: 9,
+      vaultSet: async (name, value) => { window.__nativeVault[name] = value; },
+      vaultDel: async name => { delete window.__nativeVault[name]; }
+    };
+    window.ninoFetch = async (url, opts) => {
+      window.__nativeFetchCalls.push({ url, authVault: opts.authVault || '', headers: Object.assign({}, opts.headers || {}) });
+      const headers = new Headers(opts.headers || {});
+      if (opts.authVault) headers.set('Authorization', 'Bearer ' + (window.__nativeVault[opts.authVault] || ''));
+      return fetch(url, { method: opts.method || 'GET', headers, body: opts.body || undefined, cache: 'no-store' });
+    };
+    localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token-native-vault' }));
+    window.dispatchEvent(new Event('ninoKeyVault'));
+  });
+  await P.waitForFunction(() => {
+    const c = JSON.parse(localStorage.getItem('nino-gh-config') || '{}');
+    return c.token === '••••(ตู้นิรภัย)' && window.__nativeVault.github_token === 'test-token-native-vault';
+  }, null, { timeout: 10000 });
+  const vaultRequestStart = apiRequests.length;
+  const vaultRead = await P.evaluate(async () => {
+    const tree = await window.ninoGH.ensureTree();
+    return {
+      tree: !!tree,
+      config: JSON.parse(localStorage.getItem('nino-gh-config') || '{}'),
+      vault: window.__nativeVault.github_token,
+      nativeCalls: window.__nativeFetchCalls.slice()
+    };
+  });
+  const vaultRequests = apiRequests.slice(vaultRequestStart);
+  ok(vaultRead.config.token === '••••(ตู้นิรภัย)', 'Android GitHub config stores only the vault placeholder in localStorage');
+  ok(vaultRead.vault === 'test-token-native-vault', 'GitHub token is persisted in the native vault');
+  ok(vaultRead.tree && vaultRequests.length >= 2, 'GitHub Agent can read the repository through the native vault transport');
+  ok(vaultRead.nativeCalls.length >= 2 && vaultRead.nativeCalls.every(c => c.authVault === 'github_token' && !JSON.stringify(c.headers).includes('test-token-native-vault')), 'raw GitHub token never enters JavaScript native-fetch options');
+  ok(vaultRequests.every(r => r.authorization === 'Bearer test-token-native-vault'), 'native transport attaches the vaulted token to GitHub requests');
+  ok(!JSON.stringify(vaultRead.config).includes('test-token-native-vault'), 'GitHub token is absent from persisted GitHub config');
 
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
