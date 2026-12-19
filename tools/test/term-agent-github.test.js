@@ -284,7 +284,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const configuredRunOnlyRequests = apiRequests.length;
   await P.evaluate(() => {
     const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
-    i.value = 'ตรวจ Repository ด้วย GitHub ที่ตั้งค่าแล้ว';
+    i.value = 'agent ตรวจ Repository ด้วย GitHub ที่ตั้งค่าแล้ว';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, configuredRunOnlyStart, { timeout: 10000 });
