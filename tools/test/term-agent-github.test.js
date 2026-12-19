@@ -151,7 +151,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'อ่าน README เพื่อตรวจข้อมูลล่าสุด\\nGH: gh_read {"path":"README.md","startLine":1}',
+      'อ่าน README เพื่อตรวจข้อมูลล่าสุด\nGH: gh_read {"path":"README.md","startLine":1}',
       'GitHub แจ้งว่าอ่าน Blob ไม่ได้ จึงยังสรุปเนื้อหาไม่ได้'
     ];
   });
