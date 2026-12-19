@@ -491,7 +491,7 @@
       if (ghReady && GH.resetTurn) GH.resetTurn();
       var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
       var sys = AGENT_SYS + (ghReady
-        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อจำเป็นให้ส่งคำสั่งเดี่ยวในรูปแบบ GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
+        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
         : '\n\nยังไม่มีการตั้งค่า GitHub ใน NINO Agent จึงตรวจ Repository ผ่าน GH ไม่ได้; อย่าแสร้งว่าอ่านไฟล์แล้ว และอย่าใช้คำสั่ง Shell แทนการเข้าถึง Repository.');
       agentHist.push({ role: 'user', text: msg });
       agentTrimHistory();
