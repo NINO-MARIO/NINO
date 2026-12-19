@@ -111,8 +111,16 @@ function wireEvents() {
         cfg.ninearmApiKey = document.getElementById('cfg-9arm-key').value.trim();
         cfg.ninearmBaseUrl = document.getElementById('cfg-9arm-base').value.trim() || 'https://gateway.9arm.co/v1';
         cfg.ninearmModel = document.getElementById('cfg-9arm-model').value.trim() || 'qwen3.8-27b-fp8';
-        setCfg(cfg);
         const st = document.getElementById('ninearm-status');
+        try {
+            await setCfg(cfg);
+        } catch (e) {
+            if (st) {
+                st.style.color = '#F26D78';
+                st.textContent = '✗ บันทึกคีย์ลงตู้นิรภัยไม่สำเร็จ: ' + (e.message || 'ผิดพลาด');
+            }
+            return;
+        }
         if (st) {
             st.style.color = '#A79BB3';
             st.textContent = 'กำลังทดสอบ...';
@@ -152,7 +160,15 @@ function wireEvents() {
         cfg.claudeProxyUrl = (document.getElementById('cfg-claude-url').value || '').trim();
         cfg.claudeProxyToken = (document.getElementById('cfg-claude-token').value || '').trim();
         cfg.claudeModel = (document.getElementById('cfg-claude-model').value || '').trim() || 'claude-haiku-5-5';
-        setCfg(cfg);
+        try {
+            await setCfg(cfg);
+        } catch (e) {
+            if (st) {
+                st.style.color = '#F26D78';
+                st.textContent = '✗ บันทึกคีย์ลงตู้นิรภัยไม่สำเร็จ: ' + (e.message || 'ผิดพลาด');
+            }
+            return;
+        }
         if (st) {
             st.style.color = '#A79BB3';
             st.textContent = 'กำลังทดสอบ...';
