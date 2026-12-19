@@ -208,3 +208,62 @@ Source audit of `NativeBridge.kt` and `NinoLlm.kt` found a cancellation-isolatio
 6. Add deterministic tests for cancelling HTTP during LLM generation, cancelling a queued chat, cancelling the active chat, stale cancel after completion, and simultaneous completion/cancel races.
 
 Do not add parallel native generation until these semantics are explicit and tested. The synchronized model lock means generation is serialized; request-ID-aware streaming must not imply parallel inference.
+
+## 13. Cancellation ownership design checkpoint (before code changes)
+
+The source audit and existing Android test layout support a small, isolated correction rather than a broad bridge rewrite. The Android app already has JUnit 4 local unit tests (android/app/src/test/java/app/nino) and the module declares JUnit 4. There is not currently a dedicated NativeBridge / NinoLlm cancellation test in that directory.
+
+### Required request lifecycle
+
+Treat the bridge request ID as the cancellation identity all the way into NinoLlm. The model remains single-flight under its existing synchronized model lock; this design does not add parallel inference.
+
+States for one llm.chat request:
+
+- **QUEUED:** its bridge operation and AtomicBoolean exist, but it does not own the native model.
+- **ACTIVE:** after acquiring the model lock and passing a cancellation check, it owns the active-generation slot.
+- **TERMINAL:** generation completed, failed, or was cancelled; ownership has been cleared.
+
+Transitions:
+
+- QUEUED -> ACTIVE only if its own cancellation flag is still false.
+- QUEUED -> TERMINAL if cancelled before it acquires the model lock. It must not call native cancel.
+- ACTIVE -> TERMINAL on completion, failure, or cancellation. Ownership is cleared in finally.
+- A cancel for any request other than the active owner may set that request's cooperative flag, but must never call native cancel on the active owner.
+
+### Atomic ownership/cancel gate
+
+Use a tiny, independently unit-testable gate (or equivalent synchronized state in NinoLlm) with these semantics:
+
+1. begin(requestId, cancelFlag) checks the flag and claims the active slot atomically. If already cancelled, it returns false and does not claim ownership.
+2. cancel(requestId, cancelFlag, nativeStop) sets that request's flag while holding the same gate lock. It invokes nativeStop only if requestId is exactly the active owner.
+3. finish(requestId) clears ownership only if the same request still owns it.
+4. The active-owner check and native stop call must be one critical section relative to finish and the next begin. This prevents a delayed/stale cancellation from passing an identity check and stopping a later generation that reuses the same native handle.
+5. The model lock continues to serialize load, chat, and unload. Keep lock ordering one-way: acquire the model lock before the ownership gate in chat; the cancellation path acquires only the ownership gate and must never wait for the model lock.
+
+The bridge cancellation dispatcher should pass the target ID and its registered flag to this request-aware cancellation method. It must not call a global no-argument stopGeneration() for every operation. HTTP cancellation continues to disconnect only its matching HTTP job and set only its own flag. Calling the request-aware LLM cancellation method for a non-LLM ID is harmless only because the active owner is matched by exact unique request ID; alternatively, maintain an explicit set/type map for active LLM operation IDs.
+
+### Terminal delivery and map cleanup
+
+- Keep the existing single async completion path as the sole owner of the final done/error response.
+- Cancellation should request a stop and set state; it should not independently send a second terminal response.
+- The worker observes the flag/native return, maps it to one safe CANCELLED terminal result, and removes its registry entries in finally.
+- A cancellation arriving after terminal completion is a no-op with respect to native state.
+- Bridge request IDs must be unique per in-flight operation. Reject or safely handle duplicate IDs rather than allowing one request to replace another request's cancellation flag.
+
+### Deterministic unit-test seam
+
+Test the pure ownership gate with fake callbacks; do not require a loaded model or invoke JNI:
+
+1. Cancelling a non-owner (HTTP-like) ID while request A is active sets only the supplied flag and does not invoke native stop.
+2. Cancelling queued request B sets B's flag; begin(B, flagB) returns false after A finishes, and native stop for A was never requested by B.
+3. Cancelling active request A invokes native stop exactly once for A.
+4. Finishing A then issuing a stale cancel for A does not invoke native stop after request B has become active.
+5. Repeated cancellation is idempotent and cannot invoke native stop more than once.
+6. A cancel/begin race is deterministic under the gate: either cancellation wins and begin refuses ownership, or begin wins and cancellation sees that exact request as active and stops it.
+7. Completion/cancel races clear ownership once and never transfer cancellation to the next request.
+
+Add a separate bridge-level regression proving that cancelling an HTTP request does not call the LLM stop path. If NativeBridge is too Android/WebView-coupled for a local unit test, extract the operation-type/dispatch decision into a pure helper and test that helper instead of constructing a WebView.
+
+### Implementation boundary
+
+Do not change JS streaming callbacks, Bubble rendering, the local-llm.js validation path, or MiM routing in the same patch. First land the cancellation gate and regression tests on this PR branch. Then verify the Android unit-test task and the existing repository CI on the exact resulting PR head. Only after those pass should the opt-in provisional-stream API be implemented as a separate change.
