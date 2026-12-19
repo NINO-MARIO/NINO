@@ -11,7 +11,7 @@ var H={};
 var T={};
 function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||'{}');return{owner:String(c.owner||'').trim(),repo:String(c.repo||'NINO').trim(),branch:String(c.branch||'main').trim(),token:String(c.token||'').trim()};}catch(e){return{owner:'',repo:'nino-app',branch:'main',token:''};}}
 function configured(){var c=cfg();return !!(c.owner&&c.repo&&c.token);}
-function nativeVaultReady(){return !!(window.ninoNative&&window.ninoNative.keyVault&&window.ninoNative.bridgeLevel>=9&&window.ninoNative.vaultSet&&window.ninoFetch);}
+function nativeVaultReady(){return !!(window.ninoNative&&window.ninoNative.keyVault&&window.ninoNative.bridgeLevel>=9&&window.ninoNative.vaultSet&&window.ninoNative.vaultHas&&window.ninoFetch);}
 async function secureToken(c){
 if(!nativeVaultReady())return c;
 var raw;
@@ -19,6 +19,7 @@ try{raw=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){throw new Error('�
 var stored=String(raw.token||'').trim();
 if(c.token===TOKEN_PH){
 if(stored!==TOKEN_PH)throw new Error('GitHub Config เปลี่ยนระหว่างเตรียมใช้ตู้นิรภัย — กรุณาอ่านใหม่');
+if(!(await window.ninoNative.vaultHas(TOKEN_VAULT)))throw new Error('ไม่พบ GitHub Token ในตู้นิรภัยของ Android — กรุณาบันทึก Token ใหม่');
 return c;
 }
 if(stored!==c.token)throw new Error('GitHub Config เปลี่ยนระหว่างเตรียมคำขอ — ยกเลิกเพื่อป้องกันการใช้ Token เก่า');
@@ -27,6 +28,7 @@ try{await window.ninoNative.vaultDel(TOKEN_VAULT);}catch(e){}
 return c;
 }
 await window.ninoNative.vaultSet(TOKEN_VAULT,stored);
+if(!(await window.ninoNative.vaultHas(TOKEN_VAULT)))throw new Error('บันทึก GitHub Token ลงตู้นิรภัยไม่สำเร็จ — เก็บค่าเดิมไว้');
 var latest;
 try{latest=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){throw new Error('อ่าน GitHub Config หลังบันทึกตู้นิรภัยไม่สำเร็จ');}
 if(String(latest.token||'').trim()!==stored)throw new Error('GitHub Token เปลี่ยนระหว่างบันทึกตู้นิรภัย — ยกเลิกคำขอ');
