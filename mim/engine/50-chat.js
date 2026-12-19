@@ -183,7 +183,7 @@
       // ปุ่มหยุดบนหน้าจอ: มีผลกับการคิดแบบทีละขั้นเท่านั้น
       this.listen('chat.cancel', () => { this._cancel = true; });
       // ผลตอบรับที่ผู้ใช้กดเอง (ตอบถูก / ไม่ถูก) ส่งมาทางบัส
-      this.listen('chat.feedback', m => this.feedback(m && m.q, m && m.ok, m && m.decisionId));
+      this.listen('chat.feedback', m => this.feedback(m && m.q, m && m.ok, m && m.decisionId, m && m.spikingObservationId));
       this.declareOutput('chat.out');
     }
 
@@ -250,7 +250,7 @@
 
     // ผลตอบรับอาจมีสองเป้าหมายแยกกัน: entryQ คือความรู้ที่ถูกแสดง และ decisionId คือการตัดสินใจของรอบนั้น
     // การใช้ decisionId ทำให้กดฟองเก่าได้โดยไม่ไปแก้ช่อง last ของคำถามใหม่
-    feedback(q, ok, decisionId) {
+    feedback(q, ok, decisionId, spikingObservationId) {
       const entry = this.store && q ? this.store.find(q) : null;
       let policySaved = false;
       if (decisionId && NINO.Brain && typeof NINO.Brain.onDecisionFeedback === 'function') {
@@ -262,9 +262,9 @@
         this.thinker.reward(entry, !!ok);
         // เส้นทางเก่าคงพฤติกรรมเดิมไว้; ถ้ามี decisionId ให้ใช้ตัวระบุรอบแทน q
         if (!decisionId && NINO.Brain) NINO.Brain.onFeedback(q, !!ok);
-        // Spiking ยังรับผลตอบรับเฉพาะการสังเกตล่าสุดที่ตรงกับ entry เท่านั้น
+        // Spiking รับผลตอบรับผ่าน observation ID ของฟองนี้เท่านั้น ไม่ใช้ช่องสังเกตล่าสุดร่วมกัน
         try {
-          if (NINO.Spiking && NINO.Spiking.boundTo() === entry.q) { NINO.Spiking.feedback(entry.q, !!ok); NINO.Spiking.bind(null); }
+          if (NINO.Spiking && spikingObservationId) NINO.Spiking.feedback(entry.q, !!ok, spikingObservationId);
         } catch (e) { /* ข้าม */ }
       }
       this.store.save();
@@ -286,6 +286,7 @@
       // คำตอบจากความรู้ของมิ้มบอกคำถามที่ตอบไว้ เพื่อให้ปุ่มตอบถูก/ไม่ถูกบันทึกเข้ารายการนั้น
       if (entryQ) payload.entryQ = entryQ;
       if (extra && extra.decisionId) payload.policyDecisionId = extra.decisionId;
+      if (extra && extra.spikingObservationId) payload.spikingObservationId = extra.spikingObservationId;
       // LOG บอกว่าระบบขาดอะไรในคำตอบนี้ แสดงใต้ฟองคำตอบ
       if (log && log.length) payload.log = log;
       // รายการอ้างอิง ขั้นตอนคิดที่เกิดขึ้นจริง และสัญญาณไม่มั่นใจ แสดงใต้ฟองคำตอบ
@@ -456,14 +457,20 @@
       }
 
       const fix = NINO.typoFix ? NINO.typoFix(text) : { text: text, changes: [] };
-      // สมองสไปก์แค่สังเกตคำถาม ไม่มีผลต่อคำตอบ (ป้องกันความล้มเหลวด้วย try)
-      try { if (NINO.Spiking) NINO.Spiking.present(NINO.Spiking.tokensOf(fix.text), fix.text); } catch (e) { /* ข้าม */ }
+      // สมองสไปก์แค่สังเกตคำถาม ไม่มีผลต่อคำตอบ และเก็บ ID เฉพาะรอบนี้
+      let spikingObservationId = null;
+      try {
+        if (NINO.Spiking) {
+          const observation = NINO.Spiking.present(NINO.Spiking.tokensOf(fix.text), fix.text);
+          spikingObservationId = observation && observation.observationId || null;
+        }
+      } catch (e) { /* ข้าม */ }
       const res = yield* this._thoughtFlow(this.thinker.think(fix.text), 'ตอบ');
       this._recordDraft(text, res);
       if (res.entry) this.store.hit(res.entry);
       this._last = res.fuzzy && res.entry ? { entryQ: res.entry.q } : null;
       this._lastEntry = res.entry || null;
-      try { if (NINO.Spiking) NINO.Spiking.bind(res.entry ? res.entry.q : null); } catch (e) { /* ข้าม */ }
+      try { if (NINO.Spiking) NINO.Spiking.bind(res.entry ? res.entry.q : null, spikingObservationId); } catch (e) { /* ข้าม */ }
       this.store.save();
       // ที่มาของคำตอบ (แหล่งที่ติดตั้งไว้) ต่อท้ายคำตอบให้ตรวจได้
       const cite = NINO.Sources ? NINO.Sources.describe(this.store, res) : '';
@@ -478,7 +485,8 @@
         refs: (res.kind === 'fallback' || res.kind === 'generated') ? nearbyRefs(this.thinker, this.store, fix.text, REF_LIMIT) : buildRefs(res),
         steps: res.trace || [],
         unsure: unsure,
-        decisionId: res.decisionId || null
+        decisionId: res.decisionId || null,
+        spikingObservationId: res.entry ? spikingObservationId : null
       });
     }
 
