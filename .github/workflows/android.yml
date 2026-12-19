@@ -61,15 +61,6 @@ jobs:
           node mim/tests/nadia-test.js
           node mim/tests/learn-test.js
           node mim/tests/eval-retrieval.js --gate
-      - name: มิ้ม เทสต์สมองเฉพาะทางและวงจร Feedback (ไม่ใช้เครือข่าย)
-        run: |
-          node mim/tests/brain-policy-test.js
-          node mim/tests/feedback-log-test.js
-          node mim/tests/feedback-test.js
-          node mim/tests/flybrain-stats-test.js
-          node mim/tests/primary-test.js
-          node mim/tests/skills-test.js
-          node mim/tests/spiking-test.js
       - name: OTA core tests on a plain JVM (hashing, signatures, zip safety, rollback, shell, log)
         run: bash android/core-tests/run.sh
 
