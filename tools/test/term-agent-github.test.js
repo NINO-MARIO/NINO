@@ -39,6 +39,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
     }
+    if (u.pathname.endsWith('/git/blobs/blob-app-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "const note = 'Repository needle';\\n" });
+    }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
     }
@@ -95,6 +98,29 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-long-1')), 'long-line file is fetched from the GitHub blob API');
   ok(apiRequests.filter(r => r.path.endsWith('/commits/main')).length >= 2, 'a transient GitHub network failure is retried and recovered');
   ok(state.commandCards === 0, 'Repository inspection does not create Shell RUN command cards');
+
+  // gh_grep อ่านหลายไฟล์: getText ตรวจ HEAD/epoch จึงห้ามโหลด Blob แบบขนานที่ยกเลิกกันเอง
+  activeReadmeSha = 'blob-readme-grep';
+  activeReadmeSha = 'blob-readme-grep';
+  activeReadmeText = '# NINO test repository\\nRepository needle read works.\\n';
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ค้นคำว่า needle ใน Repository\\nGH: gh_grep {"pattern":"needle","max":10}',
+      'พบ needle ในหลายไฟล์แล้ว'
+    ];
+  });
+  const grepCallStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ค้น needle ในทุกไฟล์';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, grepCallStart, { timeout: 15000 });
+  const grepResult = await P.evaluate(n => window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)), grepCallStart);
+  ok(grepResult[1] && grepResult[1].includes('hits=2'), 'gh_grep returns both matching files without concurrent tree-epoch failures');
+  ok(grepResult[1] && grepResult[1].includes('README.md') && grepResult[1].includes('src/app.js'), 'gh_grep scans and returns matches from distinct repository paths');
+  ok(grepResult[1] && !grepResult[1].includes('READ_FAILED'), 'gh_grep does not report false read failures while scanning multiple files');
   // GH + RUN ในคำตอบเดียวกันต้องแยกสิทธิ์: อ่านได้ แต่ห้ามสร้างการ์ด RUN
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;

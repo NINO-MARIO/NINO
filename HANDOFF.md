@@ -807,3 +807,5 @@
 - ตรวจใน session: JavaScript syntax ผ่านสำหรับ `github-agent.js`, `js/term.js`, `tools/test/term-agent-github.test.js` และ `tools/test/harness.js`; ตรวจว่าชุดทดสอบลงทะเบียนใน verify-all; code review พบและแก้ assertion ที่เดิมนำ query string ไปเทียบกับ pathname โดยแยกบันทึก `pathname` และ `search` แล้วตรวจทั้งสองส่วน
 - **ยังไม่ได้รัน** Browser Runtime/Playwright, `tools/verify-all.sh`, Android WebView หรือสร้าง `NINO.zip` ใน session นี้ เพราะ GitHub connector ไม่มี local checkout/terminal/runtime; ห้ามถือว่า runtime ผ่านจาก syntax check หรือ workflow `house`
 - สถานะขณะบันทึก: PR #168 เปิดอยู่และยังไม่ merge; ต้องรันชุดตรวจตาม HANDOFF ก่อนปิดงานและสร้าง artifacts/zip จาก checkout จริง
+
+- Code review เพิ่มเติม: พบว่า `gh_grep` เดิมอ่านไฟล์พร้อมกัน 6 งาน แต่ `getText()` เรียก `loadTree()` ซึ่งเพิ่ม `treeEpoch` ทุกครั้ง ทำให้คำขอขนานยกเลิกกันเองและสร้าง `READ_FAILED` เทียมได้; เปลี่ยนการสแกนเป็นลำดับเพื่อรักษา snapshot/epoch และเพิ่ม Browser regression test ให้ค้น `needle` ข้าม README กับ `src/app.js` พร้อมตรวจว่าไม่มี `READ_FAILED`. ยังต้องรัน Browser Runtime/verify-all บนสภาพแวดล้อมจริงก่อน merge.

@@ -464,7 +464,8 @@ paths.sort(function(x,y){return hot(y)-hot(x);});
 var scan=paths.slice(0,LIM.grepFiles),skipped=paths.length-scan.length;
 var rootTree=S.tree,rootKey=treeScopeKey(cfg()),configStamp=JSON.stringify(cfg()),stageSnapshot=stageStamp();
 if(initialStamp!==configStamp||initialScope!==stageStorageKey()||initialTree!==rootTree||initialTreeKey!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนก่อนเริ่มสแกน — กรุณาลองใหม่');
-var scanResults=await mapLimit(scan,6,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
+/* getText() ตรวจ Branch HEAD และอัปเดต tree epoch ทุกครั้ง จึงต้องอ่านตามลำดับเพื่อไม่ให้คำขอขนานยกเลิกกันเอง */
+var scanResults=await mapLimit(scan,1,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
 if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp||stageStamp()!==stageSnapshot)return fail('GitHub Repository/Branch/Config หรือ Staging เปลี่ยนระหว่างค้นหา — ยกเลิกผลลัพธ์ชุดนี้ กรุณาค้นใหม่');
 var failed=scanResults.map(function(r,k){return r.text===null?scan[k]+' ('+r.error+')':null;}).filter(Boolean),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join('; ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
 var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไฟล์':'';
