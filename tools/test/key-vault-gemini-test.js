@@ -13,13 +13,18 @@ const PH = '••••(ตู้นิรภัย)';
 // ตัวจำลอง NinoNative bridge 8: เก็บคีย์ในตัวแปรปิด (closure) เหมือนที่เก็บใน Keystore
 const STUB = `(function () {
   var vault = {};
+  window.__failVaultSet = false;
   window.__vaultDump = function () { return Object.assign({}, vault); };
   window.__sent = [];
   var NN = { onmessage: null, postMessage: function (s) { var m = JSON.parse(s); setTimeout(function () { handle(m); }, 0); } };
   function reply(m, o) { o.id = m.id; NN.onmessage({ data: JSON.stringify(o) }); }
   function handle(m) {
     if (m.op === 'info') return reply(m, { done: true, info: { bridge: 8, package: 'app.nino', sdk: 34 } });
-    if (m.op === 'vault.set') { vault[m.name] = m.value; return reply(m, { done: true }); }
+    if (m.op === 'vault.set') {
+      if (window.__failVaultSet) return reply(m, { error: 'simulated vault write failure' });
+      vault[m.name] = m.value;
+      return reply(m, { done: true });
+    }
     if (m.op === 'vault.del') { delete vault[m.name]; return reply(m, { done: true }); }
     if (m.op === 'vault.has') return reply(m, { done: true, has: m.name in vault });
     if (m.op === 'cancel') return reply(m, { done: true });
@@ -84,6 +89,24 @@ const STUB = `(function () {
     await P.evaluate(() => setCfg(Object.assign(getCfg(), { apiKey: '' })));
     await sleep(200);
     ok(!(await P.evaluate(() => 'gemini_key' in window.__vaultDump())), 'ล้างคีย์แล้วลบออกจากตู้');
+
+    // 4) ถ้า native vault ปฏิเสธการเขียน ต้องไม่บันทึก placeholder ทับ config เดิม
+    await P.evaluate(() => {
+      const cur = JSON.parse(localStorage.getItem('nino-config-v3') || '{}');
+      cur.apiKey = PH;
+      localStorage.setItem('nino-config-v3', JSON.stringify(cur));
+      window.__failVaultSet = true;
+    });
+    const failure = await P.evaluate(async secret => {
+      const cur = getCfg();
+      cur.apiKey = secret;
+      try { await setCfg(cur); return ''; }
+      catch (e) { return String(e && e.message || e); }
+    }, 'TEST-VAULT-KEY-FAILED-WRITE');
+    const afterFailure = await P.evaluate(() => localStorage.getItem('nino-config-v3') || '');
+    ok(failure.includes('simulated vault write failure'), 'setCfg reports a failed vault write');
+    ok(JSON.parse(afterFailure || '{}').apiKey === PH, 'failed vault write keeps the previous config placeholder');
+    ok(!afterFailure.includes('TEST-VAULT-KEY-FAILED-WRITE'), 'failed key is never persisted to localStorage');
   } finally {
     await h.close();
   }
