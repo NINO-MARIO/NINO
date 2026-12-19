@@ -377,19 +377,23 @@ try{re=new RegExp(pat,fl);}catch(e){re=new RegExp(esc(pat),fl);}
 await loadTree(false);
 var pre=a.path?[].concat(a.path).map(function(x){return norm(x).replace(/\/$/,'');}):null,scopeTruncated=false;
 if(pre&&S.tree.truncated)for(var pi=0;pi<pre.length;pi++){if(!S.tree.map[pre[pi]]){var si=await loadScopedTree(pre[pi]);if(si.truncated)scopeTruncated=true;}}
-var exts=a.ext?[].concat(a.ext).map(function(x){return String(x).replace(/^\./,'').toLowerCase();}):null;
+var exts=a.ext?[].concat(a.ext).map(function(x){return String(x).replace(/^\./,'').toLowerCase();}):null,excludedBinary=0,excludedLarge=0;
 var paths=allPaths().filter(function(p){
-if(BIN.test(p)||sizeOf(p)>LIM.fileMax)return false;
 if(pre&&!pre.some(function(x){return p===x||p.indexOf(x+'/')===0;}))return false;
 if(exts&&exts.indexOf(extOf(p))<0)return false;
+if(BIN.test(p)){excludedBinary++;return false;}
+if(sizeOf(p)>LIM.fileMax){excludedLarge++;return false;}
 return true;
 });
 function hot(p){if(S.staged[p])return 1;var e=S.tree.map[p];return e&&S.blobs[e.sha]!==undefined?1:0;}
 paths.sort(function(x,y){return hot(y)-hot(x);});
 var scan=paths.slice(0,LIM.grepFiles),skipped=paths.length-scan.length;
+var rootTree=S.tree,rootKey=treeScopeKey(cfg()),configStamp=JSON.stringify(cfg());
 var scanResults=await mapLimit(scan,6,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
+if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp)return fail('GitHub Repository/Branch/Config เปลี่ยนระหว่างค้นหา — ยกเลิกผลลัพธ์ชุดนี้ กรุณาค้นใหม่');
 var failed=scanResults.map(function(r,k){return r.text===null?scan[k]+' ('+r.error+')':null;}).filter(Boolean),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join('; ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
 var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไฟล์':'';
+var fileLimitNote=excludedBinary||excludedLarge?' — FILE_LIMIT ข้ามไบนารี '+excludedBinary+' และไฟล์ใหญ่ '+excludedLarge+' ไฟล์':'';
 var treeNote=(S.tree.truncated&&!pre||scopeTruncated)?' — TREE_LIMIT โครงสร้าง Git tree ยังถูกตัด ต้องแบ่ง path ย่อยเพิ่ม':'';
 var ctx=Math.max(0,Math.min(3,+a.context||0)),max=Math.max(1,Math.min(60,+a.max||30)),out=[],cnt=0;
 function snip(l,idx,len){return l.length<=180?l:'…'+l.slice(Math.max(0,idx-70),idx+len+70)+'…';}
@@ -408,9 +412,10 @@ out.push(p+':'+(i+1)+': '+snip(ls[i],m.index,m[0].length));
 for(var f=i+1;f<=Math.min(ls.length-1,i+ctx);f++)out.push(p+':'+(f+1)+'- '+clip(ls[f],160));
 }
 });
-var txt=out.join('\n'),hitNote=hitLimit?' — HIT_LIMIT มีผลลัพธ์เพิ่มเติม จำกัดที่ '+max+' hits':'';
+var txt=out.join('\\n'),hitNote=hitLimit?' — HIT_LIMIT มีผลลัพธ์เพิ่มเติม จำกัดที่ '+max+' hits':'',outputLimit=txt.length>LIM.result;
+if(outputLimit)txt=txt.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT ผลลัพธ์ถูกตัดที่ '+LIM.result+' ตัวอักษร; แบ่ง path หรือปรับ pattern เพื่ออ่านต่อ]';
 S.turn.read+=txt.length;
-return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+treeNote+hitNote+']\n'+(txt||'(ไม่พบ)'));
+return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+fileLimitNote+treeNote+hitNote+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+(txt||'(ไม่พบ)'));
 };
 T.gh_edit=async function(a){
 var p=norm(a.path),ops=a.ops,scope=stageStorageKey(),startRev=rev(p);
