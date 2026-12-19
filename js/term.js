@@ -257,7 +257,8 @@
   }
 
   /* ---------- เอเจนต์ในเชลล์: คุยกับ AI ที่ตั้งคีย์ไว้ เสนอคำสั่งด้วยบรรทัด RUN: แล้วรันเมื่อผู้ใช้กดยืนยัน ---------- */
-  var AGENT_MAX_TURNS = 12, AGENT_OUT_MAX = 3000;
+  var AGENT_MAX_TURNS = 16, AGENT_OUT_MAX = 3000;
+  var AGENT_HISTORY_ITEM_MAX = 8000, AGENT_HISTORY_MAX_CHARS = 48000;
   var AGENT_BLOCK = [/\brm\s+-[a-z]*r/i, /\bmkfs\b/i, /\bdd\s+if=/i, /\b(reboot|shutdown|poweroff)\b/i,
     /(^|[;&|\s])su(\s|$)/i, /\bpm\s+uninstall\b/i, /:\(\)\s*\{/, />\s*\/dev\//];
   var AGENT_SYS = 'คุณคือเอเจนต์ประจำเชลล์ของแอป NINO บนแอนดรอยด์ ตอบเป็นภาษาไทยสั้นและตรงประเด็น ' +
@@ -266,7 +267,14 @@
     'ห้ามเสนอคำสั่งที่ลบระบบ รีบูต หรือถอนแอป';
   var agentHist = [];
   function agentTrimHistory() {
-    while (agentHist.length > AGENT_MAX_TURNS) agentHist.shift();
+    agentHist.forEach(function (h) {
+      var value = String(h.text == null ? '' : h.text);
+      if (value.length > AGENT_HISTORY_ITEM_MAX) h.text = value.slice(0, AGENT_HISTORY_ITEM_MAX) + '\n[ระบบ] ข้อความประวัติถูกจำกัดความยาว; หากต้องใช้รายละเอียดที่หายไปให้เรียกอ่านแหล่งข้อมูลอีกครั้ง';
+    });
+    function historyChars() {
+      return agentHist.reduce(function (n, h) { return n + String(h.text == null ? '' : h.text).length; }, 0);
+    }
+    while (agentHist.length > AGENT_MAX_TURNS || (agentHist.length > 1 && historyChars() > AGENT_HISTORY_MAX_CHARS)) agentHist.shift();
     while (agentHist.length && agentHist[0].role !== 'user') agentHist.shift();
   }
   function agentGeminiContents() {
@@ -502,9 +510,11 @@
       var ghReady = !!(GH && GH.configured && GH.configured() && GH.run);
       if (ghReady && GH.resetTurn) GH.resetTurn();
       var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
+      var taskContext = String(msg == null ? '' : msg).slice(0, 4000);
       var sys = AGENT_SYS + (ghReady
         ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. รูปแบบคำสั่งต้องเป็นบรรทัดเดี่ยว เริ่มด้วย GH: ตามด้วยชื่อเครื่องมือและ JSON object ที่ถูกต้องทั้งหมดในบรรทัดเดียว; ห้ามครอบด้วย Markdown code fence หรือแยก JSON หลายบรรทัด. ส่งได้ไม่เกิน 3 คำสั่งต่อคำตอบ และควรเรียกเฉพาะสิ่งที่จำเป็น. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. หากผลมี [next: startLine=...] ต้องอ่านต่อก่อนสรุปว่าไฟล์ครบ; หากพบเครื่องหมาย [ตัด N chars] หรือ [+N chars] ให้ถือว่าข้อมูลไม่ครบและอ่านช่วงย่อยใหม่ ห้ามอ้างว่าตรวจครบแล้ว. หาก gh_tree ระบุว่า tree ถูกตัด หรือ gh_grep มี TREE_LIMIT ให้สำรวจ path ย่อย; การระบุ path จะโหลด Git subtree จริงจาก tree SHA ไม่ใช่แค่กรองรายการเดิม; หากผล gh_grep มี READ_FAILED ให้พิจารณาเหตุผลที่แนบมาด้วย: ไฟล์ไม่อยู่ใน tree อาจเป็นข้อมูล tree เก่าหรือสถานะเปลี่ยน; 401/403 คือสิทธิ์หรือ rate limit; 404 คือไม่พบ resource; network error คือเชื่อมต่อไม่สำเร็จ; ไฟล์ใหญ่/ไบนารีคือข้อจำกัดชนิดไฟล์. ห้ามตีความข้อผิดพลาดเหล่านี้เป็นการค้นไม่พบ และให้ลองใหม่เฉพาะกรณีที่เหมาะสม; หากมี SCAN_LIMIT แปลว่ายังมีไฟล์ที่ไม่ได้ค้น ต้องแบ่ง path/ext แล้วค้นต่อก่อนสรุปว่าไม่พบ; หากมี FILE_LIMIT แปลว่ามีไฟล์ไบนารีหรือไฟล์ใหญ่ที่ค้นข้อความไม่ได้ ต้องระบุข้อจำกัดหรือใช้เครื่องมือที่เหมาะสม; หากมี OUTPUT_LIMIT แปลว่าผลลัพธ์ถูกตัด ต้องแบ่ง path หรือปรับ pattern เพื่ออ่านต่อ; หากมี HIT_LIMIT แปลว่าผลตรงกันมีมากกว่าจำนวนที่แสดง ให้ค้นต่อโดยแบ่ง path หรือปรับ pattern ก่อนสรุป. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. ห้ามส่ง GH และ RUN ในคำตอบเดียวกัน; แยกการอ่าน Repository ออกจากคำสั่ง Shell. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
         : '\n\nยังไม่มีการตั้งค่า GitHub ใน NINO Agent จึงตรวจ Repository ผ่าน GH ไม่ได้; อย่าแสร้งว่าอ่านไฟล์แล้ว และอย่าใช้คำสั่ง Shell แทนการเข้าถึง Repository.');
+      sys += '\n\nคำขอเดิมของผู้ใช้ในงานปัจจุบัน (เก็บไว้แม้ประวัติจะถูกตัด):\n' + taskContext;
       agentHist.push({ role: 'user', text: msg });
       agentTrimHistory();
       view.note('เอเจนต์กำลังคิด…');
