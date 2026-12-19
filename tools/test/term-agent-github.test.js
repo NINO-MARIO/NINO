@@ -502,7 +502,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจ template interpolation ที่ผิดรูปแบบ\\nGH: gh_diagnose {"path":"src/template-broken.js"}',
+      'ตรวจ template interpolation ที่ผิดรูปแบบ\nGH: gh_diagnose {"path":"src/template-broken.js"}',
       'พบ delimiter ที่ไม่สมดุลใน interpolation'
     ];
   });
@@ -519,7 +519,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจ nested template interpolation ที่ถูกต้อง\\nGH: gh_diagnose {"path":"src/template-valid.js"}',
+      'ตรวจ nested template interpolation ที่ถูกต้อง\nGH: gh_diagnose {"path":"src/template-valid.js"}',
       'nested template interpolation สมดุล'
     ];
   });
