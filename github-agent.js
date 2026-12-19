@@ -927,7 +927,7 @@ stack.forEach(function(x){issue(x.interpolation?'unclosed template interpolation
 var ext=extOf(p),moduleLike=/^\s*(import|export)\s/m.test(txt),syntax=null;
 if(ext==='js'||ext==='cjs')syntax=jsErr(txt);
 if(syntax)issue('JavaScript syntax: '+syntax);
-if(ext==='html'){var htmlSyntax=htmlErr(txt);if(htmlSyntax)issue('HTML: '+htmlSyntax);}
+if(ext==='html'||ext==='htm'){var htmlSyntax=htmlErr(txt);if(htmlSyntax)issue('HTML: '+htmlSyntax);}
 var sy=jsSymbols(txt),dups=sy.filter(function(x){return / DUP$/.test(x);});
 dups.forEach(function(x){issue('duplicate declaration: '+x.replace(/ DUP$/,''));});
 if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งผลวิเคราะห์ — กรุณาลองใหม่');
