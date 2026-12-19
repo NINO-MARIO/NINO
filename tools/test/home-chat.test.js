@@ -79,7 +79,7 @@ function ok(condition, name) {
 
     await h.page.click('#home-chat-download');
     await h.page.waitForFunction(() => document.getElementById('home-chat-download').hidden);
-    ok(/ติดตั้งแล้ว/.test(await h.page.locator('#home-chat-status').textContent()), 'download completion refreshes model status');
+    ok(/ดาวน์โหลดและตรวจสอบไฟล์เรียบร้อยแล้ว/.test(await h.page.locator('#home-chat-status').textContent()), 'download completion refreshes model status');
 
     await h.page.fill('#home-chat-input', 'ทดสอบแชตหน้าโฮม');
     await h.page.press('#home-chat-input', 'Enter');
