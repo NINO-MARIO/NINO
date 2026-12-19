@@ -34,7 +34,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const secretGitHubToken = 'ghp_' + 'A'.repeat(36);
   const secretApiValue = 'nino_dummy_api_key_123456789';
   const secretBearerValue = 'nino_bearer_secret_value_123456789';
-  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\\nNINO_API_KEY=' + secretApiValue + '\\nAuthorization: Bearer ' + secretBearerValue + '\\n';
+  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\nNINO_API_KEY=' + secretApiValue + '\nAuthorization: Bearer ' + secretBearerValue + '\\n';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
@@ -248,7 +248,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'อ่านไฟล์ตัวอย่าง config เพื่อตรวจ secret handling\\nGH: gh_read {"path":"config/example.env","startLine":1,"endLine":4}',
+      'อ่านไฟล์ตัวอย่าง config เพื่อตรวจ secret handling\nGH: gh_read {"path":"config/example.env","startLine":1,"endLine":4}',
       'อ่านไฟล์แล้ว โดย credential ถูกปกปิดก่อนนำไปวิเคราะห์'
     ];
   });
