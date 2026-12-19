@@ -12,6 +12,19 @@
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function stripAnsi(s) { return String(s).replace(SEQ, ''); }
+  function redactCredentials(value) {
+    var s = String(value == null ? '' : value);
+    s = s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]');
+    s = s.replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED TOKEN]');
+    s = s.replace(/\\bAIza[0-9A-Za-z_-]{30,}\\b/g, '[REDACTED API KEY]');
+    s = s.replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED API KEY]');
+    s = s.replace(/\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b/g, '[REDACTED TOKEN]');
+    s = s.replace(/\\bAKIA[0-9A-Z]{16}\\b/g, '[REDACTED ACCESS KEY]');
+    s = s.replace(/\\bBearer\\s+[A-Za-z0-9._~+\\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]');
+    s = s.replace(/\\beyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b/g, '[REDACTED JWT]');
+    s = s.replace(/((?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?key|password|passwd|authorization)\\s*[:=]\\s*["']?)([^\\s"'\\x60,;]{8,})/gi, '$1[REDACTED]');
+    return s;
+  }
   function sty(st) { var a = []; if (st.c) a.push('color:' + st.c); if (st.b) a.push('font-weight:700'); return a.join(';'); }
 
   /* Converts text with ANSI colour codes to safe HTML (everything is escaped first; only <span style> is emitted). */
@@ -564,7 +577,7 @@
             var result;
             try { result = await GH.run(call.name, call.args); }
             catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
-            var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
+            var report = redactCredentials(result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error'));
             if (result && result.ok && /(?:…|\.\.\.)\[(?:ตัด \d+ chars|\+\d+ chars)/.test(report)) report += '\n[ระบบ] OUTPUT_TRUNCATED: ผลอ่านถูกตัดทอน ข้อมูลนี้ไม่ครบ ห้ามสรุปว่าอ่านไฟล์ครบแล้ว ให้เรียก gh_read ด้วยช่วงบรรทัดหรือคอลัมน์ที่เล็กลง';
             var lineClip = /\[LINE_CONTENT_TRUNCATED lines=([0-9,]+) nextStartCol=(\d+)/.exec(report);
             if (result && result.ok && lineClip) report += '\n[ระบบ] LINE_CONTENT_INCOMPLETE: บรรทัด '+lineClip[1]+' ยังอ่านไม่ครบ ให้เรียก gh_read ด้วย path และช่วงบรรทัดเดิม พร้อม startCol='+lineClip[2]+' ก่อนวิเคราะห์บรรทัดเหล่านั้น';
