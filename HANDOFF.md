@@ -828,3 +828,6 @@
 - CI follow-up 2026-12-19: เพิ่ม job `terminal-agent-browser` ใน `.github/workflows/house-notify.yml` ให้ PR รัน Static Gate, Web Unit Tests, Terminal Agent Shell Safety และ GitHub read-only Browser integration โดยให้สิทธิ์เพียง `contents: read` และไม่ให้ `pull-requests`.
 - Run #424 (id `50431311140`) ยืนยันว่า job ใหม่ถูก trigger จริง; checkout, setup-node และติดตั้ง Playwright ผ่าน แต่ `playwright install --with-deps chromium` ล้มเหลวเพราะ `ubuntu-latest` ของ runner ณ เวลานั้นเป็น Ubuntu 26.04 ซึ่ง Playwright 1.56.1 ยังไม่รองรับ. ขั้น Static Gate และ Browser tests จึงถูก skip; **ยังไม่มีผลยืนยัน tests**. Job `house` ผ่าน แต่ไม่เกี่ยวกับ Browser tests.
 - แก้ runner ของ job ใหม่เป็น `ubuntu-24.04` ซึ่งเป็น image ที่ Playwright รองรับ และตรวจไฟล์ workflow กลับแล้ว. Commit แก้ runner: `14e94576658ce1ea0b7c3211ba615ab96f33a5f6`. ต้องตรวจ run ถัดไปว่า Chromium install และ test steps ผ่านจริง; ห้าม merge ก่อนมีผลทดสอบ.
+
+
+- Code review ต่อเนื่อง: พบ `gh_outline` ใช้ `\\n` (backslash+n จริง) แทน newline ในการรวมรายการและคำนวณจำนวนบรรทัด ทำให้ Outline หลายหัวข้อถูกรวมเป็นบรรทัดเดียวและรายงานจำนวนบรรทัดผิด; แก้ให้ใช้ newline จริง และเพิ่ม Browser regression coverage 3 assertions ด้วย README fixture ที่มี 2 หัวข้อ Markdown. รอ CI ของ commit ปัจจุบันยืนยันผลจริง.
