@@ -269,7 +269,15 @@
   function agentTrimHistory() {
     agentHist.forEach(function (h) {
       var value = String(h.text == null ? '' : h.text);
-      if (value.length > AGENT_HISTORY_ITEM_MAX) h.text = value.slice(0, AGENT_HISTORY_ITEM_MAX) + '\n[ระบบ] ข้อความประวัติถูกจำกัดความยาว; หากต้องใช้รายละเอียดที่หายไปให้เรียกอ่านแหล่งข้อมูลอีกครั้ง';
+      if (value.length > AGENT_HISTORY_ITEM_MAX) {
+        var markerRe = /\[(?:next:\\s*startLine=\\d+|EOF|LINE_CONTENT_TRUNCATED[^\\]]*|OUTPUT_LIMIT[^\\]]*|TREE_LIMIT[^\\]]*|READ_FAILED[^\\]]*|SCAN_LIMIT[^\\]]*|HIT_LIMIT[^\\]]*|FILE_LIMIT[^\\]]*|ตัด \\d+ chars|\\+\\d+ chars[^\\]]*)\]/g;
+        var markers = [], match;
+        while ((match = markerRe.exec(value)) && markers.length < 20) if (markers.indexOf(match[0]) < 0) markers.push(match[0]);
+        var markerSummary = markers.length ? '\\n[CONTROL_MARKERS_FROM_FULL_RESULT]\\n' + markers.join('\\n') : '';
+        if (markerSummary.length > 900) markerSummary = markerSummary.slice(0, 900) + '\\n[MARKER_SUMMARY_TRUNCATED]';
+        var head = value.slice(0, 5900), tail = value.slice(-900);
+        h.text = head + '\\n[HISTORY_ITEM_TRUNCATED: เก็บเฉพาะต้นและท้ายของผลเดิม; รายละเอียดตรงกลางอาจหายไป ห้ามถือว่าอ่านครบ]'+ markerSummary + '\\n[TAIL_OF_ORIGINAL_RESULT]\\n' + tail;
+      }
     });
     function historyChars() {
       return agentHist.reduce(function (n, h) { return n + String(h.text == null ? '' : h.text).length; }, 0);
