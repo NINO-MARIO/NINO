@@ -705,10 +705,21 @@ const ALT_ANSWER_CHARS = 60;
       // สมอง (60-brain-policy): เลือกระหว่าง related กับ alt ค่าเริ่มต้นเลือก related เสมอ จนกว่าจะเรียนจากผลตอบรับ
       // เรียกสมองเฉพาะเมื่อมีเส้นทาง alt จริง เพื่อให้บันทึกการตัดสินตรงกับสิ่งที่แสดงผล
       const altOpts = (nearEntry && nearEntry.a && hard.length === 0 && NINO.Brain) ? altsFrom(ranked, null) : [];
-      const brainAlt = altOpts.length > 0 && NINO.Brain.decide(input) === 'alt';
+      const policyDecision = altOpts.length > 0 && NINO.Brain
+        ? (typeof NINO.Brain.decideWithContext === 'function'
+          ? NINO.Brain.decideWithContext(input)
+          : { action: NINO.Brain.decide(input), decisionId: null })
+        : null;
+      const brainAlt = !!(policyDecision && policyDecision.action === 'alt');
       if (nearEntry && nearEntry.a && hard.length === 0 && !brainAlt) {
         yield step('decide', 'ไม่มีคำตอบตรง จึงบอกเรื่องใกล้เคียงที่รู้');
-        return { kind: 'related', text: 'ยังไม่มีคำตอบตรงเรื่อง "' + String(input).trim() + '" ค่ะ แต่เรื่องใกล้เคียงที่ฉันรู้คือ "' + nearEntry.q + '" ' + nearEntry.a, meta: 'เรื่องใกล้เคียง (ไม่ใช่คำตอบตรง)', entry: nearEntry };
+        return {
+          kind: 'related',
+          text: 'ยังไม่มีคำตอบตรงเรื่อง "' + String(input).trim() + '" ค่ะ แต่เรื่องใกล้เคียงที่ฉันรู้คือ "' + nearEntry.q + '" ' + nearEntry.a,
+          meta: 'เรื่องใกล้เคียง (ไม่ใช่คำตอบตรง)',
+          entry: nearEntry,
+          decisionId: policyDecision && policyDecision.decisionId || null
+        };
       }
       const choices = hard.length === 0 ? altsFrom(ranked, null) : [];
       // สมองเข็มจัดลำดับตัวเลือกใหม่ตามสไปก์ (ไม่มีการเรียน = ลำดับเดิม)
@@ -720,7 +731,13 @@ const ALT_ANSWER_CHARS = 60;
       } catch (e) { /* ใช้ลำดับเดิม */ }
       if (choices.length) {
         yield step('alt', 'ยังไม่มั่นใจ จึงเสนอ ' + choices.length + ' เส้นทางให้เลือก');
-        return { kind: 'fallback', text: 'ฉันยังไม่แน่ใจว่าคุณหมายถึงเรื่องไหนค่ะ ลองเลือกข้อที่ใกล้เคียงที่สุด หรือถามให้ชัดขึ้นได้ไหมคะ\n' + altLines(choices), meta: 'เส้นทางเลือก', alts: choices.map(x => x.entry) };
+        return {
+          kind: 'fallback',
+          text: 'ฉันยังไม่แน่ใจว่าคุณหมายถึงเรื่องไหนค่ะ ลองเลือกข้อที่ใกล้เคียงที่สุด หรือถามให้ชัดขึ้นได้ไหมคะ\n' + altLines(choices),
+          meta: 'เส้นทางเลือก',
+          alts: choices.map(x => x.entry),
+          decisionId: policyDecision && policyDecision.decisionId || null
+        };
       }
       // ไม่มีความรู้ที่ตรงและไม่มีเรื่องใกล้เคียงที่ตอบได้: โมเดลตัวอักษรเขียนร่างคำตอบ (ผ่านเกณฑ์คำที่รู้จักเท่านั้น)
       // ร่างจากโมเดลตัวอักษร: สูงสุด DRAFT_TRIES ครั้ง แต่ละตัวอักษรส่งออกเป็น token ระหว่างคิด (ไม่เข้ารอยทางการคิด)
