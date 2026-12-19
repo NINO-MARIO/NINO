@@ -242,6 +242,9 @@ jobs:
           if [ "$PREV" -ge "$CODE" ] 2>/dev/null; then CODE=$((PREV + 1)); echo "::notice::versionCode ปรับเป็น $CODE เพราะรอบก่อนใช้ $PREV"; fi
           echo "NINO_CODE=$CODE" >> "$GITHUB_ENV"
 
+      - name: Android local unit tests
+        run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
+
       - name: Build APK
         env:
           NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
