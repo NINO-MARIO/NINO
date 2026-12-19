@@ -962,7 +962,7 @@
   {
    "path": "mim/engine/63-adapters.js",
    "bytes": 2460,
-   "sha": "e1544e2124499c0c"
+   "sha": "da8d4538f5c79315"
   },
   {
    "path": "mim/mim.css",
@@ -972,7 +972,7 @@
   {
    "path": "mim/mim.js",
    "bytes": 55483,
-   "sha": "75bcfe78a1ce1b98"
+   "sha": "7fb7936d6e46efee"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1007,7 +1007,7 @@
   {
    "path": "mim/tests/brain-policy-test.js",
    "bytes": 7289,
-   "sha": "4197e4a8968422d7"
+   "sha": "526d73717802e704"
   },
   {
    "path": "mim/tests/brain-refs-test.js",
@@ -1017,12 +1017,12 @@
   {
    "path": "mim/tests/brain-registry-adapters-test.js",
    "bytes": 4899,
-   "sha": "a76f042827cc5227"
+   "sha": "943c6d0a11e6604e"
   },
   {
    "path": "mim/tests/brain-registry-test.js",
    "bytes": 9534,
-   "sha": "161325d8950cf085"
+   "sha": "e484d9c593a6d81b"
   },
   {
    "path": "mim/tests/breadth-test.js",
@@ -1077,12 +1077,12 @@
   {
    "path": "mim/tests/feedback-test.js",
    "bytes": 10170,
-   "sha": "6f544117409cca0d"
+   "sha": "6b6b3d7c37894672"
   },
   {
    "path": "mim/tests/feedback-ui-test.js",
    "bytes": 9337,
-   "sha": "129a127fd2b260ac"
+   "sha": "909bd7931c509752"
   },
   {
    "path": "mim/tests/fixtures/charlm-expected.json",
@@ -1142,12 +1142,12 @@
   {
    "path": "mim/tests/lexicon-segmentation-test.js",
    "bytes": 5489,
-   "sha": "b61fc6c12ce51eba"
+   "sha": "c69eae65270c1068"
   },
   {
    "path": "mim/tests/loader-order-test.js",
    "bytes": 3333,
-   "sha": "82ed54aa6f52e40f"
+   "sha": "313039db61e4c836"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1182,7 +1182,7 @@
   {
    "path": "mim/tests/nextword-test.js",
    "bytes": 3853,
-   "sha": "cc03a98474ff7152"
+   "sha": "c9aff4b7564a0465"
   },
   {
    "path": "mim/tests/ngramlm-infer-test.js",
@@ -1222,17 +1222,17 @@
   {
    "path": "mim/tests/spell-test.js",
    "bytes": 8835,
-   "sha": "c34198fe7975e81a"
+   "sha": "77c9d515e43cf445"
   },
   {
    "path": "mim/tests/spiking-test.js",
    "bytes": 7933,
-   "sha": "37313daa78939cae"
+   "sha": "6a98fc34ac56c27b"
   },
   {
    "path": "mim/tests/suggest-engine-test.js",
    "bytes": 3472,
-   "sha": "1f1c0f5ec80e8877"
+   "sha": "12d274ea09b0da8c"
   },
   {
    "path": "mim/tests/to-top-test.js",
