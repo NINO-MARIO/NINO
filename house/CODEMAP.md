@@ -56,7 +56,7 @@
 | `js/claude-api.js` | Claude ผ่าน proxy ที่ตรวจ HTTPS host แบบ exact ก่อนส่ง Bearer credential | 117 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ | 34 | S, ok, esc, P, starts, lineOf, findAll, res, an, prev, editBatch, v … (+12) |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
-| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ + allowlist URL ที่ตรงกับ Native Vault | 235 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS, setCfg, keyedFetch, geminiOpts … (+7) |
+| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ + allowlist URL ที่ตรงกับ Native Vault | 235 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS … (+10) |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง | 46 | — |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 673 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
