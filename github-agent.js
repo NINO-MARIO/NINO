@@ -337,15 +337,17 @@ var d=Math.max(1,+a.depth||(p?3:2)),o=listing(p,d);
 if(!o.length)return fail('ไม่พบ path: '+(p||'/'));
 var n=o.length;
 if(n>200)o=o.slice(0,200).concat(['…+'+(n-200)+' รายการ — ระบุ path']);
-var c=cfg();
-return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+allPaths().length+' ไฟล์'+(S.tree.truncated?' (tree ถูกตัด)':'')+(scopeInfo?' [โหลด subtree '+p+': '+scopeInfo.added+' ไฟล์'+(scopeInfo.truncated?'; subtree ถูกตัด':'')+']':'')+']\n'+o.join('\n'));
+var c=cfg(),body=o.join('\\n'),outputLimit=body.length>LIM.result;
+if(outputLimit)body=body.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT รายการถูกตัด; ระบุ path ที่แคบลงเพื่อสำรวจต่อ]';
+return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+allPaths().length+' ไฟล์'+(S.tree.truncated?' (tree ถูกตัด)':'')+(scopeInfo?' [โหลด subtree '+p+': '+scopeInfo.added+' ไฟล์'+(scopeInfo.truncated?'; subtree ถูกตัด':'')+']':'')+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+body);
 };
 T.gh_outline=async function(a){
 if(isRoot(a.path))return T.gh_tree({depth:1});
 var p=norm(a.path),t=await getText(p);
 if(t===null)return fail('ไม่พบไฟล์ '+p);
-var o=outline(p,t);
-return good('[OUTLINE '+p+' '+t.split('\n').length+' บรรทัด rev='+rev(p)+']\n'+(o.length?o.join('\n'):'(ไม่มีโครงสร้างที่ตรวจพบ — ใช้ gh_read/gh_grep)'));
+var o=outline(p,t),body=o.length?o.join('\\n'):'(ไม่มีโครงสร้างที่ตรวจพบ — ใช้ gh_read/gh_grep)',outputLimit=body.length>LIM.result;
+if(outputLimit)body=body.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT โครงสร้างถูกตัด; ระบุช่วงหรือค้นชื่อฟังก์ชันต่อ]';
+return good('[OUTLINE '+p+' '+t.split('\\n').length+' บรรทัด rev='+rev(p)+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+body);
 };
 T.gh_read=async function(a){
 var p=norm(a.path),t=await getText(p);
