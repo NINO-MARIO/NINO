@@ -920,3 +920,31 @@ Still missing:
 Do not describe the binary as reproducibly built from this revision until a source-to-artifact build record or equivalent reproducible comparison is obtained. Keep the existing conservative cancellation gate and streaming integration block in place.
 
 No production code, Kotlin behavior, JavaScript behavior, or native binary was changed. This checkpoint updates documentation based on the existing HANDOFF note and upstream commit metadata only; it does not execute or rebuild the native library.
+
+
+## 23. Historical build-workspace clue and native rebuild prerequisite
+
+**Audit date:** 2026-12-20
+
+A targeted reread of the existing `HANDOFF.md` section dated 2026-11-26 surfaced an additional native provenance clue that was not captured in checkpoints 18–22:
+
+- The note identifies the packaged file `android/app/src/main/jniLibs/arm64-v8a/libadtra_inference.so` and reports that its embedded printable strings included 130 occurrences of a developer-machine build-workspace path associated with a project named `mysite-adtra-native` and a `.runtime` directory.
+- The same note says no build script for this native library was present in the NINO repository at that time.
+- The recorded decision was not to modify the already-shipped binary, and to wait for the owner to locate the original build script, rebuild with path-remapping options such as `-fdebug-prefix-map`, then repeat the binary audit.
+- The historical note also reports that its then-current audit found no socket/connect imports, no embedded URL in code (apart from comment links), and no commonly recognized key. These are historical static-scan observations only, not a comprehensive security certification and not a substitute for source review.
+
+### What this changes
+
+The upstream revision clue in checkpoint 22 is now complemented by a likely build-workspace/project identifier: `mysite-adtra-native`. This gives a concrete lead for locating the original native build repository or archive. It does not prove that a particular currently accessible repository is the source, nor that the packaged binary was built from the reported llama.cpp revision.
+
+A repository-tree inspection of the current NINO PR branch found no root-level ZIP archive and no checked-in native build script corresponding to `libadtra_inference.so`. The `NINO unpack zip` workflow is manually dispatched and expects the owner to upload a root-level ZIP; it imports the prebuilt contents and does not compile this native library. The ZIP itself is therefore not available in the current tracked tree for direct provenance inspection.
+
+### Required next action
+
+1. Locate the original `mysite-adtra-native` source project or the exact archive used to produce the imported NINO package.
+2. Recover its pinned llama.cpp checkout, JNI wrapper source, NDK/toolchain package, build scripts, flags, and CI/build logs.
+3. Confirm the source-to-binary relationship by rebuilding and comparing the output, including JNI exports and ELF build identity; record differences if byte-identical reproduction is not possible.
+4. Use compiler path-remapping (for example `-fdebug-prefix-map`) to avoid embedding developer-machine paths in future artifacts, then rerun the string/ELF/license audit.
+5. Validate the exact `cancel(handle)` implementation and its runtime behavior before changing the current request-ownership gate or enabling streaming.
+
+Do not attempt to reconstruct a native build recipe from symbol names, and do not replace the shipped binary with an unverified rebuild. No production code, Kotlin/JavaScript behavior, or native binary was changed in this checkpoint; this is a documentation and provenance-lead update only.
