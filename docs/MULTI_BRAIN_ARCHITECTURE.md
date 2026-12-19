@@ -134,10 +134,12 @@ The first implementation should add a registry and adapters around existing modu
 ```
 
 Contract rules:
+
+**Consent and trust boundary (v1):** the Registry currently has no trusted consent authority. It therefore rejects all `user-opted-online` adapters, even if a request includes a consent-shaped object. This is intentional fail-closed behavior, not a temporary bypass to work around. A future online integration must obtain scoped approval from a trusted host/native boundary and test that forged request fields cannot authorize network execution. The Registry is an interface boundary, not a JavaScript sandbox: registered adapter code is trusted application code and can otherwise access globals available to the page. Do not register untrusted adapters or treat the `privacy` label as a sandbox guarantee.
 - The registry validates non-empty IDs, versions, capability names, and duplicate registrations. Registration must fail closed; an invalid brain is not callable.
 - `run` receives only the request envelope, an optional event emitter, and a cancellation token. It does not receive the entire MiM store or arbitrary browser globals.
 - Personal-memory access is an explicit capability with explicit context references. Generic brains cannot read MiM storage by reaching into global variables.
-- `local-only` is the default. An online-capable adapter must declare that capability and require a user-approved policy for the specific request; the registry must reject it otherwise.
+- `local-only` is the default. An online-capable adapter must declare that capability and require trusted, request-scoped user approval. **Current v1 limitation:** the Registry has no trusted native/host consent authority, so it fails closed for every online adapter; a caller-supplied `policy.consent` object is untrusted metadata and cannot authorize execution. Do not add network-capable adapters until a trusted consent gate is implemented and tested.
 - A specialist may return `abstain` or `unavailable`; the router must not turn missing evidence into a guessed YES/NO.
 - Existing modules are wrapped by compatibility adapters. Keep their current APIs until adapter tests prove parity.
 - The event emitter carries structured events (progress, token, result, error) with requestId and monotonically increasing sequence numbers. The UI remains a renderer and never becomes a source of model input.
