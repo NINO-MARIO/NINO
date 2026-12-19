@@ -39,4 +39,32 @@ const ordinary = new Lexicon(['ภาษา', 'ไทย']);
 assert.strictEqual(Array.from(ordinary.segment('ภาษาไทย'), x => x.w).join('|'), 'ภาษา|ไทย',
   'valid dictionary boundaries should remain available');
 
-console.log('Thai lexicon segmentation boundaries: 3 regression cases passed.');
+// Adversarial Thai Unicode fixtures: leading vowels, multiple combining marks,
+// sara am, punctuation adjacency, and mixed-script identifiers must be preserved.
+const edgeCases = [
+  'เก่ง',
+  'ก่้',
+  'กำ',
+  'ภาษาไทย,',
+  'NINOรุ่น2',
+  'เอกสารไทย123ABC!',
+];
+for (const input of edgeCases) {
+  const tokens = lex.segment(input);
+  assert.strictEqual(Array.from(tokens, x => x.w).join(''), input,
+    'segmentation must preserve every code unit for ' + JSON.stringify(input));
+  assert.ok(tokens.every(x => x.w.length > 0),
+    'segmentation must not emit empty tokens for ' + JSON.stringify(input));
+  assert.ok(tokens.every(x => !/^\\p{M}/u.test(x.w)),
+    'a combining mark must not become a detached leading token for ' + JSON.stringify(input));
+}
+
+// All code units inside a consonant + stacked marks cluster must point to the
+// same cluster end, so Viterbi cannot cut between its base and its marks.
+const stacked = 'ก่้';
+const ends = ctx.NINO.clusterEnds(stacked);
+assert.strictEqual(ends[0], stacked.length);
+assert.strictEqual(ends[1], stacked.length);
+assert.strictEqual(ends[2], stacked.length);
+
+console.log('Thai lexicon segmentation boundaries: 12 regression assertions passed.');
