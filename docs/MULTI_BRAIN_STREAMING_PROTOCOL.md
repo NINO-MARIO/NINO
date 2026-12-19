@@ -151,3 +151,38 @@ The lowest-risk next step is not to rewrite the native generator. Preserve the w
 - `js/native-bridge.js`: pending request callback transport and `ninoNative.call`.
 - `js/local-llm.js`: native `llm.chat` call currently accumulates chunks into `text` and returns after completion.
 - `mim/engine/50-chat.js`: MiM ChatNode workflow emits `think.*` milestones and a completed `chat.out`; no direct connection to `ninoNative.call('llm.chat')` was established in this audit.
+
+
+## 11. Caller audit: the current JavaScript callback is not truly incremental
+
+A follow-up audit of the default-branch callers found an important distinction that narrows the implementation seam:
+
+- `js/llm-providers.js` already forwards its optional `onChunk` argument to `NINOLocalLLM.generate(...)` when the local model is selected. This is the correct existing public seam to preserve.
+- However, `js/local-llm.js` currently calls `a.onChunk(out)` only once, after `generateNative()` has received the entire native response, run `checkCode()`, and cleaned the response.
+- The WebAssembly runner path also calls `a.onChunk(text)` once after its non-streaming `createChatCompletion()` resolves.
+- Therefore the callback contract exists at the provider boundary, but the local LLM implementation currently delivers one completed callback rather than incremental chunks on either backend.
+- `mim/mim.js` has a separate `draftWithLocalModel()` helper which calls `NINOLocalLLM.generate()` without an `onChunk` callback. The ordinary MiM ChatNode path emits its own `think.*` workflow events and completed `chat.out`; no direct use of this local LLM stream was established.
+
+### Critical validation boundary
+
+The local LLM implementation runs `checkCode()` against the full raw model output before returning the cleaned response. Emitting raw chunks as committed/final answer text before this check would bypass an existing safety/quality gate and could display output that is later rejected.
+
+The implementation must distinguish provisional preview from validated final output:
+
+1. If early display is desired, label chunks as provisional and associate them with a request ID. They must not trigger code execution, persistence as a trusted answer, or downstream brain actions.
+2. After the full response is assembled, run the existing validation and cleanup exactly once.
+3. On success, send an explicit commit/finalize event containing the validated canonical answer (or a documented integrity/final replacement contract).
+4. On validation failure, cancellation, timeout, or generation error, clear/discard the provisional preview and emit the appropriate terminal event. Never leave a partial rejected answer looking complete.
+5. Keep the current Promise result and current one-shot callback behavior compatible for existing callers. Introduce streaming as a separately documented opt-in contract rather than silently changing callback meaning.
+6. For the WebAssembly backend, true streaming requires selecting or implementing a streaming-capable runner API; do not simulate it by slicing the completed response.
+
+### Next implementation checkpoint
+
+Before changing production code, inspect the native bridge's operation lifecycle and concurrency/cancellation behavior, then define tests for:
+- native chunks arrive before `done` and remain correlated to the initiating request;
+- no provisional chunk is marked validated;
+- final validation success commits exactly one canonical answer;
+- validation failure clears provisional output and rejects the Promise;
+- abort/timeout stops generation and closes the stream once;
+- legacy callers without streaming opt-in retain their existing result and callback semantics;
+- WebAssembly is explicitly reported as non-streaming until a real streaming API is available.
