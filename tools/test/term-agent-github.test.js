@@ -140,7 +140,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ลองอ่าน Repository อีกครั้ง\\nGH: gh_tree {"depth":1}',
+      'ลองอ่าน Repository อีกครั้ง\nGH: gh_tree {"depth":1}',
       'GitHub ยังไม่พร้อม จึงยังตรวจ Repository ไม่สำเร็จ'
     ];
   });
