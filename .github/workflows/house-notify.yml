@@ -41,6 +41,12 @@ jobs:
         run: node mim/tests/loader-order-test.js
       - name: Thai lexicon segmentation boundary regression tests (offline)
         run: node mim/tests/lexicon-segmentation-test.js
+      - name: Keyboard Brain specialist regression tests (offline)
+        run: |
+          node mim/tests/spell-test.js
+          node mim/tests/typofix-chat-test.js
+          node mim/tests/nextword-test.js
+          node mim/tests/suggest-engine-test.js
       - name: MiM specialist unit and integration tests (offline)
         run: |
           node mim/tests/brain-policy-test.js
