@@ -1,5 +1,44 @@
 # HANDOFF — ส่งต่อให้ Claude/AI รอบถัดไป (อ่านไฟล์นี้ก่อนทุกครั้งที่เปิด NINO.zip)
 
+> **จุดเริ่มต้นสำคัญสำหรับทุก AI/Claude (อัปเดต 2026-12-20):** ก่อนทำงานให้ยึดหัวข้อ “ภารกิจค้างที่ต้องทำให้จบ: แอปจริง / APK ผู้ใช้ / OTA Banner” ด้านล่างนี้เป็นลำดับความสำคัญปัจจุบัน อ่านก่อนประวัติยาวทั้งหมด และห้ามปล่อยให้ประเด็นนี้หายไปเมื่อเปลี่ยนหน้าแชทหรือเริ่มเซสชันใหม่
+
+## ภารกิจค้างที่ต้องทำให้จบ: แอปจริง / APK ผู้ใช้ / OTA Banner
+**สถานะนี้เป็น handoff หลัก ไม่ใช่ข้อสรุปว่างานเสร็จแล้ว**
+
+### เป้าหมายผู้ใช้
+ทำให้แอป NINO จริงที่ติดตั้งบน OPPO CPH2239 (Android 11) ได้รับการอัปเดตที่ใช้งานได้จริง:
+1. เมื่อแก้เฉพาะเว็บ (HTML/JS/CSS) ต้องมี OTA bundle ที่เผยแพร่จากเส้นทาง Release จริง และแอปจริงตรวจพบ/แสดงแบนเนอร์หรือรายการอัปเดตได้
+2. เมื่อแก้ส่วน Android (Kotlin/Java/Gradle/Manifest) ต้องมี APK สำหรับผู้ใช้ชื่อ/แหล่งชัดเจน (NINO.apk จาก workflow Release จริง) ลงนามด้วยกุญแจเดิมที่ติดตั้งอยู่ และติดตั้งอัปเดตได้โดยไม่สูญเสียข้อมูล
+3. ผู้ใช้ไม่ควรถูกขอให้ติดตั้ง NINO-SIM เพื่อรับฟีเจอร์ใหม่
+
+### ความจริงที่ตรวจสอบแล้ว
+- NINO-SIM คือ build variant sim, applicationId app.nino.sim, BuildConfig.SIM=true; ปิด OTA โดยตั้งใจ ใช้เฉพาะ CI/Emulator
+- แอปจริงคือ app.nino, BuildConfig.SIM=false; ต้องตรวจเส้นทาง Release และ OTA แยกจาก SIM
+- artifact ของ Flux-Sim ที่ PR #197 ถูกเปลี่ยนชื่อเป็น NINO-ci-apks-test-only: NINO-sim-test-only.apk และ NINO-release-ci-check.apk (สร้างจาก assembleRelease ในบริบท CI; อย่าถือว่าเป็น APK แจกผู้ใช้หรือ signed release โดยไม่ตรวจ signer)
+- PR #197 (fix/android-install-diagnostics-2026-12-20) ยังเป็น Draft และยังไม่ Merge; head ล่าสุด ณ บันทึกนี้ e7f475cf36c49086fc7409a992ee93e958f43f58
+- PR run ของ head นี้ยังไม่ปรากฏในผลตรวจล่าสุด จึงห้ามบอกว่า CI ผ่าน
+- การเปลี่ยนแปลงใน PR ไม่ได้เผยแพร่ OTA/APK ไปยังผู้ใช้; production publishing ต้องเกิดจาก workflow บน main/master หรือช่องทาง dispatch ที่ workflow อนุญาต หลังผ่านการทบทวนและ merge ตามกติกา
+- ยังไม่มีหลักฐานติดตั้ง APK จริงบน OPPO CPH2239, ไม่มีหลักฐานว่า signer ตรงกับ APK ที่ผู้ใช้ติดตั้ง และยังไม่มีหลักฐานว่าแบนเนอร์ OTA แสดงบนแอปจริง
+
+### แผนปฏิบัติการบังคับ (ทำตามลำดับ)
+1. ตรวจต้นทางก่อนแก้: อ่าน android/app/build.gradle.kts, .github/workflows/android.yml, tools/ci/make-apk-info.sh, OTA client (js/ota.js, update-notifier.js และโมดูลที่เกี่ยวข้อง), Release/manifest generation และ android/GUIDE-TH.md
+2. พิสูจน์ APK ผู้ใช้: ระบุ output ที่มาจาก assembleRelease, ตรวจ applicationId=app.nino, minSdk/ABI, versionCode/versionName, signingConfig และ SHA-256 signer; ถ้าไม่มี signing secret ต้องจัดการเป็น blocker ไม่แจก APK ด้วย debug/ephemeral key
+3. พิสูจน์ OTA: ไล่เส้นทางตั้งแต่ commit บน main → workflow job web → bundle/manifest/metadata → GitHub Release/hosting → แอปตรวจเวอร์ชัน → แบนเนอร์/ปุ่มอัปเดต → ดาวน์โหลด ตรวจแฮช/ลายเซ็น → apply/reboot → LEVEL UP; ห้ามสรุปจากการมีไฟล์หรือโค้ดเพียงอย่างเดียว
+4. ตรวจ trigger และ artifact: PR CI, SIM artifact และ production release artifact ต้องแยกชื่อ/เงื่อนไข/สิทธิ์ชัดเจน; ไม่เผยแพร่ artifact ของ PR เป็น production
+5. เพิ่ม regression tests: ครอบคลุมการสร้าง manifest, signer mismatch, OTA update available/not available, offline/error states, banner display, reboot marker และ LEVEL UP เฉพาะการอัปเกรดจริง โดยไม่ลด guard เดิม
+6. ตรวจ PR #197: รัน workflow บน exact head, อ่าน job/step/log จริง, ตรวจ diff; คง Draft จน checks/review ผ่าน และยังไม่ merge โดยอัตโนมัติ
+7. เผยแพร่จริงหลัง gate ผ่าน: หลังผู้ดูแลอนุมัติ merge และ workflow production บน main ผ่าน จึงตรวจ Release/asset/manifest ที่เผยแพร่จริง แล้วให้ผู้ใช้ตรวจในแอป
+8. ทดสอบอุปกรณ์: ต้องแยกหลักฐาน Emulator x86_64 ออกจาก OPPO ARM64 จริง; ตรวจ signer กับแอปเดิมก่อนติดตั้ง ห้ามแนะนำถอนแอปเดิมก่อนสำรองข้อมูล
+
+### ข้อห้าม / Definition of Done
+- ห้ามเรียก NINO-release-ci-check.apk ว่า APK พร้อมติดตั้งให้ผู้ใช้โดยไม่มีหลักฐาน signer/release
+- ห้ามนับ SIM CI success เป็นหลักฐานว่าแอปจริงหรือ OTA ใช้งานได้
+- ห้ามอ้างว่า banner แสดงหรือ OTA เผยแพร่แล้ว ถ้ายังไม่ได้ตรวจ endpoint/Release และผลจากแอปจริง
+- ห้าม merge PR หรือปล่อย production โดยอัตโนมัติ
+- งานจะถือว่าเสร็จเมื่อมีหลักฐาน: (ก) signed NINO.apk ของ app.nino จาก production workflow, (ข) OTA bundle/manifest ที่เผยแพร่และตรวจพบได้, (ค) banner/update path ผ่าน regression test, (ง) signer/version/ABI ตรวจแล้ว, และ (จ) ติดตั้ง/อัปเดตบน OPPO CPH2239 จริง หรือระบุข้อจำกัดที่ยังค้างอย่างชัดเจน
+
+**ทุกเซสชันใหม่:** อ่านส่วนนี้ก่อนตอบรับงานอื่น ถ้าผู้ใช้บอก “ทำต่อ” ให้ทำขั้นตอนถัดไปของแผนนี้ ไม่เริ่มงานใหม่ตามใจ และอัปเดตสถานะ/หลักฐานใน HANDOFF เมื่อมีข้อมูลใหม่
+
 ## สถานะ
 - NINO v1.0.0 · Gen 2 (รุ่นกำเนิดใหม่ รื้อสร้างจาก nino-app Gen 1 v2.12.1 โดยเก็บข้อดีทั้งหมด)
 - แอปหลักคือแอป Android (WebView + Kotlin/Java) · ไม่มีเซิร์ฟเวอร์ของเราเอง · โฮสต์แบบสแตติกบน GitHub (Pages/Releases/raw) เท่านั้น
