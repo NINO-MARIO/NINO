@@ -526,7 +526,7 @@ if(!ps.length)return fail('ไม่มีไฟล์ staged ให้ commit')
 var msg=String(a.message||'').trim();
 if(!msg)return fail('message required');
 var bump=null;
-if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(bump&&ps.indexOf('version.js')<0)ps.push('version.js');}
+if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(bump&&ps.indexOf('version.js')<0){var vs=S.staged['version.js'];if(vs){snapshot['version.js']={text:vs.text,base:vs.base,baseSha:vs.baseSha,crlf:vs.crlf,rev:vs.rev,del:vs.del};ps.push('version.js');}else bump=null;}}
 var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
 var pr=ps.filter(function(p){return PROT.test(p);});
 var big=ps.filter(function(p){var s=snapshot[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
