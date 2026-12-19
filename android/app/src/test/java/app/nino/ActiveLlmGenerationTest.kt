@@ -1,6 +1,8 @@
 package app.nino
 
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -88,14 +90,40 @@ class ActiveLlmGenerationTest {
     }
 
     @Test
-    fun cancelAndBeginAreSerializedByTheSameGate() {
+    fun cancelAndBeginRaceHasOnlyTheTwoValidLinearizedOutcomes() {
         val gate = ActiveLlmGeneration()
         val cancelled = AtomicBoolean(false)
-        var stopCalls = 0
+        val beginResult = AtomicBoolean(false)
+        val stopCalls = AtomicInteger(0)
+        val start = CountDownLatch(1)
+        val done = CountDownLatch(2)
 
-        assertFalse(gate.cancel("chat-A", cancelled) { stopCalls++ })
-        assertFalse(gate.begin("chat-A", cancelled))
+        val beginThread = Thread {
+            start.await()
+            beginResult.set(gate.begin("chat-A", cancelled))
+            done.countDown()
+        }
+        val cancelThread = Thread {
+            start.await()
+            gate.cancel("chat-A", cancelled) { stopCalls.incrementAndGet() }
+            done.countDown()
+        }
+
+        beginThread.start()
+        cancelThread.start()
+        start.countDown()
+        done.await()
+        beginThread.join()
+        cancelThread.join()
+
         assertTrue(cancelled.get())
-        assertEquals(0, stopCalls)
+        if (beginResult.get()) {
+            assertEquals(1, stopCalls.get())
+            assertTrue(gate.isActive("chat-A"))
+            gate.finish("chat-A")
+        } else {
+            assertEquals(0, stopCalls.get())
+            assertFalse(gate.isActive("chat-A"))
+        }
     }
 }
