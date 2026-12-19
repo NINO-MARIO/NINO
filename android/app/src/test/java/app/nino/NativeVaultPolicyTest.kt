@@ -1,7 +1,9 @@
 package app.nino
 
 import java.net.URL
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -67,6 +69,16 @@ class NativeVaultPolicyTest {
         assertFalse(allowed("gp_token", geminiProxy, query = "token"))
         assertFalse(allowed("gp_token", "https://nino-proxy-oregon.onrender.com.attacker.example/v1beta/models", query = "key"))
         assertFalse(allowed("gp_token", "https://nino-proxy-oregon.onrender.com:444/v1beta/models", query = "key"))
+    }
+
+    @Test
+    fun everyRegisteredProviderCredentialHasAMissingKeyErrorLabel() {
+        assertEquals("GitHub Token", NativeBridge.vaultCredentialLabel("github_token"))
+        assertEquals("Gemini API key", NativeBridge.vaultCredentialLabel("gemini_key"))
+        assertEquals("9arm API key", NativeBridge.vaultCredentialLabel("ninearm_key"))
+        assertEquals("Gemini proxy token", NativeBridge.vaultCredentialLabel("gp_token"))
+        assertEquals("Claude proxy token", NativeBridge.vaultCredentialLabel("claude_proxy_token"))
+        assertNull(NativeBridge.vaultCredentialLabel("unregistered_secret"))
     }
 
     @Test
