@@ -533,11 +533,11 @@ out.push(p+':'+(i+1)+': '+snip(ls[i],m.index,m[0].length));
 for(var f=i+1;f<=Math.min(ls.length-1,i+ctx);f++)out.push(p+':'+(f+1)+'- '+clip(ls[f],160));
 }
 });
-var txt=out.join('\\n'),hitNote=hitLimit?' — HIT_LIMIT มีผลลัพธ์เพิ่มเติม จำกัดที่ '+max+' hits':'',outputLimit=txt.length>LIM.result;
-if(outputLimit)txt=txt.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT ผลลัพธ์ถูกตัดที่ '+LIM.result+' ตัวอักษร; แบ่ง path หรือปรับ pattern เพื่ออ่านต่อ]';
+var txt=out.join('\n'),hitNote=hitLimit?' — HIT_LIMIT มีผลลัพธ์เพิ่มเติม จำกัดที่ '+max+' hits':'',outputLimit=txt.length>LIM.result;
+if(outputLimit)txt=txt.slice(0,LIM.result)+'\n…[OUTPUT_LIMIT ผลลัพธ์ถูกตัดที่ '+LIM.result+' ตัวอักษร; แบ่ง path หรือปรับ pattern เพื่ออ่านต่อ]';
 if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp||stageStamp()!==stageSnapshot)return fail('GitHub Repository/Branch/Config หรือ Staging เปลี่ยนก่อนส่งผลค้นหา — กรุณาค้นใหม่');
 S.turn.read+=txt.length;
-return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+fileLimitNote+treeNote+hitNote+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+(txt||'(ไม่พบ)'));
+return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+fileLimitNote+treeNote+hitNote+(outputLimit?' — OUTPUT_LIMIT':'')+']\n'+(txt||'(ไม่พบ)'));
 };
 T.gh_edit=async function(a){
 var p=norm(a.path),ops=a.ops,scope=stageStorageKey(),startRev=rev(p);
