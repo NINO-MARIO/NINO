@@ -43,7 +43,11 @@ class Vault(ctx: Context) {
         c.init(Cipher.ENCRYPT_MODE, key())
         val ct = c.doFinal(value.toByteArray(Charsets.UTF_8))
         val packed = Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(ct, Base64.NO_WRAP)
-        prefs.edit().putString(name, packed).apply()
+        // A migration may replace the only JavaScript-side copy immediately after vault.has().
+        // Wait for the encrypted value to reach disk before acknowledging the write.
+        if (!prefs.edit().putString(name, packed).commit()) {
+            throw IllegalStateException("ไม่สามารถบันทึกข้อมูลตู้นิรภัยลงดิสก์ได้")
+        }
     }
 
     @Synchronized
@@ -62,9 +66,16 @@ class Vault(ctx: Context) {
         }
     }
 
-    fun has(name: String): Boolean = validName(name) && prefs.contains(name)
+    @Synchronized
+    fun has(name: String): Boolean {
+        // Presence alone is insufficient: the entry may be malformed or no longer decryptable
+        // (for example, after a Keystore key is lost). Never report such an entry as usable.
+        return validName(name) && get(name) != null
+    }
 
     fun delete(name: String) {
-        if (validName(name)) prefs.edit().remove(name).apply()
+        if (validName(name) && !prefs.edit().remove(name).commit()) {
+            throw IllegalStateException("ไม่สามารถยืนยันการลบข้อมูลตู้นิรภัยจากดิสก์ได้")
+        }
     }
 }
