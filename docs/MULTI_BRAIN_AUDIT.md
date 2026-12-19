@@ -618,3 +618,39 @@ The interface now uses a per-observation identity:
 2. Verify the Thai grapheme boundary rules against adversarial and realistic mixed-script inputs, including combining marks, punctuation, whitespace, and malformed sequences.
 3. Define the narrowest local-only Keyboard adapter contract without reading private MiM knowledge or conversation history.
 4. Add deterministic unit and browser tests before considering any normal-chat Registry routing.
+
+
+## Checkpoint 16 — Keyboard Brain data-flow and Thai text-boundary audit
+
+**Date:** 2026-12-19  
+**Scope:** Re-read the exact Keyboard specialist source, training data, ordinary chat path, and focused Node tests on the architecture branch. No keyboard runtime behavior was changed in this checkpoint.
+
+### Confirmed data flow
+
+- The ordinary chat path in `50-chat.js` calls `NINO.typoFix(text)` before Thinker retrieval. Thinker receives the corrected search string, while the original typed text remains the value passed to `store.logQuestion` and the original question is retained in the chat node's `_asked` field. The UI metadata reports any correction as `from → to`.
+- `55-spell.js` uses the bundled base lexicon and curated spelling pairs. It does not load private MiM knowledge or a user's conversation history. Known words are not corrected; short words, tied candidates, and candidates below the confidence threshold abstain. The ordinary chat helper returns proposed changes as a separate result and does not rewrite the stored original question.
+- `58-suggest.js` is a separate UI decision layer. The popup's accepted action is a user action; the engine returns a replace/append proposal rather than mutating the input itself.
+- `56-nextword.js` trains its bigram from supplied lines. The current popup's `assist()` trains only from bundled `NINO_PACK_TH.entries`, using the base lexicon. It does not train from private MiM entries.
+- The popup calls `predict()` (bigram-only) for a trailing-space next-word proposal. The separate `next()` API has a unigram fallback, but that fallback is not used by the popup. The dedicated test explicitly measures `predict()` coverage separately from `next()` accuracy; documentation and UI expectations must not conflate the two.
+- Character completion is attempted through ready local character-model assets in the documented priority order. The suggestion threshold is a source constant (`MIN_PROB = 0.1`), not a threshold validated through real-world typing trials.
+
+### Thai segmentation boundary evidence
+
+- `35-lexicon.js` segments by Unicode letter/mark, Latin/digit runs, and other non-whitespace characters. Dictionary matches are required to end at a recognized cluster boundary, preventing a known consonant from being selected while detaching its following Thai combining mark.
+- The focused segmentation test currently verifies three cases: a whole known Thai grapheme-word wins over a tempting consonant/mark split; an unknown consonant-plus-mark remains intact; and `ภาษาไทย` can split at the valid dictionary boundary `ภาษา|ไทย`.
+- `55-spell.js` separately uses `Intl.Segmenter('th', {granularity:'grapheme'})` where available, with a fallback that groups combining marks and ZWJ sequences. Its tests check Thai combining-mark behavior and a representative Thai string.
+- These are targeted boundary regressions, not a complete Thai orthographic syllable segmenter or proof of high-quality segmentation for all real-world Thai text. The lexicon cluster scanner and the spell distance grapheme helper are distinct implementations and should not be described as one shared segmentation engine.
+
+### Existing validation and limitations
+
+- The spelling suite uses a deterministic synthetic typo generator and excludes cases where policy requires abstention (short inputs and ambiguous top candidates). The recorded eligible-case result of 207/207 with zero wrong suggestions is limited to that synthetic eligible set; it is not a real-world Thai typing accuracy claim.
+- The next-word evaluation uses a small bundled corpus and documents a limited held-out sample. It is not evidence of broad language-model quality.
+- No personal MiM vocabulary or private conversation text was connected to either the spelling index or next-word training path in the inspected code.
+- No online provider or network call is introduced by these keyboard helpers.
+
+### Next actions
+
+1. Add adversarial Thai segmentation fixtures for leading vowels, stacked combining marks, sara am, punctuation adjacency, and mixed Thai/Latin/digit input. Assert exact token boundaries and preservation of the original input.
+2. Add popup tests proving punctuation-only tokens are never presented as a suggested “next word”, and that the UI uses bigram-only behavior intentionally when no pair exists.
+3. Keep the private vocabulary boundary explicit. If personal vocabulary is ever added, make its source and opt-in local-only, and test that no private entries enter bundled training or online requests.
+4. Keep ordinary chat typo correction and popup suggestions separate until parity tests demonstrate that a shared Keyboard Brain contract preserves both behaviors.
