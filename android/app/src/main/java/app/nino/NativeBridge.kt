@@ -99,7 +99,9 @@ class NativeBridge(
                     url.host.equals("generativelanguage.googleapis.com", true) &&
                     authHeader.equals("x-goog-api-key", true) &&
                     authQuery.isEmpty()
-                else -> true
+                // Only the credential names declared by the app's provider config may be sent.
+                // Unknown/future vault entries are denied until an explicit host policy is added.
+                else -> false
             }
         }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
@@ -710,7 +712,10 @@ class NativeBridge(
             if (av.isNotEmpty()) {
                 if (!Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
                 val secret = vault.get(av)
-                if (av == "github_token" && secret.isNullOrEmpty()) throw BridgeError("ไม่พบ GitHub Token ในตู้นิรภัย กรุณาบันทึก Token ใหม่", "vault-missing")
+                if ((av == "github_token" || av == "gemini_key") && secret.isNullOrEmpty()) {
+                    val label = if (av == "github_token") "GitHub Token" else "Gemini API key"
+                    throw BridgeError("ไม่พบ $label ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
+                }
                 if (ah.isEmpty()) {
                     if (secret != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $secret")
                 } else {
