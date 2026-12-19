@@ -1,0 +1,59 @@
+// MiM | ตรวจเส้นทางโหลดโมดูลจริงจาก chat.html และรายการ precache ของ Service Worker
+// Run: node mim/tests/loader-order-test.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.resolve(__dirname, '..', '..');
+const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const html = read('chat.html');
+const sw = read('service-worker.js');
+
+const srcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)]
+  .map(m => m[1])
+  .filter(src => !/^(https?:)?\/\//i.test(src))
+  .map(src => src.replace(/^\.\//, ''));
+const index = new Map();
+srcs.forEach((src, i) => {
+  assert.ok(!index.has(src), 'script appears more than once: ' + src);
+  index.set(src, i);
+  assert.ok(fs.existsSync(path.join(ROOT, src)), 'script path does not exist: ' + src);
+});
+
+const engineDir = path.join(ROOT, 'mim', 'engine');
+const engineFiles = fs.readdirSync(engineDir)
+  .filter(name => name.endsWith('.js'))
+  .map(name => 'mim/engine/' + name);
+const missing = engineFiles.filter(file => !index.has(file));
+assert.deepStrictEqual(missing, [], 'every engine module must be referenced by chat.html');
+
+const at = file => {
+  assert.ok(index.has(file), 'required script missing: ' + file);
+  return index.get(file);
+};
+const before = (a, b) => assert.ok(at(a) < at(b), a + ' must load before ' + b);
+
+before('mim/engine/00-core.js', 'mim/engine/10-text.js');
+before('mim/engine/10-text.js', 'mim/engine/20-store.js');
+before('mim/engine/20-store.js', 'mim/engine/30-retrieval.js');
+before('mim/engine/30-retrieval.js', 'mim/engine/37-thinker.js');
+before('mim/engine/40-language.js', 'mim/engine/37-thinker.js');
+before('mim/engine/59-brain-stats.js', 'mim/engine/60-brain-policy.js');
+before('mim/engine/60-brain-policy.js', 'mim/engine/61-spiking.js');
+before('mim/engine/61-spiking.js', 'mim/mim.js');
+before('mim/engine/50-chat.js', 'mim/mim.js');
+before('mim/mim.js', 'app.js');
+
+// Service Worker discovers script assets from both HTML pages using this same src pattern.
+assert.ok(/const re = \/<script\[\^>\]\+src=/.test(sw), 'service worker must keep script-src discovery');
+const swAssets = new Set(srcs);
+assert.ok(swAssets.has('mim/engine/00-core.js'), 'core module is in the chat script asset set');
+assert.ok(swAssets.has('mim/engine/61-spiking.js'), 'last engine module is in the chat script asset set');
+
+// The large model weights are intentionally lazy-loaded by MiM on first open, not at app startup.
+for (const file of [
+  'mim/charlm-weights.js', 'mim/clustlm-weights.js', 'mim/ngramlm-weights.js',
+  'mim/transformer-weights.js', 'mim/transformer-big-weights.js'
+]) assert.ok(fs.existsSync(path.join(ROOT, file)), 'lazy model-weight file missing: ' + file);
+
+console.log('MiM loader order: ' + engineFiles.length + ' engine modules referenced; script paths and critical dependency order passed.');
