@@ -19,10 +19,13 @@ for (const file of [
 }
 
 // Load the real suggestion module with a deterministic local character-model stub.
-ctx.MimNgramLM = {
+const deterministicCharModel = {
   ready: function () { return true; },
   complete: function (text) { return text === 'known keyboard input' ? 'ค่าทดสอบ' : ''; }
 };
+// Pin both priority and fallback slots so the test is independent of model selection.
+ctx.MimMixLM = deterministicCharModel;
+ctx.MimNgramLM = deterministicCharModel;
 const suggestFile = 'mim/engine/58-suggest.js';
 vm.runInContext(fs.readFileSync(path.join(ROOT, suggestFile), 'utf8'), ctx, { filename: suggestFile });
 const adapterFile = 'mim/engine/63-adapters.js';
