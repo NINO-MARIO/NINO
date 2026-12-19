@@ -113,6 +113,13 @@ class NativeBridge(
             }
         }
         // Keep these labels aligned with the provider credential allowlist and NativeVaultPolicyTest; missing keys must never fall back to an unauthenticated request.
+        /** Never echo transport exception text when a request used a secret from the native vault.
+         * URLConnection exceptions may include the full request URL (including percent-encoded query credentials)
+         * or implementation-specific request details. A fixed message avoids leaking either auth channel.
+         */
+        internal fun safeHttpErrorMessage(message: String?, vaultAuthUsed: Boolean): String =
+            if (vaultAuthUsed) "คำขอที่ใช้ข้อมูลรับรองจากตู้นิรภัยล้มเหลว"
+            else message ?: "เกิดข้อผิดพลาดในการเชื่อมต่อ"
         internal fun vaultCredentialLabel(name: String): String? = when (name) {
             "github_token" -> "GitHub Token"
             "gemini_key" -> "Gemini API key"
@@ -688,7 +695,7 @@ class NativeBridge(
 
     private fun http(m: JSONObject, id: String, send: (JSONObject) -> Unit) {
         var c: HttpURLConnection? = null
-        var qsec: String? = null
+        var vaultAuthUsed = false
         app.log.incr("net.requests")
         try {
             var url = URL(m.getString("url"))
@@ -704,6 +711,7 @@ class NativeBridge(
             }
             if (av.isNotEmpty() && !Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
             val credential = if (av.isNotEmpty()) vault.get(av) else null
+            vaultAuthUsed = av.isNotEmpty() && !credential.isNullOrEmpty()
             val credentialLabel = vaultCredentialLabel(av)
             if (credentialLabel != null && credential.isNullOrEmpty()) {
                 throw BridgeError("ไม่พบ $credentialLabel ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
@@ -713,7 +721,6 @@ class NativeBridge(
                 if (!AUTH_QUERY.contains(aq.lowercase()) || !Vault.validName(qv)) throw IllegalArgumentException("authQuery ไม่รองรับ")
                 val sec = credential
                 if (sec != null) {
-                    qsec = sec
                     val sep = if (url.query.isNullOrEmpty()) "?" else "&"
                     url = URL(url.toString() + sep + URLEncoder.encode(aq, "UTF-8") + "=" + URLEncoder.encode(sec, "UTF-8"))
                 }
@@ -763,8 +770,7 @@ class NativeBridge(
             send(JSONObject().put("done", true))
         } catch (e: Exception) {
             app.log.incr("net.errors")
-            var msg = e.message ?: e.javaClass.simpleName
-            qsec?.let { msg = msg.replace(it, "••••") }
+            val msg = safeHttpErrorMessage(e.message, vaultAuthUsed)
             send(JSONObject().put("error", msg))
         } finally {
             jobs.remove(id)
