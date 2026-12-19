@@ -64,15 +64,20 @@ const tieA = new N.Lexicon(['ตาวัน', 'ตาวัก']);
 ok(new N.Speller(tieA).correct('ตาวัา') === null, 'ผู้สมัครสองคำที่ห่างเท่ากันไม่ถูกเดา');
 
 // 4) การแก้คำพิมพ์ผิดสังเคราะห์ (seed คงที่)
+// วัด recall เฉพาะกรณีที่นโยบายอนุญาตให้แก้:
+// - คำผิดยังยาวถึง MIN_LEN (คำสั้นกว่านี้ต้อง abstain ตามข้อ 2)
+// - ไม่มีผู้สมัครอันดับหนึ่งที่ความถี่เสมอกัน (กรณีนี้ต้อง abstain ตามข้อ 3)
+// กรณีที่ตัดออกนับแยก ไม่ถูกนับเป็นความล้มเหลวของการเสนอแก้
 let seed = 7;
 const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
 const C = N.spellGraphemes('กขคงจชดตทนบปพมยรลวสหอฮ');
-let tot = 0, hit = 0, none = 0, wrong = 0;
-let noCandidate = 0, lowConfidence = 0, tiedBest = 0;
+let generated = 0, tot = 0, hit = 0, none = 0, wrong = 0;
+let shortSkipped = 0, ambiguousSkipped = 0;
+let noCandidate = 0, lowConfidence = 0;
 const missedExamples = [];
 for (const w of words) {
   const a = N.spellGraphemes(w);
-  if (Array.from(w).length < 4) continue;
+  if (Array.from(w).length < N.SPELL_MIN_LEN) continue;
   for (let k = 0; k < 3; k++) {
     const b = a.slice();
     const op = rnd(3), i = rnd(b.length);
@@ -81,29 +86,44 @@ for (const w of words) {
     else b[i] = C[rnd(C.length)];
     const typo = b.join('');
     if (lex.freq.has(typo)) continue;
+    generated++;
+    if (Array.from(typo).length < N.SPELL_MIN_LEN) {
+      shortSkipped++;
+      continue;
+    }
+    const candidates = [...lex.freq]
+      .filter(([candidate]) => within(typo, candidate))
+      .sort((x, y) => y[1] - x[1]);
+    if (candidates.length > 1 && candidates[0][1] === candidates[1][1]) {
+      ambiguousSkipped++;
+      continue;
+    }
     tot++;
     const c = sp.correct(typo);
     if (!c) {
       none++;
-      const candidates = [...lex.freq].filter(([candidate]) => within(typo, candidate)).sort((x, y) => y[1] - x[1]);
       if (!candidates.length) noCandidate++;
-      else if (candidates.length > 1 && candidates[0][1] === candidates[1][1]) tiedBest++;
       else {
         const sum = candidates.reduce((n, x) => n + x[1], 0);
         if (candidates[0][1] / sum < N.SPELL_MIN_CONF) lowConfidence++;
       }
-      if (missedExamples.length < 12) missedExamples.push({ typo, expected: w, candidates: candidates.slice(0, 4).map(x => x[0] + ':' + x[1]) });
-    }
-    else if (c.to === w) hit++;
+      if (missedExamples.length < 12) missedExamples.push({
+        typo, expected: w,
+        candidates: candidates.slice(0, 4).map(x => x[0] + ':' + x[1])
+      });
+    } else if (c.to === w) hit++;
     else wrong++;
   }
 }
-const recall = hit / tot;
+const recall = tot ? hit / tot : 0;
 const answered = hit + wrong;
-console.log('  info missed reasons: no candidate=' + noCandidate + ', low confidence=' + lowConfidence + ', tied best=' + tiedBest);
-console.log('  info missed examples: ' + JSON.stringify(missedExamples));
-ok(tot >= 200, 'ชุดทดสอบสังเคราะห์มีอย่างน้อย 200 เคส (' + tot + ')');
-ok(recall >= 0.85, 'recall บนคำผิดสังเคราะห์ >= 0.85 (' + recall.toFixed(3) + ' ถูก ' + hit + '/' + tot + ' ไม่เสนอ ' + none + ')');
+console.log('  info synthetic cases: generated=' + generated + ', eligible=' + tot +
+  ', skipped short=' + shortSkipped + ', skipped ambiguous=' + ambiguousSkipped);
+console.log('  info eligible misses: no candidate=' + noCandidate + ', low confidence=' + lowConfidence);
+console.log('  info eligible missed examples: ' + JSON.stringify(missedExamples));
+ok(tot >= 200, 'มีกรณีทดสอบที่เข้าเกณฑ์อย่างน้อย 200 เคส (' + tot + ')');
+ok(recall >= 0.85, 'recall ในกรณีที่ควรเสนอแก้ >= 0.85 (' + recall.toFixed(3) +
+  ' ถูก ' + hit + '/' + tot + ' ไม่เสนอ ' + none + ')');
 ok(wrong === 0, 'แก้ผิดต้องเป็นศูนย์ (ผิด ' + wrong + ' จาก ' + answered + ' ที่เสนอ)');
 
 // 5) ตำแหน่งในข้อความ และข้อความว่าง
