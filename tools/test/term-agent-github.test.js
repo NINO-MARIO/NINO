@@ -203,6 +203,16 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(grepResult[1] && grepResult[1].includes('README.md') && grepResult[1].includes('src/app.js'), 'gh_grep scans and returns matches from distinct repository paths');
   ok(grepResult[1] && !grepResult[1].includes('READ_FAILED'), 'gh_grep does not report false read failures while scanning multiple files');
   ok(grepResult[1] && /hits=2 ไฟล์ที่ค้น \d+\/\d+\]\\nREADME\.md:2:/.test(grepResult[1]) && grepResult[1].includes('README.md:2: Repository needle read works.\\nsrc/app.js:1: const note'), 'gh_grep uses real newline separators for its header and cross-file hits');
+  // gh_grep ต้องปฏิเสธ regex ที่อาจ backtrack หนัก ก่อนอ่านไฟล์หรือยิง GitHub API
+  const grepUnsafeGroup = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: '(a+)+$' }));
+  ok(!grepUnsafeGroup.ok && /ไม่อนุญาตกลุ่ม/.test(grepUnsafeGroup.error), 'gh_grep rejects grouped regex patterns before scanning');
+  const grepUnsafeWildcard = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: '.*needle' }));
+  ok(!grepUnsafeWildcard.ok && /wildcard/.test(grepUnsafeWildcard.error), 'gh_grep rejects repeated wildcard patterns');
+  const grepLongPattern = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'a'.repeat(129) }));
+  ok(!grepLongPattern.ok && /128/.test(grepLongPattern.error), 'gh_grep rejects patterns longer than 128 characters');
+  const grepSafeRegex = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'needle\\d?', max: 5 }));
+  ok(grepSafeRegex.ok && grepSafeRegex.result.includes('hits='), 'gh_grep still accepts a bounded flat regex');
+
   // GH + RUN ในคำตอบเดียวกันต้องแยกสิทธิ์: อ่านได้ แต่ห้ามสร้างการ์ด RUN
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
