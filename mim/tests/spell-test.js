@@ -66,7 +66,7 @@ ok(new N.Speller(tieA).correct('ตาวัา') === null, 'ผู้สมั�
 // 4) การแก้คำพิมพ์ผิดสังเคราะห์ (seed คงที่)
 let seed = 7;
 const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
-const C = Array.from('กขคงจชดตทนบปพมยรลวสหอฮ');
+const C = N.spellGraphemes('กขคงจชดตทนบปพมยรลวสหอฮ');
 let tot = 0, hit = 0, none = 0, wrong = 0;
 for (const w of words) {
   const a = N.spellGraphemes(w);
