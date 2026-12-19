@@ -74,6 +74,13 @@ const saraAmEnds = ctx.NINO.clusterEnds(saraAm);
 assert.strictEqual(saraAmEnds[0], saraAm.length, 'ก + ำ must remain one cluster');
 assert.strictEqual(saraAmEnds[1], saraAm.length);
 
+// Dependent Thai vowels written after a consonant, such as sara aa, stay with
+// that consonant while dictionary segmentation can still split between units.
+const dependentVowels = 'ภาษาไทย';
+const dependentEnds = ctx.NINO.clusterEnds(dependentVowels);
+assert.deepStrictEqual(Array.from(dependentEnds), [2, 2, 4, 4, 6, 6, 7],
+  'postposed Thai vowels must attach to their consonant without merging whole words');
+
 // All code units inside a consonant + stacked marks cluster must point to the
 // same cluster end, so Viterbi cannot cut between its base and its marks.
 const stacked = 'ก่้';
