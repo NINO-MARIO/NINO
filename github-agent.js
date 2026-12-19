@@ -54,7 +54,7 @@ function good(r,x){var o={ok:true,result:r,error:null};if(x)Object.keys(x).forEa
 function extOf(p){var m=/\.([A-Za-z0-9]+)$/.exec(p);return m?m[1].toLowerCase():'';}
 function isRoot(p){return p==null||/^(\.|\.\/|\/|)$/.test(String(p).trim());}
 function norm(p){var s=String(p||'').trim().replace(/\\/g,'/').replace(/^(\.\/)+/,'').replace(/^\/+/,'');if(!s||/(^|\/)\.\.(\/|$)/.test(s)||s.length>200)throw new Error('path ไม่ถูกต้อง: '+p);return s;}
-function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 ');}
 function grepRegex(pattern,flags){
 var p=String(pattern||'');
