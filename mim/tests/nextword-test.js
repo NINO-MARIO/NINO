@@ -1,6 +1,7 @@
 // มิ้ม | เทสต์ตัวเดาคำถัดไป (node, ไม่ใช้เครือข่าย)
 // แบ่งชุดความรู้เริ่มต้นเป็นฝึก 4 ส่วน ทดสอบ 1 ส่วน (i % 5 === 0) วัด top-3 ของคำถัดไป
-// ค่าพื้นฐานที่วัดได้ (ห้ามลดลง): top-3 แบบ next() >= 0.24 (วัดได้ 0.247)
+// ค่าพื้นฐานของ next() (มี fallback unigram): top-3 >= 0.24 (วัดได้ 0.247)
+// วัด predict() แยกด้วย เพราะ UI ใช้ bigram-only predict() ไม่ใช่ next() ที่มี fallback
 // หมายเหตุ: ข้อมูลเล็ก (154 คู่คำ ทดสอบ) ค่าความคลาดเคลื่อนสูง ต้องวัดใหม่เมื่อมีข้อมูลมากขึ้น
 const fs = require('fs');
 const path = require('path');
@@ -36,17 +37,29 @@ ok(nw.pairs > 500, 'ข้อมูลฝึกมีคู่คำมากพ
 ok(nw.predict('ไม่มีคำนี้เลยในข้อมูลฝึก', 3).length === 0, 'คำที่ไม่เคยเห็นไม่มี bigram');
 ok(nw.next('ไม่มีคำนี้เลยในข้อมูลฝึก', 3).length === 3, 'ไม่มี bigram ถอยไปใช้คำที่พบบ่อย 3 คำ');
 
-let pairs = 0, hit = 0;
+let pairs = 0, hit = 0, predictCovered = 0, predictHit = 0;
 for (const e of test) for (const line of e) {
   const toks = lex.segment(line).map(t => t.w);
   for (let i = 1; i < toks.length; i++) {
     pairs++;
     if (nw.next(toks[i - 1], 3).includes(toks[i])) hit++;
+    const predicted = nw.predict(toks[i - 1], 3);
+    if (predicted.length) {
+      predictCovered++;
+      if (predicted.includes(toks[i])) predictHit++;
+    }
   }
 }
 const top3 = hit / pairs;
+const predictTop3 = predictHit / pairs;
+const predictCoverage = predictCovered / pairs;
 ok(pairs >= 100, 'ชุดทดสอบมีคู่คำอย่างน้อย 100 (' + pairs + ')');
 ok(top3 >= 0.24, 'top-3 แบบ next() >= 0.24 (' + top3.toFixed(3) + ' ถูก ' + hit + '/' + pairs + ')');
+ok(predictCovered > 0, 'predict() มี bigram ครอบคลุมบางส่วน (' + predictCovered + '/' + pairs + ')');
+ok(predictHit <= predictCovered, 'predict() hit ไม่เกินจำนวนคู่ที่มีคำแนะนำ');
+console.log('  info predict() top-3 แบบไม่ใช้ fallback: ' + predictTop3.toFixed(3) +
+  ' (' + predictHit + '/' + pairs + '), coverage: ' + predictCoverage.toFixed(3) +
+  ' (' + predictCovered + '/' + pairs + ')');
 
 console.log('\nผ่าน ' + pass + ' ไม่ผ่าน ' + fail);
 process.exit(fail ? 1 : 0);
