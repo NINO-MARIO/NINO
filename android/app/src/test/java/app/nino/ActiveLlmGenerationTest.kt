@@ -3,6 +3,7 @@ package app.nino
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -163,6 +164,52 @@ class ActiveLlmGenerationTest {
 
         gate.finish("chat-A")
         assertTrue(gate.begin("chat-B", second))
+        assertTrue(gate.isActive("chat-B"))
+    }
+
+    @Test
+    fun finishCannotReleaseOwnerUntilNativeStopReturns() {
+        val gate = ActiveLlmGeneration()
+        val active = AtomicBoolean(false)
+        val stopCalls = AtomicInteger(0)
+        val nativeEntered = CountDownLatch(1)
+        val allowNativeReturn = CountDownLatch(1)
+        val finishStarted = CountDownLatch(1)
+        val finishDone = CountDownLatch(1)
+
+        assertTrue(gate.begin("chat-A", active))
+
+        val cancelThread = Thread {
+            gate.cancel("chat-A", active) {
+                stopCalls.incrementAndGet()
+                nativeEntered.countDown()
+                allowNativeReturn.await()
+            }
+        }
+        cancelThread.start()
+        assertTrue(nativeEntered.await(1, TimeUnit.SECONDS))
+
+        val finishThread = Thread {
+            finishStarted.countDown()
+            gate.finish("chat-A")
+            finishDone.countDown()
+        }
+        finishThread.start()
+        assertTrue(finishStarted.await(1, TimeUnit.SECONDS))
+        assertFalse("finish must wait while native stop owns the gate",
+            finishDone.await(100, TimeUnit.MILLISECONDS))
+
+        allowNativeReturn.countDown()
+        assertTrue(finishDone.await(1, TimeUnit.SECONDS))
+        cancelThread.join(1000)
+        finishThread.join(1000)
+        assertFalse(cancelThread.isAlive)
+        assertFalse(finishThread.isAlive)
+
+        val next = AtomicBoolean(false)
+        assertTrue(gate.begin("chat-B", next))
+        assertFalse(gate.cancel("chat-A", active) { stopCalls.incrementAndGet() })
+        assertEquals(1, stopCalls.get())
         assertTrue(gate.isActive("chat-B"))
     }
 
