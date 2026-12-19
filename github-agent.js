@@ -62,7 +62,7 @@ if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('รูปแบบ
 S.staged=j;
 S.stageKey=key;
 }
-function save(){try{if(!S.stageKey||S.stageKey!==stageStorageKey())return;localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){}}
+function save(){if(!S.stageKey||S.stageKey!==stageStorageKey())throw new Error('Repository/Branch เปลี่ยนก่อนบันทึก Staging');try{localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){throw new Error('บันทึก Staging ไม่สำเร็จ — เก็บข้อมูลเดิมไว้: '+e.message);}}
 function restore(){S.stageKey='';syncStageScope();}
 async function loadTree(force){
 var c=cfg(),key=treeScopeKey(c);
@@ -132,9 +132,8 @@ return text.replace(/\r\n/g,'\n');
 function crlfOf(p){var s=S.staged[p];if(s)return !!s.crlf;var e=S.tree&&S.tree.map[p];return !!(e&&S.blobs[e.sha]&&/\r\n/.test(S.blobs[e.sha]));}
 function rev(p){return S.staged[p]?S.staged[p].rev:0;}
 function put(p,text,base,baseSha,crlf,del){
-var c=S.staged[p];
-S.staged[p]={text:text,base:c?c.base:base,baseSha:c?c.baseSha:baseSha,crlf:c?c.crlf:!!crlf,rev:(c?c.rev:0)+1,del:!!del};
-save();
+var c=S.staged[p],next={text:text,base:c?c.base:base,baseSha:c?c.baseSha:baseSha,crlf:c?c.crlf:!!crlf,rev:(c?c.rev:0)+1,del:!!del};
+S.staged[p]=next;try{save();}catch(e){if(c)S.staged[p]=c;else delete S.staged[p];throw e;}
 }
 function allPaths(){var m={};if(S.tree)Object.keys(S.tree.map).forEach(function(k){m[k]=1;});Object.keys(S.staged).forEach(function(k){if(S.staged[k].del)delete m[k];else m[k]=1;});return Object.keys(m).sort();}
 function sizeOf(p){var s=S.staged[p];if(s&&!s.del)return s.text.length;var e=S.tree&&S.tree.map[p];return e?e.size:0;}
@@ -452,7 +451,7 @@ T.gh_delete=async function(a){
 var p=norm(a.path),ex=await getText(p);
 if(ex===null)return fail('ไม่พบไฟล์ '+p);
 var s=S.staged[p];
-if(s&&s.baseSha==null){delete S.staged[p];save();return good('ยกเลิกไฟล์ใหม่ที่ stage ไว้ '+p);}
+if(s&&s.baseSha==null){delete S.staged[p];try{save();}catch(e){S.staged[p]=s;throw e;}return good('ยกเลิกไฟล์ใหม่ที่ stage ไว้ '+p);}
 var e0=S.tree&&S.tree.map[p];
 put(p,'',ex,e0?e0.sha:null,crlfOf(p),true);
 return good('OK ลบ '+p+' (stage แล้ว)');
@@ -491,8 +490,8 @@ if(!ps.length)o.push('(ไม่มีไฟล์ staged)');
 return good(o.join('\n'));
 };
 T.gh_discard=async function(a){
-if(a.path){var p=norm(a.path);if(!S.staged[p])return fail('ไม่ได้ stage '+p);delete S.staged[p];save();return good('ยกเลิก '+p);}
-var n=Object.keys(S.staged).length;S.staged={};save();return good('ยกเลิกทั้งหมด '+n+' ไฟล์');
+if(a.path){var p=norm(a.path),prev=S.staged[p];if(!prev)return fail('ไม่ได้ stage '+p);delete S.staged[p];try{save();}catch(e){S.staged[p]=prev;throw e;}return good('ยกเลิก '+p);}
+var old=S.staged,n=Object.keys(old).length;S.staged={};try{save();}catch(e){S.staged=old;throw e;}return good('ยกเลิกทั้งหมด '+n+' ไฟล์');
 };
 /* เวอร์ชันคงที่ 1.0.0: ไม่ bump อัตโนมัติทุก commit (กติกาของเจ้าของ) */
 var AUTO_BUMP=false;
@@ -602,14 +601,14 @@ r=await api('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:fa
 r=await api('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:cm.sha});
 }
 if(!r.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่เชื่อม branch '+target.name+' ไม่สำเร็จ: '+await errText(r)+' — Commit ยังอยู่บน GitHub แต่ branch ไม่ได้อัปเดต');
-ps.forEach(function(p){if(S.staged[p]&&S.staged[p].rev===snapshot[p].rev)delete S.staged[p];});
-save();S.tree=null;
+var cleared={};ps.forEach(function(p){if(S.staged[p]&&S.staged[p].rev===snapshot[p].rev){cleared[p]=S.staged[p];delete S.staged[p];}});
+var storageWarning='';try{save();}catch(e){Object.keys(cleared).forEach(function(p){S.staged[p]=cleared[p];});storageWarning='\\nCommit สำเร็จแล้ว แต่ล้าง Staging ลง Local Storage ไม่สำเร็จ — เก็บรายการไว้เพื่อป้องกันข้อมูลสูญหาย; เมื่ออ่าน Repository ใหม่ ระบบจะตรวจ Base SHA ก่อน commit ซ้ำ';}S.tree=null;
 var direct=target.name===c.branch;if(!direct)S.workBranch=target.name;
 var rf=ps.filter(function(p){return RUNTIME.test(p);});
 if(direct&&rf.length){try{localStorage.setItem('nino-canary',JSON.stringify({sha:cm.sha,parent:head,files:rf,at:Date.now()}));}catch(e){}}
 if(direct)try{window.dispatchEvent(new CustomEvent('nino:committed',{detail:{sha:cm.sha,files:ps.slice(),runtime:rf.length>0,version:bump?bump.to:null,message:msg}}));}catch(e){}
 var rr=good('COMMIT '+cm.sha.slice(0,7)+' '+ps.length+' ไฟล์'+(direct?'':' บน branch '+target.name+' (ยังไม่เข้า '+c.branch+' — เรียก gh_pr เปิด PR)')+': '+ps.join(', ')+'\nhttps://github.com/'+c.owner+'/'+c.repo+'/commit/'+cm.sha+''+(bump?'\nเวอร์ชัน v'+bump.from+' → v'+bump.to+(bump.auto?' (ระบบ bump ให้เอง)':''):'')+(rf.length?'\nแอปขึ้นแบนเนอร์ให้ผู้ใช้กดรีเฟรชเองแล้ว — บอกผู้ใช้สั้นๆ ว่ารอ GitHub Pages deploy ประมาณ 1 นาทีแล้วกดรีเฟรช':''),{sha:cm.sha,version:bump?bump.to:null});
-if(bumpSkipped&&rr.ok)rr.result+='\nเตือน: ไม่ได้ bump เวอร์ชัน (version.js ไม่มีบล็อก NINO_CHANGES หรือไม่ผ่านการตรวจ) — เวอร์ชันไม่เปลี่ยนในคอมมิตนี้';return rr;
+if(storageWarning)rr.result+=storageWarning;if(bumpSkipped&&rr.ok)rr.result+='\nเตือน: ไม่ได้ bump เวอร์ชัน (version.js ไม่มีบล็อก NINO_CHANGES หรือไม่ผ่านการตรวจ) — เวอร์ชันไม่เปลี่ยนในคอมมิตนี้';return rr;
 };
 T.gh_pr=async function(a){
 var c=cfg(),head=String((a&&a.branch)||S.workBranch||'').trim();
