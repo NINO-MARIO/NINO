@@ -606,6 +606,24 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(!geminiFailureOutput.includes(secretGitHubToken), 'raw credential from Gemini error never appears in Terminal output');
   await P.evaluate(() => { window.__agentFailureMessage = ''; });
 
+  // Native terminal restart failures must be redacted in both the readiness callback and Ctrl-C status.
+  await P.evaluate(token => {
+    const native = window.ninoNative;
+    window.__originalNativeCall = native.call;
+    native.call = function (op, params, onEvent) {
+      if (op === 'term.open') return Promise.reject(new Error('Native bridge rejected: ' + token));
+      return window.__originalNativeCall.call(this, op, params, onEvent);
+    };
+    const button = Array.from(document.querySelectorAll('#nino-console button')).find(b => b.textContent === 'Ctrl-C');
+    if (!button) throw new Error('Ctrl-C control not found');
+    button.click();
+  }, secretGitHubToken);
+  await P.waitForFunction(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).some(n => n.textContent.includes('Native bridge rejected: [REDACTED TOKEN]')), null, { timeout: 10000 });
+  const restartFailureOutput = await P.evaluate(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).map(n => n.textContent).join('\\n'));
+  ok(restartFailureOutput.includes('Native bridge rejected: [REDACTED TOKEN]'), 'native restart failure credentials are redacted in Terminal status');
+  ok(!restartFailureOutput.includes(window.__unusedSecretForTest || 'ghp_' + 'A'.repeat(36)), 'raw credential from native restart failure never appears in Terminal status');
+  await P.evaluate(() => { window.ninoNative.call = window.__originalNativeCall; delete window.__originalNativeCall; });
+
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
   console.log('  ' + pass + ' passed, ' + fail + ' failed');
