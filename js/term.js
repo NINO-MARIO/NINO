@@ -555,7 +555,7 @@
               agentHist.push({ role: 'user', text: '[ระบบ] Gemini ทำงานต่อไม่สำเร็จในรอบที่ ' + (turn + 1) + ': ' + failure + '\nงานนี้ยังไม่ถือว่าเสร็จสมบูรณ์; หากดำเนินการต่อ ให้ตรวจประวัติและผลเครื่องมือที่ได้รับแล้วก่อนเรียกเครื่องมือซ้ำ' });
               agentTrimHistory();
             }
-            view.note('✗ ' + failure);
+            view.note('✗ ' + redactCredentials(failure));
             return;
           }
         var p = agentParse(reply);
