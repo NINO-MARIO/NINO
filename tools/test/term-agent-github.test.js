@@ -277,6 +277,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(secretState.output.includes('[REDACTED API KEY]') && secretState.output.includes('[REDACTED ACCESS KEY]'), 'provider API and access keys are redacted in Terminal output');
   ok(secretState.output.includes('[REDACTED PRIVATE KEY]') && secretState.output.includes('[REDACTED JWT]'), 'private keys and JWTs are redacted in Terminal output');
   ok(secretState.output.includes('[REDACTED]'), 'key-value credentials are redacted in Terminal output');
+  ok(secretState.output.includes('GOOGLE_API_KEY=[REDACTED API KEY]') && secretState.output.includes('OPENAI_API_KEY=[REDACTED API KEY]'), 'provider-specific API key markers remain intact after generic key-value redaction');
   ok(rawCredentials.every(v => !secretState.output.includes(v)), 'Terminal output never exposes any raw fixture credential');
   ok(secretPayload.includes('[REDACTED TOKEN]') && secretPayload.includes('[REDACTED API KEY]'), 'redacted GitHub file content is what Gemini receives');
   ok(secretPayload.includes('[REDACTED PRIVATE KEY]') && secretPayload.includes('[REDACTED JWT]'), 'redacted private keys and JWTs are forwarded as markers only');
