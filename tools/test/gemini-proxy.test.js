@@ -156,9 +156,17 @@ const modelsBody = { models: [
     check('11 app open retests only red models', tested11.join() === 'gemini-b' && r11.ok.join() === 'gemini-a,gemini-b', tested11.join() + ' / ' + JSON.stringify(r11));
 
     // 12) URL เก่าที่บันทึกไว้ถูกอ่านเป็น URL ใหม่
-    run(`setCfg({ ...getCfg(), gpUrl: 'https://nino-claude-proxy.onrender.com' })`);
+    run(`localStorage.setItem('nino-config-v3', JSON.stringify({ ...getCfg(), gpUrl: 'https://nino-claude-proxy.onrender.com' }))`);
     const mig = run(`getCfg().gpUrl`);
     check('12 dead saved proxy URL is read as the live one', mig === 'https://nino-proxy-oregon.onrender.com', mig);
+
+    // 13) URL proxy ที่ไม่อยู่ใน allowlist ต้องถูกปฏิเสธก่อน fetch แม้ config เก่าถูกแก้จาก localStorage
+    run(`localStorage.setItem('nino-config-v3', JSON.stringify({ ...getCfg(), gpUrl: 'https://attacker.example', gpModels: ['gemini-a'] }))`);
+    calls.length = 0;
+    let blockedUrl = '';
+    try { await run(`gpGenerate({ systemInstruction: '', contents: [{ role: 'user', parts: [{ text: 'x' }] }] })`); }
+    catch (e) { blockedUrl = String(e.message); }
+    check('13 unapproved proxy host is blocked before any network request', /รายการปลอดภัย/.test(blockedUrl) && calls.length === 0, blockedUrl + ' / calls=' + calls.length);
 
     const failed = R.filter(x => x.startsWith('FAIL'));
     R.forEach(x => console.log(x));
