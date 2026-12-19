@@ -3,6 +3,7 @@ package app.nino
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -178,7 +179,7 @@ class HomeActivity : Activity() {
                 val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
                 if (!llm.libraryOk()) throw LlmError("UNSUPPORTED_DEVICE")
                 if (!llm.isInstalled(spec)) throw LlmError("NOT_INSTALLED")
-                val am = getSystemService(ACTIVITY_SERVICE) as? ActivityManager
+                val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
                 if (am != null) {
                     val info = ActivityManager.MemoryInfo()
                     am.getMemoryInfo(info)
