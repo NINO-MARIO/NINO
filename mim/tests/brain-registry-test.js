@@ -1,0 +1,191 @@
+// NINO | Brain Registry contract tests (offline, no browser or storage)
+'use strict';
+const vm = require('vm');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.resolve(__dirname, '..', '..');
+const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
+ctx.globalThis = ctx;
+vm.createContext(ctx);
+for (const file of ['mim/engine/00-core.js', 'mim/engine/02-brain-registry.js']) {
+  vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
+}
+const R = ctx.NINO.BrainRegistry;
+let passed = 0, failed = 0;
+async function check(name, fn) {
+  try { await fn(); passed++; console.log('  ok  ' + name); }
+  catch (e) { failed++; console.log('  FAIL ' + name + ' :: ' + (e && e.message || e)); }
+}
+function descriptor(overrides) {
+  return Object.assign({
+    id: 'test.echo',
+    version: '1.0.0',
+    kind: 'deterministic',
+    capabilities: ['test.echo'],
+    privacy: 'local-only',
+    availability: () => true,
+    run: request => ({ status: 'ok', value: request.input.text, confidence: 1, evidence: [] })
+  }, overrides || {});
+}
+function request(overrides) {
+  return Object.assign({
+    requestId: 'turn-1',
+    task: 'test.echo',
+    input: { text: 'hello' },
+    contextRefs: [],
+    constraints: { deadlineMs: 100 },
+    policy: { network: 'local-only' }
+  }, overrides || {});
+}
+
+(async function main() {
+  console.log('== Brain Registry v1 contract');
+
+  await check('register exposes metadata only, not implementation functions', () => {
+    const meta = R.register(descriptor());
+    assert.strictEqual(meta.id, 'test.echo');
+    assert.deepStrictEqual(Array.from(meta.capabilities), ['test.echo']);
+    const publicView = R.get('test.echo');
+    assert.strictEqual(publicView.run, undefined);
+    assert.strictEqual(publicView.availability, undefined);
+    assert.strictEqual(R.size, 1);
+  });
+
+  await check('duplicate IDs fail closed', () => {
+    assert.throws(() => R.register(descriptor()), /BRAIN_ID_DUPLICATE/);
+  });
+
+  await check('invalid descriptor is rejected', () => {
+    assert.throws(() => R.register(descriptor({ id: 'Bad ID' })), /BRAIN_ID_INVALID/);
+    assert.throws(() => R.register(descriptor({ capabilities: [] })), /BRAIN_CAPABILITIES_INVALID/);
+    assert.throws(() => R.register(descriptor({ run: null })), /BRAIN_METHODS_REQUIRED/);
+  });
+
+  await check('resolve filters by capability and defaults to local-only', () => {
+    assert.deepStrictEqual(R.resolve('test.echo').map(x => x.id), ['test.echo']);
+    assert.deepStrictEqual(R.resolve('missing.capability'), []);
+  });
+
+  await check('invoke returns a structured result and ordered events', async () => {
+    const events = [];
+    const result = await R.invoke('test.echo', request(), { onEvent: e => events.push(e) });
+    assert.strictEqual(result.status, 'ok');
+    assert.strictEqual(result.value, 'hello');
+    assert.strictEqual(result.requestId, 'turn-1');
+    assert.strictEqual(result.brainId, 'test.echo');
+    assert.strictEqual(result.confidence, 1);
+    assert.ok(result.metrics.durationMs >= 0);
+    assert.strictEqual(events.length, 0);
+    const emitting = descriptor({
+      id: 'test.events',
+      capabilities: ['test.events'],
+      run: (req, emit) => {
+        emit('progress', { step: 1 });
+        emit('token', 'A');
+        return { status: 'ok', value: 'A' };
+      }
+    });
+    R.register(emitting);
+    const seen = [];
+    await R.invoke('test.events', request({ task: 'test.events' }), { onEvent: e => seen.push(e) });
+    assert.deepStrictEqual(seen.map(e => e.seq), [1, 2]);
+    assert.deepStrictEqual(seen.map(e => e.type), ['progress', 'token']);
+    assert.ok(seen.every(e => e.requestId === 'turn-1' && e.brainId === 'test.events'));
+  });
+
+  await check('unsupported task and missing brain are unavailable, not guessed', async () => {
+    const unsupported = await R.invoke('test.echo', request({ task: 'test.other' }));
+    const missing = await R.invoke('test.missing', request());
+    assert.strictEqual(unsupported.status, 'unavailable');
+    assert.strictEqual(unsupported.errorCode, 'CAPABILITY_UNSUPPORTED');
+    assert.strictEqual(missing.status, 'unavailable');
+    assert.strictEqual(missing.errorCode, 'BRAIN_NOT_FOUND');
+  });
+
+  await check('online adapter requires explicit scoped consent', async () => {
+    R.register(descriptor({
+      id: 'test.online',
+      kind: 'language',
+      privacy: 'user-opted-online',
+      capabilities: ['test.online']
+    }));
+    const blocked = await R.invoke('test.online', request({ task: 'test.online' }));
+    assert.strictEqual(blocked.errorCode, 'CONSENT_REQUIRED');
+    assert.deepStrictEqual(R.resolve('test.online'), []);
+    const policy = {
+      network: 'user-opted-online',
+      consent: { granted: true, scope: 'test.online', at: Date.now() }
+    };
+    assert.strictEqual(R.resolve('test.online', policy).length, 1);
+    const allowed = await R.invoke('test.online', request({ task: 'test.online', policy }));
+    assert.strictEqual(allowed.status, 'ok');
+  });
+
+  await check('unavailable adapter is not invoked', async () => {
+    let calls = 0;
+    R.register(descriptor({
+      id: 'test.offline',
+      capabilities: ['test.offline'],
+      availability: () => ({ available: false, reason: 'not-loaded' }),
+      run: () => { calls++; return { status: 'ok' }; }
+    }));
+    const result = await R.invoke('test.offline', request({ task: 'test.offline' }));
+    assert.strictEqual(result.status, 'unavailable');
+    assert.strictEqual(result.errorCode, 'BRAIN_NOT_READY');
+    assert.strictEqual(calls, 0);
+  });
+
+  await check('cancellation token stops the request result', async () => {
+    R.register(descriptor({
+      id: 'test.cancel',
+      capabilities: ['test.cancel'],
+      run: () => new Promise(() => {})
+    }));
+    const token = R.createCancelToken();
+    const pending = R.invoke('test.cancel', request({ task: 'test.cancel' }), { cancelToken: token });
+    token.cancel('user-stop');
+    const result = await pending;
+    assert.strictEqual(result.status, 'cancelled');
+    assert.strictEqual(result.errorCode, 'CANCELLED');
+  });
+
+  await check('deadline produces TIMEOUT and cancels the cooperative token', async () => {
+    let seenToken = null;
+    R.register(descriptor({
+      id: 'test.timeout',
+      capabilities: ['test.timeout'],
+      run: (req, emit, token) => { seenToken = token; return new Promise(() => {}); }
+    }));
+    const result = await R.invoke('test.timeout', request({ task: 'test.timeout', constraints: { deadlineMs: 5 } }));
+    assert.strictEqual(result.status, 'error');
+    assert.strictEqual(result.errorCode, 'TIMEOUT');
+    assert.ok(seenToken && seenToken.cancelled);
+    assert.strictEqual(seenToken.reason, 'timeout');
+  });
+
+  await check('thrown errors and malformed results become structured errors', async () => {
+    R.register(descriptor({ id: 'test.throw', capabilities: ['test.throw'], run: () => { throw new Error('secret detail'); } }));
+    R.register(descriptor({ id: 'test.bad', capabilities: ['test.bad'], run: () => 'not-an-envelope' }));
+    const thrown = await R.invoke('test.throw', request({ task: 'test.throw' }));
+    const malformed = await R.invoke('test.bad', request({ task: 'test.bad' }));
+    assert.strictEqual(thrown.errorCode, 'BRAIN_EXECUTION_FAILED');
+    assert.strictEqual(malformed.errorCode, 'INVALID_RESULT');
+    assert.strictEqual(thrown.status, 'error');
+    assert.strictEqual(malformed.status, 'error');
+  });
+
+  await check('invalid request is rejected before execution', async () => {
+    const result = await R.invoke('test.echo', { requestId: '', task: 'test.echo', input: {} });
+    assert.strictEqual(result.status, 'error');
+    assert.strictEqual(result.errorCode, 'INVALID_REQUEST');
+  });
+
+  await check('event listener failure cannot break the brain result', async () => {
+    const result = await R.invoke('test.echo', request(), { onEvent: () => { throw new Error('UI failure'); } });
+    assert.strictEqual(result.status, 'ok');
+  });
+
+  console.log('\nผ่าน ' + passed + ' ไม่ผ่าน ' + failed);
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
