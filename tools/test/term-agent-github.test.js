@@ -45,7 +45,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       'กำลังสำรวจ Repository\nGH: gh_tree {"depth":2}',
       'กำลังอ่าน README\nGH: gh_read {"path":"README.md","startLine":1,"endLine":3}',
       'อ่าน README สำเร็จ: Repository read works.\nGH: gh_read {"path":"long.txt","startLine":1}',
-      'พบว่าบรรทัดยาวเกินขีดจำกัด ขออ่านคอลัมน์ที่เหลือ\\nGH: gh_read {"path":"long.txt","startLine":1,"startCol":10000}',
+      'พบว่าบรรทัดยาวเกินขีดจำกัด ขออ่านคอลัมน์ที่เหลือ\nGH: gh_read {"path":"long.txt","startLine":1,"startCol":10000}',
       'อ่านบรรทัดยาวต่อจนครบแล้ว: NINO_LONG_LINE_TAIL'
     ];
     window.geminiGenerate = async o => {
