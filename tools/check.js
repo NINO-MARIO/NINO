@@ -97,6 +97,25 @@ if (files.includes(KT)) {
   if (!jb || bn && jb[1] !== bn[1]) fail('js/native-bridge.js advertises bridge ' + (jb && jb[1]) + ' but Kotlin BRIDGE_API is ' + (bn && bn[1])); else ok();
 } else console.log('  (skipped: no android sources in this tree)');
 
+// WebView is a privileged boundary: keep both navigation and native-message origin checks strict.
+const MAIN_KT = 'android/app/src/main/java/app/nino/MainActivity.kt';
+const BRIDGE_KT = 'android/app/src/main/java/app/nino/NativeBridge.kt';
+if (files.includes(MAIN_KT) && files.includes(BRIDGE_KT)) {
+  const main = rd(MAIN_KT), bridge = rd(BRIDGE_KT);
+  if (!main.includes('u.scheme.equals("https", ignoreCase = true) && u.host.equals("appassets.androidplatform.net", ignoreCase = true) && (u.port == -1 || u.port == 443) && u.userInfo == null')) fail('MainActivity must trust only the exact HTTPS app-asset origin (host, port, no user-info)');
+  else ok();
+  if (!bridge.includes('if (!isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return')) fail('NativeBridge must reject non-main-frame and non-origin messages');
+  else ok();
+  if (!main.includes('WebViewCompat.addWebMessageListener(w, "NinoNative", setOf(ORIGIN),')) fail('WebView native listener must restrict allowed origins to ORIGIN');
+  else ok();
+  if (!bridge.includes('url.host.equals("api.github.com", true)') || !bridge.includes('url.protocol.equals("https", true)') || !bridge.includes('(url.port == -1 || url.port == 443)') || !bridge.includes('url.userInfo == null')) fail('GitHub Native Vault credential must be bound to exact HTTPS api.github.com origin');
+  else ok();
+  if (!bridge.includes('authHeader.isEmpty()') || !bridge.includes('authQuery.isEmpty()')) fail('GitHub Native Vault credential must only be sent as Authorization header, never custom header/query');
+  else ok();
+  if (!bridge.includes('if (av == "github_token" && secret.isNullOrEmpty())')) fail('GitHub Native Vault request must fail closed when token is missing or unreadable');
+  else ok();
+}
+
 section('Kotlin structure');
 function balance(src, name) {
   const br = [], modes = [{ t: 'code', tpl: false, start: 0 }], PAIR = { '(': ')', '[': ']', '{': '}' };

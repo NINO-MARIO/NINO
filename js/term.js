@@ -12,6 +12,20 @@
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function stripAnsi(s) { return String(s).replace(SEQ, ''); }
+  // Redact before UI, persistence, native logs, or model history; keep markers for safe diagnostics.
+  function redactCredentials(value) {
+    var s = String(value == null ? '' : value);
+    s = s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]');
+    s = s.replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, '[REDACTED TOKEN]');
+    s = s.replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g, '[REDACTED API KEY]');
+    s = s.replace(/\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/g, '[REDACTED API KEY]');
+    s = s.replace(/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g, '[REDACTED TOKEN]');
+    s = s.replace(/\bAKIA[0-9A-Z]{16}\b/g, '[REDACTED ACCESS KEY]');
+    s = s.replace(/\bBearer\s+[A-Za-z0-9._~+\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]');
+    s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED JWT]');
+    s = s.replace(/((?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?key|password|passwd|authorization)\s*[:=]\s*["']?)([^\s"' ,;\[\]]{8,})/gi, '$1[REDACTED]');
+    return s;
+  }
   function sty(st) { var a = []; if (st.c) a.push('color:' + st.c); if (st.b) a.push('font-weight:700'); return a.join(';'); }
 
   /* Converts text with ANSI colour codes to safe HTML (everything is escaped first; only <span style> is emitted). */
@@ -42,8 +56,8 @@
     return out;
   }
 
-  function histLoad() { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) { return []; } }
-  function histSave(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(-100))); } catch (e) {} }
+  function histLoad() { try { var h = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(h) ? h.map(function (v) { return redactCredentials(v); }) : []; } catch (e) { return []; } }
+  function histSave(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(-100).map(function (v) { return redactCredentials(v); }))); } catch (e) {} }
 
   /* Splits a command line into words, honouring simple quotes. */
   function words(line) {
@@ -257,7 +271,8 @@
   }
 
   /* ---------- เอเจนต์ในเชลล์: คุยกับ AI ที่ตั้งคีย์ไว้ เสนอคำสั่งด้วยบรรทัด RUN: แล้วรันเมื่อผู้ใช้กดยืนยัน ---------- */
-  var AGENT_MAX_TURNS = 12, AGENT_OUT_MAX = 3000;
+  var AGENT_MAX_TURNS = 16, AGENT_OUT_MAX = 3000;
+  var AGENT_HISTORY_ITEM_MAX = 8000, AGENT_HISTORY_MAX_CHARS = 48000;
   var AGENT_BLOCK = [/\brm\s+-[a-z]*r/i, /\bmkfs\b/i, /\bdd\s+if=/i, /\b(reboot|shutdown|poweroff)\b/i,
     /(^|[;&|\s])su(\s|$)/i, /\bpm\s+uninstall\b/i, /:\(\)\s*\{/, />\s*\/dev\//];
   var AGENT_SYS = 'คุณคือเอเจนต์ประจำเชลล์ของแอป NINO บนแอนดรอยด์ ตอบเป็นภาษาไทยสั้นและตรงประเด็น ' +
@@ -265,6 +280,39 @@
     'ผู้ใช้จะกดยืนยันก่อนรันทุกครั้ง และผลลัพธ์จะถูกส่งกลับมาให้คุณในข้อความถัดไป ' +
     'ห้ามเสนอคำสั่งที่ลบระบบ รีบูต หรือถอนแอป';
   var agentHist = [];
+  function agentTrimHistory() {
+    agentHist.forEach(function (h) {
+      var value = redactCredentials(h.text == null ? '' : h.text);
+      h.text = value;
+      if (value.length > AGENT_HISTORY_ITEM_MAX) {
+        var markerRe = /\[(?:next:\s*startLine=\d+|EOF|LINE_CONTENT_TRUNCATED[^\]]*|OUTPUT_LIMIT[^\]]*|TREE_LIMIT[^\]]*|READ_FAILED[^\]]*|SCAN_LIMIT[^\]]*|HIT_LIMIT[^\]]*|FILE_LIMIT[^\]]*|ตัด \d+ chars|\+\d+ chars[^\]]*)\]/g;
+        var systemMarkerRe = /\[ระบบ\]\s*(?:OUTPUT_TRUNCATED|LINE_CONTENT_INCOMPLETE|CONTINUATION_REQUIRED|GH directive|พบ GH directive)[^\r\n]*/g;
+        var markers = [], match;
+        while ((match = markerRe.exec(value)) && markers.length < 20) if (markers.indexOf(match[0]) < 0) markers.push(match[0]);
+        while ((match = systemMarkerRe.exec(value)) && markers.length < 20) if (markers.indexOf(match[0]) < 0) markers.push(match[0]);
+        var markerSummary = markers.length ? '\n[CONTROL_MARKERS_FROM_FULL_RESULT]\n' + markers.join('\n') : '';
+        if (markerSummary.length > 900) markerSummary = markerSummary.slice(0, 900) + '\n[MARKER_SUMMARY_TRUNCATED]';
+        var head = value.slice(0, 5900), tail = value.slice(-900);
+        h.text = head + '\n[HISTORY_ITEM_TRUNCATED: เก็บเฉพาะต้นและท้ายของผลเดิม; รายละเอียดตรงกลางอาจหายไป ห้ามถือว่าอ่านครบ]'+ markerSummary + '\n[TAIL_OF_ORIGINAL_RESULT]\n' + tail;
+      }
+    });
+    function historyChars() {
+      return agentHist.reduce(function (n, h) { return n + String(h.text == null ? '' : h.text).length; }, 0);
+    }
+    while (agentHist.length > AGENT_MAX_TURNS || (agentHist.length > 1 && historyChars() > AGENT_HISTORY_MAX_CHARS)) agentHist.shift();
+    while (agentHist.length && agentHist[0].role !== 'user') agentHist.shift();
+  }
+  function agentGeminiContents() {
+    var out = [];
+    agentHist.forEach(function (h) {
+      var role = h.role === 'user' ? 'user' : 'model';
+      var value = redactCredentials(h.text == null ? '' : h.text);
+      var last = out[out.length - 1];
+      if (last && last.role === role) last.parts[0].text += '\n\n' + value;
+      else out.push({ role: role, parts: [{ text: value }] });
+    });
+    return out;
+  }
   /* เส้นทางที่เอเจนต์แตะได้ = พื้นที่ส่วนตัวของแอป NINO เท่านั้น (คำสั่งอื่นรันได้ตามปกติ) */
   var AGENT_ROOTS = ['/data/data/app.nino', '/data/user/0/app.nino'];
   /* คืนเหตุผลถ้าคำสั่งพาออกนอกแอปหรือซ่อนเส้นทางไว้ ไม่งั้นคืน null */
@@ -297,14 +345,25 @@
   }
   /* แยกบรรทัด RUN: ออกจากข้อความตอบ (รับได้สูงสุด 3 คำสั่งต่อรอบ) */
   function agentParse(text) {
-    var runs = [], keep = [], extra = 0;
+    var runs = [], gh = [], keep = [], extra = 0, invalidGh = 0;
     String(text || '').split('\n').forEach(function (l) {
       var m = /^\s*RUN:\s*(.+?)\s*$/.exec(l);
-      if (!m) return keep.push(l);
-      if (runs.length < 3) runs.push(m[1]); else extra++;
+      if (m) { if (runs.length < 3) runs.push(m[1]); else extra++; return; }
+      var g = /^\s*GH:\s*(gh_[a-z_]+)\s+(\{.*\})\s*$/.exec(l);
+      if (g) {
+        if (gh.length >= 3) { invalidGh++; keep.push('(เกิน 3 คำสั่ง GitHub ต่อรอบ)'); return; }
+        try {
+          var args = JSON.parse(g[2]);
+          if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('args must be an object');
+          gh.push({ name: g[1], args: args });
+        } catch (e) { invalidGh++; keep.push('(คำสั่ง GitHub มี JSON object ไม่ถูกต้อง)'); }
+        return;
+      }
+      if (/^\s*GH:/.test(l)) invalidGh++;
+      keep.push(l);
     });
-    if (extra) keep.push('(เกิน 3 คำสั่งต่อรอบ ข้าม ' + extra + ' บรรทัด)');
-    return { text: keep.join('\n').trim(), runs: runs };
+    if (extra) keep.push('(เกิน 3 คำสั่ง RUN ต่อรอบ ข้าม ' + extra + ' บรรทัด)');
+    return { text: keep.join('\n').trim(), runs: runs, gh: gh, invalidGh: invalidGh };
   }
 
   /* ---------- view ---------- */
@@ -350,7 +409,7 @@
 
     function println(t) {
       if (t && t.__rows) return helpRows(t.lines);
-      view.write(String(t) + '\n');
+      view.write(redactCredentials(String(t)) + '\n');
     }
     /* วิธีใช้: คำสั่งอยู่คอลัมน์ซ้าย คำอธิบายขึ้นบรรทัดใหม่ใต้คอลัมน์ขวาได้เมื่อจอแคบ */
     function helpRows(lines) {
@@ -369,7 +428,7 @@
       if (!line) return;
       if (hist[hist.length - 1] !== line) { hist.push(line); histSave(hist); }
       hi = hist.length;
-      view.echo(line);
+      view.echo(redactCredentials(line));
       if (line === 'clear') return view.clear();
       if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(sh|bash|ash|zsh)\b/.test(line) || /\b(sh|bash)\s+-c\s+["']?\$\((curl|wget)/.test(line))
         view.note('⚠ คำสั่งนี้โหลดสคริปต์จากอินเทอร์เน็ตแล้วรันทันที ตรวจสคริปต์ก่อนรัน หรือพิมพ์ agent explain ตามด้วยคำสั่งนี้เพื่อให้เอเจนต์อธิบายก่อน');
@@ -378,7 +437,7 @@
         if (w[0] === 'nino' || w[0] === 'help') { running = true; await nino(w[0] === 'help' ? ['help'] : w.slice(1), println); }
         else if (w[0] === 'agent') { running = true; await agentCmd(line.slice(5).trim()); }
         else await send(line + '\n');
-      } catch (e) { view.note('✗ ' + e.message); }
+      } catch (e) { view.note('✗ ' + redactCredentials(e.message)); }
       running = false;
     }
     /* ภาพประกอบเอเจนต์: แว่นขยาย = กำลังตรวจ, กาแฟยิ้ม = ผ่าน, ทุบ = ไม่ผ่าน */
@@ -408,20 +467,20 @@
       return c;
     }
     function agentLog(msg) {
-      try { if (N) N.call('log.add', { level: 'I', tag: 'agent', msg: String(msg).slice(0, 300) }).catch(function () {}); } catch (e) {}
+      try { if (N) N.call('log.add', { level: 'I', tag: 'agent', msg: redactCredentials(msg).slice(0, 300) }).catch(function () {}); } catch (e) {}
     }
     async function agentExplain(cmd) {
       var G = window.geminiGenerate;
       if (typeof G !== 'function') return '';
       try {
         var r = await G({ systemInstruction: AGENT_SYS, jsonMode: false, temperature: 0.2, localOk: true,
-          contents: [{ role: 'user', parts: [{ text: 'อธิบายคำสั่งนี้เป็นภาษาไทยสั้นๆ (อย่าเสนอ RUN): ระบุว่าทำอะไร อ่าน เขียน หรือลบไฟล์ไหน และส่งข้อมูลออกไปหรือไม่\n' + cmd }] }] });
+          contents: [{ role: 'user', parts: [{ text: 'อธิบายคำสั่งนี้เป็นภาษาไทยสั้นๆ (อย่าเสนอ RUN): ระบุว่าทำอะไร อ่าน เขียน หรือลบไฟล์ไหน และส่งข้อมูลออกไปหรือไม่\n' + redactCredentials(cmd) }] }] });
         return agentParse(r).text;
       } catch (e) { return ''; }
     }
     async function agentOffer(cmd) {
       var d = view.card();
-      var t = document.createElement('div'); t.textContent = '▸ เอเจนต์เสนอ: ' + cmd; d.appendChild(t);
+      var t = document.createElement('div'); t.textContent = '▸ เอเจนต์เสนอ: ' + redactCredentials(cmd); d.appendChild(t);
       var face = agentFace('กำลังตรวจคำสั่ง…'); d.appendChild(face.box);
       var expl = await agentExplain(cmd);
       if (expl) { var ex = document.createElement('div'); ex.className = 'nc-agent-explain'; ex.textContent = expl; d.appendChild(ex); }
@@ -445,44 +504,111 @@
       if (outside) {
         face.smash('ไม่ผ่าน: ' + outside);
         setTimeout(function () { yes.remove(); }, 400); // ทุบปุ่มรันแล้วปุ่มหาย
-        agentLog('refused: ' + cmd + ' (' + outside + ')');
-        agentHist.push({ role: 'user', text: 'ระบบไม่อนุญาตคำสั่ง ' + cmd + ' เพราะ ' + outside });
+        agentLog('refused: ' + redactCredentials(cmd) + ' (' + outside + ')');
+        agentHist.push({ role: 'user', text: 'ระบบไม่อนุญาตคำสั่ง ' + redactCredentials(cmd) + ' เพราะ ' + outside });
         return;
       }
       face.pass(expl ? 'ผ่าน' : 'ผ่าน (อธิบายไม่ได้)');
       var armed = !danger; // คำสั่งอันตรายต้องกดสองครั้ง
       yes.addEventListener('click', function () {
         if (!armed) { armed = true; yes.textContent = 'กดอีกครั้งเพื่อยืนยัน'; return; }
-        lock(); view.note('รัน: ' + cmd); agentLog('run: ' + cmd);
+        lock(); view.note('รัน: ' + redactCredentials(cmd)); agentLog('run: ' + cmd);
         exec(cmd, { timeoutMs: 30000 }).then(function (r) {
-          var o = String(r.out || ''); if (o.length > AGENT_OUT_MAX) o = o.slice(0, AGENT_OUT_MAX) + '\n…(ตัดทอน)';
+          var o = redactCredentials(r.out || ''); if (o.length > AGENT_OUT_MAX) o = o.slice(0, AGENT_OUT_MAX) + '\n…(ตัดทอน)';
           println(o || '(ไม่มีผลลัพธ์)');
           println('[รหัส ' + r.code + (r.timedOut ? ', หมดเวลา' : '') + ']');
-          agentHist.push({ role: 'user', text: 'ผลลัพธ์ของคำสั่ง ' + cmd + ' (รหัส ' + r.code + '):\n' + o });
+          agentHist.push({ role: 'user', text: 'ผลลัพธ์ของคำสั่ง ' + redactCredentials(cmd) + ' (รหัส ' + r.code + '):\n' + o });
         }, function (e) {
-          view.note('✗ ' + e.message);
-          agentHist.push({ role: 'user', text: 'คำสั่ง ' + cmd + ' รันไม่สำเร็จ: ' + e.message });
+          view.note('✗ ' + redactCredentials(e.message));
+          agentHist.push({ role: 'user', text: 'คำสั่ง ' + redactCredentials(cmd) + ' รันไม่สำเร็จ: ' + redactCredentials(e.message) });
         });
       });
       no.addEventListener('click', function () {
-        lock(); view.note('ไม่รัน: ' + cmd); agentLog('skip: ' + cmd);
-        agentHist.push({ role: 'user', text: 'ผู้ใช้ไม่รันคำสั่ง ' + cmd });
+        lock(); view.note('ไม่รัน: ' + redactCredentials(cmd)); agentLog('skip: ' + cmd);
+        agentHist.push({ role: 'user', text: 'ผู้ใช้ไม่รันคำสั่ง ' + redactCredentials(cmd) });
       });
     }
     async function agentTurn(msg) {
       var G = window.geminiGenerate;
       if (typeof G !== 'function') { view.note('ยังไม่พร้อมโมเดล: ตั้งค่า API key ในแอปก่อน'); return; }
+      var GH = window.ninoGH;
+      var ghReady = !!(GH && GH.configured && GH.configured() && GH.run);
+      if (ghReady && GH.resetTurn) GH.resetTurn();
+      var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
+      var taskContext = String(msg == null ? '' : msg).slice(0, 4000);
+      var repoTask = /(?:repository|repo\b|รีโป|github|pull request|commit|branch|\bnino\b|โครงสร้างโปรเจกต์|โปรเจกต์|โค้ด|ซอร์ส|ไฟล์ในโปรเจกต์|\b[\w./-]+\.(?:js|mjs|cjs|json|html|css|kt|java|xml|gradle|md|ts|tsx|jsx|yml|yaml)\b)/i.test(taskContext);
+      var sys = AGENT_SYS + (ghReady
+        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. รูปแบบคำสั่งต้องเป็นบรรทัดเดี่ยว เริ่มด้วย GH: ตามด้วยชื่อเครื่องมือและ JSON object ที่ถูกต้องทั้งหมดในบรรทัดเดียว; ห้ามครอบด้วย Markdown code fence หรือแยก JSON หลายบรรทัด. ส่งได้ไม่เกิน 3 คำสั่งต่อคำตอบ และควรเรียกเฉพาะสิ่งที่จำเป็น. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. หากผลมี [next: startLine=...] ต้องอ่านต่อก่อนสรุปว่าไฟล์ครบ; หากพบเครื่องหมาย [ตัด N chars] หรือ [+N chars] ให้ถือว่าข้อมูลไม่ครบและอ่านช่วงย่อยใหม่ ห้ามอ้างว่าตรวจครบแล้ว. หาก gh_tree ระบุว่า tree ถูกตัด หรือ gh_grep มี TREE_LIMIT ให้สำรวจ path ย่อย; การระบุ path จะโหลด Git subtree จริงจาก tree SHA ไม่ใช่แค่กรองรายการเดิม; หากผล gh_grep มี READ_FAILED ให้พิจารณาเหตุผลที่แนบมาด้วย: ไฟล์ไม่อยู่ใน tree อาจเป็นข้อมูล tree เก่าหรือสถานะเปลี่ยน; 401/403 คือสิทธิ์หรือ rate limit; 404 คือไม่พบ resource; network error คือเชื่อมต่อไม่สำเร็จ; ไฟล์ใหญ่/ไบนารีคือข้อจำกัดชนิดไฟล์. ห้ามตีความข้อผิดพลาดเหล่านี้เป็นการค้นไม่พบ และให้ลองใหม่เฉพาะกรณีที่เหมาะสม; หากมี SCAN_LIMIT แปลว่ายังมีไฟล์ที่ไม่ได้ค้น ต้องแบ่ง path/ext แล้วค้นต่อก่อนสรุปว่าไม่พบ; หากมี FILE_LIMIT แปลว่ามีไฟล์ไบนารีหรือไฟล์ใหญ่ที่ค้นข้อความไม่ได้ ต้องระบุข้อจำกัดหรือใช้เครื่องมือที่เหมาะสม; หากมี OUTPUT_LIMIT แปลว่าผลลัพธ์ถูกตัด ต้องแบ่ง path หรือปรับ pattern เพื่ออ่านต่อ; หากมี HIT_LIMIT แปลว่าผลตรงกันมีมากกว่าจำนวนที่แสดง ให้ค้นต่อโดยแบ่ง path หรือปรับ pattern ก่อนสรุป. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. ห้ามส่ง GH และ RUN ในคำตอบเดียวกัน; แยกการอ่าน Repository ออกจากคำสั่ง Shell. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
+        : '\n\nยังไม่มีการตั้งค่า GitHub ใน NINO Agent จึงตรวจ Repository ผ่าน GH ไม่ได้; อย่าแสร้งว่าอ่านไฟล์แล้ว และอย่าใช้คำสั่ง Shell แทนการเข้าถึง Repository.');
+      sys += '\n\nคำขอเดิมของผู้ใช้ในงานปัจจุบัน (เก็บไว้แม้ประวัติจะถูกตัด):\n' + taskContext;
       agentHist.push({ role: 'user', text: msg });
-      if (agentHist.length > AGENT_MAX_TURNS) agentHist.splice(0, agentHist.length - AGENT_MAX_TURNS);
-      var contents = agentHist.map(function (h) { return { role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] }; });
+      agentTrimHistory();
       view.note('เอเจนต์กำลังคิด…');
-      var reply;
-      try { reply = await G({ systemInstruction: AGENT_SYS, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
-      catch (e) { agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
-      var p = agentParse(reply);
-      agentHist.push({ role: 'assistant', text: String(reply || '') });
-      if (p.text) println(p.text);
-      for (var k = 0; k < p.runs.length; k++) await agentOffer(p.runs[k]);
+      for (var turn = 0; turn < 6; turn++) {
+        var contents = agentGeminiContents();
+        var reply;
+        try { reply = await G({ systemInstruction: turn === 5 ? sys + '\n\nนี่คือรอบสรุปสุดท้าย: ห้ามเรียก GH หรือเสนอ RUN อีก ให้สรุปจากข้อมูลที่ได้รับแล้วเท่านั้น หากข้อมูลไม่พอให้ระบุข้อจำกัดตรงๆ' : sys, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
+        catch (e) {
+            var failure = String(e && e.message || e || 'unknown error');
+            if (turn === 0) agentHist.pop();
+            else {
+              agentHist.push({ role: 'user', text: '[ระบบ] Gemini ทำงานต่อไม่สำเร็จในรอบที่ ' + (turn + 1) + ': ' + failure + '\nงานนี้ยังไม่ถือว่าเสร็จสมบูรณ์; หากดำเนินการต่อ ให้ตรวจประวัติและผลเครื่องมือที่ได้รับแล้วก่อนเรียกเครื่องมือซ้ำ' });
+              agentTrimHistory();
+            }
+            view.note('✗ ' + failure);
+            return;
+          }
+        var p = agentParse(reply);
+        var assistantText = String(reply || '');
+        /* Mixed GH/RUN directives are rejected as a unit: do not retain the rejected RUN line in model history. */
+        if ((p.gh.length || p.invalidGh) && p.runs.length) assistantText = assistantText.split('\n').filter(function (line) { return !/^\s*RUN:/.test(line); }).join('\n');
+        agentHist.push({ role: 'assistant', text: assistantText });
+        /* รอบที่ 6 สงวนไว้สรุปผลเท่านั้น ไม่เรียกเครื่องมือซ้ำโดยไม่จำกัด */
+        if (turn === 5 && (p.gh.length || p.invalidGh || p.runs.length)) {
+          println('หยุดการเรียกเครื่องมืออัตโนมัติหลังครบ 5 รอบการอ่าน; คำสั่งเครื่องมือที่เหลือยังไม่ได้รัน');
+          return;
+        }
+        if (p.text) println(p.text);
+        if (p.gh.length || p.invalidGh) {
+          if (p.gh.length && !ghReady) { println('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'); return; }
+          var called = false, ghReports = [];
+          for (var k = 0; k < p.gh.length; k++) {
+            var call = p.gh[k];
+            if (!Object.prototype.hasOwnProperty.call(ghReadOnly, call.name)) { var denied = 'ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name; println(denied); ghReports.push('[ระบบ] ' + denied + '. เลือกใช้เฉพาะเครื่องมืออ่านที่ระบุในคำสั่งระบบ'); called = true; continue; }
+            view.note('กำลังอ่าน Repository: ' + call.name);
+            var result;
+            try { result = await GH.run(call.name, call.args); }
+            catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
+            var report = redactCredentials(result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error'));
+            if (result && result.ok && /(?:…|\.\.\.)\[(?:ตัด \d+ chars|\+\d+ chars)/.test(report)) report += '\n[ระบบ] OUTPUT_TRUNCATED: ผลอ่านถูกตัดทอน ข้อมูลนี้ไม่ครบ ห้ามสรุปว่าอ่านไฟล์ครบแล้ว ให้เรียก gh_read ด้วยช่วงบรรทัดหรือคอลัมน์ที่เล็กลง';
+            var lineClip = /\[LINE_CONTENT_TRUNCATED lines=([0-9,]+) nextStartCol=(\d+)/.exec(report);
+            if (result && result.ok && lineClip) report += '\n[ระบบ] LINE_CONTENT_INCOMPLETE: บรรทัด '+lineClip[1]+' ยังอ่านไม่ครบ ให้เรียก gh_read ด้วย path และช่วงบรรทัดเดิม พร้อม startCol='+lineClip[2]+' ก่อนวิเคราะห์บรรทัดเหล่านั้น';
+            else if (result && result.ok && /\[LINE_CONTENT_TRUNCATED\b/.test(report)) report += '\n[ระบบ] LINE_CONTENT_INCOMPLETE: มีบรรทัดที่อ่านได้ไม่ครบ ต้องอ่านคอลัมน์ที่เหลือก่อนวิเคราะห์บรรทัดนั้น';
+            if (result && result.ok && /\[next:\s*startLine=\d+\]/.test(report)) report += '\n[ระบบ] CONTINUATION_REQUIRED: ผลนี้เป็นเพียงบางส่วนของไฟล์/section; หากงานต้องตรวจเนื้อหาถัดไป ให้เรียก gh_read หรือ gh_multi_read ต่อจาก startLine ที่ระบุ ห้ามอ้างว่าอ่านไฟล์ทั้งหมดแล้ว';
+            if (result && result.ok && (/tree ถูกตัด|TREE_LIMIT/.test(report) || /READ_FAILED|SCAN_LIMIT|HIT_LIMIT|FILE_LIMIT|OUTPUT_LIMIT/.test(report))) report += '\n[ระบบ] ผลสำรวจไม่ครอบคลุมทั้งหมด: มีไฟล์อ่านไม่สำเร็จหรือมีไฟล์ถูกข้าม ให้ตรวจต่อเป็นช่วงย่อยหรือแบ่ง path/ext ก่อนสรุปผลเชิงลบหรืออ้างว่าตรวจครบ';
+            println(report);
+            ghReports.push('[ผลเครื่องมือ ' + call.name + ']\n' + report);
+            called = true;
+          }
+          if (p.invalidGh) ghReports.push('[ระบบ] พบ GH directive ที่รูปแบบไม่ถูกต้อง ' + p.invalidGh + ' รายการ; ส่งใหม่เป็นบรรทัดเดี่ยว GH: gh_tool {"key":"value"} โดย JSON ต้องอยู่บรรทัดเดียว');
+          if (called || p.invalidGh) {
+            if ((p.gh.length || p.invalidGh) && p.runs.length) ghReports.push('[ระบบ] คำตอบเดียวกันมีทั้ง GH และ RUN หรือ GH ที่รูปแบบไม่ถูกต้อง; ยังไม่รัน RUN เพื่อแยกการอ่าน Repository ออกจากคำสั่ง Shell. หากจำเป็นให้เสนอ RUN แยกในรอบถัดไปหลังตรวจ Repository เสร็จ');
+            agentHist.push({ role: 'user', text: ghReports.join('\n\n---\n\n') });
+            agentTrimHistory();
+            continue;
+          }
+        }
+        if (repoTask && p.runs.length) {
+          var blockedRun = '[ระบบ] คำขอนี้เกี่ยวกับ Repository แต่คำตอบเสนอ RUN/Shell โดยไม่มี GH read result; จึงไม่รันคำสั่งเพื่อป้องกันการแสร้งว่าเข้าถึง Repository ได้. ให้ใช้ GH read tools เมื่อ GitHub พร้อม หรือแจ้งข้อจำกัดเมื่อยังไม่ได้ตั้งค่า';
+          println(blockedRun);
+          agentHist.push({ role: 'user', text: blockedRun + '\nห้ามเสนอ RUN ซ้ำสำหรับงาน Repository นี้; ใช้ GH read-only เท่านั้น หรือสรุปข้อจำกัดตรงๆ' });
+          agentTrimHistory();
+          continue;
+        }
+        for (var j = 0; j < p.runs.length; j++) await agentOffer(p.runs[j]);
+        return;
+      }
+      println('หยุดการเรียกเครื่องมืออัตโนมัติหลังครบ 5 รอบ เพื่อไม่ให้วนซ้ำ');
     }
     async function agentCmd(rest) {
       if (!rest) return println('ใช้: agent <ข้อความ> · agent reset ล้างบทสนทนา\nเอเจนต์รันคำสั่งเองไม่ได้ เสนอคำสั่งแล้วคุณกดยืนยันเอง');

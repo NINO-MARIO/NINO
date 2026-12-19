@@ -18,7 +18,7 @@
 |---|---|---:|---|
 | `app.js` | จุดเริ่มแอป: ผูกปุ่ม/เหตุการณ์ UI เข้ากับโมดูลอื่น โหลดสุดท้าย | 397 | wireEvents, resetSession, init |
 | `code-brain.js` | วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด | 86 | CodeBrain |
-| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 618 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, sleep … (+148) |
+| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 927 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+212) |
 | `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) | 14 | HASH, st, ask, draw, done, ok, key, kd |
 | `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % | 62 | LK, DEF, R, clock, jget, jset, clamp, SLEEP, sleeping, applyLimitsToRun, setSleep, normalLimits … (+44) |
 | `nino-home.js` | หน้าต่างดู/แก้สกิลและไฟล์บ้านในแอป (ตัวแก้ Skill.md/notebook ของหอสมุด) | 39 | $, esc, el, msg, sv, dr, open, hb, hasC, put, snap, rc … (+15) |
@@ -119,7 +119,7 @@
 | `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 182 | — |
 | `js/site-dl.js` | ดาวน์โหลดเว็บ 168ro.online ไปเก็บในเครื่องแล้วแปลงแต่ละหน้าเป็นไฟล์ HTML หน้าเดียวเพื่อเล่นออฟไลน์ (Cache Storage) | 379 | BASE, ROOT, OLD_CACHE, SITE_DB_NAME, MAX_FILES, busy, lpOf, absOf, resolve, CSS_URL, cssRefs, URL_ATTRS … (+31) |
 | `js/site168.js` | ปุ่มเปิด 168ro.online และหน้าเว็บเต็มจอที่ฝังเว็บจริงในไอเฟรม โหลดครั้งแรกครั้งเดียว ซ่อนแทนการปิด (ดู js/site168.js) | 281 | URL_SITE, LOCAL, CSS, ICON_FULL, ICON_EXIT, root, loaded, WAIT_MS, MSG_FIRST, MSG_FAIL, immersiveOk, $ … (+24) |
-| `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino | 544 | — |
+| `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino | 670 | — |
 | `js/thought-filter.js` | ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล | 51 | — |
 | `js/threads.js` | หัวข้อแชท: แต่ละแชทมีข้อความ ประวัติ LLM ไฟล์ และตัวละครของตัวเอง ตั้งชื่อจากบริบท เปิด เปลี่ยนชื่อ ลบ และคืนแชทที่ใช้งานอยู่หลังรีโหลด | 281 | schedule |
 | `js/ui-dock.js` | จัดตำแหน่งปุ่ม: ย้าย GH และศูนย์ดาวน์โหลดฉากไปแถบเลื่อนด้านบน และเปลี่ยนปุ่มแนบรูปเป็นเครื่องหมายบวก | 31 | $, bar, dock, tb, gh, g, d, sc, plus, b, run |
@@ -154,7 +154,7 @@
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/LocalAudio.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 185 | LocalAudio, readIndex, writeIndex, newId, add, list, lookup, withController, play, control, snapshot, state |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 573 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setKeepAlive, pickAudio, askNotifications, setImmersive … (+15) |
-| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 732 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+16) |
+| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 745 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+16) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
 | `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
 | `android/app/src/main/java/app/nino/PlaybackService.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 42 | PlaybackService, onCreate, onGetSession, onDestroy |
@@ -168,4 +168,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 132 ไฟล์ · 30497 บรรทัด
+รวม 132 ไฟล์ · 30945 บรรทัด

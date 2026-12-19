@@ -63,3 +63,37 @@ jobs:
           else
             gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$BODY" > /dev/null
           fi
+
+  terminal-agent-browser:
+    name: Terminal Agent browser integration
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: none
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Install pinned Playwright
+        run: |
+          npm install --global playwright@1.56.1
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Install Chromium
+        run: playwright install --with-deps chromium
+      - name: Diagnose generated CODEMAP drift
+        run: |
+          node tools/gen-codemap.js > "$RUNNER_TEMP/CODEMAP.generated.md"
+          if ! cmp -s house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md"; then
+            diff -u house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md" || true
+          fi
+      - name: Static gate
+        run: node tools/check.js
+      - name: Web unit tests
+        run: node tools/test/web.test.js
+      - name: Terminal Agent shell safety tests
+        run: node tools/test/term-agent.test.js
+      - name: Terminal Agent GitHub read-only integration tests
+        run: node tools/test/term-agent-github.test.js

@@ -16,8 +16,8 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 160495,
-   "sha": "5f2f7e73d09aaa28"
+   "bytes": 180986,
+   "sha": "7027e3fa1bfc29a5"
   },
   {
    "path": "NOW.md",
@@ -151,8 +151,8 @@
   },
   {
    "path": "github-agent.js",
-   "bytes": 44156,
-   "sha": "a3847fbe5c62f881"
+   "bytes": 82152,
+   "sha": "470d341d21e405ed"
   },
   {
    "path": "house/CAPABILITIES.md",
@@ -161,8 +161,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45639,
-   "sha": "3fe489a1e9023ed9"
+   "bytes": 45650,
+   "sha": "b6b3a4315eaa1635"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -631,8 +631,8 @@
   },
   {
    "path": "js/term.js",
-   "bytes": 40474,
-   "sha": "1e5a63d739f024f0"
+   "bytes": 59113,
+   "sha": "4adf752cca42cfce"
   },
   {
    "path": "js/thought-filter.js",

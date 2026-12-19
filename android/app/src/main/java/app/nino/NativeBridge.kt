@@ -86,6 +86,15 @@ class NativeBridge(
         val AUTH_HEADERS = setOf("x-goog-api-key")
         /** พารามิเตอร์ URL ที่เนทีฟเติมค่าจากตู้นิรภัยได้ */
         val AUTH_QUERY = setOf("key")
+        internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
+            if (name != "github_token") return true
+            return url.protocol.equals("https", true) &&
+                url.host.equals("api.github.com", true) &&
+                (url.port == -1 || url.port == 443) &&
+                url.userInfo == null &&
+                authHeader.isEmpty() &&
+                authQuery.isEmpty()
+        }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
     }
@@ -662,6 +671,11 @@ class NativeBridge(
                 return
             }
             val aq = m.optString("authQuery")
+            val av = m.optString("authVault")
+            val ah = m.optString("authHeader")
+            if (av == "github_token" && !allowsVaultTarget(av, url, ah, aq)) {
+                throw BridgeError("GitHub Token ใช้ได้เฉพาะ HTTPS api.github.com บนพอร์ตมาตรฐานผ่าน Authorization เท่านั้น", "vault-host-denied")
+            }
             if (aq.isNotEmpty()) {
                 val qv = m.optString("authVault")
                 if (!AUTH_QUERY.contains(aq.lowercase()) || !Vault.validName(qv)) throw IllegalArgumentException("authQuery ไม่รองรับ")
@@ -678,7 +692,6 @@ class NativeBridge(
             c.readTimeout = 90000
             val method = m.optString("method", "GET").uppercase()
             c.requestMethod = method
-            val ah = m.optString("authHeader")
             val hs = m.optJSONObject("headers")
             if (hs != null) {
                 val names = hs.keys()
@@ -687,10 +700,10 @@ class NativeBridge(
                     if (!k.equals("host", true) && !k.equals("authorization", true) && !(ah.isNotEmpty() && k.equals(ah, true))) c.setRequestProperty(k, hs.getString(k))
                 }
             }
-            val av = m.optString("authVault")
             if (av.isNotEmpty()) {
                 if (!Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
                 val secret = vault.get(av)
+                if (av == "github_token" && secret.isNullOrEmpty()) throw BridgeError("ไม่พบ GitHub Token ในตู้นิรภัย กรุณาบันทึก Token ใหม่", "vault-missing")
                 if (ah.isEmpty()) {
                     if (secret != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $secret")
                 } else {
