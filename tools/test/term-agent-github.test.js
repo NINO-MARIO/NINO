@@ -99,7 +99,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(apiRequests.filter(r => r.path.endsWith('/commits/main')).length >= 2, 'a transient GitHub network failure is retried and recovered');
   ok(state.commandCards === 0, 'Repository inspection does not create Shell RUN command cards');
 
-  // gh_grep อ่านหลายไฟล์: getText ตรวจ HEAD/epoch จึงห้ามโหลด Blob แบบขนานที่ยกเลิกกันเอง
+  // gh_grep อ่านหลายไฟล์: ใช้ commit/tree ใหม่เพื่อให้ fixture README เปลี่ยนตาม snapshot จริง
+  activeCommitSha = 'commit-test-grep';
+  activeTreeSha = 'tree-test-grep';
   activeReadmeSha = 'blob-readme-grep';
   activeReadmeText = '# NINO test repository\\nRepository needle read works.\\n';
   await P.evaluate(() => {
