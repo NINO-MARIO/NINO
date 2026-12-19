@@ -41,8 +41,8 @@
   },
   {
    "path": "app.js",
-   "bytes": 15615,
-   "sha": "5df0d3ae5feea938"
+   "bytes": 16275,
+   "sha": "2cc7e8b7ee5befbc"
   },
   {
    "path": "assetlinks.json",
@@ -161,8 +161,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45684,
-   "sha": "5a2336dda96a052d"
+   "bytes": 45701,
+   "sha": "a8fe3c108f607c51"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -316,8 +316,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 8905,
-   "sha": "22efabfa73fe76e3"
+   "bytes": 9583,
+   "sha": "d77cefa29011d2a9"
   },
   {
    "path": "js/connector.js",
@@ -386,8 +386,8 @@
   },
   {
    "path": "js/gemini-proxy.js",
-   "bytes": 14590,
-   "sha": "3ad6b0adb2431d50"
+   "bytes": 14857,
+   "sha": "ece86e5ad14e7f72"
   },
   {
    "path": "js/godview.js",
@@ -661,8 +661,8 @@
   },
   {
    "path": "js/ui-tools.js",
-   "bytes": 9116,
-   "sha": "db5922e78150c3cd"
+   "bytes": 9378,
+   "sha": "5f1b3e39c34d92d5"
   },
   {
    "path": "js/video-surface.js",
