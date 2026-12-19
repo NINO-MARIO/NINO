@@ -301,11 +301,6 @@ const REL = (n, run, extra = {}) => ({ info: Object.assign({ id: 'web-' + n, tag
   } finally {
     await h.close();
   }
-  console.log('  FAIL (Home chat exception): ' + (e && e.stack || e));
-  } finally {
-    if (home) await home.close();
-  }
-
-  console.log('\\npassed ' + pass + ', failed ' + fail);
+  console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
