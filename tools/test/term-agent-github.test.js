@@ -12,7 +12,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const apiRequests = [];
   let transientCommitFailures = 1, persistentCommitFailures = 0;
   let activeCommitSha = 'commit-test-1', activeTreeSha = 'tree-test-1';
-  let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\\nRepository read works.\\n';
+  let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\nRepository read works.\n';
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
@@ -119,11 +119,11 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   activeCommitSha = 'commit-test-2';
   activeTreeSha = 'tree-test-2';
   activeReadmeSha = 'blob-readme-2';
-  activeReadmeText = '# NINO updated repository\\nRepository version 2 is current.\\n';
+  activeReadmeText = '# NINO updated repository\nRepository version 2 is current.\n';
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจ README หลัง branch เปลี่ยนแล้ว\\nGH: gh_read {"path":"README.md","startLine":1,"endLine":3}',
+      'ตรวจ README หลัง branch เปลี่ยนแล้ว\nGH: gh_read {"path":"README.md","startLine":1,"endLine":3}',
       'อ่าน README จาก commit ล่าสุดเรียบร้อย'
     ];
   });
