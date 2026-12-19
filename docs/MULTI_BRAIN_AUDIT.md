@@ -948,3 +948,36 @@ A repository-tree inspection of the current NINO PR branch found no root-level Z
 5. Validate the exact `cancel(handle)` implementation and its runtime behavior before changing the current request-ownership gate or enabling streaming.
 
 Do not attempt to reconstruct a native build recipe from symbol names, and do not replace the shipped binary with an unverified rebuild. No production code, Kotlin/JavaScript behavior, or native binary was changed in this checkpoint; this is a documentation and provenance-lead update only.
+
+
+## 24. NINO ZIP packaging path traced to the local release script
+
+**Audit date:** 2026-12-20
+
+Inspection of `tools/release.sh` identifies the repository's documented ZIP creation step and clarifies the handoff into the manual `NINO unpack zip` workflow.
+
+### Directly observed packaging behavior
+
+- The script defaults to writing `../NINO.zip` relative to the repository checkout; callers may override this with `--out` (the output is required to be outside the project tree).
+- Before archiving, it runs `tools/make-manifests.py` three times, runs `tools/make-now.js`, and runs `tools/ci-gate.sh`.
+- It then creates the archive using `zip -rqX` over the project directory, excluding `__pycache__`, `*.gguf`, `*Q2_K*`, `tools/perf-baseline.json`, and `.git/*`.
+- The default invocation skips the full ZIP test. The optional `--full` path runs `tools/test-zip.sh --full`; optional `--publish` is allowed only together with `--full` and copies the archive after the full test.
+- The script does not compile `libadtra_inference.so`, invoke NDK/CMake for that library, or create a source-to-native-binary manifest. Because the archive includes the project tree apart from its explicit exclusions, an already-present `jniLibs/arm64-v8a/libadtra_inference.so` is packaged as-is.
+
+### Combined likely handoff path
+
+The evidence now supports this documented package handoff:
+
+1. A developer/local project checkout contains the current NINO tree, including the already-built JNI library.
+2. `tools/release.sh` creates `NINO.zip` outside the checkout after its configured gates.
+3. The ZIP is uploaded by the owner to the repository root.
+4. The manually dispatched `NINO unpack zip` workflow imports the ZIP contents and commits them as `Update NINO from zip`.
+5. The workflow subsequently requests the Android APK build workflow when its signing-key step allows it.
+
+This is a supported description of the repository's documented packaging/import workflow. It still does not prove which earlier command, project, or CI job created the native binary before it entered the local checkout. The 2026-11-26 HANDOFF note's `mysite-adtra-native/.runtime` clue remains the lead for that missing native build stage.
+
+### Release quality implication
+
+The default release script's ZIP path does not run `tools/test-zip.sh --full`; therefore a record that only says `release.sh` completed must not be described as a full ZIP test. For future native provenance, the release pipeline should consume a native artifact produced by a pinned/reproducible native build job, verify its manifest/hash, and only then package it. Do not add a guessed native build to this script until the original JNI source and build recipe are recovered.
+
+No production code, JNI binary, or runtime behavior was changed. This checkpoint documents the existing packaging script and workflow contract only; no ZIP was generated and no build/test was run during this inspection.
