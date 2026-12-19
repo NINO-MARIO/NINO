@@ -394,5 +394,6 @@
   "tools/merge-guard.sh": "คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh)",
   "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส",
   "docs/MULTI_BRAIN_ARCHITECTURE.md": "บันทึกทิศทางสถาปัตยกรรม Multi-Brain ของ NINO: ขอบเขต MiM, บทบาทสมอง, การสตรีม, ความเป็นส่วนตัว และลำดับการพัฒนา",
-  "docs/MULTI_BRAIN_AUDIT.md": "บันทึกผลตรวจสอบ Multi-Brain แบบ checkpoint: หลักฐานจาก source, การเชื่อมต่อ, test coverage, CI และช่องว่างที่ยังต้องพิสูจน์"
+  "docs/MULTI_BRAIN_AUDIT.md": "บันทึกผลตรวจสอบ Multi-Brain แบบ checkpoint: หลักฐานจาก source, การเชื่อมต่อ, test coverage, CI และช่องว่างที่ยังต้องพิสูจน์",
+  "mim/tests/loader-order-test.js": "ทดสอบว่าหน้าแชทโหลด MiM engine ทุกโมดูลตามลำดับ dependency และ Service Worker เห็นไฟล์สคริปต์ครบ"
 }
