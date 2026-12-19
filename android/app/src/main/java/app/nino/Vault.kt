@@ -73,6 +73,7 @@ class Vault(ctx: Context) {
         return validName(name) && get(name) != null
     }
 
+    @Synchronized
     fun delete(name: String) {
         if (validName(name) && !prefs.edit().remove(name).commit()) {
             throw IllegalStateException("ไม่สามารถยืนยันการลบข้อมูลตู้นิรภัยจากดิสก์ได้")
