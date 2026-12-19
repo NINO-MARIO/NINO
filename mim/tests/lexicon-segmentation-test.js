@@ -21,7 +21,7 @@ lex.add('ก', 1000);
 lex.add('่า', 1000);
 lex.add('ก่า', 1);
 const pieces = lex.segment('ก่า');
-assert.deepStrictEqual(pieces.map(x => x.w), ['ก่า'],
+assert.strictEqual(Array.from(pieces, x => x.w).join('|'), 'ก่า',
   'a known-word match must not split a Thai consonant from its combining mark');
 assert.strictEqual(pieces[0].known, true,
   'the intact dictionary word should remain a known token');
@@ -30,13 +30,13 @@ assert.strictEqual(pieces[0].known, true,
 // unknown token rather than a known consonant plus a detached mark.
 const noWholeWord = new Lexicon(['ก', '่']);
 const unknown = noWholeWord.segment('ก่');
-assert.deepStrictEqual(unknown.map(x => x.w), ['ก่'],
+assert.strictEqual(Array.from(unknown, x => x.w).join('|'), 'ก่',
   'unknown Thai grapheme must not be split into a consonant and combining mark');
 assert.strictEqual(unknown[0].known, false);
 
 // Ensure ordinary known-word segmentation still works across valid boundaries.
 const ordinary = new Lexicon(['ภาษา', 'ไทย']);
-assert.deepStrictEqual(ordinary.segment('ภาษาไทย').map(x => x.w), ['ภาษา', 'ไทย'],
+assert.strictEqual(Array.from(ordinary.segment('ภาษาไทย'), x => x.w).join('|'), 'ภาษา|ไทย',
   'valid dictionary boundaries should remain available');
 
 console.log('Thai lexicon segmentation boundaries: 3 regression cases passed.');
