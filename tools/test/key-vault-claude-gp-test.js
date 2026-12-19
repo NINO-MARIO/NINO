@@ -48,11 +48,11 @@ const STUB = `(function () {
     const P = h.page;
     const seenClaude = [], seenGp = [];
     await P.route('https://nino-proxy-oregon.onrender.com/**', route => {
-      seenClaude.push(route.request().headers()['authorization'] || '');
-      route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"message":"test"}}' });
-    });
-    await P.route('https://nino-proxy-oregon.onrender.com/**', route => {
-      seenGp.push(route.request().url());
+      const url = route.request().url();
+      if (url.includes('/v1/messages'))
+        seenClaude.push(route.request().headers()['authorization'] || '');
+      if (url.includes('/v1beta/models'))
+        seenGp.push(url);
       route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"message":"test"}}' });
     });
     await P.addInitScript(STUB);
@@ -76,7 +76,7 @@ const STUB = `(function () {
     // คำขอ Claude proxy: เนทีฟใส่ Bearer เอง JS ไม่ส่ง Authorization
     await P.evaluate(() => claudeGenerate({ contents: [{ role: 'user', parts: [{ text: 'hi' }] }] })).catch(() => {});
     await sleep(300);
-    const sc = await P.evaluate(() => window.__sent.filter(x => /nino-proxy-oregon/.test(x.url)));
+    const sc = await P.evaluate(() => window.__sent.filter(x => /\/v1\/messages/.test(x.url)));
     ok(sc.length > 0 && sc.every(x => x.authVault === 'claude_proxy_token' && x.authHeader === ''), 'คำขอ Claude ผ่าน bridge พร้อม authVault');
     ok(sc.every(x => !Object.keys(x.headers || {}).some(k => /^authorization$/i.test(k))), 'JS ไม่ได้ส่ง Authorization เอง');
     ok(seenClaude.length > 0 && seenClaude.every(a => a === 'Bearer ' + CLAUDE_SECRET), 'ปลายทาง Claude ได้ Bearer จากตู้', JSON.stringify(seenClaude.slice(0, 1)));
@@ -84,7 +84,7 @@ const STUB = `(function () {
     // คำขอ Gemini proxy: เนทีฟใส่ ?key= เอง URL ที่ JS ส่งไม่มีรหัส
     await P.evaluate(() => gpCallModel('gemini-2.5-flash', { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] })).catch(() => {});
     await sleep(300);
-    const sg = await P.evaluate(() => window.__sent.filter(x => /nino-proxy-oregon/.test(x.url)));
+    const sg = await P.evaluate(() => window.__sent.filter(x => /\/v1beta\/models/.test(x.url)));
     ok(sg.length > 0 && sg.every(x => x.authQuery === 'key' && x.authVault === 'gp_token'), 'คำขอ Gemini proxy ระบุ authQuery ให้เนทีฟ');
     ok(sg.every(x => !/key=/.test(x.url)), 'URL ที่ JS ส่งไม่มีรหัส');
     ok(seenGp.length > 0 && seenGp.every(u => u.includes('key=' + encodeURIComponent(GP_SECRET))), 'ปลายทาง Gemini proxy ได้รหัสจากตู้ใน URL', JSON.stringify(seenGp.slice(0, 1)));
