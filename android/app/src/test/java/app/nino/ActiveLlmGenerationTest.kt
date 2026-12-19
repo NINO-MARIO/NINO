@@ -149,4 +149,21 @@ class ActiveLlmGenerationTest {
         gate.finish("chat-A")
     }
 
+
+    @Test
+    fun secondRequestCannotClaimTheSingleNativeSlotUntilOwnerFinishes() {
+        val gate = ActiveLlmGeneration()
+        val first = AtomicBoolean(false)
+        val second = AtomicBoolean(false)
+
+        assertTrue(gate.begin("chat-A", first))
+        assertFalse(gate.begin("chat-B", second))
+        assertTrue(gate.isActive("chat-A"))
+        assertFalse(gate.isActive("chat-B"))
+
+        gate.finish("chat-A")
+        assertTrue(gate.begin("chat-B", second))
+        assertTrue(gate.isActive("chat-B"))
+    }
+
 }
