@@ -198,6 +198,26 @@ i++;
 }
 return -1;
 }
+function maskCode(t){
+var a=t.split(''),n=t.length,i=0,prev='';
+function hide(x,y){for(var z=x;z<y&&z<n;z++)if(t[z]!=='\\n'&&t[z]!=='\\r')a[z]=' ';}
+while(i<n){
+var ch=t[i],nx=t[i+1];
+if(ch==="'"||ch==='"'||ch==='`'){var e=skipStr(t,i);hide(i,e);i=e;prev='s';continue;}
+if(ch==='/'){
+if(nx==='/'){var e2=i+2;while(e2<n&&t[e2]!=='\\n')e2++;hide(i,e2);i=e2;continue;}
+if(nx==='*'){var e3=t.indexOf('*/',i+2);e3=e3<0?n:e3+2;hide(i,e3);i=e3;continue;}
+if(prev===''||'(,=:[!&|?{};+-*%<>~^'.indexOf(prev)>=0){
+var e4=i+1,cls=false,closed=false;
+while(e4<n){var rc=t[e4];if(rc==='\\'){e4+=2;continue;}if(rc==='\\n')break;if(rc==='[')cls=true;else if(rc===']')cls=false;else if(rc==='/'&&!cls){e4++;closed=true;break;}e4++;}
+if(closed){while(e4<n&&/[a-z]/i.test(t[e4]))e4++;hide(i,e4);i=e4;prev='s';continue;}
+}
+}
+if(/[\\w$]/.test(ch))prev='a';else if(!/\\s/.test(ch))prev=ch;
+i++;
+}
+return a.join('');
+}
 function declEnd(t,k,kind){
 var p=k,open=-1,q;
 if(kind==='class'){open=t.indexOf('{',k);}
@@ -225,8 +245,8 @@ var nm=String(name||'').replace(/[^\w$]/g,'');
 if(!nm)return null;
 var inds=['','[ \\t]{1,8}'];
 for(var q=0;q<inds.length;q++){
-var re=declRe(inds[q]),m;
-while((m=re.exec(t))){
+var masked=maskCode(t),re=declRe(inds[q]),m;
+while((m=re.exec(masked))){
 if((m[2]||m[3]||m[4])!==nm)continue;
 var st=m.index+m[0].length-m[1].length,k=st+m[1].length,d=declEnd(t,k,declKind(m[1]));
 if(d)return{start:st,end:d.end};
@@ -236,8 +256,8 @@ return null;
 }
 function jsSymbols(t,ind){
 ind=ind||'';
-var re=declRe(ind),m,o=[],cnt={},line=1,last=0;
-while((m=re.exec(t))){
+var masked=maskCode(t),re=declRe(ind),m,o=[],cnt={},line=1,last=0;
+while((m=re.exec(masked))){
 var nm=m[2]||m[3]||m[4],st=m.index+m[0].length-m[1].length,k=st+m[1].length;
 for(;last<st;last++)if(t.charCodeAt(last)===10)line++;
 var d=declEnd(t,k,declKind(m[1]));
@@ -709,8 +729,8 @@ if(!fn)return fail('name required');
 var configStamp=JSON.stringify(cfg()),stageScope=stageStorageKey(),tree=S.tree,treeKey=S.treeKey,txt=await getText(p);
 if(configStamp!==JSON.stringify(cfg())||stageScope!==stageStorageKey()||tree!==S.tree||treeKey!==S.treeKey)return fail('GitHub Config หรือ Tree เปลี่ยนระหว่างอ่านไฟล์ — กรุณาลองใหม่');
 if(txt===null)return fail('ไม่พบไฟล์ '+p);
-var re=declRe(''),m,found=null;
-while((m=re.exec(txt))){
+var masked=maskCode(txt),re=declRe(''),m,found=null;
+while((m=re.exec(masked))){
 var name=m[2]||m[3]||m[4];
 if(name!==fn)continue;
 var st=m.index+m[0].length-m[1].length,k=st+m[1].length,d=declEnd(txt,k,declKind(m[1]));
