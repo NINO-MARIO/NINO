@@ -41,7 +41,7 @@ const modelsBody = { models: [
 ] };
 
 (async () => {
-    run(`setCfg({ ...getCfg(), gpUrl: 'https://p.example/', gpToken: 'tok', gpModel: '', gpModels: [], gpBad: [] })`);
+    run(`setCfg({ ...getCfg(), gpUrl: 'https://nino-proxy-oregon.onrender.com/', gpToken: 'tok', gpModel: '', gpModels: [], gpBad: [] })`);
 
     // 1) ค้นหา: เฉพาะโมเดล gemini ที่ generateContent ได้ และแยกเขียว/แดง
     route = (url) => {
@@ -54,7 +54,7 @@ const modelsBody = { models: [
     const r1 = await run(`gpDiscover()`);
     check('1 discover keeps only gemini generateContent models', r1.ok.concat(r1.bad).sort().join(',') === 'gemini-a,gemini-b', JSON.stringify(r1));
     check('1 green and red split', r1.ok.join() === 'gemini-a' && r1.bad.join() === 'gemini-b', JSON.stringify(r1));
-    check('1 list call sends the proxy token, not a Google key', calls[0].url === 'https://p.example/v1beta/models?key=tok', calls[0].url);
+    check('1 list call sends the proxy token, not a Google key', calls[0].url === 'https://nino-proxy-oregon.onrender.com/v1beta/models?key=tok', calls[0].url);
 
     // 2) ค้นหาซ้ำ: เขียวไม่ถูกทดสอบซ้ำ แดงถูกทดสอบทีละตัวใหม่
     route = (url) => {
@@ -78,7 +78,7 @@ const modelsBody = { models: [
     calls.length = 0;
     const out = await run(`gpGenerate({ systemInstruction: 'ระบบ', contents: [{ role: 'user', parts: [{ text: 'hi' }] }] })`);
     check('3 returns the answer', out === 'สวัสดี', out);
-    check('3 calls the proxy generateContent with the token', calls[0].url === 'https://p.example/v1beta/models/gemini-a:generateContent?key=tok', calls[0].url);
+    check('3 calls the proxy generateContent with the token', calls[0].url === 'https://nino-proxy-oregon.onrender.com/v1beta/models/gemini-a:generateContent?key=tok', calls[0].url);
 
     // 4) โมเดลที่ใช้ไม่ได้ย้ายเป็นแดง แล้วใช้ตัวถัดไปแทน
     run(`setCfg({ ...getCfg(), gpModels: ['gemini-a', 'gemini-b'], gpBad: [] })`);
