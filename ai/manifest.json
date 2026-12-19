@@ -151,8 +151,8 @@
   },
   {
    "path": "github-agent.js",
-   "bytes": 83439,
-   "sha": "e8098859293eaf9b"
+   "bytes": 83440,
+   "sha": "b28c9cbbbd309061"
   },
   {
    "path": "house/CAPABILITIES.md",
@@ -196,8 +196,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 4872,
-   "sha": "fe4302ec589b5333"
+   "bytes": 3540,
+   "sha": "3d9c3d5ab5b626ec"
   },
   {
    "path": "house/test.js",

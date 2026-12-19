@@ -293,6 +293,17 @@ c2.ninoSys._hook();
     ok(/ไม่มีการเรียกโมเดล/.test(P.report()), 'ยังไม่มีการเรียก → บอกตรงๆ ไม่แต่งตัวเลข');
   }
 
+  // ---- askUser ต้อง fail closed: ไม่มีการยืนยันจริง → ปฏิเสธ ----
+  {
+    const gaLine = fs.readFileSync(path.join(ROOT, 'github-agent.js'), 'utf8').split('\n').find(l => /^function askUser\(/.test(l));
+    const mk = (hcfg) => { const c = { H: hcfg, confirm: undefined }; vm.createContext(c); vm.runInContext(gaLine, c); return c; };
+    const noCb = mk({});
+    ok(noCb.askUser('x') === false, 'askUser ไม่มี userConfirm และไม่มี confirm → ปฏิเสธ (fail closed)');
+    const throws = mk({ userConfirm: () => { throw new Error('boom'); } });
+    ok(throws.askUser('x') === false, 'askUser ที่ userConfirm โยน error → ปฏิเสธ');
+    const yes = mk({ userConfirm: () => true });
+    ok(yes.askUser('x') === true, 'askUser ที่ผู้ใช้ยืนยัน → อนุญาต');
+  }
   // ---- ด่านอนุมัติ: ไฟล์ป้องกันมีที่เดียว ----
   console.log('== protected files');
   const gh = load('github-agent.js').ninoGH;
