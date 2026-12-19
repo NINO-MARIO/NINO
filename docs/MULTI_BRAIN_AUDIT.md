@@ -572,3 +572,49 @@ No personal MiM entries, private vocabulary, or conversation history were connec
 - PR #189 remains **open and unmerged** at the time of this checkpoint.
 - The latest review query returned no submitted reviews and no inline review threads. Passing CI alone is not sufficient to merge.
 - Next: audit Thai segmentation and the ordinary-chat `typoFix` call site end-to-end; define a narrow Keyboard adapter contract that does not read personal MiM data; add deterministic unit and browser tests for the adapter and its UI boundary. Only then consider router integration after parity and regression checks.
+
+
+## Checkpoint 15 — turn-scoped Spiking feedback and emulator verification
+
+**Date:** 2026-12-19  
+**PR head tested:** `a1cf7667322a2e9d4367d5ec125c65e76a9e8367`
+
+### Problem and correction
+
+The prior Spiking feedback path depended on one mutable global `lastTokens` slot. `present()` replaced that slot for every new question, while `bind()` associated only the latest answer key. The ChatNode guard reduced ordinary cross-question mistakes, but repeated identical answer keys and delayed feedback from an older visible bubble could still associate feedback with the newest observation rather than the observation that produced the rated bubble.
+
+The interface now uses a per-observation identity:
+
+- `Spiking.present()` creates a unique `observationId` and stores the corresponding token observation in a bounded queue (newest 50).
+- `Spiking.bind(answerKey, observationId)` binds the exact observation to the selected answer.
+- `Spiking.feedback(answerKey, reward, observationId)` validates both identifiers and consumes that observation once. Unknown IDs, missing IDs, mismatched answer keys, and already-consumed observations are rejected.
+- `50-chat.js` captures the observation ID in the current answer flow and carries it with the outgoing bubble payload. The feedback handler passes that exact ID to Spiking rather than relying on a global latest-turn binding.
+- `mim/mim.js` preserves the observation ID in the rendered bubble's feedback metadata and returns it with the user's verdict.
+- Legacy global compatibility fields remain, but they are no longer the source of truth for feedback learning.
+
+### Regression coverage
+
+- `mim/tests/spiking-test.js` covers independent training for two observations sharing the same answer key, one-time consumption, missing-ID rejection, and answer/observation mismatch rejection.
+- `mim/tests/feedback-test.js` verifies that the exact observation ID is forwarded through both direct ChatNode feedback and the Bus/UI feedback route.
+- House run `50504346582`, job `155834404394`: **success**. Spiking tests reported 17/17 passing; the feedback integration suite passed.
+- Browser run `50504346582`, job `155834404601`: **success**, including Static Gate, Web Unit Tests (162/162), MiM Feedback UI (12/12), provider/vault checks, Terminal Agent shell safety (24/24), and GitHub read-only integration (78/78).
+
+### Android emulator verification
+
+- Android Sim run `50504346629`, job `155834446214`: **success**.
+- APK assembly, release-path check, artifact collection, Android Emulator API 34 / x86_64 execution, and result/screenshot collection all completed successfully.
+- This confirms the configured emulator workflow for this PR head. It does not establish physical-device compatibility, all-brain runtime integration, or a performance benchmark.
+
+### Remaining boundaries
+
+- Spiking's bounded pending-observation queue is an exact-turn feedback mechanism, not proof of improved general answer quality.
+- The legacy graph and specialist routing remain unchanged; no global Brain Registry routing was introduced.
+- Personal MiM knowledge remains outside the Spiking feedback payload and no online transmission path was added.
+- PR #189 remains open and unmerged at this checkpoint. Passing CI does not replace formal review; do not merge until required checks pass on the exact latest head and review is complete.
+
+### Next audit actions
+
+1. Continue the Keyboard Brain audit at the Thai segmentation and ordinary-chat `typoFix` call sites.
+2. Verify the Thai grapheme boundary rules against adversarial and realistic mixed-script inputs, including combining marks, punctuation, whitespace, and malformed sequences.
+3. Define the narrowest local-only Keyboard adapter contract without reading private MiM knowledge or conversation history.
+4. Add deterministic unit and browser tests before considering any normal-chat Registry routing.
