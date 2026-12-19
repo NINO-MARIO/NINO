@@ -61,8 +61,15 @@ var root=await loadTree(false),parts=key.split('/'),sha=root.sha;
 for(var i=0;i<parts.length;i++){
 var res=await api('GET','/git/trees/'+encodeURIComponent(sha));
 if(!res.ok)throw new Error(await errText(res));
-var node=await res.json(),entry=(node.tree||[]).filter(function(e){return e.path===parts[i]&&e.type==='tree';})[0];
-if(!entry)throw new Error('ไม่พบโฟลเดอร์ใน Git tree: '+prefix);
+var node=await res.json(),entry=(node.tree||[]).filter(function(e){return e.path===parts[i];})[0];
+if(!entry)throw new Error('ไม่พบ path ใน Git tree: '+prefix);
+if(entry.type==='blob'){
+if(i!==parts.length-1)throw new Error('path ไม่ใช่โฟลเดอร์: '+parts.slice(0,i+1).join('/'));
+S.tree.map[key]={sha:entry.sha,size:entry.size||0,mode:entry.mode||'100644'};
+S.scopes[key]={added:1,truncated:false,file:true};
+return S.scopes[key];
+}
+if(entry.type!=='tree')throw new Error('ชนิด path ไม่รองรับ: '+prefix);
 sha=entry.sha;
 }
 var res=await api('GET','/git/trees/'+encodeURIComponent(sha)+'?recursive=1');
