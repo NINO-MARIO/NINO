@@ -981,3 +981,34 @@ This is a supported description of the repository's documented packaging/import 
 The default release script's ZIP path does not run `tools/test-zip.sh --full`; therefore a record that only says `release.sh` completed must not be described as a full ZIP test. For future native provenance, the release pipeline should consume a native artifact produced by a pinned/reproducible native build job, verify its manifest/hash, and only then package it. Do not add a guessed native build to this script until the original JNI source and build recipe are recovered.
 
 No production code, JNI binary, or runtime behavior was changed. This checkpoint documents the existing packaging script and workflow contract only; no ZIP was generated and no build/test was run during this inspection.
+
+
+## 25. ZIP import gate executes archive-supplied code while privileged secrets are in scope
+
+**Audit date:** 2026-12-20
+
+A security review of the current `.github/workflows/unpack-zip.yml` found a trust-boundary issue in the ZIP import step.
+
+### Directly observed behavior
+
+- The workflow job grants `contents: write` and `actions: write`.
+- The step that unpacks and validates the owner-uploaded ZIP declares both `GH_TOKEN: ${{ github.token }}` and `SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}` in its environment.
+- After extracting and copying the ZIP contents into the checkout, the same step runs `bash tools/ci-gate.sh` from that extracted project tree.
+- That gate launches multiple Node.js and Python programs from the imported tree, including the imported `tools/check.js`, test files, and manifest scripts. Child processes inherit the step environment unless explicitly cleared.
+- Therefore, code supplied by the ZIP is executed while the repository write-capable Actions token is available as `GH_TOKEN`; when configured, the signing secret is also available as `SIGN_PASS`.
+
+This does not show that the current ZIP or any existing project script is malicious. It means the workflow currently relies on the ZIP being fully trusted before its code is executed. A tampered or untrusted archive could expose the step-scoped credentials. The job's declared write permissions make the token especially sensitive.
+
+### Recommended hardening
+
+1. Separate archive extraction and structural validation from privileged repository operations.
+2. Run every archive-supplied gate/test in a step or job with no signing secret and no write-capable token in its environment; preferably use a read-only token or no token at all.
+3. Do not merely unset secrets immediately before the gate while retaining a step-level secret environment as the only control. Prefer separate steps/jobs so credentials are never placed in the environment of a process that executes imported code.
+4. After validation succeeds, use trusted workflow code to perform the commit and dispatch actions. Keep the credentials scoped only to those trusted operations.
+5. Review the later APK build trust boundary separately: Gradle and project build scripts from the imported source also execute during a signed build, so signing credentials must be exposed only where required and the source must be treated as trusted owner-approved input.
+
+### Scope and status
+
+This checkpoint records a concrete workflow security finding and a mitigation plan. It does not assert compromise, and it does not change the existing workflow or disable ZIP import. The workflow is security-sensitive and its files are intentionally maintained through the repository's manual workflow-update process; changing that boundary should be reviewed and tested as a dedicated hardening change rather than mixed into the Multi-Brain runtime patch.
+
+No production code, workflow, secret, signing key, or native binary was changed during this audit.
