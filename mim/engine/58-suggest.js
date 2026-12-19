@@ -67,7 +67,7 @@
       // Punctuation/symbol-only trailing tokens are boundaries, not lexical
       // context. Never turn them into a next-word prompt.
       if (!last || !/[\\p{L}\\p{N}]/u.test(last)) return null;
-      const pred = m.nw.predict(last, 1) : [];
+      const pred = m.nw.predict(last, 1);
       if (pred.length) return { label: 'ต่อด้วย: ' + pred[0], action: { type: 'append', text: pred[0] + ' ' } };
       return null;
     }
