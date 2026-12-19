@@ -849,3 +849,5 @@
 - เพิ่ม Browser regression สำหรับ Native Vault migration 6 assertions: ตรวจ placeholder ใน Local Storage, Token อยู่ใน Vault, อ่าน Git tree ผ่าน native transport, ไม่มี raw token ใน options ของ JavaScript, Native transport เติม Authorization และ config ที่บันทึกไม่มีค่า Token. รอ CI ยืนยันผล.
 
 - เพิ่มการตรวจ `vaultHas('github_token')` ก่อนใช้ Token ที่ถูกแทนด้วย placeholder และยืนยันว่าบันทึกลง Vault สำเร็จก่อนลบค่าเดิมออกจาก Local Storage เพื่อป้องกัน config ค้างแต่ไม่มี credential ใน Vault.
+
+- CI ยืนยัน Android GitHub Token Native Vault migration บน PR head `ad397ce626468804a52216f2c023a76a3a5020e8`: House #498 success; Static Gate 1,160 checks, Web Unit Tests 158/0, Terminal Shell Safety 24/0 และ Terminal Agent Browser integration 60/0 (รวม 6 assertions สำหรับ Native Vault migration). Android Flux-Sim #160 success: APK/release-debug build ผ่าน, Emulator API 34 x86_64 ติดตั้ง/เปิด NINO, WebView โหลด, กลับ Home, screenshot และไม่พบ FATAL EXCEPTION. Browser test ใช้ native-vault mock; Android emulator smoke test ยืนยันแอปเปิดได้ แต่ไม่ได้กรอก/ใช้ GitHub Token จริงใน Emulator.
