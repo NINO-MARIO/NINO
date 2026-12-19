@@ -1,8 +1,13 @@
 package app.nino
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class BridgeRequestRegistryTest {
     @Test
@@ -56,5 +61,37 @@ class BridgeRequestRegistryTest {
         assertFalse(registry.reserve("", Any()))
         assertFalse(registry.reserve("x".repeat(129), Any()))
         assertFalse(registry.isActive(""))
+    }
+
+    @Test
+    fun concurrentDuplicateReservationHasExactlyOneWinner() {
+        val registry = BridgeRequestRegistry()
+        val owners = List(16) { Any() }
+        val ready = CountDownLatch(owners.size)
+        val start = CountDownLatch(1)
+        val winners = AtomicInteger(0)
+        val executor = Executors.newFixedThreadPool(owners.size)
+
+        try {
+            val futures = owners.map { owner ->
+                executor.submit {
+                    ready.countDown()
+                    check(start.await(5, TimeUnit.SECONDS))
+                    if (registry.reserve("same-page-id", owner)) winners.incrementAndGet()
+                }
+            }
+
+            assertTrue("workers did not become ready", ready.await(5, TimeUnit.SECONDS))
+            start.countDown()
+            futures.forEach { it.get(5, TimeUnit.SECONDS) }
+
+            assertEquals(1, winners.get())
+            assertTrue(registry.isActive("same-page-id"))
+            assertTrue(owners.any { registry.release("same-page-id", it) })
+            assertFalse(registry.isActive("same-page-id"))
+        } finally {
+            start.countDown()
+            executor.shutdownNow()
+        }
     }
 }
