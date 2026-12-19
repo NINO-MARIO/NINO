@@ -386,6 +386,7 @@ return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+total+' ไฟล์'+(tree.
 };
 T.gh_outline=async function(a){
 if(isRoot(a.path))return T.gh_tree({depth:1});
+await loadTree(false);
 var p=norm(a.path),stamp=JSON.stringify(cfg()),scope=stageStorageKey(),tree=S.tree,key=S.treeKey,t=await getText(p);
 if(stamp!==JSON.stringify(cfg())||scope!==stageStorageKey()||tree!==S.tree||key!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างสร้าง Outline — กรุณาลองใหม่');
 if(t===null)return fail('ไม่พบไฟล์ '+p);
@@ -766,6 +767,7 @@ if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==config
 return good('multi_read '+secs.length+'/5:\n'+out.join('\n---\n'));
 };
 T.gh_read_func=async function(a){
+await loadTree(false);
 var p=norm(a.path),fn=String(a.name||'').trim();
 if(!fn)return fail('name required');
 var configStamp=JSON.stringify(cfg()),stageScope=stageStorageKey(),tree=S.tree,treeKey=S.treeKey,txt=await getText(p);
