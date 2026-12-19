@@ -239,7 +239,7 @@ function htmlErr(t){var re=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,m,k=0;while
 function iifeRest(t){var m=/^\s*(?:(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)\s*)*(?:['"]use strict['"];?\s*)?(\(\s*function\b)/.exec(t);if(!m)return null;var open=t.indexOf('(',m.index+m[0].length-m[1].length),close=scan(t,open,'(',')');if(close<0)return-1;return t.slice(close+1).replace(/^\s*(\(\s*\))?\s*;?/,'').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'').trim().length;}
 function dupNames(t){var re=declRe(''),m,c={},d=0;while((m=re.exec(t))){var n=m[2]||m[3]||m[4];c[n]=(c[n]||0)+1;if(c[n]===2)d++;}return d;}
 function integrity(p,oldT,newT){if(!/\.(js|mjs)$/.test(p))return null;var a=iifeRest(oldT||''),b=iifeRest(newT);if(b===-1&&a!==-1)return'IIFE ปิดไม่ครบ';if(b>0&&!(a>0))return'มีโค้ด '+b+' ตัวอักษรอยู่นอก IIFE — ต้องแทรกก่อนบรรทัดปิด })(); เท่านั้น';if(dupNames(newT)>dupNames(oldT||''))return'ประกาศชื่อ function/const ซ้ำเพิ่ม — ใช้ op block แทนที่ของเดิม ห้ามตั้งชื่อใหม่ซ้ำ';return null;}
-function askUser(msg){try{return H.userConfirm?!!H.userConfirm(msg):(typeof confirm==='function'?confirm(msg):true);}catch(e){return false;}}
+function askUser(msg){try{return H.userConfirm?!!H.userConfirm(msg):(typeof confirm==='function'?confirm(msg):false);}catch(e){return false;}}
 function check(p,t){
 var ext=extOf(p);
 if(ext==='json'){try{JSON.parse(t);}catch(e){return e.message;}return null;}
