@@ -61,22 +61,28 @@ jobs:
           cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
       - name: ทดสอบ Native Vault host policy
         run: gradle -p android testSimUnitTest --stacktrace --console=plain
-      - name: สร้าง APK ของ sim
-        run: gradle -p android assembleSim --stacktrace --console=plain
+      - name: สร้าง APK ของ sim และ debug สำหรับติดตั้งจริง
+        run: |
+          gradle -p android assembleSim assembleDebug --stacktrace --console=plain
       - name: ตรวจว่า release ยังสร้างได้และ path เดิม (ไม่ลงนามบน PR)
         run: |
           gradle -p android assembleRelease --stacktrace --console=plain
           find android/app/build/outputs/apk/release -name '*.apk' | grep -q . || { echo "::error::ไม่พบ APK ของ release"; exit 1; }
           find android/app/build/outputs/apk/release -name '*.apk' -print
-      - name: เก็บไฟล์ APK จำลองและ release-debug
+      - name: เก็บ APK ที่ลงนาม debug จริงและตรวจลายเซ็น
         run: |
+          set -euo pipefail
           mkdir -p apk-artifacts
           SIM_APK=$(find android/app/build/outputs/apk/sim -name '*.apk' | head -n 1)
-          RELEASE_APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
-          test -n "$SIM_APK"
-          test -n "$RELEASE_APK"
+          DEBUG_APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -n 1)
+          test -s "$SIM_APK" || { echo "::error::ไม่พบ NINO-sim APK"; exit 1; }
+          test -s "$DEBUG_APK" || { echo "::error::ไม่พบ NINO-debug APK"; exit 1; }
+          AS=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$AS" || { echo "::error::ไม่พบ apksigner สำหรับตรวจลายเซ็น"; exit 1; }
+          "$AS" verify --verbose "$SIM_APK"
+          "$AS" verify --verbose "$DEBUG_APK"
           cp "$SIM_APK" apk-artifacts/NINO-sim.apk
-          cp "$RELEASE_APK" apk-artifacts/NINO-debug.apk
+          cp "$DEBUG_APK" apk-artifacts/NINO-debug.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: NINO-built-apks
