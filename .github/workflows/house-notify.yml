@@ -83,6 +83,12 @@ jobs:
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
       - name: Install Chromium
         run: playwright install --with-deps chromium
+      - name: Diagnose generated CODEMAP drift
+        run: |
+          node tools/gen-codemap.js > "$RUNNER_TEMP/CODEMAP.generated.md"
+          if ! cmp -s house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md"; then
+            diff -u house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md" || true
+          fi
       - name: Static gate
         run: node tools/check.js
       - name: Web unit tests
