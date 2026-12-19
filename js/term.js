@@ -304,8 +304,11 @@
       var g = /^\s*GH:\s*(gh_[a-z_]+)\s+(\{.*\})\s*$/.exec(l);
       if (g) {
         if (gh.length >= 3) { keep.push('(เกิน 3 คำสั่ง GitHub ต่อรอบ)'); return; }
-        try { gh.push({ name: g[1], args: JSON.parse(g[2]) }); }
-        catch (e) { keep.push('(คำสั่ง GitHub มี JSON ไม่ถูกต้อง)'); }
+        try {
+          var args = JSON.parse(g[2]);
+          if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('args must be an object');
+          gh.push({ name: g[1], args: args });
+        } catch (e) { keep.push('(คำสั่ง GitHub มี JSON object ไม่ถูกต้อง)'); }
         return;
       }
       keep.push(l);
@@ -481,6 +484,7 @@
       if (typeof G !== 'function') { view.note('ยังไม่พร้อมโมเดล: ตั้งค่า API key ในแอปก่อน'); return; }
       var GH = window.ninoGH;
       var ghReady = !!(GH && GH.configured && GH.configured() && GH.run);
+      if (ghReady && GH.resetTurn) GH.resetTurn();
       var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
       var sys = AGENT_SYS + (ghReady
         ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อจำเป็นให้ส่งคำสั่งเดี่ยวในรูปแบบ GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
@@ -501,12 +505,15 @@
           var called = false;
           for (var k = 0; k < p.gh.length; k++) {
             var call = p.gh[k];
-            if (!ghReadOnly[call.name]) { println('ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name); continue; }
+            if (!Object.prototype.hasOwnProperty.call(ghReadOnly, call.name)) { println('ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name); continue; }
             view.note('กำลังอ่าน Repository: ' + call.name);
-            var result = await GH.run(call.name, call.args);
+            var result;
+            try { result = await GH.run(call.name, call.args); }
+            catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
             var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
             println(report);
             agentHist.push({ role: 'user', text: '[ผลเครื่องมือ ' + call.name + ']\n' + report });
+            if (agentHist.length > AGENT_MAX_TURNS) agentHist.splice(0, agentHist.length - AGENT_MAX_TURNS);
             called = true;
           }
           if (called) continue;
