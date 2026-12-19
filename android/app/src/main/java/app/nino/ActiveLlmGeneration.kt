@@ -12,10 +12,20 @@ internal class ActiveLlmGeneration {
     private var activeRequestId: String? = null
     private var activeCancelRequested = false
 
+    /**
+     * Resets native per-generation cancellation state before publishing the new owner.
+     * The reset runs under the same monitor as cancel(), so cancellation cannot land
+     * between reset and ownership publication and then be erased by native reset.
+     */
     @Synchronized
-    fun begin(requestId: String, cancelled: AtomicBoolean): Boolean {
+    fun begin(
+        requestId: String,
+        cancelled: AtomicBoolean,
+        resetNative: () -> Unit = {}
+    ): Boolean {
         require(requestId.isNotBlank()) { "requestId must not be blank" }
         if (cancelled.get() || activeRequestId != null) return false
+        resetNative()
         activeRequestId = requestId
         activeCancelRequested = false
         return true
