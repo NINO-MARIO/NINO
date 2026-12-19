@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T23:50:15.200Z",
+  "generatedAt": "2026-12-19T08:45:23.429Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,66 +8,54 @@
   },
   "alerts": [
     {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: NINO Android APK",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50409325728"
-    },
-    {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา fix/ci-mirror-pins ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
-    },
-    {
-      "id": "handoff-stale",
       "sev": "low",
-      "title": "HANDOFF.md เก่ากว่า commit ล่าสุด 5 วัน",
-      "detail": "อัปเดต HANDOFF.md ก่อนปิดงาน"
+      "title": "สาขา fix/vault-durable-integrity มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "fix/ci-mirror-pins",
+    "branch": "fix/vault-durable-integrity",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "ac74d91",
-      "fullSha": "ac74d9172dd17efedc5447508705d0a27c46e5cd",
-      "date": "2026-12-18T23:24:52+00:00",
-      "subject": "ci: pin action ที่เหลือทั้งหมดใน workflow ที่ไม่ได้ล็อก ด้วย full commit SHA (#165)"
+      "sha": "88ba24d",
+      "fullSha": "88ba24d87eab06fe23c4ca91aba56be3b746e3f5",
+      "date": "2026-12-19T14:48:52+07:00",
+      "subject": "Update CODEMAP for Vault durability changes"
     },
     "recent": [
       {
-        "sha": "ac74d91",
-        "date": "2026-12-18T23:24:52+00:00",
-        "subject": "ci: pin action ที่เหลือทั้งหมดใน workflow ที่ไม่ได้ล็อก ด้วย full commit SHA (#165)"
+        "sha": "88ba24d",
+        "date": "2026-12-19T14:48:52+07:00",
+        "subject": "Update CODEMAP for Vault durability changes"
       },
       {
-        "sha": "d95d788",
-        "date": "2026-12-18T23:19:51+00:00",
-        "subject": "feat(inspector): ตัวตรวจเส้นทางของ System Inspector (ขั้นที่ 1) (#162)"
+        "sha": "790b59c",
+        "date": "2026-12-19T14:47:45+07:00",
+        "subject": "Serialize durable vault deletion"
       },
       {
-        "sha": "e931b4e",
-        "date": "2026-12-18T15:42:12+00:00",
-        "subject": "chore(house): refresh house state after squash of #158 (#159)"
+        "sha": "5118fee",
+        "date": "2026-12-19T14:47:31+07:00",
+        "subject": "Make vault writes durable and verify decryptability"
       },
       {
-        "sha": "c41d893",
-        "date": "2026-12-18T15:32:14+00:00",
-        "subject": "Agents บนหน้าโฮมและ workflow จำลอง Android (#158)"
+        "sha": "333e2bd",
+        "date": "2026-12-19T11:46:44+07:00",
+        "subject": "feat(terminal): inspect NINO repository via GitHub Agent"
       },
       {
-        "sha": "f38c00d",
-        "date": "2026-12-18T08:20:03+00:00",
-        "subject": "test(ci): แก้ชุดทดสอบ 6 ตัวที่ล้มบน main (#156)"
+        "sha": "27f4344",
+        "date": "2026-12-19T00:12:46+00:00",
+        "subject": "fix(ci): ซ่อมสำเนา android/ci ให้ตรงกับ workflow ที่ปักหมุด, สร้าง house state ใหม่, ปลดล็อกไฟล์ป้องกันตามคำสั่งเจ้าของ (#167)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 162,
-      "mergedPrs": 157
+      "branchOnRemote": true,
+      "pullRefs": 175,
+      "mergedPrs": 158
     }
   },
   "gh": {
@@ -78,65 +66,54 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 160,
-        "title": "docs(github-ops): make work resumable across sessions",
-        "createdAt": "2026-12-18T18:11:05Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/160",
+        "number": 179,
+        "title": "fix(github): askUser fail closed เมื่อไม่มีการยืนยัน",
+        "createdAt": "2026-12-19T08:39:58Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/179",
         "draft": false
       },
       {
-        "number": 157,
-        "title": "Trial/bot runner",
-        "createdAt": "2026-12-18T09:11:00Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/157",
+        "number": 178,
+        "title": "Make Native Vault writes durable and verify stored credentials",
+        "createdAt": "2026-12-19T07:47:50Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/178",
         "draft": false
+      },
+      {
+        "number": 177,
+        "title": "security: bound GitHub grep regex complexity (rebased)",
+        "createdAt": "2026-12-19T07:35:19Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/177",
+        "draft": true
       }
     ],
     "mainRuns": [
-      {
-        "name": "NINO Android APK",
-        "event": "workflow_dispatch",
-        "conclusion": "failure",
-        "status": "completed",
-        "headSha": "ac74d91",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50411971153",
-        "createdAt": "2026-12-18T23:39:21Z"
-      },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ac74d91",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50410034378",
-        "createdAt": "2026-12-18T23:24:56Z"
+        "headSha": "1317249",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50466085037",
+        "createdAt": "2026-12-19T08:36:06Z"
       },
       {
-        "name": "NDS core (wasm)",
+        "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ac74d91",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50410034322",
-        "createdAt": "2026-12-18T23:24:56Z"
-      },
-      {
-        "name": "NDS room tests",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "ac74d91",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50410034327",
-        "createdAt": "2026-12-18T23:24:56Z"
+        "headSha": "1317249",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50466085032",
+        "createdAt": "2026-12-19T08:36:06Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "d95d788",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50409325817",
-        "createdAt": "2026-12-18T23:19:54Z"
+        "headSha": "776ca9b",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50466051367",
+        "createdAt": "2026-12-19T08:35:44Z"
       }
     ]
   },
@@ -145,9 +122,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 323522,
+    "tokens": 338227,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-18T23:50:09.098Z",
+    "at": "2026-12-19T08:45:22.332Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
