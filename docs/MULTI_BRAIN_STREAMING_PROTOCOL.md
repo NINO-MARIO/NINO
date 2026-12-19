@@ -314,3 +314,11 @@ The Android workflow now has a pull_request trigger for main/master-targeted PRs
 Push and manual release behavior remains on its existing paths. The APK build path also retains the Android unit-test step before packaging. This gives PR #189 a direct CI route for the Kotlin cancellation tests without granting write access to the PR test jobs or publishing release artifacts.
 
 The workflow change itself still needs a GitHub Actions run on the updated PR head before it can be considered validated. No CI result is inferred from the YAML being present.
+
+## 17. Local focused checks (not a substitute for CI)
+
+A local Kotlin compiler was available in the editing environment. I compiled the ActiveLlmGeneration implementation with a small standalone harness and exercised non-owner cancellation, queued cancellation, active cancellation, duplicate cancellation, stale-ID isolation, and 1,000 concurrent begin/cancel races. The harness passed.
+
+A separate Node VM harness exercised the page-nonce ID construction and verified that two page lifetimes produce different request IDs and that cancel targets the originating request. That focused harness passed.
+
+These are focused checks of the pure gate and ID-generation logic only. They are not the Android Gradle/JUnit task, do not compile NativeBridge/NinoLlm against the Android SDK, do not execute the complete tools/test/web.test.js suite, and do not exercise libadtra_inference.so. CI and emulator/device validation remain required.
