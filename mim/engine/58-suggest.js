@@ -34,7 +34,9 @@
   }
 
   function available() {
-    return charModels().length > 0;
+    // Keyboard assistance is usable when either a character model or the local
+    // lexicon/speller/next-word fallback can run. Keep this aligned with decide().
+    return charModels().length > 0 || !!assist();
   }
 
   // ต่อข้อความด้วยโมเดลตัวแรกที่มั่นใจพอ ไม่คืนค่าถ้าไม่มีโมเดลใดมั่นใจ
