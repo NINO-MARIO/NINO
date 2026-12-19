@@ -141,7 +141,7 @@ class NativeBridge(
     private val pool = Executors.newCachedThreadPool()
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
-    private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
+    private val cancels = BridgeCancellationRegistry()
 
     @Volatile
     private var termGranted = false
@@ -166,6 +166,10 @@ class NativeBridge(
             o.put("id", id)
             val s = o.toString()
             ui.post { try { replyProxy.postMessage(s) } catch (_: Exception) {} }
+        }
+        if (!BridgeCancellationRegistry.isValidRequestId(id)) {
+            send(JSONObject().put("error", "รหัสคำขอไม่ถูกต้อง").put("code", "bad-request-id"))
+            return
         }
         try {
             dispatch(m.optString("op"), m, id, send)
@@ -197,8 +201,10 @@ class NativeBridge(
             "http" -> pool.execute { http(m, id, send) }
             "cancel" -> {
                 val t = m.optString("target")
-                jobs.remove(t)?.disconnect()
-                cancels[t]?.let { llm.cancelGeneration(t, it) }
+                if (BridgeCancellationRegistry.isValidRequestId(t)) {
+                    jobs.remove(t)?.disconnect()
+                    cancels.get(t)?.let { llm.cancelGeneration(t, it) }
+                }
                 send(done())
             }
 
@@ -237,7 +243,7 @@ class NativeBridge(
             "ota.remote" -> async(send, op) { JSONObject().put("releases", jv(core(m).remote())) }
             "ota.install" -> {
                 val flag = AtomicBoolean(false)
-                cancels[id] = flag
+                if (!cancels.register(id, flag)) { send(JSONObject().put("error", "duplicate request id").put("code", "duplicate-request-id")); return }
                 async(send, op) {
                     try {
                         val meta = core(m).install(
@@ -256,7 +262,7 @@ class NativeBridge(
                         }
                         JSONObject().put("meta", metaJson(meta)).put("state", stateJson())
                     } finally {
-                        cancels.remove(id)
+                        cancels.remove(id, flag)
                     }
                 }
             }
@@ -376,7 +382,7 @@ class NativeBridge(
             }
             "apk.install" -> {
                 val flag = AtomicBoolean(false)
-                cancels[id] = flag
+                if (!cancels.register(id, flag)) { send(JSONObject().put("error", "duplicate request id").put("code", "duplicate-request-id")); return }
                 async(send, op) {
                     try {
                         if (!ctx.packageManager.canRequestPackageInstalls()) {
@@ -402,7 +408,7 @@ class NativeBridge(
                         apk.install(file)
                         JSONObject().put("state", "awaiting_user").put("versionCode", code)
                     } finally {
-                        cancels.remove(id)
+                        cancels.remove(id, flag)
                     }
                 }
             }
@@ -448,9 +454,9 @@ class NativeBridge(
             }
             "term.exec" -> {
                 val flag = AtomicBoolean(false)
-                cancels[id] = flag
+                if (!cancels.register(id, flag)) { send(JSONObject().put("error", "duplicate request id").put("code", "duplicate-request-id")); return }
                 async(send, op) {
-                    try { termExec(m, flag) } finally { cancels.remove(id) }
+                    try { termExec(m, flag) } finally { cancels.remove(id, flag) }
                 }
             }
 
@@ -503,12 +509,12 @@ class NativeBridge(
     /** An LLM op runs on the pool with its own cancel flag, registered under the request id so "cancel" reaches it. */
     private fun llmOp(send: (JSONObject) -> Unit, id: String, tag: String, block: (AtomicBoolean) -> JSONObject) {
         val flag = AtomicBoolean(false)
-        cancels[id] = flag
+        if (!cancels.register(id, flag)) { send(JSONObject().put("error", "duplicate request id").put("code", "duplicate-request-id")); return }
         async(send, tag) {
             try {
                 block(flag)
             } finally {
-                cancels.remove(id)
+                cancels.remove(id, flag)
             }
         }
     }
