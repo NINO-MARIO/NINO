@@ -323,7 +323,7 @@ class MainActivity : Activity(), BridgeHost {
                     finish()
                     return true
                 }
-                if (u.toString().startsWith(ORIGIN)) return false
+                if (u.scheme.equals("https", ignoreCase = true) && u.host.equals("appassets.androidplatform.net", ignoreCase = true) && (u.port == -1 || u.port == 443) && u.userInfo == null) return false
                 if (u.scheme == "https") {
                     try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: ActivityNotFoundException) {}
                 }
