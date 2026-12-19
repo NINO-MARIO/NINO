@@ -34,23 +34,32 @@ const VAULT_FIELDS = [
     { field: 'ninearmApiKey', vault: 'ninearm_key', min: 8 },
 ];
 function setCfg(c) {
+    const next = Object.assign({}, c);
     const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
+    const previous = getCfg();
+    const writes = [];
     if (lvl >= 8) {
-        c = Object.assign({}, c);
         for (const f of VAULT_FIELDS) {
             if (lvl < f.min)
                 continue;
-            const v = c[f.field];
+            const v = next[f.field];
             if (v && v !== KEY_PH) {
-                window.ninoNative.vaultSet(f.vault, v).catch(() => {});
-                c[f.field] = KEY_PH;
+                writes.push(() => window.ninoNative.vaultSet(f.vault, v));
+                next[f.field] = KEY_PH;
             }
-            else if (v === '') {
-                window.ninoNative.vaultDel(f.vault).catch(() => {});
+            else if (v === '' && previous[f.field] === KEY_PH) {
+                writes.push(() => window.ninoNative.vaultDel(f.vault));
             }
         }
     }
-    localStorage.setItem(CFG_KEY, JSON.stringify(c));
+    const persist = () => {
+        localStorage.setItem(CFG_KEY, JSON.stringify(next));
+        return next;
+    };
+    if (!writes.length)
+        return persist();
+    // Do not replace a real key with its placeholder until every required vault operation succeeds.
+    return writes.reduce((p, write) => p.then(write), Promise.resolve()).then(persist);
 }
 // ส่งคำขอที่ต้องใช้รหัส: ถ้ารหัสอยู่ในตู้ (PH) เนทีฟใส่รหัสเองตาม how, ถ้าไม่ใช่ก็ส่งตามเดิม
 // how: { vault, bearer: true } | { vault, header: 'x-...' } | { vault, query: 'key' }
@@ -104,7 +113,15 @@ function geminiFetch(url, opts, key) {
     return fetch(url, geminiOpts(k, opts));
 }
 // เมื่อเปิดแอปแล้วรู้ว่ารองรับตู้นิรภัย ย้ายคีย์เดิมที่ค้างใน localStorage เข้าตู้
-window.addEventListener('ninoKeyVault', () => { try { const c = getCfg(); if (VAULT_FIELDS.some(f => c[f.field] && c[f.field] !== KEY_PH)) setCfg(c); } catch (e) {} });
+window.addEventListener('ninoKeyVault', () => {
+    try {
+        const c = getCfg();
+        if (VAULT_FIELDS.some(f => c[f.field] && c[f.field] !== KEY_PH))
+            Promise.resolve(setCfg(c)).catch(e => window.dispatchEvent(new CustomEvent('ninoVaultError', { detail: String(e && e.message || e) })));
+    } catch (e) {
+        window.dispatchEvent(new CustomEvent('ninoVaultError', { detail: String(e && e.message || e) }));
+    }
+});
 
 
 function isCompat(p) {
