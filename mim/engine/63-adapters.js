@@ -20,7 +20,7 @@
       },
       run: function (request) {
         const raw = String(request.input.text || '');
-        const normalized = NINO.Text.normalize(raw).replace(/\\s+/g, '');
+        const normalized = NINO.Text.normalize(raw).replace(/\s+/g, '');
         const answer = NINO.Primary.answer(normalized);
         if (!answer) return { status: 'abstain', value: null, confidence: null };
         return {
