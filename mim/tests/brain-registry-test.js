@@ -137,10 +137,11 @@ function request(overrides) {
   });
 
   await check('cancellation token stops the request result', async () => {
+    let calls = 0;
     R.register(descriptor({
       id: 'test.cancel',
       capabilities: ['test.cancel'],
-      run: () => new Promise(() => {})
+      run: () => { calls++; return new Promise(() => {}); }
     }));
     const token = R.createCancelToken();
     const pending = R.invoke('test.cancel', request({ task: 'test.cancel' }), { cancelToken: token });
@@ -148,6 +149,8 @@ function request(overrides) {
     const result = await pending;
     assert.strictEqual(result.status, 'cancelled');
     assert.strictEqual(result.errorCode, 'CANCELLED');
+    await Promise.resolve();
+    assert.strictEqual(calls, 0, 'pre-cancelled request must not invoke the brain');
   });
 
   await check('deadline produces TIMEOUT and cancels the cooperative token', async () => {
