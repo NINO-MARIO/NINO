@@ -279,3 +279,17 @@ The change only adds test invocations; it does not modify runtime app code or us
 2. Add browser feedback UI coverage to an existing browser-capable job only after confirming its Playwright/Chromium setup and offline routing.
 3. Build integration coverage for ChatNode + Brain Policy and ChatNode + Spiking; isolated unit tests do not prove those cross-module paths.
 4. Keep Brain Router design behind these verified contracts; do not change live routing yet.
+
+
+## Checkpoint 6 — CI trigger correction and PR-level test wiring
+
+The first attempt to add specialist tests to android.yml was not sufficient for PR validation: inspection of that workflow showed it is configured for push to main/master and manual dispatch, not pull_request. Its path-ignore rules also exclude workflow-file-only pushes. That change has been reverted so the Android build workflow remains scoped to its original purpose.
+
+The tests are now wired into the existing `house-notify.yml`, which already runs on pull_request opened/synchronize/reopened:
+
+- The standard Node job runs the seven offline specialist suites: Brain Policy, FeedbackLog, Feedback, FlyBrain stats, Thai Primary, Skills, and Spiking.
+- The Playwright/Chromium browser job runs `mim/tests/feedback-ui-test.js` after installing the browser runtime.
+- The browser harness routes all external URLs to abort, so the feedback UI test is intended to remain local/offline.
+- No app runtime source code or personal MiM data was changed.
+
+**Acceptance status:** The workflow edits are committed to the PR branch. They are not yet proven passing until the House Notify run for the exact latest head completes. A pending or failed House Notify job must not be described as a passed test suite.
