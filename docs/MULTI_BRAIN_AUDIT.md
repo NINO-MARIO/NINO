@@ -654,3 +654,44 @@ The interface now uses a per-observation identity:
 2. Add popup tests proving punctuation-only tokens are never presented as a suggested “next word”, and that the UI uses bigram-only behavior intentionally when no pair exists.
 3. Keep the private vocabulary boundary explicit. If personal vocabulary is ever added, make its source and opt-in local-only, and test that no private entries enter bundled training or online requests.
 4. Keep ordinary chat typo correction and popup suggestions separate until parity tests demonstrate that a shared Keyboard Brain contract preserves both behaviors.
+
+
+## Checkpoint 17 — Thai segmentation hardening and exact-head CI completion
+
+**Date:** 2026-12-19  
+**PR head tested:** `6662591fba8cc7d7f7a205301bf99ed70aac9bfc`
+
+### Thai cluster-boundary changes
+
+- `mim/engine/35-lexicon.js` now groups Thai preposed vowels (`เ แ โ ใ ไ`) with the following consonant and its marks.
+- The same cluster expression keeps postposed dependent Thai vowels, including sara am (`ำ`), attached to their base consonant, along with combining marks.
+- Dictionary candidates remain valid only when they end at a recognized cluster boundary. This prevents dictionary entries from splitting an orthographic unit into a consonant and a detached vowel/mark.
+- The scanner preserves the original text across the tested mixed-script cases. This is a targeted orthographic boundary rule, not a complete Thai syllable/word segmentation solution.
+
+### Regression coverage added
+
+- `mim/tests/lexicon-segmentation-test.js` now covers leading-vowel clusters (`เก่ง`), sara am (`กำ`), postposed dependent vowels (`ภาษาไทย`), stacked marks (`ก่้`), punctuation adjacency, and Thai/Latin/digit mixtures.
+- An adversarial lexicon containing tempting partial entries verifies that dictionary scoring cannot split the tested leading-vowel or sara-am clusters.
+- Tests assert exact cluster endpoints, preservation of all input code units, non-empty tokens, and no detached leading combining-mark token.
+- `mim/engine/58-suggest.js` rejects a trailing token that contains no Unicode letter or number before asking the bigram model for a next-word proposal.
+- `mim/tests/suggest-engine-test.js` checks punctuation and symbol endings (comma, exclamation mark, ellipsis, and emoji) do not produce a next-word suggestion.
+- During development, one intermediate test run exposed an over-escaped Unicode property expression in an assertion. The assertion was corrected to use the actual Unicode property escape before the final exact-head CI run; the corrected test is present in the passing head.
+
+### Exact-head CI results
+
+All configured jobs completed successfully for the exact PR head above:
+
+- House run `50506547832`, job `155841367872`: **success**.
+- Browser integration run `50506547832`, job `155841367769`: **success**, including Static Gate, Web Unit Tests, MiM feedback UI, provider/vault browser tests, Terminal Agent shell safety, and GitHub read-only integration.
+- Android Sim run `50506547835`, job `155841309384`: **success**. Native Vault host-policy test, APK assembly, Release path check, artifact upload, Android Emulator API 34 / x86_64 execution, and result/screenshot collection all completed successfully.
+
+These results establish the configured automated test and emulator smoke-test paths on this commit. They do not establish complete Thai language accuracy, physical-device compatibility, all-brain integration, or a performance benchmark.
+
+### Review and remaining boundaries
+
+- PR #189 remains open and unmerged. The latest review query returned no submitted reviews.
+- Keyboard popup suggestions and ordinary chat typo correction remain separate paths. No normal-chat Brain Registry routing was introduced.
+- The next-word popup still uses the bigram-only `predict()` path; do not imply that its separate unigram fallback is used by the popup.
+- Personal MiM knowledge and private conversation history remain outside the keyboard lexicon and training inputs. No online provider or silent network fallback was added.
+- Continue with realistic Thai segmentation and suggestion edge cases, including malformed sequences and whitespace/punctuation transitions. Consider a Keyboard Registry adapter only after defining a narrow local-only contract and adding parity tests for both the ordinary chat correction path and popup behavior.
+- Do not merge until required checks pass on the exact latest PR head and formal review is complete.
