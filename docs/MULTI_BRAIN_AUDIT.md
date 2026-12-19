@@ -293,3 +293,32 @@ The tests are now wired into the existing `house-notify.yml`, which already runs
 - No app runtime source code or personal MiM data was changed.
 
 **Acceptance status:** The workflow edits are committed to the PR branch. They are not yet proven passing until the House Notify run for the exact latest head completes. A pending or failed House Notify job must not be described as a passed test suite.
+
+
+## Checkpoint 7 — specialist CI pass; static-gate metadata repair
+
+**Date:** 2026-12-19  
+**PR head tested:** `5d3493c1cba0e4063d2b8f0b7ebea31bff1c1658`
+
+### Verified CI results
+
+- The `house` job completed successfully.
+- Its `MiM specialist unit and integration tests (offline)` step completed successfully. All seven invoked suites passed: Brain Policy, FeedbackLog, Feedback, FlyBrain stats, Thai Primary, Skills, and Spiking.
+- The browser job installed Playwright and Chromium successfully, but stopped at `node tools/check.js` before reaching the Web unit or MiM feedback UI tests.
+- The static-gate failure was specific and actionable: `docs/MULTI_BRAIN_ARCHITECTURE.md` and `docs/MULTI_BRAIN_AUDIT.md` lacked entries in `tools/file-roles.json`. The gate reported one problem across 1,163 checks.
+- No specialist test was skipped or weakened. Browser feedback coverage remains pending because the static gate correctly blocks later browser steps.
+
+### Repair committed
+
+Added concise file-role entries for both architecture/audit documents in `tools/file-roles.json`. This is metadata/documentation registration only; no runtime behavior or MiM personal data changed.
+
+### Next acceptance gate
+
+Wait for the new CI run on the exact latest PR head. Confirm:
+1. Static Gate passes.
+2. Web unit tests pass.
+3. MiM feedback UI browser integration passes.
+4. Existing provider, vault, terminal, and GitHub read-only browser checks still pass.
+5. Specialist test job remains green on the same exact head.
+
+Do not merge while any required job is pending or failing. This checkpoint does not claim the browser integration has passed.
