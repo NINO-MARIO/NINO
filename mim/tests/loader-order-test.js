@@ -33,7 +33,8 @@ const at = file => {
 };
 const before = (a, b) => assert.ok(at(a) < at(b), a + ' must load before ' + b);
 
-before('mim/engine/00-core.js', 'mim/engine/10-text.js');
+before('mim/engine/00-core.js', 'mim/engine/02-brain-registry.js');
+before('mim/engine/02-brain-registry.js', 'mim/engine/10-text.js');
 before('mim/engine/10-text.js', 'mim/engine/20-store.js');
 before('mim/engine/20-store.js', 'mim/engine/30-retrieval.js');
 before('mim/engine/30-retrieval.js', 'mim/engine/37-thinker.js');
