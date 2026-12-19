@@ -410,10 +410,12 @@ S.turn.read+=txt.length;
 return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+treeNote+hitNote+']\n'+(txt||'(ไม่พบ)'));
 };
 T.gh_edit=async function(a){
-var p=norm(a.path),ops=a.ops;
+var p=norm(a.path),ops=a.ops,scope=stageStorageKey(),startRev=rev(p);
 if(!Array.isArray(ops)||!ops.length)return fail('ops ว่าง');
 if(ops.length>40)return fail('ops เกิน 40 รายการ แยกเป็นหลายคำสั่ง');
 var cur=await getText(p);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมแก้ไฟล์ — กรุณาอ่านใหม่');
+if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างอ่าน — กรุณาอ่านใหม่แล้วลองอีกครั้ง');
 if(cur===null)return fail('ไม่พบไฟล์ '+p+' (ไฟล์ใหม่ใช้ gh_create)');
 if(a.rev!=null&&+a.rev!==rev(p))return fail('rev ไม่ตรง (ปัจจุบัน rev='+rev(p)+') — gh_read ช่วงที่เกี่ยวข้องใหม่');
 var r=build(cur,ops,extOf(p),!!a.raw);
@@ -431,10 +433,12 @@ var dl=r.text.length-cur.length;
 return good('OK '+p+' rev='+rev(p)+' Δ'+(dl>=0?'+':'')+dl+' chars '+A.length+'→'+B.length+' บรรทัด (stage แล้ว ยังไม่ commit)'+(r.tidy?' tidy-'+r.tidy+' บรรทัด':'')+'\n'+windowTxt(B,s,e));
 };
 T.gh_create=async function(a){
-var p=norm(a.path),c=String(a.content==null?'':a.content);
+var p=norm(a.path),c=String(a.content==null?'':a.content),scope=stageStorageKey(),startRev=rev(p);
 if(!c)return fail('content ว่าง');
 if(c.length>LIM.createMax)return fail('content ใหญ่เกิน '+LIM.createMax+' chars แยกสร้างเป็นหลายไฟล์/ใช้ gh_edit append');
 var ex=await getText(p);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมสร้างไฟล์ — กรุณาลองใหม่');
+if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างตรวจ — กรุณาอ่านใหม่แล้วลองอีกครั้ง');
 if(ex!==null){
 if(!a.overwrite)return fail('ไฟล์มีอยู่แล้ว — ใช้ gh_edit');
 if(ex.length>2000&&!a.force)return fail('ห้ามเขียนทับทั้งไฟล์ใหญ่ — ใช้ gh_edit เฉพาะจุด');
@@ -448,7 +452,9 @@ put(p,t,ex,e0?e0.sha:null,false);
 return good('OK '+(ex===null?'สร้าง ':'เขียนทับ ')+p+' '+t.split('\n').length+' บรรทัด '+t.length+' chars rev='+rev(p)+' (stage แล้ว)');
 };
 T.gh_delete=async function(a){
-var p=norm(a.path),ex=await getText(p);
+var p=norm(a.path),scope=stageStorageKey(),startRev=rev(p),ex=await getText(p);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมลบไฟล์ — กรุณาลองใหม่');
+if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างอ่าน — กรุณาอ่านใหม่แล้วลองอีกครั้ง');
 if(ex===null)return fail('ไม่พบไฟล์ '+p);
 var s=S.staged[p];
 if(s&&s.baseSha==null){delete S.staged[p];try{save();}catch(e){S.staged[p]=s;throw e;}return good('ยกเลิกไฟล์ใหม่ที่ stage ไว้ '+p);}
@@ -457,13 +463,21 @@ put(p,'',ex,e0?e0.sha:null,crlfOf(p),true);
 return good('OK ลบ '+p+' (stage แล้ว)');
 };
 T.gh_move=async function(a){
-var f=norm(a.from),t=norm(a.to),src=await getText(f);
+var f=norm(a.from),t=norm(a.to),scope=stageStorageKey(),fromRev=rev(f),toRev=rev(t),src=await getText(f);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมย้ายไฟล์ — กรุณาลองใหม่');
+if(rev(f)!==fromRev||rev(t)!==toRev)return fail('ไฟล์ต้นทางหรือปลายทางถูก Stage เปลี่ยนระหว่างเตรียมย้าย — กรุณาอ่านใหม่');
+if(f===t)return fail('ต้นทางและปลายทางเป็นไฟล์เดียวกัน');
 if(src===null)return fail('ไม่พบไฟล์ '+f);
-if(await getText(t)!==null)return fail('ปลายทางมีอยู่แล้ว '+t);
-var cr=crlfOf(f),r=await T.gh_delete({path:f});
-if(!r.ok)return r;
-put(t,src,null,null,cr);
-return good('OK ย้าย '+f+' → '+t+' (stage แล้ว)');
+var dst=await getText(t);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างตรวจปลายทาง — กรุณาลองใหม่');
+if(rev(f)!==fromRev||rev(t)!==toRev)return fail('ไฟล์ต้นทางหรือปลายทางถูก Stage เปลี่ยนระหว่างตรวจ — กรุณาอ่านใหม่');
+if(dst!==null)return fail('ปลายทางมีอยู่แล้ว '+t);
+var oldFrom=S.staged[f],oldTo=S.staged[t],treeFrom=S.tree&&S.tree.map[f],cr=crlfOf(f);
+if(oldFrom&&oldFrom.baseSha==null)delete S.staged[f];
+else S.staged[f]={text:'',base:oldFrom?oldFrom.base:src,baseSha:oldFrom?oldFrom.baseSha:(treeFrom?treeFrom.sha:null),crlf:oldFrom?oldFrom.crlf:cr,rev:fromRev+1,del:true};
+S.staged[t]={text:src,base:oldTo?oldTo.base:null,baseSha:oldTo?oldTo.baseSha:null,crlf:oldTo?oldTo.crlf:cr,rev:toRev+1,del:false};
+try{save();}catch(e){if(oldFrom)S.staged[f]=oldFrom;else delete S.staged[f];if(oldTo)S.staged[t]=oldTo;else delete S.staged[t];throw e;}
+return good('OK ย้าย '+f+' → '+t+' (stage แบบ atomic แล้ว)');
 };
 function diffOf(p){
 var s=S.staged[p];
