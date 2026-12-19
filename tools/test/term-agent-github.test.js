@@ -19,7 +19,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     if (u.pathname.endsWith('/git/trees/tree-test-1') && u.searchParams.get('recursive') === '1') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'tree-test-1', truncated: false, tree: [
         { path: 'README.md', type: 'blob', sha: 'blob-readme-1', size: 46 },
-        { path: 'src', type: 'tree', sha: 'tree-src-1' }
+        { path: 'src', type: 'tree', sha: 'tree-src-1' },
+        { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 }
       ] }) });
     }
     if (u.pathname.endsWith('/git/blobs/blob-readme-1')) {
@@ -51,7 +52,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     i.value = 'agent ตรวจสอบ README ของ Repository';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
-  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('อ่าน README สำเร็จ'), { timeout: 10000 });
+  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('อ่าน README สำเร็จ'), null, { timeout: 10000 });
   const state = await P.evaluate(() => ({
     calls: window.__agentCalls.map(c => JSON.stringify(c.contents)),
     output: document.querySelector('#nino-console .nc-out').textContent,
