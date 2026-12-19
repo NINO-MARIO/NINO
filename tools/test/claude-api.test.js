@@ -39,7 +39,7 @@ const check = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x 
     // 2) provider claude ต้องมี URL และรหัส proxy จึงจะถือว่ามีคีย์
     run(`setCfg({ ...getCfg(), provider: 'claude', claudeProxyUrl: '', claudeProxyToken: '' })`);
     check('2 claude without proxy URL has no key', run(`providerHasKey(getCfg())`) === false);
-    run(`setCfg({ ...getCfg(), claudeProxyUrl: 'https://proxy.example/', claudeProxyToken: 'tok' })`);
+    run(`setCfg({ ...getCfg(), claudeProxyUrl: 'https://nino-proxy-oregon.onrender.com/', claudeProxyToken: 'tok' })`);
     check('2 claude with URL and token has a key', run(`providerHasKey(getCfg())`) === true);
     check('2 claude label and default model', run(`providerLabel('claude')`) === 'Claude' && run(`activeModelName(getCfg())`) === 'claude-haiku-5-5');
 
@@ -58,7 +58,7 @@ const check = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x 
     next = { status: 200, body: { content: [{ type: 'text', text: 'สวัสดี' }], stop_reason: 'end_turn', usage: { output_tokens: 3 } } };
     const out = await run(`claudeGenerate({ systemInstruction: 'ระบบ', contents: [{ role: 'user', parts: [{ text: 'hi' }] }], temperature: 2 })`);
     const c = calls[0] || { url: '', opt: { headers: {} }, body: {} };
-    check('4 posts to the proxy /v1/messages', c.url === 'https://proxy.example/v1/messages', c.url);
+    check('4 posts to the proxy /v1/messages', c.url === 'https://nino-proxy-oregon.onrender.com/v1/messages', c.url);
     check('4 sends the app token as bearer', c.opt.headers.Authorization === 'Bearer tok', JSON.stringify(c.opt.headers));
     check('4 body has system, model, capped temperature', c.body.system === 'ระบบ' && c.body.model === 'claude-haiku-5-5' && c.body.temperature === 1 && c.body.max_tokens === 8192, JSON.stringify(c.body));
     check('4 returns the answer text', out === 'สวัสดี', out);
