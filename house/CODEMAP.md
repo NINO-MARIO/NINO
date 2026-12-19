@@ -53,10 +53,10 @@
 | `js/chat-layout.js` | ปุ่มโหมดหน้าจอ (มือถือ/เต็มจอ/เดสก์ท็อป) และความกว้างบับเบิลแชทบอท | 84 | — |
 | `js/chat-memory.js` | ความจำระยะยาวของแชต: ย่อข้อความเก่าเป็นสรุป (กฎทุกครั้ง + โมเดลทุก 8 ข้อความ) ส่งไปกับ system prompt (ทดสอบด้วย tools/test/chat-memory.test.js) | 141 | — |
 | `js/classroom.js` | ห้องเรียน NINO: ฉากวิดีโอวนลูป + วิจัยสูตรโค้ดเป็นร่างสกิล | 54 | esc, msg, CSS, STAGE, board, swapVideos, open, stage, sync, mode, vis, clip … (+17) |
-| `js/claude-api.js` | Claude ผ่าน proxy ที่ตรวจ HTTPS host แบบ exact ก่อนส่ง Bearer credential | 117 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
+| `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages | 117 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ | 34 | S, ok, esc, P, starts, lineOf, findAll, res, an, prev, editBatch, v … (+12) |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
-| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ + allowlist URL ที่ตรงกับ Native Vault | 235 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS … (+10) |
+| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 235 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS … (+10) |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง | 46 | — |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 673 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
@@ -70,7 +70,7 @@
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น | 16 | CSYS, plain, rosterHas, chatMemBlock, chatMemUpdate, txt, chatTurn, cs, out, or |
 | `js/fonts.js` | ตัวเลือกฟอนต์ | 11 | F, GN, fams, stack, load, apply, open, s, mk |
-| `js/gemini-proxy.js` | Gemini ผ่าน proxy ของเจ้าของ: ตรวจ host ที่อนุญาตก่อนส่งคีย์และค้นหาโมเดล | 323 | gpPatch, GP_OLD_URL, gpBase, gpToken, gpFetch, gpText, gpCallModel, gpListNames, gpTestOne, GP_NEW_CONCURRENCY, gpPool, gpDiscover … (+12) |
+| `js/gemini-proxy.js` | Gemini ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก Pool เขียว/แดง แยกจาก Gemini เดิม | 323 | gpPatch, GP_OLD_URL, gpBase, gpToken, gpFetch, gpText, gpCallModel, gpListNames, gpTestOne, GP_NEW_CONCURRENCY, gpPool, gpDiscover … (+12) |
 | `js/godview.js` | ภาพหน้าจอจริงก่อน/หลัง + เทียบ DOM เพื่อให้ AI เห็นผล | 215 | — |
 | `js/home-check.js` | ตรวจสุขภาพ 'บ้าน' (ขนาด/แฮช/ไวยากรณ์/ชื่อซ้ำ) + ลิงก์ให้ AI ภายนอก | 28 | esc, msg, sha, files, lib, read, tops, report, i, q, sw, ed … (+6) |
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด | 325 | AC, T, AVATAR, KEYS, ALIAS, KRE, OPEN, esc, parse, ents, m, tidy … (+69) |
