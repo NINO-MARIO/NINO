@@ -64,6 +64,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         { path: 'config', type: 'tree', sha: 'tree-config-1' },
         { path: 'config/example.env', type: 'blob', sha: 'blob-secrets-1', size: 1024 },
         { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 },
+        { path: 'src/template-broken.js', type: 'blob', sha: 'blob-template-broken-1', size: 40 },
+        { path: 'src/template-valid.js', type: 'blob', sha: 'blob-template-valid-1', size: 100 },
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
     }
@@ -72,6 +74,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     }
     if (u.pathname.endsWith('/git/blobs/blob-app-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "const note = 'Repository needle';\n" });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-template-broken-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'const message = `result: ${call(}`;\n' });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-template-valid-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'const message = `outer ${wrap(`inner ${call({ ok: true })}`)}`;\n' });
     }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
@@ -489,6 +497,41 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(networkFailure.output.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'persistent GitHub network failure is reported after the retry');
   ok(networkFailure.calls.length >= 1 && networkFailure.calls[networkFailure.calls.length - 1].includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'Gemini receives the GitHub network error before giving its final response');
   ok(networkFailure.cards === 0, 'persistent GitHub network failure does not fall back to Shell RUN');
+
+  // gh_diagnose ตรวจ delimiter ภายใน template interpolation แต่ไม่ตรวจข้อความ literal
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ตรวจ template interpolation ที่ผิดรูปแบบ\\nGH: gh_diagnose {"path":"src/template-broken.js"}',
+      'พบ delimiter ที่ไม่สมดุลใน interpolation'
+    ];
+  });
+  const templateBrokenStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจ template interpolation ที่ผิดรูปแบบ';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, templateBrokenStart, { timeout: 10000 });
+  const templateBroken = await P.evaluate(n => JSON.stringify(window.__agentCalls.slice(n).map(c => c.contents)), templateBrokenStart);
+  ok(templateBroken.includes('unclosed (') && templateBroken.includes('unmatched }'), 'gh_diagnose detects unbalanced parentheses inside template interpolation');
+
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ตรวจ nested template interpolation ที่ถูกต้อง\\nGH: gh_diagnose {"path":"src/template-valid.js"}',
+      'nested template interpolation สมดุล'
+    ];
+  });
+  const templateValidStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจ nested template interpolation ที่ถูกต้อง';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, templateValidStart, { timeout: 10000 });
+  const templateValid = await P.evaluate(n => JSON.stringify(window.__agentCalls.slice(n).map(c => c.contents)), templateValidStart);
+  ok(templateValid.includes('OK (lexical delimiter scan'), 'gh_diagnose accepts nested valid template interpolations');
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
