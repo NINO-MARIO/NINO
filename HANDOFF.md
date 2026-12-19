@@ -832,3 +832,4 @@
 
 - Code review ต่อเนื่อง: พบ `gh_outline` ใช้ `\\n` (backslash+n จริง) แทน newline ในการรวมรายการและคำนวณจำนวนบรรทัด ทำให้ Outline หลายหัวข้อถูกรวมเป็นบรรทัดเดียวและรายงานจำนวนบรรทัดผิด; แก้ให้ใช้ newline จริง และเพิ่ม Browser regression coverage 3 assertions ด้วย README fixture ที่มี 2 หัวข้อ Markdown. รอ CI ของ commit ปัจจุบันยืนยันผลจริง.
 - ตรวจซ้ำเส้นทาง OUTPUT_LIMIT ของ `gh_outline` ด้วย: พบ marker ตัดทอนยังใช้ backslash+n เช่นกัน จึงแก้ให้ขึ้นบรรทัดใหม่จริง เพื่อให้ระบบ/โมเดลอ่าน marker ข้อจำกัดได้สม่ำเสมอ.
+- ขยาย Browser regression ของ `gh_outline` เพิ่ม assertion แยกความต่างระหว่าง newline จริงกับอักขระ `\\n` แบบ literal; ตอนนี้ครอบคลุมจำนวนบรรทัด, หัวข้อ Markdown, ตัวคั่นจริง และป้องกันการกลับไปใช้ escape literal.
