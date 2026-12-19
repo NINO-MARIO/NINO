@@ -924,12 +924,15 @@ i++;
 }
 if(templateMode)issue('unterminated template literal');
 stack.forEach(function(x){issue(x.interpolation?'unclosed template interpolation from line '+x.line:'unclosed '+x.ch+' from line '+x.line);});
+var ext=extOf(p),moduleLike=/^\s*(import|export)\s/m.test(txt),syntax=null;
+if(ext==='js'||ext==='cjs')syntax=jsErr(txt);
+if(syntax)issue('JavaScript syntax: '+syntax);
 var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;
 if(sc>1)issue('script blocks: '+sc);
 var sy=jsSymbols(txt),dups=sy.filter(function(x){return / DUP$/.test(x);});
 dups.forEach(function(x){issue('duplicate declaration: '+x.replace(/ DUP$/,''));});
 if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งผลวิเคราะห์ — กรุณาลองใหม่');
-return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK (lexical delimiter scan; not a full JavaScript parser)'));
+return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK (lexical delimiter scan'+(moduleLike?'; module syntax not parsed':(ext==='js'||ext==='cjs'?'+ script syntax check':''))+'; not a full JavaScript parser)'));
 };
 restore();
 window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};

@@ -66,6 +66,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 },
         { path: 'src/template-broken.js', type: 'blob', sha: 'blob-template-broken-1', size: 40 },
         { path: 'src/template-valid.js', type: 'blob', sha: 'blob-template-valid-1', size: 100 },
+        { path: 'src/syntax-broken.js', type: 'blob', sha: 'blob-syntax-broken-1', size: 25 },
+        { path: 'src/module.js', type: 'blob', sha: 'blob-module-1', size: 60 },
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
     }
@@ -80,6 +82,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     }
     if (u.pathname.endsWith('/git/blobs/blob-template-valid-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'const message = `outer ${wrap(`inner ${call({ ok: true })}`)}`;\n' });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-syntax-broken-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'const broken = ;\n' });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-module-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "import { value } from './value.js';\nexport const result = value;\n" });
     }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
@@ -532,6 +540,26 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, templateValidStart, { timeout: 10000 });
   const templateValid = await P.evaluate(n => JSON.stringify(window.__agentCalls.slice(n).map(c => c.contents)), templateValidStart);
   ok(templateValid.includes('OK (lexical delimiter scan'), 'gh_diagnose accepts nested valid template interpolations');
+
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ตรวจ JavaScript syntax ที่ผิดรูปแบบ\nGH: gh_diagnose {"path":"src/syntax-broken.js"}',
+      'พบ JavaScript syntax error'
+    ];
+  });
+  const syntaxBrokenStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจ JavaScript syntax';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, syntaxBrokenStart, { timeout: 10000 });
+  const syntaxBroken = await P.evaluate(n => JSON.stringify(window.__agentCalls.slice(n).map(c => c.contents)), syntaxBrokenStart);
+  ok(syntaxBroken.includes('JavaScript syntax:'), 'gh_diagnose reports script-compatible JavaScript syntax errors');
+
+  const moduleDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/module.js' }));
+  ok(moduleDiagnostic.ok && moduleDiagnostic.result.includes('module syntax not parsed') && !moduleDiagnostic.result.includes('JavaScript syntax:'), 'gh_diagnose does not misclassify valid ES module syntax: ' + JSON.stringify(moduleDiagnostic));
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
