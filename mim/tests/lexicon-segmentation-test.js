@@ -59,6 +59,21 @@ for (const input of edgeCases) {
     'a combining mark must not become a detached leading token for ' + JSON.stringify(input));
 }
 
+// A Thai preposed vowel belongs with its following consonant and marks.
+// The final consonant may be a separate cluster, but the vowel may not detach.
+const leadingVowel = 'เก่ง';
+const leadingEnds = ctx.NINO.clusterEnds(leadingVowel);
+assert.strictEqual(leadingEnds[0], 3, 'เ + ก + ่ must remain one cluster');
+assert.strictEqual(leadingEnds[1], 3);
+assert.strictEqual(leadingEnds[2], 3);
+assert.strictEqual(leadingEnds[3], 4, 'the final ง remains its own cluster');
+
+// Sara am is a dependent Thai vowel sign and must stay with its base consonant.
+const saraAm = 'กำ';
+const saraAmEnds = ctx.NINO.clusterEnds(saraAm);
+assert.strictEqual(saraAmEnds[0], saraAm.length, 'ก + ำ must remain one cluster');
+assert.strictEqual(saraAmEnds[1], saraAm.length);
+
 // All code units inside a consonant + stacked marks cluster must point to the
 // same cluster end, so Viterbi cannot cut between its base and its marks.
 const stacked = 'ก่้';
@@ -67,4 +82,14 @@ assert.strictEqual(ends[0], stacked.length);
 assert.strictEqual(ends[1], stacked.length);
 assert.strictEqual(ends[2], stacked.length);
 
-console.log('Thai lexicon segmentation boundaries: 12 regression assertions passed.');
+// Dictionary entries that would otherwise encourage a cut at a leading vowel
+// or sara-am sign must not override the Thai cluster boundaries.
+const adversarial = new Lexicon(['เ', 'ก', 'ำ', 'ก่', 'เก', 'ง']);
+for (const input of [leadingVowel, saraAm]) {
+  assert.strictEqual(Array.from(adversarial.segment(input), x => x.w).join(''), input,
+    'dictionary segmentation must preserve Thai orthographic units for ' + input);
+  assert.ok(Array.from(adversarial.segment(input), x => x.w).every(x => !/^\\p{M}/u.test(x)),
+    'no detached combining-mark token may be emitted for ' + input);
+}
+
+console.log('Thai lexicon segmentation boundary regressions passed.');
