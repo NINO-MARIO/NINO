@@ -8,7 +8,7 @@
 function gpPatch(obj) {
     const c = getCfg();
     Object.assign(c, obj);
-    setCfg(c);
+    return setCfg(c);
 }
 
 // URL ของ Render เครื่องเดิมในสิงคโปร์ถูกลบแล้ว ค่าที่บันทึกไว้จึงเปลี่ยนไปใช้ URL ใหม่ให้อัตโนมัติ
@@ -188,9 +188,13 @@ function gpLoadFields() {
         st.textContent = 'ใช้ได้ ' + (c.gpModels || []).length + ' · แดง ' + (c.gpBad || []).length;
 }
 
-function gpSaveFields() {
+async function gpSaveFields() {
     const g = id => String((document.getElementById(id) || {}).value || '').trim();
-    gpPatch({ gpUrl: g('cfg-gp-url'), gpToken: g('cfg-gp-token'), gpModel: g('cfg-gp-model') });
+    try {
+        await gpPatch({ gpUrl: g('cfg-gp-url'), gpToken: g('cfg-gp-token'), gpModel: g('cfg-gp-model') });
+    } catch (e) {
+        toast('บันทึก Gemini proxy ไม่สำเร็จ: ตู้นิรภัยเขียนข้อมูลไม่ได้ (' + String(e && e.message || e).slice(0, 100) + ')');
+    }
 }
 
 // บอร์ดแบบเดียวกับโมเดลเดิม: การ์ดเขียว/แดงแยกคอลัมน์ การ์ดกำลังทดสอบอยู่ด้านบน แตะการ์ดเขียวเพื่อเลือกโมเดลหลัก
