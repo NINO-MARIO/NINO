@@ -537,3 +537,38 @@ All three required jobs completed successfully on the exact head above:
 - The Registry remains additive; `thai.primary` remains a callable local-only adapter and is not yet connected to ordinary chat routing.
 - MiM personal knowledge remains outside the Registry request surface; no online fallback or personal-memory upload was added.
 - Next work: audit the Keyboard/Thai text specialist APIs and their existing call sites, then define a separate adapter only where there is a distinct capability not already covered by `thai.primary`. Add unit and browser contract tests before considering any router integration.
+
+## Checkpoint 14 — Keyboard specialist audit and exact-head CI completion
+
+**Date:** 2026-12-19  
+**PR head tested:** `3a6a63dc56052517de002316f4c34d75e6076d87`
+
+### Exact-head CI results
+
+The PR head was re-read from GitHub after the workflows completed and still matched the SHA above. All configured jobs completed successfully:
+
+- House run `50500140574`: House job `155821462075` — **success**, including Registry contract tests, adapter tests, loader-order test, and MiM specialist suites.
+- Browser integration job `155821462497`, run `50500140574` — **success**, including Static Gate, Web unit tests, MiM feedback UI, Provider endpoint/API and Vault tests, Terminal Agent shell-safety tests, and GitHub read-only integration.
+- Android Sim job `155821459915`, run `50500140579` — **success**. Native Vault host-policy test, APK assembly, Release path check, artifact collection, Android Emulator API 34 / x86_64 execution, and result/screenshot collection all completed.
+
+These are automated workflow and emulator smoke-test results. They do not establish physical-device compatibility, real-world typing quality, all-brain integration, or a tokens-per-second benchmark.
+
+### Keyboard specialist audit findings
+
+Inspected the existing specialist modules and their runtime wiring:
+
+- `mim/engine/55-spell.js` exposes `NINO.Speller` and `NINO.typoFix`. The correction engine uses a lexicon, known-word and curated-pair checks, and conservative confidence/tie rules. It returns proposed changes; the chat correction path uses the base lexicon. There is no verified integration with a user's private MiM vocabulary.
+- `mim/engine/56-nextword.js` exposes a CPU-only bigram model. It can train from supplied token lines, but the current suggestion setup trains from the bundled `NINO_PACK_TH` entries. Do not describe it as learning from the user's private conversations or personal MiM store.
+- `mim/engine/58-suggest.js` exposes a separate UI suggestion decision API. It prioritizes high-confidence spelling suggestions after a trailing space, then a next-word suggestion; without a trailing space it tries the available character models. Its fallback availability now correctly includes the local lexicon/speller/next-word path.
+- The suggestion UI is currently wired in the MiM popup. The ordinary chat typo-correction path and the popup suggestion path are distinct; neither is yet proof of a unified Keyboard Brain routed through `NINO.BrainRegistry`.
+- Thai segmentation is used by the lexicon-based spell and next-word helpers, but a complete segmentation-quality audit, sentence-construction capability, and personal-vocabulary contract are still outstanding.
+
+### Privacy and integration boundary
+
+No personal MiM entries, private vocabulary, or conversation history were connected to the keyboard model during this audit. No new data-sharing path was introduced. Keep personal vocabulary isolated and local by default; any future learning source must be explicit, user-controlled, testable, and must not be sent to an online provider without a separate explicit opt-in.
+
+### Review and next step
+
+- PR #189 remains **open and unmerged** at the time of this checkpoint.
+- The latest review query returned no submitted reviews and no inline review threads. Passing CI alone is not sufficient to merge.
+- Next: audit Thai segmentation and the ordinary-chat `typoFix` call site end-to-end; define a narrow Keyboard adapter contract that does not read personal MiM data; add deterministic unit and browser tests for the adapter and its UI boundary. Only then consider router integration after parity and regression checks.
