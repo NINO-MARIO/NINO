@@ -5,6 +5,32 @@ let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
 function eq(a, b, n) { const s = JSON.stringify(a) === JSON.stringify(b); if (!s) console.log('    expected', JSON.stringify(b), 'got', JSON.stringify(a)); ok(s, n); }
 
+// Bridge request IDs must be unique across page lifetimes: an old page's delayed cancel
+// must not be able to target a new request after WebView reload.
+function bridgePageIds(seed) {
+  const sent = [];
+  const win = {
+    NinoNative: { postMessage(raw) { sent.push(JSON.parse(raw)); } },
+    crypto: { getRandomValues(a) { for (let i = 0; i < a.length; i++) a[i] = (seed + i * 101) >>> 0; return a; } }
+  };
+  const ctx = { window: win, TextEncoder, Uint32Array, Date, Math, Object, Array, Promise, JSON, console };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/native-bridge.js'), 'utf8'), ctx, { filename: 'js/native-bridge.js' });
+  const request = win.ninoNative.call('probe');
+  request.cancel();
+  return { sent, request };
+}
+{
+  const oldPage = bridgePageIds(100);
+  const newPage = bridgePageIds(200);
+  const oldTarget = oldPage.sent.find(m => m.op === 'probe').id;
+  const newTarget = newPage.sent.find(m => m.op === 'probe').id;
+  const oldCancel = oldPage.sent.find(m => m.op === 'cancel');
+  ok(oldTarget !== newTarget, 'bridge request IDs differ across WebView page lifetimes');
+  ok(oldCancel && oldCancel.target === oldTarget, 'cancel retains the exact originating page request ID');
+  ok(newTarget.indexOf('n') === 0 && newTarget.indexOf('-') > 1, 'bridge request ID includes page nonce and per-page sequence');
+}
+
 function load(file, extra) {
   const win = { addEventListener() {}, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} } };
   const ctx = Object.assign({ console: { error() {}, warn() {}, log() {} }, localStorage: win.localStorage, navigator: { onLine: true }, location: { href: 'x' }, self: {}, setTimeout, clearTimeout }, extra || {});
