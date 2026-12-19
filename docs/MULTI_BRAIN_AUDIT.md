@@ -190,3 +190,44 @@ The 78 records are source data. Their presence alone does not establish that the
 | FeedbackLog | No record call in inspected path; module self-documents as disconnected | Not integrated |
 
 No code behavior was changed in this checkpoint.
+
+## Checkpoint 4 — regression-test coverage and integration hazards
+
+**Audit date:** 2026-12-19  
+**Scope:** Read-only inspection of mim/tests/engine-tests.js and the exact specialist implementations on main. Tests were not executed in this checkpoint.
+
+### 11. Core test harness coverage gap
+
+- mim/tests/engine-tests.js loads a curated CORE_FILES array into a VM sandbox. It includes 53-skills.js and 50-chat.js, but it does not load 57-primary.js, mim/data/thai-primary.js, mim/data/flybrain-neuropil.js, 59-brain-stats.js, 60-brain-policy.js, 61-spiking.js, or 58-feedback-log.js.
+- The existing test file has no direct test cases referencing NINO.Skills, arithmetic parsing, NINO.Primary, Spiking, Brain Policy, or FeedbackLog. It therefore cannot establish correctness for those specialists even though Skills itself is loaded.
+- The test file header gives the intended command as node tests/run-tests.js, but a repository-root package.json and mim/tests/run-tests.js were not found at the inspected paths. Do not assume the command is runnable until the actual workflow/script path is located.
+
+### 12. Spiking feedback lifecycle risk
+
+- Spiking.present overwrites a single global lastTokens set on every observation; bind separately stores a single lastAnswer.
+- ChatNode.feedback checks that boundTo() === entry.q before calling Spiking.feedback, which reduces cross-question leakage for the normal most-recent answer.
+- However, the state is a single latest-turn slot, not a per-turn record. Feedback for an older still-visible bubble is ignored after a newer answer is bound. This behavior should be explicit in UI/product expectations and tested. If users are meant to rate older bubbles, replace the single slot with request/turn-scoped observations rather than weakening the guard.
+- Spiking.feedback itself receives only an answer key and reads whichever lastTokens happen to be stored. The caller currently supplies the binding guard; a safer future interface would pass and validate a turn identifier or immutable observation handle at the module boundary.
+
+### 13. Brain Policy is loaded but not used as a normal answer router
+
+- The 60-brain-policy.js header describes a decision for the related versus alt branch when there is no exact answer but there are related candidates.
+- The inspected ordinary ChatNode answer path does not invoke NINO.Brain.decide. It only calls onFeedback after the user rates a known answer.
+- onFeedback returns false unless decide previously stored a last record whose question matches. Therefore the current ordinary feedback call does not demonstrate policy learning and is likely a no-op for normal answers.
+- Do not add a call to decide to every question. The intended decision point is specifically the branch where Thinker has related alternatives but no exact answer. Inspect that result shape and behavior first, then wire the policy only there if it safely maps to the documented related / alt choice.
+
+### 14. Primary and arithmetic specialist validation needs
+
+- 57-primary.js is a strict table lookup for consonants, vowels, and tone marks. It returns null when the question format or key is not in the data table, which is the correct fail-closed behavior for a specialist.
+- 53-skills.js evaluates arithmetic before text normalization, because normalization removes mathematical symbols. The parser supports basic two-operand arithmetic and explicitly rejects division by zero.
+- Neither Primary nor arithmetic has dedicated assertions in the current engine test file. The Thai primary data file itself marks some vowel sound descriptions as not yet verified against an authoritative phonetic table; those descriptions must remain provisional until independently checked.
+- Numeric edge cases still need a defined policy: very large values, floating-point precision, non-finite results, and unsupported expressions should not silently produce misleading answers.
+
+### Updated priority order
+
+1. P0 — test harness: locate the canonical CI test command and add all specialist scripts/data to an isolated integration-test fixture in the correct load order.
+2. P0 — Brain Policy: verify the Thinker result shape for exact / fuzzy / related / fallback cases; add a test proving decide only runs on the intended related-alternatives branch and onFeedback updates only the matching decision.
+3. P0 — Spiking turn safety: test latest-turn feedback, stale-bubble feedback, same-question repeated turns, and persistence after reload. Consider turn IDs before enabling feedback on historical bubbles.
+4. P1 — Primary / Math: add deterministic table-lookup and arithmetic tests, including Thai normalization, unknown entries, zero division, overflow and precision.
+5. P1 — FeedbackLog: only integrate after defining whether it records the same yes/no feedback independently of learning, and whether it records kept only after an explicit timeout or action. Avoid inferred kept events.
+6. P1 — APK proof: inspect the generated APK artifact and WebView runtime; source packaging steps alone are insufficient.
