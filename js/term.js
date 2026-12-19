@@ -522,7 +522,16 @@
         var contents = agentGeminiContents();
         var reply;
         try { reply = await G({ systemInstruction: turn === 5 ? sys + '\n\nนี่คือรอบสรุปสุดท้าย: ห้ามเรียก GH หรือเสนอ RUN อีก ให้สรุปจากข้อมูลที่ได้รับแล้วเท่านั้น หากข้อมูลไม่พอให้ระบุข้อจำกัดตรงๆ' : sys, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
-        catch (e) { if (turn === 0) agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
+        catch (e) {
+            var failure = String(e && e.message || e || 'unknown error');
+            if (turn === 0) agentHist.pop();
+            else {
+              agentHist.push({ role: 'user', text: '[ระบบ] Gemini ทำงานต่อไม่สำเร็จในรอบที่ ' + (turn + 1) + ': ' + failure + '\nงานนี้ยังไม่ถือว่าเสร็จสมบูรณ์; หากดำเนินการต่อ ให้ตรวจประวัติและผลเครื่องมือที่ได้รับแล้วก่อนเรียกเครื่องมือซ้ำ' });
+              agentTrimHistory();
+            }
+            view.note('✗ ' + failure);
+            return;
+          }
         var p = agentParse(reply);
         agentHist.push({ role: 'assistant', text: String(reply || '') });
         /* รอบที่ 6 สงวนไว้สรุปผลเท่านั้น ไม่เรียกเครื่องมือซ้ำโดยไม่จำกัด */
