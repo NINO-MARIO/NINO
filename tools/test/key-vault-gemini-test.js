@@ -93,7 +93,7 @@ const STUB = `(function () {
     // 4) ถ้า native vault ปฏิเสธการเขียน ต้องไม่บันทึก placeholder ทับ config เดิม
     await P.evaluate(() => {
       const cur = JSON.parse(localStorage.getItem('nino-config-v3') || '{}');
-      cur.apiKey = PH;
+      cur.apiKey = '••••(ตู้นิรภัย)';
       localStorage.setItem('nino-config-v3', JSON.stringify(cur));
       window.__failVaultSet = true;
     });
