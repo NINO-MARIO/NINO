@@ -840,3 +840,5 @@
 - ขยาย Browser fixture ให้ทดสอบ GitHub token, generic และ Google API key, Bearer token, OpenAI-style key, Slack token, AWS access-key ID, JWT และ PEM private key; เพิ่ม assertions ว่าค่าดิบทุกชนิดไม่ปรากฏใน Terminal หรือ Gemini payload. ยังต้องรอ CI ของ HEAD ปัจจุบันยืนยัน.
 
 - CI ยืนยันบน PR head `449e0383295b6d4ced4eb144caabd01c135f429b`: House workflow run #481 สำเร็จ; Terminal Agent browser integration ผ่าน Static Gate 1,160 checks, Web unit tests 158/0, Shell safety 24/0 และ GitHub read-only Browser integration 51/0. Android Flux-Sim run #143 สำเร็จ: สร้าง sim APK และ release-debug, ติดตั้ง/เปิด `app.nino.sim` บน Emulator API 34 x86_64, หน้า WebView NINO โหลดได้, กลับ Home ได้ และไม่พบ FATAL EXCEPTION. ไม่ใช่การทดสอบ Gemini API จริงหรืออุปกรณ์จริง.
+
+- เพิ่ม redaction ให้คำสั่งที่ผู้ใช้พิมพ์เองก่อน echo กลับบน Terminal และปกปิด error จาก submit ด้วย; Browser regression ส่ง dummy GitHub token ผ่านคำสั่ง `agent` แล้วยืนยันว่าไม่ปรากฏทั้งใน echo และ Gemini request.
