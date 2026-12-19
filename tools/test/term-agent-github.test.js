@@ -33,13 +33,14 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   const secretGitHubToken = 'ghp_' + 'A'.repeat(36);
   const secretApiValue = 'nino_dummy_api_key_123456789';
+  const secretGoogleValue = 'AIza' + 'J'.repeat(36);
   const secretBearerValue = 'nino_bearer_secret_value_123456789';
   const secretOpenAiValue = 'sk-proj-' + 'B'.repeat(28);
   const secretSlackValue = 'xoxb-' + 'C'.repeat(24);
   const secretAwsValue = 'AKIA' + 'D'.repeat(16);
   const secretJwtValue = 'eyJ' + 'E'.repeat(12) + '.eyJ' + 'F'.repeat(12) + '.' + 'G'.repeat(12);
   const secretPrivateKey = '-----BEGIN PRIVATE KEY-----\n' + 'H'.repeat(40) + '\n-----END PRIVATE KEY-----';
-  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\nNINO_API_KEY=' + secretApiValue + '\nAuthorization: Bearer ' + secretBearerValue + '\nOPENAI_API_KEY=' + secretOpenAiValue + '\nSLACK_TOKEN=' + secretSlackValue + '\nAWS_ACCESS_KEY=' + secretAwsValue + '\nJWT=' + secretJwtValue + '\n' + secretPrivateKey + '\n';
+  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\nNINO_API_KEY=' + secretApiValue + '\nGOOGLE_API_KEY=' + secretGoogleValue + '\nAuthorization: Bearer ' + secretBearerValue + '\nOPENAI_API_KEY=' + secretOpenAiValue + '\nSLACK_TOKEN=' + secretSlackValue + '\nAWS_ACCESS_KEY=' + secretAwsValue + '\nJWT=' + secretJwtValue + '\n' + secretPrivateKey + '\n';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
@@ -271,7 +272,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     output: document.querySelector('#nino-console .nc-out').textContent
   }), secretCallStart);
   const secretPayload = secretState.calls.join('\\n');
-  const rawCredentials = [secretGitHubToken, secretApiValue, secretBearerValue, secretOpenAiValue, secretSlackValue, secretAwsValue, secretJwtValue, 'H'.repeat(40)];
+  const rawCredentials = [secretGitHubToken, secretApiValue, secretGoogleValue, secretBearerValue, secretOpenAiValue, secretSlackValue, secretAwsValue, secretJwtValue, 'H'.repeat(40)];
   ok(secretState.output.includes('[REDACTED TOKEN]'), 'GitHub and Bearer tokens are redacted in Terminal output');
   ok(secretState.output.includes('[REDACTED API KEY]') && secretState.output.includes('[REDACTED ACCESS KEY]'), 'provider API and access keys are redacted in Terminal output');
   ok(secretState.output.includes('[REDACTED PRIVATE KEY]') && secretState.output.includes('[REDACTED JWT]'), 'private keys and JWTs are redacted in Terminal output');
