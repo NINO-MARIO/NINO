@@ -34,6 +34,8 @@ permissions:
 jobs:
   check:
     name: Static checks and tests
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -68,6 +70,8 @@ jobs:
 
   android-unit-tests:
     name: Android local unit tests (PR only)
+    permissions:
+      contents: read
     needs: [check]
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -105,6 +109,8 @@ jobs:
 
   plan:
     name: Decide what to build
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
