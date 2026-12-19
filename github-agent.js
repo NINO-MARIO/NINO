@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var KEY='nino-gh-config',SKEY='nino-gh-stage',API='https://api.github.com';
+var KEY='nino-gh-config',SKEY='nino-gh-stage',API='https://api.github.com',TOKEN_PH='••••(ตู้นิรภัย)',TOKEN_VAULT='github_token';
 var LIM={win:220,chars:12000,result:14000,lineCap:10000,turnRead:999999999,fileMax:400000,grepFiles:60,createMax:200000,keep:0.5,seen:3};
 var BIN=/\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|jar|apk|aab|jks|keystore|woff2?|ttf|otf|mp3|mp4|wav|ogg|webm|so|dex|class)$/i;
 var PROT=/^(android\/signing\/)/;
@@ -11,6 +11,38 @@ var H={};
 var T={};
 function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||'{}');return{owner:String(c.owner||'').trim(),repo:String(c.repo||'NINO').trim(),branch:String(c.branch||'main').trim(),token:String(c.token||'').trim()};}catch(e){return{owner:'',repo:'nino-app',branch:'main',token:''};}}
 function configured(){var c=cfg();return !!(c.owner&&c.repo&&c.token);}
+function nativeVaultReady(){return !!(window.ninoNative&&window.ninoNative.keyVault&&window.ninoNative.bridgeLevel>=9&&window.ninoNative.vaultSet&&window.ninoFetch);}
+async function secureToken(c){
+if(!nativeVaultReady())return c;
+var raw;
+try{raw=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){throw new Error('อ่าน GitHub Config ไม่สำเร็จ — ไม่แตะต้อง Token');}
+var stored=String(raw.token||'').trim();
+if(c.token===TOKEN_PH){
+if(stored!==TOKEN_PH)throw new Error('GitHub Config เปลี่ยนระหว่างเตรียมใช้ตู้นิรภัย — กรุณาอ่านใหม่');
+return c;
+}
+if(stored!==c.token)throw new Error('GitHub Config เปลี่ยนระหว่างเตรียมคำขอ — ยกเลิกเพื่อป้องกันการใช้ Token เก่า');
+if(!stored){
+try{await window.ninoNative.vaultDel(TOKEN_VAULT);}catch(e){}
+return c;
+}
+await window.ninoNative.vaultSet(TOKEN_VAULT,stored);
+var latest;
+try{latest=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){throw new Error('อ่าน GitHub Config หลังบันทึกตู้นิรภัยไม่สำเร็จ');}
+if(String(latest.token||'').trim()!==stored)throw new Error('GitHub Token เปลี่ยนระหว่างบันทึกตู้นิรภัย — ยกเลิกคำขอ');
+latest.token=TOKEN_PH;
+localStorage.setItem(KEY,JSON.stringify(latest));
+c.token=TOKEN_PH;
+return c;
+}
+async function migrateTokenToVault(){
+if(!nativeVaultReady())return;
+var c=cfg();
+if(!c.token||c.token===TOKEN_PH){if(!c.token)try{await window.ninoNative.vaultDel(TOKEN_VAULT);}catch(e){}return;}
+try{await secureToken(c);}catch(e){if(window.console&&console.warn)console.warn('GitHub Token vault migration skipped:',String(e&&e.message||e));}
+}
+window.addEventListener('ninoKeyVault',migrateTokenToVault);
+if(nativeVaultReady())migrateTokenToVault();
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function encPath(p){return String(p).split('/').map(encodeURIComponent).join('/');}
 function fail(m){return{ok:false,result:null,error:m};}
@@ -35,22 +67,26 @@ if(res.status===429)return 'GitHub จำกัดคำขอชั่วคร
 return res.status+' '+message;
 }
 async function api(method,path,body,accept,configOverride){
-var c=configOverride||cfg();
+var c=await secureToken(configOverride||cfg());
 if(!c.owner||!c.repo||!c.token)throw new Error('ยังไม่ได้ตั้งค่า GitHub — กดปุ่ม ใส่ owner/repo/token');
 var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,res;
+var vaulted=c.token===TOKEN_PH;
+if(vaulted&&!nativeVaultReady())throw new Error('GitHub Token อยู่ในตู้นิรภัยของ Android แต่ Native Bridge ยังไม่พร้อม — เปิดแอปใหม่แล้วลองอีกครั้ง');
 for(var i=0;i<2;i++){
-var h={'Accept':accept||'application/vnd.github+json','Authorization':'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28'};
+var h={'Accept':accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
 if(body)h['Content-Type']='application/json';
+if(!vaulted)h['Authorization']='Bearer '+c.token;
 try{
-res=await fetch(url,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+var opts={method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'};
+res=vaulted?await window.ninoFetch(url,Object.assign(opts,{authVault:TOKEN_VAULT})):await fetch(url,opts);
 }catch(e){
 var detail=String(e&&e.message||e||'network error');
 if((method==='GET'||method==='HEAD')&&i===0){await sleep(700);continue;}
 if(method==='GET'||method==='HEAD')throw new Error('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่: '+detail+' — ตรวจเครือข่ายแล้วลองอ่านอีกครั้ง');
 throw new Error('การเชื่อมต่อขาดระหว่างส่งคำขอ '+method+' ไป GitHub; ยังยืนยันผลจากเซิร์ฟเวอร์ไม่ได้ ห้ามส่งซ้ำทันทีจนกว่าจะตรวจสถานะปลายทาง: '+detail);
 }
-var rem=res.headers.get('x-ratelimit-remaining');
-if(rem!==null)S.rate=+rem;
+var rem=res.headers&&res.headers.get?res.headers.get('x-ratelimit-remaining'):null;
+if(rem!==null&&rem!==undefined)S.rate=+rem;
 if(res.status>=500&&i===0&&(method==='GET'||method==='HEAD')){await sleep(700);continue;}
 break;
 }
