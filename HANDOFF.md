@@ -818,3 +818,5 @@
 - ปรับตัวตรวจคำขอ Repository ให้ครอบคลุมการใช้ภาษาไทยที่ระบุ NINO/โค้ดด้วย ไม่จำกัดเฉพาะคำว่า Repository/GitHub; ปรับ regression case เป็น `ตรวจโค้ด NINO` ที่ Gemini เสนอ RUN-only เพื่อป้องกันการพลาดเพราะภาษาที่ผู้ใช้ใช้จริง. จำนวน assertions ยังคง 36; ยังไม่ได้รัน Browser Runtime/verify-all.
 
 - Code review รอบล่าสุดเพิ่มเติม: แก้ fixture ใน `tools/test/term-agent-github.test.js` ที่มีการ escape newline ซ้ำสองชั้นใน scenario Mixed GH/RUN และ persistent network failure ให้เป็น JavaScript `\n` ตามปกติ เพื่อให้ข้อความจำลองมี newline จริงเมื่อรัน; commit `69c614f`. ตรวจไฟล์กลับและ compare branch แล้ว แต่ยังไม่มี workflow run สำหรับ commit นี้ และยังไม่ได้รัน Browser Runtime/verify-all จึงยังไม่ถือว่าชุดทดสอบผ่าน.
+
+- เพิ่ม regression coverage อีก 3 assertions สำหรับกรณี GitHub config พร้อมใช้งาน แต่ Gemini เสนอ `RUN:` อย่างเดียวในงาน Repository: ต้องไม่สร้าง Shell command card, ต้องส่งคำเตือนกลับให้ Gemini ใช้ GH read-only/แจ้งข้อจำกัด และต้องไม่ยิง GitHub API โดยไม่มี GH directive; fixture newline ตรวจกลับแล้วเป็น `\n` ชั้นเดียวใน source. Commit test: `5be99eb4759859b924bbd3d4efbe7e919b5169dc`. ยังไม่ได้รัน Browser Runtime จึงยังไม่ยืนยันผลเทสต์.
