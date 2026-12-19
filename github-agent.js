@@ -889,11 +889,18 @@ T.gh_diagnose=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),stamp=JSON.stringify(cfg()),txt=await getText(p);
 if(scope!==stageStorageKey()||JSON.stringify(cfg())!==stamp)return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างวิเคราะห์ — ยกเลิกผลลัพธ์');
 if(txt===null)return fail('not found '+p);
-var L=txt.split('\n'),iss=[],stack=[],i=0,prev='',n=txt.length;
+var L=txt.split('\n'),iss=[],stack=[],i=0,prev='',n=txt.length,templateMode=false;
 function issue(x){if(iss.indexOf(x)<0)iss.push(x);}
 while(i<n){
 var ch=txt[i],nx=txt[i+1];
-if(ch==='\''||ch==='"'||ch==='\x60'){i=skipStr(txt,i);prev='s';continue;}
+if(templateMode){
+if(ch==='\\'){i+=2;continue;}
+if(ch==='\x60'){templateMode=false;i++;prev='s';continue;}
+if(ch.charCodeAt(0)===36&&nx.charCodeAt(0)===123){stack.push({ch:'{',line:lineAt(txt,i),interpolation:true});templateMode=false;i+=2;prev='';continue;}
+i++;continue;
+}
+if(ch==='\x60'){templateMode=true;i++;prev='s';continue;}
+if(ch==='\''||ch==='"'){i=skipStr(txt,i);prev='s';continue;}
 if(ch==='/'){
 if(nx==='/'){while(i<n&&txt[i]!=='\n')i++;continue;}
 if(nx==='*'){var ce=txt.indexOf('*/',i+2);if(ce<0){issue('unterminated block comment');break;}i=ce+2;continue;}
@@ -908,13 +915,15 @@ prev='s';continue;
 if(ch==='{'||ch==='('||ch==='[')stack.push({ch:ch,line:lineAt(txt,i)});
 else if(ch==='}'||ch===')'||ch===']'){
 var want=ch==='}'?'{':ch===')'?'(': '[';
+if(ch==='}'&&stack.length&&stack[stack.length-1].interpolation){stack.pop();templateMode=true;i++;prev='s';continue;}
 if(!stack.length||stack[stack.length-1].ch!==want)issue('unmatched '+ch+' at line '+lineAt(txt,i));
 else stack.pop();
 }
 if(/[\w$]/.test(ch))prev='a';else if(!/\s/.test(ch))prev=ch;
 i++;
 }
-stack.forEach(function(x){issue('unclosed '+x.ch+' from line '+x.line);});
+if(templateMode)issue('unterminated template literal');
+stack.forEach(function(x){issue(x.interpolation?'unclosed template interpolation from line '+x.line:'unclosed '+x.ch+' from line '+x.line);});
 var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;
 if(sc>1)issue('script blocks: '+sc);
 var sy=jsSymbols(txt),dups=sy.filter(function(x){return / DUP$/.test(x);});
