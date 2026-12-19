@@ -1,4 +1,4 @@
-// NINO | first legacy compatibility adapter: Thai Primary
+// NINO | compatibility adapter contract tests
 'use strict';
 const vm = require('vm');
 const fs = require('fs');
@@ -13,11 +13,24 @@ for (const file of [
   'mim/engine/02-brain-registry.js',
   'mim/engine/10-text.js',
   'mim/data/thai-primary.js',
-  'mim/engine/57-primary.js',
-  'mim/engine/63-adapters.js'
+  'mim/engine/57-primary.js'
 ]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
 }
+
+// Deterministic stand-in isolates the Registry adapter contract from model readiness.
+ctx.NINO.Suggest = {
+  decide: function (text) {
+    if (text !== 'known keyboard input') return null;
+    return {
+      label: 'แนะนำ: ค่าทดสอบ',
+      action: { type: 'append', text: 'ค่าทดสอบ' }
+    };
+  }
+};
+const adapterFile = 'mim/engine/63-adapters.js';
+vm.runInContext(fs.readFileSync(path.join(ROOT, adapterFile), 'utf8'), ctx, { filename: adapterFile });
+
 const R = ctx.NINO.BrainRegistry;
 async function main() {
   const meta = R.get('thai.primary');
@@ -48,6 +61,35 @@ async function main() {
   assert.strictEqual(unknown.status, 'abstain', 'unsupported knowledge must abstain instead of guessing');
   assert.strictEqual(unknown.value, null);
 
-  console.log('Thai Primary adapter: registration, local-only invocation, evidence, and abstain passed.');
+  const keyboardMeta = R.get('keyboard.suggest');
+  assert.ok(keyboardMeta, 'Keyboard suggestion adapter registered');
+  assert.strictEqual(keyboardMeta.kind, 'assistive');
+  assert.strictEqual(keyboardMeta.privacy, 'local-only');
+  assert.ok(Array.from(keyboardMeta.capabilities).includes('keyboard.suggest'));
+  assert.strictEqual(keyboardMeta.run, undefined, 'keyboard implementation is not exposed publicly');
+
+  const suggestion = await R.invoke('keyboard.suggest', {
+    requestId: 'keyboard-1',
+    task: 'keyboard.suggest',
+    input: { text: 'known keyboard input' },
+    policy: { network: 'local-only' }
+  });
+  assert.strictEqual(suggestion.status, 'ok');
+  assert.strictEqual(suggestion.value.label, 'แนะนำ: ค่าทดสอบ');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(suggestion.value.action)), {
+    type: 'append',
+    text: 'ค่าทดสอบ'
+  });
+
+  const noSuggestion = await R.invoke('keyboard.suggest', {
+    requestId: 'keyboard-2',
+    task: 'keyboard.suggest',
+    input: { text: 'unsupported input' },
+    policy: { network: 'local-only' }
+  });
+  assert.strictEqual(noSuggestion.status, 'abstain', 'no prediction must abstain without inventing a completion');
+  assert.strictEqual(noSuggestion.value, null);
+
+  console.log('Brain Registry adapters: Thai Primary and offline Keyboard suggestion contracts passed.');
 }
 main().catch(e => { console.error(e); process.exit(1); });
