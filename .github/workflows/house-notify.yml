@@ -89,14 +89,6 @@ jobs:
           if ! cmp -s house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md"; then
             diff -u house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md" || true
           fi
-      - name: Generate authoritative manifest snapshot for strict tests
-        run: python3 tools/make-manifests.py
-      - name: Upload generated manifest snapshot
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: nino-generated-manifest
-          path: ai/manifest.json
-          if-no-files-found: error
       - name: Static gate
         run: node tools/check.js
       - name: Web unit tests
