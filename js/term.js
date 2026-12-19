@@ -23,7 +23,7 @@
     s = s.replace(/\bAKIA[0-9A-Z]{16}\b/g, '[REDACTED ACCESS KEY]');
     s = s.replace(/\bBearer\s+[A-Za-z0-9._~+\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]');
     s = s.replace(/\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '[REDACTED JWT]');
-    s = s.replace(/((?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?key|password|passwd|authorization)\s*[:=]\s*["']?)([^\s"' ,;]{8,})/gi, '$1[REDACTED]');
+    s = s.replace(/((?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|secret[_-]?key|password|passwd|authorization)\s*[:=]\s*["']?)([^\s"' ,;\[\]]{8,})/gi, '$1[REDACTED]');
     return s;
   }
   function sty(st) { var a = []; if (st.c) a.push('color:' + st.c); if (st.b) a.push('font-weight:700'); return a.join(';'); }
