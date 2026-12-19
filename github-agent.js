@@ -343,10 +343,12 @@ return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+allPaths().length+' ไฟ�
 };
 T.gh_outline=async function(a){
 if(isRoot(a.path))return T.gh_tree({depth:1});
-var p=norm(a.path),t=await getText(p);
+var p=norm(a.path),stamp=JSON.stringify(cfg()),scope=stageStorageKey(),tree=S.tree,key=S.treeKey,t=await getText(p);
+if(stamp!==JSON.stringify(cfg())||scope!==stageStorageKey()||tree!==S.tree||key!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างสร้าง Outline — กรุณาลองใหม่');
 if(t===null)return fail('ไม่พบไฟล์ '+p);
 var o=outline(p,t),body=o.length?o.join('\\n'):'(ไม่มีโครงสร้างที่ตรวจพบ — ใช้ gh_read/gh_grep)',outputLimit=body.length>LIM.result;
 if(outputLimit)body=body.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT โครงสร้างถูกตัด; ระบุช่วงหรือค้นชื่อฟังก์ชันต่อ]';
+if(stamp!==JSON.stringify(cfg())||scope!==stageStorageKey()||tree!==S.tree||key!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนก่อนส่ง Outline — กรุณาลองใหม่');
 return good('[OUTLINE '+p+' '+t.split('\\n').length+' บรรทัด rev='+rev(p)+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+body);
 };
 T.gh_read=async function(a){
@@ -704,9 +706,9 @@ return good('multi_read '+secs.length+'/5:\n'+out.join('\n---\n'));
 T.gh_read_func=async function(a){
 var p=norm(a.path),fn=String(a.name||'').trim();
 if(!fn)return fail('name required');
-var txt=await getText(p);
+var configStamp=JSON.stringify(cfg()),stageScope=stageStorageKey(),tree=S.tree,treeKey=S.treeKey,txt=await getText(p);
+if(configStamp!==JSON.stringify(cfg())||stageScope!==stageStorageKey()||tree!==S.tree||treeKey!==S.treeKey)return fail('GitHub Config หรือ Tree เปลี่ยนระหว่างอ่านไฟล์ — กรุณาลองใหม่');
 if(txt===null)return fail('ไม่พบไฟล์ '+p);
-var configStamp=JSON.stringify(cfg()),tree=S.tree,treeKey=S.treeKey;
 var re=declRe(''),m,found=null;
 while((m=re.exec(txt))){
 var name=m[2]||m[3]||m[4];
@@ -714,7 +716,7 @@ if(name!==fn)continue;
 var st=m.index+m[0].length-m[1].length,k=st+m[1].length,d=declEnd(txt,k,declKind(m[1]));
 if(d){found={start:st,end:d.end};break;}
 }
-if(JSON.stringify(cfg())!==configStamp||S.tree!==tree||S.treeKey!==treeKey)return fail('GitHub Config หรือ Tree เปลี่ยนระหว่างค้นหา function — กรุณาลองใหม่');
+if(JSON.stringify(cfg())!==configStamp||stageStorageKey()!==stageScope||S.tree!==tree||S.treeKey!==treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างค้นหา function — กรุณาลองใหม่');
 if(!found)return fail('ไม่พบ declaration ของ '+fn+' ใน '+p+' (รองรับ function/class/const/let/var ที่ประกาศชื่อชัดเจน)');
 var L=txt.split('\n'),startLine=lineAt(txt,found.start),endLine=lineAt(txt,Math.max(found.start,found.end-1));
 var body=txt.slice(found.start,found.end),lines=body.split('\n');
