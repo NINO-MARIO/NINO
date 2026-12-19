@@ -291,8 +291,8 @@
   },
   {
    "path": "js/chat-memory.js",
-   "bytes": 10605,
-   "sha": "2ca80a5afe4c827b"
+   "bytes": 10640,
+   "sha": "407493cd367fe3af"
   },
   {
    "path": "js/classroom.js",
@@ -377,7 +377,7 @@
   {
    "path": "js/focus-chat.js",
    "bytes": 7512,
-   "sha": "30c310b08c2e9c4e"
+   "sha": "73802f9a226fad40"
   },
   {
    "path": "js/fonts.js",
