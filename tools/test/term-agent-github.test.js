@@ -21,7 +21,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         configured: !!(window.ninoGH && window.ninoGH.configured()),
         tools: window.ninoGH && window.ninoGH.tools
       })); } catch (captureError) { pageState = { captureError: String(captureError) }; }
-      console.log('  DIAGNOSTIC waitForFunction timeout: ' + JSON.stringify({ expression: String(fn), pageState, apiRequests, pageErrors: h.errors, consoleErrors: h.logs.slice(-10), apiRequests: apiRequests.slice(-30) }));
+      console.log('  DIAGNOSTIC waitForFunction timeout: ' + JSON.stringify({ expression: String(fn), pageState, apiRequests, pageErrors: h.errors, consoleErrors: h.logs.slice(-10) }));
       throw e;
     }
   };
@@ -93,20 +93,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     i.value = 'agent ตรวจสอบ README ของ Repository';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
-  try {
-    await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('NINO_LONG_LINE_TAIL'), null, { timeout: 10000 });
-  } catch (e) {
-    const diag = await P.evaluate(() => ({
-      configured: !!(window.ninoGH && window.ninoGH.configured()),
-      agentCalls: (window.__agentCalls || []).map(c => JSON.stringify(c.contents)),
-      replyIndex: window.__agentReplyIndex,
-      output: document.querySelector('#nino-console .nc-out') && document.querySelector('#nino-console .nc-out').textContent,
-      termInput: document.querySelector('#nino-console .nc-in input') && document.querySelector('#nino-console .nc-in input').value,
-      githubTools: window.ninoGH && window.ninoGH.tools
-    }));
-    console.log('  DIAGNOSTIC first GitHub turn: ' + JSON.stringify({ diag, apiRequests, pageErrors: h.errors, consoleErrors: h.logs }));
-    throw e;
-  }
+  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('NINO_LONG_LINE_TAIL'), null, { timeout: 10000 });
   const state = await P.evaluate(() => ({
     calls: window.__agentCalls.map(c => JSON.stringify(c.contents)),
     output: document.querySelector('#nino-console .nc-out').textContent,
