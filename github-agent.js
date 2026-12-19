@@ -6,7 +6,7 @@ var BIN=/\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|jar|apk|aab|jks|keystore|woff2
 var PROT=/^(android\/signing\/)/;
 var RUNTIME=/^(app\.js|js\/[\w.-]+\.js|index\.html|style\.css|version\.js|update-notifier\.js|revive\.js|github-agent\.js|nino-agent\.js|service-worker\.js|self-upgrade\.js|code-brain\.js|roleplay-callback\.js|trash\.js)$/;
 var SECRET=/ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_\-]{35}|sk-[A-Za-z0-9]{32,}/;
-var S={tree:null,treeAt:0,treeKey:'',treeEpoch:0,staged:{},blobs:{},scopes:{},turn:{read:0,seen:{}},active:false,rate:null};
+var S={tree:null,treeAt:0,treeKey:'',treeCommitSha:'',treeEpoch:0,staged:{},blobs:{},scopes:{},turn:{read:0,seen:{}},active:false,rate:null};
 var H={};
 var T={};
 function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||'{}');return{owner:String(c.owner||'').trim(),repo:String(c.repo||'NINO').trim(),branch:String(c.branch||'main').trim(),token:String(c.token||'').trim()};}catch(e){return{owner:'',repo:'nino-app',branch:'main',token:''};}}
@@ -83,17 +83,28 @@ function restore(){S.stageKey='';syncStageScope();}
 async function loadTree(force){
 var c=cfg(),key=treeScopeKey(c),configStamp=JSON.stringify(c);
 if(force||S.treeKey!==key){
-S.tree=null;S.treeAt=0;S.scopes={};S.blobs={};S.treeKey=key;
+S.tree=null;S.treeAt=0;S.treeCommitSha='';S.scopes={};S.blobs={};S.treeKey=key;
 }
-if(!force&&S.tree&&Date.now()-S.treeAt<60000)return S.tree;
+if(!force&&S.tree&&Date.now()-S.treeAt<10000)return S.tree;
 var epoch=++S.treeEpoch;
-var res=await api('GET','/git/trees/'+encPath(c.branch)+'?recursive=1',null,undefined,c);
+var refRes=await api('GET','/commits/'+encPath(c.branch),null,undefined,c);
+if(!refRes.ok)throw new Error(await errText(refRes));
+if(epoch!==S.treeEpoch||S.treeKey!==key||JSON.stringify(cfg())!==configStamp)throw new Error('GitHub Config หรือคำขอ Tree เปลี่ยนระหว่างตรวจ Branch — กรุณาลองใหม่');
+var commit=await refRes.json(),commitSha=String(commit.sha||''),treeSha=String(commit.commit&&commit.commit.tree&&commit.commit.tree.sha||'');
+if(!commitSha||!treeSha)throw new Error('GitHub ไม่ส่ง Commit/Tree SHA ที่ถูกต้องสำหรับ Branch นี้');
+if(epoch!==S.treeEpoch||S.treeKey!==key||JSON.stringify(cfg())!==configStamp)throw new Error('GitHub Config เปลี่ยนระหว่างแปลผล Branch — กรุณาลองใหม่');
+if(!force&&S.tree&&S.treeCommitSha===commitSha){
+S.treeAt=Date.now();
+return S.tree;
+}
+var res=await api('GET','/git/trees/'+encodeURIComponent(treeSha)+'?recursive=1',null,undefined,c);
 if(!res.ok)throw new Error(await errText(res));
 if(epoch!==S.treeEpoch||S.treeKey!==key||JSON.stringify(cfg())!==configStamp)throw new Error('GitHub Config หรือคำขอ Tree เปลี่ยนระหว่างโหลด — กรุณาลองใหม่');
 var j=await res.json(),map={};
 if(epoch!==S.treeEpoch||S.treeKey!==key||JSON.stringify(cfg())!==configStamp)throw new Error('GitHub Config เปลี่ยนระหว่างแปลผล Tree — กรุณาลองใหม่');
 (j.tree||[]).forEach(function(e){if(e.type==='blob')map[e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};});
 S.tree={sha:j.sha,map:map,truncated:!!j.truncated};
+S.treeCommitSha=commitSha;
 S.scopes={};
 S.treeAt=Date.now();
 return S.tree;
