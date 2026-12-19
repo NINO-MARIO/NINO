@@ -18,16 +18,13 @@ for (const file of [
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
 }
 
-// Deterministic stand-in isolates the Registry adapter contract from model readiness.
-ctx.NINO.Suggest = {
-  decide: function (text) {
-    if (text !== 'known keyboard input') return null;
-    return {
-      label: 'แนะนำ: ค่าทดสอบ',
-      action: { type: 'append', text: 'ค่าทดสอบ' }
-    };
-  }
+// Load the real suggestion module with a deterministic local character-model stub.
+ctx.MimNgramLM = {
+  ready: function () { return true; },
+  complete: function (text) { return text === 'known keyboard input' ? 'ค่าทดสอบ' : ''; }
 };
+const suggestFile = 'mim/engine/58-suggest.js';
+vm.runInContext(fs.readFileSync(path.join(ROOT, suggestFile), 'utf8'), ctx, { filename: suggestFile });
 const adapterFile = 'mim/engine/63-adapters.js';
 vm.runInContext(fs.readFileSync(path.join(ROOT, adapterFile), 'utf8'), ctx, { filename: adapterFile });
 
