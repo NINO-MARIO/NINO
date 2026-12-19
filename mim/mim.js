@@ -253,7 +253,7 @@
       let extra = teachable ? { fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: webable ? state.lastQ : '' } : null;
       if (fixable) extra = { fix: state.lastQ };
       // คำตอบจากความรู้ของมิ้มมีปุ่มตอบถูก/ไม่ถูก เพื่อให้ผู้ใช้บอกผลได้โดยตรง
-      if (m.entryQ || m.policyDecisionId) extra = Object.assign(extra || {}, { feedback: { entryQ: m.entryQ || '', decisionId: m.policyDecisionId || '' } });
+      if (m.entryQ || m.policyDecisionId) extra = Object.assign(extra || {}, { feedback: { entryQ: m.entryQ || '', decisionId: m.policyDecisionId || '', spikingObservationId: m.spikingObservationId || '' } });
       if (m.log && m.log.length) extra = Object.assign(extra || {}, { log: m.log });
       if (m.refs && m.refs.length) extra = Object.assign(extra || {}, { refs: m.refs });
       if (m.steps && m.steps.length) extra = Object.assign(extra || {}, { steps: m.steps });
@@ -482,13 +482,14 @@
   function feedbackButtons(target) {
     const q = typeof target === 'string' ? target : (target && target.entryQ) || '';
     const decisionId = target && typeof target === 'object' ? target.decisionId || '' : '';
+    const spikingObservationId = target && typeof target === 'object' ? target.spikingObservationId || '' : '';
     const yes = el('button', 'mim-bub-act mim-bub-verdict mim-bub-verdict-yes', 'ตอบถูก');
     const no = el('button', 'mim-bub-act mim-bub-verdict mim-bub-verdict-no', 'ไม่ถูก');
     yes.type = 'button';
     no.type = 'button';
     function send(ok, chosen) {
       if (!state.bus || (!q && !decisionId)) return;
-      state.bus.emit('chat.feedback', { q: q, ok: ok, decisionId: decisionId });
+      state.bus.emit('chat.feedback', { q: q, ok: ok, decisionId: decisionId, spikingObservationId: spikingObservationId });
       yes.disabled = true;
       no.disabled = true;
       chosen.textContent = 'บันทึกแล้ว';
