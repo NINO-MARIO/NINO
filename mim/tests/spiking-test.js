@@ -9,6 +9,11 @@ function load(storage) {
   vm.createContext(ctx); vm.runInContext(SRC, ctx, { filename: '61-spiking.js' });
   return ctx.NINO.Spiking;
 }
+function teach(S, tokens, question, answer, reward) {
+  const observation = S.present(tokens, question);
+  S.bind(answer, observation.observationId);
+  return S.feedback(answer, reward, observation.observationId);
+}
 let ok = 0, bad = 0;
 function check(name, fn) { try { fn(); ok++; console.log('  ok  ' + name); } catch (e) { bad++; console.log('  FAIL ' + name + ' :: ' + e.message); } }
 console.log('== มิ้ม สมองเข็ม LIF');
@@ -21,15 +26,15 @@ check('ไม่มีเอาต์พุตตอนเริ่มต้น 
 
 check('รางวัลให้คู่โทเคน-คำตอบแล้วตัดสินตามนั้น', () => {
   const S = load(memStorage());
-  S.present(['ดอย', 'สูง'], 'q1'); S.feedback('ดอยอินทนนท์', true);
-  S.present(['ปลา', 'หายใจ'], 'q2'); S.feedback('เหงือก', true);
+  teach(S, ['ดอย', 'สูง'], 'q1', 'ดอยอินทนนท์', true);
+  teach(S, ['ปลา', 'หายใจ'], 'q2', 'เหงือก', true);
   const r = S.present(['ดอย', 'สูง'], 'q3');
   assert.strictEqual(r.top, 'ดอยอินทนนท์');
 });
 
 check('ผลเป็นกำหนดได้: อินพุตและสถานะเดิมให้ผลเดิมเสมอ', () => {
   const st = memStorage(); const S = load(st);
-  S.present(['ดอย'], 'a'); S.feedback('ดอยอินทนนท์', true);
+  teach(S, ['ดอย'], 'a', 'ดอยอินทนนท์', true);
   const a = JSON.stringify(S.present(['ดอย'], 'x').ranked);
   const b = JSON.stringify(S.present(['ดอย'], 'x').ranked);
   assert.strictEqual(a, b);
@@ -37,31 +42,31 @@ check('ผลเป็นกำหนดได้: อินพุตและ�
 
 check('การลงโทษย้อนกลับได้: รางวัลแล้วลงโทษแล้วรางวัลใหม่ กลับมาตอบเดิมได้', () => {
   const S = load(memStorage());
-  S.present(['ทะเล'], 'a'); S.feedback('น้ำเค็ม', true);
-  S.present(['ทะเล'], 'b'); S.feedback('น้ำเค็ม', false);
-  S.present(['ทะเล'], 'c'); S.feedback('น้ำเค็ม', false);
-  S.present(['ทะเล'], 'd'); S.feedback('น้ำเค็ม', true);
-  S.present(['ทะเล'], 'e'); S.feedback('น้ำเค็ม', true);
+  teach(S, ['ทะเล'], 'a', 'น้ำเค็ม', true);
+  teach(S, ['ทะเล'], 'b', 'น้ำเค็ม', false);
+  teach(S, ['ทะเล'], 'c', 'น้ำเค็ม', false);
+  teach(S, ['ทะเล'], 'd', 'น้ำเค็ม', true);
+  teach(S, ['ทะเล'], 'e', 'น้ำเค็ม', true);
   assert.strictEqual(S.present(['ทะเล'], 'f').top, 'น้ำเค็ม');
 });
 
 check('น้ำหนักถูกจำกัดช่วง 0 ถึง WMAX', () => {
   const st = memStorage(); const S = load(st);
-  for (let i = 0; i < 30; i++) { S.present(['ท'], 'r' + i); S.feedback('ก', true); }
+  for (let i = 0; i < 30; i++) { teach(S, ['ท'], 'r' + i, 'ก', true); }
   const w = S.state().w;
   for (const k in w) assert.ok(w[k] >= 0 && w[k] <= S.WMAX + 1e-9, k + '=' + w[k]);
 });
 
 check('ลงโทษจนเส้นหมดแล้วเส้นนั้นหายไป (ไม่เก็บค่าติดลบ)', () => {
   const S = load(memStorage());
-  S.present(['ห'], 'a'); S.feedback('ฮ', true);
-  for (let i = 0; i < 10; i++) { S.present(['ห'], 'b' + i); S.feedback('ฮ', false); }
+  teach(S, ['ห'], 'a', 'ฮ', true);
+  for (let i = 0; i < 10; i++) { teach(S, ['ห'], 'b' + i, 'ฮ', false); }
   assert.strictEqual(S.state().w['ห>ฮ'], undefined);
 });
 
 check('ความรู้จำถาวรหลังโหลดใหม่', () => {
   const st = memStorage(); const S1 = load(st);
-  S1.present(['ฝน'], 'a'); S1.feedback('ร่ม', true);
+  teach(S1, ['ฝน'], 'a', 'ร่ม', true);
   const S2 = load(st);
   assert.strictEqual(S2.present(['ฝน'], 'b').top, 'ร่ม');
 });
@@ -69,7 +74,7 @@ check('ความรู้จำถาวรหลังโหลดใหม�
 check('จำนวนเส้นไม่เกินเพดาน', () => {
   const S = load(memStorage());
   const toks = []; for (let i = 0; i < 30; i++) toks.push('t' + i);
-  for (let i = 0; i < 200; i++) { S.present(toks.slice(0, 20), 'x' + i); S.feedback('ans' + (i % 60), true); }
+  for (let i = 0; i < 200; i++) { teach(S, toks.slice(0, 20), 'x' + i, 'ans' + (i % 60), true); }
   assert.ok(Object.keys(S.state().w).length <= 4000);
 });
 
@@ -85,27 +90,43 @@ check('สมองตอบเรื่องความคิดจากก�
 check('ถ้าพื้นที่เก็บใช้ไม่ได้ ยังทำงานได้และไม่โยนข้อผิดพลาด', () => {
   const broken = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
   const S = load(broken);
-  S.present(['ก'], 'a'); assert.ok(S.feedback('ข', true) === true);
+  assert.ok(teach(S, ['ก'], 'a', 'ข', true) === true);
 });
 
 check('จัดลำดับ: ยังไม่เคยเรียน คงลำดับเดิมทุกครั้ง', () => {
   const S = load(memStorage());
   assert.deepStrictEqual(S.rerank(['ดอย', 'สูง'], ['ก', 'ข', 'ค']), ['ก', 'ข', 'ค']);
-  S.present(['ดอย', 'สูง'], 'q'); S.feedback('ค', true);
+  teach(S, ['ดอย', 'สูง'], 'q', 'ค', true);
   assert.deepStrictEqual(S.rerank(['ดอย', 'สูง'], ['ก', 'ข', 'ค']), ['ค', 'ก', 'ข']);
 });
 
 check('จัดลำดับ: ไม่มีโทเคนที่รู้จัก คงลำดับเดิม', () => {
   const S = load(memStorage());
-  S.present(['ดอย'], 'q'); S.feedback('ค', true);
+  teach(S, ['ดอย'], 'q', 'ค', true);
   assert.deepStrictEqual(S.rerank(['ฟ้า'], ['ก', 'ค']), ['ก', 'ค']);
 });
 
-check('ผูกคำตอบ: อ่านค่าที่ผูกไว้ และเคลียร์ได้', () => {
+check('ผลตอบรับเก่าผูกกับ observation เดิม แม้คำตอบซ้ำกับรอบใหม่', () => {
   const S = load(memStorage());
-  assert.strictEqual(S.boundTo(), null);
-  S.bind('ดอยอินทนนท์'); assert.strictEqual(S.boundTo(), 'ดอยอินทนนท์');
-  S.bind(null); assert.strictEqual(S.boundTo(), null);
+  const old = S.present(['โทเคนเก่า'], 'คำถามเก่า').observationId;
+  S.bind('คำตอบซ้ำ', old);
+  const newer = S.present(['โทเคนใหม่'], 'คำถามใหม่').observationId;
+  S.bind('คำตอบซ้ำ', newer);
+  assert.strictEqual(S.feedback('คำตอบซ้ำ', true, old), true);
+  assert.strictEqual(S.state().w['โทเคนเก่า>คำตอบซ้ำ'], S.ETA);
+  assert.strictEqual(S.state().w['โทเคนใหม่>คำตอบซ้ำ'], undefined);
+  assert.strictEqual(S.feedback('คำตอบซ้ำ', false, old), false, 'an observation can be consumed only once');
+  assert.strictEqual(S.feedback('คำตอบซ้ำ', true, newer), true);
+  assert.strictEqual(S.state().w['โทเคนใหม่>คำตอบซ้ำ'], S.ETA);
+});
+
+check('ไม่รับผลตอบรับที่ไม่มี observation ID หรือผูกกับคำตอบอื่น', () => {
+  const S = load(memStorage());
+  const id = S.present(['ก'], 'คำถาม').observationId;
+  S.bind('คำตอบจริง', id);
+  assert.strictEqual(S.feedback('คำตอบจริง', true), false);
+  assert.strictEqual(S.feedback('คำตอบอื่น', true, id), false);
+  assert.strictEqual(S.feedback('คำตอบจริง', true, id), true);
 });
 
 console.log('\nผ่าน ' + ok + ' ไม่ผ่าน ' + bad);
