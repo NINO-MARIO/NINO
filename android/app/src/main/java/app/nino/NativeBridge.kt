@@ -198,8 +198,7 @@ class NativeBridge(
             "cancel" -> {
                 val t = m.optString("target")
                 jobs.remove(t)?.disconnect()
-                cancels[t]?.set(true)
-                llm.stopGeneration()
+                cancels[t]?.let { llm.cancelGeneration(t, it) }
                 send(done())
             }
 
@@ -216,7 +215,7 @@ class NativeBridge(
             "llm.chat" -> llmOp(send, id, op) { flag ->
                 val msgs = m.optJSONArray("messages") ?: JSONArray()
                 llm.chat(
-                    m.optString("model"), msgs, m.optInt("maxTokens", 256),
+                    id, m.optString("model"), msgs, m.optInt("maxTokens", 256),
                     m.optDouble("temperature", 0.7), m.optBoolean("longOut", false), flag
                 ) { chunk -> send(JSONObject().put("chunk", chunk)) }
             }

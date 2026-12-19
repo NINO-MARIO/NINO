@@ -68,6 +68,30 @@ check('ผลตอบรับของคำถามที่ไม่ตร�
   assert.strictEqual(JSON.stringify(B.state().learned), before);
 });
 
+check('ผลตอบรับแบบ turn-scoped ใช้ decisionId ไม่สับสนเมื่อคำถามซ้ำ', () => {
+  const st = makeStore(); const B = load(st);
+  const first = B.decideWithContext('คำถามเดิม');
+  const second = B.decideWithContext('คำถามเดิม');
+  assert.notStrictEqual(first.decisionId, second.decisionId, 'decision IDs must be unique');
+  const before = Object.assign({}, B.state().learned);
+  assert.strictEqual(B.onDecisionFeedback(first.decisionId, false), true);
+  const afterFirst = B.state();
+  assert.strictEqual(afterFirst.last.id, second.decisionId, 'rating the older turn must not clear the newer turn');
+  assert.ok(afterFirst.pending.some(d => d.id === second.decisionId), 'newer decision remains pending');
+  assert.strictEqual(afterFirst.learned[first.action], Math.max(-2, Math.min(2, before[first.action] - 0.15)));
+  assert.strictEqual(B.onDecisionFeedback(first.decisionId, true), false, 'a decision can only be rated once');
+  assert.strictEqual(B.onDecisionFeedback(second.decisionId, true), true);
+  assert.strictEqual(B.state().pending.length, 0, 'both decisions are consumed independently');
+});
+
+check('decisionId ที่ยังรออยู่คงอยู่หลังโหลดใหม่', () => {
+  const st = makeStore(); const B1 = load(st);
+  const d = B1.decideWithContext('คำถามที่ยังไม่ให้คะแนน');
+  const B2 = load(st);
+  assert.strictEqual(B2.onDecisionFeedback(d.decisionId, true), true);
+  assert.strictEqual(B2.state().pending.length, 0);
+});
+
 check('บันทึกความคิดจำกัด 20 รายการ', () => {
   const B = load(makeStore());
   for (let i = 0; i < 35; i++) B.decide('q' + i);

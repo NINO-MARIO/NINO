@@ -24,7 +24,7 @@
 
   let memState = null;
 
-  function fresh() { return { idx: 0, learned: { related: 0, alt: 0 }, thoughts: [], history: [], last: null }; }
+  function fresh() { return { idx: 0, learned: { related: 0, alt: 0 }, thoughts: [], history: [], last: null, decisionSeq: 0, pending: [] }; }
 
   function load() {
     try {
@@ -63,13 +63,16 @@
 
   function clock() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
-  // ตัดสิน: คืน 'related' หรือ 'alt' และบันทึกความคิดหนึ่งรายการ
-  function decide(question) {
+  // ตัดสินและสร้างรหัสอ้างอิงเฉพาะของแต่ละรอบ เพื่อไม่ให้ผลตอบรับเก่าไปแก้รอบใหม่
+  // decide() ยังคงคืน action แบบข้อความเพื่อรักษาความเข้ากันได้กับโค้ดเดิม
+  function decideWithContext(question) {
     const recs = data() || [];
     const s = load();
     const rec = recs.length ? recs[s.idx % recs.length] : null;
     const w = weights(s, rec);
     const action = w.alt > w.related ? 'alt' : 'related';
+    s.decisionSeq = (Number(s.decisionSeq) || 0) + 1;
+    const decisionId = 'mim-brain-' + Date.now().toString(36) + '-' + s.decisionSeq.toString(36);
     const thought = {
       t: clock(),
       region: rec ? rec.id : '',
@@ -78,23 +81,51 @@
       decide: action === 'alt' ? 'ถามให้เลือกเส้นทาง' : 'บอกเรื่องใกล้เคียงที่รู้',
       q: String(question || '').slice(0, 120)
     };
-    s.last = { action: action, q: thought.q, t: Date.now() };
+    const pending = { id: decisionId, action: action, q: thought.q, t: Date.now() };
+    s.last = pending;
+    s.pending = Array.isArray(s.pending) ? s.pending : [];
+    s.pending.push(pending);
+    s.pending = s.pending.slice(-50);
     s.thoughts.push(thought);
     s.thoughts = s.thoughts.slice(-THOUGHT_MAX);
     if (recs.length) s.idx = (s.idx + 1) % recs.length;
     save(s);
-    return action;
+    return { action: action, decisionId: decisionId };
   }
 
-  // ผลตอบรับจากผู้ใช้ (ตอบถูก = true, ไม่ถูก = false) ปรับเฉพาะการตัดสินล่าสุดของคำถามเดียวกัน
+  function decide(question) {
+    return decideWithContext(question).action;
+  }
+
+  // ผลตอบรับแบบใหม่ผูกกับ decisionId ของฟองคำตอบนั้น ไม่อาศัยช่อง last ที่เป็น global
+  function onDecisionFeedback(decisionId, ok) {
+    if (!decisionId) return false;
+    const s = load();
+    s.pending = Array.isArray(s.pending) ? s.pending : [];
+    const i = s.pending.findIndex(d => d && d.id === decisionId);
+    if (i < 0) return false;
+    const decision = s.pending[i];
+    if (!decision || (decision.action !== 'related' && decision.action !== 'alt')) return false;
+    s.pending.splice(i, 1);
+    const d = ok ? LEARN_UP : LEARN_DOWN;
+    s.learned[decision.action] = Math.max(-LEARN_CAP, Math.min(LEARN_CAP, s.learned[decision.action] + d));
+    s.history.push({ id: decision.id, action: decision.action, ok: !!ok, t: Date.now() });
+    s.history = s.history.slice(-HISTORY_MAX);
+    if (s.last && s.last.id === decisionId) s.last = null;
+    save(s);
+    return true;
+  }
+
+  // API เดิมคงไว้สำหรับ caller เก่า; caller ใหม่ควรใช้ onDecisionFeedback(id, ok)
   function onFeedback(question, ok) {
     const s = load();
     if (!s.last || s.last.q !== String(question || '').slice(0, 120)) return false;
+    const decision = s.last;
     const d = ok ? LEARN_UP : LEARN_DOWN;
-    // ค่าที่เรียนได้เป็นส่วนเพิ่มคงที่ต่อการกระทำ ไม่ผูกกับรายการ neuropil ใดรายการ
-    s.learned[s.last.action] = Math.max(-LEARN_CAP, Math.min(LEARN_CAP, s.learned[s.last.action] + d));
-    s.history.push({ action: s.last.action, ok: !!ok, t: Date.now() });
+    s.learned[decision.action] = Math.max(-LEARN_CAP, Math.min(LEARN_CAP, s.learned[decision.action] + d));
+    s.history.push({ id: decision.id || null, action: decision.action, ok: !!ok, t: Date.now() });
     s.history = s.history.slice(-HISTORY_MAX);
+    if (Array.isArray(s.pending) && decision.id) s.pending = s.pending.filter(x => x && x.id !== decision.id);
     s.last = null;
     save(s);
     return true;
@@ -126,5 +157,5 @@
     return null;
   }
 
-  NINO.Brain = { decide: decide, onFeedback: onFeedback, state: stateSnapshot, oracleReply: oracleReply, statsReply: statsReply, priors: priors, weights: weights, KEY: KEY };
+  NINO.Brain = { decide: decide, decideWithContext: decideWithContext, onFeedback: onFeedback, onDecisionFeedback: onDecisionFeedback, state: stateSnapshot, oracleReply: oracleReply, statsReply: statsReply, priors: priors, weights: weights, KEY: KEY };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

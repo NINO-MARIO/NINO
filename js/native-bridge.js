@@ -1,7 +1,10 @@
 (function(){var NN=window.NinoNative;if(!NN||typeof NN.postMessage!=='function')return;
 var pend={},seq=0,enc=new TextEncoder(),PH='••••(ตู้นิรภัย)';
+/* A page-scoped nonce prevents request IDs from being reused after WebView reload.
+   A delayed cancel from an older page must never match a new operation. */
+var epoch=(function(){try{var a=new Uint32Array(4);window.crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return x.toString(36);}).join('');}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2);}})();
 NN.onmessage=function(ev){var m;try{m=JSON.parse(ev.data);}catch(e){return;}var p=pend[m.id];if(p)p(m);};
-function send(msg,cb){var id='n'+(++seq);msg.id=id;pend[id]=cb;NN.postMessage(JSON.stringify(msg));return id;}
+function send(msg,cb){var id='n'+epoch+'-'+(++seq);msg.id=id;pend[id]=cb;NN.postMessage(JSON.stringify(msg));return id;}
 function rpc(msg){return new Promise(function(res,rej){send(msg,function(m){if(m.error){delete pend[m.id];rej(new Error(m.error));}else if(m.done){delete pend[m.id];res(m);}});});}
 function call(op,params,onEv){if(params&&(Object.prototype.hasOwnProperty.call(params,'id')||Object.prototype.hasOwnProperty.call(params,'op'))){var pe=Promise.reject(new Error('bridge params "id"/"op" are reserved (use another name)'));pe.cancel=function(){};return pe;}var id,p=new Promise(function(res,rej){id=send(Object.assign({op:op},params||{}),function(m){if(m.error){delete pend[m.id];var e=new Error(m.error);e.code=m.code||'';rej(e);return;}if(onEv){try{onEv(m);}catch(x){}}if(m.done){delete pend[m.id];res(m);}});});p.cancel=function(){send({op:'cancel',target:id},function(m){delete pend[m.id];});};return p;}
 window.ninoNative={call:call,bridge:9,info:function(){return rpc({op:'info'}).then(function(m){return m.info;});},vaultHas:function(n){return rpc({op:'vault.has',name:n}).then(function(m){return !!m.has;});},vaultSet:function(n,v){return rpc({op:'vault.set',name:n,value:v});},vaultDel:function(n){return rpc({op:'vault.del',name:n});}};

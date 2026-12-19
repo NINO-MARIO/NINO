@@ -24,7 +24,7 @@ class LlmError(val code: String) : Exception(code)
  * Only one model is allowed: its release tag, file, size and sha256 are pinned here, and a download is accepted
  * only when the size and hash match. The file is an asset of the GitHub release TAG (built by
  * .github/workflows/model-release.yml from Nanthasit/sakthai-coder-1.5b at revision ORIGIN_REVISION).
- * Native calls are serialized by [lock]; stopGeneration() may run from any thread.
+ * Native calls are serialized by [lock]; request-scoped cancellation is coordinated by generation ownership.
  */
 class NinoLlm(private val ctx: Context) {
     companion object {
@@ -68,6 +68,7 @@ class NinoLlm(private val ctx: Context) {
     }
 
     private val lock = Any()
+    private val generationOwner = ActiveLlmGeneration()
     @Volatile private var handle = 0L
     @Volatile private var loaded = false
     @Volatile private var loadedId = ""
@@ -261,6 +262,7 @@ class NinoLlm(private val ctx: Context) {
      * Returns { stats: [...] } from the library.
      */
     fun chat(
+        requestId: String,
         model: String,
         messages: JSONArray,
         maxTokens: Int,
@@ -272,6 +274,7 @@ class NinoLlm(private val ctx: Context) {
         specOf(model)
         if (messages.length() == 0) throw LlmError("INVALID_INPUT")
         synchronized(lock) {
+            if (cancel.get()) throw LlmError("CANCELLED")
             if (!loaded || handle == 0L || loadedId != model) throw LlmError("NOT_LOADED")
             val n = messages.length()
             val roles = Array(n) { messages.getJSONObject(it).optString("role", "user").toByteArray(UTF8) }
@@ -279,6 +282,7 @@ class NinoLlm(private val ctx: Context) {
             val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
             val stream = Utf8Stream(onChunk)
             val sink = NativeLlama.Sink { b -> if (!cancel.get()) stream.push(b) }
+            if (!generationOwner.begin(requestId, cancel)) throw LlmError("CANCELLED")
             generating = true
             val stats = try {
                 NativeLlama.generate(
@@ -290,6 +294,7 @@ class NinoLlm(private val ctx: Context) {
                 )
             } finally {
                 generating = false
+                generationOwner.finish(requestId)
             }
             stream.finish()
             if (cancel.get()) throw LlmError("CANCELLED")
@@ -297,10 +302,12 @@ class NinoLlm(private val ctx: Context) {
         }
     }
 
-    /** Asks the library to stop the turn that is running, if any. Safe to call from any thread. */
-    fun stopGeneration() {
-        val h = handle
-        if (generating && h != 0L) NativeLlama.cancel(h)
+    /** Cancels only the generation owned by requestId; safe for queued and unrelated bridge operations. */
+    fun cancelGeneration(requestId: String, cancel: AtomicBoolean) {
+        generationOwner.cancel(requestId, cancel) {
+            val h = handle
+            if (h != 0L) NativeLlama.cancel(h)
+        }
     }
 
     fun unload() {
