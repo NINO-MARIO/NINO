@@ -66,6 +66,7 @@ S.tree=null;S.treeAt=0;S.scopes={};S.blobs={};S.treeKey=key;
 if(!force&&S.tree&&Date.now()-S.treeAt<60000)return S.tree;
 var res=await api('GET','/git/trees/'+encPath(c.branch)+'?recursive=1');
 if(!res.ok)throw new Error(await errText(res));
+if(stageStorageKey(cfg())!==stageStorageKey(c))throw new Error('GitHub Repository/Branch เปลี่ยนระหว่างโหลด Tree — กรุณาลองใหม่');
 var j=await res.json(),map={};
 (j.tree||[]).forEach(function(e){if(e.type==='blob')map[e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};});
 S.tree={sha:j.sha,map:map,truncated:!!j.truncated};
@@ -74,12 +75,13 @@ S.treeAt=Date.now();
 return S.tree;
 }
 async function loadScopedTree(prefix){
-var key=norm(prefix),root=await loadTree(false),cached=S.scopes[key];
+var key=norm(prefix),c=cfg(),root=await loadTree(false),cached=S.scopes[key];
 if(cached&&cached.rootSha===root.sha)return cached;
 if(cached)delete S.scopes[key];
 var parts=key.split('/'),sha=root.sha;
 for(var i=0;i<parts.length;i++){
 var res=await api('GET','/git/trees/'+encodeURIComponent(sha));
+if(stageStorageKey(cfg())!==stageStorageKey(c)||S.tree!==root)throw new Error('GitHub Repository/Branch เปลี่ยนระหว่างสำรวจ subtree — กรุณาลองใหม่');
 if(!res.ok)throw new Error(await errText(res));
 var node=await res.json(),entry=(node.tree||[]).filter(function(e){return e.path===parts[i];})[0];
 if(!entry)throw new Error('ไม่พบ path ใน Git tree: '+prefix);
@@ -93,6 +95,7 @@ if(entry.type!=='tree')throw new Error('ชนิด path ไม่รองร�
 sha=entry.sha;
 }
 var res=await api('GET','/git/trees/'+encodeURIComponent(sha)+'?recursive=1');
+if(stageStorageKey(cfg())!==stageStorageKey(c)||S.tree!==root)throw new Error('GitHub Repository/Branch เปลี่ยนระหว่างโหลด subtree — กรุณาลองใหม่');
 if(!res.ok)throw new Error(await errText(res));
 var tree=await res.json(),added=0;
 (tree.tree||[]).forEach(function(e){if(e.type==='blob'){S.tree.map[parts.join('/')+'/'+e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};added++;}});
@@ -669,5 +672,5 @@ function stageText(p,text){syncStageScope();var pp=norm(p),e0=S.tree&&S.tree.map
 function readText(p){return getText(norm(p));}
 T.gh_diagnose=async function(a){var p=norm(a.path),txt=await getText(p);if(txt===null)return fail('not found '+p);var L=txt.split('\n'),iss=[],bc=0,pr=0,br=0;for(var i=0;i<L.length;i++){for(var j=0;j<L[i].length;j++){var c=L[i][j];if(c==='{')bc++;else if(c==='}')bc--;else if(c==='(')pr++;else if(c===')')pr--;else if(c==='[')br++;else if(c===']')br--;}}if(bc)iss.push('brace \u0394'+bc);if(pr)iss.push('paren \u0394'+pr);if(br)iss.push('bracket \u0394'+br);var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;if(sc>1)iss.push('script blocks: '+sc);var fns=txt.match(/(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)/g)||[],nm={};fns.forEach(function(f){var n=f.replace(/^(?:function|const|let|var)\s+/,'');if(nm[n])iss.push('dup: '+n);nm[n]=1;});return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK'));};
 restore();
-window.ninoGH={paths:allPaths,check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:ensureTree,setHooks:setHooks,stageText:stageText,readText:readText,stagedList:function(){return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
+window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:ensureTree,setHooks:setHooks,stageText:stageText,readText:readText,stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
 })();
