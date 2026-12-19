@@ -68,6 +68,22 @@ function ask(q) { w.out.length = 0; w.chat.handle(q); return last(); }
   const miss = w.chat.feedback('ไม่มีคำถามนี้ในคลังแน่นอน', true);
   ok(miss.status === 'missing', 'unknown question returns missing without throwing');
 
+  // เป้าหมายของความรู้กับการตัดสินใจต้องถูกส่งแยกกัน และไม่ใช้คำถามเป็นตัวระบุแทน decisionId
+  const policyEvents = [];
+  let legacyPolicyCalls = 0;
+  w.N.Brain = {
+    onDecisionFeedback(id, verdict) { policyEvents.push({ id, verdict }); return id === 'decision-related' || id === 'decision-from-ui'; },
+    onFeedback() { legacyPolicyCalls++; return true; }
+  };
+  const both = w.chat.feedback(Q, false, 'decision-related');
+  ok(both.status === 'saved' && both.entry === true && both.policy === true, 'one verdict can target the knowledge entry and its exact policy decision');
+  const policyOnly = w.chat.feedback('', true, 'decision-from-ui');
+  ok(policyOnly.status === 'saved' && policyOnly.entry === false && policyOnly.policy === true, 'policy-only feedback works without a knowledge entry');
+  ok(policyEvents.length === 2 && policyEvents[0].id === 'decision-related' && policyEvents[1].id === 'decision-from-ui', 'exact decision IDs reach Brain Policy');
+  ok(legacyPolicyCalls === 0, 'turn-scoped feedback does not call the legacy latest-question feedback route');
+  w.bus.emit('chat.feedback', { q: Q, ok: true, decisionId: 'decision-from-ui' });
+  ok(policyEvents.length === 3 && policyEvents[2].id === 'decision-from-ui', 'chat.feedback bus forwards decisionId from the UI');
+
   // คงอยู่หลังโหลดใหม่
   const before = JSON.stringify(w.store.find(Q).fb);
   w = world(mem);
