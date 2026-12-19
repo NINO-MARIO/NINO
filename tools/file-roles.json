@@ -392,5 +392,7 @@
   "docs/plans/NINO-process-plan.md": "แผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) เอกสารอ้างอิงของเฟส 0–5",
   "tools/merge-guard.js": "ตรรกะประตูก่อนรวม PR: ปฏิเสธถ้า check-run ยังไม่จบหรือไม่ผ่าน",
   "tools/merge-guard.sh": "คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh)",
-  "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส"
+  "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส",
+  "docs/MULTI_BRAIN_ARCHITECTURE.md": "บันทึกทิศทางสถาปัตยกรรม Multi-Brain ของ NINO: ขอบเขต MiM, บทบาทสมอง, การสตรีม, ความเป็นส่วนตัว และลำดับการพัฒนา",
+  "docs/MULTI_BRAIN_AUDIT.md": "บันทึกผลตรวจสอบ Multi-Brain แบบ checkpoint: หลักฐานจาก source, การเชื่อมต่อ, test coverage, CI และช่องว่างที่ยังต้องพิสูจน์"
 }
