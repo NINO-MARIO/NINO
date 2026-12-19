@@ -67,6 +67,8 @@ jobs:
           node mim/tests/eval-retrieval.js --gate
       - name: OTA core tests on a plain JVM (hashing, signatures, zip safety, rollback, shell, log)
         run: bash android/core-tests/run.sh
+      - name: APK Android install compatibility checker tests
+        run: bash tools/test/apk-compat.test.sh
 
   android-unit-tests:
     name: Android local unit tests (PR only)
