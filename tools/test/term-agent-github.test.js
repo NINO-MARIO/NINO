@@ -18,7 +18,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
-    apiRequests.push({ method, path: u.pathname });
+    apiRequests.push({ method, path: u.pathname, search: u.search });
     if (method !== 'GET') return route.fulfill({ status: 405, body: 'read-only test server' });
     if (u.pathname.endsWith('/commits/main') && persistentCommitFailures > 0) {
       persistentCommitFailures--;
@@ -140,7 +140,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents))
   }), cacheCallStart);
   ok(freshRead.calls[1] && freshRead.calls[1].includes('Repository version 2 is current.'), 'branch HEAD change invalidates the old tree/blob cache before the next read');
-  ok(apiRequests.some(r => r.path.endsWith('/git/trees/tree-test-2?recursive=1')), 'new branch commit loads its new Git tree');
+  ok(apiRequests.some(r => r.path.endsWith('/git/trees/tree-test-2') && r.search === '?recursive=1'), 'new branch commit loads its new Git tree');
   ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-readme-2')), 'new branch commit fetches the updated README blob');
 
   // GitHub API ตอบ 404 ตอนอ่าน Blob: ต้องรายงานข้อผิดพลาด ไม่แปลว่าไฟล์ว่างหรือ fallback ไป Shell
