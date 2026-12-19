@@ -510,7 +510,7 @@
           var called = false, ghReports = [];
           for (var k = 0; k < p.gh.length; k++) {
             var call = p.gh[k];
-            if (!Object.prototype.hasOwnProperty.call(ghReadOnly, call.name)) { println('ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name); continue; }
+            if (!Object.prototype.hasOwnProperty.call(ghReadOnly, call.name)) { var denied = 'ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name; println(denied); ghReports.push('[ระบบ] ' + denied + '. เลือกใช้เฉพาะเครื่องมืออ่านที่ระบุในคำสั่งระบบ'); called = true; continue; }
             view.note('กำลังอ่าน Repository: ' + call.name);
             var result;
             try { result = await GH.run(call.name, call.args); }
