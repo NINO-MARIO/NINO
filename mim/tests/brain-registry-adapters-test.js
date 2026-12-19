@@ -18,11 +18,27 @@ for (const file of [
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
 }
 
-// Load the real suggestion module, then replace its decision boundary with a deterministic
-// fixture. This keeps this test focused on Registry adapter mapping; the browser test
-// separately verifies that the real module safely abstains on empty input.
+// Load the real suggestion module with deterministic local fallback components.
+// No character model is installed in this VM: availability must still be true because
+// the lexicon/speller/next-word path is usable.
+ctx.NINO.BASE_WORDS = [];
+ctx.NINO.Lexicon = function () {
+  this.segment = function () { return [{ w: 'สวัสดี' }]; };
+};
+ctx.NINO.NextWord = function () {
+  this.trainLines = function () {};
+  this.predict = function () { return ['ครับ']; };
+};
+ctx.NINO.Speller = function () {
+  this.suggest = function () { return []; };
+};
 const suggestFile = 'mim/engine/58-suggest.js';
 vm.runInContext(fs.readFileSync(path.join(ROOT, suggestFile), 'utf8'), ctx, { filename: suggestFile });
+assert.strictEqual(ctx.NINO.Suggest.available(), true,
+  'keyboard is available when local lexicon fallback exists without character models');
+const fallbackSuggestion = ctx.NINO.Suggest.decide('สวัสดี ');
+assert.ok(fallbackSuggestion && fallbackSuggestion.label === 'ต่อด้วย: ครับ',
+  'lexicon next-word fallback can produce a suggestion without character models');
 ctx.NINO.Suggest.decide = function (text) {
   if (text === 'known keyboard input') {
     return { label: 'แนะนำ: ค่าทดสอบ', action: { type: 'append', text: 'ค่าทดสอบ' } };
