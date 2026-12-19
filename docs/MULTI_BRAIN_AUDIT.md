@@ -722,3 +722,41 @@ All configured workflows completed successfully on exact head `81ce5623bc9cf5fac
 ### Remaining boundary
 
 This confirms the configured automated suites and emulator smoke path, not real-world Thai typing quality, complete orthographic segmentation, physical-device compatibility, or performance. Keep the PR open pending formal review. Continue with edge-case audit and focused tests without merging to `main`.
+
+
+## Checkpoint 19 — Thai boundary regression completion and exact-head CI
+
+**Date:** 2026-12-19  
+**PR head tested:** `c62125b640629f9ea76ac73c3a2995cda4cd8de2`
+
+### Thai segmentation and suggestion regressions
+
+- `35-lexicon.js` keeps Thai preposed vowels with their following consonant and attaches postposed dependent vowels (including sara am) and combining marks to the base consonant for dictionary-boundary matching.
+- The focused lexicon tests now include the special independent Thai characters/signs `ฤ`, `ฦ`, `ฯ`, and `ๆ`, verifying that these remain preserved as independent units rather than being incorrectly absorbed by the consonant-cluster rule.
+- Adversarial lexicon fixtures continue to verify that tempting partial entries cannot split tested valid clusters or emit detached leading combining-mark tokens.
+- The suggestion engine rejects punctuation/symbol-only trailing context. The Browser Registry-level test exercises the public `BrainRegistry` API with `ภาษาไทย , ` and verifies an abstention with a null suggestion.
+- The lexicon orthographic-cluster scanner remains distinct from the speller's Unicode-grapheme distance helper. These targeted tests do not establish complete Thai orthographic or word-segmentation correctness.
+
+### Exact-head CI results
+
+GitHub confirmed the PR head remained the exact SHA above when checked. All configured jobs completed successfully:
+
+- House run `50508004018`, job `155845799178`: **success**, including House rules, Brain Registry contract and legacy adapter tests, loader-order checks, Thai lexicon segmentation, Keyboard Brain specialist tests, and MiM specialist unit/integration suites.
+- Browser integration run `50508004018`, job `155845798867`: **success**, including Static Gate, Web Unit Tests, MiM feedback UI browser integration, Provider endpoint/API regression, Provider credential Vault, Terminal Agent shell safety, and GitHub read-only integration.
+- Android Sim run `50508003985`, job `155845829270`: **success**, including Native Vault host-policy tests, APK assembly, release-path validation, artifact collection, Android Emulator API 34 / x86_64 execution, and result/screenshot collection.
+
+These results confirm the configured CI and emulator workflow for this exact PR head. They do not prove physical-device compatibility, complete brain integration, broad Thai typing quality, or a real-device performance benchmark.
+
+### PR and privacy boundaries
+
+- PR #189 remains **open and unmerged**. The latest review query returned no submitted formal reviews.
+- Do not merge until required checks pass on the exact latest head and formal review is complete.
+- No ordinary-chat routing through Brain Registry was introduced by this checkpoint.
+- Private MiM knowledge and conversation history remain outside Keyboard lexicon/training inputs; no online transmission or silent provider fallback was added.
+
+### Next audit actions
+
+1. Continue with realistic mixed Thai/Latin/digit, malformed-mark, whitespace, and punctuation transition cases without overstating full Thai segmentation correctness.
+2. Keep the ordinary-chat typo-correction and popup suggestion contracts separate until parity tests demonstrate a safe shared adapter.
+3. Continue the Keyboard Brain interface audit and add narrow contract tests before considering any normal-chat Registry routing.
+4. Keep the PR open pending formal review; re-run all required checks after any further commit.
