@@ -43,6 +43,7 @@ return res;
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S.staged));}catch(e){try{localStorage.removeItem(SKEY);}catch(_){}}}
 function restore(){try{var j=JSON.parse(localStorage.getItem(SKEY)||'{}');if(j&&typeof j==='object')S.staged=j;}catch(e){S.staged={};}}
 async function loadTree(force){
+if(force){S.tree=null;S.treeAt=0;S.scopes={};S.blobs={};}
 if(!force&&S.tree&&Date.now()-S.treeAt<60000)return S.tree;
 var c=cfg();
 var res=await api('GET','/git/trees/'+encPath(c.branch)+'?recursive=1');
@@ -52,12 +53,14 @@ var j=await res.json(),map={};
 S.tree={sha:j.sha,map:map,truncated:!!j.truncated};
 S.scopes={};
 S.treeAt=Date.now();
+S.scopes={};
 return S.tree;
 }
 async function loadScopedTree(prefix){
-var key=norm(prefix);
-if(S.scopes[key])return S.scopes[key];
-var root=await loadTree(false),parts=key.split('/'),sha=root.sha;
+var key=norm(prefix),root=await loadTree(false),cached=S.scopes[key];
+if(cached&&cached.rootSha===root.sha)return cached;
+if(cached)delete S.scopes[key];
+var parts=key.split('/'),sha=root.sha;
 for(var i=0;i<parts.length;i++){
 var res=await api('GET','/git/trees/'+encodeURIComponent(sha));
 if(!res.ok)throw new Error(await errText(res));
@@ -66,7 +69,7 @@ if(!entry)throw new Error('ไม่พบ path ใน Git tree: '+prefix);
 if(entry.type==='blob'){
 if(i!==parts.length-1)throw new Error('path ไม่ใช่โฟลเดอร์: '+parts.slice(0,i+1).join('/'));
 S.tree.map[key]={sha:entry.sha,size:entry.size||0,mode:entry.mode||'100644'};
-S.scopes[key]={added:1,truncated:false,file:true};
+S.scopes[key]={added:1,truncated:false,file:true,rootSha:root.sha};
 return S.scopes[key];
 }
 if(entry.type!=='tree')throw new Error('ชนิด path ไม่รองรับ: '+prefix);
@@ -76,7 +79,7 @@ var res=await api('GET','/git/trees/'+encodeURIComponent(sha)+'?recursive=1');
 if(!res.ok)throw new Error(await errText(res));
 var tree=await res.json(),added=0;
 (tree.tree||[]).forEach(function(e){if(e.type==='blob'){S.tree.map[parts.join('/')+'/'+e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};added++;}});
-S.scopes[key]={added:added,truncated:!!tree.truncated};
+S.scopes[key]={added:added,truncated:!!tree.truncated,rootSha:root.sha};
 return S.scopes[key];
 }
 async function blob(sha){
