@@ -41,8 +41,8 @@
   },
   {
    "path": "app.js",
-   "bytes": 16275,
-   "sha": "2cc7e8b7ee5befbc"
+   "bytes": 17431,
+   "sha": "5745dfbe8680a4b8"
   },
   {
    "path": "assetlinks.json",
@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 47680,
-   "sha": "5b33087794b4b686"
+   "bytes": 48364,
+   "sha": "c7da254fd1796aa5"
   },
   {
    "path": "code-brain.js",
@@ -301,8 +301,8 @@
   },
   {
    "path": "js/claude-api.js",
-   "bytes": 5749,
-   "sha": "7a583505279eefcc"
+   "bytes": 5821,
+   "sha": "8ac2d980939479fa"
   },
   {
    "path": "js/code-fast.js",
@@ -316,8 +316,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 9583,
-   "sha": "d77cefa29011d2a9"
+   "bytes": 12168,
+   "sha": "decdaa6c44a288ea"
   },
   {
    "path": "js/connector.js",
@@ -386,8 +386,8 @@
   },
   {
    "path": "js/gemini-proxy.js",
-   "bytes": 14857,
-   "sha": "ece86e5ad14e7f72"
+   "bytes": 14903,
+   "sha": "b529953e53a6cf96"
   },
   {
    "path": "js/godview.js",
