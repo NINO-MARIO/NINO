@@ -73,6 +73,7 @@ return res.status+' '+message;
 async function api(method,path,body,accept,configOverride){
 var nativeHost=!!window.NINO_NATIVE;
 if(nativeHost&&(!window.ninoNative||typeof window.ninoNative.bridgeLevel!=='number'))throw new Error('Android Native Bridge กำลังเริ่มระบบตู้นิรภัย — กรุณาลองอ่าน Repository อีกครั้ง');
+if(nativeHost&&window.ninoNative.bridgeLevel>=9&&!nativeVaultReady())throw new Error('Android Native Vault ของ Bridge API 9 ยังไม่พร้อมหรือไม่สมบูรณ์ — ปฏิเสธการส่ง Token ผ่าน JavaScript และยกเลิกคำขอ');
 var live=cfg(),scope=function(x){return JSON.stringify([x.owner,x.repo,x.branch]);},scopeAtStart=scope(live),c=configOverride||live;
 if(scope(c)!==scopeAtStart)throw new Error('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งคำขอ — กรุณาอ่านใหม่');
 if(!nativeHost||window.ninoNative.bridgeLevel>=9)c=await secureToken(c);
