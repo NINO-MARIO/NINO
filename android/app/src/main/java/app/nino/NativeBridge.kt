@@ -99,7 +99,15 @@ class NativeBridge(
                     url.host.equals("generativelanguage.googleapis.com", true) &&
                     authHeader.equals("x-goog-api-key", true) &&
                     authQuery.isEmpty()
-                // Only the credential names declared by the app's provider config may be sent.
+                "ninearm_key" -> secureOrigin &&
+                    url.host.equals("gateway.9arm.co", true) &&
+                    authHeader.isEmpty() &&
+                    authQuery.isEmpty()
+                "gp_token", "claude_proxy_token" -> secureOrigin &&
+                    url.host.equals("nino-proxy-oregon.onrender.com", true) &&
+                    authHeader.isEmpty() &&
+                    (name != "gp_token" || authQuery.equals("key", true)) &&
+                    (name != "claude_proxy_token" || authQuery.isEmpty())
                 // Unknown/future vault entries are denied until an explicit host policy is added.
                 else -> false
             }
