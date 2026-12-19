@@ -523,7 +523,7 @@
         });
       });
       no.addEventListener('click', function () {
-        lock(); view.note('ไม่รัน: ' + cmd); agentLog('skip: ' + cmd);
+        lock(); view.note('ไม่รัน: ' + redactCredentials(cmd)); agentLog('skip: ' + cmd);
         agentHist.push({ role: 'user', text: 'ผู้ใช้ไม่รันคำสั่ง ' + redactCredentials(cmd) });
       });
     }
