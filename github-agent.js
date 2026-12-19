@@ -379,26 +379,34 @@ if(stamp!==JSON.stringify(cfg())||scope!==stageStorageKey()||tree!==S.tree||key!
 return good('[OUTLINE '+p+' '+t.split('\\n').length+' บรรทัด rev='+rev(p)+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+body);
 };
 T.gh_read=async function(a){
-var p=norm(a.path),t=await getText(p);
+var p=norm(a.path),startRaw=a.startLine==null?1:Number(a.startLine),endRaw=a.endLine==null?null:Number(a.endLine);
+if(!Number.isSafeInteger(startRaw)||startRaw<1)return fail('startLine ต้องเป็นเลขจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+if(endRaw!==null&&(!Number.isSafeInteger(endRaw)||endRaw<startRaw))return fail('endLine ต้องเป็นเลขจำนวนเต็มและไม่น้อยกว่า startLine');
+var t=await getText(p);
 if(t===null)return fail('ไม่พบไฟล์ '+p);
-var ls=t.split('\n'),total=ls.length,s=Math.max(1,+a.startLine||1),e=a.endLine?Math.min(total,+a.endLine):Math.min(total,s+LIM.win-1);
-if(s>total||e<s)return fail('ช่วงบรรทัดไม่ถูกต้อง (ไฟล์มี '+total+' บรรทัด)');
+var ls=t.split('\n'),total=ls.length,s=startRaw;
+if(s>total)return fail('ช่วงบรรทัดไม่ถูกต้อง (ไฟล์มี '+total+' บรรทัด)');
+var e=Math.min(total,s+LIM.win-1,endRaw===null?total:endRaw);
 var key=p+'|'+s+'|'+e+'|'+rev(p)+'|'+t.length;
 S.turn.seen[key]=(S.turn.seen[key]||0)+1;
 if(S.turn.seen[key]>LIM.seen)return fail('อ่านช่วงนี้ซ้ำเกิน '+LIM.seen+' ครั้งแล้ว — ใช้ผลใน [HISTORY] หรือ gh_edit ได้เลย');
-var c0=a.endCol?Math.max(0,+a.startCol||0):0,c1=a.endCol?+a.endCol:0;
-var body=[],chars=0,i;
+var c0=a.startCol==null?0:Number(a.startCol),c1=a.endCol==null?null:Number(a.endCol);
+if(!Number.isSafeInteger(c0)||c0<0||(c1!==null&&(!Number.isSafeInteger(c1)||c1<=c0)))return fail('startCol/endCol ต้องเป็นเลขจำนวนเต็มที่ถูกต้อง และ endCol ต้องมากกว่า startCol');
+var body=[],chars=0,i,lineClipped=false;
 for(i=s;i<=e;i++){
-var raw=ls[i-1],seg=c1?raw.slice(c0,c1):raw;
-if(!c1&&seg.length>LIM.lineCap)seg=seg.slice(0,LIM.lineCap)+'…[+'+(raw.length-LIM.lineCap)+' chars — ใช้ startCol/endCol หรือ gh_grep]';
+var raw=ls[i-1],seg=c1===null?raw.slice(c0):raw.slice(c0,c1);
+if(c1===null&&seg.length>LIM.lineCap){seg=seg.slice(0,LIM.lineCap)+'…[+'+(raw.length-c0-LIM.lineCap)+' chars — ใช้ startCol/endCol หรือ gh_grep]';lineClipped=true;}
 var ln=i+': '+seg;
 if(chars+ln.length>LIM.chars&&i>s)break;
 body.push(ln);chars+=ln.length+1;
 }
 S.turn.read+=chars;
 if(S.turn.read>LIM.turnRead)return fail('อ่านต่อเทิร์นเกินขีด ('+LIM.turnRead+' chars) — สรุปงาน commit แล้วค่อยทำต่อในเทิร์นถัดไป');
-var last=s+body.length-1;
-return good('[GH '+p+' lines '+s+'-'+last+'/'+total+' rev='+rev(p)+' '+t.length+'B]\n'+body.join('\n')+(last<total?'\n[next: startLine='+(last+1)+']':'\n[EOF]'));
+var last=s+body.length-1,more=last<total,notes=[];
+if(more)notes.push('[next: startLine='+(last+1)+']');
+else notes.push('[EOF]');
+if(lineClipped)notes.push('[LINE_CONTENT_TRUNCATED: มีอักขระในบรรทัดที่ยังอ่านไม่ครบ ใช้ startCol/endCol เพื่ออ่านต่อ]');
+return good('[GH '+p+' lines '+s+'-'+last+'/'+total+' rev='+rev(p)+' '+t.length+'B]\n'+body.join('\n')+'\n'+notes.join('\n'));
 };
 T.gh_grep=async function(a){
 var pat=String(a.pattern||'');
@@ -719,17 +727,23 @@ if(!Array.isArray(secs)||!secs.length)return fail('sections required: [{path,sta
 if(secs.length>5)return fail('max 5 sections');
 var out=[],totalChars=0;
 for(var i=0;i<secs.length;i++){
-var sec=secs[i]||{},p=norm(sec.path),t=await getText(p);
+var sec=secs[i]||{},p=norm(sec.path),stRaw=sec.startLine==null?1:Number(sec.startLine),enRaw=sec.endLine==null?null:Number(sec.endLine);
+if(!Number.isSafeInteger(stRaw)||stRaw<1)return fail('startLine ต้องเป็นเลขจำนวนเต็มตั้งแต่ 1 ขึ้นไปสำหรับ '+p);
+if(enRaw!==null&&(!Number.isSafeInteger(enRaw)||enRaw<stRaw))return fail('endLine ต้องเป็นเลขจำนวนเต็มและไม่น้อยกว่า startLine สำหรับ '+p);
+var t=await getText(p);
 if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp)return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้');
 if(i===0){rootTree=S.tree;rootKey=S.treeKey;}
 else if(S.tree!==rootTree||S.treeKey!==rootKey)return fail('Git tree เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้');
-if(t===null){out.push('['+p+'] NOT FOUND');continue;}
-var ls=t.split('\n'),tot=ls.length,st=Math.max(1,Math.floor(+sec.startLine||1)),en=sec.endLine==null?tot:Math.min(tot,Math.floor(+sec.endLine));
-if(st>tot||en<st)return fail('ช่วงบรรทัดไม่ถูกต้องสำหรับ '+p+' (ไฟล์มี '+tot+' บรรทัด)');
+if(t===null)return fail('ไม่พบไฟล์ '+p+' ใน sections ลำดับ '+(i+1)+' — ยกเลิกผลลัพธ์เพื่อไม่ให้เข้าใจว่าการอ่านครบ');
+var ls=t.split('\n'),tot=ls.length,st=stRaw;
+if(st>tot)return fail('ช่วงบรรทัดไม่ถูกต้องสำหรับ '+p+' (ไฟล์มี '+tot+' บรรทัด)');
+var en=Math.min(tot,st+LIM.win-1,enRaw===null?tot:enRaw);
 var body=ls.slice(st-1,en).map(function(l,j){return(st+j)+': '+l;}).join('\n');
-totalChars+=body.length;
-if(totalChars>LIM.result)return fail('multi_read เกิน OUTPUT_LIMIT — แบ่ง sections หรือช่วงบรรทัดให้แคบลง');
-out.push('['+p+'] L'+st+'-'+en+'/'+tot+':\n'+body);
+var nextLine=en<tot?'\n[next: startLine='+(en+1)+']':'\n[EOF]';
+var section='['+p+'] L'+st+'-'+en+'/'+tot+':\n'+body+nextLine;
+totalChars+=section.length;
+if(totalChars>LIM.result-500)return fail('multi_read เกิน OUTPUT_LIMIT — แบ่ง sections หรือช่วงบรรทัดให้แคบลง; ไม่มีการส่งผลลัพธ์ที่ถูกตัด');
+out.push(section);
 }
 if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp||S.tree!==rootTree||S.treeKey!==rootKey)return fail('GitHub Config หรือ Tree เปลี่ยนก่อนส่งผลหลายไฟล์ — กรุณาอ่านใหม่');
 return good('multi_read '+secs.length+'/5:\n'+out.join('\n---\n'));
