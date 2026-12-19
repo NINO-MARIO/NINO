@@ -417,7 +417,7 @@ class NativeBridge(
                         apk.install(file)
                         JSONObject().put("state", "awaiting_user").put("versionCode", code)
                     } finally {
-                        cancels.remove(id)
+                        cancels.remove(id, flag)
                     }
                 }
             }
@@ -465,7 +465,7 @@ class NativeBridge(
                 val flag = AtomicBoolean(false)
                 cancels[id] = flag
                 async(send, op) {
-                    try { termExec(m, flag) } finally { cancels.remove(id) }
+                    try { termExec(m, flag) } finally { cancels.remove(id, flag) }
                 }
             }
 
@@ -523,7 +523,7 @@ class NativeBridge(
             try {
                 block(flag)
             } finally {
-                cancels.remove(id)
+                cancels.remove(id, flag)
             }
         }
     }
