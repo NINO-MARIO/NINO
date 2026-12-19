@@ -9,9 +9,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== Terminal Agent อ่าน Repository ผ่าน GitHub');
   const h = await H.start();
   const P = h.page;
+  const apiRequests = [];
+  const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
+    apiRequests.push({ method, path: u.pathname });
     if (method !== 'GET') return route.fulfill({ status: 405, body: 'read-only test server' });
     if (u.pathname.endsWith('/commits/main')) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'commit-test-1', commit: { tree: { sha: 'tree-test-1' } } }) });
@@ -20,8 +23,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'tree-test-1', truncated: false, tree: [
         { path: 'README.md', type: 'blob', sha: 'blob-readme-1', size: 46 },
         { path: 'src', type: 'tree', sha: 'tree-src-1' },
-        { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 }
+        { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 },
+        { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
     }
     if (u.pathname.endsWith('/git/blobs/blob-readme-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '# NINO test repository\nRepository read works.\n' });
@@ -37,7 +44,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     const replies = [
       'กำลังสำรวจ Repository\nGH: gh_tree {"depth":2}',
       'กำลังอ่าน README\nGH: gh_read {"path":"README.md","startLine":1,"endLine":3}',
-      'อ่าน README สำเร็จ: Repository read works.'
+      'อ่าน README สำเร็จ: Repository read works.\\nGH: gh_read {"path":"long.txt","startLine":1}',
+      'พบว่าบรรทัดยาวเกินขีดจำกัด ขออ่านคอลัมน์ที่เหลือ\\nGH: gh_read {"path":"long.txt","startLine":1,"startCol":10000}',
+      'อ่านบรรทัดยาวต่อจนครบแล้ว: NINO_LONG_LINE_TAIL'
     ];
     window.geminiGenerate = async o => {
       window.__agentCalls.push(o);
@@ -52,7 +61,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     i.value = 'agent ตรวจสอบ README ของ Repository';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
-  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('อ่าน README สำเร็จ'), null, { timeout: 10000 });
+  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('NINO_LONG_LINE_TAIL'), null, { timeout: 10000 });
   const state = await P.evaluate(() => ({
     calls: window.__agentCalls.map(c => JSON.stringify(c.contents)),
     output: document.querySelector('#nino-console .nc-out').textContent,
@@ -60,10 +69,15 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     configured: window.ninoGH.configured()
   }));
   ok(state.configured, 'configured GitHub connection is recognized');
-  ok(state.calls.length === 3, 'Gemini receives tree result, read result, and final synthesis');
+  ok(state.calls.length === 5, 'Gemini receives tree, README, long-line read, continuation, and final synthesis');
   ok(state.calls[1] && state.calls[1].includes('README.md') && state.calls[1].includes('src/'), 'tree result is returned to Gemini before the next turn');
   ok(state.calls[2] && state.calls[2].includes('Repository read works.'), 'file contents are returned to Gemini before final synthesis');
-  ok(state.output.includes('Repository read works.'), 'final answer is displayed in Terminal');
+  ok(state.output.includes('Repository read works.'), 'README contents are displayed in Terminal');
+  ok(state.calls[3] && state.calls[3].includes('LINE_CONTENT_INCOMPLETE') && state.calls[3].includes('nextStartCol=10000'), 'Terminal tells Gemini the exact column needed to continue a clipped long line');
+  ok(state.calls[4] && state.calls[4].includes('NINO_LONG_LINE_TAIL'), 'Gemini receives the remaining long-line content before final synthesis');
+  ok(state.output.includes('NINO_LONG_LINE_TAIL'), 'final long-line continuation is displayed in Terminal');
+  ok(apiRequests.length >= 4 && apiRequests.every(r => r.method === 'GET'), 'GitHub repository inspection uses GET requests only');
+  ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-long-1')), 'long-line file is fetched from the GitHub blob API');
   ok(state.commandCards === 0, 'Repository inspection does not create Shell RUN command cards');
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
