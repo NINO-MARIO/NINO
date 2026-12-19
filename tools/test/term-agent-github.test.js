@@ -619,9 +619,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     button.click();
   }, secretGitHubToken);
   await P.waitForFunction(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).some(n => n.textContent.includes('Native bridge rejected: [REDACTED TOKEN]')), null, { timeout: 10000 });
-  const restartFailureOutput = await P.evaluate(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).map(n => n.textContent).join('\\n'));
-  ok(restartFailureOutput.includes('Native bridge rejected: [REDACTED TOKEN]'), 'native restart failure credentials are redacted in Terminal status');
-  ok(!restartFailureOutput.includes(window.__unusedSecretForTest || 'ghp_' + 'A'.repeat(36)), 'raw credential from native restart failure never appears in Terminal status');
+  const restartFailureState = await P.evaluate(token => {
+    const output = Array.from(document.querySelectorAll('#nino-console .nc-note')).map(n => n.textContent).join('\n');
+    return { output, rawPresent: output.includes(token) };
+  }, secretGitHubToken);
+  ok(restartFailureState.output.includes('Native bridge rejected: [REDACTED TOKEN]'), 'native restart failure credentials are redacted in Terminal status');
+  ok(!restartFailureState.rawPresent, 'raw credential from native restart failure never appears in Terminal status');
   await P.evaluate(() => { window.ninoNative.call = window.__originalNativeCall; delete window.__originalNativeCall; });
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
