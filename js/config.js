@@ -30,6 +30,7 @@ function validateProviderEndpoint(field, value) {
         return { ok: false, message: 'URL นี้ไม่อยู่ในรายการปลอดภัย: อนุญาตเฉพาะ ' + policy.origin + (policy.path || '/') };
     let path = u.pathname;
     while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
+    if (!policy.path && path === '/') path = '';
     if (path !== policy.path)
         return { ok: false, message: 'Path ของ URL ไม่ถูกต้อง: ต้องเป็น ' + (policy.path || '/') };
     return { ok: true, url: policy.origin + policy.path };
