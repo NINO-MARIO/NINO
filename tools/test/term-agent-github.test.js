@@ -11,6 +11,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const P = h.page;
   const apiRequests = [];
   let transientCommitFailures = 1, persistentCommitFailures = 0;
+  let activeCommitSha = 'commit-test-1', activeTreeSha = 'tree-test-1';
+  let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\\nRepository read works.\\n';
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
@@ -26,11 +28,11 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       return route.abort('connectionreset');
     }
     if (u.pathname.endsWith('/commits/main')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'commit-test-1', commit: { tree: { sha: 'tree-test-1' } } }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: activeCommitSha, commit: { tree: { sha: activeTreeSha } } }) });
     }
-    if (u.pathname.endsWith('/git/trees/tree-test-1') && u.searchParams.get('recursive') === '1') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'tree-test-1', truncated: false, tree: [
-        { path: 'README.md', type: 'blob', sha: 'blob-readme-1', size: 46 },
+    if (u.pathname.endsWith('/git/trees/' + activeTreeSha) && u.searchParams.get('recursive') === '1') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: activeTreeSha, truncated: false, tree: [
+        { path: 'README.md', type: 'blob', sha: activeReadmeSha, size: activeReadmeText.length },
         { path: 'src', type: 'tree', sha: 'tree-src-1' },
         { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 },
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
@@ -39,8 +41,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
     }
-    if (u.pathname.endsWith('/git/blobs/blob-readme-1')) {
-      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '# NINO test repository\nRepository read works.\n' });
+    if (u.pathname.endsWith('/git/blobs/' + activeReadmeSha)) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: activeReadmeText });
     }
     return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'unexpected test URL: ' + u.pathname }) });
   });
@@ -112,6 +114,32 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(mixed.last && mixed.last.includes('แยกการอ่าน Repository ออกจากคำสั่ง Shell'), 'mixed GH/RUN response returns the isolation warning to Gemini');
   ok(!mixed.last || !mixed.last.includes('SHOULD_NOT_RUN'), 'mixed GH/RUN command is not passed as a Shell execution request');
   ok(mixed.cards === 0, 'mixed GH/RUN response creates no Shell RUN command card');
+
+  // เปลี่ยน HEAD/Tree ของ branch หลัง cache ถูกสร้าง: ต้องอ่านเนื้อหาเวอร์ชันใหม่ ไม่ใช้ cache เก่า
+  activeCommitSha = 'commit-test-2';
+  activeTreeSha = 'tree-test-2';
+  activeReadmeSha = 'blob-readme-2';
+  activeReadmeText = '# NINO updated repository\\nRepository version 2 is current.\\n';
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ตรวจ README หลัง branch เปลี่ยนแล้ว\\nGH: gh_read {"path":"README.md","startLine":1,"endLine":3}',
+      'อ่าน README จาก commit ล่าสุดเรียบร้อย'
+    ];
+  });
+  const cacheCallStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent อ่าน README หลังมี commit ใหม่บน branch';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, cacheCallStart, { timeout: 10000 });
+  const freshRead = await P.evaluate(n => ({
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents))
+  }), cacheCallStart);
+  ok(freshRead.calls[1] && freshRead.calls[1].includes('Repository version 2 is current.'), 'branch HEAD change invalidates the old tree/blob cache before the next read');
+  ok(apiRequests.some(r => r.path.endsWith('/git/trees/tree-test-2?recursive=1')), 'new branch commit loads its new Git tree');
+  ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-readme-2')), 'new branch commit fetches the updated README blob');
 
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
