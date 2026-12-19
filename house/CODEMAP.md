@@ -56,7 +56,7 @@
 | `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages | 117 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ | 34 | S, ok, esc, P, starts, lineOf, findAll, res, an, prev, editBatch, v … (+12) |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
-| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 235 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS … (+10) |
+| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 236 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS … (+10) |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง | 46 | — |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 673 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
@@ -168,4 +168,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 132 ไฟล์ · 31094 บรรทัด
+รวม 132 ไฟล์ · 31095 บรรทัด
