@@ -182,7 +182,7 @@ function request(overrides) {
   });
 
   await check('event listener failure cannot break the brain result', async () => {
-    const result = await R.invoke('test.echo', request(), { onEvent: () => { throw new Error('UI failure'); } });
+    const result = await R.invoke('test.events', request({ task: 'test.events' }), { onEvent: () => { throw new Error('UI failure'); } });
     assert.strictEqual(result.status, 'ok');
   });
 
