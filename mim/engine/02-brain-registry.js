@@ -62,7 +62,7 @@
     };
   }
 
-  function get(id) { return brains.get(String(id || '')) || null; }
+  function get(id) { const d = brains.get(String(id || '')); return d ? publicDescriptor(d) : null; }
 
   function list() {
     return [...brains.values()].map(publicDescriptor);
@@ -124,7 +124,7 @@
     const deadlineMs = Number(constraints.deadlineMs);
     const safeDeadline = Number.isFinite(deadlineMs) && deadlineMs > 0
       ? Math.min(120000, Math.floor(deadlineMs))
-      : 0;
+      : 30000;
     const input = Object.freeze(Object.assign({}, raw.input));
     const policy = Object.freeze({
       network,
@@ -147,7 +147,7 @@
   }
 
   function invoke(id, rawRequest, options) {
-    const d = get(id);
+    const d = brains.get(String(id || '')) || null;
     const req = normalizeRequest(rawRequest);
     const opts = options && typeof options === 'object' ? options : {};
     const started = Date.now();
