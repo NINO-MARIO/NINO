@@ -395,7 +395,7 @@ if(!Number.isSafeInteger(c0)||c0<0||(c1!==null&&(!Number.isSafeInteger(c1)||c1<=
 var body=[],chars=0,i,lineClipped=false;
 for(i=s;i<=e;i++){
 var raw=ls[i-1],seg=c1===null?raw.slice(c0):raw.slice(c0,c1);
-if(c1===null&&seg.length>LIM.lineCap){seg=seg.slice(0,LIM.lineCap)+'…[+'+(raw.length-c0-LIM.lineCap)+' chars — ใช้ startCol/endCol หรือ gh_grep]';lineClipped=true;}
+if(seg.length>LIM.lineCap){var omitted=seg.length-LIM.lineCap;seg=seg.slice(0,LIM.lineCap)+'…[+'+omitted+' chars — ใช้ startCol/endCol หรือ gh_grep]';lineClipped=true;}
 var ln=i+': '+seg;
 if(chars+ln.length>LIM.chars&&i>s)break;
 body.push(ln);chars+=ln.length+1;
