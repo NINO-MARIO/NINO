@@ -297,14 +297,21 @@
   }
   /* แยกบรรทัด RUN: ออกจากข้อความตอบ (รับได้สูงสุด 3 คำสั่งต่อรอบ) */
   function agentParse(text) {
-    var runs = [], keep = [], extra = 0;
+    var runs = [], gh = [], keep = [], extra = 0;
     String(text || '').split('\n').forEach(function (l) {
       var m = /^\s*RUN:\s*(.+?)\s*$/.exec(l);
-      if (!m) return keep.push(l);
-      if (runs.length < 3) runs.push(m[1]); else extra++;
+      if (m) { if (runs.length < 3) runs.push(m[1]); else extra++; return; }
+      var g = /^\s*GH:\s*(gh_[a-z_]+)\s+(\{.*\})\s*$/.exec(l);
+      if (g) {
+        if (gh.length >= 3) { keep.push('(เกิน 3 คำสั่ง GitHub ต่อรอบ)'); return; }
+        try { gh.push({ name: g[1], args: JSON.parse(g[2]) }); }
+        catch (e) { keep.push('(คำสั่ง GitHub มี JSON ไม่ถูกต้อง)'); }
+        return;
+      }
+      keep.push(l);
     });
-    if (extra) keep.push('(เกิน 3 คำสั่งต่อรอบ ข้าม ' + extra + ' บรรทัด)');
-    return { text: keep.join('\n').trim(), runs: runs };
+    if (extra) keep.push('(เกิน 3 คำสั่ง RUN ต่อรอบ ข้าม ' + extra + ' บรรทัด)');
+    return { text: keep.join('\n').trim(), runs: runs, gh: gh };
   }
 
   /* ---------- view ---------- */
@@ -472,17 +479,42 @@
     async function agentTurn(msg) {
       var G = window.geminiGenerate;
       if (typeof G !== 'function') { view.note('ยังไม่พร้อมโมเดล: ตั้งค่า API key ในแอปก่อน'); return; }
+      var GH = window.ninoGH;
+      var ghReady = !!(GH && GH.configured && GH.configured() && GH.run);
+      var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
+      var sys = AGENT_SYS + (ghReady
+        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อจำเป็นให้ส่งคำสั่งเดี่ยวในรูปแบบ GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
+        : '\n\nยังไม่มีการตั้งค่า GitHub ใน NINO Agent จึงตรวจ Repository ผ่าน GH ไม่ได้; อย่าแสร้งว่าอ่านไฟล์แล้ว และอย่าใช้คำสั่ง Shell แทนการเข้าถึง Repository.');
       agentHist.push({ role: 'user', text: msg });
       if (agentHist.length > AGENT_MAX_TURNS) agentHist.splice(0, agentHist.length - AGENT_MAX_TURNS);
-      var contents = agentHist.map(function (h) { return { role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] }; });
       view.note('เอเจนต์กำลังคิด…');
-      var reply;
-      try { reply = await G({ systemInstruction: AGENT_SYS, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
-      catch (e) { agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
-      var p = agentParse(reply);
-      agentHist.push({ role: 'assistant', text: String(reply || '') });
-      if (p.text) println(p.text);
-      for (var k = 0; k < p.runs.length; k++) await agentOffer(p.runs[k]);
+      for (var turn = 0; turn < 5; turn++) {
+        var contents = agentHist.map(function (h) { return { role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] }; });
+        var reply;
+        try { reply = await G({ systemInstruction: sys, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
+        catch (e) { if (turn === 0) agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
+        var p = agentParse(reply);
+        agentHist.push({ role: 'assistant', text: String(reply || '') });
+        if (p.text) println(p.text);
+        if (p.gh.length) {
+          if (!ghReady) { println('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'); return; }
+          var called = false;
+          for (var k = 0; k < p.gh.length; k++) {
+            var call = p.gh[k];
+            if (!ghReadOnly[call.name]) { println('ปฏิเสธเครื่องมือ GitHub ที่ไม่ใช่แบบอ่านอย่างเดียว: ' + call.name); continue; }
+            view.note('กำลังอ่าน Repository: ' + call.name);
+            var result = await GH.run(call.name, call.args);
+            var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
+            println(report);
+            agentHist.push({ role: 'user', text: '[ผลเครื่องมือ ' + call.name + ']\n' + report });
+            called = true;
+          }
+          if (called) continue;
+        }
+        for (var j = 0; j < p.runs.length; j++) await agentOffer(p.runs[j]);
+        return;
+      }
+      println('หยุดการเรียกเครื่องมืออัตโนมัติหลังครบ 5 รอบ เพื่อไม่ให้วนซ้ำ');
     }
     async function agentCmd(rest) {
       if (!rest) return println('ใช้: agent <ข้อความ> · agent reset ล้างบทสนทนา\nเอเจนต์รันคำสั่งเองไม่ได้ เสนอคำสั่งแล้วคุณกดยืนยันเอง');
