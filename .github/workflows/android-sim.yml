@@ -27,6 +27,10 @@ on:
       - 'tools/ci/sim-test.sh'
       - '.github/workflows/android-sim.yml'
 
+concurrency:
+  group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # ยกเลิกเฉพาะรันของ PR ที่ถูกแทนด้วย push ใหม่ ไม่ยกเลิกการปล่อยบน main
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 

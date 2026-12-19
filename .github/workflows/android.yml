@@ -22,6 +22,10 @@ on:
       - '.github/workflows/**'
       - 'android/ci/**'
 
+concurrency:
+  group: nino-android-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # ยกเลิกเฉพาะรันของ PR ที่ถูกแทนด้วย push ใหม่ ไม่ยกเลิกการปล่อยบน main
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: write
 
