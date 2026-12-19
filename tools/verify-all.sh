@@ -71,6 +71,7 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "โมเดลในแอป Android (llm-native): ninoNative bridge 5, ดาวน์โหลด, โหลด, ตอบ, ลบ, ข้อความผิดพลาดไทย (browser)" node tools/test/llm-native.test.js
   step "โมเดลในแอป Android หลายตัว (llm-native-multi): รายการจาก llm.status.models, สลับ SakThai/Qwen3, ชื่อโมเดลที่ส่งถูกต้อง (browser)" node tools/test/llm-native-multi.test.js
   step "เอเจนต์ในเชลล์ (agent): ยืนยันก่อนรัน บล็อกคำสั่งอันตราย ส่งผลกลับ (browser)" node tools/test/term-agent.test.js
+  step "Terminal Agent: อ่าน Repository ผ่าน GitHub API แบบ read-only และส่งผลกลับ Gemini (browser)" node tools/test/term-agent-github.test.js
   step "CG library and chat card (browser)" node tools/test/cg-card.test.js
   step "chat card across streaming (browser)" node tools/test/stream-transition.test.js
   step "roleplay bubbles keep their data (browser)" node tools/test/roleplay-dom.test.js
