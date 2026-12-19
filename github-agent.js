@@ -234,7 +234,7 @@ return{t:out.join('\n'),n:n};
 }
 function jsErr(t){if(/^\s*(import|export)\s/m.test(t))return null;try{new Function(t);return null;}catch(e){return e.name+': '+e.message;}}
 function cssErr(t){var s=t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,'');var o=(s.match(/\{/g)||[]).length,c=(s.match(/\}/g)||[]).length;return o===c?null:'วงเล็บปีกกา CSS ไม่สมดุล { '+o+' } '+c;}
-function htmlErr(t){var re=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,m,k=0;while((m=re.exec(t))){k++;if(/\bsrc\s*=/.test(m[1])||/type\s*=\s*["'](?!text\/javascript)/i.test(m[1]))continue;var e=jsErr(m[2]);if(e)return 'inline <script> #'+k+' '+e;}var so=(t.match(/<script\b/gi)||[]).length,sc=(t.match(/<\/script>/gi)||[]).length;return so===sc?null:'<script> ปิดไม่ครบ';}
+function htmlErr(t){var re=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi,m,k=0;while((m=re.exec(t))){k++;if(/\bsrc\s*=/.test(m[1])||/type\s*=\s*["'](?!text\/javascript)/i.test(m[1]))continue;var e=jsErr(m[2]);if(e)return 'inline <script> #'+k+' JavaScript syntax: '+e;}var so=(t.match(/<script\b/gi)||[]).length,sc=(t.match(/<\/script>/gi)||[]).length;return so===sc?null:'<script> ปิดไม่ครบ';}
 function iifeRest(t){var m=/^\s*(?:(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/)\s*)*(?:['"]use strict['"];?\s*)?(\(\s*function\b)/.exec(t);if(!m)return null;var open=t.indexOf('(',m.index+m[0].length-m[1].length),close=scan(t,open,'(',')');if(close<0)return-1;return t.slice(close+1).replace(/^\s*(\(\s*\))?\s*;?/,'').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'').trim().length;}
 function dupNames(t){var re=declRe(''),m,c={},d=0;while((m=re.exec(t))){var n=m[2]||m[3]||m[4];c[n]=(c[n]||0)+1;if(c[n]===2)d++;}return d;}
 function integrity(p,oldT,newT){if(!/\.(js|mjs)$/.test(p))return null;var a=iifeRest(oldT||''),b=iifeRest(newT);if(b===-1&&a!==-1)return'IIFE ปิดไม่ครบ';if(b>0&&!(a>0))return'มีโค้ด '+b+' ตัวอักษรอยู่นอก IIFE — ต้องแทรกก่อนบรรทัดปิด })(); เท่านั้น';if(dupNames(newT)>dupNames(oldT||''))return'ประกาศชื่อ function/const ซ้ำเพิ่ม — ใช้ op block แทนที่ของเดิม ห้ามตั้งชื่อใหม่ซ้ำ';return null;}
@@ -889,9 +889,9 @@ T.gh_diagnose=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),stamp=JSON.stringify(cfg()),txt=await getText(p);
 if(scope!==stageStorageKey()||JSON.stringify(cfg())!==stamp)return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างวิเคราะห์ — ยกเลิกผลลัพธ์');
 if(txt===null)return fail('not found '+p);
-var L=txt.split('\n'),iss=[],stack=[],i=0,prev='',n=txt.length,templateMode=false;
+var ext=extOf(p),L=txt.split('\n'),iss=[],stack=[],i=0,prev='',n=txt.length,templateMode=false;
 function issue(x){if(iss.indexOf(x)<0)iss.push(x);}
-while(i<n){
+if(ext!=='html'&&ext!=='htm')while(i<n){
 var ch=txt[i],nx=txt[i+1];
 if(templateMode){
 if(ch==='\\'){i+=2;continue;}
@@ -922,14 +922,18 @@ else stack.pop();
 if(/[\w$]/.test(ch))prev='a';else if(!/\s/.test(ch))prev=ch;
 i++;
 }
+if(ext!=='html'&&ext!=='htm'){
 if(templateMode)issue('unterminated template literal');
 stack.forEach(function(x){issue(x.interpolation?'unclosed template interpolation from line '+x.line:'unclosed '+x.ch+' from line '+x.line);});
-var ext=extOf(p),moduleLike=/^\s*(import|export)\s/m.test(txt),syntax=null;
+}
+var moduleLike=/^\s*(import|export)\s/m.test(txt),syntax=null;
 if(ext==='js'||ext==='cjs')syntax=jsErr(txt);
 if(syntax)issue('JavaScript syntax: '+syntax);
 if(ext==='html'||ext==='htm'){var htmlSyntax=htmlErr(txt);if(htmlSyntax)issue('HTML: '+htmlSyntax);}
+if(ext!=='html'&&ext!=='htm'){
 var sy=jsSymbols(txt),dups=sy.filter(function(x){return / DUP$/.test(x);});
 dups.forEach(function(x){issue('duplicate declaration: '+x.replace(/ DUP$/,''));});
+}
 if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งผลวิเคราะห์ — กรุณาลองใหม่');
 return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK (lexical delimiter scan'+(moduleLike?'; module syntax not parsed':(ext==='js'||ext==='cjs'?'+ script syntax check':''))+'; not a full JavaScript parser)'));
 };
