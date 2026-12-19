@@ -242,6 +242,31 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(runOnly.calls[1] && runOnly.calls[1].includes('ห้ามเสนอ RUN ซ้ำ'), 'Gemini is instructed to stop proposing Shell fallback for a Repository task');
   ok(runOnly.output.includes('ไม่รันคำสั่ง'), 'Terminal reports that the Repository fallback command was not executed');
 
+  // มี GitHub config แต่ Gemini เสนอ RUN อย่างเดียวในงาน Repository: ต้องบล็อกเช่นกัน
+  await P.evaluate(() => {
+    localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'จะใช้ Shell สำรวจ Repository\\nRUN: ls -la',
+      'ต้องใช้ GH read-only เท่านั้น; จะไม่ใช้ Shell สำรวจ Repository'
+    ];
+  });
+  const configuredRunOnlyStart = await P.evaluate(() => window.__agentCalls.length);
+  const configuredRunOnlyRequests = apiRequests.length;
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'ตรวจ Repository ด้วย GitHub ที่ตั้งค่าแล้ว';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, configuredRunOnlyStart, { timeout: 10000 });
+  const configuredRunOnly = await P.evaluate(n => ({
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)),
+    cards: document.querySelectorAll('#nino-console .nc-agent').length
+  }), configuredRunOnlyStart);
+  ok(configuredRunOnly.cards === 0, 'Repository task blocks RUN-only fallback even when GitHub is configured');
+  ok(configuredRunOnly.calls[1] && configuredRunOnly.calls[1].includes('ห้ามเสนอ RUN ซ้ำ'), 'configured Repository task tells Gemini to use GH read-only or report limits');
+  ok(apiRequests.length === configuredRunOnlyRequests, 'RUN-only Repository response does not make Shell or GitHub API requests');
+
   // เครือข่ายล้มเหลวทั้งสองครั้ง: ต้องรายงาน error ชัดเจนและไม่ fallback ไป Shell
   persistentCommitFailures = 2;
   await P.evaluate(() => {
