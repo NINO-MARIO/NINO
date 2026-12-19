@@ -655,11 +655,14 @@ var j=await r.json();
 return good('PR #'+j.number+' '+j.html_url);
 };
 T.gh_history=async function(a){
-var c=cfg(),q='?sha='+encodeURIComponent(c.branch)+'&per_page='+Math.max(1,Math.min(20,+a.limit||8))+(a.path?'&path='+encodeURIComponent(norm(a.path)):'');
-var r=await api('GET','/commits'+q);
+var c=cfg(),stamp=JSON.stringify(c),scope=stageStorageKey(),q='?sha='+encodeURIComponent(c.branch)+'&per_page='+Math.max(1,Math.min(20,+a.limit||8))+(a.path?'&path='+encodeURIComponent(norm(a.path)):'');
+var r=await api('GET','/commits'+q,null,null,c);
+if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างอ่านประวัติ — ยกเลิกผลลัพธ์ชุดนี้');
 if(!r.ok)return fail(await errText(r));
 var j=await r.json();
-return good(j.map(function(x){return x.sha.slice(0,7)+' '+String(x.commit.author.date).slice(0,10)+' '+clip(String(x.commit.message).split('\n')[0],80);}).join('\n')||'(ไม่มี commit)');
+if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งประวัติ — กรุณาอ่านใหม่');
+if(!Array.isArray(j))return fail('GitHub ส่งรูปแบบประวัติที่ไม่ถูกต้อง');
+return good(j.map(function(x){return String(x.sha||'').slice(0,7)+' '+String(x.commit&&x.commit.author&&x.commit.author.date||'').slice(0,10)+' '+clip(String(x.commit&&x.commit.message||'').split('\n')[0],80);}).join('\n')||'(ไม่มี commit)');
 };
 T.gh_restore=async function(a){
 var p=norm(a.path),ref=String(a.ref||'').trim(),scope=stageStorageKey(),startRev=rev(p);
