@@ -24,8 +24,8 @@ function lineAt(t,i){var n=1;for(var k=0;k<i&&k<t.length;k++)if(t.charCodeAt(k)=
 function occ(t,f){var r=[],i=0;while((i=t.indexOf(f,i))!==-1){r.push(i);i+=f.length;if(r.length>500)break;}return r;}
 async function mapLimit(items,n,fn){var out=new Array(items.length),i=0;async function w(){while(i<items.length){var k=i++;out[k]=await fn(items[k],k);}}var ws=[];for(var k=0;k<Math.min(n,items.length);k++)ws.push(w());await Promise.all(ws);return out;}
 async function errText(res){try{var j=await res.json();return res.status+' '+(j.message||res.statusText);}catch(e){return res.status+' '+res.statusText;}}
-async function api(method,path,body,accept){
-var c=cfg();
+async function api(method,path,body,accept,configOverride){
+var c=configOverride||cfg();
 if(!c.owner||!c.repo||!c.token)throw new Error('ยังไม่ได้ตั้งค่า GitHub — กดปุ่ม ใส่ owner/repo/token');
 if(S.rate!==null&&S.rate<3)throw new Error('GitHub rate limit ใกล้หมด รอสักครู่');
 var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,res;
