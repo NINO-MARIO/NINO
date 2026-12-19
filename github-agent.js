@@ -3,7 +3,7 @@
 var KEY='nino-gh-config',SKEY='nino-gh-stage',API='https://api.github.com';
 var LIM={win:220,chars:12000,result:14000,lineCap:10000,turnRead:999999999,fileMax:400000,grepFiles:60,createMax:200000,keep:0.5,seen:3};
 var BIN=/\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|jar|apk|aab|jks|keystore|woff2?|ttf|otf|mp3|mp4|wav|ogg|webm|so|dex|class)$/i;
-var PROT=/^(self-upgrade\.js|github-agent\.js|nino-agent\.js|revive\.js|revive\.html|service-worker\.js|lock\.js|skill-lib\.js|\.github\/|android\/|tools\/ci\/|tools\/check\.js|tools\/make-now\.js|tools\/test\/|js\/ota\.js|js\/obs\.js|js\/term\.js|js\/loop-guard\.js|js\/delegate\.js|js\/lib-health\.js|js\/prompt-cache\.js|js\/native-bridge\.js)/;
+var PROT=/^(android\/signing\/)/;
 var RUNTIME=/^(app\.js|js\/[\w.-]+\.js|index\.html|style\.css|version\.js|update-notifier\.js|revive\.js|github-agent\.js|nino-agent\.js|service-worker\.js|self-upgrade\.js|code-brain\.js|roleplay-callback\.js|trash\.js)$/;
 var SECRET=/ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_\-]{35}|sk-[A-Za-z0-9]{32,}/;
 var S={tree:null,treeAt:0,staged:{},blobs:{},turn:{read:0,seen:{}},active:false,rate:null};

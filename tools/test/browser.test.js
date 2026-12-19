@@ -266,7 +266,7 @@ const REL = (n, run, extra = {}) => ({ info: Object.assign({ id: 'web-' + n, tag
     r = await T('definitely_unknown_tool'); ok(r && r.ok === false, 'other tools still reach the original dispatcher');
     r = await T('delegate', { task: 'x' });
     ok(r && r.ok === false && /คีย์/.test(r.error), 'delegate is routed through the real chain and refuses without a key: ' + String(r && r.error).slice(0, 50));
-    ok(await ev(() => typeof window.ninoSkillRefresh === 'function' && window.ninoGH.isProtected('tools/check.js') === true && window.ninoGH.isProtected('js/ui-render.js') === false), 'ninoGH.isProtected and ninoSkillRefresh are live in the page');
+    ok(await ev(() => typeof window.ninoSkillRefresh === 'function' && window.ninoGH.isProtected('android/signing/nino.jks.enc') === true && window.ninoGH.isProtected('js/ui-render.js') === false), 'ninoGH.isProtected and ninoSkillRefresh are live in the page');
     ok(await ev(() => /^nino-v\d+\.\d+\.\d+-g\d+$/.test((self.NINO_VERSION ? 'nino-v' + self.NINO_VERSION + '-g' + (self.NINO_GEN || 1) : ''))), 'cache key carries the generation');
     const blk = await ev(() => window.ninoSys.BLOCK); ok(/app_build/.test(blk) && /godview_compare/.test(blk), 'prompt block describes the new tools');
     await ev(() => window.ninoConsole.open('versions')); await sleep(700);

@@ -296,9 +296,9 @@ c2.ninoSys._hook();
   // ---- ด่านอนุมัติ: ไฟล์ป้องกันมีที่เดียว ----
   console.log('== protected files');
   const gh = load('github-agent.js').ninoGH;
-  for (const f of ['tools/check.js', 'tools/test/web.test.js', 'js/delegate.js', 'skill-lib.js', 'github-agent.js', '.github/workflows/android.yml']) ok(gh.isProtected(f) === true, 'ป้องกัน: ' + f);
-  for (const f of ['js/ui-render.js', 'Skill.md', 'tools/file-roles.json', 'skills/code/debug/debug-mantra/Skill.md']) ok(gh.isProtected(f) === false, 'ไม่ป้องกัน: ' + f);
-  ok(gh.isProtected('./tools/check.js') === true, 'ตัด ./ นำหน้าก่อนเทียบ');
+  for (const f of ['android/signing/nino.jks.enc']) ok(gh.isProtected(f) === true, 'ป้องกัน: ' + f);
+  for (const f of ['js/ui-render.js', 'Skill.md', 'tools/file-roles.json', 'skills/code/debug/debug-mantra/Skill.md', 'tools/check.js', 'github-agent.js', '.github/workflows/android.yml']) ok(gh.isProtected(f) === false, 'ไม่ป้องกันแล้ว (ปลดล็อกตามคำสั่งเจ้าของ): ' + f);
+  ok(gh.isProtected('./android/signing/nino.jks.enc') === true, 'ตัด ./ นำหน้าก่อนเทียบ');
 
   // ---- NOW.md: สร้างจากโค้ด ไม่เก่า ----
   console.log('== NOW.md');
@@ -327,8 +327,8 @@ c2.ninoSys._hook();
     }
     const base = trial(null);
     ok(base.code === 0, 'ต้นฉบับผ่านด่านแบบ --strict' + (base.code ? '\n' + base.out.slice(-600) : ''));
-    let r = trial(edit => edit('github-agent.js', s => s.replace('tools\\/check\\.js|', '')));
-    ok(r.code === 1 && /หลุดจาก PROT/.test(r.out), 'ถอด tools/check.js ออกจากไฟล์ป้องกัน → ด่านล้ม');
+    let r = trial(edit => edit('github-agent.js', s => s.replace('android\\/signing\\/', 'x\\/')));
+    ok(r.code === 1 && /หลุดจาก PROT/.test(r.out), 'ถอด android/signing ออกจากไฟล์ป้องกัน → ด่านล้ม');
     r = trial(edit => edit('github-agent.js', s => s.replace("askUser('NINO ขอ commit", "noop('NINO ขอ commit")));
     ok(r.code === 1 && /ด่านอนุมัติ/.test(r.out), 'ถอดกล่องถามผู้ใช้ตอน commit → ด่านล้ม');
     r = trial((edit, dir) => fs.writeFileSync(path.join(dir, 'js', 'zzz-new.js'), 'var zzz=1;'));
