@@ -12,6 +12,7 @@
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function stripAnsi(s) { return String(s).replace(SEQ, ''); }
+  // Redact before UI, persistence, native logs, or model history; keep markers for safe diagnostics.
   function redactCredentials(value) {
     var s = String(value == null ? '' : value);
     s = s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]');
