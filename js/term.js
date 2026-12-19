@@ -428,7 +428,7 @@
       if (!line) return;
       if (hist[hist.length - 1] !== line) { hist.push(line); histSave(hist); }
       hi = hist.length;
-      view.echo(line);
+      view.echo(redactCredentials(line));
       if (line === 'clear') return view.clear();
       if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(sh|bash|ash|zsh)\b/.test(line) || /\b(sh|bash)\s+-c\s+["']?\$\((curl|wget)/.test(line))
         view.note('⚠ คำสั่งนี้โหลดสคริปต์จากอินเทอร์เน็ตแล้วรันทันที ตรวจสคริปต์ก่อนรัน หรือพิมพ์ agent explain ตามด้วยคำสั่งนี้เพื่อให้เอเจนต์อธิบายก่อน');
@@ -437,7 +437,7 @@
         if (w[0] === 'nino' || w[0] === 'help') { running = true; await nino(w[0] === 'help' ? ['help'] : w.slice(1), println); }
         else if (w[0] === 'agent') { running = true; await agentCmd(line.slice(5).trim()); }
         else await send(line + '\n');
-      } catch (e) { view.note('✗ ' + e.message); }
+      } catch (e) { view.note('✗ ' + redactCredentials(e.message)); }
       running = false;
     }
     /* ภาพประกอบเอเจนต์: แว่นขยาย = กำลังตรวจ, กาแฟยิ้ม = ผ่าน, ทุบ = ไม่ผ่าน */
