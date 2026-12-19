@@ -31,6 +31,10 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\n## Architecture\nRepository read works.\n';
   let missingReadmeBlob = false;
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
+  const secretGitHubToken = 'ghp_' + 'A'.repeat(36);
+  const secretApiValue = 'nino_dummy_api_key_123456789';
+  const secretBearerValue = 'nino_bearer_secret_value_123456789';
+  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\\nNINO_API_KEY=' + secretApiValue + '\\nAuthorization: Bearer ' + secretBearerValue + '\\n';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
@@ -51,9 +55,14 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: activeTreeSha, truncated: false, tree: [
         { path: 'README.md', type: 'blob', sha: activeReadmeSha, size: activeReadmeText.length },
         { path: 'src', type: 'tree', sha: 'tree-src-1' },
+        { path: 'config', type: 'tree', sha: 'tree-config-1' },
+        { path: 'config/example.env', type: 'blob', sha: 'blob-secrets-1', size: 140 },
         { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 },
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-secrets-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: secretText });
     }
     if (u.pathname.endsWith('/git/blobs/blob-app-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "const note = 'Repository needle';\n" });
@@ -234,6 +243,35 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(missingBlob.calls[1] && missingBlob.calls[1].includes('404') && missingBlob.calls[1].includes('ไม่พบ'), 'GitHub Blob 404 is returned to Gemini as an explicit read failure');
   ok(missingBlob.cards === 0, 'GitHub Blob 404 does not fall back to Shell RUN');
   
+  // ข้อมูล credential ในไฟล์ Repository ต้องถูกปกปิดก่อนแสดงผลและก่อนส่งกลับเข้า Gemini
+  await P.evaluate(() => {
+    localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'อ่านไฟล์ตัวอย่าง config เพื่อตรวจ secret handling\\nGH: gh_read {"path":"config/example.env","startLine":1,"endLine":4}',
+      'อ่านไฟล์แล้ว โดย credential ถูกปกปิดก่อนนำไปวิเคราะห์'
+    ];
+  });
+  const secretCallStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจไฟล์ config/example.env และตรวจการปกปิด credentials';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2 &&
+    document.querySelector('#nino-console .nc-out').textContent.includes('REDACTED'),
+    secretCallStart, { timeout: 10000 });
+  const secretState = await P.evaluate(n => ({
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)),
+    output: document.querySelector('#nino-console .nc-out').textContent
+  }), secretCallStart);
+  const secretPayload = secretState.calls.join('\\n');
+  ok(secretState.output.includes('[REDACTED TOKEN]'), 'GitHub tokens are redacted in Terminal output');
+  ok(secretState.output.includes('[REDACTED]'), 'key-value API credentials are redacted in Terminal output');
+  ok(!secretState.output.includes(secretGitHubToken) && !secretState.output.includes(secretApiValue) && !secretState.output.includes(secretBearerValue), 'Terminal output never exposes raw fixture credentials');
+  ok(secretPayload.includes('[REDACTED TOKEN]') && secretPayload.includes('[REDACTED]'), 'redacted GitHub file content is what Gemini receives');
+  ok(!secretPayload.includes(secretGitHubToken) && !secretPayload.includes(secretApiValue) && !secretPayload.includes(secretBearerValue), 'raw fixture credentials never enter Gemini history');
+
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
   await P.evaluate(() => {
