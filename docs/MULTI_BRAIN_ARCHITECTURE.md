@@ -142,6 +142,7 @@ Contract rules:
 - Existing modules are wrapped by compatibility adapters. Keep their current APIs until adapter tests prove parity.
 - The event emitter carries structured events (progress, token, result, error) with requestId and monotonically increasing sequence numbers. The UI remains a renderer and never becomes a source of model input.
 - The first registry version is a capability catalog and safe invocation boundary, not a promise of parallel execution. Scheduling/concurrency is a separate, measured phase.
+- The first runtime implementation now lives in `mim/engine/02-brain-registry.js` and is loaded immediately after `00-core.js` in `chat.html`. It currently registers no legacy adapters automatically; existing `NINO.*` modules keep their current APIs until each adapter is tested and explicitly registered. `NINO.Brain` remains the existing Brain Policy API and is not the registry.
 
 ### 4.2 Repository evidence changes the integration strategy
 
