@@ -34,7 +34,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const secretGitHubToken = 'ghp_' + 'A'.repeat(36);
   const secretApiValue = 'nino_dummy_api_key_123456789';
   const secretBearerValue = 'nino_bearer_secret_value_123456789';
-  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\nNINO_API_KEY=' + secretApiValue + '\nAuthorization: Bearer ' + secretBearerValue + '\\n';
+  const secretOpenAiValue = 'sk-proj-' + 'B'.repeat(28);
+  const secretSlackValue = 'xoxb-' + 'C'.repeat(24);
+  const secretAwsValue = 'AKIA' + 'D'.repeat(16);
+  const secretJwtValue = 'eyJ' + 'E'.repeat(12) + '.eyJ' + 'F'.repeat(12) + '.' + 'G'.repeat(12);
+  const secretPrivateKey = '-----BEGIN PRIVATE KEY-----\n' + 'H'.repeat(40) + '\n-----END PRIVATE KEY-----';
+  const secretText = 'GITHUB_TOKEN=' + secretGitHubToken + '\nNINO_API_KEY=' + secretApiValue + '\nAuthorization: Bearer ' + secretBearerValue + '\nOPENAI_API_KEY=' + secretOpenAiValue + '\nSLACK_TOKEN=' + secretSlackValue + '\nAWS_ACCESS_KEY=' + secretAwsValue + '\nJWT=' + secretJwtValue + '\n' + secretPrivateKey + '\n';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
@@ -266,11 +271,15 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     output: document.querySelector('#nino-console .nc-out').textContent
   }), secretCallStart);
   const secretPayload = secretState.calls.join('\\n');
-  ok(secretState.output.includes('[REDACTED TOKEN]'), 'GitHub tokens are redacted in Terminal output');
-  ok(secretState.output.includes('[REDACTED]'), 'key-value API credentials are redacted in Terminal output');
-  ok(!secretState.output.includes(secretGitHubToken) && !secretState.output.includes(secretApiValue) && !secretState.output.includes(secretBearerValue), 'Terminal output never exposes raw fixture credentials');
-  ok(secretPayload.includes('[REDACTED TOKEN]') && secretPayload.includes('[REDACTED]'), 'redacted GitHub file content is what Gemini receives');
-  ok(!secretPayload.includes(secretGitHubToken) && !secretPayload.includes(secretApiValue) && !secretPayload.includes(secretBearerValue), 'raw fixture credentials never enter Gemini history');
+  const rawCredentials = [secretGitHubToken, secretApiValue, secretBearerValue, secretOpenAiValue, secretSlackValue, secretAwsValue, secretJwtValue, 'H'.repeat(40)];
+  ok(secretState.output.includes('[REDACTED TOKEN]'), 'GitHub and Bearer tokens are redacted in Terminal output');
+  ok(secretState.output.includes('[REDACTED API KEY]') && secretState.output.includes('[REDACTED ACCESS KEY]'), 'provider API and access keys are redacted in Terminal output');
+  ok(secretState.output.includes('[REDACTED PRIVATE KEY]') && secretState.output.includes('[REDACTED JWT]'), 'private keys and JWTs are redacted in Terminal output');
+  ok(secretState.output.includes('[REDACTED]'), 'key-value credentials are redacted in Terminal output');
+  ok(rawCredentials.every(v => !secretState.output.includes(v)), 'Terminal output never exposes any raw fixture credential');
+  ok(secretPayload.includes('[REDACTED TOKEN]') && secretPayload.includes('[REDACTED API KEY]'), 'redacted GitHub file content is what Gemini receives');
+  ok(secretPayload.includes('[REDACTED PRIVATE KEY]') && secretPayload.includes('[REDACTED JWT]'), 'redacted private keys and JWTs are forwarded as markers only');
+  ok(rawCredentials.every(v => !secretPayload.includes(v)), 'no raw fixture credential enters Gemini history');
 
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
