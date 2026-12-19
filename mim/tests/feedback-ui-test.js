@@ -59,10 +59,18 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       contextRefs: [],
       policy: { network: 'local-only' }
     });
+    const punctuation = await r.invoke('keyboard.suggest', {
+      requestId: 'browser-keyboard-punctuation',
+      task: 'keyboard.suggest',
+      input: { text: 'ภาษาไทย , ' },
+      contextRefs: [],
+      policy: { network: 'local-only' }
+    });
     return {
       known: { status: known.status, value: known.value, evidence: known.evidence },
       unknown: { status: unknown.status, value: unknown.value },
-      keyboard: { status: keyboard.status, value: keyboard.value }
+      keyboard: { status: keyboard.status, value: keyboard.value },
+      punctuation: { status: punctuation.status, value: punctuation.value }
     };
   });
   ok(adapterResults && adapterResults.known.status === 'ok' &&
@@ -76,6 +84,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(adapterResults && adapterResults.keyboard.status === 'abstain' &&
     adapterResults.keyboard.value === null,
     'empty keyboard input safely abstains through the public Registry API: ' + JSON.stringify(adapterResults && adapterResults.keyboard));
+  ok(adapterResults && adapterResults.punctuation.status === 'abstain' &&
+    adapterResults.punctuation.value === null,
+    'punctuation-only trailing context safely abstains through the public Registry API: ' + JSON.stringify(adapterResults && adapterResults.punctuation));
 
   // เปิดใช้งานมิ้มก่อน (ค่าเริ่มต้นปิดอยู่ ตามที่ผู้ใช้เห็น)
   await P.evaluate(() => { const b = document.getElementById('mim-enable'); if (b && !b.hidden) b.click(); });
