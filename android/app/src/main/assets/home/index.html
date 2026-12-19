@@ -147,6 +147,65 @@
   }
   /* ตอนเดินเข้าประตู: ตัวละครเล็กลงและจางหาย ระหว่างที่ห้องพุ่งเข้าหาจอ */
   .hero.entering { opacity: 0; --hero-s: 0.55; }
+  /* ฟองคำพูดติดตามตำแหน่งตัวละคร ไม่บังการแตะจอย */
+  .home-chat-bubble {
+    position: absolute; z-index: 13; display: none;
+    max-width: min(88vw, 340px); max-height: 112px; overflow: hidden;
+    padding: 10px 13px; border-radius: 15px;
+    border: 1px solid rgba(79, 209, 255, 0.62);
+    background: rgba(5, 12, 28, 0.94); color: #effaff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38), 0 0 16px rgba(79, 209, 255, 0.18);
+    font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+    transform: translate(-50%, -100%); pointer-events: none;
+  }
+  .home-chat-bubble.show { display: block; }
+  .home-chat-bubble::after {
+    content: ''; position: absolute; left: 50%; bottom: -7px;
+    width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg);
+    border-right: 1px solid rgba(79, 209, 255, 0.62);
+    border-bottom: 1px solid rgba(79, 209, 255, 0.62);
+    background: rgba(5, 12, 28, 0.94);
+  }
+  .home-chat {
+    position: absolute; z-index: 15; left: 10px; right: 10px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 9px; border-radius: 17px;
+    border: 1px solid var(--edge); background: rgba(5, 10, 23, 0.92);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .home-chat-meta { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .home-chat-status { flex: 1; min-width: 0; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .home-chat button {
+    min-height: 42px; padding: 7px 12px; border-radius: 11px;
+    border: 1px solid var(--edge); background: rgba(20, 46, 84, 0.86);
+    color: var(--ink); font: 600 13px system-ui, sans-serif; cursor: pointer;
+  }
+  .home-chat button:disabled { opacity: 0.45; }
+  .home-chat-download { min-height: 34px !important; padding: 4px 9px !important; font-size: 11px !important; }
+  .home-chat-row { display: flex; align-items: flex-end; gap: 7px; }
+  .home-chat-input {
+    flex: 1; min-width: 0; min-height: 44px; max-height: 96px;
+    resize: none; overflow-y: auto; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid rgba(79, 209, 255, 0.42);
+    background: rgba(2, 7, 17, 0.94); color: #f4fbff;
+    font: 16px/1.4 system-ui, "Noto Sans Thai", sans-serif;
+    -webkit-user-select: text; user-select: text;
+  }
+  .home-chat-input::placeholder { color: #8da9c2; }
+  .home-chat-send { min-width: 54px; }
+  .home-chat-stop { border-color: rgba(255, 150, 150, 0.55) !important; }
+  .stage.chat-input-active .joyzone,
+  .stage.chat-input-active .actbtns,
+  .stage.chat-input-active .pad,
+  .stage.chat-input-active .dock-pull { opacity: 0; pointer-events: none; }
+  .stage.chat-input-active .actbtns { display: none; }
+  @media (max-height: 520px) {
+    .home-chat { gap: 4px; padding: 6px; }
+    .home-chat-bubble { max-height: 76px; font-size: 12px; }
+    .home-chat-meta { min-height: 18px; }
+  }
   /* พื้นที่รับนิ้วของจอยสติ๊ก: ครึ่งซ้ายของจอ (การปัดหมุนห้องทำได้จากครึ่งขวา) */
   .joyzone {
     position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 50%;
@@ -326,6 +385,19 @@
   <nav class="nino" id="nino-slot" aria-label="ไอคอนหลัก"></nav>
   <button type="button" class="exit-btn" id="exit-btn" hidden>ออกจากห้อง</button>
   <img class="hero" id="hero" alt="" draggable="false" src="./sprite/d4.webp">
+  <div class="home-chat-bubble" id="home-chat-bubble" role="status" aria-live="polite"></div>
+  <section class="home-chat" id="home-chat" aria-label="คุยกับ NINO แบบออฟไลน์">
+    <div class="home-chat-meta">
+      <span class="home-chat-status" id="home-chat-status">กำลังตรวจสอบโมเดลออฟไลน์...</span>
+      <button class="home-chat-download" id="home-chat-download" type="button" hidden>ดาวน์โหลดโมเดล</button>
+    </div>
+    <form class="home-chat-row" id="home-chat-form">
+      <textarea class="home-chat-input" id="home-chat-input" rows="1" maxlength="1200"
+        autocomplete="off" enterkeyhint="send" placeholder="พิมพ์คุยกับ NINO..." aria-label="ข้อความถึง NINO"></textarea>
+      <button class="home-chat-send" id="home-chat-send" type="submit">ส่ง</button>
+      <button class="home-chat-stop" id="home-chat-stop" type="button" hidden>หยุด</button>
+    </form>
+  </section>
   <div class="bunker" aria-hidden="true"></div>
   <div class="hud" id="hud" aria-live="polite"></div>
   <div class="cbtns" role="group" aria-label="การต่อสู้">
@@ -409,6 +481,13 @@
   var stageEl = document.getElementById('stage');
   var roomEl = document.getElementById('room');
   var heroEl = document.getElementById('hero');
+  var homeChatBubbleEl = document.getElementById('home-chat-bubble');
+  var homeChatFormEl = document.getElementById('home-chat-form');
+  var homeChatInputEl = document.getElementById('home-chat-input');
+  var homeChatStatusEl = document.getElementById('home-chat-status');
+  var homeChatDownloadEl = document.getElementById('home-chat-download');
+  var homeChatSendEl = document.getElementById('home-chat-send');
+  var homeChatStopEl = document.getElementById('home-chat-stop');
   var exitBtn = document.getElementById('exit-btn');
   var isMoving = false;
   var actMode = null;   // null | 'sit' | 'run' (ปุ่มท่าตัวละคร)
@@ -1074,6 +1153,7 @@
     heroEl.style.setProperty('--hero-h', heroH() + 'px');
     heroEl.style.left = Math.round(pos.x) + 'px';
     heroEl.style.top = Math.round(pos.y) + 'px';
+    syncHomeBubble();
     if (combat) { applyCombatPose(combatNow()); return; }
     // ปุ่มวิ่งใช้คลิปวิ่ง (run/run-dN.webp) กับที่ ตอนจอยเดินใช้คลิปเดิน ตอนหยุดใช้ภาพนิ่ง
     // เปลี่ยน src เฉพาะตอนทิศหรือสถานะเปลี่ยน
@@ -1369,6 +1449,268 @@
   setInterval(clock, 30000);
   clock();
 
+  // ---------- NINO: แชตออฟไลน์บนหน้าโฮม ----------
+  var HOME_DEFAULT_MODEL = 'native:qwen3-0.6b:q8_0';
+  var homeLlmStatus = null;
+  var homeChatMessages = [];
+  var homeChatBusy = false;
+  var homeChatActiveId = '';
+  var homeChatReply = '';
+  var homeChatSeq = 0;
+  var homeChatRequests = Object.create(null);
+
+  function syncHomeBubble() {
+    if (!homeChatBubbleEl || !heroEl || !stageEl) return;
+    if (stageEl.classList.contains('inside') || stageEl.classList.contains('over')) {
+      homeChatBubbleEl.classList.remove('show');
+      return;
+    }
+    var heroRect = heroEl.getBoundingClientRect();
+    var stageRect = stageEl.getBoundingClientRect();
+    var w = homeChatBubbleEl.offsetWidth || Math.min(300, stageRect.width - 24);
+    var x = clamp(heroRect.left + heroRect.width / 2 - stageRect.left,
+      Math.min(w / 2 + 12, stageRect.width / 2), Math.max(stageRect.width - w / 2 - 12, stageRect.width / 2));
+    var y = Math.max(54, heroRect.top - stageRect.top - 8);
+    homeChatBubbleEl.style.left = x + 'px';
+    homeChatBubbleEl.style.top = y + 'px';
+  }
+
+  function homeChatSay(text) {
+    if (!homeChatBubbleEl) return;
+    homeChatBubbleEl.textContent = String(text || '').slice(0, 1200);
+    homeChatBubbleEl.classList.toggle('show', !!text);
+    syncHomeBubble();
+  }
+
+  function homeChatCall(method, args, hooks) {
+    hooks = hooks || {};
+    var bridge = window.NinoHome;
+    if (!bridge || typeof bridge[method] !== 'function') return Promise.reject(new Error('BRIDGE_MISSING'));
+    var id = 'home-llm-' + (++homeChatSeq) + '-' + Date.now();
+    homeChatActiveId = id;
+    return new Promise(function (resolve, reject) {
+      homeChatRequests[id] = { resolve: resolve, reject: reject, progress: hooks.progress, chunk: hooks.chunk };
+      try {
+        bridge[method].apply(bridge, [id].concat(args || []));
+      } catch (e) {
+        delete homeChatRequests[id];
+        reject(new Error('BRIDGE_FAILED'));
+      }
+    });
+  }
+
+  window.ninoHomeLlmStatus = function (event) {
+    var h = event && homeChatRequests[event.id];
+    if (!h) return;
+    delete homeChatRequests[event.id];
+    h.resolve(event.result || {});
+  };
+  window.ninoHomeLlmDone = function (event) {
+    var h = event && homeChatRequests[event.id];
+    if (!h) return;
+    delete homeChatRequests[event.id];
+    h.resolve(event.result || {});
+  };
+  window.ninoHomeLlmError = function (event) {
+    var h = event && homeChatRequests[event.id];
+    if (!h) return;
+    delete homeChatRequests[event.id];
+    h.reject(new Error(String(event.code || 'INFERENCE_FAILED')));
+  };
+  window.ninoHomeLlmProgress = function (event) {
+    var h = event && homeChatRequests[event.id];
+    if (h && h.progress) h.progress(Math.max(0, Math.min(100, Number(event.progress) || 0)));
+  };
+  window.ninoHomeLlmChunk = function (event) {
+    var h = event && homeChatRequests[event.id];
+    if (h && h.chunk) h.chunk(String(event.text || ''));
+  };
+
+  function homeModelInfo() {
+    var st = homeLlmStatus || {};
+    var id = st.model || HOME_DEFAULT_MODEL;
+    var list = Array.isArray(st.models) ? st.models : [];
+    var spec = list.find(function (m) { return m && m.id === id; });
+    return { id: id, installed: !!(spec ? spec.installed : st.installed), bytes: Number(spec ? spec.bytes : st.bytes) || 0,
+      loaded: !!st.loaded && (!st.loadedModel || st.loadedModel === id), libraryOk: !!st.libraryOk };
+  }
+
+  function renderHomeLlmStatus() {
+    var m = homeModelInfo();
+    homeChatDownloadEl.hidden = !m.libraryOk || m.installed;
+    homeChatDownloadEl.textContent = 'ดาวน์โหลดโมเดล · ' + Math.max(1, Math.round(m.bytes / 1048576)) + ' MiB';
+    homeChatInputEl.disabled = !m.libraryOk;
+    homeChatSendEl.disabled = !m.libraryOk || homeChatBusy;
+    if (!m.libraryOk) {
+      homeChatStatusEl.textContent = 'อุปกรณ์นี้ยังไม่รองรับโมเดลออฟไลน์';
+      homeChatSay('ตอนนี้เครื่องนี้ยังไม่รองรับการรันโมเดลภาษาในเครื่อง');
+    } else if (!m.installed) {
+      homeChatStatusEl.textContent = 'ยังไม่ได้ติดตั้งโมเดลภาษาในเครื่อง';
+      homeChatSay('สวัสดีค่ะ ฉันอยู่ตรงนี้แล้ว ดาวน์โหลดโมเดลออฟไลน์ก่อน แล้วเราจะคุยกันได้โดยไม่ต้องใช้อินเทอร์เน็ต');
+    } else {
+      homeChatStatusEl.textContent = m.loaded ? 'โมเดลออฟไลน์พร้อมคุย' : 'ติดตั้งโมเดลแล้ว · โหลดเมื่อส่งข้อความ';
+      homeChatSay('สวัสดีค่ะ ฉันพร้อมคุยกับคุณแบบออฟไลน์แล้ว');
+    }
+  }
+
+  function refreshHomeLlmStatus() {
+    return homeChatCall('llmStatus', []).then(function (result) {
+      homeLlmStatus = result.status || result;
+      renderHomeLlmStatus();
+      return homeLlmStatus;
+    }).catch(function () {
+      homeChatStatusEl.textContent = 'เชื่อมต่อระบบโมเดลไม่ได้';
+      homeChatInputEl.disabled = true;
+      homeChatDownloadEl.hidden = true;
+      homeChatSay('หน้าโฮมนี้ต้องเปิดในแอป NINO บน Android จึงจะใช้โมเดลออฟไลน์ได้');
+      return null;
+    });
+  }
+
+  function homeChatSetBusy(on) {
+    homeChatBusy = !!on;
+    homeChatSendEl.disabled = homeChatBusy || !homeModelInfo().libraryOk;
+    homeChatStopEl.hidden = !homeChatBusy;
+    homeChatStopEl.disabled = !homeChatBusy;
+    homeChatDownloadEl.disabled = homeChatBusy;
+  }
+
+  function homeChatErrorText(code) {
+    var messages = {
+      NOT_INSTALLED: 'ยังไม่มีโมเดลในเครื่อง กดดาวน์โหลดก่อนนะคะ',
+      NOT_LOADED: 'ยังโหลดโมเดลไม่สำเร็จ ลองส่งอีกครั้งได้ค่ะ',
+      UNSUPPORTED_DEVICE: 'อุปกรณ์นี้ยังไม่รองรับโมเดลออฟไลน์',
+      LOW_MEMORY: 'หน่วยความจำว่างไม่พอสำหรับโหลดโมเดล ลองปิดแอปอื่นก่อน',
+      STORAGE_LOW: 'พื้นที่จัดเก็บไม่พอสำหรับดาวน์โหลดโมเดล',
+      CHECKSUM: 'ไฟล์โมเดลตรวจสอบไม่ผ่าน จึงยังไม่เปิดใช้งาน',
+      DOWNLOAD_HTTP: 'ดาวน์โหลดไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่',
+      DOWNLOAD_HOST: 'แหล่งดาวน์โหลดไม่ผ่านการตรวจสอบความปลอดภัย',
+      CANCELLED: 'ยกเลิกงานแล้วค่ะ',
+      INPUT_TOO_LARGE: 'ข้อความยาวเกินขนาดที่โมเดลรองรับ',
+      INVALID_INPUT: 'รูปแบบข้อความไม่ถูกต้อง ลองใหม่อีกครั้ง',
+      INFERENCE_FAILED: 'โมเดลทำงานไม่สำเร็จ ลองใหม่อีกครั้งนะคะ',
+      BUSY: 'ระบบกำลังทำงานอยู่ ลองอีกครั้งสักครู่ค่ะ'
+    };
+    return messages[code] || 'เกิดข้อผิดพลาดกับโมเดลออฟไลน์ (' + code + ')';
+  }
+
+  function ensureHomeModelLoaded() {
+    var m = homeModelInfo();
+    if (!m.libraryOk) return Promise.reject(new Error('UNSUPPORTED_DEVICE'));
+    if (!m.installed) return Promise.reject(new Error('NOT_INSTALLED'));
+    if (m.loaded) return Promise.resolve();
+    homeChatStatusEl.textContent = 'กำลังโหลดโมเดลเข้าเครื่อง...';
+    homeChatSay('กำลังเตรียมสมองออฟไลน์ค่ะ');
+    return homeChatCall('llmLoad', [m.id]).then(function (result) {
+      homeLlmStatus = result.status || homeLlmStatus;
+      if (homeLlmStatus) homeLlmStatus.loaded = true;
+      homeChatStatusEl.textContent = 'โมเดลออฟไลน์พร้อมคุย';
+    });
+  }
+
+  function sendHomeChat() {
+    var text = homeChatInputEl.value.trim();
+    if (!text || homeChatBusy) return;
+    var model = homeModelInfo();
+    if (!model.libraryOk) { homeChatSay('อุปกรณ์นี้ยังไม่รองรับโมเดลออฟไลน์'); return; }
+    if (!model.installed) { homeChatSay('ต้องดาวน์โหลดโมเดลออฟไลน์ก่อนนะคะ'); homeChatDownloadEl.hidden = false; return; }
+    homeChatMessages.push({ role: 'user', content: text });
+    homeChatMessages = homeChatMessages.slice(-8);
+    homeChatInputEl.value = '';
+    homeChatInputEl.style.height = '44px';
+    homeChatReply = '';
+    homeChatSetBusy(true);
+    homeChatStatusEl.textContent = 'กำลังคิดแบบออฟไลน์...';
+    homeChatSay('กำลังคิดค่ะ');
+    ensureHomeModelLoaded().then(function () {
+      var prompt = [{ role: 'system', content: 'คุณคือ NINO ผู้ช่วยออฟไลน์ประจำหน้าโฮม ตอบเป็นภาษาไทยอย่างเป็นธรรมชาติ สุภาพ กระชับ และซื่อสัตย์ หากไม่รู้ให้บอกว่าไม่รู้ คุณไม่มีอินเทอร์เน็ตหรือเครื่องมือภายนอกในโหมดนี้' }]
+        .concat(homeChatMessages.slice(-8).map(function (m) { return { role: m.role, content: String(m.content).slice(0, 600) }; }));
+      return homeChatCall('llmChat', [model.id, JSON.stringify(prompt), 192, 0.7], {
+        chunk: function (part) {
+          homeChatReply = (homeChatReply + part).slice(0, 1200);
+          homeChatSay(homeChatReply || 'กำลังคิดค่ะ');
+        }
+      });
+    }).then(function () {
+      if (homeChatReply.trim()) {
+        homeChatMessages.push({ role: 'assistant', content: homeChatReply.trim() });
+        homeChatMessages = homeChatMessages.slice(-8);
+        homeChatSay(homeChatReply.trim());
+      } else {
+        homeChatSay('โมเดลยังไม่ได้ส่งข้อความกลับมา ลองใหม่อีกครั้งนะคะ');
+      }
+      homeChatStatusEl.textContent = 'ทำงานบนเครื่อง · ไม่ส่งข้อความออกอินเทอร์เน็ต';
+    }).catch(function (e) {
+      var code = String(e && e.message || 'INFERENCE_FAILED');
+      homeChatSay(homeChatErrorText(code));
+      homeChatStatusEl.textContent = 'โมเดลออฟไลน์: ' + code;
+      if (code === 'NOT_INSTALLED') refreshHomeLlmStatus();
+    }).finally(function () {
+      homeChatSetBusy(false);
+      homeChatActiveId = '';
+    });
+  }
+
+  function startHomeModelDownload() {
+    if (homeChatBusy) return;
+    var m = homeModelInfo();
+    if (!m.libraryOk || m.installed) return;
+    var bridge = window.NinoHome;
+    if (!bridge || typeof bridge.llmDownload !== 'function') return;
+    if (!window.confirm('ดาวน์โหลดโมเดลออฟไลน์ขนาดประมาณ ' + Math.max(1, Math.round(m.bytes / 1048576)) + ' MiB ใช่ไหม?')) return;
+    homeChatSetBusy(true);
+    homeChatStatusEl.textContent = 'กำลังดาวน์โหลดโมเดล 0%';
+    homeChatSay('กำลังดาวน์โหลดสมองออฟไลน์ค่ะ');
+    homeChatCall('llmDownload', [m.id], {
+      progress: function (pct) {
+        homeChatStatusEl.textContent = 'กำลังดาวน์โหลดโมเดล ' + pct + '%';
+        homeChatSay('กำลังดาวน์โหลดโมเดลออฟไลน์ ' + pct + '%');
+      }
+    }).then(function (result) {
+      homeLlmStatus = result.status || homeLlmStatus;
+      renderHomeLlmStatus();
+      homeChatStatusEl.textContent = 'ดาวน์โหลดและตรวจสอบไฟล์เรียบร้อยแล้ว';
+      homeChatSay('ติดตั้งโมเดลออฟไลน์เรียบร้อยแล้ว ลองพิมพ์คุยกับฉันได้เลยค่ะ');
+    }).catch(function (e) {
+      var code = String(e && e.message || 'DOWNLOAD_HTTP');
+      homeChatSay(homeChatErrorText(code));
+      homeChatStatusEl.textContent = 'ดาวน์โหลดไม่สำเร็จ: ' + code;
+    }).finally(function () {
+      homeChatSetBusy(false);
+      homeChatActiveId = '';
+    });
+  }
+
+  function stopHomeChat() {
+    if (!homeChatActiveId) return;
+    try {
+      if (window.NinoHome && typeof window.NinoHome.llmCancel === 'function') window.NinoHome.llmCancel(homeChatActiveId);
+    } catch (e) { /* ยกเลิกไม่สำเร็จจะรายงานจากงานเดิม */ }
+    homeChatStatusEl.textContent = 'กำลังยกเลิก...';
+    homeChatSay('กำลังหยุดการทำงานค่ะ');
+  }
+
+  function initHomeChat() {
+    homeChatFormEl = document.getElementById('home-chat-form');
+    homeChatFormEl.addEventListener('submit', function (e) { e.preventDefault(); sendHomeChat(); });
+    homeChatDownloadEl.addEventListener('click', startHomeModelDownload);
+    homeChatStopEl.addEventListener('click', stopHomeChat);
+    homeChatInputEl.addEventListener('focus', function () { stageEl.classList.add('chat-input-active'); });
+    homeChatInputEl.addEventListener('blur', function () {
+      setTimeout(function () {
+        if (document.activeElement !== homeChatInputEl) stageEl.classList.remove('chat-input-active');
+      }, 160);
+    });
+    homeChatInputEl.addEventListener('input', function () {
+      this.style.height = '44px';
+      this.style.height = Math.min(96, this.scrollHeight) + 'px';
+    });
+    homeChatInputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendHomeChat(); }
+    });
+    refreshHomeLlmStatus();
+  }
+
   function start() {
     loadInstalled();
     layoutRoom();
@@ -1383,6 +1725,7 @@
     // เริ่มยืนบนพื้นหน้าประตูที่หันอยู่ (ไม่ทับประตูและข้อความบนประตู)
     pos.y = Math.min(doorPoint().y + 70, (stageEl.clientHeight || 640) - 170);
     placeHero();
+    initHomeChat();
     startSceneLoad();
   }
 
