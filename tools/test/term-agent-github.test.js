@@ -599,8 +599,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     i.value = 'agent ตรวจสอบ Repository เมื่อ Gemini แจ้งข้อผิดพลาด';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   }, secretGitHubToken);
-  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('provider rejected request: [REDACTED TOKEN]'), null, { timeout: 10000 });
-  const geminiFailureOutput = await P.evaluate(() => document.querySelector('#nino-console .nc-out').textContent);
+  await P.waitForFunction(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).some(n => n.textContent.includes('provider rejected request: [REDACTED TOKEN]')), null, { timeout: 10000 });
+  const geminiFailureOutput = await P.evaluate(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).map(n => n.textContent).join('\\n'));
   ok(geminiFailureOutput.includes('provider rejected request: [REDACTED TOKEN]'), 'Gemini error credentials are redacted in the visible Terminal status');
   ok(!geminiFailureOutput.includes(secretGitHubToken), 'raw credential from Gemini error never appears in Terminal output');
   await P.evaluate(() => { window.__agentFailureMessage = ''; });
