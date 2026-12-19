@@ -318,7 +318,7 @@
       if (m) { if (runs.length < 3) runs.push(m[1]); else extra++; return; }
       var g = /^\s*GH:\s*(gh_[a-z_]+)\s+(\{.*\})\s*$/.exec(l);
       if (g) {
-        if (gh.length >= 3) { keep.push('(เกิน 3 คำสั่ง GitHub ต่อรอบ)'); return; }
+        if (gh.length >= 3) { invalidGh++; keep.push('(เกิน 3 คำสั่ง GitHub ต่อรอบ)'); return; }
         try {
           var args = JSON.parse(g[2]);
           if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('args must be an object');
@@ -503,7 +503,7 @@
       if (ghReady && GH.resetTurn) GH.resetTurn();
       var ghReadOnly = { gh_tree: 1, gh_outline: 1, gh_read: 1, gh_grep: 1, gh_history: 1, gh_multi_read: 1, gh_read_func: 1, gh_diagnose: 1 };
       var sys = AGENT_SYS + (ghReady
-        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. รูปแบบคำสั่งต้องเป็นบรรทัดเดี่ยว เริ่มด้วย GH: ตามด้วยชื่อเครื่องมือและ JSON object ที่ถูกต้องทั้งหมดในบรรทัดเดียว; ห้ามครอบด้วย Markdown code fence หรือแยก JSON หลายบรรทัด. ส่งได้ไม่เกิน 3 คำสั่งต่อคำตอบ และควรเรียกเฉพาะสิ่งที่จำเป็น. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. ห้ามส่ง GH และ RUN ในคำตอบเดียวกัน; แยกการอ่าน Repository ออกจากคำสั่ง Shell. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
+        ? '\n\nคุณมีเครื่องมืออ่าน Repository NINO ผ่าน GH directives โดยไม่ต้องใช้ Shell. เมื่อคำขอเกี่ยวกับไฟล์ ซอร์สโค้ด โครงสร้าง หรือประวัติ Git ของ Repository ต้องใช้ GH tools เท่านั้น ห้ามใช้ RUN หรือ Shell เพื่อสำรวจหรืออ่าน Repository; RUN ใช้ได้เฉพาะงานในพื้นที่ส่วนตัวของแอปและยังต้องให้ผู้ใช้ยืนยัน. เมื่อจำเป็นให้ส่งคำสั่ง GH: gh_tree {"depth":2} หรือ GH: gh_read {"path":"js/term.js","startLine":1,"endLine":80}. รูปแบบคำสั่งต้องเป็นบรรทัดเดี่ยว เริ่มด้วย GH: ตามด้วยชื่อเครื่องมือและ JSON object ที่ถูกต้องทั้งหมดในบรรทัดเดียว; ห้ามครอบด้วย Markdown code fence หรือแยก JSON หลายบรรทัด. ส่งได้ไม่เกิน 3 คำสั่งต่อคำตอบ และควรเรียกเฉพาะสิ่งที่จำเป็น. เครื่องมืออ่านได้เท่านั้น: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose. ใช้ gh_tree ก่อนสำรวจ, gh_grep/gh_outline ก่อนอ่านไฟล์ใหญ่, อ่านเฉพาะช่วงจำเป็น. หากผลมี [next: startLine=...] ต้องอ่านต่อก่อนสรุปว่าไฟล์ครบ; หากพบเครื่องหมาย [ตัด N chars] หรือ [+N chars] ให้ถือว่าข้อมูลไม่ครบและอ่านช่วงย่อยใหม่ ห้ามอ้างว่าตรวจครบแล้ว. ห้ามสร้าง GH directive สำหรับเขียน แก้ ลบ stage commit หรือ PR. ห้ามส่ง GH และ RUN ในคำตอบเดียวกัน; แยกการอ่าน Repository ออกจากคำสั่ง Shell. หลังได้รับผลให้วิเคราะห์ต่อและเรียกเครื่องมือเพิ่มได้.'
         : '\n\nยังไม่มีการตั้งค่า GitHub ใน NINO Agent จึงตรวจ Repository ผ่าน GH ไม่ได้; อย่าแสร้งว่าอ่านไฟล์แล้ว และอย่าใช้คำสั่ง Shell แทนการเข้าถึง Repository.');
       agentHist.push({ role: 'user', text: msg });
       agentTrimHistory();
@@ -532,6 +532,7 @@
             try { result = await GH.run(call.name, call.args); }
             catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
             var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
+            if (result && result.ok && /(?:…|\.\.\.)\[(?:ตัด \d+ chars|\+\d+ chars)/.test(report)) report += '\n[ระบบ] ผลอ่านถูกตัดทอน: ข้อมูลนี้ไม่ครบ ห้ามสรุปว่าอ่านไฟล์ครบแล้ว ให้เรียก gh_read ด้วยช่วงบรรทัดที่เล็กลง';
             println(report);
             ghReports.push('[ผลเครื่องมือ ' + call.name + ']\n' + report);
             called = true;
