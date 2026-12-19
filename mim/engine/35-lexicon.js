@@ -40,7 +40,7 @@
   // กลุ่มอักขระ: ลำดับตัวเลขหรืออักษรละติน, อักษรหนึ่งตัวพร้อมเครื่องหมายกำกับ, ตัวเลขไทย, เครื่องหมายอื่นทีละตัว
   // Thai preposed vowels attach to the following consonant; sara am (ำ) attaches to its base.
   // Keep these orthographic units intact before applying the generic Unicode fallback.
-  const CLUSTER_RE = /[A-Za-z0-9]+|[\u0E40-\u0E44][\u0E01-\u0E2E][\p{M}\u0E33]*|[\u0E01-\u0E2E][\p{M}\u0E33]*|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
+  const CLUSTER_RE = /[A-Za-z0-9]+|[\u0E40-\u0E44][\u0E01-\u0E2E][\p{M}\u0E30-\u0E33\u0E45]*|[\u0E01-\u0E2E][\p{M}\u0E30-\u0E33\u0E45]*|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
 
   function clusterEnds(s) {
     const ends = new Array(s.length);
