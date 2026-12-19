@@ -642,23 +642,29 @@ var j=await r.json();
 return good(j.map(function(x){return x.sha.slice(0,7)+' '+String(x.commit.author.date).slice(0,10)+' '+clip(String(x.commit.message).split('\n')[0],80);}).join('\n')||'(ไม่มี commit)');
 };
 T.gh_restore=async function(a){
-var p=norm(a.path),ref=String(a.ref||'').trim();
+var p=norm(a.path),ref=String(a.ref||'').trim(),scope=stageStorageKey(),startRev=rev(p);
 if(!ref)return fail('ref required (sha จาก gh_history)');
 var r=await api('GET','/contents/'+encPath(p)+'?ref='+encodeURIComponent(ref),null,'application/vnd.github.raw+json');
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเรียกคืนไฟล์ — กรุณาลองใหม่');
+if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างเรียกคืน — กรุณาอ่านใหม่');
 if(!r.ok)return fail(await errText(r));
-var txt=(await r.text()).replace(/\r\n/g,'\n'),cur=await getText(p),ve=check(p,txt);
+var txt=(await r.text()).replace(/\r\n/g,'\n'),cur=await getText(p);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างอ่านไฟล์ปลายทาง — กรุณาลองใหม่');
+if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างอ่าน — กรุณาอ่านใหม่');
+var ve=check(p,txt);
 if(ve)return fail('ไวยากรณ์ผิด: '+ve);
 var e0=S.tree&&S.tree.map[p];
 put(p,txt,cur,e0?e0.sha:null,crlfOf(p));
 return good('OK คืน '+p+' จาก '+ref.slice(0,7)+' rev='+rev(p)+' (stage แล้ว)');
 };
 T.gh_multi_read=async function(a){
-var secs=a.sections||[];
+var secs=a.sections||[],scope=stageStorageKey();
 if(!secs.length)return fail('sections required: [{path,startLine?,endLine?}] max 5');
 if(secs.length>5)return fail('max 5 sections');
 var out=[];
 for(var i=0;i<secs.length;i++){
 var s=secs[i],p=norm(s.path),t=await getText(p);
+if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้เพื่อป้องกันข้อมูลปะปน');
 if(t===null){out.push('['+p+'] NOT FOUND');continue;}
 var ls=t.split('\n'),tot=ls.length;
 var st=Math.max(1,+(s.startLine||1));
