@@ -422,20 +422,21 @@ S.turn.seen[key]=(S.turn.seen[key]||0)+1;
 if(S.turn.seen[key]>LIM.seen)return fail('อ่านช่วงนี้ซ้ำเกิน '+LIM.seen+' ครั้งแล้ว — ใช้ผลใน [HISTORY] หรือ gh_edit ได้เลย');
 var c0=a.startCol==null?0:Number(a.startCol),c1=a.endCol==null?null:Number(a.endCol);
 if(!Number.isSafeInteger(c0)||c0<0||(c1!==null&&(!Number.isSafeInteger(c1)||c1<=c0)))return fail('startCol/endCol ต้องเป็นเลขจำนวนเต็มที่ถูกต้อง และ endCol ต้องมากกว่า startCol');
-var body=[],chars=0,i,lineClipped=false;
+var body=[],chars=0,i,clippedLines=[];
 for(i=s;i<=e;i++){
 var raw=ls[i-1],seg=c1===null?raw.slice(c0):raw.slice(c0,c1);
-if(seg.length>LIM.lineCap){var omitted=seg.length-LIM.lineCap;seg=seg.slice(0,LIM.lineCap)+'…[+'+omitted+' chars — ใช้ startCol/endCol หรือ gh_grep]';lineClipped=true;}
+if(seg.length>LIM.lineCap){var omitted=seg.length-LIM.lineCap;seg=seg.slice(0,LIM.lineCap)+'…[+'+omitted+' chars — ใช้ startCol/endCol หรือ gh_grep]';}
 var ln=i+': '+seg;
 if(chars+ln.length>LIM.chars&&i>s)break;
 body.push(ln);chars+=ln.length+1;
+if(seg.indexOf('…[+')>=0)clippedLines.push(i);
 }
 S.turn.read+=chars;
 if(S.turn.read>LIM.turnRead)return fail('อ่านต่อเทิร์นเกินขีด ('+LIM.turnRead+' chars) — สรุปงาน commit แล้วค่อยทำต่อในเทิร์นถัดไป');
 var last=s+body.length-1,more=last<total,notes=[];
 if(more)notes.push('[next: startLine='+(last+1)+']');
 else notes.push('[EOF]');
-if(lineClipped)notes.push('[LINE_CONTENT_TRUNCATED: มีอักขระในบรรทัดที่ยังอ่านไม่ครบ ใช้ startCol/endCol เพื่ออ่านต่อ]');
+if(clippedLines.length)notes.push('[LINE_CONTENT_TRUNCATED lines='+clippedLines.join(',')+' nextStartCol='+(c0+LIM.lineCap)+': มีอักขระในบรรทัดที่ยังอ่านไม่ครบ; อ่านซ้ำช่วงเดิมด้วย startCol ที่ระบุ]');
 return good('[GH '+p+' lines '+s+'-'+last+'/'+total+' rev='+rev(p)+' '+t.length+'B]\n'+body.join('\n')+'\n'+notes.join('\n'));
 };
 T.gh_grep=async function(a){
