@@ -63,8 +63,8 @@
 
   function clock() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 
-  // ตัดสินและสร้าง รหัสอ้างอิงเฉพาะของแต่ละรอบ để phản hồi cũ không ghi nhầm lượt mới.
-  // API decide() vẫn trả về chuỗi action để giữ tương thích với caller cũ.
+  // ตัดสินและสร้างรหัสอ้างอิงเฉพาะของแต่ละรอบ เพื่อไม่ให้ผลตอบรับเก่าไปแก้รอบใหม่
+  // decide() ยังคงคืน action แบบข้อความเพื่อรักษาความเข้ากันได้กับโค้ดเดิม
   function decideWithContext(question) {
     const recs = data() || [];
     const s = load();
@@ -104,7 +104,9 @@
     s.pending = Array.isArray(s.pending) ? s.pending : [];
     const i = s.pending.findIndex(d => d && d.id === decisionId);
     if (i < 0) return false;
-    const decision = s.pending.splice(i, 1)[0];
+    const decision = s.pending[i];
+    if (!decision || (decision.action !== 'related' && decision.action !== 'alt')) return false;
+    s.pending.splice(i, 1);
     const d = ok ? LEARN_UP : LEARN_DOWN;
     s.learned[decision.action] = Math.max(-LEARN_CAP, Math.min(LEARN_CAP, s.learned[decision.action] + d));
     s.history.push({ id: decision.id, action: decision.action, ok: !!ok, t: Date.now() });
