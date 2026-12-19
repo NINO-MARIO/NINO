@@ -126,20 +126,21 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจ Repository ต่อ\nGH: gh_tree {"depth":1}\nRUN: echo SHOULD_NOT_RUN',
+      'ตรวจ Repository ต่อ\\nGH: gh_tree {"depth":1}\\nRUN: echo SHOULD_NOT_RUN',
       'ได้รับผล GitHub แล้ว จะไม่รันคำสั่ง Shell ที่ปะปนมา'
     ];
   });
+  const mixedCallStart = await P.evaluate(() => window.__agentCalls.length);
   await P.evaluate(() => {
     const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
     i.value = 'agent ทดสอบการแยก GH กับ RUN';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
-  await P.waitForFunction(() => window.__agentCalls.length >= 7, null, { timeout: 10000 });
-  const mixed = await P.evaluate(() => ({
-    last: JSON.stringify(window.__agentCalls[6] && window.__agentCalls[6].contents),
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, mixedCallStart, { timeout: 10000 });
+  const mixed = await P.evaluate(n => ({
+    last: JSON.stringify(window.__agentCalls[n + 1] && window.__agentCalls[n + 1].contents),
     cards: document.querySelectorAll('#nino-console .nc-agent').length
-  }));
+  }), mixedCallStart);
   ok(mixed.last && mixed.last.includes('แยกการอ่าน Repository ออกจากคำสั่ง Shell'), 'mixed GH/RUN response returns the isolation warning to Gemini');
   ok(!mixed.last || !mixed.last.includes('SHOULD_NOT_RUN'), 'mixed GH/RUN command is not passed as a Shell execution request');
   ok(mixed.cards === 0, 'mixed GH/RUN response creates no Shell RUN command card');
