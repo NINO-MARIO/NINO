@@ -149,7 +149,11 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     i.value = 'agent ตรวจ Repository เมื่อ GitHub เชื่อมต่อไม่ได้';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
-  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), null, { timeout: 10000 });
+  await P.waitForFunction(() =>
+    document.querySelector('#nino-console .nc-out').textContent.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่') &&
+    window.__agentCalls.length >= 2,
+    null, { timeout: 10000 }
+  );
   const networkFailure = await P.evaluate(() => ({
     output: document.querySelector('#nino-console .nc-out').textContent,
     cards: document.querySelectorAll('#nino-console .nc-agent').length,
