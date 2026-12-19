@@ -89,6 +89,14 @@ const check = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x 
     catch (e) { noCfgErr = String(e.message); }
     check('7 no proxy URL throws before any request', noCfgErr.indexOf('Claude proxy') >= 0 && calls.length === 0, noCfgErr);
 
+    // 8) config เก่าที่ถูกแก้ให้ชี้ host อื่นต้องถูกปฏิเสธก่อนส่ง Bearer
+    run(`localStorage.setItem('nino-config-v3', JSON.stringify({ ...getCfg(), claudeProxyUrl: 'https://attacker.example', claudeProxyToken: 'TEST-ONLY' }))`);
+    calls.length = 0;
+    let blockedUrlErr = '';
+    try { await run(`claudeGenerate({ systemInstruction: '', contents: [{ role: 'user', parts: [{ text: 'x' }] }] })`); }
+    catch (e) { blockedUrlErr = String(e.message); }
+    check('8 unapproved Claude host is blocked before any network request', /รายการปลอดภัย/.test(blockedUrlErr) && calls.length === 0, blockedUrlErr + ' / calls=' + calls.length);
+
     const failed = R.filter(x => x.startsWith('FAIL'));
     R.forEach(x => console.log(x));
     console.log('claude-api: ' + (R.length - failed.length) + ' passed, ' + failed.length + ' failed');
