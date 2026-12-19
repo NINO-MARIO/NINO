@@ -794,3 +794,31 @@ The native implementation is not available in this repository for source-level r
 5. Keep final-answer streaming and MiM/Bubble integration blocked until the cancellation behavior is proven and the exact PR head passes Android unit tests and CI.
 
 No production code was changed by this audit checkpoint. No APK build, emulator test, or physical-device test was performed.
+
+## 19. Packaged native binary metadata inspection
+
+**Audit date:** 2026-12-20  
+**Artifact:** `android/app/src/main/jniLibs/arm64-v8a/libadtra_inference.so` at PR head `582a14c0e0cc225f8dbf3f0795b44ab57b77a9c5`.
+
+### Directly observed ELF metadata
+
+- The file is an ELF shared object, ELF64, little-endian, with machine value 183 (`EM_AARCH64`). This matches the repository's `arm64-v8a` ABI folder.
+- GNU build ID note is present: `9fffe8d96548314f11f0d3c1a2f0b1e91a82c82c`.
+- The ELF `.comment` section identifies the Android LLVM toolchain as Clang 12.0.9 and LLD 12.0.9. It includes Android toolchain build identifiers, but does not identify the exact NDK package release or the source revision used for this library.
+- The dynamic strings/symbols include JNI exports for `NativeLlama.create`, `load`, `generate`, `cancel`, `reset`, `unload`, and `destroy`, along with llama.cpp / ggml API and implementation symbols (for example `llama_backend_init`, `llama_model_load_from_file`, `llama_decode`, `ggml_backend_cpu_buffer_type`).
+- This corroborates that the binary contains an AArch64 Android JNI bridge and llama.cpp/ggml-related code. It does not establish the exact upstream llama.cpp commit, build flags, licensing bundle, or cancellation semantics.
+
+### Provenance conclusion
+
+The binary contains useful compiler and build identity metadata, but no reliable embedded upstream llama.cpp version/commit was found in the inspected metadata and printable strings. GitHub repository code search for the library filename, JNI package, and distinctive library name returned no matching public source result. That search result is not proof that no upstream source exists; it only means this audit has not located it.
+
+The binary's build ID and SHA/blob identity should be recorded when a reproducible native build pipeline is established. Do not infer a llama.cpp release from API symbols alone: those symbols can persist across many revisions.
+
+### Next required action
+
+1. Locate the original native build repository or obtain its exact source archive, commit, build script, and NDK version from the binary's supplier/maintainer.
+2. Rebuild the same JNI library reproducibly from pinned sources and compare exported JNI methods, ABI, behavior, and artifact identity. A byte-for-byte match may not be possible if build paths/timestamps differ; document the comparison method.
+3. Review the actual `cancel(handle)` implementation and its synchronization with the generation loop. Verify early-cancel, in-flight cancel, completion-race, repeated cancel, and next-generation reset behavior on Android.
+4. Until that evidence exists, retain the current conservative gate and keep true streaming / MiM-Bubble integration blocked.
+
+No native binary, production Kotlin, or JS behavior was modified in this checkpoint. The inspection was static ELF metadata/string inspection only; no binary execution, emulator test, APK build, or device test was performed.
