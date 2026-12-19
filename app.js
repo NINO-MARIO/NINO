@@ -110,6 +110,7 @@ function wireEvents() {
         const cfg = getCfg();
         cfg.ninearmApiKey = document.getElementById('cfg-9arm-key').value.trim();
         cfg.ninearmBaseUrl = document.getElementById('cfg-9arm-base').value.trim() || 'https://gateway.9arm.co/v1';
+        try { cfg.ninearmBaseUrl = assertProviderEndpoint('ninearmBaseUrl', cfg.ninearmBaseUrl); } catch (e) { const st = document.getElementById('ninearm-status'); if (st) { st.style.color = '#F26D78'; st.textContent = '✗ ' + e.message; } return; }
         cfg.ninearmModel = document.getElementById('cfg-9arm-model').value.trim() || 'qwen3.8-27b-fp8';
         const st = document.getElementById('ninearm-status');
         try {
@@ -161,6 +162,7 @@ function wireEvents() {
         cfg.claudeProxyToken = (document.getElementById('cfg-claude-token').value || '').trim();
         cfg.claudeModel = (document.getElementById('cfg-claude-model').value || '').trim() || 'claude-haiku-5-5';
         try {
+            cfg.claudeProxyUrl = assertProviderEndpoint('claudeProxyUrl', cfg.claudeProxyUrl);
             await setCfg(cfg);
         } catch (e) {
             if (st) {
@@ -193,7 +195,19 @@ function wireEvents() {
             toast('เทถังขยะรูปภาพแล้ว');
         }
     });
-    bind('cfg-save', 'click', saveSettings);
+    bind('cfg-save', 'click', async () => {
+        const provider = document.getElementById('cfg-provider').value;
+        const target = provider === 'claude' ? ['claudeProxyUrl', 'cfg-claude-url'] : provider === 'gemini-proxy' ? ['gpUrl', 'cfg-gp-url'] : provider === '9arm' ? ['ninearmBaseUrl', 'cfg-9arm-base'] : null;
+        if (target) {
+            const value = (document.getElementById(target[1]).value || '').trim();
+            if (value) {
+                try { assertProviderEndpoint(target[0], value); }
+                catch (e) { toast('บันทึกไม่ได้: ' + e.message, 'err'); return; }
+            }
+        }
+        try { await saveSettings(); }
+        catch (e) { toast('บันทึกการตั้งค่าไม่สำเร็จ: ' + (e.message || 'ผิดพลาด'), 'err'); }
+    });
     bind('cfg-close', 'click', () => document.getElementById('settings-modal').classList.add('hidden'));
     bind('cfg-discover', 'click', async () => {
         const key = document.getElementById('cfg-api-key').value.trim();
