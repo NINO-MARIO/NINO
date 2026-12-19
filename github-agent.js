@@ -67,7 +67,10 @@ if(res.status===429)return 'GitHub จำกัดคำขอชั่วคร
 return res.status+' '+message;
 }
 async function api(method,path,body,accept,configOverride){
-var c=await secureToken(configOverride||cfg());
+var nativeHost=!!window.NINO_NATIVE;
+if(nativeHost&&(!window.ninoNative||typeof window.ninoNative.bridgeLevel!=='number'))throw new Error('Android Native Bridge กำลังเริ่มระบบตู้นิรภัย — กรุณาลองอ่าน Repository อีกครั้ง');
+var c=configOverride||cfg();
+if(!nativeHost||window.ninoNative.bridgeLevel>=9)c=await secureToken(c);
 if(!c.owner||!c.repo||!c.token)throw new Error('ยังไม่ได้ตั้งค่า GitHub — กดปุ่ม ใส่ owner/repo/token');
 var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,res;
 var vaulted=c.token===TOKEN_PH;
