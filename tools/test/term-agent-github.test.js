@@ -592,6 +592,20 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const unclosedHtmlDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/page-unclosed.html' }));
   ok(unclosedHtmlDiagnostic.ok && unclosedHtmlDiagnostic.result.includes('HTML: <script> ปิดไม่ครบ'), 'gh_diagnose reports an unclosed HTML script tag: ' + JSON.stringify(unclosedHtmlDiagnostic));
 
+  // Gemini transport/provider errors must be redacted before they reach the visible status note.
+  await P.evaluate(token => {
+    window.__agentFailureMessage = 'provider rejected request: ' + token;
+    window.geminiGenerate = async () => { throw new Error(window.__agentFailureMessage); };
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจสอบ Repository เมื่อ Gemini แจ้งข้อผิดพลาด';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }, secretGitHubToken);
+  await P.waitForFunction(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).some(n => n.textContent.includes('provider rejected request: [REDACTED TOKEN]')), null, { timeout: 10000 });
+  const geminiFailureOutput = await P.evaluate(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).map(n => n.textContent).join('\\n'));
+  ok(geminiFailureOutput.includes('provider rejected request: [REDACTED TOKEN]'), 'Gemini error credentials are redacted in the visible Terminal status');
+  ok(!geminiFailureOutput.includes(secretGitHubToken), 'raw credential from Gemini error never appears in Terminal output');
+  await P.evaluate(() => { window.__agentFailureMessage = ''; });
+
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
   console.log('  ' + pass + ' passed, ' + fail + ' failed');
