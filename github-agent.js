@@ -6,7 +6,7 @@ var BIN=/\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|jar|apk|aab|jks|keystore|woff2
 var PROT=/^(android\/signing\/)/;
 var RUNTIME=/^(app\.js|js\/[\w.-]+\.js|index\.html|style\.css|version\.js|update-notifier\.js|revive\.js|github-agent\.js|nino-agent\.js|service-worker\.js|self-upgrade\.js|code-brain\.js|roleplay-callback\.js|trash\.js)$/;
 var SECRET=/ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AIza[0-9A-Za-z_\-]{35}|sk-[A-Za-z0-9]{32,}/;
-var S={tree:null,treeAt:0,treeKey:'',staged:{},blobs:{},scopes:{},turn:{read:0,seen:{}},active:false,rate:null};
+var S={tree:null,treeAt:0,treeKey:'',treeEpoch:0,staged:{},blobs:{},scopes:{},turn:{read:0,seen:{}},active:false,rate:null};
 var H={};
 var T={};
 function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||'{}');return{owner:String(c.owner||'').trim(),repo:String(c.repo||'NINO').trim(),branch:String(c.branch||'main').trim(),token:String(c.token||'').trim()};}catch(e){return{owner:'',repo:'nino-app',branch:'main',token:''};}}
@@ -64,9 +64,10 @@ if(force||S.treeKey!==key){
 S.tree=null;S.treeAt=0;S.scopes={};S.blobs={};S.treeKey=key;
 }
 if(!force&&S.tree&&Date.now()-S.treeAt<60000)return S.tree;
+var epoch=++S.treeEpoch;
 var res=await api('GET','/git/trees/'+encPath(c.branch)+'?recursive=1');
 if(!res.ok)throw new Error(await errText(res));
-if(stageStorageKey(cfg())!==stageStorageKey(c))throw new Error('GitHub Repository/Branch เปลี่ยนระหว่างโหลด Tree — กรุณาลองใหม่');
+if(epoch!==S.treeEpoch||S.treeKey!==key||stageStorageKey(cfg())!==stageStorageKey(c))throw new Error('Repository/Branch หรือคำขอ Tree เปลี่ยนระหว่างโหลด — กรุณาลองใหม่');
 var j=await res.json(),map={};
 (j.tree||[]).forEach(function(e){if(e.type==='blob')map[e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};});
 S.tree={sha:j.sha,map:map,truncated:!!j.truncated};
