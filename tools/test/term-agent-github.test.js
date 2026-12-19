@@ -15,13 +15,13 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     catch (e) {
       let pageState = null;
       try { pageState = await P.evaluate(() => ({
-        output: document.querySelector('#nino-console .nc-out') && document.querySelector('#nino-console .nc-out').textContent,
-        calls: (window.__agentCalls || []).map(c => JSON.stringify(c.contents)),
+        outputTail: (document.querySelector('#nino-console .nc-out') && document.querySelector('#nino-console .nc-out').textContent || '').slice(-2500),
+        calls: (window.__agentCalls || []).slice(-2).map(c => JSON.stringify(c.contents).slice(-1200)),
         replyIndex: window.__agentReplyIndex,
         configured: !!(window.ninoGH && window.ninoGH.configured()),
         tools: window.ninoGH && window.ninoGH.tools
       })); } catch (captureError) { pageState = { captureError: String(captureError) }; }
-      console.log('  DIAGNOSTIC waitForFunction timeout: ' + JSON.stringify({ expression: String(fn), pageState, apiRequests, pageErrors: h.errors, consoleErrors: h.logs }));
+      console.log('  DIAGNOSTIC waitForFunction timeout: ' + JSON.stringify({ expression: String(fn), pageState, apiRequests, pageErrors: h.errors, consoleErrors: h.logs.slice(-10), apiRequests: apiRequests.slice(-30) }));
       throw e;
     }
   };
@@ -258,7 +258,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const runOnlyStart = await P.evaluate(() => window.__agentCalls.length);
   await P.evaluate(() => {
     const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
-    i.value = 'ตรวจโค้ด NINO';
+    i.value = 'agent ตรวจโค้ด NINO';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, runOnlyStart, { timeout: 10000 });
