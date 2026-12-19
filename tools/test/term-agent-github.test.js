@@ -74,6 +74,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(state.calls[2] && state.calls[2].includes('Repository read works.'), 'file contents are returned to Gemini before final synthesis');
   ok(state.output.includes('Repository read works.'), 'README contents are displayed in Terminal');
   ok(state.calls[3] && state.calls[3].includes('LINE_CONTENT_INCOMPLETE') && state.calls[3].includes('nextStartCol=10000'), 'Terminal tells Gemini the exact column needed to continue a clipped long line');
+  ok(state.calls[3] && state.calls[3].includes('CONTROL_MARKERS_FROM_FULL_RESULT'), 'history trimming preserves the control-marker summary from a large tool result');
+  ok(state.calls[3] && state.calls[3].includes('LINE_CONTENT_TRUNCATED'), 'history trimming retains the exact long-line truncation marker');
   ok(state.calls[4] && state.calls[4].includes('NINO_LONG_LINE_TAIL'), 'Gemini receives the remaining long-line content before final synthesis');
   ok(state.output.includes('NINO_LONG_LINE_TAIL'), 'final long-line continuation is displayed in Terminal');
   ok(apiRequests.length >= 4 && apiRequests.every(r => r.method === 'GET'), 'GitHub repository inspection uses GET requests only');
