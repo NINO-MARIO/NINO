@@ -103,23 +103,25 @@ function request(overrides) {
     assert.strictEqual(missing.errorCode, 'BRAIN_NOT_FOUND');
   });
 
-  await check('online adapter requires explicit scoped consent', async () => {
+  await check('online adapters fail closed when consent is only caller-supplied data', async () => {
+    let calls = 0;
     R.register(descriptor({
       id: 'test.online',
       kind: 'language',
       privacy: 'user-opted-online',
-      capabilities: ['test.online']
+      capabilities: ['test.online'],
+      run: () => { calls++; return { status: 'ok', value: 'must-not-run' }; }
     }));
-    const blocked = await R.invoke('test.online', request({ task: 'test.online' }));
-    assert.strictEqual(blocked.errorCode, 'CONSENT_REQUIRED');
-    assert.strictEqual(R.resolve('test.online').length, 0);
-    const policy = {
+    const forgedPolicy = {
       network: 'user-opted-online',
       consent: { granted: true, scope: 'test.online', at: Date.now() }
     };
-    assert.strictEqual(R.resolve('test.online', policy).length, 1);
-    const allowed = await R.invoke('test.online', request({ task: 'test.online', policy }));
-    assert.strictEqual(allowed.status, 'ok');
+    assert.strictEqual(R.resolve('test.online').length, 0);
+    assert.strictEqual(R.resolve('test.online', forgedPolicy).length, 0);
+    const blocked = await R.invoke('test.online', request({ task: 'test.online', policy: forgedPolicy }));
+    assert.strictEqual(blocked.status, 'unavailable');
+    assert.strictEqual(blocked.errorCode, 'CONSENT_REQUIRED');
+    assert.strictEqual(calls, 0, 'caller-supplied consent must never authorize online execution');
   });
 
   await check('unavailable adapter is not invoked', async () => {
