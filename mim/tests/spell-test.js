@@ -42,6 +42,14 @@ ok(within(Array.from('กขคง'), Array.from('กขงค')), 'สลับ
 ok(!within(Array.from('กขคง'), Array.from('งคขก')), 'ห่างมากเกินหนึ่งการแก้ไขถูกปฏิเสธ');
 ok(!within(Array.from('กข'), Array.from('กขคง')), 'ต่างความยาวเกินหนึ่งถูกปฏิเสธ');
 
+// 1.1) ระยะสะกดต้องนับเป็น grapheme ไม่ใช่ code point
+ok(N.spellGraphemes('ก่้').length === 1, 'พยัญชนะและเครื่องหมายกำกับรวมเป็นหนึ่ง grapheme');
+ok(within('ก่้', 'ก'), 'หลาย combining marks ใน grapheme เดียวไม่ถูกนับเป็นหลายการแก้ไข');
+ok(within('ก่า', 'กา'), 'ความต่างของเครื่องหมายใน grapheme เดียวเป็นหนึ่งการแก้ไข');
+ok(N.spellGraphemes('ภาษาไทย').join('|') === 'ภา|ษา|ไ|ท|ย',
+  'การแบ่ง grapheme ของข้อความไทยรักษากลุ่มสระและพยัญชนะ');
+
+
 // 2) คำที่รู้จักแล้วไม่ถูกแก้ และคำสั้นไม่แก้
 let knownFalse = 0;
 for (const w of words) if (sp.correct(w)) knownFalse++;
