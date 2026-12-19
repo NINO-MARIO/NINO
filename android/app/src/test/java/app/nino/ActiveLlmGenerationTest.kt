@@ -114,6 +114,26 @@ class ActiveLlmGenerationTest {
     }
 
     @Test
+    fun failedNativeResetDoesNotPublishAnOwnerOrBlockRetry() {
+        val gate = ActiveLlmGeneration()
+        val first = AtomicBoolean(false)
+        val second = AtomicBoolean(false)
+
+        try {
+            gate.begin("chat-A", first) {
+                throw IllegalStateException("native reset failed")
+            }
+            throw AssertionError("begin should propagate native reset failure")
+        } catch (_: IllegalStateException) {
+            // No generation may be published if the native reset failed.
+        }
+
+        assertFalse(gate.isActive("chat-A"))
+        assertTrue(gate.begin("chat-B", second))
+        assertTrue(gate.isActive("chat-B"))
+    }
+
+    @Test
     fun nativeResetIsSkippedForCancelledOrBusyRequest() {
         val gate = ActiveLlmGeneration()
         val cancelled = AtomicBoolean(true)
