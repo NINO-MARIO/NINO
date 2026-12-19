@@ -10,12 +10,21 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const h = await H.start();
   const P = h.page;
   const apiRequests = [];
+  let transientCommitFailures = 1, persistentCommitFailures = 0;
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   await P.route('https://api.github.com/**', async route => {
     const u = new URL(route.request().url());
     const method = route.request().method();
     apiRequests.push({ method, path: u.pathname });
     if (method !== 'GET') return route.fulfill({ status: 405, body: 'read-only test server' });
+    if (u.pathname.endsWith('/commits/main') && persistentCommitFailures > 0) {
+      persistentCommitFailures--;
+      return route.abort('connectionreset');
+    }
+    if (u.pathname.endsWith('/commits/main') && transientCommitFailures > 0) {
+      transientCommitFailures--;
+      return route.abort('connectionreset');
+    }
     if (u.pathname.endsWith('/commits/main')) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'commit-test-1', commit: { tree: { sha: 'tree-test-1' } } }) });
     }
@@ -80,6 +89,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(state.output.includes('NINO_LONG_LINE_TAIL'), 'final long-line continuation is displayed in Terminal');
   ok(apiRequests.length >= 4 && apiRequests.every(r => r.method === 'GET'), 'GitHub repository inspection uses GET requests only');
   ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-long-1')), 'long-line file is fetched from the GitHub blob API');
+  ok(apiRequests.filter(r => r.path.endsWith('/commits/main')).length >= 2, 'a transient GitHub network failure is retried and recovered');
   ok(state.commandCards === 0, 'Repository inspection does not create Shell RUN command cards');
   // GH + RUN ในคำตอบเดียวกันต้องแยกสิทธิ์: อ่านได้ แต่ห้ามสร้างการ์ด RUN
   await P.evaluate(() => {
@@ -123,6 +133,29 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(noConfig.cards === 0, 'missing GitHub config does not fall back to Shell RUN');
   ok(noConfig.output.includes('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'), 'missing GitHub config is reported clearly');
   ok(apiRequests.length === requestCountBefore, 'missing GitHub config sends no GitHub API requests');
+
+  // เครือข่ายล้มเหลวทั้งสองครั้ง: ต้องรายงาน error ชัดเจนและไม่ fallback ไป Shell
+  persistentCommitFailures = 2;
+  await P.evaluate(() => {
+    localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ลองอ่าน Repository อีกครั้ง\\nGH: gh_tree {"depth":1}',
+      'GitHub ยังไม่พร้อม จึงยังตรวจ Repository ไม่สำเร็จ'
+    ];
+  });
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจ Repository เมื่อ GitHub เชื่อมต่อไม่ได้';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), null, { timeout: 10000 });
+  const networkFailure = await P.evaluate(() => ({
+    output: document.querySelector('#nino-console .nc-out').textContent,
+    cards: document.querySelectorAll('#nino-console .nc-agent').length
+  }));
+  ok(networkFailure.output.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'persistent GitHub network failure is reported after the retry');
+  ok(networkFailure.cards === 0, 'persistent GitHub network failure does not fall back to Shell RUN');
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
