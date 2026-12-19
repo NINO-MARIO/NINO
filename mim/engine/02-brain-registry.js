@@ -197,7 +197,7 @@
       : new Promise(() => {});
 
     const execution = Promise.resolve()
-      .then(() => d.run(req, emit, token))
+      .then(() => token.cancelled ? { status: 'cancelled', errorCode: 'CANCELLED' } : d.run(req, emit, token))
       .then(value => ({ kind: 'result', value }))
       .catch(error => ({ kind: 'thrown', error }));
 
