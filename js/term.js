@@ -544,7 +544,10 @@
             return;
           }
         var p = agentParse(reply);
-        agentHist.push({ role: 'assistant', text: String(reply || '') });
+        var assistantText = String(reply || '');
+        /* Mixed GH/RUN directives are rejected as a unit: do not retain the rejected RUN line in model history. */
+        if ((p.gh.length || p.invalidGh) && p.runs.length) assistantText = assistantText.split('\n').filter(function (line) { return !/^\s*RUN:/.test(line); }).join('\n');
+        agentHist.push({ role: 'assistant', text: assistantText });
         /* รอบที่ 6 สงวนไว้สรุปผลเท่านั้น ไม่เรียกเครื่องมือซ้ำโดยไม่จำกัด */
         if (turn === 5 && (p.gh.length || p.invalidGh || p.runs.length)) {
           println('หยุดการเรียกเครื่องมืออัตโนมัติหลังครบ 5 รอบการอ่าน; คำสั่งเครื่องมือที่เหลือยังไม่ได้รัน');
