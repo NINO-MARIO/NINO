@@ -254,3 +254,28 @@ A broader directory listing found dedicated tests that were not visible from the
 3. Add turn-scoped feedback tests for old answer bubbles; preserve the current guard until a safe per-turn contract exists.
 4. Keep FeedbackLog isolated until a product-level event definition is agreed; its unit test suite is already present.
 5. Keep APK and physical-device verification separate from JavaScript unit-test claims.
+
+
+## Checkpoint 5 — specialist test suite added to CI
+
+**Audit date:** 2026-12-19  
+**Change:** The main Android workflow's existing offline MiM test step now has a separate specialist-test step that invokes the seven Node-only test files:
+
+- brain-policy-test.js
+- feedback-log-test.js
+- feedback-test.js
+- flybrain-stats-test.js
+- primary-test.js
+- skills-test.js
+- spiking-test.js
+
+The browser-based feedback-ui-test.js was deliberately not added to this workflow because the inspected check job does not install Playwright or Chromium. It remains a separate browser integration test and should only be wired into a job that explicitly provisions the required browser runtime.
+
+The change only adds test invocations; it does not modify runtime app code or user data. The tests have **not** been executed locally in this session. The CI result for the exact PR head is the acceptance evidence still required. If any test fails, diagnose the failure rather than weakening or skipping the assertion.
+
+### Next steps
+
+1. Inspect CI results for the exact PR head and address real failures.
+2. Add browser feedback UI coverage to an existing browser-capable job only after confirming its Playwright/Chromium setup and offline routing.
+3. Build integration coverage for ChatNode + Brain Policy and ChatNode + Spiking; isolated unit tests do not prove those cross-module paths.
+4. Keep Brain Router design behind these verified contracts; do not change live routing yet.
