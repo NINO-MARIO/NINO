@@ -63,20 +63,31 @@ jobs:
         run: gradle -p android testSimUnitTest --stacktrace --console=plain
       - name: สร้าง APK ของ sim
         run: gradle -p android assembleSim --stacktrace --console=plain
-      - name: ตรวจว่า release ยังสร้างได้และ path เดิม (ไม่ลงนามบน PR)
+      - name: สร้าง APK สำหรับติดตั้งและตรวจ release package
         run: |
-          gradle -p android assembleRelease --stacktrace --console=plain
+          gradle -p android assembleDebug assembleRelease --stacktrace --console=plain
+          find android/app/build/outputs/apk/debug -name '*.apk' | grep -q . || { echo "::error::ไม่พบ installable debug APK"; exit 1; }
           find android/app/build/outputs/apk/release -name '*.apk' | grep -q . || { echo "::error::ไม่พบ APK ของ release"; exit 1; }
+          find android/app/build/outputs/apk/debug -name '*.apk' -print
           find android/app/build/outputs/apk/release -name '*.apk' -print
-      - name: เก็บไฟล์ APK จำลองและ release-debug
+      - name: เก็บ APK แยกตามชนิดและสถานะการลงนาม
         run: |
+          set -eu
           mkdir -p apk-artifacts
-          SIM_APK=$(find android/app/build/outputs/apk/sim -name '*.apk' | head -n 1)
-          RELEASE_APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          SIM_APK=$(find android/app/build/outputs/apk/sim -name '*.apk' -type f | head -n 1)
+          DEBUG_APK=$(find android/app/build/outputs/apk/debug -name '*.apk' -type f | head -n 1)
+          RELEASE_APK=$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)
           test -n "$SIM_APK"
+          test -n "$DEBUG_APK"
           test -n "$RELEASE_APK"
           cp "$SIM_APK" apk-artifacts/NINO-sim.apk
-          cp "$RELEASE_APK" apk-artifacts/NINO-debug.apk
+          cp "$DEBUG_APK" apk-artifacts/NINO-debug.apk
+          cp "$RELEASE_APK" apk-artifacts/NINO-release-unsigned-or-configured.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify apk-artifacts/NINO-sim.apk
+          "$APKSIGNER" verify apk-artifacts/NINO-debug.apk
+          echo "Installable debug and sim APK signatures verified; release artifact is kept separately."
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: NINO-built-apks
