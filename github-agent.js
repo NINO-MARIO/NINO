@@ -350,16 +350,23 @@ if(n>360)o=o.slice(0,360).concat(['…+'+(n-360)+' รายการ']);
 return o;
 }
 T.gh_tree=async function(a){
+var c=cfg(),stamp=JSON.stringify(c),scope=stageStorageKey();
 await loadTree(!!a.refresh);
+var tree=S.tree,key=S.treeKey;
+function valid(){return stamp===JSON.stringify(cfg())&&scope===stageStorageKey()&&tree===S.tree&&key===S.treeKey&&key===treeScopeKey(c);}
+if(!valid())return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างโหลด Tree — กรุณาลองใหม่');
 var p=isRoot(a.path)?'':norm(a.path),scopeInfo=null;
-if(p&&!S.tree.map[p])scopeInfo=await loadScopedTree(p);
-var d=Math.max(1,+a.depth||(p?3:2)),o=listing(p,d);
+if(p&&!tree.map[p])scopeInfo=await loadScopedTree(p);
+if(!valid())return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างสำรวจ path — กรุณาลองใหม่');
+var d=Math.max(1,+a.depth||(p?3:2)),o=listing(p,d),total=allPaths().length;
+if(!valid())return fail('GitHub Tree เปลี่ยนระหว่างสร้างรายการ — กรุณาลองใหม่');
 if(!o.length)return fail('ไม่พบ path: '+(p||'/'));
 var n=o.length;
 if(n>200)o=o.slice(0,200).concat(['…+'+(n-200)+' รายการ — ระบุ path']);
-var c=cfg(),body=o.join('\\n'),outputLimit=body.length>LIM.result;
-if(outputLimit)body=body.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT รายการถูกตัด; ระบุ path ที่แคบลงเพื่อสำรวจต่อ]';
-return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+allPaths().length+' ไฟล์'+(S.tree.truncated?' (tree ถูกตัด)':'')+(scopeInfo?' [โหลด subtree '+p+': '+scopeInfo.added+' ไฟล์'+(scopeInfo.truncated?'; subtree ถูกตัด':'')+']':'')+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+body);
+var body=o.join('\n'),outputLimit=body.length>LIM.result;
+if(outputLimit)body=body.slice(0,LIM.result)+'\n…[OUTPUT_LIMIT รายการถูกตัด; ระบุ path ที่แคบลงเพื่อสำรวจต่อ]';
+if(!valid())return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนก่อนส่งรายการ — กรุณาลองใหม่');
+return good('['+c.owner+'/'+c.repo+'@'+c.branch+' '+total+' ไฟล์'+(tree.truncated?' (tree ถูกตัด)':'')+(scopeInfo?' [โหลด subtree '+p+': '+scopeInfo.added+' ไฟล์'+(scopeInfo.truncated?'; subtree ถูกตัด':'')+']':'')+(outputLimit?' — OUTPUT_LIMIT':'')+']\n'+body);
 };
 T.gh_outline=async function(a){
 if(isRoot(a.path))return T.gh_tree({depth:1});
@@ -398,9 +405,12 @@ var pat=String(a.pattern||'');
 if(!pat)return fail('pattern required');
 var fl=a.ignoreCase?'i':'',re;
 try{re=new RegExp(pat,fl);}catch(e){re=new RegExp(esc(pat),fl);}
+var initialConfig=cfg(),initialStamp=JSON.stringify(initialConfig),initialScope=stageStorageKey();
 await loadTree(false);
 var pre=a.path?[].concat(a.path).map(function(x){return norm(x).replace(/\/$/,'');}):null,scopeTruncated=false;
-if(pre&&S.tree.truncated)for(var pi=0;pi<pre.length;pi++){if(!S.tree.map[pre[pi]]){var si=await loadScopedTree(pre[pi]);if(si.truncated)scopeTruncated=true;}}
+if(initialStamp!==JSON.stringify(cfg())||initialScope!==stageStorageKey())return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนเริ่มค้นหา — กรุณาลองใหม่');
+var initialTree=S.tree,initialTreeKey=S.treeKey;
+if(pre&&S.tree.truncated)for(var pi=0;pi<pre.length;pi++){if(!S.tree.map[pre[pi]]){var si=await loadScopedTree(pre[pi]);if(si.truncated)scopeTruncated=true;if(initialStamp!==JSON.stringify(cfg())||initialScope!==stageStorageKey()||initialTree!==S.tree||initialTreeKey!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนระหว่างเตรียมค้นหา — กรุณาลองใหม่');}}
 var exts=a.ext?[].concat(a.ext).map(function(x){return String(x).replace(/^\./,'').toLowerCase();}):null,excludedBinary=0,excludedLarge=0;
 var paths=allPaths().filter(function(p){
 if(pre&&!pre.some(function(x){return p===x||p.indexOf(x+'/')===0;}))return false;
@@ -413,6 +423,7 @@ function hot(p){if(S.staged[p])return 1;var e=S.tree.map[p];return e&&S.blobs[e.
 paths.sort(function(x,y){return hot(y)-hot(x);});
 var scan=paths.slice(0,LIM.grepFiles),skipped=paths.length-scan.length;
 var rootTree=S.tree,rootKey=treeScopeKey(cfg()),configStamp=JSON.stringify(cfg());
+if(initialStamp!==configStamp||initialScope!==stageStorageKey()||initialTree!==rootTree||initialTreeKey!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนก่อนเริ่มสแกน — กรุณาลองใหม่');
 var scanResults=await mapLimit(scan,6,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
 if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp)return fail('GitHub Repository/Branch/Config เปลี่ยนระหว่างค้นหา — ยกเลิกผลลัพธ์ชุดนี้ กรุณาค้นใหม่');
 var failed=scanResults.map(function(r,k){return r.text===null?scan[k]+' ('+r.error+')':null;}).filter(Boolean),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join('; ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
