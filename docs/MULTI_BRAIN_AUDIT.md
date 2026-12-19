@@ -390,3 +390,48 @@ The Thinker could make a Brain Policy decision, but the UI feedback event carrie
 - The UI currently has one verdict pair; a verdict on a related answer may update both its displayed knowledge entry and its originating policy decision, while an alternative-route bubble updates the policy decision only. These are separate identifiers and separate code paths, not one overloaded question string.
 - The bounded pending list retains the newest 50 unrated decisions. Feedback for an evicted/unknown ID is rejected by the engine. UI success-state behavior for that rare stale case should be reviewed separately if product expectations require visible failure acknowledgement.
 - No Android APK build, emulator test, or physical-device benchmark is claimed by this checkpoint. The new code awaits exact-head CI.
+
+## Checkpoint 10 — actual MiM script loading and adapter-first interface
+
+**Date:** 2026-12-19  
+**Scope:** Recheck the shipped chat page's script sequence and refine the common Brain Interface from observed source structure.
+
+### Confirmed source findings
+
+- `index.html` is the lobby page. It does not load MiM engine modules. The actual chat runtime is `chat.html`.
+- `chat.html` references all 33 files in `mim/engine/*.js) as ordered classic scripts, then loads `mim/mim.js`, followed by `app.js`.
+- The primary MiM graph created in `mim/mim.js` has four nodes: Retrieval, Language, Thinker, and Chat.
+- `00-core.js` provides Bus, Node, and Graph. Graph describes declared topic inputs/outputs, but it is not yet a capability registry and does not impose a common versioned `run(request)` interface.
+- Specialist capabilities such as Brain Policy, Spiking, Thai Primary, Skills, Spell, NextWord, Suggest, BrainStats, and FeedbackLog are exported as global `NINO.*` APIs. Some are called directly by Thinker, ChatNode, or Skills rather than being graph nodes.
+- The Service Worker extracts local script paths from both `index.html` and `chat.html` to build its cache list. Cache errors are caught and skipped; a script reference alone is not proof of successful on-device caching.
+- `mim/mim.js` lazy-loads five model-weight assets on first MiM open. These are distinct from the initial engine script sequence.
+
+### New regression test
+
+Added `mim/tests/loader-order-test.js` and included it in the PR's House workflow. It verifies:
+1. Every `mim/engine/*.js` file is referenced exactly once in `chat.html`.
+2. Every local script path in `chat.html` exists in the repository.
+3. Critical dependencies load in the required order (core, text/store/retrieval/thinker, language, BrainStats/Brain Policy/Spiking, then MiM UI and app).
+4. Lazy model-weight assets exist.
+5. The Service Worker retains the script-source discovery mechanism.
+
+This test validates repository references and declared order only. It does not execute the scripts in an Android WebView, prove every module's runtime behavior, or prove every service-worker cache request succeeds on a device.
+
+### Architecture decision
+
+The existing graph should remain intact as the legacy conversation pipeline. The new Brain Registry should be additive and adapter-first:
+- keep stable legacy APIs unchanged;
+- add a descriptor with id, version, kind, capabilities, privacy classification, availability check, and run method;
+- pass a bounded request envelope and explicit context references, not the entire MiM store or unrestricted globals;
+- default every request to local-only;
+- require explicit user approval for any online-capable adapter;
+- support abstain, unavailable, cancelled, and error results without guessing;
+- emit structured events with requestId and monotonic sequence for progress/streaming.
+
+No global registry or runtime adapter implementation has been added yet. The next step is to implement and test the smallest registry contract in isolation, then wrap one deterministic specialist first. Do not wire all brains at once.
+
+### Verification boundary
+
+- The new loader test has been added to CI but awaits the exact latest PR-head result.
+- No Android APK build, WebView runtime test, emulator run, or physical-device benchmark is claimed by this checkpoint.
+- PR #189 remains open and unmerged pending exact-head CI and review.
