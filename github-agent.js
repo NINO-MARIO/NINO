@@ -32,7 +32,14 @@ var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)
 for(var i=0;i<2;i++){
 var h={'Accept':accept||'application/vnd.github+json','Authorization':'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28'};
 if(body)h['Content-Type']='application/json';
+try{
 res=await fetch(url,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+}catch(e){
+var detail=String(e&&e.message||e||'network error');
+if((method==='GET'||method==='HEAD')&&i===0){await sleep(700);continue;}
+if(method==='GET'||method==='HEAD')throw new Error('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่: '+detail+' — ตรวจเครือข่ายแล้วลองอ่านอีกครั้ง');
+throw new Error('การเชื่อมต่อขาดระหว่างส่งคำขอ '+method+' ไป GitHub; ยังยืนยันผลจากเซิร์ฟเวอร์ไม่ได้ ห้ามส่งซ้ำทันทีจนกว่าจะตรวจสถานะปลายทาง: '+detail);
+}
 var rem=res.headers.get('x-ratelimit-remaining');
 if(rem!==null)S.rate=+rem;
 if(res.status>=500&&i===0&&(method==='GET'||method==='HEAD')){await sleep(700);continue;}
