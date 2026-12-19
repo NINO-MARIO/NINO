@@ -40,7 +40,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       ] }) });
     }
     if (u.pathname.endsWith('/git/blobs/blob-app-1')) {
-      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "const note = 'Repository needle';\\n" });
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "const note = 'Repository needle';\n" });
     }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
