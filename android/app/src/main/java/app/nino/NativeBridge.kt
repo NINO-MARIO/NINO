@@ -87,13 +87,20 @@ class NativeBridge(
         /** พารามิเตอร์ URL ที่เนทีฟเติมค่าจากตู้นิรภัยได้ */
         val AUTH_QUERY = setOf("key")
         internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
-            if (name != "github_token") return true
-            return url.protocol.equals("https", true) &&
-                url.host.equals("api.github.com", true) &&
+            val secureOrigin = url.protocol.equals("https", true) &&
                 (url.port == -1 || url.port == 443) &&
-                url.userInfo == null &&
-                authHeader.isEmpty() &&
-                authQuery.isEmpty()
+                url.userInfo == null
+            return when (name) {
+                "github_token" -> secureOrigin &&
+                    url.host.equals("api.github.com", true) &&
+                    authHeader.isEmpty() &&
+                    authQuery.isEmpty()
+                "gemini_key" -> secureOrigin &&
+                    url.host.equals("generativelanguage.googleapis.com", true) &&
+                    authHeader.equals("x-goog-api-key", true) &&
+                    authQuery.isEmpty()
+                else -> true
+            }
         }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
@@ -673,8 +680,8 @@ class NativeBridge(
             val aq = m.optString("authQuery")
             val av = m.optString("authVault")
             val ah = m.optString("authHeader")
-            if (av == "github_token" && !allowsVaultTarget(av, url, ah, aq)) {
-                throw BridgeError("GitHub Token ใช้ได้เฉพาะ HTTPS api.github.com บนพอร์ตมาตรฐานผ่าน Authorization เท่านั้น", "vault-host-denied")
+            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
+                throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
             }
             if (aq.isNotEmpty()) {
                 val qv = m.optString("authVault")
