@@ -517,13 +517,13 @@
             catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
             var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
             println(report);
-            ghReports.push('[ผลเครื่องมือ ' + call.name + ']\\n' + report);
+            ghReports.push('[ผลเครื่องมือ ' + call.name + ']\n' + report);
             called = true;
           }
           if (p.invalidGh) ghReports.push('[ระบบ] พบ GH directive ที่รูปแบบไม่ถูกต้อง ' + p.invalidGh + ' รายการ; ส่งใหม่เป็นบรรทัดเดี่ยว GH: gh_tool {"key":"value"} โดย JSON ต้องอยู่บรรทัดเดียว');
           if (called || p.invalidGh) {
             if (p.gh.length && p.runs.length) ghReports.push('[ระบบ] คำตอบเดียวกันมีทั้ง GH และ RUN; ยังไม่รัน RUN เพื่อแยกการอ่าน Repository ออกจากคำสั่ง Shell. หากจำเป็นให้เสนอ RUN แยกในรอบถัดไปหลังตรวจ Repository เสร็จ');
-            agentHist.push({ role: 'user', text: ghReports.join('\\n\\n---\\n\\n') });
+            agentHist.push({ role: 'user', text: ghReports.join('\n\n---\n\n') });
             agentTrimHistory();
             continue;
           }
