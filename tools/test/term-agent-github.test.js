@@ -101,7 +101,6 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
 
   // gh_grep อ่านหลายไฟล์: getText ตรวจ HEAD/epoch จึงห้ามโหลด Blob แบบขนานที่ยกเลิกกันเอง
   activeReadmeSha = 'blob-readme-grep';
-  activeReadmeSha = 'blob-readme-grep';
   activeReadmeText = '# NINO test repository\\nRepository needle read works.\\n';
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
