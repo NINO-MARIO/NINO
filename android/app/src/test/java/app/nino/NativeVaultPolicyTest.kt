@@ -39,6 +39,37 @@ class NativeVaultPolicyTest {
     }
 
     @Test
+    fun ninearmKeyIsBoundToExactGatewayOriginAndBearerOnly() {
+        assertTrue(allowed("ninearm_key", "https://gateway.9arm.co/v1/chat/completions"))
+        assertTrue(allowed("ninearm_key", "https://GATEWAY.9ARM.CO:443/v1/chat/completions"))
+        assertFalse(allowed("ninearm_key", "http://gateway.9arm.co/v1/chat/completions"))
+        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co:444/v1/chat/completions"))
+        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co.attacker.example/v1"))
+        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co@attacker.example/v1"))
+        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co/v1", header = "x-api-key"))
+        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co/v1", query = "key"))
+    }
+
+    @Test
+    fun proxyTokensAreBoundToPinnedOriginAndTheirAuthChannel() {
+        val proxy = "https://nino-proxy-oregon.onrender.com/v1/messages"
+        assertTrue(allowed("claude_proxy_token", proxy))
+        assertFalse(allowed("claude_proxy_token", proxy, header = "x-goog-api-key"))
+        assertFalse(allowed("claude_proxy_token", proxy, query = "key"))
+        assertFalse(allowed("claude_proxy_token", "https://nino-proxy-oregon.onrender.com.attacker.example/v1/messages"))
+        assertFalse(allowed("claude_proxy_token", "http://nino-proxy-oregon.onrender.com/v1/messages"))
+
+        val geminiProxy = "https://nino-proxy-oregon.onrender.com/v1beta/models"
+        assertTrue(allowed("gp_token", geminiProxy, query = "key"))
+        assertTrue(allowed("gp_token", geminiProxy, query = "KEY"))
+        assertFalse(allowed("gp_token", geminiProxy))
+        assertFalse(allowed("gp_token", geminiProxy, header = "Authorization"))
+        assertFalse(allowed("gp_token", geminiProxy, query = "token"))
+        assertFalse(allowed("gp_token", "https://nino-proxy-oregon.onrender.com.attacker.example/v1beta/models", query = "key"))
+        assertFalse(allowed("gp_token", "https://nino-proxy-oregon.onrender.com:444/v1beta/models", query = "key"))
+    }
+
+    @Test
     fun unknownVaultCredentialsAreDeniedUntilTheyHaveAnExplicitPolicy() {
         assertFalse(allowed("unregistered_secret", "https://example.com/api"))
     }
