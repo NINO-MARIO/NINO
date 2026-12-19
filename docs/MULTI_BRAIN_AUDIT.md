@@ -110,7 +110,7 @@ The 78 records are source data. Their presence alone does not establish that the
 - `37-thinker.js` conditionally calls `NINO.Spiking.rerank(...)` when more than one candidate exists. These are two distinct Spiking roles: question observation/binding in ChatNode and candidate reranking in Thinker.
 - On explicit user feedback, `50-chat.js` rewards the MiM thinker, calls `NINO.Brain.onFeedback(q, ok)` when Brain exists, and calls `NINO.Spiking.feedback(entry.q, ok)` only if Spiking is bound to that same entry. It then saves the MiM store.
 - The Brain feedback call is not yet proven to update policy state: `60-brain-policy.js` only updates when its stored `last` decision matches the question. The inspected ordinary answer path does not call `NINO.Brain.decide` before returning an answer. This is a likely dead-end feedback edge and must be covered by a regression test before we claim policy learning is integrated.
-- The user feedback event is connected at the ChatNode layer. The UI renders answer feedback controls from the returned `entryQ`; a complete browser interaction test is still required to prove the click-to-bus route end to end.
+- The UI route is now source-confirmed: `mim.js` creates the Bus and ChatNode, renders feedback buttons when `chat.out.entryQ` is present, and each button emits `chat.feedback` with the same question and a boolean verdict. `50-chat.js` listens for that event. A browser test is still needed to prove the runtime state changes and persistence.
 
 ### 7. Keyboard / Thai primary specialist reachability
 
@@ -167,3 +167,26 @@ The 78 records are source data. Their presence alone does not establish that the
 6. Inspect a produced APK's ZIP entries for `assets/web/chat.html` and all referenced MiM scripts; then perform WebView smoke tests. Source pipeline alone is not artifact verification.
 7. Specify the real streaming contract separately from the existing grapheme type-on animation.
 8. Keep implementation changes minimal until these tests identify the exact missing links.
+
+
+## Checkpoint 3 — UI feedback event route
+
+**Audit date:** 2026-12-19  
+**Scope:** Read-only source trace from MiM bootstrap to answer feedback controls.
+
+- `mim.js` creates `NINO.Bus`, `NINO.Graph`, `KnowledgeStore`, `RetrievalNode`, `LanguageNode`, `ThinkNode`, and `ChatNode` in its `boot()` function.
+- The `chat.out` listener adds feedback controls only when the returned message includes `entryQ`.
+- `feedbackButtons(q)` emits `chat.feedback` with `{ q, ok }`; both controls are disabled after the click.
+- `50-chat.js` registers a listener for `chat.feedback` and forwards the payload to `ChatNode.feedback`.
+- Therefore the click → bus event → ChatNode listener route is **confirmed at source level**. What remains unproven is browser execution, whether all expected buttons appear for the intended answer types, and whether the resulting learning state persists correctly after reload.
+
+### Revised feedback classification
+
+| Feedback target | Source-level route | Current confidence |
+|---|---|---|
+| MiM KnowledgeStore / Thinker reward | UI button → Bus → ChatNode.feedback → thinker.reward → store.save | Connected in source; needs interaction/persistence tests |
+| Spiking | Same ChatNode feedback method; only if bound question matches | Connected conditionally; needs same-question and cross-question tests |
+| Brain Policy | ChatNode.feedback calls onFeedback, but ordinary answer path does not establish a matching decision first | Call exists; effective learning likely disconnected pending decision-path design |
+| FeedbackLog | No record call in inspected path; module self-documents as disconnected | Not integrated |
+
+No code behavior was changed in this checkpoint.
