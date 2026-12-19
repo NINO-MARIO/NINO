@@ -517,7 +517,7 @@
             var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
             println(report);
             agentHist.push({ role: 'user', text: '[ผลเครื่องมือ ' + call.name + ']\n' + report });
-            if (agentHist.length > AGENT_MAX_TURNS) agentHist.splice(0, agentHist.length - AGENT_MAX_TURNS);
+            agentTrimHistory();
             called = true;
           }
           if (called) continue;
