@@ -39,6 +39,11 @@ class NativeVaultPolicyTest {
     }
 
     @Test
+    fun unknownVaultCredentialsAreDeniedUntilTheyHaveAnExplicitPolicy() {
+        assertFalse(allowed("unregistered_secret", "https://example.com/api"))
+    }
+
+    @Test
     fun geminiKeyCannotBeMovedToAnotherHeaderOrQuery() {
         assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models"))
         assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", header = "Authorization"))
