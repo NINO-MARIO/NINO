@@ -541,11 +541,15 @@ var head=(await r.json()).object.sha;
 if(!commitStateValid())return fail('Staged Changes เปลี่ยนระหว่างตรวจ branch — ไม่มีการ commit');
 var target=workTarget(a,c);
 if(target.error)return fail(target.error);
-var parent=head;
+var parent=head,targetExists=target.name===c.branch;
 if(target.name!==c.branch){
 var rt=await api('GET','/git/ref/heads/'+encPath(target.name));
-if(rt.ok)parent=(await rt.json()).object.sha;
-else{var rc=await api('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:head});if(!rc.ok)return fail('สร้าง branch '+target.name+' ไม่สำเร็จ: '+await errText(rc));}
+if(rt.ok){parent=(await rt.json()).object.sha;targetExists=true;}
+else{
+var targetErr=await errText(rt);
+if(!/404|Not Found/i.test(targetErr))return fail('ตรวจ branch '+target.name+' ไม่สำเร็จ: '+targetErr);
+targetExists=false;
+}
 }
 r=await api('GET','/git/commits/'+parent);
 if(!r.ok)return fail(await errText(r));
@@ -567,11 +571,15 @@ r=await api('POST','/git/commits',{message:msg,tree:tree,parents:[parent]});
 if(!r.ok)return fail('สร้าง commit ไม่สำเร็จ: '+await errText(r));
 var cm=await r.json();
 if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนหลังสร้าง Commit — ยังไม่อัปเดต branch');
+if(targetExists){
 var latestRef=await api('GET','/git/ref/heads/'+encPath(target.name));
-if(!latestRef.ok)return fail('ตรวจ branch ก่อนอัปเดตไม่สำเร็จ: '+await errText(latestRef));
-if((await latestRef.json()).object.sha!==parent)return fail('Branch '+target.name+' เปลี่ยนระหว่าง commit — เก็บ commit ไว้แต่ไม่อัปเดต branch; กรุณาตรวจ gh_history แล้วลองใหม่');
+if(!latestRef.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจ branch ก่อนอัปเดตไม่สำเร็จ: '+await errText(latestRef)+' — Commit ยังไม่ถูกเชื่อมกับ branch');
+if((await latestRef.json()).object.sha!==parent)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ Branch '+target.name+' เปลี่ยนระหว่าง commit — ไม่อัปเดต branch เพื่อป้องกันเขียนทับ');
 r=await api('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:false});
-if(!r.ok)return fail('อัปเดต branch ไม่สำเร็จ: '+await errText(r));
+}else{
+r=await api('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:cm.sha});
+}
+if(!r.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่เชื่อม branch '+target.name+' ไม่สำเร็จ: '+await errText(r)+' — Commit ยังอยู่บน GitHub แต่ branch ไม่ได้อัปเดต');
 ps.forEach(function(p){if(S.staged[p]&&S.staged[p].rev===snapshot[p].rev)delete S.staged[p];});
 save();S.tree=null;
 var direct=target.name===c.branch;if(!direct)S.workBranch=target.name;
