@@ -39,6 +39,8 @@ jobs:
         run: node mim/tests/brain-registry-adapters-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
+      - name: Thai lexicon segmentation boundary regression tests (offline)
+        run: node mim/tests/lexicon-segmentation-test.js
       - name: MiM specialist unit and integration tests (offline)
         run: |
           node mim/tests/brain-policy-test.js
