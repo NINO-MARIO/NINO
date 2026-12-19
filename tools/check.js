@@ -102,7 +102,7 @@ const MAIN_KT = 'android/app/src/main/java/app/nino/MainActivity.kt';
 const BRIDGE_KT = 'android/app/src/main/java/app/nino/NativeBridge.kt';
 if (files.includes(MAIN_KT) && files.includes(BRIDGE_KT)) {
   const main = rd(MAIN_KT), bridge = rd(BRIDGE_KT);
-  if (!/u\\.scheme\\.equals\\(["']https["'],\\s*ignoreCase\\s*=\\s*true\\)\\s*&&\\s*u\\.host\\.equals\\(["']appassets\\.androidplatform\\.net["'],\\s*ignoreCase\\s*=\\s*true\\)\\s*&&\\s*\\(u\\.port\\s*==\\s*-1\\s*\\|\\|\\s*u\\.port\\s*==\\s*443\\)\\s*&&\\s*u\\.userInfo\\s*==\\s*null/.test(main)) fail('MainActivity must trust only the exact HTTPS app-asset origin (host, port, no user-info)');
+  if (!main.includes('u.scheme.equals("https", ignoreCase = true) && u.host.equals("appassets.androidplatform.net", ignoreCase = true) && (u.port == -1 || u.port == 443) && u.userInfo == null')) fail('MainActivity must trust only the exact HTTPS app-asset origin (host, port, no user-info)');
   else ok();
   if (!bridge.includes('if (!isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return')) fail('NativeBridge must reject non-main-frame and non-origin messages');
   else ok();
