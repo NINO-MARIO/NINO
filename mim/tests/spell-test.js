@@ -69,8 +69,8 @@ const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed 
 const C = Array.from('กขคงจชดตทนบปพมยรลวสหอฮ');
 let tot = 0, hit = 0, none = 0, wrong = 0;
 for (const w of words) {
-  const a = Array.from(w);
-  if (a.length < 4) continue;
+  const a = N.spellGraphemes(w);
+  if (Array.from(w).length < 4) continue;
   for (let k = 0; k < 3; k++) {
     const b = a.slice();
     const op = rnd(3), i = rnd(b.length);
