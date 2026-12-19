@@ -505,3 +505,35 @@ These results verify the workflow's emulator smoke-test path. They do not establ
 - Keep adapter invocation contract tests as the deterministic test for supported-answer and abstain behavior.
 - Continue one specialist adapter at a time. Do not connect Registry invocation to normal chat routing until the integration contract, parity tests, and user-visible behavior are reviewed.
 - Update the architecture record so it no longer says there are no registered adapters.
+
+
+## Checkpoint 13 — Registry invocation browser proof and exact-head CI
+
+**Date:** 2026-12-19  
+**PR head tested:** `73a58a3b95e95f9f6fa4e9245c30bbb766b9d395`
+
+### Browser integration extension
+
+The real-browser MiM feedback UI test now invokes the registered `thai.primary` adapter through the public `NINO.BrainRegistry.invoke()` API after the chat runtime opens:
+
+- Known question `ก คืออะไร` returns `status: ok`, a Primary result, answer text, and evidence source `mim/data/thai-primary.js`.
+- Unsupported question `คำถามที่ไม่มีในตารางแน่นอน` returns `status: abstain` with a null value.
+- The existing test also verifies the single adapter's metadata and `local-only` privacy declaration, alongside the feedback UI path.
+
+This proves the adapter's public invocation contract in the browser harness. It does not prove normal chat routing uses the Registry; that integration remains intentionally deferred.
+
+### Exact-head CI results
+
+All three required jobs completed successfully on the exact head above:
+
+- Browser job `155815239388`, run `50498137381`: **success**. Static Gate, Web unit tests, MiM feedback UI + Registry invocation, provider/vault checks, Terminal Agent shell safety, and GitHub read-only integration all completed.
+- House job `155815238948`, run `50498137381`: **success**. House rules, Brain Registry contract tests, legacy adapter tests, loader-order test, and MiM specialist unit/integration suites all completed.
+- Android Sim job `155815239798`, run `50498137555`: **success**. Web asset preparation, Native Vault host policy, APK assembly, release-path checks, Android Emulator API 34 / x86_64 execution, and result/screenshot collection all completed.
+
+### Review and remaining boundaries
+
+- PR #189 remained open and unmerged when checked. No submitted PR reviews were present at that check.
+- These CI results establish the configured automated test and emulator smoke-test paths, not full device compatibility, every brain's runtime integration, or a physical-device performance benchmark.
+- The Registry remains additive; `thai.primary` remains a callable local-only adapter and is not yet connected to ordinary chat routing.
+- MiM personal knowledge remains outside the Registry request surface; no online fallback or personal-memory upload was added.
+- Next work: audit the Keyboard/Thai text specialist APIs and their existing call sites, then define a separate adapter only where there is a distinct capability not already covered by `thai.primary`. Add unit and browser contract tests before considering any router integration.
