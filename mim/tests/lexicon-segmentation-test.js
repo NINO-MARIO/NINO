@@ -95,7 +95,7 @@ const adversarial = new Lexicon(['เ', 'ก', 'ำ', 'ก่', 'เก', 'ง']
 for (const input of [leadingVowel, saraAm]) {
   assert.strictEqual(Array.from(adversarial.segment(input), x => x.w).join(''), input,
     'dictionary segmentation must preserve Thai orthographic units for ' + input);
-  assert.ok(Array.from(adversarial.segment(input), x => x.w).every(x => !/^\\p{M}/u.test(x)),
+  assert.ok(Array.from(adversarial.segment(input), x => x.w).every(x => !/^\p{M}/u.test(x)),
     'no detached combining-mark token may be emitted for ' + input);
 }
 
