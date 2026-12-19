@@ -181,7 +181,7 @@ function activeModelName(c) {
 
 function compatProfile(c) {
     return {
-        label: '9arm', base: (c.ninearmBaseUrl || 'https://gateway.9arm.co/v1').replace(/\/+$/, ''), key: c.ninearmApiKey || '', models: [c.ninearmModel || 'qwen3.8-27b-fp8'], temp: Number(c.ninearmTemperature) || 0.7 // แหล่ง: ยังไม่ได้ตรวจ
+        label: '9arm', base: assertProviderEndpoint('ninearmBaseUrl', c.ninearmBaseUrl || 'https://gateway.9arm.co/v1'), key: c.ninearmApiKey || '', models: [c.ninearmModel || 'qwen3.8-27b-fp8'], temp: Number(c.ninearmTemperature) || 0.7 // แหล่ง: ยังไม่ได้ตรวจ
     };
 }
 
