@@ -305,6 +305,12 @@ jobs:
           gradle -p android "$TASK" --stacktrace --console=plain \
             -PninoRepo="$GITHUB_REPOSITORY" -PninoVersionCode="$NINO_CODE" -PninoVersionName="$NINO_VER" 2>&1 | tee -a "$RUNNER_TEMP/apk-fail.log"
 
+      - name: Verify Android 11 package compatibility
+        run: |
+          APK=$(find android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          test -n "$APK"
+          AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt" bash tools/ci/check-apk-compat.sh "$APK"
+
       - name: Check the APK before it is published
         run: |
           set -euo pipefail
@@ -318,6 +324,7 @@ jobs:
           if [ -z "$FP" ]; then
             FP=$(keytool -printcert -jarfile "$APK" 2>/dev/null | sed -n 's/.*SHA256: //p' | head -n 1 || true)
           fi
+          echo "NINO_APK_CERT_SHA256=$FP" >> "$GITHUB_ENV"
           NATIVE=$(unzip -l "$APK" | awk '{print $4}' | grep '\.so$' || true)
           BAD=$(printf '%s\n' "$NATIVE" | grep -v '^lib/arm64-v8a/' | grep -v '^$' || true)
           {
