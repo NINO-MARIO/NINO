@@ -798,3 +798,12 @@
 - โมเดลในเครื่องยังแสดงคำตอบทีเดียวตอนจบ เพราะต้องผ่านการตรวจคำตอบก่อนส่ง (ไม่มีการสตรีม) ตัวรัน wllama 3.8.1 ยังไม่ยืนยันการสตรีมแชต
 - ตัวเลขความเร็วบนมือถือจริงยังไม่มี (แซนด์บ็อกซ์ไม่มีโมเดลจริง) ต้องดูจาก log บนเครื่องจริง
 - ทดสอบ: tools/test/llm-hub.test.js 54/54 (ตัวปลอม wllama) ลงทะเบียนใน verify-all และ ci-gate
+
+## รอบ 2026-12-19: Terminal Agent อ่าน Repository ผ่าน GitHub
+- PR #168 (`work/terminal-github-read-agent-2026-12-19`) เชื่อม Terminal Agent ใน `js/term.js` กับ GitHub Agent ผ่าน `GH: <tool> {JSON}` เพื่อให้ Gemini อ่าน Repository จริงผ่าน GitHub API แทนการพึ่ง Shell ที่จำกัดอยู่ในพื้นที่ส่วนตัวของแอป
+- อนุญาตเฉพาะ read tools: `gh_tree`, `gh_outline`, `gh_read`, `gh_grep`, `gh_history`, `gh_multi_read`, `gh_read_func`, `gh_diagnose`; ไม่เพิ่มทางเขียนไฟล์/commit ผ่าน GH directive และยังคงการยืนยัน RUN เดิม
+- เพิ่มการจำกัดขนาด/ช่วงอ่าน, continuation สำหรับบรรทัดยาว, marker เมื่อผลอ่านถูกตัด, history trimming ที่รักษาคำเตือน, stale-state checks ระหว่างอ่าน และการจัดการเครือข่ายที่ retry เฉพาะ GET/HEAD หนึ่งครั้ง
+- เพิ่ม `tools/test/term-agent-github.test.js` และลงทะเบียนใน `tools/verify-all.sh`; mock ครอบคลุม tree/read, long-line continuation, GH/RUN isolation, ไม่มี GitHub config และเครือข่ายล้มเหลว/กู้คืน
+- ตรวจใน session: JavaScript syntax ผ่านสำหรับ `github-agent.js`, `js/term.js`, `tools/test/term-agent-github.test.js` และ `tools/test/harness.js`; ตรวจว่าชุดทดสอบลงทะเบียนใน verify-all
+- **ยังไม่ได้รัน** Browser Runtime/Playwright, `tools/verify-all.sh`, Android WebView หรือสร้าง `NINO.zip` ใน session นี้ เพราะ GitHub connector ไม่มี local checkout/terminal/runtime; ห้ามถือว่า runtime ผ่านจาก syntax check หรือ workflow `house`
+- สถานะขณะบันทึก: PR #168 เปิดอยู่และยังไม่ merge; head `ebb4a049aa2ae333bccd4f63534625c7971a6a92`; ต้องรันชุดตรวจตาม HANDOFF ก่อนปิดงานและสร้าง artifacts/zip จาก checkout จริง
