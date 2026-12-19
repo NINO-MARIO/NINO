@@ -183,7 +183,7 @@
       // ปุ่มหยุดบนหน้าจอ: มีผลกับการคิดแบบทีละขั้นเท่านั้น
       this.listen('chat.cancel', () => { this._cancel = true; });
       // ผลตอบรับที่ผู้ใช้กดเอง (ตอบถูก / ไม่ถูก) ส่งมาทางบัส
-      this.listen('chat.feedback', m => this.feedback(m && m.q, m && m.ok));
+      this.listen('chat.feedback', m => this.feedback(m && m.q, m && m.ok, m && m.decisionId));
       this.declareOutput('chat.out');
     }
 
@@ -248,20 +248,27 @@
       return this.reply('replay', lines.join('\n'));
     }
 
-    // ผู้ใช้กดว่าคำตอบนี้ถูกหรือผิด: บันทึกเข้ารายการความรู้ของคำถามนั้นโดยตรง
-    // ถ้าเป็นคำตอบรอบล่าสุด จะแทนที่สัญญาณจากการถามต่อของรอบเดียวกัน (กันนับซ้ำ)
-    feedback(q, ok) {
+    // ผลตอบรับอาจมีสองเป้าหมายแยกกัน: entryQ คือความรู้ที่ถูกแสดง และ decisionId คือการตัดสินใจของรอบนั้น
+    // การใช้ decisionId ทำให้กดฟองเก่าได้โดยไม่ไปแก้ช่อง last ของคำถามใหม่
+    feedback(q, ok, decisionId) {
       const entry = this.store && q ? this.store.find(q) : null;
-      if (!entry) return { status: 'missing' };
-      if (this._lastEntry && this._lastEntry.q === entry.q) { this._lastEntry = null; this._last = null; }
-      this.thinker.reward(entry, !!ok);
-      if (NINO.Brain) NINO.Brain.onFeedback(q, !!ok);
-      // ฟีดแบคผูกกับการสังเกตล่าสุดเท่านั้น (คำถามล่าสุดของผู้ใช้)
-      try {
-        if (NINO.Spiking && NINO.Spiking.boundTo() === entry.q) { NINO.Spiking.feedback(entry.q, !!ok); NINO.Spiking.bind(null); }
-      } catch (e) { /* ข้าม */ }
+      let policySaved = false;
+      if (decisionId && NINO.Brain && typeof NINO.Brain.onDecisionFeedback === 'function') {
+        policySaved = NINO.Brain.onDecisionFeedback(decisionId, !!ok) === true;
+      }
+      if (!entry && !policySaved) return { status: 'missing' };
+      if (entry) {
+        if (this._lastEntry && this._lastEntry.q === entry.q) { this._lastEntry = null; this._last = null; }
+        this.thinker.reward(entry, !!ok);
+        // เส้นทางเก่าคงพฤติกรรมเดิมไว้; ถ้ามี decisionId ให้ใช้ตัวระบุรอบแทน q
+        if (!decisionId && NINO.Brain) NINO.Brain.onFeedback(q, !!ok);
+        // Spiking ยังรับผลตอบรับเฉพาะการสังเกตล่าสุดที่ตรงกับ entry เท่านั้น
+        try {
+          if (NINO.Spiking && NINO.Spiking.boundTo() === entry.q) { NINO.Spiking.feedback(entry.q, !!ok); NINO.Spiking.bind(null); }
+        } catch (e) { /* ข้าม */ }
+      }
       this.store.save();
-      return { status: 'saved' };
+      return { status: 'saved', entry: !!entry, policy: policySaved };
     }
 
     reply(kind, text, meta, entryQ, log, extra) {
@@ -278,6 +285,7 @@
       const payload = { kind, text: out, meta: meta || '' };
       // คำตอบจากความรู้ของมิ้มบอกคำถามที่ตอบไว้ เพื่อให้ปุ่มตอบถูก/ไม่ถูกบันทึกเข้ารายการนั้น
       if (entryQ) payload.entryQ = entryQ;
+      if (extra && extra.decisionId) payload.policyDecisionId = extra.decisionId;
       // LOG บอกว่าระบบขาดอะไรในคำตอบนี้ แสดงใต้ฟองคำตอบ
       if (log && log.length) payload.log = log;
       // รายการอ้างอิง ขั้นตอนคิดที่เกิดขึ้นจริง และสัญญาณไม่มั่นใจ แสดงใต้ฟองคำตอบ
@@ -462,14 +470,15 @@
       const fixNote = fix.changes.length ? 'แก้คำพิมพ์: ' + fix.changes.map(c => c.from + ' → ' + c.to).join(', ') : '';
       const meta = [fixNote, res.meta, cite].filter(Boolean).join(' · ');
       this.store.logQuestion(text, res.kind);
-      const answered = (res.kind === 'answer' || res.kind === 'composed') && res.entry ? res.entry.q : '';
+      const answered = (res.kind === 'answer' || res.kind === 'composed' || res.kind === 'related') && res.entry ? res.entry.q : '';
       // คำตอบจากความรู้ที่ไม่มีคำเนื้อหาร่วมกับคำถามเลย ถูกทำเครื่องหมายว่าไม่มั่นใจ (ไม่เปลี่ยนคำตอบ)
       const unsure = (res.kind === 'answer' || res.kind === 'composed') && !!res.entry
         && !sharesContent(this.thinker, fix.text, res.entry.q);
       this.reply(res.kind, res.text, meta, answered, buildLog(text, res, this.thinker && this.thinker.lexicon), {
         refs: (res.kind === 'fallback' || res.kind === 'generated') ? nearbyRefs(this.thinker, this.store, fix.text, REF_LIMIT) : buildRefs(res),
         steps: res.trace || [],
-        unsure: unsure
+        unsure: unsure,
+        decisionId: res.decisionId || null
       });
     }
 
