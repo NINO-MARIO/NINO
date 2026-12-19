@@ -66,7 +66,8 @@ jobs:
 
   terminal-agent-browser:
     name: Terminal Agent browser integration
-    if: github.event_name == 'pull_request'
+    # ตรวจซ้ำทั้ง PR และทุก push เข้า main เพื่อไม่ให้การเปลี่ยนแปลงหลัง merge ข้าม Browser integration tests
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
