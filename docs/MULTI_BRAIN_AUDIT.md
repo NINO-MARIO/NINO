@@ -45,7 +45,7 @@ NINO.Spiking.rerank(
 
 It then sorts the candidate choices using the returned order. This is a confirmed source-level call site for Spiking reranking. It is conditional on multiple choices and the API being present.
 
-The current evidence does not prove that Spiking feedback/learning is called from the ordinary chat feedback path.
+The follow-up audit confirms source-level calls to `NINO.Spiking.present`, `bind`, and conditional `feedback` from `50-chat.js`; this still does not prove runtime execution or learning quality.
 
 ### 3. FlyBrain data and policy modules
 
@@ -53,7 +53,9 @@ The current evidence does not prove that Spiking feedback/learning is called fro
 - `mim/engine/59-brain-stats.js` exports `NINO.BrainStats.compute`.
 - `mim/engine/60-brain-policy.js` exports `NINO.Brain` with `decide`, `onFeedback`, `state`, `oracleReply`, `statsReply`, `priors`, and `weights`.
 - The policy source reads FlyBrain records, stores its own learned state, and uses the statistics module for stats replies.
-- The policy header describes its own learning and decision behavior, but no confirmed ordinary chat call site for `NINO.Brain.decide` or `NINO.Brain.onFeedback` has yet been established.
+- `53-skills.js` calls `NINO.Brain.oracleReply` and `statsReply` for matching informational questions.
+- `50-chat.js` calls `NINO.Brain.onFeedback` from explicit answer feedback.
+- However, no ordinary chat call to `NINO.Brain.decide` was found in the inspected path. Since `onFeedback` only updates a previously stored `last` decision for the same question, the current path may call it without a preceding decision. This is a confirmed integration gap to test, not a claim that all possible callers are absent.
 
 The 78 records are source data. Their presence alone does not establish that the policy improves general reasoning or reproduces a complete biological fly connectome.
 
@@ -94,3 +96,74 @@ The 78 records are source data. Their presence alone does not establish that the
 - No MiM personal knowledge or localStorage data was accessed or modified.
 - No claim is made that all modules work on the Android device.
 - No performance claim is made.
+
+
+## Checkpoint 2 — message path, specialist reachability, and APK web packaging
+
+**Audit date:** 2026-12-19  
+**Scope:** Additional read-only inspection of the current `main` sources and the existing architecture branch. No runtime/device test was performed in this checkpoint.
+
+### 6. Actual MiM message and feedback path
+
+- `50-chat.js` registers `chat.in` → `handle`, `chat.stream` → `handleLive`, and `chat.feedback` → `feedback`.
+- In the normal enabled MiM answer flow, it normalizes/fixes the question, calls `NINO.Spiking.present(...)` when available, runs `thinker.think(...)`, stores the selected entry, then binds Spiking to the selected question.
+- `37-thinker.js` conditionally calls `NINO.Spiking.rerank(...)` when more than one candidate exists. These are two distinct Spiking roles: question observation/binding in ChatNode and candidate reranking in Thinker.
+- On explicit user feedback, `50-chat.js` rewards the MiM thinker, calls `NINO.Brain.onFeedback(q, ok)` when Brain exists, and calls `NINO.Spiking.feedback(entry.q, ok)` only if Spiking is bound to that same entry. It then saves the MiM store.
+- The Brain feedback call is not yet proven to update policy state: `60-brain-policy.js` only updates when its stored `last` decision matches the question. The inspected ordinary answer path does not call `NINO.Brain.decide` before returning an answer. This is a likely dead-end feedback edge and must be covered by a regression test before we claim policy learning is integrated.
+- The user feedback event is connected at the ChatNode layer. The UI renders answer feedback controls from the returned `entryQ`; a complete browser interaction test is still required to prove the click-to-bus route end to end.
+
+### 7. Keyboard / Thai primary specialist reachability
+
+- `57-primary.js` exports `NINO.Primary.answer`, using the verified Thai primary data table.
+- `53-skills.js` directly calls `NINO.Primary.answer(c)` in its ordered skill matcher. Therefore this specialist is not merely loaded; a source-level call path is confirmed.
+- `53-skills.js` also runs its deterministic arithmetic matcher before the general text normalization path. This is a currently integrated Math-like specialist, although supported syntax and edge cases still need tests.
+- The same Skills matcher calls `NINO.Brain.oracleReply` and `statsReply` only for explicit informational patterns. It does not call `NINO.Brain.decide` as part of ordinary chat routing.
+- The primary data file documents that some vowel sound descriptions have not yet been checked against an authoritative phonetic table. Treat those fields as provisional descriptions, not fully validated phonetic notation.
+
+### 8. FeedbackLog remains disconnected
+
+- `58-feedback-log.js` explicitly documents that it is not connected to the answer path.
+- Direct source inspection of `50-chat.js`, the Skills matcher, and the MiM UI event path did not reveal a caller of `NINO.FeedbackLog.record`. GitHub code search also returned no matches, but its index may be incomplete.
+- Classification remains: **present + loaded; caller not confirmed; not integrated into answer feedback**. Do not wire it in blindly: first define whether it is an audit/event ledger, a separate learning signal, or both, and ensure it cannot double-count the existing thinker/Spiking feedback.
+
+### 9. Bubble output is presentation animation, not model-token streaming
+
+- `50-chat.js` emits live thinking steps and draft-related events while processing.
+- `mim.js` renders the final `chat.out` answer into the bubble. Its `streamInto` helper segments the already complete final string into grapheme clusters and animates their visibility.
+- Therefore the final answer bubble's type-on effect is **display animation of a complete answer**, not proof that the answer generator streams newly generated token chunks into the bubble.
+- Thai grapheme-aware segmentation is already used for that display effect via `Intl.Segmenter('th', { granularity: 'grapheme' })` when supported, with a code-point fallback. That is useful UI behavior, but it is not a substitute for a future explicit streaming event protocol with request IDs, ordered chunks, cancellation, and completion/error events.
+
+### 10. Android APK web asset pipeline
+
+- `MainActivity.kt` serves `/app/...` through `LiveBundleHandler`; the handler first checks the active on-disk bundle and then falls back to built-in APK assets under `assets/web`.
+- `MainActivity.startUrl()` opens `/app/chat.html` for the chat entry path.
+- The Android app module uses the standard `android/app/src/main/assets` location. The repository does not keep the entire current root web app at that directory in the source tree; it is assembled during CI.
+- `.github/workflows/android.yml` runs `tools/ci/prepare-web.sh`, then copies the prepared web tree to `android/app/src/main/assets/web` before Gradle assembles the APK.
+- `tools/ci/prepare-web.sh` copies the repository web files (excluding Android/build/tool directories), verifies that `index.html` and `chat.html` exist, runs web preparation/static checks, and writes build metadata. This establishes the declared build pipeline for packaging the web UI; it does not prove a particular published APK contains the expected files unless that APK artifact is inspected.
+
+### Updated audit matrix
+
+| Component | Source presence | Reachability evidence | Remaining proof |
+|---|---|---|---|
+| MiM ChatNode | Present + loaded | `chat.in`, `chat.stream`, `chat.feedback` listeners in `50-chat.js` | End-to-end browser/WebView test |
+| Spiking observation/binding | Present + loaded | `present` and `bind` calls in normal chat path | Runtime and persistence tests |
+| Spiking reranking | Present + loaded | Thinker calls `rerank` for multiple choices | Controlled ranking tests and baseline comparison |
+| Spiking feedback | Present + loaded | Explicit feedback calls `feedback` when bound question matches | Verify correct binding, persistence, no cross-question leakage |
+| Thai Primary | Present + loaded | Skills matcher calls `Primary.answer` | Thai coverage, normalization, missing-data tests |
+| Math-like Skills | Present + loaded | Skills matcher invokes arithmetic handler before normalization | Syntax/precision/overflow tests |
+| Brain Policy informational APIs | Present + loaded | Skills calls Oracle/statistics replies | Runtime tests and output correctness |
+| Brain Policy decision learning | Present + loaded | Feedback call exists; preceding decision in ordinary chat not established | Fix/define routing and add same-question feedback test |
+| FeedbackLog | Present + loaded | No caller confirmed; module header says disconnected | Define role and add explicit integration tests |
+| Final bubble rendering | Present + loaded | Complete answer passed to bubble; grapheme animation | Distinguish UI animation from true generation streaming |
+| APK web asset packaging | Build pipeline confirmed in source | CI prepare/copy step + LiveBundleHandler fallback | Inspect built APK contents and run on device |
+
+## Revised next actions
+
+1. Add focused tests for the real ChatNode → Thinker → Spiking → feedback sequence, including wrong-question feedback and persistence isolation.
+2. Decide whether Brain Policy is meant to participate in normal answer routing. If yes, define the exact point where `decide` is relevant and what its output changes; do not call it merely to make a dashboard look active.
+3. Decide the purpose of FeedbackLog and prevent duplicate feedback accounting.
+4. Add tests for `Primary.answer` and arithmetic Skills, including Thai normalization, malformed input, boundaries, and uncertain/missing table entries.
+5. Inspect the actual UI feedback-button handler and run a browser integration test that clicks it and verifies the bus event and state change.
+6. Inspect a produced APK's ZIP entries for `assets/web/chat.html` and all referenced MiM scripts; then perform WebView smoke tests. Source pipeline alone is not artifact verification.
+7. Specify the real streaming contract separately from the existing grapheme type-on animation.
+8. Keep implementation changes minimal until these tests identify the exact missing links.
