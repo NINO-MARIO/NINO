@@ -94,6 +94,11 @@ jobs:
         run: node tools/check.js
       - name: Web unit tests
         run: node tools/test/web.test.js
+      - name: Provider endpoint and API regression tests
+        run: |
+          node tools/test/provider-endpoint-policy.test.js
+          node tools/test/claude-api.test.js
+          node tools/test/gemini-proxy.test.js
       - name: Provider credential vault browser tests
         run: |
           node tools/test/key-vault-gemini-test.js
