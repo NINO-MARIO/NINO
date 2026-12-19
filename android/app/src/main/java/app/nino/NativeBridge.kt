@@ -112,7 +112,7 @@ class NativeBridge(
                 else -> false
             }
         }
-        // Keep these labels aligned with the provider credential allowlist; missing keys must never fall back to an unauthenticated request.
+        // Keep these labels aligned with the provider credential allowlist and NativeVaultPolicyTest; missing keys must never fall back to an unauthenticated request.
         internal fun vaultCredentialLabel(name: String): String? = when (name) {
             "github_token" -> "GitHub Token"
             "gemini_key" -> "Gemini API key"
