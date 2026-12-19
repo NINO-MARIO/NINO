@@ -40,8 +40,24 @@ break;
 }
 return res;
 }
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S.staged));}catch(e){try{localStorage.removeItem(SKEY);}catch(_){}}}
-function restore(){try{var j=JSON.parse(localStorage.getItem(SKEY)||'{}');if(j&&typeof j==='object')S.staged=j;}catch(e){S.staged={};}}
+function stageStorageKey(c){c=c||cfg();return SKEY+':'+c.owner+'/'+c.repo+'@'+c.branch;}
+function syncStageScope(){
+var key=stageStorageKey();
+if(S.stageKey===key)return;
+if(S.stageKey){try{localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){}}
+var raw=null;
+try{raw=localStorage.getItem(key);}catch(e){}
+if(raw===null&&!S.stageKey){
+try{
+var legacy=localStorage.getItem(SKEY);
+if(legacy!==null){raw=legacy;localStorage.setItem(key,legacy);localStorage.removeItem(SKEY);}
+}catch(e){}
+}
+try{var j=JSON.parse(raw||'{}');S.staged=j&&typeof j==='object'&&!Array.isArray(j)?j:{};}catch(e){S.staged={};}
+S.stageKey=key;
+}
+function save(){try{if(!S.stageKey||S.stageKey!==stageStorageKey())return;localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){}}
+function restore(){S.stageKey='';syncStageScope();}
 async function loadTree(force){
 var c=cfg(),key=c.owner+'/'+c.repo+'@'+c.branch;
 if(force||S.treeKey!==key){
@@ -616,6 +632,7 @@ return good('['+p+'] '+fn+' L'+(s+1)+'-'+(e+1)+'/'+L.length+':\n'+L.slice(s,e+1)
 };
 async function run(name,a){
 try{
+syncStageScope();
 var fn=T[name];
 if(!fn)return fail('ไม่รู้จักเครื่องมือ: '+name);
 var r=await fn(a||{});
@@ -648,7 +665,7 @@ return o.join('\n');
 function wantsGH(text){return configured()&&/github|repo\b|รีโป|commit|คอมมิท|gh_|แก้แอป|ตัวแอป|nino.*(แก้|อัป)|อัป(เกรด|เดต)ตัวเอง|อัพ(เกรด|เดต)ตัวเอง|แก้(โค้ด)?ตัวเอง|โค้ดตัวเอง/i.test(String(text||''));}
 function setHooks(h){Object.keys(h||{}).forEach(function(k){H[k]=h[k];});}
 function ensureTree(){return configured()?loadTree(false).catch(function(){return null;}):Promise.resolve(null);}
-function stageText(p,text){var pp=norm(p),e0=S.tree&&S.tree.map[pp];return getText(pp).then(function(cur){put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
+function stageText(p,text){syncStageScope();var pp=norm(p),e0=S.tree&&S.tree.map[pp];return getText(pp).then(function(cur){put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
 function readText(p){return getText(norm(p));}
 T.gh_diagnose=async function(a){var p=norm(a.path),txt=await getText(p);if(txt===null)return fail('not found '+p);var L=txt.split('\n'),iss=[],bc=0,pr=0,br=0;for(var i=0;i<L.length;i++){for(var j=0;j<L[i].length;j++){var c=L[i][j];if(c==='{')bc++;else if(c==='}')bc--;else if(c==='(')pr++;else if(c===')')pr--;else if(c==='[')br++;else if(c===']')br--;}}if(bc)iss.push('brace \u0394'+bc);if(pr)iss.push('paren \u0394'+pr);if(br)iss.push('bracket \u0394'+br);var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;if(sc>1)iss.push('script blocks: '+sc);var fns=txt.match(/(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)/g)||[],nm={};fns.forEach(function(f){var n=f.replace(/^(?:function|const|let|var)\s+/,'');if(nm[n])iss.push('dup: '+n);nm[n]=1;});return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK'));};
 restore();
