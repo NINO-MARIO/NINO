@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T12:20:10.770Z",
+  "generatedAt": "2026-12-19T12:32:00.290Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,22 +9,32 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา HEAD ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา lanes/shared-claims มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "HEAD",
+    "branch": "lanes/shared-claims",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "3fba8f7",
-      "fullSha": "3fba8f7a247f9f0a8e22cc27c91bac9297ba65a1",
-      "date": "2026-12-19T19:11:27+07:00",
-      "subject": "fix(terminal): redact native restart errors (#185)"
+      "sha": "cd59336",
+      "fullSha": "cd59336d0139a6f3e4db2d17321466b477f1f959",
+      "date": "2026-12-19T12:31:57+00:00",
+      "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
     },
     "recent": [
+      {
+        "sha": "cd59336",
+        "date": "2026-12-19T12:31:57+00:00",
+        "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
+      },
+      {
+        "sha": "4bf3191",
+        "date": "2026-12-19T19:29:30+07:00",
+        "subject": "Reduce raw chat context to the latest 10 messages (#186)"
+      },
       {
         "sha": "3fba8f7",
         "date": "2026-12-19T19:11:27+07:00",
@@ -39,23 +49,13 @@
         "sha": "2096b4f",
         "date": "2026-12-19T16:51:58+07:00",
         "subject": "docs: align protected-path policy with runtime enforcement"
-      },
-      {
-        "sha": "8557cc8",
-        "date": "2026-12-19T16:22:13+07:00",
-        "subject": "security: redact native vault-authenticated HTTP errors"
-      },
-      {
-        "sha": "ebe3599",
-        "date": "2026-12-19T09:02:08+00:00",
-        "subject": "ci: ยกเลิกรัน PR ที่ถูกแทนด้วย push ใหม่ (concurrency) สำหรับ Flux-Sim และ NINO Android APK (#180)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 181,
-      "mergedPrs": 167
+      "branchOnRemote": true,
+      "pullRefs": 182,
+      "mergedPrs": 168
     }
   },
   "gh": {
@@ -89,31 +89,31 @@
     ],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "3fba8f7",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50485765876",
-        "createdAt": "2026-12-19T12:11:30Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "4bf3191",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491182",
+        "createdAt": "2026-12-19T12:29:32Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "3fba8f7",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50485765865",
-        "createdAt": "2026-12-19T12:11:30Z"
+        "headSha": "4bf3191",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491235",
+        "createdAt": "2026-12-19T12:29:32Z"
       },
       {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "3fba8f7",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50485765836",
-        "createdAt": "2026-12-19T12:11:30Z"
+        "headSha": "4bf3191",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491239",
+        "createdAt": "2026-12-19T12:29:32Z"
       }
     ]
   },
@@ -122,9 +122,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 228629,
+    "tokens": 265402,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-19T12:20:10.309Z",
+    "at": "2026-12-19T12:32:00.075Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
