@@ -174,6 +174,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(grepResult[1] && grepResult[1].includes('hits=2'), 'gh_grep returns both matching files without concurrent tree-epoch failures');
   ok(grepResult[1] && grepResult[1].includes('README.md') && grepResult[1].includes('src/app.js'), 'gh_grep scans and returns matches from distinct repository paths');
   ok(grepResult[1] && !grepResult[1].includes('READ_FAILED'), 'gh_grep does not report false read failures while scanning multiple files');
+  ok(grepResult[1] && /hits=2 ไฟล์ที่ค้น \d+\/\d+\]\\nREADME\.md:2:/.test(grepResult[1]) && grepResult[1].includes('README.md:2: Repository needle read works.\\nsrc/app.js:1: const note'), 'gh_grep uses real newline separators for its header and cross-file hits');
   // GH + RUN ในคำตอบเดียวกันต้องแยกสิทธิ์: อ่านได้ แต่ห้ามสร้างการ์ด RUN
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
