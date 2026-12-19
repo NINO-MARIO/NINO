@@ -231,3 +231,26 @@ No code behavior was changed in this checkpoint.
 4. P1 — Primary / Math: add deterministic table-lookup and arithmetic tests, including Thai normalization, unknown entries, zero division, overflow and precision.
 5. P1 — FeedbackLog: only integrate after defining whether it records the same yes/no feedback independently of learning, and whether it records kept only after an explicit timeout or action. Avoid inferred kept events.
 6. P1 — APK proof: inspect the generated APK artifact and WebView runtime; source packaging steps alone are insufficient.
+
+
+## Correction to Checkpoint 4 — dedicated specialist tests exist, but CI does not run them
+
+A broader directory listing found dedicated tests that were not visible from the core test harness. The earlier statement that there are no specialist test cases was too broad. Corrected classification:
+
+- Dedicated test files exist: mim/tests/brain-policy-test.js, feedback-log-test.js, feedback-test.js, feedback-ui-test.js, flybrain-stats-test.js, primary-test.js, skills-test.js, and spiking-test.js.
+- These tests are separate from mim/tests/engine-tests.js. The core harness still omits the specialist files from CORE_FILES and does not directly exercise them.
+- brain-policy-test.js proves the policy module's isolated decide → matching onFeedback learning and persistence behavior. It does not prove ChatNode invokes decide before ordinary answer feedback.
+- spiking-test.js covers deterministic ranking, learning, persistence, and bind()/boundTo() independently. It does not prove a full ChatNode answer → UI feedback → Spiking feedback cycle, stale-bubble behavior, or request-scoped isolation.
+- primary-test.js covers the Thai table lookup and unknown-entry behavior. skills-test.js covers arithmetic and several rule-based skills, including division by zero and chat enable/disable behavior.
+- feedback-log-test.js covers the log module's isolated storage behavior. It does not make the module integrated with the actual answer feedback route.
+- feedback-test.js and feedback-ui-test.js cover the MiM feedback path at engine and browser layers. They do not assert Spiking or Brain Policy learning side effects.
+- The inspected android.yml workflow's “MiM engine and Nadia tests” step runs engine-tests.js, nadia-test.js, learn-test.js, and eval-retrieval.js --gate. It does **not** run the dedicated specialist tests listed above. Therefore the tests exist, but the current CI gate does not automatically protect these modules from regressions.
+- The android-sim workflow builds and runs the app on an emulator for selected web/Android changes, but its path filter and runtime checks do not replace specialist JS unit tests.
+
+### Corrected priority
+
+1. Add the existing dedicated specialist test files to the main CI test step, after checking each test's runtime assumptions and ensuring no hidden network dependency.
+2. Extend integration tests, rather than duplicating isolated unit tests, for ChatNode → Brain Policy and ChatNode/UI → Spiking feedback.
+3. Add turn-scoped feedback tests for old answer bubbles; preserve the current guard until a safe per-turn contract exists.
+4. Keep FeedbackLog isolated until a product-level event definition is agreed; its unit test suite is already present.
+5. Keep APK and physical-device verification separate from JavaScript unit-test claims.
