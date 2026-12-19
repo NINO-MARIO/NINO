@@ -250,6 +250,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(missingBlob.cards === 0, 'GitHub Blob 404 does not fall back to Shell RUN');
   
   // ข้อมูล credential ในไฟล์ Repository ต้องถูกปกปิดก่อนแสดงผลและก่อนส่งกลับเข้า Gemini
+  // Read the complete 12-line fixture so every provider format reaches the redaction boundary.
   await P.evaluate(() => {
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
