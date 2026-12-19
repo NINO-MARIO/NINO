@@ -103,11 +103,11 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   activeCommitSha = 'commit-test-grep';
   activeTreeSha = 'tree-test-grep';
   activeReadmeSha = 'blob-readme-grep';
-  activeReadmeText = '# NINO test repository\\nRepository needle read works.\\n';
+  activeReadmeText = '# NINO test repository\nRepository needle read works.\n';
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ค้นคำว่า needle ใน Repository\\nGH: gh_grep {"pattern":"needle","max":10}',
+      'ค้นคำว่า needle ใน Repository\nGH: gh_grep {"pattern":"needle","max":10}',
       'พบ needle ในหลายไฟล์แล้ว'
     ];
   });
