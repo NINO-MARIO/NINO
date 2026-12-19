@@ -33,6 +33,15 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: MiM specialist unit and integration tests (offline)
+        run: |
+          node mim/tests/brain-policy-test.js
+          node mim/tests/feedback-log-test.js
+          node mim/tests/feedback-test.js
+          node mim/tests/flybrain-stats-test.js
+          node mim/tests/primary-test.js
+          node mim/tests/skills-test.js
+          node mim/tests/spiking-test.js
 
       - name: รวมสถานะจาก GitHub
         id: report
@@ -94,6 +103,8 @@ jobs:
         run: node tools/check.js
       - name: Web unit tests
         run: node tools/test/web.test.js
+      - name: MiM feedback UI browser integration
+        run: node mim/tests/feedback-ui-test.js
       - name: Provider endpoint and API regression tests
         run: |
           node tools/test/provider-endpoint-policy.test.js
