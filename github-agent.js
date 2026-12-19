@@ -118,7 +118,9 @@ var t=await loadTree(false),e=t.map[p];
 if(!e)return null;
 if(BIN.test(p))throw new Error('ไฟล์ไบนารี อ่านไม่ได้: '+p);
 if(e.size>LIM.fileMax)throw new Error('ไฟล์ใหญ่เกิน '+LIM.fileMax+' bytes: '+p+' — ใช้ gh_grep ช่วย');
-return (await blob(e.sha)).replace(/\r\n/g,'\n');
+var text=await blob(e.sha);
+if(S.tree!==t||S.treeKey!==stageStorageKey(cfg()))throw new Error('Repository/Branch เปลี่ยนระหว่างอ่าน Blob — กรุณาอ่านไฟล์ใหม่');
+return text.replace(/\r\n/g,'\n');
 }
 function crlfOf(p){var s=S.staged[p];if(s)return !!s.crlf;var e=S.tree&&S.tree.map[p];return !!(e&&S.blobs[e.sha]&&/\r\n/.test(S.blobs[e.sha]));}
 function rev(p){return S.staged[p]?S.staged[p].rev:0;}
@@ -672,5 +674,5 @@ function stageText(p,text){syncStageScope();var pp=norm(p),e0=S.tree&&S.tree.map
 function readText(p){return getText(norm(p));}
 T.gh_diagnose=async function(a){var p=norm(a.path),txt=await getText(p);if(txt===null)return fail('not found '+p);var L=txt.split('\n'),iss=[],bc=0,pr=0,br=0;for(var i=0;i<L.length;i++){for(var j=0;j<L[i].length;j++){var c=L[i][j];if(c==='{')bc++;else if(c==='}')bc--;else if(c==='(')pr++;else if(c===')')pr--;else if(c==='[')br++;else if(c===']')br--;}}if(bc)iss.push('brace \u0394'+bc);if(pr)iss.push('paren \u0394'+pr);if(br)iss.push('bracket \u0394'+br);var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;if(sc>1)iss.push('script blocks: '+sc);var fns=txt.match(/(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)/g)||[],nm={};fns.forEach(function(f){var n=f.replace(/^(?:function|const|let|var)\s+/,'');if(nm[n])iss.push('dup: '+n);nm[n]=1;});return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK'));};
 restore();
-window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:ensureTree,setHooks:setHooks,stageText:stageText,readText:readText,stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
+window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
 })();
