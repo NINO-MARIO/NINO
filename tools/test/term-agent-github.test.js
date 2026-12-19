@@ -68,6 +68,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         { path: 'src/template-valid.js', type: 'blob', sha: 'blob-template-valid-1', size: 100 },
         { path: 'src/syntax-broken.js', type: 'blob', sha: 'blob-syntax-broken-1', size: 25 },
         { path: 'src/module.js', type: 'blob', sha: 'blob-module-1', size: 60 },
+        { path: 'src/page-valid.html', type: 'blob', sha: 'blob-page-valid-1', size: 150 },
+        { path: 'src/page-broken.html', type: 'blob', sha: 'blob-page-broken-1', size: 60 },
+        { path: 'src/page-unclosed.html', type: 'blob', sha: 'blob-page-unclosed-1', size: 40 },
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
     }
@@ -88,6 +91,15 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     }
     if (u.pathname.endsWith('/git/blobs/blob-module-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "import { value } from './value.js';\nexport const result = value;\n" });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-page-valid-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<!doctype html>\\n<script>const first = 1;</script>\\n<script>window.second = first + 1;</script>\\n<script src="/app.js"></script>\\n' });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-page-broken-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<script>const broken = ;</script>\\n' });
+    }
+    if (u.pathname.endsWith('/git/blobs/blob-page-unclosed-1')) {
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: '<script>window.ready = true;\\n' });
     }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
@@ -560,6 +572,13 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
 
   const moduleDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/module.js' }));
   ok(moduleDiagnostic.ok && moduleDiagnostic.result.includes('module syntax not parsed') && !moduleDiagnostic.result.includes('JavaScript syntax:'), 'gh_diagnose does not misclassify valid ES module syntax: ' + JSON.stringify(moduleDiagnostic));
+
+  const validHtmlDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/page-valid.html' }));
+  ok(validHtmlDiagnostic.ok && validHtmlDiagnostic.result.includes('OK (lexical delimiter scan') && !validHtmlDiagnostic.result.includes('script blocks:'), 'gh_diagnose accepts HTML with multiple valid inline scripts and external scripts: ' + JSON.stringify(validHtmlDiagnostic));
+  const brokenHtmlDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/page-broken.html' }));
+  ok(brokenHtmlDiagnostic.ok && brokenHtmlDiagnostic.result.includes('inline <script> #1 JavaScript syntax:'), 'gh_diagnose reports invalid inline JavaScript inside HTML: ' + JSON.stringify(brokenHtmlDiagnostic));
+  const unclosedHtmlDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/page-unclosed.html' }));
+  ok(unclosedHtmlDiagnostic.ok && unclosedHtmlDiagnostic.result.includes('HTML: <script> ปิดไม่ครบ'), 'gh_diagnose reports an unclosed HTML script tag: ' + JSON.stringify(unclosedHtmlDiagnostic));
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
