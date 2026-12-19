@@ -55,7 +55,7 @@ for (const input of edgeCases) {
     'segmentation must preserve every code unit for ' + JSON.stringify(input));
   assert.ok(tokens.every(x => x.w.length > 0),
     'segmentation must not emit empty tokens for ' + JSON.stringify(input));
-  assert.ok(tokens.every(x => !/^\\p{M}/u.test(x.w)),
+  assert.ok(tokens.every(x => !/^\p{M}/u.test(x.w)),
     'a combining mark must not become a detached leading token for ' + JSON.stringify(input));
 }
 
