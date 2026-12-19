@@ -154,7 +154,7 @@
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/LocalAudio.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 185 | LocalAudio, readIndex, writeIndex, newId, add, list, lookup, withController, play, control, snapshot, state |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 573 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setKeepAlive, pickAudio, askNotifications, setImmersive … (+15) |
-| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 757 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+16) |
+| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 765 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+16) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
 | `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
 | `android/app/src/main/java/app/nino/PlaybackService.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 42 | PlaybackService, onCreate, onGetSession, onDestroy |
@@ -168,4 +168,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `gemini_key` · `github_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 132 ไฟล์ · 30973 บรรทัด
+รวม 132 ไฟล์ · 30981 บรรทัด
