@@ -15,7 +15,7 @@ function gpPatch(obj) {
 const GP_OLD_URL = 'https://nino-claude-proxy.onrender.com';
 function gpBase() {
     const u = String(getCfg().gpUrl || DEFAULT_CFG.gpUrl).trim().replace(/\/+$/, '');
-    return u === GP_OLD_URL ? DEFAULT_CFG.gpUrl : u;
+    return assertProviderEndpoint('gpUrl', u === GP_OLD_URL ? DEFAULT_CFG.gpUrl : u);
 }
 
 function gpToken() {
