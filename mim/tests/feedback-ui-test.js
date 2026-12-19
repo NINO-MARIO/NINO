@@ -33,6 +33,33 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     registry.adapter.capabilities.indexOf('thai.primary.answer') >= 0,
     'Thai Primary adapter metadata and local-only boundary are present: ' + JSON.stringify(registry));
 
+  // Exercise the adapter through the public Registry API in the actual chat page.
+  const adapterResults = await P.evaluate(async () => {
+    const r = window.NINO && window.NINO.BrainRegistry;
+    if (!r) return null;
+    const invoke = (requestId, text) => r.invoke('thai.primary', {
+      requestId,
+      task: 'thai.primary.answer',
+      input: { text },
+      contextRefs: [],
+      policy: { network: 'local-only' }
+    });
+    const known = await invoke('browser-known-thai-primary', 'ก คืออะไร');
+    const unknown = await invoke('browser-unknown-thai-primary', 'คำถามที่ไม่มีในตารางแน่นอน');
+    return {
+      known: { status: known.status, value: known.value, evidence: known.evidence },
+      unknown: { status: unknown.status, value: unknown.value }
+    };
+  });
+  ok(adapterResults && adapterResults.known.status === 'ok' &&
+    adapterResults.known.value && adapterResults.known.value.id === 'primary' &&
+    typeof adapterResults.known.value.text === 'string' &&
+    adapterResults.known.evidence.some(e => e.sourceId === 'mim/data/thai-primary.js'),
+    'known Thai question returns grounded Registry answer and evidence: ' + JSON.stringify(adapterResults && adapterResults.known));
+  ok(adapterResults && adapterResults.unknown.status === 'abstain' &&
+    adapterResults.unknown.value === null,
+    'unsupported Thai question safely abstains instead of guessing: ' + JSON.stringify(adapterResults && adapterResults.unknown));
+
   // เปิดใช้งานมิ้มก่อน (ค่าเริ่มต้นปิดอยู่ ตามที่ผู้ใช้เห็น)
   await P.evaluate(() => { const b = document.getElementById('mim-enable'); if (b && !b.hidden) b.click(); });
   await sleep(300);
