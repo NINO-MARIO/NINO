@@ -151,8 +151,8 @@
   },
   {
    "path": "github-agent.js",
-   "bytes": 82997,
-   "sha": "a16c75a42cbdd900"
+   "bytes": 83119,
+   "sha": "818811ced369fbbb"
   },
   {
    "path": "house/CAPABILITIES.md",
@@ -162,7 +162,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 45650,
-   "sha": "8c241a800ab83d01"
+   "sha": "27e9e34c3162d1a3"
   },
   {
    "path": "house/DEVICE-CHECK.md",
