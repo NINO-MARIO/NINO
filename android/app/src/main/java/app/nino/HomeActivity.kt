@@ -1,6 +1,7 @@
 package app.nino
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -27,8 +28,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import app.nino.core.Shell
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * หน้าโฮมของ NINO (H2a-H3): หน้าจอเริ่มต้นของเครื่องเมื่อผู้ใช้เลือก NINO เป็นหน้าเริ่มต้น
@@ -59,31 +63,174 @@ class HomeActivity : Activity() {
     @Volatile
     private var terminalDestroyed = false
     private val terminalSessions = ConcurrentHashMap<String, Shell.Session>()
+    private val llmExecutor = Executors.newSingleThreadExecutor()
+    private val llmJobs = ConcurrentHashMap<String, AtomicBoolean>()
+    private val llm by lazy { NinoLlm(applicationContext) }
     private val renderTask = Runnable { renderQueued = false; renderDiag() }
     private val collapseTask = Runnable { collapsed = true; scheduleRender() }
     private lateinit var loader: WebViewAssetLoader
 
-    /** สะพานของหน้าโฮม: เปิดแอปของ NINO และแอปที่ติดตั้งแล้ว อ่านรายการแอป และเปิดแอปตั้งค่า/ร้านแอป */
+    private fun safeLlmRequestId(raw: String): String? =
+        raw.takeIf { it.matches(Regex("^[A-Za-z0-9_-]{1,64}$")) }
+
+    private fun homeLlmEvent(name: String, payload: JSONObject) {
+        ui.post {
+            if (!terminalDestroyed) {
+                web?.evaluateJavascript("window." + name + "&&window." + name + "(" + payload.toString() + ")", null)
+            }
+        }
+    }
+
+    private fun startHomeLlmJob(requestId: String, operation: String, work: (AtomicBoolean) -> JSONObject) {
+        val id = safeLlmRequestId(requestId) ?: return
+        val cancel = AtomicBoolean(false)
+        if (llmJobs.putIfAbsent(id, cancel) != null) {
+            homeLlmEvent("ninoHomeLlmError", JSONObject().put("id", id).put("operation", operation).put("code", "DUPLICATE_REQUEST"))
+            return
+        }
+        try {
+            llmExecutor.execute {
+                try {
+                    if (cancel.get()) throw LlmError("CANCELLED")
+                    val result = work(cancel)
+                    if (cancel.get()) throw LlmError("CANCELLED")
+                    homeLlmEvent("ninoHomeLlmDone", JSONObject().put("id", id).put("operation", operation).put("result", result))
+                } catch (e: LlmError) {
+                    homeLlmEvent("ninoHomeLlmError", JSONObject().put("id", id).put("operation", operation).put("code", e.code))
+                } catch (_: Throwable) {
+                    homeLlmEvent("ninoHomeLlmError", JSONObject().put("id", id).put("operation", operation).put("code", "INFERENCE_FAILED"))
+                } finally {
+                    llmJobs.remove(id, cancel)
+                }
+            }
+        } catch (_: Exception) {
+            llmJobs.remove(id, cancel)
+            homeLlmEvent("ninoHomeLlmError", JSONObject().put("id", id).put("operation", operation).put("code", "BUSY"))
+        }
+    }
+
+    private fun cancelHomeLlmJobs() {
+        llmJobs.values.forEach { it.set(true) }
+        try { llm.stopGeneration() } catch (_: Throwable) { }
+    }
+
+    private fun openMainActivity(agentMode: String? = null) {
+        cancelHomeLlmJobs()
+        try {
+            llmExecutor.execute {
+                try { llm.unload() } catch (_: Throwable) { }
+                ui.post {
+                    if (!terminalDestroyed) {
+                        val intent = Intent(this@HomeActivity, MainActivity::class.java)
+                            .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
+                        if (agentMode != null) intent.putExtra(MainActivity.EXTRA_AGENT_MODE, agentMode)
+                        startActivity(intent)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            val intent = Intent(this@HomeActivity, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
+            if (agentMode != null) intent.putExtra(MainActivity.EXTRA_AGENT_MODE, agentMode)
+            runOnUiThread { startActivity(intent) }
+        }
+    }
+
+    /** สะพานของหน้าโฮม: เปิดแอปของ NINO/แอปอื่น และคุยกับโมเดลภาษาในเครื่องผ่าน NinoLlm เดิม */
     inner class HomeBridge {
         @JavascriptInterface
         fun openNino() {
-            runOnUiThread {
-                startActivity(
-                    Intent(this@HomeActivity, MainActivity::class.java)
-                        .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
-                )
-            }
+            openMainActivity()
         }
 
         @JavascriptInterface
         fun openAgent(mode: String) {
-            val safeMode = if (mode == "terminal") "terminal" else "code"
-            runOnUiThread {
-                startActivity(
-                    Intent(this@HomeActivity, MainActivity::class.java)
-                        .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
-                        .putExtra(MainActivity.EXTRA_AGENT_MODE, safeMode)
-                )
+            openMainActivity(if (mode == "terminal") "terminal" else "code")
+        }
+
+        /** สถานะโมเดลแบบอะซิงโครนัส ไม่บล็อก WebView UI thread */
+        @JavascriptInterface
+        fun llmStatus(requestId: String) {
+            startHomeLlmJob(requestId, "status") { cancel ->
+                if (cancel.get()) throw LlmError("CANCELLED")
+                JSONObject().put("status", llm.status())
+            }
+        }
+
+        /** ดาวน์โหลดเฉพาะโมเดลที่ pin ไว้ใน NinoLlm และตรวจ SHA-256 ตามระบบเดิม */
+        @JavascriptInterface
+        fun llmDownload(requestId: String, model: String) {
+            startHomeLlmJob(requestId, "download") { cancel ->
+                val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
+                if (!llm.libraryOk()) throw LlmError("UNSUPPORTED_DEVICE")
+                llm.download(model, cancel) { pct ->
+                    homeLlmEvent("ninoHomeLlmProgress", JSONObject().put("id", requestId).put("operation", "download").put("progress", pct))
+                }
+                if (!llm.isInstalled(spec)) throw LlmError("CHECKSUM")
+                JSONObject().put("status", llm.status())
+            }
+        }
+
+        /** โหลดโมเดลที่ติดตั้งแล้ว โดยตรวจ RAM ก่อนเรียก native inference */
+        @JavascriptInterface
+        fun llmLoad(requestId: String, model: String) {
+            startHomeLlmJob(requestId, "load") { cancel ->
+                val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
+                if (!llm.libraryOk()) throw LlmError("UNSUPPORTED_DEVICE")
+                if (!llm.isInstalled(spec)) throw LlmError("NOT_INSTALLED")
+                val am = getSystemService(ACTIVITY_SERVICE) as? ActivityManager
+                if (am != null) {
+                    val info = ActivityManager.MemoryInfo()
+                    am.getMemoryInfo(info)
+                    val needBytes = (spec.bytes / (1024.0 * 1024.0) * 1.5 + 448.0) * 1024.0 * 1024.0
+                    if (info.availMem.toDouble() < needBytes) throw LlmError("LOW_MEMORY")
+                }
+                if (cancel.get()) throw LlmError("CANCELLED")
+                llm.load(model, true)
+                JSONObject().put("loaded", true).put("status", llm.status())
+            }
+        }
+
+        /** ส่งเฉพาะบทสนทนาที่มีขนาดจำกัดเข้า llama.cpp และสตรีมข้อความกลับไปยังฟองคำพูด */
+        @JavascriptInterface
+        fun llmChat(requestId: String, model: String, messagesJson: String, maxTokens: Int, temperature: Double) {
+            startHomeLlmJob(requestId, "chat") { cancel ->
+                val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
+                if (!llm.libraryOk()) throw LlmError("UNSUPPORTED_DEVICE")
+                if (!llm.isInstalled(spec)) throw LlmError("NOT_INSTALLED")
+                if (messagesJson.length > 12000) throw LlmError("INPUT_TOO_LARGE")
+                val messages = try { JSONArray(messagesJson) } catch (_: Exception) { throw LlmError("INVALID_INPUT") }
+                if (messages.length() !in 1..12) throw LlmError("INVALID_INPUT")
+                var totalChars = 0
+                for (i in 0 until messages.length()) {
+                    val item = messages.optJSONObject(i) ?: throw LlmError("INVALID_INPUT")
+                    val role = item.optString("role")
+                    val content = item.optString("content")
+                    if (role !in setOf("system", "user", "assistant") || content.length > 4000) throw LlmError("INVALID_INPUT")
+                    totalChars += content.length
+                }
+                if (totalChars > 6000) throw LlmError("INPUT_TOO_LARGE")
+                llm.chat(
+                    model, messages, maxTokens.coerceIn(32, 384),
+                    temperature.coerceIn(0.0, 1.5), false, cancel
+                ) { chunk ->
+                    homeLlmEvent("ninoHomeLlmChunk", JSONObject().put("id", requestId).put("text", chunk))
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun llmCancel(requestId: String) {
+            val id = safeLlmRequestId(requestId) ?: return
+            llmJobs[id]?.set(true)
+            try { llm.stopGeneration() } catch (_: Throwable) { }
+        }
+
+        @JavascriptInterface
+        fun llmUnload(requestId: String) {
+            startHomeLlmJob(requestId, "unload") {
+                llm.unload()
+                JSONObject().put("unloaded", true)
             }
         }
 
@@ -369,6 +516,11 @@ class HomeActivity : Activity() {
         terminalDestroyed = true
         terminalSessions.values.forEach { it.kill() }
         terminalSessions.clear()
+        cancelHomeLlmJobs()
+        try {
+            llmExecutor.execute { try { llm.unload() } catch (_: Throwable) { } }
+            llmExecutor.shutdown()
+        } catch (_: Exception) { }
         ui.removeCallbacksAndMessages(null)
         diagView = null
         web?.destroy()
