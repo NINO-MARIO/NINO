@@ -306,3 +306,11 @@ Therefore the next release gate must include emulator/device tests against the p
 - confirm that a subsequent generation still runs normally after each cancellation case.
 
 If the packaged library does not latch early cancellation safely, the native layer needs a per-generation cancellation token/epoch or an explicit native "generation started" handshake. Do not try to paper over this race with an arbitrary sleep, and do not enable concurrent inference.
+
+## 16. PR verification workflow
+
+The Android workflow now has a pull_request trigger for main/master-targeted PRs. On pull_request events the build planner explicitly sets both release outputs to false, so PR validation cannot publish an OTA bundle or APK. Three PR jobs are read-only: static/web/core checks, Android local unit tests, and the planner. The Android test job installs the pinned Android 34 platform/build-tools and runs :app:testDebugUnitTest on Java 17 / Gradle 8.9.
+
+Push and manual release behavior remains on its existing paths. The APK build path also retains the Android unit-test step before packaging. This gives PR #189 a direct CI route for the Kotlin cancellation tests without granting write access to the PR test jobs or publishing release artifacts.
+
+The workflow change itself still needs a GitHub Actions run on the updated PR head before it can be considered validated. No CI result is inferred from the YAML being present.
