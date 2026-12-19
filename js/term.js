@@ -508,13 +508,18 @@
       agentHist.push({ role: 'user', text: msg });
       agentTrimHistory();
       view.note('เอเจนต์กำลังคิด…');
-      for (var turn = 0; turn < 5; turn++) {
+      for (var turn = 0; turn < 6; turn++) {
         var contents = agentGeminiContents();
         var reply;
-        try { reply = await G({ systemInstruction: sys, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
+        try { reply = await G({ systemInstruction: turn === 5 ? sys + '\n\nนี่คือรอบสรุปสุดท้าย: ห้ามเรียก GH หรือเสนอ RUN อีก ให้สรุปจากข้อมูลที่ได้รับแล้วเท่านั้น หากข้อมูลไม่พอให้ระบุข้อจำกัดตรงๆ' : sys, contents: contents, jsonMode: false, temperature: 0.3, localOk: true }); }
         catch (e) { if (turn === 0) agentHist.pop(); view.note('✗ ' + (e.message || e)); return; }
         var p = agentParse(reply);
         agentHist.push({ role: 'assistant', text: String(reply || '') });
+        /* รอบที่ 6 สงวนไว้สรุปผลเท่านั้น ไม่เรียกเครื่องมือซ้ำโดยไม่จำกัด */
+        if (turn === 5 && (p.gh.length || p.invalidGh || p.runs.length)) {
+          println('หยุดการเรียกเครื่องมืออัตโนมัติหลังครบ 5 รอบการอ่าน; คำสั่งเครื่องมือที่เหลือยังไม่ได้รัน');
+          return;
+        }
         if (p.text) println(p.text);
         if (p.gh.length || p.invalidGh) {
           if (p.gh.length && !ghReady) { println('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'); return; }
