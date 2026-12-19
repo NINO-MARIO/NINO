@@ -23,11 +23,20 @@ function clip(s,n){s=String(s);return s.length>n?s.slice(0,n)+'…':s;}
 function lineAt(t,i){var n=1;for(var k=0;k<i&&k<t.length;k++)if(t.charCodeAt(k)===10)n++;return n;}
 function occ(t,f){var r=[],i=0;while((i=t.indexOf(f,i))!==-1){r.push(i);i+=f.length;if(r.length>500)break;}return r;}
 async function mapLimit(items,n,fn){var out=new Array(items.length),i=0;async function w(){while(i<items.length){var k=i++;out[k]=await fn(items[k],k);}}var ws=[];for(var k=0;k<Math.min(n,items.length);k++)ws.push(w());await Promise.all(ws);return out;}
-async function errText(res){try{var j=await res.json();return res.status+' '+(j.message||res.statusText);}catch(e){return res.status+' '+res.statusText;}}
+async function errText(res){
+var message=res.statusText||'GitHub API error',j=null;
+try{j=await res.json();if(j&&j.message)message=String(j.message);}catch(e){}
+var remaining=res.headers&&res.headers.get('x-ratelimit-remaining'),reset=res.headers&&res.headers.get('x-ratelimit-reset');
+if(res.status===401)return 'GitHub ปฏิเสธการยืนยันตัวตน (401): Token อาจหมดอายุหรือไม่ถูกต้อง — ตรวจการตั้งค่า Token โดยไม่เปิดเผยค่า Token';
+if(res.status===403&&(remaining==='0'||/rate limit/i.test(message)))return 'GitHub Rate Limit เต็ม (403).'+(reset?' สามารถลองใหม่หลังเวลา Unix '+reset+'.':' รอสักครู่แล้วลองใหม่.')+' '+message;
+if(res.status===403)return 'GitHub ปฏิเสธสิทธิ์ (403): ตรวจสิทธิ์ของ Token และการเข้าถึง Repository — '+message;
+if(res.status===404)return 'GitHub ไม่พบ Repository, Branch, ไฟล์ หรือ Object ที่ร้องขอ (404); ตรวจ owner/repo/branch/path และสิทธิ์การมองเห็น — '+message;
+if(res.status===429)return 'GitHub จำกัดคำขอชั่วคราว (429); รอสักครู่แล้วลองใหม่ — '+message;
+return res.status+' '+message;
+}
 async function api(method,path,body,accept,configOverride){
 var c=configOverride||cfg();
 if(!c.owner||!c.repo||!c.token)throw new Error('ยังไม่ได้ตั้งค่า GitHub — กดปุ่ม ใส่ owner/repo/token');
-if(S.rate!==null&&S.rate<3)throw new Error('GitHub rate limit ใกล้หมด รอสักครู่');
 var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,res;
 for(var i=0;i<2;i++){
 var h={'Accept':accept||'application/vnd.github+json','Authorization':'Bearer '+c.token,'X-GitHub-Api-Version':'2022-11-28'};
