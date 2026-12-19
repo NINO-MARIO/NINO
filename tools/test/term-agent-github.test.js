@@ -606,6 +606,38 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(!geminiFailureOutput.includes(secretGitHubToken), 'raw credential from Gemini error never appears in Terminal output');
   await P.evaluate(() => { window.__agentFailureMessage = ''; });
 
+  // Use a fresh page so an earlier terminal session cannot bypass the term.open failure path.
+  const restartPage = await h.ctx.newPage();
+  await restartPage.goto(h.base + '/chat.html', { waitUntil: 'load' });
+  await sleep(1500);
+  await restartPage.evaluate(() => ninoConsole.open('terminal'));
+  await sleep(400);
+  await restartPage.evaluate(token => {
+    const native = window.ninoNative;
+    window.__originalNativeCall = native.call;
+    window.__restartOpenIntercepted = false;
+    native.call = function (op, params, onEvent) {
+      if (op === 'term.open') {
+        window.__restartOpenIntercepted = true;
+        return Promise.reject(new Error('Native bridge rejected: ' + token));
+      }
+      return window.__originalNativeCall.apply(this, arguments);
+    };
+    const button = Array.from(document.querySelectorAll('#nino-console button')).find(b => b.textContent === 'Ctrl-C');
+    if (!button) throw new Error('Ctrl-C control not found');
+    button.click();
+  }, secretGitHubToken);
+  await restartPage.waitForFunction(() => window.__restartOpenIntercepted === true, null, { timeout: 10000 });
+  await restartPage.waitForFunction(() => Array.from(document.querySelectorAll('#nino-console .nc-note')).some(n => n.textContent.includes('Native bridge rejected: [REDACTED TOKEN]')), null, { timeout: 10000 });
+  const restartFailureState = await restartPage.evaluate(token => {
+    const output = Array.from(document.querySelectorAll('#nino-console .nc-note')).map(n => n.textContent).join('\n');
+    return { output, rawPresent: output.includes(token) };
+  }, secretGitHubToken);
+  ok(restartFailureState.output.includes('Native bridge rejected: [REDACTED TOKEN]'), 'native restart failure credentials are redacted in Terminal status');
+  ok(!restartFailureState.rawPresent, 'raw credential from native restart failure never appears in Terminal status');
+  await restartPage.evaluate(() => { window.ninoNative.call = window.__originalNativeCall; delete window.__originalNativeCall; });
+  await restartPage.close();
+
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
   console.log('  ' + pass + ' passed, ' + fail + ' failed');

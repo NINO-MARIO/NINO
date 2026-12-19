@@ -117,7 +117,7 @@
     return new Promise(function (res, rej) {
       pend = { res: res, rej: rej };
       sess.call = call;
-      call.catch(function (e) { sess.alive = false; if (label) status(label + e.message); settle(false, e); });
+      call.catch(function (e) { sess.alive = false; if (label) status(label + redactCredentials(e && e.message || e)); settle(false, e); });
     });
   }
   /* ล็อกระหว่างเปิด: กด Enter ซ้ำระหว่างรอ จะได้ Promise เดิม ไม่เปิดเซสชันซ้อน */
@@ -641,7 +641,7 @@
     key('agent', function () { inp.value = 'agent '; inp.focus(); });
     key('↑', function () { if (hi > 0) { hi--; inp.value = hist[hi] || ''; } inp.focus(); });
     key('↓', function () { if (hi < hist.length) { hi++; inp.value = hist[hi] || ''; } inp.focus(); });
-    key('Ctrl-C', function () { view.note('^C — รีสตาร์ทเชลล์ (ไม่มี PTY จึงส่งสัญญาณขัดจังหวะไม่ได้)'); restart().catch(function (e) { view.note('✗ ' + e.message); }); });
+    key('Ctrl-C', function () { view.note('^C — รีสตาร์ทเชลล์ (ไม่มี PTY จึงส่งสัญญาณขัดจังหวะไม่ได้)'); restart().catch(function (e) { view.note('✗ ' + redactCredentials(e && e.message || e)); }); });
     key('Tab', function () { tab(); inp.focus(); });
     key('-', function () { inp.value += '-'; inp.focus(); });
     key('>', function () { inp.value += '>'; inp.focus(); });
