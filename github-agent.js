@@ -62,8 +62,8 @@ if(p.length>128)throw new Error('pattern ยาวเกิน 128 ตัวอ�
 var escaped=false,inClass=false,quantifiers=0,previous='';
 for(var i=0;i<p.length;i++){
 var ch=p.charAt(i);
-if(escaped){if(/[1-9]/.test(ch))throw new Error('ไม่อนุญาต backreference ใน gh_grep');escaped=false;previous='\\\\';continue;}
-if(ch==='\\\\'){escaped=true;previous=ch;continue;}
+if(escaped){if(/[1-9]/.test(ch))throw new Error('ไม่อนุญาต backreference ใน gh_grep');escaped=false;previous='escaped';continue;}
+if(ch==='\\'){escaped=true;previous=ch;continue;}
 if(ch==='['&&!inClass){inClass=true;previous=ch;continue;}
 if(ch===']'&&inClass){inClass=false;previous=ch;continue;}
 if(inClass){previous=ch;continue;}
