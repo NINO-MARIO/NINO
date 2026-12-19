@@ -374,7 +374,7 @@ c2.ninoSys._hook();
   ok(/id="home-chat-bubble"/.test(homeHtml), 'Home has the character speech bubble');
   ok(/id="home-chat-input"/.test(homeHtml) && /id="home-chat-send"/.test(homeHtml), 'Home has a keyboard composer and send action');
   ok(/function sendHomeChat/.test(homeHtml) && /function startHomeModelDownload/.test(homeHtml), 'Home routes messages and explicit model downloads');
-  ok(/fun llmStatus\\(/.test(homeKt) && /fun llmDownload\\(/.test(homeKt) && /fun llmLoad\\(/.test(homeKt) && /fun llmChat\\(/.test(homeKt), 'HomeActivity exposes the existing native LLM operations');
+  ok(/fun llmStatus\(/.test(homeKt) && /fun llmDownload\(/.test(homeKt) && /fun llmLoad\(/.test(homeKt) && /fun llmChat\(/.test(homeKt), 'HomeActivity exposes the existing native LLM operations');
   ok(/android:windowSoftInputMode="adjustResize"/.test(homeManifest), 'Android Home resizes above the software keyboard');
   ok(/frame-src 'none'/.test(homeHtml), 'Home WebView blocks untrusted frames from reaching the native bridge');
 
@@ -398,6 +398,6 @@ c2.ninoSys._hook();
     console.log('  (skip: Playwright/Chromium not installed in this runner)');
   }
 
-  console.log('\\npassed ' + pass + ', failed ' + fail);
+  console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
