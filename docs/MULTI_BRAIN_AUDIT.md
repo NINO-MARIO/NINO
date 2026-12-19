@@ -1040,3 +1040,27 @@ Before the PR can be considered mergeable, reconcile the two protocol documents 
 The available GitHub connector actions in this session expose file updates and ref updates, but not a safe merge/rebase operation for this branch. I did not force-move the branch, overwrite either document, or merge PR #189. The conflict is recorded for a deliberate history-preserving resolution.
 
 No production behavior or workflow was changed in this checkpoint.
+
+
+## 27. PR verification follow-up: metadata gates repaired; strict manifest regression isolated
+
+**Audit date:** 2026-12-20
+
+After resolving the main-branch protocol conflict and making the PR mergeable, the first exact-head CI run exposed three repository-maintenance failures:
+- `android/ci/android.yml` was not byte-identical to `.github/workflows/android.yml`.
+- `docs/MULTI_BRAIN_STREAMING_PROTOCOL.md` lacked a file-role entry.
+- `house/CODEMAP.md` did not reflect the new Kotlin source and current changed-source metrics.
+
+All three were corrected. The next exact-head run confirmed the static gate passed all 1,181 checks, including the workflow mirror, file-role registry, and generated code map.
+
+The same run then reached `tools/test/web.test.js` and found that the strict mutation-test baseline failed because `ai/manifest.json` contained stale SHA-256 values. The home-file list itself was reconciled to the current tree (274 eligible files); the AI manifest's path list was also 274 entries. The 27 changed eligible files were checked against their actual UTF-8 byte sizes and SHA-256 digests, and the stale entries were corrected.
+
+The latest CI run before this checkpoint therefore had:
+- Static gate: passed.
+- Web unit test job: failed only at the strict baseline manifest consistency check; its remaining 164 assertions reported one failure.
+- MiM engine tests and OTA core tests: skipped because the web test job failed.
+- Android local unit tests: skipped because the prerequisite check job failed.
+- WASM entry build: passed.
+- Probe-engine report-only job: completed its regression gate successfully; remaining job completion is tracked separately.
+
+This checkpoint does not claim the manifest repair has passed CI yet. A new run on the corrected exact head is required. No release build, signed APK, emulator test, physical-device test, or device benchmark is claimed.
