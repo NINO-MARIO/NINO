@@ -837,4 +837,4 @@
 - เพิ่ม Browser integration fixture `config/example.env` ที่มี dummy GitHub token, API key และ Bearer credential; เพิ่ม assertions ยืนยันว่าทั้ง Terminal output และ payload/history ที่ส่งกลับ Gemini มีเฉพาะ `[REDACTED...]` และไม่มีค่าเดิม. ต้องรอ CI ของ HEAD ใหม่ยืนยันก่อนถือว่าผ่าน.
 
 - ขยายขอบเขต redaction ใน `js/term.js`: ปกปิด credential ไม่เฉพาะผล GH แต่รวม Shell stdout/stderr, Shell error, คำสั่งที่แสดงใน UI, Terminal command history ที่เก็บใน Local Storage, agent logs และทุกข้อความก่อนประกอบ Gemini contents. `agentTrimHistory` และ `agentGeminiContents` ทำ redaction ซ้ำเป็นด่านป้องกันก่อนส่งออก.
-- ขยาย Browser fixture ให้ทดสอบ GitHub token, generic API key, Bearer token, OpenAI-style key, Slack token, AWS access-key ID, JWT และ PEM private key; เพิ่ม assertions ว่าค่าดิบทุกชนิดไม่ปรากฏใน Terminal หรือ Gemini payload. ยังต้องรอ CI ของ HEAD ปัจจุบันยืนยัน.
+- ขยาย Browser fixture ให้ทดสอบ GitHub token, generic และ Google API key, Bearer token, OpenAI-style key, Slack token, AWS access-key ID, JWT และ PEM private key; เพิ่ม assertions ว่าค่าดิบทุกชนิดไม่ปรากฏใน Terminal หรือ Gemini payload. ยังต้องรอ CI ของ HEAD ปัจจุบันยืนยัน.
