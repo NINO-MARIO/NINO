@@ -68,6 +68,8 @@ let seed = 7;
 const rnd = n => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
 const C = N.spellGraphemes('กขคงจชดตทนบปพมยรลวสหอฮ');
 let tot = 0, hit = 0, none = 0, wrong = 0;
+let noCandidate = 0, lowConfidence = 0, tiedBest = 0;
+const missedExamples = [];
 for (const w of words) {
   const a = N.spellGraphemes(w);
   if (Array.from(w).length < 4) continue;
@@ -81,13 +83,25 @@ for (const w of words) {
     if (lex.freq.has(typo)) continue;
     tot++;
     const c = sp.correct(typo);
-    if (!c) none++;
+    if (!c) {
+      none++;
+      const candidates = [...lex.freq].filter(([candidate]) => within(typo, candidate)).sort((x, y) => y[1] - x[1]);
+      if (!candidates.length) noCandidate++;
+      else if (candidates.length > 1 && candidates[0][1] === candidates[1][1]) tiedBest++;
+      else {
+        const sum = candidates.reduce((n, x) => n + x[1], 0);
+        if (candidates[0][1] / sum < N.SPELL_MIN_CONF) lowConfidence++;
+      }
+      if (missedExamples.length < 12) missedExamples.push({ typo, expected: w, candidates: candidates.slice(0, 4).map(x => x[0] + ':' + x[1]) });
+    }
     else if (c.to === w) hit++;
     else wrong++;
   }
 }
 const recall = hit / tot;
 const answered = hit + wrong;
+console.log('  info missed reasons: no candidate=' + noCandidate + ', low confidence=' + lowConfidence + ', tied best=' + tiedBest);
+console.log('  info missed examples: ' + JSON.stringify(missedExamples));
 ok(tot >= 200, 'ชุดทดสอบสังเคราะห์มีอย่างน้อย 200 เคส (' + tot + ')');
 ok(recall >= 0.85, 'recall บนคำผิดสังเคราะห์ >= 0.85 (' + recall.toFixed(3) + ' ถูก ' + hit + '/' + tot + ' ไม่เสนอ ' + none + ')');
 ok(wrong === 0, 'แก้ผิดต้องเป็นศูนย์ (ผิด ' + wrong + ' จาก ' + answered + ' ที่เสนอ)');
