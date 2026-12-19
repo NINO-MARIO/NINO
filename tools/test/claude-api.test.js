@@ -23,7 +23,7 @@ function mockFetch(url, opt) {
     return Promise.resolve({ ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.body, text: async () => JSON.stringify(r.body) });
 }
 const ctx = {
-    window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, JSON, Math, Set, Map, Array, Object, Number, String, Error, isFinite
+    window: { addEventListener: () => {} }, localStorage: ls, document: doc, fetch: mockFetch, performance: { now: () => Date.now() }, console, setTimeout, clearTimeout, AbortController, Promise, Date, URL, JSON, Math, Set, Map, Array, Object, Number, String, Error, isFinite
 };
 vm.createContext(ctx);
 vm.runInContext(code, ctx);
@@ -41,6 +41,9 @@ const check = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x 
     check('2 claude without proxy URL has no key', run(`providerHasKey(getCfg())`) === false);
     run(`setCfg({ ...getCfg(), claudeProxyUrl: 'https://nino-proxy-oregon.onrender.com/', claudeProxyToken: 'tok' })`);
     check('2 claude with URL and token has a key', run(`providerHasKey(getCfg())`) === true);
+    let blockedClaudeHost = false;
+    try { run(`setCfg({ ...getCfg(), claudeProxyUrl: 'https://attacker.example' })`); } catch (_) { blockedClaudeHost = true; }
+    check('2 custom Claude proxy host is rejected before config persistence', blockedClaudeHost && run(`getCfg().claudeProxyUrl`) === 'https://nino-proxy-oregon.onrender.com/');
     check('2 claude label and default model', run(`providerLabel('claude')`) === 'Claude' && run(`activeModelName(getCfg())`) === 'claude-haiku-5-5');
 
     // 3) การแปลงข้อความ: รวม role ติดกัน ไม่เอาข้อความว่าง และเริ่มด้วย user
