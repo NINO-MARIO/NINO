@@ -11,6 +11,8 @@
 (function (root) {
   'use strict';
   const NINO = root.NINO;
+  // Keep the historical minimum-length gate in Unicode code points for recall parity;
+  // use grapheme clusters only for edit distance and delete-index matching.
   const MIN_LEN = 4;
   const MIN_CONF = 0.8;
 
@@ -77,7 +79,7 @@
       this.index = new Map();
       for (const [w] of this.lex.freq) {
         const arr = graphemes(w);
-        if (arr.length < MIN_LEN) continue;
+        if (Array.from(w).length < MIN_LEN) continue;
         for (const d of deletes(arr)) {
           let list = this.index.get(d);
           if (!list) { list = []; this.index.set(d, list); }
@@ -94,7 +96,7 @@
       const pairs = root.NINO_SPELL_PAIRS;
       if (pairs && Object.prototype.hasOwnProperty.call(pairs, word)) return { to: pairs[word], conf: 1 };
       const q = graphemes(word);
-      if (q.length < MIN_LEN) return null;
+      if (Array.from(String(word)).length < MIN_LEN) return null;
       const cands = new Map();
       for (const d of deletes(q)) {
         for (const w of this.index.get(d) || []) {
