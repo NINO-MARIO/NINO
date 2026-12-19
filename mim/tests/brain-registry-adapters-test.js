@@ -18,16 +18,17 @@ for (const file of [
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
 }
 
-// Load the real suggestion module with a deterministic local character-model stub.
-const deterministicCharModel = {
-  ready: function () { return true; },
-  complete: function (text) { return text === 'known keyboard input' ? 'ค่าทดสอบ' : ''; }
-};
-// Pin both priority and fallback slots so the test is independent of model selection.
-ctx.MimMixLM = deterministicCharModel;
-ctx.MimNgramLM = deterministicCharModel;
+// Load the real suggestion module, then replace its decision boundary with a deterministic
+// fixture. This keeps this test focused on Registry adapter mapping; the browser test
+// separately verifies that the real module safely abstains on empty input.
 const suggestFile = 'mim/engine/58-suggest.js';
 vm.runInContext(fs.readFileSync(path.join(ROOT, suggestFile), 'utf8'), ctx, { filename: suggestFile });
+ctx.NINO.Suggest.decide = function (text) {
+  if (text === 'known keyboard input') {
+    return { label: 'แนะนำ: ค่าทดสอบ', action: { type: 'append', text: 'ค่าทดสอบ' } };
+  }
+  return null;
+};
 const adapterFile = 'mim/engine/63-adapters.js';
 vm.runInContext(fs.readFileSync(path.join(ROOT, adapterFile), 'utf8'), ctx, { filename: adapterFile });
 
