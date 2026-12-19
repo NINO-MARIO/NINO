@@ -1102,3 +1102,49 @@ This refinement does **not** prove the native cancellation call is safe. The nat
 Obtain the matching `mysite-adtra-native` source/build archive and inspect its exact `cancel(handle)` implementation, or run controlled tests against the exact packaged arm64 library on a supported device. Cover cancellation immediately before native entry, during active generation, near normal completion, repeated cancellation, cancellation after completion, and a subsequent generation after each case. Record whether cancel returns and whether the next generation completes. Do not change the ownership gate, add arbitrary delays, replace the native binary, or enable final-answer streaming until this evidence exists.
 
 No production code, Kotlin behavior, JavaScript behavior, or native binary was changed for this checkpoint. This is a source-level reasoning refinement and a record of already-completed exact-head CI/emulator results.
+
+
+
+## 30. ARM64 JNI cancellation flag inspection and per-turn reset fix
+
+**Audit date:** 2026-12-20  
+**Source artifact:** Flux-Sim #349, exact PR head `5a6b77a1957479ad86fb3543cd1310359fa0715b`  
+**APK artifact:** `NINO-built-apks` (ID `17321692538`)
+
+### Binary evidence
+
+Both APKs in the artifact package the same `lib/arm64-v8a/libadtra_inference.so`:
+- Size: 4,414,472 bytes.
+- SHA-256: `2732af2268a10c35029f9abd5d52c183c58818b493e0acfd5c25573cfddf53b9`.
+- ELF machine: AArch64.
+- GNU build ID: `9fffe8d96548314f11f0d3c1a2f0b1e91a82c82c`.
+
+Static disassembly of this exact packaged binary shows:
+- JNI `NativeLlama.cancel(handle)` at `0x172484` stores byte value 1 with a release store at `handle + 0x38`, then returns. The function is a short flag-store routine; it does not call into the generation function.
+- JNI `NativeLlama.reset(handle)` at `0x172470` clears that byte with a release store at `handle + 0x38`, sets the 64-bit field at `handle + 0x40` to `Long.MAX_VALUE`, then returns.
+- JNI `NativeLlama.generate(...)` at `0x172a40` reads the byte at `handle + 0x38` at multiple points in its decode/generation loops. There is no store clearing that byte in the JNI generate function itself.
+
+This is materially stronger than the earlier source-only uncertainty: cancellation is implemented in this binary as a cooperative per-handle flag, and generation polls that flag. It also means the flag remains set after cancellation until `reset(handle)` is called. In the Kotlin path before this checkpoint, `NinoLlm.load()` called reset, but each later `NinoLlm.chat()` did not. The source/binary combination therefore strongly indicates that a cancelled turn could leave the next turn on the same loaded handle immediately cancelled until the model was reloaded.
+
+The Flux-Sim x86_64 emulator did not exercise this library: the APK contains only the AArch64 native library. Emulator success remains limited to app launch, navigation, and WebView smoke checks.
+
+### Narrow corrective change on an isolated branch
+
+Branch: `fix/native-cancel-reset-before-generate-2026-12-20`
+
+- `ActiveLlmGeneration.begin()` now accepts a native-reset callback and runs it while holding the same synchronized ownership gate used by `cancel()`, before publishing the new active request.
+- `NinoLlm.chat()` supplies `NativeLlama.reset(handle)` through that callback for every generation.
+- A request already cancelled before begin, or a request unable to claim the single native slot, does not invoke reset.
+- Running reset under the ownership monitor prevents a cancel operation from interleaving between clearing the native flag and publishing the new owner. A cancel arriving after publication sets the flag for the correct new generation.
+- Three JVM tests cover reset after a previous cancellation, skipping reset for cancelled/busy requests, and the reset-vs-cancel race.
+
+This change does not replace or rebuild the native binary, alter the model lock, add parallel inference, or enable final-answer streaming. Reset's exact native behavior is supported by the disassembly above, but the patch still requires exact-head CI and an ARM64 runtime test before it can be considered validated.
+
+### Remaining verification
+
+- Run Android unit tests and the complete exact-head CI on the isolated fix branch.
+- Exercise cancel-during-generation followed by a second generation on ARM64 hardware using this exact library hash.
+- Also cover cancellation near normal completion, repeated cancel, and cancellation after completion.
+- Do not treat the x86_64 Flux-Sim pass as native validation; do not enable production streaming until the ARM64 sequence is verified.
+
+No change was made to `main`, the original PR #189 branch, or the native binary.
