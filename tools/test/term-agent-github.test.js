@@ -134,6 +134,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(outlineResult.includes('OUTLINE README.md 4 บรรทัด'), 'gh_outline reports the real source line count');
   ok(outlineResult.includes('L1 # NINO test repository') && outlineResult.includes('L2 ## Architecture'), 'gh_outline returns each Markdown heading');
   ok(outlineResult.includes('\\nL2 ## Architecture'), 'gh_outline separates outline entries with an actual newline');
+  ok(!outlineResult.includes('\\\\nL2 ## Architecture'), 'gh_outline does not emit a literal backslash-n separator');
 
   // gh_grep อ่านหลายไฟล์: ใช้ commit/tree ใหม่เพื่อให้ fixture README เปลี่ยนตาม snapshot จริง
   activeCommitSha = 'commit-test-grep';
