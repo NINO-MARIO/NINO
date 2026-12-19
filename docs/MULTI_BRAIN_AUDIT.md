@@ -695,3 +695,30 @@ These results establish the configured automated test and emulator smoke-test pa
 - Personal MiM knowledge and private conversation history remain outside the keyboard lexicon and training inputs. No online provider or silent network fallback was added.
 - Continue with realistic Thai segmentation and suggestion edge cases, including malformed sequences and whitespace/punctuation transitions. Consider a Keyboard Registry adapter only after defining a narrow local-only contract and adding parity tests for both the ordinary chat correction path and popup behavior.
 - Do not merge until required checks pass on the exact latest PR head and formal review is complete.
+
+
+## Checkpoint 18 — distinction between Thai orthographic clusters and spell graphemes
+
+**Date:** 2026-12-19  
+**PR head verified:** `81ce5623bc9cf5facda214113fd8db8f12d49d79`
+
+### Focused source/runtime review
+
+- Re-read `35-lexicon.js`, `55-spell.js`, `56-nextword.js`, `58-suggest.js`, and their focused segmentation/spelling/suggestion tests.
+- Confirmed that the lexicon scanner's Thai orthographic clusters and the speller's Unicode grapheme units are intentionally distinct implementations. The lexicon scanner groups a preposed vowel with its following consonant and attaches postposed dependent vowels for dictionary-boundary safety.
+- The speller uses `Intl.Segmenter('th', {granularity:'grapheme'})` when available. In the current Node runtime, representative results are `เก่ง → เ | ก่ | ง`, `กำ → กำ`, and `ภาษาไทย → ภ | า | ษ | า | ไ | ท | ย`. The existing spell regression test explicitly asserts the latter Unicode-grapheme behavior. Do not describe the spell helper as sharing the lexicon's orthographic-cluster scanner.
+- The speller's fallback groups combining marks and ZWJ sequences; it is not a full Thai orthographic segmentation fallback. Its current behavior is retained because the test suite defines the existing Unicode-grapheme contract and the synthetic typo evaluation is built around it. Any future change must update the expected contract and re-run the spelling quality gates rather than silently changing edit-distance units.
+- The popup's trailing-punctuation guard is confirmed to reject a final token without a Unicode letter or number. The popup continues to call bigram-only `predict()`; no unigram fallback was introduced.
+- The ordinary chat typo-correction helper and popup suggestion engine remain separate, and neither reads private MiM knowledge or conversation history.
+
+### Exact-head CI and PR state
+
+All configured workflows completed successfully on exact head `81ce5623bc9cf5facda214113fd8db8f12d49d79`:
+
+- House + Browser run `50507177875`: House and Browser jobs both **success**. House specialist/Registry/MiM suites passed; Browser Static Gate, Web Unit, feedback UI, provider/vault, and Terminal Agent checks passed.
+- Android Sim run `50507177857`: **success**. Native Vault host policy, APK assembly, release-path validation, artifact collection, Android Emulator API 34 / x86_64 execution, and result/screenshot collection completed.
+- The PR head still points to this exact commit. PR #189 remains open and unmerged; the review query returned no submitted reviews.
+
+### Remaining boundary
+
+This confirms the configured automated suites and emulator smoke path, not real-world Thai typing quality, complete orthographic segmentation, physical-device compatibility, or performance. Keep the PR open pending formal review. Continue with edge-case audit and focused tests without merging to `main`.
