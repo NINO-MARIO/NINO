@@ -555,6 +555,22 @@ targetExists=false;
 r=await api('GET','/git/commits/'+parent);
 if(!r.ok)return fail(await errText(r));
 var base=(await r.json()).tree.sha,items=[],err=null;
+if(targetExists&&target.name!==c.branch){
+var conflicts=[];
+await mapLimit(ps,4,async function(p){
+var checkRes=await api('GET','/contents/'+encPath(p)+'?ref='+encodeURIComponent(target.name));
+var remoteSha=null;
+if(checkRes.ok){var remoteFile=await checkRes.json();remoteSha=remoteFile&&remoteFile.sha||null;}
+else{
+var checkErr=await errText(checkRes);
+if(!/404|Not Found/i.test(checkErr)){err='ตรวจไฟล์ '+p+' บน branch '+target.name+' ไม่สำเร็จ: '+checkErr;return;}
+}
+if(remoteSha!==snapshot[p].baseSha)conflicts.push(p);
+});
+if(err)return fail(err);
+if(conflicts.length)return fail('ไฟล์บน branch '+target.name+' แตกต่างจากฐานที่ stage ไว้: '+conflicts.join(', ')+' — ไม่ commit เพื่อป้องกันเขียนทับ; ให้ตรวจ branch นี้และ stage ใหม่');
+if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนระหว่างตรวจไฟล์บน target branch — ยกเลิก commit');
+}
 await mapLimit(ps,4,async function(p){
 var s=snapshot[p],mode=t.map[p]?t.map[p].mode:'100644';
 if(s.del){items.push({path:p,mode:mode,type:'blob',sha:null});return;}
