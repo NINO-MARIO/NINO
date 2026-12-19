@@ -552,7 +552,9 @@
             catch (e) { result = { ok: false, error: e && e.message || String(e) }; }
             var report = result && result.ok ? String(result.result || '(ไม่มีผลลัพธ์)') : 'GitHub อ่านไม่สำเร็จ: ' + String(result && result.error || 'unknown error');
             if (result && result.ok && /(?:…|\.\.\.)\[(?:ตัด \d+ chars|\+\d+ chars)/.test(report)) report += '\n[ระบบ] OUTPUT_TRUNCATED: ผลอ่านถูกตัดทอน ข้อมูลนี้ไม่ครบ ห้ามสรุปว่าอ่านไฟล์ครบแล้ว ให้เรียก gh_read ด้วยช่วงบรรทัดหรือคอลัมน์ที่เล็กลง';
-            if (result && result.ok && /\[LINE_CONTENT_TRUNCATED\]/.test(report)) report += '\n[ระบบ] LINE_CONTENT_INCOMPLETE: มีบรรทัดที่อ่านได้ไม่ครบ ต้องอ่านคอลัมน์ที่เหลือก่อนวิเคราะห์บรรทัดนั้น';
+            var lineClip = /\[LINE_CONTENT_TRUNCATED lines=([0-9,]+) nextStartCol=(\d+)/.exec(report);
+            if (result && result.ok && lineClip) report += '\n[ระบบ] LINE_CONTENT_INCOMPLETE: บรรทัด '+lineClip[1]+' ยังอ่านไม่ครบ ให้เรียก gh_read ด้วย path และช่วงบรรทัดเดิม พร้อม startCol='+lineClip[2]+' ก่อนวิเคราะห์บรรทัดเหล่านั้น';
+            else if (result && result.ok && /\[LINE_CONTENT_TRUNCATED\b/.test(report)) report += '\n[ระบบ] LINE_CONTENT_INCOMPLETE: มีบรรทัดที่อ่านได้ไม่ครบ ต้องอ่านคอลัมน์ที่เหลือก่อนวิเคราะห์บรรทัดนั้น';
             if (result && result.ok && /\[next:\s*startLine=\d+\]/.test(report)) report += '\n[ระบบ] CONTINUATION_REQUIRED: ผลนี้เป็นเพียงบางส่วนของไฟล์/section; หากงานต้องตรวจเนื้อหาถัดไป ให้เรียก gh_read หรือ gh_multi_read ต่อจาก startLine ที่ระบุ ห้ามอ้างว่าอ่านไฟล์ทั้งหมดแล้ว';
             if (result && result.ok && (/tree ถูกตัด|TREE_LIMIT/.test(report) || /READ_FAILED|SCAN_LIMIT|HIT_LIMIT|FILE_LIMIT|OUTPUT_LIMIT/.test(report))) report += '\n[ระบบ] ผลสำรวจไม่ครอบคลุมทั้งหมด: มีไฟล์อ่านไม่สำเร็จหรือมีไฟล์ถูกข้าม ให้ตรวจต่อเป็นช่วงย่อยหรือแบ่ง path/ext ก่อนสรุปผลเชิงลบหรืออ้างว่าตรวจครบ';
             println(report);
