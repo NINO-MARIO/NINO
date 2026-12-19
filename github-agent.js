@@ -536,25 +536,27 @@ if(!/^nino\/[A-Za-z0-9._\/-]{1,80}$/.test(n)||/\.\.|\/\/|\/$/.test(n))return{err
 return{name:n};
 }
 T.gh_commit=async function(a){
-var c=cfg(),scopeKey=stageStorageKey(c),ps=Object.keys(S.staged),snapshot={};
+var c=cfg(),scopeKey=stageStorageKey(c),configStamp=JSON.stringify(c),ps=Object.keys(S.staged),snapshot={};
+function commitApi(method,path,body,accept){return api(method,path,body,accept,c);}
 ps.forEach(function(p){var x=S.staged[p];snapshot[p]={text:x.text,base:x.base,baseSha:x.baseSha,crlf:x.crlf,rev:x.rev,del:x.del};});
-function commitStateValid(){if(stageStorageKey(cfg())!==scopeKey||S.stageKey!==scopeKey)return false;return Object.keys(snapshot).every(function(p){return S.staged[p]&&S.staged[p].rev===snapshot[p].rev;});}
+function commitStateValid(){if(JSON.stringify(cfg())!==configStamp||stageStorageKey(cfg())!==scopeKey||S.stageKey!==scopeKey)return false;return Object.keys(snapshot).every(function(p){return S.staged[p]&&S.staged[p].rev===snapshot[p].rev;});}
 if(a.paths){var want=[].concat(a.paths).map(norm);ps=ps.filter(function(p){return want.indexOf(p)>=0;});}
 if(!ps.length)return fail('ไม่มีไฟล์ staged ให้ commit');
 var msg=String(a.message||'').trim();
 if(!msg)return fail('message required');
 var bump=null;
-if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(bump&&ps.indexOf('version.js')<0){var vs=S.staged['version.js'];if(vs){snapshot['version.js']={text:vs.text,base:vs.base,baseSha:vs.baseSha,crlf:vs.crlf,rev:vs.rev,del:vs.del};ps.push('version.js');}else bump=null;}}
+if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(!commitStateValid())return fail('การตั้งค่า GitHub หรือ Staged Changes เปลี่ยนระหว่างเตรียม version bump — ยกเลิก commit');if(bump&&ps.indexOf('version.js')<0){var vs=S.staged['version.js'];if(vs){snapshot['version.js']={text:vs.text,base:vs.base,baseSha:vs.baseSha,crlf:vs.crlf,rev:vs.rev,del:vs.del};ps.push('version.js');}else bump=null;}}
 var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
 var pr=ps.filter(function(p){return PROT.test(p);});
 var big=ps.filter(function(p){var s=snapshot[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
 if(pr.length||big.length){var why=(pr.length?'แตะไฟล์ระบบ: '+pr.join(', ')+'. ':'')+(big.length?'ไฟล์โตผิดปกติ: '+big.join(', ')+'. ':'');if(!(a.confirm||a.approved))return fail(why+'ต้องส่ง confirm:true และผู้ใช้ต้องกดอนุมัติ');if(!askUser('NINO ขอ commit — '+why+'อนุมัติไหม?'))return fail('ผู้ใช้ไม่อนุมัติ');}
 for(var i=0;i<ps.length;i++){var s=snapshot[ps[i]];if(!s.del&&SECRET.test(s.text)&&!(s.base&&SECRET.test(s.base)))return fail('พบรูปแบบ token/API key ใน '+ps[i]+' — ไม่ commit');}
+if(!commitStateValid())return fail('การตั้งค่า GitHub หรือ Staged Changes เปลี่ยนระหว่างเตรียม commit — ยกเลิก');
 var t=await loadTree(true),bad=[];
 if(!commitStateValid())return fail('Repository/Branch หรือ Staged Changes เปลี่ยนระหว่างเตรียม commit — กรุณาลองใหม่');
 ps.forEach(function(p){var cur=t.map[p]?t.map[p].sha:null;if(cur!==snapshot[p].baseSha)bad.push(p);});
 if(bad.length)return fail('ไฟล์ถูกแก้บน GitHub ไปแล้ว: '+bad.join(', ')+' — gh_discard แล้วอ่านใหม่');
-var r=await api('GET','/git/ref/heads/'+encPath(c.branch));
+var r=await commitApi('GET','/git/ref/heads/'+encPath(c.branch));
 if(!r.ok)return fail(await errText(r));
 var head=(await r.json()).object.sha;
 if(!commitStateValid())return fail('Staged Changes เปลี่ยนระหว่างตรวจ branch — ไม่มีการ commit');
@@ -562,7 +564,7 @@ var target=workTarget(a,c);
 if(target.error)return fail(target.error);
 var parent=head,targetExists=target.name===c.branch;
 if(target.name!==c.branch){
-var rt=await api('GET','/git/ref/heads/'+encPath(target.name));
+var rt=await commitApi('GET','/git/ref/heads/'+encPath(target.name));
 if(rt.ok){parent=(await rt.json()).object.sha;targetExists=true;}
 else{
 var targetErr=await errText(rt);
@@ -570,13 +572,13 @@ if(!/404|Not Found/i.test(targetErr))return fail('ตรวจ branch '+target.n
 targetExists=false;
 }
 }
-r=await api('GET','/git/commits/'+parent);
+r=await commitApi('GET','/git/commits/'+parent);
 if(!r.ok)return fail(await errText(r));
 var base=(await r.json()).tree.sha,items=[],err=null;
 if(targetExists&&target.name!==c.branch){
 var conflicts=[];
 await mapLimit(ps,4,async function(p){
-var checkRes=await api('GET','/contents/'+encPath(p)+'?ref='+encodeURIComponent(target.name));
+var checkRes=await commitApi('GET','/contents/'+encPath(p)+'?ref='+encodeURIComponent(target.name));
 var remoteSha=null;
 if(checkRes.ok){var remoteFile=await checkRes.json();remoteSha=remoteFile&&remoteFile.sha||null;}
 else{
@@ -592,33 +594,33 @@ if(!commitStateValid())return fail('Staged Changes หรือ Repository เ�
 await mapLimit(ps,4,async function(p){
 var s=snapshot[p],mode=t.map[p]?t.map[p].mode:'100644';
 if(s.del){items.push({path:p,mode:mode,type:'blob',sha:null});return;}
-var rb=await api('POST','/git/blobs',{content:s.crlf?s.text.replace(/\n/g,'\r\n'):s.text,encoding:'utf-8'});
+var rb=await commitApi('POST','/git/blobs',{content:s.crlf?s.text.replace(/\n/g,'\r\n'):s.text,encoding:'utf-8'});
 if(!rb.ok){err=await errText(rb);return;}
 items.push({path:p,mode:mode,type:'blob',sha:(await rb.json()).sha});
 });
 if(err)return fail('สร้าง blob ไม่สำเร็จ: '+err);
 if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนระหว่างสร้าง Blob — ยกเลิกก่อนสร้าง commit');
-r=await api('POST','/git/trees',{base_tree:base,tree:items});
+r=await commitApi('POST','/git/trees',{base_tree:base,tree:items});
 if(!r.ok)return fail('สร้าง tree ไม่สำเร็จ: '+await errText(r));
 if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนระหว่างสร้าง Tree — ยกเลิกก่อนสร้าง commit');
 var tree=(await r.json()).sha;
-r=await api('POST','/git/commits',{message:msg,tree:tree,parents:[parent]});
+r=await commitApi('POST','/git/commits',{message:msg,tree:tree,parents:[parent]});
 if(!r.ok)return fail('สร้าง commit ไม่สำเร็จ: '+await errText(r));
 var cm=await r.json();
 if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนหลังสร้าง Commit — ยังไม่อัปเดต branch');
 if(targetExists){
-var latestRef=await api('GET','/git/ref/heads/'+encPath(target.name));
+var latestRef=await commitApi('GET','/git/ref/heads/'+encPath(target.name));
 if(!latestRef.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจ branch ก่อนอัปเดตไม่สำเร็จ: '+await errText(latestRef)+' — Commit ยังไม่ถูกเชื่อมกับ branch');
 if((await latestRef.json()).object.sha!==parent)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ Branch '+target.name+' เปลี่ยนระหว่าง commit — ไม่อัปเดต branch เพื่อป้องกันเขียนทับ');
 }
 var refWriteError=null;
 try{
-if(targetExists)r=await api('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:false});
-else r=await api('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:cm.sha});
+if(targetExists)r=await commitApi('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:false});
+else r=await commitApi('POST','/git/refs',{ref:'refs/heads/'+target.name,sha:cm.sha});
 if(!r.ok)refWriteError=await errText(r);
 }catch(writeErr){refWriteError=writeErr.message||String(writeErr);}
 var verifyRef;
-try{verifyRef=await api('GET','/git/ref/heads/'+encPath(target.name));}
+try{verifyRef=await commitApi('GET','/git/ref/heads/'+encPath(target.name));}
 catch(verifyErr){return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจสอบผลการเชื่อม branch '+target.name+' ไม่ได้: '+(verifyErr.message||verifyErr)+' — คง Staging ไว้ ห้าม commit ซ้ำจนกว่าจะตรวจ branch');}
 if(!verifyRef.ok)return fail('สร้าง Commit '+cm.sha+' แล้ว แต่ตรวจสอบผลการเชื่อม branch '+target.name+' ไม่สำเร็จ: '+await errText(verifyRef)+' — คง Staging ไว้และตรวจ branch ก่อนทำซ้ำ');
 var observedHead=(await verifyRef.json()).object.sha;
