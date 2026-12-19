@@ -176,11 +176,12 @@ class NativeBridge(
         }
         val send: (JSONObject) -> Unit = { o ->
             o.put("id", id)
-            if (o.optBoolean("done") || o.has("error")) {
-                requestRegistry.release(id, requestOwner)
-            }
+            val terminal = o.optBoolean("done") || o.has("error")
             val s = o.toString()
-            ui.post { try { replyProxy.postMessage(s) } catch (_: Exception) {} }
+            ui.post {
+                try { replyProxy.postMessage(s) } catch (_: Exception) {}
+                finally { if (terminal) requestRegistry.release(id, requestOwner) }
+            }
         }
         try {
             dispatch(m.optString("op"), m, id, send)
