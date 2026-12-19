@@ -1012,3 +1012,31 @@ This does not show that the current ZIP or any existing project script is malici
 This checkpoint records a concrete workflow security finding and a mitigation plan. It does not assert compromise, and it does not change the existing workflow or disable ZIP import. The workflow is security-sensitive and its files are intentionally maintained through the repository's manual workflow-update process; changing that boundary should be reviewed and tested as a dedicated hardening change rather than mixed into the Multi-Brain runtime patch.
 
 No production code, workflow, secret, signing key, or native binary was changed during this audit.
+
+
+## 26. PR base advanced and the streaming protocol file has an add/add conflict
+
+**Audit date:** 2026-12-20
+
+A fresh compare of PR #189 against the current `main` branch found one new base commit after the PR's recorded base:
+
+- PR recorded base: `4bf3191e139eea54297c6fe15ad3f22f92826860`.
+- Current `main`: `158e6282b0d870e3f07aeea4d73f744ae31a70c4`, one commit ahead of that base.
+- The new main commit, `158e6282b0d870e3f07aeea4d73f744ae31a70c4`, adds `docs/MULTI_BRAIN_STREAMING_PROTOCOL.md`.
+- The PR branch independently added the same path with an expanded protocol and implementation notes.
+- The two branch versions are not identical. The main version contains eight cancellation-hazard statements/bullets not found verbatim in the PR version; the PR version contains additional sections and detail.
+- GitHub reports the PR as `mergeable=false` and `mergeable_state=dirty`. The compare endpoint reports the branch as 145 commits ahead and one commit behind.
+
+The independently added same-path document is the evident conflict source. This is a documentation-only base advance; the new main commit does not change production code.
+
+### Resolution requirement
+
+Before the PR can be considered mergeable, reconcile the two protocol documents without losing either:
+1. Preserve the current PR's expanded stream protocol and implementation/cancellation notes.
+2. Ensure the main commit's explicit cancellation hazard and required test cases remain represented.
+3. Bring the branch up to date with the current main history using a real merge/rebase operation, then verify GitHub reports a clean merge state.
+4. Re-run required checks on the resulting exact head; do not infer CI success from the conflict resolution.
+
+The available GitHub connector actions in this session expose file updates and ref updates, but not a safe merge/rebase operation for this branch. I did not force-move the branch, overwrite either document, or merge PR #189. The conflict is recorded for a deliberate history-preserving resolution.
+
+No production behavior or workflow was changed in this checkpoint.
