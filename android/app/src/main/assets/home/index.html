@@ -1706,7 +1706,7 @@
       this.style.height = Math.min(96, this.scrollHeight) + 'px';
     });
     homeChatInputEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendHomeChat(); }
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendHomeChat(); }
     });
     refreshHomeLlmStatus();
   }
