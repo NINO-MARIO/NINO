@@ -9,6 +9,22 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== Terminal Agent อ่าน Repository ผ่าน GitHub');
   const h = await H.start();
   const P = h.page;
+  const originalWaitForFunction = P.waitForFunction.bind(P);
+  P.waitForFunction = async function (fn, ...args) {
+    try { return await originalWaitForFunction(fn, ...args); }
+    catch (e) {
+      let pageState = null;
+      try { pageState = await P.evaluate(() => ({
+        output: document.querySelector('#nino-console .nc-out') && document.querySelector('#nino-console .nc-out').textContent,
+        calls: (window.__agentCalls || []).map(c => JSON.stringify(c.contents)),
+        replyIndex: window.__agentReplyIndex,
+        configured: !!(window.ninoGH && window.ninoGH.configured()),
+        tools: window.ninoGH && window.ninoGH.tools
+      })); } catch (captureError) { pageState = { captureError: String(captureError) }; }
+      console.log('  DIAGNOSTIC waitForFunction timeout: ' + JSON.stringify({ expression: String(fn), pageState, apiRequests, pageErrors: h.errors, consoleErrors: h.logs }));
+      throw e;
+    }
+  };
   const apiRequests = [];
   let transientCommitFailures = 1, persistentCommitFailures = 0;
   let activeCommitSha = 'commit-test-1', activeTreeSha = 'tree-test-1';
