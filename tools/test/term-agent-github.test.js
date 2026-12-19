@@ -87,7 +87,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'const broken = ;\n' });
     }
     if (u.pathname.endsWith('/git/blobs/blob-module-1')) {
-      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "import { value } from './value.js';\\nexport const result = value;\\n" });
+      return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: "import { value } from './value.js';\nexport const result = value;\n" });
     }
     if (u.pathname.endsWith('/git/blobs/blob-long-1')) {
       return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: longLine });
