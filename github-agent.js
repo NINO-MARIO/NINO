@@ -678,19 +678,24 @@ put(p,txt,cur,e0?e0.sha:null,crlfOf(p));
 return good('OK คืน '+p+' จาก '+ref.slice(0,7)+' rev='+rev(p)+' (stage แล้ว)');
 };
 T.gh_multi_read=async function(a){
-var secs=a.sections||[],scope=stageStorageKey();
-if(!secs.length)return fail('sections required: [{path,startLine?,endLine?}] max 5');
+var secs=a.sections||[],scope=stageStorageKey(),configStamp=JSON.stringify(cfg()),rootTree=null,rootKey='';
+if(!Array.isArray(secs)||!secs.length)return fail('sections required: [{path,startLine?,endLine?}] max 5');
 if(secs.length>5)return fail('max 5 sections');
-var out=[];
+var out=[],totalChars=0;
 for(var i=0;i<secs.length;i++){
-var s=secs[i],p=norm(s.path),t=await getText(p);
-if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้เพื่อป้องกันข้อมูลปะปน');
+var sec=secs[i]||{},p=norm(sec.path),t=await getText(p);
+if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp)return fail('GitHub Config/Repository/Branch เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้');
+if(i===0){rootTree=S.tree;rootKey=S.treeKey;}
+else if(S.tree!==rootTree||S.treeKey!==rootKey)return fail('Git tree เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้');
 if(t===null){out.push('['+p+'] NOT FOUND');continue;}
-var ls=t.split('\n'),tot=ls.length;
-var st=Math.max(1,+(s.startLine||1));
-var en=Math.min(tot,+(s.endLine||tot));
-out.push('['+p+'] L'+st+'-'+en+'/'+tot+':\n'+ls.slice(st-1,en).map(function(l,j){return(st+j)+': '+l;}).join('\n'));
+var ls=t.split('\n'),tot=ls.length,st=Math.max(1,Math.floor(+sec.startLine||1)),en=sec.endLine==null?tot:Math.min(tot,Math.floor(+sec.endLine));
+if(st>tot||en<st)return fail('ช่วงบรรทัดไม่ถูกต้องสำหรับ '+p+' (ไฟล์มี '+tot+' บรรทัด)');
+var body=ls.slice(st-1,en).map(function(l,j){return(st+j)+': '+l;}).join('\n');
+totalChars+=body.length;
+if(totalChars>LIM.result)return fail('multi_read เกิน OUTPUT_LIMIT — แบ่ง sections หรือช่วงบรรทัดให้แคบลง');
+out.push('['+p+'] L'+st+'-'+en+'/'+tot+':\n'+body);
 }
+if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp||S.tree!==rootTree||S.treeKey!==rootKey)return fail('GitHub Config หรือ Tree เปลี่ยนก่อนส่งผลหลายไฟล์ — กรุณาอ่านใหม่');
 return good('multi_read '+secs.length+'/5:\n'+out.join('\n---\n'));
 };
 T.gh_read_func=async function(a){
@@ -698,22 +703,20 @@ var p=norm(a.path),fn=String(a.name||'').trim();
 if(!fn)return fail('name required');
 var txt=await getText(p);
 if(txt===null)return fail('ไม่พบไฟล์ '+p);
-var L=txt.split('\n'),s=-1,e=-1;
-for(var i=0;i<L.length;i++){
-var l=L[i];
-if(l.indexOf(fn)!==-1&&/function|T\.|const |var |let /.test(l)){s=i;break;}
+var configStamp=JSON.stringify(cfg()),tree=S.tree,treeKey=S.treeKey;
+var re=declRe(''),m,found=null;
+while((m=re.exec(txt))){
+var name=m[2]||m[3]||m[4];
+if(name!==fn)continue;
+var st=m.index+m[0].length-m[1].length,k=st+m[1].length,d=declEnd(txt,k,declKind(m[1]));
+if(d){found={start:st,end:d.end};break;}
 }
-if(s===-1)return fail('ไม่พบ '+fn+' ใน '+p);
-var d=0,o=false;
-for(var i=s;i<L.length;i++){
-for(var c=0;c<L[i].length;c++){
-if(L[i][c]==='{'){d++;o=true;}
-if(L[i][c]==='}'){d--;}
-}
-if(o&&d===0){e=i;break;}
-}
-if(e===-1)e=Math.min(s+50,L.length-1);
-return good('['+p+'] '+fn+' L'+(s+1)+'-'+(e+1)+'/'+L.length+':\n'+L.slice(s,e+1).map(function(l,j){return(s+1+j)+': '+l;}).join('\n'));
+if(JSON.stringify(cfg())!==configStamp||S.tree!==tree||S.treeKey!==treeKey)return fail('GitHub Config หรือ Tree เปลี่ยนระหว่างค้นหา function — กรุณาลองใหม่');
+if(!found)return fail('ไม่พบ declaration ของ '+fn+' ใน '+p+' (รองรับ function/class/const/let/var ที่ประกาศชื่อชัดเจน)');
+var L=txt.split('\n'),startLine=lineAt(txt,found.start),endLine=lineAt(txt,Math.max(found.start,found.end-1));
+var body=txt.slice(found.start,found.end),lines=body.split('\n');
+if(body.length>LIM.result)return fail('function '+fn+' มีขนาดเกิน OUTPUT_LIMIT — ใช้ gh_read พร้อม startLine/endLine เพื่ออ่านเป็นช่วง');
+return good('['+p+'] '+fn+' L'+startLine+'-'+endLine+'/'+L.length+':\n'+lines.map(function(l,j){return(startLine+j)+': '+l;}).join('\n'));
 };
 async function run(name,a){
 try{
