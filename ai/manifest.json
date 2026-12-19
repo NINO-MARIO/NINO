@@ -16,8 +16,8 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 178971,
-   "sha": "d7e471abb2bae4bb"
+   "bytes": 180081,
+   "sha": "ef910be59a818889"
   },
   {
    "path": "NOW.md",
@@ -151,8 +151,8 @@
   },
   {
    "path": "github-agent.js",
-   "bytes": 80742,
-   "sha": "0d4f957d8df47917"
+   "bytes": 82152,
+   "sha": "470d341d21e405ed"
   },
   {
    "path": "house/CAPABILITIES.md",
@@ -162,7 +162,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 45650,
-   "sha": "6b5071f35ef67697"
+   "sha": "b298b8374fb2db4d"
   },
   {
    "path": "house/DEVICE-CHECK.md",
