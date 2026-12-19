@@ -126,7 +126,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.evaluate(() => {
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ตรวจ Repository ต่อ\\nGH: gh_tree {"depth":1}\\nRUN: echo SHOULD_NOT_RUN',
+      'ตรวจ Repository ต่อ\nGH: gh_tree {"depth":1}\nRUN: echo SHOULD_NOT_RUN',
       'ได้รับผล GitHub แล้ว จะไม่รันคำสั่ง Shell ที่ปะปนมา'
     ];
   });
@@ -248,7 +248,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ลองอ่าน Repository อีกครั้ง\\nGH: gh_tree {"depth":1}',
+      'ลองอ่าน Repository อีกครั้ง\nGH: gh_tree {"depth":1}',
       'GitHub ยังไม่พร้อม จึงยังตรวจ Repository ไม่สำเร็จ'
     ];
   });
