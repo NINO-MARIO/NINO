@@ -117,3 +117,37 @@ The Web Unit/Model Room may inspect stream state and timings; it must not be des
 - Do not present provisional character-model drafts as verified final answers.
 - Do not simulate streaming by splitting an already-complete answer and call it token streaming.
 - Do not rewrite the existing MiM knowledge store or change its privacy boundary as part of this work.
+
+
+## 10. Newly verified native streaming path (main branch audit)
+
+The Android repository already contains a genuine incremental native-generation path for the on-device LLM:
+
+- `NinoLlm.chat(..., onChunk)` documents that `onChunk` receives text as it is produced.
+- `NativeLlama.Sink` forwards byte callbacks into `Utf8Stream`, which preserves incomplete UTF-8 byte sequences across native callbacks before emitting text.
+- `NativeBridge.kt` handles `llm.chat` and sends each emitted text piece as a bridge message containing `chunk`; the final operation result is sent separately with `done=true`.
+- `js/native-bridge.js` keeps a pending callback per request ID and invokes the supplied event callback for each bridge message until completion.
+- The native bridge checks main-frame origin against the app's trusted WebView origin before dispatching requests.
+
+**Important limitation:** `js/local-llm.js` currently appends each native `chunk` to a local `text` accumulator and returns the completed string after the native operation finishes. It does not currently expose those chunks to its caller as a final-answer stream. Thus native generation is incremental, and the bridge transports incremental chunks, but the existing higher-level JS chat integration may still consume the result as one completed string. The MiM `ChatNode` path is a separate subsystem and has not yet been shown to call this native stream path.
+
+### Integration opportunity and safety conditions
+
+The lowest-risk next step is not to rewrite the native generator. Preserve the working native byte/UTF-8 stream and bridge transport, then add an opt-in higher-level callback/event path at the JS local-LLM boundary. Before connecting it to MiM or the Bubble:
+
+1. Trace all callers of the local-LLM API and preserve the existing Promise-returning API for compatibility.
+2. Add a separate optional `onChunk` callback or async-iterator interface; never make callers depend on global mutable "latest stream" state.
+3. Carry the bridge request ID into the UI-level request lifecycle and add a separate monotonically increasing event sequence.
+4. Ensure the UI receives chunks only for its active request, and ensure completion/error/cancellation closes the stream exactly once.
+5. Do not duplicate streamed text when the existing completed answer arrives; define whether the final result is metadata-only or is used as a final integrity check.
+6. Keep Thai grapheme buffering in the renderer. Native UTF-8 decoding protects byte boundaries, but it does not guarantee that a chunk ends at a Thai grapheme boundary.
+7. Test that cancellation reaches `NativeLlama.cancel(handle)`, and verify how concurrent LLM operations are serialized. The current `NinoLlm.chat` synchronizes on a model lock; the bridge's global `stopGeneration()` behavior should be covered by concurrency tests.
+8. Treat this as the local LLM streaming path only. It does not prove that MiM's deterministic/knowledge-based ChatNode can stream a final answer from its own generator.
+
+### Verified source locations
+
+- `android/app/src/main/java/app/nino/NinoLlm.kt`: `chat`, `NativeLlama.Sink`, `Utf8Stream`, `stopGeneration`.
+- `android/app/src/main/java/app/nino/NativeBridge.kt`: `llm.chat` dispatch and request-ID-correlated bridge messages.
+- `js/native-bridge.js`: pending request callback transport and `ninoNative.call`.
+- `js/local-llm.js`: native `llm.chat` call currently accumulates chunks into `text` and returns after completion.
+- `mim/engine/50-chat.js`: MiM ChatNode workflow emits `think.*` milestones and a completed `chat.out`; no direct connection to `ninoNative.call('llm.chat')` was established in this audit.
