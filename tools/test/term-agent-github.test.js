@@ -152,9 +152,11 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), null, { timeout: 10000 });
   const networkFailure = await P.evaluate(() => ({
     output: document.querySelector('#nino-console .nc-out').textContent,
-    cards: document.querySelectorAll('#nino-console .nc-agent').length
+    cards: document.querySelectorAll('#nino-console .nc-agent').length,
+    calls: window.__agentCalls.map(c => JSON.stringify(c.contents))
   }));
   ok(networkFailure.output.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'persistent GitHub network failure is reported after the retry');
+  ok(networkFailure.calls.length >= 1 && networkFailure.calls[networkFailure.calls.length - 1].includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'Gemini receives the GitHub network error before giving its final response');
   ok(networkFailure.cards === 0, 'persistent GitHub network failure does not fall back to Shell RUN');
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
