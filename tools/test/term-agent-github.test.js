@@ -210,7 +210,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(!grepUnsafeWildcard.ok && /wildcard/.test(grepUnsafeWildcard.error), 'gh_grep rejects repeated wildcard patterns');
   const grepLongPattern = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'a'.repeat(129) }));
   ok(!grepLongPattern.ok && /128/.test(grepLongPattern.error), 'gh_grep rejects patterns longer than 128 characters');
-  const grepSafeRegex = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'needle\\\\d?', max: 5 }));
+  const grepSafeRegex = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'needle\\d?', max: 5 }));
   ok(grepSafeRegex.ok && grepSafeRegex.result.includes('hits='), 'gh_grep still accepts a bounded flat regex');
 
   // GH + RUN ในคำตอบเดียวกันต้องแยกสิทธิ์: อ่านได้ แต่ห้ามสร้างการ์ด RUN
