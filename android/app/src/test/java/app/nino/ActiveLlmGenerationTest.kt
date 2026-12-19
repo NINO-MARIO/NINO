@@ -126,4 +126,27 @@ class ActiveLlmGenerationTest {
             assertFalse(gate.isActive("chat-A"))
         }
     }
+    @Test
+    fun failedNativeStopCanBeRetried() {
+        val gate = ActiveLlmGeneration()
+        val active = AtomicBoolean(false)
+        var stopCalls = 0
+
+        assertTrue(gate.begin("chat-A", active))
+        try {
+            gate.cancel("chat-A", active) {
+                stopCalls++
+                throw IllegalStateException("native stop failed")
+            }
+        } catch (_: IllegalStateException) {
+            // The request remains cancelled, but the native stop may be retried.
+        }
+
+        assertTrue(active.get())
+        assertTrue(gate.cancel("chat-A", active) { stopCalls++ })
+        assertFalse(gate.cancel("chat-A", active) { stopCalls++ })
+        assertEquals(2, stopCalls)
+        gate.finish("chat-A")
+    }
+
 }
