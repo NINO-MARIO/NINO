@@ -811,3 +811,6 @@
 - Code review เพิ่มเติม: พบว่า `gh_grep` เดิมอ่านไฟล์พร้อมกัน 6 งาน แต่ `getText()` เรียก `loadTree()` ซึ่งเพิ่ม `treeEpoch` ทุกครั้ง ทำให้คำขอขนานยกเลิกกันเองและสร้าง `READ_FAILED` เทียมได้; เปลี่ยนการสแกนเป็นลำดับเพื่อรักษา snapshot/epoch และเพิ่ม Browser regression test ให้ค้น `needle` ข้าม README กับ `src/app.js` พร้อมตรวจว่าไม่มี `READ_FAILED`. ยังต้องรัน Browser Runtime/verify-all บนสภาพแวดล้อมจริงก่อน merge.
 
 - Code review รอบต่อมา: ตรวจพบว่า fixture ใหม่ของ `gh_grep` ใช้ `\\n` จนกลายเป็น backslash+n แทน newline จริง และเปลี่ยน Blob SHA โดยไม่เปลี่ยน Branch HEAD ทำให้ test ไม่ได้จำลอง snapshot ใหม่; แก้ escape ให้ถูกต้องและเพิ่ม commit/tree ใหม่ใน fixture ก่อนเริ่ม grep. ยังไม่ได้รัน Browser Runtime จึงยังไม่ยืนยันผล assertions.
+
+
+- Code review รอบล่าสุด: พบช่องว่างใน Terminal Agent ที่ system prompt ห้ามใช้ Shell แทน Repository แต่ runtime ยังยอมรับ `RUN:` อย่างเดียวได้เมื่อ Gemini ไม่ส่ง `GH:`; เพิ่มการจำแนกคำขอ Repository และบล็อก RUN-only fallback พร้อมส่ง feedback ให้ Gemini ใช้ GH read-only หรือแจ้งข้อจำกัด และเพิ่ม regression scenario ที่ไม่มี GitHub config/ตอบ RUN-only. เพิ่ม assertions 3 รายการ (รวม 36); ยังไม่ได้รัน Browser Runtime/verify-all จึงยังไม่ยืนยันผลทดสอบจริง.
