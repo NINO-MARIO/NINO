@@ -92,7 +92,7 @@ for (const w of words) {
       continue;
     }
     const candidates = [...lex.freq]
-      .filter(([candidate]) => within(typo, candidate))
+      .filter(([candidate]) => Array.from(candidate).length >= N.SPELL_MIN_LEN && within(typo, candidate))
       .sort((x, y) => y[1] - x[1]);
     if (candidates.length > 1 && candidates[0][1] === candidates[1][1]) {
       ambiguousSkipped++;
