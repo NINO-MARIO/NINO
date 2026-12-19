@@ -41,7 +41,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentCalls = [];
     window.__agentReplyIndex = 0;
-    const replies = [
+    window.__agentReplies = [
       'กำลังสำรวจ Repository\nGH: gh_tree {"depth":2}',
       'กำลังอ่าน README\nGH: gh_read {"path":"README.md","startLine":1,"endLine":3}',
       'อ่าน README สำเร็จ: Repository read works.\nGH: gh_read {"path":"long.txt","startLine":1}',
@@ -50,7 +50,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     ];
     window.geminiGenerate = async o => {
       window.__agentCalls.push(o);
-      return replies[window.__agentReplyIndex++] || 'จบการตรวจ';
+      return window.__agentReplies[window.__agentReplyIndex++] || 'จบการตรวจ';
     };
   });
   await P.evaluate(() => ninoConsole.open('terminal'));
@@ -79,6 +79,49 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(apiRequests.length >= 4 && apiRequests.every(r => r.method === 'GET'), 'GitHub repository inspection uses GET requests only');
   ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-long-1')), 'long-line file is fetched from the GitHub blob API');
   ok(state.commandCards === 0, 'Repository inspection does not create Shell RUN command cards');
+  // GH + RUN ในคำตอบเดียวกันต้องแยกสิทธิ์: อ่านได้ แต่ห้ามสร้างการ์ด RUN
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ตรวจ Repository ต่อ\nGH: gh_tree {"depth":1}\nRUN: echo SHOULD_NOT_RUN',
+      'ได้รับผล GitHub แล้ว จะไม่รันคำสั่ง Shell ที่ปะปนมา'
+    ];
+  });
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ทดสอบการแยก GH กับ RUN';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(() => window.__agentCalls.length >= 7, null, { timeout: 10000 });
+  const mixed = await P.evaluate(() => ({
+    last: JSON.stringify(window.__agentCalls[6] && window.__agentCalls[6].contents),
+    cards: document.querySelectorAll('#nino-console .nc-agent').length
+  }));
+  ok(mixed.last && mixed.last.includes('แยกการอ่าน Repository ออกจากคำสั่ง Shell'), 'mixed GH/RUN response returns the isolation warning to Gemini');
+  ok(!mixed.last || !mixed.last.includes('SHOULD_NOT_RUN'), 'mixed GH/RUN command is not passed as a Shell execution request');
+  ok(mixed.cards === 0, 'mixed GH/RUN response creates no Shell RUN command card');
+
+  // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
+  const requestCountBefore = apiRequests.length;
+  await P.evaluate(() => {
+    localStorage.removeItem('nino-gh-config');
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = ['GH: gh_tree {"depth":1}\nRUN: echo SHOULD_NOT_RUN_WITHOUT_GITHUB'];
+  });
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ตรวจ Repository เมื่อไม่มี GitHub config';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(() => document.querySelector('#nino-console .nc-out').textContent.includes('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'), null, { timeout: 10000 });
+  const noConfig = await P.evaluate(() => ({
+    cards: document.querySelectorAll('#nino-console .nc-agent').length,
+    output: document.querySelector('#nino-console .nc-out').textContent
+  }));
+  ok(noConfig.cards === 0, 'missing GitHub config does not fall back to Shell RUN');
+  ok(noConfig.output.includes('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'), 'missing GitHub config is reported clearly');
+  ok(apiRequests.length === requestCountBefore, 'missing GitHub config sends no GitHub API requests');
+
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
   console.log('  ' + pass + ' passed, ' + fail + ' failed');
