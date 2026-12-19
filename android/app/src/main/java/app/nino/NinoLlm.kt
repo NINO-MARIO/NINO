@@ -276,13 +276,13 @@ class NinoLlm(private val ctx: Context) {
         synchronized(lock) {
             if (cancel.get()) throw LlmError("CANCELLED")
             if (!loaded || handle == 0L || loadedId != model) throw LlmError("NOT_LOADED")
-            if (!generationOwner.begin(requestId, cancel)) throw LlmError("CANCELLED")
             val n = messages.length()
             val roles = Array(n) { messages.getJSONObject(it).optString("role", "user").toByteArray(UTF8) }
             val contents = Array(n) { messages.getJSONObject(it).optString("content", "").toByteArray(UTF8) }
             val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
             val stream = Utf8Stream(onChunk)
             val sink = NativeLlama.Sink { b -> if (!cancel.get()) stream.push(b) }
+            if (!generationOwner.begin(requestId, cancel)) throw LlmError("CANCELLED")
             generating = true
             val stats = try {
                 NativeLlama.generate(
