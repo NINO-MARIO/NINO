@@ -435,3 +435,42 @@ No global registry or runtime adapter implementation has been added yet. The nex
 - The new loader test has been added to CI but awaits the exact latest PR-head result.
 - No Android APK build, WebView runtime test, emulator run, or physical-device benchmark is claimed by this checkpoint.
 - PR #189 remains open and unmerged pending exact-head CI and review.
+
+## Checkpoint 11 — first Brain Registry implementation
+
+**Date:** 2026-12-19  
+**Scope:** Add the smallest registry core without changing legacy specialist behavior.
+
+### Runtime changes
+
+- Added `mim/engine/02-brain-registry.js`, loaded after `00-core.js` and before text/specialist modules on `chat.html`.
+- Registry descriptor requires a valid ID, version, kind, capability list, privacy classification, availability function, and run function.
+- Duplicate IDs and malformed descriptors are rejected.
+- Public `get()` and `list()` expose metadata only; implementation functions remain private inside the registry.
+- `invoke()` validates request envelopes and capability membership, checks availability, applies a 30-second default deadline (maximum 120 seconds), supports cooperative cancellation, and returns structured status/result/error envelopes.
+- Online-capable descriptors are blocked unless the request explicitly declares `user-opted-online` and carries a consent record scoped to that exact brain ID with a timestamp.
+- Registry event callbacks carry requestId, brainId, and monotonically increasing sequence numbers. UI callback exceptions do not break the brain result.
+- The registry does not expose the MiM KnowledgeStore and does not replace `NINO.Graph`.
+
+### Compatibility boundary
+
+No existing specialist module is auto-registered yet. `NINO.Brain` remains the legacy Brain Policy API. The new `NINO.BrainRegistry` is a separate catalog/invocation boundary. This intentionally avoids changing Thinker, ChatNode, or stored personal knowledge until each adapter has dedicated parity tests.
+
+### Tests added
+
+- `mim/tests/brain-registry-test.js`: registration validation, duplicate rejection, metadata-only public views, capability filtering, explicit online consent, unavailable state, success envelopes, ordered events, cancellation, timeout, thrown errors, malformed outputs, and listener-failure isolation.
+- `mim/tests/loader-order-test.js`: now also verifies the registry is loaded immediately after core and before specialist modules.
+- House workflow runs both new tests offline.
+
+### Personal-data and online boundary observed
+
+- MiM knowledge storage uses existing keys `nino_local_ai_kb_v1`, `nino_local_ai_set_v1`, and `nino_local_ai_mind_v1`.
+- Brain Policy, Spiking, and FeedbackLog use separate keys: `nino_mim_brain_v1`, `nino_mim_spiking_v1`, and `nino_mim_feedback_v1).
+- Nadia's opt-in state is stored separately at `nino_mim_nadia_v1`. Enabling it requires a confirmation dialog that explicitly warns the question and related knowledge will be sent to the app-configured API. Nadia attaches up to six nearby knowledge entries (bounded to 3,000 characters) only on that enabled path. API output is marked unconfirmed until the user explicitly saves it.
+- If the online path is unavailable, the caller returns to offline MiM; the new registry has no provider fallback.
+
+### Verification status
+
+- The prior exact-head run `50495797594` passed both House and Browser jobs, including Loader Test, specialist tests, Static Gate, Web Unit Tests, MiM Feedback UI, provider/vault tests, and Terminal Agent browser tests.
+- The Brain Registry runtime/test additions in this checkpoint are newer than that green run and therefore await a fresh exact-head CI result.
+- No Android APK build, Android WebView runtime test, emulator run, or physical-device benchmark is claimed.
