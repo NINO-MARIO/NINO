@@ -809,3 +809,5 @@
 - สถานะขณะบันทึก: PR #168 เปิดอยู่และยังไม่ merge; ต้องรันชุดตรวจตาม HANDOFF ก่อนปิดงานและสร้าง artifacts/zip จาก checkout จริง
 
 - Code review เพิ่มเติม: พบว่า `gh_grep` เดิมอ่านไฟล์พร้อมกัน 6 งาน แต่ `getText()` เรียก `loadTree()` ซึ่งเพิ่ม `treeEpoch` ทุกครั้ง ทำให้คำขอขนานยกเลิกกันเองและสร้าง `READ_FAILED` เทียมได้; เปลี่ยนการสแกนเป็นลำดับเพื่อรักษา snapshot/epoch และเพิ่ม Browser regression test ให้ค้น `needle` ข้าม README กับ `src/app.js` พร้อมตรวจว่าไม่มี `READ_FAILED`. ยังต้องรัน Browser Runtime/verify-all บนสภาพแวดล้อมจริงก่อน merge.
+
+- Code review รอบต่อมา: ตรวจพบว่า fixture ใหม่ของ `gh_grep` ใช้ `\\n` จนกลายเป็น backslash+n แทน newline จริง และเปลี่ยน Blob SHA โดยไม่เปลี่ยน Branch HEAD ทำให้ test ไม่ได้จำลอง snapshot ใหม่; แก้ escape ให้ถูกต้องและเพิ่ม commit/tree ใหม่ใน fixture ก่อนเริ่ม grep. ยังไม่ได้รัน Browser Runtime จึงยังไม่ยืนยันผล assertions.
