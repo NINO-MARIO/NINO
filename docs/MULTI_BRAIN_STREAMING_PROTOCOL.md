@@ -267,3 +267,21 @@ Add a separate bridge-level regression proving that cancelling an HTTP request d
 ### Implementation boundary
 
 Do not change JS streaming callbacks, Bubble rendering, the local-llm.js validation path, or MiM routing in the same patch. First land the cancellation gate and regression tests on this PR branch. Then verify the Android unit-test task and the existing repository CI on the exact resulting PR head. Only after those pass should the opt-in provisional-stream API be implemented as a separate change.
+
+## 14. First implementation landed on the working PR branch
+
+The first request-scoped cancellation patch is now present on this branch:
+
+- Added pure Kotlin ActiveLlmGeneration ownership gate with synchronized begin/cancel/finish operations.
+- Added JUnit 4 tests for non-owner cancellation, queued cancellation, active cancellation, repeated cancellation, stale cancellation after ownership changes, and identity-scoped finish.
+- NinoLlm.chat now receives the bridge request ID, checks cancellation before claiming the generation slot, and releases ownership in finally.
+- NativeBridge cancellation now passes the exact target ID and its registered cancellation flag. The previous unconditional global stopGeneration() call was removed.
+- The Android APK workflow now runs :app:testDebugUnitTest before building the APK, so these local unit tests become part of that build path.
+
+### Verification status and remaining checks
+
+This is a first implementation, not yet a verified release. No Android Gradle test or APK build has been run in this editing session, and the new commit has not yet received an associated GitHub Actions run. The next verification must run the Android local unit-test task and compile the APK on the exact PR head.
+
+The existing model lock still serializes inference. The ownership gate prevents a request with a different ID from stopping the active request and prevents stale IDs from stopping a later request. Device-level cancellation latency and the native library's behavior when cancellation races the very start of JNI generation still require emulator/device verification. Do not treat this patch as proof of parallel inference or final-answer streaming.
+
+Do not connect the provisional JS stream to MiM or Bubble until the Android unit tests pass and the cancellation-start race has been measured against the actual native library.
