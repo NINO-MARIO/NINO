@@ -1064,3 +1064,41 @@ The latest CI run before this checkpoint therefore had:
 - Probe-engine report-only job: completed its regression gate successfully; remaining job completion is tracked separately.
 
 This checkpoint does not claim the manifest repair has passed CI yet. A new run on the corrected exact head is required. No release build, signed APK, emulator test, physical-device test, or device benchmark is claimed.
+
+
+## 28. Refined JNI cancellation lock-order analysis and exact-head validation
+
+**Audit date:** 2026-12-20  
+**PR head reviewed:** `b47529d4c8fe64f4791743ba8d2ac709922e530c`
+
+### Exact-head CI evidence
+
+The exact PR head has completed the following checks successfully:
+- NINO Android APK workflow run #235: static checks, web unit tests, MiM/Nadia tests, OTA core JVM tests, Android `:app:testDebugUnitTest`, NDS WASM build, and NDS probe-engine regression gate passed. Production OTA/APK jobs were skipped for the pull request as intended.
+- Flux-Sim workflow run #347: debug simulation APK and Android API 34 x86_64 emulator execution passed. This is emulator evidence only; it is not a physical-device test or signed production APK.
+
+### Correction to the earlier lock-order concern
+
+The earlier checkpoint/comment described a possible deadlock if native `cancel(handle)` waits for `generate()` to finish while the generation thread later calls `generationOwner.finish()` under the same monitor. A closer read of the actual Kotlin call sequence narrows that claim:
+
+1. The generation thread enters `NativeLlama.generate()` while holding the separate `NinoLlm.lock` monitor.
+2. The generation thread calls `generationOwner.finish(requestId)` only after `NativeLlama.generate()` has returned or thrown.
+3. The native sink callback checks the request's `AtomicBoolean` and pushes UTF-8 bytes; it does not acquire the `ActiveLlmGeneration` monitor.
+4. The cancellation thread holds the `ActiveLlmGeneration` monitor while invoking `NativeLlama.cancel(handle)`.
+
+Therefore, the specific sequence “cancel waits for generate; generate returns; finish waits for the gate” does not by itself form a circular wait: native generation can return before the generation thread attempts `finish()`, and no gate acquisition is visible inside the generation/sink path before JNI returns. The prior statement should be treated as a conservative hypothetical, not a demonstrated lock-order deadlock. A deadlock would require an additional native/JNI callback or synchronization dependency not evidenced by the available Kotlin source.
+
+This refinement does **not** prove the native cancellation call is safe. The native implementation remains opaque, so it is still unknown whether cancel returns promptly, waits for generation, is re-entrant, or interacts with callbacks in another way. No runtime failure or deadlock has been observed.
+
+### Remaining concrete unknowns
+
+- **Early-cancel race:** after `generationOwner.begin()` and before `NativeLlama.generate()` has entered its native cancellable section, cancellation can call `NativeLlama.cancel(handle)`. If native generation initialization clears a pending cancel flag, this cancellation could be lost. The packaged library's behavior is unknown.
+- **Completion race:** a cancellation can arrive while native generation is returning. Request ownership prevents stale IDs from cancelling a later request, but the native call's behavior at that boundary is still unknown.
+- **Next-generation reset:** it is unknown whether the native library clears cancellation state before the next generation on the same handle.
+- **JNI blocking/callback contract:** no matching native source or authoritative contract is available to determine whether cancel blocks, waits, or re-enters Java callbacks.
+
+### Next verification gate
+
+Obtain the matching `mysite-adtra-native` source/build archive and inspect its exact `cancel(handle)` implementation, or run controlled tests against the exact packaged arm64 library on a supported device. Cover cancellation immediately before native entry, during active generation, near normal completion, repeated cancellation, cancellation after completion, and a subsequent generation after each case. Record whether cancel returns and whether the next generation completes. Do not change the ownership gate, add arbitrary delays, replace the native binary, or enable final-answer streaming until this evidence exists.
+
+No production code, Kotlin behavior, JavaScript behavior, or native binary was changed for this checkpoint. This is a source-level reasoning refinement and a record of already-completed exact-head CI/emulator results.
