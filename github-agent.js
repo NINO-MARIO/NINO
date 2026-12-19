@@ -41,6 +41,7 @@ break;
 return res;
 }
 function stageStorageKey(c){c=c||cfg();return SKEY+':'+c.owner+'/'+c.repo+'@'+c.branch;}
+function treeScopeKey(c){c=c||cfg();return c.owner+'/'+c.repo+'@'+c.branch;}
 function syncStageScope(){
 var key=stageStorageKey();
 if(S.stageKey===key)return;
@@ -59,7 +60,7 @@ S.stageKey=key;
 function save(){try{if(!S.stageKey||S.stageKey!==stageStorageKey())return;localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){}}
 function restore(){S.stageKey='';syncStageScope();}
 async function loadTree(force){
-var c=cfg(),key=c.owner+'/'+c.repo+'@'+c.branch;
+var c=cfg(),key=treeScopeKey(c);
 if(force||S.treeKey!==key){
 S.tree=null;S.treeAt=0;S.scopes={};S.blobs={};S.treeKey=key;
 }
@@ -120,7 +121,7 @@ if(!e)return null;
 if(BIN.test(p))throw new Error('ไฟล์ไบนารี อ่านไม่ได้: '+p);
 if(e.size>LIM.fileMax)throw new Error('ไฟล์ใหญ่เกิน '+LIM.fileMax+' bytes: '+p+' — ใช้ gh_grep ช่วย');
 var text=await blob(e.sha);
-if(S.tree!==t||S.treeKey!==stageStorageKey(cfg()))throw new Error('Repository/Branch เปลี่ยนระหว่างอ่าน Blob — กรุณาอ่านไฟล์ใหม่');
+if(S.tree!==t||S.treeKey!==treeScopeKey(cfg()))throw new Error('Repository/Branch เปลี่ยนระหว่างอ่าน Blob — กรุณาอ่านไฟล์ใหม่');
 return text.replace(/\r\n/g,'\n');
 }
 function crlfOf(p){var s=S.staged[p];if(s)return !!s.crlf;var e=S.tree&&S.tree.map[p];return !!(e&&S.blobs[e.sha]&&/\r\n/.test(S.blobs[e.sha]));}
