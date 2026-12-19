@@ -248,25 +248,26 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'ลองอ่าน Repository อีกครั้ง\nGH: gh_tree {"depth":1}',
+      'ลองอ่าน Repository อีกครั้ง\\nGH: gh_tree {"depth":1}',
       'GitHub ยังไม่พร้อม จึงยังตรวจ Repository ไม่สำเร็จ'
     ];
   });
+  const networkCallStart = await P.evaluate(() => window.__agentCalls.length);
   await P.evaluate(() => {
     const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
     i.value = 'agent ตรวจ Repository เมื่อ GitHub เชื่อมต่อไม่ได้';
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
-  await P.waitForFunction(() =>
+  await P.waitForFunction(n =>
     document.querySelector('#nino-console .nc-out').textContent.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่') &&
-    window.__agentCalls.length >= 2,
-    null, { timeout: 10000 }
+    window.__agentCalls.length >= n + 2,
+    networkCallStart, { timeout: 10000 }
   );
-  const networkFailure = await P.evaluate(() => ({
+  const networkFailure = await P.evaluate(n => ({
     output: document.querySelector('#nino-console .nc-out').textContent,
     cards: document.querySelectorAll('#nino-console .nc-agent').length,
-    calls: window.__agentCalls.map(c => JSON.stringify(c.contents))
-  }));
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents))
+  }), networkCallStart);
   ok(networkFailure.output.includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'persistent GitHub network failure is reported after the retry');
   ok(networkFailure.calls.length >= 1 && networkFailure.calls[networkFailure.calls.length - 1].includes('เชื่อมต่อ GitHub ไม่สำเร็จหลังลองใหม่'), 'Gemini receives the GitHub network error before giving its final response');
   ok(networkFailure.cards === 0, 'persistent GitHub network failure does not fall back to Shell RUN');
