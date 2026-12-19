@@ -76,6 +76,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation("androidx.webkit:webkit:1.11.0")
     // WindowCompat / WindowInsetsControllerCompat: hide the system bars while the game is open (MainActivity.syncImmersive)
     implementation("androidx.core:core:1.13.1")
