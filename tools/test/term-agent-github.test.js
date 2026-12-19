@@ -558,22 +558,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const syntaxBroken = await P.evaluate(n => JSON.stringify(window.__agentCalls.slice(n).map(c => c.contents)), syntaxBrokenStart);
   ok(syntaxBroken.includes('JavaScript syntax:'), 'gh_diagnose reports script-compatible JavaScript syntax errors');
 
-  await P.evaluate(() => {
-    window.__agentReplyIndex = 0;
-    window.__agentReplies = [
-      'ตรวจไฟล์ ES module ที่ถูกต้อง\nGH: gh_diagnose {"path":"src/module.js"}',
-      'ES module ไม่ถูกตรวจด้วย script parser'
-    ];
-  });
-  const moduleStart = await P.evaluate(() => window.__agentCalls.length);
-  await P.evaluate(() => {
-    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
-    i.value = 'agent ตรวจ ES module';
-    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-  });
-  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, moduleStart, { timeout: 10000 });
-  const moduleResult = await P.evaluate(n => JSON.stringify(window.__agentCalls.slice(n).map(c => c.contents)), moduleStart);
-  ok(moduleResult.includes('module syntax not parsed') && !moduleResult.includes('JavaScript syntax:'), 'gh_diagnose does not misclassify valid ES module syntax');
+  const moduleDiagnostic = await P.evaluate(async () => await window.ninoGH.run('gh_diagnose', { path: 'src/module.js' }));
+  ok(moduleDiagnostic.ok && moduleDiagnostic.result.includes('module syntax not parsed') && !moduleDiagnostic.result.includes('JavaScript syntax:'), 'gh_diagnose does not misclassify valid ES module syntax: ' + JSON.stringify(moduleDiagnostic));
 
   ok(h.errors.length === 0, 'no browser page errors: ' + JSON.stringify(h.errors.slice(0, 3)));
   await h.close();
