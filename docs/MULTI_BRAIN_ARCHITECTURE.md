@@ -90,6 +90,63 @@ Before integrating more brains, define and document one common contract. Exact f
 
 Brains should be independently callable and testable. The orchestrator should depend on the interface, not internal implementation details. A brain must not silently access another brain's private storage or network permissions.
 
+### 4.1 Concrete v1 contract proposal (adapter-first)
+
+The first implementation should add a registry and adapters around existing modules. It must not rewrite stable specialist algorithms just to make their internal code look uniform.
+
+**Brain descriptor**
+```js
+{
+  id: 'keyboard.thai',
+  version: '1.0.0',
+  kind: 'deterministic' | 'ranker' | 'memory' | 'language' | 'validator',
+  capabilities: ['spell.correct', 'text.segment'],
+  privacy: 'local-only',
+  availability(context) => { available: true, reason: null },
+  run(request, emit, cancelToken) => result | Promise<result>
+}
+```
+
+**Request envelope**
+```js
+{
+  requestId: 'unique-per-user-turn',
+  task: 'spell.correct',
+  input: { text: '...' },
+  contextRefs: [],
+  constraints: { deadlineMs: 1500 },
+  policy: { network: 'local-only', personalMemory: 'none' }
+}
+```
+
+**Result envelope**
+```js
+{
+  requestId: 'same-as-request',
+  brainId: 'keyboard.thai',
+  status: 'ok' | 'abstain' | 'unavailable' | 'cancelled' | 'error',
+  value: {},
+  confidence: null,
+  evidence: [],
+  metrics: { durationMs: 0 },
+  errorCode: null
+}
+```
+
+Contract rules:
+- The registry validates non-empty IDs, versions, capability names, and duplicate registrations. Registration must fail closed; an invalid brain is not callable.
+- `run` receives only the request envelope, an optional event emitter, and a cancellation token. It does not receive the entire MiM store or arbitrary browser globals.
+- Personal-memory access is an explicit capability with explicit context references. Generic brains cannot read MiM storage by reaching into global variables.
+- `local-only` is the default. An online-capable adapter must declare that capability and require a user-approved policy for the specific request; the registry must reject it otherwise.
+- A specialist may return `abstain` or `unavailable`; the router must not turn missing evidence into a guessed YES/NO.
+- Existing modules are wrapped by compatibility adapters. Keep their current APIs until adapter tests prove parity.
+- The event emitter carries structured events (progress, token, result, error) with requestId and monotonically increasing sequence numbers. The UI remains a renderer and never becomes a source of model input.
+- The first registry version is a capability catalog and safe invocation boundary, not a promise of parallel execution. Scheduling/concurrency is a separate, measured phase.
+
+### 4.2 Repository evidence changes the integration strategy
+
+The current source audit shows that NINO already has a small graph for the main MiM conversation path, but most specialist algorithms are plain global APIs rather than graph nodes. Therefore the new registry should coexist with the legacy graph and wrap existing APIs; it should not replace `NINO.Graph` or force every module to inherit `NINO.Node`.
+
 ## 5. Web Unit / Model Room
 
 The Web Unit / Model Room is a management, observability, and control surface — **not an extra source of compute**.
@@ -122,9 +179,19 @@ Proposed high-level flow:
 
 The system should support cancellation, timeout, empty results, unavailable brains, malformed outputs, and partial completion without hanging the UI.
 
-## 7. Existing repository evidence already identified (not a complete audit)
+## 7. Existing repository evidence and current source audit
 
-The following findings were observed in the repository during the initial exploration. They must be rechecked against the current branch/head before implementation decisions:
+The initial observations below are historical. The following items were rechecked on the current PR branch on 2026-12-19; source inspection confirms structure and references, not successful execution inside the packaged Android WebView:
+
+- `index.html` is the lobby entry page; it loads the intro/lobby scripts and does not load MiM. The actual chat runtime is `chat.html`.
+- `chat.html` includes 33 JavaScript files under `mim/engine/` as ordered classic scripts, followed by `mim/mim.js`. The current script list also loads MiM data files and inference adapters. `mim/mim.js` is loaded after the engine modules and before `app.js`.
+- `mim/mim.js` creates the legacy graph with exactly four nodes: `RetrievalNode`, `LanguageNode`, `ThinkNode`, and `ChatNode`. The graph is used for the primary conversation path.
+- `00-core.js` provides `Bus`, `Node`, and `Graph`; `Graph.describe()` reports nodes and declared topic inputs/outputs. It does not provide a brain capability registry, versioned module descriptors, privacy policy enforcement, or a common `run(request)` API.
+- Many specialist modules are global APIs rather than graph nodes. Source-confirmed examples include `NINO.Brain`, `NINO.Spiking`, `NINO.Primary`, `NINO.Skills`, `NINO.Speller` / `NINO.typoFix`, `NINO.NextWord`, `NINO.Suggest`, `NINO.BrainStats`, and `NINO.FeedbackLog`. Thinker and ChatNode call some of these directly. This is the reason to use compatibility adapters instead of a graph rewrite.
+- `service-worker.js` reads local script `src` values from both `index.html` and `chat.html` and adds them to its cache list. Individual cache failures are caught and skipped, so source inclusion is not proof every asset was successfully cached on a device.
+- `mim/mim.js` lazy-loads five model-weight files when MiM is opened. They are not part of the initial static engine script list.
+- The new `mim/tests/loader-order-test.js` checks that every `mim/engine/*.js` file is referenced by `chat.html`, local script paths exist, critical dependency order is preserved, and lazy weight files exist. This is a source/packaging regression test, not a real Android WebView execution test.
+
 
 - `mim/engine/61-spiking.js` exists on main (observed blob SHA: `63a9c09af1dfaee86086d16f64c76a6f6006ec34`). Its header describes an LIF-like spiking brain on a graph that learns from reward and punishment. It uses localStorage key `nino_mim_spiking_v1` and exposes `NINO.Spiking` methods including `present`, `feedback`, `thoughtReply`, `tokensOf`, `bind`, `boundTo`, `rerank`, and `state`.
 - `mim/engine/37-thinker.js` exists on main (observed blob SHA: `40090e9312107a9bab809232b6c32ab1f6f259ae`). It calls `NINO.Spiking.rerank(...)` when multiple candidate choices exist, then sorts candidates. This is a confirmed source-level integration point, but runtime loading and behavior still need verification.
