@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T08:56:33.935Z",
+  "generatedAt": "2026-12-19T12:32:00.290Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,53 +9,53 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา ci/speed-phase1 ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา lanes/shared-claims มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
-    "branch": "ci/speed-phase1",
-    "upstream": "origin/main",
-    "ahead": 0,
+    "branch": "lanes/shared-claims",
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "363488d",
-      "fullSha": "363488d87f589cb42fc6affc9e01c39361bf2285",
-      "date": "2026-12-19T08:56:04+00:00",
-      "subject": "fix(github): askUser ปฏิเสธเมื่อไม่มีการยืนยันจริง (fail closed) (#179)"
+      "sha": "cd59336",
+      "fullSha": "cd59336d0139a6f3e4db2d17321466b477f1f959",
+      "date": "2026-12-19T12:31:57+00:00",
+      "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
     },
     "recent": [
       {
-        "sha": "363488d",
-        "date": "2026-12-19T08:56:04+00:00",
-        "subject": "fix(github): askUser ปฏิเสธเมื่อไม่มีการยืนยันจริง (fail closed) (#179)"
+        "sha": "cd59336",
+        "date": "2026-12-19T12:31:57+00:00",
+        "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
       },
       {
-        "sha": "1317249",
-        "date": "2026-12-19T15:36:03+07:00",
-        "subject": "Refresh manifest hashes after provider URL fix"
+        "sha": "4bf3191",
+        "date": "2026-12-19T19:29:30+07:00",
+        "subject": "Reduce raw chat context to the latest 10 messages (#186)"
       },
       {
-        "sha": "d2ab5c3",
-        "date": "2026-12-19T15:35:48+07:00",
-        "subject": "Refresh CODEMAP after provider path normalization fix"
+        "sha": "3fba8f7",
+        "date": "2026-12-19T19:11:27+07:00",
+        "subject": "fix(terminal): redact native restart errors (#185)"
       },
       {
-        "sha": "776ca9b",
-        "date": "2026-12-19T15:35:42+07:00",
-        "subject": "Normalize root paths for approved provider endpoints"
+        "sha": "be47fed",
+        "date": "2026-12-19T18:45:33+07:00",
+        "subject": "fix(terminal): redact credentials in Gemini error notices (#181)"
       },
       {
-        "sha": "999cbb6",
-        "date": "2026-12-19T15:34:21+07:00",
-        "subject": "Refresh AI manifest hashes for all updated app sources"
+        "sha": "2096b4f",
+        "date": "2026-12-19T16:51:58+07:00",
+        "subject": "docs: align protected-path policy with runtime enforcement"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 175,
-      "mergedPrs": 164
+      "branchOnRemote": true,
+      "pullRefs": 182,
+      "mergedPrs": 168
     }
   },
   "gh": {
@@ -65,6 +65,13 @@
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 182,
+        "title": "tools: แผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน",
+        "createdAt": "2026-12-19T09:06:54Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/182",
+        "draft": false
+      },
       {
         "number": 178,
         "title": "Make Native Vault writes durable and verify stored credentials",
@@ -82,31 +89,31 @@
     ],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "363488d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50467847531",
-        "createdAt": "2026-12-19T08:56:07Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "363488d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50467847530",
-        "createdAt": "2026-12-19T08:56:07Z"
-      },
-      {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": null,
         "status": "in_progress",
-        "headSha": "363488d",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50467847493",
-        "createdAt": "2026-12-19T08:56:07Z"
+        "headSha": "4bf3191",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491182",
+        "createdAt": "2026-12-19T12:29:32Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "4bf3191",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491235",
+        "createdAt": "2026-12-19T12:29:32Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "4bf3191",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491239",
+        "createdAt": "2026-12-19T12:29:32Z"
       }
     ]
   },
@@ -115,9 +122,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 342845,
+    "tokens": 265402,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-19T08:56:32.797Z",
+    "at": "2026-12-19T12:32:00.075Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

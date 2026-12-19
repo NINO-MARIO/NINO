@@ -392,5 +392,7 @@
   "docs/plans/NINO-process-plan.md": "แผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) เอกสารอ้างอิงของเฟส 0–5",
   "tools/merge-guard.js": "ตรรกะประตูก่อนรวม PR: ปฏิเสธถ้า check-run ยังไม่จบหรือไม่ผ่าน",
   "tools/merge-guard.sh": "คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh)",
-  "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส"
+  "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส",
+  "tools/lanes.json": "แผนที่เลนของงานคู่ขนาน Claude กับ ChatGPT (ใช้กับ tools/lane-check.py)",
+  "tools/lane-check.py": "ตรวจว่า PR ที่เปิดอยู่แตะไฟล์ในเลนเดียวกับงานของเราหรือไม่ (อ่านอย่างเดียว)"
 }
