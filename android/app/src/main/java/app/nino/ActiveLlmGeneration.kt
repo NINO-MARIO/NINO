@@ -25,8 +25,10 @@ internal class ActiveLlmGeneration {
     fun cancel(requestId: String, cancelled: AtomicBoolean, nativeStop: () -> Unit): Boolean {
         cancelled.set(true)
         if (activeRequestId != requestId || activeCancelRequested) return false
-        activeCancelRequested = true
+        // Mark the stop as issued only after the native call returns. If JNI throws,
+        // a later cancellation attempt may retry instead of being silently suppressed.
         nativeStop()
+        activeCancelRequested = true
         return true
     }
 
