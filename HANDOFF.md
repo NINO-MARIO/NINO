@@ -814,3 +814,5 @@
 
 
 - Code review รอบล่าสุด: พบช่องว่างใน Terminal Agent ที่ system prompt ห้ามใช้ Shell แทน Repository แต่ runtime ยังยอมรับ `RUN:` อย่างเดียวได้เมื่อ Gemini ไม่ส่ง `GH:`; เพิ่มการจำแนกคำขอ Repository และบล็อก RUN-only fallback พร้อมส่ง feedback ให้ Gemini ใช้ GH read-only หรือแจ้งข้อจำกัด และเพิ่ม regression scenario ที่ไม่มี GitHub config/ตอบ RUN-only. เพิ่ม assertions 3 รายการ (รวม 36); ยังไม่ได้รัน Browser Runtime/verify-all จึงยังไม่ยืนยันผลทดสอบจริง.
+
+- ปรับตัวตรวจคำขอ Repository ให้ครอบคลุมการใช้ภาษาไทยที่ระบุ NINO/โค้ดด้วย ไม่จำกัดเฉพาะคำว่า Repository/GitHub; ปรับ regression case เป็น `ตรวจโค้ด NINO` ที่ Gemini เสนอ RUN-only เพื่อป้องกันการพลาดเพราะภาษาที่ผู้ใช้ใช้จริง. จำนวน assertions ยังคง 36; ยังไม่ได้รัน Browser Runtime/verify-all.
