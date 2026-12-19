@@ -418,6 +418,18 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(!missingVaultTree.tree && missingVaultTree.fetches === missingVaultFetches, 'missing GitHub vault token fails closed before native network transport');
   await P.evaluate(() => { window.__nativeVault.github_token = 'test-token-native-vault'; });
 
+  // Bridge API 9 must never fall back to JavaScript Authorization when Vault capability is incomplete.
+  const partialVaultRequests = apiRequests.length;
+  const partialVaultFetches = await P.evaluate(() => window.__nativeFetchCalls.length);
+  const partialVault = await P.evaluate(async () => {
+    window.ninoNative.keyVault = false;
+    const result = await window.ninoGH.ensureTree();
+    return { tree: !!result, fetches: window.__nativeFetchCalls.length };
+  });
+  ok(!partialVault.tree, 'Android Bridge API 9 refuses repository access when Native Vault capability is unavailable');
+  ok(partialVault.fetches === partialVaultFetches && apiRequests.length === partialVaultRequests, 'incomplete API 9 Vault never falls back to JavaScript fetch or sends the placeholder as a Bearer token');
+  await P.evaluate(() => { window.ninoNative.keyVault = true; });
+
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
   await P.evaluate(() => {

@@ -326,7 +326,7 @@ c2.ninoSys._hook();
       return { code: r.status, out: r.stdout };
     }
     const base = trial(null);
-    ok(base.code === 0, 'ต้นฉบับผ่านด่านแบบ --strict' + (base.code ? '\n' + base.out.slice(-600) : ''));
+    ok(base.code === 0, 'ต้นฉบับผ่านด่านแบบ --strict' + (base.code ? '\n' + base.out.slice(-6000) : ''));
     let r = trial(edit => edit('github-agent.js', s => s.replace('android\\/signing\\/', 'x\\/')));
     ok(r.code === 1 && /หลุดจาก PROT/.test(r.out), 'ถอด android/signing ออกจากไฟล์ป้องกัน → ด่านล้ม');
     r = trial(edit => edit('github-agent.js', s => s.replace("askUser('NINO ขอ commit", "noop('NINO ขอ commit")));
