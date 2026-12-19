@@ -62,7 +62,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
         { path: 'README.md', type: 'blob', sha: activeReadmeSha, size: activeReadmeText.length },
         { path: 'src', type: 'tree', sha: 'tree-src-1' },
         { path: 'config', type: 'tree', sha: 'tree-config-1' },
-        { path: 'config/example.env', type: 'blob', sha: 'blob-secrets-1', size: 140 },
+        { path: 'config/example.env', type: 'blob', sha: 'blob-secrets-1', size: 1024 },
         { path: 'src/app.js', type: 'blob', sha: 'blob-app-1', size: 20 },
         { path: 'long.txt', type: 'blob', sha: 'blob-long-1', size: 12069 }
       ] }) });
@@ -254,7 +254,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
     window.__agentReplies = [
-      'อ่านไฟล์ตัวอย่าง config เพื่อตรวจ secret handling\nGH: gh_read {"path":"config/example.env","startLine":1,"endLine":4}',
+      'อ่านไฟล์ตัวอย่าง config เพื่อตรวจ secret handling\nGH: gh_read {"path":"config/example.env","startLine":1,"endLine":12}',
       'อ่านไฟล์แล้ว โดย credential ถูกปกปิดก่อนนำไปวิเคราะห์'
     ];
   });
