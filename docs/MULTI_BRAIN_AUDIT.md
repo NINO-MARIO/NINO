@@ -474,3 +474,34 @@ No existing specialist module is auto-registered yet. `NINO.Brain` remains the l
 - The prior exact-head run `50495797594` passed both House and Browser jobs, including Loader Test, specialist tests, Static Gate, Web Unit Tests, MiM Feedback UI, provider/vault tests, and Terminal Agent browser tests.
 - The Brain Registry runtime/test additions in this checkpoint are newer than that green run and therefore await a fresh exact-head CI result.
 - No Android APK build, Android WebView runtime test, emulator run, or physical-device benchmark is claimed.
+
+## Checkpoint 12 — first adapter registration and CI/emulator verification
+
+**Date:** 2026-12-19  
+**Scope:** Reconcile the audit with the first explicit compatibility adapter and the completed CI run for PR #189.
+
+### Runtime registration update
+
+- `mim/engine/63-adapters.js` explicitly registers `thai.primary` with `NINO.BrainRegistry` after the legacy Thai Primary module and the Registry are loaded.
+- The Registry itself still does not auto-discover or auto-register legacy modules. Registration is performed by this separate adapter script.
+- The adapter declares `local-only`, exposes only `thai.primary.answer`, normalizes the supplied text, and calls the existing `NINO.Primary.answer` API.
+- A supported answer returns structured evidence pointing to `mim/data/thai-primary.js`; an unsupported question returns `abstain`.
+- The adapter does not read MiM personal knowledge, invoke an online provider, or alter the existing ordinary chat route. It is callable through the Registry but is not yet part of normal chat routing.
+- The chat-page loader-order test confirms that the Registry loads after core, and the adapter loads after Thai Primary and before `mim/mim.js`.
+
+### Exact-head verification
+
+PR #189 remained open and unmerged at head `52f030fb5cab088bff98e60d310820cc77657c9b` when checked.
+
+- House workflow run `50496500225`: **success**.
+- Browser integration job `155810686383`: **success**, including Static Gate, Web Unit Tests, MiM Feedback UI, provider/vault tests, Terminal Agent safety checks, and GitHub read-only integration.
+- Android Sim workflow run `50496500224`, job `155810308698`: **success**. APK assembly, release-path checks, emulator execution on API 34 / x86_64, and result/screenshot collection all completed successfully.
+
+These results verify the workflow's emulator smoke-test path. They do not establish that every brain is exercised in the emulator, do not replace a physical-device test, and do not provide a throughput benchmark.
+
+### Next verification step
+
+- Extend the real-browser MiM feedback test to assert that the chat runtime exposes the Registry and the `thai.primary` descriptor after MiM opens.
+- Keep adapter invocation contract tests as the deterministic test for supported-answer and abstain behavior.
+- Continue one specialist adapter at a time. Do not connect Registry invocation to normal chat routing until the integration contract, parity tests, and user-visible behavior are reviewed.
+- Update the architecture record so it no longer says there are no registered adapters.
