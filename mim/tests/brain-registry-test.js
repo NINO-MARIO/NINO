@@ -112,7 +112,7 @@ function request(overrides) {
     }));
     const blocked = await R.invoke('test.online', request({ task: 'test.online' }));
     assert.strictEqual(blocked.errorCode, 'CONSENT_REQUIRED');
-    assert.deepStrictEqual(R.resolve('test.online'), []);
+    assert.strictEqual(R.resolve('test.online').length, 0);
     const policy = {
       network: 'user-opted-online',
       consent: { granted: true, scope: 'test.online', at: Date.now() }
@@ -182,6 +182,25 @@ function request(overrides) {
     const result = await R.invoke('test.echo', { requestId: '', task: 'test.echo', input: {} });
     assert.strictEqual(result.status, 'error');
     assert.strictEqual(result.errorCode, 'INVALID_REQUEST');
+  });
+
+  await check('request payload is bounded and deep-frozen before reaching a brain', async () => {
+    let received = null;
+    R.register(descriptor({
+      id: 'test.freeze',
+      capabilities: ['test.freeze'],
+      run: req => {
+        received = req;
+        assert.throws(() => { req.input.nested.value = 'changed'; }, TypeError);
+        return { status: 'ok', value: req.input.nested.value };
+      }
+    }));
+    const source = { nested: { value: 'kept' } };
+    const result = await R.invoke('test.freeze', request({ task: 'test.freeze', input: source }));
+    assert.strictEqual(result.value, 'kept');
+    assert.strictEqual(source.nested.value, 'kept', 'caller input is not mutated');
+    const oversized = await R.invoke('test.freeze', request({ task: 'test.freeze', input: { text: 'x'.repeat(70000) } }));
+    assert.strictEqual(oversized.errorCode, 'INVALID_REQUEST');
   });
 
   await check('event listener failure cannot break the brain result', async () => {
