@@ -847,3 +847,5 @@
 
 - Security review GitHub Token: `github-agent.js` ใช้ Android Native Vault (`github_token`) เมื่อ Native Bridge API 9 พร้อมใช้งาน; ย้ายค่าเดิมจาก `nino-gh-config` ไปยัง Vault แล้วแทนใน Local Storage ด้วย `••••(ตู้นิรภัย)`. คำขอ GitHub ใช้ `ninoFetch`/`authVault` ให้ NativeBridge เติม `Authorization: Bearer` โดยค่า Token ไม่เข้า JavaScript fetch options. หาก Native Bridge กำลังเริ่มระบบจะหยุดคำขอชั่วคราวแทน fallback ที่อาจเปิดเผย Token. Browser/PWA และ Android Bridge รุ่นเก่าคงเส้นทางเดิมไว้.
 - เพิ่ม Browser regression สำหรับ Native Vault migration 6 assertions: ตรวจ placeholder ใน Local Storage, Token อยู่ใน Vault, อ่าน Git tree ผ่าน native transport, ไม่มี raw token ใน options ของ JavaScript, Native transport เติม Authorization และ config ที่บันทึกไม่มีค่า Token. รอ CI ยืนยันผล.
+
+- เพิ่มการตรวจ `vaultHas('github_token')` ก่อนใช้ Token ที่ถูกแทนด้วย placeholder และยืนยันว่าบันทึกลง Vault สำเร็จก่อนลบค่าเดิมออกจาก Local Storage เพื่อป้องกัน config ค้างแต่ไม่มี credential ใน Vault.
