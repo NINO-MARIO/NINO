@@ -71,19 +71,23 @@ function ask(q) { w.out.length = 0; w.chat.handle(q); return last(); }
 
   // เป้าหมายของความรู้กับการตัดสินใจต้องถูกส่งแยกกัน และไม่ใช้คำถามเป็นตัวระบุแทน decisionId
   const policyEvents = [];
+  const spikingEvents = [];
+  w.N.Spiking = { feedback(q, verdict, observationId) { spikingEvents.push({ q, verdict, observationId }); return true; } };
   let legacyPolicyCalls = 0;
   w.N.Brain = {
     onDecisionFeedback(id, verdict) { policyEvents.push({ id, verdict }); return id === 'decision-related' || id === 'decision-from-ui'; },
     onFeedback() { legacyPolicyCalls++; return true; }
   };
-  const both = w.chat.feedback(Q, false, 'decision-related');
+  const both = w.chat.feedback(Q, false, 'decision-related', 'spike-turn-1');
   ok(both.status === 'saved' && both.entry === true && both.policy === true, 'one verdict can target the knowledge entry and its exact policy decision');
   const policyOnly = w.chat.feedback('', true, 'decision-from-ui');
   ok(policyOnly.status === 'saved' && policyOnly.entry === false && policyOnly.policy === true, 'policy-only feedback works without a knowledge entry');
   ok(policyEvents.length === 2 && policyEvents[0].id === 'decision-related' && policyEvents[1].id === 'decision-from-ui', 'exact decision IDs reach Brain Policy');
   ok(legacyPolicyCalls === 0, 'turn-scoped feedback does not call the legacy latest-question feedback route');
-  w.bus.emit('chat.feedback', { q: Q, ok: true, decisionId: 'decision-from-ui' });
+  ok(spikingEvents.length === 1 && spikingEvents[0].observationId === 'spike-turn-1', 'Spiking receives the exact bubble observation ID');
+  w.bus.emit('chat.feedback', { q: Q, ok: true, decisionId: 'decision-from-ui', spikingObservationId: 'spike-turn-ui' });
   ok(policyEvents.length === 3 && policyEvents[2].id === 'decision-from-ui', 'chat.feedback bus forwards decisionId from the UI');
+  ok(spikingEvents.length === 2 && spikingEvents[1].observationId === 'spike-turn-ui', 'chat.feedback bus forwards Spiking observation ID from the UI');
 
   // ตรวจเส้นทาง Thinker จริง: related และ fallback ต้องพก decisionId ของรอบที่ตัดสินใจ
   const thinker = w.chat.thinker;
