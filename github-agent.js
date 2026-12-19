@@ -516,7 +516,9 @@ if(!/^nino\/[A-Za-z0-9._\/-]{1,80}$/.test(n)||/\.\.|\/\/|\/$/.test(n))return{err
 return{name:n};
 }
 T.gh_commit=async function(a){
-var c=cfg(),ps=Object.keys(S.staged);
+var c=cfg(),scopeKey=stageStorageKey(c),ps=Object.keys(S.staged),snapshot={};
+ps.forEach(function(p){var x=S.staged[p];snapshot[p]={text:x.text,base:x.base,baseSha:x.baseSha,crlf:x.crlf,rev:x.rev,del:x.del};});
+function commitStateValid(){if(stageStorageKey(cfg())!==scopeKey||S.stageKey!==scopeKey)return false;return Object.keys(snapshot).every(function(p){return S.staged[p]&&S.staged[p].rev===snapshot[p].rev;});}
 if(a.paths){var want=[].concat(a.paths).map(norm);ps=ps.filter(function(p){return want.indexOf(p)>=0;});}
 if(!ps.length)return fail('ไม่มีไฟล์ staged ให้ commit');
 var msg=String(a.message||'').trim();
@@ -525,15 +527,17 @@ var bump=null;
 if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(bump&&ps.indexOf('version.js')<0)ps.push('version.js');}
 var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
 var pr=ps.filter(function(p){return PROT.test(p);});
-var big=ps.filter(function(p){var s=S.staged[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
+var big=ps.filter(function(p){var s=snapshot[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
 if(pr.length||big.length){var why=(pr.length?'แตะไฟล์ระบบ: '+pr.join(', ')+'. ':'')+(big.length?'ไฟล์โตผิดปกติ: '+big.join(', ')+'. ':'');if(!(a.confirm||a.approved))return fail(why+'ต้องส่ง confirm:true และผู้ใช้ต้องกดอนุมัติ');if(!askUser('NINO ขอ commit — '+why+'อนุมัติไหม?'))return fail('ผู้ใช้ไม่อนุมัติ');}
-for(var i=0;i<ps.length;i++){var s=S.staged[ps[i]];if(!s.del&&SECRET.test(s.text)&&!(s.base&&SECRET.test(s.base)))return fail('พบรูปแบบ token/API key ใน '+ps[i]+' — ไม่ commit');}
+for(var i=0;i<ps.length;i++){var s=snapshot[ps[i]];if(!s.del&&SECRET.test(s.text)&&!(s.base&&SECRET.test(s.base)))return fail('พบรูปแบบ token/API key ใน '+ps[i]+' — ไม่ commit');}
 var t=await loadTree(true),bad=[];
-ps.forEach(function(p){var cur=t.map[p]?t.map[p].sha:null;if(cur!==S.staged[p].baseSha)bad.push(p);});
+if(!commitStateValid())return fail('Repository/Branch หรือ Staged Changes เปลี่ยนระหว่างเตรียม commit — กรุณาลองใหม่');
+ps.forEach(function(p){var cur=t.map[p]?t.map[p].sha:null;if(cur!==snapshot[p].baseSha)bad.push(p);});
 if(bad.length)return fail('ไฟล์ถูกแก้บน GitHub ไปแล้ว: '+bad.join(', ')+' — gh_discard แล้วอ่านใหม่');
 var r=await api('GET','/git/ref/heads/'+encPath(c.branch));
 if(!r.ok)return fail(await errText(r));
 var head=(await r.json()).object.sha;
+if(!commitStateValid())return fail('Staged Changes เปลี่ยนระหว่างตรวจ branch — ไม่มีการ commit');
 var target=workTarget(a,c);
 if(target.error)return fail(target.error);
 var parent=head;
@@ -546,22 +550,24 @@ r=await api('GET','/git/commits/'+parent);
 if(!r.ok)return fail(await errText(r));
 var base=(await r.json()).tree.sha,items=[],err=null;
 await mapLimit(ps,4,async function(p){
-var s=S.staged[p],mode=t.map[p]?t.map[p].mode:'100644';
+var s=snapshot[p],mode=t.map[p]?t.map[p].mode:'100644';
 if(s.del){items.push({path:p,mode:mode,type:'blob',sha:null});return;}
 var rb=await api('POST','/git/blobs',{content:s.crlf?s.text.replace(/\n/g,'\r\n'):s.text,encoding:'utf-8'});
 if(!rb.ok){err=await errText(rb);return;}
 items.push({path:p,mode:mode,type:'blob',sha:(await rb.json()).sha});
 });
 if(err)return fail('สร้าง blob ไม่สำเร็จ: '+err);
+if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนระหว่างสร้าง Blob — ยกเลิกก่อนสร้าง commit');
 r=await api('POST','/git/trees',{base_tree:base,tree:items});
 if(!r.ok)return fail('สร้าง tree ไม่สำเร็จ: '+await errText(r));
+if(!commitStateValid())return fail('Staged Changes หรือ Repository เปลี่ยนระหว่างสร้าง Tree — ยกเลิกก่อนสร้าง commit');
 var tree=(await r.json()).sha;
 r=await api('POST','/git/commits',{message:msg,tree:tree,parents:[parent]});
 if(!r.ok)return fail('สร้าง commit ไม่สำเร็จ: '+await errText(r));
 var cm=await r.json();
 r=await api('PATCH','/git/refs/heads/'+encPath(target.name),{sha:cm.sha,force:false});
 if(!r.ok)return fail('อัปเดต branch ไม่สำเร็จ: '+await errText(r));
-ps.forEach(function(p){delete S.staged[p];});
+ps.forEach(function(p){if(S.staged[p]&&S.staged[p].rev===snapshot[p].rev)delete S.staged[p];});
 save();S.tree=null;
 var direct=target.name===c.branch;if(!direct)S.workBranch=target.name;
 var rf=ps.filter(function(p){return RUNTIME.test(p);});
