@@ -142,6 +142,7 @@ class NativeBridge(
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
+    private val requestRegistry = BridgeRequestRegistry()
 
     @Volatile
     private var termGranted = false
@@ -162,8 +163,22 @@ class NativeBridge(
         val raw = message.data ?: return
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
         val id = m.optString("id")
+        if (!BridgeRequestRegistry.isValidId(id)) {
+            app.log.incr("bridge.invalid_request_id")
+            return
+        }
+        val requestOwner = Any()
+        if (!requestRegistry.reserve(id, requestOwner)) {
+            // A duplicate ID cannot be replied to safely: the original JS callback
+            // is keyed by that same ID and would consume the duplicate's error.
+            app.log.incr("bridge.duplicate_request_id")
+            return
+        }
         val send: (JSONObject) -> Unit = { o ->
             o.put("id", id)
+            if (o.optBoolean("done") || o.has("error")) {
+                requestRegistry.release(id, requestOwner)
+            }
             val s = o.toString()
             ui.post { try { replyProxy.postMessage(s) } catch (_: Exception) {} }
         }
@@ -256,7 +271,7 @@ class NativeBridge(
                         }
                         JSONObject().put("meta", metaJson(meta)).put("state", stateJson())
                     } finally {
-                        cancels.remove(id)
+                        cancels.remove(id, flag)
                     }
                 }
             }
