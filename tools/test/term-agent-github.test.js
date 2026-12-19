@@ -217,6 +217,30 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(noConfig.output.includes('GitHub Agent ยังไม่ได้ตั้งค่าใน NINO'), 'missing GitHub config is reported clearly');
   ok(apiRequests.length === requestCountBefore, 'missing GitHub config sends no GitHub API requests');
 
+  // ไม่มี GitHub config และ Gemini เสนอ RUN อย่างเดียวในงาน Repository: ต้องบล็อก ไม่ fallback ไป Shell
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'จะลองใช้ Shell ตรวจ Repository\\nRUN: ls -la',
+      'ยังไม่มี GitHub config จึงตรวจ Repository ไม่ได้ และจะไม่ใช้ Shell แทน'
+    ];
+  });
+  const runOnlyStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'ตรวจสอบ Repository NINO';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, runOnlyStart, { timeout: 10000 });
+  const runOnly = await P.evaluate(n => ({
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)),
+    cards: document.querySelectorAll('#nino-console .nc-agent').length,
+    output: document.querySelector('#nino-console .nc-out').textContent
+  }), runOnlyStart);
+  ok(runOnly.cards === 0, 'Repository task blocks RUN-only fallback when GitHub is not configured');
+  ok(runOnly.calls[1] && runOnly.calls[1].includes('ห้ามเสนอ RUN ซ้ำ'), 'Gemini is instructed to stop proposing Shell fallback for a Repository task');
+  ok(runOnly.output.includes('ไม่รันคำสั่ง'), 'Terminal reports that the Repository fallback command was not executed');
+
   // เครือข่ายล้มเหลวทั้งสองครั้ง: ต้องรายงาน error ชัดเจนและไม่ fallback ไป Shell
   persistentCommitFailures = 2;
   await P.evaluate(() => {
