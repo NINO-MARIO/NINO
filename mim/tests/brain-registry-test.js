@@ -63,8 +63,8 @@ function request(overrides) {
   });
 
   await check('resolve filters by capability and defaults to local-only', () => {
-    assert.deepStrictEqual(R.resolve('test.echo').map(x => x.id), ['test.echo']);
-    assert.deepStrictEqual(R.resolve('missing.capability'), []);
+    assert.deepStrictEqual(Array.from(R.resolve('test.echo'), x => x.id), ['test.echo']);
+    assert.strictEqual(R.resolve('missing.capability').length, 0);
   });
 
   await check('invoke returns a structured result and ordered events', async () => {
