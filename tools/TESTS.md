@@ -42,6 +42,8 @@
 - **คลังความรู้ เฟส C (ค้นทุกเล่ม):** knowledge-search.test.js (node: จัดอันดับ หัวเรื่อง ตัวกรองเล่ม ขีดจำกัด แก้/ลบ/เพิ่มหน้า แคช การค้นพร้อมการเขียน เวลา) และ knowledge-search-browser.test.js (browser: เขียนด้วยเครื่องมือแล้วค้นผ่าน dispatchTool ตัวกรองเล่ม ผลไม่เกิน 5 เวลาในแอป)
 - **วิจัย:** research/llm/test_charlm.py (numpy)
 
+- **Android Native Vault:** `gradle -p android testSimUnitTest` ตรวจว่า GitHub Token ถูกส่งได้เฉพาะ HTTPS `api.github.com` พอร์ตมาตรฐาน ผ่าน Authorization เท่านั้น และปฏิเสธ host เลียนแบบ, user-info, พอร์ตผิด, header/query route และ URL ที่ไม่ใช่ HTTPS.
+
 ## 4. รันเทสต์เดียว
 
 ทุกไฟล์ใน tools/test/ และ mim/tests/ รันได้โดยตรง เช่น
