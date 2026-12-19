@@ -896,7 +896,8 @@ var ch=txt[i],nx=txt[i+1];
 if(templateMode){
 if(ch==='\\'){i+=2;continue;}
 if(ch==='\x60'){templateMode=templateReturns.pop()||false;i++;prev='s';continue;}
-if(ch==='{while(i<n&&txt[i]!=='\n')i++;continue;}
+if(ch.charCodeAt(0)===36&&nx.charCodeAt(0)===123){stack.push({ch:'{',line:lineAt(txt,i),interpolation:true});templateMode=false;i+=2;prev='';continue;}
+if(nx==='/'){
 if(nx==='*'){var ce=txt.indexOf('*/',i+2);if(ce<0){issue('unterminated block comment');break;}i=ce+2;continue;}
 if(prev===''||'(,=:[!&|?{};+-*%<>~^'.indexOf(prev)>=0){
 i++;var cls=false,closed=false;
