@@ -316,6 +316,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     window.ninoNative = {
       keyVault: true, bridgeLevel: 9,
       vaultSet: async (name, value) => { window.__nativeVault[name] = value; },
+      vaultHas: async name => Object.prototype.hasOwnProperty.call(window.__nativeVault, name),
       vaultDel: async name => { delete window.__nativeVault[name]; }
     };
     window.ninoFetch = async (url, opts) => {
