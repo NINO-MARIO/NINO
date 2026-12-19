@@ -285,3 +285,24 @@ This is a first implementation, not yet a verified release. No Android Gradle te
 The existing model lock still serializes inference. The ownership gate prevents a request with a different ID from stopping the active request and prevents stale IDs from stopping a later request. Device-level cancellation latency and the native library's behavior when cancellation races the very start of JNI generation still require emulator/device verification. Do not treat this patch as proof of parallel inference or final-answer streaming.
 
 Do not connect the provisional JS stream to MiM or Bubble until the Android unit tests pass and the cancellation-start race has been measured against the actual native library.
+
+## 15. Request identity hardening and race-test improvement
+
+A follow-up review found that request IDs in js/native-bridge.js were page-local counters (n1, n2, ...). A WebView reload resets that counter. If a delayed cancellation message from an older page were delivered after a new page had reused the same ID, identity-scoped cancellation alone would not distinguish the two operations.
+
+The bridge now prefixes each request ID with a page-lifetime nonce (Web Crypto random values where available, with a timestamp/random fallback), followed by the page-local sequence. The cancellation message continues to target the exact ID returned by its originating request. A regression was added to tools/test/web.test.js and is included in the existing web unit-test command.
+
+The Kotlin gate race test was also upgraded from a sequential illustration to a two-thread CountDownLatch race. It asserts the only valid outcomes: cancellation wins before begin (no owner, no native stop), or begin wins first and the exact owner is stopped once.
+
+### Remaining native boundary uncertainty
+
+The packaged native inference library is present only as libadtra_inference.so in this repository; its C/C++ cancellation implementation is not available for source inspection. The Kotlin gate can prove request identity and lock-level ordering, but cannot prove whether NativeLlama.cancel(handle) is safely latched if it arrives in the narrow interval after ownership is claimed and before the native generate call has entered its cancellable section, or immediately after native generation returns but before Kotlin clears ownership.
+
+Therefore the next release gate must include emulator/device tests against the packaged library for:
+- cancel before the queued request enters the model lock;
+- cancel immediately after native generation begins;
+- cancel near normal completion;
+- repeated cancel and cancel after completion;
+- confirm that a subsequent generation still runs normally after each cancellation case.
+
+If the packaged library does not latch early cancellation safely, the native layer needs a per-generation cancellation token/epoch or an explicit native "generation started" handshake. Do not try to paper over this race with an arbitrary sleep, and do not enable concurrent inference.
