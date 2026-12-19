@@ -112,6 +112,14 @@ class NativeBridge(
                 else -> false
             }
         }
+        internal fun vaultCredentialLabel(name: String): String? = when (name) {
+            "github_token" -> "GitHub Token"
+            "gemini_key" -> "Gemini API key"
+            "ninearm_key" -> "9arm API key"
+            "gp_token" -> "Gemini proxy token"
+            "claude_proxy_token" -> "Claude proxy token"
+            else -> null
+        }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
     }
@@ -693,10 +701,16 @@ class NativeBridge(
             if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
                 throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
             }
+            if (av.isNotEmpty() && !Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
+            val credential = if (av.isNotEmpty()) vault.get(av) else null
+            val credentialLabel = vaultCredentialLabel(av)
+            if (credentialLabel != null && credential.isNullOrEmpty()) {
+                throw BridgeError("ไม่พบ $credentialLabel ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
+            }
             if (aq.isNotEmpty()) {
-                val qv = m.optString("authVault")
+                val qv = av
                 if (!AUTH_QUERY.contains(aq.lowercase()) || !Vault.validName(qv)) throw IllegalArgumentException("authQuery ไม่รองรับ")
-                val sec = vault.get(qv)
+                val sec = credential
                 if (sec != null) {
                     qsec = sec
                     val sep = if (url.query.isNullOrEmpty()) "?" else "&"
@@ -718,17 +732,11 @@ class NativeBridge(
                 }
             }
             if (av.isNotEmpty()) {
-                if (!Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
-                val secret = vault.get(av)
-                if ((av == "github_token" || av == "gemini_key") && secret.isNullOrEmpty()) {
-                    val label = if (av == "github_token") "GitHub Token" else "Gemini API key"
-                    throw BridgeError("ไม่พบ $label ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
-                }
                 if (ah.isEmpty()) {
-                    if (secret != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $secret")
+                    if (credential != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $credential")
                 } else {
                     if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
-                    if (secret != null) c.setRequestProperty(ah, secret)
+                    if (credential != null) c.setRequestProperty(ah, credential)
                 }
             }
             val body = m.optString("body", "")
