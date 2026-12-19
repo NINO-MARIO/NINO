@@ -26,7 +26,7 @@
 
 ## กันเอกสาร/เวอร์ชัน/GithubAgent สับสน
 - ข้อเท็จจริงมีที่เดียวคือโค้ด; `NOW.md` อ่านจากโค้ดและ `tools/check.js` ตรวจว่ากฎใน Skill.md, สกิล, ไฟล์ป้องกัน, repo เริ่มต้น และเลข rev ไม่ขัดกัน
-- ไฟล์ป้องกัน (ต้อง `confirm:true` + ผู้ใช้กดอนุมัติตอน `gh_commit`) มีรายการเดียวใน `github-agent.js` (`ninoGH.isProtected`) และรวมตัวตรวจ/เทสต์เอง — AI แก้ตัวตรวจของตัวเองลำพังไม่ได้
+- ขอบเขต protected path ที่ runtime บังคับใช้กำหนดด้วย `PROT` ใน `github-agent.js`; บน `main` ปัจจุบันครอบคลุมเฉพาะ `android/signing/` และต้องส่ง `confirm:true` พร้อมการยืนยันจากผู้ใช้เมื่อ commit · `tools/check.js` และ `tools/test/` ไม่ได้อยู่ใน protected-path list นี้ แต่ต้องคงความถูกต้องของการตรวจและเทสต์ ห้ามแก้เพียงเพื่อซ่อน failure หรือ bypass guard
 - เลขรุ่น: `Gen` (รุ่นกำเนิด เปลี่ยนเมื่อ "เกิดใหม่") + เลขเวอร์ชัน (bump อัตโนมัติ) · ชื่อแคช `nino-v<เวอร์ชัน>-g<Gen>`
 - หลังเพิ่ม/ลบไฟล์: `node tools/make-now.js && python3 tools/make-manifests.py` (CI รีเฟรชให้ในบันเดิลที่ปล่อยอยู่แล้ว)
 
