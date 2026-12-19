@@ -45,7 +45,7 @@ before('mim/engine/50-chat.js', 'mim/mim.js');
 before('mim/mim.js', 'app.js');
 
 // Service Worker discovers script assets from both HTML pages using this same src pattern.
-assert.ok(/const re = \/<script\[\^>\]\+src=/.test(sw), 'service worker must keep script-src discovery');
+assert.ok(sw.includes('const re = /<script[^>]+src='), 'service worker must keep script-src discovery');
 const swAssets = new Set(srcs);
 assert.ok(swAssets.has('mim/engine/00-core.js'), 'core module is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/61-spiking.js'), 'last engine module is in the chat script asset set');
