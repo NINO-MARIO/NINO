@@ -324,14 +324,14 @@ return true;
 function hot(p){if(S.staged[p])return 1;var e=S.tree.map[p];return e&&S.blobs[e.sha]!==undefined?1:0;}
 paths.sort(function(x,y){return hot(y)-hot(x);});
 var scan=paths.slice(0,LIM.grepFiles),skipped=paths.length-scan.length;
-var texts=await mapLimit(scan,6,async function(p){try{return await getText(p);}catch(e){return null;}});
-var failed=scan.filter(function(p,k){return texts[k]===null;}),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join(', ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
+var scanResults=await mapLimit(scan,6,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
+var failed=scanResults.map(function(r,k){return r.text===null?scan[k]+' ('+r.error+')':null;}).filter(Boolean),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join('; ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
 var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไฟล์':'';
 var ctx=Math.max(0,Math.min(3,+a.context||0)),max=Math.max(1,Math.min(60,+a.max||30)),out=[],cnt=0;
 function snip(l,idx,len){return l.length<=180?l:'…'+l.slice(Math.max(0,idx-70),idx+len+70)+'…';}
 var hitLimit=false;
 scan.forEach(function(p,k){
-var t=texts[k];
+var t=scanResults[k].text;
 if(t==null)return;
 var ls=t.split('\n');
 for(var i=0;i<ls.length;i++){
