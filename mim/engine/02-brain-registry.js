@@ -110,6 +110,13 @@
     };
   }
 
+  function freezeTree(value, depth) {
+    if (!value || typeof value !== 'object') return value;
+    if (depth > 8) throw new TypeError('REQUEST_NESTING_TOO_DEEP');
+    Object.keys(value).forEach(key => freezeTree(value[key], depth + 1));
+    return Object.freeze(value);
+  }
+
   function normalizeRequest(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const requestId = String(raw.requestId || '').trim();
@@ -117,7 +124,13 @@
     if (!requestId || requestId.length > 128 || !CAP_RE.test(task)) return null;
     if (!raw.input || typeof raw.input !== 'object' || Array.isArray(raw.input)) return null;
     const refs = raw.contextRefs === undefined ? [] : raw.contextRefs;
-    if (!Array.isArray(refs) || refs.some(x => typeof x !== 'string' || !x.trim() || x.length > 160)) return null;
+    if (!Array.isArray(refs) || refs.length > 32 || refs.some(x => typeof x !== 'string' || !x.trim() || x.length > 160)) return null;
+    let input;
+    try {
+      const encoded = JSON.stringify(raw.input);
+      if (!encoded || encoded.length > 65536) return null;
+      input = freezeTree(JSON.parse(encoded), 0);
+    } catch (_) { return null; }
     const sourcePolicy = raw.policy && typeof raw.policy === 'object' ? raw.policy : {};
     const network = sourcePolicy.network === 'user-opted-online' ? 'user-opted-online' : 'local-only';
     const constraints = raw.constraints && typeof raw.constraints === 'object' ? raw.constraints : {};
@@ -125,7 +138,6 @@
     const safeDeadline = Number.isFinite(deadlineMs) && deadlineMs > 0
       ? Math.min(120000, Math.floor(deadlineMs))
       : 30000;
-    const input = Object.freeze(Object.assign({}, raw.input));
     const policy = Object.freeze({
       network,
       consent: sourcePolicy.consent && typeof sourcePolicy.consent === 'object'
