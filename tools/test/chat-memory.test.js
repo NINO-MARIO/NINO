@@ -1,7 +1,7 @@
 /* ความจำระยะยาวของแชต (js/chat-memory.js) ไม่ใช้เบราว์เซอร์ ไม่ใช้เครือข่าย
    รัน: node tools/test/chat-memory.test.js
    เกณฑ์ 100%: 12 ข้อเท็จจริงที่บอกไว้ในข้อความที่ 1-290 ต้องอยู่ในสิ่งที่ส่งให้โมเดลตอนถาม (ชุดทดสอบที่กำหนด)
-   และทุกคำขอต้องไม่เกิน BUDGET_CHARS และคำล่าสุด 16 ข้อความต้องเหมือนต้นฉบับทุกตัวอักษร */
+   และทุกคำขอต้องไม่เกิน BUDGET_CHARS และคำล่าสุด 10 ข้อความต้องเหมือนต้นฉบับทุกตัวอักษร */
 'use strict';
 const M = require('../../js/chat-memory.js');
 
@@ -24,7 +24,7 @@ function filler(i, numbers) {
 // ผู้ช่วยจำลอง: ตอบได้ก็ต่อเมื่อรหัสของข้อเท็จจริงอยู่ในคำขอที่ส่งไป
 function fakeModelKnows(prompt, code) { return prompt.indexOf(code) >= 0; }
 
-// จำลองหนึ่งบทสนทนา ตามที่ focus-chat ทำ: ตอบด้วยข้อความ 16 ล่าสุด + สรุป (อัปเดตก่อนตอบ)
+// จำลองหนึ่งบทสนทนา ตามที่ focus-chat ทำ: ตอบด้วยข้อความ 10 ล่าสุด + สรุป (อัปเดตก่อนตอบ)
 async function simulate(opts) {
   const ms = [];
   let state = null, maxPrompt = 0, calls = 0, fresh = 0;
@@ -95,8 +95,8 @@ function makeFacts(n, span) {
 
   console.log('== คำล่าสุดส่งคำต่อคำ');
   const ms2 = []; for (let i = 0; i < 40; i++) ms2.push({ sender: i % 2 ? 'nino' : 'user', text: 'ข้อความที่ ' + i, reply: 'ตอบที่ ' + i });
-  const last16 = M.normalize(ms2.slice(-M.RECENT_N));
-  ok(last16.length === M.RECENT_N && last16[0].text === 'ข้อความที่ 24' && last16[15].text === 'ตอบที่ 39', 'recent window is the last 16 messages verbatim');
+  const last10 = M.normalize(ms2.slice(-M.RECENT_N));
+  ok(last10.length === M.RECENT_N && last10[0].text === 'ข้อความที่ 30' && last10[9].text === 'ตอบที่ 39', 'recent window is the last 10 messages verbatim');
 
   console.log('== ย่อเพิ่มทีละส่วน (ไม่ย่อซ้ำ)');
   const seen = []; let calls = 0;

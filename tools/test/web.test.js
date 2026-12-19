@@ -362,6 +362,11 @@ c2.ninoSys._hook();
     ok(r.code === 1 && /notebook\.md/.test(r.out), 'เล่มสกิลไม่มีสมุดจดคู่ → ด่านล้ม');
   }
 
+  console.log('== chat memory retention (latest 10 + long-range recall)');
+  const memoryTest = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'chat-memory.test.js')], { cwd: ROOT, encoding: 'utf8' });
+  if (memoryTest.status !== 0) console.log((memoryTest.stdout || '') + (memoryTest.stderr || ''));
+  ok(memoryTest.status === 0, 'chat-memory regression suite passes (latest-10 window, long-range recall, and prompt budget)');
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
