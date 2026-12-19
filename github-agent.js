@@ -85,7 +85,7 @@ var c=cfg(),key=treeScopeKey(c),configStamp=JSON.stringify(c);
 if(force||S.treeKey!==key){
 S.tree=null;S.treeAt=0;S.treeCommitSha='';S.scopes={};S.blobs={};S.treeKey=key;
 }
-if(!force&&S.tree&&Date.now()-S.treeAt<10000)return S.tree;
+/* ตรวจ Branch HEAD ทุกครั้ง; ใช้ cache ได้เมื่อ Commit SHA ตรงกันเท่านั้น */
 var epoch=++S.treeEpoch;
 var refRes=await api('GET','/commits/'+encPath(c.branch),null,undefined,c);
 if(!refRes.ok)throw new Error(await errText(refRes));
