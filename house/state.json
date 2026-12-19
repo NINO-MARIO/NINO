@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T08:39:36.029Z",
+  "generatedAt": "2026-12-19T08:56:33.935Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/askuser-fail-closed ยังไม่มีบนรีโมต",
+      "title": "สาขา ci/speed-phase1 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/askuser-fail-closed",
+    "branch": "ci/speed-phase1",
     "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "1317249",
-      "fullSha": "13172491d79663ed73ccf043f732e54753fbb58f",
-      "date": "2026-12-19T15:36:03+07:00",
-      "subject": "Refresh manifest hashes after provider URL fix"
+      "sha": "363488d",
+      "fullSha": "363488d87f589cb42fc6affc9e01c39361bf2285",
+      "date": "2026-12-19T08:56:04+00:00",
+      "subject": "fix(github): askUser ปฏิเสธเมื่อไม่มีการยืนยันจริง (fail closed) (#179)"
     },
     "recent": [
+      {
+        "sha": "363488d",
+        "date": "2026-12-19T08:56:04+00:00",
+        "subject": "fix(github): askUser ปฏิเสธเมื่อไม่มีการยืนยันจริง (fail closed) (#179)"
+      },
       {
         "sha": "1317249",
         "date": "2026-12-19T15:36:03+07:00",
@@ -44,18 +49,13 @@
         "sha": "999cbb6",
         "date": "2026-12-19T15:34:21+07:00",
         "subject": "Refresh AI manifest hashes for all updated app sources"
-      },
-      {
-        "sha": "563bde2",
-        "date": "2026-12-19T15:32:52+07:00",
-        "subject": "Refresh CODEMAP checksum in AI manifest"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 174,
-      "mergedPrs": 163
+      "pullRefs": 175,
+      "mergedPrs": 164
     }
   },
   "gh": {
@@ -84,29 +84,29 @@
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "1317249",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50466085037",
-        "createdAt": "2026-12-19T08:36:06Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "363488d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50467847531",
+        "createdAt": "2026-12-19T08:56:07Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "1317249",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50466085032",
-        "createdAt": "2026-12-19T08:36:06Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "363488d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50467847530",
+        "createdAt": "2026-12-19T08:56:07Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": null,
         "status": "in_progress",
-        "headSha": "776ca9b",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50466051367",
-        "createdAt": "2026-12-19T08:35:44Z"
+        "headSha": "363488d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50467847493",
+        "createdAt": "2026-12-19T08:56:07Z"
       }
     ]
   },
@@ -115,9 +115,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 334896,
+    "tokens": 342845,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-19T08:39:35.458Z",
+    "at": "2026-12-19T08:56:32.797Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
