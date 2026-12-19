@@ -173,8 +173,11 @@ class NativeBridge(
             val terminal = o.optBoolean("done", false) || o.has("error")
             o.put("id", id)
             val s = o.toString()
-            if (terminal) requestIds.release(id)
-            ui.post { try { replyProxy.postMessage(s) } catch (_: Exception) {} }
+            val posted = ui.post {
+                try { replyProxy.postMessage(s) } catch (_: Exception) {}
+                finally { if (terminal) requestIds.release(id) }
+            }
+            if (!posted && terminal) requestIds.release(id)
         }
         try {
             dispatch(m.optString("op"), m, id, send)
