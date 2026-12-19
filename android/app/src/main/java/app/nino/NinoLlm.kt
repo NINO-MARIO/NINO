@@ -282,7 +282,12 @@ class NinoLlm(private val ctx: Context) {
             val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
             val stream = Utf8Stream(onChunk)
             val sink = NativeLlama.Sink { b -> if (!cancel.get()) stream.push(b) }
-            if (!generationOwner.begin(requestId, cancel)) throw LlmError("CANCELLED")
+            if (!generationOwner.begin(requestId, cancel) {
+                    // The packaged JNI cancel flag remains set until reset(handle).
+                    // Reset inside the ownership gate so cancel() cannot race between
+                    // clearing the native flag and publishing this request as active.
+                    NativeLlama.reset(handle)
+                }) throw LlmError("CANCELLED")
             generating = true
             val stats = try {
                 NativeLlama.generate(
