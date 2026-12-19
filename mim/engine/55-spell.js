@@ -1,10 +1,10 @@
 /* มิ้ม | 55-spell
  * ตัวสะกดคำ: เสนอแก้คำที่ไม่รู้จักซึ่งห่างจากคำในคลังหนึ่งการแก้ไข
- *   (แทรก ลบ แทนที่ หรือสลับตัวอักษรติดกัน 1 ครั้ง ต่อกลุ่มอักขระ/code point)
- * วิธี: ดัชนีการลบหนึ่งตัวอักษร (แนวเดียวกับ SymSpell ระยะ 1) ค้นได้เร็วแม้คลังโต
+ *   (แทรก ลบ แทนที่ หรือสลับกลุ่มอักขระหนึ่งกลุ่ม)
+ * วิธี: ดัชนีการลบหนึ่ง grapheme (แนวเดียวกับ SymSpell ระยะ 1)
  * หลักการไม่เดา:
  *   - คำที่รู้จักแล้วไม่ถูกแก้เด็ดขาด
- *   - คำสั้นกว่า MIN_LEN ตัวอักษรไม่แก้
+ *   - คำสั้นกว่า MIN_LEN กลุ่มอักขระไม่แก้
  *   - ผู้สมัครต้องชนะชัด (ไม่เสมอ และความถี่ของตัวชนะ/ผลรวม >= MIN_CONF) ไม่เช่นนั้นไม่เสนอ
  * ไม่แก้ข้อความของผู้ใช้เอง: คืนรายการข้อเสนอให้ UI ให้ผู้ใช้กดรับเอง
  */
@@ -14,10 +14,34 @@
   const MIN_LEN = 4;
   const MIN_CONF = 0.8;
 
-  function cps(s) { return Array.from(s); }
+  // ใช้ Unicode grapheme segmentation เมื่อ runtime รองรับ (Chrome/WebView และ Node รุ่นใหม่)
+  // fallback รวม combining marks และ ZWJ sequence เพื่อไม่แยกสระ/วรรณยุกต์ไทยออกจากฐาน
+  let segmenter = null;
+  try {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      segmenter = new Intl.Segmenter('th', { granularity: 'grapheme' });
+    }
+  } catch (_) {}
 
-  // ตรวจว่าสองลำดับห่างกันไม่เกินหนึ่งการแก้ไข
+  function graphemes(value) {
+    const text = Array.isArray(value) ? value.join('') : String(value ?? '');
+    if (segmenter) return Array.from(segmenter.segment(text), x => x.segment);
+    const out = [];
+    for (const cp of text) {
+      if (/\p{M}/u.test(cp) || cp === '\u200d' || (out.length && out[out.length - 1].endsWith('\u200d'))) {
+        if (out.length) out[out.length - 1] += cp;
+        else out.push(cp);
+      } else {
+        out.push(cp);
+      }
+    }
+    return out;
+  }
+
+  // ตรวจว่าสองลำดับ grapheme ห่างกันไม่เกินหนึ่งการแก้ไข
   function withinOne(a, b) {
+    a = graphemes(a);
+    b = graphemes(b);
     const n = a.length, m = b.length;
     if (Math.abs(n - m) > 1) return false;
     if (n > m) return withinOne(b, a);
@@ -25,17 +49,17 @@
     while (i < n && i < m && a[i] === b[i]) i++;
     if (n === m) {
       if (i === n) return true;
-      // สลับตัวติดกัน
+      // สลับกลุ่มอักขระที่ติดกัน
       if (i + 1 < n && a[i] === b[i + 1] && a[i + 1] === b[i] &&
           a.slice(i + 2).join('') === b.slice(i + 2).join('')) return true;
-      // แทนที่ตัวเดียว
+      // แทนที่กลุ่มอักขระเดียว
       return a.slice(i + 1).join('') === b.slice(i + 1).join('');
     }
-    // n < m: b ยาวกว่าหนึ่งตัว ต้องแทรกหนึ่งตัวใน a
+    // n < m: b ยาวกว่าหนึ่งกลุ่ม ต้องแทรกหนึ่งกลุ่มใน a
     return a.slice(i).join('') === b.slice(i + 1).join('');
   }
 
-  // การลบหนึ่งตัวอักษรทุกตำแหน่ง รวมตัวมันเอง
+  // การลบหนึ่ง grapheme ทุกตำแหน่ง รวมตัวมันเอง
   function deletes(arr) {
     const out = new Set([arr.join('')]);
     for (let i = 0; i < arr.length; i++) out.add(arr.slice(0, i).concat(arr.slice(i + 1)).join(''));
@@ -52,7 +76,7 @@
     rebuild() {
       this.index = new Map();
       for (const [w] of this.lex.freq) {
-        const arr = cps(w);
+        const arr = graphemes(w);
         if (arr.length < MIN_LEN) continue;
         for (const d of deletes(arr)) {
           let list = this.index.get(d);
@@ -65,32 +89,30 @@
     // คืน {to, conf} ถ้ามีผู้สมัครที่ชนะชัด ไม่เช่นนั้นคืน null
     correct(word) {
       if (this.lex.freq.has(word)) return null;
-      // คำที่อยู่ในพจนานุกรมจริง (ตัวกรอง Bloom จาก words_th) ไม่ถูกแก้ แม้คลังเล็กจะไม่มี
       const known = root.NINO_KNOWN_WORDS;
       if (known && known.has(word)) return null;
-      // คู่คำผิดที่รู้จักแน่นอนจากชุดข้อมูลที่คัดกรองแล้ว (ไม่ต้องผ่านเกณฑ์ความถี่)
       const pairs = root.NINO_SPELL_PAIRS;
       if (pairs && Object.prototype.hasOwnProperty.call(pairs, word)) return { to: pairs[word], conf: 1 };
-      const q = cps(word);
+      const q = graphemes(word);
       if (q.length < MIN_LEN) return null;
       const cands = new Map();
       for (const d of deletes(q)) {
         for (const w of this.index.get(d) || []) {
           if (cands.has(w)) continue;
-          if (withinOne(q, cps(w))) cands.set(w, this.lex.freq.get(w));
+          if (withinOne(q, graphemes(w))) cands.set(w, this.lex.freq.get(w));
         }
       }
       if (!cands.size) return null;
       const ranked = [...cands].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1));
       const total = ranked.reduce((s, x) => s + x[1], 0);
       const [best, bf] = ranked[0];
-      if (ranked.length > 1 && ranked[1][1] === bf) return null; // เสมอ ไม่เดา
+      if (ranked.length > 1 && ranked[1][1] === bf) return null;
       const conf = bf / total;
       if (conf < MIN_CONF) return null;
       return { to: best, conf: Math.round(conf * 1000) / 1000 };
     }
 
-    // ข้อเสนอแก้ทั้งข้อความ: ตำแหน่งเป็นดัชนีในข้อความเดิม
+    // ข้อเสนอแก้ทั้งข้อความ: ตำแหน่งเป็นดัชนี UTF-16 ในข้อความเดิม (สำหรับ slice ของ UI)
     suggest(text) {
       const src = String(text ?? '');
       const out = [];
@@ -129,6 +151,7 @@
   };
   NINO.Speller = Speller;
   NINO.spellWithin1 = withinOne;
+  NINO.spellGraphemes = graphemes;
   NINO.SPELL_MIN_LEN = MIN_LEN;
   NINO.SPELL_MIN_CONF = MIN_CONF;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
