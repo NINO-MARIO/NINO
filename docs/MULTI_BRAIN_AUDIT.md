@@ -322,3 +322,41 @@ Wait for the new CI run on the exact latest PR head. Confirm:
 5. Specialist test job remains green on the same exact head.
 
 Do not merge while any required job is pending or failing. This checkpoint does not claim the browser integration has passed.
+
+
+## Checkpoint 8 — browser workflow failure analysis and Brain Policy path correction
+
+**Date:** 2026-12-19  
+**PR head observed:** `a1c9ee41f71a51400e97ef64dfe9c8ae582fa4ae`
+
+### Browser workflow findings
+
+- The repaired file-role metadata allowed the Static Gate to pass: **1,164 checks, all clear**.
+- The Web unit test then failed one assertion: its baseline strict-gate fixture expected generated manifests to be current, but `home.json` and `ai/manifest.json` in the checked-out branch were stale. The failure was not caused by the new specialist tests.
+- To make the browser job's strict fixture deterministic, the workflow now runs the repository's canonical `python3 tools/make-manifests.py` before the Static Gate and Web unit tests. This refreshes generated manifests in the ephemeral CI checkout; it does not silently commit generated files or alter the user's installed app.
+- The next exact-head CI run must confirm that this resolves the Web unit test without masking any other test failures. The MiM feedback browser test has not yet been reached on the failed run.
+
+### Correction: Brain Policy is conditionally called from Thinker
+
+A fresh direct comparison of `mim/engine/37-thinker.js` on `main` and this branch found an existing call that earlier notes had overlooked:
+
+- Thinker computes `altOpts` when a related knowledge entry exists, no hard match exists, and `NINO.Brain` is available.
+- When there is at least one actual alternative, it calls `NINO.Brain.decide(input)` to choose between returning the related answer or offering alternative routes.
+- This call is conditional; Brain Policy is not a universal router for every chat request.
+
+The remaining integration gap is the feedback route:
+
+- `ChatNode` only sets `entryQ` for `answer` or `composed` results.
+- The UI creates feedback buttons only when `entryQ` exists.
+- The `related` result that records a Brain Policy decision therefore does not expose a feedback control.
+- The `alt` branch returns a `fallback` with alternatives and likewise does not expose a policy-decision feedback control.
+- The current generic feedback handler calls `Brain.onFeedback(q, ok)` with the knowledge-entry question. Brain Policy expects the original decision question. These identifiers can differ, so the policy feedback may be ignored even when a feedback event is raised.
+
+**Conclusion:** Thinker → Brain Policy decision routing is source-confirmed for the related/alt fork. User-visible feedback → the matching Brain Policy decision is not yet integrated. Do not claim policy learning from ordinary user ratings until the event carries a turn-scoped decision identifier and a matching regression test proves it.
+
+### Next safe work
+
+1. Verify the manifest-refresh workflow change on the exact latest PR head.
+2. Run the MiM feedback UI browser test and all remaining browser suites.
+3. Design a turn-scoped feedback payload that distinguishes the knowledge entry being rated from the original policy decision question. Preserve stale-bubble protection and prevent one rating from updating a newer decision.
+4. Add tests for both `related` and `alt` outcomes before changing the live feedback UI.
