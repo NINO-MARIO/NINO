@@ -81,6 +81,16 @@ const dependentEnds = ctx.NINO.clusterEnds(dependentVowels);
 assert.deepStrictEqual(Array.from(dependentEnds), [2, 2, 4, 4, 6, 6, 7],
   'postposed Thai vowels must attach to their consonant without merging whole words');
 
+// Independent Thai letters and repetition/abbreviation marks must remain
+// individually preserved; the consonant-cluster rule must not absorb them.
+for (const special of ['ฤ', 'ฦ', 'ฯ', 'ๆ']) {
+  const specialEnds = ctx.NINO.clusterEnds(special);
+  assert.strictEqual(specialEnds[0], special.length,
+    'independent Thai character/mark must remain a valid single unit: ' + special);
+  assert.strictEqual(Array.from(new Lexicon([]).segment(special), x => x.w).join(''), special,
+    'special Thai character/mark must be preserved by segmentation: ' + special);
+}
+
 // All code units inside a consonant + stacked marks cluster must point to the
 // same cluster end, so Viterbi cannot cut between its base and its marks.
 const stacked = 'ก่้';
