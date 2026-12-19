@@ -65,16 +65,17 @@ S.stageKey=key;
 function save(){if(!S.stageKey||S.stageKey!==stageStorageKey())throw new Error('Repository/Branch เปลี่ยนก่อนบันทึก Staging');try{localStorage.setItem(S.stageKey,JSON.stringify(S.staged));}catch(e){throw new Error('บันทึก Staging ไม่สำเร็จ — เก็บข้อมูลเดิมไว้: '+e.message);}}
 function restore(){S.stageKey='';syncStageScope();}
 async function loadTree(force){
-var c=cfg(),key=treeScopeKey(c);
+var c=cfg(),key=treeScopeKey(c),configStamp=JSON.stringify(c);
 if(force||S.treeKey!==key){
 S.tree=null;S.treeAt=0;S.scopes={};S.blobs={};S.treeKey=key;
 }
 if(!force&&S.tree&&Date.now()-S.treeAt<60000)return S.tree;
 var epoch=++S.treeEpoch;
-var res=await api('GET','/git/trees/'+encPath(c.branch)+'?recursive=1');
+var res=await api('GET','/git/trees/'+encPath(c.branch)+'?recursive=1',null,undefined,c);
 if(!res.ok)throw new Error(await errText(res));
-if(epoch!==S.treeEpoch||S.treeKey!==key||stageStorageKey(cfg())!==stageStorageKey(c))throw new Error('Repository/Branch หรือคำขอ Tree เปลี่ยนระหว่างโหลด — กรุณาลองใหม่');
+if(epoch!==S.treeEpoch||S.treeKey!==key||JSON.stringify(cfg())!==configStamp)throw new Error('GitHub Config หรือคำขอ Tree เปลี่ยนระหว่างโหลด — กรุณาลองใหม่');
 var j=await res.json(),map={};
+if(epoch!==S.treeEpoch||S.treeKey!==key||JSON.stringify(cfg())!==configStamp)throw new Error('GitHub Config เปลี่ยนระหว่างแปลผล Tree — กรุณาลองใหม่');
 (j.tree||[]).forEach(function(e){if(e.type==='blob')map[e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};});
 S.tree={sha:j.sha,map:map,truncated:!!j.truncated};
 S.scopes={};
@@ -82,15 +83,17 @@ S.treeAt=Date.now();
 return S.tree;
 }
 async function loadScopedTree(prefix){
-var key=norm(prefix),c=cfg(),root=await loadTree(false),cached=S.scopes[key];
+var key=norm(prefix),c=cfg(),configStamp=JSON.stringify(c),root=await loadTree(false),cached=S.scopes[key];
+function scopeValid(){return JSON.stringify(cfg())===configStamp&&S.tree===root&&S.treeKey===treeScopeKey(c);}
+if(!scopeValid())throw new Error('GitHub Config เปลี่ยนระหว่างเตรียม subtree — กรุณาลองใหม่');
 if(cached&&cached.rootSha===root.sha)return cached;
 if(cached)delete S.scopes[key];
 var parts=key.split('/'),sha=root.sha;
 for(var i=0;i<parts.length;i++){
-var res=await api('GET','/git/trees/'+encodeURIComponent(sha));
-if(stageStorageKey(cfg())!==stageStorageKey(c)||S.tree!==root)throw new Error('GitHub Repository/Branch เปลี่ยนระหว่างสำรวจ subtree — กรุณาลองใหม่');
+var res=await api('GET','/git/trees/'+encodeURIComponent(sha),null,undefined,c);
+if(!scopeValid())throw new Error('GitHub Config เปลี่ยนระหว่างสำรวจ subtree — กรุณาลองใหม่');
 if(!res.ok)throw new Error(await errText(res));
-var node=await res.json(),entry=(node.tree||[]).filter(function(e){return e.path===parts[i];})[0];
+var node=await res.json();if(!scopeValid())throw new Error('GitHub Config เปลี่ยนระหว่างแปลผล subtree — กรุณาลองใหม่');var entry=(node.tree||[]).filter(function(e){return e.path===parts[i];})[0];
 if(!entry)throw new Error('ไม่พบ path ใน Git tree: '+prefix);
 if(entry.type==='blob'){
 if(i!==parts.length-1)throw new Error('path ไม่ใช่โฟลเดอร์: '+parts.slice(0,i+1).join('/'));
@@ -101,10 +104,10 @@ return S.scopes[key];
 if(entry.type!=='tree')throw new Error('ชนิด path ไม่รองรับ: '+prefix);
 sha=entry.sha;
 }
-var res=await api('GET','/git/trees/'+encodeURIComponent(sha)+'?recursive=1');
-if(stageStorageKey(cfg())!==stageStorageKey(c)||S.tree!==root)throw new Error('GitHub Repository/Branch เปลี่ยนระหว่างโหลด subtree — กรุณาลองใหม่');
+var res=await api('GET','/git/trees/'+encodeURIComponent(sha)+'?recursive=1',null,undefined,c);
+if(!scopeValid())throw new Error('GitHub Config เปลี่ยนระหว่างโหลด subtree — กรุณาลองใหม่');
 if(!res.ok)throw new Error(await errText(res));
-var tree=await res.json(),added=0;
+var tree=await res.json(),added=0;if(!scopeValid())throw new Error('GitHub Config เปลี่ยนระหว่างแปลผล subtree — กรุณาลองใหม่');
 (tree.tree||[]).forEach(function(e){if(e.type==='blob'){S.tree.map[parts.join('/')+'/'+e.path]={sha:e.sha,size:e.size||0,mode:e.mode||'100644'};added++;}});
 S.scopes[key]={added:added,truncated:!!tree.truncated,rootSha:root.sha};
 return S.scopes[key];
