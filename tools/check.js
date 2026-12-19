@@ -296,7 +296,10 @@ const FULL_TREE = exists('tools/file-roles.json') && exists('HANDOFF.md') && exi
 section('house state: state.json ต้องตรงกับโค้ดที่ commit ล่าสุด');
 {
   if (!exists('house/state.json')) fail('house/state.json หายไป');
-  else if (gitOut(['rev-parse', '--git-dir']) === null) console.log('  (ข้าม: ROOT นี้ไม่ใช่ git repo)');
+  else if (gitOut(['rev-parse', '--git-dir']) === null) {
+    if (FULL_TREE) fail('ROOT ดูเหมือนรีโปเต็ม แต่ Git ใช้งานไม่ได้ — ปฏิเสธการข้ามตรวจ house/state.json');
+    else console.log('  (ข้าม: ROOT นี้ไม่ใช่ git repo และไม่ใช่รีโปเต็ม)');
+  }
   else {
     const st = JSON.parse(rd('house/state.json'));
     const sha = st.git && st.git.head && st.git.head.fullSha;
