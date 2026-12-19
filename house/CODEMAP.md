@@ -56,7 +56,7 @@
 | `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages | 116 | CLAUDE_UNLOCK_HASH, CLAUDE_UNLOCK_KEY, CLAUDE_DEFAULT_MODEL, CLAUDE_MAX_TOKENS, CLAUDE_TIMEOUT, claudeHash, claudeIsUnlocked, claudeTryUnlock, claudeMessages, claudeGenerate |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ | 34 | S, ok, esc, P, starts, lineOf, findAll, res, an, prev, editBatch, v … (+12) |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
-| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 178 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, getCfg, KEY_PH, VAULT_FIELDS, setCfg, keyedFetch, geminiOpts … (+7) |
+| `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 195 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, getCfg, KEY_PH, VAULT_FIELDS, setCfg, keyedFetch, geminiOpts … (+7) |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง | 46 | — |
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 673 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
@@ -70,7 +70,7 @@
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น | 16 | CSYS, plain, rosterHas, chatMemBlock, chatMemUpdate, txt, chatTurn, cs, out, or |
 | `js/fonts.js` | ตัวเลือกฟอนต์ | 11 | F, GN, fams, stack, load, apply, open, s, mk |
-| `js/gemini-proxy.js` | Gemini ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก Pool เขียว/แดง แยกจาก Gemini เดิม | 317 | gpPatch, GP_OLD_URL, gpBase, gpToken, gpFetch, gpText, gpCallModel, gpListNames, gpTestOne, GP_NEW_CONCURRENCY, gpPool, gpDiscover … (+12) |
+| `js/gemini-proxy.js` | Gemini ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก Pool เขียว/แดง แยกจาก Gemini เดิม | 321 | gpPatch, GP_OLD_URL, gpBase, gpToken, gpFetch, gpText, gpCallModel, gpListNames, gpTestOne, GP_NEW_CONCURRENCY, gpPool, gpDiscover … (+12) |
 | `js/godview.js` | ภาพหน้าจอจริงก่อน/หลัง + เทียบ DOM เพื่อให้ AI เห็นผล | 215 | — |
 | `js/home-check.js` | ตรวจสุขภาพ 'บ้าน' (ขนาด/แฮช/ไวยากรณ์/ชื่อซ้ำ) + ลิงก์ให้ AI ภายนอก | 28 | esc, msg, sha, files, lib, read, tops, report, i, q, sw, ed … (+6) |
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด | 325 | AC, T, AVATAR, KEYS, ALIAS, KRE, OPEN, esc, parse, ents, m, tidy … (+69) |
@@ -125,7 +125,7 @@
 | `js/ui-dock.js` | จัดตำแหน่งปุ่ม: ย้าย GH และศูนย์ดาวน์โหลดฉากไปแถบเลื่อนด้านบน และเปลี่ยนปุ่มแนบรูปเป็นเครื่องหมายบวก | 31 | $, bar, dock, tb, gh, g, d, sc, plus, b, run |
 | `js/ui-input.js` | ส่งข้อความ ยกเลิกงาน คัดลอก ตัวตรวจ (inspector) และแท็บ | 343 | _sendLock, updatePhaseUI, endPhaseUI, enterTaskMode, exitTaskMode, handleUserSend, cancelCurrent, copyToClipboard, fallbackCopy, installLogs, switchTab |
 | `js/ui-render.js` | วาดแชท/ข้อความ/เช็กลิสต์/แบนเนอร์/ toast และแถบงบ | 601 | chatContainer, quickReplyContainer, budgetProgressBar, budgetTokenText, sessionPhaseBadge, memoryDrawer, escapeHtml, ninoHardRefresh, sensoryCueState, updateSensoryBanner, stripSensoryCueForDisplay, requestSensoryCueFallback … (+32) |
-| `js/ui-tools.js` | หน้าต่างเครื่องมือ UI: นำเข้าไฟล์ นำเข้า/ส่งออกความจำ ตั้งค่า ค้น/แทนที่ | 182 | handleMemoryExport, exportNative, handleMemoryImport, openSettings, toggleProviderFields, saveSettings, bind, claudeAddOption |
+| `js/ui-tools.js` | หน้าต่างเครื่องมือ UI: นำเข้าไฟล์ นำเข้า/ส่งออกความจำ ตั้งค่า ค้น/แทนที่ | 187 | handleMemoryExport, exportNative, handleMemoryImport, openSettings, toggleProviderFields, saveSettings, bind, claudeAddOption |
 | `js/video-surface.js` | ศูนย์กลางวิดีโอ (ninoVideo): ซ่อนคลิปจนกว่าเฟรมแรกพร้อม และดักจับ <video> ทุกตัวใน DOM | 93 | — |
 | `js/web-search.js` | ค้นเว็บ (เปิด/ปิดได้) ใช้ในแชทและห้องเรียน: Wikipedia, DuckDuckGo, Stack Overflow, Google ผ่าน Gemini; เครื่องมือ web_search | 309 | LS, pending, CAP, cap, on, setOn, G, get, plain, isThai, wiki, h … (+91) |
 | `js/zombie.js` | ปุ่มเปิด Zombie Warehouse และหน้าเกมเต็มจอในไอเฟรม ใช้สำเนาในแอปก่อน ไม่มีก็เปิดเว็บจริง (ดู js/zombie.js) | 204 | URL_SITE, LOCAL, WAIT_MS, PROBE_MS, MSG_FIRST, MSG_FAIL, CSS, ICON_FULL, ICON_EXIT, ICON_DOCK, root, loaded … (+21) |
@@ -161,11 +161,11 @@
 | `android/app/src/main/java/app/nino/SettingsActivity.kt` | หน้าโฮม NINO (H2c): Activity หน้าตั้งค่า ให้ข้อมูลเครื่องผ่านสะพาน NinoSettings และปิดหน้าด้วย close() | 105 | SettingsActivity, onCreate, onActivityResult, onDestroy |
 | `android/app/src/main/java/app/nino/Snap.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 118 | Snap, take, drawFallback, save, prune, list, delete |
 | `android/app/src/main/java/app/nino/StoreActivity.kt` | หน้าโฮม NINO (H2d): Activity ร้านแอป แสดงแอปที่เปิดได้ เลือกไฟล์ .apk คัดลอกเข้าแคชแล้วให้ระบบติดตั้งพร้อมยืนยัน | 160 | StoreActivity, onCreate, onActivityResult, importAndInstall, status, onDestroy |
-| `android/app/src/main/java/app/nino/Vault.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 70 | Vault, key, set, get, has, delete |
+| `android/app/src/main/java/app/nino/Vault.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 75 | Vault, key, set, get, has, delete |
 | `android/app/src/main/java/com/avendrasolviera/adtraphone/NativeLlama.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 64 | NativeLlama, interface |
 
 ## ops ของสะพาน native (NativeBridge.kt) — 51 op
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `gemini_key` · `github_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 132 ไฟล์ · 30981 บรรทัด
+รวม 132 ไฟล์ · 31012 บรรทัด
