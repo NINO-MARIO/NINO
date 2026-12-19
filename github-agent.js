@@ -329,22 +329,24 @@ var failed=scan.filter(function(p,k){return texts[k]===null;}),failedNote=failed
 var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไฟล์':'';
 var ctx=Math.max(0,Math.min(3,+a.context||0)),max=Math.max(1,Math.min(60,+a.max||30)),out=[],cnt=0;
 function snip(l,idx,len){return l.length<=180?l:'…'+l.slice(Math.max(0,idx-70),idx+len+70)+'…';}
+var hitLimit=false;
 scan.forEach(function(p,k){
 var t=texts[k];
-if(t==null||cnt>=max)return;
+if(t==null)return;
 var ls=t.split('\n');
-for(var i=0;i<ls.length&&cnt<max;i++){
+for(var i=0;i<ls.length;i++){
 var m=re.exec(ls[i]);
 if(!m)continue;
+if(cnt>=max){hitLimit=true;break;}
 cnt++;
 for(var b=Math.max(0,i-ctx);b<i;b++)out.push(p+':'+(b+1)+'- '+clip(ls[b],160));
 out.push(p+':'+(i+1)+': '+snip(ls[i],m.index,m[0].length));
 for(var f=i+1;f<=Math.min(ls.length-1,i+ctx);f++)out.push(p+':'+(f+1)+'- '+clip(ls[f],160));
 }
 });
-var txt=out.join('\n');
+var txt=out.join('\n'),hitNote=hitLimit?' — HIT_LIMIT มีผลลัพธ์เพิ่มเติม จำกัดที่ '+max+' hits':'';
 S.turn.read+=txt.length;
-return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+']\n'+(txt||'(ไม่พบ)'));
+return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+hitNote+']\n'+(txt||'(ไม่พบ)'));
 };
 T.gh_edit=async function(a){
 var p=norm(a.path),ops=a.ops;
