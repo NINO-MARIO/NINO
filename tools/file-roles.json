@@ -400,5 +400,6 @@
   "mim/engine/02-brain-registry.js": "ทะเบียนสมองแบบ adapter-first: ตรวจ descriptor, capability, privacy consent, timeout, cancellation และผลลัพธ์มาตรฐาน",
   "mim/tests/brain-registry-test.js": "ทดสอบสัญญา Brain Registry แบบออฟไลน์: ลงทะเบียน, capability, consent, cancellation, timeout และข้อผิดพลาด",
   "mim/engine/63-adapters.js": "อะแดปเตอร์ตัวแรกที่นำความรู้ภาษาไทยแบบตารางของ Primary เข้า Brain Registry โดยคง API เดิมไว้",
-  "mim/tests/brain-registry-adapters-test.js": "ทดสอบอะแดปเตอร์ Thai Primary ผ่าน Brain Registry ทั้งคำตอบที่รู้และการ abstain เมื่อไม่รู้"
+  "mim/tests/brain-registry-adapters-test.js": "ทดสอบอะแดปเตอร์ Thai Primary ผ่าน Brain Registry ทั้งคำตอบที่รู้และการ abstain เมื่อไม่รู้",
+  "android/app/src/main/java/app/nino/BridgeRequestIds.kt": "ทะเบียน request ID ของ Native Bridge: จำกัดความยาวและป้องกัน ID ซ้ำระหว่างคำขอยังทำงาน"
 }
