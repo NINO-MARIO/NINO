@@ -285,6 +285,28 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(secretPayload.includes('[REDACTED PRIVATE KEY]') && secretPayload.includes('[REDACTED JWT]'), 'redacted private keys and JWTs are forwarded as markers only');
   ok(rawCredentials.every(v => !secretPayload.includes(v)), 'no raw fixture credential enters Gemini history');
 
+  // ข้อความที่ผู้ใช้พิมพ์เองต้องถูกปกปิดทั้งบรรทัด echo และ Gemini request
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = ['รับคำขอทดสอบแล้ว'];
+  });
+  const typedSecretCallStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(token => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent inspect ' + token;
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }, secretGitHubToken);
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 1 &&
+    document.querySelector('#nino-console .nc-out').textContent.includes('[REDACTED TOKEN]'),
+    typedSecretCallStart, { timeout: 10000 });
+  const typedSecretState = await P.evaluate(n => ({
+    calls: window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)),
+    output: document.querySelector('#nino-console .nc-out').textContent
+  }), typedSecretCallStart);
+  ok(typedSecretState.output.includes('[REDACTED TOKEN]'), 'user-entered credential is redacted in the echoed Terminal command');
+  ok(!typedSecretState.output.includes(secretGitHubToken), 'raw user-entered credential never appears in Terminal output');
+  ok(typedSecretState.calls.every(v => !v.includes(secretGitHubToken)), 'raw user-entered credential never enters Gemini request history');
+
   // ไม่มี GitHub config: Agent ต้องไม่แสร้งว่าอ่าน Repository และไม่ fallback ไป Shell
   const requestCountBefore = apiRequests.length;
   await P.evaluate(() => {
