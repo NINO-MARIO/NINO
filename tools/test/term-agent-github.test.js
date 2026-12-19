@@ -251,6 +251,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   
   // ข้อมูล credential ในไฟล์ Repository ต้องถูกปกปิดก่อนแสดงผลและก่อนส่งกลับเข้า Gemini
   // Read the complete 12-line fixture so every provider format reaches the redaction boundary.
+  // Includes the Google-specific API key prefix as well as generic named credentials.
   await P.evaluate(() => {
     localStorage.setItem('nino-gh-config', JSON.stringify({ owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token' }));
     window.__agentReplyIndex = 0;
