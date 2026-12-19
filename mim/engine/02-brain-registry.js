@@ -68,14 +68,11 @@
     return [...brains.values()].map(publicDescriptor);
   }
 
-  function policyAllows(d, policy) {
+  function policyAllows(d) {
     if (d.privacy === 'local-only') return true;
-    const consent = policy && policy.consent;
-    return !!(policy
-      && policy.network === 'user-opted-online'
-      && consent && consent.granted === true
-      && consent.scope === d.id
-      && Number.isFinite(Number(consent.at)) && Number(consent.at) > 0);
+    // A request-supplied policy object is caller-controlled data, not proof of user consent.
+    // v1 has no trusted native/host consent authority, so every online adapter fails closed.
+    return false;
   }
 
   function resolve(capability, policy) {
