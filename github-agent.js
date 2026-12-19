@@ -150,6 +150,7 @@ return text.replace(/\r\n/g,'\n');
 }
 function crlfOf(p){var s=S.staged[p];if(s)return !!s.crlf;var e=S.tree&&S.tree.map[p];return !!(e&&S.blobs[e.sha]&&/\r\n/.test(S.blobs[e.sha]));}
 function rev(p){return S.staged[p]?S.staged[p].rev:0;}
+function stageStamp(){return JSON.stringify(Object.keys(S.staged).sort().map(function(p){var x=S.staged[p];return[p,x.rev,!!x.del,x.text.length];}));}
 function put(p,text,base,baseSha,crlf,del){
 var c=S.staged[p],next={text:text,base:c?c.base:base,baseSha:c?c.baseSha:baseSha,crlf:c?c.crlf:!!crlf,rev:(c?c.rev:0)+1,del:!!del};
 S.staged[p]=next;try{save();}catch(e){if(c)S.staged[p]=c;else delete S.staged[p];throw e;}
@@ -448,10 +449,10 @@ return true;
 function hot(p){if(S.staged[p])return 1;var e=S.tree.map[p];return e&&S.blobs[e.sha]!==undefined?1:0;}
 paths.sort(function(x,y){return hot(y)-hot(x);});
 var scan=paths.slice(0,LIM.grepFiles),skipped=paths.length-scan.length;
-var rootTree=S.tree,rootKey=treeScopeKey(cfg()),configStamp=JSON.stringify(cfg());
+var rootTree=S.tree,rootKey=treeScopeKey(cfg()),configStamp=JSON.stringify(cfg()),stageSnapshot=stageStamp();
 if(initialStamp!==configStamp||initialScope!==stageStorageKey()||initialTree!==rootTree||initialTreeKey!==S.treeKey)return fail('GitHub Config/Repository/Branch หรือ Tree เปลี่ยนก่อนเริ่มสแกน — กรุณาลองใหม่');
 var scanResults=await mapLimit(scan,6,async function(p){try{var text=await getText(p);return{text:text,error:text===null?'ไม่พบไฟล์ใน tree ที่โหลดไว้ (อาจเป็น tree เก่าหรือสถานะเปลี่ยน)':null};}catch(e){return{text:null,error:String(e&&e.message||e)};}});
-if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp)return fail('GitHub Repository/Branch/Config เปลี่ยนระหว่างค้นหา — ยกเลิกผลลัพธ์ชุดนี้ กรุณาค้นใหม่');
+if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp||stageStamp()!==stageSnapshot)return fail('GitHub Repository/Branch/Config หรือ Staging เปลี่ยนระหว่างค้นหา — ยกเลิกผลลัพธ์ชุดนี้ กรุณาค้นใหม่');
 var failed=scanResults.map(function(r,k){return r.text===null?scan[k]+' ('+r.error+')':null;}).filter(Boolean),failedNote=failed.length?' — READ_FAILED '+failed.slice(0,8).join('; ')+(failed.length>8?' และอีก '+(failed.length-8)+' ไฟล์':''):'';
 var limitNote=skipped>0?' — SCAN_LIMIT ข้าม '+skipped+' ไฟล์':'';
 var fileLimitNote=excludedBinary||excludedLarge?' — FILE_LIMIT ข้ามไบนารี '+excludedBinary+' และไฟล์ใหญ่ '+excludedLarge+' ไฟล์':'';
@@ -475,6 +476,7 @@ for(var f=i+1;f<=Math.min(ls.length-1,i+ctx);f++)out.push(p+':'+(f+1)+'- '+clip(
 });
 var txt=out.join('\\n'),hitNote=hitLimit?' — HIT_LIMIT มีผลลัพธ์เพิ่มเติม จำกัดที่ '+max+' hits':'',outputLimit=txt.length>LIM.result;
 if(outputLimit)txt=txt.slice(0,LIM.result)+'\\n…[OUTPUT_LIMIT ผลลัพธ์ถูกตัดที่ '+LIM.result+' ตัวอักษร; แบ่ง path หรือปรับ pattern เพื่ออ่านต่อ]';
+if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp||stageStamp()!==stageSnapshot)return fail('GitHub Repository/Branch/Config หรือ Staging เปลี่ยนก่อนส่งผลค้นหา — กรุณาค้นใหม่');
 S.turn.read+=txt.length;
 return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+fileLimitNote+treeNote+hitNote+(outputLimit?' — OUTPUT_LIMIT':'')+']\\n'+(txt||'(ไม่พบ)'));
 };
@@ -745,13 +747,13 @@ if(!Array.isArray(secs)||!secs.length)return fail('sections required: [{path,sta
 if(secs.length>5)return fail('max 5 sections');
 await loadTree(false);
 if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp)return fail('GitHub Config/Repository/Branch เปลี่ยนก่อนอ่านหลายไฟล์ — กรุณาลองใหม่');
-var rootTree=S.tree,rootKey=S.treeKey,out=[],totalChars=0;
+var rootTree=S.tree,rootKey=S.treeKey,stageSnapshot=stageStamp(),out=[],totalChars=0;
 for(var i=0;i<secs.length;i++){
 var sec=secs[i]||{},p=norm(sec.path),stRaw=sec.startLine==null?1:Number(sec.startLine),enRaw=sec.endLine==null?null:Number(sec.endLine),startRev=rev(p);
 if(!Number.isSafeInteger(stRaw)||stRaw<1)return fail('startLine ต้องเป็นเลขจำนวนเต็มตั้งแต่ 1 ขึ้นไปสำหรับ '+p);
 if(enRaw!==null&&(!Number.isSafeInteger(enRaw)||enRaw<stRaw))return fail('endLine ต้องเป็นเลขจำนวนเต็มและไม่น้อยกว่า startLine สำหรับ '+p);
 var t=await getText(p);
-if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp||S.tree!==rootTree||S.treeKey!==rootKey||rev(p)!==startRev)return fail('GitHub Config/Repository/Branch, Git tree หรือไฟล์ Stage เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้');
+if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp||S.tree!==rootTree||S.treeKey!==rootKey||stageStamp()!==stageSnapshot||rev(p)!==startRev)return fail('GitHub Config/Repository/Branch, Git tree หรือ Staging เปลี่ยนระหว่างอ่านหลายไฟล์ — ยกเลิกผลลัพธ์ชุดนี้');
 if(t===null)return fail('ไม่พบไฟล์ '+p+' ใน sections ลำดับ '+(i+1)+' — ยกเลิกผลลัพธ์เพื่อไม่ให้เข้าใจว่าการอ่านครบ');
 var ls=t.split('\n'),tot=ls.length,st=stRaw;
 if(st>tot)return fail('ช่วงบรรทัดไม่ถูกต้องสำหรับ '+p+' (ไฟล์มี '+tot+' บรรทัด)');
@@ -763,7 +765,7 @@ totalChars+=section.length;
 if(totalChars>LIM.result-500)return fail('multi_read เกิน OUTPUT_LIMIT — แบ่ง sections หรือช่วงบรรทัดให้แคบลง; ไม่มีการส่งผลลัพธ์ที่ถูกตัด');
 out.push(section);
 }
-if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp||S.tree!==rootTree||S.treeKey!==rootKey)return fail('GitHub Config, Tree หรือ Repository เปลี่ยนก่อนส่งผลหลายไฟล์ — กรุณาอ่านใหม่');
+if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==configStamp||S.tree!==rootTree||S.treeKey!==rootKey||stageStamp()!==stageSnapshot)return fail('GitHub Config, Tree, Repository หรือ Staging เปลี่ยนก่อนส่งผลหลายไฟล์ — กรุณาอ่านใหม่');
 return good('multi_read '+secs.length+'/5:\n'+out.join('\n---\n'));
 };
 T.gh_read_func=async function(a){
