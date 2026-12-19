@@ -924,7 +924,7 @@ i++;
 }
 if(templateMode)issue('unterminated template literal');
 stack.forEach(function(x){issue(x.interpolation?'unclosed template interpolation from line '+x.line:'unclosed '+x.ch+' from line '+x.line);});
-var ext=extOf(p),moduleLike=/^\\s*(import|export)\\s/m.test(txt),syntax=null;
+var ext=extOf(p),moduleLike=/^\s*(import|export)\s/m.test(txt),syntax=null;
 if(ext==='js'||ext==='cjs')syntax=jsErr(txt);
 if(syntax)issue('JavaScript syntax: '+syntax);
 var sc=(txt.match(/<script(?![^>]*src)/gi)||[]).length;
