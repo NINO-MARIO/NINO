@@ -1542,7 +1542,7 @@
   function renderHomeLlmStatus() {
     var m = homeModelInfo();
     homeChatDownloadEl.hidden = !m.libraryOk || m.installed;
-    homeChatDownloadEl.textContent = 'ดาวน์โหลดโมเดล · ' + Math.max(1, Math.round(m.bytes / 1048576)) + ' MiB';
+    homeChatDownloadEl.textContent = 'ดาวน์โหลด Qwen3 0.6B · ' + Math.max(1, Math.round(m.bytes / 1048576)) + ' MiB';
     homeChatInputEl.disabled = !m.libraryOk;
     homeChatSendEl.disabled = !m.libraryOk || homeChatBusy;
     if (!m.libraryOk) {
@@ -1552,8 +1552,8 @@
       homeChatStatusEl.textContent = 'ยังไม่ได้ติดตั้งโมเดลภาษาในเครื่อง';
       homeChatSay('สวัสดีค่ะ ฉันอยู่ตรงนี้แล้ว ดาวน์โหลดโมเดลออฟไลน์ก่อน แล้วเราจะคุยกันได้โดยไม่ต้องใช้อินเทอร์เน็ต');
     } else {
-      homeChatStatusEl.textContent = m.loaded ? 'โมเดลออฟไลน์พร้อมคุย' : 'ติดตั้งโมเดลแล้ว · โหลดเมื่อส่งข้อความ';
-      homeChatSay('สวัสดีค่ะ ฉันพร้อมคุยกับคุณแบบออฟไลน์แล้ว');
+      homeChatStatusEl.textContent = m.loaded ? 'Qwen3 0.6B Q8_0 · ออฟไลน์พร้อมคุย' : 'Qwen3 0.6B Q8_0 ติดตั้งแล้ว · โหลดเมื่อส่งข้อความ';
+      homeChatSay('สวัสดีค่ะ ฉันพร้อมคุยแบบออฟไลน์แล้ว ใช้โมเดลขนาดเล็ก จึงอาจตอบได้จำกัดกว่าระบบออนไลน์ค่ะ');
     }
   }
 
@@ -1615,6 +1615,7 @@
   function sendHomeChat() {
     var text = homeChatInputEl.value.trim();
     if (!text || homeChatBusy) return;
+    if (!homeLlmStatus) { homeChatSay('กำลังตรวจสอบโมเดลออฟไลน์...'); refreshHomeLlmStatus(); return; }
     var model = homeModelInfo();
     if (!model.libraryOk) { homeChatSay('อุปกรณ์นี้ยังไม่รองรับโมเดลออฟไลน์'); return; }
     if (!model.installed) { homeChatSay('ต้องดาวน์โหลดโมเดลออฟไลน์ก่อนนะคะ'); homeChatDownloadEl.hidden = false; return; }
@@ -1674,7 +1675,7 @@
       homeLlmStatus = result.status || homeLlmStatus;
       renderHomeLlmStatus();
       homeChatStatusEl.textContent = 'ดาวน์โหลดและตรวจสอบไฟล์เรียบร้อยแล้ว';
-      homeChatSay('ติดตั้งโมเดลออฟไลน์เรียบร้อยแล้ว ลองพิมพ์คุยกับฉันได้เลยค่ะ');
+      homeChatSay('ติดตั้ง Qwen3 0.6B สำหรับคุยออฟไลน์เรียบร้อยแล้ว ลองพิมพ์คุยกับฉันได้เลยค่ะ');
     }).catch(function (e) {
       var code = String(e && e.message || 'DOWNLOAD_HTTP');
       homeChatSay(homeChatErrorText(code));
