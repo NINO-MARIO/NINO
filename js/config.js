@@ -9,6 +9,36 @@ const DEFAULT_CFG = {
 // proxy เครื่องเดิมในสิงคโปร์ถูกลบแล้ว ค่าที่บันทึกไว้จึงถูกอ่านเป็น URL ใหม่ (Oregon)
 const DEAD_PROXY_URL = 'https://nino-claude-proxy.onrender.com';
 const LIVE_PROXY_URL = 'https://nino-proxy-oregon.onrender.com';
+
+// ปลายทางที่ Native Vault อนุญาต: ต้องตรง HTTPS host และ base path แบบ exact เท่านั้น
+const PROVIDER_ENDPOINTS = {
+    claudeProxyUrl: { origin: LIVE_PROXY_URL, path: '' },
+    gpUrl: { origin: LIVE_PROXY_URL, path: '' },
+    ninearmBaseUrl: { origin: 'https://gateway.9arm.co', path: '/v1' },
+};
+function validateProviderEndpoint(field, value) {
+    const policy = PROVIDER_ENDPOINTS[field];
+    if (!policy)
+        return { ok: false, message: 'ไม่รู้จักช่อง URL ของผู้ให้บริการ' };
+    const raw = String(value || '').trim();
+    if (!raw)
+        return { ok: false, message: 'กรุณาระบุ URL ของผู้ให้บริการ' };
+    let u;
+    try { u = new URL(raw); }
+    catch (_) { return { ok: false, message: 'รูปแบบ URL ไม่ถูกต้อง' }; }
+    if (u.protocol !== 'https:' || u.origin !== policy.origin || u.username || u.password || u.search || u.hash)
+        return { ok: false, message: 'URL นี้ไม่อยู่ในรายการปลอดภัย: อนุญาตเฉพาะ ' + policy.origin + (policy.path || '/') };
+    const path = u.pathname.replace(/\\/+$/, '');
+    if (path !== policy.path)
+        return { ok: false, message: 'Path ของ URL ไม่ถูกต้อง: ต้องเป็น ' + (policy.path || '/') };
+    return { ok: true, url: policy.origin + policy.path };
+}
+function assertProviderEndpoint(field, value) {
+    const result = validateProviderEndpoint(field, value);
+    if (!result.ok)
+        throw new Error(result.message);
+    return result.url;
+}
 function getCfg() {
     try {
         const c = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
@@ -37,6 +67,15 @@ function setCfg(c) {
     const next = Object.assign({}, c);
     const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
     const previous = getCfg();
+    // ตรวจเฉพาะ endpoint ที่กำลังเปลี่ยนหรือ provider ที่เพิ่งถูกเลือก เพื่อไม่ให้ URL เก่าที่ไม่ได้ใช้ขวางการตั้งค่าอื่น
+    const endpointFields = ['claudeProxyUrl', 'gpUrl', 'ninearmBaseUrl'];
+    for (const field of endpointFields) {
+        const activeProvider = field === 'claudeProxyUrl' ? 'claude' : field === 'gpUrl' ? 'gemini-proxy' : '9arm';
+        if (next[field] !== previous[field] || (next.provider !== previous.provider && next.provider === activeProvider)) {
+            if (String(next[field] || '').trim())
+                assertProviderEndpoint(field, next[field]);
+        }
+    }
     const writes = [];
     if (lvl >= 8) {
         for (const f of VAULT_FIELDS) {
