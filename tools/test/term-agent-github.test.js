@@ -28,7 +28,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const apiRequests = [];
   let transientCommitFailures = 1, persistentCommitFailures = 0;
   let activeCommitSha = 'commit-test-1', activeTreeSha = 'tree-test-1';
-  let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\nRepository read works.\n';
+  let activeReadmeSha = 'blob-readme-1', activeReadmeText = '# NINO test repository\n## Architecture\nRepository read works.\n';
   let missingReadmeBlob = false;
   const longLine = 'A'.repeat(12050) + 'NINO_LONG_LINE_TAIL';
   await P.route('https://api.github.com/**', async route => {
@@ -114,6 +114,26 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(apiRequests.some(r => r.path.endsWith('/git/blobs/blob-long-1')), 'long-line file is fetched from the GitHub blob API');
   ok(apiRequests.filter(r => r.path.endsWith('/commits/main')).length >= 2, 'a transient GitHub network failure is retried and recovered');
   ok(state.commandCards === 0, 'Repository inspection does not create Shell RUN command cards');
+
+  // gh_outline ต้องคืนบรรทัดจริง ไม่ใช่ตัวอักษร backslash+n และต้องนับบรรทัดจากไฟล์จริง
+  await P.evaluate(() => {
+    window.__agentReplyIndex = 0;
+    window.__agentReplies = [
+      'ขอโครงสร้าง README\nGH: gh_outline {"path":"README.md"}',
+      'ได้รับ outline ของ README แล้ว'
+    ];
+  });
+  const outlineCallStart = await P.evaluate(() => window.__agentCalls.length);
+  await P.evaluate(() => {
+    const f = document.querySelector('#nino-console .nc-in'), i = f.querySelector('input');
+    i.value = 'agent ขอ outline ของ README';
+    f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  });
+  await P.waitForFunction(n => window.__agentCalls.length >= n + 2, outlineCallStart, { timeout: 10000 });
+  const outlineResult = await P.evaluate(n => JSON.stringify(window.__agentCalls[n + 1] && window.__agentCalls[n + 1].contents), outlineCallStart);
+  ok(outlineResult.includes('OUTLINE README.md 4 บรรทัด'), 'gh_outline reports the real source line count');
+  ok(outlineResult.includes('L1 # NINO test repository') && outlineResult.includes('L2 ## Architecture'), 'gh_outline returns each Markdown heading');
+  ok(outlineResult.includes('\\nL2 ## Architecture'), 'gh_outline separates outline entries with an actual newline');
 
   // gh_grep อ่านหลายไฟล์: ใช้ commit/tree ใหม่เพื่อให้ fixture README เปลี่ยนตาม snapshot จริง
   activeCommitSha = 'commit-test-grep';
