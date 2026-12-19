@@ -112,7 +112,7 @@ if (files.includes(MAIN_KT) && files.includes(BRIDGE_KT)) {
   else ok();
   if (!bridge.includes('authHeader.isEmpty()') || !bridge.includes('authQuery.isEmpty()')) fail('GitHub Native Vault credential must only be sent as Authorization header, never custom header/query');
   else ok();
-  if (!bridge.includes('if (av == "github_token" && secret.isNullOrEmpty())')) fail('GitHub Native Vault request must fail closed when token is missing or unreadable');
+  if (!bridge.includes('if ((av == "github_token" || av == "gemini_key") && secret.isNullOrEmpty())')) fail('GitHub Native Vault request must fail closed when token is missing or unreadable');
   else ok();
 }
 

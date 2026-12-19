@@ -87,13 +87,22 @@ class NativeBridge(
         /** พารามิเตอร์ URL ที่เนทีฟเติมค่าจากตู้นิรภัยได้ */
         val AUTH_QUERY = setOf("key")
         internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
-            if (name != "github_token") return true
-            return url.protocol.equals("https", true) &&
-                url.host.equals("api.github.com", true) &&
+            val secureOrigin = url.protocol.equals("https", true) &&
                 (url.port == -1 || url.port == 443) &&
-                url.userInfo == null &&
-                authHeader.isEmpty() &&
-                authQuery.isEmpty()
+                url.userInfo == null
+            return when (name) {
+                "github_token" -> secureOrigin &&
+                    url.host.equals("api.github.com", true) &&
+                    authHeader.isEmpty() &&
+                    authQuery.isEmpty()
+                "gemini_key" -> secureOrigin &&
+                    url.host.equals("generativelanguage.googleapis.com", true) &&
+                    authHeader.equals("x-goog-api-key", true) &&
+                    authQuery.isEmpty()
+                // Only the credential names declared by the app's provider config may be sent.
+                // Unknown/future vault entries are denied until an explicit host policy is added.
+                else -> false
+            }
         }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
         const val SAVE_MAX_B64 = 24 * 1024 * 1024
@@ -673,8 +682,8 @@ class NativeBridge(
             val aq = m.optString("authQuery")
             val av = m.optString("authVault")
             val ah = m.optString("authHeader")
-            if (av == "github_token" && !allowsVaultTarget(av, url, ah, aq)) {
-                throw BridgeError("GitHub Token ใช้ได้เฉพาะ HTTPS api.github.com บนพอร์ตมาตรฐานผ่าน Authorization เท่านั้น", "vault-host-denied")
+            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
+                throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
             }
             if (aq.isNotEmpty()) {
                 val qv = m.optString("authVault")
@@ -703,7 +712,10 @@ class NativeBridge(
             if (av.isNotEmpty()) {
                 if (!Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
                 val secret = vault.get(av)
-                if (av == "github_token" && secret.isNullOrEmpty()) throw BridgeError("ไม่พบ GitHub Token ในตู้นิรภัย กรุณาบันทึก Token ใหม่", "vault-missing")
+                if ((av == "github_token" || av == "gemini_key") && secret.isNullOrEmpty()) {
+                    val label = if (av == "github_token") "GitHub Token" else "Gemini API key"
+                    throw BridgeError("ไม่พบ $label ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
+                }
                 if (ah.isEmpty()) {
                     if (secret != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $secret")
                 } else {
