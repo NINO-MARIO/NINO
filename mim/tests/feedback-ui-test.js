@@ -15,6 +15,24 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(1500);
   await P.click('#mode-mim');
   await sleep(300);
+
+  // Browser smoke test: the real chat runtime must expose the adapter-first registry.
+  const registry = await P.evaluate(() => {
+    const r = window.NINO && window.NINO.BrainRegistry;
+    const d = r && r.get('thai.primary');
+    return {
+      present: !!r,
+      size: r ? r.size : 0,
+      adapter: d ? { id: d.id, privacy: d.privacy, capabilities: d.capabilities } : null
+    };
+  });
+  ok(registry.present, 'Brain Registry is present in the opened MiM runtime');
+  ok(registry.size === 1, 'one explicitly registered adapter is available at startup: ' + JSON.stringify(registry));
+  ok(registry.adapter && registry.adapter.id === 'thai.primary' &&
+    registry.adapter.privacy === 'local-only' &&
+    registry.adapter.capabilities.indexOf('thai.primary.answer') >= 0,
+    'Thai Primary adapter metadata and local-only boundary are present: ' + JSON.stringify(registry));
+
   // เปิดใช้งานมิ้มก่อน (ค่าเริ่มต้นปิดอยู่ ตามที่ผู้ใช้เห็น)
   await P.evaluate(() => { const b = document.getElementById('mim-enable'); if (b && !b.hidden) b.click(); });
   await sleep(300);
