@@ -48,7 +48,7 @@ jobs:
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
       - name: MiM thinker/chat evidence and cancellation regressions
-        run: node mim/tests/brain-refs-test.js
+        run: node mim/tests/brain-refs-regression-test.js
       - name: Thai lexicon segmentation boundary regression tests (offline)
         run: node mim/tests/lexicon-segmentation-test.js
       - name: Keyboard Brain specialist regression tests (offline)
