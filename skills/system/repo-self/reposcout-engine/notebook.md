@@ -48,3 +48,9 @@
 - CI บน head 8cf8beb ล้มเพราะ NOW.md และแมนิเฟสต์ (home.json, ai/manifest.json) ไม่ตรงกับโค้ด: แก้โดยสร้างไฟล์ที่สร้างอัตโนมัติใหม่ตามลำดับในแผนข้อ 9
 - เพิ่มในแผนข้อ 9: กติกาไฟล์ร่วม, ลำดับสร้างไฟล์, ประตูตามชนิดงาน, merge-guard, และการบันทึกผลพร้อม head SHA
 - Phase A: ทำแล้วบางส่วนใน docs/REPOSCOUT_AUDIT_2026-12-20.md ให้ต่อยอดจากเอกสารนั้น
+
+
+## 2026-12-20 — Autonomous Intelligence Fabric Phase 1 baseline
+- อาการ: CODEMAP ยังตอบความสัมพันธ์ skill/task/test ไม่ครบ → สาเหตุ: `tools/gen-codemap.js` สร้าง file/symbol inventory; `skill-lib.js` โหลดเล่มและ `js/lib-health.js` ตรวจสุขภาพ แต่ยังไม่มี task-aware selector → วิธี: ต่อ generator/loader เดิมด้วย graph ที่มี provenance ห้ามสร้าง map หรือ skill loader ซ้ำ
+- `house/coordinator.js` สร้าง `parallel_groups` แบบ advisory; ไม่มี worker dispatch หรือ persistent lease ให้รายงานสถานะตามจริง
+- Snapshot ที่ตรวจ: PR #205 head `d73e242114e7a2cbb5c504c7d96c29f44716d791`, 39 Skill.md + 39 notebooks + 8 docs.md; ต้อง re-fetch SHA ก่อนใช้เป็นสถานะปัจจุบัน
