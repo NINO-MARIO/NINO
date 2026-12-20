@@ -65,7 +65,9 @@
     }
 
     const toolName = input.toolName.trim();
-    const policy = CATALOG[toolName];
+    const policy = Object.prototype.hasOwnProperty.call(CATALOG, toolName)
+      ? CATALOG[toolName]
+      : null;
     if (!policy) {
       return {
         status: 'ok',
