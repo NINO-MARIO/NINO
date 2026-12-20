@@ -760,7 +760,7 @@ const validMiniTurn = (over) => Object.assign({
 check('mini-agent protocol: participant cards distinguish delegates from literal model copies', () => {
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard()).ok, true);
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ representation: 'literal_clone' })).ok, false);
-  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ context_allowlist: ['mim_private'] })).ok, true);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ context_allowlist: ['mim_private'] })).ok, false);
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ unexpected_tool_access: true })).ok, false);
 });
 check('mini-agent protocol: validates bounded sessions and rejects duplicate or oversized participants', () => {
@@ -794,9 +794,11 @@ check('mini-agent protocol: appendTurn and session transitions require monotonic
     turn_id: 'council-turn-002', sequence: 2, created_at: '2026-12-20T11:59:00Z',
   })).ok, false);
   const crossed = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
-  assert.strictEqual(crossed.ok, false);
-  const collecting = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
-  assert.strictEqual(collecting.ok, false);
+  assert.strictEqual(crossed.ok, true);
+  const invalidSkip = miniAgent.advanceSession(validMiniSession(), 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
+  assert.strictEqual(invalidSkip.ok, false);
+  const missingEvidence = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', '');
+  assert.strictEqual(missingEvidence.ok, false);
   const started = miniAgent.advanceSession(validMiniSession(), 'collecting', '2026-12-20T12:01:00Z', 'event:session-opened');
   assert.strictEqual(started.ok, true);
   assert.strictEqual(miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', '').ok, false);
