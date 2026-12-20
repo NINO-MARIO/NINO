@@ -405,18 +405,19 @@ if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช�
 section('file guardrails: policy and existing protected-path gate');
 {
   const agent = rd('github-agent.js');
-  const runtimeContracts = [
-    ['committed policy loader', /async function guardPath\\(/],
-    ['edit staging gate', /await guardStagePath\\(p,'stage edit'\\)/],
-    ['create staging gate', /await guardStagePath\\(p,'stage create'\\)/],
-    ['delete staging gate', /await guardStagePath\\(p,'stage delete'\\)/],
-    ['move source and destination gates', /await guardStagePath\\(f,'stage move source'\\)[\\s\\S]*await guardStagePath\\(t,'stage move destination'\\)/],
-    ['external stageText gate', /return guardStagePath\\(pp,'stage text'\\)/],
-    ['commit revalidation', /guardPath\\(ps\\[gi\\],'commit',false\\)/],
-    ['critical and unknown commit confirmation', /File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ\\/ไม่รู้จักก่อน commit/]
+  const runtimeMarkers = [
+    "async function guardPath(",
+    "await guardStagePath(p,'stage edit')",
+    "await guardStagePath(p,'stage create')",
+    "await guardStagePath(p,'stage delete')",
+    "await guardStagePath(f,'stage move source')",
+    "await guardStagePath(t,'stage move destination')",
+    "return guardStagePath(pp,'stage text')",
+    "guardPath(ps[gi],'commit',false)",
+    "File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ/ไม่รู้จักก่อน commit"
   ];
-  for (const [name, pattern] of runtimeContracts) {
-    if (pattern.test(agent)) ok(); else fail('github-agent.js: missing runtime File Guardrails contract — ' + name);
+  for (const marker of runtimeMarkers) {
+    if (agent.includes(marker)) ok(); else fail('github-agent.js: missing runtime File Guardrails contract — ' + marker);
   }
 }
 
