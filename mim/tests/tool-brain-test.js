@@ -44,7 +44,10 @@ async function main() {
   const githubAgentSource = fs.readFileSync(path.join(ROOT, 'github-agent.js'), 'utf8');
   const orchestratorToolsSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-tools.js'), 'utf8');
   const orchestratorCoreSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-core.js'), 'utf8');
+  const modesSessionSource = fs.readFileSync(path.join(ROOT, 'js/modes-session.js'), 'utf8');
   const promptToolNamesMatch = orchestratorCoreSource.match(/const toolNames = '([^']+)'/);
+  const commonToolsMatch = modesSessionSource.match(/const COMMON_TOOLS = \/\^\(([^)]+)\)\$\//);
+  const commonDispatchMatch = modesSessionSource.match(/async function dispatchCommon\\(call\\) \\{([\\s\\S]*?)\\n\\}\\n\\nasync function runRpToolCall/);
   const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
   assert.ok(catalogBlock, 'Tool Brain catalog block exists');
   const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*([a-z][a-z0-9_]*): meta\(/gm), m => m[1]));
@@ -58,6 +61,40 @@ async function main() {
   for (const name of orchestratorSpecialNames) assert.ok(catalogNames.has(name), 'existing orchestrator special-case tool must be risk-classified: ' + name);
   for (const name of promptToolNames) assert.ok(catalogNames.has(name), 'existing prompt-declared tool must be risk-classified: ' + name);
   assert.ok(catalogNames.has('gh_mkdir'), 'orchestrator special-case gh_mkdir must be risk-classified');
+
+  // Discover the complete common-tool surface from its live allowlist and handler,
+  // then require every handler to have a Tool Brain descriptor.
+  assert.ok(commonToolsMatch, 'existing COMMON_TOOLS allowlist exists');
+  assert.ok(commonDispatchMatch, 'existing dispatchCommon implementation exists');
+  const commonToolNames = new Set(commonToolsMatch[1].split('|'));
+  const commonHandlerNames = new Set(Array.from(commonDispatchMatch[1].matchAll(/\\bif\\s*\\(n\\s*===\\s*['\"]([a-z][a-z0-9_]*)['\"]\\)/g), m => m[1]));
+  assert.deepStrictEqual(Array.from(commonToolNames).sort(), Array.from(commonHandlerNames).sort(),
+    'COMMON_TOOLS allowlist and dispatchCommon handlers must stay in sync');
+  for (const name of commonToolNames) assert.ok(catalogNames.has(name), 'existing common-session tool must be risk-classified: ' + name);
+
+  const commonRiskExpectations = {
+    wallet: ['T0', 'local-read', false, false, false],
+    budget_check: ['T0', 'local-read', false, false, false],
+    skill_load: ['T0', 'local-read', false, false, false],
+    recall: ['T0', 'local-read', false, false, false],
+    journal_note: ['T2', 'local-write', true, true, false],
+    skill_save: ['T2', 'local-write', true, true, false],
+    skill_pull: ['T2', 'local-write', true, true, true],
+    skill_sync: ['T2', 'repository-write', true, true, true],
+    plan_table: ['T2', 'local-write', true, true, false],
+    remember: ['T2', 'local-write', true, true, false],
+    switch_mode: ['T3', 'autonomous-orchestration', true, true, true]
+  };
+  for (const [name, expected] of Object.entries(commonRiskExpectations)) {
+    const result = await assess(name, {});
+    assert.strictEqual(result.value.riskTier, expected[0], name + ' risk tier');
+    assert.strictEqual(result.value.category, expected[1], name + ' category');
+    assert.strictEqual(result.value.approvalRequired, expected[2], name + ' approval requirement');
+    assert.strictEqual(result.value.mutatesState, expected[3], name + ' state mutation');
+    assert.strictEqual(result.value.networkAccess, expected[4], name + ' network access');
+    assert.strictEqual(result.value.decision, expected[2] ? 'require_owner_approval' : 'propose_read_only', name + ' decision');
+    assert.strictEqual(result.value.executionAuthority, false, name + ' remains proposal-only');
+  }
 
   const read = await assess('gh_read', { path: 'README.md' });
   assert.strictEqual(read.status, 'ok');
