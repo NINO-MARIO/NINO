@@ -18,7 +18,7 @@
 |---|---|---:|---|
 | `app.js` | จุดเริ่มแอป: ผูกปุ่ม/เหตุการณ์ UI เข้ากับโมดูลอื่น โหลดสุดท้าย | 427 | wireEvents, resetSession, init |
 | `code-brain.js` | วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด | 86 | CodeBrain |
-| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + File Guardrails runtime + ด่านอนุมัติ PROT + bump version.js | 1003 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+225) |
+| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 1003 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+225) |
 | `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) | 14 | HASH, st, ask, draw, done, ok, key, kd |
 | `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % | 62 | LK, DEF, R, clock, jget, jset, clamp, SLEEP, sleeping, applyLimitsToRun, setSleep, normalLimits … (+44) |
 | `nino-home.js` | หน้าต่างดู/แก้สกิลและไฟล์บ้านในแอป (ตัวแก้ Skill.md/notebook ของหอสมุด) | 39 | $, esc, el, msg, sv, dr, open, hb, hasC, put, snap, rc … (+15) |
