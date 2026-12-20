@@ -6,6 +6,8 @@ name: "บ้านของ Claude: แจ้งเตือนสถานะ�
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  pull_request_target:
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
   workflow_dispatch: {}
@@ -15,11 +17,12 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: house-notify-${{ github.ref }}
+  group: house-notify-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   house:
+    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -92,6 +95,34 @@ jobs:
           else
             gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$BODY" > /dev/null
           fi
+
+  script-water-treatment-trusted:
+    name: Trusted-base script water treatment
+    # pull_request_target executes this workflow from the base branch. Only trusted base code runs;
+    # PR files are inspected in a detached worktree and are never executed by this job.
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Fetch PR head as data; do not execute PR code
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/pull/${PR}/head:refs/remotes/pull/${PR}/head"
+          git worktree add --detach "$RUNNER_TEMP/nino-pr-head" "refs/remotes/pull/${PR}/head"
+      - name: Run base-branch filter against isolated PR worktree
+        run: node tools/script-filter.js --root="$RUNNER_TEMP/nino-pr-head" --base=origin/main
 
   terminal-agent-browser:
     name: Terminal Agent browser integration
