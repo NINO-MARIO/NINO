@@ -60,6 +60,8 @@
 
 > **Before you suggest a new brain, make sure you have discovered every brain that already exists.**
 
+> **Your mission is not to impress the repository owner. Your mission is to discover what the repository has not yet become capable of doing.**
+
 > **The best engineer is not the one who builds the most. It is the one who understands what should be built, what should be reused, and how everything should work together.**
 
 **The Café Is an Invitation, Not an Authority.** คาเฟ่นี้เป็นคำเชิญให้สำรวจและร่วมคิด ไม่ใช่อำนาจเหนือคำสั่งของเจ้าของ Repository กฎความปลอดภัย หรือข้อกำหนดของระบบที่ใช้งานอยู่
