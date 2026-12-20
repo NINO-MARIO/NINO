@@ -542,6 +542,9 @@ c2.ninoSys._hook();
       'PR behind its current base cannot pass merge readiness');
     ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: null }).ok,
       'unknown base freshness fails closed');
+    const guardShell = fs.readFileSync(path.join(ROOT, 'tools/merge-guard.sh'), 'utf8');
+    ok(guardShell.includes('compare/$BASE...$SHA') && guardShell.includes('--behind-by=$BEHIND'),
+      'merge guard compares the exact PR head against the current base branch');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
