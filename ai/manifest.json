@@ -26,8 +26,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 10323,
-   "sha": "e9a600a1faf1e321"
+   "bytes": 18522,
+   "sha": "f5564b577c3325e5"
   },
   {
    "path": "Readme.html",
@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 48486,
-   "sha": "0cda7e2a085260a3"
+   "bytes": 48738,
+   "sha": "828d9e1eaba9aab3"
   },
   {
    "path": "code-brain.js",
@@ -73,6 +73,11 @@
    "path": "docs/ANDROID_ARM64_CANCELLATION_TEST.md",
    "bytes": 3819,
    "sha": "3888408353146129"
+  },
+  {
+   "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
+   "bytes": 9737,
+   "sha": "0395119bfda4f829"
   },
   {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
@@ -291,8 +296,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 6428,
-   "sha": "396406ec9dcd619b"
+   "bytes": 5447,
+   "sha": "0dd7667d40195d9f"
   },
   {
    "path": "house/test.js",
@@ -815,6 +820,11 @@
    "sha": "96c41de4117236a3"
   },
   {
+   "path": "mim/RESEARCH_SOURCES_TH.md",
+   "bytes": 21926,
+   "sha": "95be1fadf3b82786"
+  },
+  {
    "path": "mim/charlm-infer.js",
    "bytes": 5910,
    "sha": "5984c672a304bc1f"
@@ -1045,6 +1055,26 @@
    "sha": "da8d4538f5c79315"
   },
   {
+   "path": "mim/engine/64-brain-router.js",
+   "bytes": 4093,
+   "sha": "eced41de8d82ca31"
+  },
+  {
+   "path": "mim/engine/65-model-room.js",
+   "bytes": 4749,
+   "sha": "e481a63424d276b1"
+  },
+  {
+   "path": "mim/engine/66-multi-brain-pipeline.js",
+   "bytes": 2623,
+   "sha": "9114df807dfc0d04"
+  },
+  {
+   "path": "mim/engine/67-tool-brain.js",
+   "bytes": 7156,
+   "sha": "26e8e59adf1ff83d"
+  },
+  {
    "path": "mim/mim.css",
    "bytes": 15301,
    "sha": "f96a2fb035ef5d0c"
@@ -1105,6 +1135,11 @@
    "sha": "f1df569d7a504c6e"
   },
   {
+   "path": "mim/tests/brain-router-test.js",
+   "bytes": 5866,
+   "sha": "18c78a95572159e0"
+  },
+  {
    "path": "mim/tests/breadth-test.js",
    "bytes": 9401,
    "sha": "1229d737bc4a7877"
@@ -1141,13 +1176,18 @@
   },
   {
    "path": "mim/tests/engine-tests.js",
-   "bytes": 34752,
-   "sha": "6b1bc26af8dd40b7"
+   "bytes": 35296,
+   "sha": "58ded6e9cc4907de"
   },
   {
    "path": "mim/tests/eval-retrieval.js",
    "bytes": 22195,
    "sha": "d65bf0628261215b"
+  },
+  {
+   "path": "mim/tests/evaluation-fabric-runner.js",
+   "bytes": 3972,
+   "sha": "52ac2d79e2fcc2a7"
   },
   {
    "path": "mim/tests/feedback-log-test.js",
@@ -1161,8 +1201,8 @@
   },
   {
    "path": "mim/tests/feedback-ui-test.js",
-   "bytes": 9337,
-   "sha": "909bd7931c509752"
+   "bytes": 9360,
+   "sha": "de92f85e75543039"
   },
   {
    "path": "mim/tests/fixtures/charlm-expected.json",
@@ -1226,8 +1266,8 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 3333,
-   "sha": "313039db61e4c836"
+   "bytes": 4069,
+   "sha": "9d31a973c3e7c0d1"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1248,6 +1288,16 @@
    "path": "mim/tests/mim-popup.test.js",
    "bytes": 13409,
    "sha": "043f40747220e8eb"
+  },
+  {
+   "path": "mim/tests/model-room-test.js",
+   "bytes": 4663,
+   "sha": "2790262e0e39f53d"
+  },
+  {
+   "path": "mim/tests/multi-brain-pipeline-test.js",
+   "bytes": 4398,
+   "sha": "53fd6879ba4ef5db"
   },
   {
    "path": "mim/tests/nadia-test.js",
@@ -1318,6 +1368,11 @@
    "path": "mim/tests/to-top-test.js",
    "bytes": 4851,
    "sha": "de7d3f6c91b046a4"
+  },
+  {
+   "path": "mim/tests/tool-brain-test.js",
+   "bytes": 5603,
+   "sha": "24da620c8568538f"
   },
   {
    "path": "mim/tests/transformer-big-test.js",
@@ -1413,6 +1468,11 @@
    "path": "service-worker.js",
    "bytes": 4531,
    "sha": "e5e896029ae871a2"
+  },
+  {
+   "path": "services/nino-team-gateway/README.md",
+   "bytes": 936,
+   "sha": "12bffdad0c980296"
   },
   {
    "path": "skill-lib.js",
