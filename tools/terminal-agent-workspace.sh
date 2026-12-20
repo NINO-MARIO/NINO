@@ -62,6 +62,7 @@ candidate_create() {
   base="$(git -C "$WORKSPACE" rev-parse "refs/remotes/origin/$DEFAULT_BRANCH^{commit}" 2>/dev/null)" || die "origin/main missing; run refresh"
   mkdir -p "$CANDIDATES"
   git -C "$WORKSPACE" worktree add -b "$branch" "$path" "$base"
+  git -C "$path" config nino.candidateBaseSha "$base"
   printf 'candidate: %s\nbranch: %s\nbase_sha: %s\n' "$path" "$branch" "$base"
   note "created candidate worktree from exact origin/main SHA; no candidate code executed"
 }
@@ -79,8 +80,12 @@ candidate_check() {
   [[ -d "$path/.git" ]] || die "candidate worktree not found: $path"
   trusted_filter="$WORKSPACE/tools/script-filter.js"
   [[ -f "$trusted_filter" ]] || die "trusted Script Water Treatment is not installed on main; candidate remains QUARANTINED"
-  base="${2:-}"; valid_sha "$base" || die "candidate-check requires the exact base SHA"
+  base="${2:-$(git -C "$path" config --get nino.candidateBaseSha 2>/dev/null || true)}"
+  valid_sha "$base" || die "candidate base SHA is missing or invalid; candidate remains QUARANTINED"
   head="$(git -C "$path" rev-parse HEAD)"
+  local merge_base
+  merge_base="$(git -C "$path" merge-base "$base" "$head")" || die "candidate/base history is unavailable"
+  [[ "$merge_base" == "$base" ]] || die "candidate is not a fast-forward descendant of its recorded base; rebuild and recheck"
   git -C "$WORKSPACE" cat-file -e "$base^{commit}" || die "base SHA unavailable in trusted workspace"
   git -C "$WORKSPACE" cat-file -e "$head^{commit}" || die "candidate HEAD unavailable in trusted workspace"
   note "running trusted-main filter against candidate data only; candidate scripts are not executed"
@@ -95,5 +100,5 @@ case "${1:-}" in
   candidate-create) candidate_create "${2:-}" ;;
   candidate-status) candidate_status "${2:-}" ;;
   candidate-check) candidate_check "${2:-}" "${3:-}" ;;
-  *) printf 'Usage: %s {init|refresh|status|fetch-pr205|fetch-commit <sha>|candidate-create <name>|candidate-status <name>|candidate-check <name> <base-sha>}\n' "$0"; exit 2 ;;
+  *) printf 'Usage: %s {init|refresh|status|fetch-pr205|fetch-commit <sha>|candidate-create <name>|candidate-status <name>|candidate-check <name> [base-sha]}\n' "$0"; exit 2 ;;
 esac
