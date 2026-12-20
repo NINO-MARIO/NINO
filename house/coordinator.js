@@ -67,6 +67,7 @@ function summarize(input) {
   }
   graph.forEach((_, id) => visit(id));
 
+  const observedMs = Date.parse(input.observed_at);
   const activeStates = new Set(['claimed', 'running', 'review']);
   function normalizeScope(scope) { return scope.replace(/\\/+$/, ''); }
   function scopesOverlap(left, right) {
@@ -117,7 +118,6 @@ function summarize(input) {
     }
     return { task_id: task.task_id, eligible: reasons.length === 0, reasons };
   });
-  const observedMs = Date.parse(input.observed_at);
   const agentCounts = { declared: 0, available: 0, busy: 0, degraded: 0, offline: 0, retired: 0, stale: 0 };
   agents.forEach(agent => {
     agentCounts[agent.state] += 1;
