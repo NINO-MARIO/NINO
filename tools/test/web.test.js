@@ -440,7 +440,7 @@ c2.ninoSys._hook();
     put('tools/lanes.json', JSON.stringify({ lanes: { app: { owner: 'ChatGPT', paths: ['js/**'] }, ci: { owner: 'Claude', paths: ['.github/workflows/**'] } } }));
     put('index.html', '<script src="js/a.js"></script><script src="js/b.js"></script>');
     put('js/a.js', 'function alpha() {}');
-    put('js/b.js', "const alpha = require('./a');\\nfunction beta() {}");
+    put('js/b.js', "const alpha = require('./a');\nfunction beta() {}");
     put('skills/manifest.json', JSON.stringify(['skills/code/demo/Skill.md', 'skills/code/demo/notebook.md', 'skills/code/demo/docs.md']));
     put('skills/_gates.md', 'demo | use demo skill');
     put('skill-lib.js', "async function seed(){var r=await fetch('./skills/manifest.json');}");
