@@ -412,6 +412,10 @@ if (!files.includes('tools/lanes.json')) {
     const collaboration = config.collaboration || {};
     const peers = ['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'];
     const participants = new Set(collaboration.participants || []);
+    if (!String(collaboration.participant_policy || '').includes('ระดับเดียวกัน') ||
+        !String(collaboration.participant_policy || '').includes('ห้ามอนุมานสิทธิ์')) {
+      fail('participant policy must preserve peer parity and reject login-based authority inference');
+    } else ok();
     for (const peer of peers) {
       if (!participants.has(peer)) fail('same-task collaboration is missing first-class peer: ' + peer);
       else ok();
