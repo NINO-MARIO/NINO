@@ -24,6 +24,23 @@
     self_diagnose: meta('T0', 'local-read', false, false, false, 'ตรวจสุขภาพระบบแบบอ่านอย่างเดียว'),
     self_test: meta('T0', 'local-read', false, false, false, 'ตรวจสถานะระบบแบบอ่านอย่างเดียว'),
 
+    // Existing common-session tools (read-only).
+    wallet: meta('T0', 'local-read', false, false, false, 'อ่านสถานะงบและความคืบหน้า'),
+    budget_check: meta('T0', 'local-read', false, false, false, 'ตรวจงบและความคืบหน้าปัจจุบัน'),
+    skill_load: meta('T0', 'local-read', false, false, false, 'อ่าน Skill.md ในเครื่อง'),
+    recall: meta('T0', 'local-read', false, false, false, 'ค้นคืนความทรงจำโดยคืนบริบทเดิมหลังอ่าน'),
+
+    // Common-session tools that mutate local or repository state.
+    journal_note: meta('T2', 'local-write', true, true, false, 'แก้ไขสมุดบันทึกงาน'),
+    skill_save: meta('T2', 'local-write', true, true, false, 'เขียน Skill.md ในเครื่อง'),
+    skill_pull: meta('T2', 'local-write', true, true, true, 'อ่าน Skill.md จากรีโมตแล้วเขียนทับฉบับในเครื่องพร้อมสำรอง'),
+    skill_sync: meta('T2', 'repository-write', true, true, true, 'อ่านสถานะไฟล์แล้ว stage Skill.md สำหรับ commit'),
+    plan_table: meta('T2', 'local-write', true, true, false, 'บันทึกตารางแผนและอาจแก้ Skill.md'),
+    remember: meta('T2', 'local-write', true, true, false, 'เขียนหรือแก้ความทรงจำในเซสชัน'),
+
+    // This starts an autonomous roleplay loop that can invoke remote GitHub tools.
+    switch_mode: meta('T3', 'autonomous-orchestration', true, true, true, 'เริ่มวงจร Agent อัตโนมัติที่อาจเรียกเครื่องมือ GitHub แบบเขียนได้'),
+
     // Interaction without direct state mutation.
     ask_user: meta('T1', 'user-interaction', false, false, false, 'หยุดรอคำตอบจากผู้ใช้'),
 
