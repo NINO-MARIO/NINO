@@ -83,6 +83,28 @@ function libraryCompact(root) {
   return Object.keys(g).sort().map(s => '- ' + s + ': ' + g[s].join(', '));
 }
 
+// รูปแบบที่ AI เห็นจริง: เต็มถ้าไม่เกินเพดาน ไม่เช่นนั้นย่อให้อัตโนมัติ (ต้องตรงกับ indexCompact ใน skill-lib.js)
+function libraryCompactPrompt(root) {
+  const keys = walk(root, 'skills').filter(f => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(f)).sort(), g = {}, order = [];
+  for (const k of keys) { const p = k.split('/'), key = p[1] + '/' + p[2]; if (!g[key]) { g[key] = []; order.push(key); } g[key].push(p[3]); }
+  const title = (p, d) => { const v = readIf(root, p); return v ? (v.split('\n')[0].trim() || d) : d; };
+  const o = ['(สารบัญแบบย่อ: เกินเพดานจึงย่อให้อัตโนมัติ — อ่านเนื้อหาเล่มด้วย skill_read ชื่อเล่ม)'];
+  let lc = '';
+  for (const key of order) {
+    const p = key.split('/');
+    if (p[0] !== lc) { o.push('## ' + p[0] + ' · ' + title('skills/' + p[0] + '/_title.md', p[0])); lc = p[0]; }
+    o.push('- ' + p[1] + ' · ' + title('skills/' + key + '/_title.md', p[1]) + ': ' + g[key].join(', '));
+  }
+  const gt = (readIf(root, 'skills/_gates.md') || '').split('\n').filter(l => l.trim() && l.charAt(0) !== '#' && l.indexOf('|') > 0);
+  if (gt.length) { o.push('## ประตูตัดสินใจ — หลายเล่มคล้ายกัน ใช้เงื่อนไขแรกที่ตรง'); gt.forEach(l => o.push('- ' + l.trim())); }
+  return o;
+}
+
+function libraryForPrompt(root, cap) {
+  const full = library(root);
+  return full.join('\n').length <= cap ? full : libraryCompactPrompt(root);
+}
+
 function build(root) {
   const ver = readIf(root, 'version.js') || '';
   const V = (/NINO_VERSION='([^']+)'/.exec(ver) || [])[1] || '?', G = (/NINO_GEN=(\d+)/.exec(ver) || [])[1] || '?';
@@ -155,7 +177,7 @@ function build(root) {
   return L.join('\n') + '\n';
 }
 
-module.exports = { build, roleFor, walk, protectedRegex, tools, library, libraryCompact };
+module.exports = { build, roleFor, walk, protectedRegex, tools, library, libraryCompact, libraryForPrompt };
 
 if (require.main === module) {
   const ri = process.argv.indexOf('--root');
