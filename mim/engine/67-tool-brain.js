@@ -24,6 +24,33 @@
     self_diagnose: meta('T0', 'local-read', false, false, false, 'ตรวจสุขภาพระบบแบบอ่านอย่างเดียว'),
     self_test: meta('T0', 'local-read', false, false, false, 'ตรวจสถานะระบบแบบอ่านอย่างเดียว'),
 
+    // Existing common-session tools (read-only).
+    wallet: meta('T0', 'local-read', false, false, false, 'อ่านสถานะงบและความคืบหน้า'),
+    budget_check: meta('T0', 'local-read', false, false, false, 'ตรวจงบและความคืบหน้าปัจจุบัน'),
+    skill_load: meta('T0', 'local-read', false, false, false, 'อ่าน Skill.md ในเครื่อง'),
+    recall: meta('T0', 'local-read', false, false, false, 'ค้นคืนความทรงจำโดยคืนบริบทเดิมหลังอ่าน'),
+
+    // Common-session tools that mutate local or repository state.
+    journal_note: meta('T2', 'local-write', true, true, false, 'แก้ไขสมุดบันทึกงาน'),
+    skill_save: meta('T2', 'local-write', true, true, false, 'เขียน Skill.md ในเครื่อง'),
+    skill_pull: meta('T2', 'local-write', true, true, true, 'อ่าน Skill.md จากรีโมตแล้วเขียนทับฉบับในเครื่องพร้อมสำรอง'),
+    skill_sync: meta('T2', 'repository-write', true, true, true, 'อ่านสถานะไฟล์แล้ว stage Skill.md สำหรับ commit'),
+    plan_table: meta('T2', 'local-write', true, true, false, 'บันทึกตารางแผนและอาจแก้ Skill.md'),
+    remember: meta('T2', 'local-write', true, true, false, 'เขียนหรือแก้ความทรงจำในเซสชัน'),
+
+    // This starts an autonomous roleplay loop that can invoke remote GitHub tools.
+    switch_mode: meta('T3', 'autonomous-orchestration', true, true, true, 'เริ่มวงจร Agent อัตโนมัติที่อาจเรียกเครื่องมือ GitHub แบบเขียนได้'),
+
+    // Additional read-only tool extensions wired by existing app modules.
+    outline: meta('T0', 'local-read', false, false, false, 'อ่านแผนที่ฟังก์ชันของไฟล์ในเซสชัน'),
+    read_range: meta('T0', 'local-read', false, false, false, 'อ่านช่วงบรรทัดของไฟล์ในเซสชัน'),
+    grep_files: meta('T0', 'local-read', false, false, false, 'ค้นข้อความในไฟล์ของเซสชัน'),
+    progress_check: meta('T0', 'local-read', false, false, false, 'อ่านความคืบหน้าและบริบทงาน'),
+    app_diag: meta('T0', 'local-read', false, false, false, 'อ่านรายงานวินิจฉัยระบบ'),
+    godview_list: meta('T0', 'local-read', false, false, false, 'อ่านรายการภาพตรวจสอบที่บันทึกไว้'),
+    lib_health: meta('T0', 'local-read', false, false, false, 'ตรวจสุขภาพคลังหนังสือแบบอ่านอย่างเดียว'),
+    cache_report: meta('T0', 'local-read', false, false, false, 'อ่านรายงานสถิติแคชพรอมต์'),
+
     // Interaction without direct state mutation.
     ask_user: meta('T1', 'user-interaction', false, false, false, 'หยุดรอคำตอบจากผู้ใช้'),
 
@@ -42,7 +69,26 @@
     web_search: meta('T2', 'network-read', true, false, true, 'ค้นหาข้อมูลบนเครือข่าย'),
     tool_recover: meta('T2', 'local-write', true, true, false, 'เรียกกระบวนการกู้คืนเครื่องมือ'),
 
+    // Existing app extensions with local writes, external data transfer, or sensitive reads.
+    edit: meta('T2', 'local-write', true, true, false, 'แก้ไขไฟล์ในเซสชัน'),
+    edit_batch: meta('T2', 'local-write', true, true, false, 'แก้ไขหลายจุดในไฟล์ของเซสชัน'),
+    undo: meta('T2', 'local-write', true, true, false, 'ย้อนการแก้ไขไฟล์ในเซสชัน'),
+    now: meta('T2', 'local-log-write', true, true, false, 'อ่านเวลาปัจจุบันและเขียนบันทึกเวลาในเครื่อง'),
+    delegate: meta('T2', 'external-delegation', true, true, true, 'ส่งงานและไฟล์ที่เลือกไปยังโมเดลภายนอกพร้อมบันทึกสถิติ'),
+    research: meta('T2', 'research-write', true, true, true, 'ค้นเว็บและโมเดลภายนอกก่อนสร้าง Skill ในคลัง'),
+    app_status: meta('T2', 'network-read', true, false, true, 'อ่านสถานะ OTA และสถานะระบบจากแหล่งระยะไกล'),
+    app_versions: meta('T2', 'network-read', true, false, true, 'อ่านประวัติเวอร์ชัน OTA'),
+    app_logs: meta('T2', 'sensitive-local-read', true, false, false, 'อ่าน log ภายในแอป'),
+    godview_snap: meta('T2', 'screenshot-capture', true, true, false, 'จับภาพหน้าจอและบันทึก snapshot'),
+    godview_compare: meta('T2', 'sensitive-local-read', true, false, false, 'อ่านและเปรียบเทียบ snapshot ภาพกับ DOM'),
+    godview_dom: meta('T2', 'sensitive-local-read', true, false, false, 'อ่านโครงสร้าง DOM ปัจจุบันของแอป'),
+
     // High-impact/destructive operations.
+    multi: meta('T3', 'tool-orchestration', true, true, true, 'เรียกเครื่องมืออื่นต่อเนื่องได้สูงสุด 8 คำสั่ง'),
+    app_build: meta('T3', 'system-build', true, true, true, 'สร้างและติดตั้งเวอร์ชันแอปใหม่ผ่าน CI/OTA'),
+    app_rollback: meta('T3', 'system-rollback', true, true, true, 'ย้อนเวอร์ชันแอปและรีบูต'),
+    term_exec: meta('T3', 'arbitrary-shell', true, true, true, 'รันคำสั่ง Shell บนอุปกรณ์จริง'),
+
     gh_delete: meta('T3', 'destructive-write', true, true, false, 'ลบไฟล์ในรีโป'),
     gh_discard: meta('T3', 'destructive-write', true, true, false, 'ทิ้งการเปลี่ยนแปลง'),
     gh_restore: meta('T3', 'destructive-write', true, true, false, 'คืนไฟล์จากประวัติ'),
