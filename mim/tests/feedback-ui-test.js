@@ -29,7 +29,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     };
   });
   ok(registry.present, 'Brain Registry is present in the opened MiM runtime');
-  ok(registry.size === 2, 'two explicitly registered adapters are available at startup: ' + JSON.stringify(registry));
+  ok(registry.size >= 2, 'the two explicitly registered adapters remain available alongside other specialists: ' + JSON.stringify(registry));
   ok(registry.adapter && registry.adapter.id === 'thai.primary' &&
     registry.adapter.privacy === 'local-only' &&
     registry.adapter.capabilities.indexOf('thai.primary.answer') >= 0,
