@@ -148,9 +148,10 @@ check('classifies a verified non-core provider as a read-only guest candidate', 
   });
   const req = request({ participant_id: 'agent-other-001' });
   const identity = identityEvidence({ evidence_ref: 'evidence:other:001', provider: 'other', participant_id: 'agent-other-001' });
+  const link = accountLinkEvidence({ provider: 'other', participant_id: 'agent-other-001' });
   const github = githubAuthorization({ participant_id: 'agent-other-001' });
   const app = approval({ participant_id: 'agent-other-001' });
-  assert.strictEqual(assess({ participant: guest, request: req, identity_evidence: identity, github_authorization: github, owner_approval: app }).decision, 'read_only_guest_candidate');
+  assert.strictEqual(assess({ participant: guest, request: req, identity_evidence: identity, account_link_evidence: link, github_authorization: github, owner_approval: app }).decision, 'read_only_guest_candidate');
 });
 
 check('rejects write, execute and wildcard path requests', () => {
