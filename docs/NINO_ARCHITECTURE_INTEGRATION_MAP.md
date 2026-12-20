@@ -131,7 +131,7 @@ The intended shared control path is:
 - The candidate branch contains the workspace helper, Water Treatment filter and baseline artifacts, capability map, admission records, and adaptive policy primitives.
 - The Water Treatment source, test, snapshot, capability map, and design document were copied byte-for-byte from PR #251's corresponding files.
 - PR #251's own exact-head CI was green, but its trusted-base Water Treatment job was skipped. Those results do not validate this integrated candidate.
-- The integrated candidate has no GitHub Actions run. Its new helper/policy tests have not yet been executed against this candidate.
+- A read-only candidate CI workflow now exists on main and is present byte-for-byte in the candidate. It is scoped to this candidate branch, uses contents: read, and does not publish or promote. No exact-head GitHub Actions run has yet been observed, so the candidate remains QUARANTINED.
 - The candidate-check command intentionally refuses to run unless the exact candidate base already contains a clean, trusted Water Treatment implementation. This creates a one-time bootstrap boundary; the candidate cannot certify its own introducing code.
 - The Android WebView agent and any hosted Terminal Agent are not yet proven to invoke this helper. No end-to-end runtime integration is claimed.
 - No automated parallel scheduler, evidence cache, diff-digest collector, or main-ref promotion adapter is complete.
