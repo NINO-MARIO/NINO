@@ -133,7 +133,7 @@ function buildGraph(root) {
   const codeSet = new Set(codeFiles);
   codeFiles.filter(file => file.endsWith('.js')).forEach(file => {
     const src = fs.readFileSync(path.join(root, file), 'utf8');
-    const re = /\\brequire\\(\\s*(['"])(\\.{1,2}\\/[^'"]+)\\1\\s*\\)/g;
+    const re = /\brequire\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g;
     let match;
     while ((match = re.exec(src))) {
       const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[2]));
@@ -141,7 +141,7 @@ function buildGraph(root) {
       const target = candidates.find(candidate => codeSet.has(candidate));
       if (!target) continue;
       addEdge('file:' + file, 'file:' + target, 'requires', {
-        source_path: file, line: src.slice(0, match.index).split('\\n').length,
+        source_path: file, line: src.slice(0, match.index).split('\n').length,
         specifier: match[2], extraction: 'static relative CommonJS require()',
       });
     }
