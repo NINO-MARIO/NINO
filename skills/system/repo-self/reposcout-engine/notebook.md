@@ -34,3 +34,12 @@
 - ย้ำว่า native inference ยังคง single-flight จนกว่าจะมีผลทดสอบรองรับ concurrency เพิ่ม
 - รูปแบบรายงานให้สรุปความคืบหน้าในแชทเดิม ไม่สร้างระบบรายงานแยกซ้ำซ้อน
 - สถานะ: เพิ่มแนวทางใน skill เท่านั้น ยังไม่มี runtime scheduler หรือ performance code เปลี่ยน
+
+
+## 2026-12-20 — CI recheck and index remediation
+- PR #198 head `284de635c998975662098186a75b843504052686` มี workflow run `50561787776`: house ผ่าน แต่ Terminal Agent browser integration หยุดที่ Static Gate
+- สาเหตุที่ยืนยันจาก log: skill index 6390 ตัวอักษร เกินเพดาน 6200; checks 1165 รายการ และมี generated-file drift warnings ของ NOW.md, home.json, ai/manifest.json (warnings ไม่ใช่สาเหตุ exit 1)
+- Gate ยังแจ้งว่า reposcout-engine ไม่มี decision route ชัดเจน จึงเพิ่มเส้นทางใน `skills/_gates.md`
+- ย่อคำอธิบายสกิล reposcout-engine, self-fix, careful-mode และ home-inspect เพื่อแก้ขนาด index; ไม่แก้ runtime
+- commit ล่าสุดของการแก้ไขคือ `96872e70303695c5ab8330c1cde209487603bddb`
+- สถานะ: ยังไม่มี workflow run บน exact latest head; index length หลังย่อและ generator output ยังไม่ยืนยัน จึงคง PR เป็น Draft และยังไม่ merge
