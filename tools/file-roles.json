@@ -423,5 +423,13 @@
   "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
   "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)",
   "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)",
-  "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records"
+  "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
+  "tools/script-filter.js": "Trusted read-only Script Water Treatment filter for PR #205 tree provenance, admission records, capability evidence, duplicates, and page-global collisions",
+  "tools/script-filter.test.js": "Focused regression tests for Script Water Treatment baseline, capability, admission, and global collision behavior",
+  "tools/script-admission.json": "Candidate-scoped admission ledger; entries must describe only scripts changed in the current candidate diff",
+  "tools/baselines/pr205-tree.json": "Immutable PR #205 Git tree snapshot with exact tracked path, mode, and blob SHA provenance",
+  "house/pr205-capability-test-map.json": "PR #205 capability-to-source and regression-test evidence map",
+  "house/PR205-CAPABILITY-TEST-MAP.md": "Human-readable PR #205 capability and regression evidence map",
+  "docs/SCRIPT_WATER_TREATMENT.md": "Design and limitations of the fail-closed Script Water Treatment admission filter",
+  ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only CI for Terminal Agent candidate static and focused unit checks; no release or promotion permissions"
 }
