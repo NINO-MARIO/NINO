@@ -45,9 +45,21 @@ async function main() {
   const orchestratorToolsSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-tools.js'), 'utf8');
   const orchestratorCoreSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-core.js'), 'utf8');
   const modesSessionSource = fs.readFileSync(path.join(ROOT, 'js/modes-session.js'), 'utf8');
+  const codeFastSource = fs.readFileSync(path.join(ROOT, 'js/code-fast.js'), 'utf8');
+  const ninoSysSource = fs.readFileSync(path.join(ROOT, 'js/nino-sys.js'), 'utf8');
+  const connectorSource = fs.readFileSync(path.join(ROOT, 'js/connector.js'), 'utf8');
+  const delegateSource = fs.readFileSync(path.join(ROOT, 'js/delegate.js'), 'utf8');
+  const researchSource = fs.readFileSync(path.join(ROOT, 'js/research.js'), 'utf8');
+  const libHealthSource = fs.readFileSync(path.join(ROOT, 'js/lib-health.js'), 'utf8');
+  const promptCacheSource = fs.readFileSync(path.join(ROOT, 'js/prompt-cache.js'), 'utf8');
+  const webSearchSource = fs.readFileSync(path.join(ROOT, 'js/web-search.js'), 'utf8');
+  const knowledgeToolsSource = fs.readFileSync(path.join(ROOT, 'js/knowledge-tools.js'), 'utf8');
   const promptToolNamesMatch = orchestratorCoreSource.match(/const toolNames = '([^']+)'/);
   const commonToolsMatch = modesSessionSource.match(/const COMMON_TOOLS = \/\^\(([^)]+)\)\$\//);
   const commonDispatchMatch = modesSessionSource.match(/async function dispatchCommon\(call\) \{([\s\S]*?)\n\}\n\nasync function runRpToolCall/);
+  const codeFastDispatchMatch = codeFastSource.match(/var dt=window\.dispatchTool;window\.dispatchTool=async function\(call\)\{([\s\S]*?)var r=await dt\.apply/);
+  const nativeToolsMatch = ninoSysSource.match(/var TOOLS = \/\^\(([^)]+)\)\$\//);
+  const nativeDispatchMatch = ninoSysSource.match(/async function dispatch\(call\) \{([\s\S]*?)\n  \}/);
   const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
   assert.ok(catalogBlock, 'Tool Brain catalog block exists');
   const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*([a-z][a-z0-9_]*): meta\(/gm), m => m[1]));
@@ -71,6 +83,71 @@ async function main() {
   assert.deepStrictEqual(Array.from(commonToolNames).sort(), Array.from(commonHandlerNames).sort(),
     'COMMON_TOOLS allowlist and dispatchCommon handlers must stay in sync');
   for (const name of commonToolNames) assert.ok(catalogNames.has(name), 'existing common-session tool must be risk-classified: ' + name);
+
+  // Discover extension tools from the actual dispatch wrappers instead of relying on docs.
+  assert.ok(codeFastDispatchMatch, 'existing code-fast dispatcher wrapper exists');
+  assert.ok(nativeToolsMatch && nativeDispatchMatch, 'existing native-system tool allowlist and dispatcher exist');
+  const codeFastToolNames = new Set(Array.from(codeFastDispatchMatch[1].matchAll(/\bn\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]));
+  const nativeToolNames = new Set(nativeToolsMatch[1].split('|'));
+  const nativeHandlerNames = new Set(Array.from(nativeDispatchMatch[1].matchAll(/\bn\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]));
+  assert.deepStrictEqual(Array.from(nativeToolNames).sort(), Array.from(nativeHandlerNames).sort(),
+    'native-system tool allowlist and handlers must stay in sync');
+  const extensionToolNames = new Set([
+    ...codeFastToolNames,
+    ...nativeToolNames,
+    ...Array.from(connectorSource.matchAll(/\bn\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]),
+    ...Array.from(delegateSource.matchAll(/call\s*&&\s*call\.name\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]),
+    ...Array.from(researchSource.matchAll(/call\s*&&\s*call\.name\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]),
+    ...Array.from(libHealthSource.matchAll(/c\s*&&\s*c\.name\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]),
+    ...Array.from(promptCacheSource.matchAll(/c\s*&&\s*c\.name\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]),
+    ...Array.from(webSearchSource.matchAll(/call\s*&&\s*call\.name\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1]),
+    ...Array.from(knowledgeToolsSource.matchAll(/\bn\s*===\s*['"]([a-z][a-z0-9_]*)['"]/g), m => m[1])
+  ]);
+  for (const name of extensionToolNames) assert.ok(catalogNames.has(name), 'existing extension tool must be risk-classified: ' + name);
+
+  const extensionRiskExpectations = {
+    outline: ['T0', 'local-read', false, false, false],
+    read_range: ['T0', 'local-read', false, false, false],
+    grep_files: ['T0', 'local-read', false, false, false],
+    progress_check: ['T0', 'local-read', false, false, false],
+    edit: ['T2', 'local-write', true, true, false],
+    edit_batch: ['T2', 'local-write', true, true, false],
+    undo: ['T2', 'local-write', true, true, false],
+    multi: ['T3', 'tool-orchestration', true, true, true],
+    now: ['T2', 'local-log-write', true, true, false],
+    delegate: ['T2', 'external-delegation', true, true, true],
+    research: ['T2', 'research-write', true, true, true],
+    app_status: ['T2', 'network-read', true, false, true],
+    app_versions: ['T2', 'network-read', true, false, true],
+    app_build: ['T3', 'system-build', true, true, true],
+    app_rollback: ['T3', 'system-rollback', true, true, true],
+    app_logs: ['T2', 'sensitive-local-read', true, false, false],
+    app_diag: ['T0', 'local-read', false, false, false],
+    term_exec: ['T3', 'arbitrary-shell', true, true, true],
+    godview_snap: ['T2', 'screenshot-capture', true, true, false],
+    godview_compare: ['T2', 'sensitive-local-read', true, false, false],
+    godview_dom: ['T2', 'sensitive-local-read', true, false, false],
+    godview_list: ['T0', 'local-read', false, false, false],
+    lib_health: ['T0', 'local-read', false, false, false],
+    cache_report: ['T0', 'local-read', false, false, false],
+    web_search: ['T2', 'network-read', true, false, true],
+    knowledge_read: ['T0', 'local-read', false, false, false],
+    knowledge_search: ['T0', 'local-read', false, false, false],
+    knowledge_write: ['T2', 'local-write', true, true, false]
+  };
+  assert.deepStrictEqual(Array.from(extensionToolNames).sort(), Object.keys(extensionRiskExpectations).sort(),
+    'extension dispatcher inventory and risk expectations must stay in sync');
+  for (const [name, expected] of Object.entries(extensionRiskExpectations)) {
+    const result = await assess(name, {});
+    assert.strictEqual(result.value.riskTier, expected[0], name + ' risk tier');
+    assert.strictEqual(result.value.category, expected[1], name + ' category');
+    assert.strictEqual(result.value.approvalRequired, expected[2], name + ' approval requirement');
+    assert.strictEqual(result.value.mutatesState, expected[3], name + ' state mutation');
+    assert.strictEqual(result.value.networkAccess, expected[4], name + ' network access');
+    assert.strictEqual(result.value.decision, expected[2] ? 'require_owner_approval' : 'propose_read_only', name + ' decision');
+    assert.strictEqual(result.value.executionAuthority, false, name + ' remains proposal-only');
+  }
+
 
   const commonRiskExpectations = {
     wallet: ['T0', 'local-read', false, false, false],
