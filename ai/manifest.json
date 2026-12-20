@@ -276,8 +276,8 @@
   },
   {
    "path": "house/learning-campus-model.js",
-   "bytes": 18908,
-   "sha": "5aa1207d042bcf10"
+   "bytes": 19270,
+   "sha": "08f52dd3c36143cf"
   },
   {
    "path": "house/mini-agent-protocol.js",
@@ -296,8 +296,8 @@
   },
   {
    "path": "house/test.js",
-   "bytes": 62510,
-   "sha": "92cebd51af0250d5"
+   "bytes": 63696,
+   "sha": "81efeef7db14e18d"
   },
   {
    "path": "index.html",
