@@ -1148,3 +1148,52 @@ This change does not replace or rebuild the native binary, alter the model lock,
 - Do not treat the x86_64 Flux-Sim pass as native validation; do not enable production streaming until the ARM64 sequence is verified.
 
 No change was made to `main`, the original PR #189 branch, or the native binary.
+
+## 31. Current main runtime reachability correction
+
+**Audit date:** 2026-12-20  
+**Base inspected:** current main SHA `650be25b0994e488c50395bffb6128205f21121f` (after PR #205, #222 and #223 merges)  
+**Scope:** Read-only source trace of the current MiM specialist path. This is not a packaged-APK or physical-device runtime report.
+
+### 31.1 Correction to earlier Brain Policy status
+
+The earlier Checkpoint 2 / Checkpoint 4 statements that an ordinary chat decision had no preceding Brain Policy decision are stale for the current main source. The current path now contains a turn-scoped decision and feedback route:
+
+1. `37-thinker.js` calls `NINO.Brain.decideWithContext(input)` only when a related answer exists and there are alternative paths to offer. The decision result carries a `decisionId` into the related/fallback result.
+2. `50-chat.js` copies that ID into `chat.out.policyDecisionId` and listens for `chat.feedback` with the same ID.
+3. `mim.js` renders feedback controls for an answer carrying either an entry question or policy decision ID, then emits `chat.feedback` with the decision ID.
+4. `50-chat.js` calls `NINO.Brain.onDecisionFeedback(decisionId, verdict)`; the policy consumes the matching pending decision rather than relying only on a global latest-question slot.
+5. `brain-policy-test.js` covers repeated identical questions, rating an older turn without clearing a newer turn, one-time consumption, and pending-decision persistence across reload.
+
+**Updated classification:** Brain Policy decision learning is source-integrated for the narrow related-vs-alternative branch and has dedicated unit coverage. This does not establish a general-purpose YES/NO decision brain, nor does it prove behavior on a packaged Android device.
+
+### 31.2 Current specialist reachability map
+
+| Specialist / layer | Current source evidence on main | Boundary / remaining gap |
+|---|---|---|
+| Thai Primary | `57-primary.js` is reached by the ordered Skills matcher; `63-adapters.js` also registers `thai.primary` | The adapter is a second interface to the same specialist; it is not evidence that the Registry routes ordinary chat. |
+| Keyboard | `55-spell.js` / typo-fix path is used before the Thinker flow; `58-suggest.js` is exposed through the UI suggestion path and a `keyboard.suggest` adapter | Suggestions are proposed UI actions; they do not autonomously edit user input. Full model-quality claims need measured evaluation. |
+| Fly Brain / Spiking | FlyBrain records feed Brain Policy; Thinker conditionally calls Spiking reranking for multiple alternatives; ChatNode binds and routes feedback using per-turn observation IDs | This is a limited spiking-inspired ranker/policy integration, not a complete biological fly connectome or proof of improved general reasoning. |
+| Brain Policy | Direct Thinker decision call and turn-scoped feedback route described above | Applies only to related-vs-alternative routing; not a universal YES/NO classifier. |
+| Math | The existing Skills matcher has a deterministic arithmetic path | It is not yet a separately registered Math Brain adapter with the common Brain Registry contract. |
+| MiM personal knowledge | Legacy Graph / KnowledgeStore remains the main chat knowledge path | Keep its private store isolated; registry adapters must not receive or expose it implicitly. |
+| Brain Registry | `02-brain-registry.js` defines register/resolve/invoke contracts; `63-adapters.js` registers Thai Primary and Keyboard Suggest | In the inspected production entry points (`mim.js`, `50-chat.js`, and `37-thinker.js`), the normal user-message route still uses the legacy Graph/ChatNode and direct specialist calls; no Registry `resolve/invoke` orchestration call was found there. Treat the Registry as an adapter foundation, not a live Brain Router. |
+| FeedbackLog | The module remains separately documented as disconnected from answer feedback | Do not connect it until event-ledger semantics and duplicate-learning behavior are specified. |
+| Final-answer stream | Existing bubble behavior still animates completed answer text; draft/thinking events are distinct | The typed final-answer stream contract remains a design target until a genuine producer-to-bubble token path is verified. |
+
+### 31.3 Safe implementation sequence
+
+1. Preserve the current legacy chat path and its tested Brain Policy / Spiking feedback semantics.
+2. Add a narrow integration test proving the loaded Registry and its adapters can be invoked through an explicit orchestration entry point; do not silently reroute production chat as part of that test.
+3. Define the Brain Router request/response policy, task routing table, deterministic specialist precedence, abstention behavior, and timeout/cancellation rules.
+4. Add Math and YES/NO adapters only after their existing source algorithms and supported input boundaries are audited and tested.
+5. Add one production route behind a feature flag, compare its output against the legacy route, and preserve a fallback path that remains offline-only.
+6. Keep MiM personal knowledge outside generic adapters unless a separately reviewed, explicit local-only context-reference contract is approved.
+
+### 31.4 Evidence boundary
+
+- This checkpoint is based on source inspection and the presence of dedicated tests in the current main tree.
+- It does not claim those tests were run locally in this session; rely on exact-head CI for execution evidence.
+- It does not establish APK asset correctness, Android WebView execution, ARM64 model behavior, streaming latency, or physical-device performance.
+- System Map v1 is already merged via PR #222; this runtime audit is narrower and does not expand the graph's claims.
+- No production code, user data, or MiM knowledge was changed in this read-only audit checkpoint.
