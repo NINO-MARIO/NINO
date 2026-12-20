@@ -73,7 +73,7 @@ function validateLesson(value) {
   string(value.title, 160, 'title', errors);
   string(value.learning_objective, 2000, 'learning_objective', errors);
   id(value.facilitator, 'facilitator', errors);
-  if (!Array.isArray(value.source_refs) || value.source_refs.length > MAX_SOURCES) errors.push('source_refs must be a bounded array');
+  if (!Array.isArray(value.source_refs) || value.source_refs.length < 1 || value.source_refs.length > MAX_SOURCES) errors.push('source_refs must be a bounded array');
   else value.source_refs.forEach((source, i) => {
     const prefix = 'source_refs[' + i + ']';
     if (!source || typeof source !== 'object' || Array.isArray(source)) { errors.push(prefix + ' must be an object'); return; }
@@ -178,7 +178,7 @@ function advancePackage(value, nextStatus, evidence, updatedAt) {
   if (typeof evidence !== 'string' || evidence.length < 1 || evidence.length > 2048) {
     return { ok: false, errors: ['transition evidence must be a bounded non-empty string'], value: null };
   }
-  if (!bus.isRfc3339Timestamp(updatedAt) || Date.parse(updatedAt) < Date.parse(value.created_at)) {
+  if (!bus.isRfc3339Timestamp(updatedAt) || Date.parse(updatedAt) < Date.parse(value.updated_at || value.created_at)) {
     return { ok: false, errors: ['updated_at is invalid or precedes package creation'], value: null };
   }
   return { ok: true, errors: [], value: Object.assign({}, value, { status: nextStatus, last_evidence: evidence, updated_at: updatedAt }) };
