@@ -46,6 +46,8 @@ NINO_COLLAB_TASK_ID=nino-honey-room-review-2026-12-21-01 claude
 
 2. Merge this hook fragment into the user's local `.claude/settings.local.json`. Preserve any existing settings; do not overwrite the file.
 
+Claude Code command hooks require one shell command string in `command`; do not split the executable and script path into a separate `args` property. The regression test parses this exact JSON example to prevent configuration drift.
+
 ```json
 {
   "hooks": {
