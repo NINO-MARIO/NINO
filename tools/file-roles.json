@@ -394,6 +394,7 @@
   "tools/merge-guard.sh": "คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh)",
   "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส",
   "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md": "แผนสถาปัตยกรรมและ roadmap ของ NINO RepoScout: shared tool registry, capability profiles, security, tests และลำดับ refactor",
+  "docs/REPOSCOUT_OPERATOR_GUIDE.md": "คู่มือปฏิบัติการ RepoScout: สิทธิ์เครื่องมือ การอ่านแบบเร็ว ลำดับสร้างไฟล์ ประตูตรวจ และการแก้ CI ที่ล้ม",
   "skills/system/repo-self/reposcout-engine/Skill.md": "สกิลตรวจสอบและออกแบบ shared RepoScout tool engine สำหรับ Terminal Agent และ NINO Code Explorer",
   "skills/system/repo-self/reposcout-engine/notebook.md": "สมุดบันทึกการใช้งานสกิล reposcout-engine และผล audit/การทดสอบ",
   "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาเหตุการณ์สตรีมคำตอบ Multi-Brain: request ID, ลำดับ event, provisional/final output และการยกเลิก",
