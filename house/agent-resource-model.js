@@ -153,8 +153,8 @@ function planAllocations(snapshot, requests, now) {
   const checked = validateSnapshot(snapshot, now);
   if (!checked.ok) return { ok: false, errors: checked.errors, allocations: [], unallocated: [] };
   if (!Array.isArray(requests) || requests.length > MAX_REQUESTS) return { ok: false, errors: ['requests must be an array within limit'], allocations: [], unallocated: [] };
-  const pools = snapshot.pools.map(pool => Object.assign({}, pool));
-  const agents = snapshot.agents.map(agent => Object.assign({}, agent));
+  const pools = snapshot.pools;
+  const agents = snapshot.agents;
   const remainingPools = new Map(checked.utilization.map(item => [item.pool_id, item.remaining]));
   const activeByAgent = new Map();
   snapshot.assignments.forEach(a => {
@@ -168,6 +168,7 @@ function planAllocations(snapshot, requests, now) {
   requests.forEach((request, index) => {
     const errors = [];
     if (!isObject(request)) { unallocated.push({ index, reason: 'invalid request' }); return; }
+    keys(request, new Set(['request_id', 'agent_id', 'owner_id', 'session_id', 'kind', 'units', 'task_id']), errors);
     if (!id(request.request_id) || seen.has(request.request_id)) errors.push('request_id is invalid or duplicated');
     seen.add(request.request_id);
     if (!id(request.agent_id) || !id(request.session_id) || !id(request.owner_id) || !RESOURCE_KINDS.has(request.kind)) errors.push('request identity or kind is invalid');
