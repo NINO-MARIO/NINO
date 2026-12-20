@@ -33,6 +33,11 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: Script water treatment (PR #205 baseline, admission, duplicate quarantine)
+        if: github.event_name == 'pull_request'
+        run: |
+          node tools/script-filter.test.js
+          node tools/script-filter.js --base=origin/main
       - name: Brain Registry contract tests (offline)
         run: node mim/tests/brain-registry-test.js
       - name: Brain Registry legacy adapter tests (offline)
