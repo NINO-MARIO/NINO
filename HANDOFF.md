@@ -17,6 +17,7 @@
 | ความพลาดที่เคยเกิดและประตูที่กันไว้ | `tools/lessons/ledger.json` |
 | งานที่คุณฝากไว้ | `house/inbox.md` |
 | สิ่งที่เชื่อมต่อและทำได้ (BrowserStack, GitHub, Render) และขีดจำกัด | `house/CAPABILITIES.md` |
+| วิธีเริ่มเซสชันใหม่และตรวจความสามารถ CI / งานขนาน / Terminal Agent | house/CAPABILITIES.md หัวข้อ 7 |
 | ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (อัปโหลด เปิดเซสชัน ตรวจภาพ รายงาน) | `house/DEVICE-CHECK.md` |
 | ด่านตรวจสถิตทั้งหมด | `tools/check.js` |
 | บทบาทของทุกไฟล์ | `tools/file-roles.json` |
@@ -30,7 +31,7 @@
 
 ## เริ่มงานทุกครั้ง (3 คำสั่ง)
 1. `bash tools/verify-all.sh` ต้องเขียวทั้งหมดก่อนแตะอะไร (static gate + web test + browser test + ตรวจเอกสาร/แมนิเฟสต์/แพ็ก)
-2. อ่าน NOW.md (แผนที่ไฟล์ ด่าน เครื่องมือ) · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
+2. อ่าน NOW.md และ house/CAPABILITIES.md หัวข้อ 7 (ตรวจเครื่องมือ/ความสามารถจริงของเซสชัน) · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
 3. จบงาน: `node tools/make-now.js && python3 tools/make-manifests.py && python3 tools/make-packs.py && node house/build.js --write` แล้วรัน verify-all อีกรอบ (ขั้น `house/build.js --write` อัปเดตภาพบ้านของ Claude ใน house/state.json)
 
 ## กฎที่ห้ามหลุด

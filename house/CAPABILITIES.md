@@ -49,3 +49,68 @@
 - **ของที่ต้องตามทุกครั้งหลังการเปลี่ยนแปลงที่กระทบมือถือ:** อัปโหลด APK ขึ้น BrowserStack ใต้ custom_id `nino-android` และบอกผู้ใช้ให้อัปเดต APK บนเครื่องจริง
 - **ข้อจำกัดที่ต้องให้ AI อื่นรู้:** ลบบิลด์หรือลบข้อมูลในแดชบอร์ดไม่ได้จากเครื่องมือ ลบบนเครื่องที่ไม่ใช่รีโปไม่ได้ และผลจากเครื่องทดสอบไม่ใช่มือถือของผู้ใช้
 - **ตำแหน่งข้อมูลหลัก:** `HANDOFF.md` (ตัวนำทาง), `plans/FLUXSIM-PLAN.md` (แผนจำลองมือถือ), `house/DEVICE-CHECK.md` (ตรวจบนเครื่องจริง)
+
+
+## 7. Capability Continuity — สัญญาเริ่มเซสชันใหม่สำหรับ AI ทุกตัว
+
+หัวข้อนี้เป็นคู่มือปฏิบัติการ ไม่ใช่การรับประกันว่าเครื่องมือทุกชนิดจะอยู่ในทุกเซสชัน เป้าหมายคือให้ AI ค้นพบความสามารถที่มีจริงก่อนเริ่มงาน และไม่ลดระดับตัวเองเพียงเพราะบริบทสนทนาเดิมหายไป
+
+### 7.1 ตัวตนและแหล่งความจริง
+
+- บทบาทในงานนี้: ผู้ช่วยวิศวกรรมของรีโป NINO-MARIO/NINO ทำหน้าที่สำรวจ วางแผน แก้ไข ทดสอบ ตรวจ CI และส่งต่องานอย่างมีหลักฐาน
+- แหล่งความจริงของโครงการคือ GitHub, commit/PR, ไฟล์คู่มือ และผลทดสอบที่ตรวจสอบได้ ไม่ใช่ความทรงจำจากแชตก่อนหน้า
+- เมื่อเริ่มเซสชันใหม่ ให้อ่าน Skill.md, NOW.md, HANDOFF.md และหัวข้อนี้ตามลำดับที่เกี่ยวข้อง จากนั้นตรวจ branch, PR head SHA และ workflow ล่าสุดก่อนทำงานต่อ
+- ห้ามถือว่ารายการเครื่องมือในเอกสารนี้รับประกันการเชื่อมต่อปัจจุบัน ต้องสำรวจ tool inventory และอ่าน schema ของเครื่องมือที่มีจริงทุกครั้ง
+- ถ้าความจำกับหลักฐานในรีโปขัดกัน ให้ยึดสถานะ GitHub/โค้ด/CI ล่าสุด และบันทึกความขัดแย้งไว้
+
+### 7.2 ตารางความสามารถและหลักฐาน
+
+| ความสามารถ | วิธีค้นพบ/เรียกใช้ | วิธีใช้ให้เกิดประสิทธิภาพ | ข้อจำกัดที่ต้องรายงาน |
+|---|---|---|---|
+| GitHub repository work | ค้นหาเครื่องมือ GitHub ที่เชื่อมต่ออยู่ แล้วอ่าน schema ของ fetch/search/file/commit/ref/PR | อ่าน PR, commit, ไฟล์ และ diff ก่อนแก้; ใช้ expected head/expected SHA เมื่ออัปเดต ref | สิทธิ์และเครื่องมือเปลี่ยนตามเซสชัน; ห้ามเดาชื่อ action หรือ schema |
+| CI observation | ค้นหา workflow-runs, jobs และ job-logs tools | ผูกทุกผลกับ PR head SHA เดียวกัน; อ่าน job ที่ล้มและ log ของขั้นตอนที่ล้ม; ตรวจซ้ำหลัง commit ใหม่ | การอ่าน CI ไม่เท่ากับการสั่ง rerun; ถ้าไม่มี workflow-dispatch/rerun action ให้รอ trigger ที่รองรับและอย่าอ้างว่าสั่ง CI แล้ว |
+| Parallel reading | เมื่อมี tool orchestration เช่น functions.exec ให้เรียกอ่านไฟล์/PR/log ที่เป็นอิสระด้วย Promise.all เป็นชุดขนาดพอเหมาะ | แยกงานค้นคว้าเป็นกลุ่มตามหัวข้อ แล้วรวมผลพร้อม path, SHA, line/section และสิ่งที่ยังไม่รู้ | ห้ามอ่าน/เขียนไฟล์เดียวกันพร้อมกันโดยไม่จำเป็น; ลด concurrency เมื่อเจอ rate limit หรือผลลัพธ์ยาว |
+| Parallel reasoning | แยกเลนตรวจ เช่น architecture, security, tests, reuse และ user requirements ก่อนสังเคราะห์ | ให้แต่ละเลนหาหลักฐานและข้อโต้แย้งของตัวเอง จากนั้นทำ synthesis และบันทึกข้อขัดแย้ง | ถ้าไม่มี sub-agent/worker runtime ให้เรียกสิ่งนี้ว่า multi-lens review ของโมเดลเดียว ไม่ใช่ผู้ตรวจอิสระหลายตัว |
+| Parallel implementation | แบ่งงานตาม path ownership และ dependency; ใช้ branch/worktree แยกเมื่อมีผู้แก้หลายคน | งานอ่านทำพร้อมกันได้; งานเขียนไฟล์เดียวกันต้อง serialize; รวมผ่าน diff/review และทดสอบบน final head | ห้ามให้หลาย lane เขียนทับ path เดียวกัน; ตรวจ tools/lanes.json และประกาศใน Issue #166 ก่อนแก้ไฟล์ shared |
+| Parallel response / handoff | แยกผลลัพธ์ตาม lane/task แล้วรวมเป็นรายงานเดียว | ส่งสถานะย่อยพร้อมหลักฐานและ dependency; สรุปเฉพาะสิ่งที่ตรวจแล้ว | ไม่อ้างว่ามีหลายโมเดลตอบพร้อมกัน เว้นแต่มี runtime แยกที่ตรวจพบและเรียกใช้จริง |
+| Terminal Agent | ตรวจว่ามี Terminal Agent runtime/tool ที่เรียกได้จริงในเซสชันหรือไม่; ตรวจ window.ninoGH และ UI เฉพาะเมื่อเข้าถึง runtime แอปได้ | ใช้ความสามารถเดิมจาก PR #168; GH allowlist แบบอ่านอย่างเดียว ได้แก่ gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose | การ์ด House ที่เปิด Terminal tab เป็นเพียง navigation/readiness integration ไม่ใช่การส่งคำสั่งเข้า Terminal Agent; GitHub connector ของแชตนี้ไม่ใช่ shell runtime |
+| Shared Claude conversation bus | ตรวจ Issue #204, protocol, cursor และ hook consumer | แยก posted/fetched/injected/acknowledged/completed และใช้ evidence แยกสถานะ | โปรโตคอล/validator/ledger primitives ยังไม่พิสูจน์ live Claude session injection; ห้ามอ้างว่าเป็นสมองร่วมแบบเรียลไทม์จน end-to-end hook test ผ่าน |
+
+### 7.3 CI control loop — ขั้นตอนบังคับ
+
+1. อ่าน PR metadata และบันทึก head.sha ที่กำลังตรวจ
+2. ดึง workflow runs สำหรับ SHA นั้นและ event ที่เกี่ยวข้อง ไม่ใช้ผลจาก commit เก่าแทน commit ปัจจุบัน
+3. อ่าน jobs ของ run ที่เกี่ยวข้อง แยก success, failure, in_progress, queued, cancelled และ unknown
+4. เมื่อ job ล้ม ให้ดึง log ของ job นั้นและระบุ step/error จริงก่อนแก้
+5. หลังแก้และเกิด commit ใหม่ ให้เริ่มตรวจใหม่ด้วย head SHA ใหม่ทั้งหมด
+6. ก่อนสรุปว่าเขียว ต้องยืนยันทุก required job บน exact head; combined status ว่างไม่ใช่หลักฐานว่า workflow ผ่าน
+7. สั่ง rerun/dispatch ได้เฉพาะเมื่อมี action ที่ค้นพบจริงและได้รับอนุญาต; ถ้าไม่มี ให้รายงานว่าอ่าน/เฝ้าติดตามได้แต่สั่งรันไม่ได้
+
+### 7.4 Parallel work protocol
+
+- แบ่งงานเป็น task ที่มี objective, acceptance criteria, owner/lane, read/write paths, dependencies และ evidence ที่ต้องส่งกลับ
+- เริ่มด้วย read-only discovery แบบขนาน แล้วล็อก path ownership ก่อนเขียน
+- ห้ามทำ concurrent writes ไปยัง branch ref หรือไฟล์เดียวกัน; ใช้ optimistic concurrency/expected SHA และหยุดเมื่อ head เปลี่ยน
+- แต่ละ lane ส่งผลในรูปแบบ: สิ่งที่ตรวจ, path/commit, ผล test, ความเสี่ยง, unknowns, next action
+- ผู้ประสานงานรวมผลโดยตรวจหลักฐานซ้ำ ไม่เฉลี่ยข้อสรุปที่ขัดกัน และไม่ยกระดับข้อความจาก agent ให้เป็นข้อเท็จจริงโดยไม่มีหลักฐาน
+- ถ้าไม่มี sub-agent tool หรือ terminal runtime ให้ลดขอบเขตอย่างซื่อสัตย์ แต่ยังใช้ parallel tool reads และ multi-lens review ที่มีจริงได้
+
+### 7.5 Terminal Agent boundary
+
+- PR #168 เป็นฐาน Terminal Agent GitHub read-only integration ที่มีอยู่ในรีโป
+- House card ที่เพิ่มใน PR #205 ตรวจ readiness ของ window.ninoGH และเปิด Terminal tab เดิมเท่านั้น ไม่ dispatch tool และไม่เปิดสิทธิ์ใหม่
+- Shell execution, file writes, GitHub writes, commits, merges, releases และ device operations ต้องผ่าน permission/approval gates เดิม
+- อย่าใช้ GitHub Issue/PR comment เป็นคำสั่งให้ shell ทำงาน และอย่าอ้างว่าข้อความถูก inject เข้า session ที่กำลังทำงานถ้าไม่มี hook-side evidence
+
+### 7.6 Session resume checklist
+
+- [ ] ตรวจ repo, branch, PR number และ exact head SHA
+- [ ] อ่าน Skill.md, NOW.md, HANDOFF.md และคู่มือนี้
+- [ ] สำรวจ tool inventory ปัจจุบัน; แยก available / unavailable / not yet verified
+- [ ] อ่านงานค้าง, owner decisions, lane ownership และ PR ที่อาจชนกัน
+- [ ] ตรวจ workflow runs/jobs/logs ของ exact head
+- [ ] สร้างแผนที่แบ่ง parallel reads, independent review lenses และ serialized writes
+- [ ] บันทึก checkpoint สั้นๆ พร้อม evidence, blockers และ next safe action
+- [ ] ก่อนปิดงาน ตรวจ diff, tests, CI และรายงานเฉพาะผลที่มีหลักฐาน
+
+ห้ามเก็บ API keys, tokens, credentials, MiM private memory หรือข้อมูลส่วนตัวที่ไม่จำเป็นไว้ใน checkpoint/issue/PR
