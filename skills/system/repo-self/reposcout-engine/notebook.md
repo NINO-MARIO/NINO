@@ -17,3 +17,12 @@
 - Static Gate เคยล้มที่คำอธิบายสกิลว่าง, skill index เกิน 6200 chars และ file-role ของ Multi-Brain streaming protocol; แก้ metadata/คำอธิบายแล้ว
 - เพิ่ม `docs/REPOSCOUT_AUDIT_2026-12-20.md` พร้อม tool-to-consumer matrix และข้อเสนอ reuse existing facade
 - สถานะทดสอบ: ยังไม่มี workflow result บน exact latest PR head; ห้ามสรุปว่า CI ผ่าน
+
+## 2026-12-20 — Phase A2 consumer discovery
+
+- ค้น `app.js`, `index.html`, `chat.html`, `js/code-fast.js`, `js/orchestrator-tools.js`, `js/orchestrator-core.js`, `js/console-ui.js`, `js/agent-launch.js`, `js/term.js`
+- พบ Code-mode Orchestrator เป็น consumer เพิ่ม: `orchestratorRun()` ใช้ `ninoGH.resetTurn/setActive/ensureTree/readText`; `dispatchGH()` ใช้ `readText/stageText/run` และมี adapter `gh_pull`, `gh_push`, `gh_mkdir`, `gh_commit`
+- แยก Code-mode Orchestrator ออกจาก Code Explorer: ยังไม่พบ module/UI ที่ระบุว่าเป็น Code Explorer
+- ข้อสรุปใหม่: มี Terminal Agent + Code-mode Orchestrator ใช้ facade ร่วมกันแล้ว; อย่าสร้าง registry/engine ซ้ำ
+- Qwen delegation skill ระบุไม่ให้ delegate งาน architecture/security-sensitive; จึงใช้การตรวจแยกมุมมองและการทดสอบ integration แทนการส่งงานออกไป
+- ในสภาพแวดล้อมนี้ไม่มี shell/Terminal Agent tool สำหรับสั่งรัน NINO ในเครื่องโดยตรง; ใช้ source audit และ GitHub Actions evidence เท่าที่มี และไม่อ้างว่าได้รัน Terminal Agent บนอุปกรณ์จริง
