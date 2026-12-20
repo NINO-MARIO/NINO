@@ -159,7 +159,9 @@ function validateContextPackage(value) {
   if (!PACKAGE_STATES.includes(value.status)) errors.push('status is invalid');
   string(value.content, 12000, 'content', errors);
   stringList(value.evidence, 8, 2048, 'evidence', errors);
-  exactKeys(value, required.concat(['content_sha256']), errors);
+  exactKeys(value, required.concat(['content_sha256', 'updated_at', 'last_evidence']), errors);
+  if (value.updated_at !== undefined && (!bus.isRfc3339Timestamp(value.updated_at) || Date.parse(value.updated_at) < Date.parse(value.created_at))) errors.push('updated_at is invalid or precedes package creation');
+  if (value.last_evidence !== undefined) string(value.last_evidence, 2048, 'last_evidence', errors);
   if (value.content_sha256 !== undefined && (typeof value.content_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(value.content_sha256))) {
     errors.push('content_sha256 must be a SHA-256 hex digest');
   }
