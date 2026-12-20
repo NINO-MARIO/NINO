@@ -177,6 +177,10 @@ Use versioned schemas and compatibility tests. Unknown fields should fail closed
 - Add privacy tests proving MiM memory cannot enter the shared bus.
 - Keep this architecture proposal separate from claims of a deployed runtime.
 
+### 2.9b Mini-Agent Council protocol (implemented, pure validation only)
+
+`house/mini-agent-protocol.js` validates participant identity declarations, role/adapter consistency, approved context classes, bounded sessions, ordered turns, cross-review provenance, role-to-phase permissions, and evidence-backed state transitions. It never calls providers or opens sessions. Adapter identity metadata is not cryptographic proof, and no literal model clone or access to hidden model internals is implied.
+
 ### 2.9a Learning campus data contracts (implemented, pure validation only)
 
 `house/learning-campus-model.js` validates version-1 records for forum threads, source-grounded lesson artifacts, bounded Mini-Agent Council sessions, and destination context packages. It also validates one-step context-package lifecycle transitions with timestamp and evidence references.
