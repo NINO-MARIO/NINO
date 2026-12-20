@@ -347,7 +347,7 @@
   "tools/ci/build-sim-copy.js": "สร้างสำเนาทดสอบของ NINO (Flux-Sim H1) ลงโฟลเดอร์นอกรีโป แทรกตัวแทนทดสอบเฉพาะสำเนา ตรวจไม่มีคีย์จริง",
   "render.yaml": "การตั้งค่า Render Blueprint ของ Flux-Sim H1: สองไซต์ static คนละ origin พร้อม CSP header",
   "tools/test/sim-h1.test.js": "ทดสอบ Flux-Sim H1: สร้างเปลือกและสำเนา เสิร์ฟคนละ origin ตาม CSP ใน render.yaml และตรวจการเปิดแอป",
-  "house/CAPABILITIES.md": "บ้านของ Claude: สิ่งที่เชื่อมต่อและทำได้จริง (BrowserStack, GitHub, Render) ขีดจำกัด และกติกาการใช้เป็นดวงตา",
+  "house/CAPABILITIES.md": "สำเนาใช้งานของคู่มือความสามารถ (แก้ไขได้; ต้องอ่านคู่กับ house/CAPABILITIES-LOCKED.md และรักษาข้อจำกัด/หลักฐาน)",
   "house/DEVICE-CHECK.md": "บ้านของ Claude: ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (ตรงกับสกิล nino-device-check)",
   "android/app/src/main/java/app/nino/HomeActivity.kt": "หน้าโฮม NINO (H2a): Activity หน้าแรกของเครื่อง โหลด assets/home และให้สะพานเปิดแอป/เทอร์มินัลกับ LLM ออฟไลน์ผ่าน NinoLlm แบบอะซิงโครนัส",
   "android/app/src/main/assets/home/index.html": "หน้าโฮม NINO (H2a): ตารางไอคอน 4 คอลัมน์ สไลด์หลายหน้า จุดบอกหน้า ไม่มีเครือข่าย จุดเชื่อม setApps สำหรับร้านแอปในอนาคต",
@@ -410,5 +410,6 @@
   "house/learning-campus-model.js": "ตัวตรวจสัญญาข้อมูล Forum, Learning Lesson, Mini-Agent Council และ Context Package ของ House (ฟังก์ชันล้วน ไม่เรียก provider, เครือข่าย หรือ session)",
   "house/LEARNING-CAMPUS.md": "ข้อเสนอสถาปัตยกรรม House Learning Campus: กระทู้ ห้องเรียน Mini-Agent Council, Return Gateway, privacy และ phased rollout",
   "house/mini-agent-protocol.js": "สัญญาโปรโตคอล Mini-Agent Council: ตรวจตัวแทน บทบาท/adapter ขอบเขตบริบท ลำดับ turn การ cross-review และ state transition แบบมีหลักฐาน (ฟังก์ชันล้วน ไม่เรียก provider/session)",
-  "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน"
+  "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
+  "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)"
 }
