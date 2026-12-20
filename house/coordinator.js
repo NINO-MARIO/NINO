@@ -41,11 +41,16 @@ function summarize(input) {
   if (errors.length) return { ok: false, errors, value: null };
 
   const unresolvedDependencies = [];
+  const waitingDependencies = [];
+  const tasksById = new Map(tasks.map(task => [task.task_id, task]));
   const graph = new Map();
   tasks.forEach(task => {
     graph.set(task.task_id, task.depends_on);
     task.depends_on.forEach(dep => {
       if (!taskIds.has(dep)) unresolvedDependencies.push({ task_id: task.task_id, depends_on: dep });
+      else if (tasksById.get(dep).state !== 'completed') waitingDependencies.push({
+        task_id: task.task_id, depends_on: dep, dependency_state: tasksById.get(dep).state,
+      });
     });
   });
 
@@ -83,8 +88,10 @@ function summarize(input) {
     tasks: taskCounts,
     unresolved_dependency_count: unresolvedDependencies.length,
     unresolved_dependencies: unresolvedDependencies,
+    waiting_dependency_count: waitingDependencies.length,
+    waiting_dependencies: waitingDependencies,
     dependency_cycle: hasCycle,
-    health: hasCycle || unresolvedDependencies.length || agentCounts.stale || agentCounts.degraded ||
+    health: hasCycle || unresolvedDependencies.length || waitingDependencies.length || agentCounts.stale || agentCounts.degraded ||
       taskCounts.blocked || taskCounts.failed ? 'degraded' : 'observed',
   };
   return { ok: true, errors: [], value };
