@@ -208,6 +208,10 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(!grepUnsafeGroup.ok && /ไม่อนุญาตกลุ่ม/.test(grepUnsafeGroup.error), 'gh_grep rejects grouped regex patterns before scanning');
   const grepUnsafeWildcard = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: '.*needle' }));
   ok(!grepUnsafeWildcard.ok && /wildcard/.test(grepUnsafeWildcard.error), 'gh_grep rejects repeated wildcard patterns');
+  const grepUnsafeBackref = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: '\\1' }));
+  ok(!grepUnsafeBackref.ok && /backreference/.test(grepUnsafeBackref.error), 'gh_grep rejects backreferences');
+  const grepUnsafeQuantifiers = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'a?a?' }));
+  ok(!grepUnsafeQuantifiers.ok && /quantifier/.test(grepUnsafeQuantifiers.error), 'gh_grep rejects multiple quantifiers');
   const grepLongPattern = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'a'.repeat(129) }));
   ok(!grepLongPattern.ok && /128/.test(grepLongPattern.error), 'gh_grep rejects patterns longer than 128 characters');
   const grepSafeRegex = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'needle\\d?', max: 5 }));
