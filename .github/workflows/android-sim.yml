@@ -14,6 +14,8 @@ on:
       - 'index.html'
       - 'tools/ci/prepare-web.sh'
       - 'tools/ci/sim-test.sh'
+      - 'tools/ci/check-apk-compat.sh'
+      - 'tools/test/apk-compat.test.sh'
       - '.github/workflows/android-sim.yml'
   # WebView เป็น runtime ของแอป Android ด้วย: เปลี่ยน JS/HTML/Agent ต้องตรวจบน emulator ก่อน
   pull_request:
@@ -25,6 +27,8 @@ on:
       - 'index.html'
       - 'tools/ci/prepare-web.sh'
       - 'tools/ci/sim-test.sh'
+      - 'tools/ci/check-apk-compat.sh'
+      - 'tools/test/apk-compat.test.sh'
       - '.github/workflows/android-sim.yml'
 
 concurrency:
@@ -41,6 +45,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: ทดสอบ APK compatibility checker
+        run: bash tools/test/apk-compat.test.sh
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -69,23 +75,27 @@ jobs:
           gradle -p android assembleRelease --stacktrace --console=plain
           find android/app/build/outputs/apk/release -name '*.apk' | grep -q . || { echo "::error::ไม่พบ APK ของ release"; exit 1; }
           find android/app/build/outputs/apk/release -name '*.apk' -print
-      - name: เก็บ APK ที่ลงนาม debug จริงและตรวจลายเซ็น
+      - name: เก็บ APK สำหรับทดสอบเท่านั้นและตรวจลายเซ็น
         run: |
           set -euo pipefail
           mkdir -p apk-artifacts
           SIM_APK=$(find android/app/build/outputs/apk/sim -name '*.apk' | head -n 1)
           DEBUG_APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -n 1)
+          RELEASE_APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
           test -s "$SIM_APK" || { echo "::error::ไม่พบ NINO-sim APK"; exit 1; }
           test -s "$DEBUG_APK" || { echo "::error::ไม่พบ NINO-debug APK"; exit 1; }
+          test -s "$RELEASE_APK" || { echo "::error::ไม่พบ NINO-release CI check APK"; exit 1; }
           AS=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           test -x "$AS" || { echo "::error::ไม่พบ apksigner สำหรับตรวจลายเซ็น"; exit 1; }
           "$AS" verify --verbose "$SIM_APK"
           "$AS" verify --verbose "$DEBUG_APK"
-          cp "$SIM_APK" apk-artifacts/NINO-sim.apk
-          cp "$DEBUG_APK" apk-artifacts/NINO-debug.apk
+          bash tools/ci/check-apk-compat.sh "$RELEASE_APK"
+          cp "$SIM_APK" apk-artifacts/NINO-sim-test-only.apk
+          cp "$DEBUG_APK" apk-artifacts/NINO-debug-install-test-only.apk
+          cp "$RELEASE_APK" apk-artifacts/NINO-release-ci-check.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: NINO-built-apks
+          name: NINO-ci-apks-test-only
           path: apk-artifacts/*.apk
           retention-days: 7
       - name: รันบน emulator (API 34, x86_64)

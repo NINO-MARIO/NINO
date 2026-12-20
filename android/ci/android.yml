@@ -59,6 +59,10 @@ jobs:
         run: |
           node tools/make-now.js
           python3 tools/make-manifests.py
+      - name: Test APK compatibility and fail-closed signing gates
+        run: |
+          bash tools/test/apk-compat.test.sh
+          bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
       - name: Web unit tests
@@ -179,10 +183,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Restore signing key (optional)
+      - name: Restore signing key
         env:
           SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
         run: bash tools/ci/restore-key.sh
+
+      - name: Require project signing key for production OTA
+        env:
+          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
+        run: bash tools/ci/require-signing-key.sh
 
       - name: Prepare the web files
         run: bash tools/ci/prepare-web.sh "$RUNNER_TEMP/web"
@@ -276,10 +285,15 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
 
-      - name: Restore signing key (optional)
+      - name: Restore signing key
         env:
           SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
         run: bash tools/ci/restore-key.sh
+
+      - name: Require project signing key for production APK
+        env:
+          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
+        run: bash tools/ci/require-signing-key.sh
 
       - name: Work out the version
         env:
@@ -304,48 +318,44 @@ jobs:
           NINO_KEY_PASS: ${{ secrets.NINO_SIGN_PASS }}
         run: |
           set -o pipefail
-          TASK=assembleDebug
-          if [ "$SIGNED" = "1" ]; then TASK=assembleRelease; fi
-          gradle -p android "$TASK" --stacktrace --console=plain \
+          gradle -p android assembleRelease --stacktrace --console=plain \
             -PninoRepo="$GITHUB_REPOSITORY" -PninoVersionCode="$NINO_CODE" -PninoVersionName="$NINO_VER" 2>&1 | tee -a "$RUNNER_TEMP/apk-fail.log"
 
       - name: Check the APK before it is published
         run: |
           set -euo pipefail
-          APK=$(find android/app/build/outputs/apk -name '*.apk' | head -n 1)
-          test -n "$APK"
-          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)
-          FP=""
-          if [ -n "$AS" ]; then
-            FP=$("$AS" verify --print-certs "$APK" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 || true)
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -s "$APK" || { echo "::error::ไม่พบ signed release APK"; exit 1; }
+          bash tools/ci/check-apk-compat.sh "$APK"
+          AS=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$AS" || { echo "::error::ไม่พบ apksigner"; exit 1; }
+          FP=$("$AS" verify --print-certs "$APK" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          EXPECTED="${NINO_EXPECTED_SIGNER_SHA256:-}"
+          if [ -z "$FP" ] || [ -z "$EXPECTED" ] || [ "$FP" != "$EXPECTED" ]; then
+            echo "::error::APK signer ไม่ตรงกับ certificate จาก keystore ของโปรเจกต์"
+            exit 1
           fi
-          if [ -z "$FP" ]; then
-            FP=$(keytool -printcert -jarfile "$APK" 2>/dev/null | sed -n 's/.*SHA256: //p' | head -n 1 || true)
-          fi
+          echo "NINO_APK_CERT_SHA256=$FP" >> "$GITHUB_ENV"
           NATIVE=$(unzip -l "$APK" | awk '{print $4}' | grep '\.so$' || true)
           BAD=$(printf '%s\n' "$NATIVE" | grep -v '^lib/arm64-v8a/' | grep -v '^$' || true)
-          {
-            echo "### APK ที่สร้างรอบนี้"
-            echo "- ลายเซ็น (SHA-256): \`${FP:-ไม่ทราบ}\`"
-            if [ "${SIGNED:-0}" = "1" ]; then
-              echo "- ลงนามด้วยกุญแจของโปรเจกต์: ติดตั้งทับ APK รอบอื่นที่ใช้กุญแจเดียวกันได้"
-            else
-              echo "- **ลงนามด้วย debug key ชั่วคราว**: ติดตั้งทับ APK รอบอื่นไม่ได้ ตั้งกุญแจตาม GUIDE ข้อ 3 ก่อน"
-            fi
-            echo "- ไลบรารี native: " $( [ -n "$NATIVE" ] && echo "มี" || echo "ไม่มี" )
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ "${SIGNED:-0}" != "1" ]; then
-            echo "::warning::APK นี้ไม่ได้ลงนามด้วยกุญแจของโปรเจกต์"
-          fi
           if [ -n "$BAD" ]; then
             echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"
             exit 1
           fi
+          {
+            echo "### APK ที่สร้างรอบนี้"
+            echo "- ลายเซ็น SHA-256: `$FP`"
+            echo "- project keystore signer: verified"
+            echo "- applicationId: ${NINO_APK_PACKAGE}"
+            echo "- minSdk: API ${NINO_APK_MIN_SDK}"
+            echo "- targetSdk: API ${NINO_APK_TARGET_SDK}"
+            echo "- native ABIs: ${NINO_APK_NATIVE_ABIS}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Collect APK and describe it
         run: |
           mkdir -p out
-          APK=$(find android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
           cp "$APK" out/NINO.apk
           bash tools/ci/make-apk-info.sh out/NINO.apk out/apk.json "$NINO_CODE" "$NINO_VER"
           ls -la out
