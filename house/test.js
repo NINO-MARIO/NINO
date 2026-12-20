@@ -341,6 +341,7 @@ check('conversation bus: cursor เดินหน้าได้แต่ห้
   assert.strictEqual(advanced.ok, true);
   assert.strictEqual(advanced.value.last_sequence, 3);
   assert.strictEqual(bus.advanceCursor(advanced.value, 2, '2026-12-20T02:01:00Z').ok, false);
+  assert.strictEqual(bus.advanceCursor(advanced.value, 4, '2026-12-20T01:59:00Z').ok, false);
 });
 check('conversation bus: แต่ละ consumer อ่านหลัง cursor ของตัวเองได้อิสระ', () => {
   const events = [
@@ -374,6 +375,7 @@ check('conversation bus: injected ต้องมีหลักฐานแล�
   assert.strictEqual(injected.ok, true);
   assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc').duplicate, true);
   assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:03:00Z', 'different-evidence').ok, false);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:01:30Z', 'ack').ok, false);
 });
 check('conversation bus: ปฏิเสธการข้ามสถานะและหลักฐานว่าง', () => {
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'injected', '2026-12-20T01:01:00Z', 'hook').ok, false);
