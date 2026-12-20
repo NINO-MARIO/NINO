@@ -43,3 +43,8 @@
 - ย่อคำอธิบายสกิล reposcout-engine, self-fix, careful-mode และ home-inspect เพื่อแก้ขนาด index; ไม่แก้ runtime
 - commit ล่าสุดของการแก้ไขคือ `96872e70303695c5ab8330c1cde209487603bddb`
 - สถานะ: ยังไม่มี workflow run บน exact latest head; index length หลังย่อและ generator output ยังไม่ยืนยัน จึงคง PR เป็น Draft และยังไม่ merge
+
+## 2026-12-20 — ซ่อม gate และเพิ่มกติกาการทำงาน (Claude)
+- CI บน head 8cf8beb ล้มเพราะ NOW.md และแมนิเฟสต์ (home.json, ai/manifest.json) ไม่ตรงกับโค้ด: แก้โดยสร้างไฟล์ที่สร้างอัตโนมัติใหม่ตามลำดับในแผนข้อ 9
+- เพิ่มในแผนข้อ 9: กติกาไฟล์ร่วม, ลำดับสร้างไฟล์, ประตูตามชนิดงาน, merge-guard, และการบันทึกผลพร้อม head SHA
+- Phase A: ทำแล้วบางส่วนใน docs/REPOSCOUT_AUDIT_2026-12-20.md ให้ต่อยอดจากเอกสารนั้น

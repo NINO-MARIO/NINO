@@ -59,5 +59,11 @@
 - ห้ามกล่าวว่า audit, tests, build หรือ device validation ผ่าน หากยังไม่มีหลักฐาน
 - ห้ามรวม PR ที่มี security boundary หรือ physical-device acceptance ต่างกันเป็นก้อนเดียวเพียงเพื่อให้ PR น้อยลง
 
+## ก่อน push หรือเปิด PR
+- ประกาศไฟล์ร่วมใน Issue #166 ก่อนแก้ และตรวจ head ล่าสุดก่อน push ห้ามเขียนทับ commit ที่ใหม่กว่า
+- หลังแก้ `skills/` หรือ `docs/` รันลำดับสร้างไฟล์ใน docs/REPOSCOUT_SHARED_TOOLING_PLAN.md ข้อ 9 แล้วตรวจ check --strict และ ci-gate
+- ถ้า CI ล้ม ให้อ่าน log ของ run บน head นั้นก่อนแก้ ห้ามเดาสาเหตุ
+- ห้ามเขียนว่าผ่านก่อนมีผลจริงบน head ที่ push
+
 ## จบงาน
 บันทึกไฟล์ที่ตรวจ, จุดที่เปลี่ยน, ผลทดสอบจริง, สิ่งที่ยังไม่ยืนยัน และขั้นตอนถัดไปใน notebook ของสกิลนี้

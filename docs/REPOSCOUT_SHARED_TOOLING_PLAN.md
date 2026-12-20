@@ -67,6 +67,7 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 ## 5. แผนดำเนินงาน
 
 ### Phase A — ตรวจสอบของเดิมก่อน
+สถานะ: ทำแล้วบางส่วนใน `docs/REPOSCOUT_AUDIT_2026-12-20.md` (tool-to-consumer matrix และการค้นหา consumer) ให้ต่อยอดจากเอกสารนั้น ไม่ทำ audit ซ้ำ
 - อ่าน `NOW.md` และแผนที่ไฟล์
 - ไล่เส้นทางตั้งแต่ Terminal Agent สร้าง directive → parser → allowlist → dispatcher → GitHubAgent
 - ตรวจ export/registry ของ `github-agent.js` และผู้เรียกทุกจุด
@@ -139,6 +140,12 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 - ก่อน commit ให้ตรวจ diff, tests และ protected paths
 - เมื่อพบข้อขัดแย้งระหว่างเอกสารกับโค้ด ให้ยึดโค้ดจริงและอัปเดตเอกสารที่เกี่ยวข้อง
 - ระบุข้อจำกัดและสิ่งที่ยังไม่ได้ทดสอบอย่างตรงไปตรงมา
+- ไฟล์ร่วม (`NOW.md`, `ai/manifest.json`, `house/state.json`, `home.json`, `tools/file-roles.json`, `skills/manifest.json`, `skills/_gates.md`) ประกาศในเธรดกลาง Issue #166 ก่อนแก้ทุกครั้ง และตรวจ head ล่าสุดก่อน push
+- หลังแก้ `skills/`, `docs/` หรือโค้ดที่มีแมนิเฟสต์ ให้สร้างไฟล์ตามลำดับนี้ทุกครั้ง: `python3 tools/make-manifests.py` → `node house/build.js --write` → `python3 tools/make-manifests.py` → `node tools/make-now.js` → `python3 tools/make-manifests.py` (ซ้ำ เพราะ `ai/manifest.json` อ้าง `NOW.md`) → `node tools/check.js --strict`
+- ไฟล์ใหม่ทุกไฟล์ต้องมีแถวใน `tools/file-roles.json`
+- ประตูตามชนิดงาน: เอกสารล้วนรัน `node tools/check.js --strict` และ `bash tools/ci-gate.sh` โค้ดรัน `bash tools/verify-all.sh --full` เบื้องหลังพร้อมบรรทัด `EXIT=`
+- ก่อนรวม PR รัน `bash tools/merge-guard.sh <เลข PR>` และรวมเฉพาะเมื่อ check ทุกตัวของ head ที่ทดสอบผ่าน
+- ในบันทึกให้เขียนผลตรวจพร้อม head SHA ที่ตรวจจริง ไม่เขียนคำว่า "ผ่าน" ลอย ๆ
 
 ## 10. ผล Audit ล่าสุด
 
@@ -146,8 +153,8 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 
 ## 11. งานถัดไป
 
-1. ทำ Phase A audit ให้ครบและบันทึกผลพร้อม file/line references
-2. สร้าง tool-to-consumer matrix
+1. ต่อยอด Phase A audit ที่มีอยู่แล้วให้ครบ และบันทึกผลเพิ่มพร้อม file/line references
+2. อัปเดต tool-to-consumer matrix ใน `docs/REPOSCOUT_AUDIT_2026-12-20.md` (ไม่สร้างตารางใหม่)
 3. เลือกจุด shared boundary ที่เล็กที่สุดและไม่เปลี่ยน behavior
 4. เขียน tests ก่อนย้าย dispatch
 5. เปิด PR แบบ draft พร้อม acceptance checklist
