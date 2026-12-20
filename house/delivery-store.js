@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const bus = require('./conversation-bus.js');
 
 const MAX_LINE_BYTES = 8192;
+const MAX_LEDGER_BYTES = 64 * 1024 * 1024;
 
 function stableEntry(seq, previousHash, delivery) {
   return { schema_version: 1, ledger_sequence: seq, previous_hash: previousHash, delivery };
@@ -25,9 +26,14 @@ function fail(message) {
 
 function readLedger(filePath) {
   const target = path.resolve(filePath);
-  if (!fs.existsSync(target)) return { entries: [], latest: Object.create(null), lastHash: '0'.repeat(64) };
-  const stat = fs.lstatSync(target);
+  let stat;
+  try { stat = fs.lstatSync(target); }
+  catch (error) {
+    if (error.code === 'ENOENT') return { entries: [], latest: Object.create(null), lastHash: '0'.repeat(64) };
+    throw error;
+  }
   if (!stat.isFile() || stat.isSymbolicLink()) fail('ledger path must be a regular non-symlink file');
+  if (stat.size > MAX_LEDGER_BYTES) fail('ledger exceeds the configured 64 MiB recovery limit');
   const raw = fs.readFileSync(target);
   if (raw.length === 0) return { entries: [], latest: Object.create(null), lastHash: '0'.repeat(64) };
   if (raw[raw.length - 1] !== 10) fail('ledger has an incomplete final line; refusing recovery');
@@ -99,7 +105,7 @@ function appendTransition(filePath, delivery) {
     const item = Object.assign({}, body, { hash: digest(body) });
     const line = Buffer.from(JSON.stringify(item) + '\n', 'utf8');
     if (line.length > MAX_LINE_BYTES) fail('ledger record exceeds maximum line size');
-    ledgerFd = fs.openSync(target, fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_WRONLY, 0o600);
+    ledgerFd = fs.openSync(target, fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_WRONLY | (fs.constants.O_NOFOLLOW || 0), 0o600);
     let offset = 0;
     while (offset < line.length) {
       const written = fs.writeSync(ledgerFd, line, offset, line.length - offset);
