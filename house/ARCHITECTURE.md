@@ -56,6 +56,16 @@ A task claim is a time-bounded lease with owner, fencing token, expiry and heart
 
 Use path-level write intents for repository changes. Read-only work may run in parallel. Overlapping writes must be serialized or isolated on separate branches/worktrees. GitHub compare-and-swap / expected-head checks protect branch updates. Never solve a collision by silently overwriting another worker's branch.
 
+### 2.4a Coordination metadata contracts
+
+`house/coordination-model.js` provides pure, fail-closed validators for:
+- agent registry records (role, runtime, lifecycle state, protocol versions and declared capabilities);
+- task records (objective, acceptance criteria, dependencies, repository/branch/path scope, requested capabilities and lifecycle state);
+- leases (session owner, monotonic fencing token, heartbeat and expiry);
+- task state transitions with monotonic timestamps.
+
+These contracts describe metadata only. They do not create agents, claim leases, grant capabilities, dispatch work or execute tools. The fencing token becomes an enforcement mechanism only when a future coordinator checks it on every state write.
+
 ### 2.5 Capability and approval policy
 
 Use deny-by-default capability grants, scoped to actor + task + repository + paths + operation + expiry. Separate read, local edit, commit, push, PR, merge, release, deploy and device actions.
