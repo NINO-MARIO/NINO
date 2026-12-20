@@ -784,6 +784,7 @@ check('mini-agent protocol: validates ordered turns and requires cross-review of
   assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, review]).ok, true);
   assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { parent_turn_ids: ['council-turn-001'] })]).ok, false);
   assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, Object.assign({}, proposalB, { sequence: 3 }), review]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { phase: 'synthesis' })]).ok, false);
 });
 check('mini-agent protocol: appendTurn and session transitions require monotonic evidence-backed progress', () => {
   const session = validMiniSession({ status: 'collecting' });
@@ -792,6 +793,10 @@ check('mini-agent protocol: appendTurn and session transitions require monotonic
   assert.strictEqual(appended.session.turn_count, 1);
   assert.strictEqual(miniAgent.appendTurn(appended.session, appended.turns, validMiniTurn({
     turn_id: 'council-turn-002', sequence: 2, created_at: '2026-12-20T11:59:00Z',
+  })).ok, false);
+  assert.strictEqual(miniAgent.appendTurn(appended.session, appended.turns, validMiniTurn({
+    turn_id: 'council-turn-002', phase: 'cross_review', sequence: 2,
+    created_at: '2026-12-20T12:02:00Z', parent_turn_ids: ['council-turn-001'],
   })).ok, false);
   const crossed = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
   assert.strictEqual(crossed.ok, true);
