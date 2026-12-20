@@ -55,17 +55,41 @@
 
     const selected = candidates.slice(0, maxBrains);
     const omitted = candidates.slice(maxBrains);
-    const invokeOptions = {};
-    if (typeof opts.onEvent === 'function') invokeOptions.onEvent = opts.onEvent;
-    if (opts.cancelToken) invokeOptions.cancelToken = opts.cancelToken;
+    if (opts.cancelToken && (
+      typeof opts.cancelToken.onCancel !== 'function' ||
+      typeof opts.cancelToken.cancel !== 'function' ||
+      typeof opts.cancelToken.cancelled !== 'boolean'
+    )) {
+      return Promise.resolve({
+        requestId, task, status: 'error', results: [],
+        candidateBrainIds: selected, omittedBrainIds: omitted,
+        errorCode: 'CANCEL_TOKEN_INVALID'
+      });
+    }
 
-    return Promise.all(selected.map(id =>
-      Registry.invoke(id, request, invokeOptions).catch(() => ({
-        requestId, brainId: id, status: 'error', value: null,
-        confidence: null, evidence: [], metrics: { durationMs: 0 },
-        errorCode: 'ROUTER_INVOCATION_FAILED'
-      }))
-    )).then(results => ({
+    function invokeCandidate(id) {
+      const token = Registry.createCancelToken();
+      const offExternalCancel = opts.cancelToken
+        ? opts.cancelToken.onCancel(reason => token.cancel(reason))
+        : () => {};
+      if (opts.cancelToken && opts.cancelToken.cancelled) {
+        token.cancel(opts.cancelToken.reason || 'cancelled');
+      }
+      const invokeOptions = { cancelToken: token };
+      if (typeof opts.onEvent === 'function') invokeOptions.onEvent = opts.onEvent;
+      return Registry.invoke(id, request, invokeOptions)
+        .catch(() => ({
+          requestId, brainId: id, status: 'error', value: null,
+          confidence: null, evidence: [], metrics: { durationMs: 0 },
+          errorCode: 'ROUTER_INVOCATION_FAILED'
+        }))
+        .then(result => {
+          offExternalCancel();
+          return result;
+        });
+    }
+
+    return Promise.all(selected.map(invokeCandidate)).then(results => ({
       requestId,
       task,
       status: summarize(results),
