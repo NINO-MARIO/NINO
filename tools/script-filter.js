@@ -43,9 +43,15 @@ function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;
 function validateAdmissions(root,changed,ad,roles){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
  const map=new Map();for(const e of ad.entries){if(!e||typeof e.path!=='string'||map.has(e.path))return bad('duplicate/invalid admission path');map.set(e.path,e);}
+ const snapshot=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8'));
+ const ancestorPaths=new Set(snapshot.files.map(x=>x.path));
  const scripts=changed.filter(x=>SCRIPT.test(x.path));
  for(const c of scripts){const e=map.get(c.path);if(!e)return bad('script quarantined: missing admission record for '+c.path);
  if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
+ if(ancestorPaths.has(c.path)){
+  if(!Array.isArray(e.preserves)||!e.preserves.length||e.preserves.some(x=>typeof x!=='string'||x.trim().length<12))return bad('PR #205-derived script change must name preserved capabilities: '+c.path);
+  if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a PR #205-derived script requires a detailed retirement reason: '+c.path);
+ }
  if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
  if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
  if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
