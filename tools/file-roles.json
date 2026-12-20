@@ -423,5 +423,7 @@
   "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
   "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)",
   "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)",
-  "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records"
+  "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
+  "tools/terminal-agent-workspace.sh": "Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation",
+  "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md": "Unified Terminal Agent flow for candidate worktrees, trusted script admission, risk-adaptive evidence, quarantine, and guarded promotion"
 }
