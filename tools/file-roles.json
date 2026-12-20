@@ -419,5 +419,6 @@
   "house/LEARNING-CAMPUS.md": "ข้อเสนอสถาปัตยกรรม House Learning Campus: กระทู้ ห้องเรียน Mini-Agent Council, Return Gateway, privacy และ phased rollout",
   "house/mini-agent-protocol.js": "สัญญาโปรโตคอล Mini-Agent Council: ตรวจตัวแทน บทบาท/adapter ขอบเขตบริบท ลำดับ turn การ cross-review และ state transition แบบมีหลักฐาน (ฟังก์ชันล้วน ไม่เรียก provider/session)",
   "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
-  "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)"
+  "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)",
+  "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)"
 }

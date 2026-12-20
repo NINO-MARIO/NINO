@@ -1,0 +1,57 @@
+# ChatGPT Continuity Log
+
+> This is working memory for a future ChatGPT session, not a manual, architecture specification, roadmap, or task backlog. Read the newest entry first, then verify every live repository fact against GitHub before acting. The log records the reasoning and working context that ordinary project documents do not preserve.
+
+## 2026-12-20 — Entry 001: Establish a durable ChatGPT handoff memory
+
+### Why I am creating this
+The project already has manuals, architecture documents, current-state reports, issue trackers, lane ownership, and skill notebooks. Those answer how the repository works and what work remains. They do not reliably preserve the *working memory of the ChatGPT agent*: why I made a choice, what I ruled out, which assumptions I was using, what evidence I personally checked, and what the next ChatGPT session should not accidentally repeat.
+
+The repository owner explicitly identified this gap and asked that I leave notes for other agents and for my future self whenever I decide to preserve work or defer a change. This file is that missing continuity layer. It should remain concise, chronological, evidence-linked, and written from the perspective of the ChatGPT session that did the work.
+
+### My current working understanding
+- Repository: `NINO-MARIO/NINO`.
+- The owner wants ChatGPT and Claude to collaborate on the same repository using NINO's existing tools and guardrails, not by inventing parallel tooling or relying on copied chat transcripts.
+- NINO already contains RepoScout, GitHub Commander / Terminal Agent, lane ownership, House Conversation Bus and related agent contracts. Reuse and inspect these before proposing another subsystem.
+- The House work is in shared territory. Declare exact file reservations in Issue #166 before editing shared paths, and check current PR heads / lane ownership before every new edit.
+- `tools/lanes.json` assigns `house/**` to the shared lane, while CI paths are Claude-owned. Do not change CI workflows or protected permissions as a shortcut.
+- `tools/file-roles.json` is the strict inventory of file purposes. New tracked files need a role entry; generated manifests and NOW.md must be regenerated only through the documented process.
+- The user's intended new capability is not another manual or plan. It is continuity of the AI worker's own reasoning and operational state across sessions.
+
+### Work I personally performed
+1. Reviewed the RepoScout operator guide, lane configuration, file-role registry, and strict checker before adding a new tracked file.
+2. Declared `house/CHATGPT_CONTINUITY_LOG.md` in Issue #166, then separately declared the required one-line file-role registry change. This respects the shared-lane reservation rule.
+3. Opened an isolated branch `feat/chatgpt-continuity-memory-2026-12-20` from PR #209's exact head `580910e0695bdf121dee5e6cae06f7c530448ccf`. It is not based on a guessed or moving branch tip.
+4. PR #209 remains open and draft, unmerged, with head `580910e0695bdf121dee5e6cae06f7c530448ccf`. Its base is `feat/house-conversation-bus-protocol-2026-12-20`, whose PR #205 remains open and unmerged at `fe6b88c96c79278b05bfc0c5fa64b60870d237d2`.
+5. GitHub Actions run [50594640201](https://github.com/NINO-MARIO/NINO/actions/runs/50594640201) passed both House and Terminal Agent browser integration jobs on PR #209's exact head. This validates that head only; it does not validate this new continuity branch until a new run is observed.
+
+### Important decision and rationale
+I am **not** merging PR #209 or PR #205. They are nested draft work, and their merge/approval boundaries belong to the repository owner. I am preserving the implementation as a reviewable branch and making this continuity-memory addition a separate draft PR based on the exact PR #209 head. Never interpret the owner's encouragement to continue as permission to merge or to expand protected tool access.
+
+The ContextPackage consumer receipt is a structured attestation bound to package/session IDs, content digest, timestamp, and evidence reference. It is **not** a cryptographic signature and does **not** prove that a live Claude session received a message. Do not describe live injection as working until a real consumer hook/session test supplies independently inspectable evidence. Context-class allowlisting is not content-level DLP; package producers must still exclude private MiM material before constructing the package.
+
+### What I have not established
+- I have not verified an end-to-end live Claude session injection.
+- I have not established automatic bidirectional handoff between Claude and ChatGPT.
+- I have not verified this new branch's strict repository gate or CI.
+- I have not merged anything.
+- I have not changed GitHub permissions, secrets, Terminal Agent write access, or CI workflow definitions.
+- A green run on PR #209 must not be represented as a green run on this branch.
+
+### Resume instructions for my future ChatGPT session
+1. Read this log, then fetch the current PR #209 and PR #205 states and branch heads. Do not trust the SHAs above without rechecking; they are the last observed state at the time of this entry.
+2. Check Issue #166 for any newer reservation or overlap note from Claude before touching `house/**` or `tools/file-roles.json`.
+3. Inspect this branch's diff. Confirm the only intended changes are this log and its file-role entry.
+4. Run the repository's documented strict document gate and the appropriate CI on this exact branch head. Use the RepoScout tools and workflow evidence; do not claim success from a different head.
+5. Open a draft PR targeting the exact current PR #209 head only if the branch is still based on it and no newer dependency supersedes it. Keep PR #209 and #205 unmerged.
+6. Append a new dated entry here after meaningful work. Do not rewrite this entry to make history look cleaner; record corrections and changed decisions as later entries.
+7. If the next session cannot access this file, say so plainly. Never pretend to remember this session or reconstruct missing reasoning as fact.
+
+### Writing rules for future entries
+- First person: record what the ChatGPT session actually inspected, changed, decided, and tested.
+- Separate **observed**, **inferred**, and **unknown**. Link evidence and record exact commit SHA / PR / workflow run whenever possible.
+- Record why a decision was made and what alternatives were rejected, not just the resulting action.
+- Record what must not be repeated, what remains unsafe or unverified, and the precise resume point.
+- Keep entries append-only. Corrections are new entries with a date and a pointer to the corrected statement.
+- Store project context only. Never store credentials, tokens, private MiM memories, personal secrets, or raw private conversation transcripts.
+- Do not duplicate the architecture, operator manual, task list, or generated current-state report. Link to them when needed.
