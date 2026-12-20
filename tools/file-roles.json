@@ -431,5 +431,8 @@
   "house/perspective-log.test.js": "ชุด regression tests ของ perspective log และ call budget primitives",
   "house/guest-admission-model.js": "House: ประเมินสิทธิ์เข้า Honey Room แบบ fail-closed; ไม่ยืนยันตัวตนหรือมอบสิทธิ์จริง",
   "house/guest-admission-model.test.js": "House: regression tests สำหรับการคัดกรองแขกและขอบเขต read-only ของ Honey Room",
-  "house/HONEY-ROOM.md": "สัญญา Honey Room: กักกันแขกที่ยังไม่ยืนยันตัวตน และการประเมิน read-only แบบมีหลักฐาน/อนุมัติ"
+  "house/HONEY-ROOM.md": "สัญญา Honey Room: กักกันแขกที่ยังไม่ยืนยันตัวตน และการประเมิน read-only แบบมีหลักฐาน/อนุมัติ",
+  "tools/claude-session-bridge.js": "ตัวรับ task inbox แบบอ่านอย่างเดียวสำหรับ Claude Code: ดึงเฉพาะคอมเมนต์ Issue ที่ผูก task ID และส่ง additionalContext; ไม่เขียน GitHub หรือให้สิทธิ์",
+  "tools/test/claude-session-bridge.test.js": "Regression tests สำหรับ Claude Code same-task inbox hook โดยใช้ fetch จำลอง ไม่เรียก GitHub จริง",
+  "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md": "คู่มือ opt-in สำหรับ bridge ส่งบริบท task เดียวกันเข้า Claude Code โดยไม่เปิดใช้งาน hooks อัตโนมัติ"
 }
