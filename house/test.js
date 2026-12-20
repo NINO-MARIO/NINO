@@ -708,6 +708,7 @@ check('learning campus: council bounds participants, rounds, budgets and approve
   assert.strictEqual(campus.validateCouncil(validCouncil()).ok, true);
   assert.strictEqual(campus.validateCouncil(validCouncil({ max_rounds: 3 })).ok, false);
   assert.strictEqual(campus.validateCouncil(validCouncil({ context_allowlist: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ context_allowlist: ['everything'] })).ok, false);
   assert.strictEqual(campus.validateCouncil(validCouncil({ participants: [validCouncil().participants[0], validCouncil().participants[0]] })).ok, false);
   assert.strictEqual(campus.validateCouncil(validCouncil({ budget: { max_tokens: 999999999, timeout_seconds: 300, max_cost_usd: 2 } })).ok, false);
 });
