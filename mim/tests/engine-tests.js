@@ -614,10 +614,7 @@ function runSubtest(name, file) {
     console.error('FAILED  ' + name + ' (exit ' + child.status + ')');
   }
 }
-runSubtest('Brain Router contract', 'brain-router-test.js');
-runSubtest('MiM loader order', 'loader-order-test.js');
-runSubtest('Model Room contract', 'model-room-test.js');
-runSubtest('Multi-Brain Pipeline contract', 'multi-brain-pipeline-test.js');
+runSubtest('NINO Evaluation Fabric', 'evaluation-fabric-runner.js');
 
 console.log('\nผ่าน ' + passed + ' ไม่ผ่าน ' + failed);
 process.exit(failed ? 1 : 0);
