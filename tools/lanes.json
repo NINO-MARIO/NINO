@@ -1,16 +1,26 @@
 {
-  "_doc": "เลนของงานคู่ขนาน Claude กับ ChatGPT ใช้ตรวจการชนกันของ PR ก่อนเริ่มงาน (tools/lane-check.py)",
+  "_doc": "กลุ่ม path สำหรับตรวจการชนกันเท่านั้น ไม่ใช่การแบ่งเจ้าของงานหรือแบ่งโจทย์ระหว่าง ChatGPT กับ Claude",
+  "collaboration": {
+    "mode": "same-task",
+    "participants": ["ChatGPT", "Claude"],
+    "task_contract": ["task_id", "objective", "acceptance_criteria", "base_sha", "target_branch"],
+    "objective_policy": "ผู้เข้าร่วมทุกคนทำงานกับ task_id และ objective เดียวกัน ห้ามแยกเป็น app-task/ci-task โดยอัตโนมัติ",
+    "parallel_policy": "อ่าน วิเคราะห์ รีวิว และตรวจสอบหลักฐานของงานเดียวกันได้พร้อมกัน; ผู้เข้าร่วมต้องแลกเปลี่ยนข้อค้นพบและตรวจทานข้อสรุปของกันและกัน",
+    "write_policy": "จองระดับไฟล์หรือฟังก์ชันก่อนเขียน; หนึ่งผู้เขียนต่อขอบเขตที่จองในเวลาเดียวกัน; ใช้ branch/PR เดียวกันสำหรับ task เดียวและรวม commit ตามลำดับ",
+    "verification_policy": "รันชุดตรวจที่เสริมกันบน exact same head SHA และ cross-review diff เดียวกัน; ผลจาก SHA อื่นใช้แทนไม่ได้",
+    "shared_transport": "GitHub Issue #204 เป็น durable thread; posted ไม่ได้แปลว่า fetched, injected, acknowledged หรือ completed"
+  },
   "lanes": {
     "app": {
-      "owner": "ChatGPT",
+      "owner": "ร่วมกัน: ChatGPT + Claude (ขอบเขต path เชิงเทคนิค ไม่ใช่เจ้าของ task)",
       "paths": ["android/app/src/main/java/**", "js/**", "chat.html", "index.html", "games/**", "tools/nds-core/**"]
     },
     "ci": {
-      "owner": "Claude",
+      "owner": "ร่วมกัน: ChatGPT + Claude (ขอบเขต path เชิงเทคนิค ไม่ใช่เจ้าของ task)",
       "paths": [".github/workflows/**", "android/ci/**", "tools/ci/**", "tools/merge-guard.sh", "tools/lane-check.py", "tools/lanes.json"]
     },
     "shared": {
-      "owner": "ร่วมกัน ต้องประกาศใน Issue #166 ก่อนแก้",
+      "owner": "ร่วมกัน: ChatGPT + Claude; ประกาศการจองไฟล์/ฟังก์ชันใน Issue #166 ก่อนเขียน",
       "paths": ["NOW.md", "house/**", "ai/manifest.json", "tools/check.js", "tools/file-roles.json", "github-agent.js", "android/signing/**"]
     }
   }
