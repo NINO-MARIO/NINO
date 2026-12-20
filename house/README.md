@@ -7,11 +7,13 @@
 - `rules.js` กฎแจ้งเตือนเป็นฟังก์ชันบริสุทธิ์ ค่าเกณฑ์อยู่ที่ THRESHOLDS ที่เดียว
 - `build.js` รวบรวมสถานะจริงจาก git, GitHub (REST), `inbox.md` และบันทึกการใช้โทเค็นของเซสชัน
 - `inbox.md` คิวงานจากผู้ใช้ให้ Claude
+- `CONVERSATION_BUS.md` โปรโตคอลออกแบบสำหรับกระทู้ร่วม, checkpoint และการเชื่อม Claude Code Hooks (ยังไม่ใช่ consumer ที่ติดตั้งจริง)
+- `conversation-bus.js` ตัวตรวจสอบซองข้อความแบบ pure function และ deduplication; ยังไม่เชื่อมต่อเครือข่ายหรือ Session
 - `CONVERSATION_BUS.md` โปรโตคอลกระทู้สื่อสารร่วม, consumer cursors, delivery states และแผนเชื่อมเข้า Claude session (ยังไม่อ้างว่า inject ได้จริง)
 - `CAPABILITIES.md` ตัวเชื่อมที่ Claude ใช้ได้จริง (BrowserStack, GitHub, Render) และขีดจำกัด
 - `DEVICE-CHECK.md` ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack ตั้งแต่อัปโหลดจนรายงาน
 - `state.json` ภาพรวมที่แท็บ "บ้าน" ในคอนโซลอ่าน เขียนด้วยคำสั่งเท่านั้น
-- `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท และการประกอบสถานะ (ไม่ต้องใช้เครือข่าย)
+- `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท การประกอบสถานะ และ envelope validator (ไม่ต้องใช้เครือข่าย)
 
 ## แหล่งข้อมูล (ใช้ทุกช่องที่ทำได้ในที่นั้น)
 1. git ในเครื่อง: สาขา, ahead, วันที่ commit, HANDOFF.md, เลข PR จากชื่อ commit "(#N)"
@@ -42,3 +44,16 @@
 - `state.json` เป็นภาพ ณ เวลาที่เขียน แท็บจะบอกอายุของภาพและเตือนเมื่อเก่าเกินหนึ่งวัน
 - บริบทเป็นค่าประมาณจากบันทึกการใช้โทเค็นของ Claude Code บนเครื่องที่รัน ไม่ใช่ค่าที่ harness ส่งตรงมา
 - บนเครื่องที่ไม่มีบันทึกเซสชัน ช่องบริบทจะว่าง
+
+## Shared conversation bus (protocol stage)
+
+The conversation bus is currently a protocol and validation foundation, not a live delivery service.
+
+- Issue #204 is the durable shared discussion thread.
+- `conversation-bus.js` validates version-1 envelopes, bounds content/evidence, rejects unknown fields, parses JSON safely, and deduplicates by `message_id`.
+- `CONVERSATION_BUS.md` defines independent consumer cursors, checkpoint/resume, lifecycle states, Claude Code hook integration, privacy, and acceptance gates.
+- GitHub post success means only `posted`; it does not mean a Claude session fetched or injected the message.
+- No daemon, timer, polling loop, session hook installation, or privileged action is added by this stage.
+- Run `node house/test.js` for offline regression tests.
+
+A future Claude-side consumer must use supported Claude Code hooks and prove receipt in a real session before the House reports `injected`. Transport/auth/schema failures must be reported as unknown/error, never as an empty inbox.
