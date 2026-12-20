@@ -10,3 +10,4 @@
 วิเคราะห์ก่อนสร้าง | อ่านโครงโค้ดที่มี → code-analysis ; จะเขียนฟังก์ชัน/ไฟล์ใหม่ → reuse-first ; เลือกทางที่ต่างกันมากหรือถามว่าทำไม → decision-record
 ตรวจก่อนปล่อย | ไล่เส้นทางโค้ดแบบคนนอกก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; จะบอกว่าเสร็จ → verify-loop
 เล่นเกม | อยากเล่นเกมในแอป → amongai ; เล่น Outlaw Immortals → outlaw
+ประสานเครื่องมือ | ต้องเรียกใช้ Shell, RepoScout, Agent หรือสมองหลายตัวในงานเดียว/อ่านรีโปคู่ขนาน → reposcout-engine ; ต้องแก้โครงสร้างสกิลหรือประตูตัดสินใจ → library-audit / pointer-audit
