@@ -30,7 +30,8 @@
 | รหัส | ความรุนแรง | เมื่อไร |
 |---|---|---|
 | ci-red | สูง | workflow ล่าสุดของ main ที่รันจาก push ล้ม |
-| pr-stale | กลาง | PR เปิดค้างเกิน 3 วัน |
+| ci-running | ข้อมูล | workflow ล่าสุดของ main ที่รันจาก push ยังอยู่ในคิวหรือกำลังทำงาน |
+| pr-stale | กลาง | PR ไม่มีการอัปเดตเกิน 3 วัน (ใช้ updatedAt; ถ้าไม่มีจึงใช้ createdAt) |
 | unpushed | กลาง | สาขาในเครื่องไม่มี upstream หรือมี commit ยังไม่ push (เฉพาะในเครื่อง) |
 | context-high | กลาง | บริบทล่าสุดของเซสชันเกิน 400k โทเค็น (ค่าประมาณจาก transcript) |
 | handoff-stale | ต่ำ | HANDOFF.md เก่ากว่า commit ล่าสุดเกิน 3 วัน |
