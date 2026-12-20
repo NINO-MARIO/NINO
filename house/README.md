@@ -7,6 +7,7 @@
 - `rules.js` กฎแจ้งเตือนเป็นฟังก์ชันบริสุทธิ์ ค่าเกณฑ์อยู่ที่ THRESHOLDS ที่เดียว
 - `build.js` รวบรวมสถานะจริงจาก git, GitHub (REST), `inbox.md` และบันทึกการใช้โทเค็นของเซสชัน
 - `inbox.md` คิวงานจากผู้ใช้ให้ Claude
+- `CONVERSATION_BUS.md` โปรโตคอลกระทู้สื่อสารร่วม, consumer cursors, delivery states และแผนเชื่อมเข้า Claude session (ยังไม่อ้างว่า inject ได้จริง)
 - `CAPABILITIES.md` ตัวเชื่อมที่ Claude ใช้ได้จริง (BrowserStack, GitHub, Render) และขีดจำกัด
 - `DEVICE-CHECK.md` ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack ตั้งแต่อัปโหลดจนรายงาน
 - `state.json` ภาพรวมที่แท็บ "บ้าน" ในคอนโซลอ่าน เขียนด้วยคำสั่งเท่านั้น
