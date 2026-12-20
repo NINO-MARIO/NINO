@@ -45,7 +45,8 @@ before('mim/engine/61-spiking.js', 'mim/engine/63-adapters.js');
 before('mim/engine/57-primary.js', 'mim/engine/63-adapters.js');
 before('mim/engine/58-suggest.js', 'mim/engine/63-adapters.js');
 before('mim/engine/63-adapters.js', 'mim/engine/64-brain-router.js');
-before('mim/engine/64-brain-router.js', 'mim/mim.js');
+before('mim/engine/64-brain-router.js', 'mim/engine/65-model-room.js');
+before('mim/engine/65-model-room.js', 'mim/mim.js');
 before('mim/engine/50-chat.js', 'mim/mim.js');
 before('mim/mim.js', 'app.js');
 
