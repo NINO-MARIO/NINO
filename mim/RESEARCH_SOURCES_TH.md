@@ -60,6 +60,24 @@
   Overview: https://openthai.ai/en/intro  
   ใช้เป็นผู้สมัครสำหรับการทดลอง local/small-model และงานภาษาไทย ต้องตรวจ model card, license, hardware, quantization และ benchmark ซ้ำก่อนเลือก
 
+- **AgentBench: Evaluating LLMs as Agents**  
+  Paper: https://proceedings.iclr.cc/paper_files/paper/2024/hash/e9df36b21ff4ee211a8b71ee8b7e9f57-Abstract-Conference.html  
+  Code: https://github.com/THUDM/AgentBench  
+  ใช้ศึกษา multi-turn decision-making ในสภาพแวดล้อมหลายชนิด เหมาะกับการออกแบบการทดสอบ NINO ที่ต้องทำงานต่อเนื่องหลายขั้น
+
+- **SWE-bench / SWE-bench Verified**  
+  Code: https://github.com/swe-bench/SWE-bench  
+  ใช้ประเมินการแก้ GitHub issues ด้วย patch ที่ต้องผ่าน tests ใน codebase จริง ควรเริ่มจากชุดย่อยที่ทำซ้ำได้และใช้ sandbox แยกจากรีโปจริง
+
+- **BrowserGym — The BrowserGym Ecosystem for Web Agent Research**  
+  Paper: https://arxiv.org/abs/2412.05467  
+  Code: https://github.com/ServiceNow/BrowserGym  
+  ใช้อ้างอิงการประเมิน web agents ใน environment ที่กำหนด observation/action และ benchmark ได้เป็นระบบ
+
+- **Ragas — Evaluate and Improve a RAG App**  
+  Docs: https://docs.ragas.io/en/stable/howtos/applications/evaluate-and-improve-rag/  
+  ใช้ศึกษา metric สำหรับ retrieval-augmented generation เช่นการประเมินคุณภาพ retrieval และคำตอบ โดยต้องปรับชุดทดสอบให้เหมาะกับภาษาไทย
+
 ## 4. วิธีใช้แหล่งวิจัยใน NINO
 
 1. แยกหลักฐานจาก paper, เอกสารผู้พัฒนา, ชุดข้อมูล และผลทดลองของ NINO ออกจากกัน
