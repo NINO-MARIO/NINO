@@ -12,15 +12,22 @@ const a='function alpha(x) { return x + 1; }\n', b='// other comment\nfunction a
 assert.strictEqual(f.compare(a,b,'.js').exact,true);
 assert.strictEqual(f.compare(a,c,'.js').exact,false);
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-filter-test-'));
-fs.mkdirSync(path.join(root,'tools'));
+fs.mkdirSync(path.join(root,'tools','baselines'),{recursive:true});
 fs.mkdirSync(path.join(root,'.github','workflows'),{recursive:true});
 fs.writeFileSync(path.join(root,'.github','workflows','ci.yml'),'run: node tools/script-filter.test.js');
 fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function newWorker(){ return true; }');
+fs.writeFileSync(path.join(root,'tools/existing.js'),'function existing(){ return true; }');
+fs.writeFileSync(path.join(root,'tools','baselines','pr205-tree.json'),JSON.stringify({files:[{path:'tools/existing.js'}]}));
 fs.writeFileSync(path.join(root,'tools/script-filter.test.js'),'// test fixture');
 const changed=[{status:'A',path:'tools/new-worker.js'}],roles={'tools/new-worker.js':'A distinct useful worker module for validation'};
 const admission={schema_version:1,baseline_commit:f.BASELINE_COMMIT,entries:[{path:'tools/new-worker.js',change:'A',purpose:'A distinct worker that validates a bounded contract.',rationale:'No current runtime module provides this validation behavior.',reuse_check:'Reviewed existing tools and tests; no current capability provides this exact behavior.',tests:['tools/script-filter.test.js']}]};
 assert.strictEqual(f.validateAdmissions(root,changed,admission,roles).ok,true);
 assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[...admission.entries,...admission.entries]},roles).ok,false);
 assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[{...admission.entries[0],tests:['missing-test.js']}]},roles).ok,false);
+const legacyChange=[{status:'M',path:'tools/existing.js'}],legacyRoles={'tools/existing.js':'An existing PR205-derived module'};
+const legacyEntry={path:'tools/existing.js',change:'M',purpose:'Preserve and improve the existing ancestor capability.',rationale:'A verified correction is needed for a behavior already present in the PR205 ancestor.',reuse_check:'The existing implementation is retained and improved rather than introducing a parallel implementation.',tests:['tools/script-filter.test.js']};
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[legacyEntry]},legacyRoles).ok,false,'PR205-derived changes must declare preserved capabilities');
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[{...legacyEntry,preserves:['Existing module behavior and public call contract']} ]},legacyRoles).ok,true);
+
 fs.rmSync(root,{recursive:true,force:true});
 console.log('script-filter tests passed');
