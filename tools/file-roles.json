@@ -427,5 +427,14 @@
   "tools/terminal-agent-workspace.sh": "Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation",
   "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md": "Unified Terminal Agent flow for candidate worktrees, trusted script admission, risk-adaptive evidence, quarantine, and guarded promotion",
   "tools/admission-policy.js": "Pure risk-tier classification and fail-closed evidence evaluation for direct-to-main candidate admission",
-  "tools/test/admission-policy.test.js": "Regression tests for risk classification, stale/missing evidence rejection, and Terminal Agent deep-risk routing"
+  "tools/test/admission-policy.test.js": "Regression tests for risk-tier classification, exact-SHA evidence validation, and fail-closed admission",
+  "tools/script-filter.js": "Read-only Script Water Treatment gate: verifies the immutable PR #205 Git tree, exact candidate diff, admission records, capability evidence, duplicate scripts, and page-global declarations",
+  "tools/script-filter.test.js": "Regression tests for Script Water Treatment baseline integrity, admission metadata, duplicate detection, and trusted evidence behavior",
+  "tools/script-admission.json": "Candidate-scoped admission records for changed scripts: purpose, necessity, reuse checks, regression tests, and preserved ancestor capabilities",
+  "tools/baselines/pr205-tree.json": "Immutable PR #205 Git tree snapshot containing tracked paths, modes, blob SHAs, and exact tree identity for provenance verification",
+  "house/pr205-capability-test-map.json": "Evidence map from PR #205 ancestor capabilities to source paths and existing regression-test anchors",
+  "house/PR205-CAPABILITY-TEST-MAP.md": "Human-readable explanation of PR #205 capability-to-test evidence mappings and known coverage gaps",
+  "docs/SCRIPT_WATER_TREATMENT.md": "Design and limits of the read-only script admission and quarantine gate",
+  "tools/test/terminal-agent-workspace.test.js": "Static safety-contract regression tests for Terminal Agent workspace and candidate worktree operations",
+  "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission"
 }
