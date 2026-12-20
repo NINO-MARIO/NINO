@@ -5,8 +5,11 @@ set -euo pipefail
 
 APK="${1:?usage: check-apk-compat.sh APK}"
 AAPT="${AAPT:-}"
-if [ -z "$AAPT" ] && [ -n "${ANDROID_HOME:-}" ]; then
-  AAPT="$ANDROID_HOME/build-tools/34.0.0/aapt"
+if [ -z "$AAPT" ]; then
+  SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+  if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT/build-tools" ]; then
+    AAPT=$(find "$SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n 1)
+  fi
 fi
 if [ ! -x "$AAPT" ]; then
   echo "::error::aapt not found; set AAPT to Android build-tools aapt"
