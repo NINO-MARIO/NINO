@@ -12,6 +12,7 @@ const MAX_POOLS = 64;
 const MAX_ASSIGNMENTS = 256;
 const MAX_REQUESTS = 128;
 const MAX_AGENT_AGE_MS = 5 * 60 * 1000;
+const MAX_POOL_AGE_MS = 5 * 60 * 1000;
 
 function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function id(value) { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(value); }
@@ -100,7 +101,6 @@ function validateSnapshot(snapshot, now) {
   const pools = new Map(snapshot.pools.map(item => [item.pool_id, item]));
   const used = new Map();
   const sessions = new Map();
-  const tasks = new Map();
   const perAgent = new Map();
   snapshot.assignments.forEach((assignment, i) => {
     if (!agentIds.has(assignment.agent_id)) errors.push('assignments[' + i + '] references unknown agent');
@@ -114,6 +114,7 @@ function validateSnapshot(snapshot, now) {
     if (agent && (Date.parse(agent.last_seen_at) > instant || instant - Date.parse(agent.last_seen_at) > MAX_AGENT_AGE_MS)) errors.push('active assignment belongs to a stale or future-heartbeat agent');
     if (agent && !['available', 'busy'].includes(agent.state)) errors.push('active assignment belongs to unavailable agent');
     if (pool && pool.state !== 'available') errors.push('active assignment uses unavailable resource pool');
+    if (pool && (Date.parse(pool.observed_at) > instant || instant - Date.parse(pool.observed_at) > MAX_POOL_AGE_MS)) errors.push('active assignment uses a stale or future resource-pool snapshot');
     if (pool) used.set(pool.pool_id, (used.get(pool.pool_id) || 0) + assignment.units);
     if (agent) {
       const count = perAgent.get(agent.agent_id) || { sessions: new Set(), tasks: new Set() };
@@ -125,11 +126,6 @@ function validateSnapshot(snapshot, now) {
       // Multiple agents may share a council session; this is expected.
     }
     sessions.set(assignment.session_id, assignment.agent_id);
-    if (assignment.task_id) {
-      const key = assignment.agent_id + '|' + assignment.task_id;
-      if (tasks.has(key)) errors.push('duplicate active assignment for agent/task');
-      tasks.set(key, assignment.assignment_id);
-    }
   });
   snapshot.agents.forEach(agent => {
     const count = perAgent.get(agent.agent_id) || { sessions: new Set(), tasks: new Set() };
@@ -184,7 +180,7 @@ function planAllocations(snapshot, requests, now) {
     const isNewTask = request.task_id && !counts.tasks.has(request.task_id);
     if (isNewSession && counts.sessions.size >= agent.max_concurrent_sessions) { unallocated.push({ request_id: request.request_id, reason: 'agent session capacity exhausted' }); return; }
     if (isNewTask && counts.tasks.size >= agent.max_concurrent_tasks) { unallocated.push({ request_id: request.request_id, reason: 'agent task capacity exhausted' }); return; }
-    const pool = pools.find(p => p.owner_id === request.owner_id && p.kind === request.kind && p.state === 'available' && (remainingPools.get(p.pool_id) || 0) >= request.units);
+    const pool = pools.find(p => p.owner_id === request.owner_id && p.kind === request.kind && p.state === 'available' && Date.parse(p.observed_at) <= instant && instant - Date.parse(p.observed_at) <= MAX_POOL_AGE_MS && (remainingPools.get(p.pool_id) || 0) >= request.units);
     if (!pool) { unallocated.push({ request_id: request.request_id, reason: 'no compatible resource capacity' }); return; }
     remainingPools.set(pool.pool_id, remainingPools.get(pool.pool_id) - request.units);
     counts.sessions.add(request.session_id);
@@ -196,6 +192,6 @@ function planAllocations(snapshot, requests, now) {
 }
 
 module.exports = {
-  RESOURCE_KINDS, AGENT_STATES, ASSIGNMENT_STATES, MAX_AGENTS, MAX_POOLS, MAX_ASSIGNMENTS, MAX_AGENT_AGE_MS,
+  RESOURCE_KINDS, AGENT_STATES, ASSIGNMENT_STATES, MAX_AGENTS, MAX_POOLS, MAX_ASSIGNMENTS, MAX_AGENT_AGE_MS, MAX_POOL_AGE_MS,
   validateAgent, validatePool, validateAssignment, validateSnapshot, planAllocations,
 };
