@@ -57,6 +57,7 @@ async function run() {
   assert.strictEqual(startup.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.ok(startup.hookSpecificOutput.additionalContext.includes(taskId));
   assert.ok(requestedUrl.includes('/repos/NINO-MARIO/NINO/issues/204/comments'));
+  assert.ok(requestedUrl.includes('direction=desc'), 'bridge requests newest comments first');
   assert.strictEqual(fetchCount, 1);
 
   const ordinaryPrompt = await bridge.runHook(JSON.stringify({
