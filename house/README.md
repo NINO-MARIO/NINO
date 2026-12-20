@@ -10,6 +10,7 @@
 - `CONVERSATION_BUS.md` โปรโตคอลออกแบบสำหรับกระทู้ร่วม, checkpoint และการเชื่อม Claude Code Hooks (ยังไม่ใช่ consumer ที่ติดตั้งจริง)
 - `conversation-bus.js` ตัวตรวจสอบซองข้อความแบบ pure function และ deduplication; ยังไม่เชื่อมต่อเครือข่ายหรือ Session
 - `conversation-bus.js` มีตัวตรวจ cursor/checkpoint และฟังก์ชันอ่านหลัง cursor แบบ pure; ยังไม่บันทึกสถานะหรือเชื่อม Session
+- `delivery-store.js` มี local append-only ledger พร้อม hash chain, exclusive writer lock, fsync และ fail-closed recovery; ยังไม่เชื่อมกับ House runtime หรือ Claude Session
 - `conversation-bus.js` ตรวจ lifecycle `posted → fetched → injected → acknowledged → completed` พร้อมหลักฐาน; ยังไม่บันทึก ledger จริง
 - `CAPABILITIES.md` ตัวเชื่อมที่ Claude ใช้ได้จริง (BrowserStack, GitHub, Render) และขีดจำกัด
 - `DEVICE-CHECK.md` ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack ตั้งแต่อัปโหลดจนรายงาน
