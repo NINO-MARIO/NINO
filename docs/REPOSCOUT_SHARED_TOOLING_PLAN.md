@@ -161,3 +161,94 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 6. รอ CI และ review ก่อน merge
 
 เอกสารนี้เป็นแผนทำงาน ไม่ใช่การอนุมัติให้ข้าม confirmation gate หรือเปลี่ยน permission ของ runtime
+
+
+## 12. Integration with NINO Autonomous Intelligence Fabric — Phase 1
+
+สถานะ: ข้อเสนอที่เจ้าของอนุมัติให้ตรวจและวางแผน; ยังไม่ใช่การยืนยันว่า System Map, Skill Intelligence หรือ worker dispatch ถูก implement แล้ว
+
+### 12.1 Repository evidence checkpoint
+
+ตรวจจาก PR #205 head `d73e242114e7a2cbb5c504c7d96c29f44716d791` เมื่อ 2026-12-20:
+- `skills/manifest.json` มี 117 paths ซึ่งประกอบด้วย Skill.md 39 เล่ม, notebook.md 39 เล่ม และ docs.md 8 ไฟล์
+- `skill-lib.js` โหลด manifest เข้าหอสมุด, สร้างสารบัญ, ค้น/อ่านเล่ม และมี mapping บางส่วนแบบกำหนดตายตัว; ยังไม่ใช่ task-aware selector ที่อธิบายเหตุผลและบันทึก skill provenance ต่อ task
+- `js/lib-health.js` ตรวจโครงสร้างเล่ม, notebook, pointer, references และ `skills/_gates.md`; เป็น health/integrity audit ไม่ใช่ระบบจัดอันดับสกิลจาก graph
+- `tools/gen-codemap.js` สร้าง `house/CODEMAP.md` จาก file roles, line counts, top-level symbols, script load order และ NativeBridge operations; output ปัจจุบันยังไม่ใช่ machine-readable relationship graph และยังไม่ครอบคลุม skill/agent/task/test relations อย่างเป็นระบบ
+- `house/coordination-model.js` ตรวจ schema ของ Agent, Task, Lease และ state transition; เป็น pure validation contract ไม่ได้ claim lease หรือ dispatch งาน
+- `house/coordinator.js` ตรวจ dependency ที่หาย/ยังไม่เสร็จ, cycle, path conflicts และสร้าง `parallel_groups` แบบ advisory; ไม่มี queue, worker launch, persistent lease หรือ execution
+- `house/ARCHITECTURE.md` เป็น architecture proposal/implementation contract; role และ lifecycle ที่อธิบายไว้ไม่ใช่หลักฐานว่ามี live agents หรือ active dispatch runtime
+
+Exact-head CI evidence on `d73e242114e7a2cbb5c504c7d96c29f44716d791`:
+- House + Terminal Agent: run `50605630313` — success
+- Android: run `50605630370` — static checks, web tests, MiM tests and Android local tests succeeded; production OTA/APK jobs were skipped by PR policy
+- Flux-Sim: run `50605630328` — emulator API 34 x86_64 succeeded; this is not physical ARM64 evidence
+
+Treat these as a dated snapshot. Re-fetch exact refs and workflow runs before implementation or integration.
+
+### 12.2 Phase 1 capability matrix
+
+| Capability | Current status | Existing source | Gap to close |
+|---|---|---|---|
+| Skill loading and lookup | Implemented | `skill-lib.js`, `skills/manifest.json` | Add task-aware candidate discovery and provenance; reuse existing loader |
+| Skill health and pointer integrity | Implemented | `js/lib-health.js`, `skills/_gates.md` | Connect health findings to the map without duplicating checks |
+| Code/file inventory | Implemented | `tools/gen-codemap.js`, `house/CODEMAP.md` | Preserve generated Markdown and add structured graph output |
+| Skill-to-code/test relationships | Partial | Skill references, gates, manifest, repository tree | Extract only explicit, evidence-backed edges; label inferred relations separately |
+| Agent/task/lease contracts | Implemented as validators | `house/coordination-model.js` | Represent contract types and source evidence; do not imply live agents |
+| Dependency/conflict analysis | Implemented as read-only advisory summary | `house/coordinator.js` | Expose graph findings as queryable map data; keep advisory distinct from enforcement |
+| Worker dispatch and lease enforcement | Missing | Architecture proposal + metadata contracts only | Later Phase 2; do not label `parallel_groups` as running workers |
+| Shared task knowledge and durable handoff | Partial / protocol foundation | Issue #204, continuity log, conversation bus and delivery store | Prove live consumer delivery separately; GitHub comments alone are not injection |
+| Exact-head self-verification | Partial / distributed | CI workflows, `tools/check.js`, `tools/verify-all.sh` | Attach SHA, run/job/test provenance to each claim |
+
+### 12.3 Proposed System Map contract
+
+Reuse `tools/gen-codemap.js` as the generator and `house/CODEMAP.md` as the human-readable view. Do not create a competing manually maintained map. Add a deterministic machine-readable companion (proposed path: `house/CODEMAP.json`) generated from the same graph builder.
+
+Initial graph node kinds:
+- `file` / `module` — repository path, role, language, exports/symbols and source digest
+- `skill` — skill path, category/shelf, trigger pointer, related notebook/docs and health status
+- `gate` — explicit route from `skills/_gates.md`
+- `test` — test path and the module/contract it explicitly exercises
+- `agent_role` / `task_contract` / `lease_contract` — declared schema or proposal, with an explicit implementation status; never fabricate a live agent/session
+- `capability` — bounded operation and the implementation/consumer that exposes it
+- `lane` — repository path ownership pattern from `tools/lanes.json`; PR-specific Issue #166 reservations remain live external evidence and must be refreshed separately
+
+Initial edge kinds:
+- `loads`, `imports`, `requires`, `references`, `selected_by`, `validated_by`, `implements`, `depends_on`, `owned_by`, `scoped_by`
+
+Every edge must include provenance (source path and line/range or generator rule) and a relation status such as `explicit` or `derived`. Every node must distinguish `implemented`, `partial`, `design_only`, and `missing` where status is meaningful. Missing or ambiguous relations become visible gaps, not guessed links.
+
+The graph must be deterministic: stable node/edge IDs, sorted output, no wall-clock timestamp, bounded file/edge counts, repository-root path confinement, and no secret/token values. The Markdown map and JSON graph must be generated from one normalized in-memory model.
+
+### 12.4 Smallest verifiable vertical slice
+
+1. Refactor the existing generator internally into pure collection/build/validate/render stages without changing its current Markdown output.
+2. Add the structured graph output and a strict validator for schema version, unique IDs, allowed node/edge kinds, valid edge endpoints, safe relative paths, provenance, and explicit status vocabulary.
+3. Include only evidence-backed first-order relations from existing sources: script load order, import/require references, file roles/lanes, skill manifest and pointers, explicit skill gates, and known test-to-module references. Do not claim complete semantic dependency discovery.
+4. Add deterministic generator tests: repeat-build byte equality, duplicate ID rejection, dangling edge rejection, unsafe path rejection, missing skill target reporting, and distinction between declared role contracts and live agents.
+5. Add a read-only query surface for lookup by path, skill, capability, or dependency. The first version returns candidates plus reasons/provenance; it does not execute skills or grant permissions.
+6. Connect the existing skill loader/health audit to the graph only after the map contract is stable. Preserve `skills/_gates.md` as the explicit decision gate until selection quality is measured.
+7. Add a relationship-integrity report to the existing strict verification path only after the responsible CI/shared-file owner agrees on the exact integration point.
+
+### 12.5 Proposed ownership and coordination before writes
+
+The following paths need a fresh Issue #166 reservation/owner acknowledgement before implementation:
+- `house/CODEMAP.json` (new generated companion; shared House path)
+- `house/CODEMAP.md` (generated output; never edit by hand)
+- `tools/gen-codemap.js` and the dedicated generator test path
+- `tools/file-roles.json`, generated manifests and any CI/test entrypoint that Claude currently owns or reserves
+- `skills/_gates.md` and any skill/notebook paths that are shared or actively being edited
+
+ChatGPT may continue read-only audit and work on non-overlapping documentation. Claude and ChatGPT must serialize writes per path, refresh the PR #205 head before branch updates, and submit isolated Draft PRs targeting the exact current integration head. Do not rebase or update existing Draft PRs #212–#217 blindly: their recorded base SHA is the historical `a7803a4...`, not the current PR #205 head.
+
+### 12.6 Phase 1 acceptance gates
+
+- All 39 skills are represented once and linked to their existing notebook; the 8 docs.md files are linked to the correct skill where the manifest proves that relation.
+- Every graph edge has valid endpoints and provenance; all unresolved references appear in a gap report.
+- Re-running the generator on unchanged input produces byte-identical JSON and Markdown.
+- Existing `house/CODEMAP.md` output remains reproducible and current.
+- Skill candidate output explains why each skill matched and which pointer/gate/source produced the match; no candidate is auto-executed.
+- Agent roles, task schemas, advisory parallel groups, actual workers and live sessions are reported as distinct states.
+- Dedicated tests are wired into the agreed verification path and exact-head CI passes.
+- No direct write to PR #205 or `main`; no auto-merge, deploy, secrets, permission changes or arbitrary shell.
+
+This Phase 1 plan is an architectural work item, not authorization to implement shared House/CI files before the Issue #166 ownership handshake. Phase 2 worker dispatch remains out of scope until the map and read-only skill query path are verified.
