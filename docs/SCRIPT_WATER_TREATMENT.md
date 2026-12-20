@@ -14,7 +14,7 @@ This is the first admission barrier before larger automation work. It is a read-
 1. **Provenance:** verify the PR #205 merge commit, tree SHA, complete file list, modes and blob SHAs against Git objects.
 2. **Coarse screen:** inspect the exact `base...HEAD` diff. Every added, modified or deleted executable script needs exactly one admission record.
 3. **Purpose and reuse check:** each record states purpose, rationale, and which existing capability was checked before proposing another script.
-4. **Test proof:** every record references at least one existing regression-test file. File existence is not proof of execution; CI must run the relevant tests.
+4. **Test proof:** every record references at least one existing regression-test file. A referenced test must exist and be named in a GitHub Actions workflow; file existence or workflow mention alone is not proof of a passing test.
 5. **Duplicate screen:** compare changed scripts with tracked scripts. Token-equivalent copies and very high-confidence near-copies (>=0.99 token-set similarity with near-equal token counts) are rejected. This conservative detector is not semantic proof.
 6. **Quarantine:** missing metadata, duplicate/stale records, unavailable base history, invalid baseline, missing tests, or duplicate detection returns nonzero. Nothing is auto-deleted or silently accepted.
 
@@ -25,6 +25,7 @@ This is the first admission barrier before larger automation work. It is a read-
 - necessity rationale;
 - reuse/duplicate search explanation;
 - one or more existing regression-test paths.
+- when changing a script present in the PR #205 snapshot, an explicit `preserves` list naming the ancestor capabilities retained; deleting one also requires a detailed `retirement_reason`.
 
 ## Limits
 - Text similarity cannot prove semantic equivalence or quality.
