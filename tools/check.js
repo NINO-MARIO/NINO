@@ -402,6 +402,60 @@ if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช�
   }
 }
 
+
+section('same-task collaboration invariants');
+if (!files.includes('tools/lanes.json')) {
+  console.log('  (skipped: no full collaboration contract in this tree)');
+} else {
+  try {
+    const config = JSON.parse(rd('tools/lanes.json'));
+    const collaboration = config.collaboration || {};
+    const peers = ['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'];
+    const participants = new Set(collaboration.participants || []);
+    for (const peer of peers) {
+      if (!participants.has(peer)) fail('same-task collaboration is missing first-class peer: ' + peer);
+      else ok();
+    }
+    const requiredFields = ['task_id', 'objective', 'acceptance_criteria', 'base_sha', 'target_branch'];
+    const contract = new Set(collaboration.task_contract || []);
+    for (const field of requiredFields) {
+      if (!contract.has(field)) fail('same-task contract is missing ' + field);
+      else ok();
+    }
+    if (collaboration.mode !== 'same-task' ||
+        !String(collaboration.objective_policy || '').includes('objective เดียวกัน') ||
+        !String(collaboration.objective_policy || '').includes('ห้ามแยก')) {
+      fail('collaboration must preserve one shared objective and forbid task splitting');
+    } else ok();
+    if (!String(collaboration.parallel_policy || '').includes('งานเดียวกัน') ||
+        !String(collaboration.parallel_policy || '').includes('ตรวจทาน')) {
+      fail('parallel collaboration must include same-task cross-review');
+    } else ok();
+    if (!String(collaboration.write_policy || '').includes('จองระดับไฟล์หรือฟังก์ชัน') ||
+        !String(collaboration.write_policy || '').includes('หนึ่งผู้เขียน')) {
+      fail('write reservations must prevent collisions only, not partition the task');
+    } else ok();
+    if (!String(collaboration.verification_policy || '').includes('exact same head SHA')) {
+      fail('collaboration evidence must refer to the exact same head SHA');
+    } else ok();
+    const lifecycle = ['posted', 'fetched', 'injected', 'acknowledged', 'completed'];
+    if (!lifecycle.every(state => String(collaboration.shared_transport || '').includes(state))) {
+      fail('shared transport must distinguish posted/fetched/injected/acknowledged/completed');
+    } else ok();
+    for (const [name, group] of Object.entries(config.lanes || {})) {
+      const peersText = group.collaborators || '';
+      if (!peers.every(peer => peersText.includes(peer))) fail(name + ': technical path group demotes a first-class peer');
+      else ok();
+      if (!peersText.includes('ไม่ใช่เจ้าของ task')) fail(name + ': path grouping must not assign task ownership');
+      else ok();
+      if (!Array.isArray(group.paths) || group.paths.length === 0) fail(name + ': missing technical path patterns');
+      else ok();
+    }
+  } catch (error) {
+    fail('same-task collaboration contract could not be validated: ' + error.message);
+  }
+}
+
 section('file guardrails: policy and existing protected-path gate');
 {
   try {
