@@ -451,5 +451,29 @@ check('delivery store: ปฏิเสธ symlink ledger path', () => {
   })), /non-symlink/);
 });
 
+
+check('delivery store: recovery rejects unknown ledger envelope fields', () => {
+  const unknown = path.join(tmp, 'unknown-envelope.jsonl');
+  fs.writeFileSync(unknown, JSON.stringify({
+    schema_version: 1, ledger_sequence: 1, previous_hash: '0'.repeat(64),
+    delivery: postedRecord, hash: '0'.repeat(64), admin_override: true,
+  }) + '\\n');
+  assert.throws(() => deliveryStore.readLedger(unknown), /chain or record validation/);
+});
+check('delivery store: consumer histories remain independent in the ledger', () => {
+  const otherPosted = Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-independent', consumer_id: 'claude-session-b',
+    updated_at: '2026-12-20T03:03:00Z', evidence: 'github-issue-comment:789',
+  });
+  deliveryStore.appendTransition(ledgerPath, otherPosted);
+  const otherFetched = Object.assign({}, otherPosted, {
+    status: 'fetched', updated_at: '2026-12-20T03:04:00Z', evidence: 'consumer-fetch:session-b',
+  });
+  deliveryStore.appendTransition(ledgerPath, otherFetched);
+  const restored = deliveryStore.readLedger(ledgerPath);
+  assert.strictEqual(restored.latest['msg-ledger-independent\\nclaude-session-b'].status, 'fetched');
+  assert.strictEqual(restored.latest['msg-ledger-0001\\nclaude-session-a'].status, 'fetched');
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('PASS ' + passed + ' checks');
