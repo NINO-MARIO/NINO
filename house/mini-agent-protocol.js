@@ -11,6 +11,7 @@ const IDENTITY_STATES = new Set(['declared', 'adapter_verified', 'unverified']);
 const ROLES = new Set(['claude_delegate', 'chatgpt_delegate', 'researcher', 'reviewer', 'synthesis_chair', 'human_owner']);
 const ADAPTER_KINDS = new Set(['provider_api', 'local_model', 'human']);
 const PARTICIPANT_STATES = new Set(['available', 'unavailable', 'retired']);
+const CONTEXT_CLASSES = new Set(['task_brief', 'approved_sources', 'project_decisions', 'public_thread_messages', 'lesson_summaries', 'repo_metadata', 'bounded_code_excerpt']);
 const TURN_PHASES = new Set(['proposal', 'cross_review', 'revision', 'synthesis', 'owner_decision']);
 const SESSION_STATES = ['proposed', 'collecting', 'cross_review', 'revision', 'synthesized', 'closed', 'cancelled'];
 const MAX_PARTICIPANTS = 8;
@@ -51,6 +52,11 @@ function validateParticipantCard(value) {
   if (!PARTICIPANT_STATES.has(value.state)) errors.push('state is invalid');
   stringList(value.capabilities, 24, 64, 'capabilities', errors);
   stringList(value.context_allowlist, 16, 80, 'context_allowlist', errors);
+  if (Array.isArray(value.context_allowlist) && value.context_allowlist.some(item => !CONTEXT_CLASSES.has(item))) errors.push('context_allowlist contains an unrecognized or private context class');
+  if (value.role === 'claude_delegate' && value.provider !== 'claude') errors.push('claude_delegate must identify provider claude');
+  if (value.role === 'chatgpt_delegate' && value.provider !== 'openai') errors.push('chatgpt_delegate must identify provider openai');
+  if (value.role === 'human_owner' && value.provider !== 'human') errors.push('human_owner must identify provider human');
+  if ((value.adapter_kind === 'provider_api' && value.representation !== 'authorized_delegate') || (value.adapter_kind === 'local_model' && value.representation !== 'local_model') || (value.adapter_kind === 'human' && value.representation !== 'human_operator')) errors.push('representation does not match adapter_kind');
   if (!bus.isRfc3339Timestamp(value.updated_at)) errors.push('updated_at is invalid');
   exactKeys(value, new Set(required.concat(['adapter_evidence_ref'])), errors);
   if (value.adapter_evidence_ref !== undefined && !validText(value.adapter_evidence_ref, 2048)) errors.push('adapter_evidence_ref is invalid');
@@ -174,7 +180,7 @@ function advanceSession(session, nextStatus, updatedAt, evidenceRef) {
 }
 
 module.exports = {
-  PROVIDERS, REPRESENTATIONS, IDENTITY_STATES, ROLES, ADAPTER_KINDS, TURN_PHASES, SESSION_STATES,
+  PROVIDERS, REPRESENTATIONS, IDENTITY_STATES, ROLES, ADAPTER_KINDS, TURN_PHASES, SESSION_STATES, CONTEXT_CLASSES,
   MAX_PARTICIPANTS, MAX_TURNS, validateParticipantCard, validateTurn, validateSession,
   validateTranscript, appendTurn, advanceSession,
 };
