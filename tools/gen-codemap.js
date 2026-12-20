@@ -129,6 +129,24 @@ function buildGraph(root) {
     });
   }
 
+  // Record resolvable static CommonJS dependencies as source-evidenced module edges.
+  const codeSet = new Set(codeFiles);
+  codeFiles.filter(file => file.endsWith('.js')).forEach(file => {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    const re = /\\brequire\\(\\s*(['"])(\\.{1,2}\\/[^'"]+)\\1\\s*\\)/g;
+    let match;
+    while ((match = re.exec(src))) {
+      const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[2]));
+      const candidates = [base, base + '.js', base + '/index.js'];
+      const target = candidates.find(candidate => codeSet.has(candidate));
+      if (!target) continue;
+      addEdge('file:' + file, 'file:' + target, 'requires', {
+        source_path: file, line: src.slice(0, match.index).split('\\n').length,
+        specifier: match[2], extraction: 'static relative CommonJS require()',
+      });
+    }
+  });
+
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const scripts = [];
   const sre = /<script\b[^>]*\bsrc="([^"]+)"/g;
@@ -228,7 +246,7 @@ function buildGraph(root) {
     sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
     nodes, edges,
     limitations: [
-      'Does not infer runtime call graphs or dynamic imports.',
+      'Static relative CommonJS require() edges are source references, not proof of runtime execution; ESM, dynamic imports, and runtime call graphs are not inferred.',
       'Does not infer task dependencies, worker dispatch, leases, or execution status.',
       'Lane and file-role metadata describe repository declarations; they are not authorization grants.',
       'A skill manifest entry proves inventory presence, not skill quality, successful loading, or execution.',
