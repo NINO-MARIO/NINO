@@ -186,13 +186,13 @@
   },
   {
    "path": "house/README.md",
-   "bytes": 4955,
-   "sha": "9a718c00a8ebbb49"
+   "bytes": 5241,
+   "sha": "ad30f1ed551be6e5"
   },
   {
    "path": "house/build.js",
-   "bytes": 14641,
-   "sha": "cd46446b8af1fdab"
+   "bytes": 14690,
+   "sha": "f8e2dec5adc5bf70"
   },
   {
    "path": "house/connector.json",
@@ -206,18 +206,18 @@
   },
   {
    "path": "house/rules.js",
-   "bytes": 7460,
-   "sha": "a2f7f9e2d2660cab"
+   "bytes": 8324,
+   "sha": "7d1cc9831083cb89"
   },
   {
    "path": "house/state.json",
-   "bytes": 6322,
-   "sha": "d1fdc6686919c5fd"
+   "bytes": 5942,
+   "sha": "767c9ea7174f92c7"
   },
   {
    "path": "house/test.js",
-   "bytes": 16505,
-   "sha": "0cc6fb1065a93174"
+   "bytes": 18751,
+   "sha": "c3a19b9287ba6d7c"
   },
   {
    "path": "index.html",
