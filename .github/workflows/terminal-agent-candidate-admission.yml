@@ -3,7 +3,7 @@ name: Terminal Agent Candidate Admission
 on:
   push:
     branches:
-      - candidate/terminal-agent-admission-pipeline-v1
+      - candidate/**
   workflow_dispatch:
 
 permissions:
@@ -96,7 +96,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          git switch -c candidate/terminal-agent-admission-pipeline-v1 "$GITHUB_SHA"
+          git switch -c "$GITHUB_REF_NAME" "$GITHUB_SHA"
           cmp tools/make-now.js ../trusted/tools/make-now.js
           cmp tools/make-manifests.py ../trusted/tools/make-manifests.py
           cmp house/build.js ../trusted/house/build.js
