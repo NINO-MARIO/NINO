@@ -30,13 +30,13 @@ Reject malformed snapshots, unknown fields, duplicate IDs, stale/future observat
 
 ## Candidate eligibility
 
-A task may enter the candidate set only when all conditions hold:
+A task may enter the candidate set only when all conditions hold. The current Task v1 schema has no `assigned_agent_id`; do not add one or infer a pre-assignment. The planner derives candidate agents from the validated coordination snapshot and reports them as proposed candidates only:
 
 - It is in `ready` state and the existing coordinator marks it eligible.
 - Every dependency exists and is `completed`; unresolved references and cycle members or cycle-blocked tasks are excluded.
 - It appears in the valid topological output when graph analysis is available.
-- Its assigned agent exists, is `available`, has a fresh heartbeat, and has every requested capability.
-- Task owner/agent identity and resource owner identity are consistent.
+- At least one candidate agent exists in the snapshot, is `available`, has a fresh heartbeat, and has every requested capability in `task.requested_capabilities`.
+- The candidate agent's `owner_id` matches the task's `owner_id`, and any resource owner identity is consistent. A mismatch excludes that candidate; it does not rewrite either owner.
 - Its repository and branch are within the invocation's explicit scope.
 - It does not conflict with active work or another task selected for the same plan.
 
@@ -53,7 +53,7 @@ Selection order:
 
 Select at most four workers. Within one plan, tasks with overlapping repository/branch path scopes cannot be assigned concurrently. Preserve the coordinator's active-conflict decisions; the planner must not override them.
 
-The output records selected tasks, candidate agent IDs, ordering rationale, dependency layer, path scopes, and excluded-task reasons. If multiple agents are equally eligible, choose deterministically by stable agent ID unless a later, explicitly approved policy introduces weighted scheduling.
+The output records proposed task-to-candidate-agent pairings (not persisted assignments), candidate agent IDs, ordering rationale, dependency layer, path scopes, and excluded-task reasons. The planner must not add assignment fields to Task v1 or mutate the input snapshot. If multiple agents are equally eligible, choose deterministically by stable agent ID unless a later, explicitly approved policy introduces weighted scheduling.
 
 ## Resource accounting
 
