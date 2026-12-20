@@ -132,8 +132,51 @@ function readAfterCursor(envelopes, cursor) {
   return { ok: true, errors: [], events: valid };
 }
 
+
+const DELIVERY_STATES = ['posted', 'fetched', 'injected', 'acknowledged', 'completed'];
+
+function validateDelivery(value) {
+  const errors = [];
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, errors: ['delivery record must be an object'] };
+  const required = ['schema_version', 'message_id', 'consumer_id', 'status', 'updated_at', 'evidence'];
+  required.forEach(key => { if (!Object.prototype.hasOwnProperty.call(value, key)) errors.push('missing ' + key); });
+  if (value.schema_version !== 1) errors.push('schema_version must be 1');
+  if (typeof value.message_id !== 'string' || !ID_RE.test(value.message_id)) errors.push('message_id is invalid');
+  if (typeof value.consumer_id !== 'string' || !ID_RE.test(value.consumer_id)) errors.push('consumer_id is invalid');
+  if (!DELIVERY_STATES.includes(value.status)) errors.push('status is invalid');
+  if (!isRfc3339Timestamp(value.updated_at)) errors.push('updated_at must be a valid RFC3339 timestamp');
+  if (typeof value.evidence !== 'string' || value.evidence.length < 1 || value.evidence.length > 2048) errors.push('evidence must be a bounded non-empty string');
+  const allowed = new Set(required);
+  Object.keys(value).forEach(key => { if (!allowed.has(key)) errors.push('unknown field ' + key); });
+  return { ok: errors.length === 0, errors };
+}
+
+function advanceDelivery(record, nextStatus, updatedAt, evidence) {
+  const checked = validateDelivery(record);
+  if (!checked.ok) return { ok: false, errors: checked.errors, value: null };
+  const currentIndex = DELIVERY_STATES.indexOf(record.status);
+  if (nextStatus === record.status) {
+    if (evidence === record.evidence && updatedAt === record.updated_at) {
+      return { ok: true, duplicate: true, errors: [], value: Object.assign({}, record) };
+    }
+    return { ok: false, duplicate: false, errors: ['same-state update must be an exact replay'], value: null };
+  }
+  if (DELIVERY_STATES.indexOf(nextStatus) !== currentIndex + 1) {
+    return { ok: false, duplicate: false, errors: ['delivery state transition must advance exactly one step'], value: null };
+  }
+  if (!isRfc3339Timestamp(updatedAt)) return { ok: false, duplicate: false, errors: ['updated_at must be a valid RFC3339 timestamp'], value: null };
+  if (typeof evidence !== 'string' || evidence.length < 1 || evidence.length > 2048) {
+    return { ok: false, duplicate: false, errors: ['evidence must be a bounded non-empty string'], value: null };
+  }
+  return {
+    ok: true, duplicate: false, errors: [],
+    value: Object.assign({}, record, { status: nextStatus, updated_at: updatedAt, evidence }),
+  };
+}
+
 module.exports = {
   MAX_CONTENT_CHARS, MAX_EVIDENCE_ITEMS, MAX_EVIDENCE_CHARS,
   validateEnvelope, parseEnvelope, deduplicate,
   validateCursor, validateCheckpoint, advanceCursor, readAfterCursor,
+  DELIVERY_STATES, validateDelivery, advanceDelivery,
 };
