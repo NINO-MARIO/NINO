@@ -17,6 +17,7 @@ const TESTS = [
   { id: 'flybrain-stats', file: 'mim/tests/flybrain-stats-test.js', args: [], kind: 'evaluation' },
   { id: 'brain-registry', file: 'mim/tests/brain-registry-test.js', args: [], kind: 'contract' },
   { id: 'brain-registry-adapters', file: 'mim/tests/brain-registry-adapters-test.js', args: [], kind: 'contract' },
+  { id: 'tool-brain', file: 'mim/tests/tool-brain-test.js', args: [], kind: 'contract' },
   { id: 'brain-router', file: 'mim/tests/brain-router-test.js', args: [], kind: 'contract' },
   { id: 'model-room', file: 'mim/tests/model-room-test.js', args: [], kind: 'contract' },
   { id: 'multi-brain-pipeline', file: 'mim/tests/multi-brain-pipeline-test.js', args: [], kind: 'contract' },
