@@ -717,6 +717,7 @@ check('learning campus: validates destination context packages and evidence-base
   assert.strictEqual(campus.validateContextPackage(prepared).ok, true);
   assert.strictEqual(campus.validateContextPackage(validPackage({ expires_at: NOW })).ok, false);
   assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'injected', evidence: [] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'submitted' })).ok, false);
   const submitted = campus.advancePackage(prepared, 'submitted', 'adapter-request:abc123', '2026-12-20T12:01:00Z');
   assert.strictEqual(submitted.ok, true);
   assert.strictEqual(campus.validateContextPackage(submitted.value).ok, true);
