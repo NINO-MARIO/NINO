@@ -457,6 +457,18 @@ c2.ninoSys._hook();
     ok(graph.limitations.some(s => /does not infer runtime call graphs/i.test(s)), 'System Map explicitly discloses inferred relationships it does not claim');
     eq(JSON.stringify(graph), JSON.stringify(mapGen.buildGraph(tmp)), 'System Map output is deterministic for identical source files');
     fs.rmSync(tmp, { recursive: true, force: true });
+    const live = mapGen.buildGraph(ROOT);
+    const liveSkills = live.nodes.filter(n => n.type === 'skill');
+    ok(liveSkills.length === 39, 'live System Map indexes all 39 Skill books from main inventory');
+    ok(!live.nodes.some(n => n.type === 'integrity_warning'), 'live System Map finds all paired Skill notebooks');
+    ok(live.nodes.some(n => n.id === 'file:skill-lib.js') && live.nodes.some(n => n.id === 'file:js/lib-health.js'),
+      'live System Map reuses the existing Skill loader and health checker');
+    ok(live.nodes.some(n => n.id === 'file:house/coordinator.js') &&
+      live.nodes.some(n => n.id === 'file:house/conversation-bus.js') &&
+      live.nodes.some(n => n.id === 'file:mim/engine/02-brain-registry.js') &&
+      live.nodes.some(n => n.id === 'file:android/app/src/main/java/app/nino/BridgeRequestRegistry.kt'),
+      'live System Map includes the merged PR #205 House, Multi-Brain and Android safety foundations');
+    ok(live.edges.some(e => e.type === 'routes_to'), 'live System Map exposes existing skill gate routes');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
