@@ -71,9 +71,9 @@ function validateTask(value) {
   boundedStrings(value.depends_on, 64, 128, 'depends_on', errors, false);
   if (Array.isArray(value.depends_on) && value.depends_on.includes(value.task_id)) errors.push('task cannot depend on itself');
   if (typeof value.repository !== 'string' || !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(value.repository)) errors.push('repository must be owner/name');
-  if (typeof value.branch !== 'string' || value.branch.length < 1 || value.branch.length > 255 || value.branch.startsWith('-') || /[\\\\~^:?*\\[\\]\\s]|\\.\\.|@\\{|\\/$|\\.\\//.test(value.branch)) errors.push('branch is invalid');
+  if (typeof value.branch !== 'string' || value.branch.length < 1 || value.branch.length > 255 || value.branch.startsWith('-') || value.branch.endsWith('/') || value.branch.endsWith('.') || value.branch.includes('..') || value.branch.includes('@{') || value.branch.split('').some(ch => ['~', '^', ':', '?', '*', '[', ']', String.fromCharCode(92)].includes(ch) || ch.charCodeAt(0) < 33)) errors.push('branch is invalid');
   boundedStrings(value.path_scope, 64, 512, 'path_scope', errors, true);
-  if (Array.isArray(value.path_scope) && value.path_scope.some(p => p.startsWith('/') || p.includes('\\\\') || p.split('/').includes('..') || p.includes('\\0'))) errors.push('path_scope must contain safe repository-relative paths');
+  if (Array.isArray(value.path_scope) && value.path_scope.some(p => p.startsWith('/') || p.includes(String.fromCharCode(92)) || p.includes(String.fromCharCode(0)) || p.split('/').includes('..'))) errors.push('path_scope must contain safe repository-relative paths');
   boundedStrings(value.requested_capabilities, 32, 64, 'requested_capabilities', errors, false);
   if (!validTime(value.created_at) || !validTime(value.updated_at) || Date.parse(value.updated_at) < Date.parse(value.created_at)) errors.push('task timestamps are invalid or move backwards');
   exactKeys(value, new Set(required), errors);
