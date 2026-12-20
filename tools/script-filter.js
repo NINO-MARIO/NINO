@@ -88,7 +88,7 @@ function run(root,base){
  return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null};
 }
 module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,roleFor,run};
-if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),r=run(path.resolve(__dirname,'..'),a?a.slice(7):null);
+if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),r=run(root,a?a.slice(7):null);
  console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
  for(const e of r.errors)console.log('  FAIL '+e);if(!r.ok)process.exitCode=1;else console.log('PASS — no unadmitted or high-confidence duplicate scripts');}
