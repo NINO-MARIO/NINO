@@ -23,8 +23,10 @@ def lane_of(path):
 
 def run(args):
     try:
-        result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=False)
-    except OSError as error:
+        result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=False, timeout=30)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(args[0] + ' timed out after 30 seconds') from None
+    except OSError:
         raise RuntimeError(args[0] + ' could not be started') from None
     if result.returncode != 0:
         # Do not echo stderr: command diagnostics can contain private environment details.
@@ -70,9 +72,9 @@ def self_test():
     assert lane_of('js/ota.js') == ['app']
     assert lane_of('.github/workflows/android.yml') == ['ci']
     assert lane_of('house/test.js') == ['shared']
-    assert parse_pr_numbers('12\\n34\\n') == [12, 34]
+    assert parse_pr_numbers('12\n34\n') == [12, 34]
     try:
-        parse_pr_numbers('12\\nnot-a-number\\n')
+        parse_pr_numbers('12\nnot-a-number\n')
     except RuntimeError:
         pass
     else:
@@ -87,6 +89,14 @@ def self_test():
             assert 'private diagnostic' not in str(error)
         else:
             raise AssertionError('non-zero command must fail closed')
+
+    with patch('subprocess.run', side_effect=subprocess.TimeoutExpired(['gh'], 30)):
+        try:
+            run(['gh', 'api', 'example'])
+        except RuntimeError as error:
+            assert 'timed out' in str(error)
+        else:
+            raise AssertionError('timed-out command must fail closed')
 
     with patch('subprocess.run', side_effect=FileNotFoundError()):
         try:
