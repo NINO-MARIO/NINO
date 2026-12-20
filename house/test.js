@@ -563,7 +563,8 @@ check('read-only coordinator: distinguishes missing dependencies from unfinished
   assert.strictEqual(snapshot.value.unresolved_dependency_count, 0);
   assert.strictEqual(snapshot.value.waiting_dependency_count, 1);
   assert.strictEqual(snapshot.value.waiting_dependencies[0].dependency_state, 'running');
-  assert.strictEqual(snapshot.value.health, 'degraded');
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-dependent').eligible, false);
+  assert.strictEqual(snapshot.value.health, 'observed');
 });
 check('read-only coordinator: blocked and failed tasks degrade health', () => {
   const snapshot = coordinator.summarize({
@@ -574,6 +575,33 @@ check('read-only coordinator: blocked and failed tasks degrade health', () => {
   assert.strictEqual(snapshot.value.tasks.blocked, 1);
   assert.strictEqual(snapshot.value.tasks.failed, 1);
   assert.strictEqual(snapshot.value.health, 'degraded');
+});
+check('read-only coordinator: readiness requires completed dependencies and a fresh capable owner', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [validAgent({ agent_id: 'agent-ready', capabilities: ['repo.read', 'review'], updated_at: '2026-12-20T04:01:00Z' })],
+    tasks: [validTask({ task_id: 'task-prerequisite', state: 'completed' }),
+      validTask({ task_id: 'task-eligible', state: 'ready', owner_id: 'agent-ready', depends_on: ['task-prerequisite'] }),
+      validTask({ task_id: 'task-no-owner', state: 'ready' }),
+      validTask({ task_id: 'task-missing-cap', state: 'ready', owner_id: 'agent-ready', requested_capabilities: ['repo.write'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-eligible').eligible, true);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-no-owner').reasons.includes('agent-unassigned'), true);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-missing-cap').reasons.includes('capability-missing:repo.write'), true);
+});
+check('read-only coordinator: detects overlapping active file scopes but ignores disjoint paths and branches', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [validTask({ task_id: 'task-a', state: 'running', path_scope: ['house/'] }),
+      validTask({ task_id: 'task-b', state: 'review', path_scope: ['house/coordinator.js'] }),
+      validTask({ task_id: 'task-c', state: 'running', path_scope: ['docs/'] }),
+      validTask({ task_id: 'task-d', state: 'running', branch: 'other-branch', path_scope: ['house/'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.conflict_count, 1);
+  assert.deepStrictEqual(snapshot.value.conflicts[0].task_ids, ['task-a', 'task-b']);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-a').reasons.includes('file-scope-conflict'), true);
 });
 check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot fields', () => {
   const duplicate = coordinator.summarize({
