@@ -99,3 +99,16 @@ grant the Android in-app agent GitHub write access or claim Android runtime
 integration. Any future bridge needs a separately reviewed host execution
 service, explicit user authorization, least-privilege credentials, audit
 records, and a clear consent boundary.
+
+
+## Generated metadata promotion
+
+Candidate CI regenerates `NOW.md`, manifests, and `house/state.json` using
+trusted copies of the repository generators. The test job has read-only
+permissions and uploads only a fixed allowlist of generated files. A separate
+`workflow_run` workflow on `main` commits those files to the candidate branch
+only after the exact candidate run succeeds. That write-capable job does not
+execute candidate scripts, verifies the candidate branch still equals the
+tested SHA, and uses a normal non-force push. State-only refreshes are not
+committed repeatedly; the state snapshot is committed alongside other
+generated metadata when source-derived outputs actually change.
