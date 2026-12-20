@@ -11,3 +11,4 @@
 ตรวจก่อนปล่อย | ไล่เส้นทางโค้ดแบบคนนอกก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; จะบอกว่าเสร็จ → verify-loop
 เล่นเกม | อยากเล่นเกมในแอป → amongai ; เล่น Outlaw Immortals → outlaw
 ประสานเครื่องมือ | อ่านรีโป/เรียก Shell, RepoScout, Agent หรือสมองร่วมกัน → reposcout-engine ; แก้โครงสร้างสกิล/ประตูตัดสินใจ → library-audit / pointer-audit
+จัดการ repo เอง | ตรวจสุขภาพบ้าน → home-inspect ; ใช้ GitHub → github-ops ; สำรวจโครงสร้าง/ประวัติ → reposcout-engine ; ซ่อมโค้ดผ่าน repo → self-fix ; ปรับปรุงความสามารถ → self-upgrade ; ลบ/เขียนทับ/ย้อน commit → careful-mode
