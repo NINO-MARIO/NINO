@@ -12,6 +12,11 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = [
   { id: 'retrieval', file: 'mim/tests/eval-retrieval.js', args: ['--json'], kind: 'evaluation' },
   { id: 'followup', file: 'mim/tests/followup-eval.js', args: [], kind: 'evaluation' },
+  { id: 'brain-policy', file: 'mim/tests/brain-policy-test.js', args: [], kind: 'evaluation' },
+  { id: 'brain-refs', file: 'mim/tests/brain-refs-test.js', args: [], kind: 'evaluation' },
+  { id: 'flybrain-stats', file: 'mim/tests/flybrain-stats-test.js', args: [], kind: 'evaluation' },
+  { id: 'brain-registry', file: 'mim/tests/brain-registry-test.js', args: [], kind: 'contract' },
+  { id: 'brain-registry-adapters', file: 'mim/tests/brain-registry-adapters-test.js', args: [], kind: 'contract' },
   { id: 'brain-router', file: 'mim/tests/brain-router-test.js', args: [], kind: 'contract' },
   { id: 'model-room', file: 'mim/tests/model-room-test.js', args: [], kind: 'contract' },
   { id: 'multi-brain-pipeline', file: 'mim/tests/multi-brain-pipeline-test.js', args: [], kind: 'contract' },
