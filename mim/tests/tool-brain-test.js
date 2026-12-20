@@ -46,7 +46,7 @@ async function main() {
   const orchestratorCoreSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-core.js'), 'utf8');
   const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
   assert.ok(catalogBlock, 'Tool Brain catalog block exists');
-  const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*(gh_[a-z_]+): meta\(/gm), m => m[1]));
+  const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*([a-z][a-z0-9_]*): meta\(/gm), m => m[1]));
   const agentToolNames = new Set(Array.from(githubAgentSource.matchAll(/\bT\.(gh_[a-z_]+)\s*=/g), m => m[1]));
   const directDispatchNames = new Set(Array.from(orchestratorToolsSource.matchAll(/\bcall\.name\s*===\s*['\"]([a-z][a-z0-9_]*)['\"]/g), m => m[1]));
   const orchestratorSpecialNames = new Set(Array.from(orchestratorCoreSource.matchAll(/\bcall\.name\s*===\s*['\"](gh_[a-z_]+)['\"]/g), m => m[1]));
