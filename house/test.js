@@ -52,6 +52,21 @@ check('pr-stale: PR ใหม่ไม่เตือน', () => {
   const a = rules.evaluate(facts({ gh: ghOk([], [{ number: 8, title: 'ใหม่', createdAt: daysAgo(1), url: 'x' }]) }));
   assert.deepStrictEqual(ids(a), []);
 });
+check('pr-stale: PR เก่าที่เพิ่งอัปเดตไม่ถูกนับว่าค้าง', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([], [{
+    number: 9, title: 'กำลังทำ', createdAt: daysAgo(12), updatedAt: daysAgo(1), url: 'x'
+  }]) }));
+  assert.deepStrictEqual(ids(a), []);
+});
+check('pr-stale: ใช้ updatedAt เมื่อมี และ fallback createdAt เมื่อไม่มี', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([], [
+    { number: 10, title: 'ไม่มีความคืบหน้า', createdAt: daysAgo(12), updatedAt: daysAgo(5), url: 'x' },
+    { number: 11, title: 'ข้อมูลเก่า', createdAt: daysAgo(5), url: 'y' },
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['pr-stale', 'pr-stale']);
+  assert.ok(a[0].title.indexOf('#10') >= 0);
+  assert.ok(a[1].title.indexOf('#11') >= 0);
+});
 
 // ---------- กฎ unpushed ----------
 check('unpushed: มี commit ที่ยังไม่ push เตือน กลาง', () => {
