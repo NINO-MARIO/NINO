@@ -422,10 +422,11 @@
   "house/mini-agent-protocol.js": "สัญญาโปรโตคอล Mini-Agent Council: ตรวจตัวแทน บทบาท/adapter ขอบเขตบริบท ลำดับ turn การ cross-review และ state transition แบบมีหลักฐาน (ฟังก์ชันล้วน ไม่เรียก provider/session)",
   "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
   "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)",
-  "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)"
-,
+  "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)",
   "tools/file-guardrails.json": "นโยบายจำแนกไฟล์ protected/immutable/critical/generated และข้อกำหนด fail-closed",
   "tools/file-guardrails.js": "ตัวตรวจนโยบายไฟล์แบบอ่านอย่างเดียวและตัวจัดประเภท path; ไม่อนุมัติหรือแก้ไฟล์",
   "tools/file-guardrails-check.js": "คำสั่งตรวจนโยบายไฟล์และจำแนก diff โดยไม่ให้สิทธิ์อนุมัติ",
-  "docs/FILE_GUARDRAILS.md": "คู่มือข้อควรระวังไฟล์และลำดับรวมระบบโดยรักษาของเดิม"
+  "docs/FILE_GUARDRAILS.md": "คู่มือข้อควรระวังไฟล์และลำดับรวมระบบโดยรักษาของเดิม",
+  "house/perspective-log.js": "House: บันทึกหลักฐานแยกผู้ร่วมและงบการเรียกแบบ in-process advisory; ไม่ใช่ขอบเขตความปลอดภัยและยังไม่ผูกกับ provider",
+  "house/perspective-log.test.js": "ชุด regression tests ของ perspective log และ call budget primitives"
 }
