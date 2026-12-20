@@ -172,7 +172,7 @@
     if (!availableNow) return Promise.resolve(failure(req.requestId, d.id, 'unavailable', 'BRAIN_NOT_READY', Date.now() - started));
 
     const token = opts.cancelToken || createCancelToken();
-    if (!token || typeof token.onCancel !== 'function' || typeof token.cancelled !== 'boolean') {
+    if (!token || typeof token.onCancel !== 'function' || typeof token.cancel !== 'function' || typeof token.cancelled !== 'boolean') {
       return Promise.resolve(failure(req.requestId, d.id, 'error', 'CANCEL_TOKEN_INVALID', Date.now() - started));
     }
     if (token.cancelled) return Promise.resolve(failure(req.requestId, d.id, 'cancelled', 'CANCELLED', Date.now() - started));
