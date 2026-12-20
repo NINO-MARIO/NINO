@@ -54,7 +54,30 @@ function good(r,x){var o={ok:true,result:r,error:null};if(x)Object.keys(x).forEa
 function extOf(p){var m=/\.([A-Za-z0-9]+)$/.exec(p);return m?m[1].toLowerCase():'';}
 function isRoot(p){return p==null||/^(\.|\.\/|\/|)$/.test(String(p).trim());}
 function norm(p){var s=String(p||'').trim().replace(/\\/g,'/').replace(/^(\.\/)+/,'').replace(/^\/+/,'');if(!s||/(^|\/)\.\.(\/|$)/.test(s)||s.length>200)throw new Error('path ไม่ถูกต้อง: '+p);return s;}
-function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+');}
+function grepRegex(pattern,flags){
+var p=String(pattern||'');
+if(p.length>128)throw new Error('pattern ยาวเกิน 128 ตัวอักษร — แบ่งคำค้นให้สั้นลง');
+var escaped=false,inClass=false,quantifiers=0,previous='';
+for(var i=0;i<p.length;i++){
+var ch=p.charAt(i);
+if(escaped){if(/[1-9]/.test(ch))throw new Error('ไม่อนุญาต backreference ใน gh_grep');escaped=false;previous='escaped';continue;}
+if(ch==='\\'){escaped=true;previous=ch;continue;}
+if(ch==='['&&!inClass){inClass=true;previous=ch;continue;}
+if(ch===']'&&inClass){inClass=false;previous=ch;continue;}
+if(inClass){previous=ch;continue;}
+if(ch==='('||ch===')'||ch==='{'||ch==='}')throw new Error('gh_grep รองรับ regex แบบแบนเท่านั้น — ไม่อนุญาตกลุ่มหรือ quantifier แบบช่วง');
+if(ch==='*'||ch==='+'||ch==='?'){
+quantifiers++;
+if(quantifiers>1)throw new Error('gh_grep จำกัด quantifier ไว้ไม่เกิน 1 ตัวต่อ pattern เพื่อป้องกัน regex ใช้เวลามากเกินไป');
+if(previous==='.')throw new Error('ไม่อนุญาต wildcard ที่ทำซ้ำ (.* หรือ .+) ใน gh_grep');
+}
+previous=ch;
+}
+if(escaped||inClass)throw new Error('pattern มี escape หรือ character class ที่ปิดไม่ครบ');
+try{return new RegExp(p,flags);}catch(e){return new RegExp(esc(p),flags);}
+}
 function clip(s,n){s=String(s);return s.length>n?s.slice(0,n)+'…':s;}
 function lineAt(t,i){var n=1;for(var k=0;k<i&&k<t.length;k++)if(t.charCodeAt(k)===10)n++;return n;}
 function occ(t,f){var r=[],i=0;while((i=t.indexOf(f,i))!==-1){r.push(i);i+=f.length;if(r.length>500)break;}return r;}
@@ -490,7 +513,7 @@ T.gh_grep=async function(a){
 var pat=String(a.pattern||'');
 if(!pat)return fail('pattern required');
 var fl=a.ignoreCase?'i':'',re;
-try{re=new RegExp(pat,fl);}catch(e){re=new RegExp(esc(pat),fl);}
+try{re=grepRegex(pat,fl);}catch(e){return fail(String(e&&e.message||e));}
 var initialConfig=cfg(),initialStamp=JSON.stringify(initialConfig),initialScope=stageStorageKey();
 await loadTree(false);
 var pre=a.path?[].concat(a.path).map(function(x){return norm(x).replace(/\/$/,'');}):null,scopeTruncated=false;
