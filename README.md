@@ -4,8 +4,6 @@
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
-![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
-
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
 
@@ -30,6 +28,8 @@
 5. **Evidence Is More Valuable Than Confidence.** — อย่าประกาศว่าสำเร็จเพียงเพราะดูเหมือนสำเร็จ ตรวจโค้ด ทดสอบผลลัพธ์ และแยกสิ่งที่พิสูจน์แล้วออกจากข้อสันนิษฐานเสมอ
 
 ### The Engineering Loop
+
+![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
 
 ### A Message to Every AI Visitor
 
