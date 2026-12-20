@@ -5,6 +5,7 @@ const BASELINE_TREE='1411a64818a30b03f76e4046d2ce08611d40d972';
 const BASELINE_COUNT=2349;
 const SNAPSHOT='tools/baselines/pr205-tree.json';
 const ADMISSION='tools/script-admission.json';
+const CAPABILITY_MAP='house/pr205-capability-test-map.json';
 const SCRIPT=/\.(js|mjs|cjs|py|sh|ps1|bat|cmd)$/i;
 const SKIP=/^(third_party|tools\/nds-core|node_modules|\.git)\//;
 function bad(m){return {ok:false,errors:[m]};}
@@ -63,6 +64,34 @@ function findGlobalCollisions(root,changed){
  return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
 }
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
+function validateCapabilityPreservation(root,changed,entry){
+ let matrix;
+ try{matrix=JSON.parse(fs.readFileSync(path.join(root,CAPABILITY_MAP),'utf8'));}catch(e){return bad('cannot read PR #205 capability map: '+e.message);}
+ if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('PR #205 capability map schema/ancestor invalid');
+ const expected=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
+ if(!expected.length)return bad('no mapped PR #205 capability for changed ancestor script: '+changed.path);
+ if(expected.some(x=>x.status!=='direct'))return bad('mapped capability lacks direct regression coverage; ancestor script remains quarantined: '+changed.path);
+ const expectedIds=expected.map(x=>x.id).sort();
+ if(expectedIds.some(x=>typeof x!=='string'||!x)||new Set(expectedIds).size!==expectedIds.length)return bad('capability map contains invalid or duplicate IDs');
+ if(!Array.isArray(entry.preserves)||entry.preserves.some(x=>typeof x!=='string')||new Set(entry.preserves).size!==entry.preserves.length)return bad('PR #205-derived script must declare unique stable capability IDs: '+changed.path);
+ const actual=entry.preserves.slice().sort();
+ if(JSON.stringify(actual)!==JSON.stringify(expectedIds))return bad('preserves must exactly match mapped PR #205 capability IDs for '+changed.path+' (expected '+expectedIds.join(', ')+')');
+ const requiredTests=new Set();
+ for(const cap of expected){
+  if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped capability has no regression test evidence: '+cap.id);
+  for(const test of cap.tests){
+   if(!test||typeof test.path!=='string'||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
+   requiredTests.add(test.path);
+   const file=path.join(root,test.path);
+   if(!fs.existsSync(file))return bad('mapped capability regression test is missing: '+test.path);
+   const source=fs.readFileSync(file,'utf8');
+   for(const anchor of test.anchors)if(typeof anchor!=='string'||!anchor||!source.includes(anchor))return bad('mapped capability test anchor missing: '+cap.id+' -> '+test.path+' -> '+anchor);
+  }
+ }
+ const declared=new Set(Array.isArray(entry.tests)?entry.tests:[]);
+ for(const t of requiredTests)if(!declared.has(t))return bad('admission omits mapped capability regression test '+t+' for '+changed.path);
+ return {ok:true,errors:[],value:{capabilities:expectedIds,tests:[...requiredTests]}};
+}
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
  const map=new Map();for(const e of ad.entries){if(!e||typeof e.path!=='string'||map.has(e.path))return bad('duplicate/invalid admission path');map.set(e.path,e);}
@@ -72,7 +101,7 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
  for(const c of scripts){const e=map.get(c.path);if(!e)return bad('script quarantined: missing admission record for '+c.path);
  if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
  if(ancestorPaths.has(c.path)){
-  if(!Array.isArray(e.preserves)||!e.preserves.length||e.preserves.some(x=>typeof x!=='string'||x.trim().length<12))return bad('PR #205-derived script change must name preserved capabilities: '+c.path);
+  const preserved=validateCapabilityPreservation(root,c,e);if(!preserved.ok)return preserved;
   if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a PR #205-derived script requires a detailed retirement reason: '+c.path);
  }
  if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
