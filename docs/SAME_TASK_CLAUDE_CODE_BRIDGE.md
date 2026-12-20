@@ -4,7 +4,7 @@ Status: implemented as an opt-in, read-only local hook. It is not installed or a
 
 ## Purpose
 
-The bridge gives a local Claude Code session a bounded snapshot of the same owner-authorized task thread that ChatGPT is using. Both agents can work on one objective and exchange findings through the same GitHub Issue; the bridge does not assign separate app/CI tasks.
+The bridge gives a local Claude Code session a bounded snapshot of the same task thread that ChatGPT is using. Both agents can work on one objective and exchange findings through the same GitHub Issue; the bridge does not assign separate app/CI tasks.
 
 Current defaults:
 - Repository: \`NINO-MARIO/NINO\`
