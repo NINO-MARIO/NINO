@@ -10,6 +10,7 @@ const rules = require('./rules.js');
 const build = require('./build.js');
 const bus = require('./conversation-bus.js');
 const deliveryStore = require('./delivery-store.js');
+const coordination = require('./coordination-model.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -473,6 +474,51 @@ check('delivery store: consumer histories remain independent in the ledger', () 
   const restored = deliveryStore.readLedger(ledgerPath);
   assert.strictEqual(restored.latest['msg-ledger-independent\nclaude-session-b'].status, 'fetched');
   assert.strictEqual(restored.latest['msg-ledger-0001\nclaude-session-a'].status, 'fetched');
+});
+
+
+const validAgent = over => Object.assign({
+  schema_version: 1, agent_id: 'claude-reviewer-a', role: 'reviewer',
+  runtime: 'claude-code', owner_id: 'project-owner', state: 'available',
+  protocol_versions: ['house-bus-v1'], capabilities: ['repo.read', 'review'],
+  updated_at: '2026-12-20T04:00:00Z',
+}, over || {});
+const validTask = over => Object.assign({
+  schema_version: 1, task_id: 'task-house-001', requester_id: 'project-owner',
+  owner_id: null, objective: 'Review the coordination contracts',
+  acceptance_criteria: ['All schemas reject unknown fields', 'No execution is triggered'],
+  priority: 'normal', state: 'proposed', depends_on: [],
+  repository: 'NINO-MARIO/NINO', branch: 'feat/house-conversation-bus-protocol-2026-12-20',
+  path_scope: ['house/'], requested_capabilities: ['repo.read'],
+  created_at: '2026-12-20T04:00:00Z', updated_at: '2026-12-20T04:00:00Z',
+}, over || {});
+check('coordination model: validates bounded agent registry records', () => {
+  assert.strictEqual(coordination.validateAgent(validAgent()).ok, true);
+  assert.strictEqual(coordination.validateAgent(validAgent({ state: 'admin' })).ok, false);
+  assert.strictEqual(coordination.validateAgent(validAgent({ capabilities: Array(33).fill('x') })).ok, false);
+  assert.strictEqual(coordination.validateAgent(validAgent({ privilege_escalation: true })).ok, false);
+});
+check('coordination model: validates task contracts and dependency safety', () => {
+  assert.strictEqual(coordination.validateTask(validTask()).ok, true);
+  assert.strictEqual(coordination.validateTask(validTask({ depends_on: ['task-house-001'] })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ repository: '../NINO' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ unexpected: true })).ok, false);
+});
+check('coordination model: validates lease expiry and fencing tokens', () => {
+  const lease = {
+    schema_version: 1, task_id: 'task-house-001', owner_session_id: 'claude-session-a',
+    fencing_token: 7, heartbeat_at: '2026-12-20T04:00:00Z', expires_at: '2026-12-20T04:05:00Z',
+  };
+  assert.strictEqual(coordination.validateLease(lease).ok, true);
+  assert.strictEqual(coordination.validateLease(Object.assign({}, lease, { expires_at: lease.heartbeat_at })).ok, false);
+  assert.strictEqual(coordination.validateLease(Object.assign({}, lease, { fencing_token: 0 })).ok, false);
+});
+check('coordination model: task transitions require allowed state and monotonic time', () => {
+  const ready = coordination.transitionTask(validTask(), 'ready', '2026-12-20T04:01:00Z');
+  assert.strictEqual(ready.ok, true);
+  assert.strictEqual(ready.value.updated_at, '2026-12-20T04:01:00Z');
+  assert.strictEqual(coordination.transitionTask(validTask(), 'completed', '2026-12-20T04:01:00Z').ok, false);
+  assert.strictEqual(coordination.transitionTask(validTask(), 'ready', '2026-12-20T03:59:00Z').ok, false);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
