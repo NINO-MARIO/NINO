@@ -100,6 +100,9 @@ jobs:
           cmp tools/make-now.js ../trusted/tools/make-now.js
           cmp tools/make-manifests.py ../trusted/tools/make-manifests.py
           cmp house/build.js ../trusted/house/build.js
+          for p in NOW.md home.json skills/manifest.json ai/manifest.json house/state.json ai house skills games games/outlaw games/168ro games/zombie-warehouse; do
+            if [ -L "$p" ]; then echo "::error::Refusing symlink in generated metadata path: $p"; exit 1; fi
+          done
           cp ../trusted/house/build.js house/build.js
           node house/build.js --write
           node ../trusted/tools/make-now.js --root "$GITHUB_WORKSPACE/candidate"
