@@ -3,43 +3,23 @@
   "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
   "entries": [
     {
-      "path": "tools/terminal-agent-workspace.sh",
-      "change": "A",
-      "purpose": "Create a depth-100 Terminal Agent workspace and separate candidate worktrees with immutable-base checks.",
-      "rationale": "The existing workspace helper has no candidate worktree lifecycle or trusted-filter invocation boundary; this adds those operations without changing remote history.",
-      "reuse_check": "Reviewed the existing GitHub branch workflow and workspace helper design; this reuses Git worktrees and the existing trusted Script Water Treatment filter rather than adding a second repository manager.",
+      "path": "tools/script-filter.js",
+      "change": "M",
+      "purpose": "Retain historical admissions across successive candidate generations without rejecting unchanged admitted scripts.",
+      "rationale": "The previous filter rejected every unchanged admission record as stale, preventing the same repository from accepting later candidates after earlier scripts had already been merged.",
+      "reuse_check": "Updated the existing Script Water Treatment implementation in place and reused the same admission ledger and capability evidence format; no second filter or ledger was added.",
       "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
+        "tools/script-filter.test.js"
       ]
     },
     {
-      "path": "tools/admission-policy.js",
-      "change": "A",
-      "purpose": "Classify candidate risk and reject incomplete or stale admission evidence for direct-to-main work.",
-      "rationale": "The existing repository gates do not provide one risk-tier policy and exact-SHA evidence evaluation for candidate promotion.",
-      "reuse_check": "Reviewed tools/check.js, tools/ci-gate.sh, tools/verify-all.sh, and the existing merge guard; this is a pure policy layer and does not duplicate their test execution.",
+      "path": "tools/script-filter.test.js",
+      "change": "M",
+      "purpose": "Verify that historical admission and accepted retirement records remain valid across candidate generations.",
+      "rationale": "Regression coverage is required because the filter now permits existing ledger entries while still rejecting missing scripts without a retirement record.",
+      "reuse_check": "Extended the existing Water Treatment unit test suite; no separate test runner or duplicate test framework was introduced.",
       "tests": [
-        "tools/test/admission-policy.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/admission-policy.test.js",
-      "change": "A",
-      "purpose": "Regression tests for risk-tier classification and fail-closed evidence evaluation.",
-      "rationale": "The new pure admission policy requires focused regression assertions for unknown paths, stale SHAs, missing gates, and incomplete evidence.",
-      "reuse_check": "No existing test covers this exact policy contract; this test exercises the exported pure functions without executing repository operations.",
-      "tests": [
-        "tools/test/admission-policy.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/terminal-agent-workspace.test.js",
-      "change": "A",
-      "purpose": "Static safety-contract checks for candidate worktree isolation, trusted filter use, recorded base ancestry, and non-destructive Git behavior.",
-      "rationale": "The Terminal Agent helper must preserve depth-100 and immutable-history invariants and must not treat a worktree as an OS sandbox.",
-      "reuse_check": "This is a focused static contract test for the new helper; existing repository tests do not inspect these specific command and safety boundaries.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
+        "tools/script-filter.test.js"
       ]
     }
   ]
