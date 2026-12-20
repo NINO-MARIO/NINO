@@ -1,5 +1,5 @@
 # reposcout-engine
-เปิดเมื่อสำรวจ GH tools หรือประสาน Shell, Agent และเครื่องมือหลายชนิด
+เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ
 
 ## ก่อนเริ่ม
 1. อ่าน `NOW.md` และ `docs/REPOSCOUT_SHARED_TOOLING_PLAN.md`
