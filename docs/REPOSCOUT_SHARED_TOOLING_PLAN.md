@@ -170,7 +170,7 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 ### 12.1 Repository evidence checkpoint
 
 ตรวจจาก PR #205 head `d73e242114e7a2cbb5c504c7d96c29f44716d791` เมื่อ 2026-12-20:
-- `skills/manifest.json` มี 117 paths ซึ่งประกอบด้วย Skill.md 39 เล่ม, notebook.md 39 เล่ม และ docs.md 8 ไฟล์
+- `skills/manifest.json` มี 119 paths ซึ่งประกอบด้วย Skill.md 39 เล่ม, notebook.md 39 เล่ม และ docs.md 8 ไฟล์
 - `skill-lib.js` โหลด manifest เข้าหอสมุด, สร้างสารบัญ, ค้น/อ่านเล่ม และมี mapping บางส่วนแบบกำหนดตายตัว; ยังไม่ใช่ task-aware selector ที่อธิบายเหตุผลและบันทึก skill provenance ต่อ task
 - `js/lib-health.js` ตรวจโครงสร้างเล่ม, notebook, pointer, references และ `skills/_gates.md`; เป็น health/integrity audit ไม่ใช่ระบบจัดอันดับสกิลจาก graph
 - `tools/gen-codemap.js` สร้าง `house/CODEMAP.md` จาก file roles, line counts, top-level symbols, script load order และ NativeBridge operations; output ปัจจุบันยังไม่ใช่ machine-readable relationship graph และยังไม่ครอบคลุม skill/agent/task/test relations อย่างเป็นระบบ
