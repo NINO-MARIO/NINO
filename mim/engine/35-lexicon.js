@@ -43,6 +43,14 @@
   // Keep these orthographic units intact before applying the generic Unicode fallback.
   const CLUSTER_RE = /[A-Za-z0-9]+|[\u0E40-\u0E44][\u0E01-\u0E2E][\p{M}\u0E30-\u0E33\u0E45]*|[\u0E01-\u0E2E][\p{M}\u0E30-\u0E33\u0E45]*|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
 
+  // ช่วงคำที่ไม่รู้จักใช้ขอบอักขระละเอียดแบบเดิม เพื่อไม่ให้สระหน้าหรือสระ ำ ที่ยุบกับพยัญชนะ
+  // กลายเป็นช่วงใหญ่ที่แบ่งไม่ได้ (ทำให้การตอบบทเรียนที่อ่านเองถดถอย); clusterEnds ยังคงเดิมสำหรับผู้เรียก
+  const FINE_RE = /[A-Za-z0-9]+|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
+  function fineEnds(s) {
+    const ends = new Array(s.length);
+    for (const m of s.matchAll(FINE_RE)) { const e = m.index + m[0].length; for (let k = m.index; k < e; k++) ends[k] = e; }
+    return ends;
+  }
   function clusterEnds(s) {
     const ends = new Array(s.length);
     for (const m of s.matchAll(CLUSTER_RE)) {
@@ -96,7 +104,7 @@
     segmentChunk(s) {
       const n = s.length;
       if (!n) return [];
-      const ends = clusterEnds(s);
+      const ends = fineEnds(s);
       const best = new Float64Array(n + 1).fill(Infinity);
       const back = new Array(n + 1).fill(null);
       best[0] = 0;
