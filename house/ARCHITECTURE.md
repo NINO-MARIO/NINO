@@ -177,7 +177,7 @@ Use versioned schemas and compatibility tests. Unknown fields should fail closed
 - Add privacy tests proving MiM memory cannot enter the shared bus.
 - Keep this architecture proposal separate from claims of a deployed runtime.
 
-### 2.11 Learning campus data contracts (implemented, pure validation only)
+### 2.9a Learning campus data contracts (implemented, pure validation only)
 
 `house/learning-campus-model.js` validates version-1 records for forum threads, source-grounded lesson artifacts, bounded Mini-Agent Council sessions, and destination context packages. It also validates one-step context-package lifecycle transitions with timestamp and evidence references.
 
