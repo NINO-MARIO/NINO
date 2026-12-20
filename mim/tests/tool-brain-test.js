@@ -44,15 +44,19 @@ async function main() {
   const githubAgentSource = fs.readFileSync(path.join(ROOT, 'github-agent.js'), 'utf8');
   const orchestratorToolsSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-tools.js'), 'utf8');
   const orchestratorCoreSource = fs.readFileSync(path.join(ROOT, 'js/orchestrator-core.js'), 'utf8');
+  const promptToolNamesMatch = orchestratorCoreSource.match(/const toolNames = '([^']+)'/);
   const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
   assert.ok(catalogBlock, 'Tool Brain catalog block exists');
   const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*([a-z][a-z0-9_]*): meta\(/gm), m => m[1]));
   const agentToolNames = new Set(Array.from(githubAgentSource.matchAll(/\bT\.(gh_[a-z_]+)\s*=/g), m => m[1]));
   const directDispatchNames = new Set(Array.from(orchestratorToolsSource.matchAll(/\bcall\.name\s*===\s*['\"]([a-z][a-z0-9_]*)['\"]/g), m => m[1]));
   const orchestratorSpecialNames = new Set(Array.from(orchestratorCoreSource.matchAll(/\bcall\.name\s*===\s*['\"](gh_[a-z_]+)['\"]/g), m => m[1]));
+  assert.ok(promptToolNamesMatch, 'orchestrator prompt tool list exists');
+  const promptToolNames = new Set(Array.from(promptToolNamesMatch[1].matchAll(/\"([a-z][a-z0-9_]*)\"/g), m => m[1]));
   for (const name of agentToolNames) assert.ok(catalogNames.has(name), 'existing GitHub Agent tool must be risk-classified: ' + name);
   for (const name of directDispatchNames) assert.ok(catalogNames.has(name), 'existing direct orchestrator tool must be risk-classified: ' + name);
   for (const name of orchestratorSpecialNames) assert.ok(catalogNames.has(name), 'existing orchestrator special-case tool must be risk-classified: ' + name);
+  for (const name of promptToolNames) assert.ok(catalogNames.has(name), 'existing prompt-declared tool must be risk-classified: ' + name);
   assert.ok(catalogNames.has('gh_mkdir'), 'orchestrator special-case gh_mkdir must be risk-classified');
 
   const read = await assess('gh_read', { path: 'README.md' });
