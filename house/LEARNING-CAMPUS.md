@@ -192,6 +192,18 @@ Do not add live provider calls, background polling, automatic wake, or model-con
 
 These contracts are validation only. `adapter_verified` is a declared adapter status, not cryptographic proof of provider identity. The module does not make provider calls, start model sessions, reveal private chain-of-thought, copy model weights, or inject context. Run `node house/test.js` in a repository checkout to execute regression tests; no test execution is claimed by this documentation update.
 
+
+## 12. Agent identity and resource accounting
+
+The repository now includes `house/agent-resource-model.js`, a pure read-only contract layer for:
+- agent owner, state, heartbeat, and declared concurrent session/task limits;
+- provider/local resource pools with bounded capacity and owner identity;
+- assignments with unique IDs, expiry, and positive fencing tokens;
+- aggregate capacity checks and stale/future-heartbeat rejection;
+- deterministic first-fit advisory allocation with explicit unallocated reasons.
+
+The planner does not create a lease, reserve a slot, start a provider session, dispatch a task, or establish that a provider/model identity is genuine. An actual scheduler must revalidate current state and obtain an authorized lease immediately before execution. Declared capacity is metadata, not a hardware benchmark. Run `node house/test.js` in a repository checkout to execute regression tests; no test execution is claimed by this documentation update.
+
 ## 10. Current repository implementation status
 
 The first pure data-contract layer is now implemented in `house/learning-campus-model.js`:
