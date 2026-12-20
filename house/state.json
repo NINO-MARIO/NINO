@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T23:08:52.801Z",
+  "generatedAt": "2026-12-20T23:12:40.413Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -12,18 +12,6 @@
       "sev": "low",
       "title": "สาขา candidate/terminal-agent-admission-pipeline-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706108"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: NINO Android APK",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706118"
     }
   ],
   "git": {
@@ -31,12 +19,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "a7dfc08",
-      "fullSha": "a7dfc088c3928e2aaf0262a0ac0aa4f2f33df9f8",
-      "date": "2026-12-21T06:08:14+07:00",
-      "subject": "Rebase candidate onto trusted generated metadata promotion workflow"
+      "sha": "bab2894",
+      "fullSha": "bab2894f736f003809f715654488410b8d700150",
+      "date": "2026-12-21T06:12:13+07:00",
+      "subject": "Record verified Terminal Agent admission evidence and runtime boundary"
     },
     "recent": [
+      {
+        "sha": "bab2894",
+        "date": "2026-12-21T06:12:13+07:00",
+        "subject": "Record verified Terminal Agent admission evidence and runtime boundary"
+      },
+      {
+        "sha": "b8f038d",
+        "date": "2026-12-20T23:10:29Z",
+        "subject": "chore: refresh generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "a7dfc08",
         "date": "2026-12-21T06:08:14+07:00",
@@ -51,16 +49,6 @@
         "sha": "28aae76",
         "date": "2026-12-21T06:08:03+07:00",
         "subject": "Register trusted generated metadata workflow in candidate"
-      },
-      {
-        "sha": "3a5d6b2",
-        "date": "2026-12-21T06:07:55+07:00",
-        "subject": "Register trusted generated-metadata commit workflow"
-      },
-      {
-        "sha": "f67826f",
-        "date": "2026-12-21T06:07:43+07:00",
-        "subject": "Add trusted workflow to commit generated metadata only after candidate CI succeeds"
       }
     ],
     "remote": {
@@ -178,17 +166,17 @@
       {
         "name": "Commit Trusted Generated Metadata",
         "event": "workflow_run",
-        "conclusion": "skipped",
+        "conclusion": "success",
         "status": "completed",
         "headSha": "3a5d6b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692753799",
-        "createdAt": "2026-12-20T23:08:25Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692934750",
+        "createdAt": "2026-12-20T23:10:16Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "",
-        "status": "in_progress",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "3a5d6b2",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706108",
         "createdAt": "2026-12-20T23:07:58Z"
@@ -196,20 +184,11 @@
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "",
-        "status": "queued",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "3a5d6b2",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706118",
         "createdAt": "2026-12-20T23:07:58Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "a1842d4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50637350191",
-        "createdAt": "2026-12-20T14:26:59Z"
       }
     ]
   },

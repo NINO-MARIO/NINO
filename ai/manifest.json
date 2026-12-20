@@ -101,8 +101,8 @@
   },
   {
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
-   "bytes": 19374,
-   "sha": "b3552be8aa30aa9a"
+   "bytes": 20474,
+   "sha": "5a6ec6f322b07eab"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -326,8 +326,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 7412,
-   "sha": "edad901b85e89d81"
+   "bytes": 6572,
+   "sha": "5bc0c8bde2979eea"
   },
   {
    "path": "house/test.js",
