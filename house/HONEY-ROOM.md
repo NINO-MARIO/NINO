@@ -13,11 +13,12 @@ The admission model consumes participant cards validated by house/mini-agent-pro
 ## Admission path
 
 1. Unverified, declared-only, malformed, expired, or mismatched identities remain quarantined in the Honey Room.
-2. Provider identity evidence and GitHub account/repository authorization are separate proofs. A trusted provider adapter authenticates the participant identity; a trusted GitHub adapter independently checks the GitHub subject, exact repository, contents:read permission, path scope, and expiry. No credential bytes or tokens are stored in the contract.
-3. The pure model validates evidence shape and binding only. It does not verify signatures, authenticate a provider, or prove that a GitHub credential is live. Both evidence records must be authenticated by trusted adapters before assessment.
-4. A repository-read request must name one repository, exact repository-relative paths, and the read operation only. Wildcards, traversal paths, writes, deletes, moves, commits, shell, and execution are rejected.
-5. An explicit owner approval must bind the exact request, participant, repository, path list, read-only operation, owner identity, and expiry. The approval record must also be authenticated by the trusted owner-approval adapter.
-6. A fully matching assessment may return a read-only guest candidate or trusted-collaborator candidate. It never creates a grant. A separate runtime enforcement layer must re-check identity, GitHub authorization, owner approval, expiry, revocation, repository, path, operation, and current policy on every action.
+2. Provider identity evidence and GitHub account/repository authorization are separate proofs. A trusted provider adapter authenticates the provider subject; a trusted GitHub adapter independently checks the GitHub subject, exact repository, contents:read permission, path scope, and expiry. No credential bytes or tokens are stored in the contract.
+3. A separate account-link adapter must attest the mapping between the exact provider subject and GitHub subject for the same participant. The pure model rejects missing, mismatched, or expired link evidence; it does not authenticate the adapter or verify the assertion cryptographically.
+4. The pure model validates evidence shape and binding only. It does not verify signatures, authenticate a provider, or prove that a GitHub credential is live. Provider identity, account-link, GitHub authorization, and owner-approval records must each be authenticated by their respective trusted adapters before assessment.
+5. A repository-read request must name one repository, exact repository-relative paths, and the read operation only. Wildcards, traversal paths, writes, deletes, moves, commits, shell, and execution are rejected.
+6. An explicit owner approval must bind the exact request, participant, repository, path list, read-only operation, owner identity, and expiry. The approval record must also be authenticated by the trusted owner-approval adapter.
+7. A fully matching assessment may return a read-only guest candidate or trusted-collaborator candidate. It never creates a grant. A separate runtime enforcement layer must re-check identity, GitHub authorization, owner approval, expiry, revocation, repository, path, operation, and current policy on every action.
 
 ## Trusted collaborators
 
@@ -31,6 +32,8 @@ ChatGPT/OpenAI and Claude may be classified as trusted-collaborator candidates o
 - Revalidate every action and support immediate revocation/session expiry in the future runtime enforcement layer.
 - Never place credentials, secrets, private MiM memory, hidden prompts, or private chain-of-thought in shared evidence.
 - A GitHub issue/comment or bus post is transport/audit data, not proof that a live Claude or ChatGPT session received context.
+
+- Participants marked `unavailable` or `retired` are quarantined; only `available` participants can proceed to candidate assessment.
 
 ## Implementation status
 
