@@ -129,12 +129,14 @@ The intended shared control path is:
 ### Implementation status
 
 - The candidate branch contains the workspace helper, Water Treatment filter and baseline artifacts, capability map, admission records, and adaptive policy primitives.
-- The Water Treatment source, test, snapshot, capability map, and design document were copied byte-for-byte from PR #251's corresponding files.
-- PR #251's own exact-head CI was green, but its trusted-base Water Treatment job was skipped. Those results do not validate this integrated candidate.
-- A read-only candidate CI workflow now exists on main and is present byte-for-byte in the candidate. It is scoped to this candidate branch, uses contents: read, and does not publish or promote. No exact-head GitHub Actions run has yet been observed, so the candidate remains QUARANTINED.
-- The candidate-check command intentionally refuses to run unless the exact candidate base already contains a clean, trusted Water Treatment implementation. This creates a one-time bootstrap boundary; the candidate cannot certify its own introducing code.
-- The Android WebView agent and any hosted Terminal Agent are not yet proven to invoke this helper. No end-to-end runtime integration is claimed.
-- No automated parallel scheduler, evidence cache, diff-digest collector, or main-ref promotion adapter is complete.
+- The PR #205 snapshot was checked against its actual Git tree: 2,349/2,349 tracked blobs, modes, and paths match. The capability map has 11 entries and all 60 referenced regression-test anchors were found in the archived ancestor tree.
+- The Water Treatment source, unit test, snapshot, capability map, and design document were copied byte-for-byte from PR #251's corresponding files. The filter was bootstrapped into main as a trusted component before it was used to admit later candidate changes; the admission ledger is candidate-scoped.
+- Exact candidate CI run `50692745315` completed successfully for code head `a7dfc088c3928e2aaf0262a0ac0aa4f2f33df9f8`: syntax, focused unit tests, trusted-base Water Treatment, deterministic metadata generation, strict `tools/check.js --strict`, `tools/ci-gate.sh`, Android core tests, and Gradle Android local unit tests all passed.
+- The trusted workflow_run job committed only generated metadata to the candidate as `b8f038d572a11f97a9804b40847ee6e8e51cc28b`. The four committed files (`NOW.md`, `home.json`, `ai/manifest.json`, `house/state.json`) were checked against the successful run artifact by exact Git blob SHA.
+- The candidate CI workflow has read-only permissions and no release/promotion credentials. A separate trusted workflow_run job receives write permission only after a successful exact-head run; it commits only a fixed allowlist of generated metadata, checks the tested candidate SHA, and uses non-force push.
+- The candidate-check command refuses to run unless the exact candidate base already contains a clean, trusted Water Treatment implementation. This one-time bootstrap prevents a candidate from certifying its own introducing filter.
+- The Android WebView agent uses the app's native shell bridge and the in-app GitHub directive allowlist is read-only. The host Git/Node workspace helper is not presented as an Android command; no end-to-end Android runtime integration is claimed.
+- The adaptive policy primitives and sequential trusted CI gates are implemented. A general-purpose evidence cache and parallel scheduler are not yet implemented; promotion to main remains a separate expected-SHA, non-force fast-forward operation.
 
 See `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`, `docs/SCRIPT_WATER_TREATMENT.md`, and `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` for the detailed contracts and limits.
 
