@@ -443,6 +443,8 @@ c2.ninoSys._hook();
     put('js/b.js', 'function beta() {}');
     put('skills/manifest.json', JSON.stringify(['skills/code/demo/Skill.md', 'skills/code/demo/notebook.md', 'skills/code/demo/docs.md']));
     put('skills/_gates.md', 'demo | use demo skill');
+    put('skill-lib.js', "async function seed(){var r=await fetch('./skills/manifest.json');}");
+    put('js/lib-health.js', 'function audit(fs){var books=fs.keys();}');
     put('skills/code/demo/Skill.md', '# demo\nUse for tests.');
     put('skills/code/demo/notebook.md', '# notes');
     put('skills/code/demo/docs.md', '# reference');
@@ -451,6 +453,10 @@ c2.ninoSys._hook();
     ok(graph.nodes.some(n => n.id === 'skill:skills/code/demo/Skill.md'), 'System Map indexes Skill books from skills manifest');
     ok(graph.edges.some(e => e.type === 'has_notebook' && e.from === 'skill:skills/code/demo/Skill.md' && e.to === 'artifact:skills/code/demo/notebook.md'), 'System Map links each Skill to its notebook');
     ok(graph.edges.some(e => e.type === 'routes_to' && e.from === 'skill-router:skills/_gates.md' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map turns explicit skill gate mentions into evidence-linked routing edges');
+    ok(graph.nodes.some(n => n.id === 'artifact:skills/manifest.json' && n.entries === 3), 'System Map models the manifest as a bounded inventory source');
+    ok(graph.edges.some(e => e.type === 'seeds_from' && e.from === 'file:skill-lib.js' && e.to === 'artifact:skills/manifest.json'), 'System Map connects the existing Skill runtime to its manifest');
+    ok(graph.edges.some(e => e.type === 'loads_from_manifest' && e.from === 'file:skill-lib.js' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map links Skill runtime loading to manifest-listed books');
+    ok(graph.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map links the existing library health audit to Skill books');
     ok(graph.edges.some(e => e.type === 'loads_before' && e.from === 'file:js/a.js' && e.to === 'file:js/b.js'), 'System Map records observed index.html script load order');
     const a = graph.nodes.find(n => n.id === 'file:js/a.js');
     ok(a && a.role === 'app code' && a.lane && a.lane.owner === 'ChatGPT', 'System Map attaches file role and declared lane metadata');
@@ -469,6 +475,8 @@ c2.ninoSys._hook();
       live.nodes.some(n => n.id === 'file:android/app/src/main/java/app/nino/BridgeRequestRegistry.kt'),
       'live System Map includes the merged PR #205 House, Multi-Brain and Android safety foundations');
     ok(live.edges.some(e => e.type === 'routes_to'), 'live System Map exposes existing skill gate routes');
+    ok(live.edges.some(e => e.type === 'seeds_from' && e.from === 'file:skill-lib.js'), 'live System Map connects the actual Skill loader');
+    ok(live.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js'), 'live System Map connects the actual Skill health checker');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
