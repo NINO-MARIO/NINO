@@ -244,10 +244,30 @@
             "before('mim/engine/30-retrieval.js', 'mim/engine/37-thinker.js');",
             "before('mim/engine/50-chat.js', 'mim/mim.js');"
           ]
+        },
+        {
+          "path": "mim/tests/engine-tests.js",
+          "anchors": [
+            "คำสั่งสอนผ่านการคิดก่อนแล้วจึงตอบ (ลำดับบนบัส)",
+            "ขั้นตอนการคิดขึ้นต้นด้วย start และไม่มีอิโมจิ",
+            "ไม่รู้จักคำ ระบบถามตัวเองและบันทึกเป็นช่องว่างความรู้",
+            "ประกอบคำตอบจากเส้นทางความหมายเมื่อคำตอบตรงไม่มี",
+            "ทบทวนหลังสอนคำใหม่ แล้วบันทึกข้อสังเกตที่เชื่อมสองชั้น"
+          ]
+        },
+        {
+          "path": "mim/tests/brain-refs-test.js",
+          "anchors": [
+            "คำตอบจากความรู้มีรายการอ้างอิงที่ชี้ไปยังรายการจริง",
+            "คำตอบมีขั้นตอนคิดที่เอนจินบันทึกไว้ (ไม่ใช่ข้อความที่แต่งขึ้น)",
+            "คำถามที่ไม่มีความรู้ไม่ส่งต่อโมเดลภายนอก และไม่มีรายการอ้างอิงปลอม",
+            "เส้นทางทีละขั้นให้ผลเท่ากับเส้นทางซิงโครนัส และส่งขั้นออกก่อนคำตอบ",
+            "หยุดการคิดกลางคันได้: ตัวคิดปิดตัว และได้คำตอบ cancelled (ทำแบบ async เพราะขั้นถูกส่งทีละเฟรม)"
+          ]
         }
       ],
-      "status": "partial",
-      "limits": "Loader-order coverage is structural only. Dedicated end-to-end tests for retrieval, composition, fallback, teaching/forgetting, evidence references and chat event ordering are still needed."
+      "status": "direct",
+      "limits": "The ancestor tests directly exercise the local graph-to-chat path, answer/fallback behavior, evidence references, step ordering, and live cancellation. They do not prove provider integration, browser scheduling under every lifecycle, or all production/device paths."
     }
   ],
   "coverage_gaps": [
