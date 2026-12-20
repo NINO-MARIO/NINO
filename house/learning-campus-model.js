@@ -14,6 +14,7 @@ const PACKAGE_STATES = ['prepared', 'submitted', 'injected', 'acknowledged', 'in
 const MAX_PARTICIPANTS = 8;
 const MAX_SOURCES = 32;
 const MAX_LIST_ITEMS = 100;
+const CONTEXT_CLASSES = new Set(['task_brief', 'approved_sources', 'project_decisions', 'public_thread_messages', 'lesson_summaries', 'repo_metadata', 'bounded_code_excerpt']);
 
 function object(value, label) {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -138,8 +139,7 @@ function validateCouncil(value) {
     exactKeys(b, ['max_tokens', 'timeout_seconds', 'max_cost_usd'], errors);
   }
   stringList(value.context_allowlist, 32, 80, 'context_allowlist', errors);
-  const forbidden = new Set(['mim_private', 'credentials', 'secrets', 'hidden_prompt', 'private_chain_of_thought']);
-  if (Array.isArray(value.context_allowlist) && value.context_allowlist.some(item => forbidden.has(item))) errors.push('context_allowlist contains a forbidden private context class');
+  if (Array.isArray(value.context_allowlist) && value.context_allowlist.some(item => !CONTEXT_CLASSES.has(item))) errors.push('context_allowlist contains an unrecognized or private context class');
   exactKeys(value, required, errors);
   return result(errors);
 }
@@ -185,6 +185,6 @@ function advancePackage(value, nextStatus, evidence, updatedAt) {
 }
 
 module.exports = {
-  THREAD_STATES, ADAPTER_KINDS, PARTICIPANT_ROLES, COUNCIL_STATES, PACKAGE_STATES,
+  THREAD_STATES, ADAPTER_KINDS, PARTICIPANT_ROLES, COUNCIL_STATES, PACKAGE_STATES, CONTEXT_CLASSES,
   validateThread, validateLesson, validateCouncil, validateContextPackage, advancePackage,
 };
