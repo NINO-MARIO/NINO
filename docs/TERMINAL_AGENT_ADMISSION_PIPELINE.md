@@ -76,3 +76,26 @@ an APK/OTA or promote `main`.
 A missing workflow run is not a pass. Admission remains QUARANTINED until a
 workflow run is observed for the exact candidate HEAD and every required job
 has a successful conclusion. A run for an earlier commit is stale evidence.
+
+
+## Android in-app terminal boundary (verified against current main)
+
+The existing Android terminal is a different execution surface from the host
+workspace helper:
+
+- `js/term.js` sends commands through `NINO_NATIVE.call('term.exec', ...)`.
+- `android/app/src/main/java/app/nino/NativeBridge.kt` handles
+  `term.exec`, asks for user consent, applies `Shell.dangerous`, and runs
+  through the app's `app.shell.exec` implementation with bounded timeout and
+  output.
+- The in-app agent's GitHub directive allowlist is read-only. Repository tasks
+  are explicitly prevented from falling back to shell RUN commands when GitHub
+  read tools are unavailable.
+
+Therefore the host helper requiring Git and Node must not be invoked as if it
+were a native Android command. This candidate integrates the repository-side
+Terminal Agent workflow under ChatGPT's repository supervision; it does not
+grant the Android in-app agent GitHub write access or claim Android runtime
+integration. Any future bridge needs a separately reviewed host execution
+service, explicit user authorization, least-privilege credentials, audit
+records, and a clear consent boundary.
