@@ -21,6 +21,16 @@
       "tests": [
         "tools/script-filter.test.js"
       ]
+    },
+    {
+      "path": "mim/tests/brain-refs-test.js",
+      "change": "M",
+      "purpose": "Strengthen existing end-to-end regression coverage for evidence references, uncertainty signaling, live cancellation cleanup, and recovery on the next turn.",
+      "rationale": "The existing test already covers the local thinker/chat pipeline; the missing assertions verify cancellation lifecycle and the uncertainty label without introducing a second implementation.",
+      "reuse_check": "Extended the existing PR #205 ancestor test and wired it into House CI; no parallel test harness or provider connector was added.",
+      "tests": [
+        "mim/tests/brain-refs-test.js"
+      ]
     }
   ]
 }
