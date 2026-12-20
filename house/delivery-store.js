@@ -42,6 +42,7 @@ function readLedger(filePath) {
     let item;
     try { item = JSON.parse(line); } catch (_) { fail('ledger contains malformed JSON'); }
     if (!item || typeof item !== 'object' || Array.isArray(item) ||
+        Object.keys(item).sort().join(',') !== 'delivery,hash,ledger_sequence,previous_hash,schema_version' ||
         item.schema_version !== 1 || item.ledger_sequence !== sequence + 1 ||
         item.previous_hash !== previousHash || typeof item.hash !== 'string' ||
         !/^[a-f0-9]{64}$/.test(item.hash) || !bus.validateDelivery(item.delivery).ok) {
@@ -88,7 +89,11 @@ function appendTransition(filePath, delivery) {
     } else {
       const advanced = bus.advanceDelivery(prior, delivery.status, delivery.updated_at, delivery.evidence);
       if (!advanced.ok) fail(advanced.errors.join('; '));
-      if (advanced.duplicate) return { duplicate: true, entry: current.entries[current.entries.length - 1] };
+      if (advanced.duplicate) {
+        const matching = current.entries.slice().reverse().find(item =>
+          item.delivery.message_id === delivery.message_id && item.delivery.consumer_id === delivery.consumer_id);
+        return { duplicate: true, entry: matching };
+      }
     }
     const body = stableEntry(current.entries.length + 1, current.lastHash, delivery);
     const item = Object.assign({}, body, { hash: digest(body) });
@@ -96,7 +101,11 @@ function appendTransition(filePath, delivery) {
     if (line.length > MAX_LINE_BYTES) fail('ledger record exceeds maximum line size');
     ledgerFd = fs.openSync(target, fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_WRONLY, 0o600);
     let offset = 0;
-    while (offset < line.length) offset += fs.writeSync(ledgerFd, line, offset, line.length - offset);
+    while (offset < line.length) {
+      const written = fs.writeSync(ledgerFd, line, offset, line.length - offset);
+      if (written <= 0) fail('ledger write made no progress');
+      offset += written;
+    }
     fs.fsyncSync(ledgerFd);
     return { duplicate: false, entry: item };
   } finally {
