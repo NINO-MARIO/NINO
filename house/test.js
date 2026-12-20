@@ -279,6 +279,9 @@ const validEnvelope = over => Object.assign({
 check('conversation bus: ซองข้อความที่ถูกต้องผ่านการตรวจ', () => {
   assert.deepStrictEqual(bus.validateEnvelope(validEnvelope()), { ok: true, errors: [] });
 });
+check('conversation bus: ปฏิเสธ timestamp ที่ไม่ใช่ RFC3339', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: 'not-a-timestamp' })).ok, false);
+});
 check('conversation bus: ปฏิเสธฟิลด์ที่หายไปและชนิดข้อมูลผิด', () => {
   const v = validEnvelope({ sequence: 0, requires_ack: 'false' });
   const r = bus.validateEnvelope(v);
