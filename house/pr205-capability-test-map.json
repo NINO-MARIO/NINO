@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "kind": "pr205-capability-test-map",
+  "ancestor": {
+    "pull_request": 205,
+    "merge_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba"
+  },
+  "policy": {
+    "statuses": [
+      "direct",
+      "partial",
+      "gap"
+    ],
+    "rule": "A mapping is evidence of an existing test relationship, not proof that every runtime path is covered or that tests are currently passing.",
+    "immutable_ancestor": true
+  },
+  "capabilities": [
+    {
+      "id": "HOUSE-BUS-DELIVERY",
+      "name": "Shared conversation bus and delivery lifecycle",
+      "source_paths": [
+        "house/conversation-bus.js",
+        "house/delivery-store.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "conversation bus: ซองข้อความที่ถูกต้องผ่านการตรวจ",
+            "conversation bus: ปฏิเสธ timestamp ที่ไม่ใช่ RFC3339",
+            "conversation bus: deduplicate ด้วย message_id และข้ามซองผิดรูป",
+            "conversation bus: ตรวจ cursor และ checkpoint ที่ถูกต้อง",
+            "conversation bus: delivery ต้องเดินตาม lifecycle ทีละสถานะ",
+            "conversation bus: injected ต้องมีหลักฐานและ replay ซ้ำแบบเดิมต้อง idempotent",
+            "delivery store: append posted แล้วอ่านคืนจาก hash chain ได้",
+            "delivery store: hash mismatch และ partial tail ต้อง fail closed"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Named unit cases exercise envelope, cursor/checkpoint, delivery transitions, hash-chain recovery, and duplicate handling; external multi-process crash/recovery behavior is not proven by these cases."
+    },
+    {
+      "id": "HOUSE-COORDINATION",
+      "name": "Agent/task contracts, leases, fencing and read-only coordination",
+      "source_paths": [
+        "house/coordination-model.js",
+        "house/coordinator.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "coordination model: validates bounded agent registry records",
+            "coordination model: validates task contracts and dependency safety",
+            "coordination model: validates lease expiry and fencing tokens",
+            "coordination model: task transitions require allowed state and monotonic time",
+            "read-only coordinator: aggregates valid agents and tasks without execution",
+            "read-only coordinator: detects overlapping active file scopes but ignores disjoint paths and branches",
+            "read-only coordinator: groups ready tasks into non-overlapping parallel batches",
+            "read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot fields"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "The coordinator is an advisory/read-only model; tests do not prove real concurrent agent execution or server-enforced write locks."
+    },
+    {
+      "id": "HOUSE-LEARNING-CAMPUS",
+      "name": "Forum, lesson, council and context-package contracts",
+      "source_paths": [
+        "house/learning-campus-model.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "learning campus: validates forum threads and rejects unknown or duplicate fields",
+            "learning campus: lesson artifacts require provenance and monotonic version timestamps",
+            "learning campus: council bounds participants, rounds, budgets and approved context classes",
+            "learning campus: enforces destination context allowlists and consumer-attested injection lifecycle"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Validates data contracts and context lifecycle; does not prove a live provider or external forum integration."
+    },
+    {
+      "id": "HOUSE-MINI-AGENT-COUNCIL",
+      "name": "Mini-Agent participant identity, bounded turns, cross-review and session state",
+      "source_paths": [
+        "house/mini-agent-protocol.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "mini-agent protocol: participant cards distinguish delegates from literal model copies",
+            "mini-agent protocol: validates bounded sessions and rejects duplicate or oversized participants",
+            "mini-agent protocol: validates ordered turns and requires cross-review of another participant",
+            "mini-agent protocol: appendTurn and session transitions require monotonic evidence-backed progress"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Protocol contract tests do not prove that named external AI providers actually participated."
+    },
+    {
+      "id": "HOUSE-RESOURCE-ADVISORY",
+      "name": "Agent resource capacity, assignment validation and advisory planning",
+      "source_paths": [
+        "house/agent-resource-model.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "agent resources: validates bounded agent, pool and assignment records",
+            "agent resources: detects over-capacity, duplicate IDs, owner mismatch and stale heartbeat",
+            "agent resources: enforces per-agent session/task limits and rejects malformed snapshots safely",
+            "agent resources: planner is deterministic, advisory and never writes assignments"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Planner intentionally does not reserve resources or dispatch work; live resource enforcement is outside this module."
+    },
+    {
+      "id": "MIM-BRAIN-REGISTRY",
+      "name": "Versioned brain registry, capability routing, privacy and fail-closed invocation",
+      "source_paths": [
+        "mim/engine/02-brain-registry.js"
+      ],
+      "tests": [
+        {
+          "path": "mim/tests/brain-registry-test.js",
+          "anchors": [
+            "register exposes metadata only, not implementation functions",
+            "duplicate IDs fail closed",
+            "resolve filters by capability and defaults to local-only",
+            "online adapters fail closed when consent is only caller-supplied data",
+            "unavailable adapter is not invoked"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Offline contract tests do not prove provider-side consent authority exists; online invocation remains fail-closed in this version."
+    },
+    {
+      "id": "MIM-COMPAT-ADAPTERS",
+      "name": "Legacy-compatible Thai Primary and keyboard adapters",
+      "source_paths": [
+        "mim/engine/63-adapters.js"
+      ],
+      "tests": [
+        {
+          "path": "mim/tests/brain-registry-adapters-test.js",
+          "anchors": [
+            "assert.ok(meta, 'Thai Primary adapter registered');",
+            "assert.ok(keyboardMeta, 'Keyboard suggestion adapter registered');"
+          ]
+        },
+        {
+          "path": "mim/tests/loader-order-test.js",
+          "anchors": [
+            "before('mim/engine/61-spiking.js', 'mim/engine/63-adapters.js');",
+            "before('mim/engine/63-adapters.js', 'mim/mim.js');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Covers the two registered adapters and script ordering; does not cover every future adapter implementation."
+    },
+    {
+      "id": "MIM-LEARNED-BRAIN-POLICY",
+      "name": "Deterministic related/alternate decision policy, feedback and persistence",
+      "source_paths": [
+        "mim/engine/60-brain-policy.js"
+      ],
+      "tests": [
+        {
+          "path": "mim/tests/brain-policy-test.js",
+          "anchors": [
+            "ผลตอบรับ \"ไม่ถูก\" ซ้ำ ทำให้วันหนึ่งเลือก alt ได้",
+            "ความรู้จากการเรียนยังอยู่หลังโหลดใหม่ (จำถาวร)",
+            "ผลตอบรับแบบ turn-scoped ใช้ decisionId ไม่สับสนเมื่อคำถามซ้ำ"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "The tests exercise deterministic policy state and storage stubs; they do not validate real browser storage quota or cross-device synchronization."
+    },
+    {
+      "id": "ANDROID-LLM-GENERATION-OWNERSHIP",
+      "name": "Request-scoped native LLM generation ownership and cancellation",
+      "source_paths": [
+        "android/app/src/main/java/app/nino/ActiveLlmGeneration.kt"
+      ],
+      "tests": [
+        {
+          "path": "android/app/src/test/java/app/nino/ActiveLlmGenerationTest.kt",
+          "anchors": [
+            "cancellingNonOwnerNeverStopsActiveGeneration",
+            "staleCancellationCannotStopNextGeneration",
+            "failedNativeResetDoesNotPublishAnOwnerOrBlockRetry",
+            "cancelWaitsForNativeResetAndCannotBeErasedBeforeGenerationStarts"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "JVM unit tests cover synchronization contracts; device/JNI runtime behavior requires separate Android device validation."
+    },
+    {
+      "id": "ANDROID-BRIDGE-REQUEST-OWNERSHIP",
+      "name": "Native bridge request-ID validation and owner-scoped release",
+      "source_paths": [
+        "android/app/src/main/java/app/nino/BridgeRequestRegistry.kt"
+      ],
+      "tests": [
+        {
+          "path": "android/app/src/test/java/app/nino/BridgeRequestRegistryTest.kt",
+          "anchors": [
+            "rejectsEmptyOversizedAndMalformedIds",
+            "duplicateIdCannotReplaceOriginalOwner",
+            "oldCompletionCannotReleaseNewerRequestWithSameId",
+            "concurrentDuplicateReservationHasExactlyOneWinner"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Unit tests prove registry behavior under JVM concurrency, not every WebView lifecycle or process-death path."
+    },
+    {
+      "id": "MIM-THINK-CHAT-END-TO-END",
+      "name": "MiM thinker and chat pipeline end-to-end behavior",
+      "source_paths": [
+        "mim/engine/37-thinker.js",
+        "mim/engine/50-chat.js"
+      ],
+      "tests": [
+        {
+          "path": "mim/tests/loader-order-test.js",
+          "anchors": [
+            "before('mim/engine/30-retrieval.js', 'mim/engine/37-thinker.js');",
+            "before('mim/engine/50-chat.js', 'mim/mim.js');"
+          ]
+        },
+        {
+          "path": "mim/tests/engine-tests.js",
+          "anchors": [
+            "คำสั่งสอนผ่านการคิดก่อนแล้วจึงตอบ (ลำดับบนบัส)",
+            "ขั้นตอนการคิดขึ้นต้นด้วย start และไม่มีอิโมจิ",
+            "ไม่รู้จักคำ ระบบถามตัวเองและบันทึกเป็นช่องว่างความรู้",
+            "ประกอบคำตอบจากเส้นทางความหมายเมื่อคำตอบตรงไม่มี",
+            "ทบทวนหลังสอนคำใหม่ แล้วบันทึกข้อสังเกตที่เชื่อมสองชั้น"
+          ]
+        },
+        {
+          "path": "mim/tests/brain-refs-test.js",
+          "anchors": [
+            "คำตอบจากความรู้มีรายการอ้างอิงที่ชี้ไปยังรายการจริง",
+            "คำตอบมีขั้นตอนคิดที่เอนจินบันทึกไว้ (ไม่ใช่ข้อความที่แต่งขึ้น)",
+            "คำถามที่ไม่มีความรู้ไม่ส่งต่อโมเดลภายนอก และไม่มีรายการอ้างอิงปลอม",
+            "เส้นทางทีละขั้นให้ผลเท่ากับเส้นทางซิงโครนัส และส่งขั้นออกก่อนคำตอบ",
+            "หยุดการคิดกลางคันได้:"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "The ancestor tests directly exercise the local graph-to-chat path, answer/fallback behavior, evidence references, step ordering, and live cancellation. They do not prove provider integration, browser scheduling under every lifecycle, or all production/device paths."
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "id": "GAP-MIM-THINKER-CHAT",
+      "source_paths": [
+        "mim/engine/37-thinker.js",
+        "mim/engine/50-chat.js"
+      ],
+      "required_next": "Add focused deterministic tests for each think stage, fallback/no-guess behavior, teach/forget persistence, evidence refs, and think.begin/step/end/chat.out ordering."
+    },
+    {
+      "id": "GAP-ANDROID-BRIDGE-INTEGRATION",
+      "source_paths": [
+        "android/app/src/main/java/app/nino/NativeBridge.kt",
+        "android/app/src/main/java/app/nino/NinoLlm.kt"
+      ],
+      "required_next": "Trace bridge-to-generation ownership end-to-end with tests for callback lifecycle, duplicate request IDs, cancellation races, and JNI error propagation."
+    }
+  ]
+}
