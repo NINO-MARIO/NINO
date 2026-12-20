@@ -178,6 +178,17 @@ Do not add live provider calls, background polling, automatic wake, or model-con
 - Keep all writes and privileged operations behind existing approvals.
 - Add monitoring for queue lag, provider availability, budget use, delivery receipts, and audit integrity.
 
+
+## 10. Current repository implementation status
+
+The first pure data-contract layer is now implemented in `house/learning-campus-model.js`:
+- `validateThread` — validates bounded forum thread metadata and immutable bus-message references;
+- `validateLesson` — requires at least one source provenance reference and validates lesson version/timestamps;
+- `validateCouncil` — bounds participants, roles, rounds, token/time/cost budgets, and approved context classes;
+- `validateContextPackage` / `advancePackage` — validate destination handoff packages and one-step lifecycle transitions with evidence references.
+
+Regression cases were added to `house/test.js`. These checks validate record shape and lifecycle consistency only; they do not authenticate provider receipts, invoke providers, create UI, or inject context into a live session. Run `node house/test.js` in a repository checkout to execute the suite. Exact-head CI remains a separate requirement.
+
 ## 9. Acceptance criteria
 
 The campus is not considered production-ready until:
