@@ -14,6 +14,7 @@ const coordination = require('./coordination-model.js');
 const coordinator = require('./coordinator.js');
 const campus = require('./learning-campus-model.js');
 const miniAgent = require('./mini-agent-protocol.js');
+const agentResources = require('./agent-resource-model.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -810,6 +811,77 @@ check('mini-agent protocol: appendTurn and session transitions require monotonic
   const started = miniAgent.advanceSession(validMiniSession(), 'collecting', '2026-12-20T12:01:00Z', 'event:session-opened');
   assert.strictEqual(started.ok, true);
   assert.strictEqual(miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', '').ok, false);
+});
+
+
+const validResourceAgent = over => Object.assign({
+  agent_id: 'agent-claude-001', owner_id: 'owner-main', state: 'available',
+  max_concurrent_sessions: 2, max_concurrent_tasks: 3, last_seen_at: NOW,
+  capability_tags: ['review', 'research'],
+}, over || {});
+const validResourcePool = over => Object.assign({
+  pool_id: 'pool-provider-001', owner_id: 'owner-main', kind: 'provider_request',
+  capacity: 5, observed_at: NOW, state: 'available', unit_label: 'request',
+}, over || {});
+const validResourceAssignment = over => Object.assign({
+  assignment_id: 'assignment-001', agent_id: 'agent-claude-001', owner_id: 'owner-main',
+  pool_id: 'pool-provider-001', session_id: 'session-alpha', units: 2, state: 'active',
+  fencing_token: 1, created_at: '2026-12-09T11:00:00.000Z',
+  expires_at: '2026-12-09T13:00:00.000Z', task_id: 'task-alpha',
+}, over || {});
+const validResourceSnapshot = over => Object.assign({
+  schema_version: 1, observed_at: NOW,
+  agents: [validResourceAgent()], pools: [validResourcePool()],
+  assignments: [validResourceAssignment()],
+}, over || {});
+check('agent resources: validates bounded agent, pool and assignment records', () => {
+  assert.strictEqual(agentResources.validateAgent(validResourceAgent()).ok, true);
+  assert.strictEqual(agentResources.validatePool(validResourcePool()).ok, true);
+  assert.strictEqual(agentResources.validateAssignment(validResourceAssignment()).ok, true);
+  assert.strictEqual(agentResources.validateAgent(validResourceAgent({ max_concurrent_sessions: -1 })).ok, false);
+  assert.strictEqual(agentResources.validatePool(validResourcePool({ capacity: 1.5 })).ok, false);
+  assert.strictEqual(agentResources.validateAssignment(validResourceAssignment({ fencing_token: 0 })).ok, false);
+});
+check('agent resources: detects over-capacity, duplicate IDs, owner mismatch and stale heartbeat', () => {
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot()).ok, true);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    assignments: [validResourceAssignment(), validResourceAssignment({ assignment_id: 'assignment-002', session_id: 'session-beta', task_id: 'task-beta', units: 4 })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    assignments: [validResourceAssignment(), validResourceAssignment({ assignment_id: 'assignment-001' })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    assignments: [validResourceAssignment({ owner_id: 'other-owner' })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    agents: [validResourceAgent({ last_seen_at: '2026-12-09T11:00:00.000Z' })],
+  })).ok, false);
+});
+check('agent resources: enforces per-agent session/task limits and rejects malformed snapshots safely', () => {
+  const busy = validResourceSnapshot({
+    agents: [validResourceAgent({ max_concurrent_sessions: 1, max_concurrent_tasks: 1 })],
+    assignments: [
+      validResourceAssignment(),
+      validResourceAssignment({ assignment_id: 'assignment-002', session_id: 'session-beta', task_id: 'task-beta', units: 1 }),
+    ],
+  });
+  assert.strictEqual(agentResources.validateSnapshot(busy).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot({ schema_version: 1, observed_at: NOW, agents: [null], pools: [], assignments: [] }).ok, false);
+});
+check('agent resources: planner is deterministic, advisory and never writes assignments', () => {
+  const snapshot = validResourceSnapshot({ assignments: [] });
+  const requests = [
+    { request_id: 'request-alpha', agent_id: 'agent-claude-001', owner_id: 'owner-main', session_id: 'session-alpha', kind: 'provider_request', units: 3 },
+    { request_id: 'request-beta', agent_id: 'agent-claude-001', owner_id: 'owner-main', session_id: 'session-beta', kind: 'provider_request', units: 3 },
+  ];
+  const before = JSON.stringify(snapshot);
+  const plan = agentResources.planAllocations(snapshot, requests, NOW);
+  assert.strictEqual(plan.ok, true);
+  assert.strictEqual(plan.allocations.length, 1);
+  assert.strictEqual(plan.unallocated.length, 1);
+  assert.strictEqual(plan.allocations[0].advisory, true);
+  assert.strictEqual(JSON.stringify(snapshot), before);
+  assert.strictEqual(agentResources.planAllocations(snapshot, requests, '2026-12-09T13:00:00.000Z').unallocated[0].reason, 'agent heartbeat is stale or from the future');
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
