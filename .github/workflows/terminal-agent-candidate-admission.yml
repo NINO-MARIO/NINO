@@ -1,0 +1,62 @@
+name: Terminal Agent Candidate Admission
+
+on:
+  push:
+    branches:
+      - candidate/terminal-agent-admission-pipeline-v1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terminal-agent-admission-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate-static-and-unit:
+    name: Candidate static and isolated unit checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact candidate commit without persisting credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 100
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: Check syntax without executing candidate entrypoints
+        run: |
+          set -euo pipefail
+          node --check tools/script-filter.js
+          node --check tools/admission-policy.js
+          bash -n tools/terminal-agent-workspace.sh
+
+      - name: Run bounded candidate unit tests
+        env:
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          node tools/script-filter.test.js
+          node tools/test/admission-policy.test.js
+          node tools/test/terminal-agent-workspace.test.js
+
+      - name: Report candidate evidence
+        if: always()
+        run: |
+          {
+            echo "### Terminal Agent Candidate Admission"
+            echo "- candidate SHA: `$GITHUB_SHA`"
+            echo "- workflow source: trusted default-branch workflow"
+            echo "- permissions: contents: read"
+            echo "- repository credentials persisted: no"
+            echo "- this workflow does not publish APK/OTA or promote main"
+          } >> "$GITHUB_STEP_SUMMARY"
