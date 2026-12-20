@@ -17,7 +17,7 @@ This is the first admission barrier before larger automation work. It is a read-
 3. **Purpose and reuse check:** each record states purpose, rationale, and which existing capability was checked before proposing another script.
 4. **Test proof:** every record references at least one existing regression-test file. A referenced test must exist and be named in a GitHub Actions workflow; file existence or workflow mention alone is not proof of a passing test.
 5. **Duplicate screen:** compare changed scripts with tracked scripts. Token-equivalent copies and very high-confidence near-copies (>=0.99 token-set similarity with near-equal token counts) are rejected. This conservative detector is not semantic proof.
-6. **Global declaration screen:** for changed JavaScript loaded by `index.html` or `chat.html`, reject duplicate top-level function/var/let/const/class names that collide with another loaded script. This is a conservative line-anchored declaration scan; unusual syntax and dynamically loaded scripts still need review.
+6. **Global declaration screen:** for changed JavaScript loaded by `index.html` or `chat.html`, reject duplicate top-level function/var/let/const/class names that collide with another script loaded by the same page. This is a conservative line-anchored declaration scan; unusual syntax and dynamically loaded scripts still need review.
 7. **Quarantine:** missing metadata, duplicate/stale records, unavailable base history, invalid baseline, missing tests, or duplicate detection returns nonzero. Nothing is auto-deleted or silently accepted.
 
 ## Admission record contract
