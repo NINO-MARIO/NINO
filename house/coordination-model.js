@@ -2,6 +2,8 @@
 
 // Pure validation contracts for House coordination metadata.
 // This module does not claim work, grant capabilities, or execute tools.
+const bus = require('./conversation-bus.js');
+
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const ROLES = ['coordinator', 'researcher', 'implementer', 'reviewer', 'tester', 'release-observer', 'human-owner'];
 const RUNTIMES = ['claude-code', 'nino', 'human', 'service', 'other'];
@@ -22,11 +24,7 @@ const TASK_TRANSITIONS = {
 
 function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function validId(value) { return typeof value === 'string' && ID_RE.test(value); }
-function validTime(value) {
-  return typeof value === 'string' &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
-    Number.isFinite(Date.parse(value));
-}
+function validTime(value) { return bus.isRfc3339Timestamp(value); }
 function exactKeys(value, allowed, errors) {
   Object.keys(value).forEach(key => { if (!allowed.has(key)) errors.push('unknown field ' + key); });
 }
@@ -94,12 +92,13 @@ function validateLease(value) {
   return { ok: errors.length === 0, errors };
 }
 
-function transitionTask(task, nextState) {
+function transitionTask(task, nextState, updatedAt) {
   const checked = validateTask(task);
   if (!checked.ok) return { ok: false, errors: checked.errors, value: null };
   const allowed = TASK_TRANSITIONS[task.state] || [];
   if (!allowed.includes(nextState)) return { ok: false, errors: ['task state transition is not allowed'], value: null };
-  return { ok: true, errors: [], value: Object.assign({}, task, { state: nextState }) };
+  if (!validTime(updatedAt) || Date.parse(updatedAt) < Date.parse(task.updated_at)) return { ok: false, errors: ['updated_at must be valid and monotonic'], value: null };
+  return { ok: true, errors: [], value: Object.assign({}, task, { state: nextState, updated_at: updatedAt }) };
 }
 
 module.exports = {
