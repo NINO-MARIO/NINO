@@ -71,7 +71,8 @@ function walkCodeFiles(root, dirs) {
     for (const e of entries(root, dir)) {
       const rel = dir === '.' ? e.name : dir + '/' + e.name;
       if (e.isDirectory()) {
-        if (dir !== '.' && !/^(\.git|node_modules|build|\.gradle|\.idea)$/.test(e.name)) walk(rel);
+        // Exclude generated, dependency, and VCS trees at every depth, including the root.
+        if (!/^(\.git|node_modules|build|\.gradle|\.idea)$/.test(e.name)) walk(rel);
       } else if (e.name.endsWith('.js') || e.name.endsWith('.kt')) out.push(rel);
     }
   }
