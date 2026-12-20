@@ -40,18 +40,18 @@ function tokens(src,ext){
 }
 function compare(a,b,ext){const x=tokens(a,ext),y=tokens(b,ext),sx=new Set(x),sy=new Set(y);let n=0;for(const t of sx)if(sy.has(t))n++;return {exact:x.length===y.length&&x.every((t,i)=>t===y[i]),similarity:sx.size+sy.size-n?n/(sx.size+sy.size-n):0,na:x.length,nb:y.length};}
 function topLevelNames(src){
- const re=/^(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)|^(?:var|let|const|class)\\s+([A-Za-z_$][\\w$]*)/gm;
+ const re=/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:var|let|const|class)\s+([A-Za-z_$][\w$]*)/gm;
  const names=new Set();let m;while((m=re.exec(src)))names.add(m[1]||m[2]);return names;
 }
 function findGlobalCollisions(root,changed){
  const pages=['index.html','chat.html'],loaded=new Map();
  for(const page of pages){
   const file=path.join(root,page);if(!fs.existsSync(file))continue;
-  const html=fs.readFileSync(file,'utf8'),re=/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
-  while((m=re.exec(html))){const p=m[1].replace(/^\\.\\//,'').split(/[?#]/)[0];if(!loaded.has(p))loaded.set(p,new Set());loaded.get(p).add(page);}
+  const html=fs.readFileSync(file,'utf8'),re=/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
+  while((m=re.exec(html))){const p=m[1].replace(/^\.\//,'').split(/[?#]/)[0];if(!loaded.has(p))loaded.set(p,new Set());loaded.get(p).add(page);}
  }
  const errors=[];
- for(const c of changed.filter(x=>x.status!=='D'&&/\\.js$/i.test(x.path)&&loaded.has(x.path))){
+ for(const c of changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path))){
   const file=path.join(root,c.path);if(!fs.existsSync(file))continue;
   const own=topLevelNames(fs.readFileSync(file,'utf8'));
   for(const other of loaded.keys()){
@@ -60,7 +60,7 @@ function findGlobalCollisions(root,changed){
    for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
   }
  }
- return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
 }
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
