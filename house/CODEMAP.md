@@ -18,7 +18,7 @@
 |---|---|---:|---|
 | `app.js` | จุดเริ่มแอป: ผูกปุ่ม/เหตุการณ์ UI เข้ากับโมดูลอื่น โหลดสุดท้าย | 427 | wireEvents, resetSession, init |
 | `code-brain.js` | วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด | 86 | CodeBrain |
-| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 943 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+212) |
+| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 965 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+214) |
 | `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) | 14 | HASH, st, ask, draw, done, ok, key, kd |
 | `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % | 62 | LK, DEF, R, clock, jget, jset, clamp, SLEEP, sleeping, applyLimitsToRun, setSleep, normalLimits … (+44) |
 | `nino-home.js` | หน้าต่างดู/แก้สกิลและไฟล์บ้านในแอป (ตัวแก้ Skill.md/notebook ของหอสมุด) | 39 | $, esc, el, msg, sv, dr, open, hb, hasC, put, snap, rc … (+15) |
@@ -58,7 +58,7 @@
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน | 393 | validateCode, autowrapChunk, maskForBraceMatch, findTopLevelBlock, scanTopLevelSymbols, appendChunkSmart, checkHygieneGate, parseDualMarker, parseSingleMarker, computeDiffSnippet, countOccurrences, offsetToLine … (+3) |
 | `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile | 236 | CFG_KEY, DB_NAME, DB_VER, DEFAULT_CFG, DEAD_PROXY_URL, LIVE_PROXY_URL, PROVIDER_ENDPOINTS, validateProviderEndpoint, assertProviderEndpoint, getCfg, KEY_PH, VAULT_FIELDS … (+10) |
 | `js/connector.js` | ใส่บรรทัดเวลาจริงท้ายพรอมต์ทุกโหมด (buildSystemPrompt, buildRoleplaySystemPrompt) และเครื่องมือ now เป็นสำรอง | 46 | — |
-| `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 673 | — |
+| `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 689 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
 | `js/continuation.js` | เขียนต่ออัตโนมัติแบบจัดประเภทเหตุผลที่โมเดลหยุด: ถูกตัด/สัญญาณหลุด = ต่อทันที · ขัดข้องชั่วคราว = ลองใหม่ · ตัวกรองเนื้อหา = ลองใหม่จำกัดรอบแล้วแจ้งตรงๆ ใช้ร่วมกันในโรลเพลย์และแชท | 38 | CUT, SOFT, POLICY, LIMIT, classify, wait, live, finalNotice, settle, n, r, got |
 | `js/cutout-core.js` | ตัดพื้นหลังรูป: GrabCut เขียนเองด้วย JavaScript ไม่มีเครือข่าย ใช้ได้ทั้งเวิร์กเกอร์และ Node (ทดสอบด้วย tools/test/cutout-core.test.js) | 530 | — |
@@ -99,7 +99,7 @@
 | `js/music-boost.js` | ปุ่มเร่งเสียงข้างปุ่มตัวโน้ต: แผงเร่งเสียง/ปรับระดับ/ลดเสียงรบกวน คลังเพลงที่ผู้ใช้เพิ่มเอง (เล่นผ่าน audio ของแอป ใช้ได้บนมือถือ) และจับเสียงแท็บ (getDisplayMedia, Chrome เดสก์ท็อป) ทั้งสองผ่านสายประมวลผลเดียวกัน ค่าเริ่มต้นทุกตัวเป็น 0 (เสียงเดิม) · ลงล็อกเหตุการณ์และระดับเสียงใน Logs · ไม่แตะโค้ดปุ่มเพลงเดิม | 484 | — |
 | `js/music-library.js` | คลังเพลงที่ผู้ใช้เพิ่มเองจากเครื่อง เก็บใน IndexedDB สองตาราง (meta และ files) ไม่ดึงเสียงจากเว็บ · API window.ninoMusicLib: list, add, get, remove | 99 | — |
 | `js/music.js` | ปุ่มเพลงข้างปุ่ม Build เล่นลิงก์ YouTube ผ่านเครื่องเล่นฝังตัว: เสียงอย่างเดียว (ซ่อน) หรือดูวิดีโอ 16:9 ใต้ปุ่มได้ พร้อมแผงควบคุม แถบเลื่อนเวลา พับแผง ชื่อเพลงจริง รายการเพลง วนซ้ำ ระดับเสียง ตรวจสถานะเสียงจริงจาก YouTube และโน้ตลอย | 610 | — |
-| `js/native-bridge.js` | สะพานเว็บ↔เนทีฟ Android (ตู้นิรภัยคีย์ ฯลฯ) | 17 | pend, send, rpc, call, pump, readAll, R, id, E |
+| `js/native-bridge.js` | สะพานเว็บ↔เนทีฟ Android (ตู้นิรภัยคีย์ ฯลฯ) | 20 | pend, epoch, send, rpc, call, pump, readAll, R, id, E |
 | `js/native-catalog.js` | แคตตาล็อกโมเดลในเครื่อง 24 รายการ (ข้อมูล) จาก native-models.json ของแพ็กเดิม ใช้ยืนยันไฟล์ด้วย sha256 | 453 | — |
 | `js/nds.js` | ทางเข้าห้องสมุด NDS: ปุ่มในแถบเครื่องมือ + overlay เปิด games/nds/index.html ผูกการย้อนกลับกับ ninoOutlaw.back | 86 | SRC, CSS, SVG, root, css, ensure, open, close, back, dock, run |
 | `js/nino-sys.js` | ปุ่ม Build + ขั้นเวอร์ชัน + เครื่องมือ AI สำหรับแอปจริง | 341 | — |
@@ -136,36 +136,38 @@
 |---|---|---:|---|
 | `mim/charlm-infer.js` | โมเดลตัวอักษรใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามของมิ้มเท่านั้น ไม่ใช้ตอบคำถาม กรองอิโมจิและสัญลักษณ์ (ทดสอบด้วย mim/tests/charlm-infer-test.js) | 132 | — |
 | `mim/clustlm-infer.js` | โมเดลระดับกลุ่มอักขระใน JS ทายกลุ่มถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น | 163 | — |
-| `mim/mim.js` | มิ้ม: ป็อปอัพ Local AI ที่ทำงานในเครื่อง (ตอบจากความรู้ที่สอนไว้ ไม่มีโมเดลภาษา ไม่เรียกเครือข่าย) ดูคู่มือ mim/MANUAL_TH.md | 960 | — |
+| `mim/mim.js` | มิ้ม: ระบบความรู้ส่วนตัวที่ผู้ใช้สอนเอง ทำงานออฟไลน์ ไม่ใช่โมเดลภาษาและไม่เรียกเครือข่าย ดูคู่มือ mim/MANUAL_TH.md | 963 | — |
 | `mim/mixlm-infer.js` | ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python | 84 | — |
-| `mim/nadia.js` | มิ้ม: ป็อปอัพ Local AI ที่ทำงานในเครื่อง (ตอบจากความรู้ที่สอนไว้ ไม่มีโมเดลภาษา ไม่เรียกเครือข่าย) ดูคู่มือ mim/MANUAL_TH.md | 158 | — |
+| `mim/nadia.js` | มิ้ม: ระบบความรู้ส่วนตัวที่ผู้ใช้สอนเอง ทำงานออฟไลน์ ไม่ใช่โมเดลภาษาและไม่เรียกเครือข่าย ดูคู่มือ mim/MANUAL_TH.md | 158 | — |
 | `mim/ngramlm-infer.js` | โมเดลนับจำนวนใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น | 115 | — |
 | `mim/transformer-infer.js` | Transformer ตัวอักษรใน JS (causal attention, layernorm, gelu) ออฟไลน์ ใช้เติมคำต่อเท่านั้น ไม่ใช้ตอบคำถาม ตรงกับ Python ทดสอบด้วย mim/tests/transformer-mix-test.js | 255 | — |
 
-## Kotlin (Android) — 17 ไฟล์
+## Kotlin (Android) — 19 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
+| `android/app/src/main/java/app/nino/ActiveLlmGeneration.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 55 | ActiveLlmGeneration, begin, cancel, finish, isActive |
 | `android/app/src/main/java/app/nino/ApkUpdater.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 96 | ApkUpdater, register, unregister, install |
 | `android/app/src/main/java/app/nino/AppInfo.kt` | หน้าโฮม NINO (H2c): ข้อมูลเครื่องและรายการแอปที่เปิดได้ (ใช้ร่วมกับหน้าตั้งค่าและร้านแอป) ไม่มีสิทธิ์พิเศษ | 71 | AppInfo, ownPackage, deviceJson, launchableJson, launch |
 | `android/app/src/main/java/app/nino/AppTrust.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 46 | AppTrust, certDer, archiveCertDer, isDebuggable, installedVersionCode |
+| `android/app/src/main/java/app/nino/BridgeRequestRegistry.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 34 | BridgeRequestRegistry, reserve, release, isActive |
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
-| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity หน้าแรกของเครื่อง โหลด assets/home และให้สะพานเปิดแอป/เทอร์มินัลกับ LLM ออฟไลน์ผ่าน NinoLlm แบบอะซิงโครนัส | 531 | HomeActivity, safeLlmRequestId, homeLlmEvent, startHomeLlmJob, cancelHomeLlmJobs, openMainActivity, elapsed, diag, scheduleRender, renderDiag, hideSystemBars, onWindowFocusChanged … (+3) |
+| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity หน้าแรกของเครื่อง โหลด assets/home และให้สะพานเปิดแอป/เทอร์มินัลกับ LLM ออฟไลน์ผ่าน NinoLlm แบบอะซิงโครนัส | 535 | HomeActivity, safeLlmRequestId, homeLlmEvent, startHomeLlmJob, cancelHomeLlmJobs, openMainActivity, elapsed, diag, scheduleRender, renderDiag, hideSystemBars, onWindowFocusChanged … (+3) |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/LocalAudio.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 185 | LocalAudio, readIndex, writeIndex, newId, add, list, lookup, withController, play, control, snapshot, state |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 573 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setKeepAlive, pickAudio, askNotifications, setImmersive … (+15) |
-| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 784 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+16) |
+| `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 799 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+16) |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 101 | NinoApp, onCreate, installCrashHandler, versionName, metrics |
-| `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 340 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
+| `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 352 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
 | `android/app/src/main/java/app/nino/PlaybackService.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 42 | PlaybackService, onCreate, onGetSession, onDestroy |
 | `android/app/src/main/java/app/nino/SettingsActivity.kt` | หน้าโฮม NINO (H2c): Activity หน้าตั้งค่า ให้ข้อมูลเครื่องผ่านสะพาน NinoSettings และปิดหน้าด้วย close() | 105 | SettingsActivity, onCreate, onActivityResult, onDestroy |
 | `android/app/src/main/java/app/nino/Snap.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 118 | Snap, take, drawFallback, save, prune, list, delete |
 | `android/app/src/main/java/app/nino/StoreActivity.kt` | หน้าโฮม NINO (H2d): Activity ร้านแอป แสดงแอปที่เปิดได้ เลือกไฟล์ .apk คัดลอกเข้าแคชแล้วให้ระบบติดตั้งพร้อมยืนยัน | 160 | StoreActivity, onCreate, onActivityResult, importAndInstall, status, onDestroy |
-| `android/app/src/main/java/app/nino/Vault.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 75 | Vault, key, set, get, has, delete |
+| `android/app/src/main/java/app/nino/Vault.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 80 | Vault, key, set, get, has, delete |
 | `android/app/src/main/java/com/avendrasolviera/adtraphone/NativeLlama.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 64 | NativeLlama, interface |
 
 ## ops ของสะพาน native (NativeBridge.kt) — 54 op
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 132 ไฟล์ · 31261 บรรทัด
+รวม 134 ไฟล์ · 31430 บรรทัด

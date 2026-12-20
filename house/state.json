@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T08:47:58.068Z",
+  "generatedAt": "2026-12-20T09:07:13.251Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,52 +10,52 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/pr200-sync ยังไม่มีบนรีโมต",
+      "title": "สาขา fix/pr205-selfstudy ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/pr200-sync",
+    "branch": "fix/pr205-selfstudy",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "79f3a37",
-      "fullSha": "79f3a373100bd7af2c35edfb30c67ff8936df8dd",
-      "date": "2026-12-20T08:47:55+00:00",
-      "subject": "Merge remote-tracking branch 'origin/main' into fix/pr200-sync"
+      "sha": "62d87e9",
+      "fullSha": "62d87e93146d2a8bf08671fb4a1191e1586e962e",
+      "date": "2026-12-20T09:07:08+00:00",
+      "subject": "fix(mim): keep unknown-span boundaries fine so Thai preposed vowels do not block recall"
     },
     "recent": [
       {
-        "sha": "79f3a37",
-        "date": "2026-12-20T08:47:55+00:00",
-        "subject": "Merge remote-tracking branch 'origin/main' into fix/pr200-sync"
+        "sha": "62d87e9",
+        "date": "2026-12-20T09:07:08+00:00",
+        "subject": "fix(mim): keep unknown-span boundaries fine so Thai preposed vowels do not block recall"
       },
       {
-        "sha": "5eba28f",
-        "date": "2026-12-20T08:44:27+00:00",
-        "subject": "house: improve CI and PR activity visibility (#202)"
+        "sha": "a7803a4",
+        "date": "2026-12-20T14:46:36+07:00",
+        "subject": "docs(house): reconcile ChatGPT continuity checkpoint"
       },
       {
-        "sha": "4783306",
-        "date": "2026-12-20T08:41:11+00:00",
-        "subject": "feat(skills): index shows every book automatically when it outgrows the cap (#215)"
+        "sha": "ff1ef85",
+        "date": "2026-12-20T14:24:19+07:00",
+        "subject": "feat(house): require consumer receipts for context injection"
       },
       {
-        "sha": "03389f4",
-        "date": "2026-12-20T02:54:49+00:00",
-        "subject": "chore(house): regenerate state after squash merge of #182 (#208)"
+        "sha": "fe6b88c",
+        "date": "2026-12-20T12:45:19+07:00",
+        "subject": "fix(github): restore regex helper boundary and generated indexes"
       },
       {
-        "sha": "a2092db",
-        "date": "2026-12-20T02:52:47+00:00",
-        "subject": "tools: แผนที่เลนและตัวตรวจการชน PR (#182)"
+        "sha": "723113d",
+        "date": "2026-12-20T12:42:53+07:00",
+        "subject": "test(github): cover backreference and repeated quantifier rejection"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 210,
-      "mergedPrs": 176
+      "pullRefs": 211,
+      "mergedPrs": 175
     }
   },
   "gh": {
@@ -65,6 +65,14 @@
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 217,
+        "title": "docs: define Claude.ai-first NINO Team Remote MCP gateway",
+        "createdAt": "2026-12-20T09:01:16Z",
+        "updatedAt": "2026-12-20T09:01:40Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/217",
+        "draft": true
+      },
       {
         "number": 216,
         "title": "docs: correct current Multi-Brain runtime reachability audit",
@@ -104,14 +112,6 @@
         "updatedAt": "2026-12-20T07:47:04Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/205",
         "draft": false
-      },
-      {
-        "number": 200,
-        "title": "Add GitHub Commander skill for evidence-based PR coordination",
-        "createdAt": "2026-12-20T01:12:47Z",
-        "updatedAt": "2026-12-20T01:19:04Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/200",
-        "draft": true
       },
       {
         "number": 196,
@@ -156,22 +156,22 @@
     ],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "5eba28f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603453784",
-        "createdAt": "2026-12-20T08:44:30Z"
-      },
-      {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "5eba28f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603453818",
-        "createdAt": "2026-12-20T08:44:30Z"
+        "headSha": "0773578",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50604145172",
+        "createdAt": "2026-12-20T08:51:55Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "0773578",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50604145102",
+        "createdAt": "2026-12-20T08:51:55Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -189,9 +189,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 309320,
+    "tokens": 364560,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T08:47:57.533Z",
+    "at": "2026-12-20T09:07:12.721Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

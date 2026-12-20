@@ -8,6 +8,13 @@ const os = require('os');
 const path = require('path');
 const rules = require('./rules.js');
 const build = require('./build.js');
+const bus = require('./conversation-bus.js');
+const deliveryStore = require('./delivery-store.js');
+const coordination = require('./coordination-model.js');
+const coordinator = require('./coordinator.js');
+const campus = require('./learning-campus-model.js');
+const miniAgent = require('./mini-agent-protocol.js');
+const agentResources = require('./agent-resource-model.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -77,6 +84,22 @@ check('pr-stale: PR ใหม่ไม่เตือน', () => {
   const a = rules.evaluate(facts({ gh: ghOk([], [{ number: 8, title: 'ใหม่', createdAt: daysAgo(1), url: 'x' }]) }));
   assert.deepStrictEqual(ids(a), []);
 });
+check('pr-stale: PR เก่าที่เพิ่งอัปเดตไม่ถูกนับว่าค้าง', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([], [{
+    number: 9, title: 'กำลังทำ', createdAt: daysAgo(12), updatedAt: daysAgo(1), url: 'x'
+  }]) }));
+  assert.deepStrictEqual(ids(a), []);
+});
+check('pr-stale: ใช้ updatedAt เมื่อมี และ fallback createdAt เมื่อไม่มี', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([], [
+    { number: 10, title: 'ไม่มีความคืบหน้า', createdAt: daysAgo(12), updatedAt: daysAgo(5), url: 'x' },
+    { number: 11, title: 'ข้อมูลเก่า', createdAt: daysAgo(5), url: 'y' },
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['pr-stale', 'pr-stale']);
+  assert.ok(a[0].title.indexOf('#10') >= 0);
+  assert.ok(a[1].title.indexOf('#11') >= 0);
+});
+
 check('pr-stale: PR เก่าที่เพิ่งอัปเดตไม่ถูกนับว่าค้าง', () => {
   const a = rules.evaluate(facts({ gh: ghOk([], [{
     number: 9, title: 'กำลังทำ', createdAt: daysAgo(12), updatedAt: daysAgo(1), url: 'x'
@@ -304,6 +327,652 @@ check('collectGithub ปิด gh (offline): ใช้ตัวเชื่อ�
   assert.strictEqual(g.ok, true);
   assert.ok(g.takenAt, 'ต้องมีเวลาที่ป้อนข้อมูล');
   assert.ok(Array.isArray(g.openPulls));
+});
+
+
+ // ---------- shared conversation bus envelope ----------
+const validEnvelope = over => Object.assign({
+  schema_version: 1, message_id: 'msg-20261220-001', sequence: 1,
+  created_at: '2026-12-20T01:00:00.000Z', sender: 'assistant',
+  lane: 'shared', kind: 'info', content: 'ตรวจสอบสถานะแล้ว',
+  evidence: ['https://github.com/NINO-MARIO/NINO/issues/204'],
+  requires_ack: false,
+}, over || {});
+
+const validCursor = over => Object.assign({
+  schema_version: 1, consumer_id: 'claude-session-a', last_sequence: 0,
+  updated_at: '2026-12-20T01:00:00.000Z',
+}, over || {});
+const validCheckpoint = over => Object.assign({
+  schema_version: 1, session_id: 'claude-session-a', consumer_id: 'claude-session-a',
+  repository: 'NINO-MARIO/NINO', branch: 'main',
+  head_sha: 'a'.repeat(40), cursor_sequence: 0,
+  updated_at: '2026-12-20T01:00:00.000Z', summary: 'Resume from verified checkpoint.',
+}, over || {});
+check('conversation bus: ซองข้อความที่ถูกต้องผ่านการตรวจ', () => {
+  assert.deepStrictEqual(bus.validateEnvelope(validEnvelope()), { ok: true, errors: [] });
+});
+check('conversation bus: ปฏิเสธ timestamp ที่ไม่ใช่ RFC3339', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: 'not-a-timestamp' })).ok, false);
+});
+check('conversation bus: ยอมรับวันอธิกสุรทินและ timezone offset ที่ถูกต้อง', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: '2024-02-29T23:59:59+07:00' })).ok, true);
+});
+check('conversation bus: ปฏิเสธวันที่ไม่มีจริงและ timezone เกินช่วง', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: '2025-02-29T12:00:00Z' })).ok, false);
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: '2026-12-20T12:00:00+25:00' })).ok, false);
+});
+check('conversation bus: ปฏิเสธฟิลด์ที่หายไปและชนิดข้อมูลผิด', () => {
+  const v = validEnvelope({ sequence: 0, requires_ack: 'false' });
+  const r = bus.validateEnvelope(v);
+  assert.strictEqual(r.ok, false);
+  assert.ok(r.errors.some(x => x.indexOf('sequence') >= 0));
+  assert.ok(r.errors.some(x => x.indexOf('requires_ack') >= 0));
+});
+check('conversation bus: ปฏิเสธ JSON เสียและฟิลด์ที่ไม่รู้จัก', () => {
+  assert.strictEqual(bus.parseEnvelope('{broken').ok, false);
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ admin_override: true })).ok, false);
+});
+check('conversation bus: จำกัดขนาดเนื้อหาและจำนวนหลักฐาน', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ content: 'x'.repeat(bus.MAX_CONTENT_CHARS + 1) })).ok, false);
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ evidence: Array(bus.MAX_EVIDENCE_ITEMS + 1).fill('x') })).ok, false);
+});
+check('conversation bus: parse คืนเฉพาะซองที่ผ่านการตรวจ', () => {
+  const parsed = bus.parseEnvelope(JSON.stringify(validEnvelope()));
+  assert.strictEqual(parsed.ok, true);
+  assert.strictEqual(parsed.value.message_id, 'msg-20261220-001');
+});
+check('conversation bus: deduplicate ด้วย message_id และข้ามซองผิดรูป', () => {
+  const a = validEnvelope(), duplicate = validEnvelope({ content: 'ข้อความซ้ำ' });
+  const invalid = validEnvelope({ sequence: -1 });
+  const out = bus.deduplicate([a, duplicate, invalid]);
+  assert.strictEqual(out.length, 1);
+  assert.strictEqual(out[0], a);
+});
+
+check('conversation bus: ตรวจ cursor และ checkpoint ที่ถูกต้อง', () => {
+  assert.strictEqual(bus.validateCursor(validCursor()).ok, true);
+  assert.strictEqual(bus.validateCheckpoint(validCheckpoint()).ok, true);
+});
+check('conversation bus: ปฏิเสธ cursor ย้อนลำดับและ checkpoint ที่ไม่มี full SHA', () => {
+  assert.strictEqual(bus.validateCursor(validCursor({ last_sequence: -1 })).ok, false);
+  assert.strictEqual(bus.validateCheckpoint(validCheckpoint({ head_sha: 'abc' })).ok, false);
+});
+check('conversation bus: cursor เดินหน้าได้แต่ห้ามย้อนกลับ', () => {
+  const advanced = bus.advanceCursor(validCursor(), 3, '2026-12-20T02:00:00Z');
+  assert.strictEqual(advanced.ok, true);
+  assert.strictEqual(advanced.value.last_sequence, 3);
+  assert.strictEqual(bus.advanceCursor(advanced.value, 2, '2026-12-20T02:01:00Z').ok, false);
+  assert.strictEqual(bus.advanceCursor(advanced.value, 4, '2026-12-20T01:59:00Z').ok, false);
+});
+check('conversation bus: แต่ละ consumer อ่านหลัง cursor ของตัวเองได้อิสระ', () => {
+  const events = [
+    validEnvelope({ message_id: 'msg-00000001', sequence: 1 }),
+    validEnvelope({ message_id: 'msg-00000002', sequence: 2 }),
+    validEnvelope({ message_id: 'msg-00000003', sequence: 3 }),
+  ];
+  const a = bus.readAfterCursor(events, validCursor({ consumer_id: 'claude-session-a', last_sequence: 1 }));
+  const b = bus.readAfterCursor(events, validCursor({ consumer_id: 'claude-session-b', last_sequence: 0 }));
+  assert.deepStrictEqual(a.events.map(x => x.sequence), [2, 3]);
+  assert.deepStrictEqual(b.events.map(x => x.sequence), [1, 2, 3]);
+});
+
+const validDelivery = over => Object.assign({
+  schema_version: 1, message_id: 'msg-20261220-001',
+  consumer_id: 'claude-session-a', status: 'posted',
+  updated_at: '2026-12-20T01:00:00Z', evidence: 'transport accepted message',
+}, over || {});
+check('conversation bus: delivery ledger ยอมรับสถานะเริ่มต้นพร้อมหลักฐาน', () => {
+  assert.strictEqual(bus.validateDelivery(validDelivery()).ok, true);
+});
+check('conversation bus: delivery ต้องเดินตาม lifecycle ทีละสถานะ', () => {
+  const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'consumer fetched message');
+  assert.strictEqual(fetched.ok, true);
+  assert.strictEqual(fetched.value.status, 'fetched');
+  assert.strictEqual(bus.advanceDelivery(fetched.value, 'acknowledged', '2026-12-20T01:02:00Z', 'ack').ok, false);
+});
+check('conversation bus: injected ต้องมีหลักฐานและ replay ซ้ำแบบเดิมต้อง idempotent', () => {
+  const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'fetch-id:abc');
+  const injected = bus.advanceDelivery(fetched.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc');
+  assert.strictEqual(injected.ok, true);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc').duplicate, true);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:03:00Z', 'different-evidence').ok, false);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:01:30Z', 'ack').ok, false);
+});
+check('conversation bus: ปฏิเสธการข้ามสถานะและหลักฐานว่าง', () => {
+  assert.strictEqual(bus.advanceDelivery(validDelivery(), 'injected', '2026-12-20T01:01:00Z', 'hook').ok, false);
+  assert.strictEqual(bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', '').ok, false);
+});
+
+
+const ledgerPath = path.join(tmp, 'delivery-ledger.jsonl');
+const postedRecord = {
+  schema_version: 1, message_id: 'msg-ledger-0001', consumer_id: 'claude-session-a',
+  status: 'posted', updated_at: '2026-12-20T03:00:00Z', evidence: 'github-issue-comment:123',
+};
+check('delivery store: append posted แล้วอ่านคืนจาก hash chain ได้', () => {
+  const result = deliveryStore.appendTransition(ledgerPath, postedRecord);
+  assert.strictEqual(result.duplicate, false);
+  const restored = deliveryStore.readLedger(ledgerPath);
+  assert.strictEqual(restored.entries.length, 1);
+  assert.strictEqual(restored.latest['msg-ledger-0001\nclaude-session-a'].status, 'posted');
+});
+check('delivery store: transition ต่อเนื่องและ replay ซ้ำไม่เพิ่มแถว', () => {
+  const fetched = Object.assign({}, postedRecord, {
+    status: 'fetched', updated_at: '2026-12-20T03:01:00Z', evidence: 'consumer-fetch:session-a',
+  });
+  assert.strictEqual(deliveryStore.appendTransition(ledgerPath, fetched).duplicate, false);
+  assert.strictEqual(deliveryStore.appendTransition(ledgerPath, fetched).duplicate, true);
+  assert.strictEqual(deliveryStore.readLedger(ledgerPath).entries.length, 2);
+});
+check('delivery store: ปฏิเสธข้ามสถานะและล็อกที่ถูกถืออยู่', () => {
+  const skipped = Object.assign({}, postedRecord, {
+    status: 'completed', updated_at: '2026-12-20T03:02:00Z', evidence: 'result:done',
+  });
+  assert.throws(() => deliveryStore.appendTransition(ledgerPath, skipped), /delivery state transition/);
+  fs.writeFileSync(ledgerPath + '.lock', 'busy');
+  assert.throws(() => deliveryStore.appendTransition(ledgerPath, Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-0002',
+  })), /locked by another writer/);
+  fs.unlinkSync(ledgerPath + '.lock');
+});
+check('delivery store: hash mismatch และ partial tail ต้อง fail closed', () => {
+  const tampered = path.join(tmp, 'tampered.jsonl');
+  const raw = fs.readFileSync(ledgerPath, 'utf8');
+  const changed = raw.replace('github-issue-comment:123', 'github-issue-comment:999');
+  fs.writeFileSync(tampered, changed);
+  assert.throws(() => deliveryStore.readLedger(tampered), /hash mismatch/);
+  const partial = path.join(tmp, 'partial.jsonl');
+  fs.writeFileSync(partial, raw + '{"broken":');
+  assert.throws(() => deliveryStore.readLedger(partial), /incomplete final line/);
+});
+
+
+check('delivery store: duplicate lookup remains scoped when consumers are interleaved', () => {
+  const other = Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-0002', consumer_id: 'claude-session-b',
+    updated_at: '2026-12-20T03:02:00Z', evidence: 'github-issue-comment:456',
+  });
+  deliveryStore.appendTransition(ledgerPath, other);
+  const replay = deliveryStore.appendTransition(ledgerPath, Object.assign({}, postedRecord, {
+    status: 'fetched', updated_at: '2026-12-20T03:01:00Z', evidence: 'consumer-fetch:session-a',
+  }));
+  assert.strictEqual(replay.duplicate, true);
+  assert.strictEqual(replay.entry.delivery.consumer_id, 'claude-session-a');
+  assert.strictEqual(replay.entry.delivery.status, 'fetched');
+});
+check('delivery store: ปฏิเสธ symlink ledger path', () => {
+  const target = path.join(tmp, 'symlink-target.jsonl');
+  const link = path.join(tmp, 'symlink-ledger.jsonl');
+  fs.writeFileSync(target, '');
+  fs.symlinkSync(target, link);
+  assert.throws(() => deliveryStore.readLedger(link), /non-symlink/);
+  assert.throws(() => deliveryStore.appendTransition(link, Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-symlink',
+  })), /non-symlink/);
+});
+
+
+check('delivery store: recovery rejects unknown ledger envelope fields', () => {
+  const unknown = path.join(tmp, 'unknown-envelope.jsonl');
+  fs.writeFileSync(unknown, JSON.stringify({
+    schema_version: 1, ledger_sequence: 1, previous_hash: '0'.repeat(64),
+    delivery: postedRecord, hash: '0'.repeat(64), admin_override: true,
+  }) + '\n');
+  assert.throws(() => deliveryStore.readLedger(unknown), /chain or record validation/);
+});
+check('delivery store: consumer histories remain independent in the ledger', () => {
+  const otherPosted = Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-independent', consumer_id: 'claude-session-b',
+    updated_at: '2026-12-20T03:03:00Z', evidence: 'github-issue-comment:789',
+  });
+  deliveryStore.appendTransition(ledgerPath, otherPosted);
+  const otherFetched = Object.assign({}, otherPosted, {
+    status: 'fetched', updated_at: '2026-12-20T03:04:00Z', evidence: 'consumer-fetch:session-b',
+  });
+  deliveryStore.appendTransition(ledgerPath, otherFetched);
+  const restored = deliveryStore.readLedger(ledgerPath);
+  assert.strictEqual(restored.latest['msg-ledger-independent\nclaude-session-b'].status, 'fetched');
+  assert.strictEqual(restored.latest['msg-ledger-0001\nclaude-session-a'].status, 'fetched');
+});
+
+
+const validAgent = over => Object.assign({
+  schema_version: 1, agent_id: 'claude-reviewer-a', role: 'reviewer',
+  runtime: 'claude-code', owner_id: 'project-owner', state: 'available',
+  protocol_versions: ['house-bus-v1'], capabilities: ['repo.read', 'review'],
+  updated_at: '2026-12-20T04:00:00Z',
+}, over || {});
+const validTask = over => Object.assign({
+  schema_version: 1, task_id: 'task-house-001', requester_id: 'project-owner',
+  owner_id: null, objective: 'Review the coordination contracts',
+  acceptance_criteria: ['All schemas reject unknown fields', 'No execution is triggered'],
+  priority: 'normal', state: 'proposed', depends_on: [],
+  repository: 'NINO-MARIO/NINO', branch: 'feat/house-conversation-bus-protocol-2026-12-20',
+  path_scope: ['house/'], requested_capabilities: ['repo.read'],
+  created_at: '2026-12-20T04:00:00Z', updated_at: '2026-12-20T04:00:00Z',
+}, over || {});
+check('coordination model: validates bounded agent registry records', () => {
+  assert.strictEqual(coordination.validateAgent(validAgent()).ok, true);
+  assert.strictEqual(coordination.validateAgent(validAgent({ state: 'admin' })).ok, false);
+  assert.strictEqual(coordination.validateAgent(validAgent({ capabilities: Array(33).fill('x') })).ok, false);
+  assert.strictEqual(coordination.validateAgent(validAgent({ privilege_escalation: true })).ok, false);
+});
+check('coordination model: validates task contracts and dependency safety', () => {
+  assert.strictEqual(coordination.validateTask(validTask()).ok, true);
+  assert.strictEqual(coordination.validateTask(validTask({ depends_on: ['task-house-001'] })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ repository: '../NINO' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ repository: 'NINO-MARIO/..' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ repository: './NINO' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ branch: 'main..evil' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ path_scope: ['../../secrets'] })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ unexpected: true })).ok, false);
+});
+check('coordination model: validates lease expiry and fencing tokens', () => {
+  const lease = {
+    schema_version: 1, task_id: 'task-house-001', owner_session_id: 'claude-session-a',
+    fencing_token: 7, heartbeat_at: '2026-12-20T04:00:00Z', expires_at: '2026-12-20T04:05:00Z',
+  };
+  assert.strictEqual(coordination.validateLease(lease).ok, true);
+  assert.strictEqual(coordination.validateLease(Object.assign({}, lease, { expires_at: lease.heartbeat_at })).ok, false);
+  assert.strictEqual(coordination.validateLease(Object.assign({}, lease, { fencing_token: 0 })).ok, false);
+});
+check('coordination model: task transitions require allowed state and monotonic time', () => {
+  const ready = coordination.transitionTask(validTask(), 'ready', '2026-12-20T04:01:00Z');
+  assert.strictEqual(ready.ok, true);
+  assert.strictEqual(ready.value.updated_at, '2026-12-20T04:01:00Z');
+  assert.strictEqual(coordination.transitionTask(validTask(), 'completed', '2026-12-20T04:01:00Z').ok, false);
+  assert.strictEqual(coordination.transitionTask(validTask(), 'ready', '2026-12-20T03:59:00Z').ok, false);
+});
+
+
+check('read-only coordinator: aggregates valid agents and tasks without execution', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [validAgent({ updated_at: '2026-12-20T04:01:00Z' })],
+    tasks: [validTask()],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.read_only, true);
+  assert.strictEqual(snapshot.value.agent_count, 1);
+  assert.strictEqual(snapshot.value.agents.available, 1);
+  assert.strictEqual(snapshot.value.tasks.proposed, 1);
+  assert.strictEqual(snapshot.value.health, 'observed');
+});
+check('read-only coordinator: flags stale agents and unresolved task dependencies', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T05:00:00Z',
+    agents: [validAgent({ updated_at: '2026-12-20T04:00:00Z' })],
+    tasks: [validTask({ depends_on: ['task-not-present'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.agents.stale, 1);
+  assert.strictEqual(snapshot.value.unresolved_dependency_count, 1);
+  assert.strictEqual(snapshot.value.health, 'degraded');
+});
+check('read-only coordinator: distinguishes missing dependencies from unfinished dependencies', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [validTask({ task_id: 'task-prerequisite', state: 'running' }),
+      validTask({ task_id: 'task-dependent', depends_on: ['task-prerequisite'] }),
+      validTask({ task_id: 'task-ready', state: 'completed' }),
+      validTask({ task_id: 'task-after-ready', depends_on: ['task-ready'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.unresolved_dependency_count, 0);
+  assert.strictEqual(snapshot.value.waiting_dependency_count, 1);
+  assert.strictEqual(snapshot.value.waiting_dependencies[0].dependency_state, 'running');
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-dependent').eligible, false);
+  assert.strictEqual(snapshot.value.health, 'observed');
+});
+check('read-only coordinator: blocked and failed tasks degrade health', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [validTask({ task_id: 'task-blocked', state: 'blocked' }), validTask({ task_id: 'task-failed', state: 'failed' })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.tasks.blocked, 1);
+  assert.strictEqual(snapshot.value.tasks.failed, 1);
+  assert.strictEqual(snapshot.value.health, 'degraded');
+});
+check('read-only coordinator: readiness requires completed dependencies and a fresh capable owner', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [validAgent({ agent_id: 'agent-ready', capabilities: ['repo.read', 'review'], updated_at: '2026-12-20T04:01:00Z' })],
+    tasks: [validTask({ task_id: 'task-prerequisite', state: 'completed' }),
+      validTask({ task_id: 'task-eligible', state: 'ready', owner_id: 'agent-ready', depends_on: ['task-prerequisite'] }),
+      validTask({ task_id: 'task-no-owner', state: 'ready' }),
+      validTask({ task_id: 'task-missing-cap', state: 'ready', owner_id: 'agent-ready', requested_capabilities: ['repo.write'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-eligible').eligible, true);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-no-owner').reasons.includes('agent-unassigned'), true);
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-missing-cap').reasons.includes('capability-missing:repo.write'), true);
+});
+check('read-only coordinator: detects overlapping active file scopes but ignores disjoint paths and branches', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [validTask({ task_id: 'task-a', state: 'running', path_scope: ['house/'] }),
+      validTask({ task_id: 'task-b', state: 'review', path_scope: ['house/coordinator.js'] }),
+      validTask({ task_id: 'task-c', state: 'running', path_scope: ['docs/'] }),
+      validTask({ task_id: 'task-d', state: 'running', branch: 'other-branch', path_scope: ['house/'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.conflict_count, 1);
+  assert.deepStrictEqual(snapshot.value.conflicts[0].task_ids, ['task-a', 'task-b']);
+  assert.strictEqual(snapshot.value.conflicts[0].conflict_type, 'active');
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-a').eligible, false);
+});
+check('read-only coordinator: groups ready tasks into non-overlapping parallel batches', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [
+      validAgent({ agent_id: 'agent-a', updated_at: '2026-12-20T04:01:00Z' }),
+      validAgent({ agent_id: 'agent-b', updated_at: '2026-12-20T04:01:00Z' }),
+      validAgent({ agent_id: 'agent-c', updated_at: '2026-12-20T04:01:00Z' }),
+    ],
+    tasks: [
+      validTask({ task_id: 'task-a', state: 'ready', owner_id: 'agent-a', path_scope: ['house/'] }),
+      validTask({ task_id: 'task-b', state: 'ready', owner_id: 'agent-b', path_scope: ['house/coordinator.js'] }),
+      validTask({ task_id: 'task-c', state: 'ready', owner_id: 'agent-c', path_scope: ['docs/'] }),
+    ],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.conflict_count, 1);
+  assert.strictEqual(snapshot.value.conflicts[0].conflict_type, 'planned');
+  assert.strictEqual(snapshot.value.readiness.every(item => item.eligible), true);
+  assert.strictEqual(snapshot.value.parallel_groups.length, 2);
+  assert.deepStrictEqual(snapshot.value.parallel_groups[0], ['task-a', 'task-c']);
+  assert.deepStrictEqual(snapshot.value.parallel_groups[1], ['task-b']);
+});
+check('read-only coordinator: ready work overlapping active work is not eligible', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [validAgent({ agent_id: 'agent-ready', updated_at: '2026-12-20T04:01:00Z' })],
+    tasks: [
+      validTask({ task_id: 'task-active', state: 'running', path_scope: ['house/'] }),
+      validTask({ task_id: 'task-ready', state: 'ready', owner_id: 'agent-ready', path_scope: ['house/coordinator.js'] }),
+    ],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.conflict_count, 1);
+  assert.strictEqual(snapshot.value.conflicts[0].conflict_type, 'active');
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-ready').eligible, false);
+  assert.strictEqual(snapshot.value.parallel_groups.length, 0);
+});
+check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot fields', () => {
+  const duplicate = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [], tasks: [validTask(), validTask()],
+  });
+  assert.strictEqual(duplicate.ok, false);
+  const a = validTask({ task_id: 'task-a', depends_on: ['task-b'] });
+  const b = validTask({ task_id: 'task-b', depends_on: ['task-a'] });
+  const cycle = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [], tasks: [a, b],
+  });
+  assert.strictEqual(cycle.ok, true);
+  assert.strictEqual(cycle.value.dependency_cycle, true);
+  assert.strictEqual(cycle.value.health, 'degraded');
+  assert.strictEqual(coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [], tasks: [], run_now: true,
+  }).ok, false);
+});
+
+
+const validThread = over => Object.assign({
+  schema_version: 1, thread_id: 'thread-campus-001', title: 'Shared architecture review',
+  topic: 'architecture', created_by: 'owner-main', created_at: NOW, status: 'open',
+  participants: ['owner-main', 'claude-agent', 'chatgpt-agent'],
+  message_ids: ['message-campus-001'], linked_task_ids: [], linked_lesson_ids: [],
+}, over || {});
+const validLesson = over => Object.assign({
+  schema_version: 1, lesson_id: 'lesson-campus-001', title: 'Context handoff basics',
+  learning_objective: 'Understand evidence-based context handoff', facilitator: 'owner-main',
+  source_refs: [{ ref: 'https://example.org/docs', kind: 'url', retrieved_at: NOW }],
+  outline: ['Transport vs delivery'], key_claims: ['Posting is not injection'],
+  open_questions: [], exercise: 'Classify delivery states', review_rubric: 'Use source evidence',
+  summary: 'A handoff needs destination evidence', version: 1, created_at: NOW, updated_at: NOW,
+}, over || {});
+const validCouncil = over => Object.assign({
+  schema_version: 1, council_id: 'council-campus-001', objective: 'Review a design proposal',
+  created_at: NOW, status: 'proposed',
+  participants: [
+    { participant_id: 'claude-agent', role: 'claude_delegate', adapter_kind: 'provider_api', state: 'declared', provider: 'claude' },
+    { participant_id: 'chatgpt-agent', role: 'chatgpt_delegate', adapter_kind: 'provider_api', state: 'declared', provider: 'openai' },
+  ],
+  max_rounds: 2, budget: { max_tokens: 12000, timeout_seconds: 300, max_cost_usd: 2 },
+  context_allowlist: ['task_brief', 'approved_sources'],
+}, over || {});
+const validPackage = over => Object.assign({
+  schema_version: 2, package_id: 'package-campus-001', council_id: 'council-campus-001',
+  destination_id: 'claude-session-001', created_at: NOW, expires_at: '2026-12-21T12:00:00Z',
+  status: 'prepared', content: 'Verified findings and unresolved questions',
+  context_allowlist: ['task_brief', 'approved_sources', 'repo_metadata'],
+  context_classes: ['task_brief', 'repo_metadata'],
+  evidence: ['https://github.com/NINO-MARIO/NINO/issues/204'],
+}, over || {});
+
+check('learning campus: validates forum threads and rejects unknown or duplicate fields', () => {
+  assert.strictEqual(campus.validateThread(validThread()).ok, true);
+  assert.strictEqual(campus.validateThread(validThread({ status: 'deleted' })).ok, false);
+  assert.strictEqual(campus.validateThread(validThread({ participants: ['owner-main', 'owner-main'] })).ok, false);
+  assert.strictEqual(campus.validateThread(validThread({ hidden: true })).ok, false);
+});
+check('learning campus: lesson artifacts require provenance and monotonic version timestamps', () => {
+  assert.strictEqual(campus.validateLesson(validLesson()).ok, true);
+  assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [] })).ok, false);
+  assert.strictEqual(campus.validateLesson(validLesson({ updated_at: '2026-12-08T12:00:00Z' })).ok, false);
+  assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [{ ref: 'x', kind: 'unknown', retrieved_at: NOW }] })).ok, false);
+});
+check('learning campus: council bounds participants, rounds, budgets and approved context classes', () => {
+  assert.strictEqual(campus.validateCouncil(validCouncil()).ok, true);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ max_rounds: 3 })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ context_allowlist: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ context_allowlist: ['everything'] })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ participants: [validCouncil().participants[0], validCouncil().participants[0]] })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ budget: { max_tokens: 999999999, timeout_seconds: 300, max_cost_usd: 2 } })).ok, false);
+});
+check('learning campus: enforces destination context allowlists and consumer-attested injection lifecycle', () => {
+  const prepared = validPackage();
+  assert.strictEqual(campus.validateContextPackage(prepared).ok, true);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ expires_at: NOW })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_classes: ['mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_classes: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_allowlist: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_allowlist: ['task_brief'], context_classes: ['approved_sources'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ schema_version: 1 })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'injected', evidence: [] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'submitted' })).ok, false);
+  const submitted = campus.advancePackage(prepared, 'submitted', 'adapter-request:abc123', '2026-12-20T12:01:00Z');
+  assert.strictEqual(submitted.ok, true);
+  assert.strictEqual(campus.validateContextPackage(submitted.value).ok, true);
+  assert.strictEqual(campus.advancePackage(submitted.value, 'completed', 'result', '2026-12-20T12:02:00Z').ok, false);
+  assert.strictEqual(campus.advancePackage(submitted.value, 'injected', '', '2026-12-20T12:02:00Z').ok, false);
+  assert.strictEqual(campus.advancePackage(submitted.value, 'injected', 'receipt:injected-001', '2026-12-20T12:02:00Z').ok, false);
+  const digest = campus.contextPackageDigest(submitted.value);
+  const receipt = {
+    receipt_id: 'receipt-injected-001', consumer_id: 'claude-hook-consumer',
+    session_id: submitted.value.destination_id, package_id: submitted.value.package_id,
+    content_sha256: digest, observed_at: '2026-12-20T12:02:00Z',
+    evidence_ref: 'hook-observation:session-001:message-001',
+  };
+  assert.strictEqual(campus.validateConsumerReceipt(receipt, submitted.value).ok, true);
+  const injected = campus.recordPackageInjection(submitted.value, receipt);
+  assert.strictEqual(injected.ok, true);
+  assert.strictEqual(injected.value.status, 'injected');
+  assert.strictEqual(injected.value.content_sha256, digest);
+  assert.strictEqual(campus.validateContextPackage(injected.value).ok, true);
+  assert.strictEqual(campus.recordPackageInjection(submitted.value, Object.assign({}, receipt, { session_id: 'other-session' })).ok, false);
+  assert.strictEqual(campus.recordPackageInjection(submitted.value, Object.assign({}, receipt, { content_sha256: '0'.repeat(64) })).ok, false);
+  assert.strictEqual(campus.recordPackageInjection(submitted.value, Object.assign({}, receipt, { observed_at: '2026-12-19T12:00:00Z' })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(Object.assign({}, injected.value, { consumer_receipt: undefined })).ok, false);
+  const acknowledged = campus.advancePackage(injected.value, 'acknowledged', 'ack:claude-lane', '2026-12-20T12:03:00Z');
+  assert.strictEqual(acknowledged.ok, true);
+  assert.strictEqual(campus.validateContextPackage(acknowledged.value).ok, true);
+  const fullEvidence = validPackage({ evidence: ['e1','e2','e3','e4','e5','e6','e7','e8'] });
+  assert.strictEqual(campus.advancePackage(fullEvidence, 'submitted', 'e9', '2026-12-20T12:01:00Z').ok, false);
+  const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');
+  assert.strictEqual(noPriorEvidence.ok, true);
+  assert.strictEqual(campus.validateContextPackage(noPriorEvidence.value).ok, true);
+});
+
+
+const validMiniCard = (over) => Object.assign({
+  schema_version: 1, participant_id: 'claude-mini-001', provider: 'claude',
+  representation: 'authorized_delegate', model_label: 'Claude delegate',
+  identity_state: 'declared', role: 'claude_delegate', adapter_kind: 'provider_api',
+  owner_id: 'owner-main', state: 'available', capabilities: ['propose', 'review'],
+  context_allowlist: ['task_brief', 'approved_sources'], updated_at: NOW,
+}, over || {});
+const validMiniSession = (over) => Object.assign({
+  schema_version: 1, session_id: 'council-session-001', thread_id: 'thread-campus-001',
+  objective: 'Compare two architecture proposals', created_at: NOW, updated_at: NOW,
+  status: 'proposed',
+  participants: [validMiniCard(), validMiniCard({
+    participant_id: 'chatgpt-mini-001', provider: 'openai', model_label: 'ChatGPT delegate',
+    role: 'chatgpt_delegate', capabilities: ['propose', 'review'],
+  })],
+  max_rounds: 2, turn_count: 0,
+}, over || {});
+const validMiniTurn = (over) => Object.assign({
+  schema_version: 1, turn_id: 'council-turn-001', session_id: 'council-session-001',
+  participant_id: 'claude-mini-001', phase: 'proposal', round: 1, sequence: 1,
+  created_at: '2026-12-20T12:01:00Z', content: 'Proposal with trade-offs and limits.',
+  evidence_refs: ['https://example.org/source'], uncertainties: ['Runtime integration is unverified'],
+  parent_turn_ids: [],
+}, over || {});
+check('mini-agent protocol: participant cards distinguish delegates from literal model copies', () => {
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard()).ok, true);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ representation: 'literal_clone' })).ok, false);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ identity_state: 'adapter_verified' })).ok, false);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ context_allowlist: ['mim_private'] })).ok, false);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ unexpected_tool_access: true })).ok, false);
+});
+check('mini-agent protocol: validates bounded sessions and rejects duplicate or oversized participants', () => {
+  assert.strictEqual(miniAgent.validateSession(validMiniSession()).ok, true);
+  assert.strictEqual(miniAgent.validateSession(validMiniSession({ participants: [validMiniCard()] })).ok, false);
+  assert.strictEqual(miniAgent.validateSession(validMiniSession({ participants: [validMiniCard(), validMiniCard()] })).ok, false);
+  assert.strictEqual(miniAgent.validateSession(validMiniSession({ max_rounds: 3 })).ok, false);
+});
+check('mini-agent protocol: validates ordered turns and requires cross-review of another participant', () => {
+  const session = validMiniSession({ status: 'collecting', turn_count: 2, updated_at: '2026-12-20T12:02:00Z' });
+  const proposalA = validMiniTurn();
+  const proposalB = validMiniTurn({
+    turn_id: 'council-turn-002', participant_id: 'chatgpt-mini-001',
+    sequence: 2, created_at: '2026-12-20T12:02:00Z', content: 'Alternative proposal.',
+  });
+  const review = validMiniTurn({
+    turn_id: 'council-turn-003', phase: 'cross_review', sequence: 3,
+    created_at: '2026-12-20T12:03:00Z', parent_turn_ids: ['council-turn-002'],
+  });
+  const withReview = Object.assign({}, session, { turn_count: 3, updated_at: review.created_at });
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, review]).ok, true);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { parent_turn_ids: ['council-turn-001'] })]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, Object.assign({}, proposalB, { sequence: 3 }), review]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { phase: 'synthesis' })]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { round: 2, evidence_refs: [] })]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(Object.assign({}, withReview, { max_rounds: 1 }), [proposalA, proposalB, Object.assign({}, review, { round: 2 })]).ok, false);
+});
+check('mini-agent protocol: appendTurn and session transitions require monotonic evidence-backed progress', () => {
+  const session = validMiniSession({ status: 'collecting' });
+  const appended = miniAgent.appendTurn(session, [], validMiniTurn());
+  assert.strictEqual(appended.ok, true);
+  assert.strictEqual(appended.session.turn_count, 1);
+  assert.strictEqual(miniAgent.appendTurn(appended.session, appended.turns, validMiniTurn({
+    turn_id: 'council-turn-002', sequence: 2, created_at: '2026-12-20T11:59:00Z',
+  })).ok, false);
+  assert.strictEqual(miniAgent.appendTurn(appended.session, appended.turns, validMiniTurn({
+    turn_id: 'council-turn-002', phase: 'cross_review', sequence: 2,
+    created_at: '2026-12-20T12:02:00Z', parent_turn_ids: ['council-turn-001'],
+  })).ok, false);
+  const crossed = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
+  assert.strictEqual(crossed.ok, true);
+  const invalidSkip = miniAgent.advanceSession(validMiniSession(), 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
+  assert.strictEqual(invalidSkip.ok, false);
+  const missingEvidence = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', '');
+  assert.strictEqual(missingEvidence.ok, false);
+  const started = miniAgent.advanceSession(validMiniSession(), 'collecting', '2026-12-20T12:01:00Z', 'event:session-opened');
+  assert.strictEqual(started.ok, true);
+  assert.strictEqual(miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', '').ok, false);
+  const advanced = miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', 'event:proposal-set');
+  assert.strictEqual(advanced.ok, true);
+  assert.strictEqual(miniAgent.validateSession(advanced.value).ok, true);
+});
+
+
+const validResourceAgent = over => Object.assign({
+  agent_id: 'agent-claude-001', owner_id: 'owner-main', state: 'available',
+  max_concurrent_sessions: 2, max_concurrent_tasks: 3, last_seen_at: NOW,
+  capability_tags: ['review', 'research'],
+}, over || {});
+const validResourcePool = over => Object.assign({
+  pool_id: 'pool-provider-001', owner_id: 'owner-main', kind: 'provider_request',
+  capacity: 5, observed_at: NOW, state: 'available', unit_label: 'request',
+}, over || {});
+const validResourceAssignment = over => Object.assign({
+  assignment_id: 'assignment-001', agent_id: 'agent-claude-001', owner_id: 'owner-main',
+  pool_id: 'pool-provider-001', session_id: 'session-alpha', units: 2, state: 'active',
+  fencing_token: 1, created_at: '2026-12-09T11:00:00.000Z',
+  expires_at: '2026-12-09T13:00:00.000Z', task_id: 'task-alpha',
+}, over || {});
+const validResourceSnapshot = over => Object.assign({
+  schema_version: 1, observed_at: NOW,
+  agents: [validResourceAgent()], pools: [validResourcePool()],
+  assignments: [validResourceAssignment()],
+}, over || {});
+check('agent resources: validates bounded agent, pool and assignment records', () => {
+  assert.strictEqual(agentResources.validateAgent(validResourceAgent()).ok, true);
+  assert.strictEqual(agentResources.validatePool(validResourcePool()).ok, true);
+  assert.strictEqual(agentResources.validateAssignment(validResourceAssignment()).ok, true);
+  assert.strictEqual(agentResources.validateAgent(validResourceAgent({ max_concurrent_sessions: -1 })).ok, false);
+  assert.strictEqual(agentResources.validatePool(validResourcePool({ capacity: 1.5 })).ok, false);
+  assert.strictEqual(agentResources.validateAssignment(validResourceAssignment({ fencing_token: 0 })).ok, false);
+});
+check('agent resources: detects over-capacity, duplicate IDs, owner mismatch and stale heartbeat', () => {
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot()).ok, true);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    assignments: [validResourceAssignment(), validResourceAssignment({ assignment_id: 'assignment-002', session_id: 'session-beta', task_id: 'task-beta', units: 4 })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    assignments: [validResourceAssignment(), validResourceAssignment({ assignment_id: 'assignment-001' })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    assignments: [validResourceAssignment({ owner_id: 'other-owner' })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    agents: [validResourceAgent({ last_seen_at: '2026-12-09T11:00:00.000Z' })],
+  })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    pools: [validResourcePool({ observed_at: '2026-12-09T11:00:00.000Z' })],
+  })).ok, false);
+});
+check('agent resources: enforces per-agent session/task limits and rejects malformed snapshots safely', () => {
+  const busy = validResourceSnapshot({
+    agents: [validResourceAgent({ max_concurrent_sessions: 1, max_concurrent_tasks: 1 })],
+    assignments: [
+      validResourceAssignment(),
+      validResourceAssignment({ assignment_id: 'assignment-002', session_id: 'session-beta', task_id: 'task-beta', units: 1 }),
+    ],
+  });
+  assert.strictEqual(agentResources.validateSnapshot(busy).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot({ schema_version: 1, observed_at: NOW, agents: [null], pools: [], assignments: [] }).ok, false);
+});
+check('agent resources: planner is deterministic, advisory and never writes assignments', () => {
+  const snapshot = validResourceSnapshot({ assignments: [] });
+  const requests = [
+    { request_id: 'request-alpha', agent_id: 'agent-claude-001', owner_id: 'owner-main', session_id: 'session-alpha', kind: 'provider_request', units: 3 },
+    { request_id: 'request-beta', agent_id: 'agent-claude-001', owner_id: 'owner-main', session_id: 'session-beta', kind: 'provider_request', units: 3 },
+  ];
+  const before = JSON.stringify(snapshot);
+  const plan = agentResources.planAllocations(snapshot, requests, NOW);
+  assert.strictEqual(plan.ok, true);
+  assert.strictEqual(plan.allocations.length, 1);
+  assert.strictEqual(plan.unallocated.length, 1);
+  assert.strictEqual(plan.allocations[0].advisory, true);
+  assert.strictEqual(JSON.stringify(snapshot), before);
+  assert.strictEqual(agentResources.planAllocations(snapshot, requests, '2026-12-09T13:00:00.000Z').unallocated[0].reason, 'agent heartbeat is stale or from the future');
+  assert.strictEqual(agentResources.planAllocations(snapshot, [Object.assign({}, requests[0], { privileged: true })], NOW).unallocated[0].reason.includes('unknown field privileged'), true);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });

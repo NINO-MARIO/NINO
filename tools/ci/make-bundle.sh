@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs a prepared web tree into the OTA bundle: web-bundle.zip + bundle.json (+ bundle.json.sig) + latest.json.
-# usage: tools/ci/make-bundle.sh WEB_DIR OUT_DIR      env: GITHUB_SHA GITHUB_RUN_NUMBER [NINO_KEYSTORE NINO_KS_PASS]
+# usage: tools/ci/make-bundle.sh WEB_DIR OUT_DIR      env: GITHUB_SHA GITHUB_RUN_NUMBER SIGNED NINO_KEYSTORE NINO_KS_PASS
 set -euo pipefail
 WEB="${1:?web dir}"; OUT="${2:?out dir}"
 SHA="${GITHUB_SHA:?}"; RUN="${GITHUB_RUN_NUMBER:?}"
@@ -23,10 +23,11 @@ json.dump(bundle, open(os.path.join(out, "bundle.json"), "w"), indent=1, ensure_
 json.dump({"tag": tag, "commit": sha, "version": version, "run": int(run), "builtAt": built, "message": msg},
           open(os.path.join(out, "latest.json"), "w"), indent=1, ensure_ascii=False)
 PY
-if [ -n "${NINO_KEYSTORE:-}" ] && [ -n "${NINO_KS_PASS:-}" ]; then
-  bash "$(dirname "$0")/sign-file.sh" "$NINO_KEYSTORE" "$OUT/bundle.json" "$OUT/bundle.json.sig"
-  echo "bundle signed with the app signing key"
-else
-  echo "::warning::no signing key - bundle is unsigned (only debug builds of the app accept it)"
-fi
+[ "${SIGNED:-0}" = "1" ] || { echo "::error::Production OTA bundle requires the project signing key"; exit 1; }
+: "${NINO_KEYSTORE:?missing project keystore}"
+: "${NINO_KS_PASS:?missing project signing password}"
+test -s "$NINO_KEYSTORE" || { echo "::error::project keystore is empty"; exit 1; }
+bash "$(dirname "$0")/sign-file.sh" "$NINO_KEYSTORE" "$OUT/bundle.json" "$OUT/bundle.json.sig"
+test -s "$OUT/bundle.json.sig" || { echo "::error::bundle signature was not created"; exit 1; }
+echo "bundle signed with the project key"
 ls -la "$OUT"

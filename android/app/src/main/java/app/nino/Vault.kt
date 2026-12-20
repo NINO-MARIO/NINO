@@ -65,8 +65,13 @@ class Vault(ctx: Context) {
         }
     }
 
-    fun has(name: String): Boolean = validName(name) && prefs.contains(name)
+    @Synchronized
+    fun has(name: String): Boolean {
+        // Presence alone is insufficient: the entry may be malformed or no longer decryptable.
+        return validName(name) && get(name) != null
+    }
 
+    @Synchronized
     fun delete(name: String) {
         if (validName(name) && !prefs.edit().remove(name).commit()) {
             throw IOException("ไม่สามารถลบรหัสออกจากตู้นิรภัยได้")

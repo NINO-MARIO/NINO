@@ -38,8 +38,19 @@
   const MAX_WORD = 30;
   const UNK_COST = 12;
   // กลุ่มอักขระ: ลำดับตัวเลขหรืออักษรละติน, อักษรหนึ่งตัวพร้อมเครื่องหมายกำกับ, ตัวเลขไทย, เครื่องหมายอื่นทีละตัว
-  const CLUSTER_RE = /[A-Za-z0-9]+|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
+  // Thai preposed vowels attach to the following consonant; postposed dependent vowel signs
+  // (including sara am) and combining marks stay with their consonant base.
+  // Keep these orthographic units intact before applying the generic Unicode fallback.
+  const CLUSTER_RE = /[A-Za-z0-9]+|[\u0E40-\u0E44][\u0E01-\u0E2E][\p{M}\u0E30-\u0E33\u0E45]*|[\u0E01-\u0E2E][\p{M}\u0E30-\u0E33\u0E45]*|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
 
+  // ช่วงคำที่ไม่รู้จักใช้ขอบอักขระละเอียดแบบเดิม เพื่อไม่ให้สระหน้าหรือสระ ำ ที่ยุบกับพยัญชนะ
+  // กลายเป็นช่วงใหญ่ที่แบ่งไม่ได้ (ทำให้การตอบบทเรียนที่อ่านเองถดถอย); clusterEnds ยังคงเดิมสำหรับผู้เรียก
+  const FINE_RE = /[A-Za-z0-9]+|\p{L}\p{M}*|\p{N}+|\p{M}+|[^\s]/gu;
+  function fineEnds(s) {
+    const ends = new Array(s.length);
+    for (const m of s.matchAll(FINE_RE)) { const e = m.index + m[0].length; for (let k = m.index; k < e; k++) ends[k] = e; }
+    return ends;
+  }
   function clusterEnds(s) {
     const ends = new Array(s.length);
     for (const m of s.matchAll(CLUSTER_RE)) {
@@ -93,7 +104,7 @@
     segmentChunk(s) {
       const n = s.length;
       if (!n) return [];
-      const ends = clusterEnds(s);
+      const ends = fineEnds(s);
       const best = new Float64Array(n + 1).fill(Infinity);
       const back = new Array(n + 1).fill(null);
       best[0] = 0;
@@ -106,6 +117,10 @@
           const w = s.substr(i, L);
           // ถ้าไม่มีคำในคลังขึ้นต้นด้วย w ก็ไม่มีคำที่ยาวกว่านี้เช่นกัน จึงหยุดได้
           if (!this.prefixes.has(w)) break;
+          // คำในพจนานุกรมต้องเริ่มและจบตรงขอบเขตกลุ่มอักขระ
+          // ป้องกันการเลือกพยัญชนะเดี่ยวแล้วทิ้งสระ/วรรณยุกต์ไว้เป็นโทเค็นถัดไป
+          const end = i + L;
+          if (ends[end - 1] !== end) continue;
           const f = this.freq.get(w);
           if (f === undefined) continue;
           const c = best[i] + (logTotal - Math.log(f));

@@ -15,6 +15,79 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(1500);
   await P.click('#mode-mim');
   await sleep(300);
+
+  // Browser smoke test: the real chat runtime must expose the adapter-first registry.
+  const registry = await P.evaluate(() => {
+    const r = window.NINO && window.NINO.BrainRegistry;
+    const d = r && r.get('thai.primary');
+    const k = r && r.get('keyboard.suggest');
+    return {
+      present: !!r,
+      size: r ? r.size : 0,
+      adapter: d ? { id: d.id, privacy: d.privacy, capabilities: d.capabilities } : null,
+      keyboard: k ? { id: k.id, privacy: k.privacy, capabilities: k.capabilities } : null
+    };
+  });
+  ok(registry.present, 'Brain Registry is present in the opened MiM runtime');
+  ok(registry.size === 2, 'two explicitly registered adapters are available at startup: ' + JSON.stringify(registry));
+  ok(registry.adapter && registry.adapter.id === 'thai.primary' &&
+    registry.adapter.privacy === 'local-only' &&
+    registry.adapter.capabilities.indexOf('thai.primary.answer') >= 0,
+    'Thai Primary adapter metadata and local-only boundary are present: ' + JSON.stringify(registry));
+  ok(registry.keyboard && registry.keyboard.id === 'keyboard.suggest' &&
+    registry.keyboard.privacy === 'local-only' &&
+    registry.keyboard.capabilities.indexOf('keyboard.suggest') >= 0,
+    'Keyboard suggestion adapter metadata and local-only boundary are present: ' + JSON.stringify(registry));
+
+  // Exercise the adapter through the public Registry API in the actual chat page.
+  const adapterResults = await P.evaluate(async () => {
+    const r = window.NINO && window.NINO.BrainRegistry;
+    if (!r) return null;
+    const invoke = (requestId, text) => r.invoke('thai.primary', {
+      requestId,
+      task: 'thai.primary.answer',
+      input: { text },
+      contextRefs: [],
+      policy: { network: 'local-only' }
+    });
+    const known = await invoke('browser-known-thai-primary', 'ก คืออะไร');
+    const unknown = await invoke('browser-unknown-thai-primary', 'คำถามที่ไม่มีในตารางแน่นอน');
+    const keyboard = await r.invoke('keyboard.suggest', {
+      requestId: 'browser-keyboard-empty',
+      task: 'keyboard.suggest',
+      input: { text: '' },
+      contextRefs: [],
+      policy: { network: 'local-only' }
+    });
+    const punctuation = await r.invoke('keyboard.suggest', {
+      requestId: 'browser-keyboard-punctuation',
+      task: 'keyboard.suggest',
+      input: { text: 'ภาษาไทย , ' },
+      contextRefs: [],
+      policy: { network: 'local-only' }
+    });
+    return {
+      known: { status: known.status, value: known.value, evidence: known.evidence },
+      unknown: { status: unknown.status, value: unknown.value },
+      keyboard: { status: keyboard.status, value: keyboard.value },
+      punctuation: { status: punctuation.status, value: punctuation.value }
+    };
+  });
+  ok(adapterResults && adapterResults.known.status === 'ok' &&
+    adapterResults.known.value && adapterResults.known.value.id === 'primary' &&
+    typeof adapterResults.known.value.text === 'string' &&
+    adapterResults.known.evidence.some(e => e.sourceId === 'mim/data/thai-primary.js'),
+    'known Thai question returns grounded Registry answer and evidence: ' + JSON.stringify(adapterResults && adapterResults.known));
+  ok(adapterResults && adapterResults.unknown.status === 'abstain' &&
+    adapterResults.unknown.value === null,
+    'unsupported Thai question safely abstains instead of guessing: ' + JSON.stringify(adapterResults && adapterResults.unknown));
+  ok(adapterResults && adapterResults.keyboard.status === 'abstain' &&
+    adapterResults.keyboard.value === null,
+    'empty keyboard input safely abstains through the public Registry API: ' + JSON.stringify(adapterResults && adapterResults.keyboard));
+  ok(adapterResults && adapterResults.punctuation.status === 'abstain' &&
+    adapterResults.punctuation.value === null,
+    'punctuation-only trailing context safely abstains through the public Registry API: ' + JSON.stringify(adapterResults && adapterResults.punctuation));
+
   // เปิดใช้งานมิ้มก่อน (ค่าเริ่มต้นปิดอยู่ ตามที่ผู้ใช้เห็น)
   await P.evaluate(() => { const b = document.getElementById('mim-enable'); if (b && !b.hidden) b.click(); });
   await sleep(300);

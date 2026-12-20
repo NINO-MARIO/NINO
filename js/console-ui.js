@@ -394,6 +394,22 @@
       items.push(h('div', { class: 'nc-note', text: 'ทำเสร็จแล้ว ' + s.inbox.done + ' ข้อ' }));
       wrap.appendChild(card('คิวจากคุณ', items));
     }
+    // Reuse the existing Terminal Agent / RepoScout surface; House never dispatches tools itself.
+    var ghAgent = window.ninoGH;
+    var terminalReady = !!(ghAgent && typeof ghAgent.configured === 'function' &&
+      ghAgent.configured() && typeof ghAgent.run === 'function');
+    var terminalKids = [
+      h('div', { text: terminalReady
+        ? 'พร้อมใช้ Terminal Agent เพื่อสำรวจ Repository ผ่าน GitHub'
+        : 'ยังไม่พร้อม: ตั้งค่า GitHub ในแอปก่อนใช้การอ่าน Repository' }),
+      h('div', { class: 'nc-note', text: 'ใช้ allowlist แบบอ่านอย่างเดียวของ Terminal Agent: gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func และ gh_diagnose. บ้านไม่เรียกเครื่องมือหรือส่งคำสั่งแทนคุณ' }),
+      h('div', { class: 'nc-row', style: 'margin-top:8px' }, [
+        h('button', { class: 'nc-btn pri', type: 'button', text: 'เปิด Terminal Agent', onclick: function () {
+          if (window.ninoConsole && typeof window.ninoConsole.open === 'function') window.ninoConsole.open('terminal');
+        } })
+      ])
+    ];
+    wrap.appendChild(card('Terminal Agent · RepoScout', terminalKids));
     return wrap;
   }
 

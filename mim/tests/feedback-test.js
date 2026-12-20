@@ -8,6 +8,7 @@ const FILES = ['engine/00-core.js', 'engine/10-text.js', 'engine/12-romanize.js'
 
 let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
+function drain(gen) { let r = gen.next(); while (!r.done) r = gen.next(); return r.value; }
 
 function world(mem) {
   const ls = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) };
@@ -67,6 +68,63 @@ function ask(q) { w.out.length = 0; w.chat.handle(q); return last(); }
   // คำถามที่ไม่มีอยู่ในคลัง ต้องไม่พัง
   const miss = w.chat.feedback('ไม่มีคำถามนี้ในคลังแน่นอน', true);
   ok(miss.status === 'missing', 'unknown question returns missing without throwing');
+
+  // เป้าหมายของความรู้กับการตัดสินใจต้องถูกส่งแยกกัน และไม่ใช้คำถามเป็นตัวระบุแทน decisionId
+  const policyEvents = [];
+  const spikingEvents = [];
+  w.N.Spiking = { feedback(q, verdict, observationId) { spikingEvents.push({ q, verdict, observationId }); return true; } };
+  let legacyPolicyCalls = 0;
+  w.N.Brain = {
+    onDecisionFeedback(id, verdict) { policyEvents.push({ id, verdict }); return id === 'decision-related' || id === 'decision-from-ui'; },
+    onFeedback() { legacyPolicyCalls++; return true; }
+  };
+  const both = w.chat.feedback(Q, false, 'decision-related', 'spike-turn-1');
+  ok(both.status === 'saved' && both.entry === true && both.policy === true, 'one verdict can target the knowledge entry and its exact policy decision');
+  const policyOnly = w.chat.feedback('', true, 'decision-from-ui');
+  ok(policyOnly.status === 'saved' && policyOnly.entry === false && policyOnly.policy === true, 'policy-only feedback works without a knowledge entry');
+  ok(policyEvents.length === 2 && policyEvents[0].id === 'decision-related' && policyEvents[1].id === 'decision-from-ui', 'exact decision IDs reach Brain Policy');
+  ok(legacyPolicyCalls === 0, 'turn-scoped feedback does not call the legacy latest-question feedback route');
+  ok(spikingEvents.length === 1 && spikingEvents[0].observationId === 'spike-turn-1', 'Spiking receives the exact bubble observation ID');
+  w.bus.emit('chat.feedback', { q: Q, ok: true, decisionId: 'decision-from-ui', spikingObservationId: 'spike-turn-ui' });
+  ok(policyEvents.length === 3 && policyEvents[2].id === 'decision-from-ui', 'chat.feedback bus forwards decisionId from the UI');
+  ok(spikingEvents.length === 2 && spikingEvents[1].observationId === 'spike-turn-ui', 'chat.feedback bus forwards Spiking observation ID from the UI');
+
+  // ตรวจเส้นทาง Thinker จริง: related และ fallback ต้องพก decisionId ของรอบที่ตัดสินใจ
+  const thinker = w.chat.thinker;
+  const saved = {
+    getGraph: thinker.getGraph, seg: thinker._seg, content: thinker._content, rank: thinker._rank,
+    propose: thinker._propose, compose: thinker._compose,
+    exact: thinker.retrieval.exact, match: thinker.retrieval.match,
+    intent: w.N.Intent.match, openBook: w.N.Sources.openBook
+  };
+  const graph = { has: () => true, neighbors: () => [], activate: () => new Map([['mango', 1]]) };
+  const candidate = { entry: { q: 'mango facts', a: 'mango answer' }, score: 0.5, cover: 0.8, qcov: 0.8, rare: true };
+  thinker.getGraph = () => graph;
+  thinker._seg = () => [{ w: 'mango', known: true }];
+  thinker._content = () => ['mango'];
+  thinker._rank = () => [candidate];
+  thinker._propose = () => null;
+  thinker._compose = () => null;
+  thinker.retrieval.exact = () => null;
+  thinker.retrieval.match = () => null;
+  w.N.Intent.match = () => null;
+  w.N.Sources.openBook = () => null;
+  w.N.Brain = { decideWithContext: () => ({ action: 'related', decisionId: 'thinker-related-id' }) };
+  const related = drain(thinker.think('mango'));
+  ok(related.kind === 'related' && related.decisionId === 'thinker-related-id', 'Thinker related outcome carries its originating decisionId');
+  w.N.Brain = { decideWithContext: () => ({ action: 'alt', decisionId: 'thinker-alt-id' }) };
+  const alt = drain(thinker.think('mango'));
+  ok(alt.kind === 'fallback' && alt.decisionId === 'thinker-alt-id', 'Thinker alternative-route fallback carries its originating decisionId');
+  thinker.getGraph = saved.getGraph;
+  thinker._seg = saved.seg;
+  thinker._content = saved.content;
+  thinker._rank = saved.rank;
+  thinker._propose = saved.propose;
+  thinker._compose = saved.compose;
+  thinker.retrieval.exact = saved.exact;
+  thinker.retrieval.match = saved.match;
+  w.N.Intent.match = saved.intent;
+  w.N.Sources.openBook = saved.openBook;
 
   // คงอยู่หลังโหลดใหม่
   const before = JSON.stringify(w.store.find(Q).fb);

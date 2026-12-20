@@ -7,10 +7,19 @@
 - `rules.js` กฎแจ้งเตือนเป็นฟังก์ชันบริสุทธิ์ ค่าเกณฑ์อยู่ที่ THRESHOLDS ที่เดียว
 - `build.js` รวบรวมสถานะจริงจาก git, GitHub (REST), `inbox.md` และบันทึกการใช้โทเค็นของเซสชัน
 - `inbox.md` คิวงานจากผู้ใช้ให้ Claude
-- `CAPABILITIES.md` ตัวเชื่อมที่ Claude ใช้ได้จริง (BrowserStack, GitHub, Render) และขีดจำกัด
+- `coordinator.js` รวม snapshot Agent/Task และตรวจ dependency/health แบบอ่านอย่างเดียว ไม่มีการ dispatch งาน
+- `coordination-model.js` สัญญาตรวจ agent/task/lease และการเปลี่ยนสถานะ (pure validation; ยังไม่ dispatch งาน)\n- `ARCHITECTURE.md` สถาปัตยกรรม House แบบแยก control, coordination, execution และ evidence planes พร้อม agent registry, task graph, leases, capability policy, context bridge, observability และ roadmap (ข้อเสนอ ยังไม่ใช่ runtime ที่ deploy แล้ว)\n- `CONVERSATION_BUS.md` โปรโตคอลออกแบบสำหรับกระทู้ร่วม, checkpoint และการเชื่อม Claude Code Hooks (ยังไม่ใช่ consumer ที่ติดตั้งจริง)
+- `conversation-bus.js` ตัวตรวจสอบซองข้อความแบบ pure function และ deduplication; ยังไม่เชื่อมต่อเครือข่ายหรือ Session
+- `conversation-bus.js` มีตัวตรวจ cursor/checkpoint และฟังก์ชันอ่านหลัง cursor แบบ pure; ยังไม่บันทึกสถานะหรือเชื่อม Session
+- `delivery-store.js` มี local append-only ledger พร้อม hash chain, exclusive writer lock, fsync และ fail-closed recovery; ยังไม่เชื่อมกับ House runtime หรือ Claude Session
+- `conversation-bus.js` ตรวจ lifecycle `posted → fetched → injected → acknowledged → completed` พร้อมหลักฐาน; ยังไม่บันทึก ledger จริง
+- `CAPABILITIES-LOCKED.md` ต้นฉบับความสามารถที่ล็อกไว้ตามนโยบาย ห้าม AI แก้ไข
+- `CAPABILITIES.md` สำเนาใช้งานที่แก้ไข/พัฒนาต่อได้; ต้องอ่านคู่กับฉบับล็อก
+- ก่อนแก้สำเนา ให้เทียบข้อเท็จจริง/ข้อจำกัดกับฉบับล็อก และห้ามเขียนย้อนทับต้นฉบับ
+- CAPABILITIES.md หัวข้อ 7 สัญญาเริ่มเซสชันใหม่และวิธีตรวจความสามารถจริงของ AI แต่ละ runtime
 - `DEVICE-CHECK.md` ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack ตั้งแต่อัปโหลดจนรายงาน
 - `state.json` ภาพรวมที่แท็บ "บ้าน" ในคอนโซลอ่าน เขียนด้วยคำสั่งเท่านั้น
-- `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท และการประกอบสถานะ (ไม่ต้องใช้เครือข่าย)
+- `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท การประกอบสถานะ และ envelope validator (ไม่ต้องใช้เครือข่าย)
 
 ## แหล่งข้อมูล (ใช้ทุกช่องที่ทำได้ในที่นั้น)
 1. git ในเครื่อง: สาขา, ahead, วันที่ commit, HANDOFF.md, เลข PR จากชื่อ commit "(#N)"
@@ -42,3 +51,16 @@
 - `state.json` เป็นภาพ ณ เวลาที่เขียน แท็บจะบอกอายุของภาพและเตือนเมื่อเก่าเกินหนึ่งวัน
 - บริบทเป็นค่าประมาณจากบันทึกการใช้โทเค็นของ Claude Code บนเครื่องที่รัน ไม่ใช่ค่าที่ harness ส่งตรงมา
 - บนเครื่องที่ไม่มีบันทึกเซสชัน ช่องบริบทจะว่าง
+
+## Shared conversation bus (protocol stage)
+
+The conversation bus is currently a protocol and validation foundation, not a live delivery service.
+
+- Issue #204 is the durable shared discussion thread.
+- `conversation-bus.js` validates version-1 envelopes, bounds content/evidence, rejects unknown fields, parses JSON safely, and deduplicates by `message_id`.
+- `CONVERSATION_BUS.md` defines independent consumer cursors, checkpoint/resume, lifecycle states, Claude Code hook integration, privacy, and acceptance gates.
+- GitHub post success means only `posted`; it does not mean a Claude session fetched or injected the message.
+- No daemon, timer, polling loop, session hook installation, or privileged action is added by this stage.
+- Run `node house/test.js` for offline regression tests.
+
+A future Claude-side consumer must use supported Claude Code hooks and prove receipt in a real session before the House reports `injected`. Transport/auth/schema failures must be reported as unknown/error, never as an empty inbox.

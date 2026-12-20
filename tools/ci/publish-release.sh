@@ -6,8 +6,8 @@ set -euo pipefail
 D="${1:?dist dir}"; TAG="web-${GITHUB_SHA:0:7}"; RUN="${GITHUB_RUN_NUMBER:?}"
 KEEP="${NINO_KEEP_BUNDLES:-30}"
 VERSION=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['version'])" "$D/bundle.json")
-FILES=("$D/web-bundle.zip" "$D/bundle.json")
-[ -f "$D/bundle.json.sig" ] && FILES+=("$D/bundle.json.sig")
+test -s "$D/bundle.json.sig" || { echo "::error::refusing to publish an unsigned OTA bundle"; exit 1; }
+FILES=("$D/web-bundle.zip" "$D/bundle.json" "$D/bundle.json.sig")
 NOTES="Web layer of NINO v$VERSION (run $RUN, commit ${GITHUB_SHA:0:7}). The app downloads this by itself - you do not need to."
 if gh release view "$TAG" >/dev/null 2>&1; then
   gh release upload "$TAG" "${FILES[@]}" --clobber

@@ -16,7 +16,7 @@
   const ETA = 0.2, WMAX = 2.0, EDGES_MAX = 4000, THOUGHT_MAX = 10;
 
   let mem = null;
-  function fresh() { return { w: {}, out: [], lastTokens: [], lastOut: null, lastCounts: {}, thoughts: [] }; }
+  function fresh() { return { w: {}, out: [], lastTokens: [], lastOut: null, lastCounts: {}, thoughts: [], observationSeq: 0, observations: [] }; }
   function load() {
     try {
       if (typeof localStorage !== 'undefined') {
@@ -65,6 +65,11 @@
     const toks = (tokens || []).filter(function (t) { return typeof t === 'string' && t.length > 0; }).slice(0, 32);
     const outs = s.out.slice();
     s.lastTokens = toks;
+    s.observationSeq = (Number(s.observationSeq) || 0) + 1;
+    const observationId = 'mim-spike-' + Date.now().toString(36) + '-' + s.observationSeq.toString(36);
+    s.observations = Array.isArray(s.observations) ? s.observations : [];
+    s.observations.push({ id: observationId, tokens: toks, answerKey: null });
+    s.observations = s.observations.slice(-50);
     let ranked = [], top = null, spikes = 0;
     if (toks.length && outs.length) {
       const r = simulate(s, toks, outs);
@@ -78,27 +83,32 @@
     s.thoughts.push({ q: String(question || '').slice(0, 80), top: top, spikes: spikes });
     s.thoughts = s.thoughts.slice(-THOUGHT_MAX);
     save(s);
-    return { ranked: ranked, top: top };
+    return { ranked: ranked, top: top, observationId: observationId };
   }
 
   // สอนหรือลงโทษตามผลการตัดสินล่าสุด: reward = true รางวัล, false ลงโทษ
-  function feedback(answerKey, reward) {
+  function feedback(answerKey, reward, observationId) {
+    if (!answerKey || !observationId) return false;
     const s = load();
-    if (!s.lastTokens.length || !answerKey) return false;
+    s.observations = Array.isArray(s.observations) ? s.observations : [];
+    const i = s.observations.findIndex(function (o) { return o && o.id === observationId; });
+    if (i < 0) return false;
+    const observation = s.observations[i];
+    if (!observation.answerKey || observation.answerKey !== String(answerKey)) return false;
+    s.observations.splice(i, 1);
     const sign = reward ? 1 : -1;
     const o = String(answerKey);
     if (s.out.indexOf(o) < 0) s.out.push(o);
-    for (const t of s.lastTokens) {
+    for (const t of observation.tokens) {
       const k = edgeKey(t, o);
       const cur = s.w[k] || 0;
       const next = Math.max(0, Math.min(WMAX, cur + sign * ETA));
       if (next > 0) s.w[k] = next; else delete s.w[k];
     }
-    // จำกัดจำนวนเส้น: ตัดเส้นที่อ่อนที่สุดก่อน
     const keys = Object.keys(s.w);
     if (keys.length > EDGES_MAX) {
       keys.sort(function (a, b) { return s.w[a] - s.w[b] || (a < b ? -1 : 1); });
-      for (let i = 0; i < keys.length - EDGES_MAX; i++) delete s.w[keys[i]];
+      for (let j = 0; j < keys.length - EDGES_MAX; j++) delete s.w[keys[j]];
     }
     save(s);
     return true;
@@ -123,9 +133,12 @@
   }
 
   // ผูกการสังเกตกับคำตอบที่แสดงจริง: ฟีดแบคจะเรียนเฉพาะเมื่อผูกกับคำตอบนั้นเท่านั้น
-  function bind(answerKey) {
+  function bind(answerKey, observationId) {
     const s = load();
     s.lastAnswer = answerKey ? String(answerKey) : null;
+    s.observations = Array.isArray(s.observations) ? s.observations : [];
+    const observation = s.observations.find(function (o) { return o && o.id === observationId; });
+    if (observation) observation.answerKey = answerKey ? String(answerKey) : null;
     save(s);
     return true;
   }

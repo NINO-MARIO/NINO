@@ -142,6 +142,7 @@ class NativeBridge(
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
+    private val requestRegistry = BridgeRequestRegistry()
 
     @Volatile
     private var termGranted = false
@@ -162,10 +163,25 @@ class NativeBridge(
         val raw = message.data ?: return
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
         val id = m.optString("id")
+        if (!BridgeRequestRegistry.isValidId(id)) {
+            app.log.incr("bridge.invalid_request_id")
+            return
+        }
+        val requestOwner = Any()
+        if (!requestRegistry.reserve(id, requestOwner)) {
+            // A duplicate ID cannot be replied to safely: the original JS callback
+            // is keyed by that same ID and would consume the duplicate's error.
+            app.log.incr("bridge.duplicate_request_id")
+            return
+        }
         val send: (JSONObject) -> Unit = { o ->
             o.put("id", id)
+            val terminal = o.optBoolean("done") || o.has("error")
             val s = o.toString()
-            ui.post { try { replyProxy.postMessage(s) } catch (_: Exception) {} }
+            ui.post {
+                try { replyProxy.postMessage(s) } catch (_: Exception) {}
+                finally { if (terminal) requestRegistry.release(id, requestOwner) }
+            }
         }
         try {
             dispatch(m.optString("op"), m, id, send)
@@ -198,8 +214,7 @@ class NativeBridge(
             "cancel" -> {
                 val t = m.optString("target")
                 jobs.remove(t)?.disconnect()
-                cancels[t]?.set(true)
-                llm.stopGeneration()
+                cancels[t]?.let { llm.cancelGeneration(t, it) }
                 send(done())
             }
 
@@ -216,7 +231,7 @@ class NativeBridge(
             "llm.chat" -> llmOp(send, id, op) { flag ->
                 val msgs = m.optJSONArray("messages") ?: JSONArray()
                 llm.chat(
-                    m.optString("model"), msgs, m.optInt("maxTokens", 256),
+                    id, m.optString("model"), msgs, m.optInt("maxTokens", 256),
                     m.optDouble("temperature", 0.7), m.optBoolean("longOut", false), flag
                 ) { chunk -> send(JSONObject().put("chunk", chunk)) }
             }
@@ -257,7 +272,7 @@ class NativeBridge(
                         }
                         JSONObject().put("meta", metaJson(meta)).put("state", stateJson())
                     } finally {
-                        cancels.remove(id)
+                        cancels.remove(id, flag)
                     }
                 }
             }
@@ -403,7 +418,7 @@ class NativeBridge(
                         apk.install(file)
                         JSONObject().put("state", "awaiting_user").put("versionCode", code)
                     } finally {
-                        cancels.remove(id)
+                        cancels.remove(id, flag)
                     }
                 }
             }
@@ -451,7 +466,7 @@ class NativeBridge(
                 val flag = AtomicBoolean(false)
                 cancels[id] = flag
                 async(send, op) {
-                    try { termExec(m, flag) } finally { cancels.remove(id) }
+                    try { termExec(m, flag) } finally { cancels.remove(id, flag) }
                 }
             }
 
@@ -509,7 +524,7 @@ class NativeBridge(
             try {
                 block(flag)
             } finally {
-                cancels.remove(id)
+                cancels.remove(id, flag)
             }
         }
     }

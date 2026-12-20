@@ -5,6 +5,8 @@ name: NINO Android APK
 #   apk  -> the native app (about 5-8 minutes). Only needed when Kotlin/Java/Gradle files under android/ changed.
 # The logic lives in tools/ci/*.sh so it can be updated through the zip; this file rarely needs re-uploading.
 on:
+  pull_request:
+    branches: [main, master]
   workflow_dispatch:
     inputs:
       target:
@@ -32,6 +34,8 @@ permissions:
 jobs:
   check:
     name: Static checks and tests
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,6 +55,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
+      - name: Refresh generated NOW and manifests before static and regression tests
+        run: |
+          node tools/make-now.js
+          python3 tools/make-manifests.py
+      - name: Test APK compatibility and fail-closed signing gates
+        run: |
+          bash tools/test/apk-compat.test.sh
+          bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
       - name: Web unit tests
@@ -64,8 +76,49 @@ jobs:
       - name: OTA core tests on a plain JVM (hashing, signatures, zip safety, rollback, shell, log)
         run: bash android/core-tests/run.sh
 
+  android-unit-tests:
+    name: Android local unit tests (PR only)
+    permissions:
+      contents: read
+    needs: [check]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          gradle-version: '8.9'
+
+      - name: Ensure Android SDK platform and build-tools
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SDKM="$(command -v sdkmanager || true)"
+          [ -n "$SDKM" ] || SDKM="$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDKM" ]; then
+            echo "::error::Android sdkmanager not found"
+            exit 1
+          fi
+          yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0"
+          test -d "$SDK/platforms/android-34"
+          test -d "$SDK/build-tools/34.0.0"
+
+      - name: Run Android local unit tests
+        run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
+
   plan:
     name: Decide what to build
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -84,7 +137,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           WEB=true; APK=true
-          if [ "$EVENT" = "workflow_dispatch" ]; then
+          if [ "$EVENT" = "pull_request" ]; then
+            # PRs run checks and local unit tests only; never publish OTA/APK releases.
+            WEB=false
+            APK=false
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
             [ "$TARGET" = "web" ] && APK=false
             [ "$TARGET" = "apk" ] && WEB=false
           else
@@ -126,10 +183,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Restore signing key (optional)
+      - name: Restore signing key
         env:
           SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
         run: bash tools/ci/restore-key.sh
+
+      - name: Require project signing key for production OTA
+        env:
+          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
+        run: bash tools/ci/require-signing-key.sh
 
       - name: Prepare the web files
         run: bash tools/ci/prepare-web.sh "$RUNNER_TEMP/web"
@@ -223,10 +285,15 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
 
-      - name: Restore signing key (optional)
+      - name: Restore signing key
         env:
           SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
         run: bash tools/ci/restore-key.sh
+
+      - name: Require project signing key for production APK
+        env:
+          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
+        run: bash tools/ci/require-signing-key.sh
 
       - name: Work out the version
         env:
@@ -242,54 +309,54 @@ jobs:
           if [ "$PREV" -ge "$CODE" ] 2>/dev/null; then CODE=$((PREV + 1)); echo "::notice::versionCode ปรับเป็น $CODE เพราะรอบก่อนใช้ $PREV"; fi
           echo "NINO_CODE=$CODE" >> "$GITHUB_ENV"
 
+      - name: Android local unit tests
+        run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
+
       - name: Build APK
         env:
           NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
           NINO_KEY_PASS: ${{ secrets.NINO_SIGN_PASS }}
+          NINO_KEY_ALIAS: nino
         run: |
           set -o pipefail
-          TASK=assembleDebug
-          if [ "$SIGNED" = "1" ]; then TASK=assembleRelease; fi
-          gradle -p android "$TASK" --stacktrace --console=plain \
+          gradle -p android assembleRelease --stacktrace --console=plain \
             -PninoRepo="$GITHUB_REPOSITORY" -PninoVersionCode="$NINO_CODE" -PninoVersionName="$NINO_VER" 2>&1 | tee -a "$RUNNER_TEMP/apk-fail.log"
 
       - name: Check the APK before it is published
         run: |
           set -euo pipefail
-          APK=$(find android/app/build/outputs/apk -name '*.apk' | head -n 1)
-          test -n "$APK"
-          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)
-          FP=""
-          if [ -n "$AS" ]; then
-            FP=$("$AS" verify --print-certs "$APK" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 || true)
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -s "$APK" || { echo "::error::ไม่พบ signed release APK"; exit 1; }
+          bash tools/ci/check-apk-compat.sh "$APK"
+          AS=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$AS" || { echo "::error::ไม่พบ apksigner"; exit 1; }
+          FP=$("$AS" verify --print-certs "$APK" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          EXPECTED="${NINO_EXPECTED_SIGNER_SHA256:-}"
+          if [ -z "$FP" ] || [ -z "$EXPECTED" ] || [ "$FP" != "$EXPECTED" ]; then
+            echo "::error::APK signer ไม่ตรงกับ certificate จาก keystore ของโปรเจกต์"
+            exit 1
           fi
-          if [ -z "$FP" ]; then
-            FP=$(keytool -printcert -jarfile "$APK" 2>/dev/null | sed -n 's/.*SHA256: //p' | head -n 1 || true)
-          fi
+          echo "NINO_APK_CERT_SHA256=$FP" >> "$GITHUB_ENV"
           NATIVE=$(unzip -l "$APK" | awk '{print $4}' | grep '\.so$' || true)
           BAD=$(printf '%s\n' "$NATIVE" | grep -v '^lib/arm64-v8a/' | grep -v '^$' || true)
-          {
-            echo "### APK ที่สร้างรอบนี้"
-            echo "- ลายเซ็น (SHA-256): \`${FP:-ไม่ทราบ}\`"
-            if [ "${SIGNED:-0}" = "1" ]; then
-              echo "- ลงนามด้วยกุญแจของโปรเจกต์: ติดตั้งทับ APK รอบอื่นที่ใช้กุญแจเดียวกันได้"
-            else
-              echo "- **ลงนามด้วย debug key ชั่วคราว**: ติดตั้งทับ APK รอบอื่นไม่ได้ ตั้งกุญแจตาม GUIDE ข้อ 3 ก่อน"
-            fi
-            echo "- ไลบรารี native: " $( [ -n "$NATIVE" ] && echo "มี" || echo "ไม่มี" )
-          } >> "$GITHUB_STEP_SUMMARY"
-          if [ "${SIGNED:-0}" != "1" ]; then
-            echo "::warning::APK นี้ไม่ได้ลงนามด้วยกุญแจของโปรเจกต์"
-          fi
           if [ -n "$BAD" ]; then
             echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"
             exit 1
           fi
+          {
+            echo "### APK ที่สร้างรอบนี้"
+            echo "- ลายเซ็น SHA-256: `$FP`"
+            echo "- project keystore signer: verified"
+            echo "- applicationId: ${NINO_APK_PACKAGE}"
+            echo "- minSdk: API ${NINO_APK_MIN_SDK}"
+            echo "- targetSdk: API ${NINO_APK_TARGET_SDK}"
+            echo "- native ABIs: ${NINO_APK_NATIVE_ABIS}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Collect APK and describe it
         run: |
           mkdir -p out
-          APK=$(find android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
           cp "$APK" out/NINO.apk
           bash tools/ci/make-apk-info.sh out/NINO.apk out/apk.json "$NINO_CODE" "$NINO_VER"
           ls -la out
