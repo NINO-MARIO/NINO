@@ -487,6 +487,8 @@ c2.ninoSys._hook();
     ok(live.edges.some(e => e.type === 'requires' && e.from === 'file:house/coordinator.js' && e.to === 'file:house/coordination-model.js'), 'live System Map exposes House coordinator task-contract dependency');
   }
 
+  await require('./claude-session-bridge.test.js').run();
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
