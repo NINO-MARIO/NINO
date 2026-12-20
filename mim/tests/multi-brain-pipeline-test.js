@@ -27,7 +27,10 @@ function addBrain(id, capability, value) {
     id, version: '1.0.0', kind: 'deterministic', privacy: 'local-only',
     capabilities: [capability],
     availability: () => true,
-    run: () => ({ status: 'ok', value })
+    run: (request, emit) => {
+      if (typeof emit === 'function') emit('pipeline.test.started', { capability });
+      return { status: 'ok', value };
+    }
   });
 }
 async function main() {
@@ -42,9 +45,12 @@ async function main() {
     input: { prompt: 'test' }, policy: { network: 'local-only' }
   };
   const before = JSON.stringify(sameRequest);
-  const unanimous = await Pipeline.run(sameRequest);
+  const observedEvents = [];
+  const unanimous = await Pipeline.run(sameRequest, { onEvent: event => observedEvents.push(event) });
   assert.strictEqual(unanimous.status, 'unanimous');
   assert.strictEqual(unanimous.modelRoom.consensus.agreementCount, 2);
+  assert.strictEqual(observedEvents.length, 2, 'pipeline forwards Router specialist events');
+  assert.ok(observedEvents.every(event => event.type === 'pipeline.test.started'));
   assert.deepStrictEqual(Array.from(unanimous.provenance.invokedBrainIds), ['pipeline.alpha', 'pipeline.beta']);
   assert.strictEqual(JSON.stringify(sameRequest), before, 'pipeline must not mutate caller input');
   assert.ok(Object.isFrozen(unanimous) && Object.isFrozen(unanimous.provenance));
