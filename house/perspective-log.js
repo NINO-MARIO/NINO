@@ -4,6 +4,7 @@
 
 const EVIDENCE_KINDS = new Set(['observed', 'heard', 'said', 'decided', 'result']);
 const MAX_ENTRY_CHARS = 500;
+const MAX_ENTRIES = 100;
 const AGENT_RE = /^[a-z][a-z0-9_-]{0,63}$/;
 const TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|([+-])(\d{2}):(\d{2}))$/;
 function validTimestamp(value) {
@@ -34,6 +35,7 @@ function createLog(agentId) {
       if (at !== undefined && (typeof at !== 'string' || !validTimestamp(at))) {
         return { ok: false, error: 'at ต้องเป็น RFC3339 หรือไม่ระบุ' };
       }
+      if (entries.length >= MAX_ENTRIES) return { ok: false, error: 'บันทึกเต็มจำนวนรายการสูงสุด' };
       entries.push(at === undefined ? { kind, text } : { kind, text, at });
       return { ok: true };
     },
