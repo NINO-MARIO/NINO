@@ -9,6 +9,7 @@ This is the first admission barrier before larger automation work. It is a read-
 - `tools/baselines/pr205-tree.json` is a second, independently inspectable snapshot: 2,349 tracked blob paths with Git modes and blob SHAs, plus the exact tree object identity.
 - The filter verifies the snapshot against Git's object database and checks that the archive branch still points to the exact ancestor. A moved/missing archive ref or mismatched tree fails closed.
 - This is integrity detection, not a claim that GitHub branch/tag rules are configured. Main currently has no server-side branch protection; administrators must protect the archive ref and require checks for an unbypassable control.
+- The workflow also defines a future `pull_request_target` gate: once this workflow and filter are present on main, trusted base-branch code inspects the PR in a detached worktree without executing PR code. This target-side gate cannot protect the PR that first introduces it; it becomes effective for subsequent PRs after the workflow is on main.
 
 ## Treatment stages
 1. **Provenance:** verify the PR #205 merge commit, tree SHA, complete file list, modes and blob SHAs against Git objects.
