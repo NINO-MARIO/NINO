@@ -122,7 +122,7 @@ jobs:
           git fetch --no-tags origin "+refs/pull/${PR}/head:refs/remotes/pull/${PR}/head"
           git worktree add --detach "$RUNNER_TEMP/nino-pr-head" "refs/remotes/pull/${PR}/head"
       - name: Run base-branch filter against isolated PR worktree
-        run: node tools/script-filter.js --root="$RUNNER_TEMP/nino-pr-head" --base=origin/main
+        run: node tools/script-filter.js --root="$RUNNER_TEMP/nino-pr-head" --trusted-workflow-root="$GITHUB_WORKSPACE" --base=origin/main
 
   terminal-agent-browser:
     name: Terminal Agent browser integration
