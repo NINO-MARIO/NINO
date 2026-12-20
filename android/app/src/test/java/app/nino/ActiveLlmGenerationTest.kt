@@ -91,6 +91,114 @@ class ActiveLlmGenerationTest {
     }
 
     @Test
+    fun nativeCancelFlagIsResetBeforeNextGenerationClaimsOwnership() {
+        val gate = ActiveLlmGeneration()
+        val nativeCancelled = AtomicBoolean(false)
+        val first = AtomicBoolean(false)
+        val second = AtomicBoolean(false)
+
+        assertTrue(gate.begin("chat-A", first) { nativeCancelled.set(false) })
+        assertTrue(gate.cancel("chat-A", first) { nativeCancelled.set(true) })
+        gate.finish("chat-A")
+        assertTrue(nativeCancelled.get())
+
+        var resetObservedNoNewOwner = false
+        assertTrue(gate.begin("chat-B", second) {
+            resetObservedNoNewOwner = !gate.isActive("chat-B")
+            nativeCancelled.set(false)
+        })
+
+        assertTrue(resetObservedNoNewOwner)
+        assertFalse(nativeCancelled.get())
+        assertTrue(gate.isActive("chat-B"))
+    }
+
+    @Test
+    fun failedNativeResetDoesNotPublishAnOwnerOrBlockRetry() {
+        val gate = ActiveLlmGeneration()
+        val first = AtomicBoolean(false)
+        val second = AtomicBoolean(false)
+
+        try {
+            gate.begin("chat-A", first) {
+                throw IllegalStateException("native reset failed")
+            }
+            throw AssertionError("begin should propagate native reset failure")
+        } catch (_: IllegalStateException) {
+            // No generation may be published if the native reset failed.
+        }
+
+        assertFalse(gate.isActive("chat-A"))
+        assertTrue(gate.begin("chat-B", second))
+        assertTrue(gate.isActive("chat-B"))
+    }
+
+    @Test
+    fun nativeResetIsSkippedForCancelledOrBusyRequest() {
+        val gate = ActiveLlmGeneration()
+        val cancelled = AtomicBoolean(true)
+        val active = AtomicBoolean(false)
+        val queued = AtomicBoolean(false)
+        var resetCalls = 0
+
+        assertFalse(gate.begin("cancelled", cancelled) { resetCalls++ })
+        assertTrue(gate.begin("active", active) { resetCalls++ })
+        assertFalse(gate.begin("queued", queued) { resetCalls++ })
+
+        assertEquals(1, resetCalls)
+        assertTrue(gate.isActive("active"))
+    }
+
+    @Test
+    fun cancelWaitsForNativeResetAndCannotBeErasedBeforeGenerationStarts() {
+        val gate = ActiveLlmGeneration()
+        val cancelled = AtomicBoolean(false)
+        val nativeCancelled = AtomicBoolean(true)
+        val stopCalls = AtomicInteger(0)
+        val resetEntered = CountDownLatch(1)
+        val allowResetReturn = CountDownLatch(1)
+        val beginDone = CountDownLatch(1)
+        val cancelDone = CountDownLatch(1)
+        val beginResult = AtomicBoolean(false)
+
+        val beginThread = Thread {
+            beginResult.set(gate.begin("chat-A", cancelled) {
+                resetEntered.countDown()
+                allowResetReturn.await()
+                nativeCancelled.set(false)
+            })
+            beginDone.countDown()
+        }
+        beginThread.start()
+        assertTrue(resetEntered.await(1, TimeUnit.SECONDS))
+
+        val cancelThread = Thread {
+            gate.cancel("chat-A", cancelled) {
+                nativeCancelled.set(true)
+                stopCalls.incrementAndGet()
+            }
+            cancelDone.countDown()
+        }
+        cancelThread.start()
+
+        assertFalse("cancel must wait until reset and ownership publication finish",
+            cancelDone.await(100, TimeUnit.MILLISECONDS))
+        allowResetReturn.countDown()
+
+        assertTrue(beginDone.await(1, TimeUnit.SECONDS))
+        assertTrue(cancelDone.await(1, TimeUnit.SECONDS))
+        beginThread.join(1000)
+        cancelThread.join(1000)
+
+        assertTrue(beginResult.get())
+        assertTrue(cancelled.get())
+        assertTrue(nativeCancelled.get())
+        assertEquals(1, stopCalls.get())
+        assertTrue(gate.isActive("chat-A"))
+        gate.finish("chat-A")
+    }
+
+    @Test
     fun cancelAndBeginRaceHasOnlyTheTwoValidLinearizedOutcomes() {
         val gate = ActiveLlmGeneration()
         val cancelled = AtomicBoolean(false)

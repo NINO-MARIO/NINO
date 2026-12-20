@@ -76,8 +76,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
-   "bytes": 100962,
-   "sha": "ad90adc4da0e5bff"
+   "bytes": 104695,
+   "sha": "4704daad473b4922"
   },
   {
    "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
@@ -177,7 +177,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 46054,
-   "sha": "8b4c7f6f8a4c7575"
+   "sha": "06316197ca1f98e3"
   },
   {
    "path": "house/DEVICE-CHECK.md",
