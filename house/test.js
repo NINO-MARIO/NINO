@@ -859,6 +859,9 @@ check('agent resources: detects over-capacity, duplicate IDs, owner mismatch and
   assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
     agents: [validResourceAgent({ last_seen_at: '2026-12-09T11:00:00.000Z' })],
   })).ok, false);
+  assert.strictEqual(agentResources.validateSnapshot(validResourceSnapshot({
+    pools: [validResourcePool({ observed_at: '2026-12-09T11:00:00.000Z' })],
+  })).ok, false);
 });
 check('agent resources: enforces per-agent session/task limits and rejects malformed snapshots safely', () => {
   const busy = validResourceSnapshot({
