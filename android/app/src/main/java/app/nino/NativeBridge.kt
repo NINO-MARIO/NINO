@@ -142,6 +142,7 @@ class NativeBridge(
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
+    private val llmCancels = BridgeLlmCancellationRegistry()
     private val requestRegistry = BridgeRequestRegistry()
 
     @Volatile
@@ -214,7 +215,7 @@ class NativeBridge(
             "cancel" -> {
                 val t = m.optString("target")
                 jobs.remove(t)?.disconnect()
-                cancels[t]?.let { llm.cancelGeneration(t, it) }
+                llmCancels.cancel(t) { requestId, flag -> llm.cancelGeneration(requestId, flag) }
                 send(done())
             }
 
@@ -519,12 +520,12 @@ class NativeBridge(
     /** An LLM op runs on the pool with its own cancel flag, registered under the request id so "cancel" reaches it. */
     private fun llmOp(send: (JSONObject) -> Unit, id: String, tag: String, block: (AtomicBoolean) -> JSONObject) {
         val flag = AtomicBoolean(false)
-        cancels[id] = flag
+        check(llmCancels.register(id, flag)) { "duplicate LLM cancellation owner: $id" }
         async(send, tag) {
             try {
                 block(flag)
             } finally {
-                cancels.remove(id, flag)
+                llmCancels.release(id, flag)
             }
         }
     }
