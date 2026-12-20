@@ -94,4 +94,15 @@ check('ค่างบต้องเป็นจำนวนเต็มบว�
   assert.throws(() => createBudget({ maxCalls: 0, maxFails: 1 }));
   assert.throws(() => createBudget({ maxCalls: 1, maxFails: 1.5 }));
 });
+
+check('บันทึกมีจำนวนรายการสูงสุดและไม่ทิ้งหลักฐานเก่าเงียบ ๆ', () => {
+  const a = createLog('agent-bounded');
+  for (let i = 0; i < 100; i++) assert.strictEqual(a.append('observed', 'entry-' + i).ok, true);
+  assert.strictEqual(a.view().length, 100);
+  const overflow = a.append('observed', 'entry-overflow');
+  assert.strictEqual(overflow.ok, false);
+  assert.strictEqual(a.view().length, 100);
+  assert.strictEqual(a.view()[0].text, 'entry-0');
+  assert.strictEqual(a.view()[99].text, 'entry-99');
+});
 console.log('PASS ' + passed + ' checks');
