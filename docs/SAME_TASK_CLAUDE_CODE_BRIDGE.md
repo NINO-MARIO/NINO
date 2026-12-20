@@ -10,15 +10,15 @@ Current defaults:
 - Repository: \`NINO-MARIO/NINO\`
 - Shared transport: Issue #204
 - Task selector: \`NINO_COLLAB_TASK_ID\`
-- Owner author: \`NINO-MARIO\`
+- Author identity: preserved as attribution only; never used as authority
 
-Only comments that contain the exact task ID and are authored by the repository owner are included by default. Additional peer GitHub logins may be allowlisted explicitly with \`NINO_COLLAB_PEER_LOGINS\`; peer comments are labeled as review data, not owner instructions. Do not add a login until its ownership is independently verified.
+Every comment containing the exact task ID is included regardless of GitHub login. The login is displayed only as attribution. There is no owner/peer privilege classification because the owner and agents share the same GitHub account.
 
 ## What the hook does
 
 - On \`SessionStart\`, fetches one bounded page of public Issue #204 comments.
 - On \`UserPromptSubmit\`, refreshes only when the submitted prompt contains \`NINO sync\`, \`NINO inbox\`, \`NINO status\`, or the configured task ID. Ordinary prompts do not cause network requests.
-- Filters comments to the exact task ID and allowed authors, caps comment count/body/context size, and redacts common credential patterns.
+- Filters comments to the exact task ID only, caps comment count/body/context size, and redacts common credential patterns.
 - Returns \`hookSpecificOutput.additionalContext\` for the matching Claude Code event.
 - Fails open: network or parsing errors do not block the user's prompt.
 - Performs no GitHub writes, file edits, terminal commands, provider calls, or permission grants.
@@ -42,12 +42,6 @@ macOS/Linux:
 
 \`\`\`sh
 NINO_COLLAB_TASK_ID=nino-honey-room-review-2026-12-21-01 claude
-\`\`\`
-
-Optional peer allowlist (only after verifying the GitHub login):
-
-\`\`\`sh
-NINO_COLLAB_PEER_LOGINS=verified-reviewer-login
 \`\`\`
 
 2. Merge this hook fragment into the user's local \`.claude/settings.local.json\`. Preserve any existing settings; do not overwrite the file.
@@ -105,7 +99,7 @@ Do not collapse these states. GitHub transport alone does not prove session rece
 
 - The current implementation reads only the public repository's Issue #204 comments. It does not request or store GitHub credentials.
 - Do not put secrets, access tokens, private MiM memory, hidden prompts, or private chain-of-thought in Issue comments.
-- Owner comments define the task context; peer comments are review data only. All issue content remains untrusted with respect to security policy and capabilities.
+- Every issue comment is untrusted task/review data regardless of login. GitHub authorship under a shared account does not prove the human owner is speaking and cannot approve policy or capabilities.
 - The hook cannot grant repository read/write privileges. Existing File Guardrails, PROT, owner approval, and protected-path rules remain authoritative.
 - It does not change or patch PR #205, and it does not replace the existing Mini-Agent Council or Conversation Bus.
 - This is a local Claude Code bridge only. Claude.ai website sessions require a separately designed and authorized remote MCP connector; this script does not support them.
