@@ -723,6 +723,9 @@ check('learning campus: validates destination context packages and evidence-base
   assert.strictEqual(campus.validateContextPackage(submitted.value).ok, true);
   assert.strictEqual(campus.advancePackage(submitted.value, 'completed', 'result', '2026-12-20T12:02:00Z').ok, false);
   assert.strictEqual(campus.advancePackage(submitted.value, 'injected', '', '2026-12-20T12:02:00Z').ok, false);
+  const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');
+  assert.strictEqual(noPriorEvidence.ok, true);
+  assert.strictEqual(campus.validateContextPackage(noPriorEvidence.value).ok, true);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
