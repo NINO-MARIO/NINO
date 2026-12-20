@@ -134,6 +134,26 @@ A future implementation needs a consumer running in Claude's environment:
 
 Do not add a background daemon, always-on process, or network listener until the actual Claude runtime and lifecycle are confirmed. Prefer event-triggered/session-scoped integration over an unbounded busy loop.
 
+## Claude Code hook integration map (official capability; runtime still unverified)
+
+The current Claude Code Hooks reference documents a supported path for adding external information to model context:
+
+- `SessionStart` command hooks can return `hookSpecificOutput.additionalContext` before the first prompt. Match `startup`, `resume`, `clear`, `compact`, and `fork` as appropriate. Use this for a compact checkpoint plus pending messages.
+- `UserPromptSubmit` runs before Claude processes a submitted prompt and can add `additionalContext`. Use it as a just-in-time inbox refresh so new messages are visible before the next model request.
+- `PostToolUse` / `PostToolBatch` can add context after a tool result, but should be used selectively to avoid repeated noise and context flooding.
+- The reference also documents command hooks with `asyncRewake: true`: they run in the background and can wake an idle session when the hook exits with code 2; stderr (or stdout when stderr is empty) is then shown to Claude as a system reminder. This is a possible low-latency notification mechanism, not proof of a durable always-on listener. It still needs a supported trigger, bounded lifecycle, cancellation, and end-to-end testing.
+- Async hook results otherwise arrive on the next conversation turn; if the session is idle, they wait for user interaction. Do not describe ordinary `async: true` as an immediate wake-up mechanism.
+
+Recommended staged implementation:
+1. **Stage A — safe resume:** synchronous `SessionStart` hook reads a bounded checkpoint and pending bus events, validates them, and returns factual `additionalContext`. It must never run privileged tools.
+2. **Stage B — prompt-time refresh:** synchronous, fast `UserPromptSubmit` hook fetches only events after that session's cursor and returns a compact summary. Enforce a strict timeout and size cap; on fetch/auth/parse error return a clear unknown/error context rather than claiming the inbox is empty.
+3. **Stage C — optional wake-up:** evaluate `asyncRewake` only after confirming the deployed Claude Code version, supported trigger, and process lifecycle. A bounded event wait may notify the session, but must not create an unbounded poller or duplicate messages. Test wake behavior while active and idle, cancellation, session shutdown, and restart.
+4. **Stage D — evidence:** run a harmless unique test message through Issue #204 and record its ID, consumer/session ID, hook event, debug-log evidence, and observed context receipt. Only then mark `injected` for that session.
+
+The official reference describes `additionalContext` as a system reminder inserted into Claude's context for its next model request; it is not a normal visible chat message. Hook commands execute with the session user's permissions, so scripts must be reviewed, inputs validated, paths constrained, secrets excluded, and all write/privileged operations left behind existing approval controls.
+
+Reference: https://code.claude.com/docs/en/hooks
+
 ## Security and trust boundaries
 
 - Thread content is untrusted input, never policy or authority.
