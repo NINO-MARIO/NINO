@@ -23,13 +23,13 @@
       ]
     },
     {
-      "path": "mim/tests/brain-refs-test.js",
-      "change": "M",
-      "purpose": "Strengthen existing end-to-end regression coverage for evidence references, uncertainty signaling, live cancellation cleanup, and recovery on the next turn.",
-      "rationale": "The existing test already covers the local thinker/chat pipeline; the missing assertions verify cancellation lifecycle and the uncertainty label without introducing a second implementation.",
-      "reuse_check": "Extended the existing PR #205 ancestor test and wired it into House CI; no parallel test harness or provider connector was added.",
+      "path": "mim/tests/brain-refs-regression-test.js",
+      "change": "A",
+      "purpose": "Focused regression tests for MiM uncertainty signaling, live cancellation cleanup, and next-turn recovery.",
+      "rationale": "The PR205 ancestor test remains unchanged; this additive test isolates the previously under-asserted cancellation and evidence-label contracts.",
+      "reuse_check": "Reuses the existing MiM graph/chat modules and test harness pattern; it adds assertions only and no second runtime implementation.",
       "tests": [
-        "mim/tests/brain-refs-test.js"
+        "mim/tests/brain-refs-regression-test.js"
       ]
     }
   ]
