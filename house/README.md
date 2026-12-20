@@ -7,6 +7,7 @@
 - `rules.js` กฎแจ้งเตือนเป็นฟังก์ชันบริสุทธิ์ ค่าเกณฑ์อยู่ที่ THRESHOLDS ที่เดียว
 - `build.js` รวบรวมสถานะจริงจาก git, GitHub (REST), `inbox.md` และบันทึกการใช้โทเค็นของเซสชัน
 - `inbox.md` คิวงานจากผู้ใช้ให้ Claude
+- `coordinator.js` รวม snapshot Agent/Task และตรวจ dependency/health แบบอ่านอย่างเดียว ไม่มีการ dispatch งาน
 - `coordination-model.js` สัญญาตรวจ agent/task/lease และการเปลี่ยนสถานะ (pure validation; ยังไม่ dispatch งาน)\n- `ARCHITECTURE.md` สถาปัตยกรรม House แบบแยก control, coordination, execution และ evidence planes พร้อม agent registry, task graph, leases, capability policy, context bridge, observability และ roadmap (ข้อเสนอ ยังไม่ใช่ runtime ที่ deploy แล้ว)\n- `CONVERSATION_BUS.md` โปรโตคอลออกแบบสำหรับกระทู้ร่วม, checkpoint และการเชื่อม Claude Code Hooks (ยังไม่ใช่ consumer ที่ติดตั้งจริง)
 - `conversation-bus.js` ตัวตรวจสอบซองข้อความแบบ pure function และ deduplication; ยังไม่เชื่อมต่อเครือข่ายหรือ Session
 - `conversation-bus.js` มีตัวตรวจ cursor/checkpoint และฟังก์ชันอ่านหลัง cursor แบบ pure; ยังไม่บันทึกสถานะหรือเชื่อม Session
