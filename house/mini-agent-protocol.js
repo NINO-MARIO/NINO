@@ -20,6 +20,14 @@ const MAX_PARENT_TURNS = 8;
 const MAX_EVIDENCE = 8;
 const MAX_CONTENT = 6000;
 const MAX_NOTE = 1200;
+const ROLE_PHASES = {
+  claude_delegate: ['proposal', 'cross_review', 'revision'],
+  chatgpt_delegate: ['proposal', 'cross_review', 'revision'],
+  researcher: ['proposal', 'cross_review', 'revision'],
+  reviewer: ['cross_review'],
+  synthesis_chair: ['synthesis'],
+  human_owner: ['owner_decision'],
+};
 
 function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function validId(value) { return typeof value === 'string' && ID_RE.test(value); }
@@ -131,6 +139,8 @@ function validateTranscript(session, turns) {
     if (!checked.ok) { errors.push('turns[' + index + ']: ' + checked.errors.join(', ')); return; }
     if (turn.session_id !== session.session_id) errors.push('turns[' + index + '] belongs to another session');
     if (!participantIds.has(turn.participant_id)) errors.push('turns[' + index + '] participant is not in this session');
+    const participant = session.participants.find(item => item.participant_id === turn.participant_id);
+    if (participant && !(ROLE_PHASES[participant.role] || []).includes(turn.phase)) errors.push('turns[' + index + '] phase is not allowed for participant role');
     if (turnIds.has(turn.turn_id)) errors.push('duplicate turn_id ' + turn.turn_id);
     turnIds.add(turn.turn_id);
     if (turn.sequence !== previousSequence + 1) errors.push('turn sequence must be contiguous and ordered');
@@ -154,6 +164,8 @@ function appendTurn(session, turns, turn) {
   const checked = validateTranscript(session, turns);
   if (!checked.ok) return { ok: false, errors: checked.errors, session: null, turns: null };
   if (!turn || !bus.isRfc3339Timestamp(turn.created_at) || Date.parse(turn.created_at) < Date.parse(session.updated_at)) return { ok: false, errors: ['new turn timestamp must not precede the session update'], session: null, turns: null };
+  const requiredStatus = { proposal: ['collecting'], cross_review: ['cross_review'], revision: ['revision'], synthesis: ['cross_review', 'revision'], owner_decision: ['synthesized'] };
+  if (!(requiredStatus[turn.phase] || []).includes(session.status)) return { ok: false, errors: ['turn phase does not match current session status'], session: null, turns: null };
   const nextTurns = turns.concat([turn]);
   const nextSession = Object.assign({}, session, { turn_count: nextTurns.length, updated_at: turn.created_at });
   const nextCheck = validateTranscript(nextSession, nextTurns);
@@ -180,7 +192,7 @@ function advanceSession(session, nextStatus, updatedAt, evidenceRef) {
 }
 
 module.exports = {
-  PROVIDERS, REPRESENTATIONS, IDENTITY_STATES, ROLES, ADAPTER_KINDS, TURN_PHASES, SESSION_STATES, CONTEXT_CLASSES,
+  PROVIDERS, REPRESENTATIONS, IDENTITY_STATES, ROLES, ADAPTER_KINDS, TURN_PHASES, SESSION_STATES, CONTEXT_CLASSES, ROLE_PHASES,
   MAX_PARTICIPANTS, MAX_TURNS, validateParticipantCard, validateTurn, validateSession,
   validateTranscript, appendTurn, advanceSession,
 };
