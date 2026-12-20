@@ -166,7 +166,7 @@ function validateConsumerReceipt(receipt, value) {
   if (value && receipt.content_sha256 !== contextPackageDigest(value)) errors.push('consumer receipt digest does not match package content');
   if (!bus.isRfc3339Timestamp(receipt.observed_at)) errors.push('consumer receipt observed_at is invalid');
   if (value && bus.isRfc3339Timestamp(receipt.observed_at) &&
-      (Date.parse(receipt.observed_at) < Date.parse(value.updated_at || value.created_at) ||
+      (Date.parse(receipt.observed_at) < Date.parse(value.created_at) ||
        Date.parse(receipt.observed_at) > Date.parse(value.expires_at))) errors.push('consumer receipt timestamp is outside package delivery window');
   string(receipt.evidence_ref, 2048, 'consumer receipt evidence_ref', errors);
   exactKeys(receipt, required, errors);
@@ -207,7 +207,7 @@ function validateContextPackage(value) {
     const receiptCheck = validateConsumerReceipt(value.consumer_receipt, value);
     if (!receiptCheck.ok) errors.push(...receiptCheck.errors);
     if (value.content_sha256 !== contextPackageDigest(value)) errors.push('injected package must store its content digest');
-    if (value.last_evidence !== value.consumer_receipt.evidence_ref) errors.push('last_evidence must reference the consumer receipt');
+    if (value.status === 'injected' && value.last_evidence !== value.consumer_receipt.evidence_ref) errors.push('injected package last_evidence must reference the consumer receipt');
   }
   return result(errors);
 }
@@ -238,6 +238,7 @@ function recordPackageInjection(value, receipt) {
   if (value.status !== 'submitted') return { ok: false, errors: ['only a submitted package can be marked injected'], value: null };
   const receiptCheck = validateConsumerReceipt(receipt, value);
   if (!receiptCheck.ok) return { ok: false, errors: receiptCheck.errors, value: null };
+  if (Date.parse(receipt.observed_at) < Date.parse(value.updated_at || value.created_at)) return { ok: false, errors: ['consumer receipt predates package submission'], value: null };
   if (value.evidence.includes(receipt.evidence_ref) || value.evidence.length >= 8) return { ok: false, errors: ['consumer receipt evidence must be new and fit within the evidence limit'], value: null };
   const digest = contextPackageDigest(value);
   return {
