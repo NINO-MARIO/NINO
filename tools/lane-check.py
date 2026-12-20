@@ -16,32 +16,38 @@ REQUIRED_TASK_FIELDS = {'task_id', 'objective', 'acceptance_criteria', 'base_sha
 def validate_collaboration_contract(config):
     errors = []
     collaboration = config.get('collaboration', {}) if isinstance(config, dict) else {}
+    if not isinstance(collaboration, dict):
+        errors.append('collaboration contract must be an object')
+        collaboration = {}
     if collaboration.get('mode') != 'same-task':
         errors.append('collaboration mode must remain same-task')
     participants = collaboration.get('participants', [])
-    if not isinstance(participants, list):
-        errors.append('participants must be a list')
+    if not isinstance(participants, list) or not all(isinstance(peer, str) for peer in participants):
+        errors.append('participants must be a list of peer identifiers')
     else:
         missing = sorted(REQUIRED_PARTICIPANTS - set(participants))
         if missing:
             errors.append('first-class peers missing: ' + ', '.join(missing))
+    participant_policy = collaboration.get('participant_policy', '')
+    if not isinstance(participant_policy, str) or 'ระดับเดียวกัน' not in participant_policy or 'ห้ามอนุมานสิทธิ์' not in participant_policy:
+        errors.append('participant policy must preserve peer parity and reject login-based authority inference')
     task_contract = collaboration.get('task_contract', [])
-    if not isinstance(task_contract, list) or not REQUIRED_TASK_FIELDS.issubset(set(task_contract)):
+    if not isinstance(task_contract, list) or not all(isinstance(field, str) for field in task_contract) or not REQUIRED_TASK_FIELDS.issubset(set(task_contract)):
         errors.append('task contract is missing required shared-task fields')
     objective = collaboration.get('objective_policy', '')
-    if 'objective เดียวกัน' not in objective or 'ห้ามแยก' not in objective:
+    if not isinstance(objective, str) or 'objective เดียวกัน' not in objective or 'ห้ามแยก' not in objective:
         errors.append('objective policy must forbid splitting the shared objective')
     parallel = collaboration.get('parallel_policy', '')
-    if 'งานเดียวกัน' not in parallel or 'ตรวจทาน' not in parallel:
+    if not isinstance(parallel, str) or 'งานเดียวกัน' not in parallel or 'ตรวจทาน' not in parallel:
         errors.append('parallel policy must require shared-task cross-review')
     write = collaboration.get('write_policy', '')
-    if 'จองระดับไฟล์หรือฟังก์ชัน' not in write or 'หนึ่งผู้เขียน' not in write:
+    if not isinstance(write, str) or 'จองระดับไฟล์หรือฟังก์ชัน' not in write or 'หนึ่งผู้เขียน' not in write:
         errors.append('write policy must reserve only overlapping write scopes')
     verification = collaboration.get('verification_policy', '')
-    if 'exact same head SHA' not in verification:
+    if not isinstance(verification, str) or 'exact same head SHA' not in verification:
         errors.append('verification policy must bind evidence to the exact same head SHA')
     transport = collaboration.get('shared_transport', '')
-    if not all(state in transport for state in ('posted', 'fetched', 'injected', 'acknowledged', 'completed')):
+    if not isinstance(transport, str) or not all(state in transport for state in ('posted', 'fetched', 'injected', 'acknowledged', 'completed')):
         errors.append('shared transport must keep delivery lifecycle states distinct')
     path_groups = config.get('lanes', {}) if isinstance(config, dict) else {}
     if not isinstance(path_groups, dict) or not path_groups:
