@@ -394,7 +394,7 @@ check('delivery store: append posted แล้วอ่านคืนจาก 
   assert.strictEqual(result.duplicate, false);
   const restored = deliveryStore.readLedger(ledgerPath);
   assert.strictEqual(restored.entries.length, 1);
-  assert.strictEqual(restored.latest['msg-ledger-0001\\nclaude-session-a'].status, 'posted');
+  assert.strictEqual(restored.latest['msg-ledger-0001\nclaude-session-a'].status, 'posted');
 });
 check('delivery store: transition ต่อเนื่องและ replay ซ้ำไม่เพิ่มแถว', () => {
   const fetched = Object.assign({}, postedRecord, {
