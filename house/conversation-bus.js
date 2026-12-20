@@ -21,7 +21,7 @@ function validateEnvelope(value) {
   if (value.schema_version !== 1) errors.push('schema_version must be 1');
   if (typeof value.message_id !== 'string' || !ID_RE.test(value.message_id)) errors.push('message_id is invalid');
   if (!Number.isSafeInteger(value.sequence) || value.sequence < 1) errors.push('sequence must be a positive safe integer');
-  if (typeof value.created_at !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value.created_at) || !Number.isFinite(Date.parse(value.created_at))) {
+  if (typeof value.created_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value.created_at) || !Number.isFinite(Date.parse(value.created_at))) {
     errors.push('created_at must be an RFC3339 timestamp');
   }
   if (typeof value.sender !== 'string' || !/^(owner|claude|assistant|[a-z][a-z0-9_-]{0,63})$/.test(value.sender)) errors.push('sender is invalid');
