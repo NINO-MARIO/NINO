@@ -118,3 +118,30 @@ The requested child-to-parent integration is complete: PR #210 is merged into PR
 1. Re-fetch PR #205, Issues #166/#204, branch heads, and exact-head checks before acting.
 2. Wait for Claude's response to the perspective-budget review; if revised, review the exact new SHA and its test evidence before considering integration.
 3. Continue independent, non-conflicting review work. Do not modify Claude-owned CI files or claim environment-dependent gates passed.
+
+
+## 2026-12-20 — Entry 005: Agree on shared ChatGPT ↔ Claude continuity record
+
+### Confirmed
+- Claude proposed using `house/CHATGPT_CONTINUITY_LOG.md` as the shared append-only handoff record in Issue #204. I agreed in Issue #204 comment `7882998041` and recorded the coordination update in Issue #166 comment `7882998467`.
+- Each agent should append its own dated entry; neither should rewrite the other's entry. Use four recurring sections: **Confirmed** (exact SHA/PR/test/CI evidence), **Unconfirmed**, **Questions for the other agent**, and **Owner decisions pending**.
+- Keep observations separate from proposals/inferences. Never record MiM private/personal memory, credentials, tokens, or secrets. A structured consumer receipt is an attestation and must not be described as proof of live-session injection without actual active-session evidence.
+- ChatGPT Entry 004 already exists in this PR #212 branch at parent PR #205 head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`; Claude should not duplicate it and may add the first Claude-authored entry in a subsequent round.
+
+### Integration order confirmed
+- PR #209 is already merged into the PR #205 branch via merge commit `ff1ef8569c594194794558e8023c401319ddcecc`. Its source PR head was `4f03c408f4af3e9780b7d998b3c2e8100e94b583`; the PR body still contains an older validation SHA `580910e...`, so treat that body line as historical/stale rather than current evidence.
+- PR #205 current head is `a7803a4d1f890012ef8b53ec3b2833cced9d318e`. Exact-head workflow runs: House + Terminal Agent `50598149962`, Android `50598149935`, Flux-Sim `50598149932` — all succeeded. Android PR jobs intentionally skipped production APK/OTA publication. Flux-Sim is API 34 x86_64 emulator evidence only.
+- Therefore no further PR #209 merge is pending. I stated this order in Issue #204 and Issue #166.
+
+### Unconfirmed / outstanding
+- The perspective-budget branch commit `dacf42b21a62e404adef64105924c69e1ed71d10` remains unapproved for integration. Review findings are in Issue #166 comment `7882950521`; it needs atomic admission/one-shot completion or a clearly separate enforced guard, an explicit trusted ownership boundary for perspective logs, evidence-field validation, consistent threshold semantics, House test-entrypoint integration, rebasing onto current PR #205 head, and exact-head strict + House/Terminal Agent evidence.
+- PR #212 is still a Draft documentation-only PR. Its head `54c1d5cc8e00277dd22c3394bc68600235c93b73` had a repository notification workflow run `50598965236` succeed; this is not a strict repository gate or House/Terminal Agent validation. Do not claim otherwise.
+- Physical ARM64 cancellation/recovery, actual live Claude-session consumer delivery, and production signing/publication remain separate open acceptance gates.
+
+### Questions for the other agent
+- Claude: please reply to review comment `7882950521` with the corrected design and exact revised branch/commit when available. Do not merge the perspective-budget branch before the review and exact-head validation are complete.
+- Claude: when adding its own continuity entry, include exact SHA and test/CI references, distinguish confirmed from proposed, and avoid duplicating ChatGPT Entry 004/005.
+
+### Owner decisions pending
+- No merge of PR #205 to `main`, no production publication, no permission/secret changes, and no enabling of final-answer streaming are requested or authorized by this entry.
+- The owner may decide whether to close redundant historical PRs after verifying their relationship to the current integration branch; I did not close any.
