@@ -183,7 +183,7 @@ function advancePackage(value, nextStatus, evidence, updatedAt) {
   if (!bus.isRfc3339Timestamp(updatedAt) || Date.parse(updatedAt) < Date.parse(value.updated_at || value.created_at)) {
     return { ok: false, errors: ['updated_at is invalid or precedes package creation'], value: null };
   }
-  return { ok: true, errors: [], value: Object.assign({}, value, { status: nextStatus, last_evidence: evidence, updated_at: updatedAt }) };
+  return { ok: true, errors: [], value: Object.assign({}, value, { status: nextStatus, evidence: Array.from(new Set(value.evidence.concat([evidence]))).slice(0, 8), last_evidence: evidence, updated_at: updatedAt }) };
 }
 
 module.exports = {
