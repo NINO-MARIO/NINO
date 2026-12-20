@@ -84,8 +84,8 @@ function summarize(input) {
     unresolved_dependency_count: unresolvedDependencies.length,
     unresolved_dependencies: unresolvedDependencies,
     dependency_cycle: hasCycle,
-    health: hasCycle || unresolvedDependencies.length ? 'degraded' :
-      agentCounts.stale || agentCounts.degraded ? 'degraded' : 'observed',
+    health: hasCycle || unresolvedDependencies.length || agentCounts.stale || agentCounts.degraded ||
+      taskCounts.blocked || taskCounts.failed ? 'degraded' : 'observed',
   };
   return { ok: true, errors: [], value };
 }
