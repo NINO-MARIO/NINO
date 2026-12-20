@@ -1,5 +1,5 @@
 # self-upgrade
-แก้โค้ดแอป (js/css) ในเครื่องตัวเองทันที ไม่ต้องรอ GitHub — เก็บใน Cache 'nino-ovr' แล้ว service worker เสิร์ฟทับไฟล์เดิม
+แก้ JS/CSS ในเครื่องผ่าน Cache โดยไม่ต้องรอ GitHub
 ## ขั้นตอน
 1. อ่านโค้ดที่จะแก้ก่อน (gh_read หรือ self_patch ไม่ส่ง ops เพื่อดูไม่ได้ — ใช้ gh_grep/gh_read)
 2. self_patch {path,ops:[{find,replace}]} — find ต้องเจอ 1 จุดพอดี · ระบบตรวจ syntax ก่อนบันทึก
