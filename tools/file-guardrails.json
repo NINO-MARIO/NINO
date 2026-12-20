@@ -31,7 +31,9 @@
     "tools/file-guardrails.json",
     "tools/file-guardrails.js",
     "tools/file-guardrails-check.js",
-    "docs/FILE_GUARDRAILS.md"
+    "docs/FILE_GUARDRAILS.md",
+    "tools/lane-check.py",
+    "tools/lanes.json"
   ],
   "generated_paths": [
     "NOW.md",
