@@ -33,7 +33,9 @@
     "tools/file-guardrails-check.js",
     "docs/FILE_GUARDRAILS.md",
     "tools/lane-check.py",
-    "tools/lanes.json"
+    "tools/lanes.json",
+    "house/perspective-log.js",
+    "house/perspective-log.test.js"
   ],
   "generated_paths": [
     "NOW.md",
