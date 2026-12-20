@@ -50,7 +50,12 @@ function validateAdmissions(root,changed,ad,roles){
  if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
  if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
  if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
- for(const t of e.tests)if(typeof t!=='string'||!fs.existsSync(path.join(root,t)))return bad('missing regression test: '+t);
+ const wfDir=path.join(root,'.github','workflows');
+ const workflowFiles=fs.existsSync(wfDir)?fs.readdirSync(wfDir).filter(x=>/\\.ya?ml$/i.test(x)).map(x=>fs.readFileSync(path.join(wfDir,x),'utf8')):[];
+ for(const t of e.tests){
+  if(typeof t!=='string'||!fs.existsSync(path.join(root,t)))return bad('missing regression test: '+t);
+  if(!workflowFiles.some(w=>w.includes(t)))return bad('regression test is not wired into a GitHub Actions workflow: '+t);
+ }
  if(c.status!=='D'&&(!fs.existsSync(path.join(root,c.path))||typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script missing or lacks meaningful file role: '+c.path);
  }
  for(const k of map.keys())if(!scripts.some(x=>x.path===k))return bad('stale/unmatched admission record: '+k);
