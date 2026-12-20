@@ -39,7 +39,6 @@ function validateEnvelope(value) {
   if (typeof value.message_id !== 'string' || !ID_RE.test(value.message_id)) errors.push('message_id is invalid');
   if (!Number.isSafeInteger(value.sequence) || value.sequence < 1) errors.push('sequence must be a positive safe integer');
   if (!isRfc3339Timestamp(value.created_at)) errors.push('created_at must be a valid RFC3339 timestamp');
-  }
   if (typeof value.sender !== 'string' || !/^(owner|claude|assistant|[a-z][a-z0-9_-]{0,63})$/.test(value.sender)) errors.push('sender is invalid');
   if (typeof value.lane !== 'string' || !NAME_RE.test(value.lane)) errors.push('lane is invalid');
   if (typeof value.kind !== 'string' || !KINDS.has(value.kind)) errors.push('kind is invalid');
