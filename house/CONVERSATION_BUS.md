@@ -134,6 +134,21 @@ A future implementation needs a consumer running in Claude's environment:
 
 Do not add a background daemon, always-on process, or network listener until the actual Claude runtime and lifecycle are confirmed. Prefer event-triggered/session-scoped integration over an unbounded busy loop.
 
+## Repository baseline audit (2026-12-20)
+
+Verified against the current `main` branch during protocol planning:
+
+- `house/README.md` describes House as a read-only status/notification surface. It reads local Git state, remote refs, GitHub CLI/connector snapshots, `house/inbox.md`, and session token-usage metadata.
+- `house/build.js` documents explicit invocation modes (`node house/build.js`, `--write`, and `--ci`) and explicitly says there is no timer or keep-alive. Its transcript reader extracts token-usage metadata, not conversation contents.
+- `house/inbox.md` is currently a human-maintained task queue; it is not a Claude session-context injection channel.
+- A project-level `.claude/settings.json` was not found on `main`. This does not prove that no user-level or plugin hook exists in Claude's environment; that runtime configuration is not visible from this repository inspection.
+- Therefore the current House is a snapshot/notification system, not a live bus consumer. The PR's protocol is a design proposal until a Claude-side hook/consumer is installed and tested in the actual Claude environment.
+
+Relevant continuity history:
+- PR #160 (“make work resumable across sessions”) is now closed and unmerged. Its historical CI blocker was full-SHA action pinning at workflow setup; do not assume its proposed continuity work was integrated.
+- PR #186 (“Reduce raw chat context to the latest 10 messages”) is merged. It reduces raw model context to the latest 10 messages while retaining older facts through the existing summarization mechanism and preserving user-visible IndexedDB chat archives. This is a useful precedent for compact checkpoints without deleting source history.
+- House's newer visibility work is in PR #202 (CI-running + PR activity awareness), still Draft at the last verified search. Keep it separate from this conversation-bus protocol PR until each exact head passes.
+
 ## Claude Code hook integration map (official capability; runtime still unverified)
 
 The current Claude Code Hooks reference documents a supported path for adding external information to model context:
