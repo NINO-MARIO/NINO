@@ -430,6 +430,33 @@ c2.ninoSys._hook();
     console.log('  (skip: Playwright/Chromium not installed in this runner)');
   }
 
+
+  console.log('== NINO machine-readable System Map');
+  {
+    const mapGen = require('../gen-codemap');
+    const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nino-system-map-'));
+    const put = (p, s) => { const target = path.join(tmp, p); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, s); };
+    put('tools/file-roles.json', JSON.stringify({ 'js/': 'app code', 'tools/': 'tooling' }));
+    put('tools/lanes.json', JSON.stringify({ lanes: { app: { owner: 'ChatGPT', paths: ['js/**'] }, ci: { owner: 'Claude', paths: ['.github/workflows/**'] } } }));
+    put('index.html', '<script src="js/a.js"></script><script src="js/b.js"></script>');
+    put('js/a.js', 'function alpha() {}');
+    put('js/b.js', 'function beta() {}');
+    put('skills/manifest.json', JSON.stringify(['skills/code/demo/Skill.md', 'skills/code/demo/notebook.md', 'skills/code/demo/docs.md']));
+    put('skills/code/demo/Skill.md', '# demo\nUse for tests.');
+    put('skills/code/demo/notebook.md', '# notes');
+    put('skills/code/demo/docs.md', '# reference');
+    const graph = mapGen.buildGraph(tmp);
+    ok(graph && graph.schema_version === 1, 'System Map declares schema version 1');
+    ok(graph.nodes.some(n => n.id === 'skill:skills/code/demo/Skill.md'), 'System Map indexes Skill books from skills manifest');
+    ok(graph.edges.some(e => e.type === 'has_notebook' && e.from === 'skill:skills/code/demo/Skill.md' && e.to === 'artifact:skills/code/demo/notebook.md'), 'System Map links each Skill to its notebook');
+    ok(graph.edges.some(e => e.type === 'loads_before' && e.from === 'file:js/a.js' && e.to === 'file:js/b.js'), 'System Map records observed index.html script load order');
+    const a = graph.nodes.find(n => n.id === 'file:js/a.js');
+    ok(a && a.role === 'app code' && a.lane && a.lane.owner === 'ChatGPT', 'System Map attaches file role and declared lane metadata');
+    ok(graph.limitations.some(s => /does not infer runtime call graphs/i.test(s)), 'System Map explicitly discloses inferred relationships it does not claim');
+    eq(JSON.stringify(graph), JSON.stringify(mapGen.buildGraph(tmp)), 'System Map output is deterministic for identical source files');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
