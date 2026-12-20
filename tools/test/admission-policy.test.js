@@ -40,4 +40,4 @@ const wrongBase = { ...base, baseSha: 'f'.repeat(40) };
 assert.strictEqual(evaluateEvidence(wrongBase, DEEP).accepted, false);
 assert.strictEqual(evaluateEvidence(null, DEEP).accepted, false);
 
-console.log('admission-policy: 18 assertions passed');
+console.log('admission-policy: 19 assertions passed');
