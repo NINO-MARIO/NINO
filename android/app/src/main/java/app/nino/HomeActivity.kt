@@ -111,8 +111,10 @@ class HomeActivity : Activity() {
     }
 
     private fun cancelHomeLlmJobs() {
-        llmJobs.values.forEach { it.set(true) }
-        try { llm.stopGeneration() } catch (_: Throwable) { }
+        llmJobs.entries.forEach { entry ->
+            try { llm.cancelGeneration(entry.key, entry.value) }
+            catch (_: Throwable) { entry.value.set(true) }
+        }
     }
 
     private fun openMainActivity(agentMode: String? = null) {
@@ -195,7 +197,8 @@ class HomeActivity : Activity() {
         /** ส่งเฉพาะบทสนทนาที่มีขนาดจำกัดเข้า llama.cpp และสตรีมข้อความกลับไปยังฟองคำพูด */
         @JavascriptInterface
         fun llmChat(requestId: String, model: String, messagesJson: String, maxTokens: Int, temperature: Double) {
-            startHomeLlmJob(requestId, "chat") { cancel ->
+            val id = safeLlmRequestId(requestId) ?: return
+            startHomeLlmJob(id, "chat") { cancel ->
                 val spec = NinoLlm.SPECS[model] ?: throw LlmError("UNKNOWN_MODEL")
                 if (!llm.libraryOk()) throw LlmError("UNSUPPORTED_DEVICE")
                 if (!llm.isInstalled(spec)) throw LlmError("NOT_INSTALLED")
@@ -212,7 +215,7 @@ class HomeActivity : Activity() {
                 }
                 if (totalChars > 6000) throw LlmError("INPUT_TOO_LARGE")
                 llm.chat(
-                    model, messages, maxTokens.coerceIn(32, 384),
+                    id, model, messages, maxTokens.coerceIn(32, 384),
                     temperature.coerceIn(0.0, 1.5), false, cancel
                 ) { chunk ->
                     homeLlmEvent("ninoHomeLlmChunk", JSONObject().put("id", requestId).put("text", chunk))
@@ -223,8 +226,9 @@ class HomeActivity : Activity() {
         @JavascriptInterface
         fun llmCancel(requestId: String) {
             val id = safeLlmRequestId(requestId) ?: return
-            llmJobs[id]?.set(true)
-            try { llm.stopGeneration() } catch (_: Throwable) { }
+            val cancel = llmJobs[id] ?: return
+            try { llm.cancelGeneration(id, cancel) }
+            catch (_: Throwable) { cancel.set(true) }
         }
 
         @JavascriptInterface
