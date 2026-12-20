@@ -425,5 +425,7 @@
   "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)",
   "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
   "tools/terminal-agent-workspace.sh": "Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation",
-  "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md": "Unified Terminal Agent flow for candidate worktrees, trusted script admission, risk-adaptive evidence, quarantine, and guarded promotion"
+  "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md": "Unified Terminal Agent flow for candidate worktrees, trusted script admission, risk-adaptive evidence, quarantine, and guarded promotion",
+  "tools/admission-policy.js": "Pure risk-tier classification and fail-closed evidence evaluation for direct-to-main candidate admission",
+  "tools/test/admission-policy.test.js": "Regression tests for risk classification, stale/missing evidence rejection, and Terminal Agent deep-risk routing"
 }
