@@ -17,7 +17,7 @@ jobs:
   candidate-static-and-unit:
     name: Candidate static and isolated unit checks
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -25,29 +25,66 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
+          path: candidate
           fetch-depth: 100
           persist-credentials: false
+
+      - name: Checkout current main as the trusted admission base
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          path: trusted
+          fetch-depth: 100
+          persist-credentials: false
+
+      - name: Require candidate to descend from the exact current main
+        id: base
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          BASE_SHA="$(git -C ../trusted rev-parse HEAD)"
+          MERGE_BASE="$(git merge-base "$BASE_SHA" "$GITHUB_SHA")"
+          test "$MERGE_BASE" = "$BASE_SHA" || {
+            echo "::error::Candidate is stale or diverged from current main; rebuild and rerun admission."
+            exit 1
+          }
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+          echo "candidate base verified: $BASE_SHA"
+
+      - name: Fetch immutable PR #205 provenance refs
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 --no-tags origin f562900cbbc67c802f9220d23c72e933d97a62ba
+          git fetch --depth=1 --no-tags origin refs/heads/archive/pr205-ancestor:refs/remotes/origin/archive/pr205-ancestor
+          test "$(git rev-parse refs/remotes/origin/archive/pr205-ancestor)" = "f562900cbbc67c802f9220d23c72e933d97a62ba"
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
 
-      - name: Check syntax without executing candidate entrypoints
+      - name: Check candidate syntax
         run: |
           set -euo pipefail
-          node --check tools/script-filter.js
-          node --check tools/admission-policy.js
-          bash -n tools/terminal-agent-workspace.sh
+          node --check candidate/tools/script-filter.js
+          node --check candidate/tools/admission-policy.js
+          bash -n candidate/tools/terminal-agent-workspace.sh
 
-      - name: Run bounded candidate unit tests
-        env:
-          CI: 'true'
+      - name: Run focused candidate unit tests
         run: |
           set -euo pipefail
-          node tools/script-filter.test.js
-          node tools/test/admission-policy.test.js
-          node tools/test/terminal-agent-workspace.test.js
+          node candidate/tools/script-filter.test.js
+          node candidate/tools/test/admission-policy.test.js
+          node candidate/tools/test/terminal-agent-workspace.test.js
+
+      - name: Run trusted-base Script Water Treatment against candidate
+        run: |
+          set -euo pipefail
+          node trusted/tools/script-filter.js \
+            --root="$GITHUB_WORKSPACE/candidate" \
+            --trusted-workflow-root="$GITHUB_WORKSPACE/trusted" \
+            --base="${{ steps.base.outputs.sha }}"
 
       - name: Report candidate evidence
         if: always()
@@ -55,8 +92,9 @@ jobs:
           {
             echo "### Terminal Agent Candidate Admission"
             echo "- candidate SHA: `$GITHUB_SHA`"
+            echo "- trusted base SHA: `${{ steps.base.outputs.sha }}`"
             echo "- workflow source: trusted default-branch workflow"
             echo "- permissions: contents: read"
             echo "- repository credentials persisted: no"
-            echo "- this workflow does not publish APK/OTA or promote main"
+            echo "- no APK/OTA publication or main promotion"
           } >> "$GITHUB_STEP_SUMMARY"
