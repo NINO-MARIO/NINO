@@ -797,13 +797,18 @@ check('learning campus: enforces destination context allowlists and consumer-att
   assert.strictEqual(campus.validateContextPackage(acknowledged.value).ok, true);
   const badLastEvidence = Object.assign({}, submitted.value, { last_evidence: 'unrecorded-evidence' });
   assert.strictEqual(campus.validateContextPackage(badLastEvidence).ok, false);
-  const expiredTransition = Object.assign({}, submitted.value, { updated_at: '2026-12-22T12:00:00Z' });
-  assert.strictEqual(campus.validateContextPackage(expiredTransition).ok, false);
   const fullEvidence = validPackage({ evidence: ['e1','e2','e3','e4','e5','e6','e7','e8'] });
   assert.strictEqual(campus.advancePackage(fullEvidence, 'submitted', 'e9', '2026-12-20T12:01:00Z').ok, false);
   const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');
   assert.strictEqual(noPriorEvidence.ok, true);
   assert.strictEqual(campus.validateContextPackage(noPriorEvidence.value).ok, true);
+});
+
+check('learning campus: rejects package transition timestamps after expiry', () => {
+  const submitted = campus.advancePackage(validPackage(), 'submitted', 'submission-evidence', '2026-12-20T12:01:00Z');
+  assert.strictEqual(submitted.ok, true);
+  const expiredTransition = Object.assign({}, submitted.value, { updated_at: '2026-12-22T12:00:00Z' });
+  assert.strictEqual(campus.validateContextPackage(expiredTransition).ok, false);
 });
 
 
