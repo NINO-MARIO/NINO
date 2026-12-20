@@ -120,9 +120,10 @@ function validateSession(value) {
   }
   if (!Number.isSafeInteger(value.max_rounds) || value.max_rounds < 1 || value.max_rounds > 2) errors.push('max_rounds must be 1 or 2');
   if (!Number.isSafeInteger(value.turn_count) || value.turn_count < 0 || value.turn_count > MAX_TURNS) errors.push('turn_count is invalid');
-  exactKeys(value, new Set(required.concat(['budget_ref', 'summary_ref'])), errors);
+  exactKeys(value, new Set(required.concat(['budget_ref', 'summary_ref', 'transition_evidence_ref'])), errors);
   if (value.budget_ref !== undefined && !validText(value.budget_ref, 2048)) errors.push('budget_ref is invalid');
   if (value.summary_ref !== undefined && !validText(value.summary_ref, 2048)) errors.push('summary_ref is invalid');
+  if (value.transition_evidence_ref !== undefined && value.transition_evidence_ref !== null && !validText(value.transition_evidence_ref, 2048)) errors.push('transition_evidence_ref is invalid');
   return result(errors);
 }
 
