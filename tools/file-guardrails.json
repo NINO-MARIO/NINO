@@ -25,7 +25,13 @@
     "house/mini-agent-protocol.js",
     "house/coordination-model.js",
     "house/coordinator.js",
-    "house/learning-campus-model.js"
+    "house/learning-campus-model.js",
+    "house/test.js",
+    "tools/file-roles.json",
+    "tools/file-guardrails.json",
+    "tools/file-guardrails.js",
+    "tools/file-guardrails-check.js",
+    "docs/FILE_GUARDRAILS.md"
   ],
   "generated_paths": [
     "NOW.md",
