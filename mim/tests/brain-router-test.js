@@ -62,11 +62,47 @@ async function main() {
   assert.strictEqual(invalid.status, 'error');
   assert.strictEqual(invalid.errorCode, 'INVALID_REQUEST');
 
-  const abstainRegistry = ctx.NINO.BrainRegistry;
+  for (let i = 0; i < 6; i++) {
+    R.register({
+      id: 'bounded.brain.' + i, version: '1.0.0', kind: 'deterministic',
+      privacy: 'local-only', capabilities: ['test.bounded'],
+      availability: () => true, run: () => ({ status: 'ok', value: i })
+    });
+  }
+  const boundedFanout = await Router.route({
+    requestId: 'route-bounded', task: 'test.bounded', input: {}
+  }, { maxBrains: 99 });
+  assert.strictEqual(boundedFanout.results.length, 4, 'fan-out has a hard maximum of four');
+  assert.strictEqual(boundedFanout.omittedBrainIds.length, 2, 'omitted candidates are reported');
+
   const abstainOnly = await Router.route({
     requestId: 'route-abstain', task: 'unused.capability', input: {}
   });
   assert.strictEqual(abstainOnly.status, 'unavailable');
+  // End-to-end check through the real Thai Primary adapter, not a mocked brain.
+  const real = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
+  real.globalThis = real;
+  vm.createContext(real);
+  for (const file of [
+    'mim/engine/00-core.js', 'mim/engine/02-brain-registry.js',
+    'mim/engine/10-text.js', 'mim/data/thai-primary.js', 'mim/engine/57-primary.js'
+  ]) vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), real, { filename: file });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'mim/engine/63-adapters.js'), 'utf8'), real,
+    { filename: 'mim/engine/63-adapters.js' });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'mim/engine/64-brain-router.js'), 'utf8'), real,
+    { filename: 'mim/engine/64-brain-router.js' });
+  const thaiKnown = await real.NINO.BrainRouter.route({
+    requestId: 'thai-route-known', task: 'thai.primary.answer',
+    input: { text: 'ก คืออะไร' }, policy: { network: 'local-only' }
+  });
+  assert.strictEqual(thaiKnown.status, 'ok');
+  assert.strictEqual(thaiKnown.results[0].value.id, 'primary');
+  const thaiUnknown = await real.NINO.BrainRouter.route({
+    requestId: 'thai-route-unknown', task: 'thai.primary.answer',
+    input: { text: 'กินคืออะไร' }, policy: { network: 'local-only' }
+  });
+  assert.strictEqual(thaiUnknown.status, 'abstain', 'real adapter abstention survives the router');
+
   console.log('Brain Router: deterministic local fan-out, privacy, bounds, abstention, and immutability passed.');
 }
 main().catch(error => { console.error(error); process.exit(1); });
