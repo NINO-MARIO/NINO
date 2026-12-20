@@ -34,7 +34,9 @@
   }
 
   function available() {
-    return charModels().length > 0;
+    // Keyboard assistance is usable when either a character model or the local
+    // lexicon/speller/next-word fallback can run. Keep this aligned with decide().
+    return charModels().length > 0 || !!assist();
   }
 
   // ต่อข้อความด้วยโมเดลตัวแรกที่มั่นใจพอ ไม่คืนค่าถ้าไม่มีโมเดลใดมั่นใจ
@@ -62,7 +64,10 @@
       }
       const toks = m.lex.segment(head);
       const last = toks.length ? toks[toks.length - 1].w : '';
-      const pred = last ? m.nw.predict(last, 1) : [];
+      // Punctuation/symbol-only trailing tokens are boundaries, not lexical
+      // context. Never turn them into a next-word prompt.
+      if (!last || !/[\p{L}\p{N}]/u.test(last)) return null;
+      const pred = m.nw.predict(last, 1);
       if (pred.length) return { label: 'ต่อด้วย: ' + pred[0], action: { type: 'append', text: pred[0] + ' ' } };
       return null;
     }

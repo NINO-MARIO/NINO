@@ -39,6 +39,11 @@ ok(!realWord || realWord.action.type !== 'replace', 'คำจริง เป�
 const dict = S.decide('ความรู้ ');
 ok(dict === null || dict.label.startsWith('ต่อด้วย: '), 'หลังเว้นวรรคเสนอได้เฉพาะคำถัดไป');
 
+for (const punctuation of ['ภาษาไทย , ', 'ภาษาไทย ! ', 'ภาษาไทย … ', 'ภาษาไทย 🙂 ']) {
+  ok(S.decide(punctuation) === null,
+    'ไม่เสนอคำถัดไปเมื่อโทเค็นท้ายเป็นเครื่องหมาย/สัญลักษณ์: ' + JSON.stringify(punctuation));
+}
+
 const chars = S.decide('ความรู้');
 ok(chars && chars.label.startsWith('แนะนำ: ') && chars.action.type === 'append', 'ยังไม่เว้นวรรคเสนอตัวอักษรต่อ: ' + (chars && chars.label));
 
