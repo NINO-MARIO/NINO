@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:11:37.109Z",
+  "generatedAt": "2026-12-20T02:35:14.053Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/main-house-state-after-203 ยังไม่มีบนรีโมต",
+      "title": "สาขา HEAD ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/main-house-state-after-203",
+    "branch": "HEAD",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "38178f8",
-      "fullSha": "38178f82678388b504f5f9bd6babd817bb50b05c",
-      "date": "2026-12-20T02:11:26+00:00",
-      "subject": "Add offline character chat to Android Home (#188)"
+      "sha": "a1a574f",
+      "fullSha": "a1a574f777eda60dda1c570d8ecd2ad3bd6d4569",
+      "date": "2026-12-20T02:13:44+00:00",
+      "subject": "chore(house): regenerate state after squash merges (#207)"
     },
     "recent": [
+      {
+        "sha": "a1a574f",
+        "date": "2026-12-20T02:13:44+00:00",
+        "subject": "chore(house): regenerate state after squash merges (#207)"
+      },
       {
         "sha": "38178f8",
         "date": "2026-12-20T02:11:26+00:00",
@@ -44,18 +49,13 @@
         "sha": "158e628",
         "date": "2026-12-19T23:34:33+07:00",
         "subject": "docs: record native cancellation cross-request hazard"
-      },
-      {
-        "sha": "4bf3191",
-        "date": "2026-12-19T19:29:30+07:00",
-        "subject": "Reduce raw chat context to the latest 10 messages (#186)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 200,
-      "mergedPrs": 170
+      "pullRefs": 201,
+      "mergedPrs": 171
     }
   },
   "gh": {
@@ -70,7 +70,7 @@
         "title": "fix(ci): add source label to 9arm base URL for provider lint",
         "createdAt": "2026-12-20T02:07:24Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/206",
-        "draft": true
+        "draft": false
       },
       {
         "number": 205,
@@ -94,13 +94,6 @@
         "draft": true
       },
       {
-        "number": 197,
-        "title": "Add Android 11 APK install diagnostics",
-        "createdAt": "2026-12-19T19:52:01Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/197",
-        "draft": true
-      },
-      {
         "number": 196,
         "title": "fix(ci): build a genuinely installable NINO debug APK",
         "createdAt": "2026-12-19T19:26:52Z",
@@ -108,24 +101,10 @@
         "draft": true
       },
       {
-        "number": 195,
-        "title": "fix(ci): build a genuinely signed NINO-debug APK",
-        "createdAt": "2026-12-19T19:26:23Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/195",
-        "draft": true
-      },
-      {
         "number": 193,
         "title": "feat: integrate NINO Multi-Brain and native request safety",
         "createdAt": "2026-12-19T18:23:39Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/193",
-        "draft": true
-      },
-      {
-        "number": 190,
-        "title": "fix: reset native cancellation state between chat turns",
-        "createdAt": "2026-12-19T17:49:55Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/190",
         "draft": true
       },
       {
@@ -161,28 +140,28 @@
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": null,
-        "status": "queued",
-        "headSha": "38178f8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961221",
-        "createdAt": "2026-12-20T02:11:29Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": null,
-        "status": "queued",
-        "headSha": "38178f8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961138",
-        "createdAt": "2026-12-20T02:11:29Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "a1a574f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50569169505",
+        "createdAt": "2026-12-20T02:13:47Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "a1a574f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50569169618",
+        "createdAt": "2026-12-20T02:13:47Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "38178f8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961107",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961138",
         "createdAt": "2026-12-20T02:11:29Z"
       }
     ]
@@ -192,9 +171,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 283875,
+    "tokens": 319539,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T02:11:36.439Z",
+    "at": "2026-12-20T02:35:13.426Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
