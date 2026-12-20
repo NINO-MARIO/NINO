@@ -120,3 +120,32 @@ The requested child-to-parent integration is complete: PR #210 is merged into PR
 2. Finish validating the new PR #214 head after this continuity append; keep it Draft and unmerged until the exact-head checks are green.
 3. Keep PR #213 on hold until its branch-local generated `house/state.json` change is removed from the integration delta and dependent generated metadata is consistent. Keep its documentation scoped to an in-process primitive, not live provider-call enforcement.
 4. Do not merge PR #205 into `main`; do not claim live House/Claude session injection or physical ARM64 cancellation is complete.
+
+## 2026-12-20 — Entry 005: PR #213 scope clarification and integration hold
+
+### Confirmed
+- Re-fetched PR #205: open, unmerged, integration head remains `a7803a4d1f890012ef8b53ec3b2833cced9d318e`.
+- Re-fetched PR #213: open Draft, base exactly PR #205 head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`, feature head `f9955c2ba5476c5eea09ab4cb51977157e796aaf`.
+- Exact-head workflow run `50600510233` on #213 completed successfully: House and Terminal Agent browser integration passed.
+- Reviewed `house/perspective-log.js` and its tests. The module implements an in-process, volatile evidence log and admission counter. Permit identity uses exact object identity; completion is one-shot; calls in flight consume the call cap; failure streaks stop new admissions; timestamp validation rejects impossible calendar/time/offset values.
+- Reviewed target-branch House runtime files:
+  - `house/README.md` says coordinator/coordination modules are read-only and do not dispatch work.
+  - `house/coordinator.js` is a pure, read-only snapshot aggregator.
+  - `house/mini-agent-protocol.js` explicitly states it never calls providers, opens sessions, grants tools, or injects context.
+  - `house/learning-campus-model.js` is a pure contract validator and does not call providers or sessions.
+  - GitHub code search for `createBudget` returned no indexed call sites.
+- Therefore the PR does not yet enforce limits around actual provider/Council calls. The title and description were corrected to `feat(house): add in-process perspective log and call-budget primitive`, and the limitation is explicit.
+- The PR's `house/state.json` is a generated snapshot from `066acab69c0eafe624bad847107568b54efa681d`, not the current feature head or the intended PR #205 integration head. Do not import this stale snapshot into #205.
+- PR #213 remains Draft/unmerged. A review comment records the exact-head CI evidence, scope correction, and generated-state hold.
+
+### Not claimed
+- No production provider-call wrapper exists or was tested.
+- No persistent/cross-process budget enforcement or verified provider identity exists.
+- No target-branch generated-state/manifest regeneration has been performed. Do not hand-edit generated files to simulate it.
+- No changes were made to PR #205 or `main`.
+
+### Next safe action
+1. Regenerate `house/state.json` and dependent indexes/manifests from a checkout of the intended integration branch, then verify strict gate and exact-head House/Terminal Agent CI.
+2. Only after the generated delta is clean, review the exact PR #213 diff against #205 and consider a selective integration.
+3. If real provider-call enforcement is desired, first identify an authorized provider execution boundary and design an explicit wrapper there; do not retrofit a call into the read-only coordinator or pure protocol validators.
+4. Keep PR #205 as the integration base; keep all candidate PRs unmerged until exact-head checks and review are complete.
