@@ -496,6 +496,8 @@ c2.ninoSys._hook();
     for (const peer of ['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems']) {
       ok(peers.has(peer), 'same-task peer registry preserves first-class participant: ' + peer);
     }
+    ok(/ระดับเดียวกัน/.test(collaboration.participant_policy || '') && /ห้ามอนุมานสิทธิ์/.test(collaboration.participant_policy || ''),
+      'participant policy preserves equal standing without trusting shared GitHub login');
     const requiredContract = ['task_id', 'objective', 'acceptance_criteria', 'base_sha', 'target_branch'];
     for (const key of requiredContract) {
       ok((collaboration.task_contract || []).includes(key), 'same-task contract retains required field: ' + key);
