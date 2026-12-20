@@ -8,6 +8,7 @@ const os = require('os');
 const path = require('path');
 const rules = require('./rules.js');
 const build = require('./build.js');
+const bus = require('./conversation-bus.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -264,6 +265,46 @@ check('collectGithub ปิด gh (offline): ใช้ตัวเชื่อ�
   assert.strictEqual(g.ok, true);
   assert.ok(g.takenAt, 'ต้องมีเวลาที่ป้อนข้อมูล');
   assert.ok(Array.isArray(g.openPulls));
+});
+
+
+ // ---------- shared conversation bus envelope ----------
+const validEnvelope = over => Object.assign({
+  schema_version: 1, message_id: 'msg-20261220-001', sequence: 1,
+  created_at: '2026-12-20T01:00:00.000Z', sender: 'assistant',
+  lane: 'shared', kind: 'info', content: 'ตรวจสอบสถานะแล้ว',
+  evidence: ['https://github.com/NINO-MARIO/NINO/issues/204'],
+  requires_ack: false,
+}, over || {});
+check('conversation bus: ซองข้อความที่ถูกต้องผ่านการตรวจ', () => {
+  assert.deepStrictEqual(bus.validateEnvelope(validEnvelope()), { ok: true, errors: [] });
+});
+check('conversation bus: ปฏิเสธฟิลด์ที่หายไปและชนิดข้อมูลผิด', () => {
+  const v = validEnvelope({ sequence: 0, requires_ack: 'false' });
+  const r = bus.validateEnvelope(v);
+  assert.strictEqual(r.ok, false);
+  assert.ok(r.errors.some(x => x.indexOf('sequence') >= 0));
+  assert.ok(r.errors.some(x => x.indexOf('requires_ack') >= 0));
+});
+check('conversation bus: ปฏิเสธ JSON เสียและฟิลด์ที่ไม่รู้จัก', () => {
+  assert.strictEqual(bus.parseEnvelope('{broken').ok, false);
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ admin_override: true })).ok, false);
+});
+check('conversation bus: จำกัดขนาดเนื้อหาและจำนวนหลักฐาน', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ content: 'x'.repeat(bus.MAX_CONTENT_CHARS + 1) })).ok, false);
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ evidence: Array(bus.MAX_EVIDENCE_ITEMS + 1).fill('x') })).ok, false);
+});
+check('conversation bus: parse คืนเฉพาะซองที่ผ่านการตรวจ', () => {
+  const parsed = bus.parseEnvelope(JSON.stringify(validEnvelope()));
+  assert.strictEqual(parsed.ok, true);
+  assert.strictEqual(parsed.value.message_id, 'msg-20261220-001');
+});
+check('conversation bus: deduplicate ด้วย message_id และข้ามซองผิดรูป', () => {
+  const a = validEnvelope(), duplicate = validEnvelope({ content: 'ข้อความซ้ำ' });
+  const invalid = validEnvelope({ sequence: -1 });
+  const out = bus.deduplicate([a, duplicate, invalid]);
+  assert.strictEqual(out.length, 1);
+  assert.strictEqual(out[0], a);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
