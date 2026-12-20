@@ -70,3 +70,25 @@ The ContextPackage consumer receipt is a structured attestation bound to package
 
 ### Boundary and next step
 The requested child-to-parent integration is complete: PR #210 is merged into PR #209. Do not merge PR #209 into PR #205 or merge PR #205 into `main` without a separate explicit instruction and the normal review / exact-head checks. Re-fetch PR #209 and run 50595919227 before claiming the updated parent branch is validated. Automatic ChatGPT memory injection is still not implemented; this file is durable storage that future sessions must explicitly read.
+
+
+## 2026-12-20 — Entry 003: Reconcile merged continuity work and current PR state
+
+### Observed result (re-fetched from GitHub during the current ChatGPT session)
+- PR #210 (ChatGPT continuity-memory file) was squash-merged into PR #209 at 2026-12-20 07:21 UTC. PR #209 (consumer-receipt contract) was then merged into PR #205 at 07:24 UTC. This completes the child-to-parent sequence described in Entry 002; PR #209 is no longer open.
+- PR #205 is currently **open, not merged, and GitHub reports draft=false**. Its exact current head is `ff1ef8569c594194794558e8023c401319ddcecc`; base is `main` at `03389f41fb99e8155d94b73313eb7414d4b2da98`. GitHub compare reports 334 commits ahead and 0 behind. These live facts supersede the older draft/open status statements in Entry 002. Do not rewrite prior entries; this is the dated correction.
+- Exact-head check runs for `ff1ef8569c594194794558e8023c401319ddcecc` were inspected. Successful checks: Android local unit tests (PR only), nds-core WASM build, nds-core probe, House, build decision, Static checks and tests, Terminal Agent browser integration, and Flux-Sim API 34 emulator build/run. Android APK production and OTA web-bundle jobs were skipped by the PR workflow policy. This is evidence for this exact PR head; skipped production jobs are not passes.
+- PR #205's current diff contains the continuity log and the consumer-receipt contract. The consumer receipt is still a structured attestation, not a cryptographic signature or proof of a live Claude session hook. Issue #204 still requires an actual Claude-side consumer and evidence that a message reaches a live session; GitHub comments alone do not inject context.
+
+### Remaining boundaries
+- The API 34 emulator run is x86_64. The exact packaged ARM64 JNI library still needs a physical-device cancellation/recovery test. Keep final-answer streaming disabled until the documented cancel → next-generation recovery sequence passes on the actual ARM64 package.
+- Production signing/publication was intentionally skipped on PR workflows and has not been proven with the real secret-backed release path. Do not publish a production APK/OTA from this evidence.
+- PR #205 is not merged. Do not merge it, change secrets/permissions, enable live provider/session injection, or enable streaming without the required owner authorization and acceptance evidence. The GitHub metadata currently says draft=false while the PR body still contains the older instruction to keep it Draft; record this mismatch rather than silently changing PR state.
+- This ChatGPT session re-fetched repository and CI evidence. It did not run the repository's local `verify-all.sh` or perform a physical ARM64 device test. Do not claim either was done.
+
+### Resume point for the next ChatGPT session
+1. Re-fetch PR #205, Issue #166, Issue #204, and the current `main` / PR head before acting; all SHAs in this log are historical observations.
+2. Read `Skill.md`, `NOW.md`, `HANDOFF.md`, both capability files, the RepoScout operator guide, and this continuity log. Inspect current tool inventory and schemas rather than assuming prior-session tools exist.
+3. Continue the bounded review of the House context-package / consumer-receipt contracts and Multi-Brain integration. Keep declared ChatGPT lane ownership and check for newer reservations before editing shared paths.
+4. Treat live Claude-session delivery and physical ARM64 cancellation as separate unclosed acceptance gates. Do not describe either as complete based on validators or emulator CI.
+5. After meaningful work, append a new dated entry with exact refs, evidence, unknowns, and next safe action.
