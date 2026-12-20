@@ -446,6 +446,16 @@ if (!files.includes('tools/lanes.json')) {
     if (!lifecycle.every(state => String(collaboration.shared_transport || '').includes(state))) {
       fail('shared transport must distinguish posted/fetched/injected/acknowledged/completed');
     } else ok();
+    if (files.includes('tools/merge-guard.sh') && process.platform !== 'win32') {
+      try {
+        execFileSync('bash', ['-n', path.join(ROOT, 'tools/merge-guard.sh')], {
+          cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
+        });
+        ok();
+      } catch (error) {
+        fail('merge-guard.sh shell syntax check failed');
+      }
+    }
     if (files.includes('tools/lane-check.py')) {
       try {
         const output = execFileSync('python3', ['-I', path.join(ROOT, 'tools/lane-check.py'), '--self-test'], {
