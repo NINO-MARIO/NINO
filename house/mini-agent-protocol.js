@@ -117,6 +117,7 @@ function validateTranscript(session, turns) {
   if (!Array.isArray(turns) || turns.length > MAX_TURNS) return { ok: false, errors: ['turns must be an array within the turn limit'] };
   const participantIds = new Set(session.participants.map(item => item.participant_id));
   const turnIds = new Set();
+  const turnsById = new Map();
   let previousSequence = 0;
   let previousTime = Date.parse(session.created_at);
   turns.forEach((turn, index) => {
@@ -129,9 +130,16 @@ function validateTranscript(session, turns) {
     if (turn.sequence !== previousSequence + 1) errors.push('turn sequence must be contiguous and ordered');
     if (Date.parse(turn.created_at) < previousTime) errors.push('turn timestamps must be monotonic');
     if (turn.parent_turn_ids.some(parent => !turnIds.has(parent))) errors.push('turn parent must refer to an earlier turn in this transcript');
+    const parents = turn.parent_turn_ids.map(parent => turnsById.get(parent)).filter(Boolean);
+    if (turn.phase === 'cross_review' && !parents.some(parent => ['proposal', 'revision'].includes(parent.phase) && parent.participant_id !== turn.participant_id)) errors.push('cross_review must reference another participant proposal or revision');
+    if (turn.phase === 'revision' && !parents.some(parent => parent.phase === 'cross_review')) errors.push('revision must reference at least one cross_review turn');
+    if (turn.phase === 'synthesis' && (!turns.slice(0, index).some(item => item.phase === 'proposal') || !turns.slice(0, index).some(item => item.phase === 'cross_review'))) errors.push('synthesis requires prior proposals and cross-review');
+    if (turn.phase === 'owner_decision' && !parents.some(parent => parent.phase === 'synthesis')) errors.push('owner_decision must reference a synthesis turn');
     previousSequence = turn.sequence;
     previousTime = Date.parse(turn.created_at);
+    turnsById.set(turn.turn_id, turn);
   });
+  if (turns.length && Date.parse(session.updated_at) < previousTime) errors.push('session updated_at must be at or after its latest turn');
   if (session.turn_count !== turns.length) errors.push('session turn_count does not match transcript length');
   return result(errors);
 }
@@ -139,6 +147,7 @@ function validateTranscript(session, turns) {
 function appendTurn(session, turns, turn) {
   const checked = validateTranscript(session, turns);
   if (!checked.ok) return { ok: false, errors: checked.errors, session: null, turns: null };
+  if (!turn || !bus.isRfc3339Timestamp(turn.created_at) || Date.parse(turn.created_at) < Date.parse(session.updated_at)) return { ok: false, errors: ['new turn timestamp must not precede the session update'], session: null, turns: null };
   const nextTurns = turns.concat([turn]);
   const nextSession = Object.assign({}, session, { turn_count: nextTurns.length, updated_at: turn.created_at });
   const nextCheck = validateTranscript(nextSession, nextTurns);
