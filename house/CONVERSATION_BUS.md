@@ -225,3 +225,19 @@ The pure validator module exposes `validateDelivery` and `advanceDelivery` for a
 - `completed` evidence should point to the result/commit/test artifact, not merely a completion claim.
 
 These helpers validate transitions only. They do not persist a ledger, authenticate evidence, prove that a hook actually ran, or provide atomic writes. A future adapter must persist append-only transition records atomically and independently verify evidence before marking a state. Never advance a durable consumer cursor merely because a message was fetched if the chosen delivery policy requires successful injection/acknowledgement first.
+
+
+## Local durable delivery ledger adapter
+
+`delivery-store.js` provides an opt-in local persistence primitive; it is not a transport or a Claude hook.
+
+- The ledger is newline-delimited JSON with monotonically increasing ledger sequence numbers and a SHA-256 hash chain. The first previous hash is 64 zeroes.
+- Each append is guarded by an exclusive sibling lock file (`.lock`), writes one bounded record, and calls `fsync` on the ledger file before releasing the lock.
+- A delivery key is the pair `message_id + consumer_id`. The first record for a key must be `posted`; later records must be the next valid lifecycle transition.
+- Exact duplicate transitions are idempotent and do not append another record.
+- Recovery replays and validates every record, the sequence, prior-hash link, digest, delivery schema, and transition order. Unknown outer fields, malformed JSON, a hash mismatch, or a partial final line fail closed.
+- The caller must provide an existing local directory and must protect it with appropriate OS-level access controls. The ledger contains operational metadata/evidence references only; never put secrets, credentials, message bodies, or MiM private memory in it.
+
+Operational limitations: this adapter is single-host local storage, not shared multi-device storage. A process crash can leave a stale lock file or a partial final line; both intentionally block further writes until an operator inspects and repairs the file. It does not automatically truncate, rewrite, or guess missing data. The lock prevents concurrent cooperating writers, not hostile processes with filesystem access. File-level fsync is used; power-loss durability of directory-entry creation and behavior on non-POSIX filesystems still require platform-specific validation.
+
+This module is not yet wired into House build, Issue #204 polling, Claude Code hooks, or session lifecycle. The House UI must not infer `injected` from a durable ledger append; only verified hook evidence can establish that state.
