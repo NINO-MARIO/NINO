@@ -4,7 +4,9 @@
     "mode": "same-task",
     "participants": [
       "ChatGPT",
-      "Claude"
+      "Claude",
+      "Terminal Agent",
+      "PR #205-native systems"
     ],
     "task_contract": [
       "task_id",
@@ -17,11 +19,11 @@
     "parallel_policy": "อ่าน วิเคราะห์ รีวิว และตรวจสอบหลักฐานของงานเดียวกันได้พร้อมกัน; ผู้เข้าร่วมต้องแลกเปลี่ยนข้อค้นพบและตรวจทานข้อสรุปของกันและกัน",
     "write_policy": "จองระดับไฟล์หรือฟังก์ชันก่อนเขียน; หนึ่งผู้เขียนต่อขอบเขตที่จองในเวลาเดียวกัน; ใช้ branch/PR เดียวกันสำหรับ task เดียวและรวม commit ตามลำดับ",
     "verification_policy": "รันชุดตรวจที่เสริมกันบน exact same head SHA และ cross-review diff เดียวกัน; ผลจาก SHA อื่นใช้แทนไม่ได้",
-    "shared_transport": "GitHub Issue #204 เป็น durable thread; posted ไม่ได้แปลว่า fetched, injected, acknowledged หรือ completed"
+    "shared_transport": "GitHub Issue #204 เป็น durable thread; posted ไม่ได้แปลว่า fetched, injected, acknowledged หรือ completed",
+    "participant_policy": "ChatGPT, Claude, Terminal Agent และระบบ NINO-native ที่สืบทอดจาก PR #205 เป็นผู้ร่วมงานระดับเดียวกัน (first-class peers); ตรวจตัวตนจาก adapter/principal ของแต่ละระบบ ห้ามอนุมานสิทธิ์จาก GitHub login ที่ใช้ร่วมกัน"
   },
   "lanes": {
     "app": {
-      "owner": "ร่วมกัน: ChatGPT + Claude (ขอบเขต path เชิงเทคนิค ไม่ใช่เจ้าของ task)",
       "paths": [
         "android/app/src/main/java/**",
         "js/**",
@@ -29,10 +31,10 @@
         "index.html",
         "games/**",
         "tools/nds-core/**"
-      ]
+      ],
+      "collaborators": "ร่วมกัน: ChatGPT + Claude + Terminal Agent + PR #205-native systems (กลุ่ม path เชิงเทคนิคเท่านั้น ไม่ใช่เจ้าของ task)"
     },
     "ci": {
-      "owner": "ร่วมกัน: ChatGPT + Claude (ขอบเขต path เชิงเทคนิค ไม่ใช่เจ้าของ task)",
       "paths": [
         ".github/workflows/**",
         "android/ci/**",
@@ -43,10 +45,10 @@
         "tools/file-guardrails.json",
         "tools/file-guardrails.js",
         "tools/file-guardrails-check.js"
-      ]
+      ],
+      "collaborators": "ร่วมกัน: ChatGPT + Claude + Terminal Agent + PR #205-native systems (กลุ่ม path เชิงเทคนิคเท่านั้น ไม่ใช่เจ้าของ task)"
     },
     "shared": {
-      "owner": "ร่วมกัน: ChatGPT + Claude; ประกาศการจองไฟล์/ฟังก์ชันใน Issue #166 ก่อนเขียน",
       "paths": [
         "NOW.md",
         "house/**",
@@ -56,7 +58,8 @@
         "github-agent.js",
         "android/signing/**",
         "docs/FILE_GUARDRAILS.md"
-      ]
+      ],
+      "collaborators": "ร่วมกัน: ChatGPT + Claude + Terminal Agent + PR #205-native systems (กลุ่ม path เชิงเทคนิคเท่านั้น ไม่ใช่เจ้าของ task)"
     }
   }
 }
