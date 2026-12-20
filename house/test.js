@@ -760,6 +760,7 @@ const validMiniTurn = (over) => Object.assign({
 check('mini-agent protocol: participant cards distinguish delegates from literal model copies', () => {
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard()).ok, true);
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ representation: 'literal_clone' })).ok, false);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ identity_state: 'adapter_verified' })).ok, false);
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ context_allowlist: ['mim_private'] })).ok, false);
   assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ unexpected_tool_access: true })).ok, false);
 });
@@ -785,6 +786,8 @@ check('mini-agent protocol: validates ordered turns and requires cross-review of
   assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { parent_turn_ids: ['council-turn-001'] })]).ok, false);
   assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, Object.assign({}, proposalB, { sequence: 3 }), review]).ok, false);
   assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { phase: 'synthesis' })]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { round: 2, evidence_refs: [] })]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(Object.assign({}, withReview, { max_rounds: 1 }), [proposalA, proposalB, Object.assign({}, review, { round: 2 })]).ok, false);
 });
 check('mini-agent protocol: appendTurn and session transitions require monotonic evidence-backed progress', () => {
   const session = validMiniSession({ status: 'collecting' });
