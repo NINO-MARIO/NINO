@@ -11,6 +11,7 @@ const build = require('./build.js');
 const bus = require('./conversation-bus.js');
 const deliveryStore = require('./delivery-store.js');
 const coordination = require('./coordination-model.js');
+const coordinator = require('./coordinator.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -521,6 +522,50 @@ check('coordination model: task transitions require allowed state and monotonic 
   assert.strictEqual(ready.value.updated_at, '2026-12-20T04:01:00Z');
   assert.strictEqual(coordination.transitionTask(validTask(), 'completed', '2026-12-20T04:01:00Z').ok, false);
   assert.strictEqual(coordination.transitionTask(validTask(), 'ready', '2026-12-20T03:59:00Z').ok, false);
+});
+
+
+check('read-only coordinator: aggregates valid agents and tasks without execution', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [validAgent({ updated_at: '2026-12-20T04:01:00Z' })],
+    tasks: [validTask()],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.read_only, true);
+  assert.strictEqual(snapshot.value.agent_count, 1);
+  assert.strictEqual(snapshot.value.agents.available, 1);
+  assert.strictEqual(snapshot.value.tasks.proposed, 1);
+  assert.strictEqual(snapshot.value.health, 'observed');
+});
+check('read-only coordinator: flags stale agents and unresolved task dependencies', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T05:00:00Z',
+    agents: [validAgent({ updated_at: '2026-12-20T04:00:00Z' })],
+    tasks: [validTask({ depends_on: ['task-not-present'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.agents.stale, 1);
+  assert.strictEqual(snapshot.value.unresolved_dependency_count, 1);
+  assert.strictEqual(snapshot.value.health, 'degraded');
+});
+check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot fields', () => {
+  const duplicate = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [], tasks: [validTask(), validTask()],
+  });
+  assert.strictEqual(duplicate.ok, false);
+  const a = validTask({ task_id: 'task-a', depends_on: ['task-b'] });
+  const b = validTask({ task_id: 'task-b', depends_on: ['task-a'] });
+  const cycle = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [], tasks: [a, b],
+  });
+  assert.strictEqual(cycle.ok, true);
+  assert.strictEqual(cycle.value.dependency_cycle, true);
+  assert.strictEqual(cycle.value.health, 'degraded');
+  assert.strictEqual(coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [], tasks: [], run_now: true,
+  }).ok, false);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
