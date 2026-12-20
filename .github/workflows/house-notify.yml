@@ -90,6 +90,8 @@ jobs:
           if ! cmp -s house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md"; then
             diff -u house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md" || true
           fi
+      - name: Refresh generated manifests before strict/browser tests
+        run: python3 tools/make-manifests.py
       - name: Static gate
         run: node tools/check.js
       - name: Web unit tests
