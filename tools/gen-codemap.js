@@ -143,6 +143,9 @@ function buildGraph(root) {
 
   const skills = skillPaths.filter(p => /^skills\/.+\/Skill\.md$/.test(p)).sort();
   const skillSet = new Set(skillPaths);
+  const manifestId = 'artifact:skills/manifest.json';
+  addNode({ id: manifestId, type: 'skill_manifest', path: 'skills/manifest.json', entries: skillPaths.length,
+    evidence: { source_path: 'skills/manifest.json', extraction: 'manifest array length' } });
   for (const skillPath of skills) {
     const dir = path.posix.dirname(skillPath);
     const name = path.posix.basename(dir);
@@ -187,6 +190,32 @@ function buildGraph(root) {
     }
   }
 
+  // Connect inventory to the existing runtime and audit tools only where source files exist.
+  const nodeIds = new Set(nodes.map(node => node.id));
+  const runtimeId = 'file:skill-lib.js';
+  const healthId = 'file:js/lib-health.js';
+  const routerId = 'skill-router:' + gatePath;
+  if (nodeIds.has(runtimeId)) {
+    addEdge(runtimeId, manifestId, 'seeds_from', {
+      source_path: 'skill-lib.js', line: 54,
+      excerpt: "seed() fetches skills/manifest.json and fetches each listed file into the local skill store",
+    });
+    skills.forEach(skillPath => addEdge(runtimeId, 'skill:' + skillPath, 'loads_from_manifest', {
+      source_path: 'skill-lib.js', line: 54, manifest_path: 'skills/manifest.json',
+      rule: 'each manifest path is fetched only when the local store does not already contain it',
+    }));
+    if (nodeIds.has(routerId)) addEdge(runtimeId, routerId, 'reads_routing_rules', {
+      source_path: 'skill-lib.js', line: 34, path: 'skills/_gates.md',
+      excerpt: 'skill index reads the decision-gate lines from the local skill store',
+    });
+  }
+  if (nodeIds.has(healthId)) {
+    skills.forEach(skillPath => addEdge(healthId, 'skill:' + skillPath, 'audits_skill', {
+      source_path: 'js/lib-health.js', lines: [30, 35, 45, 48],
+      rule: 'audit() enumerates Skill.md entries and checks paired notebook.md presence and content',
+    }));
+  }
+
   nodes.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   edges.sort((a, b) => {
     const left = a.from + '\\n' + a.type + '\\n' + a.to;
@@ -196,13 +225,14 @@ function buildGraph(root) {
   return {
     schema_version: 1,
     generated_by: 'tools/gen-codemap.js --json',
-    sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md'].sort(),
+    sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
     nodes, edges,
     limitations: [
       'Does not infer runtime call graphs or dynamic imports.',
       'Does not infer task dependencies, worker dispatch, leases, or execution status.',
       'Lane and file-role metadata describe repository declarations; they are not authorization grants.',
       'A skill manifest entry proves inventory presence, not skill quality, successful loading, or execution.',
+      'Skill runtime and audit edges are source-code relationships; they do not prove a skill is loaded or selected in a live session.',
       'Script load order is observed from index.html only; it is not a complete dependency graph.',
     ],
   };
