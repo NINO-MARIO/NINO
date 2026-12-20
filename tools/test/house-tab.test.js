@@ -10,6 +10,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   console.log('== บ้านของ Claude: แท็บในคอนโซล อ่าน state.json อย่างเดียว');
   const h = await H.start();
   const P = h.page;
+  // Keep the initial readiness assertion deterministic even if a prior test left GH config behind.
+  await P.addInitScript(() => localStorage.removeItem('nino-gh-config'));
   await P.goto(h.base + '/chat.html', { waitUntil: 'load' });
   await sleep(1200);
   const ev = fn => P.evaluate(fn);
