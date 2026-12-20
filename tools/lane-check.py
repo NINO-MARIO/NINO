@@ -9,6 +9,58 @@ LANES = CONFIG['lanes']
 COLLABORATION = CONFIG.get('collaboration', {})
 REPO = 'NINO-MARIO/NINO'
 
+REQUIRED_PARTICIPANTS = {'ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'}
+REQUIRED_TASK_FIELDS = {'task_id', 'objective', 'acceptance_criteria', 'base_sha', 'target_branch'}
+
+
+def validate_collaboration_contract(config):
+    errors = []
+    collaboration = config.get('collaboration', {}) if isinstance(config, dict) else {}
+    if collaboration.get('mode') != 'same-task':
+        errors.append('collaboration mode must remain same-task')
+    participants = collaboration.get('participants', [])
+    if not isinstance(participants, list):
+        errors.append('participants must be a list')
+    else:
+        missing = sorted(REQUIRED_PARTICIPANTS - set(participants))
+        if missing:
+            errors.append('first-class peers missing: ' + ', '.join(missing))
+    task_contract = collaboration.get('task_contract', [])
+    if not isinstance(task_contract, list) or not REQUIRED_TASK_FIELDS.issubset(set(task_contract)):
+        errors.append('task contract is missing required shared-task fields')
+    objective = collaboration.get('objective_policy', '')
+    if 'objective เดียวกัน' not in objective or 'ห้ามแยก' not in objective:
+        errors.append('objective policy must forbid splitting the shared objective')
+    parallel = collaboration.get('parallel_policy', '')
+    if 'งานเดียวกัน' not in parallel or 'ตรวจทาน' not in parallel:
+        errors.append('parallel policy must require shared-task cross-review')
+    write = collaboration.get('write_policy', '')
+    if 'จองระดับไฟล์หรือฟังก์ชัน' not in write or 'หนึ่งผู้เขียน' not in write:
+        errors.append('write policy must reserve only overlapping write scopes')
+    verification = collaboration.get('verification_policy', '')
+    if 'exact same head SHA' not in verification:
+        errors.append('verification policy must bind evidence to the exact same head SHA')
+    transport = collaboration.get('shared_transport', '')
+    if not all(state in transport for state in ('posted', 'fetched', 'injected', 'acknowledged', 'completed')):
+        errors.append('shared transport must keep delivery lifecycle states distinct')
+    path_groups = config.get('lanes', {}) if isinstance(config, dict) else {}
+    if not isinstance(path_groups, dict) or not path_groups:
+        errors.append('technical path groups must be declared')
+    else:
+        for name, group in path_groups.items():
+            if not isinstance(group, dict):
+                errors.append(name + ': path group must be an object')
+                continue
+            peers = group.get('collaborators', '')
+            if not isinstance(peers, str) or not all(peer in peers for peer in REQUIRED_PARTICIPANTS):
+                errors.append(name + ': all first-class peers must remain collaborators')
+            if not isinstance(peers, str) or 'ไม่ใช่เจ้าของ task' not in peers:
+                errors.append(name + ': path groups must not become task ownership')
+            if not isinstance(group.get('paths'), list) or not group['paths']:
+                errors.append(name + ': explicit technical path patterns are required')
+    return errors
+
+
 
 def lane_of(path):
     hits = []
@@ -67,8 +119,16 @@ def mine():
 def self_test():
     from unittest.mock import patch
 
-    assert COLLABORATION.get('mode') == 'same-task', 'same-task collaboration mode must be declared'
-    assert set(COLLABORATION.get('participants', [])) == {'ChatGPT', 'Claude'}
+    assert not validate_collaboration_contract(CONFIG), 'shared-task contract and all first-class peers must remain intact'
+    broken = json.loads(json.dumps(CONFIG))
+    broken['collaboration']['participants'].remove('Terminal Agent')
+    assert validate_collaboration_contract(broken), 'removing a native peer must fail closed'
+    broken = json.loads(json.dumps(CONFIG))
+    broken['collaboration']['objective_policy'] = 'split app-task and ci-task'
+    assert validate_collaboration_contract(broken), 'splitting one objective into separate tasks must fail closed'
+    broken = json.loads(json.dumps(CONFIG))
+    del broken['lanes']['shared']['collaborators']
+    assert validate_collaboration_contract(broken), 'removing equal peer standing from a path group must fail closed'
     assert lane_of('js/ota.js') == ['app']
     assert lane_of('.github/workflows/android.yml') == ['ci']
     assert lane_of('house/test.js') == ['shared']
@@ -106,18 +166,23 @@ def self_test():
         else:
             raise AssertionError('missing command must fail closed')
 
-    print('lane-check self-test: PASS (same-task mode, path groups, malformed output, command failure, and private diagnostic redaction)')
+    print('lane-check self-test: PASS (peer parity, same-task contract, path groups, malformed output, command failure, and private diagnostic redaction)')
     return 0
 
 
 def main():
     if '--self-test' in sys.argv[1:]:
         return self_test()
+    contract_errors = validate_collaboration_contract(CONFIG)
+    if contract_errors:
+        for error in contract_errors:
+            print('สัญญาการทำงานร่วมกันไม่ผ่าน: ' + error)
+        return 2
     try:
         mine_files = mine()
         prs = sorted(set(open_prs() + [int(a) for a in sys.argv[1:] if a.isdigit()]))
         print('โหมดร่วม: ' + str(COLLABORATION.get('mode', 'unspecified')))
-        print('ขอบเขต app/ci/shared เป็นกลุ่ม path; ผู้เข้าร่วมทำ objective เดียวกันและจองไฟล์/ฟังก์ชันก่อนเขียน')
+        print('ขอบเขต app/ci/shared เป็นกลุ่ม path เชิงเทคนิคเท่านั้น ไม่แบ่ง objective หรือเจ้าของ task; ผู้ร่วมงานทุกระบบทำเป้าหมายเดียวกัน')
         print(f'ไฟล์ของงานนี้: {len(mine_files)} ไฟล์')
         for filename in mine_files:
             print(f'  {filename} -> {", ".join(lane_of(filename))}')
