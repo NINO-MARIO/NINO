@@ -402,5 +402,17 @@ if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช�
   }
 }
 
+section('file guardrails: policy and existing protected-path gate');
+{
+  try {
+    const guardrails = require('./file-guardrails.js');
+    const result = guardrails.load(ROOT);
+    if (result.errors.length) result.errors.forEach(message => fail('file guardrails: ' + message));
+    else { guardrails.selfTest(); ok(); }
+  } catch (error) {
+    fail('file guardrails could not be loaded or validated: ' + error.message);
+  }
+}
+
 console.log('\n' + (bad ? '✗ ' + bad + ' problem(s)' : '✓ all clear') + ' (' + checks + ' checks)');
 process.exit(bad ? 1 : 0);
