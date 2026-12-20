@@ -72,6 +72,13 @@ These contracts describe metadata only. They do not create agents, claim leases,
 
 This is deliberately a pure aggregation function: it does not read GitHub, poll Issues, inspect local sessions, write cursors, acquire leases, or dispatch tasks. Its `observed` status means only that the supplied snapshot passed validation; it is not a claim that any external service is online.
 
+The current read-only analysis also reports:
+- readiness reasons for each task (state, dependency completion, owner assignment/freshness/availability, and requested capability coverage);
+- overlapping path-scope conflicts for tasks on the same repository and branch, distinguishing planned ready-vs-ready contention from conflicts involving active work;
+- deterministic greedy parallel_groups for currently eligible tasks, grouping only tasks whose repository/branch/path scopes do not overlap. Groups are recommendations for a possible execution order, not leases, reservations, locks, or authorization.
+
+A consumer must still revalidate the snapshot immediately before any future claim or write. Parallel group output can become stale as soon as task state, branch head, agent heartbeat, capability grant, or path scope changes.
+
 ### 2.5 Capability and approval policy
 
 Use deny-by-default capability grants, scoped to actor + task + repository + paths + operation + expiry. Separate read, local edit, commit, push, PR, merge, release, deploy and device actions.
