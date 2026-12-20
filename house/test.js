@@ -354,5 +354,31 @@ check('conversation bus: แต่ละ consumer อ่านหลัง curso
   assert.deepStrictEqual(b.events.map(x => x.sequence), [1, 2, 3]);
 });
 
+const validDelivery = over => Object.assign({
+  schema_version: 1, message_id: 'msg-20261220-001',
+  consumer_id: 'claude-session-a', status: 'posted',
+  updated_at: '2026-12-20T01:00:00Z', evidence: 'transport accepted message',
+}, over || {});
+check('conversation bus: delivery ledger ยอมรับสถานะเริ่มต้นพร้อมหลักฐาน', () => {
+  assert.strictEqual(bus.validateDelivery(validDelivery()).ok, true);
+});
+check('conversation bus: delivery ต้องเดินตาม lifecycle ทีละสถานะ', () => {
+  const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'consumer fetched message');
+  assert.strictEqual(fetched.ok, true);
+  assert.strictEqual(fetched.value.status, 'fetched');
+  assert.strictEqual(bus.advanceDelivery(fetched.value, 'acknowledged', '2026-12-20T01:02:00Z', 'ack').ok, false);
+});
+check('conversation bus: injected ต้องมีหลักฐานและ replay ซ้ำแบบเดิมต้อง idempotent', () => {
+  const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'fetch-id:abc');
+  const injected = bus.advanceDelivery(fetched.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc');
+  assert.strictEqual(injected.ok, true);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc').duplicate, true);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:03:00Z', 'different-evidence').ok, false);
+});
+check('conversation bus: ปฏิเสธการข้ามสถานะและหลักฐานว่าง', () => {
+  assert.strictEqual(bus.advanceDelivery(validDelivery(), 'injected', '2026-12-20T01:01:00Z', 'hook').ok, false);
+  assert.strictEqual(bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', '').ok, false);
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('PASS ' + passed + ' checks');
