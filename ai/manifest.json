@@ -210,6 +210,16 @@
    "sha": "240bc1917be97261"
   },
   {
+   "path": "house/perspective-log.js",
+   "bytes": 2744,
+   "sha": "30b8ef44c25d2148"
+  },
+  {
+   "path": "house/perspective-log.test.js",
+   "bytes": 2946,
+   "sha": "fe96182ad3878b7e"
+  },
+  {
    "path": "house/rules.js",
    "bytes": 7460,
    "sha": "a2f7f9e2d2660cab"
