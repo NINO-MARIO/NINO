@@ -402,6 +402,7 @@
   "mim/engine/63-adapters.js": "อะแดปเตอร์ตัวแรกที่นำความรู้ภาษาไทยแบบตารางของ Primary เข้า Brain Registry โดยคง API เดิมไว้",
   "mim/tests/brain-registry-adapters-test.js": "ทดสอบอะแดปเตอร์ Thai Primary ผ่าน Brain Registry ทั้งคำตอบที่รู้และการ abstain เมื่อไม่รู้",
   "docs/ANDROID_ARM64_CANCELLATION_TEST.md": "คู่มือทดสอบการยกเลิกและเริ่มสร้างคำตอบใหม่บนอุปกรณ์ Android ARM64 จริง พร้อมเกณฑ์ผ่านและข้อมูลเครื่องที่ต้องบันทึก",
+  "docs/WORKER_COORDINATION_V1.md": "สัญญาออกแบบ Worker Coordination v1 แบบอ่านอย่างเดียว: eligibility, capability matching, deterministic planning และขอบเขตที่ห้าม dispatch",
   "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md": "แผนสถาปัตยกรรมและ roadmap ของ NINO RepoScout: shared tool registry, capability profiles, security, tests และลำดับ refactor",
   "docs/REPOSCOUT_OPERATOR_GUIDE.md": "คู่มือปฏิบัติการ RepoScout: สิทธิ์เครื่องมือ การอ่านแบบเร็ว ลำดับสร้างไฟล์ ประตูตรวจ และการแก้ CI ที่ล้ม",
   "skills/system/repo-self/reposcout-engine/Skill.md": "สกิลตรวจสอบและออกแบบ shared RepoScout tool engine สำหรับ Terminal Agent และ NINO Code Explorer",
