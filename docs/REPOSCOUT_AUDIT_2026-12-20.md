@@ -5,11 +5,11 @@
 
 ## สรุปผล
 
-**มี shared implementation อยู่แล้วระหว่าง Terminal Agent กับ GitHub Agent**: Terminal Agent ไม่ได้มีชุด GitHub API implementation แยกต่างหาก แต่เรียก `window.ninoGH.run(name, args)` ซึ่งถูก export จาก `github-agent.js` และ dispatch ผ่าน registry ภายใน `T`.
+**มี shared implementation อยู่แล้วและมี consumer อย่างน้อยสองสาย**: Terminal Agent และ Code-mode Orchestrator เรียก `window.ninoGH` ที่ export จาก `github-agent.js` ผ่าน registry ภายใน `T`. Code-mode Orchestrator มี adapter เพิ่มสำหรับ `gh_pull`, `gh_push`, `gh_mkdir` และการจัด branch ให้ `gh_commit`.
 
-ดังนั้น Phase B ไม่ควรเริ่มด้วยการสร้าง Shared Tool Engine ใหม่จากศูนย์ งานที่เหมาะสมคือทำ capability profile และ public contract ให้ชัดเจน แล้วให้ consumer ใหม่ reuse `ninoGH` เดิม
+ดังนั้น Phase B ไม่ควรเริ่มด้วยการสร้าง Shared Tool Engine ใหม่จากศูนย์ งานที่เหมาะสมคือกำหนด capability contract รอบ facade เดิมและรักษา adapter ของแต่ละ consumer ให้ชัดเจน
 
-ยังไม่พบไฟล์หรือ module ที่ชื่อ/หน้าที่ชัดเจนว่าเป็น NINO Code Explorer ใน repository tree ที่ตรวจรอบนี้ จึงยังยืนยันไม่ได้ว่ามี consumer ตัวที่สองใช้งานจริงแล้ว ควรถือ Code Explorer เป็น consumer ที่วางแผนไว้ ไม่ใช่ integration ที่เสร็จแล้ว
+ยังไม่พบไฟล์หรือ module ที่ระบุชัดว่าเป็น NINO Code Explorer ใน repository tree ที่ตรวจรอบนี้ จึงต้องแยก Code Explorer (planned user-facing read-only surface) ออกจาก Code-mode Orchestrator (existing code-editing consumer) อย่างชัดเจน
 
 ## หลักฐานจากโค้ด
 
@@ -26,17 +26,17 @@
 
 ## Tool-to-consumer matrix
 
-| Tool / boundary | Implementation | Terminal Agent | Code Explorer |
+| Tool / boundary | Implementation | Terminal Agent | Code-mode Orchestrator | Code Explorer |
 |---|---|---:|---:|
-| `gh_tree` | `github-agent.js` registry `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_outline` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_read` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_grep` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_history` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_multi_read` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_read_func` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_diagnose` | `T` | Read-only allowlist | ยังไม่พบ consumer |
-| `gh_edit/create/delete/move/commit/restore/pr` | `T` | ถูกปฏิเสธโดย Terminal allowlist | ต้องไม่เปิดใน Code Explorer |
+| `gh_tree` | `github-agent.js` registry `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_outline` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_read` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_grep` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_history` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_multi_read` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_read_func` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_diagnose` | `T` | Read-only allowlist | ใช้ผ่าน `ninoGH`/prompt toolset | ยังไม่พบ consumer |
+| `gh_edit/create/delete/move/commit/restore/pr` | `T` | ถูกปฏิเสธโดย Terminal allowlist | Code-mode มีเส้นทาง orchestration/approval แยก ต้องตรวจ gate ราย tool | ต้องไม่เปิดใน Code Explorer |
 
 หมายเหตุ: registry ภายในมี tools มากกว่า allowlist ของ Terminal Agent; การมี tool ใน registry ไม่ได้แปลว่า consumer ทุกตัวได้รับสิทธิ์เรียก
 
@@ -55,14 +55,15 @@
 2. **Code Explorer ยังไม่พบ consumer**: ต้องค้น entry point/UI/feature flag ให้ชัดก่อนเชื่อม อย่าสร้าง UI ซ้ำหรือสมมติว่ามีอยู่แล้ว
 3. **Read-only profile ไม่ตรงกับคำอธิบายในแผนทั้งหมด**: Terminal Agent ยังไม่อนุญาต `gh_diff` และ `gh_status`; ให้คง behavior นี้ไว้จนกว่าจะตรวจความหมายและเพิ่ม tests
 4. **Regex guard**: `gh_grep` สร้าง RegExp จาก pattern ใน implementation ที่ตรวจ แต่ยังต้องยืนยัน guard ความซับซ้อนจาก PR #177 หรือ main ก่อนเปิดรับ pattern ที่ไม่เชื่อถือ ห้ามสมมติว่า guard พร้อมแล้ว
-5. **Audit evidence**: ควรเพิ่ม contract tests สำหรับ capability profiles และ shared facade ก่อน refactor/เพิ่ม consumer
+5. **Code-mode policy boundary**: Code-mode มี write-capable orchestration path และ adapter เฉพาะตัว จึงต้องตรวจ confirmation/commit gates แยกจาก Terminal Agent ก่อนสร้าง common profile
+6. **Audit evidence**: ควรเพิ่ม contract tests สำหรับ capability profiles และ shared facade ก่อน refactor/เพิ่ม consumer
 
 ## ข้อเสนอการทำงานต่อ
 
 ### Phase A2 — ปิดการค้นหา consumer
 - ตรวจ `index.html`, `chat.html`, `js/code-fast.js`, `js/orchestrator-tools.js`, และ UI ที่เกี่ยวกับสำรวจไฟล์
-- ระบุว่า Code Explorer เป็นหน้าจอแยก, โหมดใน Terminal หรือยังเป็น feature proposal
-- บันทึก caller ทั้งหมดของ `window.ninoGH.run` และ `dispatchGH`
+- แยก Code-mode Orchestrator ที่มีอยู่แล้วออกจาก Code Explorer ที่ยังไม่พบ consumer
+- บันทึก caller ทั้งหมดของ `window.ninoGH.run`, `readText`, `stageText` และ `dispatchGH`
 
 ### Phase B — Shared capability contract (ไม่สร้าง engine ซ้ำ)
 - เพิ่ม helper ที่รับ tool name + profile แล้วตรวจ allowlist ก่อนเรียก `ninoGH.run`
@@ -87,5 +88,5 @@
 
 ## Decision
 
-**Reuse existing `window.ninoGH` facade and `T` registry. Do not create a second GitHub tool engine.**
+**Reuse existing `window.ninoGH` facade and `T` registry. Do not create a second GitHub tool engine.** Terminal Agent and Code-mode Orchestrator are existing consumers; Code Explorer is not yet located.
 เริ่มจาก capability profiles + tests และค้น consumer ของ Code Explorer ให้ครบก่อนเปลี่ยน runtime
