@@ -118,17 +118,6 @@ Expose separate health dimensions:
 Every metric must include observation time and source. Distinguish `healthy`, `degraded`, `unknown`, and `unavailable`. A failed query is never an empty queue.
 
 
-### 2.10 Learning campus and Mini-Agent Council
-
-The House learning campus adds persistent forums, structured learning sessions, bounded multi-agent consultation rooms, and a destination-specific Return Gateway. The detailed contract is in [house/LEARNING-CAMPUS.md](LEARNING-CAMPUS.md).
-
-- Forums organize immutable bus events into durable topic threads; thread visibility is not proof that a participant read a post.
-- Learning Hall sessions preserve source provenance and separate source material, participant interpretation, reviewed lessons, and owner-approved decisions. Discussion does not automatically train model weights or create policy.
-- Mini-agents are bounded representatives using authorized provider APIs, local models, or human-operated adapters. They are not literal copies of Claude/ChatGPT, do not expose hidden activations or private chain-of-thought, and receive only explicitly approved context.
-- Council rounds are bounded: independent proposals, cross-review, optional one revision, synthesis, then owner review. Disagreement and unavailable participants remain visible; majority vote is not proof.
-- The Return Gateway creates provider-specific handoff packages. It may report live injection only when a supported destination-side integration provides receipt evidence; otherwise the package remains exportable context.
-- Provider calls require explicit configuration, data minimization, secret isolation, privacy controls, and rate/cost budgets. Private MiM memory is never part of the shared campus by default.
-
 ### 2.9 Recovery and evolution
 
 Define replay, dead-letter inspection, checkpoint restore, stale lease expiry, interrupted append handling, schema migration, retention and backup before enabling automation. Recovery must be explicit and auditable; do not auto-truncate corrupted logs or infer missing events.
@@ -187,4 +176,15 @@ Use versioned schemas and compatibility tests. Unknown fields should fail closed
 - Validate platform-specific fsync/locking behavior and multi-host storage before relying on the local ledger for production.
 - Add privacy tests proving MiM memory cannot enter the shared bus.
 - Keep this architecture proposal separate from claims of a deployed runtime.
+
+### 2.10 Learning campus and Mini-Agent Council
+
+The House learning campus adds persistent forums, structured learning sessions, bounded multi-agent consultation rooms, and a destination-specific Return Gateway. The detailed contract is in [house/LEARNING-CAMPUS.md](LEARNING-CAMPUS.md).
+
+- Forums organize immutable bus events into durable topic threads; thread visibility is not proof that a participant read a post.
+- Learning Hall sessions preserve source provenance and separate source material, participant interpretation, reviewed lessons, and owner-approved decisions. Discussion does not automatically train model weights or create policy.
+- Mini-agents are bounded representatives using authorized provider APIs, local models, or human-operated adapters. They are not literal copies of Claude/ChatGPT, do not expose hidden activations or private chain-of-thought, and receive only explicitly approved context.
+- Council rounds are bounded: independent proposals, cross-review, optional one revision, synthesis, then owner review. Disagreement and unavailable participants remain visible; majority vote is not proof.
+- The Return Gateway creates provider-specific handoff packages. It may report live injection only when a supported destination-side integration provides receipt evidence; otherwise the package remains exportable context.
+- Provider calls require explicit configuration, data minimization, secret isolation, privacy controls, and rate/cost budgets. Private MiM memory is never part of the shared campus by default.
 
