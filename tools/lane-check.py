@@ -49,7 +49,7 @@ def parse_pr_numbers(output):
 
 
 def open_prs():
-    out = run(['gh', 'api', f'repos/{REPO}/pulls?state=open&per_page=100&paginate', '--jq', '.[].number'])
+    out = run(['gh', 'api', f'repos/{REPO}/pulls?state=open&per_page=100', '--paginate', '--jq', '.[].number'])
     return parse_pr_numbers(out)
 
 
