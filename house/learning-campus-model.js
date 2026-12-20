@@ -163,6 +163,7 @@ function validateContextPackage(value) {
   exactKeys(value, required.concat(['content_sha256', 'updated_at', 'last_evidence']), errors);
   if (value.updated_at !== undefined && (!bus.isRfc3339Timestamp(value.updated_at) || Date.parse(value.updated_at) < Date.parse(value.created_at))) errors.push('updated_at is invalid or precedes package creation');
   if (value.last_evidence !== undefined) string(value.last_evidence, 2048, 'last_evidence', errors);
+  if (value.status !== 'prepared' && (value.updated_at === undefined || value.last_evidence === undefined)) errors.push('non-prepared packages require a transition timestamp and evidence reference');
   if (value.content_sha256 !== undefined && (typeof value.content_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(value.content_sha256))) {
     errors.push('content_sha256 must be a SHA-256 hex digest');
   }
