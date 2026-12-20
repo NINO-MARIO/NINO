@@ -14,7 +14,7 @@ jobs:
   commit-generated-metadata:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'candidate/terminal-agent-admission-pipeline-v1' &&
+      startsWith(github.event.workflow_run.head_branch, 'candidate/') &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
