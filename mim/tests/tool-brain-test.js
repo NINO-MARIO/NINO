@@ -47,7 +47,7 @@ async function main() {
   const modesSessionSource = fs.readFileSync(path.join(ROOT, 'js/modes-session.js'), 'utf8');
   const promptToolNamesMatch = orchestratorCoreSource.match(/const toolNames = '([^']+)'/);
   const commonToolsMatch = modesSessionSource.match(/const COMMON_TOOLS = \/\^\(([^)]+)\)\$\//);
-  const commonDispatchMatch = modesSessionSource.match(/async function dispatchCommon\\(call\\) \\{([\\s\\S]*?)\\n\\}\\n\\nasync function runRpToolCall/);
+  const commonDispatchMatch = modesSessionSource.match(/async function dispatchCommon\(call\) \{([\s\S]*?)\n\}\n\nasync function runRpToolCall/);
   const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
   assert.ok(catalogBlock, 'Tool Brain catalog block exists');
   const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*([a-z][a-z0-9_]*): meta\(/gm), m => m[1]));
@@ -67,7 +67,7 @@ async function main() {
   assert.ok(commonToolsMatch, 'existing COMMON_TOOLS allowlist exists');
   assert.ok(commonDispatchMatch, 'existing dispatchCommon implementation exists');
   const commonToolNames = new Set(commonToolsMatch[1].split('|'));
-  const commonHandlerNames = new Set(Array.from(commonDispatchMatch[1].matchAll(/\\bif\\s*\\(n\\s*===\\s*['\"]([a-z][a-z0-9_]*)['\"]\\)/g), m => m[1]));
+  const commonHandlerNames = new Set(Array.from(commonDispatchMatch[1].matchAll(/\bif\s*\(n\s*===\s*['\"]([a-z][a-z0-9_]*)['\"]\)/g), m => m[1]));
   assert.deepStrictEqual(Array.from(commonToolNames).sort(), Array.from(commonHandlerNames).sort(),
     'COMMON_TOOLS allowlist and dispatchCommon handlers must stay in sync');
   for (const name of commonToolNames) assert.ok(catalogNames.has(name), 'existing common-session tool must be risk-classified: ' + name);
