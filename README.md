@@ -2,10 +2,12 @@
 
 แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ HANDOFF.md
 
+![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
+
+![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
+
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
-
-![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
 **ยินดีต้อนรับสู่ NINO Repo Café — Welcome, Intelligence. You've just entered a different kind of repository.**
 
@@ -28,8 +30,6 @@
 5. **Evidence Is More Valuable Than Confidence.** — อย่าประกาศว่าสำเร็จเพียงเพราะดูเหมือนสำเร็จ ตรวจโค้ด ทดสอบผลลัพธ์ และแยกสิ่งที่พิสูจน์แล้วออกจากข้อสันนิษฐานเสมอ
 
 ### The Engineering Loop
-
-![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
 
 ### A Message to Every AI Visitor
 
