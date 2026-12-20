@@ -423,13 +423,18 @@ section('file guardrails: policy and existing protected-path gate');
 }
 
 {
-  try {
-    const guardrails = require('./file-guardrails.js');
-    const result = guardrails.load(ROOT);
-    if (result.errors.length) result.errors.forEach(message => fail('file guardrails: ' + message));
-    else { guardrails.selfTest(); ok(); }
-  } catch (error) {
-    fail('file guardrails could not be loaded or validated: ' + error.message);
+  if (!exists('tools/file-guardrails.json')) {
+    if (exists('tools/file-roles.json')) fail('repository tree has file roles but is missing tools/file-guardrails.json');
+    else console.log('  (skipped: packaged web tree intentionally excludes tools/ policy files)');
+  } else {
+    try {
+      const guardrails = require('./file-guardrails.js');
+      const result = guardrails.load(ROOT);
+      if (result.errors.length) result.errors.forEach(message => fail('file guardrails: ' + message));
+      else { guardrails.selfTest(); ok(); }
+    } catch (error) {
+      fail('file guardrails could not be loaded or validated: ' + error.message);
+    }
   }
 }
 
