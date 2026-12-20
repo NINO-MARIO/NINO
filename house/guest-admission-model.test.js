@@ -27,6 +27,13 @@ const identityEvidence = over => Object.assign({
   verification_status: 'verified', verified_at: '2026-12-21T10:55:00.000Z',
   expires_at: '2026-12-21T14:00:00.000Z',
 }, over || {});
+const accountLinkEvidence = over => Object.assign({
+  schema_version: 1, evidence_ref: 'account-link:claude:001',
+  verifier_id: 'account-link-adapter-001', provider: 'claude',
+  participant_id: 'agent-claude-001', provider_subject_id: 'provider-subject-001',
+  github_subject_id: '283707652', verification_status: 'verified',
+  verified_at: '2026-12-21T10:57:00.000Z', expires_at: '2026-12-21T14:00:00.000Z',
+}, over || {});
 const githubAuthorization = over => Object.assign({
   schema_version: 1, authorization_ref: 'github-auth:claude:001',
   verifier_id: 'github-adapter-001', participant_id: 'agent-claude-001',
@@ -46,6 +53,7 @@ const approval = over => Object.assign({
 const assess = over => admission.assessAdmission(Object.assign({
   participant: participant(), request: request(),
   identity_evidence: identityEvidence(),
+  account_link_evidence: accountLinkEvidence(),
   github_authorization: githubAuthorization(),
   owner_approval: approval(), expected_owner_id: 'owner-main', now: NOW,
 }, over || {}));
@@ -60,6 +68,7 @@ function check(name, fn) {
 check('validates request, provider identity, GitHub authorization and owner approval separately', () => {
   assert.strictEqual(admission.validateAdmissionRequest(request()).ok, true);
   assert.strictEqual(admission.validateIdentityEvidence(identityEvidence()).ok, true);
+  assert.strictEqual(admission.validateAccountLinkEvidence(accountLinkEvidence()).ok, true);
   assert.strictEqual(admission.validateGitHubAuthorization(githubAuthorization()).ok, true);
   assert.strictEqual(admission.validateOwnerApproval(approval()).ok, true);
 });
@@ -86,6 +95,24 @@ check('requires separate, matching provider identity evidence', () => {
   assert.strictEqual(assess({ identity_evidence: identityEvidence({ evidence_ref: 'other-ref' }) }).decision, 'denied');
   assert.strictEqual(assess({ identity_evidence: identityEvidence({ provider: 'openai' }) }).decision, 'denied');
   assert.strictEqual(assess({ identity_evidence: identityEvidence({ participant_id: 'agent-other-001' }) }).decision, 'denied');
+});
+
+check('requires an adapter-verified link between provider and GitHub subjects', () => {
+  assert.strictEqual(assess({ account_link_evidence: null }).decision, 'awaiting_account_link');
+  assert.strictEqual(assess({ account_link_evidence: accountLinkEvidence({ provider_subject_id: 'different-provider-subject' }) }).decision, 'denied');
+  assert.strictEqual(assess({ account_link_evidence: accountLinkEvidence({ github_subject_id: 'different-github-subject' }) }).decision, 'denied');
+  assert.strictEqual(assess({ account_link_evidence: accountLinkEvidence({ participant_id: 'agent-other-001' }) }).decision, 'denied');
+  assert.strictEqual(assess({ account_link_evidence: accountLinkEvidence({ expires_at: '2026-12-21T11:59:00.000Z' }) }).decision, 'denied');
+});
+
+check('quarantines unavailable and retired participants before admission', () => {
+  for (const state of ['unavailable', 'retired']) {
+    const result = assess({ participant: participant({ state }) });
+    assert.strictEqual(result.decision, 'quarantined');
+    assert.strictEqual(result.room, 'honey_room');
+    assert.deepStrictEqual(result.granted_operations, []);
+    assert.strictEqual(result.grant, null);
+  }
 });
 
 check('requires independently verified GitHub authorization before owner approval', () => {
