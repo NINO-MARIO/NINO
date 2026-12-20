@@ -136,6 +136,8 @@ async function run() {
     const runCli = mode => spawnSync(process.execPath, [scriptPath], {
       input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'cli-test', source: 'startup' }),
       encoding: 'utf8',
+      timeout: 15000,
+      maxBuffer: 1024 * 1024,
       env: Object.assign({}, process.env, {
         NINO_COLLAB_TASK_ID: taskId,
         NINO_TEST_FETCH_MODE: mode,
