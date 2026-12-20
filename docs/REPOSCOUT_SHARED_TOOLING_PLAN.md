@@ -140,7 +140,11 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 - เมื่อพบข้อขัดแย้งระหว่างเอกสารกับโค้ด ให้ยึดโค้ดจริงและอัปเดตเอกสารที่เกี่ยวข้อง
 - ระบุข้อจำกัดและสิ่งที่ยังไม่ได้ทดสอบอย่างตรงไปตรงมา
 
-## 10. งานถัดไป
+## 10. ผล Audit ล่าสุด
+
+อ่าน `docs/REPOSCOUT_AUDIT_2026-12-20.md` ก่อนเริ่ม Phase B. ข้อสรุปหลักคือมี `window.ninoGH` facade และ `T` registry อยู่แล้ว จึงให้ reuse ของเดิมและสร้าง capability contract/tests เท่านั้น ห้ามสร้าง tool engine ชุดที่สอง. ยังไม่พบ Code Explorer consumer ที่ชัดเจน ต้องค้น entry point เพิ่มก่อนเชื่อม.
+
+## 11. งานถัดไป
 
 1. ทำ Phase A audit ให้ครบและบันทึกผลพร้อม file/line references
 2. สร้าง tool-to-consumer matrix
