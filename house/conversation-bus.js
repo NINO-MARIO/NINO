@@ -180,5 +180,5 @@ module.exports = {
   MAX_CONTENT_CHARS, MAX_EVIDENCE_ITEMS, MAX_EVIDENCE_CHARS,
   validateEnvelope, parseEnvelope, deduplicate,
   validateCursor, validateCheckpoint, advanceCursor, readAfterCursor,
-  DELIVERY_STATES, validateDelivery, advanceDelivery,
+  DELIVERY_STATES, validateDelivery, advanceDelivery, isRfc3339Timestamp,
 };
