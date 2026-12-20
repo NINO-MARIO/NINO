@@ -811,6 +811,9 @@ check('mini-agent protocol: appendTurn and session transitions require monotonic
   const started = miniAgent.advanceSession(validMiniSession(), 'collecting', '2026-12-20T12:01:00Z', 'event:session-opened');
   assert.strictEqual(started.ok, true);
   assert.strictEqual(miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', '').ok, false);
+  const advanced = miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', 'event:proposal-set');
+  assert.strictEqual(advanced.ok, true);
+  assert.strictEqual(miniAgent.validateSession(advanced.value).ok, true);
 });
 
 
@@ -882,6 +885,7 @@ check('agent resources: planner is deterministic, advisory and never writes assi
   assert.strictEqual(plan.allocations[0].advisory, true);
   assert.strictEqual(JSON.stringify(snapshot), before);
   assert.strictEqual(agentResources.planAllocations(snapshot, requests, '2026-12-09T13:00:00.000Z').unallocated[0].reason, 'agent heartbeat is stale or from the future');
+  assert.strictEqual(agentResources.planAllocations(snapshot, [Object.assign({}, requests[0], { privileged: true })], NOW).unallocated[0].reason.includes('unknown field privileged'), true);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
