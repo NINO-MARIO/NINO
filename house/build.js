@@ -98,12 +98,12 @@ function repoSlug() {
 function ghPullsGraphql() {
   const r = run('gh', ['pr', 'list', '--state', 'open', '--limit', '30', '--json', 'number,title,createdAt,url,isDraft']);
   if (!r.ok) return { ok: false, error: r.error };
-  return { ok: true, data: JSON.parse(r.out).map(p => ({ number: p.number, title: p.title, createdAt: p.createdAt, url: p.url, draft: !!p.isDraft })) };
+  return { ok: true, data: JSON.parse(r.out).map(p => ({ number: p.number, title: p.title, createdAt: p.createdAt, updatedAt: p.updatedAt, url: p.url, draft: !!p.isDraft })) };
 }
 function ghPullsRest(slug) {
   const r = run('gh', ['api', 'repos/' + slug + '/pulls?state=open&per_page=30']);
   if (!r.ok) return { ok: false, error: r.error };
-  return { ok: true, data: JSON.parse(r.out).map(p => ({ number: p.number, title: p.title, createdAt: p.created_at, url: p.html_url, draft: !!p.draft })) };
+  return { ok: true, data: JSON.parse(r.out).map(p => ({ number: p.number, title: p.title, createdAt: p.created_at, updatedAt: p.updated_at, url: p.html_url, draft: !!p.draft })) };
 }
 function ghRunsGraphql() {
   const r = run('gh', ['run', 'list', '--branch', 'main', '--limit', '30', '--json', 'name,event,conclusion,status,headSha,createdAt,url']);
