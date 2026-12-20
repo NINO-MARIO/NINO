@@ -111,7 +111,7 @@ function buildContext(comments, config, eventName) {
 
 async function fetchComments(config, fetchImpl, timeoutMs) {
   const url = DEFAULTS.apiBase + '/repos/' + config.repo +
-    '/issues/' + config.issue + '/comments?per_page=100&page=1';
+    '/issues/' + config.issue + '/comments?sort=created&direction=desc&per_page=100&page=1';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs || DEFAULTS.timeoutMs);
   try {
