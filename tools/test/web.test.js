@@ -367,6 +367,37 @@ c2.ninoSys._hook();
   if (memoryTest.status !== 0) console.log((memoryTest.stdout || '') + (memoryTest.stderr || ''));
   ok(memoryTest.status === 0, 'chat-memory regression suite passes (latest-10 window, long-range recall, and prompt budget)');
 
+  console.log('== Home character offline chat contract');
+  const homeHtml = fs.readFileSync(path.join(ROOT, 'android/app/src/main/assets/home/index.html'), 'utf8');
+  const homeKt = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/app/nino/HomeActivity.kt'), 'utf8');
+  const homeManifest = fs.readFileSync(path.join(ROOT, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  ok(/id="home-chat-bubble"/.test(homeHtml), 'Home has the character speech bubble');
+  ok(/id="home-chat-input"/.test(homeHtml) && /id="home-chat-send"/.test(homeHtml), 'Home has a keyboard composer and send action');
+  ok(/function sendHomeChat/.test(homeHtml) && /function startHomeModelDownload/.test(homeHtml), 'Home routes messages and explicit model downloads');
+  ok(/fun llmStatus\(/.test(homeKt) && /fun llmDownload\(/.test(homeKt) && /fun llmLoad\(/.test(homeKt) && /fun llmChat\(/.test(homeKt), 'HomeActivity exposes the existing native LLM operations');
+  ok(/android:windowSoftInputMode="adjustResize"/.test(homeManifest), 'Android Home resizes above the software keyboard');
+  ok(/frame-src 'none'/.test(homeHtml), 'Home WebView blocks untrusted frames from reaching the native bridge');
+
+  // Browser workflow installs Playwright + Chromium; other runners keep this suite dependency-free.
+  let browserReady = false;
+  const playwrightCandidates = ['playwright', '/opt/npm-tools/node_modules/playwright',
+    path.join(process.env.HOME || '', '.npm-global/lib/node_modules/playwright')];
+  for (const candidate of playwrightCandidates) {
+    try {
+      const pw = require(candidate);
+      if (pw.chromium && fs.existsSync(pw.chromium.executablePath())) { browserReady = true; break; }
+    } catch (e) { /* Playwright is optional outside the browser CI runner. */ }
+  }
+  if (browserReady) {
+    console.log('== Home character chat browser regression');
+    const homeBrowser = require('child_process').spawnSync(process.execPath,
+      [path.join(__dirname, 'home-chat.test.js')], { cwd: ROOT, encoding: 'utf8' });
+    if (homeBrowser.status !== 0) console.log((homeBrowser.stdout || '') + (homeBrowser.stderr || ''));
+    ok(homeBrowser.status === 0, 'Home offline chat browser flow passes (download → load → streamed local reply)');
+  } else {
+    console.log('  (skip: Playwright/Chromium not installed in this runner)');
+  }
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
