@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "tools/script-filter.js",
+      "change": "A",
+      "purpose": "Read-only script admission, PR #205 tree integrity, and duplicate-script quarantine gate.",
+      "rationale": "The existing static gate checks syntax and page loading but has no PR-diff admission record, baseline tree verification, or cross-file duplicate-script rejection.",
+      "reuse_check": "Reviewed tools/check.js, tools/file-roles.json, make-now.js, and the merge guard; none implements this combined script-specific admission and ancestor snapshot check.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/script-filter.test.js",
+      "change": "A",
+      "purpose": "Regression tests for baseline identity, duplicate snapshot entries, diff parsing, token-equivalent duplicates, and fail-closed admission metadata.",
+      "rationale": "The new gate itself must be tested against invalid baselines, duplicates, missing tests, and malformed admission records before it can be trusted.",
+      "reuse_check": "Existing web and House tests do not exercise this new filter contract; a focused test is required and does not duplicate a current test.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    }
+  ]
+}
