@@ -461,7 +461,7 @@ c2.ninoSys._hook();
     ok(graph.edges.some(e => e.type === 'requires' && e.from === 'file:js/b.js' && e.to === 'file:js/a.js' && e.evidence.specifier === './a'), 'System Map resolves static relative CommonJS module dependencies');
     const a = graph.nodes.find(n => n.id === 'file:js/a.js');
     ok(a && a.role === 'app code' && a.lane && a.lane.owner === 'ChatGPT', 'System Map attaches file role and declared lane metadata');
-    ok(graph.limitations.some(s => /does not infer runtime call graphs/i.test(s)), 'System Map explicitly discloses inferred relationships it does not claim');
+    ok(graph.limitations.some(s => /static relative CommonJS require\(\) edges/i.test(s) && /not proof of runtime execution/i.test(s)), 'System Map explicitly distinguishes static module references from runtime execution');
     eq(JSON.stringify(graph), JSON.stringify(mapGen.buildGraph(tmp)), 'System Map output is deterministic for identical source files');
     fs.rmSync(tmp, { recursive: true, force: true });
     const live = mapGen.buildGraph(ROOT);
