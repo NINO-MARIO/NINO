@@ -700,7 +700,7 @@ check('learning campus: validates forum threads and rejects unknown or duplicate
 });
 check('learning campus: lesson artifacts require provenance and monotonic version timestamps', () => {
   assert.strictEqual(campus.validateLesson(validLesson()).ok, true);
-  assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [] })).ok, true);
+  assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [] })).ok, false);
   assert.strictEqual(campus.validateLesson(validLesson({ updated_at: '2026-12-08T12:00:00Z' })).ok, false);
   assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [{ ref: 'x', kind: 'unknown', retrieved_at: NOW }] })).ok, false);
 });
