@@ -282,6 +282,13 @@ check('conversation bus: ซองข้อความที่ถูกต้�
 check('conversation bus: ปฏิเสธ timestamp ที่ไม่ใช่ RFC3339', () => {
   assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: 'not-a-timestamp' })).ok, false);
 });
+check('conversation bus: ยอมรับวันอธิกสุรทินและ timezone offset ที่ถูกต้อง', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: '2024-02-29T23:59:59+07:00' })).ok, true);
+});
+check('conversation bus: ปฏิเสธวันที่ไม่มีจริงและ timezone เกินช่วง', () => {
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: '2025-02-29T12:00:00Z' })).ok, false);
+  assert.strictEqual(bus.validateEnvelope(validEnvelope({ created_at: '2026-12-20T12:00:00+25:00' })).ok, false);
+});
 check('conversation bus: ปฏิเสธฟิลด์ที่หายไปและชนิดข้อมูลผิด', () => {
   const v = validEnvelope({ sequence: 0, requires_ack: 'false' });
   const r = bus.validateEnvelope(v);
