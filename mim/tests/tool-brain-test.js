@@ -44,8 +44,8 @@ async function main() {
   const githubAgentSource = fs.readFileSync(path.join(ROOT, 'github-agent.js'), 'utf8');
   const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
   assert.ok(catalogBlock, 'Tool Brain catalog block exists');
-  const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\\s*(gh_[a-z_]+): meta\\(/gm), m => m[1]));
-  const agentToolNames = new Set(Array.from(githubAgentSource.matchAll(/\\bT\\.(gh_[a-z_]+)\\s*=/g), m => m[1]));
+  const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\s*(gh_[a-z_]+): meta\(/gm), m => m[1]));
+  const agentToolNames = new Set(Array.from(githubAgentSource.matchAll(/\bT\.(gh_[a-z_]+)\s*=/g), m => m[1]));
   for (const name of agentToolNames) assert.ok(catalogNames.has(name), 'existing GitHub Agent tool must be risk-classified: ' + name);
   assert.ok(catalogNames.has('gh_mkdir'), 'orchestrator special-case gh_mkdir must be risk-classified');
 
