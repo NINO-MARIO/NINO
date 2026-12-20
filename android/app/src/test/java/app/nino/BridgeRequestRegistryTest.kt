@@ -94,4 +94,62 @@ class BridgeRequestRegistryTest {
             executor.shutdownNow()
         }
     }
+    @Test
+    fun llmCancelDispatchesTheMatchingBridgeRequestFlagToGenerationOwner() {
+        val registry = BridgeLlmCancellationRegistry()
+        val flag = java.util.concurrent.atomic.AtomicBoolean(false)
+        assertTrue(registry.register("chat-A", flag))
+
+        var routedId = ""
+        var routedFlag: java.util.concurrent.atomic.AtomicBoolean? = null
+        assertTrue(registry.cancel("chat-A") { id, token ->
+            routedId = id
+            routedFlag = token
+            token.set(true) // Mirrors the request-scoped cancellation accepted by NinoLlm.
+        })
+
+        assertEquals("chat-A", routedId)
+        assertTrue(routedFlag === flag)
+        assertTrue(flag.get())
+        assertTrue(registry.release("chat-A", flag))
+    }
+
+    @Test
+    fun llmCancelBeforeWorkerStartsAndStaleCleanupCannotAffectNextOwner() {
+        val registry = BridgeLlmCancellationRegistry()
+        val first = java.util.concurrent.atomic.AtomicBoolean(false)
+        assertTrue(registry.register("chat-A", first))
+
+        // A cancel message may arrive after llmOp registers but before its worker enters NinoLlm.chat.
+        assertTrue(registry.cancel("chat-A") { _, token -> token.set(true) })
+        assertTrue(first.get())
+        assertTrue(registry.release("chat-A", first))
+
+        val second = java.util.concurrent.atomic.AtomicBoolean(false)
+        assertTrue(registry.register("chat-A", second))
+        assertFalse(registry.release("chat-A", first))
+
+        var routedFlag: java.util.concurrent.atomic.AtomicBoolean? = null
+        assertTrue(registry.cancel("chat-A") { _, token ->
+            routedFlag = token
+            token.set(true)
+        })
+        assertTrue(routedFlag === second)
+        assertTrue(second.get())
+        assertTrue(registry.release("chat-A", second))
+    }
+
+    @Test
+    fun llmCancelForUnknownOrFinishedRequestDoesNotInvokeGenerationOwner() {
+        val registry = BridgeLlmCancellationRegistry()
+        var calls = 0
+        assertFalse(registry.cancel("missing") { _, _ -> calls++ })
+
+        val flag = java.util.concurrent.atomic.AtomicBoolean(false)
+        assertTrue(registry.register("chat-B", flag))
+        assertTrue(registry.release("chat-B", flag))
+        assertFalse(registry.cancel("chat-B") { _, _ -> calls++ })
+        assertEquals(0, calls)
+    }
+
 }
