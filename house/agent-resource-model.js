@@ -100,7 +100,6 @@ function validateSnapshot(snapshot, now) {
   const agents = new Map(snapshot.agents.map(item => [item.agent_id, item]));
   const pools = new Map(snapshot.pools.map(item => [item.pool_id, item]));
   const used = new Map();
-  const sessions = new Map();
   const perAgent = new Map();
   snapshot.assignments.forEach((assignment, i) => {
     if (!agentIds.has(assignment.agent_id)) errors.push('assignments[' + i + '] references unknown agent');
@@ -110,7 +109,7 @@ function validateSnapshot(snapshot, now) {
     if (pool && assignment.owner_id !== pool.owner_id) errors.push('assignment owner does not match pool owner');
     if (Date.parse(assignment.created_at) > instant) errors.push('assignment creation time is in the future');
     const live = assignment.state === 'active' && Date.parse(assignment.expires_at) > instant;
-    if (!live) continue;
+    if (!live) return;
     if (agent && (Date.parse(agent.last_seen_at) > instant || instant - Date.parse(agent.last_seen_at) > MAX_AGENT_AGE_MS)) errors.push('active assignment belongs to a stale or future-heartbeat agent');
     if (agent && !['available', 'busy'].includes(agent.state)) errors.push('active assignment belongs to unavailable agent');
     if (pool && pool.state !== 'available') errors.push('active assignment uses unavailable resource pool');
@@ -122,10 +121,6 @@ function validateSnapshot(snapshot, now) {
       if (assignment.task_id) count.tasks.add(assignment.task_id);
       perAgent.set(agent.agent_id, count);
     }
-    if (sessions.has(assignment.session_id) && sessions.get(assignment.session_id) !== assignment.agent_id) {
-      // Multiple agents may share a council session; this is expected.
-    }
-    sessions.set(assignment.session_id, assignment.agent_id);
   });
   snapshot.agents.forEach(agent => {
     const count = perAgent.get(agent.agent_id) || { sessions: new Set(), tasks: new Set() };
