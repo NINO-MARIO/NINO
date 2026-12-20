@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T14:26:59.284Z",
+  "generatedAt": "2026-12-20T17:52:37.989Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,52 +10,52 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา chore/regen-main-55c1dd4 ยังไม่มีบนรีโมต",
+      "title": "สาขา chore/regen-main-current ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "chore/regen-main-55c1dd4",
+    "branch": "chore/regen-main-current",
     "upstream": "origin/main",
     "ahead": 0,
     "head": {
-      "sha": "a1842d4",
-      "fullSha": "a1842d44a61a2c1b927f3e0100cf9d65afd3071f",
-      "date": "2026-12-20T21:26:56+07:00",
-      "subject": "feat(mim): add proposal-only Tool Brain v1 (#236)"
+      "sha": "cce340f",
+      "fullSha": "cce340f6decdb725d1073d294f8ae2b52d9fb8b9",
+      "date": "2026-12-21T00:34:17+07:00",
+      "subject": "Document trusted tool gate architecture audit (#243)"
     },
     "recent": [
       {
-        "sha": "a1842d4",
-        "date": "2026-12-20T21:26:56+07:00",
-        "subject": "feat(mim): add proposal-only Tool Brain v1 (#236)"
+        "sha": "cce340f",
+        "date": "2026-12-21T00:34:17+07:00",
+        "subject": "Document trusted tool gate architecture audit (#243)"
       },
       {
-        "sha": "55c1dd4",
-        "date": "2026-12-20T14:21:52+00:00",
-        "subject": "fix(ci): merge guard also requires PR base to be main (#237)"
+        "sha": "3e5f727",
+        "date": "2026-12-21T00:28:30+07:00",
+        "subject": "Complete Tool Brain coverage for existing tool dispatchers (#242)"
       },
       {
-        "sha": "6dc2b57",
-        "date": "2026-12-20T21:11:17+07:00",
-        "subject": "test(mim): expand Evaluation Fabric brain coverage (#235)"
+        "sha": "b267049",
+        "date": "2026-12-20T21:39:11+07:00",
+        "subject": "test(mim): cover prompt-declared tool catalog entries (#241)"
       },
       {
-        "sha": "266019c",
-        "date": "2026-12-20T21:06:18+07:00",
-        "subject": "test(mim): add offline NINO Evaluation Fabric runner (#234)"
+        "sha": "d295669",
+        "date": "2026-12-20T21:35:55+07:00",
+        "subject": "test(mim): cover Tool Brain dispatch surfaces (#240)"
       },
       {
-        "sha": "0b31f3a",
-        "date": "2026-12-20T21:00:54+07:00",
-        "subject": "docs(mim): expand Thai and agent evaluation research protocol (#233)"
+        "sha": "9b3b414",
+        "date": "2026-12-20T14:34:13+00:00",
+        "subject": "chore(regen): refresh generated manifests and house state on current main (#238)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 231,
-      "mergedPrs": 187
+      "pullRefs": 237,
+      "mergedPrs": 193
     }
   },
   "gh": {
@@ -136,27 +136,27 @@
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "55c1dd4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50636819882",
-        "createdAt": "2026-12-20T14:21:55Z"
+        "headSha": "cce340f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50657457777",
+        "createdAt": "2026-12-20T17:34:20Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "55c1dd4",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50636819860",
-        "createdAt": "2026-12-20T14:21:55Z"
+        "headSha": "cce340f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50657457771",
+        "createdAt": "2026-12-20T17:34:20Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "c0e0db5",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50633820364",
-        "createdAt": "2026-12-20T13:53:05Z"
+        "headSha": "a1842d4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50637350191",
+        "createdAt": "2026-12-20T14:26:59Z"
       }
     ]
   },
@@ -165,9 +165,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 305556,
+    "tokens": 364529,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T14:26:57.679Z",
+    "at": "2026-12-20T17:52:37.502Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

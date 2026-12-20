@@ -296,8 +296,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 5447,
-   "sha": "0dd7667d40195d9f"
+   "bytes": 5466,
+   "sha": "5e56e9ec12342127"
   },
   {
    "path": "house/test.js",
@@ -825,6 +825,11 @@
    "sha": "95be1fadf3b82786"
   },
   {
+   "path": "mim/TRUSTED_TOOL_GATE_AUDIT_TH.md",
+   "bytes": 12854,
+   "sha": "ba3602d139a74b1d"
+  },
+  {
    "path": "mim/charlm-infer.js",
    "bytes": 5910,
    "sha": "5984c672a304bc1f"
@@ -1071,8 +1076,8 @@
   },
   {
    "path": "mim/engine/67-tool-brain.js",
-   "bytes": 7156,
-   "sha": "26e8e59adf1ff83d"
+   "bytes": 13706,
+   "sha": "f7a80a193ddd2dfa"
   },
   {
    "path": "mim/mim.css",
@@ -1371,8 +1376,8 @@
   },
   {
    "path": "mim/tests/tool-brain-test.js",
-   "bytes": 5603,
-   "sha": "24da620c8568538f"
+   "bytes": 16874,
+   "sha": "dcae16bb747f163b"
   },
   {
    "path": "mim/tests/transformer-big-test.js",
