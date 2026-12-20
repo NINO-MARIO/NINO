@@ -63,3 +63,16 @@ It does not yet perform automatic parallel gate scheduling, collect GitHub
 check-runs, calculate a diff digest, maintain an evidence cache, or promote
 main. Those remain explicit implementation phases; do not infer completion
 from this document or from a green single test.
+
+## Trusted candidate CI
+
+The default branch now contains
+`.github/workflows/terminal-agent-candidate-admission.yml`, a read-only
+workflow scoped to this candidate branch. It checks JavaScript and shell
+syntax, then runs the three focused candidate test files. It has only
+`contents: read`, does not persist checkout credentials, and cannot publish
+an APK/OTA or promote `main`.
+
+A missing workflow run is not a pass. Admission remains QUARANTINED until a
+workflow run is observed for the exact candidate HEAD and every required job
+has a successful conclusion. A run for an earlier commit is stale evidence.
