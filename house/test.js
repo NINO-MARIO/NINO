@@ -502,6 +502,8 @@ check('coordination model: validates task contracts and dependency safety', () =
   assert.strictEqual(coordination.validateTask(validTask()).ok, true);
   assert.strictEqual(coordination.validateTask(validTask({ depends_on: ['task-house-001'] })).ok, false);
   assert.strictEqual(coordination.validateTask(validTask({ repository: '../NINO' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ branch: 'main..evil' })).ok, false);
+  assert.strictEqual(coordination.validateTask(validTask({ path_scope: ['../../secrets'] })).ok, false);
   assert.strictEqual(coordination.validateTask(validTask({ unexpected: true })).ok, false);
 });
 check('coordination model: validates lease expiry and fencing tokens', () => {
