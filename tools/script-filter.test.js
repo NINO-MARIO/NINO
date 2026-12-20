@@ -13,6 +13,8 @@ assert.strictEqual(f.compare(a,b,'.js').exact,true);
 assert.strictEqual(f.compare(a,c,'.js').exact,false);
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-filter-test-'));
 fs.mkdirSync(path.join(root,'tools'));
+fs.mkdirSync(path.join(root,'.github','workflows'),{recursive:true});
+fs.writeFileSync(path.join(root,'.github','workflows','ci.yml'),'run: node tools/script-filter.test.js');
 fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function newWorker(){ return true; }');
 fs.writeFileSync(path.join(root,'tools/script-filter.test.js'),'// test fixture');
 const changed=[{status:'A',path:'tools/new-worker.js'}],roles={'tools/new-worker.js':'A distinct useful worker module for validation'};
