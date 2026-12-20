@@ -730,9 +730,11 @@ const validCouncil = over => Object.assign({
   context_allowlist: ['task_brief', 'approved_sources'],
 }, over || {});
 const validPackage = over => Object.assign({
-  schema_version: 1, package_id: 'package-campus-001', council_id: 'council-campus-001',
+  schema_version: 2, package_id: 'package-campus-001', council_id: 'council-campus-001',
   destination_id: 'claude-session-001', created_at: NOW, expires_at: '2026-12-21T12:00:00Z',
   status: 'prepared', content: 'Verified findings and unresolved questions',
+  context_allowlist: ['task_brief', 'approved_sources', 'repo_metadata'],
+  context_classes: ['task_brief', 'repo_metadata'],
   evidence: ['https://github.com/NINO-MARIO/NINO/issues/204'],
 }, over || {});
 
@@ -756,10 +758,15 @@ check('learning campus: council bounds participants, rounds, budgets and approve
   assert.strictEqual(campus.validateCouncil(validCouncil({ participants: [validCouncil().participants[0], validCouncil().participants[0]] })).ok, false);
   assert.strictEqual(campus.validateCouncil(validCouncil({ budget: { max_tokens: 999999999, timeout_seconds: 300, max_cost_usd: 2 } })).ok, false);
 });
-check('learning campus: validates destination context packages and evidence-based lifecycle steps', () => {
+check('learning campus: enforces destination context allowlists and consumer-attested injection lifecycle', () => {
   const prepared = validPackage();
   assert.strictEqual(campus.validateContextPackage(prepared).ok, true);
   assert.strictEqual(campus.validateContextPackage(validPackage({ expires_at: NOW })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_classes: ['mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_classes: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_allowlist: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ context_allowlist: ['task_brief'], context_classes: ['approved_sources'] })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ schema_version: 1 })).ok, false);
   assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'injected', evidence: [] })).ok, false);
   assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'submitted' })).ok, false);
   const submitted = campus.advancePackage(prepared, 'submitted', 'adapter-request:abc123', '2026-12-20T12:01:00Z');
@@ -767,7 +774,27 @@ check('learning campus: validates destination context packages and evidence-base
   assert.strictEqual(campus.validateContextPackage(submitted.value).ok, true);
   assert.strictEqual(campus.advancePackage(submitted.value, 'completed', 'result', '2026-12-20T12:02:00Z').ok, false);
   assert.strictEqual(campus.advancePackage(submitted.value, 'injected', '', '2026-12-20T12:02:00Z').ok, false);
-  assert.strictEqual(campus.advancePackage(submitted.value, 'injected', 'receipt:injected-001', '2026-12-22T12:00:00Z').ok, false);
+  assert.strictEqual(campus.advancePackage(submitted.value, 'injected', 'receipt:injected-001', '2026-12-20T12:02:00Z').ok, false);
+  const digest = campus.contextPackageDigest(submitted.value);
+  const receipt = {
+    receipt_id: 'receipt-injected-001', consumer_id: 'claude-hook-consumer',
+    session_id: submitted.value.destination_id, package_id: submitted.value.package_id,
+    content_sha256: digest, observed_at: '2026-12-20T12:02:00Z',
+    evidence_ref: 'hook-observation:session-001:message-001',
+  };
+  assert.strictEqual(campus.validateConsumerReceipt(receipt, submitted.value).ok, true);
+  const injected = campus.recordPackageInjection(submitted.value, receipt);
+  assert.strictEqual(injected.ok, true);
+  assert.strictEqual(injected.value.status, 'injected');
+  assert.strictEqual(injected.value.content_sha256, digest);
+  assert.strictEqual(campus.validateContextPackage(injected.value).ok, true);
+  assert.strictEqual(campus.recordPackageInjection(submitted.value, Object.assign({}, receipt, { session_id: 'other-session' })).ok, false);
+  assert.strictEqual(campus.recordPackageInjection(submitted.value, Object.assign({}, receipt, { content_sha256: '0'.repeat(64) })).ok, false);
+  assert.strictEqual(campus.recordPackageInjection(submitted.value, Object.assign({}, receipt, { observed_at: '2026-12-19T12:00:00Z' })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(Object.assign({}, injected.value, { consumer_receipt: undefined })).ok, false);
+  const acknowledged = campus.advancePackage(injected.value, 'acknowledged', 'ack:claude-lane', '2026-12-20T12:03:00Z');
+  assert.strictEqual(acknowledged.ok, true);
+  assert.strictEqual(campus.validateContextPackage(acknowledged.value).ok, true);
   const fullEvidence = validPackage({ evidence: ['e1','e2','e3','e4','e5','e6','e7','e8'] });
   assert.strictEqual(campus.advancePackage(fullEvidence, 'submitted', 'e9', '2026-12-20T12:01:00Z').ok, false);
   const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');

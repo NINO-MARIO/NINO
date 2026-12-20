@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 // Pure contracts for House's learning campus. No network, filesystem, provider,
 // session, secret-store, or tool access is performed by this module.
 const bus = require('./conversation-bus.js');
@@ -146,12 +147,38 @@ function validateCouncil(value) {
   return result(errors);
 }
 
+function contextPackageDigest(value) {
+  return crypto.createHash('sha256').update(String(value && value.content || ''), 'utf8').digest('hex');
+}
+
+function validateConsumerReceipt(receipt, value) {
+  const errors = object(receipt, 'consumer receipt');
+  if (errors.length) return result(errors);
+  const required = ['receipt_id', 'consumer_id', 'session_id', 'package_id', 'content_sha256', 'observed_at', 'evidence_ref'];
+  required.forEach(key => { if (!Object.prototype.hasOwnProperty.call(receipt, key)) errors.push('consumer receipt missing ' + key); });
+  id(receipt.receipt_id, 'receipt_id', errors);
+  id(receipt.consumer_id, 'consumer_id', errors);
+  id(receipt.session_id, 'session_id', errors);
+  id(receipt.package_id, 'package_id', errors);
+  if (value && receipt.package_id !== value.package_id) errors.push('consumer receipt package_id does not match');
+  if (value && receipt.session_id !== value.destination_id) errors.push('consumer receipt session_id does not match destination');
+  if (typeof receipt.content_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(receipt.content_sha256)) errors.push('consumer receipt content_sha256 is invalid');
+  if (value && receipt.content_sha256 !== contextPackageDigest(value)) errors.push('consumer receipt digest does not match package content');
+  if (!bus.isRfc3339Timestamp(receipt.observed_at)) errors.push('consumer receipt observed_at is invalid');
+  if (value && bus.isRfc3339Timestamp(receipt.observed_at) &&
+      (Date.parse(receipt.observed_at) < Date.parse(value.created_at) ||
+       Date.parse(receipt.observed_at) > Date.parse(value.expires_at))) errors.push('consumer receipt timestamp is outside package delivery window');
+  string(receipt.evidence_ref, 2048, 'consumer receipt evidence_ref', errors);
+  exactKeys(receipt, required, errors);
+  return result(errors);
+}
+
 function validateContextPackage(value) {
   const errors = object(value, 'context package');
   if (errors.length) return result(errors);
-  const required = ['schema_version', 'package_id', 'council_id', 'destination_id', 'created_at', 'expires_at', 'status', 'content', 'evidence'];
+  const required = ['schema_version', 'package_id', 'council_id', 'destination_id', 'created_at', 'expires_at', 'status', 'content', 'evidence', 'context_allowlist', 'context_classes'];
   required.forEach(key => { if (!Object.prototype.hasOwnProperty.call(value, key)) errors.push('missing ' + key); });
-  if (value.schema_version !== 1) errors.push('schema_version must be 1');
+  if (value.schema_version !== 2) errors.push('schema_version must be 2');
   id(value.package_id, 'package_id', errors);
   id(value.council_id, 'council_id', errors);
   id(value.destination_id, 'destination_id', errors);
@@ -161,13 +188,28 @@ function validateContextPackage(value) {
   if (!PACKAGE_STATES.includes(value.status)) errors.push('status is invalid');
   string(value.content, 12000, 'content', errors);
   stringList(value.evidence, 8, 2048, 'evidence', errors);
+  stringList(value.context_allowlist, CONTEXT_CLASSES.size, 80, 'context_allowlist', errors);
+  stringList(value.context_classes, CONTEXT_CLASSES.size, 80, 'context_classes', errors);
+  if (Array.isArray(value.context_allowlist) && value.context_allowlist.some(item => !CONTEXT_CLASSES.has(item))) errors.push('context_allowlist contains an unrecognized or private context class');
+  if (Array.isArray(value.context_allowlist) && value.context_allowlist.length === 0) errors.push('context_allowlist must not be empty');
+  if (Array.isArray(value.context_classes) && value.context_classes.length === 0) errors.push('context_classes must not be empty');
+  if (Array.isArray(value.context_classes) && value.context_classes.some(item => !CONTEXT_CLASSES.has(item) || !Array.isArray(value.context_allowlist) || !value.context_allowlist.includes(item))) errors.push('context_classes must be recognized and included in the destination allowlist');
   if (value.status !== 'prepared' && Array.isArray(value.evidence) && value.evidence.length === 0) errors.push('non-prepared packages require evidence');
-  exactKeys(value, required.concat(['content_sha256', 'updated_at', 'last_evidence']), errors);
+  exactKeys(value, required.concat(['content_sha256', 'updated_at', 'last_evidence', 'consumer_receipt']), errors);
   if (value.updated_at !== undefined && (!bus.isRfc3339Timestamp(value.updated_at) || Date.parse(value.updated_at) < Date.parse(value.created_at))) errors.push('updated_at is invalid or precedes package creation');
   if (value.last_evidence !== undefined) string(value.last_evidence, 2048, 'last_evidence', errors);
   if (value.status !== 'prepared' && (value.updated_at === undefined || value.last_evidence === undefined)) errors.push('non-prepared packages require a transition timestamp and evidence reference');
-  if (value.content_sha256 !== undefined && (typeof value.content_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(value.content_sha256))) {
-    errors.push('content_sha256 must be a SHA-256 hex digest');
+  if (value.content_sha256 !== undefined && (typeof value.content_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(value.content_sha256) || value.content_sha256 !== contextPackageDigest(value))) {
+    errors.push('content_sha256 must match the package content SHA-256 digest');
+  }
+  const requiresReceipt = PACKAGE_STATES.indexOf(value.status) >= PACKAGE_STATES.indexOf('injected');
+  if (requiresReceipt && !value.consumer_receipt) errors.push('injected and later packages require a consumer receipt');
+  if (!requiresReceipt && value.consumer_receipt !== undefined) errors.push('consumer receipt is only valid after consumer injection');
+  if (value.consumer_receipt !== undefined) {
+    const receiptCheck = validateConsumerReceipt(value.consumer_receipt, value);
+    if (!receiptCheck.ok) errors.push(...receiptCheck.errors);
+    if (value.content_sha256 !== contextPackageDigest(value)) errors.push('injected package must store its content digest');
+    if (value.status === 'injected' && value.consumer_receipt && value.last_evidence !== value.consumer_receipt.evidence_ref) errors.push('injected package last_evidence must reference the consumer receipt');
   }
   return result(errors);
 }
@@ -179,6 +221,7 @@ function advancePackage(value, nextStatus, evidence, updatedAt) {
   if (PACKAGE_STATES.indexOf(nextStatus) !== current + 1) {
     return { ok: false, errors: ['package lifecycle must advance exactly one state'], value: null };
   }
+  if (nextStatus === 'injected') return { ok: false, errors: ['injection requires a validated consumer receipt'], value: null };
   if (typeof evidence !== 'string' || evidence.length < 1 || evidence.length > 2048) {
     return { ok: false, errors: ['transition evidence must be a bounded non-empty string'], value: null };
   }
@@ -191,7 +234,26 @@ function advancePackage(value, nextStatus, evidence, updatedAt) {
   return { ok: true, errors: [], value: Object.assign({}, value, { status: nextStatus, evidence: value.evidence.concat([evidence]), last_evidence: evidence, updated_at: updatedAt }) };
 }
 
+function recordPackageInjection(value, receipt) {
+  const checked = validateContextPackage(value);
+  if (!checked.ok) return { ok: false, errors: checked.errors, value: null };
+  if (value.status !== 'submitted') return { ok: false, errors: ['only a submitted package can be marked injected'], value: null };
+  const receiptCheck = validateConsumerReceipt(receipt, value);
+  if (!receiptCheck.ok) return { ok: false, errors: receiptCheck.errors, value: null };
+  if (Date.parse(receipt.observed_at) < Date.parse(value.updated_at || value.created_at)) return { ok: false, errors: ['consumer receipt predates package submission'], value: null };
+  if (value.evidence.includes(receipt.evidence_ref) || value.evidence.length >= 8) return { ok: false, errors: ['consumer receipt evidence must be new and fit within the evidence limit'], value: null };
+  const digest = contextPackageDigest(value);
+  return {
+    ok: true, errors: [],
+    value: Object.assign({}, value, {
+      status: 'injected', content_sha256: digest, updated_at: receipt.observed_at,
+      evidence: value.evidence.concat([receipt.evidence_ref]), last_evidence: receipt.evidence_ref,
+      consumer_receipt: Object.assign({}, receipt),
+    }),
+  };
+}
+
 module.exports = {
   THREAD_STATES, ADAPTER_KINDS, PARTICIPANT_ROLES, COUNCIL_STATES, PACKAGE_STATES, CONTEXT_CLASSES,
-  validateThread, validateLesson, validateCouncil, validateContextPackage, advancePackage,
+  validateThread, validateLesson, validateCouncil, validateContextPackage, validateConsumerReceipt, contextPackageDigest, advancePackage, recordPackageInjection,
 };
