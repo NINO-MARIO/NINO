@@ -155,6 +155,24 @@ function request(overrides) {
     assert.strictEqual(calls, 0, 'pre-cancelled request must not invoke the brain');
   });
 
+  await check('invalid cancellation token without cancel() is rejected before execution', async () => {
+    let calls = 0;
+    R.register(descriptor({
+      id: 'test.invalid-token',
+      capabilities: ['test.invalid-token'],
+      run: () => { calls++; return { status: 'ok', value: 'must-not-run' }; }
+    }));
+    const invalidToken = { cancelled: false, onCancel: () => () => {} };
+    const result = await R.invoke(
+      'test.invalid-token',
+      request({ task: 'test.invalid-token' }),
+      { cancelToken: invalidToken }
+    );
+    assert.strictEqual(result.status, 'error');
+    assert.strictEqual(result.errorCode, 'CANCEL_TOKEN_INVALID');
+    assert.strictEqual(calls, 0, 'invalid cancellation tokens must be rejected before brain execution');
+  });
+
   await check('deadline produces TIMEOUT and cancels the cooperative token', async () => {
     let seenToken = null;
     R.register(descriptor({
