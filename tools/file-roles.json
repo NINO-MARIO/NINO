@@ -427,5 +427,7 @@
   "tools/script-filter.js": "Read-only script admission/quarantine gate: PR #205 tree integrity, diff-scoped metadata, high-confidence duplicate detection, and page-global declaration collisions.",
   "tools/script-filter.test.js": "Regression tests for the script water-treatment gate, including fail-closed admission and duplicate cases.",
   "tools/script-admission.json": "Diff-scoped admission records for changed scripts: purpose, reuse check, and regression-test references.",
-  "docs/SCRIPT_WATER_TREATMENT.md": "Policy, stages, limitations, and operation of the PR #205-preserving script admission/quarantine filter."
+  "docs/SCRIPT_WATER_TREATMENT.md": "Policy, stages, limitations, and operation of the PR #205-preserving script admission/quarantine filter.",
+  "house/pr205-capability-test-map.json": "Machine-readable traceability map from immutable PR #205 source modules to existing regression tests; evidence status is explicit and not a claim of passing CI.",
+  "house/PR205-CAPABILITY-TEST-MAP.md": "Human-readable PR #205 capability-to-test coverage map, including explicit partial coverage and unproven integration gaps."
 }
