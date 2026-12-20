@@ -9,6 +9,7 @@ const path = require('path');
 const rules = require('./rules.js');
 const build = require('./build.js');
 const bus = require('./conversation-bus.js');
+const deliveryStore = require('./delivery-store.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -380,6 +381,49 @@ check('conversation bus: injected ต้องมีหลักฐานแล�
 check('conversation bus: ปฏิเสธการข้ามสถานะและหลักฐานว่าง', () => {
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'injected', '2026-12-20T01:01:00Z', 'hook').ok, false);
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', '').ok, false);
+});
+
+
+const ledgerPath = path.join(tmp, 'delivery-ledger.jsonl');
+const postedRecord = {
+  schema_version: 1, message_id: 'msg-ledger-0001', consumer_id: 'claude-session-a',
+  status: 'posted', updated_at: '2026-12-20T03:00:00Z', evidence: 'github-issue-comment:123',
+};
+check('delivery store: append posted แล้วอ่านคืนจาก hash chain ได้', () => {
+  const result = deliveryStore.appendTransition(ledgerPath, postedRecord);
+  assert.strictEqual(result.duplicate, false);
+  const restored = deliveryStore.readLedger(ledgerPath);
+  assert.strictEqual(restored.entries.length, 1);
+  assert.strictEqual(restored.latest['msg-ledger-0001\\nclaude-session-a'].status, 'posted');
+});
+check('delivery store: transition ต่อเนื่องและ replay ซ้ำไม่เพิ่มแถว', () => {
+  const fetched = Object.assign({}, postedRecord, {
+    status: 'fetched', updated_at: '2026-12-20T03:01:00Z', evidence: 'consumer-fetch:session-a',
+  });
+  assert.strictEqual(deliveryStore.appendTransition(ledgerPath, fetched).duplicate, false);
+  assert.strictEqual(deliveryStore.appendTransition(ledgerPath, fetched).duplicate, true);
+  assert.strictEqual(deliveryStore.readLedger(ledgerPath).entries.length, 2);
+});
+check('delivery store: ปฏิเสธข้ามสถานะและล็อกที่ถูกถืออยู่', () => {
+  const skipped = Object.assign({}, postedRecord, {
+    status: 'completed', updated_at: '2026-12-20T03:02:00Z', evidence: 'result:done',
+  });
+  assert.throws(() => deliveryStore.appendTransition(ledgerPath, skipped), /invalid delivery transition/);
+  fs.writeFileSync(ledgerPath + '.lock', 'busy');
+  assert.throws(() => deliveryStore.appendTransition(ledgerPath, Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-0002',
+  })), /locked by another writer/);
+  fs.unlinkSync(ledgerPath + '.lock');
+});
+check('delivery store: hash mismatch และ partial tail ต้อง fail closed', () => {
+  const tampered = path.join(tmp, 'tampered.jsonl');
+  const raw = fs.readFileSync(ledgerPath, 'utf8');
+  const changed = raw.replace('github-issue-comment:123', 'github-issue-comment:999');
+  fs.writeFileSync(tampered, changed);
+  assert.throws(() => deliveryStore.readLedger(tampered), /hash mismatch/);
+  const partial = path.join(tmp, 'partial.jsonl');
+  fs.writeFileSync(partial, raw + '{"broken":');
+  assert.throws(() => deliveryStore.readLedger(partial), /incomplete final line/);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
