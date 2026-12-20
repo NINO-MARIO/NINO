@@ -37,8 +37,8 @@
   // กฎที่ 2: PR เปิดค้างนานเกินกำหนด
   function prStale(f, now) {
     if (!f.gh || !f.gh.ok) return [];
-    return f.gh.openPulls.filter(function (p) { return days(now, p.createdAt) > THRESHOLDS.PR_STALE_DAYS; }).map(function (p) {
-      return alert('pr-stale', 'med', 'PR ค้างเกิน ' + THRESHOLDS.PR_STALE_DAYS + ' วัน: #' + p.number + ' ' + p.title, p.url || '');
+    return f.gh.openPulls.filter(function (p) { return days(now, p.updatedAt || p.createdAt) > THRESHOLDS.PR_STALE_DAYS; }).map(function (p) {
+      return alert('pr-stale', 'med', 'PR ไม่มีความคืบหน้าเกิน ' + THRESHOLDS.PR_STALE_DAYS + ' วัน: #' + p.number + ' ' + p.title, p.url || '');
     });
   }
 
