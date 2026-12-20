@@ -587,7 +587,8 @@ return kind;
 }
 async function guardStagePath(p,operation){return guardPath(p,operation,true);}
 T.gh_edit=async function(a){
-var p=norm(a.path),ops=a.ops,scope=stageStorageKey(),startRev=rev(p);\n await guardStagePath(p,'stage edit');
+var p=norm(a.path),ops=a.ops,scope=stageStorageKey(),startRev=rev(p);
+ await guardStagePath(p,'stage edit');
 if(!Array.isArray(ops)||!ops.length)return fail('ops ว่าง');
 if(ops.length>40)return fail('ops เกิน 40 รายการ แยกเป็นหลายคำสั่ง');
 var cur=await getText(p);
@@ -610,7 +611,8 @@ var dl=r.text.length-cur.length;
 return good('OK '+p+' rev='+rev(p)+' Δ'+(dl>=0?'+':'')+dl+' chars '+A.length+'→'+B.length+' บรรทัด (stage แล้ว ยังไม่ commit)'+(r.tidy?' tidy-'+r.tidy+' บรรทัด':'')+'\n'+windowTxt(B,s,e));
 };
 T.gh_create=async function(a){
-var p=norm(a.path),c=String(a.content==null?'':a.content),scope=stageStorageKey(),startRev=rev(p);\n await guardStagePath(p,'stage create');
+var p=norm(a.path),c=String(a.content==null?'':a.content),scope=stageStorageKey(),startRev=rev(p);
+ await guardStagePath(p,'stage create');
 if(!c)return fail('content ว่าง');
 if(c.length>LIM.createMax)return fail('content ใหญ่เกิน '+LIM.createMax+' chars แยกสร้างเป็นหลายไฟล์/ใช้ gh_edit append');
 var ex=await getText(p);
@@ -629,7 +631,8 @@ put(p,t,ex,e0?e0.sha:null,false);
 return good('OK '+(ex===null?'สร้าง ':'เขียนทับ ')+p+' '+t.split('\n').length+' บรรทัด '+t.length+' chars rev='+rev(p)+' (stage แล้ว)');
 };
 T.gh_delete=async function(a){
-var p=norm(a.path),scope=stageStorageKey(),startRev=rev(p),ex=await getText(p);\n await guardStagePath(p,'stage delete');
+var p=norm(a.path),scope=stageStorageKey(),startRev=rev(p),ex=await getText(p);
+ await guardStagePath(p,'stage delete');
 if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมลบไฟล์ — กรุณาลองใหม่');
 if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างอ่าน — กรุณาอ่านใหม่แล้วลองอีกครั้ง');
 if(ex===null)return fail('ไม่พบไฟล์ '+p);
@@ -640,7 +643,9 @@ put(p,'',ex,e0?e0.sha:null,crlfOf(p),true);
 return good('OK ลบ '+p+' (stage แล้ว)');
 };
 T.gh_move=async function(a){
-var f=norm(a.from),t=norm(a.to),scope=stageStorageKey(),fromRev=rev(f),toRev=rev(t),src=await getText(f);\n await guardStagePath(f,'stage move source');\n await guardStagePath(t,'stage move destination');
+var f=norm(a.from),t=norm(a.to),scope=stageStorageKey(),fromRev=rev(f),toRev=rev(t),src=await getText(f);
+ await guardStagePath(f,'stage move source');
+ await guardStagePath(t,'stage move destination');
 if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมย้ายไฟล์ — กรุณาลองใหม่');
 if(rev(f)!==fromRev||rev(t)!==toRev)return fail('ไฟล์ต้นทางหรือปลายทางถูก Stage เปลี่ยนระหว่างเตรียมย้าย — กรุณาอ่านใหม่');
 if(f===t)return fail('ต้นทางและปลายทางเป็นไฟล์เดียวกัน');
