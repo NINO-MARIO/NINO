@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T23:12:40.413Z",
+  "generatedAt": "2026-12-20T23:17:01.317Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,45 +10,51 @@
     {
       "id": "unpushed",
       "sev": "low",
-      "title": "สาขา candidate/terminal-agent-admission-pipeline-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "title": "สาขา candidate/water-treatment-ledger-history-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+    },
+    {
+      "id": "ci-running",
+      "sev": "info",
+      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516"
     }
   ],
   "git": {
-    "branch": "candidate/terminal-agent-admission-pipeline-v1",
+    "branch": "candidate/water-treatment-ledger-history-v1",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "bab2894",
-      "fullSha": "bab2894f736f003809f715654488410b8d700150",
-      "date": "2026-12-21T06:12:13+07:00",
-      "subject": "Record verified Terminal Agent admission evidence and runtime boundary"
+      "sha": "75dd68f",
+      "fullSha": "75dd68fe48dfa38b8703ed561af0bf35c3643eb4",
+      "date": "2026-12-21T06:16:34+07:00",
+      "subject": "Document historical admission ledger continuity"
     },
     "recent": [
       {
-        "sha": "bab2894",
-        "date": "2026-12-21T06:12:13+07:00",
-        "subject": "Record verified Terminal Agent admission evidence and runtime boundary"
+        "sha": "75dd68f",
+        "date": "2026-12-21T06:16:34+07:00",
+        "subject": "Document historical admission ledger continuity"
       },
       {
-        "sha": "b8f038d",
-        "date": "2026-12-20T23:10:29Z",
-        "subject": "chore: refresh generated metadata for Terminal Agent candidate"
+        "sha": "0bc4fc1",
+        "date": "2026-12-21T06:16:31+07:00",
+        "subject": "Scope Water Treatment ledger to the current filter change"
       },
       {
-        "sha": "a7dfc08",
-        "date": "2026-12-21T06:08:14+07:00",
-        "subject": "Rebase candidate onto trusted generated metadata promotion workflow"
+        "sha": "9e96047",
+        "date": "2026-12-21T06:16:00+07:00",
+        "subject": "Test retained historical admission and retirement records"
       },
       {
-        "sha": "6846c21",
-        "date": "2026-12-21T06:08:06+07:00",
-        "subject": "Document trusted generated metadata commit boundary"
+        "sha": "ac00b82",
+        "date": "2026-12-21T06:15:57+07:00",
+        "subject": "Allow validated historical admission records across candidate generations"
       },
       {
-        "sha": "28aae76",
-        "date": "2026-12-21T06:08:03+07:00",
-        "subject": "Register trusted generated metadata workflow in candidate"
+        "sha": "12243dd",
+        "date": "2026-12-21T06:15:34+07:00",
+        "subject": "Allow trusted generated metadata commit for any candidate branch"
       }
     ],
     "remote": {
@@ -166,29 +172,29 @@
       {
         "name": "Commit Trusted Generated Metadata",
         "event": "workflow_run",
-        "conclusion": "success",
+        "conclusion": "skipped",
         "status": "completed",
-        "headSha": "3a5d6b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692934750",
-        "createdAt": "2026-12-20T23:10:16Z"
+        "headSha": "12243dd",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693611876",
+        "createdAt": "2026-12-20T23:16:45Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "3a5d6b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706108",
-        "createdAt": "2026-12-20T23:07:58Z"
+        "conclusion": "",
+        "status": "in_progress",
+        "headSha": "12243dd",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516",
+        "createdAt": "2026-12-20T23:15:36Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "3a5d6b2",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706118",
-        "createdAt": "2026-12-20T23:07:58Z"
+        "headSha": "ce4d3bd",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693432132",
+        "createdAt": "2026-12-20T23:15:04Z"
       }
     ]
   },
