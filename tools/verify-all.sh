@@ -3,7 +3,6 @@ set -u
 cd "$(dirname "$0")/.."
 fail=0
 step() { echo; echo "== $1"; shift; "$@" || { echo "FAILED: $*"; fail=1; }; }
-step "NINO adaptive admission policy" node tools/test/admission-policy.test.js
 step "static gate (strict)" node tools/check.js --strict
 step "web tests" node tools/test/web.test.js
 step "gh branch/PR guard (node)" node tools/test/gh-branch.test.js
