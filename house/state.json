@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:06:47.226Z",
+  "generatedAt": "2026-12-20T01:18:47.337Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -7,18 +7,6 @@
     "github": "gh-rest"
   },
   "alerts": [
-    {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801385"
-    },
-    {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: NINO Android APK",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801512"
-    },
     {
       "id": "unpushed",
       "sev": "low",
@@ -31,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "8cf8beb",
-      "fullSha": "8cf8beb47db5d85b5e17184ed3a776d7e3fe919c",
-      "date": "2026-12-20T08:04:05+07:00",
-      "subject": "docs: trim skill index descriptions"
+      "sha": "71483d5",
+      "fullSha": "71483d5770e656c94afee74f2716f52a0d424a84",
+      "date": "2026-12-20T01:08:03+00:00",
+      "subject": "docs(reposcout): ซ่อม gate และเพิ่มกติกาการทำงานร่วม"
     },
     "recent": [
+      {
+        "sha": "71483d5",
+        "date": "2026-12-20T01:08:03+00:00",
+        "subject": "docs(reposcout): ซ่อม gate และเพิ่มกติกาการทำงานร่วม"
+      },
       {
         "sha": "8cf8beb",
         "date": "2026-12-20T08:04:05+07:00",
@@ -56,17 +49,12 @@
         "sha": "57f5657",
         "date": "2026-12-20T07:58:35+07:00",
         "subject": "docs: record RepoScout CI findings and remediation"
-      },
-      {
-        "sha": "96872e7",
-        "date": "2026-12-20T07:58:15+07:00",
-        "subject": "docs: add RepoScout decision gate and compact routing"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 193,
+      "pullRefs": 195,
       "mergedPrs": 168
     }
   },
@@ -78,10 +66,10 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 198,
-        "title": "docs: add RepoScout shared tooling plan and skill",
-        "createdAt": "2026-12-20T00:33:00Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/198",
+        "number": 200,
+        "title": "Add GitHub Commander skill for evidence-based PR coordination",
+        "createdAt": "2026-12-20T01:12:47Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/200",
         "draft": true
       },
       {
@@ -159,20 +147,20 @@
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "failure",
+        "conclusion": "success",
         "status": "completed",
-        "headSha": "158e628",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801385",
-        "createdAt": "2026-12-19T16:34:36Z"
+        "headSha": "653e3d8",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50563572968",
+        "createdAt": "2026-12-20T01:12:24Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "failure",
+        "conclusion": "success",
         "status": "completed",
-        "headSha": "158e628",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801512",
-        "createdAt": "2026-12-19T16:34:36Z"
+        "headSha": "653e3d8",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50563573073",
+        "createdAt": "2026-12-20T01:12:24Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -190,9 +178,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 308826,
+    "tokens": 332320,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T01:06:44.272Z",
+    "at": "2026-12-20T01:18:46.502Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
