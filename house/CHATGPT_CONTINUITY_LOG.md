@@ -92,3 +92,31 @@ The requested child-to-parent integration is complete: PR #210 is merged into PR
 3. Continue the bounded review of the House context-package / consumer-receipt contracts and Multi-Brain integration. Keep declared ChatGPT lane ownership and check for newer reservations before editing shared paths.
 4. Treat live Claude-session delivery and physical ARM64 cancellation as separate unclosed acceptance gates. Do not describe either as complete based on validators or emulator CI.
 5. After meaningful work, append a new dated entry with exact refs, evidence, unknowns, and next safe action.
+
+## 2026-12-20 — Entry 004: House package lifecycle review and PR integration checkpoint
+
+### Confirmed
+- Re-fetched PR #205 before work. It remains open and unmerged at integration head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`, based on `main`. PR #205 was not modified during this work.
+- PR #213 (`feat/house-perspective-budget-v2-2026-12-20`) is open Draft, based exactly on PR #205 head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`, at head `f9955c2ba5476c5eea09ab4cb51977157e796aaf`. Its two prior correctness findings are fixed: permit identity uses the exact frozen object reference; timestamp validation checks calendar/time/offset ranges. Exact-head run `50600510233` passed House and Terminal Agent browser integration.
+- PR #213 is **accepted in principle but not approved for cherry-pick yet**. Its `house/state.json` is a branch-local generated snapshot naming branch `feat/house-perspective-budget-v2-2026-12-20` and old head `066acab69c0eafe624bad847107568b54efa681d`. Do not import that snapshot into #205. Its budget module is currently an in-process admission primitive; no production call site in `house/learning-campus-model.js` or `house/coordinator.js` wraps real provider calls. Do not claim live Council/provider call enforcement until wired and tested. ChatGPT posted this review decision on PR #213 (comment ID `7883244869`).
+- Read-only review of `house/learning-campus-model.js` found validator/transition inconsistencies: externally supplied non-prepared packages could claim a `last_evidence` not present as the newest evidence entry, and could set `updated_at` after `expires_at`, although `advancePackage()` refuses such transitions.
+- PR #214 (`fix/house-package-lifecycle-consistency-2026-12-20`) was created as a Draft child PR against PR #205's exact head. It changes only `house/learning-campus-model.js` and `house/test.js`; it does not touch `main` or PR #205.
+- TDD evidence on PR #214:
+  - Test-only head `bf18b4dad75d9fbe3ce039f946855a1c689781a7`, House run `50601174167`: failed as expected because a package accepted an unrecorded `last_evidence`.
+  - Test-only head `51dd8d9cef981d6352662256edac56e96d04bf7a`, House run `50601242084`: failed as expected because a package accepted `updated_at` after expiry.
+  - Test-only head `9f209fdccd84154064242d5fcb5f20e067788824`, House run `50601329121`: failed as expected because `last_evidence` could point to an older, non-final evidence entry.
+  - Production fix commit `91c4e10b9247ebfed3b1940096c0e1b97ee5a59a` now requires `last_evidence` to equal the final item in `evidence`, and rejects `updated_at` later than `expires_at`.
+  - Exact-head run `50601401361` completed successfully: House and Terminal Agent browser integration both passed. Terminal Agent included Static gate, Web unit, MiM feedback UI, provider/API, credential vault, shell-safety, and GitHub read-only integration checks.
+- PR #214 compare at the time of this entry: 4 commits ahead / 0 behind PR #205 head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`. PR #214 remains Draft and unmerged.
+
+### Unconfirmed / not claimed
+- No real Claude session consumer or live context injection was tested. Consumer receipts remain structured attestations, not cryptographic identity proofs or proof of a running session hook.
+- The perspective log/call-budget helper is not yet wired into a production provider-call executor.
+- No physical ARM64 JNI cancellation test or production-signed release validation was performed in this work.
+- The successful PR #214 run above validates code head `91c4e10b`; this continuity-log append changes the PR head, so the new final head must be re-fetched and revalidated before calling the PR fully green.
+
+### Next safe action
+1. Re-fetch PRs #205, #213, and #214 and confirm exact heads before further edits.
+2. Finish validating the new PR #214 head after this continuity append; keep it Draft and unmerged until the exact-head checks are green.
+3. Keep PR #213 on hold until its branch-local generated `house/state.json` change is removed from the integration delta and dependent generated metadata is consistent. Keep its documentation scoped to an in-process primitive, not live provider-call enforcement.
+4. Do not merge PR #205 into `main`; do not claim live House/Claude session injection or physical ARM64 cancellation is complete.
