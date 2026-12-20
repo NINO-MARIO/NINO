@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:28:14.251Z",
+  "generatedAt": "2026-12-20T01:44:50.673Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,9 +9,9 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา docs/reposcout-operator-guide-2026-12-20 ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา docs/reposcout-operator-guide-2026-12-20 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "653e3d8",
-      "fullSha": "653e3d8830c03d046fe803bffc165bcd0f34267c",
-      "date": "2026-12-20T08:12:21+07:00",
-      "subject": "docs: add RepoScout shared tooling plan and skill"
+      "sha": "407bc2e",
+      "fullSha": "407bc2ee6884080e437cf436447b1e1fc33608de",
+      "date": "2026-12-20T01:28:40+00:00",
+      "subject": "docs(reposcout): เพิ่มคู่มือปฏิบัติการสำหรับ ChatGPT และผู้ดูแล"
     },
     "recent": [
+      {
+        "sha": "407bc2e",
+        "date": "2026-12-20T01:28:40+00:00",
+        "subject": "docs(reposcout): เพิ่มคู่มือปฏิบัติการสำหรับ ChatGPT และผู้ดูแล"
+      },
       {
         "sha": "653e3d8",
         "date": "2026-12-20T08:12:21+07:00",
@@ -44,17 +49,12 @@
         "sha": "3fba8f7",
         "date": "2026-12-19T19:11:27+07:00",
         "subject": "fix(terminal): redact native restart errors (#185)"
-      },
-      {
-        "sha": "be47fed",
-        "date": "2026-12-19T18:45:33+07:00",
-        "subject": "fix(terminal): redact credentials in Gemini error notices (#181)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 197,
+      "branchOnRemote": true,
+      "pullRefs": 199,
       "mergedPrs": 168
     }
   },
@@ -66,17 +66,24 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 202,
-        "title": "house: track PR inactivity using latest update",
-        "createdAt": "2026-12-20T01:26:59Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/202",
+        "number": 205,
+        "title": "house: define shared conversation bus for Claude lanes",
+        "createdAt": "2026-12-20T01:31:52Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/205",
         "draft": true
       },
       {
-        "number": 201,
-        "title": "house: show queued and running main CI status",
-        "createdAt": "2026-12-20T01:25:08Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/201",
+        "number": 203,
+        "title": "docs: เพิ่มคู่มือปฏิบัติการ RepoScout",
+        "createdAt": "2026-12-20T01:28:43Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/203",
+        "draft": true
+      },
+      {
+        "number": 202,
+        "title": "house: improve CI and PR activity visibility",
+        "createdAt": "2026-12-20T01:26:59Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/202",
         "draft": true
       },
       {
@@ -192,9 +199,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 346890,
+    "tokens": 245569,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T01:28:12.761Z",
+    "at": "2026-12-20T01:44:50.266Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
