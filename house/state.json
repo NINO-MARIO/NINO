@@ -1,70 +1,114 @@
 {
-  "generatedAt": "2026-12-20T17:52:37.989Z",
+  "generatedAt": "2026-12-20T23:08:52.801Z",
   "mode": "local",
   "sources": {
     "git": "local",
     "lsRemote": "ok",
-    "github": "gh-rest"
+    "github": "gh-graphql"
   },
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา chore/regen-main-current ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา candidate/terminal-agent-admission-pipeline-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+    },
+    {
+      "id": "ci-running",
+      "sev": "info",
+      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706108"
+    },
+    {
+      "id": "ci-running",
+      "sev": "info",
+      "title": "CI บน main กำลังทำงาน: NINO Android APK",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706118"
     }
   ],
   "git": {
-    "branch": "chore/regen-main-current",
-    "upstream": "origin/main",
-    "ahead": 0,
+    "branch": "candidate/terminal-agent-admission-pipeline-v1",
+    "upstream": null,
+    "ahead": null,
     "head": {
-      "sha": "cce340f",
-      "fullSha": "cce340f6decdb725d1073d294f8ae2b52d9fb8b9",
-      "date": "2026-12-21T00:34:17+07:00",
-      "subject": "Document trusted tool gate architecture audit (#243)"
+      "sha": "a7dfc08",
+      "fullSha": "a7dfc088c3928e2aaf0262a0ac0aa4f2f33df9f8",
+      "date": "2026-12-21T06:08:14+07:00",
+      "subject": "Rebase candidate onto trusted generated metadata promotion workflow"
     },
     "recent": [
       {
-        "sha": "cce340f",
-        "date": "2026-12-21T00:34:17+07:00",
-        "subject": "Document trusted tool gate architecture audit (#243)"
+        "sha": "a7dfc08",
+        "date": "2026-12-21T06:08:14+07:00",
+        "subject": "Rebase candidate onto trusted generated metadata promotion workflow"
       },
       {
-        "sha": "3e5f727",
-        "date": "2026-12-21T00:28:30+07:00",
-        "subject": "Complete Tool Brain coverage for existing tool dispatchers (#242)"
+        "sha": "6846c21",
+        "date": "2026-12-21T06:08:06+07:00",
+        "subject": "Document trusted generated metadata commit boundary"
       },
       {
-        "sha": "b267049",
-        "date": "2026-12-20T21:39:11+07:00",
-        "subject": "test(mim): cover prompt-declared tool catalog entries (#241)"
+        "sha": "28aae76",
+        "date": "2026-12-21T06:08:03+07:00",
+        "subject": "Register trusted generated metadata workflow in candidate"
       },
       {
-        "sha": "d295669",
-        "date": "2026-12-20T21:35:55+07:00",
-        "subject": "test(mim): cover Tool Brain dispatch surfaces (#240)"
+        "sha": "3a5d6b2",
+        "date": "2026-12-21T06:07:55+07:00",
+        "subject": "Register trusted generated-metadata commit workflow"
       },
       {
-        "sha": "9b3b414",
-        "date": "2026-12-20T14:34:13+00:00",
-        "subject": "chore(regen): refresh generated manifests and house state on current main (#238)"
+        "sha": "f67826f",
+        "date": "2026-12-21T06:07:43+07:00",
+        "subject": "Add trusted workflow to commit generated metadata only after candidate CI succeeds"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 237,
-      "mergedPrs": 193
+      "branchOnRemote": true,
+      "pullRefs": 247,
+      "mergedPrs": 17
     }
   },
   "gh": {
     "ok": true,
-    "channel": "gh-rest",
+    "channel": "gh-graphql",
     "error": null,
-    "repo": "NINO-MARIO/nino",
+    "repo": "NINO-MARIO/NINO",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 253,
+        "title": "Add safe 100-commit Terminal Agent workspace",
+        "createdAt": "2026-12-20T22:24:55Z",
+        "updatedAt": "2026-12-20T22:25:15Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/253",
+        "draft": false
+      },
+      {
+        "number": 252,
+        "title": "[Draft] Add NINO DEATH CODE charter and README entry",
+        "createdAt": "2026-12-20T22:04:33Z",
+        "updatedAt": "2026-12-20T22:19:20Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/252",
+        "draft": true
+      },
+      {
+        "number": 251,
+        "title": "Add PR #205-preserving script water treatment gate",
+        "createdAt": "2026-12-20T20:48:39Z",
+        "updatedAt": "2026-12-20T22:11:15Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/251",
+        "draft": false
+      },
+      {
+        "number": 245,
+        "title": "fix(collab): restore same-task collaboration guard",
+        "createdAt": "2026-12-20T18:04:54Z",
+        "updatedAt": "2026-12-20T18:23:42Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/245",
+        "draft": true
+      },
       {
         "number": 228,
         "title": "docs(house): define Worker Coordination v1 contract",
@@ -77,7 +121,7 @@
         "number": 227,
         "title": "feat(house): expose deterministic task dependency graph",
         "createdAt": "2026-12-20T11:20:12Z",
-        "updatedAt": "2026-12-20T12:20:03Z",
+        "updatedAt": "2026-12-20T18:27:00Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/227",
         "draft": false
       },
@@ -85,7 +129,7 @@
         "number": 226,
         "title": "fix(house): validate context package evidence and expiry",
         "createdAt": "2026-12-20T11:10:22Z",
-        "updatedAt": "2026-12-20T12:20:00Z",
+        "updatedAt": "2026-12-20T18:26:59Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/226",
         "draft": false
       },
@@ -117,7 +161,7 @@
         "number": 213,
         "title": "feat(house): add in-process perspective log and call-budget primitive",
         "createdAt": "2026-12-20T08:08:01Z",
-        "updatedAt": "2026-12-20T08:40:05Z",
+        "updatedAt": "2026-12-20T18:25:23Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/213",
         "draft": true
       },
@@ -132,22 +176,31 @@
     ],
     "mainRuns": [
       {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
+        "name": "Commit Trusted Generated Metadata",
+        "event": "workflow_run",
+        "conclusion": "skipped",
         "status": "completed",
-        "headSha": "cce340f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50657457777",
-        "createdAt": "2026-12-20T17:34:20Z"
+        "headSha": "3a5d6b2",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692753799",
+        "createdAt": "2026-12-20T23:08:25Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "cce340f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50657457771",
-        "createdAt": "2026-12-20T17:34:20Z"
+        "conclusion": "",
+        "status": "in_progress",
+        "headSha": "3a5d6b2",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706108",
+        "createdAt": "2026-12-20T23:07:58Z"
+      },
+      {
+        "name": "NINO Android APK",
+        "event": "push",
+        "conclusion": "",
+        "status": "queued",
+        "headSha": "3a5d6b2",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50692706118",
+        "createdAt": "2026-12-20T23:07:58Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -164,10 +217,5 @@
     "open": [],
     "done": 0
   },
-  "context": {
-    "tokens": 364529,
-    "model": "claude-haiku-5-5",
-    "at": "2026-12-20T17:52:37.502Z",
-    "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
-  }
+  "context": null
 }

@@ -21,13 +21,13 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48619,
-   "sha": "929c376ba0ba959b"
+   "bytes": 49532,
+   "sha": "71ceac20c45c9a16"
   },
   {
    "path": "README.md",
-   "bytes": 18522,
-   "sha": "f5564b577c3325e5"
+   "bytes": 18999,
+   "sha": "ed378189cc81846b"
   },
   {
    "path": "Readme.html",
@@ -95,6 +95,16 @@
    "sha": "0398c61b0f8aa4ab"
   },
   {
+   "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
+   "bytes": 7144,
+   "sha": "1fbd22d080ad6842"
+  },
+  {
+   "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
+   "bytes": 19374,
+   "sha": "b3552be8aa30aa9a"
+  },
+  {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
    "bytes": 11187,
    "sha": "4ad6fe1a7e1107b3"
@@ -108,6 +118,16 @@
    "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
    "bytes": 16137,
    "sha": "04b9390e25143a46"
+  },
+  {
+   "path": "docs/SCRIPT_WATER_TREATMENT.md",
+   "bytes": 5119,
+   "sha": "e5171ee037811ef5"
+  },
+  {
+   "path": "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md",
+   "bytes": 5889,
+   "sha": "1b11d2d2e413d928"
   },
   {
    "path": "docs/art/door-drawing-book.html",
@@ -235,6 +255,11 @@
    "sha": "87b07025ffed36d9"
   },
   {
+   "path": "house/PR205-CAPABILITY-TEST-MAP.md",
+   "bytes": 4220,
+   "sha": "231f1d8e3831068e"
+  },
+  {
    "path": "house/README.md",
    "bytes": 8804,
    "sha": "a6b00b67ae1eb95b"
@@ -290,14 +315,19 @@
    "sha": "6b261d08db2daefb"
   },
   {
+   "path": "house/pr205-capability-test-map.json",
+   "bytes": 13646,
+   "sha": "6af1ff6a751cbe77"
+  },
+  {
    "path": "house/rules.js",
    "bytes": 8324,
    "sha": "7d1cc9831083cb89"
   },
   {
    "path": "house/state.json",
-   "bytes": 5466,
-   "sha": "5e56e9ec12342127"
+   "bytes": 7412,
+   "sha": "edad901b85e89d81"
   },
   {
    "path": "house/test.js",

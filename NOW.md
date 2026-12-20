@@ -171,6 +171,7 @@
 | `skills/` | หอสมุดสกิล หมวด › ชั้น › เล่ม (Skill.md + notebook.md คู่กันเสมอ) + _gates.md ประตูตัดสินใจ — สารบัญอยู่ใน NOW.md |
 | `third_party/` | โค้ดจากโปรเจกต์ภายนอกที่นำมาใช้ (มีใบอนุญาตคู่กันในโฟลเดอร์) |
 | `tools/TESTS.md` | แคตตาล็อกเทสต์ทั้งหมดของโปรเจกต์: ชุดไหนทำอะไร รันด้วยคำสั่งอะไร ใช้เวลาเท่าไร |
+| `tools/admission-policy.js` | Pure risk-tier classification and fail-closed evidence evaluation for direct-to-main candidate admission |
 | `tools/check.js` | ด่านตรวจสถิต (ไวยากรณ์ ลำดับ script สัญญา JS↔Kotlin เอกสาร/สกิล/ด่านอนุมัติ) รัน: node tools/check.js [--strict] |
 | `tools/ci-gate.sh` | ประตูตรวจที่ไม่ใช้เบราว์เซอร์ สำหรับ CI ของ unpack-zip (ซิปต้องครบ, check, NOW, packs และเทสต์ node ทั้งหมด) รันทุกขั้นแล้วสรุปผล |
 | `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
@@ -192,8 +193,12 @@
 | `tools/perf-startup.js` | วัดเวลาเปิดแอปด้วยเบราว์เซอร์จำลอง เทียบกับค่าพื้นฐาน (ยังไม่อยู่ในประตูตรวจ จนกว่าจะมีค่าพื้นฐานที่นิ่งแล้ว) |
 | `tools/release.sh` | ปล่อย NINO.zip ด้วยคำสั่งเดียว ตามลำดับเดิม หยุดทันทีเมื่อขั้นใดล้ม ไม่คัดลอกไปปลายทางถ้าไม่ผ่าน |
 | `tools/safe-edit.py` | แก้ไฟล์ที่มีอยู่แบบปลอดภัย: ต้องส่ง hash ที่อ่านไว้ และข้อความเดิมต้องเจอครั้งเดียว |
+| `tools/script-admission.json` | Candidate-scoped admission records for changed scripts: purpose, necessity, reuse checks, regression tests, and preserved ancestor capabilities |
+| `tools/script-filter.js` | Read-only Script Water Treatment gate: verifies the immutable PR #205 Git tree, exact candidate diff, admission records, capability evidence, duplicate scripts, and page-global declarations |
+| `tools/script-filter.test.js` | Regression tests for Script Water Treatment baseline integrity, admission metadata, duplicate detection, and trusted evidence behavior |
 | `tools/setup-browser.sh` | ติดตั้ง Playwright + Chromium สำหรับเทสต์เบราว์เซอร์ (ไม่รวมเบราว์เซอร์ในซิป) ขนาดจอเทสต์ 390x844 |
 | `tools/sim/` | Flux-Sim: เปลือกตัวจำลองมือถือ (หน้า HTML ล้วน ไม่อยู่ในชุดแอปที่ใช้จริง; prepare-web ตัดโฟลเดอร์ tools ออก) ระยะ P1 หน้าโฮมและแผงควบคุม |
+| `tools/terminal-agent-workspace.sh` | Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation |
 | `tools/test-zip.sh` | ทดสอบ NINO.zip ตัวที่ส่งจริง: ตรวจซิป แตกลงโฟลเดอร์ใหม่ แล้วรันประตูตรวจ (และ verify-all ด้วย --full) |
 | `tools/test/` | เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock |
 | `tools/verify-all.sh` | รันด่านตรวจทั้งหมดในคำสั่งเดียว (static, web test, browser test, เอกสารตรงโค้ด, แพ็ก, JVM) |
