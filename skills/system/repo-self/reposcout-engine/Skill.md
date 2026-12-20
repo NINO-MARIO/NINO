@@ -1,5 +1,5 @@
 # reposcout-engine
-
+เปิดเมื่อสำรวจ GitHub tools หรือเชื่อม Terminal Agent กับ Code Explorer
 ใช้สกิลนี้เมื่อสำรวจ GitHub repo, ตรวจ Terminal Agent, Code Explorer, tool registry หรือวางแผนรวมเครื่องมือ GH
 
 ## ก่อนเริ่ม
