@@ -71,6 +71,54 @@ Do not collapse these states into a single “sent/read” boolean. A session th
 - Only block on a response when a genuine dependency or explicit approval is required.
 - Publish results as `passed`, `failed`, `running`, or `unknown`, with links/commit SHAs where available.
 
+## Context continuity, memory, and reboot protocol
+
+The system must distinguish three different things; they are not interchangeable:
+
+1. **Durable project record** — GitHub issues, PRs, commits, test results, and House protocol files. These are the source of truth for project decisions and evidence.
+2. **Session checkpoint** — a compact, versioned handoff snapshot that lets a new Claude session resume work without replaying the entire conversation.
+3. **Claude memory/context** — whatever the supported Claude product/runtime actually retains or loads. The bus cannot write into this memory merely by posting a GitHub comment.
+
+A checkpoint should contain:
+- protocol/schema version and checkpoint ID;
+- timestamp and repository default-branch SHA;
+- active lane, task/correlation IDs, and current PR/branch/head SHA;
+- decisions explicitly approved by the owner;
+- completed work with immutable evidence links;
+- pending work, dependencies, blockers, and unknowns;
+- file ownership/collision notes;
+- safety/permission boundaries and the next safe action.
+
+Checkpoint rules:
+- Keep it concise and append/update by version rather than copying the full chat history.
+- Never replace a newer checkpoint with an older one; compare sequence/version and repository head first.
+- Never convert an unverified statement into a decision or a passed check.
+- Preserve provenance: each fact should identify whether it came from the owner, a tool result, a CI run, or an agent report.
+- Do not store credentials, private tokens, personal secrets, or unnecessary personal data.
+- Keep NINO MiM private memory separate from Claude House checkpoints and shared thread content. Do not copy MiM content into the bus or any external model context.
+
+Resume/reboot sequence:
+1. Load the protocol version and verify compatibility.
+2. Read the latest checkpoint and durable project records.
+3. Compare recorded branch/PR heads with live GitHub state; stale references become `unknown/stale`, not assumed current.
+4. Reconcile events after the checkpoint using the consumer's own cursor.
+5. Deduplicate by `message_id`, preserve causal links, and identify unresolved dependencies.
+6. Rebuild a short working context from verified decisions and current evidence.
+7. Resume only tasks whose permission and dependency gates are satisfied.
+8. Publish a resume event with the checkpoint ID and current commit/head references.
+
+A reboot must not reset or erase the durable event log. If checkpoint parsing, version compatibility, transport access, or head verification fails, stop automatic resume and report the precise unknown/error state.
+
+## Delivery reliability and concurrency
+
+- Use at-least-once retrieval with idempotent processing; do not promise exactly-once delivery across GitHub, local storage, and model sessions.
+- Keep a separate cursor per consumer/session. A consumer restart must replay safely from its last durable cursor.
+- Use bounded polling/backoff or supported event notifications; never busy-loop.
+- Support cancellation and shutdown without corrupting cursor state.
+- If two consumers publish concurrently, use immutable messages and transport-provided ordering where available. Do not invent a global sequence if GitHub does not provide one.
+- If a message is edited or deleted at the transport, preserve a tombstone/audit event where possible; never silently rewrite a previously processed event.
+- Report rate-limit, authentication, network, pagination, and parse failures distinctly. A failed fetch is not an empty inbox.
+
 ## Claude-side integration
 
 A future implementation needs a consumer running in Claude's environment:
@@ -82,6 +130,7 @@ A future implementation needs a consumer running in Claude's environment:
 5. Inject messages through a supported session hook or explicit context handoff. Do not pretend a filesystem write or GitHub comment directly changes a running model context.
 6. Record fetched/injected evidence separately and persist the cursor safely.
 7. If the session is not active, leave messages pending for the next session.
+8. Verify the behavior with a controlled test message and observable session-side evidence before claiming delivery.
 
 Do not add a background daemon, always-on process, or network listener until the actual Claude runtime and lifecycle are confirmed. Prefer event-triggered/session-scoped integration over an unbounded busy loop.
 
@@ -94,6 +143,7 @@ Do not add a background daemon, always-on process, or network listener until the
 - Redact credentials and sensitive local data from messages and evidence.
 - Fail closed on transport/auth/schema errors. Report `unknown`; never report “no new messages” when the fetch failed.
 - Keep an audit trail of message ID, consumer ID, transport cursor, and lifecycle transitions without logging secrets or full sensitive context.
+- A message requesting a privileged action is only a request. It must be evaluated against the same independent authorization gate as a direct user request.
 
 ## Acceptance gates
 
@@ -101,6 +151,9 @@ Do not add a background daemon, always-on process, or network listener until the
 - [ ] Per-consumer cursor and deduplication tests, including replay after crash.
 - [ ] Transport failure/auth failure returns `unknown`, not an empty stream.
 - [ ] Multiple consumers can read independently without consuming one another's messages.
+- [ ] Checkpoint schema and version compatibility tests.
+- [ ] Resume/reboot tests for stale heads, missing checkpoint, replay, and interrupted cursor writes.
+- [ ] MiM privacy-isolation tests prove private personal memory is never exported.
 - [ ] Supported Claude session hook is identified and implemented.
 - [ ] Evidence proves a fetched message reaches an active session context.
 - [ ] Inactive-session behavior leaves messages pending.
