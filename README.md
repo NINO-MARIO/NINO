@@ -2,6 +2,10 @@
 
 แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ HANDOFF.md
 
+## แผนที่สถาปัตยกรรมและการรวมระบบ
+
+อ่าน [NINO Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) เพื่อดูความสัมพันธ์ระหว่าง PR #205, `main`, PR ที่กำลังเสนอ, ชั้น Runtime/Coordination/Governance และประตูหลักฐานก่อน Merge
+
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
 ![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
