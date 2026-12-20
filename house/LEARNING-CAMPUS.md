@@ -1,6 +1,6 @@
 # House Learning Campus — Forums, Learning Hall, and Mini-Agent Council
 
-Status: architecture proposal / documentation-only. This document does not claim that Claude or ChatGPT sessions are currently connected, awakened, trained, or receiving injected context.
+Status: architecture proposal plus pure protocol validators. The repository now validates Mini-Agent Council participant cards, bounded sessions, ordered turns, review provenance, and evidence-backed state transitions. This does not claim that Claude or ChatGPT sessions are currently connected, awakened, trained, or receiving injected context.
 
 ## 1. Product concept
 
@@ -178,6 +178,19 @@ Do not add live provider calls, background polling, automatic wake, or model-con
 - Keep all writes and privileged operations behind existing approvals.
 - Add monitoring for queue lag, provider availability, budget use, delivery receipts, and audit integrity.
 
+
+
+## 11. Mini-Agent protocol implementation status
+
+`house/mini-agent-protocol.js` implements pure contracts for:
+- participant cards that distinguish an authorized provider delegate, a local model, and a human operator;
+- provider/role/adapter consistency checks and a strict allowlist of shareable context classes;
+- bounded council sessions with 2–8 participants and at most two rounds;
+- ordered, bounded turns with evidence references, uncertainty notes, and parent-turn links;
+- cross-review that must cite another participant's proposal/revision, revisions that cite review turns, synthesis after proposals and cross-review, and owner decisions that cite synthesis;
+- role-to-phase boundaries and one-step evidence-backed session-state transitions.
+
+These contracts are validation only. `adapter_verified` is a declared adapter status, not cryptographic proof of provider identity. The module does not make provider calls, start model sessions, reveal private chain-of-thought, copy model weights, or inject context. Run `node house/test.js` in a repository checkout to execute regression tests; no test execution is claimed by this documentation update.
 
 ## 10. Current repository implementation status
 
