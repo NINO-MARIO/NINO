@@ -63,6 +63,200 @@ function topNames(src, re) {
 const cell = s => String(s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const countLines = src => (src.length ? src.replace(/\n$/, '').split('\n').length : 0);
 
+
+function walkCodeFiles(root, dirs) {
+  const out = [];
+  function walk(dir) {
+    if (!fs.existsSync(path.join(root, dir))) return;
+    for (const e of entries(root, dir)) {
+      const rel = dir === '.' ? e.name : dir + '/' + e.name;
+      if (e.isDirectory()) {
+        // Exclude generated, dependency, and VCS trees at every depth, including the root.
+        if (!/^(\.git|node_modules|build|\.gradle|\.idea)$/.test(e.name)) walk(rel);
+      } else if (e.name.endsWith('.js') || e.name.endsWith('.kt')) out.push(rel);
+    }
+  }
+  for (const dir of dirs) walk(dir);
+  return [...new Set(out)].sort();
+}
+
+function globMatch(pattern, file) {
+  let source = '';
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === '*' && pattern[i + 1] === '*') { source += '.*'; i++; }
+    else if (ch === '*') source += '[^/]*';
+    else source += ch.replace(/[|\\{}()[\]^$+?.]/g, '\\$&');
+  }
+  return new RegExp('^' + source + '$').test(file);
+}
+
+function laneFor(lanes, file) {
+  const found = [];
+  for (const [name, lane] of Object.entries(lanes || {})) {
+    if (!lane || !Array.isArray(lane.paths)) continue;
+    if (lane.paths.some(pattern => globMatch(pattern, file))) found.push({ name, owner: lane.owner || null });
+  }
+  found.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  return found;
+}
+
+function buildGraph(root) {
+  const roles = JSON.parse(fs.readFileSync(path.join(root, 'tools/file-roles.json'), 'utf8'));
+  const laneDoc = JSON.parse(fs.readFileSync(path.join(root, 'tools/lanes.json'), 'utf8'));
+  const lanes = laneDoc.lanes || laneDoc;
+  const skillPaths = JSON.parse(fs.readFileSync(path.join(root, 'skills/manifest.json'), 'utf8'));
+  if (!Array.isArray(skillPaths)) throw new Error('skills/manifest.json must be an array');
+
+  const nodes = [], edges = [];
+  const addNode = node => { nodes.push(node); };
+  const addEdge = (from, to, type, evidence) => { edges.push({ from, to, type, evidence }); };
+  const codeFiles = walkCodeFiles(root, ['.', 'js', 'mim', 'house', 'tools', 'android/app/src/main/java']);
+  for (const file of codeFiles) {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    const kt = file.endsWith('.kt');
+    const owners = laneFor(lanes, file);
+    const names = topNames(src, kt ? KT_RE : JS_RE);
+    addNode({
+      id: 'file:' + file,
+      type: kt ? 'kotlin_file' : 'code_file',
+      path: file,
+      role: roleOf(roles, file) || null,
+      lane: owners.length === 1 ? owners[0] : null,
+      lane_matches: owners,
+      lines: countLines(src),
+      symbols: names ? names.split(', ') : [],
+      evidence: { source_path: file, extraction: 'filesystem; top-level declaration pattern' },
+    });
+  }
+
+  // Record resolvable static CommonJS dependencies as source-evidenced module edges.
+  const codeSet = new Set(codeFiles);
+  codeFiles.filter(file => file.endsWith('.js')).forEach(file => {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    const re = /\brequire\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g;
+    let match;
+    while ((match = re.exec(src))) {
+      const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[2]));
+      const candidates = [base, base + '.js', base + '/index.js'];
+      const target = candidates.find(candidate => codeSet.has(candidate));
+      if (!target) continue;
+      addEdge('file:' + file, 'file:' + target, 'requires', {
+        source_path: file, line: src.slice(0, match.index).split('\n').length,
+        specifier: match[2], extraction: 'static relative CommonJS require()',
+      });
+    }
+  });
+
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const scripts = [];
+  const sre = /<script\b[^>]*\bsrc="([^"]+)"/g;
+  let match;
+  while ((match = sre.exec(html))) scripts.push(match[1]);
+  scripts.forEach((script, index) => {
+    addNode({ id: 'script:' + script, type: 'script_entry', path: script, order: index + 1,
+      evidence: { source_path: 'index.html', extraction: 'script src order' } });
+    if (index > 0) addEdge('file:' + scripts[index - 1], 'file:' + script, 'loads_before',
+      { source_path: 'index.html', observed_order: [index, index + 1] });
+  });
+
+  const skills = skillPaths.filter(p => /^skills\/.+\/Skill\.md$/.test(p)).sort();
+  const skillSet = new Set(skillPaths);
+  const manifestId = 'artifact:skills/manifest.json';
+  addNode({ id: manifestId, type: 'skill_manifest', path: 'skills/manifest.json', entries: skillPaths.length,
+    evidence: { source_path: 'skills/manifest.json', extraction: 'manifest array length' } });
+  for (const skillPath of skills) {
+    const dir = path.posix.dirname(skillPath);
+    const name = path.posix.basename(dir);
+    const skillId = 'skill:' + skillPath;
+    addNode({ id: skillId, type: 'skill', name, path: skillPath,
+      category: skillPath.split('/').slice(1, -2),
+      evidence: { source_path: 'skills/manifest.json', extraction: 'manifest entry' } });
+    for (const artifactPath of skillPaths.filter(p => p.startsWith(dir + '/') && p !== skillPath).sort()) {
+      const base = path.posix.basename(artifactPath);
+      let type = 'skill_reference', relation = 'has_reference';
+      if (base === 'notebook.md') { type = 'skill_notebook'; relation = 'has_notebook'; }
+      else if (artifactPath.includes('/scripts/')) { type = 'skill_tool'; relation = 'has_tool'; }
+      const artifactId = 'artifact:' + artifactPath;
+      if (!nodes.some(n => n.id === artifactId)) addNode({ id: artifactId, type, path: artifactPath,
+        evidence: { source_path: 'skills/manifest.json', extraction: 'manifest entry under skill directory' } });
+      addEdge(skillId, artifactId, relation, { source_path: 'skills/manifest.json', observed_path_relation: 'same skill directory' });
+    }
+    if (!skillSet.has(dir + '/notebook.md') || !fs.existsSync(path.join(root, dir + '/notebook.md'))) {
+      addNode({ id: 'skill-warning:' + skillPath, type: 'integrity_warning', path: skillPath,
+        warning: 'notebook missing from skills manifest',
+        evidence: { source_path: 'skills/manifest.json', extraction: 'expected paired notebook absent' } });
+    }
+  }
+
+
+  const gatePath = 'skills/_gates.md';
+  if (fs.existsSync(path.join(root, gatePath))) {
+    addNode({ id: 'skill-router:' + gatePath, type: 'skill_router', path: gatePath,
+      evidence: { source_path: gatePath, extraction: 'explicit skill-name mentions in gate lines' } });
+    const gateLines = fs.readFileSync(path.join(root, gatePath), 'utf8').split('\n');
+    for (let lineIndex = 0; lineIndex < gateLines.length; lineIndex++) {
+      const line = gateLines[lineIndex].replace(/\r$/, '');
+      if (!line.trim()) continue;
+      const tokens = line.toLowerCase().split(/[^a-z0-9-]+/).filter(Boolean);
+      for (const skillPath of skills) {
+        const skillName = path.posix.basename(path.posix.dirname(skillPath)).toLowerCase();
+        if (tokens.includes(skillName)) {
+          addEdge('skill-router:' + gatePath, 'skill:' + skillPath, 'routes_to',
+            { source_path: gatePath, line: lineIndex + 1, excerpt: line.trim() });
+        }
+      }
+    }
+  }
+
+  // Connect inventory to the existing runtime and audit tools only where source files exist.
+  const nodeIds = new Set(nodes.map(node => node.id));
+  const runtimeId = 'file:skill-lib.js';
+  const healthId = 'file:js/lib-health.js';
+  const routerId = 'skill-router:' + gatePath;
+  if (nodeIds.has(runtimeId)) {
+    addEdge(runtimeId, manifestId, 'seeds_from', {
+      source_path: 'skill-lib.js', line: 54,
+      excerpt: "seed() fetches skills/manifest.json and fetches each listed file into the local skill store",
+    });
+    skills.forEach(skillPath => addEdge(runtimeId, 'skill:' + skillPath, 'loads_from_manifest', {
+      source_path: 'skill-lib.js', line: 54, manifest_path: 'skills/manifest.json',
+      rule: 'each manifest path is fetched only when the local store does not already contain it',
+    }));
+    if (nodeIds.has(routerId)) addEdge(runtimeId, routerId, 'reads_routing_rules', {
+      source_path: 'skill-lib.js', line: 34, path: 'skills/_gates.md',
+      excerpt: 'skill index reads the decision-gate lines from the local skill store',
+    });
+  }
+  if (nodeIds.has(healthId)) {
+    skills.forEach(skillPath => addEdge(healthId, 'skill:' + skillPath, 'audits_skill', {
+      source_path: 'js/lib-health.js', lines: [30, 35, 45, 48],
+      rule: 'audit() enumerates Skill.md entries and checks paired notebook.md presence and content',
+    }));
+  }
+
+  nodes.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  edges.sort((a, b) => {
+    const left = a.from + '\\n' + a.type + '\\n' + a.to;
+    const right = b.from + '\\n' + b.type + '\\n' + b.to;
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
+  return {
+    schema_version: 1,
+    generated_by: 'tools/gen-codemap.js --json',
+    sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
+    nodes, edges,
+    limitations: [
+      'Static relative CommonJS require() edges are source references, not proof of runtime execution; ESM, dynamic imports, and runtime call graphs are not inferred.',
+      'Does not infer task dependencies, worker dispatch, leases, or execution status.',
+      'Lane and file-role metadata describe repository declarations; they are not authorization grants.',
+      'A skill manifest entry proves inventory presence, not skill quality, successful loading, or execution.',
+      'Skill runtime and audit edges are source-code relationships; they do not prove a skill is loaded or selected in a live session.',
+      'Script load order is observed from index.html only; it is not a complete dependency graph.',
+    ],
+  };
+}
+
 function build(root) {
   const roles = JSON.parse(fs.readFileSync(path.join(root, 'tools/file-roles.json'), 'utf8'));
   const groups = collect(root);
@@ -106,11 +300,13 @@ function build(root) {
   return out.join('\n');
 }
 
-module.exports = { build };
+module.exports = { build, buildGraph };
 
 if (require.main === module) {
   const out = build(ROOT_DEFAULT);
-  if (process.argv.includes('--write')) {
+  if (process.argv.includes('--json')) {
+    process.stdout.write(JSON.stringify(buildGraph(ROOT_DEFAULT), null, 2) + '\n');
+  } else if (process.argv.includes('--write')) {
     fs.writeFileSync(path.join(ROOT_DEFAULT, 'house/CODEMAP.md'), out);
     console.log('เขียน house/CODEMAP.md แล้ว (' + out.length + ' ตัวอักษร)');
   } else {

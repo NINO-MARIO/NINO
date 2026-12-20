@@ -430,6 +430,63 @@ c2.ninoSys._hook();
     console.log('  (skip: Playwright/Chromium not installed in this runner)');
   }
 
+
+  console.log('== NINO machine-readable System Map');
+  {
+    const mapGen = require('../gen-codemap');
+    const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nino-system-map-'));
+    const put = (p, s) => { const target = path.join(tmp, p); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, s); };
+    put('tools/file-roles.json', JSON.stringify({ 'js/': 'app code', 'tools/': 'tooling' }));
+    put('tools/lanes.json', JSON.stringify({ lanes: { app: { owner: 'ChatGPT', paths: ['js/**'] }, ci: { owner: 'Claude', paths: ['.github/workflows/**'] } } }));
+    put('index.html', '<script src="js/a.js"></script><script src="js/b.js"></script>');
+    put('js/a.js', 'function alpha() {}');
+    put('js/b.js', "const alpha = require('./a');\nfunction beta() {}");
+    put('skills/manifest.json', JSON.stringify(['skills/code/demo/Skill.md', 'skills/code/demo/notebook.md', 'skills/code/demo/docs.md']));
+    put('skills/_gates.md', 'demo | use demo skill');
+    put('skill-lib.js', "async function seed(){var r=await fetch('./skills/manifest.json');}");
+    put('js/lib-health.js', 'function audit(fs){var books=fs.keys();}');
+    put('.git/objects/ignored.js', 'function shouldNotIndexGit() {}');
+    put('node_modules/pkg/index.js', 'function shouldNotIndexDependency() {}');
+    put('build/generated.js', 'function shouldNotIndexBuild() {}');
+    put('skills/code/demo/Skill.md', '# demo\nUse for tests.');
+    put('skills/code/demo/notebook.md', '# notes');
+    put('skills/code/demo/docs.md', '# reference');
+    const graph = mapGen.buildGraph(tmp);
+    ok(graph && graph.schema_version === 1, 'System Map declares schema version 1');
+    ok(graph.nodes.some(n => n.id === 'skill:skills/code/demo/Skill.md'), 'System Map indexes Skill books from skills manifest');
+    ok(graph.edges.some(e => e.type === 'has_notebook' && e.from === 'skill:skills/code/demo/Skill.md' && e.to === 'artifact:skills/code/demo/notebook.md'), 'System Map links each Skill to its notebook');
+    ok(graph.edges.some(e => e.type === 'routes_to' && e.from === 'skill-router:skills/_gates.md' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map turns explicit skill gate mentions into evidence-linked routing edges');
+    ok(graph.nodes.some(n => n.id === 'artifact:skills/manifest.json' && n.entries === 3), 'System Map models the manifest as a bounded inventory source');
+    ok(graph.edges.some(e => e.type === 'seeds_from' && e.from === 'file:skill-lib.js' && e.to === 'artifact:skills/manifest.json'), 'System Map connects the existing Skill runtime to its manifest');
+    ok(graph.edges.some(e => e.type === 'loads_from_manifest' && e.from === 'file:skill-lib.js' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map links Skill runtime loading to manifest-listed books');
+    ok(graph.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map links the existing library health audit to Skill books');
+    ok(graph.edges.some(e => e.type === 'loads_before' && e.from === 'file:js/a.js' && e.to === 'file:js/b.js'), 'System Map records observed index.html script load order');
+    ok(graph.edges.some(e => e.type === 'requires' && e.from === 'file:js/b.js' && e.to === 'file:js/a.js' && e.evidence.specifier === './a'), 'System Map resolves static relative CommonJS module dependencies');
+    const a = graph.nodes.find(n => n.id === 'file:js/a.js');
+    ok(a && a.role === 'app code' && a.lane && a.lane.owner === 'ChatGPT', 'System Map attaches file role and declared lane metadata');
+    ok(graph.limitations.some(s => /static relative CommonJS require\(\) edges/i.test(s) && /not proof of runtime execution/i.test(s)), 'System Map explicitly distinguishes static module references from runtime execution');
+    eq(JSON.stringify(graph), JSON.stringify(mapGen.buildGraph(tmp)), 'System Map output is deterministic for identical source files');
+    const graphIds = new Set(graph.nodes.map(n => n.id));
+    ok(graph.edges.every(e => graphIds.has(e.from) && graphIds.has(e.to)), 'System Map edges always reference existing nodes');
+    ok(!graph.nodes.some(n => /\.git\/|node_modules\/|build\//.test(n.path || '')), 'System Map excludes VCS, dependency, and generated build trees');
+    fs.rmSync(tmp, { recursive: true, force: true });
+    const live = mapGen.buildGraph(ROOT);
+    const liveSkills = live.nodes.filter(n => n.type === 'skill');
+    ok(liveSkills.length === 39, 'live System Map indexes all 39 Skill books from main inventory');
+    ok(!live.nodes.some(n => n.type === 'integrity_warning'), 'live System Map finds all paired Skill notebooks');
+    ok(live.nodes.some(n => n.id === 'file:skill-lib.js') && live.nodes.some(n => n.id === 'file:js/lib-health.js'),
+      'live System Map reuses the existing Skill loader and health checker');
+    ok(live.nodes.some(n => n.id === 'file:house/coordinator.js') &&
+      live.nodes.some(n => n.id === 'file:house/conversation-bus.js') &&
+      live.nodes.some(n => n.id === 'file:mim/engine/02-brain-registry.js') &&
+      live.nodes.some(n => n.id === 'file:android/app/src/main/java/app/nino/BridgeRequestRegistry.kt'),
+      'live System Map includes the merged PR #205 House, Multi-Brain and Android safety foundations');
+    ok(live.edges.some(e => e.type === 'routes_to'), 'live System Map exposes existing skill gate routes');
+    ok(live.edges.some(e => e.type === 'seeds_from' && e.from === 'file:skill-lib.js'), 'live System Map connects the actual Skill loader');
+    ok(live.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js'), 'live System Map connects the actual Skill health checker');
+    ok(live.edges.some(e => e.type === 'requires' && e.from === 'file:house/coordinator.js' && e.to === 'file:house/coordination-model.js'), 'live System Map exposes House coordinator task-contract dependency');
+  }
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
