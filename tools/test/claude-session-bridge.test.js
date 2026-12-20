@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const bridge = require('../claude-session-bridge.js');
 
 async function run() {
@@ -19,6 +21,21 @@ async function run() {
   assert.strictEqual(bridge.configFromEnv({}), null);
   assert.strictEqual(bridge.parseHookInput('{bad json'), null);
   assert.strictEqual(bridge.parseHookInput(JSON.stringify({ hook_event_name: 'PreToolUse' })), null);
+
+  // Validate the copy-paste configuration against Claude Code's command-hook schema.
+  const guide = fs.readFileSync(path.join(__dirname, '../../docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md'), 'utf8');
+  const configBlock = guide.match(/```json\n([\s\S]*?)\n```/);
+  assert.ok(configBlock, 'guide contains a JSON hook configuration example');
+  const hookConfig = JSON.parse(configBlock[1]);
+  for (const eventName of ['SessionStart', 'UserPromptSubmit']) {
+    const handlers = hookConfig.hooks[eventName][0].hooks;
+    assert.strictEqual(handlers.length, 1);
+    assert.strictEqual(typeof handlers[0].command, 'string');
+    assert.ok(handlers[0].command.includes('${CLAUDE_PROJECT_DIR}'));
+    assert.ok(!Object.prototype.hasOwnProperty.call(handlers[0], 'args'),
+      'Claude Code command hooks use one shell command string, not an args array');
+    assert.strictEqual(handlers[0].timeout, 8);
+  }
 
   const config = bridge.configFromEnv(env);
   const selected = bridge.selectComments(comments, config);

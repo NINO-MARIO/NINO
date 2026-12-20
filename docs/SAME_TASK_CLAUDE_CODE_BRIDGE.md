@@ -55,8 +55,7 @@ NINO_COLLAB_TASK_ID=nino-honey-room-review-2026-12-21-01 claude
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["\${CLAUDE_PROJECT_DIR}/tools/claude-session-bridge.js"],
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/claude-session-bridge.js\"",
             "timeout": 8
           }
         ]
@@ -67,8 +66,7 @@ NINO_COLLAB_TASK_ID=nino-honey-room-review-2026-12-21-01 claude
         "hooks": [
           {
             "type": "command",
-            "command": "node",
-            "args": ["\${CLAUDE_PROJECT_DIR}/tools/claude-session-bridge.js"],
+            "command": "node \"${CLAUDE_PROJECT_DIR}/tools/claude-session-bridge.js\"",
             "timeout": 8
           }
         ]
