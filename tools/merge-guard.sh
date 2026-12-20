@@ -4,7 +4,7 @@
 set -eu
 PR="${1:?ใช้: merge-guard.sh <เลข PR>}"
 REPO="${REPO:-NINO-MARIO/NINO}"
-SHA=$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')
-BASE=$(gh api "repos/$REPO/pulls/$PR" --jq '.base.ref')
-echo "PR #$PR head=${SHA:0:10} base=$BASE"
-gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" | node "$(dirname "$0")/merge-guard.js" "--base=$BASE"
+META=$(gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .head.sha] | @tsv')
+IFS=\\t' read -r STATE DRAFT CHANGED BASE SHA <<< "$META"
+echo "PR #$PR head=${SHA:0:10} base=$BASE state=$STATE draft=$DRAFT changed_files=$CHANGED"
+gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" | node "$(dirname "$0")/merge-guard.js" "--base=$BASE" "--state=$STATE" "--draft=$DRAFT" "--changed-files=$CHANGED"
