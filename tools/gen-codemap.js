@@ -148,7 +148,7 @@ function buildGraph(root) {
     const name = path.posix.basename(dir);
     const skillId = 'skill:' + skillPath;
     addNode({ id: skillId, type: 'skill', name, path: skillPath,
-      category: skillPath.split('/').slice(1, -1),
+      category: skillPath.split('/').slice(1, -2),
       evidence: { source_path: 'skills/manifest.json', extraction: 'manifest entry' } });
     for (const artifactPath of skillPaths.filter(p => p.startsWith(dir + '/') && p !== skillPath).sort()) {
       const base = path.posix.basename(artifactPath);
@@ -160,7 +160,7 @@ function buildGraph(root) {
         evidence: { source_path: 'skills/manifest.json', extraction: 'manifest entry under skill directory' } });
       addEdge(skillId, artifactId, relation, { source_path: 'skills/manifest.json', observed_path_relation: 'same skill directory' });
     }
-    if (!skillSet.has(dir + '/notebook.md')) {
+    if (!skillSet.has(dir + '/notebook.md') || !fs.existsSync(path.join(root, dir + '/notebook.md'))) {
       addNode({ id: 'skill-warning:' + skillPath, type: 'integrity_warning', path: skillPath,
         warning: 'notebook missing from skills manifest',
         evidence: { source_path: 'skills/manifest.json', extraction: 'expected paired notebook absent' } });
@@ -172,18 +172,19 @@ function buildGraph(root) {
   if (fs.existsSync(path.join(root, gatePath))) {
     addNode({ id: 'skill-router:' + gatePath, type: 'skill_router', path: gatePath,
       evidence: { source_path: gatePath, extraction: 'explicit skill-name mentions in gate lines' } });
-    const gateLines = fs.readFileSync(path.join(root, gatePath), 'utf8').split(/\\r?\\n/);
+    const gateLines = fs.readFileSync(path.join(root, gatePath), 'utf8').split('\n');
     for (let lineIndex = 0; lineIndex < gateLines.length; lineIndex++) {
-      const line = gateLines[lineIndex];
+      const line = gateLines[lineIndex].replace(/\r$/, '');
       if (!line.trim()) continue;
+      const tokens = line.toLowerCase().split(/[^a-z0-9-]+/).filter(Boolean);
       for (const skillPath of skills) {
-        const skillName = path.posix.basename(path.posix.dirname(skillPath));
-        const escaped = skillName.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-        if (new RegExp('(^|[^a-z0-9-])' + escaped + '([^a-z0-9-]|$)', 'i').test(line)) {
+        const skillName = path.posix.basename(path.posix.dirname(skillPath)).toLowerCase();
+        if (tokens.includes(skillName)) {
           addEdge('skill-router:' + gatePath, 'skill:' + skillPath, 'routes_to',
             { source_path: gatePath, line: lineIndex + 1, excerpt: line.trim() });
         }
       }
+    }
     }
   }
 
