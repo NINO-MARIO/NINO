@@ -1,0 +1,83 @@
+'use strict';
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+const BASELINE_COMMIT='f562900cbbc67c802f9220d23c72e933d97a62ba';
+const BASELINE_TREE='1411a64818a30b03f76e4046d2ce08611d40d972';
+const BASELINE_COUNT=2349;
+const SNAPSHOT='tools/baselines/pr205-tree.json';
+const ADMISSION='tools/script-admission.json';
+const SCRIPT=/\.(js|mjs|cjs|py|sh|ps1|bat|cmd)$/i;
+const SKIP=/^(third_party|tools\/nds-core|node_modules|\.git)\//;
+function bad(m){return {ok:false,errors:[m]};}
+function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});if(r.error)throw r.error;if(r.status!==0)throw new Error((r.stderr||r.stdout||'git failed').trim());return r.stdout;}
+function validateSnapshot(s){
+ if(!s||s.schema_version!==1||s.kind!=='immutable-git-tree-snapshot'||s.repository!=='NINO-MARIO/NINO')return bad('snapshot schema/repository invalid');
+ if(!s.ancestor||s.ancestor.pull_request!==205||s.ancestor.merge_commit!==BASELINE_COMMIT||s.ancestor.tree_sha!==BASELINE_TREE)return bad('PR #205 commit/tree identity mismatch');
+ if(!Array.isArray(s.files)||s.file_count!==BASELINE_COUNT||s.files.length!==BASELINE_COUNT)return bad('PR #205 snapshot file count mismatch');
+ let prev='';const seen=new Set();
+ for(const e of s.files){if(!e||typeof e.path!=='string'||!e.path||e.path.startsWith('/')||e.path.split('/').includes('..'))return bad('unsafe snapshot path');
+ if(!/^[0-9a-f]{40}$/.test(e.sha||'')||!/^[0-9]{6}$/.test(e.mode||''))return bad('invalid Git object entry: '+e.path);
+ if(seen.has(e.path))return bad('duplicate snapshot path: '+e.path);
+ if(prev&&prev.localeCompare(e.path)>0)return bad('snapshot paths are not sorted');prev=e.path;seen.add(e.path);}
+ return {ok:true,errors:[],value:{count:seen.size}};
+}
+function verifyGitSnapshot(root,s){
+ const v=validateSnapshot(s);if(!v.ok)return v;
+ try{
+  const tree=git(root,['rev-parse',BASELINE_COMMIT+'^{tree}']).trim();if(tree!==BASELINE_TREE)return bad('PR #205 commit resolves to a different tree');
+  const archive=git(root,['rev-parse','refs/remotes/origin/archive/pr205-ancestor']).trim();if(archive!==BASELINE_COMMIT)return bad('archive/pr205-ancestor moved or is missing');
+  const rows=git(root,['ls-tree','-r','-z',BASELINE_COMMIT]).split('\0').filter(Boolean);
+  const actual=rows.map(row=>{const t=row.indexOf('\t'),m=row.slice(0,t).split(' ');return {mode:m[0],type:m[1],sha:m[2],path:row.slice(t+1)};}).filter(x=>x.type==='blob').map(x=>({path:x.path,mode:x.mode,sha:x.sha})).sort((a,b)=>a.path.localeCompare(b.path));
+  if(actual.length!==s.files.length)return bad('Git tree file count differs from snapshot');
+  for(let i=0;i<actual.length;i++)if(actual[i].path!==s.files[i].path||actual[i].mode!==s.files[i].mode||actual[i].sha!==s.files[i].sha)return bad('Git tree differs from snapshot at '+s.files[i].path);
+  return {ok:true,errors:[],value:{tree:tree,files:actual.length}};
+ }catch(e){return bad('cannot verify PR #205 Git tree: '+e.message);}
+}
+function parseNameStatus(raw){const p=raw.split('\0').filter(Boolean),out=[];for(let i=0;i<p.length;){const s=p[i++],f=p[i++];if(!f)break;out.push({status:s[0],path:f});}return out;}
+function tokens(src,ext){
+ const py=/\.(py|sh|ps1|bat|cmd)$/i.test(ext);
+ const re=py?/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[^\r\n]*|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|===|!==|==|!=|=>|->|&&|\|\||\S/g:/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|===|!==|==|!=|=>|->|&&|\|\||\S/g;
+ return (src.match(re)||[]).filter(x=>!x.startsWith('//')&&!x.startsWith('/*')&&!x.startsWith('#'));
+}
+function compare(a,b,ext){const x=tokens(a,ext),y=tokens(b,ext),sx=new Set(x),sy=new Set(y);let n=0;for(const t of sx)if(sy.has(t))n++;return {exact:x.length===y.length&&x.every((t,i)=>t===y[i]),similarity:sx.size+sy.size-n?n/(sx.size+sy.size-n):0,na:x.length,nb:y.length};}
+function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
+function validateAdmissions(root,changed,ad,roles){
+ if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
+ const map=new Map();for(const e of ad.entries){if(!e||typeof e.path!=='string'||map.has(e.path))return bad('duplicate/invalid admission path');map.set(e.path,e);}
+ const scripts=changed.filter(x=>SCRIPT.test(x.path));
+ for(const c of scripts){const e=map.get(c.path);if(!e)return bad('script quarantined: missing admission record for '+c.path);
+ if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
+ if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
+ if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
+ if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
+ if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
+ for(const t of e.tests)if(typeof t!=='string'||!fs.existsSync(path.join(root,t)))return bad('missing regression test: '+t);
+ if(c.status!=='D'&&(!fs.existsSync(path.join(root,c.path))||typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script missing or lacks meaningful file role: '+c.path);
+ }
+ for(const k of map.keys())if(!scripts.some(x=>x.path===k))return bad('stale/unmatched admission record: '+k);
+ return {ok:true,errors:[],value:{scripts:scripts.length}};
+}
+function inspectDuplicates(root,changed){
+ const candidates=changed.filter(x=>x.status!=='D'&&SCRIPT.test(x.path));if(!candidates.length)return {ok:true,errors:[],value:{compared:0}};
+ let tracked;try{tracked=git(root,['ls-files','-z']).split('\0').filter(Boolean).filter(p=>SCRIPT.test(p)&&!SKIP.test(p));}catch(e){return bad('cannot enumerate scripts: '+e.message);}
+ const errors=[];
+ for(const c of candidates){const f=path.join(root,c.path);if(!fs.existsSync(f))continue;const src=fs.readFileSync(f,'utf8');
+ for(const other of tracked){if(other===c.path||!fs.existsSync(path.join(root,other)))continue;const peer=fs.readFileSync(path.join(root,other),'utf8'),s=compare(src,peer,path.extname(c.path));
+ const close=Math.max(s.na,s.nb)>0&&Math.abs(s.na-s.nb)/Math.max(s.na,s.nb)<=0.03;
+ if(s.exact||(s.na>=100&&s.nb>=100&&close&&s.similarity>=0.99))errors.push(c.path+' duplicates '+other+' (similarity '+s.similarity.toFixed(3)+')');
+ }}
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared:candidates.length*tracked.length}};
+}
+function run(root,base){
+ const errors=[];const snap=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8')),baseResult=verifyGitSnapshot(root,snap);if(!baseResult.ok)errors.push(...baseResult.errors);
+ const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');let changed=[];
+ try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
+ const ad=JSON.parse(fs.readFileSync(path.join(root,ADMISSION),'utf8')),roles=JSON.parse(fs.readFileSync(path.join(root,'tools/file-roles.json'),'utf8'));
+ const admission=validateAdmissions(root,changed,ad,roles);if(!admission.ok)errors.push(...admission.errors);
+ const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
+ return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null};
+}
+module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,roleFor,run};
+if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),r=run(path.resolve(__dirname,'..'),a?a.slice(7):null);
+ console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
+ console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
+ for(const e of r.errors)console.log('  FAIL '+e);if(!r.ok)process.exitCode=1;else console.log('PASS — no unadmitted or high-confidence duplicate scripts');}
