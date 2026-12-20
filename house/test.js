@@ -41,6 +41,31 @@ check('ci-red: รันล่าสุดสำเร็จทับของ�
   assert.deepStrictEqual(ids(a), []);
 });
 
+// ---------- กฎ ci-running ----------
+check('ci-running: workflow ล่าสุดจาก push ที่กำลังทำงานแสดงเป็นข้อมูล', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([
+    run('Android', 'push', 'failure', daysAgo(2)),
+    Object.assign(run('Android', 'push', null, NOW), { status: 'in_progress' }),
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['ci-running']);
+  assert.strictEqual(a[0].sev, 'info');
+  assert.ok(a[0].title.indexOf('Android') >= 0);
+});
+check('ci-running: workflow ที่รอคิวแสดงเป็นข้อมูล', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([
+    Object.assign(run('House', 'push', null, NOW), { status: 'queued' }),
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['ci-running']);
+});
+check('ci-running: ไม่แจ้งจาก workflow_dispatch หรือสถานะเก่าที่ถูกแทนแล้ว', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([
+    Object.assign(run('House', 'push', null, daysAgo(1)), { status: 'in_progress' }),
+    Object.assign(run('House', 'push', 'success', NOW), { status: 'completed' }),
+    Object.assign(run('Manual', 'workflow_dispatch', null, NOW), { status: 'in_progress' }),
+  ]) }));
+  assert.deepStrictEqual(ids(a), []);
+});
+
 // ---------- กฎ pr-stale ----------
 check('pr-stale: PR เปิดเกินสามวันเตือน กลาง', () => {
   const a = rules.evaluate(facts({ gh: ghOk([], [{ number: 7, title: 'เก่า', createdAt: daysAgo(4), url: 'x' }]) }));
@@ -51,6 +76,21 @@ check('pr-stale: PR เปิดเกินสามวันเตือน �
 check('pr-stale: PR ใหม่ไม่เตือน', () => {
   const a = rules.evaluate(facts({ gh: ghOk([], [{ number: 8, title: 'ใหม่', createdAt: daysAgo(1), url: 'x' }]) }));
   assert.deepStrictEqual(ids(a), []);
+});
+check('pr-stale: PR เก่าที่เพิ่งอัปเดตไม่ถูกนับว่าค้าง', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([], [{
+    number: 9, title: 'กำลังทำ', createdAt: daysAgo(12), updatedAt: daysAgo(1), url: 'x'
+  }]) }));
+  assert.deepStrictEqual(ids(a), []);
+});
+check('pr-stale: ใช้ updatedAt เมื่อมี และ fallback createdAt เมื่อไม่มี', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([], [
+    { number: 10, title: 'ไม่มีความคืบหน้า', createdAt: daysAgo(12), updatedAt: daysAgo(5), url: 'x' },
+    { number: 11, title: 'ข้อมูลเก่า', createdAt: daysAgo(5), url: 'y' },
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['pr-stale', 'pr-stale']);
+  assert.ok(a[0].title.indexOf('#10') >= 0);
+  assert.ok(a[1].title.indexOf('#11') >= 0);
 });
 
 // ---------- กฎ unpushed ----------

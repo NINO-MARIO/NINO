@@ -14,7 +14,7 @@ const LIVE_PROXY_URL = 'https://nino-proxy-oregon.onrender.com';
 const PROVIDER_ENDPOINTS = {
     claudeProxyUrl: { origin: LIVE_PROXY_URL, path: '' },
     gpUrl: { origin: LIVE_PROXY_URL, path: '' },
-    ninearmBaseUrl: { origin: 'https://gateway.9arm.co', path: '/v1' },
+    ninearmBaseUrl: { origin: 'https://gateway.9arm.co', path: '/v1' }, // แหล่ง: ยังไม่ได้ตรวจ
 };
 function validateProviderEndpoint(field, value) {
     const policy = PROVIDER_ENDPOINTS[field];

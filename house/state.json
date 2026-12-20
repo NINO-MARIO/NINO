@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:06:47.226Z",
+  "generatedAt": "2026-12-20T08:41:26.019Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -8,66 +8,66 @@
   },
   "alerts": [
     {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801385"
-    },
-    {
-      "id": "ci-red",
-      "sev": "high",
-      "title": "CI บน main ล้ม: NINO Android APK",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801512"
-    },
-    {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา docs/reposcout-plan-skill-2026-12-20 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา fix/pr202-sync ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
+    },
+    {
+      "id": "ci-running",
+      "sev": "info",
+      "title": "CI บน main กำลังทำงาน: NINO Android APK",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154203"
+    },
+    {
+      "id": "ci-running",
+      "sev": "info",
+      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154132"
     }
   ],
   "git": {
-    "branch": "docs/reposcout-plan-skill-2026-12-20",
+    "branch": "fix/pr202-sync",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "8cf8beb",
-      "fullSha": "8cf8beb47db5d85b5e17184ed3a776d7e3fe919c",
-      "date": "2026-12-20T08:04:05+07:00",
-      "subject": "docs: trim skill index descriptions"
+      "sha": "f13986d",
+      "fullSha": "f13986d591ee6a866029e1d91c07db33f9fa47ad",
+      "date": "2026-12-20T08:29:04+00:00",
+      "subject": "chore(ci): merge main into PR 202 branch and regenerate manifests"
     },
     "recent": [
       {
-        "sha": "8cf8beb",
-        "date": "2026-12-20T08:04:05+07:00",
-        "subject": "docs: trim skill index descriptions"
+        "sha": "f13986d",
+        "date": "2026-12-20T08:29:04+00:00",
+        "subject": "chore(ci): merge main into PR 202 branch and regenerate manifests"
       },
       {
-        "sha": "5523f87",
-        "date": "2026-12-20T08:04:02+07:00",
-        "subject": "docs: trim skill index descriptions"
+        "sha": "f9d3b46",
+        "date": "2026-12-20T08:16:35+00:00",
+        "subject": "chore(house): regenerate manifest and state for PR 202 CI"
       },
       {
-        "sha": "1bd0365",
-        "date": "2026-12-20T08:04:00+07:00",
-        "subject": "docs: trim skill index descriptions"
+        "sha": "03389f4",
+        "date": "2026-12-20T02:54:49+00:00",
+        "subject": "chore(house): regenerate state after squash merge of #182 (#208)"
       },
       {
-        "sha": "57f5657",
-        "date": "2026-12-20T07:58:35+07:00",
-        "subject": "docs: record RepoScout CI findings and remediation"
+        "sha": "a2092db",
+        "date": "2026-12-20T02:52:47+00:00",
+        "subject": "tools: แผนที่เลนและตัวตรวจการชน PR (#182)"
       },
       {
-        "sha": "96872e7",
-        "date": "2026-12-20T07:58:15+07:00",
-        "subject": "docs: add RepoScout decision gate and compact routing"
+        "sha": "19eda7d",
+        "date": "2026-12-20T02:49:48+00:00",
+        "subject": "fix(ci): add source label to 9arm base URL (#206)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
-      "pullRefs": 193,
-      "mergedPrs": 168
+      "branchOnRemote": false,
+      "pullRefs": 209,
+      "mergedPrs": 174
     }
   },
   "gh": {
@@ -78,72 +78,82 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 198,
-        "title": "docs: add RepoScout shared tooling plan and skill",
-        "createdAt": "2026-12-20T00:33:00Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/198",
+        "number": 214,
+        "title": "fix(house): enforce context package evidence consistency",
+        "createdAt": "2026-12-20T08:20:02Z",
+        "updatedAt": "2026-12-20T08:33:20Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/214",
         "draft": true
       },
       {
-        "number": 197,
-        "title": "Add Android 11 APK install diagnostics",
-        "createdAt": "2026-12-19T19:52:01Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/197",
+        "number": 213,
+        "title": "feat(house): add in-process perspective log and call-budget primitive",
+        "createdAt": "2026-12-20T08:08:01Z",
+        "updatedAt": "2026-12-20T08:40:05Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/213",
+        "draft": true
+      },
+      {
+        "number": 212,
+        "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
+        "createdAt": "2026-12-20T07:56:03Z",
+        "updatedAt": "2026-12-20T08:15:31Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/212",
+        "draft": true
+      },
+      {
+        "number": 205,
+        "title": "feat: consolidate NINO Multi-Brain, House collaboration, and Android safety",
+        "createdAt": "2026-12-20T01:31:52Z",
+        "updatedAt": "2026-12-20T07:47:04Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/205",
+        "draft": false
+      },
+      {
+        "number": 202,
+        "title": "house: improve CI and PR activity visibility",
+        "createdAt": "2026-12-20T01:26:59Z",
+        "updatedAt": "2026-12-20T08:29:32Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/202",
+        "draft": true
+      },
+      {
+        "number": 200,
+        "title": "Add GitHub Commander skill for evidence-based PR coordination",
+        "createdAt": "2026-12-20T01:12:47Z",
+        "updatedAt": "2026-12-20T01:19:04Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/200",
         "draft": true
       },
       {
         "number": 196,
         "title": "fix(ci): build a genuinely installable NINO debug APK",
         "createdAt": "2026-12-19T19:26:52Z",
+        "updatedAt": "2026-12-20T02:14:18Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/196",
-        "draft": true
-      },
-      {
-        "number": 195,
-        "title": "fix(ci): build a genuinely signed NINO-debug APK",
-        "createdAt": "2026-12-19T19:26:23Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/195",
         "draft": true
       },
       {
         "number": 193,
         "title": "feat: integrate NINO Multi-Brain and native request safety",
         "createdAt": "2026-12-19T18:23:39Z",
+        "updatedAt": "2026-12-20T04:35:21Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/193",
-        "draft": true
-      },
-      {
-        "number": 190,
-        "title": "fix: reset native cancellation state between chat turns",
-        "createdAt": "2026-12-19T17:49:55Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/190",
         "draft": true
       },
       {
         "number": 189,
         "title": "feat: add turn-scoped MiM Brain Policy feedback and adapter-first registry",
         "createdAt": "2026-12-19T13:20:22Z",
+        "updatedAt": "2026-12-20T02:14:24Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/189",
-        "draft": false
-      },
-      {
-        "number": 188,
-        "title": "Add offline character chat to Android Home",
-        "createdAt": "2026-12-19T12:36:33Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/188",
-        "draft": false
-      },
-      {
-        "number": 182,
-        "title": "tools: แผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน",
-        "createdAt": "2026-12-19T09:06:54Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/182",
         "draft": false
       },
       {
         "number": 178,
         "title": "Make Native Vault writes durable and verify stored credentials",
         "createdAt": "2026-12-19T07:47:50Z",
+        "updatedAt": "2026-12-20T01:20:28Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/178",
         "draft": false
       },
@@ -151,37 +161,38 @@
         "number": 177,
         "title": "security: bound GitHub grep regex complexity (rebased)",
         "createdAt": "2026-12-19T07:35:19Z",
+        "updatedAt": "2026-12-20T02:11:20Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/177",
         "draft": true
       }
     ],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "failure",
-        "status": "completed",
-        "headSha": "158e628",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801385",
-        "createdAt": "2026-12-19T16:34:36Z"
-      },
-      {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "failure",
-        "status": "completed",
-        "headSha": "158e628",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50511801512",
-        "createdAt": "2026-12-19T16:34:36Z"
+        "conclusion": null,
+        "status": "queued",
+        "headSha": "4783306",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154203",
+        "createdAt": "2026-12-20T08:41:14Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "4783306",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154132",
+        "createdAt": "2026-12-20T08:41:14Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "4bf3191",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491182",
-        "createdAt": "2026-12-19T12:29:32Z"
+        "headSha": "19eda7d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373037",
+        "createdAt": "2026-12-20T02:49:51Z"
       }
     ]
   },
@@ -190,9 +201,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 308826,
+    "tokens": 306118,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T01:06:44.272Z",
+    "at": "2026-12-20T08:41:25.674Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

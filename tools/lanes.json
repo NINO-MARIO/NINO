@@ -1,0 +1,17 @@
+{
+  "_doc": "เลนของงานคู่ขนาน Claude กับ ChatGPT ใช้ตรวจการชนกันของ PR ก่อนเริ่มงาน (tools/lane-check.py)",
+  "lanes": {
+    "app": {
+      "owner": "ChatGPT",
+      "paths": ["android/app/src/main/java/**", "js/**", "chat.html", "index.html", "games/**", "tools/nds-core/**"]
+    },
+    "ci": {
+      "owner": "Claude",
+      "paths": [".github/workflows/**", "android/ci/**", "tools/ci/**", "tools/merge-guard.sh", "tools/lane-check.py", "tools/lanes.json"]
+    },
+    "shared": {
+      "owner": "ร่วมกัน ต้องประกาศใน Issue #166 ก่อนแก้",
+      "paths": ["NOW.md", "house/**", "ai/manifest.json", "tools/check.js", "tools/file-roles.json", "github-agent.js", "android/signing/**"]
+    }
+  }
+}

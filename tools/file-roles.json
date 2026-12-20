@@ -349,7 +349,7 @@
   "tools/test/sim-h1.test.js": "ทดสอบ Flux-Sim H1: สร้างเปลือกและสำเนา เสิร์ฟคนละ origin ตาม CSP ใน render.yaml และตรวจการเปิดแอป",
   "house/CAPABILITIES.md": "บ้านของ Claude: สิ่งที่เชื่อมต่อและทำได้จริง (BrowserStack, GitHub, Render) ขีดจำกัด และกติกาการใช้เป็นดวงตา",
   "house/DEVICE-CHECK.md": "บ้านของ Claude: ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (ตรงกับสกิล nino-device-check)",
-  "android/app/src/main/java/app/nino/HomeActivity.kt": "หน้าโฮม NINO (H2a): Activity ที่เป็นหน้าแรกของเครื่องเมื่อผู้ใช้เลือก (HOME) เปิดหน้า assets/home และให้สะพาน openNino เท่านั้น",
+  "android/app/src/main/java/app/nino/HomeActivity.kt": "หน้าโฮม NINO (H2a): Activity หน้าแรกของเครื่อง โหลด assets/home และให้สะพานเปิดแอป/เทอร์มินัลกับ LLM ออฟไลน์ผ่าน NinoLlm แบบอะซิงโครนัส",
   "android/app/src/main/assets/home/index.html": "หน้าโฮม NINO (H2a): ตารางไอคอน 4 คอลัมน์ สไลด์หลายหน้า จุดบอกหน้า ไม่มีเครือข่าย จุดเชื่อม setApps สำหรับร้านแอปในอนาคต",
   "tools/test/home-grid.test.js": "หน้าโฮม NINO (H2a): ทดสอบตาราง สไลด์ การแตะ NINO การคัดกรองรายการ ความปลอดภัย console error = 0 (browser)",
   "android/app/src/main/java/app/nino/AppInfo.kt": "หน้าโฮม NINO (H2c): ข้อมูลเครื่องและรายการแอปที่เปิดได้ (ใช้ร่วมกับหน้าตั้งค่าและร้านแอป) ไม่มีสิทธิ์พิเศษ",
@@ -394,8 +394,11 @@
   "tools/merge-guard.sh": "คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh)",
   "tools/test/merge-guard.test.js": "เทสต์ตรรกะประตูก่อนรวม PR 8 เคส",
   "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md": "แผนสถาปัตยกรรมและ roadmap ของ NINO RepoScout: shared tool registry, capability profiles, security, tests และลำดับ refactor",
+  "docs/REPOSCOUT_OPERATOR_GUIDE.md": "คู่มือปฏิบัติการ RepoScout: สิทธิ์เครื่องมือ การอ่านแบบเร็ว ลำดับสร้างไฟล์ ประตูตรวจ และการแก้ CI ที่ล้ม",
   "skills/system/repo-self/reposcout-engine/Skill.md": "สกิลตรวจสอบและออกแบบ shared RepoScout tool engine สำหรับ Terminal Agent และ NINO Code Explorer",
   "skills/system/repo-self/reposcout-engine/notebook.md": "สมุดบันทึกการใช้งานสกิล reposcout-engine และผล audit/การทดสอบ",
   "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาเหตุการณ์สตรีมคำตอบ Multi-Brain: request ID, ลำดับ event, provisional/final output และการยกเลิก",
-  "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ"
+  "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ",
+  "tools/lanes.json": "แผนที่เลนของงานคู่ขนาน Claude กับ ChatGPT (ใช้กับ tools/lane-check.py)",
+  "tools/lane-check.py": "ตรวจว่า PR ที่เปิดอยู่แตะไฟล์ในเลนเดียวกับงานของเราหรือไม่ (อ่านอย่างเดียว)"
 }
