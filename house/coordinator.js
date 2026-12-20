@@ -69,31 +69,43 @@ function summarize(input) {
 
   const observedMs = Date.parse(input.observed_at);
   const activeStates = new Set(['claimed', 'running', 'review']);
+  const schedulableStates = new Set(['ready', 'claimed', 'running', 'review']);
   function normalizeScope(scope) { return scope.replace(/\\/+$/, ''); }
   function scopesOverlap(left, right) {
     const a = normalizeScope(left);
     const b = normalizeScope(right);
     return a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
   }
+  function tasksOverlap(a, b) {
+    if (a.repository !== b.repository || a.branch !== b.branch) return false;
+    return a.path_scope.some(left => b.path_scope.some(right => scopesOverlap(left, right)));
+  }
   const conflicts = [];
   for (let i = 0; i < tasks.length; i += 1) {
     for (let j = i + 1; j < tasks.length; j += 1) {
       const a = tasks[i];
       const b = tasks[j];
-      if (!activeStates.has(a.state) || !activeStates.has(b.state) ||
-          a.repository !== b.repository || a.branch !== b.branch) continue;
-      const overlaps = [];
+      if (!schedulableStates.has(a.state) || !schedulableStates.has(b.state) || !tasksOverlap(a, b)) continue;
+      const overlappingScopes = [];
       a.path_scope.forEach(left => b.path_scope.forEach(right => {
-        if (scopesOverlap(left, right)) overlaps.push({ left, right });
+        if (scopesOverlap(left, right)) overlappingScopes.push({ left, right });
       }));
-      if (overlaps.length) conflicts.push({
+      const bothReady = a.state === 'ready' && b.state === 'ready';
+      conflicts.push({
         task_ids: [a.task_id, b.task_id], repository: a.repository, branch: a.branch,
-        overlapping_scopes: overlaps,
+        conflict_type: bothReady ? 'planned' : 'active',
+        overlapping_scopes: overlappingScopes,
       });
     }
   }
-  const conflictingTaskIds = new Set();
-  conflicts.forEach(conflict => conflict.task_ids.forEach(id => conflictingTaskIds.add(id)));
+  const readyBlockedByActive = new Set();
+  conflicts.forEach(conflict => {
+    if (conflict.conflict_type !== 'active') return;
+    conflict.task_ids.forEach(id => {
+      const task = tasksById.get(id);
+      if (task && task.state === 'ready') readyBlockedByActive.add(id);
+    });
+  });
   const readiness = tasks.map(task => {
     const reasons = [];
     if (task.state !== 'ready') reasons.push('task-state:' + task.state);
@@ -101,7 +113,7 @@ function summarize(input) {
       if (!taskIds.has(dep)) reasons.push('dependency-missing:' + dep);
       else if (tasksById.get(dep).state !== 'completed') reasons.push('dependency-unfinished:' + dep);
     });
-    if (conflictingTaskIds.has(task.task_id)) reasons.push('file-scope-conflict');
+    if (readyBlockedByActive.has(task.task_id)) reasons.push('file-scope-conflict');
     if (task.state === 'ready') {
       if (task.owner_id === null) reasons.push('agent-unassigned');
       else {
@@ -117,6 +129,18 @@ function summarize(input) {
       }
     }
     return { task_id: task.task_id, eligible: reasons.length === 0, reasons };
+  });
+  const eligibleTasks = tasks.filter(task =>
+    readiness.some(item => item.task_id === task.task_id && item.eligible));
+  const parallelGroups = [];
+  eligibleTasks.forEach(task => {
+    let group = parallelGroups.find(candidate =>
+      candidate.every(other => !tasksOverlap(task, other)));
+    if (!group) {
+      group = [];
+      parallelGroups.push(group);
+    }
+    group.push(task);
   });
   const agentCounts = { declared: 0, available: 0, busy: 0, degraded: 0, offline: 0, retired: 0, stale: 0 };
   agents.forEach(agent => {
@@ -143,6 +167,7 @@ function summarize(input) {
     readiness,
     conflict_count: conflicts.length,
     conflicts,
+    parallel_groups: parallelGroups.map(group => group.map(task => task.task_id)),
     dependency_cycle: hasCycle,
     health: hasCycle || unresolvedDependencies.length || agentCounts.stale || agentCounts.degraded ||
       taskCounts.blocked || taskCounts.failed ? 'degraded' : 'observed',
