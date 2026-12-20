@@ -724,6 +724,11 @@ ps.forEach(function(p){var x=S.staged[p];snapshot[p]={text:x.text,base:x.base,ba
 function commitStateValid(){if(JSON.stringify(cfg())!==configStamp||stageStorageKey(cfg())!==scopeKey||S.stageKey!==scopeKey)return false;return Object.keys(snapshot).every(function(p){return S.staged[p]&&S.staged[p].rev===snapshot[p].rev;});}
 if(a.paths){var want=[].concat(a.paths).map(norm);ps=ps.filter(function(p){return want.indexOf(p)>=0;});}
 if(!ps.length)return fail('ไม่มีไฟล์ staged ให้ commit');
+var msg=String(a.message||'').trim();
+if(!msg)return fail('message required');
+var bump=null;
+if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(!commitStateValid())return fail('การตั้งค่า GitHub หรือ Staged Changes เปลี่ยนระหว่างเตรียม version bump — ยกเลิก commit');if(bump&&ps.indexOf('version.js')<0){var vs=S.staged['version.js'];if(vs){snapshot['version.js']={text:vs.text,base:vs.base,baseSha:vs.baseSha,crlf:vs.crlf,rev:vs.rev,del:vs.del};ps.push('version.js');}else bump=null;}}
+var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
 var guardClasses={},guardErrors=[];
 for(var gi=0;gi<ps.length;gi++){
 try{guardClasses[ps[gi]]=await guardPath(ps[gi],'commit',false);}
@@ -732,12 +737,6 @@ catch(ge){guardErrors.push(String(ge&&ge.message||ge));}
 if(guardErrors.length)return fail('File Guardrails ปฏิเสธ commit: '+guardErrors.join('; '));
 var reviewPaths=ps.filter(function(p){return guardClasses[p]==='critical'||guardClasses[p]==='unknown';});
 if(reviewPaths.length&&!askUser('File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ/ไม่รู้จักก่อน commit: '+reviewPaths.join(', ')+'. ยืนยันให้ดำเนินการต่อหรือไม่?'))return fail('ไม่ได้รับการยืนยันจากผู้ใช้ — ไม่มีการ commit');
-
-var msg=String(a.message||'').trim();
-if(!msg)return fail('message required');
-var bump=null;
-if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(!commitStateValid())return fail('การตั้งค่า GitHub หรือ Staged Changes เปลี่ยนระหว่างเตรียม version bump — ยกเลิก commit');if(bump&&ps.indexOf('version.js')<0){var vs=S.staged['version.js'];if(vs){snapshot['version.js']={text:vs.text,base:vs.base,baseSha:vs.baseSha,crlf:vs.crlf,rev:vs.rev,del:vs.del};ps.push('version.js');}else bump=null;}}
-var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
 var pr=ps.filter(function(p){return PROT.test(p);});
 var big=ps.filter(function(p){var s=snapshot[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
 if(pr.length||big.length){var why=(pr.length?'แตะไฟล์ระบบ: '+pr.join(', ')+'. ':'')+(big.length?'ไฟล์โตผิดปกติ: '+big.join(', ')+'. ':'');if(!(a.confirm||a.approved))return fail(why+'ต้องส่ง confirm:true และผู้ใช้ต้องกดอนุมัติ');if(!askUser('NINO ขอ commit — '+why+'อนุมัติไหม?'))return fail('ผู้ใช้ไม่อนุมัติ');}
@@ -847,6 +846,7 @@ return good(j.map(function(x){return String(x.sha||'').slice(0,7)+' '+String(x.c
 };
 T.gh_restore=async function(a){
 var p=norm(a.path),ref=String(a.ref||'').trim(),scope=stageStorageKey(),startRev=rev(p);
+await guardStagePath(p,'stage restore');
 if(!ref)return fail('ref required (sha จาก gh_history)');
 var r=await api('GET','/contents/'+encPath(p)+'?ref='+encodeURIComponent(ref),null,'application/vnd.github.raw+json');
 if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเรียกคืนไฟล์ — กรุณาลองใหม่');
