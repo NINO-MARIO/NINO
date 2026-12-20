@@ -286,13 +286,13 @@
   },
   {
    "path": "house/perspective-log.js",
-   "bytes": 4178,
-   "sha": "4b8d1f15eb9eb053"
+   "bytes": 4917,
+   "sha": "f3fac3762ae4d6b6"
   },
   {
    "path": "house/perspective-log.test.js",
-   "bytes": 4564,
-   "sha": "718840159ad800a9"
+   "bytes": 5519,
+   "sha": "20b92ee3b194240e"
   },
   {
    "path": "house/rules.js",
@@ -301,8 +301,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 5800,
-   "sha": "7231b1f28922da96"
+   "bytes": 6217,
+   "sha": "4d0097f435b7e656"
   },
   {
    "path": "house/test.js",

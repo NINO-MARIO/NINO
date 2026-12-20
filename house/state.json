@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T07:59:06.613Z",
+  "generatedAt": "2026-12-20T08:12:56.293Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,9 +9,9 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "med",
-      "title": "สาขา feat/house-perspective-budget-v2-2026-12-20 ยังไม่มีบนรีโมต",
-      "detail": "ผล git ls-remote ยืนยันแล้ว"
+      "sev": "low",
+      "title": "สาขา feat/house-perspective-budget-v2-2026-12-20 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     }
   ],
   "git": {
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "a7803a4",
-      "fullSha": "a7803a4d1f890012ef8b53ec3b2833cced9d318e",
-      "date": "2026-12-20T14:46:36+07:00",
-      "subject": "docs(house): reconcile ChatGPT continuity checkpoint"
+      "sha": "066acab",
+      "fullSha": "066acab69c0eafe624bad847107568b54efa681d",
+      "date": "2026-12-20T07:59:15+00:00",
+      "subject": "feat(house): perspective log and enforced call budget for councils (v2)"
     },
     "recent": [
+      {
+        "sha": "066acab",
+        "date": "2026-12-20T07:59:15+00:00",
+        "subject": "feat(house): perspective log and enforced call budget for councils (v2)"
+      },
       {
         "sha": "a7803a4",
         "date": "2026-12-20T14:46:36+07:00",
@@ -44,17 +49,12 @@
         "sha": "723113d",
         "date": "2026-12-20T12:42:53+07:00",
         "subject": "test(github): cover backreference and repeated quantifier rejection"
-      },
-      {
-        "sha": "310836a",
-        "date": "2026-12-20T12:42:25+07:00",
-        "subject": "build(manifest): refresh AI index after gh_grep guard"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": false,
-      "pullRefs": 206,
+      "branchOnRemote": true,
+      "pullRefs": 207,
       "mergedPrs": 175
     }
   },
@@ -66,10 +66,18 @@
     "takenAt": null,
     "openPulls": [
       {
+        "number": 213,
+        "title": "feat(house): perspective log and enforced call budget (v2)",
+        "createdAt": "2026-12-20T08:08:01Z",
+        "updatedAt": "2026-12-20T08:11:38Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/213",
+        "draft": true
+      },
+      {
         "number": 212,
         "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
         "createdAt": "2026-12-20T07:56:03Z",
-        "updatedAt": "2026-12-20T07:56:39Z",
+        "updatedAt": "2026-12-20T08:00:11Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/212",
         "draft": true
       },
@@ -173,9 +181,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 353857,
+    "tokens": 365258,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T07:59:04.767Z",
+    "at": "2026-12-20T08:12:55.832Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

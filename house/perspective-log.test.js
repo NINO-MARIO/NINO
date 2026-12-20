@@ -76,6 +76,20 @@ check('การจองซ้อน (in-flight) นับเข้างบท
   assert.strictEqual(b.state().inFlight, 2);
   b.complete(p1, true); b.complete(p2, true);
 });
+check('permit ปลอมที่มี id เดียวกันถูกปฏิเสธ และ permit จริงยังใช้ได้', () => {
+  const b = createBudget({ maxCalls: 2, maxFails: 2 });
+  const real = b.admit().permit;
+  assert.strictEqual(b.complete({ id: 1 }, true).ok, false);
+  assert.strictEqual(b.complete(Object.assign({}, real), true).ok, false);
+  assert.strictEqual(b.complete(real, true).ok, true);
+});
+check('timestamp ที่รูปแบบถูกแต่วันที่/เวลาไม่มีจริงถูกปฏิเสธ', () => {
+  const a = createLog('agent-a');
+  for (const bad of ['2026-99-01T00:00:00Z', '2026-12-20T29:00:00Z', '2026-02-30T00:00:00Z', '2025-02-29T00:00:00Z', '2026-12-20T00:00:00+25:00']) {
+    assert.strictEqual(a.append('observed', 'x', bad).ok, false, bad);
+  }
+  assert.strictEqual(a.append('observed', 'x', '2024-02-29T23:59:59+07:00').ok, true);
+});
 check('ค่างบต้องเป็นจำนวนเต็มบวก', () => {
   assert.throws(() => createBudget({ maxCalls: 0, maxFails: 1 }));
   assert.throws(() => createBudget({ maxCalls: 1, maxFails: 1.5 }));

@@ -5,7 +5,19 @@
 const EVIDENCE_KINDS = new Set(['observed', 'heard', 'said', 'decided', 'result']);
 const MAX_ENTRY_CHARS = 500;
 const AGENT_RE = /^[a-z][a-z0-9_-]{0,63}$/;
-const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+const TIMESTAMP_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|([+-])(\d{2}):(\d{2}))$/;
+function validTimestamp(value) {
+  const m = TIMESTAMP_RE.exec(value);
+  if (!m) return false;
+  const year = +m[1], month = +m[2], day = +m[3], hour = +m[4], minute = +m[5], second = +m[6];
+  if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false;
+  if (m[8] && (+m[9] > 23 || +m[10] > 59)) return false;
+  const d = new Date(0);
+  d.setUTCFullYear(year, month - 1, day);
+  d.setUTCHours(hour, minute, second, 0);
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day
+    && d.getUTCHours() === hour && d.getUTCMinutes() === minute && d.getUTCSeconds() === second;
+}
 
 // หมายเหตุ: ค่า agentId เป็นเพียงป้ายกำกับ ผู้ที่ถือ object นี้เขียนและอ่านได้
 // ขอบเขตความเชื่อถือคือผู้ที่สร้างและถือ instance ต่อผู้ร่วมแต่ละคน (เช่นตัวรัน council)
@@ -19,7 +31,7 @@ function createLog(agentId) {
       if (typeof text !== 'string' || text.trim() === '' || text.length > MAX_ENTRY_CHARS) {
         return { ok: false, error: 'text ว่างหรือยาวเกินกำหนด' };
       }
-      if (at !== undefined && (typeof at !== 'string' || !TIMESTAMP_RE.test(at))) {
+      if (at !== undefined && (typeof at !== 'string' || !validTimestamp(at))) {
         return { ok: false, error: 'at ต้องเป็น RFC3339 หรือไม่ระบุ' };
       }
       entries.push(at === undefined ? { kind, text } : { kind, text, at });
@@ -36,8 +48,7 @@ function createBudget({ maxCalls, maxFails }) {
   if (!Number.isInteger(maxCalls) || maxCalls < 1) throw new Error('maxCalls ต้องเป็นจำนวนเต็มบวก');
   if (!Number.isInteger(maxFails) || maxFails < 1) throw new Error('maxFails ต้องเป็นจำนวนเต็มบวก');
   let admitted = 0, completed = 0, fails = 0, stopped = null;
-  const open = new Set();
-  let nextId = 1;
+  const open = new Set(); // เก็บ object ของ permit โดยตรง ไม่ใช้ id ที่ปลอมได้
   function stopIfNeeded() {
     if (stopped) return;
     if (fails >= maxFails) stopped = 'ล้มติดกันถึงกำหนด';
@@ -47,14 +58,14 @@ function createBudget({ maxCalls, maxFails }) {
       if (stopped) return { ok: false, reason: stopped };
       if (admitted >= maxCalls) { stopped = 'ครบงบการเรียก'; return { ok: false, reason: stopped }; }
       admitted += 1;
-      const permit = { id: nextId++ };
-      open.add(permit.id);
+      const permit = Object.freeze({});
+      open.add(permit);
       return { ok: true, permit };
     },
     complete(permit, ok) {
-      if (!permit || !open.has(permit.id)) return { ok: false, error: 'permit ไม่ถูกต้องหรือใช้ไปแล้ว' };
+      if (!permit || !open.has(permit)) return { ok: false, error: 'permit ไม่ถูกต้องหรือใช้ไปแล้ว' };
       if (typeof ok !== 'boolean') return { ok: false, error: 'ok ต้องเป็น boolean' };
-      open.delete(permit.id);
+      open.delete(permit);
       completed += 1;
       fails = ok ? 0 : fails + 1;
       stopIfNeeded();
