@@ -410,6 +410,7 @@ section('file guardrails: policy and existing protected-path gate');
     "await guardStagePath(p,'stage edit')",
     "await guardStagePath(p,'stage create')",
     "await guardStagePath(p,'stage delete')",
+    "await guardStagePath(p,'stage restore')",
     "await guardStagePath(f,'stage move source')",
     "await guardStagePath(t,'stage move destination')",
     "return guardStagePath(pp,'stage text')",
