@@ -1,0 +1,65 @@
+# Terminal Agent Admission Pipeline
+
+## Purpose
+
+Use one controlled path for Terminal Agent work. ChatGPT supervises repository
+tasks and evaluates evidence; Terminal Agent performs bounded repository work.
+Existing repository checks remain the implementation of their own domains.
+Water Treatment is the script-specific admission filter, and Adaptive Admission
+Gate evaluates the complete evidence set. Do not create parallel copies of
+existing checkers.
+
+## Shared flow
+
+1. Refresh the local main tracking ref using the depth-100 workspace helper.
+2. Record the exact origin/main SHA and create a named candidate worktree.
+3. Inspect candidate changes as data. Do not execute candidate-provided scripts,
+   tests, build hooks, package lifecycle hooks, or workflows before admission.
+4. Run trusted-main Water Treatment against the candidate worktree. It checks
+   the immutable PR #205 tree/archive, exact base-to-head diff, per-script
+   admission records, capability preservation, test references, duplicates,
+   and page-global declaration collisions.
+5. Classify risk using the Adaptive Admission Gate. Run existing repository
+   gates required for that risk tier; bind each result to exact base SHA,
+   candidate HEAD SHA, and reviewed diff digest.
+6. Missing, skipped, stale, or mismatched evidence means QUARANTINE. Confirmed
+   policy violations or unacceptable defects mean REJECT.
+7. ACCEPT only when all required evidence is current and independently
+   supportable. Promotion is separate and must use expected-SHA, non-force
+   fast-forward semantics. If main advances, stop and rebuild/retest.
+
+## Security boundary
+
+A Git worktree is a separate directory and branch, NOT an operating-system
+sandbox. It does not isolate processes, credentials, network, filesystem access,
+or resource consumption. Never execute untrusted candidate code merely because
+it is in a candidate worktree. Any required execution must occur in a separately
+provisioned OS/container sandbox with no repository write credentials, no
+secrets, restricted network, and resource/time limits. This helper does not
+create or prove that OS sandbox.
+
+The Water Treatment filter must be executed from the trusted main workspace,
+not from the candidate. The candidate is supplied only as data via --root.
+The filter must fail closed when the trusted filter, PR #205 snapshot, archive
+ref, capability map, test evidence, or workflow evidence is unavailable.
+
+## Depth-100 and immutable history
+
+Depth 100 applies only to the local Terminal Agent workspace. GitHub remote
+history remains authoritative and complete. Older objects are fetched on
+demand. PR #205 and merge commit
+f562900cbbc67c802f9220d23c72e933d97a62ba are immutable; never delete,
+rewrite, force-push, or change their ancestry. The archive ref must resolve to
+that exact SHA.
+
+## Current integration boundary
+
+This entrypoint provides workspace and candidate-worktree operations plus a
+trusted-filter invocation point. It does not claim that the Android WebView
+agent or a hosted Terminal Agent service already invokes it. Runtime wiring
+must be verified in the actual host before claiming end-to-end integration.
+
+It does not yet perform automatic parallel gate scheduling, collect GitHub
+check-runs, calculate a diff digest, maintain an evidence cache, or promote
+main. Those remain explicit implementation phases; do not infer completion
+from this document or from a green single test.
