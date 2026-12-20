@@ -79,6 +79,24 @@ function validateIdentityEvidence(value) {
   return { ok: errors.length === 0, errors };
 }
 
+// A trusted account-link adapter attests that one provider subject is linked to
+// one GitHub subject for this participant. The pure model validates the binding;
+// it does not authenticate the adapter or the assertion itself.
+function validateAccountLinkEvidence(value) {
+  const errors = [];
+  if (!isObject(value)) return { ok: false, errors: ['account-link evidence must be an object'] };
+  const required = ['schema_version', 'evidence_ref', 'verifier_id', 'provider', 'participant_id', 'provider_subject_id', 'github_subject_id', 'verification_status', 'verified_at', 'expires_at'];
+  required.forEach(key => { if (!Object.prototype.hasOwnProperty.call(value, key)) errors.push('missing ' + key); });
+  if (value.schema_version !== 1) errors.push('schema_version must be 1');
+  if (!validText(value.evidence_ref, 2048) || !validId(value.verifier_id) || !validId(value.participant_id) ||
+      !validId(value.provider_subject_id) || !validText(value.github_subject_id, 120)) errors.push('account-link identity or evidence reference is invalid');
+  if (!PROVIDERS.has(value.provider)) errors.push('account-link provider is invalid');
+  if (value.verification_status !== 'verified') errors.push('account-link evidence is not verified');
+  if (!validInterval(value.verified_at, value.expires_at)) errors.push('account-link timestamps are invalid');
+  exactKeys(value, new Set(required), errors);
+  return { ok: errors.length === 0, errors };
+}
+
 // This record represents a separate trusted check of the GitHub credential's
 // actual account/repository permission. Never pass tokens or credential bytes.
 function validateGitHubAuthorization(value) {
@@ -143,6 +161,7 @@ function assessAdmission(input) {
   const participant = input.participant;
   const request = input.request;
   if (request.participant_id !== participant.participant_id) return decision('denied', ['request participant does not match participant card']);
+  if (participant.state !== 'available') return decision('quarantined', ['participant is not currently available'], { room: 'honey_room' });
   if (participant.owner_id !== input.expected_owner_id) return decision('denied', ['participant owner does not match the trusted owner registry']);
   if (request.room === 'honey_room') return decision('quarantined', [], { room: 'honey_room' });
   if (participant.identity_state !== 'adapter_verified' || !participant.adapter_evidence_ref) {
@@ -163,11 +182,23 @@ function assessAdmission(input) {
     return decision('denied', ['provider identity evidence does not match this participant or time window']);
   }
 
+  if (!input.account_link_evidence) return decision('awaiting_account_link', [], { room: 'repository_read' });
+  const linkCheck = validateAccountLinkEvidence(input.account_link_evidence);
+  if (!linkCheck.ok) return decision('denied', linkCheck.errors);
+  const link = input.account_link_evidence;
+  if (link.provider !== identity.provider || link.participant_id !== participant.participant_id ||
+      link.provider_subject_id !== identity.subject_id ||
+      Date.parse(link.expires_at) <= Date.parse(input.now) ||
+      Date.parse(link.verified_at) > Date.parse(input.now)) {
+    return decision('denied', ['account-link evidence does not bind the verified provider subject to this participant or time window']);
+  }
+
   if (!input.github_authorization) return decision('awaiting_github_authorization', [], { room: 'repository_read' });
   const githubCheck = validateGitHubAuthorization(input.github_authorization);
   if (!githubCheck.ok) return decision('denied', githubCheck.errors);
   const github = input.github_authorization;
   if (github.participant_id !== participant.participant_id ||
+      link.github_subject_id !== github.github_subject_id ||
       github.repository !== request.repository ||
       github.permissions.length !== 1 || github.permissions[0] !== GITHUB_READ_PERMISSION ||
       Date.parse(github.expires_at) <= Date.parse(input.now) ||
@@ -190,6 +221,7 @@ function assessAdmission(input) {
       Date.parse(approval.expires_at) <= Date.parse(input.now) ||
       Date.parse(request.expires_at) > Date.parse(approval.expires_at) ||
       Date.parse(request.expires_at) > Date.parse(identity.expires_at) ||
+      Date.parse(request.expires_at) > Date.parse(link.expires_at) ||
       Date.parse(request.expires_at) > Date.parse(github.expires_at) ||
       !isSubset(request.requested_paths, approval.path_scope)) {
     return decision('denied', ['owner approval does not match the exact request, owner, repository, path scope, or time window']);
@@ -208,6 +240,6 @@ function assessAdmission(input) {
 
 module.exports = {
   ROOMS, GITHUB_READ_PERMISSION, validateAdmissionRequest,
-  validateIdentityEvidence, validateGitHubAuthorization,
+  validateIdentityEvidence, validateAccountLinkEvidence, validateGitHubAuthorization,
   validateOwnerApproval, assessAdmission,
 };
