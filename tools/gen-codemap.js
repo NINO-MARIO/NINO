@@ -167,6 +167,26 @@ function buildGraph(root) {
     }
   }
 
+
+  const gatePath = 'skills/_gates.md';
+  if (fs.existsSync(path.join(root, gatePath))) {
+    addNode({ id: 'skill-router:' + gatePath, type: 'skill_router', path: gatePath,
+      evidence: { source_path: gatePath, extraction: 'explicit skill-name mentions in gate lines' } });
+    const gateLines = fs.readFileSync(path.join(root, gatePath), 'utf8').split(/\\r?\\n/);
+    for (let lineIndex = 0; lineIndex < gateLines.length; lineIndex++) {
+      const line = gateLines[lineIndex];
+      if (!line.trim()) continue;
+      for (const skillPath of skills) {
+        const skillName = path.posix.basename(path.posix.dirname(skillPath));
+        const escaped = skillName.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+        if (new RegExp('(^|[^a-z0-9-])' + escaped + '([^a-z0-9-]|$)', 'i').test(line)) {
+          addEdge('skill-router:' + gatePath, 'skill:' + skillPath, 'routes_to',
+            { source_path: gatePath, line: lineIndex + 1, excerpt: line.trim() });
+        }
+      }
+    }
+  }
+
   nodes.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   edges.sort((a, b) => {
     const left = a.from + '\\n' + a.type + '\\n' + a.to;
@@ -176,7 +196,7 @@ function buildGraph(root) {
   return {
     schema_version: 1,
     generated_by: 'tools/gen-codemap.js --json',
-    sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json'].sort(),
+    sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md'].sort(),
     nodes, edges,
     limitations: [
       'Does not infer runtime call graphs or dynamic imports.',
