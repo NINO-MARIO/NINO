@@ -440,7 +440,7 @@ c2.ninoSys._hook();
     put('tools/lanes.json', JSON.stringify({ lanes: { app: { owner: 'ChatGPT', paths: ['js/**'] }, ci: { owner: 'Claude', paths: ['.github/workflows/**'] } } }));
     put('index.html', '<script src="js/a.js"></script><script src="js/b.js"></script>');
     put('js/a.js', 'function alpha() {}');
-    put('js/b.js', 'function beta() {}');
+    put('js/b.js', "const alpha = require('./a');\\nfunction beta() {}");
     put('skills/manifest.json', JSON.stringify(['skills/code/demo/Skill.md', 'skills/code/demo/notebook.md', 'skills/code/demo/docs.md']));
     put('skills/_gates.md', 'demo | use demo skill');
     put('skill-lib.js', "async function seed(){var r=await fetch('./skills/manifest.json');}");
@@ -458,6 +458,7 @@ c2.ninoSys._hook();
     ok(graph.edges.some(e => e.type === 'loads_from_manifest' && e.from === 'file:skill-lib.js' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map links Skill runtime loading to manifest-listed books');
     ok(graph.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js' && e.to === 'skill:skills/code/demo/Skill.md'), 'System Map links the existing library health audit to Skill books');
     ok(graph.edges.some(e => e.type === 'loads_before' && e.from === 'file:js/a.js' && e.to === 'file:js/b.js'), 'System Map records observed index.html script load order');
+    ok(graph.edges.some(e => e.type === 'requires' && e.from === 'file:js/b.js' && e.to === 'file:js/a.js' && e.evidence.specifier === './a'), 'System Map resolves static relative CommonJS module dependencies');
     const a = graph.nodes.find(n => n.id === 'file:js/a.js');
     ok(a && a.role === 'app code' && a.lane && a.lane.owner === 'ChatGPT', 'System Map attaches file role and declared lane metadata');
     ok(graph.limitations.some(s => /does not infer runtime call graphs/i.test(s)), 'System Map explicitly discloses inferred relationships it does not claim');
@@ -477,6 +478,7 @@ c2.ninoSys._hook();
     ok(live.edges.some(e => e.type === 'routes_to'), 'live System Map exposes existing skill gate routes');
     ok(live.edges.some(e => e.type === 'seeds_from' && e.from === 'file:skill-lib.js'), 'live System Map connects the actual Skill loader');
     ok(live.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js'), 'live System Map connects the actual Skill health checker');
+    ok(live.edges.some(e => e.type === 'requires' && e.from === 'file:house/coordinator.js' && e.to === 'file:house/coordination-model.js'), 'live System Map exposes House coordinator task-contract dependency');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
