@@ -428,5 +428,8 @@
   "tools/file-guardrails-check.js": "คำสั่งตรวจนโยบายไฟล์และจำแนก diff โดยไม่ให้สิทธิ์อนุมัติ",
   "docs/FILE_GUARDRAILS.md": "คู่มือข้อควรระวังไฟล์และลำดับรวมระบบโดยรักษาของเดิม",
   "house/perspective-log.js": "House: บันทึกหลักฐานแยกผู้ร่วมและงบการเรียกแบบ in-process advisory; ไม่ใช่ขอบเขตความปลอดภัยและยังไม่ผูกกับ provider",
-  "house/perspective-log.test.js": "ชุด regression tests ของ perspective log และ call budget primitives"
+  "house/perspective-log.test.js": "ชุด regression tests ของ perspective log และ call budget primitives",
+  "house/guest-admission-model.js": "House: ประเมินสิทธิ์เข้า Honey Room แบบ fail-closed; ไม่ยืนยันตัวตนหรือมอบสิทธิ์จริง",
+  "house/guest-admission-model.test.js": "House: regression tests สำหรับการคัดกรองแขกและขอบเขต read-only ของ Honey Room",
+  "house/HONEY-ROOM.md": "สัญญา Honey Room: กักกันแขกที่ยังไม่ยืนยันตัวตน และการประเมิน read-only แบบมีหลักฐาน/อนุมัติ"
 }
