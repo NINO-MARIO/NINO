@@ -177,6 +177,14 @@ Use versioned schemas and compatibility tests. Unknown fields should fail closed
 - Add privacy tests proving MiM memory cannot enter the shared bus.
 - Keep this architecture proposal separate from claims of a deployed runtime.
 
+### 2.11 Learning campus data contracts (implemented, pure validation only)
+
+`house/learning-campus-model.js` validates version-1 records for forum threads, source-grounded lesson artifacts, bounded Mini-Agent Council sessions, and destination context packages. It also validates one-step context-package lifecycle transitions with timestamp and evidence references.
+
+The module has no network, filesystem, provider, session, secret-store, or tool access. Council validation limits participants and rounds, enforces token/time/cost budgets, and rejects private context classes such as MiM private memory, credentials, secrets, hidden prompts, and private chain-of-thought. Lesson artifacts require at least one provenance reference. Non-prepared context-package states require evidence references.
+
+These validators establish structural validity only. They do not prove that a provider is connected, that a receipt is authentic, or that a message was injected into a live model context. The regression cases are part of `node house/test.js`.
+
 ### 2.10 Learning campus and Mini-Agent Council
 
 The House learning campus adds persistent forums, structured learning sessions, bounded multi-agent consultation rooms, and a destination-specific Return Gateway. The detailed contract is in [house/LEARNING-CAMPUS.md](LEARNING-CAMPUS.md).
