@@ -812,6 +812,14 @@ check('learning campus: rejects package transition timestamps after expiry', () 
 });
 
 
+check('learning campus: last_evidence must identify the newest evidence entry', () => {
+  const submitted = campus.advancePackage(validPackage(), 'submitted', 'submission-evidence', '2026-12-20T12:01:00Z');
+  assert.strictEqual(submitted.ok, true);
+  const staleEvidence = Object.assign({}, submitted.value, { last_evidence: submitted.value.evidence[0] });
+  assert.strictEqual(campus.validateContextPackage(staleEvidence).ok, false);
+});
+
+
 const validMiniCard = (over) => Object.assign({
   schema_version: 1, participant_id: 'claude-mini-001', provider: 'claude',
   representation: 'authorized_delegate', model_label: 'Claude delegate',
