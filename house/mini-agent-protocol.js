@@ -68,6 +68,7 @@ function validateParticipantCard(value) {
   if (!bus.isRfc3339Timestamp(value.updated_at)) errors.push('updated_at is invalid');
   exactKeys(value, new Set(required.concat(['adapter_evidence_ref'])), errors);
   if (value.adapter_evidence_ref !== undefined && !validText(value.adapter_evidence_ref, 2048)) errors.push('adapter_evidence_ref is invalid');
+  if (value.identity_state === 'adapter_verified' && value.adapter_evidence_ref === undefined) errors.push('adapter_verified requires an evidence reference');
   // A declared identity is metadata, not cryptographic proof of provider/model identity.
   return result(errors);
 }
@@ -85,6 +86,7 @@ function validateTurn(value) {
   if (!bus.isRfc3339Timestamp(value.created_at)) errors.push('created_at is invalid');
   if (!validText(value.content, MAX_CONTENT)) errors.push('content is invalid or too long');
   stringList(value.evidence_refs, MAX_EVIDENCE, 2048, 'evidence_refs', errors);
+  if (value.phase !== 'proposal' && Array.isArray(value.evidence_refs) && value.evidence_refs.length === 0) errors.push('non-proposal turns require evidence references');
   stringList(value.uncertainties, 12, MAX_NOTE, 'uncertainties', errors);
   stringList(value.parent_turn_ids, MAX_PARENT_TURNS, 128, 'parent_turn_ids', errors);
   if (Array.isArray(value.parent_turn_ids) && value.parent_turn_ids.includes(value.turn_id)) errors.push('turn cannot cite itself as a parent');
@@ -138,6 +140,7 @@ function validateTranscript(session, turns) {
     const checked = validateTurn(turn);
     if (!checked.ok) { errors.push('turns[' + index + ']: ' + checked.errors.join(', ')); return; }
     if (turn.session_id !== session.session_id) errors.push('turns[' + index + '] belongs to another session');
+    if (turn.round > session.max_rounds) errors.push('turn round exceeds the session max_rounds');
     if (!participantIds.has(turn.participant_id)) errors.push('turns[' + index + '] participant is not in this session');
     const participant = session.participants.find(item => item.participant_id === turn.participant_id);
     if (participant && !(ROLE_PHASES[participant.role] || []).includes(turn.phase)) errors.push('turns[' + index + '] phase is not allowed for participant role');
