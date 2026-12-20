@@ -196,8 +196,16 @@ function validateContextPackage(value) {
   if (Array.isArray(value.context_classes) && value.context_classes.some(item => !CONTEXT_CLASSES.has(item) || !Array.isArray(value.context_allowlist) || !value.context_allowlist.includes(item))) errors.push('context_classes must be recognized and included in the destination allowlist');
   if (value.status !== 'prepared' && Array.isArray(value.evidence) && value.evidence.length === 0) errors.push('non-prepared packages require evidence');
   exactKeys(value, required.concat(['content_sha256', 'updated_at', 'last_evidence', 'consumer_receipt']), errors);
-  if (value.updated_at !== undefined && (!bus.isRfc3339Timestamp(value.updated_at) || Date.parse(value.updated_at) < Date.parse(value.created_at))) errors.push('updated_at is invalid or precedes package creation');
+  if (value.updated_at !== undefined && (!bus.isRfc3339Timestamp(value.updated_at) ||
+      Date.parse(value.updated_at) < Date.parse(value.created_at) ||
+      Date.parse(value.updated_at) > Date.parse(value.expires_at))) {
+    errors.push('updated_at is invalid, precedes package creation, or follows package expiry');
+  }
   if (value.last_evidence !== undefined) string(value.last_evidence, 2048, 'last_evidence', errors);
+  if (value.status !== 'prepared' && Array.isArray(value.evidence) && value.evidence.length > 0 &&
+      value.last_evidence !== value.evidence[value.evidence.length - 1]) {
+    errors.push('last_evidence must identify the newest evidence entry');
+  }
   if (value.status !== 'prepared' && (value.updated_at === undefined || value.last_evidence === undefined)) errors.push('non-prepared packages require a transition timestamp and evidence reference');
   if (value.content_sha256 !== undefined && (typeof value.content_sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(value.content_sha256) || value.content_sha256 !== contextPackageDigest(value))) {
     errors.push('content_sha256 must match the package content SHA-256 digest');
