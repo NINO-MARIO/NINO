@@ -97,7 +97,9 @@ function buildContext(comments, config, eventName) {
     kept.unshift(entries[i]);
     used += addition;
   }
-  if (!kept.length) return '';
+  if (!kept.length) {
+    return base + '\nInbox is currently empty: no matching comments were found in the fetched page. This does not mean the task is complete.';
+  }
   return (base + '\n' + kept.join('\n')).slice(0, DEFAULTS.maxContextChars);
 }
 
@@ -141,7 +143,9 @@ async function runHook(rawInput, options) {
   }
 
   const fetchImpl = options.fetchImpl || globalThis.fetch;
-  if (typeof fetchImpl !== 'function') return null;
+  if (typeof fetchImpl !== 'function') {
+    throw new Error('Node.js 18+ with built-in fetch is required to run the NINO inbox hook');
+  }
   const comments = await fetchComments(config, fetchImpl, options.timeoutMs);
   const context = buildContext(comments, config, input.hook_event_name);
   if (!context) return null;
@@ -161,13 +165,17 @@ async function main() {
     if (result) process.stdout.write(JSON.stringify(result) + '\n');
   } catch (error) {
     // Fail open: a transport problem must not block a user's Claude Code prompt.
-    const message = error && error.message ? error.message : 'unknown error';
+    const message = redactSecrets(error && error.message ? error.message : 'unknown error');
     process.stderr.write('NINO shared-task inbox unavailable: ' + message.slice(0, 180) + '\n');
   }
 }
 
 if (require.main === module) {
-  main().catch(() => process.exitCode = 0);
+  main().catch(error => {
+    const message = redactSecrets(error && error.message ? error.message : 'unknown error');
+    process.stderr.write('NINO shared-task inbox failed safely: ' + message.slice(0, 180) + '\n');
+    process.exitCode = 0;
+  });
 }
 
 module.exports = {
