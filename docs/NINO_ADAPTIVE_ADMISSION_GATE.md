@@ -45,7 +45,7 @@ The classifier is intentionally conservative: unknown path classes are Deep, not
 
 ## Phase 1 implementation boundary
 
-`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its unit test is wired into the existing non-browser and full verification scripts.
+`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its focused unit test is present, but is not yet wired into trusted-main CI. Wiring remains quarantined until the test path and its evidence are independently accepted by a trusted workflow; candidate-authored workflow changes cannot certify themselves.
 
 It does **not** yet:
 - fetch GitHub compare data or check-runs;
@@ -56,7 +56,7 @@ It does **not** yet:
 - obtain external reviewer/AI consensus;
 - update the `main` ref or perform promotion.
 
-Those operations must be implemented as separate, auditable phases using existing repository tools where possible. Do not describe Phase 1 as a complete automated admission or promotion system.\n\nThe current Android workflow only runs on pushes to `main`/`master`, so a push to this candidate branch produced no GitHub Actions run. The new unit test was executed independently in Node (18 assertions passed), but the full repository static/CI suite has not yet run against this candidate. Candidate-branch CI must be added before this policy can be used as a fully automated admission gate.
+Those operations must be implemented as separate, auditable phases using existing repository tools where possible. Do not describe Phase 1 as a complete automated admission or promotion system.\n\nThe current Android workflow only runs on pushes to `main`/`master`, so a push to this candidate branch produced no GitHub Actions run. The unit test has not yet been executed against this integrated candidate, and the full repository static/CI suite has not run against it. Candidate-branch CI must be added through a trusted workflow before this policy can be used as a fully automated admission gate.
 
 ## Safety invariants
 
