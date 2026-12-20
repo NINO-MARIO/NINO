@@ -42,3 +42,11 @@ node tools/script-filter.test.js
 node tools/script-filter.js --base=origin/main
 ```
 The Git history must include PR #205 and `origin/archive/pr205-ancestor`. House CI uses `fetch-depth: 0`.
+
+
+## Capability preservation is evidence-bound
+- Every changed/deleted executable script inherited from PR #205 must declare the exact stable capability IDs mapped to that source path in `house/pr205-capability-test-map.json`.
+- The filter rejects unknown IDs, missing mappings, duplicate IDs, and any mapped capability not marked `direct`.
+- Every mapped test file and literal evidence anchor must exist; all mapped test paths must also be listed in the script admission record and wired into workflow YAML.
+- In trusted-base mode, the capability map, evidence test contents, and workflow wiring are read from the trusted base checkout. A PR cannot replace its own evidence by editing the map, test anchors, or workflow.
+- This is a fail-closed admission contract, not semantic proof that every production behavior is correct. Exact-head CI must execute the tests; entries marked `partial` or `gap` remain unqualified for ancestor-script changes until their coverage is improved and reviewed.
