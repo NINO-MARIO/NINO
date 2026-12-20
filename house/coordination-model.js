@@ -93,6 +93,118 @@ function validateLease(value) {
   return { ok: errors.length === 0, errors };
 }
 
+
+const MAX_TASK_GRAPH_NODES = 256;
+
+// Build a deterministic, read-only dependency graph. This is structural analysis
+// only: it does not claim tasks, grant capabilities, or dispatch work.
+function analyzeTaskGraph(tasks) {
+  const errors = [];
+  if (!Array.isArray(tasks) || tasks.length > MAX_TASK_GRAPH_NODES) {
+    return { ok: false, errors: ['tasks must be an array within the graph node limit'], value: null };
+  }
+  const byId = new Map();
+  tasks.forEach((task, index) => {
+    const checked = validateTask(task);
+    if (!checked.ok) errors.push('tasks[' + index + ']: ' + checked.errors.join(', '));
+    else if (byId.has(task.task_id)) errors.push('duplicate task_id ' + task.task_id);
+    else byId.set(task.task_id, task);
+  });
+  if (errors.length) return { ok: false, errors, value: null };
+
+  const ids = tasks.map(task => task.task_id);
+  const dependents = new Map(ids.map(id => [id, []]));
+  const indegree = new Map(ids.map(id => [id, 0]));
+  const edges = [];
+  const unresolvedDependencies = [];
+  tasks.forEach(task => {
+    task.depends_on.forEach(dependencyId => {
+      if (!byId.has(dependencyId)) {
+        unresolvedDependencies.push({ task_id: task.task_id, depends_on: dependencyId });
+        return;
+      }
+      dependents.get(dependencyId).push(task.task_id);
+      indegree.set(task.task_id, indegree.get(task.task_id) + 1);
+      edges.push({ from: dependencyId, to: task.task_id });
+    });
+  });
+
+  // Kahn's algorithm produces stable layers in original snapshot order.
+  const dependencyLayers = [];
+  const topologicalOrder = [];
+  let frontier = ids.filter(id => indegree.get(id) === 0);
+  while (frontier.length) {
+    dependencyLayers.push(frontier.slice());
+    const next = [];
+    frontier.forEach(id => {
+      topologicalOrder.push(id);
+      dependents.get(id).forEach(dependentId => {
+        const remaining = indegree.get(dependentId) - 1;
+        indegree.set(dependentId, remaining);
+        if (remaining === 0) next.push(dependentId);
+      });
+    });
+    frontier = next;
+  }
+
+  // Tarjan SCC identifies actual cycle members separately from downstream
+  // nodes that are merely blocked by a cycle.
+  let nextIndex = 0;
+  const indexes = new Map();
+  const lowLinks = new Map();
+  const stack = [];
+  const onStack = new Set();
+  const cycleMembers = new Set();
+  function connect(id) {
+    indexes.set(id, nextIndex);
+    lowLinks.set(id, nextIndex);
+    nextIndex += 1;
+    stack.push(id);
+    onStack.add(id);
+    byId.get(id).depends_on.forEach(dependencyId => {
+      if (!byId.has(dependencyId)) return;
+      if (!indexes.has(dependencyId)) {
+        connect(dependencyId);
+        lowLinks.set(id, Math.min(lowLinks.get(id), lowLinks.get(dependencyId)));
+      } else if (onStack.has(dependencyId)) {
+        lowLinks.set(id, Math.min(lowLinks.get(id), indexes.get(dependencyId)));
+      }
+    });
+    if (lowLinks.get(id) !== indexes.get(id)) return;
+    const component = [];
+    let member;
+    do {
+      member = stack.pop();
+      onStack.delete(member);
+      component.push(member);
+    } while (member !== id);
+    if (component.length > 1) component.forEach(item => cycleMembers.add(item));
+  }
+  ids.forEach(id => { if (!indexes.has(id)) connect(id); });
+
+  const cycleTaskIds = ids.filter(id => cycleMembers.has(id));
+  const processed = new Set(topologicalOrder);
+  const cycleBlockedTaskIds = ids.filter(id => !processed.has(id) && !cycleMembers.has(id));
+  const value = {
+    node_count: ids.length,
+    edge_count: edges.length,
+    nodes: tasks.map(task => ({
+      task_id: task.task_id,
+      state: task.state,
+      depends_on: task.depends_on.slice(),
+      dependent_task_ids: dependents.get(task.task_id).slice(),
+    })),
+    edges,
+    topological_order: topologicalOrder,
+    dependency_layers: dependencyLayers,
+    unresolved_dependencies: unresolvedDependencies,
+    cycle_task_ids: cycleTaskIds,
+    cycle_blocked_task_ids: cycleBlockedTaskIds,
+    has_cycle: cycleTaskIds.length > 0,
+  };
+  return { ok: true, errors: [], value };
+}
+
 function transitionTask(task, nextState, updatedAt) {
   const checked = validateTask(task);
   if (!checked.ok) return { ok: false, errors: checked.errors, value: null };
@@ -104,5 +216,5 @@ function transitionTask(task, nextState, updatedAt) {
 
 module.exports = {
   ROLES, RUNTIMES, AGENT_STATES, TASK_STATES, PRIORITIES, TASK_TRANSITIONS,
-  validateAgent, validateTask, validateLease, transitionTask,
+  validateAgent, validateTask, validateLease, analyzeTaskGraph, MAX_TASK_GRAPH_NODES, transitionTask,
 };
