@@ -13,14 +13,15 @@ The admission model consumes participant cards validated by house/mini-agent-pro
 ## Admission path
 
 1. Unverified, declared-only, malformed, expired, or mismatched identities remain quarantined in the Honey Room.
-2. A trusted adapter must independently authenticate provider identity and resolve the participant's adapter evidence reference. The pure model only validates the resulting evidence record's shape; it does not verify signatures or authenticate a provider.
-3. A repository-read request must name one repository, exact repository-relative paths, and the read operation only. Wildcards, traversal paths, writes, deletes, moves, commits, shell, and execution are rejected.
-4. An explicit owner approval must bind the exact request, participant, repository, path list, read-only operation, owner identity, and expiry.
-5. A fully matching assessment may return a read-only guest candidate or trusted-collaborator candidate. It never creates a grant. A separate runtime enforcement layer must re-check identity, approval, expiry, revocation, repository, path, operation, and current policy on every action.
+2. Provider identity evidence and GitHub account/repository authorization are separate proofs. A trusted provider adapter authenticates the participant identity; a trusted GitHub adapter independently checks the GitHub subject, exact repository, contents:read permission, path scope, and expiry. No credential bytes or tokens are stored in the contract.
+3. The pure model validates evidence shape and binding only. It does not verify signatures, authenticate a provider, or prove that a GitHub credential is live. Both evidence records must be authenticated by trusted adapters before assessment.
+4. A repository-read request must name one repository, exact repository-relative paths, and the read operation only. Wildcards, traversal paths, writes, deletes, moves, commits, shell, and execution are rejected.
+5. An explicit owner approval must bind the exact request, participant, repository, path list, read-only operation, owner identity, and expiry. The approval record must also be authenticated by the trusted owner-approval adapter.
+6. A fully matching assessment may return a read-only guest candidate or trusted-collaborator candidate. It never creates a grant. A separate runtime enforcement layer must re-check identity, GitHub authorization, owner approval, expiry, revocation, repository, path, operation, and current policy on every action.
 
 ## Trusted collaborators
 
-ChatGPT/OpenAI and Claude may be classified as trusted-collaborator candidates only when the participant provider/role pair is consistent and independently verified by the trusted adapter. This classification is not a blanket write privilege. Same-task collaboration context is distinct from repository write permission; all writes remain subject to the existing File Guardrails, PROT confirmation, and owner approval controls.
+ChatGPT/OpenAI and Claude may be classified as trusted-collaborator candidates only when provider identity and GitHub authorization are independently verified and the participant provider/role pair is consistent. This classification is not a blanket write privilege. Same-task collaboration context is distinct from repository write permission; all writes remain subject to the existing File Guardrails, PROT confirmation, and owner approval controls.
 
 ## Non-negotiable boundaries
 
@@ -33,4 +34,4 @@ ChatGPT/OpenAI and Claude may be classified as trusted-collaborator candidates o
 
 ## Implementation status
 
-house/guest-admission-model.js is a pure, fail-closed assessment helper. Its output always has grant=null and granted_operations=[]. It does not authenticate identity, read files, dispatch work, or enforce access. The tests prove the policy contract, not a deployed Honey Room or production authorization boundary.
+house/guest-admission-model.js is a pure, fail-closed assessment helper. Its output always has grant=null and granted_operations=[]. It does not authenticate identity, read files, dispatch work, or enforce runtime access. The tests prove the policy contract, not a deployed Honey Room or production authorization boundary.
