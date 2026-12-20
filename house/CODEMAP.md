@@ -163,11 +163,11 @@
 | `android/app/src/main/java/app/nino/SettingsActivity.kt` | หน้าโฮม NINO (H2c): Activity หน้าตั้งค่า ให้ข้อมูลเครื่องผ่านสะพาน NinoSettings และปิดหน้าด้วย close() | 105 | SettingsActivity, onCreate, onActivityResult, onDestroy |
 | `android/app/src/main/java/app/nino/Snap.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 118 | Snap, take, drawFallback, save, prune, list, delete |
 | `android/app/src/main/java/app/nino/StoreActivity.kt` | หน้าโฮม NINO (H2d): Activity ร้านแอป แสดงแอปที่เปิดได้ เลือกไฟล์ .apk คัดลอกเข้าแคชแล้วให้ระบบติดตั้งพร้อมยืนยัน | 160 | StoreActivity, onCreate, onActivityResult, importAndInstall, status, onDestroy |
-| `android/app/src/main/java/app/nino/Vault.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 75 | Vault, key, set, get, has, delete |
+| `android/app/src/main/java/app/nino/Vault.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 80 | Vault, key, set, get, has, delete |
 | `android/app/src/main/java/com/avendrasolviera/adtraphone/NativeLlama.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 64 | NativeLlama, interface |
 
 ## ops ของสะพาน native (NativeBridge.kt) — 54 op
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 134 ไฟล์ · 31400 บรรทัด
+รวม 134 ไฟล์ · 31405 บรรทัด

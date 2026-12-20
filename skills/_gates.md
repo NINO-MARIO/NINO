@@ -12,3 +12,4 @@
 เล่นเกม | เกมในแอป → amongai ; Outlaw Immortals → outlaw
 ประสานเครื่องมือ | อ่านรีโป/Shell/RepoScout/Agent/สมองร่วม → reposcout-engine ; แก้โครงสร้างสกิล/ประตู → library-audit / pointer-audit
 จัดการ repo เอง | ตรวจสุขภาพบ้าน → home-inspect ; ใช้ GitHub → github-ops ; สำรวจ repo → reposcout-engine ; ซ่อมโค้ด → self-fix ; อัปเกรดระบบ → self-upgrade ; ลบ/เขียนทับ/ย้อน commit → careful-mode
+กำกับหลาย PR | ตรวจ branch/CI/dependency และ release evidence → github-commander
