@@ -69,27 +69,36 @@ candidate_create() {
 candidate_status() {
   need_git; verify_repo
   local path; path="$(candidate_path "$1")"
-  [[ -d "$path/.git" ]] || die "candidate worktree not found: $path"
+  [[ -e "$path/.git" ]] || die "candidate worktree not found: $path"
   printf 'candidate: %s\nbranch: %s\nHEAD: %s\n' "$path" "$(git -C "$path" branch --show-current)" "$(git -C "$path" rev-parse HEAD)"
   git -C "$path" status --short
 }
 candidate_check() {
   need_git; need_node; verify_repo
-  local path trusted_filter base head
+  local path trusted_root trusted_filter base head merge_base trusted_head expected_blob actual_blob
   path="$(candidate_path "$1")"
-  [[ -d "$path/.git" ]] || die "candidate worktree not found: $path"
-  trusted_filter="$WORKSPACE/tools/script-filter.js"
-  [[ -f "$trusted_filter" ]] || die "trusted Script Water Treatment is not installed on main; candidate remains QUARANTINED"
+  [[ -e "$path/.git" ]] || die "candidate worktree not found: $path"
   base="${2:-$(git -C "$path" config --get nino.candidateBaseSha 2>/dev/null || true)}"
   valid_sha "$base" || die "candidate base SHA is missing or invalid; candidate remains QUARANTINED"
   head="$(git -C "$path" rev-parse HEAD)"
-  local merge_base
   merge_base="$(git -C "$path" merge-base "$base" "$head")" || die "candidate/base history is unavailable"
   [[ "$merge_base" == "$base" ]] || die "candidate is not a fast-forward descendant of its recorded base; rebuild and recheck"
-  git -C "$WORKSPACE" cat-file -e "$base^{commit}" || die "base SHA unavailable in trusted workspace"
-  git -C "$WORKSPACE" cat-file -e "$head^{commit}" || die "candidate HEAD unavailable in trusted workspace"
-  note "running trusted-main filter against candidate data only; candidate scripts are not executed"
-  node "$trusted_filter" --root="$path" --trusted-workflow-root="$WORKSPACE" --base="$base"
+  git -C "$WORKSPACE" cat-file -e "$base^{commit}" || die "base SHA unavailable in workspace"
+  git -C "$WORKSPACE" cat-file -e "$head^{commit}" || die "candidate HEAD unavailable in workspace"
+  trusted_root="$CANDIDATES/.trusted-main-$base"
+  if [[ ! -e "$trusted_root/.git" ]]; then
+    git -C "$WORKSPACE" worktree add --detach "$trusted_root" "$base"
+  fi
+  trusted_head="$(git -C "$trusted_root" rev-parse HEAD)" || die "trusted base worktree unavailable"
+  [[ "$trusted_head" == "$base" ]] || die "trusted worktree does not match exact candidate base"
+  [[ -z "$(git -C "$trusted_root" status --porcelain)" ]] || die "trusted base worktree is modified; refusing to execute its filter"
+  trusted_filter="$trusted_root/tools/script-filter.js"
+  [[ -f "$trusted_filter" ]] || die "trusted Script Water Treatment is not installed at candidate base; candidate remains QUARANTINED"
+  expected_blob="$(git -C "$trusted_root" rev-parse "$base:tools/script-filter.js")" || die "trusted filter blob is not recorded at candidate base"
+  actual_blob="$(git -C "$trusted_root" hash-object "$trusted_filter")"
+  [[ "$actual_blob" == "$expected_blob" ]] || die "trusted filter differs from exact base commit; candidate remains QUARANTINED"
+  note "running exact-base trusted filter against candidate data only; candidate scripts are not executed"
+  node "$trusted_filter" --root="$path" --trusted-workflow-root="$trusted_root" --base="$base"
 }
 case "${1:-}" in
   init) init_workspace ;;
