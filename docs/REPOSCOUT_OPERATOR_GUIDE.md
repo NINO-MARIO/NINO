@@ -68,3 +68,17 @@
 
 ## 9. บันทึกผลหลังทำงาน
 ระบุไฟล์ที่ตรวจ, จุดที่เปลี่ยน, head SHA ที่ตรวจ, ผลประตูตรวจจริง, สิ่งที่ยังไม่ได้ทดสอบ และขั้นตอนถัดไป ลงใน notebook ของสกิล `reposcout-engine`
+
+
+## 10. System Map and Skill Intelligence — Phase 1
+
+The owner-approved NINO Autonomous Intelligence Fabric plan is tracked in `docs/REPOSCOUT_SHARED_TOOLING_PLAN.md` §12 and Draft PR #218. This is a design/coordination checkpoint, not a claim that a machine-readable System Map or task-aware skill selector is already running.
+
+Until the structured map is implemented and verified:
+- Treat `house/CODEMAP.md` as a generated code/file inventory, not a complete semantic dependency graph.
+- Use `skills/manifest.json` as the file inventory; use each `Skill.md` pointer and `skills/_gates.md` as explicit skill-routing evidence.
+- Use `skill-lib.js` for the existing skill load/read path and `js/lib-health.js` for existing library-integrity checks; do not create a second skill loader or health checker.
+- Treat `house/coordination-model.js` as metadata validation and `house/coordinator.js` as read-only advisory dependency/conflict analysis. Its `parallel_groups` are not dispatched workers, active leases, or proof of execution.
+- Record source path, exact ref/SHA, and the evidence behind each relationship. Mark uncertain or missing links as gaps rather than inferring them as facts.
+
+When the map query surface is implemented, look up files, skills, capabilities, tests, and dependencies through that shared source and retain the returned provenance. Do not auto-execute a suggested skill or elevate a tool's permission merely because it appears in the map.
