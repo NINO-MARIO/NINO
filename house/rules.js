@@ -34,6 +34,21 @@
     });
   }
 
+  // กฎที่ 1b: CI ล่าสุดของ main ที่ยังทำงานอยู่ต้องแสดงเป็นข้อมูล ไม่ใช่ผลผ่าน/ล้ม
+  function ciRunning(f) {
+    if (!f.gh || !f.gh.ok) return [];
+    var latest = {};
+    f.gh.mainRuns.forEach(function (r) {
+      if (r.event !== 'push') return;
+      if (!latest[r.name] || r.createdAt > latest[r.name].createdAt) latest[r.name] = r;
+    });
+    return Object.keys(latest).filter(function (n) {
+      return latest[n].status === 'queued' || latest[n].status === 'in_progress' || latest[n].status === 'waiting';
+    }).map(function (n) {
+      return alert('ci-running', 'info', 'CI บน main กำลังทำงาน: ' + n, latest[n].url || '');
+    });
+  }
+
   // กฎที่ 2: PR เปิดค้างนานเกินกำหนด
   function prStale(f, now) {
     if (!f.gh || !f.gh.ok) return [];
@@ -97,7 +112,7 @@
   function evaluate(facts) {
     var now = facts.now || new Date().toISOString();
     var out = [].concat(
-      ciRed(facts), prStale(facts, now), unpushed(facts), handoffStale(facts),
+      ciRed(facts), ciRunning(facts), prStale(facts, now), unpushed(facts), handoffStale(facts),
       inboxOpen(facts), contextHigh(facts), ghUnavailable(facts), connectorStale(facts, now));
     out.sort(function (a, b) { return RANK[a.sev] - RANK[b.sev] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
     return out;
