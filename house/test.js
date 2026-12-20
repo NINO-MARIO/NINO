@@ -276,6 +276,17 @@ const validEnvelope = over => Object.assign({
   evidence: ['https://github.com/NINO-MARIO/NINO/issues/204'],
   requires_ack: false,
 }, over || {});
+
+const validCursor = over => Object.assign({
+  schema_version: 1, consumer_id: 'claude-session-a', last_sequence: 0,
+  updated_at: '2026-12-20T01:00:00.000Z',
+}, over || {});
+const validCheckpoint = over => Object.assign({
+  schema_version: 1, session_id: 'claude-session-a', consumer_id: 'claude-session-a',
+  repository: 'NINO-MARIO/NINO', branch: 'main',
+  head_sha: 'a'.repeat(40), cursor_sequence: 0,
+  updated_at: '2026-12-20T01:00:00.000Z', summary: 'Resume from verified checkpoint.',
+}, over || {});
 check('conversation bus: ซองข้อความที่ถูกต้องผ่านการตรวจ', () => {
   assert.deepStrictEqual(bus.validateEnvelope(validEnvelope()), { ok: true, errors: [] });
 });
@@ -315,6 +326,32 @@ check('conversation bus: deduplicate ด้วย message_id และข้า�
   const out = bus.deduplicate([a, duplicate, invalid]);
   assert.strictEqual(out.length, 1);
   assert.strictEqual(out[0], a);
+});
+
+check('conversation bus: ตรวจ cursor และ checkpoint ที่ถูกต้อง', () => {
+  assert.strictEqual(bus.validateCursor(validCursor()).ok, true);
+  assert.strictEqual(bus.validateCheckpoint(validCheckpoint()).ok, true);
+});
+check('conversation bus: ปฏิเสธ cursor ย้อนลำดับและ checkpoint ที่ไม่มี full SHA', () => {
+  assert.strictEqual(bus.validateCursor(validCursor({ last_sequence: -1 })).ok, false);
+  assert.strictEqual(bus.validateCheckpoint(validCheckpoint({ head_sha: 'abc' })).ok, false);
+});
+check('conversation bus: cursor เดินหน้าได้แต่ห้ามย้อนกลับ', () => {
+  const advanced = bus.advanceCursor(validCursor(), 3, '2026-12-20T02:00:00Z');
+  assert.strictEqual(advanced.ok, true);
+  assert.strictEqual(advanced.value.last_sequence, 3);
+  assert.strictEqual(bus.advanceCursor(advanced.value, 2, '2026-12-20T02:01:00Z').ok, false);
+});
+check('conversation bus: แต่ละ consumer อ่านหลัง cursor ของตัวเองได้อิสระ', () => {
+  const events = [
+    validEnvelope({ message_id: 'msg-00000001', sequence: 1 }),
+    validEnvelope({ message_id: 'msg-00000002', sequence: 2 }),
+    validEnvelope({ message_id: 'msg-00000003', sequence: 3 }),
+  ];
+  const a = bus.readAfterCursor(events, validCursor({ consumer_id: 'claude-session-a', last_sequence: 1 }));
+  const b = bus.readAfterCursor(events, validCursor({ consumer_id: 'claude-session-b', last_sequence: 0 }));
+  assert.deepStrictEqual(a.events.map(x => x.sequence), [2, 3]);
+  assert.deepStrictEqual(b.events.map(x => x.sequence), [1, 2, 3]);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
