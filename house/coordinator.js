@@ -70,7 +70,7 @@ function summarize(input) {
   const observedMs = Date.parse(input.observed_at);
   const activeStates = new Set(['claimed', 'running', 'review']);
   const schedulableStates = new Set(['ready', 'claimed', 'running', 'review']);
-  function normalizeScope(scope) { return scope.replace(/\\/+$/, ''); }
+  function normalizeScope(scope) { return scope.replace(/\/+$/, ''); }
   function scopesOverlap(left, right) {
     const a = normalizeScope(left);
     const b = normalizeScope(right);
