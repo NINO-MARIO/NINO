@@ -316,6 +316,7 @@ jobs:
         env:
           NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
           NINO_KEY_PASS: ${{ secrets.NINO_SIGN_PASS }}
+          NINO_KEY_ALIAS: nino
         run: |
           set -o pipefail
           gradle -p android assembleRelease --stacktrace --console=plain \

@@ -38,4 +38,15 @@ chmod +x "$TMP/bin/keytool"
 : > "$TMP/env"
 env SIGNED=1 NINO_KEYSTORE="$TMP/keystore" SIGN_PASS=secret PATH="$TMP/bin:$PATH" GITHUB_ENV="$TMP/env" bash "$SCRIPT" >/dev/null
 grep -q "^NINO_EXPECTED_SIGNER_SHA256=$FP$" "$TMP/env"
+for workflow in "$ROOT/.github/workflows/android.yml" "$ROOT/android/ci/android.yml"; do
+  awk '
+    /- name: Build APK/ { in_build=1; next }
+    in_build && /- name:/ { in_build=0 }
+    in_build && /NINO_KEY_ALIAS: nino/ { found=1 }
+    END { exit !found }
+  ' "$workflow" || {
+    echo "Build APK must pass NINO_KEY_ALIAS=nino to Gradle: $workflow" >&2
+    exit 1
+  }
+done
 echo "Production signing gate tests passed."
