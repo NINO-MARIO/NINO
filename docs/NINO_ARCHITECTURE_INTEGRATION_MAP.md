@@ -114,3 +114,27 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 ---
 
 **หลักจำ:** รักษารากฐาน PR #205, พัฒนาต่อบน `main`, ไม่ใช้ PR เป็นทางผ่านหลัก, ตรวจหลักฐานอย่างอิสระ แล้ว commit เข้า `main` โดยตรงแบบ fast-forward เมื่อผ่านทุก gate
+
+## 10. Terminal Agent Admission Pipeline (candidate implementation)
+
+The intended shared control path is:
+
+1. **ChatGPT Repository Supervisor** — selects work, inspects repository context, reviews evidence, and decides whether the candidate is acceptable.
+2. **Terminal Agent workspace** — uses a local depth-100 checkout while preserving full GitHub remote history.
+3. **Candidate worktree** — isolates the candidate branch and records its exact base SHA. It is a separate working directory, not an OS security sandbox.
+4. **Script Water Treatment** — a read-only, fail-closed filter for PR #205 tree provenance, script admission records, capability-to-test evidence, duplicate scripts, and page-global declarations.
+5. **Adaptive Admission Gate** — classifies path risk and requires exact-base/head/diff evidence. Missing, stale, skipped, or mismatched evidence remains QUARANTINED.
+6. **Promotion** — remains a separate operation. It requires complete evidence and an expected-SHA, non-force fast-forward update; a moved main ref requires rebuilding and retesting.
+
+### Implementation status
+
+- The candidate branch contains the workspace helper, Water Treatment filter and baseline artifacts, capability map, admission records, and adaptive policy primitives.
+- The Water Treatment source, test, snapshot, capability map, and design document were copied byte-for-byte from PR #251's corresponding files.
+- PR #251's own exact-head CI was green, but its trusted-base Water Treatment job was skipped. Those results do not validate this integrated candidate.
+- The integrated candidate has no GitHub Actions run. Its new helper/policy tests have not yet been executed against this candidate.
+- The candidate-check command intentionally refuses to run unless the exact candidate base already contains a clean, trusted Water Treatment implementation. This creates a one-time bootstrap boundary; the candidate cannot certify its own introducing code.
+- The Android WebView agent and any hosted Terminal Agent are not yet proven to invoke this helper. No end-to-end runtime integration is claimed.
+- No automated parallel scheduler, evidence cache, diff-digest collector, or main-ref promotion adapter is complete.
+
+See `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`, `docs/SCRIPT_WATER_TREATMENT.md`, and `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` for the detailed contracts and limits.
+
