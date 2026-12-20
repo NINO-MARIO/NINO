@@ -39,6 +39,29 @@ function tokens(src,ext){
  return (src.match(re)||[]).filter(x=>!x.startsWith('//')&&!x.startsWith('/*')&&!x.startsWith('#'));
 }
 function compare(a,b,ext){const x=tokens(a,ext),y=tokens(b,ext),sx=new Set(x),sy=new Set(y);let n=0;for(const t of sx)if(sy.has(t))n++;return {exact:x.length===y.length&&x.every((t,i)=>t===y[i]),similarity:sx.size+sy.size-n?n/(sx.size+sy.size-n):0,na:x.length,nb:y.length};}
+function topLevelNames(src){
+ const re=/^(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)|^(?:var|let|const|class)\\s+([A-Za-z_$][\\w$]*)/gm;
+ const names=new Set();let m;while((m=re.exec(src)))names.add(m[1]||m[2]);return names;
+}
+function findGlobalCollisions(root,changed){
+ const pages=['index.html','chat.html'],loaded=new Map();
+ for(const page of pages){
+  const file=path.join(root,page);if(!fs.existsSync(file))continue;
+  const html=fs.readFileSync(file,'utf8'),re=/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
+  while((m=re.exec(html))){const p=m[1].replace(/^\\.\\//,'').split(/[?#]/)[0];if(!loaded.has(p))loaded.set(p,new Set());loaded.get(p).add(page);}
+ }
+ const errors=[];
+ for(const c of changed.filter(x=>x.status!=='D'&&/\\.js$/i.test(x.path)&&loaded.has(x.path))){
+  const file=path.join(root,c.path);if(!fs.existsSync(file))continue;
+  const own=topLevelNames(fs.readFileSync(file,'utf8'));
+  for(const other of loaded.keys()){
+   if(other===c.path||!loaded.get(other).size||!fs.existsSync(path.join(root,other)))continue;
+   const theirs=topLevelNames(fs.readFileSync(path.join(root,other),'utf8'));
+   for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
+  }
+ }
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
+}
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
@@ -85,9 +108,10 @@ function run(root,base,workflowRoot){
  const ad=JSON.parse(fs.readFileSync(path.join(root,ADMISSION),'utf8')),roles=JSON.parse(fs.readFileSync(path.join(root,'tools/file-roles.json'),'utf8'));
  const admission=validateAdmissions(root,changed,ad,roles,workflowRoot);if(!admission.ok)errors.push(...admission.errors);
  const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
- return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null};
+ const globals=findGlobalCollisions(root,changed);if(!globals.ok)errors.push(...globals.errors);
+ return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null,globalDeclarations:globals.value||null};
 }
-module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,roleFor,run};
+module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,run};
 if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),trustedArg=process.argv.find(x=>x.startsWith('--trusted-workflow-root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),trustedRoot=trustedArg?path.resolve(trustedArg.slice(24)):null,r=run(root,a?a.slice(7):null,trustedRoot);
  console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
