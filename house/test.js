@@ -408,7 +408,7 @@ check('delivery store: ปฏิเสธข้ามสถานะและล
   const skipped = Object.assign({}, postedRecord, {
     status: 'completed', updated_at: '2026-12-20T03:02:00Z', evidence: 'result:done',
   });
-  assert.throws(() => deliveryStore.appendTransition(ledgerPath, skipped), /invalid delivery transition/);
+  assert.throws(() => deliveryStore.appendTransition(ledgerPath, skipped), /delivery state transition/);
   fs.writeFileSync(ledgerPath + '.lock', 'busy');
   assert.throws(() => deliveryStore.appendTransition(ledgerPath, Object.assign({}, postedRecord, {
     message_id: 'msg-ledger-0002',
