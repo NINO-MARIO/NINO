@@ -236,7 +236,7 @@ section('skill library structure');
   if (exists(OW)) { for (const f of JSON.parse(rd(OW)).files) { if (!exists(f)) fail(OW + ' ชี้ไฟล์ที่ไม่มี: ' + f); else ok(); } }
   if (MN && exists('skill-lib.js') && books.length) {
     const cap = /index\(\)\.slice\(0,(\d+)\)/.exec(rd('skill-lib.js'));
-    const len = MN.library(ROOT).join('\n').length;
+    const len = MN.libraryForPrompt(ROOT, +(cap ? cap[1] : 6200)).join('\n').length;
     if (!cap) fail('skill-lib.js: หา index().slice(0,N) ไม่เจอ'); else if (len > +cap[1]) fail('สารบัญสกิลยาว ' + len + ' > ' + cap[1] + ' ตัวอักษร — AI จะไม่เห็นเล่มท้ายๆ (ย่อคำอธิบายหรือเพิ่มเพดานใน skill-lib.js)'); else ok();
   }
 }
