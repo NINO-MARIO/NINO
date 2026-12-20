@@ -401,5 +401,6 @@
   "house/ARCHITECTURE.md": "สถาปัตยกรรม House: control/coordination/execution/evidence planes, agent registry, task graph, leases, capability policy, context bridge และ roadmap",
   "house/CONVERSATION_BUS.md": "สัญญาโปรโตคอล Conversation Bus: schema, cursors, checkpoints, delivery lifecycle และขอบเขตการส่งเข้าบริบท",
   "house/conversation-bus.js": "ตัวตรวจ envelope, cursor, checkpoint และ delivery lifecycle ของ House (ฟังก์ชันล้วน ไม่ทำเครือข่าย)",
-  "house/delivery-store.js": "ledger JSONL ในเครื่องแบบ append-only, hash chain, lock และ fail-closed recovery สำหรับ delivery evidence"
+  "house/delivery-store.js": "ledger JSONL ในเครื่องแบบ append-only, hash chain, lock และ fail-closed recovery สำหรับ delivery evidence",
+  "house/coordination-model.js": "สัญญาข้อมูล coordination ของ House: ตรวจ agent registry, task graph, lease/fencing token และ state transition (ฟังก์ชันล้วน ไม่รันงาน)"
 }
