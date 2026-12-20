@@ -182,7 +182,7 @@
   {
    "path": "house/CODEMAP.md",
    "bytes": 45870,
-   "sha": "0681898fdc5cdf8b"
+   "sha": "215761876b04cdbf"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -216,8 +216,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 5106,
-   "sha": "2fd37a1271460fac"
+   "bytes": 5924,
+   "sha": "7e8a6ff47045a14d"
   },
   {
    "path": "house/test.js",
@@ -1311,8 +1311,8 @@
   },
   {
    "path": "skill-lib.js",
-   "bytes": 13843,
-   "sha": "84e0d42a0ff50d69"
+   "bytes": 15078,
+   "sha": "098aab6bdeaf62e0"
   },
   {
    "path": "style.css",

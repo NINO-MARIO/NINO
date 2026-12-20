@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:52:56.702Z",
+  "generatedAt": "2026-12-20T08:37:18.021Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,21 +10,26 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/main-house-state-after-182 ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/skill-index-auto-compact-2026-12-20 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/main-house-state-after-182",
-    "upstream": null,
-    "ahead": null,
+    "branch": "feat/skill-index-auto-compact-2026-12-20",
+    "upstream": "origin/main",
+    "ahead": 0,
     "head": {
-      "sha": "a2092db",
-      "fullSha": "a2092db512ae7e438537d386cf59d69a798d83cd",
-      "date": "2026-12-20T02:52:47+00:00",
-      "subject": "tools: แผนที่เลนและตัวตรวจการชน PR (#182)"
+      "sha": "03389f4",
+      "fullSha": "03389f41fb99e8155d94b73313eb7414d4b2da98",
+      "date": "2026-12-20T02:54:49+00:00",
+      "subject": "chore(house): regenerate state after squash merge of #182 (#208)"
     },
     "recent": [
+      {
+        "sha": "03389f4",
+        "date": "2026-12-20T02:54:49+00:00",
+        "subject": "chore(house): regenerate state after squash merge of #182 (#208)"
+      },
       {
         "sha": "a2092db",
         "date": "2026-12-20T02:52:47+00:00",
@@ -44,18 +49,13 @@
         "sha": "38178f8",
         "date": "2026-12-20T02:11:26+00:00",
         "subject": "Add offline character chat to Android Home (#188)"
-      },
-      {
-        "sha": "a2e7c23",
-        "date": "2026-12-20T01:47:32+00:00",
-        "subject": "docs: add RepoScout operator guide (#203)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 201,
-      "mergedPrs": 173
+      "pullRefs": 208,
+      "mergedPrs": 174
     }
   },
   "gh": {
@@ -66,11 +66,32 @@
     "takenAt": null,
     "openPulls": [
       {
+        "number": 214,
+        "title": "fix(house): enforce context package evidence consistency",
+        "createdAt": "2026-12-20T08:20:02Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/214",
+        "draft": true
+      },
+      {
+        "number": 213,
+        "title": "feat(house): add in-process perspective log and call-budget primitive",
+        "createdAt": "2026-12-20T08:08:01Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/213",
+        "draft": true
+      },
+      {
+        "number": 212,
+        "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
+        "createdAt": "2026-12-20T07:56:03Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/212",
+        "draft": true
+      },
+      {
         "number": 205,
-        "title": "house: define shared conversation bus for Claude lanes",
+        "title": "feat: consolidate NINO Multi-Brain, House collaboration, and Android safety",
         "createdAt": "2026-12-20T01:31:52Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/205",
-        "draft": true
+        "draft": false
       },
       {
         "number": 202,
@@ -126,26 +147,26 @@
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "a2092db",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572630012",
-        "createdAt": "2026-12-20T02:52:50Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "03389f4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572793305",
+        "createdAt": "2026-12-20T02:54:52Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": null,
-        "status": "queued",
-        "headSha": "a2092db",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572630049",
-        "createdAt": "2026-12-20T02:52:50Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "03389f4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572793343",
+        "createdAt": "2026-12-20T02:54:52Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "19eda7d",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373037",
         "createdAt": "2026-12-20T02:49:51Z"
@@ -157,9 +178,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 328123,
+    "tokens": 296377,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T02:52:55.069Z",
+    "at": "2026-12-20T08:37:17.848Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
