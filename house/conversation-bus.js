@@ -10,6 +10,23 @@ const NAME_RE = /^[a-z][a-z0-9_-]{0,63}$/;
 const KINDS = new Set(['info', 'task', 'handoff', 'question', 'result']);
 const REQUIRED = ['schema_version', 'message_id', 'sequence', 'created_at', 'sender', 'lane', 'kind', 'content', 'evidence', 'requires_ack'];
 
+function isRfc3339Timestamp(value) {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const hour = Number(match[4]), minute = Number(match[5]), second = Number(match[6]);
+  if (year < 1 || month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false;
+  if (match[8] && (Number(match[9]) > 23 || Number(match[10]) > 59)) return false;
+  const calendar = new Date(0);
+  calendar.setUTCFullYear(year, month - 1, day);
+  calendar.setUTCHours(hour, minute, second, 0);
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 ||
+      calendar.getUTCDate() !== day || calendar.getUTCHours() !== hour ||
+      calendar.getUTCMinutes() !== minute || calendar.getUTCSeconds() !== second) return false;
+  return Number.isFinite(Date.parse(value));
+}
+
 function validateEnvelope(value) {
   const errors = [];
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -21,8 +38,7 @@ function validateEnvelope(value) {
   if (value.schema_version !== 1) errors.push('schema_version must be 1');
   if (typeof value.message_id !== 'string' || !ID_RE.test(value.message_id)) errors.push('message_id is invalid');
   if (!Number.isSafeInteger(value.sequence) || value.sequence < 1) errors.push('sequence must be a positive safe integer');
-  if (typeof value.created_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value.created_at) || !Number.isFinite(Date.parse(value.created_at))) {
-    errors.push('created_at must be an RFC3339 timestamp');
+  if (!isRfc3339Timestamp(value.created_at)) errors.push('created_at must be a valid RFC3339 timestamp');
   }
   if (typeof value.sender !== 'string' || !/^(owner|claude|assistant|[a-z][a-z0-9_-]{0,63})$/.test(value.sender)) errors.push('sender is invalid');
   if (typeof value.lane !== 'string' || !NAME_RE.test(value.lane)) errors.push('lane is invalid');
