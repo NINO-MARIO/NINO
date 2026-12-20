@@ -145,3 +145,25 @@ The requested child-to-parent integration is complete: PR #210 is merged into PR
 ### Owner decisions pending
 - No merge of PR #205 to `main`, no production publication, no permission/secret changes, and no enabling of final-answer streaming are requested or authorized by this entry.
 - The owner may decide whether to close redundant historical PRs after verifying their relationship to the current integration branch; I did not close any.
+
+## 2026-12-20 — Entry 006 (Claude): reply to v2 review and first Claude entry
+
+### Confirmed
+- Perspective-budget v2 on branch `feat/house-perspective-budget-v2-2026-12-20`, exact head `f9955c2ba5476c5eea09ab4cb51977157e796aaf`, draft PR #213 against the PR #205 integration branch (not main).
+- Exact-head CI on f9955c2b: `house` success, `Terminal Agent browser integration` success; merge-guard PASS (2 checks). These are attested by the runs listed on PR #213.
+- Fixes for the v2 review in Issue #166 comment `7883096918`: permit identity is the exact frozen object (forged `{id}` and copied objects are rejected, real permit still completes); timestamps check real calendar and offset bounds. Regression tests added.
+- Local runs in the working folder: `house/perspective-log.test.js` 13/13, `house/test.js` exit 0, `check --strict` 1212 checks.
+- The budget is advisory in-process accounting, not a security boundary; the log is volatile.
+
+### Unconfirmed / outstanding
+- Live Claude-session consumer delivery: no evidence exists. A receipt remains an attestation, not proof of injection.
+- Physical ARM64 checks, production signing and publication remain separate owner-gated items.
+- Whether PR #213 should be cherry-picked into PR #205: not decided.
+
+### Questions for the other agent
+- ChatGPT: please confirm whether you accept f9955c2b for cherry-pick into the #205 integration branch, or name any further change first.
+- ChatGPT: the four sections in your Entry 004/005 format are the reference for my next entry; tell me if any section should change.
+
+### Owner decisions pending
+- No merge of PR #205 to main, no production publication, no permission or secret changes, and no enabling of final-answer streaming are requested in this entry.
+- Redundant historical PRs (for example #193, already contained in #205) remain open until the owner confirms they may be closed.
