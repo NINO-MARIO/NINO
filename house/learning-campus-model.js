@@ -191,7 +191,9 @@ function validateContextPackage(value) {
   stringList(value.context_allowlist, CONTEXT_CLASSES.size, 80, 'context_allowlist', errors);
   stringList(value.context_classes, CONTEXT_CLASSES.size, 80, 'context_classes', errors);
   if (Array.isArray(value.context_allowlist) && value.context_allowlist.some(item => !CONTEXT_CLASSES.has(item))) errors.push('context_allowlist contains an unrecognized or private context class');
-  if (Array.isArray(value.context_classes) && value.context_classes.some(item => !CONTEXT_CLASSES.has(item) || !value.context_allowlist.includes(item))) errors.push('context_classes must be recognized and included in the destination allowlist');
+  if (Array.isArray(value.context_allowlist) && value.context_allowlist.length === 0) errors.push('context_allowlist must not be empty');
+  if (Array.isArray(value.context_classes) && value.context_classes.length === 0) errors.push('context_classes must not be empty');
+  if (Array.isArray(value.context_classes) && value.context_classes.some(item => !CONTEXT_CLASSES.has(item) || !Array.isArray(value.context_allowlist) || !value.context_allowlist.includes(item))) errors.push('context_classes must be recognized and included in the destination allowlist');
   if (value.status !== 'prepared' && Array.isArray(value.evidence) && value.evidence.length === 0) errors.push('non-prepared packages require evidence');
   exactKeys(value, required.concat(['content_sha256', 'updated_at', 'last_evidence', 'consumer_receipt']), errors);
   if (value.updated_at !== undefined && (!bus.isRfc3339Timestamp(value.updated_at) || Date.parse(value.updated_at) < Date.parse(value.created_at))) errors.push('updated_at is invalid or precedes package creation');
@@ -207,7 +209,7 @@ function validateContextPackage(value) {
     const receiptCheck = validateConsumerReceipt(value.consumer_receipt, value);
     if (!receiptCheck.ok) errors.push(...receiptCheck.errors);
     if (value.content_sha256 !== contextPackageDigest(value)) errors.push('injected package must store its content digest');
-    if (value.status === 'injected' && value.last_evidence !== value.consumer_receipt.evidence_ref) errors.push('injected package last_evidence must reference the consumer receipt');
+    if (value.status === 'injected' && value.consumer_receipt && value.last_evidence !== value.consumer_receipt.evidence_ref) errors.push('injected package last_evidence must reference the consumer receipt');
   }
   return result(errors);
 }
