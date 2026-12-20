@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T08:41:26.019Z",
+  "generatedAt": "2026-12-20T08:47:58.068Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,42 +10,35 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/pr202-sync ยังไม่มีบนรีโมต",
+      "title": "สาขา fix/pr200-sync ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: NINO Android APK",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154203"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154132"
     }
   ],
   "git": {
-    "branch": "fix/pr202-sync",
+    "branch": "fix/pr200-sync",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "f13986d",
-      "fullSha": "f13986d591ee6a866029e1d91c07db33f9fa47ad",
-      "date": "2026-12-20T08:29:04+00:00",
-      "subject": "chore(ci): merge main into PR 202 branch and regenerate manifests"
+      "sha": "79f3a37",
+      "fullSha": "79f3a373100bd7af2c35edfb30c67ff8936df8dd",
+      "date": "2026-12-20T08:47:55+00:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into fix/pr200-sync"
     },
     "recent": [
       {
-        "sha": "f13986d",
-        "date": "2026-12-20T08:29:04+00:00",
-        "subject": "chore(ci): merge main into PR 202 branch and regenerate manifests"
+        "sha": "79f3a37",
+        "date": "2026-12-20T08:47:55+00:00",
+        "subject": "Merge remote-tracking branch 'origin/main' into fix/pr200-sync"
       },
       {
-        "sha": "f9d3b46",
-        "date": "2026-12-20T08:16:35+00:00",
-        "subject": "chore(house): regenerate manifest and state for PR 202 CI"
+        "sha": "5eba28f",
+        "date": "2026-12-20T08:44:27+00:00",
+        "subject": "house: improve CI and PR activity visibility (#202)"
+      },
+      {
+        "sha": "4783306",
+        "date": "2026-12-20T08:41:11+00:00",
+        "subject": "feat(skills): index shows every book automatically when it outgrows the cap (#215)"
       },
       {
         "sha": "03389f4",
@@ -56,18 +49,13 @@
         "sha": "a2092db",
         "date": "2026-12-20T02:52:47+00:00",
         "subject": "tools: แผนที่เลนและตัวตรวจการชน PR (#182)"
-      },
-      {
-        "sha": "19eda7d",
-        "date": "2026-12-20T02:49:48+00:00",
-        "subject": "fix(ci): add source label to 9arm base URL (#206)"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 209,
-      "mergedPrs": 174
+      "pullRefs": 210,
+      "mergedPrs": 176
     }
   },
   "gh": {
@@ -77,6 +65,14 @@
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 216,
+        "title": "docs: correct current Multi-Brain runtime reachability audit",
+        "createdAt": "2026-12-20T08:44:04Z",
+        "updatedAt": "2026-12-20T08:44:28Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/216",
+        "draft": true
+      },
       {
         "number": 214,
         "title": "fix(house): enforce context package evidence consistency",
@@ -108,14 +104,6 @@
         "updatedAt": "2026-12-20T07:47:04Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/205",
         "draft": false
-      },
-      {
-        "number": 202,
-        "title": "house: improve CI and PR activity visibility",
-        "createdAt": "2026-12-20T01:26:59Z",
-        "updatedAt": "2026-12-20T08:29:32Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/202",
-        "draft": true
       },
       {
         "number": 200,
@@ -170,20 +158,20 @@
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": null,
-        "status": "queued",
-        "headSha": "4783306",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154203",
-        "createdAt": "2026-12-20T08:41:14Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "5eba28f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603453784",
+        "createdAt": "2026-12-20T08:44:30Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "4783306",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603154132",
-        "createdAt": "2026-12-20T08:41:14Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "5eba28f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50603453818",
+        "createdAt": "2026-12-20T08:44:30Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
@@ -201,9 +189,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 306118,
+    "tokens": 309320,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T08:41:25.674Z",
+    "at": "2026-12-20T08:47:57.533Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
