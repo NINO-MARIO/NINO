@@ -58,7 +58,9 @@ function validateThread(value) {
   stringList(value.message_ids, MAX_LIST_ITEMS, 128, 'message_ids', errors);
   if (Array.isArray(value.message_ids)) value.message_ids.forEach((item, i) => id(item, 'message_ids[' + i + ']', errors));
   stringList(value.linked_task_ids, MAX_LIST_ITEMS, 128, 'linked_task_ids', errors);
+  if (Array.isArray(value.linked_task_ids)) value.linked_task_ids.forEach((item, i) => id(item, 'linked_task_ids[' + i + ']', errors));
   stringList(value.linked_lesson_ids, MAX_LIST_ITEMS, 128, 'linked_lesson_ids', errors);
+  if (Array.isArray(value.linked_lesson_ids)) value.linked_lesson_ids.forEach((item, i) => id(item, 'linked_lesson_ids[' + i + ']', errors));
   if (value.decision_record !== undefined) string(value.decision_record, 4000, 'decision_record', errors, true);
   exactKeys(value, required.concat(['decision_record']), errors);
   return result(errors);
@@ -180,10 +182,13 @@ function advancePackage(value, nextStatus, evidence, updatedAt) {
   if (typeof evidence !== 'string' || evidence.length < 1 || evidence.length > 2048) {
     return { ok: false, errors: ['transition evidence must be a bounded non-empty string'], value: null };
   }
-  if (!bus.isRfc3339Timestamp(updatedAt) || Date.parse(updatedAt) < Date.parse(value.updated_at || value.created_at)) {
-    return { ok: false, errors: ['updated_at is invalid or precedes package creation'], value: null };
+  if (value.evidence.includes(evidence) || value.evidence.length >= 8) {
+    return { ok: false, errors: ['transition evidence must be new and fit within the evidence limit'], value: null };
   }
-  return { ok: true, errors: [], value: Object.assign({}, value, { status: nextStatus, evidence: Array.from(new Set(value.evidence.concat([evidence]))).slice(0, 8), last_evidence: evidence, updated_at: updatedAt }) };
+  if (!bus.isRfc3339Timestamp(updatedAt) || Date.parse(updatedAt) < Date.parse(value.updated_at || value.created_at) || Date.parse(updatedAt) > Date.parse(value.expires_at)) {
+    return { ok: false, errors: ['updated_at is invalid, non-monotonic, or after package expiry'], value: null };
+  }
+  return { ok: true, errors: [], value: Object.assign({}, value, { status: nextStatus, evidence: value.evidence.concat([evidence]), last_evidence: evidence, updated_at: updatedAt }) };
 }
 
 module.exports = {
