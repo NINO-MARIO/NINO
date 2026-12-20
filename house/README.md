@@ -9,7 +9,6 @@
 - `inbox.md` คิวงานจากผู้ใช้ให้ Claude
 - `CONVERSATION_BUS.md` โปรโตคอลออกแบบสำหรับกระทู้ร่วม, checkpoint และการเชื่อม Claude Code Hooks (ยังไม่ใช่ consumer ที่ติดตั้งจริง)
 - `conversation-bus.js` ตัวตรวจสอบซองข้อความแบบ pure function และ deduplication; ยังไม่เชื่อมต่อเครือข่ายหรือ Session
-- `CONVERSATION_BUS.md` โปรโตคอลกระทู้สื่อสารร่วม, consumer cursors, delivery states และแผนเชื่อมเข้า Claude session (ยังไม่อ้างว่า inject ได้จริง)
 - `CAPABILITIES.md` ตัวเชื่อมที่ Claude ใช้ได้จริง (BrowserStack, GitHub, Render) และขีดจำกัด
 - `DEVICE-CHECK.md` ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack ตั้งแต่อัปโหลดจนรายงาน
 - `state.json` ภาพรวมที่แท็บ "บ้าน" ในคอนโซลอ่าน เขียนด้วยคำสั่งเท่านั้น
