@@ -961,4 +961,5 @@ check('agent resources: planner is deterministic, advisory and never writes assi
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
+require('./perspective-log.test.js');
 console.log('PASS ' + passed + ' checks');

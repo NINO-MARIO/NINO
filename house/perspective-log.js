@@ -1,0 +1,67 @@
+'use strict';
+// บันทึกหลักฐานรายผู้ร่วม และงบการเรียกของสภา (advisory ในโปรเซสเดียว ไม่ใช่ขอบเขตความปลอดภัย)
+// ไม่มี timer ไม่มี keep-alive ไม่มีการเรียกเครือข่าย ไม่บันทึกถาวร (อยู่ในหน่วยความจำเท่านั้น)
+
+const EVIDENCE_KINDS = new Set(['observed', 'heard', 'said', 'decided', 'result']);
+const MAX_ENTRY_CHARS = 500;
+const AGENT_RE = /^[a-z][a-z0-9_-]{0,63}$/;
+const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+// หมายเหตุ: ค่า agentId เป็นเพียงป้ายกำกับ ผู้ที่ถือ object นี้เขียนและอ่านได้
+// ขอบเขตความเชื่อถือคือผู้ที่สร้างและถือ instance ต่อผู้ร่วมแต่ละคน (เช่นตัวรัน council)
+function createLog(agentId) {
+  if (typeof agentId !== 'string' || !AGENT_RE.test(agentId)) throw new Error('agentId ไม่ถูกต้อง');
+  const entries = [];
+  return {
+    agentId,
+    append(kind, text, at) {
+      if (!EVIDENCE_KINDS.has(kind)) return { ok: false, error: 'kind ไม่รู้จัก' };
+      if (typeof text !== 'string' || text.trim() === '' || text.length > MAX_ENTRY_CHARS) {
+        return { ok: false, error: 'text ว่างหรือยาวเกินกำหนด' };
+      }
+      if (at !== undefined && (typeof at !== 'string' || !TIMESTAMP_RE.test(at))) {
+        return { ok: false, error: 'at ต้องเป็น RFC3339 หรือไม่ระบุ' };
+      }
+      entries.push(at === undefined ? { kind, text } : { kind, text, at });
+      return { ok: true };
+    },
+    view() { return entries.map(e => ({ ...e })); },
+  };
+}
+
+// งบการเรียก: admit() จองสิทธิ์ก่อนเรียกผู้ให้บริการ (นับทันที รวมถึงการเรียกที่ยังไม่เสร็จ)
+// complete(permit, ok) ใช้ permit ได้ครั้งเดียว ความสำเร็จรีเซ็ตตัวนับการล้มติดกัน
+// ล้มติดกันถึงค่าที่กำหนด (fails >= maxFails) จะหยุดทันที
+function createBudget({ maxCalls, maxFails }) {
+  if (!Number.isInteger(maxCalls) || maxCalls < 1) throw new Error('maxCalls ต้องเป็นจำนวนเต็มบวก');
+  if (!Number.isInteger(maxFails) || maxFails < 1) throw new Error('maxFails ต้องเป็นจำนวนเต็มบวก');
+  let admitted = 0, completed = 0, fails = 0, stopped = null;
+  const open = new Set();
+  let nextId = 1;
+  function stopIfNeeded() {
+    if (stopped) return;
+    if (fails >= maxFails) stopped = 'ล้มติดกันถึงกำหนด';
+  }
+  return {
+    admit() {
+      if (stopped) return { ok: false, reason: stopped };
+      if (admitted >= maxCalls) { stopped = 'ครบงบการเรียก'; return { ok: false, reason: stopped }; }
+      admitted += 1;
+      const permit = { id: nextId++ };
+      open.add(permit.id);
+      return { ok: true, permit };
+    },
+    complete(permit, ok) {
+      if (!permit || !open.has(permit.id)) return { ok: false, error: 'permit ไม่ถูกต้องหรือใช้ไปแล้ว' };
+      if (typeof ok !== 'boolean') return { ok: false, error: 'ok ต้องเป็น boolean' };
+      open.delete(permit.id);
+      completed += 1;
+      fails = ok ? 0 : fails + 1;
+      stopIfNeeded();
+      return { ok: true, admitted, completed, fails, stopped };
+    },
+    state() { return { admitted, completed, inFlight: open.size, fails, stopped }; },
+  };
+}
+
+module.exports = { createLog, createBudget, EVIDENCE_KINDS };

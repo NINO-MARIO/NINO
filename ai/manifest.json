@@ -16,13 +16,13 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 182532,
-   "sha": "de83893bd7e94b97"
+   "bytes": 183271,
+   "sha": "24fcb7c637db07f9"
   },
   {
    "path": "NOW.md",
-   "bytes": 48605,
-   "sha": "b628d273f253597d"
+   "bytes": 48619,
+   "sha": "929c376ba0ba959b"
   },
   {
    "path": "README.md",
@@ -36,8 +36,8 @@
   },
   {
    "path": "Skill.md",
-   "bytes": 10938,
-   "sha": "9b64daab73323ebc"
+   "bytes": 12908,
+   "sha": "6f61573dd1f024a6"
   },
   {
    "path": "app.js",
@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 48364,
-   "sha": "c7da254fd1796aa5"
+   "bytes": 48486,
+   "sha": "0cda7e2a085260a3"
   },
   {
    "path": "code-brain.js",
@@ -70,9 +70,24 @@
    "sha": "35c5c1c637261d6c"
   },
   {
+   "path": "docs/ANDROID_ARM64_CANCELLATION_TEST.md",
+   "bytes": 3819,
+   "sha": "3888408353146129"
+  },
+  {
+   "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
+   "bytes": 22341,
+   "sha": "6037f4614a0159e6"
+  },
+  {
+   "path": "docs/MULTI_BRAIN_AUDIT.md",
+   "bytes": 104695,
+   "sha": "4704daad473b4922"
+  },
+  {
    "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
-   "bytes": 17426,
-   "sha": "e4e35f315ce157fd"
+   "bytes": 28677,
+   "sha": "0398c61b0f8aa4ab"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -175,14 +190,34 @@
    "sha": "826c75f6f7046535"
   },
   {
+   "path": "house/ARCHITECTURE.md",
+   "bytes": 15853,
+   "sha": "ae17e7a360a3c7c7"
+  },
+  {
+   "path": "house/CAPABILITIES-LOCKED.md",
+   "bytes": 22533,
+   "sha": "d26027751e83fd76"
+  },
+  {
    "path": "house/CAPABILITIES.md",
-   "bytes": 10201,
-   "sha": "a0a8dc9d0c9ee2b9"
+   "bytes": 23201,
+   "sha": "f7786fab6c006b46"
+  },
+  {
+   "path": "house/CHATGPT_CONTINUITY_LOG.md",
+   "bytes": 12951,
+   "sha": "25fb69aca90bf7f3"
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45870,
-   "sha": "0681898fdc5cdf8b"
+   "bytes": 46406,
+   "sha": "0245ffcb6e071ec6"
+  },
+  {
+   "path": "house/CONVERSATION_BUS.md",
+   "bytes": 19726,
+   "sha": "6934fe94a81985b0"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -190,14 +225,24 @@
    "sha": "dca468f131e35cd4"
   },
   {
+   "path": "house/LEARNING-CAMPUS.md",
+   "bytes": 15450,
+   "sha": "87b07025ffed36d9"
+  },
+  {
    "path": "house/README.md",
-   "bytes": 4955,
-   "sha": "9a718c00a8ebbb49"
+   "bytes": 8804,
+   "sha": "a6b00b67ae1eb95b"
+  },
+  {
+   "path": "house/agent-resource-model.js",
+   "bytes": 14791,
+   "sha": "8d5767109f73c1df"
   },
   {
    "path": "house/build.js",
-   "bytes": 14641,
-   "sha": "cd46446b8af1fdab"
+   "bytes": 14700,
+   "sha": "3dd407b5b35b94eb"
   },
   {
    "path": "house/connector.json",
@@ -205,24 +250,64 @@
    "sha": "ca4427ed87c5581b"
   },
   {
+   "path": "house/conversation-bus.js",
+   "bytes": 11441,
+   "sha": "0d244e41e7fe0b7a"
+  },
+  {
+   "path": "house/coordination-model.js",
+   "bytes": 7870,
+   "sha": "e51a22415aa6a7ff"
+  },
+  {
+   "path": "house/coordinator.js",
+   "bytes": 7629,
+   "sha": "e02af9ce4c138f9b"
+  },
+  {
+   "path": "house/delivery-store.js",
+   "bytes": 5497,
+   "sha": "96ede7a65152bb2b"
+  },
+  {
    "path": "house/inbox.md",
    "bytes": 1159,
    "sha": "240bc1917be97261"
   },
   {
+   "path": "house/learning-campus-model.js",
+   "bytes": 18908,
+   "sha": "5aa1207d042bcf10"
+  },
+  {
+   "path": "house/mini-agent-protocol.js",
+   "bytes": 16028,
+   "sha": "6b261d08db2daefb"
+  },
+  {
+   "path": "house/perspective-log.js",
+   "bytes": 4178,
+   "sha": "4b8d1f15eb9eb053"
+  },
+  {
+   "path": "house/perspective-log.test.js",
+   "bytes": 4564,
+   "sha": "718840159ad800a9"
+  },
+  {
    "path": "house/rules.js",
-   "bytes": 7460,
-   "sha": "a2f7f9e2d2660cab"
+   "bytes": 8324,
+   "sha": "7d1cc9831083cb89"
   },
   {
    "path": "house/state.json",
-   "bytes": 5106,
-   "sha": "2fd37a1271460fac"
+   "bytes": 5800,
+   "sha": "7231b1f28922da96"
   },
   {
    "path": "house/test.js",
-   "bytes": 16505,
-   "sha": "0cc6fb1065a93174"
+   "bytes": 61635,
+   "sha": "5c65d6477ea232d1"
   },
   {
    "path": "index.html",
@@ -346,8 +431,8 @@
   },
   {
    "path": "js/console-ui.js",
-   "bytes": 73342,
-   "sha": "ed492276225062ca"
+   "bytes": 74721,
+   "sha": "b1906694a1eda809"
   },
   {
    "path": "js/context-manager.js",
@@ -551,8 +636,8 @@
   },
   {
    "path": "js/native-bridge.js",
-   "bytes": 4148,
-   "sha": "c2300534af7d4048"
+   "bytes": 4723,
+   "sha": "6364480c4d889189"
   },
   {
    "path": "js/native-catalog.js",
@@ -800,6 +885,11 @@
    "sha": "ea1a119aabb86596"
   },
   {
+   "path": "mim/engine/02-brain-registry.js",
+   "bytes": 10678,
+   "sha": "6fac63cec7f6db9e"
+  },
+  {
    "path": "mim/engine/05-seed.js",
    "bytes": 5473,
    "sha": "9e5518c64ff35e69"
@@ -846,8 +936,8 @@
   },
   {
    "path": "mim/engine/35-lexicon.js",
-   "bytes": 10254,
-   "sha": "47833a629a066300"
+   "bytes": 11057,
+   "sha": "876f3f89c09a3e10"
   },
   {
    "path": "mim/engine/36-graph.js",
@@ -856,8 +946,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 71709,
-   "sha": "53976bfc35c0457d"
+   "bytes": 72208,
+   "sha": "cac932b8650244fd"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -901,8 +991,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 40992,
-   "sha": "73c0952a2117a6c2"
+   "bytes": 42108,
+   "sha": "fc1c7c678553003c"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -921,8 +1011,8 @@
   },
   {
    "path": "mim/engine/55-spell.js",
-   "bytes": 6706,
-   "sha": "c70c2588ff286180"
+   "bytes": 7470,
+   "sha": "f032c5da4b7eba5e"
   },
   {
    "path": "mim/engine/56-nextword.js",
@@ -941,8 +1031,8 @@
   },
   {
    "path": "mim/engine/58-suggest.js",
-   "bytes": 4538,
-   "sha": "e567b5e9540b764c"
+   "bytes": 4901,
+   "sha": "af6e46a88cf1ffa7"
   },
   {
    "path": "mim/engine/59-brain-stats.js",
@@ -951,13 +1041,18 @@
   },
   {
    "path": "mim/engine/60-brain-policy.js",
-   "bytes": 8559,
-   "sha": "c5670b2a788cb208"
+   "bytes": 10248,
+   "sha": "c673e52c6d547195"
   },
   {
    "path": "mim/engine/61-spiking.js",
-   "bytes": 9174,
-   "sha": "e9b66103c641318e"
+   "bytes": 10134,
+   "sha": "98da29cf79b45d34"
+  },
+  {
+   "path": "mim/engine/63-adapters.js",
+   "bytes": 2460,
+   "sha": "da8d4538f5c79315"
   },
   {
    "path": "mim/mim.css",
@@ -966,8 +1061,8 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 54961,
-   "sha": "c248579bd682757b"
+   "bytes": 55582,
+   "sha": "44a06a1c6b20a2a8"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1001,13 +1096,23 @@
   },
   {
    "path": "mim/tests/brain-policy-test.js",
-   "bytes": 5661,
-   "sha": "8a732f592a065b7f"
+   "bytes": 7289,
+   "sha": "526d73717802e704"
   },
   {
    "path": "mim/tests/brain-refs-test.js",
    "bytes": 15142,
    "sha": "51a900df802b8554"
+  },
+  {
+   "path": "mim/tests/brain-registry-adapters-test.js",
+   "bytes": 4899,
+   "sha": "943c6d0a11e6604e"
+  },
+  {
+   "path": "mim/tests/brain-registry-test.js",
+   "bytes": 10300,
+   "sha": "f1df569d7a504c6e"
   },
   {
    "path": "mim/tests/breadth-test.js",
@@ -1061,13 +1166,13 @@
   },
   {
    "path": "mim/tests/feedback-test.js",
-   "bytes": 6085,
-   "sha": "bbfbe264479dad6b"
+   "bytes": 10170,
+   "sha": "6b6b3d7c37894672"
   },
   {
    "path": "mim/tests/feedback-ui-test.js",
-   "bytes": 5330,
-   "sha": "617f426fb549784c"
+   "bytes": 9337,
+   "sha": "909bd7931c509752"
   },
   {
    "path": "mim/tests/fixtures/charlm-expected.json",
@@ -1125,6 +1230,16 @@
    "sha": "8bf074b1b8ff18c7"
   },
   {
+   "path": "mim/tests/lexicon-segmentation-test.js",
+   "bytes": 5489,
+   "sha": "c69eae65270c1068"
+  },
+  {
+   "path": "mim/tests/loader-order-test.js",
+   "bytes": 3333,
+   "sha": "313039db61e4c836"
+  },
+  {
    "path": "mim/tests/memory-tools-test.js",
    "bytes": 8689,
    "sha": "e2e9b4081dd82721"
@@ -1156,8 +1271,8 @@
   },
   {
    "path": "mim/tests/nextword-test.js",
-   "bytes": 2949,
-   "sha": "3b3b3c2062fd2882"
+   "bytes": 3853,
+   "sha": "c9aff4b7564a0465"
   },
   {
    "path": "mim/tests/ngramlm-infer-test.js",
@@ -1196,18 +1311,18 @@
   },
   {
    "path": "mim/tests/spell-test.js",
-   "bytes": 6027,
-   "sha": "6cc80842241398bf"
+   "bytes": 8835,
+   "sha": "77c9d515e43cf445"
   },
   {
    "path": "mim/tests/spiking-test.js",
-   "bytes": 6685,
-   "sha": "811dd5b204089d16"
+   "bytes": 7933,
+   "sha": "6a98fc34ac56c27b"
   },
   {
    "path": "mim/tests/suggest-engine-test.js",
-   "bytes": 3084,
-   "sha": "d2a6bbbb7a7e1ab4"
+   "bytes": 3472,
+   "sha": "12d274ea09b0da8c"
   },
   {
    "path": "mim/tests/to-top-test.js",

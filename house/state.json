@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:52:56.702Z",
+  "generatedAt": "2026-12-20T07:59:06.613Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,52 +10,52 @@
     {
       "id": "unpushed",
       "sev": "med",
-      "title": "สาขา fix/main-house-state-after-182 ยังไม่มีบนรีโมต",
+      "title": "สาขา feat/house-perspective-budget-v2-2026-12-20 ยังไม่มีบนรีโมต",
       "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "fix/main-house-state-after-182",
+    "branch": "feat/house-perspective-budget-v2-2026-12-20",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "a2092db",
-      "fullSha": "a2092db512ae7e438537d386cf59d69a798d83cd",
-      "date": "2026-12-20T02:52:47+00:00",
-      "subject": "tools: แผนที่เลนและตัวตรวจการชน PR (#182)"
+      "sha": "a7803a4",
+      "fullSha": "a7803a4d1f890012ef8b53ec3b2833cced9d318e",
+      "date": "2026-12-20T14:46:36+07:00",
+      "subject": "docs(house): reconcile ChatGPT continuity checkpoint"
     },
     "recent": [
       {
-        "sha": "a2092db",
-        "date": "2026-12-20T02:52:47+00:00",
-        "subject": "tools: แผนที่เลนและตัวตรวจการชน PR (#182)"
+        "sha": "a7803a4",
+        "date": "2026-12-20T14:46:36+07:00",
+        "subject": "docs(house): reconcile ChatGPT continuity checkpoint"
       },
       {
-        "sha": "19eda7d",
-        "date": "2026-12-20T02:49:48+00:00",
-        "subject": "fix(ci): add source label to 9arm base URL (#206)"
+        "sha": "ff1ef85",
+        "date": "2026-12-20T14:24:19+07:00",
+        "subject": "feat(house): require consumer receipts for context injection"
       },
       {
-        "sha": "a1a574f",
-        "date": "2026-12-20T02:13:44+00:00",
-        "subject": "chore(house): regenerate state after squash merges (#207)"
+        "sha": "fe6b88c",
+        "date": "2026-12-20T12:45:19+07:00",
+        "subject": "fix(github): restore regex helper boundary and generated indexes"
       },
       {
-        "sha": "38178f8",
-        "date": "2026-12-20T02:11:26+00:00",
-        "subject": "Add offline character chat to Android Home (#188)"
+        "sha": "723113d",
+        "date": "2026-12-20T12:42:53+07:00",
+        "subject": "test(github): cover backreference and repeated quantifier rejection"
       },
       {
-        "sha": "a2e7c23",
-        "date": "2026-12-20T01:47:32+00:00",
-        "subject": "docs: add RepoScout operator guide (#203)"
+        "sha": "310836a",
+        "date": "2026-12-20T12:42:25+07:00",
+        "subject": "build(manifest): refresh AI index after gh_grep guard"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 201,
-      "mergedPrs": 173
+      "pullRefs": 206,
+      "mergedPrs": 175
     }
   },
   "gh": {
@@ -66,16 +66,26 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 205,
-        "title": "house: define shared conversation bus for Claude lanes",
-        "createdAt": "2026-12-20T01:31:52Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/205",
+        "number": 212,
+        "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
+        "createdAt": "2026-12-20T07:56:03Z",
+        "updatedAt": "2026-12-20T07:56:39Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/212",
         "draft": true
+      },
+      {
+        "number": 205,
+        "title": "feat: consolidate NINO Multi-Brain, House collaboration, and Android safety",
+        "createdAt": "2026-12-20T01:31:52Z",
+        "updatedAt": "2026-12-20T07:47:04Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/205",
+        "draft": false
       },
       {
         "number": 202,
         "title": "house: improve CI and PR activity visibility",
         "createdAt": "2026-12-20T01:26:59Z",
+        "updatedAt": "2026-12-20T01:32:16Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/202",
         "draft": true
       },
@@ -83,6 +93,7 @@
         "number": 200,
         "title": "Add GitHub Commander skill for evidence-based PR coordination",
         "createdAt": "2026-12-20T01:12:47Z",
+        "updatedAt": "2026-12-20T01:19:04Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/200",
         "draft": true
       },
@@ -90,6 +101,7 @@
         "number": 196,
         "title": "fix(ci): build a genuinely installable NINO debug APK",
         "createdAt": "2026-12-19T19:26:52Z",
+        "updatedAt": "2026-12-20T02:14:18Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/196",
         "draft": true
       },
@@ -97,6 +109,7 @@
         "number": 193,
         "title": "feat: integrate NINO Multi-Brain and native request safety",
         "createdAt": "2026-12-19T18:23:39Z",
+        "updatedAt": "2026-12-20T04:35:21Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/193",
         "draft": true
       },
@@ -104,6 +117,7 @@
         "number": 189,
         "title": "feat: add turn-scoped MiM Brain Policy feedback and adapter-first registry",
         "createdAt": "2026-12-19T13:20:22Z",
+        "updatedAt": "2026-12-20T02:14:24Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/189",
         "draft": false
       },
@@ -111,6 +125,7 @@
         "number": 178,
         "title": "Make Native Vault writes durable and verify stored credentials",
         "createdAt": "2026-12-19T07:47:50Z",
+        "updatedAt": "2026-12-20T01:20:28Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/178",
         "draft": false
       },
@@ -118,6 +133,7 @@
         "number": 177,
         "title": "security: bound GitHub grep regex complexity (rebased)",
         "createdAt": "2026-12-19T07:35:19Z",
+        "updatedAt": "2026-12-20T02:11:20Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/177",
         "draft": true
       }
@@ -126,26 +142,26 @@
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
-        "headSha": "a2092db",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572630012",
-        "createdAt": "2026-12-20T02:52:50Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "03389f4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572793305",
+        "createdAt": "2026-12-20T02:54:52Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": null,
-        "status": "queued",
-        "headSha": "a2092db",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572630049",
-        "createdAt": "2026-12-20T02:52:50Z"
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "03389f4",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572793343",
+        "createdAt": "2026-12-20T02:54:52Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": null,
-        "status": "in_progress",
+        "conclusion": "success",
+        "status": "completed",
         "headSha": "19eda7d",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373037",
         "createdAt": "2026-12-20T02:49:51Z"
@@ -157,9 +173,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 328123,
+    "tokens": 353857,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T02:52:55.069Z",
+    "at": "2026-12-20T07:59:04.767Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
