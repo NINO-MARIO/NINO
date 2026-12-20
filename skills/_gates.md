@@ -1,14 +1,14 @@
-# ประตูตัดสินใจ — เมื่อหลายเล่มดูคล้ายกัน เลือกตามเงื่อนไขที่สังเกตได้ (เงื่อนไขแรกที่ตรงชนะ)
-หาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด หรือแก้แล้วอาการเดิมยังอยู่ → debug-mantra ; แก้จบและพิสูจน์ผ่านแล้วต้องบันทึก → post-mortem
-แก้ไฟล์ | จะแก้หลายจุดในไฟล์เดียวให้เร็ว → fast-edit ; ระบบหยุดหรือขึ้น วนซ้ำ → anti-loop ; แก้ไฟล์ครั้งแรกในรอบและยังไม่รู้ว่าใครอ้างถึง → fact-first
-แก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench ; ปุ่มหรือไฟล์บังกัน/ปุ่มเลือกไฟล์ไม่ทำงานบนมือถือ → ui-fix-mobile
-แก้ตัวระบบ | ต้องมีผลในเครื่องนี้ทันทีโดยไม่ผ่านรีโป → self-upgrade ; แก้ผ่านรีโป วิธีคิดและตรวจก่อน commit → self-fix ; รูปแบบคำสั่ง gh_* → github-ops ; ต้องรู้สุขภาพไฟล์ของบ้านก่อนแก้ → home-inspect ; จะลบ/เขียนทับ/ย้อน commit → careful-mode
-งานยาว | แบ่งงานใหญ่เป็นเฟสและวัดเป็น % → plan-and-budget ; ก่อนทุกก้าวเมื่อเริ่มวนหรือบริบทตึง → qwenchance ; จะเพิ่ม/ย้ายบล็อกในพรอมต์ระบบหรือสลับโมเดลกลางงาน → prompt-cache ; จบเฟสหรืออยู่รอยต่อของงานแล้วบริบทตึง → compact-at-boundary
-หยุดวน | ระบบหยุดแล้วเพราะวนซ้ำ → anti-loop ; ลองเรื่องเดิมครบ 2 ครั้งแล้วยังไม่หาย (ก่อนระบบหยุด) → qwenchance
-ดูแลหอสมุด | เล่มโครงสร้างผิดหรือไม่มีสมุดจด → library-audit ; จบงานแล้วได้บทเรียน → notebook-keeping ; สกิลถูกเรียกพลาดหรือเพิ่งเขียนใหม่ → pointer-audit ; ยังไม่มีเล่มที่ตรงงาน → skill-writer
-เล่าเรื่องงาน | ต้องบันทึกวิศวกรรมให้ทีม → post-mortem ; ต้องรายงานให้ผู้บริหารหรือ PM → management-talk
-วิเคราะห์ก่อนสร้าง | อ่านโครงโค้ดที่มี → code-analysis ; จะเขียนฟังก์ชัน/ไฟล์ใหม่ → reuse-first ; เลือกทางที่ต่างกันมากหรือถามว่าทำไม → decision-record
-ตรวจก่อนปล่อย | ไล่เส้นทางโค้ดแบบคนนอกก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; จะบอกว่าเสร็จ → verify-loop
-เล่นเกม | อยากเล่นเกมในแอป → amongai ; เล่น Outlaw Immortals → outlaw
-ประสานเครื่องมือ | อ่านรีโป/เรียก Shell, RepoScout, Agent หรือสมองร่วมกัน → reposcout-engine ; แก้โครงสร้างสกิล/ประตูตัดสินใจ → library-audit / pointer-audit
-จัดการ repo เอง | ตรวจสุขภาพบ้าน → home-inspect ; ใช้ GitHub → github-ops ; สำรวจโครงสร้าง/ประวัติ → reposcout-engine ; ซ่อมโค้ดผ่าน repo → self-fix ; ปรับปรุงความสามารถ → self-upgrade ; ลบ/เขียนทับ/ย้อน commit → careful-mode
+# ประตูตัดสินใจ — เลือกตามเงื่อนไขแรกที่ตรง
+หาบั๊ก | error/อาการซ้ำใน NINO → debug-loop ; ทำซ้ำไม่ได้/ไม่ชัด/แก้แล้วยังอยู่ → debug-mantra ; พิสูจน์แล้วต้องบันทึก → post-mortem
+แก้ไฟล์ | หลายจุดในไฟล์เดียว → fast-edit ; ระบบหยุด/วนซ้ำ → anti-loop ; แก้ครั้งแรกยังไม่รู้ผู้ใช้อ้างถึงไหน → fact-first
+แก้หน้าเว็บ | สร้าง/แก้ HTML → html-workbench ; ปุ่มทับกัน/เลือกไฟล์ไม่ทำงานบนมือถือ → ui-fix-mobile
+แก้ระบบ | ผลทันทีในเครื่อง ไม่ผ่านรีโป → self-upgrade ; แก้ผ่านรีโป → self-fix ; คำสั่ง gh_* → github-ops ; ตรวจสุขภาพบ้าน → home-inspect ; ลบ/เขียนทับ/ย้อน commit → careful-mode
+งานยาว | แบ่งเฟส/วัด % → plan-and-budget ; เริ่มวน/บริบทตึง → qwenchance ; เปลี่ยนพรอมต์/สลับโมเดล → prompt-cache ; จบเฟสเมื่อบริบทตึง → compact-at-boundary
+หยุดวน | ระบบหยุดเพราะวน → anti-loop ; ลองเดิม 2 ครั้งไม่หาย → qwenchance
+ดูแลหอสมุด | โครงสร้างผิด/ไม่มีสมุดจด → library-audit ; ได้บทเรียน → notebook-keeping ; เรียกสกิลผิด/เพิ่งเขียน → pointer-audit ; ไม่มีเล่มตรง → skill-writer
+รายงานงาน | บันทึกวิศวกรรมให้ทีม → post-mortem ; รายงานผู้บริหาร/PM → management-talk
+วิเคราะห์ก่อนสร้าง | อ่านโครงสร้างเดิม → code-analysis ; สร้างไฟล์/ฟังก์ชันใหม่ → reuse-first ; ทางเลือกต่างกันมาก/ถามเหตุผล → decision-record
+ตรวจก่อนปล่อย | ไล่เส้นทางก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; ยืนยันว่าเสร็จ → verify-loop
+เล่นเกม | เกมในแอป → amongai ; Outlaw Immortals → outlaw
+ประสานเครื่องมือ | อ่านรีโป/Shell/RepoScout/Agent/สมองร่วม → reposcout-engine ; แก้โครงสร้างสกิล/ประตู → library-audit / pointer-audit
+จัดการ repo เอง | ตรวจสุขภาพบ้าน → home-inspect ; ใช้ GitHub → github-ops ; สำรวจ repo → reposcout-engine ; ซ่อมโค้ด → self-fix ; อัปเกรดระบบ → self-upgrade ; ลบ/เขียนทับ/ย้อน commit → careful-mode
