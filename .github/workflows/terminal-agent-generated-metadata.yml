@@ -1,0 +1,89 @@
+name: Commit Trusted Generated Metadata
+
+on:
+  workflow_run:
+    workflows:
+      - Terminal Agent Candidate Admission
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  commit-generated-metadata:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'candidate/terminal-agent-admission-pipeline-v1' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout the exact tested candidate commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 100
+
+      - name: Commit only trusted generated metadata to the candidate branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          REMOTE_HEAD="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk 'NR==1 {print $1}')"
+          test "$REMOTE_HEAD" = "$SOURCE_HEAD_SHA" || {
+            echo "::error::Candidate branch moved after its evidence run; refusing generated-file commit."
+            exit 1
+          }
+
+          mkdir -p "$RUNNER_TEMP/nino-generated"
+          gh run download "$SOURCE_RUN_ID" \
+            --name "nino-generated-metadata-$SOURCE_HEAD_SHA" \
+            --dir "$RUNNER_TEMP/nino-generated"
+
+          if find "$RUNNER_TEMP/nino-generated" -type l -print -quit | grep -q .; then
+            echo "::error::Generated artifact contains a symlink; refusing."
+            exit 1
+          fi
+
+          generated=()
+          for f in NOW.md home.json skills/manifest.json ai/manifest.json games/outlaw/offline-files.json games/168ro/offline-files.json games/zombie-warehouse/offline-files.json; do
+            if [ -f "$RUNNER_TEMP/nino-generated/$f" ]; then
+              [ ! -L "$f" ] || { echo "::error::Repository target is a symlink: $f"; exit 1; }
+              mkdir -p "$(dirname "$f")"
+              cp "$RUNNER_TEMP/nino-generated/$f" "$f"
+              generated+=("$f")
+            fi
+          done
+
+          if [ "${#generated[@]}" -eq 0 ]; then
+            echo "No non-state generated metadata changed; state-only refresh is intentionally not committed."
+            exit 0
+          fi
+
+          git add -- "${generated[@]}"
+          if [ -f "$RUNNER_TEMP/nino-generated/house/state.json" ]; then
+            [ ! -L house ] && [ ! -L house/state.json ] || {
+              echo "::error::house/state.json target is a symlink; refusing."
+              exit 1
+            }
+            cp "$RUNNER_TEMP/nino-generated/house/state.json" house/state.json
+            git add -- house/state.json
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Generated metadata already matches the candidate; no commit needed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh generated metadata for Terminal Agent candidate"
+          git push origin "HEAD:refs/heads/$SOURCE_BRANCH"
