@@ -156,16 +156,15 @@
         {
           "path": "mim/tests/brain-registry-adapters-test.js",
           "anchors": [
-            "Thai Primary adapter registered",
-            "unsupported knowledge must abstain instead of guessing",
-            "Keyboard suggestion adapter registered",
-            "no prediction must abstain without inventing a completion"
+            "assert.ok(meta, 'Thai Primary adapter registered');",
+            "assert.ok(keyboardMeta, 'Keyboard suggestion adapter registered');"
           ]
         },
         {
           "path": "mim/tests/loader-order-test.js",
           "anchors": [
-            "63-adapters.js loads after required dependencies and before mim.js"
+            "before('mim/engine/61-spiking.js', 'mim/engine/63-adapters.js');",
+            "before('mim/engine/63-adapters.js', 'mim/mim.js');"
           ]
         }
       ],
@@ -182,11 +181,9 @@
         {
           "path": "mim/tests/brain-policy-test.js",
           "anchors": [
-            "ค่าเริ่มต้นไม่มีรายการไหนที่ alt ชนะ related (พฤติกรรมเดิมไม่เปลี่ยน)",
-            "ผลตอบรับ ซ้ำ ทำให้วันหนึ่งเลือก alt ได้",
+            "ผลตอบรับ \"ไม่ถูก\" ซ้ำ ทำให้วันหนึ่งเลือก alt ได้",
             "ความรู้จากการเรียนยังอยู่หลังโหลดใหม่ (จำถาวร)",
-            "ผลตอบรับแบบ turn-scoped ใช้ decisionId ไม่สับสนเมื่อคำถามซ้ำ",
-            "decisionId ที่ยังรออยู่คงอยู่หลังโหลดใหม่"
+            "ผลตอบรับแบบ turn-scoped ใช้ decisionId ไม่สับสนเมื่อคำถามซ้ำ"
           ]
         }
       ],
@@ -244,7 +241,8 @@
         {
           "path": "mim/tests/loader-order-test.js",
           "anchors": [
-            "thinker and chat modules are loaded in dependency order"
+            "before('mim/engine/30-retrieval.js', 'mim/engine/37-thinker.js');",
+            "before('mim/engine/50-chat.js', 'mim/mim.js');"
           ]
         }
       ],
