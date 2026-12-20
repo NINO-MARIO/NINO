@@ -603,6 +603,43 @@ check('read-only coordinator: detects overlapping active file scopes but ignores
   assert.deepStrictEqual(snapshot.value.conflicts[0].task_ids, ['task-a', 'task-b']);
   assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-a').reasons.includes('file-scope-conflict'), true);
 });
+check('read-only coordinator: groups ready tasks into non-overlapping parallel batches', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [
+      validAgent({ agent_id: 'agent-a', updated_at: '2026-12-20T04:01:00Z' }),
+      validAgent({ agent_id: 'agent-b', updated_at: '2026-12-20T04:01:00Z' }),
+      validAgent({ agent_id: 'agent-c', updated_at: '2026-12-20T04:01:00Z' }),
+    ],
+    tasks: [
+      validTask({ task_id: 'task-a', state: 'ready', owner_id: 'agent-a', path_scope: ['house/'] }),
+      validTask({ task_id: 'task-b', state: 'ready', owner_id: 'agent-b', path_scope: ['house/coordinator.js'] }),
+      validTask({ task_id: 'task-c', state: 'ready', owner_id: 'agent-c', path_scope: ['docs/'] }),
+    ],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.conflict_count, 1);
+  assert.strictEqual(snapshot.value.conflicts[0].conflict_type, 'planned');
+  assert.strictEqual(snapshot.value.readiness.every(item => item.eligible), true);
+  assert.strictEqual(snapshot.value.parallel_groups.length, 2);
+  assert.deepStrictEqual(snapshot.value.parallel_groups[0], ['task-a', 'task-c']);
+  assert.deepStrictEqual(snapshot.value.parallel_groups[1], ['task-b']);
+});
+check('read-only coordinator: ready work overlapping active work is not eligible', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
+    agents: [validAgent({ agent_id: 'agent-ready', updated_at: '2026-12-20T04:01:00Z' })],
+    tasks: [
+      validTask({ task_id: 'task-active', state: 'running', path_scope: ['house/'] }),
+      validTask({ task_id: 'task-ready', state: 'ready', owner_id: 'agent-ready', path_scope: ['house/coordinator.js'] }),
+    ],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.conflict_count, 1);
+  assert.strictEqual(snapshot.value.conflicts[0].conflict_type, 'active');
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-ready').eligible, false);
+  assert.strictEqual(snapshot.value.parallel_groups.length, 0);
+});
 check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot fields', () => {
   const duplicate = coordinator.summarize({
     schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
