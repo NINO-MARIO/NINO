@@ -66,7 +66,7 @@ if (require.main === module) {
     const pr = judgePullRequest({
       state: stateArg ? stateArg.slice('--state='.length) : null,
       draft: draftArg ? (draftArg.slice('--draft='.length) === 'true' ? true : draftArg.slice('--draft='.length) === 'false' ? false : null) : null,
-      changed_files: changedArg && /^\\d+$/.test(changedArg.slice('--changed-files='.length))
+      changed_files: changedArg && /^\d+$/.test(changedArg.slice('--changed-files='.length))
         ? Number(changedArg.slice('--changed-files='.length)) : null,
     });
     if (checks.ok && base.ok && pr.ok) {
