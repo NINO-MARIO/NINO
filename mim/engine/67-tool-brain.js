@@ -1,0 +1,137 @@
+/* NINO | 67-tool-brain
+ * Proposal-only Tool Brain: classifies existing tool intents; never dispatches tools.
+ * Execution remains exclusively with the existing orchestrator/host permission layers.
+ */
+(function (root) {
+  'use strict';
+  const NINO = root.NINO;
+  if (!NINO || !NINO.BrainRegistry || NINO.BrainRegistry.get('tool.brain')) return;
+
+  const CATALOG = Object.freeze({
+    // Local, read-only inspection.
+    gh_tree: meta('T0', 'local-read', false, false, false, 'อ่านโครงสร้างรีโป'),
+    gh_outline: meta('T0', 'local-read', false, false, false, 'อ่านโครงสร้างไฟล์'),
+    gh_read: meta('T0', 'local-read', false, false, false, 'อ่านไฟล์'),
+    gh_grep: meta('T0', 'local-read', false, false, false, 'ค้นหาข้อความในไฟล์'),
+    gh_diff: meta('T0', 'local-read', false, false, false, 'ตรวจ diff'),
+    gh_status: meta('T0', 'local-read', false, false, false, 'อ่านสถานะรีโป'),
+    gh_history: meta('T0', 'local-read', false, false, false, 'อ่านประวัติรีโป'),
+    knowledge_read: meta('T0', 'local-read', false, false, false, 'อ่านคลังความรู้'),
+    knowledge_search: meta('T0', 'local-read', false, false, false, 'ค้นคลังความรู้'),
+    self_diagnose: meta('T0', 'local-read', false, false, false, 'ตรวจสุขภาพระบบแบบอ่านอย่างเดียว'),
+    self_test: meta('T0', 'local-read', false, false, false, 'ตรวจสถานะระบบแบบอ่านอย่างเดียว'),
+
+    // Interaction without direct state mutation.
+    ask_user: meta('T1', 'user-interaction', false, false, false, 'หยุดรอคำตอบจากผู้ใช้'),
+
+    // Mutating or network-connected operations always need a separate trusted gate.
+    update_memory: meta('T2', 'local-write', true, true, false, 'เขียนความจำของเซสชัน'),
+    knowledge_write: meta('T2', 'local-write', true, true, false, 'เขียนคลังความรู้'),
+    gh_edit: meta('T2', 'repository-write', true, true, false, 'แก้ไขไฟล์ในรีโป'),
+    gh_create: meta('T2', 'repository-write', true, true, false, 'สร้างไฟล์ในรีโป'),
+    gh_move: meta('T2', 'repository-write', true, true, false, 'ย้ายไฟล์ในรีโป'),
+    gh_commit: meta('T2', 'repository-write', true, true, false, 'สร้าง commit'),
+    gh_push: meta('T2', 'repository-write', true, true, false, 'ส่งการเปลี่ยนแปลงขึ้นรีโมต'),
+    gh_pr: meta('T2', 'repository-write', true, true, false, 'สร้าง Pull Request'),
+    gh_pull: meta('T2', 'repository-write', true, true, false, 'ดึงการเปลี่ยนแปลงจากรีโมต'),
+    web_fetch: meta('T2', 'network-read', true, false, true, 'อ่านข้อมูลจากเครือข่าย'),
+    web_search: meta('T2', 'network-read', true, false, true, 'ค้นหาข้อมูลบนเครือข่าย'),
+    tool_recover: meta('T2', 'local-write', true, true, false, 'เรียกกระบวนการกู้คืนเครื่องมือ'),
+
+    // High-impact/destructive operations.
+    gh_delete: meta('T3', 'destructive-write', true, true, false, 'ลบไฟล์ในรีโป'),
+    gh_discard: meta('T3', 'destructive-write', true, true, false, 'ทิ้งการเปลี่ยนแปลง'),
+    gh_restore: meta('T3', 'destructive-write', true, true, false, 'คืนไฟล์จากประวัติ'),
+    run_js: meta('T3', 'arbitrary-code', true, true, false, 'รันโค้ดที่ส่งเข้ามาใน sandbox'),
+    self_upgrade: meta('T3', 'system-upgrade', true, true, false, 'การอัปเกรดระบบถูกปิดกั้นใน Tool Brain', true)
+  });
+
+  function meta(riskTier, category, approvalRequired, mutatesState, networkAccess, summary, blocked) {
+    return Object.freeze({
+      riskTier, category, approvalRequired, mutatesState, networkAccess,
+      summary, blocked: blocked === true
+    });
+  }
+
+  function run(request) {
+    const input = request && request.input;
+    if (!input || typeof input.toolName !== 'string' ||
+        !input.toolName.trim() || input.toolName.length > 80 ||
+        (input.args !== undefined &&
+          (!input.args || typeof input.args !== 'object' || Array.isArray(input.args)))) {
+      return { status: 'abstain', value: null, confidence: 1, evidence: [
+        { sourceId: 'mim/engine/67-tool-brain.js', type: 'input-validation' }
+      ], errorCode: 'TOOL_INTENT_INVALID' };
+    }
+
+    const toolName = input.toolName.trim();
+    const policy = CATALOG[toolName];
+    if (!policy) {
+      return {
+        status: 'ok',
+        value: {
+          toolName,
+          decision: 'unsupported',
+          riskTier: 'T3',
+          category: 'unknown',
+          approvalRequired: true,
+          networkAccess: null,
+          mutatesState: null,
+          executionMode: 'proposal-only',
+          executionAuthority: false,
+          trustedGateRequired: true,
+          reason: 'ไม่มี tool descriptor ที่ตรวจสอบได้ใน catalog'
+        },
+        confidence: 1,
+        evidence: [{ sourceId: 'mim/engine/67-tool-brain.js', type: 'closed-catalog' }]
+      };
+    }
+
+    const decision = policy.blocked
+      ? 'deny'
+      : policy.approvalRequired
+        ? 'require_owner_approval'
+        : 'propose_read_only';
+
+    return {
+      status: 'ok',
+      value: {
+        toolName,
+        decision,
+        riskTier: policy.riskTier,
+        category: policy.category,
+        approvalRequired: policy.approvalRequired,
+        networkAccess: policy.networkAccess,
+        mutatesState: policy.mutatesState,
+        executionMode: 'proposal-only',
+        executionAuthority: false,
+        trustedGateRequired: true,
+        reason: policy.summary
+      },
+      confidence: 1,
+      evidence: [
+        { sourceId: 'mim/engine/67-tool-brain.js', type: 'static-risk-catalog' },
+        { sourceId: 'js/orchestrator-tools.js', type: 'existing-dispatch-surface' },
+        { sourceId: 'js/orchestrator-core.js', type: 'existing-tool-contract' }
+      ]
+    };
+  }
+
+  NINO.BrainRegistry.register({
+    id: 'tool.brain',
+    version: '1.0.0',
+    kind: 'validator',
+    capabilities: ['tool.plan'],
+    privacy: 'local-only',
+    availability: function () { return true; },
+    run: run
+  });
+
+  // Metadata only; the implementation and dispatch functions remain private.
+  NINO.ToolBrain = Object.freeze({
+    version: '1.0.0',
+    capability: 'tool.plan',
+    mode: 'proposal-only',
+    executionAuthority: false
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
