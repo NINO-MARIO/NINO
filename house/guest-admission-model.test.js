@@ -20,12 +20,19 @@ const request = over => Object.assign({
   requested_operations: ['read'], created_at: '2026-12-21T11:00:00.000Z',
   expires_at: '2026-12-21T13:00:00.000Z',
 }, over || {});
-const evidence = over => Object.assign({
+const identityEvidence = over => Object.assign({
   schema_version: 1, evidence_ref: 'evidence:claude:001',
-  verifier_id: 'github-adapter-001', provider: 'claude',
-  subject_id: 'agent-claude-001', repository: 'NINO-MARIO/NINO',
-  path_scope: ['house/ARCHITECTURE.md'], verification_status: 'verified',
-  verified_at: '2026-12-21T10:55:00.000Z',
+  verifier_id: 'provider-adapter-001', provider: 'claude',
+  participant_id: 'agent-claude-001', subject_id: 'provider-subject-001',
+  verification_status: 'verified', verified_at: '2026-12-21T10:55:00.000Z',
+  expires_at: '2026-12-21T14:00:00.000Z',
+}, over || {});
+const githubAuthorization = over => Object.assign({
+  schema_version: 1, authorization_ref: 'github-auth:claude:001',
+  verifier_id: 'github-adapter-001', participant_id: 'agent-claude-001',
+  github_subject_id: '283707652', repository: 'NINO-MARIO/NINO',
+  permissions: ['contents:read'], path_scope: ['house/ARCHITECTURE.md'],
+  verification_status: 'verified', verified_at: '2026-12-21T10:58:00.000Z',
   expires_at: '2026-12-21T14:00:00.000Z',
 }, over || {});
 const approval = over => Object.assign({
@@ -37,7 +44,9 @@ const approval = over => Object.assign({
   expires_at: '2026-12-21T13:30:00.000Z',
 }, over || {});
 const assess = over => admission.assessAdmission(Object.assign({
-  participant: participant(), request: request(), identity_evidence: evidence(),
+  participant: participant(), request: request(),
+  identity_evidence: identityEvidence(),
+  github_authorization: githubAuthorization(),
   owner_approval: approval(), expected_owner_id: 'owner-main', now: NOW,
 }, over || {}));
 
@@ -48,16 +57,17 @@ function check(name, fn) {
   console.log('ok   honey-room: ' + name);
 }
 
-check('validates request, evidence and owner approval schemas', () => {
+check('validates request, provider identity, GitHub authorization and owner approval separately', () => {
   assert.strictEqual(admission.validateAdmissionRequest(request()).ok, true);
-  assert.strictEqual(admission.validateIdentityEvidence(evidence()).ok, true);
+  assert.strictEqual(admission.validateIdentityEvidence(identityEvidence()).ok, true);
+  assert.strictEqual(admission.validateGitHubAuthorization(githubAuthorization()).ok, true);
   assert.strictEqual(admission.validateOwnerApproval(approval()).ok, true);
 });
 
 check('keeps every unverified participant in the isolated Honey Room', () => {
   const result = assess({
     participant: participant({ identity_state: 'declared', adapter_evidence_ref: undefined }),
-    identity_evidence: null, owner_approval: null,
+    identity_evidence: null, github_authorization: null, owner_approval: null,
   });
   assert.strictEqual(result.decision, 'quarantined');
   assert.deepStrictEqual(result.granted_operations, []);
@@ -72,9 +82,17 @@ check('Honey Room requests never receive repository capabilities', () => {
   assert.strictEqual(result.grant, null);
 });
 
-check('requires a matching adapter evidence reference and provider identity', () => {
-  assert.strictEqual(assess({ identity_evidence: evidence({ evidence_ref: 'other-ref' }) }).decision, 'denied');
-  assert.strictEqual(assess({ identity_evidence: evidence({ provider: 'openai' }) }).decision, 'denied');
+check('requires separate, matching provider identity evidence', () => {
+  assert.strictEqual(assess({ identity_evidence: identityEvidence({ evidence_ref: 'other-ref' }) }).decision, 'denied');
+  assert.strictEqual(assess({ identity_evidence: identityEvidence({ provider: 'openai' }) }).decision, 'denied');
+  assert.strictEqual(assess({ identity_evidence: identityEvidence({ participant_id: 'agent-other-001' }) }).decision, 'denied');
+});
+
+check('requires independently verified GitHub authorization before owner approval', () => {
+  assert.strictEqual(assess({ github_authorization: null, owner_approval: null }).decision, 'awaiting_github_authorization');
+  assert.strictEqual(assess({ github_authorization: githubAuthorization({ repository: 'other/repo' }) }).decision, 'denied');
+  assert.strictEqual(assess({ github_authorization: githubAuthorization({ permissions: ['contents:write'] }) }).decision, 'denied');
+  assert.strictEqual(assess({ github_authorization: githubAuthorization({ path_scope: ['README.md'] }) }).decision, 'denied');
 });
 
 check('requires explicit owner approval before read-only admission', () => {
@@ -84,7 +102,7 @@ check('requires explicit owner approval before read-only admission', () => {
   assert.strictEqual(result.grant, null);
 });
 
-check('permits only a trusted-collaborator candidate after all evidence matches', () => {
+check('permits only a trusted-collaborator candidate after both proofs and approval match', () => {
   const result = assess();
   assert.strictEqual(result.ok, true);
   assert.strictEqual(result.decision, 'trusted_collaborator_candidate');
@@ -102,9 +120,10 @@ check('classifies a verified non-core provider as a read-only guest candidate', 
     adapter_evidence_ref: 'evidence:other:001',
   });
   const req = request({ participant_id: 'agent-other-001' });
-  const ev = evidence({ evidence_ref: 'evidence:other:001', provider: 'other', subject_id: 'agent-other-001' });
+  const identity = identityEvidence({ evidence_ref: 'evidence:other:001', provider: 'other', participant_id: 'agent-other-001' });
+  const github = githubAuthorization({ participant_id: 'agent-other-001' });
   const app = approval({ participant_id: 'agent-other-001' });
-  assert.strictEqual(assess({ participant: guest, request: req, identity_evidence: ev, owner_approval: app }).decision, 'read_only_guest_candidate');
+  assert.strictEqual(assess({ participant: guest, request: req, identity_evidence: identity, github_authorization: github, owner_approval: app }).decision, 'read_only_guest_candidate');
 });
 
 check('rejects write, execute and wildcard path requests', () => {
@@ -114,15 +133,12 @@ check('rejects write, execute and wildcard path requests', () => {
   assert.strictEqual(admission.validateAdmissionRequest(request({ requested_paths: ['../secrets'] })).ok, false);
 });
 
-check('rejects repository, path, owner and request mismatches', () => {
-  assert.strictEqual(assess({ identity_evidence: evidence({ repository: 'other/repo' }) }).decision, 'denied');
-  assert.strictEqual(assess({ identity_evidence: evidence({ path_scope: ['README.md'] }) }).decision, 'denied');
+check('rejects owner, request and expiry mismatches', () => {
   assert.strictEqual(assess({ owner_approval: approval({ owner_id: 'someone-else' }) }).decision, 'denied');
   assert.strictEqual(assess({ owner_approval: approval({ request_id: 'request-other-001' }) }).decision, 'denied');
-});
-
-check('fails closed on expired evidence, approval or request', () => {
-  assert.strictEqual(assess({ identity_evidence: evidence({ expires_at: '2026-12-21T11:59:00.000Z' }) }).decision, 'denied');
+  assert.strictEqual(assess({ participant: participant({ owner_id: 'other-owner' }) }).decision, 'denied');
+  assert.strictEqual(assess({ identity_evidence: identityEvidence({ expires_at: '2026-12-21T11:59:00.000Z' }) }).decision, 'denied');
+  assert.strictEqual(assess({ github_authorization: githubAuthorization({ expires_at: '2026-12-21T11:59:00.000Z' }) }).decision, 'denied');
   assert.strictEqual(assess({ owner_approval: approval({ expires_at: '2026-12-21T11:59:00.000Z' }) }).decision, 'denied');
   assert.strictEqual(assess({ request: request({ expires_at: '2026-12-21T11:59:00.000Z' }) }).decision, 'denied');
 });
