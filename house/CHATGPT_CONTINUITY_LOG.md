@@ -55,3 +55,18 @@ The ContextPackage consumer receipt is a structured attestation bound to package
 - Keep entries append-only. Corrections are new entries with a date and a pointer to the corrected statement.
 - Store project context only. Never store credentials, tokens, private MiM memories, personal secrets, or raw private conversation transcripts.
 - Do not duplicate the architecture, operator manual, task list, or generated current-state report. Link to them when needed.
+
+
+## 2026-12-20 — Entry 002: Merge continuity memory into the parent PR
+
+### Observed result
+- The owner explicitly asked me to finish this work and combine it with its parent PR. I interpreted the requested parent as PR #209, not PR #205 or `main`.
+- Before merging, I re-fetched PRs #205, #209, and #210. PR #210 was based on PR #209's exact head `580910e0695bdf121dee5e6cae06f7c530448ccf`; its head was `cdf3149b517acb43c51bb8a4424e63b3841c845c`; its diff contained only `house/CHATGPT_CONTINUITY_LOG.md` and `tools/file-roles.json`.
+- Exact-head GitHub Actions run [50595693456](https://github.com/NINO-MARIO/NINO/actions/runs/50595693456) completed successfully for PR #210 at `cdf3149b517acb43c51bb8a4424e63b3841c845c`. Both jobs passed: House tests (including the strict House rules and offline brain/MiM tests) and Terminal Agent browser integration (including static gate and browser/safety tests).
+- I marked PR #210 ready for review and squash-merged it using the expected head SHA. GitHub confirmed merge commit `24dc49526469eb2a566474bfdca8be9ebec2a2db`.
+- PR #209 now points to head `24dc49526469eb2a566474bfdca8be9ebec2a2db`. Its changed-file list includes the continuity log, `house/learning-campus-model.js`, `house/test.js`, and `tools/file-roles.json`; the log and file-role entry are present on the parent branch.
+- PR #209 remains open and draft, based on PR #205's branch. PR #205 remains open and draft against `main`. Neither PR #209 nor PR #205 was merged.
+- A new exact-head run for the updated PR #209, [50595919227](https://github.com/NINO-MARIO/NINO/actions/runs/50595919227), was still in progress at the time of this entry. Its House tests had passed through the keyboard specialist tests, while MiM integration tests were running; Terminal Agent browser integration was installing Playwright. Do not call this run green until it completes.
+
+### Boundary and next step
+The requested child-to-parent integration is complete: PR #210 is merged into PR #209. Do not merge PR #209 into PR #205 or merge PR #205 into `main` without a separate explicit instruction and the normal review / exact-head checks. Re-fetch PR #209 and run 50595919227 before claiming the updated parent branch is validated. Automatic ChatGPT memory injection is still not implemented; this file is durable storage that future sessions must explicitly read.
