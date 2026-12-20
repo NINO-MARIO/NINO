@@ -128,7 +128,7 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 - RepoScout/shared tooling: audit และ refactor registry/consumer integration
 - GitHub read security: regex guard, limits, redaction และ regression tests
 - Native Vault reliability: durability, integrity และ serialized operations แยก PR
-- Multi-Brain/native bridge PR #193: แยกจากงาน RepoScout และยังต้องมีการตรวจ ARM64 บนอุปกรณ์จริงก่อนเปิด production streaming
+- Multi-Brain/native bridge foundation อยู่บน main แล้วผ่าน PR #205; ก่อนเปิด production streaming ยังต้องมีการตรวจ ARM64 บนอุปกรณ์จริงตามเกณฑ์เฉพาะ
 
 รวมงานเฉพาะเมื่อ dependency และ CI แสดงชัดว่าปลอดภัย หลีกเลี่ยง PR ใหญ่ที่ทำให้ review หรือ rollback ยาก
 
@@ -151,13 +151,62 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 
 อ่าน `docs/REPOSCOUT_AUDIT_2026-12-20.md` ก่อนเริ่ม Phase B. ข้อสรุปหลักคือมี `window.ninoGH` facade และ `T` registry อยู่แล้ว จึงให้ reuse ของเดิมและสร้าง capability contract/tests เท่านั้น ห้ามสร้าง tool engine ชุดที่สอง. ยังไม่พบ Code Explorer consumer ที่ชัดเจน ต้องค้น entry point เพิ่มก่อนเชื่อม.
 
-## 11. งานถัดไป
+## 11. งานถัดไป — หลัง System Map Phase 1
 
-1. ต่อยอด Phase A audit ที่มีอยู่แล้วให้ครบ และบันทึกผลเพิ่มพร้อม file/line references
-2. อัปเดต tool-to-consumer matrix ใน `docs/REPOSCOUT_AUDIT_2026-12-20.md` (ไม่สร้างตารางใหม่)
-3. เลือกจุด shared boundary ที่เล็กที่สุดและไม่เปลี่ยน behavior
-4. เขียน tests ก่อนย้าย dispatch
-5. เปิด PR แบบ draft พร้อม acceptance checklist
-6. รอ CI และ review ก่อน merge
+1. ทำ Skill Intelligence โดยต่อยอด `skill-lib.js`, `skills/_gates.md` และ `js/lib-health.js`; ให้ระบบค้น candidate ตาม task พร้อมเหตุผลและ provenance แต่ไม่ auto-execute.
+2. สร้าง Task Graph จาก task/dependency/status ที่มีหลักฐานจริง; แยก observed, declared และ proposed edges.
+3. เชื่อม Worker Coordination หลัง Task Graph ผ่านการตรวจ; เริ่มด้วยเพดาน concurrency ไม่เกิน 4 และยังคง advisory จนมี dispatcher/lease lifecycle ที่ทดสอบได้.
+4. เพิ่ม Collision Prevention สำหรับ file ownership, active leases และ overlapping writes โดยไม่เปลี่ยน policy หรือเพิ่มสิทธิ์ให้ตัวเอง.
+5. ปิดวงด้วย Self-Verification: exact head SHA, tests, CI jobs/steps, artifact class, rollback metadata และ gap report.
+6. ทำแต่ละระยะเป็น branch/PR เล็ก; ไม่ merge หรือ publish เอง และไม่ใช้ generated House paths โดยไม่มี handoff.
 
-เอกสารนี้เป็นแผนทำงาน ไม่ใช่การอนุมัติให้ข้าม confirmation gate หรือเปลี่ยน permission ของ runtime
+เอกสารนี้เป็นแผนพัฒนา ไม่ใช่หลักฐานว่า Task Graph, Worker Coordination หรือ Self-Verification ครบแล้ว.
+
+## 12. NINO Autonomous Intelligence Fabric — สถานะหลัง System Map merge
+
+### 12.1 Current checkpoint
+
+ตรวจจาก `main` commit `650be25b0994e488c50395bffb6128205f21121f` (2026-12-20):
+- PR #222 merge commit `9428bfed189ee1a313fa1168d250bc8f4bf317bc` เพิ่ม `buildGraph(root)` และ JSON output ใน generator เดิม.
+- PR #223 merge commit `650be25b0994e488c50395bffb6128205f21121f` เพิ่ม README/Repo Café documentation และ SVG; ไม่มี runtime intelligence code เปลี่ยน.
+- Inventory ปัจจุบัน: `skills/manifest.json` 119 paths, 39 Skill.md, 39 notebooks, 8 docs.md, 7 scripts.
+- PR #205 เป็น integration foundation ที่ squash-merge แล้ว; PR #189/#193 เป็น branch snapshots เก่าที่ implementation หลักถูกรวมไว้บน main แล้ว ไม่ควร cherry-pick หรือ retarget ทั้ง branch.
+
+### 12.2 Capability matrix
+
+| Capability | สถานะที่ยืนยันได้ | แหล่งเดิม | ช่องว่าง |
+|---|---|---|---|
+| Skill loading/read | Implemented | `skill-lib.js`, `skills/manifest.json` | task-aware candidate selection + provenance |
+| Skill integrity/pointers | Implemented | `js/lib-health.js`, `skills/_gates.md` | ส่งผล audit เข้า query surface โดยไม่ทำซ้ำ |
+| Machine-readable System Map | Implemented v1 | `tools/gen-codemap.js --json` | เพิ่ม node/edge types เฉพาะเมื่อมี source evidence |
+| Markdown code map | Generated | `house/CODEMAP.md` | คง generator เป็น source; ไม่แก้มือ |
+| Skill-to-code/test relationships | Partial | manifest, explicit gates, static dependencies, test references | ไม่ใช่ semantic/runtime call graph ที่ครบ |
+| Task Graph | Partial/design boundary | task contracts และ advisory coordinator | ต้องผูก dependency/status กับ evidence และแยก declared/observed |
+| Worker dispatch/leases | Not implemented as live runtime | coordination contracts/advisory groups เท่านั้น | queue, dispatcher, lease lifecycle, cancellation, persistence และ tests |
+| Collision prevention | Partial/design | ownership/lane metadata และ conflict analysis | trusted active leases + write-time enforcement |
+| Self-verification | Partial/distributed | `tools/check.js`, CI workflows, `tools/verify-all.sh` | รวม exact-head evidence และ rollback metadata ในผลลัพธ์เดียว |
+
+### 12.3 System Map contract and limitations
+
+ใช้ generator เดิมเป็นแหล่งเดียว. Graph v1 เก็บ provenance สำหรับ explicit gate routes, file roles/lanes, skill inventory, script load order และ static dependency edges. ทุก relation ต้องระบุแหล่งที่มาและสถานะ explicit/derived; ความสัมพันธ์ที่ไม่พบให้รายงานเป็น gap.
+- `--json` เป็น output แบบ read-only; ห้ามถือว่า graph เป็น authorization policy.
+- ไม่สร้าง graph จากชื่อไฟล์หรือความคล้ายของชื่อเพียงอย่างเดียว.
+- ไม่อ้างว่า dynamic imports, runtime calls, task dependencies หรือ worker execution ถูกค้นพบครบ.
+- ไม่บันทึก token, API key, user data หรือ secret ลง graph.
+
+### 12.4 Next implementation sequence
+
+1. **Skill Intelligence:** task description → candidates from explicit gates/pointers → ranked explanation with source path/line/ref. Keep existing `skill-lib.js` loader and `js/lib-health.js` audit. No automatic skill execution.
+2. **Task Graph:** represent task nodes, dependency edges, owner/lane, status, timestamps and exact evidence refs. Stale or missing evidence must remain unknown, not silently become complete.
+3. **Worker Coordination:** only after Task Graph validation. Initial worker concurrency cap is 4; dispatch, cancellation and lease renewal/release must be tested before describing it as active.
+4. **Collision Prevention:** prevent overlapping writes using authoritative ownership/lease checks; metadata alone is advisory.
+5. **Self-Verification:** attach exact commit SHA, check-run/job/step results, test coverage, artifact type and rollback information.
+
+### 12.5 Acceptance and safety gates
+
+- Reuse current generators, loader, health audit, coordinator and GitHub workflows before adding new infrastructure.
+- No new server, paid runtime, database, public endpoint, secrets, or deployment is part of this phase.
+- Map/skill suggestions never grant tool permission and never trigger a write by themselves.
+- All code changes use a clean branch from current main, small PRs, exact-head tests and evidence-backed review.
+- Do not claim APK, OTA, physical-device ARM64, live worker dispatch or durable lease success when the corresponding job/device/runtime evidence is absent.
+- Generated House files remain subject to their ownership and handoff requirements.
