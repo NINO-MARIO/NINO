@@ -119,6 +119,7 @@ function advanceCursor(cursor, sequence, updatedAt) {
     return { ok: false, errors: ['sequence cannot move cursor backwards'], value: null };
   }
   if (!isRfc3339Timestamp(updatedAt)) return { ok: false, errors: ['updated_at must be a valid RFC3339 timestamp'], value: null };
+  if (Date.parse(updatedAt) < Date.parse(cursor.updated_at)) return { ok: false, errors: ['updated_at cannot move backwards'], value: null };
   return { ok: true, errors: [], value: Object.assign({}, cursor, { last_sequence: sequence, updated_at: updatedAt }) };
 }
 
@@ -165,6 +166,7 @@ function advanceDelivery(record, nextStatus, updatedAt, evidence) {
     return { ok: false, duplicate: false, errors: ['delivery state transition must advance exactly one step'], value: null };
   }
   if (!isRfc3339Timestamp(updatedAt)) return { ok: false, duplicate: false, errors: ['updated_at must be a valid RFC3339 timestamp'], value: null };
+  if (Date.parse(updatedAt) < Date.parse(record.updated_at)) return { ok: false, duplicate: false, errors: ['updated_at cannot move backwards'], value: null };
   if (typeof evidence !== 'string' || evidence.length < 1 || evidence.length > 2048) {
     return { ok: false, duplicate: false, errors: ['evidence must be a bounded non-empty string'], value: null };
   }
