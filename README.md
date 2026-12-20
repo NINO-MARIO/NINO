@@ -6,6 +6,10 @@
 
 ![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
 
+## NINO DEATH CODE
+
+กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) — PR #205 เป็นฐานถาวร, PR ทุกฉบับต้องผ่าน Script Water Treatment และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
+
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
 
