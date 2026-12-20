@@ -28,12 +28,12 @@
 3. Tests of pure models do not prove that a live provider participated, that a production resource was reserved, or that a deployment path is safe.
 4. No capability is considered proven solely because it appears in a `preserves` admission field.
 
-## Admission rule proposed for the next filter revision
-Replace free-form capability preservation claims with stable IDs from `house/pr205-capability-test-map.json`. A changed ancestor script must:
+## Admission rule enforced by the current filter revision
+The current filter no longer accepts free-form preservation prose. A changed ancestor script must:
 - reference one or more valid capability IDs;
 - reference the exact existing test paths listed for those IDs, or add a reviewed new test;
 - pass the referenced tests in CI on the exact PR head;
 - fail closed if a capability ID, source path, test path, or evidence anchor is unknown;
 - mark uncovered capabilities as `partial` or `gap`, never silently upgrade them to `direct`.
 
-This document is a traceability checkpoint. It does not yet implement the admission-filter enforcement described above.
+The filter enforces the stable-ID/source-path/test-anchor contract. In trusted-base mode, it reads the capability map and evidence anchors from the trusted base checkout, not the PR worktree. This still does not prove every runtime behavior: CI must execute the referenced tests on the exact PR head, and the explicit partial/gap entries remain quarantined.
