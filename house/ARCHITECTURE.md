@@ -66,6 +66,12 @@ Use path-level write intents for repository changes. Read-only work may run in p
 
 These contracts describe metadata only. They do not create agents, claim leases, grant capabilities, dispatch work or execute tools. The fencing token becomes an enforcement mechanism only when a future coordinator checks it on every state write.
 
+### 2.4b Read-only snapshot coordinator
+
+`house/coordinator.js` accepts an already-collected snapshot and produces bounded counts for agent/task states, stale agent observations, unresolved dependencies, and dependency cycles. It rejects duplicate IDs, invalid records, oversized collections, and unknown top-level fields.
+
+This is deliberately a pure aggregation function: it does not read GitHub, poll Issues, inspect local sessions, write cursors, acquire leases, or dispatch tasks. Its `observed` status means only that the supplied snapshot passed validation; it is not a claim that any external service is online.
+
 ### 2.5 Capability and approval policy
 
 Use deny-by-default capability grants, scoped to actor + task + repository + paths + operation + expiry. Separate read, local edit, commit, push, PR, merge, release, deploy and device actions.
