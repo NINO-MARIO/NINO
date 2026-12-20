@@ -45,7 +45,7 @@ The classifier is intentionally conservative: unknown path classes are Deep, not
 
 ## Phase 1 implementation boundary
 
-`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its focused unit test is present, but is not yet wired into trusted-main CI. Wiring remains quarantined until the test path and its evidence are independently accepted by a trusted workflow; candidate-authored workflow changes cannot certify themselves.
+`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its focused unit test is included in the read-only trusted workflow `.github/workflows/terminal-agent-candidate-admission.yml`, which lives on main and is copied into the candidate as a merge parent. The workflow has contents: read only and does not publish or promote. No run has yet been observed for the exact integrated candidate head, so test execution remains unverified.
 
 It does **not** yet:
 - fetch GitHub compare data or check-runs;
