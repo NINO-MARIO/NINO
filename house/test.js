@@ -13,6 +13,7 @@ const deliveryStore = require('./delivery-store.js');
 const coordination = require('./coordination-model.js');
 const coordinator = require('./coordinator.js');
 const campus = require('./learning-campus-model.js');
+const miniAgent = require('./mini-agent-protocol.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -729,6 +730,76 @@ check('learning campus: validates destination context packages and evidence-base
   const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');
   assert.strictEqual(noPriorEvidence.ok, true);
   assert.strictEqual(campus.validateContextPackage(noPriorEvidence.value).ok, true);
+});
+
+
+const validMiniCard = (over) => Object.assign({
+  schema_version: 1, participant_id: 'claude-mini-001', provider: 'claude',
+  representation: 'authorized_delegate', model_label: 'Claude delegate',
+  identity_state: 'declared', role: 'claude_delegate', adapter_kind: 'provider_api',
+  owner_id: 'owner-main', state: 'available', capabilities: ['propose', 'review'],
+  context_allowlist: ['task_brief', 'approved_sources'], updated_at: NOW,
+}, over || {});
+const validMiniSession = (over) => Object.assign({
+  schema_version: 1, session_id: 'council-session-001', thread_id: 'thread-campus-001',
+  objective: 'Compare two architecture proposals', created_at: NOW, updated_at: NOW,
+  status: 'proposed',
+  participants: [validMiniCard(), validMiniCard({
+    participant_id: 'chatgpt-mini-001', provider: 'openai', model_label: 'ChatGPT delegate',
+    role: 'chatgpt_delegate', capabilities: ['propose', 'review'],
+  })],
+  max_rounds: 2, turn_count: 0,
+}, over || {});
+const validMiniTurn = (over) => Object.assign({
+  schema_version: 1, turn_id: 'council-turn-001', session_id: 'council-session-001',
+  participant_id: 'claude-mini-001', phase: 'proposal', round: 1, sequence: 1,
+  created_at: '2026-12-20T12:01:00Z', content: 'Proposal with trade-offs and limits.',
+  evidence_refs: ['https://example.org/source'], uncertainties: ['Runtime integration is unverified'],
+  parent_turn_ids: [],
+}, over || {});
+check('mini-agent protocol: participant cards distinguish delegates from literal model copies', () => {
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard()).ok, true);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ representation: 'literal_clone' })).ok, false);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ context_allowlist: ['mim_private'] })).ok, true);
+  assert.strictEqual(miniAgent.validateParticipantCard(validMiniCard({ unexpected_tool_access: true })).ok, false);
+});
+check('mini-agent protocol: validates bounded sessions and rejects duplicate or oversized participants', () => {
+  assert.strictEqual(miniAgent.validateSession(validMiniSession()).ok, true);
+  assert.strictEqual(miniAgent.validateSession(validMiniSession({ participants: [validMiniCard()] })).ok, false);
+  assert.strictEqual(miniAgent.validateSession(validMiniSession({ participants: [validMiniCard(), validMiniCard()] })).ok, false);
+  assert.strictEqual(miniAgent.validateSession(validMiniSession({ max_rounds: 3 })).ok, false);
+});
+check('mini-agent protocol: validates ordered turns and requires cross-review of another participant', () => {
+  const session = validMiniSession({ status: 'collecting', turn_count: 2, updated_at: '2026-12-20T12:02:00Z' });
+  const proposalA = validMiniTurn();
+  const proposalB = validMiniTurn({
+    turn_id: 'council-turn-002', participant_id: 'chatgpt-mini-001',
+    sequence: 2, created_at: '2026-12-20T12:02:00Z', content: 'Alternative proposal.',
+  });
+  const review = validMiniTurn({
+    turn_id: 'council-turn-003', phase: 'cross_review', sequence: 3,
+    created_at: '2026-12-20T12:03:00Z', parent_turn_ids: ['council-turn-002'],
+  });
+  const withReview = Object.assign({}, session, { turn_count: 3, updated_at: review.created_at });
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, review]).ok, true);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, proposalB, Object.assign({}, review, { parent_turn_ids: ['council-turn-001'] })]).ok, false);
+  assert.strictEqual(miniAgent.validateTranscript(withReview, [proposalA, Object.assign({}, proposalB, { sequence: 3 }), review]).ok, false);
+});
+check('mini-agent protocol: appendTurn and session transitions require monotonic evidence-backed progress', () => {
+  const session = validMiniSession({ status: 'collecting' });
+  const appended = miniAgent.appendTurn(session, [], validMiniTurn());
+  assert.strictEqual(appended.ok, true);
+  assert.strictEqual(appended.session.turn_count, 1);
+  assert.strictEqual(miniAgent.appendTurn(appended.session, appended.turns, validMiniTurn({
+    turn_id: 'council-turn-002', sequence: 2, created_at: '2026-12-20T11:59:00Z',
+  })).ok, false);
+  const crossed = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
+  assert.strictEqual(crossed.ok, false);
+  const collecting = miniAgent.advanceSession(session, 'cross_review', '2026-12-20T12:01:00Z', 'event:proposal-set');
+  assert.strictEqual(collecting.ok, false);
+  const started = miniAgent.advanceSession(validMiniSession(), 'collecting', '2026-12-20T12:01:00Z', 'event:session-opened');
+  assert.strictEqual(started.ok, true);
+  assert.strictEqual(miniAgent.advanceSession(started.value, 'cross_review', '2026-12-20T12:02:00Z', '').ok, false);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
