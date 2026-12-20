@@ -48,8 +48,6 @@ jobs:
             echo "อัปโหลด NINO.zip ที่หน้าแรกของรีโป แล้วรัน NINO unpack zip" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-      - name: Refresh generated manifests before static and regression tests
-        run: python3 tools/make-manifests.py
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -57,6 +55,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
+      - name: Refresh generated NOW and manifests before static and regression tests
+        run: |
+          node tools/make-now.js
+          python3 tools/make-manifests.py
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
       - name: Web unit tests
