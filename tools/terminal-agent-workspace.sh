@@ -35,15 +35,15 @@ refresh_workspace() {
 }
 fetch_commit() {
   need_git; valid_sha "${1:-}" || die "provide a full 40-character commit SHA"; verify_repo
-  if ! git -C "$WORKSPACE" cat-file -e "$1^{commit}" 2>/dev/null; then git -C "$WORKSPACE" fetch --no-tags origin "$1" || die "requested commit fetch failed"; fi
+  if ! git -C "$WORKSPACE" cat-file -e "$1^{commit}" 2>/dev/null; then git -C "$WORKSPACE" fetch --depth=1 --no-tags origin "$1" || die "requested commit fetch failed"; fi
   git -C "$WORKSPACE" cat-file -e "$1^{commit}" || die "requested commit object unavailable"
   note "verified requested commit object $1"
 }
 fetch_pr205() {
   need_git; verify_repo
-  if ! git -C "$WORKSPACE" cat-file -e "$PR205_MERGE_SHA^{commit}" 2>/dev/null; then git -C "$WORKSPACE" fetch --no-tags origin "$PR205_MERGE_SHA" || die "could not fetch immutable PR #205 merge object"; fi
+  if ! git -C "$WORKSPACE" cat-file -e "$PR205_MERGE_SHA^{commit}" 2>/dev/null; then git -C "$WORKSPACE" fetch --depth=1 --no-tags origin "$PR205_MERGE_SHA" || die "could not fetch immutable PR #205 merge object"; fi
   git -C "$WORKSPACE" cat-file -e "$PR205_MERGE_SHA^{commit}" || die "PR #205 merge object unavailable"
-  git -C "$WORKSPACE" fetch --no-tags origin "refs/heads/archive/pr205-ancestor:refs/remotes/origin/archive/pr205-ancestor" || die "archive/pr205-ancestor unavailable; Water Treatment remains quarantined"
+  git -C "$WORKSPACE" fetch --depth=1 --no-tags origin "refs/heads/archive/pr205-ancestor:refs/remotes/origin/archive/pr205-ancestor" || die "archive/pr205-ancestor unavailable; Water Treatment remains quarantined"
   local archive
   archive="$(git -C "$WORKSPACE" rev-parse refs/remotes/origin/archive/pr205-ancestor)"
   [[ "$archive" == "$PR205_MERGE_SHA" ]] || die "archive/pr205-ancestor does not match immutable PR #205 SHA"
