@@ -528,7 +528,7 @@ c2.ninoSys._hook();
   console.log('== pull-request merge readiness');
   {
     const mergeGuard = require('../merge-guard.js');
-    ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2 }).ok,
+    ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 0 }).ok,
       'open, ready, non-empty PR passes metadata gate');
     ok(!mergeGuard.judgePullRequest({ state: 'open', draft: true, changed_files: 2 }).ok,
       'draft PR cannot pass merge metadata gate');
@@ -538,6 +538,10 @@ c2.ninoSys._hook();
       'empty PR cannot pass merge metadata gate');
     ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: null }).ok,
       'unknown changed-file count fails closed');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 1 }).ok,
+      'PR behind its current base cannot pass merge readiness');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: null }).ok,
+      'unknown base freshness fails closed');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
