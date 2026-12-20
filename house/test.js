@@ -795,6 +795,10 @@ check('learning campus: enforces destination context allowlists and consumer-att
   const acknowledged = campus.advancePackage(injected.value, 'acknowledged', 'ack:claude-lane', '2026-12-20T12:03:00Z');
   assert.strictEqual(acknowledged.ok, true);
   assert.strictEqual(campus.validateContextPackage(acknowledged.value).ok, true);
+  const badLastEvidence = Object.assign({}, submitted.value, { last_evidence: 'unrecorded-evidence' });
+  assert.strictEqual(campus.validateContextPackage(badLastEvidence).ok, false);
+  const expiredTransition = Object.assign({}, submitted.value, { updated_at: '2026-12-22T12:00:00Z' });
+  assert.strictEqual(campus.validateContextPackage(expiredTransition).ok, false);
   const fullEvidence = validPackage({ evidence: ['e1','e2','e3','e4','e5','e6','e7','e8'] });
   assert.strictEqual(campus.advancePackage(fullEvidence, 'submitted', 'e9', '2026-12-20T12:01:00Z').ok, false);
   const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');
