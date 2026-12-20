@@ -72,6 +72,12 @@ async function main() {
   assert.strictEqual(blocked.value.decision, 'deny');
   assert.strictEqual(blocked.value.executionAuthority, false);
 
+  for (const inheritedName of ['toString', 'constructor', '__proto__']) {
+    const inherited = await assess(inheritedName, {});
+    assert.strictEqual(inherited.value.decision, 'unsupported', inheritedName + ' must not resolve through Object.prototype');
+    assert.strictEqual(inherited.value.riskTier, 'T3');
+  }
+
   const unknown = await assess('unregistered_tool', {});
   assert.strictEqual(unknown.status, 'ok');
   assert.strictEqual(unknown.value.decision, 'unsupported');
