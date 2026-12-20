@@ -208,3 +208,19 @@ The current validator module also exposes offline-only helpers:
 - `readAfterCursor`: filters validated, deduplicated envelopes after the supplied consumer cursor and sorts by sequence. Passing another consumer's cursor does not mutate or consume the first consumer's view.
 
 These are pure helpers only. They do not read Issue #204, write cursor files, persist checkpoints, or connect to Claude hooks. A future transport adapter must persist each consumer cursor atomically and must not advance it until the chosen delivery/acknowledgement policy is satisfied. A crash before persistence should safely replay events; a crash after persistence must be covered by the delivery evidence ledger.
+
+
+## Evidence-gated delivery ledger primitives
+
+The pure validator module exposes `validateDelivery` and `advanceDelivery` for a consumer-scoped lifecycle record:
+
+`posted → fetched → injected → acknowledged → completed`
+
+- Each record is keyed by immutable `message_id` plus `consumer_id`; the consumer identity must remain explicit.
+- Every state transition requires a bounded, non-empty evidence reference and a valid timestamp.
+- Transitions advance exactly one state at a time. Skipping from `fetched` to `acknowledged`, for example, is rejected.
+- An exact replay of the same state, timestamp, and evidence is idempotent; a conflicting same-state update is rejected.
+- `injected` evidence must be produced by a real supported session hook/consumer. A GitHub post or successful fetch is not injection evidence.
+- `completed` evidence should point to the result/commit/test artifact, not merely a completion claim.
+
+These helpers validate transitions only. They do not persist a ledger, authenticate evidence, prove that a hook actually ran, or provide atomic writes. A future adapter must persist append-only transition records atomically and independently verify evidence before marking a state. Never advance a durable consumer cursor merely because a message was fetched if the chosen delivery policy requires successful injection/acknowledgement first.
