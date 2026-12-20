@@ -69,9 +69,9 @@ function walkCodeFiles(root, dirs) {
   function walk(dir) {
     if (!fs.existsSync(path.join(root, dir))) return;
     for (const e of entries(root, dir)) {
-      const rel = dir + '/' + e.name;
+      const rel = dir === '.' ? e.name : dir + '/' + e.name;
       if (e.isDirectory()) {
-        if (!/^(\.git|node_modules|build|\.gradle|\.idea)$/.test(e.name)) walk(rel);
+        if (dir !== '.' && !/^(\.git|node_modules|build|\.gradle|\.idea)$/.test(e.name)) walk(rel);
       } else if (e.name.endsWith('.js') || e.name.endsWith('.kt')) out.push(rel);
     }
   }
@@ -85,63 +85,9 @@ function globMatch(pattern, file) {
     const ch = pattern[i];
     if (ch === '*' && pattern[i + 1] === '*') { source += '.*'; i++; }
     else if (ch === '*') source += '[^/]*';
-    else source += ch.replace(/[|\\{}()[\]^$+?.]/g, '\\function build(root) {');
+    else source += ch.replace(/[|\\{}()[\]^$+?.]/g, '\\$&');
   }
-  return new RegExp('^' + source + '
-  const roles = JSON.parse(fs.readFileSync(path.join(root, 'tools/file-roles.json'), 'utf8'));
-  const groups = collect(root);
-  const out = [
-    '# แผนที่โค้ด (สร้างอัตโนมัติ — ห้ามแก้มือ)', '',
-    'สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`', '',
-  ];
-
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const scripts = [];
-  const sre = /<script\b[^>]*\bsrc="([^"]+)"/g;
-  let m;
-  while ((m = sre.exec(html))) scripts.push(m[1]);
-  out.push('## ลำดับโหลดใน index.html — ' + scripts.length + ' รายการ', '');
-  scripts.forEach((s, i) => out.push((i + 1) + '. `' + s + '`'));
-  out.push('');
-
-  let totalFiles = 0, totalLines = 0;
-  for (const [title, list] of groups) {
-    out.push('## ' + title + ' — ' + list.length + ' ไฟล์', '');
-    out.push('| ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |', '|---|---|---:|---|');
-    for (const f of list) {
-      const src = fs.readFileSync(path.join(root, f), 'utf8');
-      const lines = countLines(src);
-      const role = roleOf(roles, f);
-      const names = topNames(src, f.endsWith('.kt') ? KT_RE : JS_RE);
-      out.push('| `' + f + '` | ' + cell(role || '—') + ' | ' + lines + ' | ' + cell(names || '—') + ' |');
-      totalFiles++;
-      totalLines += lines;
-    }
-    out.push('');
-  }
-
-  const nbFile = groups.flatMap(g => g[1]).find(f => f.endsWith('NativeBridge.kt'));
-  const ops = nbFile
-    ? [...new Set([...fs.readFileSync(path.join(root, nbFile), 'utf8').matchAll(/^\s*"([\w.]+)"\s*->/gm)].map(x => x[1]))].sort()
-    : [];
-  out.push('## ops ของสะพาน native (NativeBridge.kt) — ' + ops.length + ' op', '');
-  out.push(ops.map(o => '`' + o + '`').join(' · ') || '—', '');
-  out.push('รวม ' + totalFiles + ' ไฟล์ · ' + totalLines + ' บรรทัด', '');
-  return out.join('\n');
-}
-
-module.exports = { build, buildGraph };
-
-if (require.main === module) {
-  const out = build(ROOT_DEFAULT);
-  if (process.argv.includes('--json')) {\n    process.stdout.write(JSON.stringify(buildGraph(ROOT_DEFAULT), null, 2) + '\\n');\n  } else if (process.argv.includes('--write')) {
-    fs.writeFileSync(path.join(ROOT_DEFAULT, 'house/CODEMAP.md'), out);
-    console.log('เขียน house/CODEMAP.md แล้ว (' + out.length + ' ตัวอักษร)');
-  } else {
-    process.stdout.write(out);
-  }
-}
-).test(file);
+  return new RegExp('^' + source + '$').test(file);
 }
 
 function laneFor(lanes, file) {
@@ -150,8 +96,8 @@ function laneFor(lanes, file) {
     if (!lane || !Array.isArray(lane.paths)) continue;
     if (lane.paths.some(pattern => globMatch(pattern, file))) found.push({ name, owner: lane.owner || null });
   }
-  found.sort((a, b) => a.name.localeCompare(b.name));
-  return found.length ? found : [];
+  found.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  return found;
 }
 
 function buildGraph(root) {
@@ -168,24 +114,24 @@ function buildGraph(root) {
   for (const file of codeFiles) {
     const src = fs.readFileSync(path.join(root, file), 'utf8');
     const kt = file.endsWith('.kt');
-    const role = roleOf(roles, file);
     const owners = laneFor(lanes, file);
+    const names = topNames(src, kt ? KT_RE : JS_RE);
     addNode({
       id: 'file:' + file,
       type: kt ? 'kotlin_file' : 'code_file',
       path: file,
-      role: role || null,
+      role: roleOf(roles, file) || null,
       lane: owners.length === 1 ? owners[0] : null,
       lane_matches: owners,
       lines: countLines(src),
-      symbols: topNames(src, kt ? KT_RE : JS_RE).split(', ').filter(Boolean),
+      symbols: names ? names.split(', ') : [],
       evidence: { source_path: file, extraction: 'filesystem; top-level declaration pattern' },
     });
   }
 
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const scripts = [];
-  const sre = /<script\\b[^>]*\\bsrc="([^"]+)"/g;
+  const sre = /<script\b[^>]*\bsrc="([^"]+)"/g;
   let match;
   while ((match = sre.exec(html))) scripts.push(match[1]);
   scripts.forEach((script, index) => {
@@ -195,7 +141,7 @@ function buildGraph(root) {
       { source_path: 'index.html', observed_order: [index, index + 1] });
   });
 
-  const skills = skillPaths.filter(p => /^skills\\/.+\\/Skill\\.md$/.test(p)).sort();
+  const skills = skillPaths.filter(p => /^skills\/.+\/Skill\.md$/.test(p)).sort();
   const skillSet = new Set(skillPaths);
   for (const skillPath of skills) {
     const dir = path.posix.dirname(skillPath);
@@ -208,7 +154,6 @@ function buildGraph(root) {
       const base = path.posix.basename(artifactPath);
       let type = 'skill_reference', relation = 'has_reference';
       if (base === 'notebook.md') { type = 'skill_notebook'; relation = 'has_notebook'; }
-      else if (base === 'docs.md' || base === 'prompt.md') { type = 'skill_reference'; relation = 'has_reference'; }
       else if (artifactPath.includes('/scripts/')) { type = 'skill_tool'; relation = 'has_tool'; }
       const artifactId = 'artifact:' + artifactPath;
       if (!nodes.some(n => n.id === artifactId)) addNode({ id: artifactId, type, path: artifactPath,
@@ -222,8 +167,12 @@ function buildGraph(root) {
     }
   }
 
-  nodes.sort((a, b) => a.id.localeCompare(b.id));
-  edges.sort((a, b) => (a.from + '\\n' + a.type + '\\n' + a.to).localeCompare(b.from + '\\n' + b.type + '\\n' + b.to));
+  nodes.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  edges.sort((a, b) => {
+    const left = a.from + '\\n' + a.type + '\\n' + a.to;
+    const right = b.from + '\\n' + b.type + '\\n' + b.to;
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
   return {
     schema_version: 1,
     generated_by: 'tools/gen-codemap.js --json',
@@ -282,11 +231,13 @@ function build(root) {
   return out.join('\n');
 }
 
-module.exports = { build };
+module.exports = { build, buildGraph };
 
 if (require.main === module) {
   const out = build(ROOT_DEFAULT);
-  if (process.argv.includes('--write')) {
+  if (process.argv.includes('--json')) {
+    process.stdout.write(JSON.stringify(buildGraph(ROOT_DEFAULT), null, 2) + '\n');
+  } else if (process.argv.includes('--write')) {
     fs.writeFileSync(path.join(ROOT_DEFAULT, 'house/CODEMAP.md'), out);
     console.log('เขียน house/CODEMAP.md แล้ว (' + out.length + ' ตัวอักษร)');
   } else {
