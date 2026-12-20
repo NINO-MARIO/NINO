@@ -52,6 +52,13 @@ async function main() {
   assert.strictEqual(bounded.results.length, 3);
   assert.deepStrictEqual(Array.from(bounded.omittedBrainIds), []);
 
+  const preCancelled = R.createCancelToken();
+  preCancelled.cancel('test-stop');
+  const cancelled = await Router.route(request, { cancelToken: preCancelled });
+  assert.deepStrictEqual(Array.from(cancelled.results, x => x.status), ['cancelled', 'cancelled', 'cancelled']);
+  const badToken = await Router.route(request, { cancelToken: {} });
+  assert.strictEqual(badToken.errorCode, 'CANCEL_TOKEN_INVALID');
+
   const noMatch = await Router.route({
     requestId: 'route-none', task: 'missing.capability', input: {}
   });
