@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Refresh generated manifests before static and regression tests
+        run: python3 tools/make-manifests.py
       - name: The project must be unpacked first
         run: |
           if [ ! -f tools/check.js ] || [ ! -d android/app ]; then
