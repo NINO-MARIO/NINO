@@ -124,6 +124,11 @@ Define replay, dead-letter inspection, checkpoint restore, stale lease expiry, i
 
 Use versioned schemas and compatibility tests. Unknown fields should fail closed for security-sensitive records. Support additive evolution through new schema versions and explicit migration tools.
 
+
+### 2.11 Agent resource accounting (implemented, read-only)
+
+`house/agent-resource-model.js` validates agent heartbeat/capacity declarations, resource pools, assignments, owner consistency, fencing tokens, active lease expiry, per-agent concurrent session/task limits, and aggregate pool capacity. Its deterministic first-fit planner is advisory only: it returns proposed allocations and unallocated reasons without reserving resources, creating leases, starting sessions, or dispatching work. Stale/future agent heartbeats cannot be used for new advisory allocations; active assignments on stale agents fail validation. Consumers must re-read the live snapshot and obtain an authorized lease/claim before execution. The module does not prove provider identity or measure actual hardware capacity.
+
 ## 3. Recommended implementation sequence
 
 **Phase 0 — contracts (safe to do in repository now):**
