@@ -426,5 +426,30 @@ check('delivery store: hash mismatch และ partial tail ต้อง fail cl
   assert.throws(() => deliveryStore.readLedger(partial), /incomplete final line/);
 });
 
+
+check('delivery store: duplicate lookup remains scoped when consumers are interleaved', () => {
+  const other = Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-0002', consumer_id: 'claude-session-b',
+    updated_at: '2026-12-20T03:02:00Z', evidence: 'github-issue-comment:456',
+  });
+  deliveryStore.appendTransition(ledgerPath, other);
+  const replay = deliveryStore.appendTransition(ledgerPath, Object.assign({}, postedRecord, {
+    status: 'fetched', updated_at: '2026-12-20T03:01:00Z', evidence: 'consumer-fetch:session-a',
+  }));
+  assert.strictEqual(replay.duplicate, true);
+  assert.strictEqual(replay.entry.delivery.consumer_id, 'claude-session-a');
+  assert.strictEqual(replay.entry.delivery.status, 'fetched');
+});
+check('delivery store: ปฏิเสธ symlink ledger path', () => {
+  const target = path.join(tmp, 'symlink-target.jsonl');
+  const link = path.join(tmp, 'symlink-ledger.jsonl');
+  fs.writeFileSync(target, '');
+  fs.symlinkSync(target, link);
+  assert.throws(() => deliveryStore.readLedger(link), /non-symlink/);
+  assert.throws(() => deliveryStore.appendTransition(link, Object.assign({}, postedRecord, {
+    message_id: 'msg-ledger-symlink',
+  })), /non-symlink/);
+});
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('PASS ' + passed + ' checks');
