@@ -70,7 +70,7 @@ function validateTask(value) {
   if (!TASK_STATES.includes(value.state)) errors.push('state is invalid');
   boundedStrings(value.depends_on, 64, 128, 'depends_on', errors, false);
   if (Array.isArray(value.depends_on) && value.depends_on.includes(value.task_id)) errors.push('task cannot depend on itself');
-  if (typeof value.repository !== 'string' || !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(value.repository)) errors.push('repository must be owner/name');
+  if (typeof value.repository !== 'string' || value.repository.split('/').length !== 2 || value.repository.split('/').some(part => !/^[A-Za-z0-9_.-]{1,100}$/.test(part))) errors.push('repository must be owner/name');
   if (typeof value.branch !== 'string' || value.branch.length < 1 || value.branch.length > 255 || value.branch.startsWith('-') || value.branch.endsWith('/') || value.branch.endsWith('.') || value.branch.includes('..') || value.branch.includes('@{') || value.branch.split('').some(ch => ['~', '^', ':', '?', '*', '[', ']', String.fromCharCode(92)].includes(ch) || ch.charCodeAt(0) < 33)) errors.push('branch is invalid');
   boundedStrings(value.path_scope, 64, 512, 'path_scope', errors, true);
   if (Array.isArray(value.path_scope) && value.path_scope.some(p => p.startsWith('/') || p.includes(String.fromCharCode(92)) || p.includes(String.fromCharCode(0)) || p.split('/').includes('..'))) errors.push('path_scope must contain safe repository-relative paths');
