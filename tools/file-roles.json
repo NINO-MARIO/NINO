@@ -402,5 +402,6 @@
   "house/CONVERSATION_BUS.md": "สัญญาโปรโตคอล Conversation Bus: schema, cursors, checkpoints, delivery lifecycle และขอบเขตการส่งเข้าบริบท",
   "house/conversation-bus.js": "ตัวตรวจ envelope, cursor, checkpoint และ delivery lifecycle ของ House (ฟังก์ชันล้วน ไม่ทำเครือข่าย)",
   "house/delivery-store.js": "ledger JSONL ในเครื่องแบบ append-only, hash chain, lock และ fail-closed recovery สำหรับ delivery evidence",
-  "house/coordination-model.js": "สัญญาข้อมูล coordination ของ House: ตรวจ agent registry, task graph, lease/fencing token และ state transition (ฟังก์ชันล้วน ไม่รันงาน)"
+  "house/coordination-model.js": "สัญญาข้อมูล coordination ของ House: ตรวจ agent registry, task graph, lease/fencing token และ state transition (ฟังก์ชันล้วน ไม่รันงาน)",
+  "house/coordinator.js": "ตัวรวม snapshot สถานะ House แบบอ่านอย่างเดียว: สรุป Agent/Task, stale heartbeat และ dependency health โดยไม่เรียกเครือข่ายหรือสั่งงาน"
 }
