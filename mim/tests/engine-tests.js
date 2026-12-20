@@ -602,5 +602,20 @@ test('คำตอบตรงตัวไม่ถูกนับเป็น�
   assert.strictEqual(NINO.Calibrator.describe(sys.store).wrong, 0);
 });
 
+// Run additive routing/loader contract suites from the existing CI entry point.
+function runSubtest(name, file) {
+  const child = require('child_process').spawnSync(process.execPath, [path.join(__dirname, file)], {
+    encoding: 'utf8'
+  });
+  if (child.stdout) process.stdout.write(child.stdout);
+  if (child.stderr) process.stderr.write(child.stderr);
+  if (child.status !== 0) {
+    failed++;
+    console.error('FAILED  ' + name + ' (exit ' + child.status + ')');
+  }
+}
+runSubtest('Brain Router contract', 'brain-router-test.js');
+runSubtest('MiM loader order', 'loader-order-test.js');
+
 console.log('\nผ่าน ' + passed + ' ไม่ผ่าน ' + failed);
 process.exit(failed ? 1 : 0);
