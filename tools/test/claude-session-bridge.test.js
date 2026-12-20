@@ -129,7 +129,7 @@ async function run() {
       "    user: { login: 'test-peer' }, body: 'CLI entrypoint test ' + process.env.NINO_COLLAB_TASK_ID",
       "  }]; } };",
       "};"
-    ].join('\\n'));
+    ].join('\n'));
 
     const scriptPath = path.join(__dirname, '../claude-session-bridge.js');
     const nodeOptions = [process.env.NODE_OPTIONS, '--require=' + preloadPath].filter(Boolean).join(' ');
