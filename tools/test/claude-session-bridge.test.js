@@ -3,6 +3,8 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const { spawnSync } = require('child_process');
 const bridge = require('../claude-session-bridge.js');
 
 async function run() {
@@ -112,6 +114,49 @@ async function run() {
     );
   } finally {
     globalThis.fetch = originalFetch;
+  }
+
+
+  // Exercise the actual command-hook entrypoint with a controlled fetch preload.
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-claude-bridge-'));
+  try {
+    const preloadPath = path.join(tempDir, 'fetch-preload.js');
+    fs.writeFileSync(preloadPath, [
+      "globalThis.fetch = async function () {",
+      "  if (process.env.NINO_TEST_FETCH_MODE === 'fail') throw new Error('simulated network down');",
+      "  return { ok: true, status: 200, json: async function () { return [{",
+      "    id: 77, created_at: '2026-12-21T10:05:00Z',",
+      "    user: { login: 'test-peer' }, body: 'CLI entrypoint test ' + process.env.NINO_COLLAB_TASK_ID",
+      "  }]; } };",
+      "};"
+    ].join('\\n'));
+
+    const scriptPath = path.join(__dirname, '../claude-session-bridge.js');
+    const nodeOptions = [process.env.NODE_OPTIONS, '--require=' + preloadPath].filter(Boolean).join(' ');
+    const runCli = mode => spawnSync(process.execPath, [scriptPath], {
+      input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'cli-test', source: 'startup' }),
+      encoding: 'utf8',
+      env: Object.assign({}, process.env, {
+        NINO_COLLAB_TASK_ID: taskId,
+        NINO_TEST_FETCH_MODE: mode,
+        NODE_OPTIONS: nodeOptions
+      })
+    });
+
+    const cliSuccess = runCli('success');
+    assert.strictEqual(cliSuccess.status, 0, cliSuccess.stderr);
+    assert.strictEqual(cliSuccess.stderr, '');
+    const cliPayload = JSON.parse(cliSuccess.stdout.trim());
+    assert.strictEqual(cliPayload.hookSpecificOutput.hookEventName, 'SessionStart');
+    assert.ok(cliPayload.hookSpecificOutput.additionalContext.includes(taskId));
+
+    const cliFailure = runCli('fail');
+    assert.strictEqual(cliFailure.status, 0, cliFailure.stderr);
+    assert.strictEqual(cliFailure.stdout, '');
+    assert.ok(cliFailure.stderr.includes('NINO shared-task inbox unavailable'));
+    assert.ok(cliFailure.stderr.includes('simulated network down'));
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
   }
 
   console.log('PASS Claude Code same-task inbox bridge tests');
