@@ -11,6 +11,7 @@ const MAX_AGENTS = 64;
 const MAX_POOLS = 64;
 const MAX_ASSIGNMENTS = 256;
 const MAX_REQUESTS = 128;
+const MAX_AGENT_AGE_MS = 5 * 60 * 1000;
 
 function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function id(value) { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(value); }
@@ -91,6 +92,7 @@ function validateSnapshot(snapshot, now) {
   snapshot.agents.forEach((item, i) => { const v = validateAgent(item); if (!v.ok) errors.push('agents[' + i + ']: ' + v.errors.join(', ')); });
   snapshot.pools.forEach((item, i) => { const v = validatePool(item); if (!v.ok) errors.push('pools[' + i + ']: ' + v.errors.join(', ')); });
   snapshot.assignments.forEach((item, i) => { const v = validateAssignment(item); if (!v.ok) errors.push('assignments[' + i + ']: ' + v.errors.join(', ')); });
+  if (errors.length) return { ok: false, errors, utilization: null };
   const agentIds = uniqueList(snapshot.agents, 'agent_id', 'agent', errors);
   const poolIds = uniqueList(snapshot.pools, 'pool_id', 'pool', errors);
   uniqueList(snapshot.assignments, 'assignment_id', 'assignment', errors);
@@ -106,8 +108,10 @@ function validateSnapshot(snapshot, now) {
     const agent = agents.get(assignment.agent_id), pool = pools.get(assignment.pool_id);
     if (agent && assignment.owner_id !== agent.owner_id) errors.push('assignment owner does not match agent owner');
     if (pool && assignment.owner_id !== pool.owner_id) errors.push('assignment owner does not match pool owner');
+    if (Date.parse(assignment.created_at) > instant) errors.push('assignment creation time is in the future');
     const live = assignment.state === 'active' && Date.parse(assignment.expires_at) > instant;
     if (!live) continue;
+    if (agent && (Date.parse(agent.last_seen_at) > instant || instant - Date.parse(agent.last_seen_at) > MAX_AGENT_AGE_MS)) errors.push('active assignment belongs to a stale or future-heartbeat agent');
     if (agent && !['available', 'busy'].includes(agent.state)) errors.push('active assignment belongs to unavailable agent');
     if (pool && pool.state !== 'available') errors.push('active assignment uses unavailable resource pool');
     if (pool) used.set(pool.pool_id, (used.get(pool.pool_id) || 0) + assignment.units);
@@ -171,6 +175,8 @@ function planAllocations(snapshot, requests, now) {
     if (request.task_id !== undefined && !id(request.task_id)) errors.push('task_id is invalid');
     if (errors.length) { unallocated.push({ request_id: request.request_id || null, reason: errors.join('; ') }); return; }
     const agent = agents.find(a => a.agent_id === request.agent_id);
+    const instant = Date.parse(now || snapshot.observed_at);
+    if (agent && (Date.parse(agent.last_seen_at) > instant || instant - Date.parse(agent.last_seen_at) > MAX_AGENT_AGE_MS)) { unallocated.push({ request_id: request.request_id, reason: 'agent heartbeat is stale or from the future' }); return; }
     if (!agent || agent.owner_id !== request.owner_id || !['available', 'busy'].includes(agent.state)) { unallocated.push({ request_id: request.request_id, reason: 'agent unavailable or owner mismatch' }); return; }
     const counts = activeByAgent.get(agent.agent_id) || { sessions: new Set(), tasks: new Set() };
     const isNewSession = !counts.sessions.has(request.session_id);
@@ -189,6 +195,6 @@ function planAllocations(snapshot, requests, now) {
 }
 
 module.exports = {
-  RESOURCE_KINDS, AGENT_STATES, ASSIGNMENT_STATES, MAX_AGENTS, MAX_POOLS, MAX_ASSIGNMENTS,
+  RESOURCE_KINDS, AGENT_STATES, ASSIGNMENT_STATES, MAX_AGENTS, MAX_POOLS, MAX_ASSIGNMENTS, MAX_AGENT_AGE_MS,
   validateAgent, validatePool, validateAssignment, validateSnapshot, planAllocations,
 };
