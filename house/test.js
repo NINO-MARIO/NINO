@@ -604,7 +604,8 @@ check('read-only coordinator: detects overlapping active file scopes but ignores
   assert.strictEqual(snapshot.ok, true);
   assert.strictEqual(snapshot.value.conflict_count, 1);
   assert.deepStrictEqual(snapshot.value.conflicts[0].task_ids, ['task-a', 'task-b']);
-  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-a').reasons.includes('file-scope-conflict'), true);
+  assert.strictEqual(snapshot.value.conflicts[0].conflict_type, 'active');
+  assert.strictEqual(snapshot.value.readiness.find(item => item.task_id === 'task-a').eligible, false);
 });
 check('read-only coordinator: groups ready tasks into non-overlapping parallel batches', () => {
   const snapshot = coordinator.summarize({
