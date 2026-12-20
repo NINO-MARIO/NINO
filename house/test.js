@@ -12,6 +12,7 @@ const bus = require('./conversation-bus.js');
 const deliveryStore = require('./delivery-store.js');
 const coordination = require('./coordination-model.js');
 const coordinator = require('./coordinator.js');
+const campus = require('./learning-campus-model.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -657,6 +658,69 @@ check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot
   assert.strictEqual(coordinator.summarize({
     schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [], tasks: [], run_now: true,
   }).ok, false);
+});
+
+
+const validThread = over => Object.assign({
+  schema_version: 1, thread_id: 'thread-campus-001', title: 'Shared architecture review',
+  topic: 'architecture', created_by: 'owner-main', created_at: NOW, status: 'open',
+  participants: ['owner-main', 'claude-agent', 'chatgpt-agent'],
+  message_ids: ['message-campus-001'], linked_task_ids: [], linked_lesson_ids: [],
+}, over || {});
+const validLesson = over => Object.assign({
+  schema_version: 1, lesson_id: 'lesson-campus-001', title: 'Context handoff basics',
+  learning_objective: 'Understand evidence-based context handoff', facilitator: 'owner-main',
+  source_refs: [{ ref: 'https://example.org/docs', kind: 'url', retrieved_at: NOW }],
+  outline: ['Transport vs delivery'], key_claims: ['Posting is not injection'],
+  open_questions: [], exercise: 'Classify delivery states', review_rubric: 'Use source evidence',
+  summary: 'A handoff needs destination evidence', version: 1, created_at: NOW, updated_at: NOW,
+}, over || {});
+const validCouncil = over => Object.assign({
+  schema_version: 1, council_id: 'council-campus-001', objective: 'Review a design proposal',
+  created_at: NOW, status: 'proposed',
+  participants: [
+    { participant_id: 'claude-agent', role: 'claude_delegate', adapter_kind: 'provider_api', state: 'declared', provider: 'claude' },
+    { participant_id: 'chatgpt-agent', role: 'chatgpt_delegate', adapter_kind: 'provider_api', state: 'declared', provider: 'openai' },
+  ],
+  max_rounds: 2, budget: { max_tokens: 12000, timeout_seconds: 300, max_cost_usd: 2 },
+  context_allowlist: ['task_brief', 'approved_sources'],
+}, over || {});
+const validPackage = over => Object.assign({
+  schema_version: 1, package_id: 'package-campus-001', council_id: 'council-campus-001',
+  destination_id: 'claude-session-001', created_at: NOW, expires_at: '2026-12-21T12:00:00Z',
+  status: 'prepared', content: 'Verified findings and unresolved questions',
+  evidence: ['https://github.com/NINO-MARIO/NINO/issues/204'],
+}, over || {});
+
+check('learning campus: validates forum threads and rejects unknown or duplicate fields', () => {
+  assert.strictEqual(campus.validateThread(validThread()).ok, true);
+  assert.strictEqual(campus.validateThread(validThread({ status: 'deleted' })).ok, false);
+  assert.strictEqual(campus.validateThread(validThread({ participants: ['owner-main', 'owner-main'] })).ok, false);
+  assert.strictEqual(campus.validateThread(validThread({ hidden: true })).ok, false);
+});
+check('learning campus: lesson artifacts require provenance and monotonic version timestamps', () => {
+  assert.strictEqual(campus.validateLesson(validLesson()).ok, true);
+  assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [] })).ok, true);
+  assert.strictEqual(campus.validateLesson(validLesson({ updated_at: '2026-12-08T12:00:00Z' })).ok, false);
+  assert.strictEqual(campus.validateLesson(validLesson({ source_refs: [{ ref: 'x', kind: 'unknown', retrieved_at: NOW }] })).ok, false);
+});
+check('learning campus: council bounds participants, rounds, budgets and approved context classes', () => {
+  assert.strictEqual(campus.validateCouncil(validCouncil()).ok, true);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ max_rounds: 3 })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ context_allowlist: ['task_brief', 'mim_private'] })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ participants: [validCouncil().participants[0], validCouncil().participants[0]] })).ok, false);
+  assert.strictEqual(campus.validateCouncil(validCouncil({ budget: { max_tokens: 999999999, timeout_seconds: 300, max_cost_usd: 2 } })).ok, false);
+});
+check('learning campus: validates destination context packages and evidence-based lifecycle steps', () => {
+  const prepared = validPackage();
+  assert.strictEqual(campus.validateContextPackage(prepared).ok, true);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ expires_at: NOW })).ok, false);
+  assert.strictEqual(campus.validateContextPackage(validPackage({ status: 'injected', evidence: [] })).ok, false);
+  const submitted = campus.advancePackage(prepared, 'submitted', 'adapter-request:abc123', '2026-12-20T12:01:00Z');
+  assert.strictEqual(submitted.ok, true);
+  assert.strictEqual(campus.validateContextPackage(submitted.value).ok, true);
+  assert.strictEqual(campus.advancePackage(submitted.value, 'completed', 'result', '2026-12-20T12:02:00Z').ok, false);
+  assert.strictEqual(campus.advancePackage(submitted.value, 'injected', '', '2026-12-20T12:02:00Z').ok, false);
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
