@@ -196,3 +196,15 @@ Reference: https://code.claude.com/docs/en/hooks
 - [ ] CI passes at the exact PR head.
 
 Until the Claude-side integration gates pass, describe this as a durable shared thread/protocol, not real-time brain delivery.
+
+
+## Current pure checkpoint/cursor primitives
+
+The current validator module also exposes offline-only helpers:
+
+- `validateCursor`: checks a version-1 cursor scoped to one `consumer_id`, with a non-negative `last_sequence` and validated timestamp.
+- `validateCheckpoint`: checks a bounded resume checkpoint containing session/consumer IDs, repository, branch, full commit SHA, cursor sequence, timestamp, and an optional short summary. It rejects unknown fields.
+- `advanceCursor`: returns a new cursor only when the sequence is monotonic; it does not persist state.
+- `readAfterCursor`: filters validated, deduplicated envelopes after the supplied consumer cursor and sorts by sequence. Passing another consumer's cursor does not mutate or consume the first consumer's view.
+
+These are pure helpers only. They do not read Issue #204, write cursor files, persist checkpoints, or connect to Claude hooks. A future transport adapter must persist each consumer cursor atomically and must not advance it until the chosen delivery/acknowledgement policy is satisfied. A crash before persistence should safely replay events; a crash after persistence must be covered by the delivery evidence ledger.
