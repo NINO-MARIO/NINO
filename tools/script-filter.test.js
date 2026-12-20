@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('assert');
 const f=require('./script-filter.js');
+const fs=require('fs'),os=require('os'),path=require('path');
 const snapshot={schema_version:1,kind:'immutable-git-tree-snapshot',repository:'NINO-MARIO/NINO',ancestor:{pull_request:205,merge_commit:f.BASELINE_COMMIT,tree_sha:f.BASELINE_TREE},file_count:f.BASELINE_COUNT,files:Array.from({length:f.BASELINE_COUNT},(_,i)=>({path:'file-'+String(i).padStart(4,'0')+'.js',mode:'100644',sha:'a'.repeat(40)}))};
 assert.strictEqual(f.validateSnapshot(snapshot).ok,true);
 assert.strictEqual(f.validateSnapshot({...snapshot,ancestor:{...snapshot.ancestor,merge_commit:'0'.repeat(40)}}).ok,false);
@@ -10,9 +11,14 @@ assert.deepStrictEqual(f.parseNameStatus('A\0new.js\0M\0old.py\0D\0gone.sh\0'),[
 const a='function alpha(x) { return x + 1; }\n', b='// other comment\nfunction alpha ( x ){return x+1;}\n', c='function beta(y) { return y * 9; }\n';
 assert.strictEqual(f.compare(a,b,'.js').exact,true);
 assert.strictEqual(f.compare(a,c,'.js').exact,false);
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-filter-test-'));
+fs.mkdirSync(path.join(root,'tools'));
+fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function newWorker(){ return true; }');
+fs.writeFileSync(path.join(root,'tools/script-filter.test.js'),'// test fixture');
 const changed=[{status:'A',path:'tools/new-worker.js'}],roles={'tools/new-worker.js':'A distinct useful worker module for validation'};
 const admission={schema_version:1,baseline_commit:f.BASELINE_COMMIT,entries:[{path:'tools/new-worker.js',change:'A',purpose:'A distinct worker that validates a bounded contract.',rationale:'No current runtime module provides this validation behavior.',reuse_check:'Reviewed existing tools and tests; no current capability provides this exact behavior.',tests:['tools/script-filter.test.js']}]};
-assert.strictEqual(f.validateAdmissions(process.cwd(),changed,admission,roles).ok,true);
-assert.strictEqual(f.validateAdmissions(process.cwd(),changed,{...admission,entries:[...admission.entries,...admission.entries]},roles).ok,false);
-assert.strictEqual(f.validateAdmissions(process.cwd(),changed,{...admission,entries:[{...admission.entries[0],tests:['missing-test.js']}]},roles).ok,false);
+assert.strictEqual(f.validateAdmissions(root,changed,admission,roles).ok,true);
+assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[...admission.entries,...admission.entries]},roles).ok,false);
+assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[{...admission.entries[0],tests:['missing-test.js']}]},roles).ok,false);
+fs.rmSync(root,{recursive:true,force:true});
 console.log('script-filter tests passed');
