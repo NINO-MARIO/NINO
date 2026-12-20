@@ -77,7 +77,63 @@ function deduplicate(envelopes) {
   return out;
 }
 
+
+const CURSOR_REQUIRED = ['schema_version', 'consumer_id', 'last_sequence', 'updated_at'];
+const CHECKPOINT_REQUIRED = ['schema_version', 'session_id', 'consumer_id', 'repository', 'branch', 'head_sha', 'cursor_sequence', 'updated_at'];
+
+function validateCursor(value) {
+  const errors = [];
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, errors: ['cursor must be an object'] };
+  CURSOR_REQUIRED.forEach(key => { if (!Object.prototype.hasOwnProperty.call(value, key)) errors.push('missing ' + key); });
+  if (value.schema_version !== 1) errors.push('schema_version must be 1');
+  if (typeof value.consumer_id !== 'string' || !ID_RE.test(value.consumer_id)) errors.push('consumer_id is invalid');
+  if (!Number.isSafeInteger(value.last_sequence) || value.last_sequence < 0) errors.push('last_sequence must be a non-negative safe integer');
+  if (!isRfc3339Timestamp(value.updated_at)) errors.push('updated_at must be a valid RFC3339 timestamp');
+  const allowed = new Set(CURSOR_REQUIRED);
+  Object.keys(value).forEach(key => { if (!allowed.has(key)) errors.push('unknown field ' + key); });
+  return { ok: errors.length === 0, errors };
+}
+
+function validateCheckpoint(value) {
+  const errors = [];
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, errors: ['checkpoint must be an object'] };
+  CHECKPOINT_REQUIRED.forEach(key => { if (!Object.prototype.hasOwnProperty.call(value, key)) errors.push('missing ' + key); });
+  if (value.schema_version !== 1) errors.push('schema_version must be 1');
+  if (typeof value.session_id !== 'string' || !ID_RE.test(value.session_id)) errors.push('session_id is invalid');
+  if (typeof value.consumer_id !== 'string' || !ID_RE.test(value.consumer_id)) errors.push('consumer_id is invalid');
+  if (typeof value.repository !== 'string' || !/^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(value.repository)) errors.push('repository is invalid');
+  if (typeof value.branch !== 'string' || value.branch.length < 1 || value.branch.length > 200 || /[\u0000-\u001f]/.test(value.branch)) errors.push('branch is invalid');
+  if (typeof value.head_sha !== 'string' || !/^[a-f0-9]{40}$/i.test(value.head_sha)) errors.push('head_sha must be a full commit SHA');
+  if (!Number.isSafeInteger(value.cursor_sequence) || value.cursor_sequence < 0) errors.push('cursor_sequence must be a non-negative safe integer');
+  if (!isRfc3339Timestamp(value.updated_at)) errors.push('updated_at must be a valid RFC3339 timestamp');
+  if (value.summary !== undefined && (typeof value.summary !== 'string' || value.summary.length > 4000)) errors.push('summary exceeds the safe size limit');
+  const allowed = new Set(CHECKPOINT_REQUIRED.concat(['summary']));
+  Object.keys(value).forEach(key => { if (!allowed.has(key)) errors.push('unknown field ' + key); });
+  return { ok: errors.length === 0, errors };
+}
+
+function advanceCursor(cursor, sequence, updatedAt) {
+  const checked = validateCursor(cursor);
+  if (!checked.ok) return { ok: false, errors: checked.errors, value: null };
+  if (!Number.isSafeInteger(sequence) || sequence < cursor.last_sequence) {
+    return { ok: false, errors: ['sequence cannot move cursor backwards'], value: null };
+  }
+  if (!isRfc3339Timestamp(updatedAt)) return { ok: false, errors: ['updated_at must be a valid RFC3339 timestamp'], value: null };
+  return { ok: true, errors: [], value: Object.assign({}, cursor, { last_sequence: sequence, updated_at: updatedAt }) };
+}
+
+function readAfterCursor(envelopes, cursor) {
+  const checked = validateCursor(cursor);
+  if (!checked.ok) return { ok: false, errors: checked.errors, events: [] };
+  if (!Array.isArray(envelopes)) return { ok: false, errors: ['envelopes must be an array'], events: [] };
+  const valid = deduplicate(envelopes)
+    .filter(item => item.sequence > cursor.last_sequence)
+    .sort((a, b) => a.sequence - b.sequence);
+  return { ok: true, errors: [], events: valid };
+}
+
 module.exports = {
   MAX_CONTENT_CHARS, MAX_EVIDENCE_ITEMS, MAX_EVIDENCE_CHARS,
   validateEnvelope, parseEnvelope, deduplicate,
+  validateCursor, validateCheckpoint, advanceCursor, readAfterCursor,
 };
