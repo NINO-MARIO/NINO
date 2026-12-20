@@ -59,6 +59,11 @@ async function run() {
   assert.ok(!context.includes('owner_task_context'));
   assert.ok(context.length <= bridge.DEFAULTS.maxContextChars);
 
+  const emptyContext = bridge.buildContext([], config, 'SessionStart');
+  assert.ok(emptyContext.includes('Inbox is currently empty'));
+  assert.ok(emptyContext.includes('does not mean the task is complete'));
+
+
   let fetchCount = 0;
   let requestedUrl = '';
   const fakeFetch = async (url, options) => {
@@ -97,6 +102,17 @@ async function run() {
     }),
     /HTTP 503/
   );
+
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = undefined;
+    await assert.rejects(
+      bridge.runHook(JSON.stringify({ hook_event_name: 'SessionStart' }), { env }),
+      /Node.js 18\+ with built-in fetch is required/
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 
   console.log('PASS Claude Code same-task inbox bridge tests');
 }
