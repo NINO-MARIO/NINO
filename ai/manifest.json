@@ -256,8 +256,8 @@
   },
   {
    "path": "house/coordination-model.js",
-   "bytes": 11947,
-   "sha": "411aebe0ea16e8a4"
+   "bytes": 12766,
+   "sha": "10b4426cb24bccef"
   },
   {
    "path": "house/coordinator.js",
@@ -296,8 +296,8 @@
   },
   {
    "path": "house/test.js",
-   "bytes": 65797,
-   "sha": "eece76897ed73ec6"
+   "bytes": 66059,
+   "sha": "3ad365d713bb15d6"
   },
   {
    "path": "index.html",

@@ -121,6 +121,8 @@ function analyzeTaskGraph(tasks) {
     task.depends_on.forEach(dependencyId => {
       if (!byId.has(dependencyId)) {
         unresolvedDependencies.push({ task_id: task.task_id, depends_on: dependencyId });
+        // A missing reference is an unsatisfied dependency, not a graph root.
+        indegree.set(task.task_id, indegree.get(task.task_id) + 1);
         return;
       }
       dependents.get(dependencyId).push(task.task_id);
@@ -183,8 +185,25 @@ function analyzeTaskGraph(tasks) {
   ids.forEach(id => { if (!indexes.has(id)) connect(id); });
 
   const cycleTaskIds = ids.filter(id => cycleMembers.has(id));
-  const processed = new Set(topologicalOrder);
-  const cycleBlockedTaskIds = ids.filter(id => !processed.has(id) && !cycleMembers.has(id));
+  const unresolvedRoots = new Set(unresolvedDependencies.map(item => item.task_id));
+  function collectBlocked(roots) {
+    const blocked = new Set(roots);
+    const queue = Array.from(roots);
+    while (queue.length) {
+      const id = queue.shift();
+      dependents.get(id).forEach(dependentId => {
+        if (!blocked.has(dependentId)) {
+          blocked.add(dependentId);
+          queue.push(dependentId);
+        }
+      });
+    }
+    return blocked;
+  }
+  const unresolvedBlocked = collectBlocked(unresolvedRoots);
+  const cycleBlocked = collectBlocked(cycleMembers);
+  const cycleBlockedTaskIds = ids.filter(id => cycleBlocked.has(id) && !cycleMembers.has(id));
+  const unresolvedBlockedTaskIds = ids.filter(id => unresolvedBlocked.has(id));
   const value = {
     node_count: ids.length,
     edge_count: edges.length,
@@ -198,6 +217,7 @@ function analyzeTaskGraph(tasks) {
     topological_order: topologicalOrder,
     dependency_layers: dependencyLayers,
     unresolved_dependencies: unresolvedDependencies,
+    unresolved_blocked_task_ids: unresolvedBlockedTaskIds,
     cycle_task_ids: cycleTaskIds,
     cycle_blocked_task_ids: cycleBlockedTaskIds,
     has_cycle: cycleTaskIds.length > 0,

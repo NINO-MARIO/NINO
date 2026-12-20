@@ -749,6 +749,7 @@ check('task graph: reports missing dependencies and distinguishes cycle members 
     validTask({ task_id: 'task-cycle-b', depends_on: ['task-cycle-a'] }),
     validTask({ task_id: 'task-downstream', depends_on: ['task-cycle-a'] }),
     validTask({ task_id: 'task-missing', depends_on: ['task-not-found'] }),
+    validTask({ task_id: 'task-missing-downstream', depends_on: ['task-missing'] }),
     validTask({ task_id: 'task-independent' }),
   ];
   const graph = coordination.analyzeTaskGraph(tasks);
@@ -758,7 +759,9 @@ check('task graph: reports missing dependencies and distinguishes cycle members 
   assert.deepStrictEqual(graph.value.unresolved_dependencies, [
     { task_id: 'task-missing', depends_on: 'task-not-found' },
   ]);
-  assert.deepStrictEqual(graph.value.topological_order, ['task-missing', 'task-independent']);
+  assert.deepStrictEqual(graph.value.unresolved_blocked_task_ids, ['task-missing', 'task-missing-downstream']);
+  assert.deepStrictEqual(graph.value.topological_order, ['task-independent']);
+  assert.deepStrictEqual(graph.value.dependency_layers, [['task-independent']]);
   assert.strictEqual(graph.value.has_cycle, true);
 });
 
