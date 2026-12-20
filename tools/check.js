@@ -446,6 +446,17 @@ if (!files.includes('tools/lanes.json')) {
     if (!lifecycle.every(state => String(collaboration.shared_transport || '').includes(state))) {
       fail('shared transport must distinguish posted/fetched/injected/acknowledged/completed');
     } else ok();
+    if (files.includes('tools/lane-check.py')) {
+      try {
+        const output = execFileSync('python3', ['-I', path.join(ROOT, 'tools/lane-check.py'), '--self-test'], {
+          cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
+        });
+        if (!output.includes('lane-check self-test: PASS')) fail('lane-check self-test did not report PASS');
+        else ok();
+      } catch (error) {
+        fail('lane-check self-test failed: ' + (error.status === undefined ? 'could not execute Python self-test' : 'exit code ' + error.status));
+      }
+    }
     for (const [name, group] of Object.entries(config.lanes || {})) {
       const peersText = group.collaborators || '';
       if (!peers.every(peer => peersText.includes(peer))) fail(name + ': technical path group demotes a first-class peer');
