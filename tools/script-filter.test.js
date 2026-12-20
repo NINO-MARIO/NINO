@@ -28,6 +28,13 @@ const legacyChange=[{status:'M',path:'tools/existing.js'}],legacyRoles={'tools/e
 const legacyEntry={path:'tools/existing.js',change:'M',purpose:'Preserve and improve the existing ancestor capability.',rationale:'A verified correction is needed for a behavior already present in the PR205 ancestor.',reuse_check:'The existing implementation is retained and improved rather than introducing a parallel implementation.',tests:['tools/script-filter.test.js']};
 assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[legacyEntry]},legacyRoles).ok,false,'PR205-derived changes must declare preserved capabilities');
 assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[{...legacyEntry,preserves:['Existing module behavior and public call contract']} ]},legacyRoles).ok,true);
+const trustedRoot=fs.mkdtempSync(path.join(os.tmpdir(),'nino-trusted-workflow-'));
+fs.mkdirSync(path.join(trustedRoot,'.github','workflows'),{recursive:true});
+fs.writeFileSync(path.join(trustedRoot,'.github','workflows','ci.yml'),'run: node tools/script-filter.test.js');
+assert.strictEqual(f.validateAdmissions(root,changed,admission,roles,trustedRoot).ok,true,'trusted base workflow must authorize the test wiring');
+fs.writeFileSync(path.join(trustedRoot,'.github','workflows','ci.yml'),'# test reference intentionally absent');
+assert.strictEqual(f.validateAdmissions(root,changed,admission,roles,trustedRoot).ok,false,'PR-side workflow text cannot replace trusted base workflow wiring');
+fs.rmSync(trustedRoot,{recursive:true,force:true});
 
 fs.rmSync(root,{recursive:true,force:true});
 console.log('script-filter tests passed');
