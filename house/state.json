@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T02:35:14.053Z",
+  "generatedAt": "2026-12-20T02:50:31.886Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "a1a574f",
-      "fullSha": "a1a574f777eda60dda1c570d8ecd2ad3bd6d4569",
-      "date": "2026-12-20T02:13:44+00:00",
-      "subject": "chore(house): regenerate state after squash merges (#207)"
+      "sha": "2804a69",
+      "fullSha": "2804a69c8efc54fc144bd7b9ab38592cc1d509f8",
+      "date": "2026-12-20T02:50:13+00:00",
+      "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
     },
     "recent": [
+      {
+        "sha": "2804a69",
+        "date": "2026-12-20T02:50:13+00:00",
+        "subject": "tools: เพิ่มแผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน"
+      },
+      {
+        "sha": "19eda7d",
+        "date": "2026-12-20T02:49:48+00:00",
+        "subject": "fix(ci): add source label to 9arm base URL (#206)"
+      },
       {
         "sha": "a1a574f",
         "date": "2026-12-20T02:13:44+00:00",
@@ -39,23 +49,13 @@
         "sha": "a2e7c23",
         "date": "2026-12-20T01:47:32+00:00",
         "subject": "docs: add RepoScout operator guide (#203)"
-      },
-      {
-        "sha": "653e3d8",
-        "date": "2026-12-20T08:12:21+07:00",
-        "subject": "docs: add RepoScout shared tooling plan and skill"
-      },
-      {
-        "sha": "158e628",
-        "date": "2026-12-19T23:34:33+07:00",
-        "subject": "docs: record native cancellation cross-request hazard"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
       "pullRefs": 201,
-      "mergedPrs": 171
+      "mergedPrs": 172
     }
   },
   "gh": {
@@ -65,13 +65,6 @@
     "repo": "NINO-MARIO/nino",
     "takenAt": null,
     "openPulls": [
-      {
-        "number": 206,
-        "title": "fix(ci): add source label to 9arm base URL for provider lint",
-        "createdAt": "2026-12-20T02:07:24Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/206",
-        "draft": false
-      },
       {
         "number": 205,
         "title": "house: define shared conversation bus for Claude lanes",
@@ -138,31 +131,31 @@
     ],
     "mainRuns": [
       {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "19eda7d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373037",
+        "createdAt": "2026-12-20T02:49:51Z"
+      },
+      {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "a1a574f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50569169505",
-        "createdAt": "2026-12-20T02:13:47Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "19eda7d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373070",
+        "createdAt": "2026-12-20T02:49:51Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "a1a574f",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50569169618",
-        "createdAt": "2026-12-20T02:13:47Z"
-      },
-      {
-        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "38178f8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961138",
-        "createdAt": "2026-12-20T02:11:29Z"
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "19eda7d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50572373087",
+        "createdAt": "2026-12-20T02:49:51Z"
       }
     ]
   },
@@ -171,9 +164,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 319539,
+    "tokens": 325499,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T02:35:13.426Z",
+    "at": "2026-12-20T02:50:31.715Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
