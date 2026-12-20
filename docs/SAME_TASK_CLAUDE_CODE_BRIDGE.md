@@ -29,7 +29,8 @@ It does not prove that Claude read the context, acknowledge the task, finish the
 
 No active `.claude/settings.json` is committed. This is intentional: command hooks run with the user's permissions, and project settings can run automatically in non-interactive `-p`/SDK sessions. Review the script first and install only in a local, trusted interactive Claude Code workspace.
 
-1. Set the shared task ID in the environment before starting Claude Code.
+1. Requires Node.js 18 or newer because the hook uses the built-in `fetch` and `AbortController` APIs. If they are unavailable, the hook writes a diagnostic to stderr and still allows the Claude prompt to proceed.
+2. Set the shared task ID in the environment before starting Claude Code.
 
 PowerShell:
 
@@ -44,7 +45,7 @@ macOS/Linux:
 NINO_COLLAB_TASK_ID=nino-honey-room-review-2026-12-21-01 claude
 ```
 
-2. Merge this hook fragment into the user's local `.claude/settings.local.json`. Preserve any existing settings; do not overwrite the file.
+3. Merge this hook fragment into the user's local `.claude/settings.local.json`. Preserve any existing settings; do not overwrite the file.
 
 Claude Code command hooks require one shell command string in `command`; do not split the executable and script path into a separate `args` property. The regression test parses this exact JSON example to prevent configuration drift.
 
@@ -78,9 +79,9 @@ Claude Code command hooks require one shell command string in `command`; do not 
 }
 ```
 
-3. Start a new interactive session in the trusted repository. Use `NINO sync` in a prompt to request a mid-session refresh.
-4. Inspect `/hooks` and the Claude Code debug log to verify the hook ran and its `additionalContext` was accepted.
-5. Ask Claude to acknowledge the exact task ID and head in Issue #204. The bridge itself never posts acknowledgements.
+4. Start a new interactive session in the trusted repository. Use `NINO sync` in a prompt to request a mid-session refresh.
+5. Inspect `/hooks` and the Claude Code debug log to verify the hook ran and its `additionalContext` was accepted.
+6. Ask Claude to acknowledge the exact task ID and head in Issue #204. The bridge itself never posts acknowledgements.
 
 ## Delivery evidence
 
