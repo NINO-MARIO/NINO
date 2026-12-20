@@ -512,7 +512,7 @@ c2.ninoSys._hook();
     ok(lifecycle.every(state => (collaboration.shared_transport || '').includes(state)),
       'shared transport distinguishes every delivery lifecycle state');
     for (const [name, lane] of Object.entries(laneConfig.lanes || {})) {
-      const description = lane.owner || '';
+      const description = lane.collaborators || '';
       ok(['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'].every(peer => description.includes(peer)),
         'technical path group ' + name + ' keeps every peer at equal standing');
       ok(description.includes('ไม่ใช่เจ้าของ task'),
@@ -520,6 +520,22 @@ c2.ninoSys._hook();
       ok(Array.isArray(lane.paths) && lane.paths.length > 0,
         'technical path group ' + name + ' has explicit path patterns');
     }
+  }
+
+
+  console.log('== pull-request merge readiness');
+  {
+    const mergeGuard = require('../merge-guard.js');
+    ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2 }).ok,
+      'open, ready, non-empty PR passes metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: true, changed_files: 2 }).ok,
+      'draft PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'closed', draft: false, changed_files: 2 }).ok,
+      'closed PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 0 }).ok,
+      'empty PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: null }).ok,
+      'unknown changed-file count fails closed');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
