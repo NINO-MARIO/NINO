@@ -50,3 +50,13 @@ The Git history must include PR #205 and `origin/archive/pr205-ancestor`. House 
 - Every mapped test file and literal evidence anchor must exist; all mapped test paths must also be listed in the script admission record and wired into workflow YAML.
 - In trusted-base mode, the capability map, evidence test contents, and workflow wiring are read from the trusted base checkout. A PR cannot replace its own evidence by editing the map, test anchors, or workflow.
 - This is a fail-closed admission contract, not semantic proof that every production behavior is correct. Exact-head CI must execute the tests; entries marked `partial` or `gap` remain unqualified for ancestor-script changes until their coverage is improved and reviewed.
+
+
+## Historical admission ledger behavior
+
+The ledger is candidate-diff aware. Every script changed in the current
+candidate must have an exact matching record. Records for unchanged scripts
+that were admitted in earlier candidates may remain for audit continuity, but
+their paths must still exist. A previously accepted deletion may remain as a
+historical record only when it carries a detailed retirement reason. A missing
+historical script without an accepted retirement record fails closed.
