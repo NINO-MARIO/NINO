@@ -67,6 +67,56 @@ function summarize(input) {
   }
   graph.forEach((_, id) => visit(id));
 
+  const activeStates = new Set(['claimed', 'running', 'review']);
+  function normalizeScope(scope) { return scope.replace(/\\/+$/, ''); }
+  function scopesOverlap(left, right) {
+    const a = normalizeScope(left);
+    const b = normalizeScope(right);
+    return a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
+  }
+  const conflicts = [];
+  for (let i = 0; i < tasks.length; i += 1) {
+    for (let j = i + 1; j < tasks.length; j += 1) {
+      const a = tasks[i];
+      const b = tasks[j];
+      if (!activeStates.has(a.state) || !activeStates.has(b.state) ||
+          a.repository !== b.repository || a.branch !== b.branch) continue;
+      const overlaps = [];
+      a.path_scope.forEach(left => b.path_scope.forEach(right => {
+        if (scopesOverlap(left, right)) overlaps.push({ left, right });
+      }));
+      if (overlaps.length) conflicts.push({
+        task_ids: [a.task_id, b.task_id], repository: a.repository, branch: a.branch,
+        overlapping_scopes: overlaps,
+      });
+    }
+  }
+  const conflictingTaskIds = new Set();
+  conflicts.forEach(conflict => conflict.task_ids.forEach(id => conflictingTaskIds.add(id)));
+  const readiness = tasks.map(task => {
+    const reasons = [];
+    if (task.state !== 'ready') reasons.push('task-state:' + task.state);
+    task.depends_on.forEach(dep => {
+      if (!taskIds.has(dep)) reasons.push('dependency-missing:' + dep);
+      else if (tasksById.get(dep).state !== 'completed') reasons.push('dependency-unfinished:' + dep);
+    });
+    if (conflictingTaskIds.has(task.task_id)) reasons.push('file-scope-conflict');
+    if (task.state === 'ready') {
+      if (task.owner_id === null) reasons.push('agent-unassigned');
+      else {
+        const owner = agents.find(agent => agent.agent_id === task.owner_id);
+        if (!owner) reasons.push('agent-not-found');
+        else {
+          const age = observedMs - Date.parse(owner.updated_at);
+          if (owner.state !== 'available' || age < 0 || age > MAX_AGENT_AGE_MS) reasons.push('agent-unavailable-or-stale');
+          task.requested_capabilities.forEach(capability => {
+            if (!owner.capabilities.includes(capability)) reasons.push('capability-missing:' + capability);
+          });
+        }
+      }
+    }
+    return { task_id: task.task_id, eligible: reasons.length === 0, reasons };
+  });
   const observedMs = Date.parse(input.observed_at);
   const agentCounts = { declared: 0, available: 0, busy: 0, degraded: 0, offline: 0, retired: 0, stale: 0 };
   agents.forEach(agent => {
@@ -90,8 +140,11 @@ function summarize(input) {
     unresolved_dependencies: unresolvedDependencies,
     waiting_dependency_count: waitingDependencies.length,
     waiting_dependencies: waitingDependencies,
+    readiness,
+    conflict_count: conflicts.length,
+    conflicts,
     dependency_cycle: hasCycle,
-    health: hasCycle || unresolvedDependencies.length || waitingDependencies.length || agentCounts.stale || agentCounts.degraded ||
+    health: hasCycle || unresolvedDependencies.length || agentCounts.stale || agentCounts.degraded ||
       taskCounts.blocked || taskCounts.failed ? 'degraded' : 'observed',
   };
   return { ok: true, errors: [], value };
