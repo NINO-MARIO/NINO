@@ -64,9 +64,10 @@ function findGlobalCollisions(root,changed){
  return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
 }
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
-function validateCapabilityPreservation(root,changed,entry){
+function validateCapabilityPreservation(root,changed,entry,trustedRoot){
+ const evidenceRoot=trustedRoot||root;
  let matrix;
- try{matrix=JSON.parse(fs.readFileSync(path.join(root,CAPABILITY_MAP),'utf8'));}catch(e){return bad('cannot read PR #205 capability map: '+e.message);}
+ try{matrix=JSON.parse(fs.readFileSync(path.join(evidenceRoot,CAPABILITY_MAP),'utf8'));}catch(e){return bad('cannot read PR #205 capability map: '+e.message);}
  if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('PR #205 capability map schema/ancestor invalid');
  const expected=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
  if(!expected.length)return bad('no mapped PR #205 capability for changed ancestor script: '+changed.path);
@@ -82,8 +83,8 @@ function validateCapabilityPreservation(root,changed,entry){
   for(const test of cap.tests){
    if(!test||typeof test.path!=='string'||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
    requiredTests.add(test.path);
-   const file=path.join(root,test.path);
-   if(!fs.existsSync(file))return bad('mapped capability regression test is missing: '+test.path);
+   const file=path.join(evidenceRoot,test.path);
+   if(!fs.existsSync(file))return bad('trusted mapped capability regression test is missing: '+test.path);
    const source=fs.readFileSync(file,'utf8');
    for(const anchor of test.anchors)if(typeof anchor!=='string'||!anchor||!source.includes(anchor))return bad('mapped capability test anchor missing: '+cap.id+' -> '+test.path+' -> '+anchor);
   }
@@ -101,7 +102,7 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
  for(const c of scripts){const e=map.get(c.path);if(!e)return bad('script quarantined: missing admission record for '+c.path);
  if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
  if(ancestorPaths.has(c.path)){
-  const preserved=validateCapabilityPreservation(root,c,e);if(!preserved.ok)return preserved;
+  const preserved=validateCapabilityPreservation(root,c,e,workflowRoot);if(!preserved.ok)return preserved;
   if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a PR #205-derived script requires a detailed retirement reason: '+c.path);
  }
  if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
