@@ -55,7 +55,7 @@ function findGlobalCollisions(root,changed){
   const file=path.join(root,c.path);if(!fs.existsSync(file))continue;
   const own=topLevelNames(fs.readFileSync(file,'utf8'));
   for(const other of loaded.keys()){
-   if(other===c.path||!loaded.get(other).size||!fs.existsSync(path.join(root,other)))continue;
+   if(other===c.path||![...loaded.get(c.path)].some(page=>loaded.get(other).has(page))||!fs.existsSync(path.join(root,other)))continue;
    const theirs=topLevelNames(fs.readFileSync(path.join(root,other),'utf8'));
    for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
   }
