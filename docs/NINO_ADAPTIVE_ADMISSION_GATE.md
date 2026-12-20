@@ -56,7 +56,7 @@ It does **not** yet:
 - obtain external reviewer/AI consensus;
 - update the `main` ref or perform promotion.
 
-Those operations must be implemented as separate, auditable phases using existing repository tools where possible. Do not describe Phase 1 as a complete automated admission or promotion system.
+Those operations must be implemented as separate, auditable phases using existing repository tools where possible. Do not describe Phase 1 as a complete automated admission or promotion system.\n\nThe current Android workflow only runs on pushes to `main`/`master`, so a push to this candidate branch produced no GitHub Actions run. The new unit test was executed independently in Node (18 assertions passed), but the full repository static/CI suite has not yet run against this candidate. Candidate-branch CI must be added before this policy can be used as a fully automated admission gate.
 
 ## Safety invariants
 
