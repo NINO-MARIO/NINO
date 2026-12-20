@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs a prepared web tree into the OTA bundle: web-bundle.zip + bundle.json (+ bundle.json.sig) + latest.json.
-# usage: tools/ci/make-bundle.sh WEB_DIR OUT_DIR      env: GITHUB_SHA GITHUB_RUN_NUMBER [NINO_KEYSTORE NINO_KS_PASS]
+# usage: tools/ci/make-bundle.sh WEB_DIR OUT_DIR      env: GITHUB_SHA GITHUB_RUN_NUMBER SIGNED NINO_KEYSTORE NINO_KS_PASS
 set -euo pipefail
 WEB="${1:?web dir}"; OUT="${2:?out dir}"
 SHA="${GITHUB_SHA:?}"; RUN="${GITHUB_RUN_NUMBER:?}"

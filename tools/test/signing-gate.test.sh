@@ -12,7 +12,7 @@ cat > "$TMP/bin/keytool" <<EOF
 echo "SHA256: $FP"
 EOF
 chmod +x "$TMP/bin/keytool"
-: > "$TMP/keystore"
+printf 'fake-keystore-bytes' > "$TMP/keystore"
 : > "$TMP/env"
 run_fail() {
   if "$@" >"$TMP/out" 2>&1; then
