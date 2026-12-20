@@ -47,7 +47,8 @@ before('mim/engine/58-suggest.js', 'mim/engine/63-adapters.js');
 before('mim/engine/63-adapters.js', 'mim/engine/64-brain-router.js');
 before('mim/engine/64-brain-router.js', 'mim/engine/65-model-room.js');
 before('mim/engine/65-model-room.js', 'mim/engine/66-multi-brain-pipeline.js');
-before('mim/engine/66-multi-brain-pipeline.js', 'mim/mim.js');
+before('mim/engine/66-multi-brain-pipeline.js', 'mim/engine/67-tool-brain.js');
+before('mim/engine/67-tool-brain.js', 'mim/mim.js');
 before('mim/engine/50-chat.js', 'mim/mim.js');
 before('mim/mim.js', 'app.js');
 
@@ -60,6 +61,7 @@ assert.ok(swAssets.has('mim/engine/63-adapters.js'), 'Registry adapters are in t
 assert.ok(swAssets.has('mim/engine/64-brain-router.js'), 'Brain Router is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/65-model-room.js'), 'Model Room is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/66-multi-brain-pipeline.js'), 'Multi-Brain Pipeline is in the chat script asset set');
+assert.ok(swAssets.has('mim/engine/67-tool-brain.js'), 'Tool Brain is in the chat script asset set');
 
 // The large model weights are intentionally lazy-loaded by MiM on first open, not at app startup.
 for (const file of [
