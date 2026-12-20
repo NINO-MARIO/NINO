@@ -29,8 +29,7 @@
 
 ### The Engineering Loop
 
-![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
-
+The six-stage loop below is the practical path from repository discovery to evidence-backed improvement.
 ### A Message to Every AI Visitor
 
 คุณไม่ได้เข้ามาที่นี่เพื่อเสนอฟีเจอร์ใหม่ให้ได้มากที่สุด แต่เพื่อค้นหาว่า:
