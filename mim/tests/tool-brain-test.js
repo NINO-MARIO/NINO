@@ -38,6 +38,17 @@ async function main() {
   assert.deepStrictEqual(Array.from(descriptor.capabilities), ['tool.plan']);
   assert.strictEqual(descriptor.run, undefined, 'registry exposes no implementation function');
 
+  // Catalog coverage is checked against the actual existing GitHub Agent tool table.
+  // This reads the reserved Agent file only; it does not modify or execute it.
+  const toolBrainSource = fs.readFileSync(path.join(ROOT, 'mim/engine/67-tool-brain.js'), 'utf8');
+  const githubAgentSource = fs.readFileSync(path.join(ROOT, 'github-agent.js'), 'utf8');
+  const catalogBlock = toolBrainSource.match(/const CATALOG = Object\.freeze\(\{([\s\S]*?)\n  \}\);/);
+  assert.ok(catalogBlock, 'Tool Brain catalog block exists');
+  const catalogNames = new Set(Array.from(catalogBlock[1].matchAll(/^\\s*(gh_[a-z_]+): meta\\(/gm), m => m[1]));
+  const agentToolNames = new Set(Array.from(githubAgentSource.matchAll(/\\bT\\.(gh_[a-z_]+)\\s*=/g), m => m[1]));
+  for (const name of agentToolNames) assert.ok(catalogNames.has(name), 'existing GitHub Agent tool must be risk-classified: ' + name);
+  assert.ok(catalogNames.has('gh_mkdir'), 'orchestrator special-case gh_mkdir must be risk-classified');
+
   const read = await assess('gh_read', { path: 'README.md' });
   assert.strictEqual(read.status, 'ok');
   assert.strictEqual(read.value.decision, 'propose_read_only');
@@ -46,6 +57,20 @@ async function main() {
   assert.strictEqual(read.value.executionMode, 'proposal-only');
   assert.strictEqual(read.value.executionAuthority, false);
   assert.strictEqual(read.value.trustedGateRequired, true);
+
+  for (const name of ['gh_multi_read', 'gh_read_func', 'gh_diagnose']) {
+    const result = await assess(name, { path: 'README.md' });
+    assert.strictEqual(result.value.decision, 'propose_read_only', name + ' is read-only');
+    assert.strictEqual(result.value.riskTier, 'T0', name + ' must be T0');
+    assert.strictEqual(result.value.mutatesState, false);
+    assert.strictEqual(result.value.networkAccess, false);
+  }
+
+  const mkdir = await assess('gh_mkdir', { path: 'new-folder' });
+  assert.strictEqual(mkdir.value.decision, 'require_owner_approval');
+  assert.strictEqual(mkdir.value.riskTier, 'T2');
+  assert.strictEqual(mkdir.value.mutatesState, true);
+  assert.strictEqual(mkdir.value.executionAuthority, false);
 
   const write = await assess('gh_edit', { path: 'README.md', content: 'not executed' });
   assert.strictEqual(write.value.decision, 'require_owner_approval');
