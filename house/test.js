@@ -457,7 +457,7 @@ check('delivery store: recovery rejects unknown ledger envelope fields', () => {
   fs.writeFileSync(unknown, JSON.stringify({
     schema_version: 1, ledger_sequence: 1, previous_hash: '0'.repeat(64),
     delivery: postedRecord, hash: '0'.repeat(64), admin_override: true,
-  }) + '\\n');
+  }) + '\n');
   assert.throws(() => deliveryStore.readLedger(unknown), /chain or record validation/);
 });
 check('delivery store: consumer histories remain independent in the ledger', () => {
@@ -471,8 +471,8 @@ check('delivery store: consumer histories remain independent in the ledger', () 
   });
   deliveryStore.appendTransition(ledgerPath, otherFetched);
   const restored = deliveryStore.readLedger(ledgerPath);
-  assert.strictEqual(restored.latest['msg-ledger-independent\\nclaude-session-b'].status, 'fetched');
-  assert.strictEqual(restored.latest['msg-ledger-0001\\nclaude-session-a'].status, 'fetched');
+  assert.strictEqual(restored.latest['msg-ledger-independent\nclaude-session-b'].status, 'fetched');
+  assert.strictEqual(restored.latest['msg-ledger-0001\nclaude-session-a'].status, 'fetched');
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
