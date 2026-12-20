@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:44:50.673Z",
+  "generatedAt": "2026-12-20T02:11:37.109Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -9,26 +9,31 @@
   "alerts": [
     {
       "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา docs/reposcout-operator-guide-2026-12-20 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "sev": "med",
+      "title": "สาขา fix/main-house-state-after-203 ยังไม่มีบนรีโมต",
+      "detail": "ผล git ls-remote ยืนยันแล้ว"
     }
   ],
   "git": {
-    "branch": "docs/reposcout-operator-guide-2026-12-20",
+    "branch": "fix/main-house-state-after-203",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "407bc2e",
-      "fullSha": "407bc2ee6884080e437cf436447b1e1fc33608de",
-      "date": "2026-12-20T01:28:40+00:00",
-      "subject": "docs(reposcout): เพิ่มคู่มือปฏิบัติการสำหรับ ChatGPT และผู้ดูแล"
+      "sha": "38178f8",
+      "fullSha": "38178f82678388b504f5f9bd6babd817bb50b05c",
+      "date": "2026-12-20T02:11:26+00:00",
+      "subject": "Add offline character chat to Android Home (#188)"
     },
     "recent": [
       {
-        "sha": "407bc2e",
-        "date": "2026-12-20T01:28:40+00:00",
-        "subject": "docs(reposcout): เพิ่มคู่มือปฏิบัติการสำหรับ ChatGPT และผู้ดูแล"
+        "sha": "38178f8",
+        "date": "2026-12-20T02:11:26+00:00",
+        "subject": "Add offline character chat to Android Home (#188)"
+      },
+      {
+        "sha": "a2e7c23",
+        "date": "2026-12-20T01:47:32+00:00",
+        "subject": "docs: add RepoScout operator guide (#203)"
       },
       {
         "sha": "653e3d8",
@@ -44,18 +49,13 @@
         "sha": "4bf3191",
         "date": "2026-12-19T19:29:30+07:00",
         "subject": "Reduce raw chat context to the latest 10 messages (#186)"
-      },
-      {
-        "sha": "3fba8f7",
-        "date": "2026-12-19T19:11:27+07:00",
-        "subject": "fix(terminal): redact native restart errors (#185)"
       }
     ],
     "remote": {
       "status": "ok",
-      "branchOnRemote": true,
-      "pullRefs": 199,
-      "mergedPrs": 168
+      "branchOnRemote": false,
+      "pullRefs": 200,
+      "mergedPrs": 170
     }
   },
   "gh": {
@@ -66,17 +66,17 @@
     "takenAt": null,
     "openPulls": [
       {
+        "number": 206,
+        "title": "fix(ci): add source label to 9arm base URL for provider lint",
+        "createdAt": "2026-12-20T02:07:24Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/206",
+        "draft": true
+      },
+      {
         "number": 205,
         "title": "house: define shared conversation bus for Claude lanes",
         "createdAt": "2026-12-20T01:31:52Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/205",
-        "draft": true
-      },
-      {
-        "number": 203,
-        "title": "docs: เพิ่มคู่มือปฏิบัติการ RepoScout",
-        "createdAt": "2026-12-20T01:28:43Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/203",
         "draft": true
       },
       {
@@ -136,13 +136,6 @@
         "draft": false
       },
       {
-        "number": 188,
-        "title": "Add offline character chat to Android Home",
-        "createdAt": "2026-12-19T12:36:33Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/188",
-        "draft": false
-      },
-      {
         "number": 182,
         "title": "tools: แผนที่เลนและตัวตรวจการชน PR สำหรับงานคู่ขนาน",
         "createdAt": "2026-12-19T09:06:54Z",
@@ -166,31 +159,31 @@
     ],
     "mainRuns": [
       {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "653e3d8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50563572968",
-        "createdAt": "2026-12-20T01:12:24Z"
-      },
-      {
         "name": "NINO Android APK",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "653e3d8",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50563573073",
-        "createdAt": "2026-12-20T01:12:24Z"
+        "conclusion": null,
+        "status": "queued",
+        "headSha": "38178f8",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961221",
+        "createdAt": "2026-12-20T02:11:29Z"
       },
       {
         "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
         "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "4bf3191",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50487491182",
-        "createdAt": "2026-12-19T12:29:32Z"
+        "conclusion": null,
+        "status": "queued",
+        "headSha": "38178f8",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961138",
+        "createdAt": "2026-12-20T02:11:29Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": null,
+        "status": "in_progress",
+        "headSha": "38178f8",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50568961107",
+        "createdAt": "2026-12-20T02:11:29Z"
       }
     ]
   },
@@ -199,9 +192,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 245569,
+    "tokens": 283875,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T01:44:50.266Z",
+    "at": "2026-12-20T02:11:36.439Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }
