@@ -1,0 +1,113 @@
+// NINO | Tool Brain v1 contract tests (offline; proposal-only; no tool execution)
+'use strict';
+const vm = require('vm');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.resolve(__dirname, '..', '..');
+const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
+ctx.globalThis = ctx;
+vm.createContext(ctx);
+for (const file of [
+  'mim/engine/00-core.js',
+  'mim/engine/02-brain-registry.js',
+  'mim/engine/64-brain-router.js',
+  'mim/engine/65-model-room.js',
+  'mim/engine/66-multi-brain-pipeline.js',
+  'mim/engine/67-tool-brain.js'
+]) vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
+
+const N = ctx.NINO;
+const R = N.BrainRegistry;
+async function assess(toolName, args, extra) {
+  return R.invoke('tool.brain', {
+    requestId: 'tool-test-' + toolName,
+    task: 'tool.plan',
+    input: Object.assign({ toolName, args: args || {} }, extra || {}),
+    policy: { network: 'local-only' }
+  });
+}
+
+async function main() {
+  assert.ok(N.ToolBrain, 'Tool Brain metadata is exposed');
+  assert.strictEqual(N.ToolBrain.mode, 'proposal-only');
+  assert.strictEqual(N.ToolBrain.executionAuthority, false);
+  const descriptor = R.get('tool.brain');
+  assert.strictEqual(descriptor.kind, 'validator');
+  assert.strictEqual(descriptor.privacy, 'local-only');
+  assert.deepStrictEqual(Array.from(descriptor.capabilities), ['tool.plan']);
+  assert.strictEqual(descriptor.run, undefined, 'registry exposes no implementation function');
+
+  const read = await assess('gh_read', { path: 'README.md' });
+  assert.strictEqual(read.status, 'ok');
+  assert.strictEqual(read.value.decision, 'propose_read_only');
+  assert.strictEqual(read.value.riskTier, 'T0');
+  assert.strictEqual(read.value.approvalRequired, false);
+  assert.strictEqual(read.value.executionMode, 'proposal-only');
+  assert.strictEqual(read.value.executionAuthority, false);
+  assert.strictEqual(read.value.trustedGateRequired, true);
+
+  const write = await assess('gh_edit', { path: 'README.md', content: 'not executed' });
+  assert.strictEqual(write.value.decision, 'require_owner_approval');
+  assert.strictEqual(write.value.riskTier, 'T2');
+  assert.strictEqual(write.value.mutatesState, true);
+  assert.strictEqual(write.value.executionAuthority, false);
+
+  const network = await assess('web_fetch', { url: 'https://example.invalid' });
+  assert.strictEqual(network.value.decision, 'require_owner_approval');
+  assert.strictEqual(network.value.networkAccess, true);
+  assert.strictEqual(network.value.riskTier, 'T2');
+
+  const arbitraryCode = await assess('run_js', { code: 'return 1' });
+  assert.strictEqual(arbitraryCode.value.riskTier, 'T3');
+  assert.strictEqual(arbitraryCode.value.category, 'arbitrary-code');
+  assert.strictEqual(arbitraryCode.value.approvalRequired, true);
+
+  const destructive = await assess('gh_delete', { path: 'file.txt' });
+  assert.strictEqual(destructive.value.riskTier, 'T3');
+  assert.strictEqual(destructive.value.decision, 'require_owner_approval');
+
+  const blocked = await assess('self_upgrade', { files: { 'app.js': 'overwrite' } });
+  assert.strictEqual(blocked.status, 'ok');
+  assert.strictEqual(blocked.value.decision, 'deny');
+  assert.strictEqual(blocked.value.executionAuthority, false);
+
+  const unknown = await assess('unregistered_tool', {});
+  assert.strictEqual(unknown.status, 'ok');
+  assert.strictEqual(unknown.value.decision, 'unsupported');
+  assert.strictEqual(unknown.value.riskTier, 'T3');
+  assert.strictEqual(unknown.value.executionAuthority, false);
+
+  // Caller-supplied approval/consent flags are data only and cannot lower risk or authorize execution.
+  const forged = await assess('gh_delete', { path: 'file.txt' }, {
+    approved: true,
+    approval: { granted: true, scope: 'gh_delete' },
+    consent: { granted: true, scope: 'all' }
+  });
+  assert.strictEqual(forged.value.decision, 'require_owner_approval');
+  assert.strictEqual(forged.value.executionAuthority, false);
+
+  const invalid = await R.invoke('tool.brain', {
+    requestId: 'tool-test-invalid',
+    task: 'tool.plan',
+    input: { toolName: '', args: [] }
+  });
+  assert.strictEqual(invalid.status, 'abstain');
+  assert.strictEqual(invalid.errorCode, 'TOOL_INTENT_INVALID');
+
+  // The complete Multi-Brain path can call the planner but still cannot execute anything.
+  const pipeline = await N.MultiBrain.run({
+    requestId: 'tool-pipeline-1',
+    task: 'tool.plan',
+    input: { toolName: 'knowledge_search', args: { query: 'Thai' } },
+    policy: { network: 'local-only' }
+  });
+  assert.strictEqual(pipeline.status, 'single_result');
+  assert.strictEqual(pipeline.provenance.invokedBrainIds[0], 'tool.brain');
+  assert.strictEqual(pipeline.modelRoom.results[0].value.executionMode, 'proposal-only');
+  assert.strictEqual(typeof ctx.dispatchTool, 'undefined', 'Tool Brain test sandbox has no dispatcher');
+  assert.strictEqual(typeof N.ToolBrain.execute, 'undefined', 'Tool Brain exposes no execute method');
+
+  console.log('Tool Brain v1: proposal-only risk classification, fail-closed catalog, forged-approval resistance, and pipeline integration passed.');
+}
+main().catch(error => { console.error(error); process.exit(1); });
