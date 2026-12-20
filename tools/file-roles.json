@@ -436,5 +436,6 @@
   "house/PR205-CAPABILITY-TEST-MAP.md": "Human-readable explanation of PR #205 capability-to-test evidence mappings and known coverage gaps",
   "docs/SCRIPT_WATER_TREATMENT.md": "Design and limits of the read-only script admission and quarantine gate",
   "tools/test/terminal-agent-workspace.test.js": "Static safety-contract regression tests for Terminal Agent workspace and candidate worktree operations",
-  "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission"
+  "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission",
+  ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only candidate CI: exact-commit syntax and focused tests only; no secrets, APK/OTA publication, or main promotion"
 }
