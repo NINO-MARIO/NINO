@@ -84,12 +84,28 @@ check('ไม่มีการเรียกโมเดลภายนอก�
   assert.ok(!/NINOMimLLM/.test(chatSrc), '50-chat.js ไม่อ้าง NINOMimLLM');
 });
 
-check('ป้ายไม่มั่นใจเป็นค่าบูลีนเสมอ และไม่เปลี่ยนคำตอบ', () => {
-  outs.length = 0;
-  chat.handle(seedQ);
-  const m = outs[outs.length - 1];
-  assert.ok(m.unsure === undefined || m.unsure === true, 'ค่า unsure ถูกต้อง');
-  assert.ok(m.text.indexOf(seedA.slice(0, 8)) >= 0, 'คำตอบยังเป็นคำตอบเดิมจากความรู้');
+check('คำตอบที่ไม่มีคำเนื้อหาร่วมถูกทำเครื่องหมายไม่มั่นใจ โดยไม่แก้คำตอบหรือแหล่งอ้างอิง', () => {
+  const originalThink = thinker.think;
+  const originalContent = thinker._content;
+  store.teach('หัวข้อบันทึกเฉพาะ', 'คำตอบเดิมจากคลัง');
+  const entry = store.find('หัวข้อบันทึกเฉพาะ');
+  thinker._content = (text) => text === 'ถามคนละเรื่อง' ? ['คำถามเฉพาะ'] : ['หัวข้อเฉพาะ'];
+  thinker.think = function* () {
+    yield { kind: 'start', text: 'เริ่มคิด' };
+    return { kind: 'answer', text: entry.a, entry };
+  };
+  try {
+    outs.length = 0;
+    chat.handle('ถามคนละเรื่อง');
+    const m = outs[outs.length - 1];
+    assert.strictEqual(m.unsure, true, 'คำถามและหัวข้อความรู้ไม่มีคำเนื้อหาร่วม');
+    assert.strictEqual(m.text, entry.a, 'ป้ายไม่มั่นใจไม่เปลี่ยนข้อความคำตอบ');
+    assert.ok(Array.isArray(m.refs) && m.refs.some(r => r.q === entry.q && r.role === 'หลัก'),
+      'ยังอ้างอิงรายการความรู้ที่ใช้จริง');
+  } finally {
+    thinker.think = originalThink;
+    thinker._content = originalContent;
+  }
 });
 
 check('เมื่อยังไม่มีผลตอบรับ โมเดลเลือกจากกลุ่มที่ผ่านเกณฑ์ และถอยกลับเป็นผู้ชนะเดิมถ้าโมเดลไม่พร้อม', () => {
@@ -176,20 +192,38 @@ check('คำสั่ง "ประวัติร่าง" ตอบราย
   assert.ok(before >= 1, 'คำถามก่อนหน้าถูกคิด');
 });
 
-// หยุดการคิดกลางคันได้: ตัวคิดปิดตัว และได้คำตอบ cancelled (ทำแบบ async เพราะขั้นถูกส่งทีละเฟรม)
+// หยุดการคิดกลางคันได้: ปิดรอบคิดครั้งเดียว ไม่ปล่อยคำตอบค้าง และรอบถัดไปยังทำงาน
 const cancelCheck = (async () => {
   sb.MimTransformerLM = { ready: () => true, sample: function* () { for (let i = 0; i < 60; i++) yield 'ก'; } };
   const seen = [];
+  const events = [];
   const onOut = (m) => seen.push(m.kind);
   bus.on('chat.out', onOut);
+  bus.on('think.begin', () => events.push('begin'));
+  bus.on('think.step', () => events.push('step'));
+  bus.on('think.end', () => events.push('end'));
+
   const p = chat.handleLive('ฝนตกที่ไหน');
   setTimeout(() => bus.emit('chat.cancel'), 0);
   await p;
-  bus.off && bus.off('chat.out', onOut);
+
+  const cancelledKinds = seen.slice();
+  assert.strictEqual(cancelledKinds[cancelledKinds.length - 1], 'cancelled', 'คำตอบสุดท้ายหลังหยุดคือ cancelled');
+  assert.strictEqual(cancelledKinds.includes('answer'), false, 'รอบที่ถูกยกเลิกต้องไม่ปล่อยคำตอบ');
+  assert.strictEqual(events.filter(e => e === 'begin').length, 1, 'เริ่มรอบคิดหนึ่งครั้ง');
+  assert.strictEqual(events.filter(e => e === 'end').length, 1, 'ปิดรอบคิดหนึ่งครั้งเท่านั้น');
+  assert.ok(events.includes('step'), 'มีขั้นคิดเกิดขึ้นก่อนยกเลิก');
+  assert.ok(events.indexOf('begin') < events.indexOf('step') && events.indexOf('step') < events.indexOf('end'),
+    'ลำดับ begin → step → end ถูกต้อง');
+
   delete sb.MimTransformerLM;
-  assert.strictEqual(seen[seen.length - 1], 'cancelled', 'คำตอบสุดท้ายหลังหยุดคือ cancelled');
+  chat.handle(seedQ);
+  assert.strictEqual(seen[seen.length - 1], 'answer', 'รอบถัดไปกลับมาตอบได้ตามปกติ');
+  assert.strictEqual(events.filter(e => e === 'begin').length, 2, 'รอบถัดไปเริ่มได้');
+  assert.strictEqual(events.filter(e => e === 'end').length, 2, 'รอบถัดไปปิดได้ครบ');
+
   passed++;
-  console.log('ok  หยุดการคิดกลางคันได้ และตอบว่าหยุดแล้ว');
+  console.log('ok  หยุดการคิดกลางคันได้ ปิดรอบครั้งเดียว และรอบถัดไปทำงาน');
 })();
 
 cancelCheck.then(() => {
