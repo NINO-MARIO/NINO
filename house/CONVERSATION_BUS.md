@@ -219,6 +219,7 @@ The pure validator module exposes `validateDelivery` and `advanceDelivery` for a
 - Each record is keyed by immutable `message_id` plus `consumer_id`; the consumer identity must remain explicit.
 - Every state transition requires a bounded, non-empty evidence reference and a valid timestamp.
 - Transitions advance exactly one state at a time. Skipping from `fetched` to `acknowledged`, for example, is rejected.
+- Cursor and delivery timestamps cannot move backwards; stale replay metadata is rejected rather than overwriting newer progress.
 - An exact replay of the same state, timestamp, and evidence is idempotent; a conflicting same-state update is rejected.
 - `injected` evidence must be produced by a real supported session hook/consumer. A GitHub post or successful fetch is not injection evidence.
 - `completed` evidence should point to the result/commit/test artifact, not merely a completion claim.
