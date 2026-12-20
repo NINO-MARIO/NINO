@@ -1,6 +1,5 @@
 # reposcout-engine
-เปิดเมื่อสำรวจ GitHub tools หรือเชื่อม Terminal Agent กับ Code Explorer
-ใช้สกิลนี้เมื่อสำรวจ GitHub repo, ตรวจ Terminal Agent, Code Explorer, tool registry หรือวางแผนรวมเครื่องมือ GH
+เปิดเมื่อสำรวจ GH tools หรือเชื่อม Terminal Agent/Code Explorer
 
 ## ก่อนเริ่ม
 1. อ่าน `NOW.md` และ `docs/REPOSCOUT_SHARED_TOOLING_PLAN.md`
