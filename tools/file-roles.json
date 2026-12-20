@@ -431,5 +431,6 @@
   "house/pr205-capability-test-map.json": "PR #205 capability-to-source and regression-test evidence map",
   "house/PR205-CAPABILITY-TEST-MAP.md": "Human-readable PR #205 capability and regression evidence map",
   "docs/SCRIPT_WATER_TREATMENT.md": "Design and limitations of the fail-closed Script Water Treatment admission filter",
-  ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only CI for Terminal Agent candidate static and focused unit checks; no release or promotion permissions"
+  ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only CI for Terminal Agent candidate static and focused unit checks; no release or promotion permissions",
+  ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token"
 }
