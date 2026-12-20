@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T08:16:32.088Z",
+  "generatedAt": "2026-12-20T08:28:37.528Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,17 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "2a82de1",
-      "fullSha": "2a82de1799b9e850721ab6bc86d11dc57f7b3985",
-      "date": "2026-12-20T08:28:36+07:00",
-      "subject": "docs: document queued and running CI status"
+      "sha": "f9d3b46",
+      "fullSha": "f9d3b4652e1fbe1ef77289997c4b88cd11117dc3",
+      "date": "2026-12-20T08:16:35+00:00",
+      "subject": "chore(house): regenerate manifest and state for PR 202 CI"
     },
     "recent": [
+      {
+        "sha": "f9d3b46",
+        "date": "2026-12-20T08:16:35+00:00",
+        "subject": "chore(house): regenerate manifest and state for PR 202 CI"
+      },
       {
         "sha": "2a82de1",
         "date": "2026-12-20T08:28:36+07:00",
@@ -44,17 +49,12 @@
         "sha": "893723d",
         "date": "2026-12-20T08:26:53+07:00",
         "subject": "docs: clarify PR inactivity signal"
-      },
-      {
-        "sha": "a654960",
-        "date": "2026-12-20T08:26:51+07:00",
-        "subject": "house: test PR inactivity and update fallback"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": false,
-      "pullRefs": 207,
+      "pullRefs": 208,
       "mergedPrs": 168
     }
   },
@@ -66,10 +66,18 @@
     "takenAt": null,
     "openPulls": [
       {
+        "number": 214,
+        "title": "fix(house): enforce context package evidence consistency",
+        "createdAt": "2026-12-20T08:20:02Z",
+        "updatedAt": "2026-12-20T08:26:43Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/214",
+        "draft": true
+      },
+      {
         "number": 213,
         "title": "feat(house): perspective log and enforced call budget (v2)",
         "createdAt": "2026-12-20T08:08:01Z",
-        "updatedAt": "2026-12-20T08:13:27Z",
+        "updatedAt": "2026-12-20T08:18:21Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/213",
         "draft": true
       },
@@ -93,7 +101,7 @@
         "number": 202,
         "title": "house: improve CI and PR activity visibility",
         "createdAt": "2026-12-20T01:26:59Z",
-        "updatedAt": "2026-12-20T01:32:16Z",
+        "updatedAt": "2026-12-20T08:16:37Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/202",
         "draft": true
       },
@@ -181,9 +189,9 @@
     "done": 0
   },
   "context": {
-    "tokens": 379838,
+    "tokens": 248799,
     "model": "claude-haiku-5-5",
-    "at": "2026-12-20T08:16:26.288Z",
+    "at": "2026-12-20T08:28:37.274Z",
     "session": "75d0c95c-0a42-5803-8146-c1c8d7fa1b3b"
   }
 }

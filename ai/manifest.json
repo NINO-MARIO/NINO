@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 48207,
-   "sha": "0cb82fef716a3a88"
+   "bytes": 48605,
+   "sha": "b628d273f253597d"
   },
   {
    "path": "README.md",
@@ -78,6 +78,11 @@
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
    "bytes": 11187,
    "sha": "4ad6fe1a7e1107b3"
+  },
+  {
+   "path": "docs/REPOSCOUT_OPERATOR_GUIDE.md",
+   "bytes": 7608,
+   "sha": "7ea775d93e492c1c"
   },
   {
    "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
@@ -176,8 +181,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 45778,
-   "sha": "a1adedcc18f4fa39"
+   "bytes": 45870,
+   "sha": "0681898fdc5cdf8b"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -211,8 +216,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 5942,
-   "sha": "767c9ea7174f92c7"
+   "bytes": 6259,
+   "sha": "0bf3dc0e3d521905"
   },
   {
    "path": "house/test.js",
@@ -331,8 +336,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 12217,
-   "sha": "724140c6b122d211"
+   "bytes": 12277,
+   "sha": "246b1221f1bc96b0"
   },
   {
    "path": "js/connector.js",
