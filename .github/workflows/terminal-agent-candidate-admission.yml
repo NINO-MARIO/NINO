@@ -17,9 +17,11 @@ jobs:
   candidate-static-and-unit:
     name: Candidate static and isolated unit checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions:
       contents: read
+      pull-requests: read
+      actions: read
     steps:
       - name: Checkout exact candidate commit without persisting credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -85,6 +87,43 @@ jobs:
             --root="$GITHUB_WORKSPACE/candidate" \
             --trusted-workflow-root="$GITHUB_WORKSPACE/trusted" \
             --base="${{ steps.base.outputs.sha }}"
+
+      - name: Regenerate metadata with trusted source scripts
+        id: generated
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git switch -c candidate/terminal-agent-admission-pipeline-v1 "$GITHUB_SHA"
+          cmp tools/make-now.js ../trusted/tools/make-now.js
+          cmp tools/make-manifests.py ../trusted/tools/make-manifests.py
+          cmp house/build.js ../trusted/house/build.js
+          node ../trusted/tools/make-now.js --root "$GITHUB_WORKSPACE/candidate"
+          cp ../trusted/tools/make-manifests.py tools/make-manifests.py
+          python3 tools/make-manifests.py
+          cp ../trusted/house/build.js house/build.js
+          node house/build.js --write
+          mkdir -p "$RUNNER_TEMP/nino-generated"
+          changed=false
+          for f in NOW.md home.json skills/manifest.json ai/manifest.json games/outlaw/offline-files.json games/168ro/offline-files.json games/zombie-warehouse/offline-files.json house/state.json; do
+            if ! git diff --quiet -- "$f"; then
+              mkdir -p "$RUNNER_TEMP/nino-generated/$(dirname "$f")"
+              cp "$f" "$RUNNER_TEMP/nino-generated/$f"
+              changed=true
+            fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          git diff --name-only
+
+      - name: Upload regenerated metadata for reviewed promotion
+        if: steps.generated.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-generated-metadata-${{ github.sha }}
+          path: ${{ runner.temp }}/nino-generated/
+          retention-days: 3
 
       - name: Run strict repository static and non-browser CI gates
         working-directory: candidate
