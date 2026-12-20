@@ -424,7 +424,7 @@
   "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)",
   "house/CHATGPT_CONTINUITY_LOG.md": "ความทรงจำการทำงานของ ChatGPT ข้ามเซสชัน: เหตุผลการตัดสินใจ หลักฐาน สิ่งที่ยังไม่รู้ ขอบเขตที่ต้องรักษา และจุดเริ่มทำงานต่อ (บันทึกเพิ่มตามเวลา ไม่ใช่คู่มือหรือรายการงาน)",
   "tools/baselines/": "Immutable Git-object snapshot of PR #205 ancestry; integrity reference, not a mutable replacement.",
-  "tools/script-filter.js": "Read-only script admission/quarantine gate: PR #205 tree integrity, diff-scoped metadata, and high-confidence duplicate detection.",
+  "tools/script-filter.js": "Read-only script admission/quarantine gate: PR #205 tree integrity, diff-scoped metadata, high-confidence duplicate detection, and page-global declaration collisions.",
   "tools/script-filter.test.js": "Regression tests for the script water-treatment gate, including fail-closed admission and duplicate cases.",
   "tools/script-admission.json": "Diff-scoped admission records for changed scripts: purpose, reuse check, and regression-test references.",
   "docs/SCRIPT_WATER_TREATMENT.md": "Policy, stages, limitations, and operation of the PR #205-preserving script admission/quarantine filter."
