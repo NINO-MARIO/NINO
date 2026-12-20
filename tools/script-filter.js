@@ -40,7 +40,7 @@ function tokens(src,ext){
 }
 function compare(a,b,ext){const x=tokens(a,ext),y=tokens(b,ext),sx=new Set(x),sy=new Set(y);let n=0;for(const t of sx)if(sy.has(t))n++;return {exact:x.length===y.length&&x.every((t,i)=>t===y[i]),similarity:sx.size+sy.size-n?n/(sx.size+sy.size-n):0,na:x.length,nb:y.length};}
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
-function validateAdmissions(root,changed,ad,roles){
+function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
  const map=new Map();for(const e of ad.entries){if(!e||typeof e.path!=='string'||map.has(e.path))return bad('duplicate/invalid admission path');map.set(e.path,e);}
  const snapshot=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8'));
@@ -56,7 +56,7 @@ function validateAdmissions(root,changed,ad,roles){
  if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
  if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
  if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
- const wfDir=path.join(root,'.github','workflows');
+ const wfDir=path.join(workflowRoot||root,'.github','workflows');
  const workflowFiles=fs.existsSync(wfDir)?fs.readdirSync(wfDir).filter(x=>/\.ya?ml$/i.test(x)).map(x=>fs.readFileSync(path.join(wfDir,x),'utf8')):[];
  for(const t of e.tests){
   if(typeof t!=='string'||!fs.existsSync(path.join(root,t)))return bad('missing regression test: '+t);
@@ -78,17 +78,17 @@ function inspectDuplicates(root,changed){
  }}
  return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared:candidates.length*tracked.length}};
 }
-function run(root,base){
+function run(root,base,workflowRoot){
  const errors=[];const snap=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8')),baseResult=verifyGitSnapshot(root,snap);if(!baseResult.ok)errors.push(...baseResult.errors);
  const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');let changed=[];
  try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
  const ad=JSON.parse(fs.readFileSync(path.join(root,ADMISSION),'utf8')),roles=JSON.parse(fs.readFileSync(path.join(root,'tools/file-roles.json'),'utf8'));
- const admission=validateAdmissions(root,changed,ad,roles);if(!admission.ok)errors.push(...admission.errors);
+ const admission=validateAdmissions(root,changed,ad,roles,workflowRoot);if(!admission.ok)errors.push(...admission.errors);
  const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
  return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null};
 }
 module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,roleFor,run};
-if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),r=run(root,a?a.slice(7):null);
+if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),trustedArg=process.argv.find(x=>x.startsWith('--trusted-workflow-root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),trustedRoot=trustedArg?path.resolve(trustedArg.slice(24)):null,r=run(root,a?a.slice(7):null,trustedRoot);
  console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
  for(const e of r.errors)console.log('  FAIL '+e);if(!r.ok)process.exitCode=1;else console.log('PASS — no unadmitted or high-confidence duplicate scripts');}
