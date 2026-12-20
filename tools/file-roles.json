@@ -397,5 +397,9 @@
   "skills/system/repo-self/reposcout-engine/Skill.md": "สกิลตรวจสอบและออกแบบ shared RepoScout tool engine สำหรับ Terminal Agent และ NINO Code Explorer",
   "skills/system/repo-self/reposcout-engine/notebook.md": "สมุดบันทึกการใช้งานสกิล reposcout-engine และผล audit/การทดสอบ",
   "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาเหตุการณ์สตรีมคำตอบ Multi-Brain: request ID, ลำดับ event, provisional/final output และการยกเลิก",
-  "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ"
+  "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ",
+  "house/ARCHITECTURE.md": "สถาปัตยกรรม House: control/coordination/execution/evidence planes, agent registry, task graph, leases, capability policy, context bridge และ roadmap",
+  "house/CONVERSATION_BUS.md": "สัญญาโปรโตคอล Conversation Bus: schema, cursors, checkpoints, delivery lifecycle และขอบเขตการส่งเข้าบริบท",
+  "house/conversation-bus.js": "ตัวตรวจ envelope, cursor, checkpoint และ delivery lifecycle ของ House (ฟังก์ชันล้วน ไม่ทำเครือข่าย)",
+  "house/delivery-store.js": "ledger JSONL ในเครื่องแบบ append-only, hash chain, lock และ fail-closed recovery สำหรับ delivery evidence"
 }
