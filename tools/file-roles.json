@@ -407,5 +407,6 @@
   "house/learning-campus-model.js": "ตัวตรวจสัญญาข้อมูล Forum, Learning Lesson, Mini-Agent Council และ Context Package ของ House (ฟังก์ชันล้วน ไม่เรียก provider, เครือข่าย หรือ session)",
   "house/LEARNING-CAMPUS.md": "ข้อเสนอสถาปัตยกรรม House Learning Campus: กระทู้ ห้องเรียน Mini-Agent Council, Return Gateway, privacy และ phased rollout",
   "docs/REPOSCOUT_OPERATOR_GUIDE.md": "คู่มือปฏิบัติการ RepoScout: สิทธิ์เครื่องมือ การอ่านแบบเร็ว ลำดับสร้างไฟล์ ประตูตรวจ และการแก้ CI ที่ล้ม",
-  "house/mini-agent-protocol.js": "สัญญาโปรโตคอล Mini-Agent Council: ตรวจตัวแทน บทบาท/adapter ขอบเขตบริบท ลำดับ turn การ cross-review และ state transition แบบมีหลักฐาน (ฟังก์ชันล้วน ไม่เรียก provider/session)"
+  "house/mini-agent-protocol.js": "สัญญาโปรโตคอล Mini-Agent Council: ตรวจตัวแทน บทบาท/adapter ขอบเขตบริบท ลำดับ turn การ cross-review และ state transition แบบมีหลักฐาน (ฟังก์ชันล้วน ไม่เรียก provider/session)",
+  "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน"
 }
