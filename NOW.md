@@ -232,5 +232,5 @@
 - system/android: android-native
 - system/budget-plan: compact-at-boundary, plan-and-budget, prompt-cache, qwenchance
 - system/local-ai: local-brain
-- system/repo-self: careful-mode, github-ops, home-inspect, reposcout-engine, self-fix, self-upgrade
+- system/repo-self: careful-mode, github-commander, github-ops, home-inspect, reposcout-engine, self-fix, self-upgrade
 - work/comms: management-talk
