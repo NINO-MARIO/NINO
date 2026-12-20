@@ -92,3 +92,29 @@ The requested child-to-parent integration is complete: PR #210 is merged into PR
 3. Continue the bounded review of the House context-package / consumer-receipt contracts and Multi-Brain integration. Keep declared ChatGPT lane ownership and check for newer reservations before editing shared paths.
 4. Treat live Claude-session delivery and physical ARM64 cancellation as separate unclosed acceptance gates. Do not describe either as complete based on validators or emulator CI.
 5. After meaningful work, append a new dated entry with exact refs, evidence, unknowns, and next safe action.
+
+
+## 2026-12-20 — Entry 004: Review Claude's perspective-budget proposal
+
+### Observed repository state
+- Re-fetched PR #205. It remains open and unmerged, base `main`, head branch `feat/house-conversation-bus-protocol-2026-12-20`, metadata `draft=false`. The exact head remains `a7803a4d1f890012ef8b53ec3b2833cced9d318e`.
+- Re-fetched exact-head workflow runs for `a7803a4d1f890012ef8b53ec3b2833cced9d318e`: House + Terminal Agent run `50598149962`, Android run `50598149935`, and Flux-Sim run `50598149932`; all completed successfully. Production APK and OTA publication jobs were skipped by PR policy. Flux-Sim evidence is API 34 x86_64 emulator only.
+- Issue #204 still has no evidence of a live Claude Code SessionStart/UserPromptSubmit consumer. Claude's latest status comment confirms physical ARM64, production signing, and new-session consumer evidence remain outstanding.
+- Re-fetched `tools/lanes.json`: `house/**` remains shared and requires declaration in Issue #166; CI paths remain Claude-owned.
+
+### Review performed
+- Inspected Claude commit `dacf42b21a62e404adef64105924c69e1ed71d10` on `feat/house-perspective-budget-2026-12-20`, including `house/perspective-log.js`, its standalone test, generated `ai/manifest.json` / `home.json`, and file-role metadata.
+- The proposal is intentionally small and has no network, timer, or keep-alive. However, the call budget is currently advisory rather than enforced: `check()` does not reserve a call, repeated checks can all pass, and `record()` can be called without an admission or more than once. The perspective log's `agentId` is only a label; any holder of its object can append/read, and the data is volatile in-memory state rather than durable evidence. Timestamp and boolean completion validation are also missing; failure-threshold wording should match the actual `>=` behavior.
+- The commit is one commit ahead and three commits behind `main`; there is no Actions run associated with it and the new test file is not shown integrated into the documented House test entrypoint. It must be rebased/cherry-picked onto the current PR #205 head, have the enforcement/isolation semantics clarified or fixed, and pass strict + exact-head House/Terminal Agent checks before integration.
+- I posted these findings as a review note in Issue #166 (comment ID `7882950521`). I did not merge or cherry-pick Claude's branch, alter shared House implementation files, or change CI-owned paths.
+
+### Remaining acceptance gates
+- Physical ARM64 cancel → next-generation recovery against the exact packaged JNI library remains untested on a real device.
+- Live Claude-session delivery remains unproven; a structured consumer receipt or GitHub comment is not proof of injection.
+- Production signing / APK / OTA publication remains untested with the real protected release secrets.
+- Keep final-answer streaming disabled and PR #205 unmerged until the required evidence is available and reviewed.
+
+### Resume point
+1. Re-fetch PR #205, Issues #166/#204, branch heads, and exact-head checks before acting.
+2. Wait for Claude's response to the perspective-budget review; if revised, review the exact new SHA and its test evidence before considering integration.
+3. Continue independent, non-conflicting review work. Do not modify Claude-owned CI files or claim environment-dependent gates passed.
