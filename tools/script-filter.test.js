@@ -25,6 +25,11 @@ fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function sharedPageSymbo
 assert.strictEqual(f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]).ok,false,'page-global redeclaration must be rejected');
 fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function distinctPageSymbol(){ return 2; }');
 assert.strictEqual(f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]).ok,true,'distinct page-global declaration must pass');
+fs.writeFileSync(path.join(root,'index.html'),'<script src="tools/new-worker.js"></script>');
+fs.writeFileSync(path.join(root,'chat.html'),'<script src="tools/existing.js"></script>');
+fs.writeFileSync(path.join(root,'tools/existing.js'),'function distinctPageSymbol(){ return 1; }');
+fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function distinctPageSymbol(){ return 2; }');
+assert.strictEqual(f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]).ok,true,'separate pages must not be treated as a shared global scope');
 const changed=[{status:'A',path:'tools/new-worker.js'}],roles={'tools/new-worker.js':'A distinct useful worker module for validation'};
 const admission={schema_version:1,baseline_commit:f.BASELINE_COMMIT,entries:[{path:'tools/new-worker.js',change:'A',purpose:'A distinct worker that validates a bounded contract.',rationale:'No current runtime module provides this validation behavior.',reuse_check:'Reviewed existing tools and tests; no current capability provides this exact behavior.',tests:['tools/script-filter.test.js']}]};
 assert.strictEqual(f.validateAdmissions(root,changed,admission,roles).ok,true);
