@@ -117,7 +117,15 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
  }
  if(c.status!=='D'&&(!fs.existsSync(path.join(root,c.path))||typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script missing or lacks meaningful file role: '+c.path);
  }
- for(const k of map.keys())if(!scripts.some(x=>x.path===k))return bad('stale/unmatched admission record: '+k);
+ for(const [k,e] of map){
+  if(scripts.some(x=>x.path===k))continue;
+  // Preserve historical admission records for already-admitted scripts. They
+  // must still point to an existing script, unless the record documents a
+  // previously accepted retirement. New/changed scripts still require an
+  // exact current-diff record above.
+  if(e.change==='D'&&typeof e.retirement_reason==='string'&&e.retirement_reason.trim().length>=40)continue;
+  if(!fs.existsSync(path.join(root,k)))return bad('historical admission record points to a missing script without a retirement record: '+k);
+ }
  return {ok:true,errors:[],value:{scripts:scripts.length}};
 }
 function inspectDuplicates(root,changed){
