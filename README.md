@@ -4,6 +4,8 @@
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
+![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
+
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
 
