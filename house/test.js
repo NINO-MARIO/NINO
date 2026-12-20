@@ -551,6 +551,16 @@ check('read-only coordinator: flags stale agents and unresolved task dependencie
   assert.strictEqual(snapshot.value.unresolved_dependency_count, 1);
   assert.strictEqual(snapshot.value.health, 'degraded');
 });
+check('read-only coordinator: blocked and failed tasks degrade health', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [validTask({ task_id: 'task-blocked', state: 'blocked' }), validTask({ task_id: 'task-failed', state: 'failed' })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.tasks.blocked, 1);
+  assert.strictEqual(snapshot.value.tasks.failed, 1);
+  assert.strictEqual(snapshot.value.health, 'degraded');
+});
 check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot fields', () => {
   const duplicate = coordinator.summarize({
     schema_version: 1, observed_at: '2026-12-20T04:02:00Z',
