@@ -25,6 +25,21 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(/การแจ้งเตือน/.test(txt), 'shows alerts card');
   ok(/แหล่งข้อมูล/.test(txt) && /GitHub:/.test(txt), 'shows data sources card');
   ok(/GitHub/.test(txt) && /Git/.test(txt) && /คิวจากคุณ/.test(txt), 'shows git, github and inbox cards');
+  ok(/Terminal Agent/.test(txt) && /ยังไม่พร้อม/.test(txt), 'shows Terminal Agent as not ready when GitHub is not configured');
+
+  // House reuses the existing Terminal Agent and its read-only GH allowlist; it does not dispatch tools.
+  await ev(() => localStorage.setItem('nino-gh-config', JSON.stringify({
+    owner: 'test-owner', repo: 'NINO', branch: 'main', token: 'test-token'
+  })));
+  await ev(() => window.ninoConsole.open('godview')); await sleep(200);
+  await ev(() => window.ninoConsole.open('house')); await sleep(900);
+  const readyText = await ev(() => document.getElementById('nc-p-house').innerText);
+  ok(/พร้อมใช้ Terminal Agent/.test(readyText), 'shows Terminal Agent ready when existing GH facade is configured');
+  ok(/gh_tree/.test(readyText) && /gh_diagnose/.test(readyText), 'documents the existing read-only GH tool allowlist');
+  await ev(() => Array.from(document.querySelectorAll('#nc-p-house button')).find(b => b.textContent === 'เปิด Terminal Agent').click());
+  await sleep(250);
+  ok(await ev(() => window.ninoConsole.tab()) === 'terminal', 'House button opens the existing Terminal Agent tab');
+  await ev(() => window.ninoConsole.open('house')); await sleep(900);
 
   // ข้อความจากไฟล์ต้องไม่ถูกรันเป็นโค้ด
   await ev(() => { window.__xss = false; });
