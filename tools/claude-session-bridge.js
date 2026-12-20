@@ -1,7 +1,7 @@
 'use strict';
 
 // Read-only Claude Code hook consumer for one shared NINO task.
-// It fetches bounded, owner-authored GitHub Issue comments and returns
+// It fetches bounded GitHub Issue comments for one task and returns
 // additionalContext. It never writes to GitHub, edits files, or grants tools.
 
 const DEFAULTS = Object.freeze({
@@ -58,7 +58,7 @@ function selectComments(comments, config) {
       return body.includes(config.taskId);
     })
     .map(comment => {
-      const login = String(comment.user.login).toLowerCase();
+      const login = String(comment && comment.user && comment.user.login || 'unknown').toLowerCase();
       return {
         id: Number.isSafeInteger(comment.id) ? comment.id : null,
         created_at: typeof comment.created_at === 'string' ? comment.created_at : '',
