@@ -66,7 +66,7 @@ function evaluateEvidence(candidate, requiredGates) {
   if (!candidate || typeof candidate !== 'object') {
     return { accepted: false, problems: ['candidate evidence is missing'] };
   }
-  for (const key of ['baseSha', 'headSha', 'diffDigest']) {
+  for (const key of ['baseSha', 'expectedBaseSha', 'headSha', 'currentHeadSha', 'mainSha', 'diffDigest']) {
     if (typeof candidate[key] !== 'string' || !/^[a-f0-9]{40,64}$/i.test(candidate[key])) {
       problems.push(key + ' must be a full SHA-1/SHA-256 digest');
     }
