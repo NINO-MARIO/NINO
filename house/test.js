@@ -551,6 +551,20 @@ check('read-only coordinator: flags stale agents and unresolved task dependencie
   assert.strictEqual(snapshot.value.unresolved_dependency_count, 1);
   assert.strictEqual(snapshot.value.health, 'degraded');
 });
+check('read-only coordinator: distinguishes missing dependencies from unfinished dependencies', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [validTask({ task_id: 'task-prerequisite', state: 'running' }),
+      validTask({ task_id: 'task-dependent', depends_on: ['task-prerequisite'] }),
+      validTask({ task_id: 'task-ready', state: 'completed' }),
+      validTask({ task_id: 'task-after-ready', depends_on: ['task-ready'] })],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.strictEqual(snapshot.value.unresolved_dependency_count, 0);
+  assert.strictEqual(snapshot.value.waiting_dependency_count, 1);
+  assert.strictEqual(snapshot.value.waiting_dependencies[0].dependency_state, 'running');
+  assert.strictEqual(snapshot.value.health, 'degraded');
+});
 check('read-only coordinator: blocked and failed tasks degrade health', () => {
   const snapshot = coordinator.summarize({
     schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
