@@ -31,6 +31,28 @@
 - สร้าง `NOW.md`, `home.json`, `ai/manifest.json`, `house/state.json`, และ `house/CODEMAP.md` หลัง source integration เท่านั้น
 - ไม่ถือว่าโพสต์ข้อความใน Issue เท่ากับ Claude ได้รับ context; ต้องมีหลักฐาน fetched/injected/acknowledged แยกกัน
 
+
+## PR admission and anti-regression gate
+
+ก่อนเพิ่มสคริปต์หรือเปิด PR ใหม่:
+- ค้นหาความสามารถเดิมในรีโปและระบบที่สืบทอดจาก PR #205 ก่อนเสมอ; ถ้ามีอยู่แล้วให้ต่อยอดของเดิม ไม่สร้างสคริปต์คู่ขนานโดยไม่มีช่องว่างที่วัดได้
+- การเปลี่ยนแปลงต้องแสดงประโยชน์ที่ตรวจสอบได้ และมี regression test ที่จับพฤติกรรมเดิมหรือข้อผิดพลาดที่ต้องป้องกัน
+- รักษา behavior และ interface เดิม; การลบ/แทนที่ต้องพิสูจน์ parity หรือการปรับปรุงด้วยชุดทดสอบ ไม่ใช่เพียงทำให้ static gate ผ่าน
+- ทุกผู้ร่วมงานใช้ task ID, objective และ acceptance criteria เดียวกัน; กลุ่ม path มีไว้ป้องกันการเขียนชนเท่านั้น ไม่ใช่การแบ่งงาน
+- ห้ามเปิด PR ที่ไม่มี diff จริง หรือใช้ผล CI จาก SHA เก่ามาแทน head ปัจจุบัน
+
+ก่อนรวม PR ให้รัน:
+
+```sh
+bash tools/merge-guard.sh <PR-number>
+```
+
+ประตูนี้ตรวจว่า PR ยังเปิดอยู่ ไม่ใช่ Draft มีไฟล์เปลี่ยนจริง ใช้ base เป็น `main` สาขา head รวม commit ล่าสุดของ base แล้ว (`behind_by=0`) และ check-runs ทั้งหมดของ exact head SHA จบและผ่านหรือถูก skip/neutral อย่างถูกต้อง
+
+PR ที่ซ้อนเป็น dependency ได้ แต่ห้ามรวม child PR ขณะที่ base ยังเป็นสาขาของ parent; หลัง parent รวมแล้วต้อง retarget/rebase บน `main` ล่าสุดและตรวจ generated files ใหม่ก่อนรวม การผ่าน CI อย่างเดียวไม่ทำให้ PR ที่ฐานเก่าพร้อมรวม
+
+หมายเหตุ: merge guard เป็นคำสั่งตรวจด้วยมือ ไม่ใช่ branch protection ของ GitHub; ต้องเปิด required status checks/ruleset แยกต่างหากเพื่อบังคับใช้บนเซิร์ฟเวอร์
+
 ## ข้อจำกัดปัจจุบัน
 
 นโยบายนี้ยังไม่ใช่ runtime enforcement สำหรับทุกเครื่องมือหรือทุก session และไม่ได้พิสูจน์การ inject context เข้า Claude session การเชื่อมต่อเหล่านั้นต้องพิสูจน์แยกต่างหากก่อนรายงานว่าใช้งานจริง
