@@ -41,6 +41,31 @@ check('ci-red: รันล่าสุดสำเร็จทับของ�
   assert.deepStrictEqual(ids(a), []);
 });
 
+// ---------- กฎ ci-running ----------
+check('ci-running: workflow ล่าสุดจาก push ที่กำลังทำงานแสดงเป็นข้อมูล', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([
+    run('Android', 'push', 'failure', daysAgo(2)),
+    Object.assign(run('Android', 'push', null, NOW), { status: 'in_progress' }),
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['ci-running']);
+  assert.strictEqual(a[0].sev, 'info');
+  assert.ok(a[0].title.indexOf('Android') >= 0);
+});
+check('ci-running: workflow ที่รอคิวแสดงเป็นข้อมูล', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([
+    Object.assign(run('House', 'push', null, NOW), { status: 'queued' }),
+  ]) }));
+  assert.deepStrictEqual(ids(a), ['ci-running']);
+});
+check('ci-running: ไม่แจ้งจาก workflow_dispatch หรือสถานะเก่าที่ถูกแทนแล้ว', () => {
+  const a = rules.evaluate(facts({ gh: ghOk([
+    Object.assign(run('House', 'push', null, daysAgo(1)), { status: 'in_progress' }),
+    Object.assign(run('House', 'push', 'success', NOW), { status: 'completed' }),
+    Object.assign(run('Manual', 'workflow_dispatch', null, NOW), { status: 'in_progress' }),
+  ]) }));
+  assert.deepStrictEqual(ids(a), []);
+});
+
 // ---------- กฎ pr-stale ----------
 check('pr-stale: PR เปิดเกินสามวันเตือน กลาง', () => {
   const a = rules.evaluate(facts({ gh: ghOk([], [{ number: 7, title: 'เก่า', createdAt: daysAgo(4), url: 'x' }]) }));
