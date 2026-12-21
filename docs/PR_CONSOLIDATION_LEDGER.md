@@ -107,7 +107,8 @@ The following milestones were verified against GitHub PR metadata while refreshi
 | #296 | Merged | `baddde6b2eac422820281c44a64b74c35e6d688e`; fresh trusted-admission exact-head verification |
 | #297 | Merged | `965899af7523ec1af6afa5daa0a0bc9cdddbce62`; NINO-first collaboration evolution plan |
 | #298 | Merged | `a79c519d700e791eee6a50e9c38ae20754974e7d`; Phase 0 reality map |
-| #299 | Open at refresh time | Retro-sci-fi kawaii UI typography; check current head and exact-head CI on GitHub |
-| #300 | Open at refresh time | Operator start guide and handoff clarification; check current head and exact-head CI on GitHub |
+| #299 | Merged | `0e182b8a72891c7aed3cddcd5765f6bc9cc03fab`; retro-sci-fi kawaii UI typography and workflow regression coverage |
+| #300 | Closed / superseded | Documentation changes were carried forward without loss to PR #301 after main advanced with PR #299 |
+| #301 | Open at refresh time | Operator start guide, handoff clarification, and historical ledger refresh; check current head and exact-head CI on GitHub |
 
 For any later session, the live GitHub PR list is authoritative. This table is a dated continuation note and must be refreshed or superseded when those PRs change state.
