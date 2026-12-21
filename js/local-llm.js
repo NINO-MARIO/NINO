@@ -492,6 +492,55 @@
   function speedLog() {
     try { var a = JSON.parse(window.localStorage.getItem(SPEED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
   }
+  // Incremental filter: never expose <think> blocks, including tags split across native callbacks.
+  function thinkStreamFilter(onText) {
+    var pending = '', inside = false;
+    function suffixPrefixLength(value, tag) {
+      var max = Math.min(value.length, tag.length - 1);
+      for (var n = max; n > 0; n--) if (tag.slice(0, n) === value.slice(-n)) return n;
+      return 0;
+    }
+    function emitSafe(value) { if (value) { try { onText(value); } catch (e) { /* observer failure is isolated */ } } }
+    function process(final) {
+      while (pending) {
+        var lower = pending.toLowerCase();
+        if (inside) {
+          var close = lower.indexOf('</think>');
+          if (close >= 0) { pending = pending.slice(close + 8); inside = false; continue; }
+          if (final) { pending = ''; return; }
+          var keepClose = suffixPrefixLength(lower, '</think>');
+          pending = keepClose ? pending.slice(-keepClose) : '';
+          return;
+        }
+        var open = lower.indexOf('<think>');
+        if (open >= 0) { emitSafe(pending.slice(0, open)); pending = pending.slice(open + 7); inside = true; continue; }
+        if (final) { emitSafe(pending); pending = ''; return; }
+        var keepOpen = suffixPrefixLength(lower, '<think>');
+        var safeLength = pending.length - keepOpen;
+        emitSafe(pending.slice(0, safeLength));
+        pending = keepOpen ? pending.slice(-keepOpen) : '';
+        return;
+      }
+    }
+    return {
+      push: function (chunk) { pending += String(chunk || ''); process(false); },
+      finish: function () { process(true); pending = ''; }
+    };
+  }
+
+  function streamEmitter(callback, requestId) {
+    if (typeof callback !== 'function' || typeof requestId !== 'string' || !requestId) return null;
+    var seq = 0, closed = false;
+    function send(type, payload) {
+      if (closed) return;
+      var terminal = type === 'answer.complete' || type === 'answer.error' || type === 'answer.cancelled';
+      try { callback({ requestId: requestId, seq: ++seq, type: type, payload: payload }); } catch (e) { /* observer failure is isolated */ }
+      if (terminal) closed = true;
+    }
+    send('answer.start', { source: 'local-native', mode: 'provisional' });
+    return { send: send };
+  }
+
   async function generateNative(a) {
     if (a.signal && a.signal.aborted) throw abortErr();
     var cap = a.longOut ? LONG_PROMPT_CHARS : NATIVE_PROMPT_CHARS;
@@ -501,28 +550,51 @@
     if (a.longOut && raw > cap) throw new Error('ข้อความยาวเกินบริบทของโมเดลในเครื่อง');
     var messages = toMessages(sysText, a.contents, Math.min(a.maxPrompt || MAX_PROMPT_CHARS, cap));
     if (!messages.length) throw new Error('ไม่มีข้อความให้ตอบ');
-    var text = '';
+    var text = '', emitter = null, filter = null, validationFailed = false;
     var p = nativeCall('llm.chat', {
       messages: messages,
       maxTokens: Math.min(a.longOut ? LONG_OUT_TOKENS : MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : (a.longOut ? LONG_OUT_TOKENS : MAX_OUT_TOKENS)),
       longOut: !!a.longOut,
       temperature: a.temperature != null ? Number(a.temperature) : 0.7
-    }, function (m) { if (typeof m.chunk === 'string') text += m.chunk; });
+    }, function (m) {
+      if (typeof m.chunk !== 'string') return;
+      text += m.chunk;
+      if (filter) filter.push(m.chunk);
+    });
+    emitter = streamEmitter(a.onStreamEvent, p && p.requestId);
+    if (emitter) filter = thinkStreamFilter(function (chunk) {
+      emitter.send('answer.chunk', { text: chunk });
+    });
     if (a.signal) a.signal.addEventListener('abort', function () { p.cancel(); });
     var res = null;
-    try { res = await withTimeout(p, genTimeoutMs, function () { try { p.cancel(); } catch (x) { /* ไม่เป็นไร */ } }); } catch (e) {
+    try {
+      res = await withTimeout(p, genTimeoutMs, function () { try { p.cancel(); } catch (x) { /* ไม่เป็นไร */ } });
+      if (a.signal && a.signal.aborted) throw abortErr();
+      recordSpeed(res, activeNativeId());
+      lastUsage = null; // แอปยังไม่ส่งจำนวนโทเคนกลับมาในรูปแบบที่ยืนยันแล้ว
+      var why = checkCode(String(text).replace(/<think>[\\s\\S]*?(?:<\\/think>|$)/gi, ''));
+      if (why) { validationFailed = true; throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why); }
+      var out = typeof cleanResponse === 'function' ? cleanResponse(text) : String(text).trim();
+      if (filter) filter.finish();
+      if (emitter) {
+        emitter.send('answer.replace', { text: out, reason: 'validated-final' });
+        emitter.send('answer.complete', { finishReason: 'stop' });
+      }
+      if (a.onChunk && out) a.onChunk(out);
+      return out;
+    } catch (e) {
+      if (emitter) {
+        if ((a.signal && a.signal.aborted) || (e && (e.name === 'AbortError' || e.code === 'CANCELLED'))) {
+          emitter.send('answer.cancelled', { reason: 'cancelled' });
+        } else {
+          emitter.send('answer.error', { code: validationFailed ? 'VALIDATION_FAILED' : (e && e.timeout ? 'TIMEOUT' : 'GENERATION_FAILED'), recoverable: false });
+        }
+      }
       if (a.signal && a.signal.aborted) throw abortErr();
       if (e && e.timeout) throw e;
+      if (validationFailed) throw e;
       throw new Error(nativeFriendly(e));
     }
-    if (a.signal && a.signal.aborted) throw abortErr();
-    recordSpeed(res, activeNativeId());
-    lastUsage = null; // แอปยังไม่ส่งจำนวนโทเคนกลับมาในรูปแบบที่ยืนยันแล้ว
-    var why = checkCode(String(text).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, ''));
-    if (why) throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why);
-    var out = typeof cleanResponse === 'function' ? cleanResponse(text) : String(text).trim();
-    if (a.onChunk && out) a.onChunk(out);
-    return out;
   }
 
   async function generate(a) {
