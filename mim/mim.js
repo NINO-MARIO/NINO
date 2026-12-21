@@ -347,6 +347,7 @@
       '    </div>' +
       '    <div class="mim-acts">' +
       '      <button type="button" class="mim-btn mim-look-toggle" id="mim-look-toggle" aria-expanded="false" aria-controls="mim-look-panel">รูปลักษณ์</button>' +
+      '      <button type="button" class="mim-btn" id="mim-brain-toggle" aria-expanded="false" aria-controls="mim-brain-panel">สมอง</button>' +
       '      <button type="button" class="mim-btn" id="mim-export">ส่งออก</button>' +
       '      <button type="button" class="mim-btn" id="mim-import">นำเข้า</button>' +
       '      <button type="button" class="mim-x" id="mim-close" aria-label="ปิด">×</button>' +
@@ -359,6 +360,16 @@
       '    <button type="button" class="mim-look-swatch" data-mim-palette="lilac" aria-label="สีลาเวนเดอร์" aria-pressed="false"><i class="mim-swatch-lilac"></i> ลาเวนเดอร์</button>' +
       '    <button type="button" class="mim-look-swatch" data-mim-palette="peach" aria-label="สีพีช" aria-pressed="false"><i class="mim-swatch-peach"></i> พีช</button>' +
       '  </div>' +
+      '  <section class="mim-brain-panel" id="mim-brain-panel" role="region" aria-label="Web Unit ห้องควบคุมสมอง" hidden>' +
+      '    <div class="mim-brain-panel-head">' +
+      '      <div><strong>WEB UNIT / ห้องควบคุมสมอง</strong><span>ข้อมูลทะเบียนสมอง · อ่านอย่างเดียว</span></div>' +
+      '      <button type="button" class="mim-btn" id="mim-brain-close">ปิด</button>' +
+      '    </div>' +
+      '    <div class="mim-brain-summary" id="mim-brain-summary"></div>' +
+      '    <div class="mim-brain-runtime" id="mim-brain-runtime"></div>' +
+      '    <div class="mim-brain-list" id="mim-brain-list"></div>' +
+      '    <p class="mim-brain-foot" id="mim-brain-foot">อ่านเฉพาะข้อมูลทะเบียน ไม่เรียกใช้สมองเพิ่ม ไม่อ่านหรือเขียนความจำส่วนตัว ไม่ใช้เครือข่าย และไม่สั่งเครื่องมือ</p>' +
+      '  </section>' +
       '  <div class="mim-bar" id="mim-bar">' +
       '    <span id="mim-status" class="mim-status"></span>' +
       '    <span class="mim-bar-acts">' +
@@ -390,6 +401,73 @@
       '</div>';
   }
 
+  function renderWebUnit() {
+    const summary = $('mim-brain-summary');
+    const runtime = $('mim-brain-runtime');
+    const list = $('mim-brain-list');
+    if (!summary || !runtime || !list) return;
+    while (runtime.firstChild) runtime.removeChild(runtime.firstChild);
+    while (list.firstChild) list.removeChild(list.firstChild);
+
+    const N = E();
+    const W = N && N.WebUnit;
+    if (!W || typeof W.snapshot !== 'function') {
+      summary.textContent = 'ยังไม่พบโมดูล Web Unit';
+      return;
+    }
+
+    let snapshot;
+    try { snapshot = W.snapshot(); }
+    catch (_) {
+      summary.textContent = 'อ่านข้อมูลทะเบียนไม่สำเร็จ';
+      return;
+    }
+
+    const brains = snapshot.registry && Array.isArray(snapshot.registry.brains)
+      ? snapshot.registry.brains : [];
+    summary.textContent = 'ทะเบียนสมอง ' + brains.length + ' รายการ · โหมดอ่านอย่างเดียว';
+
+    const routeLines = [
+      'แชตหลัก: ChatNode → Thinker',
+      'Fly Registry: ' + (snapshot.runtime.flyRegistryConnected ? 'เชื่อมต่อแล้ว' : 'ยังไม่พร้อม'),
+      'Brain Router: ' + (snapshot.runtime.brainRouterLoaded ? 'โหลดแล้ว' : 'ยังไม่โหลด'),
+      'Model Room: ' + (snapshot.runtime.modelRoomLoaded ? 'โหลดแล้ว' : 'ยังไม่โหลด'),
+      'Multi-Brain Pipeline: ' + (snapshot.runtime.multiBrainPipelineLoaded ? 'โหลดแล้ว · ใช้ผ่านเส้นทาง fallback ที่กำหนด' : 'ยังไม่โหลด'),
+      'Thai Primary fallback: ' + (snapshot.runtime.thaiPrimaryFallbackLoaded ? 'เปิดใช้แบบ ' + (snapshot.runtime.thaiPrimaryFallbackMode || 'local-only') : 'ยังไม่โหลด')
+    ];
+    routeLines.forEach(function (line) {
+      runtime.appendChild(el('div', 'mim-brain-runtime-row', line));
+    });
+
+    brains.forEach(function (brain) {
+      const card = el('article', 'mim-brain-card');
+      const title = el('strong', 'mim-brain-card-title', brain.id);
+      const meta = el('div', 'mim-brain-card-meta',
+        'v' + (brain.version || '?') + ' · ' + (brain.kind || 'specialist') + ' · ' + (brain.privacy || 'privacy unknown'));
+      const caps = el('div', 'mim-brain-card-caps',
+        Array.isArray(brain.capabilities) ? brain.capabilities.join(' · ') : '');
+      card.appendChild(title);
+      card.appendChild(meta);
+      card.appendChild(caps);
+      list.appendChild(card);
+    });
+
+    const limits = snapshot.limits || {};
+    const foot = $('mim-brain-foot');
+    if (foot) {
+      foot.textContent = 'ขอบเขต: Router ' + (limits.maxBrains || 0) +
+        ' สมอง · Fly ' + (limits.flyMaxCandidates || 0) + ' ตัวเลือก · ' +
+        (limits.flyMaxLearnedOutputs || 0) + ' ผลลัพธ์ที่เรียนรู้ล่าสุด · ไม่อ่าน/เขียน MiM memory · ไม่ใช้เครือข่าย · ไม่สั่งเครื่องมือ';
+    }
+  }
+
+  function closeWebUnit() {
+    const panel = $('mim-brain-panel');
+    if (panel) panel.hidden = true;
+    const button = $('mim-brain-toggle');
+    if (button) { button.setAttribute('aria-expanded', 'false'); button.focus(); }
+  }
+
   function build() {
     if (state.root) return;
     const root = el('div', 'mim-overlay');
@@ -405,6 +483,18 @@
       panel.hidden = !panel.hidden;
       $('mim-look-toggle').setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
     });
+    $('mim-brain-toggle').addEventListener('click', function () {
+      const panel = $('mim-brain-panel');
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      $('mim-brain-toggle').setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      if (!panel.hidden) {
+        renderWebUnit();
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function') active.blur();
+      }
+    });
+    $('mim-brain-close').addEventListener('click', closeWebUnit);
     $('mim-look-panel').addEventListener('click', function (e) {
       const button = e.target.closest('[data-mim-palette]');
       if (!button) return;
@@ -1280,6 +1370,7 @@
 
   function close() {
     if (!state.root) return;
+    closeWebUnit();
     state.root.hidden = true;
     state.open = false;
     stopCloudBlink();

@@ -82,6 +82,84 @@
 .mim-btn:hover { color: var(--n-ink, #E9E2EE); border-color: var(--n-accent, #F28AB2); }
 .mim-btn[hidden] { display: none; }
 
+
+/* Web Unit: read-only Model Room inventory, layered above the chat without changing it. */
+.mim-brain-panel {
+  position: absolute;
+  inset: 58px 8px 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--n-card, #1D1824);
+  border: 1px solid var(--n-line, #3A3145);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .52);
+}
+.mim-brain-panel[hidden] { display: none; }
+.mim-brain-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--n-line, #3A3145);
+}
+.mim-brain-panel-head > div { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.mim-brain-panel-head strong {
+  font-family: 'Pixelify Sans', 'Chakra Petch', 'Noto Sans Thai', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--n-accent, #F28AB2);
+}
+.mim-brain-panel-head span,
+.mim-brain-summary,
+.mim-brain-runtime,
+.mim-brain-card-meta,
+.mim-brain-card-caps,
+.mim-brain-foot {
+  font-family: 'Chakra Petch', 'Noto Sans Thai', system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--n-mute, #A79BB3);
+}
+.mim-brain-summary {
+  padding: 8px 10px;
+  background: var(--n-card2, #272030);
+  border: 1px solid var(--n-line, #3A3145);
+  border-radius: 8px;
+  color: var(--n-ink, #E9E2EE);
+}
+.mim-brain-runtime { display: grid; gap: 4px; }
+.mim-brain-runtime-row {
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, .025);
+  border-left: 2px solid var(--n-accent, #F28AB2);
+  overflow-wrap: anywhere;
+}
+.mim-brain-list { display: grid; gap: 7px; }
+.mim-brain-card {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  background: var(--n-card2, #272030);
+  border: 1px solid var(--n-line, #3A3145);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.mim-brain-card-title {
+  font-family: 'Chakra Petch', 'Noto Sans Thai', system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--n-bright, #FBF7FD);
+}
+.mim-brain-card-caps { color: var(--n-accent, #F28AB2); }
+.mim-brain-foot {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--n-line, #3A3145);
+}
+
 .mim-primary {
   color: var(--n-bright, #FBF7FD);
   background: var(--n-accent-soft, rgba(242, 138, 178, 0.14));
