@@ -41,6 +41,7 @@ jobs:
         run: node mim/tests/brain-registry-adapters-test.js
       - name: Fly / Spiking Brain adapter contract tests (offline)
         run: node mim/tests/fly-brain-adapter-test.js
+         run: node mim/tests/thinker-fly-registry-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
       - name: PR #205 permanent system registry integrity
