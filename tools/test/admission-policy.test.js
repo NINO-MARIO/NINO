@@ -27,6 +27,8 @@ const base = {
 assert.strictEqual(evaluateEvidence(base, COMMON).accepted, true);
 assert.strictEqual(evaluateEvidence(base, STANDARD).accepted, true);
 assert.strictEqual(evaluateEvidence(base, DEEP).accepted, true);
+assert.strictEqual(DEEP.includes('independent-review'), false);
+assert.deepStrictEqual(DEEP.slice(-2), ['security-deep', 'runtime-compatibility']);
 
 const missing = { ...base, gates: { ...base.gates, 'security-deep': 'skipped' } };
 assert.strictEqual(evaluateEvidence(missing, DEEP).accepted, false);
