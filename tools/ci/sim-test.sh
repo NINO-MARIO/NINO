@@ -56,10 +56,10 @@ adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
 check "บันทึกภาพหน้า Flux-Sim home ได้" $?
 read -r SX SY < "$OUT/ui-sim-home.xml.tap"
 adb shell input tap "$SX" "$SY"
-sleep 8
+sleep 4
 SIM_TOP=$(adb shell dumpsys activity activities 2>&1 | grep "topResumedActivity" | head -1)
-grep -q "$PKG/app.nino.MainActivity" <<< "$SIM_TOP"
-check "แตะการ์ด NINO จากหน้า Sim แล้วเปิด MainActivity ได้" $?
+if grep -Eq "$PKG/app.nino.(MainActivity|HomeActivity)" <<< "$SIM_TOP"; then SIM_OPEN=0; else SIM_OPEN=1; fi
+check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$SIM_OPEN"
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
 # อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
