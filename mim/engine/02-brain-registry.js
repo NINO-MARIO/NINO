@@ -241,9 +241,9 @@
   }
 
 
-  // Synchronous, bounded adapter path for legacy generator consumers.
-  // Only descriptors that explicitly provide runSync may execute here; Promises
-  // are rejected so a synchronous Thinker generator never receives async work.
+  // Synchronous adapter path for legacy generator consumers.
+  // JavaScript cannot preempt synchronous work: runSync implementations must enforce
+  // their own strict input/work bounds. Promises are rejected to preserve generator timing.
   function invokeSync(id, rawRequest) {
     const d = brains.get(String(id || '')) || null;
     const req = normalizeRequest(rawRequest);
