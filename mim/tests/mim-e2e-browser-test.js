@@ -50,6 +50,35 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(autonomousMagnet.target && autonomousMagnet.moving && autonomousMagnet.grid &&
     autonomousMagnet.indexMatches && autonomousMagnet.screenBounded && autonomousMagnet.invisible,
     'YES/NO เลือก 1 ใน 220 จุดล่องหนบนกริด 11 x 20 และพาเมฆไปยังพิกัดในหน้าจอ');
+  const gateInfo = await P.evaluate(() => {
+    const before = window.NINO_MIM.getCloudState();
+    const currentReject = window.NINO_MIM.evaluateCloudMagnetTarget(before.magneticTarget);
+    let proposal = null;
+    for (let index = 0; index < 220; index += 1) {
+      const name = 'c' + (index % 11) + '-r' + Math.floor(index / 11);
+      if (window.NINO_MIM.evaluateCloudMagnetTarget(name).decision === 'YES') {
+        proposal = name;
+        break;
+      }
+    }
+    const moved = !!proposal && window.NINO_MIM.moveCloudByMagnet(proposal);
+    const after = window.NINO_MIM.getCloudState();
+    return {
+      currentReject,
+      proposal,
+      moved,
+      previousReject: window.NINO_MIM.evaluateCloudMagnetTarget(before.magneticTarget),
+      currentAfterReject: window.NINO_MIM.evaluateCloudMagnetTarget(after.magneticTarget),
+      unknownReject: window.NINO_MIM.evaluateCloudMagnetTarget('not-a-grid-point')
+    };
+  });
+  ok(gateInfo.currentReject.decision === 'NO' && gateInfo.currentReject.reason === 'current-target',
+    'YES/NO ปฏิเสธเป้าหมายปัจจุบันพร้อมเหตุผลที่ตรวจสอบได้');
+  ok(gateInfo.moved && gateInfo.proposal && gateInfo.previousReject.decision === 'NO' &&
+    gateInfo.previousReject.reason === 'previous-target' &&
+    gateInfo.currentAfterReject.reason === 'current-target' &&
+    gateInfo.unknownReject.reason === 'unknown-target',
+    'YES/NO รับเป้าหมายที่ถูกต้อง และปฏิเสธเป้าหมายซ้ำ/ชื่อที่ไม่มีอยู่พร้อมเหตุผล');
   await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnet-motion') === 'false', null, { timeout: 2200 });
   const settled = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
@@ -92,8 +121,23 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(resizedGrid.bounded, 'พิกัดจุดหมายถูกคำนวณใหม่เมื่อเปลี่ยนขนาด viewport');
   await P.setViewportSize(originalViewport);
   await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnet-motion') === 'false', null, { timeout: 2200 });
-  await P.click('#mim-look-toggle');
-  await P.click('[data-mim-palette="mint"]');
+  const clickSurface = await P.evaluate(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return {
+      cloudRole: cloud && cloud.getAttribute('role'),
+      cloudTabIndex: cloud && cloud.getAttribute('tabindex'),
+      invisibleGridHitboxes: document.querySelectorAll('[data-mim-grid-point]').length
+    };
+  });
+  ok(clickSurface.cloudRole === 'img' && clickSurface.cloudTabIndex === null &&
+    clickSurface.invisibleGridHitboxes === 0,
+    'เมฆเป็นภาพตกแต่ง ไม่ใช่ปุ่ม และกริดไม่มี hitbox ให้ Agent หรือผู้ใช้เผลอกด');
+  const appearanceButton = P.getByRole('button', { name: 'รูปลักษณ์', exact: true });
+  const mintButton = P.getByRole('button', { name: 'สีมิ้นต์', exact: true });
+  ok(await appearanceButton.count() === 1 && await mintButton.count() === 1,
+    'ปุ่มที่ Agent เข้าถึงได้มี accessible name ที่ไม่กำกวม');
+  await appearanceButton.click();
+  await mintButton.click();
   const paletteInfo = await P.evaluate(() => ({
     palette: document.getElementById('mim-cloud').getAttribute('data-palette'),
     pressed: document.querySelector('[data-mim-palette="mint"]').getAttribute('aria-pressed'),
