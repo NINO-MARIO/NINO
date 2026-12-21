@@ -181,7 +181,8 @@ class NativeBridge(
         isMainFrame: Boolean,
         replyProxy: JavaScriptReplyProxy
     ) {
-        if (disposed.get() || !isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return
+        if (disposed.get()) return
+        if (!isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return
         val raw = message.data ?: return
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
         val id = m.optString("id")
