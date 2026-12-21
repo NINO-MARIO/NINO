@@ -464,5 +464,6 @@
   "house/guest-admission-model.test.js": "House: regression tests สำหรับการคัดกรองแขกและขอบเขต read-only ของ Honey Room",
   "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md": "คู่มือ opt-in สำหรับ bridge ส่งบริบท task เดียวกันเข้า Claude Code; ไม่ติดตั้ง hook อัตโนมัติ",
   "tools/claude-session-bridge.js": "ตัวรับ task inbox แบบอ่านอย่างเดียวสำหรับ Claude Code; ดึงเฉพาะ Issue comments ที่ผูก task ID, redacts secrets และไม่ให้สิทธิ์",
-  "tools/test/claude-session-bridge.test.js": "Regression tests สำหรับ Claude Code inbox hook โดยใช้ fetch ควบคุม ไม่เรียก GitHub จริง"
+  "tools/test/claude-session-bridge.test.js": "Regression tests สำหรับ Claude Code inbox hook โดยใช้ fetch ควบคุม ไม่เรียก GitHub จริง",
+  "docs/PR_CONSOLIDATION_LEDGER.md": "บัญชีตรวจสอบ PR ทั้งเปิดและปิดแบบไม่ merge พร้อมหลักฐาน สถานะรวม/ทดแทน/ยกเว้น และกฎปิด PR หลังพิสูจน์แล้ว"
 }
