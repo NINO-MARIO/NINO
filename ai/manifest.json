@@ -21,8 +21,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 49532,
-   "sha": "71ceac20c45c9a16"
+   "bytes": 49709,
+   "sha": "16d4760d6bae2781"
   },
   {
    "path": "README.md",
@@ -96,8 +96,8 @@
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
-   "bytes": 7144,
-   "sha": "1fbd22d080ad6842"
+   "bytes": 7552,
+   "sha": "f71324344587bd0c"
   },
   {
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
@@ -326,8 +326,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 6822,
-   "sha": "b0a04a1692733f01"
+   "bytes": 8319,
+   "sha": "fbe573ac96086b47"
   },
   {
    "path": "house/test.js",

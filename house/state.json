@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T23:17:01.317Z",
+  "generatedAt": "2026-12-21T01:23:10.068Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,57 +10,51 @@
     {
       "id": "unpushed",
       "sev": "low",
-      "title": "สาขา candidate/water-treatment-ledger-history-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "title": "สาขา candidate/trusted-scheduler-bootstrap-2026-12-21 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516"
     }
   ],
   "git": {
-    "branch": "candidate/water-treatment-ledger-history-v1",
+    "branch": "candidate/trusted-scheduler-bootstrap-2026-12-21",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "75dd68f",
-      "fullSha": "75dd68fe48dfa38b8703ed561af0bf35c3643eb4",
-      "date": "2026-12-21T06:16:34+07:00",
-      "subject": "Document historical admission ledger continuity"
+      "sha": "8d20bfb",
+      "fullSha": "8d20bfb9fd90dbdd3709ea8d0c1e32a6bd12dd1b",
+      "date": "2026-12-21T08:22:38+07:00",
+      "subject": "docs(admission): sequence workflow activation after scheduler bootstrap"
     },
     "recent": [
       {
-        "sha": "75dd68f",
-        "date": "2026-12-21T06:16:34+07:00",
-        "subject": "Document historical admission ledger continuity"
+        "sha": "8d20bfb",
+        "date": "2026-12-21T08:22:38+07:00",
+        "subject": "docs(admission): sequence workflow activation after scheduler bootstrap"
       },
       {
-        "sha": "0bc4fc1",
-        "date": "2026-12-21T06:16:31+07:00",
-        "subject": "Scope Water Treatment ledger to the current filter change"
+        "sha": "491145d",
+        "date": "2026-12-21T08:21:45+07:00",
+        "subject": "docs(admission): clarify scheduler bootstrap boundary"
       },
       {
-        "sha": "9e96047",
-        "date": "2026-12-21T06:16:00+07:00",
-        "subject": "Test retained historical admission and retirement records"
+        "sha": "3aee8ea",
+        "date": "2026-12-21T08:21:43+07:00",
+        "subject": "chore(admission): admit scheduler scripts and tests"
       },
       {
-        "sha": "ac00b82",
-        "date": "2026-12-21T06:15:57+07:00",
-        "subject": "Allow validated historical admission records across candidate generations"
+        "sha": "5755a16",
+        "date": "2026-12-21T08:21:41+07:00",
+        "subject": "chore(admission): register trusted scheduler files"
       },
       {
-        "sha": "12243dd",
-        "date": "2026-12-21T06:15:34+07:00",
-        "subject": "Allow trusted generated metadata commit for any candidate branch"
+        "sha": "d0874c0",
+        "date": "2026-12-21T08:21:38+07:00",
+        "subject": "test(admission): anchor scheduler suite in trusted workspace harness"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 247,
+      "pullRefs": 255,
       "mergedPrs": 17
     }
   },
@@ -71,6 +65,70 @@
     "repo": "NINO-MARIO/NINO",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 262,
+        "title": "feat(admission): bootstrap trusted parallel scheduler without activation",
+        "createdAt": "2026-12-21T01:22:00Z",
+        "updatedAt": "2026-12-21T01:22:39Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/262",
+        "draft": true
+      },
+      {
+        "number": 261,
+        "title": "feat(admission): activate trusted parallel post-metadata gates",
+        "createdAt": "2026-12-21T01:07:48Z",
+        "updatedAt": "2026-12-21T01:10:15Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/261",
+        "draft": true
+      },
+      {
+        "number": 260,
+        "title": "test(admission): integrate scheduler suite into existing trusted test harness",
+        "createdAt": "2026-12-21T01:02:35Z",
+        "updatedAt": "2026-12-21T01:05:02Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/260",
+        "draft": true
+      },
+      {
+        "number": 259,
+        "title": "fix(admission): reject symlinked evidence output paths",
+        "createdAt": "2026-12-21T01:00:41Z",
+        "updatedAt": "2026-12-21T01:01:37Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/259",
+        "draft": true
+      },
+      {
+        "number": 258,
+        "title": "fix(admission): canonicalize scheduler evidence output paths",
+        "createdAt": "2026-12-21T00:57:17Z",
+        "updatedAt": "2026-12-21T01:00:22Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/258",
+        "draft": true
+      },
+      {
+        "number": 257,
+        "title": "fix(admission): verify clean worktrees around parallel gates",
+        "createdAt": "2026-12-21T00:53:59Z",
+        "updatedAt": "2026-12-21T00:56:50Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/257",
+        "draft": true
+      },
+      {
+        "number": 256,
+        "title": "feat: harden parallel admission scheduler and evidence accounting",
+        "createdAt": "2026-12-21T00:49:57Z",
+        "updatedAt": "2026-12-21T00:50:24Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/256",
+        "draft": true
+      },
+      {
+        "number": 255,
+        "title": "ci: wire admission scheduler regression suite into trusted candidate workflow",
+        "createdAt": "2026-12-21T00:48:57Z",
+        "updatedAt": "2026-12-21T01:01:03Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/255",
+        "draft": true
+      },
       {
         "number": 253,
         "title": "Add safe 100-commit Terminal Agent workspace",
@@ -174,27 +232,9 @@
         "event": "workflow_run",
         "conclusion": "skipped",
         "status": "completed",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693611876",
-        "createdAt": "2026-12-20T23:16:45Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "",
-        "status": "in_progress",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516",
-        "createdAt": "2026-12-20T23:15:36Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "ce4d3bd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693432132",
-        "createdAt": "2026-12-20T23:15:04Z"
+        "headSha": "5589016",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50707085307",
+        "createdAt": "2026-12-21T01:22:53Z"
       }
     ]
   },
