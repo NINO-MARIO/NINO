@@ -33,7 +33,7 @@ const DEEP_PATH = /(?:^\.github\/workflows\/|^android\/|^house\/delivery-store\.
 // Gate-authority files decide whether a candidate passes. A candidate must not be able to
 // change the checker that judges it, so these paths always require the deep tier and are
 // reported to the scheduler, which refuses to admit candidates that modify them.
-const GATE_AUTHORITY = /^(?:tools\/(?:check\.js|ci-gate\.sh|verify-all\.sh|script-filter\.js|admission-policy\.js|admission-scheduler\.js|terminal-agent-workspace\.sh)$|tools\/test\/|android\/core-tests\/|\.github\/workflows\/)/;
+const GATE_AUTHORITY = /^(?:tools\/(?:check\.js|ci-gate\.sh|verify-all\.sh|script-filter\.js|admission-policy\.js|admission-scheduler\.js|terminal-agent-workspace\.sh)$|tools\/test\/|android\/core-tests\/|\.github\/workflows\/|android\/(?:[^/]+\/)*(?:build|settings)\.gradle(?:\.kts)?$|android\/(?:[^/]+\/)*gradle\.properties$|android\/gradle\/|android\/(?:[^/]+\/)*src\/(?:test|androidTest)\/)/;
 const STANDARD_PATH = /(?:^tools\/|^mim\/|^house\/|^js\/|^android\/|\.ya?ml$|\.json$|\.sh$|\.py$|\.kt$|\.java$)/i;
 
 function normalizeFiles(files) {

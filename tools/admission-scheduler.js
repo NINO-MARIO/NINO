@@ -271,9 +271,7 @@ async function main(argv) {
   const common = process.execPath;
   const results = await runParallel([
     () => runGate('repository-static-and-core', [
-      [common, ['tools/check.js', '--strict']],
-      ['bash', ['tools/ci-gate.sh']],
-      ['bash', ['android/core-tests/run.sh']],
+      ...repositoryGateCommands(common, canonicalTrustedRoot, canonicalCandidateRoot),
     ], canonicalCandidateRoot),
     () => runGate('android-unit', [
       ['gradle', ['-p', 'android', ':app:testDebugUnitTest', '--stacktrace', '--console=plain']],
@@ -348,7 +346,19 @@ if (require.main === module) {
   });
 }
 
+// The repository checker is always the trusted main copy, judging the candidate as data via
+// --root. Shell and Gradle gates run candidate files, which is only safe because the
+// scheduler refuses candidates that modify gate-authority paths (see admission-policy.js).
+function repositoryGateCommands(common, trustedRoot, candidateRoot) {
+  return [
+    [common, [path.join(trustedRoot, 'tools', 'check.js'), '--strict', '--root', candidateRoot]],
+    ['bash', ['tools/ci-gate.sh']],
+    ['bash', ['android/core-tests/run.sh']],
+  ];
+}
+
 module.exports = {
+  repositoryGateCommands,
   GATE_NAMES, GENERATED_PATHS, canonicalizePath, isWithin,
   worktreeSnapshot, validateGeneratedWorkspace, diffDigest,
   runGate, runParallel, summarize, parseArgs,

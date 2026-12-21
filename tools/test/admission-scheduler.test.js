@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
-  GATE_NAMES, canonicalizePath, isWithin, validateGeneratedWorkspace,
+  repositoryGateCommands, GATE_NAMES, canonicalizePath, isWithin, validateGeneratedWorkspace,
   summarize, runParallel, parseArgs,
 } = require('../admission-scheduler');
 
@@ -107,6 +107,12 @@ async function run() {
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   }
+
+  const commands = repositoryGateCommands('/usr/bin/node', '/trusted', '/candidate');
+  equal(commands[0][1][0], '/trusted/tools/check.js', 'strict checker is the trusted main copy');
+  truth(commands[0][1].includes('--root') && commands[0][1][commands[0][1].indexOf('--root') + 1] === '/candidate', 'checker judges the candidate via --root');
+  equal(commands[1][1][0], 'tools/ci-gate.sh', 'shell gates run only behind the gate-authority guard');
+  equal(commands.length, 3, 'static, ci-gate and core tests all remain required');
 
   console.log('admission-scheduler: ' + assertions + ' assertions passed');
 }
