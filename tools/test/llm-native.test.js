@@ -78,6 +78,100 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
   ok(eventTypes.filter(t => t === 'answer.complete').length === 1,
     'validated stream closes exactly once');
 
+  // Provider seam: geminiGenerate forwards opt-in events to the ready local native model.
+  const providerStream = await P.evaluate(async () => {
+    const L = window.NINOLocalLLM, oldConfig = localStorage.getItem('nino-config-v3');
+    const oldGetCfg = window.getCfg, oldEnabled = L.enabled, oldReady = L.isReady, oldGenerate = L.generate;
+    let stubCalled = false, callbackPresent = false;
+    try {
+      localStorage.setItem('nino-config-v3', JSON.stringify({ apiKey: '', provider: 'gemini' }));
+      window.getCfg = () => ({ apiKey: '', provider: 'gemini' });
+      L.enabled = () => true;
+      L.isReady = () => true;
+      L.generate = async options => {
+        stubCalled = true;
+        callbackPresent = typeof options.onStreamEvent === 'function';
+        const id = 'provider-seam';
+        const events = [
+          { requestId: id, seq: 1, type: 'answer.start', payload: { source: 'local-native', mode: 'provisional' } },
+          { requestId: id, seq: 2, type: 'answer.chunk', payload: { text: 'คำตอบ' } },
+          { requestId: id, seq: 3, type: 'answer.replace', payload: { text: 'คำตอบจาก Native', reason: 'validated-final' } },
+          { requestId: id, seq: 4, type: 'answer.complete', payload: { finishReason: 'stop' } }
+        ];
+        events.forEach(event => options.onStreamEvent && options.onStreamEvent(event));
+        if (options.onChunk) options.onChunk('คำตอบจาก Native');
+        return 'คำตอบจาก Native';
+      };
+      const events = [], chunks = [];
+      const result = await geminiGenerate({
+        systemInstruction: 'ระบบ',
+        contents: [{ role: 'user', parts: [{ text: 'ทดสอบ provider seam' }] }],
+        localOk: true,
+        onChunk: value => chunks.push(value),
+        onStreamEvent: event => events.push(event)
+      });
+      return { result, events, chunks, stubCalled, callbackPresent, cfg: window.getCfg() };
+    } finally {
+      window.getCfg = oldGetCfg;
+      L.enabled = oldEnabled;
+      L.isReady = oldReady;
+      L.generate = oldGenerate;
+      if (oldConfig === null) localStorage.removeItem('nino-config-v3');
+      else localStorage.setItem('nino-config-v3', oldConfig);
+    }
+  });
+  ok(providerStream.events[0] && providerStream.events[0].type === 'answer.start' &&
+    providerStream.events.some(e => e.type === 'answer.complete'),
+    'geminiGenerate forwards opt-in native stream events: ' + JSON.stringify({ stubCalled: providerStream.stubCalled, callbackPresent: providerStream.callbackPresent, cfg: providerStream.cfg, eventTypes: providerStream.events.map(e => e.type) }));
+  ok(providerStream.result === 'คำตอบจาก Native' &&
+    providerStream.chunks.length === 1 && providerStream.chunks[0] === providerStream.result,
+    'provider preserves the legacy one-shot onChunk result alongside native events');
+
+  // Hub seam: the outer LLM Hub wrapper and runModel must preserve the opt-in event callback.
+  const hubStream = await P.evaluate(async () => {
+    const L = window.NINOLocalLLM, oldRoute = ninoLLMHub.route();
+    const oldEnabled = L.enabled, oldReady = L.isReady, oldGenerate = L.generate;
+    try {
+      L.enabled = () => true;
+      L.isReady = () => true;
+      ninoLLMHub.setRoute('model');
+      let callbackPresent = false, request = null;
+      L.generate = async options => {
+        request = options;
+        callbackPresent = typeof options.onStreamEvent === 'function';
+        const id = 'hub-seam';
+        [
+          { requestId: id, seq: 1, type: 'answer.start', payload: { source: 'local-native', mode: 'provisional' } },
+          { requestId: id, seq: 2, type: 'answer.chunk', payload: { text: 'Hub ' } },
+          { requestId: id, seq: 3, type: 'answer.replace', payload: { text: 'Hub ผ่าน', reason: 'validated-final' } },
+          { requestId: id, seq: 4, type: 'answer.complete', payload: { finishReason: 'stop' } }
+        ].forEach(event => options.onStreamEvent && options.onStreamEvent(event));
+        if (options.onChunk) options.onChunk('Hub ผ่าน');
+        return 'Hub ผ่าน';
+      };
+      const events = [], chunks = [];
+      const result = await geminiGenerate({
+        systemInstruction: 'ระบบ',
+        contents: [{ role: 'user', parts: [{ text: 'ทดสอบ Hub seam' }] }],
+        temperature: 0.7,
+        onChunk: value => chunks.push(value),
+        onStreamEvent: event => events.push(event)
+      });
+      return { result, events, chunks, callbackPresent, requestHasCallback: typeof request.onStreamEvent === 'function' };
+    } finally {
+      ninoLLMHub.setRoute(oldRoute);
+      L.enabled = oldEnabled;
+      L.isReady = oldReady;
+      L.generate = oldGenerate;
+    }
+  });
+  ok(hubStream.callbackPresent && hubStream.requestHasCallback &&
+    hubStream.events[0] && hubStream.events[0].type === 'answer.start' &&
+    hubStream.events.some(e => e.type === 'answer.complete'),
+    'LLM Hub wrapper and runModel preserve opt-in native stream events: ' + JSON.stringify({ callbackPresent: hubStream.callbackPresent, requestHasCallback: hubStream.requestHasCallback, eventTypes: hubStream.events.map(e => e.type) }));
+  ok(hubStream.result === 'Hub ผ่าน' && hubStream.chunks.length === 1 && hubStream.chunks[0] === hubStream.result,
+    'LLM Hub preserves legacy one-shot onChunk alongside native stream events');
+
   // Failed code validation must close as error and never commit a final answer.
   const rejected = await P.evaluate(async () => {
     window.__llmReply = '```js\nconst broken = ;\n```';

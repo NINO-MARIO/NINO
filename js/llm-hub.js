@@ -131,6 +131,7 @@
       maxPrompt: longOut ? LONG_MAX_PROMPT : P.maxPrompt,
       longOut: longOut,
       onChunk: a.onChunk,
+      onStreamEvent: a.onStreamEvent,
       signal: a.signal
     };
     var cacheable = req.temperature != null && Number(req.temperature) <= CACHE_TEMP;

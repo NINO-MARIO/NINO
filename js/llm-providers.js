@@ -536,7 +536,7 @@ function cleanResponse(raw) {
     return c;
 }
 
-async function geminiGenerate({ systemInstruction, contents, jsonMode = false, onChunk = null, onTokenUsage = null, signal = null, temperature = null, localOk = false, noLocal = false }) {
+async function geminiGenerate({ systemInstruction, contents, jsonMode = false, onChunk = null, onStreamEvent = null, onTokenUsage = null, signal = null, temperature = null, localOk = false, noLocal = false }) {
     const cfg = getCfg();
     if (isCompat(cfg.provider))
         return compatGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal, temperature });
@@ -550,7 +550,7 @@ async function geminiGenerate({ systemInstruction, contents, jsonMode = false, o
         // โมเดลในเครื่องใช้ได้เฉพาะแชตโค้ดและโรลเพลย์ที่ส่ง localOk มาเอง (งานเสริม เช่น ตั้งชื่อหัวข้อ สรุปโน้ต ไม่ใช้)
         if (localOk && !noLocal && L && L.enabled()) {
             if (L.isReady())
-                return L.generate({ systemInstruction, contents, onChunk, signal, temperature });
+                return L.generate({ systemInstruction, contents, onChunk, onStreamEvent, signal, temperature });
             if (L.canAutoLoad() && L.status().state !== 'downloading')
                 L.load().catch(() => { /* สถานะแสดงในแท็บ LLM ของคอนโซล */ });
             if (!L.consented() || L.interrupted()) L.panel();

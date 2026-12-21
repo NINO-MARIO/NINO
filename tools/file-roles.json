@@ -447,5 +447,7 @@
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md": "นโยบายวงจรส่งมอบงานผ่าน GitHub: ประตูตรวจของทีม, pull_request/synchronize, exact Head SHA, Static Gate/CODEMAP, เงื่อนไข Merge, การรักษาประวัติ และการปิด PR/งาน; แนวทางอ้างอิงสำหรับรีโปอื่นโดยต้องปรับตามกติกาจริง",
-  "tools/dependency-impact.js": "วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic"
+  "tools/dependency-impact.js": "วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic",
+  "js/answer-stream.js": "ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย",
+  "tools/test/answer-stream.test.js": "เทสต์ตัวรับ event และการเชื่อมบับเบิล focus-chat: Thai grapheme carry, stale/duplicate/gap, error/cancel, preview replacement, no duplicate, legacy callback"
 }
