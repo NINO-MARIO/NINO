@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert');
 const { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
-const run = (name, status = 'completed', conclusion = 'success') => ({ name, status, conclusion });
+const run = (name, status = 'completed', conclusion = 'success', started_at = undefined, id = undefined) => ({ name, status, conclusion, ...(started_at ? {started_at} : {}), ...(id !== undefined ? {id} : {}) });
 const allRequired = (requireFluxSim = true, requireTrusted = true) =>
   [...REQUIRED_CHECKS.filter(name => requireTrusted || name !== TRUSTED_PR_SCRIPT_ADMISSION).map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
 
@@ -22,8 +22,22 @@ check('unnamed check-run is malformed and fails closed', () => {
 check('a missing required check fails', () => {
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
 });
-check('a duplicated required check fails', () => {
-  const runs = allRequired(); runs.push(run('house'));
+check('newest rerun supersedes older check-runs; latest success passes', () => {
+  const runs = allRequired();
+  runs.push(run('house', 'completed', 'failure', '2026-12-21T17:00:00Z', 10));
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:01:00Z', 11));
+  assert.strictEqual(judge(runs).ok, true);
+});
+check('latest in-progress rerun blocks older success', () => {
+  const runs = allRequired();
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', 10));
+  runs.push(run('house', 'in_progress', null, '2026-12-21T17:01:00Z', 11));
+  assert.strictEqual(judge(runs).ok, false);
+});
+check('ambiguous duplicate timestamps without ordered IDs fail closed', () => {
+  const runs = allRequired();
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z'));
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z'));
   assert.strictEqual(judge(runs).ok, false);
 });
 check('a required check skipped or neutral fails', () => {
