@@ -24,6 +24,7 @@ jobs:
     permissions:
       actions: read
       contents: write
+      pull-requests: read
     outputs:
       candidate_sha: ${{ steps.regenerate.outputs.candidate_sha || steps.verify.outputs.source_head_sha }}
       main_sha: ${{ steps.verify.outputs.main_sha }}
@@ -107,6 +108,9 @@ jobs:
       - name: Regenerate metadata with trusted source scripts
         id: regenerate
         working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           TRUSTED="$GITHUB_WORKSPACE/trusted"
@@ -127,6 +131,7 @@ jobs:
           }
 
           GENERATED=(
+            house/state.json
             NOW.md
             home.json
             skills/manifest.json
@@ -137,6 +142,12 @@ jobs:
           )
           for f in "${GENERATED[@]}"; do assert_no_symlink "$f"; done
 
+          # Generate house state from the exact candidate checkout using the
+          # trusted default-branch builder. Keep the source SHA in state.json;
+          # the following metadata commit is expected to contain that snapshot.
+          git -C "$CANDIDATE" switch -c "$SOURCE_BRANCH" "$SOURCE_HEAD_SHA"
+          cp "$TRUSTED/house/build.js" "$CANDIDATE/house/build.js"
+          node "$CANDIDATE/house/build.js" --write
           node "$TRUSTED/tools/make-now.js" --root "$CANDIDATE"
           python3 "$TRUSTED/tools/make-manifests.py"
 
