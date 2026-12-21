@@ -6,3 +6,13 @@
 - แยก CI artifacts ออกจาก production artifacts และแยก emulator x86_64 จาก physical ARM64 validation
 - กำหนด fail-closed reporting เมื่อ tool/network/auth มีปัญหา และห้าม auto-merge/publish/release
 - สถานะ: เพิ่มเอกสารสกิลบน branch แยก ยังไม่ได้รัน skill generator หรือ CI และยังไม่ได้ merge
+
+
+## 2026-12-21 — ปรับกติกาให้ตรงกับ workflow ปัจจุบัน
+- แก้ Skill.md ให้ใช้ PR ปกติแบบไม่ Draft, workflow `pull_request` และตรวจ `synchronize` ทุกครั้งที่ Head เปลี่ยน
+- กำหนด exact-head checks, Static Gate, CODEMAP generator และ post-merge verification เป็นหลักฐานก่อน/หลัง Merge
+- ตัด Independent Review ออกจาก merge gate โดยปริยาย; ใช้เฉพาะเมื่อ ruleset หรือเจ้าของกำหนดจริง
+- ใช้ merge commit เป็นค่าเริ่มต้นเพื่อรักษาประวัติ; ห้าม rewrite, force-push หรือแก้ ancestry ของ PR #205
+- แยก static dependency evidence ออกจาก runtime proof และย้ำว่า Issue #204 comment ไม่พิสูจน์ lifecycle การส่งงาน
+- เพิ่มข้อกำหนดความเป็นส่วนตัวของ MiM: private memory ไม่ลง repo/Issue/PR/log และไม่ส่งภายนอกหากไม่มี consent ชัดเจนแบบจำกัดขอบเขต
+- สถานะบันทึก: การแก้เอกสารอยู่บน branch `docs/skill-continuity-alignment-2026-12-21`; ยังไม่ถือว่า merged หรือผ่าน CI จนกว่าจะตรวจ exact-head ของ PR
