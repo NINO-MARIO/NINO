@@ -476,5 +476,6 @@
   "docs/NINO_OPERATOR_START_HERE.md": "Short session-entry and handoff guide for authorized NINO collaborators; live GitHub state remains authoritative",
   "skills/system/repo-self/nino-entp/Skill.md": "NINO-ENTP prompt: proactive product thinking, evidence-first collaboration, non-draft PR and verified delivery rules",
   "skills/system/repo-self/nino-entp/docs.md": "NINO-ENTP operational playbook: product discovery, prioritization, reuse-first, PR lifecycle, merge readiness, truthful feature status and Repo Café reporting",
-  "skills/system/repo-self/nino-entp/notebook.md": "สมุดจด NINO-ENTP: เหตุผลการออกแบบสกิล การแยกบทบาท ข้อกำหนด และบทเรียน"
+  "skills/system/repo-self/nino-entp/notebook.md": "สมุดจด NINO-ENTP: เหตุผลการออกแบบสกิล การแยกบทบาท ข้อกำหนด และบทเรียน",
+  "tools/baselines/pr205-skill-manifest.json": "Immutable PR205-era skills/manifest.json snapshot; preserves the historical 119-path inventory and blob provenance separately from the live manifest"
 }
