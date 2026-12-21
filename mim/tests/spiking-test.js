@@ -26,19 +26,19 @@ check('ไม่มีเอาต์พุตตอนเริ่มต้น 
 
 check('โทเคนภาษาไทยไม่แยกสระและวรรณยุกต์ออกจากอักษรฐาน', () => {
   const S = load(memStorage());
-  assert.deepStrictEqual(S.tokensOf('ก่ข'), ['ก่ข']);
-  assert.deepStrictEqual(S.tokensOf('กิข'), ['กิข']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('ก่ข'))), ['ก่ข']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('กิข'))), ['กิข']);
 });
 
 check('โทเคนไม่แยก Unicode surrogate pair', () => {
   const S = load(memStorage());
-  assert.deepStrictEqual(S.tokensOf('😀a'), ['😀a']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('😀a'))), ['😀a']);
 });
 
 check('fallback แบ่ง grapheme ได้แม้ไม่มี Intl.Segmenter', () => {
   const S = load(memStorage(), true);
-  assert.deepStrictEqual(S.tokensOf('ก่ข'), ['ก่ข']);
-  assert.deepStrictEqual(S.tokensOf('😀a'), ['😀a']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('ก่ข'))), ['ก่ข']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('😀a'))), ['😀a']);
 });
 
 check('รางวัลให้คู่โทเคน-คำตอบแล้วตัดสินตามนั้น', () => {
