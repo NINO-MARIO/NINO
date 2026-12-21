@@ -1,9 +1,22 @@
-# HANDOFF — ส่งต่อให้ Claude/AI รอบถัดไป (อ่านไฟล์นี้ก่อนทุกครั้งที่เปิด NINO.zip)
+# HANDOFF — ส่งต่อให้ AI/Agent รอบถัดไป (อ่านก่อนเริ่มงานหรือเปิด NINO.zip)
 
 ## สถานะ
 - NINO v1.0.0 · Gen 2 (รุ่นกำเนิดใหม่ รื้อสร้างจาก nino-app Gen 1 v2.12.1 โดยเก็บข้อดีทั้งหมด)
 - แอปหลักคือแอป Android (WebView + Kotlin/Java) · ไม่มีเซิร์ฟเวอร์ของเราเอง · โฮสต์แบบสแตติกบน GitHub (Pages/Releases/raw) เท่านั้น
 - งานหลักของ AI ในแอป = แก้แอป NINO ที่รันอยู่ด้วยตัวเอง (gh_* + home/) · Files/Preview ถูกย้ายไป Workshop
+
+## GitHub Session Resume — กติกาสำหรับไม่ให้บริบทขาดตอน
+
+1. **ตรวจสถานะสดก่อนเสมอ:** อ่าน `NOW.md` เพื่อรู้โครงสร้าง แล้วตรวจ GitHub `main` SHA, PR ล่าสุด, base/head SHA, merge-base, PR state และ Workflow Check Runs ใหม่ทุกเซสชัน เอกสาร/แชตเก่าเป็นประวัติ ไม่ใช่สถานะสด
+2. **ใช้ PR เป็นช่องทางส่งงานหลัก:** เปิด PR แบบไม่ Draft เมื่อพร้อมตรวจ ใช้ `pull_request` และให้ `synchronize` ตรวจทุก Head ใหม่ ผลทุก check ต้องตรงกับ exact Head SHA
+3. **Merge โดยไม่ Rewrite:** ใช้ merge commit เป็นค่าเริ่มต้นเมื่อกติกา repo อนุญาต ห้าม force-push, rebase หรือเปลี่ยนประวัติร่วม; หลัง Merge ตรวจ merge SHA และยืนยันว่า main มี commit นั้น
+4. **PR #205 เป็นบรรพบุรุษถาวร:** merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba` ห้ามแก้ไฟล์/commits ลบ PR rewrite history หรือเปลี่ยน ancestry งานใหม่เดินหน้าจาก descendants บน main
+5. **Independent Review ไม่ใช่ด่านบังคับโดยปริยาย:** รอเฉพาะเมื่อ ruleset/branch protection หรือเจ้าของกำหนดจริง ใช้ exact-head CI, Static Gate, regression และ trusted admission เป็นหลักฐานหลัก
+6. **CODEMAP เป็น generated file:** ห้ามแก้ `house/CODEMAP.md` ด้วยมือ ใช้ generator ทางการและ `tools/check.js --strict` ตรวจความตรงกัน
+7. **MiM privacy:** MiM คือระบบความรู้ส่วนตัวที่ผู้ใช้สอน ไม่ใช่ LLM; ห้ามนำ private memory, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope หรือส่งออกนอกเครื่องหากไม่มี consent ชัดเจนและจำกัดขอบเขต
+8. **แยกการออกแบบกับการทำงานจริง:** เอกสาร, schema, protocol และ UI readiness ไม่ใช่หลักฐาน runtime; Issue #204 ต้องพิสูจน์ `posted → fetched → injected → acknowledged → completed` ทีละสถานะ
+
+อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md`, `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
 
 ## Router: ทำอะไร → ไปที่ไหน
 | ทำอะไร | ไปที่ |
@@ -19,7 +32,6 @@
 | ต้นฉบับความสามารถที่ล็อกไว้ (อ่านอย่างเดียวตามนโยบาย) | `house/CAPABILITIES-LOCKED.md` |
 | สำเนาความสามารถสำหรับใช้งาน/พัฒนาต่อ | `house/CAPABILITIES.md` |
 | วิธีเริ่มเซสชันใหม่และตรวจความสามารถ CI / งานขนาน / Terminal Agent | อ่านทั้งสองไฟล์; หัวข้อ 7 อยู่ในฉบับใช้งาน |
-| วิธีเริ่มเซสชันใหม่และตรวจความสามารถ CI / งานขนาน / Terminal Agent | house/CAPABILITIES.md หัวข้อ 7 |
 | ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (อัปโหลด เปิดเซสชัน ตรวจภาพ รายงาน) | `house/DEVICE-CHECK.md` |
 | ด่านตรวจสถิตทั้งหมด | `tools/check.js` |
 | บทบาทของทุกไฟล์ | `tools/file-roles.json` |
