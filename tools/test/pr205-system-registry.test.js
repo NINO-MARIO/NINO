@@ -12,7 +12,7 @@ const capabilityMap = readJson('house/pr205-capability-test-map.json');
 const skillManifest = readJson('skills/manifest.json');
 const gitBlobSha = p => {
   const bytes = fs.readFileSync(path.join(ROOT, p));
-  return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + bytes.length + '\\0'), bytes])).digest('hex');
+  return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + bytes.length), Buffer.from([0]), bytes])).digest('hex');
 };
 
 assert.strictEqual(registry.kind, 'nino-permanent-system-registry');
