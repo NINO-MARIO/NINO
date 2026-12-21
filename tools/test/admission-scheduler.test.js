@@ -22,9 +22,14 @@ async function main() {
     fs.mkdirSync(outside);
     const alias = path.join(tempRoot, 'outside-alias');
     fs.symlinkSync(worktree, alias, 'dir');
-    const symlinkedOutput = canonicalizePath(path.join(alias, 'evidence.json'));
-    assert.strictEqual(isWithin(fs.realpathSync(worktree), symlinkedOutput), true,
-      'output reached through a symlink into candidate must be treated as inside');
+    assert.throws(() => canonicalizePath(path.join(alias, 'evidence.json')), /symbolic links are not allowed/,
+      'output reached through a symlinked parent must be rejected');
+
+    const danglingAlias = path.join(tempRoot, 'dangling-output.json');
+    fs.symlinkSync(path.join(worktree, 'not-created', 'evidence.json'), danglingAlias, 'file');
+    assert.throws(() => canonicalizePath(danglingAlias), /symbolic links are not allowed/,
+      'dangling output symlinks must be rejected rather than treated as missing files');
+
     const safeOutput = canonicalizePath(path.join(outside, 'evidence.json'));
     assert.strictEqual(isWithin(fs.realpathSync(worktree), safeOutput), false,
       'genuine external output remains outside candidate');
@@ -78,7 +83,7 @@ async function main() {
   await assert.rejects(runParallel([]), /non-empty array/);
   await assert.rejects(runParallel([null]), /gate functions/);
 
-  console.log('admission-scheduler: 25 assertions passed');
+  console.log('admission-scheduler: 26 assertions passed');
 }
 
 main().catch((error) => {
