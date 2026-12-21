@@ -37,4 +37,4 @@ The CSS only styles a state explicitly supplied by a feature. It does not decide
 - This PR does not alter app permissions, network policy, workflow scheduling, or feature availability.
 
 ## Verification
-`node tools/test/retro-ui.test.js` checks the shared font families, status variants, reduced-motion fallback, and CSS-only scope.
+The existing Android PR static-check job runs an inline Node contract assertion against the shared font families, all six documented status variants, reduced-motion fallback, readable status typography, and CSS-only scope. No new script runner or trusted-script admission path is introduced.
