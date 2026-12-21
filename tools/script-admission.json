@@ -263,6 +263,16 @@
       ]
     },
     {
+      "path": "tools/test/pr205-system-registry.test.js",
+      "change": "M",
+      "purpose": "Preserve PR205 historical system-registry provenance while allowing the live skill manifest to add new skill books.",
+      "rationale": "The historical manifest blob and ancestral skill definitions must remain independently verifiable; current skill inventory growth must not rewrite the PR205 snapshot.",
+      "reuse_check": "Extends the existing PR205 registry regression test and validates an exact archived manifest blob; no historical registry SHA/count is rewritten and no new test framework is added.",
+      "tests": [
+        "tools/test/pr205-system-registry.test.js"
+      ]
+    },
+    {
       "path": "tools/test/web.test.js",
       "change": "M",
       "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
