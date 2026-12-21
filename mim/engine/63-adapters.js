@@ -86,6 +86,15 @@
         };
       },
       run: function (request) {
+        return rankCandidates(request);
+      },
+      runSync: function (request) {
+        return rankCandidates(request);
+      }
+    });
+  }
+
+  function rankCandidates(request) {
         const text = request.input.text;
         const candidates = request.input.candidates;
         if (typeof text !== 'string' || text.length > 2048 ||
@@ -121,6 +130,5 @@
           }]
         };
       }
-    });
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
