@@ -64,10 +64,20 @@ jobs:
         run: |
           bash tools/test/apk-compat.test.sh
           bash tools/test/signing-gate.test.sh
+      - name: Regenerate CODEMAP from this exact candidate tree (temporary artifact handoff)
+        run: node tools/gen-codemap.js --write
+      - name: Upload generated CODEMAP for exact-head review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: codemap-${{ github.sha }}
+          path: house/CODEMAP.md
+          retention-days: 1
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
       - name: Web unit tests
-        run: node tools/test/web.test.js
+        run: |
+          node tools/test/web.test.js
+          node tools/test/answer-stream.test.js
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
