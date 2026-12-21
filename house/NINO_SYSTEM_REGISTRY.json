@@ -361,6 +361,18 @@
           "mim/tests/primary-fallback-test.js"
         ]
       }
+    },
+    {
+      "id": "NINO-SKILL-LIBRARY-SYSTEM-MAP",
+      "name": "Live skill manifest inventory and System Map routing",
+      "source_paths": [
+        "tools/test/web.test.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Current-main extension: verifies that all current manifest Skill books appear in the System Map and product strategy routes to NINO-ENTP; not part of the PR #205 ancestor snapshot."
     }
   ],
   "main_delta": [
