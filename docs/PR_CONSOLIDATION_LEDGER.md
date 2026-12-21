@@ -1,0 +1,85 @@
+# NINO PR Consolidation Ledger
+
+วันที่ตรวจ: 2026-12-21  
+เป้าหมาย: รวบรวมความสามารถจาก PR ที่ยังเปิดและ PR เก่าที่ปิดแบบไม่ merge โดยรักษา #205, #290 และ PR รวมงาน #291
+
+## Immutable history and integration lane
+
+- PR #205 merge commit: `f562900cbbc67c802f9220d23c72e933d97a62ba`. It remains an ancestor and is not rewritten.
+- PR #290 merge commit / current main baseline at branch creation: `aabafd5ac3b337c99b3393808430bfdc492de7b2`. Keep this checkpoint for rollback/reference.
+- PR #291 branch: `integration/nino-consolidation-291`, based directly on the recorded main SHA above.
+- No force-push, reset, rebase of main, remote-ref deletion, or commit-history rewrite is part of this consolidation.
+
+## Open PR disposition
+
+| PR | Capability | Disposition in #291 or current main | Boundary / evidence |
+|---|---|---|---|
+| #212 | ChatGPT continuity checkpoint for perspective budget | Superseded by later append-only entries in `house/CHATGPT_CONTINUITY_LOG.md`; no stale snapshot copied | Main log contains later review checkpoints; #213 capability is integrated below |
+| #213 | Perspective Log and bounded call-budget primitives | Integrated in #291: `house/perspective-log.js`, tests, House test entrypoint | In-process advisory only; not a provider-call security boundary |
+| #220 | APK metadata summary | Already present on main | Superseded by later CI workflow changes; no duplicate copy |
+| #224 | RepoScout/Multi-Brain audit and skill notebooks | Selected audit and notebook improvements integrated in #291; operator/plan docs updated with a fresh #291 status note | Stale generated `ai/manifest.json` was not copied; current status is explicitly marked proposed |
+| #225 | Evidence-backed skill candidate matching | Integrated in #291 | Candidate matching is separate from reading/executing; no automatic skill execution |
+| #226 | Context package expiry/newest-evidence validation | Integrated in #291 | Exact current-main implementation preserved and regression coverage retained |
+| #227 | Deterministic Task Graph | Integrated in #291 | Structural/read-only graph only; no task claim, lease, dispatch, or worker execution |
+| #228 | Worker Coordination v1 design | Integrated in #291 as `docs/WORKER_COORDINATION_V1.md` | Design-only; no autonomous dispatch or resource reservation |
+| #245 | Same-task collaboration and fail-closed lane checker | Integrated and strengthened in #291 using #246 peer-parity validation | Path groups are technical collision boundaries, not task ownership |
+| #251 | Script Water Treatment, PR #205 baseline, capability-to-test map | Already present on main in a more developed form | Main includes trusted-base filter, baseline, capability map, retirement checks and regression tests; stale PR snapshot not copied |
+| #252 | NINO DEATH CODE and Repo Café documentation | NINO DEATH CODE integrated in #291 and linked from README | Repo Café image assets were not copied because their original bytes were not available in the text-only workflow |
+| #253 | Terminal Agent 100-commit workspace | Workspace implementation already present on main; updated current behavior guide added in #291 | Main helper additionally supports candidate worktrees and trusted Script Water Treatment; remote history remains full |
+| #255–#260 | Parallel admission scheduler test hooks and hardening | Not integrated | Current trusted workflow already runs independent `trusted-static-admission` and `trusted-regression` jobs after metadata generation; a second custom scheduler would duplicate the existing GitHub Actions DAG |
+| #261 | Activate trusted parallel scheduler | Not integrated | Same existing job DAG already provides parallel independent gates; do not activate duplicate orchestration |
+| #262 | Bootstrap-only scheduler primitive | Not integrated | No demonstrated gap requiring another scheduler; old branch is stale and exact-head checks were action-required |
+| #263 | APK metadata summary workflow fix | Already present on main | Verified current Android workflow contains the metadata summary step; no duplicate copy |
+| #264 | Admission-gate trust-boundary document | Superseded by the more complete current `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` and trusted default-branch controller workflow | Current controller independently verifies source run/ref and executes trusted static/regression jobs; no stale doc replacement |
+| #265 | Android lifecycle/shared LLM ownership | Already present on main | Current app-scoped LLM, NativeBridge disposal, bounded executor, cancellation cleanup and request registry make the old branch unnecessary |
+| #266 | Optional OpenAI Responses provider | Deferred / not integrated | Its default model string `gpt-6-luna` is unverified and API billing is separate from ChatGPT; do not add a paid provider to the zero-cost Gemini-first path without a corrected model, fresh tests, and explicit owner decision |
+| #291 | Consolidation | Current integration PR | Must remain Draft until exact-head checks, full review, and generated metadata are verified |
+
+## Closed-unmerged PR disposition
+
+| PR | Capability | Current disposition / evidence |
+|---|---|---|
+| #3 | Classroom evidence threshold reduced to one | Already present: current `js/learn.js` and `js/research.js` match the reviewed PR source blobs |
+| #24 | MiM live thinking tokens, raw draft display, Stop/cancel | Present in evolved main: `handleLive`, token events, cancellation and regression coverage |
+| #26 | Verified drafts, retries, 75% model-choice threshold, draft history | Present in evolved main: three attempts, model-choice/lexicon thresholds, draft history and tests |
+| #28 | Larger NumPy Transformer research | Research implementation and tests remain in `research/llm/`; this is research code, not an app runtime upgrade |
+| #157 | Trial bot push workflow | Intentionally rejected: workflow had `contents: write` and pushed a probe commit to `trial/protected`; not a safe product feature |
+| #160 | Cross-session GitHub operations skill | General evidence-based rules were refreshed in the #291 `github-ops` skill; stale environment-specific run notes were not copied |
+| #174 | Gemini Native Vault exact-origin policy | Already present on main and covered by `NativeVaultPolicyTest` |
+| #176/#177 | GitHub grep regex complexity guard | Already present on main with bounded-pattern logic and browser regression tests |
+| #178 | Durable Native Vault writes and decrypt verification | Already present on main: synchronous `commit()`, decrypt validation and serialized writes |
+| #189 | Multi-Brain registry and turn-scoped policy feedback | Foundation is already present on main; no stale branch cherry-pick |
+| #191/#192 | Native bridge request-ID ownership and cancellation safety | Superseded by main's `BridgeRequestRegistry`, active-generation ownership and current bridge lifecycle tests |
+| #193 | Consolidated Multi-Brain/native request safety | Main contains the architecture, registry, request ownership, cancellation and related tests |
+| #194 | Physical ARM64 cancellation checklist | Already present as `docs/ANDROID_ARM64_CANCELLATION_TEST.md`; it does not claim a physical test has run |
+| #196 | Installable debug APK workflow | Already present on main: `assembleDebug` and `apksigner` validation |
+| #199 | GitHub Commander skill | Already present on main |
+| #201 | Queued/running main CI visibility | Already present in House status reporting and tests |
+| #214 | Context-package evidence consistency | Integrated through the #226 change in #291 |
+| #216 | Multi-Brain runtime reachability audit | Later audit content is present on main; #224 audit refresh and #291 status note retain the current limitations |
+| #217 | Claude.ai Remote MCP Gateway Phase 0 | Design docs integrated in #291; no endpoint, OAuth, secrets, Render deployment or live connection is claimed |
+| #218 | RepoScout intelligence-fabric Phase 1 docs | Partially superseded by #224 and #291 RepoScout status updates; no stale generated manifest copied |
+| #221 | Machine-readable System Map | Already present on main through the merged System Map implementation |
+| #246 | File Guardrails, Task Graph, perspective log, collaboration checks | Guardrail policy/checker and compatible House features integrated in #291 |
+| #247 | Runtime File Guardrails on GitHub Agent writes | Runtime checks integrated in #291 for edit/create/delete/move/restore/stageText and commit; exact-head behavior tests/review remain required |
+| #248 | Honey Room admission contract | Integrated in #291; policy assessment always returns no grant and does not authenticate providers |
+| #249 | Claude Code same-task inbox bridge | Integrated in #291 as opt-in read-only hook and tests; not installed or activated automatically |
+| #254 | NINO architecture/integration map | Already committed to main by the superseding direct-to-main commit recorded in that PR |
+| #281/#282/#285 | Synchronous Fly ranking through bounded Brain Registry | Already present on main with `invokeSync`, Fly adapter, bounded input/candidate rules, Thinker integration tests and fallback |
+
+## Deliberately excluded capabilities
+
+1. **No destructive history cleanup.** Commit ancestry is not a PR list. Squashing or deleting old commits would rewrite provenance and risk the required #205/#290 checkpoints.
+2. **No unsafe trial bot.** The #157 workflow's write-capable probe push is not included.
+3. **No unverified paid provider.** #266 remains out until its model/default, billing implications, API contract and exact-head tests are corrected and explicitly approved.
+4. **No duplicate scheduler.** The current trusted admission workflow already separates static admission and regression into independent jobs after metadata generation. A new scheduler must demonstrate a real missing capability before it can be justified.
+5. **No false runtime claims.** Worker dispatch, durable leases, live Claude.ai/Claude Code injection, physical ARM64 performance, and 20 tok/s are not established by documentation or source presence alone.
+
+## Closure rule
+
+After PR #291 has exact-head CI success, review, and merge evidence, close redundant source PRs only after confirming each unique capability is either:
+- present on main with source and tests,
+- integrated by #291 and verified after merge, or
+- explicitly rejected/deferred above with its reason preserved.
+
+Do not delete Git history or force-update branches. If a redundant branch is later deleted, keep the PR record and this ledger as the audit trail.
