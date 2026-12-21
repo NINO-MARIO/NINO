@@ -8,7 +8,7 @@
 - `NOW.md` และ `house/CODEMAP.md` เป็นแผนที่สร้างอัตโนมัติ ใช้ค้นทางแล้วตรวจข้ออ้างสำคัญกับ source จริง
 - เอกสาร collaboration plan และ operator start guide กำหนดวิธีทำงานปัจจุบัน ส่วนหัวข้อวันที่เก่าด้านล่างเป็นประวัติ ไม่ใช่คิวงานหรือสถานะสด
 - เมื่อเอกสาร/แชตเก่าขัดกับ source, live GitHub state หรือผล exact-head CI ให้ตรวจหลักฐานใหม่และแก้เอกสารที่เกี่ยวข้อง ห้ามเดาสถานะ
-- PR #205 เป็นบรรพบุรุษถาวร: merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ย้อนหลังหรือ rewrite ancestry
+- บรรพบุรุษไม่ใช่เป้าหมาย rollback: PR #205 เป็นบรรพบุรุษถาวรและ immutable provenance; merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ย้อนหลังหรือ rewrite ancestry
 
 ## GitHub Session Resume — กติกาสำหรับไม่ให้บริบทขาดตอน
 
@@ -23,7 +23,7 @@
 9. MiM คือระบบความรู้ส่วนตัวที่ผู้ใช้สอน ไม่ใช่ LLM; ห้ามนำ private memory, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope โดยไม่มี consent ที่ชัดเจน
 10. CODEMAP, NOW และ manifests เป็น generated outputs; แก้ authoritative inputs แล้วใช้ generator ทางการ ห้ามแก้ generated outputs ด้วยมือ
 
-อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md`, `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
+อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md` (รวม Git commit object/parent/tree และ expected-SHA update), `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
 
 ## Router: ทำอะไร → ไปที่ไหน
 
