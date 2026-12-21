@@ -32,6 +32,14 @@ This is not permission to treat source code alone as proof of runtime behavior. 
 - `deprecated-with-successor`: an old path is retired and a named successor with migration evidence exists.
 - `unknown`: not inspected or not proven. Do not upgrade this state based on a filename, registry entry, or design document.
 
+## Known false inferences to avoid
+
+- The RepoScout skill and audit/operator documents describe tooling and a plan; they do not prove a separately running RepoScout service.
+- Do not claim a separate Code Explorer consumer until a real source caller is located and verified.
+- `tools/terminal-agent-workspace.sh` is a host-side helper, not an OS sandbox and not proof that Android WebView or a hosted Terminal Agent invokes it.
+- `house/NINO_SYSTEM_REGISTRY.json` contains a PR #205 historical provenance snapshot (including its pinned commit); do not repin it to current `main` or treat it as a live current-state index without first deciding its intended provenance.
+- A House/MiM registry, protocol, test suite, or UI proves only the contract it exercises—not live provider participation, external dispatch, production lease enforcement, or end-to-end behavior.
+
 ## Non-negotiable operating boundaries
 
 - The user is the project owner. ChatGPT is the primary collaborator/operator only during an authorized session and only through tools and permissions actually available.
