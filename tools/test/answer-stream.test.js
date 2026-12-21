@@ -103,6 +103,27 @@ async function testFocusChat() {
   const legacy = await win.ninoFocusChat.chatTurn('ทดสอบ callback เดิม');
   assert.strictEqual(legacy.reply, 'legacy reply', 'legacy one-shot onChunk remains compatible');
   assert(snapshots.some(s => s.reply === 'legacy reply'), 'legacy callback still updates the bubble');
+  mode = 'roster'; snapshots.length = 0;
+  win.ninoRoster = {
+    hasRoute: () => true,
+    generate: async function (role, options) {
+      const id = 'roster-native';
+      options.onStreamEvent(ev(id, 1, 'answer.start', { source: 'local-native', mode: 'provisional' }));
+      options.onStreamEvent(ev(id, 2, 'answer.chunk', { text: 'ผ่านทาง' }));
+      await new Promise(resolve => setTimeout(resolve, 150));
+      options.onStreamEvent(ev(id, 3, 'answer.replace', { text: 'ผ่านทาง roster', reason: 'validated-final' }));
+      await new Promise(resolve => setTimeout(resolve, 150));
+      options.onStreamEvent(ev(id, 4, 'answer.complete', { finishReason: 'stop' }));
+      options.onChunk('ผ่านทาง roster');
+      return { text: 'ผ่านทาง roster' };
+    }
+  };
+  context.ninoRoster = win.ninoRoster;
+  const roster = await win.ninoFocusChat.chatTurn('ทดสอบ roster route');
+  assert.strictEqual(roster.reply, 'ผ่านทาง roster', 'roster route returns the validated native answer');
+  assert(snapshots.some(s => s.status === 'provisional'), 'roster route forwards provisional events to the bubble');
+  assert(snapshots.some(s => s.status === 'validated' && s.reply === 'ผ่านทาง roster'), 'roster route forwards validated replacement');
+  assert(!snapshots.some(s => s.reply === 'ผ่านทาง rosterผ่านทาง roster'), 'roster native onChunk does not duplicate stream replacement');
 }
 testFocusChat().then(() => console.log('answer-stream: consumer and focus-chat integration passed'))
   .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
