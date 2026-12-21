@@ -1,0 +1,103 @@
+// NINO | PR205 permanent system registry integrity tests
+'use strict';
+const assert = require('assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..', '..');
+const readJson = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const registry = readJson('house/NINO_SYSTEM_REGISTRY.json');
+const baseline = readJson('tools/baselines/pr205-tree.json');
+const capabilityMap = readJson('house/pr205-capability-test-map.json');
+const skillManifest = readJson('skills/manifest.json');
+const gitBlobSha = p => {
+  const bytes = fs.readFileSync(path.join(ROOT, p));
+  return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + bytes.length), Buffer.from([0]), bytes])).digest('hex');
+};
+
+assert.strictEqual(registry.kind, 'nino-permanent-system-registry');
+assert.strictEqual(registry.snapshot.ancestor_merge_commit, 'f562900cbbc67c802f9220d23c72e933d97a62ba');
+assert.strictEqual(registry.snapshot.ancestor_tree_sha, baseline.ancestor.tree_sha);
+assert.strictEqual(registry.snapshot.ancestor_file_count, baseline.file_count);
+assert.strictEqual(registry.files.length, baseline.files.length);
+assert.strictEqual(registry.snapshot.main_delta_path_count, 49);
+assert.strictEqual(registry.main_delta.length, 49);
+assert.strictEqual(registry.snapshot.current_main_commit, '4a1007f9b5a610e099318694daa0c63b9b4894e2');
+assert.strictEqual(registry.preservation.archive_ref, 'archive/pr205-immutable-ancestor');
+assert.ok(registry.preservation.private_mim_memory.includes('Never commit'));
+
+const byPath = new Map(registry.files.map(f => [f.path, f]));
+assert.strictEqual(byPath.size, baseline.files.length, 'ancestor paths must be unique');
+for (const original of baseline.files) {
+  const actual = byPath.get(original.path);
+  assert.ok(actual, 'missing ancestral path: ' + original.path);
+  assert.strictEqual(actual.mode, original.mode, original.path + ' mode changed in registry');
+  assert.strictEqual(actual.size_bytes, original.size, original.path + ' size changed in registry');
+  assert.strictEqual(actual.ancestor_blob_sha, original.sha, original.path + ' blob provenance changed');
+  assert.ok(['unchanged', 'modified'].includes(actual.current_main_status));
+  assert.ok(/^[a-f0-9]{40}$/.test(actual.current_main_blob_sha));
+  if (actual.current_main_status === 'unchanged') assert.strictEqual(actual.current_main_blob_sha, original.sha);
+}
+
+const deltaByPath = new Map(registry.main_delta.map(x => [x.path, x]));
+assert.strictEqual(deltaByPath.size, registry.main_delta.length, 'main delta paths must be unique');
+for (const d of registry.main_delta) {
+  assert.ok(['added', 'modified'].includes(d.status), d.path + ' has an unsupported delta status');
+  assert.ok(/^[a-f0-9]{40}$/.test(d.current_main_blob_sha), d.path + ' needs a current-main blob SHA');
+  const old = byPath.get(d.path);
+  if (d.status === 'added') assert.strictEqual(old, undefined, d.path + ' is not a true addition');
+  else {
+    assert.ok(old, d.path + ' modified path must exist in ancestor inventory');
+    assert.strictEqual(old.current_main_status, 'modified');
+    assert.strictEqual(old.current_main_blob_sha, d.current_main_blob_sha);
+    assert.strictEqual(old.ancestor_blob_sha, d.ancestor_blob_sha);
+  }
+}
+for (const f of registry.files) {
+  if (f.current_main_status === 'modified') assert.ok(deltaByPath.has(f.path), 'modified file absent from delta: ' + f.path);
+}
+
+assert.strictEqual(registry.capabilities.filter(c => c.evidence_level === 'ancestor-map-direct').length, capabilityMap.capabilities.length);
+const expected = {
+ 'MIM-BRAIN-ROUTER':['mim/engine/64-brain-router.js','mim/tests/brain-router-test.js'],
+ 'MIM-MODEL-ROOM':['mim/engine/65-model-room.js','mim/tests/model-room-test.js'],
+ 'MIM-MULTI-BRAIN-PIPELINE':['mim/engine/66-multi-brain-pipeline.js','mim/tests/multi-brain-pipeline-test.js'],
+ 'MIM-TOOL-BRAIN':['mim/engine/67-tool-brain.js','mim/tests/tool-brain-test.js'],
+ 'MIM-PRIMARY-FALLBACK':['mim/engine/68-primary-fallback.js','mim/tests/primary-fallback-test.js']
+};
+for (const [id, paths] of Object.entries(expected)) {
+  const c = registry.capabilities.find(x => x.id === id);
+  assert.ok(c, 'missing capability ' + id);
+  for (const p of paths) assert.ok(fs.existsSync(path.join(ROOT, p)), 'missing source/test ' + p);
+}
+const chat = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+const loader = fs.readFileSync(path.join(ROOT, 'mim/tests/loader-order-test.js'), 'utf8');
+for (const p of Object.values(expected).map(x => x[0])) {
+  assert.ok(chat.includes('./' + p), p + ' must be included in the real chat script list');
+  assert.ok(loader.includes(p), p + ' must be covered by loader-order-test');
+}
+const toolBrain = registry.capabilities.find(x => x.id === 'MIM-TOOL-BRAIN');
+assert.ok(toolBrain.limits.some(x => x.includes('executionAuthority=false')));
+assert.ok(registry.capabilities.find(x => x.id === 'MIM-PRIMARY-FALLBACK').limits.some(x => x.includes('Unknown or unverified results abstain')));
+assert.ok(registry.systems.some(x => x.id === 'skills-library'));
+assert.ok(registry.systems.some(x => x.id === 'mim-personal-knowledge'));
+
+assert.strictEqual(registry.skill_inventory.manifest_path_count, 119);
+assert.strictEqual(skillManifest.length, registry.skill_inventory.manifest_path_count);
+assert.strictEqual(registry.skill_inventory.skill_definition_count, 39);
+assert.strictEqual(registry.skill_inventory.skills.length, 39);
+assert.strictEqual(gitBlobSha('skills/manifest.json'), registry.skill_inventory.manifest_blob_sha);
+assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_blob_sha);
+const manifestSet = new Set(skillManifest);
+const skillIds = new Set();
+for (const skill of registry.skill_inventory.skills) {
+  assert.ok(!skillIds.has(skill.id), 'duplicate skill id: ' + skill.id);
+  skillIds.add(skill.id);
+  assert.ok(manifestSet.has(skill.path), 'skill is absent from manifest: ' + skill.path);
+  assert.strictEqual(gitBlobSha(skill.path), skill.blob_sha, skill.path + ' blob SHA mismatch');
+  const ancestral = byPath.get(skill.path);
+  assert.ok(ancestral, 'skill is absent from PR205 ancestor: ' + skill.path);
+  assert.strictEqual(ancestral.ancestor_blob_sha, skill.blob_sha, skill.path + ' ancestor SHA mismatch');
+  assert.strictEqual(ancestral.current_main_blob_sha, skill.blob_sha, skill.path + ' unexpectedly changed on main snapshot');
+}
+console.log('PR205 system registry: ' + registry.files.length + ' ancestral files, ' + registry.main_delta.length + ' current-main delta paths, and ' + registry.capabilities.length + ' capability records verified.');

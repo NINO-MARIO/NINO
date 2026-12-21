@@ -41,6 +41,8 @@ jobs:
         run: node mim/tests/brain-registry-adapters-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
+      - name: PR #205 permanent system registry integrity
+        run: node tools/test/pr205-system-registry.test.js
       - name: Thai lexicon segmentation boundary regression tests (offline)
         run: node mim/tests/lexicon-segmentation-test.js
       - name: Keyboard Brain specialist regression tests (offline)
@@ -51,6 +53,11 @@ jobs:
           node mim/tests/suggest-engine-test.js
       - name: MiM specialist unit and integration tests (offline)
         run: |
+          node mim/tests/brain-router-test.js
+          node mim/tests/model-room-test.js
+          node mim/tests/multi-brain-pipeline-test.js
+          node mim/tests/tool-brain-test.js
+          node mim/tests/primary-fallback-test.js
           node mim/tests/brain-policy-test.js
           node mim/tests/feedback-log-test.js
           node mim/tests/feedback-test.js
@@ -126,6 +133,8 @@ jobs:
         run: node tools/test/web.test.js
       - name: MiM feedback UI browser integration
         run: node mim/tests/feedback-ui-test.js
+      - name: MiM cloud character and live appearance browser integration
+        run: node mim/tests/mim-e2e-browser-test.js
       - name: Provider endpoint and API regression tests
         run: |
           node tools/test/provider-endpoint-policy.test.js

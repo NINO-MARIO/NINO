@@ -1,13 +1,13 @@
 # NINO Architecture & Integration Map
 
 > เอกสารนำทางภาพรวมสำหรับเจ้าของโครงการและ AI ทุกตัวที่ทำงานในรีโปนี้  
-> เป้าหมาย: ทำให้เห็นฐานถาวร ระบบหลัก สถาปัตยกรรม และขั้นตอนนำการเปลี่ยนแปลงเข้าสู่ main โดยตรงอย่างตรวจสอบย้อนกลับได้
+> เป้าหมาย: ทำให้เห็นฐานถาวร ระบบหลัก สถาปัตยกรรม และขั้นตอนส่งการเปลี่ยนแปลงผ่าน Pull Request เข้าสู่ main อย่างตรวจสอบย้อนกลับได้
 
 ## 1. กฎโครงสร้างที่ห้ามตีความคลาดเคลื่อน
 
 1. **PR #205 คือบรรพบุรุษถาวรของสายงานปัจจุบัน** — merge commit ที่ต้องรักษาไว้คือ `f562900cbbc67c802f9220d23c72e933d97a62ba` ห้ามแก้ย้อนหลัง ลบ เขียนประวัติใหม่ force-push ทับ หรือทำให้ ancestry เปลี่ยน
 2. **`main` คือสาขาระบบหลักที่พัฒนาต่อไป** — การปรับปรุงใหม่ต้องต่อยอดจากประวัติที่มี PR #205 เป็นบรรพบุรุษ ไม่ใช่ย้อนกลับไปแก้ PR #205
-3. **เลือกช่องทางรวมงานตาม workflow ที่ตรวจสอบได้** — ใช้ Pull Request หรือการรวมแบบ fast-forward ตามสิทธิ์และกติกาปัจจุบันได้ แต่ทุกวิธีต้องตรวจ diff, provenance, tests และผลกระทบจาก revision ที่แน่นอน การมี branch, commit, workflow หรือคำกล่าวว่าเสร็จ ไม่ได้พิสูจน์ว่าความสามารถทำงานจริง
+3. **ส่งงานผ่าน Pull Request ปกติ** — งานใหม่ต้องเปิด PR แบบไม่ Draft เมื่อพร้อมตรวจ ใช้ workflow event `pull_request` และตรวจ `synchronize` ทุกครั้งที่ Head เปลี่ยน ห้ามใช้ direct-to-main หรือ fast-forward เป็นทางลัดแทน PR lifecycle; ทุก check ต้องผูกกับ exact Head SHA และตรวจ diff, provenance, tests และผลกระทบจาก revision เดียวกัน
 4. **ใช้ standing owner authorization ภายใต้ด่านตรวจ** — เจ้าของอนุมัติแนวทางให้รวมงานที่ผ่านเกณฑ์เข้าสู่ `main` ได้ต่อเนื่อง ไม่ต้องขออนุมัติซ้ำราย commit แต่ห้ามข้ามหลักฐาน ห้าม self-certify และห้ามรวมงานที่ไม่ผ่านเกณฑ์
 5. **ประวัติ GitHub ระยะไกลต้องคงครบ** — shallow clone depth 100 เป็นเพียงค่าเริ่มต้นของ workspace สำหรับงานประจำ ไม่ใช่การลบประวัติหรือจำกัดประวัติบน GitHub การดึง commit เก่าทำได้เมื่อจำเป็น
 6. **รักษาความสามารถที่พิสูจน์แล้ว** — ทุกการเปลี่ยนแปลงต้องระบุผลต่อความสามารถเดิม แยก `direct`, `partial`, `gap` และไม่ยอมรับการถดถอยโดยไม่มีเหตุผลและการอนุมัติ
@@ -19,15 +19,15 @@ flowchart TD
   A["PR #205 — immutable ancestor\nmerge: f562900c…"] --> B["main — source of truth"]
   B --> C["Isolated worktree / candidate changes"]
   C --> D["Trusted diff, provenance, dependency impact & scope checks"]
-  D --> E["Trusted static + credential-isolated regression evidence"]
+  D --> E["Static Gate, CODEMAP & regression evidence"]
   E --> F{"All gates pass?"}
   F -->|No / uncertain| G["Revise, quarantine or reject\nKeep out of main"]
-  F -->|Yes| H["Merge verified PR or expected-SHA fast-forward"]
-  H --> I["Fast-forward main with expected-SHA check"]
+  F -->|Yes| H["Merge verified non-draft PR (merge commit)"]
+  H --> I["Verify merge commit and post-merge main"]
   I --> B
 ```
 
-**การอ่านแผนผัง:** PR #205 เป็นบรรพบุรุษถาวรที่ห้ามแก้ไข งานใหม่เริ่มจาก `main` และทำใน workspace แยก เมื่อผ่าน trusted provenance, scope, dependency-impact, static และ regression checks จึงรวมผ่าน PR หรือ expected-SHA fast-forward ตามช่องทางที่ตรวจสอบได้ ห้าม force-push หรือ rewrite history
+**การอ่านแผนผัง:** PR #205 เป็นบรรพบุรุษถาวรที่ห้ามแก้ไข งานใหม่เริ่มจาก `main` ล่าสุด ทำใน branch/workspace แยก แล้วเปิด PR ปกติแบบไม่ Draft ให้ `pull_request` และ `synchronize` ตรวจ exact Head SHA เมื่อ Static Gate, CODEMAP, regression, trusted admission และ acceptance gates ที่เกี่ยวข้องผ่าน จึง Merge PR เข้า `main` ด้วย merge commit และตรวจผลหลัง Merge ห้าม direct-to-main, force-push หรือ rewrite history
 
 ## 3. แยกสามชั้นที่มักถูกเข้าใจผิดว่าเป็นสิ่งเดียวกัน
 
@@ -41,7 +41,7 @@ flowchart TD
 
 ## 4. ระเบียน PR เดิมในช่วงเปลี่ยนผ่าน
 
-รายการต่อไปนี้เป็น **ระเบียนงานเก่าที่ค้างจากกระบวนการเดิม ณ 2026-12-21** ไม่ใช่แนวทางสำหรับงานใหม่ และห้ามถือว่าเปิด PR หรือ CI ผ่านแล้วเท่ากับรวมเข้า `main` ต้องตรวจ SHA/diff และนำเฉพาะการเปลี่ยนแปลงที่ผ่านเกณฑ์เข้าสู่ `main` ด้วยกระบวนการ direct-commit ใหม่
+รายการต่อไปนี้เป็น **ระเบียนงานเก่าที่ค้างจากกระบวนการเดิม ณ 2026-12-21** ไม่ใช่แนวทางสำหรับงานใหม่ และห้ามถือว่าเปิด PR หรือ CI ผ่านแล้วเท่ากับรวมเข้า `main` ต้องตรวจ SHA/diff และนำเฉพาะการเปลี่ยนแปลงที่ผ่านเกณฑ์เข้าสู่ `main` ผ่าน PR ปกติแบบไม่ Draft และ exact-head CI
 
 | รายการ | บทบาทในภาพรวม | สถานะที่ตรวจพบ | ขอบเขตการตีความ |
 |---|---|---|---|
@@ -97,13 +97,14 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 ## 8. วิธีใช้เอกสารนี้
 
 - เจ้าของโครงการ: ใช้แผนผังนี้ติดตามว่างานอยู่ชั้นใด ผ่านหลักฐานอะไรแล้ว และอะไรยังรอการตัดสินใจ
-- AI / contributor: อ่านเอกสารนี้ก่อนแก้ไข สำรวจ source และเอกสารปัจจุบันก่อนเสมอ ทำงานใน workspace แยก แล้วส่ง candidate diff/commit ให้ตรวจ ใช้ PR ได้เมื่อเหมาะสม แต่ไม่สร้าง review dependency ข้าม Issue/PR เป็นด่านบังคับ
+- AI / contributor: อ่านเอกสารนี้ก่อนแก้ไข สำรวจ source และเอกสารปัจจุบันก่อนเสมอ ทำงานใน branch/workspace แยก เปิด PR ปกติแบบไม่ Draft และตรวจ `pull_request`/`synchronize` บน exact Head SHA; ไม่สร้าง Independent Review หรือ review dependency ข้าม Issue/PR เป็นด่านบังคับ
 - ผู้ตรวจ: ตรวจ SHA ล่าสุดและ diff จริง ไม่ใช้คำอธิบายหรือ CI status แทนการตรวจพฤติกรรม
 - ผู้ดูแลเอกสาร: อัปเดต snapshot เมื่อมีการเปลี่ยนแปลงสำคัญ แต่ห้ามแก้ `NOW.md` ด้วยมือ เพราะไฟล์นั้นสร้างอัตโนมัติ
 
 ## 9. จุดเริ่มต้นสำหรับสำรวจต่อ
 
 - `NOW.md` — แผนที่ไฟล์และสถานะ repository ที่สร้างอัตโนมัติ
+- `docs/NINO_DOT_AGENT_INTEGRATION.md` — แผน NINO Dot Agent ที่นำระบบสมอง/ความจำเดิมมาต่อยอดเป็นงานต่อเนื่อง พร้อม scheduler, activity, approval และข้อจำกัดการทำงานบน Android
 - `HANDOFF.md` — จุดส่งต่องานและสิ่งที่ต้องทำต่อ
 - `Skill.md` — กฎหลักของ NINO
 - `DECISIONS.md` — เหตุผลของการตัดสินใจเชิงสถาปัตยกรรม
@@ -113,7 +114,7 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 
 ---
 
-**หลักจำ:** รักษารากฐาน PR #205, พัฒนาต่อจาก `main`, รวมงานด้วยช่องทางที่ตรวจสอบได้, ใช้ CI และ regression evidence เป็นด่านหลัก และไม่บังคับ independent review ข้าม Issue/PR
+**หลักจำ:** รักษารากฐาน PR #205, พัฒนาต่อจาก `main` ล่าสุด, ส่งงานผ่าน PR ปกติแบบไม่ Draft, ตรวจ `pull_request`/`synchronize` และ exact Head SHA, Merge โดยไม่ Rewrite history และไม่บังคับ Independent Review ข้าม Issue/PR
 
 ## 10. Terminal Agent Admission Pipeline (candidate implementation)
 

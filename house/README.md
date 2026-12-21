@@ -1,5 +1,7 @@
 # บ้านของ Claude
 
+> กติกาส่งงานและวงจร PR: [GitHub Workflow Delivery Policy](../docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md) — ใช้การตรวจของทีมร่วมกับ GitHub Actions ตาม Head SHA; ไม่รอ Independent Review ที่ไม่ได้บังคับ; PR ต้องไม่ Draft และต้องปิดวงจรหลัง Merge
+
 หน้าจอและการแจ้งเตือนที่ให้ผู้ใช้เห็นสถานะงาน และจัดการคิวงานที่ส่งให้ Claude
 ไม่ใช่ระบบป้องกันหรือหยุด Claude: ทุกอย่างเป็นการอ่านอย่างเดียว
 

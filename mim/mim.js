@@ -14,7 +14,239 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false };
+  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
+
+  const APPEARANCE_KEY = 'nino_mim_appearance_v1';
+  const APPEARANCES = {
+    cloud: { fill: '#F6FAFF', stroke: '#AFC4D8', glow: 'rgba(196, 225, 255, .48)', cheek: '#F3A9C1' },
+    mint: { fill: '#DDFBF1', stroke: '#72C8B0', glow: 'rgba(126, 235, 203, .42)', cheek: '#F09CB6' },
+    lilac: { fill: '#F0E8FF', stroke: '#B49AE8', glow: 'rgba(190, 161, 255, .42)', cheek: '#E7A6C5' },
+    peach: { fill: '#FFE9DF', stroke: '#E5A38D', glow: 'rgba(255, 187, 157, .42)', cheek: '#E98F9F' }
+  };
+  const CLOUD_MOODS = {
+    idle: 'กำลังพัก',
+    thinking: 'กำลังคิด',
+    happy: 'ได้คำตอบแล้ว',
+    confused: 'กำลังตรวจสอบ',
+    listening: 'กำลังฟัง'
+  };
+  function readAppearance() {
+    try {
+      const value = localStorage.getItem(APPEARANCE_KEY);
+      return Object.prototype.hasOwnProperty.call(APPEARANCES, value) ? value : 'cloud';
+    } catch (e) { return 'cloud'; }
+  }
+  function applyAppearance(name, persist) {
+    if (!Object.prototype.hasOwnProperty.call(APPEARANCES, name)) return false;
+    const cloud = $('mim-cloud');
+    if (!cloud) return false;
+    const palette = APPEARANCES[name];
+    state.appearance = name;
+    cloud.setAttribute('data-palette', name);
+    cloud.style.setProperty('--mim-cloud-fill', palette.fill);
+    cloud.style.setProperty('--mim-cloud-stroke', palette.stroke);
+    cloud.style.setProperty('--mim-cloud-glow', palette.glow);
+    cloud.style.setProperty('--mim-cloud-cheek', palette.cheek);
+    const buttons = document.querySelectorAll('[data-mim-palette]');
+    buttons.forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-mim-palette') === name ? 'true' : 'false');
+    });
+    if (persist) {
+      try { localStorage.setItem(APPEARANCE_KEY, name); } catch (e) {}
+    }
+    return true;
+  }
+  function setCloudMood(mood) {
+    if (!Object.prototype.hasOwnProperty.call(CLOUD_MOODS, mood)) return false;
+    const cloud = $('mim-cloud');
+    if (!cloud) return false;
+    cloud.setAttribute('data-mood', mood);
+    clearTimeout(state.cloud.magneticTimer);
+    cloud.setAttribute('data-magnetic', 'true');
+    state.cloud.magneticTimer = setTimeout(function () { cloud.setAttribute('data-magnetic', 'false'); }, 560);
+    cloud.setAttribute('aria-label', 'มิ้ม' + CLOUD_MOODS[mood]);
+    const label = $('mim-cloud-status');
+    if (label) label.textContent = CLOUD_MOODS[mood];
+    return true;
+  }
+  function stopCloudBlink() {
+    clearTimeout(state.cloud.blinkTimer);
+    clearTimeout(state.cloud.blinkEndTimer);
+    state.cloud.blinkTimer = 0;
+    state.cloud.blinkEndTimer = 0;
+    const cloud = $('mim-cloud');
+    if (cloud) cloud.setAttribute('data-blink', 'false');
+  }
+  function blinkCloud() {
+    const cloud = $('mim-cloud');
+    if (!cloud || !state.open || document.hidden) return false;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    cloud.setAttribute('data-blink', 'true');
+    clearTimeout(state.cloud.blinkEndTimer);
+    state.cloud.blinkEndTimer = setTimeout(function () {
+      cloud.setAttribute('data-blink', 'false');
+      scheduleCloudBlink();
+    }, 170);
+    return true;
+  }
+  function scheduleCloudBlink() {
+    clearTimeout(state.cloud.blinkTimer);
+    if (!state.open || document.hidden || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    state.cloud.blinkTimer = setTimeout(function () {
+      blinkCloud();
+    }, 2600 + Math.floor(Math.random() * 2600));
+  }
+
+
+
+  // กริดจุดหมายล่องหน 11 x 20: 220 จุดคำนวณจากขนาดหน้าจอจริง ไม่มี DOM จุดหรือ hitbox
+  const CLOUD_MAGNET_COLUMNS = 11;
+  const CLOUD_MAGNET_ROWS = 20;
+  const CLOUD_MAGNET_TARGETS = Array.from(
+    { length: CLOUD_MAGNET_COLUMNS * CLOUD_MAGNET_ROWS },
+    function (_, index) {
+      const column = index % CLOUD_MAGNET_COLUMNS;
+      const row = Math.floor(index / CLOUD_MAGNET_COLUMNS);
+      return {
+        index: index,
+        column: column,
+        row: row,
+        name: 'c' + column + '-r' + row
+      };
+    }
+  );
+  // YES/NO gate: report an auditable reason before a proposed waypoint is accepted.
+  function cloudTargetDecision(candidateIndex) {
+    const candidate = CLOUD_MAGNET_TARGETS[candidateIndex];
+    if (!candidate) return { yes: false, reason: 'unknown-target' };
+    const cloud = $('mim-cloud');
+    if (!cloud || !state.open) return { yes: false, reason: 'closed' };
+    if (document.hidden) return { yes: false, reason: 'document-hidden' };
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return { yes: false, reason: 'reduced-motion' };
+    }
+    if (candidateIndex === state.cloud.targetIndex) return { yes: false, reason: 'current-target' };
+    if (candidateIndex === state.cloud.previousTargetIndex) return { yes: false, reason: 'previous-target' };
+    if (candidate.column < 0 || candidate.column >= CLOUD_MAGNET_COLUMNS ||
+        candidate.row < 0 || candidate.row >= CLOUD_MAGNET_ROWS) {
+      return { yes: false, reason: 'outside-grid' };
+    }
+    const point = cloudGridPoint(candidateIndex);
+    if (!point) return { yes: false, reason: 'missing-point' };
+    const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    const halfWidth = Math.min(width / 2, (cloud.offsetWidth || 58) / 2);
+    const halfHeight = Math.min(height / 2, (cloud.offsetHeight || 48) / 2);
+    if (point.x < halfWidth || point.x > width - halfWidth ||
+        point.y < halfHeight || point.y > height - halfHeight) {
+      return { yes: false, reason: 'outside-viewport' };
+    }
+    return {
+      yes: true,
+      reason: 'accepted',
+      target: candidate.name,
+      index: candidate.index,
+      column: candidate.column,
+      row: candidate.row
+    };
+  }
+  function cloudTargetYesNo(candidateIndex) {
+    return cloudTargetDecision(candidateIndex).yes;
+  }
+  function chooseCloudMagnetTarget() {
+    const count = CLOUD_MAGNET_TARGETS.length;
+    const startAt = Math.floor(Math.random() * count);
+    for (let offset = 0; offset < count; offset += 1) {
+      const candidateIndex = (startAt + offset) % count;
+      // NO = ปฏิเสธจุดปัจจุบัน/จุดก่อนหน้า; YES = รับจุดแรกที่อยู่ในกริด 11 x 20
+      if (cloudTargetYesNo(candidateIndex)) return candidateIndex;
+    }
+    return -1;
+  }
+  function cloudGridPoint(candidateIndex) {
+    const target = CLOUD_MAGNET_TARGETS[candidateIndex];
+    if (!target) return null;
+    const cloud = $('mim-cloud');
+    const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    const insetX = Math.min(width / 2, Math.max((cloud ? cloud.offsetWidth : 58) / 2 + 8, 24));
+    const insetY = Math.min(height / 2, Math.max((cloud ? cloud.offsetHeight : 48) / 2 + 8, 24));
+    return {
+      x: insetX + (width - insetX * 2) * (target.column / (CLOUD_MAGNET_COLUMNS - 1)),
+      y: insetY + (height - insetY * 2) * (target.row / (CLOUD_MAGNET_ROWS - 1))
+    };
+  }
+  function stopCloudMagnet() {
+    clearTimeout(state.cloud.moveTimer);
+    clearTimeout(state.cloud.settleTimer);
+    clearTimeout(state.cloud.magneticTimer);
+    state.cloud.moveTimer = 0;
+    state.cloud.settleTimer = 0;
+    state.cloud.magneticTimer = 0;
+    state.cloud.targetIndex = -1;
+    state.cloud.previousTargetIndex = -1;
+    const cloud = $('mim-cloud');
+    if (!cloud) return;
+    cloud.setAttribute('data-magnet-motion', 'false');
+    cloud.setAttribute('data-magnetic', 'false');
+    cloud.removeAttribute('data-magnet-target');
+    cloud.removeAttribute('data-magnet-grid');
+    cloud.removeAttribute('data-grid-index');
+    if (cloud.parentElement) cloud.parentElement.removeAttribute('data-mim-cloud-detached');
+    ['position', 'left', 'top', 'z-index', 'transform'].forEach(function (property) {
+      cloud.style.removeProperty(property);
+    });
+    cloud.style.setProperty('--mim-magnet-x', '0px');
+    cloud.style.setProperty('--mim-magnet-y', '0px');
+    cloud.style.setProperty('--mim-magnet-tilt', '0deg');
+    cloud.style.setProperty('--mim-magnet-pixel', '1');
+  }
+  function moveCloudByMagnet(targetName) {
+    const cloud = $('mim-cloud');
+    if (!cloud || !state.open || document.hidden ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return false;
+    let targetIndex = -1;
+    if (typeof targetName === 'string') {
+      targetIndex = CLOUD_MAGNET_TARGETS.findIndex(function (target) { return target.name === targetName; });
+      if (targetIndex < 0 || !cloudTargetDecision(targetIndex).yes) return false;
+    } else {
+      targetIndex = chooseCloudMagnetTarget();
+    }
+    if (targetIndex < 0) return false;
+    const target = CLOUD_MAGNET_TARGETS[targetIndex];
+    const point = cloudGridPoint(targetIndex);
+    if (!point) return false;
+    clearTimeout(state.cloud.moveTimer);
+    clearTimeout(state.cloud.settleTimer);
+    state.cloud.previousTargetIndex = state.cloud.targetIndex;
+    state.cloud.targetIndex = targetIndex;
+    cloud.setAttribute('data-magnet-grid', 'true');
+    cloud.setAttribute('data-grid-index', String(targetIndex));
+    if (cloud.parentElement) cloud.parentElement.setAttribute('data-mim-cloud-detached', 'true');
+    cloud.setAttribute('data-magnet-target', target.name);
+    cloud.setAttribute('data-magnet-motion', 'true');
+    cloud.setAttribute('data-magnetic', 'true');
+    cloud.style.left = point.x + 'px';
+    cloud.style.top = point.y + 'px';
+    cloud.style.setProperty('--mim-magnet-x', '0px');
+    cloud.style.setProperty('--mim-magnet-y', '0px');
+    cloud.style.setProperty('--mim-magnet-tilt', (((target.column - 5) / 5) * 0.55).toFixed(2) + 'deg');
+    cloud.style.setProperty('--mim-magnet-pixel', '1.008');
+    state.cloud.settleTimer = setTimeout(function () {
+      cloud.setAttribute('data-magnetic', 'false');
+      cloud.setAttribute('data-magnet-motion', 'false');
+      scheduleCloudMagnet();
+    }, 1120);
+    return true;
+  }
+  function scheduleCloudMagnet() {
+    clearTimeout(state.cloud.moveTimer);
+    if (!state.open || document.hidden ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    state.cloud.moveTimer = setTimeout(function () {
+      moveCloudByMagnet();
+    }, 900 + Math.floor(Math.random() * 900));
+  }
 
   function E() {
     // เครื่องยนต์ของ มิ้ม ใช้ชื่อออบเจกต์ NINO ภายในไฟล์ของ mim/engine เท่านั้น
@@ -91,16 +323,42 @@
     return '' +
       '<div class="mim-win" role="dialog" aria-modal="true" aria-labelledby="mim-title">' +
       '  <header class="mim-head">' +
-      '    <div class="mim-brand">' +
-      '      <span id="mim-title" class="mim-title">มิ้ม</span>' +
-      '      <span class="mim-sub">ออฟไลน์เป็นหลัก เปิดพี่นาเดียร์เพื่อใช้ API ที่ตั้งไว้</span>' +
+      '    <div class="mim-identity">' +
+      '      <div class="mim-cloud" id="mim-cloud" data-mood="idle" data-palette="cloud" data-blink="false" role="img" aria-label="มิ้มกำลังพัก">' +
+      '        <svg viewBox="0 0 88 68" aria-hidden="true" focusable="false">' +
+      '          <defs><pattern id="mim-pixel-grid" width="6" height="6" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="3" height="3" rx="0" fill="var(--mim-cloud-stroke)" opacity=".72"/></pattern></defs>' +
+      '          <path class="mim-cloud-body" d="M19 52C9 52 4 45 5 36c1-8 8-13 16-13 2-12 12-19 24-18 10 1 17 8 19 17 11-2 20 5 20 15 0 9-7 15-17 15H19Z"/>' +
+      '          <path class="mim-cloud-pixels" d="M19 52C9 52 4 45 5 36c1-8 8-13 16-13 2-12 12-19 24-18 10 1 17 8 19 17 11-2 20 5 20 15 0 9-7 15-17 15H19Z"/>' +
+      '          <g class="mim-cloud-face">' +
+      '            <ellipse class="mim-cloud-eye" cx="32" cy="34" rx="3.2" ry="5.2"/>' +
+      '            <ellipse class="mim-cloud-eye" cx="56" cy="34" rx="3.2" ry="5.2"/>' +
+      '            <path class="mim-cloud-eye-closed" d="M27 35q5 5 10 0M51 35q5 5 10 0"/>' +
+      '            <path class="mim-cloud-mouth" d="M39 44q5 5 10 0"/>' +
+      '            <ellipse class="mim-cloud-cheek" cx="22" cy="42" rx="4" ry="2.2"/>' +
+      '            <ellipse class="mim-cloud-cheek" cx="66" cy="42" rx="4" ry="2.2"/>' +
+      '          </g>' +
+      '        </svg>' +
+      '        <span class="mim-cloud-spark mim-cloud-spark-a"></span><span class="mim-cloud-spark mim-cloud-spark-b"></span>' +
+      '      </div>' +
+      '      <div class="mim-brand">' +
+      '        <span id="mim-title" class="mim-title">มิ้ม</span>' +
+      '        <span class="mim-sub" id="mim-cloud-status">กำลังพัก · ออฟไลน์เป็นหลัก</span>' +
+      '      </div>' +
       '    </div>' +
       '    <div class="mim-acts">' +
+      '      <button type="button" class="mim-btn mim-look-toggle" id="mim-look-toggle" aria-expanded="false" aria-controls="mim-look-panel">รูปลักษณ์</button>' +
       '      <button type="button" class="mim-btn" id="mim-export">ส่งออก</button>' +
       '      <button type="button" class="mim-btn" id="mim-import">นำเข้า</button>' +
       '      <button type="button" class="mim-x" id="mim-close" aria-label="ปิด">×</button>' +
       '    </div>' +
       '  </header>' +
+      '  <div class="mim-look-panel" id="mim-look-panel" role="group" aria-label="ปรับสีตัวละครมิ้ม" hidden>' +
+      '    <span class="mim-look-label">สีของมิ้ม</span>' +
+      '    <button type="button" class="mim-look-swatch" data-mim-palette="cloud" aria-label="สีเมฆ" aria-pressed="true"><i class="mim-swatch-cloud"></i> เมฆ</button>' +
+      '    <button type="button" class="mim-look-swatch" data-mim-palette="mint" aria-label="สีมิ้นต์" aria-pressed="false"><i class="mim-swatch-mint"></i> มิ้นต์</button>' +
+      '    <button type="button" class="mim-look-swatch" data-mim-palette="lilac" aria-label="สีลาเวนเดอร์" aria-pressed="false"><i class="mim-swatch-lilac"></i> ลาเวนเดอร์</button>' +
+      '    <button type="button" class="mim-look-swatch" data-mim-palette="peach" aria-label="สีพีช" aria-pressed="false"><i class="mim-swatch-peach"></i> พีช</button>' +
+      '  </div>' +
       '  <div class="mim-bar" id="mim-bar">' +
       '    <span id="mim-status" class="mim-status"></span>' +
       '    <span class="mim-bar-acts">' +
@@ -142,6 +400,31 @@
     state.root = root;
 
     $('mim-close').addEventListener('click', close);
+    $('mim-look-toggle').addEventListener('click', function () {
+      const panel = $('mim-look-panel');
+      panel.hidden = !panel.hidden;
+      $('mim-look-toggle').setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+    });
+    $('mim-look-panel').addEventListener('click', function (e) {
+      const button = e.target.closest('[data-mim-palette]');
+      if (!button) return;
+      applyAppearance(button.getAttribute('data-mim-palette'), true);
+    });
+    applyAppearance(readAppearance(), false);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stopCloudBlink(); stopCloudMagnet(); }
+      else { scheduleCloudBlink(); scheduleCloudMagnet(); }
+    });
+    window.addEventListener('resize', function () {
+      if (state.open && state.cloud.targetIndex >= 0) {
+        const cloud = $('mim-cloud');
+        const point = cloudGridPoint(state.cloud.targetIndex);
+        if (cloud && point) {
+          cloud.style.left = point.x + 'px';
+          cloud.style.top = point.y + 'px';
+        }
+      }
+    });
     root.addEventListener('click', function (e) {
       if (e.target === root) close();
     });
@@ -149,6 +432,13 @@
       e.preventDefault();
       if (state.teachOpen) sendTeach();
       else send();
+    });
+    $('mim-input').addEventListener('focus', function () {
+      if (state.open) setCloudMood('listening');
+    });
+    $('mim-input').addEventListener('blur', function () {
+      const cloud = $('mim-cloud');
+      if (cloud && cloud.getAttribute('data-mood') === 'listening') setCloudMood('idle');
     });
     $('mim-input').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -213,9 +503,10 @@
     if (store.settings.packVersion !== packBefore) store.save();
 
     // ขั้นตอนคิดแสดงสดระหว่างเอนจินคิด: กล่องกำลังคิดจะถูกแทนด้วยฟองคำตอบเมื่อ chat.out มาถึง
-    bus.on('think.begin', function () { clearLive(); state.live = liveBubble(); });
+    bus.on('think.begin', function () { setCloudMood('thinking'); clearLive(); state.live = liveBubble(); });
     // ร่างดิบจากโมเดลตัวอักษรที่สุ่มออกมาทีละตัว (ยังไม่ผ่านการตรวจ จึงแสดงเป็นร่างเท่านั้น)
     bus.on('think.token', function (m) {
+      setCloudMood('thinking');
       if (!state.live) return;
       let d = state.live.querySelector('.mim-live-draft');
       if (!d) {
@@ -244,26 +535,65 @@
       const msgs = $('mim-msgs');
       if (msgs) msgs.scrollTop = msgs.scrollHeight;
     });
-    bus.on('chat.out', function (m) {
-      clearLive();
-      // คำตอบที่ผิดแก้ได้ และคำถามที่ตอบไม่ได้สอนต่อได้จากฟองเดียวกัน
-      const fixable = (m.kind === 'answer' || m.kind === 'composed') && state.lastQ;
-      const teachable = (m.kind === 'fallback' || m.kind === 'related' || m.kind === 'generated') && state.lastQ;
-      const webable = m.kind === 'fallback' && state.lastQ;
-      let extra = teachable ? { fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: webable ? state.lastQ : '' } : null;
-      if (fixable) extra = { fix: state.lastQ };
+    function renderChatOut(m) {
+      setCloudMood('happy');
+      clearTimeout(state.cloud.moodTimer);
+      state.cloud.moodTimer = setTimeout(function () { setCloudMood('idle'); }, 1700);
+      // Keep the originating question attached to its own actions and evidence.
+      const question = typeof m.question === 'string' && m.question ? m.question : state.lastQ;
+      const fixable = (m.kind === 'answer' || m.kind === 'composed') && question;
+      const teachable = (m.kind === 'fallback' || m.kind === 'related' || m.kind === 'generated') && question;
+      const webable = m.kind === 'fallback' && question;
+      let extra = teachable ? { fix: question, fixLabel: 'สอนเรื่องนี้', web: webable ? question : '' } : null;
+      if (fixable) extra = { fix: question };
       // คำตอบจากความรู้ของมิ้มมีปุ่มตอบถูก/ไม่ถูก เพื่อให้ผู้ใช้บอกผลได้โดยตรง
       if (m.entryQ || m.policyDecisionId) extra = Object.assign(extra || {}, { feedback: { entryQ: m.entryQ || '', decisionId: m.policyDecisionId || '', spikingObservationId: m.spikingObservationId || '' } });
       if (m.log && m.log.length) extra = Object.assign(extra || {}, { log: m.log });
       if (m.refs && m.refs.length) extra = Object.assign(extra || {}, { refs: m.refs });
       if (m.steps && m.steps.length) extra = Object.assign(extra || {}, { steps: m.steps });
       if (m.unsure) extra = Object.assign(extra || {}, { unsure: true });
-      // คำตอบของมิ้มค่อยๆ ปรากฏทีละตัวอักษรในฟองเดียวกัน (เหมือนโมเดลภาษาสตรีมคำตอบ)
       extra = Object.assign(extra || {}, { stream: true });
       bubble('nino', m.text, m.meta, extra, 'mim');
       refreshBar();
+    }
+
+    bus.on('chat.out', function (m) {
+      clearLive();
+      const question = m && typeof m.question === 'string' && m.question ? m.question : state.lastQ;
+      const requestSeq = state.chatRequestSeq;
+      const F = E() && E().MultiBrainFallback;
+      // Only an unknown local answer may consult the deterministic local Thai table.
+      // The existing thinker remains the primary path; no user memory is sent or modified.
+      if (m && m.kind === 'fallback' && question && question === state.lastQ &&
+          F && typeof F.resolve === 'function') {
+        F.resolve(question).then(function (result) {
+          if (requestSeq !== state.chatRequestSeq) {
+            renderChatOut(m);
+            return;
+          }
+          if (result && result.status === 'ok' && result.sourceId === 'mim/data/thai-primary.js') {
+            const enhanced = Object.assign({}, m, {
+              kind: 'primary',
+              text: result.text,
+              meta: [m.meta, 'คำตอบจากตารางภาษาไทยในเครื่อง · ไม่ใช้เครือข่าย'].filter(Boolean).join(' · '),
+              refs: [{ role: 'แหล่งความรู้', q: result.sourceId }],
+              steps: [],
+              unsure: false
+            });
+            renderChatOut(enhanced);
+          } else {
+            renderChatOut(m);
+          }
+        }).catch(function () {
+          renderChatOut(m);
+        });
+        return;
+      }
+      renderChatOut(m);
     });
     bus.on('error', function (e) {
+      setCloudMood('confused');
+      state.cloud.moodTimer = setTimeout(function () { setCloudMood('idle'); }, 2200);
       clearLive();
       const msg = e && e.err && e.err.message ? e.err.message : 'ไม่ทราบสาเหตุ';
       bubble('nino', 'เกิดข้อผิดพลาด: ' + msg, '', null, 'mim');
@@ -722,6 +1052,7 @@
     closeTeach();
     // ChatNode รับคำสั่งสอนทางบัส แล้วตอบยืนยันทาง chat.out
     state.lastQ = '';
+    state.chatRequestSeq += 1;
     state.bus.emit('chat.in', line);
   }
 
@@ -822,7 +1153,9 @@
     if (!weightsDone) { waitWeightsThen(send); return; }
     input.value = '';
     hideSuggest();
+    setCloudMood('thinking');
     bubble('user', text, '');
+    state.chatRequestSeq += 1;
     state.lastQ = text;
     if (NADIA().status().on) {
       if (online() && apiReady() && typeof window.geminiGenerate === 'function') {
@@ -845,6 +1178,9 @@
     const waiting = bubble('nino', NADIA().NAME + ' กำลังตอบ...', '', null, 'nadia');
     NADIA().ask({ question: text, store: state.store, generate: function (a) { return window.geminiGenerate(Object.assign({}, a, { noLocal: true })); } }).then(function (r) {
       waiting.remove();
+      setCloudMood(r.ok ? 'happy' : 'confused');
+      clearTimeout(state.cloud.moodTimer);
+      state.cloud.moodTimer = setTimeout(function () { setCloudMood('idle'); }, 1800);
       if (r.ok) {
         bubble('nino', r.text,
           NADIA().NAME + ' · ผ่าน API ที่ตั้งไว้ · ยังไม่ยืนยัน · อ้างความรู้ ' + r.usedKnowledge + ' รายการ',
@@ -927,6 +1263,9 @@
     boot();
     state.root.hidden = false;
     state.open = true;
+    setCloudMood('idle');
+    scheduleCloudBlink();
+    scheduleCloudMagnet();
     refreshBar();
     refreshQa();
     const btn = $('mode-mim');
@@ -943,6 +1282,9 @@
     if (!state.root) return;
     state.root.hidden = true;
     state.open = false;
+    stopCloudBlink();
+    stopCloudMagnet();
+    clearTimeout(state.cloud.moodTimer);
     const btn = $('mode-mim');
     if (btn) btn.classList.remove('active');
     // คืนสถานะปุ่มโหมดให้ตรงกับโหมดจริงของตัวละคร
@@ -954,10 +1296,110 @@
     else open();
   }
 
+  // Bounded Agent API: exposes only MiM's visual character controls, never memory, files, network, or shell.
+  function evaluateAgentAction(action) {
+    if (!action || typeof action !== 'object' || Array.isArray(action)) {
+      return { decision: 'NO', reason: 'invalid-action' };
+    }
+    const keys = Object.keys(action).sort();
+    if (keys.join(',') !== 'type,value' || typeof action.type !== 'string' || typeof action.value !== 'string') {
+      return { decision: 'NO', reason: 'invalid-action-shape' };
+    }
+    if (!state.open || !$('mim-cloud')) return { decision: 'NO', reason: 'closed' };
+    if (action.type === 'set-appearance') {
+      if (!Object.prototype.hasOwnProperty.call(APPEARANCES, action.value)) {
+        return { decision: 'NO', reason: 'unknown-appearance' };
+      }
+      return { decision: 'YES', reason: 'allowlisted-appearance', type: action.type, value: action.value };
+    }
+    if (action.type === 'set-mood') {
+      if (!Object.prototype.hasOwnProperty.call(CLOUD_MOODS, action.value)) {
+        return { decision: 'NO', reason: 'unknown-mood' };
+      }
+      return { decision: 'YES', reason: 'allowlisted-mood', type: action.type, value: action.value };
+    }
+    if (action.type === 'move-cloud') {
+      const index = CLOUD_MAGNET_TARGETS.findIndex(function (target) { return target.name === action.value; });
+      const verdict = cloudTargetDecision(index);
+      return {
+        decision: verdict.yes ? 'YES' : 'NO',
+        reason: verdict.reason,
+        type: action.type,
+        value: verdict.yes ? verdict.target : null
+      };
+    }
+    return { decision: 'NO', reason: 'unsupported-action' };
+  }
+
+  function performAgentAction(action) {
+    // Re-evaluate immediately before every action; a prior YES is not a reusable permission.
+    const verdict = evaluateAgentAction(action);
+    if (verdict.decision !== 'YES') return { decision: 'NO', reason: verdict.reason, completed: false };
+    let completed = false;
+    if (action.type === 'set-appearance') completed = applyAppearance(action.value, true);
+    else if (action.type === 'set-mood') completed = setCloudMood(action.value);
+    else if (action.type === 'move-cloud') completed = moveCloudByMagnet(action.value);
+    const cloud = $('mim-cloud');
+    const verified = completed && !!cloud && (
+      (action.type === 'set-appearance' && cloud.getAttribute('data-palette') === action.value) ||
+      (action.type === 'set-mood' && cloud.getAttribute('data-mood') === action.value) ||
+      (action.type === 'move-cloud' && cloud.getAttribute('data-magnet-target') === action.value)
+    );
+    return {
+      decision: verified ? 'YES' : 'NO',
+      reason: verified ? 'postcondition-verified' : 'postcondition-failed',
+      completed: !!verified,
+      type: action.type,
+      value: action.value
+    };
+  }
+
+  function inspectAgentSurface() {
+    const cloud = $('mim-cloud');
+    return {
+      open: !!state.open,
+      cloudVisible: !!(cloud && !cloud.hidden && cloud.getClientRects().length),
+      cloud: cloud ? {
+        appearance: cloud.getAttribute('data-palette') || 'cloud',
+        mood: cloud.getAttribute('data-mood') || 'idle',
+        target: cloud.getAttribute('data-magnet-target') || null
+      } : null,
+      capabilities: ['mim.appearance.write', 'mim.mood.write', 'mim.cloud.move'],
+      excluded: ['ui.click', 'memory.read', 'memory.write', 'filesystem', 'network', 'shell', 'github.write']
+    };
+  }
+
   window.NINO_MIM = {
     open: open,
     close: close,
     toggle: toggle,
-    isOpen: function () { return state.open; }
+    isOpen: function () { return state.open; },
+    // API นี้เปลี่ยนได้เฉพาะสีที่อยู่ใน allowlist ไม่รับ CSS/JS จากข้อความแชต
+    setAppearance: function (name) { return applyAppearance(name, true); },
+    setCloudMood: setCloudMood,
+    blink: blinkCloud,
+    moveCloudByMagnet: moveCloudByMagnet,
+    // Agent/test callers may ask for a YES/NO verdict, but cannot create hitboxes or click the grid.
+    evaluateCloudMagnetTarget: function (targetName) {
+      const index = typeof targetName === 'string'
+        ? CLOUD_MAGNET_TARGETS.findIndex(function (target) { return target.name === targetName; })
+        : -1;
+      const verdict = cloudTargetDecision(index);
+      return {
+        decision: verdict.yes ? 'YES' : 'NO',
+        reason: verdict.reason,
+        target: verdict.target || null,
+        index: verdict.yes ? verdict.index : null,
+        column: verdict.yes ? verdict.column : null,
+        row: verdict.yes ? verdict.row : null
+      };
+    },
+    getCloudState: function () { const target = CLOUD_MAGNET_TARGETS[state.cloud.targetIndex]; return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false, magneticTarget: target ? target.name : null, gridColumns: CLOUD_MAGNET_COLUMNS, gridRows: CLOUD_MAGNET_ROWS, gridPointCount: CLOUD_MAGNET_TARGETS.length, gridColumn: target ? target.column : null, gridRow: target ? target.row : null }; },
+    agent: Object.freeze({
+      capabilities: function () { return inspectAgentSurface().capabilities.slice(); },
+      inspect: inspectAgentSurface,
+      evaluate: evaluateAgentAction,
+      perform: performAgentAction
+    })
   };
 })();
