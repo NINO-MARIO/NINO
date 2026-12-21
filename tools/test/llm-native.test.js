@@ -81,6 +81,8 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
   // Provider seam: geminiGenerate forwards opt-in events to the ready local native model.
   const providerStream = await P.evaluate(async () => {
     window.__llmReply = 'คำตอบจาก Native';
+    // The provider fallback is opt-in; enable it explicitly in this isolated test context.
+    NINOLocalLLM.enabled = () => true;
     const events = [], chunks = [];
     const result = await geminiGenerate({
       systemInstruction: 'ระบบ',
