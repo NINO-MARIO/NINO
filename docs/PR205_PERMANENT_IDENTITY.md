@@ -113,3 +113,29 @@ Update this registry as integrations are proven. Do not mark a subsystem complet
 ---
 
 **Preservation statement:** PR #205 and commit `f562900cbbc67c802f9220d23c72e933d97a62ba` remain the immutable historical source. This registry is a forward-only map for understanding and selectively integrating the complete NINO system without erasing its identity or history.
+
+
+## 9. Verified post-ancestor evolution already present on current main
+
+A Git compare from the immutable ancestor to current `main` reports **117 commits ahead, zero behind, with the exact PR #205 commit as merge base**, and 49 distinct changed paths. This confirms the current line descends from the ancestor; it does not by itself prove every new subsystem is runtime-wired.
+
+The most important MiM evolution found in that delta is a four-part multi-brain pipeline. These are successors/extensions to the PR #205 Brain Registry and must be preserved as one coherent capability family:
+
+| Stable ID | Current source | Observed responsibility | Existing evidence | Explicit limit |
+|---|---|---|---|---|
+| `MIM-BRAIN-ROUTER` | `mim/engine/64-brain-router.js` | Deterministic bounded fan-out through the existing `BrainRegistry`; sorts candidates, caps selection at four, carries cancellation, and keeps specialist results separate | `mim/tests/brain-router-test.js` | Does not synthesize a final answer; contract tests do not prove every production caller |
+| `MIM-MODEL-ROOM` | `mim/engine/65-model-room.js` | Bounded, canonicalized evidence collation; validates result identities/statuses and preserves separate specialist records | `mim/tests/model-room-test.js` | Does not choose a winning brain or write a final answer |
+| `MIM-MULTI-BRAIN-PIPELINE` | `mim/engine/66-multi-brain-pipeline.js` | Callable Router → Model Room composition with provenance for candidate, invoked, and omitted brain IDs | `mim/tests/multi-brain-pipeline-test.js` | Returns structured results; final answer synthesis remains outside this module |
+| `MIM-TOOL-BRAIN` | `mim/engine/67-tool-brain.js` | Proposal-only classification/catalog of existing tool intents with risk/permission metadata | `mim/tests/tool-brain-test.js` | Explicitly does not dispatch tools; execution remains with existing orchestrator/host permission layers |
+
+**Integration invariant:** the new modules extend the existing registry; they are not permission to create a second brain registry, bypass local-only defaults, merge personal memory with external providers, or turn proposal-only tool classification into execution. Preserve the individual brain outputs and provenance through every later stage.
+
+Other notable post-ancestor additions/changes identified by the same exact-base comparison include:
+
+- **House delivery and coordination:** `house/conversation-bus.js`, `house/delivery-store.js`, `house/coordination-model.js`, `house/coordinator.js`, `house/learning-campus-model.js`, `house/mini-agent-protocol.js`, and `house/agent-resource-model.js`; these contracts and read-only aggregators must not be described as a live multi-agent executor.
+- **MiM test/evaluation:** `mim/tests/engine-tests.js`, `mim/tests/loader-order-test.js`, `mim/tests/feedback-ui-test.js`, and `mim/tests/evaluation-fabric-runner.js`; retain the test harnesses and map each to the exact engine behavior it exercises.
+- **Trusted repository governance:** `tools/script-filter.js`, `tools/script-admission.json`, `tools/admission-policy.js`, `tools/terminal-agent-workspace.sh`, `tools/gen-codemap.js`, `tools/merge-guard.js`, `tools/merge-guard.sh`, their tests, and the trusted candidate-admission / generated-metadata workflows. These are governance infrastructure and must be assessed from trusted-base source and exact workflow evidence.
+- **Architecture and operator records:** `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md`, `docs/NINO_DOT_AGENT_INTEGRATION.md`, `docs/NINO_ADAPTIVE_ADMISSION_GATE.md`, `docs/SCRIPT_WATER_TREATMENT.md`, `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`, `docs/ENGINEERING_RESEARCH_PLAYBOOK.md`, and related research/audit notes. Documentation records design and evidence; it does not establish runtime activation.
+- **Other product/configuration surfaces:** `ai/manifest.json`, `chat.html`, `home.json`, `house/state.json`, and `README.md`; changes here require checking the actual consumers and generated-file rules.
+
+The complete 49-path list is available from GitHub's exact comparison between `f562900cbbc67c802f9220d23c72e933d97a62ba` and `main`; the checked-in ancestor manifest remains the full 2,349-path baseline. During the next audit, record every changed path with its current blob SHA, status, caller/consumer, tests, and migration disposition rather than treating this summary as a complete subsystem registry.
