@@ -23,6 +23,15 @@ class NinoApp : Application() {
     lateinit var shell: Shell
         private set
 
+    /** One process-wide native model owner: WebView recreation must never create a second JNI handle. */
+    private val llmDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) { NinoLlm(applicationContext) }
+    val llm: NinoLlm by llmDelegate
+
+    /** Avoid constructing JNI/model state merely to unload a model that was never initialized. */
+    fun unloadLlmIfInitialized() {
+        if (llmDelegate.isInitialized()) llmDelegate.value.unload()
+    }
+
     private val startedAt = SystemClock.elapsedRealtime()
 
     override fun onCreate() {
