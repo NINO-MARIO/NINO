@@ -55,7 +55,7 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
 
   // Opt-in provisional stream: request-scoped events, private think block filtered, validated final replaces preview.
   const streamed = await P.evaluate(async () => {
-    window.__llmReply = '<think>PRIVATE_INTERNAL_TEXT</think>```js\\nconst answer = 1;\\n```';
+    window.__llmReply = '<think>PRIVATE_INTERNAL_TEXT</think>```js\nconst answer = 1;\n```';
     const events = [];
     const result = await NINOLocalLLM.generate({
       systemInstruction: 'ระบบ',
@@ -70,7 +70,7 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
   ok(streamed.events.every((e, i) => e.seq === i + 1 && e.requestId === streamed.events[0].requestId),
     'stream events have stable request ID and contiguous sequence numbers');
   const preview = streamed.events.filter(e => e.type === 'answer.chunk').map(e => e.payload.text).join('');
-  ok(preview.length > 0 && !/PRIVATE_INTERNAL_TEXT|<think>|<\\/think>/.test(preview),
+  ok(preview.length > 0 && !/PRIVATE_INTERNAL_TEXT|<think>|<\/think>/.test(preview),
     'provisional chunks never expose private think blocks');
   const replacement = streamed.events.find(e => e.type === 'answer.replace');
   ok(replacement && replacement.payload.text === streamed.result && replacement.payload.reason === 'validated-final',
@@ -80,7 +80,7 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
 
   // Failed code validation must close as error and never commit a final answer.
   const rejected = await P.evaluate(async () => {
-    window.__llmReply = '```js\\nconst broken = ;\\n```';
+    window.__llmReply = '```js\nconst broken = ;\n```';
     const events = [];
     const result = await NINOLocalLLM.generate({
       systemInstruction: 'ระบบ',
