@@ -16,6 +16,17 @@ Reuse `js/fonts.js`; do not create a parallel font loader or duplicate font pref
 ## Shared status-chip styling
 `style.css` provides `.nino-status-chip` with semantic values: `in-progress`, `planned`, `under-review`, `experimental`, `not-ready`, and `complete`.
 
+| State | Meaning | Display rule |
+|---|---|---|
+| `planned` | Accepted or intentionally scheduled, but implementation has not started | Do not imply that work is underway |
+| `in-progress` | Implementation work has started and is not yet accepted | Use the short label **กำลังพัฒนา** or **In Progress** |
+| `under-review` | A candidate implementation exists and is awaiting review or required verification | Do not describe it as complete or released |
+| `experimental` | Available only as an explicitly limited or opt-in experiment | State the limitation and avoid implying production stability |
+| `not-ready` | Not currently usable, blocked, or unavailable | Give the reason in the detail view; do not use it as a synonym for planned |
+| `complete` | The stated scope met its acceptance criteria and has supporting evidence | Name the verified scope; do not generalize to untested platforms or paths |
+
+A feature status record should be owned by the feature, not inferred from CSS or a PR label. At minimum, the owning feature should supply the state and visible text; for operational status, also keep an update time, scope, and evidence or blocker reference. Avoid stale status labels.
+
 The CSS only styles a state explicitly supplied by a feature. It does not decide whether a feature is complete, hide functionality, or imply that a feature is live. Feature owners must provide truthful status data and accessible text. The full Thai phrase **อยู่ในระหว่างการอัปเดต** belongs in a detail view or accessible label; compact UI may show **กำลังพัฒนา** or **In Progress**.
 
 ## Accessibility and performance
