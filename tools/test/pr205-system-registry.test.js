@@ -94,7 +94,7 @@ assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_
 const manifestSet = new Set(skillManifest);
 const liveSystemMap = require('../gen-codemap').buildGraph(ROOT);
 const liveSkills = liveSystemMap.nodes.filter(n => n.type === 'skill');
-const currentSkillCount = skillManifest.filter(p => /^skills\\/[^/]+\\/[^/]+\\/[^/]+\\/Skill\\.md$/.test(p)).length;
+const currentSkillCount = skillManifest.filter(p => p.endsWith('/Skill.md') && p.split('/').length === 4).length;
 assert.strictEqual(liveSkills.length, currentSkillCount, 'live System Map must index every current Skill book');
 const ninoEntpPath = 'skills/system/repo-self/nino-entp/Skill.md';
 assert.ok(liveSkills.some(n => n.id === 'skill:' + ninoEntpPath), 'live System Map must index NINO-ENTP');
