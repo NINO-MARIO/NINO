@@ -587,6 +587,8 @@ c2.ninoSys._hook();
       'merge guard compares the exact PR head against the current base branch');
   }
 
+  await require('./claude-session-bridge.test.js').run();
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
