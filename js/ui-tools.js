@@ -215,7 +215,7 @@ async function saveSettings() {
     if (hasKey)
         setTimeout(() => {
             healthCheck();
-            if (cfg.provider === 'gemini') ensureModelPool();
+            if (cfg.provider !== 'openai') ensureModelPool();
         }, 200);
 }
 
