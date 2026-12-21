@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { GATE_NAMES, canonicalizePath, isCleanWorktree, isWithin, summarize, runParallel } = require('../admission-scheduler');
 
-async function main() {
+async function run() {
   assert.strictEqual(GATE_NAMES.length, 4);
   assert.strictEqual(isCleanWorktree(''), true, 'empty porcelain status is clean');
   assert.strictEqual(isCleanWorktree(' M tracked.js\n'), false, 'tracked modifications are rejected');
@@ -86,7 +86,9 @@ async function main() {
   console.log('admission-scheduler: 26 assertions passed');
 }
 
-main().catch((error) => {
+if (require.main === module) run().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
+
+module.exports = { run };
