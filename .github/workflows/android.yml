@@ -68,6 +68,28 @@ jobs:
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
       - name: Retro-sci-fi kawaii UI typography and status-chip contract
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const css = fs.readFileSync('style.css', 'utf8');
+          const fonts = fs.readFileSync('js/fonts.js', 'utf8');
+          const doc = fs.readFileSync('docs/NINO_RETRO_SCI_FI_KAWAII_UI.md', 'utf8');
+          for (const family of ['Itim','Mali','Kodchasan','Pixelify Sans','Silkscreen','VT323','Tiny5','Jersey 10','Chakra Petch']) assert.ok(fonts.includes(family), 'missing existing font: '+family);
+          for (const status of ['in-progress','planned','under-review','experimental','not-ready','complete']) {
+            assert.ok(css.includes('[data-status="'+status+'"]'), 'missing status style: '+status);
+            assert.ok(doc.includes('`'+status+'`'), 'missing status definition: '+status);
+          }
+          assert.match(css, /\.nino-status-chip::before/, 'status needs a non-color marker');
+          assert.match(css, /prefers-reduced-motion:reduce/, 'motion needs reduced-motion fallback');
+          assert.match(css, /--nino-micro-font/, 'microtype needs Thai-capable fallback stack');
+          assert.match(css, /#nf-sheet \[data-f\]\.on/, 'selected font needs visible state');
+          assert.match(css, /\.nino-status-chip\{[\s\S]*?font:600 12px\/1\.25/, 'status labels need readable 12px text');
+          assert.match(doc, /CSS only styles a state explicitly supplied by a feature/i);
+          assert.match(doc, /Microtype is for secondary labels only/i);
+          console.log('retro-sci-fi kawaii UI typography/status-chip contract: PASS');
+          NODE
+      - name: Retro-sci-fi kawaii UI typography and status-chip contract
         run: node tools/test/retro-ui.test.js
       - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
