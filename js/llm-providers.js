@@ -482,7 +482,7 @@ function openaiResponseText(data) {
 }
 function openaiUsage(usage, onTokenUsage) {
     if (!usage) return;
-    if (window.ninoPC && typeof window.ninoPC.usage === 'function') window.ninoPC.usage(usage);
+    if (window.ninoPC && typeof window.ninoPC.usage === 'function') { try { window.ninoPC.usage(usage); } catch (_) {} }
     if (onTokenUsage && usage.output_tokens != null) onTokenUsage(usage.output_tokens, 65536);
 }
 function openaiReady(cfg) {
