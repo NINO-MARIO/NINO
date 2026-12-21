@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "default": "review-required",
+  "principles": {
+    "fail_closed": true,
+    "never_auto_approve": true,
+    "preserve_existing_behavior": true,
+    "unknown_paths_require_review": true,
+    "generated_files_are_not_hand_edited": true
+  },
+  "protected_paths": [
+    "android/signing/"
+  ],
+  "immutable_paths": [
+    "house/CAPABILITIES-LOCKED.md"
+  ],
+  "critical_paths": [
+    "github-agent.js",
+    "nino-agent.js",
+    "tools/check.js",
+    "tools/merge-guard.js",
+    "tools/merge-guard.sh",
+    "house/conversation-bus.js",
+    "house/delivery-store.js",
+    "house/mini-agent-protocol.js",
+    "house/coordination-model.js",
+    "house/coordinator.js",
+    "house/learning-campus-model.js",
+    "house/test.js",
+    "tools/file-roles.json",
+    "tools/file-guardrails.json",
+    "tools/file-guardrails.js",
+    "tools/file-guardrails-check.js",
+    "docs/FILE_GUARDRAILS.md",
+    "tools/lane-check.py",
+    "tools/lanes.json",
+    "house/perspective-log.js",
+    "house/perspective-log.test.js"
+  ],
+  "generated_paths": [
+    "NOW.md",
+    "home.json",
+    "ai/manifest.json",
+    "house/state.json",
+    "house/CODEMAP.md"
+  ],
+  "review_rules": {
+    "protected": "Block automated edits; use the existing owner-confirmation gate. This policy does not grant approval.",
+    "immutable": "Never edit, delete, rename, or regenerate from AI automation.",
+    "critical": "Require a narrow diff, regression tests, and independent review on the exact proposed commit.",
+    "generated": "Regenerate only after source changes are settled, using the repository's generator.",
+    "unknown": "Stop and inspect ownership, consumers, and dependencies before editing."
+  }
+}
