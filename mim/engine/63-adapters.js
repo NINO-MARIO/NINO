@@ -129,6 +129,5 @@
             note: 'Ranking signal only; not factual evidence or a correctness verdict.'
           }]
         };
-      }
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
