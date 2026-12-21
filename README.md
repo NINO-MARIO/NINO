@@ -10,7 +10,7 @@
 
 ## NINO DEATH CODE
 
-กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) — PR #205 เป็นฐานถาวร และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
+กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) · [ตรวจบัญชี PR ทั้งหมด](docs/PR_CONSOLIDATION_LEDGER.md) — PR #205 เป็นฐานถาวร และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
 
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
