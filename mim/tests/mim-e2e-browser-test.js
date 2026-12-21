@@ -34,16 +34,22 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await P.waitForFunction(() => !!document.getElementById('mim-cloud').getAttribute('data-magnet-target'), null, { timeout: 5200 });
   const autonomousMagnet = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
-    const x = parseFloat(cloud.style.getPropertyValue('--mim-magnet-x'));
-    const y = parseFloat(cloud.style.getPropertyValue('--mim-magnet-y'));
+    const state = window.NINO_MIM.getCloudState();
+    const x = parseFloat(cloud.style.left);
+    const y = parseFloat(cloud.style.top);
+    const match = /^c(\\d+)-r(\\d+)$/.exec(state.magneticTarget || '');
     return {
-      target: cloud.getAttribute('data-magnet-target'),
+      target: state.magneticTarget,
       moving: cloud.getAttribute('data-magnet-motion') === 'true',
-      bounded: Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= 3.4 && Math.abs(y) <= 2.5
+      grid: state.gridColumns === 11 && state.gridRows === 20 && state.gridPointCount === 220,
+      indexMatches: !!match && Number(match[1]) === state.gridColumn && Number(match[2]) === state.gridRow,
+      screenBounded: Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight,
+      invisible: cloud.getAttribute('data-magnet-grid') === 'true' && !document.querySelector('[data-mim-grid-point]')
     };
   });
-  ok(autonomousMagnet.target && autonomousMagnet.moving && autonomousMagnet.bounded,
-    'สมอง YES/NO เลือกจุดหมายที่อยู่ในกรอบ แล้วแม่เหล็กพามิ้มเคลื่อนไปหา');
+  ok(autonomousMagnet.target && autonomousMagnet.moving && autonomousMagnet.grid &&
+    autonomousMagnet.indexMatches && autonomousMagnet.screenBounded && autonomousMagnet.invisible,
+    'YES/NO เลือก 1 ใน 220 จุดล่องหนบนกริด 11 x 20 และพาเมฆไปยังพิกัดในหน้าจอ');
   await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnet-motion') === 'false', null, { timeout: 2200 });
   const settled = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
@@ -51,6 +57,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       cloud.style.getPropertyValue('--mim-magnet-x') !== '0px';
   });
   ok(settled, 'มิ้มพักนุ่ม ๆ ที่จุดหมาย ไม่ดีดกลับกลางทุกครั้ง');
+  const gridState = await P.evaluate(() => window.NINO_MIM.getCloudState());
+  ok(gridState.gridColumns === 11 && gridState.gridRows === 20 && gridState.gridPointCount === 220,
+    'กริดล่องหนมี 11 คอลัมน์ 20 แถว รวม 220 จุด');
   await P.click('#mim-look-toggle');
   await P.click('[data-mim-palette="mint"]');
   const paletteInfo = await P.evaluate(() => ({
