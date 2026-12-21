@@ -188,3 +188,47 @@ PR #274 now adds a narrow, forward-only integration:
 New deterministic test: `mim/tests/primary-fallback-test.js`. The House workflow runs it alongside the Router, Model Room, Multi-Brain Pipeline, and Tool Brain tests. It also registers the module in `chat.html` and verifies loader/Service Worker asset discovery.
 
 Evidence status: `verified-contract`. Exact head `60749dabfbcebd758f519e72c59a42f60e41f97b` passed the House workflow (including the registry, loader, and five Multi-Brain tests), the Android static/web/MiM/OTA checks, Android local unit tests, and Terminal Agent browser integration. This is not a claim of physical Android device validation or complete multi-brain chat orchestration.
+
+
+## 12. Repository skill and documentation audit — 2026-12-21
+
+### Scope and baseline
+
+This audit inspected the current `main` inventory and the active PR #272 candidate branch. The observed baseline for this audit was:
+- `main`: `931a94f9a4b178de8843f5b1dcdd4f2631281ae4`
+- immutable PR #205 ancestor: `f562900cbbc67c802f9220d23c72e933d97a62ba`
+- PR #272 head at audit start: `4b3e58f1a6311f123a473101fcc4b1d687d152e7`
+
+The repository tree contained 39 skill books with 39 paired `Skill.md` definitions and 39 paired `notebook.md` files. The curated project documentation inventory contained 37 root, `docs/`, `house/`, and `mim/` guide/manual files. The inventory and content of all 39 skill definitions and all 39 notebooks were inspected; the documentation set was fetched and cross-checked for policy, status, provenance, and stale operational instructions.
+
+### Findings that are already sound
+
+- The root `Skill.md`, `skills/manifest.json`, and the 39 skill definitions are pinned by the current system-registry integrity test. Preserve their existing blobs during ordinary development.
+- The skill library consistently uses short trigger descriptions, paired notebooks, explicit safety boundaries, and progressive disclosure for longer supporting material.
+- `house/CODEMAP.md`, `NOW.md`, and manifests are generated artifacts; use their canonical generators rather than hand-editing them.
+- The PR #205 baseline is historical provenance, not the desired current tree. Current successors must be assessed against their actual source, callers, tests, and permissions.
+- MiM's user-taught knowledge and private user material remain private by default and must not be committed or exported without explicit, scoped consent.
+
+### Conflicts and stale-status hazards
+
+1. **Merge-method wording in a pinned skill.** `skills/system/repo-self/github-commander/Skill.md` step 7 says squash may be used when appropriate. The current NINO delivery policy is stricter: preserve shared history, use a normal merge commit by default, and allow squash/rebase only under an explicit current repository policy and owner-approved exception. The skill registry is pinned, so this audit records precedence rather than editing the skill.
+2. **Old direct-to-main / fast-forward guidance.** Older decision and design records describe direct commits or fast-forward promotion. The current architecture map on the PR #272 branch now specifies a non-draft PR, `pull_request`/`synchronize`, exact-head checks, and a merge commit. The `tools/file-roles.json` description for that map was also stale and is corrected in this candidate.
+3. **Phase-specific Draft and independent-review text.** `docs/CLAUDE_AI_REMOTE_MCP.md` is a design proposal for a separate Gateway phase and contains a Draft/independent-review instruction. It is not the current general NINO delivery policy. Use `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md` for current PR delivery; optional independent review is not a universal blocker unless actual branch rules or an owner decision require it.
+4. **Dated status records are not live state.** `DECISIONS.md`, historical sections of `HANDOFF.md`, `docs/MULTI_BRAIN_AUDIT.md`, `docs/MULTI_BRAIN_STREAMING_PROTOCOL.md`, and dated RepoScout/admission audits contain checkpoint-specific statements such as “not yet implemented” or “not merged”. Keep those records as history; re-fetch GitHub and inspect current source before treating a status as current.
+5. **Legacy MiM manual terminology and workflow instructions.** `mim/MANUAL_TH.md` retains an older “Local AI” title/appendix and references older workflow mirroring/upload steps. Treat those portions as legacy context, not a definition of MiM's current identity or an instruction to duplicate workflows without checking the current `.github/workflows/` and Android CI sources.
+6. **Admission graph status is branch-sensitive.** `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` describes the dependency-impact graph as incomplete on the audited `main`. PR #272 adds a static dependency-impact implementation on its branch. Do not describe that capability as integrated into `main` until PR #272 is merged and post-merge state is verified.
+7. **Generated-file role descriptions can drift.** The architecture-map role text in `tools/file-roles.json` previously described the retired direct-to-main flow. The candidate updates that description to the current PR-based process. Regenerated `NOW.md` and manifests must be produced by the trusted generator path.
+
+### Change-control decisions
+
+- No changes were made to PR #205, its merge commit, or its ancestry.
+- No root `Skill.md`, skill definition, skill notebook, `skills/manifest.json`, or `house/CAPABILITIES-LOCKED.md` was edited.
+- No new parallel Git engine or commit subsystem was introduced; the Git commit policy documents the existing Git object/ref model and the connected GitHub Git Database API path.
+- The audit does not claim that every design proposal is runtime implemented, that a Terminal Agent shell is connected, or that every PR #205 capability has been re-executed.
+
+### Follow-up rules
+
+1. Keep this audit as a dated checkpoint; append a later audit rather than rewriting its historical observations.
+2. When PR #272 merges, update the admission-graph status from “candidate branch” to the exact verified main commit and run.
+3. If the pinned skill registry is ever changed, create a separately approved registry migration with explicit versioning and preserved ancestor blob hashes.
+4. For every future Git write, record the base SHA, parent SHA, resulting commit SHA, tree, changed paths, exact-head checks, and merge SHA where applicable.

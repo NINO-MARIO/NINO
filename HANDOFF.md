@@ -17,7 +17,7 @@
 8. **แยกการออกแบบกับการทำงานจริง:** เอกสาร, schema, protocol และ UI readiness ไม่ใช่หลักฐาน runtime; Issue #204 ต้องพิสูจน์ `posted → fetched → injected → acknowledged → completed` ทีละสถานะ
 9. **บรรพบุรุษไม่ใช่เป้าหมาย rollback:** PR #205 และ merge SHA เป็น immutable provenance; `tools/baselines/pr205-tree.json` ไม่ใช่ desired tree ของ `main`. ห้ามคืน implementation บน descendants เป็น blob เก่าเพียงเพื่อให้ registry ผ่าน; แยก ancestor SHA กับ current successor SHA และตรวจข้อกำหนด pin ของแต่ละระบบก่อนแก้
 
-อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md`, `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
+อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md` (รวม Git commit object/parent/tree และการอัปเดต ref แบบ expected-SHA), `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md`, ส่วนตรวจสกิล/คู่มือใน `docs/PR205_PERMANENT_IDENTITY.md` หัวข้อ 12 และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
 
 ## Router: ทำอะไร → ไปที่ไหน
 | ทำอะไร | ไปที่ |

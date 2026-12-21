@@ -170,3 +170,96 @@ Adapt commands and file names to that repository. Do not copy NINO-specific path
 A change is done when the intended code is merged, exact-head checks and applicable post-merge checks are verified, the target branch contains the merge commit, the PR/task lifecycle is closed or explicitly handed off with an owner and next action, and the evidence record is updated.
 
 **Keep work moving. Verify with evidence. Merge without rewriting history. Close the loop.**
+
+
+## 12. Git commit object and commit discipline
+
+This section is the normative NINO procedure for creating, reviewing, and integrating Git commits. It complements this document's PR lifecycle; it does not grant new repository permissions.
+
+### 12.1 What a commit records
+
+A Git commit is an immutable object that identifies:
+- one complete repository tree snapshot;
+- one or more parent commit IDs (zero for a root commit, one for an ordinary commit, and two or more for a merge commit);
+- author identity and author timestamp;
+- committer identity and commit timestamp;
+- the commit message.
+
+Git derives the change view by comparing the commit's tree with its parent tree. A commit ID identifies the complete commit object, not merely its message or a list of changed lines. Never treat a commit message, PR title, branch name, or workflow badge as proof of the actual tree or ancestry.
+
+### 12.2 Prepare the index deliberately
+
+Before creating a commit:
+1. Confirm repository, branch, and current HEAD SHA.
+2. Inspect `git status --short`, `git diff`, and the changed-path list.
+3. Stage only intended paths or hunks; inspect `git diff --cached` after staging.
+4. Keep one logical concern per commit. A single concern may legitimately span several files when those files jointly implement the same behavior, test, or generated-output update.
+5. Include the regression test and necessary documentation with the implementation they validate. Do not mix unrelated cleanup or speculative scripts into the same commit.
+6. Re-check for secrets, private MiM knowledge, user conversation data, generated-file drift, and protected paths.
+
+Avoid blanket staging when the workspace may contain unrelated edits. Do not assume that a clean-looking PR description means the staged tree is correct.
+
+### 12.3 Write a useful commit message
+
+Use a short imperative subject that identifies the intent, preferably in the repository's conventional form such as `type(scope): concise action`. Keep the subject focused; use the body to explain:
+- why the change is needed;
+- what behavior or contract changes;
+- relevant compatibility or risk notes;
+- the exact tests/checks run and their outcomes.
+
+Do not claim a test passed if it was skipped or not run. Do not put credentials, private user data, or secrets in commit messages. A commit message describes the change; it does not authorize it.
+
+### 12.4 Preserve authorship and provenance
+
+Author and committer are distinct Git fields. Preserve the actual author when applying another contributor's patch and do not impersonate a person, agent, or runtime. Sign commits only when a legitimate signing key is configured and available. Report a signature as verified only when GitHub's verification result says it is verified; the presence of a signature block alone is not proof of trust.
+
+### 12.5 Parentage, correction, and shared history
+
+- An ordinary commit must descend from the intended current branch head.
+- A merge commit records the integration of separate histories through multiple parents.
+- For NINO, new delivery uses a non-draft PR against current `main`; a normal merge commit is the default integration method.
+- Never amend, rebase, reset, force-push, or otherwise rewrite a published/shared branch or the immutable PR #205 ancestry.
+- If a published change needs correction, add a new corrective commit. If a merged change must be undone, use a reviewed revert commit rather than rewriting shared history.
+- Squash or rebase is an exception only when a current repository policy explicitly permits it and the authorized owner accepts the history effect. Legacy skill wording does not override this current policy.
+
+### 12.6 GitHub Git Database API equivalent
+
+When a local Git CLI is not available and the GitHub Git Database API is used, preserve the same object and parent semantics:
+1. Create blobs for the exact file contents.
+2. Create a tree using the intended base tree and explicit path/mode/type entries.
+3. Create a commit whose parent is the exact branch head being extended.
+4. Advance the branch ref with a non-force update and an expected old SHA (compare-and-swap).
+5. Re-fetch the branch and commit; verify the new SHA, parent, tree, and changed paths.
+
+If the expected SHA does not match, stop and inspect the new remote head. Never retry by forcing the ref or by silently replacing a newer commit. Serialize writes to a shared branch; parallelize independent reads only.
+
+### 12.7 Commit is not delivery completion
+
+These states are different:
+- **Committed:** GitHub or Git confirms the commit object exists.
+- **Pushed/ref advanced:** the intended branch points to that commit.
+- **PR validated:** required checks completed on that exact PR head SHA.
+- **Merged:** GitHub confirms the PR merge and the target branch contains the merge commit.
+- **Released/deployed:** the relevant release or deployment workflow and artifact are independently verified.
+
+After every PR head change, repeat exact-head verification. After merge, verify the merge commit and post-merge target SHA. Do not infer release or device installation from a successful commit or merge.
+
+### 12.8 Minimal local verification sequence
+
+When a real local Git workspace is available, use the following as a starting checklist and adapt it to repository policy:
+
+```sh
+git status --short
+git branch --show-current
+git rev-parse HEAD
+git diff --check
+git diff --stat
+git diff
+git diff --cached
+git show --no-patch --pretty=raw HEAD
+git show --stat --oneline HEAD
+```
+
+For a merge candidate, also inspect the intended base/head comparison and verify the merge base. Use the repository's tests and Static Gate; these Git commands do not replace them.
+
+**Precedence:** this normative delivery policy and the current architecture/identity documents govern NINO delivery. Older design proposals, dated handoff notes, and pinned skill text are historical or general guidance where they conflict; do not edit the frozen skill registry to resolve a conflict.
