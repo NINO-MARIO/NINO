@@ -1252,7 +1252,7 @@ The earlier Checkpoint 2 / Checkpoint 4 statements that an ordinary chat decisio
 
 ## 2026-12-21 — Fly / Spiking registry adapter and Thai-safe tokenization
 
-### Implemented on the isolated Fly adapter PR branch
+### Merged Fly adapter implementation (PR #278)
 
 - `mim/engine/63-adapters.js` now registers `fly.ranker` with the `fly.rank` capability when the existing `NINO.Spiking` specialist is loaded.
 - The adapter is marked `local-only`. It validates a bounded text input (2,048 characters maximum) and 2–16 unique candidate strings (240 characters maximum each).
@@ -1271,7 +1271,7 @@ The earlier Checkpoint 2 / Checkpoint 4 statements that an ordinary chat decisio
 - `mim/tests/fly-brain-adapter-test.js` covers local-only registry registration, learned ranking, stable untrained fallback, empty input, input bounds, duplicate rejection, unknown confidence, and zero storage writes.
 - `mim/tests/spiking-test.js` covers grapheme-safe tokenization.
 - The first CI attempt exposed a test-harness issue: VM-created arrays have a different realm prototype from host arrays. Assertions were normalized through JSON; this was a test-only correction, not a change to ranking behavior.
-- This implementation remains isolated on PR #278 and is not merged. Exact-head House, Android and Flux-Sim validation must pass before merge.
+- PR #278 was merged on 2026-12-21 at merge commit `00f1dda5739e950af12aabad1ba4d90ca652fb17`; the adapter and its tests are now part of main. This historical checkpoint does not reassert the old PR's CI run details and does not establish physical-device, ARM64, or performance results. The adapter remains a local-only Registry capability and is not wired into the normal chat pipeline.
 - No physical Android performance claim, normal-chat integration claim, or final-answer streaming claim is made.
 
 ## PR #291 integration note (2026-12-21)
