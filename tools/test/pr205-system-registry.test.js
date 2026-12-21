@@ -92,6 +92,14 @@ assert.strictEqual(registry.skill_inventory.skill_definition_count, 39);
 assert.strictEqual(registry.skill_inventory.skills.length, 39);
 assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_blob_sha);
 const manifestSet = new Set(skillManifest);
+const liveSystemMap = require('../gen-codemap').buildGraph(ROOT);
+const liveSkills = liveSystemMap.nodes.filter(n => n.type === 'skill');
+const currentSkillCount = skillManifest.filter(p => /^skills\\/[^/]+\\/[^/]+\\/[^/]+\\/Skill\\.md$/.test(p)).length;
+assert.strictEqual(liveSkills.length, currentSkillCount, 'live System Map must index every current Skill book');
+const ninoEntpPath = 'skills/system/repo-self/nino-entp/Skill.md';
+assert.ok(liveSkills.some(n => n.id === 'skill:' + ninoEntpPath), 'live System Map must index NINO-ENTP');
+assert.ok(liveSystemMap.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + ninoEntpPath),
+  'live System Map must route product strategy tasks to NINO-ENTP');
 const skillIds = new Set();
 for (const skill of registry.skill_inventory.skills) {
   assert.ok(!skillIds.has(skill.id), 'duplicate skill id: ' + skill.id);
