@@ -80,15 +80,44 @@ function isCleanWorktree(status) {
 }
 
 function canonicalizePath(target) {
-  let current = path.resolve(target);
-  const missing = [];
-  while (!fs.existsSync(current)) {
-    const parent = path.dirname(current);
-    if (parent === current) throw new Error('unable to resolve an existing parent for output path');
-    missing.unshift(path.basename(current));
-    current = parent;
+  const absolute = path.resolve(target);
+  const root = path.parse(absolute).root;
+  const segments = absolute.slice(root.length).split(path.sep).filter(Boolean);
+  let current = root;
+  let missing = false;
+  for (const segment of segments) {
+    current = path.join(current, segment);
+    if (missing) continue;
+    let stat;
+    try {
+      stat = fs.lstatSync(current);
+    } catch (error) {
+      if (error && error.code === 'ENOENT') {
+        missing = true;
+        continue;
+      }
+      throw error;
+    }
+    if (stat.isSymbolicLink()) {
+      throw new Error('symbolic links are not allowed in evidence output paths');
+    }
   }
-  return path.resolve(fs.realpathSync(current), ...missing);
+
+  let existing = absolute;
+  const suffix = [];
+  while (true) {
+    try {
+      fs.lstatSync(existing);
+      break;
+    } catch (error) {
+      if (!error || error.code !== 'ENOENT') throw error;
+      const parent = path.dirname(existing);
+      if (parent === existing) throw new Error('unable to resolve an existing parent for output path');
+      suffix.unshift(path.basename(existing));
+      existing = parent;
+    }
+  }
+  return path.resolve(fs.realpathSync(existing), ...suffix);
 }
 
 function isWithin(root, target) {
@@ -215,13 +244,26 @@ async function main(argv) {
     generatedAt: new Date().toISOString(),
   };
   fs.mkdirSync(path.dirname(canonicalOutputPath), { recursive: true });
-  fs.writeFileSync(canonicalOutputPath, JSON.stringify(evidence, null, 2) + '\n', { flag: 'w' });
+  const finalOutputPath = canonicalizePath(canonicalOutputPath);
+  if (finalOutputPath !== canonicalOutputPath ||
+      isWithin(canonicalCandidateRoot, finalOutputPath) ||
+      isWithin(canonicalTrustedRoot, finalOutputPath)) {
+    throw new Error('evidence output path changed or resolves inside a protected worktree');
+  }
+  const noFollow = fs.constants.O_NOFOLLOW || 0;
+  const outputFd = fs.openSync(finalOutputPath,
+    fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | noFollow, 0o600);
+  try {
+    fs.writeFileSync(outputFd, JSON.stringify(evidence, null, 2) + '\n');
+  } finally {
+    fs.closeSync(outputFd);
+  }
   process.stdout.write(JSON.stringify({
     accepted: evidence.accepted,
     problems: evidence.problems,
     headSha: evidence.headSha,
     diffDigest: evidence.diffDigest,
-    output: canonicalOutputPath,
+    output: finalOutputPath,
   }, null, 2) + '\n');
   if (!evidence.accepted) process.exitCode = 1;
 }
