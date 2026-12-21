@@ -142,3 +142,78 @@ If work must continue while the phone is off, that requires a separately hosted 
 - Droy: https://github.com/moonoops/Droy
 
 **Decision:** Build a NINO-native Dot Agent by reusing existing NINO brains and memory contracts. Use Jenny and Automatist as architectural references; do not import a complete APK or duplicate NINO's existing brain stack. The official ChatGPT dots service remains a separate ChatGPT product, not an embeddable NINO dependency.
+
+
+## 9. MiM as the persistent collaborator and Terminal Agent coordinator
+
+The product identity is **MiM**, not a replacement personality called Jenny and not a second general-purpose memory stack.
+
+### 9.1 What MiM is
+
+- MiM is NINO's user-taught, offline-first personal knowledge and memory system. It is not itself an LLM.
+- The existing `js/brain.js` and `mim/` components are the starting point. Audit their runtime entry points and contracts before adding any new memory engine.
+- The user-facing MiM knowledge store remains private to the user's device by default. Do not commit memory files, conversation histories, private notes, API keys, tokens, or personal knowledge into the public NINO repository.
+- Public GitHub may contain MiM's source code, schemas, tests, and non-sensitive project documentation. It is not MiM's private memory store.
+- MiM may send a narrowly scoped task brief or explicitly selected excerpt to a model/provider only through the existing consent boundary. Offline mode must remain offline.
+
+### 9.2 Relationship between MiM, ChatGPT and Terminal Agent
+
+Use three separate roles with a narrow protocol:
+
+1. **MiM — context keeper and task partner:** retrieves relevant user-taught context locally, helps clarify goals, maintains task continuity, proposes plans and tracks outcomes.
+2. **ChatGPT repository supervisor — planner and evidence reviewer:** in this ChatGPT session I can inspect and modify the connected GitHub repository through the GitHub connector, compare revisions, read CI results and prepare reviewed changes. The currently available connection does not expose a live local Terminal Agent shell/session to me. I must not claim that I can directly control or observe such a session.
+3. **NINO Terminal Agent — bounded executor:** when a real Terminal Agent runtime is connected, it receives an approved task envelope, operates only in its isolated candidate workspace, and returns a diff plus test/evidence report. It does not receive unrestricted authority over the device, user account or `main`.
+
+MiM can be a collaborator to ChatGPT through a documented message/task protocol, but it must not be represented as an actual ChatGPT sub-agent or as a process already running inside this ChatGPT session. A GitHub Issue/comment is only a transport record until the receiver proves it fetched and processed the message.
+
+### 9.3 Task envelope
+
+Every handoff from MiM or the supervisor to Terminal Agent must be a structured, versioned task envelope containing:
+
+- `task_id`, `schema_version`, requesting principal and timestamp;
+- objective, non-goals and expected deliverables;
+- repository, exact base SHA, candidate branch/worktree and allowed path scope;
+- permitted operation classes (initially read-only inspection and tests);
+- required checks, time/resource limits and cancellation condition;
+- whether a human approval is required before any write or external side effect.
+
+Terminal Agent returns the same `task_id`, exact base/head SHA, changed-path list, diff reference, commands/checks actually run, skipped checks, test results, risks and a completion state. Missing, stale or mismatched evidence is a failed handoff, not a successful one.
+
+### 9.4 Authority model
+
+- **Default:** read-only repository inspection, search, planning and tests in an isolated workspace.
+- **Candidate writes:** only within the task's explicit path scope and candidate branch. Never write directly to `main`.
+- **GitHub mutations:** commits, PR updates, merges, releases, issue comments or settings changes must use the existing permission and approval gates. A task envelope cannot grant itself new authority.
+- **Shell and execution:** do not expose a general arbitrary-shell tool to MiM or to model-generated instructions. Prefer typed, allowlisted operations with validated arguments, fixed working directories, bounded timeouts, no inherited secrets and explicit output capture. If an operation cannot be safely constrained, stop and request owner approval or keep it unavailable.
+- **Promotion:** a separate gate checks exact base/head SHA, trusted admission, required CI and regression evidence, and expected-SHA protection. MiM's recommendation is evidence input, not self-approval.
+- **Stop control:** owner pause/cancel must be available and must terminate or cancel queued work promptly.
+
+### 9.5 Message lifecycle
+
+For the existing Issue #204 transport, preserve the explicit lifecycle:
+
+`posted → fetched → injected → acknowledged → completed`
+
+Do not equate a posted message with a fetched one, an injected task with an acknowledged one, or an acknowledgement with completed work. Each transition needs a timestamp and verifiable evidence. Do not create cross-Issue/PR independent review as a mandatory merge gate.
+
+### 9.6 What can be reused from Jenny
+
+Jenny is a useful architectural reference for an Android-hosted Python agent loop, durable workspace memory, scheduling and an activity-oriented interface. Its own security policy explicitly warns that `python_exec` is not a sandbox, prompt injection is not solved, and the model can exercise the Android app UID's permissions. Therefore:
+- Do not import Jenny's unrestricted execution model into MiM.
+- Reimplement or adapt only components that pass a subsystem-by-subsystem threat and dependency review.
+- Do not replace NINO's existing MiM memory or Brain Registry with Jenny's memory wholesale.
+- Jenny is licensed AGPL-3.0. Before copying or modifying its code, preserve copyright/license notices, document changes, inventory third-party dependencies and assess source-offer obligations for distributed APKs and network users. A public repository alone does not automatically satisfy every distribution or network-use obligation; obtain appropriate legal review for the intended packaging and deployment.
+- Jenny's name, logo and mascot are separate from its code license; use the NINO/MiM identity and do not reuse Jenny branding.
+
+References: [Jenny source](https://github.com/flagdizero/jenny-android-ai-agent), [Jenny security policy](https://github.com/flagdizero/jenny-android-ai-agent/blob/main/SECURITY.md), [AGPL-3.0](https://opensource.org/license/agpl-3-0).
+
+### 9.7 Phased implementation
+
+1. Audit MiM memory, Brain Registry, task graph, Android bridge, Terminal Agent workspace and Issue #204 consumer. Produce a runtime call graph and capability map.
+2. Implement and test the task-envelope schema, lifecycle validator and read-only handoff first. Do not add shell execution.
+3. Connect the actual Terminal Agent receiver and prove fetched → injected → acknowledged → completed using a harmless read-only task.
+4. Add candidate-only file changes through typed operations, with path allowlists and exact SHA evidence.
+5. Add per-operation owner approval and promotion evidence. Test cancellation, replay/idempotency, prompt-injection input, secret redaction and failure recovery.
+6. Only then consider adapting selected Jenny subsystems. Keep the MiM knowledge store local and private throughout.
+
+**Acceptance rule:** MiM is not considered integrated with Terminal Agent until an end-to-end test proves the real receiver processed a task, executed only the permitted operations, returned exact evidence and respected pause/cancel. Documentation, an Issue comment, or a GitHub Actions run by itself is not that proof.
