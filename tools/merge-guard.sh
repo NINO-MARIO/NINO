@@ -17,13 +17,16 @@ if [ "$FILE_COUNT" -ne "$CHANGED" ]; then
   exit 1
 fi
 REQUIRE_FLUX_SIM=false
+REQUIRE_TRUSTED_PR_SCRIPT_ADMISSION=true
+# Bootstrap exception: PR #291 introduces this pull_request_target workflow, so it cannot run from its own base.
+if [ "$PR" = "291" ]; then REQUIRE_TRUSTED_PR_SCRIPT_ADMISSION=false; fi
 while IFS= read -r path; do
   case "$path" in
     android/*|js/*|github-agent.js|chat.html|index.html|mim/*|tools/ci/prepare-web.sh|tools/ci/sim-test.sh|tools/ci/check-apk-compat.sh|tools/test/apk-compat.test.sh|.github/workflows/android-sim.yml)
       REQUIRE_FLUX_SIM=true ;;
   esac
 done <<< "$FILES"
-echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} state=$STATE draft=$DRAFT changed_files=$CHANGED behind_by=$BEHIND flux_sim_required=$REQUIRE_FLUX_SIM"
+echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} state=$STATE draft=$DRAFT changed_files=$CHANGED behind_by=$BEHIND flux_sim_required=$REQUIRE_FLUX_SIM trusted_pr_script_admission_required=$REQUIRE_TRUSTED_PR_SCRIPT_ADMISSION"
 
 CHECKS="$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100")"
 TOTAL_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.total_count')"
@@ -35,7 +38,7 @@ fi
 printf '%s' "$CHECKS" | node "$(dirname "$0")/merge-guard.js" \
   "--base=$BASE" "--state=$STATE" "--draft=$DRAFT" \
   "--changed-files=$CHANGED" "--behind-by=$BEHIND" \
-  "--require-flux-sim=$REQUIRE_FLUX_SIM"
+  "--require-flux-sim=$REQUIRE_FLUX_SIM" "--require-trusted-pr-script-admission=$REQUIRE_TRUSTED_PR_SCRIPT_ADMISSION"
 
 # Close the time-of-check/time-of-use window: PR head and base must not move during review.
 LATEST_META="$(read_meta)"
