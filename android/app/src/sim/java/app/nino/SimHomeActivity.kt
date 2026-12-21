@@ -211,7 +211,7 @@ class SimHomeActivity : Activity() {
         content.addView(text(
             "Flux-Sim เป็นพื้นที่ทดสอบแยกต่างหาก\nการเปลี่ยนแปลงที่นี่ไม่ใช่การเผยแพร่เวอร์ชันจริง",
             11f, "#6F8DA5"
-        ).apply { lineSpacing = dp(3).toFloat() })
+        ).apply { setLineSpacing(dp(3).toFloat(), 1f) })
         setContentView(root)
     }
 
