@@ -3,6 +3,216 @@
   "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
   "entries": [
     {
+      "path": "github-agent.js",
+      "change": "M",
+      "purpose": "Maintain the Android WebView agent bridge, request routing, guarded repository edits, and owner confirmation boundaries.",
+      "rationale": "The agent bridge is a high-impact entry point for code changes; its dispatch, guardrails, and request lifecycle need regression coverage whenever it changes.",
+      "reuse_check": "Extended the existing GitHub agent and browser contract rather than introducing a second agent runtime or alternate repository mutation path.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/coordination-model.js",
+      "change": "M",
+      "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
+      "rationale": "Coordination changes can create duplicate ownership, invalid dependencies, or overlapping writes; the established House regression suite must remain authoritative.",
+      "reuse_check": "Updated the existing coordination model and reused the PR #205 capability map and House test harness; no parallel scheduler implementation was added.",
+      "preserves": [
+        "HOUSE-COORDINATION"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/coordinator.js",
+      "change": "M",
+      "purpose": "Preserve read-only aggregation and deterministic grouping of House agents and ready tasks.",
+      "rationale": "Coordinator changes can accidentally execute work or schedule overlapping file scopes; the direct regression anchors protect the advisory-only boundary.",
+      "reuse_check": "Extended the existing read-only coordinator and its model contracts instead of adding a second task planner or execution engine.",
+      "preserves": [
+        "HOUSE-COORDINATION"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/guest-admission-model.js",
+      "change": "A",
+      "purpose": "Add the bounded Honey Room guest-admission model with explicit admission and evidence states.",
+      "rationale": "New admission policy must reject malformed, duplicated, stale, or over-budget guest records rather than silently admitting unsafe work.",
+      "reuse_check": "Uses the existing House model conventions and deterministic validation style; it does not replace the trusted PR admission workflow.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/guest-admission-model.test.js",
+      "change": "A",
+      "purpose": "Exercise Honey Room guest-admission validation, evidence requirements, and fail-closed behavior.",
+      "rationale": "The admission model needs direct regression coverage for malformed and boundary inputs before it is used by House coordination.",
+      "reuse_check": "Uses the repository's existing Node assert test style and is wired into the House workflow; no new test framework was added.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/learning-campus-model.js",
+      "change": "M",
+      "purpose": "Preserve the bounded learning-campus forum, lesson provenance, council budgets, and context allowlists.",
+      "rationale": "Learning artifacts and cross-agent context can become stale or cross trust boundaries; the existing capability tests must continue to prove provenance and lifecycle rules.",
+      "reuse_check": "Extended the existing learning-campus model and PR #205 test map rather than creating a second forum, lesson, or council subsystem.",
+      "preserves": [
+        "HOUSE-LEARNING-CAMPUS"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/perspective-log.js",
+      "change": "A",
+      "purpose": "Add append-only perspective evidence with bounded retention and explicit source attribution.",
+      "rationale": "Perspective records must not be confused with executable decisions or silently rewritten; the dedicated tests verify ordering, bounds, and provenance.",
+      "reuse_check": "Uses the existing House evidence and state conventions; it is an advisory record, not a replacement coordinator or reasoning engine.",
+      "tests": [
+        "house/perspective-log.test.js"
+      ]
+    },
+    {
+      "path": "house/perspective-log.test.js",
+      "change": "A",
+      "purpose": "Verify perspective-log append, provenance, bounds, and rejection of invalid records.",
+      "rationale": "The append-only evidence contract needs direct regression tests so later changes cannot silently weaken its ordering or source guarantees.",
+      "reuse_check": "Uses the existing House Node assert test style and is wired into the House workflow; no duplicate test harness was introduced.",
+      "tests": [
+        "house/perspective-log.test.js"
+      ]
+    },
+    {
+      "path": "house/test.js",
+      "change": "M",
+      "purpose": "Retain direct regression coverage for House bus delivery, coordination, learning campus, mini-agent council, and resource advisory models.",
+      "rationale": "This shared suite protects multiple PR #205-derived capabilities; losing an anchor could allow an older subsystem to regress unnoticed.",
+      "reuse_check": "Extended the existing House test runner and kept capability-specific tests in the same established harness.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "js/lib-health.js",
+      "change": "M",
+      "purpose": "Maintain deterministic WebView library health checks and compatibility reporting for the in-app runtime.",
+      "rationale": "Library-health changes can hide missing assets or compatibility failures; the existing browser contract suite must verify the expected status and fallback behavior.",
+      "reuse_check": "Extended the existing JS health utility and browser tests rather than adding a second health-monitoring subsystem.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/brain-refs-regression-test.js",
+      "change": "A",
+      "purpose": "Verify MiM brain references, uncertainty signaling, and cancellation recovery remain grounded in stored knowledge.",
+      "rationale": "MiM must not fabricate references or convert unknown knowledge into confident answers; cancellation must leave no stale provisional state.",
+      "reuse_check": "Reuses the existing MiM test runner and deterministic engine fixtures; no external LLM or online service is needed.",
+      "tests": [
+        "mim/tests/brain-refs-regression-test.js"
+      ]
+    },
+    {
+      "path": "skill-lib.js",
+      "change": "M",
+      "purpose": "Preserve skill registry lookup, safe loading, and the existing skill-to-tool integration contract.",
+      "rationale": "Skill loading changes can expose unregistered behavior or break the in-app tool registry; browser tests protect the current public contract.",
+      "reuse_check": "Extended the existing skill library and reused the current registry and web test harness; no second plugin or skill loader was added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/admission-policy.js",
+      "change": "M",
+      "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
+      "rationale": "The existing policy incorrectly made independent-review a required gate for every deep change even though the owner explicitly removed that bottleneck; deterministic security and runtime gates remain mandatory.",
+      "reuse_check": "Updated the existing risk policy in place; no parallel admission classifier or review workflow was introduced.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
+      "path": "tools/check.js",
+      "change": "M",
+      "purpose": "Keep the trusted static repository gate aligned with file roles, CODEMAP, guardrails, and bridge contracts.",
+      "rationale": "The static gate is part of the repository's trust boundary; regressions here could allow incomplete metadata or unsafe paths to pass admission.",
+      "reuse_check": "Extended the existing checker in place and reused its current validation modules; no parallel static gate was introduced.",
+      "tests": [
+        "tools/check.js"
+      ]
+    },
+    {
+      "path": "tools/claude-session-bridge.js",
+      "change": "A",
+      "purpose": "Add the bounded Claude session bridge with explicit session ownership and controlled message forwarding.",
+      "rationale": "Collaboration bridge changes can leak or misroute session state; the focused mock-backed tests verify request ownership and failure handling.",
+      "reuse_check": "Uses the existing NINO agent/session interfaces and does not create a second GitHub mutation client or general-purpose remote executor.",
+      "tests": [
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
+      "path": "tools/file-guardrails-check.js",
+      "change": "A",
+      "purpose": "Provide a fail-closed CLI audit and self-test for protected, immutable, critical, generated, and unknown repository paths.",
+      "rationale": "A guardrail report must never be mistaken for owner approval; the CLI and policy self-test ensure unknown or protected paths stop for review.",
+      "reuse_check": "Wraps the existing file-guardrails policy module and is exercised by its own self-test; it does not duplicate the runtime approval flow.",
+      "tests": [
+        "tools/file-guardrails-check.js"
+      ]
+    },
+    {
+      "path": "tools/file-guardrails.js",
+      "change": "A",
+      "purpose": "Centralize path normalization, policy classification, and fail-closed guardrail checks for repository mutations.",
+      "rationale": "Path traversal, stale staging, or policy drift could bypass owner review; the shared module must remain deterministic and reject malformed rules.",
+      "reuse_check": "Provides one shared guardrail module for the existing GitHub agent and CLI audit instead of separate path filters in each mutation command.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/lane-check.py",
+      "change": "M",
+      "purpose": "Validate collaboration lane ownership, shared-path declarations, and overlapping active work.",
+      "rationale": "Uncoordinated edits to CI-owned or shared House paths can overwrite another contributor's work; the lane contract must fail closed on invalid configuration.",
+      "reuse_check": "Extends the existing lanes.json ownership map and uses a built-in self-test; no second ownership registry was created.",
+      "tests": [
+        "tools/lane-check.py"
+      ]
+    },
+    {
+      "path": "tools/merge-guard.js",
+      "change": "M",
+      "purpose": "Require named exact-head checks and reject missing, duplicate, skipped, queued, or failed required evidence before merge.",
+      "rationale": "A generic all-green check count can pass when a required job is absent or skipped; the guard must distinguish required checks from the two explicitly optional PR publication jobs.",
+      "reuse_check": "Hardens the existing merge guard and uses the current GitHub check-run model; no separate merge approval service was introduced.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/merge-guard.sh",
+      "change": "M",
+      "purpose": "Fetch PR metadata and complete file lists, evaluate exact-head check-runs, and revalidate head/base stability before merge.",
+      "rationale": "A stale SHA or incomplete file list could incorrectly waive Flux-Sim or accept evidence for another PR revision; the shell wrapper fails closed on mismatch.",
+      "reuse_check": "Uses the installed GitHub CLI and existing Node merge-guard logic; no second API client or force-push path was added.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
       "path": "tools/script-filter.js",
       "change": "M",
       "purpose": "Retain historical admissions across successive candidate generations without rejecting unchanged admitted scripts.",
@@ -23,16 +233,6 @@
       ]
     },
     {
-      "path": "tools/admission-policy.js",
-      "change": "M",
-      "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
-      "rationale": "The existing policy incorrectly made independent-review a required gate for every deep change even though the owner explicitly removed that bottleneck; deterministic security and runtime gates remain mandatory.",
-      "reuse_check": "Updated the existing risk policy in place; no parallel admission classifier or review workflow was introduced.",
-      "tests": [
-        "tools/test/admission-policy.test.js"
-      ]
-    },
-    {
       "path": "tools/test/admission-policy.test.js",
       "change": "M",
       "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
@@ -40,6 +240,36 @@
       "reuse_check": "Extended the existing admission-policy test suite and retained its current Node assert harness.",
       "tests": [
         "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/claude-session-bridge.test.js",
+      "change": "A",
+      "purpose": "Test Claude session bridge ownership, message forwarding, and error recovery with controlled fixtures.",
+      "rationale": "The bridge must not route stale or unrelated session responses; mock-backed tests verify the contract without external service calls.",
+      "reuse_check": "Uses the existing Node assert convention and is wired into Android static CI; no live Claude credentials or network calls are required.",
+      "tests": [
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/merge-guard.test.js",
+      "change": "M",
+      "purpose": "Test required and optional check semantics, duplicate/missing runs, stale PR metadata, and path-aware Flux-Sim policy.",
+      "rationale": "Merge authorization logic is security-sensitive; unit tests must prove missing or skipped required evidence cannot pass the guard.",
+      "reuse_check": "Extended the existing merge-guard test file and reused the Node assert harness; no duplicate policy implementation was added.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/web.test.js",
+      "change": "M",
+      "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
+      "rationale": "WebView and agent runtime regressions can affect repository mutations and message delivery; the existing browser suite remains the integration contract.",
+      "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
+      "tests": [
+        "tools/test/web.test.js"
       ]
     }
   ]
