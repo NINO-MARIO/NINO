@@ -465,7 +465,7 @@
     const panel = $('mim-brain-panel');
     if (panel) panel.hidden = true;
     const button = $('mim-brain-toggle');
-    if (button) button.setAttribute('aria-expanded', 'false');
+    if (button) { button.setAttribute('aria-expanded', 'false'); button.focus(); }
   }
 
   function build() {
@@ -488,7 +488,11 @@
       if (!panel) return;
       panel.hidden = !panel.hidden;
       $('mim-brain-toggle').setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
-      if (!panel.hidden) renderWebUnit();
+      if (!panel.hidden) {
+        renderWebUnit();
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function') active.blur();
+      }
     });
     $('mim-brain-close').addEventListener('click', closeWebUnit);
     $('mim-look-panel').addEventListener('click', function (e) {
@@ -1366,6 +1370,7 @@
 
   function close() {
     if (!state.root) return;
+    closeWebUnit();
     state.root.hidden = true;
     state.open = false;
     stopCloudBlink();
