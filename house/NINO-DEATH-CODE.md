@@ -93,3 +93,20 @@ The read-only file guardrails, trusted PR admission workflow, and runtime enforc
 
 **The Café Is an Invitation, Not an Authority.**  
 **Evidence before confidence. Preservation before expansion. Owner approval before merge.**
+
+
+## Capability preservation and Terminal Agent non-regression
+
+**Terminal Agent must not be degraded, and proven useful capabilities must not disappear.** This is a repository-wide preservation requirement, not a preference limited to one PR.
+
+For any change affecting Terminal Agent, its tools, adapters, browser integration, workspace, workflows, permissions, schedulers, or tests:
+
+- Preserve existing working features and useful behavior. Do not silently remove, stub, disable, hide, rename away, narrow, or make a proven capability unavailable.
+- Do not replace a capable automated path with a weaker manual-only, slower, less reliable, or less capable path for implementation convenience.
+- Map affected capabilities to source paths, callers, permission boundaries, workflows, and regression tests before editing.
+- Prove non-regression on the exact proposed head SHA. Run existing and new tests; record reproducible performance/reliability measurements where relevant. Do not invent baselines or claim parity without evidence.
+- Any removal or redesign requires an explicit owner-approved migration plan, a capability-by-capability replacement map, demonstrated parity, regression coverage, a rollback path, and clear disclosure of accepted limitations.
+- Do not weaken the tests, workflows, permissions, or evidence used to verify Terminal Agent changes. Candidate-authored tests alone cannot certify their own changes.
+- Keep Terminal Agent a first-class collaborator and preserve useful integrations even when another agent has overlapping functionality.
+
+If capability preservation cannot be demonstrated, quarantine the change rather than weakening or deleting the existing capability. This rule does not itself authorize a merge or deployment.
