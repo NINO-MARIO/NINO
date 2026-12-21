@@ -4,6 +4,18 @@ Purpose: evolve NINO by adapting practices that have evidence behind them, rathe
 
 ## Findings worth adopting
 
+### 0. AI productivity needs delivery guardrails — DORA 2024
+
+The 2024 DORA report draws on more than 39,000 professionals. It reports that AI adoption can improve individual productivity, flow, and job satisfaction while also creating tradeoffs for software delivery stability and throughput. Its practical message is to preserve fundamentals such as small batch sizes, robust testing, user-centricity, and stable priorities while adopting AI.
+
+**NINO adaptation**
+- Use multiple AI systems as bounded contributors, not as independent authorities.
+- Give every contribution a task scope, shared base SHA, change diff, and evidence contract.
+- Measure merged, verified outcomes and regressions—not the number of agents or suggestions.
+- Keep priorities stable: repair a broken integration path before starting another architecture layer.
+
+Source: https://dora.dev/research/2024/dora-report/
+
 ### 1. Continuous integration in small batches — DORA
 
 DORA's continuous-integration guidance emphasizes frequent integration to the shared mainline, fast automated feedback, short-lived branches, comprehensive unit tests that complete in minutes, and fixing a broken build before continuing feature work. Its continuous-delivery guidance adds test automation, deployment automation, trunk-based development, version control for production artifacts, and maintainability.
@@ -41,6 +53,7 @@ Bazel documents that hermetic build actions can be identified by their inputs. T
 - First represent existing NINO checks as a dependency DAG: metadata generation → static admission; then static admission and isolated regression can run in parallel; evidence aggregation waits for both.
 - Record each gate's complete input fingerprint: source/base SHA, diff digest, relevant file hashes, tool versions, environment image, and policy version.
 - Cache only deterministic gates when the full fingerprint matches. A different SHA, tool version, policy, dependency lock, or environment invalidates the cache.
+- Keep cache and artifact roles separate: caches accelerate regeneration and must be treated as untrusted inputs; artifacts preserve outputs/evidence for inspection or transfer. Never place secrets in caches or allow a low-trust run to seed data later executed by a privileged job.
 - Derive affected tests from verified imports/manifests and the PR #205 capability map. Unknown dependency edges increase risk; they must not silently skip tests.
 - Do not introduce Bazel solely for fashion. Consider it only if existing Gradle/Node workflows cannot deliver reproducibility, parallelism, and cache reuse efficiently.
 
@@ -62,6 +75,8 @@ SLSA defines increasing build-provenance assurance levels: provenance records ho
 Sources:
 - https://slsa.dev/spec/v1.1/levels
 - https://docs.github.com/en/actions/reference/security/secure-use
+- https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching
+- https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
 
 ## NINO's target structure
 
