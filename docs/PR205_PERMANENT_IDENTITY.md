@@ -176,4 +176,4 @@ PR #274 now adds a narrow, forward-only integration:
 
 New deterministic test: `mim/tests/primary-fallback-test.js`. The House workflow runs it alongside the Router, Model Room, Multi-Brain Pipeline, and Tool Brain tests. It also registers the module in `chat.html` and verifies loader/Service Worker asset discovery.
 
-Evidence status remains `verified-contract-pending-ci` until the exact PR head completes the newly wired workflow. This integration is not yet a claim of physical Android device validation or complete multi-brain chat orchestration.
+Evidence status: `verified-contract`. Exact head `60749dabfbcebd758f519e72c59a42f60e41f97b` passed the House workflow (including the registry, loader, and five Multi-Brain tests), the Android static/web/MiM/OTA checks, Android local unit tests, and Terminal Agent browser integration. This is not a claim of physical Android device validation or complete multi-brain chat orchestration.
