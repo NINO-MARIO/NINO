@@ -17,7 +17,7 @@
   }
   function createConsumer(onUpdate) {
     var requestId = null, lastSeq = 0, state = 'idle', text = '', carry = '', committed = false, closed = false;
-    function snapshot() { return { requestId: requestId, seq: lastSeq, state: state, text: text + carry, committed: committed, closed: closed }; }
+    function snapshot() { return { requestId: requestId, seq: lastSeq, state: state, text: text, committed: committed, closed: closed }; }
     function notify() { if (typeof onUpdate === 'function') { try { onUpdate(snapshot()); } catch (_) { /* isolate renderer */ } } }
     function invalidate() { state = 'invalid'; text = ''; carry = ''; closed = true; notify(); return false; }
     function appendGraphemes(chunk) {
