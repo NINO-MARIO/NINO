@@ -71,6 +71,7 @@ jobs:
           set -euo pipefail
           node --check candidate/tools/script-filter.js
           node --check candidate/tools/admission-policy.js
+          node --check candidate/tools/admission-scheduler.js
           bash -n candidate/tools/terminal-agent-workspace.sh
 
       - name: Run focused candidate unit tests
@@ -78,6 +79,7 @@ jobs:
           set -euo pipefail
           node candidate/tools/script-filter.test.js
           node candidate/tools/test/admission-policy.test.js
+          node candidate/tools/test/admission-scheduler.test.js
           node candidate/tools/test/terminal-agent-workspace.test.js
 
       - name: Run trusted-base Script Water Treatment against candidate
