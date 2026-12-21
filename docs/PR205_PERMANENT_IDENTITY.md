@@ -139,3 +139,22 @@ Other notable post-ancestor additions/changes identified by the same exact-base 
 - **Other product/configuration surfaces:** `ai/manifest.json`, `chat.html`, `home.json`, `house/state.json`, and `README.md`; changes here require checking the actual consumers and generated-file rules.
 
 The complete 49-path list is available from GitHub's exact comparison between `f562900cbbc67c802f9220d23c72e933d97a62ba` and `main`; the checked-in ancestor manifest remains the full 2,349-path baseline. During the next audit, record every changed path with its current blob SHA, status, caller/consumer, tests, and migration disposition rather than treating this summary as a complete subsystem registry.
+
+
+## 10. Machine-readable repository-wide registry — first complete snapshot
+
+Added **`house/NINO_SYSTEM_REGISTRY.json`** and its integrity test **`tools/test/pr205-system-registry.test.js`**.
+
+The registry is anchored to exact current-main snapshot `4a1007f9b5a610e099318694daa0c63b9b4894e2` and the immutable PR #205 ancestor. It contains:
+
+- **2,349/2,349** ancestral file records, each retaining path, Git mode, byte size, ancestor blob SHA, current-main status, and current-main blob SHA.
+- **49** post-ancestor changed paths: **33 additions and 16 modifications**. No deletion was reported in this comparison.
+- **12 subsystem families**: Android/native, application core, architecture/AI docs, developer tooling, GitHub governance, House, MiM, product assets, services, skills, third-party, and WebView UI.
+- **15 capability records**: the 11 direct source/test mappings from the ancestor capability map plus four post-ancestor MiM modules (Brain Router, Model Room, Multi-Brain Pipeline, Tool Brain).
+- A clear evidence policy separating contract tests, loader-order proof, and true runtime proof.
+
+The inventory covers every ancestral path, including assets and skills; it is not limited to PR #205's 77 changed paths. The current-main comparison is frozen to the recorded snapshot SHA so later main changes cannot silently rewrite historical evidence. A future refresh must create a new dated/sha-pinned snapshot rather than mutate this record in place.
+
+The integrity test checks every ancestral path and blob SHA against the original baseline, checks every current-main delta blob SHA, checks capability-map cardinality, and checks that all four MiM modules are actually referenced by `chat.html` and the loader-order test.
+
+**CI wiring:** the House workflow now runs the registry integrity test and all four Multi-Brain specialist contract tests on PRs and main pushes. These are automated tests; no live device execution or external-model participation is claimed.
