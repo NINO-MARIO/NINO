@@ -438,5 +438,7 @@
   "tools/test/terminal-agent-workspace.test.js": "Static safety-contract regression tests for Terminal Agent workspace and candidate worktree operations",
   "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission",
   ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only candidate CI: exact-commit syntax and focused tests only; no secrets, APK/OTA publication, or main promotion",
-  ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token"
+  ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token",
+  "tools/admission-scheduler.js": "Trusted post-metadata scheduler: runs independent strict/core and Android unit gates in parallel, validates exact SHAs and generated workspace state, and writes fail-closed evidence.",
+  "tools/test/admission-scheduler.test.js": "Regression tests for trusted parallel admission gates, exact evidence accounting, generated workspace allowlisting, and symlink-safe evidence output."
 }
