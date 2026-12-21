@@ -75,6 +75,15 @@ function diffDigest(root, baseSha, headSha) {
   return crypto.createHash('sha256').update(patch, 'utf8').digest('hex');
 }
 
+function isCleanWorktree(status) {
+  return typeof status === 'string' && status.length === 0;
+}
+
+function isWithin(root, target) {
+  const relative = path.relative(root, target);
+  return relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative));
+}
+
 function summarize(gates, required = GATE_NAMES) {
   const byName = Object.create(null);
   const counts = Object.create(null);
@@ -122,6 +131,16 @@ async function main(argv) {
   const mergeBase = git(candidateRoot, ['merge-base', baseSha, headSha]).trim();
   if (mergeBase !== baseSha) throw new Error('candidate is not a descendant of its exact trusted base');
 
+  if (isWithin(candidateRoot, outputPath) || isWithin(trustedRoot, outputPath)) {
+    throw new Error('evidence output must be outside candidate and trusted worktrees');
+  }
+  const candidateStatusBefore = git(candidateRoot, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none']);
+  const trustedStatusBefore = git(trustedRoot, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none']);
+  if (!isCleanWorktree(candidateStatusBefore) || !isCleanWorktree(trustedStatusBefore)) {
+    throw new Error('candidate and trusted worktrees must be clean before gates start');
+  }
+  const initialDiffDigest = diffDigest(candidateRoot, baseSha, headSha);
+
   const common = process.execPath;
   const gates = [
     () => runGate('trusted-water-treatment', [[common, [
@@ -153,9 +172,15 @@ async function main(argv) {
   const decision = summarize(results);
   const finalHeadSha = git(candidateRoot, ['rev-parse', 'HEAD']).trim();
   const finalMainSha = git(trustedRoot, ['rev-parse', 'HEAD']).trim();
+  const candidateStatusAfter = git(candidateRoot, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none']);
+  const trustedStatusAfter = git(trustedRoot, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none']);
+  const finalDiffDigest = diffDigest(candidateRoot, baseSha, headSha);
   const identityProblems = [];
   if (finalHeadSha !== headSha) identityProblems.push('candidate HEAD changed while gates were running');
   if (finalMainSha !== mainSha) identityProblems.push('trusted main HEAD changed while gates were running');
+  if (!isCleanWorktree(candidateStatusAfter)) identityProblems.push('candidate worktree changed while gates were running');
+  if (!isCleanWorktree(trustedStatusAfter)) identityProblems.push('trusted worktree changed while gates were running');
+  if (finalDiffDigest !== initialDiffDigest) identityProblems.push('candidate diff digest changed while gates were running');
   const problems = [...decision.problems, ...identityProblems];
   const evidence = {
     schemaVersion: 1,
@@ -165,7 +190,8 @@ async function main(argv) {
     headSha,
     currentHeadSha: finalHeadSha,
     mainSha: finalMainSha,
-    diffDigest: diffDigest(candidateRoot, baseSha, headSha),
+    diffDigest: initialDiffDigest,
+    finalDiffDigest,
     requiredGates: [...GATE_NAMES],
     gates: decision.gates,
     accepted: problems.length === 0,
@@ -192,4 +218,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { GATE_NAMES, diffDigest, summarize, runGate, runParallel };
+module.exports = { GATE_NAMES, diffDigest, isCleanWorktree, isWithin, summarize, runGate, runParallel };
