@@ -41,7 +41,7 @@ flowchart TD
 
 ## 4. ระเบียน PR เดิมในช่วงเปลี่ยนผ่าน
 
-รายการต่อไปนี้เป็น **ระเบียนงานเก่าที่ค้างจากกระบวนการเดิม ณ 2026-12-21** ไม่ใช่แนวทางสำหรับงานใหม่ และห้ามถือว่าเปิด PR หรือ CI ผ่านแล้วเท่ากับรวมเข้า `main` ต้องตรวจ SHA/diff และนำเฉพาะการเปลี่ยนแปลงที่ผ่านเกณฑ์เข้าสู่ `main` ผ่าน PR ปกติแบบไม่ Draft และ exact-head CI
+รายการต่อไปนี้เป็น **ระเบียนประวัติที่บันทึก ณ 2026-12-21** ไม่ใช่รายการ PR เปิดปัจจุบันหรือสถานะสด ไม่ใช่แนวทางสำหรับงานใหม่ และห้ามถือว่าเปิด PR หรือ CI ผ่านแล้วเท่ากับรวมเข้า `main` ต้องตรวจ SHA/diff จาก GitHub ปัจจุบัน และนำเฉพาะการเปลี่ยนแปลงที่ผ่านเกณฑ์เข้าสู่ `main` ผ่าน PR ปกติแบบไม่ Draft และ exact-head CI
 
 | รายการ | บทบาทในภาพรวม | สถานะที่ตรวจพบ | ขอบเขตการตีความ |
 |---|---|---|---|
@@ -118,14 +118,14 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 
 ## 10. Terminal Agent Admission Pipeline (candidate implementation)
 
-The intended shared control path is:
+The intended shared control path is (design boundary; not a claim that every runtime handoff is already live):
 
 1. **ChatGPT Repository Supervisor** — selects work, inspects repository context, reviews evidence, and decides whether the candidate is acceptable.
 2. **Terminal Agent workspace** — uses a local depth-100 checkout while preserving full GitHub remote history.
 3. **Candidate worktree** — isolates the candidate branch and records its exact base SHA. It is a separate working directory, not an OS security sandbox.
 4. **Script Water Treatment** — a read-only, fail-closed filter for PR #205 tree provenance, script admission records, capability-to-test evidence, duplicate scripts, and page-global declarations.
 5. **Adaptive Admission Gate** — classifies path risk and requires exact-base/head/diff evidence. Missing, stale, skipped, or mismatched evidence remains QUARANTINED.
-6. **Promotion** — remains a separate operation. It requires complete evidence and an expected-SHA, non-force fast-forward update; a moved main ref requires rebuilding and retesting.
+6. **Promotion** — remains a separate operation performed through a verified, non-draft Pull Request into `main`. The PR must run `pull_request` and `synchronize` checks on its exact head SHA; merge with a merge commit only after every required gate passes. No direct-to-main update, force-push, rebase, or history rewrite.
 
 ### Implementation status
 
