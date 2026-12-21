@@ -13,7 +13,7 @@
 ## GitHub Session Resume — กติกาสำหรับไม่ให้บริบทขาดตอน
 
 1. อ่าน `docs/NINO_OPERATOR_START_HERE.md` ก่อน แล้วอ่านเฉพาะส่วนที่เกี่ยวข้องของ `house/CHATGPT_CONTINUITY_LOG.md` (append-only), `NOW.md`, capability map และเอกสาร subsystem ที่กำลังทำ
-2. ตรวจ GitHub สดทุกเซสชัน: current `main` SHA, open PRs, base/head SHA, PR state, mergeability, check-runs และ workflow runs; log/เอกสาร/แชตเก่าไม่ใช่ remote truth
+2. ตรวจสถานะสดจาก GitHub ทุกเซสชัน: current `main` SHA, open PRs, base/head SHA, PR state, mergeability, check-runs และ workflow runs; log/เอกสาร/แชตเก่าไม่ใช่ remote truth
 3. ใช้ PR เป็นช่องทางส่งงานหลัก; เปิด PR แบบไม่ Draft เมื่อพร้อมให้ CI ตรวจ และให้ `synchronize` ตรวจทุก Head ใหม่
 4. ทุกผลตรวจต้องผูกกับ exact Head SHA และ base ที่ถูกต้อง; แยก success, failure, skipped, cancelled, queued และ not-run ชัดเจน — skipped ไม่ใช่ passed
 5. Merge เฉพาะเมื่อ required checks, repository rules และ owner authorization ผ่านจริง; ใช้ merge method ที่ repo/owner อนุญาต ห้าม force-push หรือ rewrite protected history
@@ -80,8 +80,7 @@
 2. บันทึกคำสั่ง/ผลตรวจจริง พร้อม exact SHA; แยก skipped/not-run ออกจาก passed
 3. เมื่อมี generated inputs เปลี่ยน ให้สร้าง NOW/CODEMAP/manifests/state ด้วย generator ที่ถูกต้อง
 4. ถ้าเป็นความพลาดซ้ำ ให้เพิ่มใน `tools/lessons/ledger.json` พร้อมประตูที่เป็นไฟล์จริง
-5. ตรวจว่าไม่มี private path, credential, token หรือ MiM private data ใน tracked files
-6. รายงานสิ่งที่เปลี่ยน สิ่งที่ทดสอบจริง สิ่งที่ยังไม่ทดสอบ และ next safe action
+5. ตรวจว่าไม่มี private path, credential, token หรือ MiM private data ใน tracked files แล้วรายงานสิ่งที่เปลี่ยน สิ่งที่ทดสอบจริง สิ่งที่ยังไม่ทดสอบ และ next safe action
 
 ## กฎที่ห้ามหลุด
 
