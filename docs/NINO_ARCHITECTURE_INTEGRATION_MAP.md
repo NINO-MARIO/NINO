@@ -18,16 +18,16 @@
 flowchart TD
   A["PR #205 — immutable ancestor\nmerge: f562900c…"] --> B["main — source of truth"]
   B --> C["Isolated worktree / candidate changes"]
-  C --> D["Independent diff, provenance & scope review"]
-  D --> E["Capability, security & regression evidence"]
+  C --> D["Trusted diff, provenance, dependency impact & scope checks"]
+  D --> E["Trusted static + credential-isolated regression evidence"]
   E --> F{"All gates pass?"}
   F -->|No / uncertain| G["Revise, quarantine or reject\nKeep out of main"]
-  F -->|Yes| H["Create commit with current main as parent"]
+  F -->|Yes| H["Merge verified PR or expected-SHA fast-forward"]
   H --> I["Fast-forward main with expected-SHA check"]
   I --> B
 ```
 
-**การอ่านแผนผัง:** PR #205 เป็นบรรพบุรุษถาวรที่ห้ามแก้ไข งานใหม่เริ่มจาก `main` และทำใน workspace แยกได้ เมื่อผ่านการตรวจอิสระและหลักฐานครบ จึงสร้าง commit ที่มี `main` ล่าสุดเป็น parent แล้วขยับ `main` แบบ fast-forward โดยตรวจ expected SHA ก่อนเสมอ ไม่เปิด PR เป็นทางผ่าน และไม่ force-push
+**การอ่านแผนผัง:** PR #205 เป็นบรรพบุรุษถาวรที่ห้ามแก้ไข งานใหม่เริ่มจาก `main` และทำใน workspace แยก เมื่อผ่าน trusted provenance, scope, dependency-impact, static และ regression checks จึงรวมผ่าน PR หรือ expected-SHA fast-forward ตามช่องทางที่ตรวจสอบได้ ห้าม force-push หรือ rewrite history
 
 ## 3. แยกสามชั้นที่มักถูกเข้าใจผิดว่าเป็นสิ่งเดียวกัน
 
@@ -35,7 +35,7 @@ flowchart TD
 |---|---|---|---|
 | **Product / Runtime** | ความสามารถที่ผู้ใช้เรียกใช้จริงในแอป Android/Web หรือบริการที่ deploy แล้ว | source path ที่ถูกเรียกจริง, integration test, device/browser test, runtime observation | มีไฟล์หรือ API อยู่เฉย ๆ, design document |
 | **Coordination / Agent Systems** | การประสานงาน Agent, task, context, message delivery และสิทธิ์ | เส้นทาง producer-consumer ที่เชื่อมจริง, lifecycle ครบ, authorization tests, event evidence | protocol/model ที่ตรวจ schema ได้แต่ยังไม่เรียก provider/session |
-| **Repository Governance** | กติกา PR, provenance, security, CI, regression และ admission | trusted-base checks, independent review, reproducible CI, verified diff และ owner approval | PR description, self-authored tests เพียงอย่างเดียว, CI ที่ไม่ได้ทดสอบพฤติกรรมเป้าหมาย |
+| **Repository Governance** | กติกา PR, provenance, security, CI, regression และ admission | trusted-base checks, reproducible CI, verified diff, exact-SHA evidence และ owner authorization | PR description, self-authored tests เพียงอย่างเดียว, CI ที่ไม่ได้ทดสอบพฤติกรรมเป้าหมาย |
 
 ระบบในชั้นหนึ่งอาจช่วยอีกชั้นได้ แต่ห้ามถือว่าการมีอยู่ของชั้นหนึ่งแปลว่าอีกชั้นเชื่อมต่อสมบูรณ์แล้ว
 
@@ -136,8 +136,10 @@ The intended shared control path is:
 - The candidate CI workflow has read-only permissions and no release/promotion credentials. A separate trusted workflow_run job receives write permission only after a successful exact-head run; it commits only a fixed allowlist of generated metadata, checks the tested candidate SHA, and uses non-force push.
 - The candidate-check command refuses to run unless the exact candidate base already contains a clean, trusted Water Treatment implementation. This one-time bootstrap prevents a candidate from certifying its own introducing filter.
 - The Android WebView agent uses the app's native shell bridge and the in-app GitHub directive allowlist is read-only. The host Git/Node workspace helper is not presented as an Android command; no end-to-end Android runtime integration is claimed.
-- The adaptive policy primitives and trusted workflow controller are implemented, but implementation is not equivalent to end-to-end verification. The first post-merge smoke run on 2026-12-21 failed at checkout because workflow expressions and shell variables contained unintended escape characters; a corrective change is being validated. Do not claim the controller operational until a fresh post-fix smoke run passes all trusted jobs.
-- Static admission and credential-isolated regression are separate jobs and can run in parallel after metadata regeneration. A durable evidence ledger/cache, dependency-impact graph, complete PR #205 capability regression, and promotion adapter remain incomplete.
+- The trusted workflow controller is end-to-end verified: PR #271 fixed stale House state generation and merged as `693b1bc2d3e5ddceb96d9f5cfc5c69aa297638b2`. Post-merge candidate run `50722240548` passed, then workflow_run `50722438378` passed metadata writer, trusted static admission, credential-isolated regression, and exact-SHA evidence; the artifact recorded `accepted: true` for candidate `4fe99a46f5a59c8605009c0f01c3ab54c170c8ba` against main `693b1bc2d3e5ddceb96d9f5cfc5c69aa297638b2`.
+- The trusted metadata writer now regenerates `house/state.json` using the trusted default-branch builder, alongside NOW and manifests. It commits only the fixed generated metadata allowlist to the candidate branch and never updates main.
+- A partial dependency-impact analyzer now extends the existing `gen-codemap.js` graph with static ESM/Kotlin import and HTML entrypoint edges, reverse consumer traversal, risk tier, unknown source paths, and exact report digest in the trusted evidence artifact. It explicitly remains partial and does not infer runtime reachability.
+- Static admission and credential-isolated regression are separate jobs and run in parallel after metadata regeneration. A durable evidence ledger/cache, complete PR #205 capability regression, promotion adapter, and adversarial evaluation remain incomplete.
 
 See `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`, `docs/SCRIPT_WATER_TREATMENT.md`, and `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` for the detailed contracts and limits.
 
