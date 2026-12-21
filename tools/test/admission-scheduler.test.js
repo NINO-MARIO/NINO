@@ -83,6 +83,7 @@ async function run() {
   equal(parsed['base-sha'], 'a'.repeat(40));
   throws(() => parseArgs(['--output=a', '--output=b']), /duplicate option/);
   throws(() => parseArgs(['unexpected']), /expected --name=value/);
+  throws(() => parseArgs(['--skip-android-unit=true']), /unknown option/);
 
   const workflowPath = path.join(__dirname, '../../.github/workflows/terminal-agent-candidate-admission.yml');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
