@@ -88,7 +88,7 @@ class SimHomeActivity : Activity() {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(22), dp(24), dp(22), dp(28))
         }
-        scroll.addView(content, ScrollView.LayoutParams(
+        scroll.addView(content, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         ))
