@@ -58,9 +58,10 @@
 
 ## โครงสร้างในโฟลเดอร์ mim/
 
-- `mim/engine/` เครื่องยนต์ 17 ไฟล์ โหลดตามลำดับใน index.html (00-core ถึง 50-chat) ไฟล์เหล่านี้กำหนด `window.NINO` ภายในแอป ชื่อนี้สงวนไว้ให้เครื่องยนต์ ไม่ใช่ชื่อแอป
+- `mim/engine/` เครื่องยนต์หลายโมดูล โหลดตามลำดับใน `chat.html` ตั้งแต่ core/registry ไปจนถึง Web Unit ไฟล์เหล่านี้กำหนด `window.NINO` ภายในแอป ชื่อนี้สงวนไว้ให้เครื่องยนต์ ไม่ใช่ชื่อแอป
 - `mim/mim.js` ตัวควบคุมป็อปอัพ สร้างกล่องตอนเปิดครั้งแรก เริ่มเครื่องยนต์ตอนเปิดครั้งแรกเช่นกัน แสดงข้อความด้วยคลาสชุดเดียวกับแชตหลักเพื่อให้กลมกลืน
-- `mim/mim.css` สไตล์หน้าต่างเรโท ใช้ฟอนต์ Pixelify Sans กับ Chakra Petch ส่วนข้อความในแชตใช้ฟอนต์เดียวกับแอป
+- `mim/mim.css` สไตล์หน้าต่างเรโทและแผง Web Unit ใช้ฟอนต์ Pixelify Sans กับ Chakra Petch ส่วนข้อความในแชตใช้ฟอนต์เดียวกับแอป
+- `mim/engine/69-web-unit.js` สร้าง snapshot แบบอ่านอย่างเดียวจาก public Brain Registry descriptors ไม่เรียกใช้ specialist, ไม่ตรวจ availability ด้วยการรันสมอง และไม่อ่าน/เขียน MiM personal memory
 - `mim/tests/engine-tests.js` ชุดทดสอบเครื่องยนต์ 53 เคส (ย้ายมาจากเครื่องยนต์ความรู้รุ่นเดิม)
 - `mim/nadia.js` พี่นาเดียร์: โหมดออนไลน์ที่ใช้ API ที่ผู้ใช้ตั้งไว้ในแอป ค้นความรู้ที่ใกล้คำถามแนบไปในคำสั่ง ไม่เก็บคีย์ API เอง
 - `mim/engine/39-learn.js` การเรียนรู้จากการสอนครั้งเดียว (รูปคำถามใกล้เคียง) ชุดความรู้เริ่มต้น และชื่อที่แสดง
@@ -69,14 +70,29 @@
 - `mim/tests/nadia-test.js` ทดสอบพี่นาเดียร์ 12 เคส ไม่ใช้เครือข่ายจริง ใช้ฟังก์ชันจำลอง
 - `mim/tests/learn-test.js` ทดสอบการเรียนรู้ ผู้เรียบเรียง และกฎการไม่เดา 12 เคส
 - `mim/tests/chat-session.js` บทสนทนาทดลองสำหรับอ่านด้วยตา ไม่ใช่การทดสอบผ่านหรือไม่ผ่าน
-- `mim/tests/mim-popup.test.js` ทดสอบป็อปอัพในเบราว์เซอร์ 44 รายการ รวมนาเดียร์ ช่องสอนคำถาม/คำตอบ และปุ่มผิด ช่วยแก้
+- `mim/tests/mim-popup.test.js` ทดสอบป็อปอัพในเบราว์เซอร์ รวมถึงนาเดียร์ ช่องสอนคำถาม/คำตอบ และปุ่มผิด/ช่วยแก้
+- `mim/tests/web-unit-test.js` ยืนยันว่า Web Unit อ่าน metadata เท่านั้นและไม่ invoke brain/router/pipeline
+- `mim/tests/thinker-fly-registry-test.js` ทดสอบเส้นทาง Thinker → Brain Registry → Fly และ fallback เมื่อผล Registry ไม่ถูกต้อง
 - `mim/MANUAL_TH.md` คู่มือนี้
 
 การเชื่อมกับแอปมีสามจุด: ปุ่ม `mode-mim` ใน index.html, สคริปต์ที่โหลดท้าย index.html ก่อน app.js, และการผูกคลิกใน app.js ซึ่งเรียก `window.NINO_MIM.toggle()`
 
+## Web Unit / ห้องควบคุมสมอง
+
+เปิดจากปุ่ม **สมอง** ในหน้ามิ้ม แผงนี้แสดงเฉพาะทะเบียนสมอง (ID, version, kind, privacy, capabilities), การโหลดโมดูล Router/Model Room/Pipeline และเพดานการทำงานที่ประกาศไว้ ไม่ใช่หน้าจอรันหรือสั่งสมอง
+
+- อ่านผ่าน `NINO.BrainRegistry.list()` เท่านั้น ไม่เรียก `invoke()` / `invokeSync()` / `BrainRouter.route()` / `MultiBrain.run()`
+- ไม่เรียกเครือข่าย ไม่อ่านหรือเขียน MiM personal memory และไม่สั่งเครื่องมือ
+- สถานะ “ลงทะเบียนแล้ว” หมายถึงมี descriptor ใน Registry เท่านั้น ไม่ได้แปลว่าทดสอบ availability หรือประสิทธิภาพของ specialist ในขณะนั้น
+- เส้นทางแชตหลักยังเป็น `ChatNode → Thinker`; Fly ranking เชื่อมผ่าน Registry ใน Thinker ส่วน Multi-Brain Router/Model Room ถูกโหลดและใช้ผ่าน Thai Primary fallback ที่กำหนดไว้ ไม่ได้แทนที่เส้นทางแชตหลักทั้งหมด
+
+
+
 ## การรันทดสอบ
 
 - เครื่องยนต์: `node mim/tests/engine-tests.js`
+- Web Unit แบบอ่านอย่างเดียว: `node mim/tests/web-unit-test.js`
+- Thinker/Fly Registry integration: `node mim/tests/thinker-fly-registry-test.js`
 - ป็อปอัพในเบราว์เซอร์: `NODE_PATH=<โฟลเดอร์ playwright> node mim/tests/mim-popup.test.js`
 - ทั้งโปรเจกต์: `bash tools/verify-all.sh` (รวมทั้งสองชุดข้างต้นแล้ว)
 
