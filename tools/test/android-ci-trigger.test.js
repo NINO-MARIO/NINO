@@ -24,6 +24,7 @@ const shouldBuild = [
   'android/ci/android.yml',
   '.github/workflows/android.yml',
   'tools/ci/build-apk.sh',
+  'tools/ci/sim-test.sh',
   'tools/ci-gate.sh',
   'tools/check.js',
   'tools/test/apk-compat.test.sh',
@@ -46,9 +47,12 @@ for (const file of shouldNotBuild) {
 
 const pushPaths = primary.match(/    paths:\n([\s\S]*?)\n\nconcurrency:/);
 assert.ok(pushPaths, 'push path filter must exist');
-for (const glob of ["'android/**'", "'.github/workflows/android.yml'", "'tools/ci/**'"]) {
+for (const glob of ["'**'", "'.github/workflows/android.yml'"]) {
   assert.ok(pushPaths[1].includes(glob), 'push filter must include ' + glob);
 }
-assert.ok(pushPaths[1].includes("'!android/signing/**'"), 'signing material remains excluded');
+for (const excluded of ["'!**/*.zip'", "'!android/signing/**'", "'!.github/workflows/**'"]) {
+  assert.ok(pushPaths[1].includes(excluded), 'push filter must exclude ' + excluded);
+}
+assert.ok(!changedPath.test('mim/engine/37-thinker.js'), 'web-only code changes must publish OTA without forcing APK');
 
 console.log('Android CI trigger planner: pipeline changes build APK; signing-only and web-only changes do not.');
