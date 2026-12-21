@@ -1296,6 +1296,79 @@
     else open();
   }
 
+  // Bounded Agent API: exposes only MiM's visual character controls, never memory, files, network, or shell.
+  function evaluateAgentAction(action) {
+    if (!action || typeof action !== 'object' || Array.isArray(action)) {
+      return { decision: 'NO', reason: 'invalid-action' };
+    }
+    const keys = Object.keys(action).sort();
+    if (keys.join(',') !== 'type,value' || typeof action.type !== 'string' || typeof action.value !== 'string') {
+      return { decision: 'NO', reason: 'invalid-action-shape' };
+    }
+    if (!state.open || !$('mim-cloud')) return { decision: 'NO', reason: 'closed' };
+    if (action.type === 'set-appearance') {
+      if (!Object.prototype.hasOwnProperty.call(APPEARANCES, action.value)) {
+        return { decision: 'NO', reason: 'unknown-appearance' };
+      }
+      return { decision: 'YES', reason: 'allowlisted-appearance', type: action.type, value: action.value };
+    }
+    if (action.type === 'set-mood') {
+      if (!Object.prototype.hasOwnProperty.call(CLOUD_MOODS, action.value)) {
+        return { decision: 'NO', reason: 'unknown-mood' };
+      }
+      return { decision: 'YES', reason: 'allowlisted-mood', type: action.type, value: action.value };
+    }
+    if (action.type === 'move-cloud') {
+      const index = CLOUD_MAGNET_TARGETS.findIndex(function (target) { return target.name === action.value; });
+      const verdict = cloudTargetDecision(index);
+      return {
+        decision: verdict.yes ? 'YES' : 'NO',
+        reason: verdict.reason,
+        type: action.type,
+        value: verdict.yes ? verdict.target : null
+      };
+    }
+    return { decision: 'NO', reason: 'unsupported-action' };
+  }
+
+  function performAgentAction(action) {
+    // Re-evaluate immediately before every action; a prior YES is not a reusable permission.
+    const verdict = evaluateAgentAction(action);
+    if (verdict.decision !== 'YES') return { decision: 'NO', reason: verdict.reason, completed: false };
+    let completed = false;
+    if (action.type === 'set-appearance') completed = applyAppearance(action.value, true);
+    else if (action.type === 'set-mood') completed = setCloudMood(action.value);
+    else if (action.type === 'move-cloud') completed = moveCloudByMagnet(action.value);
+    const cloud = $('mim-cloud');
+    const verified = completed && !!cloud && (
+      (action.type === 'set-appearance' && cloud.getAttribute('data-palette') === action.value) ||
+      (action.type === 'set-mood' && cloud.getAttribute('data-mood') === action.value) ||
+      (action.type === 'move-cloud' && cloud.getAttribute('data-magnet-target') === action.value)
+    );
+    return {
+      decision: verified ? 'YES' : 'NO',
+      reason: verified ? 'postcondition-verified' : 'postcondition-failed',
+      completed: !!verified,
+      type: action.type,
+      value: action.value
+    };
+  }
+
+  function inspectAgentSurface() {
+    const cloud = $('mim-cloud');
+    return {
+      open: !!state.open,
+      cloudVisible: !!(cloud && !cloud.hidden && cloud.getClientRects().length),
+      cloud: cloud ? {
+        appearance: cloud.getAttribute('data-palette') || 'cloud',
+        mood: cloud.getAttribute('data-mood') || 'idle',
+        target: cloud.getAttribute('data-magnet-target') || null
+      } : null,
+      capabilities: ['mim.appearance.write', 'mim.mood.write', 'mim.cloud.move'],
+      excluded: ['ui.click', 'memory.read', 'memory.write', 'filesystem', 'network', 'shell', 'github.write']
+    };
+  }
+
   window.NINO_MIM = {
     open: open,
     close: close,
