@@ -458,5 +458,8 @@
   "docs/FILE_GUARDRAILS.md": "นโยบายการจำแนกไฟล์ protected/immutable/critical/generated/unknown และข้อกำหนดการรวม PR แบบมีหลักฐาน",
   "tools/file-guardrails.js": "ตัวจำแนกและตรวจนโยบายไฟล์แบบอ่านอย่างเดียว; ไม่ให้สิทธิ์ ไม่อนุมัติ และไม่แก้ไฟล์",
   "tools/file-guardrails-check.js": "CLI ตรวจ audit ของ File Guardrails และจำแนก diff แบบ fail-closed โดยไม่ใช้เครือข่ายใน self-test",
-  "tools/file-guardrails.json": "นโยบายรายการ path สำหรับ protected, immutable, critical, generated และ owner-confirmation"
+  "tools/file-guardrails.json": "นโยบายรายการ path สำหรับ protected, immutable, critical, generated และ owner-confirmation",
+  "house/HONEY-ROOM.md": "สัญญา Honey Room: กักกันแขกที่ยังไม่ยืนยันตัวตน และการประเมิน read-only แบบมีหลักฐาน/อนุมัติ",
+  "house/guest-admission-model.js": "House: ประเมินสิทธิ์เข้า Honey Room แบบ fail-closed; ไม่ยืนยันตัวตนหรือมอบสิทธิ์จริง",
+  "house/guest-admission-model.test.js": "House: regression tests สำหรับการคัดกรองแขกและขอบเขต read-only ของ Honey Room"
 }
