@@ -99,33 +99,52 @@
 
 
 
-  // สมอง YES/NO เลือกจุดหมายที่ปลอดภัยและไม่วนกลับจุดเดิมทันที
-  const CLOUD_MAGNET_TARGETS = [
-    { name: 'ซ้ายบน', x: -2.8, y: -2.0, tilt: -0.7 },
-    { name: 'บน', x: 0, y: -2.5, tilt: 0 },
-    { name: 'ขวาบน', x: 2.8, y: -2.0, tilt: 0.7 },
-    { name: 'ขวา', x: 3.4, y: 0, tilt: 0.9 },
-    { name: 'ขวาล่าง', x: 2.8, y: 2.0, tilt: 0.7 },
-    { name: 'ล่าง', x: 0, y: 2.5, tilt: 0 },
-    { name: 'ซ้ายล่าง', x: -2.8, y: 2.0, tilt: -0.7 },
-    { name: 'ซ้าย', x: -3.4, y: 0, tilt: -0.9 }
-  ];
+  // กริดจุดหมายล่องหน 11 x 20: 220 จุดคำนวณจากขนาดหน้าจอจริง ไม่มี DOM จุดหรือ hitbox
+  const CLOUD_MAGNET_COLUMNS = 11;
+  const CLOUD_MAGNET_ROWS = 20;
+  const CLOUD_MAGNET_TARGETS = Array.from(
+    { length: CLOUD_MAGNET_COLUMNS * CLOUD_MAGNET_ROWS },
+    function (_, index) {
+      const column = index % CLOUD_MAGNET_COLUMNS;
+      const row = Math.floor(index / CLOUD_MAGNET_COLUMNS);
+      return {
+        index: index,
+        column: column,
+        row: row,
+        name: 'c' + column + '-r' + row
+      };
+    }
+  );
   function cloudTargetYesNo(candidateIndex) {
     const candidate = CLOUD_MAGNET_TARGETS[candidateIndex];
     if (!candidate) return false;
     return candidateIndex !== state.cloud.targetIndex &&
       candidateIndex !== state.cloud.previousTargetIndex &&
-      Math.abs(candidate.x) <= 3.4 && Math.abs(candidate.y) <= 2.5;
+      candidate.column >= 0 && candidate.column < CLOUD_MAGNET_COLUMNS &&
+      candidate.row >= 0 && candidate.row < CLOUD_MAGNET_ROWS;
   }
   function chooseCloudMagnetTarget() {
     const count = CLOUD_MAGNET_TARGETS.length;
-    const startAt = state.cloud.targetIndex < 0 ? 0 : (state.cloud.targetIndex + 1) % count;
+    const startAt = Math.floor(Math.random() * count);
     for (let offset = 0; offset < count; offset += 1) {
       const candidateIndex = (startAt + offset) % count;
-      // NO = ปฏิเสธแล้วลองตำแหน่งถัดไป; YES = รับเป้าหมายแรกที่ผ่านเงื่อนไข
+      // NO = ปฏิเสธจุดปัจจุบัน/จุดก่อนหน้า; YES = รับจุดแรกที่อยู่ในกริด 11 x 20
       if (cloudTargetYesNo(candidateIndex)) return candidateIndex;
     }
     return -1;
+  }
+  function cloudGridPoint(candidateIndex) {
+    const target = CLOUD_MAGNET_TARGETS[candidateIndex];
+    if (!target) return null;
+    const cloud = $('mim-cloud');
+    const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    const insetX = Math.min(width / 2, Math.max((cloud ? cloud.offsetWidth : 58) / 2 + 8, 24));
+    const insetY = Math.min(height / 2, Math.max((cloud ? cloud.offsetHeight : 48) / 2 + 8, 24));
+    return {
+      x: insetX + (width - insetX * 2) * (target.column / (CLOUD_MAGNET_COLUMNS - 1)),
+      y: insetY + (height - insetY * 2) * (target.row / (CLOUD_MAGNET_ROWS - 1))
+    };
   }
   function stopCloudMagnet() {
     clearTimeout(state.cloud.moveTimer);
@@ -141,6 +160,11 @@
     cloud.setAttribute('data-magnet-motion', 'false');
     cloud.setAttribute('data-magnetic', 'false');
     cloud.removeAttribute('data-magnet-target');
+    cloud.removeAttribute('data-magnet-grid');
+    cloud.removeAttribute('data-grid-index');
+    ['position', 'left', 'top', 'z-index', 'transform'].forEach(function (property) {
+      cloud.style.removeProperty(property);
+    });
     cloud.style.setProperty('--mim-magnet-x', '0px');
     cloud.style.setProperty('--mim-magnet-y', '0px');
     cloud.style.setProperty('--mim-magnet-tilt', '0deg');
@@ -158,17 +182,23 @@
       targetIndex = chooseCloudMagnetTarget();
     }
     if (targetIndex < 0) return false;
+    const target = CLOUD_MAGNET_TARGETS[targetIndex];
+    const point = cloudGridPoint(targetIndex);
+    if (!point) return false;
     clearTimeout(state.cloud.moveTimer);
     clearTimeout(state.cloud.settleTimer);
     state.cloud.previousTargetIndex = state.cloud.targetIndex;
     state.cloud.targetIndex = targetIndex;
-    const target = CLOUD_MAGNET_TARGETS[targetIndex];
+    cloud.setAttribute('data-magnet-grid', 'true');
+    cloud.setAttribute('data-grid-index', String(targetIndex));
     cloud.setAttribute('data-magnet-target', target.name);
     cloud.setAttribute('data-magnet-motion', 'true');
     cloud.setAttribute('data-magnetic', 'true');
-    cloud.style.setProperty('--mim-magnet-x', target.x + 'px');
-    cloud.style.setProperty('--mim-magnet-y', target.y + 'px');
-    cloud.style.setProperty('--mim-magnet-tilt', target.tilt + 'deg');
+    cloud.style.left = point.x + 'px';
+    cloud.style.top = point.y + 'px';
+    cloud.style.setProperty('--mim-magnet-x', '0px');
+    cloud.style.setProperty('--mim-magnet-y', '0px');
+    cloud.style.setProperty('--mim-magnet-tilt', (((target.column - 5) / 5) * 0.55).toFixed(2) + 'deg');
     cloud.style.setProperty('--mim-magnet-pixel', '1.008');
     state.cloud.settleTimer = setTimeout(function () {
       cloud.setAttribute('data-magnetic', 'false');
@@ -352,6 +382,16 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { stopCloudBlink(); stopCloudMagnet(); }
       else { scheduleCloudBlink(); scheduleCloudMagnet(); }
+    });
+    window.addEventListener('resize', function () {
+      if (state.open && state.cloud.targetIndex >= 0) {
+        const cloud = $('mim-cloud');
+        const point = cloudGridPoint(state.cloud.targetIndex);
+        if (cloud && point) {
+          cloud.style.left = point.x + 'px';
+          cloud.style.top = point.y + 'px';
+        }
+      }
     });
     root.addEventListener('click', function (e) {
       if (e.target === root) close();
@@ -1234,6 +1274,6 @@
     setCloudMood: setCloudMood,
     blink: blinkCloud,
     moveCloudByMagnet: moveCloudByMagnet,
-    getCloudState: function () { return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false, magneticTarget: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-target') : null }; }
+    getCloudState: function () { const target = CLOUD_MAGNET_TARGETS[state.cloud.targetIndex]; return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false, magneticTarget: target ? target.name : null, gridColumns: CLOUD_MAGNET_COLUMNS, gridRows: CLOUD_MAGNET_ROWS, gridPointCount: CLOUD_MAGNET_TARGETS.length, gridColumn: target ? target.column : null, gridRow: target ? target.row : null }; }
   };
 })();
