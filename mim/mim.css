@@ -666,3 +666,22 @@
 @media (prefers-reduced-motion: reduce) {
   .mim-cloud-pixels { transition: none; transform: none; }
 }
+
+
+/* Gentle magnetic drift: tiny offsets are always pulled back to the center. */
+.mim-cloud svg {
+  transform-origin: 50% 50%;
+  transform: translate3d(var(--mim-magnet-x, 0px), var(--mim-magnet-y, 0px), 0)
+    rotate(var(--mim-magnet-tilt, 0deg));
+  transition: transform 760ms cubic-bezier(.18, .72, .24, 1);
+  will-change: transform;
+}
+.mim-cloud-pixels {
+  transform: scale(var(--mim-magnet-pixel, 1));
+  transition: transform 760ms cubic-bezier(.18, .72, .24, 1), opacity 220ms ease;
+}
+.mim-cloud[data-magnet-motion="true"] .mim-cloud-pixels { opacity: .32; }
+@media (prefers-reduced-motion: reduce) {
+  .mim-cloud svg,
+  .mim-cloud-pixels { transition: none; transform: none; will-change: auto; }
+}
