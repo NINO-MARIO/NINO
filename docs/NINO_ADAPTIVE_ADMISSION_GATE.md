@@ -184,7 +184,7 @@ The following cases must remain explicit security review items before any future
 - a candidate-controlled run reports success while omitting a required gate or supplying misleading logs/artifacts;
 - a source run comes from an unexpected repository, fork, event, workflow path, or branch;
 - candidate head or main moves during metadata generation or evidence evaluation;
-- a required check is missing, duplicated, skipped, cancelled, stale, or bound to another SHA/base/diff;
+- a required check is missing, or its latest run is queued, in-progress, failed, skipped, cancelled, stale, or bound to another SHA/base/diff. Historical reruns are grouped by check name; the newest `started_at` (then check-run ID) is authoritative, and ambiguous ordering fails closed;
 - trusted checkout, source-run identity, policy version, generator identity, or artifact provenance cannot be verified.
 
 The current trusted PR Script Water Treatment workflow pins the event base/head and fails if main moves, but it does not alone prove that every gate-authority path change is safe. Changes to `.github/workflows/**`, checker/policy code, test harnesses, or executable dependencies still require explicit trusted review and exact-head evidence. Do not claim these adversarial cases are all tested merely because the workflow exists.
