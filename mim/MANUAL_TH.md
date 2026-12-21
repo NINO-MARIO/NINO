@@ -569,3 +569,17 @@ npm run test:all         # test + check + play + bench
 - การคลิกด้วยพิกัดภาพ (Computer Use) เป็นทางสำรองเมื่อไม่มี DOM/accessibility target เท่านั้น ต้องอาศัยภาพหน้าจอปัจจุบันและตรวจผลหลังคลิก; ยังไม่ใช่ความสามารถ Agent ที่เชื่อมกับ runtime ของ NINO ในตอนนี้
 - Browser Regression ใช้ Playwright กับ Chromium ที่ปักเวอร์ชัน และทดสอบการเข้าถึงปุ่มจริงด้วย role/name; นี่เป็นหลักฐานว่าหน้าเว็บรองรับตัวขับแบบ accessibility ไม่ใช่การอ้างว่ามี LLM Agent ออนไลน์มาควบคุมแอปแล้ว
 - งานวิจัยอ้างอิง: [Playwright MCP](https://playwright.dev/docs/getting-started-mcp) ใช้ accessibility snapshots และ element references; [Stagehand Computer Use](https://github.com/browserbase/stagehand/blob/main/packages/docs/v3/best-practices/computer-use.mdx) รองรับการเชื่อม computer-use agent ที่ส่งพิกัด; [Microsoft Playwright Workspaces](https://learn.microsoft.com/en-us/azure/app-testing/playwright-workspaces/how-to-playwright-workspaces-remote-mcp) แนะนำ observe-act-verify และตรวจ snapshot หลังการกระทำ
+
+## Agent Control API (visual-only)
+
+MiM exposes `window.NINO_MIM.agent` as a bounded interface for a browser agent to observe and control the cloud character:
+
+- `inspect()` returns only whether MiM is open, whether the cloud is visible, its appearance/mood/current target, the small capability list, and explicitly excluded capabilities.
+- `evaluate({type, value})` returns YES/NO with a reason. Supported actions are `set-appearance`, `set-mood`, and `move-cloud`; values must match the existing allowlists or one of the 220 named cloud targets.
+- `perform({type, value})` re-evaluates immediately before acting and reports completion only after checking the resulting UI state. A previous YES is not reusable authorization.
+- Unknown actions, extra payload fields, invalid values, closed UI, and rejected cloud targets fail closed.
+
+This interface is intentionally limited to the visual character. It does not expose user-taught MiM memory, chat history, filesystem access, network requests, GitHub writes, terminal/shell commands, or arbitrary UI clicking. Real buttons must still be discovered and operated through the browser's accessibility tree (for example, Playwright role/name locators), then verified from the updated page. This is not a live LLM connection and does not claim to control the Android OS or an external Terminal Agent.
+
+The browser regression test covers the bounded capability list, unsupported-action rejection, extra-field rejection, allowlisted appearance/mood changes, cloud movement YES/NO, and postcondition verification.
+
