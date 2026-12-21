@@ -213,7 +213,7 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 
 ## 13. PR #291 consolidation checkpoint (2026-12-21)
 
-PR #291 proposes an additive implementation sequence on top of current `main`: evidence-backed skill candidate matching, deterministic read-only Task Graph analysis, and a documented Worker Coordination v1 contract. These are not merged or production-active while PR #291 remains open.
+PR #291 is a broad additive consolidation on top of current `main`: evidence-backed skill candidate matching, deterministic read-only Task Graph analysis, Perspective Log/call-budget and Honey Room admission models, same-task lane coordination, File Guardrails, a read-only Claude session bridge, trusted all-main-PR Script Water Treatment, request-scoped Android LLM cancellation ownership, and an exact-head merge gate. These remain unmerged while PR #291 is open. At the last verified head `65d246d150ace568fceb645319a37364f65277bd`, all applicable required checks including Flux-Sim passed; later commits require a fresh run.
 
 The capability boundaries remain strict:
 - Skill matching returns candidates with source evidence; `skill_read` remains a separate explicit step and no candidate is auto-executed.
