@@ -66,7 +66,7 @@ class HomeActivity : Activity() {
     private val terminalSessions = ConcurrentHashMap<String, Shell.Session>()
     private val llmExecutor = Executors.newSingleThreadExecutor()
     private val llmJobs = ConcurrentHashMap<String, AtomicBoolean>()
-    private val llm by lazy { NinoLlm(applicationContext) }
+    private val llm: NinoLlm get() = NinoApp.instance.llm
     private val renderTask = Runnable { renderQueued = false; renderDiag() }
     private val collapseTask = Runnable { collapsed = true; scheduleRender() }
     private lateinit var loader: WebViewAssetLoader
