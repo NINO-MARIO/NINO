@@ -89,7 +89,7 @@
 | `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm / Local) + ลองโมเดลสำรอง | 1122 | GEMINI_HOST, GEMINI_VERSIONS, SAFETY_SETTINGS, _lastFinishReason, GEMINI_FALLBACK, CHAIN_CONTINUE_MAX, INTERRUPT_CONTINUE_MAX, finishNeedsContinue, OK_MODELS, BENCHED, _activeModel, MODEL_ERR … (+58) |
 | `js/llm-roster-ui.js` | หน้าตั้งค่าโมเดลที่เปิดพร้อมกัน ใต้การ์ดเส้นทาง LLM: เพิ่ม เปิด/ปิด บทบาท ลำดับ ทดสอบ ลบ (ทดสอบด้วย tools/test/llm-roster-ui-test.js) | 152 | — |
 | `js/llm-roster.js` | ทะเบียนโมเดลหลายตัวที่เปิดพร้อมกัน: แต่ละตัวมีบทบาท (chat/summary/memory/worker) ลองตามลำดับเมื่อพลาด ไม่มีตัวเปิดไว้ = ทางเดิมของแอป (ทดสอบด้วย tools/test/llm-roster.test.js) | 497 | — |
-| `js/local-llm.js` | โมเดลภาษาในเครื่องเป็นทางสำรองเมื่อไม่มี API (แชตโค้ดและโรลเพลย์เท่านั้น): ยินยอมก่อนดาวน์โหลด, wllama 3.8.1 ปักเวอร์ชัน, ยกเลิกการโหลดที่ค้างจริง (abort), ลบไฟล์ของโมเดลตอนกดลบ, ลบไฟล์กำพร้าก่อนโหลดรอบใหม่ (ทดสอบด้วย tools/test/local-llm-download.test.js) | 735 | — |
+| `js/local-llm.js` | โมเดลภาษาในเครื่อง: native bridge ส่ง preview แบบ provisional ได้เมื่อ opt-in; ซ่อน think block, ตรวจคำตอบก่อน replace/complete; Promise และ onChunk เดิมคงเดิม; WASM ยังไม่ stream | 807 | — |
 | `js/loop-guard.js` | ตัวกันลูป: เตือนเบาๆ แล้วหยุดเมื่อวนจริง (6 ครั้ง) ไม่นับการอ่านไฟล์ต่างกันว่าวน | 7 | reset |
 | `js/memory-guard.js` | กันเครื่องค้าง: ตัวคำนวณงบ RAM ตามตรรกะ browserMemoryReason ของ zip ADTRA (เส้นทาง native) และสวิตช์เก็บที่ localStorage (nino.memoryGuard) เปิดเป็นค่าเริ่มต้น | 31 | — |
 | `js/memory.js` | ความจำ: เหตุการณ์/เวกเตอร์/ค้นความหมาย/สรุป ใน IndexedDB | 426 | MEMORY_STOPWORDS, EMB_DIM, EMB_STOP, _tabId, _bc, _bcReady, _broadcast, _onBroadcastMessage, fnv1a, extractTags, embedText, cosineSim … (+11) |
@@ -170,4 +170,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 134 ไฟล์ · 32017 บรรทัด
+รวม 134 ไฟล์ · 32089 บรรทัด
