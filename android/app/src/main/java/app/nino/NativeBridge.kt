@@ -531,9 +531,17 @@ class NativeBridge(
         llmOperation: Boolean = false,
         block: (AtomicBoolean) -> JSONObject
     ) {
+        if (disposed.get()) throw RejectedExecutionException("bridge disposed")
         val flag = AtomicBoolean(false)
         cancels[id] = flag
         if (llmOperation) llmCancels[id] = flag
+        // Close the race where dispose() starts between the initial check and registration.
+        if (disposed.get()) {
+            flag.set(true)
+            cancels.remove(id, flag)
+            if (llmOperation) llmCancels.remove(id, flag)
+            throw RejectedExecutionException("bridge disposed")
+        }
         try {
             async(send, tag) {
                 try {
@@ -557,6 +565,7 @@ class NativeBridge(
 
     private fun async(send: (JSONObject) -> Unit, tag: String, block: () -> JSONObject) {
         pool.execute {
+            if (disposed.get()) return@execute
             try {
                 val r = block()
                 r.put("done", true)
