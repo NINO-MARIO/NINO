@@ -16,6 +16,9 @@ check('empty or missing check-runs fail closed', () => {
   assert.strictEqual(judge([]).ok, false);
   assert.strictEqual(judge(null).ok, false);
 });
+check('unnamed check-run is malformed and fails closed', () => {
+  assert.strictEqual(judge([...allRequired(), {status:'completed',conclusion:'success'}]).ok, false);
+});
 check('a missing required check fails', () => {
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
 });
