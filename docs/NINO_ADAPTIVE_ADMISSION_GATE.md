@@ -1,6 +1,6 @@
 # NINO Adaptive Admission Gate
 
-Status: Phase 1 policy primitives implemented; promotion orchestration is not yet implemented.
+Status: Phase 2 scheduler and evidence-capture primitives implemented; trusted workflow wiring and full policy evaluation remain pending.
 
 ## Purpose
 
@@ -45,7 +45,7 @@ The classifier is intentionally conservative: unknown path classes are Deep, not
 
 ## Phase 1 implementation boundary
 
-`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its focused unit test is included in the read-only trusted workflow `.github/workflows/terminal-agent-candidate-admission.yml`, which lives on main and is copied into the candidate as a merge parent. The workflow has contents: read only and does not publish or promote. No run has yet been observed for the exact integrated candidate head, so test execution remains unverified.
+`tools/admission-policy.js` provides pure, deterministic risk classification and stale-evidence rejection. `tools/admission-scheduler.js` adds a trusted-runner-oriented parallel executor for four existing gate groups (trusted Water Treatment, syntax/unit, repository static/core, and Android unit tests), computes a SHA-256 digest of the exact base-to-head binary diff, and writes a machine-readable evidence record. Its scheduler decision is limited to those four operational gates; it is not a complete policy ACCEPT and cannot promote refs. Focused scheduler tests are included in the read-only candidate workflow. The workflow remains contents: read only and does not publish or promote.
 
 It does **not** yet:
 - fetch GitHub compare data or check-runs;
@@ -70,8 +70,9 @@ Those operations must be implemented as separate, auditable phases using existin
 
 ## Next phases
 
-1. **Candidate evidence collector:** obtain changed paths and exact SHAs from GitHub, calculate the diff digest, and validate provenance without mutating refs.
-2. **Gate scheduler:** map existing checks to risk tiers and run independent checks in parallel, preserving individual outputs and skipped states.
+1. **Trusted workflow integration:** move the scheduler into the trusted workflow execution path after it is promoted and verified; preserve the current independent CI jobs until then.
+2. **GitHub evidence verification:** obtain changed paths and exact SHAs from GitHub, validate the diff digest and completed workflow jobs, and reject skipped/stale/mismatched evidence.
+3. **Risk-tier mapping:** map existing checks to policy tiers and ensure deep-risk changes cannot omit required checks.
 3. **Dependency impact:** derive affected consumers from repository-owned manifests and verified imports; unknown edges raise risk.
 4. **Evidence ledger/cache:** persist content-addressed evidence with policy version, exact inputs, tool versions, result, and source. Reuse only exact deterministic matches.
 5. **Promotion adapter:** implement non-force expected-SHA fast-forward update, then verify resulting main SHA and trigger push workflows. No PR API is involved.
