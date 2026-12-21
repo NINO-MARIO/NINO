@@ -77,3 +77,7 @@
 | `node mim/tests/primary-fallback-test.js` | ตรวจ fallback จาก Multi-Brain ไปยังตารางภาษาไทยในเครื่อง: local-only, อ้างแหล่งข้อมูล, abstain เมื่อไม่รู้ และไม่ให้สิทธิ์เรียกเครื่องมือ |
 
 ทะเบียนฉบับเต็มอยู่ที่ `house/NINO_SYSTEM_REGISTRY.json` โดยอ้าง main snapshot SHA `4a1007f9b5a610e099318694daa0c63b9b4894e2` และ PR #205 ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba` ชุดทดสอบเดียวกันตรวจว่า Brain Router, Model Room, Multi-Brain Pipeline และ Tool Brain ถูกโหลดจาก `chat.html` ตามลำดับที่ทดสอบไว้ และ Tool Brain ยังคงเป็น proposal-only ไม่มี execution authority.
+
+## Retro-sci-fi kawaii UI
+
+- `node tools/test/retro-ui.test.js`: existing Thai/pixel font choices retained, six status-chip variants, non-color marker, reduced-motion fallback, and microtype/readability contract.
