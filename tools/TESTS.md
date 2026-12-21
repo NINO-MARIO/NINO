@@ -80,4 +80,4 @@
 
 ## Retro-sci-fi kawaii UI
 
-- `node tools/test/retro-ui.test.js`: existing Thai/pixel font choices retained, six status-chip variants, non-color marker, reduced-motion fallback, and microtype/readability contract.
+- Android PR static-check job runs an inline Node contract test for the existing Thai/pixel font choices, six status-chip meanings, non-color marker, reduced-motion fallback, and readable status typography.
