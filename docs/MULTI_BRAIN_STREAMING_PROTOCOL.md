@@ -313,29 +313,29 @@ The browser regression suite covers request identity and sequence order, private
 ## 12. Main focus-chat presentation integration (separate from MiM)
 
 The main NINO focus-chat path now has a dedicated presentation consumer in
-\`js/answer-stream.js\`. It is loaded by \`chat.html\` before \`js/focus-chat.js\`
-and is intentionally not imported by \`mim/mim.js\` or \`mim/engine/50-chat.js\`.
+`js/answer-stream.js`. It is loaded by `chat.html` before `js/focus-chat.js`
+and is intentionally not imported by `mim/mim.js` or `mim/engine/50-chat.js`.
 
-- \`geminiGenerate\` forwards the optional \`onStreamEvent\` callback only to the
+- `geminiGenerate` forwards the optional `onStreamEvent` callback only to the
   explicitly permitted local-model fallback. Remote providers keep their existing
   provider-specific streaming path; WASM remains one-shot and is not simulated.
-- The consumer validates the first \`answer.start\`, request ID, contiguous sequence,
+- The consumer validates the first `answer.start`, request ID, contiguous sequence,
   event type, per-chunk and total size limits, and the validated-final replacement
   boundary. Delayed events from another request and duplicate/old sequence numbers
   are ignored; sequence gaps fail closed and clear the preview.
 - Thai grapheme carry buffering prevents a chunk boundary from exposing a detached
-  combining mark. The final \`answer.replace\` replaces the provisional preview with
-  the canonical text that passed the native \`checkCode()\` gate.
+  combining mark. The final `answer.replace` replaces the provisional preview with
+  the canonical text that passed the native `checkCode()` gate.
 - The temporary chat message is tied to its originating object, so delayed events
   cannot write into a newer message after cancellation or supersession. The UI
-  labels provisional content as a temporary example and labels the post-\`checkCode\`
+  labels provisional content as a temporary example and labels the post-`checkCode`
   replacement as preliminary validation; the ordinary final chat result still
   passes through the caller's remaining post-processing before it is returned.
 - Error, cancellation, malformed event streams, and stale messages cannot be
-  committed as a final answer. The legacy Promise and one-shot \`onChunk\` behavior
+  committed as a final answer. The legacy Promise and one-shot `onChunk` behavior
   remain compatible. MiM's ChatNode, knowledge store, and personal memory are
   unchanged and remain isolated from this presentation path.
 
 Automated tests cover the consumer and a deterministic focus-chat integration
 harness. The real native producer remains covered by the separate browser test
-\`tools/test/llm-native.test.js\`; neither test substitutes for ARM64 device testing.
+`tools/test/llm-native.test.js`; neither test substitutes for ARM64 device testing.
