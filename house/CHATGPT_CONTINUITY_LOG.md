@@ -130,3 +130,29 @@ The owner explicitly corrected a dangerous interpretation: NINO must keep evolvi
 
 ### Resume point
 The continuity protocol is now being wired into the editable capability guide and HANDOFF, and regression assertions are being added to the dependency-impact test already run by CI. Re-fetch the PR head after these commits, inspect the diff, run the final exact-head workflows, and update this entry only with a later append-only correction if the resulting evidence changes.
+
+
+## 2026-12-21 — Entry 005: Merge dependency-impact analysis and verify current delivery state
+
+### Observed
+- Re-fetched live GitHub state before continuing. PR #189 is closed without merge and marked superseded; its Multi-Brain/feedback/cancellation work was integrated through later descendants, including PR #205. PR #205's immutable merge ancestor remains `f562900cbbc67c802f9220d23c72e933d97a62ba`.
+- Reviewed PR #272 (`feat: add source-evidenced dependency impact analysis`) at exact head `6ce3ea532a4ca46dd66920b7951f7a9abf60926e`, based on `931a94f9a4b178de8843f5b1dcdd4f2631281ae4`. Source review covered the trusted analyzer invocation, exact base/head diff, static dependency edges, reverse consumer traversal, unknown-path reporting, and explicit partial-confidence limitations.
+- PR #272 exact-head GitHub Actions all passed before merge: House/Terminal Agent browser integration run `50766040712`; Android workflow run `50766040673` (Static checks and tests, WASM build/probe, and Android local unit tests passed; OTA/APK publishing jobs were skipped under PR policy); Flux-Sim run `50766040672` (API 34 emulator job success).
+- Merged PR #272 using a normal merge commit with expected head SHA. GitHub confirmed merge commit `0266e758e0e4ec7aad2c5b48a92ddf0a7c3fd2e3`; PR is closed/merged and `main` points to that exact SHA.
+- Compared `main` with immutable ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba`; GitHub reports `main` is ahead and has that exact commit as merge base. No rewrite or change to PR #205 ancestry occurred.
+- Post-merge checks for merge commit `0266e758e0e4ec7aad2c5b48a92ddf0a7c3fd2e3`: Android workflow run `50767485334` completed success, including Static checks/tests, NDS WASM build/probe, and OTA web bundle; Android local unit tests and production APK jobs were skipped for this push event. House/Terminal Agent run `50767485408` completed success. Flux-Sim run `50767485391` built and signature-checked sim/debug/release-check APKs and passed APK compatibility and Native Vault policy tests; at the last observation its API 34 x86_64 emulator step was still in progress. Do not call Flux-Sim post-merge complete until its run concludes.
+- Audited PR #265 Android lifecycle candidate. Its exact head `028af9da35db7521b8a0cf056424b33aa17598fc` had successful historical Android, Flux-Sim, and House workflows, but its base is stale (`5589016b67736941d8f6d701c627733812bb960b`), compare with current main is diverged (9 ahead / 168 behind from common base), and GitHub reports `mergeable=false`. Inspected overlapping Android source files; do not merge this branch as-is. Added a PR comment recording the evidence and the forward-only reconciliation requirement.
+- PR #266 is stacked on PR #265 and its prior Terminal Agent browser integration failed at Static Gate; it must remain blocked until its base is reconciled and the failure is fixed.
+- Multi-Brain status remains deliberately bounded: Router → Model Room → Multi-Brain pipeline and Tool Brain exist; PR #274 added the first runtime fallback from the legacy Thinker to the deterministic local Thai Primary specialist. Keyboard Suggestion is registered as a local adapter, while Fly/Spiking is still used by the legacy Thinker for alternative ranking. This is not evidence that all specialist brains are already orchestrated for normal chat or that true final-answer streaming is enabled.
+
+### Decisions and boundaries
+- Continue from current `main`; do not reopen PR #189 or reuse its stale branch. Do not rewrite history, force-push, rebase shared branches, or alter PR #205 / its immutable ancestor.
+- Keep MiM personal memory isolated. No private memory, user conversation data, credentials, or tokens were added to GitHub.
+- Treat PR-head CI, post-merge CI, emulator validation, and physical ARM64 validation as separate evidence. No physical-device test or performance benchmark was performed in this session.
+- Do not add new production orchestration layers while the post-merge Flux-Sim emulator run remains unresolved.
+
+### Resume point
+1. Re-fetch run `50767485391` and verify its final conclusion and emulator artifact.
+2. Re-fetch current main and PR #265/#266. Reconcile the Android lifecycle candidate forward-only against current main; resolve source conflicts and rerun exact-head CI before any merge.
+3. Continue Multi-Brain specialist audit from the real adapter contracts. Add a Fly/Spiking adapter only with bounded inputs, local-only policy, no memory writes, explicit evidence, and contract tests; keep arithmetic on the existing deterministic Skills path.
+4. Append a later dated entry after the emulator result and any further verified changes. Keep this log append-only.
