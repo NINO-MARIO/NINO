@@ -454,5 +454,9 @@
   "house/perspective-log.js": "บันทึกหลักฐานแยกราย agent และงบเรียกแบบ in-process; เป็น advisory ไม่ใช่ security boundary",
   "house/perspective-log.test.js": "เทสต์การแยก log, RFC3339, ขนาด/จำนวนรายการ, permit และ call-budget failure caps",
   "docs/TERMINAL_AGENT_WORKSPACE.md": "คู่มือ workspace ของ Terminal Agent: shallow depth 100, รักษาประวัติ remote, candidate worktree และ trusted admission boundary",
-  "docs/WORKER_COORDINATION_V1.md": "สัญญาออกแบบ Worker Coordination v1 แบบ read-only/advisory; ไม่ dispatch, claim task, lease หรือเปลี่ยนสถานะ"
+  "docs/WORKER_COORDINATION_V1.md": "สัญญาออกแบบ Worker Coordination v1 แบบ read-only/advisory; ไม่ dispatch, claim task, lease หรือเปลี่ยนสถานะ",
+  "docs/FILE_GUARDRAILS.md": "นโยบายการจำแนกไฟล์ protected/immutable/critical/generated/unknown และข้อกำหนดการรวม PR แบบมีหลักฐาน",
+  "tools/file-guardrails.js": "ตัวจำแนกและตรวจนโยบายไฟล์แบบอ่านอย่างเดียว; ไม่ให้สิทธิ์ ไม่อนุมัติ และไม่แก้ไฟล์",
+  "tools/file-guardrails-check.js": "CLI ตรวจ audit ของ File Guardrails และจำแนก diff แบบ fail-closed โดยไม่ใช้เครือข่ายใน self-test",
+  "tools/file-guardrails.json": "นโยบายรายการ path สำหรับ protected, immutable, critical, generated และ owner-confirmation"
 }
