@@ -162,6 +162,7 @@
     cloud.removeAttribute('data-magnet-target');
     cloud.removeAttribute('data-magnet-grid');
     cloud.removeAttribute('data-grid-index');
+    if (cloud.parentElement) cloud.parentElement.removeAttribute('data-mim-cloud-detached');
     ['position', 'left', 'top', 'z-index', 'transform'].forEach(function (property) {
       cloud.style.removeProperty(property);
     });
@@ -191,6 +192,7 @@
     state.cloud.targetIndex = targetIndex;
     cloud.setAttribute('data-magnet-grid', 'true');
     cloud.setAttribute('data-grid-index', String(targetIndex));
+    if (cloud.parentElement) cloud.parentElement.setAttribute('data-mim-cloud-detached', 'true');
     cloud.setAttribute('data-magnet-target', target.name);
     cloud.setAttribute('data-magnet-motion', 'true');
     cloud.setAttribute('data-magnetic', 'true');
