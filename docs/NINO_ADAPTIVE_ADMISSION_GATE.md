@@ -1,6 +1,6 @@
 # NINO Adaptive Admission Gate
 
-Status: Phase 1 policy primitives implemented; promotion orchestration is not yet implemented.
+Status: Phase 1 policy primitives are implemented. A trusted post-metadata parallel-gate scheduler and workflow integration are proposed in this candidate branch; they are not active on main until independently reviewed, approved, and promoted. No promotion adapter is implemented.
 
 ## Purpose
 
@@ -45,18 +45,24 @@ The classifier is intentionally conservative: unknown path classes are Deep, not
 
 ## Phase 1 implementation boundary
 
-`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its focused unit test is included in the read-only trusted workflow `.github/workflows/terminal-agent-candidate-admission.yml`, which lives on main and is copied into the candidate as a merge parent. The workflow has contents: read only and does not publish or promote. No run has yet been observed for the exact integrated candidate head, so test execution remains unverified.
+`tools/admission-policy.js` provides pure, deterministic risk classification and stale-evidence rejection. The candidate implementation adds `tools/admission-scheduler.js`, which is designed to run from the trusted `main` checkout after the existing focused tests, trusted Water Treatment, and generated-metadata phase have completed.
+
+The scheduler runs only the two independent post-metadata groups in parallel:
+- strict repository checks, non-browser CI, and Android core tests;
+- Android Gradle unit tests.
+
+This ordering is deliberate: Water Treatment and focused tests remain mandatory preflight gates, and trusted metadata regeneration remains between preflight and parallel final gates. The scheduler verifies exact candidate/base/main SHAs, checks that candidate worktree changes are limited to the trusted generated-metadata allowlist, snapshots the generated-workspace content around the parallel gates, rejects missing/skipped/duplicate/failing evidence, and writes a bounded exact-SHA evidence record outside both worktrees. It never promotes refs.
+
+The existing trusted workflow on `main` is still the active production workflow until this candidate's workflow integration is independently reviewed, explicitly approved, and promoted. The current candidate branch's successful admission run validates its code and tests using the existing trusted workflow; it does **not** prove that the new scheduler is already active as the trusted orchestrator.
 
 It does **not** yet:
-- fetch GitHub compare data or check-runs;
-- calculate or verify a diff digest;
+- fetch and independently verify GitHub compare/check-run evidence beyond the workflow's exact-SHA checkout and gate results;
 - build a dependency-impact graph;
-- execute checks in parallel;
-- store or reuse evidence cache entries;
-- obtain external reviewer/AI consensus;
+- store or reuse content-addressed evidence cache entries;
+- obtain a confirmed independent Claude session review or owner decision;
 - update the `main` ref or perform promotion.
 
-Those operations must be implemented as separate, auditable phases using existing repository tools where possible. Do not describe Phase 1 as a complete automated admission or promotion system.\n\nThe current Android workflow only runs on pushes to `main`/`master`, so a push to this candidate branch produced no GitHub Actions run. The unit test has not yet been executed against this integrated candidate, and the full repository static/CI suite has not run against it. Candidate-branch CI must be added through a trusted workflow before this policy can be used as a fully automated admission gate.
+Do not describe this candidate implementation as a complete automated admission or promotion system until the trusted workflow is active on main and a fresh candidate run proves every phase on the same exact SHA.
 
 ## Safety invariants
 
@@ -70,11 +76,11 @@ Those operations must be implemented as separate, auditable phases using existin
 
 ## Next phases
 
-1. **Candidate evidence collector:** obtain changed paths and exact SHAs from GitHub, calculate the diff digest, and validate provenance without mutating refs.
-2. **Gate scheduler:** map existing checks to risk tiers and run independent checks in parallel, preserving individual outputs and skipped states.
+1. **Trusted workflow activation:** review the candidate workflow integration, obtain explicit owner approval, promote it without rewriting history, then run a fresh candidate against the new main SHA. Do not treat candidate-branch tests as proof that the modified workflow is already active.
+2. **GitHub evidence collector:** independently verify changed paths, workflow/check-run conclusions, exact SHAs, and diff digest against GitHub's API.
 3. **Dependency impact:** derive affected consumers from repository-owned manifests and verified imports; unknown edges raise risk.
 4. **Evidence ledger/cache:** persist content-addressed evidence with policy version, exact inputs, tool versions, result, and source. Reuse only exact deterministic matches.
 5. **Promotion adapter:** implement non-force expected-SHA fast-forward update, then verify resulting main SHA and trigger push workflows. No PR API is involved.
-6. **Independent evaluation:** test false-pass, stale evidence, concurrent main updates, missing checks, path-classification bypass, and candidate-authored test manipulation.
+6. **Independent evaluation:** obtain a real independent review and test false-pass, stale evidence, concurrent main updates, missing checks, path-classification bypass, and candidate-authored test manipulation.
 
 A phase is not complete until its implementation, tests, exact-SHA execution evidence, and known limitations are recorded.
