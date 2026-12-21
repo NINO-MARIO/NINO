@@ -56,11 +56,11 @@ jobs:
             assert.ok(css.includes('[data-status="'+status+'"]'), 'missing status style: '+status);
             assert.ok(doc.includes('`'+status+'`'), 'missing status definition: '+status);
           }
-          assert.match(css, /\\.nino-status-chip::before/, 'status needs a non-color marker');
+          assert.match(css, /\.nino-status-chip::before/, 'status needs a non-color marker');
           assert.match(css, /prefers-reduced-motion:reduce/, 'motion needs reduced-motion fallback');
           assert.match(css, /--nino-micro-font/, 'microtype needs Thai-capable fallback stack');
-          assert.match(css, /#nf-sheet \\[data-f\\]\\.on/, 'selected font needs visible state');
-          assert.match(css, /\\.nino-status-chip\\{[\\s\\S]*?font:600 12px\\/1\\.25/, 'status labels need readable 12px text');
+          assert.match(css, /#nf-sheet \[data-f\]\.on/, 'selected font needs visible state');
+          assert.match(css, /\.nino-status-chip\{[\s\S]*?font:600 12px\/1\.25/, 'status labels need readable 12px text');
           assert.match(doc, /CSS only styles a state explicitly supplied by a feature/i);
           assert.match(doc, /Microtype is for secondary labels only/i);
           console.log('retro-sci-fi kawaii UI typography/status-chip contract: PASS');
