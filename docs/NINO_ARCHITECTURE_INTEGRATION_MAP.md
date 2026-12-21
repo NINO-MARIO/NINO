@@ -7,7 +7,7 @@
 
 1. **PR #205 คือบรรพบุรุษถาวรของสายงานปัจจุบัน** — merge commit ที่ต้องรักษาไว้คือ `f562900cbbc67c802f9220d23c72e933d97a62ba` ห้ามแก้ย้อนหลัง ลบ เขียนประวัติใหม่ force-push ทับ หรือทำให้ ancestry เปลี่ยน
 2. **`main` คือสาขาระบบหลักที่พัฒนาต่อไป** — การปรับปรุงใหม่ต้องต่อยอดจากประวัติที่มี PR #205 เป็นบรรพบุรุษ ไม่ใช่ย้อนกลับไปแก้ PR #205
-3. **ไม่ใช้ Pull Request เป็นช่องทางพัฒนาหรือรวมงานหลักอีกต่อไป** — เตรียมงานใน workspace แยกได้ แต่ก่อนเขียนเข้า main ต้องตรวจ diff, provenance, tests และผลกระทบจาก revision ที่แน่นอน การมี branch, commit, workflow หรือคำกล่าวว่าเสร็จ ไม่ได้พิสูจน์ว่าความสามารถทำงานจริง
+3. **เลือกช่องทางรวมงานตาม workflow ที่ตรวจสอบได้** — ใช้ Pull Request หรือการรวมแบบ fast-forward ตามสิทธิ์และกติกาปัจจุบันได้ แต่ทุกวิธีต้องตรวจ diff, provenance, tests และผลกระทบจาก revision ที่แน่นอน การมี branch, commit, workflow หรือคำกล่าวว่าเสร็จ ไม่ได้พิสูจน์ว่าความสามารถทำงานจริง
 4. **ใช้ standing owner authorization ภายใต้ด่านตรวจ** — เจ้าของอนุมัติแนวทางให้รวมงานที่ผ่านเกณฑ์เข้าสู่ `main` ได้ต่อเนื่อง ไม่ต้องขออนุมัติซ้ำราย commit แต่ห้ามข้ามหลักฐาน ห้าม self-certify และห้ามรวมงานที่ไม่ผ่านเกณฑ์
 5. **ประวัติ GitHub ระยะไกลต้องคงครบ** — shallow clone depth 100 เป็นเพียงค่าเริ่มต้นของ workspace สำหรับงานประจำ ไม่ใช่การลบประวัติหรือจำกัดประวัติบน GitHub การดึง commit เก่าทำได้เมื่อจำเป็น
 6. **รักษาความสามารถที่พิสูจน์แล้ว** — ทุกการเปลี่ยนแปลงต้องระบุผลต่อความสามารถเดิม แยก `direct`, `partial`, `gap` และไม่ยอมรับการถดถอยโดยไม่มีเหตุผลและการอนุมัติ
@@ -62,11 +62,11 @@ flowchart TD
 4. **Security & permissions** — ตรวจ trust boundary, secret handling, authorization, path scope, injection และ fail-closed behavior
 5. **Regression & compatibility** — ตรวจความสามารถเดิมที่เกี่ยวข้อง รวมถึงฐาน PR #205 และ consumer ที่พึ่งพา interface เดิม
 6. **Reproducible evidence** — รันทดสอบจาก revision ที่ตรงกับ PR head ล่าสุด ตรวจว่า CI ไม่ stale และแยก skipped tests ออกจาก passed tests
-7. **Independent review & standing owner authorization** — ผู้ตรวจต้องไม่พึ่งคำอ้างของผู้สร้างหรือ test ที่ผู้สร้างเพิ่มเพียงอย่างเดียว เจ้าของได้ให้อำนาจต่อเนื่องให้รวมงานที่ผ่านทุก gate แล้ว โดยไม่ต้องถามซ้ำราย commit
+7. **Evidence & owner authorization** — ใช้ exact-head CI, regression tests, trusted admission และการตรวจ scope เป็นด่านหลัก Independent review อาจเป็นข้อมูลประกอบ แต่ไม่ใช่ merge gate บังคับ และไม่ต้องรอการตรวจข้าม Issue/PR เจ้าของให้อำนาจต่อเนื่องเฉพาะงานที่ผ่านทุก gate แล้ว
 
 ### ผลการคัดกรอง
 
-- **ACCEPT** — มีหลักฐานครบตามความเสี่ยง ผ่านการตรวจอิสระและอยู่ในขอบเขต standing owner authorization แล้ว จึง commit เข้า `main` โดยตรงได้
+- **ACCEPT** — มีหลักฐานครบตามความเสี่ยง อยู่ในขอบเขต standing owner authorization และผ่านทุกด่านที่บังคับ จึงนำเข้า `main` ด้วยช่องทางที่กำหนดได้
 - **QUARANTINE** — หลักฐานไม่ครบ ขอบเขตไม่ชัด หรือมีความเสี่ยงที่ยังตอบไม่ได้ ให้คงอยู่นอก `main` และห้ามนำไปใช้งานจริง
 - **REJECT** — ซ้ำซ้อน ไม่จำเป็น ขัดกฎ มีช่องโหว่ หรือพิสูจน์ว่าไม่ผ่านเกณฑ์ ให้ปฏิเสธและบันทึกเหตุผล
 
@@ -97,7 +97,7 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 ## 8. วิธีใช้เอกสารนี้
 
 - เจ้าของโครงการ: ใช้แผนผังนี้ติดตามว่างานอยู่ชั้นใด ผ่านหลักฐานอะไรแล้ว และอะไรยังรอการตัดสินใจ
-- AI / contributor: อ่านเอกสารนี้ก่อนแก้ไข สำรวจ source และเอกสารปัจจุบันก่อนเสมอ ทำงานใน workspace แยก แล้วส่ง candidate diff/commit ให้ตรวจ ไม่สร้าง PR เป็นช่องทางหลัก
+- AI / contributor: อ่านเอกสารนี้ก่อนแก้ไข สำรวจ source และเอกสารปัจจุบันก่อนเสมอ ทำงานใน workspace แยก แล้วส่ง candidate diff/commit ให้ตรวจ ใช้ PR ได้เมื่อเหมาะสม แต่ไม่สร้าง review dependency ข้าม Issue/PR เป็นด่านบังคับ
 - ผู้ตรวจ: ตรวจ SHA ล่าสุดและ diff จริง ไม่ใช้คำอธิบายหรือ CI status แทนการตรวจพฤติกรรม
 - ผู้ดูแลเอกสาร: อัปเดต snapshot เมื่อมีการเปลี่ยนแปลงสำคัญ แต่ห้ามแก้ `NOW.md` ด้วยมือ เพราะไฟล์นั้นสร้างอัตโนมัติ
 
@@ -113,7 +113,7 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 
 ---
 
-**หลักจำ:** รักษารากฐาน PR #205, พัฒนาต่อบน `main`, ไม่ใช้ PR เป็นทางผ่านหลัก, ตรวจหลักฐานอย่างอิสระ แล้ว commit เข้า `main` โดยตรงแบบ fast-forward เมื่อผ่านทุก gate
+**หลักจำ:** รักษารากฐาน PR #205, พัฒนาต่อจาก `main`, รวมงานด้วยช่องทางที่ตรวจสอบได้, ใช้ CI และ regression evidence เป็นด่านหลัก และไม่บังคับ independent review ข้าม Issue/PR
 
 ## 10. Terminal Agent Admission Pipeline (candidate implementation)
 
@@ -136,7 +136,8 @@ The intended shared control path is:
 - The candidate CI workflow has read-only permissions and no release/promotion credentials. A separate trusted workflow_run job receives write permission only after a successful exact-head run; it commits only a fixed allowlist of generated metadata, checks the tested candidate SHA, and uses non-force push.
 - The candidate-check command refuses to run unless the exact candidate base already contains a clean, trusted Water Treatment implementation. This one-time bootstrap prevents a candidate from certifying its own introducing filter.
 - The Android WebView agent uses the app's native shell bridge and the in-app GitHub directive allowlist is read-only. The host Git/Node workspace helper is not presented as an Android command; no end-to-end Android runtime integration is claimed.
-- The adaptive policy primitives and sequential trusted CI gates are implemented. A general-purpose evidence cache and parallel scheduler are not yet implemented; promotion to main remains a separate expected-SHA, non-force fast-forward operation.
+- The adaptive policy primitives and trusted workflow controller are implemented, but implementation is not equivalent to end-to-end verification. The first post-merge smoke run on 2026-12-21 failed at checkout because workflow expressions and shell variables contained unintended escape characters; a corrective change is being validated. Do not claim the controller operational until a fresh post-fix smoke run passes all trusted jobs.
+- Static admission and credential-isolated regression are separate jobs and can run in parallel after metadata regeneration. A durable evidence ledger/cache, dependency-impact graph, complete PR #205 capability regression, and promotion adapter remain incomplete.
 
 See `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`, `docs/SCRIPT_WATER_TREATMENT.md`, and `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` for the detailed contracts and limits.
 
