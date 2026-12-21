@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 48738,
-   "sha": "828d9e1eaba9aab3"
+   "bytes": 48914,
+   "sha": "858017dd909a0b30"
   },
   {
    "path": "code-brain.js",
@@ -91,8 +91,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
-   "bytes": 26849,
-   "sha": "4f54055dfdacae16"
+   "bytes": 28877,
+   "sha": "457606e4a5b643ed"
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
@@ -236,8 +236,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46136,
-   "sha": "e522f2f4c3cca4c4"
+   "bytes": 46411,
+   "sha": "776dde6b92c716e9"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
@@ -363,6 +363,11 @@
    "path": "js/amongai.js",
    "bytes": 35704,
    "sha": "9fada2c8bb01c0f9"
+  },
+  {
+   "path": "js/answer-stream.js",
+   "bytes": 3751,
+   "sha": "33d12ccb445cb3ae"
   },
   {
    "path": "js/api-guard.js",
@@ -506,8 +511,8 @@
   },
   {
    "path": "js/focus-chat.js",
-   "bytes": 7512,
-   "sha": "73802f9a226fad40"
+   "bytes": 8295,
+   "sha": "782648b58f2e9049"
   },
   {
    "path": "js/fonts.js",
@@ -596,8 +601,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 58497,
-   "sha": "40ea170c2ddfb29b"
+   "bytes": 58534,
+   "sha": "a536c7b5b09b6a5b"
   },
   {
    "path": "js/llm-roster-ui.js",
@@ -786,8 +791,8 @@
   },
   {
    "path": "js/ui-render.js",
-   "bytes": 33844,
-   "sha": "9009d1d0051d93cd"
+   "bytes": 33994,
+   "sha": "83c6ac4764b298a7"
   },
   {
    "path": "js/ui-tools.js",
