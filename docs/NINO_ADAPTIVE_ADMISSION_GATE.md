@@ -50,7 +50,7 @@ Candidate module/build code can execute only in this separate test job; it canno
 
 `trusted-evidence` accepts only when the metadata writer, trusted static admission, and trusted regression jobs succeed. It re-checks the source run and current remote branch/main SHAs, then emits a workflow artifact containing the source run ID, source head, final candidate head, base main SHA, diff digest, gate outcomes, and acceptance result. The artifact is retained for 14 days; it is an auditable run record, **not** a durable evidence ledger or cache.
 
-The static and regression jobs are independent after metadata generation and run in parallel through the GitHub Actions job graph. No custom scheduler is needed for these two groups.
+The static and regression jobs are independent after metadata generation and run in parallel through the GitHub Actions job graph. This workflow graph is the current scheduler for these two groups; a separate Node scheduler is not active and should not be introduced unless a concrete capability gap is demonstrated.
 
 ## What remains incomplete
 
@@ -148,14 +148,14 @@ The candidate-push workflow remains a trigger/diagnostic source, not the accepta
 
 ### All-main-PR Script Water Treatment gate introduced by PR #291
 
-PR #291 adds `.github/workflows/pr-script-water-treatment.yml`, a separate trusted-base `pull_request_target` workflow for PRs targeting `main`. Its intended boundary is deliberately narrow:
+PR #291 was merged into `main` at `c5280851687e0015b12294595bd1b3b52f8233a0` and adds `.github/workflows/pr-script-water-treatment.yml`, a separate trusted-base `pull_request_target` workflow for PRs targeting `main`. Its boundary is deliberately narrow:
 
 - it checks out the exact PR base SHA as trusted code and requires that SHA to remain current `main`;
 - it fetches the event's exact PR head SHA as Git data, verifies the fetched ref and ancestry, and does not check out or execute PR-authored code;
 - it runs the trusted-base `tools/script-filter.js` against the PR worktree;
 - it has read-only `contents` and `pull-requests` permissions and does not write metadata or promote the PR.
 
-Because GitHub loads `pull_request_target` workflow definitions from the base branch, this newly added workflow cannot execute for PR #291 before it is merged. It is intended to protect subsequent main-targeted PRs. It is a script-admission gate, not the entire candidate-promotion controller, and does not by itself replace server-side branch protection or the exact-head merge guard. The exact-head merge guard requires this check on subsequent main-targeted PRs; PR #291 alone has a bootstrap exception because its own base does not yet contain the workflow.
+Because GitHub loads `pull_request_target` workflow definitions from the base branch, this workflow could not execute for PR #291 before it merged. It is now available on `main` for subsequent main-targeted PRs. It is a script-admission gate, not the entire candidate-promotion controller, and does not by itself replace server-side branch protection or the exact-head merge guard. The exact-head merge guard requires this check on subsequent main-targeted PRs; PR #291 was the bootstrap exception because its base did not yet contain the workflow.
 
 ### Candidate execution boundary
 
