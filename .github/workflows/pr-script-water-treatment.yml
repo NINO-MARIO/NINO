@@ -1,0 +1,69 @@
+name: Trusted PR Script Water Treatment
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-script-water-treatment-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trusted-script-admission:
+    name: Trusted-base PR script admission
+    if: github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout the exact PR base as trusted code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: Require the event base to remain current main
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Invalid PR number"; exit 1; }
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          CURRENT_MAIN="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$CURRENT_MAIN" != "$PR_BASE_SHA" ]]; then
+            echo "::error::main moved after this PR event; rerun the trusted admission check."
+            exit 1
+          fi
+          test "$(git rev-parse HEAD)" = "$PR_BASE_SHA"
+
+      - name: Fetch PR head as data without executing it
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Invalid PR number"; exit 1; }
+          git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/${PR_NUMBER}/head"
+          git worktree add --detach "$RUNNER_TEMP/nino-pr-head" "refs/remotes/pull/${PR_NUMBER}/head"
+
+      - name: Run trusted-base Script Water Treatment against PR data
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          node tools/script-filter.js \
+            --root="$RUNNER_TEMP/nino-pr-head" \
+            --trusted-workflow-root="$GITHUB_WORKSPACE" \
+            --base="$PR_BASE_SHA"
