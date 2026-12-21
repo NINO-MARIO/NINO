@@ -1148,3 +1148,30 @@ This change does not replace or rebuild the native binary, alter the model lock,
 - Do not treat the x86_64 Flux-Sim pass as native validation; do not enable production streaming until the ARM64 sequence is verified.
 
 No change was made to `main`, the original PR #189 branch, or the native binary.
+
+
+---
+
+## 2026-12-21 — Fly / Spiking registry adapter and Thai-safe tokenization
+
+### Implemented on the isolated Fly adapter PR branch
+
+- `mim/engine/63-adapters.js` now registers `fly.ranker` with the `fly.rank` capability when the existing `NINO.Spiking` specialist is loaded.
+- The adapter is marked `local-only`. It validates a bounded text input (2,048 characters maximum) and 2–16 unique candidate strings (240 characters maximum each).
+- It delegates ranking to the existing `NINO.Spiking.rerank` implementation. It does not call `present`, `bind`, or `feedback`, so it does not train or mutate the learned Fly state. It only reads the specialist's existing local state.
+- An untrained specialist preserves the caller's candidate order. Empty token input abstains. The adapter reports no calibrated confidence; the registry now preserves explicit `null` confidence rather than coercing it to numeric zero.
+- Ranking is heuristic metadata only. It is not factual evidence, a truth score, or a correctness verdict. It is not yet wired into the normal chat pipeline.
+
+### Thai and Unicode boundary correction
+
+- `NINO.Spiking.tokensOf()` now builds bigrams from grapheme clusters rather than UTF-16 code units.
+- It uses `Intl.Segmenter('th', { granularity: 'grapheme' })` when available, with a conservative fallback that keeps common combining marks, Thai vowel/tone marks, variation selectors, emoji modifiers, and zero-width-joiner sequences attached.
+- Regression tests cover Thai combining marks, supplementary Unicode characters, and the fallback path without `Intl.Segmenter`.
+
+### Contract tests and current verification boundary
+
+- `mim/tests/fly-brain-adapter-test.js` covers local-only registry registration, learned ranking, stable untrained fallback, empty input, input bounds, duplicate rejection, unknown confidence, and zero storage writes.
+- `mim/tests/spiking-test.js` covers grapheme-safe tokenization.
+- The first CI attempt exposed a test-harness issue: VM-created arrays have a different realm prototype from host arrays. Assertions were normalized through JSON; this was a test-only correction, not a change to ranking behavior.
+- This implementation remains isolated on PR #278 and is not merged. Exact-head House, Android and Flux-Sim validation must pass before merge.
+- No physical Android performance claim, normal-chat integration claim, or final-answer streaming claim is made.
