@@ -1395,5 +1395,11 @@
       };
     },
     getCloudState: function () { const target = CLOUD_MAGNET_TARGETS[state.cloud.targetIndex]; return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false, magneticTarget: target ? target.name : null, gridColumns: CLOUD_MAGNET_COLUMNS, gridRows: CLOUD_MAGNET_ROWS, gridPointCount: CLOUD_MAGNET_TARGETS.length, gridColumn: target ? target.column : null, gridRow: target ? target.row : null }; }
+    agent: Object.freeze({
+      capabilities: function () { return inspectAgentSurface().capabilities.slice(); },
+      inspect: inspectAgentSurface,
+      evaluate: evaluateAgentAction,
+      perform: performAgentAction
+    })
   };
 })();
