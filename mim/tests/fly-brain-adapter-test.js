@@ -58,6 +58,17 @@ async function main() {
   assert.strictEqual(ranked.evidence[0].sourceId, 'mim/engine/61-spiking.js');
   assert.ok(reads > 0, 'adapter reads the existing Fly specialist state');
 
+
+  const syncRanked = R.invokeSync('fly.ranker', {
+    requestId: 'fly-sync-1',
+    task: 'fly.rank',
+    input: { text: 'กข', candidates: ['NO', 'YES'] },
+    policy: { network: 'local-only' }
+  });
+  assert.strictEqual(syncRanked.status, 'ok', 'Thinker sync bridge can call the real Fly adapter');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(syncRanked.value.candidates)), ['YES', 'NO']);
+  assert.strictEqual(syncRanked.confidence, null);
+
   storedState = { w: {}, out: [], observations: [], thoughts: [] };
   const stable = await R.invoke('fly.ranker', {
     requestId: 'fly-2',
