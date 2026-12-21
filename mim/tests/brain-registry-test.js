@@ -94,6 +94,20 @@ function request(overrides) {
     assert.ok(seen.every(e => e.requestId === 'turn-1' && e.brainId === 'test.events'));
   });
 
+  await check('explicit null confidence remains unknown rather than becoming zero', async () => {
+    R.register(descriptor({
+      id: 'test.unknown-confidence',
+      capabilities: ['test.unknown-confidence'],
+      run: () => ({ status: 'ok', value: 'rank-only', confidence: null })
+    }));
+    const result = await R.invoke(
+      'test.unknown-confidence',
+      request({ task: 'test.unknown-confidence' })
+    );
+    assert.strictEqual(result.status, 'ok');
+    assert.strictEqual(result.confidence, null);
+  });
+
   await check('unsupported task and missing brain are unavailable, not guessed', async () => {
     const unsupported = await R.invoke('test.echo', request({ task: 'test.other' }));
     const missing = await R.invoke('test.missing', request());
