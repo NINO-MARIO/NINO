@@ -92,3 +92,41 @@ The requested child-to-parent integration is complete: PR #210 is merged into PR
 3. Continue the bounded review of the House context-package / consumer-receipt contracts and Multi-Brain integration. Keep declared ChatGPT lane ownership and check for newer reservations before editing shared paths.
 4. Treat live Claude-session delivery and physical ARM64 cancellation as separate unclosed acceptance gates. Do not describe either as complete based on validators or emulator CI.
 5. After meaningful work, append a new dated entry with exact refs, evidence, unknowns, and next safe action.
+
+## 2026-12-21 — Entry 004: Make continuity memory operational and separate ancestry from evolution
+
+### Why this entry exists
+The owner explicitly corrected a dangerous interpretation: NINO must keep evolving on current `main`; it must never be turned back into a copy of PR #205. The owner also directed that project continuity be stored and used in GitHub NINO rather than relying on ChatGPT chat memory or merely reporting status.
+
+### Observed GitHub state at the start of this work
+- Repository: `NINO-MARIO/NINO`.
+- `main` SHA: `931a94f9a4b178de8843f5b1dcdd4f2631281ae4`.
+- PR #205: closed and merged. Its immutable merge commit is `f562900cbbc67c802f9220d23c72e933d97a62ba`. Do not reopen, edit, delete, retarget, or rewrite its history.
+- Latest-updated open engineering PR at the time of inspection: PR #272, “feat(architecture): add source-evidenced dependency impact analysis”; non-Draft, open, mergeable, head `a263ba9b4f56287a99825d85b122d782a3e68c45`, base `931a94f9a4b178de8843f5b1dcdd4f2631281ae4`. Compare reported 25 commits ahead, 0 behind, with merge-base equal to current main. There are many other open PRs; do not assume all are children of #272 or merge them as one batch.
+- Exact-head runs on `a263ba9b4f56287a99825d85b122d782a3e68c45` completed successfully for House (including Terminal Agent browser integration), Android local unit tests, Static checks and tests, NDS WASM build/probe, and API 34 x86_64 emulator build/run. Android APK and OTA web bundle were reported **skipped**, not passed. This is historical evidence for that SHA only; the commits added by this entry require a new `synchronize` run and fresh exact-head verification.
+- This ChatGPT session used the GitHub connector. It did not establish a live Terminal Agent shell/session, Claude participation, physical ARM64 device validation, or production signing.
+
+### Mistake caught and correction
+- I initially edited `skills/system/repo-self/github-commander/Skill.md` to move its trigger wording. CI's PR #205 system registry correctly rejected the changed blob because that skill definition is pinned in the current registry.
+- I restored the file to the pinned blob SHA `856f5e93be8dab9a0dee200f5a1b002149471d0b`. Do not repeat this edit during ordinary work.
+- This restoration is **not** a rule to restore all descendant files to PR #205. The ancestor tree manifest is historical provenance, not the desired current tree. The current registry separately tracks ancestor and current-main blobs. A mismatch must be diagnosed, not “fixed” by reverting useful descendant work.
+- The current registry also pins root `Skill.md`, `skills/manifest.json`, and 39 Skill definitions. Keep those exact snapshots unchanged in ordinary work. If the owner wants the skill system to evolve, design a separate, explicit registry migration that preserves original ancestor hashes and is approved by the owner; never mutate PR #205.
+
+### Durable changes made in PR #272
+- Clarified `docs/PR205_PERMANENT_IDENTITY.md`: immutable ancestry is not a rollback target; preserve ancestor provenance and evolve successors on descendants of current main.
+- Updated `house/CAPABILITIES.md` so every new session reads this append-only log, then independently fetches live GitHub state; added an explicit ancestry-versus-rollback guard.
+- Updated `HANDOFF.md` to route future sessions to this log, require live main/latest-PR/exact-head checks, and forbid restoring descendant code to ancestor blobs merely to satisfy a snapshot check.
+- Updated `house/README.md` to describe this file as project continuity memory and state its privacy boundary.
+- These edits are on the existing PR #272 branch. They are not merged yet. The final branch head after these log/documentation commits must be re-fetched and re-tested.
+
+### Rules for future sessions
+1. Read this log first for project decisions and prior mistakes; read `NOW.md` for the generated repository map; read `HANDOFF.md` and `house/CAPABILITIES.md` section 7 for operating procedure.
+2. Then fetch GitHub live: current `main` SHA, PR #205 immutable merge state, all relevant open PRs, newest relevant PR, each PR base/head SHA, merge-base/compare, and workflow runs/jobs/checks for the exact head. A log entry is never a substitute for live remote state.
+3. Keep three concepts separate: (a) immutable PR #205 commit/history, (b) historical ancestor blob provenance, and (c) current descendant implementation. Only (a) is universally immutable; individual pinned files/registries have their own explicit contracts. Do not infer a blanket rollback rule from the baseline inventory.
+4. Continue feature development from current `main` through a normal non-Draft PR. Use `pull_request` and `synchronize`; rerun all required checks after every head change; merge with a normal merge commit only when exact-head gates and repository policy permit. No force-push, rebase, or history rewrite.
+5. Do not merge PR #272 or any other PR based only on the older SHA recorded above. Re-fetch and prove all required checks on the final head. Treat skipped checks explicitly.
+6. Append a new dated entry after meaningful work. Do not edit or erase earlier entries. Record observed facts, inferences, unknowns, changed files, exact commits, workflow IDs, test results, and the next safe action.
+7. Store project context only. Never write private MiM memory, personal conversation transcripts, credentials, tokens, or secrets here.
+
+### Resume point
+The continuity protocol is now being wired into the editable capability guide and HANDOFF, and regression assertions are being added to the dependency-impact test already run by CI. Re-fetch the PR head after these commits, inspect the diff, run the final exact-head workflows, and update this entry only with a later append-only correction if the resulting evidence changes.
