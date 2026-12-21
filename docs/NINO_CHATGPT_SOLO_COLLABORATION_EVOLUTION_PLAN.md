@@ -4,6 +4,7 @@
 **Prepared:** 2026-12-22
 **Baseline:** `main` at `baddde6b2eac422820281c44a64b74c35e6d688e`
 **Historical foundation:** PR #205 merge `f562900cbbc67c802f9220d23c72e933d97a62ba`
+**Session entry:** `docs/NINO_OPERATOR_START_HERE.md`
 **Scope:** How ChatGPT should collaborate on, understand, and evolve NINO. This document does not change runtime behavior, CI scheduling, workflow triggers, permissions, secrets, merge policy, or Terminal Agent execution.
 
 ## 1. Executive direction
