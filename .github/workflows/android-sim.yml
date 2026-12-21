@@ -20,6 +20,7 @@ on:
       - '.github/workflows/android-sim.yml'
   # WebView เป็น runtime ของแอป Android ด้วย: เปลี่ยน JS/HTML/Agent ต้องตรวจบน emulator ก่อน
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     paths:
       - 'android/**'
       - 'js/**'
