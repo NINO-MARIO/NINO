@@ -462,3 +462,187 @@
 .mim-conf-hi { color: #E9E2EE; }
 .mim-conf-mid { color: #A79BB3; }
 .mim-conf-lo { color: #6B6078; text-decoration: underline dotted; }
+
+
+/* MiM cloud character: vector artwork drawn by the app, not a remote image. */
+.mim-head {
+  position: relative;
+  padding: 10px 12px;
+  gap: 10px;
+  background: var(--n-card, #1D1824);
+}
+.mim-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+.mim-cloud {
+  --mim-cloud-fill: #F6FAFF;
+  --mim-cloud-stroke: #AFC4D8;
+  --mim-cloud-glow: rgba(196, 225, 255, .48);
+  --mim-cloud-cheek: #F3A9C1;
+  position: relative;
+  width: 58px;
+  height: 48px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 9px var(--mim-cloud-glow));
+  animation: mim-cloud-float 4.8s ease-in-out infinite;
+}
+.mim-cloud svg { width: 100%; height: 100%; overflow: visible; }
+.mim-cloud-body {
+  fill: var(--mim-cloud-fill);
+  stroke: var(--mim-cloud-stroke);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.mim-cloud-face { fill: #25334A; }
+.mim-cloud-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 90ms ease;
+}
+.mim-cloud-eye-closed {
+  display: none;
+  fill: none;
+  stroke: #25334A;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.mim-cloud[data-blink="true"] .mim-cloud-eye { transform: scaleY(.08); }
+.mim-cloud[data-blink="true"] .mim-cloud-eye-closed { display: block; }
+.mim-cloud-cheek { fill: var(--mim-cloud-cheek); opacity: .75; }
+.mim-cloud-mouth {
+  fill: none;
+  stroke: #25334A;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: d 160ms ease;
+}
+.mim-cloud[data-mood="happy"] .mim-cloud-mouth { d: path("M37 41q7 10 14 0"); }
+.mim-cloud[data-mood="thinking"] .mim-cloud-eye:first-child { transform: translateY(-2px); }
+.mim-cloud[data-mood="confused"] .mim-cloud-mouth { d: path("M41 44q3 -4 6 0"); }
+.mim-cloud-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mim-cloud-stroke);
+  opacity: .75;
+}
+.mim-cloud-spark-a { top: 3px; right: 5px; }
+.mim-cloud-spark-b { bottom: 4px; left: 2px; width: 3px; height: 3px; }
+.mim-brand { gap: 3px; }
+.mim-title {
+  font-family: 'Noto Sans Thai', system-ui, sans-serif;
+  font-size: 19px;
+  text-shadow: none;
+}
+.mim-sub { font-size: 10px; line-height: 1.35; }
+.mim-acts { gap: 4px; }
+.mim-look-toggle[aria-expanded="true"] {
+  color: var(--n-accent, #F28AB2);
+  border-color: var(--n-accent, #F28AB2);
+}
+.mim-look-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--n-line, #3A3145);
+  background: var(--n-card2, #272030);
+}
+.mim-look-panel[hidden] { display: none; }
+.mim-look-label {
+  margin-right: 2px;
+  color: var(--n-mute, #A79BB3);
+  font-size: 11px;
+}
+.mim-look-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--n-line, #3A3145);
+  border-radius: 999px;
+  background: var(--n-card, #1D1824);
+  color: var(--n-ink, #E9E2EE);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.mim-look-swatch[aria-pressed="true"] {
+  border-color: var(--n-accent, #F28AB2);
+  background: var(--n-accent-soft, rgba(242, 138, 178, .14));
+}
+.mim-look-swatch i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(50, 60, 80, .25);
+}
+.mim-swatch-cloud { background: #F6FAFF; }
+.mim-swatch-mint { background: #DDFBF1; }
+.mim-swatch-lilac { background: #F0E8FF; }
+.mim-swatch-peach { background: #FFE9DF; }
+
+/* Quiet, uncluttered conversation layout. Existing chat and learning controls remain intact. */
+.mim-win {
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .42);
+}
+.mim-win::after { display: none; }
+.mim-msgs {
+  padding: 14px;
+  gap: 14px;
+  background: var(--n-bg, #14111A);
+  font-size: 13px;
+}
+.mim-bub { border-radius: 16px; line-height: 1.65; }
+.mim-bub-user { border-bottom-right-radius: 5px; }
+.mim-bub-nino {
+  border-bottom-left-radius: 5px;
+  padding: 12px 14px;
+  gap: 9px;
+}
+.mim-chip { font-size: 10px; }
+.mim-compose {
+  gap: 7px;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+}
+.mim-compose textarea {
+  min-height: 42px;
+  max-height: 116px;
+  border-radius: 13px;
+  padding: 10px 12px;
+}
+.mim-send { min-height: 42px; border-radius: 13px; }
+.mim-btn, .mim-qa, .mim-live-stop { min-height: 36px; }
+.mim-x { min-width: 32px; min-height: 32px; }
+@keyframes mim-cloud-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@media (max-width: 480px) {
+  .mim-head { padding: 9px 9px; gap: 6px; }
+  .mim-identity { gap: 6px; }
+  .mim-cloud { width: 46px; height: 40px; flex-basis: 46px; }
+  .mim-title { font-size: 18px; }
+  .mim-sub { font-size: 9px; max-width: 132px; }
+  .mim-acts { gap: 3px; }
+  .mim-acts .mim-btn { padding: 4px 5px; font-size: 9px; min-height: 32px; }
+  .mim-acts .mim-x { width: 29px; min-width: 29px; min-height: 30px; }
+  .mim-look-panel { gap: 5px; padding: 7px 9px; }
+  .mim-look-swatch { padding: 4px 6px; font-size: 9px; }
+  .mim-msgs { padding: 12px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mim-cloud { animation: none; }
+  .mim-cloud-eye { transition: none; }
+}
