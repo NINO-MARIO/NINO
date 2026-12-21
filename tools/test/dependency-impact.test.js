@@ -35,9 +35,36 @@ assert.throws(() => computeImpact(null, []), /nodes and edges/);
 
 // Verify that the repository graph records real HTML consumers for both app pages.
 const root = path.resolve(__dirname, '../..');
+
+const readRepo = p => fs.readFileSync(path.join(root, p), 'utf8');
+const identity = readRepo('docs/PR205_PERMANENT_IDENTITY.md');
+const delivery = readRepo('docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md');
+const handoff = readRepo('HANDOFF.md');
+const capabilities = readRepo('house/CAPABILITIES.md');
+const continuity = readRepo('house/CHATGPT_CONTINUITY_LOG.md');
+const ancestor = 'f562900cbbc67c802f9220d23c72e933d97a62ba';
+
+// Continuity is repository-owned, append-only memory; live GitHub state must still be fetched.
+assert(identity.includes(ancestor));
+assert(identity.includes('Immutable ancestry is not a rollback target'));
+assert(identity.includes('historical provenance'));
+assert(identity.includes('current_main_blob_sha'));
+assert(handoff.includes('house/CHATGPT_CONTINUITY_LOG.md'));
+assert(handoff.includes('ตรวจสถานะสด'));
+assert(handoff.includes('บรรพบุรุษไม่ใช่เป้าหมาย rollback'));
+assert(capabilities.includes('house/CHATGPT_CONTINUITY_LOG.md'));
+assert(capabilities.includes('Ancestry is not rollback'));
+assert(capabilities.includes('ตรวจ `main` SHA'));
+assert(continuity.includes('2026-12-21 — Entry 004'));
+assert(continuity.includes('Do not rewrite PR #205'));
+assert(delivery.includes('`pull_request`'));
+assert(delivery.includes('`synchronize`'));
+assert(delivery.includes('exact head SHA'));
+assert(delivery.includes('force-push'));
+assert(delivery.includes('Independent review is not a universal prerequisite'));
 const actual = buildGraph(root);
 assert(actual.edges.some(e => e.from === 'page:chat.html' && e.to === 'file:js/native-bridge.js' && e.type === 'loads_script'));
 assert(actual.edges.some(e => e.from === 'page:index.html' && e.to === 'file:js/boot.js' && e.type === 'loads_script'));
 assert(actual.limitations.some(x => /dynamic imports/.test(x)));
 
-console.log('dependency-impact: 12 assertions passed');
+console.log('dependency-impact + session-continuity: graph and continuity invariants passed');
