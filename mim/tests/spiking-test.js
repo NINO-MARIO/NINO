@@ -3,8 +3,8 @@ const vm = require('vm'), fs = require('fs'), path = require('path'), assert = r
 const root = path.join(__dirname, '..', '..');
 const SRC = fs.readFileSync(path.join(root, 'mim/engine/61-spiking.js'), 'utf8');
 function memStorage() { const d = new Map(); return { getItem: k => (d.has(k) ? d.get(k) : null), setItem: (k, v) => d.set(k, String(v)), _d: d }; }
-function load(storage) {
-  const ctx = { console, Date }; ctx.globalThis = ctx;
+function load(storage, disableSegmenter = false) {
+  const ctx = { console, Date, Intl: disableSegmenter ? {} : Intl }; ctx.globalThis = ctx;
   if (storage) ctx.localStorage = storage;
   vm.createContext(ctx); vm.runInContext(SRC, ctx, { filename: '61-spiking.js' });
   return ctx.NINO.Spiking;
@@ -32,6 +32,12 @@ check('โทเคนภาษาไทยไม่แยกสระและ�
 
 check('โทเคนไม่แยก Unicode surrogate pair', () => {
   const S = load(memStorage());
+  assert.deepStrictEqual(S.tokensOf('😀a'), ['😀a']);
+});
+
+check('fallback แบ่ง grapheme ได้แม้ไม่มี Intl.Segmenter', () => {
+  const S = load(memStorage(), true);
+  assert.deepStrictEqual(S.tokensOf('ก่ข'), ['ก่ข']);
   assert.deepStrictEqual(S.tokensOf('😀a'), ['😀a']);
 });
 
