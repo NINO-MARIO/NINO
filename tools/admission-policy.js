@@ -25,7 +25,6 @@ const DEEP = Object.freeze([
   ...STANDARD,
   'security-deep',
   'runtime-compatibility',
-  'independent-review',
 ]);
 
 const DOC_ONLY = /^(?:docs\/.*|[^/]+\.md|README(?:\.[^/]*)?)$/i;

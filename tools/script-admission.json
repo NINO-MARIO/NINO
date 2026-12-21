@@ -21,6 +21,26 @@
       "tests": [
         "tools/script-filter.test.js"
       ]
+    },
+    {
+      "path": "tools/admission-policy.js",
+      "change": "M",
+      "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
+      "rationale": "The existing policy incorrectly made independent-review a required gate for every deep change even though the owner explicitly removed that bottleneck; deterministic security and runtime gates remain mandatory.",
+      "reuse_check": "Updated the existing risk policy in place; no parallel admission classifier or review workflow was introduced.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/admission-policy.test.js",
+      "change": "M",
+      "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
+      "rationale": "The required-gate contract must not silently reintroduce the owner's disabled independent-review merge gate.",
+      "reuse_check": "Extended the existing admission-policy test suite and retained its current Node assert harness.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
     }
   ]
 }
