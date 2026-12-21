@@ -152,12 +152,16 @@ function summarize(input) {
   contracts.TASK_STATES.forEach(state => { taskCounts[state] = 0; });
   tasks.forEach(task => { taskCounts[task.state] += 1; });
 
+  const taskGraph = contracts.analyzeTaskGraph(tasks);
+  if (!taskGraph.ok) return { ok: false, errors: taskGraph.errors, value: null };
+
   const value = {
     schema_version: 1,
     observed_at: input.observed_at,
     read_only: true,
     agent_count: agents.length,
     task_count: tasks.length,
+    task_graph: taskGraph.value,
     agents: agentCounts,
     tasks: taskCounts,
     unresolved_dependency_count: unresolvedDependencies.length,
