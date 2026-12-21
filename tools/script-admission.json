@@ -1,409 +1,276 @@
-name: NINO Android APK
-
-# Two products come out of one push:
-#   web  -> a signed OTA bundle (about 1 minute). The installed app downloads it by itself (Build button / update banner).
-#   apk  -> the native app (about 5-8 minutes). Built for Android sources/assets/Gradle or Android CI pipeline changes.
-# The logic lives in tools/ci/*.sh; those scripts also trigger validation when changed.
-on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited]
-    branches: [main, master]
-  workflow_dispatch:
-    inputs:
-      target:
-        description: 'สร้างอะไร: both = ทั้งสองอย่าง (ค่าเริ่มต้น), web = เฉพาะหน้าเว็บ (เร็ว), apk = เฉพาะแอป'
-        type: choice
-        options: [both, web, apk]
-        default: both
-  push:
-    branches: [main, master]
-    # Keep OTA publishing enabled for web/source changes; the planner below decides whether an APK is also needed.
-    # Zip-only uploads, signing material, and unrelated workflow files do not start this workflow.
-    paths:
-      - '**'
-      - '!**/*.zip'
-      - '!android/signing/**'
-      - '!.github/workflows/**'
-      - '.github/workflows/android.yml'
-
-concurrency:
-  group: nino-android-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  # ยกเลิกเฉพาะรันของ PR ที่ถูกแทนด้วย push ใหม่ ไม่ยกเลิกการปล่อยบน main
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-permissions:
-  contents: write
-
-jobs:
-  check:
-    name: Static checks and tests
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: The project must be unpacked first
-        run: |
-          if [ ! -f tools/check.js ] || [ ! -d android/app ]; then
-            echo "::error::รีโปนี้ยังไม่มีไฟล์โค้ดของ NINO (ไม่พบ tools/check.js) ให้อัปโหลด NINO.zip ที่หน้าแรกของรีโป แล้วรัน NINO unpack zip ก่อน แล้วค่อยรัน workflow นี้"
-            echo "## ยังไม่ได้แตก NINO.zip" >> "$GITHUB_STEP_SUMMARY"
-            echo "อัปโหลด NINO.zip ที่หน้าแรกของรีโป แล้วรัน NINO unpack zip" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '20'
-      - name: Refresh generated NOW and manifests before static and regression tests
-        run: |
-          node tools/make-now.js
-          python3 tools/make-manifests.py
-      - name: Test APK compatibility and fail-closed signing gates
-        run: |
-          bash tools/test/apk-compat.test.sh
-          bash tools/test/signing-gate.test.sh
-      - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
-        run: node tools/check.js
-      - name: Web, bridge, workspace, and merge-gate unit tests
-        run: |
-          node tools/test/web.test.js
-          node tools/test/answer-stream.test.js
-          node tools/test/merge-guard.test.js
-          node tools/file-guardrails-check.js --self-test
-          node tools/test/claude-session-bridge.test.js
-          node tools/test/terminal-agent-workspace.test.js
-          bash -n tools/merge-guard.sh
-      - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
-        run: |
-          node mim/tests/engine-tests.js
-          node mim/tests/nadia-test.js
-          node mim/tests/learn-test.js
-          node mim/tests/eval-retrieval.js --gate
-      - name: OTA core tests on a plain JVM (hashing, signatures, zip safety, rollback, shell, log)
-        run: bash android/core-tests/run.sh
-
-  android-unit-tests:
-    name: Android local unit tests (PR only)
-    permissions:
-      contents: read
-    needs: [check]
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
-        with:
-          gradle-version: '8.9'
-
-      - name: Ensure Android SDK platform and build-tools
-        run: |
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          SDKM="$(command -v sdkmanager || true)"
-          [ -n "$SDKM" ] || SDKM="$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [ -z "$SDKM" ]; then
-            echo "::error::Android sdkmanager not found"
-            exit 1
-          fi
-          yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
-          "$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0"
-          test -d "$SDK/platforms/android-34"
-          test -d "$SDK/build-tools/34.0.0"
-
-      - name: Run Android local unit tests
-        run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
-
-  plan:
-    name: Decide what to build
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      web: ${{ steps.p.outputs.web }}
-      apk: ${{ steps.p.outputs.apk }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-      - id: p
-        env:
-          EVENT: ${{ github.event_name }}
-          TARGET: ${{ inputs.target }}
-          BEFORE: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          WEB=true; APK=true
-          if [ "$EVENT" = "pull_request" ]; then
-            # PRs run checks and local unit tests only; never publish OTA/APK releases.
-            WEB=false
-            APK=false
-          elif [ "$EVENT" = "workflow_dispatch" ]; then
-            [ "$TARGET" = "web" ] && APK=false
-            [ "$TARGET" = "apk" ] && WEB=false
-          else
-            APK=false
-            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(android/(app/|build\.gradle|settings\.gradle|gradle|ci/)|\.github/workflows/android\.yml$|tools/ci/|tools/ci-gate\.sh$|tools/check\.js$|tools/test/(apk-compat|signing-gate)\.test\.sh$)'; then APK=true; fi
-            else
-              APK=true
-            fi
-          fi
-          # Bridge guard: the web layer may need a newer native bridge than the APK that is published now.
-          # If so, an APK must be built in this run, otherwise the app would ask for an update it cannot get.
-          if [ "$APK" = "false" ] && [ "$WEB" = "true" ] && [ "$TARGET" != "web" ]; then
-            WANT=$(sed -n 's/.*NINO_BRIDGE_API=\([0-9]*\).*/\1/p' version.js | head -n 1)
-            HAVE=$(gh release download nino-latest -p apk.json -O - 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("bridgeApi",""))' 2>/dev/null || true)
-            echo "bridge: web needs ${WANT:-?}, latest published APK has ${HAVE:-none}"
-            if [ -z "$HAVE" ] || [ "${WANT:-0}" -gt "${HAVE:-0}" ]; then
-              APK=true
-              echo "::notice::สร้าง APK ด้วย เพราะหน้าเว็บต้องการ bridge ใหม่กว่า APK ที่เผยแพร่อยู่"
-            fi
-          fi
-          echo "web=$WEB" >> "$GITHUB_OUTPUT"
-          echo "apk=$APK" >> "$GITHUB_OUTPUT"
-          echo "plan: web=$WEB apk=$APK"
-
-  web:
-    name: OTA web bundle
-    needs: [check, plan]
-    if: needs.plan.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '20'
-
-      - name: Restore signing key
-        env:
-          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
-        run: bash tools/ci/restore-key.sh
-
-      - name: Require project signing key for production OTA
-        env:
-          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
-        run: bash tools/ci/require-signing-key.sh
-
-      - name: Prepare the web files
-        run: bash tools/ci/prepare-web.sh "$RUNNER_TEMP/web"
-
-      - name: Pack and sign the bundle
-        env:
-          NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
-        run: bash tools/ci/make-bundle.sh "$RUNNER_TEMP/web" "$RUNNER_TEMP/dist"
-
-      - name: Verify the bundle exactly like the phone will
-        env:
-          NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
-        run: |
-          CERT=none
-          if [ "${SIGNED:-}" = "1" ]; then
-            keytool -exportcert -keystore "$NINO_KEYSTORE" -alias nino -storepass:env NINO_KS_PASS -file "$RUNNER_TEMP/cert.der"
-            CERT="$RUNNER_TEMP/cert.der"
-          fi
-          bash android/core-tests/verify.sh "$RUNNER_TEMP/dist" "$CERT"
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: NINO-web-bundle
-          path: ${{ runner.temp }}/dist
-          retention-days: 7
-
-      - name: Publish release web-<commit>
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash tools/ci/publish-release.sh "$RUNNER_TEMP/dist"
-
-      - name: Summary
-        run: |
-          {
-            echo "### OTA bundle published"
-            echo "- release: \`web-${GITHUB_SHA:0:7}\`"
-            echo "- signed: ${SIGNED:-0}"
-            echo "- the app picks it up through the Build button or the update banner"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  apk:
-    name: Android APK
-    needs: [check, plan]
-    if: needs.plan.outputs.apk == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    concurrency:
-      group: nino-apk
-      cancel-in-progress: true
-    env:
-      NINO_KEY_ALIAS: nino
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '20'
-
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
-        with:
-          gradle-version: '8.9'
-
-      - name: Ensure Android SDK platform and build-tools
-        run: |
-          exec > >(tee -a "$RUNNER_TEMP/apk-fail.log") 2>&1
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          SDKM="$(command -v sdkmanager || true)"
-          [ -n "$SDKM" ] || SDKM="$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
-          echo "== SDK step: sdk=$SDK sdkmanager=${SDKM:-NOT FOUND}"
-          if [ -n "$SDKM" ]; then
-            yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
-            "$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" 2>&1 | tail -n 15 || true
-          fi
-          if [ ! -d "$SDK/platforms/android-34" ] || [ ! -d "$SDK/build-tools/34.0.0" ]; then
-            echo "::error::ไม่มี platforms/android-34 หรือ build-tools/34.0.0 ใน SDK หลังพยายามติดตั้งแล้ว (ดูข้อความ sdkmanager ด้านบน)"
-            exit 1
-          fi
-          echo "SDK ready: platform 34 and build-tools 34.0.0"
-
-      - name: Prepare the web files and embed them as the built-in UI
-        run: |
-          bash tools/ci/prepare-web.sh "$RUNNER_TEMP/web"
-          rm -rf android/app/src/main/assets/web
-          mkdir -p android/app/src/main/assets
-          cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
-
-      - name: Restore signing key
-        env:
-          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
-        run: bash tools/ci/restore-key.sh
-
-      - name: Require project signing key for production APK
-        env:
-          SIGN_PASS: ${{ secrets.NINO_SIGN_PASS }}
-        run: bash tools/ci/require-signing-key.sh
-
-      - name: Work out the version
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          VER=$(sed -n "s/.*NINO_VERSION='\([0-9][0-9.]*\)'.*/\1/p" version.js | head -1)
-          echo "NINO_VER=${VER:-1.0.0}" >> "$GITHUB_ENV"
-          CODE=$((4000 + GITHUB_RUN_NUMBER))
-          # versionCode must only go up: a phone refuses an APK whose versionCode is lower than the installed one.
-          PREV=$(gh release download nino-latest -p apk.json -O - 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("versionCode",0))' 2>/dev/null || echo 0)
-          PREV=${PREV:-0}
-          if [ "$PREV" -ge "$CODE" ] 2>/dev/null; then CODE=$((PREV + 1)); echo "::notice::versionCode ปรับเป็น $CODE เพราะรอบก่อนใช้ $PREV"; fi
-          echo "NINO_CODE=$CODE" >> "$GITHUB_ENV"
-
-      - name: Android local unit tests
-        run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
-
-      - name: Build APK
-        env:
-          NINO_KS_PASS: ${{ secrets.NINO_SIGN_PASS }}
-          NINO_KEY_PASS: ${{ secrets.NINO_SIGN_PASS }}
-          NINO_KEY_ALIAS: nino
-        run: |
-          set -o pipefail
-          gradle -p android assembleRelease --stacktrace --console=plain \
-            -PninoRepo="$GITHUB_REPOSITORY" -PninoVersionCode="$NINO_CODE" -PninoVersionName="$NINO_VER" 2>&1 | tee -a "$RUNNER_TEMP/apk-fail.log"
-
-      - name: Check the APK before it is published
-        run: |
-          set -euo pipefail
-          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
-          test -s "$APK" || { echo "::error::ไม่พบ signed release APK"; exit 1; }
-          bash tools/ci/check-apk-compat.sh "$APK"
-          AS=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
-          test -x "$AS" || { echo "::error::ไม่พบ apksigner"; exit 1; }
-          FP=$("$AS" verify --print-certs "$APK" 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')
-          EXPECTED="${NINO_EXPECTED_SIGNER_SHA256:-}"
-          if [ -z "$FP" ] || [ -z "$EXPECTED" ] || [ "$FP" != "$EXPECTED" ]; then
-            echo "::error::APK signer ไม่ตรงกับ certificate จาก keystore ของโปรเจกต์"
-            exit 1
-          fi
-          echo "NINO_APK_CERT_SHA256=$FP" >> "$GITHUB_ENV"
-          NATIVE=$(unzip -l "$APK" | awk '{print $4}' | grep '\.so$' || true)
-          BAD=$(printf '%s\n' "$NATIVE" | grep -v '^lib/arm64-v8a/' | grep -v '^$' || true)
-          if [ -n "$BAD" ]; then
-            echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"
-            exit 1
-          fi
-      
-      # Values written to GITHUB_ENV by the compatibility checker and this step
-      # become available in the following step, not in the current shell.
-      - name: Summarize verified APK metadata
-        run: |
-          {
-            echo "### APK ที่สร้างรอบนี้"
-            echo "- ลายเซ็น SHA-256: $NINO_APK_CERT_SHA256"
-            echo "- project keystore signer: verified"
-            echo "- applicationId: $NINO_APK_PACKAGE"
-            echo "- minSdk: API $NINO_APK_MIN_SDK"
-            echo "- targetSdk: API $NINO_APK_TARGET_SDK"
-            echo "- native ABIs: $NINO_APK_NATIVE_ABIS"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Collect APK and describe it
-        run: |
-          mkdir -p out
-          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
-          cp "$APK" out/NINO.apk
-          bash tools/ci/make-apk-info.sh out/NINO.apk out/apk.json "$NINO_CODE" "$NINO_VER"
-          ls -la out
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: NINO-apk
-          path: out/NINO.apk
-
-      - name: Publish a release with a direct APK link
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view nino-latest > /dev/null 2>&1 || gh release create nino-latest --title "NINO ล่าสุด" --notes "ไฟล์ APK จากบิลด์ล่าสุด" --prerelease
-          gh release upload nino-latest out/NINO.apk --clobber
-          gh release upload nino-latest out/apk.json --clobber
-          gh release edit nino-latest --title "NINO ล่าสุด · v$NINO_VER · run $GITHUB_RUN_NUMBER (${GITHUB_SHA:0:7})" --notes "ไฟล์ APK ล่าสุดที่สร้างสำเร็จ: run $GITHUB_RUN_NUMBER, commit ${GITHUB_SHA:0:7}, อัปเดต $(date -u +%Y-%m-%dT%H:%MZ). ถ้า run ใน Actions ที่เป็นสีเขียวใหม่กว่านี้ ให้รอจนมีรายการใหม่" || true
-          TAG="apk-$GITHUB_RUN_NUMBER"
-          gh release create "$TAG" out/NINO.apk out/apk.json --prerelease --target "$GITHUB_SHA" --title "NINO APK v$NINO_VER · run $GITHUB_RUN_NUMBER" --notes "สำเนาเก็บไว้ของบิลด์ run $GITHUB_RUN_NUMBER (ย้อนไปติดตั้งเวอร์ชันเก่าด้วยมือได้)" || true
-          gh release list --limit 200 --json tagName,createdAt -q '[.[]|select(.tagName|test("^apk-[0-9]+$"))]|sort_by(.createdAt)|reverse|.[10:]|.[].tagName' \
-            | while read -r t; do [ -n "$t" ] && gh release delete "$t" --cleanup-tag -y || true; done || true
-
-      - name: Explain the failure on the summary page
-        if: failure()
-        run: |
-          {
-            echo "### Android APK ล้ม"
-            echo "ท้ายล็อก SDK/Gradle (หาบรรทัดที่ขึ้นต้นด้วย \`FAILURE\`, \`What went wrong\`, \`error\` หรือ \`Could not\`):"
-            echo '```'
-            tail -n 60 "$RUNNER_TEMP/apk-fail.log" 2>/dev/null || echo "(ยังไม่ถึงขั้น SDK/Gradle — เปิดขั้นที่เป็นสีแดงในหน้า job)"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  # NDS core: wasm build + engine probe (report only), reused from nds-wasm.yml
-  nds-core:
-    uses: ./.github/workflows/nds-wasm.yml
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "github-agent.js",
+      "change": "M",
+      "purpose": "Maintain the Android WebView agent bridge, request routing, guarded repository edits, and owner confirmation boundaries.",
+      "rationale": "The agent bridge is a high-impact entry point for code changes; its dispatch, guardrails, and request lifecycle need regression coverage whenever it changes.",
+      "reuse_check": "Extended the existing GitHub agent and browser contract rather than introducing a second agent runtime or alternate repository mutation path.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/coordination-model.js",
+      "change": "M",
+      "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
+      "rationale": "Coordination changes can create duplicate ownership, invalid dependencies, or overlapping writes; the established House regression suite must remain authoritative.",
+      "reuse_check": "Updated the existing coordination model and reused the PR #205 capability map and House test harness; no parallel scheduler implementation was added.",
+      "preserves": [
+        "HOUSE-COORDINATION"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/coordinator.js",
+      "change": "M",
+      "purpose": "Preserve read-only aggregation and deterministic grouping of House agents and ready tasks.",
+      "rationale": "Coordinator changes can accidentally execute work or schedule overlapping file scopes; the direct regression anchors protect the advisory-only boundary.",
+      "reuse_check": "Extended the existing read-only coordinator and its model contracts instead of adding a second task planner or execution engine.",
+      "preserves": [
+        "HOUSE-COORDINATION"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/guest-admission-model.js",
+      "change": "A",
+      "purpose": "Add the bounded Honey Room guest-admission model with explicit admission and evidence states.",
+      "rationale": "New admission policy must reject malformed, duplicated, stale, or over-budget guest records rather than silently admitting unsafe work.",
+      "reuse_check": "Uses the existing House model conventions and deterministic validation style; it does not replace the trusted PR admission workflow.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/guest-admission-model.test.js",
+      "change": "A",
+      "purpose": "Exercise Honey Room guest-admission validation, evidence requirements, and fail-closed behavior.",
+      "rationale": "The admission model needs direct regression coverage for malformed and boundary inputs before it is used by House coordination.",
+      "reuse_check": "Uses the repository's existing Node assert test style and is wired into the House workflow; no new test framework was added.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/learning-campus-model.js",
+      "change": "M",
+      "purpose": "Preserve the bounded learning-campus forum, lesson provenance, council budgets, and context allowlists.",
+      "rationale": "Learning artifacts and cross-agent context can become stale or cross trust boundaries; the existing capability tests must continue to prove provenance and lifecycle rules.",
+      "reuse_check": "Extended the existing learning-campus model and PR #205 test map rather than creating a second forum, lesson, or council subsystem.",
+      "preserves": [
+        "HOUSE-LEARNING-CAMPUS"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/perspective-log.js",
+      "change": "A",
+      "purpose": "Add append-only perspective evidence with bounded retention and explicit source attribution.",
+      "rationale": "Perspective records must not be confused with executable decisions or silently rewritten; the dedicated tests verify ordering, bounds, and provenance.",
+      "reuse_check": "Uses the existing House evidence and state conventions; it is an advisory record, not a replacement coordinator or reasoning engine.",
+      "tests": [
+        "house/perspective-log.test.js"
+      ]
+    },
+    {
+      "path": "house/perspective-log.test.js",
+      "change": "A",
+      "purpose": "Verify perspective-log append, provenance, bounds, and rejection of invalid records.",
+      "rationale": "The append-only evidence contract needs direct regression tests so later changes cannot silently weaken its ordering or source guarantees.",
+      "reuse_check": "Uses the existing House Node assert test style and is wired into the House workflow; no duplicate test harness was introduced.",
+      "tests": [
+        "house/perspective-log.test.js"
+      ]
+    },
+    {
+      "path": "house/test.js",
+      "change": "M",
+      "purpose": "Retain direct regression coverage for House bus delivery, coordination, learning campus, mini-agent council, and resource advisory models.",
+      "rationale": "This shared suite protects multiple PR #205-derived capabilities; losing an anchor could allow an older subsystem to regress unnoticed.",
+      "reuse_check": "Extended the existing House test runner and kept capability-specific tests in the same established harness.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "js/lib-health.js",
+      "change": "M",
+      "purpose": "Maintain deterministic WebView library health checks and compatibility reporting for the in-app runtime.",
+      "rationale": "Library-health changes can hide missing assets or compatibility failures; the existing browser contract suite must verify the expected status and fallback behavior.",
+      "reuse_check": "Extended the existing JS health utility and browser tests rather than adding a second health-monitoring subsystem.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/brain-refs-regression-test.js",
+      "change": "A",
+      "purpose": "Verify MiM brain references, uncertainty signaling, and cancellation recovery remain grounded in stored knowledge.",
+      "rationale": "MiM must not fabricate references or convert unknown knowledge into confident answers; cancellation must leave no stale provisional state.",
+      "reuse_check": "Reuses the existing MiM test runner and deterministic engine fixtures; no external LLM or online service is needed.",
+      "tests": [
+        "mim/tests/brain-refs-regression-test.js"
+      ]
+    },
+    {
+      "path": "skill-lib.js",
+      "change": "M",
+      "purpose": "Preserve skill registry lookup, safe loading, and the existing skill-to-tool integration contract.",
+      "rationale": "Skill loading changes can expose unregistered behavior or break the in-app tool registry; browser tests protect the current public contract.",
+      "reuse_check": "Extended the existing skill library and reused the current registry and web test harness; no second plugin or skill loader was added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/admission-policy.js",
+      "change": "M",
+      "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
+      "rationale": "The existing policy incorrectly made independent-review a required gate for every deep change even though the owner explicitly removed that bottleneck; deterministic security and runtime gates remain mandatory.",
+      "reuse_check": "Updated the existing risk policy in place; no parallel admission classifier or review workflow was introduced.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
+      "path": "tools/check.js",
+      "change": "M",
+      "purpose": "Keep the trusted static repository gate aligned with file roles, CODEMAP, guardrails, and bridge contracts.",
+      "rationale": "The static gate is part of the repository's trust boundary; regressions here could allow incomplete metadata or unsafe paths to pass admission.",
+      "reuse_check": "Extended the existing checker in place and reused its current validation modules; no parallel static gate was introduced.",
+      "tests": [
+        "tools/check.js"
+      ]
+    },
+    {
+      "path": "tools/claude-session-bridge.js",
+      "change": "A",
+      "purpose": "Add the bounded Claude session bridge with explicit session ownership and controlled message forwarding.",
+      "rationale": "Collaboration bridge changes can leak or misroute session state; the focused mock-backed tests verify request ownership and failure handling.",
+      "reuse_check": "Uses the existing NINO agent/session interfaces and does not create a second GitHub mutation client or general-purpose remote executor.",
+      "tests": [
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
+      "path": "tools/file-guardrails-check.js",
+      "change": "A",
+      "purpose": "Provide a fail-closed CLI audit and self-test for protected, immutable, critical, generated, and unknown repository paths.",
+      "rationale": "A guardrail report must never be mistaken for owner approval; the CLI and policy self-test ensure unknown or protected paths stop for review.",
+      "reuse_check": "Wraps the existing file-guardrails policy module and is exercised by its own self-test; it does not duplicate the runtime approval flow.",
+      "tests": [
+        "tools/file-guardrails-check.js"
+      ]
+    },
+    {
+      "path": "tools/file-guardrails.js",
+      "change": "A",
+      "purpose": "Centralize path normalization, policy classification, and fail-closed guardrail checks for repository mutations.",
+      "rationale": "Path traversal, stale staging, or policy drift could bypass owner review; the shared module must remain deterministic and reject malformed rules.",
+      "reuse_check": "Provides one shared guardrail module for the existing GitHub agent and CLI audit instead of separate path filters in each mutation command.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/lane-check.py",
+      "change": "M",
+      "purpose": "Validate collaboration lane ownership, shared-path declarations, and overlapping active work.",
+      "rationale": "Uncoordinated edits to CI-owned or shared House paths can overwrite another contributor's work; the lane contract must fail closed on invalid configuration.",
+      "reuse_check": "Extends the existing lanes.json ownership map and uses a built-in self-test; no second ownership registry was created.",
+      "tests": [
+        "tools/lane-check.py"
+      ]
+    },
+    {
+      "path": "tools/merge-guard.js",
+      "change": "M",
+      "purpose": "Require named exact-head checks and reject missing, duplicate, skipped, queued, or failed required evidence before merge.",
+      "rationale": "A generic all-green check count can pass when a required job is absent or skipped; the guard must distinguish required checks from the two explicitly optional PR publication jobs.",
+      "reuse_check": "Hardens the existing merge guard and uses the current GitHub check-run model; no separate merge approval service was introduced.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/merge-guard.sh",
+      "change": "M",
+      "purpose": "Fetch PR metadata and complete file lists, evaluate exact-head check-runs, and revalidate head/base stability before merge.",
+      "rationale": "A stale SHA or incomplete file list could incorrectly waive Flux-Sim or accept evidence for another PR revision; the shell wrapper fails closed on mismatch.",
+      "reuse_check": "Uses the installed GitHub CLI and existing Node merge-guard logic; no second API client or force-push path was added.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/script-filter.js",
+      "change": "M",
+      "purpose": "Retain historical admissions across successive candidate generations without rejecting unchanged admitted scripts.",
+      "rationale": "The previous filter rejected every unchanged admission record as stale, preventing the same repository from accepting later candidates after earlier scripts had already been merged.",
+      "reuse_check": "Updated the existing Script Water Treatment implementation in place and reused the same admission ledger and capability evidence format; no second filter or ledger was added.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/script-filter.test.js",
+      "change": "M",
+      "purpose": "Verify that historical admission and accepted retirement records remain valid across candidate generations.",
+      "rationale": "Regression coverage is required because the filter now permits existing ledger entries while still rejecting missing scripts without a retirement record.",
+      "reuse_check": "Extended the existing Water Treatment unit test suite; no separate test runner or duplicate test framework was introduced.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/admission-policy.test.js",
+      "change": "M",
+      "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
+      "rationale": "The required-gate contract must not silently reintroduce the owner's disabled independent-review merge gate.",
+      "reuse_check": "Extended the existing admission-policy test suite and retained its current Node assert harness.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/claude-session-bridge.test.js",
+      "change": "A",
+      "purpose": "Test Claude session bridge ownership, message forwarding, and error recovery with controlled fixtures.",
+      "rationale": "The bridge must not route stale or unrelated session responses; mock-backed tests verify the contract without external service calls.",
+      "reuse_check": "Uses the existing Node assert convention and is wired into Android static CI; no live Claude credentials or network calls are required.",
+      "tests": [
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/merge-guard.test.js",
+      "change": "M",
+      "purpose": "Test required and optional check semantics, duplicate/missing runs, stale PR metadata, and path-aware Flux-Sim policy.",
+      "rationale": "Merge authorization logic is security-sensitive; unit tests must prove missing or skipped required evidence cannot pass the guard.",
+      "reuse_check": "Extended the existing merge-guard test file and reused the Node assert harness; no duplicate policy implementation was added.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/web.test.js",
+      "change": "M",
+      "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
+      "rationale": "WebView and agent runtime regressions can affect repository mutations and message delivery; the existing browser suite remains the integration contract.",
+      "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}
