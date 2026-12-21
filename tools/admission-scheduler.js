@@ -90,7 +90,9 @@ function worktreeSnapshot(root) {
     .split(/\r?\n/).filter(Boolean).sort();
   const untracked = git(root, ['ls-files', '--others', '--exclude-standard'])
     .split(/\r?\n/).filter(Boolean).sort();
-  return { status, tracked, untracked };
+  const patch = git(root, ['diff', '--binary', '--no-ext-diff', 'HEAD', '--']);
+  const digest = crypto.createHash('sha256').update(status + patch, 'utf8').digest('hex');
+  return { status, tracked, untracked, digest };
 }
 
 function validateGeneratedWorkspace(snapshot) {
@@ -253,7 +255,7 @@ async function main(argv) {
   const trustedBefore = worktreeSnapshot(canonicalTrustedRoot);
   if (trustedBefore.status !== '') throw new Error('trusted main worktree must be clean before final gates');
   const initialDiffDigest = diffDigest(canonicalCandidateRoot, baseSha, candidateHead);
-  const initialStatusDigest = crypto.createHash('sha256').update(candidateBefore.status, 'utf8').digest('hex');
+  const initialStatusDigest = candidateBefore.digest;
 
   const common = process.execPath;
   const results = await runParallel([
@@ -273,7 +275,7 @@ async function main(argv) {
   const candidateAfter = worktreeSnapshot(canonicalCandidateRoot);
   const trustedAfter = worktreeSnapshot(canonicalTrustedRoot);
   const finalDiffDigest = diffDigest(canonicalCandidateRoot, baseSha, candidateHead);
-  const finalStatusDigest = crypto.createHash('sha256').update(candidateAfter.status, 'utf8').digest('hex');
+  const finalStatusDigest = candidateAfter.digest;
   const problems = [...decision.problems];
   if (finalHead !== candidateHead) problems.push('candidate HEAD changed while final gates were running');
   if (finalMain !== mainSha) problems.push('trusted main HEAD changed while final gates were running');
