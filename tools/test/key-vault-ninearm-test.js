@@ -101,11 +101,20 @@ const STUB = `(function () {
     ok(!('ninearm_key' in (await P.evaluate(() => window.__vaultDump()))), 'ล้าง ninearmApiKey แล้วลบออกจากตู้');
 
     // OpenAI Responses API: key is vaulted and only the pinned api.openai.com origin receives Bearer auth.
-    await P.evaluate((k) => setCfg(Object.assign(getCfg(), {
-      provider: 'openai', openaiApiKey: k, openaiModel: 'gpt-6-luna',
-      openaiBaseUrl: 'https://api.openai.com/v1'
-    })), OPENAI_SECRET);
-    await sleep(250);
+    await P.evaluate(async (k) => {
+      await setCfg(Object.assign(getCfg(), {
+        provider: 'openai', openaiApiKey: '', openaiModel: 'gpt-6-luna',
+        openaiBaseUrl: 'https://api.openai.com/v1'
+      }));
+      openSettings();
+      document.getElementById('cfg-openai-key').value = k;
+      document.getElementById('cfg-openai-test').click();
+    }, OPENAI_SECRET);
+    await sleep(900);
+    const inputAfterVaultSave = await P.evaluate(() => document.getElementById('cfg-openai-key').value);
+    ok(inputAfterVaultSave === PH, 'OpenAI key input is cleared to vault placeholder after save');
+    const openaiStatus = await P.evaluate(() => document.getElementById('openai-status').textContent);
+    ok(openaiStatus === 'เชื่อมต่อสำเร็จ', 'OpenAI settings test button succeeds', openaiStatus);
     const openaiStored = await P.evaluate(() => localStorage.getItem('nino-config-v3') || '');
     const openaiCfg = JSON.parse(openaiStored || '{}');
     ok(openaiCfg.openaiApiKey === PH, 'OpenAI key becomes a Native Vault placeholder');
