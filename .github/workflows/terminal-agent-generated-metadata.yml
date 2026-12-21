@@ -25,14 +25,14 @@ jobs:
       actions: read
       contents: write
     outputs:
-      candidate_sha: \${{ steps.regenerate.outputs.candidate_sha || steps.verify.outputs.source_head_sha }}
-      main_sha: \${{ steps.verify.outputs.main_sha }}
-      source_branch: \${{ steps.verify.outputs.source_branch }}
+      candidate_sha: ${{ steps.regenerate.outputs.candidate_sha || steps.verify.outputs.source_head_sha }}
+      main_sha: ${{ steps.verify.outputs.main_sha }}
+      source_branch: ${{ steps.verify.outputs.source_branch }}
     steps:
       - name: Checkout the exact candidate commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: \${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
           path: candidate
           fetch-depth: 0
           persist-credentials: true
@@ -48,11 +48,11 @@ jobs:
       - name: Verify source run, exact candidate, and current main ancestry
         id: verify
         env:
-          GH_TOKEN: \${{ github.token }}
-          GH_REPO: \${{ github.repository }}
-          SOURCE_RUN_ID: \${{ github.event.workflow_run.id }}
-          SOURCE_HEAD_SHA: \${{ github.event.workflow_run.head_sha }}
-          SOURCE_BRANCH: \${{ github.event.workflow_run.head_branch }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_BRANCH" == candidate/* ]]
@@ -117,7 +117,7 @@ jobs:
             local rel="$1" current="$CANDIDATE"
             local part
             IFS='/' read -r -a parts <<< "$rel"
-            for part in "\${parts[@]}"; do
+            for part in "${parts[@]}"; do
               current="$current/$part"
               if [ -L "$current" ]; then
                 echo "::error::Refusing symlink in generated path: $rel"
@@ -135,17 +135,17 @@ jobs:
             games/168ro/offline-files.json
             games/zombie-warehouse/offline-files.json
           )
-          for f in "\${GENERATED[@]}"; do assert_no_symlink "$f"; done
+          for f in "${GENERATED[@]}"; do assert_no_symlink "$f"; done
 
           node "$TRUSTED/tools/make-now.js" --root "$CANDIDATE"
           python3 "$TRUSTED/tools/make-manifests.py"
 
           mapfile -t changed < <(git diff --name-only)
           mapfile -t untracked < <(git ls-files --others --exclude-standard)
-          for f in "\${changed[@]}" "\${untracked[@]}"; do
+          for f in "${changed[@]}" "${untracked[@]}"; do
             [ -z "$f" ] && continue
             allowed=false
-            for g in "\${GENERATED[@]}"; do
+            for g in "${GENERATED[@]}"; do
               if [ "$f" = "$g" ]; then allowed=true; break; fi
             done
             if [ "$allowed" != true ]; then
@@ -153,18 +153,18 @@ jobs:
               exit 1
             fi
           done
-          if [ "\${#untracked[@]}" -ne 0 ]; then
+          if [ "${#untracked[@]}" -ne 0 ]; then
             echo "::error::Generated outputs must already be tracked; refusing untracked paths."
             exit 1
           fi
 
-          if [ "\${#changed[@]}" -eq 0 ]; then
+          if [ "${#changed[@]}" -eq 0 ]; then
             echo "Trusted generated metadata already matches the candidate; no commit needed."
             echo "candidate_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          git add -- "\${changed[@]}"
+          git add -- "${changed[@]}"
           git diff --cached --check
           git diff --cached --name-only
           git config user.name "github-actions[bot]"
@@ -200,16 +200,16 @@ jobs:
       actions: read
       contents: read
     outputs:
-      candidate_sha: \${{ steps.verify.outputs.candidate_sha }}
-      main_sha: \${{ steps.verify.outputs.main_sha }}
-      diff_digest: \${{ steps.verify.outputs.diff_digest }}
-      source_branch: \${{ steps.verify.outputs.source_branch }}
-      changed_count: \${{ steps.verify.outputs.changed_count }}
+      candidate_sha: ${{ steps.verify.outputs.candidate_sha }}
+      main_sha: ${{ steps.verify.outputs.main_sha }}
+      diff_digest: ${{ steps.verify.outputs.diff_digest }}
+      source_branch: ${{ steps.verify.outputs.source_branch }}
+      changed_count: ${{ steps.verify.outputs.changed_count }}
     steps:
       - name: Checkout exact candidate tree without write credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: \${{ needs.commit-generated-metadata.outputs.candidate_sha || github.event.workflow_run.head_sha }}
+          ref: ${{ needs.commit-generated-metadata.outputs.candidate_sha || github.event.workflow_run.head_sha }}
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -225,13 +225,13 @@ jobs:
       - name: Verify exact source run, branch head, main SHA, and diff digest
         id: verify
         env:
-          GH_TOKEN: \${{ github.token }}
-          GH_REPO: \${{ github.repository }}
-          SOURCE_RUN_ID: \${{ github.event.workflow_run.id }}
-          SOURCE_HEAD_SHA: \${{ github.event.workflow_run.head_sha }}
-          SOURCE_BRANCH: \${{ github.event.workflow_run.head_branch }}
-          CANDIDATE_SHA: \${{ needs.commit-generated-metadata.outputs.candidate_sha || github.event.workflow_run.head_sha }}
-          EXPECTED_MAIN_SHA: \${{ needs.commit-generated-metadata.outputs.main_sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CANDIDATE_SHA: ${{ needs.commit-generated-metadata.outputs.candidate_sha || github.event.workflow_run.head_sha }}
+          EXPECTED_MAIN_SHA: ${{ needs.commit-generated-metadata.outputs.main_sha }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_BRANCH" == candidate/* ]]
@@ -288,9 +288,9 @@ jobs:
 
       - name: Run trusted-base Script Water Treatment
         env:
-          CANDIDATE: \${{ github.workspace }}/candidate
-          TRUSTED: \${{ github.workspace }}/trusted
-          MAIN_SHA: \${{ steps.verify.outputs.main_sha }}
+          CANDIDATE: ${{ github.workspace }}/candidate
+          TRUSTED: ${{ github.workspace }}/trusted
+          MAIN_SHA: ${{ steps.verify.outputs.main_sha }}
         run: |
           set -euo pipefail
           node "$TRUSTED/tools/script-filter.js" \
@@ -301,8 +301,8 @@ jobs:
       - name: Run trusted static checker against candidate tree
         working-directory: candidate
         env:
-          CANDIDATE: \${{ github.workspace }}/candidate
-          TRUSTED: \${{ github.workspace }}/trusted
+          CANDIDATE: ${{ github.workspace }}/candidate
+          TRUSTED: ${{ github.workspace }}/trusted
         run: |
           set -euo pipefail
           node "$TRUSTED/tools/check.js" --root "$CANDIDATE" --strict
@@ -330,7 +330,7 @@ jobs:
       - name: Checkout exact candidate tree without write credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: \${{ needs.commit-generated-metadata.outputs.candidate_sha || github.event.workflow_run.head_sha }}
+          ref: ${{ needs.commit-generated-metadata.outputs.candidate_sha || github.event.workflow_run.head_sha }}
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -377,7 +377,7 @@ jobs:
       - name: Ensure Android SDK platform and build-tools
         run: |
           set -euo pipefail
-          SDK="\${ANDROID_HOME:-\${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           SDKM="$(command -v sdkmanager || true)"
@@ -415,17 +415,17 @@ jobs:
       - name: Create exact-SHA admission evidence
         id: evidence
         env:
-          GH_TOKEN: \${{ github.token }}
-          GH_REPO: \${{ github.repository }}
-          SOURCE_RUN_ID: \${{ github.event.workflow_run.id }}
-          SOURCE_HEAD_SHA: \${{ github.event.workflow_run.head_sha }}
-          SOURCE_BRANCH: \${{ github.event.workflow_run.head_branch }}
-          CANDIDATE_SHA: \${{ needs.trusted-static-admission.outputs.candidate_sha }}
-          MAIN_SHA: \${{ needs.trusted-static-admission.outputs.main_sha }}
-          DIFF_DIGEST: \${{ needs.trusted-static-admission.outputs.diff_digest }}
-          METADATA_RESULT: \${{ needs.commit-generated-metadata.result }}
-          STATIC_RESULT: \${{ needs.trusted-static-admission.result }}
-          REGRESSION_RESULT: \${{ needs.trusted-regression.result }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CANDIDATE_SHA: ${{ needs.trusted-static-admission.outputs.candidate_sha }}
+          MAIN_SHA: ${{ needs.trusted-static-admission.outputs.main_sha }}
+          DIFF_DIGEST: ${{ needs.trusted-static-admission.outputs.diff_digest }}
+          METADATA_RESULT: ${{ needs.commit-generated-metadata.result }}
+          STATIC_RESULT: ${{ needs.trusted-static-admission.result }}
+          REGRESSION_RESULT: ${{ needs.trusted-regression.result }}
         run: |
           set -euo pipefail
           [[ "$SOURCE_BRANCH" == candidate/* ]]
@@ -506,7 +506,7 @@ jobs:
       - name: Upload immutable evidence artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: nino-trusted-admission-\${{ github.event.workflow_run.head_sha }}
+          name: nino-trusted-admission-${{ github.event.workflow_run.head_sha }}
           path: evidence/trusted-admission-evidence.json
           if-no-files-found: error
           retention-days: 14
