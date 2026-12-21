@@ -133,6 +133,8 @@ jobs:
         run: node tools/test/web.test.js
       - name: MiM feedback UI browser integration
         run: node mim/tests/feedback-ui-test.js
+      - name: MiM cloud character and live appearance browser integration
+        run: node mim/tests/mim-e2e-browser-test.js
       - name: Provider endpoint and API regression tests
         run: |
           node tools/test/provider-endpoint-policy.test.js
