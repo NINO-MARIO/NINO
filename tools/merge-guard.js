@@ -3,6 +3,8 @@
 // Only the two publication jobs are optional on pull_request; Flux-Sim is path-aware.
 'use strict';
 
+const FLUX_SIM = 'Build sim APK and run on emulator';
+const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const REQUIRED_CHECKS = Object.freeze([
   'house',
   'Terminal Agent browser integration',
@@ -13,8 +15,6 @@ const REQUIRED_CHECKS = Object.freeze([
   'nds-core / build-wasm',
   TRUSTED_PR_SCRIPT_ADMISSION,
 ]);
-const FLUX_SIM = 'Build sim APK and run on emulator';
-const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const OPTIONAL_CHECKS = new Set(['Android APK', 'OTA web bundle']);
 const OPTIONAL_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
 
@@ -93,7 +93,7 @@ if (require.main === module) {
   const trustedArg = process.argv.find(a => a.startsWith('--require-trusted-pr-script-admission='));
   const trustedValue = trustedArg ? trustedArg.slice('--require-trusted-pr-script-admission='.length) : 'true';
   if (!['true', 'false'].includes(fluxValue) || !['true', 'false'].includes(trustedValue)) {
-    console.log('FAIL  --require-flux-sim ต้องเป็น true หรือ false');
+    console.log('FAIL  merge-guard flags ต้องเป็น true หรือ false');
     process.exit(1);
   }
   let raw = '';
