@@ -2,7 +2,8 @@
 'use strict';
 const assert = require('assert');
 const { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
-const run = (name, status = 'completed', conclusion = 'success', started_at = undefined, id = undefined) => ({ name, status, conclusion, ...(started_at ? {started_at} : {}), ...(id !== undefined ? {id} : {}) });
+let nextRunId = 1;
+const run = (name, status = 'completed', conclusion = 'success', started_at = '2026-12-21T16:00:00Z', id = nextRunId++) => ({ name, status, conclusion, ...(started_at ? {started_at} : {}), ...(id !== undefined ? {id} : {}) });
 const allRequired = (requireFluxSim = true, requireTrusted = true) =>
   [...REQUIRED_CHECKS.filter(name => requireTrusted || name !== TRUSTED_PR_SCRIPT_ADMISSION).map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
 
@@ -35,9 +36,9 @@ check('latest in-progress rerun blocks older success', () => {
   assert.strictEqual(judge(runs).ok, false);
 });
 check('ambiguous duplicate timestamps without ordered IDs fail closed', () => {
-  const runs = allRequired();
-  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z'));
-  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z'));
+  const runs = allRequired().filter(x => x.name !== 'house');
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', null));
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', null));
   assert.strictEqual(judge(runs).ok, false);
 });
 check('a required check skipped or neutral fails', () => {
