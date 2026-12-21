@@ -4,7 +4,7 @@
 
 ## แผนที่สถาปัตยกรรมและการรวมระบบ
 
-อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ และ [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง
+อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ, [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง และ [GitHub Workflow Delivery Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md) สำหรับกติกาส่ง PR แบบไม่ Draft, ตรวจด้วย GitHub Actions ตาม Head SHA, ไม่รอ Independent Review ที่ไม่ได้บังคับ, Merge โดยไม่ Rewrite และปิดวงจรงานให้ครบ
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
