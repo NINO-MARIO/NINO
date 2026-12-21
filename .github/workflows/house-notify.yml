@@ -33,6 +33,10 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: Perspective Log and call-budget regression tests
+        run: node house/perspective-log.test.js
+      - name: Honey Room admission model regression tests
+        run: node house/guest-admission-model.test.js
       - name: Script Water Treatment regression tests
         run: node tools/script-filter.test.js
       - name: Brain Registry contract tests (offline)
