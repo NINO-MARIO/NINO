@@ -83,3 +83,12 @@ After PR #291 has exact-head CI success, review, and merge evidence, close redun
 - explicitly rejected/deferred above with its reason preserved.
 
 Do not delete Git history or force-update branches. If a redundant branch is later deleted, keep the PR record and this ledger as the audit trail.
+
+
+## Exact-head merge gate
+
+- `tools/merge-guard.js` now requires these PR checks to exist exactly once and conclude `success`: `house`, `Terminal Agent browser integration`, `Static checks and tests`, `Decide what to build`, `Android local unit tests (PR only)`, `nds-core / probe-engine`, and `nds-core / build-wasm`.
+- Flux-Sim is additionally required when changed paths match the trigger set in `.github/workflows/android-sim.yml`; `tools/merge-guard.sh` derives this from the complete PR files list and fails closed if the number of fetched paths differs from GitHub's `changed_files`.
+- Only `Android APK` and `OTA web bundle` are explicitly optional for pull requests; they may be `skipped` or `neutral`. Every other check must be completed with `success`; missing, duplicate, queued, in-progress, failed, skipped, or neutral required checks block the guard.
+- `tools/test/merge-guard.test.js` is wired into the Android static-check workflow. The guard remains a CLI pre-merge check, not GitHub server-side branch protection; no branch protection is claimed.
+- The new trusted `pull_request_target` admission workflow is a bootstrap addition in #291 and cannot run from its own unmerged workflow file. Once merged, its check must also conclude `success` on subsequent main-targeted PRs; a skipped/failed result is not accepted as an unknown check.
