@@ -468,22 +468,10 @@ async function compatGenerate({ systemInstruction, contents, jsonMode = false, o
 // OpenAI Responses API: the API key is only read by the Android Native Vault bridge.
 // A browser-only build is intentionally refused so a raw key is never kept in WebView localStorage.
 const OPENAI_KEY = { vault: 'openai_key', bearer: true };
-async function openaiFetch(url, options, timeoutMs, value) {
-    const controller = new AbortController();
-    const externalSignal = options && options.signal;
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT);
-    const abort = () => controller.abort();
-    if (externalSignal) {
-        if (externalSignal.aborted) controller.abort();
-        else externalSignal.addEventListener('abort', abort, { once: true });
-    }
-    try {
-        return await keyedFetch(url, { ...options, signal: controller.signal }, value, OPENAI_KEY);
-    }
-    finally {
-        clearTimeout(timeoutId);
-        if (externalSignal) externalSignal.removeEventListener('abort', abort);
-    }
+function openaiFetch(url, options, value) {
+    // Preserve the caller's AbortSignal through the entire response stream.
+    // NativeBridge enforces connect/read timeouts and disconnects the request on abort.
+    return keyedFetch(url, options || {}, value, OPENAI_KEY);
 }
 function openaiResponseText(data) {
     if (data && typeof data.output_text === 'string' && data.output_text) return data.output_text;
@@ -513,7 +501,7 @@ async function testOpenAI(cfg) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ model, input: 'Reply with OK.', max_output_tokens: 8 })
-        }, TEST_TIMEOUT, c.openaiApiKey);
+        }, c.openaiApiKey);
         if (!res.ok) {
             const body = await res.json().catch(() => ({}));
             const msg = body.error && (body.error.message || body.error) || 'HTTP ' + res.status;
@@ -560,7 +548,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
         signal
-    }, Math.max(FETCH_TIMEOUT, 90000), key);
+    }, key);
     if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         const msg = data.error && (data.error.message || data.error) || 'HTTP ' + res.status;
