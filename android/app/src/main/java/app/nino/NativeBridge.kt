@@ -106,6 +106,10 @@ class NativeBridge(
                     url.host.equals("gateway.9arm.co", true) &&
                     authHeader.isEmpty() &&
                     authQuery.isEmpty()
+                "openai_key" -> secureOrigin &&
+                    url.host.equals("api.openai.com", true) &&
+                    authHeader.isEmpty() &&
+                    authQuery.isEmpty()
                 "gp_token", "claude_proxy_token" -> secureOrigin &&
                     url.host.equals("nino-proxy-oregon.onrender.com", true) &&
                     authHeader.isEmpty() &&
@@ -130,6 +134,7 @@ class NativeBridge(
             "github_token" -> "GitHub Token"
             "gemini_key" -> "Gemini API key"
             "ninearm_key" -> "9arm API key"
+            "openai_key" -> "OpenAI API key"
             "gp_token" -> "Gemini proxy token"
             "claude_proxy_token" -> "Claude proxy token"
             else -> null
