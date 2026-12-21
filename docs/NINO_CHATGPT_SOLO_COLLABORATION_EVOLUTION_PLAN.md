@@ -164,6 +164,14 @@ External patterns are inspiration, not architecture authority.
 
 NINO already has its own collaboration, knowledge, execution, and governance concepts. Outside research should be translated into NINO-native improvements only after a gap is demonstrated.
 
+### Research references
+
+- GitHub, [Automate repository tasks with GitHub Agentic Workflows](https://github.blog/ai-and-ml/automate-repository-tasks-with-github-agentic-workflows/) (2026-02-13).
+- Mahdi Talal, [Autonomous AI Coding Pipeline](https://mahditalal.com/work/autonomous-ai-coding-pipeline) (2026-09-30; self-reported case study).
+- Anthropic, [Redesigning source control for the age of AI](https://www.anthropic.com/research/redesigning-source-control) (2026-10-13).
+- ESEM 2026, [AI-to-AI Code Reviews of GitHub Pull Requests](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESEM.2026.75).
+- GitHub Changelog, [Copilot Automations: easier sharing and new tools](https://github.blog/changelog/2026-12-15-copilot-automations-easier-sharing-and-new-tools/) (2026-12-15).
+
 ## 8. Phased evolution backlog — proposals, not automatic activation
 
 | Phase | Focus | Candidate outcome | Admission condition |
