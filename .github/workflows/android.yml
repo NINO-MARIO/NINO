@@ -2,8 +2,8 @@ name: NINO Android APK
 
 # Two products come out of one push:
 #   web  -> a signed OTA bundle (about 1 minute). The installed app downloads it by itself (Build button / update banner).
-#   apk  -> the native app (about 5-8 minutes). Only needed when Kotlin/Java/Gradle files under android/ changed.
-# The logic lives in tools/ci/*.sh so it can be updated through the zip; this file rarely needs re-uploading.
+#   apk  -> the native app (about 5-8 minutes). Built for Android sources/assets/Gradle or Android CI pipeline changes.
+# The logic lives in tools/ci/*.sh; those scripts also trigger validation when changed.
 on:
   pull_request:
     branches: [main, master]
@@ -16,13 +16,17 @@ on:
         default: both
   push:
     branches: [main, master]
-    # Uploading only the zip (before it is unpacked) must not start a build: there is nothing to check yet.
-    paths-ignore:
-      - '*.zip'
-      # กุญแจเซ็นแก้ workflow หรือเก็บกุญแจไม่ควรสร้าง APK ใหม่ (ต้องรันด้วยมือเท่านั้น)
-      - 'android/signing/**'
-      - '.github/workflows/**'
-      - 'android/ci/**'
+    # Run Android validation when Android sources, its own workflow, or build/CI scripts change.
+    # Uploading only the zip must not start a build; signing-key material remains excluded.
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+      - 'tools/ci/**'
+      - 'tools/ci-gate.sh'
+      - 'tools/check.js'
+      - 'tools/test/apk-compat.test.sh'
+      - 'tools/test/signing-gate.test.sh'
+      - '!android/signing/**'
 
 concurrency:
   group: nino-android-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
