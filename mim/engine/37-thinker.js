@@ -735,7 +735,7 @@ const ALT_ANSWER_CHARS = 60;
             task: 'fly.rank',
             input: { text: input, candidates: questions },
             contextRefs: [],
-            constraints: { deadlineMs: 50 },
+            constraints: {},
             policy: { network: 'local-only' }
           });
           const ranked = result && result.status === 'ok' && result.value && result.value.candidates;
