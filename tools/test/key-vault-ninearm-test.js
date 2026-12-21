@@ -6,6 +6,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 function ok(c, n, extra) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n + (extra ? ' — ' + extra : '')); } }
 const NINEARM_SECRET = 'TEST-NINEARM-SECRET-3333';
+const OPENAI_SECRET = 'TEST-OPENAI-SECRET-7777';
 const PH = '••••(ตู้นิรภัย)';
 
 const STUB = `(function () {
@@ -46,6 +47,16 @@ const STUB = `(function () {
   try {
     const P = h.page;
     const seenAuth = [];
+    const seenOpenAIAuth = [];
+    await P.route('https://api.openai.com/**', async route => {
+      const req = route.request();
+      seenOpenAIAuth.push(req.headers()['authorization'] || '');
+      if (req.postDataJSON().stream) {
+        route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: {"type":"response.output_text.delta","delta":"OK"}\\n\\ndata: {"type":"response.completed","response":{"usage":{"output_tokens":1}}}\\n\\n' });
+      } else {
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'resp_test', output_text: 'OK', output: [{ type: 'message', content: [{ type: 'output_text', text: 'OK' }] }], usage: { output_tokens: 1 } }) });
+      }
+    });
     await P.route('https://gateway.9arm.co/**', route => {
       seenAuth.push(route.request().headers()['authorization'] || '');
       route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"message":"test"}}' });
@@ -88,6 +99,40 @@ const STUB = `(function () {
     await P.evaluate(() => setCfg(Object.assign(getCfg(), { ninearmApiKey: '' })));
     await sleep(200);
     ok(!('ninearm_key' in (await P.evaluate(() => window.__vaultDump()))), 'ล้าง ninearmApiKey แล้วลบออกจากตู้');
+
+    // OpenAI Responses API: key is vaulted and only the pinned api.openai.com origin receives Bearer auth.
+    await P.evaluate((k) => setCfg(Object.assign(getCfg(), {
+      provider: 'openai', openaiApiKey: k, openaiModel: 'gpt-6-luna',
+      openaiBaseUrl: 'https://api.openai.com/v1'
+    })), OPENAI_SECRET);
+    await sleep(250);
+    const openaiStored = await P.evaluate(() => localStorage.getItem('nino-config-v3') || '');
+    const openaiCfg = JSON.parse(openaiStored || '{}');
+    ok(openaiCfg.openaiApiKey === PH, 'OpenAI key becomes a Native Vault placeholder');
+    ok(!openaiStored.includes(OPENAI_SECRET), 'OpenAI secret is absent from localStorage');
+    ok((await P.evaluate(() => window.__vaultDump())).openai_key === OPENAI_SECRET, 'OpenAI secret is stored in openai_key vault slot');
+
+    await P.evaluate(() => testOpenAI(getCfg())).catch(() => {});
+    await sleep(250);
+    const openaiSent = await P.evaluate(() => window.__sent.filter(x => /api\.openai\.com/.test(x.url)));
+    ok(openaiSent.length > 0 && openaiSent.every(x => x.authVault === 'openai_key' && !x.authHeader && !x.authQuery), 'OpenAI test request uses only authVault=openai_key', JSON.stringify(openaiSent.slice(0, 1)));
+    ok(openaiSent.every(x => !Object.keys(x.headers || {}).some(k => /^authorization$/i.test(k))), 'JS does not send the Authorization header');
+
+    const nonStream = await P.evaluate(() => openaiGenerate({ systemInstruction: 'Be concise.', contents: [{ role: 'user', parts: [{ text: 'Say OK' }] }] })).catch(e => 'ERR:' + e.message);
+    ok(nonStream === 'OK', 'Responses API non-stream response is parsed', String(nonStream));
+    const streamed = await P.evaluate(async () => {
+      let got = '';
+      const result = await openaiGenerate({ contents: [{ role: 'user', parts: [{ text: 'Say OK' }] }], onChunk: chunk => { got += chunk; } });
+      return { result, got };
+    }).catch(e => ({ result: 'ERR:' + e.message, got: '' }));
+    ok(streamed.result === 'OK' && streamed.got === 'OK', 'Responses API SSE delta is streamed', JSON.stringify(streamed));
+    ok(seenOpenAIAuth.length >= 3 && seenOpenAIAuth.every(a => a === 'Bearer ' + OPENAI_SECRET), 'only api.openai.com receives the vaulted Bearer key', JSON.stringify(seenOpenAIAuth.slice(0, 1)));
+    const openaiHtml = await P.evaluate(() => document.documentElement.outerHTML);
+    ok(!openaiHtml.includes(OPENAI_SECRET), 'OpenAI secret is absent from DOM');
+
+    await P.evaluate(() => setCfg(Object.assign(getCfg(), { openaiApiKey: '' })));
+    await sleep(200);
+    ok(!('openai_key' in (await P.evaluate(() => window.__vaultDump()))), 'clearing OpenAI API key removes its vault entry');
   } finally {
     await h.close();
   }
