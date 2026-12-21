@@ -67,7 +67,7 @@
   "docs/MULTI_BRAIN_AUDIT.md": "บันทึกผลตรวจสอบ Multi-Brain แบบ checkpoint: หลักฐานจาก source, การเชื่อมต่อ, test coverage, CI และช่องว่างที่ยังต้องพิสูจน์",
   "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาเหตุการณ์สตรีมคำตอบ Multi-Brain: request ID, ลำดับ event, provisional/final output และการยกเลิก",
   "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission",
-  "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, non-draft PR delivery, pull_request/synchronize exact-head checks, merge-commit integration และบันทึก PR เก่าเชิงประวัติ",
+  "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
   "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM ในฐานะผู้ช่วยความรู้ส่วนตัวและผู้ประสานงาน Terminal Agent พร้อม task envelope, lifecycle, สิทธิ์จำกัด และข้อกำหนด AGPL สำหรับ Jenny",
   "docs/PR205_PERMANENT_IDENTITY.md": "กฎถาวรและแผนที่ตัวตน NINO: รักษา PR #205, บรรพบุรุษ Git, ความสามารถเดิม, หลักฐาน และขอบเขตความเป็นส่วนตัวของ MiM",
   "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ",
