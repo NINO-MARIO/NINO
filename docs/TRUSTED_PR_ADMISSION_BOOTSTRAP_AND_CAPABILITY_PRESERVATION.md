@@ -1,9 +1,16 @@
 # Trusted PR Admission Bootstrap and Capability Preservation Plan
 
-**Status:** Proposed engineering plan; documentation only. This file does not activate a workflow, grant permissions, waive a required check, or authorize a merge.
+**Status:** Historical bootstrap decision record. The one-time workflow correction was implemented by PR #295 and the restored trusted-admission path was verified on a fresh exact-head PR by PR #296. This is not a pending bootstrap proposal or a standing merge exception. This file does not activate a workflow, grant permissions, waive a required check, or authorize a merge.
 **Repository baseline reviewed:** `main` at `c5280851687e0015b12294595bd1b3b52f8233a0`.
 **Related change:** PR #294, head `5cd14ebb832b1623401070ec9f230f0dd0e98c8e`.
 **Scope:** Trusted PR Script Water Treatment bootstrap and preservation of existing Terminal Agent capability.
+
+## Current implementation status (2026-12-22)
+
+- PR #295 merged as `259aa8c9e69b19c748ba12dcc988f7fdeaaef8c1`. It added the missing step-scoped `PR_BASE_SHA` environment value to the trusted workflow's PR-head fetch step. The documented one-time bootstrap was used only for that exact correction; its original failed trusted check remains recorded transparently in the PR history.
+- PR #296 merged as `baddde6b2eac422820281c44a64b74c35e6d688e`. It recorded post-bootstrap boundary corrections and reported a successful fresh `Trusted-base PR script admission` check on exact head `662f80b781e478eaf99e7591d967166aa2214edd` (run `50891171094`, check-run `157087521622`).
+- The normal trusted admission check remains required. Every later PR must obtain fresh evidence for its own exact head and current base; historical success is not reusable evidence.
+- Do not repeat the bootstrap procedure, expand the PR #291 exception, or treat this document's historical alternatives/checklist as active authorization. Inspect the live workflow, Merge Guard, and exact-head checks before acting.
 
 ## 1. Verified repository facts
 
@@ -28,9 +35,9 @@ The steady state must be:
 6. A head, base, or relevant diff change invalidates prior evidence and causes a fresh run.
 7. Merge Guard accepts only complete, current, exact-head evidence and remains fail-closed on missing, stale, ambiguous, skipped, or mismatched checks.
 
-## 3. One-time bootstrap decision path
+## 3. Original one-time bootstrap decision path (resolved by PR #295)
 
-PR #294 has a bootstrap dependency: the corrected `pull_request_target` workflow is in the PR, while GitHub loads the currently active workflow from the default branch. Resolve this as a one-time bootstrap problem, not as a reason to weaken normal PR validation.
+PR #294 had a bootstrap dependency: the corrected `pull_request_target` workflow was in the PR, while GitHub loaded the currently active workflow from the default branch. This historical dependency was resolved by the owner-authorized, narrowly scoped PR #295 workflow correction described above. The alternatives below record the decision analysis; they are not open options or instructions to repeat the bootstrap.
 
 Before choosing a mechanism, inspect whether a trusted default-branch workflow already exists that can safely perform the complete PR-bound admission and produce the required check identity. The current Terminal Agent candidate controller does not meet that contract and is supplemental evidence only.
 
@@ -71,7 +78,7 @@ Every change touching Terminal Agent, its adapters, tools, workspace, browser in
 
 If preservation cannot be demonstrated, quarantine the proposed change rather than deleting or weakening the existing capability.
 
-## 6. Verification and acceptance checklist
+## 6. Original verification and acceptance checklist (historical)
 
 - [ ] Confirm the active default-branch workflow revision and its source SHA.
 - [ ] Reproduce the original missing-`PR_BASE_SHA` failure from recorded logs.
