@@ -155,7 +155,7 @@ PR #291 adds `.github/workflows/pr-script-water-treatment.yml`, a separate trust
 - it runs the trusted-base `tools/script-filter.js` against the PR worktree;
 - it has read-only `contents` and `pull-requests` permissions and does not write metadata or promote the PR.
 
-Because GitHub loads `pull_request_target` workflow definitions from the base branch, this newly added workflow cannot execute for PR #291 before it is merged. It is intended to protect subsequent main-targeted PRs. It is a script-admission gate, not the entire candidate-promotion controller, and does not by itself replace server-side branch protection or the exact-head merge guard.
+Because GitHub loads `pull_request_target` workflow definitions from the base branch, this newly added workflow cannot execute for PR #291 before it is merged. It is intended to protect subsequent main-targeted PRs. It is a script-admission gate, not the entire candidate-promotion controller, and does not by itself replace server-side branch protection or the exact-head merge guard. The exact-head merge guard requires this check on subsequent main-targeted PRs; PR #291 alone has a bootstrap exception because its own base does not yet contain the workflow.
 
 ### Candidate execution boundary
 
