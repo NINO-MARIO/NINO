@@ -85,7 +85,7 @@ function openSettings() {
                 openaiApiKey: openaiKey ? openaiKey.value.trim() : '',
                 openaiModel: openaiModel && openaiModel.value.trim() || 'gpt-6-luna'
             }));
-            if (openaiKey) openaiKey.value = KEY_PH;
+            if (openaiKey) openaiKey.value = getCfg().openaiApiKey === KEY_PH ? KEY_PH : '';
             result = await testOpenAI(getCfg());
         } catch (e) {
             result = { ok: false, error: String(e && e.message || e).slice(0, 120) };
@@ -201,7 +201,7 @@ async function saveSettings() {
         await setCfg(cfg);
         if (cfg.provider === 'openai') {
             const keyInput = document.getElementById('cfg-openai-key');
-            if (keyInput) keyInput.value = KEY_PH;
+            if (keyInput) keyInput.value = getCfg().openaiApiKey === KEY_PH ? KEY_PH : '';
         }
     } catch (e) {
         toast('บันทึกไม่สำเร็จ: ตู้นิรภัยเขียนข้อมูลไม่ได้ (' + String(e && e.message || e).slice(0, 100) + ')');
