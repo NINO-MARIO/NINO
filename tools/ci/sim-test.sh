@@ -22,6 +22,37 @@ adb logcat -c
 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 check "ติดตั้ง $PKG สำเร็จ" $?
 
+# Flux-Sim home: ตรวจว่าหน้า launcher ใหม่แสดงข้อมูลจำลองครบและเปิด NINO ได้จริง
+adb shell am start -W -n "$PKG/app.nino.SimHomeActivity" > "$OUT/sim-home-launch.txt" 2>&1
+grep -q "Status: ok" "$OUT/sim-home-launch.txt"
+check "เปิด Flux-Sim home ได้" $?
+sleep 3
+adb shell uiautomator dump /sdcard/ui-sim-home.xml > /dev/null 2>&1
+adb pull /sdcard/ui-sim-home.xml "$OUT/ui-sim-home.xml" > /dev/null 2>&1
+python3 - "$OUT/ui-sim-home.xml" <<'PY'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+checks = {
+    "แบรนด์ NINO แสดงบนหน้า Sim": 'text="NINO"' in s,
+    "ป้าย SIMULATION HOME แสดง": 'SIMULATION HOME' in s,
+    "สถานะ TEST BUILD และ OTA OFF แสดง": 'TEST BUILD' in s and 'OTA OFF' in s,
+    "ปุ่มเปิด NINO เข้าถึงได้": 'content-desc="เปิด NINO"' in s,
+}
+with open(sys.argv[1] + ".checks", "w", encoding="utf-8") as f:
+    for name, ok in checks.items():
+        print(("ผ่าน: " if ok else "ไม่ผ่าน: ") + name)
+        f.write(name + "=" + ("true" if ok else "false") + "\\n")
+sys.exit(0 if all(checks.values()) else 1)
+PY
+check "Flux-Sim home แสดงองค์ประกอบหลักครบ" $?
+adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
+check "บันทึกภาพหน้า Flux-Sim home ได้" $?
+adb shell input tap 180 600
+sleep 8
+SIM_TOP=$(adb shell dumpsys activity activities 2>&1 | grep "topResumedActivity" | head -1)
+grep -q "$PKG/app.nino.MainActivity" <<< "$SIM_TOP"
+check "แตะการ์ด NINO จากหน้า Sim แล้วเปิด MainActivity ได้" $?
+
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
 # อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
 # -W รอจนระบบรายงานผล (Status: ok) เก็บผลทุกรอบไว้ตรวจย้อนหลังใน launch-N.txt
