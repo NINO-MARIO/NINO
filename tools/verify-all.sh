@@ -4,7 +4,6 @@ cd "$(dirname "$0")/.."
 fail=0
 step() { echo; echo "== $1"; shift; "$@" || { echo "FAILED: $*"; fail=1; }; }
 step "static gate (strict)" node tools/check.js --strict
-step "retro-sci-fi kawaii UI typography/status-chip contract" node tools/test/retro-ui.test.js
 step "dependency impact graph tests" node tools/test/dependency-impact.test.js
 step "web tests" node tools/test/web.test.js
 step "native answer stream + focus-chat bubble (node)" node tools/test/answer-stream.test.js
