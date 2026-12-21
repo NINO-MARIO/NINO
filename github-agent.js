@@ -562,8 +562,33 @@ if(S.tree!==rootTree||S.treeKey!==rootKey||JSON.stringify(cfg())!==configStamp||
 S.turn.read+=txt.length;
 return good('[grep /'+pat+'/ hits='+cnt+' ไฟล์ที่ค้น '+scan.length+'/'+paths.length+failedNote+limitNote+fileLimitNote+treeNote+hitNote+(outputLimit?' — OUTPUT_LIMIT':'')+']\n'+(txt||'(ไม่พบ)'));
 };
+async function guardPath(p,operation,approve){
+var clean=norm(p),scope=stageStorageKey(),stamp=JSON.stringify(cfg()),tree=await loadTree(false);
+if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==stamp||tree!==S.tree)throw new Error('Repository/Branch เปลี่ยนระหว่างตรวจ File Guardrails — ยกเลิก '+operation);
+var entry=tree.map['tools/file-guardrails.json'];
+if(!entry)throw new Error('ไม่พบ committed tools/file-guardrails.json — ปฏิเสธ '+operation+' แบบ fail-closed');
+var raw=await blob(entry.sha);
+if(scope!==stageStorageKey()||S.stageKey!==scope||JSON.stringify(cfg())!==stamp||tree!==S.tree)throw new Error('Repository/Branch หรือ Guardrails เปลี่ยนระหว่างตรวจ — ยกเลิก '+operation);
+var policy;
+try{policy=JSON.parse(raw);}catch(e){throw new Error('File Guardrails JSON เสียหาย — ปฏิเสธ '+operation);}
+var groups=['protected_paths','immutable_paths','critical_paths','generated_paths'];
+if(!policy||policy.schema_version!==1||policy.default!=='review-required'||!policy.principles||policy.principles.fail_closed!==true||policy.principles.never_auto_approve!==true||policy.principles.unknown_paths_require_review!==true||groups.some(function(k){return !Array.isArray(policy[k]);})||!policy.protected_paths.includes('android/signing/')||!policy.immutable_paths.includes('house/CAPABILITIES-LOCKED.md'))throw new Error('File Guardrails policy ไม่ครบหรืออ่อนกว่าข้อบังคับ — ปฏิเสธ '+operation);
+function matches(rule){return rule.endsWith('/')?clean.indexOf(rule)===0:clean===rule;}
+var kind='unknown';
+for(var i=0;i<groups.length;i++){if(policy[groups[i]].some(matches)){kind=['protected','immutable','critical','generated'][i];break;}}
+if(kind==='protected'&&!PROT.test(clean))throw new Error('Protected policy ไม่ตรงกับ PROT เดิม — ปฏิเสธ '+operation);
+if(kind==='immutable')throw new Error('ไฟล์ immutable ห้ามแก้ไข: '+clean);
+if(kind==='generated')throw new Error('ไฟล์ generated ห้ามแก้ด้วย GitHub Agent; ให้ใช้ generator หลัง source integration: '+clean);
+if(approve&&(kind==='critical'||kind==='unknown')){
+var label=kind==='critical'?'ไฟล์สำคัญ':'ไฟล์ไม่รู้จัก';
+if(!askUser('File Guardrails: '+label+' '+clean+' ('+operation+') ต้องการดำเนินการต่อหรือไม่?'))throw new Error('ไม่ได้รับการยืนยันสำหรับ '+clean+' — ไม่มีการเขียนไฟล์');
+}
+return kind;
+}
+async function guardStagePath(p,operation){return guardPath(p,operation,true);}
 T.gh_edit=async function(a){
 var p=norm(a.path),ops=a.ops,scope=stageStorageKey(),startRev=rev(p);
+ await guardStagePath(p,'stage edit');
 if(!Array.isArray(ops)||!ops.length)return fail('ops ว่าง');
 if(ops.length>40)return fail('ops เกิน 40 รายการ แยกเป็นหลายคำสั่ง');
 var cur=await getText(p);
@@ -587,6 +612,7 @@ return good('OK '+p+' rev='+rev(p)+' Δ'+(dl>=0?'+':'')+dl+' chars '+A.length+'�
 };
 T.gh_create=async function(a){
 var p=norm(a.path),c=String(a.content==null?'':a.content),scope=stageStorageKey(),startRev=rev(p);
+ await guardStagePath(p,'stage create');
 if(!c)return fail('content ว่าง');
 if(c.length>LIM.createMax)return fail('content ใหญ่เกิน '+LIM.createMax+' chars แยกสร้างเป็นหลายไฟล์/ใช้ gh_edit append');
 var ex=await getText(p);
@@ -606,6 +632,7 @@ return good('OK '+(ex===null?'สร้าง ':'เขียนทับ ')+p+'
 };
 T.gh_delete=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),startRev=rev(p),ex=await getText(p);
+ await guardStagePath(p,'stage delete');
 if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมลบไฟล์ — กรุณาลองใหม่');
 if(rev(p)!==startRev)return fail('ไฟล์ '+p+' ถูก Stage เปลี่ยนระหว่างอ่าน — กรุณาอ่านใหม่แล้วลองอีกครั้ง');
 if(ex===null)return fail('ไม่พบไฟล์ '+p);
@@ -617,6 +644,8 @@ return good('OK ลบ '+p+' (stage แล้ว)');
 };
 T.gh_move=async function(a){
 var f=norm(a.from),t=norm(a.to),scope=stageStorageKey(),fromRev=rev(f),toRev=rev(t),src=await getText(f);
+ await guardStagePath(f,'stage move source');
+ await guardStagePath(t,'stage move destination');
 if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเตรียมย้ายไฟล์ — กรุณาลองใหม่');
 if(rev(f)!==fromRev||rev(t)!==toRev)return fail('ไฟล์ต้นทางหรือปลายทางถูก Stage เปลี่ยนระหว่างเตรียมย้าย — กรุณาอ่านใหม่');
 if(f===t)return fail('ต้นทางและปลายทางเป็นไฟล์เดียวกัน');
@@ -700,6 +729,14 @@ if(!msg)return fail('message required');
 var bump=null;
 if(AUTO_BUMP&&!a.noBump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';})){try{bump=await bumpVersion(msg);}catch(e){bump=null;}if(!commitStateValid())return fail('การตั้งค่า GitHub หรือ Staged Changes เปลี่ยนระหว่างเตรียม version bump — ยกเลิก commit');if(bump&&ps.indexOf('version.js')<0){var vs=S.staged['version.js'];if(vs){snapshot['version.js']={text:vs.text,base:vs.base,baseSha:vs.baseSha,crlf:vs.crlf,rev:vs.rev,del:vs.del};ps.push('version.js');}else bump=null;}}
 var bumpSkipped=AUTO_BUMP&&!a.noBump&&!bump&&ps.some(function(p){return RUNTIME.test(p)&&p!=='version.js';});
+var guardClasses={},guardErrors=[];
+for(var gi=0;gi<ps.length;gi++){
+try{guardClasses[ps[gi]]=await guardPath(ps[gi],'commit',false);}
+catch(ge){guardErrors.push(String(ge&&ge.message||ge));}
+}
+if(guardErrors.length)return fail('File Guardrails ปฏิเสธ commit: '+guardErrors.join('; '));
+var reviewPaths=ps.filter(function(p){return guardClasses[p]==='critical'||guardClasses[p]==='unknown';});
+if(reviewPaths.length&&!askUser('File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ/ไม่รู้จักก่อน commit: '+reviewPaths.join(', ')+'. ยืนยันให้ดำเนินการต่อหรือไม่?'))return fail('ไม่ได้รับการยืนยันจากผู้ใช้ — ไม่มีการ commit');
 var pr=ps.filter(function(p){return PROT.test(p);});
 var big=ps.filter(function(p){var s=snapshot[p];if(s.del||s.base==null)return false;var g=s.text.length-s.base.length;return g>40000||(s.base.length>20000&&g>s.base.length*0.25);});
 if(pr.length||big.length){var why=(pr.length?'แตะไฟล์ระบบ: '+pr.join(', ')+'. ':'')+(big.length?'ไฟล์โตผิดปกติ: '+big.join(', ')+'. ':'');if(!(a.confirm||a.approved))return fail(why+'ต้องส่ง confirm:true และผู้ใช้ต้องกดอนุมัติ');if(!askUser('NINO ขอ commit — '+why+'อนุมัติไหม?'))return fail('ผู้ใช้ไม่อนุมัติ');}
@@ -809,6 +846,7 @@ return good(j.map(function(x){return String(x.sha||'').slice(0,7)+' '+String(x.c
 };
 T.gh_restore=async function(a){
 var p=norm(a.path),ref=String(a.ref||'').trim(),scope=stageStorageKey(),startRev=rev(p);
+await guardStagePath(p,'stage restore');
 if(!ref)return fail('ref required (sha จาก gh_history)');
 var r=await api('GET','/contents/'+encPath(p)+'?ref='+encodeURIComponent(ref),null,'application/vnd.github.raw+json');
 if(scope!==stageStorageKey()||S.stageKey!==scope)return fail('Repository/Branch เปลี่ยนระหว่างเรียกคืนไฟล์ — กรุณาลองใหม่');
@@ -906,7 +944,7 @@ return o.join('\n');
 function wantsGH(text){return configured()&&/github|repo\b|รีโป|commit|คอมมิท|gh_|แก้แอป|ตัวแอป|nino.*(แก้|อัป)|อัป(เกรด|เดต)ตัวเอง|อัพ(เกรด|เดต)ตัวเอง|แก้(โค้ด)?ตัวเอง|โค้ดตัวเอง/i.test(String(text||''));}
 function setHooks(h){Object.keys(h||{}).forEach(function(k){H[k]=h[k];});}
 function ensureTree(){return configured()?loadTree(false).catch(function(){return null;}):Promise.resolve(null);}
-function stageText(p,text){syncStageScope();var pp=norm(p),scope=stageStorageKey(),startRev=rev(pp);return getText(pp).then(function(cur){if(scope!==stageStorageKey()||S.stageKey!==scope)throw new Error('Repository/Branch เปลี่ยนระหว่างเตรียม stage — กรุณาลองใหม่');if(rev(pp)!==startRev)throw new Error('ไฟล์ '+pp+' ถูก stage เปลี่ยนระหว่างเตรียม — กรุณาอ่านใหม่แล้วลองอีกครั้ง');var e0=S.tree&&S.tree.map[pp];put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
+function stageText(p,text){syncStageScope();var pp=norm(p),scope=stageStorageKey(),startRev=rev(pp);return guardStagePath(pp,'stage text').then(function(){return getText(pp);}).then(function(cur){if(scope!==stageStorageKey()||S.stageKey!==scope)throw new Error('Repository/Branch เปลี่ยนระหว่างเตรียม stage — กรุณาลองใหม่');if(rev(pp)!==startRev)throw new Error('ไฟล์ '+pp+' ถูก stage เปลี่ยนระหว่างเตรียม — กรุณาอ่านใหม่แล้วลองอีกครั้ง');var e0=S.tree&&S.tree.map[pp];put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
 function readText(p){return getText(norm(p));}
 T.gh_diagnose=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),stamp=JSON.stringify(cfg()),txt=await getText(p);
