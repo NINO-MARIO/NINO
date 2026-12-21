@@ -280,6 +280,9 @@
       "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
       "tests": [
         "tools/test/web.test.js"
+      ],
+      "preserves": [
+        "NINO-SKILL-LIBRARY-SYSTEM-MAP"
       ]
     }
   ]
