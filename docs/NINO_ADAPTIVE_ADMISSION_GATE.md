@@ -8,6 +8,12 @@ Provide one risk-adaptive admission policy for direct-to-main candidate promotio
 
 This design extends the existing `tools/check.js`, `tools/ci-gate.sh`, `tools/verify-all.sh`, Script Water Treatment, and capability-map work. It must not create a parallel general-purpose test runner or duplicate existing checks.
 
+## Security trust boundary
+
+**Do not treat candidate-push workflow success as trusted admission evidence.** The workflow definition, checker scripts, gate tests, and artifacts on a candidate ref are candidate-controlled. The authoritative controller must run from trusted default-branch code, verify exact repository/base/head/diff identity, reject gate-authority changes before candidate execution, and run trusted gate implementations. The write-capable generated-metadata workflow must accept only artifacts produced by that trusted controller, never candidate-produced artifacts.
+
+See [Admission Gate Trust Boundary](ADMISSION_GATE_TRUST_BOUNDARY.md) for the threat model, required controller design, artifact provenance rules, scheduler constraints, lane boundaries, and adversarial tests.
+
 ## Candidate lifecycle
 
 1. **Candidate preparation** — create a short-lived candidate branch from an exact current `main` SHA. The candidate is not a PR and must not write to `main`.
