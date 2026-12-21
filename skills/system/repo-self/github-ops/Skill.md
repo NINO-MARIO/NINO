@@ -1,4 +1,5 @@
 # github-ops
+เมื่อประสาน PR/branch หรือใช้ gh_* ให้ตรวจ base SHA, head SHA และผล CI ก่อนแก้หรือปิดงาน
 
 ## Scope
 This skill governs repository work through the NINO in-app `gh_*` workflow. It is not a claim that an external GitHub connector, shell, checkout, browser, or workflow-dispatch tool exists in every runtime. Use only tools actually available in the current session.
