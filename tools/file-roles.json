@@ -449,5 +449,6 @@
   "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md": "นโยบายวงจรส่งมอบงานผ่าน GitHub: ประตูตรวจของทีม, pull_request/synchronize, exact Head SHA, Static Gate/CODEMAP, เงื่อนไข Merge, การรักษาประวัติ และการปิด PR/งาน; แนวทางอ้างอิงสำหรับรีโปอื่นโดยต้องปรับตามกติกาจริง",
   "tools/dependency-impact.js": "วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic",
   "js/answer-stream.js": "ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย",
-  "tools/test/answer-stream.test.js": "เทสต์ตัวรับ event และการเชื่อมบับเบิล focus-chat: Thai grapheme carry, stale/duplicate/gap, error/cancel, preview replacement, no duplicate, legacy callback"
+  "tools/test/answer-stream.test.js": "เทสต์ตัวรับ event และการเชื่อมบับเบิล focus-chat: Thai grapheme carry, stale/duplicate/gap, error/cancel, preview replacement, no duplicate, legacy callback",
+  "house/NINO-DEATH-CODE.md": "นโยบายการคัดกรอง PR และสคริปต์ NINO: Script Water Treatment, หลักฐาน, การรักษาฐาน PR #205 และขอบเขตอำนาจ"
 }
