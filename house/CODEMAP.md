@@ -31,7 +31,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 8 | — |
 
-## js/ (ชั้นแอป) — 94 ไฟล์
+## js/ (ชั้นแอป) — 95 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -40,6 +40,7 @@
 | `js/agent-online.js` | เอเจนต์ออนไลน์ (อากาศ ค่าเงิน สถานที่ วิกิ): เรียก API ได้เฉพาะ 6 โฮสต์ที่อนุมัติ ผ่าน https และ timeout 9 วินาที ปิดไว้ก่อน (สวิตช์ nino.agentOnline) | 135 | — |
 | `js/amongai-core.js` | แกนเกม Among AI: เครื่องจำลองและสมองผู้เล่นจาก among-us-ai (MIT) รวมเป็นไฟล์เดียวให้รันในเบราว์เซอร์ (สร้างจาก among-us-ai/src ด้วยการห่อโมดูล ไม่แก้กติกา) | 1810 | fs, path, mods, createRng, randomSeed, TEXT, say, clock, BOARD, SPEED, ROOMS, ROOM_NAMES … (+51) |
 | `js/amongai.js` | หน้าเกม Among AI ในแอป: ปุ่มเปิดบนแถบเครื่องมือ แผนที่ ฟีดเหตุการณ์ และต่อสมองกับโมเดลที่ NINO ตั้งไว้ | 756 | MAX_CALLS, MAX_FAILS, HUMAN_NAME, NAMES, COLOR_KEYS, WIN, WHY, SABO, ACT, DELAY, SKIP, NOTE … (+47) |
+| `js/answer-stream.js` | ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย | 62 | — |
 | `js/api-guard.js` | ตัวคุมการเรียกเครือข่าย: timeout, retry พร้อมถอยหลัง, ตัวตัดวงจรต่อโฮสต์, รู้สถานะออนไลน์/ออฟไลน์ | 40 | HOSTS, DEF, hostOf, st, isOpen, markFail, markOk, sleep, retryable, guardedFetch, h, ac … (+5) |
 | `js/assoc-recall.js` | การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม) | 68 | — |
 | `js/auto-route.js` | เลือกโหมดงานอัตโนมัติจากข้อความ (แก้แอป / คุย / Local AI / Workshop) แทนปุ่มโฟกัสแมนนวล | 23 | LS, TASK, CHAT_ONLY, localReady, decide, t, prev, s |
@@ -68,7 +69,7 @@
 | `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ | 130 | — |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ | 249 | — |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
-| `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น | 16 | CSYS, plain, rosterHas, chatMemBlock, chatMemUpdate, txt, chatTurn, cs, out, or |
+| `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น | 20 | CSYS, plain, rosterHas, chatMemBlock, chatMemUpdate, txt, chatTurn, cs, paintStream, onStreamEvent, onChunk, or |
 | `js/fonts.js` | ตัวเลือกฟอนต์ | 11 | F, GN, fams, stack, load, apply, open, s, mk |
 | `js/gemini-proxy.js` | Gemini ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก Pool เขียว/แดง แยกจาก Gemini เดิม | 323 | gpPatch, GP_OLD_URL, gpBase, gpToken, gpFetch, gpText, gpCallModel, gpListNames, gpTestOne, GP_NEW_CONCURRENCY, gpPool, gpDiscover … (+12) |
 | `js/godview.js` | ภาพหน้าจอจริงก่อน/หลัง + เทียบ DOM เพื่อให้ AI เห็นผล | 215 | — |
@@ -170,4 +171,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 134 ไฟล์ · 32089 บรรทัด
+รวม 135 ไฟล์ · 32155 บรรทัด
