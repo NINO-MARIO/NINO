@@ -11,7 +11,7 @@
       "partial",
       "gap"
     ],
-    "rule": "A mapping is evidence of an existing test relationship, not proof that every runtime path is covered or that tests are currently passing.",
+    "rule": "PR #205 ancestor mappings remain immutable. Entries marked origin=current-main-extension are additive current-state capability evidence and must not be attributed to the PR #205 ancestor.",
     "immutable_ancestor": true
   },
   "capabilities": [
@@ -268,6 +268,26 @@
       ],
       "status": "direct",
       "limits": "The ancestor tests directly exercise the local graph-to-chat path, answer/fallback behavior, evidence references, step ordering, and live cancellation. They do not prove provider integration, browser scheduling under every lifecycle, or all production/device paths."
+    },
+    {
+      "id": "NINO-SKILL-LIBRARY-SYSTEM-MAP",
+      "name": "Live skill manifest inventory and System Map routing",
+      "source_paths": [
+        "tools/test/web.test.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "live System Map indexes all 39 Skill books from main inventory",
+            "live System Map exposes existing skill gate routes"
+          ]
+        }
+      ],
+      "limits": "Current-main extension: direct regression evidence for the live manifest-to-System-Map inventory and skill routing. This record is not attributed to the PR #205 ancestor."
     }
   ],
   "coverage_gaps": [

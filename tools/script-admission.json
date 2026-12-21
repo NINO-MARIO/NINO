@@ -263,6 +263,16 @@
       ]
     },
     {
+      "path": "tools/test/pr205-system-registry.test.js",
+      "change": "M",
+      "purpose": "Preserve PR205 historical system-registry provenance while validating additive current-main capability evidence.",
+      "rationale": "The historical manifest blob and ancestral skill definitions must remain independently verifiable while the live capability map can record later additions without rewriting PR205 history.",
+      "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
+      "tests": [
+        "tools/test/pr205-system-registry.test.js"
+      ]
+    },
+    {
       "path": "tools/test/web.test.js",
       "change": "M",
       "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
@@ -270,6 +280,9 @@
       "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
       "tests": [
         "tools/test/web.test.js"
+      ],
+      "preserves": [
+        "NINO-SKILL-LIBRARY-SYSTEM-MAP"
       ]
     }
   ]
