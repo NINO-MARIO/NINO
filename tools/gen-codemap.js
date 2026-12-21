@@ -73,7 +73,7 @@ function walkCodeFiles(root, dirs) {
       if (e.isDirectory()) {
         // Exclude generated, dependency, and VCS trees at every depth, including the root.
         if (!/^(\.git|node_modules|build|\.gradle|\.idea)$/.test(e.name)) walk(rel);
-      } else if (e.name.endsWith('.js') || e.name.endsWith('.kt')) out.push(rel);
+      } else if (/\.(?:js|mjs|cjs|kt)$/.test(e.name)) out.push(rel);
     }
   }
   for (const dir of dirs) walk(dir);
@@ -132,7 +132,7 @@ function buildGraph(root) {
 
   // Record resolvable static CommonJS dependencies as source-evidenced module edges.
   const codeSet = new Set(codeFiles);
-  codeFiles.filter(file => file.endsWith('.js')).forEach(file => {
+  codeFiles.filter(file => /\.(?:js|mjs|cjs)$/.test(file)).forEach(file => {
     const src = fs.readFileSync(path.join(root, file), 'utf8');
     const re = /\brequire\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g;
     let match;
@@ -159,6 +159,69 @@ function buildGraph(root) {
     if (index > 0) addEdge('file:' + scripts[index - 1], 'file:' + script, 'loads_before',
       { source_path: 'index.html', observed_order: [index, index + 1] });
   });
+
+  // Record HTML entrypoint consumers for both app surfaces.
+  for (const page of ['index.html', 'chat.html']) {
+    const pageFile = path.join(root, page);
+    if (!fs.existsSync(pageFile)) continue;
+    addNode({ id: 'page:' + page, type: 'html_entrypoint', path: page,
+      evidence: { source_path: page, extraction: 'HTML script src references' } });
+    const source = fs.readFileSync(pageFile, 'utf8');
+    const re = /<script\b[^>]*\bsrc=(["'])([^"']+)\1[^>]*>/gi;
+    let m;
+    while ((m = re.exec(source))) {
+      const target = m[2].replace(/^\.\//, '').split(/[?#]/)[0];
+      if (codeSet.has(target)) addEdge('page:' + page, 'file:' + target, 'loads_script', {
+        source_path: page, line: source.slice(0, m.index).split('\n').length,
+        script: target, extraction: 'static HTML script src',
+      });
+    }
+  }
+
+  // Record resolvable static ESM import/export references.
+  codeFiles.filter(file => /\.(?:js|mjs|cjs)$/.test(file)).forEach(file => {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    const re = /^\s*(?:import|export)\s+(?:[^'";]*?\s+from\s+)?(['"])(\.{1,2}\/[^'"]+)\1/gm;
+    let match;
+    while ((match = re.exec(src))) {
+      const base = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[2]));
+      const candidates = [base, base + '.js', base + '.mjs', base + '.cjs', base + '/index.js'];
+      const target = candidates.find(candidate => codeSet.has(candidate));
+      if (!target) continue;
+      addEdge('file:' + file, 'file:' + target, 'imports', {
+        source_path: file, line: src.slice(0, match.index).split('\n').length,
+        specifier: match[2], extraction: 'static relative ESM import/export',
+      });
+    }
+  });
+
+  // Resolve Kotlin imports only when a class/object has one unique repository source.
+  const classOwners = new Map();
+  const ktFiles = codeFiles.filter(file => file.endsWith('.kt'));
+  for (const file of ktFiles) {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    const re = /^\s*(?:(?:public|private|internal|protected|abstract|open|sealed|data|enum|annotation|inner|value|expect|actual)\s+)*(?:class|interface|object)\s+([A-Za-z_]\w*)/gm;
+    let m;
+    while ((m = re.exec(src))) {
+      if (!classOwners.has(m[1])) classOwners.set(m[1], []);
+      classOwners.get(m[1]).push(file);
+    }
+  }
+  for (const file of ktFiles) {
+    const src = fs.readFileSync(path.join(root, file), 'utf8');
+    const re = /^\s*import\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)(?:\s+as\s+[A-Za-z_]\w*)?\s*$/gm;
+    let m;
+    while ((m = re.exec(src))) {
+      const qualified = m[1];
+      const simple = qualified.split('.').pop();
+      const owners = classOwners.get(simple) || [];
+      if (owners.length !== 1 || owners[0] === file) continue;
+      addEdge('file:' + file, 'file:' + owners[0], 'imports', {
+        source_path: file, line: src.slice(0, m.index).split('\n').length,
+        qualified_name: qualified, extraction: 'unique repository-owned Kotlin import',
+      });
+    }
+  }
 
   const skills = skillPaths.filter(p => /^skills\/.+\/Skill\.md$/.test(p)).sort();
   const skillSet = new Set(skillPaths);
@@ -244,16 +307,81 @@ function buildGraph(root) {
   return {
     schema_version: 1,
     generated_by: 'tools/gen-codemap.js --json',
-    sources: ['index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
+    sources: ['chat.html', 'index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
     nodes, edges,
     limitations: [
-      'Static relative CommonJS require() edges are source references, not proof of runtime execution; ESM, dynamic imports, and runtime call graphs are not inferred.',
+      'Static CommonJS require(), ESM import/export, unique Kotlin imports, and HTML script references are source evidence, not proof of runtime execution; dynamic imports, reflection, dependency injection, and runtime call graphs are not inferred.',
       'Does not infer task dependencies, worker dispatch, leases, or execution status.',
       'Lane and file-role metadata describe repository declarations; they are not authorization grants.',
       'A skill manifest entry proves inventory presence, not skill quality, successful loading, or execution.',
       'Skill runtime and audit edges are source-code relationships; they do not prove a skill is loaded or selected in a live session.',
-      'Script load order is observed from index.html only; it is not a complete dependency graph.',
+      'HTML entrypoints are observed from index.html and chat.html; script load order is not treated as a dependency edge and this is not a complete runtime dependency graph.',
     ],
+  };
+}
+
+const IMPACT_EDGE_TYPES = new Set([
+  'requires', 'imports', 'loads_script', 'loads_from_manifest', 'seeds_from',
+  'reads_routing_rules', 'audits_skill', 'routes_to', 'has_notebook',
+  'has_tool', 'has_reference',
+]);
+
+function computeImpact(graph, changedPaths) {
+  if (!graph || !Array.isArray(graph.nodes) || !Array.isArray(graph.edges)) {
+    throw new TypeError('graph must contain nodes and edges arrays');
+  }
+  const paths = [...new Set((Array.isArray(changedPaths) ? changedPaths : [])
+    .filter(p => typeof p === 'string' && p && !p.startsWith('/') && !p.split('/').includes('..')))].sort();
+  const byId = new Map(graph.nodes.map(node => [node.id, node]));
+  const byPath = new Map();
+  for (const node of graph.nodes) {
+    if (!node || typeof node.path !== 'string') continue;
+    if (!byPath.has(node.path)) byPath.set(node.path, []);
+    byPath.get(node.path).push(node.id);
+  }
+  const mappedPaths = paths.filter(p => byPath.has(p));
+  const unmappedPaths = paths.filter(p => !byPath.has(p));
+  const reverse = new Map();
+  for (const edge of graph.edges) {
+    if (!IMPACT_EDGE_TYPES.has(edge.type) || !byId.has(edge.from) || !byId.has(edge.to)) continue;
+    if (!reverse.has(edge.to)) reverse.set(edge.to, []);
+    reverse.get(edge.to).push({ id: edge.from, type: edge.type });
+  }
+  for (const links of reverse.values()) links.sort((a, b) =>
+    (a.id + ':' + a.type).localeCompare(b.id + ':' + b.type));
+
+  const seen = new Map(), queue = [];
+  for (const p of mappedPaths) {
+    for (const id of byPath.get(p)) {
+      if (seen.has(id)) continue;
+      const item = { id, depth: 0, via: [] };
+      seen.set(id, item);
+      queue.push(item);
+    }
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const current = queue[i];
+    for (const link of reverse.get(current.id) || []) {
+      if (seen.has(link.id)) continue;
+      const item = { id: link.id, depth: current.depth + 1, via: [...current.via, link.type] };
+      seen.set(link.id, item);
+      queue.push(item);
+    }
+  }
+  const affected = [...seen.values()].filter(x => x.depth > 0).map(x => {
+    const node = byId.get(x.id);
+    return { id: x.id, path: node.path || null, type: node.type || null, depth: x.depth, via: x.via };
+  }).sort((a, b) => a.depth - b.depth || String(a.path || a.id).localeCompare(String(b.path || b.id)) || a.id.localeCompare(b.id));
+  return {
+    schema_version: 1,
+    changed_paths: paths,
+    mapped_paths: mappedPaths,
+    unmapped_paths: unmappedPaths,
+    affected_consumers: affected,
+    edge_types_used: [...IMPACT_EDGE_TYPES].sort(),
+    graph_edge_count: graph.edges.length,
+    confidence: 'partial',
+    limitations: Array.isArray(graph.limitations) ? graph.limitations.slice() : [],
   };
 }
 
@@ -300,7 +428,7 @@ function build(root) {
   return out.join('\n');
 }
 
-module.exports = { build, buildGraph };
+module.exports = { build, buildGraph, computeImpact };
 
 if (require.main === module) {
   const out = build(ROOT_DEFAULT);
