@@ -527,6 +527,66 @@ c2.ninoSys._hook();
     ok(live.edges.some(e => e.type === 'requires' && e.from === 'file:house/coordinator.js' && e.to === 'file:house/coordination-model.js'), 'live System Map exposes House coordinator task-contract dependency');
   }
 
+
+  console.log('== same-task collaboration invariants');
+  {
+    const laneConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lanes.json'), 'utf8'));
+    const collaboration = laneConfig.collaboration || {};
+    const peers = new Set(collaboration.participants || []);
+    for (const peer of ['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems']) {
+      ok(peers.has(peer), 'same-task peer registry preserves first-class participant: ' + peer);
+    }
+    ok(/ระดับเดียวกัน/.test(collaboration.participant_policy || '') && /ห้ามอนุมานสิทธิ์/.test(collaboration.participant_policy || ''),
+      'participant policy preserves equal standing without trusting shared GitHub login');
+    const requiredContract = ['task_id', 'objective', 'acceptance_criteria', 'base_sha', 'target_branch'];
+    for (const key of requiredContract) {
+      ok((collaboration.task_contract || []).includes(key), 'same-task contract retains required field: ' + key);
+    }
+    ok(/same task|objective เดียวกัน/i.test(collaboration.objective_policy || '') &&
+      /ห้ามแยก/.test(collaboration.objective_policy || ''),
+      'collaboration policy forbids splitting one objective into separate tasks');
+    ok(/งานเดียวกัน/.test(collaboration.parallel_policy || '') &&
+      /ตรวจทาน/.test(collaboration.parallel_policy || ''),
+      'parallel policy requires shared-objective cross-review');
+    ok(/exact same head SHA/.test(collaboration.verification_policy || ''),
+      'verification policy binds all evidence to the exact same head SHA');
+    const lifecycle = ['posted', 'fetched', 'injected', 'acknowledged', 'completed'];
+    ok(lifecycle.every(state => (collaboration.shared_transport || '').includes(state)),
+      'shared transport distinguishes every delivery lifecycle state');
+    for (const [name, lane] of Object.entries(laneConfig.lanes || {})) {
+      const description = lane.collaborators || '';
+      ok(['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'].every(peer => description.includes(peer)),
+        'technical path group ' + name + ' keeps every peer at equal standing');
+      ok(description.includes('ไม่ใช่เจ้าของ task'),
+        'technical path group ' + name + ' cannot become task ownership');
+      ok(Array.isArray(lane.paths) && lane.paths.length > 0,
+        'technical path group ' + name + ' has explicit path patterns');
+    }
+  }
+
+
+  console.log('== pull-request merge readiness');
+  {
+    const mergeGuard = require('../merge-guard.js');
+    ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 0 }).ok,
+      'open, ready, non-empty PR passes metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: true, changed_files: 2, behind_by: 0 }).ok,
+      'draft PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'closed', draft: false, changed_files: 2, behind_by: 0 }).ok,
+      'closed PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 0, behind_by: 0 }).ok,
+      'empty PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: null, behind_by: 0 }).ok,
+      'unknown changed-file count fails closed');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 1 }).ok,
+      'PR behind its current base cannot pass merge readiness');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: null }).ok,
+      'unknown base freshness fails closed');
+    const guardShell = fs.readFileSync(path.join(ROOT, 'tools/merge-guard.sh'), 'utf8');
+    ok(guardShell.includes('compare/$BASE...$SHA') && guardShell.includes('--behind-by=$BEHIND'),
+      'merge guard compares the exact PR head against the current base branch');
+  }
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
