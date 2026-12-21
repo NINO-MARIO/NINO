@@ -30,6 +30,10 @@ const DEEP = Object.freeze([
 
 const DOC_ONLY = /^(?:docs\/.*|[^/]+\.md|README(?:\.[^/]*)?)$/i;
 const DEEP_PATH = /(?:^\.github\/workflows\/|^android\/|^house\/delivery-store\.js$|^github-agent\.js$|^js\/(?:native-bridge|term|code-fast|orchestrator-tools)\.js$|^tools\/(?:safe-edit|release|merge-guard)\.(?:js|sh)$|^tools\/terminal-agent-workspace\.sh$|(?:^|\/)(?:auth|credential|permission|vault|sandbox|update|ota)(?:[-./]|$))/i;
+// Gate-authority files decide whether a candidate passes. A candidate must not be able to
+// change the checker that judges it, so these paths always require the deep tier and are
+// reported to the scheduler, which refuses to admit candidates that modify them.
+const GATE_AUTHORITY = /^(?:tools\/(?:check\.js|ci-gate\.sh|verify-all\.sh|script-filter\.js|admission-policy\.js|admission-scheduler\.js|terminal-agent-workspace\.sh)$|tools\/test\/|android\/core-tests\/|\.github\/workflows\/)/;
 const STANDARD_PATH = /(?:^tools\/|^mim\/|^house\/|^js\/|^android\/|\.ya?ml$|\.json$|\.sh$|\.py$|\.kt$|\.java$)/i;
 
 function normalizeFiles(files) {
@@ -50,6 +54,9 @@ function classifyChange(files) {
   const paths = normalizeFiles(files);
   if (paths.every((p) => DOC_ONLY.test(p))) {
     return { level: 'fast', paths, requiredGates: [...COMMON] };
+  }
+  if (paths.some((p) => GATE_AUTHORITY.test(p))) {
+    return { level: 'deep', paths, requiredGates: [...DEEP], reason: 'gate-authority' };
   }
   if (paths.some((p) => DEEP_PATH.test(p))) {
     return { level: 'deep', paths, requiredGates: [...DEEP] };
@@ -91,4 +98,8 @@ function evaluateEvidence(candidate, requiredGates) {
   return { accepted: problems.length === 0, problems };
 }
 
-module.exports = { COMMON, STANDARD, DEEP, classifyChange, evaluateEvidence };
+function isGateAuthorityPath(p) {
+  return typeof p === 'string' && GATE_AUTHORITY.test(p.replace(/^\.\//, ''));
+}
+
+module.exports = { COMMON, STANDARD, DEEP, classifyChange, evaluateEvidence, isGateAuthorityPath };

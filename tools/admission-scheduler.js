@@ -8,6 +8,8 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const path = require('node:path');
 
+const { isGateAuthorityPath } = require('./admission-policy');
+
 const GATE_NAMES = Object.freeze([
   'repository-static-and-core',
   'android-unit',
@@ -249,6 +251,13 @@ async function main(argv) {
   if (isWithin(canonicalCandidateRoot, canonicalOutputPath) ||
       isWithin(canonicalTrustedRoot, canonicalOutputPath)) {
     throw new Error('evidence output must resolve outside candidate and trusted worktrees');
+  }
+
+  const changedPaths = git(canonicalCandidateRoot, ['diff', '--name-only', baseSha + '...' + candidateHead, '--'])
+    .split(/\r?\n/).filter(Boolean);
+  const gatePaths = changedPaths.filter(isGateAuthorityPath);
+  if (gatePaths.length) {
+    throw new Error('candidate modifies gate-authority files; admission refused before running gates: ' + gatePaths.join(', '));
   }
 
   const candidateBefore = worktreeSnapshot(canonicalCandidateRoot);
