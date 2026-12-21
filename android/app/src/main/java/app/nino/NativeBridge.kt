@@ -31,7 +31,9 @@ import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** What the bridge needs from the activity. Kept as an interface so the bridge never holds a WebView itself. */
@@ -136,19 +138,38 @@ class NativeBridge(
     }
 
     private val ctx: Context get() = host.activity
-    private val llm by lazy { NinoLlm(ctx) }
+    private val llm: NinoLlm get() = app.llm
     private val app: NinoApp get() = NinoApp.instance
-    private val pool = Executors.newCachedThreadPool()
+    // Bound background work so bursts of requests cannot create an unbounded number of threads or queued payloads.
+    private val pool = ThreadPoolExecutor(
+        2, 4, 30L, TimeUnit.SECONDS, ArrayBlockingQueue(64),
+        { task -> Thread(task, "NINO-Bridge").apply { isDaemon = true } },
+        ThreadPoolExecutor.AbortPolicy()
+    )
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
     private val requestRegistry = BridgeRequestRegistry()
+    private val disposed = AtomicBoolean(false)
 
     @Volatile
     private var termGranted = false
 
     @Volatile
     private var execAlways = false
+    /** Stop all work owned by this bridge before its WebView is destroyed or replaced. */
+    fun dispose() {
+        if (!disposed.compareAndSet(false, true)) return
+        jobs.values.forEach { connection -> try { connection.disconnect() } catch (_: Exception) {} }
+        jobs.clear()
+        cancels.entries.toList().forEach { (id, flag) ->
+            flag.set(true)
+            try { llm.cancelGeneration(id, flag) } catch (_: Throwable) {}
+        }
+        cancels.clear()
+        pool.shutdownNow()
+    }
+
     private var logWindowStart = 0L
     private var logWindowCount = 0
 
@@ -159,7 +180,7 @@ class NativeBridge(
         isMainFrame: Boolean,
         replyProxy: JavaScriptReplyProxy
     ) {
-        if (!isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return
+        if (disposed.get() || !isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return
         val raw = message.data ?: return
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
         val id = m.optString("id")
@@ -179,8 +200,10 @@ class NativeBridge(
             val terminal = o.optBoolean("done") || o.has("error")
             val s = o.toString()
             ui.post {
-                try { replyProxy.postMessage(s) } catch (_: Exception) {}
-                finally { if (terminal) requestRegistry.release(id, requestOwner) }
+                if (!disposed.get()) {
+                    try { replyProxy.postMessage(s) } catch (_: Exception) {}
+                }
+                if (terminal) requestRegistry.release(id, requestOwner)
             }
         }
         try {
