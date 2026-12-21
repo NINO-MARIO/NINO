@@ -148,6 +148,46 @@ c2.ninoSys._hook();
   eq((c2.buildSystemPrompt().match(/ระบบแอปจริง/g) || []).length, 1, 'hook is idempotent (block appended once)');
   const r3 = await c2.dispatchTool({ name: 'app_versions' });
   ok(r3.ok === false && /APK/.test(r3.error), 'native-only tools explain themselves in the browser');
+
+  // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
+  console.log('== skill intelligence candidates');
+  {
+    const manifest = ['skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
+    const files = {
+      './skills/manifest.json': manifest,
+      './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
+      './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
+      './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
+    };
+    const stored = {};
+    const ls = { getItem: k => stored[k] === undefined ? null : stored[k], setItem: (k, v) => { stored[k] = String(v); }, removeItem: k => { delete stored[k]; } };
+    let delegated = 0;
+    const c = load('skill-lib.js', {
+      localStorage: ls,
+      fetch: async url => { const value = files[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; },
+      dispatchTool: async () => { delegated++; return { ok: true, result: 'delegated' }; },
+      buildSystemPrompt: () => 'BASE'
+    });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const before = ls.getItem('nino.lib.v1');
+    const found = await c.dispatchTool({ name: 'skill_match', args: { query: 'ผล error ทำซ้ำได้', limit: 3 } });
+    const result = JSON.parse(found.result);
+    const debug = result.candidates.find(x => x.name === 'debug-loop');
+    ok(found.ok && result.status === 'suggestions_only', 'skill_match returns suggestion-only results');
+    ok(debug && debug.evidence.some(e => e.path === 'skills/_gates.md' && e.line === 2 && e.kind === 'explicit_gate'), 'candidate cites the exact explicit gate line');
+    ok(debug && debug.evidence.some(e => e.path === debug.path && e.line === 2 && e.kind === 'skill_pointer'), 'candidate cites the Skill.md pointer line');
+    const named = await c.dispatchTool({ name: 'skill_match', args: { query: 'debug-loop' } });
+    const namedResult = JSON.parse(named.result);
+    const namedCandidate = namedResult.candidates.find(x => x.name === 'debug-loop');
+    ok(namedCandidate && namedCandidate.evidence.some(e => e.path === namedCandidate.path && e.line === 1 && e.kind === 'skill_title'), 'skill name matches the actual Skill.md title line');
+    const miss = await c.dispatchTool({ name: 'skill_match', args: { query: 'ทำขนมปัง' } });
+    const noMatch = JSON.parse(miss.result);
+    ok(noMatch.status === 'no_match' && noMatch.candidates.length === 0, 'no explicit evidence produces no candidate');
+    ok(ls.getItem('nino.lib.v1') === before && delegated === 0, 'candidate lookup does not mutate the library or delegate execution');
+    ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
+    const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
+    ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
+  }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
   console.log('== no tool loop guard');
   function lg(handler) {
