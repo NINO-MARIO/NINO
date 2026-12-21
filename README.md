@@ -4,11 +4,9 @@
 
 ## แผนที่สถาปัตยกรรมและการรวมระบบ
 
-อ่าน [NINO Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) เพื่อดูโครงสร้างระบบ กฎรักษา PR #205 และกระบวนการตรวจงานก่อน commit เข้า `main` โดยตรง (ไม่ใช้ Pull Request เป็นทางผ่านหลัก)
+อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ และ [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
-
-![NINO engineering loop — discover, understand, reuse, coordinate, verify, learn](assets/repo-cafe/engineering-loop.svg)
 
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
@@ -75,7 +73,11 @@ The six-stage loop below is the practical path from repository discovery to evid
 
 **กาแฟพร้อมแล้ว Repository เปิดอยู่ — Let's explore, discover, and grow together.**
 
-## โครงสร้าง
+## โครงสร้างและเอกสาร
+รายละเอียดไฟล์ปัจจุบันอยู่ใน `NOW.md` ซึ่งสร้างอัตโนมัติ ไม่ต้องคัดลอกรายการไฟล์ทั้งหมดมาไว้ใน README ทุกครั้งที่มีการเปลี่ยนแปลงเล็กน้อย
+
+เอกสารหลัก: [Architecture Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) · [Admission Gate](docs/NINO_ADAPTIVE_ADMISSION_GATE.md) · [Terminal Agent Pipeline](docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md) · [Script Water Treatment](docs/SCRIPT_WATER_TREATMENT.md) · [Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md)
+
 - `index.html` — หน้าล็อบบี้: เล่นคลิปสองไฟล์แล้วไป `chat.html` ลำดับ `<script>` คือลำดับโหลดจริง
 - `chat.html` — หน้าแชทเต็ม (มีปุ่ม ← ล็อบบี้ บนแถบหัว)
 - `app.js` + `js/*.js` — โค้ดแอป เป็นสคริปต์ธรรมดาใช้ global scope ร่วมกัน (ชื่อระดับบนสุดห้ามซ้ำข้ามไฟล์)
