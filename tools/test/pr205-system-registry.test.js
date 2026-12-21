@@ -57,7 +57,15 @@ for (const f of registry.files) {
   if (f.current_main_status === 'modified') assert.ok(deltaByPath.has(f.path), 'modified file absent from delta: ' + f.path);
 }
 
-assert.strictEqual(registry.capabilities.filter(c => c.evidence_level === 'ancestor-map-direct').length, capabilityMap.capabilities.length);
+const historicalMappedCapabilities = capabilityMap.capabilities.filter(c => c.origin !== 'current-main-extension');
+assert.strictEqual(registry.capabilities.filter(c => c.evidence_level === 'ancestor-map-direct').length, historicalMappedCapabilities.length);
+for (const extension of capabilityMap.capabilities.filter(c => c.origin === 'current-main-extension')) {
+  const recorded = registry.capabilities.find(c => c.id === extension.id);
+  assert.ok(recorded, 'missing current-main capability registry record: ' + extension.id);
+  assert.strictEqual(recorded.evidence_level, extension.evidence_level);
+  assert.deepStrictEqual(recorded.source_paths, extension.source_paths);
+  assert.deepStrictEqual(recorded.test_paths, extension.tests.map(t => t.path));
+}
 const expected = {
  'MIM-BRAIN-ROUTER':['mim/engine/64-brain-router.js','mim/tests/brain-router-test.js'],
  'MIM-MODEL-ROOM':['mim/engine/65-model-room.js','mim/tests/model-room-test.js'],
