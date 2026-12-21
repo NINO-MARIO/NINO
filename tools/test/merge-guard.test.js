@@ -1,10 +1,10 @@
 // Tests for the exact-head PR merge gate (no GitHub network calls).
 'use strict';
 const assert = require('assert');
-const { REQUIRED_CHECKS, FLUX_SIM, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
+const { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
 const run = (name, status = 'completed', conclusion = 'success') => ({ name, status, conclusion });
-const allRequired = (requireFluxSim = true) =>
-  [...REQUIRED_CHECKS.map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
+const allRequired = (requireFluxSim = true, requireTrusted = true) =>
+  [...REQUIRED_CHECKS.filter(name => requireTrusted || name !== TRUSTED_PR_SCRIPT_ADMISSION).map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
 
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
@@ -50,6 +50,12 @@ check('unknown skipped/neutral checks fail instead of being ignored', () => {
   for (const conclusion of ['skipped', 'neutral']) {
     assert.strictEqual(judge([...allRequired(), run('Unknown required gate', 'completed', conclusion)]).ok, false);
   }
+});
+check('trusted PR Script Water Treatment is required after bootstrap', () => {
+  assert.strictEqual(judge(allRequired()).ok, true);
+  assert.strictEqual(judge(allRequired(true, false)).ok, false);
+  assert.strictEqual(judge(allRequired(true, false), {requireTrustedPrScriptAdmission:false}).ok, true);
+  assert.strictEqual(judge([...allRequired(true, false), run(TRUSTED_PR_SCRIPT_ADMISSION, 'completed', 'skipped')], {requireTrustedPrScriptAdmission:false}).ok, false);
 });
 check('Flux-Sim is conditionally required only when path policy says so', () => {
   assert.strictEqual(judge(allRequired(false), { requireFluxSim: false }).ok, true);
