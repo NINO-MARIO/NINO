@@ -14,7 +14,7 @@
 | **GitHub** (`gh api`, เครื่องมือ `mcp__github__*`) | อ่าน PR, สร้าง PR, รวม PR, ดูรันของ workflow, ดู log, เรียก workflow ด้วยมือ | ✅ สร้างและรวม PR #112–#116 ได้, เรียก `android-sim.yml` บนกิ่งได้ | สร้าง PR ผ่าน GraphQL ไม่ได้ (ใช้ REST) ดูรายชื่อ secret ไม่ได้ (403) ดาวน์โหลด artifact ไม่ได้ (proxy บล็อกโฮสต์) |
 | **Render** (`mcp__Render__*`) | ดูบริการ, ดู deploy, สั่ง deploy, ดู log | ✅ รายการบริการอ่านได้ | เข้าเว็บ `*.onrender.com` จากเซสชันนี้ไม่ได้ (403) ผู้ใช้ต้องทดสอบจากมือถือเอง |
 | **Memory** (`mcp__memory__*`) | อ่านและเขียนความจำเกี่ยวกับผู้ใช้และการตั้งค่า | ✅ | บันทึกเฉพาะที่ผู้ใช้บอก ห้ามบันทึกข้อมูลอ่อนไหว |
-| **Claude Docs / Artifact** | สร้างเอกสารและหน้าเว็บที่แชร์ได้ | ✅ เครื่องมือมีอยู่ | ยังไม่ได้ใช้ในงานรีโปนี้ |
+| **Document / Artifact tools** | สร้างเอกสารและหน้าเว็บที่แชร์ได้ | บันทึกเดิม: มีเครื่องมือในเซสชันที่ตรวจครั้งก่อน | ต้องค้นพบ connector และ permission ใหม่ในแต่ละเซสชัน |
 | **การค้นเว็บ** (WebSearch, WebFetch) | ค้นและอ่านหน้าเว็บสาธารณะ | ✅ | โฮสต์บางตัวถูกบล็อก เช่น `cdn.tailwindcss.com` ห้ามทดสอบว่าโฮสต์ไหนเข้าได้ |
 | **เครื่องในเซสชัน** (Node, Python, Chromium/Playwright) | รันเทสต์ สคริปต์ตรวจ และตรวจสอบสคีมา | ✅ | ไม่มี adb, emulator หรือ KVM ใช้ emulator ผ่าน CI แทน |
 
@@ -78,7 +78,7 @@
 | Parallel implementation | แบ่งงานตาม path ownership และ dependency; ใช้ branch/worktree แยกเมื่อมีผู้แก้หลายคน | งานอ่านทำพร้อมกันได้; งานเขียนไฟล์เดียวกันต้อง serialize; รวมผ่าน diff/review และทดสอบบน final head | ห้ามให้หลาย lane เขียนทับ path เดียวกัน; ตรวจ tools/lanes.json และประกาศใน Issue #166 ก่อนแก้ไฟล์ shared |
 | Parallel response / handoff | แยกผลลัพธ์ตาม lane/task แล้วรวมเป็นรายงานเดียว | ส่งสถานะย่อยพร้อมหลักฐานและ dependency; สรุปเฉพาะสิ่งที่ตรวจแล้ว | ไม่อ้างว่ามีหลายโมเดลตอบพร้อมกัน เว้นแต่มี runtime แยกที่ตรวจพบและเรียกใช้จริง |
 | Terminal Agent | ตรวจว่ามี Terminal Agent runtime/tool ที่เรียกได้จริงในเซสชันหรือไม่; ตรวจ window.ninoGH และ UI เฉพาะเมื่อเข้าถึง runtime แอปได้ | ใช้ความสามารถเดิมจาก PR #168; GH allowlist แบบอ่านอย่างเดียว ได้แก่ gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose | การ์ด House ที่เปิด Terminal tab เป็นเพียง navigation/readiness integration ไม่ใช่การส่งคำสั่งเข้า Terminal Agent; GitHub connector ของแชตนี้ไม่ใช่ shell runtime |
-| Shared session message bus | ตรวจ Issue #204, protocol, cursor และ hook consumer | แยก posted/fetched/injected/acknowledged/completed และใช้ evidence แยกสถานะ | โปรโตคอล/validator/ledger primitives ยังไม่พิสูจน์ live Claude session injection; ห้ามอ้างว่าเป็นสมองร่วมแบบเรียลไทม์จน end-to-end hook test ผ่าน |
+| Shared session message bus | ตรวจ Issue #204, protocol, cursor และ hook consumer | แยก posted/fetched/injected/acknowledged/completed และใช้ evidence แยกสถานะ | โปรโตคอล/validator/ledger primitives ยังไม่พิสูจน์ live agent session injection; ห้ามอ้างว่าเป็นสมองร่วมแบบเรียลไทม์จน end-to-end hook test ผ่าน |
 
 ### 7.3 CI control loop — ขั้นตอนบังคับ
 
