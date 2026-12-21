@@ -38,16 +38,17 @@
 - push ด้วย `--force-with-lease` เท่านั้น และห้าม force บน main
 
 ## 5. ลำดับสร้างไฟล์ที่ระบบสร้างเอง
-หลังแก้ `skills/`, `docs/` หรือโค้ดที่มีแมนิเฟสต์ ให้รันตามลำดับนี้:
-1. `python3 tools/make-manifests.py`
-2. `node house/build.js --write`
-3. `python3 tools/make-manifests.py`
-4. `node tools/make-now.js`
-5. `python3 tools/make-manifests.py` (ซ้ำ เพราะ `ai/manifest.json` อ้าง `NOW.md`)
-6. `node tools/check.js --strict`
 
-ไฟล์ใหม่ทุกไฟล์ต้องมีแถวใน `tools/file-roles.json`
+เลือก generator ตามไฟล์ต้นทางที่แก้จริง อย่ารัน generator ของ House เป็นกิจวัตรกับงานเอกสารทั่วไป:
+- แก้ `docs/` หรือเนื้อหา notebook โดยไม่เพิ่ม/ลบ path: รัน `python3 tools/make-manifests.py` แล้ว `node tools/check.js --strict`.
+- เพิ่ม/ลบไฟล์ใน `skills/`: สร้าง `skills/manifest.json` และ manifest อื่นด้วย `python3 tools/make-manifests.py`; ตรวจคู่ `Skill.md`/`notebook.md` และ pointer/gate ด้วย static gate.
+- เปลี่ยน JS/Kotlin หรือโครงสร้างที่ CODEMAP index: ต้องตรวจ ownership ของ generated `house/CODEMAP.md` ก่อน; ห้ามแก้ House-owned output หรือรัน `node tools/gen-codemap.js --write` โดยไม่มี handoff ที่ชัดเจน.
+- เปลี่ยนแหล่งข้อมูล House เท่านั้นจึงพิจารณา `node house/build.js --write` และต้องมี ownership/handoff ก่อนเสมอ.
+- สร้าง `NOW.md` ด้วย `node tools/make-now.js` เท่านั้นเมื่อ source ที่มันสะท้อนเปลี่ยน; ห้ามแก้มือ.
+- หลัง generator ที่เปลี่ยนไฟล์ซึ่งอยู่ใน `ai/manifest.json` ให้รัน `python3 tools/make-manifests.py` อีกครั้ง แล้วตรวจ `node tools/check.js --strict`.
 
+ไฟล์ใหม่ทุกไฟล์ต้องมีแถวใน `tools/file-roles.json` ตาม ownership ที่กำหนด และต้องไม่เขียนทับข้อมูลที่สร้างโดยระบบอื่น.
+ 
 ## 6. ประตูตรวจตามชนิดงาน
 - เอกสารล้วน: `node tools/check.js --strict` และ `bash tools/ci-gate.sh`
 - โค้ด: `bash tools/verify-all.sh --full` รันเบื้องหลังและเขียน log พร้อมบรรทัด `EXIT=` ตรวจผลจากบรรทัดนั้น
@@ -68,3 +69,16 @@
 
 ## 9. บันทึกผลหลังทำงาน
 ระบุไฟล์ที่ตรวจ, จุดที่เปลี่ยน, head SHA ที่ตรวจ, ผลประตูตรวจจริง, สิ่งที่ยังไม่ได้ทดสอบ และขั้นตอนถัดไป ลงใน notebook ของสกิล `reposcout-engine`
+
+
+## 10. System Map and Skill Intelligence — current status (2026-12-20)
+
+สถานะอ้างอิง: `main` ที่ `650be25b0994e488c50395bffb6128205f21121f`.
+
+- PR #222 เพิ่ม `buildGraph(root)` และ `--json` ให้ generator `tools/gen-codemap.js`; เป็น machine-readable read-only graph ที่สร้างจากแหล่งข้อมูลเดิม ไม่ใช่ graph engine แยกอีกชุด.
+- Graph ครอบคลุมไฟล์ JS/Kotlin, role/lane metadata, manifest skills และเอกสาร/สคริปต์คู่เล่ม, explicit routes จาก `skills/_gates.md`, script load order ที่สังเกตได้ และ static relative CommonJS dependencies พร้อม provenance.
+- ขอบเขตที่ยังไม่มี: dynamic/runtime call graph, semantic task dependencies, live worker dispatch, persistent leases และ execution status. ห้ามอนุมานสิ่งเหล่านี้จาก file inventory หรือ advisory groups.
+- `house/CODEMAP.md` ยังคงเป็น Markdown ที่สร้างอัตโนมัติ; `--json` ส่ง graph แบบอ่านอย่างเดียว ไม่ได้สร้าง `house/CODEMAP.json` ที่ commit ไว้.
+- Skill library ปัจจุบันมี 119 paths: `Skill.md` 39 เล่ม, `notebook.md` 39 เล่ม, `docs.md` 8 ไฟล์ และ scripts 7 ไฟล์. `skill-lib.js` ยังเป็น loader/read path เดิม และ `js/lib-health.js` เป็น integrity audit; ยังไม่มี task-aware skill selector ที่ให้ candidate พร้อมเหตุผล/provenance ต่อ task.
+- `house/coordination-model.js` ตรวจ contract; `house/coordinator.js` ให้ dependency/conflict analysis แบบ advisory. ทั้งคู่ยังไม่ใช่ worker dispatcher หรือ lease enforcement.
+- ห้าม auto-execute skill จากผลแนะนำ และห้ามใช้ role/lane/map metadata เป็น authorization. ให้ candidate อ้าง gate/pointer/source line และ ref ที่ตรวจสอบได้.
