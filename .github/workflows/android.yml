@@ -67,7 +67,9 @@ jobs:
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
       - name: Web unit tests
-        run: node tools/test/web.test.js
+        run: |
+          node tools/test/web.test.js
+          node tools/test/answer-stream.test.js
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
