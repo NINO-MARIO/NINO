@@ -494,6 +494,10 @@ section('file guardrails: policy and existing protected-path gate');
     "await guardStagePath(t,'stage move destination')",
     "return guardStagePath(pp,'stage text')",
     "guardPath(ps[gi],'commit',false)",
+    "policy.principles.preserve_existing_behavior!==true",
+    "policy.principles.generated_files_are_not_hand_edited!==true",
+    "!policy.review_rules",
+    "typeof policy.review_rules[k]!=='string'",
     "File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ/ไม่รู้จักก่อน commit"
   ];
   for (const marker of runtimeMarkers) {
