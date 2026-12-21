@@ -703,7 +703,7 @@ html.bub-wide .msg-wrap{max-width:100% !important;}
 .nino-status-chip{
   display:inline-flex;align-items:center;gap:5px;max-width:100%;
   min-height:22px;padding:3px 7px;border:1px solid currentColor;border-radius:5px;
-  font:600 10px/1.25 var(--nino-micro-font);letter-spacing:.035em;
+  font:600 12px/1.25 var(--nino-micro-font);letter-spacing:.035em;
   white-space:nowrap;vertical-align:middle;
   background:rgba(8,16,28,.78);text-shadow:0 0 7px currentColor;
 }
