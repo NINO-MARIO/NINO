@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 fail=0
 step() { echo; echo "== $1"; shift; "$@" || { echo "FAILED: $*"; fail=1; }; }
 step "static gate (strict)" node tools/check.js --strict
+step "dependency impact graph tests" node tools/test/dependency-impact.test.js
 step "web tests" node tools/test/web.test.js
 step "gh branch/PR guard (node)" node tools/test/gh-branch.test.js
 if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || command -v npx >/dev/null 2>&1; then
