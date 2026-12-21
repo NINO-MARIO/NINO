@@ -13,6 +13,33 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(1500);
   await P.click('#mode-mim');
   await sleep(600);
+  const webUnitButton = P.locator('#mim-brain-toggle');
+  ok(await webUnitButton.count() === 1, 'มีปุ่มเปิด Web Unit ในหน้ามิ้ม');
+  await webUnitButton.click();
+  await P.waitForFunction(() => {
+    const panel = document.getElementById('mim-brain-panel');
+    return !!panel && !panel.hidden && panel.querySelectorAll('.mim-brain-card').length >= 1;
+  }, null, { timeout: 2500 });
+  const webUnitInfo = await P.evaluate(() => {
+    const panel = document.getElementById('mim-brain-panel');
+    const snap = window.NINO && window.NINO.WebUnit && window.NINO.WebUnit.snapshot();
+    return {
+      visible: !!panel && !panel.hidden,
+      brains: panel ? [...panel.querySelectorAll('.mim-brain-card-title')].map(x => x.textContent) : [],
+      readOnly: !!(snap && snap.guarantees && snap.guarantees.readOnly),
+      noNetwork: !!(snap && snap.guarantees && !snap.guarantees.networkAccessed),
+      noMemoryRead: !!(snap && snap.guarantees && !snap.guarantees.personalMemoryRead),
+      route: panel ? panel.querySelector('.mim-brain-runtime').textContent : ''
+    };
+  });
+  ok(webUnitInfo.visible && webUnitInfo.brains.includes('fly.ranker') &&
+    webUnitInfo.brains.includes('thai.primary') && webUnitInfo.brains.includes('keyboard.suggest'),
+    'Web Unit แสดงทะเบียน Fly, Thai Primary และ Keyboard Brain จาก Registry จริง');
+  ok(webUnitInfo.readOnly && webUnitInfo.noNetwork && webUnitInfo.noMemoryRead &&
+    webUnitInfo.route.includes('ChatNode → Thinker'),
+    'Web Unit เป็นแผงอ่านอย่างเดียว ไม่ใช้เครือข่ายหรืออ่าน MiM memory และแสดงเส้นทางแชตหลักตามจริง');
+  await P.click('#mim-brain-close');
+  ok(await P.locator('#mim-brain-panel').evaluate(node => node.hidden), 'ปิด Web Unit แล้วกลับสู่หน้าสนทนาได้');
   const cloudInfo = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
     return {
