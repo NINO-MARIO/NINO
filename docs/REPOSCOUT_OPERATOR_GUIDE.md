@@ -85,9 +85,12 @@
 
 ## 11. PR #291 integration checkpoint (2026-12-21)
 
-The current consolidation candidate proposes two additive capabilities: `skill_match` in the existing skill dispatcher, and deterministic read-only Task Graph analysis in the existing House coordination model. These are proposed on PR #291 and are not part of `main` until that PR is accepted.
+The current consolidation candidate is a broad additive integration, not only a skill selector and Task Graph. At the last fully verified snapshot it contained 137 commits, 56 changed files, 3,622 additions and 177 deletions on branch `integration/nino-consolidation-291`, based on main SHA `aabafd5ac3b337c99b3393808430bfdc492de7b2`. These changes remain proposed and are not part of `main` until PR #291 is accepted.
 
-- `skill_match` returns evidence-backed candidates only; it does not load or execute a skill automatically.
-- Task Graph reports dependency edges, reverse dependents, stable topological order/layers, unresolved dependencies, cycle members, and downstream blocked tasks. It does not claim tasks or dispatch workers.
+- Skill intelligence: `skill_match` returns evidence-backed candidates only; `skill_read` remains separate and no candidate is auto-executed.
+- House coordination: deterministic read-only Task Graph, append-only Perspective Log/call-budget model, and Honey Room guest-admission model. These do not claim tasks, dispatch workers, or enforce production leases.
+- Collaboration and safety: same-task lane contract, offline lane self-test, File Guardrails, Claude session read-only bridge, and exact-head Merge Guard.
+- Trusted admission: a new base-sourced `pull_request_target` Script Water Treatment check covers main-targeted PRs after #291 merges. It cannot execute from its own unmerged workflow file, so the merge guard has a #291-only bootstrap exception and requires the check on subsequent PRs.
+- Android/MiM: request-scoped native LLM cancellation ownership and regression coverage for MiM uncertainty/cancellation; existing WebView/NativeBridge and offline-first boundaries remain.
 - Worker Coordination v1 remains a design contract only. No live worker dispatch, lease lifecycle, or autonomous execution is claimed.
-- Re-run exact-head tests and generated manifest checks after any change; do not treat a PR description or an older CI run as current evidence.
+- Last fully verified exact head `65d246d150ace568fceb645319a37364f65277bd` passed all applicable required checks, including Flux-Sim API 34 x86_64. APK/OTA publication jobs were skipped by PR policy. Any subsequent change requires fresh exact-head checks; never reuse old results.
