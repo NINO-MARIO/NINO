@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0 } };
+  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0 } };
 
   const APPEARANCE_KEY = 'nino_mim_appearance_v1';
   const APPEARANCES = {
@@ -61,6 +61,9 @@
     const cloud = $('mim-cloud');
     if (!cloud) return false;
     cloud.setAttribute('data-mood', mood);
+    clearTimeout(state.cloud.magneticTimer);
+    cloud.setAttribute('data-magnetic', 'true');
+    state.cloud.magneticTimer = setTimeout(function () { cloud.setAttribute('data-magnetic', 'false'); }, 90);
     cloud.setAttribute('aria-label', 'มิ้ม' + CLOUD_MOODS[mood]);
     const label = $('mim-cloud-status');
     if (label) label.textContent = CLOUD_MOODS[mood];
@@ -172,7 +175,9 @@
       '    <div class="mim-identity">' +
       '      <div class="mim-cloud" id="mim-cloud" data-mood="idle" data-palette="cloud" data-blink="false" role="img" aria-label="มิ้มกำลังพัก">' +
       '        <svg viewBox="0 0 88 68" aria-hidden="true" focusable="false">' +
+      '          <defs><pattern id="mim-pixel-grid" width="6" height="6" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="3" height="3" rx="0" fill="var(--mim-cloud-stroke)" opacity=".72"/></pattern></defs>' +
       '          <path class="mim-cloud-body" d="M19 52C9 52 4 45 5 36c1-8 8-13 16-13 2-12 12-19 24-18 10 1 17 8 19 17 11-2 20 5 20 15 0 9-7 15-17 15H19Z"/>' +
+      '          <path class="mim-cloud-pixels" d="M19 52C9 52 4 45 5 36c1-8 8-13 16-13 2-12 12-19 24-18 10 1 17 8 19 17 11-2 20 5 20 15 0 9-7 15-17 15H19Z"/>' +
       '          <g class="mim-cloud-face">' +
       '            <ellipse class="mim-cloud-eye" cx="32" cy="34" rx="3.2" ry="5.2"/>' +
       '            <ellipse class="mim-cloud-eye" cx="56" cy="34" rx="3.2" ry="5.2"/>' +
