@@ -47,6 +47,8 @@ jobs:
         run: node mim/tests/web-unit-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
+      - name: MiM uncertainty and cancellation recovery regressions
+        run: node mim/tests/brain-refs-regression-test.js
       - name: Android CI trigger planner regression test
         run: node tools/test/android-ci-trigger.test.js
       - name: PR #205 permanent system registry integrity
