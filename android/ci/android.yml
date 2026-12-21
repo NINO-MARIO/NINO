@@ -66,11 +66,13 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
-      - name: Web and merge-gate unit tests
+      - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
           node tools/test/web.test.js
           node tools/test/answer-stream.test.js
           node tools/test/merge-guard.test.js
+          node tools/test/claude-session-bridge.test.js
+          node tools/test/terminal-agent-workspace.test.js
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
