@@ -596,8 +596,8 @@
   },
   {
    "path": "js/llm-hub.js",
-   "bytes": 31593,
-   "sha": "feb4ebd92526a9cb"
+   "bytes": 31631,
+   "sha": "e30c1af29e773a9f"
   },
   {
    "path": "js/llm-providers.js",
