@@ -38,17 +38,17 @@ checks = {
     "สถานะ TEST BUILD และ OTA OFF แสดง": 'TEST BUILD' in s and 'OTA OFF' in s,
     "ปุ่มเปิด NINO เข้าถึงได้": 'content-desc="เปิด NINO"' in s,
 }
-m = re.search(r'content-desc="เปิด NINO"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', s)
+m = re.search(r'content-desc="เปิด NINO"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s)
 if not m:
-    m = re.search(r'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"[^>]*content-desc="เปิด NINO"', s)
+    m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*content-desc="เปิด NINO"', s)
 with open(sys.argv[1] + ".tap", "w", encoding="utf-8") as f:
     if m:
         x1, y1, x2, y2 = map(int, m.groups())
-        f.write(f"{(x1+x2)//2} {(y1+y2)//2}\\n")
+        f.write(f"{(x1+x2)//2} {(y1+y2)//2}\n")
 with open(sys.argv[1] + ".checks", "w", encoding="utf-8") as f:
     for name, ok in checks.items():
         print(("ผ่าน: " if ok else "ไม่ผ่าน: ") + name)
-        f.write(name + "=" + ("true" if ok else "false") + "\\n")
+        f.write(name + "=" + ("true" if ok else "false") + "\n")
 sys.exit(0 if all(checks.values()) and m else 1)
 PY
 check "Flux-Sim home แสดงองค์ประกอบหลักครบ" $?
