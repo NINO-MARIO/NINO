@@ -72,4 +72,20 @@ assert(actual.edges.some(e => e.from === 'page:chat.html' && e.to === 'file:js/n
 assert(actual.edges.some(e => e.from === 'page:index.html' && e.to === 'file:js/boot.js' && e.type === 'loads_script'));
 assert(actual.limitations.some(x => /dynamic imports/.test(x)));
 
+// Git commit discipline and the repository-wide skill/documentation audit are regression-checked.
+assert(delivery.includes('## 12. Git commit object and commit discipline'));
+assert(delivery.includes('one complete repository tree snapshot'));
+assert(delivery.includes('expected old SHA'));
+assert(delivery.includes('Never amend, rebase, reset, force-push'));
+assert(delivery.includes('normal merge commit is the default integration method'));
+assert(identity.includes('## 12. Repository skill and documentation audit'));
+assert(identity.includes('39 skill books'));
+assert(identity.includes('37 root'));
+assert(identity.includes('historical provenance, not the desired current tree'));
+assert(identity.includes('No changes were made to PR #205'));
+assert(identity.includes('No root `Skill.md`'));
+assert(identity.includes('Terminal Agent shell is connected'));
+assert(identity.includes('missing admission record for tools/ci-gate.sh'));
+assert(handoff.includes('Git commit object/parent/tree'));
+
 console.log('dependency-impact + session-continuity: graph and continuity invariants passed');
