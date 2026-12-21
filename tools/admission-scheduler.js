@@ -79,6 +79,18 @@ function isCleanWorktree(status) {
   return typeof status === 'string' && status.length === 0;
 }
 
+function canonicalizePath(target) {
+  let current = path.resolve(target);
+  const missing = [];
+  while (!fs.existsSync(current)) {
+    const parent = path.dirname(current);
+    if (parent === current) throw new Error('unable to resolve an existing parent for output path');
+    missing.unshift(path.basename(current));
+    current = parent;
+  }
+  return path.resolve(fs.realpathSync(current), ...missing);
+}
+
 function isWithin(root, target) {
   const relative = path.relative(root, target);
   return relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative));
@@ -131,8 +143,11 @@ async function main(argv) {
   const mergeBase = git(candidateRoot, ['merge-base', baseSha, headSha]).trim();
   if (mergeBase !== baseSha) throw new Error('candidate is not a descendant of its exact trusted base');
 
-  if (isWithin(candidateRoot, outputPath) || isWithin(trustedRoot, outputPath)) {
-    throw new Error('evidence output must be outside candidate and trusted worktrees');
+  const canonicalCandidateRoot = fs.realpathSync(candidateRoot);
+  const canonicalTrustedRoot = fs.realpathSync(trustedRoot);
+  const canonicalOutputPath = canonicalizePath(outputPath);
+  if (isWithin(canonicalCandidateRoot, canonicalOutputPath) || isWithin(canonicalTrustedRoot, canonicalOutputPath)) {
+    throw new Error('evidence output must resolve outside candidate and trusted worktrees');
   }
   const candidateStatusBefore = git(candidateRoot, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none']);
   const trustedStatusBefore = git(trustedRoot, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none']);
@@ -199,14 +214,14 @@ async function main(argv) {
     results,
     generatedAt: new Date().toISOString(),
   };
-  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-  fs.writeFileSync(outputPath, JSON.stringify(evidence, null, 2) + '\n', { flag: 'w' });
+  fs.mkdirSync(path.dirname(canonicalOutputPath), { recursive: true });
+  fs.writeFileSync(canonicalOutputPath, JSON.stringify(evidence, null, 2) + '\n', { flag: 'w' });
   process.stdout.write(JSON.stringify({
     accepted: evidence.accepted,
     problems: evidence.problems,
     headSha: evidence.headSha,
     diffDigest: evidence.diffDigest,
-    output: outputPath,
+    output: canonicalOutputPath,
   }, null, 2) + '\n');
   if (!evidence.accepted) process.exitCode = 1;
 }
@@ -218,4 +233,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { GATE_NAMES, diffDigest, isCleanWorktree, isWithin, summarize, runGate, runParallel };
+module.exports = { GATE_NAMES, canonicalizePath, diffDigest, isCleanWorktree, isWithin, summarize, runGate, runParallel };
