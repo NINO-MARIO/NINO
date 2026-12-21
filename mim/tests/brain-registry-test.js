@@ -148,6 +148,17 @@ function request(overrides) {
     assert.strictEqual(result.errorCode, 'SYNC_AVAILABILITY_ASYNC');
   });
 
+  await check('invokeSync rejects malformed synchronous adapter results', () => {
+    R.register(descriptor({
+      id: 'test.sync-malformed',
+      capabilities: ['test.sync-malformed'],
+      runSync: () => 'not-an-envelope'
+    }));
+    const result = R.invokeSync('test.sync-malformed', request({ task: 'test.sync-malformed' }));
+    assert.strictEqual(result.status, 'error');
+    assert.strictEqual(result.errorCode, 'INVALID_RESULT');
+  });
+
   await check('explicit null confidence remains unknown rather than becoming zero', async () => {
     R.register(descriptor({
       id: 'test.unknown-confidence',
