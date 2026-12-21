@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 
-// Trusted parallel admission runner. Run this copy from the trusted main checkout;
-// all candidate paths are data and candidate commands are invoked only as explicit test targets.
+// Trusted parallel admission runner. This module is executed from the trusted
+// main checkout; candidate paths are data and candidate commands are explicit
+// test targets. It never promotes refs or grants write permissions.
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
@@ -49,6 +50,20 @@ async function runGate(name, commands, cwd) {
   };
 }
 
+async function runParallel(gateFactories) {
+  if (!Array.isArray(gateFactories) || gateFactories.length === 0 ||
+      gateFactories.some((factory) => typeof factory !== 'function')) {
+    throw new Error('runParallel requires a non-empty array of gate functions');
+  }
+  return Promise.all(gateFactories.map((factory) =>
+    Promise.resolve().then(factory).catch((error) => ({
+      name: 'unknown',
+      status: 'fail',
+      error: error && error.message ? error.message : String(error),
+    }))
+  ));
+}
+
 function git(root, args) {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (result.status !== 0) throw new Error((result.stderr || 'git command failed').trim());
@@ -61,15 +76,31 @@ function diffDigest(root, baseSha, headSha) {
 }
 
 function summarize(gates, required = GATE_NAMES) {
-  const byName = Object.fromEntries(gates.map((gate) => [gate.name, gate.status]));
-  const problems = required.filter((name) => byName[name] !== 'pass').map((name) => 'gate not passed: ' + name);
+  const byName = Object.create(null);
+  const counts = Object.create(null);
+  const problems = [];
+  for (const gate of Array.isArray(gates) ? gates : []) {
+    if (!gate || typeof gate.name !== 'string' || typeof gate.status !== 'string') {
+      problems.push('malformed gate result');
+      continue;
+    }
+    counts[gate.name] = (counts[gate.name] || 0) + 1;
+    byName[gate.name] = gate.status;
+  }
+  for (const name of required) {
+    if (counts[name] !== 1) {
+      problems.push(counts[name] ? 'duplicate gate result: ' + name : 'gate not passed: ' + name);
+    } else if (byName[name] !== 'pass') {
+      problems.push('gate not passed: ' + name);
+    }
+  }
   return { accepted: problems.length === 0, problems, gates: byName };
 }
 
 async function main(argv) {
   const options = {};
-  for (let i = 0; i < argv.length; i += 1) {
-    const match = argv[i].match(/^--([a-z-]+)=(.*)$/);
+  for (const arg of argv) {
+    const match = arg.match(/^--([a-z-]+)=(.*)$/);
     if (!match) throw new Error('expected --name=value arguments');
     options[match[1]] = match[2];
   }
@@ -78,7 +109,8 @@ async function main(argv) {
   const baseSha = options['base-sha'];
   const mainSha = options['main-sha'];
   const outputPath = options.output ? path.resolve(options.output) : '';
-  if (!options['candidate-root'] || !options['trusted-root'] || !/^[a-f0-9]{40}$/i.test(baseSha || '') ||
+  if (!options['candidate-root'] || !options['trusted-root'] ||
+      !/^[a-f0-9]{40}$/i.test(baseSha || '') ||
       !/^[a-f0-9]{40}$/i.test(mainSha || '') || !outputPath) {
     throw new Error('candidate-root, trusted-root, full base-sha, full main-sha, and output are required');
   }
@@ -89,52 +121,67 @@ async function main(argv) {
   }
   const mergeBase = git(candidateRoot, ['merge-base', baseSha, headSha]).trim();
   if (mergeBase !== baseSha) throw new Error('candidate is not a descendant of its exact trusted base');
+
   const common = process.execPath;
   const gates = [
-    runGate('trusted-water-treatment', [[common, [
+    () => runGate('trusted-water-treatment', [[common, [
       path.join(trustedRoot, 'tools/script-filter.js'),
       '--root=' + candidateRoot,
       '--trusted-workflow-root=' + trustedRoot,
       '--base=' + baseSha,
     ]]], trustedRoot),
-    runGate('candidate-syntax-and-unit', [
+    () => runGate('candidate-syntax-and-unit', [
       [common, ['--check', 'tools/script-filter.js']],
       [common, ['--check', 'tools/admission-policy.js']],
+      [common, ['--check', 'tools/admission-scheduler.js']],
       ['bash', ['-n', 'tools/terminal-agent-workspace.sh']],
       [common, ['tools/script-filter.test.js']],
       [common, ['tools/test/admission-policy.test.js']],
       [common, ['tools/test/terminal-agent-workspace.test.js']],
+      [common, ['tools/test/admission-scheduler.test.js']],
     ], candidateRoot),
-    runGate('repository-static-and-core', [
+    () => runGate('repository-static-and-core', [
       [common, ['tools/check.js', '--strict']],
       ['bash', ['tools/ci-gate.sh']],
       ['bash', ['android/core-tests/run.sh']],
     ], candidateRoot),
-    runGate('android-unit', [
+    () => runGate('android-unit', [
       ['gradle', ['-p', 'android', ':app:testDebugUnitTest', '--stacktrace', '--console=plain']],
     ], candidateRoot),
   ];
-  const results = await Promise.all(gates);
+  const results = await runParallel(gates);
   const decision = summarize(results);
+  const finalHeadSha = git(candidateRoot, ['rev-parse', 'HEAD']).trim();
+  const finalMainSha = git(trustedRoot, ['rev-parse', 'HEAD']).trim();
+  const identityProblems = [];
+  if (finalHeadSha !== headSha) identityProblems.push('candidate HEAD changed while gates were running');
+  if (finalMainSha !== mainSha) identityProblems.push('trusted main HEAD changed while gates were running');
+  const problems = [...decision.problems, ...identityProblems];
   const evidence = {
     schemaVersion: 1,
     policy: 'nino-admission-parallel-gates-v1',
     baseSha,
     expectedBaseSha: mainSha,
     headSha,
-    currentHeadSha: git(candidateRoot, ['rev-parse', 'HEAD']).trim(),
-    mainSha: git(trustedRoot, ['rev-parse', 'HEAD']).trim(),
+    currentHeadSha: finalHeadSha,
+    mainSha: finalMainSha,
     diffDigest: diffDigest(candidateRoot, baseSha, headSha),
     requiredGates: [...GATE_NAMES],
     gates: decision.gates,
-    accepted: decision.accepted,
-    problems: decision.problems,
+    accepted: problems.length === 0,
+    problems,
     results,
     generatedAt: new Date().toISOString(),
   };
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, JSON.stringify(evidence, null, 2) + '\n', { flag: 'w' });
-  process.stdout.write(JSON.stringify({ accepted: evidence.accepted, problems: evidence.problems, output: outputPath }, null, 2) + '\n');
+  process.stdout.write(JSON.stringify({
+    accepted: evidence.accepted,
+    problems: evidence.problems,
+    headSha: evidence.headSha,
+    diffDigest: evidence.diffDigest,
+    output: outputPath,
+  }, null, 2) + '\n');
   if (!evidence.accepted) process.exitCode = 1;
 }
 
@@ -145,4 +192,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { GATE_NAMES, diffDigest, summarize, runGate };
+module.exports = { GATE_NAMES, diffDigest, summarize, runGate, runParallel };
