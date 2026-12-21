@@ -69,7 +69,10 @@
   "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md": "สัญญาเหตุการณ์สตรีมคำตอบ Multi-Brain: request ID, ลำดับ event, provisional/final output และการยกเลิก",
   "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission",
   "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
+  "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md": "แผนความร่วมมือแบบ ChatGPT-led Solo Development สำหรับ NINO: บทบาทผู้ร่วมพัฒนา วงจรทำงาน NINO-first การรักษาความสามารถ Terminal Agent หลักฐาน และ roadmap วิวัฒนาการ (เอกสารเสนอแนวทาง ไม่เปลี่ยนระบบอัตโนมัติ)",
   "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM ในฐานะผู้ช่วยความรู้ส่วนตัวและผู้ประสานงาน Terminal Agent พร้อม task envelope, lifecycle, สิทธิ์จำกัด และข้อกำหนด AGPL สำหรับ Jenny",
+  "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
+  "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, micro-labels, CRT accents, accessibility, and status-chip styling primitives",
   "docs/plans/NINO-process-plan.md": "แผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) เอกสารอ้างอิงของเฟส 0–5",
   "docs/PR_CONSOLIDATION_LEDGER.md": "บัญชีตรวจสอบ PR ทั้งเปิดและปิดแบบไม่ merge พร้อมหลักฐาน สถานะรวม/ทดแทน/ยกเว้น และกฎปิด PR หลังพิสูจน์แล้ว",
   "docs/PR205_PERMANENT_IDENTITY.md": "กฎถาวรและแผนที่ตัวตน NINO: รักษา PR #205, บรรพบุรุษ Git, ความสามารถเดิม, หลักฐาน และขอบเขตความเป็นส่วนตัวของ MiM",
@@ -80,6 +83,7 @@
   "docs/SCRIPT_WATER_TREATMENT.md": "Design and limits of the read-only script admission and quarantine gate",
   "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md": "Unified Terminal Agent flow for candidate worktrees, trusted script admission, risk-adaptive evidence, quarantine, and guarded promotion",
   "docs/TERMINAL_AGENT_WORKSPACE.md": "คู่มือ workspace ของ Terminal Agent: shallow depth 100, รักษาประวัติ remote, candidate worktree และ trusted admission boundary",
+  "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md": "Research-backed plan for trusted PR admission bootstrap, exact-SHA security invariants, and Terminal Agent capability-preservation/non-regression requirements",
   "docs/WORKER_COORDINATION_V1.md": "สัญญาออกแบบ Worker Coordination v1 แบบ read-only/advisory; ไม่ dispatch, claim task, lease หรือเปลี่ยนสถานะ",
   "games/": "เกม Outlaw Immortals เวอร์ชันเว็บ คัดจาก Outlaw_Immortals.zip เฉพาะส่วนเว็บ ไม่ติดต่อเซิร์ฟเวอร์ของผู้พัฒนา ตรรกะการเล่นและการซื้อไม่แก้ ยกเว้นตัวจัดตารางเสียง index-x-7a43tV-2.mjs ที่ปรับตาม CHANGES.md (ดู skills/lab/games/outlaw และ DECISIONS.md)",
   "games/nds/bios-free/drastic_bios_arm7.bin": "FreeBIOS ARM7 (BSD-2, Gilead Kutnick 2013; มิเรอร์จาก melonDS) ไม่ใช่ของ Nintendo ตรวจ SHA-256 ก่อนใส่ (app.js)",
@@ -451,6 +455,7 @@
   "tools/test/perf-formula.test.js": "เทสต์สูตรประสิทธิภาพ (ไม่ต้องใช้เบราว์เซอร์): ค่ากลาง ความกระจาย และการตัดสิน regress",
   "tools/test/pr205-system-registry.test.js": "ทดสอบความครบถ้วนของทะเบียน PR #205, SHA บรรพบุรุษ, delta ของ main และการเชื่อมต่อ Multi-Brain ในหน้าแชต",
   "tools/test/quality-retry-test.js": "เทสต์เบราว์เซอร์: ด่านตรวจคำตอบในจุดพินิจ (focus-chat.js) ขอตอบใหม่หนึ่งครั้งเมื่อผิดภาษารุนแรง",
+  "tools/test/retro-ui.test.js": "Static regression test for retro UI typography tokens, status-chip variants, reduced-motion fallback, and existing font families",
   "tools/test/roleplay-dom.test.js": "เทสต์กันถอยหลังโรลเพลย์: ฟอง NINO ต้องคืนค่าจากข้อมูลจริงหลังมีการเขียน DOM ตรงๆ ระหว่างสตรีม",
   "tools/test/rrf-browser.test.js": "ทดสอบ Hybrid RRF ในเบราว์เซอร์: ปิด flag ตรง snapshot ของ baseline ทุกไบต์, เปิดแล้ว recall@4 และ MRR ไม่แย่กว่า, เวลาสร้างดัชนีครั้งแรก ไม่เกิน 300 ms",
   "tools/test/rrf-toggle.test.js": "ทดสอบปุ่ม RRF ในเบราว์เซอร์: ตำแหน่งซ้ายของปุ่มตัวโน้ตทุกแท็บ, กดสลับแล้วเก็บค่า, สถานะหลังโหลดใหม่, ไม่ใส่ซ้ำ, ปุ่มเร่งเสียงเดิมยังอยู่",
@@ -468,10 +473,5 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
-  "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md": "Research-backed plan for trusted PR admission bootstrap, exact-SHA security invariants, and Terminal Agent capability-preservation/non-regression requirements",
-  "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md": "แผนความร่วมมือแบบ ChatGPT-led Solo Development สำหรับ NINO: บทบาทผู้ร่วมพัฒนา วงจรทำงาน NINO-first การรักษาความสามารถ Terminal Agent หลักฐาน และ roadmap วิวัฒนาการ (เอกสารเสนอแนวทาง ไม่เปลี่ยนระบบอัตโนมัติ)",
-  "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
-  "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, micro-labels, CRT accents, accessibility, and status-chip styling primitives",
-  "tools/test/retro-ui.test.js": "Static regression test for retro UI typography tokens, status-chip variants, reduced-motion fallback, and existing font families"
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
 }
