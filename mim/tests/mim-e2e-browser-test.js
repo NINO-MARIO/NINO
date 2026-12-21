@@ -31,6 +31,26 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(pixelInfo.layer && pixelInfo.pattern && pixelInfo.magnetic === 'true', 'พื้นผิวพิกเซลเป็นกริดคมชัดและแรงแม่เหล็กเริ่มดึงรูปทรงกลับเมื่อเปลี่ยนอารมณ์');
   await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnetic') === 'false', null, { timeout: 1200 });
   ok(true, 'แรงแม่เหล็กคืนรูปทรงพิกเซลสู่ตำแหน่งสมดุลหลังการเปลี่ยนอารมณ์');
+  await P.waitForFunction(() => !!document.getElementById('mim-cloud').getAttribute('data-magnet-target'), null, { timeout: 5200 });
+  const autonomousMagnet = await P.evaluate(() => {
+    const cloud = document.getElementById('mim-cloud');
+    const x = parseFloat(cloud.style.getPropertyValue('--mim-magnet-x'));
+    const y = parseFloat(cloud.style.getPropertyValue('--mim-magnet-y'));
+    return {
+      target: cloud.getAttribute('data-magnet-target'),
+      moving: cloud.getAttribute('data-magnet-motion') === 'true',
+      bounded: Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= 3.4 && Math.abs(y) <= 2.5
+    };
+  });
+  ok(autonomousMagnet.target && autonomousMagnet.moving && autonomousMagnet.bounded,
+    'สมอง YES/NO เลือกจุดหมายที่อยู่ในกรอบ แล้วแม่เหล็กพามิ้มเคลื่อนไปหา');
+  await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnet-motion') === 'false', null, { timeout: 2200 });
+  const settled = await P.evaluate(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return !!cloud.getAttribute('data-magnet-target') &&
+      cloud.style.getPropertyValue('--mim-magnet-x') !== '0px';
+  });
+  ok(settled, 'มิ้มพักนุ่ม ๆ ที่จุดหมาย ไม่ดีดกลับกลางทุกครั้ง');
   await P.click('#mim-look-toggle');
   await P.click('[data-mim-palette="mint"]');
   const paletteInfo = await P.evaluate(() => ({
