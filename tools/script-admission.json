@@ -29,7 +29,7 @@
       "rationale": "The existing workflow runs independent validation groups serially. A shared trusted scheduler is needed to run them concurrently while preserving each gate result and rejecting missing, skipped, duplicated, or mismatched evidence.",
       "reuse_check": "Reuses the existing Script Water Treatment, syntax and unit suites, strict repository checks, Android core tests, and Gradle unit tests; it does not introduce a second admission policy or promotion mechanism.",
       "tests": [
-        "tools/test/admission-scheduler.test.js"
+        "tools/test/terminal-agent-workspace.test.js"
       ]
     },
     {
@@ -39,7 +39,7 @@
       "rationale": "Scheduler concurrency and evidence aggregation are security-relevant behavior and require regression coverage before the trusted workflow can call the scheduler.",
       "reuse_check": "Uses the repository's existing Node.js assert-based test style and the existing admission workflow test runner; no new test framework or dependency is introduced.",
       "tests": [
-        "tools/test/admission-scheduler.test.js"
+        "tools/test/terminal-agent-workspace.test.js"
       ]
     }
   ]
