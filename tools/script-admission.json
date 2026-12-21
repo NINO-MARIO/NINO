@@ -41,6 +41,16 @@
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
+    },
+    {
+      "path": "tools/test/terminal-agent-workspace.test.js",
+      "change": "M",
+      "purpose": "Keep the trusted workflow's existing workspace regression entrypoint and execute the admission scheduler regression suite from that same test harness.",
+      "rationale": "The trusted main workflow already runs this exact test path. Delegating to the scheduler suite from this harness makes the scheduler assertions part of an existing trusted test invocation without changing the trusted workflow or substituting an unrelated test anchor.",
+      "reuse_check": "Extends the existing Terminal Agent workspace test harness and reuses the standalone scheduler regression module; no new workflow, test runner, or dependency is introduced.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
     }
   ]
 }
