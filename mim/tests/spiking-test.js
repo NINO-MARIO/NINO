@@ -24,6 +24,17 @@ check('ไม่มีเอาต์พุตตอนเริ่มต้น 
   assert.strictEqual(r.top, null);
 });
 
+check('โทเคนภาษาไทยไม่แยกสระและวรรณยุกต์ออกจากอักษรฐาน', () => {
+  const S = load(memStorage());
+  assert.deepStrictEqual(S.tokensOf('ก่ข'), ['ก่ข']);
+  assert.deepStrictEqual(S.tokensOf('กิข'), ['กิข']);
+});
+
+check('โทเคนไม่แยก Unicode surrogate pair', () => {
+  const S = load(memStorage());
+  assert.deepStrictEqual(S.tokensOf('😀a'), ['😀a']);
+});
+
 check('รางวัลให้คู่โทเคน-คำตอบแล้วตัดสินตามนั้น', () => {
   const S = load(memStorage());
   teach(S, ['ดอย', 'สูง'], 'q1', 'ดอยอินทนนท์', true);
