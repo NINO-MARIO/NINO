@@ -91,8 +91,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
-   "bytes": 24766,
-   "sha": "d9a3072c40c6c1ea"
+   "bytes": 26849,
+   "sha": "4f54055dfdacae16"
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
@@ -236,8 +236,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46406,
-   "sha": "b8273ba85efcc185"
+   "bytes": 46136,
+   "sha": "e522f2f4c3cca4c4"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
@@ -611,8 +611,8 @@
   },
   {
    "path": "js/local-llm.js",
-   "bytes": 53963,
-   "sha": "ea59594f54a57346"
+   "bytes": 57230,
+   "sha": "496abb03ce096d20"
   },
   {
    "path": "js/loop-guard.js",
@@ -661,8 +661,8 @@
   },
   {
    "path": "js/native-bridge.js",
-   "bytes": 4723,
-   "sha": "6364480c4d889189"
+   "bytes": 4738,
+   "sha": "944a7c845601e261"
   },
   {
    "path": "js/native-catalog.js",

@@ -22,6 +22,7 @@
 
   // ตัวจำลองโมเดลในแอป (llm.*): เปิดเมื่อ window.__mockLLM = true เท่านั้น ค่าอื่นให้ bridge เดิม
   var LLM = { installed: false, loaded: false };
+  var llmJobs = Object.create(null);
   function llmMock(m) {
     window.__llmCalls = window.__llmCalls || [];
     window.__llmCalls.push({ op: m.op, model: m.model || '', messages: m.messages ? m.messages.length : 0, maxTokens: m.maxTokens });
@@ -39,8 +40,25 @@
     if (m.op === 'llm.chat') {
       if (!LLM.loaded) return out(m, { error: 'NOT_LOADED' });
       var reply = window.__llmReply || 'ตอบจากแอป';
-      out(m, { chunk: reply.slice(0, 3) }); out(m, { chunk: reply.slice(3) });
-      return done(m, { stats: [5, 12, 40, 0, 300, 340] });
+      var chunks = [reply.slice(0, 3), reply.slice(3)].filter(Boolean);
+      var job = { cancelled: false };
+      llmJobs[m.id] = job;
+      var delay = Math.max(0, Number(window.__llmDelay) || 0);
+      function sendPart(index) {
+        if (job.cancelled) {
+          delete llmJobs[m.id];
+          return out(m, { error: 'CANCELLED', code: 'CANCELLED' });
+        }
+        if (index >= chunks.length) {
+          delete llmJobs[m.id];
+          return done(m, { stats: [5, 12, 40, 0, 300, 340] });
+        }
+        out(m, { chunk: chunks[index] });
+        if (delay > 0) setTimeout(function () { sendPart(index + 1); }, delay);
+        else sendPart(index + 1);
+      }
+      sendPart(0);
+      return;
     }
     if (m.op === 'llm.unload') { LLM.loaded = false; return done(m, { unloaded: true }); }
     // สถานะของแอป: ถ้าตั้ง window.__llmModels แอปจะบอกรายการโมเดลที่รันได้ (แอปรุ่นใหม่) ไม่งั้นเป็นแอปรุ่นเก่า
@@ -128,7 +146,7 @@
     }
     if (op === 'snap.list') return done(m, { snaps: [] });
     if (op === 'snap.del') return done(m, { deleted: true });
-    if (op === 'cancel') return done(m);
+    if (op === 'cancel') { var job = llmJobs[m.target]; if (job) job.cancelled = true; return done(m); }
     return out(m, { error: 'ไม่รู้จักคำสั่ง ' + op });
   }
 })();
