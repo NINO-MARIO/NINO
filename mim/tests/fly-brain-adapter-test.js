@@ -58,6 +58,14 @@ async function main() {
   assert.strictEqual(ranked.evidence[0].sourceId, 'mim/engine/61-spiking.js');
   assert.ok(reads > 0, 'adapter reads the existing Fly specialist state');
 
+  assert.strictEqual(N.Spiking.RERANK_OUTPUT_MAX, 64, 'synchronous ranking has a bounded learned-output window');
+  assert.strictEqual(N.Spiking.RERANK_CANDIDATE_MAX, 16, 'synchronous ranking has a bounded candidate window');
+  const readsBeforeOversized = reads;
+  const oversizedCandidates = N.Spiking.rerank(['กข'], Array.from({ length: 17 }, (_, i) => 'candidate-' + i));
+  assert.strictEqual(oversizedCandidates.length, 17, 'oversized direct requests are returned unchanged');
+  assert.strictEqual(reads, readsBeforeOversized, 'oversized candidate requests are rejected before loading stored state');
+
+
 
   const syncRanked = R.invokeSync('fly.ranker', {
     requestId: 'fly-sync-1',
