@@ -29,7 +29,11 @@ function judge(checkRuns, options = {}) {
   const counts = new Map();
 
   for (const run of checkRuns) {
-    const name = typeof run?.name === 'string' && run.name.trim() ? run.name : '(ไม่มีชื่อ)';
+    if (!run || typeof run.name !== 'string' || !run.name.trim()) {
+      problems.push('check-run ไม่มีชื่อที่ตรวจสอบได้');
+      continue;
+    }
+    const name = run.name;
     counts.set(name, (counts.get(name) || 0) + 1);
     if (run?.status !== 'completed') {
       problems.push(`${name}: ยังไม่จบ (${run?.status ?? 'unknown'})`);
