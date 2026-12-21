@@ -8,7 +8,7 @@
 หยุดวน | ระบบหยุดแล้วเพราะวนซ้ำ → anti-loop ; ลองเรื่องเดิมครบ 2 ครั้งแล้วยังไม่หาย (ก่อนระบบหยุด) → qwenchance
 ดูแลหอสมุด | เล่มโครงสร้างผิดหรือไม่มีสมุดจด → library-audit ; จบงานแล้วได้บทเรียน → notebook-keeping ; สกิลถูกเรียกพลาดหรือเพิ่งเขียนใหม่ → pointer-audit ; ยังไม่มีเล่มที่ตรงงาน → skill-writer
 เล่าเรื่องงาน | ต้องบันทึกวิศวกรรมให้ทีม → post-mortem ; ต้องรายงานให้ผู้บริหารหรือ PM → management-talk
-วิเคราะห์ก่อนสร้าง | อ่านโครงโค้ดที่มี → code-analysis ; จะเขียนฟังก์ชัน/ไฟล์ใหม่ → reuse-first ; เลือกทางที่ต่างกันมากหรือถามว่าทำไม → decision-record
+วิเคราะห์ก่อนสร้าง | อ่านโครงโค้ดที่มี → code-analysis ; ระบบหลายโมดูล/บั๊กข้ามจุด/ต้องหา invariant และสาเหตุเชิงโครงสร้าง → structural-understanding ; จะเขียนฟังก์ชัน/ไฟล์ใหม่ → reuse-first ; เลือกทางที่ต่างกันมากหรือถามว่าทำไม → decision-record
 ตรวจก่อนปล่อย | ไล่เส้นทางโค้ดแบบคนนอกก่อน commit → scrutinize ; หาจุดล้มเงียบ → silent-failure-hunter ; แตะคีย์/อินพุต/เครือข่าย → security-review ; จะบอกว่าเสร็จ → verify-loop
 เล่นเกม | อยากเล่นเกมในแอป → amongai ; เล่น Outlaw Immortals → outlaw
 ประสานเครื่องมือ | อ่านรีโป/เรียก Shell, RepoScout, Agent หรือสมองร่วมกัน → reposcout-engine ; แก้โครงสร้างสกิล/ประตูตัดสินใจ → library-audit / pointer-audit
