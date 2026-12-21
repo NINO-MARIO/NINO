@@ -1,0 +1,117 @@
+# NINO Engineering Research Playbook
+
+Purpose: evolve NINO by adapting practices that have evidence behind them, rather than copying fashionable tools or adding duplicate systems. This is a decision guide, not a claim that NINO already implements every practice below.
+
+## Findings worth adopting
+
+### 1. Continuous integration in small batches — DORA
+
+DORA's continuous-integration guidance emphasizes frequent integration to the shared mainline, fast automated feedback, short-lived branches, comprehensive unit tests that complete in minutes, and fixing a broken build before continuing feature work. Its continuous-delivery guidance adds test automation, deployment automation, trunk-based development, version control for production artifacts, and maintainability.
+
+**NINO adaptation**
+- Keep changes small and independently mergeable; group related low-risk documentation changes rather than creating a separate PR for every tiny edit.
+- Keep one fast feedback tier for documentation and deterministic checks; run focused unit tests early, then parallelize independent deeper jobs.
+- Treat a failed mainline build as the next priority. Do not add new layers while the shared pipeline is broken.
+- Measure elapsed time from candidate creation to trustworthy result, not number of commits, files, agents, or diagrams.
+
+Sources:
+- https://dora.dev/capabilities/continuous-integration/
+- https://dora.dev/capabilities/continuous-delivery/
+- https://dora.dev/research/2021/dora-report/2021-dora-accelerate-state-of-devops-report.pdf
+
+### 2. Reproducible release engineering and canaries — Google SRE
+
+Google's release-engineering guidance emphasizes reproducible builds, automated builds, automated tests, automated deployment, and small releases. Its canarying guidance compares a limited rollout with a control population before wider rollout, and highlights observability and rollback as part of release safety.
+
+**NINO adaptation**
+- Bind every test and artifact to source SHA, base SHA, dependency inputs, toolchain version, and workflow version.
+- Keep generated metadata deterministic and verify outputs before committing them.
+- For releases that can be staged, use a small, reversible rollout with explicit health signals before wider distribution.
+- Keep rollback instructions and artifact provenance with the release record; do not call a build "deployed" merely because it compiled.
+
+Sources:
+- https://sre.google/sre-book/release-engineering/
+- https://sre.google/workbook/canarying-releases/
+
+### 3. Hermetic actions, dependency graphs, parallelism, and cache correctness — Bazel engineering
+
+Bazel documents that hermetic build actions can be identified by their inputs. This enables safe cache reuse, parallel execution, reproducibility, and multiple consistent toolchains. Remote execution distributes independent actions across workers, but requires disciplined build rules.
+
+**NINO adaptation without a disruptive Bazel migration**
+- First represent existing NINO checks as a dependency DAG: metadata generation → static admission; then static admission and isolated regression can run in parallel; evidence aggregation waits for both.
+- Record each gate's complete input fingerprint: source/base SHA, diff digest, relevant file hashes, tool versions, environment image, and policy version.
+- Cache only deterministic gates when the full fingerprint matches. A different SHA, tool version, policy, dependency lock, or environment invalidates the cache.
+- Derive affected tests from verified imports/manifests and the PR #205 capability map. Unknown dependency edges increase risk; they must not silently skip tests.
+- Do not introduce Bazel solely for fashion. Consider it only if existing Gradle/Node workflows cannot deliver reproducibility, parallelism, and cache reuse efficiently.
+
+Sources:
+- https://bazel.build/basics/hermeticity
+- https://bazel.build/remote/rbe
+
+### 4. Build provenance and supply-chain trust — SLSA
+
+SLSA defines increasing build-provenance assurance levels: provenance records how an artifact was built; higher levels add signed provenance and stronger build-platform protections. It is useful to distinguish "artifact exists" from "artifact has verifiable origin and inputs."
+
+**NINO adaptation**
+- Produce a machine-readable record for every candidate and release: source SHA, base SHA, workflow run ID, diff digest, toolchain, dependency inputs, artifact digest, and gate results.
+- Keep untrusted candidate execution away from jobs holding write credentials or secrets.
+- Keep workflow permissions minimal and pin third-party Actions to full commit SHAs.
+- Treat a workflow artifact as expiring evidence, not as a permanent ledger. A future ledger should be append-only or tamper-evident and content-addressed.
+- Do not claim SLSA conformance unless every requirement for the claimed level is actually met and verified.
+
+Sources:
+- https://slsa.dev/spec/v1.1/levels
+- https://docs.github.com/en/actions/reference/security/secure-use
+
+## NINO's target structure
+
+Use one shared admission model and reuse existing domain checkers. Do not create a second test runner, duplicate script scanner, or parallel policy vocabulary.
+
+```text
+Repository change
+  └─ exact base/head + diff digest
+      └─ risk classification (existing admission-policy.js)
+          ├─ Fast: docs / metadata consistency
+          ├─ Standard: existing static checks + targeted regression
+          └─ Deep: security + runtime + PR #205 capability regression
+               └─ dependency-aware test selection
+                    ├─ trusted static checks
+                    └─ isolated executable tests
+                         └─ evidence aggregator
+                              ├─ ACCEPT
+                              ├─ QUARANTINE
+                              └─ REJECT
+```
+
+The implementation should be incremental:
+
+1. **Repair the trusted controller first.** A source candidate passing is not sufficient; post-merge workflow_run jobs must complete.
+2. **One gate registry.** Map each gate to its owner script, input fingerprint, risk tiers, timeout, and evidence schema. Existing `tools/verify-all.sh`, `tools/ci-gate.sh`, `tools/check.js`, and domain tests remain the implementations of their checks.
+3. **Dependency impact.** Build a conservative graph from tracked imports, manifests, workflow dependencies, and the PR #205 capability map. Unknown edges force a higher tier.
+4. **Parallel DAG.** Execute only independent gates concurrently; metadata generation precedes checks that consume generated outputs; evidence aggregation follows all required jobs.
+5. **Exact cache.** Reuse only deterministic results whose full input fingerprint matches. Never cache AI opinions as proof.
+6. **Durable evidence.** Persist append-only candidate/release records with hashes and policy/tool versions. Expiring workflow artifacts are transport, not the system of record.
+7. **Promotion last.** A future promotion adapter may only use expected-SHA compare-and-swap and non-force fast-forward. If main moves, stop and re-evaluate.
+
+## Measures that prevent another "frozen" repository
+
+Track a small set of operational metrics:
+- time from candidate push to first useful feedback;
+- total time to complete required trusted gates;
+- percentage of runs blocked by stale/missing evidence;
+- cache hit rate for exact deterministic inputs;
+- number of tests selected versus tests actually run;
+- time main remains red;
+- number of documentation-only changes that required code-heavy CI.
+
+Do not optimize for green status by skipping tests. Optimize the graph, test selection, deterministic inputs, runner setup, and feedback order while preserving required evidence.
+
+## Scope and non-goals
+
+- Do not edit PR #205 or rewrite its ancestry.
+- Do not weaken admission or silently downgrade unknown paths.
+- Do not make independent cross-Issue/PR review a mandatory merge gate.
+- Do not change repository rulesets or protected branch settings without a separate, explicit authorization.
+- Do not automatically deploy or publish APK/OTA from an admission result.
+- Do not add decorative README images for each small change. Keep README as a stable entrypoint; generated repository inventory belongs in `NOW.md`, and engineering details belong in `docs/`.
+
