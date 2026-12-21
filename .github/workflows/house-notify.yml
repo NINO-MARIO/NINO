@@ -140,7 +140,9 @@ jobs:
       - name: Static gate
         run: node tools/check.js
       - name: Web unit tests
-        run: node tools/test/web.test.js
+        run: |
+          node tools/test/web.test.js
+          node tools/test/llm-native.test.js
       - name: MiM feedback UI browser integration
         run: node mim/tests/feedback-ui-test.js
       - name: MiM cloud character and live appearance browser integration
