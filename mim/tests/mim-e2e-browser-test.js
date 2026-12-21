@@ -62,6 +62,33 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const gridState = await P.evaluate(() => window.NINO_MIM.getCloudState());
   ok(gridState.gridColumns === 11 && gridState.gridRows === 20 && gridState.gridPointCount === 220,
     'กริดล่องหนมี 11 คอลัมน์ 20 แถว รวม 220 จุด');
+  const gridCoverage = await P.evaluate(() => {
+    let accepted = 0;
+    for (let index = 0; index < 220; index += 1) {
+      const column = index % 11;
+      const row = Math.floor(index / 11);
+      if (window.NINO_MIM.moveCloudByMagnet('c' + column + '-r' + row)) accepted += 1;
+    }
+    const current = window.NINO_MIM.getCloudState();
+    return { accepted, pointCount: current.gridPointCount, target: current.magneticTarget };
+  });
+  ok(gridCoverage.accepted >= 219 && gridCoverage.pointCount === 220 && !!gridCoverage.target,
+    'YES/NO รับจุดหมายในกริดได้ครบทุกช่อง โดยยกเว้นได้เฉพาะจุดปัจจุบัน/ก่อนหน้า');
+  const originalViewport = await P.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  await P.setViewportSize({ width: 320, height: 640 });
+  await sleep(80);
+  const resizedGrid = await P.evaluate(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return {
+      x: parseFloat(cloud.style.left),
+      y: parseFloat(cloud.style.top),
+      bounded: parseFloat(cloud.style.left) >= 0 && parseFloat(cloud.style.left) <= window.innerWidth &&
+        parseFloat(cloud.style.top) >= 0 && parseFloat(cloud.style.top) <= window.innerHeight
+    };
+  });
+  ok(resizedGrid.bounded, 'พิกัดจุดหมายถูกคำนวณใหม่เมื่อเปลี่ยนขนาด viewport');
+  await P.setViewportSize(originalViewport);
+  await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnet-motion') === 'false', null, { timeout: 2200 });
   await P.click('#mim-look-toggle');
   await P.click('[data-mim-palette="mint"]');
   const paletteInfo = await P.evaluate(() => ({
