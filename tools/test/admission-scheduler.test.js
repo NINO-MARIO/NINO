@@ -1,10 +1,16 @@
 'use strict';
 
 const assert = require('assert');
-const { GATE_NAMES, summarize, runParallel } = require('../admission-scheduler');
+const { GATE_NAMES, isCleanWorktree, isWithin, summarize, runParallel } = require('../admission-scheduler');
 
 async function main() {
   assert.strictEqual(GATE_NAMES.length, 4);
+  assert.strictEqual(isCleanWorktree(''), true, 'empty porcelain status is clean');
+  assert.strictEqual(isCleanWorktree(' M tracked.js\\n'), false, 'tracked modifications are rejected');
+  assert.strictEqual(isCleanWorktree('?? untracked.js\\n'), false, 'untracked files are rejected');
+  assert.strictEqual(isCleanWorktree(null), false, 'malformed worktree status is rejected');
+  assert.strictEqual(isWithin('/repo/candidate', '/repo/candidate/evidence.json'), true);
+  assert.strictEqual(isWithin('/repo/candidate', '/tmp/evidence.json'), false);
   const passing = GATE_NAMES.map((name) => ({ name, status: 'pass' }));
   assert.strictEqual(summarize(passing).accepted, true);
   assert.deepStrictEqual(summarize(passing).problems, []);
@@ -52,7 +58,7 @@ async function main() {
   await assert.rejects(runParallel([]), /non-empty array/);
   await assert.rejects(runParallel([null]), /gate functions/);
 
-  console.log('admission-scheduler: 17 assertions passed');
+  console.log('admission-scheduler: 23 assertions passed');
 }
 
 main().catch((error) => {
