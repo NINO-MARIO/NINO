@@ -19,7 +19,7 @@ This skill governs repository work through the NINO in-app `gh_*` workflow. It i
 1. Start from the latest `main` or continue an existing branch only after verifying its purpose, base, and current head.
 2. Use a separate branch and PR for changes; preserve the existing code and tests.
 3. Read the full target file before editing. Prefer a narrow patch over replacing a large file.
-4. Treat `NOW.md`, `ai/manifest.json`, `house/state.json`, `home.json`, `tools/file-roles.json`, `skills/manifest.json`, and `skills/_gates.md` according to their ownership and generator rules. Never hand-edit generated snapshots to make checks appear green.
+4. Treat generated state, manifests, file roles, and skill decision gates according to their ownership and generator rules. Never hand-edit generated snapshots to make checks appear green.
 5. Never put tokens, API keys, passwords, or private user data in source, logs, prompts, fixtures, commits, or PR descriptions.
 
 ## 4. Verify honestly
