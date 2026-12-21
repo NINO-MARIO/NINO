@@ -7,7 +7,7 @@
 
 ## GitHub Session Resume — กติกาสำหรับไม่ให้บริบทขาดตอน
 
-1. **ตรวจสถานะสดก่อนเสมอ:** อ่าน `NOW.md` เพื่อรู้โครงสร้าง แล้วตรวจ GitHub `main` SHA, PR ล่าสุด, base/head SHA, merge-base, PR state และ Workflow Check Runs ใหม่ทุกเซสชัน เอกสาร/แชตเก่าเป็นประวัติ ไม่ใช่สถานะสด
+1. **รับบริบทแล้วตรวจสถานะสด:** อ่าน `house/CHATGPT_CONTINUITY_LOG.md` แบบ append-only เพื่อรู้เหตุผล/ความพลาด/จุดเริ่มเดิม จากนั้นอ่าน `NOW.md` และตรวจ GitHub `main` SHA, PR ล่าสุด, base/head SHA, merge-base, PR state และ Workflow Check Runs ใหม่ทุกเซสชัน Log/เอกสาร/แชตเก่าไม่ใช่สถานะ remote สด
 2. **ใช้ PR เป็นช่องทางส่งงานหลัก:** เปิด PR แบบไม่ Draft เมื่อพร้อมตรวจ ใช้ `pull_request` และให้ `synchronize` ตรวจทุก Head ใหม่ ผลทุก check ต้องตรงกับ exact Head SHA
 3. **Merge โดยไม่ Rewrite:** ใช้ merge commit เป็นค่าเริ่มต้นเมื่อกติกา repo อนุญาต ห้าม force-push, rebase หรือเปลี่ยนประวัติร่วม; หลัง Merge ตรวจ merge SHA และยืนยันว่า main มี commit นั้น
 4. **PR #205 เป็นบรรพบุรุษถาวร:** merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba` ห้ามแก้ไฟล์/commits ลบ PR rewrite history หรือเปลี่ยน ancestry งานใหม่เดินหน้าจาก descendants บน main
@@ -15,6 +15,7 @@
 6. **CODEMAP เป็น generated file:** ห้ามแก้ `house/CODEMAP.md` ด้วยมือ ใช้ generator ทางการและ `tools/check.js --strict` ตรวจความตรงกัน
 7. **MiM privacy:** MiM คือระบบความรู้ส่วนตัวที่ผู้ใช้สอน ไม่ใช่ LLM; ห้ามนำ private memory, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope หรือส่งออกนอกเครื่องหากไม่มี consent ชัดเจนและจำกัดขอบเขต
 8. **แยกการออกแบบกับการทำงานจริง:** เอกสาร, schema, protocol และ UI readiness ไม่ใช่หลักฐาน runtime; Issue #204 ต้องพิสูจน์ `posted → fetched → injected → acknowledged → completed` ทีละสถานะ
+9. **บรรพบุรุษไม่ใช่เป้าหมาย rollback:** PR #205 และ merge SHA เป็น immutable provenance; `tools/baselines/pr205-tree.json` ไม่ใช่ desired tree ของ `main`. ห้ามคืน implementation บน descendants เป็น blob เก่าเพียงเพื่อให้ registry ผ่าน; แยก ancestor SHA กับ current successor SHA และตรวจข้อกำหนด pin ของแต่ละระบบก่อนแก้
 
 อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md`, `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
 
@@ -28,6 +29,7 @@
 | ประวัติการเปลี่ยนแปลง | `CHANGES.md` |
 | สกิลและความรู้ (หอสมุด) | `skills/` |
 | ความพลาดที่เคยเกิดและประตูที่กันไว้ | `tools/lessons/ledger.json` |
+| ความต่อเนื่องของ ChatGPT ข้ามเซสชัน (บันทึกต่อท้าย ห้ามเขียนทับ) | `house/CHATGPT_CONTINUITY_LOG.md` |
 | งานที่คุณฝากไว้ | `house/inbox.md` |
 | ต้นฉบับความสามารถที่ล็อกไว้ (อ่านอย่างเดียวตามนโยบาย) | `house/CAPABILITIES-LOCKED.md` |
 | สำเนาความสามารถสำหรับใช้งาน/พัฒนาต่อ | `house/CAPABILITIES.md` |
@@ -45,7 +47,7 @@
 
 ## เริ่มงานทุกครั้ง (3 คำสั่ง)
 1. `bash tools/verify-all.sh` ต้องเขียวทั้งหมดก่อนแตะอะไร (static gate + web test + browser test + ตรวจเอกสาร/แมนิเฟสต์/แพ็ก)
-2. อ่าน NOW.md, house/CAPABILITIES-LOCKED.md และ house/CAPABILITIES.md (อ่านทั้งสองฉบับ; ใช้หัวข้อ 7 ในฉบับใช้งาน) · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
+2. อ่าน NOW.md, house/CAPABILITIES-LOCKED.md และ house/CAPABILITIES.md (อ่านทั้งสองฉบับ; ใช้หัวข้อ 7 ในฉบับใช้งาน) รวมถึง `house/CHATGPT_CONTINUITY_LOG.md` · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
 3. จบงาน: `node tools/make-now.js && python3 tools/make-manifests.py && python3 tools/make-packs.py && node house/build.js --write` แล้วรัน verify-all อีกรอบ (ขั้น `house/build.js --write` อัปเดตภาพบ้านของ Claude ใน house/state.json)
 
 ## กฎที่ห้ามหลุด
