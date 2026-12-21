@@ -80,18 +80,41 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
 
   // Provider seam: geminiGenerate forwards opt-in events to the ready local native model.
   const providerStream = await P.evaluate(async () => {
-    window.__llmReply = 'คำตอบจาก Native';
-    // The provider fallback is opt-in; enable it explicitly in this isolated test context.
-    NINOLocalLLM.enabled = () => true;
-    const events = [], chunks = [];
-    const result = await geminiGenerate({
-      systemInstruction: 'ระบบ',
-      contents: [{ role: 'user', parts: [{ text: 'ทดสอบ provider seam' }] }],
-      localOk: true,
-      onChunk: value => chunks.push(value),
-      onStreamEvent: event => events.push(event)
-    });
-    return { result, events, chunks };
+    const oldConfig = localStorage.getItem('nino-config-v3');
+    const oldEnabled = NINOLocalLLM.enabled, oldReady = NINOLocalLLM.isReady, oldGenerate = NINOLocalLLM.generate;
+    try {
+      localStorage.setItem('nino-config-v3', JSON.stringify({ apiKey: '', provider: 'gemini' }));
+      // Provider routing is opt-in; isolate this seam test from device enablement and inference readiness.
+      NINOLocalLLM.enabled = () => true;
+      NINOLocalLLM.isReady = () => true;
+      NINOLocalLLM.generate = async options => {
+        const id = 'provider-seam';
+        const events = [
+          { requestId: id, seq: 1, type: 'answer.start', payload: { source: 'local-native', mode: 'provisional' } },
+          { requestId: id, seq: 2, type: 'answer.chunk', payload: { text: 'คำตอบ' } },
+          { requestId: id, seq: 3, type: 'answer.replace', payload: { text: 'คำตอบจาก Native', reason: 'validated-final' } },
+          { requestId: id, seq: 4, type: 'answer.complete', payload: { finishReason: 'stop' } }
+        ];
+        events.forEach(event => options.onStreamEvent && options.onStreamEvent(event));
+        if (options.onChunk) options.onChunk('คำตอบจาก Native');
+        return 'คำตอบจาก Native';
+      };
+      const events = [], chunks = [];
+      const result = await geminiGenerate({
+        systemInstruction: 'ระบบ',
+        contents: [{ role: 'user', parts: [{ text: 'ทดสอบ provider seam' }] }],
+        localOk: true,
+        onChunk: value => chunks.push(value),
+        onStreamEvent: event => events.push(event)
+      });
+      return { result, events, chunks };
+    } finally {
+      NINOLocalLLM.enabled = oldEnabled;
+      NINOLocalLLM.isReady = oldReady;
+      NINOLocalLLM.generate = oldGenerate;
+      if (oldConfig === null) localStorage.removeItem('nino-config-v3');
+      else localStorage.setItem('nino-config-v3', oldConfig);
+    }
   });
   ok(providerStream.events[0] && providerStream.events[0].type === 'answer.start' &&
     providerStream.events.some(e => e.type === 'answer.complete'),
