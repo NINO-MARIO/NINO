@@ -23,6 +23,14 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     };
   });
   ok(cloudInfo.exists && cloudInfo.vector && cloudInfo.eyes, 'มิ้มใช้ตัวละครก้อนเมฆ SVG ที่วาดจากโค้ด มีดวงตาแยกชิ้น');
+  const pixelInfo = await P.evaluate(() => ({
+    layer: !!document.querySelector('#mim-cloud .mim-cloud-pixels'),
+    pattern: !!document.querySelector('#mim-cloud #mim-pixel-grid rect'),
+    magnetic: window.NINO_MIM.setCloudMood('happy') && document.getElementById('mim-cloud').getAttribute('data-magnetic')
+  }));
+  ok(pixelInfo.layer && pixelInfo.pattern && pixelInfo.magnetic === 'true', 'พื้นผิวพิกเซลเป็นกริดคมชัดและแรงแม่เหล็กเริ่มดึงรูปทรงกลับเมื่อเปลี่ยนอารมณ์');
+  await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-magnetic') === 'false', null, { timeout: 1200 });
+  ok(true, 'แรงแม่เหล็กคืนรูปทรงพิกเซลสู่ตำแหน่งสมดุลหลังการเปลี่ยนอารมณ์');
   await P.click('#mim-look-toggle');
   await P.click('[data-mim-palette="mint"]');
   const paletteInfo = await P.evaluate(() => ({
