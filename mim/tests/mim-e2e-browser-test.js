@@ -154,6 +154,52 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     return { rejected, unchanged: before === document.getElementById('mim-cloud').style.getPropertyValue('--mim-cloud-fill') };
   });
   ok(boundedStyle.rejected === false && boundedStyle.unchanged, 'ระบบรูปลักษณ์ปฏิเสธค่าสีที่ไม่อยู่ใน allowlist');
+  const agentControl = await P.evaluate(() => {
+    const api = window.NINO_MIM.agent;
+    const initial = api.inspect();
+    const unsupported = api.evaluate({ type: 'shell', value: 'echo unsafe' });
+    const extraField = api.evaluate({ type: 'set-mood', value: 'happy', command: 'echo unsafe' });
+    const appearance = api.perform({ type: 'set-appearance', value: 'lilac' });
+    const mood = api.perform({ type: 'set-mood', value: 'thinking' });
+    let target = null;
+    for (let index = 0; index < 220; index += 1) {
+      const candidate = 'c' + (index % 11) + '-r' + Math.floor(index / 11);
+      if (api.evaluate({ type: 'move-cloud', value: candidate }).decision === 'YES') {
+        target = candidate;
+        break;
+      }
+    }
+    const movement = target ? api.perform({ type: 'move-cloud', value: target }) : null;
+    const currentReject = target ? api.evaluate({ type: 'move-cloud', value: target }) : null;
+    return {
+      initial,
+      unsupported,
+      extraField,
+      appearance,
+      mood,
+      movement,
+      currentReject,
+      palette: document.getElementById('mim-cloud').getAttribute('data-palette'),
+      moodValue: document.getElementById('mim-cloud').getAttribute('data-mood')
+    };
+  });
+  ok(agentControl.initial.open && agentControl.initial.cloudVisible &&
+    agentControl.initial.capabilities.includes('mim.cloud.move') &&
+    agentControl.initial.excluded.includes('shell') &&
+    agentControl.initial.excluded.includes('filesystem') &&
+    agentControl.initial.excluded.includes('network'),
+    'Agent inspect เปิดเผยเฉพาะสถานะตัวละครและขอบเขตสิทธิ์ โดยไม่มี shell/filesystem/network');
+  ok(agentControl.unsupported.decision === 'NO' && agentControl.unsupported.reason === 'unsupported-action' &&
+    agentControl.extraField.decision === 'NO' && agentControl.extraField.reason === 'invalid-action-shape',
+    'Agent ปฏิเสธคำสั่งนอก allowlist และ payload ที่แอบเพิ่ม field');
+  ok(agentControl.appearance.completed && agentControl.palette === 'lilac' &&
+    agentControl.mood.completed && agentControl.moodValue === 'thinking',
+    'Agent ควบคุมสีและสีหน้าผ่านคำสั่งแบบ allowlist พร้อมตรวจ postcondition');
+  ok(agentControl.movement && agentControl.movement.completed &&
+    agentControl.currentReject.decision === 'NO' &&
+    agentControl.currentReject.reason === 'current-target',
+    'Agent เคลื่อนเมฆได้เฉพาะเป้าหมายที่ YES และปฏิเสธเป้าหมายปัจจุบันซ้ำ');
+
   const mood = await P.evaluate(() => window.NINO_MIM.setCloudMood('thinking') && document.getElementById('mim-cloud').getAttribute('data-mood'));
   ok(mood === 'thinking', 'มิ้มเปลี่ยนสีหน้าเป็นโหมดกำลังคิดได้');
   const blink = await P.evaluate(() => window.NINO_MIM.blink() && document.getElementById('mim-cloud').getAttribute('data-blink'));
