@@ -83,9 +83,9 @@ A rejected proposal may be redesigned and resubmitted as a new, fully evidenced 
 
 ## Current implementation boundary
 
-This document defines policy; documentation alone does not enforce it. The Script Water Treatment implementation and capability evidence work are being developed separately (see PR #251). Until trusted-base checks are merged, required by repository rules, and independently verified, do not claim that the admission policy is unbypassable or active on `main`.
+This document defines policy; documentation alone does not enforce it. On `main`, the trusted candidate workflow still handles `candidate/**` pushes. PR #291 adds a separate base-sourced `pull_request_target` Script Water Treatment check for main-targeted PRs, together with admission records, file guardrails, and an exact-head merge gate. Those additions are not active on `main` until PR #291 merges; the new workflow cannot execute from its own unmerged PR definition. The merge guard has a documented bootstrap exception for #291 itself and requires the trusted check on subsequent main-targeted PRs. Until that merge and independent verification, do not claim the all-PR admission policy is active on `main` or unbypassable.
 
-The existing read-only file guardrails and runtime enforcement work are also separate layers; a policy statement must never be mistaken for a deployed control.
+The read-only file guardrails, trusted PR admission workflow, and runtime enforcement are separate layers; a policy statement must never be mistaken for a deployed control.
 
 ## Café pledge
 
