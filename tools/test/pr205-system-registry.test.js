@@ -1,6 +1,7 @@
 // NINO | PR205 permanent system registry integrity tests
 'use strict';
 const assert = require('assert');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -8,6 +9,11 @@ const readJson = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const registry = readJson('house/NINO_SYSTEM_REGISTRY.json');
 const baseline = readJson('tools/baselines/pr205-tree.json');
 const capabilityMap = readJson('house/pr205-capability-test-map.json');
+const skillManifest = readJson('skills/manifest.json');
+const gitBlobSha = p => {
+  const bytes = fs.readFileSync(path.join(ROOT, p));
+  return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + bytes.length + '\\0'), bytes])).digest('hex');
+};
 
 assert.strictEqual(registry.kind, 'nino-permanent-system-registry');
 assert.strictEqual(registry.snapshot.ancestor_merge_commit, 'f562900cbbc67c802f9220d23c72e933d97a62ba');
@@ -75,4 +81,23 @@ assert.ok(toolBrain.limits.some(x => x.includes('executionAuthority=false')));
 assert.ok(registry.capabilities.find(x => x.id === 'MIM-PRIMARY-FALLBACK').limits.some(x => x.includes('Unknown or unverified results abstain')));
 assert.ok(registry.systems.some(x => x.id === 'skills-library'));
 assert.ok(registry.systems.some(x => x.id === 'mim-personal-knowledge'));
+
+assert.strictEqual(registry.skill_inventory.manifest_path_count, 119);
+assert.strictEqual(skillManifest.length, registry.skill_inventory.manifest_path_count);
+assert.strictEqual(registry.skill_inventory.skill_definition_count, 39);
+assert.strictEqual(registry.skill_inventory.skills.length, 39);
+assert.strictEqual(gitBlobSha('skills/manifest.json'), registry.skill_inventory.manifest_blob_sha);
+assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_blob_sha);
+const manifestSet = new Set(skillManifest);
+const skillIds = new Set();
+for (const skill of registry.skill_inventory.skills) {
+  assert.ok(!skillIds.has(skill.id), 'duplicate skill id: ' + skill.id);
+  skillIds.add(skill.id);
+  assert.ok(manifestSet.has(skill.path), 'skill is absent from manifest: ' + skill.path);
+  assert.strictEqual(gitBlobSha(skill.path), skill.blob_sha, skill.path + ' blob SHA mismatch');
+  const ancestral = byPath.get(skill.path);
+  assert.ok(ancestral, 'skill is absent from PR205 ancestor: ' + skill.path);
+  assert.strictEqual(ancestral.ancestor_blob_sha, skill.blob_sha, skill.path + ' ancestor SHA mismatch');
+  assert.strictEqual(ancestral.current_main_blob_sha, skill.blob_sha, skill.path + ' unexpectedly changed on main snapshot');
+}
 console.log('PR205 system registry: ' + registry.files.length + ' ancestral files, ' + registry.main_delta.length + ' current-main delta paths, and ' + registry.capabilities.length + ' capability records verified.');
