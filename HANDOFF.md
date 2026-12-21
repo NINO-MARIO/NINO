@@ -10,6 +10,14 @@
 - เมื่อเอกสาร/แชตเก่าขัดกับ source, live GitHub state หรือผล exact-head CI ให้ตรวจหลักฐานใหม่และแก้เอกสารที่เกี่ยวข้อง ห้ามเดาสถานะ
 - บรรพบุรุษไม่ใช่เป้าหมาย rollback: PR #205 เป็นบรรพบุรุษถาวรและ immutable provenance; merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ย้อนหลังหรือ rewrite ancestry
 
+## Project identity and subsystem boundaries
+
+- NINO's main app is an Android WebView application with Kotlin/Java native integration and a JavaScript UI/runtime layer; read `NOW.md` and current source for version and active capabilities.
+- Reuse the existing shared GitHub tool registry in `github-agent.js`. Consumers have separate adapters and permissions: Terminal Agent's explicit read-only allowlist in `js/term.js` does not inherit write authority merely because the shared registry contains write tools.
+- MiM is the user's private, user-taught knowledge system; do not describe it as an LLM, merge it with other users' data, or export its private knowledge to repository artifacts.
+- House, MiM, brain registries, protocols, and tests must be described at the evidence level they prove. A registry or contract test does not establish live provider dispatch or end-to-end runtime integration.
+- NINO should evolve from its own source, constraints, and evidence; external projects may inform research but are not architectural authority.
+
 ## GitHub Session Resume — กติกาสำหรับไม่ให้บริบทขาดตอน
 
 1. อ่าน `docs/NINO_OPERATOR_START_HERE.md` ก่อน แล้วอ่านเฉพาะส่วนที่เกี่ยวข้องของ `house/CHATGPT_CONTINUITY_LOG.md` (append-only), `NOW.md`, capability map และเอกสาร subsystem ที่กำลังทำ
