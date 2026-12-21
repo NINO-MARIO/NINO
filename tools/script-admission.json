@@ -21,6 +21,36 @@
       "tests": [
         "tools/script-filter.test.js"
       ]
+    },
+    {
+      "path": "tools/admission-scheduler.js",
+      "change": "A",
+      "purpose": "Run the two independent post-metadata validation groups concurrently from the trusted main checkout and emit exact-SHA evidence without promoting repository refs.",
+      "rationale": "Water Treatment and focused tests must complete before trusted metadata regeneration; after that dependency, strict repository/core and Android unit gates are independent and can safely run in parallel.",
+      "reuse_check": "Reuses the existing strict repository checker, CI gate, Android core tests, and Gradle unit tests. It does not replace Water Treatment, the admission policy, or any promotion mechanism.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/admission-scheduler.test.js",
+      "change": "A",
+      "purpose": "Verify parallel post-metadata gate startup, exact required-gate accounting, generated-workspace allowlisting, and fail-closed output-path and promise handling.",
+      "rationale": "Concurrency, evidence completeness, and filesystem containment are security-relevant behavior and need regression coverage before the trusted workflow invokes the scheduler.",
+      "reuse_check": "Uses the repository's existing Node.js assert style and existing trusted workspace test harness; no new test framework or dependency is introduced.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/terminal-agent-workspace.test.js",
+      "change": "M",
+      "purpose": "Preserve the existing Terminal Agent workspace safety assertions and invoke the trusted admission scheduler regression suite from the workflow-anchored test entrypoint.",
+      "rationale": "The trusted main workflow already executes this exact test path. Calling the scheduler suite from this harness provides a real execution path without changing or bypassing the Water Treatment test-anchor policy.",
+      "reuse_check": "Extends the existing test harness and reuses the standalone scheduler suite; no second workflow or test runner is added.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
     }
   ]
 }
