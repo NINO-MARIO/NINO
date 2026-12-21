@@ -9,7 +9,7 @@
 
 
 ## 2026-12-21 — ปรับกติกาให้ตรงกับ workflow ปัจจุบัน
-- แก้ Skill.md ให้ใช้ PR ปกติแบบไม่ Draft, workflow `pull_request` และตรวจ `synchronize` ทุกครั้งที่ Head เปลี่ยน
+- ตรวจพบว่า Skill.md อยู่ใน pinned current-main skill inventory จึงคง blob SHA เดิมไว้ ไม่แก้เนื้อหา; นโยบาย PR ปัจจุบันถูกบันทึกใน `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md`, `house/CAPABILITIES.md`, `HANDOFF.md` และ `skills/_gates.md`
 - กำหนด exact-head checks, Static Gate, CODEMAP generator และ post-merge verification เป็นหลักฐานก่อน/หลัง Merge
 - ตัด Independent Review ออกจาก merge gate โดยปริยาย; ใช้เฉพาะเมื่อ ruleset หรือเจ้าของกำหนดจริง
 - ใช้ merge commit เป็นค่าเริ่มต้นเพื่อรักษาประวัติ; ห้าม rewrite, force-push หรือแก้ ancestry ของ PR #205
