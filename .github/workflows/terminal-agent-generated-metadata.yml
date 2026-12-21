@@ -1,5 +1,8 @@
 name: Commit Trusted Generated Metadata
 
+# This workflow runs from the default branch after a candidate admission run.
+# It never trusts or downloads candidate-produced artifacts. Trusted generators
+# are checked out from main and run against the exact candidate tree.
 on:
   workflow_run:
     workflows:
@@ -14,21 +17,33 @@ jobs:
   commit-generated-metadata:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
       startsWith(github.event.workflow_run.head_branch, 'candidate/') &&
+      github.event.workflow_run.repository.full_name == github.repository &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       actions: read
       contents: write
     steps:
-      - name: Checkout the exact tested candidate commit
+      - name: Checkout the exact candidate commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 100
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: true
 
-      - name: Commit only trusted generated metadata to the candidate branch
+      - name: Checkout trusted default-branch generators
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          path: trusted
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify source run, exact candidate, and current main ancestry
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -37,53 +52,121 @@ jobs:
           SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
-          REMOTE_HEAD="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk 'NR==1 {print $1}')"
-          test "$REMOTE_HEAD" = "$SOURCE_HEAD_SHA" || {
-            echo "::error::Candidate branch moved after its evidence run; refusing generated-file commit."
+          [[ "$SOURCE_BRANCH" == candidate/* ]]
+          git check-ref-format --branch "$SOURCE_BRANCH" >/dev/null
+
+          RUN_JSON="$(gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN_ID")"
+          jq -e \
+            --arg repo "$GH_REPO" \
+            --arg sha "$SOURCE_HEAD_SHA" \
+            --arg branch "$SOURCE_BRANCH" \
+            --argjson run_id "$SOURCE_RUN_ID" '
+              .id == $run_id and
+              .event == "push" and
+              .conclusion == "success" and
+              .path == ".github/workflows/terminal-agent-candidate-admission.yml" and
+              .head_sha == $sha and
+              .head_branch == $branch and
+              .repository.full_name == $repo and
+              .head_repository.full_name == $repo
+            ' <<< "$RUN_JSON" >/dev/null
+
+          test "$(git -C candidate rev-parse HEAD)" = "$SOURCE_HEAD_SHA"
+          TRUSTED_MAIN_SHA="$(git -C trusted rev-parse HEAD)"
+          git -C candidate fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main
+          REMOTE_MAIN_SHA="$(git -C candidate rev-parse refs/remotes/origin/main)"
+          test "$TRUSTED_MAIN_SHA" = "$REMOTE_MAIN_SHA" || {
+            echo "::error::main moved while trusted generators were checked out; refusing."
+            exit 1
+          }
+          git -C candidate merge-base --is-ancestor "$REMOTE_MAIN_SHA" "$SOURCE_HEAD_SHA" || {
+            echo "::error::Candidate does not descend from the current exact main SHA."
             exit 1
           }
 
-          mkdir -p "$RUNNER_TEMP/nino-generated"
-          gh run download "$SOURCE_RUN_ID" \
-            --name "nino-generated-metadata-$SOURCE_HEAD_SHA" \
-            --dir "$RUNNER_TEMP/nino-generated"
+          REMOTE_HEAD="$(git -C candidate ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk 'NR==1 {print $1}')"
+          test "$REMOTE_HEAD" = "$SOURCE_HEAD_SHA" || {
+            echo "::error::Candidate branch moved after its evidence run; refusing."
+            exit 1
+          }
+          test -z "$(git -C candidate status --porcelain --untracked-files=all)"
 
-          if find "$RUNNER_TEMP/nino-generated" -type l -print -quit | grep -q .; then
-            echo "::error::Generated artifact contains a symlink; refusing."
+      - name: Regenerate metadata with trusted source scripts
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          TRUSTED="$GITHUB_WORKSPACE/trusted"
+          CANDIDATE="$GITHUB_WORKSPACE/candidate"
+
+          # Refuse symlinks at every generated output path component.
+          assert_no_symlink() {
+            local rel="$1" current="$CANDIDATE"
+            local part
+            IFS='/' read -r -a parts <<< "$rel"
+            for part in "${parts[@]}"; do
+              current="$current/$part"
+              if [ -L "$current" ]; then
+                echo "::error::Refusing symlink in generated path: $rel"
+                exit 1
+              fi
+            done
+          }
+
+          GENERATED=(
+            NOW.md
+            home.json
+            skills/manifest.json
+            ai/manifest.json
+            games/outlaw/offline-files.json
+            games/168ro/offline-files.json
+            games/zombie-warehouse/offline-files.json
+          )
+          for f in "${GENERATED[@]}"; do assert_no_symlink "$f"; done
+
+          node "$TRUSTED/tools/make-now.js" --root "$CANDIDATE"
+          python3 "$TRUSTED/tools/make-manifests.py"
+
+          mapfile -t changed < <(git diff --name-only)
+          mapfile -t untracked < <(git ls-files --others --exclude-standard)
+          for f in "${changed[@]}" "${untracked[@]}"; do
+            [ -z "$f" ] && continue
+            allowed=false
+            for g in "${GENERATED[@]}"; do
+              if [ "$f" = "$g" ]; then allowed=true; break; fi
+            done
+            if [ "$allowed" != true ]; then
+              echo "::error::Trusted generator changed an unexpected path: $f"
+              exit 1
+            fi
+          done
+          if [ "${#untracked[@]}" -ne 0 ]; then
+            echo "::error::Generated outputs must already be tracked; refusing untracked paths."
             exit 1
           fi
 
-          generated=()
-          for f in NOW.md home.json skills/manifest.json ai/manifest.json games/outlaw/offline-files.json games/168ro/offline-files.json games/zombie-warehouse/offline-files.json; do
-            if [ -f "$RUNNER_TEMP/nino-generated/$f" ]; then
-              [ ! -L "$f" ] || { echo "::error::Repository target is a symlink: $f"; exit 1; }
-              mkdir -p "$(dirname "$f")"
-              cp "$RUNNER_TEMP/nino-generated/$f" "$f"
-              generated+=("$f")
-            fi
-          done
-
-          if [ "${#generated[@]}" -eq 0 ]; then
-            echo "No non-state generated metadata changed; state-only refresh is intentionally not committed."
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "Trusted generated metadata already matches the candidate; no commit needed."
             exit 0
           fi
 
-          git add -- "${generated[@]}"
-          if [ -f "$RUNNER_TEMP/nino-generated/house/state.json" ]; then
-            [ ! -L house ] && [ ! -L house/state.json ] || {
-              echo "::error::house/state.json target is a symlink; refusing."
-              exit 1
-            }
-            cp "$RUNNER_TEMP/nino-generated/house/state.json" house/state.json
-            git add -- house/state.json
-          fi
-
-          if git diff --cached --quiet; then
-            echo "Generated metadata already matches the candidate; no commit needed."
-            exit 0
-          fi
-
+          git add -- "${changed[@]}"
+          git diff --cached --check
+          git diff --cached --name-only
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: refresh generated metadata for Terminal Agent candidate"
+          git commit -m "chore: refresh trusted generated metadata for Terminal Agent candidate"
+
+          # Both refs must still match the evidence inputs. The final push is
+          # non-force, so a concurrent candidate update is rejected by Git.
+          CURRENT_HEAD="$(git ls-remote origin "refs/heads/$SOURCE_BRANCH" | awk 'NR==1 {print $1}')"
+          CURRENT_MAIN="$(git ls-remote origin refs/heads/main | awk 'NR==1 {print $1}')"
+          test "$CURRENT_HEAD" = "$SOURCE_HEAD_SHA" || {
+            echo "::error::Candidate branch moved during metadata generation; refusing push."
+            exit 1
+          }
+          test "$CURRENT_MAIN" = "$REMOTE_MAIN_SHA" || {
+            echo "::error::main moved during metadata generation; refusing push."
+            exit 1
+          }
           git push origin "HEAD:refs/heads/$SOURCE_BRANCH"
