@@ -234,6 +234,8 @@ jobs:
           EXPECTED_MAIN_SHA: \${{ needs.commit-generated-metadata.outputs.main_sha }}
         run: |
           set -euo pipefail
+          [[ "$SOURCE_BRANCH" == candidate/* ]]
+          git check-ref-format --branch "$SOURCE_BRANCH" >/dev/null
           RUN_JSON="$(gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN_ID")"
           jq -e \
             --arg repo "$GH_REPO" \
@@ -297,6 +299,7 @@ jobs:
             --base="$MAIN_SHA"
 
       - name: Run trusted static checker against candidate tree
+        working-directory: candidate
         env:
           CANDIDATE: \${{ github.workspace }}/candidate
           TRUSTED: \${{ github.workspace }}/trusted
@@ -425,6 +428,8 @@ jobs:
           REGRESSION_RESULT: \${{ needs.trusted-regression.result }}
         run: |
           set -euo pipefail
+          [[ "$SOURCE_BRANCH" == candidate/* ]]
+          git check-ref-format --branch "$SOURCE_BRANCH" >/dev/null
           ACCEPTED=true
           [ "$METADATA_RESULT" = success ] || ACCEPTED=false
           [ "$STATIC_RESULT" = success ] || ACCEPTED=false
