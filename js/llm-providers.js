@@ -465,8 +465,9 @@ async function compatGenerate({ systemInstruction, contents, jsonMode = false, o
     throw lastErr || new Error(pf.label + ' ล้มเหลว');
 }
 
-// OpenAI Responses API: the API key is only read by the Android Native Vault bridge.
-// A browser-only build is intentionally refused so a raw key is never kept in WebView localStorage.
+// OpenAI Responses API: the settings form passes the key once to NativeBridge.vaultSet for secure storage.
+// Subsequent HTTP requests pass only the vault slot name; JavaScript never builds an Authorization header.
+// Browser-only builds are refused so the raw key is not persisted in WebView localStorage.
 const OPENAI_KEY = { vault: 'openai_key', bearer: true };
 function openaiFetch(url, options, value) {
     // Preserve the caller's AbortSignal through the entire response stream.
