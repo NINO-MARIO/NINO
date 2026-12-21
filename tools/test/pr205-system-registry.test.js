@@ -56,7 +56,8 @@ const expected = {
  'MIM-BRAIN-ROUTER':['mim/engine/64-brain-router.js','mim/tests/brain-router-test.js'],
  'MIM-MODEL-ROOM':['mim/engine/65-model-room.js','mim/tests/model-room-test.js'],
  'MIM-MULTI-BRAIN-PIPELINE':['mim/engine/66-multi-brain-pipeline.js','mim/tests/multi-brain-pipeline-test.js'],
- 'MIM-TOOL-BRAIN':['mim/engine/67-tool-brain.js','mim/tests/tool-brain-test.js']
+ 'MIM-TOOL-BRAIN':['mim/engine/67-tool-brain.js','mim/tests/tool-brain-test.js'],
+ 'MIM-PRIMARY-FALLBACK':['mim/engine/68-primary-fallback.js','mim/tests/primary-fallback-test.js']
 };
 for (const [id, paths] of Object.entries(expected)) {
   const c = registry.capabilities.find(x => x.id === id);
@@ -71,6 +72,7 @@ for (const p of Object.values(expected).map(x => x[0])) {
 }
 const toolBrain = registry.capabilities.find(x => x.id === 'MIM-TOOL-BRAIN');
 assert.ok(toolBrain.limits.some(x => x.includes('executionAuthority=false')));
+assert.ok(registry.capabilities.find(x => x.id === 'MIM-PRIMARY-FALLBACK').limits.some(x => x.includes('Unknown or unverified results abstain')));
 assert.ok(registry.systems.some(x => x.id === 'skills-library'));
 assert.ok(registry.systems.some(x => x.id === 'mim-personal-knowledge'));
 console.log('PR205 system registry: ' + registry.files.length + ' ancestral files, ' + registry.main_delta.length + ' current-main delta paths, and ' + registry.capabilities.length + ' capability records verified.');
