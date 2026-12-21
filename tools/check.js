@@ -402,5 +402,124 @@ if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช�
   }
 }
 
+
+section('same-task collaboration invariants');
+if (!files.includes('tools/lanes.json')) {
+  console.log('  (skipped: no full collaboration contract in this tree)');
+} else {
+  try {
+    const config = JSON.parse(rd('tools/lanes.json'));
+    const collaboration = config.collaboration || {};
+    const peers = ['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'];
+    const participants = new Set(collaboration.participants || []);
+    if (!String(collaboration.participant_policy || '').includes('ระดับเดียวกัน') ||
+        !String(collaboration.participant_policy || '').includes('ห้ามอนุมานสิทธิ์')) {
+      fail('participant policy must preserve peer parity and reject login-based authority inference');
+    } else ok();
+    for (const peer of peers) {
+      if (!participants.has(peer)) fail('same-task collaboration is missing first-class peer: ' + peer);
+      else ok();
+    }
+    const requiredFields = ['task_id', 'objective', 'acceptance_criteria', 'base_sha', 'target_branch'];
+    const contract = new Set(collaboration.task_contract || []);
+    for (const field of requiredFields) {
+      if (!contract.has(field)) fail('same-task contract is missing ' + field);
+      else ok();
+    }
+    if (collaboration.mode !== 'same-task' ||
+        !String(collaboration.objective_policy || '').includes('objective เดียวกัน') ||
+        !String(collaboration.objective_policy || '').includes('ห้ามแยก')) {
+      fail('collaboration must preserve one shared objective and forbid task splitting');
+    } else ok();
+    if (!String(collaboration.parallel_policy || '').includes('งานเดียวกัน') ||
+        !String(collaboration.parallel_policy || '').includes('ตรวจทาน')) {
+      fail('parallel collaboration must include same-task cross-review');
+    } else ok();
+    if (!String(collaboration.write_policy || '').includes('จองระดับไฟล์หรือฟังก์ชัน') ||
+        !String(collaboration.write_policy || '').includes('หนึ่งผู้เขียน')) {
+      fail('write reservations must prevent collisions only, not partition the task');
+    } else ok();
+    if (!String(collaboration.verification_policy || '').includes('exact same head SHA')) {
+      fail('collaboration evidence must refer to the exact same head SHA');
+    } else ok();
+    const lifecycle = ['posted', 'fetched', 'injected', 'acknowledged', 'completed'];
+    if (!lifecycle.every(state => String(collaboration.shared_transport || '').includes(state))) {
+      fail('shared transport must distinguish posted/fetched/injected/acknowledged/completed');
+    } else ok();
+    if (files.includes('tools/merge-guard.sh') && process.platform !== 'win32') {
+      try {
+        execFileSync('bash', ['-n', path.join(ROOT, 'tools/merge-guard.sh')], {
+          cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
+        });
+        ok();
+      } catch (error) {
+        fail('merge-guard.sh shell syntax check failed');
+      }
+    }
+    if (files.includes('tools/lane-check.py')) {
+      try {
+        const output = execFileSync('python3', ['-I', path.join(ROOT, 'tools/lane-check.py'), '--self-test'], {
+          cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
+        });
+        if (!output.includes('lane-check self-test: PASS')) fail('lane-check self-test did not report PASS');
+        else ok();
+      } catch (error) {
+        fail('lane-check self-test failed: ' + (error.status === undefined ? 'could not execute Python self-test' : 'exit code ' + error.status));
+      }
+    }
+    for (const [name, group] of Object.entries(config.lanes || {})) {
+      const peersText = group.collaborators || '';
+      if (!peers.every(peer => peersText.includes(peer))) fail(name + ': technical path group demotes a first-class peer');
+      else ok();
+      if (!peersText.includes('ไม่ใช่เจ้าของ task')) fail(name + ': path grouping must not assign task ownership');
+      else ok();
+      if (!Array.isArray(group.paths) || group.paths.length === 0) fail(name + ': missing technical path patterns');
+      else ok();
+    }
+  } catch (error) {
+    fail('same-task collaboration contract could not be validated: ' + error.message);
+  }
+}
+
+section('file guardrails: policy and existing protected-path gate');
+{
+  const agent = rd('github-agent.js');
+  const runtimeMarkers = [
+    "async function guardPath(",
+    "await guardStagePath(p,'stage edit')",
+    "await guardStagePath(p,'stage create')",
+    "await guardStagePath(p,'stage delete')",
+    "await guardStagePath(p,'stage restore')",
+    "await guardStagePath(f,'stage move source')",
+    "await guardStagePath(t,'stage move destination')",
+    "return guardStagePath(pp,'stage text')",
+    "guardPath(ps[gi],'commit',false)",
+    "policy.principles.preserve_existing_behavior!==true",
+    "policy.principles.generated_files_are_not_hand_edited!==true",
+    "!policy.review_rules",
+    "typeof policy.review_rules[k]!=='string'",
+    "File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ/ไม่รู้จักก่อน commit"
+  ];
+  for (const marker of runtimeMarkers) {
+    if (agent.includes(marker)) ok(); else fail('github-agent.js: missing runtime File Guardrails contract — ' + marker);
+  }
+}
+
+{
+  if (!exists('tools/file-guardrails.json')) {
+    if (exists('tools/file-roles.json')) fail('repository tree has file roles but is missing tools/file-guardrails.json');
+    else console.log('  (skipped: packaged web tree intentionally excludes tools/ policy files)');
+  } else {
+    try {
+      const guardrails = require('./file-guardrails.js');
+      const result = guardrails.load(ROOT);
+      if (result.errors.length) result.errors.forEach(message => fail('file guardrails: ' + message));
+      else { guardrails.selfTest(); ok(); }
+    } catch (error) {
+      fail('file guardrails could not be loaded or validated: ' + error.message);
+    }
+  }
+}
+
 console.log('\n' + (bad ? '✗ ' + bad + ' problem(s)' : '✓ all clear') + ' (' + checks + ' checks)');
 process.exit(bad ? 1 : 0);

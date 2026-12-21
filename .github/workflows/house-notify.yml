@@ -5,7 +5,7 @@ name: "บ้านของ Claude: แจ้งเตือนสถานะ�
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   workflow_dispatch: {}
@@ -33,6 +33,12 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: Perspective Log and call-budget regression tests
+        run: node house/perspective-log.test.js
+      - name: Honey Room admission model regression tests
+        run: node house/guest-admission-model.test.js
+      - name: Lane collaboration contract self-test
+        run: python3 -I tools/lane-check.py --self-test
       - name: Script Water Treatment regression tests
         run: node tools/script-filter.test.js
       - name: Brain Registry contract tests (offline)
@@ -47,6 +53,8 @@ jobs:
         run: node mim/tests/web-unit-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
+      - name: MiM uncertainty and cancellation recovery regressions
+        run: node mim/tests/brain-refs-regression-test.js
       - name: Android CI trigger planner regression test
         run: node tools/test/android-ci-trigger.test.js
       - name: PR #205 permanent system registry integrity

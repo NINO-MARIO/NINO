@@ -1149,12 +1149,110 @@ This change does not replace or rebuild the native binary, alter the model lock,
 
 No change was made to `main`, the original PR #189 branch, or the native binary.
 
+## 31. Current main runtime reachability correction
+
+**Audit date:** 2026-12-20  
+**Base inspected:** current main SHA `650be25b0994e488c50395bffb6128205f21121f` (after PR #205, #222 and #223 merges)  
+**Scope:** Read-only source trace of the current MiM specialist path. This is not a packaged-APK or physical-device runtime report.
+
+### 31.1 Correction to earlier Brain Policy status
+
+The earlier Checkpoint 2 / Checkpoint 4 statements that an ordinary chat decision had no preceding Brain Policy decision are stale for the current main source. The current path now contains a turn-scoped decision and feedback route:
+
+1. `37-thinker.js` calls `NINO.Brain.decideWithContext(input)` only when a related answer exists and there are alternative paths to offer. The decision result carries a `decisionId` into the related/fallback result.
+2. `50-chat.js` copies that ID into `chat.out.policyDecisionId` and listens for `chat.feedback` with the same ID.
+3. `mim.js` renders feedback controls for an answer carrying either an entry question or policy decision ID, then emits `chat.feedback` with the decision ID.
+4. `50-chat.js` calls `NINO.Brain.onDecisionFeedback(decisionId, verdict)`; the policy consumes the matching pending decision rather than relying only on a global latest-question slot.
+5. `brain-policy-test.js` covers repeated identical questions, rating an older turn without clearing a newer turn, one-time consumption, and pending-decision persistence across reload.
+
+**Updated classification:** Brain Policy decision learning is source-integrated for the narrow related-vs-alternative branch and has dedicated unit coverage. This does not establish a general-purpose YES/NO decision brain, nor does it prove behavior on a packaged Android device.
+
+### 31.2 Current specialist reachability map
+
+| Specialist / layer | Current source evidence on main | Boundary / remaining gap |
+|---|---|---|
+| Thai Primary | `57-primary.js` is reached by the ordered Skills matcher; `63-adapters.js` also registers `thai.primary` | The adapter is a second interface to the same specialist; it is not evidence that the Registry routes ordinary chat. |
+| Keyboard | `55-spell.js` / typo-fix path is used before the Thinker flow; `58-suggest.js` is exposed through the UI suggestion path and a `keyboard.suggest` adapter | Suggestions are proposed UI actions; they do not autonomously edit user input. Full model-quality claims need measured evaluation. |
+| Fly Brain / Spiking | Since PR #286, Thinker first uses bounded synchronous `BrainRegistry.invokeSync('fly.ranker')` for eligible alternatives, validates the complete candidate permutation, and retains direct `NINO.Spiking.rerank` fallback; ChatNode binds feedback using per-turn observation IDs | This is a limited spiking-inspired ranker/policy integration, not a complete biological fly connectome or proof of improved general reasoning. |
+| Brain Policy | Direct Thinker decision call and turn-scoped feedback route described above | Applies only to related-vs-alternative routing; not a universal YES/NO classifier. |
+| Math | The existing Skills matcher has a deterministic arithmetic path | It is not yet a separately registered Math Brain adapter with the common Brain Registry contract. |
+| MiM personal knowledge | Legacy Graph / KnowledgeStore remains the main chat knowledge path | Keep its private store isolated; registry adapters must not receive or expose it implicitly. |
+| Brain Registry | `02-brain-registry.js` defines register/resolve/invoke contracts; `63-adapters.js` registers Thai Primary, Keyboard Suggest, and the local Fly ranker; `37-thinker.js` uses `invokeSync('fly.ranker')` for bounded ranking | PR #286 adds a narrow production Fly-ranking call in Thinker's legacy synchronous generator. This is not a general Brain Router or multi-specialist orchestration layer. |
+| FeedbackLog | The module remains separately documented as disconnected from answer feedback | Do not connect it until event-ledger semantics and duplicate-learning behavior are specified. |
+| Final-answer stream | Existing bubble behavior still animates completed answer text; draft/thinking events are distinct | The typed final-answer stream contract remains a design target until a genuine producer-to-bubble token path is verified. |
+
+### 31.3 Safe implementation sequence
+
+1. Preserve the current legacy chat path and its tested Brain Policy / Spiking feedback semantics.
+2. Completed by PR #286: the Registry and Fly adapter are invoked through a narrow synchronous Thinker entry point, with permutation validation and direct Spiking fallback. This does not establish a general Brain Router.
+3. Define the Brain Router request/response policy, task routing table, deterministic specialist precedence, abstention behavior, and timeout/cancellation rules.
+4. Add Math and YES/NO adapters only after their existing source algorithms and supported input boundaries are audited and tested.
+5. Add one production route behind a feature flag, compare its output against the legacy route, and preserve a fallback path that remains offline-only.
+6. Keep MiM personal knowledge outside generic adapters unless a separately reviewed, explicit local-only context-reference contract is approved.
+
+### 31.4 Evidence boundary
+
+- This checkpoint is based on source inspection and the presence of dedicated tests in the current main tree.
+- It does not claim those tests were run locally in this session; rely on exact-head CI for execution evidence.
+- It does not establish APK asset correctness, Android WebView execution, ARM64 model behavior, streaming latency, or physical-device performance.
+- System Map v1 is already merged via PR #222; this runtime audit is narrower and does not expand the graph's claims.
+- No production code, user data, or MiM knowledge was changed in this read-only audit checkpoint.
+
+## 31. Current main runtime reachability correction
+
+**Audit date:** 2026-12-20  
+**Base inspected:** current main SHA `650be25b0994e488c50395bffb6128205f21121f` (after PR #205, #222 and #223 merges)  
+**Scope:** Read-only source trace of the current MiM specialist path. This is not a packaged-APK or physical-device runtime report.
+
+### 31.1 Correction to earlier Brain Policy status
+
+The earlier Checkpoint 2 / Checkpoint 4 statements that an ordinary chat decision had no preceding Brain Policy decision are stale for the current main source. The current path now contains a turn-scoped decision and feedback route:
+
+1. `37-thinker.js` calls `NINO.Brain.decideWithContext(input)` only when a related answer exists and there are alternative paths to offer. The decision result carries a `decisionId` into the related/fallback result.
+2. `50-chat.js` copies that ID into `chat.out.policyDecisionId` and listens for `chat.feedback` with the same ID.
+3. `mim.js` renders feedback controls for an answer carrying either an entry question or policy decision ID, then emits `chat.feedback` with the decision ID.
+4. `50-chat.js` calls `NINO.Brain.onDecisionFeedback(decisionId, verdict)`; the policy consumes the matching pending decision rather than relying only on a global latest-question slot.
+5. `brain-policy-test.js` covers repeated identical questions, rating an older turn without clearing a newer turn, one-time consumption, and pending-decision persistence across reload.
+
+**Updated classification:** Brain Policy decision learning is source-integrated for the narrow related-vs-alternative branch and has dedicated unit coverage. This does not establish a general-purpose YES/NO decision brain, nor does it prove behavior on a packaged Android device.
+
+### 31.2 Current specialist reachability map
+
+| Specialist / layer | Current source evidence on main | Boundary / remaining gap |
+|---|---|---|
+| Thai Primary | `57-primary.js` is reached by the ordered Skills matcher; `63-adapters.js` also registers `thai.primary` | The adapter is a second interface to the same specialist; it is not evidence that the Registry routes ordinary chat. |
+| Keyboard | `55-spell.js` / typo-fix path is used before the Thinker flow; `58-suggest.js` is exposed through the UI suggestion path and a `keyboard.suggest` adapter | Suggestions are proposed UI actions; they do not autonomously edit user input. Full model-quality claims need measured evaluation. |
+| Fly Brain / Spiking | Since PR #286, Thinker first uses bounded synchronous `BrainRegistry.invokeSync('fly.ranker')` for eligible alternatives, validates the complete candidate permutation, and retains direct `NINO.Spiking.rerank` fallback; ChatNode binds feedback using per-turn observation IDs | This is a limited spiking-inspired ranker/policy integration, not a complete biological fly connectome or proof of improved general reasoning. |
+| Brain Policy | Direct Thinker decision call and turn-scoped feedback route described above | Applies only to related-vs-alternative routing; not a universal YES/NO classifier. |
+| Math | The existing Skills matcher has a deterministic arithmetic path | It is not yet a separately registered Math Brain adapter with the common Brain Registry contract. |
+| MiM personal knowledge | Legacy Graph / KnowledgeStore remains the main chat knowledge path | Keep its private store isolated; registry adapters must not receive or expose it implicitly. |
+| Brain Registry | `02-brain-registry.js` defines register/resolve/invoke contracts; `63-adapters.js` registers Thai Primary, Keyboard Suggest, and the local Fly ranker; `37-thinker.js` uses `invokeSync('fly.ranker')` for bounded ranking | PR #286 adds a narrow production Fly-ranking call in Thinker's legacy synchronous generator. This is not a general Brain Router or multi-specialist orchestration layer. |
+| FeedbackLog | The module remains separately documented as disconnected from answer feedback | Do not connect it until event-ledger semantics and duplicate-learning behavior are specified. |
+| Final-answer stream | Existing bubble behavior still animates completed answer text; draft/thinking events are distinct | The typed final-answer stream contract remains a design target until a genuine producer-to-bubble token path is verified. |
+
+### 31.3 Safe implementation sequence
+
+1. Preserve the current legacy chat path and its tested Brain Policy / Spiking feedback semantics.
+2. Completed by PR #286: the Registry and Fly adapter are invoked through a narrow synchronous Thinker entry point, with permutation validation and direct Spiking fallback. This does not establish a general Brain Router.
+3. Define the Brain Router request/response policy, task routing table, deterministic specialist precedence, abstention behavior, and timeout/cancellation rules.
+4. Add Math and YES/NO adapters only after their existing source algorithms and supported input boundaries are audited and tested.
+5. Add one production route behind a feature flag, compare its output against the legacy route, and preserve a fallback path that remains offline-only.
+6. Keep MiM personal knowledge outside generic adapters unless a separately reviewed, explicit local-only context-reference contract is approved.
+
+### 31.4 Evidence boundary
+
+- This checkpoint is based on source inspection and the presence of dedicated tests in the current main tree.
+- It does not claim those tests were run locally in this session; rely on exact-head CI for execution evidence.
+- It does not establish APK asset correctness, Android WebView execution, ARM64 model behavior, streaming latency, or physical-device performance.
+- System Map v1 is already merged via PR #222; this runtime audit is narrower and does not expand the graph's claims.
+- No production code, user data, or MiM knowledge was changed in this read-only audit checkpoint.
+
 
 ---
 
 ## 2026-12-21 — Fly / Spiking registry adapter and Thai-safe tokenization
 
-### Implemented on the isolated Fly adapter PR branch
+### Merged Fly adapter implementation (PR #278)
 
 - `mim/engine/63-adapters.js` now registers `fly.ranker` with the `fly.rank` capability when the existing `NINO.Spiking` specialist is loaded.
 - The adapter is marked `local-only`. It validates a bounded text input (2,048 characters maximum) and 2–16 unique candidate strings (240 characters maximum each).
@@ -1173,5 +1271,25 @@ No change was made to `main`, the original PR #189 branch, or the native binary.
 - `mim/tests/fly-brain-adapter-test.js` covers local-only registry registration, learned ranking, stable untrained fallback, empty input, input bounds, duplicate rejection, unknown confidence, and zero storage writes.
 - `mim/tests/spiking-test.js` covers grapheme-safe tokenization.
 - The first CI attempt exposed a test-harness issue: VM-created arrays have a different realm prototype from host arrays. Assertions were normalized through JSON; this was a test-only correction, not a change to ranking behavior.
-- This implementation remains isolated on PR #278 and is not merged. Exact-head House, Android and Flux-Sim validation must pass before merge.
+- PR #278 was merged on 2026-12-21 at merge commit `00f1dda5739e950af12aabad1ba4d90ca652fb17`; the adapter and its tests are now part of main. This historical checkpoint does not establish physical-device, ARM64, or performance results. PR #286 subsequently connects the local-only adapter to Thinker's bounded synchronous Fly-ranking path; it still does not create a general chat router or route personal MiM memory online.
 - No physical Android performance claim, normal-chat integration claim, or final-answer streaming claim is made.
+
+## PR #291 integration note (2026-12-21)
+
+The consolidation candidate adds no new live Brain Router, provider runtime, or physical-device capability claim. Its Task Graph and Skill Intelligence changes are repository/House coordination primitives only. MiM memory remains isolated, and the distinction between source-level integration, packaged APK behavior, and physical ARM64 validation remains unchanged. PR #291 is still a proposal until its exact-head checks and review complete.
+
+
+## 2026-12-21 — Current main correction after PR #286
+
+Audit base: `aabafd5ac3b337c99b3393808430bfdc492de7b2`.
+
+PR #286 merged at `bf0c9cf2d1f4bfd08fa697bce9d134333960329f`. Its exact head `da2ab6b78e3ff5df8dce806a3cd4d998eca4e664` had successful House, Terminal Agent browser integration, Android Static, Android local unit tests, Flux-Sim, NDS probe-engine, and NDS WASM checks; Android APK and OTA publication jobs were skipped for the PR event. The merge commit is an ancestor of the audited main SHA.
+
+Verified current behavior:
+- `mim/engine/37-thinker.js` invokes `BrainRegistry.invokeSync('fly.ranker')` in the legacy synchronous generator only for bounded eligible alternative sets; it validates that the result is a complete, unique permutation of the original candidates.
+- If the registry or adapter is unavailable, asynchronous, throws, or returns an invalid ranking, Thinker retains the direct `NINO.Spiking.rerank` fallback.
+- `mim/engine/63-adapters.js` exposes the local Fly ranker adapter; `mim/engine/61-spiking.js` retains bounded token/history/candidate processing and read-only ranking behavior.
+- The adapter and registry do not import or upload personal MiM memory, make network calls, or write learning state as part of reranking.
+- House CI includes the Brain Registry, adapter, Fly adapter, Thinker integration, and Spiking tests.
+
+Scope remains narrow: this is one synchronous Fly-ranking route inside the existing Thinker/Graph/ChatNode architecture. It is not a general Brain Router, does not make YES/NO or Math Brain live in ordinary chat, and does not prove physical-device, ARM64, or 20-tokens/s performance.

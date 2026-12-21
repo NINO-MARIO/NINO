@@ -122,3 +122,82 @@ Script Water Treatment remains the mandatory script admission layer. It verifies
 5. **Adversarial evaluation** — test false-pass, stale evidence, concurrent main updates, missing/skipped checks, path-classification bypass, candidate-authored test manipulation, metadata-writer path attacks, and runner isolation.
 
 A phase is complete only when implementation, regression tests, exact-SHA execution evidence, and known limitations are recorded.
+
+
+## Security threat model, trusted PR gate, and promotion hold
+
+### Threat model
+
+A candidate branch is untrusted input, including source files, tests, build scripts, configuration, generated files, workflow definitions, admission policies, schedulers, checker implementations, test harnesses, dependencies, and artifacts/logs produced by candidate-controlled workflows.
+
+A green candidate-push workflow, workflow display name, branch name, artifact name, Git worktree, or successful exit code is not by itself proof that the gate authority was trusted. Candidate-controlled code must not be the sole judge of its own changes.
+
+### Current controller: verified behavior and limits
+
+The default-branch `.github/workflows/terminal-agent-generated-metadata.yml` workflow is a `workflow_run` listener for the candidate-push workflow. On the current main snapshot `aabafd5ac3b337c99b3393808430bfdc492de7b2`, inspection confirmed that it:
+
+- checks the source run event, candidate branch prefix, repository and head repository identity, workflow path, source head SHA, and branch identity;
+- checks the current candidate and main refs before writing;
+- uses the trusted checkout's `house/build.js`, `tools/make-now.js`, and `tools/make-manifests.py` to regenerate allowlisted metadata, rather than accepting candidate-generated metadata bytes as trusted artifacts;
+- writes generated metadata back to the candidate branch only, using a normal push; it does not promote or write to `main`;
+- runs separate trusted static-admission and credential-isolated regression jobs, followed by exact-SHA evidence evaluation.
+
+This is materially stronger than simply accepting a green candidate-push run. The earlier proposal in PR #264 that described the metadata writer as downloading and copying candidate-produced artifacts is stale for this main snapshot and is intentionally not repeated here.
+
+The candidate-push workflow remains a trigger/diagnostic source, not the acceptance authority. The trusted controller still has bounded dependency-impact coverage, focused regression coverage, and finite artifact retention; it is not a complete runtime proof or automatic promotion system.
+
+### All-main-PR Script Water Treatment gate introduced by PR #291
+
+PR #291 adds `.github/workflows/pr-script-water-treatment.yml`, a separate trusted-base `pull_request_target` workflow for PRs targeting `main`. Its intended boundary is deliberately narrow:
+
+- it checks out the exact PR base SHA as trusted code and requires that SHA to remain current `main`;
+- it fetches the event's exact PR head SHA as Git data, verifies the fetched ref and ancestry, and does not check out or execute PR-authored code;
+- it runs the trusted-base `tools/script-filter.js` against the PR worktree;
+- it has read-only `contents` and `pull-requests` permissions and does not write metadata or promote the PR.
+
+Because GitHub loads `pull_request_target` workflow definitions from the base branch, this newly added workflow cannot execute for PR #291 before it is merged. It is intended to protect subsequent main-targeted PRs. It is a script-admission gate, not the entire candidate-promotion controller, and does not by itself replace server-side branch protection or the exact-head merge guard. The exact-head merge guard requires this check on subsequent main-targeted PRs; PR #291 alone has a bootstrap exception because its own base does not yet contain the workflow.
+
+### Candidate execution boundary
+
+Before trusted admission, inspect candidate content as data. Do not execute candidate-authored checkers, schedulers, policies, workflows, package hooks, or tests as the authority deciding whether the candidate is safe.
+
+After the trusted controller has established exact repository/base/head/diff identity and selected the required tests, candidate builds and tests may run only in isolated jobs with least-privilege permissions, no signing/deployment secrets, no persisted checkout credentials, and bounded time/resources. Candidate test results are evidence about candidate behavior; they are not proof that the gate controller itself is trustworthy.
+
+The trusted regression job is separate from the write-capable metadata job. A worktree is not an OS sandbox; isolation and permissions remain necessary.
+
+### Generated metadata and artifact provenance
+
+The metadata writer must continue to generate metadata using trusted scripts from the default-branch checkout. It must not elevate candidate-supplied files or artifacts merely because their names or destination paths are allowlisted.
+
+Every write must remain bound to the exact source run ID, candidate SHA, base/main SHA, and verified branch head. If any ref moves or an identifier/digest does not match, abort and rerun. The writer must never update `main`.
+
+### Parallel gate constraints
+
+The current trusted controller already runs `trusted-static-admission` and `trusted-regression` as separate parallel GitHub Actions jobs after metadata generation. PRs #255–#262 propose an additional scheduler and evidence artifact, but do not replace this trusted controller. Do not activate a second scheduler unless a measured gap remains after auditing the existing jobs; preserve each gate's own outcome and never convert missing/skipped required work into success.
+
+### Gate-authority changes and adversarial tests still required
+
+The following cases must remain explicit security review items before any future automated promotion is authorized:
+
+- a candidate changes its own workflow or a reusable workflow/composite action;
+- a candidate changes a checker, admission policy, scheduler, test harness, dependency manifest/lockfile, package hook, or executable dependency used by a gate;
+- a candidate-controlled run reports success while omitting a required gate or supplying misleading logs/artifacts;
+- a source run comes from an unexpected repository, fork, event, workflow path, or branch;
+- candidate head or main moves during metadata generation or evidence evaluation;
+- a required check is missing, or its latest run is queued, in-progress, failed, skipped, cancelled, stale, or bound to another SHA/base/diff. Historical reruns are grouped by check name; the newest `started_at` (then check-run ID) is authoritative, and ambiguous ordering fails closed;
+- trusted checkout, source-run identity, policy version, generator identity, or artifact provenance cannot be verified.
+
+The current trusted PR Script Water Treatment workflow pins the event base/head and fails if main moves, but it does not alone prove that every gate-authority path change is safe. Changes to `.github/workflows/**`, checker/policy code, test harnesses, or executable dependencies still require explicit trusted review and exact-head evidence. Do not claim these adversarial cases are all tested merely because the workflow exists.
+
+### Lane ownership and coordination
+
+`tools/lanes.json` assigns `.github/workflows/**`, `android/ci/**`, `tools/ci/**`, `tools/merge-guard.sh`, `tools/lane-check.py`, and `tools/lanes.json` to the CI lane owned by Claude. It marks `house/**`, `tools/check.js`, `tools/file-roles.json`, `github-agent.js`, and related paths as shared and requiring declaration in Issue #166. The owner authorized this consolidation, but the changes must still be recorded for lane review; this document does not waive that coordination boundary.
+
+### Promotion hold
+
+- Candidate workflow success alone is never an ACCEPT decision.
+- The metadata writer may update a candidate branch but must not update `main`.
+- Do not activate the custom scheduler PRs #261/#262 as a replacement for the trusted job graph without independent review.
+- Do not automatically promote or merge candidates.
+- PR #205 and immutable ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba` remain untouched.
+- Before merging PR #291, require the exact-head CI suite and the named required-check merge guard. APK release and OTA publication may remain skipped on pull requests; Flux-Sim is required when runtime paths trigger it.

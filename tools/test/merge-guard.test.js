@@ -1,34 +1,92 @@
-// เทสต์ตรรกะประตูก่อนรวม PR (ไม่เรียก GitHub)
+// Tests for the exact-head PR merge gate (no GitHub network calls).
 'use strict';
 const assert = require('assert');
-const { judge, judgeBase } = require('../merge-guard.js');
+const { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
+let nextRunId = 1;
+const run = (name, status = 'completed', conclusion = 'success', started_at = '2026-12-21T16:00:00Z', id = nextRunId++) => ({ name, status, conclusion, ...(started_at ? {started_at} : {}), ...(id !== undefined ? {id} : {}) });
+const allRequired = (requireFluxSim = true, requireTrusted = true) =>
+  [...REQUIRED_CHECKS.filter(name => requireTrusted || name !== TRUSTED_PR_SCRIPT_ADMISSION).map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
 
-const run = (name, status, conclusion) => ({ name, status, conclusion });
-const cases = [
-  ['ไม่มี check-run เลย ต้องไม่ผ่าน', [], false],
-  ['ทุกตัว success ต้องผ่าน', [run('house', 'completed', 'success'), run('apk', 'completed', 'success')], true],
-  ['skipped และ neutral ไม่นับเป็นความล้มเหลว', [run('a', 'completed', 'skipped'), run('b', 'completed', 'neutral')], true],
-  ['ยัง in_progress ต้องไม่ผ่าน', [run('house', 'in_progress', null), run('apk', 'completed', 'success')], false],
-  ['ยัง queued ต้องไม่ผ่าน', [run('house', 'queued', null)], false],
-  ['failure ต้องไม่ผ่าน', [run('house', 'completed', 'success'), run('apk', 'completed', 'failure')], false],
-  ['cancelled ต้องไม่ผ่าน', [run('apk', 'completed', 'cancelled')], false],
-  ['timed_out ต้องไม่ผ่าน', [run('apk', 'completed', 'timed_out')], false],
-];
-const baseCases = [
-  ['ฐาน main ต้องผ่าน', 'main', true],
-  ['ฐานเป็นสาขาทดลองต้องไม่ผ่าน', 'feat/house-conversation-bus-protocol-2026-12-20', false],
-  ['ฐานว่างหรือแปลกต้องไม่ผ่าน', '', false],
-];
-let fails = 0;
-for (const [label, runs, want] of cases) {
-  const got = judge(runs).ok;
-  if (got === want) console.log('ok   ' + label);
-  else { fails++; console.log('FAIL ' + label + ' (ได้ ' + got + ')'); }
-}
-for (const [label, base, want] of baseCases) {
-  const got = judgeBase(base).ok;
-  if (got === want) console.log('ok   ' + label);
-  else { fails++; console.log('FAIL ' + label + ' (ได้ ' + got + ')'); }
-}
-assert.strictEqual(fails, 0);
-console.log('\nผ่านทั้งหมด ' + (cases.length + baseCases.length) + ' เคส');
+let passed = 0;
+function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
+
+check('all required exact-head checks success', () => {
+  assert.strictEqual(judge(allRequired()).ok, true);
+});
+check('empty or missing check-runs fail closed', () => {
+  assert.strictEqual(judge([]).ok, false);
+  assert.strictEqual(judge(null).ok, false);
+});
+check('unnamed check-run is malformed and fails closed', () => {
+  assert.strictEqual(judge([...allRequired(), {status:'completed',conclusion:'success'}]).ok, false);
+});
+check('a missing required check fails', () => {
+  assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
+});
+check('newest rerun supersedes older check-runs; latest success passes', () => {
+  const runs = allRequired();
+  runs.push(run('house', 'completed', 'failure', '2026-12-21T17:00:00Z', 10));
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:01:00Z', 11));
+  assert.strictEqual(judge(runs).ok, true);
+});
+check('latest in-progress rerun blocks older success', () => {
+  const runs = allRequired();
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', 10));
+  runs.push(run('house', 'in_progress', null, '2026-12-21T17:01:00Z', 11));
+  assert.strictEqual(judge(runs).ok, false);
+});
+check('ambiguous duplicate timestamps without ordered IDs fail closed', () => {
+  const runs = allRequired().filter(x => x.name !== 'house');
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', null));
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', null));
+  assert.strictEqual(judge(runs).ok, false);
+});
+check('a required check skipped or neutral fails', () => {
+  for (const conclusion of ['skipped', 'neutral']) {
+    const runs = allRequired().map(x => x.name === 'house' ? run('house', 'completed', conclusion) : x);
+    assert.strictEqual(judge(runs).ok, false, conclusion);
+  }
+});
+check('queued and in-progress required checks fail', () => {
+  for (const status of ['queued', 'in_progress']) {
+    const runs = allRequired().map(x => x.name === 'house' ? run('house', status, null) : x);
+    assert.strictEqual(judge(runs).ok, false, status);
+  }
+});
+check('only explicit APK and OTA optional checks may be skipped', () => {
+  const runs = [...allRequired(), run('Android APK', 'completed', 'skipped'), run('OTA web bundle', 'completed', 'neutral')];
+  assert.strictEqual(judge(runs).ok, true);
+});
+check('optional APK/OTA failure still fails', () => {
+  const runs = [...allRequired(), run('Android APK', 'completed', 'failure')];
+  assert.strictEqual(judge(runs).ok, false);
+});
+check('unknown skipped/neutral checks fail instead of being ignored', () => {
+  for (const conclusion of ['skipped', 'neutral']) {
+    assert.strictEqual(judge([...allRequired(), run('Unknown required gate', 'completed', conclusion)]).ok, false);
+  }
+});
+check('trusted PR Script Water Treatment is required after bootstrap', () => {
+  assert.strictEqual(judge(allRequired()).ok, true);
+  assert.strictEqual(judge(allRequired(true, false)).ok, false);
+  assert.strictEqual(judge(allRequired(true, false), {requireTrustedPrScriptAdmission:false}).ok, true);
+  assert.strictEqual(judge([...allRequired(true, false), run(TRUSTED_PR_SCRIPT_ADMISSION, 'completed', 'skipped')], {requireTrustedPrScriptAdmission:false}).ok, false);
+});
+check('Flux-Sim is conditionally required only when path policy says so', () => {
+  assert.strictEqual(judge(allRequired(false), { requireFluxSim: false }).ok, true);
+  assert.strictEqual(judge(allRequired(false), { requireFluxSim: true }).ok, false);
+  assert.strictEqual(judge([...allRequired(false), run(FLUX_SIM, 'completed', 'skipped')], { requireFluxSim: false }).ok, true);
+});
+check('base must be main', () => {
+  assert.strictEqual(judgeBase('main').ok, true);
+  assert.strictEqual(judgeBase('feature').ok, false);
+  assert.strictEqual(judgeBase('').ok, false);
+});
+check('PR must be open, ready, changed, and up-to-date', () => {
+  assert.strictEqual(judgePullRequest({state:'open',draft:false,changed_files:2,behind_by:0}).ok, true);
+  assert.strictEqual(judgePullRequest({state:'closed',draft:false,changed_files:2,behind_by:0}).ok, false);
+  assert.strictEqual(judgePullRequest({state:'open',draft:true,changed_files:2,behind_by:0}).ok, false);
+  assert.strictEqual(judgePullRequest({state:'open',draft:false,changed_files:0,behind_by:0}).ok, false);
+  assert.strictEqual(judgePullRequest({state:'open',draft:false,changed_files:2,behind_by:1}).ok, false);
+});
+console.log('PASS ' + passed + ' merge-guard test groups');

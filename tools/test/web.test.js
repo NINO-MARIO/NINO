@@ -148,6 +148,46 @@ c2.ninoSys._hook();
   eq((c2.buildSystemPrompt().match(/ระบบแอปจริง/g) || []).length, 1, 'hook is idempotent (block appended once)');
   const r3 = await c2.dispatchTool({ name: 'app_versions' });
   ok(r3.ok === false && /APK/.test(r3.error), 'native-only tools explain themselves in the browser');
+
+  // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
+  console.log('== skill intelligence candidates');
+  {
+    const manifest = ['skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
+    const files = {
+      './skills/manifest.json': manifest,
+      './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
+      './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
+      './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
+    };
+    const stored = {};
+    const ls = { getItem: k => stored[k] === undefined ? null : stored[k], setItem: (k, v) => { stored[k] = String(v); }, removeItem: k => { delete stored[k]; } };
+    let delegated = 0;
+    const c = load('skill-lib.js', {
+      localStorage: ls,
+      fetch: async url => { const value = files[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; },
+      dispatchTool: async () => { delegated++; return { ok: true, result: 'delegated' }; },
+      buildSystemPrompt: () => 'BASE'
+    });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const before = ls.getItem('nino.lib.v1');
+    const found = await c.dispatchTool({ name: 'skill_match', args: { query: 'ผล error ทำซ้ำได้', limit: 3 } });
+    const result = JSON.parse(found.result);
+    const debug = result.candidates.find(x => x.name === 'debug-loop');
+    ok(found.ok && result.status === 'suggestions_only', 'skill_match returns suggestion-only results');
+    ok(debug && debug.evidence.some(e => e.path === 'skills/_gates.md' && e.line === 2 && e.kind === 'explicit_gate'), 'candidate cites the exact explicit gate line');
+    ok(debug && debug.evidence.some(e => e.path === debug.path && e.line === 2 && e.kind === 'skill_pointer'), 'candidate cites the Skill.md pointer line');
+    const named = await c.dispatchTool({ name: 'skill_match', args: { query: 'debug-loop' } });
+    const namedResult = JSON.parse(named.result);
+    const namedCandidate = namedResult.candidates.find(x => x.name === 'debug-loop');
+    ok(namedCandidate && namedCandidate.evidence.some(e => e.path === namedCandidate.path && e.line === 1 && e.kind === 'skill_title'), 'skill name matches the actual Skill.md title line');
+    const miss = await c.dispatchTool({ name: 'skill_match', args: { query: 'ทำขนมปัง' } });
+    const noMatch = JSON.parse(miss.result);
+    ok(noMatch.status === 'no_match' && noMatch.candidates.length === 0, 'no explicit evidence produces no candidate');
+    ok(ls.getItem('nino.lib.v1') === before && delegated === 0, 'candidate lookup does not mutate the library or delegate execution');
+    ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
+    const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
+    ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
+  }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
   console.log('== no tool loop guard');
   function lg(handler) {
@@ -486,6 +526,68 @@ c2.ninoSys._hook();
     ok(live.edges.some(e => e.type === 'audits_skill' && e.from === 'file:js/lib-health.js'), 'live System Map connects the actual Skill health checker');
     ok(live.edges.some(e => e.type === 'requires' && e.from === 'file:house/coordinator.js' && e.to === 'file:house/coordination-model.js'), 'live System Map exposes House coordinator task-contract dependency');
   }
+
+
+  console.log('== same-task collaboration invariants');
+  {
+    const laneConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lanes.json'), 'utf8'));
+    const collaboration = laneConfig.collaboration || {};
+    const peers = new Set(collaboration.participants || []);
+    for (const peer of ['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems']) {
+      ok(peers.has(peer), 'same-task peer registry preserves first-class participant: ' + peer);
+    }
+    ok(/ระดับเดียวกัน/.test(collaboration.participant_policy || '') && /ห้ามอนุมานสิทธิ์/.test(collaboration.participant_policy || ''),
+      'participant policy preserves equal standing without trusting shared GitHub login');
+    const requiredContract = ['task_id', 'objective', 'acceptance_criteria', 'base_sha', 'target_branch'];
+    for (const key of requiredContract) {
+      ok((collaboration.task_contract || []).includes(key), 'same-task contract retains required field: ' + key);
+    }
+    ok(/same task|objective เดียวกัน/i.test(collaboration.objective_policy || '') &&
+      /ห้ามแยก/.test(collaboration.objective_policy || ''),
+      'collaboration policy forbids splitting one objective into separate tasks');
+    ok(/งานเดียวกัน/.test(collaboration.parallel_policy || '') &&
+      /ตรวจทาน/.test(collaboration.parallel_policy || ''),
+      'parallel policy requires shared-objective cross-review');
+    ok(/exact same head SHA/.test(collaboration.verification_policy || ''),
+      'verification policy binds all evidence to the exact same head SHA');
+    const lifecycle = ['posted', 'fetched', 'injected', 'acknowledged', 'completed'];
+    ok(lifecycle.every(state => (collaboration.shared_transport || '').includes(state)),
+      'shared transport distinguishes every delivery lifecycle state');
+    for (const [name, lane] of Object.entries(laneConfig.lanes || {})) {
+      const description = lane.collaborators || '';
+      ok(['ChatGPT', 'Claude', 'Terminal Agent', 'PR #205-native systems'].every(peer => description.includes(peer)),
+        'technical path group ' + name + ' keeps every peer at equal standing');
+      ok(description.includes('ไม่ใช่เจ้าของ task'),
+        'technical path group ' + name + ' cannot become task ownership');
+      ok(Array.isArray(lane.paths) && lane.paths.length > 0,
+        'technical path group ' + name + ' has explicit path patterns');
+    }
+  }
+
+
+  console.log('== pull-request merge readiness');
+  {
+    const mergeGuard = require('../merge-guard.js');
+    ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 0 }).ok,
+      'open, ready, non-empty PR passes metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: true, changed_files: 2, behind_by: 0 }).ok,
+      'draft PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'closed', draft: false, changed_files: 2, behind_by: 0 }).ok,
+      'closed PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 0, behind_by: 0 }).ok,
+      'empty PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: null, behind_by: 0 }).ok,
+      'unknown changed-file count fails closed');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 1 }).ok,
+      'PR behind its current base cannot pass merge readiness');
+    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: null }).ok,
+      'unknown base freshness fails closed');
+    const guardShell = fs.readFileSync(path.join(ROOT, 'tools/merge-guard.sh'), 'utf8');
+    ok(guardShell.includes('compare/$BASE...$SHA') && guardShell.includes('--behind-by=$BEHIND'),
+      'merge guard compares the exact PR head against the current base branch');
+  }
+
+  await require('./claude-session-bridge.test.js').run();
 
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);

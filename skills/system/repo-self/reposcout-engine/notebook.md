@@ -48,3 +48,11 @@
 - CI บน head 8cf8beb ล้มเพราะ NOW.md และแมนิเฟสต์ (home.json, ai/manifest.json) ไม่ตรงกับโค้ด: แก้โดยสร้างไฟล์ที่สร้างอัตโนมัติใหม่ตามลำดับในแผนข้อ 9
 - เพิ่มในแผนข้อ 9: กติกาไฟล์ร่วม, ลำดับสร้างไฟล์, ประตูตามชนิดงาน, merge-guard, และการบันทึกผลพร้อม head SHA
 - Phase A: ทำแล้วบางส่วนใน docs/REPOSCOUT_AUDIT_2026-12-20.md ให้ต่อยอดจากเอกสารนั้น
+
+## 2026-12-20 — System Map v1 merged; next gap is Skill Intelligence
+
+- PR #222 merge commit `9428bfed189ee1a313fa1168d250bc8f4bf317bc` เพิ่ม `buildGraph(root)` และ `--json` ใน generator เดิม พร้อม provenance สำหรับ explicit gates, roles/lanes, skill inventory, script order และ static dependencies.
+- ขอบเขต: ไม่ใช่ dynamic call graph, semantic task graph, worker dispatch, persistent leases หรือ execution status.
+- `skill-lib.js` ยังเป็น loader/read path และ `js/lib-health.js` ยังเป็น integrity audit; ยังต้องสร้าง task-aware skill candidate selection ที่อธิบาย pointer/gate/source evidence โดยไม่ auto-execute.
+- `house/coordinator.js` ยังคงเป็น advisory dependency/conflict analysis; worker coordination เป็นเฟสถัดไป ไม่ใช่ runtime ที่พร้อมใช้.
+- Snapshot ที่ยืนยัน: main `650be25b0994e488c50395bffb6128205f21121f`; manifest 119 paths, 39 Skill.md, 39 notebooks, 8 docs.md, 7 scripts.

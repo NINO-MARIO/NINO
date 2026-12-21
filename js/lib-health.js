@@ -54,7 +54,7 @@
       if ((L[0] || '').trim() !== '# ' + b.name) add('yellow', b.where, 'บรรทัดที่ 1 ควรเป็น "# ' + b.name + '"', 'แก้บรรทัดแรกให้ตรงชื่อเล่ม');
       pointerIssues(L[1]).forEach(function (i) { add(i[0], b.where, i[1], i[2]); });
       var seen = {};
-      (t.match(/skills\/[A-Za-z0-9_\-\/]+\.(?:js|md|json)/g) || []).forEach(function (r) {
+      (t.match(/skills\/[A-Za-z0-9_\-\/]+\.(?:json|md|js)/g) || []).forEach(function (r) {
         if (!seen[r] && keys.indexOf(r) < 0) { seen[r] = 1; add('red', b.where, 'ชี้ไฟล์ที่ไม่มีจริง: ' + r, 'แก้ path หรือสร้างไฟล์'); }
       });
       var re = /(?:skill_read\s+\{?|สกิล\s+)([a-z][a-z0-9-]*)/g, m;

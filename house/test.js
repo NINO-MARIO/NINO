@@ -720,6 +720,73 @@ check('read-only coordinator: rejects duplicate IDs, cycles and unknown snapshot
 });
 
 
+
+check('task graph: returns deterministic dependency order, layers, and reverse edges without mutating tasks', () => {
+  const tasks = [
+    validTask({ task_id: 'task-final', depends_on: ['task-middle'] }),
+    validTask({ task_id: 'task-middle', depends_on: ['task-start'] }),
+    validTask({ task_id: 'task-independent' }),
+    validTask({ task_id: 'task-start' }),
+  ];
+  const before = JSON.stringify(tasks);
+  const graph = coordination.analyzeTaskGraph(tasks);
+  assert.strictEqual(graph.ok, true);
+  assert.deepStrictEqual(graph.value.topological_order, ['task-independent', 'task-start', 'task-middle', 'task-final']);
+  assert.deepStrictEqual(graph.value.dependency_layers, [
+    ['task-independent', 'task-start'], ['task-middle'], ['task-final'],
+  ]);
+  assert.deepStrictEqual(graph.value.edges, [
+    { from: 'task-middle', to: 'task-final' },
+    { from: 'task-start', to: 'task-middle' },
+  ]);
+  assert.deepStrictEqual(graph.value.nodes.find(node => node.task_id === 'task-start').dependent_task_ids, ['task-middle']);
+  assert.strictEqual(JSON.stringify(tasks), before);
+});
+
+check('task graph: reports missing dependencies and distinguishes cycle members from downstream blocked tasks', () => {
+  const tasks = [
+    validTask({ task_id: 'task-cycle-a', depends_on: ['task-cycle-b'] }),
+    validTask({ task_id: 'task-cycle-b', depends_on: ['task-cycle-a'] }),
+    validTask({ task_id: 'task-downstream', depends_on: ['task-cycle-a'] }),
+    validTask({ task_id: 'task-missing', depends_on: ['task-not-found'] }),
+    validTask({ task_id: 'task-missing-downstream', depends_on: ['task-missing'] }),
+    validTask({ task_id: 'task-independent' }),
+  ];
+  const graph = coordination.analyzeTaskGraph(tasks);
+  assert.strictEqual(graph.ok, true);
+  assert.deepStrictEqual(graph.value.cycle_task_ids, ['task-cycle-a', 'task-cycle-b']);
+  assert.deepStrictEqual(graph.value.cycle_blocked_task_ids, ['task-downstream']);
+  assert.deepStrictEqual(graph.value.unresolved_dependencies, [
+    { task_id: 'task-missing', depends_on: 'task-not-found' },
+  ]);
+  assert.deepStrictEqual(graph.value.unresolved_blocked_task_ids, ['task-missing', 'task-missing-downstream']);
+  assert.deepStrictEqual(graph.value.topological_order, ['task-independent']);
+  assert.deepStrictEqual(graph.value.dependency_layers, [['task-independent']]);
+  assert.strictEqual(graph.value.has_cycle, true);
+});
+
+check('task graph: rejects duplicate, malformed, and over-limit input', () => {
+  assert.strictEqual(coordination.analyzeTaskGraph([validTask(), validTask()]).ok, false);
+  assert.strictEqual(coordination.analyzeTaskGraph([validTask({ extra: true })]).ok, false);
+  assert.strictEqual(coordination.analyzeTaskGraph(Array(257).fill(null)).ok, false);
+});
+
+check('read-only coordinator: exposes additive task graph details without changing legacy diagnostics', () => {
+  const snapshot = coordinator.summarize({
+    schema_version: 1, observed_at: '2026-12-20T04:02:00Z', agents: [],
+    tasks: [
+      validTask({ task_id: 'task-leaf', depends_on: ['task-root'] }),
+      validTask({ task_id: 'task-root' }),
+    ],
+  });
+  assert.strictEqual(snapshot.ok, true);
+  assert.deepStrictEqual(snapshot.value.task_graph.topological_order, ['task-root', 'task-leaf']);
+  assert.deepStrictEqual(snapshot.value.task_graph.dependency_layers, [['task-root'], ['task-leaf']]);
+  assert.strictEqual(snapshot.value.unresolved_dependency_count, 0);
+  assert.strictEqual(snapshot.value.dependency_cycle, false);
+  assert.strictEqual(snapshot.value.read_only, true);
+});
+
 const validThread = over => Object.assign({
   schema_version: 1, thread_id: 'thread-campus-001', title: 'Shared architecture review',
   topic: 'architecture', created_by: 'owner-main', created_at: NOW, status: 'open',
@@ -810,6 +877,8 @@ check('learning campus: enforces destination context allowlists and consumer-att
   const acknowledged = campus.advancePackage(injected.value, 'acknowledged', 'ack:claude-lane', '2026-12-20T12:03:00Z');
   assert.strictEqual(acknowledged.ok, true);
   assert.strictEqual(campus.validateContextPackage(acknowledged.value).ok, true);
+  const badLastEvidence = Object.assign({}, submitted.value, { last_evidence: 'unrecorded-evidence' });
+  assert.strictEqual(campus.validateContextPackage(badLastEvidence).ok, false);
   const fullEvidence = validPackage({ evidence: ['e1','e2','e3','e4','e5','e6','e7','e8'] });
   assert.strictEqual(campus.advancePackage(fullEvidence, 'submitted', 'e9', '2026-12-20T12:01:00Z').ok, false);
   const noPriorEvidence = campus.advancePackage(validPackage({ evidence: [] }), 'submitted', 'receipt:submitted-001', '2026-12-20T12:01:00Z');
@@ -817,6 +886,21 @@ check('learning campus: enforces destination context allowlists and consumer-att
   assert.strictEqual(campus.validateContextPackage(noPriorEvidence.value).ok, true);
 });
 
+
+check('learning campus: rejects package transition timestamps after expiry', () => {
+  const submitted = campus.advancePackage(validPackage(), 'submitted', 'submission-evidence', '2026-12-20T12:01:00Z');
+  assert.strictEqual(submitted.ok, true);
+  const expiredTransition = Object.assign({}, submitted.value, { updated_at: '2026-12-22T12:00:00Z' });
+  assert.strictEqual(campus.validateContextPackage(expiredTransition).ok, false);
+  assert.strictEqual(campus.advancePackage(validPackage(), 'submitted', 'late-evidence', '2026-12-22T12:00:00Z').ok, false);
+});
+
+check('learning campus: last_evidence must identify the newest evidence entry', () => {
+  const submitted = campus.advancePackage(validPackage(), 'submitted', 'submission-evidence', '2026-12-20T12:01:00Z');
+  assert.strictEqual(submitted.ok, true);
+  const staleEvidence = Object.assign({}, submitted.value, { last_evidence: submitted.value.evidence[0] });
+  assert.strictEqual(campus.validateContextPackage(staleEvidence).ok, false);
+});
 
 const validMiniCard = (over) => Object.assign({
   schema_version: 1, participant_id: 'claude-mini-001', provider: 'claude',
@@ -976,4 +1060,6 @@ check('agent resources: planner is deterministic, advisory and never writes assi
 });
 
 fs.rmSync(tmp, { recursive: true, force: true });
+require('./perspective-log.test.js');
+require('./guest-admission-model.test.js');
 console.log('PASS ' + passed + ' checks');

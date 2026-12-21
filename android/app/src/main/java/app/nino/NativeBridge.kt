@@ -151,7 +151,7 @@ class NativeBridge(
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
     // Keep LLM-owned requests separate so disposing an idle bridge never initializes the model.
-    private val llmCancels = ConcurrentHashMap<String, AtomicBoolean>()
+    private val llmCancels = BridgeLlmCancellationRegistry()
     private val requestRegistry = BridgeRequestRegistry()
     private val disposed = AtomicBoolean(false)
 
@@ -167,7 +167,7 @@ class NativeBridge(
         jobs.values.forEach { connection -> try { connection.disconnect() } catch (_: Exception) {} }
         jobs.clear()
         cancels.values.forEach { it.set(true) }
-        llmCancels.entries.toList().forEach { (id, flag) ->
+        llmCancels.snapshot().forEach { (id, flag) ->
             try { llm.cancelGeneration(id, flag) } catch (_: Throwable) {}
         }
         cancels.clear()
@@ -243,7 +243,7 @@ class NativeBridge(
             "cancel" -> {
                 val t = m.optString("target")
                 jobs.remove(t)?.disconnect()
-                llmCancels[t]?.let { llm.cancelGeneration(t, it) }
+                llmCancels.cancel(t) { requestId, flag -> llm.cancelGeneration(requestId, flag) }
                 cancels[t]?.set(true)
                 send(done())
             }
@@ -534,12 +534,15 @@ class NativeBridge(
         if (disposed.get()) throw RejectedExecutionException("bridge disposed")
         val flag = AtomicBoolean(false)
         cancels[id] = flag
-        if (llmOperation) llmCancels[id] = flag
+        if (llmOperation && !llmCancels.register(id, flag)) {
+            cancels.remove(id, flag)
+            throw IllegalStateException("duplicate LLM cancellation owner: $id")
+        }
         // Close the race where dispose() starts between the initial check and registration.
         if (disposed.get()) {
             flag.set(true)
             cancels.remove(id, flag)
-            if (llmOperation) llmCancels.remove(id, flag)
+            if (llmOperation) llmCancels.release(id, flag)
             throw RejectedExecutionException("bridge disposed")
         }
         try {
@@ -548,12 +551,12 @@ class NativeBridge(
                     block(flag)
                 } finally {
                     cancels.remove(id, flag)
-                    if (llmOperation) llmCancels.remove(id, flag)
+                    if (llmOperation) llmCancels.release(id, flag)
                 }
             }
         } catch (e: RejectedExecutionException) {
             cancels.remove(id, flag)
-            if (llmOperation) llmCancels.remove(id, flag)
+            if (llmOperation) llmCancels.release(id, flag)
             throw e
         }
     }

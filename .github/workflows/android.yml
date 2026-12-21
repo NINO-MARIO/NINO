@@ -6,6 +6,7 @@ name: NINO Android APK
 # The logic lives in tools/ci/*.sh; those scripts also trigger validation when changed.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches: [main, master]
   workflow_dispatch:
     inputs:
@@ -66,10 +67,15 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
-      - name: Web unit tests
+      - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
           node tools/test/web.test.js
           node tools/test/answer-stream.test.js
+          node tools/test/merge-guard.test.js
+          node tools/file-guardrails-check.js --self-test
+          node tools/test/claude-session-bridge.test.js
+          node tools/test/terminal-agent-workspace.test.js
+          bash -n tools/merge-guard.sh
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
