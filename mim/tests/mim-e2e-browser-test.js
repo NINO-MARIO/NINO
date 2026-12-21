@@ -133,10 +133,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     clickSurface.invisibleGridHitboxes === 0,
     'เมฆเป็นภาพตกแต่ง ไม่ใช่ปุ่ม และกริดไม่มี hitbox ให้ Agent หรือผู้ใช้เผลอกด');
   const appearanceButton = P.getByRole('button', { name: 'รูปลักษณ์', exact: true });
-  const mintButton = P.getByRole('button', { name: 'สีมิ้นต์', exact: true });
-  ok(await appearanceButton.count() === 1 && await mintButton.count() === 1,
-    'ปุ่มที่ Agent เข้าถึงได้มี accessible name ที่ไม่กำกวม');
+  ok(await appearanceButton.count() === 1,
+    'ปุ่มเปิดแผงรูปลักษณ์มี accessible name ที่ไม่กำกวม');
   await appearanceButton.click();
+  const mintButton = P.getByRole('button', { name: 'สีมิ้นต์', exact: true });
+  ok(await mintButton.count() === 1,
+    'หลังเปิดแผงแล้ว Agent ค้นพบปุ่มสีที่มองเห็นได้ด้วย accessible name');
   await mintButton.click();
   const paletteInfo = await P.evaluate(() => ({
     palette: document.getElementById('mim-cloud').getAttribute('data-palette'),
