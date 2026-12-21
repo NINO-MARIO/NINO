@@ -343,14 +343,19 @@ jobs:
             echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"
             exit 1
           fi
+      
+      # Values written to GITHUB_ENV by the compatibility checker and this step
+      # become available in the following step, not in the current shell.
+      - name: Summarize verified APK metadata
+        run: |
           {
             echo "### APK ที่สร้างรอบนี้"
-            echo "- ลายเซ็น SHA-256: `$FP`"
+            echo "- ลายเซ็น SHA-256: $NINO_APK_CERT_SHA256"
             echo "- project keystore signer: verified"
-            echo "- applicationId: ${NINO_APK_PACKAGE}"
-            echo "- minSdk: API ${NINO_APK_MIN_SDK}"
-            echo "- targetSdk: API ${NINO_APK_TARGET_SDK}"
-            echo "- native ABIs: ${NINO_APK_NATIVE_ABIS}"
+            echo "- applicationId: $NINO_APK_PACKAGE"
+            echo "- minSdk: API $NINO_APK_MIN_SDK"
+            echo "- targetSdk: API $NINO_APK_TARGET_SDK"
+            echo "- native ABIs: $NINO_APK_NATIVE_ABIS"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Collect APK and describe it
