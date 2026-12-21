@@ -2,9 +2,9 @@
 
 > **ฉบับใช้งาน (แก้ไขได้):** อ่านคู่กับ [CAPABILITIES-LOCKED.md](./CAPABILITIES-LOCKED.md) ทุกครั้ง ต้นฉบับที่ล็อกไว้เป็นหลักอ้างอิงและห้ามแก้ไขโดย AI สำเนานี้แก้ไข/ขยายได้ แต่ห้ามลบข้อจำกัดหรือเปลี่ยนข้อเท็จจริงให้เกินหลักฐาน
 
-# สิ่งที่ Claude เชื่อมต่อและทำได้ (ตรวจแล้ว 14 ธ.ค. 2026)
+# Capability Continuity — เครื่องมือและความสามารถที่เคยตรวจพบ
 
-เอกสารนี้ให้ AI ที่ช่วยตรวจหรือเขียนพรอมป์รู้ว่าเซสชันนี้ทำอะไรได้จริง และอะไรทำไม่ได้ ทุกข้อแยกเป็น "ตรวจแล้ว" กับ "ยังไม่ได้ตรวจ" ห้ามบันทึกค่าคีย์ รหัส หรือชื่อบัญชีลงที่นี่
+เอกสารนี้เป็นทะเบียนหลักฐานและคู่มือเริ่มเซสชัน ไม่ใช่การรับประกันว่า connector, plugin, runtime หรือ permission ในตารางยังเปิดใช้งานอยู่ในเซสชันปัจจุบัน วันที่ตรวจเดิมของแต่ละรายการเป็นประวัติเท่านั้น ก่อนเรียกใช้ต้องสำรวจ tool inventory และ schema จริงทุกครั้ง แล้วบันทึกผลเป็น available / unavailable / not verified ห้ามบันทึกค่าคีย์ รหัส หรือชื่อบัญชีลงที่นี่
 
 ## 1. ตัวเชื่อมที่ใช้ได้ในเซสชันนี้
 
@@ -43,12 +43,12 @@
 - อัปเดตเมื่อมีตัวเชื่อมใหม่ ถูกถอด หรือทำงานต่างจากที่บันทึก
 - ไม่ใส่ค่า secret, token, รหัส หรือชื่อบัญชีลงในไฟล์นี้
 
-## 6. สำหรับ AI ที่ออกแบบและเขียนพรอมป์ให้ Claude (เซบาสเตียน)
+## 6. สำหรับ AI หรือ Agent ที่รับช่วงงาน NINO
 
-- **ผู้ที่ทำงานกับรีโปนี้คือ Claude (ชื่อที่ผู้ใช้เรียก: เซบาสเตียน)** ทำงานในเซสชันนี้ผ่านเครื่องมือในส่วนที่ 1 และสกิลที่ติดตั้งไว้ ไม่มีเชลล์บนเครื่องจริงของผู้ใช้
+- **บทบาทของ AI ที่รับช่วงงาน:** ผู้ช่วยวิศวกรรมของรีโป NINO ทำงานได้เฉพาะผ่าน connector, runtime และ permission ที่ตรวจพบจริงในเซสชันนั้น เอกสารนี้ไม่ระบุว่าต้องเป็นโมเดลหรือผู้ให้บริการรายใด และห้ามอ้างว่ามี shell/Terminal Agent session หากไม่มี runtime จริง
 - **สกิลที่ใช้ได้:** `anthropic-skills:nino-device-check` (ขั้นตอนเดียวกับ `house/DEVICE-CHECK.md`) และสกิลทั่วไปของระบบ เช่น สร้างเอกสาร สไลด์ สเปรดชีต และการแสดงภาพ
 - **ปลั๊กอิน:** Kobiton เปิดอยู่แต่ยังไม่ตั้งค่า ไม่ได้ใช้ Android Emulator QA เปิดอยู่แต่ไม่มี adb ในเซสชันนี้ ทั้งสองไม่ใช่ช่องทางทดสอบที่ใช้ได้ตอนนี้
-- **รูปแบบพรอมป์ที่รับได้:** ต้องมี ภารกิจ วิธีทำ ข้อควรระวัง และเกณฑ์ 100% ที่วัดได้ ผู้ใช้อนุมัติครั้งเดียวต่อเฟส หลังอนุมัติแล้ว Claude ทำขั้นย่อยในเฟสนั้นได้เลยโดยไม่ถามซ้ำ
+- **รูปแบบงานที่รับได้:** ต้องมีภารกิจ วิธีทำ ข้อควรระวัง ขอบเขตสิทธิ์ และเกณฑ์ตรวจที่วัดได้ การอนุมัติหนึ่งเฟสไม่ขยายสิทธิ์เกินขอบเขตหรือข้าม permission gates
 - **เกตที่ต้องผ่านก่อนผลักทุกครั้ง:** งานเอกสารรัน `check --strict` และ `ci-gate`; งานโค้ดเพิ่ม `verify-all --full` ผลต้องรายงานจริง ห้ามอ้างว่าผ่านถ้าไม่ได้รัน
 - **ของที่ต้องตามทุกครั้งหลังการเปลี่ยนแปลงที่กระทบมือถือ:** อัปโหลด APK ขึ้น BrowserStack ใต้ custom_id `nino-android` และบอกผู้ใช้ให้อัปเดต APK บนเครื่องจริง
 - **ข้อจำกัดที่ต้องให้ AI อื่นรู้:** ลบบิลด์หรือลบข้อมูลในแดชบอร์ดไม่ได้จากเครื่องมือ ลบบนเครื่องที่ไม่ใช่รีโปไม่ได้ และผลจากเครื่องทดสอบไม่ใช่มือถือของผู้ใช้
@@ -78,7 +78,7 @@
 | Parallel implementation | แบ่งงานตาม path ownership และ dependency; ใช้ branch/worktree แยกเมื่อมีผู้แก้หลายคน | งานอ่านทำพร้อมกันได้; งานเขียนไฟล์เดียวกันต้อง serialize; รวมผ่าน diff/review และทดสอบบน final head | ห้ามให้หลาย lane เขียนทับ path เดียวกัน; ตรวจ tools/lanes.json และประกาศใน Issue #166 ก่อนแก้ไฟล์ shared |
 | Parallel response / handoff | แยกผลลัพธ์ตาม lane/task แล้วรวมเป็นรายงานเดียว | ส่งสถานะย่อยพร้อมหลักฐานและ dependency; สรุปเฉพาะสิ่งที่ตรวจแล้ว | ไม่อ้างว่ามีหลายโมเดลตอบพร้อมกัน เว้นแต่มี runtime แยกที่ตรวจพบและเรียกใช้จริง |
 | Terminal Agent | ตรวจว่ามี Terminal Agent runtime/tool ที่เรียกได้จริงในเซสชันหรือไม่; ตรวจ window.ninoGH และ UI เฉพาะเมื่อเข้าถึง runtime แอปได้ | ใช้ความสามารถเดิมจาก PR #168; GH allowlist แบบอ่านอย่างเดียว ได้แก่ gh_tree, gh_outline, gh_read, gh_grep, gh_history, gh_multi_read, gh_read_func, gh_diagnose | การ์ด House ที่เปิด Terminal tab เป็นเพียง navigation/readiness integration ไม่ใช่การส่งคำสั่งเข้า Terminal Agent; GitHub connector ของแชตนี้ไม่ใช่ shell runtime |
-| Shared Claude conversation bus | ตรวจ Issue #204, protocol, cursor และ hook consumer | แยก posted/fetched/injected/acknowledged/completed และใช้ evidence แยกสถานะ | โปรโตคอล/validator/ledger primitives ยังไม่พิสูจน์ live Claude session injection; ห้ามอ้างว่าเป็นสมองร่วมแบบเรียลไทม์จน end-to-end hook test ผ่าน |
+| Shared session message bus | ตรวจ Issue #204, protocol, cursor และ hook consumer | แยก posted/fetched/injected/acknowledged/completed และใช้ evidence แยกสถานะ | โปรโตคอล/validator/ledger primitives ยังไม่พิสูจน์ live Claude session injection; ห้ามอ้างว่าเป็นสมองร่วมแบบเรียลไทม์จน end-to-end hook test ผ่าน |
 
 ### 7.3 CI control loop — ขั้นตอนบังคับ
 
@@ -118,3 +118,16 @@
 - [ ] ก่อนปิดงาน ตรวจ diff, tests, CI และรายงานเฉพาะผลที่มีหลักฐาน
 
 ห้ามเก็บ API keys, tokens, credentials, MiM private memory หรือข้อมูลส่วนตัวที่ไม่จำเป็นไว้ใน checkpoint/issue/PR
+
+### 7.7 GitHub PR delivery — กติกาป้องกันบริบทหลุด
+
+- **แหล่งสถานะปัจจุบัน:** ตรวจ `main` SHA, PR ล่าสุด, base/head SHA, merge-base, PR state และ workflow runs จาก GitHub ทุกครั้ง ห้ามใช้ HANDOFF, notebook หรือความจำจากแชตแทนสถานะ remote ปัจจุบัน
+- **วิธีส่งมอบ:** งานใหม่เปิด Pull Request ปกติแบบไม่ Draft เมื่อพร้อมตรวจ ใช้ event `pull_request`; ทุก push ใหม่ต้องให้ `synchronize` ทำงาน และต้องผูกผล check run ทั้งหมดกับ exact head SHA
+- **เกณฑ์ก่อน Merge:** syntax, Static Gate, tests/build ที่เกี่ยวข้อง, CODEMAP/generated metadata, trusted admission และ required checks ต้องผ่านบน SHA เดียวกัน; queued/in-progress/skipped/cancelled/stale/unknown ไม่ใช่ passed
+- **Merge:** ใช้ merge commit (`merge`) เป็นค่าเริ่มต้นเพื่อรักษาประวัติเมื่อ repository อนุญาต ห้าม force-push, rebase หรือ rewrite shared history; หลัง Merge ตรวจ merge commit SHA และยืนยันว่า `main` มี commit นั้น
+- **Independent Review:** ไม่ใช่ merge gate โดยปริยาย รอเฉพาะเมื่อ branch protection/ruleset หรือการตัดสินใจเฉพาะของเจ้าของกำหนดจริง
+- **PR #205:** บรรพบุรุษถาวรคือ `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ไฟล์/commits ลบ PR rewrite history force-push ทับ หรือเปลี่ยน ancestry งานใหม่เดินหน้าจาก descendants บน `main`
+- **CODEMAP:** `house/CODEMAP.md` เป็นไฟล์สร้างอัตโนมัติ ห้ามแก้มือ ใช้ `node tools/gen-codemap.js --write` ตามความจำเป็น และตรวจ `node tools/check.js --strict`
+- **Issue #204:** comment/issue เป็นเพียง transport ต้องมีหลักฐานแยก `posted → fetched → injected → acknowledged → completed`; ห้ามสรุปว่า Terminal Agent ทำงานแล้วจากการโพสต์ข้อความเพียงอย่างเดียว
+- **MiM privacy:** ห้ามบันทึก MiM private memory, ความรู้ที่ผู้ใช้สอน, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope; ส่ง excerpt ภายนอกได้เฉพาะเมื่อเจ้าของให้ consent ที่ชัดเจนและจำกัดขอบเขต
+- **PR #205 ancestor, remote history และ permission gates** มีลำดับความสำคัญเหนือ convenience หรือความเร็วของ workflow เสมอ
