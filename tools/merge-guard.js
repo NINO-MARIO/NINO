@@ -33,7 +33,21 @@ function judgeBase(baseRef, allowed = 'main') {
   };
 }
 
-module.exports = { judge, judgeBase };
+
+function judgePullRequest(metadata) {
+  const problems = [];
+  if (!metadata || metadata.state !== 'open') problems.push('PR must be open');
+  if (!metadata || metadata.draft !== false) problems.push('draft or unknown PR state cannot be merged');
+  if (!metadata || !Number.isInteger(metadata.changed_files) || metadata.changed_files < 1) {
+    problems.push('PR must contain at least one changed file; unknown counts fail closed');
+  }
+  if (!metadata || !Number.isInteger(metadata.behind_by) || metadata.behind_by !== 0) {
+    problems.push('PR branch must include the current base; behind_by must be exactly 0');
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+module.exports = { judge, judgeBase, judgePullRequest };
 
 if (require.main === module) {
   const baseArg = process.argv.find((a) => a.startsWith('--base='));
@@ -49,11 +63,23 @@ if (require.main === module) {
     }
     const checks = judge(data.check_runs);
     const base = baseRef === null ? { ok: false, problems: ['ไม่ได้ส่งฐานของ PR (--base=) ตรวจฐานไม่ได้'] } : judgeBase(baseRef);
-    if (checks.ok && base.ok) {
-      console.log(`PASS  check-runs ทั้งหมดจบและผ่าน (${data.check_runs.length} ตัว) · ฐาน = ${baseRef}`);
+    const stateArg = process.argv.find((a) => a.startsWith('--state='));
+    const draftArg = process.argv.find((a) => a.startsWith('--draft='));
+    const changedArg = process.argv.find((a) => a.startsWith('--changed-files='));
+    const behindArg = process.argv.find((a) => a.startsWith('--behind-by='));
+    const pr = judgePullRequest({
+      state: stateArg ? stateArg.slice('--state='.length) : null,
+      draft: draftArg ? (draftArg.slice('--draft='.length) === 'true' ? true : draftArg.slice('--draft='.length) === 'false' ? false : null) : null,
+      changed_files: changedArg && /^\d+$/.test(changedArg.slice('--changed-files='.length))
+        ? Number(changedArg.slice('--changed-files='.length)) : null,
+      behind_by: behindArg && /^\d+$/.test(behindArg.slice('--behind-by='.length))
+        ? Number(behindArg.slice('--behind-by='.length)) : null,
+    });
+    if (checks.ok && base.ok && pr.ok) {
+      console.log(`PASS  check-runs ทั้งหมดจบและผ่าน (${data.check_runs.length} ตัว) · PR=open · draft=false · changed_files>0 · behind_by=0 · ฐาน = ${baseRef}`);
       process.exit(0);
     }
-    for (const p of [...checks.problems, ...base.problems]) console.log('FAIL  ' + p);
+    for (const p of [...checks.problems, ...base.problems, ...pr.problems]) console.log('FAIL  ' + p);
     process.exit(1);
   });
 }
