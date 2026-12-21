@@ -94,6 +94,30 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
     'failed validation discards preview with one error and never commits');
   ok(/ไม่ผ่านการตรวจ/.test(rejected.result), 'validation failure still rejects the legacy Promise');
 
+  // Cancellation closes the same request stream once and never emits a commit.
+  const cancelled = await P.evaluate(async () => {
+    window.__llmReply = '```js\\nconst delayed = 42;\\n```';
+    window.__llmDelay = 80;
+    const events = [];
+    const controller = new AbortController();
+    const pending = NINOLocalLLM.generate({
+      systemInstruction: 'ระบบ',
+      contents: [{ role: 'user', parts: [{ text: 'ยกเลิกสตรีม' }] }],
+      signal: controller.signal,
+      onStreamEvent: event => events.push(event)
+    }).then(() => 'unexpected-success', e => e.name);
+    setTimeout(() => controller.abort(), 20);
+    const result = await pending;
+    window.__llmDelay = 0;
+    return { result, events };
+  });
+  const cancelledTypes = cancelled.events.map(e => e.type);
+  ok(cancelled.result === 'AbortError' && cancelledTypes.includes('answer.cancelled'),
+    'abort reaches native request and closes the preview as cancelled');
+  ok(!cancelledTypes.includes('answer.complete') && !cancelledTypes.includes('answer.replace') &&
+    cancelledTypes.filter(t => t === 'answer.cancelled').length === 1,
+    'cancelled stream never commits and emits exactly one terminal cancellation');
+
   // ลบ: ปิดโมเดลในแอปด้วย llm.unload
   await P.evaluate(() => NINOLocalLLM.forget());
   ok(await P.evaluate(() => (window.__llmCalls || []).some(c => c.op === 'llm.unload')), 'forget unloads the native model');
