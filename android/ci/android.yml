@@ -16,17 +16,14 @@ on:
         default: both
   push:
     branches: [main, master]
-    # Run Android validation when Android sources, its own workflow, or build/CI scripts change.
-    # Uploading only the zip must not start a build; signing-key material remains excluded.
+    # Keep OTA publishing enabled for web/source changes; the planner below decides whether an APK is also needed.
+    # Zip-only uploads, signing material, and unrelated workflow files do not start this workflow.
     paths:
-      - 'android/**'
-      - '.github/workflows/android.yml'
-      - 'tools/ci/**'
-      - 'tools/ci-gate.sh'
-      - 'tools/check.js'
-      - 'tools/test/apk-compat.test.sh'
-      - 'tools/test/signing-gate.test.sh'
+      - '**'
+      - '!**/*.zip'
       - '!android/signing/**'
+      - '!.github/workflows/**'
+      - '.github/workflows/android.yml'
 
 concurrency:
   group: nino-android-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
@@ -151,7 +148,7 @@ jobs:
           else
             APK=false
             if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-              if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^android/(app/|build\.gradle|settings\.gradle|gradle)'; then APK=true; fi
+              if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(android/(app/|build\.gradle|settings\.gradle|gradle|ci/)|\.github/workflows/android\.yml$|tools/ci/|tools/ci-gate\.sh$|tools/check\.js$|tools/test/(apk-compat|signing-gate)\.test\.sh$)'; then APK=true; fi
             else
               APK=true
             fi

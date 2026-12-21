@@ -43,6 +43,8 @@ jobs:
         run: node mim/tests/fly-brain-adapter-test.js
       - name: MiM runtime loader order test
         run: node mim/tests/loader-order-test.js
+      - name: Android CI trigger planner regression test
+        run: node tools/test/android-ci-trigger.test.js
       - name: PR #205 permanent system registry integrity
         run: node tools/test/pr205-system-registry.test.js
       - name: Session continuity and forward-evolution regression

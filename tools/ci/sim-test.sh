@@ -56,9 +56,18 @@ adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
 check "บันทึกภาพหน้า Flux-Sim home ได้" $?
 read -r SX SY < "$OUT/ui-sim-home.xml.tap"
 adb shell input tap "$SX" "$SY"
-sleep 4
-SIM_TOP=$(adb shell dumpsys activity activities 2>&1 | grep "topResumedActivity" | head -1)
-if grep -Eq "$PKG/app.nino.(MainActivity|HomeActivity)" <<< "$SIM_TOP"; then SIM_OPEN=0; else SIM_OPEN=1; fi
+# Activity transitions can take a few seconds on a cold emulator. Poll the actual
+# resumed activity instead of making one timing-sensitive snapshot.
+SIM_OPEN=1
+for _try in 1 2 3 4 5 6; do
+  SIM_TOP=$(adb shell dumpsys activity activities 2>&1 | grep "topResumedActivity" | head -1)
+  echo "หลังแตะการ์ด NINO (ครั้งที่ $_try): $SIM_TOP"
+  if grep -Eq "$PKG/app.nino.(MainActivity|HomeActivity)" <<< "$SIM_TOP"; then
+    SIM_OPEN=0
+    break
+  fi
+  sleep 2
+done
 check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$SIM_OPEN"
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
