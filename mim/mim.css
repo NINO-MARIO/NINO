@@ -690,3 +690,23 @@
     will-change: auto;
   }
 }
+
+
+/* Invisible 11 x 20 waypoint grid: the cloud is the only visible moving object. */
+.mim-cloud[data-magnet-grid="true"] {
+  position: fixed;
+  z-index: 10002;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  pointer-events: none;
+  animation: none;
+  transform: translate(-50%, -50%);
+  transition: left 1120ms cubic-bezier(.2, .92, .28, 1.16),
+    top 1120ms cubic-bezier(.2, .92, .28, 1.16);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mim-cloud[data-magnet-grid="true"] {
+    transition: none;
+  }
+}
