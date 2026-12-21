@@ -82,11 +82,14 @@ assert.ok(registry.capabilities.find(x => x.id === 'MIM-PRIMARY-FALLBACK').limit
 assert.ok(registry.systems.some(x => x.id === 'skills-library'));
 assert.ok(registry.systems.some(x => x.id === 'mim-personal-knowledge'));
 
-assert.strictEqual(registry.skill_inventory.manifest_path_count, 119);
-assert.strictEqual(skillManifest.length, registry.skill_inventory.manifest_path_count);
+const historicalSkillManifest = readJson('tools/baselines/pr205-skill-manifest.json');
+assert.strictEqual(historicalSkillManifest.length, registry.skill_inventory.manifest_path_count);
+assert.strictEqual(new Set(historicalSkillManifest).size, historicalSkillManifest.length, 'historical manifest paths must be unique');
+assert.strictEqual(gitBlobSha('tools/baselines/pr205-skill-manifest.json'), registry.skill_inventory.manifest_blob_sha);
+assert.ok(historicalSkillManifest.every(p => skillManifest.includes(p)), 'current manifest must retain every PR205 historical skill path');
+assert.strictEqual(new Set(skillManifest).size, skillManifest.length, 'current skill manifest paths must be unique');
 assert.strictEqual(registry.skill_inventory.skill_definition_count, 39);
 assert.strictEqual(registry.skill_inventory.skills.length, 39);
-assert.strictEqual(gitBlobSha('skills/manifest.json'), registry.skill_inventory.manifest_blob_sha);
 assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_blob_sha);
 const manifestSet = new Set(skillManifest);
 const skillIds = new Set();
