@@ -104,6 +104,7 @@ CI green เป็นเพียงหลักฐานหนึ่งรา�
 ## 9. จุดเริ่มต้นสำหรับสำรวจต่อ
 
 - `NOW.md` — แผนที่ไฟล์และสถานะ repository ที่สร้างอัตโนมัติ
+- `docs/NINO_DOT_AGENT_INTEGRATION.md` — แผน NINO Dot Agent ที่นำระบบสมอง/ความจำเดิมมาต่อยอดเป็นงานต่อเนื่อง พร้อม scheduler, activity, approval และข้อจำกัดการทำงานบน Android
 - `HANDOFF.md` — จุดส่งต่องานและสิ่งที่ต้องทำต่อ
 - `Skill.md` — กฎหลักของ NINO
 - `DECISIONS.md` — เหตุผลของการตัดสินใจเชิงสถาปัตยกรรม
