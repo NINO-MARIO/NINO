@@ -151,6 +151,8 @@ jobs:
         run: |
           node tools/test/web.test.js
           node tools/test/llm-native.test.js
+      - name: OTA reboot and LEVEL UP browser regression
+        run: node tools/test/level-up.test.js
       - name: MiM feedback UI browser integration
         run: node mim/tests/feedback-ui-test.js
       - name: MiM cloud character and live appearance browser integration

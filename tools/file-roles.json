@@ -471,5 +471,6 @@
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md": "Research-backed plan for trusted PR admission bootstrap, exact-SHA security invariants, and Terminal Agent capability-preservation/non-regression requirements",
   "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md": "แผนความร่วมมือแบบ ChatGPT-led Solo Development สำหรับ NINO: บทบาทผู้ร่วมพัฒนา วงจรทำงาน NINO-first การรักษาความสามารถ Terminal Agent หลักฐาน และ roadmap วิวัฒนาการ (เอกสารเสนอแนวทาง ไม่เปลี่ยนระบบอัตโนมัติ)",
-  "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only"
+  "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
+  "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, lifecycle status meanings, accessibility, and status-chip styling primitives"
 }

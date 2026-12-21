@@ -77,3 +77,7 @@
 | `node mim/tests/primary-fallback-test.js` | ตรวจ fallback จาก Multi-Brain ไปยังตารางภาษาไทยในเครื่อง: local-only, อ้างแหล่งข้อมูล, abstain เมื่อไม่รู้ และไม่ให้สิทธิ์เรียกเครื่องมือ |
 
 ทะเบียนฉบับเต็มอยู่ที่ `house/NINO_SYSTEM_REGISTRY.json` โดยอ้าง main snapshot SHA `4a1007f9b5a610e099318694daa0c63b9b4894e2` และ PR #205 ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba` ชุดทดสอบเดียวกันตรวจว่า Brain Router, Model Room, Multi-Brain Pipeline และ Tool Brain ถูกโหลดจาก `chat.html` ตามลำดับที่ทดสอบไว้ และ Tool Brain ยังคงเป็น proposal-only ไม่มี execution authority.
+
+## Retro-sci-fi kawaii UI
+
+- Android PR static-check job runs an inline Node contract test for the existing Thai/pixel font choices, six status-chip meanings, non-color marker, reduced-motion fallback, and readable status typography.
