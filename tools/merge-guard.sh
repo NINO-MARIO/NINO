@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # ใช้: bash tools/merge-guard.sh <เลข PR>   (ต้องมี gh ที่ล็อกอินแล้ว)
-# ตรวจ PR ที่เปิดและไม่ใช่ Draft, มี diff, base=main ล่าสุด (behind_by=0) และ check-runs ของ head SHA ก่อนรวม
-set -eu
+# ตรวจ exact head/base SHA, required check-runs, PR metadata และ Flux-Sim ตาม path ที่เปลี่ยน
+set -euo pipefail
 PR="${1:?ใช้: merge-guard.sh <เลข PR>}"
 REPO="${REPO:-NINO-MARIO/NINO}"
-META=$(gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .head.sha] | @tsv')
-IFS=$'\t' read -r STATE DRAFT CHANGED BASE SHA <<< "$META"
-BEHIND=$(gh api "repos/$REPO/compare/$BASE...$SHA" --jq '.behind_by')
-FILES=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
-FILE_COUNT=$(printf '%s\n' "$FILES" | awk 'NF {n++} END {print n+0}')
+read_meta() {
+  gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .base.sha, .head.sha] | @tsv'
+}
+META="$(read_meta)"
+IFS=$'\t' read -r STATE DRAFT CHANGED BASE BASE_SHA SHA <<< "$META"
+BEHIND="$(gh api "repos/$REPO/compare/$BASE...$SHA" --jq '.behind_by')"
+FILES="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
+FILE_COUNT="$(printf '%s\n' "$FILES" | awk 'NF {n++} END {print n+0}')"
 if [ "$FILE_COUNT" -ne "$CHANGED" ]; then
   echo "FAIL  อ่านรายการไฟล์ PR ได้ $FILE_COUNT รายการ แต่ GitHub ระบุ changed_files=$CHANGED; ปฏิเสธการตรวจแบบไม่ครบ"
   exit 1
@@ -20,5 +23,29 @@ while IFS= read -r path; do
       REQUIRE_FLUX_SIM=true ;;
   esac
 done <<< "$FILES"
-echo "PR #$PR head=${SHA:0:10} base=$BASE state=$STATE draft=$DRAFT changed_files=$CHANGED behind_by=$BEHIND flux_sim_required=$REQUIRE_FLUX_SIM"
-gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" | node "$(dirname "$0")/merge-guard.js" "--base=$BASE" "--state=$STATE" "--draft=$DRAFT" "--changed-files=$CHANGED" "--behind-by=$BEHIND" "--require-flux-sim=$REQUIRE_FLUX_SIM"
+echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} state=$STATE draft=$DRAFT changed_files=$CHANGED behind_by=$BEHIND flux_sim_required=$REQUIRE_FLUX_SIM"
+
+CHECKS="$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100")"
+TOTAL_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.total_count')"
+RETURNED_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.check_runs | length')"
+if [ "$TOTAL_CHECKS" -ne "$RETURNED_CHECKS" ]; then
+  echo "FAIL  check-runs มี $TOTAL_CHECKS รายการ แต่ดึงมาได้ $RETURNED_CHECKS; ปฏิเสธผลตรวจที่อาจไม่ครบ"
+  exit 1
+fi
+printf '%s' "$CHECKS" | node "$(dirname "$0")/merge-guard.js" \
+  "--base=$BASE" "--state=$STATE" "--draft=$DRAFT" \
+  "--changed-files=$CHANGED" "--behind-by=$BEHIND" \
+  "--require-flux-sim=$REQUIRE_FLUX_SIM"
+
+# Close the time-of-check/time-of-use window: PR head and base must not move during review.
+LATEST_META="$(read_meta)"
+if [ "$LATEST_META" != "$META" ]; then
+  echo "FAIL  PR head/base/state เปลี่ยนระหว่างตรวจ; กรุณารัน merge guard ใหม่"
+  exit 1
+fi
+LATEST_BEHIND="$(gh api "repos/$REPO/compare/$BASE...$SHA" --jq '.behind_by')"
+if [ "$LATEST_BEHIND" -ne 0 ]; then
+  echo "FAIL  base เปลี่ยนหรือ PR ตาม main ไม่ทันระหว่างตรวจ (behind_by=$LATEST_BEHIND)"
+  exit 1
+fi
+echo "PASS  PR head/base SHA คงเดิมตลอดการตรวจ และยังตาม main ทัน"
