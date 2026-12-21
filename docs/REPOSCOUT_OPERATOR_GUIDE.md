@@ -82,3 +82,12 @@
 - Skill library ปัจจุบันมี 119 paths: `Skill.md` 39 เล่ม, `notebook.md` 39 เล่ม, `docs.md` 8 ไฟล์ และ scripts 7 ไฟล์. `skill-lib.js` ยังเป็น loader/read path เดิม และ `js/lib-health.js` เป็น integrity audit; ยังไม่มี task-aware skill selector ที่ให้ candidate พร้อมเหตุผล/provenance ต่อ task.
 - `house/coordination-model.js` ตรวจ contract; `house/coordinator.js` ให้ dependency/conflict analysis แบบ advisory. ทั้งคู่ยังไม่ใช่ worker dispatcher หรือ lease enforcement.
 - ห้าม auto-execute skill จากผลแนะนำ และห้ามใช้ role/lane/map metadata เป็น authorization. ให้ candidate อ้าง gate/pointer/source line และ ref ที่ตรวจสอบได้.
+
+## 11. PR #291 integration checkpoint (2026-12-21)
+
+The current consolidation candidate proposes two additive capabilities: `skill_match` in the existing skill dispatcher, and deterministic read-only Task Graph analysis in the existing House coordination model. These are proposed on PR #291 and are not part of `main` until that PR is accepted.
+
+- `skill_match` returns evidence-backed candidates only; it does not load or execute a skill automatically.
+- Task Graph reports dependency edges, reverse dependents, stable topological order/layers, unresolved dependencies, cycle members, and downstream blocked tasks. It does not claim tasks or dispatch workers.
+- Worker Coordination v1 remains a design contract only. No live worker dispatch, lease lifecycle, or autonomous execution is claimed.
+- Re-run exact-head tests and generated manifest checks after any change; do not treat a PR description or an older CI run as current evidence.
