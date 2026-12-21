@@ -57,6 +57,7 @@ jobs:
           node mim/tests/model-room-test.js
           node mim/tests/multi-brain-pipeline-test.js
           node mim/tests/tool-brain-test.js
+          node mim/tests/primary-fallback-test.js
           node mim/tests/brain-policy-test.js
           node mim/tests/feedback-log-test.js
           node mim/tests/feedback-test.js
