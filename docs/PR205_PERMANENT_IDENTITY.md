@@ -17,6 +17,17 @@ PR #205 is the permanent ancestral source of NINO's original capabilities, struc
 - All new work must move forward from current `main`; migration means audited forward-porting, adaptation, or explicit reuse—not rewriting the ancestor.
 - Do not weaken repository branch protection or rulesets as part of this charter.
 
+### Immutable ancestry is not a rollback target
+
+The PR #205 tree manifest is **historical provenance**, not a specification of the desired current `main` tree. A path appearing in the ancestor inventory does not mean its descendant implementation must remain byte-for-byte identical, and a failed registry check must never be “fixed” by blindly restoring an old ancestor blob.
+
+- Preserve `ancestor_blob_sha` as historical evidence and track `current_main_blob_sha` / successor evidence separately.
+- New capabilities and successor implementations must continue forward on descendants of current `main`; do not collapse them into a copy of PR #205.
+- The current registry intentionally pins the root `Skill.md`, `skills/manifest.json`, and 39 existing `Skill.md` definitions. Keep those pinned snapshots unchanged during ordinary feature work. If the owner later authorizes skill-system evolution, use a separate, explicit registry-migration design that retains all original ancestor hashes and historical evidence; never rewrite PR #205.
+- A baseline mismatch is a diagnostic signal. Inspect which contract is protected, whether a successor is allowed, and why the mismatch occurred before changing anything. Never weaken a gate or revert useful descendant work merely to make a historical snapshot check green.
+
+This distinction protects both sides of NINO's identity: **the ancestor remains immutable, while the system on current `main` continues to evolve.**
+
 ## 2. What “remember NINO's identity” means
 
 Every NINO subsystem must be discoverable through a traceable registry that records:
