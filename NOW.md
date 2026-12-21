@@ -172,6 +172,7 @@
 | `third_party/` | โค้ดจากโปรเจกต์ภายนอกที่นำมาใช้ (มีใบอนุญาตคู่กันในโฟลเดอร์) |
 | `tools/TESTS.md` | แคตตาล็อกเทสต์ทั้งหมดของโปรเจกต์: ชุดไหนทำอะไร รันด้วยคำสั่งอะไร ใช้เวลาเท่าไร |
 | `tools/admission-policy.js` | Pure risk-tier classification and fail-closed evidence evaluation for direct-to-main candidate admission |
+| `tools/admission-scheduler.js` | Trusted-runner-oriented parallel admission gate scheduler and exact-SHA evidence writer; no repository promotion. |
 | `tools/check.js` | ด่านตรวจสถิต (ไวยากรณ์ ลำดับ script สัญญา JS↔Kotlin เอกสาร/สกิล/ด่านอนุมัติ) รัน: node tools/check.js [--strict] |
 | `tools/ci-gate.sh` | ประตูตรวจที่ไม่ใช้เบราว์เซอร์ สำหรับ CI ของ unpack-zip (ซิปต้องครบ, check, NOW, packs และเทสต์ node ทั้งหมด) รันทุกขั้นแล้วสรุปผล |
 | `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
