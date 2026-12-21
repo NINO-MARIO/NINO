@@ -16,3 +16,4 @@
 - แยก static dependency evidence ออกจาก runtime proof และย้ำว่า Issue #204 comment ไม่พิสูจน์ lifecycle การส่งงาน
 - เพิ่มข้อกำหนดความเป็นส่วนตัวของ MiM: private memory ไม่ลง repo/Issue/PR/log และไม่ส่งภายนอกหากไม่มี consent ชัดเจนแบบจำกัดขอบเขต
 - สถานะบันทึก: การแก้เอกสารอยู่บน branch `docs/skill-continuity-alignment-2026-12-21`; ยังไม่ถือว่า merged หรือผ่าน CI จนกว่าจะตรวจ exact-head ของ PR
+- **ลำดับนโยบายเมื่อข้อความขัดกัน:** Skill.md ถูกตรึงด้วย current-main registry snapshot ที่ blob `856f5e93be8dab9a0dee200f5a1b002149471d0b` จึงไม่แก้ทับ snapshot; ให้ยึด `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md` เป็นกฎปัจจุบันเหนือข้อความเก่าใน Skill.md: PR ไม่ Draft, `pull_request`/`synchronize`, exact-head checks, merge commit, ไม่ Rewrite และไม่บังคับ Independent Review เว้นแต่ ruleset/เจ้าของกำหนด
