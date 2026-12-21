@@ -95,3 +95,5 @@ Script Water Treatment remains the mandatory script admission layer. It verifies
 6. **Adversarial evaluation** — test false-pass, stale evidence, concurrent main updates, missing/skipped checks, path-classification bypass, candidate-authored test manipulation, and metadata-writer path attacks.
 
 A phase is complete only when implementation, regression tests, exact-SHA execution evidence, and known limitations are recorded.
+
+<!-- temporary candidate admission trigger; removed after validation -->
