@@ -40,7 +40,7 @@ printf '%s' "$CHECKS" | node "$(dirname "$0")/merge-guard.js" \
   "--changed-files=$CHANGED" "--behind-by=$BEHIND" \
   "--require-flux-sim=$REQUIRE_FLUX_SIM" "--require-trusted-pr-script-admission=$REQUIRE_TRUSTED_PR_SCRIPT_ADMISSION"
 
-# Close the time-of-check/time-of-use window: PR head and base must not move during review.
+# Close the time-of-check/time-of-use window: PR metadata and check-run state must not move during review.
 LATEST_META="$(read_meta)"
 if [ "$LATEST_META" != "$META" ]; then
   echo "FAIL  PR head/base/state เปลี่ยนระหว่างตรวจ; กรุณารัน merge guard ใหม่"
@@ -51,4 +51,17 @@ if [ "$LATEST_BEHIND" -ne 0 ]; then
   echo "FAIL  base เปลี่ยนหรือ PR ตาม main ไม่ทันระหว่างตรวจ (behind_by=$LATEST_BEHIND)"
   exit 1
 fi
-echo "PASS  PR head/base SHA คงเดิมตลอดการตรวจ และยังตาม main ทัน"
+LATEST_CHECKS="$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100")"
+LATEST_TOTAL="$(printf '%s' "$LATEST_CHECKS" | jq -r '.total_count')"
+LATEST_RETURNED="$(printf '%s' "$LATEST_CHECKS" | jq -r '.check_runs | length')"
+if [ "$LATEST_TOTAL" -ne "$LATEST_RETURNED" ]; then
+  echo "FAIL  check-runs รอบยืนยันมี $LATEST_TOTAL รายการ แต่ดึงมาได้ $LATEST_RETURNED; ปฏิเสธผลตรวจที่อาจไม่ครบ"
+  exit 1
+fi
+CHECK_SIGNATURE="$(printf '%s' "$CHECKS" | jq -cS '[.check_runs[] | {id,name,status,conclusion,started_at,completed_at}] | sort_by(.id)')"
+LATEST_SIGNATURE="$(printf '%s' "$LATEST_CHECKS" | jq -cS '[.check_runs[] | {id,name,status,conclusion,started_at,completed_at}] | sort_by(.id)')"
+if [ "$LATEST_TOTAL" -ne "$TOTAL_CHECKS" ] || [ "$LATEST_SIGNATURE" != "$CHECK_SIGNATURE" ]; then
+  echo "FAIL  check-run snapshot เปลี่ยนระหว่างตรวจ (มี rerun หรือผลกำลังเปลี่ยน); กรุณารัน merge guard ใหม่"
+  exit 1
+fi
+echo "PASS  PR head/base และ check-run snapshot คงเดิมตลอดการตรวจ และ PR ยังตาม main ทัน"
