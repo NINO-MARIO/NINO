@@ -115,13 +115,43 @@
       };
     }
   );
-  function cloudTargetYesNo(candidateIndex) {
+  // YES/NO gate: report an auditable reason before a proposed waypoint is accepted.
+  function cloudTargetDecision(candidateIndex) {
     const candidate = CLOUD_MAGNET_TARGETS[candidateIndex];
-    if (!candidate) return false;
-    return candidateIndex !== state.cloud.targetIndex &&
-      candidateIndex !== state.cloud.previousTargetIndex &&
-      candidate.column >= 0 && candidate.column < CLOUD_MAGNET_COLUMNS &&
-      candidate.row >= 0 && candidate.row < CLOUD_MAGNET_ROWS;
+    if (!candidate) return { yes: false, reason: 'unknown-target' };
+    const cloud = $('mim-cloud');
+    if (!cloud || !state.open) return { yes: false, reason: 'closed' };
+    if (document.hidden) return { yes: false, reason: 'document-hidden' };
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return { yes: false, reason: 'reduced-motion' };
+    }
+    if (candidateIndex === state.cloud.targetIndex) return { yes: false, reason: 'current-target' };
+    if (candidateIndex === state.cloud.previousTargetIndex) return { yes: false, reason: 'previous-target' };
+    if (candidate.column < 0 || candidate.column >= CLOUD_MAGNET_COLUMNS ||
+        candidate.row < 0 || candidate.row >= CLOUD_MAGNET_ROWS) {
+      return { yes: false, reason: 'outside-grid' };
+    }
+    const point = cloudGridPoint(candidateIndex);
+    if (!point) return { yes: false, reason: 'missing-point' };
+    const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    const halfWidth = Math.min(width / 2, (cloud.offsetWidth || 58) / 2);
+    const halfHeight = Math.min(height / 2, (cloud.offsetHeight || 48) / 2);
+    if (point.x < halfWidth || point.x > width - halfWidth ||
+        point.y < halfHeight || point.y > height - halfHeight) {
+      return { yes: false, reason: 'outside-viewport' };
+    }
+    return {
+      yes: true,
+      reason: 'accepted',
+      target: candidate.name,
+      index: candidate.index,
+      column: candidate.column,
+      row: candidate.row
+    };
+  }
+  function cloudTargetYesNo(candidateIndex) {
+    return cloudTargetDecision(candidateIndex).yes;
   }
   function chooseCloudMagnetTarget() {
     const count = CLOUD_MAGNET_TARGETS.length;
@@ -178,7 +208,7 @@
     let targetIndex = -1;
     if (typeof targetName === 'string') {
       targetIndex = CLOUD_MAGNET_TARGETS.findIndex(function (target) { return target.name === targetName; });
-      if (targetIndex < 0 || !cloudTargetYesNo(targetIndex)) return false;
+      if (targetIndex < 0 || !cloudTargetDecision(targetIndex).yes) return false;
     } else {
       targetIndex = chooseCloudMagnetTarget();
     }
@@ -1276,6 +1306,21 @@
     setCloudMood: setCloudMood,
     blink: blinkCloud,
     moveCloudByMagnet: moveCloudByMagnet,
+    // Agent/test callers may ask for a YES/NO verdict, but cannot create hitboxes or click the grid.
+    evaluateCloudMagnetTarget: function (targetName) {
+      const index = typeof targetName === 'string'
+        ? CLOUD_MAGNET_TARGETS.findIndex(function (target) { return target.name === targetName; })
+        : -1;
+      const verdict = cloudTargetDecision(index);
+      return {
+        decision: verdict.yes ? 'YES' : 'NO',
+        reason: verdict.reason,
+        target: verdict.target || null,
+        index: verdict.yes ? verdict.index : null,
+        column: verdict.yes ? verdict.column : null,
+        row: verdict.yes ? verdict.row : null
+      };
+    },
     getCloudState: function () { const target = CLOUD_MAGNET_TARGETS[state.cloud.targetIndex]; return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false, magneticTarget: target ? target.name : null, gridColumns: CLOUD_MAGNET_COLUMNS, gridRows: CLOUD_MAGNET_ROWS, gridPointCount: CLOUD_MAGNET_TARGETS.length, gridColumn: target ? target.column : null, gridRow: target ? target.row : null }; }
   };
 })();
