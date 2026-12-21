@@ -91,6 +91,11 @@ jobs:
             exit 1
           }
           test -z "$(git -C candidate status --porcelain --untracked-files=all)"
+          {
+            echo "SOURCE_HEAD_SHA=$SOURCE_HEAD_SHA"
+            echo "SOURCE_BRANCH=$SOURCE_BRANCH"
+            echo "REMOTE_MAIN_SHA=$REMOTE_MAIN_SHA"
+          } >> "$GITHUB_ENV"
 
       - name: Regenerate metadata with trusted source scripts
         working-directory: candidate
