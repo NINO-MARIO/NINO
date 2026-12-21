@@ -512,7 +512,13 @@ c2.ninoSys._hook();
     fs.rmSync(tmp, { recursive: true, force: true });
     const live = mapGen.buildGraph(ROOT);
     const liveSkills = live.nodes.filter(n => n.type === 'skill');
-    ok(liveSkills.length === 39, 'live System Map indexes all 39 Skill books from main inventory');
+    const currentSkillCount = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/manifest.json'), 'utf8'))
+      .filter(p => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(p)).length;
+    ok(liveSkills.length === currentSkillCount, 'live System Map indexes every Skill book from the current manifest');
+    const ninoEntpPath = 'skills/system/repo-self/nino-entp/Skill.md';
+    ok(liveSkills.some(n => n.id === 'skill:' + ninoEntpPath), 'live System Map indexes the new NINO-ENTP Skill book');
+    ok(live.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + ninoEntpPath),
+      'live System Map routes product strategy tasks to NINO-ENTP');
     ok(!live.nodes.some(n => n.type === 'integrity_warning'), 'live System Map finds all paired Skill notebooks');
     ok(live.nodes.some(n => n.id === 'file:skill-lib.js') && live.nodes.some(n => n.id === 'file:js/lib-health.js'),
       'live System Map reuses the existing Skill loader and health checker');
