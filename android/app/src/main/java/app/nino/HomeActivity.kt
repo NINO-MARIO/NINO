@@ -121,7 +121,7 @@ class HomeActivity : Activity() {
         cancelHomeLlmJobs()
         try {
             llmExecutor.execute {
-                try { llm.unload() } catch (_: Throwable) { }
+                try { NinoApp.instance.unloadLlmIfInitialized() } catch (_: Throwable) { }
                 ui.post {
                     if (!terminalDestroyed) {
                         val intent = Intent(this@HomeActivity, MainActivity::class.java)
