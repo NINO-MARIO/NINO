@@ -72,6 +72,7 @@ jobs:
           node tools/test/web.test.js
           node tools/test/answer-stream.test.js
           node tools/test/merge-guard.test.js
+          node tools/file-guardrails-check.js --self-test
           node tools/test/claude-session-bridge.test.js
           node tools/test/terminal-agent-workspace.test.js
           bash -n tools/merge-guard.sh
