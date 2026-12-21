@@ -52,7 +52,7 @@ const STUB = `(function () {
       const req = route.request();
       seenOpenAIAuth.push(req.headers()['authorization'] || '');
       if (req.postDataJSON().stream) {
-        route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: {"type":"response.output_text.delta","delta":"OK"}\\n\\ndata: {"type":"response.completed","response":{"usage":{"output_tokens":1}}}\\n\\n' });
+        route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: {"type":"response.output_text.delta","delta":"OK"}\n\ndata: {"type":"response.completed","response":{"usage":{"output_tokens":1}}}\n\n' });
       } else {
         route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'resp_test', output_text: 'OK', output: [{ type: 'message', content: [{ type: 'output_text', text: 'OK' }] }], usage: { output_tokens: 1 } }) });
       }
