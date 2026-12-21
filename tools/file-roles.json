@@ -440,5 +440,5 @@
   ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only candidate CI: exact-commit syntax and focused tests only; no secrets, APK/OTA publication, or main promotion",
   ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token",
   "docs/ENGINEERING_RESEARCH_PLAYBOOK.md": "แนวทางวิวัฒนาการ NINO จากงานวิจัย DORA, Google SRE, Bazel และ SLSA พร้อมแผนปรับใช้แบบค่อยเป็นค่อยไป",
-  "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม NINO Dot Agent: งานต่อเนื่อง ความจำ ตารางทำงาน สถานะ/การอนุมัติ ความเป็นส่วนตัว ข้อจำกัด Android และผลวิจัยโอเพนซอร์ส"
+  "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM ในฐานะผู้ช่วยความรู้ส่วนตัวและผู้ประสานงาน Terminal Agent พร้อม task envelope, lifecycle, สิทธิ์จำกัด และข้อกำหนด AGPL สำหรับ Jenny"
 }
