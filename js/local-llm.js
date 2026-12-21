@@ -572,7 +572,7 @@
       if (a.signal && a.signal.aborted) throw abortErr();
       recordSpeed(res, activeNativeId());
       lastUsage = null; // แอปยังไม่ส่งจำนวนโทเคนกลับมาในรูปแบบที่ยืนยันแล้ว
-      var why = checkCode(String(text).replace(/<think>[\\s\\S]*?(?:<\\/think>|$)/gi, ''));
+      var why = checkCode(String(text).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, ''));
       if (why) { validationFailed = true; throw new Error('คำตอบจากโมเดลในเครื่องไม่ผ่านการตรวจ: ' + why); }
       var out = typeof cleanResponse === 'function' ? cleanResponse(text) : String(text).trim();
       if (filter) filter.finish();
