@@ -1,6 +1,6 @@
 # NINO Adaptive Admission Gate
 
-Status: Phase 1 policy primitives implemented; promotion orchestration is not yet implemented.
+Status: Phase 1 policy primitives implemented. A trusted post-metadata scheduler primitive is being staged separately; the active main workflow remains unchanged until a later reviewed workflow-activation change. No promotion adapter is implemented.
 
 ## Purpose
 
@@ -45,13 +45,13 @@ The classifier is intentionally conservative: unknown path classes are Deep, not
 
 ## Phase 1 implementation boundary
 
-`tools/admission-policy.js` currently provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. Its focused unit test is included in the read-only trusted workflow `.github/workflows/terminal-agent-candidate-admission.yml`, which lives on main and is copied into the candidate as a merge parent. The workflow has contents: read only and does not publish or promote. No run has yet been observed for the exact integrated candidate head, so test execution remains unverified.
+`tools/admission-policy.js` provides pure, deterministic functions to classify changed paths and reject incomplete or stale evidence metadata. The scheduler bootstrap adds a trusted-runner scheduler module and focused regression tests through the existing workflow-anchored Terminal Agent workspace harness. It deliberately does not modify `.github/workflows/terminal-agent-candidate-admission.yml`, activate parallel orchestration, or promote repository refs. The current trusted workflow remains authoritative and continues its existing serial strict/core and Android unit gates.
 
 It does **not** yet:
 - fetch GitHub compare data or check-runs;
 - calculate or verify a diff digest;
 - build a dependency-impact graph;
-- execute checks in parallel;
+- activate the scheduler from the trusted main workflow;
 - store or reuse evidence cache entries;
 - obtain external reviewer/AI consensus;
 - update the `main` ref or perform promotion.
