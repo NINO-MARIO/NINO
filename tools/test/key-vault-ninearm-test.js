@@ -1,6 +1,6 @@
-// คีย์ 9arm (Bearer) ในตู้นิรภัย ninearm_key (bridge 9)
+// Provider keys (9arm + OpenAI Bearer) in the Android Native Vault (bridge 9)
 // จำลอง NinoNative: เนทีฟจำลองใส่ Authorization จากตู้เอง
-// ตรวจ: ย้ายคีย์เข้าตู้, คำขอ testNinearm และ compatOnce ผ่านเนทีฟพร้อม authVault, JS ไม่ส่ง Authorization เอง, ไม่มีคีย์จริงใน DOM/localStorage, ล้างคีย์ได้
+// ตรวจ: key migration, exact-host native Bearer injection, Responses API parsing/SSE, no secret in DOM/localStorage, and vault deletion.
 const H = require('./harness.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -42,7 +42,7 @@ const STUB = `(function () {
 })();`;
 
 (async () => {
-  console.log('== คีย์ 9arm ในตู้นิรภัย (bridge 9)');
+  console.log('== Provider keys in Android Native Vault (bridge 9)');
   const h = await H.start();
   try {
     const P = h.page;
@@ -154,6 +154,6 @@ const STUB = `(function () {
   } finally {
     await h.close();
   }
-  console.log('\nคีย์ 9arm ในตู้: ผ่าน ' + pass + ', ไม่ผ่าน ' + fail);
+  console.log('\nProvider vault tests: ผ่าน ' + pass + ', ไม่ผ่าน ' + fail);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('ERROR ' + e.message); process.exit(1); });
