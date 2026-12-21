@@ -265,8 +265,8 @@
     {
       "path": "tools/test/pr205-system-registry.test.js",
       "change": "M",
-      "purpose": "Preserve PR205 historical system-registry provenance while validating additive current-main capability evidence.",
-      "rationale": "The historical manifest blob and ancestral skill definitions must remain independently verifiable while the live capability map can record later additions without rewriting PR205 history.",
+      "purpose": "Preserve PR205 historical registry provenance and verify the current Skill manifest/System Map inventory including NINO-ENTP.",
+      "rationale": "The historical manifest blob and ancestral Skill definitions remain independently verifiable while current-main capability evidence proves the live System Map indexes and routes the newly added NINO-ENTP Skill.",
       "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
       "tests": [
         "tools/test/pr205-system-registry.test.js"
