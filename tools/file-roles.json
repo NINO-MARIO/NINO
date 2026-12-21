@@ -89,7 +89,7 @@
   "games/nds/CORE-CONTRACT.md": "เอกสารสัญญาระหว่างหน้าห้อง NDS กับ wasm",
   "games/nds/player.js": "ตัวเล่นเกม NDS: ปุ่มสัมผัส ปุ่มคีย์บอร์ด เสียง ถ่ายรูป หยุดชั่วคราว การตั้งค่า และรายการระบบรองรับของแกน",
   "github-agent.js": "เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js",
-  "HANDOFF.md": "ส่งต่องานให้ AI รอบถัดไป: สถานะ คำสั่งเริ่มงาน กฎที่ห้ามหลุด สิ่งที่ยังไม่ได้ทำ (เขียนด้วยมือ)",
+  "HANDOFF.md": "NINO-specific session rules, task-type verification guidance, permanent app-update checks, and archived historical session notes; live GitHub state remains authoritative",
   "home.json": "รายชื่อไฟล์ 'บ้าน' ให้หน้าตรวจบ้านโหลด (สร้างโดย tools/make-manifests.py)",
   "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
   "house/ARCHITECTURE.md": "สถาปัตยกรรม House: control/coordination/execution/evidence planes, agent registry, task graph, leases, capability policy, context bridge และ roadmap",
