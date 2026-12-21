@@ -8,9 +8,10 @@
 2. **Read the generated overview.** Use `NOW.md` and `house/CODEMAP.md` as navigation aids. They are generated snapshots; do not hand-edit them, and revalidate important claims against their source files.
 3. **Read the collaboration contract.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles, NINO-first direction, capability preservation, and the inspect → plan → implement → verify → hand off loop.
 4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
-5. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents the historical PR #295 bootstrap and PR #296 verification. The live workflow and Merge Guard—not the historical proposal text—govern current admission.
-6. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
-7. **Open subsystem documents only as needed.** Follow the actual source entry point and callers for the task; do not read every subsystem document indiscriminately or create a duplicate system because an index is incomplete.
+5. **Treat the PR consolidation ledger as historical.** `docs/PR_CONSOLIDATION_LEDGER.md` records a dated #291-era snapshot plus a continuation note; it is not the live PR queue. Check GitHub for current PR state.
+6. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents the historical PR #295 bootstrap and PR #296 verification. The live workflow and Merge Guard—not the historical proposal text—govern current admission.
+7. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
+8. **Open subsystem documents only as needed.** Follow the actual source entry point and callers for the task; do not read every subsystem document indiscriminately or create a duplicate system because an index is incomplete.
 
 ## Evidence and authority
 
