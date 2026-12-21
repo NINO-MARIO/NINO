@@ -210,7 +210,7 @@ async function saveSettings() {
     if (hasKey)
         setTimeout(() => {
             healthCheck();
-            ensureModelPool();
+            if (cfg.provider === 'gemini') ensureModelPool();
         }, 200);
 }
 
