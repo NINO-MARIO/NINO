@@ -22,3 +22,10 @@ assert(!script.includes('git branch -D'));
 assert(!script.includes('git worktree remove'));
 
 console.log('terminal-agent-workspace: static safety contract assertions passed');
+
+// The trusted main-branch admission workflow already executes this harness.
+// Keep the scheduler regression suite under that same trusted entrypoint.
+require('./admission-scheduler.test.js').run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
