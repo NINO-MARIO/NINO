@@ -54,7 +54,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const settled = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
     return !!cloud.getAttribute('data-magnet-target') &&
-      cloud.style.getPropertyValue('--mim-magnet-x') !== '0px';
+      cloud.getAttribute('data-magnet-grid') === 'true' &&
+      cloud.getAttribute('data-magnet-motion') === 'false' &&
+      !!cloud.style.left && !!cloud.style.top;
   });
   ok(settled, 'มิ้มพักนุ่ม ๆ ที่จุดหมาย ไม่ดีดกลับกลางทุกครั้ง');
   const gridState = await P.evaluate(() => window.NINO_MIM.getCloudState());
