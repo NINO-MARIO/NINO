@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false };
+  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0 };
 
   function E() {
     // เครื่องยนต์ของ มิ้ม ใช้ชื่อออบเจกต์ NINO ภายในไฟล์ของ mim/engine เท่านั้น
@@ -244,24 +244,58 @@
       const msgs = $('mim-msgs');
       if (msgs) msgs.scrollTop = msgs.scrollHeight;
     });
-    bus.on('chat.out', function (m) {
-      clearLive();
-      // คำตอบที่ผิดแก้ได้ และคำถามที่ตอบไม่ได้สอนต่อได้จากฟองเดียวกัน
-      const fixable = (m.kind === 'answer' || m.kind === 'composed') && state.lastQ;
-      const teachable = (m.kind === 'fallback' || m.kind === 'related' || m.kind === 'generated') && state.lastQ;
-      const webable = m.kind === 'fallback' && state.lastQ;
-      let extra = teachable ? { fix: state.lastQ, fixLabel: 'สอนเรื่องนี้', web: webable ? state.lastQ : '' } : null;
-      if (fixable) extra = { fix: state.lastQ };
+    function renderChatOut(m) {
+      // Keep the originating question attached to its own actions and evidence.
+      const question = typeof m.question === 'string' && m.question ? m.question : state.lastQ;
+      const fixable = (m.kind === 'answer' || m.kind === 'composed') && question;
+      const teachable = (m.kind === 'fallback' || m.kind === 'related' || m.kind === 'generated') && question;
+      const webable = m.kind === 'fallback' && question;
+      let extra = teachable ? { fix: question, fixLabel: 'สอนเรื่องนี้', web: webable ? question : '' } : null;
+      if (fixable) extra = { fix: question };
       // คำตอบจากความรู้ของมิ้มมีปุ่มตอบถูก/ไม่ถูก เพื่อให้ผู้ใช้บอกผลได้โดยตรง
       if (m.entryQ || m.policyDecisionId) extra = Object.assign(extra || {}, { feedback: { entryQ: m.entryQ || '', decisionId: m.policyDecisionId || '', spikingObservationId: m.spikingObservationId || '' } });
       if (m.log && m.log.length) extra = Object.assign(extra || {}, { log: m.log });
       if (m.refs && m.refs.length) extra = Object.assign(extra || {}, { refs: m.refs });
       if (m.steps && m.steps.length) extra = Object.assign(extra || {}, { steps: m.steps });
       if (m.unsure) extra = Object.assign(extra || {}, { unsure: true });
-      // คำตอบของมิ้มค่อยๆ ปรากฏทีละตัวอักษรในฟองเดียวกัน (เหมือนโมเดลภาษาสตรีมคำตอบ)
       extra = Object.assign(extra || {}, { stream: true });
       bubble('nino', m.text, m.meta, extra, 'mim');
       refreshBar();
+    }
+
+    bus.on('chat.out', function (m) {
+      clearLive();
+      const question = m && typeof m.question === 'string' && m.question ? m.question : state.lastQ;
+      const requestSeq = state.chatRequestSeq;
+      const F = E() && E().MultiBrainFallback;
+      // Only an unknown local answer may consult the deterministic local Thai table.
+      // The existing thinker remains the primary path; no user memory is sent or modified.
+      if (m && m.kind === 'fallback' && question && question === state.lastQ &&
+          F && typeof F.resolve === 'function') {
+        F.resolve(question).then(function (result) {
+          if (requestSeq !== state.chatRequestSeq) {
+            renderChatOut(m);
+            return;
+          }
+          if (result && result.status === 'ok' && result.sourceId === 'mim/data/thai-primary.js') {
+            const enhanced = Object.assign({}, m, {
+              kind: 'primary',
+              text: result.text,
+              meta: [m.meta, 'คำตอบจากตารางภาษาไทยในเครื่อง · ไม่ใช้เครือข่าย'].filter(Boolean).join(' · '),
+              refs: [{ role: 'แหล่งความรู้', q: result.sourceId }],
+              steps: [],
+              unsure: false
+            });
+            renderChatOut(enhanced);
+          } else {
+            renderChatOut(m);
+          }
+        }).catch(function () {
+          renderChatOut(m);
+        });
+        return;
+      }
+      renderChatOut(m);
     });
     bus.on('error', function (e) {
       clearLive();
@@ -722,6 +756,7 @@
     closeTeach();
     // ChatNode รับคำสั่งสอนทางบัส แล้วตอบยืนยันทาง chat.out
     state.lastQ = '';
+    state.chatRequestSeq += 1;
     state.bus.emit('chat.in', line);
   }
 
@@ -823,6 +858,7 @@
     input.value = '';
     hideSuggest();
     bubble('user', text, '');
+    state.chatRequestSeq += 1;
     state.lastQ = text;
     if (NADIA().status().on) {
       if (online() && apiReady() && typeof window.geminiGenerate === 'function') {
