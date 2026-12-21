@@ -450,5 +450,7 @@
   "tools/dependency-impact.js": "วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic",
   "js/answer-stream.js": "ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย",
   "tools/test/answer-stream.test.js": "เทสต์ตัวรับ event และการเชื่อมบับเบิล focus-chat: Thai grapheme carry, stale/duplicate/gap, error/cancel, preview replacement, no duplicate, legacy callback",
-  "house/NINO-DEATH-CODE.md": "นโยบายการคัดกรอง PR และสคริปต์ NINO: Script Water Treatment, หลักฐาน, การรักษาฐาน PR #205 และขอบเขตอำนาจ"
+  "house/NINO-DEATH-CODE.md": "นโยบายการคัดกรอง PR และสคริปต์ NINO: Script Water Treatment, หลักฐาน, การรักษาฐาน PR #205 และขอบเขตอำนาจ",
+  "house/perspective-log.js": "บันทึกหลักฐานแยกราย agent และงบเรียกแบบ in-process; เป็น advisory ไม่ใช่ security boundary",
+  "house/perspective-log.test.js": "เทสต์การแยก log, RFC3339, ขนาด/จำนวนรายการ, permit และ call-budget failure caps"
 }
