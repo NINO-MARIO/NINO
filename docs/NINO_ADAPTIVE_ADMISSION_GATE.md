@@ -70,8 +70,8 @@ Those operations must be implemented as separate, auditable phases using existin
 
 ## Next phases
 
-1. **Candidate evidence collector:** obtain changed paths and exact SHAs from GitHub, calculate the diff digest, and validate provenance without mutating refs.
-2. **Gate scheduler:** map existing checks to risk tiers and run independent checks in parallel, preserving individual outputs and skipped states.
+1. **Trusted workflow activation:** after the scheduler bootstrap is independently reviewed and separately owner-approved for promotion, update the trusted main workflow to invoke the scheduler only from the trusted checkout. Run a fresh candidate against the resulting main SHA; do not treat bootstrap CI as proof of activation.
+2. **GitHub evidence collector:** independently verify changed paths, workflow/check-run conclusions, exact SHAs, and diff digest against GitHub's API.
 3. **Dependency impact:** derive affected consumers from repository-owned manifests and verified imports; unknown edges raise risk.
 4. **Evidence ledger/cache:** persist content-addressed evidence with policy version, exact inputs, tool versions, result, and source. Reuse only exact deterministic matches.
 5. **Promotion adapter:** implement non-force expected-SHA fast-forward update, then verify resulting main SHA and trigger push workflows. No PR API is involved.
