@@ -22,3 +22,11 @@
 - เพิ่มข้อกำหนดความเป็นส่วนตัวของ MiM: private memory ไม่ลง repo/Issue/PR/log และไม่ส่งภายนอกหากไม่มี consent ชัดเจนแบบจำกัดขอบเขต
 - สถานะบันทึก: การแก้เอกสารอยู่บน branch `docs/skill-continuity-alignment-2026-12-21`; ยังไม่ถือว่า merged หรือผ่าน CI จนกว่าจะตรวจ exact-head ของ PR
 - **ลำดับนโยบายเมื่อข้อความขัดกัน:** Skill.md ถูกตรึงด้วย current-main registry snapshot ที่ blob `856f5e93be8dab9a0dee200f5a1b002149471d0b` จึงไม่แก้ทับ snapshot; ให้ยึด `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md` เป็นกฎปัจจุบันเหนือข้อความเก่าใน Skill.md: PR ไม่ Draft, `pull_request`/`synchronize`, exact-head checks, merge commit, ไม่ Rewrite และไม่บังคับ Independent Review เว้นแต่ ruleset/เจ้าของกำหนด
+
+
+## 2026-12-21 — Owner-approved squash exception for PR #291
+
+- Merge commit remains the default for ordinary PRs when preserving their individual commit history is valuable.
+- The repository owner explicitly approved **Squash Merge for the existing PR #291 only**, after the complete feature audit and exact-head required checks pass, to collapse its accumulated integration commits into one new main commit.
+- This is not a rewrite of existing main history. Preserve PR #205's ancestor/merge SHA `f562900cbbc67c802f9220d23c72e933d97a62ba` and PR #290's main SHA `aabafd5ac3b337c99b3393808430bfdc492de7b2`; do not force-push, reset, or delete their ancestry.
+- After the squash merge, verify the new main SHA, PR #205 ancestry, PR #290 backup record, and the resulting file/test inventory. The squash operation reduces only PR #291's incoming commit series; it does not erase the repository's older 2,500+ commit ancestry.
