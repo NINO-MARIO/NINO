@@ -710,3 +710,18 @@
     transition: none;
   }
 }
+
+.mim-identity[data-mim-cloud-detached="true"]::before {
+  content: '';
+  display: block;
+  width: 58px;
+  height: 48px;
+  flex: 0 0 58px;
+}
+@media (max-width: 480px) {
+  .mim-identity[data-mim-cloud-detached="true"]::before {
+    width: 46px;
+    flex-basis: 46px;
+    height: 40px;
+  }
+}
