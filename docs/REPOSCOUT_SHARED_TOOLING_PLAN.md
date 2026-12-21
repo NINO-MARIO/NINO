@@ -210,3 +210,13 @@ Terminal Agent ต้องใช้ read-only profile เป็นค่าเ�
 - All code changes use a clean branch from current main, small PRs, exact-head tests and evidence-backed review.
 - Do not claim APK, OTA, physical-device ARM64, live worker dispatch or durable lease success when the corresponding job/device/runtime evidence is absent.
 - Generated House files remain subject to their ownership and handoff requirements.
+
+## 13. PR #291 consolidation checkpoint (2026-12-21)
+
+PR #291 proposes an additive implementation sequence on top of current `main`: evidence-backed skill candidate matching, deterministic read-only Task Graph analysis, and a documented Worker Coordination v1 contract. These are not merged or production-active while PR #291 remains open.
+
+The capability boundaries remain strict:
+- Skill matching returns candidates with source evidence; `skill_read` remains a separate explicit step and no candidate is auto-executed.
+- Task Graph is structural analysis over validated task snapshots. It does not create task state, leases, reservations, sessions, or dispatch decisions.
+- Worker Coordination is advisory design only. Any future execution path requires separate owner approval, authorization, leases/fencing, cancellation, idempotent delivery, persistence, and exact-head tests.
+- The current trusted admission controller remains the authority; the legacy scheduler PR stack is not activated by this consolidation.
