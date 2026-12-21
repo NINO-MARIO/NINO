@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// PR merge gate: every required check must exist exactly once and finish successfully.
+// PR merge gate: the latest run for each named check must finish successfully.
+// Historical reruns are superseded by newer timestamps/IDs; ambiguous ordering fails closed.
 // Only the two publication jobs are optional on pull_request; Flux-Sim is path-aware.
 'use strict';
 
@@ -18,6 +19,34 @@ const REQUIRED_CHECKS = Object.freeze([
 const OPTIONAL_CHECKS = new Set(['Android APK', 'OTA web bundle']);
 const OPTIONAL_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
 
+function runTime(run) {
+  const value = run?.started_at || run?.completed_at || run?.created_at;
+  if (typeof value !== 'string') return null;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function latestRunForName(runs, name, problems) {
+  if (runs.length === 1) return runs[0];
+  const decorated = runs.map(run => ({ run, time: runTime(run), id: Number(run.id) }));
+  if (decorated.some(x => x.time === null)) {
+    problems.push(`${name}: มี check-run ซ้ำแต่ไม่มี timestamp พอพิสูจน์ลำดับล่าสุด`);
+    return null;
+  }
+  decorated.sort((a, b) => {
+    if (a.time !== b.time) return a.time - b.time;
+    if (Number.isSafeInteger(a.id) && Number.isSafeInteger(b.id) && a.id !== b.id) return a.id - b.id;
+    return 0;
+  });
+  const last = decorated[decorated.length - 1];
+  const prior = decorated[decorated.length - 2];
+  if (last.time === prior.time && (!Number.isSafeInteger(last.id) || !Number.isSafeInteger(prior.id) || last.id === prior.id)) {
+    problems.push(`${name}: ลำดับ check-run ล่าสุดกำกวม (timestamp/id ซ้ำ)`);
+    return null;
+  }
+  return last.run;
+}
+
 function judge(checkRuns, options = {}) {
   const problems = [];
   if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
@@ -30,7 +59,7 @@ function judge(checkRuns, options = {}) {
   if (requireFluxSim) required.push(FLUX_SIM);
   const optional = new Set(OPTIONAL_CHECKS);
   if (!requireFluxSim) optional.add(FLUX_SIM);
-  const counts = new Map();
+  const grouped = new Map();
 
   for (const run of checkRuns) {
     if (!run || typeof run.name !== 'string' || !run.name.trim()) {
@@ -38,26 +67,40 @@ function judge(checkRuns, options = {}) {
       continue;
     }
     const name = run.name;
-    counts.set(name, (counts.get(name) || 0) + 1);
-    if (run?.status !== 'completed') {
-      problems.push(`${name}: ยังไม่จบ (${run?.status ?? 'unknown'})`);
+    if (!grouped.has(name)) grouped.set(name, []);
+    grouped.get(name).push(run);
+  }
+
+  const latest = new Map();
+  for (const [name, runs] of grouped) {
+    const selected = latestRunForName(runs, name, problems);
+    if (selected) latest.set(name, selected);
+  }
+
+  for (const name of required) {
+    const run = latest.get(name);
+    if (!run) {
+      if (!problems.some(p => p.startsWith(name + ':'))) problems.push(`${name}: required check หายไป`);
       continue;
     }
-    if (required.includes(name)) {
-      if (run.conclusion !== 'success') problems.push(`${name}: required check ต้องเป็น success (ได้ ${run.conclusion})`);
-    } else if (optional.has(name)) {
-      if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: optional check ล้มเหลว (${run.conclusion})`);
+    if (run.status !== 'completed') {
+      problems.push(`${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`);
     } else if (run.conclusion !== 'success') {
-      problems.push(`${name}: check ที่ไม่รู้จัก/ไม่ได้จัดเป็น optional ต้องเป็น success (ได้ ${run.conclusion})`);
+      problems.push(`${name}: latest required check ต้องเป็น success (ได้ ${run.conclusion})`);
     }
   }
 
-  for (const [name, count] of counts) {
-    if (count !== 1) problems.push(`${name}: พบ check-run ซ้ำ ${count} รายการ`);
+  for (const [name, run] of latest) {
+    if (required.includes(name)) continue;
+    if (run.status !== 'completed') {
+      problems.push(`${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`);
+    } else if (optional.has(name)) {
+      if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: latest optional check ล้มเหลว (${run.conclusion})`);
+    } else if (run.conclusion !== 'success') {
+      problems.push(`${name}: latest check ที่ไม่รู้จัก/ไม่ได้จัดเป็น optional ต้องเป็น success (ได้ ${run.conclusion})`);
+    }
   }
-  for (const name of required) {
-    if (counts.get(name) !== 1) problems.push(`${name}: required check หายไปหรือมีจำนวนไม่ถูกต้อง`);
-  }
+
   return { ok: problems.length === 0, problems, required };
 }
 
