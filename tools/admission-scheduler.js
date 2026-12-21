@@ -206,9 +206,11 @@ function summarize(gates, required = GATE_NAMES) {
 
 function parseArgs(argv) {
   const options = {};
+  const allowed = new Set(['candidate-root', 'trusted-root', 'base-sha', 'main-sha', 'output', 'focused-tests', 'water-treatment']);
   for (const arg of argv) {
     const match = arg.match(/^--([a-z-]+)=(.*)$/);
     if (!match) throw new Error('expected --name=value arguments');
+    if (!allowed.has(match[1])) throw new Error('unknown option: --' + match[1]);
     if (Object.prototype.hasOwnProperty.call(options, match[1])) {
       throw new Error('duplicate option: --' + match[1]);
     }
