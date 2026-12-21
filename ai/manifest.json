@@ -26,8 +26,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 18999,
-   "sha": "ed378189cc81846b"
+   "bytes": 19613,
+   "sha": "8d9350d765205704"
   },
   {
    "path": "Readme.html",
@@ -80,6 +80,11 @@
    "sha": "0395119bfda4f829"
   },
   {
+   "path": "docs/ENGINEERING_RESEARCH_PLAYBOOK.md",
+   "bytes": 9676,
+   "sha": "dff96fc7196fc42e"
+  },
+  {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
    "bytes": 22341,
    "sha": "6037f4614a0159e6"
@@ -96,13 +101,13 @@
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
-   "bytes": 7144,
-   "sha": "1fbd22d080ad6842"
+   "bytes": 10722,
+   "sha": "bb7a81446ad9537d"
   },
   {
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
-   "bytes": 20474,
-   "sha": "5a6ec6f322b07eab"
+   "bytes": 21140,
+   "sha": "69405a80d299b2e1"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
