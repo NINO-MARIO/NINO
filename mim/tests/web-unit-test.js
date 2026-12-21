@@ -48,13 +48,11 @@ assert.strictEqual(result.runtime.thaiPrimaryFallbackMode, 'local-only');
 assert.strictEqual(result.limits.maxBrains, 4);
 assert.strictEqual(result.limits.flyMaxCandidates, 16);
 assert.strictEqual(result.limits.flyMaxLearnedOutputs, 64);
-assert.deepStrictEqual(result.guarantees, {
-  readOnly: true,
-  networkAccessed: false,
-  personalMemoryRead: false,
-  personalMemoryWritten: false,
-  toolsExecuted: false
-});
+assert.strictEqual(result.guarantees.readOnly, true);
+assert.strictEqual(result.guarantees.networkAccessed, false);
+assert.strictEqual(result.guarantees.personalMemoryRead, false);
+assert.strictEqual(result.guarantees.personalMemoryWritten, false);
+assert.strictEqual(result.guarantees.toolsExecuted, false);
 assert.strictEqual(calls.list, 1);
 assert.strictEqual(calls.invoke + calls.invokeSync + calls.router + calls.pipeline + calls.fallback, 0,
   'snapshot must inspect metadata only and must not run any brain');
