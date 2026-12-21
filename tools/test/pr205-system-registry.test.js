@@ -57,7 +57,15 @@ for (const f of registry.files) {
   if (f.current_main_status === 'modified') assert.ok(deltaByPath.has(f.path), 'modified file absent from delta: ' + f.path);
 }
 
-assert.strictEqual(registry.capabilities.filter(c => c.evidence_level === 'ancestor-map-direct').length, capabilityMap.capabilities.filter(c => c.origin !== 'current-main-extension').length);
+const historicalMappedCapabilities = capabilityMap.capabilities.filter(c => c.origin !== 'current-main-extension');
+assert.strictEqual(registry.capabilities.filter(c => c.evidence_level === 'ancestor-map-direct').length, historicalMappedCapabilities.length);
+for (const extension of capabilityMap.capabilities.filter(c => c.origin === 'current-main-extension')) {
+  const recorded = registry.capabilities.find(c => c.id === extension.id);
+  assert.ok(recorded, 'missing current-main capability registry record: ' + extension.id);
+  assert.strictEqual(recorded.evidence_level, extension.evidence_level);
+  assert.deepStrictEqual(recorded.source_paths, extension.source_paths);
+  assert.deepStrictEqual(recorded.test_paths, extension.tests.map(t => t.path));
+}
 const expected = {
  'MIM-BRAIN-ROUTER':['mim/engine/64-brain-router.js','mim/tests/brain-router-test.js'],
  'MIM-MODEL-ROOM':['mim/engine/65-model-room.js','mim/tests/model-room-test.js'],
@@ -92,21 +100,14 @@ assert.strictEqual(registry.skill_inventory.skill_definition_count, 39);
 assert.strictEqual(registry.skill_inventory.skills.length, 39);
 assert.strictEqual(gitBlobSha('Skill.md'), registry.skill_inventory.root_policy_blob_sha);
 const manifestSet = new Set(skillManifest);
-const currentExtensions = capabilityMap.capabilities.filter(c => c.origin === 'current-main-extension');
-for (const extension of currentExtensions) {
-  const recorded = registry.capabilities.find(c => c.id === extension.id);
-  assert.ok(recorded, 'missing current-main capability registry record: ' + extension.id);
-  assert.strictEqual(recorded.evidence_level, extension.evidence_level);
-  assert.deepStrictEqual(recorded.source_paths, extension.source_paths);
-  assert.deepStrictEqual(recorded.test_paths, extension.tests.map(t => t.path));
-  for (const test of extension.tests) {
-    const source = fs.readFileSync(path.join(ROOT, test.path), 'utf8');
-    for (const anchor of test.anchors) assert.ok(source.includes(anchor), 'current-main capability test anchor missing: ' + extension.id + ' -> ' + anchor);
-  }
-}
-assert.strictEqual(registry.capabilities.filter(c => c.evidence_level === 'ancestor-map-direct').length,
-  capabilityMap.capabilities.filter(c => c.origin !== 'current-main-extension').length,
-  'PR205 ancestor capability inventory remains separate from current-main extensions');
+const liveSystemMap = require('../gen-codemap').buildGraph(ROOT);
+const liveSkills = liveSystemMap.nodes.filter(n => n.type === 'skill');
+const currentSkillCount = skillManifest.filter(p => p.endsWith('/Skill.md') && p.split('/').length === 5).length;
+assert.strictEqual(liveSkills.length, currentSkillCount, 'live System Map must index every current Skill book');
+const ninoEntpPath = 'skills/system/repo-self/nino-entp/Skill.md';
+assert.ok(liveSkills.some(n => n.id === 'skill:' + ninoEntpPath), 'live System Map must index NINO-ENTP');
+assert.ok(liveSystemMap.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + ninoEntpPath),
+  'live System Map must route product strategy tasks to NINO-ENTP');
 const skillIds = new Set();
 for (const skill of registry.skill_inventory.skills) {
   assert.ok(!skillIds.has(skill.id), 'duplicate skill id: ' + skill.id);

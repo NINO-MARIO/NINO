@@ -474,5 +474,8 @@
   "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
   "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, lifecycle status meanings, accessibility, and status-chip styling primitives",
   "docs/NINO_OPERATOR_START_HERE.md": "Short session-entry and handoff guide for authorized NINO collaborators; live GitHub state remains authoritative",
-  "tools/baselines/pr205-skill-manifest.json": "Immutable exact PR205-era skills/manifest.json blob snapshot; separates historical 119-path inventory provenance from the live skill manifest"
+  "tools/baselines/pr205-skill-manifest.json": "Immutable exact PR205-era skills/manifest.json blob snapshot; separates historical 119-path inventory provenance from the live skill manifest",
+  "skills/system/repo-self/nino-entp/Skill.md": "NINO-ENTP prompt: proactive product thinking, evidence-first collaboration, non-draft PR and verified delivery rules",
+  "skills/system/repo-self/nino-entp/docs.md": "NINO-ENTP operational playbook: product discovery, prioritization, reuse-first, PR lifecycle, merge readiness, truthful feature status and Repo Café reporting",
+  "skills/system/repo-self/nino-entp/notebook.md": "สมุดจด NINO-ENTP: เหตุผลการออกแบบสกิล การแยกบทบาท ข้อกำหนด และบทเรียน"
 }
