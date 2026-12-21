@@ -63,7 +63,7 @@
     cloud.setAttribute('data-mood', mood);
     cloud.setAttribute('aria-label', 'มิ้ม' + CLOUD_MOODS[mood]);
     const label = $('mim-cloud-status');
-    if (label) label.textContent = CLOUD_MOODS[mood] + ' · ออฟไลน์เป็นหลัก';
+    if (label) label.textContent = CLOUD_MOODS[mood];
     return true;
   }
   function stopCloudBlink() {
@@ -266,6 +266,13 @@
       e.preventDefault();
       if (state.teachOpen) sendTeach();
       else send();
+    });
+    $('mim-input').addEventListener('focus', function () {
+      if (state.open) setCloudMood('listening');
+    });
+    $('mim-input').addEventListener('blur', function () {
+      const cloud = $('mim-cloud');
+      if (cloud && cloud.getAttribute('data-mood') === 'listening') setCloudMood('idle');
     });
     $('mim-input').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -1005,6 +1012,9 @@
     const waiting = bubble('nino', NADIA().NAME + ' กำลังตอบ...', '', null, 'nadia');
     NADIA().ask({ question: text, store: state.store, generate: function (a) { return window.geminiGenerate(Object.assign({}, a, { noLocal: true })); } }).then(function (r) {
       waiting.remove();
+      setCloudMood(r.ok ? 'happy' : 'confused');
+      clearTimeout(state.cloud.moodTimer);
+      state.cloud.moodTimer = setTimeout(function () { setCloudMood('idle'); }, 1800);
       if (r.ok) {
         bubble('nino', r.text,
           NADIA().NAME + ' · ผ่าน API ที่ตั้งไว้ · ยังไม่ยืนยัน · อ้างความรู้ ' + r.usedKnowledge + ' รายการ',
