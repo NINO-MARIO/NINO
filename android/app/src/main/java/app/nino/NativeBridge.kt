@@ -534,7 +534,10 @@ class NativeBridge(
         if (disposed.get()) throw RejectedExecutionException("bridge disposed")
         val flag = AtomicBoolean(false)
         cancels[id] = flag
-        if (llmOperation) check(llmCancels.register(id, flag)) { "duplicate LLM cancellation owner: $id" }
+        if (llmOperation && !llmCancels.register(id, flag)) {
+            cancels.remove(id, flag)
+            throw IllegalStateException("duplicate LLM cancellation owner: $id")
+        }
         // Close the race where dispose() starts between the initial check and registration.
         if (disposed.get()) {
             flag.set(true)
