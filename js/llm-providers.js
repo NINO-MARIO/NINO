@@ -554,6 +554,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
     // GPT-6 models use their supported defaults; do not send a legacy temperature parameter.
     const base = assertProviderEndpoint('openaiBaseUrl', cfg.openaiBaseUrl || DEFAULT_CFG.openaiBaseUrl);
     setStatus('busy', 'OpenAI (' + model + ')');
+    _lastFinishReason = null;
     const res = await openaiFetch(base + '/responses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -580,7 +581,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
     if (!res.body || typeof res.body.getReader !== 'function') throw new Error('OpenAI: streaming response is unavailable');
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = '', fullText = '', lastLen = 0, streamErr = null, usage = null, lastChunkT = 0;
+    let buffer = '', fullText = '', lastLen = 0, streamErr = null, usage = null, lastChunkT = 0, completed = false, incompleteReason = '';
     const handleLine = line => {
         if (!line.startsWith('data:')) return;
         const raw = line.slice(5).trim();
@@ -596,7 +597,11 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
                     lastChunkT = performance.now();
                 }
             } else if (event.type === 'response.completed') {
+                completed = true;
                 usage = event.response && event.response.usage || usage;
+                if (!fullText && event.response) fullText = openaiResponseText(event.response);
+            } else if (event.type === 'response.incomplete') {
+                incompleteReason = event.response && event.response.incomplete_details && event.response.incomplete_details.reason || '';
             } else if (event.type === 'response.failed' || event.type === 'error') {
                 const e = event.response && event.response.error || event.error || {};
                 streamErr = new Error(String(e.message || e.code || 'OpenAI stream failed').slice(0, 160));
@@ -613,6 +618,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
             buffer = lines.pop() || '';
             lines.forEach(handleLine);
         }
+        buffer += decoder.decode();
         if (buffer.trim()) handleLine(buffer.trim());
     } catch (e) {
         if (e && e.name === 'AbortError') throw e;
@@ -620,6 +626,7 @@ async function openaiGenerate({ systemInstruction, contents, jsonMode = false, o
     }
     openaiUsage(usage, onTokenUsage);
     if (!fullText) throw streamErr || new Error('OpenAI: stream ended without content');
+    _lastFinishReason = incompleteReason === 'max_output_tokens' ? 'MAX_TOKENS' : (streamErr || !completed ? 'INTERRUPTED' : null);
     const finalText = cleanResponse(fullText);
     if (finalText.length > lastLen) onChunk(finalText.slice(lastLen));
     setStatus('on', 'พร้อม (' + model + ')');
