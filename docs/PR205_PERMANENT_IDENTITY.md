@@ -158,3 +158,21 @@ The inventory covers every ancestral path, including assets and skills; it is no
 The integrity test checks every ancestral path and blob SHA against the original baseline, checks every current-main delta blob SHA, checks capability-map cardinality, and checks that all four MiM modules are actually referenced by `chat.html` and the loader-order test.
 
 **CI wiring:** the House workflow now runs the registry integrity test and all four Multi-Brain specialist contract tests on PRs and main pushes. These are automated tests; no live device execution or external-model participation is claimed.
+
+
+## 11. First runtime integration in the consolidated PR
+
+The source audit distinguished **loaded** from **called**: before this integration, modules 64–67 were present in `chat.html` and covered by loader-order and contract tests, but no call site was found in the actual MiM chat path. They were therefore not labeled as live chat behavior.
+
+PR #274 now adds a narrow, forward-only integration:
+
+- `mim/engine/68-primary-fallback.js` exposes a bounded helper that calls the existing `NINO.MultiBrain` pipeline with the explicit `thai.primary.answer` task and `network: local-only` policy.
+- `mim/mim.js` invokes it only when the existing MiM thinker returns its normal `fallback` result. The existing thinker remains the primary answer path.
+- `mim/engine/50-chat.js` carries the originating question on the transient `chat.out` event so an asynchronous specialist result can be associated with the correct question.
+- A result is accepted only when Model Room returns exactly one successful `thai.primary` specialist with evidence pointing to `mim/data/thai-primary.js`. Otherwise the original fallback is preserved.
+- The new path does not read or write the user's taught KnowledgeStore, does not save any user-specific data, does not invoke Nadia or an online provider, and does not dispatch tools.
+- Unknown content abstains. The local table's answer is displayed with an explicit source reference.
+
+New deterministic test: `mim/tests/primary-fallback-test.js`. The House workflow runs it alongside the Router, Model Room, Multi-Brain Pipeline, and Tool Brain tests. It also registers the module in `chat.html` and verifies loader/Service Worker asset discovery.
+
+Evidence status remains `verified-contract-pending-ci` until the exact PR head completes the newly wired workflow. This integration is not yet a claim of physical Android device validation or complete multi-brain chat orchestration.
