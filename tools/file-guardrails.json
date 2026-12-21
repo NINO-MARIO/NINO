@@ -35,7 +35,11 @@
     "tools/lane-check.py",
     "tools/lanes.json",
     "house/perspective-log.js",
-    "house/perspective-log.test.js"
+    "house/perspective-log.test.js",
+    "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md",
+    "tools/claude-session-bridge.js",
+    "tools/test/claude-session-bridge.test.js",
+    "tools/test/web.test.js"
   ],
   "generated_paths": [
     "NOW.md",
