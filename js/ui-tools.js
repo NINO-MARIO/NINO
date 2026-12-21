@@ -71,9 +71,24 @@ function openSettings() {
     const openaiTest = document.getElementById('cfg-openai-test');
     if (openaiStatus) { openaiStatus.textContent = '—'; openaiStatus.style.color = '#A79BB3'; }
     if (openaiTest) openaiTest.onclick = async function () {
-        if (openaiStatus) openaiStatus.textContent = 'กำลังทดสอบ…';
+        const native = window.ninoNative;
+        if (!(native && native.keyVault && Number(native.bridgeLevel || 0) >= 8 && typeof window.ninoFetch === 'function')) {
+            if (openaiStatus) { openaiStatus.textContent = 'ต้องใช้ Android Native Vault (Bridge 8 ขึ้นไป)'; openaiStatus.style.color = '#F28AB2'; }
+            return;
+        }
+        if (openaiStatus) openaiStatus.textContent = 'กำลังบันทึกคีย์และทดสอบ…';
         openaiTest.disabled = true;
-        const result = await testOpenAI(getCfg());
+        let result;
+        try {
+            await setCfg(Object.assign(getCfg(), {
+                provider: 'openai',
+                openaiApiKey: openaiKey ? openaiKey.value.trim() : '',
+                openaiModel: openaiModel && openaiModel.value.trim() || 'gpt-6-luna'
+            }));
+            result = await testOpenAI(getCfg());
+        } catch (e) {
+            result = { ok: false, error: String(e && e.message || e).slice(0, 120) };
+        }
         openaiTest.disabled = false;
         if (openaiStatus) {
             openaiStatus.textContent = result.ok ? 'เชื่อมต่อสำเร็จ' : 'ไม่ผ่าน: ' + (result.error || 'ตรวจสอบไม่ได้');
