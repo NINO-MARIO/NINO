@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T23:17:01.317Z",
+  "generatedAt": "2026-12-21T09:02:51.910Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,58 +10,52 @@
     {
       "id": "unpushed",
       "sev": "low",
-      "title": "สาขา candidate/water-treatment-ledger-history-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "title": "สาขา candidate/git-commit-policy-audit-2026-12-21 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516"
     }
   ],
   "git": {
-    "branch": "candidate/water-treatment-ledger-history-v1",
+    "branch": "candidate/git-commit-policy-audit-2026-12-21",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "75dd68f",
-      "fullSha": "75dd68fe48dfa38b8703ed561af0bf35c3643eb4",
-      "date": "2026-12-21T06:16:34+07:00",
-      "subject": "Document historical admission ledger continuity"
+      "sha": "c763706",
+      "fullSha": "c763706c6c449905a4e77588aa88e7397f006bb5",
+      "date": "2026-12-21T16:01:36+07:00",
+      "subject": "docs(git): define commit and history policy"
     },
     "recent": [
       {
-        "sha": "75dd68f",
-        "date": "2026-12-21T06:16:34+07:00",
-        "subject": "Document historical admission ledger continuity"
+        "sha": "c763706",
+        "date": "2026-12-21T16:01:36+07:00",
+        "subject": "docs(git): define commit and history policy"
       },
       {
-        "sha": "0bc4fc1",
-        "date": "2026-12-21T06:16:31+07:00",
-        "subject": "Scope Water Treatment ledger to the current filter change"
+        "sha": "4b3e58f",
+        "date": "2026-12-21T15:39:49+07:00",
+        "subject": "ci(continuity): run session-resume regression on every PR sync"
       },
       {
-        "sha": "9e96047",
-        "date": "2026-12-21T06:16:00+07:00",
-        "subject": "Test retained historical admission and retirement records"
+        "sha": "0f2d022",
+        "date": "2026-12-21T15:37:46+07:00",
+        "subject": "test(continuity): verify root prompt routes into durable project memory"
       },
       {
-        "sha": "ac00b82",
-        "date": "2026-12-21T06:15:57+07:00",
-        "subject": "Allow validated historical admission records across candidate generations"
+        "sha": "f4ac30e",
+        "date": "2026-12-21T15:36:56+07:00",
+        "subject": "test(continuity): import filesystem reader for policy assertions"
       },
       {
-        "sha": "12243dd",
-        "date": "2026-12-21T06:15:34+07:00",
-        "subject": "Allow trusted generated metadata commit for any candidate branch"
+        "sha": "3001e51",
+        "date": "2026-12-21T15:36:00+07:00",
+        "subject": "test(continuity): align assertions with canonical policy wording"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 247,
-      "mergedPrs": 17
+      "pullRefs": 269,
+      "mergedPrs": 196
     }
   },
   "gh": {
@@ -71,6 +65,110 @@
     "repo": "NINO-MARIO/NINO",
     "takenAt": null,
     "openPulls": [
+      {
+        "number": 272,
+        "title": "feat(architecture): add source-evidenced dependency impact analysis",
+        "createdAt": "2026-12-21T03:45:10Z",
+        "updatedAt": "2026-12-21T08:40:15Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/272",
+        "draft": false
+      },
+      {
+        "number": 266,
+        "title": "feat(android): add secure OpenAI Responses API provider",
+        "createdAt": "2026-12-21T02:21:54Z",
+        "updatedAt": "2026-12-21T02:28:46Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/266",
+        "draft": true
+      },
+      {
+        "number": 265,
+        "title": "fix(android): prevent duplicate native chat work across WebView restarts",
+        "createdAt": "2026-12-21T01:57:33Z",
+        "updatedAt": "2026-12-21T02:32:43Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/265",
+        "draft": true
+      },
+      {
+        "number": 264,
+        "title": "docs(security): define trusted admission gate boundary",
+        "createdAt": "2026-12-21T01:31:40Z",
+        "updatedAt": "2026-12-21T01:33:32Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/264",
+        "draft": true
+      },
+      {
+        "number": 263,
+        "title": "fix(ci): summarize APK metadata in a subsequent step",
+        "createdAt": "2026-12-21T01:24:29Z",
+        "updatedAt": "2026-12-21T01:26:44Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/263",
+        "draft": true
+      },
+      {
+        "number": 262,
+        "title": "feat(admission): bootstrap trusted parallel scheduler without activation",
+        "createdAt": "2026-12-21T01:22:00Z",
+        "updatedAt": "2026-12-21T01:37:48Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/262",
+        "draft": true
+      },
+      {
+        "number": 261,
+        "title": "feat(admission): activate trusted parallel post-metadata gates",
+        "createdAt": "2026-12-21T01:07:48Z",
+        "updatedAt": "2026-12-21T01:31:59Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/261",
+        "draft": true
+      },
+      {
+        "number": 260,
+        "title": "test(admission): integrate scheduler suite into existing trusted test harness",
+        "createdAt": "2026-12-21T01:02:35Z",
+        "updatedAt": "2026-12-21T01:24:51Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/260",
+        "draft": true
+      },
+      {
+        "number": 259,
+        "title": "fix(admission): reject symlinked evidence output paths",
+        "createdAt": "2026-12-21T01:00:41Z",
+        "updatedAt": "2026-12-21T01:01:37Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/259",
+        "draft": true
+      },
+      {
+        "number": 258,
+        "title": "fix(admission): canonicalize scheduler evidence output paths",
+        "createdAt": "2026-12-21T00:57:17Z",
+        "updatedAt": "2026-12-21T01:00:22Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/258",
+        "draft": true
+      },
+      {
+        "number": 257,
+        "title": "fix(admission): verify clean worktrees around parallel gates",
+        "createdAt": "2026-12-21T00:53:59Z",
+        "updatedAt": "2026-12-21T00:56:50Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/257",
+        "draft": true
+      },
+      {
+        "number": 256,
+        "title": "feat: harden parallel admission scheduler and evidence accounting",
+        "createdAt": "2026-12-21T00:49:57Z",
+        "updatedAt": "2026-12-21T00:50:24Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/256",
+        "draft": true
+      },
+      {
+        "number": 255,
+        "title": "ci: wire admission scheduler regression suite into trusted candidate workflow",
+        "createdAt": "2026-12-21T00:48:57Z",
+        "updatedAt": "2026-12-21T01:01:03Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/255",
+        "draft": true
+      },
       {
         "number": 253,
         "title": "Add safe 100-commit Terminal Agent workspace",
@@ -147,7 +245,7 @@
         "number": 220,
         "title": "fix(ci): repair Android APK metadata summary step",
         "createdAt": "2026-12-20T09:35:07Z",
-        "updatedAt": "2026-12-20T09:43:25Z",
+        "updatedAt": "2026-12-21T01:24:47Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/220",
         "draft": true
       },
@@ -170,31 +268,49 @@
     ],
     "mainRuns": [
       {
-        "name": "Commit Trusted Generated Metadata",
+        "name": "Trusted Candidate Admission and Metadata",
         "event": "workflow_run",
-        "conclusion": "skipped",
-        "status": "completed",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693611876",
-        "createdAt": "2026-12-20T23:16:45Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
         "conclusion": "",
         "status": "in_progress",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516",
-        "createdAt": "2026-12-20T23:15:36Z"
+        "headSha": "931a94f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50765666773",
+        "createdAt": "2026-12-21T09:02:13Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ce4d3bd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693432132",
-        "createdAt": "2026-12-20T23:15:04Z"
+        "headSha": "931a94f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50755410680",
+        "createdAt": "2026-12-21T07:55:52Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "931a94f",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50755410783",
+        "createdAt": "2026-12-21T07:55:52Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "61d4353",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50752214759",
+        "createdAt": "2026-12-21T07:33:15Z"
+      },
+      {
+        "name": "Commit Trusted Generated Metadata",
+        "event": "workflow_run",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "ac6ae0d",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50718542254",
+        "createdAt": "2026-12-21T03:04:20Z"
       }
     ]
   },

@@ -175,8 +175,9 @@
 | `tools/check.js` | ด่านตรวจสถิต (ไวยากรณ์ ลำดับ script สัญญา JS↔Kotlin เอกสาร/สกิล/ด่านอนุมัติ) รัน: node tools/check.js [--strict] |
 | `tools/ci-gate.sh` | ประตูตรวจที่ไม่ใช้เบราว์เซอร์ สำหรับ CI ของ unpack-zip (ซิปต้องครบ, check, NOW, packs และเทสต์ node ทั้งหมด) รันทุกขั้นแล้วสรุปผล |
 | `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
+| `tools/dependency-impact.js` | วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic |
 | `tools/file-roles.json` | บทบาทของแต่ละไฟล์ (ต้นทางของแผนที่ไฟล์ใน NOW.md) — เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นี่ |
-| `tools/gen-codemap.js` | ตัวสร้างแผนที่โค้ด house/CODEMAP.md จากไฟล์จริง (บทบาท บรรทัด ชื่อระดับบนสุด ลำดับ script ops ของ native) กำหนดผลได้ ด่าน check.js เทียบทุกครั้ง |
+| `tools/gen-codemap.js` | สร้าง house/CODEMAP.md และ source-evidenced dependency graph สำหรับวิเคราะห์ผู้ใช้ไฟล์ย้อนกลับ (require/import, Kotlin imports, HTML entrypoints, skill manifests); ระบุข้อจำกัด ไม่อ้าง runtime reachability |
 | `tools/lane-check.py` | ตรวจว่า PR ที่เปิดอยู่แตะไฟล์ในเลนเดียวกับงานของเราหรือไม่ (อ่านอย่างเดียว) |
 | `tools/lanes.json` | แผนที่เลนของงานคู่ขนาน Claude กับ ChatGPT (ใช้กับ tools/lane-check.py) |
 | `tools/make-manifests.py` | สร้าง home.json · skills/manifest.json · ai/manifest.json |

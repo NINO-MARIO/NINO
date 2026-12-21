@@ -16,18 +16,18 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 183271,
-   "sha": "24fcb7c637db07f9"
+   "bytes": 187472,
+   "sha": "9c26708b4ed85a19"
   },
   {
    "path": "NOW.md",
-   "bytes": 49532,
-   "sha": "71ceac20c45c9a16"
+   "bytes": 49904,
+   "sha": "778c044b43de6d2c"
   },
   {
    "path": "README.md",
-   "bytes": 18999,
-   "sha": "ed378189cc81846b"
+   "bytes": 20503,
+   "sha": "b4fd77ae89e32968"
   },
   {
    "path": "Readme.html",
@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 48738,
-   "sha": "828d9e1eaba9aab3"
+   "bytes": 48804,
+   "sha": "afe2a66bc22bf463"
   },
   {
    "path": "code-brain.js",
@@ -78,6 +78,16 @@
    "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
    "bytes": 9737,
    "sha": "0395119bfda4f829"
+  },
+  {
+   "path": "docs/ENGINEERING_RESEARCH_PLAYBOOK.md",
+   "bytes": 9676,
+   "sha": "dff96fc7196fc42e"
+  },
+  {
+   "path": "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md",
+   "bytes": 18241,
+   "sha": "e74700f2111cb43a"
   },
   {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
@@ -96,13 +106,23 @@
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
-   "bytes": 7144,
-   "sha": "1fbd22d080ad6842"
+   "bytes": 12592,
+   "sha": "04cc40166c17aa82"
   },
   {
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
-   "bytes": 20474,
-   "sha": "5a6ec6f322b07eab"
+   "bytes": 22573,
+   "sha": "c1a432ef2c1deb80"
+  },
+  {
+   "path": "docs/NINO_DOT_AGENT_INTEGRATION.md",
+   "bytes": 19840,
+   "sha": "f6e30a5397c8e350"
+  },
+  {
+   "path": "docs/PR205_PERMANENT_IDENTITY.md",
+   "bytes": 26504,
+   "sha": "0e7d279848579b98"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -126,8 +146,8 @@
   },
   {
    "path": "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md",
-   "bytes": 5889,
-   "sha": "1b11d2d2e413d928"
+   "bytes": 6075,
+   "sha": "964e3be653772605"
   },
   {
    "path": "docs/art/door-drawing-book.html",
@@ -226,18 +246,18 @@
   },
   {
    "path": "house/CAPABILITIES.md",
-   "bytes": 23201,
-   "sha": "f7786fab6c006b46"
+   "bytes": 28462,
+   "sha": "01f02fe857bb03d5"
   },
   {
    "path": "house/CHATGPT_CONTINUITY_LOG.md",
-   "bytes": 12951,
-   "sha": "25fb69aca90bf7f3"
+   "bytes": 18797,
+   "sha": "fc808d075f5d9e43"
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46406,
-   "sha": "b8273ba85efcc185"
+   "bytes": 46407,
+   "sha": "67d3f4ba37973fae"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
@@ -255,14 +275,19 @@
    "sha": "87b07025ffed36d9"
   },
   {
+   "path": "house/NINO_SYSTEM_REGISTRY.json",
+   "bytes": 848944,
+   "sha": "9447bb47c8dff4f5"
+  },
+  {
    "path": "house/PR205-CAPABILITY-TEST-MAP.md",
    "bytes": 4220,
    "sha": "231f1d8e3831068e"
   },
   {
    "path": "house/README.md",
-   "bytes": 8804,
-   "sha": "a6b00b67ae1eb95b"
+   "bytes": 9658,
+   "sha": "bffbfa005eb301a9"
   },
   {
    "path": "house/agent-resource-model.js",
@@ -326,8 +351,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 6822,
-   "sha": "b0a04a1692733f01"
+   "bytes": 11092,
+   "sha": "5c282529dcfa925e"
   },
   {
    "path": "house/test.js",
@@ -846,8 +871,8 @@
   },
   {
    "path": "mim/MANUAL_TH.md",
-   "bytes": 116662,
-   "sha": "96c41de4117236a3"
+   "bytes": 129813,
+   "sha": "9398bee13258a430"
   },
   {
    "path": "mim/RESEARCH_SOURCES_TH.md",
@@ -1026,8 +1051,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 42108,
-   "sha": "fc1c7c678553003c"
+   "bytes": 42280,
+   "sha": "19c117e67ac456bc"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -1110,14 +1135,19 @@
    "sha": "f7a80a193ddd2dfa"
   },
   {
+   "path": "mim/engine/68-primary-fallback.js",
+   "bytes": 2977,
+   "sha": "5078035952ca5c18"
+  },
+  {
    "path": "mim/mim.css",
-   "bytes": 15301,
-   "sha": "f96a2fb035ef5d0c"
+   "bytes": 22636,
+   "sha": "a57f7d60e57e32cc"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 55582,
-   "sha": "44a06a1c6b20a2a8"
+   "bytes": 78010,
+   "sha": "78ffff0eac1c8a7f"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1301,8 +1331,8 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 4069,
-   "sha": "9d31a973c3e7c0d1"
+   "bytes": 4265,
+   "sha": "920398d108792b2d"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1316,8 +1346,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 7224,
-   "sha": "820b6a065577e7a9"
+   "bytes": 20906,
+   "sha": "5899109a793143cd"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -1358,6 +1388,11 @@
    "path": "mim/tests/play-test.js",
    "bytes": 7414,
    "sha": "05a748ecc0929bd9"
+  },
+  {
+   "path": "mim/tests/primary-fallback-test.js",
+   "bytes": 3972,
+   "sha": "d7089bbc7cb28e10"
   },
   {
    "path": "mim/tests/primary-test.js",
