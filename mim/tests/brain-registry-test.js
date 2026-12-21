@@ -94,6 +94,60 @@ function request(overrides) {
     assert.ok(seen.every(e => e.requestId === 'turn-1' && e.brainId === 'test.events'));
   });
 
+
+  await check('invokeSync runs only explicitly synchronous adapters and returns the same envelope', () => {
+    R.register(descriptor({
+      id: 'test.sync',
+      capabilities: ['test.sync'],
+      run: () => ({ status: 'ok', value: 'async-path' }),
+      runSync: req => ({ status: 'ok', value: req.input.text, confidence: null })
+    }));
+    const result = R.invokeSync('test.sync', request({ task: 'test.sync' }));
+    assert.strictEqual(result.status, 'ok');
+    assert.strictEqual(result.value, 'hello');
+    assert.strictEqual(result.confidence, null);
+    assert.strictEqual(result.brainId, 'test.sync');
+    assert.ok(result.metrics.durationMs >= 0);
+  });
+
+  await check('invokeSync fails closed for async, unavailable, and malformed adapters', () => {
+    let calls = 0;
+    R.register(descriptor({
+      id: 'test.sync-async',
+      capabilities: ['test.sync-async'],
+      run: () => ({ status: 'ok' }),
+      runSync: () => { calls++; return Promise.resolve({ status: 'ok' }); }
+    }));
+    R.register(descriptor({
+      id: 'test.sync-no-contract',
+      capabilities: ['test.sync-no-contract']
+    }));
+    R.register(descriptor({
+      id: 'test.sync-unavailable',
+      capabilities: ['test.sync-unavailable'],
+      availability: () => false,
+      runSync: () => ({ status: 'ok' })
+    }));
+    const asyncResult = R.invokeSync('test.sync-async', request({ task: 'test.sync-async' }));
+    const noContract = R.invokeSync('test.sync-no-contract', request({ task: 'test.sync-no-contract' }));
+    const unavailable = R.invokeSync('test.sync-unavailable', request({ task: 'test.sync-unavailable' }));
+    assert.strictEqual(asyncResult.errorCode, 'SYNC_EXECUTION_ASYNC');
+    assert.strictEqual(noContract.errorCode, 'SYNC_EXECUTION_UNSUPPORTED');
+    assert.strictEqual(unavailable.errorCode, 'BRAIN_NOT_READY');
+    assert.strictEqual(calls, 1);
+  });
+
+  await check('invokeSync rejects asynchronous availability checks', () => {
+    R.register(descriptor({
+      id: 'test.sync-availability-async',
+      capabilities: ['test.sync-availability-async'],
+      availability: () => Promise.resolve(true),
+      runSync: () => ({ status: 'ok' })
+    }));
+    const result = R.invokeSync('test.sync-availability-async', request({ task: 'test.sync-availability-async' }));
+    assert.strictEqual(result.errorCode, 'SYNC_AVAILABILITY_ASYNC');
+  });
+
   await check('explicit null confidence remains unknown rather than becoming zero', async () => {
     R.register(descriptor({
       id: 'test.unknown-confidence',
