@@ -464,7 +464,7 @@ c2.ninoSys._hook();
     ok(graph.edges.some(e => e.type === 'requires' && e.from === 'file:js/b.js' && e.to === 'file:js/a.js' && e.evidence.specifier === './a'), 'System Map resolves static relative CommonJS module dependencies');
     const a = graph.nodes.find(n => n.id === 'file:js/a.js');
     ok(a && a.role === 'app code' && a.lane && a.lane.owner === 'ChatGPT', 'System Map attaches file role and declared lane metadata');
-    ok(graph.limitations.some(s => /static relative CommonJS require\(\) edges/i.test(s) && /not proof of runtime execution/i.test(s)), 'System Map explicitly distinguishes static module references from runtime execution');
+    ok(graph.limitations.some(s => /Static CommonJS require\(\), ESM import\/export, unique Kotlin imports, and HTML script references/i.test(s) && /not proof of runtime execution/i.test(s)), 'System Map explicitly distinguishes static CommonJS/ESM/Kotlin/HTML references from runtime execution');
     eq(JSON.stringify(graph), JSON.stringify(mapGen.buildGraph(tmp)), 'System Map output is deterministic for identical source files');
     const graphIds = new Set(graph.nodes.map(n => n.id));
     ok(graph.edges.every(e => graphIds.has(e.from) && graphIds.has(e.to)), 'System Map edges always reference existing nodes');
