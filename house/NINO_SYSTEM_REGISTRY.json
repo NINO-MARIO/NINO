@@ -21788,5 +21788,289 @@
     "scope": "local-only deterministic Thai Primary fallback on existing MiM unknown-answer path",
     "source_commit": "3a9704b0d1fa3e2a531c8892e331272a33bada6e",
     "test_commit": "7451f34c73ea6949f4ca382e3bd1407d830ca84b"
+  },
+  "skill_inventory": {
+    "manifest_path": "skills/manifest.json",
+    "manifest_blob_sha": "53294f1f5f6bb31731bfb31e1c9a44c9902161ce",
+    "manifest_path_count": 119,
+    "skill_definition_count": 39,
+    "root_policy_path": "Skill.md",
+    "root_policy_blob_sha": "de41ecec227123a2e116f81a198067301d61f061",
+    "description": "The 39 Skill.md definitions are indexed by stable slug, category, path, Git blob SHA, and the second-line trigger/summary. The manifest contains 119 managed paths; the ancestor skills/ tree contains 120 paths including skills/manifest.json, plus root Skill.md as a separate system policy file.",
+    "skills": [
+      {
+        "id": "code-analysis",
+        "category": "code",
+        "path": "skills/code/analysis/code-analysis/Skill.md",
+        "blob_sha": "9bd11fb3e55b4cf26e68dab5c5c211f5ed813c4d",
+        "summary": "ก่อนแก้หรือรีแฟกเตอร์โค้ด: วิเคราะห์ขนาดไฟล์ ฟังก์ชันที่ยาวเกิน และชื่อซ้ำ"
+      },
+      {
+        "id": "decision-record",
+        "category": "code",
+        "path": "skills/code/analysis/decision-record/Skill.md",
+        "blob_sha": "e7c6a3a4fbb33e1d404057ce970b3063811038ac",
+        "summary": "เลือกทางที่ต่างกันมาก หรือถามว่าทำไม: บันทึกใน DECISIONS.md"
+      },
+      {
+        "id": "reuse-first",
+        "category": "code",
+        "path": "skills/code/analysis/reuse-first/Skill.md",
+        "blob_sha": "66a61cdd4910ee514fed8f432351936fbe2a7c8c",
+        "summary": "ก่อนเขียนฟังก์ชัน/ไฟล์ใหม่: หาของเดิมก่อน แล้วเลือก ใช้/ต่อยอด/สร้าง"
+      },
+      {
+        "id": "debug-loop",
+        "category": "code",
+        "path": "skills/code/debug/debug-loop/Skill.md",
+        "blob_sha": "9fc60e0c70103f84d6648027a6601a58503329f3",
+        "summary": "หาและแก้บั๊กโค้ด NINO แบบไม่เดา: ทำซ้ำ → แยกจุด → แก้จุดเดียว → ตรวจ"
+      },
+      {
+        "id": "debug-mantra",
+        "category": "code",
+        "path": "skills/code/debug/debug-mantra/Skill.md",
+        "blob_sha": "1c3fca5323ecc1622511bc4ffb417801362c9089",
+        "summary": "เมื่อบั๊กยังทำซ้ำไม่ได้ สาเหตุไม่ชัด หรือแก้แล้วอาการเดิมยังอยู่: ท่อง mantra แล้วทำซ้ำ → ไล่เส้นทาง → ล้มสมมติฐาน"
+      },
+      {
+        "id": "post-mortem",
+        "category": "code",
+        "path": "skills/code/debug/post-mortem/Skill.md",
+        "blob_sha": "cfb2281df61015cac44e16dc18930f17f4fde17d",
+        "summary": "หลังแก้บั๊กจบและพิสูจน์ผ่านแล้ว: เขียนบันทึกสาเหตุ กลไก วิธีแก้ การพิสูจน์ และทำไมหลุดมา"
+      },
+      {
+        "id": "qwen-agent",
+        "category": "code",
+        "path": "skills/code/delegate/qwen-agent/Skill.md",
+        "blob_sha": "2ca58739429ca63ae889994b0e81a71aff057e18",
+        "summary": "เมื่องานเป็นกลไกซ้ำๆ ที่ขอบเขตชัด (สรุปไฟล์/log ยาว เปลี่ยนชื่อจำนวนมาก ร่างเทสต์): ฝากโมเดลถูกด้วย delegate"
+      },
+      {
+        "id": "anti-loop",
+        "category": "code",
+        "path": "skills/code/editing/anti-loop/Skill.md",
+        "blob_sha": "e608109af27834ad6f659bc2c57633ddbe69e08b",
+        "summary": "เมื่อระบบหยุดเพราะ \"วนซ้ำ\" ต้องทำอย่างไร (ตัวกันลูปอยู่ที่ js/loop-guard.js)"
+      },
+      {
+        "id": "fact-first",
+        "category": "code",
+        "path": "skills/code/editing/fact-first/Skill.md",
+        "blob_sha": "b893e1bf1591eec4db5616701f60d5bf34438105",
+        "summary": "ก่อนแก้ไฟล์ครั้งแรก: เก็บข้อเท็จจริง (ใครอ้างถึง) ก่อนแก้ ไม่เดา"
+      },
+      {
+        "id": "fast-edit",
+        "category": "code",
+        "path": "skills/code/editing/fast-edit/Skill.md",
+        "blob_sha": "8619d10c4a38a574ecf5268c4685379593bc525f",
+        "summary": "แก้โค้ดให้เร็วและเสี่ยงน้อย ด้วยทางลัดที่รวมหลายจุดในคำสั่งเดียว"
+      },
+      {
+        "id": "scrutinize",
+        "category": "code",
+        "path": "skills/code/review/scrutinize/Skill.md",
+        "blob_sha": "18955eef0b160f8429f21067cdd3d404fbbcdb20",
+        "summary": "ก่อน commit ที่แตะไฟล์ [ล็อก] หรือแก้เกิน 3 ไฟล์ และเมื่อผู้ใช้ขอให้ช่วยดู: ไล่เส้นทางโค้ดจริงแบบคนนอกว่าทำตามที่อ้างไหม"
+      },
+      {
+        "id": "security-review",
+        "category": "code",
+        "path": "skills/code/review/security-review/Skill.md",
+        "blob_sha": "805adaa44b29cc5c6ee06af4b07fb74cdc602796",
+        "summary": "ก่อน commit ที่แตะคีย์/token/อินพุต/เครือข่าย: เช็กลิสต์ความปลอดภัย"
+      },
+      {
+        "id": "silent-failure-hunter",
+        "category": "code",
+        "path": "skills/code/review/silent-failure-hunter/Skill.md",
+        "blob_sha": "3bdfa2903d1094075efeafd4e3156b2fca28150b",
+        "summary": "ก่อน commit หรือบั๊กอธิบายไม่ได้: ไล่หาจุดที่ล้มเงียบ (catch ว่าง, ค่าเริ่มต้นกลบ error)"
+      },
+      {
+        "id": "verify-loop",
+        "category": "code",
+        "path": "skills/code/review/verify-loop/Skill.md",
+        "blob_sha": "95efcc2333a49cb4ae7784c198062b8bd2c7b2a3",
+        "summary": "ก่อนบอกว่าเสร็จ: ตรวจเป็นลำดับ ไวยากรณ์ → ชื่อซ้ำ → ด่าน → เทสต์ → diff"
+      },
+      {
+        "id": "tdd-loop",
+        "category": "code",
+        "path": "skills/code/testing/tdd-loop/Skill.md",
+        "blob_sha": "4b8c73d659bc4a87eec57de8e2d61b7916c97e79",
+        "summary": "ทำฟีเจอร์/แก้บั๊กที่ทดสอบได้: เขียนเทสต์ล้มก่อน แล้วแก้ให้ผ่าน"
+      },
+      {
+        "id": "html-workbench",
+        "category": "code",
+        "path": "skills/code/web-files/html-workbench/Skill.md",
+        "blob_sha": "eac0b09e2fe6dda7f360ab92cade008c6de0857e",
+        "summary": "ก่อนสร้างหรือแก้หน้า html ในแท็บ Files: ดูไฟล์เดิมก่อน แก้ไฟล์เดิม ไม่สร้างไฟล์ใหม่ซ้ำ และยืนยันว่าผู้ใช้เห็นไฟล์"
+      },
+      {
+        "id": "ui-fix-mobile",
+        "category": "code",
+        "path": "skills/code/web-files/ui-fix-mobile/Skill.md",
+        "blob_sha": "0157a2cb62d5b876c3d3d5e577e723deaaf79c05",
+        "summary": "แก้ปุ่ม/ไฟล์บังกัน และปุ่มเลือกไฟล์ไม่ทำงานบนมือถือ/WebView"
+      },
+      {
+        "id": "amongai",
+        "category": "lab",
+        "path": "skills/lab/games/amongai/Skill.md",
+        "blob_sha": "2143a32c4dcc51cc0eb05403b13b8183e768d231",
+        "summary": "เกม Among AI ในแอป ให้โมเดลหรือกฎสำเร็จรูปเล่นแทนผู้เล่น"
+      },
+      {
+        "id": "outlaw",
+        "category": "lab",
+        "path": "skills/lab/games/outlaw/Skill.md",
+        "blob_sha": "595f2db9549b8ffffa44813a23e6006838d03b1e",
+        "summary": "เกม Outlaw Immortals เล่นออฟไลน์ได้"
+      },
+      {
+        "id": "research-method",
+        "category": "lab",
+        "path": "skills/lab/research/research-method/Skill.md",
+        "blob_sha": "851a898ad6eb7491ea5521b38cbb06fa1b0e0b17",
+        "summary": "เมื่อต้องหาสูตรโค้ดจากเว็บ (ห้องเรียนหรือเครื่องมือ research): ค้นจากแหล่งจริง สรุปเป็นสกิลฉบับร่างที่ต้องทดลองก่อนใช้"
+      },
+      {
+        "id": "thai-text",
+        "category": "lang",
+        "path": "skills/lang/thai/thai-text/Skill.md",
+        "blob_sha": "18c5e12834726919789e85b4b385ab75e6f1fe8b",
+        "summary": "แก้คำไทยพิมพ์ผิดและสระ/วรรณยุกต์ซ้อนจาก LLM ที่ post-process ไม่ใช่แก้ที่ prompt อย่างเดียว"
+      },
+      {
+        "id": "library-audit",
+        "category": "library",
+        "path": "skills/library/keep/library-audit/Skill.md",
+        "blob_sha": "ef6a23627720068a13bfd8bc9265429b50e15cbe",
+        "summary": "ตรวจหอสมุดว่าทุกเล่มอยู่ถูกชั้น มีสมุดจดคู่ และมีคำอธิบายขึ้นสารบัญ"
+      },
+      {
+        "id": "notebook-keeping",
+        "category": "library",
+        "path": "skills/library/keep/notebook-keeping/Skill.md",
+        "blob_sha": "f25de281f8fb1c5828a9dfa257e9c2ef15ba43b2",
+        "summary": "หลังงานที่ได้บทเรียน: จดสมุดคู่เล่มทีละบทเรียน (อาการ → สาเหตุ → วิธีแก้) ให้สั้นและใช้ซ้ำได้"
+      },
+      {
+        "id": "pointer-audit",
+        "category": "library",
+        "path": "skills/library/keep/pointer-audit/Skill.md",
+        "blob_sha": "eb20ba2433fb9dd24aec135bbb59e464e5aa2cf1",
+        "summary": "เมื่อสกิลถูกเรียกพลาด/ไม่ถูกเรียก หรือเพิ่งเขียนสกิลใหม่: ตรวจ pointer ให้คม แล้วแก้ที่ pointer ไม่ใช่ที่เนื้อสกิล"
+      },
+      {
+        "id": "skill-writer",
+        "category": "library",
+        "path": "skills/library/make/skill-writer/Skill.md",
+        "blob_sha": "8dc23acc57224f681392e0171bee9b0550c03cb8",
+        "summary": "สร้างหนังสือสกิลเล่มใหม่ลงชั้นที่ถูกต้อง (หมวด › ชั้น › เล่ม) พร้อมสมุดจดคู่เล่ม"
+      },
+      {
+        "id": "android-native",
+        "category": "system",
+        "path": "skills/system/android/android-native/Skill.md",
+        "blob_sha": "4127edc3be82895fc3a4de4290e9c88070d6d752",
+        "summary": "แก้/ขยายแกนเนทีฟของ NINO (Kotlin) อย่างปลอดภัย และสั่งบิลด์ APK ผ่าน GitHub Actions"
+      },
+      {
+        "id": "compact-at-boundary",
+        "category": "system",
+        "path": "skills/system/budget-plan/compact-at-boundary/Skill.md",
+        "blob_sha": "27f2e80b2fe92f1194bc6347f6c498bda69d23d0",
+        "summary": "บริบทตึงที่รอยต่อของงาน: สรุปแล้วตัดบริบท ไม่ตัดกลางงาน"
+      },
+      {
+        "id": "plan-and-budget",
+        "category": "system",
+        "path": "skills/system/budget-plan/plan-and-budget/Skill.md",
+        "blob_sha": "532c5d41d93a8d62cd9b3167eb8c44b6ef61721f",
+        "summary": "วางแผนงานใหญ่เป็นเฟส ติดตามความคืบหน้าเป็น % (ไม่มีงบจำกัด)"
+      },
+      {
+        "id": "prompt-cache",
+        "category": "system",
+        "path": "skills/system/budget-plan/prompt-cache/Skill.md",
+        "blob_sha": "57476bd5315aaa07cba62ec5a95f0bf271b9bd66",
+        "summary": "เมื่อจะเพิ่ม/ย้ายบล็อกในพรอมต์ระบบ หรือจะสลับโมเดลกลางงาน: ส่วนนิ่งไว้บน ส่วนที่เปลี่ยนทุกรอบไว้ท้าย แล้วตรวจด้วย cache_report"
+      },
+      {
+        "id": "qwenchance",
+        "category": "system",
+        "path": "skills/system/budget-plan/qwenchance/Skill.md",
+        "blob_sha": "5667da1acfd78ed1af30d0ddb3af8ad391f71fd4",
+        "summary": "ก่อนทุกก้าวของงานยาว: ถามว่าวน คิดเกิน หรือบริบทตึงไหม ลองซ้ำไม่เกิน 3 ครั้ง แล้วส่งต่อให้สะอาด"
+      },
+      {
+        "id": "local-brain",
+        "category": "system",
+        "path": "skills/system/local-ai/local-brain/Skill.md",
+        "blob_sha": "1b2bc9293d1a4389409cb2a507ff4dca063c2622",
+        "summary": "ทำงานเมื่อ NINO คุยผ่าน Local AI (เซิร์ฟเวอร์ในมือถือ/คอมในบ้าน) โมเดลเล็ก บริบทสั้น ต้องช่วยมันด้วยวิธีทำงาน"
+      },
+      {
+        "id": "careful-mode",
+        "category": "system",
+        "path": "skills/system/repo-self/careful-mode/Skill.md",
+        "blob_sha": "7144424757b0b7026ca464a2d61f7c113835e489",
+        "summary": "ก่อนลบ เขียนทับ หรือย้อน commit: แจ้งผลและขอยืนยัน"
+      },
+      {
+        "id": "github-commander",
+        "category": "system",
+        "path": "skills/system/repo-self/github-commander/Skill.md",
+        "blob_sha": "856f5e93be8dab9a0dee200f5a1b002149471d0b",
+        "summary": "กำกับงาน GitHub หลาย PR ด้วยหลักฐาน ตรวจ dependency และคุมความเสี่ยงก่อนปล่อย"
+      },
+      {
+        "id": "github-ops",
+        "category": "system",
+        "path": "skills/system/repo-self/github-ops/Skill.md",
+        "blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822",
+        "summary": "ก่อนใช้ gh_*: grep/outline → read → diff; ทำตามกฎใน Skill.md"
+      },
+      {
+        "id": "home-inspect",
+        "category": "system",
+        "path": "skills/system/repo-self/home-inspect/Skill.md",
+        "blob_sha": "bd121d1d6f48353b732a3fcb687c0d63e9e21053",
+        "summary": "ตรวจสุขภาพไฟล์แอปและเปิดอ่านให้ AI ภายนอก"
+      },
+      {
+        "id": "reposcout-engine",
+        "category": "system",
+        "path": "skills/system/repo-self/reposcout-engine/Skill.md",
+        "blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
+        "summary": "เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ"
+      },
+      {
+        "id": "self-fix",
+        "category": "system",
+        "path": "skills/system/repo-self/self-fix/Skill.md",
+        "blob_sha": "9152e0809789aaae1ff815a381c040023feddbe8",
+        "summary": "แก้บั๊กและปรับระบบอย่างระมัดระวัง; ตรวจสอบก่อน commit"
+      },
+      {
+        "id": "self-upgrade",
+        "category": "system",
+        "path": "skills/system/repo-self/self-upgrade/Skill.md",
+        "blob_sha": "54e08b9d99f652695c55d79df00da0ab62cd4e88",
+        "summary": "แก้ JS/CSS ในเครื่องผ่าน Cache โดยไม่ต้องรอ GitHub"
+      },
+      {
+        "id": "management-talk",
+        "category": "work",
+        "path": "skills/work/comms/management-talk/Skill.md",
+        "blob_sha": "da3f708649fba92d072387468d0e276947eed782",
+        "summary": "เมื่อผู้ใช้ขอเขียนให้ผู้บริหาร/PM อ่าน: เรียบเรียงงานวิศวกรเป็นคอมเมนต์ตั๋ว สแล็ก สแตนด์อัป อีเมล หรือประเด็นประชุม"
+      }
+    ]
   }
 }
