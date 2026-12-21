@@ -11,8 +11,10 @@ const REQUIRED_CHECKS = Object.freeze([
   'Android local unit tests (PR only)',
   'nds-core / probe-engine',
   'nds-core / build-wasm',
+  TRUSTED_PR_SCRIPT_ADMISSION,
 ]);
 const FLUX_SIM = 'Build sim APK and run on emulator';
+const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const OPTIONAL_CHECKS = new Set(['Android APK', 'OTA web bundle']);
 const OPTIONAL_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
 
@@ -23,7 +25,9 @@ function judge(checkRuns, options = {}) {
   }
 
   const requireFluxSim = options.requireFluxSim !== false;
-  const required = requireFluxSim ? [...REQUIRED_CHECKS, FLUX_SIM] : [...REQUIRED_CHECKS];
+  const requireTrustedPrScriptAdmission = options.requireTrustedPrScriptAdmission !== false;
+  const required = REQUIRED_CHECKS.filter(name => requireTrustedPrScriptAdmission || name !== TRUSTED_PR_SCRIPT_ADMISSION);
+  if (requireFluxSim) required.push(FLUX_SIM);
   const optional = new Set(OPTIONAL_CHECKS);
   if (!requireFluxSim) optional.add(FLUX_SIM);
   const counts = new Map();
@@ -79,14 +83,16 @@ function judgePullRequest(metadata) {
   return { ok: problems.length === 0, problems };
 }
 
-module.exports = { REQUIRED_CHECKS, FLUX_SIM, OPTIONAL_CHECKS, judge, judgeBase, judgePullRequest };
+module.exports = { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, OPTIONAL_CHECKS, judge, judgeBase, judgePullRequest };
 
 if (require.main === module) {
   const baseArg = process.argv.find(a => a.startsWith('--base='));
   const baseRef = baseArg ? baseArg.slice('--base='.length) : null;
   const fluxArg = process.argv.find(a => a.startsWith('--require-flux-sim='));
   const fluxValue = fluxArg ? fluxArg.slice('--require-flux-sim='.length) : 'true';
-  if (!['true', 'false'].includes(fluxValue)) {
+  const trustedArg = process.argv.find(a => a.startsWith('--require-trusted-pr-script-admission='));
+  const trustedValue = trustedArg ? trustedArg.slice('--require-trusted-pr-script-admission='.length) : 'true';
+  if (!['true', 'false'].includes(fluxValue) || !['true', 'false'].includes(trustedValue)) {
     console.log('FAIL  --require-flux-sim ต้องเป็น true หรือ false');
     process.exit(1);
   }
@@ -99,7 +105,7 @@ if (require.main === module) {
       console.log('FAIL  อ่าน JSON ของ check-runs ไม่ได้');
       process.exit(1);
     }
-    const checks = judge(data.check_runs, { requireFluxSim: fluxValue === 'true' });
+    const checks = judge(data.check_runs, { requireFluxSim: fluxValue === 'true', requireTrustedPrScriptAdmission: trustedValue === 'true' });
     const base = baseRef === null ? { ok: false, problems: ['ไม่ได้ส่งฐานของ PR (--base=) ตรวจฐานไม่ได้'] } : judgeBase(baseRef);
     const stateArg = process.argv.find(a => a.startsWith('--state='));
     const draftArg = process.argv.find(a => a.startsWith('--draft='));
