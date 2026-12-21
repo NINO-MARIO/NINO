@@ -1,7 +1,10 @@
 'use strict';
 
 const assert = require('assert');
-const { GATE_NAMES, isCleanWorktree, isWithin, summarize, runParallel } = require('../admission-scheduler');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { GATE_NAMES, canonicalizePath, isCleanWorktree, isWithin, summarize, runParallel } = require('../admission-scheduler');
 
 async function main() {
   assert.strictEqual(GATE_NAMES.length, 4);
@@ -11,6 +14,23 @@ async function main() {
   assert.strictEqual(isCleanWorktree(null), false, 'malformed worktree status is rejected');
   assert.strictEqual(isWithin('/repo/candidate', '/repo/candidate/evidence.json'), true);
   assert.strictEqual(isWithin('/repo/candidate', '/tmp/evidence.json'), false);
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-admission-symlink-'));
+  try {
+    const worktree = path.join(tempRoot, 'candidate');
+    const outside = path.join(tempRoot, 'outside');
+    fs.mkdirSync(worktree);
+    fs.mkdirSync(outside);
+    const alias = path.join(tempRoot, 'outside-alias');
+    fs.symlinkSync(worktree, alias, 'dir');
+    const symlinkedOutput = canonicalizePath(path.join(alias, 'evidence.json'));
+    assert.strictEqual(isWithin(fs.realpathSync(worktree), symlinkedOutput), true,
+      'output reached through a symlink into candidate must be treated as inside');
+    const safeOutput = canonicalizePath(path.join(outside, 'evidence.json'));
+    assert.strictEqual(isWithin(fs.realpathSync(worktree), safeOutput), false,
+      'genuine external output remains outside candidate');
+  } finally {
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
   const passing = GATE_NAMES.map((name) => ({ name, status: 'pass' }));
   assert.strictEqual(summarize(passing).accepted, true);
   assert.deepStrictEqual(summarize(passing).problems, []);
@@ -58,7 +78,7 @@ async function main() {
   await assert.rejects(runParallel([]), /non-empty array/);
   await assert.rejects(runParallel([null]), /gate functions/);
 
-  console.log('admission-scheduler: 23 assertions passed');
+  console.log('admission-scheduler: 25 assertions passed');
 }
 
 main().catch((error) => {
