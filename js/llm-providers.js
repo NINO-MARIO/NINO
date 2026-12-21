@@ -465,8 +465,181 @@ async function compatGenerate({ systemInstruction, contents, jsonMode = false, o
     throw lastErr || new Error(pf.label + ' ล้มเหลว');
 }
 
+// OpenAI Responses API: the API key is only read by the Android Native Vault bridge.
+// A browser-only build is intentionally refused so a raw key is never kept in WebView localStorage.
+const OPENAI_KEY = { vault: 'openai_key', bearer: true };
+async function openaiFetch(url, options, timeoutMs, value) {
+    const controller = new AbortController();
+    const externalSignal = options && options.signal;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT);
+    const abort = () => controller.abort();
+    if (externalSignal) {
+        if (externalSignal.aborted) controller.abort();
+        else externalSignal.addEventListener('abort', abort, { once: true });
+    }
+    try {
+        return await keyedFetch(url, { ...options, signal: controller.signal }, value, OPENAI_KEY);
+    }
+    finally {
+        clearTimeout(timeoutId);
+        if (externalSignal) externalSignal.removeEventListener('abort', abort);
+    }
+}
+function openaiResponseText(data) {
+    if (data && typeof data.output_text === 'string' && data.output_text) return data.output_text;
+    const out = data && Array.isArray(data.output) ? data.output : [];
+    return out.flatMap(item => Array.isArray(item.content) ? item.content : [])
+        .map(item => item && (item.type === 'output_text' ? item.text : item.type === 'refusal' ? item.refusal : ''))
+        .filter(Boolean).join('');
+}
+function openaiUsage(usage, onTokenUsage) {
+    if (!usage) return;
+    if (window.ninoPC && typeof window.ninoPC.usage === 'function') window.ninoPC.usage(usage);
+    if (onTokenUsage && usage.output_tokens != null) onTokenUsage(usage.output_tokens, 65536);
+}
+function openaiReady(cfg) {
+    const key = cfg.openaiApiKey || '';
+    const native = window.ninoNative;
+    return !!(key === KEY_PH && native && native.keyVault && Number(native.bridgeLevel || 0) >= 8 && typeof window.ninoFetch === 'function');
+}
+async function testOpenAI(cfg) {
+    const c = cfg || getCfg();
+    if (!c.openaiApiKey) return { ok: false, error: 'ยังไม่ได้ใส่ OpenAI API key' };
+    if (!openaiReady(c)) return { ok: false, error: 'ต้องบันทึก API key ใน Native Vault ของแอป Android ก่อน (Bridge 8 ขึ้นไป)' };
+    try {
+        const base = assertProviderEndpoint('openaiBaseUrl', c.openaiBaseUrl || DEFAULT_CFG.openaiBaseUrl);
+        const model = String(c.openaiModel || 'gpt-6-luna').trim();
+        const res = await openaiFetch(base + '/responses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, input: 'Reply with OK.', max_output_tokens: 8 })
+        }, TEST_TIMEOUT, c.openaiApiKey);
+        if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            const msg = body.error && (body.error.message || body.error) || 'HTTP ' + res.status;
+            return { ok: false, error: String(msg).slice(0, 160) };
+        }
+        const data = await res.json();
+        return openaiResponseText(data) ? { ok: true } : { ok: false, error: 'คำตอบว่าง' };
+    }
+    catch (e) {
+        return { ok: false, error: String(e && e.message || e).slice(0, 160) };
+    }
+}
+async function openaiGenerate({ systemInstruction, contents, jsonMode = false, onChunk = null, onTokenUsage = null, signal = null }) {
+    const cfg = getCfg();
+    const model = String(cfg.openaiModel || 'gpt-6-luna').trim();
+    const key = cfg.openaiApiKey || '';
+    if (!key) throw new Error('ยังไม่ได้ตั้งค่า OpenAI API key');
+    if (!openaiReady(cfg)) throw new Error('OpenAI API key ต้องอยู่ใน Native Vault ของแอป Android (Bridge 8 ขึ้นไป)');
+    const input = [];
+    for (const c of contents || []) {
+        const parts = c.parts || [];
+        const text = parts.map(p => p && p.text || '').join('');
+        const images = c.role === 'model' ? [] : parts.filter(p => p && p.inlineData && p.inlineData.data);
+        let content = text;
+        if (images.length) {
+            content = [];
+            if (text) content.push({ type: 'input_text', text });
+            images.forEach(p => content.push({
+                type: 'input_image',
+                image_url: 'data:' + (p.inlineData.mimeType || 'image/jpeg') + ';base64,' + p.inlineData.data
+            }));
+        }
+        input.push({ role: c.role === 'model' ? 'assistant' : 'user', content });
+    }
+    const body = { model, input, stream: !!onChunk };
+    if (systemInstruction) body.instructions = systemInstruction;
+    if (jsonMode) body.text = { format: { type: 'json_object' } };
+    // GPT-6 models use their supported defaults; do not send a legacy temperature parameter.
+    const base = assertProviderEndpoint('openaiBaseUrl', cfg.openaiBaseUrl || DEFAULT_CFG.openaiBaseUrl);
+    setStatus('busy', 'OpenAI (' + model + ')');
+    const res = await openaiFetch(base + '/responses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal
+    }, Math.max(FETCH_TIMEOUT, 90000), key);
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        const msg = data.error && (data.error.message || data.error) || 'HTTP ' + res.status;
+        const err = new Error(String(msg).slice(0, 180));
+        if (res.status === 401 || res.status === 403) err.noFallback = true;
+        setStatus('err', 'OpenAI ล้มเหลว: ' + err.message.slice(0, 70));
+        throw err;
+    }
+    if (!onChunk) {
+        const data = await res.json();
+        openaiUsage(data.usage, onTokenUsage);
+        const text = openaiResponseText(data);
+        if (!text) throw new Error('OpenAI: empty response');
+        setStatus('on', 'พร้อม (' + model + ')');
+        updateModelBadge(model);
+        return cleanResponse(text);
+    }
+    if (!res.body || typeof res.body.getReader !== 'function') throw new Error('OpenAI: streaming response is unavailable');
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '', fullText = '', lastLen = 0, streamErr = null, usage = null, lastChunkT = 0;
+    const handleLine = line => {
+        if (!line.startsWith('data:')) return;
+        const raw = line.slice(5).trim();
+        if (!raw || raw === '[DONE]') return;
+        try {
+            const event = JSON.parse(raw);
+            if (event.type === 'response.output_text.delta' && typeof event.delta === 'string') {
+                fullText += event.delta;
+                const cleaned = cleanResponse(fullText);
+                if (cleaned.length > lastLen && performance.now() - lastChunkT > 60) {
+                    onChunk(cleaned.slice(lastLen));
+                    lastLen = cleaned.length;
+                    lastChunkT = performance.now();
+                }
+            } else if (event.type === 'response.completed') {
+                usage = event.response && event.response.usage || usage;
+            } else if (event.type === 'response.failed' || event.type === 'error') {
+                const e = event.response && event.response.error || event.error || {};
+                streamErr = new Error(String(e.message || e.code || 'OpenAI stream failed').slice(0, 160));
+            }
+        } catch (_) { /* ignore incomplete SSE frames */ }
+    };
+    try {
+        while (true) {
+            if (signal && signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+            const part = await reader.read();
+            if (part.done) break;
+            buffer += decoder.decode(part.value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            lines.forEach(handleLine);
+        }
+        if (buffer.trim()) handleLine(buffer.trim());
+    } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        streamErr = e;
+    }
+    openaiUsage(usage, onTokenUsage);
+    if (!fullText) throw streamErr || new Error('OpenAI: stream ended without content');
+    const finalText = cleanResponse(fullText);
+    if (finalText.length > lastLen) onChunk(finalText.slice(lastLen));
+    setStatus('on', 'พร้อม (' + model + ')');
+    updateModelBadge(model);
+    return finalText;
+}
+
 async function healthCheck() {
     const cfg = getCfg();
+    if (cfg.provider === 'openai') {
+        if (!providerHasKey(cfg)) return false;
+        const t = await testOpenAI(cfg);
+        if (t.ok) {
+            updateModelBadge(activeModelName(cfg));
+            setStatus('on', 'พร้อม');
+            return true;
+        }
+        setStatus('err', 'OpenAI ล้มเหลว' + (t.error ? ': ' + t.error : ''));
+        return false;
+    }
     if (cfg.provider === 'claude' || cfg.provider === 'gemini-proxy')
         return providerHasKey(cfg);
     if (isCompat(cfg.provider)) {
@@ -538,6 +711,8 @@ function cleanResponse(raw) {
 
 async function geminiGenerate({ systemInstruction, contents, jsonMode = false, onChunk = null, onTokenUsage = null, signal = null, temperature = null, localOk = false, noLocal = false }) {
     const cfg = getCfg();
+    if (cfg.provider === 'openai')
+        return openaiGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal });
     if (isCompat(cfg.provider))
         return compatGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal, temperature });
     if (cfg.provider === 'claude')
@@ -1098,7 +1273,13 @@ function updateModelBadge(model) {
     if (!b)
         return;
     const cfg = getCfg();
-    if (isCompat(cfg.provider)) {
+    if (cfg.provider === 'openai') {
+        b.textContent = 'OpenAI · ' + String(model || activeModelName(cfg)).split('/').pop();
+        b.style.background = 'rgba(16,163,127,0.2)';
+        b.style.color = '#8BE0C2';
+        b.style.borderColor = 'rgba(16,163,127,0.4)';
+    }
+    else if (isCompat(cfg.provider)) {
         b.textContent = providerLabel(cfg.provider) + ' · ' + String(model || activeModelName(cfg)).split('/').pop();
         b.style.background = 'rgba(137,87,229,0.2)';
         b.style.color = '#C9A8F5';
