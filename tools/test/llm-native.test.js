@@ -80,14 +80,17 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
 
   // Provider seam: geminiGenerate forwards opt-in events to the ready local native model.
   const providerStream = await P.evaluate(async () => {
-    const oldConfig = localStorage.getItem('nino-config-v3');
-    const oldEnabled = NINOLocalLLM.enabled, oldReady = NINOLocalLLM.isReady, oldGenerate = NINOLocalLLM.generate;
+    const L = window.NINOLocalLLM, oldConfig = localStorage.getItem('nino-config-v3');
+    const oldGetCfg = window.getCfg, oldEnabled = L.enabled, oldReady = L.isReady, oldGenerate = L.generate;
+    let stubCalled = false, callbackPresent = false;
     try {
       localStorage.setItem('nino-config-v3', JSON.stringify({ apiKey: '', provider: 'gemini' }));
-      // Provider routing is opt-in; isolate this seam test from device enablement and inference readiness.
-      NINOLocalLLM.enabled = () => true;
-      NINOLocalLLM.isReady = () => true;
-      NINOLocalLLM.generate = async options => {
+      window.getCfg = () => ({ apiKey: '', provider: 'gemini' });
+      L.enabled = () => true;
+      L.isReady = () => true;
+      L.generate = async options => {
+        stubCalled = true;
+        callbackPresent = typeof options.onStreamEvent === 'function';
         const id = 'provider-seam';
         const events = [
           { requestId: id, seq: 1, type: 'answer.start', payload: { source: 'local-native', mode: 'provisional' } },
@@ -107,18 +110,19 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
         onChunk: value => chunks.push(value),
         onStreamEvent: event => events.push(event)
       });
-      return { result, events, chunks };
+      return { result, events, chunks, stubCalled, callbackPresent, cfg: window.getCfg() };
     } finally {
-      NINOLocalLLM.enabled = oldEnabled;
-      NINOLocalLLM.isReady = oldReady;
-      NINOLocalLLM.generate = oldGenerate;
+      window.getCfg = oldGetCfg;
+      L.enabled = oldEnabled;
+      L.isReady = oldReady;
+      L.generate = oldGenerate;
       if (oldConfig === null) localStorage.removeItem('nino-config-v3');
       else localStorage.setItem('nino-config-v3', oldConfig);
     }
   });
   ok(providerStream.events[0] && providerStream.events[0].type === 'answer.start' &&
     providerStream.events.some(e => e.type === 'answer.complete'),
-    'geminiGenerate forwards opt-in native stream events');
+    'geminiGenerate forwards opt-in native stream events: ' + JSON.stringify({ stubCalled: providerStream.stubCalled, callbackPresent: providerStream.callbackPresent, cfg: providerStream.cfg, eventTypes: providerStream.events.map(e => e.type) }));
   ok(providerStream.result === 'คำตอบจาก Native' &&
     providerStream.chunks.length === 1 && providerStream.chunks[0] === providerStream.result,
     'provider preserves the legacy one-shot onChunk result alongside native events');
