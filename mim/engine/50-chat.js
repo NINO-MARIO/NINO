@@ -283,6 +283,8 @@
       this._turns.push({ seq: ++this._turnSeq, asked: this._asked || '', kind, text: out, meta: meta || '' });
       if (this._turns.length > 50) this._turns.shift();
       const payload = { kind, text: out, meta: meta || '' };
+      // Carry the originating question with the transient event so async specialists cannot attach to a newer turn.
+      if (this._asked) payload.question = this._asked;
       // คำตอบจากความรู้ของมิ้มบอกคำถามที่ตอบไว้ เพื่อให้ปุ่มตอบถูก/ไม่ถูกบันทึกเข้ารายการนั้น
       if (entryQ) payload.entryQ = entryQ;
       if (extra && extra.decisionId) payload.policyDecisionId = extra.decisionId;
