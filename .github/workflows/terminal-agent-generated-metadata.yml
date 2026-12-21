@@ -108,6 +108,9 @@ jobs:
       - name: Regenerate metadata with trusted source scripts
         id: regenerate
         working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           TRUSTED="$GITHUB_WORKSPACE/trusted"
