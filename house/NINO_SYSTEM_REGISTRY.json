@@ -314,18 +314,23 @@
       "id": "MIM-PRIMARY-FALLBACK",
       "name": "Fallback from the legacy MiM thinker to the deterministic Thai Primary table through the Multi-Brain pipeline",
       "source_paths": [
+        "chat.html",
+        "mim/engine/50-chat.js",
         "mim/engine/68-primary-fallback.js",
-        "mim/mim.js",
-        "mim/engine/50-chat.js"
+        "mim/mim.js"
       ],
       "test_paths": [
-        "mim/tests/primary-fallback-test.js",
-        "mim/tests/loader-order-test.js"
+        "mim/tests/loader-order-test.js",
+        "mim/tests/primary-fallback-test.js"
       ],
       "source_blob_shas": {
-        "mim/engine/68-primary-fallback.js": "e3bfa626733323ef477d95f161128c3ab4a11811"
+        "chat.html": "bdb8a45e11c564f2b1367e18a9f6faa86db6ce2d",
+        "mim/engine/50-chat.js": "6ac8243fdf1b6e6c65a3d98b63fbd6779dc061e8",
+        "mim/engine/68-primary-fallback.js": "e3bfa626733323ef477d95f161128c3ab4a11811",
+        "mim/mim.js": "9639a4ee50c2ddbf6c0fc2ffeee544874dd944c0"
       },
       "test_blob_shas": {
+        "mim/tests/loader-order-test.js": "cc4f7639f68408364c2de2b32d3556eb41095a70",
         "mim/tests/primary-fallback-test.js": "11657b78dc681ce246ae4afb5589c6f920fced37"
       },
       "evidence_level": "verified-contract-pending-ci",
