@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0 } };
+  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0 } };
 
   const APPEARANCE_KEY = 'nino_mim_appearance_v1';
   const APPEARANCES = {
@@ -63,7 +63,7 @@
     cloud.setAttribute('data-mood', mood);
     clearTimeout(state.cloud.magneticTimer);
     cloud.setAttribute('data-magnetic', 'true');
-    state.cloud.magneticTimer = setTimeout(function () { cloud.setAttribute('data-magnetic', 'false'); }, 90);
+    state.cloud.magneticTimer = setTimeout(function () { cloud.setAttribute('data-magnetic', 'false'); }, 560);
     cloud.setAttribute('aria-label', 'มิ้ม' + CLOUD_MOODS[mood]);
     const label = $('mim-cloud-status');
     if (label) label.textContent = CLOUD_MOODS[mood];
@@ -95,6 +95,61 @@
     state.cloud.blinkTimer = setTimeout(function () {
       blinkCloud();
     }, 2600 + Math.floor(Math.random() * 2600));
+  }
+
+
+  // แม่เหล็กอ่อน: สุ่มเป้าหมายเล็กน้อย แล้วดึงกลับจุดสมดุลทุกครั้ง
+  function stopCloudMagnet() {
+    clearTimeout(state.cloud.moveTimer);
+    clearTimeout(state.cloud.settleTimer);
+    clearTimeout(state.cloud.magneticTimer);
+    state.cloud.moveTimer = 0;
+    state.cloud.settleTimer = 0;
+    state.cloud.magneticTimer = 0;
+    const cloud = $('mim-cloud');
+    if (!cloud) return;
+    cloud.setAttribute('data-magnet-motion', 'false');
+    cloud.setAttribute('data-magnetic', 'false');
+    cloud.style.setProperty('--mim-magnet-x', '0px');
+    cloud.style.setProperty('--mim-magnet-y', '0px');
+    cloud.style.setProperty('--mim-magnet-tilt', '0deg');
+    cloud.style.setProperty('--mim-magnet-pixel', '1');
+  }
+  function moveCloudByMagnet() {
+    const cloud = $('mim-cloud');
+    if (!cloud || !state.open || document.hidden ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return false;
+    clearTimeout(state.cloud.settleTimer);
+    cloud.setAttribute('data-magnet-motion', 'true');
+    cloud.setAttribute('data-magnetic', 'true');
+    const x = (Math.random() * 2 - 1) * 1.35;
+    const y = (Math.random() * 2 - 1) * 1.05;
+    const tilt = (Math.random() * 2 - 1) * 0.7;
+    const pixel = 0.985 + Math.random() * 0.025;
+    cloud.style.setProperty('--mim-magnet-x', x.toFixed(2) + 'px');
+    cloud.style.setProperty('--mim-magnet-y', y.toFixed(2) + 'px');
+    cloud.style.setProperty('--mim-magnet-tilt', tilt.toFixed(2) + 'deg');
+    cloud.style.setProperty('--mim-magnet-pixel', pixel.toFixed(3));
+    state.cloud.settleTimer = setTimeout(function () {
+      cloud.style.setProperty('--mim-magnet-x', '0px');
+      cloud.style.setProperty('--mim-magnet-y', '0px');
+      cloud.style.setProperty('--mim-magnet-tilt', '0deg');
+      cloud.style.setProperty('--mim-magnet-pixel', '1');
+      cloud.setAttribute('data-magnetic', 'false');
+      state.cloud.settleTimer = setTimeout(function () {
+        cloud.setAttribute('data-magnet-motion', 'false');
+        scheduleCloudMagnet();
+      }, 980);
+    }, 760);
+    return true;
+  }
+  function scheduleCloudMagnet() {
+    clearTimeout(state.cloud.moveTimer);
+    if (!state.open || document.hidden ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    state.cloud.moveTimer = setTimeout(function () {
+      moveCloudByMagnet();
+    }, 1700 + Math.floor(Math.random() * 1700));
   }
 
   function E() {
@@ -261,8 +316,8 @@
     });
     applyAppearance(readAppearance(), false);
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stopCloudBlink();
-      else scheduleCloudBlink();
+      if (document.hidden) { stopCloudBlink(); stopCloudMagnet(); }
+      else { scheduleCloudBlink(); scheduleCloudMagnet(); }
     });
     root.addEventListener('click', function (e) {
       if (e.target === root) close();
@@ -1104,6 +1159,7 @@
     state.open = true;
     setCloudMood('idle');
     scheduleCloudBlink();
+    scheduleCloudMagnet();
     refreshBar();
     refreshQa();
     const btn = $('mode-mim');
@@ -1121,6 +1177,7 @@
     state.root.hidden = true;
     state.open = false;
     stopCloudBlink();
+    stopCloudMagnet();
     clearTimeout(state.cloud.moodTimer);
     const btn = $('mode-mim');
     if (btn) btn.classList.remove('active');
@@ -1142,6 +1199,7 @@
     setAppearance: function (name) { return applyAppearance(name, true); },
     setCloudMood: setCloudMood,
     blink: blinkCloud,
-    getCloudState: function () { return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle' }; }
+    moveCloudByMagnet: moveCloudByMagnet,
+    getCloudState: function () { return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false }; }
   };
 })();
