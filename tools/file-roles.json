@@ -71,7 +71,7 @@
   "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
   "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM ในฐานะผู้ช่วยความรู้ส่วนตัวและผู้ประสานงาน Terminal Agent พร้อม task envelope, lifecycle, สิทธิ์จำกัด และข้อกำหนด AGPL สำหรับ Jenny",
   "docs/plans/NINO-process-plan.md": "แผนงานระบบตรวจงานและลดบริบทล้นของ NINO (ร่างรอการอนุมัติ) เอกสารอ้างอิงของเฟส 0–5",
-  "docs/PR_CONSOLIDATION_LEDGER.md": "บัญชีตรวจสอบ PR ทั้งเปิดและปิดแบบไม่ merge พร้อมหลักฐาน สถานะรวม/ทดแทน/ยกเว้น และกฎปิด PR หลังพิสูจน์แล้ว",
+  "docs/PR_CONSOLIDATION_LEDGER.md": "Historical PR #291 consolidation snapshot with a dated continuation note; not a live PR queue or current exact-head evidence",
   "docs/PR205_PERMANENT_IDENTITY.md": "กฎถาวรและแผนที่ตัวตน NINO: รักษา PR #205, บรรพบุรุษ Git, ความสามารถเดิม, หลักฐาน และขอบเขตความเป็นส่วนตัวของ MiM",
   "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ",
   "docs/REPOSCOUT_OPERATOR_GUIDE.md": "คู่มือปฏิบัติการ RepoScout: สิทธิ์เครื่องมือ การอ่านแบบเร็ว ลำดับสร้างไฟล์ ประตูตรวจ และการแก้ CI ที่ล้ม",
@@ -89,7 +89,7 @@
   "games/nds/CORE-CONTRACT.md": "เอกสารสัญญาระหว่างหน้าห้อง NDS กับ wasm",
   "games/nds/player.js": "ตัวเล่นเกม NDS: ปุ่มสัมผัส ปุ่มคีย์บอร์ด เสียง ถ่ายรูป หยุดชั่วคราว การตั้งค่า และรายการระบบรองรับของแกน",
   "github-agent.js": "เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js",
-  "HANDOFF.md": "ส่งต่องานให้ AI รอบถัดไป: สถานะ คำสั่งเริ่มงาน กฎที่ห้ามหลุด สิ่งที่ยังไม่ได้ทำ (เขียนด้วยมือ)",
+  "HANDOFF.md": "NINO-specific session rules, task-type verification guidance, permanent app-update checks, and archived historical session notes; live GitHub state remains authoritative",
   "home.json": "รายชื่อไฟล์ 'บ้าน' ให้หน้าตรวจบ้านโหลด (สร้างโดย tools/make-manifests.py)",
   "house/agent-resource-model.js": "ตัวตรวจทรัพยากร Agent แบบอ่านอย่างเดียว: heartbeat, concurrent session/task limits, resource pools, assignments, fencing token, capacity และแผนจัดสรรแบบ advisory ไม่จองหรือสั่งงาน",
   "house/ARCHITECTURE.md": "สถาปัตยกรรม House: control/coordination/execution/evidence planes, agent registry, task graph, leases, capability policy, context bridge และ roadmap",
@@ -469,8 +469,9 @@
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
-  "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md": "Research-backed plan for trusted PR admission bootstrap, exact-SHA security invariants, and Terminal Agent capability-preservation/non-regression requirements",
+  "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md": "Historical PR #295 trusted-admission bootstrap decision and PR #296 post-bootstrap verification; current exact-head checks and Merge Guard remain authoritative",
   "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md": "แผนความร่วมมือแบบ ChatGPT-led Solo Development สำหรับ NINO: บทบาทผู้ร่วมพัฒนา วงจรทำงาน NINO-first การรักษาความสามารถ Terminal Agent หลักฐาน และ roadmap วิวัฒนาการ (เอกสารเสนอแนวทาง ไม่เปลี่ยนระบบอัตโนมัติ)",
   "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
-  "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, lifecycle status meanings, accessibility, and status-chip styling primitives"
+  "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, lifecycle status meanings, accessibility, and status-chip styling primitives",
+  "docs/NINO_OPERATOR_START_HERE.md": "Short session-entry and handoff guide for authorized NINO collaborators; live GitHub state remains authoritative"
 }
