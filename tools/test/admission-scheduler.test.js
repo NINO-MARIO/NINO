@@ -5,7 +5,6 @@ const { GATE_NAMES, summarize, runParallel } = require('../admission-scheduler')
 
 async function main() {
   assert.strictEqual(GATE_NAMES.length, 4);
-
   const passing = GATE_NAMES.map((name) => ({ name, status: 'pass' }));
   assert.strictEqual(summarize(passing).accepted, true);
   assert.deepStrictEqual(summarize(passing).problems, []);
@@ -32,13 +31,12 @@ async function main() {
   let started = 0;
   let release;
   const barrier = new Promise((resolve) => { release = resolve; });
-  const factories = GATE_NAMES.map(async (name) => {
+  const factories = GATE_NAMES.map((name) => () => {
     started += 1;
     if (started === GATE_NAMES.length) release();
-    await barrier;
-    return { name, status: 'pass' };
+    return barrier.then(() => ({ name, status: 'pass' }));
   });
-  const parallelPromise = runParallel(factories.map((factory) => () => factory));
+  const parallelPromise = runParallel(factories);
   await Promise.resolve();
   assert.strictEqual(started, GATE_NAMES.length, 'all independent gates must start before any is awaited');
   const parallelResults = await parallelPromise;
@@ -51,8 +49,8 @@ async function main() {
   assert.strictEqual(rejected[1].status, 'fail');
   assert.match(rejected[1].error, /simulated gate failure/);
 
-  assert.throws(() => runParallel([]), /non-empty array/);
-  assert.throws(() => runParallel([null]), /gate functions/);
+  await assert.rejects(runParallel([]), /non-empty array/);
+  await assert.rejects(runParallel([null]), /gate functions/);
 
   console.log('admission-scheduler: 17 assertions passed');
 }
