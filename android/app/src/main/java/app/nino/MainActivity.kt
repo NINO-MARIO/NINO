@@ -75,6 +75,7 @@ class MainActivity : Activity(), BridgeHost {
     private lateinit var apk: ApkUpdater
     private lateinit var snaps: Snap
     private var web: WebView? = null
+    private var nativeBridge: NativeBridge? = null
     private var chooser: ValueCallback<Array<Uri>>? = null
     private var pendingAudio: ((Uri?) -> Unit)? = null
     private val audio by lazy { LocalAudio(applicationContext) }
@@ -290,6 +291,8 @@ class MainActivity : Activity(), BridgeHost {
 
     private fun build() {
         resetPageState()
+        nativeBridge?.dispose()
+        nativeBridge = null
         web?.let { root.removeView(it); it.destroy() }
         val w = WebView(this)
         WebView.setWebContentsDebuggingEnabled(AppTrust.isDebuggable(this))
@@ -424,7 +427,9 @@ class MainActivity : Activity(), BridgeHost {
         w.setDownloadListener { _, _, _, _, _ -> }
 
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(w, "NinoNative", setOf(ORIGIN), NativeBridge(this, vault, consent, apk, snaps, audio))
+            val bridge = NativeBridge(this, vault, consent, apk, snaps, audio)
+            nativeBridge = bridge
+            WebViewCompat.addWebMessageListener(w, "NinoNative", setOf(ORIGIN), bridge)
         }
 
         root.addView(
@@ -553,6 +558,8 @@ class MainActivity : Activity(), BridgeHost {
 
     private fun showFatal(msg: String) {
         resetPageState()
+        nativeBridge?.dispose()
+        nativeBridge = null
         web?.let { root.removeView(it); it.destroy() }
         web = null
         val tv = TextView(this)
@@ -567,7 +574,10 @@ class MainActivity : Activity(), BridgeHost {
     override fun onDestroy() {
         ui.removeCallbacks(watchdog)
         apk.unregister()
+        nativeBridge?.dispose()
+        nativeBridge = null
         web?.destroy()
+        web = null
         super.onDestroy()
     }
 }
