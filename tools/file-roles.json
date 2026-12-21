@@ -168,7 +168,7 @@
   "js/llm-providers.js": "เรียกโมเดล (Gemini / OpenAI-compatible: 9arm / Local) + ลองโมเดลสำรอง",
   "js/llm-roster-ui.js": "หน้าตั้งค่าโมเดลที่เปิดพร้อมกัน ใต้การ์ดเส้นทาง LLM: เพิ่ม เปิด/ปิด บทบาท ลำดับ ทดสอบ ลบ (ทดสอบด้วย tools/test/llm-roster-ui-test.js)",
   "js/llm-roster.js": "ทะเบียนโมเดลหลายตัวที่เปิดพร้อมกัน: แต่ละตัวมีบทบาท (chat/summary/memory/worker) ลองตามลำดับเมื่อพลาด ไม่มีตัวเปิดไว้ = ทางเดิมของแอป (ทดสอบด้วย tools/test/llm-roster.test.js)",
-  "js/local-llm.js": "โมเดลภาษาในเครื่องเป็นทางสำรองเมื่อไม่มี API (แชตโค้ดและโรลเพลย์เท่านั้น): ยินยอมก่อนดาวน์โหลด, wllama 3.8.1 ปักเวอร์ชัน, ยกเลิกการโหลดที่ค้างจริง (abort), ลบไฟล์ของโมเดลตอนกดลบ, ลบไฟล์กำพร้าก่อนโหลดรอบใหม่ (ทดสอบด้วย tools/test/local-llm-download.test.js)",
+  "js/local-llm.js": "โมเดลภาษาในเครื่อง: native bridge ส่ง preview แบบ provisional ได้เมื่อ opt-in; ซ่อน think block, ตรวจคำตอบก่อน replace/complete; Promise และ onChunk เดิมคงเดิม; WASM ยังไม่ stream",
   "js/loop-guard.js": "ตัวกันลูป: เตือนเบาๆ แล้วหยุดเมื่อวนจริง (6 ครั้ง) ไม่นับการอ่านไฟล์ต่างกันว่าวน",
   "js/memory-guard.js": "กันเครื่องค้าง: ตัวคำนวณงบ RAM ตามตรรกะ browserMemoryReason ของ zip ADTRA (เส้นทาง native) และสวิตช์เก็บที่ localStorage (nino.memoryGuard) เปิดเป็นค่าเริ่มต้น",
   "js/memory.js": "ความจำ: เหตุการณ์/เวกเตอร์/ค้นความหมาย/สรุป ใน IndexedDB",
