@@ -30,7 +30,7 @@ sleep 3
 adb shell uiautomator dump /sdcard/ui-sim-home.xml > /dev/null 2>&1
 adb pull /sdcard/ui-sim-home.xml "$OUT/ui-sim-home.xml" > /dev/null 2>&1
 python3 - "$OUT/ui-sim-home.xml" <<'PY'
-import sys
+import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
 checks = {
     "แบรนด์ NINO แสดงบนหน้า Sim": 'text="NINO"' in s,
@@ -38,16 +38,24 @@ checks = {
     "สถานะ TEST BUILD และ OTA OFF แสดง": 'TEST BUILD' in s and 'OTA OFF' in s,
     "ปุ่มเปิด NINO เข้าถึงได้": 'content-desc="เปิด NINO"' in s,
 }
+m = re.search(r'content-desc="เปิด NINO"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', s)
+if not m:
+    m = re.search(r'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"[^>]*content-desc="เปิด NINO"', s)
+with open(sys.argv[1] + ".tap", "w", encoding="utf-8") as f:
+    if m:
+        x1, y1, x2, y2 = map(int, m.groups())
+        f.write(f"{(x1+x2)//2} {(y1+y2)//2}\\n")
 with open(sys.argv[1] + ".checks", "w", encoding="utf-8") as f:
     for name, ok in checks.items():
         print(("ผ่าน: " if ok else "ไม่ผ่าน: ") + name)
         f.write(name + "=" + ("true" if ok else "false") + "\\n")
-sys.exit(0 if all(checks.values()) else 1)
+sys.exit(0 if all(checks.values()) and m else 1)
 PY
 check "Flux-Sim home แสดงองค์ประกอบหลักครบ" $?
 adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
 check "บันทึกภาพหน้า Flux-Sim home ได้" $?
-adb shell input tap 180 600
+read -r SX SY < "$OUT/ui-sim-home.xml.tap"
+adb shell input tap "$SX" "$SY"
 sleep 8
 SIM_TOP=$(adb shell dumpsys activity activities 2>&1 | grep "topResumedActivity" | head -1)
 grep -q "$PKG/app.nino.MainActivity" <<< "$SIM_TOP"
