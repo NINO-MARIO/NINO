@@ -523,7 +523,7 @@ class HomeActivity : Activity() {
         terminalSessions.clear()
         cancelHomeLlmJobs()
         try {
-            llmExecutor.execute { try { llm.unload() } catch (_: Throwable) { } }
+            // NinoApp owns the shared LLM; do not unload it from an Activity destruction callback.
             llmExecutor.shutdown()
         } catch (_: Exception) { }
         ui.removeCallbacksAndMessages(null)
