@@ -37,4 +37,4 @@ The CSS only styles a state explicitly supplied by a feature. It does not decide
 - This PR does not alter app permissions, network policy, workflow scheduling, or feature availability.
 
 ## Verification
-The existing Android PR static-check job runs an inline Node contract assertion against the shared font families, all six documented status variants, reduced-motion fallback, readable status typography, and CSS-only scope. No new script runner or trusted-script admission path is introduced.
+The existing Android PR static-check job and the ZIP-unpack pre-commit gate run inline Node contract assertions against the shared font families, all six documented status variants, reduced-motion fallback, readable status typography, and CSS-only scope. The browser integration workflow also runs the existing OTA reboot/LEVEL UP regression test. No new script runner or trusted-script admission path is introduced.
