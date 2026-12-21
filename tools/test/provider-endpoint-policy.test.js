@@ -37,6 +37,7 @@ valid('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com', 'https://nino-
 valid('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com/', 'https://nino-proxy-oregon.onrender.com');
 valid('gpUrl', 'https://nino-proxy-oregon.onrender.com/', 'https://nino-proxy-oregon.onrender.com');
 valid('ninearmBaseUrl', 'https://gateway.9arm.co/v1/', 'https://gateway.9arm.co/v1');
+valid('openaiBaseUrl', 'https://api.openai.com/v1/', 'https://api.openai.com/v1');
 denied('claudeProxyUrl', 'http://nino-proxy-oregon.onrender.com');
 denied('claudeProxyUrl', 'https://attacker.example');
 denied('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com.attacker.example');
@@ -48,9 +49,14 @@ denied('gpUrl', 'https://nino-proxy-oregon.onrender.com/v1');
 denied('ninearmBaseUrl', 'https://gateway.9arm.co/');
 denied('ninearmBaseUrl', 'https://gateway.9arm.co/v2');
 denied('ninearmBaseUrl', 'https://other.example/v1');
+denied('openaiBaseUrl', 'https://api.openai.com/');
+denied('openaiBaseUrl', 'https://api.openai.com/v2');
+denied('openaiBaseUrl', 'https://api.openai.com.attacker.example/v1');
+denied('openaiBaseUrl', 'http://api.openai.com/v1');
 const before = localStorage.getItem('nino-config-v3');
 let blocked = false;
 try { run(`setCfg({ ...getCfg(), gpUrl: 'https://attacker.example', gpToken: 'TEST-ONLY' })`); }
+try { run(`setCfg({ ...getCfg(), openaiBaseUrl: 'https://attacker.example/v1', provider: 'openai' })`); }
 catch (_) { blocked = true; }
 check('setCfg rejects a changed unapproved endpoint before persisting', blocked && localStorage.getItem('nino-config-v3') === before);
 const old = 'https://nino-claude-proxy.onrender.com';
