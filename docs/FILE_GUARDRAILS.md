@@ -56,3 +56,10 @@ PR ที่ซ้อนเป็น dependency ได้ แต่ห้าม�
 ## ข้อจำกัดปัจจุบัน
 
 นโยบายนี้ยังไม่ใช่ runtime enforcement สำหรับทุกเครื่องมือหรือทุก session และไม่ได้พิสูจน์การ inject context เข้า Claude session การเชื่อมต่อเหล่านั้นต้องพิสูจน์แยกต่างหากก่อนรายงานว่าใช้งานจริง
+
+
+## Runtime policy validation
+
+The GitHub Agent reads the committed policy from the selected repository tree. Before any stage/write operation it now requires the full schema, all mandatory safety principles, all five review-rule descriptions, and the immutable/protected baseline paths. A malformed, missing, or weakened policy fails closed. Critical and unknown paths still require explicit owner confirmation; protected paths still pass through the existing independent PROT/owner-confirmation gate.
+
+This is an in-app guardrail, not a replacement for trusted default-branch admission or independent review. The owner can explicitly approve a critical policy change; CI on the exact proposed SHA remains the final repository acceptance evidence.
