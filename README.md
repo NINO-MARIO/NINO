@@ -8,6 +8,10 @@
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
+## NINO DEATH CODE
+
+กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) — PR #205 เป็นฐานถาวร และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
+
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
 
