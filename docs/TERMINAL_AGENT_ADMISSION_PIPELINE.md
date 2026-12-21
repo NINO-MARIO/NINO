@@ -24,9 +24,11 @@ existing checkers.
    candidate HEAD SHA, and reviewed diff digest.
 6. Missing, skipped, stale, or mismatched evidence means QUARANTINE. Confirmed
    policy violations or unacceptable defects mean REJECT.
-7. ACCEPT only when all required evidence is current and independently
-   supportable. Promotion is separate and must use expected-SHA, non-force
-   fast-forward semantics. If main advances, stop and rebuild/retest.
+7. ACCEPT only when all required evidence is current and supportable. Submit an
+   ACCEPT candidate through a normal non-draft Pull Request into `main`; require
+   `pull_request` and `synchronize` checks on the exact PR head, then merge with
+   a merge commit only after every required gate passes. If main advances, merge
+   the new main into the PR branch without rewriting history and rerun checks.
 
 ## Security boundary
 
