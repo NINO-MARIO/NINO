@@ -6,8 +6,8 @@ const { GATE_NAMES, isCleanWorktree, isWithin, summarize, runParallel } = requir
 async function main() {
   assert.strictEqual(GATE_NAMES.length, 4);
   assert.strictEqual(isCleanWorktree(''), true, 'empty porcelain status is clean');
-  assert.strictEqual(isCleanWorktree(' M tracked.js\\n'), false, 'tracked modifications are rejected');
-  assert.strictEqual(isCleanWorktree('?? untracked.js\\n'), false, 'untracked files are rejected');
+  assert.strictEqual(isCleanWorktree(' M tracked.js\n'), false, 'tracked modifications are rejected');
+  assert.strictEqual(isCleanWorktree('?? untracked.js\n'), false, 'untracked files are rejected');
   assert.strictEqual(isCleanWorktree(null), false, 'malformed worktree status is rejected');
   assert.strictEqual(isWithin('/repo/candidate', '/repo/candidate/evidence.json'), true);
   assert.strictEqual(isWithin('/repo/candidate', '/tmp/evidence.json'), false);
