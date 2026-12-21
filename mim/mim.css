@@ -646,3 +646,23 @@
   .mim-cloud { animation: none; }
   .mim-cloud-eye { transition: none; }
 }
+
+
+/* Pixel-particle surface with magnetic cohesion: grid clipped to cloud silhouette. */
+.mim-cloud-pixels {
+  fill: url(#mim-pixel-grid);
+  opacity: .24;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1);
+  transition: transform 460ms cubic-bezier(.18, 1.55, .38, 1), opacity 220ms ease;
+  shape-rendering: crispEdges;
+}
+.mim-cloud[data-magnetic="true"] .mim-cloud-pixels {
+  transform: scale(.88);
+  opacity: .38;
+}
+.mim-cloud[data-mood="happy"] .mim-cloud-pixels { opacity: .34; }
+@media (prefers-reduced-motion: reduce) {
+  .mim-cloud-pixels { transition: none; transform: none; }
+}
