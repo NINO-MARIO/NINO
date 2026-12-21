@@ -54,11 +54,12 @@ denied('openaiBaseUrl', 'https://api.openai.com/v2');
 denied('openaiBaseUrl', 'https://api.openai.com.attacker.example/v1');
 denied('openaiBaseUrl', 'http://api.openai.com/v1');
 const before = localStorage.getItem('nino-config-v3');
-let blocked = false;
+let blockedGp = false, blockedOpenAI = false;
 try { run(`setCfg({ ...getCfg(), gpUrl: 'https://attacker.example', gpToken: 'TEST-ONLY' })`); }
+catch (_) { blockedGp = true; }
 try { run(`setCfg({ ...getCfg(), openaiBaseUrl: 'https://attacker.example/v1', provider: 'openai' })`); }
-catch (_) { blocked = true; }
-check('setCfg rejects a changed unapproved endpoint before persisting', blocked && localStorage.getItem('nino-config-v3') === before);
+catch (_) { blockedOpenAI = true; }
+check('setCfg rejects changed unapproved proxy and OpenAI endpoints before persisting', blockedGp && blockedOpenAI && localStorage.getItem('nino-config-v3') === before);
 const old = 'https://nino-claude-proxy.onrender.com';
 localStorage.setItem('nino-config-v3', JSON.stringify({ gpUrl: old }));
 check('legacy removed proxy host reads as the current approved host', run('getCfg().gpUrl') === 'https://nino-proxy-oregon.onrender.com');
