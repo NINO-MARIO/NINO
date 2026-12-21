@@ -71,9 +71,11 @@ jobs:
           set -euo pipefail
           node --check candidate/tools/script-filter.js
           node --check candidate/tools/admission-policy.js
+          node --check candidate/tools/admission-scheduler.js
           bash -n candidate/tools/terminal-agent-workspace.sh
 
       - name: Run focused candidate unit tests
+        id: focused
         run: |
           set -euo pipefail
           node candidate/tools/script-filter.test.js
@@ -81,6 +83,7 @@ jobs:
           node candidate/tools/test/terminal-agent-workspace.test.js
 
       - name: Run trusted-base Script Water Treatment against candidate
+        id: water-treatment
         run: |
           set -euo pipefail
           node trusted/tools/script-filter.js \
@@ -128,14 +131,6 @@ jobs:
           path: ${{ runner.temp }}/nino-generated/
           retention-days: 3
 
-      - name: Run strict repository static and non-browser CI gates
-        working-directory: candidate
-        run: |
-          set -euo pipefail
-          node tools/check.js --strict
-          bash tools/ci-gate.sh
-          bash android/core-tests/run.sh
-
       - name: Set up Java 17 for Android unit tests
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -162,9 +157,35 @@ jobs:
           test -d "$SDK/platforms/android-34"
           test -d "$SDK/build-tools/34.0.0"
 
-      - name: Run Android local unit tests
-        working-directory: candidate
-        run: gradle -p android :app:testDebugUnitTest --stacktrace --console=plain
+      - name: Run trusted parallel post-metadata admission gates
+        id: parallel-admission
+        working-directory: trusted
+        env:
+          CANDIDATE_ROOT: ${{ github.workspace }}/candidate
+          TRUSTED_ROOT: ${{ github.workspace }}/trusted
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          MAIN_SHA: ${{ steps.base.outputs.sha }}
+          FOCUSED_TESTS_OUTCOME: ${{ steps.focused.outcome }}
+          WATER_TREATMENT_OUTCOME: ${{ steps.water-treatment.outcome }}
+          EVIDENCE_OUTPUT: ${{ runner.temp }}/nino-admission-evidence.json
+        run: |
+          set -euo pipefail
+          node tools/admission-scheduler.js \
+            --candidate-root="$CANDIDATE_ROOT" \
+            --trusted-root="$TRUSTED_ROOT" \
+            --base-sha="$BASE_SHA" \
+            --main-sha="$MAIN_SHA" \
+            --focused-tests="$FOCUSED_TESTS_OUTCOME" \
+            --water-treatment="$WATER_TREATMENT_OUTCOME" \
+            --output="$EVIDENCE_OUTPUT"
+
+      - name: Upload trusted parallel admission evidence
+        if: steps.parallel-admission.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-parallel-admission-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/nino-admission-evidence.json
+          retention-days: 3
 
       - name: Report candidate evidence
         if: always()
