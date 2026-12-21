@@ -63,17 +63,20 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(gridState.gridColumns === 11 && gridState.gridRows === 20 && gridState.gridPointCount === 220,
     'กริดล่องหนมี 11 คอลัมน์ 20 แถว รวม 220 จุด');
   const gridCoverage = await P.evaluate(() => {
-    let accepted = 0;
-    for (let index = 0; index < 220; index += 1) {
-      const column = index % 11;
-      const row = Math.floor(index / 11);
-      if (window.NINO_MIM.moveCloudByMagnet('c' + column + '-r' + row)) accepted += 1;
+    const accepted = new Set();
+    for (let pass = 0; pass < 3 && accepted.size < 220; pass += 1) {
+      for (let index = 0; index < 220; index += 1) {
+        if (accepted.has(index)) continue;
+        const column = index % 11;
+        const row = Math.floor(index / 11);
+        if (window.NINO_MIM.moveCloudByMagnet('c' + column + '-r' + row)) accepted.add(index);
+      }
     }
     const current = window.NINO_MIM.getCloudState();
-    return { accepted, pointCount: current.gridPointCount, target: current.magneticTarget };
+    return { accepted: accepted.size, pointCount: current.gridPointCount, target: current.magneticTarget };
   });
-  ok(gridCoverage.accepted >= 219 && gridCoverage.pointCount === 220 && !!gridCoverage.target,
-    'YES/NO รับจุดหมายในกริดได้ครบทุกช่อง โดยยกเว้นได้เฉพาะจุดปัจจุบัน/ก่อนหน้า');
+  ok(gridCoverage.accepted === 220 && gridCoverage.pointCount === 220 && !!gridCoverage.target,
+    'YES/NO สามารถเลือกตำแหน่งครบทั้ง 220 จุด โดยไม่เลือกจุดปัจจุบัน/ก่อนหน้าซ้ำทันที');
   const originalViewport = await P.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
   await P.setViewportSize({ width: 320, height: 640 });
   await sleep(80);
