@@ -69,6 +69,7 @@
   "docs/NINO_ADAPTIVE_ADMISSION_GATE.md": "Architecture, risk tiers, evidence requirements, and phased implementation boundaries for direct candidate admission",
   "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md": "แผนที่สถาปัตยกรรม NINO: PR #205 immutable ancestor, main source of truth, direct-to-main fast-forward integration, independent evidence gates และ legacy PR transition records",
   "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM ในฐานะผู้ช่วยความรู้ส่วนตัวและผู้ประสานงาน Terminal Agent พร้อม task envelope, lifecycle, สิทธิ์จำกัด และข้อกำหนด AGPL สำหรับ Jenny",
+  "docs/PR205_PERMANENT_IDENTITY.md": "กฎถาวรและแผนที่ตัวตน NINO: รักษา PR #205, บรรพบุรุษ Git, ความสามารถเดิม, หลักฐาน และขอบเขตความเป็นส่วนตัวของ MiM",
   "docs/REPOSCOUT_AUDIT_2026-12-20.md": "ผลตรวจ Phase A ของ RepoScout: shared ninoGH facade, Terminal Agent allowlist, consumer gaps และแผนต่อ",
   "docs/REPOSCOUT_OPERATOR_GUIDE.md": "คู่มือปฏิบัติการ RepoScout: สิทธิ์เครื่องมือ การอ่านแบบเร็ว ลำดับสร้างไฟล์ ประตูตรวจ และการแก้ CI ที่ล้ม",
   "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md": "แผนสถาปัตยกรรมและ roadmap ของ NINO RepoScout: shared tool registry, capability profiles, security, tests และลำดับ refactor",
