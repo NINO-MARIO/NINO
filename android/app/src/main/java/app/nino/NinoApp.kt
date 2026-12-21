@@ -23,6 +23,9 @@ class NinoApp : Application() {
     lateinit var shell: Shell
         private set
 
+    /** One process-wide native model owner: WebView recreation must never create a second JNI handle. */
+    val llm: NinoLlm by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { NinoLlm(applicationContext) }
+
     private val startedAt = SystemClock.elapsedRealtime()
 
     override fun onCreate() {
