@@ -477,5 +477,11 @@
   "tools/baselines/pr205-skill-manifest.json": "Immutable exact PR205-era skills/manifest.json blob snapshot; separates historical 119-path inventory provenance from the live skill manifest",
   "skills/system/repo-self/nino-entp/Skill.md": "NINO-ENTP prompt: proactive product thinking, evidence-first collaboration, non-draft PR and verified delivery rules",
   "skills/system/repo-self/nino-entp/docs.md": "NINO-ENTP operational playbook: product discovery, prioritization, reuse-first, PR lifecycle, merge readiness, truthful feature status and Repo Café reporting",
-  "skills/system/repo-self/nino-entp/notebook.md": "สมุดจด NINO-ENTP: เหตุผลการออกแบบสกิล การแยกบทบาท ข้อกำหนด และบทเรียน"
+  "skills/system/repo-self/nino-entp/notebook.md": "สมุดจด NINO-ENTP: เหตุผลการออกแบบสกิล การแยกบทบาท ข้อกำหนด และบทเรียน",
+  "skills/code/analysis/structural-understanding/Skill.md": "สกิลวิเคราะห์โครงสร้างระบบและแก้สาเหตุรากจาก entity/state/invariant/lifecycle/consumer evidence",
+  "skills/code/analysis/structural-understanding/docs.md": "คู่มือ Structural Understanding: แบบจำลองระบบ เกณฑ์เลือกชั้นแก้ ตัวอย่างและหลักฐาน",
+  "skills/code/analysis/structural-understanding/notebook.md": "สมุดจด structural-understanding: เหตุผลการออกแบบและบทเรียน",
+  "skills/work/comms/visual-technical-report/Skill.md": "สกิลรายงานเทคนิคพร้อมภาพ/แผนภาพที่ trace กลับไปยังหลักฐานได้",
+  "skills/work/comms/visual-technical-report/docs.md": "มาตรฐานภาพประกอบรายงานเทคนิค แหล่งข้อมูล caption ความน่าเชื่อถือและความเป็นส่วนตัว",
+  "skills/work/comms/visual-technical-report/notebook.md": "สมุดจด visual-technical-report: ข้อกำหนดและบทเรียน"
 }
