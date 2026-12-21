@@ -1273,3 +1273,7 @@ The earlier Checkpoint 2 / Checkpoint 4 statements that an ordinary chat decisio
 - The first CI attempt exposed a test-harness issue: VM-created arrays have a different realm prototype from host arrays. Assertions were normalized through JSON; this was a test-only correction, not a change to ranking behavior.
 - This implementation remains isolated on PR #278 and is not merged. Exact-head House, Android and Flux-Sim validation must pass before merge.
 - No physical Android performance claim, normal-chat integration claim, or final-answer streaming claim is made.
+
+## PR #291 integration note (2026-12-21)
+
+The consolidation candidate adds no new live Brain Router, provider runtime, or physical-device capability claim. Its Task Graph and Skill Intelligence changes are repository/House coordination primitives only. MiM memory remains isolated, and the distinction between source-level integration, packaged APK behavior, and physical ARM64 validation remains unchanged. PR #291 is still a proposal until its exact-head checks and review complete.
