@@ -333,7 +333,7 @@
         "mim/tests/loader-order-test.js": "cc4f7639f68408364c2de2b32d3556eb41095a70",
         "mim/tests/primary-fallback-test.js": "11657b78dc681ce246ae4afb5589c6f920fced37"
       },
-      "evidence_level": "verified-contract-pending-ci",
+      "evidence_level": "verified-contract",
       "runtime_entrypoint": "chat.html -> 68-primary-fallback.js; mim/mim.js chat.out fallback handler -> MultiBrainFallback.resolve -> MultiBrain -> BrainRouter -> ModelRoom -> thai.primary",
       "limits": [
         "Runs only after the existing thinker returns fallback",
@@ -341,7 +341,26 @@
         "No user-taught memory is read, written, exported, or sent",
         "Unknown or unverified results abstain and preserve the original fallback",
         "No tool dispatch or online adapter is permitted"
-      ]
+      ],
+      "evidence": {
+        "status": "success",
+        "validated_head_sha": "60749dabfbcebd758f519e72c59a42f60e41f97b",
+        "house_workflow_run_id": 50727559451,
+        "house_job_id": 156533768636,
+        "android_workflow_run_id": 50727559450,
+        "android_static_job_id": 156533783695,
+        "android_unit_job_id": 156534116164,
+        "terminal_browser_job_id": 156533768217,
+        "tests": [
+          "tools/test/pr205-system-registry.test.js",
+          "mim/tests/loader-order-test.js",
+          "mim/tests/brain-router-test.js",
+          "mim/tests/model-room-test.js",
+          "mim/tests/multi-brain-pipeline-test.js",
+          "mim/tests/tool-brain-test.js",
+          "mim/tests/primary-fallback-test.js"
+        ]
+      }
     }
   ],
   "main_delta": [
