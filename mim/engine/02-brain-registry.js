@@ -46,7 +46,8 @@
       id, version, kind, privacy,
       capabilities: Object.freeze(capabilities),
       availability: raw.availability,
-      run: raw.run
+      run: raw.run,
+      runSync: typeof raw.runSync === 'function' ? raw.runSync : null
     });
     brains.set(id, descriptor);
     return publicDescriptor(descriptor);
@@ -239,12 +240,60 @@
     });
   }
 
+
+  // Synchronous, bounded adapter path for legacy generator consumers.
+  // Only descriptors that explicitly provide runSync may execute here; Promises
+  // are rejected so a synchronous Thinker generator never receives async work.
+  function invokeSync(id, rawRequest) {
+    const d = brains.get(String(id || '')) || null;
+    const req = normalizeRequest(rawRequest);
+    const started = Date.now();
+    if (!req) return failure('', id, 'error', 'INVALID_REQUEST', 0);
+    if (!d) return failure(req.requestId, id, 'unavailable', 'BRAIN_NOT_FOUND', 0);
+    if (!d.capabilities.includes(req.task)) return failure(req.requestId, d.id, 'unavailable', 'CAPABILITY_UNSUPPORTED', 0);
+    if (!policyAllows(d, req.policy)) return failure(req.requestId, d.id, 'unavailable', 'CONSENT_REQUIRED', 0);
+    if (typeof d.runSync !== 'function') return failure(req.requestId, d.id, 'unavailable', 'SYNC_EXECUTION_UNSUPPORTED', 0);
+
+    let available;
+    try { available = d.availability(req); }
+    catch (_) { return failure(req.requestId, d.id, 'error', 'AVAILABILITY_CHECK_FAILED', Date.now() - started); }
+    if (available && typeof available.then === 'function') {
+      if (typeof available.catch === 'function') available.catch(() => {});
+      return failure(req.requestId, d.id, 'error', 'SYNC_AVAILABILITY_ASYNC', Date.now() - started);
+    }
+    const availableNow = typeof available === 'object' && available !== null ? available.available === true : available === true;
+    if (!availableNow) return failure(req.requestId, d.id, 'unavailable', 'BRAIN_NOT_READY', Date.now() - started);
+
+    let value;
+    try { value = d.runSync(req); }
+    catch (_) { return failure(req.requestId, d.id, 'error', 'BRAIN_EXECUTION_FAILED', Date.now() - started); }
+    if (value && typeof value.then === 'function') {
+      if (typeof value.catch === 'function') value.catch(() => {});
+      return failure(req.requestId, d.id, 'error', 'SYNC_EXECUTION_ASYNC', Date.now() - started);
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value) || !STATUSES.has(value.status)) {
+      return failure(req.requestId, d.id, 'error', 'INVALID_RESULT', Date.now() - started);
+    }
+    const confidence = value.confidence === null || value.confidence === undefined ? NaN : Number(value.confidence);
+    return {
+      requestId: req.requestId,
+      brainId: d.id,
+      status: value.status,
+      value: value.value === undefined ? null : value.value,
+      confidence: Number.isFinite(confidence) && confidence >= 0 && confidence <= 1 ? confidence : null,
+      evidence: Array.isArray(value.evidence) ? value.evidence.slice(0, 32) : [],
+      metrics: Object.assign({}, value.metrics && typeof value.metrics === 'object' ? value.metrics : {}, { durationMs: Date.now() - started }),
+      errorCode: value.errorCode ? String(value.errorCode).slice(0, 80) : null
+    };
+  }
+
   NINO.BrainRegistry = Object.freeze({
     register,
     get,
     list,
     resolve,
     invoke,
+    invokeSync,
     createCancelToken,
     get size() { return brains.size; }
   });
