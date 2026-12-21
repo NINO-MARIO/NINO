@@ -6,3 +6,8 @@
 
 - อาการ: ระบบแนะนำสกิลแล้วตรวจย้อนหลังไม่ได้ว่าทำไมถูกเลือก → สาเหตุ: ไม่แสดง pointer หรือ explicit gate ที่ match → วิธี: candidate ต้องอ้าง path, pointer บรรทัดที่ 2 หรือ route ใน `skills/_gates.md`, exact ref และเหตุผล; ห้ามเดาความสัมพันธ์จากชื่อหมวดอย่างเดียว.
 - System Map v1 แสดง explicit skill/gate relations แล้ว แต่ยังไม่มี task-aware selector; ห้ามสับสนสองความสามารถนี้.
+
+## 2026-12-20 — Skill selection must expose its evidence
+
+- อาการ: ระบบแนะนำสกิลแล้วตรวจย้อนหลังไม่ได้ว่าทำไมถูกเลือก → สาเหตุ: ไม่แสดง pointer หรือ explicit gate ที่ match → วิธี: candidate ต้องอ้าง path, pointer บรรทัดที่ 2 หรือ route ใน `skills/_gates.md`, exact ref และเหตุผล; ห้ามเดาความสัมพันธ์จากชื่อหมวดอย่างเดียว.
+- System Map v1 แสดง explicit skill/gate relations แล้ว แต่ยังไม่มี task-aware selector; ห้ามสับสนสองความสามารถนี้.
