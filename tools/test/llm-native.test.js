@@ -53,6 +53,47 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
   const chat = await P.evaluate(() => (window.__llmCalls || []).filter(c => c.op === 'llm.chat' && c.maxTokens === 100));
   ok(chat.length === 1 && chat[0].messages === 2, 'chat sends system + user with maxTokens: ' + JSON.stringify(chat));
 
+  // Opt-in provisional stream: request-scoped events, private think block filtered, validated final replaces preview.
+  const streamed = await P.evaluate(async () => {
+    window.__llmReply = '<think>PRIVATE_INTERNAL_TEXT</think>```js\\nconst answer = 1;\\n```';
+    const events = [];
+    const result = await NINOLocalLLM.generate({
+      systemInstruction: 'ระบบ',
+      contents: [{ role: 'user', parts: [{ text: 'ทดสอบสตรีม' }] }],
+      onStreamEvent: event => events.push(event)
+    });
+    return { result, events };
+  });
+  const eventTypes = streamed.events.map(e => e.type);
+  ok(eventTypes[0] === 'answer.start' && eventTypes[eventTypes.length - 1] === 'answer.complete',
+    'opt-in native stream has one start and one terminal completion: ' + eventTypes.join(','));
+  ok(streamed.events.every((e, i) => e.seq === i + 1 && e.requestId === streamed.events[0].requestId),
+    'stream events have stable request ID and contiguous sequence numbers');
+  const preview = streamed.events.filter(e => e.type === 'answer.chunk').map(e => e.payload.text).join('');
+  ok(preview.length > 0 && !/PRIVATE_INTERNAL_TEXT|<think>|<\\/think>/.test(preview),
+    'provisional chunks never expose private think blocks');
+  const replacement = streamed.events.find(e => e.type === 'answer.replace');
+  ok(replacement && replacement.payload.text === streamed.result && replacement.payload.reason === 'validated-final',
+    'validated canonical answer explicitly replaces provisional preview');
+  ok(eventTypes.filter(t => t === 'answer.complete').length === 1,
+    'validated stream closes exactly once');
+
+  // Failed code validation must close as error and never commit a final answer.
+  const rejected = await P.evaluate(async () => {
+    window.__llmReply = '```js\\nconst broken = ;\\n```';
+    const events = [];
+    const result = await NINOLocalLLM.generate({
+      systemInstruction: 'ระบบ',
+      contents: [{ role: 'user', parts: [{ text: 'ทดสอบผลไม่ผ่าน' }] }],
+      onStreamEvent: event => events.push(event)
+    }).then(() => 'unexpected-success', e => e.message);
+    return { result, events };
+  });
+  ok(rejected.events.some(e => e.type === 'answer.chunk'), 'invalid output may appear only as provisional preview');
+  ok(rejected.events.some(e => e.type === 'answer.error') && !rejected.events.some(e => e.type === 'answer.complete'),
+    'failed validation discards preview with one error and never commits');
+  ok(/ไม่ผ่านการตรวจ/.test(rejected.result), 'validation failure still rejects the legacy Promise');
+
   // ลบ: ปิดโมเดลในแอปด้วย llm.unload
   await P.evaluate(() => NINOLocalLLM.forget());
   ok(await P.evaluate(() => (window.__llmCalls || []).some(c => c.op === 'llm.unload')), 'forget unloads the native model');
