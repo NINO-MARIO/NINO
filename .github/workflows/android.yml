@@ -6,6 +6,7 @@ name: NINO Android APK
 # The logic lives in tools/ci/*.sh; those scripts also trigger validation when changed.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches: [main, master]
   workflow_dispatch:
     inputs:
