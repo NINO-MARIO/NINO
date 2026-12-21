@@ -1,76 +1,105 @@
-# HANDOFF — ส่งต่อให้ AI/Agent รอบถัดไป (อ่านก่อนเริ่มงานหรือเปิด NINO.zip)
+# HANDOFF — ส่งต่อให้ AI/Agent รอบถัดไป
 
-## สถานะ
-- NINO v1.0.0 · Gen 2 (รุ่นกำเนิดใหม่ รื้อสร้างจาก nino-app Gen 1 v2.12.1 โดยเก็บข้อดีทั้งหมด)
-- แอปหลักคือแอป Android (WebView + Kotlin/Java) · ไม่มีเซิร์ฟเวอร์ของเราเอง · โฮสต์แบบสแตติกบน GitHub (Pages/Releases/raw) เท่านั้น
-- งานหลักของ AI ในแอป = แก้แอป NINO ที่รันอยู่ด้วยตัวเอง (gh_* + home/) · Files/Preview ถูกย้ายไป Workshop
+> สำหรับ ChatGPT/Agent รอบใหม่: เริ่มจาก `docs/NINO_OPERATOR_START_HERE.md` ก่อน แล้วใช้ไฟล์นี้เป็นกติกาปฏิบัติการและคลังบันทึกประวัติ ไม่ต้องอ่าน log เก่าทั้งหมดทุกครั้ง
+
+## สถานะและลำดับความสำคัญ
+
+- สถานะ remote ปัจจุบันต้องอ่านจาก GitHub สด: `main` SHA, PR, base/head SHA, check-runs และ merge state
+- `NOW.md` และ `house/CODEMAP.md` เป็นแผนที่สร้างอัตโนมัติ ใช้ค้นทางแล้วตรวจข้ออ้างสำคัญกับ source จริง
+- เอกสาร collaboration plan และ operator start guide กำหนดวิธีทำงานปัจจุบัน ส่วนหัวข้อวันที่เก่าด้านล่างเป็นประวัติ ไม่ใช่คิวงานหรือสถานะสด
+- เมื่อเอกสาร/แชตเก่าขัดกับ source, live GitHub state หรือผล exact-head CI ให้ตรวจหลักฐานใหม่และแก้เอกสารที่เกี่ยวข้อง ห้ามเดาสถานะ
+- PR #205 เป็นบรรพบุรุษถาวร: merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ย้อนหลังหรือ rewrite ancestry
 
 ## GitHub Session Resume — กติกาสำหรับไม่ให้บริบทขาดตอน
 
-1. **รับบริบทแล้วตรวจสถานะสด:** อ่าน `house/CHATGPT_CONTINUITY_LOG.md` แบบ append-only เพื่อรู้เหตุผล/ความพลาด/จุดเริ่มเดิม จากนั้นอ่าน `NOW.md` และตรวจ GitHub `main` SHA, PR ล่าสุด, base/head SHA, merge-base, PR state และ Workflow Check Runs ใหม่ทุกเซสชัน Log/เอกสาร/แชตเก่าไม่ใช่สถานะ remote สด
-2. **ใช้ PR เป็นช่องทางส่งงานหลัก:** เปิด PR แบบไม่ Draft เมื่อพร้อมตรวจ ใช้ `pull_request` และให้ `synchronize` ตรวจทุก Head ใหม่ ผลทุก check ต้องตรงกับ exact Head SHA
-3. **Merge โดยไม่ Rewrite:** ใช้ merge commit เป็นค่าเริ่มต้นเมื่อกติกา repo อนุญาต ห้าม force-push, rebase หรือเปลี่ยนประวัติร่วม; หลัง Merge ตรวจ merge SHA และยืนยันว่า main มี commit นั้น
-4. **PR #205 เป็นบรรพบุรุษถาวร:** merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba` ห้ามแก้ไฟล์/commits ลบ PR rewrite history หรือเปลี่ยน ancestry งานใหม่เดินหน้าจาก descendants บน main
-5. **Independent Review ไม่ใช่ด่านบังคับโดยปริยาย:** รอเฉพาะเมื่อ ruleset/branch protection หรือเจ้าของกำหนดจริง ใช้ exact-head CI, Static Gate, regression และ trusted admission เป็นหลักฐานหลัก
-6. **CODEMAP เป็น generated file:** ห้ามแก้ `house/CODEMAP.md` ด้วยมือ ใช้ generator ทางการและ `tools/check.js --strict` ตรวจความตรงกัน
-7. **MiM privacy:** MiM คือระบบความรู้ส่วนตัวที่ผู้ใช้สอน ไม่ใช่ LLM; ห้ามนำ private memory, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope หรือส่งออกนอกเครื่องหากไม่มี consent ชัดเจนและจำกัดขอบเขต
-8. **แยกการออกแบบกับการทำงานจริง:** เอกสาร, schema, protocol และ UI readiness ไม่ใช่หลักฐาน runtime; Issue #204 ต้องพิสูจน์ `posted → fetched → injected → acknowledged → completed` ทีละสถานะ
-9. **บรรพบุรุษไม่ใช่เป้าหมาย rollback:** PR #205 และ merge SHA เป็น immutable provenance; `tools/baselines/pr205-tree.json` ไม่ใช่ desired tree ของ `main`. ห้ามคืน implementation บน descendants เป็น blob เก่าเพียงเพื่อให้ registry ผ่าน; แยก ancestor SHA กับ current successor SHA และตรวจข้อกำหนด pin ของแต่ละระบบก่อนแก้
+1. อ่าน `docs/NINO_OPERATOR_START_HERE.md` ก่อน แล้วอ่านเฉพาะส่วนที่เกี่ยวข้องของ `house/CHATGPT_CONTINUITY_LOG.md` (append-only), `NOW.md`, capability map และเอกสาร subsystem ที่กำลังทำ
+2. ตรวจ GitHub สดทุกเซสชัน: current `main` SHA, open PRs, base/head SHA, PR state, mergeability, check-runs และ workflow runs; log/เอกสาร/แชตเก่าไม่ใช่ remote truth
+3. ใช้ PR เป็นช่องทางส่งงานหลัก; เปิด PR แบบไม่ Draft เมื่อพร้อมให้ CI ตรวจ และให้ `synchronize` ตรวจทุก Head ใหม่
+4. ทุกผลตรวจต้องผูกกับ exact Head SHA และ base ที่ถูกต้อง; แยก success, failure, skipped, cancelled, queued และ not-run ชัดเจน — skipped ไม่ใช่ passed
+5. Merge เฉพาะเมื่อ required checks, repository rules และ owner authorization ผ่านจริง; ใช้ merge method ที่ repo/owner อนุญาต ห้าม force-push หรือ rewrite protected history
+6. หลัง Merge ตรวจ merge SHA และยืนยันว่า `main` มี commit นั้น; ตรวจ post-merge workflow ที่เกี่ยวข้อง
+7. Independent Review ไม่ใช่ด่านบังคับโดยปริยาย; รอเฉพาะเมื่อ ruleset/branch protection หรือ owner กำหนดจริง
+8. แยกการออกแบบกับ runtime: schema, protocol, registry, UI และ unit tests ไม่ได้พิสูจน์ end-to-end behavior โดยลำพัง
+9. MiM คือระบบความรู้ส่วนตัวที่ผู้ใช้สอน ไม่ใช่ LLM; ห้ามนำ private memory, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope โดยไม่มี consent ที่ชัดเจน
+10. CODEMAP, NOW และ manifests เป็น generated outputs; แก้ authoritative inputs แล้วใช้ generator ทางการ ห้ามแก้ generated outputs ด้วยมือ
 
-อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md` (รวม Git commit object/parent/tree และการอัปเดต ref แบบ expected-SHA), `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md`, ส่วนตรวจสกิล/คู่มือใน `docs/PR205_PERMANENT_IDENTITY.md` หัวข้อ 12 และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
+อ่านกติกาฉบับเต็มที่ `docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md`, `docs/PR205_PERMANENT_IDENTITY.md`, `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` และ `house/CAPABILITIES.md`; ก่อนแก้สกิลให้อ่าน `skills/_gates.md`, Skill.md และ notebook ของเล่มนั้น
 
 ## Router: ทำอะไร → ไปที่ไหน
+
 | ทำอะไร | ไปที่ |
 |---|---|
-| ตรวจทั้งหมดก่อนแตะโค้ด | `tools/verify-all.sh` |
-| ดูว่าไฟล์ไหนทำหน้าที่อะไร และลำดับโหลด | `house/CODEMAP.md` |
-| สถานะจริงของรีโป (สร้างจากโค้ด ห้ามแก้มือ) | `NOW.md` |
-| หลักการและกติกาที่เลือกไว้ | `DECISIONS.md` |
+| เริ่มเซสชันใหม่ / ฟื้นบริบท | `docs/NINO_OPERATOR_START_HERE.md` |
+| สถานะ repo ที่สร้างจากโค้ด | `NOW.md` |
+| ไฟล์ไหนทำหน้าที่อะไรและลำดับโหลด | `house/CODEMAP.md` |
+| ตรวจชุดใหญ่ของแอปก่อนส่งงาน runtime | `tools/verify-all.sh` |
+| ด่านตรวจสถิต | `tools/check.js` |
+| หลักการและเหตุผลการตัดสินใจ | `DECISIONS.md` |
 | ประวัติการเปลี่ยนแปลง | `CHANGES.md` |
-| สกิลและความรู้ (หอสมุด) | `skills/` |
-| ความพลาดที่เคยเกิดและประตูที่กันไว้ | `tools/lessons/ledger.json` |
-| ความต่อเนื่องของ ChatGPT ข้ามเซสชัน (บันทึกต่อท้าย ห้ามเขียนทับ) | `house/CHATGPT_CONTINUITY_LOG.md` |
-| งานที่คุณฝากไว้ | `house/inbox.md` |
-| ต้นฉบับความสามารถที่ล็อกไว้ (อ่านอย่างเดียวตามนโยบาย) | `house/CAPABILITIES-LOCKED.md` |
-| สำเนาความสามารถสำหรับใช้งาน/พัฒนาต่อ | `house/CAPABILITIES.md` |
-| วิธีเริ่มเซสชันใหม่และตรวจความสามารถ CI / งานขนาน / Terminal Agent | อ่านทั้งสองไฟล์; หัวข้อ 7 อยู่ในฉบับใช้งาน |
-| ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack (อัปโหลด เปิดเซสชัน ตรวจภาพ รายงาน) | `house/DEVICE-CHECK.md` |
-| ด่านตรวจสถิตทั้งหมด | `tools/check.js` |
+| ความต่อเนื่องข้ามเซสชัน | `house/CHATGPT_CONTINUITY_LOG.md` |
+| งานที่เจ้าของฝากไว้ | `house/inbox.md` |
+| ความสามารถและขอบเขต | `house/CAPABILITIES-LOCKED.md`, `house/CAPABILITIES.md` |
+| บันทึกความพลาดและประตูป้องกัน | `tools/lessons/ledger.json` |
+| สกิลและความรู้ | `skills/` |
 | บทบาทของทุกไฟล์ | `tools/file-roles.json` |
+| ตรวจบิลด์บนอุปกรณ์จริง | `house/DEVICE-CHECK.md` |
 
-## ตรวจก่อนปิดงาน (5 ข้อ ทำทุกครั้งก่อนบอกว่าเสร็จ)
-1. เปิด diff ดูด้วยตาว่าไม่มีไฟล์นอกขอบเขตและไม่มีบรรทัดเดิมหายไป
-2. รันด่านที่เกี่ยวข้องและจดผลจริง (ตัวเลข EXIT) ห้ามเขียนว่าผ่านถ้ายังไม่ได้รัน
-3. ถ้าแก้โค้ด: สร้าง NOW.md, CODEMAP.md, manifests และ state.json ใหม่ตามลำดับ แล้ว commit ไปพร้อมกัน
-4. ถ้าเป็นความพลาดซ้ำ: เพิ่มใน tools/lessons/ledger.json พร้อมประตูที่เป็นไฟล์จริง
-5. ไม่มีเส้นทางเครื่องส่วนตัวหรือความลับในไฟล์ที่ติดตาม และรายงานเฉพาะผลที่รันแล้ว
+## เริ่มงานตามประเภทงาน
 
-## เริ่มงานทุกครั้ง (3 คำสั่ง)
-1. `bash tools/verify-all.sh` ต้องเขียวทั้งหมดก่อนแตะอะไร (static gate + web test + browser test + ตรวจเอกสาร/แมนิเฟสต์/แพ็ก)
-2. อ่าน NOW.md, house/CAPABILITIES-LOCKED.md และ house/CAPABILITIES.md (อ่านทั้งสองฉบับ; ใช้หัวข้อ 7 ในฉบับใช้งาน) รวมถึง `house/CHATGPT_CONTINUITY_LOG.md` · ถามว่าทำไม -> DECISIONS.md · ประวัติ -> CHANGES.md
-3. จบงาน: `node tools/make-now.js && python3 tools/make-manifests.py && python3 tools/make-packs.py && node house/build.js --write` แล้วรัน verify-all อีกรอบ (ขั้น `house/build.js --write` อัปเดตภาพบ้านของ Claude ใน house/state.json)
+### อ่านสถานะ / สำรวจ / งานเอกสาร / PR-only
+
+- ตรวจ remote state และอ่านเฉพาะเอกสาร/source ที่เกี่ยวข้อง
+- ไม่ต้องรัน `tools/verify-all.sh` ทั้งชุดก่อนเริ่มงานอ่านอย่างเดียวหรือแก้เอกสารเท่านั้น
+- รันการตรวจที่เหมาะกับ diff เช่น link/path checks, static checks หรือ CI ที่ผูกกับ PR; อย่าอ้างว่ารันทดสอบ runtime ถ้าไม่ได้รัน
+
+### แก้โค้ดแอปหรือ runtime
+
+- เก็บ baseline จาก focused tests และตรวจความสามารถ/consumer ที่ได้รับผลก่อนแก้; ถ้า full suite มี failure เดิม ให้บันทึกเป็น baseline ไม่ซ่อนและไม่อ้างว่าผ่าน
+- ก่อนส่ง PR/ปิดงาน รัน focused regression tests และ `tools/verify-all.sh` เมื่อมี local checkout/runtime ให้ใช้; ถ้าไม่มี ให้ใช้ exact-head GitHub CI และรายงานข้อจำกัดตรงๆ
+- ทุกการอัปเดตแอปต้องตรวจสองจุดถาวรด้านล่าง: ZIP-unpack admission ก่อน commit และ OTA reboot/LEVEL UP flow; ใช้ test/CI ที่เกี่ยวข้องและแยก browser evidence ออกจาก physical-device evidence
+- ถ้าแก้ generator inputs, file roles, lanes หรือ manifests ให้รัน generator ที่เกี่ยวข้องตามลำดับ; ไม่ต้องสร้างทุก artifact สำหรับงานที่ไม่เกี่ยวข้อง
+
+### ส่งมอบ ZIP / APK
+
+- สร้าง `NINO.zip` เต็มโปรเจกต์เมื่อ task ต้องส่งมอบ ZIP/APK หรือผู้ใช้ร้องขอชัดเจน; งาน GitHub-only/PR-only ใช้ PR เป็น artifact หลัก ไม่ต้องสร้าง ZIP ซ้ำโดยไม่มีเหตุผล
+- ZIP ต้องมาจาก source SHA ที่ระบุได้และรวมไฟล์ที่ต้องใช้จริง; ถ้าไม่มี local checkout หรือเครื่องมือแพ็ก/แนบไฟล์ ให้บอกข้อจำกัด ห้ามอ้างว่าสร้างหรือส่งแล้ว
+- ไฟล์ workflow ใน ZIP ไม่ได้ถูก unpack ทับ `.github/workflows` อัตโนมัติ; เมื่อ workflow เปลี่ยน ให้ตรวจ canonical workflow และ mirror ใน `android/ci/` ให้ตรงกัน และรายงานหากต้องอัปโหลดด้วยมือ
+
+## กฎถาวรสำหรับการอัปเดตแอป
+
+ทุกครั้งที่เปลี่ยนแอป ให้ตรวจทั้งสองจุดนี้:
+
+1. **ZIP-unpack workflow** — `.github/workflows/unpack-zip.yml` และ mirror `android/ci/unpack-zip.yml`: ZIP ต้องผ่าน `tools/ci-gate.sh` และการตรวจที่เกี่ยวข้องก่อน commit; หากเปลี่ยน workflow ให้รักษา mirror ให้ตรงกันและตรวจว่าการคืน ZIP เมื่อ gate ล้มเหลวยังทำงาน
+2. **OTA reboot / LEVEL UP** — `js/ota.js` → `js/level-up.js`: ตรวจ marker `nino.ota.rebooted`, จอรีบูต, การนับ level เฉพาะ upgrade, rollback/version switch ไม่เพิ่ม level, marker เก่าไม่แสดง; browser test เดิมคือ `tools/test/level-up.test.js`. Browser test ไม่ใช่หลักฐาน physical-device
+
+ข้อจำกัดเดิม: ZIP-unpack workflow เป็น `workflow_dispatch`; การตรวจ PR ปกติยังต้องผ่าน workflow/required checks ปัจจุบันแยกต่างหาก ห้ามถือว่า ZIP gate ใช้แทน exact-head PR admission
+
+## ตรวจก่อนปิดงาน
+
+1. ตรวจ diff ทั้งหมดว่ามีเฉพาะไฟล์ในขอบเขต และไม่มีบรรทัดเดิมหายโดยไม่ตั้งใจ
+2. บันทึกคำสั่ง/ผลตรวจจริง พร้อม exact SHA; แยก skipped/not-run ออกจาก passed
+3. เมื่อมี generated inputs เปลี่ยน ให้สร้าง NOW/CODEMAP/manifests/state ด้วย generator ที่ถูกต้อง
+4. ถ้าเป็นความพลาดซ้ำ ให้เพิ่มใน `tools/lessons/ledger.json` พร้อมประตูที่เป็นไฟล์จริง
+5. ตรวจว่าไม่มี private path, credential, token หรือ MiM private data ใน tracked files
+6. รายงานสิ่งที่เปลี่ยน สิ่งที่ทดสอบจริง สิ่งที่ยังไม่ทดสอบ และ next safe action
 
 ## กฎที่ห้ามหลุด
-- **กฎถาวร (ผู้ใช้สั่งไว้ 2026-11-18): ทุกครั้งที่อัปเดตอะไรในแอป ให้เช็คสองจุดนี้ด้วยเสมอ**
-  1. เวิร์กโฟลว์ "NINO unpack zip" (android/ci/unpack-zip.yml): ซิปที่ผู้ใช้วางที่รากโปรเจกต์ต้องถูกแตกและรันชุดทดสอบมิ้มก่อน แล้วสั่ง build APK / NDS core / NDS room ต่อ · ถ้าแก้ไฟล์นี้หรือเพิ่มชุดทดสอบ ต้องอัปเดตขั้นตอนในไฟล์นี้ด้วย
-  2. การรีบูตติดตั้งเวอร์ชันใหม่อัตโนมัติ (js/ota.js reboot -> js/level-up.js): ทดสอบว่าจอรีบูตขึ้น, marker nino.ota.rebooted ถูกอ่านหลังโหลดใหม่, ป็อปอัพ LEVEL UP ขึ้นเฉพาะการอัปเกรดจริง (ไม่ขึ้นตอนถอยกลับหรือสลับเวอร์ชัน)
-  - ข้อจำกัด: ไฟล์ใต้ .github/workflows อัปโหลดด้วยมือเท่านั้น (ข้อจำกัดของ GitHub) ดังนั้นถ้าแก้ไฟล์นี้ ต้องบอกผู้ใช้ให้อัปโหลดเอง
-- **จบทุกรอบต้องส่ง NINO.zip ที่เป็นเวอร์ชันล่าสุดกลับมาเสมอ** (zip ทั้งโปรเจกต์ที่แก้แล้ว ไม่ใช่แค่ไฟล์ที่แก้) เขียนไปที่ /mnt/user-data/outputs/NINO.zip แล้วเรียก present_files ทุกครั้ง ห้ามจบรอบโดยไม่มีซิปล่าสุด
-- เมื่อผู้ใช้สั่งให้วางแผนก่อน (เช่น "ส่งแผนมาแล้วรอคำสั่ง"): ส่งแผนแล้วหยุด ห้ามเขียนโค้ดหรือแก้ไฟล์แอปจนผู้ใช้สั่งว่า "เริ่มทำ"
-- ก่อนเริ่มงานค้าง ดูหัวข้อ "งานค้าง" ด้านล่างเสมอ
-- ห้ามอิโมจิ ทั้งโค้ด UI เอกสาร คำตอบโมเดล (js/no-emoji.js กรองให้อีกชั้น)
-- สื่อที่ทุกคนต้องใช้ทันที (ห้องเรียน) อยู่ assets/<id>/ ส่วนสื่อหนักเสริมไปไว้ packs/<id>/ แล้วรัน tools/make-packs.py (เวอร์ชันแพ็กมาจากแฮชเนื้อไฟล์ = แพตช์เฉพาะไฟล์ที่เปลี่ยน) ห้ามใส่ใน assets หรือบันเดิลหลัก
-- เครือข่ายทุกจุดผ่าน ninoGuard.fetch (timeout, retry, ตัดวงจร, รู้ออฟไลน์) · API ต้องไม่ตายเงียบ: ล้มแล้วต้องมีข้อความและทางไปต่อ
-- ไฟล์ล็อก ([ล็อก] ใน NOW.md) แก้ได้เมื่อผู้ใช้สั่งชัดเท่านั้น (รอบสร้าง Gen 2 ผู้ใช้สั่งชัดแล้วที่: prompt-cache.js regex หัวข้อโหมดงาน, tools/test/* ค่าที่คาดหวังเวอร์ชัน/สี, github-agent.js ชื่อรีโปเริ่มต้น)
-- ชื่อ: แอป NINO · รีโป NINO · ซิป NINO.zip (ไม่ใช่ NINO-MINI / nino-app)
-- ห้ามข้ามการวาดข้อความใหม่ใน _renderNode (js/ui-render.js) ด้วยการเทียบ HTML ที่สร้างไว้ก่อนหน้า โรลเพลย์เขียน DOM ของฟองข้อความตรงๆ ระหว่างสตรีม (js/roleplay.js: rp.innerHTML และเปลี่ยนคลาส .whitespace-pre-wrap เป็น .roleplay-msg) แล้วพึ่งการวาดใหม่คืนค่าจากข้อมูลจริง เคยทำแล้วทำให้ฟองค้างข้อความที่สตรีมไม่เสร็จและ cursor ค้าง เทสต์กันถอยหลัง: tools/test/roleplay-dom.test.js
-- ก่อนแก้อะไรที่กระทบการวาดข้อความ (ui-render.js, roleplay.js, hud-card.js, chat-card.js) ต้องรันเทสต์ทั้งโหมดโค้ดและโหมดโรลเพลย์ ห้ามทดสอบแค่โหมดเดียวแล้วสรุปว่าเสร็จ
-- การ์ดแชท (js/chat-card.js) ต้องไม่ขึ้นในโหมดโรลเพลย์ และต้องขึ้นเฉพาะข้อความ NINO ที่ action=explain และไม่ได้สตรีมอยู่
-- ก่อนส่งงานให้ผู้ใช้ ต้องบอกตรงๆ ว่าทดสอบอะไรแล้ว และอะไรยังไม่ได้ทดสอบ (เช่น ยังไม่ได้ทดสอบบนมือถือจริง) ห้ามสรุปว่า "ปลอดภัยแล้ว" ถ้าไม่มีหลักฐาน
-- ห้ามให้โค้ดเดาอารมณ์หรือเลือกภาพจากคำในข้อความ (เคยทำแล้วถูกผู้ใช้ปฏิเสธ) ให้ AI เป็นคนเลือกผ่านแท็ก [[CG:หมวด]] หรือ [[CG:NONE]] ท้ายคำตอบ (js/cg-pick.js)
-- ฟีเจอร์ที่ให้ AI เห็นข้อมูลเพิ่ม ต้องมีสวิตช์เปิด/ปิด และตอนปิดต้องไม่ส่งอะไรเพิ่มเข้าพรอมป์เลย (สวิตช์ CG ค่าเริ่มต้นคือปิด: localStorage nino.cg.on)
-- ตอนแทรกโค้ดเข้าในนิพจน์ที่มี ; อยู่แล้ว ห้ามวางต่อท้ายหลัง ; (เคยทำให้ส่วนที่ต่อไปถูกทิ้งเงียบๆ) ตรวจด้วยเทสต์ที่ดูผลจริง ไม่ใช่แค่ว่าโค้ดคอมไพล์ผ่าน
-- ตัวอย่างการทำงานของสารบัญแบบ skill ใน Skill.md: โมเดลเห็นสารบัญสั้นๆ แล้วตัดสินใจเปิดเล่มเอง (ผ่านเครื่องมือ) โหมดคุยไม่มีเครื่องมือ จึงใช้แท็กท้ายคำตอบแทน
+
+- ห้ามอิโมจิในโค้ด UI เอกสาร และคำตอบโมเดล (ยึดกติกา NINO เดิม)
+- สื่อที่ทุกคนต้องใช้ทันทีอยู่ `assets/<id>/`; สื่อหนักเสริมอยู่ `packs/<id>/` และใช้ `tools/make-packs.py`
+- เครือข่ายทุกจุดผ่าน `ninoGuard.fetch` ตามสัญญาปัจจุบัน; API ล้มต้องมีข้อความและทางไปต่อ
+- ไฟล์ที่ติดป้าย `[ล็อก]` ใน NOW.md แก้ได้เฉพาะตาม owner confirmation gate
+- ชื่อแอป NINO · รีโป NINO · ZIP NINO.zip (ไม่ใช้ชื่อเก่าที่กำกวม)
+- ก่อนแก้การวาดข้อความ (`js/ui-render.js`, `js/roleplay.js`, `js/hud-card.js`, `js/chat-card.js`) ให้รัน regression ทั้งโหมดโค้ดและโรลเพลย์
+- การ์ดแชทต้องไม่ขึ้นในโหมดโรลเพลย์ และต้องขึ้นเฉพาะข้อความที่เข้าเงื่อนไขจาก data จริง
+- ฟีเจอร์ที่ส่งข้อมูลเพิ่มเข้าพรอมป์ต้องมีสวิตช์เปิด/ปิด; ตอนปิดต้องไม่ส่งข้อมูลเพิ่ม
+- ห้ามแทรกโค้ดหลัง semicolon ใน expression โดยไม่ตรวจผลจริง
+- ก่อนเริ่มงานค้าง ให้ตรวจ `house/inbox.md`, open PRs และ live GitHub state; หัวข้อประวัติด้านล่างไม่ใช่คิวงานปัจจุบัน
+
+## Historical session log (archive)
+
+หัวข้อวันที่ทั้งหมดตั้งแต่ด้านล่างเป็นบันทึกประวัติของแต่ละรอบ รวมถึงรายการที่เคยระบุว่า “งานค้าง” และผล CI ณ เวลานั้น ไม่ใช่สถานะปัจจุบันหรือคำสั่งให้ทำต่อโดยอัตโนมัติ ต้องตรวจ GitHub/issue/PR และ source ปัจจุบันก่อนนำกลับมาเป็นงาน
+
 
 ## รอบ 2026-12-12: LLM ในแอปและมิ้ม (PR #51–#69, รวมเข้า main แล้ว)
 - รวมแล้ว: แคตตาล็อกโมเดลในเครื่อง (#51), เวิร์กโฟลว์ปล่อยโมเดลเป็น Release (#52), หลายโมเดลใน NinoLlm และหมวดโมเดลในเครื่องในชีตโมเดลข้าง RRF (#53, #54), กันเครื่องค้างเช็ก RAM ทั้งเว็บและ Kotlin (#55, #58), เอเจนต์ออฟไลน์และออนไลน์ (#56, #57, #59), สมองและด่านตรวจคำตอบ (#60, #61), หมวดสมองในชีตโมเดล (#62), สถิติความเร็ว (#63, #64), แก้ lint (#65), ค่าเริ่มต้น Qwen3-0.6B และ 100dvh (#66), wllama ในรีโปและออฟไลน์อัตโนมัติ (#67), ส่งออกความจำผ่าน saveFile (#68), น้ำหนักมิ้มโหลดตอนเปิดมิ้ม (#69)
