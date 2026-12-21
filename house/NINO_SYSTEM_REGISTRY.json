@@ -309,6 +309,34 @@
         "No execute or dispatch method",
         "Execution remains with existing orchestrator and host permission gates"
       ]
+    },
+    {
+      "id": "MIM-PRIMARY-FALLBACK",
+      "name": "Fallback from the legacy MiM thinker to the deterministic Thai Primary table through the Multi-Brain pipeline",
+      "source_paths": [
+        "mim/engine/68-primary-fallback.js",
+        "mim/mim.js",
+        "mim/engine/50-chat.js"
+      ],
+      "test_paths": [
+        "mim/tests/primary-fallback-test.js",
+        "mim/tests/loader-order-test.js"
+      ],
+      "source_blob_shas": {
+        "mim/engine/68-primary-fallback.js": "e3bfa626733323ef477d95f161128c3ab4a11811"
+      },
+      "test_blob_shas": {
+        "mim/tests/primary-fallback-test.js": "26725bf2f6b5a62367880936cce8929b461f5ea6"
+      },
+      "evidence_level": "verified-contract-pending-ci",
+      "runtime_entrypoint": "chat.html -> 68-primary-fallback.js; mim/mim.js chat.out fallback handler -> MultiBrainFallback.resolve -> MultiBrain -> BrainRouter -> ModelRoom -> thai.primary",
+      "limits": [
+        "Runs only after the existing thinker returns fallback",
+        "Only the local thai.primary specialist is accepted",
+        "No user-taught memory is read, written, exported, or sent",
+        "Unknown or unverified results abstain and preserve the original fallback",
+        "No tool dispatch or online adapter is permitted"
+      ]
     }
   ],
   "main_delta": [
@@ -21749,5 +21777,11 @@
       "current_main_status": "unchanged",
       "current_main_blob_sha": "f93881fa0d1a643075096aba6bcf4c36fc6965dd"
     }
-  ]
+  ],
+  "pr274_integration": {
+    "branch": "integration/pr205-permanent-identity",
+    "scope": "local-only deterministic Thai Primary fallback on existing MiM unknown-answer path",
+    "source_commit": "3a9704b0d1fa3e2a531c8892e331272a33bada6e",
+    "test_commit": "7451f34c73ea6949f4ca382e3bd1407d830ca84b"
+  }
 }
