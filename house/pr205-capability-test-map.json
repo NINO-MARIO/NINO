@@ -282,12 +282,13 @@
         {
           "path": "tools/test/web.test.js",
           "anchors": [
-            "live System Map indexes all 39 Skill books from main inventory",
-            "live System Map exposes existing skill gate routes"
+            "live System Map indexes every current Skill book from the current manifest",
+            "live System Map indexes the new NINO-ENTP Skill book",
+            "live System Map routes product strategy tasks to NINO-ENTP"
           ]
         }
       ],
-      "limits": "Current-main extension: direct regression evidence for the live manifest-to-System-Map inventory and skill routing. This record is not attributed to the PR #205 ancestor."
+      "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
     }
   ],
   "coverage_gaps": [
