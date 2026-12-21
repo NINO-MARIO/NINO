@@ -1,6 +1,8 @@
 # NINO PR Consolidation Ledger
 
-วันที่ตรวจ: 2026-12-22  
+**สถานะเอกสาร:** Historical consolidation snapshot from the PR #291 integration period, not the live PR queue. The tables below preserve what was known during that consolidation; later PR states and exact-head evidence must be checked on GitHub before acting. In particular, do not interpret old `Open`/`Draft` labels or the old #291 bootstrap wording as current remote state.
+
+วันที่ snapshot เดิม: 2026-12-22  
 เป้าหมาย: รวบรวมความสามารถจาก PR ที่ยังเปิดและ PR เก่าที่ปิดแบบไม่ merge โดยรักษา #205, #290 และ PR รวมงาน #291
 
 ## Immutable history and integration lane
@@ -92,3 +94,20 @@ Do not delete Git history or force-update branches. If a redundant branch is lat
 - Only `Android APK` and `OTA web bundle` are explicitly optional for pull requests; they may be `skipped` or `neutral`. For repeated check names (such as workflow reruns), the newest run by `started_at` and then check-run ID is authoritative. The latest required run must be completed with `success`; missing or ambiguous ordering, or a latest required run that is queued, in-progress, failed, skipped, or neutral, blocks the guard.
 - `tools/test/merge-guard.test.js` is wired into the Android static-check workflow. The guard remains a CLI pre-merge check, not GitHub server-side branch protection; no branch protection is claimed.
 - The new trusted `pull_request_target` admission workflow is a bootstrap addition in #291 and cannot run from its own unmerged workflow file. `merge-guard.sh` exempts only PR #291 from that one check; every subsequent main-targeted PR must have `Trusted-base PR script admission` conclude `success`.
+
+
+## Verified continuation after the PR #291 snapshot (2026-12-22)
+
+The following milestones were verified against GitHub PR metadata while refreshing the operator handoff. Merge SHAs are historical anchors; they are not substitutes for current-main or exact-head checks.
+
+| PR | Result | Verified merge commit / current note |
+|---|---|---|
+| #291 | Merged | `c5280851687e0015b12294595bd1b3b52f8233a0` |
+| #295 | Merged | `259aa8c9e69b19c748ba12dcc988f7fdeaaef8c1`; one-time `PR_BASE_SHA` bootstrap correction |
+| #296 | Merged | `baddde6b2eac422820281c44a64b74c35e6d688e`; fresh trusted-admission exact-head verification |
+| #297 | Merged | `965899af7523ec1af6afa5daa0a0bc9cdddbce62`; NINO-first collaboration evolution plan |
+| #298 | Merged | `a79c519d700e791eee6a50e9c38ae20754974e7d`; Phase 0 reality map |
+| #299 | Open at refresh time | Retro-sci-fi kawaii UI typography; check current head and exact-head CI on GitHub |
+| #300 | Open at refresh time | Operator start guide and handoff clarification; check current head and exact-head CI on GitHub |
+
+For any later session, the live GitHub PR list is authoritative. This table is a dated continuation note and must be refreshed or superseded when those PRs change state.
