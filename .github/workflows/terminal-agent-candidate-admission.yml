@@ -197,5 +197,6 @@ jobs:
             echo "- workflow source: trusted default-branch workflow"
             echo "- permissions: contents: read"
             echo "- repository credentials persisted: no"
+            echo "- trusted parallel final gates: ${{ steps.parallel-admission.outcome }}"
             echo "- no APK/OTA publication or main promotion"
           } >> "$GITHUB_STEP_SUMMARY"
