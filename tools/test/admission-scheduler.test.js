@@ -84,6 +84,24 @@ async function run() {
   throws(() => parseArgs(['--output=a', '--output=b']), /duplicate option/);
   throws(() => parseArgs(['unexpected']), /expected --name=value/);
 
+  const workflowPath = path.join(__dirname, '../../.github/workflows/terminal-agent-candidate-admission.yml');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  const focusedAt = workflow.indexOf('- name: Run focused candidate unit tests');
+  const waterTreatmentAt = workflow.indexOf('- name: Run trusted-base Script Water Treatment against candidate');
+  const generatedAt = workflow.indexOf('- name: Regenerate metadata with trusted source scripts');
+  const schedulerAt = workflow.indexOf('- name: Run trusted parallel post-metadata admission gates');
+  truth(focusedAt >= 0 && focusedAt < waterTreatmentAt,
+    'focused tests must precede Water Treatment');
+  truth(waterTreatmentAt < generatedAt && generatedAt < schedulerAt,
+    'Water Treatment and metadata generation must precede parallel final gates');
+  truth(workflow.slice(schedulerAt).includes('working-directory: trusted') &&
+    workflow.slice(schedulerAt).includes('node tools/admission-scheduler.js'),
+    'trusted workflow must execute the scheduler from the trusted checkout');
+  equal(workflow.includes('- name: Run strict repository static and non-browser CI gates'), false,
+    'strict/core gates must not remain duplicated as a serial step');
+  equal(workflow.includes('- name: Run Android local unit tests'), false,
+    'Android unit tests must run through the parallel scheduler');
+
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-trusted-admission-'));
   try {
     const candidate = path.join(tempRoot, 'candidate');
