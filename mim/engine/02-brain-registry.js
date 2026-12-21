@@ -222,7 +222,10 @@
       if (!value || typeof value !== 'object' || Array.isArray(value) || !STATUSES.has(value.status)) {
         return failure(req.requestId, d.id, 'error', 'INVALID_RESULT', elapsed);
       }
-      const confidence = Number(value.confidence);
+      // Preserve explicit unknown confidence; Number(null) would incorrectly become 0.
+      const confidence = value.confidence === null || value.confidence === undefined
+        ? NaN
+        : Number(value.confidence);
       return {
         requestId: req.requestId,
         brainId: d.id,

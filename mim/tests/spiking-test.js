@@ -3,8 +3,8 @@ const vm = require('vm'), fs = require('fs'), path = require('path'), assert = r
 const root = path.join(__dirname, '..', '..');
 const SRC = fs.readFileSync(path.join(root, 'mim/engine/61-spiking.js'), 'utf8');
 function memStorage() { const d = new Map(); return { getItem: k => (d.has(k) ? d.get(k) : null), setItem: (k, v) => d.set(k, String(v)), _d: d }; }
-function load(storage) {
-  const ctx = { console, Date }; ctx.globalThis = ctx;
+function load(storage, disableSegmenter = false) {
+  const ctx = { console, Date, Intl: disableSegmenter ? {} : Intl }; ctx.globalThis = ctx;
   if (storage) ctx.localStorage = storage;
   vm.createContext(ctx); vm.runInContext(SRC, ctx, { filename: '61-spiking.js' });
   return ctx.NINO.Spiking;
@@ -22,6 +22,23 @@ check('ไม่มีเอาต์พุตตอนเริ่มต้น 
   const S = load(memStorage());
   const r = S.present(['ก', 'ไก่'], 'กไก่');
   assert.strictEqual(r.top, null);
+});
+
+check('โทเคนภาษาไทยไม่แยกสระและวรรณยุกต์ออกจากอักษรฐาน', () => {
+  const S = load(memStorage());
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('ก่ข'))), ['ก่ข']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('กิข'))), ['กิข']);
+});
+
+check('โทเคนไม่แยก Unicode surrogate pair', () => {
+  const S = load(memStorage());
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('😀a'))), ['😀a']);
+});
+
+check('fallback แบ่ง grapheme ได้แม้ไม่มี Intl.Segmenter', () => {
+  const S = load(memStorage(), true);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('ก่ข'))), ['ก่ข']);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(S.tokensOf('😀a'))), ['😀a']);
 });
 
 check('รางวัลให้คู่โทเคน-คำตอบแล้วตัดสินตามนั้น', () => {

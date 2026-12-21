@@ -124,11 +124,41 @@
     return { id: 'spiking', text: 'ล่าสุด คำถาม: ' + last.q + ' | เซลล์ที่ยิงมากที่สุด: ' + last.top + ' (' + last.spikes + ' สไปก์)' };
   }
 
-  // แบ่งข้อความเป็นคู่อักษรติดกัน (bigram) ไม่นับช่องว่าง สูงสุด 32 คู่
-  function tokensOf(text) {
+  // Segment Thai text as graphemes before building bigrams: never split a base
+  // character from its vowel/tone marks or split UTF-16 surrogate pairs.
+  function graphemesOf(text) {
     const s = String(text || '').replace(/\s+/g, '');
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        const segmenter = new Intl.Segmenter('th', { granularity: 'grapheme' });
+        return Array.from(segmenter.segment(s), function (part) { return part.segment; });
+      } catch (_) { /* use the conservative fallback below */ }
+    }
     const out = [];
-    for (let i = 0; i < s.length - 1 && out.length < 32; i++) out.push(s.slice(i, i + 2));
+    for (const ch of Array.from(s)) {
+      const code = ch.codePointAt(0);
+      const mark = (code >= 0x0300 && code <= 0x036F) ||
+        (code >= 0x1AB0 && code <= 0x1AFF) ||
+        (code >= 0x1DC0 && code <= 0x1DFF) ||
+        (code >= 0x20D0 && code <= 0x20FF) ||
+        (code >= 0xFE00 && code <= 0xFE0F) ||
+        (code >= 0xFE20 && code <= 0xFE2F) ||
+        (code >= 0x0E31 && code <= 0x0E31) ||
+        (code >= 0x0E34 && code <= 0x0E3A) ||
+        (code >= 0x0E47 && code <= 0x0E4E) ||
+        (code >= 0x1F3FB && code <= 0x1F3FF);
+      const previous = out.length ? out[out.length - 1] : '';
+      if (out.length && (mark || ch === '\u200D' || previous.endsWith('\u200D'))) out[out.length - 1] += ch;
+      else out.push(ch);
+    }
+    return out;
+  }
+
+  // แบ่งข้อความเป็น bigram ของ grapheme clusters ไม่นับช่องว่าง สูงสุด 32 คู่
+  function tokensOf(text) {
+    const chars = graphemesOf(text);
+    const out = [];
+    for (let i = 0; i < chars.length - 1 && out.length < 32; i++) out.push(chars[i] + chars[i + 1]);
     return out;
   }
 

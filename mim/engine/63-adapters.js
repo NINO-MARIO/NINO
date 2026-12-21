@@ -63,4 +63,64 @@
       }
     });
   }
+
+
+  // Fly / Spiking Brain: bounded, local-only candidate ranking. It reads the
+  // existing learned ranking state through NINO.Spiking, but never teaches,
+  // writes memory, or treats its ranking as factual evidence.
+  if (NINO.Spiking &&
+      typeof NINO.Spiking.tokensOf === 'function' &&
+      typeof NINO.Spiking.rerank === 'function' &&
+      !NINO.BrainRegistry.get('fly.ranker')) {
+    NINO.BrainRegistry.register({
+      id: 'fly.ranker',
+      version: '1.0.0',
+      kind: 'ranker',
+      capabilities: ['fly.rank'],
+      privacy: 'local-only',
+      availability: function () {
+        return {
+          available: !!(NINO.Spiking &&
+            typeof NINO.Spiking.tokensOf === 'function' &&
+            typeof NINO.Spiking.rerank === 'function')
+        };
+      },
+      run: function (request) {
+        const text = request.input.text;
+        const candidates = request.input.candidates;
+        if (typeof text !== 'string' || text.length > 2048 ||
+            !Array.isArray(candidates) || candidates.length < 2 ||
+            candidates.length > 16 ||
+            candidates.some(function (c) {
+              return typeof c !== 'string' || !c.trim() || c.length > 240;
+            })) {
+          return { status: 'error', value: null, errorCode: 'INVALID_RANK_INPUT' };
+        }
+        const originals = candidates.slice();
+        if (new Set(originals).size !== originals.length) {
+          return { status: 'error', value: null, errorCode: 'DUPLICATE_CANDIDATE' };
+        }
+        const tokens = NINO.Spiking.tokensOf(text);
+        if (!tokens.length) return { status: 'abstain', value: null, confidence: null };
+        const ranked = NINO.Spiking.rerank(tokens, originals);
+        if (!Array.isArray(ranked) || ranked.length !== originals.length ||
+            ranked.some(function (item) { return originals.indexOf(item) < 0; })) {
+          return { status: 'error', value: null, errorCode: 'INVALID_RANK_OUTPUT' };
+        }
+        return {
+          status: 'ok',
+          value: {
+            candidates: ranked,
+            reordered: ranked.some(function (item, index) { return item !== originals[index]; })
+          },
+          confidence: null,
+          evidence: [{
+            sourceId: 'mim/engine/61-spiking.js',
+            type: 'local-learned-ranking',
+            note: 'Ranking signal only; not factual evidence or a correctness verdict.'
+          }]
+        };
+      }
+    });
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
