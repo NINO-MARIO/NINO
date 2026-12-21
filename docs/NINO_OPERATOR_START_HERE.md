@@ -1,0 +1,52 @@
+# NINO Operator Start Here
+
+**Purpose:** A short session-entry guide for ChatGPT and other authorized collaborators. This is an index and operating procedure, not a substitute for live repository evidence.
+
+## First actions in every session
+
+1. **Reconcile live GitHub state first.** Read the current `main` SHA, open PRs, each PR's base/head SHA, check-runs, workflow runs, and merge state. A previous chat summary, handoff note, or old green check is not current remote evidence.
+2. **Read the generated overview.** Use `NOW.md` and `house/CODEMAP.md` as navigation aids. They are generated snapshots; do not hand-edit them, and revalidate important claims against their source files.
+3. **Read the collaboration contract.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles, NINO-first direction, capability preservation, and the inspect → plan → implement → verify → hand off loop.
+4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
+5. **Treat the PR consolidation ledger as historical.** `docs/PR_CONSOLIDATION_LEDGER.md` records a dated #291-era snapshot plus a continuation note; it is not the live PR queue. Check GitHub for current PR state.
+6. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents the historical PR #295 bootstrap and PR #296 verification. The live workflow and Merge Guard—not the historical proposal text—govern current admission.
+7. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
+8. **Open subsystem documents only as needed.** Follow the actual source entry point and callers for the task; do not read every subsystem document indiscriminately or create a duplicate system because an index is incomplete.
+
+## Evidence and authority
+
+Use this order when reconciling conflicting notes:
+
+1. Current repository source, active workflow definitions, live GitHub metadata, and check results bound to the exact current SHA.
+2. Tests and runtime observations, interpreted according to what they actually exercise.
+3. Current design contracts, decision records, and subsystem documentation.
+4. Handoff notes, previous chat summaries, and remembered context.
+5. External articles or other projects, as optional research only.
+
+This is not permission to treat source code alone as proof of runtime behavior. A strong claim normally needs the relevant source path plus an appropriate test or observed runtime result. Record the evidence class explicitly:
+
+- `verified-runtime`: the end-to-end behavior was actually observed in the named runtime and scope.
+- `verified-contract`: a deterministic test proves the stated contract, but not necessarily live integration.
+- `partial`: some path or contract exists; integration or evidence is incomplete.
+- `planned`: intended work with no implementation evidence yet.
+- `deprecated-with-successor`: an old path is retired and a named successor with migration evidence exists.
+- `unknown`: not inspected or not proven. Do not upgrade this state based on a filename, registry entry, or design document.
+
+## Non-negotiable operating boundaries
+
+- The user is the project owner. ChatGPT is the primary collaborator/operator only during an authorized session and only through tools and permissions actually available.
+- Do not claim consciousness, human feelings, independent reviewers who did not participate, or work continuing between sessions.
+- Preserve existing useful capabilities, especially Terminal Agent. Map source, callers, permissions, tests, and behavior before changing a subsystem.
+- Reuse existing registries and shared implementations before adding a new engine, scheduler, tool facade, or memory store.
+- Keep PR-head content as data during privileged admission. Do not weaken required checks, Merge Guard, permissions, triggers, secrets, concurrency, or branch protection to make a PR pass.
+- Check results must match the exact PR head SHA and current base. Report success, failure, skipped, cancelled, queued, and not-run separately. Skipped is not passed.
+- Never claim live provider, device, browser, House, MiM, or Terminal Agent behavior from a unit test or architecture contract alone.
+- Keep private user knowledge, credentials, and conversation data out of repository artifacts.
+- Regenerate generated files from their authoritative inputs; never edit generated outputs manually.
+- PR #205 is immutable historical provenance, not a frozen architecture template.
+
+## What every handoff must preserve
+
+At the end of a work session, leave enough evidence for the next operator to resume without guessing: repository and current `main` SHA; branch, base SHA, and head SHA; PR links and merge state; exact-head check results with skipped/cancelled states separated; files and capabilities changed; tests actually run; known limitations and unresolved risks; and the next safe action.
+
+**Default rule:** when a note and live evidence disagree, re-check the repository and update the note. Never make the next ChatGPT infer current state from an old conversation alone.
