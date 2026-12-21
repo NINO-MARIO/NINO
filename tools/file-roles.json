@@ -461,5 +461,8 @@
   "tools/file-guardrails.json": "นโยบายรายการ path สำหรับ protected, immutable, critical, generated และ owner-confirmation",
   "house/HONEY-ROOM.md": "สัญญา Honey Room: กักกันแขกที่ยังไม่ยืนยันตัวตน และการประเมิน read-only แบบมีหลักฐาน/อนุมัติ",
   "house/guest-admission-model.js": "House: ประเมินสิทธิ์เข้า Honey Room แบบ fail-closed; ไม่ยืนยันตัวตนหรือมอบสิทธิ์จริง",
-  "house/guest-admission-model.test.js": "House: regression tests สำหรับการคัดกรองแขกและขอบเขต read-only ของ Honey Room"
+  "house/guest-admission-model.test.js": "House: regression tests สำหรับการคัดกรองแขกและขอบเขต read-only ของ Honey Room",
+  "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md": "คู่มือ opt-in สำหรับ bridge ส่งบริบท task เดียวกันเข้า Claude Code; ไม่ติดตั้ง hook อัตโนมัติ",
+  "tools/claude-session-bridge.js": "ตัวรับ task inbox แบบอ่านอย่างเดียวสำหรับ Claude Code; ดึงเฉพาะ Issue comments ที่ผูก task ID, redacts secrets และไม่ให้สิทธิ์",
+  "tools/test/claude-session-bridge.test.js": "Regression tests สำหรับ Claude Code inbox hook โดยใช้ fetch ควบคุม ไม่เรียก GitHub จริง"
 }
