@@ -263,6 +263,16 @@
       ]
     },
     {
+      "path": "tools/test/retro-ui.test.js",
+      "change": "A",
+      "purpose": "Verify the retro-sci-fi typography and status-chip styling contract, Thai/pixel font fallbacks, readable status labels, and reduced-motion behavior.",
+      "rationale": "The new presentation primitives need a deterministic regression check so future CSS edits cannot silently remove font choices, semantic states, or accessibility safeguards.",
+      "reuse_check": "Uses the repository's existing Node assert and file-reading test convention; no new runner, dependency, font service, or parallel UI system is introduced.",
+      "tests": [
+        "tools/test/retro-ui.test.js"
+      ]
+    },
+    {
       "path": "tools/test/web.test.js",
       "change": "M",
       "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
