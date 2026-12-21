@@ -13,6 +13,41 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   await sleep(1500);
   await P.click('#mode-mim');
   await sleep(600);
+  const cloudInfo = await P.evaluate(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return {
+      exists: !!cloud,
+      vector: !!(cloud && cloud.querySelector('svg .mim-cloud-body')),
+      eyes: !!(cloud && cloud.querySelectorAll('.mim-cloud-eye').length === 2),
+      palette: cloud && cloud.getAttribute('data-palette')
+    };
+  });
+  ok(cloudInfo.exists && cloudInfo.vector && cloudInfo.eyes, 'มิ้มใช้ตัวละครก้อนเมฆ SVG ที่วาดจากโค้ด มีดวงตาแยกชิ้น');
+  await P.click('#mim-look-toggle');
+  await P.click('[data-mim-palette="mint"]');
+  const paletteInfo = await P.evaluate(() => ({
+    palette: document.getElementById('mim-cloud').getAttribute('data-palette'),
+    pressed: document.querySelector('[data-mim-palette="mint"]').getAttribute('aria-pressed'),
+    saved: localStorage.getItem('nino_mim_appearance_v1'),
+    fill: document.getElementById('mim-cloud').style.getPropertyValue('--mim-cloud-fill')
+  }));
+  ok(paletteInfo.palette === 'mint' && paletteInfo.pressed === 'true' && paletteInfo.saved === 'mint' && paletteInfo.fill === '#DDFBF1',
+    'ปรับสีเมฆแบบเรียลไทม์และจำค่ารูปลักษณ์ที่เลือกได้: ' + JSON.stringify(paletteInfo));
+  const boundedStyle = await P.evaluate(() => {
+    const before = document.getElementById('mim-cloud').style.getPropertyValue('--mim-cloud-fill');
+    const rejected = window.NINO_MIM.setAppearance('url(javascript:alert(1))');
+    return { rejected, unchanged: before === document.getElementById('mim-cloud').style.getPropertyValue('--mim-cloud-fill') };
+  });
+  ok(boundedStyle.rejected === false && boundedStyle.unchanged, 'ระบบรูปลักษณ์ปฏิเสธค่าสีที่ไม่อยู่ใน allowlist');
+  const mood = await P.evaluate(() => window.NINO_MIM.setCloudMood('thinking') && document.getElementById('mim-cloud').getAttribute('data-mood'));
+  ok(mood === 'thinking', 'มิ้มเปลี่ยนสีหน้าเป็นโหมดกำลังคิดได้');
+  const blink = await P.evaluate(() => window.NINO_MIM.blink() && document.getElementById('mim-cloud').getAttribute('data-blink'));
+  ok(blink === 'true', 'มิ้มสั่งกะพริบตาเองได้');
+  await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-blink') === 'false', null, { timeout: 1500 });
+  await P.waitForFunction(() => document.getElementById('mim-cloud').getAttribute('data-blink') === 'true', null, { timeout: 6500 });
+  ok(true, 'ตัวจับเวลากะพริบตาอัตโนมัติทำงานเอง');
+  await P.evaluate(() => window.NINO_MIM.setCloudMood('idle'));
+  await P.click('#mim-look-toggle');
   await P.click('#mim-enable');
   await sleep(800);
   const send = async (t, wait = 1500) => { await P.fill('#mim-input', t); await P.click('#mim-send'); await sleep(wait); };
