@@ -289,3 +289,22 @@ A local Kotlin compiler was available in the editing environment. I compiled the
 A separate Node VM harness exercised the page-nonce ID construction and verified that two page lifetimes produce different request IDs and that cancel targets the originating request. That focused harness passed.
 
 These are focused checks of the pure gate and ID-generation logic only. They are not the Android Gradle/JUnit task, do not compile NativeBridge/NinoLlm against the Android SDK, do not execute the complete tools/test/web.test.js suite, and do not exercise libadtra_inference.so. CI and emulator/device validation remain required.
+
+
+## 18. Opt-in provisional stream at the local-native JavaScript boundary
+
+The local Android producer already sends incremental native chunks through the request-scoped bridge. The branch implementing this section adds an opt-in consumer callback at `NINOLocalLLM.generate({ onStreamEvent })`; it does not change the legacy Promise result or the one-shot `onChunk` callback.
+
+Event contract:
+
+- The bridge Promise exposes its exact request ID as `requestId`; all events for that generation use the same ID and a monotonically increasing `seq`.
+- `answer.start` declares `mode: provisional`.
+- `answer.chunk` contains only newly received preview text. A chunk-boundary-aware filter withholds and removes `<think>...</think>` blocks before any preview callback, including tags split across native callbacks.
+- After the complete raw output passes the existing `checkCode()` gate, `answer.replace` supplies the canonical cleaned answer with reason `validated-final`, followed by one `answer.complete`.
+- Validation failure emits `answer.error`; request abort emits `answer.cancelled`. Neither path emits a validated replacement or completion. The consumer must discard the provisional preview on either terminal failure event.
+- Observer callback exceptions are isolated and cannot change generation success/failure.
+- The WebAssembly backend remains explicitly non-streaming: this callback is not invoked there, and no completed response is sliced to simulate token streaming.
+
+This is only a producer/API seam. It is **not yet connected to MiM's ChatNode, the NINO speech bubble, or the conversation persistence layer**. Do not describe it as end-to-end bubble streaming. It does not authorize code execution, tool use, memory writes, or online calls. The canonical Promise result remains the compatibility result.
+
+The browser regression suite covers request identity and sequence order, private think-block suppression, validated replacement, validation rejection, and cancellation. These tests use the native bridge mock; they do not replace real Android JNI/device measurements.
