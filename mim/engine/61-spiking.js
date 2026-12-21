@@ -175,17 +175,30 @@
   function boundTo() { return load().lastAnswer || null; }
 
   // จัดลำดับตัวเลือกตามสไปก์ ไม่เปลี่ยนผลถ้ายังไม่เคยเรียน (ค่าเท่ากันคงลำดับเดิม)
+  // Synchronous callers (Thinker) must have a hard upper bound on ranking work.
+  // Keep only the 64 most recent learned outputs plus at most 16 candidates.
+  const RERANK_OUTPUT_MAX = 64;
+  const RERANK_CANDIDATE_MAX = 16;
   function rerank(tokens, cands) {
-    const list = (cands || []).map(function (c) { return String(c); });
+    const list = Array.isArray(cands) ? cands.map(function (c) { return String(c); }) : [];
+    if (list.length < 2 || list.length > RERANK_CANDIDATE_MAX) return list;
+    const toks = Array.isArray(tokens)
+      ? tokens.filter(function (t) { return typeof t === 'string' && t.length > 0; }).slice(0, 32)
+      : [];
+    if (!toks.length) return list;
     const s = load();
-    const toks = (tokens || []).filter(function (t) { return typeof t === 'string' && t.length > 0; }).slice(0, 32);
-    if (!toks.length || list.length < 2 || !Object.keys(s.w).length) return list;
-    const outs = s.out.concat(list.filter(function (c) { return s.out.indexOf(c) < 0; }));
-    const r = simulate(s, toks, outs);
+    const learned = Array.isArray(s.out)
+      ? s.out.slice(-RERANK_OUTPUT_MAX).filter(function (c) {
+          return typeof c === 'string' && c.length > 0 && c.length <= 240;
+        })
+      : [];
+    const outs = Array.from(new Set(learned.concat(list))).slice(0, RERANK_OUTPUT_MAX + RERANK_CANDIDATE_MAX);
+    const state = { w: s.w && typeof s.w === 'object' ? s.w : {} };
+    const r = simulate(state, toks, outs);
     return list.map(function (c, i) { return { c: c, i: i, n: r.counts[c] || 0 }; })
       .sort(function (a, b) { return (b.n - a.n) || (a.i - b.i); })
       .map(function (x) { return x.c; });
   }
 
-  NINO.Spiking = { present: present, feedback: feedback, thoughtReply: thoughtReply, tokensOf: tokensOf, bind: bind, boundTo: boundTo, rerank: rerank, state: load, KEY: KEY, WMAX: WMAX, ETA: ETA };
+  NINO.Spiking = { present: present, feedback: feedback, thoughtReply: thoughtReply, tokensOf: tokensOf, bind: bind, boundTo: boundTo, rerank: rerank, state: load, KEY: KEY, WMAX: WMAX, ETA: ETA, RERANK_OUTPUT_MAX: RERANK_OUTPUT_MAX, RERANK_CANDIDATE_MAX: RERANK_CANDIDATE_MAX };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
