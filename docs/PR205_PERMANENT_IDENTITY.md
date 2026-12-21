@@ -150,7 +150,7 @@ The registry is anchored to exact current-main snapshot `4a1007f9b5a610e09931869
 - **2,349/2,349** ancestral file records, each retaining path, Git mode, byte size, ancestor blob SHA, current-main status, and current-main blob SHA.
 - **49** post-ancestor changed paths: **33 additions and 16 modifications**. No deletion was reported in this comparison.
 - **12 subsystem families**: Android/native, application core, architecture/AI docs, developer tooling, GitHub governance, House, MiM, product assets, services, skills, third-party, and WebView UI.
-- **15 capability records** at the initial snapshot: the 11 direct source/test mappings from the ancestor capability map plus four post-ancestor MiM modules (Brain Router, Model Room, Multi-Brain Pipeline, Tool Brain). The registry is now extended with the first PR #274 runtime integration below.
+- **16 capability records**: the 11 direct source/test mappings from the ancestor capability map, four post-ancestor Multi-Brain modules, and the first PR #274 local primary-fallback integration.
 - **39 skill definitions** indexed by stable slug, category, path, summary, and exact Git blob SHA; the skill manifest contains 119 managed paths, and the root `Skill.md` policy has its own separate pinned SHA.
 - A clear evidence policy separating contract tests, loader-order proof, and true runtime proof.
 
