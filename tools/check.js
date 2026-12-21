@@ -483,13 +483,37 @@ if (!files.includes('tools/lanes.json')) {
 
 section('file guardrails: policy and existing protected-path gate');
 {
-  try {
-    const guardrails = require('./file-guardrails.js');
-    const result = guardrails.load(ROOT);
-    if (result.errors.length) result.errors.forEach(message => fail('file guardrails: ' + message));
-    else { guardrails.selfTest(); ok(); }
-  } catch (error) {
-    fail('file guardrails could not be loaded or validated: ' + error.message);
+  const agent = rd('github-agent.js');
+  const runtimeMarkers = [
+    "async function guardPath(",
+    "await guardStagePath(p,'stage edit')",
+    "await guardStagePath(p,'stage create')",
+    "await guardStagePath(p,'stage delete')",
+    "await guardStagePath(p,'stage restore')",
+    "await guardStagePath(f,'stage move source')",
+    "await guardStagePath(t,'stage move destination')",
+    "return guardStagePath(pp,'stage text')",
+    "guardPath(ps[gi],'commit',false)",
+    "File Guardrails ต้องตรวจยืนยันไฟล์สำคัญ/ไม่รู้จักก่อน commit"
+  ];
+  for (const marker of runtimeMarkers) {
+    if (agent.includes(marker)) ok(); else fail('github-agent.js: missing runtime File Guardrails contract — ' + marker);
+  }
+}
+
+{
+  if (!exists('tools/file-guardrails.json')) {
+    if (exists('tools/file-roles.json')) fail('repository tree has file roles but is missing tools/file-guardrails.json');
+    else console.log('  (skipped: packaged web tree intentionally excludes tools/ policy files)');
+  } else {
+    try {
+      const guardrails = require('./file-guardrails.js');
+      const result = guardrails.load(ROOT);
+      if (result.errors.length) result.errors.forEach(message => fail('file guardrails: ' + message));
+      else { guardrails.selfTest(); ok(); }
+    } catch (error) {
+      fail('file guardrails could not be loaded or validated: ' + error.message);
+    }
   }
 }
 
