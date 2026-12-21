@@ -78,6 +78,26 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
   ok(eventTypes.filter(t => t === 'answer.complete').length === 1,
     'validated stream closes exactly once');
 
+  // Provider seam: geminiGenerate forwards opt-in events to the ready local native model.
+  const providerStream = await P.evaluate(async () => {
+    window.__llmReply = 'คำตอบจาก Native';
+    const events = [], chunks = [];
+    const result = await geminiGenerate({
+      systemInstruction: 'ระบบ',
+      contents: [{ role: 'user', parts: [{ text: 'ทดสอบ provider seam' }] }],
+      localOk: true,
+      onChunk: value => chunks.push(value),
+      onStreamEvent: event => events.push(event)
+    });
+    return { result, events, chunks };
+  });
+  ok(providerStream.events[0] && providerStream.events[0].type === 'answer.start' &&
+    providerStream.events.some(e => e.type === 'answer.complete'),
+    'geminiGenerate forwards opt-in native stream events');
+  ok(providerStream.result === 'คำตอบจาก Native' &&
+    providerStream.chunks.length === 1 && providerStream.chunks[0] === providerStream.result,
+    'provider preserves the legacy one-shot onChunk result alongside native events');
+
   // Failed code validation must close as error and never commit a final answer.
   const rejected = await P.evaluate(async () => {
     window.__llmReply = '```js\nconst broken = ;\n```';
