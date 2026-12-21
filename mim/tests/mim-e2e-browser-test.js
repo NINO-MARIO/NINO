@@ -37,7 +37,7 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     const state = window.NINO_MIM.getCloudState();
     const x = parseFloat(cloud.style.left);
     const y = parseFloat(cloud.style.top);
-    const match = /^c(\\d+)-r(\\d+)$/.exec(state.magneticTarget || '');
+    const match = /^c(\d+)-r(\d+)$/.exec(state.magneticTarget || '');
     return {
       target: state.magneticTarget,
       moving: cloud.getAttribute('data-magnet-motion') === 'true',
