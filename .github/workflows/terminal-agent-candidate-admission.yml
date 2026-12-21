@@ -79,6 +79,9 @@ jobs:
           node candidate/tools/script-filter.test.js
           node candidate/tools/test/admission-policy.test.js
           node candidate/tools/test/terminal-agent-workspace.test.js
+          if [ -f candidate/tools/test/admission-scheduler.test.js ]; then
+            node candidate/tools/test/admission-scheduler.test.js
+          fi
 
       - name: Run trusted-base Script Water Treatment against candidate
         run: |
