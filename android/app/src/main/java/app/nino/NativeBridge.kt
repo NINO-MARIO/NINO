@@ -31,7 +31,10 @@ import java.net.URL
 import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** What the bridge needs from the activity. Kept as an interface so the bridge never holds a WebView itself. */
@@ -136,19 +139,42 @@ class NativeBridge(
     }
 
     private val ctx: Context get() = host.activity
-    private val llm by lazy { NinoLlm(ctx) }
     private val app: NinoApp get() = NinoApp.instance
-    private val pool = Executors.newCachedThreadPool()
+    private val llm: NinoLlm get() = app.llm
+    // Bound background work so bursts cannot create unbounded threads or queued payloads.
+    private val pool = ThreadPoolExecutor(
+        2, 4, 30L, TimeUnit.SECONDS, ArrayBlockingQueue(64),
+        { task -> Thread(task, "NINO-Bridge").apply { isDaemon = true } },
+        ThreadPoolExecutor.AbortPolicy()
+    )
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
     private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
+    // Keep LLM-owned requests separate so disposing an idle bridge never initializes the model.
+    private val llmCancels = ConcurrentHashMap<String, AtomicBoolean>()
     private val requestRegistry = BridgeRequestRegistry()
+    private val disposed = AtomicBoolean(false)
 
     @Volatile
     private var termGranted = false
 
     @Volatile
     private var execAlways = false
+
+    /** Stop work owned by this bridge before its WebView is destroyed or replaced. */
+    fun dispose() {
+        if (!disposed.compareAndSet(false, true)) return
+        jobs.values.forEach { connection -> try { connection.disconnect() } catch (_: Exception) {} }
+        jobs.clear()
+        cancels.values.forEach { it.set(true) }
+        llmCancels.entries.toList().forEach { (id, flag) ->
+            try { llm.cancelGeneration(id, flag) } catch (_: Throwable) {}
+        }
+        cancels.clear()
+        llmCancels.clear()
+        pool.shutdownNow()
+    }
+
     private var logWindowStart = 0L
     private var logWindowCount = 0
 
@@ -159,6 +185,7 @@ class NativeBridge(
         isMainFrame: Boolean,
         replyProxy: JavaScriptReplyProxy
     ) {
+        if (disposed.get()) return
         if (!isMainFrame || sourceOrigin.toString() != MainActivity.ORIGIN) return
         val raw = message.data ?: return
         val m = try { JSONObject(raw) } catch (e: Exception) { return }
@@ -179,8 +206,10 @@ class NativeBridge(
             val terminal = o.optBoolean("done") || o.has("error")
             val s = o.toString()
             ui.post {
-                try { replyProxy.postMessage(s) } catch (_: Exception) {}
-                finally { if (terminal) requestRegistry.release(id, requestOwner) }
+                if (!disposed.get()) {
+                    try { replyProxy.postMessage(s) } catch (_: Exception) {}
+                }
+                if (terminal) requestRegistry.release(id, requestOwner)
             }
         }
         try {
@@ -214,7 +243,8 @@ class NativeBridge(
             "cancel" -> {
                 val t = m.optString("target")
                 jobs.remove(t)?.disconnect()
-                cancels[t]?.let { llm.cancelGeneration(t, it) }
+                llmCancels[t]?.let { llm.cancelGeneration(t, it) }
+                cancels[t]?.set(true)
                 send(done())
             }
 
@@ -251,30 +281,22 @@ class NativeBridge(
                 JSONObject().put("info", if (i == null) JSONObject.NULL else jv(i.toMap()))
             }
             "ota.remote" -> async(send, op) { JSONObject().put("releases", jv(core(m).remote())) }
-            "ota.install" -> {
-                val flag = AtomicBoolean(false)
-                cancels[id] = flag
-                async(send, op) {
-                    try {
-                        val meta = core(m).install(
-                            m.optString("tag"),
-                            m.optBoolean("allowOlder", false),
-                            OtaCore.Events { phase, d, t ->
-                                send(JSONObject().put("progress", JSONObject().put("phase", phase).put("done", d).put("total", t)))
-                            },
-                            flag
-                        )
-                        app.log.incr("ota.installs")
-                        app.log.log(RingLog.I, "ota", "installed ${meta.id} v${meta.version} signed=${meta.signed}")
-                        if (m.optBoolean("activate", false)) {
-                            app.store.activate(meta.id)
-                            app.log.log(RingLog.I, "ota", "activated ${meta.id}")
-                        }
-                        JSONObject().put("meta", metaJson(meta)).put("state", stateJson())
-                    } finally {
-                        cancels.remove(id, flag)
-                    }
+            "ota.install" -> asyncCancelable(send, id, op) { flag ->
+                val meta = core(m).install(
+                    m.optString("tag"),
+                    m.optBoolean("allowOlder", false),
+                    OtaCore.Events { phase, d, t ->
+                        send(JSONObject().put("progress", JSONObject().put("phase", phase).put("done", d).put("total", t)))
+                    },
+                    flag
+                )
+                app.log.incr("ota.installs")
+                app.log.log(RingLog.I, "ota", "installed ${meta.id} v${meta.version} signed=${meta.signed}")
+                if (m.optBoolean("activate", false)) {
+                    app.store.activate(meta.id)
+                    app.log.log(RingLog.I, "ota", "activated ${meta.id}")
                 }
+                JSONObject().put("meta", metaJson(meta)).put("state", stateJson())
             }
             "ota.activate" -> async(send, op) {
                 app.store.activate(m.optString("bundle"))
@@ -390,37 +412,29 @@ class NativeBridge(
                 }
                 o
             }
-            "apk.install" -> {
-                val flag = AtomicBoolean(false)
-                cancels[id] = flag
-                async(send, op) {
-                    try {
-                        if (!ctx.packageManager.canRequestPackageInstalls()) {
-                            host.openInstallSettings()
-                            throw BridgeError("ต้องเปิดสิทธิ์ 'ติดตั้งแอปที่ไม่รู้จัก' ให้ NINO ก่อน แล้วกดอีกครั้ง", "need_permission")
-                        }
-                        val c = core(m)
-                        val info = c.apkInfo() ?: throw BridgeError("ยังไม่มี APK ในรีลีส nino-latest", "none")
-                        val code = MiniJson.num(info, "versionCode", 0)
-                        if (code <= AppTrust.installedVersionCode(ctx) && !m.optBoolean("force", false)) {
-                            throw BridgeError("แอปเป็นเวอร์ชันล่าสุดแล้ว", "uptodate")
-                        }
-                        val file = c.downloadApk(info, OtaCore.Events { phase, d, t ->
-                            send(JSONObject().put("progress", JSONObject().put("phase", phase).put("done", d).put("total", t)))
-                        }, flag)
-                        val mine = AppTrust.certDer(ctx)
-                        val theirs = AppTrust.archiveCertDer(ctx, file.path)
-                        if (!Trust.sameCert(mine, theirs)) {
-                            file.delete()
-                            app.log.log(RingLog.E, "apk", "refused update: signing certificate differs from the installed app")
-                            throw BridgeError("ลายเซ็นของ APK ใหม่ไม่ตรงกับแอปที่ติดตั้งอยู่ (ถ้าเพิ่งเปลี่ยนกุญแจ ต้องถอนการติดตั้งแล้วติดตั้งใหม่)", "cert_mismatch")
-                        }
-                        apk.install(file)
-                        JSONObject().put("state", "awaiting_user").put("versionCode", code)
-                    } finally {
-                        cancels.remove(id, flag)
-                    }
+            "apk.install" -> asyncCancelable(send, id, op) { flag ->
+                if (!ctx.packageManager.canRequestPackageInstalls()) {
+                    host.openInstallSettings()
+                    throw BridgeError("ต้องเปิดสิทธิ์ 'ติดตั้งแอปที่ไม่รู้จัก' ให้ NINO ก่อน แล้วกดอีกครั้ง", "need_permission")
                 }
+                val c = core(m)
+                val info = c.apkInfo() ?: throw BridgeError("ยังไม่มี APK ในรีลีส nino-latest", "none")
+                val code = MiniJson.num(info, "versionCode", 0)
+                if (code <= AppTrust.installedVersionCode(ctx) && !m.optBoolean("force", false)) {
+                    throw BridgeError("แอปเป็นเวอร์ชันล่าสุดแล้ว", "uptodate")
+                }
+                val file = c.downloadApk(info, OtaCore.Events { phase, d, t ->
+                    send(JSONObject().put("progress", JSONObject().put("phase", phase).put("done", d).put("total", t)))
+                }, flag)
+                val mine = AppTrust.certDer(ctx)
+                val theirs = AppTrust.archiveCertDer(ctx, file.path)
+                if (!Trust.sameCert(mine, theirs)) {
+                    file.delete()
+                    app.log.log(RingLog.E, "apk", "refused update: signing certificate differs from the installed app")
+                    throw BridgeError("ลายเซ็นของ APK ใหม่ไม่ตรงกับแอปที่ติดตั้งอยู่ (ถ้าเพิ่งเปลี่ยนกุญแจ ต้องถอนการติดตั้งแล้วติดตั้งใหม่)", "cert_mismatch")
+                }
+                apk.install(file)
+                JSONObject().put("state", "awaiting_user").put("versionCode", code)
             }
 
             // ---- terminal ----
@@ -462,13 +476,7 @@ class NativeBridge(
                 for (s in app.shell.list()) a.put(JSONObject().put("sid", s.id).put("alive", s.alive()))
                 send(done().put("sessions", a).put("granted", termGranted))
             }
-            "term.exec" -> {
-                val flag = AtomicBoolean(false)
-                cancels[id] = flag
-                async(send, op) {
-                    try { termExec(m, flag) } finally { cancels.remove(id, flag) }
-                }
-            }
+            "term.exec" -> asyncCancelable(send, id, op) { flag -> termExec(m, flag) }
 
             // ---- observability ----
             "log.tail" -> async(send, op) {
@@ -515,18 +523,36 @@ class NativeBridge(
 
     // ---------- helpers ----------
 
-    /** Runs block on the pool; its JSONObject becomes the final reply (done=true), exceptions become error replies. */
-    /** An LLM op runs on the pool with its own cancel flag, registered under the request id so "cancel" reaches it. */
-    private fun llmOp(send: (JSONObject) -> Unit, id: String, tag: String, block: (AtomicBoolean) -> JSONObject) {
+    /** Schedule cancellable work and release ownership even when the bounded queue rejects it. */
+    private fun asyncCancelable(
+        send: (JSONObject) -> Unit,
+        id: String,
+        tag: String,
+        llmOperation: Boolean = false,
+        block: (AtomicBoolean) -> JSONObject
+    ) {
         val flag = AtomicBoolean(false)
         cancels[id] = flag
-        async(send, tag) {
-            try {
-                block(flag)
-            } finally {
-                cancels.remove(id, flag)
+        if (llmOperation) llmCancels[id] = flag
+        try {
+            async(send, tag) {
+                try {
+                    block(flag)
+                } finally {
+                    cancels.remove(id, flag)
+                    if (llmOperation) llmCancels.remove(id, flag)
+                }
             }
+        } catch (e: RejectedExecutionException) {
+            cancels.remove(id, flag)
+            if (llmOperation) llmCancels.remove(id, flag)
+            throw e
         }
+    }
+
+    /** LLM work has its own registry so bridge disposal cancels only real model owners. */
+    private fun llmOp(send: (JSONObject) -> Unit, id: String, tag: String, block: (AtomicBoolean) -> JSONObject) {
+        asyncCancelable(send, id, tag, llmOperation = true, block = block)
     }
 
     private fun async(send: (JSONObject) -> Unit, tag: String, block: () -> JSONObject) {
