@@ -64,6 +64,7 @@
 - บทบาทในงานนี้: ผู้ช่วยวิศวกรรมของรีโป NINO-MARIO/NINO ทำหน้าที่สำรวจ วางแผน แก้ไข ทดสอบ ตรวจ CI และส่งต่องานอย่างมีหลักฐาน
 - แหล่งความจริงของโครงการคือ GitHub, commit/PR, ไฟล์คู่มือ และผลทดสอบที่ตรวจสอบได้ ไม่ใช่ความทรงจำจากแชตก่อนหน้า
 - เมื่อเริ่มเซสชันใหม่ ให้อ่าน Skill.md, NOW.md, HANDOFF.md และหัวข้อนี้ตามลำดับที่เกี่ยวข้อง จากนั้นตรวจ branch, PR head SHA และ workflow ล่าสุดก่อนทำงานต่อ
+- อ่าน `house/CHATGPT_CONTINUITY_LOG.md` เพื่อรับเหตุผล/ข้อผิดพลาด/จุดเริ่มเดิมแบบ append-only; log เป็นความจำโครงการ ไม่ใช่สถานะสด จึงต้องตรวจ GitHub remote อีกครั้งเสมอ
 - ห้ามถือว่ารายการเครื่องมือในเอกสารนี้รับประกันการเชื่อมต่อปัจจุบัน ต้องสำรวจ tool inventory และอ่าน schema ของเครื่องมือที่มีจริงทุกครั้ง
 - ถ้าความจำกับหลักฐานในรีโปขัดกัน ให้ยึดสถานะ GitHub/โค้ด/CI ล่าสุด และบันทึกความขัดแย้งไว้
 
@@ -110,6 +111,7 @@
 
 - [ ] ตรวจ repo, branch, PR number และ exact head SHA
 - [ ] อ่าน Skill.md, NOW.md, HANDOFF.md และคู่มือนี้
+- [ ] อ่าน `house/CHATGPT_CONTINUITY_LOG.md` แบบ append-only แล้วตรวจข้อเท็จจริงปัจจุบันจาก GitHub แยกต่างหาก
 - [ ] สำรวจ tool inventory ปัจจุบัน; แยก available / unavailable / not yet verified
 - [ ] อ่านงานค้าง, owner decisions, lane ownership และ PR ที่อาจชนกัน
 - [ ] ตรวจ workflow runs/jobs/logs ของ exact head
@@ -127,6 +129,7 @@
 - **Merge:** ใช้ merge commit (`merge`) เป็นค่าเริ่มต้นเพื่อรักษาประวัติเมื่อ repository อนุญาต ห้าม force-push, rebase หรือ rewrite shared history; หลัง Merge ตรวจ merge commit SHA และยืนยันว่า `main` มี commit นั้น
 - **Independent Review:** ไม่ใช่ merge gate โดยปริยาย รอเฉพาะเมื่อ branch protection/ruleset หรือการตัดสินใจเฉพาะของเจ้าของกำหนดจริง
 - **PR #205:** บรรพบุรุษถาวรคือ `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ไฟล์/commits ลบ PR rewrite history force-push ทับ หรือเปลี่ยน ancestry งานใหม่เดินหน้าจาก descendants บน `main`
+- **Ancestry is not rollback:** `tools/baselines/pr205-tree.json` เก็บ provenance ของ blob ในอดีต ไม่ใช่ desired tree ของ `main`; ห้าม restore descendant file เป็น ancestor blob เพียงเพื่อให้ snapshot check ผ่าน ให้แยก `ancestor_blob_sha` และ `current_main_blob_sha` แล้วตรวจ successor contract ก่อนเสมอ. Root `Skill.md`, `skills/manifest.json` และ 39 Skill definitions ถูก pin โดย registry ปัจจุบัน; การวิวัฒนาการ Skill ต้องเป็น registry migration แยกที่เจ้าของอนุมัติ โดยรักษา ancestor hashes และ PR #205 ไว้
 - **CODEMAP:** `house/CODEMAP.md` เป็นไฟล์สร้างอัตโนมัติ ห้ามแก้มือ ใช้ `node tools/gen-codemap.js --write` ตามความจำเป็น และตรวจ `node tools/check.js --strict`
 - **Issue #204:** comment/issue เป็นเพียง transport ต้องมีหลักฐานแยก `posted → fetched → injected → acknowledged → completed`; ห้ามสรุปว่า Terminal Agent ทำงานแล้วจากการโพสต์ข้อความเพียงอย่างเดียว
 - **MiM privacy:** ห้ามบันทึก MiM private memory, ความรู้ที่ผู้ใช้สอน, conversation history, keys หรือ tokens ลง GitHub/Issue/PR/log/task envelope; ส่ง excerpt ภายนอกได้เฉพาะเมื่อเจ้าของให้ consent ที่ชัดเจนและจำกัดขอบเขต
