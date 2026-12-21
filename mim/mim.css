@@ -668,20 +668,25 @@
 }
 
 
-/* Gentle magnetic drift: tiny offsets are always pulled back to the center. */
+/* Soft cloud-like magnetic steering: spring toward a chosen anchor, then rest there. */
 .mim-cloud svg {
   transform-origin: 50% 50%;
   transform: translate3d(var(--mim-magnet-x, 0px), var(--mim-magnet-y, 0px), 0)
     rotate(var(--mim-magnet-tilt, 0deg));
-  transition: transform 760ms cubic-bezier(.18, .72, .24, 1);
+  transition: transform 1120ms cubic-bezier(.2, .92, .28, 1.16);
   will-change: transform;
 }
 .mim-cloud-pixels {
   transform: scale(var(--mim-magnet-pixel, 1));
-  transition: transform 760ms cubic-bezier(.18, .72, .24, 1), opacity 220ms ease;
+  transition: transform 1120ms cubic-bezier(.2, .92, .28, 1.16), opacity 280ms ease;
 }
 .mim-cloud[data-magnet-motion="true"] .mim-cloud-pixels { opacity: .32; }
+.mim-cloud[data-magnetic="true"] { filter: drop-shadow(0 5px 11px var(--mim-cloud-glow)); }
 @media (prefers-reduced-motion: reduce) {
   .mim-cloud svg,
-  .mim-cloud-pixels { transition: none; transform: none; will-change: auto; }
+  .mim-cloud-pixels {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
 }
