@@ -2,8 +2,8 @@ name: NINO Android APK
 
 # Two products come out of one push:
 #   web  -> a signed OTA bundle (about 1 minute). The installed app downloads it by itself (Build button / update banner).
-#   apk  -> the native app (about 5-8 minutes). Only needed when Kotlin/Java/Gradle files under android/ changed.
-# The logic lives in tools/ci/*.sh so it can be updated through the zip; this file rarely needs re-uploading.
+#   apk  -> the native app (about 5-8 minutes). Built for Android sources/assets/Gradle or Android CI pipeline changes.
+# The logic lives in tools/ci/*.sh; those scripts also trigger validation when changed.
 on:
   pull_request:
     branches: [main, master]
