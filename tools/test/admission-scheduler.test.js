@@ -1,22 +1,63 @@
 'use strict';
 
 const assert = require('assert');
-const { GATE_NAMES, summarize } = require('../admission-scheduler');
+const { GATE_NAMES, summarize, runParallel } = require('../admission-scheduler');
 
-assert.strictEqual(GATE_NAMES.length, 4);
-const passing = GATE_NAMES.map((name) => ({ name, status: 'pass' }));
-assert.strictEqual(summarize(passing).accepted, true);
-assert.deepStrictEqual(summarize(passing).problems, []);
+async function main() {
+  assert.strictEqual(GATE_NAMES.length, 4);
 
-const skipped = passing.map((gate) => gate.name === 'android-unit' ? { ...gate, status: 'skipped' } : gate);
-assert.strictEqual(summarize(skipped).accepted, false);
-assert.deepStrictEqual(summarize(skipped).problems, ['gate not passed: android-unit']);
+  const passing = GATE_NAMES.map((name) => ({ name, status: 'pass' }));
+  assert.strictEqual(summarize(passing).accepted, true);
+  assert.deepStrictEqual(summarize(passing).problems, []);
 
-const missing = passing.filter((gate) => gate.name !== 'trusted-water-treatment');
-assert.strictEqual(summarize(missing).accepted, false);
-assert(summarize(missing).problems.includes('gate not passed: trusted-water-treatment'));
+  const skipped = passing.map((gate) => gate.name === 'android-unit' ? { ...gate, status: 'skipped' } : gate);
+  assert.strictEqual(summarize(skipped).accepted, false);
+  assert(summarize(skipped).problems.includes('gate not passed: android-unit'));
 
-const failed = passing.map((gate) => gate.name === 'repository-static-and-core' ? { ...gate, status: 'fail' } : gate);
-assert.strictEqual(summarize(failed).accepted, false);
+  const missing = passing.filter((gate) => gate.name !== 'trusted-water-treatment');
+  assert.strictEqual(summarize(missing).accepted, false);
+  assert(summarize(missing).problems.includes('gate not passed: trusted-water-treatment'));
 
-console.log('admission-scheduler: 8 assertions passed');
+  const failed = passing.map((gate) => gate.name === 'repository-static-and-core' ? { ...gate, status: 'fail' } : gate);
+  assert.strictEqual(summarize(failed).accepted, false);
+  assert(summarize(failed).problems.includes('gate not passed: repository-static-and-core'));
+
+  const duplicate = [...passing, { name: 'android-unit', status: 'pass' }];
+  assert.strictEqual(summarize(duplicate).accepted, false);
+  assert(summarize(duplicate).problems.includes('duplicate gate result: android-unit'));
+
+  assert.strictEqual(summarize([{ name: 'android-unit' }, ...passing]).accepted, false,
+    'malformed gate evidence must fail closed');
+
+  let started = 0;
+  let release;
+  const barrier = new Promise((resolve) => { release = resolve; });
+  const factories = GATE_NAMES.map(async (name) => {
+    started += 1;
+    if (started === GATE_NAMES.length) release();
+    await barrier;
+    return { name, status: 'pass' };
+  });
+  const parallelPromise = runParallel(factories.map((factory) => () => factory));
+  await Promise.resolve();
+  assert.strictEqual(started, GATE_NAMES.length, 'all independent gates must start before any is awaited');
+  const parallelResults = await parallelPromise;
+  assert.strictEqual(summarize(parallelResults).accepted, true);
+
+  const rejected = await runParallel([
+    () => Promise.resolve({ name: 'one', status: 'pass' }),
+    () => Promise.reject(new Error('simulated gate failure')),
+  ]);
+  assert.strictEqual(rejected[1].status, 'fail');
+  assert.match(rejected[1].error, /simulated gate failure/);
+
+  assert.throws(() => runParallel([]), /non-empty array/);
+  assert.throws(() => runParallel([null]), /gate functions/);
+
+  console.log('admission-scheduler: 17 assertions passed');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
