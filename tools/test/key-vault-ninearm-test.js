@@ -50,11 +50,20 @@ const STUB = `(function () {
     const seenOpenAIAuth = [];
     await P.route('https://api.openai.com/**', async route => {
       const req = route.request();
+      const cors = {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': 'authorization,content-type',
+        'access-control-allow-methods': 'POST,OPTIONS'
+      };
+      if (req.method() === 'OPTIONS') {
+        route.fulfill({ status: 204, headers: cors });
+        return;
+      }
       seenOpenAIAuth.push(req.headers()['authorization'] || '');
-      if (req.postDataJSON().stream) {
-        route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: {"type":"response.output_text.delta","delta":"OK"}\n\ndata: {"type":"response.completed","response":{"usage":{"output_tokens":1}}}\n\n' });
+      if ((req.postDataJSON() || {}).stream) {
+        route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: 'data: {"type":"response.output_text.delta","delta":"OK"}\n\ndata: {"type":"response.completed","response":{"usage":{"output_tokens":1}}}\n\n' });
       } else {
-        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'resp_test', output_text: 'OK', output: [{ type: 'message', content: [{ type: 'output_text', text: 'OK' }] }], usage: { output_tokens: 1 } }) });
+        route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ id: 'resp_test', output_text: 'OK', output: [{ type: 'message', content: [{ type: 'output_text', text: 'OK' }] }], usage: { output_tokens: 1 } }) });
       }
     });
     await P.route('https://gateway.9arm.co/**', route => {
