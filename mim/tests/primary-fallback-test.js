@@ -64,6 +64,15 @@ async function main() {
 
   assert.strictEqual(N.ToolBrain.executionAuthority, false);
   assert.strictEqual(typeof N.ToolBrain.execute, 'undefined');
-  console.log('Multi-Brain Primary Fallback: local-only routing, source evidence, abstention, and no memory/tool authority passed.');
+
+  // Verify the real MiM chat event path calls the helper only for an unknown answer.
+  const uiSource = fs.readFileSync(path.join(ROOT, 'mim/mim.js'), 'utf8');
+  const chatSource = fs.readFileSync(path.join(ROOT, 'mim/engine/50-chat.js'), 'utf8');
+  assert.ok(uiSource.includes("m.kind === 'fallback'"), 'UI integration is restricted to the existing fallback result');
+  assert.ok(uiSource.includes('F.resolve(question)'), 'the real MiM chat listener calls the helper');
+  assert.ok(uiSource.includes('requestSeq !== state.chatRequestSeq'), 'stale async results are guarded by turn sequence');
+  assert.ok(chatSource.includes('payload.question = this._asked'), 'chat events carry the originating question');
+
+  console.log('Multi-Brain Primary Fallback: local-only routing, source evidence, abstention, real chat wiring, and no memory/tool authority passed.');
 }
 main().catch(error => { console.error(error); process.exit(1); });
