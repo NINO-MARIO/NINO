@@ -722,13 +722,48 @@ const ALT_ANSWER_CHARS = 60;
         };
       }
       const choices = hard.length === 0 ? altsFrom(ranked, null) : [];
-      // สมองเข็มจัดลำดับตัวเลือกใหม่ตามสไปก์ (ไม่มีการเรียน = ลำดับเดิม)
+      // Prefer the synchronous Registry contract so this legacy generator never awaits a Promise.
+      // A failed/invalid registry result falls back to the proven direct Fly path without changing order.
+      let registryRanked = false;
       try {
-        if (choices.length > 1 && NINO.Spiking) {
-          const order = NINO.Spiking.rerank(NINO.Spiking.tokensOf(input), choices.map(c => c.entry.q));
-          choices.sort((a, b) => order.indexOf(a.entry.q) - order.indexOf(b.entry.q));
+        const registry = NINO.BrainRegistry;
+        const questions = choices.map(c => c.entry.q);
+        if (choices.length > 1 && choices.length <= 16 && input.length <= 2048 &&
+            registry && typeof registry.invokeSync === 'function') {
+          const result = registry.invokeSync('fly.ranker', {
+            requestId: 'thinker-fly-' + Date.now().toString(36),
+            task: 'fly.rank',
+            input: { text: input, candidates: questions },
+            contextRefs: [],
+            constraints: { deadlineMs: 50 },
+            policy: { network: 'local-only' }
+          });
+          const ranked = result && result.status === 'ok' && result.value && result.value.candidates;
+          if (Array.isArray(ranked) && ranked.length === questions.length &&
+              new Set(ranked).size === questions.length &&
+              ranked.every(q => questions.indexOf(q) >= 0)) {
+            const byQuestion = new Map(choices.map(c => [c.entry.q, c]));
+            const reordered = ranked.map(q => byQuestion.get(q));
+            if (reordered.every(Boolean)) {
+              choices.splice(0, choices.length, ...reordered);
+              registryRanked = true;
+            }
+          }
         }
-      } catch (e) { /* ใช้ลำดับเดิม */ }
+      } catch (e) { /* ใช้เส้นทางสำรองเดิม */ }
+      if (!registryRanked) {
+        try {
+          if (choices.length > 1 && NINO.Spiking) {
+            const order = NINO.Spiking.rerank(NINO.Spiking.tokensOf(input), choices.map(c => c.entry.q));
+            if (Array.isArray(order) && order.length === choices.length &&
+                new Set(order).size === choices.length &&
+                order.every(q => choices.some(c => c.entry.q === q))) {
+              const byQuestion = new Map(choices.map(c => [c.entry.q, c]));
+              choices.splice(0, choices.length, ...order.map(q => byQuestion.get(q)));
+            }
+          }
+        } catch (e) { /* ใช้ลำดับเดิม */ }
+      }
       if (choices.length) {
         yield step('alt', 'ยังไม่มั่นใจ จึงเสนอ ' + choices.length + ' เส้นทางให้เลือก');
         return {
