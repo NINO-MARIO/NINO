@@ -8,7 +8,7 @@ META=$(gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.change
 IFS=$'\t' read -r STATE DRAFT CHANGED BASE SHA <<< "$META"
 BEHIND=$(gh api "repos/$REPO/compare/$BASE...$SHA" --jq '.behind_by')
 FILES=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
-FILE_COUNT=$(printf '%s\\n' "$FILES" | awk 'NF {n++} END {print n+0}')
+FILE_COUNT=$(printf '%s\n' "$FILES" | awk 'NF {n++} END {print n+0}')
 if [ "$FILE_COUNT" -ne "$CHANGED" ]; then
   echo "FAIL  อ่านรายการไฟล์ PR ได้ $FILE_COUNT รายการ แต่ GitHub ระบุ changed_files=$CHANGED; ปฏิเสธการตรวจแบบไม่ครบ"
   exit 1
