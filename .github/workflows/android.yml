@@ -67,6 +67,8 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
+      - name: Retro-sci-fi kawaii UI typography and status-chip contract
+        run: node tools/test/retro-ui.test.js
       - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
           node tools/test/web.test.js
