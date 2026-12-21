@@ -216,6 +216,9 @@ jobs:
       diff_digest: ${{ steps.verify.outputs.diff_digest }}
       source_branch: ${{ steps.verify.outputs.source_branch }}
       changed_count: ${{ steps.verify.outputs.changed_count }}
+      impact_digest: ${{ steps.impact.outputs.impact_digest }}
+      impact_tier: ${{ steps.impact.outputs.impact_tier }}
+      impact_unknown_count: ${{ steps.impact.outputs.impact_unknown_count }}
     steps:
       - name: Checkout exact candidate tree without write credentials
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -296,6 +299,33 @@ jobs:
             echo "source_branch=$SOURCE_BRANCH"
             echo "changed_count=$CHANGED_COUNT"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Compute trusted dependency impact from exact candidate diff
+        id: impact
+        env:
+          CANDIDATE: ${{ github.workspace }}/candidate
+          TRUSTED: ${{ github.workspace }}/trusted
+          MAIN_SHA: ${{ steps.verify.outputs.main_sha }}
+          CANDIDATE_SHA: ${{ steps.verify.outputs.candidate_sha }}
+        run: |
+          set -euo pipefail
+          REPORT="$RUNNER_TEMP/dependency-impact.json"
+          node "$TRUSTED/tools/dependency-impact.js" --root "$CANDIDATE" --base "$MAIN_SHA" --head "$CANDIDATE_SHA" > "$REPORT"
+          DIGEST="$(sha256sum "$REPORT" | awk '{print $1}')"
+          TIER="$(jq -r '.tier' "$REPORT")"
+          UNKNOWN_COUNT="$(jq -r '.unknown_source_paths | length' "$REPORT")"
+          echo "impact_digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "impact_tier=$TIER" >> "$GITHUB_OUTPUT"
+          echo "impact_unknown_count=$UNKNOWN_COUNT" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Dependency impact (static source evidence)"
+            echo "- Tier: $TIER"
+            echo "- Unknown source paths: $UNKNOWN_COUNT"
+            echo "- SHA-256: $DIGEST"
+            jq -r '"- Changed paths: " + (.changed_paths | join(", "))' "$REPORT"
+            jq -r '"- Affected consumers: " + ([.affected_consumers[].path] | unique | join(", "))' "$REPORT"
+            echo "- Confidence: partial; graph limitations are recorded in the report."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run trusted-base Script Water Treatment
         env:
@@ -434,6 +464,9 @@ jobs:
           CANDIDATE_SHA: ${{ needs.trusted-static-admission.outputs.candidate_sha }}
           MAIN_SHA: ${{ needs.trusted-static-admission.outputs.main_sha }}
           DIFF_DIGEST: ${{ needs.trusted-static-admission.outputs.diff_digest }}
+          IMPACT_DIGEST: ${{ needs.trusted-static-admission.outputs.impact_digest }}
+          IMPACT_TIER: ${{ needs.trusted-static-admission.outputs.impact_tier }}
+          IMPACT_UNKNOWN_COUNT: ${{ needs.trusted-static-admission.outputs.impact_unknown_count }}
           METADATA_RESULT: ${{ needs.commit-generated-metadata.result }}
           STATIC_RESULT: ${{ needs.trusted-static-admission.result }}
           REGRESSION_RESULT: ${{ needs.trusted-regression.result }}
@@ -446,6 +479,9 @@ jobs:
           [ "$STATIC_RESULT" = success ] || ACCEPTED=false
           [ "$REGRESSION_RESULT" = success ] || ACCEPTED=false
           [ -n "$CANDIDATE_SHA" ] && [ -n "$MAIN_SHA" ] && [ -n "$DIFF_DIGEST" ] || ACCEPTED=false
+          [ -n "$IMPACT_DIGEST" ] && [ -n "$IMPACT_TIER" ] || ACCEPTED=false
+          if ! [[ "$IMPACT_UNKNOWN_COUNT" =~ ^[0-9]+$ ]]; then ACCEPTED=false; IMPACT_UNKNOWN_COUNT=999; fi
+          IMPACT_TIER="${IMPACT_TIER:-unavailable}"
 
           RUN_JSON="$(gh api "repos/$GH_REPO/actions/runs/$SOURCE_RUN_ID")"
           if ! jq -e \
@@ -476,6 +512,9 @@ jobs:
             --arg candidateHeadSha "$CANDIDATE_SHA" \
             --arg baseMainSha "$MAIN_SHA" \
             --arg diffDigest "$DIFF_DIGEST" \
+            --arg impactDigest "$IMPACT_DIGEST" \
+            --arg impactTier "$IMPACT_TIER" \
+            --argjson impactUnknownCount "$IMPACT_UNKNOWN_COUNT" \
             --arg sourceBranch "$SOURCE_BRANCH" \
             --arg metadataResult "$METADATA_RESULT" \
             --arg staticResult "$STATIC_RESULT" \
@@ -490,6 +529,11 @@ jobs:
                 candidateHeadSha: $candidateHeadSha,
                 baseMainSha: $baseMainSha,
                 diffDigestSha256: $diffDigest,
+                dependencyImpact: {
+                  reportSha256: $impactDigest,
+                  tier: $impactTier,
+                  unknownSourcePathCount: $impactUnknownCount
+                },
                 sourceBranch: $sourceBranch,
                 gates: {
                   trustedMetadataWriter: $metadataResult,
@@ -507,6 +551,7 @@ jobs:
             echo "- Candidate: $CANDIDATE_SHA"
             echo "- Base main: $MAIN_SHA"
             echo "- Diff SHA-256: $DIFF_DIGEST"
+            echo "- Dependency impact: $IMPACT_TIER (unknown source paths: $IMPACT_UNKNOWN_COUNT; SHA-256: $IMPACT_DIGEST)"
             echo "- Metadata writer: $METADATA_RESULT"
             echo "- Trusted static admission: $STATIC_RESULT"
             echo "- Trusted regression: $REGRESSION_RESULT"
