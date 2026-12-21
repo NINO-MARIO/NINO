@@ -43,6 +43,8 @@ jobs:
         run: node mim/tests/loader-order-test.js
       - name: PR #205 permanent system registry integrity
         run: node tools/test/pr205-system-registry.test.js
+      - name: Session continuity and forward-evolution regression
+        run: node tools/test/dependency-impact.test.js
       - name: Thai lexicon segmentation boundary regression tests (offline)
         run: node mim/tests/lexicon-segmentation-test.js
       - name: Keyboard Brain specialist regression tests (offline)

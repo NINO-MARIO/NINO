@@ -1,6 +1,6 @@
 # NINO Adaptive Admission Gate
 
-Status: This branch adds the first trusted post-candidate admission controller. The controller produces exact-SHA evidence but does **not** promote `main`. A durable evidence ledger/cache, dependency-impact graph, and main-promotion adapter remain unimplemented.
+Status: The trusted post-candidate controller is operational and was verified by post-merge smoke run `50722438378` on 2026-12-21. Its exact-SHA evidence artifact reports `accepted: true` for candidate `4fe99a46f5a59c8605009c0f01c3ab54c170c8ba` against main `693b1bc2d3e5ddceb96d9f5cfc5c69aa297638b2`. The controller does **not** promote or merge `main`. An ACCEPT candidate is eligible to enter the normal non-draft PR lifecycle; `pull_request` and `synchronize` checks must pass on the exact PR head before a merge commit can enter `main`. A partial static dependency-impact analyzer is included; a durable evidence ledger/cache, full capability regression, and PR handoff automation remain incomplete.
 
 ## Purpose and reuse
 
@@ -24,15 +24,16 @@ The writer:
 
 1. Re-fetches the source run from GitHub and verifies run ID, workflow path, event, repository, branch, and exact source head SHA.
 2. Checks out the exact candidate commit and trusted `main`; requires the candidate to descend from the exact current main SHA.
-3. Re-runs only trusted `tools/make-now.js` and `tools/make-manifests.py` against the candidate tree. It never downloads or trusts candidate-produced artifact contents.
-4. Restricts changes to the fixed generated metadata allowlist, checks symlinks and unexpected paths, re-checks both remote refs, and uses a non-force push to the candidate branch only.
+3. Re-runs the trusted default-branch `house/build.js --write`, `tools/make-now.js`, and `tools/make-manifests.py` against the exact candidate checkout. The House builder receives the minimum GitHub read context needed to collect repository facts. It never downloads or trusts candidate-produced artifact contents.
+4. Restricts changes to the fixed generated metadata allowlist, including `house/state.json`, checks symlinks and unexpected paths, re-checks both remote refs, and uses a non-force push to the candidate branch only.
 
-This is the only job with `contents: write`. It does not execute candidate scripts, promote code, update `main`, or commit `house/state.json`.
+This is the only job with `contents: write`. It does not execute candidate scripts, promote code, or update `main`. The generated House snapshot records the exact pre-metadata candidate SHA.
 
 ### Trusted static admission
 
 After metadata regeneration, `trusted-static-admission` checks out the exact resulting candidate SHA and the trusted default branch. It independently verifies the source run and current refs, calculates a SHA-256 digest of the exact base-to-head diff, then runs:
 
+- trusted-main `tools/dependency-impact.js` against the exact base/head diff, recording mapped consumers, unmapped source paths, risk tier, and a report digest;
 - trusted-main `tools/script-filter.js` against the candidate tree, including immutable PR #205 baseline, script admission records, regression wiring, and capability-map preservation;
 - trusted-main `tools/check.js --strict` against the candidate tree;
 - trusted-main NOW and manifest generators in check mode / regeneration mode, then fails if committed generated outputs differ.
@@ -55,7 +56,7 @@ The static and regression jobs are independent after metadata generation and run
 
 - The controller does not promote or merge candidates into `main`.
 - There is no durable, content-addressed evidence ledger/cache; workflow artifacts expire.
-- There is no verified dependency-impact graph to raise risk based on transitive consumers.
+- Dependency impact is a partial static graph: it follows resolvable CommonJS/ESM imports, unique repository-owned Kotlin imports, HTML script entrypoints, and existing skill-manifest relationships. Dynamic imports, reflection, dependency injection, runtime call paths, and every non-code manifest are not inferred; unmapped source paths are reported as unknown. It informs risk/evidence but is not yet a complete runtime impact proof.
 - The current regression suite is focused; it does not execute every test named by the PR #205 capability map.
 - Runtime/device integration, release signing, OTA publication, and APK publication are not part of this admission controller.
 - A candidate can delay or prevent its own trigger workflow from completing; this is a denial-of-service limitation, not a path to trusted acceptance.
@@ -68,7 +69,7 @@ The static and regression jobs are independent after metadata generation and run
 4. **Preflight and classify** — trusted Script Water Treatment and static checks validate the exact candidate; unknown paths are Deep and candidate labels cannot downgrade risk.
 5. **Parallel validation** — run independent trusted static and credential-isolated regression groups, preserving individual outcomes and skipped states.
 6. **Evaluate** — accept only complete, current, reproducible evidence bound to base SHA, candidate SHA, main SHA, diff digest, policy version, and tool version.
-7. **Promote** — only a future explicitly authorized adapter may fast-forward `main` using expected-SHA compare-and-swap. If main moves, stop and rebuild/retest. Never force-update or rewrite history.
+7. **Promote** — submit an ACCEPT candidate as a normal non-draft Pull Request into `main`. Require `pull_request` and `synchronize` checks against the exact PR head SHA, including Static Gate, CODEMAP, required regression, and trusted evidence. Merge with a merge commit only after all required checks pass; verify the resulting merge SHA on `main`. If `main` moves, merge the new `main` into the PR branch without rewriting history, then rerun exact-head checks. Never write directly to `main`, force-update, rebase, or rewrite shared history.
 
 ## Risk tiers
 
@@ -92,7 +93,7 @@ Independent human or AI review may be requested as advisory input, but it is **n
 
 ## Outcomes
 
-- **ACCEPT** — all required trusted evidence is complete, current, and reproducible; candidate may be considered for promotion.
+- **ACCEPT** — all required trusted evidence is complete, current, and reproducible; candidate may be submitted as a normal non-draft PR and must pass the separate PR exact-head checks before merge.
 - **QUARANTINE** — evidence is missing, stale, ambiguous, or inconclusive; candidate remains outside main.
 - **REJECT** — the change is unnecessary, duplicative, violates policy, or has a confirmed unacceptable defect.
 
@@ -107,17 +108,17 @@ Script Water Treatment remains the mandatory script admission layer. It verifies
 - PR #205 and immutable ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba` remain untouched.
 - Preserve remote Git history; no force push, history rewrite, or remote pruning.
 - Candidate branches are workspaces only; no candidate-side operation may update `main`.
-- Promotion must use expected-SHA compare-and-swap and fast-forward only.
+- Promotion to `main` must occur through a verified non-draft PR and merge commit; direct ref updates and fast-forward bypasses are not the delivery path.
 - If the expected main SHA changes, promotion stops and affected gates rerun.
 - Existing `tools/merge-guard.js` remains a legacy PR compatibility check until a separately verified replacement covers its use cases.
 - Do not claim APK/runtime deployment from policy, workflow, or documentation changes.
 
 ## Remaining phases
 
-1. **Dependency impact** — derive affected consumers from repository-owned manifests and verified imports; unknown edges raise risk.
+1. **Complete dependency impact** — extend the current source-evidenced graph to additional repository-owned manifests and verified runtime boundaries; keep unknown edges explicit and risk-elevating.
 2. **Full capability regression** — use the PR #205 capability map to run all applicable trusted tests, with explicit coverage for gaps and unsupported runtime paths.
 3. **Evidence ledger/cache** — persist content-addressed evidence with policy/tool versions, exact inputs, result, and source. Reuse only exact deterministic matches.
-4. **Promotion adapter** — implement non-force expected-SHA fast-forward update, then verify resulting main SHA and trigger push workflows. No PR API is required.
+4. **PR handoff automation** — if automated promotion is later authorized, create/update a normal PR, observe `pull_request`/`synchronize` checks on its exact head, and merge only with the approved merge-commit method after all gates pass. Do not implement a direct-to-main or fast-forward bypass.
 5. **Adversarial evaluation** — test false-pass, stale evidence, concurrent main updates, missing/skipped checks, path-classification bypass, candidate-authored test manipulation, metadata-writer path attacks, and runner isolation.
 
 A phase is complete only when implementation, regression tests, exact-SHA execution evidence, and known limitations are recorded.

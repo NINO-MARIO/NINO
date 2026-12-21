@@ -319,7 +319,7 @@
   "tools/claude-proxy/README.md": "วิธี deploy proxy ของ Claude และตั้งค่าในแอป",
   "tools/claude-proxy/server.js": "proxy ฝั่งเจ้าของ: ถือ Anthropic key บนเซิร์ฟเวอร์ ตรวจรหัส จำกัดโมเดลและขนาด",
   "tools/file-roles.json": "บทบาทของแต่ละไฟล์ (ต้นทางของแผนที่ไฟล์ใน NOW.md) — เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นี่",
-  "tools/gen-codemap.js": "ตัวสร้างแผนที่โค้ด house/CODEMAP.md จากไฟล์จริง (บทบาท บรรทัด ชื่อระดับบนสุด ลำดับ script ops ของ native) กำหนดผลได้ ด่าน check.js เทียบทุกครั้ง",
+  "tools/gen-codemap.js": "สร้าง house/CODEMAP.md และ source-evidenced dependency graph สำหรับวิเคราะห์ผู้ใช้ไฟล์ย้อนกลับ (require/import, Kotlin imports, HTML entrypoints, skill manifests); ระบุข้อจำกัด ไม่อ้าง runtime reachability",
   "tools/lane-check.py": "ตรวจว่า PR ที่เปิดอยู่แตะไฟล์ในเลนเดียวกับงานของเราหรือไม่ (อ่านอย่างเดียว)",
   "tools/lanes.json": "แผนที่เลนของงานคู่ขนาน Claude กับ ChatGPT (ใช้กับ tools/lane-check.py)",
   "tools/lessons/check-ledger.js": "ตรวจบันทึกความพลาด: รายการปิดแล้วต้องมีประตูจริงในโปรเจกต์",
@@ -446,5 +446,6 @@
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
-  "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md": "นโยบายวงจรส่งมอบงานผ่าน GitHub: ประตูตรวจของทีม, pull_request/synchronize, exact Head SHA, Static Gate/CODEMAP, เงื่อนไข Merge, การรักษาประวัติ และการปิด PR/งาน; แนวทางอ้างอิงสำหรับรีโปอื่นโดยต้องปรับตามกติกาจริง"
+  "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md": "นโยบายวงจรส่งมอบงานผ่าน GitHub: ประตูตรวจของทีม, pull_request/synchronize, exact Head SHA, Static Gate/CODEMAP, เงื่อนไข Merge, การรักษาประวัติ และการปิด PR/งาน; แนวทางอ้างอิงสำหรับรีโปอื่นโดยต้องปรับตามกติกาจริง",
+  "tools/dependency-impact.js": "วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic"
 }

@@ -30,6 +30,7 @@ for f in index.html js/local-llm.js js/llm-hub.js js/llm-providers.js mim/mim.js
 done
 
 run "ตรวจโครงสร้างแบบเข้ม (check.js --strict)" node tools/check.js --strict
+run "dependency impact graph: deterministic reverse-consumer traversal" node tools/test/dependency-impact.test.js
 run "ไฟล์สร้างอัตโนมัติตรงกับโค้ด (NOW.md)" node tools/make-now.js --check
 run "ไฟล์ packs ตรงกับโค้ด" python3 tools/make-packs.py --check
 
