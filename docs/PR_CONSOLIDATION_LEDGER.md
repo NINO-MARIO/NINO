@@ -112,3 +112,44 @@ The following milestones were verified against GitHub PR metadata while refreshi
 | #301 | Open at refresh time | Operator start guide, handoff clarification, and historical ledger refresh; check current head and exact-head CI on GitHub |
 
 For any later session, the live GitHub PR list is authoritative. This table is a dated continuation note and must be refreshed or superseded when those PRs change state.
+
+## Verified continuation after the PR #291 snapshot — 2026-12-22 09:45 UTC+7
+
+This note supplements the historical snapshot above. The dated tables are preserved; live GitHub state remains authoritative.
+
+- Current `main`: `ac4166a9c79d4309256983530017b1bdb8c45d19`.
+- PR #301 is merged at `a43caf20d129801656492e1ba7a4fae1a071972a`; the earlier “Open at refresh time” row above is historical.
+- PR #307 is merged at `967516df773fa4be0db7d18c9e640ccae59b0104` (bounded Terminal Agent candidate-loop policy).
+- PR #309 is merged at `2247a8f6fd16a078fbed0c3547d43a389e3d1f0a` (Purple House persona contracts).
+- PR #310 is merged at `ac4166a9c79d4309256983530017b1bdb8c45d19` (persona-to-Mini-Agent session adapter). Its exact-head required checks passed; APK and OTA publication were skipped by PR policy. Post-merge main checks were still running at this note's capture time.
+- PR #311 was closed unmerged as superseded after main advanced; its documentation changes are preserved in the clean-main-based PR #312. The old branch/history was retained.
+- PR #312 is the current documentation clarification PR, based on the exact current main SHA above. Its intended changes are the trusted-bootstrap history, candidate-loop promotion boundary, and this dated ledger continuation; exact-head CI must be checked live before merge.
+
+### Open issue scope at this checkpoint
+
+- Issue #166 remains the parent implementation/audit record; its old checklist is not a list of wholly unimplemented work.
+- Issue #204 remains open only for live Claude Code hook/session receipt and acknowledgement evidence. The opt-in read-only hook and tests already exist; no live injection is claimed.
+- Issue #250 remains open for the distinct server-side `main` ruleset/promotion-governance gap. The PR-level trusted Check Runs loop is operational. Runner benchmarking is optional and not a PR admission prerequisite.
+
+Do not use this continuation note as live CI evidence. Re-fetch current PR heads, base SHAs, changed-file lists, check-runs, and branch/ruleset state before any merge or promotion.
+
+## Verified continuation after the PR #291 snapshot — 2026-12-22 10:05 UTC+7
+
+This note supplements the historical snapshot and the earlier continuation above. The dated tables are preserved; live GitHub state remains authoritative.
+
+- Current `main`: `ef24a88c3f1bad20158aac241f1bf811ab5c5c95`.
+- PR #301 is merged at `a43caf20d129801656492e1ba7a4fae1a071972a`; the earlier “Open at refresh time” row above is historical.
+- PR #307 is merged at `967516df773fa4be0db7d18c9e640ccae59b0104` (bounded Terminal Agent candidate-loop policy).
+- PR #309 is merged at `2247a8f6fd16a078fbed0c3547d43a389e3d1f0a` (Purple House persona contracts).
+- PR #310 is merged at `ac4166a9c79d4309256983530017b1bdb8c45d19` (persona-to-Mini-Agent session adapter; 12/12 adapter assertions passed).
+- PR #313 is merged at `ef24a88c3f1bad20158aac241f1bf811ab5c5c95` (Council-to-House-bus envelope adapter; 6/6 adapter assertions passed).
+- PR #311 and #312 were closed unmerged as superseded after main advanced. Their documentation changes are preserved in this clean-main-based documentation PR; their branches and commit history were retained.
+- This PR is the current documentation refresh, based on the exact current main SHA above. It records the restored PR Check Runs loop, the separate main ruleset gap, the Council-to-Mini-Agent and Council-to-Bus contract adapters, and the remaining absence of live bus publishing/consumer delivery.
+
+### Open issue scope at this checkpoint
+
+- Issue #166 remains the parent implementation/audit record; old phase checklists are not a list of wholly unimplemented work.
+- Issue #204 remains open only for live Claude Code hook/session receipt and acknowledgement evidence. The opt-in read-only hook and tests exist; no live injection is claimed.
+- Issue #250 remains open for the distinct server-side `main` ruleset/promotion-governance gap. The PR-level trusted Check Runs loop is operational. Runner benchmarking is optional and not a PR admission prerequisite.
+
+Do not use this continuation note as live CI evidence. Re-fetch current PR heads, base SHAs, changed-file lists, check-runs, and branch/ruleset state before any merge or promotion.
