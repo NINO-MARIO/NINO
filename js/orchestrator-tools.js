@@ -236,6 +236,51 @@ function isChatGPTProductOnlyRequest(userText) {
     return !explicitNinoTarget;
 }
 
+function buildCreatorIntentEnvelope(userText, preFlight, ghTurn, toolName, gh) {
+    const raw = String(userText || '').trim();
+    const explicitTask = /^(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|research|patch|ช่วย|ขอให้|เริ่มทำ|ทำต่อ|ทำเลย|ลงมือทำ|พัฒนา|แก้|เพิ่ม|ลบ|ปรับ|เปลี่ยน|ดำเนินการต่อ|i want you to\\b|i need you to\\b|help me\\b)/i.test(raw)
+        || /^(?:can|could) you (?:please )?(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|research|patch)\\b/i.test(raw);
+    const proposal = !explicitTask && /^(?:can we|could we|should we|would we|what if|เราสามารถ|เราควร|ถ้าเรา|มีทางไหม|เป็นไปได้ไหม)/i.test(raw);
+    const question = !explicitTask && !proposal && (/^(?:how|why|what|where|when|who|can you|could you|would you|will you|do we|does NINO|is NINO|ทำไม|อย่างไร|ยังไง|อะไร|ที่ไหน|เมื่อไร|ได้ไหม)/i.test(raw)
+        || !!(preFlight && (preFlight.intent === 'EXPLAIN' || preFlight.intent === 'CHAT')));
+    const intentClass = proposal ? 'PROPOSAL' : question ? 'QUESTION' : ghTurn ? 'TASK' : 'EXPLORE';
+    const scope = gh && typeof gh.scope === 'function' ? gh.scope() : null;
+    const explicitNinoTarget = /\\bNINO\\b|NINO(?:'s)?\\s+(?:project|repo|repository|code|app|tools|lane)|(?:ใน|ของ|สำหรับ)\\s*NINO/i.test(raw);
+    const targetReady = !!(ghTurn && explicitNinoTarget && scope && scope.owner && scope.repo && scope.branch);
+    const repository = targetReady ? String(scope.owner + '/' + scope.repo).toLowerCase() : '';
+    const taskAuthorized = targetReady && intentClass === 'TASK';
+    const allowedActions = [];
+    if (taskAuthorized) {
+        allowedActions.push('gh_edit', 'gh_create', 'gh_push', 'gh_commit', 'gh_pr');
+        if (/(?:ลบ|เอาออก|delete|remove|drop)/i.test(raw)) allowedActions.push('gh_delete');
+        if (/(?:ย้าย|เปลี่ยนชื่อ|move|rename)/i.test(raw)) allowedActions.push('gh_move');
+        if (/(?:คืนค่า|กู้คืน|restore)/i.test(raw)) allowedActions.push('gh_restore');
+        if (/(?:ทิ้ง|discard|ยกเลิก.{0,12}stage)/i.test(raw)) allowedActions.push('gh_discard');
+        if (/(?:สร้างโฟลเดอร์|สร้างไดเรกทอรี|mkdir|make directory)/i.test(raw)) allowedActions.push('gh_mkdir');
+    }
+    const impact = toolName === 'gh_pr' ? 'pull-request-create'
+        : toolName === 'gh_commit' ? 'repository-commit'
+        : (toolName === 'gh_delete' || toolName === 'gh_discard') ? 'destructive'
+        : 'repository-stage-write';
+    return {
+        schemaVersion: 1,
+        instructionRaw: raw,
+        intentClass: intentClass,
+        target: targetReady ? { type: 'NINO_PROJECT', repository: repository, branch: scope.branch } : { type: 'UNRESOLVED' },
+        requestedOutcome: raw,
+        authorization: taskAuthorized ? 'explicit-current-turn' : 'none',
+        impact: impact,
+        scopeInclusions: taskAuthorized ? [repository + '@' + scope.branch] : [],
+        scopeExclusions: ['merge', 'release', 'deploy', 'permission changes', 'secret changes'],
+        approvalBinding: taskAuthorized ? { repository: repository, branch: scope.branch, instructionRaw: raw, allowedActions: allowedActions.slice() } : null,
+        allowedActions: allowedActions,
+        mutationAllowed: taskAuthorized && allowedActions.indexOf(toolName) >= 0,
+        source: 'orchestrator-user-turn'
+    };
+}
+
+window.ninoCreatorIntentPolicy = { buildForTool: buildCreatorIntentEnvelope };
+
 async function orchestratorRun(userText) {
     window.ninoCreatorIntent = null;
     if (isChatGPTProductOnlyRequest(userText)) {
@@ -450,7 +495,15 @@ ${formatAgentHistory(history)}`;
             if (item)
                 updateChecklistItem(item.id, 'in_progress');
             const _t0 = Date.now();
-            const result = await dispatchTool(call);
+            let result;
+            if (String(call.name || '').indexOf('gh_') === 0)
+                window.ninoCreatorIntent = buildCreatorIntentEnvelope(userText, preFlight, ghTurn, call.name, window.ninoGH);
+            try {
+                result = await dispatchTool(call);
+            }
+            finally {
+                window.ninoCreatorIntent = null;
+            }
             if (window.ninoAgent)
                 window.ninoAgent.noteTool(call.name, JSON.stringify(result && result.result != null ? result.result : '').length, Date.now() - _t0);
             if (item) {
