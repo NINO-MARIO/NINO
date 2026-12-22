@@ -480,12 +480,6 @@ async function dispatchGH(call) {
         const rv = await gh.stageText(p, t);
         return { ok: true, result: `staged ${p} rev=${rv}`, error: null };
     }
-    if (call.name === 'gh_mkdir') {
-        const dp = String(a.path || '').replace(/^\/+|\/+$/g, '');
-        if (!dp)
-            return { ok: false, result: null, error: 'ต้องมี path' };
-        return gh.run('gh_create', { path: dp + '/.gitkeep', content: '' });
-    }
     if (call.name === 'gh_commit' && !a.branch) {
         const slug = String(a.message || 'change').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'change';
         return gh.run('gh_commit', { ...a, branch: 'nino/' + slug + '-' + Date.now().toString(36) });
