@@ -37,7 +37,7 @@ The candidate loop is the worker; GitHub Actions is the reproducible conveyor; M
 
 ## Bounded repair policy
 
-1. A task starts with a stable `task_id`, objective, acceptance criteria, exact base SHA, target branch, allowed paths, risk tier, required gates, and rollback plan.
+1. A task starts with a stable `task_id`, objective, acceptance criteria, exact base SHA, target branch, allowed paths, risk tier, required gates, and rollback plan. The trusted-base admission policy must derive the risk tier and gate set from the exact candidate diff; never accept them from candidate payload, issue text, or model output.
 2. Each candidate commit gets a new full head SHA and diff digest. Evidence from another SHA is stale.
 3. On a failed gate, fetch the actual failing job/step evidence before proposing a repair. Do not retry the same unexamined operation.
 4. Permit at most three repair attempts for one candidate task. The third failed attempt moves the task to `blocked`; preserve the evidence and stop rather than looping forever.
@@ -50,7 +50,7 @@ The new `tools/terminal-agent-loop-policy.js` is deliberately pure: it models li
 ## Promotion and risk tiers
 
 - Tier 0: read/search/diagnose; no repository mutation.
-- Tier 1: ordinary reversible changes; require exact diff review, required checks, and rollback evidence.
+- Tier 1: ordinary reversible changes; require the complete standard admission gate set, exact diff review, required checks, and rollback evidence.
 - Tier 2: core architecture, CI-adjacent or security-sensitive changes; require the full deep gate set, a bound test-matrix digest, rollback evidence, and an audit-record digest. Independent review may be requested as advisory input but is not a mandatory merge gate under the current Adaptive Admission policy.
 - Tier 3: secrets, credentials, signing, permission grants, production/release, destructive data changes, security-control removal, or changes that increase agent authority. Require the deep gate set, bound test-matrix and audit evidence, and explicit owner authorization scoped to the task, head SHA, and action.
 
