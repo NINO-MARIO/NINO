@@ -255,10 +255,6 @@ class MainActivity : Activity(), BridgeHost {
                 "window.dispatchEvent(new CustomEvent('nino:memory-pressure',{detail:{level:$level}}))",
                 null
             )
-            Thread {
-                try { app.unloadLlmIfInitialized() }
-                catch (e: Throwable) { app.log.log(RingLog.W, "memory", "model release under pressure failed: ${e.javaClass.simpleName}") }
-            }.apply { isDaemon = true; name = "nino-memory-pressure-release"; start() }
         }
     }
 
