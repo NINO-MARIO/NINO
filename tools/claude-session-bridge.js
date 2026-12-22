@@ -14,11 +14,11 @@ const DEFAULTS = Object.freeze({
   maxComments: 6,
   maxBodyChars: 1600,
   maxContextChars: 7600,
-  maxPages: 5,
+  maxPages: 3,
   maxBusMessages: 2,
   maxBusCommentChars: 8000,
   maxBusContentChars: 1800,
-  timeoutMs: 5000,
+  timeoutMs: 1800,
   apiBase: 'https://api.github.com',
 });
 
@@ -90,7 +90,8 @@ function parseBusComment(comment, config) {
   if (!body.startsWith('<!-- NINO-HOUSE-BUS/1')) return null;
   if (body.length > DEFAULTS.maxBusCommentChars) throw new Error('House bus comment exceeds the bounded transport size');
   const match = marker.exec(body);
-  if (!match || match[1] !== config.taskId) throw new Error('House bus comment marker or task ID is invalid');
+  if (!match) throw new Error('House bus comment marker is invalid');
+  if (match[1] !== config.taskId) return null;
   let envelope;
   try { envelope = JSON.parse(match[2]); }
   catch (_) { throw new Error('House bus comment contains invalid JSON'); }
@@ -113,7 +114,8 @@ function parseReceiptComment(comment, config) {
   if (body.length > 4000) throw new Error('House delivery receipt comment exceeds the bounded size');
   const marker = /^<!-- NINO-HOUSE-RECEIPT\/1 task_id=([a-z0-9][a-z0-9-]{7,99}) -->\s*```json\s*([\s\S]*?)\s*```\s*$/;
   const match = marker.exec(body);
-  if (!match || match[1] !== config.taskId) throw new Error('House receipt marker or task ID is invalid');
+  if (!match) throw new Error('House receipt marker is invalid');
+  if (match[1] !== config.taskId) return null;
   let receipt;
   try { receipt = JSON.parse(match[2]); }
   catch (_) { throw new Error('House receipt comment contains invalid JSON'); }
@@ -384,8 +386,10 @@ async function runHook(rawInput, options) {
       })
       .slice(0, DEFAULTS.maxBusMessages);
   }
-  const detail = buildContextDetailed(legacyComments, config, input.hook_event_name, pendingMessages,
-    fetched.truncated ? 'comment history reached the configured page bound; sequence continuity was checked before delivery' : '');
+  const deliveryNote = busComments.length && !pendingMessages.length
+    ? 'No pending unacknowledged House bus messages for this consumer.'
+    : (fetched.truncated ? 'comment history reached the configured page bound; sequence continuity was checked before delivery' : '');
+  const detail = buildContextDetailed(legacyComments, config, input.hook_event_name, pendingMessages, deliveryNote);
   if (ledgerPath && consumerId) {
     let ledger = deliveryStore.readLedger(ledgerPath);
     for (const messageId of detail.emittedMessageIds) {
