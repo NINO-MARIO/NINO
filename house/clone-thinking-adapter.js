@@ -71,6 +71,11 @@ function createRoster(entries) {
       errors.push('entries[' + index + '] must contain persona_id and participant_card');
       return;
     }
+    const unknown = Object.keys(entry).filter(key => key !== 'persona_id' && key !== 'participant_card');
+    if (unknown.length) {
+      unknown.forEach(key => errors.push('entries[' + index + ']: unknown field ' + key));
+      return;
+    }
     const result = createAssignment(entry.persona_id, entry.participant_card);
     if (!result.ok) {
       result.errors.forEach(error => errors.push('entries[' + index + ']: ' + error));
@@ -111,10 +116,10 @@ function createSession(input) {
     created_at: input.created_at,
     updated_at: input.created_at,
     status: 'proposed',
-    participants: input.entries.map(entry => Object.assign({}, entry.participant_card, {
-      capabilities: entry.participant_card.capabilities.slice(),
-      context_allowlist: entry.participant_card.context_allowlist.slice(),
-    })),
+    participants: input.entries.map(entry => Object.freeze(Object.assign({}, entry.participant_card, {
+      capabilities: Object.freeze(entry.participant_card.capabilities.slice()),
+      context_allowlist: Object.freeze(entry.participant_card.context_allowlist.slice()),
+    }))),
     max_rounds: 2,
     turn_count: 0,
   };
@@ -126,7 +131,7 @@ function createSession(input) {
     ok: true,
     errors: [],
     session: Object.freeze(Object.assign({}, session, {
-      participants: Object.freeze(session.participants.map(participant => Object.freeze(participant))),
+      participants: Object.freeze(session.participants.slice()),
     })),
     assignments: roster.assignments,
   };
