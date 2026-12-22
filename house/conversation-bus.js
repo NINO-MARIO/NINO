@@ -190,7 +190,9 @@ function advanceDelivery(record, nextStatus, updatedAt, evidence) {
     }
     return { ok: false, duplicate: false, errors: ['same-state update must be an exact replay'], value: null };
   }
-  if (DELIVERY_STATES.indexOf(nextStatus) !== currentIndex + 1) {
+  const legacySequenceLessInjection = record.sequence === undefined &&
+    record.status === 'fetched' && nextStatus === 'injected';
+  if (DELIVERY_STATES.indexOf(nextStatus) !== currentIndex + 1 && !legacySequenceLessInjection) {
     return { ok: false, duplicate: false, errors: ['delivery state transition must advance exactly one step'], value: null };
   }
   if (!isRfc3339Timestamp(updatedAt)) return { ok: false, duplicate: false, errors: ['updated_at must be a valid RFC3339 timestamp'], value: null };
