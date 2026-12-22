@@ -17,6 +17,14 @@ assert.strictEqual(f.compare(a,b,'.js').exact,true);
 assert.strictEqual(f.compare(a,c,'.js').exact,false);
 const privateIife = `(function(){\nvar privateState = 1;\nfunction privateRunner() {}\n})();\n`;
 assert.strictEqual(f.topLevelNames(privateIife).size, 0, 'declarations inside a whole-file IIFE are not page globals');
+const complexPrivateIife = [
+  '(function(){',
+  'var matcher = /[{}]/;',
+  'var interpolated = `value ${(() => ({ ok: true }))()}`;',
+  'function privateRunner() {}',
+  '})();'
+].join('\n');
+assert.strictEqual(f.topLevelNames(complexPrivateIife).size, 0, 'IIFE scope detection handles regex literals and template interpolation');
 const githubAgentPath = path.join(__dirname, '..', 'github-agent.js');
 if (fs.existsSync(githubAgentPath)) {
   const githubAgentSource = fs.readFileSync(githubAgentPath, 'utf8');
