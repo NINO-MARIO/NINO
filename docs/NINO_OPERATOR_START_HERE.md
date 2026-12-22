@@ -5,7 +5,7 @@
 ## First actions in every session
 
 1. **Reconcile live GitHub state first.** Read the current `main` SHA, open PRs, each PR's base/head SHA, check-runs, workflow runs, and merge state. A previous chat summary, handoff note, or old green check is not current remote evidence.
-2. **Read the generated overview.** Use `NOW.md` and `house/CODEMAP.md` as navigation aids. They are generated snapshots; do not hand-edit them, and revalidate important claims against their source files.
+2. **Read the project operating snapshot.** Read `PROJECT_MAP.md`, `TASK_STATE.md`, `BUILD_STATE.md`, and `SKILLS.md` for navigation, current work/PR/build state, and skill routing. Then use `NOW.md` and `house/CODEMAP.md` as generated navigation aids; do not hand-edit them, and revalidate important claims against their source files.
 3. **Read the collaboration and operator contracts.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles and NINO-first direction. `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` defines the required structural investigation, root-cause repair, evidence discipline, visual reporting, and handoff behavior. `docs/NINO_COGNITIVE_OPERATING_LAYER.md` maps existing context, memory, knowledge, retrieval, orchestration, tools, and evaluation boundaries before runtime integration.
 4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
 5. **Treat the PR consolidation ledger as historical.** `docs/PR_CONSOLIDATION_LEDGER.md` records a dated #291-era snapshot plus a continuation note; it is not the live PR queue. Check GitHub for current PR state.
