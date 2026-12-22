@@ -33,6 +33,26 @@
       ]
     },
     {
+      "path": "house/clone-thinking-bus-adapter.js",
+      "change": "A",
+      "purpose": "Compose a proposed Clone Thinking Council session into the existing House bus envelope schema.",
+      "rationale": "The Council session contract must map to the existing bus without adding a second transport, publishing path, memory export, or execution authority.",
+      "reuse_check": "Reuses conversation-bus.js, mini-agent-protocol.js, and clone-thinking-adapter.js; requires caller-supplied message ID, sequence, approved summary, and approval reference; performs no I/O.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/clone-thinking-bus-adapter.test.js",
+      "change": "A",
+      "purpose": "Verify privacy-safe Council-to-House-bus envelope construction, strict participant mapping, and caller-supplied delivery metadata.",
+      "rationale": "A bus envelope must not leak private session objectives or provider/context/capability data, invent sequence ordering, or imply that a message was published or acknowledged.",
+      "reuse_check": "Uses the existing House regression entrypoint and bus schema validator; no new transport or scheduler.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
       "path": "house/clone-thinking-personas.js",
       "change": "A",
       "purpose": "Define the four Purple House presentation personas and fail-closed roster validation without creating provider or tool authority.",

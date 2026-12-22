@@ -491,6 +491,8 @@
   "docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md": "Visual and interaction direction for the Clone Thinking Council; uploaded command-room art is a non-authoritative concept reference",
   "house/clone-thinking-adapter.js": "Pure adapter that composes approved Purple House personas with verified Mini-Agent participant cards without creating sessions, tools, or execution authority.",
   "house/clone-thinking-adapter.test.js": "Regression tests for persona-to-Mini-Agent phase compatibility, roster uniqueness, verified identity, and unchanged authority boundaries.",
+  "house/clone-thinking-bus-adapter.js": "Pure adapter that maps a proposed Clone Thinking Council session into the existing House bus envelope without publishing or granting authority.",
+  "house/clone-thinking-bus-adapter.test.js": "Regression tests for Council-to-House-bus envelope validation, explicit approval references, privacy-safe summaries, and no runtime delivery claims.",
   "house/clone-thinking-personas.js": "Pure presentation-only Purple House persona roster and validation; grants no runtime/provider/tool authority",
   "house/clone-thinking-personas.test.js": "Deterministic tests for the four approved Purple House personas and non-participant NINO mascot",
   "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md": "Architecture and staged delivery plan for safe, bounded Clone Thinking Council coordination using existing House contracts"

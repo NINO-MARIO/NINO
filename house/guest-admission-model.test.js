@@ -177,3 +177,4 @@ require('./clone-thinking-personas.test.js');
 
 // Verify that Purple House presentation roles compose with the existing Mini-Agent protocol.
 require('./clone-thinking-adapter.test.js');
+require('./clone-thinking-bus-adapter.test.js');
