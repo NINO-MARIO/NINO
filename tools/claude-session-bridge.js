@@ -131,8 +131,9 @@ function parseReceiptComment(comment, config) {
   }
   if (!validId(receipt.consumer_id) || !validId(receipt.message_id)) throw new Error('House receipt identity is invalid');
   if (!Number.isSafeInteger(receipt.sequence) || receipt.sequence < 1) throw new Error('House receipt sequence is invalid');
-  if (!['injected', 'acknowledged', 'completed'].includes(receipt.status)) throw new Error('House receipt status is invalid');
+  if (!['injected', 'seen', 'acknowledged', 'completed'].includes(receipt.status)) throw new Error('House receipt status is invalid');
   if (receipt.status === 'injected' && !receipt.evidence_ref.startsWith('claude-debug-log:')) throw new Error('injected receipt must reference Claude Code debug/session evidence');
+  if (receipt.status === 'seen' && !receipt.evidence_ref.startsWith('session-seen:')) throw new Error('seen receipt must reference explicit session-read evidence');
   if (receipt.status === 'acknowledged' && !receipt.evidence_ref.startsWith('session-ack:')) throw new Error('acknowledged receipt must reference an explicit session acknowledgement');
   if (receipt.status === 'completed' && !/^(result|commit|test):/.test(receipt.evidence_ref)) throw new Error('completed receipt must reference result, commit, or test evidence');
   if (!bus.isRfc3339Timestamp(receipt.observed_at) || !bus.isRfc3339Timestamp(comment.created_at) || Date.parse(receipt.observed_at) > Date.parse(comment.created_at)) throw new Error('House receipt timestamp is invalid or later than its GitHub comment');
