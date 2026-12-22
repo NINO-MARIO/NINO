@@ -194,8 +194,8 @@ async function run() {
     }), bridge.configFromEnv(env)), null);
     const wrongSender = Object.assign({}, envelope, { sender: 'owner' });
     const wrongSenderComment = Object.assign({}, busComment, {
-      body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\\n```json\\n' +
-        JSON.stringify(wrongSender) + '\\n```',
+      body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\n```json\n' +
+        JSON.stringify(wrongSender) + '\n```',
     });
     assert.throws(() => bridge.parseBusComment(wrongSenderComment, bridge.configFromEnv(env)), /ChatGPT-style assistant/);
     assert.strictEqual(bus.validateEnvelope(envelope).ok, true);
