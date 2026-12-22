@@ -29,7 +29,7 @@ These MBTI labels are creative role cues only. They do not determine a real pers
 
 ## Implementation boundary
 
-`house/clone-thinking-personas.js` is a pure presentation contract. It defines names, duties, and scene cues only. It does not create model instances, dispatch provider requests, grant tools, access memory, or change the existing House/Mini-Agent authority model.
+`house/clone-thinking-personas.js` defines names, duties, and scene cues only. `house/repo-work-council.js` validates the five-perspective checkpoint record; neither module creates model instances, dispatches provider requests, grants tools, accesses memory, or changes the existing House/Mini-Agent authority model.
 
 Run its deterministic contract checks with:
 
