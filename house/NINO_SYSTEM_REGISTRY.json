@@ -397,6 +397,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Current-main extension: verifies that all current manifest Skill books appear in the System Map; separate from the immutable PR #205 ancestor capability snapshot."
+    },
+    {
+      "id": "GITHUB-AGENT-OWNER-GUARDRAILS",
+      "name": "GitHub Agent owner-confirmation and guarded repository mutation boundary",
+      "source_paths": [
+        "github-agent.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted-base tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not prove every future CIP action policy or external GitHub integration."
     }
   ],
   "main_delta": [
