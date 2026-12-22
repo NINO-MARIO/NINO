@@ -30,12 +30,17 @@ const ROLLBACK = 'd'.repeat(40);
 const MERGE = 'e'.repeat(40);
 const MAIN_AFTER = 'f'.repeat(40);
 const required = ['static', 'unit', 'security'];
+const deepRequired = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
+  'evidence-integrity', 'architecture', 'capability', 'targeted-tests', 'security-scope',
+  'security-deep', 'runtime-compatibility'];
+const TEST_MATRIX = '7'.repeat(64);
+const AUDIT_DIGEST = '8'.repeat(64);
 function loopTask(riskTier = 'tier1') {
   return createTask({
     taskId: 'NINO-LOOP-001',
     objective: 'Implement a bounded candidate repair cycle',
     acceptanceCriteria: ['Exact-head evidence is required', 'Promotion fails closed'],
-    allowedPaths: ['tools/', 'docs/'], requiredGates: required,
+    allowedPaths: ['tools/', 'docs/'], requiredGates: riskTier === 'tier2' || riskTier === 'tier3' ? deepRequired : required,
     baseSha: BASE, targetBranch: 'main', riskTier,
   });
 }
@@ -46,19 +51,27 @@ function candidateReady(t) {
 }
 function candidatePassed(t) {
   t = candidateReady(t);
-  return transition(t, 'candidate_checks_passed', {
-    headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
-    gates: { static: 'success', unit: 'success', security: 'success' },
-  });
+  const gates = Object.fromEntries(t.requiredGates.map(name => [name, 'success']));
+  const evidence = { headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF, gates };
+  if (t.riskTier === 'tier2' || t.riskTier === 'tier3') {
+    evidence.testMatrixDigest = TEST_MATRIX;
+    evidence.auditRecordDigest = AUDIT_DIGEST;
+  }
+  return transition(t, 'candidate_checks_passed', evidence);
 }
 function mainProtection() {
   return { rulesetActive: true, requirePullRequest: true, requiredChecksEnforced: true,
     strictUpToDate: true, blockForcePush: true, blockDeletion: true, bypassActorCount: 0 };
 }
 function promotion(t, overrides = {}) {
-  return { headSha: HEAD, baseSha: BASE, mainSha: BASE, diffDigest: DIFF, behindBy: 0, mergeGuardPass: true,
-    gates: { static: 'success', unit: 'success', security: 'success' },
-    mainProtection: mainProtection(), rollbackPlanSha: ROLLBACK, diffReviewed: true, ...overrides };
+  const evidence = { headSha: HEAD, baseSha: BASE, mainSha: BASE, diffDigest: DIFF, behindBy: 0, mergeGuardPass: true,
+    gates: Object.fromEntries(t.requiredGates.map(name => [name, 'success'])),
+    mainProtection: mainProtection(), rollbackPlanSha: ROLLBACK, diffReviewed: true };
+  if (t.riskTier === 'tier2' || t.riskTier === 'tier3') {
+    evidence.testMatrixDigest = t.testMatrixDigest;
+    evidence.auditRecordDigest = t.auditRecordDigest;
+  }
+  return { ...evidence, ...overrides };
 }
 function loopPr(riskTier = 'tier1') {
   return transition(candidatePassed(loopTask(riskTier)), 'pr_opened',
@@ -97,8 +110,11 @@ assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { behindBy: 1 })).a
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { mergeGuardPass: false })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { rollbackPlanSha: null })).accepted, false);
 const tier2 = loopPr('tier2');
-assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, false);
-assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { independentReviewApproved: true })).accepted, true);
+assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, true);
+assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { testMatrixDigest: null })).accepted, false);
+assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { auditRecordDigest: null })).accepted, false);
+const tier0 = loopPr('tier0');
+assert.strictEqual(evaluatePromotion(tier0, promotion(tier0)).accepted, false);
 const tier3 = loopPr('tier3');
 const ownerAuth = { taskId: tier3.taskId, headSha: HEAD, action: 'merge', expiresAt: new Date(2000).toISOString() };
 assert.strictEqual(evaluatePromotion(tier3, promotion(tier3, { ownerAuthorization: ownerAuth }), 1000).accepted, true);
