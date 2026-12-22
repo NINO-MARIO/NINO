@@ -5,7 +5,7 @@
 ## First actions in every session
 
 1. **Reconcile live GitHub state first.** Read the current `main` SHA, open PRs, each PR's base/head SHA, check-runs, workflow runs, and merge state. A previous chat summary, handoff note, or old green check is not current remote evidence.
-2. **Read the generated overview.** Use `NOW.md` and `house/CODEMAP.md` as navigation aids. They are generated snapshots; do not hand-edit them, and revalidate important claims against their source files.
+2. **Read the project operating snapshot.** Read `PROJECT_MAP.md`, `TASK_STATE.md`, `BUILD_STATE.md`, and `SKILLS.md` for navigation, current work/PR/build state, and skill routing. Then use `NOW.md` and `house/CODEMAP.md` as generated navigation aids; do not hand-edit them, and revalidate important claims against their source files.
 3. **Read the collaboration and operator contracts.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles and NINO-first direction. `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` defines the required structural investigation, root-cause repair, evidence discipline, visual reporting, and handoff behavior. `docs/NINO_COGNITIVE_OPERATING_LAYER.md` maps existing context, memory, knowledge, retrieval, orchestration, tools, and evaluation boundaries before runtime integration.
 4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
 5. **Treat the PR consolidation ledger as historical.** `docs/PR_CONSOLIDATION_LEDGER.md` records a dated #291-era snapshot plus a continuation note; it is not the live PR queue. Check GitHub for current PR state.
@@ -66,3 +66,44 @@ This is not permission to treat source code alone as proof of runtime behavior. 
 At the end of a work session, leave enough evidence for the next operator to resume without guessing: repository and current `main` SHA; branch, base SHA, and head SHA; PR links and merge state; exact-head check results with skipped/cancelled states separated; files and capabilities changed; tests actually run; known limitations and unresolved risks; and the next safe action.
 
 **Default rule:** when a note and live evidence disagree, re-check the repository and update the note. Never make the next ChatGPT infer current state from an old conversation alone.
+
+
+## Session locator and post-merge checkpoint (mandatory)
+
+At the beginning of every repository session, distinguish the remote repository from any local terminal:
+
+1. Fetch the live GitHub `main` branch and record its exact SHA and timestamp.
+2. Discover the tools actually available in this session. A GitHub API connector is remote repository access, **not** a host shell.
+3. If a real host shell is available, record the exact outputs of:
+   - `pwd`
+   - `git rev-parse --show-toplevel`
+   - `git branch --show-current`
+   - `git status --short`
+   - `git worktree list`
+   - `git remote -v`
+   - `git log -1 --format='%H %D %s'`
+   - `bash tools/terminal-agent-workspace.sh status` (when the helper is present in that checkout)
+4. If no host shell is available, write `HOST_TERMINAL=NOT_AVAILABLE`, `cwd=NOT_AVAILABLE`, `checkout=NOT_AVAILABLE`, and `local_branch=NOT_AVAILABLE`. Do not infer them from a remote branch or a previous session.
+5. Record all fields in root `TASK_STATE.md`. Record the most recent workflow/artifact evidence in `BUILD_STATE.md`.
+
+### After every PR head update
+
+Record the PR URL/number, base branch and SHA, head branch and exact head SHA, changed files, and check conclusions. Re-fetch after each update; results from an earlier head are stale.
+
+### After every PR merge
+
+Re-fetch the PR and main branch. Confirm merged state, merge commit SHA, merged timestamp, and that the new main contains the merge commit. Record:
+- PR number and URL, title, merge method, merge commit SHA, and new main SHA;
+- the actual host terminal cwd, checkout root, local branch, worktree state/list, or explicit NOT_AVAILABLE;
+- the workflow run IDs triggered by the merge, exact source SHA, job conclusions, skipped jobs, artifact and release URLs;
+- the next safe task and any remaining device/runtime validation.
+
+Update `TASK_STATE.md` and `BUILD_STATE.md` in a normal PR. Never state that the APK is current unless an APK job actually built and published an artifact from the claimed source SHA. A docs-only push may succeed while the APK job is skipped.
+
+### Three distinct execution locations
+
+- GitHub remote: `NINO-MARIO/NINO`, branch `main` — authoritative source.
+- Host Terminal Agent checkout: default `~/.cache/nino-terminal-agent`, overridable by `NINO_WORKSPACE`; this must be verified in a live host shell. See `docs/TERMINAL_AGENT_WORKSPACE.md`.
+- Android in-app Console Terminal: a separate app runtime; do not treat it as the host Agent workspace.
+
+A candidate worktree is an isolated working directory, not an OS sandbox. The host helper is not proof that Android WebView or a hosted Agent invokes it.

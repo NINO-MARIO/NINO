@@ -1,0 +1,41 @@
+# NINO Skills Index
+
+> Skills are reusable operating instructions and knowledge notes. They improve consistency and reduce repeated discovery; they do not change the underlying model weights or prove that an external agent/service is running.
+
+## Mandatory entry sequence
+
+1. Read [docs/NINO_OPERATOR_START_HERE.md](docs/NINO_OPERATOR_START_HERE.md).
+2. Read [NOW.md](NOW.md) for the generated current file/tool/skill map.
+3. Read [Skill.md](Skill.md) for stable repository rules.
+4. Select the task skill using [skills/_gates.md](skills/_gates.md).
+5. Read the selected Skill.md and relevant notebook.md before acting; record durable lessons in the notebook after the task.
+
+## Main skill families
+
+| Family | Path | Use |
+|---|---|---|
+| Code analysis | **skills/code/analysis/** | Understand existing code, record decisions, reuse before creating |
+| Debugging | **skills/code/debug/** | Reproduce, find root cause, preserve regression evidence |
+| Editing | **skills/code/editing/** | Make scoped changes and avoid loops |
+| Review/security | **skills/code/review/** | Independent diff inspection, security review, silent-failure hunting and verification |
+| Testing | **skills/code/testing/** | Test-first and regression workflows |
+| Web/mobile UI | **skills/code/web-files/** | HTML workbench and mobile UI repair |
+| Language | **skills/lang/** | Thai text and language handling |
+| Library maintenance | **skills/library/** | Skill writing, notebook continuity, library and pointer audits |
+| Android | **skills/system/android/** | Native Android work |
+| Repository operations | **skills/system/repo-self/** | GitHub operations, PR coordination, repository exploration and self-maintenance |
+| Work/comms | **skills/work/comms/** | Technical reports and stakeholder communication |
+
+## Repository-operation routing
+
+- One repository/PR operation: **skills/system/repo-self/github-ops/**
+- Multiple PRs, branches, dependencies, exact-head checks and release coordination: **skills/system/repo-self/github-commander/**
+- Tree/source exploration and delegated repository inspection: **skills/system/repo-self/reposcout-engine/**
+- Structural investigation across modules: **skills/code/analysis/structural-understanding/**
+- Before declaring work complete: **skills/code/review/verify-loop/**
+
+## Session and PR continuity rule
+
+At session start, discover the tools actually available and record whether a host Terminal Agent shell exists. Before each PR action, capture current main, PR base/head SHA, changed files and exact-head checks. After a PR merges, verify the merge commit and new main SHA, record the host terminal/worktree location (or NOT_AVAILABLE), and update TASK_STATE.md and BUILD_STATE.md. Never infer local terminal state from GitHub API access.
+
+The full skill catalog and generated inventory remain in NOW.md and skills/manifest.json. Do not duplicate every skill description here.

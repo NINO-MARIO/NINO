@@ -2,9 +2,67 @@
 
 แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ HANDOFF.md
 
+## ตัวแบกหลักของโปรเจกต์ NINO
+
+![simple 1bit pixel art artificial intelligence icon. brain and chipset](https://images.openai.com/static-rsc-4/UJpdrRcjN9NTxG2uLOb4EDfStYP0Noq5DrEQFGMFuaJAUuNZ75-hE1y0AlKOC9PhH3yQVhd4ViVA5J6Y8qv4BIqzRH8m5UdQwoLDHUIktJSjJaAWiG8_aoI57kJUI2rkQaryGHUus5voiCDel-OlkIIFbvXkQwx5XvrGg51SYR6XGBQ5igvmDFGPTGm1DX32?purpose=fullsize)
+
+### 1. Project Context / Memory
+
+ช่วยรักษาความเข้าใจเกี่ยวกับสถาปัตยกรรม NINO ข้อตกลงเดิม สิ่งที่ห้ามทำ และประวัติการตัดสินใจ ทำให้ไม่ต้องย้อนค้นทุกอย่างตั้งแต่ต้น
+
+**ลดงานทำความเข้าใจซ้ำ**
+
+!["8-bit Green Terminal Window" Sticker for Sale by NewLineDesigns | Redbubble](https://images.openai.com/static-rsc-4/JoiuOJu07FGdwSSiYm-qCcYB_JItVI6QNv0COwTgaAGtFC-J2zAI34-w_V-IP149LIdkamq7UYJrrDusRDpD1zsmmd-n46DjIqtM5zDaEQ9Zk8SwS3oqt9gaRKWmwkS6BZW078YP8-YmPvu8s9BhEBw-mCAD1vQ2o7f-YVDNTdjdi0SIZOaBnH4Led8EP2Lt?purpose=fullsize)
+
+### 2. Terminal Agent / GitHub Agent
+
+เป็นแขนขาที่ลงมือทำงานจริง เช่น อ่านไฟล์ ค้นหาจุดเชื่อมโยง ตรวจสอบโค้ด สร้าง Branch เปิด PR และตรวจ CI แทนการให้ฉันวิเคราะห์จากข้อความอย่างเดียว
+
+**ลดงานลงมือทำด้วยตัวเอง**
+
+![Optimizely / Episerver: How to create asset folder programmatically? | Dariusz Woźniak | Blog](https://images.openai.com/static-rsc-4/-40ooCbIjIUanmkTyH0eDep4BUt0rSBd1SyqEKJWmZeOh4aQGIi9qbAOg3lbXXxVacWnAjGnkppNDcOGjZnVWqgrE14oW5yEPW5DgoZegCK6ka8LDFSXk4dWxSg-CFchC9OxqZUacoPGtmgdxR0u74U93T2pbnJbgBA3nETrgOewg8hYCYuLm6caUQtURDvc?purpose=fullsize)
+
+### 3. Metadata / Repository Structure
+
+ช่วยให้ค้นหาไฟล์และรู้ว่าแต่ละส่วนอยู่ตรงไหน ลดการอ่านไฟล์ที่ไม่เกี่ยวข้อง โดยเฉพาะเมื่อโปรเจกต์มีขนาดใหญ่
+
+**ลดการค้นหาแบบไร้ทิศทาง**
+
+![Pixel Art Cardboard Box,White Background](https://images.openai.com/static-rsc-4/cxCPiQTGNFWAyo0y8AdFSOafBwClKYBFm7dGYqOhjIYNlH8-RxPoiSbCptF6pBVZxfhxZQm_rGJcwwUsX_hl1YkqBMrlHyg4pIHHPH1qFoxGvzAZN6ipPhkby7Ic3EDHVnbnVFO3Q9xYmuEYxmWkcYRjAsLp6CASmhGUpnQbr2WxsDAouhrBkOy7Pl7DonOo?purpose=fullsize)
+
+### 4. Artifacts / Skills / Workflows
+
+เก็บผลลัพธ์ที่นำกลับมาใช้ได้ เช่น บันทึกการตรวจสอบ สคริปต์ ขั้นตอน Build กฎการตรวจ PR และชุดความรู้เฉพาะทาง ทำให้ไม่ต้องคิดขั้นตอนใหม่ทุกครั้ง
+
+**ลดงานซ้ำและข้อผิดพลาด**
+
+![Pixel art gear in network, network settings vector icon for 8bit game on white background](https://images.openai.com/static-rsc-4/elpIz4KLgf2P-ewZ8T6q4EkDV8g52lbjeivfMPStFYOsSg4VVUX1JVS3F3f2Zx_a76f06xR-TQqpSApoCLwPzoSUcixH57JoyJb4AduR5amettt-5K260XY7gNWG0Liq-pL0qPxEBQxBdHvVTgviLdC2eSQiP9jh1erHoUgVwTqpV19hua1P2X1aecuE6A6D?purpose=fullsize)
+
+### 5. Orchestration / Parallel Tool Calls
+
+การแบ่งงานเป็นส่วนย่อยและเรียกเครื่องมือหลายตัวอย่างเหมาะสม เช่น ตรวจ PR, CI และไฟล์ที่เกี่ยวข้อง ช่วยลดเวลารอเมื่อเทียบกับการทำทีละอย่าง
+
+**ลดเวลาทำงานรวม**
+
+### แล้วอะไรคือสิ่งที่แบกมากที่สุด?
+
+ถ้าต้องเลือก ฉันจะจัดลำดับความสำคัญแบบนี้:
+
+- **Project Context + Skills** — ทำให้รู้ว่าจะทำอะไรและไม่ทำอะไร
+- **GitHub Agent + Tools** — ทำให้ตรวจสอบและแก้ไขงานได้จริง
+- **Metadata + Repository Index** — ทำให้ค้นหาสิ่งที่ต้องการได้เร็ว
+- **Artifacts + Workflows** — ทำให้กระบวนการเดิมนำกลับมาใช้ซ้ำได้
+- **การประสานงานหลายเครื่องมือ** — ลดเวลาทำงานที่ไม่จำเป็น
+
+สิ่งเหล่านี้ช่วยเพิ่ม **ประสิทธิภาพการทำงานร่วมกับโปรเจกต์** แต่ไม่ได้เพิ่มขนาดโมเดลฟรีของ ChatGPT เพิ่มจำนวนพารามิเตอร์ หรือเปลี่ยนความสามารถในการคิดของโมเดลโดยตรง
+
+
 ## แผนที่สถาปัตยกรรมและการรวมระบบ
 
 อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ, [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง และ [GitHub Workflow Delivery Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md) สำหรับกติกาส่ง PR แบบไม่ Draft, ตรวจด้วย GitHub Actions ตาม Head SHA, ไม่รอ Independent Review ที่ไม่ได้บังคับ, Merge โดยไม่ Rewrite และปิดวงจรงานให้ครบ อ่าน [Git Commit and History Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md#12-git-commit-object-and-commit-discipline) สำหรับการสร้าง commit, parent/tree, การเลื่อน ref แบบ expected-SHA และการรักษาประวัติ; บันทึกผลตรวจสกิล/คู่มืออยู่ใน [PR #205 Permanent Identity](docs/PR205_PERMANENT_IDENTITY.md#12-repository-skill-and-documentation-audit--2026-12-21)
+
+
+**Project Operating System:** เริ่มต้นที่ [PROJECT_MAP.md](PROJECT_MAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [SKILLS.md](SKILLS.md) · [DECISIONS.md](DECISIONS.md) · [TASK_STATE.md](TASK_STATE.md) · [BUILD_STATE.md](BUILD_STATE.md) · [Operator Start Here](docs/NINO_OPERATOR_START_HERE.md)
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 

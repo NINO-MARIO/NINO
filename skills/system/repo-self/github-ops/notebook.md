@@ -43,3 +43,12 @@
 - The inventory is based on the GitHub PR API and source patches. GitHub documents that the PR list endpoint supports `state=all` and pagination; see https://docs.github.com/en/rest/pulls/pulls and https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api.
 - The trusted admission design remains intentionally conservative: GitHub warns that `pull_request_target` runs with elevated trust and untrusted PR code must not be executed in that context. See https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target.
 - No closed PR was reopened, force-pushed, cherry-picked, or merged during this audit. Main was not modified. PR #328 contains the session-bootstrap recovery; exact-head CI is still running at this notebook update.
+
+
+## 2026-12-22 — NINO Project Operating System and mandatory location markers
+
+- Added root navigation documents: PROJECT_MAP.md, ARCHITECTURE.md, SKILLS.md, TASK_STATE.md, and BUILD_STATE.md; DECISIONS.md remains the durable decision ledger.
+- Added the owner-requested “ตัวแบกหลักของโปรเจกต์ NINO” section and supplied visual references to README.md.
+- Session rule: distinguish GitHub remote main, host Terminal Agent checkout/worktree, and Android in-app Console Terminal. A GitHub connector is not a local shell. Record exact cwd/checkout/branch/worktree only when observed; otherwise write NOT_AVAILABLE.
+- PR rule: before every PR action capture exact base/head SHA and checks. After every merge verify PR merged state, merge commit, new main SHA, and triggered workflows; update TASK_STATE.md and BUILD_STATE.md in a normal PR.
+- Current evidence snapshot when this note was authored: main was 95c6fa4cd0f0fee23efe82ad4bae2ed1cd3a53f6; PR #327 and #328 were merged; APK run #920 succeeded and published apk-920 from 3d4421646b4390ce3b7ba8aaa9b87bb7ed652697; main run #921 succeeded with the APK job skipped. No host terminal was exposed in this ChatGPT session.
