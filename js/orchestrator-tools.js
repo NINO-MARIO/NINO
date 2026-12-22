@@ -243,10 +243,10 @@ function buildCreatorIntentEnvelope(userText, preFlight, ghTurn, toolName, gh) {
         || /^(?:can|could) you (?:please )?(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|patch|open|submit|commit)\b/i.test(raw)
         || /^(?:help me|i want to|i need to)\s+(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|patch|open|submit|commit)\b/i.test(raw);
     const proposal = !explicitTask && /^(?:can we|could we|should we|would we|what if|เราสามารถ|เราควร|ถ้าเรา|มีทางไหม|เป็นไปได้ไหม)/i.test(raw);
-    const question = !explicitTask && !proposal && (/^(?:how|why|what|where|when|who|can you|could you|would you|will you|do we|does NINO|is NINO|ทำไม|อย่างไร|ยังไง|อะไร|ที่ไหน|เมื่อไร|ได้ไหม)/i.test(raw)
+    const question = !explicitTask && !proposal && (/^(?:how|why|what|where|when|who|can you|could you|would you|will you|do we|does NINO|is NINO|please explain|explain|อธิบาย|ช่วยอธิบาย|ขอให้อธิบาย|ดูโค้ด|ทำไม|อย่างไร|ยังไง|อะไร|ที่ไหน|เมื่อไร|ได้ไหม)/i.test(raw)
         || !!(preFlight && (preFlight.intent === 'EXPLAIN' || preFlight.intent === 'CHAT')));
     const explore = !explicitTask && !proposal && !question
-        && /^(?:inspect|review|audit|analy[sz]e|research|search|check|examine|ตรวจสอบ|เช็ก|เช็ค|วิเคราะห์|สำรวจ|ค้นหา|อ่าน|ดู)/i.test(raw)
+        && /^(?:(?:please|i want you to|i need you to)\\s+)?(?:inspect|review|audit|analy[sz]e|research|search|check|examine|ตรวจสอบ|เช็ก|เช็ค|วิเคราะห์|สำรวจ|ค้นหา|อ่าน|ดู)|(?:^|\\s)(?:ช่วยตรวจสอบ|ขอให้ตรวจสอบ)/i.test(raw)
         && !/(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|develop|patch|แก้|เพิ่ม|ลบ|ปรับ|เปลี่ยน|พัฒนา|สร้าง)/i.test(raw);
     const intentClass = proposal ? 'PROPOSAL' : question ? 'QUESTION' : explore ? 'EXPLORE' : ghTurn ? 'TASK' : 'EXPLORE';
     const scope = gh && typeof gh.scope === 'function' ? gh.scope() : null;
@@ -257,11 +257,11 @@ function buildCreatorIntentEnvelope(userText, preFlight, ghTurn, toolName, gh) {
     const allowedActions = [];
     if (taskAuthorized) {
         allowedActions.push('gh_edit', 'gh_create', 'gh_push', 'gh_commit', 'gh_pr');
-        if (/(?:ลบ|เอาออก|delete|remove|drop)/i.test(raw)) allowedActions.push('gh_delete');
-        if (/(?:ย้าย|เปลี่ยนชื่อ|move|rename)/i.test(raw)) allowedActions.push('gh_move');
-        if (/(?:คืนค่า|กู้คืน|restore)/i.test(raw)) allowedActions.push('gh_restore');
-        if (/(?:ทิ้ง|discard|ยกเลิก.{0,12}stage)/i.test(raw)) allowedActions.push('gh_discard');
-        if (/(?:สร้างโฟลเดอร์|สร้างไดเรกทอรี|mkdir|make directory)/i.test(raw)) allowedActions.push('gh_mkdir');
+        if (/^(?:delete|remove|drop|ลบ|เอาออก)|^(?:please|help me|ช่วย|ขอให้)\s*(?:delete|remove|drop|ลบ|เอาออก)/i.test(raw)) allowedActions.push('gh_delete');
+        if (/^(?:move|rename|ย้าย|เปลี่ยนชื่อ)|^(?:please|help me|ช่วย|ขอให้)\s*(?:move|rename|ย้าย|เปลี่ยนชื่อ)/i.test(raw)) allowedActions.push('gh_move');
+        if (/^(?:restore|recover|คืนค่า|กู้คืน)|^(?:please|help me|ช่วย|ขอให้)\s*(?:restore|recover|คืนค่า|กู้คืน)/i.test(raw)) allowedActions.push('gh_restore');
+        if (/^(?:discard|ทิ้ง|ยกเลิก stage)|^(?:please|help me|ช่วย|ขอให้)\s*(?:discard|ทิ้ง|ยกเลิก stage)/i.test(raw)) allowedActions.push('gh_discard');
+        if (/^(?:create|make|สร้าง)\s+(?:a\s+)?(?:folder|directory|โฟลเดอร์|ไดเรกทอรี)|^(?:please|help me|ช่วย|ขอให้)\s*(?:create|make|สร้าง)\s+(?:a\s+)?(?:folder|directory|โฟลเดอร์|ไดเรกทอรี)/i.test(raw)) allowedActions.push('gh_mkdir');
     }
     const impact = toolName === 'gh_pr' ? 'pull-request-create'
         : toolName === 'gh_commit' ? 'repository-commit'
