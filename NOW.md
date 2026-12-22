@@ -12,7 +12,7 @@
 - OTA เทียบความใหม่ด้วยเลข run ของ CI ไม่ใช่เลขเวอร์ชัน (js/ota.js isNewer) · ชื่อแคชเว็บ = nino-v<เวอร์ชัน>-g<Gen> จึงไม่ชนกันแม้เริ่มเลขใหม่ในรุ่นถัดไป
 
 ## ไฟล์ป้องกัน [ล็อก]
-แตะแล้ว `gh_commit` ต้องส่ง `confirm:true` และผู้ใช้ต้องกดอนุมัติในแอปเอง (ด่านอยู่ใน github-agent.js ซึ่งป้องกันตัวเองด้วย) · ตัวตรวจ (tools/check.js, tools/test/) ก็อยู่ในรายการนี้ — AI แก้ตัวตรวจของตัวเองลำพังไม่ได้
+path ที่ตรงกับ PROT ใน github-agent.js ต้องใช้ `confirm:true` และผู้ใช้ยืนยันตอน commit · File Guardrails ปฏิเสธไฟล์ immutable/generated และถามผู้ใช้ยืนยันสำหรับ critical/unknown ระหว่างแก้และ commit · ประเภทไฟล์มาจาก `tools/file-guardrails.json`; นโยบาย critical กำหนด diff แคบ, regression tests และ independent review
 `android/signing/`
 
 ## ลำดับโหลด script (index.html)
