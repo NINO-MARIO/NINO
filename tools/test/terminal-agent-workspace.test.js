@@ -52,6 +52,12 @@ assert(orchestrator.includes('orchestratorState.resumeOnBoot = true'));
 assert(orchestrator.includes('async function resumeOrchestratorFromCheckpoint()'));
 assert(orchestrator.includes('orchestratorState.done || orchestratorState.paused || orchestratorState.pendingQuestion'));
 assert(orchestrator.includes('orchestratorRun(taskText, { resume: true, sessionRecovery: true })'));
+const writeAheadAt = orchestrator.indexOf('orchestratorState.inFlightTool = {');
+const checkpointAt = orchestrator.indexOf('const checkpointSaved = await persistSession();', writeAheadAt);
+const dispatchAt = orchestrator.indexOf('const result = await dispatchTool(call);', checkpointAt);
+assert(writeAheadAt >= 0 && checkpointAt > writeAheadAt && dispatchAt > checkpointAt,
+  'tool intent must be persisted before dispatch');
+assert(orchestrator.includes('pre-dispatch checkpoint failed'));
 const sessionSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
 assert(sessionSource.includes('function snapshotOrchestratorCheckpoint()'));
 assert(sessionSource.includes('orchestrator: snapshotOrchestratorCheckpoint()'));
@@ -59,6 +65,11 @@ assert(sessionSource.includes('snap.orchestrator.schemaVersion === 1'));
 assert(sessionSource.includes('pendingUserText: typeof cp.pendingUserText'));
 assert(sessionSource.includes('resumeOnBoot: cp.resumeOnBoot === true'));
 assert(sessionSource.includes('resumeOrchestratorFromCheckpoint().catch'));
+assert(sessionSource.includes('inFlightTool: orchestratorState.inFlightTool || null'));
+assert(sessionSource.includes('recoveryRequired: cp.recoveryRequired === true'));
+assert(sessionSource.includes('execution outcome unknown; reconcile external state before retrying'));
+assert(sessionSource.includes('Never replay it automatically') || sessionSource.includes('Never replay'));
+assert(sessionSource.includes('return true;') && sessionSource.includes('return false;'));
 assert(sessionSource.includes('function scrubSessionCheckpoint(value, depth = 0)'));
 assert(sessionSource.includes('[REDACTED TOKEN]'));
 
