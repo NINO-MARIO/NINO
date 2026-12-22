@@ -219,14 +219,43 @@ class MainActivity : Activity(), BridgeHost {
 
     override fun setImmersive(on: Boolean) {
         runOnUiThread {
+            val enteringGame = on && !gameOpen
             gameOpen = on
             syncImmersive()
+            if (enteringGame) {
+                // Give demanding games the RAM previously held by the local model.
+                Thread {
+                    try { app.unloadLlmIfInitialized() }
+                    catch (e: Throwable) { app.log.log(RingLog.W, "memory", "model release before game failed: ${e.javaClass.simpleName}") }
+                }.apply { isDaemon = true; name = "nino-game-memory-release"; start() }
+            }
         }
+    }
+
+    override fun onPause() {
+        web?.evaluateJavascript("window.dispatchEvent(new Event('nino:background'))", null)
+        web?.onPause()
+        WebView.pauseTimers()
+        super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        WebView.resumeTimers()
+        web?.onResume()
+        web?.evaluateJavascript("window.dispatchEvent(new Event('nino:foreground'))", null)
         syncImmersive()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        app.log.log(RingLog.I, "memory", "MainActivity trim level=$level")
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            web?.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('nino:memory-pressure',{detail:{level:$level}}))",
+                null
+            )
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
