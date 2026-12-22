@@ -44,6 +44,8 @@ const validIntent = {
 };
 ok(t.authorizeMutation('gh_tree', null).allowed === true, 'read-only GitHub tools do not require mutation authorization');
 ok(t.authorizeMutation('gh_unclassified_future_tool', null).allowed === false, 'unclassified GitHub tools fail closed instead of inheriting read-only access');
+ok(t.authorizeMutation('toString', null).allowed === false, 'inherited Object prototype names are not treated as read-only tools');
+ok(t.authorizeMutation('__proto__', null).allowed === false, 'prototype keys cannot bypass the GitHub tool classification');
 ok(t.authorizeMutation('gh_edit', null).allowed === false, 'write tool fails closed without creator intent');
 ok(t.authorizeMutation('gh_edit', validIntent).allowed === true, 'current-turn NINO task permits explicitly listed action');
 ok(t.authorizeMutation('gh_edit', { ...validIntent, approvalBinding: { ...validIntent.approvalBinding, allowedActions: ['gh_edit'] } }).allowed === false, 'mismatched intent and approval allowlists are denied');
