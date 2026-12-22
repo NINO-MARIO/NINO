@@ -324,7 +324,7 @@ function buildContextDetailed(comments, config, eventName, busMessages, delivery
     if (context.length + addition > DEFAULTS.maxContextChars) continue;
     context += '\n' + entries[i];
   }
-  if (!emittedMessageIds.length && !(comments || []).length) {
+  if (!emittedMessageIds.length && !(comments || []).length && !deliveryNote) {
     context += '\nInbox is currently empty: no matching comments were found in the fetched pages. This does not mean the task is complete.';
   }
   return { context: context.slice(0, DEFAULTS.maxContextChars), emittedMessageIds };
