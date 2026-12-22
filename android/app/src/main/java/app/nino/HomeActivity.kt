@@ -60,6 +60,7 @@ class HomeActivity : Activity() {
     private var collapsed = false
     private var hadProblem = false
     private var renderQueued = false
+    private val renderDeaths = ArrayList<Long>()
     private var terminalGranted = false
     @Volatile
     private var terminalDestroyed = false
@@ -254,7 +255,19 @@ class HomeActivity : Activity() {
 
         @JavascriptInterface
         fun launchApp(pkg: String) {
-            runOnUiThread { AppInfo.launch(this@HomeActivity, pkg) }
+            val target = pkg.take(256)
+            cancelHomeLlmJobs()
+            try {
+                // Release the large local model before handing the device to a user-installed app.
+                llmExecutor.execute {
+                    try { NinoApp.instance.unloadLlmIfInitialized() } catch (_: Throwable) { }
+                    ui.post {
+                        if (!terminalDestroyed) AppInfo.launch(this@HomeActivity, target)
+                    }
+                }
+            } catch (_: Exception) {
+                runOnUiThread { if (!terminalDestroyed) AppInfo.launch(this@HomeActivity, target) }
+            }
         }
 
         @JavascriptInterface
@@ -462,7 +475,15 @@ class HomeActivity : Activity() {
             }
 
             override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
-                diag("เรนเดอร์หยุด didCrash=${detail.didCrash()}", problem = true)
+                diag("เรนเดอร์หยุด didCrash=${detail.didCrash()} — กำลังกู้คืนหน้าโฮม", problem = true)
+                val now = SystemClock.elapsedRealtime()
+                renderDeaths.add(now)
+                renderDeaths.removeAll { now - it > 60_000L }
+                if (renderDeaths.size <= 3) {
+                    ui.post { if (!isFinishing && !isDestroyed) recreate() }
+                } else {
+                    diag("WebView หยุดซ้ำหลายครั้ง กรุณาอัปเดต Android System WebView", problem = true)
+                }
                 return true
             }
         }
@@ -508,13 +529,34 @@ class HomeActivity : Activity() {
     }
 
     /** กลับมาที่หน้าโฮมหลังเปิดแอปอื่น: อ่านรายการแอปใหม่ (แอปที่เพิ่งติดตั้งจะขึ้นในลิ้นชัก) */
+    override fun onPause() {
+        web?.evaluateJavascript("window.dispatchEvent(new Event('nino:background'))", null)
+        web?.onPause()
+        WebView.pauseTimers()
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        WebView.resumeTimers()
+        web?.onResume()
+        web?.evaluateJavascript("window.dispatchEvent(new Event('nino:foreground'))", null)
         diag("onResume ${elapsed()}")
         web?.evaluateJavascript(
             "(function(){try{window.ninoHomeGrid&&window.ninoHomeGrid.refresh&&window.ninoHomeGrid.refresh();}catch(e){}})();",
             null
         )
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        diag("memory trim level=$level")
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            web?.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('nino:memory-pressure',{detail:{level:$level}}))",
+                null
+            )
+        }
     }
 
     override fun onDestroy() {
