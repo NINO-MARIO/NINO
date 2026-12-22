@@ -50,6 +50,7 @@ assert(orchestrator.includes('orchestratorRun(originalTask + \'\\n\\n[ANSWER]\\n
 assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
 assert(orchestrator.includes('orchestratorState.resumeOnBoot = true'));
 assert(orchestrator.includes('async function resumeOrchestratorFromCheckpoint()'));
+assert(orchestrator.includes('orchestratorState.done || orchestratorState.paused || orchestratorState.pendingQuestion'));
 assert(orchestrator.includes('orchestratorRun(taskText, { resume: true, sessionRecovery: true })'));
 const sessionSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
 assert(sessionSource.includes('function snapshotOrchestratorCheckpoint()'));
