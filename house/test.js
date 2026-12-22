@@ -427,6 +427,10 @@ check('conversation bus: ปฏิเสธ sequence ซ้ำและช่อ
     validEnvelope({ message_id: 'msg-collision-02', sequence: 1 }),
   ], validCursor({ last_sequence: 0 }));
   assert.strictEqual(collision.ok, false);
+  const replay = validEnvelope({ message_id: 'msg-replay-0001', sequence: 1 });
+  const reordered = {};
+  Object.keys(replay).reverse().forEach(key => { reordered[key] = replay[key]; });
+  assert.strictEqual(bus.readAfterCursor([replay, reordered], validCursor({ last_sequence: 0 })).ok, true);
 });
 
 const validDelivery = over => Object.assign({
