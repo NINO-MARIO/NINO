@@ -129,7 +129,7 @@ check('rejects one-person, malformed and unknown-field council session requests'
     objective: 'A valid but undersized council session.', created_at: NOW, entries: one,
   }).ok, false);
   assert.strictEqual(adapter.createSession({
-    session_id: 'bad', thread_id: 'house-thread-003',
+    session_id: 'x', thread_id: 'house-thread-003',
     objective: 'A valid objective for a session.', created_at: NOW,
     entries: [
       { persona_id: 'intp-lumen', participant_card: card('agent-session-bad-a', 'researcher', 'openai') },
