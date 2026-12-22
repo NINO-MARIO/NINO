@@ -89,7 +89,11 @@ function createEnvelope(input) {
       errors.push('assignments[' + index + ']: participant_id is not in the proposed session');
       return;
     }
-    validateAssignment(assignment, participant, index).forEach(error => errors.push(error));
+    const assignmentErrors = validateAssignment(assignment, participant, index);
+    if (assignmentErrors.length) {
+      assignmentErrors.forEach(error => errors.push(error));
+      return;
+    }
     if (seenPersonas.has(assignment.persona_id)) errors.push('duplicate persona_id ' + assignment.persona_id);
     if (seenParticipants.has(participantId)) errors.push('duplicate participant_id ' + participantId);
     seenPersonas.add(assignment.persona_id);
