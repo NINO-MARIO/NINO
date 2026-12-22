@@ -314,6 +314,23 @@ async function openRoomWithGame(browser, base, withOptional) {
       await c.ctx.close();
     }
 
+    console.log('== 6g. background lifecycle pauses NDS, releases controls and requires an explicit resume');
+    {
+      const c = await openRoomWithGame(browser, base, true);
+      await c.page.keyboard.down('ArrowRight');
+      await sleep(120);
+      ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'running', 'NDS starts in running state');
+      await c.page.evaluate(() => window.dispatchEvent(new Event('nino:background')));
+      await sleep(180);
+      ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'paused', 'background event pauses NDS');
+      ok((await c.page.evaluate(() => window.__mask)) === 0, 'background pause releases all held buttons');
+      await c.page.evaluate(() => window.dispatchEvent(new Event('nino:foreground')));
+      ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'paused', 'foreground does not unexpectedly resume gameplay');
+      await c.page.click('#np-pause');
+      ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'running', 'player resumes only after explicit user input');
+      await c.ctx.close();
+    }
+
     console.log('== 6. a core without the optional functions still plays');
     const b = await openRoomWithGame(browser, base, false);
     ok(await b.page.$eval('#play', el => el.classList.contains('on')), 'game page opens without optional functions');
