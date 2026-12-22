@@ -13,6 +13,26 @@
       ]
     },
     {
+      "path": "house/clone-thinking-adapter.js",
+      "change": "A",
+      "purpose": "Compose the four approved Purple House presentation personas with existing verified Mini-Agent participant cards and protocol phases.",
+      "rationale": "The visual persona layer must connect to the existing council contract without granting tools, creating provider sessions, or widening participant authority.",
+      "reuse_check": "Reuses clone-thinking-personas.js and mini-agent-protocol.js; adds no provider adapter, scheduler, tool registry, or execution path.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/clone-thinking-adapter.test.js",
+      "change": "A",
+      "purpose": "Verify persona assignment compatibility, verified identity requirements, roster uniqueness, and unchanged tool/context authority.",
+      "rationale": "A persona adapter must not permit unverified participants, incompatible protocol phases, duplicate identities, or implicit capability grants.",
+      "reuse_check": "Uses the existing Node assert style and the House guest-admission regression entrypoint.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
       "path": "house/clone-thinking-personas.js",
       "change": "A",
       "purpose": "Define the four Purple House presentation personas and fail-closed roster validation without creating provider or tool authority.",
