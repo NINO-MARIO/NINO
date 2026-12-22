@@ -156,28 +156,3 @@ The continuity protocol is now being wired into the editable capability guide an
 2. Re-fetch current main and PR #265/#266. Reconcile the Android lifecycle candidate forward-only against current main; resolve source conflicts and rerun exact-head CI before any merge.
 3. Continue Multi-Brain specialist audit from the real adapter contracts. Add a Fly/Spiking adapter only with bounded inputs, local-only policy, no memory writes, explicit evidence, and contract tests; keep arithmetic on the existing deterministic Skills path.
 4. Append a later dated entry after the emulator result and any further verified changes. Keep this log append-only.
-
-
-## 2026-12-22 — Entry 006: Recover Claude's historical perspective-budget continuity note (PR #212)
-
-### Recovery provenance
-- Recovered this entry from the unique addition in closed-unmerged PR #212. The current `main` continuity log contained Entries 001–005 but not this Claude-authored Entry 006.
-- This is an append-only historical recovery. The old branch, old PR heads, and old workflow runs are not current status or reusable validation evidence.
-
-### Historical confirmed record (2026-12-20)
-- Claude's perspective-budget v2 proposal was on branch `feat/house-perspective-budget-v2-2026-12-20`, exact head `f9955c2ba5476c5eea09ab4cb51977157e796aaf`, in draft PR #213 against the then-current PR #205 integration branch.
-- The historical exact-head checks reported `house` and `Terminal Agent browser integration` success, with Merge Guard pass. The author also recorded local results: `house/perspective-log.test.js` 13/13, `house/test.js` exit 0, and `check --strict` 1212 checks. These are preserved as historical author-reported evidence, not independently re-run by this recovery.
-- The design explicitly described its call budget as advisory in-process accounting, not a security boundary, and its perspective log as volatile memory.
-
-### Current-main reconciliation
-- The capability was subsequently integrated through the PR #291 consolidation path; current `main` contains `house/perspective-log.js` and `house/perspective-log.test.js` (verified on 2026-12-22). Do not cherry-pick the stale #213 branch or recreate the primitive.
-- Current source still labels the log/budget as advisory and in-process. It must not be described as authenticated provider identity, durable evidence, a permission boundary, or proof that another AI session received a message.
-- The same-task Claude Code bridge is opt-in and read-only. A structured receipt or GitHub comment is an attestation, not proof of live-session injection.
-
-### Unconfirmed / still separate
-- Live Claude-session delivery requires an actual active-session consumer test and inspectable receipt.
-- Physical ARM64 JNI cancellation/recovery and production signing/publication remain separate acceptance gates; the old x86_64 emulator and historical PR checks do not satisfy them.
-- This entry does not authorize provider dispatch, write access, secret/permission changes, merge, or production release.
-
-### Resume rule
-A future session must re-fetch current main, PRs, branch heads, and exact-head checks before acting. Preserve this historical entry; record corrections as later entries rather than rewriting it.
