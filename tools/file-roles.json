@@ -69,6 +69,7 @@
   "data-trash.json": "ค่าตัวอย่างของถังขยะรูป (ค่าจริงอยู่ใน trash.js)",
   "docs/ANDROID_ARM64_CANCELLATION_TEST.md": "คู่มือทดสอบการยกเลิกและเริ่มสร้างคำตอบใหม่บนอุปกรณ์ Android ARM64 จริง พร้อมเกณฑ์ผ่านและข้อมูลเครื่องที่ต้องบันทึก",
   "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md": "Operating contract for ChatGPT's structural-first investigation, root-cause repair, evidence discipline, visual technical reporting, capability preservation, and honest model/tool boundaries",
+  "docs/CHATGPT_TOOLS_LANE.md": "ChatGPT Tools lane ownership, tool-operation provenance, repository scope and authorization boundaries.",
   "docs/CLAUDE_AI_REMOTE_MCP.md": "สถาปัตยกรรมระยะออกแบบสำหรับ NINO Team Remote MCP Gateway; ไม่มี endpoint, OAuth หรือ deployment จริง",
   "docs/CLAUDE_HOUSE_LANE.md": "Claude House lane ownership, House bus handoffs, checkpoints, consumer cursors and delivery evidence.",
   "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md": "Architecture and staged delivery plan for safe, bounded Clone Thinking Council coordination using existing House contracts",
