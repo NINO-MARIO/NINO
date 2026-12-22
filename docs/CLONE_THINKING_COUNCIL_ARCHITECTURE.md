@@ -1,6 +1,6 @@
 # Clone Thinking Council — Architecture and Delivery Plan
 
-**Status (2026-12-22):** architecture proposal with contract-level implementations merged in PRs #309, #310, and #313. No autonomous provider fan-out, persistent Council runtime, live bus delivery, or new execution authority is enabled by this document.
+**Status (2026-12-23):** architecture proposal with contract-level implementations merged in PRs #309, #310, and #313. No autonomous provider fan-out, persistent Council runtime, live bus delivery, or new execution authority is enabled by this document.
 
 ## Current implementation boundary — 2026-12-22
 
