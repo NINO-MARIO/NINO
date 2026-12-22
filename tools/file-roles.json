@@ -495,5 +495,10 @@
   "house/clone-thinking-bus-adapter.test.js": "Regression tests for Council-to-House-bus envelope validation, explicit approval references, privacy-safe summaries, and no runtime delivery claims.",
   "house/clone-thinking-personas.js": "Pure presentation-only Purple House persona roster and validation; grants no runtime/provider/tool authority",
   "house/clone-thinking-personas.test.js": "Deterministic tests for the four approved Purple House personas and non-participant NINO mascot",
-  "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md": "Architecture and staged delivery plan for safe, bounded Clone Thinking Council coordination using existing House contracts"
+  "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md": "Architecture and staged delivery plan for safe, bounded Clone Thinking Council coordination using existing House contracts",
+  "ARCHITECTURE.md": "หน้าเริ่มต้นสถาปัตยกรรม NINO และลิงก์ไปยังแผนผังสถาปัตยกรรมฉบับละเอียด",
+  "BUILD_STATE.md": "สถานะ GitHub Actions, งาน Build, APK artifact, Release และหลักฐานที่ผูกกับ source SHA ล่าสุด",
+  "PROJECT_MAP.md": "แผนที่นำทางไฟล์ โครงสร้างรีโป และเอกสารแหล่งความจริงสำหรับ Agent",
+  "SKILLS.md": "ดัชนีเส้นทางค้นหาและเลือกใช้ Skills ที่มีอยู่ในรีโป",
+  "TASK_STATE.md": "สถานะงานปัจจุบัน Branch/PR/SHA และตำแหน่ง Terminal/Worktree ที่ตรวจสอบจริง"
 }
