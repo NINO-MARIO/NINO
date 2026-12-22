@@ -6,6 +6,8 @@ const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const bridge = require('../claude-session-bridge.js');
+const bus = require('../../house/conversation-bus.js');
+const deliveryStore = require('../../house/delivery-store.js');
 
 async function run() {
   const taskId = 'nino-honey-room-review-2026-12-21-01';
@@ -160,6 +162,152 @@ async function run() {
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
+
+
+  // Exercise the structured House bus consumer and its local append-only receipt ledger.
+  const busDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-house-bus-consumer-'));
+  try {
+    const ledgerPath = path.join(busDir, 'delivery-ledger.jsonl');
+    const envelope = {
+      schema_version: 1,
+      message_id: 'msg-house-bus-0001',
+      sequence: 1,
+      created_at: '2026-12-22T03:00:00Z',
+      sender: 'assistant',
+      lane: 'house',
+      kind: 'task',
+      correlation_id: 'council-session-0001',
+      content: 'Approved summary: inspect the consumer delivery boundary.',
+      evidence: ['approval-ref:task-0001'],
+      requires_ack: true,
+    };
+    const busComment = {
+      id: 501,
+      created_at: '2026-12-22T03:00:01Z',
+      user: { login: 'NINO-MARIO' },
+      body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\n```json\n' +
+        JSON.stringify(envelope) + '\n```',
+    };
+    assert.strictEqual(bridge.parseBusComment(busComment, bridge.configFromEnv(env)).envelope.message_id, envelope.message_id);
+    assert.strictEqual(bridge.parseBusComment(Object.assign({}, busComment, {
+      body: busComment.body.replace(taskId, 'nino-other-task-2026'),
+    }), bridge.configFromEnv(env)), null);
+    assert.strictEqual(bridge.parseBusComment(Object.assign({}, busComment, {
+      user: { login: 'untrusted-contributor' },
+    }), bridge.configFromEnv(env)), null);
+    const wrongSender = Object.assign({}, envelope, { sender: 'owner' });
+    const wrongSenderComment = Object.assign({}, busComment, {
+      body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\n```json\n' +
+        JSON.stringify(wrongSender) + '\n```',
+    });
+    assert.throws(() => bridge.parseBusComment(wrongSenderComment, bridge.configFromEnv(env)), /ChatGPT-style assistant/);
+    assert.strictEqual(bus.validateEnvelope(envelope).ok, true);
+    const cursor = {
+      schema_version: 1, consumer_id: 'claude-session-a', last_sequence: 0,
+      updated_at: '2026-12-22T03:00:00Z',
+    };
+    const gap = bus.readAfterCursor([
+      Object.assign({}, envelope, { message_id: 'msg-gap-0001', sequence: 1 }),
+      Object.assign({}, envelope, { message_id: 'msg-gap-0003', sequence: 3 }),
+    ], cursor);
+    assert.strictEqual(gap.ok, false);
+    const replay = Object.assign({}, envelope, { message_id: 'msg-replay-0001', sequence: 1 });
+    const reordered = {};
+    Object.keys(replay).reverse().forEach(key => { reordered[key] = replay[key]; });
+    assert.strictEqual(bus.readAfterCursor([replay, reordered], cursor).ok, true);
+
+    const busFetch = async () => ({ ok: true, status: 200, json: async () => [busComment] });
+    const sessionInput = JSON.stringify({
+      hook_event_name: 'SessionStart', session_id: 'session-bus-1', source: 'startup',
+    });
+    const first = await bridge.runHook(sessionInput, { env, fetchImpl: busFetch, ledgerPath });
+    assert.ok(first.hookSpecificOutput.additionalContext.includes(envelope.content));
+    const consumerId = bridge.consumerIdFor({ session_id: 'session-bus-1' }, taskId);
+    assert.ok(first.hookSpecificOutput.additionalContext.includes('Consumer ID: ' + consumerId));
+    assert.notStrictEqual(consumerId, bridge.consumerIdFor({ session_id: 'session-bus-1' }, 'nino-other-task-2026'));
+    const key = envelope.message_id + '\n' + consumerId;
+    let ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'fetched');
+    assert.strictEqual(ledger.latest[key].sequence, 1);
+    assert.strictEqual(bridge.recordHookOutput(first).recorded, 1);
+    ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'hook_output_emitted');
+    assert.throws(() => deliveryStore.appendTransition(ledgerPath, {
+      schema_version: 1, message_id: envelope.message_id, consumer_id: consumerId,
+      sequence: 2, status: 'fetched', updated_at: new Date(Date.now() + 2000).toISOString(),
+      evidence: 'wrong-sequence-replay',
+    }), /sequence changed/);
+
+    await assert.rejects(
+      bridge.runHook(sessionInput, {
+        env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [] }),
+        ledgerPath,
+      }),
+      /pending House bus message is outside the bounded fetched window/
+    );
+
+    const injectedAt = new Date(Date.now() + 1000).toISOString();
+    const makeReceipt = (id, status, observedAt, evidenceRef) => {
+      const receipt = {
+        consumer_id: consumerId,
+        message_id: envelope.message_id,
+        sequence: 1,
+        status,
+        observed_at: observedAt,
+        evidence_ref: evidenceRef,
+      };
+      return {
+        id, created_at: observedAt, user: { login: 'NINO-MARIO' },
+        body: '<!-- NINO-HOUSE-RECEIPT/1 task_id=' + taskId + ' -->\n```json\n' +
+          JSON.stringify(receipt) + '\n```',
+      };
+    };
+    const injectedComment = makeReceipt(502, 'injected', injectedAt, 'claude-debug-log:session-bus-1');
+    const afterInjection = await bridge.runHook(sessionInput, {
+      env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [busComment, injectedComment] }),
+      ledgerPath,
+    });
+    assert.ok(afterInjection.hookSpecificOutput.additionalContext.includes(envelope.content));
+    ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'injected');
+
+    const seenAt = new Date(Date.parse(injectedAt) + 1000).toISOString();
+    const acknowledgedAt = new Date(Date.parse(seenAt) + 1000).toISOString();
+    const seenComment = makeReceipt(503, 'seen', seenAt, 'session-seen:session-bus-1');
+    assert.strictEqual(bridge.parseReceiptComment(Object.assign({}, seenComment, {
+      user: { login: 'untrusted-contributor' },
+    }), bridge.configFromEnv(env)), null);
+    const acknowledgedComment = makeReceipt(504, 'acknowledged', acknowledgedAt, 'session-ack:session-bus-1');
+    await assert.rejects(
+      bridge.runHook(sessionInput, {
+        env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [acknowledgedComment] }),
+        ledgerPath,
+      }),
+      /pending House bus message is outside the bounded fetched window/
+    );
+    ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'injected');
+    const afterAck = await bridge.runHook(sessionInput, {
+      env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [seenComment, acknowledgedComment] }),
+      ledgerPath,
+    });
+    ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'acknowledged');
+    assert.ok(afterAck.hookSpecificOutput.additionalContext.includes('No pending unacknowledged House bus messages'));
+    assert.ok(!afterAck.hookSpecificOutput.additionalContext.includes(envelope.content));
+  } finally {
+    fs.rmSync(busDir, { recursive: true, force: true });
+  }
+
+  // Bounded pagination stops at the first short page and does not fetch indefinitely.
+  const pageCalls = [];
+  const paged = await bridge.fetchComments(bridge.configFromEnv(env), async url => {
+    pageCalls.push(url);
+    return { ok: true, status: 200, json: async () => pageCalls.length === 1 ? Array(100).fill({ id: 1, body: 'x' }) : [] };
+  });
+  assert.strictEqual(pageCalls.length, 2);
+  assert.strictEqual(paged.comments.length, 100);
+  assert.strictEqual(paged.truncated, false);
 
   console.log('PASS Claude Code same-task inbox bridge tests');
 }

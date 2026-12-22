@@ -334,7 +334,7 @@
   "tools/ci/build-sim-shell.js": "สร้างเปลือกตัวจำลอง (Flux-Sim H1) ลงโฟลเดอร์นอกรีโป ใช้ใน Render static site nino-sim-shell",
   "tools/claude-proxy/README.md": "วิธี deploy proxy ของ Claude และตั้งค่าในแอป",
   "tools/claude-proxy/server.js": "proxy ฝั่งเจ้าของ: ถือ Anthropic key บนเซิร์ฟเวอร์ ตรวจรหัส จำกัดโมเดลและขนาด",
-  "tools/claude-session-bridge.js": "ตัวรับ task inbox แบบอ่านอย่างเดียวสำหรับ Claude Code; ดึงเฉพาะ Issue comments ที่ผูก task ID, redacts secrets และไม่ให้สิทธิ์",
+  "tools/claude-session-bridge.js": "Opt-in Claude Code task/House Bus consumer: validates bounded Issue #204 envelopes, returns untrusted additionalContext, and writes local delivery metadata only; no GitHub writes, repository edits, provider dispatch, or permission grants.",
   "tools/dependency-impact.js": "วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic",
   "tools/file-guardrails-check.js": "CLI ตรวจ audit ของ File Guardrails และจำแนก diff แบบ fail-closed โดยไม่ใช้เครือข่ายใน self-test",
   "tools/file-guardrails.js": "ตัวจำแนกและตรวจนโยบายไฟล์แบบอ่านอย่างเดียว; ไม่ให้สิทธิ์ ไม่อนุมัติ และไม่แก้ไฟล์",

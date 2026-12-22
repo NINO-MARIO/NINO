@@ -61,6 +61,7 @@ function readLedger(filePath) {
     if (!prior) {
       if (item.delivery.status !== 'posted') fail('first delivery state must be posted');
     } else {
+      if (prior.sequence !== item.delivery.sequence) fail('delivery sequence changed within a consumer/message lifecycle');
       const advanced = bus.advanceDelivery(prior, item.delivery.status, item.delivery.updated_at, item.delivery.evidence);
       if (!advanced.ok || advanced.duplicate) fail('ledger contains an invalid delivery transition');
     }
@@ -93,6 +94,7 @@ function appendTransition(filePath, delivery) {
     if (!prior) {
       if (delivery.status !== 'posted') fail('first delivery state must be posted');
     } else {
+      if (prior.sequence !== delivery.sequence) fail('delivery sequence changed within a consumer/message lifecycle');
       const advanced = bus.advanceDelivery(prior, delivery.status, delivery.updated_at, delivery.evidence);
       if (!advanced.ok) fail(advanced.errors.join('; '));
       if (advanced.duplicate) {

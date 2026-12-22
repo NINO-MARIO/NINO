@@ -127,14 +127,41 @@ function readAfterCursor(envelopes, cursor) {
   const checked = validateCursor(cursor);
   if (!checked.ok) return { ok: false, errors: checked.errors, events: [] };
   if (!Array.isArray(envelopes)) return { ok: false, errors: ['envelopes must be an array'], events: [] };
-  const valid = deduplicate(envelopes)
-    .filter(item => item.sequence > cursor.last_sequence)
-    .sort((a, b) => a.sequence - b.sequence);
+  const valid = [];
+  const byId = new Map();
+  const bySequence = new Map();
+  for (const item of envelopes) {
+    if (!validateEnvelope(item).ok) continue;
+    const priorId = byId.get(item.message_id);
+    if (priorId) {
+      const priorFingerprint = JSON.stringify(Object.keys(priorId).sort().map(key => [key, priorId[key]]));
+      const itemFingerprint = JSON.stringify(Object.keys(item).sort().map(key => [key, item[key]]));
+      if (priorFingerprint !== itemFingerprint) {
+        return { ok: false, errors: ['message_id is reused with different envelope content'], events: [] };
+      }
+      continue;
+    }
+    const priorSequence = bySequence.get(item.sequence);
+    if (priorSequence && priorSequence.message_id !== item.message_id) {
+      return { ok: false, errors: ['sequence is assigned to more than one message_id'], events: [] };
+    }
+    byId.set(item.message_id, item);
+    bySequence.set(item.sequence, item);
+    if (item.sequence > cursor.last_sequence) valid.push(item);
+  }
+  valid.sort((a, b) => a.sequence - b.sequence);
+  let expected = cursor.last_sequence + 1;
+  for (const item of valid) {
+    if (item.sequence !== expected) {
+      return { ok: false, errors: ['sequence gap after cursor: expected ' + expected + ', received ' + item.sequence], events: [] };
+    }
+    expected += 1;
+  }
   return { ok: true, errors: [], events: valid };
 }
 
 
-const DELIVERY_STATES = ['posted', 'fetched', 'injected', 'acknowledged', 'completed'];
+const DELIVERY_STATES = ['posted', 'fetched', 'hook_output_emitted', 'injected', 'seen', 'acknowledged', 'completed'];
 
 function validateDelivery(value) {
   const errors = [];
@@ -147,7 +174,8 @@ function validateDelivery(value) {
   if (!DELIVERY_STATES.includes(value.status)) errors.push('status is invalid');
   if (!isRfc3339Timestamp(value.updated_at)) errors.push('updated_at must be a valid RFC3339 timestamp');
   if (typeof value.evidence !== 'string' || value.evidence.length < 1 || value.evidence.length > 2048) errors.push('evidence must be a bounded non-empty string');
-  const allowed = new Set(required);
+  if (value.sequence !== undefined && (!Number.isSafeInteger(value.sequence) || value.sequence < 1)) errors.push('sequence must be a positive safe integer when present');
+  const allowed = new Set(required.concat(['sequence']));
   Object.keys(value).forEach(key => { if (!allowed.has(key)) errors.push('unknown field ' + key); });
   return { ok: errors.length === 0, errors };
 }
@@ -162,7 +190,9 @@ function advanceDelivery(record, nextStatus, updatedAt, evidence) {
     }
     return { ok: false, duplicate: false, errors: ['same-state update must be an exact replay'], value: null };
   }
-  if (DELIVERY_STATES.indexOf(nextStatus) !== currentIndex + 1) {
+  const legacySequenceLessInjection = record.sequence === undefined &&
+    record.status === 'fetched' && nextStatus === 'injected';
+  if (DELIVERY_STATES.indexOf(nextStatus) !== currentIndex + 1 && !legacySequenceLessInjection) {
     return { ok: false, duplicate: false, errors: ['delivery state transition must advance exactly one step'], value: null };
   }
   if (!isRfc3339Timestamp(updatedAt)) return { ok: false, duplicate: false, errors: ['updated_at must be a valid RFC3339 timestamp'], value: null };
