@@ -5,8 +5,6 @@
 ## Start here
 
 0. [NINO Project Intelligence](docs/NINO_PROJECT_INTELLIGENCE.md) — creator intent, lane routing, evidence and orchestration boundaries.
-## Start here
-
 1. [Operator Start Here](docs/NINO_OPERATOR_START_HERE.md) — mandatory per-session bootstrap and evidence rules.
 2. [NOW.md](NOW.md) — generated snapshot of current files, tools, guards, and skills. Never edit it manually.
 3. [Skill.md](Skill.md) — stable repository rules.
