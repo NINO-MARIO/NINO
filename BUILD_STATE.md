@@ -5,26 +5,29 @@
 ## Latest verified main workflow
 
 - Repository: NINO-MARIO/NINO
-- Source SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28 (PR #338 merge commit).
-- Workflow: [NINO Android APK · run #952](https://github.com/NINO-MARIO/NINO/actions/runs/51074097860)
+- Source SHA: `7c6d312055a858e10e52ad969205a3cc7f8883d4` (PR #351 merge commit).
+- Workflow: [NINO Android APK · run #1038](https://github.com/NINO-MARIO/NINO/actions/runs/51195198542).
 - Workflow conclusion: success.
 - Static checks and tests: success.
 - NDS core WASM build and engine probe: success.
-- OTA web bundle: success, signed, verified and published as [web-38b97d6](https://github.com/NINO-MARIO/NINO/releases/tag/web-38b97d6).
-- Android APK: SKIPPED by the build planner (the merge changed web JavaScript/tests and metadata, not Android packaging inputs).
+- OTA web bundle: success, signed, verified and published as [web-7c6d312](https://github.com/NINO-MARIO/NINO/releases/tag/web-7c6d312).
+- OTA release assets: `bundle.json` 398 bytes; `bundle.json.sig` 512 bytes; `web-bundle.zip` 36,184,646 bytes.
+- Actions artifact: [NINO-web-bundle.zip · artifact 17603793555](https://github.com/NINO-MARIO/NINO/actions/runs/51195198542/artifacts/17603793555), uploaded size 35,806,117 bytes; artifact archive SHA-256 `25e64ab44a1e7bcef3e6b9d74434615b475d0390e0bf16723633867e36699439`.
+- Android APK: SKIPPED by the build planner (the merge changed House/operator code and tests, not Android packaging inputs).
 - Android local unit tests (PR only): SKIPPED on this push event.
-- Interpretation: latest main workflow passed and a new OTA web bundle was published; no new APK was built from this SHA.
+- Interpretation: latest main workflow passed and a signed OTA web bundle was published; no new APK was built from this SHA.
 
 ## Browser integration for the same merge
 
-- Workflow: [บ้านของ Claude: แจ้งเตือนสถานะรีโป · run #1733](https://github.com/NINO-MARIO/NINO/actions/runs/51074097948)
-- Source SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28.
+- Workflow: [บ้านของ Claude: แจ้งเตือนสถานะรีโป · run #1820](https://github.com/NINO-MARIO/NINO/actions/runs/51195198056).
+- Source SHA: `7c6d312055a858e10e52ad969205a3cc7f8883d4`.
 - House job: success.
 - Terminal Agent browser integration: success.
 
 ## Lane and CIP merge checkpoints
 
 | PR | Merge commit | Main workflow | House / Browser workflow | Result |
+| [#351 Repository work Council](https://github.com/NINO-MARIO/NINO/pull/351) | 7c6d312055a858e10e52ad969205a3cc7f8883d4 | [#1038](https://github.com/NINO-MARIO/NINO/actions/runs/51195198542) | [#1820](https://github.com/NINO-MARIO/NINO/actions/runs/51195198056) | Exact-head PR gates passed; post-merge OTA published; APK skipped |
 |---|---|---|---|---|
 | [#332 Claude House](https://github.com/NINO-MARIO/NINO/pull/332) | 9937cf59875f1867a67a1160754f1e26c107e272 | [#936](https://github.com/NINO-MARIO/NINO/actions/runs/51063136033) | [#1717](https://github.com/NINO-MARIO/NINO/actions/runs/51063135904) | All required jobs success; OTA published; APK skipped |
 | [#334 ChatGPT Tools](https://github.com/NINO-MARIO/NINO/pull/334) | 1f60968e245a42340aeae0fde2e3d0409fa8434c | [#938](https://github.com/NINO-MARIO/NINO/actions/runs/51064091908) | [#1719](https://github.com/NINO-MARIO/NINO/actions/runs/51064091698) | All required jobs success; OTA published; APK skipped |
@@ -32,6 +35,13 @@
 | [#336 Auto-route guard](https://github.com/NINO-MARIO/NINO/pull/336) | bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116 | [#946](https://github.com/NINO-MARIO/NINO/actions/runs/51069093764) | [#1727](https://github.com/NINO-MARIO/NINO/actions/runs/51069093741) | All required main/browser jobs success; OTA published; APK skipped |
 | [#337 State refresh](https://github.com/NINO-MARIO/NINO/pull/337) | 773b5a4df7bc7ff4bf4d78977dec01293426c120 | [#949](https://github.com/NINO-MARIO/NINO/actions/runs/51071097089) | [#1730](https://github.com/NINO-MARIO/NINO/actions/runs/51071096981) | Main success; House rerun success after initial MiM E2E timeout |
 | [#338 Orchestrator ingress guard](https://github.com/NINO-MARIO/NINO/pull/338) | 38b97d659c695eb2542a71b0b06a9e747c896d28 | [#952](https://github.com/NINO-MARIO/NINO/actions/runs/51074097860) | [#1733](https://github.com/NINO-MARIO/NINO/actions/runs/51074097948) | Main and browser success; OTA published; APK skipped |
+
+## Repository Work Signal migration
+
+- Persistent activation marker: `REPO_WORK_SIGNAL.md` (on the candidate work branch; not yet merged).
+- Read-only event-driven workflow: `.github/workflows/repo-work-signal.yml` (on the candidate work branch; not yet merged).
+- The signal workflow is designed to refresh on PR/Issue events, selected workflow completions, main pushes and a 15-minute fallback. It emits a short-lived JSON artifact and does not write repository state or execute candidate code.
+- This is near-real-time visibility, not a strict real-time guarantee and not an always-on AI worker. Exact refs/checks must still be fetched live before mutation.
 
 ## Flux-Sim post-merge status
 
