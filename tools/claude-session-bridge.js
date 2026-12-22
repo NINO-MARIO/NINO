@@ -150,7 +150,7 @@ function consumerIdFor(input, taskId) {
   return validId(id) ? id : null;
 }
 
-function resolveLedgerPath(env, options) {
+function resolveLedgerPath(env, options, createIfMissing) {
   if (options && options.ledgerPath) {
     const custom = path.resolve(options.ledgerPath);
     const parent = path.dirname(custom);
@@ -170,6 +170,7 @@ function resolveLedgerPath(env, options) {
   if (!homeStat.isDirectory() || homeStat.isSymbolicLink()) throw new Error('home directory must be a real directory for the delivery ledger');
   const dir = path.join(home, '.nino');
   if (!fs.existsSync(dir)) {
+    if (!createIfMissing) return null;
     try { fs.mkdirSync(dir, { mode: 0o700 }); }
     catch (error) { if (error.code !== 'EEXIST') throw error; }
   }
@@ -261,7 +262,6 @@ function appendReceiptTransitions(comments, config, consumerId, messages, ledger
 
 function recordFetchedMessages(messages, consumerId, sessionId, ledgerPath) {
   let ledger = deliveryStore.readLedger(ledgerPath);
-  const now = new Date().toISOString();
   for (const item of messages) {
     const envelope = item.envelope;
     const key = envelope.message_id + '\n' + consumerId;
@@ -374,10 +374,12 @@ async function runHook(rawInput, options) {
   if (busComments.length && !consumerId) throw new Error('House bus delivery requires a valid Claude Code session_id');
   let ledger = null;
   if (consumerId) {
-    ledgerPath = resolveLedgerPath(env, options);
-    ledger = appendReceiptTransitions(comments, config, consumerId, busComments, ledgerPath);
-    if (busComments.length) ledger = recordFetchedMessages(busComments, consumerId, input.session_id, ledgerPath);
-    const cursorSequence = deriveAcknowledgedCursor(ledger, consumerId);
+    ledgerPath = resolveLedgerPath(env, options, busComments.length > 0);
+    if (ledgerPath) {
+      ledger = appendReceiptTransitions(comments, config, consumerId, busComments, ledgerPath);
+      if (busComments.length) ledger = recordFetchedMessages(busComments, consumerId, input.session_id, ledgerPath);
+    }
+    const cursorSequence = ledger ? deriveAcknowledgedCursor(ledger, consumerId) : 0;
     const cursor = {
       schema_version: 1, consumer_id: consumerId, last_sequence: cursorSequence,
       updated_at: new Date().toISOString(),
@@ -385,16 +387,16 @@ async function runHook(rawInput, options) {
     const stream = bus.readAfterCursor(busComments.map(item => item.envelope), cursor);
     if (!stream.ok) throw new Error('House bus cursor rejected: ' + stream.errors.join('; '));
     const present = new Set(busComments.map(item => item.envelope.message_id));
-    const pendingRecords = Object.values(ledger.latest).filter(item =>
+    const pendingRecords = ledger ? Object.values(ledger.latest).filter(item =>
       item.consumer_id === consumerId && Number.isSafeInteger(item.sequence) &&
-      item.sequence > cursorSequence && !['acknowledged', 'completed'].includes(item.status));
+      item.sequence > cursorSequence && !['acknowledged', 'completed'].includes(item.status)) : [];
     for (const record of pendingRecords) {
       if (!present.has(record.message_id)) throw new Error('pending House bus message is outside the bounded fetched window; delivery status is unknown');
     }
     pendingMessages = stream.events
       .map(envelope => busComments.find(item => item.envelope.message_id === envelope.message_id))
       .filter(item => {
-        const state = ledger.latest[item.envelope.message_id + '\n' + consumerId];
+        const state = ledger && ledger.latest[item.envelope.message_id + '\n' + consumerId];
         return !state || !['acknowledged', 'completed'].includes(state.status);
       })
       .slice(0, DEFAULTS.maxBusMessages);
