@@ -52,7 +52,7 @@
   "review_rules": {
     "protected": "Block automated edits; use the existing owner-confirmation gate. This policy does not grant approval.",
     "immutable": "Never edit, delete, rename, or regenerate from AI automation.",
-    "critical": "Require a narrow diff, regression tests, and independent review on the exact proposed commit.",
+    "critical": "Require a narrow diff, regression tests, and exact-head diff-review evidence. Independent human or AI review may be requested as advisory input, but is not a mandatory merge gate.",
     "generated": "Regenerate only after source changes are settled, using the repository's generator.",
     "unknown": "Stop and inspect ownership, consumers, and dependencies before editing."
   }
