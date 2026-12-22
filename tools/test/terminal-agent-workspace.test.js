@@ -113,7 +113,7 @@ assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { behindBy: 1 })).a
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { mergeGuardPass: false })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { rollbackPlanSha: null })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { rollbackPlanSha: '9'.repeat(40) })).accepted, false);
-assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { diffReviewDigest: '9'.repeat(64) })).accepted, false);
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { diffReviewDigest: '6'.repeat(64) })).accepted, false);
 const tier2 = loopPr('tier2');
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, true);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { testMatrixDigest: null })).accepted, false);
