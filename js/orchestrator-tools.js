@@ -581,7 +581,7 @@ async function resumeOrchestrator(userReply) {
 
 // Resume an interrupted task from its last durable tool-result checkpoint after app/session startup.
 async function resumeOrchestratorFromCheckpoint() {
-    if (!orchestratorState.resumeOnBoot || orchestratorState.paused || orchestratorState.pendingQuestion || !orchestratorState.pendingUserText || orchestratorState.resumeInProgress)
+    if (!orchestratorState.resumeOnBoot || orchestratorState.done || orchestratorState.paused || orchestratorState.pendingQuestion || !orchestratorState.pendingUserText || orchestratorState.resumeInProgress)
         return { resumed: false, reason: 'no auto-resumable checkpoint' };
     const taskText = String(orchestratorState.pendingUserText);
     orchestratorState.resumeInProgress = true;
