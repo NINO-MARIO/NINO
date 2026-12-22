@@ -95,7 +95,7 @@
 | `js/memory-guard.js` | กันเครื่องค้าง: ตัวคำนวณงบ RAM ตามตรรกะ browserMemoryReason ของ zip ADTRA (เส้นทาง native) และสวิตช์เก็บที่ localStorage (nino.memoryGuard) เปิดเป็นค่าเริ่มต้น | 31 | — |
 | `js/memory.js` | ความจำ: เหตุการณ์/เวกเตอร์/ค้นความหมาย/สรุป ใน IndexedDB | 426 | MEMORY_STOPWORDS, EMB_DIM, EMB_STOP, _tabId, _bc, _bcReady, _broadcast, _onBroadcastMessage, fnv1a, extractTags, embedText, cosineSim … (+11) |
 | `js/model-picker.js` | ปุ่มโมเดลข้าง RRF: เลือกโมเดลหลักและจัดการ Model Pool จากโมเดลที่ค้นพบ เขียนค่าเดิมใน nino-config-v3 และซิงก์หน้าตั้งค่า | 303 | — |
-| `js/modes-session.js` | โหมด code/roleplay · เซสชัน · เครื่องมือ journal/skill/plan · ด่านโรลเพลย์ · skill_pull | 541 | createInitialSession, session, orchestratorState, vectorStore, episodicStore, SPACES, COMMON_TOOLS, RP_MAX_ROUNDS, RP_RESULT_MAX, RP_GH_TOOLS, rpAllowed, rpWriteBlock … (+27) |
+| `js/modes-session.js` | โหมด code/roleplay · เซสชัน · เครื่องมือ journal/skill/plan · ด่านโรลเพลย์ · skill_pull | 650 | createInitialSession, session, orchestratorState, vectorStore, episodicStore, SPACES, COMMON_TOOLS, RP_MAX_ROUNDS, RP_RESULT_MAX, RP_GH_TOOLS, rpAllowed, rpWriteBlock … (+29) |
 | `js/mood.js` | ป้ายชื่อและคำอธิบายหมวดอารมณ์ 6 หมวด (ไม่มีตัวจับคำแล้ว การเลือกเป็นของ AI) | 25 | — |
 | `js/music-boost.js` | ปุ่มเร่งเสียงข้างปุ่มตัวโน้ต: แผงเร่งเสียง/ปรับระดับ/ลดเสียงรบกวน คลังเพลงที่ผู้ใช้เพิ่มเอง (เล่นผ่าน audio ของแอป ใช้ได้บนมือถือ) และจับเสียงแท็บ (getDisplayMedia, Chrome เดสก์ท็อป) ทั้งสองผ่านสายประมวลผลเดียวกัน ค่าเริ่มต้นทุกตัวเป็น 0 (เสียงเดิม) · ลงล็อกเหตุการณ์และระดับเสียงใน Logs · ไม่แตะโค้ดปุ่มเพลงเดิม | 484 | — |
 | `js/music-library.js` | คลังเพลงที่ผู้ใช้เพิ่มเองจากเครื่อง เก็บใน IndexedDB สองตาราง (meta และ files) ไม่ดึงเสียงจากเว็บ · API window.ninoMusicLib: list, add, get, remove | 99 | — |
@@ -108,7 +108,7 @@
 | `js/notes.js` | บันทึกย่อ: สรุปทุก 8 รอบที่คุยจบ แก้ไข สร้างใหม่ ลบ ไปยังเนื้อเรื่อง และส่งบันทึกย่อล่าสุดเข้า system prompt ทุกโหมด · เมนู + มีตัวเลือกบันทึกย่อ | 280 | — |
 | `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) | 108 | — |
 | `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH | 492 | ORCH_MAX_STEPS, ORCH_MAX_RETRIES, ORCH_MAX_PHASES_SLEEP, ORCH_BACKOFF, waitMs, getContextTier, buildSectionedView, pushUndoSnapshot, recordDiff, detectIntent, buildSystemPrompt, numberLines … (+6) |
-| `js/orchestrator-tools.js` | ตัวจัดการเครื่องมือโหมดโค้ดและด่านเจตนาผู้สร้าง: แยกคำถามผลิตภัณฑ์ ChatGPT ออกจากงาน NINO ก่อนเรียก GitHub tools | 543 | _RUNJS_WORKER_SRC, _runJsSandboxed, dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, isChatGPTProductOnlyRequest, orchestratorRun, resumeOrchestrator |
+| `js/orchestrator-tools.js` | ตัวจัดการเครื่องมือโหมดโค้ดและด่านเจตนาผู้สร้าง: แยกคำถามผลิตภัณฑ์ ChatGPT ออกจากงาน NINO ก่อนเรียก GitHub tools | 618 | _RUNJS_WORKER_SRC, _runJsSandboxed, dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, isChatGPTProductOnlyRequest, orchestratorRun, resumeOrchestrator, resumeOrchestratorFromCheckpoint |
 | `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) | 142 | — |
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) | 175 | SRC, CSS, ICON_FULL, ICON_EXIT, root, WAIT_MS, MSG_LOAD, MSG_FAIL, immersiveOk, check, $, css … (+17) |
 | `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` | 127 | — |
@@ -173,4 +173,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 137 ไฟล์ · 32467 บรรทัด
+รวม 137 ไฟล์ · 32651 บรรทัด
