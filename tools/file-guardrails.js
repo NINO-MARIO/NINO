@@ -52,7 +52,7 @@ function classify(policy, files) {
   return files.map(file => {
     if (policy.protected_paths.some(rule => matches(rule, file))) return { file, class: 'protected', action: 'block-until-existing-owner-gate' };
     if (policy.immutable_paths.some(rule => matches(rule, file))) return { file, class: 'immutable', action: 'do-not-edit' };
-    if (policy.critical_paths.some(rule => matches(rule, file))) return { file, class: 'critical', action: 'narrow-diff-tests-independent-review' };
+    if (policy.critical_paths.some(rule => matches(rule, file))) return { file, class: 'critical', action: 'narrow-diff-tests-exact-head-review-evidence' };
     if (policy.generated_paths.some(rule => matches(rule, file))) return { file, class: 'generated', action: 'regenerate-after-source-integration' };
     return { file, class: 'unknown', action: 'stop-and-review' };
   });
@@ -67,6 +67,7 @@ function selfTest() {
   const got = classify(sample, ['android/signing/key.properties', 'house/CAPABILITIES-LOCKED.md', 'tools/check.js', 'NOW.md', 'new/unknown.js']);
   const want = ['protected', 'immutable', 'critical', 'generated', 'unknown'];
   if (got.some((x, i) => x.class !== want[i])) throw new Error('classification regression');
+  if (got[2].action !== 'narrow-diff-tests-exact-head-review-evidence') throw new Error('critical review action policy regression');
   if (matches('js/', 'js/agent.js') !== true || matches('js/', 'javascript.js') !== false) throw new Error('path boundary regression');
   return 'PASS: five file classes and directory-boundary matching';
 }

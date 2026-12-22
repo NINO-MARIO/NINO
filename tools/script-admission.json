@@ -233,9 +233,9 @@
     },
     {
       "path": "tools/file-guardrails.js",
-      "change": "A",
-      "purpose": "Centralize path normalization, policy classification, and fail-closed guardrail checks for repository mutations.",
-      "rationale": "Path traversal, stale staging, or policy drift could bypass owner review; the shared module must remain deterministic and reject malformed rules.",
+      "change": "M",
+      "purpose": "Keep path normalization and fail-closed guardrail classification aligned with the approved review policy: critical paths require narrow diffs, regression tests, and exact-head diff-review evidence; independent human/AI review is advisory.",
+      "rationale": "The old critical action label incorrectly implied a mandatory independent-review gate, contradicting the merged Adaptive Admission policy. Runtime owner-confirmation and protected/immutable/generated behavior remain unchanged.",
       "reuse_check": "Provides one shared guardrail module for the existing GitHub agent and CLI audit instead of separate path filters in each mutation command.",
       "tests": [
         "tools/check.js",
