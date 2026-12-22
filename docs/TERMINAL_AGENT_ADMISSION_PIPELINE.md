@@ -114,3 +114,8 @@ execute candidate scripts, verifies the candidate branch still equals the
 tested SHA, and uses a normal non-force push. State-only refreshes are not
 committed repeatedly; the state snapshot is committed alongside other
 generated metadata when source-derived outputs actually change.
+
+
+## Bounded autonomous candidate loop (2026-12-22)
+
+See `docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md` for the closed-loop lifecycle, three-attempt repair ceiling, risk-tier promotion policy, hostile-input threat model, and missing trusted PR-creation stage. `tools/terminal-agent-loop-policy.js` is a pure policy/state-machine primitive; it is not a connected agent runtime and performs no GitHub, shell, push, PR, or merge operation. Automatic main promotion remains blocked until a real main ruleset is active and verified. Workflow YAML remains owner-upload-controlled.

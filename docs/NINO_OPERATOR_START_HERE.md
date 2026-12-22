@@ -13,6 +13,10 @@
 7. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
 8. **Open subsystem documents only as needed.** Follow the actual source entry point and callers for the task; do not read every subsystem document indiscriminately or create a duplicate system because an index is incomplete.
 
+## Autonomous candidate-loop contract
+
+For Terminal Agent self-repair and promotion work, read `docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md` together with `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`. The loop is bounded to three evidence-based repair attempts, uses exact-SHA candidate/PR gates, and cannot promote to `main` while main branch protection is absent. The policy module is not proof of a connected always-on runtime.
+
 ## Structural-first operating default
 
 For non-trivial analysis or implementation, apply `skills/code/analysis/structural-understanding/Skill.md` before selecting a code change. Map the relevant entities, state, invariants, ownership, lifecycle, dependencies, consumers, and evidence; locate the first proven contract break; then repair the smallest responsible boundary. For technical communication to the project creator, apply `skills/work/comms/visual-technical-report/Skill.md` and include a source-grounded visual companion or an explicitly stated text-diagram fallback. These are operating contracts, not claims that GPT-6 model weights or hidden internals have been modified.

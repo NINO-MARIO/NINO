@@ -13,6 +13,26 @@
       ]
     },
     {
+      "path": "house/clone-thinking-personas.js",
+      "change": "A",
+      "purpose": "Define the four Purple House presentation personas and fail-closed roster validation without creating provider or tool authority.",
+      "rationale": "The council must reject non-approved MBTI personas and keep the NINO mascot outside the participant roster.",
+      "reuse_check": "Uses the existing House module and test conventions; does not add a scheduler, provider adapter, tool registry, or execution authority.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/clone-thinking-personas.test.js",
+      "change": "A",
+      "purpose": "Deterministic regression coverage for the approved Purple House persona roster and NINO mascot separation.",
+      "rationale": "The persona contract must reject unapproved MBTI identities, duplicate participants, and attempts to treat the NINO mascot as a council participant.",
+      "reuse_check": "Uses Node assert and the existing House test runner; the test is required by house/test.js and does not add a new test framework.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
       "path": "house/coordination-model.js",
       "change": "M",
       "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
@@ -233,6 +253,16 @@
       ]
     },
     {
+      "path": "tools/terminal-agent-loop-policy.js",
+      "change": "A",
+      "purpose": "Provide a pure finite-state policy for bounded Terminal Agent candidate repair, exact-SHA evidence, risk-tier promotion, and fail-closed main protection.",
+      "rationale": "Self-repair and promotion must not loop indefinitely, reuse stale checks, or treat missing branch protection as permission to merge; the state machine makes these boundaries deterministic.",
+      "reuse_check": "Reuses the existing Terminal Agent candidate worktree, trusted admission workflow, adaptive admission policy, and Merge Guard; adds no second GitHub client, scheduler, shell facade, or merge executor.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
       "path": "tools/test/admission-policy.test.js",
       "change": "M",
       "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
@@ -273,6 +303,16 @@
       ]
     },
     {
+      "path": "tools/test/terminal-agent-workspace.test.js",
+      "change": "M",
+      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
+      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
+      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
       "path": "tools/test/web.test.js",
       "change": "M",
       "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
@@ -283,26 +323,6 @@
       ],
       "preserves": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
-      ]
-    },
-    {
-      "path": "house/clone-thinking-personas.js",
-      "change": "A",
-      "purpose": "Define the four Purple House presentation personas and fail-closed roster validation without creating provider or tool authority.",
-      "rationale": "The council must reject non-approved MBTI personas and keep the NINO mascot outside the participant roster.",
-      "reuse_check": "Uses the existing House module and test conventions; does not add a scheduler, provider adapter, tool registry, or execution authority.",
-      "tests": [
-        "house/guest-admission-model.test.js"
-      ]
-    },
-    {
-      "path": "house/clone-thinking-personas.test.js",
-      "change": "A",
-      "purpose": "Deterministic regression coverage for the approved Purple House persona roster and NINO mascot separation.",
-      "rationale": "The persona contract must reject unapproved MBTI identities, duplicate participants, and attempts to treat the NINO mascot as a council participant.",
-      "reuse_check": "Uses Node assert and the existing House test runner; the test is required by house/test.js and does not add a new test framework.",
-      "tests": [
-        "house/guest-admission-model.test.js"
       ]
     }
   ]
