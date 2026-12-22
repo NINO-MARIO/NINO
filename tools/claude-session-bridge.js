@@ -102,7 +102,7 @@ function parseBusComment(comment, config) {
       envelope.evidence.reduce((total, value) => total + value.length, 0) > 1024) {
     throw new Error('House bus evidence exceeds the consumer context bound');
   }
-  if (!bus.isRfc3339Timestamp(comment.created_at)) throw new Error('House bus GitHub comment timestamp is invalid');
+  if (!bus.isRfc3339Timestamp(comment.created_at) || Date.parse(envelope.created_at) > Date.parse(comment.created_at)) throw new Error('House bus GitHub comment timestamp is invalid or predates its envelope');
   if (!Number.isSafeInteger(comment.id)) throw new Error('House bus GitHub comment ID is invalid');
   return {
     task_id: config.taskId,
@@ -134,7 +134,7 @@ function parseReceiptComment(comment, config) {
   if (receipt.status === 'injected' && !receipt.evidence_ref.startsWith('claude-debug-log:')) throw new Error('injected receipt must reference Claude Code debug/session evidence');
   if (receipt.status === 'acknowledged' && !receipt.evidence_ref.startsWith('session-ack:')) throw new Error('acknowledged receipt must reference an explicit session acknowledgement');
   if (receipt.status === 'completed' && !/^(result|commit|test):/.test(receipt.evidence_ref)) throw new Error('completed receipt must reference result, commit, or test evidence');
-  if (!bus.isRfc3339Timestamp(receipt.observed_at)) throw new Error('House receipt timestamp is invalid');
+  if (!bus.isRfc3339Timestamp(receipt.observed_at) || !bus.isRfc3339Timestamp(comment.created_at) || Date.parse(receipt.observed_at) > Date.parse(comment.created_at)) throw new Error('House receipt timestamp is invalid or later than its GitHub comment');
   if (typeof receipt.evidence_ref !== 'string' || receipt.evidence_ref.trim().length < 1 || receipt.evidence_ref.length > 1800) {
     throw new Error('House receipt evidence reference is invalid');
   }
