@@ -485,5 +485,8 @@
   "skills/work/comms/visual-technical-report/docs.md": "มาตรฐานภาพประกอบรายงานเทคนิค แหล่งข้อมูล caption ความน่าเชื่อถือและความเป็นส่วนตัว",
   "skills/work/comms/visual-technical-report/notebook.md": "สมุดจด visual-technical-report: ข้อกำหนดและบทเรียน",
   "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md": "Operating contract for ChatGPT's structural-first investigation, root-cause repair, evidence discipline, visual technical reporting, capability preservation, and honest model/tool boundaries",
-  "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements"
+  "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements",
+  "docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md": "Architecture and evidence-backed implementation status for the bounded Terminal Agent self-repair, candidate admission, PR, and guarded promotion loop",
+  "tools/terminal-agent-loop-policy.js": "Pure bounded candidate-loop lifecycle and fail-closed promotion policy; no GitHub, shell, filesystem, or merge side effects",
+  "tools/test/terminal-agent-loop-policy.test.js": "Regression tests for exact-SHA candidate lifecycle, bounded repair, risk-tier promotion, and main-protection fail-closed behavior"
 }
