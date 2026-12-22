@@ -10,16 +10,25 @@
 
 ## NINO Visual Worlds & Clone Thinking Council
 
-The repository's visual direction has two complementary spaces:
+The repository contains three owner-provided visual references in `assets/repo-cafe/`: two NINO Repo Café scenes and one Clone Thinking / Purple House council scene. These assets are shared visual references for the NINO experience.
 
-- **NINO Library / Café** — the warm pixel-art workspace: the pink-haired NINO guide, bookshelves, helpful companion robots, and a shared learning table.
-- **Clone Thinking Council** — the deep-violet science-fiction command room: the geometric NINO flower insignia, shared holographic table, planetary displays, and collaborative planning atmosphere.
+### NINO Repo Café
 
-The council's canonical participants are **INTJ Raven** (strategy and architecture), **INTP Lumen** (analysis and research), **ENTJ Vesper** (planning and prioritization), and **ENTP Kiro** (assumption-challenging and alternatives). The NINO mascot is a separate visual guide with no MBTI type and no council-turn authority.
+The café is the warm pixel-art workspace: the pink-haired NINO guide, bookshelves, companion robots, learning materials, and a shared work table.
 
-Owner-provided concept art is a visual reference, not a roster or permission source. Any incidental ENFP label or mismatched name/type printed inside the artwork is non-canonical; the code contract in `house/clone-thinking-personas.js` is authoritative. See [Clone Thinking Council visual direction](docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md) and [Council architecture](docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md).
+![NINO Repo Café visual reference 1](assets/repo-cafe/file_00000000050482078bd390f796310097.png)
 
-The art files themselves are not yet committed as repository assets; do not interpret this descriptive section as an embedded-image claim.
+![NINO Repo Café visual reference 2](assets/repo-cafe/file_0000000058248211876a506232a55ee2.png)
+
+### Clone Thinking Council
+
+The council is the deep-violet science-fiction command room, with a geometric NINO flower insignia, shared holographic table, planetary displays, and collaborative planning atmosphere.
+
+![NINO Clone Thinking Council visual reference](assets/repo-cafe/file_00000000a69c8207b58f694118a72f4f.png)
+
+The canonical council participants are **INTJ Raven** (strategy and architecture), **INTP Lumen** (analysis and research), **ENTJ Vesper** (planning and prioritization), and **ENTP Kiro** (assumption-challenging and alternatives). The NINO mascot is a separate visual guide with no MBTI type and no council-turn authority.
+
+Owner-provided artwork is a visual reference, not a roster or permission source. Any incidental ENFP label or mismatched name/type printed inside the artwork is non-canonical; the code contract in `house/clone-thinking-personas.js` is authoritative. See [Clone Thinking Council visual direction](docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md) and [Council architecture](docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md).
 
 ## NINO DEATH CODE
 
