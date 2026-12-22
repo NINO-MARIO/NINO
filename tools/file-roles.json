@@ -508,5 +508,7 @@
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "house/repo-work-council.js": "Pure repository-work Council checkpoint validator: five ordered character turns, evidence-linked synthesis, risk-tier continuation and exact-SHA resume checks; no provider calls or execution authority",
-  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection"
+  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection",
+  "REPO_WORK_SIGNAL.md": "Persistent startup activation marker for the repository-level five-character work Council; directs sessions to refresh live GitHub state and the event-driven signal artifact.",
+  ".github/workflows/repo-work-signal.yml": "Read-only event-driven repository status snapshot; emits a short-lived repo-work-signal.json artifact on PR/Issue/CI/main events plus a 15-minute fallback; never executes candidate code or writes repository state."
 }
