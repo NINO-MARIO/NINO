@@ -12,6 +12,7 @@ const deliveryStore = require('../house/delivery-store.js');
 const DEFAULTS = Object.freeze({
   repo: 'NINO-MARIO/NINO',
   issue: 204,
+  producerLogin: 'NINO-MARIO',
   maxComments: 6,
   maxBodyChars: 1600,
   maxContextChars: 7600,
@@ -46,7 +47,9 @@ function parseHookInput(raw) {
 function configFromEnv(env) {
   const taskId = env.NINO_COLLAB_TASK_ID || '';
   if (!validTaskId(taskId)) return null;
-  return { taskId, repo: DEFAULTS.repo, issue: DEFAULTS.issue };
+  const producerLogin = String(env.NINO_COLLAB_TRUSTED_GITHUB_LOGIN || DEFAULTS.producerLogin).toLowerCase();
+  if (!/^[a-z0-9-]{1,39}$/.test(producerLogin)) return null;
+  return { taskId, repo: DEFAULTS.repo, issue: DEFAULTS.issue, producerLogin };
 }
 
 function redactSecrets(value) {
@@ -91,8 +94,10 @@ function parseBusComment(comment, config) {
   if (!body.startsWith('<!-- NINO-HOUSE-BUS/1')) return null;
   if (body.length > DEFAULTS.maxBusCommentChars) throw new Error('House bus comment exceeds the bounded transport size');
   const match = marker.exec(body);
-  if (!match) throw new Error('House bus comment marker is invalid');
+  if (!match) return null;
   if (match[1] !== config.taskId) return null;
+  const login = String(comment && comment.user && comment.user.login || '').toLowerCase();
+  if (login !== config.producerLogin) return null;
   let envelope;
   try { envelope = JSON.parse(match[2]); }
   catch (_) { throw new Error('House bus comment contains invalid JSON'); }
@@ -123,8 +128,10 @@ function parseReceiptComment(comment, config) {
   if (body.length > 4000) throw new Error('House delivery receipt comment exceeds the bounded size');
   const marker = /^<!-- NINO-HOUSE-RECEIPT\/1 task_id=([a-z0-9][a-z0-9-]{7,99}) -->\s*```json\s*([\s\S]*?)\s*```\s*$/;
   const match = marker.exec(body);
-  if (!match) throw new Error('House receipt marker is invalid');
+  if (!match) return null;
   if (match[1] !== config.taskId) return null;
+  const login = String(comment && comment.user && comment.user.login || '').toLowerCase();
+  if (login !== config.producerLogin) return null;
   let receipt;
   try { receipt = JSON.parse(match[2]); }
   catch (_) { throw new Error('House receipt comment contains invalid JSON'); }
