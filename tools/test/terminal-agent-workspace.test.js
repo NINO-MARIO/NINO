@@ -21,4 +21,99 @@ assert(!script.includes('git push --force'));
 assert(!script.includes('git branch -D'));
 assert(!script.includes('git worktree remove'));
 
-console.log('terminal-agent-workspace: static safety contract assertions passed');
+
+const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
+const BASE = 'a'.repeat(40);
+const HEAD = 'b'.repeat(40);
+const DIFF = 'c'.repeat(64);
+const ROLLBACK = 'd'.repeat(40);
+const MERGE = 'e'.repeat(40);
+const MAIN_AFTER = 'f'.repeat(40);
+const required = ['static', 'unit', 'security'];
+function loopTask(riskTier = 'tier1') {
+  return createTask({
+    taskId: 'NINO-LOOP-001',
+    objective: 'Implement a bounded candidate repair cycle',
+    acceptanceCriteria: ['Exact-head evidence is required', 'Promotion fails closed'],
+    allowedPaths: ['tools/', 'docs/'], requiredGates: required,
+    baseSha: BASE, targetBranch: 'main', riskTier,
+  });
+}
+function candidateReady(t) {
+  t = transition(t, 'workspace_created', { candidateBranch: 'candidate/terminal-agent/loop-001', baseSha: BASE });
+  t = transition(t, 'implementation_started');
+  return transition(t, 'candidate_ready', { headSha: HEAD, diffDigest: DIFF });
+}
+function candidatePassed(t) {
+  t = candidateReady(t);
+  return transition(t, 'candidate_checks_passed', {
+    headSha: HEAD, baseSha: BASE, currentMainSha: BASE,
+    gates: { static: 'success', unit: 'success', security: 'success' },
+  });
+}
+function mainProtection() {
+  return { rulesetActive: true, requirePullRequest: true, requiredChecksEnforced: true,
+    strictUpToDate: true, blockForcePush: true, blockDeletion: true, bypassActorCount: 0 };
+}
+function promotion(t, overrides = {}) {
+  return { headSha: HEAD, baseSha: BASE, mainSha: BASE, behindBy: 0, mergeGuardPass: true,
+    gates: { static: 'success', unit: 'success', security: 'success' },
+    mainProtection: mainProtection(), rollbackPlanSha: ROLLBACK, diffReviewed: true, ...overrides };
+}
+function loopPr(riskTier = 'tier1') {
+  return transition(candidatePassed(loopTask(riskTier)), 'pr_opened',
+    { prNumber: 42, state: 'open', draft: false, base: 'main', headSha: HEAD });
+}
+assert.throws(() => transition(loopTask(), 'workspace_created',
+  { candidateBranch: 'candidate/x', baseSha: '9'.repeat(40) }), /base/);
+assert.throws(() => transition(loopTask(), 'workspace_created',
+  { candidateBranch: 'main', baseSha: BASE }), /candidate/);
+const candidate = candidateReady(loopTask());
+assert.throws(() => transition(candidate, 'candidate_checks_passed', {
+  headSha: '9'.repeat(40), baseSha: BASE, currentMainSha: BASE,
+  gates: { static: 'success', unit: 'success', security: 'success' },
+}), /different head/);
+assert.throws(() => transition(candidate, 'candidate_checks_passed', {
+  headSha: HEAD, baseSha: BASE, currentMainSha: BASE,
+  gates: { static: 'success', unit: 'skipped', security: 'success' },
+}), /skipped is not pass/);
+const admitted = candidatePassed(loopTask());
+assert.throws(() => transition(admitted, 'pr_opened',
+  { prNumber: 42, state: 'open', draft: true, base: 'main', headSha: HEAD }), /non-draft/);
+assert.throws(() => transition(admitted, 'pr_opened',
+  { prNumber: 42, state: 'open', draft: false, base: 'other', headSha: HEAD }), /target main/);
+const tier1 = loopPr();
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { mainProtection: {} })).accepted, false);
+let blocked = transition(tier1, 'pr_checks_passed', promotion(tier1, { mainProtection: {} }));
+assert.strictEqual(blocked.state, 'pr_verifying');
+assert(blocked.promotionBlockers.some(x => x.includes('main protection missing')));
+assert.strictEqual(transition(blocked, 'pr_checks_passed', promotion(tier1)).state, 'merge_ready');
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { behindBy: 1 })).accepted, false);
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { mergeGuardPass: false })).accepted, false);
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { rollbackPlanSha: null })).accepted, false);
+const tier2 = loopPr('tier2');
+assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, false);
+assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { independentReviewApproved: true })).accepted, true);
+const tier3 = loopPr('tier3');
+const ownerAuth = { taskId: tier3.taskId, headSha: HEAD, action: 'merge', expiresAt: new Date(2000).toISOString() };
+assert.strictEqual(evaluatePromotion(tier3, promotion(tier3, { ownerAuthorization: ownerAuth }), 1000).accepted, true);
+assert.strictEqual(evaluatePromotion(tier3, promotion(tier3, { ownerAuthorization: { ...ownerAuth, headSha: '9'.repeat(40) } }), 1000).accepted, false);
+let retry = candidateReady(loopTask());
+for (let i = 0; i < MAX_REPAIR_ATTEMPTS - 1; i += 1) {
+  retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'failure evidence digest ' + i });
+  assert.strictEqual(retry.state, 'repairing');
+  retry = transition(retry, 'repair_started');
+  retry = transition(retry, 'candidate_ready', { headSha: String(i + 1).repeat(40), diffDigest: DIFF });
+}
+retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'final failure evidence digest' });
+assert.strictEqual(retry.state, 'blocked');
+assert.strictEqual(retry.repairAttempts, MAX_REPAIR_ATTEMPTS);
+let merged = transition(tier1, 'pr_checks_passed', promotion(tier1));
+assert.strictEqual(merged.state, 'merge_ready');
+assert.throws(() => transition(merged, 'merge_confirmed',
+  { merged: true, mainContainsMerge: false, mergeCommitSha: MERGE, mainShaAfter: MAIN_AFTER }), /ancestry/);
+merged = transition(merged, 'merge_confirmed',
+  { merged: true, mainContainsMerge: true, mergeCommitSha: MERGE, mainShaAfter: MAIN_AFTER });
+assert.strictEqual(merged.state, 'merged');
+console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
+
