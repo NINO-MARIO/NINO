@@ -15,6 +15,14 @@ assert.deepStrictEqual(f.parseNameStatus('A\0new.js\0M\0old.py\0D\0gone.sh\0'),[
 const a='function alpha(x) { return x + 1; }\n', b='// other comment\nfunction alpha ( x ){return x+1;}\n', c='function beta(y) { return y * 9; }\n';
 assert.strictEqual(f.compare(a,b,'.js').exact,true);
 assert.strictEqual(f.compare(a,c,'.js').exact,false);
+const privateIife = `(function(){\nvar privateState = 1;\nfunction privateRunner() {}\n})();\n`;
+assert.strictEqual(f.topLevelNames(privateIife).size, 0, 'declarations inside a whole-file IIFE are not page globals');
+const githubAgentSource = fs.readFileSync(path.join(__dirname, '..', 'github-agent.js'), 'utf8');
+assert.strictEqual(f.topLevelNames(githubAgentSource).size, 0, 'the real GitHub Agent IIFE must not be reported as page-global declarations');
+const ordinaryPageScript = 'var pageGlobal = 1;\nfunction pageRunner() {}\n';
+assert.deepStrictEqual([...f.topLevelNames(ordinaryPageScript)], ['pageGlobal', 'pageRunner'], 'ordinary page-global declarations remain visible to the collision scanner');
+const mixedScript = '(function(){\nvar privateState = 1;\n})();\nvar pageGlobalAfterIife = 2;\n';
+assert.ok(f.topLevelNames(mixedScript).includes('pageGlobalAfterIife'), 'a file with top-level code outside an IIFE must not be skipped');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-filter-test-'));
 fs.mkdirSync(path.join(root,'tools','baselines'),{recursive:true});
 fs.mkdirSync(path.join(root,'house'),{recursive:true});
