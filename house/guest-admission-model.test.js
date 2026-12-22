@@ -172,3 +172,5 @@ check('rejects owner, request and expiry mismatches', () => {
 });
 
 console.log('PASS ' + passed + ' Honey Room admission checks');
+// Shared House regression entrypoint also exercises the new Clone Thinking persona contract.
+require('./clone-thinking-personas.test.js');

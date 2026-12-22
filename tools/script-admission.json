@@ -13,6 +13,26 @@
       ]
     },
     {
+      "path": "house/clone-thinking-personas.js",
+      "change": "A",
+      "purpose": "Define the four Purple House presentation personas and fail-closed roster validation without creating provider or tool authority.",
+      "rationale": "The council must reject non-approved MBTI personas and keep the NINO mascot outside the participant roster.",
+      "reuse_check": "Uses the existing House module and test conventions; does not add a scheduler, provider adapter, tool registry, or execution authority.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
+      "path": "house/clone-thinking-personas.test.js",
+      "change": "A",
+      "purpose": "Deterministic regression coverage for the approved Purple House persona roster and NINO mascot separation.",
+      "rationale": "The persona contract must reject unapproved MBTI identities, duplicate participants, and attempts to treat the NINO mascot as a council participant.",
+      "reuse_check": "Uses Node assert and the existing House test runner; the test is required by house/test.js and does not add a new test framework.",
+      "tests": [
+        "house/guest-admission-model.test.js"
+      ]
+    },
+    {
       "path": "house/coordination-model.js",
       "change": "M",
       "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
@@ -50,7 +70,7 @@
     },
     {
       "path": "house/guest-admission-model.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Exercise Honey Room guest-admission validation, evidence requirements, and fail-closed behavior.",
       "rationale": "The admission model needs direct regression coverage for malformed and boundary inputs before it is used by House coordination.",
       "reuse_check": "Uses the repository's existing Node assert test style and is wired into the House workflow; no new test framework was added.",

@@ -487,5 +487,9 @@
   "skills/work/comms/visual-technical-report/docs.md": "มาตรฐานภาพประกอบรายงานเทคนิค แหล่งข้อมูล caption ความน่าเชื่อถือและความเป็นส่วนตัว",
   "skills/work/comms/visual-technical-report/notebook.md": "สมุดจด visual-technical-report: ข้อกำหนดและบทเรียน",
   "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md": "Operating contract for ChatGPT's structural-first investigation, root-cause repair, evidence discipline, visual technical reporting, capability preservation, and honest model/tool boundaries",
-  "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements"
+  "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements",
+  "docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md": "Visual and interaction direction for the Clone Thinking Council; uploaded command-room art is a non-authoritative concept reference",
+  "house/clone-thinking-personas.js": "Pure presentation-only Purple House persona roster and validation; grants no runtime/provider/tool authority",
+  "house/clone-thinking-personas.test.js": "Deterministic tests for the four approved Purple House personas and non-participant NINO mascot",
+  "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md": "Architecture and staged delivery plan for safe, bounded Clone Thinking Council coordination using existing House contracts"
 }

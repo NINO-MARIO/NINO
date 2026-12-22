@@ -8,6 +8,24 @@
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
+## NINO Visual Worlds & Clone Thinking Council
+
+The repository includes three owner-provided visual references in `assets/repo-cafe/`: two NINO Repo Café scenes and one Clone Thinking / Purple House council scene. They are shared visual references for the NINO experience.
+
+### Shared NINO visual references
+
+![NINO visual reference A](assets/repo-cafe/file_00000000050482078bd390f796310097.png)
+
+![NINO visual reference B](assets/repo-cafe/file_0000000058248211876a506232a55ee2.png)
+
+![NINO visual reference C](assets/repo-cafe/file_00000000a69c8207b58f694118a72f4f.png)
+
+Together, the two Repo Café scenes represent the warm pixel-art workspace: the pink-haired NINO guide, bookshelves, companion robots, learning materials, and shared work table. The Clone Thinking Council scene represents the deep-violet science-fiction command room, with the geometric NINO flower insignia, shared holographic table, planetary displays, and collaborative planning atmosphere.
+
+The canonical council participants are **INTJ Raven** (strategy and architecture), **INTP Lumen** (analysis and research), **ENTJ Vesper** (planning and prioritization), and **ENTP Kiro** (assumption-challenging and alternatives). The NINO mascot is a separate visual guide with no MBTI type and no council-turn authority.
+
+Owner-provided artwork is a visual reference, not a roster or permission source. Any incidental ENFP label or mismatched name/type printed inside the artwork is non-canonical; the code contract in `house/clone-thinking-personas.js` is authoritative. See [Clone Thinking Council visual direction](docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md) and [Council architecture](docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md).
+
 ## NINO DEATH CODE
 
 กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) · [ตรวจบัญชี PR ทั้งหมด](docs/PR_CONSOLIDATION_LEDGER.md) — PR #205 เป็นฐานถาวร และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
