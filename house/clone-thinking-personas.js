@@ -1,6 +1,6 @@
 'use strict';
 
-// Presentation-only identities for the Purple House (Analysts / NT) council.
+// Five-character Purple House role roster; NINO is the local synthesis chair, not a provider.
 // MBTI labels are creative role cues, not claims about real people.
 // This module grants no tools, permissions, provider identity, or execution authority.
 
