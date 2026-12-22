@@ -5,34 +5,39 @@
 ## Latest verified main workflow
 
 - Repository: NINO-MARIO/NINO
-- Source SHA: 2896670e67977b5e8e8c3fffd2161249ee026b5d (PR #329 merge commit).
-- Workflow: [NINO Android APK · run #927](https://github.com/NINO-MARIO/NINO/actions/runs/51056019412)
+- Source SHA: 1f60968e245a42340aeae0fde2e3d0409fa8434c (PR #334 merge commit).
+- Workflow: [NINO Android APK · run #938](https://github.com/NINO-MARIO/NINO/actions/runs/51064091908)
 - Workflow conclusion: success.
 - Static checks and tests: success.
-- House: success.
-- NDS core WASM build: success.
-- NDS engine probe: success.
-- OTA web bundle: success, signed, verified and published.
-- Android APK: SKIPPED by the build planner (documentation/metadata-only change).
+- NDS core WASM build and engine probe: success.
+- OTA web bundle: success, signed, verified and published as [web-1f60968](https://github.com/NINO-MARIO/NINO/releases/tag/web-1f60968).
+- Android APK: SKIPPED by the build planner (documentation-only lane contract).
 - Android local unit tests (PR only): SKIPPED on this push event.
-- Interpretation: latest main workflow passed; no new APK was built from this SHA.
+- Interpretation: latest main workflow passed and a new OTA web bundle was published; no new APK was built from this SHA.
 
 ## Browser integration for the same merge
 
-- Workflow: [บ้านของ Claude: แจ้งเตือนสถานะรีโป · run #1708](https://github.com/NINO-MARIO/NINO/actions/runs/51056019306)
-- Source SHA: 2896670e67977b5e8e8c3fffd2161249ee026b5d.
+- Workflow: [บ้านของ Claude: แจ้งเตือนสถานะรีโป · run #1719](https://github.com/NINO-MARIO/NINO/actions/runs/51064091698)
+- Source SHA: 1f60968e245a42340aeae0fde2e3d0409fa8434c.
 - House job: success.
-- Terminal Agent browser integration: success, including browser/web, OTA reboot, MiM UI, provider and Terminal Agent shell/read-only GitHub integration test steps.
+- Terminal Agent browser integration: success.
+
+## Lane PR merge checkpoints
+
+| PR | Merge commit | Main workflow | House / Browser workflow | Result |
+|---|---|---|---|---|
+| [#332 Claude House](https://github.com/NINO-MARIO/NINO/pull/332) | 9937cf59875f1867a67a1160754f1e26c107e272 | [#936](https://github.com/NINO-MARIO/NINO/actions/runs/51063136033) | [#1717](https://github.com/NINO-MARIO/NINO/actions/runs/51063135904) | All required jobs success; OTA published; APK skipped |
+| [#334 ChatGPT Tools](https://github.com/NINO-MARIO/NINO/pull/334) | 1f60968e245a42340aeae0fde2e3d0409fa8434c | [#938](https://github.com/NINO-MARIO/NINO/actions/runs/51064091908) | [#1719](https://github.com/NINO-MARIO/NINO/actions/runs/51064091698) | All required jobs success; OTA published; APK skipped |
 
 ## Published OTA web bundle
 
-- Release: [NINO web v1.0.1 · run 927](https://github.com/NINO-MARIO/NINO/releases/tag/web-2896670).
-- Tag: web-2896670.
+- Release: [NINO web v1.0.1 · run 938](https://github.com/NINO-MARIO/NINO/releases/tag/web-1f60968).
+- Tag: `web-1f60968`.
+- Source SHA: `1f60968e245a42340aeae0fde2e3d0409fa8434c`.
 - Assets:
-  - [bundle.json](https://github.com/NINO-MARIO/NINO/releases/download/web-2896670/bundle.json) — 382 bytes; SHA-256 242c111f7eee1b63a089f45f8a4c2f42a4f8117ef735efe9571482f8abdf8c15.
-  - [bundle.json.sig](https://github.com/NINO-MARIO/NINO/releases/download/web-2896670/bundle.json.sig) — 512 bytes; SHA-256 fde12725c62fb2a0cfdd1c89eee9998ce125d5324047ee6d5ab8a3860349e410.
-  - [web-bundle.zip](https://github.com/NINO-MARIO/NINO/releases/download/web-2896670/web-bundle.zip) — 36,148,599 bytes; SHA-256 1bfe727b54662203f77ff890a0afc410fd848ba09d441c1bd67fe4731eb208d0.
-- Workflow artifacts: NINO-web-bundle 35,769,702 bytes; nds-core-wasm 604,185 bytes; nds-engine-wasm-probe 1,833 bytes.
+  - [bundle.json](https://github.com/NINO-MARIO/NINO/releases/download/web-1f60968/bundle.json) — 400 bytes; SHA-256 `432c14a2c2165b59cbd7e341df5d5bb149b363a2a653c67badb5cc8ace63bf84`.
+  - [bundle.json.sig](https://github.com/NINO-MARIO/NINO/releases/download/web-1f60968/bundle.json.sig) — 512 bytes; SHA-256 `8eb539912e71b2a9d3ff7b3cc77478fbf1b1cb9739a4aadd52c36dec8cea991f`.
+  - [web-bundle.zip](https://github.com/NINO-MARIO/NINO/releases/download/web-1f60968/web-bundle.zip) — 36,152,882 bytes; SHA-256 `a7c78bf39c10f43ef245dc6728599ab439be3137e6b7624731bb7fb647a42990`.
 
 ## Latest verified APK release
 
