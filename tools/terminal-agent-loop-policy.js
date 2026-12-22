@@ -181,8 +181,11 @@ function transition(task, event, evidence = {}, options = {}) {
       if (task.state !== 'pr_verifying') fail('pr_checks_passed requires pr_verifying');
       const decision = evaluatePromotion(task, evidence, options.now === undefined ? Date.now() : options.now);
       if (!decision.accepted) {
-        next.state = 'blocked';
-        next.blockReason = decision.problems;
+        // Governance/evidence blockers remain re-evaluable; only the bounded
+        // repair ceiling creates a terminal blocked task.
+        next.state = 'pr_verifying';
+        next.promotionBlockers = decision.problems;
+        next.promotionEvidence = null;
         break;
       }
       next.state = 'merge_ready';
