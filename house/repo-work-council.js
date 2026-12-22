@@ -3,6 +3,7 @@
 // Repository-work checkpoint contract for the five-character Council.
 // Pure validation only: no provider calls, storage, GitHub writes, or execution authority.
 const personas = require('./clone-thinking-personas.js');
+const bus = require('./conversation-bus.js');
 
 const PERSONA_ORDER = Object.freeze([
   'intj-raven',
@@ -43,13 +44,14 @@ const HIGH_RISK_PATHS = [
 ];
 const SHA_RE = /^[a-f0-9]{40}$/i;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/;
+const SECRET_RE = /(?:gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._~+\/-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[^\s]{8,})/i;
 
 function isObject(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
 function validText(value, max) {
-  return typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= max && !SECRET_RE.test(value);
 }
 
 function validList(value, maxItems, maxLength, allowEmpty) {
@@ -61,12 +63,12 @@ function validList(value, maxItems, maxLength, allowEmpty) {
 
 function validPath(value) {
   return typeof value === 'string' && value.length > 0 && value.length <= 240 &&
-    !value.startsWith('/') && !/[\u0000-\u001f]/.test(value) &&
+    !value.startsWith('/') && !value.includes('\\') && !/[\u0000-\u001f]/.test(value) &&
     !value.split('/').some(part => part === '..' || part === '.');
 }
 
 function hasHighRiskPath(paths) {
-  return paths.some(path => HIGH_RISK_PATHS.some(pattern => pattern.test(path)));
+  return Array.isArray(paths) && paths.some(path => HIGH_RISK_PATHS.some(pattern => pattern.test(path)));
 }
 
 function validateTurns(turns) {
@@ -159,7 +161,7 @@ function validateCheckpoint(value) {
   if (typeof value.repository !== 'string' || !/^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(value.repository)) errors.push('repository is invalid');
   if (!validText(value.branch, 200) || /[\u0000-\u001f]/.test(value.branch || '')) errors.push('branch is invalid');
   if (!SHA_RE.test(value.base_sha || '') || !SHA_RE.test(value.head_sha || '')) errors.push('base_sha and head_sha must be full commit SHAs');
-  if (typeof value.updated_at !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/.test(value.updated_at) || !Number.isFinite(Date.parse(value.updated_at))) errors.push('updated_at must be RFC3339');
+  if (!bus.isRfc3339Timestamp(value.updated_at)) errors.push('updated_at must be RFC3339');
   if (!Number.isInteger(value.risk_tier) || value.risk_tier < 0 || value.risk_tier > 3) errors.push('risk_tier must be 0 to 3');
   if (!Array.isArray(value.allowed_paths) || value.allowed_paths.length < 1 || value.allowed_paths.length > 40 ||
       value.allowed_paths.some(path => !validPath(path)) || new Set(value.allowed_paths).size !== value.allowed_paths.length) {
