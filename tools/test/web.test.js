@@ -46,6 +46,17 @@ function load(file, extra) {
   return ctx;
 }
 
+console.log('== creator intent routing guard');
+{
+  const route = load('js/auto-route.js').ninoRoute;
+  eq(route.decide('อัปเกรด ChatGPT ฟรี'), 'c', 'ChatGPT Free upgrade question stays in chat mode, not NINO code mode');
+  eq(route.decide('How do I upgrade ChatGPT Free?'), 'c', 'English ChatGPT Free product question stays in chat mode');
+  eq(route.decide('I want to upgrade ChatGPT Free, not NINO'), 'c', 'explicitly excluding NINO keeps the request out of NINO code mode');
+  eq(route.decide('อัปเกรด NINO'), 'n', 'explicit NINO upgrade remains a NINO task');
+  eq(route.decide('แก้ ChatGPT integration ใน NINO'), 'n', 'explicit ChatGPT integration work inside NINO remains a NINO task');
+  eq(route.decide('Implement ChatGPT Tools Lane in NINO'), 'n', 'explicit ChatGPT Tools lane work inside NINO remains a NINO task');
+}
+
 console.log('== terminal helpers');
 const term = load('js/term.js').ninoTerm;
 console.log('== terminal: ตัวแยกแถบสถานะ (exit code + โฟลเดอร์) และเติมคำอัตโนมัติ');
