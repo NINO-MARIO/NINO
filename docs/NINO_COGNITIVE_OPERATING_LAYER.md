@@ -36,16 +36,27 @@ flowchart TD
 
 | Capability | Existing source | What source inspection establishes | Boundary / unknown |
 |---|---|---|---|
-| Code-mode task orchestration | `js/orchestrator-core.js`, `js/orchestrator-tools.js` | Intent classification, system-prompt construction, file/context handling, checklist/tool dispatch paths exist | This is not proof that every app request uses Code-mode orchestration |
-| Context budgeting | `js/context-manager.js` | Tracks prompt/history estimates, reserves output/overhead, trims history, reports usage | Token estimates are character-based; provider-specific runtime accuracy needs measurement |
-| Session memory | `js/memory.js` | Facts, events, summaries, semantic ranking, context assembly, compaction, task summaries | Its persistence/restore lifecycle and all callers must be traced before changing ownership |
+| Code-mode task orchestration | `js/orchestrator-core.js`, `js/orchestrator-tools.js`, `js/modes-session.js` | Intent classification, system-prompt construction, file/context handling, checklist/tool dispatch paths exist; `modes-session.js` calls `retrieveContext` and builds the prompt | Source-level call sites are verified; each user-facing mode/turn still needs its own runtime evidence |
+| Context budgeting | `js/context-manager.js`, `js/modes-session.js`, `js/orchestrator-core.js`, `app.js` | `modes-session.js` constructs `ContextManager`; orchestration updates prompt size; app exposes a max-token budget setting | Token estimates are character-based; provider-specific runtime accuracy needs measurement |
+| Session memory | `js/memory.js`, `js/modes-session.js`, `js/orchestrator-tools.js` | Facts, events, summaries, semantic ranking, context assembly, compaction, task summaries; both session/orchestrator paths call `retrieveContext` | Its persistence/restore lifecycle and all callers must be traced before changing ownership |
 | Chat-history summary | `js/chat-memory.js` | Normalizes messages, extractive summary, optional model summarizer, system block | Distinct from project/session memory; do not collapse without lifecycle evidence |
-| User-taught knowledge | `js/knowledge.js` | Stores Markdown in `skills/lab/knowledge/`, chunks and ranks by BM25 | Must preserve user ownership and its current storage/privacy semantics |
-| Book/page retrieval | `js/knowledge-search.js` | Builds an incremental index over skill book pages; BM25 + trigram + RRF; bounded results | Separate corpus and result contract from user-taught knowledge |
+| User-taught knowledge | `js/knowledge.js`, `chat.html` | Stores Markdown in `skills/lab/knowledge/`, chunks and ranks by BM25; `chat.html` loads the module | Must preserve user ownership and its current storage/privacy semantics; do not merge this corpus with skill-book pages |
+| Book/page retrieval | `js/knowledge-pages.js`, `js/knowledge-search.js`, `js/knowledge-tools.js`, `chat.html` | `chat.html` loads the pages store, Hybrid RRF, then knowledge search/tools; browser tests exercise `knowledge_search` through the real `dispatchTool` path | Separate corpus and result contract from user-taught knowledge; keep the script load order intact |
 | MiM retrieval | `mim/engine/30-retrieval.js` and `mim/*` | Exact-first retrieval, then calibrated similarity against MiM's own store | MiM is not interchangeable with provider LLMs or generic app memory |
 | Offline evaluation | `mim/tests/evaluation-fabric-runner.js` and `mim/tests/*eval*` | Aggregates deterministic offline evaluations/contracts; reports networkAccess=false and productionIntegration=false | Does not prove live-provider quality or full app-turn integration |
 | GitHub tool capability | `github-agent.js`, `js/term.js`, `js/orchestrator-tools.js` | Shared GitHub implementation with distinct consumer adapters | Registry presence is not permission; Terminal Agent read-only allowlist remains unchanged |
 | House coordination contracts | `house/conversation-bus.js`, `house/coordinator.js` | Validated message/cursor/checkpoint and read-only coordination models exist | Tests/models do not prove live dispatch, provider participation, or production leases |
+
+## 2.1 Verified browser load and call order
+
+The inspected `chat.html` script order provides concrete integration evidence:
+- `js/context-manager.js` loads before `js/modes-session.js`; the session constructor creates a `ContextManager`.
+- `js/memory.js` loads before `js/modes-session.js`; the session/orchestrator code calls `retrieveContext`.
+- `js/knowledge.js` loads in the main script sequence.
+- `js/knowledge-pages.js` and `js/hybrid-rrf.js` load before the final `js/knowledge-search.js` and `js/knowledge-tools.js` scripts.
+- `js/knowledge-tools.js` wraps the existing `dispatchTool` and system-prompt builders; its browser tests exercise that dispatch path and the classroom post-lesson writer.
+
+This establishes **source-level browser wiring and browser-test coverage** for these paths. It does not prove physical Android behavior, every normal chat turn using every knowledge source, or live external-provider participation. Do not reorder these scripts without updating and running the relevant browser tests.
 
 ## 3. Non-negotiable separation of concerns
 
