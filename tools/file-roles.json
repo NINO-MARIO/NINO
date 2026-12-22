@@ -76,6 +76,7 @@
   "docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md": "Visual and interaction direction for the Clone Thinking Council; uploaded command-room art is a non-authoritative concept reference",
   "docs/CREATOR_INTENT_PROTOCOL.md": "Creator Intent Protocol: intent classes, entity resolution, bounded authorization and ambiguity gate.",
   "docs/ENGINEERING_RESEARCH_PLAYBOOK.md": "แนวทางวิวัฒนาการ NINO จากงานวิจัย DORA, Google SRE, Bazel และ SLSA พร้อมแผนปรับใช้แบบค่อยเป็นค่อยไป",
+  "docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md": "ผลตรวจ ZIP ที่แนบมา การสำรวจ GitHub Topics และโครงการตัวอย่าง พร้อมการตัดสินใจนำรูปแบบวิศวกรรมมาปรับใช้/เลื่อน/ปฏิเสธ โดยเทียบกับเจ้าของระบบ NINO เดิม",
   "docs/FILE_GUARDRAILS.md": "นโยบายการจำแนกไฟล์ protected/immutable/critical/generated/unknown และข้อกำหนดการรวม PR แบบมีหลักฐาน",
   "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md": "นโยบายวงจรส่งมอบงานผ่าน GitHub: ประตูตรวจของทีม, pull_request/synchronize, exact Head SHA, Static Gate/CODEMAP, เงื่อนไข Merge, การรักษาประวัติ และการปิด PR/งาน; แนวทางอ้างอิงสำหรับรีโปอื่นโดยต้องปรับตามกติกาจริง",
   "docs/MULTI_BRAIN_ARCHITECTURE.md": "บันทึกทิศทางสถาปัตยกรรม Multi-Brain ของ NINO: ขอบเขต MiM, บทบาทสมอง, การสตรีม, ความเป็นส่วนตัว และลำดับการพัฒนา",
