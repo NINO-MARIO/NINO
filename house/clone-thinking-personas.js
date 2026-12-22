@@ -33,19 +33,27 @@ const PERSONAS = Object.freeze([
     interaction: 'Playful but rigorous; tests counterexamples without treating debate as proof.',
     sceneCue: 'Manipulates alternate solution branches around the shared hologram.',
   }),
+  Object.freeze({
+    id: 'nino-synthesis', mbti: null, name: 'NINO',
+    duty: 'synthesis_continuity',
+    focus: 'Reconcile the four perspectives, preserve dissent, and select the next evidence-backed repository action.',
+    interaction: 'Clear, balanced, and decisive; separates verified facts from unknowns and continues only within existing authorization.',
+    sceneCue: 'Connects the four evidence streams into one checkpoint and highlights the next safe task.',
+  }),
 ]);
 
 const MASCOT = Object.freeze({
-  id: 'nino-mascot',
+  id: 'nino-synthesis',
   name: 'NINO',
-  kind: 'visual_guide',
+  kind: 'council_synthesis_and_visual_guide',
   mbti: null,
-  mayAuthorCouncilTurns: false,
+  mayAuthorCouncilTurns: true,
+  duty: 'synthesis_continuity',
   capabilities: Object.freeze([]),
 });
 
 const PERSONA_BY_ID = new Map(PERSONAS.map(persona => [persona.id, persona]));
-const ALLOWED_MBti = new Set(PERSONAS.map(persona => persona.mbti));
+const ALLOWED_MBti = new Set(PERSONAS.map(persona => persona.mbti).filter(Boolean));
 
 function listPersonas() {
   return PERSONAS.slice();
@@ -58,7 +66,7 @@ function getPersona(id) {
 function validatePersonaRoster(ids) {
   const errors = [];
   if (!Array.isArray(ids)) return { ok: false, errors: ['persona roster must be an array'] };
-  if (ids.length < 1 || ids.length > PERSONAS.length) errors.push('persona roster must contain 1 to 4 council personas');
+  if (ids.length < 1 || ids.length > PERSONAS.length) errors.push('persona roster must contain 1 to 5 council personas');
   if (new Set(ids).size !== ids.length) errors.push('persona roster contains duplicate identities');
   ids.forEach(id => {
     if (typeof id !== 'string' || !PERSONA_BY_ID.has(id)) errors.push('persona roster contains an unapproved identity');
