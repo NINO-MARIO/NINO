@@ -22,7 +22,7 @@ assert.strictEqual(f.topLevelNames(githubAgentSource).size, 0, 'the real GitHub 
 const ordinaryPageScript = 'var pageGlobal = 1;\nfunction pageRunner() {}\n';
 assert.deepStrictEqual([...f.topLevelNames(ordinaryPageScript)], ['pageGlobal', 'pageRunner'], 'ordinary page-global declarations remain visible to the collision scanner');
 const mixedScript = '(function(){\nvar privateState = 1;\n})();\nvar pageGlobalAfterIife = 2;\n';
-assert.ok(f.topLevelNames(mixedScript).includes('pageGlobalAfterIife'), 'a file with top-level code outside an IIFE must not be skipped');
+assert.ok(f.topLevelNames(mixedScript).has('pageGlobalAfterIife'), 'a file with top-level code outside an IIFE must not be skipped');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-filter-test-'));
 fs.mkdirSync(path.join(root,'tools','baselines'),{recursive:true});
 fs.mkdirSync(path.join(root,'house'),{recursive:true});
