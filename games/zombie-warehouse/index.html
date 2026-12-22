@@ -126,6 +126,27 @@ button.ghost{background:#3a2f28 !important;color:#f2eee8 !important}
 .pbtn{min-width:104px}
 .sbtns2.two{grid-template-columns:1fr 1fr}
 .kslot{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px dashed #8a5a2b;border-radius:10px;color:#a89774;font:600 13px system-ui,sans-serif}
+
+/* NINO game HUD v2 — preserve canvas/game logic; polish only the surrounding controls. */
+:root{color-scheme:dark}
+#hud{padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0}
+#hpbar,#gasbar{border-radius:999px;border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 14px #0008}
+#hpbar{background:#321d2b}#gasbar{background:#211b38}
+#hpfill{background:linear-gradient(90deg,#ff9a9d,#ff536d)}#gasfill{background:linear-gradient(90deg,#7ce7ff,#b78cff)}
+#pauseBtn,#gearBtn{width:46px;height:46px;border-radius:15px;border:1px solid rgba(117,229,255,.42);background:rgba(8,18,32,.82);box-shadow:0 8px 20px #0006;backdrop-filter:blur(10px)}
+.panel{background:rgba(3,8,16,.78);backdrop-filter:blur(12px)}
+.card{background:linear-gradient(150deg,#1a2b43,#111a2c);border:1px solid rgba(117,229,255,.34);border-radius:22px;box-shadow:0 24px 70px #000b,inset 0 1px #ffffff12}
+.card h1,.sname{color:#9deeff;text-shadow:0 0 16px #75e5ff35}.card p{color:#c4d5e8}
+.card button{min-height:48px;border-radius:14px;background:linear-gradient(135deg,#1386a6,#5869c5);color:#fff;box-shadow:0 8px 20px #0004}
+.card button.ghost,button.ghost{background:#26364d!important;color:#eaf5ff!important;border:1px solid rgba(160,197,226,.22)}
+.sgrid div,.fcell{background:#101d30;border-color:rgba(145,190,224,.2);border-radius:13px}
+.fcell.sel{border-color:#75e5ff;box-shadow:0 0 0 2px #75e5ff2b}
+#hookUi{background:linear-gradient(160deg,rgba(18,39,57,.96),rgba(13,22,37,.96));border:1px solid rgba(117,229,255,.36);border-radius:16px;box-shadow:0 10px 28px #0008}
+#hookUi .hl{color:#a6efff}#hookUi .hl b{color:#ffe0a4}
+#buffTile{background:linear-gradient(160deg,#1b3a4a,#17243a);border:1px solid rgba(117,229,255,.4);border-radius:13px}
+button:focus-visible{outline:2px solid #9deeff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
