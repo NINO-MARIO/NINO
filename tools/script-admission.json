@@ -154,9 +154,9 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus delivery, coordination, learning campus, mini-agent council, and resource advisory models.",
-      "rationale": "This shared suite protects multiple PR #205-derived capabilities; losing an anchor could allow an older subsystem to regress unnoticed.",
-      "reuse_check": "Extended the existing House test runner and kept capability-specific tests in the same established harness.",
+      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, and resource models.",
+      "rationale": "This shared suite protects PR #205-derived capabilities and the new consumer lifecycle; losing an anchor could allow delivery or coordination regressions unnoticed.",
+      "reuse_check": "Extends the existing House test runner with focused assertions; no parallel test framework or duplicate House engine is introduced.",
       "tests": [
         "house/test.js"
       ]
@@ -213,10 +213,10 @@
     },
     {
       "path": "tools/claude-session-bridge.js",
-      "change": "A",
-      "purpose": "Add the bounded Claude session bridge with explicit session ownership and controlled message forwarding.",
-      "rationale": "Collaboration bridge changes can leak or misroute session state; the focused mock-backed tests verify request ownership and failure handling.",
-      "reuse_check": "Uses the existing NINO agent/session interfaces and does not create a second GitHub mutation client or general-purpose remote executor.",
+      "change": "M",
+      "purpose": "Extend the opt-in Claude Code hook to consume validated House Bus envelopes, persist local delivery metadata, and return bounded untrusted context.",
+      "rationale": "A session consumer can misroute, skip, or overstate delivery unless task IDs, sequence continuity, receipt order, and local evidence are checked.",
+      "reuse_check": "Extends the existing same-task bridge and existing House bus/delivery store; adds no polling worker, GitHub writer, provider dispatch, or permission path.",
       "tests": [
         "tools/test/claude-session-bridge.test.js"
       ]
@@ -314,10 +314,10 @@
     },
     {
       "path": "tools/test/claude-session-bridge.test.js",
-      "change": "A",
-      "purpose": "Test Claude session bridge ownership, message forwarding, and error recovery with controlled fixtures.",
-      "rationale": "The bridge must not route stale or unrelated session responses; mock-backed tests verify the contract without external service calls.",
-      "reuse_check": "Uses the existing Node assert convention and is wired into Android static CI; no live Claude credentials or network calls are required.",
+      "change": "M",
+      "purpose": "Verify same-task hook behavior, structured House Bus parsing, local ledger transitions, per-session receipts, and bounded pagination.",
+      "rationale": "The bridge must reject malformed or stale envelopes and keep hook output, injection, acknowledgement, and completion as separate evidence states.",
+      "reuse_check": "Uses the existing Node assert and stubbed-fetch test harness; no live GitHub credentials or network access are required.",
       "tests": [
         "tools/test/claude-session-bridge.test.js"
       ]
@@ -363,6 +363,32 @@
       ],
       "preserves": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
+      ]
+    },
+    {
+      "path": "house/conversation-bus.js",
+      "change": "M",
+      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
+      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
+      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/delivery-store.js",
+      "change": "M",
+      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
+      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
+      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js"
       ]
     }
   ]
