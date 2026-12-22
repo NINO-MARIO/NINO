@@ -146,4 +146,34 @@ check('rejects one-person, malformed and unknown-field council session requests'
   }).ok, false);
 });
 
+
+check('rejects unknown roster-entry fields instead of silently discarding them', () => {
+  const entries = [
+    { persona_id: 'intp-lumen', participant_card: card('agent-entry-a', 'researcher', 'openai'), tools_granted: ['shell'] },
+    { persona_id: 'entj-vesper', participant_card: card('agent-entry-b', 'synthesis_chair', 'other') },
+  ];
+  assert.strictEqual(adapter.createRoster(entries).ok, false);
+  assert.strictEqual(adapter.createSession({
+    session_id: 'council-session-entry-extra', thread_id: 'house-thread-entry-extra',
+    objective: 'Reject undeclared entry fields.', created_at: NOW, entries,
+  }).ok, false);
+});
+
+check('deep-freezes composed participant authority arrays', () => {
+  const result = adapter.createSession({
+    session_id: 'council-session-frozen', thread_id: 'house-thread-frozen',
+    objective: 'Verify session participant data is immutable.', created_at: NOW,
+    entries: [
+      { persona_id: 'intp-lumen', participant_card: card('agent-frozen-a', 'researcher', 'openai') },
+      { persona_id: 'entj-vesper', participant_card: card('agent-frozen-b', 'synthesis_chair', 'other') },
+    ],
+  });
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(Object.isFrozen(result.session), true);
+  assert.strictEqual(Object.isFrozen(result.session.participants), true);
+  assert.strictEqual(Object.isFrozen(result.session.participants[0]), true);
+  assert.strictEqual(Object.isFrozen(result.session.participants[0].capabilities), true);
+  assert.strictEqual(Object.isFrozen(result.session.participants[0].context_allowlist), true);
+});
+
 console.log('PASS ' + passed + ' Clone Thinking adapter checks');
