@@ -9,13 +9,60 @@ const CAPABILITY_MAP='house/pr205-capability-test-map.json';
 const SCRIPT=/\.(js|mjs|cjs|py|sh|ps1|bat|cmd)$/i;
 const SKIP=/^(third_party|tools\/nds-core|node_modules|\.git)\//;
 function bad(m){return {ok:false,errors:[m]};}
+
+function safeRepoRelativePath(value) {
+ if(typeof value!=='string'||!value||value.includes('\\')||value.includes('\0')||value.startsWith('/'))return false;
+ const parts=value.split('/');
+ return parts.every(part=>part!==''&&part!=='.'&&part!=='..');
+}
+function resolveRepoFile(root,repoPath,rootReal) {
+ if(!safeRepoRelativePath(repoPath))return {ok:false,missing:false,reason:'unsafe repository-relative path'};
+ let base;
+ try{base=rootReal||fs.realpathSync(root);}catch(e){return {ok:false,missing:false,reason:'repository root cannot be resolved: '+e.message};}
+ const target=path.resolve(base,...repoPath.split('/'));
+ const relative=path.relative(base,target);
+ if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))return {ok:false,missing:false,reason:'path escapes repository root'};
+ let stat;
+ try{stat=fs.lstatSync(target);}catch(e){if(e.code==='ENOENT'||e.code==='ENOTDIR')return {ok:false,missing:true,reason:'file is missing'};return {ok:false,missing:false,reason:'cannot inspect file: '+e.message};}
+ if(!stat.isFile()||stat.isSymbolicLink())return {ok:false,missing:false,reason:'path is not a regular non-symlink file'};
+ let real;
+ try{real=fs.realpathSync(target);}catch(e){return {ok:false,missing:false,reason:'cannot resolve file: '+e.message};}
+ if(real!==target)return {ok:false,missing:false,reason:'path resolves through a symlink'};
+ return {ok:true,missing:false,path:target};
+}
+function resolveRepoDir(root,repoPath,rootReal) {
+ if(!safeRepoRelativePath(repoPath))return {ok:false,missing:false,reason:'unsafe repository-relative directory path'};
+ let base;
+ try{base=rootReal||fs.realpathSync(root);}catch(e){return {ok:false,missing:false,reason:'repository root cannot be resolved: '+e.message};}
+ const target=path.resolve(base,...repoPath.split('/'));
+ const relative=path.relative(base,target);
+ if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))return {ok:false,missing:false,reason:'directory escapes repository root'};
+ let stat;
+ try{stat=fs.lstatSync(target);}catch(e){if(e.code==='ENOENT'||e.code==='ENOTDIR')return {ok:false,missing:true,reason:'directory is missing'};return {ok:false,missing:false,reason:'cannot inspect directory: '+e.message};}
+ if(!stat.isDirectory()||stat.isSymbolicLink())return {ok:false,missing:false,reason:'path is not a regular non-symlink directory'};
+ let real;
+ try{real=fs.realpathSync(target);}catch(e){return {ok:false,missing:false,reason:'cannot resolve directory: '+e.message};}
+ if(real!==target)return {ok:false,missing:false,reason:'directory resolves through a symlink'};
+ return {ok:true,missing:false,path:target};
+}
+function normalizeLocalScriptSrc(raw) {
+ const value=String(raw||'').trim();
+ if(/^https?:\/\//i.test(value)||value.startsWith('//'))return {external:true};
+ if(/^[a-z][a-z0-9+.-]*:/i.test(value))return {error:'unsupported script src scheme'};
+ let source=value.split(/[?#]/)[0];
+ try{source=decodeURIComponent(source);}catch(_){return {error:'invalid percent-encoding in script src'};}
+ if(source.startsWith('/'))source=source.slice(1);
+ if(source.startsWith('./'))source=source.slice(2);
+ if(!source||source.includes('\\')||source.split('/').some(part=>part===''||part==='.'||part==='..'))return {error:'unsafe local script src path'};
+ return {path:source};
+}
 function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});if(r.error)throw r.error;if(r.status!==0)throw new Error((r.stderr||r.stdout||'git failed').trim());return r.stdout;}
 function validateSnapshot(s){
  if(!s||s.schema_version!==1||s.kind!=='immutable-git-tree-snapshot'||s.repository!=='NINO-MARIO/NINO')return bad('snapshot schema/repository invalid');
  if(!s.ancestor||s.ancestor.pull_request!==205||s.ancestor.merge_commit!==BASELINE_COMMIT||s.ancestor.tree_sha!==BASELINE_TREE)return bad('PR #205 commit/tree identity mismatch');
  if(!Array.isArray(s.files)||s.file_count!==BASELINE_COUNT||s.files.length!==BASELINE_COUNT)return bad('PR #205 snapshot file count mismatch');
  let prev='';const seen=new Set();
- for(const e of s.files){if(!e||typeof e.path!=='string'||!e.path||e.path.startsWith('/')||e.path.split('/').includes('..'))return bad('unsafe snapshot path');
+ for(const e of s.files){if(!e||!safeRepoRelativePath(e.path))return bad('unsafe snapshot path');
  if(!/^[0-9a-f]{40}$/.test(e.sha||'')||!/^[0-9]{6}$/.test(e.mode||''))return bad('invalid Git object entry: '+e.path);
  if(seen.has(e.path))return bad('duplicate snapshot path: '+e.path);
  if(prev&&prev.localeCompare(e.path)>0)return bad('snapshot paths are not sorted');prev=e.path;seen.add(e.path);}
@@ -45,29 +92,49 @@ function topLevelNames(src){
  const names=new Set();let m;while((m=re.exec(src)))names.add(m[1]||m[2]);return names;
 }
 function findGlobalCollisions(root,changed){
- const pages=['index.html','chat.html'],loaded=new Map();
+ const pages=['index.html','chat.html'],loaded=new Map(),errors=[];
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
  for(const page of pages){
-  const file=path.join(root,page);if(!fs.existsSync(file))continue;
-  const html=fs.readFileSync(file,'utf8'),re=/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
-  while((m=re.exec(html))){const p=m[1].replace(/^\.\//,'').split(/[?#]/)[0];if(!loaded.has(p))loaded.set(p,new Set());loaded.get(p).add(page);}
- }
- const errors=[];
- for(const c of changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path))){
-  const file=path.join(root,c.path);if(!fs.existsSync(file))continue;
-  const own=topLevelNames(fs.readFileSync(file,'utf8'));
-  for(const other of loaded.keys()){
-   if(other===c.path||![...loaded.get(c.path)].some(page=>loaded.get(other).has(page))||!fs.existsSync(path.join(root,other)))continue;
-   const theirs=topLevelNames(fs.readFileSync(path.join(root,other),'utf8'));
-   for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
+  const pageFile=resolveRepoFile(root,page,rootReal);
+  if(pageFile.missing)continue;
+  if(!pageFile.ok){errors.push('unsafe candidate page '+page+': '+pageFile.reason);continue;}
+  const html=fs.readFileSync(pageFile.path,'utf8'),re=/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
+  while((m=re.exec(html))){
+   const normalized=normalizeLocalScriptSrc(m[1]);
+   if(normalized.external)continue;
+   if(normalized.error){errors.push('unsafe script src path in '+page+': '+m[1]+' ('+normalized.error+')');continue;}
+   const script=resolveRepoFile(root,normalized.path,rootReal);
+   if(script.missing)continue;
+   if(!script.ok){errors.push('unsafe referenced script '+normalized.path+' in '+page+': '+script.reason);continue;}
+   if(!loaded.has(normalized.path))loaded.set(normalized.path,{pages:new Set(),filePath:script.path});
+   loaded.get(normalized.path).pages.add(page);
   }
  }
- return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
+ if(errors.length)return {ok:false,errors};
+ let checked=0;
+ for(const c of changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path))){
+  const candidate=resolveRepoFile(root,c.path,rootReal);
+  if(!candidate.ok)return bad('changed page script is not a regular non-symlink file: '+c.path+' ('+candidate.reason+')');
+  const own=topLevelNames(fs.readFileSync(candidate.path,'utf8'));
+  for(const [other,info] of loaded){
+   if(other===c.path||![...loaded.get(c.path).pages].some(page=>info.pages.has(page)))continue;
+   const theirs=topLevelNames(fs.readFileSync(info.filePath,'utf8'));
+   for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
+  }
+  checked++;
+ }
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked}};
 }
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
 function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  const evidenceRoot=trustedRoot||root;
+ let evidenceReal;
+ try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('trusted evidence root cannot be resolved: '+e.message);}
+ const mapFile=resolveRepoFile(evidenceRoot,CAPABILITY_MAP,evidenceReal);
+ if(!mapFile.ok)return bad('cannot read trusted PR #205 capability map: '+mapFile.reason);
  let matrix;
- try{matrix=JSON.parse(fs.readFileSync(path.join(evidenceRoot,CAPABILITY_MAP),'utf8'));}catch(e){return bad('cannot read PR #205 capability map: '+e.message);}
+ try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse PR #205 capability map: '+e.message);}
  if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('PR #205 capability map schema/ancestor invalid');
  const expected=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
  if(!expected.length)return bad('no mapped PR #205 capability for changed ancestor script: '+changed.path);
@@ -81,11 +148,11 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  for(const cap of expected){
   if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped capability has no regression test evidence: '+cap.id);
   for(const test of cap.tests){
-   if(!test||typeof test.path!=='string'||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
+   if(!test||typeof test.path!=='string'||!safeRepoRelativePath(test.path)||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
    requiredTests.add(test.path);
-   const file=path.join(evidenceRoot,test.path);
-   if(!fs.existsSync(file))return bad('trusted mapped capability regression test is missing: '+test.path);
-   const source=fs.readFileSync(file,'utf8');
+   const file=resolveRepoFile(evidenceRoot,test.path,evidenceReal);
+   if(!file.ok)return bad('trusted mapped capability regression test is missing or unsafe: '+test.path+' ('+file.reason+')');
+   const source=fs.readFileSync(file.path,'utf8');
    for(const anchor of test.anchors)if(typeof anchor!=='string'||!anchor||!source.includes(anchor))return bad('mapped capability test anchor missing: '+cap.id+' -> '+test.path+' -> '+anchor);
   }
  }
@@ -93,63 +160,155 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  for(const t of requiredTests)if(!declared.has(t))return bad('admission omits mapped capability regression test '+t+' for '+changed.path);
  return {ok:true,errors:[],value:{capabilities:expectedIds,tests:[...requiredTests]}};
 }
+function stableJson(value){
+ if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';
+ if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+stableJson(value[key])).join(',')+'}';
+ return JSON.stringify(value);
+}
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
- const map=new Map();for(const e of ad.entries){if(!e||typeof e.path!=='string'||map.has(e.path))return bad('duplicate/invalid admission path');map.set(e.path,e);}
- const snapshot=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8'));
+ if(!roles||typeof roles!=='object'||Array.isArray(roles))return bad('file-roles.json schema invalid');
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
+ const map=new Map();
+ for(const e of ad.entries){
+  if(!e||!safeRepoRelativePath(e.path)||map.has(e.path))return bad('duplicate/invalid admission path');
+  map.set(e.path,e);
+ }
+ const snapshotFile=resolveRepoFile(root,SNAPSHOT,rootReal);
+ if(!snapshotFile.ok)return bad('candidate PR #205 snapshot is missing or unsafe: '+snapshotFile.reason);
+ let snapshot;
+ try{snapshot=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return bad('candidate PR #205 snapshot cannot be parsed: '+e.message);}
+ if(!snapshot||!Array.isArray(snapshot.files)||snapshot.files.some(x=>!x||!safeRepoRelativePath(x.path)))return bad('candidate PR #205 snapshot schema/path invalid');
  const ancestorPaths=new Set(snapshot.files.map(x=>x.path));
  const scripts=changed.filter(x=>SCRIPT.test(x.path));
- for(const c of scripts){const e=map.get(c.path);if(!e)return bad('script quarantined: missing admission record for '+c.path);
- if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
- if(ancestorPaths.has(c.path)){
-  const preserved=validateCapabilityPreservation(root,c,e,workflowRoot);if(!preserved.ok)return preserved;
-  if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a PR #205-derived script requires a detailed retirement reason: '+c.path);
+ const currentScriptPaths=new Set(scripts.map(x=>x.path));
+ let evidenceRoot=workflowRoot||root,evidenceReal;
+ try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('workflow evidence root cannot be resolved: '+e.message);}
+ const workflowDir=resolveRepoDir(evidenceRoot,'.github/workflows',evidenceReal);
+ if(!workflowDir.ok)return bad('trusted workflow directory is missing or unsafe: '+workflowDir.reason);
+ let workflowFiles=[];
+ try{
+  for(const name of fs.readdirSync(workflowDir.path).filter(x=>/\.ya?ml$/i.test(x))){
+   const file=resolveRepoFile(evidenceRoot,'.github/workflows/'+name,evidenceReal);
+   if(!file.ok)return bad('trusted workflow file is missing or unsafe: '+name+' ('+file.reason+')');
+   workflowFiles.push(fs.readFileSync(file.path,'utf8'));
+  }
+ }catch(e){return bad('cannot read trusted workflow files: '+e.message);}
+ if(workflowRoot){
+  const trustedLedgerFile=resolveRepoFile(workflowRoot,ADMISSION,evidenceReal);
+  if(!trustedLedgerFile.ok)return bad('trusted-base script admission ledger is missing or unsafe: '+trustedLedgerFile.reason);
+  let trustedLedger;
+  try{trustedLedger=JSON.parse(fs.readFileSync(trustedLedgerFile.path,'utf8'));}catch(e){return bad('trusted-base script admission ledger cannot be parsed: '+e.message);}
+  if(!trustedLedger||trustedLedger.schema_version!==1||trustedLedger.baseline_commit!==BASELINE_COMMIT||!Array.isArray(trustedLedger.entries))return bad('trusted-base script admission ledger schema/baseline invalid');
+  const trustedPaths=new Set();
+  for(const entry of trustedLedger.entries){
+   if(!entry||!safeRepoRelativePath(entry.path)||trustedPaths.has(entry.path))return bad('trusted-base script admission ledger has duplicate/invalid paths');
+   trustedPaths.add(entry.path);
+   const candidateEntry=map.get(entry.path);
+   if(!candidateEntry)return bad('historical admission record removed from candidate ledger: '+entry.path);
+   if(!currentScriptPaths.has(entry.path)&&stableJson(candidateEntry)!==stableJson(entry))return bad('unchanged historical admission record was modified: '+entry.path);
+  }
  }
- if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
- if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
- if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
- if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
- const wfDir=path.join(workflowRoot||root,'.github','workflows');
- const workflowFiles=fs.existsSync(wfDir)?fs.readdirSync(wfDir).filter(x=>/\.ya?ml$/i.test(x)).map(x=>fs.readFileSync(path.join(wfDir,x),'utf8')):[];
- for(const t of e.tests){
-  if(typeof t!=='string'||!fs.existsSync(path.join(root,t)))return bad('missing regression test: '+t);
-  if(!workflowFiles.some(w=>w.includes(t)))return bad('regression test is not wired into a GitHub Actions workflow: '+t);
- }
- if(c.status!=='D'&&(!fs.existsSync(path.join(root,c.path))||typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script missing or lacks meaningful file role: '+c.path);
+ for(const c of scripts){
+  if(!safeRepoRelativePath(c.path))return bad('changed script path is unsafe: '+c.path);
+  const e=map.get(c.path);
+  if(!e)return bad('script quarantined: missing admission record for '+c.path);
+  if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
+  if(c.status==='D'){
+   if(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40)return bad('deleting a script requires a detailed retirement reason: '+c.path);
+   const removed=resolveRepoFile(root,c.path,rootReal);
+   if(removed.ok)return bad('deleted script still exists in the candidate worktree: '+c.path);
+   if(!removed.missing)return bad('deleted script path is unsafe: '+c.path+' ('+removed.reason+')');
+  }
+  if(c.status!=='D'){
+   const candidate=resolveRepoFile(root,c.path,rootReal);
+   if(!candidate.ok)return bad('changed script is missing or unsafe: '+c.path+' ('+candidate.reason+')');
+  }
+  if(ancestorPaths.has(c.path)){
+   const preserved=validateCapabilityPreservation(root,c,e,workflowRoot);
+   if(!preserved.ok)return preserved;
+  }
+  if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
+  if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
+  if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
+  if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
+  for(const testPath of e.tests){
+   if(!safeRepoRelativePath(testPath))return bad('unsafe regression test path: '+testPath);
+   const testFile=resolveRepoFile(root,testPath,rootReal);
+   if(!testFile.ok)return bad('regression test is missing or unsafe: '+testPath+' ('+testFile.reason+')');
+   if(!workflowFiles.some(w=>w.includes(testPath)))return bad('regression test is not wired into a trusted GitHub Actions workflow: '+testPath);
+  }
+  if(c.status!=='D'&&(typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script lacks meaningful file role: '+c.path);
  }
  for(const [k,e] of map){
   if(scripts.some(x=>x.path===k))continue;
-  // Preserve historical admission records for already-admitted scripts. They
-  // must still point to an existing script, unless the record documents a
-  // previously accepted retirement. New/changed scripts still require an
-  // exact current-diff record above.
-  if(e.change==='D'&&typeof e.retirement_reason==='string'&&e.retirement_reason.trim().length>=40)continue;
-  if(!fs.existsSync(path.join(root,k)))return bad('historical admission record points to a missing script without a retirement record: '+k);
+  if(e.change==='D'){
+   if(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40)return bad('historical retirement record lacks a detailed reason: '+k);
+   const retired=resolveRepoFile(root,k,rootReal);
+   if(retired.ok)return bad('retired admission record still points to an existing file: '+k);
+   if(!retired.missing)return bad('retired admission path is unsafe: '+k+' ('+retired.reason+')');
+   continue;
+  }
+  const historical=resolveRepoFile(root,k,rootReal);
+  if(!historical.ok)return bad('historical admission record points to a missing or unsafe script: '+k+' ('+historical.reason+')');
  }
  return {ok:true,errors:[],value:{scripts:scripts.length}};
 }
 function inspectDuplicates(root,changed){
- const candidates=changed.filter(x=>x.status!=='D'&&SCRIPT.test(x.path));if(!candidates.length)return {ok:true,errors:[],value:{compared:0}};
- let tracked;try{tracked=git(root,['ls-files','-z']).split('\0').filter(Boolean).filter(p=>SCRIPT.test(p)&&!SKIP.test(p));}catch(e){return bad('cannot enumerate scripts: '+e.message);}
+ const candidates=changed.filter(x=>x.status!=='D'&&SCRIPT.test(x.path));
+ if(!candidates.length)return {ok:true,errors:[],value:{compared:0,skippedUnsafe:0}};
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
+ let tracked;
+ try{tracked=git(root,['ls-files','-z']).split('\0').filter(Boolean).filter(p=>SCRIPT.test(p)&&!SKIP.test(p));}
+ catch(e){return bad('cannot enumerate scripts: '+e.message);}
  const errors=[];
- for(const c of candidates){const f=path.join(root,c.path);if(!fs.existsSync(f))continue;const src=fs.readFileSync(f,'utf8');
- for(const other of tracked){if(other===c.path||!fs.existsSync(path.join(root,other)))continue;const peer=fs.readFileSync(path.join(root,other),'utf8'),s=compare(src,peer,path.extname(c.path));
- const close=Math.max(s.na,s.nb)>0&&Math.abs(s.na-s.nb)/Math.max(s.na,s.nb)<=0.03;
- if(s.exact||(s.na>=100&&s.nb>=100&&close&&s.similarity>=0.99))errors.push(c.path+' duplicates '+other+' (similarity '+s.similarity.toFixed(3)+')');
- }}
- return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared:candidates.length*tracked.length}};
+ let compared=0,skippedUnsafe=0;
+ for(const c of candidates){
+  const candidate=resolveRepoFile(root,c.path,rootReal);
+  if(!candidate.ok)return bad('changed script is not a regular non-symlink file inside the candidate worktree: '+c.path+' ('+candidate.reason+')');
+  const src=fs.readFileSync(candidate.path,'utf8');
+  for(const other of tracked){
+   if(other===c.path)continue;
+   const peerFile=resolveRepoFile(root,other,rootReal);
+   if(!peerFile.ok){if(!peerFile.missing)skippedUnsafe++;continue;}
+   const peer=fs.readFileSync(peerFile.path,'utf8'),similarity=compare(src,peer,path.extname(c.path));
+   const close=Math.max(similarity.na,similarity.nb)>0&&Math.abs(similarity.na-similarity.nb)/Math.max(similarity.na,similarity.nb)<=0.03;
+   if(similarity.exact||(similarity.na>=100&&similarity.nb>=100&&close&&similarity.similarity>=0.99))errors.push(c.path+' duplicates '+other+' (similarity '+similarity.similarity.toFixed(3)+')');
+   compared++;
+  }
+ }
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared,skippedUnsafe}};
 }
 function run(root,base,workflowRoot){
- const errors=[];const snap=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8')),baseResult=verifyGitSnapshot(root,snap);if(!baseResult.ok)errors.push(...baseResult.errors);
- const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');let changed=[];
- try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
- const ad=JSON.parse(fs.readFileSync(path.join(root,ADMISSION),'utf8')),roles=JSON.parse(fs.readFileSync(path.join(root,'tools/file-roles.json'),'utf8'));
- const admission=validateAdmissions(root,changed,ad,roles,workflowRoot);if(!admission.ok)errors.push(...admission.errors);
+ const errors=[];
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return {ok:false,errors:['candidate root cannot be resolved: '+e.message],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
+ const snapshotFile=resolveRepoFile(root,SNAPSHOT,rootReal);
+ if(!snapshotFile.ok)return {ok:false,errors:['candidate snapshot is missing or unsafe: '+snapshotFile.reason],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};
+ let snap;
+ try{snap=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return {ok:false,errors:['candidate snapshot cannot be parsed: '+e.message],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
+ const baseResult=verifyGitSnapshot(root,snap);
+ if(!baseResult.ok)errors.push(...baseResult.errors);
+ const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');
+ let changed=[];
+ try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}
+ catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
+ const admissionFile=resolveRepoFile(root,ADMISSION,rootReal);
+ const rolesFile=resolveRepoFile(root,'tools/file-roles.json',rootReal);
+ let ad=null,roles=null;
+ if(!admissionFile.ok)errors.push('candidate script admission ledger is missing or unsafe: '+admissionFile.reason);
+ else try{ad=JSON.parse(fs.readFileSync(admissionFile.path,'utf8'));}catch(e){errors.push('candidate script admission ledger cannot be parsed: '+e.message);}
+ if(!rolesFile.ok)errors.push('candidate file roles are missing or unsafe: '+rolesFile.reason);
+ else try{roles=JSON.parse(fs.readFileSync(rolesFile.path,'utf8'));}catch(e){errors.push('candidate file roles cannot be parsed: '+e.message);}
+ const admission=ad&&roles?validateAdmissions(root,changed,ad,roles,workflowRoot):bad('admission inputs unavailable');
+ if(!admission.ok)errors.push(...admission.errors);
  const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
  const globals=findGlobalCollisions(root,changed);if(!globals.ok)errors.push(...globals.errors);
  return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null,globalDeclarations:globals.value||null};
 }
-module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,run};
+module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,resolveRepoFile,resolveRepoDir,normalizeLocalScriptSrc,run};
 if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),trustedArg=process.argv.find(x=>x.startsWith('--trusted-workflow-root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),trustedRoot=trustedArg?path.resolve(trustedArg.slice(24)):null,r=run(root,a?a.slice(7):null,trustedRoot);
  console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
