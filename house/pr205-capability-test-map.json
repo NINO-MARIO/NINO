@@ -328,6 +328,62 @@
       ],
       "status": "direct",
       "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
+    },
+    {
+      "id": "GITHUB-AGENT-BRANCH-PREFLIGHT",
+      "name": "GitHub Agent branch target and PR preflight safety",
+      "source_paths": [
+        "github-agent.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/gh-branch.test.js",
+          "anchors": [
+            "gh_pr ไม่รับ main",
+            "gh_pr ต้องมี title"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Tests verify local branch and PR preflight before network calls; they do not prove remote GitHub permissions or branch protection."
+    },
+    {
+      "id": "NINO-ORCHESTRATOR-INTENT-DISPATCH",
+      "name": "NINO orchestrator tool dispatch and prompt contract",
+      "source_paths": [
+        "js/orchestrator-core.js",
+        "js/orchestrator-tools.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "own tools are handled without the original",
+            "prompt gets the block appended",
+            "tool registered: "
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Mocked browser tests cover tool registration and dispatch contracts; they do not prove every provider or external service integration."
+    },
+    {
+      "id": "GITHUB-AGENT-BRANCH-TEST-HARNESS",
+      "name": "GitHub Agent branch regression test harness",
+      "source_paths": [
+        "tools/test/gh-branch.test.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/gh-branch.test.js",
+          "anchors": [
+            "gh-branch: ผ่าน",
+            "process.exit(fail ? 1 : 0)"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Self-anchors preserve the test runner, report, and exit contract; the workflow execution is the behavioral regression signal."
     }
   ],
   "coverage_gaps": [
