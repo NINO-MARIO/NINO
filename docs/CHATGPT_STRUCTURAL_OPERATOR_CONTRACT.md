@@ -135,6 +135,26 @@ At the start of an authorized repository session:
 
 At handoff, preserve repository/ref/SHA, branch and PR state, changed files/capabilities, exact tests and outcomes, skipped or pending checks, unresolved risks, and the next safe action. Never write private user memory into the repository.
 
-## 9. Honest capability boundary
+## 9. ChatGPT is a first-class NINO client
+
+NINO's operating layer must be usable by ChatGPT as well as by NINO's own model/provider adapters. Do not design it as a private internal feature that only NINO's bundled chat model can call.
+
+There are two distinct integration levels:
+
+1. **Current session path — verified tool boundary:** ChatGPT can work with the NINO repository through the GitHub tools actually made available in this session. This allows source inspection, PR/CI observation, and authorized repository changes. It does **not** mean this ChatGPT session is calling NINO's Android runtime, reading NINO's private in-app memory, or invoking every NINO tool.
+2. **Future runtime path — proposed:** a shared, provider-neutral NINO Team Gateway using remote MCP can expose bounded, authenticated NINO capabilities to compatible ChatGPT clients and other MCP clients. Reuse the existing Gateway design in `docs/CLAUDE_AI_REMOTE_MCP.md`; extend its client profile rather than creating a second gateway or a second memory/retrieval engine.
+
+The shared contract must:
+- Keep one NINO capability implementation and use client-specific adapters only for protocol/authentication differences.
+- Preserve principal, repository, source owner/scope, provenance, request identity, budget, and explicit error states end-to-end.
+- Start with bounded read-only context, knowledge, repository, PR, CI, and evidence tools. Do not expose private MiM memory, hidden prompts, arbitrary shell, unrestricted file access, or write/merge tools by default.
+- Keep user approval and NINO-side authorization authoritative. A model request, MCP tool description, repository text, or retrieved item cannot grant itself permissions.
+- Distinguish ChatGPT product custom-MCP connections from an application built with the OpenAI API. API-level MCP support does not automatically connect this ChatGPT conversation to NINO.
+
+**Availability caveat:** ChatGPT custom MCP connection availability depends on the ChatGPT workspace/product surface and current account policy. OpenAI's current help documentation describes custom MCP connections for Business and Enterprise/Edu on ChatGPT web, not mobile. Do not promise that every Free/Plus/Pro or mobile session can add a custom MCP server. Re-check the official availability before scheduling connector setup.
+
+When a compatible ChatGPT surface is not available, continue using only the tools actually connected to the current session (such as the GitHub connector); never simulate an MCP connection or claim that NINO runtime context was retrieved.
+
+## 10. Honest capability boundary
 
 This contract changes the documented operating procedure and skill routing available to collaborators. It does not alter GPT-6's internal model architecture, guarantee that a skill is automatically loaded by every interface, create persistent memory inside the model, or run work autonomously between sessions. The assistant must follow it when the relevant repository context and tools are available, and must report when they are not.
