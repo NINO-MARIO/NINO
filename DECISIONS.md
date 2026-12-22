@@ -383,3 +383,16 @@ use_mmap แนะนำบนมือถือ https://github.com/alibaba/MNN/
 - Keep `NOW.md` and other generated snapshots generated from their authoritative inputs; do not edit them manually. Keep MiM private user data and all credentials out of repository artifacts.
 - The owner-requested README section “ตัวแบกหลักของโปรเจกต์ NINO” describes project context/memory, Terminal/GitHub agents, metadata/repository structure, artifacts/skills/workflows, and orchestration. It explicitly says these improve project-work efficiency but do not modify ChatGPT model weights or parameters.
 - Snapshot evidence used when this decision was written: PR #327 merged at `3d4421646b4390ce3b7ba8aaa9b87bb7ed652697`; PR #328 merged at `95c6fa4cd0f0fee23efe82ad4bae2ed1cd3a53f6`; APK run #920 succeeded and published `apk-920` from the PR #327 SHA; main run #921 succeeded with APK job skipped on the docs-only PR #328 SHA. See `TASK_STATE.md` and `BUILD_STATE.md` for the evidence snapshot and caveats.
+
+
+## 2026-12-22 — NINO Project Intelligence, creator intent and PR lanes
+
+**Decision:** Establish NINO Project Intelligence as a coordination/control-plane design around existing models and tools. Adopt the Creator Intent Protocol (CIP) and six bounded PR lanes: Claude House, ChatGPT Tools, NINO Core, Android, Web/OTA, and Knowledge & Governance.
+
+**Rationale:** Previous context/automation confusion shows that keyword similarity and agent confidence are not sufficient to determine creator intent. Product identity, project identity, task authorization, file ownership and delivery state must be explicit.
+
+**Rules:** Preserve raw creator wording; distinguish question, exploration, proposal, task, authorization, approval and cancellation; resolve typed entities; do not infer permission from generated plans or messages; stop on ambiguous high-impact targets; use one primary lane per PR; coordinate shared files; bind checks to exact base/head SHA; report runtime delivery only with consumer evidence.
+
+**Boundaries:** This decision specifies governance and intended enforcement. It does not claim that CIP is already enforced in every runtime, that every lane is an independent running agent, or that House messages are injected into a live Claude session. MiM private memory remains isolated.
+
+**Canonical documents:** `docs/NINO_PROJECT_INTELLIGENCE.md`, `docs/CREATOR_INTENT_PROTOCOL.md`, and `docs/PR_LANE_GOVERNANCE.md`.
