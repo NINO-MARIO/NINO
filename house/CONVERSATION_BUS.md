@@ -281,3 +281,8 @@ Important limitations remain:
 - Tests can prove parser, cursor, ledger, replay, and hook-output behavior with a stubbed transport. They cannot prove that a live Claude Code session accepted or acted on the context.
 
 The remaining proof is a real, opt-in Claude Code session run that captures the exact message ID, session ID, hook event, accepted `additionalContext`, explicit acknowledgement, and subsequent completion evidence. Do not claim end-to-end live delivery before that proof. Do not add a second scheduler, publisher, consumer engine, or memory store.
+
+
+## Claude House lane ownership
+
+The House coordination workstream is governed by [Claude House Lane](../docs/CLAUDE_HOUSE_LANE.md). Changes to envelopes, cursors, checkpoints or Claude-side adapters should use a dedicated lane PR. The bus remains a durable transport: posting a message does not prove that a live Claude consumer fetched or injected it. This lane contract does not grant tool permissions or change the existing delivery-state definitions.
