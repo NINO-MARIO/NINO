@@ -917,8 +917,10 @@ if(body.length>LIM.result)return fail('function '+fn+' มีขนาดเก�
 return good('['+p+'] '+fn+' L'+startLine+'-'+endLine+'/'+L.length+':\n'+lines.map(function(l,j){return(startLine+j)+': '+l;}).join('\n'));
 };
 var MUTATING_GH_TOOLS={gh_edit:1,gh_create:1,gh_delete:1,gh_move:1,gh_commit:1,gh_pr:1,gh_restore:1,gh_discard:1,gh_push:1,gh_mkdir:1};
+var NON_MUTATING_GH_TOOLS={gh_tree:1,gh_outline:1,gh_read:1,gh_grep:1,gh_diff:1,gh_status:1,gh_history:1,gh_pull:1,gh_multi_read:1,gh_read_func:1,gh_diagnose:1};
 function authorizeMutation(name,intent){
-if(!MUTATING_GH_TOOLS[name])return{allowed:true,reason:'read-only'};
+if(NON_MUTATING_GH_TOOLS[name])return{allowed:true,reason:'non-mutating'};
+if(!MUTATING_GH_TOOLS[name])return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: เครื่องมือ GitHub ยังไม่ถูกจัดประเภท '+name};
 var c=cfg(),target=intent&&intent.target,binding=intent&&intent.approvalBinding;
 if(!intent||intent.schemaVersion!==1||intent.source!=='orchestrator-user-turn')return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: ไม่มี intent envelope ที่มาจากคำสั่งผู้ใช้รอบนี้'};
 if(intent.intentClass!=='TASK'||intent.mutationAllowed!==true||intent.authorization!=='explicit-current-turn')return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: คำสั่งนี้ไม่มีสิทธิ์แก้ไขรีโป (QUESTION/PROPOSAL/EXPLORE เป็น read-only)'};
