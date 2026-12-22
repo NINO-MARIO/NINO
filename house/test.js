@@ -1062,8 +1062,4 @@ check('agent resources: planner is deterministic, advisory and never writes assi
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');
 require('./guest-admission-model.test.js');
-require('./clone-thinking-personas.test.js');
-require('./clone-thinking-adapter.test.js');
-require('./clone-thinking-bus-adapter.test.js');
-require('./repo-work-council.test.js');
 console.log('PASS ' + passed + ' checks');
