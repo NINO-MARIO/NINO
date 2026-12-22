@@ -233,6 +233,16 @@
       ]
     },
     {
+      "path": "tools/terminal-agent-loop-policy.js",
+      "change": "A",
+      "purpose": "Provide a pure finite-state policy for bounded Terminal Agent candidate repair, exact-SHA evidence, risk-tier promotion, and fail-closed main protection.",
+      "rationale": "Self-repair and promotion must not loop indefinitely, reuse stale checks, or treat missing branch protection as permission to merge; the state machine makes these boundaries deterministic.",
+      "reuse_check": "Reuses the existing Terminal Agent candidate worktree, trusted admission workflow, adaptive admission policy, and Merge Guard; adds no second GitHub client, scheduler, shell facade, or merge executor.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
       "path": "tools/test/admission-policy.test.js",
       "change": "M",
       "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
@@ -270,6 +280,16 @@
       "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
       "tests": [
         "tools/test/pr205-system-registry.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/terminal-agent-workspace.test.js",
+      "change": "M",
+      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
+      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
+      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
       ]
     },
     {
