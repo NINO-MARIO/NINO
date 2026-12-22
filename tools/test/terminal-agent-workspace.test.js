@@ -107,7 +107,7 @@ let retry = candidateReady(loopTask());
 for (let i = 0; i < MAX_REPAIR_ATTEMPTS - 1; i += 1) {
   retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'failure evidence digest ' + i });
   assert.strictEqual(retry.state, 'repairing');
-  retry = transition(retry, 'repair_started');
+  retry = transition(retry, 'implementation_started');
   retry = transition(retry, 'candidate_ready', { headSha: String(i + 1).repeat(40), diffDigest: DIFF, changedPaths: ['tools/terminal-agent-loop-policy.js'] });
 }
 retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'final failure evidence digest' });
