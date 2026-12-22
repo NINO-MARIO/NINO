@@ -240,10 +240,21 @@ async function run() {
     ledger = deliveryStore.readLedger(ledgerPath);
     assert.strictEqual(ledger.latest[key].status, 'injected');
 
-    const acknowledgedAt = new Date(Date.parse(injectedAt) + 1000).toISOString();
-    const acknowledgedComment = makeReceipt(503, 'acknowledged', acknowledgedAt, 'session-ack:session-bus-1');
+    const seenAt = new Date(Date.parse(injectedAt) + 1000).toISOString();
+    const acknowledgedAt = new Date(Date.parse(seenAt) + 1000).toISOString();
+    const seenComment = makeReceipt(503, 'seen', seenAt, 'session-seen:session-bus-1');
+    const acknowledgedComment = makeReceipt(504, 'acknowledged', acknowledgedAt, 'session-ack:session-bus-1');
+    await assert.rejects(
+      bridge.runHook(sessionInput, {
+        env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [acknowledgedComment] }),
+        ledgerPath,
+      }),
+      /pending House bus message is outside the bounded fetched window/
+    );
+    ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'injected');
     const afterAck = await bridge.runHook(sessionInput, {
-      env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [acknowledgedComment] }),
+      env, fetchImpl: async () => ({ ok: true, status: 200, json: async () => [seenComment, acknowledgedComment] }),
       ledgerPath,
     });
     ledger = deliveryStore.readLedger(ledgerPath);
