@@ -45,7 +45,7 @@ The candidate loop is the worker; GitHub Actions is the reproducible conveyor; M
 6. A missing, skipped, cancelled, unknown, stale, or mismatched required gate is not success.
 7. The loop cannot edit its own policy, required-check list, protected-file map, workflow permissions, secrets, or branch rules to make itself pass.
 
-The new `tools/terminal-agent-loop-policy.js` is deliberately pure: it models lifecycle transitions and evaluates promotion evidence. It cannot run commands, access GitHub, write files, push, open PRs, or merge. Its tests prove policy behavior, not a connected runtime.
+The new `tools/terminal-agent-loop-policy.js` is deliberately pure: it models lifecycle transitions and evaluates promotion evidence. It cannot run commands, access GitHub, write files, push, open PRs, or merge. The existing candidate-workspace test file now exercises its policy behavior in the trusted candidate-admission workflow; this proves the policy contract, not a connected runtime.
 
 ## Promotion and risk tiers
 
