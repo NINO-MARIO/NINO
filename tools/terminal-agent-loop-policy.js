@@ -9,6 +9,10 @@ const STATES = Object.freeze([
   'merge_ready', 'merged', 'blocked', 'cancelled',
 ]);
 const RISK_TIERS = new Set(['tier0', 'tier1', 'tier2', 'tier3']);
+const STANDARD_REQUIRED_GATES = Object.freeze([
+  'provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
+  'evidence-integrity', 'architecture', 'capability', 'targeted-tests', 'security-scope',
+]);
 const DEEP_REQUIRED_GATES = Object.freeze([
   'provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
   'evidence-integrity', 'architecture', 'capability', 'targeted-tests',
@@ -61,6 +65,10 @@ function createTask(input) {
   requireSha(input.baseSha, 'baseSha');
   if (input.targetBranch !== 'main') fail('targetBranch must be main');
   if (!RISK_TIERS.has(input.riskTier)) fail('riskTier must be tier0, tier1, tier2, or tier3');
+  if (input.riskTier !== 'tier0' &&
+      STANDARD_REQUIRED_GATES.some(name => !input.requiredGates.includes(name))) {
+    fail('Tier 1+ requires the complete standard admission gate set');
+  }
   if ((input.riskTier === 'tier2' || input.riskTier === 'tier3') &&
       DEEP_REQUIRED_GATES.some(name => !input.requiredGates.includes(name))) {
     fail('Tier 2/3 requires the complete deep admission gate set');
