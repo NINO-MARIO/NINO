@@ -47,7 +47,7 @@ function candidateReady(t) {
 function candidatePassed(t) {
   t = candidateReady(t);
   return transition(t, 'candidate_checks_passed', {
-    headSha: HEAD, baseSha: BASE, currentMainSha: BASE,
+    headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
     gates: { static: 'success', unit: 'success', security: 'success' },
   });
 }
@@ -56,7 +56,7 @@ function mainProtection() {
     strictUpToDate: true, blockForcePush: true, blockDeletion: true, bypassActorCount: 0 };
 }
 function promotion(t, overrides = {}) {
-  return { headSha: HEAD, baseSha: BASE, mainSha: BASE, behindBy: 0, mergeGuardPass: true,
+  return { headSha: HEAD, baseSha: BASE, mainSha: BASE, diffDigest: DIFF, behindBy: 0, mergeGuardPass: true,
     gates: { static: 'success', unit: 'success', security: 'success' },
     mainProtection: mainProtection(), rollbackPlanSha: ROLLBACK, diffReviewed: true, ...overrides };
 }
@@ -68,6 +68,11 @@ assert.throws(() => transition(loopTask(), 'workspace_created',
   { candidateBranch: 'candidate/x', baseSha: '9'.repeat(40) }), /base/);
 assert.throws(() => transition(loopTask(), 'workspace_created',
   { candidateBranch: 'main', baseSha: BASE }), /candidate/);
+let scoped = transition(loopTask(), 'workspace_created', { candidateBranch: 'candidate/x', baseSha: BASE });
+scoped = transition(scoped, 'implementation_started');
+assert.throws(() => transition(scoped, 'candidate_ready', {
+  headSha: HEAD, diffDigest: DIFF, changedPaths: ['android/app/src/main/AndroidManifest.xml'],
+}), /outside the task allowedPaths/);
 const candidate = candidateReady(loopTask());
 assert.throws(() => transition(candidate, 'candidate_checks_passed', {
   headSha: '9'.repeat(40), baseSha: BASE, currentMainSha: BASE,
@@ -103,7 +108,7 @@ for (let i = 0; i < MAX_REPAIR_ATTEMPTS - 1; i += 1) {
   retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'failure evidence digest ' + i });
   assert.strictEqual(retry.state, 'repairing');
   retry = transition(retry, 'repair_started');
-  retry = transition(retry, 'candidate_ready', { headSha: String(i + 1).repeat(40), diffDigest: DIFF });
+  retry = transition(retry, 'candidate_ready', { headSha: String(i + 1).repeat(40), diffDigest: DIFF, changedPaths: ['tools/terminal-agent-loop-policy.js'] });
 }
 retry = transition(retry, 'checks_failed', { headSha: retry.headSha, failedGates: ['unit'], failureDigest: 'final failure evidence digest' });
 assert.strictEqual(retry.state, 'blocked');
