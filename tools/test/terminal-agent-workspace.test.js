@@ -34,6 +34,7 @@ const required = ['provenance', 'necessity', 'static', 'file-roles', 'regression
 const deepRequired = [...required, 'security-deep', 'runtime-compatibility'];
 const TEST_MATRIX = '7'.repeat(64);
 const AUDIT_DIGEST = '8'.repeat(64);
+const DIFF_REVIEW = '9'.repeat(64);
 function loopTask(riskTier = 'tier1') {
   return createTask({
     taskId: 'NINO-LOOP-001',
@@ -51,7 +52,8 @@ function candidateReady(t) {
 function candidatePassed(t) {
   t = candidateReady(t);
   const gates = Object.fromEntries(t.requiredGates.map(name => [name, 'success']));
-  const evidence = { headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF, gates };
+  const evidence = { headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF, gates,
+    rollbackPlanSha: ROLLBACK, diffReviewDigest: DIFF_REVIEW };
   if (t.riskTier === 'tier2' || t.riskTier === 'tier3') {
     evidence.testMatrixDigest = TEST_MATRIX;
     evidence.auditRecordDigest = AUDIT_DIGEST;
@@ -65,7 +67,7 @@ function mainProtection() {
 function promotion(t, overrides = {}) {
   const evidence = { headSha: HEAD, baseSha: BASE, mainSha: BASE, diffDigest: DIFF, behindBy: 0, mergeGuardPass: true,
     gates: Object.fromEntries(t.requiredGates.map(name => [name, 'success'])),
-    mainProtection: mainProtection(), rollbackPlanSha: ROLLBACK, diffReviewed: true };
+    mainProtection: mainProtection(), rollbackPlanSha: t.rollbackPlanSha, diffReviewDigest: t.diffReviewDigest, diffReviewed: true };
   if (t.riskTier === 'tier2' || t.riskTier === 'tier3') {
     evidence.testMatrixDigest = t.testMatrixDigest;
     evidence.auditRecordDigest = t.auditRecordDigest;
@@ -108,6 +110,8 @@ assert.strictEqual(transition(blocked, 'pr_checks_passed', promotion(tier1)).sta
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { behindBy: 1 })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { mergeGuardPass: false })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { rollbackPlanSha: null })).accepted, false);
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { rollbackPlanSha: '9'.repeat(40) })).accepted, false);
+assert.strictEqual(evaluatePromotion(tier1, promotion(tier1, { diffReviewDigest: '9'.repeat(64) })).accepted, false);
 const tier2 = loopPr('tier2');
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, true);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { testMatrixDigest: null })).accepted, false);
