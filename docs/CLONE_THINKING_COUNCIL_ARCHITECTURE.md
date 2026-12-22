@@ -1,6 +1,15 @@
 # Clone Thinking Council — Architecture and Delivery Plan
 
-**Status:** architecture proposal; no autonomous provider fan-out or new execution authority is enabled by this document.
+**Status (2026-12-22):** architecture proposal with contract-level implementations merged in PRs #309, #310, and #313. No autonomous provider fan-out, persistent Council runtime, live bus delivery, or new execution authority is enabled by this document.
+
+## Current implementation boundary — 2026-12-22
+
+- **PR #309 — persona contract:** the four Purple House persona definitions and the separation of the NINO mascot from Council participants are on main.
+- **PR #310 — Mini-Agent session adapter:** approved persona assignments can compose into a validated 2–4 participant Mini-Agent session contract. Identity markers remain upstream assertions, not cryptographic provider authentication.
+- **PR #313 — House bus envelope adapter:** a proposed session can be represented as a validated House task envelope using the existing bus schema and a caller-approved summary. It does not publish or persist the envelope.
+
+Still not implemented as a live end-to-end Council runtime: provider fan-out, provider-session lifecycle, durable Council session storage, bus publishing/consumer polling, cursor advancement, live Claude injection, acknowledgements, automatic retries, or execution/promotion. Existing House, Mini-Agent, MiM, Terminal Agent, and host authorization boundaries remain authoritative. Do not describe contract-level composition as live model collaboration.
+
 
 ## 1. Purpose
 
