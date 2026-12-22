@@ -416,11 +416,53 @@ function clearBubblePct(idx) {
 
 let _requestId = 0;
 
+function scrubSessionCheckpoint(value, depth = 0) {
+    if (depth > 5) return null;
+    if (typeof value === 'string') {
+        return value
+            .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]')
+            .replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED TOKEN]')
+            .replace(/\\bAIza[0-9A-Za-z_-]{30,}\\b/g, '[REDACTED API KEY]')
+            .replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED API KEY]')
+            .replace(/\\bBearer\\s+[A-Za-z0-9._~+\\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]')
+            .slice(0, 6000);
+    }
+    if (value === null || typeof value === 'number' || typeof value === 'boolean') return value;
+    if (Array.isArray(value)) return value.slice(-20).map(v => scrubSessionCheckpoint(v, depth + 1));
+    if (typeof value !== 'object') return null;
+    const out = {};
+    Object.keys(value).slice(0, 40).forEach(key => {
+        if (/token|secret|password|authorization|api.?key|private.?key/i.test(key)) return;
+        out[key] = scrubSessionCheckpoint(value[key], depth + 1);
+    });
+    return out;
+}
+
+function snapshotOrchestratorCheckpoint() {
+    if (typeof orchestratorState === 'undefined' || !orchestratorState) return null;
+    return scrubSessionCheckpoint({
+        schemaVersion: 1,
+        step: orchestratorState.step,
+        history: (orchestratorState.history || []).slice(-10),
+        done: !!orchestratorState.done,
+        pendingQuestion: orchestratorState.pendingQuestion,
+        pendingUserText: orchestratorState.pendingUserText,
+        paused: !!orchestratorState.paused,
+        planOnlyCount: orchestratorState.planOnlyCount,
+        validationRetries: orchestratorState.validationRetries,
+        hardBlockCount: orchestratorState.hardBlockCount,
+        llmCallCount: orchestratorState.llmCallCount,
+        gateRetries: orchestratorState.gateRetries,
+        noopCount: orchestratorState.noopCount,
+        phase: orchestratorState.phase
+    });
+}
+
 async function persistSession() {
     const doWrite = async () => {
         try {
             const snap = {
-                id: 'default', files: { ...session.files }, currentFile: session.currentFile, memory: snapMem(SPACES.code.memory), memoryRoleplay: snapMem(SPACES.roleplay.memory), timestamp: Date.now()
+                id: 'default', files: { ...session.files }, currentFile: session.currentFile, memory: snapMem(SPACES.code.memory), memoryRoleplay: snapMem(SPACES.roleplay.memory), orchestrator: snapshotOrchestratorCheckpoint(), timestamp: Date.now()
             };
             try {
                 const existing = await DB.get('sessions', 'default');
@@ -472,6 +514,24 @@ async function restoreSession() {
     try {
         const snap = await DB.get('sessions', 'default');
         if (snap) {
+            if (snap.orchestrator && snap.orchestrator.schemaVersion === 1 && typeof orchestratorState !== 'undefined') {
+                const cp = snap.orchestrator;
+                Object.assign(orchestratorState, {
+                    step: Number.isInteger(cp.step) && cp.step >= 0 ? cp.step : 0,
+                    history: Array.isArray(cp.history) ? cp.history.slice(-10) : [],
+                    done: !!cp.done,
+                    pendingQuestion: typeof cp.pendingQuestion === 'string' ? cp.pendingQuestion.slice(0, 2000) : null,
+                    pendingUserText: typeof cp.pendingUserText === 'string' ? cp.pendingUserText.slice(0, 6000) : '',
+                    paused: !!cp.paused,
+                    planOnlyCount: Number.isInteger(cp.planOnlyCount) ? cp.planOnlyCount : 0,
+                    validationRetries: Number.isInteger(cp.validationRetries) ? cp.validationRetries : 0,
+                    hardBlockCount: Number.isInteger(cp.hardBlockCount) ? cp.hardBlockCount : 0,
+                    llmCallCount: Number.isInteger(cp.llmCallCount) ? cp.llmCallCount : 0,
+                    gateRetries: Number.isInteger(cp.gateRetries) ? cp.gateRetries : 0,
+                    noopCount: Number.isInteger(cp.noopCount) ? cp.noopCount : 0,
+                    phase: typeof cp.phase === 'string' ? cp.phase.slice(0, 30) : 'PLAN'
+                });
+            }
             if (snap.files)
                 session.files = snap.files;
             if (snap.currentFile)
