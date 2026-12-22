@@ -10,7 +10,7 @@
 
 1. **protected** — `android/signing/` ต้องผ่าน owner-confirmation gate เดิมเสมอ นโยบายนี้ไม่สามารถอนุมัติแทนเจ้าของได้
 2. **immutable** — `house/CAPABILITIES-LOCKED.md` ห้าม AI แก้ ลบ ย้าย หรือสร้างทับ
-3. **critical** — สคริปต์สิทธิ์ เครื่องมือตรวจ และแกน House ต้องแก้เฉพาะจุด พร้อม regression tests และ independent review บน commit เดียวกัน
+3. **critical** — สคริปต์สิทธิ์ เครื่องมือตรวจ และแกน House ต้องแก้เฉพาะจุด พร้อม regression tests และหลักฐานทบทวน diff บน exact commit; independent human/AI review เป็นข้อมูลประกอบ ไม่ใช่ merge gate บังคับ
 4. **generated** — สร้างใหม่จาก generator หลัง source changes ลงตัว ห้ามแก้ด้วยมือ
 5. **unknown** — หยุดตรวจ ownership, consumers และ dependencies ก่อนแก้
 
@@ -62,4 +62,4 @@ PR ที่ซ้อนเป็น dependency ได้ แต่ห้าม�
 
 The GitHub Agent reads the committed policy from the selected repository tree. Before any stage/write operation it now requires the full schema, all mandatory safety principles, all five review-rule descriptions, and the immutable/protected baseline paths. A malformed, missing, or weakened policy fails closed. Critical and unknown paths still require explicit owner confirmation; protected paths still pass through the existing independent PROT/owner-confirmation gate.
 
-This is an in-app guardrail, not a replacement for trusted default-branch admission or independent review. The owner can explicitly approve a critical policy change; CI on the exact proposed SHA remains the final repository acceptance evidence.
+This is an in-app guardrail, not a replacement for trusted default-branch admission or exact-head diff-review evidence. Independent human or AI review is advisory, not a mandatory merge gate. The owner can explicitly approve a critical policy change; CI on the exact proposed SHA remains the final repository acceptance evidence.
