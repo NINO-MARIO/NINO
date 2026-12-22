@@ -10,7 +10,7 @@ assert(homeActivity.includes('private fun recoverHomeWebView(dead: WebView)'));
 assert(homeActivity.includes('private fun disposeDeadHomeWebView(dead: WebView)'));
 assert(homeActivity.includes('homeRoot?.removeView(dead)'));
 assert(homeActivity.includes('dead.destroy()'));
-assert(!/ui\\.post \\{ if \\(!isFinishing && !isDestroyed\\) recreate\\(\\) \\}/.test(homeActivity));
+assert(!homeActivity.includes('recreate()'));
 assert(homeActivity.includes('private fun restoreTerminalSession(target: WebView)'));
 assert(homeActivity.includes('activeTerminalSessionId = s.id'));
 assert(homeActivity.includes('terminalSessions.containsKey(sid)'));
