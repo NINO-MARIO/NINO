@@ -405,6 +405,20 @@
       "preserves": [
         "NINO-REPO-STATUS-MAP"
       ]
+    },
+    {
+      "path": "house/build.js",
+      "change": "M",
+      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
+      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
+      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
+      "preserves": [
+        "HOUSE-STATUS-BUILDER"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }

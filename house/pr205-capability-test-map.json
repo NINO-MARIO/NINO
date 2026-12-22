@@ -308,6 +308,26 @@
       ],
       "status": "direct",
       "limits": "Trusted-base tests directly exercise deterministic generation, role coverage, skill inventory, and exact NOW.md synchronization; they do not enforce runtime permissions or prove live CI freshness."
+    },
+    {
+      "id": "HOUSE-STATUS-BUILDER",
+      "name": "House status builder, inbox/transcript parsing and state aggregation",
+      "source_paths": [
+        "house/build.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "check('parseInbox: นับช่องเปิดและเสร็จ รองรับ x และ X ข้ามบรรทัดที่ไม่ใช่รายการ', () => {",
+            "check('contextFromTranscript: ใช้การเรียกโมเดลล่าสุดและรวม input + cache สร้าง + cache อ่าน', () => {",
+            "check('newestTranscript: เลือกไฟล์ที่แก้ล่าสุดข้ามโปรเจกต์', () => {",
+            "check('buildState: โครงสร้างครบและ mainRuns เหลือรันล่าสุดต่อ workflow', () => {"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
     }
   ],
   "coverage_gaps": [

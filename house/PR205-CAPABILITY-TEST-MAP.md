@@ -20,6 +20,7 @@
 | Learned brain policy | `mim/engine/60-brain-policy.js` | `mim/tests/brain-policy-test.js`: baseline behavior, feedback, persistence and turn-scoped IDs | Direct |
 | Android LLM generation ownership | `ActiveLlmGeneration.kt` | `ActiveLlmGenerationTest.kt`: stale/non-owner cancellation, reset races and retry | Direct |
 | Android bridge request ownership | `BridgeRequestRegistry.kt` | `BridgeRequestRegistryTest.kt`: ID validation, duplicate ownership and concurrency | Direct |
+| House status builder | `house/build.js` | `house/test.js`: inbox/transcript parsing, newest transcript selection and state assembly | Direct |
 | NOW repository status map | `tools/make-now.js` | `tools/test/web.test.js`: deterministic build, role coverage, skill inventory and exact NOW.md synchronization | Direct |
 | MiM thinker/chat end-to-end | `37-thinker.js`, `50-chat.js` | Current evidence is mainly loader-order coverage | Partial |
 
