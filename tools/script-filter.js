@@ -9,13 +9,60 @@ const CAPABILITY_MAP='house/pr205-capability-test-map.json';
 const SCRIPT=/\.(js|mjs|cjs|py|sh|ps1|bat|cmd)$/i;
 const SKIP=/^(third_party|tools\/nds-core|node_modules|\.git)\//;
 function bad(m){return {ok:false,errors:[m]};}
+
+function safeRepoRelativePath(value) {
+ if(typeof value!=='string'||!value||value.includes('\\')||value.includes('\0')||value.startsWith('/'))return false;
+ const parts=value.split('/');
+ return parts.every(part=>part!==''&&part!=='.'&&part!=='..');
+}
+function resolveRepoFile(root,repoPath,rootReal) {
+ if(!safeRepoRelativePath(repoPath))return {ok:false,missing:false,reason:'unsafe repository-relative path'};
+ let base;
+ try{base=rootReal||fs.realpathSync(root);}catch(e){return {ok:false,missing:false,reason:'repository root cannot be resolved: '+e.message};}
+ const target=path.resolve(base,...repoPath.split('/'));
+ const relative=path.relative(base,target);
+ if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))return {ok:false,missing:false,reason:'path escapes repository root'};
+ let stat;
+ try{stat=fs.lstatSync(target);}catch(e){if(e.code==='ENOENT'||e.code==='ENOTDIR')return {ok:false,missing:true,reason:'file is missing'};return {ok:false,missing:false,reason:'cannot inspect file: '+e.message};}
+ if(!stat.isFile()||stat.isSymbolicLink())return {ok:false,missing:false,reason:'path is not a regular non-symlink file'};
+ let real;
+ try{real=fs.realpathSync(target);}catch(e){return {ok:false,missing:false,reason:'cannot resolve file: '+e.message};}
+ if(real!==target)return {ok:false,missing:false,reason:'path resolves through a symlink'};
+ return {ok:true,missing:false,path:target};
+}
+function resolveRepoDir(root,repoPath,rootReal) {
+ if(!safeRepoRelativePath(repoPath))return {ok:false,missing:false,reason:'unsafe repository-relative directory path'};
+ let base;
+ try{base=rootReal||fs.realpathSync(root);}catch(e){return {ok:false,missing:false,reason:'repository root cannot be resolved: '+e.message};}
+ const target=path.resolve(base,...repoPath.split('/'));
+ const relative=path.relative(base,target);
+ if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))return {ok:false,missing:false,reason:'directory escapes repository root'};
+ let stat;
+ try{stat=fs.lstatSync(target);}catch(e){if(e.code==='ENOENT'||e.code==='ENOTDIR')return {ok:false,missing:true,reason:'directory is missing'};return {ok:false,missing:false,reason:'cannot inspect directory: '+e.message};}
+ if(!stat.isDirectory()||stat.isSymbolicLink())return {ok:false,missing:false,reason:'path is not a regular non-symlink directory'};
+ let real;
+ try{real=fs.realpathSync(target);}catch(e){return {ok:false,missing:false,reason:'cannot resolve directory: '+e.message};}
+ if(real!==target)return {ok:false,missing:false,reason:'directory resolves through a symlink'};
+ return {ok:true,missing:false,path:target};
+}
+function normalizeLocalScriptSrc(raw) {
+ const value=String(raw||'').trim();
+ if(/^https?:\\/\\//i.test(value)||value.startsWith('//'))return {external:true};
+ if(/^[a-z][a-z0-9+.-]*:/i.test(value))return {error:'unsupported script src scheme'};
+ let source=value.split(/[?#]/)[0];
+ try{source=decodeURIComponent(source);}catch(_){return {error:'invalid percent-encoding in script src'};}
+ if(source.startsWith('/'))source=source.slice(1);
+ if(source.startsWith('./'))source=source.slice(2);
+ if(!source||source.includes('\\\\')||source.split('/').some(part=>part===''||part==='.'||part==='..'))return {error:'unsafe local script src path'};
+ return {path:source};
+}
 function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});if(r.error)throw r.error;if(r.status!==0)throw new Error((r.stderr||r.stdout||'git failed').trim());return r.stdout;}
 function validateSnapshot(s){
  if(!s||s.schema_version!==1||s.kind!=='immutable-git-tree-snapshot'||s.repository!=='NINO-MARIO/NINO')return bad('snapshot schema/repository invalid');
  if(!s.ancestor||s.ancestor.pull_request!==205||s.ancestor.merge_commit!==BASELINE_COMMIT||s.ancestor.tree_sha!==BASELINE_TREE)return bad('PR #205 commit/tree identity mismatch');
  if(!Array.isArray(s.files)||s.file_count!==BASELINE_COUNT||s.files.length!==BASELINE_COUNT)return bad('PR #205 snapshot file count mismatch');
  let prev='';const seen=new Set();
- for(const e of s.files){if(!e||typeof e.path!=='string'||!e.path||e.path.startsWith('/')||e.path.split('/').includes('..'))return bad('unsafe snapshot path');
+ for(const e of s.files){if(!e||!safeRepoRelativePath(e.path))return bad('unsafe snapshot path');
  if(!/^[0-9a-f]{40}$/.test(e.sha||'')||!/^[0-9]{6}$/.test(e.mode||''))return bad('invalid Git object entry: '+e.path);
  if(seen.has(e.path))return bad('duplicate snapshot path: '+e.path);
  if(prev&&prev.localeCompare(e.path)>0)return bad('snapshot paths are not sorted');prev=e.path;seen.add(e.path);}
