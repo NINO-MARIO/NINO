@@ -90,14 +90,13 @@ function selectComments(comments, config) {
 
 function parseBusComment(comment, config) {
   const body = comment && typeof comment.body === 'string' ? comment.body : '';
-  const marker = /^<!-- NINO-HOUSE-BUS\/1 task_id=([a-z0-9][a-z0-9-]{7,99}) -->\s*```json\s*([\s\S]*?)\s*```\s*$/;
   if (!body.startsWith('<!-- NINO-HOUSE-BUS/1')) return null;
-  if (body.length > DEFAULTS.maxBusCommentChars) throw new Error('House bus comment exceeds the bounded transport size');
+  const marker = /^<!-- NINO-HOUSE-BUS\/1 task_id=([a-z0-9][a-z0-9-]{7,99}) -->\s*```json\s*([\s\S]*?)\s*```\s*$/;
   const match = marker.exec(body);
-  if (!match) return null;
-  if (match[1] !== config.taskId) return null;
+  if (!match || match[1] !== config.taskId) return null;
   const login = String(comment && comment.user && comment.user.login || '').toLowerCase();
   if (login !== config.producerLogin) return null;
+  if (body.length > DEFAULTS.maxBusCommentChars) throw new Error('House bus comment exceeds the bounded transport size');
   let envelope;
   try { envelope = JSON.parse(match[2]); }
   catch (_) { throw new Error('House bus comment contains invalid JSON'); }
@@ -125,13 +124,12 @@ function parseBusComment(comment, config) {
 function parseReceiptComment(comment, config) {
   const body = comment && typeof comment.body === 'string' ? comment.body : '';
   if (!body.startsWith('<!-- NINO-HOUSE-RECEIPT/1')) return null;
-  if (body.length > 4000) throw new Error('House delivery receipt comment exceeds the bounded size');
   const marker = /^<!-- NINO-HOUSE-RECEIPT\/1 task_id=([a-z0-9][a-z0-9-]{7,99}) -->\s*```json\s*([\s\S]*?)\s*```\s*$/;
   const match = marker.exec(body);
-  if (!match) return null;
-  if (match[1] !== config.taskId) return null;
+  if (!match || match[1] !== config.taskId) return null;
   const login = String(comment && comment.user && comment.user.login || '').toLowerCase();
   if (login !== config.producerLogin) return null;
+  if (body.length > 4000) throw new Error('House delivery receipt comment exceeds the bounded size');
   let receipt;
   try { receipt = JSON.parse(match[2]); }
   catch (_) { throw new Error('House receipt comment contains invalid JSON'); }
@@ -143,14 +141,14 @@ function parseReceiptComment(comment, config) {
   if (!validId(receipt.consumer_id) || !validId(receipt.message_id)) throw new Error('House receipt identity is invalid');
   if (!Number.isSafeInteger(receipt.sequence) || receipt.sequence < 1) throw new Error('House receipt sequence is invalid');
   if (!['injected', 'seen', 'acknowledged', 'completed'].includes(receipt.status)) throw new Error('House receipt status is invalid');
+  if (typeof receipt.evidence_ref !== 'string' || receipt.evidence_ref.trim().length < 1 || receipt.evidence_ref.length > 1800) {
+    throw new Error('House receipt evidence reference is invalid');
+  }
   if (receipt.status === 'injected' && !receipt.evidence_ref.startsWith('claude-debug-log:')) throw new Error('injected receipt must reference Claude Code debug/session evidence');
   if (receipt.status === 'seen' && !receipt.evidence_ref.startsWith('session-seen:')) throw new Error('seen receipt must reference explicit session-read evidence');
   if (receipt.status === 'acknowledged' && !receipt.evidence_ref.startsWith('session-ack:')) throw new Error('acknowledged receipt must reference an explicit session acknowledgement');
   if (receipt.status === 'completed' && !/^(result|commit|test):/.test(receipt.evidence_ref)) throw new Error('completed receipt must reference result, commit, or test evidence');
   if (!bus.isRfc3339Timestamp(receipt.observed_at) || !bus.isRfc3339Timestamp(comment.created_at) || Date.parse(receipt.observed_at) > Date.parse(comment.created_at)) throw new Error('House receipt timestamp is invalid or later than its GitHub comment');
-  if (typeof receipt.evidence_ref !== 'string' || receipt.evidence_ref.trim().length < 1 || receipt.evidence_ref.length > 1800) {
-    throw new Error('House receipt evidence reference is invalid');
-  }
   if (!Number.isSafeInteger(comment.id)) throw new Error('House receipt GitHub comment ID is invalid');
   return { task_id: config.taskId, comment_id: comment.id, receipt };
 }
