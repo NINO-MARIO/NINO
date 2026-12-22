@@ -112,6 +112,60 @@ console.log('== creator intent mutation policy');
   eq(foreignScope.target.type, 'UNRESOLVED', 'NINO target cannot bind to a different repository owner');
 }
 
+
+console.log('== orchestrator CIP mutation boundary');
+{
+  const calls = [];
+  const gh = {
+    authorizeMutation(name, intent) {
+      calls.push(['authorize', name, intent && intent.authorization]);
+      return intent && intent.allow === name
+        ? { allowed: true }
+        : { allowed: false, reason: 'CIP denied in regression fixture' };
+    },
+    stageText(path, content) {
+      calls.push(['stageText', path, content]);
+      return Promise.resolve('rev-test');
+    },
+    run(name, args) {
+      calls.push(['run', name, args]);
+      return Promise.resolve({ ok: true, result: name, error: null });
+    },
+    setHooks() {}
+  };
+  const ctx = {
+    console: { error() {}, warn() {}, log() {} },
+    window: { ninoGH: gh, ninoCreatorIntent: { authorization: 'explicit-current-turn', allow: null } },
+    session: { files: { 'src/example.js': 'test content' }, currentFile: 'src/example.js' },
+    pushUndoSnapshot() {}, updateBudgetUI() {}, persistSession() {}
+  };
+  ctx.window.window = ctx.window;
+  ctx.window.ninoGH = gh;
+  ctx.window.ninoCreatorIntent = { authorization: 'explicit-current-turn', allow: null };
+  ctx.session = ctx.session;
+  ctx.window.ninoGH.setHooks = () => {};
+  vm.createContext(ctx);
+  const source = fs.readFileSync(path.join(ROOT, 'js/orchestrator-core.js'), 'utf8');
+  vm.runInContext(source + '\nwindow.__dispatchGH = dispatchGH;', ctx, { filename: 'js/orchestrator-core.js' });
+  const dispatch = ctx.window.__dispatchGH;
+  (async () => {
+    let result = await dispatch({ name: 'gh_push', args: { path: 'src/example.js' } });
+    eq(result.ok, false, 'gh_push is denied when current-turn creator intent does not authorize it');
+    ok(!calls.some(x => x[0] === 'stageText'), 'denied gh_push never reaches stageText');
+    result = await dispatch({ name: 'gh_mkdir', args: { path: 'src/new-folder' } });
+    eq(result.ok, false, 'gh_mkdir is denied when current-turn creator intent does not authorize it');
+    ok(!calls.some(x => x[0] === 'run'), 'denied gh_mkdir never reaches GitHub Agent execution');
+    ctx.window.ninoCreatorIntent = { authorization: 'explicit-current-turn', allow: 'gh_push' };
+    result = await dispatch({ name: 'gh_push', args: { path: 'src/example.js' } });
+    eq(result.ok, true, 'authorized gh_push reaches stageText');
+    ok(calls.some(x => x[0] === 'stageText' && x[1] === 'src/example.js'), 'authorized gh_push stages only the selected file');
+    ctx.window.ninoCreatorIntent = { authorization: 'explicit-current-turn', allow: 'gh_mkdir' };
+    result = await dispatch({ name: 'gh_mkdir', args: { path: 'src/new-folder' } });
+    eq(result.ok, true, 'authorized gh_mkdir reaches the existing GitHub Agent tool');
+    ok(calls.some(x => x[0] === 'run' && x[1] === 'gh_mkdir'), 'authorized gh_mkdir invokes the guarded existing tool');
+  })().catch(e => { fail++; console.log('  FAIL: orchestrator CIP async regression: ' + e.message); });
+}
+
 console.log('== terminal helpers');
 const term = load('js/term.js').ninoTerm;
 console.log('== terminal: ตัวแยกแถบสถานะ (exit code + โฟลเดอร์) และเติมคำอัตโนมัติ');
