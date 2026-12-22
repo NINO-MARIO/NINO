@@ -10,6 +10,14 @@
 4. Select the task skill using [skills/_gates.md](skills/_gates.md).
 5. Read the selected Skill.md and relevant notebook.md before acting; record durable lessons in the notebook after the task.
 
+## Project intelligence routing
+
+- For creator-intent ambiguity, product/project entity confusion, or authorization scope: read [Creator Intent Protocol](docs/CREATOR_INTENT_PROTOCOL.md).
+- For parallel PRs, file ownership, dependencies and exact-head integration: read [PR Lane Governance](docs/PR_LANE_GOVERNANCE.md) and use github-commander.
+- Claude House work: [Claude House Lane](docs/CLAUDE_HOUSE_LANE.md).
+- ChatGPT GitHub/tool orchestration: [ChatGPT Tools Lane](docs/CHATGPT_TOOLS_LANE.md).
+- The lane registry is a routing contract, not proof that a provider or runtime is active.
+
 ## Main skill families
 
 | Family | Path | Use |

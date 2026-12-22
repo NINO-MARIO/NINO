@@ -57,6 +57,17 @@
 สิ่งเหล่านี้ช่วยเพิ่ม **ประสิทธิภาพการทำงานร่วมกับโปรเจกต์** แต่ไม่ได้เพิ่มขนาดโมเดลฟรีของ ChatGPT เพิ่มจำนวนพารามิเตอร์ หรือเปลี่ยนความสามารถในการคิดของโมเดลโดยตรง
 
 
+## NINO Project Intelligence
+
+**NINO Project Intelligence** คือชั้นประสานงานที่ช่วยให้ AI และเครื่องมือหลายส่วนทำงานร่วมกันโดยไม่หลงเจตนาของผู้สร้าง ไม่สลับบริบทของ ChatGPT, Claude, Gemini และ NINO และไม่ให้ Agent หนึ่งเขียนทับขอบเขตงานของอีก Agent
+
+- [Project Intelligence overview](docs/NINO_PROJECT_INTELLIGENCE.md)
+- [Creator Intent Protocol (CIP)](docs/CREATOR_INTENT_PROTOCOL.md) — แยกคำถาม ข้อเสนอ คำสั่ง และการอนุมัติ พร้อมด่านหยุดเมื่อเป้าหมายกำกวม
+- [PR Lane Governance](docs/PR_LANE_GOVERNANCE.md) — แบ่งงานเป็น Claude House, ChatGPT Tools, NINO Core, Android, Web/OTA และ Knowledge & Governance
+- [Claude House Lane](docs/CLAUDE_HOUSE_LANE.md) · [ChatGPT Tools Lane](docs/CHATGPT_TOOLS_LANE.md)
+
+หลักสำคัญ: **ความมั่นใจของ Agent ไม่มีสิทธิ์แทนที่ความหมายที่ผู้สร้างตั้งใจสื่อ** เอกสารเหล่านี้เป็นสัญญาการทำงานและแผนบังคับใช้ ไม่ใช่การอ้างว่าระบบอัตโนมัติทุกส่วนเชื่อมต่อใช้งานจริงแล้ว
+
 ## แผนที่สถาปัตยกรรมและการรวมระบบ
 
 อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ, [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง และ [GitHub Workflow Delivery Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md) สำหรับกติกาส่ง PR แบบไม่ Draft, ตรวจด้วย GitHub Actions ตาม Head SHA, ไม่รอ Independent Review ที่ไม่ได้บังคับ, Merge โดยไม่ Rewrite และปิดวงจรงานให้ครบ อ่าน [Git Commit and History Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md#12-git-commit-object-and-commit-discipline) สำหรับการสร้าง commit, parent/tree, การเลื่อน ref แบบ expected-SHA และการรักษาประวัติ; บันทึกผลตรวจสกิล/คู่มืออยู่ใน [PR #205 Permanent Identity](docs/PR205_PERMANENT_IDENTITY.md#12-repository-skill-and-documentation-audit--2026-12-21)
