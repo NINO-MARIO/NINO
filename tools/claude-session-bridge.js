@@ -277,10 +277,11 @@ function recordFetchedMessages(messages, consumerId, sessionId, ledgerPath) {
     }
     if (prior.sequence !== envelope.sequence) throw new Error('delivery sequence differs from the posted House bus envelope');
     if (prior.status === 'posted') {
+      const fetchedAt = new Date(Math.max(Date.now(), Date.parse(prior.updated_at))).toISOString();
       deliveryStore.appendTransition(ledgerPath, {
         schema_version: 1, message_id: envelope.message_id, consumer_id: consumerId,
         sequence: envelope.sequence, status: 'fetched',
-        updated_at: now, evidence: 'consumer-fetch:' + sessionId + ':' + item.comment_id,
+        updated_at: fetchedAt, evidence: 'consumer-fetch:' + sessionId + ':' + item.comment_id,
       });
       ledger = deliveryStore.readLedger(ledgerPath);
     }
@@ -413,7 +414,7 @@ async function runHook(rawInput, options) {
         deliveryStore.appendTransition(ledgerPath, {
           schema_version: 1, message_id: messageId, consumer_id: consumerId,
           sequence: item.envelope.sequence, status: 'hook_output_emitted',
-          updated_at: new Date().toISOString(),
+          updated_at: new Date(Math.max(Date.now(), Date.parse(prior.updated_at))).toISOString(),
           evidence: 'hook-output:' + input.session_id + ':' + item.comment_id,
         });
         ledger = deliveryStore.readLedger(ledgerPath);
