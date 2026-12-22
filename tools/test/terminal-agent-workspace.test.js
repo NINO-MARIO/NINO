@@ -48,6 +48,14 @@ assert(orchestrator.includes('const stepOffset = isResume ? Math.max(0, Number(o
 assert(orchestrator.includes('for (let step = stepOffset + 1;; step++)'));
 assert(orchestrator.includes('orchestratorRun(originalTask + \'\\n\\n[ANSWER]\\n\' + String(userReply || \'\'), { resume: true })'));
 assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
+const sessionSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
+assert(sessionSource.includes('function snapshotOrchestratorCheckpoint()'));
+assert(sessionSource.includes('orchestrator: snapshotOrchestratorCheckpoint()'));
+assert(sessionSource.includes('snap.orchestrator.schemaVersion === 1'));
+assert(sessionSource.includes('pendingUserText: typeof cp.pendingUserText'));
+assert(sessionSource.includes('function scrubSessionCheckpoint(value, depth = 0)'));
+assert(sessionSource.includes('[REDACTED TOKEN]'));
+
 
 const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
 const BASE = 'a'.repeat(40);
