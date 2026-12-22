@@ -29,4 +29,4 @@ assert.strictEqual(council.MASCOT.id, 'nino-synthesis');
 assert.strictEqual(council.isPurpleHouseType(null), false);
 assert.deepStrictEqual(council.MASCOT.capabilities, []);
 
-console.log('PASS Clone Thinking persona contract: 16 assertions');
+console.log('PASS Clone Thinking persona contract: 17 assertions');
