@@ -15,6 +15,11 @@ function fail(message) { throw new TypeError(message); }
 function requireSha(value, label) {
   if (typeof value !== 'string' || !SHA.test(value)) fail(label + ' must be a full 40-character SHA-1');
 }
+function requireDigest(value, label) {
+  if (typeof value !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(value)) {
+    fail(label + ' must be a full SHA-1 or SHA-256 digest');
+  }
+}
 function requireText(value, label, min = 1) {
   if (typeof value !== 'string' || value.trim().length < min) fail(label + ' is missing or too short');
 }
@@ -132,7 +137,7 @@ function transition(task, event, evidence = {}, options = {}) {
     case 'candidate_ready': {
       if (task.state !== 'implementing') fail('candidate_ready requires implementing');
       requireSha(evidence.headSha, 'headSha');
-      requireSha(evidence.diffDigest, 'diffDigest');
+      requireDigest(evidence.diffDigest, 'diffDigest');
       next.headSha = evidence.headSha;
       next.diffDigest = evidence.diffDigest;
       next.state = 'verifying';
