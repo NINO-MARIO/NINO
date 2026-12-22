@@ -38,7 +38,7 @@ The candidate loop is the worker; GitHub Actions is the reproducible conveyor; M
 ## Bounded repair policy
 
 1. A task starts with a stable `task_id`, objective, acceptance criteria, exact base SHA, target branch, allowed paths, risk tier, required gates, and rollback plan. The trusted-base admission policy must derive the risk tier and gate set from the exact candidate diff; never accept them from candidate payload, issue text, or model output.
-2. Each candidate commit gets a new full head SHA and diff digest. Evidence from another SHA is stale.
+2. Each candidate commit gets a new full head SHA and diff digest. The rollback-plan and diff-review digests are also captured at candidate admission and must match at promotion. Tier 2/3 additionally bind test-matrix and audit-record digests. Evidence from another SHA or digest is stale.
 3. On a failed gate, fetch the actual failing job/step evidence before proposing a repair. Do not retry the same unexamined operation.
 4. Permit at most three repair attempts for one candidate task. The third failed attempt moves the task to `blocked`; preserve the evidence and stop rather than looping forever.
 5. A repair changes the candidate head. All affected checks and trusted admission must run again. Never reuse a green result from the prior head.
