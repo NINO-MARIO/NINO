@@ -277,7 +277,7 @@
       "change": "M",
       "purpose": "Enforce trusted-base script admission while containing every candidate-worktree file read and preserving trusted historical admission records.",
       "rationale": "The filter runs in a privileged pull_request_target context; path traversal, symlink following, or admission-ledger deletion could cross trust boundaries or erase provenance.",
-      "reuse_check": "Hardens the existing Script Water Treatment checker and existing test harness; adds no new workflow, runner, admission service, or candidate-code execution.",
+      "reuse_check": "Hardens the existing Script Water Treatment checker by recognizing complete function IIFEs as private scope; adds one read-only pull_request regression workflow, no parser dependency, no privileged token, and no candidate-code execution in pull_request_target.",
       "tests": [
         "tools/script-filter.test.js"
       ]

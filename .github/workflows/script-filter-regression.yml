@@ -1,0 +1,36 @@
+name: Script Filter Regression
+
+on:
+  pull_request:
+    paths:
+      - 'tools/script-filter.js'
+      - 'tools/script-filter.test.js'
+      - 'tools/script-admission.json'
+      - '.github/workflows/script-filter-regression.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: script-filter-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  script-filter-regression:
+    name: Script Filter regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Check script syntax
+        run: |
+          set -euo pipefail
+          node --check tools/script-filter.js
+          node --check tools/script-filter.test.js
+      - name: Run script scope and admission regression tests
+        run: node tools/script-filter.test.js
