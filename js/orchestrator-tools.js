@@ -256,12 +256,12 @@ function buildCreatorIntentEnvelope(userText, preFlight, ghTurn, toolName, gh) {
     const intentClass = proposal ? 'PROPOSAL' : question ? 'QUESTION' : explore ? 'EXPLORE' : ghTurn && taskVerb ? 'TASK' : 'EXPLORE';
     const scope = gh && typeof gh.scope === 'function' ? gh.scope() : null;
     const explicitNinoTarget = /\bNINO\b|NINO(?:'s)?\s+(?:project|repo|repository|code|app|tools|lane)|(?:ใน|ของ|สำหรับ)\s*NINO/i.test(raw);
-    const targetReady = !!(ghTurn && explicitNinoTarget && scope && scope.owner && scope.repo && scope.branch);
+    const targetReady = !!(ghTurn && explicitNinoTarget && scope && String(scope.owner).toLowerCase() === 'nino-mario' && String(scope.repo).toLowerCase() === 'nino' && scope.branch);
     const repository = targetReady ? String(scope.owner + '/' + scope.repo).toLowerCase() : '';
     const taskAuthorized = targetReady && intentClass === 'TASK' && taskVerb;
     const allowedActions = [];
     const denied = function (verbs) {
-        return new RegExp('(?:do not|don\\\\x27t|never|avoid|not to|no need to|ห้าม|อย่า|ไม่ต้อง|ไม่ให้|ไม่ควร)\\\\s+(?:to\\\\s+)?(?:' + verbs + ')', 'i').test(raw);
+        return new RegExp('(?:do not|don.t|never|avoid|not to|no need to|ห้าม|อย่า|ไม่ต้อง|ไม่ให้|ไม่ควร)\\s+(?:to\\s+)?(?:' + verbs + ')', 'i').test(raw);
     };
     if (taskAuthorized) {
         if (!denied('edit|modify|write|แก้|ปรับ|เขียน')) allowedActions.push('gh_edit');
