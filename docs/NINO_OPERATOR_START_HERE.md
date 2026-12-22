@@ -4,7 +4,7 @@
 
 ## First actions in every session
 
-1. **Reconcile live GitHub state first.** Read the current `main` SHA, open PRs, each PR's base/head SHA, check-runs, workflow runs, and merge state. A previous chat summary, handoff note, or old green check is not current remote evidence.
+1. **Activate the repository work signal, then reconcile live GitHub state.** Read `REPO_WORK_SIGNAL.md` and the latest `repo-work-signal.json` artifact when available; then fetch the current `main` SHA, open PRs, relevant Issues, each PR's base/head SHA, check-runs, workflow runs, and merge state. The artifact is a near-real-time snapshot, not authority; a previous chat summary, handoff note, or old green check is not current remote evidence.
 2. **Read the project operating snapshot.** Read `PROJECT_MAP.md`, `TASK_STATE.md`, `BUILD_STATE.md`, and `SKILLS.md` for navigation, current work/PR/build state, and skill routing. Then use `NOW.md` and `house/CODEMAP.md` as generated navigation aids; do not hand-edit them, and revalidate important claims against their source files.
 3. **Read the collaboration and operator contracts.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles and NINO-first direction. `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` defines the required structural investigation, root-cause repair, evidence discipline, visual reporting, and handoff behavior. `docs/NINO_COGNITIVE_OPERATING_LAYER.md` maps existing context, memory, knowledge, retrieval, orchestration, tools, and evaluation boundaries before runtime integration.
 4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
@@ -21,6 +21,10 @@ Before routing any non-trivial request, read [NINO Project Intelligence](NINO_PR
 
 For Terminal Agent self-repair and promotion work, read `docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md` together with `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`. The loop is bounded to three evidence-based repair attempts, uses exact-SHA candidate/PR gates, and cannot promote to `main` while main branch protection is absent. The policy module is not proof of a connected always-on runtime.
 
+
+## Repository Work Signal — persistent startup trigger
+
+`REPO_WORK_SIGNAL.md` is the persistent activation marker for the repository-level operating mode. `.github/workflows/repo-work-signal.yml` creates a read-only `repo-work-signal.json` artifact on PR/Issue events, selected workflow completions, main pushes, and a 15-minute fallback schedule. It does not execute candidate code or write repository state. The artifact is near-real-time visibility, not a hard real-time guarantee; GitHub refs and exact-head checks must be fetched live before every mutation or promotion. It is a status monitor, not an always-on AI worker.
 
 ## Five-character repository work checkpoint — required at every pause point
 
