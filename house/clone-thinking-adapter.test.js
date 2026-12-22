@@ -58,13 +58,8 @@ check('maps Kiro only to the participant role allowed cross-review and revision'
   assert.deepStrictEqual(result.assignment.allowed_phases, ['cross_review']);
 });
 
-check('keeps the fifth NINO synthesis chair local and rejects it as a provider-backed participant', () => {
+check('keeps the fifth NINO synthesis chair local and rejects unknown or unverified provider participants', () => {
   assert.strictEqual(adapter.createAssignment('nino-synthesis', card('agent-nino-001', 'synthesis_chair', 'other')).ok, false);
-  assert.strictEqual(adapter.createAssignment('unknown-persona', card('agent-unknown-002', 'researcher', 'claude')).ok, false);
-  assert.strictEqual(adapter.createAssignment('intp-lumen', card('agent-unverified-002', 'researcher', 'claude', { identity_state: 'declared', adapter_evidence_ref: undefined })).ok, false);
-});
-
-check('rejects unknown persona and unverified participant identities', () => {
   assert.strictEqual(adapter.createAssignment('unknown-persona', card('agent-unknown-001', 'researcher', 'claude')).ok, false);
   assert.strictEqual(adapter.createAssignment('intp-lumen', card('agent-unverified-001', 'researcher', 'claude', { identity_state: 'declared', adapter_evidence_ref: undefined })).ok, false);
 });
