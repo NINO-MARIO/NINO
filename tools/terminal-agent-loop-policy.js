@@ -9,6 +9,11 @@ const STATES = Object.freeze([
   'merge_ready', 'merged', 'blocked', 'cancelled',
 ]);
 const RISK_TIERS = new Set(['tier0', 'tier1', 'tier2', 'tier3']);
+const DEEP_REQUIRED_GATES = Object.freeze([
+  'provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
+  'evidence-integrity', 'architecture', 'capability', 'targeted-tests',
+  'security-scope', 'security-deep', 'runtime-compatibility',
+]);
 const SHA = /^[a-f0-9]{40}$/i;
 
 function fail(message) { throw new TypeError(message); }
@@ -56,6 +61,10 @@ function createTask(input) {
   requireSha(input.baseSha, 'baseSha');
   if (input.targetBranch !== 'main') fail('targetBranch must be main');
   if (!RISK_TIERS.has(input.riskTier)) fail('riskTier must be tier0, tier1, tier2, or tier3');
+  if ((input.riskTier === 'tier2' || input.riskTier === 'tier3') &&
+      DEEP_REQUIRED_GATES.some(name => !input.requiredGates.includes(name))) {
+    fail('Tier 2/3 requires the complete deep admission gate set');
+  }
   if (!input.allowedPaths.every(safePath)) fail('allowedPaths contains an unsafe repository path');
   const maxRepairAttempts = input.maxRepairAttempts === undefined ? MAX_REPAIR_ATTEMPTS : input.maxRepairAttempts;
   if (!Number.isInteger(maxRepairAttempts) || maxRepairAttempts < 1 || maxRepairAttempts > MAX_REPAIR_ATTEMPTS) {
@@ -88,6 +97,7 @@ function evaluatePromotion(task, evidence, now = Date.now()) {
   try { requireSha(evidence.baseSha, 'baseSha'); } catch (e) { problems.push(e.message); }
   try { requireSha(evidence.mainSha, 'mainSha'); } catch (e) { problems.push(e.message); }
   try { requireSha(evidence.rollbackPlanSha, 'rollbackPlanSha'); } catch (e) { problems.push(e.message); }
+  if (task.riskTier === 'tier0') problems.push('Tier 0 is read-only and cannot be promoted as a code change');
   if (evidence.headSha !== task.headSha) problems.push('PR checks do not match the current candidate head');
   if (evidence.diffDigest !== task.diffDigest) problems.push('PR evidence diff digest does not match the admitted candidate');
   if (evidence.baseSha !== task.baseSha || evidence.mainSha !== task.baseSha) problems.push('main/base moved; rebuild or rebase and rerun evidence');
@@ -102,8 +112,11 @@ function evaluatePromotion(task, evidence, now = Date.now()) {
   if (protection.bypassActorCount !== 0) problems.push('main ruleset must not contain bypass actors');
 
   if (task.riskTier === 'tier1' && evidence.diffReviewed !== true) problems.push('Tier 1 requires a reviewed diff');
-  if (task.riskTier === 'tier2' && evidence.independentReviewApproved !== true) {
-    problems.push('Tier 2 requires recorded independent review');
+  if (task.riskTier === 'tier2' || task.riskTier === 'tier3') {
+    try { requireDigest(evidence.testMatrixDigest, 'testMatrixDigest'); } catch (e) { problems.push(e.message); }
+    try { requireDigest(evidence.auditRecordDigest, 'auditRecordDigest'); } catch (e) { problems.push(e.message); }
+    if (evidence.testMatrixDigest !== task.testMatrixDigest) problems.push('test matrix evidence does not match the admitted candidate');
+    if (evidence.auditRecordDigest !== task.auditRecordDigest) problems.push('audit evidence does not match the admitted candidate');
   }
   if (task.riskTier === 'tier3') {
     const auth = evidence.ownerAuthorization || {};
@@ -162,6 +175,12 @@ function transition(task, event, evidence = {}, options = {}) {
       if (evidence.diffDigest !== task.diffDigest) fail('candidate evidence diff digest is stale');
       if (evidence.baseSha !== task.baseSha || evidence.currentMainSha !== task.baseSha) fail('candidate evidence base is stale');
       if (!allGatesPass(evidence.gates, task.requiredGates)) fail('every required candidate gate must be success; skipped is not pass');
+      if (task.riskTier === 'tier2' || task.riskTier === 'tier3') {
+        requireDigest(evidence.testMatrixDigest, 'testMatrixDigest');
+        requireDigest(evidence.auditRecordDigest, 'auditRecordDigest');
+        next.testMatrixDigest = evidence.testMatrixDigest;
+        next.auditRecordDigest = evidence.auditRecordDigest;
+      }
       next.state = 'candidate_admitted';
       next.candidateEvidence = { ...evidence };
       break;
