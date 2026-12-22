@@ -91,7 +91,7 @@ Keep these states separate:
 
 - `posted`: a matching producer comment exists on Issue #204.
 - `fetched`: this bridge parsed the matching, schema-valid House Bus comment from the bounded issue history.
-- `hook_output_emitted`: the script returned the pending envelope in `additionalContext`; this is recorded locally and is not proof of injection.
+- `hook_output_emitted`: after the script writes the JSON hook result containing `additionalContext` to stdout, the local ledger records that write; it is not proof that Claude Code accepted or injected the context.
 - `injected`: only claim after Claude Code debug/session evidence confirms delivery, then record an explicit `injected` receipt comment.
 - `seen`: only claim after the session explicitly confirms it read the message, using a separate `session-seen:` receipt.
 - `acknowledged`: only claim after an explicit matching task acknowledgement receipt; it is distinct from merely seeing the message.
