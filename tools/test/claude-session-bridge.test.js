@@ -193,6 +193,19 @@ async function run() {
       body: busComment.body.replace(taskId, 'nino-other-task-2026'),
     }), bridge.configFromEnv(env)), null);
     assert.strictEqual(bus.validateEnvelope(envelope).ok, true);
+    const cursor = {
+      schema_version: 1, consumer_id: 'claude-session-a', last_sequence: 0,
+      updated_at: '2026-12-22T03:00:00Z',
+    };
+    const gap = bus.readAfterCursor([
+      Object.assign({}, envelope, { message_id: 'msg-gap-0001', sequence: 1 }),
+      Object.assign({}, envelope, { message_id: 'msg-gap-0003', sequence: 3 }),
+    ], cursor);
+    assert.strictEqual(gap.ok, false);
+    const replay = Object.assign({}, envelope, { message_id: 'msg-replay-0001', sequence: 1 });
+    const reordered = {};
+    Object.keys(replay).reverse().forEach(key => { reordered[key] = replay[key]; });
+    assert.strictEqual(bus.readAfterCursor([replay, reordered], cursor).ok, true);
 
     const busFetch = async () => ({ ok: true, status: 200, json: async () => [busComment] });
     const sessionInput = JSON.stringify({
@@ -206,6 +219,11 @@ async function run() {
     let ledger = deliveryStore.readLedger(ledgerPath);
     assert.strictEqual(ledger.latest[key].status, 'hook_output_emitted');
     assert.strictEqual(ledger.latest[key].sequence, 1);
+    assert.throws(() => deliveryStore.appendTransition(ledgerPath, {
+      schema_version: 1, message_id: envelope.message_id, consumer_id: consumerId,
+      sequence: 2, status: 'fetched', updated_at: new Date(Date.now() + 2000).toISOString(),
+      evidence: 'wrong-sequence-replay',
+    }), /sequence changed/);
 
     await assert.rejects(
       bridge.runHook(sessionInput, {
