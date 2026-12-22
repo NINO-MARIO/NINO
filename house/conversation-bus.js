@@ -134,7 +134,9 @@ function readAfterCursor(envelopes, cursor) {
     if (!validateEnvelope(item).ok) continue;
     const priorId = byId.get(item.message_id);
     if (priorId) {
-      if (JSON.stringify(priorId) !== JSON.stringify(item)) {
+      const priorFingerprint = JSON.stringify(Object.keys(priorId).sort().map(key => [key, priorId[key]]));
+      const itemFingerprint = JSON.stringify(Object.keys(item).sort().map(key => [key, item[key]]));
+      if (priorFingerprint !== itemFingerprint) {
         return { ok: false, errors: ['message_id is reused with different envelope content'], events: [] };
       }
       continue;
