@@ -2,9 +2,9 @@
 
 **Status (2026-12-23):** architecture proposal with contract-level implementations merged in PRs #309, #310, and #313. No autonomous provider fan-out, persistent Council runtime, live bus delivery, or new execution authority is enabled by this document.
 
-## Current implementation boundary — 2026-12-22
+## Current implementation boundary — 2026-12-23
 
-- **PR #309 — persona contract:** four provider-backed Purple House personas are on main; the fifth NINO character is now defined as the local synthesis/continuity chair for repository work.
+- **PR #309 — persona contract:** four provider-backed Purple House personas are on main. **PR #351** proposes NINO as the local synthesis/continuity chair for repository work; it is not yet merged.
 - **PR #310 — Mini-Agent session adapter:** approved persona assignments can compose into a validated 2–4 participant Mini-Agent session contract. Identity markers remain upstream assertions, not cryptographic provider authentication.
 - **PR #313 — House bus envelope adapter:** a proposed session can be represented as a validated House task envelope using the existing bus schema and a caller-approved summary. It does not publish or persist the envelope.
 
