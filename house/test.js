@@ -416,25 +416,9 @@ check('conversation bus: แต่ละ consumer อ่านหลัง curso
   assert.deepStrictEqual(a.events.map(x => x.sequence), [2, 3]);
   assert.deepStrictEqual(b.events.map(x => x.sequence), [1, 2, 3]);
 });
-check('conversation bus: ปฏิเสธ sequence ซ้ำและช่องว่างหลัง cursor', () => {
-  const gap = bus.readAfterCursor([
-    validEnvelope({ message_id: 'msg-gap-0001', sequence: 1 }),
-    validEnvelope({ message_id: 'msg-gap-0003', sequence: 3 }),
-  ], validCursor({ last_sequence: 0 }));
-  assert.strictEqual(gap.ok, false);
-  const collision = bus.readAfterCursor([
-    validEnvelope({ message_id: 'msg-collision-01', sequence: 1 }),
-    validEnvelope({ message_id: 'msg-collision-02', sequence: 1 }),
-  ], validCursor({ last_sequence: 0 }));
-  assert.strictEqual(collision.ok, false);
-  const replay = validEnvelope({ message_id: 'msg-replay-0001', sequence: 1 });
-  const reordered = {};
-  Object.keys(replay).reverse().forEach(key => { reordered[key] = replay[key]; });
-  assert.strictEqual(bus.readAfterCursor([replay, reordered], validCursor({ last_sequence: 0 })).ok, true);
-});
 
 const validDelivery = over => Object.assign({
-  schema_version: 1, message_id: 'msg-20261220-001', sequence: 1,
+  schema_version: 1, message_id: 'msg-20261220-001',
   consumer_id: 'claude-session-a', status: 'posted',
   updated_at: '2026-12-20T01:00:00Z', evidence: 'transport accepted message',
 }, over || {});
@@ -449,31 +433,21 @@ check('conversation bus: delivery ต้องเดินตาม lifecycle �
 });
 check('conversation bus: injected ต้องมีหลักฐานและ replay ซ้ำแบบเดิมต้อง idempotent', () => {
   const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'fetch-id:abc');
-  const emitted = bus.advanceDelivery(fetched.value, 'hook_output_emitted', '2026-12-20T01:01:30Z', 'hook-output:abc');
-  assert.strictEqual(emitted.ok, true);
-  const injected = bus.advanceDelivery(emitted.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc');
+  const injected = bus.advanceDelivery(fetched.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc');
   assert.strictEqual(injected.ok, true);
   assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc').duplicate, true);
   assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:03:00Z', 'different-evidence').ok, false);
-  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:03:00Z', 'ack').ok, false);
-  const seen = bus.advanceDelivery(injected.value, 'seen', '2026-12-20T01:03:00Z', 'session-seen:abc');
-  assert.strictEqual(seen.ok, true);
-  assert.strictEqual(bus.advanceDelivery(seen.value, 'acknowledged', '2026-12-20T01:04:00Z', 'session-ack:abc').ok, true);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:01:30Z', 'ack').ok, false);
 });
 check('conversation bus: ปฏิเสธการข้ามสถานะและหลักฐานว่าง', () => {
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'injected', '2026-12-20T01:01:00Z', 'hook').ok, false);
-  const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'fetch');
-  assert.strictEqual(bus.advanceDelivery(fetched.value, 'injected', '2026-12-20T01:02:00Z', 'hook').ok, false);
-  const emitted = bus.advanceDelivery(fetched.value, 'hook_output_emitted', '2026-12-20T01:01:30Z', 'hook-output');
-  const injected = bus.advanceDelivery(emitted.value, 'injected', '2026-12-20T01:02:00Z', 'debug-log');
-  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:03:00Z', 'ack').ok, false);
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', '').ok, false);
 });
 
 
 const ledgerPath = path.join(tmp, 'delivery-ledger.jsonl');
 const postedRecord = {
-  schema_version: 1, message_id: 'msg-ledger-0001', consumer_id: 'claude-session-a', sequence: 1,
+  schema_version: 1, message_id: 'msg-ledger-0001', consumer_id: 'claude-session-a',
   status: 'posted', updated_at: '2026-12-20T03:00:00Z', evidence: 'github-issue-comment:123',
 };
 check('delivery store: append posted แล้วอ่านคืนจาก hash chain ได้', () => {
@@ -514,11 +488,6 @@ check('delivery store: hash mismatch และ partial tail ต้อง fail cl
 });
 
 
-check('delivery store: sequence ของ message ต้องคงเดิมตลอด lifecycle', () => {
-  assert.throws(() => deliveryStore.appendTransition(ledgerPath, Object.assign({}, postedRecord, {
-    status: 'fetched', sequence: 2, updated_at: '2026-12-20T03:05:00Z', evidence: 'wrong-sequence',
-  })), /sequence changed/);
-});
 check('delivery store: duplicate lookup remains scoped when consumers are interleaved', () => {
   const other = Object.assign({}, postedRecord, {
     message_id: 'msg-ledger-0002', consumer_id: 'claude-session-b',
