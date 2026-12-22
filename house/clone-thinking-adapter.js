@@ -2,6 +2,7 @@
 
 // Compose Purple House presentation personas with the existing Mini-Agent protocol.
 // This adapter is pure: it creates no provider sessions, grants no tools, and dispatches no work.
+// identity_state/adapter_evidence_ref are upstream assertions; this module does not cryptographically authenticate a provider.
 const personas = require('./clone-thinking-personas.js');
 const protocol = require('./mini-agent-protocol.js');
 
@@ -50,7 +51,7 @@ function createAssignment(personaId, participantCard) {
       role: participantCard.role,
       allowed_phases: Object.freeze(allowedPhases),
       context_allowlist: Object.freeze(participantCard.context_allowlist.slice()),
-      authority_boundary: 'No authority is added; the Mini-Agent participant card and host enforcement remain authoritative.',
+      authority_boundary: 'No authority is added. identity_state is an upstream adapter assertion, not cryptographic provider attestation; the Mini-Agent participant card and host enforcement remain authoritative.',
       tools_granted: Object.freeze([]),
     }),
   };
