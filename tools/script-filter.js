@@ -47,7 +47,7 @@ function resolveRepoDir(root,repoPath,rootReal) {
 }
 function normalizeLocalScriptSrc(raw) {
  const value=String(raw||'').trim();
- if(/^https?:\\/\\//i.test(value)||value.startsWith('//'))return {external:true};
+ if(/^https?:\/\//i.test(value)||value.startsWith('//'))return {external:true};
  if(/^[a-z][a-z0-9+.-]*:/i.test(value))return {error:'unsupported script src scheme'};
  let source=value.split(/[?#]/)[0];
  try{source=decodeURIComponent(source);}catch(_){return {error:'invalid percent-encoding in script src'};}
