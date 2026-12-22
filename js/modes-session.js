@@ -562,7 +562,6 @@ async function restoreSession() {
                     orchestratorState.paused = true;
                     orchestratorState.resumeOnBoot = false;
                     orchestratorState.recoveryRequired = true;
-                    session.messages.push({ sender: 'nino', phase: session.phase, action: 'ask', reply: recoveryQuestion, reasoning: 'tool execution recovery required' });
                     orchestratorState.inFlightTool = null;
                 }
             }
@@ -601,6 +600,14 @@ async function restoreSession() {
             });
         }
         session.messages = messages;
+        if (orchestratorState.recoveryRequired && orchestratorState.pendingQuestion &&
+            !session.messages.some(m => m.reasoning === 'tool execution recovery required')) {
+            session.messages.push({
+                sender: 'nino', phase: session.phase, action: 'ask',
+                reply: orchestratorState.pendingQuestion,
+                reasoning: 'tool execution recovery required'
+            });
+        }
         session.phase = Math.max(1, messages.filter(m => m.sender === 'user').length + 1);
         // Startup is the explicit continuation entry point for interrupted, non-interactive work.
         // A checkpoint waiting for an answer remains paused and is never auto-advanced.
