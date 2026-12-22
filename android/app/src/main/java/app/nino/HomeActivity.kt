@@ -557,9 +557,6 @@ class HomeActivity : Activity() {
                 "window.dispatchEvent(new CustomEvent('nino:memory-pressure',{detail:{level:$level}}))",
                 null
             )
-            Thread {
-                try { NinoApp.instance.unloadLlmIfInitialized() } catch (_: Throwable) { }
-            }.apply { isDaemon = true; name = "nino-home-memory-pressure-release"; start() }
         }
     }
 
