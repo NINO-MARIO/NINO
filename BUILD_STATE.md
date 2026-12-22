@@ -5,20 +5,20 @@
 ## Latest verified main workflow
 
 - Repository: NINO-MARIO/NINO
-- Source SHA: bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116 (PR #336 merge commit).
-- Workflow: [NINO Android APK · run #946](https://github.com/NINO-MARIO/NINO/actions/runs/51069093764)
+- Source SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28 (PR #338 merge commit).
+- Workflow: [NINO Android APK · run #952](https://github.com/NINO-MARIO/NINO/actions/runs/51074097860)
 - Workflow conclusion: success.
 - Static checks and tests: success.
 - NDS core WASM build and engine probe: success.
-- OTA web bundle: success, signed, verified and published as [web-bcc7fa2](https://github.com/NINO-MARIO/NINO/releases/tag/web-bcc7fa2).
+- OTA web bundle: success, signed, verified and published as [web-38b97d6](https://github.com/NINO-MARIO/NINO/releases/tag/web-38b97d6).
 - Android APK: SKIPPED by the build planner (the merge changed web JavaScript/tests and metadata, not Android packaging inputs).
 - Android local unit tests (PR only): SKIPPED on this push event.
 - Interpretation: latest main workflow passed and a new OTA web bundle was published; no new APK was built from this SHA.
 
 ## Browser integration for the same merge
 
-- Workflow: [บ้านของ Claude: แจ้งเตือนสถานะรีโป · run #1727](https://github.com/NINO-MARIO/NINO/actions/runs/51069093741)
-- Source SHA: bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116.
+- Workflow: [บ้านของ Claude: แจ้งเตือนสถานะรีโป · run #1733](https://github.com/NINO-MARIO/NINO/actions/runs/51074097948)
+- Source SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28.
 - House job: success.
 - Terminal Agent browser integration: success.
 
@@ -29,24 +29,26 @@
 | [#332 Claude House](https://github.com/NINO-MARIO/NINO/pull/332) | 9937cf59875f1867a67a1160754f1e26c107e272 | [#936](https://github.com/NINO-MARIO/NINO/actions/runs/51063136033) | [#1717](https://github.com/NINO-MARIO/NINO/actions/runs/51063135904) | All required jobs success; OTA published; APK skipped |
 | [#334 ChatGPT Tools](https://github.com/NINO-MARIO/NINO/pull/334) | 1f60968e245a42340aeae0fde2e3d0409fa8434c | [#938](https://github.com/NINO-MARIO/NINO/actions/runs/51064091908) | [#1719](https://github.com/NINO-MARIO/NINO/actions/runs/51064091698) | All required jobs success; OTA published; APK skipped |
 | [#335 Project Intelligence/CIP](https://github.com/NINO-MARIO/NINO/pull/335) | 102668114c3fe614b7fbe68cfb3566e0f6d244ea | [#942](https://github.com/NINO-MARIO/NINO/actions/runs/51066187130) | [#1723](https://github.com/NINO-MARIO/NINO/actions/runs/51066187405) | All required jobs success; OTA published; APK skipped |
-| [#336 Creator Intent Route Guard](https://github.com/NINO-MARIO/NINO/pull/336) | bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116 | [#946](https://github.com/NINO-MARIO/NINO/actions/runs/51069093764) | [#1727](https://github.com/NINO-MARIO/NINO/actions/runs/51069093741) | All required main/browser jobs success; OTA published; APK skipped |
+| [#336 Auto-route guard](https://github.com/NINO-MARIO/NINO/pull/336) | bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116 | [#946](https://github.com/NINO-MARIO/NINO/actions/runs/51069093764) | [#1727](https://github.com/NINO-MARIO/NINO/actions/runs/51069093741) | All required main/browser jobs success; OTA published; APK skipped |
+| [#337 State refresh](https://github.com/NINO-MARIO/NINO/pull/337) | 773b5a4df7bc7ff4bf4d78977dec01293426c120 | [#949](https://github.com/NINO-MARIO/NINO/actions/runs/51071097089) | [#1730](https://github.com/NINO-MARIO/NINO/actions/runs/51071096981) | Main success; House rerun success after initial MiM E2E timeout |
+| [#338 Orchestrator ingress guard](https://github.com/NINO-MARIO/NINO/pull/338) | 38b97d659c695eb2542a71b0b06a9e747c896d28 | [#952](https://github.com/NINO-MARIO/NINO/actions/runs/51074097860) | [#1733](https://github.com/NINO-MARIO/NINO/actions/runs/51074097948) | Main and browser success; OTA published; APK skipped |
 
 ## Flux-Sim post-merge status
 
-- Workflow: [Flux-Sim · run #704](https://github.com/NINO-MARIO/NINO/actions/runs/51069093752).
-- Source SHA: bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116.
-- Status: **success**; the emulator job completed successfully on the merge commit.
-- PR #336's exact-head Flux-Sim run #703 passed before merge.
+- Workflow: [Flux-Sim · run #707](https://github.com/NINO-MARIO/NINO/actions/runs/51074097976).
+- Source SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28.
+- Status at this checkpoint: **in progress**; do not treat the emulator result as passed until the workflow completes.
+- PR #338's exact-head Flux-Sim run #706 passed before merge.
 
 ## Published OTA web bundle
 
-- Release: [NINO web v1.0.1 · run 946](https://github.com/NINO-MARIO/NINO/releases/tag/web-bcc7fa2).
-- Tag: `web-bcc7fa2`.
-- Source SHA: `bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116`.
+- Release: [NINO web v1.0.1 · run 952](https://github.com/NINO-MARIO/NINO/releases/tag/web-38b97d6).
+- Tag: `web-38b97d6`.
+- Source SHA: `38b97d659c695eb2542a71b0b06a9e747c896d28`.
 - Assets:
-  - [bundle.json](https://github.com/NINO-MARIO/NINO/releases/download/web-bcc7fa2/bundle.json) — 389 bytes; SHA-256 `e5663b100b16efb56ccd04691a5e747e4796b3ecc86487017fc13ab449296238`.
-  - [bundle.json.sig](https://github.com/NINO-MARIO/NINO/releases/download/web-bcc7fa2/bundle.json.sig) — 512 bytes; SHA-256 `e4eb2a24057b6e7c0821530e8321212934e36b40fe00e5d3c509475df7f19b2b`.
-  - [web-bundle.zip](https://github.com/NINO-MARIO/NINO/releases/download/web-bcc7fa2/web-bundle.zip) — 36,165,239 bytes; SHA-256 `f9b2b48b46e238d2856be3978de83eabbe0d2a4fb5adc557aa2026f0d29e8e3d`.
+  - [bundle.json](https://github.com/NINO-MARIO/NINO/releases/download/web-38b97d6/bundle.json) — 397 bytes; SHA-256 `da56450e6901fc94bb182c09b4f9c327be7e8900d081d1e34e5269d5743f1a4e`.
+  - [bundle.json.sig](https://github.com/NINO-MARIO/NINO/releases/download/web-38b97d6/bundle.json.sig) — 512 bytes; SHA-256 `62a2122d0b2839b4e5530435df7d6d1acf5e23d61078c7a2a14c84f6584ac99a`.
+  - [web-bundle.zip](https://github.com/NINO-MARIO/NINO/releases/download/web-38b97d6/web-bundle.zip) — 36,166,475 bytes; SHA-256 `f910d689f10a0d7c94643d2f229322c5248f1f3c41f3afe429239caf255b8a07`.
 
 ## Latest verified APK release
 
