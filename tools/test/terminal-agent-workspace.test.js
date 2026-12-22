@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert');
+const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 
@@ -69,6 +70,17 @@ assert(sessionSource.includes('inFlightTool: orchestratorState.inFlightTool || n
 assert(sessionSource.includes('recoveryRequired: cp.recoveryRequired === true'));
 assert(sessionSource.includes('execution outcome unknown; reconcile external state before retrying'));
 assert(sessionSource.includes('Never replay it automatically') || sessionSource.includes('Never replay'));
+const recoveryStart = sessionSource.indexOf('function buildInterruptedToolRecovery(');
+const recoveryEnd = sessionSource.indexOf('\n}\n', recoveryStart) + 2;
+assert(recoveryStart >= 0 && recoveryEnd > recoveryStart, 'recovery helper must be extractable');
+const buildRecovery = vm.runInNewContext('(' + sessionSource.slice(recoveryStart, recoveryEnd) + ')');
+assert.strictEqual(buildRecovery(null), null);
+const recoveredTool = buildRecovery({ step: 7, name: 'gh_commit', args: { message: 'commit safely' } });
+assert.strictEqual(recoveredTool.historyEntry.call.name, 'gh_commit');
+assert.strictEqual(recoveredTool.historyEntry.call.args.message, 'commit safely');
+assert.strictEqual(recoveredTool.historyEntry.toolResult.ok, false);
+assert(recoveredTool.question.includes('gh_commit'));
+assert(recoveredTool.question.includes('ไม่รันคำสั่งซ้ำเอง'));
 assert(sessionSource.includes('return true;') && sessionSource.includes('return false;'));
 assert(sessionSource.includes('function scrubSessionCheckpoint(value, depth = 0)'));
 assert(sessionSource.includes('[REDACTED TOKEN]'));
