@@ -61,7 +61,7 @@ function validList(value, maxItems, maxLength, allowEmpty) {
 
 function validPath(value) {
   return typeof value === 'string' && value.length > 0 && value.length <= 240 &&
-    !value.startsWith('/') && !/[\\u0000-\\u001f]/.test(value) &&
+    !value.startsWith('/') && !/[\u0000-\u001f]/.test(value) &&
     !value.split('/').some(part => part === '..' || part === '.');
 }
 
@@ -127,7 +127,7 @@ function validateSynthesis(synthesis, riskTier, paths, preauthorizationRef) {
     errors.push('Tier 2 continuation requires a preauthorization reference');
   }
   if (synthesis.decision === 'continue' && synthesis.next_action === 'stop') errors.push('continue decision requires a next action');
-  if (synthesis.decision === 'blocked' && (synthesis.next_action !== 'stop' || synthesis.unresolved.length === 0)) {
+  if (synthesis.decision === 'blocked' && (synthesis.next_action !== 'stop' || !Array.isArray(synthesis.unresolved) || synthesis.unresolved.length === 0)) {
     errors.push('blocked decision requires unresolved items and stop action');
   }
   if (synthesis.decision === 'needs_owner' &&
@@ -135,7 +135,7 @@ function validateSynthesis(synthesis, riskTier, paths, preauthorizationRef) {
     errors.push('needs_owner requires stop action and an approval reason');
   }
   if (synthesis.decision === 'complete' &&
-      (synthesis.next_action !== 'stop' || synthesis.evidence_refs.length === 0)) {
+      (synthesis.next_action !== 'stop' || !Array.isArray(synthesis.evidence_refs) || synthesis.evidence_refs.length === 0)) {
     errors.push('complete decision requires evidence and stop action');
   }
   return { ok: errors.length === 0, errors };
