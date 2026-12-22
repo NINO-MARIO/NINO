@@ -112,6 +112,8 @@ const tier2 = loopPr('tier2');
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, true);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { testMatrixDigest: null })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { auditRecordDigest: null })).accepted, false);
+assert.throws(() => createTask({ ...loopTask('tier1'), requiredGates: ['static'] }), /standard admission gate set/);
+assert.throws(() => createTask({ ...loopTask('tier1'), riskTier: 'tier2' }), /deep admission gate set/);
 const tier0 = loopPr('tier0');
 assert.strictEqual(evaluatePromotion(tier0, promotion(tier0)).accepted, false);
 const tier3 = loopPr('tier3');
