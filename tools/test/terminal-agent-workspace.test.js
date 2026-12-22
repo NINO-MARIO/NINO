@@ -42,7 +42,7 @@ function loopTask(riskTier = 'tier1') {
 function candidateReady(t) {
   t = transition(t, 'workspace_created', { candidateBranch: 'candidate/terminal-agent/loop-001', baseSha: BASE });
   t = transition(t, 'implementation_started');
-  return transition(t, 'candidate_ready', { headSha: HEAD, diffDigest: DIFF });
+  return transition(t, 'candidate_ready', { headSha: HEAD, diffDigest: DIFF, changedPaths: ['tools/terminal-agent-loop-policy.js'] });
 }
 function candidatePassed(t) {
   t = candidateReady(t);
@@ -75,7 +75,7 @@ assert.throws(() => transition(scoped, 'candidate_ready', {
 }), /outside the task allowedPaths/);
 const candidate = candidateReady(loopTask());
 assert.throws(() => transition(candidate, 'candidate_checks_passed', {
-  headSha: '9'.repeat(40), baseSha: BASE, currentMainSha: BASE,
+  headSha: '9'.repeat(40), baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
   gates: { static: 'success', unit: 'success', security: 'success' },
 }), /different head/);
 assert.throws(() => transition(candidate, 'candidate_checks_passed', {
