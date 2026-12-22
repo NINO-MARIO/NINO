@@ -630,6 +630,13 @@ var e0=S.tree&&S.tree.map[p];
 put(p,t,ex,e0?e0.sha:null,false);
 return good('OK '+(ex===null?'สร้าง ':'เขียนทับ ')+p+' '+t.split('\n').length+' บรรทัด '+t.length+' chars rev='+rev(p)+' (stage แล้ว)');
 };
+T.gh_mkdir=async function(a){
+var dir=norm(a.path).replace(/\\/+$/,'');
+if(!dir)return fail('path required');
+var marker=dir+'/.gitkeep',r=await T.gh_create({path:marker,content:'\\n'});
+if(!r.ok)return r;
+return good('OK สร้างโฟลเดอร์ '+dir+' (stage '+marker+')');
+};
 T.gh_delete=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),startRev=rev(p),ex=await getText(p);
  await guardStagePath(p,'stage delete');
