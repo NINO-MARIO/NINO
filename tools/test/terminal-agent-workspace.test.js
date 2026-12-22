@@ -82,6 +82,8 @@ assert.throws(() => transition(loopTask(), 'workspace_created',
   { candidateBranch: 'candidate/x', baseSha: '9'.repeat(40) }), /base/);
 assert.throws(() => transition(loopTask(), 'workspace_created',
   { candidateBranch: 'main', baseSha: BASE }), /candidate/);
+assert.throws(() => transition(loopTask(), 'workspace_created',
+  { candidateBranch: 'candidate/../main', baseSha: BASE }), /safe candidate/);
 let scoped = transition(loopTask(), 'workspace_created', { candidateBranch: 'candidate/x', baseSha: BASE });
 scoped = transition(scoped, 'implementation_started');
 assert.throws(() => transition(scoped, 'candidate_ready', {
