@@ -58,8 +58,8 @@ check('maps Kiro only to the participant role allowed cross-review and revision'
   assert.deepStrictEqual(result.assignment.allowed_phases, ['cross_review']);
 });
 
-check('rejects mascot, unknown persona and unverified participant identities', () => {
-  assert.strictEqual(adapter.createAssignment('nino-mascot', card('agent-mascot-001', 'researcher', 'claude')).ok, false);
+check('keeps the fifth NINO synthesis chair local and rejects unknown or unverified provider participants', () => {
+  assert.strictEqual(adapter.createAssignment('nino-synthesis', card('agent-nino-001', 'synthesis_chair', 'other')).ok, false);
   assert.strictEqual(adapter.createAssignment('unknown-persona', card('agent-unknown-001', 'researcher', 'claude')).ok, false);
   assert.strictEqual(adapter.createAssignment('intp-lumen', card('agent-unverified-001', 'researcher', 'claude', { identity_state: 'declared', adapter_evidence_ref: undefined })).ok, false);
 });
@@ -81,6 +81,14 @@ check('creates a bounded, unique roster without assigning tools or widening cont
   assert.strictEqual(result.assignments.length, 4);
   assert.ok(result.assignments.every(item => item.tools_granted.length === 0));
   assert.ok(result.assignments.every(item => item.context_allowlist.length === 2));
+  const fiveExternal = adapter.createRoster([
+    { persona_id: 'intj-raven', participant_card: card('agent-raven-005', 'reviewer', 'claude') },
+    { persona_id: 'intp-lumen', participant_card: card('agent-lumen-005', 'researcher', 'openai') },
+    { persona_id: 'entj-vesper', participant_card: card('agent-vesper-005', 'synthesis_chair', 'other') },
+    { persona_id: 'entp-kiro', participant_card: card('agent-kiro-005', 'reviewer', 'claude') },
+    { persona_id: 'nino-synthesis', participant_card: card('agent-nino-005', 'synthesis_chair', 'other') },
+  ]);
+  assert.strictEqual(fiveExternal.ok, false, 'NINO is local synthesis, not a fifth provider delegate');
 });
 
 check('rejects duplicate personas, duplicate participants and partial rosters', () => {

@@ -14,22 +14,22 @@
     },
     {
       "path": "house/clone-thinking-adapter.js",
-      "change": "A",
-      "purpose": "Compose the four approved Purple House presentation personas with existing verified Mini-Agent participant cards and protocol phases.",
-      "rationale": "The visual persona layer must connect to the existing council contract without granting tools, creating provider sessions, or widening participant authority.",
+      "change": "M",
+      "purpose": "Compose the approved Purple House presentation personas with existing verified Mini-Agent participant cards and protocol phases.",
+      "rationale": "The adapter must preserve participant identity, phase compatibility and authority boundaries while the repository Council adds a separate local synthesis chair.",
       "reuse_check": "Reuses clone-thinking-personas.js and mini-agent-protocol.js; adds no provider adapter, scheduler, tool registry, or execution path.",
       "tests": [
-        "house/guest-admission-model.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
       "path": "house/clone-thinking-adapter.test.js",
-      "change": "A",
-      "purpose": "Verify persona assignment compatibility, verified identity requirements, roster uniqueness, and unchanged tool/context authority.",
-      "rationale": "A persona adapter must not permit unverified participants, incompatible protocol phases, duplicate identities, or implicit capability grants.",
-      "reuse_check": "Uses the existing Node assert style and the House guest-admission regression entrypoint.",
+      "change": "M",
+      "purpose": "Verify persona assignment compatibility, verified identity requirements, roster uniqueness and unchanged tool/context authority.",
+      "rationale": "The adapter regression suite prevents unverified participants, incompatible protocol phases, duplicate identities and implicit capability grants.",
+      "reuse_check": "Uses the existing Node assert style and the existing web test workflow entrypoint; no new test framework is introduced.",
       "tests": [
-        "house/guest-admission-model.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -54,22 +54,22 @@
     },
     {
       "path": "house/clone-thinking-personas.js",
-      "change": "A",
-      "purpose": "Define the four Purple House presentation personas and fail-closed roster validation without creating provider or tool authority.",
-      "rationale": "The council must reject non-approved MBTI personas and keep the NINO mascot outside the participant roster.",
-      "reuse_check": "Uses the existing House module and test conventions; does not add a scheduler, provider adapter, tool registry, or execution authority.",
+      "change": "M",
+      "purpose": "Define four provider-eligible Purple House personas plus the local NINO synthesis and continuity chair.",
+      "rationale": "The five-role repository Council must not misrepresent NINO as an external provider or grant it tools, permissions or execution authority.",
+      "reuse_check": "Uses the existing House persona module and Mini-Agent adapter; adds no provider session or independent runtime.",
       "tests": [
-        "house/guest-admission-model.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
       "path": "house/clone-thinking-personas.test.js",
-      "change": "A",
-      "purpose": "Deterministic regression coverage for the approved Purple House persona roster and NINO mascot separation.",
-      "rationale": "The persona contract must reject unapproved MBTI identities, duplicate participants, and attempts to treat the NINO mascot as a council participant.",
-      "reuse_check": "Uses Node assert and the existing House test runner; the test is required by house/test.js and does not add a new test framework.",
+      "change": "M",
+      "purpose": "Deterministically verify the four provider personas and fifth local NINO synthesis chair.",
+      "rationale": "The roster tests ensure ordered role identity, provider separation and the absence of implicit tools or privileges.",
+      "reuse_check": "Uses the existing Node assert conventions and the existing web test workflow entrypoint.",
       "tests": [
-        "house/guest-admission-model.test.js"
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -361,7 +361,8 @@
       "tests": [
         "tools/test/web.test.js"
       ],
-      "preserves": [
+      "preserves": [],
+      "current_capabilities": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
       ]
     },
@@ -417,6 +418,26 @@
       ],
       "tests": [
         "house/test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council.js",
+      "change": "A",
+      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
+      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
+      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council.test.js",
+      "change": "A",
+      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
+      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
+      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
+      "tests": [
         "tools/test/web.test.js"
       ]
     }

@@ -646,6 +646,12 @@ c2.ninoSys._hook();
 
   await require('./claude-session-bridge.test.js').run();
 
+  // Repository-work Council contracts run in the existing trusted browser test lane.
+  require('../../house/clone-thinking-personas.test.js');
+  require('../../house/clone-thinking-adapter.test.js');
+  require('../../house/clone-thinking-bus-adapter.test.js');
+  require('../../house/repo-work-council.test.js');
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();

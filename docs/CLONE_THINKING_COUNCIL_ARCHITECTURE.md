@@ -1,14 +1,14 @@
 # Clone Thinking Council — Architecture and Delivery Plan
 
-**Status (2026-12-22):** architecture proposal with contract-level implementations merged in PRs #309, #310, and #313. No autonomous provider fan-out, persistent Council runtime, live bus delivery, or new execution authority is enabled by this document.
+**Status (2026-12-23):** architecture proposal with contract-level implementations merged in PRs #309, #310, and #313. No autonomous provider fan-out, persistent Council runtime, live bus delivery, or new execution authority is enabled by this document.
 
-## Current implementation boundary — 2026-12-22
+## Current implementation boundary — 2026-12-23
 
-- **PR #309 — persona contract:** the four Purple House persona definitions and the separation of the NINO mascot from Council participants are on main.
+- **PR #309 — persona contract:** four provider-backed Purple House personas are on main. **PR #351** proposes NINO as the local synthesis/continuity chair for repository work; it is not yet merged.
 - **PR #310 — Mini-Agent session adapter:** approved persona assignments can compose into a validated 2–4 participant Mini-Agent session contract. Identity markers remain upstream assertions, not cryptographic provider authentication.
 - **PR #313 — House bus envelope adapter:** a proposed session can be represented as a validated House task envelope using the existing bus schema and a caller-approved summary. It does not publish or persist the envelope.
 
-Still not implemented as a live end-to-end Council runtime: provider fan-out, provider-session lifecycle, durable Council session storage, bus publishing/consumer polling, cursor advancement, live Claude injection, acknowledgements, automatic retries, or execution/promotion. Existing House, Mini-Agent, MiM, Terminal Agent, and host authorization boundaries remain authoritative. Do not describe contract-level composition as live model collaboration.
+Still not implemented as a live end-to-end external Council runtime: provider fan-out, provider-session lifecycle, durable external Council session storage, bus publishing/consumer polling, cursor advancement, live Claude injection, acknowledgements, automatic retries, or execution/promotion. The repository operator's five-perspective checkpoint is a separate same-session operating protocol; it does not imply five independent model instances. Existing House, Mini-Agent, MiM, Terminal Agent, and host authorization boundaries remain authoritative. Do not describe contract-level composition as live model collaboration.
 
 
 ## 1. Purpose
@@ -121,6 +121,29 @@ CI, Merge Guard, exact-head verification, and protected-main policy remain the p
 ## 8. ChatGPT participation
 
 The protocol can represent a ChatGPT delegate, but a participant card alone does not create a live ChatGPT adapter or spawn another independent ChatGPT instance. Until a supported provider adapter is connected and its identity/permissions are verified, ChatGPT may contribute through the current session as one participant or provide clearly labelled internal perspectives. Do not describe those perspectives as independent parallel model executions.
+
+
+## 8.1 Five-character repository work checkpoint
+
+The repository operator uses the five canonical characters at every meaningful pause point. This is a task-control protocol for work on the GitHub repository, not an NINO app feature or an Android UI workflow.
+
+| Order | Character | Repository-work responsibility |
+|---|---|---|
+| 1 | Raven | Trace architecture, invariants, dependencies, ownership, and the earliest contract break. |
+| 2 | Lumen | Verify source, tests, CI, exact SHAs, evidence gaps, and unknowns. |
+| 3 | Vesper | Convert the verified findings into the smallest ordered implementation and test plan. |
+| 4 | Kiro | Challenge the plan with counterexamples, regression risks, stale-state cases, and permission-boundary checks. |
+| 5 | NINO | Reconcile all four prior turns, preserve dissent, record the decision, and choose the next safe action. |
+
+Each later turn must explicitly respond to the preceding perspectives. NINO's synthesis must cite all four earlier turns. A majority vote is not evidence and cannot grant permissions.
+
+The current ChatGPT operator can perform these five perspectives sequentially within its active session. This is one model using five structured perspectives, not five independent provider sessions. The four Purple House personas remain eligible for separately verified provider adapters; NINO is the local synthesis chair and is not represented as an external provider.
+
+At a checkpoint, the operator pins repository, branch, base SHA, head SHA, risk tier, allowed paths, evidence references, all five turns, the final synthesis, and the next action. The durable project record is kept in the existing task/PR/Issue handoff surfaces; do not create a second event bus or private-memory store. The pure contract in `house/repo-work-council.js` validates the five-turn record and refuses to resume against a changed base/head.
+
+A `continue` decision starts the next bounded action without routing routine engineering choices back through the owner when they are already covered by the approved task scope: Tier 0/1 work, and Tier 2 work with an explicit preauthorization reference. It does not authorize merge, release, deployment, secrets, permission changes, destructive operations, protected workflow edits, or any Tier 3 action. Those require their existing scoped owner authorization and trusted GitHub gates. If evidence is missing, the Council records `blocked`; if authorization is required, it records `needs_owner`; neither state may auto-continue.
+
+The checkpoint is a durable handoff, not an always-on worker. A future session must re-fetch live GitHub state and compare exact SHAs before resuming. The current ChatGPT session cannot continue executing after its active turn ends.
 
 ## 9. Delivery phases
 

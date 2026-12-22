@@ -21,6 +21,10 @@ function createAssignment(personaId, participantCard) {
   const persona = personas.getPersona(personaId);
   if (!persona) return failure(['persona_id is not in the approved Purple House roster']);
 
+  if (!PERSONA_PHASES[personaId]) {
+    return failure(['NINO is the local repository synthesis chair, not a provider-backed Mini-Agent participant']);
+  }
+
   const checked = protocol.validateParticipantCard(participantCard);
   if (!checked.ok) return failure(checked.errors.map(error => 'participant: ' + error));
   if (participantCard.state !== 'available') return failure(['participant must be available']);
@@ -58,8 +62,8 @@ function createAssignment(personaId, participantCard) {
 }
 
 function createRoster(entries) {
-  if (!Array.isArray(entries) || entries.length < 1 || entries.length > personas.PERSONAS.length) {
-    return { ok: false, errors: ['roster must contain 1 to 4 persona assignments'], assignments: [] };
+  if (!Array.isArray(entries) || entries.length < 1 || entries.length > 4) {
+    return { ok: false, errors: ['roster must contain 1 to 4 provider-backed persona assignments'], assignments: [] };
   }
 
   const seenPersonas = new Set();

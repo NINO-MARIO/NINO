@@ -21,6 +21,25 @@ Before routing any non-trivial request, read [NINO Project Intelligence](NINO_PR
 
 For Terminal Agent self-repair and promotion work, read `docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md` together with `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`. The loop is bounded to three evidence-based repair attempts, uses exact-SHA candidate/PR gates, and cannot promote to `main` while main branch protection is absent. The policy module is not proof of a connected always-on runtime.
 
+
+## Five-character repository work checkpoint — required at every pause point
+
+This is the repository operator's working method, not a feature inside the NINO Android/WebView app.
+
+At each meaningful checkpoint, run the same task and exact repository evidence through all five perspectives in this order:
+
+1. **Raven — architecture:** map the affected components, state, invariants, lifecycle, dependencies, ownership, and first proven contract break.
+2. **Lumen — evidence:** inspect source/tests/logs and exact base/head SHAs; distinguish verified facts, inference, and unknowns.
+3. **Vesper — execution plan:** choose the smallest ordered code change, path scope, acceptance criteria, and focused tests.
+4. **Kiro — adversarial review:** try to falsify the plan with edge cases, regressions, stale checkpoints, replay/duplication risks, and permission-boundary attacks.
+5. **NINO — synthesis/continuity:** answer the other four perspectives, preserve meaningful dissent, decide `continue`, `blocked`, `needs_owner`, or `complete`, and write the next concrete action.
+
+The later characters must refer to earlier turns; NINO must reconcile all four. Use `house/repo-work-council.js` and its tests as the deterministic record contract. The current ChatGPT session performs these as five structured perspectives of one model; do not claim five independent provider sessions.
+
+When the synthesis is `continue`, immediately perform the next bounded action in the same active work session. Do not stop to ask the owner about ordinary implementation choices already covered by the approved task scope: Tier 0/1 work, and pre-authorized Tier 2 work. Re-run the five-perspective checkpoint after meaningful code/test/CI transitions, then continue again.
+
+Stop only for a real boundary: missing or contradictory evidence, stale base/head, exhausted repair budget, unavailable required runtime, or Tier 3 / protected-path action needing scoped owner authorization. Council discussion never grants permissions, bypasses Merge Guard, authorizes merge/release/deploy, or overrides CI. A saved checkpoint is a handoff; the next session must fetch live GitHub state and verify the exact SHAs before resuming.
+
 ## Structural-first operating default
 
 For non-trivial analysis or implementation, apply `skills/code/analysis/structural-understanding/Skill.md` before selecting a code change. Map the relevant entities, state, invariants, ownership, lifecycle, dependencies, consumers, and evidence; locate the first proven contract break; then repair the smallest responsible boundary. For technical communication to the project creator, apply `skills/work/comms/visual-technical-report/Skill.md` and include a source-grounded visual companion or an explicitly stated text-diagram fallback. These are operating contracts, not claims that GPT-6 model weights or hidden internals have been modified.
