@@ -19,7 +19,7 @@ Every comment containing the exact task ID is included regardless of GitHub logi
 - On `SessionStart`, fetches up to three bounded pages (300 comments maximum) from public Issue #204.
 - On `UserPromptSubmit`, refreshes only when the submitted prompt contains `NINO sync`, `NINO inbox`, `NINO status`, or the configured task ID. Ordinary prompts do not cause network requests.
 - Filters discussion, House Bus, and receipt comments to the exact task ID; caps pagination, body, pending-message, and context sizes; and redacts common credential patterns.
-- Parses only the explicit `NINO-HOUSE-BUS/1` marker plus a schema-valid envelope. Sequence collisions, gaps, malformed protocol comments, and missing pending messages fail closed for bus delivery.
+- Parses only the explicit `NINO-HOUSE-BUS/1` marker plus a schema-valid `assistant` / `house` / `task` envelope with `requires_ack: true`. These labels are routing constraints, not authentication. Sequence collisions, gaps, malformed protocol comments, and missing pending messages fail closed for bus delivery.
 - Uses `claude-code:<session_id>:<task_id_sha256_prefix>` as a per-session consumer ID and a local append-only ledger at `~/.nino/house-delivery-ledger.jsonl` (or the explicitly configured `NINO_DELIVERY_LEDGER`) to record delivery metadata. The ledger contains IDs, timestamps, states, and evidence references only.
 - Returns `hookSpecificOutput.additionalContext` for the matching Claude Code event.
 - Transport/ledger failures do not block the Claude prompt itself, but they emit no House Bus context and report delivery as unknown (fail closed for delivery).
