@@ -45,6 +45,7 @@ const validIntent = {
 ok(t.authorizeMutation('gh_tree', null).allowed === true, 'read-only GitHub tools do not require mutation authorization');
 ok(t.authorizeMutation('gh_edit', null).allowed === false, 'write tool fails closed without creator intent');
 ok(t.authorizeMutation('gh_edit', validIntent).allowed === true, 'current-turn NINO task permits explicitly listed action');
+ok(t.authorizeMutation('gh_edit', { ...validIntent, approvalBinding: { ...validIntent.approvalBinding, allowedActions: ['gh_edit'] } }).allowed === false, 'mismatched intent and approval allowlists are denied');
 ok(t.authorizeMutation('gh_delete', validIntent).allowed === false, 'tool not listed in creator scope is denied');
 ok(t.authorizeMutation('gh_edit', { ...validIntent, target: { type: 'NINO_PROJECT', repository: 'other/repo', branch: 'main' } }).allowed === false, 'different repository target is denied');
 ok(t.authorizeMutation('gh_edit', { ...validIntent, target: { type: 'NINO_PROJECT', repository: 'nino-mario/nino', branch: 'feature' } }).allowed === false, 'different base branch target is denied');
