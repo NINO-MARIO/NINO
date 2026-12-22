@@ -235,6 +235,18 @@
       "limits": "The ancestor tests directly exercise the local graph-to-chat path, answer/fallback behavior, evidence references, step ordering, and live cancellation. They do not prove provider integration, browser scheduling under every lifecycle, or all production/device paths."
     },
     {
+      "id": "NINO-REPO-STATUS-MAP",
+      "name": "Deterministic generated NOW repository status map and file/skill inventory",
+      "evidence_level": "ancestor-map-direct",
+      "source_paths": [
+        "tools/make-now.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "limits": "Trusted-base tests directly exercise deterministic generation, role coverage, skill inventory, and exact NOW.md synchronization; they do not enforce runtime permissions or prove live CI freshness."
+    },
+    {
       "id": "MIM-BRAIN-ROUTER",
       "name": "Bounded deterministic fan-out over the existing Brain Registry",
       "source_paths": [
