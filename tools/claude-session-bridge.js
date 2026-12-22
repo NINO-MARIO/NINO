@@ -98,6 +98,10 @@ function parseBusComment(comment, config) {
   const checked = bus.validateEnvelope(envelope);
   if (!checked.ok) throw new Error('House bus envelope rejected: ' + checked.errors.join('; '));
   if (envelope.content.length > DEFAULTS.maxBusContentChars) throw new Error('House bus content exceeds the consumer context bound');
+  if (envelope.evidence.some(value => value.length > 256) ||
+      envelope.evidence.reduce((total, value) => total + value.length, 0) > 1024) {
+    throw new Error('House bus evidence exceeds the consumer context bound');
+  }
   if (!bus.isRfc3339Timestamp(comment.created_at)) throw new Error('House bus GitHub comment timestamp is invalid');
   if (!Number.isSafeInteger(comment.id)) throw new Error('House bus GitHub comment ID is invalid');
   return {
@@ -127,6 +131,9 @@ function parseReceiptComment(comment, config) {
   if (!validId(receipt.consumer_id) || !validId(receipt.message_id)) throw new Error('House receipt identity is invalid');
   if (!Number.isSafeInteger(receipt.sequence) || receipt.sequence < 1) throw new Error('House receipt sequence is invalid');
   if (!['injected', 'acknowledged', 'completed'].includes(receipt.status)) throw new Error('House receipt status is invalid');
+  if (receipt.status === 'injected' && !receipt.evidence_ref.startsWith('claude-debug-log:')) throw new Error('injected receipt must reference Claude Code debug/session evidence');
+  if (receipt.status === 'acknowledged' && !receipt.evidence_ref.startsWith('session-ack:')) throw new Error('acknowledged receipt must reference an explicit session acknowledgement');
+  if (receipt.status === 'completed' && !/^(result|commit|test):/.test(receipt.evidence_ref)) throw new Error('completed receipt must reference result, commit, or test evidence');
   if (!bus.isRfc3339Timestamp(receipt.observed_at)) throw new Error('House receipt timestamp is invalid');
   if (typeof receipt.evidence_ref !== 'string' || receipt.evidence_ref.trim().length < 1 || receipt.evidence_ref.length > 1800) {
     throw new Error('House receipt evidence reference is invalid');
@@ -160,7 +167,10 @@ function resolveLedgerPath(env, options) {
   const homeStat = fs.lstatSync(home);
   if (!homeStat.isDirectory() || homeStat.isSymbolicLink()) throw new Error('home directory must be a real directory for the delivery ledger');
   const dir = path.join(home, '.nino');
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { mode: 0o700 });
+  if (!fs.existsSync(dir)) {
+    try { fs.mkdirSync(dir, { mode: 0o700 }); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+  }
   const dirStat = fs.lstatSync(dir);
   if (!dirStat.isDirectory() || dirStat.isSymbolicLink()) throw new Error('~/.nino must be a real directory, not a symlink');
   return path.join(dir, 'house-delivery-ledger.jsonl');
@@ -230,7 +240,7 @@ function appendReceiptTransitions(comments, config, consumerId, messages, ledger
     const key = receipt.message_id + '\n' + consumerId;
     const prior = ledger.latest[key];
     if (!prior || prior.sequence !== receipt.sequence) continue;
-    const evidence = 'github-receipt:' + item.comment_id + ':' + receipt.evidence_ref;
+    const evidence = 'github-receipt:' + item.comment_id + ':' + redactSecrets(receipt.evidence_ref);
     const advanced = bus.advanceDelivery(prior, receipt.status, receipt.observed_at, evidence);
     if (!advanced.ok || advanced.duplicate) continue;
     deliveryStore.appendTransition(ledgerPath, {
@@ -288,8 +298,8 @@ function renderBusMessage(item) {
     lane: e.lane,
     kind: e.kind,
     correlation_id: e.correlation_id || null,
-    content: e.content,
-    evidence: e.evidence,
+    content: redactSecrets(e.content).slice(0, DEFAULTS.maxBusContentChars),
+    evidence: e.evidence.map(value => redactSecrets(value).slice(0, 256)),
     requires_ack: e.requires_ack,
   };
 }
