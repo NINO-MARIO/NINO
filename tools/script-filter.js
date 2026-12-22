@@ -129,8 +129,12 @@ function findGlobalCollisions(root,changed){
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
 function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  const evidenceRoot=trustedRoot||root;
+ let evidenceReal;
+ try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('trusted evidence root cannot be resolved: '+e.message);}
+ const mapFile=resolveRepoFile(evidenceRoot,CAPABILITY_MAP,evidenceReal);
+ if(!mapFile.ok)return bad('cannot read trusted PR #205 capability map: '+mapFile.reason);
  let matrix;
- try{matrix=JSON.parse(fs.readFileSync(path.join(evidenceRoot,CAPABILITY_MAP),'utf8'));}catch(e){return bad('cannot read PR #205 capability map: '+e.message);}
+ try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse PR #205 capability map: '+e.message);}
  if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('PR #205 capability map schema/ancestor invalid');
  const expected=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
  if(!expected.length)return bad('no mapped PR #205 capability for changed ancestor script: '+changed.path);
@@ -144,11 +148,11 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  for(const cap of expected){
   if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped capability has no regression test evidence: '+cap.id);
   for(const test of cap.tests){
-   if(!test||typeof test.path!=='string'||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
+   if(!test||typeof test.path!=='string'||!safeRepoRelativePath(test.path)||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
    requiredTests.add(test.path);
-   const file=path.join(evidenceRoot,test.path);
-   if(!fs.existsSync(file))return bad('trusted mapped capability regression test is missing: '+test.path);
-   const source=fs.readFileSync(file,'utf8');
+   const file=resolveRepoFile(evidenceRoot,test.path,evidenceReal);
+   if(!file.ok)return bad('trusted mapped capability regression test is missing or unsafe: '+test.path+' ('+file.reason+')');
+   const source=fs.readFileSync(file.path,'utf8');
    for(const anchor of test.anchors)if(typeof anchor!=='string'||!anchor||!source.includes(anchor))return bad('mapped capability test anchor missing: '+cap.id+' -> '+test.path+' -> '+anchor);
   }
  }
