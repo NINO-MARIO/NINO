@@ -289,6 +289,25 @@
         }
       ],
       "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
+    },
+    {
+      "id": "NINO-REPO-STATUS-MAP",
+      "name": "Deterministic generated NOW repository status map and file/skill inventory",
+      "source_paths": [
+        "tools/make-now.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "const nowTxt = mn.build(ROOT);",
+            "ok(nowTxt === mn.build(ROOT), 'สร้างซ้ำได้ผลเดิมทุกไบต์');",
+            "ok(fs.readFileSync(path.join(ROOT, 'NOW.md'), 'utf8') === nowTxt, 'NOW.md ในรีโปตรงกับโค้ด (ถ้าไม่ตรงรัน node tools/make-now.js)');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Trusted-base tests directly exercise deterministic generation, role coverage, skill inventory, and exact NOW.md synchronization; they do not enforce runtime permissions or prove live CI freshness."
     }
   ],
   "coverage_gaps": [
