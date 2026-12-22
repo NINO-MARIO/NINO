@@ -294,6 +294,16 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "house/clone-thinking-personas.test.js",
+      "change": "A",
+      "purpose": "Deterministic regression coverage for the approved Purple House persona roster and NINO mascot separation.",
+      "rationale": "The persona contract must reject unapproved MBTI identities, duplicate participants, and attempts to treat the NINO mascot as a council participant.",
+      "reuse_check": "Uses Node assert and the existing House test runner; the test is required by house/test.js and does not add a new test framework.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
