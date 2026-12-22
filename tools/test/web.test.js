@@ -74,6 +74,12 @@ console.log('== creator intent mutation policy');
   const proposal = policy.buildForTool('Can we split Claude House and ChatGPT Tools into separate PRs?', { intent: 'BUILD' }, true, 'gh_pr', gh);
   eq(proposal.intentClass, 'PROPOSAL', 'design proposal is not treated as an implementation task');
   ok(!proposal.mutationAllowed, 'proposal cannot create a pull request');
+  const inspection = policy.buildForTool('Inspect NINO repository', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  eq(inspection.intentClass, 'EXPLORE', 'repository inspection remains read-only');
+  ok(!inspection.mutationAllowed, 'inspection cannot authorize a code edit');
+  const explanation = policy.buildForTool('Please explain how to commit to NINO', { intent: 'BUILD' }, true, 'gh_commit', gh);
+  eq(explanation.intentClass, 'QUESTION', 'explanation request remains read-only');
+  ok(!explanation.mutationAllowed, 'explanation cannot authorize a commit');
   const ambiguous = policy.buildForTool('Create a GitHub automation PR', { intent: 'BUILD' }, true, 'gh_pr', gh);
   eq(ambiguous.target.type, 'UNRESOLVED', 'GitHub mention without explicit NINO target cannot authorize NINO writes');
   ok(!ambiguous.mutationAllowed, 'ambiguous repository target fails closed');
@@ -81,6 +87,8 @@ console.log('== creator intent mutation policy');
   ok(deleteTask.allowedActions.includes('gh_delete'), 'destructive action is allowed only when the creator explicitly requested deletion');
   const editTask = policy.buildForTool('Implement CIP guard in NINO', { intent: 'BUILD' }, true, 'gh_delete', gh);
   ok(!editTask.allowedActions.includes('gh_delete'), 'ordinary implementation task does not silently authorize deletion');
+  const negativeDelete = policy.buildForTool('Implement CIP guard in NINO; do not delete files', { intent: 'BUILD' }, true, 'gh_delete', gh);
+  ok(!negativeDelete.allowedActions.includes('gh_delete'), 'negative wording does not grant destructive permission');
 }
 
 console.log('== terminal helpers');
