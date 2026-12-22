@@ -53,7 +53,7 @@ function normalizeLocalScriptSrc(raw) {
  try{source=decodeURIComponent(source);}catch(_){return {error:'invalid percent-encoding in script src'};}
  if(source.startsWith('/'))source=source.slice(1);
  if(source.startsWith('./'))source=source.slice(2);
- if(!source||source.includes('\\\\')||source.split('/').some(part=>part===''||part==='.'||part==='..'))return {error:'unsafe local script src path'};
+ if(!source||source.includes('\\')||source.split('/').some(part=>part===''||part==='.'||part==='..'))return {error:'unsafe local script src path'};
  return {path:source};
 }
 function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});if(r.error)throw r.error;if(r.status!==0)throw new Error((r.stderr||r.stdout||'git failed').trim());return r.stdout;}
@@ -174,7 +174,7 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!snapshotFile.ok)return bad('candidate PR #205 snapshot is missing or unsafe: '+snapshotFile.reason);
  let snapshot;
  try{snapshot=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return bad('candidate PR #205 snapshot cannot be parsed: '+e.message);}
- if(!snapshot||!Array.isArray(snapshot.files))return bad('candidate PR #205 snapshot schema invalid');
+ if(!snapshot||!Array.isArray(snapshot.files)||snapshot.files.some(x=>!x||!safeRepoRelativePath(x.path)))return bad('candidate PR #205 snapshot schema/path invalid');
  const ancestorPaths=new Set(snapshot.files.map(x=>x.path));
  const scripts=changed.filter(x=>SCRIPT.test(x.path));
  let evidenceRoot=workflowRoot||root,evidenceReal;
