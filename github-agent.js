@@ -956,7 +956,7 @@ else o.push('REPO: ยังไม่โหลด — เรียก gh_tree');
 o.push('STAGED: '+(ps.length?ps.map(function(p){return p+'#'+S.staged[p].rev;}).join(', '):'(none)'));
 return o.join('\n');
 }
-function wantsGH(text){return configured()&&/github|repo\b|รีโป|commit|คอมมิท|gh_|\bpr\b|pull request|แก้แอป|ตัวแอป|nino.*(แก้|อัป|พัฒนา|project|repo|code)|(?:พัฒนา|แก้|อัป).*nino|อัป(เกรด|เดต)ตัวเอง|อัพ(เกรด|เดต)ตัวเอง|แก้(โค้ด)?ตัวเอง|โค้ดตัวเอง/i.test(String(text||''));}
+function wantsGH(text){return configured()&&/github|repo\b|รีโป|commit|คอมมิท|gh_|\bpr\b|pull request|แก้แอป|ตัวแอป|nino.*(แก้|อัป|พัฒนา|project|repo|code)|(?:พัฒนา|แก้|อัป|implement|develop|build|fix|edit|update|add).*nino|nino.*(?:project|repo|code)|อัป(เกรด|เดต)ตัวเอง|อัพ(เกรด|เดต)ตัวเอง|แก้(โค้ด)?ตัวเอง|โค้ดตัวเอง/i.test(String(text||''));}
 function setHooks(h){Object.keys(h||{}).forEach(function(k){H[k]=h[k];});}
 function ensureTree(){return configured()?loadTree(false).catch(function(){return null;}):Promise.resolve(null);}
 function stageText(p,text){var gate=authorizeMutation('gh_push',window.ninoCreatorIntent);if(!gate.allowed)throw new Error(gate.reason);syncStageScope();var pp=norm(p),scope=stageStorageKey(),startRev=rev(pp);return guardStagePath(pp,'stage text').then(function(){return getText(pp);}).then(function(cur){if(scope!==stageStorageKey()||S.stageKey!==scope)throw new Error('Repository/Branch เปลี่ยนระหว่างเตรียม stage — กรุณาลองใหม่');if(rev(pp)!==startRev)throw new Error('ไฟล์ '+pp+' ถูก stage เปลี่ยนระหว่างเตรียม — กรุณาอ่านใหม่แล้วลองอีกครั้ง');var e0=S.tree&&S.tree.map[pp];put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
