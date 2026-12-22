@@ -58,7 +58,9 @@ Promotion additionally requires an active main ruleset that requires PRs and sta
 
 ### Current blocker: main is not protected
 
-The live GitHub branch endpoint reported `main.protected=false` and required-check enforcement off after PR #306 merged. The two active repository rulesets inspected on 2026-12-22 target only `Claude-NINO` and `trial/protected`, not `main`. Issue #250 already records this governance gap.
+**Important separation:** the PR-level verification loop is operational. PR #291 added the trusted `pull_request_target` Script Water Treatment workflow and required check; PR #295 corrected its bootstrap environment binding; PR #296 recorded post-bootstrap verification. Fresh exact-head PR #310 evidence confirms `Trusted-base PR script admission` is running on later PRs. This is not the same as server-side branch protection.
+
+The live GitHub branch endpoint reports `main.protected=false` and required-check enforcement off. The active repository rulesets inspected on 2026-12-22 target only `Claude-NINO` and `trial/protected`, not `main`. Issue #250 tracks this distinct promotion-governance gap. Do not describe the restored PR Check Runs loop as blocked by this separate ruleset task.
 
 Therefore:
 - do not enable automatic merge into main yet;
