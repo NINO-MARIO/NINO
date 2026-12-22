@@ -144,3 +144,12 @@ The intended shared control path is (design boundary; not a claim that every run
 
 See `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`, `docs/SCRIPT_WATER_TREATMENT.md`, and `docs/NINO_ADAPTIVE_ADMISSION_GATE.md` for the detailed contracts and limits.
 
+
+
+## 7. Session location, Terminal Agent and post-merge state
+
+The repository has three separate locations: (1) remote GitHub source (`NINO-MARIO/NINO`, `main`), (2) a host Terminal Agent checkout/worktree, and (3) the Android app's in-app Console Terminal. They are not interchangeable.
+
+The host helper's documented default workspace is `~/.cache/nino-terminal-agent`, overridable with `NINO_WORKSPACE`; see `docs/TERMINAL_AGENT_WORKSPACE.md`. This is a host-side helper and not an OS sandbox. A GitHub API connector is not a local terminal. Every session must record the exact remote main SHA and, only when a host shell is actually available, its cwd, checkout root, branch, status and worktree list. Otherwise record `NOT_AVAILABLE`.
+
+After every PR merge, verify the PR's merge commit and re-fetch the new main SHA, then update `TASK_STATE.md` and `BUILD_STATE.md` with the actual terminal location (or `NOT_AVAILABLE`), exact commit, triggered workflow runs, job conclusions, skipped jobs, and release/artifact evidence. Never infer local terminal state from GitHub metadata or call a skipped APK job a build.
