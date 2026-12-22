@@ -1,6 +1,6 @@
 # Creator Intent Protocol (CIP)
 
-Status: **specified; runtime enforcement not yet claimed**.
+Status: **specified; partial ChatGPT product-routing enforcement implemented; broader entity resolution and privileged-action authorization remain planned**.
 
 ## 1. Goal
 
@@ -108,6 +108,11 @@ The enforcement implementation must test at least:
 - A stale branch/head or changed shared-file owner blocks publication.
 - “Posted” is not treated as “fetched”, “injected”, “acknowledged” or “completed”.
 
-## 9. Implementation note
+## 9. Implementation status and remaining work
 
-This protocol is initially a design contract. Runtime enforcement requires code at the actual instruction ingress, entity resolver, task router and privileged action boundary, plus deterministic tests. Documentation alone does not prevent a misroute.
+- PR #336 added a deterministic ChatGPT product-only guard in `js/auto-route.js` so ChatGPT Free product questions do not enter NINO code mode unless the instruction explicitly targets NINO.
+- PR #338 added a second guard at `js/orchestrator-tools.js` ingress. It routes product-only requests to the existing chat handler before GitHub routing/tree access and creates a temporary intent envelope with `target=CHATGPT_PRODUCT` and `mutationAllowed=false`.
+- Both guards have Thai/English regression coverage and passed exact-head CI, including browser and emulator checks.
+- These are targeted safeguards, not a complete natural-language intent engine. Remaining work includes general typed entity resolution for all products/projects, question/proposal/authorization classification, and fail-closed authorization checks at GitHub write/commit/PR/merge/release/deploy boundaries.
+
+Documentation alone does not prevent a misroute; every remaining privileged boundary must be connected to the same intent and authorization contract and covered by deterministic tests.

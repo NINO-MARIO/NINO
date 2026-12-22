@@ -1,6 +1,6 @@
 # NINO Project Intelligence
 
-Status: **governance design / planned integration**. This document defines the project-intelligence control plane. It does not claim that a new autonomous runtime, persistent cross-session agent, or live provider connection has already been implemented.
+Status: **specification with initial ChatGPT product-routing guards implemented in `js/auto-route.js` and `js/orchestrator-tools.js`; full entity-resolution and privileged-action enforcement remain in progress**. This document defines the project-intelligence control plane. It does not claim that a new autonomous runtime, persistent cross-session agent, or live provider connection has already been implemented.
 
 ## Purpose
 
@@ -23,7 +23,7 @@ It improves the reliability of the *system around models*. It does not alter mod
 
 | Component | Responsibility | Evidence boundary |
 |---|---|---|
-| Creator Intent Protocol (CIP) | Classify the instruction, resolve entities, preserve scope and authorization | A contract until enforced by code/tests |
+| Creator Intent Protocol (CIP) | Classify the instruction, resolve entities, preserve scope and authorization | Partially enforced for ChatGPT product-only routing; full intent/authorization coverage remains incomplete |
 | Context Ledger | Link durable decisions, current task, live repository state and session checkpoint | Never replace live GitHub state with a stale snapshot |
 | Lane Registry | Route work to one primary lane and identify shared-file ownership | A registry is not proof that an agent is running |
 | Task Orchestrator | Sequence dependencies, PRs, checks and handoffs | Coordination does not create authority |
@@ -103,7 +103,7 @@ Never upgrade a status because a filename, README entry, agent persona, or archi
 
 - **Foundation:** publish CIP, lane boundaries, shared-file rules and README/operator entry points.
 - **Lane contracts:** document Claude House and ChatGPT Tools handoff/ownership separately.
-- **Enforcement:** add deterministic parsers/validators and regression tests at the existing trusted admission and task-routing boundaries.
+- **Enforcement:** initial ChatGPT product-only guards now run at auto-route and orchestrator ingress. Remaining work: general typed entity resolution, fail-closed authorization at GitHub mutation boundaries, and regression tests across impact classes.
 - **Runtime integration:** connect the contracts to actual routers and consumers only after source/caller inspection.
 - **Evaluation:** maintain adversarial intent-confusion cases, cross-lane collision cases, stale-head cases and false-delivery cases.
 

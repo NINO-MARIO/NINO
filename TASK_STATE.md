@@ -4,12 +4,12 @@
 
 ## Snapshot
 
-- Updated: 2026-12-22, after PR #336 merge and workflow #946 completion.
+- Updated: 2026-12-22, after PR #338 merge and workflow #952 completion.
 - Repository: NINO-MARIO/NINO
-- Last verified main SHA: bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116
-- Last verified merge: PR #336, merge commit bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116.
-- Feature PR #336: merged. See https://github.com/NINO-MARIO/NINO/pull/336
-- State-refresh branch: docs/state-after-cip-route-guard-2026-12-22 (PR #337; open)
+- Last verified main SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28
+- Last verified merge: PR #338, merge commit 38b97d659c695eb2542a71b0b06a9e747c896d28.
+- Feature PR #338: merged. See https://github.com/NINO-MARIO/NINO/pull/338
+- State-refresh branch: docs/cip-runtime-status-2026-12-22 (PR #339; open)
 - Host Terminal Agent shell in this ChatGPT session: NOT_AVAILABLE (GitHub API connector only; no local shell/checkout exposed).
 - Host terminal cwd / checkout root / local branch / worktree list: NOT_AVAILABLE.
 - Android in-app Console Terminal: separate app runtime; not attached to this ChatGPT session.
@@ -26,6 +26,8 @@
 | [#334](https://github.com/NINO-MARIO/NINO/pull/334) | Merged; ChatGPT Tools lane contract | 9937cf59875f1867a67a1160754f1e26c107e272 | 37824377669027b844356721f40f914dd16a9fef | 1f60968e245a42340aeae0fde2e3d0409fa8434c |
 | [#335](https://github.com/NINO-MARIO/NINO/pull/335) | Merged; NINO Project Intelligence, CIP and six-lane governance | 1f60968e245a42340aeae0fde2e3d0409fa8434c | acb44e9aed59ae6917b08284169816f27359ba49 | 102668114c3fe614b7fbe68cfb3566e0f6d244ea |
 | [#336](https://github.com/NINO-MARIO/NINO/pull/336) | Merged; ChatGPT product routing guard and Thai/English regression tests | 102668114c3fe614b7fbe68cfb3566e0f6d244ea | 59deb4f559867e8138b53efe23b84f4fbde93c7d | bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116 |
+| [#337](https://github.com/NINO-MARIO/NINO/pull/337) | Merged; post-route-guard task/build state refresh | bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116 | 94f639209b4d4ed9af432c15e4cd31f66571777d | 773b5a4df7bc7ff4bf4d78977dec01293426c120 |
+| [#338](https://github.com/NINO-MARIO/NINO/pull/338) | Merged; orchestrator ingress guard before GitHub routing | 773b5a4df7bc7ff4bf4d78977dec01293426c120 | e9e3f71c50f0e236b0c5f158787a3ea88ddb0a0f | 38b97d659c695eb2542a71b0b06a9e747c896d28 |
 
 PR #329 used a merge commit. GitHub confirmed merged=true and main advanced to the merge SHA above. Its exact-head checks passed: Static checks, House, NDS WASM probe/build, Android local unit tests (PR only), Terminal Agent browser integration, and Trusted-base PR script admission. APK and OTA jobs were skipped in the PR workflow; post-merge OTA is recorded in BUILD_STATE.md.
 
@@ -36,7 +38,7 @@ Do not infer a local terminal from a remote branch or previous chat.
 | Field | Required value |
 |---|---|
 | GitHub repo | NINO-MARIO/NINO |
-| Remote main branch + SHA | `main` · `bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116` |
+| Remote main branch + SHA | `main` · `38b97d659c695eb2542a71b0b06a9e747c896d28` |
 | Host terminal available? | NO — NOT_AVAILABLE (GitHub API only) |
 | Host terminal cwd | NOT_AVAILABLE |
 | Git checkout root | NOT_AVAILABLE |
@@ -44,8 +46,8 @@ Do not infer a local terminal from a remote branch or previous chat.
 | Worktree status | NOT_AVAILABLE |
 | Worktree list | NOT_AVAILABLE |
 | Terminal Agent workspace | NOT_AVAILABLE; documented default `~/.cache/nino-terminal-agent` is unverified |
-| Candidate branch/PR | `docs/state-after-cip-route-guard-2026-12-22` · [PR #337](https://github.com/NINO-MARIO/NINO/pull/337) · base `bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116` · fetch the live PR head before use |
-| Current task | Record PR #335/#336 integration; the initial ChatGPT product routing guard is merged, while full CIP action-boundary enforcement remains planned. |
+| Candidate branch/PR | `docs/cip-runtime-status-2026-12-22` · [PR #339](https://github.com/NINO-MARIO/NINO/pull/339) · base `38b97d659c695eb2542a71b0b06a9e747c896d28` · fetch the live PR head before use |
+| Current task | Record PR #338 integration and document the two merged ChatGPT product-routing guards; broader CIP authorization remains planned. |
 | Next safe action | Wait for PR #335 exact-head checks, then verify and merge only if every required gate passes. |
 
 ## PR lifecycle checklist
@@ -68,17 +70,17 @@ Do not infer a local terminal from a remote branch or previous chat.
 
 ## Current project status
 
-- PR #332 (Claude House lane), PR #334 (ChatGPT Tools lane), PR #335 (Project Intelligence/CIP foundation) and PR #336 (initial ChatGPT product routing guard) are merged.
+- PR #332 (Claude House lane), PR #334 (ChatGPT Tools lane), PR #335 (Project Intelligence/CIP foundation), PR #336 (auto-route guard), PR #337 (state refresh) and PR #338 (orchestrator ingress guard) are merged.
 - Root project entry files now include PROJECT_MAP.md, ARCHITECTURE.md, SKILLS.md, TASK_STATE.md and BUILD_STATE.md; DECISIONS.md remains the durable decision ledger.
 - README contains the owner-requested “ตัวแบกหลักของโปรเจกต์ NINO” overview, five supplied image references, and the new NINO Project Intelligence section.
 - Operator Start Here now routes non-trivial work through Creator Intent Protocol and PR Lane Governance; GitHub remote, host Terminal Agent workspace and Android in-app Console Terminal remain distinct.
-- Runtime enforcement currently includes a deterministic ChatGPT product-only pre-routing guard in `js/auto-route.js`; full intent/authorization checks at orchestrator and GitHub mutation boundaries remain outstanding.
+- Runtime enforcement now includes a deterministic ChatGPT product-only guard in `js/auto-route.js` and a second guard in `js/orchestrator-tools.js` before GitHub routing. Full typed entity resolution and authorization checks at every privileged mutation boundary remain outstanding.
 - Physical ARM64 install/upgrade, existing-app data preservation, MiM persistence, app handoff, memory-pressure and WebView renderer recovery remain device-validation items; no physical-device pass is claimed.
 
 ## Evidence and handoff
 
-- Live main SHA `bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116` was fetched after PR #336 merged.
-- Main workflow #946 and House/Browser workflow #1727 completed successfully on that exact SHA; Flux-Sim post-merge run #704 completed successfully. Details and artifact/release evidence are in BUILD_STATE.md.
+- Live main SHA `38b97d659c695eb2542a71b0b06a9e747c896d28` was fetched after PR #338 merged.
+- Main workflow #952 and House/Browser workflow #1733 completed successfully on that exact SHA; Flux-Sim post-merge run #707 was still in progress at this checkpoint. Details and artifact/release evidence are in BUILD_STATE.md.
 - Terminal Agent browser integration workflow #1708 completed successfully.
 - No host shell or local checkout was exposed in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
-- PR #337 is the current state refresh PR. Always fetch live main before treating the recorded SHA as current.
+- PR #339 is the current runtime-status/state refresh PR. Always fetch live main before treating the recorded SHA as current.
