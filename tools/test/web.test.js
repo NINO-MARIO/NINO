@@ -380,7 +380,7 @@ c2.ninoSys._hook();
   console.log('== protected files');
   const gh = load('github-agent.js').ninoGH;
   for (const f of ['android/signing/nino.jks.enc']) ok(gh.isProtected(f) === true, 'ป้องกัน: ' + f);
-  for (const f of ['js/ui-render.js', 'Skill.md', 'tools/file-roles.json', 'skills/code/debug/debug-mantra/Skill.md', 'tools/check.js', 'tools/test/web.test.js', 'github-agent.js', '.github/workflows/android.yml']) ok(gh.isProtected(f) === false, 'ไม่ป้องกันแล้ว (ปลดล็อกตามคำสั่งเจ้าของ): ' + f);
+  for (const f of ['js/ui-render.js', 'Skill.md', 'tools/file-roles.json', 'skills/code/debug/debug-mantra/Skill.md', 'tools/check.js', 'tools/test/web.test.js', 'github-agent.js', '.github/workflows/android.yml']) ok(gh.isProtected(f) === false, 'ไม่ใช่ runtime protected path: ' + f);
   ok(gh.isProtected('./android/signing/nino.jks.enc') === true, 'ตัด ./ นำหน้าก่อนเทียบ');
 
   // ---- NOW.md: สร้างจากโค้ด ไม่เก่า ----
