@@ -92,7 +92,10 @@ check('promotion is blocked when main branch protection is absent', () => {
   assert.strictEqual(decision.accepted, false);
   assert(decision.problems.some(x => x.includes('main protection missing')));
   const blocked = transition(t, 'pr_checks_passed', promotion(t, { mainProtection: {} }));
-  assert.strictEqual(blocked.state, 'blocked');
+  assert.strictEqual(blocked.state, 'pr_verifying');
+  assert(blocked.promotionBlockers.some(x => x.includes('main protection missing')));
+  const resumed = transition(blocked, 'pr_checks_passed', promotion(t));
+  assert.strictEqual(resumed.state, 'merge_ready');
 });
 
 check('promotion requires exact SHA, up-to-date base, Merge Guard, rollback and successful gates', () => {
