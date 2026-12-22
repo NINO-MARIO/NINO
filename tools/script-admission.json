@@ -275,9 +275,9 @@
     {
       "path": "tools/script-filter.js",
       "change": "M",
-      "purpose": "Retain historical admissions across successive candidate generations without rejecting unchanged admitted scripts.",
-      "rationale": "The previous filter rejected every unchanged admission record as stale, preventing the same repository from accepting later candidates after earlier scripts had already been merged.",
-      "reuse_check": "Updated the existing Script Water Treatment implementation in place and reused the same admission ledger and capability evidence format; no second filter or ledger was added.",
+      "purpose": "Enforce trusted-base script admission while containing every candidate-worktree file read and preserving trusted historical admission records.",
+      "rationale": "The filter runs in a privileged pull_request_target context; path traversal, symlink following, or admission-ledger deletion could cross trust boundaries or erase provenance.",
+      "reuse_check": "Hardens the existing Script Water Treatment checker and existing test harness; adds no new workflow, runner, admission service, or candidate-code execution.",
       "tests": [
         "tools/script-filter.test.js"
       ]
@@ -285,9 +285,9 @@
     {
       "path": "tools/script-filter.test.js",
       "change": "M",
-      "purpose": "Verify that historical admission and accepted retirement records remain valid across candidate generations.",
-      "rationale": "Regression coverage is required because the filter now permits existing ledger entries while still rejecting missing scripts without a retirement record.",
-      "reuse_check": "Extended the existing Water Treatment unit test suite; no separate test runner or duplicate test framework was introduced.",
+      "purpose": "Verify Script Water Treatment path containment, non-symlink reads, trusted admission-history retention, retirement semantics, and existing capability checks.",
+      "rationale": "A trusted-base filter must reject candidate paths outside the worktree and prevent a PR from deleting previously admitted records without an explicit retirement.",
+      "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
       "tests": [
         "tools/script-filter.test.js"
       ]
