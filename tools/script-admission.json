@@ -375,7 +375,8 @@
         "HOUSE-BUS-DELIVERY"
       ],
       "tests": [
-        "house/test.js"
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
       ]
     },
     {
@@ -388,7 +389,8 @@
         "HOUSE-BUS-DELIVERY"
       ],
       "tests": [
-        "house/test.js"
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
       ]
     }
   ]
