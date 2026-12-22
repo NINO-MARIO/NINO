@@ -137,10 +137,16 @@ check('complete checkpoints require evidence and never schedule another action',
   assert.strictEqual(council.createCheckpoint(base({ synthesis: Object.assign({}, synthesis, { evidence_refs: [] }) })).ok, false);
 });
 
-check('rejects unsafe paths, malformed SHAs, timestamps and unknown checkpoint fields', () => {
+check('rejects unsafe paths, malformed SHAs, impossible timestamps, secrets and unknown fields', () => {
   assert.strictEqual(council.createCheckpoint(base({ allowed_paths: ['../secrets'] })).ok, false);
+  assert.strictEqual(council.createCheckpoint(base({ allowed_paths: ['house\\\\..\\\\secrets'] })).ok, false);
+  assert.strictEqual(council.createCheckpoint(base({ allowed_paths: {} })).ok, false);
   assert.strictEqual(council.createCheckpoint(base({ head_sha: 'short' })).ok, false);
   assert.strictEqual(council.createCheckpoint(base({ updated_at: 'yesterday' })).ok, false);
+  assert.strictEqual(council.createCheckpoint(base({ updated_at: '2026-02-30T12:00:00Z' })).ok, false);
+  const leaked = turns.map(turn => Object.assign({}, turn));
+  leaked[1].content = 'Credential ghp_' + 'a'.repeat(30);
+  assert.strictEqual(council.createCheckpoint(base({ turns: leaked })).ok, false);
   assert.strictEqual(council.createCheckpoint(base({ extra_permission: true })).ok, false);
 });
 
