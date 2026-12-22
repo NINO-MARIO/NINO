@@ -89,6 +89,23 @@ store['nino-gh-config'] = JSON.stringify(c);
   ok(denied.ok === false && /CIP/.test(String(denied.error)), 'gh.run blocks PR creation without a per-turn creator authorization envelope');
   const deniedCommit = await ctx.window.ninoGH.run('gh_commit', { message: 'test' });
   ok(deniedCommit.ok === false && /CIP/.test(String(deniedCommit.error)), 'gh.run blocks commits without a per-turn creator authorization envelope');
+  const originalCreate = t.T.gh_create;
+  let mkdirMarker = null;
+  t.T.gh_create = async args => { mkdirMarker = args; return { ok: true, result: 'marker staged', error: null }; };
+  const mkdirResult = await t.T.gh_mkdir({ path: 'docs/new-folder/' });
+  ok(mkdirResult.ok && mkdirMarker && mkdirMarker.path === 'docs/new-folder/.gitkeep' && mkdirMarker.content === '\n',
+    'gh_mkdir delegates to guarded create with a non-empty marker');
+  t.T.gh_create = originalCreate;
+  const mkdirIntent = { ...validIntent, allowedActions: ['gh_mkdir'], approvalBinding: { ...validIntent.approvalBinding, allowedActions: ['gh_mkdir'] } };
+  ctx.window.ninoCreatorIntent = mkdirIntent;
+  let routed = null;
+  const originalMkdir = t.T.gh_mkdir;
+  t.T.gh_mkdir = async args => { routed = args; return { ok: true, result: 'directory staged', error: null }; };
+  const authorizedMkdir = await ctx.window.ninoGH.run('gh_mkdir', { path: 'docs/new-folder' });
+  ok(authorizedMkdir.ok && routed && routed.path === 'docs/new-folder',
+    'gh.run authorizes and executes gh_mkdir with its own action binding');
+  ctx.window.ninoCreatorIntent = null;
+  t.T.gh_mkdir = originalMkdir;
 
   console.log(`gh-branch: ผ่าน ${pass} ไม่ผ่าน ${fail}`);
   process.exit(fail ? 1 : 0);
