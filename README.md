@@ -10,21 +10,17 @@
 
 ## NINO Visual Worlds & Clone Thinking Council
 
-The repository contains three owner-provided visual references in `assets/repo-cafe/`: two NINO Repo Café scenes and one Clone Thinking / Purple House council scene. These assets are shared visual references for the NINO experience.
+The repository includes three owner-provided visual references in `assets/repo-cafe/`: two NINO Repo Café scenes and one Clone Thinking / Purple House council scene. They are shared visual references for the NINO experience.
 
-### NINO Repo Café
+### Shared NINO visual references
 
-The café is the warm pixel-art workspace: the pink-haired NINO guide, bookshelves, companion robots, learning materials, and a shared work table.
+![NINO visual reference A](assets/repo-cafe/file_00000000050482078bd390f796310097.png)
 
-![NINO Repo Café visual reference 1](assets/repo-cafe/file_00000000050482078bd390f796310097.png)
+![NINO visual reference B](assets/repo-cafe/file_0000000058248211876a506232a55ee2.png)
 
-![NINO Repo Café visual reference 2](assets/repo-cafe/file_0000000058248211876a506232a55ee2.png)
+![NINO visual reference C](assets/repo-cafe/file_00000000a69c8207b58f694118a72f4f.png)
 
-### Clone Thinking Council
-
-The council is the deep-violet science-fiction command room, with a geometric NINO flower insignia, shared holographic table, planetary displays, and collaborative planning atmosphere.
-
-![NINO Clone Thinking Council visual reference](assets/repo-cafe/file_00000000a69c8207b58f694118a72f4f.png)
+Together, the two Repo Café scenes represent the warm pixel-art workspace: the pink-haired NINO guide, bookshelves, companion robots, learning materials, and shared work table. The Clone Thinking Council scene represents the deep-violet science-fiction command room, with the geometric NINO flower insignia, shared holographic table, planetary displays, and collaborative planning atmosphere.
 
 The canonical council participants are **INTJ Raven** (strategy and architecture), **INTP Lumen** (analysis and research), **ENTJ Vesper** (planning and prioritization), and **ENTP Kiro** (assumption-challenging and alternatives). The NINO mascot is a separate visual guide with no MBTI type and no council-turn authority.
 
