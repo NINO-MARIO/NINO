@@ -35,7 +35,7 @@
 
 - Workflow: [Flux-Sim · run #704](https://github.com/NINO-MARIO/NINO/actions/runs/51069093752).
 - Source SHA: bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116.
-- Status at this checkpoint: **in progress**; do not treat the emulator result as passed until the workflow completes.
+- Status: **success**; the emulator job completed successfully on the merge commit.
 - PR #336's exact-head Flux-Sim run #703 passed before merge.
 
 ## Published OTA web bundle
