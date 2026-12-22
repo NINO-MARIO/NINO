@@ -449,6 +449,8 @@ function snapshotOrchestratorCheckpoint() {
         pendingUserText: orchestratorState.pendingUserText,
         resumeOnBoot: !!orchestratorState.resumeOnBoot,
         paused: !!orchestratorState.paused,
+        inFlightTool: orchestratorState.inFlightTool || null,
+        recoveryRequired: !!orchestratorState.recoveryRequired,
         planOnlyCount: orchestratorState.planOnlyCount,
         validationRetries: orchestratorState.validationRetries,
         hardBlockCount: orchestratorState.hardBlockCount,
@@ -499,8 +501,12 @@ async function persistSession() {
             await SPACES.roleplay.vector.save('roleplay');
             await SPACES.roleplay.episodic.save('roleplay');
             await saveChatForCharacter(currentCharacter.id, session.messages);
+            return true;
         }
-        catch (_) { }
+        catch (err) {
+            console.error('NINO session checkpoint write failed:', err);
+            return false;
+        }
     };
     if (navigator.locks && navigator.locks.request) {
         try {
@@ -526,6 +532,13 @@ async function restoreSession() {
                     resumeOnBoot: cp.resumeOnBoot === true && typeof cp.pendingUserText === 'string' && !!cp.pendingUserText,
                     resumeInProgress: false,
                     paused: !!cp.paused,
+                    inFlightTool: cp.inFlightTool && typeof cp.inFlightTool.name === 'string'
+                        ? { step: Number.isInteger(cp.inFlightTool.step) ? cp.inFlightTool.step : 0,
+                            name: cp.inFlightTool.name.slice(0, 100),
+                            args: cp.inFlightTool.args && typeof cp.inFlightTool.args === 'object' ? cp.inFlightTool.args : {},
+                            startedAt: Number.isFinite(cp.inFlightTool.startedAt) ? cp.inFlightTool.startedAt : 0 }
+                        : null,
+                    recoveryRequired: cp.recoveryRequired === true,
                     planOnlyCount: Number.isInteger(cp.planOnlyCount) ? cp.planOnlyCount : 0,
                     validationRetries: Number.isInteger(cp.validationRetries) ? cp.validationRetries : 0,
                     hardBlockCount: Number.isInteger(cp.hardBlockCount) ? cp.hardBlockCount : 0,
@@ -534,6 +547,24 @@ async function restoreSession() {
                     noopCount: Number.isInteger(cp.noopCount) ? cp.noopCount : 0,
                     phase: typeof cp.phase === 'string' ? cp.phase.slice(0, 30) : 'PLAN'
                 });
+                // The tool may have completed before the app stopped, or may never have started.
+                // Never replay it automatically: ask for reconciliation, then continue at the next step.
+                if (orchestratorState.inFlightTool) {
+                    const pending = orchestratorState.inFlightTool;
+                    const recoveryQuestion = 'พบคำสั่ง "' + pending.name + '" ที่หยุดกลางทาง จึงยังยืนยันผลไม่ได้ กรุณาตรวจสถานะผลลัพธ์ในระบบปลายทางก่อน แล้วบอกว่าเสร็จแล้วหรือยังต้องทำใหม่ ฉันจะไม่รันคำสั่งซ้ำเอง';
+                    orchestratorState.history.push({
+                        role: 'assistant',
+                        content: 'การทำงานหยุดระหว่างเรียกเครื่องมือ จึงไม่ทราบว่าคำสั่งสำเร็จหรือไม่',
+                        call: { name: pending.name, args: pending.args },
+                        toolResult: { ok: false, error: 'execution outcome unknown; reconcile external state before retrying' }
+                    });
+                    orchestratorState.pendingQuestion = recoveryQuestion;
+                    orchestratorState.paused = true;
+                    orchestratorState.resumeOnBoot = false;
+                    orchestratorState.recoveryRequired = true;
+                    session.messages.push({ sender: 'nino', phase: session.phase, action: 'ask', reply: recoveryQuestion, reasoning: 'tool execution recovery required' });
+                    orchestratorState.inFlightTool = null;
+                }
             }
             if (snap.files)
                 session.files = snap.files;
