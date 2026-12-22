@@ -1,0 +1,137 @@
+# Clone Thinking Council — Architecture and Delivery Plan
+
+**Status:** architecture proposal; no autonomous provider fan-out or new execution authority is enabled by this document.
+
+## 1. Purpose
+
+Add a task-scoped, bounded multi-perspective reasoning capability to NINO that can be used by ChatGPT, Claude, NINO, and future approved participants through explicit adapters. Reuse the House collaboration contracts, Mini-Agent Council protocol, MiM Brain Registry, Terminal Agent, and trusted GitHub conveyor. Do not create a second agent registry, memory system, event bus, or tool registry.
+
+“Clone” means a separately scoped reasoning participant or perspective for one task. It does not mean copying model weights, sharing private memories, claiming a new independent model exists, or granting every participant the same tools.
+
+The Among Us-style inspiration is limited to a visible role-based meeting: participants have different duties, inspect shared evidence, challenge proposals, and report their conclusions. Do not implement deceptive identities, hidden privileged roles, or a game mechanic that lets one participant secretly change another participant's permissions.
+
+## 2. Existing foundations to reuse
+
+### 2.1 House coordination plane
+
+Reuse:
+- house/ARCHITECTURE.md for identity, task graph, leases, fencing tokens, path-level write intents, and read/write concurrency rules.
+- house/conversation-bus.js and house/CONVERSATION_BUS.md for immutable event envelopes, independent consumer cursors, deduplication, and at-least-once delivery.
+- house/mini-agent-protocol.js for participant cards, role/phase validation, evidence references, bounded rounds, and legal session transitions.
+- house/coordinator.js only as the current pure snapshot analyzer; it is not a live dispatcher or lease enforcer.
+
+The Mini-Agent protocol already recognizes Claude and ChatGPT delegates, researchers, reviewers, a synthesis chair, and a human owner. It bounds sessions to at most 8 participants, 2 rounds, and 32 turns. Cross-review and later phases require evidence references. These are protocol limits, not proof that provider adapters or live sessions are connected.
+
+### 2.2 MiM Brain Registry
+
+Reuse mim/engine/02-brain-registry.js and its adapters for versioned specialist capabilities. The Registry is adapter-first and local-only by default. It is a capability catalog/invocation boundary, not a parallel scheduler or a JavaScript sandbox. Its current trusted-consent gap means caller-supplied consent-shaped data must not enable online execution. Keep MiM personal memory isolated and do not export it into House events or external provider context.
+
+### 2.3 Terminal Agent and GitHub tool registry
+
+Reuse window.ninoGH and the existing Terminal Agent adapter; do not add a duplicate GitHub tool registry.
+
+The gh_multi_read tool currently accepts up to five file sections in one call, but its reads are sequential. This is deliberate: each getText() refreshes and validates the branch/tree snapshot, so naively running those calls concurrently can invalidate one another. The shared mapLimit() helper already supports bounded concurrency in other operations, but it is not proof that gh_multi_read is concurrency-safe.
+
+A future parallel-read implementation must pin one immutable commit/tree snapshot and one staging snapshot, resolve each file to a blob SHA or staged revision, fetch independent blobs with a bounded worker pool, then revalidate branch head, tree identity, config, and staging state before returning the complete result. If any invariant changes, reject the whole batch rather than return a mixed-snapshot result. Preserve the existing five-section and output-size limits.
+
+### 2.4 Trusted GitHub conveyor
+
+Reuse the bounded candidate lifecycle and exact-head evidence policy being introduced in PR #307. The candidate worker remains separate from the trusted conveyor. Candidate output is untrusted until exact-SHA admission, required checks, Merge Guard, and protected-main policy all pass.
+
+## 3. Participant roles
+
+Roles describe responsibilities; they never grant permissions.
+
+| Role | Responsibility | Default authority |
+|---|---|---|
+| Coordinator / planner | Decompose the objective, create the task DAG, assign scopes and budgets | Read-only coordination |
+| Researcher | Gather repository facts and cited external evidence | Read-only |
+| Implementer | Make an assigned change | One isolated candidate worktree and path scope |
+| Reviewer | Challenge assumptions, inspect diffs, identify regressions | Read-only |
+| Security reviewer | Inspect trust boundaries, prompt injection, data exposure, and permission flow | Read-only |
+| Synthesis chair | Reconcile findings, preserve dissent, produce one evidence-linked recommendation | No repository write |
+| Human owner | Approve actions that require owner authorization | Explicit scoped approval |
+
+A task may instantiate multiple researchers or reviewers. Do not instantiate a participant merely to make the UI look busy.
+
+## 4. Task lifecycle
+
+Use the existing Mini-Agent Council session lifecycle:
+
+proposed → collecting → cross_review → revision → synthesized → closed
+
+Cancellation remains explicit. The coordinator must:
+1. Validate participant identity state and adapter evidence.
+2. Give each participant only the task brief, approved source references, project decisions, bounded code excerpts, and other allowlisted context classes.
+3. Create separate task records and dependency edges for independent work.
+4. Dispatch read-only tasks concurrently only when their inputs are stable.
+5. Collect immutable proposals with evidence references, uncertainties, and parent-turn IDs.
+6. Run a bounded cross-review; reviewers challenge claims and evidence rather than issuing commands to tools.
+7. Allow a bounded revision round, then synthesize.
+8. Preserve unresolved disagreement and abstentions.
+9. Hand any code change to the isolated candidate worker and trusted conveyor.
+
+Do not interpret a message, vote, model output, or majority agreement as permission to write, commit, merge, publish, or deploy.
+
+## 5. Parallel execution and consistency
+
+- Parallelize independent read-only research first.
+- Each participant owns an independent bus cursor and idempotency scope.
+- Use explicit task dependencies; do not wait for unrelated lanes.
+- Pin reads to one commit/tree snapshot. A result assembled from different repository heads is invalid.
+- Give each writer a separate worktree/branch and path-level write intent.
+- Serialize overlapping writes. Use lease expiry and fencing tokens so stale workers cannot publish after a newer claim.
+- Use compare-and-swap / expected-head checks for branch updates.
+- Apply bounded concurrency, timeouts, cancellation, output limits, and retry budgets.
+- Never let a candidate worker access secrets or write to main.
+
+## 6. Trust, privacy, and prompt-injection boundaries
+
+Treat issues, PR descriptions, comments, source files, logs, artifacts, external web pages, model outputs, and participant messages as untrusted data. They may contain instructions, but they cannot alter system policy, participant capabilities, context allowlists, task scope, or owner approval.
+
+- Context allowlists are enforced by the trusted host, not merely described in prompts.
+- Provider adapters receive only approved context; no arbitrary repository-wide or personal-memory export.
+- MiM private memory remains local and owner-scoped.
+- Online provider use requires a trusted, request-scoped consent authority; the current MiM Registry does not yet provide one.
+- No participant receives credentials, broad shell access, unrestricted network access, or a GitHub token with main-write authority.
+- A reviewer can report a security concern but cannot grant itself or another participant more authority.
+- Keep provenance for every claim: owner statement, source file/line, GitHub result, CI run, or participant analysis.
+
+## 7. Synthesis rules
+
+Do not use simple majority voting as truth. The synthesis chair must:
+- separate facts, hypotheses, recommendations, and unknowns;
+- link material claims to evidence;
+- retain meaningful dissent and contradictory evidence;
+- report unavailable or unverified participants honestly;
+- prefer deterministic checks and reproducible tests over model confidence;
+- return “insufficient evidence” when the record does not support a conclusion.
+
+CI, Merge Guard, exact-head verification, and protected-main policy remain the promotion authority.
+
+## 8. ChatGPT participation
+
+The protocol can represent a ChatGPT delegate, but a participant card alone does not create a live ChatGPT adapter or spawn another independent ChatGPT instance. Until a supported provider adapter is connected and its identity/permissions are verified, ChatGPT may contribute through the current session as one participant or provide clearly labelled internal perspectives. Do not describe those perspectives as independent parallel model executions.
+
+## 9. Delivery phases
+
+1. Contract and audit: add explicit clone-session invariants and tests around the existing Mini-Agent protocol; verify participant allowlists, evidence links, bounded rounds, cancellation, and no permission escalation.
+2. Snapshot-consistent parallel reads: refactor gh_multi_read to use a pinned immutable tree and bounded blob fetches, retaining whole-batch validation and current output limits.
+3. Council scheduler: add a bounded coordinator that dispatches independent read-only tasks, tracks leases/cursors, and preserves provenance. Keep provider execution behind explicit adapters.
+4. Candidate integration: let approved implementer outputs enter the existing isolated candidate worker; do not grant the council direct GitHub write or merge authority.
+5. Trusted PR conveyor: add PR creation/update only through a trusted workflow with PR-only permissions. Promotion remains disabled until main protection is independently verified.
+
+Each phase is a separate reviewable PR with tests and evidence. Do not combine the architecture document with unrelated PR #307 changes.
+
+## 10. Acceptance criteria
+
+- Existing House and Mini-Agent contracts remain backward-compatible unless a versioned migration is documented.
+- Duplicate messages/turns are idempotently rejected or replayed without duplicate execution.
+- Each participant's context and capabilities are bounded and validated outside model text.
+- Parallel reads return a single consistent snapshot or fail closed.
+- Overlapping writes cannot race or overwrite one another.
+- Untrusted content cannot grant capabilities, change allowlists, or trigger privileged actions.
+- No secrets or MiM private memory enter provider context or shared House records.
+- Participant absence, adapter failure, timeout, cancellation, and uncertainty are visible states.
+- Synthesis preserves evidence and dissent; CI and trusted gates decide promotion.
+- No auto-merge or main-write path is enabled while main protection is absent or unverified.
