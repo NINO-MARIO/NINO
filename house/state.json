@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T23:18:57.500Z",
+  "generatedAt": "2026-12-22T23:20:57.805Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "7e9d5f5",
-      "fullSha": "7e9d5f50801e10a646d03c6f6503485207d645c1",
-      "date": "2026-12-23T06:17:44+07:00",
-      "subject": "docs: define trusted candidate delivery handoff"
+      "sha": "193d887",
+      "fullSha": "193d88745ed87e75cdaf560fe288107689319be7",
+      "date": "2026-12-23T06:19:06+07:00",
+      "subject": "fix(docs): keep file-role descriptions within repository JSON character policy"
     },
     "recent": [
+      {
+        "sha": "193d8874",
+        "date": "2026-12-23T06:19:06+07:00",
+        "subject": "fix(docs): keep file-role descriptions within repository JSON character policy"
+      },
+      {
+        "sha": "35bc830c",
+        "date": "2026-12-22T23:19:00Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "7e9d5f50",
         "date": "2026-12-23T06:17:44+07:00",
@@ -39,16 +49,6 @@
         "sha": "3f2c76f6",
         "date": "2026-12-23T06:17:24+07:00",
         "subject": "docs: record five-character Council merge and signal continuation"
-      },
-      {
-        "sha": "9b19dc0b",
-        "date": "2026-12-23T06:16:05+07:00",
-        "subject": "chore: keep repository work signal roles in file index order"
-      },
-      {
-        "sha": "72a3ec7f",
-        "date": "2026-12-23T06:15:15+07:00",
-        "subject": "docs: register repository work signal artifacts"
       }
     ],
     "remote": {
@@ -105,8 +105,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "7c6d312",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51196035798",
-        "createdAt": "2026-12-22T23:18:40Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51196421220",
+        "createdAt": "2026-12-22T23:20:42Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
