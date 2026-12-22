@@ -475,6 +475,7 @@ var NDS_PLAYER = (function () {
   }
   window.addEventListener('nino:background', function () { setPaused(true, false); });
   window.addEventListener('pagehide', function () { setPaused(true, false); });
+  window.addEventListener('nino:memory-pressure', function () { setPaused(true, false); });
 
   function sumOf(bytes) {
     var h = 2166136261 >>> 0;                       /* FNV-1a 32 บิต */
