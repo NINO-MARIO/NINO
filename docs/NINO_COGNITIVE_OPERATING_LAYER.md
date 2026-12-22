@@ -207,6 +207,7 @@ These are **proposed tool names**, not implemented endpoints. Private MiM memory
 
 - OpenAI's current Help Center documentation (checked 2026-12-22) describes custom MCP server connections for ChatGPT Business and Enterprise/Edu on the web surface and says custom MCP connections are not supported on mobile. Product eligibility and UI may change; verify again before setup.
 - The OpenAI API's Responses MCP tool is a separate application-integration route. It lets an application developer connect a model request to a remote MCP server; it does not automatically attach this NINO gateway to an ordinary ChatGPT conversation.
+- Official references checked 2026-12-22: `https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt` and `https://developers.openai.com/api/docs/guides/tools-connectors-mcp`.
 - A successful MCP handshake, tool listing, connector creation, connection, and actual tool invocation are separate evidence states. Report each independently.
 
 ### Client-neutral invariants
