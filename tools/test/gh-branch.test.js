@@ -30,6 +30,7 @@ const cut = src.lastIndexOf('})();');
 if (cut < 0) throw new Error('ไม่พบจุดปิด IIFE ของ github-agent.js');
 vm.runInContext(src.slice(0, cut) + 'window.__t = { T: T, workTarget: workTarget, authorizeMutation: authorizeMutation };' + src.slice(cut), ctx, { filename: 'github-agent.js' });
 const t = ctx.window.__t;
+store['nino-gh-config'] = JSON.stringify({ owner: 'NINO-MARIO', repo: 'NINO', branch: 'main', token: 'test-only' });
 
 // CIP mutation authorization is independent of model-generated tool arguments.
 const validIntent = {
