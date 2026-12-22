@@ -8,6 +8,19 @@
 
 ![NINO Repo Café — pixel-art welcome scene](assets/repo-cafe/welcome-banner.svg)
 
+## NINO Visual Worlds & Clone Thinking Council
+
+The repository's visual direction has two complementary spaces:
+
+- **NINO Library / Café** — the warm pixel-art workspace: the pink-haired NINO guide, bookshelves, helpful companion robots, and a shared learning table.
+- **Clone Thinking Council** — the deep-violet science-fiction command room: the geometric NINO flower insignia, shared holographic table, planetary displays, and collaborative planning atmosphere.
+
+The council's canonical participants are **INTJ Raven** (strategy and architecture), **INTP Lumen** (analysis and research), **ENTJ Vesper** (planning and prioritization), and **ENTP Kiro** (assumption-challenging and alternatives). The NINO mascot is a separate visual guide with no MBTI type and no council-turn authority.
+
+Owner-provided concept art is a visual reference, not a roster or permission source. Any incidental ENFP label or mismatched name/type printed inside the artwork is non-canonical; the code contract in `house/clone-thinking-personas.js` is authoritative. See [Clone Thinking Council visual direction](docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md) and [Council architecture](docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md).
+
+The art files themselves are not yet committed as repository assets; do not interpret this descriptive section as an embedded-image claim.
+
 ## NINO DEATH CODE
 
 กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) · [ตรวจบัญชี PR ทั้งหมด](docs/PR_CONSOLIDATION_LEDGER.md) — PR #205 เป็นฐานถาวร และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
