@@ -235,13 +235,13 @@ class MainActivity : Activity(), BridgeHost {
     override fun onPause() {
         web?.evaluateJavascript("window.dispatchEvent(new Event('nino:background'))", null)
         web?.onPause()
-        WebView.pauseTimers()
+        web?.pauseTimers()
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
-        WebView.resumeTimers()
+        web?.resumeTimers()
         web?.onResume()
         web?.evaluateJavascript("window.dispatchEvent(new Event('nino:foreground'))", null)
         syncImmersive()
