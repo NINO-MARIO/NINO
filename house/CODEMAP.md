@@ -43,7 +43,7 @@
 | `js/answer-stream.js` | ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย | 62 | — |
 | `js/api-guard.js` | ตัวคุมการเรียกเครือข่าย: timeout, retry พร้อมถอยหลัง, ตัวตัดวงจรต่อโฮสต์, รู้สถานะออนไลน์/ออฟไลน์ | 40 | HOSTS, DEF, hostOf, st, isOpen, markFail, markOk, sleep, retryable, guardedFetch, h, ac … (+5) |
 | `js/assoc-recall.js` | การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม) | 68 | — |
-| `js/auto-route.js` | เลือกโหมดงานอัตโนมัติจากข้อความ (แก้แอป / คุย / Local AI / Workshop) แทนปุ่มโฟกัสแมนนวล | 23 | LS, TASK, CHAT_ONLY, localReady, decide, t, prev, s |
+| `js/auto-route.js` | ตัวเลือกเส้นทางจากเจตนาข้อความ: คำถาม ChatGPT ที่ไม่ระบุเป้าหมาย NINO เข้าโหมดแชต; งานที่ระบุเป้าหมาย NINO เข้าโหมดงาน; ข้อความทั่วไปใช้เส้นทางคุย/ออฟไลน์ | 26 | LS, TASK, CHATGPT_PRODUCT, NINO_TARGET, CHAT_ONLY, localReady, decide, t, prev, s |
 | `js/boot.js` | ลงทะเบียน service worker (เว็บล้วน) + รีโหลดเมื่อมีตัวควบคุมใหม่ | 71 | — |
 | `js/brain.js` | สมองของมิ้ม: ความจำจาก 'จำไว้ว่า…' และ 'ลืม…' ชั้นความรู้จาก 'สอนมิ้ม: …' หรือนำเข้าเอกสาร ค้นด้วยคำที่ตัดได้ (BM25) แล้วฉีดเข้าคำสั่งระบบ เก็บใน localStorage | 186 | segmenter, tokens, STOP, memoryIntent, forgetIntent, chunksOf, shelf, indexShelf, searchShelf |
 | `js/button-fx.js` | เอฟเฟกต์กดปุ่มเดียวกันทั้งแอป: เส้นขาววิ่งซ้ายไปขวาและกระพริบ ไม่เกิน 3 ครั้งต่อวินาที ปิดตาม reduced-motion | 52 | — |
