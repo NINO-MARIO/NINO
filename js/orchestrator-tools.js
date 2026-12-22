@@ -475,6 +475,7 @@ ${formatAgentHistory(history)}`;
                 break;
             }
             history.push({ role: 'assistant', content: payload.thinking, call: { name: call.name, args: call.args }, toolResult: result });
+            if (typeof persistSession === 'function') await persistSession();
             if (ghTurn && call.name === 'gh_pr' && result.ok) {
                 orchestratorState.phase = 'DONE';
                 updatePhaseUI('DONE', 0.98);
@@ -532,6 +533,7 @@ ${formatAgentHistory(history)}`;
     orchestratorState.paused = !!output.paused;
     if (window.ninoGH)
         window.ninoGH.setActive(false);
+    if (typeof persistSession === 'function') await persistSession();
     if (ghTurn && !_nestedRp && window.ninoUpdate) {
         try {
             await window.ninoUpdate.offerCommit();
