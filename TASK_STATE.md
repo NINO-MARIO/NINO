@@ -9,7 +9,7 @@
 - Remote source of truth: **origin/main** on GitHub
 - Last verified main SHA at snapshot: **95c6fa4cd0f0fee23efe82ad4bae2ed1cd3a53f6**
 - Current documentation work branch: **docs/nino-project-operating-system-2026-12-22**
-- Current PR: not yet opened at the time this snapshot was authored
+- Current PR: [#329](https://github.com/NINO-MARIO/NINO/pull/329), open, base main at 95c6fa4cd0f0fee23efe82ad4bae2ed1cd3a53f6; initial head at PR creation cb9725957c67e80deffc3174ee3a057511a5132e (fetch live PR metadata for the current head after any update)
 - Host Terminal Agent shell in this ChatGPT session: **NOT_AVAILABLE** (GitHub API connector only; no local shell/checkout was exposed)
 - In-app Console Terminal: separate Android runtime; not attached to this ChatGPT session
 - Default host workspace from docs/TERMINAL_AGENT_WORKSPACE.md: **~/.cache/nino-terminal-agent** (may be overridden by NINO_WORKSPACE; verify on the host)
@@ -58,11 +58,11 @@ Do not leave this section implied. Record the actual state discovered in the cur
 
 ## Current task at snapshot time
 
-Create a durable NINO Project Operating System documentation set, preserve the existing architecture/skill sources, add the owner-requested “ตัวแบกหลักของโปรเจกต์ NINO” section to README, and teach future agents how to report terminal/main locations after every PR merge.
+PR #329 adds the NINO Project Operating System documentation set, preserves existing architecture/skill sources, adds the owner-requested “ตัวแบกหลักของโปรเจกต์ NINO” section to README, and teaches future agents how to report terminal/main locations after every PR merge. The PR is open and exact-head CI is running; do not mark it merged until GitHub confirms.
 
 ## Evidence and handoff
 
 - Live main branch was fetched from GitHub during this session.
 - PR #327 and #328 are verified merged; see the table above.
 - Host terminal and local checkout were not available in this session; GitHub API operations must not be described as local terminal execution.
-- This snapshot is pre-merge for the documentation branch above. Replace it with the post-merge main SHA and PR result after this documentation PR is merged.
+- This snapshot is pre-merge for PR #329. Replace it with the post-merge main SHA, merge commit, terminal location marker, and merge-triggered workflow evidence after PR #329 is merged.
