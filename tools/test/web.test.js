@@ -393,8 +393,8 @@ c2.ninoSys._hook();
   ok(!/ยังไม่มีบทบาท/.test(nowTxt), 'ทุกไฟล์มีบทบาท');
   ok(/gh_commit/.test(nowTxt) && /delegate/.test(nowTxt) && /skill_pull|skill_sync/.test(nowTxt), 'รายการเครื่องมืออ่านจากโค้ดจริง');
   ok(/debug-mantra/.test(nowTxt) && /management-talk/.test(nowTxt), 'สารบัญสกิลอยู่ใน NOW.md');
-  ok(/เฉพาะ path ที่ตรงกับ PROT/.test(nowTxt) && /tools\\/file-guardrails\\.json/.test(nowTxt), 'NOW แยก runtime owner gate ออกจากนโยบาย review ของไฟล์');
-  ok(!/tools\\/check\\.js, tools\\/test\\/.*รายการนี้/.test(nowTxt), 'NOW ไม่ระบุว่าเครื่องมือทดสอบเป็น protected path');
+  ok(/เฉพาะ path ที่ตรงกับ PROT/.test(nowTxt) && /tools\/file-guardrails\.json/.test(nowTxt), 'NOW แยก runtime owner gate ออกจากนโยบาย review ของไฟล์');
+  ok(!/tools\/check\.js, tools\/test\/.*รายการนี้/.test(nowTxt), 'NOW ไม่ระบุว่าเครื่องมือทดสอบเป็น protected path');
   ok(fs.readFileSync(path.join(ROOT, 'NOW.md'), 'utf8') === nowTxt, 'NOW.md ในรีโปตรงกับโค้ด (ถ้าไม่ตรงรัน node tools/make-now.js)');
 
   // ---- ด่านตรวจต้องล้มจริงเมื่อมีคนถอดกลไกความปลอดภัย (mutation) ----
