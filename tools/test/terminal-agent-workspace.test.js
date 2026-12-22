@@ -4,6 +4,23 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
+const homeActivity = fs.readFileSync(path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'java', 'app', 'nino', 'HomeActivity.kt'), 'utf8');
+// Renderer recovery must not recreate HomeActivity: that would kill its live Terminal Agent shell sessions.
+assert(homeActivity.includes('private fun recoverHomeWebView(dead: WebView)'));
+assert(homeActivity.includes('private fun disposeDeadHomeWebView(dead: WebView)'));
+assert(homeActivity.includes('homeRoot?.removeView(dead)'));
+assert(homeActivity.includes('dead.destroy()'));
+assert(!/ui\\.post \\{ if \\(!isFinishing && !isDestroyed\\) recreate\\(\\) \\}/.test(homeActivity));
+assert(homeActivity.includes('private fun restoreTerminalSession(target: WebView)'));
+assert(homeActivity.includes('activeTerminalSessionId = s.id'));
+assert(homeActivity.includes('terminalSessions.containsKey(sid)'));
+assert(homeActivity.includes('terminalOutput.length > 65_536'));
+assert(homeActivity.includes('fun openAgent(mode: String)'));
+assert(homeActivity.includes('fun termOpen()'));
+assert(homeActivity.includes('fun termWrite(sid: String, data: String)'));
+assert(homeActivity.includes('fun termKill(sid: String)'));
+assert(homeActivity.includes('terminalSessions.values.forEach { it.kill() }'));
+
 const script = fs.readFileSync(path.join(__dirname, '..', 'terminal-agent-workspace.sh'), 'utf8');
 assert(script.includes('git -C "$WORKSPACE" worktree add -b "$branch" "$path" "$base"'));
 assert(script.includes('git -C "$path" config nino.candidateBaseSha "$base"'));
