@@ -162,36 +162,83 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
 }
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
- const map=new Map();for(const e of ad.entries){if(!e||typeof e.path!=='string'||map.has(e.path))return bad('duplicate/invalid admission path');map.set(e.path,e);}
- const snapshot=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8'));
+ if(!roles||typeof roles!=='object'||Array.isArray(roles))return bad('file-roles.json schema invalid');
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
+ const map=new Map();
+ for(const e of ad.entries){
+  if(!e||!safeRepoRelativePath(e.path)||map.has(e.path))return bad('duplicate/invalid admission path');
+  map.set(e.path,e);
+ }
+ const snapshotFile=resolveRepoFile(root,SNAPSHOT,rootReal);
+ if(!snapshotFile.ok)return bad('candidate PR #205 snapshot is missing or unsafe: '+snapshotFile.reason);
+ let snapshot;
+ try{snapshot=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return bad('candidate PR #205 snapshot cannot be parsed: '+e.message);}
+ if(!snapshot||!Array.isArray(snapshot.files))return bad('candidate PR #205 snapshot schema invalid');
  const ancestorPaths=new Set(snapshot.files.map(x=>x.path));
  const scripts=changed.filter(x=>SCRIPT.test(x.path));
- for(const c of scripts){const e=map.get(c.path);if(!e)return bad('script quarantined: missing admission record for '+c.path);
- if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
- if(ancestorPaths.has(c.path)){
-  const preserved=validateCapabilityPreservation(root,c,e,workflowRoot);if(!preserved.ok)return preserved;
-  if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a PR #205-derived script requires a detailed retirement reason: '+c.path);
+ let evidenceRoot=workflowRoot||root,evidenceReal;
+ try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('workflow evidence root cannot be resolved: '+e.message);}
+ const workflowDir=resolveRepoDir(evidenceRoot,'.github/workflows',evidenceReal);
+ if(!workflowDir.ok)return bad('trusted workflow directory is missing or unsafe: '+workflowDir.reason);
+ let workflowFiles=[];
+ try{
+  for(const name of fs.readdirSync(workflowDir.path).filter(x=>/\.ya?ml$/i.test(x))){
+   const file=resolveRepoFile(evidenceRoot,'.github/workflows/'+name,evidenceReal);
+   if(!file.ok)return bad('trusted workflow file is missing or unsafe: '+name+' ('+file.reason+')');
+   workflowFiles.push(fs.readFileSync(file.path,'utf8'));
+  }
+ }catch(e){return bad('cannot read trusted workflow files: '+e.message);}
+ if(workflowRoot){
+  const trustedLedgerFile=resolveRepoFile(workflowRoot,ADMISSION,evidenceReal);
+  if(!trustedLedgerFile.ok)return bad('trusted-base script admission ledger is missing or unsafe: '+trustedLedgerFile.reason);
+  let trustedLedger;
+  try{trustedLedger=JSON.parse(fs.readFileSync(trustedLedgerFile.path,'utf8'));}catch(e){return bad('trusted-base script admission ledger cannot be parsed: '+e.message);}
+  if(!trustedLedger||trustedLedger.schema_version!==1||trustedLedger.baseline_commit!==BASELINE_COMMIT||!Array.isArray(trustedLedger.entries))return bad('trusted-base script admission ledger schema/baseline invalid');
+  const trustedPaths=new Set();
+  for(const entry of trustedLedger.entries){
+   if(!entry||!safeRepoRelativePath(entry.path)||trustedPaths.has(entry.path))return bad('trusted-base script admission ledger has duplicate/invalid paths');
+   trustedPaths.add(entry.path);
+   if(!map.has(entry.path))return bad('historical admission record removed from candidate ledger: '+entry.path);
+  }
  }
- if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
- if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
- if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
- if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
- const wfDir=path.join(workflowRoot||root,'.github','workflows');
- const workflowFiles=fs.existsSync(wfDir)?fs.readdirSync(wfDir).filter(x=>/\.ya?ml$/i.test(x)).map(x=>fs.readFileSync(path.join(wfDir,x),'utf8')):[];
- for(const t of e.tests){
-  if(typeof t!=='string'||!fs.existsSync(path.join(root,t)))return bad('missing regression test: '+t);
-  if(!workflowFiles.some(w=>w.includes(t)))return bad('regression test is not wired into a GitHub Actions workflow: '+t);
- }
- if(c.status!=='D'&&(!fs.existsSync(path.join(root,c.path))||typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script missing or lacks meaningful file role: '+c.path);
+ for(const c of scripts){
+  if(!safeRepoRelativePath(c.path))return bad('changed script path is unsafe: '+c.path);
+  const e=map.get(c.path);
+  if(!e)return bad('script quarantined: missing admission record for '+c.path);
+  if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
+  if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a script requires a detailed retirement reason: '+c.path);
+  if(c.status!=='D'){
+   const candidate=resolveRepoFile(root,c.path,rootReal);
+   if(!candidate.ok)return bad('changed script is missing or unsafe: '+c.path+' ('+candidate.reason+')');
+  }
+  if(ancestorPaths.has(c.path)){
+   const preserved=validateCapabilityPreservation(root,c,e,workflowRoot);
+   if(!preserved.ok)return preserved;
+  }
+  if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
+  if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
+  if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
+  if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
+  for(const testPath of e.tests){
+   if(!safeRepoRelativePath(testPath))return bad('unsafe regression test path: '+testPath);
+   const testFile=resolveRepoFile(root,testPath,rootReal);
+   if(!testFile.ok)return bad('regression test is missing or unsafe: '+testPath+' ('+testFile.reason+')');
+   if(!workflowFiles.some(w=>w.includes(testPath)))return bad('regression test is not wired into a trusted GitHub Actions workflow: '+testPath);
+  }
+  if(c.status!=='D'&&(typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script lacks meaningful file role: '+c.path);
  }
  for(const [k,e] of map){
   if(scripts.some(x=>x.path===k))continue;
-  // Preserve historical admission records for already-admitted scripts. They
-  // must still point to an existing script, unless the record documents a
-  // previously accepted retirement. New/changed scripts still require an
-  // exact current-diff record above.
-  if(e.change==='D'&&typeof e.retirement_reason==='string'&&e.retirement_reason.trim().length>=40)continue;
-  if(!fs.existsSync(path.join(root,k)))return bad('historical admission record points to a missing script without a retirement record: '+k);
+  if(e.change==='D'){
+   if(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40)return bad('historical retirement record lacks a detailed reason: '+k);
+   const retired=resolveRepoFile(root,k,rootReal);
+   if(retired.ok)return bad('retired admission record still points to an existing file: '+k);
+   if(!retired.missing)return bad('retired admission path is unsafe: '+k+' ('+retired.reason+')');
+   continue;
+  }
+  const historical=resolveRepoFile(root,k,rootReal);
+  if(!historical.ok)return bad('historical admission record points to a missing or unsafe script: '+k+' ('+historical.reason+')');
  }
  return {ok:true,errors:[],value:{scripts:scripts.length}};
 }
