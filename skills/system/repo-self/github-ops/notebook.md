@@ -36,7 +36,7 @@
 - **Research-only:** #28's NumPy Transformer and tests remain under `research/llm/`; this is useful research, not an app-runtime model upgrade or evidence of better Thai generation.
 
 ### Unique closed-PR benefits recovered in this branch
-- **#160:** restored the missing per-session runtime capability-discovery and execution-surface selection rules in `github-ops/Skill.md`; `skills/_gates.md` now routes every NINO repository session through that bootstrap. Only stable guidance was recovered; stale environment-specific commands and blanket test requirements were not copied.
+- **#160:** restored the missing per-session runtime capability-discovery and execution-surface selection rules in the `github-ops` notebook; `skills/_gates.md` now routes every NINO repository session to `docs/NINO_OPERATOR_START_HERE.md` and that notebook. The pinned `github-ops/Skill.md` remains byte-for-byte unchanged. Only stable guidance was recovered; stale environment-specific commands and blanket test requirements were not copied.
 - **#212:** its unique Claude-authored Entry 006 was absent from the main continuity log. Its durable lesson and historical evidence pointer are preserved in this skill notebook, without copying old SHAs/CI into current status. The perspective-budget implementation itself is already on main via the later consolidation; do not cherry-pick the old #213 branch.
 
 ### Evidence boundaries
