@@ -67,3 +67,13 @@
 .np-tv-knobs{position:absolute;left:0;right:0;bottom:8px;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;pointer-events:none}
 .np-knob{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#ffd6e8 60%,#f3a6c6);border:2px solid #ffb8d6;box-shadow:0 3px 0 #e693b8}
 .np-grill{width:64px;height:12px;border-radius:8px;background:repeating-linear-gradient(90deg,#f7a9cb 0 6px,transparent 6px 12px)}
+
+/* NINO arcade console v2 — keeps the original pixel controls and input hitboxes. */
+.np-console{width:min(100%,460px);padding:16px 14px 14px;background:linear-gradient(155deg,#1a2940,#0b1424 72%);border:1px solid rgba(117,229,255,.42);border-radius:18px;box-shadow:0 18px 44px #0009,inset 0 1px #ffffff16,0 0 24px rgba(117,229,255,.08)}
+.np-console:before,.np-console:after{border-color:#75e5ff}.np-label{color:#9beeff;letter-spacing:.2em;text-shadow:0 0 10px #75e5ff55}
+.np-btn{font-size:12px;line-height:1.25;letter-spacing:.06em;color:#edf8ff;background:linear-gradient(180deg,#243b58,#13243a);border:1px solid rgba(117,229,255,.32);border-radius:10px;box-shadow:0 3px 0 #050b14,inset 0 1px #ffffff17;min-height:42px;padding:9px 12px;touch-action:manipulation}
+.np-btn:active,.np-btn.np-on{transform:translateY(2px);background:linear-gradient(180deg,#245c78,#173a58);box-shadow:0 1px 0 #050b14,0 0 16px #75e5ff55;border-color:#75e5ff;color:#fff}
+.np-shoulder .np-btn{border-radius:10px;color:#a6eddb;border-color:#3b8b83;min-height:38px}.np-grid3{gap:5px}#np-dpad .np-btn{border-radius:10px;color:#9ceeff}
+#np-face .np-btn{border-radius:50%;min-width:46px;min-height:46px;border-color:rgba(255,154,203,.45);background:linear-gradient(145deg,#53324f,#29213d)}
+.np-btn:focus-visible{outline:2px solid #a8f2ff;outline-offset:3px}
+@media(max-height:560px){.np-console{padding:9px 10px}.np-btn{min-height:36px;padding:6px 9px}}@media(prefers-reduced-motion:reduce){.np-btn{transition:none!important}}

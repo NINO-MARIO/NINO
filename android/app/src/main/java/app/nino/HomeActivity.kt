@@ -49,6 +49,8 @@ class HomeActivity : Activity() {
         private const val DIAG_LINES = 8
         private const val RENDER_MS = 200L
         private const val COLLAPSE_MS = 1000L
+        // Shared across Activity recreation so renderer crash retries are bounded process-wide.
+        private val renderDeaths = ArrayList<Long>()
     }
 
     private var web: WebView? = null
@@ -64,6 +66,11 @@ class HomeActivity : Activity() {
     @Volatile
     private var terminalDestroyed = false
     private val terminalSessions = ConcurrentHashMap<String, Shell.Session>()
+    // Keep the active shell session and a bounded output tail alive while only the WebView renderer is replaced.
+    @Volatile private var activeTerminalSessionId: String? = null
+    private val terminalOutputLock = Any()
+    private val terminalOutput = StringBuilder()
+    private var homeRoot: FrameLayout? = null
     private val llmExecutor = Executors.newSingleThreadExecutor()
     private val llmJobs = ConcurrentHashMap<String, AtomicBoolean>()
     private val llm: NinoLlm get() = NinoApp.instance.llm
@@ -254,7 +261,19 @@ class HomeActivity : Activity() {
 
         @JavascriptInterface
         fun launchApp(pkg: String) {
-            runOnUiThread { AppInfo.launch(this@HomeActivity, pkg) }
+            val target = pkg.take(256)
+            cancelHomeLlmJobs()
+            try {
+                // Release the large local model before handing the device to a user-installed app.
+                llmExecutor.execute {
+                    try { NinoApp.instance.unloadLlmIfInitialized() } catch (_: Throwable) { }
+                    ui.post {
+                        if (!terminalDestroyed) AppInfo.launch(this@HomeActivity, target)
+                    }
+                }
+            } catch (_: Exception) {
+                runOnUiThread { if (!terminalDestroyed) AppInfo.launch(this@HomeActivity, target) }
+            }
         }
 
         @JavascriptInterface
@@ -304,6 +323,10 @@ class HomeActivity : Activity() {
         @JavascriptInterface
         fun termKill(sid: String) {
             val s = terminalSessions.remove(sid)
+            if (activeTerminalSessionId == sid) {
+                activeTerminalSessionId = null
+                synchronized(terminalOutputLock) { terminalOutput.setLength(0) }
+            }
             s?.kill()
         }
 
@@ -312,14 +335,20 @@ class HomeActivity : Activity() {
                 ui.post { terminalCallback("ninoHomeTerminalOpened", "''") }
                 return
             }
+            synchronized(terminalOutputLock) { terminalOutput.setLength(0) }
             Thread {
                 try {
                     val s = NinoApp.instance.shell.open(object : Shell.Sink {
                         override fun onOutput(sid: String, data: String) {
+                            synchronized(terminalOutputLock) {
+                                terminalOutput.append(data)
+                                if (terminalOutput.length > 65_536) terminalOutput.delete(0, terminalOutput.length - 65_536)
+                            }
                             terminalText(data)
                         }
                         override fun onExit(sid: String, code: Int) {
                             terminalSessions.remove(sid)
+                            if (activeTerminalSessionId == sid) activeTerminalSessionId = null
                             ui.post {
                                 terminalCallback(
                                     "ninoHomeTerminalExit",
@@ -334,6 +363,7 @@ class HomeActivity : Activity() {
                         return@Thread
                     }
                     terminalSessions[s.id] = s
+                    activeTerminalSessionId = s.id
                     ui.post {
                         terminalCallback("ninoHomeTerminalOpened", JSONObject.quote(s.id))
                     }
@@ -418,6 +448,35 @@ class HomeActivity : Activity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
+        val diagText = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setBackgroundColor(0xAA000000.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setPadding(16, 8, 16, 8)
+            isClickable = true
+            isFocusable = false
+            setOnClickListener {
+                ui.removeCallbacks(collapseTask)
+                collapsed = !collapsed
+                renderDiag()
+            }
+        }
+        diagView = diagText
+        val root = FrameLayout(this)
+        root.addView(
+            diagText,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        )
+        homeRoot = root
+        setContentView(root)
+        attachHomeWebView()
+        diag("HomeActivity เริ่ม \${elapsed()}")
+    }
+
+    /** Create or replace only the Home WebView; the Activity and native Terminal Agent sessions remain alive. */
+    private fun attachHomeWebView() {
+        val root = homeRoot ?: return
+        if (isFinishing || isDestroyed) return
         val view = WebView(this)
         view.settings.javaScriptEnabled = true
         view.settings.allowFileAccess = false
@@ -437,32 +496,44 @@ class HomeActivity : Activity() {
                 collapsed = false
                 progress = 0
                 ui.removeCallbacks(collapseTask)
-                diag("เริ่มโหลด ${elapsed()}")
+                diag("เริ่มโหลด \${elapsed()}")
             }
 
             override fun onPageFinished(v: WebView, url: String?) {
-                diag("โหลดเสร็จ ${elapsed()}")
+                diag("โหลดเสร็จ \${elapsed()}")
                 v.evaluateJavascript("(typeof window.ninoHomeGrid) + ' ' + document.readyState") { r ->
-                    diag("JS: $r ${elapsed()}")
+                    diag("JS: $r \${elapsed()}")
                     if (!hadProblem && r.contains("complete")) {
                         progress = 100
                         ui.removeCallbacks(collapseTask)
                         ui.postDelayed(collapseTask, COLLAPSE_MS)
                         scheduleRender()
+                        restoreTerminalSession(v)
                     }
                 }
             }
 
             override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) diag("โหลดไม่ได้ code=${error.errorCode} ${error.description}", problem = true)
+                if (request.isForMainFrame) diag("โหลดไม่ได้ code=\${error.errorCode} \${error.description}", problem = true)
             }
 
             override fun onReceivedHttpError(v: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                diag("HTTP ${response.statusCode} ${request.url}", problem = true)
+                if (request.isForMainFrame) diag("HTTP \${response.statusCode} \${request.url}", problem = true)
             }
 
             override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
-                diag("เรนเดอร์หยุด didCrash=${detail.didCrash()}", problem = true)
+                diag("เรนเดอร์หยุด didCrash=\${detail.didCrash()} — กำลังกู้คืนหน้าโฮม", problem = true)
+                val now = SystemClock.elapsedRealtime()
+                renderDeaths.add(now)
+                renderDeaths.removeAll { now - it > 60_000L }
+                if (renderDeaths.size <= 3) {
+                    ui.post { recoverHomeWebView(v) }
+                } else {
+                    ui.post {
+                        disposeDeadHomeWebView(v)
+                        diag("WebView หยุดซ้ำหลายครั้ง กรุณาอัปเดต Android System WebView", problem = true)
+                    }
+                }
                 return true
             }
         }
@@ -473,48 +544,79 @@ class HomeActivity : Activity() {
             }
 
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
-                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) diag(problem = true, msg = "js error: ${m.message()}".take(160))
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) diag(problem = true, msg = "js error: \${m.message()}".take(160))
                 return true
             }
         }
-
-        val diagText = TextView(this).apply {
-            setTextColor(Color.WHITE)
-            setBackgroundColor(0xAA000000.toInt())
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            setPadding(16, 8, 16, 8)
-            isClickable = true
-            isFocusable = false
-            setOnClickListener {
-                ui.removeCallbacks(collapseTask)
-                collapsed = !collapsed
-                renderDiag()
-            }
-        }
-        diagView = diagText
-        val root = FrameLayout(this)
         root.addView(
-            view,
+            view, 0,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
-        root.addView(
-            diagText,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        )
-        setContentView(root)
         web = view
-        diag("HomeActivity เริ่ม ${elapsed()}")
         view.loadUrl(URL)
     }
 
+    /** Android requires a dead renderer's WebView to be detached and destroyed, not reused. */
+    private fun disposeDeadHomeWebView(dead: WebView) {
+        if (web === dead) web = null
+        try {
+            homeRoot?.removeView(dead)
+            dead.stopLoading()
+            dead.removeJavascriptInterface("NinoHome")
+            dead.destroy()
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun recoverHomeWebView(dead: WebView) {
+        if (isFinishing || isDestroyed) {
+            disposeDeadHomeWebView(dead)
+            return
+        }
+        disposeDeadHomeWebView(dead)
+        attachHomeWebView()
+    }
+
+    /** Rebind the existing native shell session after the renderer has been replaced. */
+    private fun restoreTerminalSession(target: WebView) {
+        val sid = activeTerminalSessionId ?: return
+        if (!terminalSessions.containsKey(sid)) return
+        target.evaluateJavascript("window.ninoHomeTerminalOpened(\${JSONObject.quote(sid)})", null)
+        val output = synchronized(terminalOutputLock) { terminalOutput.toString() }
+        if (output.isNotEmpty()) {
+            target.evaluateJavascript("window.ninoHomeTerminalOutput(\${JSONObject.quote(output)})", null)
+        }
+    }
+
     /** กลับมาที่หน้าโฮมหลังเปิดแอปอื่น: อ่านรายการแอปใหม่ (แอปที่เพิ่งติดตั้งจะขึ้นในลิ้นชัก) */
+    override fun onPause() {
+        web?.evaluateJavascript("window.dispatchEvent(new Event('nino:background'))", null)
+        web?.onPause()
+        web?.pauseTimers()
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        web?.resumeTimers()
+        web?.onResume()
+        web?.evaluateJavascript("window.dispatchEvent(new Event('nino:foreground'))", null)
         diag("onResume ${elapsed()}")
         web?.evaluateJavascript(
             "(function(){try{window.ninoHomeGrid&&window.ninoHomeGrid.refresh&&window.ninoHomeGrid.refresh();}catch(e){}})();",
             null
         )
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        diag("memory trim level=$level")
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            web?.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('nino:memory-pressure',{detail:{level:$level}}))",
+                null
+            )
+        }
     }
 
     override fun onDestroy() {

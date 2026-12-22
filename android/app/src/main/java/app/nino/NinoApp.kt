@@ -56,6 +56,21 @@ class NinoApp : Application() {
         installCrashHandler()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::log.isInitialized) log.log(RingLog.I, "memory", "process trim level=$level")
+        // Android owns other apps' process lifecycle. Release NINO's native model while
+        // backgrounded so foreground user apps have more available memory.
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND && llmDelegate.isInitialized()) {
+            Thread {
+                try { llmDelegate.value.unload() }
+                catch (e: Throwable) {
+                    if (::log.isInitialized) log.log(RingLog.W, "memory", "background model release failed: ${e.javaClass.simpleName}")
+                }
+            }.apply { isDaemon = true; name = "nino-background-memory-release"; start() }
+        }
+    }
+
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->

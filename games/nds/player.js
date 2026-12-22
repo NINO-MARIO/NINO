@@ -256,11 +256,7 @@ var NDS_PLAYER = (function () {
     var pauseBtn = el('button', 'np-btn', 'หยุดชั่วคราว');
     pauseBtn.type = 'button'; pauseBtn.id = 'np-pause';
     pauseBtn.addEventListener('click', function () {
-      paused = !paused;
-      if (paused) flushSave();
-      pauseBtn.textContent = paused ? 'เล่นต่อ' : 'หยุดชั่วคราว';
-      pauseBtn.classList.toggle('np-on', paused);
-      io.toast(paused ? 'พักเกมไว้แล้วค่ะ' : 'เล่นต่อเลยค่ะ');
+      setPaused(!paused, true);
     });
     var shotBtn = el('button', 'np-btn', 'ถ่ายรูป');
     shotBtn.type = 'button';
@@ -459,6 +455,28 @@ var NDS_PLAYER = (function () {
     if (ac && ac.state === 'running') ac.suspend();
     if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
   }
+  function setPaused(value, notify) {
+    if (!playing) return;
+    paused = !!value;
+    if (paused) {
+      releaseAll();
+      flushSave();
+      if (ac && ac.state === 'running') ac.suspend();
+      if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
+    } else {
+      ensureAudio();
+    }
+    var pb = $('np-pause');
+    if (pb) {
+      pb.textContent = paused ? 'เล่นต่อ' : 'หยุดชั่วคราว';
+      pb.classList.toggle('np-on', paused);
+    }
+    if (notify && io.toast) io.toast(paused ? 'พักเกมไว้แล้วค่ะ' : 'เล่นต่อเลยค่ะ');
+  }
+  window.addEventListener('nino:background', function () { setPaused(true, false); });
+  window.addEventListener('pagehide', function () { setPaused(true, false); });
+  window.addEventListener('nino:memory-pressure', function () { setPaused(true, false); });
+
   function sumOf(bytes) {
     var h = 2166136261 >>> 0;                       /* FNV-1a 32 บิต */
     for (var i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 16777619) >>> 0; }
@@ -497,7 +515,7 @@ var NDS_PLAYER = (function () {
     }
   }
   return {
-    init: init, start: start, stop: stop,
+    init: init, start: start, stop: stop, setPaused: setPaused,
     beforeFrame: beforeFrame, afterFrame: afterFrame,
     isPaused: function () { return paused; },
     status: function () { return !playing ? 'stopped' : paused ? 'paused' : !ready ? 'loading' : 'running'; },
