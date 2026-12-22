@@ -49,8 +49,9 @@ class HomeActivity : Activity() {
         private const val DIAG_LINES = 8
         private const val RENDER_MS = 200L
         private const val COLLAPSE_MS = 1000L
-        // Survives Activity recreation so repeated renderer crashes are bounded process-wide.
-        }
+        // Shared across Activity recreation so renderer crash retries are bounded process-wide.
+        private val renderDeaths = ArrayList<Long>()
+    }
 
     private var web: WebView? = null
     private var diagView: TextView? = null
@@ -61,7 +62,6 @@ class HomeActivity : Activity() {
     private var collapsed = false
     private var hadProblem = false
     private var renderQueued = false
-    private val renderDeaths = ArrayList<Long>()
     private var terminalGranted = false
     @Volatile
     private var terminalDestroyed = false
