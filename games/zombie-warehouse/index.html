@@ -3089,5 +3089,13 @@ window.__ZG = {
 })();
 
 </script>
+<script>
+window.addEventListener('nino:memory-pressure', function () {
+  try {
+    var game = window.__ZG;
+    if (game && game.state && game.state.mode === 'play' && typeof game.pauseGame === 'function') game.pauseGame();
+  } catch (_) {}
+});
+</script>
 </body>
 </html>
