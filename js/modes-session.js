@@ -8,7 +8,7 @@ function createInitialSession() {
 
 let session = createInitialSession();
 const orchestratorState = {
-    step: 0, history: [], done: false, pendingQuestion: null, paused: false, pendingUserText: '', planOnlyCount: 0, validationRetries: 0, hardBlockCount: 0, llmCallCount: 0, gateRetries: 0, noopCount: 0, phase: 'PLAN'
+    step: 0, history: [], done: false, pendingQuestion: null, paused: false, pendingUserText: '', resumeOnBoot: false, resumeInProgress: false, planOnlyCount: 0, validationRetries: 0, hardBlockCount: 0, llmCallCount: 0, gateRetries: 0, noopCount: 0, phase: 'PLAN'
 };
 let vectorStore = new VectorStore();
 let episodicStore = new EpisodicMemory();
@@ -447,6 +447,7 @@ function snapshotOrchestratorCheckpoint() {
         done: !!orchestratorState.done,
         pendingQuestion: orchestratorState.pendingQuestion,
         pendingUserText: orchestratorState.pendingUserText,
+        resumeOnBoot: !!orchestratorState.resumeOnBoot,
         paused: !!orchestratorState.paused,
         planOnlyCount: orchestratorState.planOnlyCount,
         validationRetries: orchestratorState.validationRetries,
@@ -522,6 +523,8 @@ async function restoreSession() {
                     done: !!cp.done,
                     pendingQuestion: typeof cp.pendingQuestion === 'string' ? cp.pendingQuestion.slice(0, 2000) : null,
                     pendingUserText: typeof cp.pendingUserText === 'string' ? cp.pendingUserText.slice(0, 6000) : '',
+                    resumeOnBoot: cp.resumeOnBoot === true && typeof cp.pendingUserText === 'string' && !!cp.pendingUserText,
+                    resumeInProgress: false,
                     paused: !!cp.paused,
                     planOnlyCount: Number.isInteger(cp.planOnlyCount) ? cp.planOnlyCount : 0,
                     validationRetries: Number.isInteger(cp.validationRetries) ? cp.validationRetries : 0,
@@ -568,6 +571,14 @@ async function restoreSession() {
         }
         session.messages = messages;
         session.phase = Math.max(1, messages.filter(m => m.sender === 'user').length + 1);
+        // Startup is the explicit continuation entry point for interrupted, non-interactive work.
+        // A checkpoint waiting for an answer remains paused and is never auto-advanced.
+        if (orchestratorState.resumeOnBoot && !orchestratorState.paused && !orchestratorState.pendingQuestion && orchestratorState.pendingUserText) {
+            setTimeout(() => {
+                if (typeof resumeOrchestratorFromCheckpoint === 'function')
+                    resumeOrchestratorFromCheckpoint().catch(err => console.error('checkpoint resume failed:', err));
+            }, 1000);
+        }
         return !!snap;
     }
     catch (_) {
