@@ -593,7 +593,36 @@ c2.ninoSys._hook();
   }
 
 
-  console.log('== pull-request merge readiness');
+  console.log('== orchestrator creator intent ingress guard');
+  {
+    let orch, routed = '', capturedIntent = null, ghTouches = 0;
+    const gh = {
+      wantsGH() { ghTouches++; return true; },
+      resetTurn() {},
+      setActive() {},
+      ensureTree: async function () {},
+      setHooks() {}
+    };
+    orch = load('js/orchestrator-tools.js', {
+      ninoGH: gh,
+      ninoFocusChat: {
+        chatTurn: async function (text) {
+          routed = text;
+          capturedIntent = orch.ninoCreatorIntent;
+          return { reply: 'handled by chat path', done: true };
+        }
+      }
+    });
+    const result = await orch.orchestratorRun('How do I upgrade ChatGPT Free?');
+    eq(routed, 'How do I upgrade ChatGPT Free?', 'orchestrator hands product-only request to the chat handler');
+    eq(ghTouches, 0, 'product-only request is stopped before GitHub routing or tree access');
+    eq(capturedIntent && capturedIntent.target, 'CHATGPT_PRODUCT', 'temporary intent envelope identifies the product target');
+    eq(capturedIntent && capturedIntent.mutationAllowed, false, 'product-only request explicitly denies NINO mutation');
+    eq(orch.ninoCreatorIntent, null, 'temporary intent envelope is cleared after chat handoff');
+    eq(result.reply, 'handled by chat path', 'orchestrator returns the chat handler result');
+  }
+  
+    console.log('== pull-request merge readiness');
   {
     const mergeGuard = require('../merge-guard.js');
     ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 0 }).ok,

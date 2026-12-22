@@ -228,7 +228,41 @@ function toolAutoRecover(call, result) {
     return { action: 'stop', hint: 'No auto-recovery: ' + err.slice(0, 200), retry: false };
 }
 
+function isChatGPTProductOnlyRequest(userText) {
+    const text = String(userText || '').trim();
+    if (!/\bchatgpt\b/i.test(text))
+        return false;
+    const explicitNinoTarget = /\b(?:in|for|within)\s+(?:the\s+)?NINO\b|\bNINO(?:'s)?\s+(?:app|project|repo|code|integration|tools|lane)\b|(?:ใน|ของ|สำหรับ)\s*NINO\b|(?:อัปเกรด|อัพเกรด|upgrade)\s+NINO\b|ChatGPT\s+Tools\s+Lane/i.test(text);
+    return !explicitNinoTarget;
+}
+
 async function orchestratorRun(userText) {
+    window.ninoCreatorIntent = null;
+    if (isChatGPTProductOnlyRequest(userText)) {
+        window.ninoCreatorIntent = {
+            instructionRaw: String(userText || ''),
+            intentClass: 'QUESTION',
+            target: 'CHATGPT_PRODUCT',
+            mutationAllowed: false,
+            source: 'orchestrator-entry-guard'
+        };
+        try {
+            if (window.ninoFocusChat && typeof window.ninoFocusChat.chatTurn === 'function')
+                return await window.ninoFocusChat.chatTurn(String(userText || ''));
+            return {
+                reply: 'ข้อความนี้เกี่ยวกับผลิตภัณฑ์ ChatGPT ไม่ใช่งานแก้ไข NINO จึงไม่ได้เรียกเครื่องมือหรือแก้ไขรีโป',
+                action: 'explain',
+                filename: '',
+                code: '',
+                reasoning: 'creator-intent: CHATGPT_PRODUCT; no NINO tools invoked',
+                done: true,
+                tool_call: null
+            };
+        }
+        finally {
+            window.ninoCreatorIntent = null;
+        }
+    }
     let ghTurn = !!(window.ninoGH && window.ninoGH.wantsGH(userText));
     if (window.ninoGH) {
         window.ninoGH.resetTurn();
