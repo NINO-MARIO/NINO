@@ -563,6 +563,7 @@ async function resumeOrchestrator(userReply) {
     orchestratorState.paused = false;
     orchestratorState.resumeOnBoot = true;
     orchestratorState.history.push({ role: 'user', content: String(userReply || ''), toolResult: { question } });
+    if (typeof persistSession === 'function') await persistSession();
     const result = await orchestratorRun(originalTask + '\n\n[ANSWER]\n' + String(userReply || ''), { resume: true });
     if (result && result.paused) {
         orchestratorState.pendingUserText = originalTask;
