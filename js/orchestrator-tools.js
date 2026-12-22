@@ -460,7 +460,23 @@ ${formatAgentHistory(history)}`;
             if (item)
                 updateChecklistItem(item.id, 'in_progress');
             const _t0 = Date.now();
+            // Write-ahead checkpoint: a crash during dispatch must never look like a safe-to-replay step.
+            orchestratorState.inFlightTool = {
+                step: step,
+                name: String(call.name || ''),
+                args: call.args || {},
+                startedAt: Date.now()
+            };
+            if (typeof persistSession === 'function') {
+                const checkpointSaved = await persistSession();
+                if (checkpointSaved === false) {
+                    orchestratorState.inFlightTool = null;
+                    output = { reply: 'บันทึกจุดกู้คืนก่อนเรียกเครื่องมือไม่สำเร็จ จึงหยุดโดยไม่รันคำสั่งนี้', action: 'explain', filename: '', code: '', reasoning: 'pre-dispatch checkpoint failed', done: true };
+                    break;
+                }
+            }
             const result = await dispatchTool(call);
+            orchestratorState.inFlightTool = null;
             if (window.ninoAgent)
                 window.ninoAgent.noteTool(call.name, JSON.stringify(result && result.result != null ? result.result : '').length, Date.now() - _t0);
             if (item) {
@@ -559,6 +575,7 @@ async function resumeOrchestrator(userReply) {
     }
     const question = orchestratorState.pendingQuestion;
     const originalTask = orchestratorState.pendingUserText;
+    orchestratorState.recoveryRequired = false;
     orchestratorState.pendingQuestion = null;
     orchestratorState.paused = false;
     orchestratorState.resumeOnBoot = true;
