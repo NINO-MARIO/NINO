@@ -555,5 +555,6 @@ async function resumeOrchestrator(userReply) {
     const result = await orchestratorRun(originalTask + '\n\n[ANSWER]\n' + String(userReply || ''), { resume: true });
     if (result && result.paused) orchestratorState.pendingUserText = originalTask;
     else orchestratorState.pendingUserText = '';
+    if (typeof persistSession === 'function') await persistSession();
     return result;
 }
