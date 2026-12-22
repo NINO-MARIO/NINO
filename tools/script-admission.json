@@ -50,7 +50,7 @@
     },
     {
       "path": "house/guest-admission-model.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Exercise Honey Room guest-admission validation, evidence requirements, and fail-closed behavior.",
       "rationale": "The admission model needs direct regression coverage for malformed and boundary inputs before it is used by House coordination.",
       "reuse_check": "Uses the repository's existing Node assert test style and is wired into the House workflow; no new test framework was added.",
@@ -292,7 +292,7 @@
       "rationale": "The council must reject non-approved MBTI personas and keep the NINO mascot outside the participant roster.",
       "reuse_check": "Uses the existing House module and test conventions; does not add a scheduler, provider adapter, tool registry, or execution authority.",
       "tests": [
-        "house/test.js"
+        "house/guest-admission-model.test.js"
       ]
     },
     {
@@ -302,7 +302,7 @@
       "rationale": "The persona contract must reject unapproved MBTI identities, duplicate participants, and attempts to treat the NINO mascot as a council participant.",
       "reuse_check": "Uses Node assert and the existing House test runner; the test is required by house/test.js and does not add a new test framework.",
       "tests": [
-        "house/test.js"
+        "house/guest-admission-model.test.js"
       ]
     }
   ]
