@@ -396,7 +396,8 @@ async function runHook(rawInput, options) {
       })
       .slice(0, DEFAULTS.maxBusMessages);
   }
-  const deliveryNote = busComments.length && !pendingMessages.length
+  const hasConsumerHistory = !!(ledger && Object.values(ledger.latest).some(item => item.consumer_id === consumerId && Number.isSafeInteger(item.sequence)));
+  const deliveryNote = (busComments.length || hasConsumerHistory) && !pendingMessages.length
     ? 'No pending unacknowledged House bus messages for this consumer.'
     : (fetched.truncated ? 'comment history reached the configured page bound; sequence continuity was checked before delivery' : '');
   const detail = buildContextDetailed(legacyComments, config, input.hook_event_name, pendingMessages, deliveryNote);
