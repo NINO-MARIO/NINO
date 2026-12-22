@@ -105,6 +105,9 @@ function evaluatePromotion(task, evidence, now = Date.now()) {
   try { requireSha(evidence.baseSha, 'baseSha'); } catch (e) { problems.push(e.message); }
   try { requireSha(evidence.mainSha, 'mainSha'); } catch (e) { problems.push(e.message); }
   try { requireSha(evidence.rollbackPlanSha, 'rollbackPlanSha'); } catch (e) { problems.push(e.message); }
+  try { requireDigest(evidence.diffReviewDigest, 'diffReviewDigest'); } catch (e) { problems.push(e.message); }
+  if (evidence.rollbackPlanSha !== task.rollbackPlanSha) problems.push('rollback plan evidence does not match the admitted candidate');
+  if (evidence.diffReviewDigest !== task.diffReviewDigest) problems.push('diff review evidence does not match the admitted candidate');
   if (task.riskTier === 'tier0') problems.push('Tier 0 is read-only and cannot be promoted as a code change');
   if (evidence.headSha !== task.headSha) problems.push('PR checks do not match the current candidate head');
   if (evidence.diffDigest !== task.diffDigest) problems.push('PR evidence diff digest does not match the admitted candidate');
@@ -183,6 +186,12 @@ function transition(task, event, evidence = {}, options = {}) {
       if (evidence.diffDigest !== task.diffDigest) fail('candidate evidence diff digest is stale');
       if (evidence.baseSha !== task.baseSha || evidence.currentMainSha !== task.baseSha) fail('candidate evidence base is stale');
       if (!allGatesPass(evidence.gates, task.requiredGates)) fail('every required candidate gate must be success; skipped is not pass');
+      if (task.riskTier !== 'tier0') {
+        requireSha(evidence.rollbackPlanSha, 'rollbackPlanSha');
+        requireDigest(evidence.diffReviewDigest, 'diffReviewDigest');
+        next.rollbackPlanSha = evidence.rollbackPlanSha;
+        next.diffReviewDigest = evidence.diffReviewDigest;
+      }
       if (task.riskTier === 'tier2' || task.riskTier === 'tier3') {
         requireDigest(evidence.testMatrixDigest, 'testMatrixDigest');
         requireDigest(evidence.auditRecordDigest, 'auditRecordDigest');
