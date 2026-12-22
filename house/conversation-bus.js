@@ -159,7 +159,7 @@ function readAfterCursor(envelopes, cursor) {
 }
 
 
-const DELIVERY_STATES = ['posted', 'fetched', 'hook_output_emitted', 'injected', 'acknowledged', 'completed'];
+const DELIVERY_STATES = ['posted', 'fetched', 'hook_output_emitted', 'injected', 'seen', 'acknowledged', 'completed'];
 
 function validateDelivery(value) {
   const errors = [];
