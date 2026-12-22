@@ -98,6 +98,10 @@ function parseBusComment(comment, config) {
   catch (_) { throw new Error('House bus comment contains invalid JSON'); }
   const checked = bus.validateEnvelope(envelope);
   if (!checked.ok) throw new Error('House bus envelope rejected: ' + checked.errors.join('; '));
+  if (envelope.sender !== 'assistant' || envelope.lane !== 'house' ||
+      envelope.kind !== 'task' || envelope.requires_ack !== true || !envelope.correlation_id) {
+    throw new Error('House task consumer accepts only ChatGPT-style assistant/house/task envelopes requiring acknowledgement');
+  }
   if (envelope.content.length > DEFAULTS.maxBusContentChars) throw new Error('House bus content exceeds the consumer context bound');
   if (envelope.evidence.some(value => value.length > 256) ||
       envelope.evidence.reduce((total, value) => total + value.length, 0) > 1024) {
