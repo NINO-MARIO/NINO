@@ -55,6 +55,10 @@
 
 `bash tools/setup-browser.sh` ติดตั้ง Playwright และ Chromium (ราว 650 MB ไม่รวมอยู่ในซิป) ขนาดจอที่เทสต์ใช้คือ 390 × 844 ตั้งค่าที่ `tools/test/harness.js`
 
+### Terminal Agent bounded candidate loop policy
+
+- `node tools/test/terminal-agent-loop-policy.test.js` ตรวจ state transitions, exact base/head SHA, required gates, retry ceiling, Tier 2/3 promotion evidence และการ fail-closed เมื่อ main ยังไม่มี branch protection
+
 ## 6. เครื่องมือตรวจอื่น ๆ
 
 - `tools/test/harness.js` เซิร์ฟเวอร์ในเครื่อง + Chromium + native-mock ใช้ร่วมกันทุกเทสต์เบราว์เซอร์
