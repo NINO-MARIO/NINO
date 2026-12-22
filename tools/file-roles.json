@@ -396,6 +396,7 @@
   "tools/sim/bus.js": "Flux-Sim P3: บัสควบคุม schema v1 (ตรรกะล้วน: สิทธิ์ origin อาร์กิวเมนต์ ล็อก 300 รายการ ปุ่มหยุด) ใช้ได้ทั้งเบราว์เซอร์และโหนด",
   "tools/sim/sim-agent.js": "Flux-Sim P2: ตัวแทนในกรอบแอป โหลดเฉพาะเมื่อ ?sim=1 โดยเซิร์ฟเวอร์ทดสอบ ไม่อยู่ในชุดแอปจริง ตอบ state และ native (op อนุญาต: info)",
   "tools/terminal-agent-loop-policy.js": "Pure bounded candidate-loop lifecycle and fail-closed promotion policy; no GitHub, shell, filesystem, or merge side effects",
+  "tools/terminal-agent-loop-policy.js": "Pure bounded candidate-loop lifecycle and fail-closed promotion policy; no GitHub, shell, filesystem, or merge side effects",
   "tools/terminal-agent-workspace.sh": "Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation",
   "tools/test-zip.sh": "ทดสอบ NINO.zip ตัวที่ส่งจริง: ตรวจซิป แตกลงโฟลเดอร์ใหม่ แล้วรันประตูตรวจ (และ verify-all ด้วย --full)",
   "tools/test/": "เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock",
