@@ -29,13 +29,19 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 |---|---|
 | `.gitignore` | รายการที่ git ไม่ติดตาม |
 | `.nojekyll` | บอก GitHub Pages ให้เสิร์ฟไฟล์ตามจริง (ไม่ผ่าน Jekyll) |
+| `ARCHITECTURE.md` | หน้าเริ่มต้นสถาปัตยกรรม NINO และลิงก์ไปยังแผนผังสถาปัตยกรรมฉบับละเอียด |
+| `BUILD_STATE.md` | สถานะ GitHub Actions, งาน Build, APK artifact, Release และหลักฐานที่ผูกกับ source SHA ล่าสุด |
 | `CHANGES.md` | บันทึกการเปลี่ยนแปลงแบบเล่าเรื่อง (อ่านเมื่อถูกขอ ไม่ต้องอ่านทุกรอบ) |
 | `DECISIONS.md` | เหตุผลของการตัดสินใจเชิงสถาปัตยกรรม (ตอบ 'ทำไมเป็นแบบนี้') |
-| `HANDOFF.md` | ส่งต่องานให้ AI รอบถัดไป: สถานะ คำสั่งเริ่มงาน กฎที่ห้ามหลุด สิ่งที่ยังไม่ได้ทำ (เขียนด้วยมือ) |
+| `HANDOFF.md` | NINO-specific session rules, task-type verification guidance, permanent app-update checks, and archived historical session notes; live GitHub state remains authoritative |
 | `NOW.md` | สถานะจริงของโปรเจกต์ สร้างอัตโนมัติจากโค้ด (node tools/make-now.js) อ่านก่อนเริ่มงานทุกครั้ง ห้ามแก้มือ |
+| `PROJECT_MAP.md` | แผนที่นำทางไฟล์ โครงสร้างรีโป และเอกสารแหล่งความจริงสำหรับ Agent |
 | `README.md` | แนะนำโปรเจกต์ + วิธีติดตั้ง/ใช้ |
+| `REPO_WORK_SIGNAL.md` | Persistent startup activation marker for the repository-level five-character work Council; directs sessions to refresh live GitHub state and the event-driven signal artifact. |
 | `Readme.html` | หน้านำทางไปคู่มือ PWABuilder (ตกค้างจากตอนสร้าง TWA) |
+| `SKILLS.md` | ดัชนีเส้นทางค้นหาและเลือกใช้ Skills ที่มีอยู่ในรีโป |
 | `Skill.md` | กติกาที่ไม่เปลี่ยนของ NINO (ถูกแนบในพรอมต์ทุกรอบ — สั้นไว้) ข้อเท็จจริงที่เปลี่ยนอยู่ที่ NOW.md |
+| `TASK_STATE.md` | สถานะงานปัจจุบัน Branch/PR/SHA และตำแหน่ง Terminal/Worktree ที่ตรวจสอบจริง |
 | `app.js` | จุดเริ่มแอป: ผูกปุ่ม/เหตุการณ์ UI เข้ากับโมดูลอื่น โหลดสุดท้าย |
 | `assetlinks.json` | Digital Asset Links ให้ TWA/APK ยืนยันโดเมน |
 | `chat.html` | หน้าแชท NINO เต็มรูปแบบ (ของเดิมจาก index.html) เปิดหลังล็อบบี้ มีปุ่มกลับล็อบบี้ |
@@ -70,9 +76,10 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `js/agent-online.js` | เอเจนต์ออนไลน์ (อากาศ ค่าเงิน สถานที่ วิกิ): เรียก API ได้เฉพาะ 6 โฮสต์ที่อนุมัติ ผ่าน https และ timeout 9 วินาที ปิดไว้ก่อน (สวิตช์ nino.agentOnline) |
 | `js/amongai-core.js` | แกนเกม Among AI: เครื่องจำลองและสมองผู้เล่นจาก among-us-ai (MIT) รวมเป็นไฟล์เดียวให้รันในเบราว์เซอร์ (สร้างจาก among-us-ai/src ด้วยการห่อโมดูล ไม่แก้กติกา) |
 | `js/amongai.js` | หน้าเกม Among AI ในแอป: ปุ่มเปิดบนแถบเครื่องมือ แผนที่ ฟีดเหตุการณ์ และต่อสมองกับโมเดลที่ NINO ตั้งไว้ |
+| `js/answer-stream.js` | ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย |
 | `js/api-guard.js` | ตัวคุมการเรียกเครือข่าย: timeout, retry พร้อมถอยหลัง, ตัวตัดวงจรต่อโฮสต์, รู้สถานะออนไลน์/ออฟไลน์ |
 | `js/assoc-recall.js` | การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม) |
-| `js/auto-route.js` | เลือกโหมดงานอัตโนมัติจากข้อความ (แก้แอป / คุย / Local AI / Workshop) แทนปุ่มโฟกัสแมนนวล |
+| `js/auto-route.js` | ตัวเลือกเส้นทางจากเจตนาข้อความ: คำถาม ChatGPT ที่ไม่ระบุเป้าหมาย NINO เข้าโหมดแชต; งานที่ระบุเป้าหมาย NINO เข้าโหมดงาน; ข้อความทั่วไปใช้เส้นทางคุย/ออฟไลน์ |
 | `js/boot.js` | ลงทะเบียน service worker (เว็บล้วน) + รีโหลดเมื่อมีตัวควบคุมใหม่ |
 | `js/brain.js` | สมองของมิ้ม: ความจำจาก 'จำไว้ว่า…' และ 'ลืม…' ชั้นความรู้จาก 'สอนมิ้ม: …' หรือนำเข้าเอกสาร ค้นด้วยคำที่ตัดได้ (BM25) แล้วฉีดเข้าคำสั่งระบบ เก็บใน localStorage |
 | `js/button-fx.js` | เอฟเฟกต์กดปุ่มเดียวกันทั้งแอป: เส้นขาววิ่งซ้ายไปขวาและกระพริบ ไม่เกิน 3 ครั้งต่อวินาที ปิดตาม reduced-motion |
@@ -119,7 +126,7 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `js/llm-providers.js` | เรียกโมเดล (Gemini / OpenAI-compatible: 9arm / Local) + ลองโมเดลสำรอง |
 | `js/llm-roster-ui.js` | หน้าตั้งค่าโมเดลที่เปิดพร้อมกัน ใต้การ์ดเส้นทาง LLM: เพิ่ม เปิด/ปิด บทบาท ลำดับ ทดสอบ ลบ (ทดสอบด้วย tools/test/llm-roster-ui-test.js) |
 | `js/llm-roster.js` | ทะเบียนโมเดลหลายตัวที่เปิดพร้อมกัน: แต่ละตัวมีบทบาท (chat/summary/memory/worker) ลองตามลำดับเมื่อพลาด ไม่มีตัวเปิดไว้ = ทางเดิมของแอป (ทดสอบด้วย tools/test/llm-roster.test.js) |
-| `js/local-llm.js` | โมเดลภาษาในเครื่องเป็นทางสำรองเมื่อไม่มี API (แชตโค้ดและโรลเพลย์เท่านั้น): ยินยอมก่อนดาวน์โหลด, wllama 3.8.1 ปักเวอร์ชัน, ยกเลิกการโหลดที่ค้างจริง (abort), ลบไฟล์ของโมเดลตอนกดลบ, ลบไฟล์กำพร้าก่อนโหลดรอบใหม่ (ทดสอบด้วย tools/test/local-llm-download.test.js) |
+| `js/local-llm.js` | โมเดลภาษาในเครื่อง: native bridge ส่ง preview แบบ provisional ได้เมื่อ opt-in; ซ่อน think block, ตรวจคำตอบก่อน replace/complete; Promise และ onChunk เดิมคงเดิม; WASM ยังไม่ stream |
 | `js/loop-guard.js` | ตัวกันลูป: เตือนเบาๆ แล้วหยุดเมื่อวนจริง (6 ครั้ง) ไม่นับการอ่านไฟล์ต่างกันว่าวน |
 | `js/memory-guard.js` | กันเครื่องค้าง: ตัวคำนวณงบ RAM ตามตรรกะ browserMemoryReason ของ zip ADTRA (เส้นทาง native) และสวิตช์เก็บที่ localStorage (nino.memoryGuard) เปิดเป็นค่าเริ่มต้น |
 | `js/memory.js` | ความจำ: เหตุการณ์/เวกเตอร์/ค้นความหมาย/สรุป ใน IndexedDB |
@@ -137,7 +144,7 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `js/notes.js` | บันทึกย่อ: สรุปทุก 8 รอบที่คุยจบ แก้ไข สร้างใหม่ ลบ ไปยังเนื้อเรื่อง และส่งบันทึกย่อล่าสุดเข้า system prompt ทุกโหมด · เมนู + มีตัวเลือกบันทึกย่อ |
 | `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) |
 | `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH |
-| `js/orchestrator-tools.js` | รันเครื่องมือของโหมดโค้ด (dispatchTool) + เริ่มรอบงาน |
+| `js/orchestrator-tools.js` | ตัวจัดการเครื่องมือโหมดโค้ดและด่านเจตนาผู้สร้าง: แยกคำถามผลิตภัณฑ์ ChatGPT ออกจากงาน NINO ก่อนเรียก GitHub tools |
 | `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) |
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) |
 | `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` |
@@ -175,15 +182,20 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `tools/check.js` | ด่านตรวจสถิต (ไวยากรณ์ ลำดับ script สัญญา JS↔Kotlin เอกสาร/สกิล/ด่านอนุมัติ) รัน: node tools/check.js [--strict] |
 | `tools/ci-gate.sh` | ประตูตรวจที่ไม่ใช้เบราว์เซอร์ สำหรับ CI ของ unpack-zip (ซิปต้องครบ, check, NOW, packs และเทสต์ node ทั้งหมด) รันทุกขั้นแล้วสรุปผล |
 | `tools/ci/` | สคริปต์ CI (บันเดิล OTA, APK, เซ็นชื่อ, ปล่อยรุ่น) |
+| `tools/claude-session-bridge.js` | Opt-in Claude Code task/House Bus consumer: validates bounded Issue #204 envelopes, returns untrusted additionalContext, and writes local delivery metadata only; no GitHub writes, repository edits, provider dispatch, or permission grants. |
+| `tools/dependency-impact.js` | วิเคราะห์ผลกระทบย้อนกลับจาก dependency graph ที่มีหลักฐานจาก require/import, Kotlin imports, HTML entrypoints และ manifest; รายงานระดับความเสี่ยงและข้อจำกัดแบบ deterministic |
+| `tools/file-guardrails-check.js` | CLI ตรวจ audit ของ File Guardrails และจำแนก diff แบบ fail-closed โดยไม่ใช้เครือข่ายใน self-test |
+| `tools/file-guardrails.js` | ตัวจำแนกและตรวจนโยบายไฟล์แบบอ่านอย่างเดียว; ไม่ให้สิทธิ์ ไม่อนุมัติ และไม่แก้ไฟล์ |
+| `tools/file-guardrails.json` | นโยบายรายการ path สำหรับ protected, immutable, critical, generated และ owner-confirmation |
 | `tools/file-roles.json` | บทบาทของแต่ละไฟล์ (ต้นทางของแผนที่ไฟล์ใน NOW.md) — เพิ่มไฟล์ใหม่ต้องเพิ่มบรรทัดที่นี่ |
-| `tools/gen-codemap.js` | ตัวสร้างแผนที่โค้ด house/CODEMAP.md จากไฟล์จริง (บทบาท บรรทัด ชื่อระดับบนสุด ลำดับ script ops ของ native) กำหนดผลได้ ด่าน check.js เทียบทุกครั้ง |
+| `tools/gen-codemap.js` | สร้าง house/CODEMAP.md และ source-evidenced dependency graph สำหรับวิเคราะห์ผู้ใช้ไฟล์ย้อนกลับ (require/import, Kotlin imports, HTML entrypoints, skill manifests); ระบุข้อจำกัด ไม่อ้าง runtime reachability |
 | `tools/lane-check.py` | ตรวจว่า PR ที่เปิดอยู่แตะไฟล์ในเลนเดียวกับงานของเราหรือไม่ (อ่านอย่างเดียว) |
 | `tools/lanes.json` | แผนที่เลนของงานคู่ขนาน Claude กับ ChatGPT (ใช้กับ tools/lane-check.py) |
 | `tools/make-manifests.py` | สร้าง home.json · skills/manifest.json · ai/manifest.json |
 | `tools/make-now.js` | สร้าง NOW.md จากโค้ดจริง (--check = ตรวจว่าตรงไหม) |
 | `tools/make-packs.py` | สร้าง packs/manifest.json (ขนาด+sha256+เวอร์ชันจากเนื้อไฟล์) --check = ตรวจว่าตรงไหม |
-| `tools/merge-guard.js` | ตรรกะประตูก่อนรวม PR: ปฏิเสธถ้า check-run ยังไม่จบหรือไม่ผ่าน |
-| `tools/merge-guard.sh` | คำสั่งเรียกประตูก่อนรวม PR ด้วยเลข PR (ใช้ gh) |
+| `tools/merge-guard.js` | ตรรกะประตู Merge แบบ fail-closed: required checks ตามชื่อและ latest rerun, trusted PR Script Water Treatment หลัง bootstrap, Flux-Sim ตาม path; APK/OTA เท่านั้นที่ optional |
+| `tools/merge-guard.sh` | CLI ตรวจ PR ก่อน Merge: exact head/base, ไฟล์ครบ, latest check-run ตามเวลา/ID, Flux-Sim ตาม path, trusted PR gate หลัง bootstrap และยืนยันว่า PR ไม่เปลี่ยนระหว่างตรวจ |
 | `tools/mirror-168ro.sh` | ดาวน์โหลดเว็บ 168ro.online เก็บเป็นสำเนาในเครื่อง (รันบนเครื่องที่มีเน็ต) ไม่เก็บรหัสผ่าน ดู js/site168.js |
 | `tools/mirror-zombie.sh` | ดาวน์โหลดเกม Zombie Warehouse เก็บเป็นสำเนาใน games/zombie-warehouse (รันบนเครื่องที่มีเน็ต) ดู js/zombie.js |
 | `tools/model-release.json` | รายการโมเดลที่ปล่อยเป็น Release พร้อม revision, sha256, ขนาด และใบอนุญาต |
@@ -194,10 +206,11 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `tools/release.sh` | ปล่อย NINO.zip ด้วยคำสั่งเดียว ตามลำดับเดิม หยุดทันทีเมื่อขั้นใดล้ม ไม่คัดลอกไปปลายทางถ้าไม่ผ่าน |
 | `tools/safe-edit.py` | แก้ไฟล์ที่มีอยู่แบบปลอดภัย: ต้องส่ง hash ที่อ่านไว้ และข้อความเดิมต้องเจอครั้งเดียว |
 | `tools/script-admission.json` | Candidate-scoped admission records for changed scripts: purpose, necessity, reuse checks, regression tests, and preserved ancestor capabilities |
-| `tools/script-filter.js` | Read-only Script Water Treatment gate: verifies the immutable PR #205 Git tree, exact candidate diff, admission records, capability evidence, duplicate scripts, and page-global declarations |
-| `tools/script-filter.test.js` | Regression tests for Script Water Treatment baseline integrity, admission metadata, duplicate detection, and trusted evidence behavior |
+| `tools/script-filter.js` | Trusted-base Script Water Treatment checker; all candidate-worktree reads must remain contained to regular non-symlink files and historical admission records must be preserved. |
+| `tools/script-filter.test.js` | Regression tests for Script Water Treatment path containment, symlink rejection, trusted admission retention, and retirement behavior. |
 | `tools/setup-browser.sh` | ติดตั้ง Playwright + Chromium สำหรับเทสต์เบราว์เซอร์ (ไม่รวมเบราว์เซอร์ในซิป) ขนาดจอเทสต์ 390x844 |
 | `tools/sim/` | Flux-Sim: เปลือกตัวจำลองมือถือ (หน้า HTML ล้วน ไม่อยู่ในชุดแอปที่ใช้จริง; prepare-web ตัดโฟลเดอร์ tools ออก) ระยะ P1 หน้าโฮมและแผงควบคุม |
+| `tools/terminal-agent-loop-policy.js` | Pure bounded candidate-loop lifecycle and fail-closed promotion policy; no GitHub, shell, filesystem, or merge side effects |
 | `tools/terminal-agent-workspace.sh` | Terminal Agent host workspace manager: depth-100 checkout, immutable PR #205 verification, isolated candidate worktrees, and trusted Water Treatment invocation |
 | `tools/test-zip.sh` | ทดสอบ NINO.zip ตัวที่ส่งจริง: ตรวจซิป แตกลงโฟลเดอร์ใหม่ แล้วรันประตูตรวจ (และ verify-all ด้วย --full) |
 | `tools/test/` | เทสต์: web.test.js (ฟังก์ชันล้วน) · browser.test.js (เบราว์เซอร์จริง Playwright) · harness/native-mock |
@@ -206,7 +219,7 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 
 ## เครื่องมือของ AI (อ่านจากโค้ด)
 - รีโป GitHub: gh_tree gh_outline gh_read gh_grep gh_edit gh_create gh_delete gh_move gh_diff gh_status gh_discard gh_commit gh_pr gh_history gh_restore gh_multi_read gh_read_func gh_diagnose
-- หอสมุด/ไฟล์: sh skill_index skill_read skill_note skill_new self_patch self_reset
+- หอสมุด/ไฟล์: sh skill_index skill_match skill_read skill_note skill_new self_patch self_reset
 - ทางลัดแก้โค้ด: edit_batch edit outline read_range grep_files undo multi progress_check
 - สมุดงาน/แผน/Skill.md: wallet budget_check journal_note skill_load skill_save skill_sync skill_pull plan_table recall remember switch_mode
 - ฝากงานโมเดลถูก: delegate (ใช้ได้เมื่อตั้งคีย์ 9arm)
@@ -222,7 +235,7 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 
 ## หอสมุดสกิล (หมวด/ชั้น: เล่ม)
 คำอธิบายแต่ละเล่มและประตูตัดสินใจอยู่ในสารบัญสกิลของพรอมต์ (และ `skills/_gates.md`) — ไม่ซ้ำที่นี่เพื่อไม่ให้ไฟล์นี้อ้วน ตรวจสุขภาพด้วย `nino lib` / `lib_health`
-- code/analysis: code-analysis, decision-record, reuse-first
+- code/analysis: code-analysis, decision-record, reuse-first, structural-understanding
 - code/debug: debug-loop, debug-mantra, post-mortem
 - code/delegate: qwen-agent
 - code/editing: anti-loop, fact-first, fast-edit
@@ -237,5 +250,5 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 - system/android: android-native
 - system/budget-plan: compact-at-boundary, plan-and-budget, prompt-cache, qwenchance
 - system/local-ai: local-brain
-- system/repo-self: careful-mode, github-commander, github-ops, home-inspect, reposcout-engine, self-fix, self-upgrade
-- work/comms: management-talk
+- system/repo-self: careful-mode, github-commander, github-ops, home-inspect, nino-entp, reposcout-engine, self-fix, self-upgrade
+- work/comms: management-talk, visual-technical-report
