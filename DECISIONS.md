@@ -367,3 +367,19 @@ use_mmap แนะนำบนมือถือ https://github.com/alibaba/MNN/
 - ไม่สตรีมคำตอบของโมเดลในเครื่อง เพราะการตรวจคำตอบต้องทำก่อนส่งให้ผู้ใช้ (ชื่อโมเดลต่างบริษัท โค้ดไม่ปิด) การสตรีมก่อนตรวจจะทำให้การตรวจไม่มีผล
 - log ไม่เก็บข้อความ เพื่อความเป็นส่วนตัวและไม่ให้ที่เก็บโตเร็ว
 - ตัวเลขความเร็วบนเครื่องจริงยังไม่มี ต้องรอข้อมูลจาก log
+
+
+# DECISIONS — 2026-12-22 · NINO Project Operating System and session-location ledger
+
+- Establish a small, linked documentation set instead of duplicating the existing large architecture map or generated inventory:
+  - `PROJECT_MAP.md` is the repository navigation entry point.
+  - `ARCHITECTURE.md` is the concise architecture landing page; `docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md` remains the detailed integration map.
+  - `DECISIONS.md` remains the durable decision history.
+  - `SKILLS.md` routes agents to existing skills; `skills/_gates.md`, `NOW.md`, and `skills/manifest.json` remain the detailed/current routing sources.
+  - `TASK_STATE.md` is a live operational snapshot for task, PR, branch, SHA, and terminal/worktree location.
+  - `BUILD_STATE.md` is the live evidence snapshot for workflows, artifacts, APK releases, and skipped jobs.
+- Every ChatGPT/Agent session must distinguish remote GitHub main, a host Terminal Agent checkout/worktree, and the Android in-app Console Terminal. GitHub API access is not a local terminal. If no host shell is available, record `NOT_AVAILABLE` instead of guessing cwd, branch, checkout, or local test results.
+- After every PR head update, refresh the exact base/head SHA and check evidence. After every merge, verify PR merged state, merge commit, new main SHA and triggered workflow runs; then update TASK_STATE and BUILD_STATE in a normal PR.
+- Keep `NOW.md` and other generated snapshots generated from their authoritative inputs; do not edit them manually. Keep MiM private user data and all credentials out of repository artifacts.
+- The owner-requested README section “ตัวแบกหลักของโปรเจกต์ NINO” describes project context/memory, Terminal/GitHub agents, metadata/repository structure, artifacts/skills/workflows, and orchestration. It explicitly says these improve project-work efficiency but do not modify ChatGPT model weights or parameters.
+- Snapshot evidence used when this decision was written: PR #327 merged at `3d4421646b4390ce3b7ba8aaa9b87bb7ed652697`; PR #328 merged at `95c6fa4cd0f0fee23efe82ad4bae2ed1cd3a53f6`; APK run #920 succeeded and published `apk-920` from the PR #327 SHA; main run #921 succeeded with APK job skipped on the docs-only PR #328 SHA. See `TASK_STATE.md` and `BUILD_STATE.md` for the evidence snapshot and caveats.
