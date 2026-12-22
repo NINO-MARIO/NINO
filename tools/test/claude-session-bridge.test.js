@@ -224,8 +224,11 @@ async function run() {
     assert.notStrictEqual(consumerId, bridge.consumerIdFor({ session_id: 'session-bus-1' }, 'nino-other-task-2026'));
     const key = envelope.message_id + '\n' + consumerId;
     let ledger = deliveryStore.readLedger(ledgerPath);
-    assert.strictEqual(ledger.latest[key].status, 'hook_output_emitted');
+    assert.strictEqual(ledger.latest[key].status, 'fetched');
     assert.strictEqual(ledger.latest[key].sequence, 1);
+    assert.strictEqual(bridge.recordHookOutput(first).recorded, 1);
+    ledger = deliveryStore.readLedger(ledgerPath);
+    assert.strictEqual(ledger.latest[key].status, 'hook_output_emitted');
     assert.throws(() => deliveryStore.appendTransition(ledgerPath, {
       schema_version: 1, message_id: envelope.message_id, consumer_id: consumerId,
       sequence: 2, status: 'fetched', updated_at: new Date(Date.now() + 2000).toISOString(),
