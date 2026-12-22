@@ -29,10 +29,9 @@ const DIFF = 'c'.repeat(64);
 const ROLLBACK = 'd'.repeat(40);
 const MERGE = 'e'.repeat(40);
 const MAIN_AFTER = 'f'.repeat(40);
-const required = ['static', 'unit', 'security'];
-const deepRequired = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
-  'evidence-integrity', 'architecture', 'capability', 'targeted-tests', 'security-scope',
-  'security-deep', 'runtime-compatibility'];
+const required = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
+  'evidence-integrity', 'architecture', 'capability', 'targeted-tests', 'security-scope'];
+const deepRequired = [...required, 'security-deep', 'runtime-compatibility'];
 const TEST_MATRIX = '7'.repeat(64);
 const AUDIT_DIGEST = '8'.repeat(64);
 function loopTask(riskTier = 'tier1') {
@@ -93,7 +92,7 @@ assert.throws(() => transition(candidate, 'candidate_checks_passed', {
 }), /different head/);
 assert.throws(() => transition(candidate, 'candidate_checks_passed', {
   headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
-  gates: { static: 'success', unit: 'skipped', security: 'success' },
+  gates: { ...Object.fromEntries(loopTask().requiredGates.map(name => [name, 'success'])), 'targeted-tests': 'skipped' },
 }), /skipped is not pass/);
 const admitted = candidatePassed(loopTask());
 assert.throws(() => transition(admitted, 'pr_opened',
