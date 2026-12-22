@@ -39,6 +39,16 @@ assert(!script.includes('git branch -D'));
 assert(!script.includes('git worktree remove'));
 
 
+// Orchestrator resume must preserve its in-memory checkpoint instead of reinitializing the task.
+const orchestrator = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'orchestrator-tools.js'), 'utf8');
+assert(orchestrator.includes('async function orchestratorRun(userText, runOptions)'));
+assert(orchestrator.includes('const isResume = !!(runOptions && runOptions.resume)'));
+assert(orchestrator.includes('if (!isResume) {'));
+assert(orchestrator.includes('const stepOffset = isResume ? Math.max(0, Number(orchestratorState.step) || 0) : 0;'));
+assert(orchestrator.includes('for (let step = stepOffset + 1;; step++)'));
+assert(orchestrator.includes('orchestratorRun(originalTask + \'\\n\\n[ANSWER]\\n\' + String(userReply || \'\'), { resume: true })'));
+assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
+
 const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
 const BASE = 'a'.repeat(40);
 const HEAD = 'b'.repeat(40);
