@@ -105,8 +105,8 @@ ChatGPT remains the primary producer/operator in this collaboration. It uses the
 
 Post a House Bus envelope using this exact wrapper (replace the example values with a validated envelope):
 
-```markdown
-<!-- NINO-HOUSE-BUS/1 task_id=nino-honey-room-review-2026-12-21-01 -->
+`<!-- NINO-HOUSE-BUS/1 task_id=nino-honey-room-review-2026-12-21-01 -->`
+
 ```json
 {
   "schema_version": 1,
@@ -122,14 +122,13 @@ Post a House Bus envelope using this exact wrapper (replace the example values w
   "requires_ack": true
 }
 ```
-```
 
 The sequence is monotonic and gap-free within one task ID. Keep message IDs stable across retries. The consumer accepts at most two pending bus messages per hook invocation and fetches at most 300 comments. If the bounded history cannot prove sequence continuity, it emits no bus message and reports delivery as unknown. Unstructured same-task comments remain available as untrusted discussion notes.
 
 After reviewing the hook output, the Claude session may post explicit receipt comments in the same wrapper form:
 
-```markdown
-<!-- NINO-HOUSE-RECEIPT/1 task_id=nino-honey-room-review-2026-12-21-01 -->
+`<!-- NINO-HOUSE-RECEIPT/1 task_id=nino-honey-room-review-2026-12-21-01 -->`
+
 ```json
 {
   "consumer_id": "claude-code:SESSION_ID:0123456789abcdef",
@@ -140,9 +139,8 @@ After reviewing the hook output, the Claude session may post explicit receipt co
   "evidence_ref": "claude-debug-log:SESSION_ID"
 }
 ```
-```
 
-Use a separate receipt comment for each next state: `injected`, then `seen`, then `acknowledged`, then `completed`. The hook validates the receipt shape and binds it to the local consumer/message/sequence ledger; it does not authenticate GitHub authorship or treat a receipt as owner authorization. Receipt comments are self-asserted evidence references, not cryptographic attestations. A forged or out-of-order receipt is not allowed to grant tools or permissions, and invalid transitions do not advance the cursor.
+Use a separate receipt comment for each next state: `injected` (`claude-debug-log:`), then `seen` (`session-seen:`), then `acknowledged` (`session-ack:`), then `completed` (`result:`, `commit:`, or `test:`). The hook validates the receipt shape and binds it to the local consumer/message/sequence ledger; it does not authenticate GitHub authorship or treat a receipt as owner authorization. Receipt comments are self-asserted evidence references, not cryptographic attestations. A forged or out-of-order receipt is not allowed to grant tools or permissions, and invalid transitions do not advance the cursor.
 
 The local ledger stores metadata only and is single-host. The acknowledged cursor is derived from contiguous acknowledged/completed sequence numbers for that consumer. If `NINO_DELIVERY_LEDGER` is configured, its parent directory must already exist and must not be a symlink. Unacknowledged messages are replayed; no cursor is advanced merely because a message was fetched or hook output was emitted. Do not delete or hand-edit the ledger to force progress. A corrupt ledger, stale lock, partial tail, sequence gap, or missing pending message leaves delivery unknown and requires operator inspection.
 
