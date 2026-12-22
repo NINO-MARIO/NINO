@@ -529,7 +529,10 @@ class HomeActivity : Activity() {
                 if (renderDeaths.size <= 3) {
                     ui.post { recoverHomeWebView(v) }
                 } else {
-                    diag("WebView หยุดซ้ำหลายครั้ง กรุณาอัปเดต Android System WebView", problem = true)
+                    ui.post {
+                        disposeDeadHomeWebView(v)
+                        diag("WebView หยุดซ้ำหลายครั้ง กรุณาอัปเดต Android System WebView", problem = true)
+                    }
                 }
                 return true
             }
@@ -554,8 +557,7 @@ class HomeActivity : Activity() {
     }
 
     /** Android requires a dead renderer's WebView to be detached and destroyed, not reused. */
-    private fun recoverHomeWebView(dead: WebView) {
-        if (isFinishing || isDestroyed) return
+    private fun disposeDeadHomeWebView(dead: WebView) {
         if (web === dead) web = null
         try {
             homeRoot?.removeView(dead)
@@ -564,6 +566,14 @@ class HomeActivity : Activity() {
             dead.destroy()
         } catch (_: Throwable) {
         }
+    }
+
+    private fun recoverHomeWebView(dead: WebView) {
+        if (isFinishing || isDestroyed) {
+            disposeDeadHomeWebView(dead)
+            return
+        }
+        disposeDeadHomeWebView(dead)
         attachHomeWebView()
     }
 
