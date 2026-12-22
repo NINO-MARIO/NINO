@@ -1,6 +1,6 @@
 # Creator Intent Protocol (CIP)
 
-Status: **specified; partial ChatGPT product-routing enforcement implemented; broader entity resolution and privileged-action authorization remain planned**.
+Status: **specified; ChatGPT product-routing guards and a first privileged GitHub mutation gate are implemented; general entity resolution and external merge/release/deploy authorization remain in progress**.
 
 ## 1. Goal
 
@@ -113,6 +113,8 @@ The enforcement implementation must test at least:
 - PR #336 added a deterministic ChatGPT product-only guard in `js/auto-route.js` so ChatGPT Free product questions do not enter NINO code mode unless the instruction explicitly targets NINO.
 - PR #338 added a second guard at `js/orchestrator-tools.js` ingress. It routes product-only requests to the existing chat handler before GitHub routing/tree access and creates a temporary intent envelope with `target=CHATGPT_PRODUCT` and `mutationAllowed=false`.
 - Both guards have Thai/English regression coverage and passed exact-head CI, including browser and emulator checks.
-- These are targeted safeguards, not a complete natural-language intent engine. Remaining work includes general typed entity resolution for all products/projects, question/proposal/authorization classification, and fail-closed authorization checks at GitHub write/commit/PR/merge/release/deploy boundaries.
+- These are targeted safeguards, not a complete natural-language intent engine. PR #341 adds a first fail-closed mutation gate at the GitHub Agent execution boundary: every mutating `gh_*` call requires a per-tool envelope derived from the current raw user instruction, an explicit NINO target, a `TASK` classification, a repository/base-branch binding, and an action allowlist. `gh_push` and `gh_mkdir` are checked at the orchestration boundary as well as the staging/tool facade. Questions and proposals remain read-only; delete, move, restore, discard and directory creation require their own explicit action wording.
+- The gate deliberately does not authorize merge, release, deploy, permission changes, or secret changes. Those remain separate high-impact boundaries and require their own approval binding and downstream enforcement. The new tests prove the deterministic policy contract, not that every external integration is already wired to it.
+- Remaining work includes general typed entity resolution across all products/projects, durable task/approval binding across continuation turns, and separate authorization enforcement for external merge/release/deploy and permission/data operations.
 
 Documentation alone does not prevent a misroute; every remaining privileged boundary must be connected to the same intent and authorization contract and covered by deterministic tests.
