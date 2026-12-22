@@ -290,8 +290,6 @@ async function orchestratorRun(userText, runOptions) {
         }
     }
     if (!isResume) {
-        orchestratorState.pendingUserText = String(userText || '');
-        orchestratorState.resumeOnBoot = true;
         orchestratorState.step = 0;
         orchestratorState.history = [];
         orchestratorState.done = false;
@@ -303,6 +301,8 @@ async function orchestratorRun(userText, runOptions) {
         orchestratorState.gateRetries = 0;
         orchestratorState.noopCount = 0;
         orchestratorState.phase = 'PLAN';
+        orchestratorState.pendingUserText = String(userText || '');
+        orchestratorState.resumeOnBoot = true;
         if (typeof persistSession === 'function') await persistSession();
     }
     const LLM_CALL_CAP = 400;
