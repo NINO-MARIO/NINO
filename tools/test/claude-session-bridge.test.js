@@ -192,6 +192,9 @@ async function run() {
     assert.strictEqual(bridge.parseBusComment(Object.assign({}, busComment, {
       body: busComment.body.replace(taskId, 'nino-other-task-2026'),
     }), bridge.configFromEnv(env)), null);
+    assert.strictEqual(bridge.parseBusComment(Object.assign({}, busComment, {
+      user: { login: 'untrusted-contributor' },
+    }), bridge.configFromEnv(env)), null);
     const wrongSender = Object.assign({}, envelope, { sender: 'owner' });
     const wrongSenderComment = Object.assign({}, busComment, {
       body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\n```json\n' +
@@ -254,7 +257,7 @@ async function run() {
         evidence_ref: evidenceRef,
       };
       return {
-        id, created_at: observedAt, user: { login: 'claude-session' },
+        id, created_at: observedAt, user: { login: 'NINO-MARIO' },
         body: '<!-- NINO-HOUSE-RECEIPT/1 task_id=' + taskId + ' -->\n```json\n' +
           JSON.stringify(receipt) + '\n```',
       };
