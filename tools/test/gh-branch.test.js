@@ -50,6 +50,10 @@ ok(t.authorizeMutation('gh_edit', { ...validIntent, target: { type: 'NINO_PROJEC
 ok(t.authorizeMutation('gh_edit', { ...validIntent, target: { type: 'NINO_PROJECT', repository: 'nino-mario/nino', branch: 'feature' } }).allowed === false, 'different base branch target is denied');
 ok(t.authorizeMutation('gh_commit', { ...validIntent, intentClass: 'PROPOSAL' }).allowed === false, 'proposal cannot authorize a commit');
 ok(t.authorizeMutation('gh_commit', { ...validIntent, authorization: 'none' }).allowed === false, 'missing explicit authorization is denied');
+ok(t.authorizeMutation('gh_push', validIntent).allowed === false, 'staging permission must be listed separately');
+let directStageDenied = false;
+try { ctx.window.ninoGH.stageText('README.md', 'test'); } catch (e) { directStageDenied = /CIP/.test(String(e.message)); }
+ok(directStageDenied, 'direct stageText call without a current-turn envelope is denied');
 
 // ตั้งค่า GitHub ในตัวจำลอง (ไม่ใส่ token จริง)
 const c = { owner: 'NINO-MARIO', repo: 'NINO', branch: 'main', token: 'test-only' };
@@ -81,6 +85,8 @@ store['nino-gh-config'] = JSON.stringify(c);
   ok(r4.ok === false && /title/.test(String(r4.error)), 'gh_pr ต้องมี title');
   const denied = await ctx.window.ninoGH.run('gh_pr', { branch: 'nino/test', title: 'test' });
   ok(denied.ok === false && /CIP/.test(String(denied.error)), 'gh.run blocks PR creation without a per-turn creator authorization envelope');
+  const deniedCommit = await ctx.window.ninoGH.run('gh_commit', { message: 'test' });
+  ok(deniedCommit.ok === false && /CIP/.test(String(deniedCommit.error)), 'gh.run blocks commits without a per-turn creator authorization envelope');
 
   console.log(`gh-branch: ผ่าน ${pass} ไม่ผ่าน ${fail}`);
   process.exit(fail ? 1 : 0);
