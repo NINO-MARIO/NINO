@@ -94,7 +94,7 @@ assert.throws(() => transition(candidate, 'candidate_checks_passed', {
 }), /different head/);
 assert.throws(() => transition(candidate, 'candidate_checks_passed', {
   headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
-  gates: { ...Object.fromEntries(loopTask().requiredGates.map(name => [name, 'success'])), 'targeted-tests': 'skipped' },
+  gates: { ...Object.fromEntries(loopTask().requiredGates.map(name => [name, 'success'])), static: 'skipped' },
 }), /skipped is not pass/);
 const admitted = candidatePassed(loopTask());
 assert.throws(() => transition(admitted, 'pr_opened',
