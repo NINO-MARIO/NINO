@@ -79,7 +79,7 @@ assert.throws(() => transition(candidate, 'candidate_checks_passed', {
   gates: { static: 'success', unit: 'success', security: 'success' },
 }), /different head/);
 assert.throws(() => transition(candidate, 'candidate_checks_passed', {
-  headSha: HEAD, baseSha: BASE, currentMainSha: BASE,
+  headSha: HEAD, baseSha: BASE, currentMainSha: BASE, diffDigest: DIFF,
   gates: { static: 'success', unit: 'skipped', security: 'success' },
 }), /skipped is not pass/);
 const admitted = candidatePassed(loopTask());
