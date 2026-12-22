@@ -106,6 +106,10 @@ check('rejects changed, duplicated or incomplete persona assignments', () => {
   const extra = session.assignments.map(item => Object.assign({}, item));
   extra[0].unexpected = true;
   assert.strictEqual(busAdapter.createEnvelope(input(session, { assignments: extra })).ok, false);
+
+  const incomplete = session.assignments.map(item => Object.assign({}, item));
+  delete incomplete[0].allowed_phases;
+  assert.strictEqual(busAdapter.createEnvelope(input(session, { assignments: incomplete })).ok, false);
 });
 
 check('rejects sessions outside the proposed, zero-turn state', () => {
