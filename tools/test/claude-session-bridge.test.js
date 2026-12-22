@@ -185,8 +185,8 @@ async function run() {
       id: 501,
       created_at: '2026-12-22T03:00:01Z',
       user: { login: 'NINO-MARIO' },
-      body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\\n```json\\n' +
-        JSON.stringify(envelope) + '\\n```',
+      body: '<!-- NINO-HOUSE-BUS/1 task_id=' + taskId + ' -->\n```json\n' +
+        JSON.stringify(envelope) + '\n```',
     };
     assert.strictEqual(bridge.parseBusComment(busComment, bridge.configFromEnv(env)).envelope.message_id, envelope.message_id);
     assert.strictEqual(bridge.parseBusComment(Object.assign({}, busComment, {
@@ -201,7 +201,7 @@ async function run() {
     const first = await bridge.runHook(sessionInput, { env, fetchImpl: busFetch, ledgerPath });
     assert.ok(first.hookSpecificOutput.additionalContext.includes(envelope.content));
     const consumerId = 'claude-code:session-bus-1';
-    const key = envelope.message_id + '\\n' + consumerId;
+    const key = envelope.message_id + '\n' + consumerId;
     let ledger = deliveryStore.readLedger(ledgerPath);
     assert.strictEqual(ledger.latest[key].status, 'hook_output_emitted');
     assert.strictEqual(ledger.latest[key].sequence, 1);
@@ -218,8 +218,8 @@ async function run() {
       };
       return {
         id, created_at: observedAt, user: { login: 'claude-session' },
-        body: '<!-- NINO-HOUSE-RECEIPT/1 task_id=' + taskId + ' -->\\n```json\\n' +
-          JSON.stringify(receipt) + '\\n```',
+        body: '<!-- NINO-HOUSE-RECEIPT/1 task_id=' + taskId + ' -->\n```json\n' +
+          JSON.stringify(receipt) + '\n```',
       };
     };
     const injectedComment = makeReceipt(502, 'injected', injectedAt, 'claude-debug-log:session-bus-1');
