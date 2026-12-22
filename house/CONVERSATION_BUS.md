@@ -1,6 +1,6 @@
 # House Conversation Bus — Protocol and Integration Plan
 
-Status: design proposal. This document does not claim that messages are injected into a live Claude session.
+Status (2026-12-22): the envelope schema, pure validators, and Council-to-House-bus envelope adapter are implemented. The durable publisher/consumer path, live Claude session injection, and acknowledgement runtime are not yet connected. This document does not claim that messages are injected into a live Claude session.
 
 ## Goal
 
@@ -241,3 +241,23 @@ These helpers validate transitions only. They do not persist a ledger, authentic
 Operational limitations: this adapter is single-host local storage, not shared multi-device storage. A process crash can leave a stale lock file or a partial final line; both intentionally block further writes until an operator inspects and repairs the file. It does not automatically truncate, rewrite, or guess missing data. The lock prevents concurrent cooperating writers, not hostile processes with filesystem access. File-level fsync is used; power-loss durability of directory-entry creation and behavior on non-POSIX filesystems still require platform-specific validation.
 
 This module is not yet wired into House build, Issue #204 polling, Claude Code hooks, or session lifecycle. The House UI must not infer `injected` from a durable ledger append; only verified hook evidence can establish that state.
+
+
+## Current implementation boundary — 2026-12-22
+
+The following code exists and must be reused rather than duplicated:
+
+- `house/conversation-bus.js` validates envelopes, deduplicates messages, reads after a consumer cursor, validates checkpoints, and models monotonic delivery-state transitions. It is a pure contract module; it does not publish to GitHub or deliver to a model session.
+- `house/delivery-store.js` provides hash-chained persistence for delivery transitions. Its presence does not prove that a live producer/consumer is calling it.
+- `house/clone-thinking-adapter.js` composes approved Purple House personas with the existing Mini-Agent session contract.
+- `house/clone-thinking-bus-adapter.js` (PR #313) composes a proposed Council session into a schema-valid House `task` envelope. It requires the caller/transport to provide message ID, sequence, timestamp, an approved summary, and an approval reference. It exports only the approved summary and bounded persona/participant/role/phase routing data; it does not serialize the raw session objective, provider labels, context allowlists, capabilities, memory, or credentials.
+
+Important boundaries:
+
+- The bus adapter does not publish, persist, advance a cursor, inject context, record acknowledgement, dispatch a provider, or execute a task.
+- `requires_ack: true` is only a request for acknowledgement in the envelope; it is not evidence that anyone received or acknowledged the message.
+- The approval reference and approved summary are caller-supplied assertions. The adapter does not authenticate them; host-side owner authorization remains authoritative.
+- Issue #204's opt-in Claude Code hook can fetch bounded comments and return `additionalContext` when installed and invoked. Live session receipt and acknowledgement still require observable Claude-side evidence.
+- Keep MiM private memory separate from this shared transport. Do not copy private memory, credentials, or raw internal objectives into the bus.
+
+The next runtime step is to connect an authorized producer and consumer to the existing bus and delivery store, with independent cursors and observable fetched/injected/acknowledged/completed evidence. Do not add a second scheduler or claim delivery from a successful GitHub post.
