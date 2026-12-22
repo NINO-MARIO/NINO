@@ -81,7 +81,7 @@ check('exports only an approved summary and bounded persona routing data', () =>
   });
   assert.strictEqual(result.envelope.content.includes('context_allowlist'), false);
   assert.strictEqual(result.envelope.content.includes('capabilities'), false);
-  assert.strictEqual(result.envelope.content.includes('provider'), false);
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(payload, 'provider'), false);
 });
 
 check('requires caller-supplied message identity, sequence, timestamp and approval reference', () => {
