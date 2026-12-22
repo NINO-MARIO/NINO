@@ -5,8 +5,6 @@ This file is the short architecture landing page. The detailed, maintained archi
 ## System planes
 
 0. **Project intelligence/control plane** — Creator Intent Protocol, context ledger, lane registry, task orchestration and evidence validation. This is a governance/control design; do not claim runtime enforcement until callers and tests prove it.
-## System planes
-
 1. **Product/runtime plane** — Android shell, WebView UI, Kotlin/native bridge, web application modules, model adapters, and user-facing behavior. A file existing does not prove it is connected to a live caller.
 2. **Cognition and personal-context plane** — LLM routing, specialist brains, validation, retrieval, and MiM. MiM is the user's private, user-taught personal memory system; do not merge it with model weights, other users' data, or repository artifacts.
 3. **Coordination/agent plane** — task/context packaging, Agent routing, GitHub operations, Terminal Agent workspace helpers, and House coordination. Protocols and registries are not proof that a provider or agent is currently running.
@@ -18,8 +16,6 @@ This file is the short architecture landing page. The detailed, maintained archi
 - Resolve product/project entities before routing. A ChatGPT product question must not become a NINO repository task by keyword similarity.
 - One PR has one primary lane and explicit path scope; shared-file collisions require coordination.
 - An orchestrator may route and validate work but cannot create or widen creator authorization.
-## Core invariants
-
 - Preserve the PR #205 immutable ancestry and all useful existing capabilities.
 - **main** is the remote source of truth; implementation work happens on an isolated branch/worktree and enters main through a normal, non-draft PR.
 - Bind every PR check to the exact current head SHA and current base. A stale green check is not evidence for a newer head.
