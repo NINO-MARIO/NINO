@@ -207,14 +207,14 @@ The current validator module also exposes offline-only helpers:
 - `advanceCursor`: returns a new cursor only when the sequence is monotonic; it does not persist state.
 - `readAfterCursor`: filters validated, deduplicated envelopes after the supplied consumer cursor and sorts by sequence. Passing another consumer's cursor does not mutate or consume the first consumer's view.
 
-These are pure helpers only. They do not read Issue #204, write cursor files, persist checkpoints, or connect to Claude hooks. A future transport adapter must persist each consumer cursor atomically and must not advance it until the chosen delivery/acknowledgement policy is satisfied. A crash before persistence should safely replay events; a crash after persistence must be covered by the delivery evidence ledger.
+These are pure helpers only. They do not read Issue #204, write cursor files, persist checkpoints, or connect to Claude hooks. The opt-in Claude Code consumer now derives each session cursor from contiguous acknowledged/completed records in the local delivery ledger. It does not persist a separate cursor file and does not advance past unacknowledged messages. A crash before acknowledgement safely replays the pending message; the ledger records the hook-output and receipt lifecycle.
 
 
 ## Evidence-gated delivery ledger primitives
 
 The pure validator module exposes `validateDelivery` and `advanceDelivery` for a consumer-scoped lifecycle record:
 
-`posted → fetched → injected → acknowledged → completed`
+`posted → fetched → hook_output_emitted → injected → acknowledged → completed`
 
 - Each record is keyed by immutable `message_id` plus `consumer_id`; the consumer identity must remain explicit.
 - Every state transition requires a bounded, non-empty evidence reference and a valid timestamp.
@@ -240,7 +240,7 @@ These helpers validate transitions only. They do not persist a ledger, authentic
 
 Operational limitations: this adapter is single-host local storage, not shared multi-device storage. A process crash can leave a stale lock file or a partial final line; both intentionally block further writes until an operator inspects and repairs the file. It does not automatically truncate, rewrite, or guess missing data. The lock prevents concurrent cooperating writers, not hostile processes with filesystem access. File-level fsync is used; power-loss durability of directory-entry creation and behavior on non-POSIX filesystems still require platform-specific validation.
 
-This module is not yet wired into House build, Issue #204 polling, Claude Code hooks, or session lifecycle. The House UI must not infer `injected` from a durable ledger append; only verified hook evidence can establish that state.
+The local delivery ledger is now called by the opt-in Claude Code hook for structured House Bus comments. It is not wired into House build or an always-on polling worker. The House UI must not infer `injected` from a durable ledger append or `hook_output_emitted`; only separately verified Claude session evidence can establish that state.
 
 
 ## Current implementation boundary — 2026-12-22
@@ -260,4 +260,24 @@ Important boundaries:
 - Issue #204's opt-in Claude Code hook can fetch bounded comments and return `additionalContext` when installed and invoked. Live session receipt and acknowledgement still require observable Claude-side evidence.
 - Keep MiM private memory separate from this shared transport. Do not copy private memory, credentials, or raw internal objectives into the bus.
 
-The next runtime step is to connect an authorized producer and consumer to the existing bus and delivery store, with independent cursors and observable fetched/injected/acknowledged/completed evidence. Do not add a second scheduler or claim delivery from a successful GitHub post.
+## ChatGPT-led producer and opt-in Claude consumer — 2026-12-22
+
+The first runtime adapter now connects the existing components without adding another scheduler or memory system:
+
+- **Producer:** ChatGPT uses the existing GitHub-connected operator capability to post a structured House Bus comment to Issue #204. This is an explicit operator action, not an always-on producer service.
+- **Transport:** the issue comment is the durable shared record. The wrapper is `<!-- NINO-HOUSE-BUS/1 task_id=... -->` followed by one fenced JSON envelope. Sequence values are monotonic and gap-free within each task ID; message IDs remain stable across retries.
+- **Consumer:** the existing opt-in `tools/claude-session-bridge.js` parses only matching task IDs and schema-valid envelopes, fetches at most three pages, and emits at most two pending messages per hook invocation as untrusted `additionalContext`.
+- **Consumer identity:** each Claude Code session is scoped as `claude-code:<session_id>`. Separate sessions therefore have separate delivery histories.
+- **Local evidence:** the hook reuses `house/delivery-store.js` at `~/.nino/house-delivery-ledger.jsonl` (or an explicitly configured path). The append-only hash-chain ledger stores metadata/evidence references only, not message content or private memory.
+- **Cursor policy:** the cursor is derived from contiguous `acknowledged`/`completed` sequence numbers for that consumer. Unacknowledged messages are replayed. Sequence collisions, gaps, missing pending messages outside the bounded fetch window, malformed envelopes, or ledger errors stop bus delivery and leave status unknown.
+- **Receipt policy:** the hook records `posted`, `fetched`, and `hook_output_emitted`. It never equates hook output with injection. Separate `NINO-HOUSE-RECEIPT/1` comments can advance `injected`, `acknowledged`, and `completed` only in order and with matching message/consumer/sequence evidence references.
+
+Important limitations remain:
+
+- The repository does not install the hook. A trusted local interactive Claude Code workspace must opt in and verify the hook output through Claude Code debug/session evidence.
+- Receipt comments are self-asserted evidence references, not cryptographic attestations. GitHub login does not authenticate a human owner and cannot authorize tools or capabilities.
+- The ChatGPT producer is the existing connected operator path, not a new background service. The consumer runs only on `SessionStart` and explicit `NINO sync` prompts; it does not wake idle sessions or poll continuously.
+- The local ledger is single-host. It is not shared between devices or ChatGPT sessions.
+- Tests can prove parser, cursor, ledger, replay, and hook-output behavior with a stubbed transport. They cannot prove that a live Claude Code session accepted or acted on the context.
+
+The remaining proof is a real, opt-in Claude Code session run that captures the exact message ID, session ID, hook event, accepted `additionalContext`, explicit acknowledgement, and subsequent completion evidence. Do not claim end-to-end live delivery before that proof. Do not add a second scheduler, publisher, consumer engine, or memory store.
