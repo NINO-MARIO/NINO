@@ -236,7 +236,8 @@ function isChatGPTProductOnlyRequest(userText) {
     return !explicitNinoTarget;
 }
 
-async function orchestratorRun(userText) {
+async function orchestratorRun(userText, runOptions) {
+    const isResume = !!(runOptions && runOptions.resume);
     window.ninoCreatorIntent = null;
     if (isChatGPTProductOnlyRequest(userText)) {
         window.ninoCreatorIntent = {
@@ -270,7 +271,7 @@ async function orchestratorRun(userText) {
         if (ghTurn)
             await window.ninoGH.ensureTree();
     }
-    if (window.ninoAgent) {
+    if (window.ninoAgent && !isResume) {
         if (!_nestedRp)
             window.ninoAgent.begin('code');
         if (!/^(ต่อ|ทำต่อ|continue|)/i.test(String(userText).trim()))
@@ -288,19 +289,25 @@ async function orchestratorRun(userText) {
             catch (_) { }
         }
     }
-    orchestratorState.step = 0;
-    orchestratorState.history = [];
-    orchestratorState.done = false;
-    orchestratorState.planOnlyCount = 0;
-    orchestratorState.llmCallCount = 0;
-    orchestratorState.gateRetries = 0;
-    orchestratorState.noopCount = 0;
-    orchestratorState.phase = 'PLAN';
+    if (!isResume) {
+        orchestratorState.step = 0;
+        orchestratorState.history = [];
+        orchestratorState.done = false;
+        orchestratorState.pendingQuestion = null;
+        orchestratorState.pendingUserText = '';
+        orchestratorState.paused = false;
+        orchestratorState.planOnlyCount = 0;
+        orchestratorState.llmCallCount = 0;
+        orchestratorState.gateRetries = 0;
+        orchestratorState.noopCount = 0;
+        orchestratorState.phase = 'PLAN';
+    }
     const LLM_CALL_CAP = 400;
     const history = orchestratorState.history;
     let output = { reply: '', action: 'explain', filename: '', code: '', reasoning: '', done: false };
     let stepCap = ORCH_MAX_STEPS, phaseNo = 1;
-    for (let step = 1;; step++) {
+    const stepOffset = isResume ? Math.max(0, Number(orchestratorState.step) || 0) : 0;
+    for (let step = stepOffset + 1;; step++) {
         if (step > stepCap) {
             const _A = window.ninoAgent;
             if (!(_A && _A.canExtend && _A.canExtend()) || phaseNo >= ORCH_MAX_PHASES_SLEEP)
@@ -535,9 +542,16 @@ ${formatAgentHistory(history)}`;
 }
 
 async function resumeOrchestrator(userReply) {
+    if (!orchestratorState.paused || !orchestratorState.pendingUserText) {
+        return { reply: 'ไม่มีงานที่หยุดรอคำตอบให้ทำต่อ', action: 'ask', done: true, reasoning: 'no pending orchestrator checkpoint' };
+    }
     const question = orchestratorState.pendingQuestion;
+    const originalTask = orchestratorState.pendingUserText;
     orchestratorState.pendingQuestion = null;
     orchestratorState.paused = false;
-    orchestratorState.history.push({ role: 'user', content: userReply, toolResult: { question } });
-    return orchestratorRun(orchestratorState.pendingUserText + '\n\n[ANSWER]\n' + userReply);
+    orchestratorState.history.push({ role: 'user', content: String(userReply || ''), toolResult: { question } });
+    const result = await orchestratorRun(originalTask + '\n\n[ANSWER]\n' + String(userReply || ''), { resume: true });
+    if (result && result.paused) orchestratorState.pendingUserText = originalTask;
+    else orchestratorState.pendingUserText = '';
+    return result;
 }
