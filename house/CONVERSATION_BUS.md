@@ -134,7 +134,7 @@ A future implementation needs a consumer running in Claude's environment:
 
 Do not add a background daemon, always-on process, or network listener until the actual Claude runtime and lifecycle are confirmed. Prefer event-triggered/session-scoped integration over an unbounded busy loop.
 
-## Repository baseline audit (2026-12-20)
+## Repository baseline audit (2026-12-20; historical snapshot before the opt-in consumer adapter)
 
 Verified against the current `main` branch during protocol planning:
 
@@ -180,7 +180,7 @@ Reference: https://code.claude.com/docs/en/hooks
 - Keep an audit trail of message ID, consumer ID, transport cursor, and lifecycle transitions without logging secrets or full sensitive context.
 - A message requesting a privileged action is only a request. It must be evaluated against the same independent authorization gate as a direct user request.
 
-## Acceptance gates
+## Acceptance gates (initial design checklist; current implementation status is summarized in the 2026-12-22 section below)
 
 - [ ] Schema validator and malformed/oversized message tests.
 - [ ] Per-consumer cursor and deduplication tests, including replay after crash.
@@ -248,7 +248,7 @@ The local delivery ledger is now called by the opt-in Claude Code hook for struc
 The following code exists and must be reused rather than duplicated:
 
 - `house/conversation-bus.js` validates envelopes, deduplicates messages, reads after a consumer cursor, validates checkpoints, and models monotonic delivery-state transitions. It is a pure contract module; it does not publish to GitHub or deliver to a model session.
-- `house/delivery-store.js` provides hash-chained persistence for delivery transitions. Its presence does not prove that a live producer/consumer is calling it.
+- `house/delivery-store.js` provides hash-chained persistence for delivery transitions and is now called by the opt-in Claude Code consumer. Its presence still does not prove that a live Claude session accepted the returned context.
 - `house/clone-thinking-adapter.js` composes approved Purple House personas with the existing Mini-Agent session contract.
 - `house/clone-thinking-bus-adapter.js` (PR #313) composes a proposed Council session into a schema-valid House `task` envelope. It requires the caller/transport to provide message ID, sequence, timestamp, an approved summary, and an approval reference. It exports only the approved summary and bounded persona/participant/role/phase routing data; it does not serialize the raw session objective, provider labels, context allowlists, capabilities, memory, or credentials.
 
