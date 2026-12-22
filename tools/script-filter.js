@@ -192,15 +192,30 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
  return {ok:true,errors:[],value:{scripts:scripts.length}};
 }
 function inspectDuplicates(root,changed){
- const candidates=changed.filter(x=>x.status!=='D'&&SCRIPT.test(x.path));if(!candidates.length)return {ok:true,errors:[],value:{compared:0}};
- let tracked;try{tracked=git(root,['ls-files','-z']).split('\0').filter(Boolean).filter(p=>SCRIPT.test(p)&&!SKIP.test(p));}catch(e){return bad('cannot enumerate scripts: '+e.message);}
+ const candidates=changed.filter(x=>x.status!=='D'&&SCRIPT.test(x.path));
+ if(!candidates.length)return {ok:true,errors:[],value:{compared:0,skippedUnsafe:0}};
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
+ let tracked;
+ try{tracked=git(root,['ls-files','-z']).split('\0').filter(Boolean).filter(p=>SCRIPT.test(p)&&!SKIP.test(p));}
+ catch(e){return bad('cannot enumerate scripts: '+e.message);}
  const errors=[];
- for(const c of candidates){const f=path.join(root,c.path);if(!fs.existsSync(f))continue;const src=fs.readFileSync(f,'utf8');
- for(const other of tracked){if(other===c.path||!fs.existsSync(path.join(root,other)))continue;const peer=fs.readFileSync(path.join(root,other),'utf8'),s=compare(src,peer,path.extname(c.path));
- const close=Math.max(s.na,s.nb)>0&&Math.abs(s.na-s.nb)/Math.max(s.na,s.nb)<=0.03;
- if(s.exact||(s.na>=100&&s.nb>=100&&close&&s.similarity>=0.99))errors.push(c.path+' duplicates '+other+' (similarity '+s.similarity.toFixed(3)+')');
- }}
- return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared:candidates.length*tracked.length}};
+ let compared=0,skippedUnsafe=0;
+ for(const c of candidates){
+  const candidate=resolveRepoFile(root,c.path,rootReal);
+  if(!candidate.ok)return bad('changed script is not a regular non-symlink file inside the candidate worktree: '+c.path+' ('+candidate.reason+')');
+  const src=fs.readFileSync(candidate.path,'utf8');
+  for(const other of tracked){
+   if(other===c.path)continue;
+   const peerFile=resolveRepoFile(root,other,rootReal);
+   if(!peerFile.ok){if(!peerFile.missing)skippedUnsafe++;continue;}
+   const peer=fs.readFileSync(peerFile.path,'utf8'),similarity=compare(src,peer,path.extname(c.path));
+   const close=Math.max(similarity.na,similarity.nb)>0&&Math.abs(similarity.na-similarity.nb)/Math.max(similarity.na,similarity.nb)<=0.03;
+   if(similarity.exact||(similarity.na>=100&&similarity.nb>=100&&close&&similarity.similarity>=0.99))errors.push(c.path+' duplicates '+other+' (similarity '+similarity.similarity.toFixed(3)+')');
+   compared++;
+  }
+ }
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared,skippedUnsafe}};
 }
 function run(root,base,workflowRoot){
  const errors=[];const snap=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8')),baseResult=verifyGitSnapshot(root,snap);if(!baseResult.ok)errors.push(...baseResult.errors);
