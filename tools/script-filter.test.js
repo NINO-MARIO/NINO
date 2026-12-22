@@ -144,7 +144,10 @@ assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:
 assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[{...currentExtensionEntry,preserves:['CURRENT-EXT-CAP']},prior]},legacyRoles,trustedRoot).ok,false,'current-main extension IDs cannot be claimed as PR205 preserved capabilities');
 const partialExtension={...currentExtensionMap,capabilities:[{...currentExtensionMap.capabilities[0],status:'partial'}]};
 fs.writeFileSync(path.join(trustedRoot,'house','pr205-capability-test-map.json'),JSON.stringify(partialExtension));
-assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[currentExtensionEntry]},legacyRoles,trustedRoot).ok,false,'partial current-main extension evidence fails closed');
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[currentExtensionEntry,prior]},legacyRoles,trustedRoot).ok,false,'partial current-main extension evidence fails closed');
+const weakExtension={...currentExtensionMap,capabilities:[{...currentExtensionMap.capabilities[0],evidence_level:'candidate-only'}]};
+fs.writeFileSync(path.join(trustedRoot,'house','pr205-capability-test-map.json'),JSON.stringify(weakExtension));
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[currentExtensionEntry,prior]},legacyRoles,trustedRoot).ok,false,'candidate-only extension evidence cannot satisfy the trusted current-main boundary');
 
 fs.rmSync(trustedRoot,{recursive:true,force:true});
 
