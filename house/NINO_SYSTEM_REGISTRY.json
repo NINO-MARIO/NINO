@@ -247,6 +247,18 @@
       "limits": "Trusted-base tests directly exercise deterministic generation, role coverage, skill inventory, and exact NOW.md synchronization; they do not enforce runtime permissions or prove live CI freshness."
     },
     {
+      "id": "HOUSE-STATUS-BUILDER",
+      "name": "House status builder, inbox/transcript parsing and state aggregation",
+      "evidence_level": "ancestor-map-direct",
+      "source_paths": [
+        "house/build.js"
+      ],
+      "test_paths": [
+        "house/test.js"
+      ],
+      "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
+    },
+    {
       "id": "MIM-BRAIN-ROUTER",
       "name": "Bounded deterministic fan-out over the existing Brain Registry",
       "source_paths": [
