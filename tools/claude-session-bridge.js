@@ -5,6 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const bus = require('../house/conversation-bus.js');
 const deliveryStore = require('../house/delivery-store.js');
 
@@ -142,9 +143,10 @@ function parseReceiptComment(comment, config) {
   return { task_id: config.taskId, comment_id: comment.id, receipt };
 }
 
-function consumerIdFor(input) {
-  if (!input || !validId(input.session_id)) return null;
-  const id = 'claude-code:' + input.session_id;
+function consumerIdFor(input, taskId) {
+  if (!input || !validId(input.session_id) || !validTaskId(taskId)) return null;
+  const taskHash = crypto.createHash('sha256').update(taskId, 'utf8').digest('hex').slice(0, 16);
+  const id = 'claude-code:' + input.session_id + ':' + taskHash;
   return validId(id) ? id : null;
 }
 
@@ -367,7 +369,7 @@ async function runHook(rawInput, options) {
   const busComments = parseBusComments(comments, config);
   let pendingMessages = [];
   let ledgerPath = null;
-  let consumerId = consumerIdFor(input);
+  let consumerId = consumerIdFor(input, config.taskId);
   if (busComments.length && !consumerId) throw new Error('House bus delivery requires a valid Claude Code session_id');
   let ledger = null;
   if (consumerId) {
