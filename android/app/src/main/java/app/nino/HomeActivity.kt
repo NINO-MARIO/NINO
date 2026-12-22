@@ -49,7 +49,8 @@ class HomeActivity : Activity() {
         private const val DIAG_LINES = 8
         private const val RENDER_MS = 200L
         private const val COLLAPSE_MS = 1000L
-    }
+        // Survives Activity recreation so repeated renderer crashes are bounded process-wide.
+        }
 
     private var web: WebView? = null
     private var diagView: TextView? = null
