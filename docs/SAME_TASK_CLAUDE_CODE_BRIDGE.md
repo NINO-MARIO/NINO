@@ -93,7 +93,8 @@ Keep these states separate:
 - `fetched`: this bridge parsed the matching, schema-valid House Bus comment from the bounded issue history.
 - `hook_output_emitted`: the script returned the pending envelope in `additionalContext`; this is recorded locally and is not proof of injection.
 - `injected`: only claim after Claude Code debug/session evidence confirms delivery, then record an explicit `injected` receipt comment.
-- `acknowledged`: only claim after an explicit matching session acknowledgement receipt.
+- `seen`: only claim after the session explicitly confirms it read the message, using a separate `session-seen:` receipt.
+- `acknowledged`: only claim after an explicit matching task acknowledgement receipt; it is distinct from merely seeing the message.
 - `completed`: only claim after the requested work and review are complete, with result/test/commit evidence.
 
 Do not collapse these states. GitHub transport alone does not prove session receipt.
@@ -141,7 +142,7 @@ After reviewing the hook output, the Claude session may post explicit receipt co
 ```
 ```
 
-Use a separate receipt comment for each next state: `injected`, then `acknowledged`, then `completed`. The hook validates the receipt shape and binds it to the local consumer/message/sequence ledger; it does not authenticate GitHub authorship or treat a receipt as owner authorization. Receipt comments are self-asserted evidence references, not cryptographic attestations. A forged or out-of-order receipt is not allowed to grant tools or permissions, and invalid transitions do not advance the cursor.
+Use a separate receipt comment for each next state: `injected`, then `seen`, then `acknowledged`, then `completed`. The hook validates the receipt shape and binds it to the local consumer/message/sequence ledger; it does not authenticate GitHub authorship or treat a receipt as owner authorization. Receipt comments are self-asserted evidence references, not cryptographic attestations. A forged or out-of-order receipt is not allowed to grant tools or permissions, and invalid transitions do not advance the cursor.
 
 The local ledger stores metadata only and is single-host. The acknowledged cursor is derived from contiguous acknowledged/completed sequence numbers for that consumer. If `NINO_DELIVERY_LEDGER` is configured, its parent directory must already exist and must not be a symlink. Unacknowledged messages are replayed; no cursor is advanced merely because a message was fetched or hook output was emitted. Do not delete or hand-edit the ledger to force progress. A corrupt ledger, stale lock, partial tail, sequence gap, or missing pending message leaves delivery unknown and requires operator inspection.
 
