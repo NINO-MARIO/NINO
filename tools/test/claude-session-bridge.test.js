@@ -274,6 +274,9 @@ async function run() {
     const seenAt = new Date(Date.parse(injectedAt) + 1000).toISOString();
     const acknowledgedAt = new Date(Date.parse(seenAt) + 1000).toISOString();
     const seenComment = makeReceipt(503, 'seen', seenAt, 'session-seen:session-bus-1');
+    assert.strictEqual(bridge.parseReceiptComment(Object.assign({}, seenComment, {
+      user: { login: 'untrusted-contributor' },
+    }), bridge.configFromEnv(env)), null);
     const acknowledgedComment = makeReceipt(504, 'acknowledged', acknowledgedAt, 'session-ack:session-bus-1');
     await assert.rejects(
       bridge.runHook(sessionInput, {
