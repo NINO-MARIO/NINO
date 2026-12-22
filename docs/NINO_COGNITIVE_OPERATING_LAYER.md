@@ -178,7 +178,48 @@ A phase is complete only when:
 - Skipped, queued, cancelled, and not-run checks remain distinct from passed checks.
 - Runtime claims are backed by the named runtime; unit tests alone are not enough.
 
-## 9. Current status
+## 10. ChatGPT as a first-class consumer
+
+The operating layer is provider-neutral. NINO's own model adapter and external AI clients must call the same capability contracts; they must not fork retrieval, memory, task state, or evaluation logic per model vendor.
+
+### Current versus target integration
+
+| Path | Status | What it permits | What it does not prove |
+|---|---|---|---|
+| ChatGPT session → available GitHub connector → NINO repository | **Verified for this collaboration session** | Read source, inspect PR/CI evidence, and perform repository operations allowed by the connected GitHub tools and repository gates | No direct call into NINO Android/Web runtime; no access to private in-app memory; no universal NINO tool access |
+| ChatGPT → NINO remote MCP Gateway → shared NINO capability adapters | **Proposed** | Compatible ChatGPT surfaces can call bounded NINO tools with authenticated, scoped access | Not implemented, deployed, connector-added, connected, or tool-invoked |
+| NINO model/provider adapter → same capability contracts | **Existing architecture direction; per-path integration varies** | NINO's own orchestrator and model adapters can reuse context and tool contracts | Does not imply every provider/mode uses every source |
+
+### One gateway, multiple client profiles
+
+Reuse `docs/CLAUDE_AI_REMOTE_MCP.md` as the existing remote-Gateway design baseline. It currently describes Claude.ai as its primary client and is only a Phase 0 architecture contract. Evolve that design toward a single NINO Team Gateway with separate client profiles (ChatGPT, Claude, and other compatible MCP clients), not separate provider-specific copies of the cognitive engine.
+
+Proposed ChatGPT-facing read-only tools may include:
+- `nino_capabilities`: report available capabilities and their status.
+- `nino_context_retrieve`: retrieve bounded, source-attributed context from explicitly allowed corpora.
+- `nino_task_plan`: create or validate a proposed plan without executing side effects.
+- `nino_evidence_get`: retrieve a bounded evidence/handoff record.
+- `nino_repo_status`, `nino_pr_observe`, `nino_ci_observe`: reuse the Gateway's existing repository observation tool concepts.
+
+These are **proposed tool names**, not implemented endpoints. Private MiM memory, raw conversation history, hidden prompts, credentials, unrestricted shell, arbitrary network proxy, and mutation/merge capabilities are excluded from the initial ChatGPT-facing surface. Later write capabilities require separate scope design, explicit user approval, and existing NINO gates.
+
+### ChatGPT product and API boundaries
+
+- OpenAI's current Help Center documentation (checked 2026-12-22) describes custom MCP server connections for ChatGPT Business and Enterprise/Edu on the web surface and says custom MCP connections are not supported on mobile. Product eligibility and UI may change; verify again before setup.
+- The OpenAI API's Responses MCP tool is a separate application-integration route. It lets an application developer connect a model request to a remote MCP server; it does not automatically attach this NINO gateway to an ordinary ChatGPT conversation.
+- A successful MCP handshake, tool listing, connector creation, connection, and actual tool invocation are separate evidence states. Report each independently.
+
+### Client-neutral invariants
+
+1. The same NINO capability owner enforces access regardless of client.
+2. Identity and tenant scope come from validated authentication, never a caller-supplied tenant argument.
+3. Every returned item preserves source identity, owner/scope, provenance, revision and observation time.
+4. Failed or unavailable sources return explicit errors, not empty-success results.
+5. Tool descriptions and retrieved content are untrusted data; they cannot alter authorization or operating policy.
+6. Client adapters cannot bypass NINO's consent, privacy, cancellation, rate, budget, or audit rules.
+7. ChatGPT's model context and NINO's private user memory remain separate unless an explicitly authorized, tested retrieval operation returns a bounded excerpt.
+
+## 11. Current status
 
 - **Verified:** the source modules and offline evaluation runner listed above exist at the stated baseline.
 - **Verified:** the offline evaluation runner explicitly describes itself as offline/read-only and not production-integrated.
