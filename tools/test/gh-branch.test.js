@@ -28,8 +28,25 @@ vm.createContext(ctx);
 const src = fs.readFileSync(SRC, 'utf8');
 const cut = src.lastIndexOf('})();');
 if (cut < 0) throw new Error('ไม่พบจุดปิด IIFE ของ github-agent.js');
-vm.runInContext(src.slice(0, cut) + 'window.__t = { T: T, workTarget: workTarget };' + src.slice(cut), ctx, { filename: 'github-agent.js' });
+vm.runInContext(src.slice(0, cut) + 'window.__t = { T: T, workTarget: workTarget, authorizeMutation: authorizeMutation };' + src.slice(cut), ctx, { filename: 'github-agent.js' });
 const t = ctx.window.__t;
+
+// CIP mutation authorization is independent of model-generated tool arguments.
+const validIntent = {
+  schemaVersion: 1, source: 'orchestrator-user-turn', instructionRaw: 'Implement CIP guard in NINO',
+  intentClass: 'TASK', mutationAllowed: true, authorization: 'explicit-current-turn',
+  target: { type: 'NINO_PROJECT', repository: 'nino-mario/nino', branch: 'main' },
+  allowedActions: ['gh_edit', 'gh_commit'],
+  approvalBinding: { repository: 'nino-mario/nino', branch: 'main', instructionRaw: 'Implement CIP guard in NINO', allowedActions: ['gh_edit', 'gh_commit'] }
+};
+ok(t.authorizeMutation('gh_tree', null).allowed === true, 'read-only GitHub tools do not require mutation authorization');
+ok(t.authorizeMutation('gh_edit', null).allowed === false, 'write tool fails closed without creator intent');
+ok(t.authorizeMutation('gh_edit', validIntent).allowed === true, 'current-turn NINO task permits explicitly listed action');
+ok(t.authorizeMutation('gh_delete', validIntent).allowed === false, 'tool not listed in creator scope is denied');
+ok(t.authorizeMutation('gh_edit', { ...validIntent, target: { type: 'NINO_PROJECT', repository: 'other/repo', branch: 'main' } }).allowed === false, 'different repository target is denied');
+ok(t.authorizeMutation('gh_edit', { ...validIntent, target: { type: 'NINO_PROJECT', repository: 'nino-mario/nino', branch: 'feature' } }).allowed === false, 'different base branch target is denied');
+ok(t.authorizeMutation('gh_commit', { ...validIntent, intentClass: 'PROPOSAL' }).allowed === false, 'proposal cannot authorize a commit');
+ok(t.authorizeMutation('gh_commit', { ...validIntent, authorization: 'none' }).allowed === false, 'missing explicit authorization is denied');
 
 // ตั้งค่า GitHub ในตัวจำลอง (ไม่ใส่ token จริง)
 const c = { owner: 'NINO-MARIO', repo: 'NINO', branch: 'main', token: 'test-only' };
@@ -59,6 +76,8 @@ store['nino-gh-config'] = JSON.stringify(c);
   ok(r3.ok === false, 'gh_pr ไม่รับ branch นอก nino/');
   const r4 = await pr({ branch: 'nino/x' });
   ok(r4.ok === false && /title/.test(String(r4.error)), 'gh_pr ต้องมี title');
+  const denied = await ctx.window.ninoGH.run('gh_pr', { branch: 'nino/test', title: 'test' });
+  ok(denied.ok === false && /CIP/.test(String(denied.error)), 'gh.run blocks PR creation without a per-turn creator authorization envelope');
 
   console.log(`gh-branch: ผ่าน ${pass} ไม่ผ่าน ${fail}`);
   process.exit(fail ? 1 : 0);
