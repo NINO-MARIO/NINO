@@ -151,7 +151,11 @@ function transition(task, event, evidence = {}, options = {}) {
       if (task.riskTier === 'tier0') fail('Tier 0 is read-only and cannot create a candidate workspace');
       if (task.state !== 'planned') fail('workspace_created is only valid from planned');
       requireText(evidence.candidateBranch, 'candidateBranch');
-      if (!evidence.candidateBranch.startsWith('candidate/')) fail('candidate branch must use candidate/ namespace');
+      if (!/^candidate\/[A-Za-z0-9._/-]+$/.test(evidence.candidateBranch) ||
+          evidence.candidateBranch.includes('..') || evidence.candidateBranch.includes('//') ||
+          evidence.candidateBranch.endsWith('/')) {
+        fail('candidate branch must use a safe candidate/ namespace');
+      }
       requireSha(evidence.baseSha, 'baseSha');
       if (evidence.baseSha !== task.baseSha) fail('workspace base must equal the task base SHA');
       next.candidateBranch = evidence.candidateBranch;
