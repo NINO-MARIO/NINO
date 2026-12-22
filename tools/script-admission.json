@@ -401,6 +401,9 @@
       "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
       "tests": [
         "tools/test/web.test.js"
+      ],
+      "preserves": [
+        "NINO-REPO-STATUS-MAP"
       ]
     }
   ]
