@@ -135,6 +135,17 @@ const deletionChange=[...changed,{status:'D',path:'tools/old-admitted.js'}];
 assert.strictEqual(f.validateAdmissions(root,deletionChange,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,false,'a deleted-script record cannot pass while its file still exists');
 fs.rmSync(path.join(root,'tools','old-admitted.js'));
 assert.strictEqual(f.validateAdmissions(root,deletionChange,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,true,'an explicit retirement record may remain after its file is absent');
+
+const currentExtensionMap={schema_version:1,kind:'pr205-capability-test-map',ancestor:{pull_request:205,merge_commit:f.BASELINE_COMMIT},capabilities:[{id:'CURRENT-EXT-CAP',source_paths:['tools/existing.js'],status:'direct',origin:'current-main-extension',evidence_level:'current-main-direct',tests:[{path:'tools/script-filter.test.js',anchors:['test marker']}]}]};
+fs.writeFileSync(path.join(trustedRoot,'house','pr205-capability-test-map.json'),JSON.stringify(currentExtensionMap));
+const currentExtensionEntry={...legacyEntry,preserves:[],current_capabilities:['CURRENT-EXT-CAP']};
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[currentExtensionEntry]},legacyRoles,trustedRoot).ok,true,'trusted current-main extension evidence is accepted without attributing it to PR205');
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[{...currentExtensionEntry,current_capabilities:undefined}]},legacyRoles,trustedRoot).ok,false,'current-main extension IDs must be declared separately');
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[{...currentExtensionEntry,preserves:['CURRENT-EXT-CAP']}]},legacyRoles,trustedRoot).ok,false,'current-main extension IDs cannot be claimed as PR205 preserved capabilities');
+const partialExtension={...currentExtensionMap,capabilities:[{...currentExtensionMap.capabilities[0],status:'partial'}]};
+fs.writeFileSync(path.join(trustedRoot,'house','pr205-capability-test-map.json'),JSON.stringify(partialExtension));
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[currentExtensionEntry]},legacyRoles,trustedRoot).ok,false,'partial current-main extension evidence fails closed');
+
 fs.rmSync(trustedRoot,{recursive:true,force:true});
 
 fs.rmSync(root,{recursive:true,force:true});
