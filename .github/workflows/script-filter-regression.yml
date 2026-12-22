@@ -1,4 +1,4 @@
-name: Script Filter Regression
+name: Script Filter and GitHub Agent Regression
 
 on:
   pull_request:
@@ -6,6 +6,7 @@ on:
       - 'tools/script-filter.js'
       - 'tools/script-filter.test.js'
       - 'tools/script-admission.json'
+      - 'tools/test/gh-branch.test.js'
       - '.github/workflows/script-filter-regression.yml'
 
 permissions:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   script-filter-regression:
-    name: Script Filter regression tests
+    name: Script Filter and GitHub Agent regression tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -32,5 +33,7 @@ jobs:
           set -euo pipefail
           node --check tools/script-filter.js
           node --check tools/script-filter.test.js
-      - name: Run script scope and admission regression tests
-        run: node tools/script-filter.test.js
+      - name: Run script scope, admission, and GitHub Agent regression tests
+        run: |
+          node tools/script-filter.test.js
+          node tools/test/gh-branch.test.js
