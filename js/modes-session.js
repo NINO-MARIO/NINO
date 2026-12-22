@@ -438,6 +438,21 @@ function scrubSessionCheckpoint(value, depth = 0) {
     return out;
 }
 
+function buildInterruptedToolRecovery(pending) {
+    if (!pending || typeof pending.name !== 'string' || !pending.name) return null;
+    const name = pending.name.slice(0, 100);
+    const args = pending.args && typeof pending.args === 'object' ? pending.args : {};
+    return {
+        question: 'พบคำสั่ง "' + name + '" ที่หยุดกลางทาง จึงยังยืนยันผลไม่ได้ กรุณาตรวจสถานะผลลัพธ์ในระบบปลายทางก่อน แล้วบอกว่าเสร็จแล้วหรือยังต้องทำใหม่ ฉันจะไม่รันคำสั่งซ้ำเอง',
+        historyEntry: {
+            role: 'assistant',
+            content: 'การทำงานหยุดระหว่างเรียกเครื่องมือ จึงไม่ทราบว่าคำสั่งสำเร็จหรือไม่',
+            call: { name: name, args: args },
+            toolResult: { ok: false, error: 'execution outcome unknown; reconcile external state before retrying' }
+        }
+    };
+}
+
 function snapshotOrchestratorCheckpoint() {
     if (typeof orchestratorState === 'undefined' || !orchestratorState) return null;
     return scrubSessionCheckpoint({
@@ -549,16 +564,10 @@ async function restoreSession() {
                 });
                 // The tool may have completed before the app stopped, or may never have started.
                 // Never replay it automatically: ask for reconciliation, then continue at the next step.
-                if (orchestratorState.inFlightTool) {
-                    const pending = orchestratorState.inFlightTool;
-                    const recoveryQuestion = 'พบคำสั่ง "' + pending.name + '" ที่หยุดกลางทาง จึงยังยืนยันผลไม่ได้ กรุณาตรวจสถานะผลลัพธ์ในระบบปลายทางก่อน แล้วบอกว่าเสร็จแล้วหรือยังต้องทำใหม่ ฉันจะไม่รันคำสั่งซ้ำเอง';
-                    orchestratorState.history.push({
-                        role: 'assistant',
-                        content: 'การทำงานหยุดระหว่างเรียกเครื่องมือ จึงไม่ทราบว่าคำสั่งสำเร็จหรือไม่',
-                        call: { name: pending.name, args: pending.args },
-                        toolResult: { ok: false, error: 'execution outcome unknown; reconcile external state before retrying' }
-                    });
-                    orchestratorState.pendingQuestion = recoveryQuestion;
+                const recovery = buildInterruptedToolRecovery(orchestratorState.inFlightTool);
+                if (recovery) {
+                    orchestratorState.history.push(recovery.historyEntry);
+                    orchestratorState.pendingQuestion = recovery.question;
                     orchestratorState.paused = true;
                     orchestratorState.resumeOnBoot = false;
                     orchestratorState.recoveryRequired = true;
