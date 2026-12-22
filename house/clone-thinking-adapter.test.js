@@ -100,4 +100,46 @@ check('rejects duplicate personas, duplicate participants and partial rosters', 
   assert.strictEqual(adapter.createRoster([]).ok, false);
 });
 
+
+check('composes a valid Mini-Agent session while preserving the separate persona assignment map', () => {
+  const entries = [
+    { persona_id: 'intp-lumen', participant_card: card('agent-session-lumen', 'researcher', 'openai') },
+    { persona_id: 'entj-vesper', participant_card: card('agent-session-vesper', 'synthesis_chair', 'other') },
+  ];
+  const before = JSON.stringify(entries);
+  const result = adapter.createSession({
+    session_id: 'council-session-001',
+    thread_id: 'house-thread-001',
+    objective: 'Review the bounded House integration and identify missing runtime evidence.',
+    created_at: NOW,
+    entries,
+  });
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.session.status, 'proposed');
+  assert.strictEqual(result.session.turn_count, 0);
+  assert.strictEqual(result.session.participants.length, 2);
+  assert.deepStrictEqual(result.assignments.map(item => item.persona_id), ['intp-lumen', 'entj-vesper']);
+  assert.strictEqual(JSON.stringify(entries), before);
+});
+
+check('rejects one-person, malformed and unknown-field council session requests', () => {
+  const one = [{ persona_id: 'intp-lumen', participant_card: card('agent-session-one', 'researcher', 'openai') }];
+  assert.strictEqual(adapter.createSession({
+    session_id: 'council-session-002', thread_id: 'house-thread-002',
+    objective: 'A valid but undersized council session.', created_at: NOW, entries: one,
+  }).ok, false);
+  assert.strictEqual(adapter.createSession({
+    session_id: 'bad', thread_id: 'house-thread-003',
+    objective: 'A valid objective for a session.', created_at: NOW,
+    entries: [
+      { persona_id: 'intp-lumen', participant_card: card('agent-session-bad-a', 'researcher', 'openai') },
+      { persona_id: 'entj-vesper', participant_card: card('agent-session-bad-b', 'synthesis_chair', 'other') },
+    ],
+  }).ok, false);
+  assert.strictEqual(adapter.createSession({
+    session_id: 'council-session-004', thread_id: 'house-thread-004',
+    objective: 'A valid objective for a session.', created_at: NOW, entries: one, provider_override: true,
+  }).ok, false);
+});
+
 console.log('PASS ' + passed + ' Clone Thinking adapter checks');
