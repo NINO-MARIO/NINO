@@ -380,7 +380,7 @@ c2.ninoSys._hook();
   console.log('== protected files');
   const gh = load('github-agent.js').ninoGH;
   for (const f of ['android/signing/nino.jks.enc']) ok(gh.isProtected(f) === true, 'ป้องกัน: ' + f);
-  for (const f of ['js/ui-render.js', 'Skill.md', 'tools/file-roles.json', 'skills/code/debug/debug-mantra/Skill.md', 'tools/check.js', 'github-agent.js', '.github/workflows/android.yml']) ok(gh.isProtected(f) === false, 'ไม่ป้องกันแล้ว (ปลดล็อกตามคำสั่งเจ้าของ): ' + f);
+  for (const f of ['js/ui-render.js', 'Skill.md', 'tools/file-roles.json', 'skills/code/debug/debug-mantra/Skill.md', 'tools/check.js', 'tools/test/web.test.js', 'github-agent.js', '.github/workflows/android.yml']) ok(gh.isProtected(f) === false, 'ไม่ป้องกันแล้ว (ปลดล็อกตามคำสั่งเจ้าของ): ' + f);
   ok(gh.isProtected('./android/signing/nino.jks.enc') === true, 'ตัด ./ นำหน้าก่อนเทียบ');
 
   // ---- NOW.md: สร้างจากโค้ด ไม่เก่า ----
@@ -393,6 +393,8 @@ c2.ninoSys._hook();
   ok(!/ยังไม่มีบทบาท/.test(nowTxt), 'ทุกไฟล์มีบทบาท');
   ok(/gh_commit/.test(nowTxt) && /delegate/.test(nowTxt) && /skill_pull|skill_sync/.test(nowTxt), 'รายการเครื่องมืออ่านจากโค้ดจริง');
   ok(/debug-mantra/.test(nowTxt) && /management-talk/.test(nowTxt), 'สารบัญสกิลอยู่ใน NOW.md');
+  ok(/เฉพาะ path ที่ตรงกับ PROT/.test(nowTxt) && /tools\\/file-guardrails\\.json/.test(nowTxt), 'NOW แยก runtime owner gate ออกจากนโยบาย review ของไฟล์');
+  ok(!/tools\\/check\\.js, tools\\/test\\/.*รายการนี้/.test(nowTxt), 'NOW ไม่ระบุว่าเครื่องมือทดสอบเป็น protected path');
   ok(fs.readFileSync(path.join(ROOT, 'NOW.md'), 'utf8') === nowTxt, 'NOW.md ในรีโปตรงกับโค้ด (ถ้าไม่ตรงรัน node tools/make-now.js)');
 
   // ---- ด่านตรวจต้องล้มจริงเมื่อมีคนถอดกลไกความปลอดภัย (mutation) ----
