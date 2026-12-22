@@ -63,7 +63,7 @@ function createAssignment(personaId, participantCard) {
 
 function createRoster(entries) {
   if (!Array.isArray(entries) || entries.length < 1 || entries.length > 4) {
-    return { ok: false, errors: ['roster must contain 1 to 4 provider-backed persona assignments'], assignments: [];
+    return { ok: false, errors: ['roster must contain 1 to 4 provider-backed persona assignments'], assignments: [] };
   }
 
   const seenPersonas = new Set();
