@@ -290,6 +290,8 @@ async function orchestratorRun(userText, runOptions) {
         }
     }
     if (!isResume) {
+        orchestratorState.pendingUserText = String(userText || '');
+        orchestratorState.resumeOnBoot = true;
         orchestratorState.step = 0;
         orchestratorState.history = [];
         orchestratorState.done = false;
@@ -301,6 +303,7 @@ async function orchestratorRun(userText, runOptions) {
         orchestratorState.gateRetries = 0;
         orchestratorState.noopCount = 0;
         orchestratorState.phase = 'PLAN';
+        if (typeof persistSession === 'function') await persistSession();
     }
     const LLM_CALL_CAP = 400;
     const history = orchestratorState.history;
@@ -469,6 +472,7 @@ ${formatAgentHistory(history)}`;
             if (result.pause) {
                 history.push({ role: 'assistant', content: payload.thinking, toolResult: result });
                 orchestratorState.pendingUserText = userText;
+                orchestratorState.resumeOnBoot = false;
                 output = {
                     reply: String(call.args?.question || 'รอคำตอบ'), action: 'ask', filename: '', code: '', reasoning: 'รอคำตอบ', done: false, paused: true
                 };
@@ -531,6 +535,12 @@ ${formatAgentHistory(history)}`;
     if (orchestratorState.step >= stepCap && !orchestratorState.done)
         output = { reply: 'ถึงขีดจำกัดขั้นตอน', action: 'explain', filename: '', code: '', reasoning: 'max steps', done: true };
     orchestratorState.paused = !!output.paused;
+    if (orchestratorState.paused || output.done) {
+        orchestratorState.resumeOnBoot = false;
+        if (output.done && !orchestratorState.paused) orchestratorState.pendingUserText = '';
+    } else {
+        orchestratorState.resumeOnBoot = !!orchestratorState.pendingUserText;
+    }
     if (window.ninoGH)
         window.ninoGH.setActive(false);
     if (typeof persistSession === 'function') await persistSession();
@@ -551,10 +561,40 @@ async function resumeOrchestrator(userReply) {
     const originalTask = orchestratorState.pendingUserText;
     orchestratorState.pendingQuestion = null;
     orchestratorState.paused = false;
+    orchestratorState.resumeOnBoot = true;
     orchestratorState.history.push({ role: 'user', content: String(userReply || ''), toolResult: { question } });
     const result = await orchestratorRun(originalTask + '\n\n[ANSWER]\n' + String(userReply || ''), { resume: true });
-    if (result && result.paused) orchestratorState.pendingUserText = originalTask;
-    else orchestratorState.pendingUserText = '';
+    if (result && result.paused) {
+        orchestratorState.pendingUserText = originalTask;
+        orchestratorState.resumeOnBoot = false;
+    } else if (result && result.done) {
+        orchestratorState.pendingUserText = '';
+        orchestratorState.resumeOnBoot = false;
+    } else {
+        orchestratorState.pendingUserText = originalTask;
+        orchestratorState.resumeOnBoot = true;
+    }
     if (typeof persistSession === 'function') await persistSession();
     return result;
+}
+
+// Resume an interrupted task from its last durable tool-result checkpoint after app/session startup.
+async function resumeOrchestratorFromCheckpoint() {
+    if (!orchestratorState.resumeOnBoot || orchestratorState.paused || orchestratorState.pendingQuestion || !orchestratorState.pendingUserText || orchestratorState.resumeInProgress)
+        return { resumed: false, reason: 'no auto-resumable checkpoint' };
+    const taskText = String(orchestratorState.pendingUserText);
+    orchestratorState.resumeInProgress = true;
+    try {
+        const result = await orchestratorRun(taskText, { resume: true, sessionRecovery: true });
+        if (result && result.done) {
+            orchestratorState.resumeOnBoot = false;
+            orchestratorState.pendingUserText = '';
+        } else if (result && result.paused) {
+            orchestratorState.resumeOnBoot = false;
+        }
+        if (typeof persistSession === 'function') await persistSession();
+        return { resumed: true, result };
+    } finally {
+        orchestratorState.resumeInProgress = false;
+    }
 }
