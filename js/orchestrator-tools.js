@@ -238,14 +238,18 @@ function isChatGPTProductOnlyRequest(userText) {
 
 function buildCreatorIntentEnvelope(userText, preFlight, ghTurn, toolName, gh) {
     const raw = String(userText || '').trim();
-    const explicitTask = /^(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|research|patch|ช่วย|ขอให้|เริ่มทำ|ทำต่อ|ทำเลย|ลงมือทำ|พัฒนา|แก้|เพิ่ม|ลบ|ปรับ|เปลี่ยน|ดำเนินการต่อ|i want you to\\b|i need you to\\b|help me\\b)/i.test(raw)
-        || /^(?:can|could) you (?:please )?(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|research|patch)\\b/i.test(raw);
+    const explicitTask = /^(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|patch|open|submit|commit|เปิด|สร้าง|ทำต่อ|ทำเลย|ลงมือทำ|พัฒนา|แก้|เพิ่ม|ลบ|ปรับ|เปลี่ยน|ดำเนินการต่อ|i want you to\\b|i need you to\\b|please\\s+(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|patch|open|submit|commit)\\b)/i.test(raw)
+        || /(?:^|\\s)(?:ช่วย|ขอให้)\\s*(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|patch|พัฒนา|แก้|เพิ่ม|สร้าง|ปรับ|เปลี่ยน|ลบ|ย้าย|ทำต่อ)/i.test(raw)
+        || /^(?:can|could) you (?:please )?(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|continue|develop|patch|open|submit|commit)\\b/i.test(raw);
     const proposal = !explicitTask && /^(?:can we|could we|should we|would we|what if|เราสามารถ|เราควร|ถ้าเรา|มีทางไหม|เป็นไปได้ไหม)/i.test(raw);
     const question = !explicitTask && !proposal && (/^(?:how|why|what|where|when|who|can you|could you|would you|will you|do we|does NINO|is NINO|ทำไม|อย่างไร|ยังไง|อะไร|ที่ไหน|เมื่อไร|ได้ไหม)/i.test(raw)
         || !!(preFlight && (preFlight.intent === 'EXPLAIN' || preFlight.intent === 'CHAT')));
-    const intentClass = proposal ? 'PROPOSAL' : question ? 'QUESTION' : ghTurn ? 'TASK' : 'EXPLORE';
+    const explore = !explicitTask && !proposal && !question
+        && /^(?:inspect|review|audit|analy[sz]e|research|search|check|examine|ตรวจสอบ|เช็ก|เช็ค|วิเคราะห์|สำรวจ|ค้นหา|อ่าน|ดู)/i.test(raw)
+        && !/(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|develop|patch|แก้|เพิ่ม|ลบ|ปรับ|เปลี่ยน|พัฒนา|สร้าง)/i.test(raw);
+    const intentClass = proposal ? 'PROPOSAL' : question ? 'QUESTION' : explore ? 'EXPLORE' : ghTurn ? 'TASK' : 'EXPLORE';
     const scope = gh && typeof gh.scope === 'function' ? gh.scope() : null;
-    const explicitNinoTarget = /\\bNINO\\b|NINO(?:'s)?\\s+(?:project|repo|repository|code|app|tools|lane)|(?:ใน|ของ|สำหรับ)\\s*NINO/i.test(raw);
+    const explicitNinoTarget = /\bNINO\b|NINO(?:'s)?\s+(?:project|repo|repository|code|app|tools|lane)|(?:ใน|ของ|สำหรับ)\s*NINO/i.test(raw);
     const targetReady = !!(ghTurn && explicitNinoTarget && scope && scope.owner && scope.repo && scope.branch);
     const repository = targetReady ? String(scope.owner + '/' + scope.repo).toLowerCase() : '';
     const taskAuthorized = targetReady && intentClass === 'TASK';
