@@ -88,4 +88,48 @@ function createRoster(entries) {
   return { ok: true, errors: [], assignments };
 }
 
-module.exports = Object.freeze({ PERSONA_PHASES, createAssignment, createRoster });
+function createSession(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { ok: false, errors: ['session input must be an object'], session: null, assignments: [] };
+  }
+  const allowedKeys = new Set(['session_id', 'thread_id', 'objective', 'created_at', 'entries']);
+  const unknown = Object.keys(input).filter(key => !allowedKeys.has(key));
+  if (unknown.length) {
+    return { ok: false, errors: unknown.map(key => 'unknown session input field ' + key), session: null, assignments: [] };
+  }
+  const roster = createRoster(input.entries);
+  if (!roster.ok) return { ok: false, errors: roster.errors, session: null, assignments: [] };
+  if (roster.assignments.length < 2) {
+    return { ok: false, errors: ['a Mini-Agent Council session requires at least 2 persona assignments'], session: null, assignments: [] };
+  }
+
+  const session = {
+    schema_version: 1,
+    session_id: input.session_id,
+    thread_id: input.thread_id,
+    objective: input.objective,
+    created_at: input.created_at,
+    updated_at: input.created_at,
+    status: 'proposed',
+    participants: input.entries.map(entry => Object.assign({}, entry.participant_card, {
+      capabilities: entry.participant_card.capabilities.slice(),
+      context_allowlist: entry.participant_card.context_allowlist.slice(),
+    })),
+    max_rounds: 2,
+    turn_count: 0,
+  };
+  const checked = protocol.validateSession(session);
+  if (!checked.ok) {
+    return { ok: false, errors: checked.errors.map(error => 'session: ' + error), session: null, assignments: [] };
+  }
+  return {
+    ok: true,
+    errors: [],
+    session: Object.freeze(Object.assign({}, session, {
+      participants: Object.freeze(session.participants.map(participant => Object.freeze(participant))),
+    })),
+    assignments: roster.assignments,
+  };
+}
+
+module.exports = Object.freeze({ PERSONA_PHASES, createAssignment, createRoster, createSession });
