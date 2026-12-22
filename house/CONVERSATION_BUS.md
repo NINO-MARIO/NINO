@@ -214,7 +214,7 @@ These are pure helpers only. They do not read Issue #204, write cursor files, pe
 
 The pure validator module exposes `validateDelivery` and `advanceDelivery` for a consumer-scoped lifecycle record:
 
-`posted → fetched → hook_output_emitted → injected → acknowledged → completed`
+`posted → fetched → hook_output_emitted → injected → seen → acknowledged → completed`
 
 - Each record is keyed by immutable `message_id` plus `consumer_id`; the consumer identity must remain explicit.
 - Every state transition requires a bounded, non-empty evidence reference and a valid timestamp.
@@ -270,7 +270,7 @@ The first runtime adapter now connects the existing components without adding an
 - **Consumer identity:** each Claude Code session/task pair is scoped as `claude-code:<session_id>:<task_id_sha256_prefix>`. This prevents two task-local sequence streams in one session from sharing a cursor; separate sessions also have independent histories.
 - **Local evidence:** the hook reuses `house/delivery-store.js` at `~/.nino/house-delivery-ledger.jsonl` (or an explicitly configured path). The append-only hash-chain ledger stores metadata/evidence references only, not message content or private memory.
 - **Cursor policy:** the cursor is derived from contiguous `acknowledged`/`completed` sequence numbers for that consumer. Unacknowledged messages are replayed. Sequence collisions, gaps, missing pending messages outside the bounded fetch window, malformed envelopes, or ledger errors stop bus delivery and leave status unknown.
-- **Receipt policy:** the hook records `posted`, `fetched`, and `hook_output_emitted`. It never equates hook output with injection. Separate `NINO-HOUSE-RECEIPT/1` comments can advance `injected`, `acknowledged`, and `completed` only in order and with matching message/consumer/sequence evidence references.
+- **Receipt policy:** the hook records `posted`, `fetched`, and `hook_output_emitted`. It never equates hook output with injection. Separate `NINO-HOUSE-RECEIPT/1` comments can advance `injected`, `seen`, `acknowledged`, and `completed` only in order and with matching message/consumer/sequence evidence references. The cursor advances only after acknowledged/completed, not after injection or seen.
 
 Important limitations remain:
 
