@@ -246,7 +246,7 @@ function buildCreatorIntentEnvelope(userText, preFlight, ghTurn, toolName, gh) {
     const question = !explicitTask && !proposal && (/^(?:how|why|what|where|when|who|can you|could you|would you|will you|do we|does NINO|is NINO|please explain|explain|อธิบาย|ช่วยอธิบาย|ขอให้อธิบาย|ดูโค้ด|ทำไม|อย่างไร|ยังไง|อะไร|ที่ไหน|เมื่อไร|ได้ไหม)/i.test(raw)
         || !!(preFlight && (preFlight.intent === 'EXPLAIN' || preFlight.intent === 'CHAT')));
     const explore = !explicitTask && !proposal && !question
-        && /^(?:(?:please|i want you to|i need you to)\\s+)?(?:inspect|review|audit|analy[sz]e|research|search|check|examine|ตรวจสอบ|เช็ก|เช็ค|วิเคราะห์|สำรวจ|ค้นหา|อ่าน|ดู)|(?:^|\\s)(?:ช่วยตรวจสอบ|ขอให้ตรวจสอบ)/i.test(raw)
+        && /^(?:(?:please|i want you to|i need you to)\s+)?(?:inspect|review|audit|analy[sz]e|research|search|check|examine|ตรวจสอบ|เช็ก|เช็ค|วิเคราะห์|สำรวจ|ค้นหา|อ่าน|ดู)|(?:^|\\s)(?:ช่วยตรวจสอบ|ขอให้ตรวจสอบ)/i.test(raw)
         && !/(?:implement|create|build|fix|edit|modify|update|add|delete|remove|refactor|develop|patch|แก้|เพิ่ม|ลบ|ปรับ|เปลี่ยน|พัฒนา|สร้าง)/i.test(raw);
     const intentClass = proposal ? 'PROPOSAL' : question ? 'QUESTION' : explore ? 'EXPLORE' : ghTurn ? 'TASK' : 'EXPLORE';
     const scope = gh && typeof gh.scope === 'function' ? gh.scope() : null;
