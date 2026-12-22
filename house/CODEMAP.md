@@ -143,7 +143,7 @@
 | `mim/ngramlm-infer.js` | โมเดลนับจำนวนใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น | 115 | — |
 | `mim/transformer-infer.js` | Transformer ตัวอักษรใน JS (causal attention, layernorm, gelu) ออฟไลน์ ใช้เติมคำต่อเท่านั้น ไม่ใช้ตอบคำถาม ตรงกับ Python ทดสอบด้วย mim/tests/transformer-mix-test.js | 255 | — |
 
-## Kotlin (Android) — 20 ไฟล์
+## Kotlin (Android) — 21 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -159,8 +159,9 @@
 | `android/app/src/main/java/app/nino/LocalAudio.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 185 | LocalAudio, readIndex, writeIndex, newId, add, list, lookup, withController, play, control, snapshot, state |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 583 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setKeepAlive, pickAudio, askNotifications, setImmersive … (+15) |
 | `android/app/src/main/java/app/nino/NativeBridge.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 837 | reloadWeb, restartApp, snapshot, markHealthy, openInstallSettings, setImmersive, setKeepAlive, pickAudio, askNotifications, saveFile, BridgeError, NativeBridge … (+18) |
+| `android/app/src/main/java/app/nino/NativeModelLoadState.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 44 | NativeModelLoadState, beginLoad, markNativeUnloadSucceeded, markNativeLoadAttempted, markLoaded, markUnloaded, isLoadedFor |
 | `android/app/src/main/java/app/nino/NinoApp.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 110 | NinoApp, unloadLlmIfInitialized, onCreate, installCrashHandler, versionName, metrics |
-| `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 352 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
+| `android/app/src/main/java/app/nino/NinoLlm.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 365 | LlmError, NinoLlm, modelFile, isInstalled, specOf, libraryOk, status, allowedUrl, openFollowing, hashInto, download, load … (+5) |
 | `android/app/src/main/java/app/nino/PlaybackService.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 42 | PlaybackService, onCreate, onGetSession, onDestroy |
 | `android/app/src/main/java/app/nino/SettingsActivity.kt` | หน้าโฮม NINO (H2c): Activity หน้าตั้งค่า ให้ข้อมูลเครื่องผ่านสะพาน NinoSettings และปิดหน้าด้วย close() | 105 | SettingsActivity, onCreate, onActivityResult, onDestroy |
 | `android/app/src/main/java/app/nino/Snap.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 118 | Snap, take, drawFallback, save, prune, list, delete |
@@ -172,4 +173,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 136 ไฟล์ · 32226 บรรทัด
+รวม 137 ไฟล์ · 32283 บรรทัด
