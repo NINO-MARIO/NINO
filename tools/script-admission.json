@@ -292,7 +292,6 @@
       "rationale": "The council must reject non-approved MBTI personas and keep the NINO mascot outside the participant roster.",
       "reuse_check": "Uses the existing House module and test conventions; does not add a scheduler, provider adapter, tool registry, or execution authority.",
       "tests": [
-        "house/clone-thinking-personas.test.js",
         "house/test.js"
       ]
     }
