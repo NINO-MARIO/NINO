@@ -78,7 +78,7 @@ Do not infer a local terminal from a remote branch or previous chat.
 ## Evidence and handoff
 
 - Live main SHA `bcc7fa29cdf75d522fdb9ae4c94bfe28afab4116` was fetched after PR #336 merged.
-- Main workflow #946 and House/Browser workflow #1727 completed successfully on that exact SHA; Flux-Sim post-merge run #704 was still in progress at this checkpoint. Details and artifact/release evidence are in BUILD_STATE.md.
+- Main workflow #946 and House/Browser workflow #1727 completed successfully on that exact SHA; Flux-Sim post-merge run #704 completed successfully. Details and artifact/release evidence are in BUILD_STATE.md.
 - Terminal Agent browser integration workflow #1708 completed successfully.
 - No host shell or local checkout was exposed in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
 - PR #337 is the current state refresh PR. Always fetch live main before treating the recorded SHA as current.
