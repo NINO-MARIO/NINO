@@ -57,6 +57,61 @@ console.log('== creator intent routing guard');
   eq(route.decide('Implement ChatGPT Tools Lane in NINO'), 'n', 'explicit ChatGPT Tools lane work inside NINO remains a NINO task');
 }
 
+console.log('== creator intent mutation policy');
+{
+  const harness = load('js/orchestrator-tools.js', {
+    ninoGH: { scope() { return { owner: 'NINO-MARIO', repo: 'NINO', branch: 'main' }; } }
+  });
+  const policy = harness.ninoCreatorIntentPolicy;
+  const gh = harness.ninoGH;
+  const task = policy.buildForTool('Implement CIP guard in NINO', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  eq(task.intentClass, 'TASK', 'explicit implementation request is classified as a task');
+  eq(task.target.repository, 'nino-mario/nino', 'task target binds to the canonical NINO repository');
+  ok(task.mutationAllowed && task.allowedActions.includes('gh_edit'), 'explicit NINO task permits scoped code edits');
+  ok(!task.allowedActions.includes('gh_commit') && !task.allowedActions.includes('gh_pr'), 'ordinary implementation does not silently authorize commit or PR creation');
+  const broadDevelopment = policy.buildForTool('Use GitHub to develop NINO', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  eq(broadDevelopment.intentClass, 'TASK', 'development goal is recognized as a task');
+  ok(broadDevelopment.mutationAllowed, 'development task can stage scoped edits');
+  ok(!broadDevelopment.allowedActions.includes('gh_commit') && !broadDevelopment.allowedActions.includes('gh_pr'), 'development goal still requires separate commit and PR wording');
+  const commitTask = policy.buildForTool('Implement CIP guard in NINO and commit changes', { intent: 'BUILD' }, true, 'gh_commit', gh);
+  ok(commitTask.mutationAllowed, 'explicit commit wording authorizes the commit action');
+  const prTask = policy.buildForTool('Open a PR for NINO changes', { intent: 'BUILD' }, true, 'gh_pr', gh);
+  ok(prTask.mutationAllowed, 'explicit open-PR wording authorizes pull-request creation');
+  const bareTarget = policy.buildForTool('NINO repository', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  eq(bareTarget.intentClass, 'EXPLORE', 'a bare project mention is not a mutation task');
+  ok(!bareTarget.mutationAllowed, 'a bare project mention cannot authorize writes');
+  const negatedTask = policy.buildForTool('Do not develop NINO', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  ok(!negatedTask.mutationAllowed, 'negated development instruction cannot authorize writes');
+  const question = policy.buildForTool('How do I commit to NINO?', { intent: 'BUILD' }, true, 'gh_commit', gh);
+  eq(question.intentClass, 'QUESTION', 'how-to question remains a question even when the current file is empty');
+  ok(!question.mutationAllowed && question.allowedActions.length === 0, 'question cannot authorize repository mutation');
+  const proposal = policy.buildForTool('Can we split Claude House and ChatGPT Tools into separate PRs?', { intent: 'BUILD' }, true, 'gh_pr', gh);
+  eq(proposal.intentClass, 'PROPOSAL', 'design proposal is not treated as an implementation task');
+  ok(!proposal.mutationAllowed, 'proposal cannot create a pull request');
+  const inspection = policy.buildForTool('Inspect NINO repository', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  eq(inspection.intentClass, 'EXPLORE', 'repository inspection remains read-only');
+  ok(!inspection.mutationAllowed, 'inspection cannot authorize a code edit');
+  const indirectInspection = policy.buildForTool('Use GitHub to inspect NINO repository', { intent: 'BUILD' }, true, 'gh_edit', gh);
+  eq(indirectInspection.intentClass, 'EXPLORE', 'indirect inspection wording remains read-only');
+  ok(!indirectInspection.mutationAllowed, 'indirect inspection cannot authorize a code edit');
+  const explanation = policy.buildForTool('Please explain how to commit to NINO', { intent: 'BUILD' }, true, 'gh_commit', gh);
+  eq(explanation.intentClass, 'QUESTION', 'explanation request remains read-only');
+  ok(!explanation.mutationAllowed, 'explanation cannot authorize a commit');
+  const ambiguous = policy.buildForTool('Create a GitHub automation PR', { intent: 'BUILD' }, true, 'gh_pr', gh);
+  eq(ambiguous.target.type, 'UNRESOLVED', 'GitHub mention without explicit NINO target cannot authorize NINO writes');
+  ok(!ambiguous.mutationAllowed, 'ambiguous repository target fails closed');
+  const deleteTask = policy.buildForTool('Delete obsolete test from NINO', { intent: 'DELETE' }, true, 'gh_delete', gh);
+  ok(deleteTask.allowedActions.includes('gh_delete'), 'destructive action is allowed only when the creator explicitly requested deletion');
+  const editTask = policy.buildForTool('Implement CIP guard in NINO', { intent: 'BUILD' }, true, 'gh_delete', gh);
+  ok(!editTask.allowedActions.includes('gh_delete'), 'ordinary implementation task does not silently authorize deletion');
+  const negativeDelete = policy.buildForTool('Implement CIP guard in NINO; do not delete files', { intent: 'BUILD' }, true, 'gh_delete', gh);
+  ok(!negativeDelete.allowedActions.includes('gh_delete'), 'negative wording does not grant destructive permission');
+  const negativeCommit = policy.buildForTool('Implement CIP guard in NINO; do not commit', { intent: 'BUILD' }, true, 'gh_commit', gh);
+  ok(!negativeCommit.allowedActions.includes('gh_commit'), 'negative wording does not grant commit permission');
+  const foreignScope = policy.buildForTool('Implement CIP guard in NINO', { intent: 'BUILD' }, true, 'gh_edit', { scope() { return { owner: 'someone-else', repo: 'NINO', branch: 'main' }; } });
+  eq(foreignScope.target.type, 'UNRESOLVED', 'NINO target cannot bind to a different repository owner');
+}
+
 console.log('== terminal helpers');
 const term = load('js/term.js').ninoTerm;
 console.log('== terminal: ตัวแยกแถบสถานะ (exit code + โฟลเดอร์) และเติมคำอัตโนมัติ');

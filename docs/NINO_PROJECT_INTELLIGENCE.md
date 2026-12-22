@@ -1,6 +1,6 @@
 # NINO Project Intelligence
 
-Status: **specification with initial ChatGPT product-routing guards implemented in `js/auto-route.js` and `js/orchestrator-tools.js`; full entity-resolution and privileged-action enforcement remain in progress**. This document defines the project-intelligence control plane. It does not claim that a new autonomous runtime, persistent cross-session agent, or live provider connection has already been implemented.
+Status: **specification with ChatGPT product-routing guards and a first fail-closed GitHub mutation gate implemented across `js/orchestrator-tools.js`, `js/orchestrator-core.js`, and `github-agent.js`; full entity resolution and external high-impact authorization remain in progress**. This document defines the project-intelligence control plane. It does not claim that a new autonomous runtime, persistent cross-session agent, or live provider connection has already been implemented.
 
 ## External engineering research
 

@@ -89,9 +89,10 @@ jobs:
           assert.match(doc, /Microtype is for secondary labels only/i);
           console.log('retro-sci-fi kawaii UI typography/status-chip contract: PASS');
           NODE
-      - name: Web, bridge, workspace, and merge-gate unit tests
+      - name: Web, bridge, workspace, merge-gate, and GitHub mutation unit tests
         run: |
           node tools/test/web.test.js
+          node tools/test/gh-branch.test.js
           node tools/test/answer-stream.test.js
           node tools/test/merge-guard.test.js
           node tools/file-guardrails-check.js --self-test
