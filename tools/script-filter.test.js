@@ -111,9 +111,11 @@ const retained={...admission,entries:[...admission.entries,prior]};
 assert.strictEqual(f.validateAdmissions(root,changed,retained,roles,trustedRoot).ok,true,'candidate must preserve every trusted-base admission record');
 assert.strictEqual(f.validateAdmissions(root,changed,admission,roles,trustedRoot).ok,false,'removing a historical trusted-base admission record must fail');
 const retiredPrior={...prior,change:'D',retirement_reason:'The old helper was retired only after its behavior was superseded by a verified shared implementation.'};
-assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,false,'a retirement record cannot claim a still-existing script was deleted');
+assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,false,'an unchanged historical admission record cannot be rewritten as retired');
+const deletionChange=[...changed,{status:'D',path:'tools/old-admitted.js'}];
+assert.strictEqual(f.validateAdmissions(root,deletionChange,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,false,'a deleted-script record cannot pass while its file still exists');
 fs.rmSync(path.join(root,'tools','old-admitted.js'));
-assert.strictEqual(f.validateAdmissions(root,changed,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,true,'an explicit retirement record may remain after its file is absent');
+assert.strictEqual(f.validateAdmissions(root,deletionChange,{...admission,entries:[...admission.entries,retiredPrior]},roles,trustedRoot).ok,true,'an explicit retirement record may remain after its file is absent');
 fs.rmSync(trustedRoot,{recursive:true,force:true});
 
 fs.rmSync(root,{recursive:true,force:true});
