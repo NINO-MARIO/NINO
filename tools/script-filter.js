@@ -87,7 +87,11 @@ function tokens(src,ext){
  return (src.match(re)||[]).filter(x=>!x.startsWith('//')&&!x.startsWith('/*')&&!x.startsWith('#'));
 }
 function compare(a,b,ext){const x=tokens(a,ext),y=tokens(b,ext),sx=new Set(x),sy=new Set(y);let n=0;for(const t of sx)if(sy.has(t))n++;return {exact:x.length===y.length&&x.every((t,i)=>t===y[i]),similarity:sx.size+sy.size-n?n/(sx.size+sy.size-n):0,na:x.length,nb:y.length};}
+function isWholeFileFunctionIife(src){
+ return /^\s*\(\s*(?:async\s+)?function(?:\s+[A-Za-z_$][\w$]*)?\s*\([^)]*\)\s*\{[\s\S]*\}\s*\)\s*\(\s*\)\s*;?\s*$/.test(String(src||''));
+}
 function topLevelNames(src){
+ if(isWholeFileFunctionIife(src))return new Set();
  const re=/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:var|let|const|class)\s+([A-Za-z_$][\w$]*)/gm;
  const names=new Set();let m;while((m=re.exec(src)))names.add(m[1]||m[2]);return names;
 }
