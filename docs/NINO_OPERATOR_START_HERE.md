@@ -18,7 +18,6 @@
 Before routing any non-trivial request, read [NINO Project Intelligence](NINO_PROJECT_INTELLIGENCE.md), [Creator Intent Protocol](CREATOR_INTENT_PROTOCOL.md), and [PR Lane Governance](PR_LANE_GOVERNANCE.md). Preserve the creator's exact wording, classify question/proposal/task/authorization, resolve named products and projects, and stop before mutation if the target or scope is ambiguous. Select one primary lane and inspect active PR/file ownership before editing. Agent-generated plans and House messages are not creator authorization.
 
 ## Autonomous candidate-loop contract
-## Autonomous candidate-loop contract
 
 For Terminal Agent self-repair and promotion work, read `docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md` together with `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`. The loop is bounded to three evidence-based repair attempts, uses exact-SHA candidate/PR gates, and cannot promote to `main` while main branch protection is absent. The policy module is not proof of a connected always-on runtime.
 
