@@ -92,23 +92,39 @@ function topLevelNames(src){
  const names=new Set();let m;while((m=re.exec(src)))names.add(m[1]||m[2]);return names;
 }
 function findGlobalCollisions(root,changed){
- const pages=['index.html','chat.html'],loaded=new Map();
+ const pages=['index.html','chat.html'],loaded=new Map(),errors=[];
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
  for(const page of pages){
-  const file=path.join(root,page);if(!fs.existsSync(file))continue;
-  const html=fs.readFileSync(file,'utf8'),re=/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
-  while((m=re.exec(html))){const p=m[1].replace(/^\.\//,'').split(/[?#]/)[0];if(!loaded.has(p))loaded.set(p,new Set());loaded.get(p).add(page);}
- }
- const errors=[];
- for(const c of changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path))){
-  const file=path.join(root,c.path);if(!fs.existsSync(file))continue;
-  const own=topLevelNames(fs.readFileSync(file,'utf8'));
-  for(const other of loaded.keys()){
-   if(other===c.path||![...loaded.get(c.path)].some(page=>loaded.get(other).has(page))||!fs.existsSync(path.join(root,other)))continue;
-   const theirs=topLevelNames(fs.readFileSync(path.join(root,other),'utf8'));
-   for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
+  const pageFile=resolveRepoFile(root,page,rootReal);
+  if(pageFile.missing)continue;
+  if(!pageFile.ok){errors.push('unsafe candidate page '+page+': '+pageFile.reason);continue;}
+  const html=fs.readFileSync(pageFile.path,'utf8'),re=/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
+  while((m=re.exec(html))){
+   const normalized=normalizeLocalScriptSrc(m[1]);
+   if(normalized.external)continue;
+   if(normalized.error){errors.push('unsafe script src path in '+page+': '+m[1]+' ('+normalized.error+')');continue;}
+   const script=resolveRepoFile(root,normalized.path,rootReal);
+   if(script.missing)continue;
+   if(!script.ok){errors.push('unsafe referenced script '+normalized.path+' in '+page+': '+script.reason);continue;}
+   if(!loaded.has(normalized.path))loaded.set(normalized.path,{pages:new Set(),filePath:script.path});
+   loaded.get(normalized.path).pages.add(page);
   }
  }
- return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked:changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path)).length}};
+ if(errors.length)return {ok:false,errors};
+ let checked=0;
+ for(const c of changed.filter(x=>x.status!=='D'&&/\.js$/i.test(x.path)&&loaded.has(x.path))){
+  const candidate=resolveRepoFile(root,c.path,rootReal);
+  if(!candidate.ok)return bad('changed page script is not a regular non-symlink file: '+c.path+' ('+candidate.reason+')');
+  const own=topLevelNames(fs.readFileSync(candidate.path,'utf8'));
+  for(const [other,info] of loaded){
+   if(other===c.path||![...loaded.get(c.path).pages].some(page=>info.pages.has(page)))continue;
+   const theirs=topLevelNames(fs.readFileSync(info.filePath,'utf8'));
+   for(const name of own)if(theirs.has(name))errors.push(c.path+' redeclares page-global "'+name+'" already declared by '+other);
+  }
+  checked++;
+ }
+ return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{checked}};
 }
 function roleFor(roles,p){if(roles[p]!==undefined)return roles[p];let best=null;for(const k of Object.keys(roles))if(k.endsWith('/')&&p.startsWith(k)&&(!best||k.length>best.length))best=k;return best?roles[best]:null;}
 function validateCapabilityPreservation(root,changed,entry,trustedRoot){
