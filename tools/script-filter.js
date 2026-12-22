@@ -206,18 +206,28 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  const mapFile=resolveRepoFile(evidenceRoot,CAPABILITY_MAP,evidenceReal);
  if(!mapFile.ok)return bad('cannot read trusted PR #205 capability map: '+mapFile.reason);
  let matrix;
- try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse PR #205 capability map: '+e.message);}
- if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('PR #205 capability map schema/ancestor invalid');
- const expected=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
- if(!expected.length)return bad('no mapped PR #205 capability for changed ancestor script: '+changed.path);
- if(expected.some(x=>x.status!=='direct'))return bad('mapped capability lacks direct regression coverage; ancestor script remains quarantined: '+changed.path);
- const expectedIds=expected.map(x=>x.id).sort();
- if(expectedIds.some(x=>typeof x!=='string'||!x)||new Set(expectedIds).size!==expectedIds.length)return bad('capability map contains invalid or duplicate IDs');
+ try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse trusted capability map: '+e.message);}
+ if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('capability map schema/ancestor invalid');
+ const mapped=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
+ if(!mapped.length)return bad('no trusted PR #205 capability or current-main extension for changed ancestor script: '+changed.path);
+ const unsupported=mapped.filter(x=>x.origin&&x.origin!=='current-main-extension');
+ if(unsupported.length)return bad('capability map has an unsupported origin for '+changed.path);
+ const ancestor=mapped.filter(x=>!x.origin);
+ const current=mapped.filter(x=>x.origin==='current-main-extension');
+ if(ancestor.some(x=>x.status!=='direct'))return bad('mapped PR #205 capability lacks direct regression coverage; ancestor script remains quarantined: '+changed.path);
+ if(current.some(x=>x.status!=='direct'||x.evidence_level!=='current-main-direct'))return bad('current-main extension lacks direct trusted regression coverage: '+changed.path);
+ const ancestorIds=ancestor.map(x=>x.id).sort(),currentIds=current.map(x=>x.id).sort();
+ const validIds=ids=>ids.every(x=>typeof x==='string'&&x)&&new Set(ids).size===ids.length;
+ if(!validIds(ancestorIds)||!validIds(currentIds)||new Set(ancestorIds.concat(currentIds)).size!==ancestorIds.length+currentIds.length)return bad('capability map contains invalid or duplicate IDs');
  if(!Array.isArray(entry.preserves)||entry.preserves.some(x=>typeof x!=='string')||new Set(entry.preserves).size!==entry.preserves.length)return bad('PR #205-derived script must declare unique stable capability IDs: '+changed.path);
- const actual=entry.preserves.slice().sort();
- if(JSON.stringify(actual)!==JSON.stringify(expectedIds))return bad('preserves must exactly match mapped PR #205 capability IDs for '+changed.path+' (expected '+expectedIds.join(', ')+')');
+ const actualPreserves=entry.preserves.slice().sort();
+ if(JSON.stringify(actualPreserves)!==JSON.stringify(ancestorIds))return bad('preserves must exactly match PR #205 ancestor capability IDs for '+changed.path+' (expected '+ancestorIds.join(', ')+')');
+ const declaredCurrent=entry.current_capabilities===undefined?[]:entry.current_capabilities;
+ if(!Array.isArray(declaredCurrent)||declaredCurrent.some(x=>typeof x!=='string')||new Set(declaredCurrent).size!==declaredCurrent.length)return bad('current_capabilities must contain unique current-main extension IDs: '+changed.path);
+ const actualCurrent=declaredCurrent.slice().sort();
+ if(JSON.stringify(actualCurrent)!==JSON.stringify(currentIds))return bad('current_capabilities must exactly match trusted current-main extension IDs for '+changed.path+' (expected '+currentIds.join(', ')+')');
  const requiredTests=new Set();
- for(const cap of expected){
+ for(const cap of mapped){
   if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped capability has no regression test evidence: '+cap.id);
   for(const test of cap.tests){
    if(!test||typeof test.path!=='string'||!safeRepoRelativePath(test.path)||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
@@ -230,7 +240,7 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  }
  const declared=new Set(Array.isArray(entry.tests)?entry.tests:[]);
  for(const t of requiredTests)if(!declared.has(t))return bad('admission omits mapped capability regression test '+t+' for '+changed.path);
- return {ok:true,errors:[],value:{capabilities:expectedIds,tests:[...requiredTests]}};
+ return {ok:true,errors:[],value:{capabilities:ancestorIds,currentCapabilities:currentIds,tests:[...requiredTests]}};
 }
 function stableJson(value){
  if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';

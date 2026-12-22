@@ -328,6 +328,28 @@
       ],
       "status": "direct",
       "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
+    },
+    {
+      "id": "GITHUB-AGENT-OWNER-GUARDRAILS",
+      "name": "GitHub Agent owner-confirmation and guarded repository mutation boundary",
+      "source_paths": [
+        "github-agent.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "ok(noCb.askUser('x') === false, 'askUser ไม่มี userConfirm และไม่มี confirm → ปฏิเสธ (fail closed)');",
+            "ok(throws.askUser('x') === false, 'askUser ที่ userConfirm โยน error → ปฏิเสธ');",
+            "ok(yes.askUser('x') === true, 'askUser ที่ผู้ใช้ยืนยัน → อนุญาต');",
+            "ok(r.code === 1 && /ด่านอนุมัติ/.test(r.out), 'ถอดกล่องถามผู้ใช้ตอน commit → ด่านล้ม');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "These trusted current-main tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not claim PR205 ancestry and do not prove every future CIP action policy or external GitHub integration."
     }
   ],
   "coverage_gaps": [
