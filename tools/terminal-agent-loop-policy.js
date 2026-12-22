@@ -36,6 +36,9 @@ function allGatesPass(gates, required) {
   if (!gates || typeof gates !== 'object' || Array.isArray(gates)) return false;
   return required.every(name => gates[name] === 'success');
 }
+function pathAllowed(candidatePath, allowedPaths) {
+  return allowedPaths.some(scope => scope.endsWith('/') ? candidatePath.startsWith(scope) : candidatePath === scope);
+}
 function append(task, event, detail = {}) {
   return {
     ...task,
@@ -86,6 +89,7 @@ function evaluatePromotion(task, evidence, now = Date.now()) {
   try { requireSha(evidence.mainSha, 'mainSha'); } catch (e) { problems.push(e.message); }
   try { requireSha(evidence.rollbackPlanSha, 'rollbackPlanSha'); } catch (e) { problems.push(e.message); }
   if (evidence.headSha !== task.headSha) problems.push('PR checks do not match the current candidate head');
+  if (evidence.diffDigest !== task.diffDigest) problems.push('PR evidence diff digest does not match the admitted candidate');
   if (evidence.baseSha !== task.baseSha || evidence.mainSha !== task.baseSha) problems.push('main/base moved; rebuild or rebase and rerun evidence');
   if (evidence.behindBy !== 0) problems.push('PR is not up to date with main');
   if (evidence.mergeGuardPass !== true) problems.push('Merge Guard did not pass');
@@ -138,8 +142,13 @@ function transition(task, event, evidence = {}, options = {}) {
       if (task.state !== 'implementing') fail('candidate_ready requires implementing');
       requireSha(evidence.headSha, 'headSha');
       requireDigest(evidence.diffDigest, 'diffDigest');
+      requireList(evidence.changedPaths, 'changedPaths');
+      if (evidence.changedPaths.some(p => !safePath(p) || !pathAllowed(p, task.allowedPaths))) {
+        fail('candidate changed a path outside the task allowedPaths');
+      }
       next.headSha = evidence.headSha;
       next.diffDigest = evidence.diffDigest;
+      next.changedPaths = [...new Set(evidence.changedPaths)].sort();
       next.state = 'verifying';
       break;
     }
@@ -148,7 +157,9 @@ function transition(task, event, evidence = {}, options = {}) {
       requireSha(evidence.headSha, 'headSha');
       requireSha(evidence.baseSha, 'baseSha');
       requireSha(evidence.currentMainSha, 'currentMainSha');
+      requireDigest(evidence.diffDigest, 'diffDigest');
       if (evidence.headSha !== task.headSha) fail('candidate evidence is for a different head SHA');
+      if (evidence.diffDigest !== task.diffDigest) fail('candidate evidence diff digest is stale');
       if (evidence.baseSha !== task.baseSha || evidence.currentMainSha !== task.baseSha) fail('candidate evidence base is stale');
       if (!allGatesPass(evidence.gates, task.requiredGates)) fail('every required candidate gate must be success; skipped is not pass');
       next.state = 'candidate_admitted';
