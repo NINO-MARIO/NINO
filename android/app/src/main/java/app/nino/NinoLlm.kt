@@ -70,8 +70,7 @@ class NinoLlm(private val ctx: Context) {
     private val lock = Any()
     private val generationOwner = ActiveLlmGeneration()
     @Volatile private var handle = 0L
-    @Volatile private var loaded = false
-    @Volatile private var loadedId = ""
+    private val modelLoadState = NativeModelLoadState()
     @Volatile private var generating = false
 
     private fun modelFile(spec: Spec = SPECS.getValue(DEFAULT_MODEL_ID)): File = File(File(ctx.filesDir, "llm"), spec.file)
@@ -91,8 +90,8 @@ class NinoLlm(private val ctx: Context) {
     fun status(): JSONObject = JSONObject()
         .put("model", DEFAULT_MODEL_ID)
         .put("installed", isInstalled())
-        .put("loaded", loaded)
-        .put("loadedModel", loadedId)
+        .put("loaded", modelLoadState.loaded)
+        .put("loadedModel", modelLoadState.loadedId)
         .put("bytes", BYTES)
         .put("models", JSONArray(SPECS.values.map { JSONObject().put("id", it.id).put("installed", isInstalled(it)).put("bytes", it.bytes) }))
         .put("libraryOk", libraryOk())
@@ -233,8 +232,19 @@ class NinoLlm(private val ctx: Context) {
         val low = !guard && lowMemory(spec)
         synchronized(lock) {
             if (handle == 0L) handle = NativeLlama.create()
-            if (loaded) NativeLlama.unload(handle)
+
+            // Fail closed before touching JNI: if unload/reset/load throws, status must not
+            // continue advertising the previous model as ready.
+            val hadNativeModel = modelLoadState.nativeMayBeLoaded
+            modelLoadState.beginLoad()
+            if (hadNativeModel) {
+                NativeLlama.unload(handle)
+                modelLoadState.markNativeUnloadSucceeded()
+            }
             NativeLlama.reset(handle)
+            // A failed JNI load may have partially populated the handle. Remember that so
+            // the next attempt unloads it before trying again.
+            modelLoadState.markNativeLoadAttempted()
             NativeLlama.load(
                 handle,
                 modelFile(spec).absolutePath.toByteArray(UTF8),
@@ -242,8 +252,7 @@ class NinoLlm(private val ctx: Context) {
                 spec.fileType,
                 true
             )
-            loaded = true
-            loadedId = model
+            modelLoadState.markLoaded(model)
         }
         return low
     }
@@ -275,7 +284,7 @@ class NinoLlm(private val ctx: Context) {
         if (messages.length() == 0) throw LlmError("INVALID_INPUT")
         synchronized(lock) {
             if (cancel.get()) throw LlmError("CANCELLED")
-            if (!loaded || handle == 0L || loadedId != model) throw LlmError("NOT_LOADED")
+            if (!modelLoadState.isLoadedFor(model) || handle == 0L) throw LlmError("NOT_LOADED")
             val n = messages.length()
             val roles = Array(n) { messages.getJSONObject(it).optString("role", "user").toByteArray(UTF8) }
             val contents = Array(n) { messages.getJSONObject(it).optString("content", "").toByteArray(UTF8) }
@@ -317,9 +326,13 @@ class NinoLlm(private val ctx: Context) {
 
     fun unload() {
         synchronized(lock) {
-            if (loaded && handle != 0L) NativeLlama.unload(handle)
-            loaded = false
-            loadedId = ""
+            // Clear the public ready state even if JNI unload fails; retain the native
+            // may-be-loaded marker so a later retry can attempt cleanup again.
+            modelLoadState.markUnloaded()
+            if (modelLoadState.nativeMayBeLoaded && handle != 0L) {
+                NativeLlama.unload(handle)
+                modelLoadState.markNativeUnloadSucceeded()
+            }
         }
     }
 
