@@ -29,9 +29,9 @@ const DIFF = 'c'.repeat(64);
 const ROLLBACK = 'd'.repeat(40);
 const MERGE = 'e'.repeat(40);
 const MAIN_AFTER = 'f'.repeat(40);
-const required = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope', 'evidence-integrity'];
-const deepRequired = [...required, 'architecture', 'capability', 'targeted-tests', 'security-scope',
-  'security-deep', 'runtime-compatibility'];
+const commonRequired = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope', 'evidence-integrity'];
+const standardRequired = [...commonRequired, 'architecture', 'capability', 'targeted-tests', 'security-scope'];
+const deepRequired = [...standardRequired, 'security-deep', 'runtime-compatibility'];
 const TEST_MATRIX = '7'.repeat(64);
 const AUDIT_DIGEST = '8'.repeat(64);
 const DIFF_REVIEW = '9'.repeat(64);
@@ -40,7 +40,7 @@ function loopTask(riskTier = 'tier1') {
     taskId: 'NINO-LOOP-001',
     objective: 'Implement a bounded candidate repair cycle',
     acceptanceCriteria: ['Exact-head evidence is required', 'Promotion fails closed'],
-    allowedPaths: ['tools/', 'docs/'], requiredGates: riskTier === 'tier2' || riskTier === 'tier3' ? deepRequired : required,
+    allowedPaths: ['tools/', 'docs/'], requiredGates: riskTier === 'tier2' || riskTier === 'tier3' ? deepRequired : standardRequired,
     baseSha: BASE, targetBranch: 'main', riskTier,
   });
 }
@@ -118,7 +118,7 @@ const tier2 = loopPr('tier2');
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, true);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { testMatrixDigest: null })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { auditRecordDigest: null })).accepted, false);
-assert.throws(() => createTask({ ...loopTask('tier1'), requiredGates: ['static'] }), /standard admission gate set/);
+assert.throws(() => createTask({ ...loopTask('tier1'), requiredGates: commonRequired }), /standard admission gate set/);
 assert.throws(() => createTask({ ...loopTask('tier1'), riskTier: 'tier2' }), /deep admission gate set/);
 assert.throws(() => transition(loopTask('tier0'), 'workspace_created',
   { candidateBranch: 'candidate/read-only', baseSha: BASE }), /read-only/);
