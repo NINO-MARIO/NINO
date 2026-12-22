@@ -4,6 +4,7 @@
 แก้ไฟล์ | จะแก้หลายจุดในไฟล์เดียวให้เร็ว → fast-edit ; ระบบหยุดหรือขึ้น วนซ้ำ → anti-loop ; แก้ไฟล์ครั้งแรกในรอบและยังไม่รู้ว่าใครอ้างถึง → fact-first
 แก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench ; ปุ่มหรือไฟล์บังกัน/ปุ่มเลือกไฟล์ไม่ทำงานบนมือถือ → ui-fix-mobile
 คิดผลิตภัณฑ์/ทิศทาง NINO | ต้องคิดฟีเจอร์ จัดลำดับคุณค่าผู้ใช้ สำรวจโอกาส หรือประเมินรายงาน Repo Café → nino-entp ;
+ทำงานกับรีโป NINO | ก่อนทุกงานให้อ่าน `docs/NINO_OPERATOR_START_HERE.md` และ `skills/system/repo-self/github-ops/notebook.md` → github-ops ; ต้องประสานหลาย PR/branch และ exact-head CI → github-commander ; ต้องสำรวจ tree/grep → reposcout-engine
 ดูแลระบบ/รีโป | ต้องประสานหลาย PR/branch, ตรวจ dependency และ exact-head CI → github-commander ; ต้องใช้คำสั่ง gh_* โดยตรง → github-ops ; ต้องสำรวจ tree/อ่าน/grep หรือประสาน RepoScout/Agent → reposcout-engine ; ต้องแก้ระบบในเครื่องทันทีโดยไม่ผ่านรีโป → self-upgrade ; ต้องแก้ผ่านรีโปและตรวจ syntax/tests ก่อน commit → self-fix ; ต้องรู้สุขภาพไฟล์ของบ้านก่อนแก้ → home-inspect ; ต้องลบ/เขียนทับ/ย้อน commit → careful-mode
 งานยาว | แบ่งงานใหญ่เป็นเฟสและวัดเป็น % → plan-and-budget ; ก่อนทุกก้าวเมื่อเริ่มวนหรือบริบทตึง → qwenchance ; จะเพิ่ม/ย้ายบล็อกในพรอมต์ระบบหรือสลับโมเดลกลางงาน → prompt-cache ; จบเฟสหรืออยู่รอยต่อของงานแล้วบริบทตึง → compact-at-boundary
 หยุดวน | ระบบหยุดแล้วเพราะวนซ้ำ → anti-loop ; ลองเรื่องเดิมครบ 2 ครั้งแล้วยังไม่หาย (ก่อนระบบหยุด) → qwenchance
