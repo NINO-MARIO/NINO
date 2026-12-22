@@ -130,3 +130,7 @@ Do not optimize for green status by skipping tests. Optimize the graph, test sel
 - Do not automatically deploy or publish APK/OTA from an admission result.
 - Do not add decorative README images for each small change. Keep README as a stable entrypoint; generated repository inventory belongs in `NOW.md`, and engineering details belong in `docs/`.
 
+
+## GitHub Topics research and adoption decisions
+
+The ZIP audit, scoped GitHub Topics survey, representative repositories, NINO capability cross-check, and adoption/defer/reject decisions are maintained in [GitHub Topics Research & NINO Adoption](GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md). Use it as a pattern catalogue, not a dependency approval list. The current decision is to reuse NINO's existing orchestrator, memory, retrieval, Evaluation Fabric, House Bus, CODEMAP and admission owners; no new agent framework, vector store, scheduler, telemetry vendor or untrusted ZIP code is adopted by default. The highest-value candidate for a separate implementation task is a deterministic, read-only AST/dependency index connected to existing CODEMAP and test-impact selection, subject to a demonstrated coverage gap and exact-head regression evidence.
