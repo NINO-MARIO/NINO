@@ -127,7 +127,7 @@ function build(root) {
   L.push('- OTA เทียบความใหม่ด้วยเลข run ของ CI ไม่ใช่เลขเวอร์ชัน (js/ota.js isNewer) · ชื่อแคชเว็บ = nino-v<เวอร์ชัน>-g<Gen> จึงไม่ชนกันแม้เริ่มเลขใหม่ในรุ่นถัดไป');
   L.push('');
   L.push('## ไฟล์ป้องกัน [ล็อก]');
-  L.push('path ที่ตรงกับ PROT ใน github-agent.js ต้องใช้ `confirm:true` และผู้ใช้ยืนยันตอน commit · File Guardrails ปฏิเสธไฟล์ immutable/generated และถามผู้ใช้ยืนยันสำหรับ critical/unknown ระหว่างแก้และ commit · ประเภทไฟล์มาจาก `tools/file-guardrails.json`; นโยบาย critical กำหนด diff แคบ, regression tests และ independent review');
+  L.push('path ที่ตรงกับ PROT ใน github-agent.js ต้องใช้ `confirm:true` และผู้ใช้ยืนยันตอน commit · File Guardrails ปฏิเสธไฟล์ immutable/generated และถามผู้ใช้ยืนยันสำหรับ critical/unknown ระหว่างแก้และ commit · ประเภทไฟล์มาจาก `tools/file-guardrails.json`; นโยบาย critical กำหนด diff แคบ, regression tests และ exact-head diff-review evidence; independent human/AI review เป็นข้อมูลประกอบ ไม่ใช่ merge gate บังคับ');
   L.push(psrc ? psrc.split('|').map(s => '`' + s.replace(/\\\./g, '.').replace(/\\\//g, '/') + '`').join(' · ') : '(อ่านรายการจาก github-agent.js ไม่ได้)');
   L.push('');
   L.push('## ลำดับโหลด script (index.html)');
