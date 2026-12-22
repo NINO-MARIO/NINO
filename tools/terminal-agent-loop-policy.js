@@ -9,7 +9,7 @@ const STATES = Object.freeze([
   'merge_ready', 'merged', 'blocked', 'cancelled',
 ]);
 const RISK_TIERS = new Set(['tier0', 'tier1', 'tier2', 'tier3']);
-const STANDARD_REQUIRED_GATES = Object.freeze([
+const COMMON_REQUIRED_GATES = Object.freeze([
   'provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
   'evidence-integrity', 'architecture', 'capability', 'targeted-tests', 'security-scope',
 ]);
@@ -66,8 +66,8 @@ function createTask(input) {
   if (input.targetBranch !== 'main') fail('targetBranch must be main');
   if (!RISK_TIERS.has(input.riskTier)) fail('riskTier must be tier0, tier1, tier2, or tier3');
   if (input.riskTier !== 'tier0' &&
-      STANDARD_REQUIRED_GATES.some(name => !input.requiredGates.includes(name))) {
-    fail('Tier 1+ requires the complete standard admission gate set');
+      COMMON_REQUIRED_GATES.some(name => !input.requiredGates.includes(name))) {
+    fail('Tier 1+ requires the complete common admission gate set');
   }
   if ((input.riskTier === 'tier2' || input.riskTier === 'tier3') &&
       DEEP_REQUIRED_GATES.some(name => !input.requiredGates.includes(name))) {
@@ -148,6 +148,7 @@ function transition(task, event, evidence = {}, options = {}) {
 
   switch (event) {
     case 'workspace_created': {
+      if (task.riskTier === 'tier0') fail('Tier 0 is read-only and cannot create a candidate workspace');
       if (task.state !== 'planned') fail('workspace_created is only valid from planned');
       requireText(evidence.candidateBranch, 'candidateBranch');
       if (!evidence.candidateBranch.startsWith('candidate/')) fail('candidate branch must use candidate/ namespace');
