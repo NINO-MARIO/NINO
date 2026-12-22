@@ -144,6 +144,11 @@ console.log('== orchestrator CIP mutation boundary');
   ctx.window.ninoCreatorIntent = { authorization: 'explicit-current-turn', allow: null };
   ctx.session = ctx.session;
   ctx.window.ninoGH.setHooks = () => {};
+  // orchestrator-core.js is loaded alone here; these collaborators normally come from
+  // the companion orchestrator tools module. The mutation-boundary test does not exercise
+  // their parsing behavior, so provide inert hooks rather than loading unrelated modules.
+  ctx.findTopLevelBlock = () => null;
+  ctx.scanTopLevelSymbols = () => [];
   vm.createContext(ctx);
   const source = fs.readFileSync(path.join(ROOT, 'js/orchestrator-core.js'), 'utf8');
   vm.runInContext(source + '\nwindow.__dispatchGH = dispatchGH;', ctx, { filename: 'js/orchestrator-core.js' });
