@@ -21,6 +21,8 @@ const ctx = {
     removeItem: k => { delete store[k]; },
   },
   window: {},
+  addEventListener: () => {},
+  removeEventListener: () => {},
 };
 ctx.window = ctx;
 vm.createContext(ctx);
