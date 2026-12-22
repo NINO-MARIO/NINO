@@ -269,16 +269,33 @@ function inspectDuplicates(root,changed){
  return errors.length?{ok:false,errors}:{ok:true,errors:[],value:{compared,skippedUnsafe}};
 }
 function run(root,base,workflowRoot){
- const errors=[];const snap=JSON.parse(fs.readFileSync(path.join(root,SNAPSHOT),'utf8')),baseResult=verifyGitSnapshot(root,snap);if(!baseResult.ok)errors.push(...baseResult.errors);
- const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');let changed=[];
- try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
- const ad=JSON.parse(fs.readFileSync(path.join(root,ADMISSION),'utf8')),roles=JSON.parse(fs.readFileSync(path.join(root,'tools/file-roles.json'),'utf8'));
- const admission=validateAdmissions(root,changed,ad,roles,workflowRoot);if(!admission.ok)errors.push(...admission.errors);
+ const errors=[];
+ let rootReal;
+ try{rootReal=fs.realpathSync(root);}catch(e){return {ok:false,errors:['candidate root cannot be resolved: '+e.message],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
+ const snapshotFile=resolveRepoFile(root,SNAPSHOT,rootReal);
+ if(!snapshotFile.ok)return {ok:false,errors:['candidate snapshot is missing or unsafe: '+snapshotFile.reason],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};
+ let snap;
+ try{snap=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return {ok:false,errors:['candidate snapshot cannot be parsed: '+e.message],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
+ const baseResult=verifyGitSnapshot(root,snap);
+ if(!baseResult.ok)errors.push(...baseResult.errors);
+ const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');
+ let changed=[];
+ try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}
+ catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
+ const admissionFile=resolveRepoFile(root,ADMISSION,rootReal);
+ const rolesFile=resolveRepoFile(root,'tools/file-roles.json',rootReal);
+ let ad=null,roles=null;
+ if(!admissionFile.ok)errors.push('candidate script admission ledger is missing or unsafe: '+admissionFile.reason);
+ else try{ad=JSON.parse(fs.readFileSync(admissionFile.path,'utf8'));}catch(e){errors.push('candidate script admission ledger cannot be parsed: '+e.message);}
+ if(!rolesFile.ok)errors.push('candidate file roles are missing or unsafe: '+rolesFile.reason);
+ else try{roles=JSON.parse(fs.readFileSync(rolesFile.path,'utf8'));}catch(e){errors.push('candidate file roles cannot be parsed: '+e.message);}
+ const admission=ad&&roles?validateAdmissions(root,changed,ad,roles,workflowRoot):bad('admission inputs unavailable');
+ if(!admission.ok)errors.push(...admission.errors);
  const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
  const globals=findGlobalCollisions(root,changed);if(!globals.ok)errors.push(...globals.errors);
  return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null,globalDeclarations:globals.value||null};
 }
-module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,run};
+module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,resolveRepoFile,resolveRepoDir,normalizeLocalScriptSrc,run};
 if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),trustedArg=process.argv.find(x=>x.startsWith('--trusted-workflow-root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),trustedRoot=trustedArg?path.resolve(trustedArg.slice(24)):null,r=run(root,a?a.slice(7):null,trustedRoot);
  console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
