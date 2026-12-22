@@ -451,12 +451,18 @@ check('conversation bus: injected ต้องมีหลักฐานแล�
   assert.strictEqual(injected.ok, true);
   assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:02:00Z', 'hook-session:abc').duplicate, true);
   assert.strictEqual(bus.advanceDelivery(injected.value, 'injected', '2026-12-20T01:03:00Z', 'different-evidence').ok, false);
-  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:01:30Z', 'ack').ok, false);
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:03:00Z', 'ack').ok, false);
+  const seen = bus.advanceDelivery(injected.value, 'seen', '2026-12-20T01:03:00Z', 'session-seen:abc');
+  assert.strictEqual(seen.ok, true);
+  assert.strictEqual(bus.advanceDelivery(seen.value, 'acknowledged', '2026-12-20T01:04:00Z', 'session-ack:abc').ok, true);
 });
 check('conversation bus: ปฏิเสธการข้ามสถานะและหลักฐานว่าง', () => {
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'injected', '2026-12-20T01:01:00Z', 'hook').ok, false);
   const fetched = bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', 'fetch');
   assert.strictEqual(bus.advanceDelivery(fetched.value, 'injected', '2026-12-20T01:02:00Z', 'hook').ok, false);
+  const emitted = bus.advanceDelivery(fetched.value, 'hook_output_emitted', '2026-12-20T01:01:30Z', 'hook-output');
+  const injected = bus.advanceDelivery(emitted.value, 'injected', '2026-12-20T01:02:00Z', 'debug-log');
+  assert.strictEqual(bus.advanceDelivery(injected.value, 'acknowledged', '2026-12-20T01:03:00Z', 'ack').ok, false);
   assert.strictEqual(bus.advanceDelivery(validDelivery(), 'fetched', '2026-12-20T01:01:00Z', '').ok, false);
 });
 
