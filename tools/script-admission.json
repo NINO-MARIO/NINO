@@ -214,7 +214,7 @@
     {
       "path": "tools/claude-session-bridge.js",
       "change": "M",
-      "purpose": "Extend the opt-in Claude Code hook to consume validated House Bus envelopes, persist local delivery metadata, and return bounded untrusted context.",
+      "purpose": "Extend the opt-in Claude Code hook to consume validated House Bus envelopes, persist local delivery metadata, and distinguish output, injection, seen, acknowledgement, and completion.",
       "rationale": "A session consumer can misroute, skip, or overstate delivery unless task IDs, sequence continuity, receipt order, and local evidence are checked.",
       "reuse_check": "Extends the existing same-task bridge and existing House bus/delivery store; adds no polling worker, GitHub writer, provider dispatch, or permission path.",
       "tests": [
@@ -315,7 +315,7 @@
     {
       "path": "tools/test/claude-session-bridge.test.js",
       "change": "M",
-      "purpose": "Verify same-task hook behavior, structured House Bus parsing, local ledger transitions, per-session receipts, and bounded pagination.",
+      "purpose": "Verify same-task hook behavior, structured House Bus parsing, local ledger transitions, task-scoped cursors, seen receipts, and bounded pagination.",
       "rationale": "The bridge must reject malformed or stale envelopes and keep hook output, injection, acknowledgement, and completion as separate evidence states.",
       "reuse_check": "Uses the existing Node assert and stubbed-fetch test harness; no live GitHub credentials or network access are required.",
       "tests": [
