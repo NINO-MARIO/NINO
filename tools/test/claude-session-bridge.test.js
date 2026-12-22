@@ -200,7 +200,7 @@ async function run() {
     });
     const first = await bridge.runHook(sessionInput, { env, fetchImpl: busFetch, ledgerPath });
     assert.ok(first.hookSpecificOutput.additionalContext.includes(envelope.content));
-    const consumerId = 'claude-code:session-bus-1';
+    const consumerId = bridge.consumerIdFor({ session_id: 'session-bus-1' }, taskId);
     const key = envelope.message_id + '\n' + consumerId;
     let ledger = deliveryStore.readLedger(ledgerPath);
     assert.strictEqual(ledger.latest[key].status, 'hook_output_emitted');
