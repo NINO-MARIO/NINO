@@ -29,9 +29,9 @@ const DIFF = 'c'.repeat(64);
 const ROLLBACK = 'd'.repeat(40);
 const MERGE = 'e'.repeat(40);
 const MAIN_AFTER = 'f'.repeat(40);
-const required = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope',
-  'evidence-integrity', 'architecture', 'capability', 'targeted-tests', 'security-scope'];
-const deepRequired = [...required, 'security-deep', 'runtime-compatibility'];
+const required = ['provenance', 'necessity', 'static', 'file-roles', 'regression-scope', 'evidence-integrity'];
+const deepRequired = [...required, 'architecture', 'capability', 'targeted-tests', 'security-scope',
+  'security-deep', 'runtime-compatibility'];
 const TEST_MATRIX = '7'.repeat(64);
 const AUDIT_DIGEST = '8'.repeat(64);
 const DIFF_REVIEW = '9'.repeat(64);
@@ -116,10 +116,10 @@ const tier2 = loopPr('tier2');
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2)).accepted, true);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { testMatrixDigest: null })).accepted, false);
 assert.strictEqual(evaluatePromotion(tier2, promotion(tier2, { auditRecordDigest: null })).accepted, false);
-assert.throws(() => createTask({ ...loopTask('tier1'), requiredGates: ['static'] }), /standard admission gate set/);
+assert.throws(() => createTask({ ...loopTask('tier1'), requiredGates: ['static'] }), /common admission gate set/);
 assert.throws(() => createTask({ ...loopTask('tier1'), riskTier: 'tier2' }), /deep admission gate set/);
-const tier0 = loopPr('tier0');
-assert.strictEqual(evaluatePromotion(tier0, promotion(tier0)).accepted, false);
+assert.throws(() => transition(loopTask('tier0'), 'workspace_created',
+  { candidateBranch: 'candidate/read-only', baseSha: BASE }), /read-only/);
 const tier3 = loopPr('tier3');
 const ownerAuth = { taskId: tier3.taskId, headSha: HEAD, action: 'merge', expiresAt: new Date(2000).toISOString() };
 assert.strictEqual(evaluatePromotion(tier3, promotion(tier3, { ownerAuthorization: ownerAuth }), 1000).accepted, true);
