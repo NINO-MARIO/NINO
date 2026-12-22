@@ -630,6 +630,13 @@ var e0=S.tree&&S.tree.map[p];
 put(p,t,ex,e0?e0.sha:null,false);
 return good('OK '+(ex===null?'สร้าง ':'เขียนทับ ')+p+' '+t.split('\n').length+' บรรทัด '+t.length+' chars rev='+rev(p)+' (stage แล้ว)');
 };
+T.gh_mkdir=async function(a){
+var dir=norm(a.path).replace(/\/+$/,'');
+if(!dir)return fail('path required');
+var marker=dir+'/.gitkeep',r=await T.gh_create({path:marker,content:'\n'});
+if(!r.ok)return r;
+return good('OK สร้างโฟลเดอร์ '+dir+' (stage '+marker+')');
+};
 T.gh_delete=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),startRev=rev(p),ex=await getText(p);
  await guardStagePath(p,'stage delete');
@@ -909,8 +916,25 @@ var body=txt.slice(found.start,found.end),lines=body.split('\n');
 if(body.length>LIM.result)return fail('function '+fn+' มีขนาดเกิน OUTPUT_LIMIT — ใช้ gh_read พร้อม startLine/endLine เพื่ออ่านเป็นช่วง');
 return good('['+p+'] '+fn+' L'+startLine+'-'+endLine+'/'+L.length+':\n'+lines.map(function(l,j){return(startLine+j)+': '+l;}).join('\n'));
 };
+var MUTATING_GH_TOOLS={gh_edit:1,gh_create:1,gh_delete:1,gh_move:1,gh_commit:1,gh_pr:1,gh_restore:1,gh_discard:1,gh_push:1,gh_mkdir:1};
+var NON_MUTATING_GH_TOOLS={gh_tree:1,gh_outline:1,gh_read:1,gh_grep:1,gh_diff:1,gh_status:1,gh_history:1,gh_pull:1,gh_multi_read:1,gh_read_func:1,gh_diagnose:1};
+function authorizeMutation(name,intent){
+if(NON_MUTATING_GH_TOOLS[name])return{allowed:true,reason:'non-mutating'};
+if(!MUTATING_GH_TOOLS[name])return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: เครื่องมือ GitHub ยังไม่ถูกจัดประเภท '+name};
+var c=cfg(),target=intent&&intent.target,binding=intent&&intent.approvalBinding;
+if(!intent||intent.schemaVersion!==1||intent.source!=='orchestrator-user-turn')return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: ไม่มี intent envelope ที่มาจากคำสั่งผู้ใช้รอบนี้'};
+if(intent.intentClass!=='TASK'||intent.mutationAllowed!==true||intent.authorization!=='explicit-current-turn')return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: คำสั่งนี้ไม่มีสิทธิ์แก้ไขรีโป (QUESTION/PROPOSAL/EXPLORE เป็น read-only)'};
+if(!String(intent.instructionRaw||'').trim())return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: ไม่มีคำสั่งต้นฉบับจากผู้ใช้'};
+var repository=(c.owner+'/'+c.repo).toLowerCase();
+if(!target||target.type!=='NINO_PROJECT'||String(target.repository||'').toLowerCase()!==repository||target.branch!==c.branch)return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: target repository/branch ไม่ตรงกับ GitHub Config ปัจจุบัน'};
+if(!binding||binding.repository!==repository||binding.branch!==c.branch||binding.instructionRaw!==intent.instructionRaw||!Array.isArray(binding.allowedActions))return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: approval binding ไม่ตรงกับคำสั่งและ target ปัจจุบัน'};
+if(!Array.isArray(intent.allowedActions)||new Set(intent.allowedActions).size!==intent.allowedActions.length||intent.allowedActions.length!==binding.allowedActions.length||new Set(binding.allowedActions).size!==binding.allowedActions.length||binding.allowedActions.some(function(action,index){return action!==intent.allowedActions[index];})||intent.allowedActions.indexOf(name)<0||binding.allowedActions.indexOf(name)<0)return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: action ไม่ตรงกับ approval binding หรือไม่ได้รับอนุญาต '+name};
+return{allowed:true,reason:'authorized for current NINO task'};
+}
 async function run(name,a){
 try{
+var gate=authorizeMutation(name,window.ninoCreatorIntent);
+if(!gate.allowed)return fail(gate.reason);
 syncStageScope();
 var fn=T[name];
 if(!fn)return fail('ไม่รู้จักเครื่องมือ: '+name);
@@ -941,10 +965,10 @@ else o.push('REPO: ยังไม่โหลด — เรียก gh_tree');
 o.push('STAGED: '+(ps.length?ps.map(function(p){return p+'#'+S.staged[p].rev;}).join(', '):'(none)'));
 return o.join('\n');
 }
-function wantsGH(text){return configured()&&/github|repo\b|รีโป|commit|คอมมิท|gh_|แก้แอป|ตัวแอป|nino.*(แก้|อัป)|อัป(เกรด|เดต)ตัวเอง|อัพ(เกรด|เดต)ตัวเอง|แก้(โค้ด)?ตัวเอง|โค้ดตัวเอง/i.test(String(text||''));}
+function wantsGH(text){return configured()&&/github|repo\b|รีโป|commit|คอมมิท|gh_|\bpr\b|pull request|แก้แอป|ตัวแอป|nino.*(แก้|อัป|พัฒนา|project|repo|code)|(?:พัฒนา|แก้|อัป|implement|develop|build|fix|edit|update|add).*nino|nino.*(?:project|repo|code)|อัป(เกรด|เดต)ตัวเอง|อัพ(เกรด|เดต)ตัวเอง|แก้(โค้ด)?ตัวเอง|โค้ดตัวเอง/i.test(String(text||''));}
 function setHooks(h){Object.keys(h||{}).forEach(function(k){H[k]=h[k];});}
 function ensureTree(){return configured()?loadTree(false).catch(function(){return null;}):Promise.resolve(null);}
-function stageText(p,text){syncStageScope();var pp=norm(p),scope=stageStorageKey(),startRev=rev(pp);return guardStagePath(pp,'stage text').then(function(){return getText(pp);}).then(function(cur){if(scope!==stageStorageKey()||S.stageKey!==scope)throw new Error('Repository/Branch เปลี่ยนระหว่างเตรียม stage — กรุณาลองใหม่');if(rev(pp)!==startRev)throw new Error('ไฟล์ '+pp+' ถูก stage เปลี่ยนระหว่างเตรียม — กรุณาอ่านใหม่แล้วลองอีกครั้ง');var e0=S.tree&&S.tree.map[pp];put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
+function stageText(p,text){var gate=authorizeMutation('gh_push',window.ninoCreatorIntent);if(!gate.allowed)throw new Error(gate.reason);syncStageScope();var pp=norm(p),scope=stageStorageKey(),startRev=rev(pp);return guardStagePath(pp,'stage text').then(function(){return getText(pp);}).then(function(cur){if(scope!==stageStorageKey()||S.stageKey!==scope)throw new Error('Repository/Branch เปลี่ยนระหว่างเตรียม stage — กรุณาลองใหม่');if(rev(pp)!==startRev)throw new Error('ไฟล์ '+pp+' ถูก stage เปลี่ยนระหว่างเตรียม — กรุณาอ่านใหม่แล้วลองอีกครั้ง');var e0=S.tree&&S.tree.map[pp];put(pp,text,cur,e0?e0.sha:null,crlfOf(pp));return rev(pp);});}
 function readText(p){return getText(norm(p));}
 T.gh_diagnose=async function(a){
 var p=norm(a.path),scope=stageStorageKey(),stamp=JSON.stringify(cfg()),txt=await getText(p);
@@ -999,5 +1023,5 @@ if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub 
 return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK (lexical delimiter scan'+(moduleLike?'; module syntax not parsed':(ext==='js'||ext==='cjs'?'+ script syntax check':''))+'; not a full JavaScript parser)'));
 };
 restore();
-window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
+window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},scope:function(){var c=cfg();return{owner:c.owner,repo:c.repo,branch:c.branch};},authorizeMutation:authorizeMutation,stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
 })();

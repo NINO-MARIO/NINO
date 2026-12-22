@@ -10,6 +10,10 @@
       "reuse_check": "Extended the existing GitHub agent and browser contract rather than introducing a second agent runtime or alternate repository mutation path.",
       "tests": [
         "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "GITHUB-AGENT-OWNER-GUARDRAILS"
       ]
     },
     {

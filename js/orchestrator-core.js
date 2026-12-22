@@ -453,6 +453,11 @@ async function dispatchGH(call) {
     const gh = window.ninoGH;
     if (!gh)
         return { ok: false, result: null, error: 'github-agent.js ไม่ได้โหลด' };
+    if (call.name === 'gh_push' || call.name === 'gh_mkdir') {
+        const gate = typeof gh.authorizeMutation === 'function' ? gh.authorizeMutation(call.name, window.ninoCreatorIntent) : { allowed: false, reason: 'CIP authorization gate is unavailable' };
+        if (!gate.allowed)
+            return { ok: false, result: null, error: gate.reason || 'CIP denied repository mutation' };
+    }
     if (call.name === 'gh_pull') {
         const p = String(a.path || '');
         const t = await gh.readText(p);
@@ -474,12 +479,6 @@ async function dispatchGH(call) {
             return { ok: false, result: null, error: 'ไม่พบไฟล์ในตัวแก้ไข: ' + p };
         const rv = await gh.stageText(p, t);
         return { ok: true, result: `staged ${p} rev=${rv}`, error: null };
-    }
-    if (call.name === 'gh_mkdir') {
-        const dp = String(a.path || '').replace(/^\/+|\/+$/g, '');
-        if (!dp)
-            return { ok: false, result: null, error: 'ต้องมี path' };
-        return gh.run('gh_create', { path: dp + '/.gitkeep', content: '' });
     }
     if (call.name === 'gh_commit' && !a.branch) {
         const slug = String(a.message || 'change').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'change';

@@ -18,7 +18,7 @@
 |---|---|---:|---|
 | `app.js` | จุดเริ่มแอป: ผูกปุ่ม/เหตุการณ์ UI เข้ากับโมดูลอื่น โหลดสุดท้าย | 427 | wireEvents, resetSession, init |
 | `code-brain.js` | วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด | 86 | CodeBrain |
-| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 1003 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+226) |
+| `github-agent.js` | เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js | 1027 | KEY, LIM, BIN, PROT, RUNTIME, SECRET, S, H, T, cfg, configured, nativeVaultReady … (+233) |
 | `lock.js` | หน้าต่างรหัสผ่านก่อนแก้ตัวเอง (self_patch/self_reset) | 14 | HASH, st, ask, draw, done, ok, key, kd |
 | `nino-agent.js` | สมุดงาน (journal) · Skill.md ในเครื่อง · แผน · ตัวชี้วัดความคืบหน้า % | 62 | LK, DEF, R, clock, jget, jset, clamp, SLEEP, sleeping, applyLimitsToRun, setSleep, normalLimits … (+44) |
 | `nino-home.js` | หน้าต่างดู/แก้สกิลและไฟล์บ้านในแอป (ตัวแก้ Skill.md/notebook ของหอสมุด) | 39 | $, esc, el, msg, sv, dr, open, hb, hasC, put, snap, rc … (+15) |
@@ -107,8 +107,8 @@
 | `js/no-emoji.js` | กรองอิโมจิออกจากคำตอบของโมเดลก่อนแสดง (กติกา: ห้ามใช้อิโมจิ) | 14 | RE, strip, g, si, out |
 | `js/notes.js` | บันทึกย่อ: สรุปทุก 8 รอบที่คุยจบ แก้ไข สร้างใหม่ ลบ ไปยังเนื้อเรื่อง และส่งบันทึกย่อล่าสุดเข้า system prompt ทุกโหมด · เมนู + มีตัวเลือกบันทึกย่อ | 280 | — |
 | `js/obs.js` | สังเกตการณ์: บัฟเฟอร์ error/warn ในหน้า + ส่งต่อ log เนทีฟ (โหลดก่อนใครเพื่อจับ error ตอนบูต) | 108 | — |
-| `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH | 492 | ORCH_MAX_STEPS, ORCH_MAX_RETRIES, ORCH_MAX_PHASES_SLEEP, ORCH_BACKOFF, waitMs, getContextTier, buildSectionedView, pushUndoSnapshot, recordDiff, detectIntent, buildSystemPrompt, numberLines … (+6) |
-| `js/orchestrator-tools.js` | ตัวจัดการเครื่องมือโหมดโค้ดและด่านเจตนาผู้สร้าง: แยกคำถามผลิตภัณฑ์ ChatGPT ออกจากงาน NINO ก่อนเรียก GitHub tools | 543 | _RUNJS_WORKER_SRC, _runJsSandboxed, dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, isChatGPTProductOnlyRequest, orchestratorRun, resumeOrchestrator |
+| `js/orchestrator-core.js` | สร้างพรอมต์ระบบ ตรวจเจตนา ย้อน/diff ลูปสั่งงาน callNinoLLM dispatchGH | 491 | ORCH_MAX_STEPS, ORCH_MAX_RETRIES, ORCH_MAX_PHASES_SLEEP, ORCH_BACKOFF, waitMs, getContextTier, buildSectionedView, pushUndoSnapshot, recordDiff, detectIntent, buildSystemPrompt, numberLines … (+6) |
+| `js/orchestrator-tools.js` | ตัวจัดการเครื่องมือโหมดโค้ดและด่านเจตนาผู้สร้าง: แยกคำถามผลิตภัณฑ์ ChatGPT ออกจากงาน NINO ก่อนเรียก GitHub tools | 612 | _RUNJS_WORKER_SRC, _runJsSandboxed, dispatchTool, checkQualityGate, RUNTIME_JS_PATH, CRITICAL_FNS, selfDiagnose, toolAutoRecover, isChatGPTProductOnlyRequest, buildCreatorIntentEnvelope, orchestratorRun, resumeOrchestrator |
 | `js/ota.js` | ไคลเอนต์ OTA: อัปเดตเว็บบันเดิล/APK จาก GitHub releases (ความปลอดภัยอยู่ที่ฝั่งเนทีฟ) | 142 | — |
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) | 175 | SRC, CSS, ICON_FULL, ICON_EXIT, root, WAIT_MS, MSG_LOAD, MSG_FAIL, immersiveOk, check, $, css … (+17) |
 | `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` | 127 | — |
@@ -173,4 +173,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 137 ไฟล์ · 32467 บรรทัด
+รวม 137 ไฟล์ · 32559 บรรทัด
