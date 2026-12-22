@@ -90,9 +90,74 @@ function compare(a,b,ext){const x=tokens(a,ext),y=tokens(b,ext),sx=new Set(x),sy
 function skipQuotedScope(src,i){
  const q=src[i],n=src.length;i++;
  while(i<n){
-  const ch=src[i];
-  if(ch==='\\\\'){i+=2;continue;}
-  if(q==='\x60'&&ch==='
+  const ch=src[i],code=src.charCodeAt(i);
+  if(code===92){i+=2;continue;}
+  if(q.charCodeAt(0)===96&&ch==='$'&&src[i+1]==='{'){const end=scanBraceScope(src,i+1,'{','}');if(end<0)return -1;i=end+1;continue;}
+  if(ch===q)return i+1;
+  if(q.charCodeAt(0)!==96&&code===10)return -1;
+  i++;
+ }
+ return -1;
+}
+function scanBraceScope(src,i,open,close){
+ let depth=0,prev='',n=src.length;
+ while(i<n){
+  const ch=src[i],nx=src[i+1],code=src.charCodeAt(i);
+  if(ch==="'"||ch==='"'||code===96){const end=skipQuotedScope(src,i);if(end<0)return -1;i=end;prev='s';continue;}
+  if(ch==='/'){
+   if(nx==='/'){while(i<n&&src.charCodeAt(i)!==10)i++;continue;}
+   if(nx==='*'){const end=src.indexOf('*/',i+2);if(end<0)return -1;i=end+2;continue;}
+   if(prev===''||'(,=:[!&|?{};+-*%<>~^'.indexOf(prev)>=0){
+    i++;let cls=false,closed=false;
+    while(i<n){
+     const rc=src[i],rcCode=src.charCodeAt(i);
+     if(rcCode===92){i+=2;continue;}
+     if(rcCode===10)break;
+     if(rc==='[')cls=true;else if(rc===']')cls=false;else if(rc==='/'&&!cls){i++;closed=true;break;}
+     i++;
+    }
+    if(!closed)return -1;
+    while(i<n&&/[a-z]/i.test(src[i]))i++;
+    prev='s';continue;
+   }
+  }
+  if(ch===open)depth++;
+  else if(ch===close){depth--;if(depth===0)return i;}
+  if(/[A-Za-z_$]/.test(ch)){
+   let j=i+1;while(j<n&&/[\w$]/.test(src[j]))j++;
+   const word=src.slice(i,j);prev=/^(?:return|throw|case|delete|void|typeof|instanceof|in|of|yield|await)$/.test(word)?'=':'a';i=j;continue;
+  }
+  if(/[0-9]/.test(ch)){while(i<n&&/[\w.]/.test(src[i]))i++;prev='a';continue;}
+  if(!/\s/.test(ch))prev=ch;
+  i++;
+ }
+ return -1;
+}
+function skipTriviaScope(src,i){
+ const n=src.length;
+ while(i<n){
+  if(/\s/.test(src[i])){i++;continue;}
+  if(src[i]==='/'&&src[i+1]==='/'){while(i<n&&src.charCodeAt(i)!==10)i++;continue;}
+  if(src[i]==='/'&&src[i+1]==='*'){const end=src.indexOf('*/',i+2);if(end<0)return n;i=end+2;continue;}
+  break;
+ }
+ return i;
+}
+function isWholeFileFunctionIife(src){
+ const text=String(src||''),start=/^\s*\(\s*(?:async\s+)?function(?:\s+[A-Za-z_$][\w$]*)?\s*\([^)]*\)\s*\{/.exec(text);
+ if(!start)return false;
+ const open=start[0].lastIndexOf('{'),close=scanBraceScope(text,open,'{','}');
+ if(close<0)return false;
+ let i=skipTriviaScope(text,close+1);
+ if(text[i]!==')')return false;
+ i=skipTriviaScope(text,i+1);
+ if(text[i]!=='(')return false;
+ i=skipTriviaScope(text,i+1);
+ if(text[i]!==')')return false;
+ i=skipTriviaScope(text,i+1);
+ if(text[i]===';')i=skipTriviaScope(text,i+1);
+ return i===text.length;
+}
 function topLevelNames(src){
  if(isWholeFileFunctionIife(src))return new Set();
  const re=/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:var|let|const|class)\s+([A-Za-z_$][\w$]*)/gm;
