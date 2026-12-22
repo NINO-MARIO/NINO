@@ -2,6 +2,10 @@
 
 Status: **specification with initial ChatGPT product-routing guards implemented in `js/auto-route.js` and `js/orchestrator-tools.js`; full entity-resolution and privileged-action enforcement remain in progress**. This document defines the project-intelligence control plane. It does not claim that a new autonomous runtime, persistent cross-session agent, or live provider connection has already been implemented.
 
+## External engineering research
+
+Use [GitHub Topics Research & NINO Adoption](GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md) as the current survey of reusable patterns from agent orchestration, code intelligence, MCP, memory, retrieval, evaluation, observability, offline-first design and supply-chain security. The research explicitly maps candidates to existing NINO owners and rejects duplicate runtimes or untrusted imports.
+
 ## Purpose
 
 NINO Project Intelligence is the coordination layer that helps models and tools work on NINO without losing the creator's intended meaning, confusing product names with project names, duplicating existing systems, or allowing one workstream to overwrite another.
