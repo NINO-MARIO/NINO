@@ -919,7 +919,7 @@ if(!String(intent.instructionRaw||'').trim())return{allowed:false,reason:'CIP �
 var repository=(c.owner+'/'+c.repo).toLowerCase();
 if(!target||target.type!=='NINO_PROJECT'||String(target.repository||'').toLowerCase()!==repository||target.branch!==c.branch)return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: target repository/branch ไม่ตรงกับ GitHub Config ปัจจุบัน'};
 if(!binding||binding.repository!==repository||binding.branch!==c.branch||binding.instructionRaw!==intent.instructionRaw||!Array.isArray(binding.allowedActions))return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: approval binding ไม่ตรงกับคำสั่งและ target ปัจจุบัน'};
-if(!Array.isArray(intent.allowedActions)||intent.allowedActions.length!==binding.allowedActions.length||binding.allowedActions.some(function(action,index){return action!==intent.allowedActions[index];})||intent.allowedActions.indexOf(name)<0||binding.allowedActions.indexOf(name)<0)return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: action ไม่ตรงกับ approval binding หรือไม่ได้รับอนุญาต '+name};
+if(!Array.isArray(intent.allowedActions)||new Set(intent.allowedActions).size!==intent.allowedActions.length||intent.allowedActions.length!==binding.allowedActions.length||new Set(binding.allowedActions).size!==binding.allowedActions.length||binding.allowedActions.some(function(action,index){return action!==intent.allowedActions[index];})||intent.allowedActions.indexOf(name)<0||binding.allowedActions.indexOf(name)<0)return{allowed:false,reason:'CIP ปฏิเสธการเปลี่ยนแปลง: action ไม่ตรงกับ approval binding หรือไม่ได้รับอนุญาต '+name};
 return{allowed:true,reason:'authorized for current NINO task'};
 }
 async function run(name,a){
