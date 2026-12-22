@@ -4,6 +4,7 @@
   ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ",
   ".github/workflows/nds-room-tests.yml": "รันเทสต์ห้อง NDS บน CI ด้วย Playwright ที่ปักเวอร์ชัน (ใช้สคริปต์ pinned ไม่ใช่ตัวเอนจิน)",
   ".github/workflows/pr-script-water-treatment.yml": "Trusted-base Script Water Treatment gate for all PRs targeting main; reads PR code as data and never executes it",
+  ".github/workflows/repo-work-signal.yml": "Read-only event-driven repository status snapshot; emits a short-lived repo-work-signal.json artifact on PR/Issue/CI/main events plus a 15-minute fallback; never executes candidate code or writes repository state.",
   ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only candidate CI: exact-commit syntax and focused tests only; no secrets, APK/OTA publication, or main promotion",
   ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token",
   ".gitignore": "รายการที่ git ไม่ติดตาม",
@@ -17,6 +18,7 @@
   "PROJECT_MAP.md": "แผนที่นำทางไฟล์ โครงสร้างรีโป และเอกสารแหล่งความจริงสำหรับ Agent",
   "README.md": "แนะนำโปรเจกต์ + วิธีติดตั้ง/ใช้",
   "Readme.html": "หน้านำทางไปคู่มือ PWABuilder (ตกค้างจากตอนสร้าง TWA)",
+  "REPO_WORK_SIGNAL.md": "Persistent startup activation marker for the repository-level five-character work Council; directs sessions to refresh live GitHub state and the event-driven signal artifact.",
   "SKILLS.md": "ดัชนีเส้นทางค้นหาและเลือกใช้ Skills ที่มีอยู่ในรีโป",
   "Skill.md": "กติกาที่ไม่เปลี่ยนของ NINO (ถูกแนบในพรอมต์ทุกรอบ — สั้นไว้) ข้อเท็จจริงที่เปลี่ยนอยู่ที่ NOW.md",
   "TASK_STATE.md": "สถานะงานปัจจุบัน Branch/PR/SHA และตำแหน่ง Terminal/Worktree ที่ตรวจสอบจริง",
@@ -150,6 +152,8 @@
   "house/perspective-log.js": "บันทึกหลักฐานแยกราย agent และงบเรียกแบบ in-process; เป็น advisory ไม่ใช่ security boundary",
   "house/perspective-log.test.js": "เทสต์การแยก log, RFC3339, ขนาด/จำนวนรายการ, permit และ call-budget failure caps",
   "house/pr205-capability-test-map.json": "Evidence map from PR #205 ancestor capabilities to source paths and existing regression-test anchors",
+  "house/repo-work-council.js": "Pure repository-work Council checkpoint validator: five ordered character turns, evidence-linked synthesis, risk-tier continuation and exact-SHA resume checks; no provider calls or execution authority",
+  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection",
   "house/rules.js": "บ้านของ Claude: กฎแจ้งเตือนเป็นฟังก์ชันบริสุทธิ์ รันได้ทั้ง node และเบราว์เซอร์ ไม่มีตัวตั้งเวลา",
   "house/state.json": "ภาพสถานะที่แท็บ บ้าน ในคอนโซลอ่าน สร้างด้วย node house/build.js --write (ภาพ ณ เวลาหนึ่ง)",
   "house/test.js": "เทสต์กฎ การอ่านคิว การอ่าน transcript และการประกอบสถานะของบ้าน (ไม่ใช้เครือข่าย)",
@@ -506,9 +510,5 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
-  "house/repo-work-council.js": "Pure repository-work Council checkpoint validator: five ordered character turns, evidence-linked synthesis, risk-tier continuation and exact-SHA resume checks; no provider calls or execution authority",
-  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection",
-  "REPO_WORK_SIGNAL.md": "Persistent startup activation marker for the repository-level five-character work Council; directs sessions to refresh live GitHub state and the event-driven signal artifact.",
-  ".github/workflows/repo-work-signal.yml": "Read-only event-driven repository status snapshot; emits a short-lived repo-work-signal.json artifact on PR/Issue/CI/main events plus a 15-minute fallback; never executes candidate code or writes repository state."
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
 }
