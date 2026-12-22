@@ -136,9 +136,13 @@ check('rejects one-person, malformed and unknown-field council session requests'
       { persona_id: 'entj-vesper', participant_card: card('agent-session-bad-b', 'synthesis_chair', 'other') },
     ],
   }).ok, false);
+  const two = [
+    { persona_id: 'intp-lumen', participant_card: card('agent-session-extra-a', 'researcher', 'openai') },
+    { persona_id: 'entj-vesper', participant_card: card('agent-session-extra-b', 'synthesis_chair', 'other') },
+  ];
   assert.strictEqual(adapter.createSession({
     session_id: 'council-session-004', thread_id: 'house-thread-004',
-    objective: 'A valid objective for a session.', created_at: NOW, entries: one, provider_override: true,
+    objective: 'A valid objective for a session.', created_at: NOW, entries: two, provider_override: true,
   }).ok, false);
 });
 
