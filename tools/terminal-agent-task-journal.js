@@ -75,8 +75,8 @@ function readJournalFile(file) {
    if (!stat.isFile() || stat.isSymbolicLink()) fail('journal path must be a regular file, not a symlink');
    const raw = fs.readFileSync(file, 'utf8');
    if (!raw) return [];
-   if (!raw.endsWith('\\n')) fail('journal has an incomplete trailing record; refusing automatic repair');
-   const lines = raw.slice(0, -1).split('\\n');
+   if (!raw.endsWith('\n')) fail('journal has an incomplete trailing record; refusing automatic repair');
+   const lines = raw.slice(0, -1).split('\n');
    return lines.map((line, index) => {
      if (!line || Buffer.byteLength(line, 'utf8') > MAX_RECORD_BYTES) fail('journal record ' + (index + 1) + ' is empty or too large');
      let record;
@@ -144,7 +144,7 @@ function createTaskJournal(directory) {
      const body = { schemaVersion: SCHEMA_VERSION, sequence: current.records.length + 1,
        taskId: snapshot.taskId, event, at, previousHash: current.lastHash, snapshot };
      const record = { ...body, hash: digest(body) };
-     const line = stable(record) + '\\n';
+     const line = stable(record) + '\n';
      if (Buffer.byteLength(line, 'utf8') > MAX_RECORD_BYTES) fail('journal record is too large');
      const fd = fs.openSync(file, 'a', 0o600);
      try { fs.writeFileSync(fd, line, 'utf8'); fs.fsyncSync(fd); }
