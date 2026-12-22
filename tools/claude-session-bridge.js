@@ -412,29 +412,51 @@ async function runHook(rawInput, options) {
     ? 'No pending unacknowledged House bus messages for this consumer.'
     : (fetched.truncated ? 'comment history reached the configured page bound; sequence continuity was checked before delivery' : '');
   const detail = buildContextDetailed(legacyComments, config, input.hook_event_name, pendingMessages, deliveryNote, consumerId);
-  if (ledgerPath && consumerId) {
-    let ledger = deliveryStore.readLedger(ledgerPath);
-    for (const messageId of detail.emittedMessageIds) {
-      const item = pendingMessages.find(x => x.envelope.message_id === messageId);
-      const key = messageId + '\n' + consumerId;
-      const prior = ledger.latest[key];
-      if (item && prior && prior.status === 'fetched') {
-        deliveryStore.appendTransition(ledgerPath, {
-          schema_version: 1, message_id: messageId, consumer_id: consumerId,
-          sequence: item.envelope.sequence, status: 'hook_output_emitted',
-          updated_at: new Date(Math.max(Date.now(), Date.parse(prior.updated_at))).toISOString(),
-          evidence: 'hook-output:' + input.session_id + ':' + item.comment_id,
-        });
-        ledger = deliveryStore.readLedger(ledgerPath);
-      }
-    }
-  }
-  return {
+  const result = {
     hookSpecificOutput: {
       hookEventName: input.hook_event_name,
       additionalContext: detail.context,
     },
   };
+  if (ledgerPath && consumerId && detail.emittedMessageIds.length) {
+    Object.defineProperty(result, '_delivery', {
+      enumerable: false,
+      value: {
+        ledgerPath,
+        consumerId,
+        sessionId: input.session_id,
+        messages: detail.emittedMessageIds.map(messageId => {
+          const item = pendingMessages.find(x => x.envelope.message_id === messageId);
+          return item ? { messageId, sequence: item.envelope.sequence, commentId: item.comment_id } : null;
+        }).filter(Boolean),
+      },
+    });
+  }
+  return result;
+}
+
+function recordHookOutput(result) {
+  const delivery = result && result._delivery;
+  if (!delivery || !delivery.messages.length) return { recorded: 0 };
+  let ledger = deliveryStore.readLedger(delivery.ledgerPath);
+  let recorded = 0;
+  for (const item of delivery.messages) {
+    const key = item.messageId + '\n' + delivery.consumerId;
+    const prior = ledger.latest[key];
+    if (!prior || prior.sequence !== item.sequence || prior.status !== 'fetched') continue;
+    deliveryStore.appendTransition(delivery.ledgerPath, {
+      schema_version: 1,
+      message_id: item.messageId,
+      consumer_id: delivery.consumerId,
+      sequence: item.sequence,
+      status: 'hook_output_emitted',
+      updated_at: new Date(Math.max(Date.now(), Date.parse(prior.updated_at))).toISOString(),
+      evidence: 'hook-output:' + delivery.sessionId + ':' + item.commentId,
+    });
+    ledger = deliveryStore.readLedger(delivery.ledgerPath);
+    recorded += 1;
+  }
+  return { recorded };
 }
 
 async function main() {
@@ -442,7 +464,16 @@ async function main() {
   try {
     raw = fs.readFileSync(0, 'utf8');
     const result = await runHook(raw);
-    if (result) process.stdout.write(JSON.stringify(result) + '\n');
+    if (result) {
+      const output = Buffer.from(JSON.stringify({ hookSpecificOutput: result.hookSpecificOutput }) + '\n', 'utf8');
+      let offset = 0;
+      while (offset < output.length) {
+        const written = fs.writeSync(1, output, offset, output.length - offset);
+        if (written <= 0) throw new Error('Claude hook output write made no progress');
+        offset += written;
+      }
+      recordHookOutput(result);
+    }
   } catch (error) {
     // Delivery fails closed: no bus context or receipt is emitted on transport/ledger errors.
     // The Claude prompt itself remains usable; the user sees an explicit diagnostic.
@@ -463,5 +494,5 @@ module.exports = {
   DEFAULTS, validTaskId, validId, parseHookInput, configFromEnv,
   redactSecrets, selectComments, parseBusComment, parseBusComments,
   parseReceiptComment, consumerIdFor, deriveAcknowledgedCursor,
-  resolveLedgerPath, buildContext, buildContextDetailed, fetchComments, runHook,
+  resolveLedgerPath, buildContext, buildContextDetailed, fetchComments, runHook, recordHookOutput,
 };
