@@ -395,6 +395,11 @@ c2.ninoSys._hook();
   ok(/debug-mantra/.test(nowTxt) && /management-talk/.test(nowTxt), 'สารบัญสกิลอยู่ใน NOW.md');
   ok(/path ที่ตรงกับ PROT/.test(nowTxt) && /critical\/unknown/.test(nowTxt) && /tools\/file-guardrails\.json/.test(nowTxt), 'NOW แยก runtime PROT จาก File Guardrails');
   ok(!/tools\/check\.js, tools\/test\//.test(nowTxt), 'NOW ไม่เหมารวม tools/test/ เป็น protected');
+  ok(/exact-head diff-review evidence/.test(nowTxt) && /independent human\/AI review เป็นข้อมูลประกอบ ไม่ใช่ merge gate บังคับ/.test(nowTxt), 'NOW สะท้อนนโยบาย review ที่อนุมัติแล้ว');
+  const guardPolicy = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'file-guardrails.json'), 'utf8'));
+  ok(/exact-head diff-review evidence/.test(guardPolicy.review_rules.critical) && /not a mandatory merge gate/.test(guardPolicy.review_rules.critical), 'File Guardrails critical review ไม่บังคับ independent review');
+  const guardDoc = fs.readFileSync(path.join(ROOT, 'docs', 'FILE_GUARDRAILS.md'), 'utf8');
+  ok(/independent human\/AI review เป็นข้อมูลประกอบ ไม่ใช่ merge gate บังคับ/.test(guardDoc) && /not a mandatory merge gate/.test(guardDoc), 'เอกสาร File Guardrails ตรงกับนโยบาย admission');
   ok(fs.readFileSync(path.join(ROOT, 'NOW.md'), 'utf8') === nowTxt, 'NOW.md ในรีโปตรงกับโค้ด (ถ้าไม่ตรงรัน node tools/make-now.js)');
 
   // ---- ด่านตรวจต้องล้มจริงเมื่อมีคนถอดกลไกความปลอดภัย (mutation) ----
