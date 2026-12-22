@@ -41,3 +41,7 @@ This is near-real-time event-driven visibility, not a hard real-time service gua
 - Do not enable auto-merge, change branch rules, add write-capable credentials, release, or deploy through this signal system.
 - Tier 3 and protected-path actions still require the scoped owner authorization defined by the repository policy.
 - `NOW.md` remains a generated navigation snapshot. Do not hand-edit it or mistake it for live GitHub state.
+
+## Candidate delivery path
+
+For a bounded implementation, create or update `candidate/<task-id>` from the exact current `main` SHA. A push to that namespace triggers **Terminal Agent Candidate Admission**; the trusted metadata workflow then regenerates allowlisted metadata and emits exact-SHA admission evidence. Only after that evidence is accepted should the operator open a normal PR. Candidate Admission does not create a PR or merge it, and the PR still needs its own exact-head checks.
