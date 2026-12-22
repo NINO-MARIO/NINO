@@ -51,8 +51,8 @@ The new `tools/terminal-agent-loop-policy.js` is deliberately pure: it models li
 
 - Tier 0: read/search/diagnose; no repository mutation.
 - Tier 1: ordinary reversible changes; require exact diff review, required checks, and rollback evidence.
-- Tier 2: core architecture, CI-adjacent or security-sensitive changes; require the full relevant test matrix, rollback evidence, audit record, and recorded independent review. Previously approved policy may pre-authorize the action, but cannot waive these gates.
-- Tier 3: secrets, credentials, signing, permission grants, production/release, destructive data changes, security-control removal, or changes that increase agent authority. Require explicit owner authorization scoped to the task, head SHA, and action.
+- Tier 2: core architecture, CI-adjacent or security-sensitive changes; require the full deep gate set, a bound test-matrix digest, rollback evidence, and an audit-record digest. Independent review may be requested as advisory input but is not a mandatory merge gate under the current Adaptive Admission policy.
+- Tier 3: secrets, credentials, signing, permission grants, production/release, destructive data changes, security-control removal, or changes that increase agent authority. Require the deep gate set, bound test-matrix and audit evidence, and explicit owner authorization scoped to the task, head SHA, and action.
 
 Promotion additionally requires an active main ruleset that requires PRs and status checks, enforces up-to-date branches, blocks force-push/deletion, and has no bypass actors. The evaluator fails closed when these controls are absent.
 
