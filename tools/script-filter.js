@@ -160,6 +160,11 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  for(const t of requiredTests)if(!declared.has(t))return bad('admission omits mapped capability regression test '+t+' for '+changed.path);
  return {ok:true,errors:[],value:{capabilities:expectedIds,tests:[...requiredTests]}};
 }
+function stableJson(value){
+ if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';
+ if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+stableJson(value[key])).join(',')+'}';
+ return JSON.stringify(value);
+}
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
  if(!roles||typeof roles!=='object'||Array.isArray(roles))return bad('file-roles.json schema invalid');
@@ -177,6 +182,7 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
  if(!snapshot||!Array.isArray(snapshot.files)||snapshot.files.some(x=>!x||!safeRepoRelativePath(x.path)))return bad('candidate PR #205 snapshot schema/path invalid');
  const ancestorPaths=new Set(snapshot.files.map(x=>x.path));
  const scripts=changed.filter(x=>SCRIPT.test(x.path));
+ const currentScriptPaths=new Set(scripts.map(x=>x.path));
  let evidenceRoot=workflowRoot||root,evidenceReal;
  try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('workflow evidence root cannot be resolved: '+e.message);}
  const workflowDir=resolveRepoDir(evidenceRoot,'.github/workflows',evidenceReal);
@@ -199,7 +205,9 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
   for(const entry of trustedLedger.entries){
    if(!entry||!safeRepoRelativePath(entry.path)||trustedPaths.has(entry.path))return bad('trusted-base script admission ledger has duplicate/invalid paths');
    trustedPaths.add(entry.path);
-   if(!map.has(entry.path))return bad('historical admission record removed from candidate ledger: '+entry.path);
+   const candidateEntry=map.get(entry.path);
+   if(!candidateEntry)return bad('historical admission record removed from candidate ledger: '+entry.path);
+   if(!currentScriptPaths.has(entry.path)&&stableJson(candidateEntry)!==stableJson(entry))return bad('unchanged historical admission record was modified: '+entry.path);
   }
  }
  for(const c of scripts){
@@ -207,7 +215,12 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
   const e=map.get(c.path);
   if(!e)return bad('script quarantined: missing admission record for '+c.path);
   if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
-  if(c.status==='D'&&(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40))return bad('deleting a script requires a detailed retirement reason: '+c.path);
+  if(c.status==='D'){
+   if(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40)return bad('deleting a script requires a detailed retirement reason: '+c.path);
+   const removed=resolveRepoFile(root,c.path,rootReal);
+   if(removed.ok)return bad('deleted script still exists in the candidate worktree: '+c.path);
+   if(!removed.missing)return bad('deleted script path is unsafe: '+c.path+' ('+removed.reason+')');
+  }
   if(c.status!=='D'){
    const candidate=resolveRepoFile(root,c.path,rootReal);
    if(!candidate.ok)return bad('changed script is missing or unsafe: '+c.path+' ('+candidate.reason+')');
