@@ -236,7 +236,7 @@ function appendReceiptTransitions(comments, config, consumerId, messages, ledger
     const receipt = item.receipt;
     if (receipt.consumer_id !== consumerId) continue;
     const message = byMessage.get(receipt.message_id);
-    if (!message || message.envelope.sequence !== receipt.sequence) continue;
+    if (message && message.envelope.sequence !== receipt.sequence) continue;
     const key = receipt.message_id + '\n' + consumerId;
     const prior = ledger.latest[key];
     if (!prior || prior.sequence !== receipt.sequence) continue;
@@ -367,13 +367,13 @@ async function runHook(rawInput, options) {
   const busComments = parseBusComments(comments, config);
   let pendingMessages = [];
   let ledgerPath = null;
-  let consumerId = null;
-  if (busComments.length) {
-    consumerId = consumerIdFor(input);
-    if (!consumerId) throw new Error('House bus delivery requires a valid Claude Code session_id');
+  let consumerId = consumerIdFor(input);
+  if (busComments.length && !consumerId) throw new Error('House bus delivery requires a valid Claude Code session_id');
+  let ledger = null;
+  if (consumerId) {
     ledgerPath = resolveLedgerPath(env, options);
-    let ledger = appendReceiptTransitions(comments, config, consumerId, busComments, ledgerPath);
-    ledger = recordFetchedMessages(busComments, consumerId, input.session_id, ledgerPath);
+    ledger = appendReceiptTransitions(comments, config, consumerId, busComments, ledgerPath);
+    if (busComments.length) ledger = recordFetchedMessages(busComments, consumerId, input.session_id, ledgerPath);
     const cursorSequence = deriveAcknowledgedCursor(ledger, consumerId);
     const cursor = {
       schema_version: 1, consumer_id: consumerId, last_sequence: cursorSequence,
