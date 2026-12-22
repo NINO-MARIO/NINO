@@ -42,7 +42,7 @@ Do not infer a local terminal from a remote branch or previous chat.
 | Worktree status | NOT_AVAILABLE |
 | Worktree list | NOT_AVAILABLE |
 | Terminal Agent workspace | NOT_AVAILABLE; documented default `~/.cache/nino-terminal-agent` is unverified |
-| Candidate branch/PR | `nino/project-intelligence-governance-2026-12-22b` · [PR #335](https://github.com/NINO-MARIO/NINO/pull/335) · base `1f60968e245a42340aeae0fde2e3d0409fa8434c` · head `8ee76b84616ecd01efb0ef9bccaa9992d6b6ae00` |
+| Candidate branch/PR | `nino/project-intelligence-governance-2026-12-22b` · [PR #335](https://github.com/NINO-MARIO/NINO/pull/335) · base `1f60968e245a42340aeae0fde2e3d0409fa8434c` · fetch the live PR head before use |
 | Current task | Establish NINO Project Intelligence, CIP and six bounded PR lanes; PR #335 is under exact-head CI. |
 | Next safe action | Wait for PR #335 exact-head checks, then verify and merge only if every required gate passes. |
 
