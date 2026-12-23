@@ -1,0 +1,90 @@
+# autonomous-engineering-conveyor
+
+**Purpose:** Drive authorized NINO repository work through implementation, verification, PR integration, merge, post-merge verification, and the next independent task. Do not stop at “PR created” when all merge conditions are already satisfied.
+
+## Activation
+Use this skill when the owner asks to continue development autonomously, process a PR queue, integrate completed work, or keep the repository engineering pipeline moving. Compose with:
+- `session-continuity` for resumed work and durable handoffs;
+- `github-commander` for multiple PRs, dependency order, and shared-path coordination;
+- `github-ops` for individual GitHub operations;
+- `verify-loop`, `security-review`, and structural skills as the changed scope requires.
+
+## Standing operating delegation
+The repository owner has explicitly delegated routine engineering decisions and merging of eligible, low-risk repository PRs within the current task scope. Treat this as permission to complete the normal PR conveyor, not as permission to:
+- bypass required checks, reviews, Merge Guard, branch rules, or GitHub permissions;
+- merge Draft PRs, untrusted external contributions, unresolved material review threads, or PRs with requested changes;
+- modify protected paths, security/authorization/CI permissions, secrets, signing, release/deployment settings, production data, or destructive operations without the separate required authorization;
+- merge a dependent PR before its prerequisite;
+- rewrite main history, force-push, or overwrite another contributor's branch.
+
+The owner delegation does not turn a failed, skipped, stale, or missing gate into a pass. If repository rules require a human review or another approval that is not present, leave that PR queued and continue with independent eligible work.
+
+## Conveyor lifecycle
+```text
+RECONCILE
+  -> classify tasks / PRs and risk
+  -> inspect scope, ownership, dependencies and collisions
+  -> implement smallest bounded change
+  -> run focused tests and trusted admission
+  -> open/update non-draft PR when ready
+  -> inspect exact-head CI, reviews, Merge Guard and branch rules
+  -> merge eligible PR with expected_head_sha
+  -> verify merged state, merge SHA and new main
+  -> re-evaluate dependent PRs and rerun stale checks
+  -> update durable state / handoff
+  -> select next independent eligible task
+```
+
+## Merge eligibility — all conditions required
+Before merging, fetch live state again and prove every item:
+1. PR is open, non-draft, has a non-empty diff, targets the intended base (normally `main`), and GitHub reports `mergeable=true`.
+2. Head SHA has not changed since the evidence was collected; base/head refs and changed files are current.
+3. The PR is not behind its base where the repository's merge policy requires an up-to-date branch. For NINO's trusted candidate admission and Merge Guard, require exact current-main ancestry / `behind_by=0`.
+4. Every required check is completed with conclusion `success` on the exact current head. Check required names against the current trusted workflow and `tools/merge-guard.js`; do not hardcode a partial list. Optional APK/OTA checks may be skipped only when the trusted planner marks them optional for that PR. Unknown checks must not be silently ignored.
+5. The trusted-base PR script admission / candidate admission gate passes where applicable. Never execute untrusted PR code in a privileged writer context.
+6. Required reviews and CODEOWNERS approvals (if configured) are satisfied. No unresolved review conversations, active `CHANGES_REQUESTED` review, or material security/semantic blocker remains.
+7. Shared-path reservations and dependency graph are clear. Merge prerequisites first; rebase/retarget or recreate stacked PRs only through an explicit, reviewed integration plan, then rerun checks.
+8. Diff review confirms scope, no secrets/private MiM data, no unrelated changes, no generated-file hand edits, no capability regressions, and no policy/permission weakening.
+9. The repository's active rulesets/branch protection and allowed merge methods permit the action. If inaccessible or ambiguous, record UNKNOWN and do not bypass.
+
+A PR being mergeable, a green summary badge, or owner enthusiasm alone is not enough. Conversely, do not invent an extra human approval requirement when the owner has delegated routine merges and repository policy does not require one.
+
+## Merge execution
+- Re-fetch PR metadata, base/head SHAs, changed files, reviews, review threads, required check runs/jobs and repository rules immediately before the merge.
+- Run the trusted Merge Guard using its current interface and exact-head check evidence when available; inspect its source/tests before interpreting the result.
+- Prefer squash for one coherent deliverable when allowed; otherwise use the repository's configured method that preserves intended history.
+- Call the GitHub merge operation with `expected_head_sha` equal to the just-verified head. A head race must reject the merge; reconcile and restart the gate.
+- Never call a merge tool before eligibility is proven. Never use merge API to bypass the repository's trusted admission or branch rules.
+- Confirm GitHub returns `merged=true` and a merge SHA. Then fetch the PR and `main`; verify the merge commit is reachable from the new main SHA. A successful request alone is not proof.
+
+## Queue scheduling and non-blocking behavior
+- Build a dependency DAG from PR bases, task dependencies, changed paths and shared ownership.
+- Process independent read-only inspections in parallel. Serialize writes to shared paths and branch refs.
+- If one PR is pending CI, blocked by a review, or requires owner action, mark only that lane BLOCKED/WAITING and move to another independent task within scope.
+- Do not repeatedly poll without value. After one exact poll, continue other work; return to the pending PR when a new event or useful interval justifies it.
+- After a prerequisite merges, re-fetch dependent PRs, reconcile their base, recompute diff against current main, and rerun exact-head checks. Never assume stacked PRs are ready because their parent merged.
+- Stop only the affected lane when a real gate is unmet; do not stop the entire conveyor if safe independent work remains.
+
+## Post-merge closeout
+For every merge, record:
+- PR URL/number/title, branch, base SHA, exact head SHA, changed paths;
+- required check names, run IDs, job conclusions and source SHA;
+- review/approval state and Merge Guard result;
+- merge method, merge commit SHA, timestamp and new main SHA;
+- post-merge workflow runs, artifacts/releases if any, skipped jobs and unverified runtime/device paths;
+- dependent PRs re-evaluated and next safe task.
+
+Update existing task/build state and the continuity ledger through normal repository workflow; do not create a duplicate queue, shadow ledger, or generated-file edits. Reconcile live state before every subsequent mutation.
+
+## Council checkpoint
+Use Raven → Lumen → Vesper → Kiro → NINO at meaningful transitions: before material changes, after implementation, when a merge decision changes, after dependency integration, and at handoff. Later perspectives respond to earlier ones. Record concise conclusions, evidence and dissent, not hidden chain-of-thought or fictitious independent agents. The Council assesses the decision; it does not grant permissions or override repository gates.
+
+## Terminal outcomes
+- `MERGED_AND_VERIFIED`: GitHub merged=true, merge SHA verified on main, post-merge state checked.
+- `READY_NOT_MERGED`: eligible but an actual repository approval/permission gate prevents merge.
+- `WAITING`: checks/review/dependency are pending; continue other independent work.
+- `BLOCKED`: technical, policy, security, or evidence gate failed.
+- `NEEDS_OWNER`: only when a new scoped authorization is genuinely required.
+- `UNKNOWN`: tool/API evidence unavailable or contradictory.
+
+Never label a PR complete when only its branch or PR was created. Never claim release/deployment from merge evidence alone.
