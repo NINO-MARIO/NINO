@@ -21,7 +21,7 @@ function task(overrides = {}) {
       'Link each finding to a repository path or exact commit.',
     ],
     scope: {
-      read_paths: ['house/', 'docs/'],
+      read_paths: ['house', 'docs'],
       write_paths: [],
       capabilities: ['repository.read', 'checks.read'],
     },
