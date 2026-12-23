@@ -1070,6 +1070,8 @@ require('./repo-work-council-report.test.js');
 const githubEvidenceSuite = require('./repo-work-council-github-evidence.test.js');
 Promise.resolve(githubEvidenceSuite)
   .then(() => require('./repo-work-council-cli.test.js'))
+  .then(() => require('./repo-work-council-stack.test.js'))
+  .then(() => require('./repo-work-council-stack-cli.test.js'))
   .then(() => {
     console.log('PASS ' + passed + ' checks');
   }).catch(error => {
