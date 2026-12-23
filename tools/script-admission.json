@@ -473,8 +473,8 @@
     },
     {
       "path": "tools/task-envelope.js",
-      "change": "A",
-      "purpose": "Validate repository task JSON, path containment, exact base SHA, bounded read-only scope, and PR task-file provenance.",
+      "change": "M",
+      "purpose": "Validate repository task JSON, exact base SHA, path containment, read-only scope, and require every changed PR path to be a task JSON file.",
       "rationale": "Task input is untrusted data; validation must reject stale bases, malformed schemas, path traversal, secret-like values, and write capability requests.",
       "reuse_check": "Uses Node built-ins and git argument arrays only; no shell evaluation, external package, Issue API, or candidate script execution.",
       "tests": [
@@ -483,8 +483,8 @@
     },
     {
       "path": "tools/task-envelope.test.js",
-      "change": "A",
-      "purpose": "Verify strict task envelope validation, read-only capability restrictions, path containment, secret-like input rejection, and exact-base task intake.",
+      "change": "M",
+      "purpose": "Verify strict task validation, read-only limits, and rejection of mixed-content, deleted-task, or stale-base PR submissions.",
       "rationale": "The task parser is an admission boundary and needs direct deterministic regression coverage.",
       "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
       "tests": [
