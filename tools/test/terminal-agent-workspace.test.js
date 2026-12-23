@@ -162,3 +162,6 @@ merged = transition(merged, 'merge_confirmed',
 assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
 
+
+// Durable worker intake tests run inside the existing trusted candidate-admission test entrypoint.
+require('../worker/issue-task-worker.test.js');
