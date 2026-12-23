@@ -316,7 +316,7 @@
     {
       "path": "mim/tests/brain-registry-adapters-test.js",
       "change": "M",
-      "purpose": "Keep the Brain Registry adapter contract suite as the House CI entrypoint for Math Brain and YES/NO Brain focused suites.",
+      "purpose": "Keep the Brain Registry adapter contract suite as the House CI entrypoint for Math, YES/NO, and end-to-end specialist pipeline integration tests.",
       "rationale": "New local specialists need direct regression coverage without modifying protected GitHub Actions workflow definitions.",
       "reuse_check": "Reuses the established House CI command and Node assert/VM conventions; focused suites run through require from this entrypoint.",
       "tests": [
@@ -577,6 +577,16 @@
       "preserves": [],
       "current_capabilities": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
+      ]
+    },
+    {
+      "path": "mim/tests/multi-brain-specialist-integration-test.js",
+      "change": "A",
+      "purpose": "Verify Math and YES/NO/UNKNOWN specialists route through the real local Multi-Brain Router and Model Room pipeline.",
+      "rationale": "Registry-level unit tests alone do not prove that the pipeline selects the specialists or preserves provenance and abstention.",
+      "reuse_check": "Uses the existing isolated Node VM contract-test style and is invoked by the established House CI adapter-test entrypoint; no network, storage, personal MiM memory, or provider access.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     }
   ]
