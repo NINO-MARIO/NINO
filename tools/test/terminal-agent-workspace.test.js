@@ -213,7 +213,19 @@ async function verifyServiceWorkerCachePruning() {
       return stores.get(name);
     },
     async keys() { return Array.from(stores.keys()); },
-    async delete(name) { return stores.delete(name); }
+    async delete(name) { return stores.delete(name); },
+    async match(input, options) {
+      const target = new URL(typeof input === 'string' ? input : input.url, origin);
+      for (const cache of stores.values()) {
+        for (const url of cache.entries) {
+          const candidate = new URL(url);
+          if (options && options.ignoreSearch ? candidate.pathname === target.pathname : candidate.href === target.href) {
+            return { url, fromCache: true };
+          }
+        }
+      }
+      return null;
+    }
   };
   const fetch = async input => {
     const pathname = new URL(typeof input === 'string' ? input : input.url, origin).pathname;
@@ -226,6 +238,7 @@ async function verifyServiceWorkerCachePruning() {
     if (pathname === '/games/168ro/offline-files.json') {
       return { ok: true, async json() { return ['games/168ro/../outside.js']; } };
     }
+    if (pathname === '/games/outlaw/deleted-override.js') throw new Error('deleted asset returns 404');
     return { ok: false };
   };
   const listeners = Object.create(null);
@@ -246,7 +259,16 @@ async function verifyServiceWorkerCachePruning() {
   await Promise.all(waits);
   const has = (cache, relative) => cache.entries.has(new URL(relative, origin).href);
   assert(!has(versioned, './games/outlaw/deleted-from-repo.js'), 'deleted game asset is removed from the active version cache');
-  assert(!has(overrides, './games/outlaw/deleted-override.js'), 'deleted game asset is removed from the override cache too');
+  assert(has(overrides, './games/outlaw/deleted-override.js'),
+    'stale override bytes are preserved rather than deleting possible user data');
+  let staleOverrideResponse;
+  listeners.fetch({
+    request: { method: 'GET', url: origin + 'games/outlaw/deleted-override.js', mode: 'cors' },
+    respondWith(promise) { staleOverrideResponse = promise; },
+    waitUntil() {}
+  });
+  const staleServed = await staleOverrideResponse;
+  assert.strictEqual(staleServed, null, 'deleted override is not served after a valid current manifest excludes the path');
   assert(!has(versioned, './games/zombie-warehouse/deleted.webp'), 'deleted assets are pruned for every valid game manifest');
   assert(has(versioned, './games/outlaw/current.js') && has(versioned, './games/outlaw/new.js'),
     'current and newly listed game assets are retained or precached');
