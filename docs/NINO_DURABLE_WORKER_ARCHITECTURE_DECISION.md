@@ -43,6 +43,16 @@ ChatGPT Work or other ChatGPT product experiences may assist with user-directed 
 
 ## Task queue and durable state
 
+### Existing House transport audit
+
+The existing House components were inspected before choosing a store:
+- `house/conversation-bus.js` provides pure envelope, cursor, checkpoint, and delivery-state validation. It does not fetch GitHub messages, inject a live model session, or run a receiver.
+- `house/delivery-store.js` provides a local filesystem append-only hash-chained ledger with fsync and a local lock. It is durable for one local runtime, not a shared cross-run store for ephemeral GitHub-hosted runners.
+- `docs/CONVERSATION_BUS.md` identifies GitHub Issue #204 as the shared transport, but the live GitHub API now returns HTTP 410 ("This issue was deleted"). It is not an available transport and must not be assumed to exist.
+- `docs/WORKER_COORDINATION_V1.md` is explicitly analysis-only; it does not claim task claims, leases, dispatch, or state mutation.
+
+Therefore, the first server-side vertical slice will use one GitHub Issue per authorized task as the durable remote task record, with append-only machine-readable lifecycle receipts in comments and labels only as a derived status index. It will not revive the deleted #204 transport, add another local queue, or claim the local delivery store is cloud-persistent. A later migration to a dedicated durable store requires evidence that it materially improves the design and a migration plan.
+
 Use the existing GitHub Issues surface as the durable task ledger for the first vertical slice, unless an existing House task store can be proven to provide the same durable cross-run contract without creating a second source of truth.
 
 A task is data, never executable instructions. The worker must:
