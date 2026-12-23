@@ -128,7 +128,18 @@ function evaluateStackReadiness(snapshot) {
   if (root.head_sha !== snapshot.source_pr.head_sha) blockers.push('source PR head snapshot is inconsistent');
   if (root.base_relation_status === 'stale') blockers.push('source PR base branch no longer matches its parent PR head');
   if (root.base_relation_status === 'ambiguous') blockers.push('source PR base branch maps to multiple possible parent PRs');
-  if (snapshot.current_base.sha === snapshot.target_base_sha) {
+  if (snapshot.current_base.ref === snapshot.target_base_ref) {
+    if (snapshot.current_base.sha !== snapshot.target_base_sha) {
+      blockers.push('source PR already targets the requested branch but its recorded base SHA differs from the live target branch tip');
+      return {
+        decision: 'blocked',
+        ready_to_retarget: false,
+        blockers: [...new Set(blockers)],
+        review_flags: reviewFlags,
+        reason: 'the requested base ref is already selected, but its exact base commit is stale or inconsistent',
+        required_after_move: [],
+      };
+    }
     return {
       decision: blockers.length ? 'blocked' : 'keep_base',
       ready_to_retarget: false,
