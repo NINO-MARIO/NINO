@@ -18,6 +18,14 @@ Detect why NINO's engineering conveyor is slowing or blocked, distinguish recove
 
 The thresholds are configurable and are starting heuristics, not universal SLOs. GitHub Actions exposes queue time, job/run duration and failure metrics; use live run/job timestamps when available. Aggregate averages alone can hide a saturated dependency.
 
+## Autonomy without repeated owner prompts
+
+Routine engineering decisions do not need a new owner prompt when they remain inside the already-delegated scope: inspect evidence, classify a bottleneck, choose an independent ready lane, refresh stale evidence, prepare a measured optimization, and continue focused tests. The system should explain the selected route in its audit record.
+
+A one-shot retry candidate is allowed only for explicitly classified transient infrastructure failures, on the same exact head SHA, when the operation is idempotent and no hard/security gate failed. The policy caps this at one retry candidate and does not invoke GitHub itself. A trusted adapter must still validate run/job identity and use the existing GitHub permission boundary.
+
+Owner/security gates remain non-bypassable: identity, credentials/secrets, signing, protected paths, branch/ruleset changes, release/deployment, destructive operations, and security-policy changes. These are not engineering friction and must never be silently converted into an autonomous action.
+
 ## Autonomous recovery classes
 
 | Class | Autonomous behavior |
