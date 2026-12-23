@@ -76,7 +76,8 @@ function checkRequiredJobs(requiredNames, jobs) {
       if (failed.length) errors.push({ job: name, status: 'not_all_passed', attempts: failed.length });
     }
   }
-  return { passed: errors.length === 0, errors };
+  if (requiredNames.length === 0) errors.push({ reason: 'no_required_jobs_configured' });
+  return { configured: requiredNames.length > 0, passed: requiredNames.length > 0 && errors.length === 0, errors };
 }
 
 async function fetchAllJobs(fetchImpl, apiBase, owner, repo, runId, headers) {
@@ -134,6 +135,9 @@ async function collectGitHubEvidence(checkpoint, options) {
   const baseUrl = parsedBase.origin;
   const observations = [];
   const issues = [];
+  const contentCache = new Map();
+  const runCache = new Map();
+  const jobsCache = new Map();
 
   for (const item of checkpoint.evidence_catalog || []) {
     try {
@@ -143,7 +147,8 @@ async function collectGitHubEvidence(checkpoint, options) {
         }
         const url = baseUrl + '/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) +
           '/contents/' + encodePath(item.reference) + '?ref=' + encodeURIComponent(checkpoint.head_sha);
-        const file = await getJson(fetchImpl, url, headers);
+        if (!contentCache.has(item.reference)) contentCache.set(item.reference, getJson(fetchImpl, url, headers));
+        const file = await contentCache.get(item.reference);
         if (file.type !== 'file' || file.path !== item.reference || !SHA_RE.test(file.sha || '')) {
           throw new Error('github_content_does_not_match_expected_file');
         }
@@ -159,17 +164,19 @@ async function collectGitHubEvidence(checkpoint, options) {
         });
       } else if (WORKFLOW_KINDS.has(item.kind)) {
         if (!/^\d{1,20}$/.test(item.run_id || '')) throw new Error('invalid_workflow_run_id');
-        const run = await getJson(
+        if (!runCache.has(item.run_id)) runCache.set(item.run_id, getJson(
           fetchImpl,
           baseUrl + '/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) +
             '/actions/runs/' + encodeURIComponent(item.run_id),
           headers
-        );
+        ));
+        const run = await runCache.get(item.run_id);
         if (String(run.id) !== String(item.run_id)) throw new Error('github_run_id_mismatch');
         if (!isObject(run.repository) || run.repository.full_name !== checkpoint.repository) {
           throw new Error('github_run_repository_mismatch');
         }
-        const jobsResult = await fetchAllJobs(fetchImpl, baseUrl, owner, repo, item.run_id, headers);
+        if (!jobsCache.has(item.run_id)) jobsCache.set(item.run_id, fetchAllJobs(fetchImpl, baseUrl, owner, repo, item.run_id, headers));
+        const jobsResult = await jobsCache.get(item.run_id);
         const jobs = summarizeJobs(jobsResult.jobs);
         const required = checkRequiredJobs(requiredJobs[item.run_id] || [], jobs);
         const actualConclusion = workflowConclusion(run);
@@ -190,10 +197,12 @@ async function collectGitHubEvidence(checkpoint, options) {
           jobs,
           jobs_complete: jobsResult.complete,
           required_jobs: required.errors,
+          required_jobs_configured: required.configured,
           required_jobs_passed: required.passed,
         });
         if (!jobsResult.complete) issues.push({ evidence_id: item.evidence_id, reason: 'workflow_job_list_incomplete', total_jobs: jobsResult.total_count });
-        if (!required.passed) issues.push({ evidence_id: item.evidence_id, reason: 'required_workflow_jobs_not_passed', details: required.errors });
+        if (!required.configured) issues.push({ evidence_id: item.evidence_id, reason: 'required_workflow_jobs_not_configured' });
+        if (required.configured && !required.passed) issues.push({ evidence_id: item.evidence_id, reason: 'required_workflow_jobs_not_passed', details: required.errors });
       } else {
         issues.push({ evidence_id: item.evidence_id, reason: 'evidence_kind_requires_a_dedicated_adapter', kind: item.kind });
       }
