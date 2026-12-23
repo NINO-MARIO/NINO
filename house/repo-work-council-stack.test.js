@@ -155,6 +155,19 @@ await check('rejects path-audit completeness that contradicts per-PR or compare 
   t.current_base_to_target.files_complete = false;
   assert(stack.validateSnapshot(t).errors.includes('path_audit claims completeness despite incomplete underlying evidence'));
 });
+await check('blocks a terminal ancestor whose base is neither the target nor a verified parent', () => {
+  const s = snapshot();
+  s.pull_requests[1].base_ref = 'orphan-branch';
+  s.pull_requests[1].base_relation_status = 'unresolved';
+  s.lineage_complete = true;
+  s.lineage_issues = [];
+  const result = stack.evaluateStackReadiness(s);
+  assert.strictEqual(result.decision, 'blocked');
+  assert(result.blockers.includes('ancestor PR #10 has no verified parent PR or target-base match'));
+  const report = stack.buildFiveRoleReport(s);
+  assert.strictEqual(report.turns.find(turn => turn.persona === 'Raven').status, 'incomplete');
+  assert.strictEqual(report.turns.find(turn => turn.persona === 'NINO').status, 'blocked');
+});
 await check('five roles report only deterministic evidence projections', () => {
   const report = stack.buildFiveRoleReport(snapshot());
   assert.strictEqual(report.turns.length, 5);
