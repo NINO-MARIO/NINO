@@ -96,7 +96,7 @@ await check('blocks target that is not an ancestor of source head', () => {
 await check('blocks stale parent branch head and incomplete lineage', () => {
   const s = snapshot();
   s.pull_requests[0].base_relation_status = 'stale';
-  assert(stack.evaluateStackReadiness(s).blockers.some(x => x.includes('stale parent-base SHA')));
+  assert(stack.evaluateStackReadiness(s).blockers.includes('source PR base branch no longer matches its parent PR head'));
   s.lineage_complete = false;
   assert(stack.evaluateStackReadiness(s).blockers.includes('PR ancestor lineage is incomplete'));
 });
