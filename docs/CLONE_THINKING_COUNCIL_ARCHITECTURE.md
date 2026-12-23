@@ -235,3 +235,8 @@ Each phase is a separate reviewable PR with tests and evidence. Do not combine t
 - Participant absence, adapter failure, timeout, cancellation, and uncertainty are visible states.
 - Synthesis preserves evidence and dissent; CI and trusted gates decide promotion.
 - No auto-merge or main-write path is enabled while main protection is absent or unverified.
+
+
+## Council PR stack readiness
+
+For evidence-backed PR ancestry and base-migration decisions, see [COUNCIL_STACK_READINESS.md](COUNCIL_STACK_READINESS.md). The stack evaluator is read-only, produces five deterministic role projections, and never retargets or merges a PR.
