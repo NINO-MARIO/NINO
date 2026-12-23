@@ -10,7 +10,7 @@ The first hosted worker uses the existing GitHub Issues system as its durable cr
 
 - An owner-authored issue whose title begins `[NINO-TASK]` is a task envelope.
 - The worker verifies the immutable repository-owner account ID, open issue state, title prefix, bounded objective, acceptance criteria, and `read-only` mode.
-- A single serialized GitHub Actions workflow wakes on issue creation/reopen and polls every 15 minutes; manual dispatch can target one issue.
+- A single serialized GitHub Actions workflow wakes on issue creation/reopen; manual dispatch can target one issue. A periodic schedule is deliberately deferred until the live receiver lifecycle is proven.
 - The worker records append-only, machine-readable receipts in issue comments.
 - Receipts cover `posted → leased → fetched → injected → checkpointed → acknowledged → completed`.
 - Leases expire after ten minutes and use monotonically increasing fencing tokens. A later run waits for an active lease or reclaims an expired one.
@@ -25,7 +25,7 @@ The first hosted worker uses the existing GitHub Issues system as its durable cr
 4. Fill in one concrete objective and at least one acceptance-criteria bullet.
 5. Leave Mode as `read-only` and submit.
 
-No code, shell command, token, API key, or Git operation is required from the owner. The worker starts when the issue is opened; the scheduled poll is a recovery path if an event run is delayed.
+No code, shell command, token, API key, or Git operation is required from the owner. The worker starts when the issue is opened. Periodic polling is a follow-up after live integration acceptance.
 
 ## Exact execution boundary
 
@@ -50,7 +50,8 @@ The workflow has only `contents: read` and `issues: write` permissions. Checkout
 2. Merge only through existing repository protections after exact-head checks pass.
 3. Submit a harmless owner-authored smoke-test task and verify the actual workflow run plus all seven receipt states on the issue.
 4. Test a stopped/restarted run, active lease, expired lease reclaim, duplicate event, malformed issue, and cancellation.
-5. Only after real integration evidence is accepted, extend the worker to read-only repository inspection and exact-SHA CI evidence.
-6. Add a provider-neutral optional LLM adapter only after a current no-cost/privacy review. Code-writing remains a separate later admission with existing candidate workspace, tests, owner consent, and promotion gates.
+5. After the live receiver lifecycle passes, add a low-frequency scheduled recovery poll and verify it on main.
+6. Extend the worker to read-only repository inspection and exact-SHA CI evidence.
+7. Add a provider-neutral optional LLM adapter only after a current no-cost/privacy review. Code-writing remains a separate later admission with existing candidate workspace, tests, owner consent, and promotion gates.
 
 Do not call this autonomous coding, always-on, or deployed until those later capabilities are separately implemented and proven.
