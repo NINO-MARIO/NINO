@@ -22,9 +22,9 @@ function snapshot(overrides) {
         base_relation_status: 'none', changed_paths: ['src/parent.js'], changed_paths_complete: true },
     ],
     lineage_complete: true, lineage_issues: [],
-    current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: b, status: 'ahead', files_complete: true },
-    target_to_source: { base_sha: a, head_sha: e, base_commit_sha: a, merge_base_sha: a, status: 'ahead', files_complete: true },
-    merged_ancestor_checks: [{ pr_number: 10, merge_commit_sha: d, target_sha: a, base_commit_sha: d, merge_base_sha: d }],
+    current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: b, status: 'ahead', ahead_by: 3, behind_by: 0, files_complete: true },
+    target_to_source: { base_sha: a, head_sha: e, base_commit_sha: a, merge_base_sha: a, status: 'ahead', ahead_by: 2, behind_by: 0, files_complete: true },
+    merged_ancestor_checks: [{ pr_number: 10, merge_commit_sha: d, target_sha: a, base_commit_sha: d, merge_base_sha: d, status: 'ahead', ahead_by: 1, behind_by: 0 }],
     path_audit: { complete: true, shared_path_review: [] },
     observed_at: now,
   };
@@ -117,12 +117,26 @@ await check('blocks a stale SHA when the requested base ref is already selected'
   assert.strictEqual(result.decision, 'blocked');
   assert(result.blockers.includes('source PR already targets the requested branch but its recorded base SHA differs from the live target branch tip'));
 });
+await check('rejects compare status/count contradictions even when the merge-base SHA appears to prove ancestry', () => {
+  const s = snapshot();
+  s.current_base_to_target.status = 'behind';
+  s.current_base_to_target.ahead_by = 0;
+  s.current_base_to_target.behind_by = 4;
+  const result = stack.evaluateStackReadiness(s);
+  assert.strictEqual(result.decision, 'blocked');
+  assert(result.blockers.some(item => item.includes('inconsistent ancestry/status/count evidence')));
+  const t = snapshot();
+  t.merged_ancestor_checks[0].status = 'behind';
+  t.merged_ancestor_checks[0].ahead_by = 0;
+  t.merged_ancestor_checks[0].behind_by = 1;
+  assert.strictEqual(stack.evaluateStackReadiness(t).decision, 'blocked');
+});
 await check('blocks backwards base movement', () => {
-  const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: a, files_complete: true } });
+  const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: a, status: 'behind', ahead_by: 0, behind_by: 3, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('current base is not proven as an ancestor of the target base'));
 });
 await check('blocks target that is not an ancestor of source head', () => {
-  const s = snapshot({ target_to_source: { base_sha: a, head_sha: e, base_commit_sha: a, merge_base_sha: b, files_complete: true } });
+  const s = snapshot({ target_to_source: { base_sha: a, head_sha: e, base_commit_sha: a, merge_base_sha: b, status: 'diverged', ahead_by: 2, behind_by: 1, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('target base is not proven as an ancestor of the source head'));
 });
 await check('blocks stale parent branch head and incomplete lineage', () => {
