@@ -1,0 +1,100 @@
+# NINO Training & Evaluation Data Foundation
+
+Status: **proposal corpus committed for review; not connected to runtime training or fine-tuning**.
+
+## 1. Purpose
+
+Create a governed, reproducible data foundation for improving NINO's specialist routing and later model adaptation. This first slice is a small **synthetic evaluation seed**, not a claim that any model has been trained.
+
+The initial corpus is `datasets/nino-specialist-routing-v1.jsonl`. It covers three current routing outcomes:
+
+- `math_candidate`: arithmetic-like requests that may be handled by the existing deterministic Math Brain, subject to its supported syntax.
+- `factual_yes_no_evidence_required`: factual yes/no requests that must not receive a verdict unless the caller supplies bounded structured evidence.
+- `chat`: ordinary, ambiguous, creative, explanatory, and non-specialist requests that remain on the existing chat route.
+
+This is deliberately aligned with the current conservative Task Classifier / Specialist Dispatcher boundary. It does not train or replace the classifier.
+
+## 2. Dataset facts
+
+- Version: `nino-specialist-routing-v1`
+- Format: JSON Lines (one JSON object per line)
+- Records: 26
+- Splits: 18 train, 4 validation, 4 test
+- Languages: Thai and English
+- Source: synthetic examples authored for NINO; no user conversations, MiM memories, credentials, or personal records
+- Labels: three routing labels listed above
+- Intended use: initial evaluation fixture and annotation-format prototype; not a production training set
+
+The examples are intentionally small and are not statistically representative. Do not use the current counts to claim model quality or generalization.
+
+## 3. Record contract
+
+Each line contains:
+
+- `id`: stable unique record identifier
+- `split`: `train`, `validation`, or `test`
+- `locale`: language tag (`th` or `en`)
+- `text`: synthetic user utterance
+- `label`: expected routing class
+- `requires_evidence`: whether a factual verdict requires caller-supplied evidence
+- `source`: provenance marker; currently `synthetic`
+- `notes`: concise annotation rationale
+
+A future version should add a formal JSON Schema, dataset checksum, creation timestamp, annotator/reviewer record, source/license fields for non-synthetic material, and a versioned label taxonomy before the corpus grows or is consumed by tooling.
+
+## 4. Data governance rules
+
+1. **Provenance first:** record the original source, creator, acquisition date, license/terms, transformations, and intended use for every externally sourced record.
+2. **No silent ingestion:** public web availability does not imply permission to train. Exclude material with unclear rights or provenance until reviewed.
+3. **Privacy by default:** never ingest private MiM memory, private user conversations, credentials, device identifiers, or personal files into general NINO training data. If a user-specific dataset is ever considered, require explicit scope, consent, minimization, and a separate storage/access boundary.
+4. **Separate purposes:** keep knowledge/retrieval documents, classifier evaluation examples, supervised fine-tuning examples, and model-generated synthetic examples in separately identified collections.
+5. **Split before augmentation:** deduplicate and split by source/conversation/template before paraphrasing or augmentation. Near-duplicates must not leak across train/validation/test.
+6. **Gold labels:** labels must be checked against the actual runtime contract. A synthetic answer is not ground truth merely because a model generated it.
+7. **Balanced coverage:** track language, intent, ambiguity, unsupported syntax, abstention, edge cases, and class imbalance. Do not optimize only for headline accuracy.
+8. **Safety review:** filter unsafe, biased, sensitive, or age-inappropriate material and keep a documented review trail.
+9. **Versioning:** immutable dataset versions; changes create a new version and changelog rather than silently rewriting evaluation baselines.
+10. **Evaluation isolation:** test data remains held out and must not be fed into training or prompt examples.
+
+## 5. Evaluation plan
+
+Before any learned router is considered:
+
+- Run the deterministic classifier against the held-out validation/test records.
+- Report per-class precision, recall, F1, confusion matrix, abstention behavior, and language-sliced results.
+- Include adversarial and ambiguous inputs, including arithmetic embedded in ordinary prose and factual yes/no questions without evidence.
+- Compare against the current deterministic baseline.
+- Reject a learned model if it increases false specialist dispatch, bypasses evidence requirements, or degrades ordinary-chat fallback.
+- Preserve the current conservative dispatcher as the safe fallback.
+
+The current corpus is too small for meaningful statistical claims. It is a fixture for contract tests and annotation workflow design.
+
+## 6. Training is a separate milestone
+
+A future training milestone must identify:
+
+- target model and exact version;
+- training method (for example, supervised fine-tuning, classifier training, or retrieval-only);
+- hardware/runtime and budget;
+- licensed dataset inventory and provenance;
+- data split and leakage audit;
+- reproducible training command/configuration;
+- baseline and post-training evaluation;
+- rollback artifact and model-card/change record.
+
+Until those steps are executed and measured, status remains **not trained**.
+
+## 7. Research basis
+
+The following references informed the design:
+
+- Microsoft Azure Well-Architected: training, evaluation, and test data are distinct; recommends preprocessing, deduplication, sensitive-data handling, and versioned lineage.
+- AWS Prescriptive Guidance: evaluation datasets should be anchored in verified ground truth; synthetic data can help with controlled coverage but must resemble the intended use.
+- UK Government AI-ready data guidance: data quality, metadata, provenance, legal compliance, and responsible lifecycle management are core requirements.
+- Nature Machine Intelligence (dataset provenance audit): licensing and attribution metadata across public fine-tuning datasets can be incomplete or misclassified, so provenance must be verified rather than assumed.
+
+## 8. Current limitations and next gate
+
+- This is a small synthetic seed, not a balanced benchmark.
+- No automated JSONL validator or dataset loader is added in this slice.
+- No runtime classifier, prompt, model weights, or MiM storage is changed.
+- Before adding runtime integration, coordinate the required shared file-role/admission manifest updates with other open PRs. Do not bypass repository admission checks to make the dataset appear active.
