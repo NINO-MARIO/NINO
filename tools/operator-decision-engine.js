@@ -42,7 +42,54 @@ function make(decision, reason, extra = {}) {
   };
 }
 
-function decideNextAction(input, policy = {}) {
+
+const PROTOCOL_REQUIRED_PHASES = Object.freeze([
+  'inspect_existing', 'map_capabilities', 'implement', 'integrate',
+  'test', 'document', 'verify_exact_head',
+]);
+const PROTOCOL_REQUIRED_CAPABILITY_GROUPS = Object.freeze([
+  'terminal_agent', 'agent_read', 'agent_write',
+]);
+const PROTOCOL_DISPOSITIONS = new Set(['adopt', 'adapt', 'retain', 'defer']);
+
+function evaluateProtocolRound(round) {
+  const problems = [];
+  if (!round || typeof round !== 'object' || Array.isArray(round)) {
+    return { complete: false, problems: ['protocolRound evidence is missing'] };
+  }
+  if (round.inventoryReviewed !== true) problems.push('existing protocol and capability inventory was not reviewed');
+  const phases = round.phases || {};
+  for (const phase of PROTOCOL_REQUIRED_PHASES) {
+    if (phases[phase] !== true) problems.push('protocol round phase incomplete: ' + phase);
+  }
+  if (!Array.isArray(round.capabilities)) {
+    problems.push('capabilities must be an inventory array');
+  } else {
+    const seen = new Set();
+    for (const item of round.capabilities) {
+      if (!item || typeof item !== 'object' || Array.isArray(item) ||
+          typeof item.group !== 'string' || !item.group.trim()) {
+        problems.push('capability inventory contains an invalid record');
+        continue;
+      }
+      if (seen.has(item.group)) problems.push('duplicate capability group: ' + item.group);
+      seen.add(item.group);
+      if (!PROTOCOL_DISPOSITIONS.has(item.disposition)) problems.push('capability disposition is invalid: ' + item.group);
+      if (typeof item.rationale !== 'string' || !item.rationale.trim()) problems.push('capability rationale is missing: ' + item.group);
+      if (typeof item.evidence !== 'string' || !item.evidence.trim()) problems.push('capability evidence is missing: ' + item.group);
+      if ((item.disposition === 'adopt' || item.disposition === 'adapt') &&
+          (typeof item.verification !== 'string' || !item.verification.trim())) {
+        problems.push('adopted/adapted capability needs verification evidence: ' + item.group);
+      }
+    }
+    for (const group of PROTOCOL_REQUIRED_CAPABILITY_GROUPS) {
+      if (!seen.has(group)) problems.push('required capability group not reviewed: ' + group);
+    }
+  }
+  return { complete: problems.length === 0, problems };
+}
+
+function decideNextActionCore(input, policy = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail('input is required');
   const task = input.task;
   const snapshot = input.snapshot;
@@ -114,4 +161,21 @@ function decideNextAction(input, policy = {}) {
   return make('create_one_feature_branch', 'No matching task PR or path collision exists and the operator-owned PR budget has capacity.', { taskId, targetBranch, paths: desiredPaths });
 }
 
-module.exports = { DEFAULT_POLICY, decideNextAction };
+
+function decideNextAction(input, policy = {}) {
+  if (input && input.task && input.task.protocolChange === true) {
+    const protocol = evaluateProtocolRound(input.protocolRound);
+    if (!protocol.complete) {
+      return make('finish_protocol_round',
+        'Gideon-protocol work must finish inspection, capability mapping, implementation, integration, tests, documentation, and exact-head verification before consolidation or base migration.',
+        { taskId: input.task.taskId || null, protocolProblems: protocol.problems });
+    }
+    const decision = decideNextActionCore(input, policy);
+    return { ...decision, protocolRound: { complete: true,
+      requiredPhases: PROTOCOL_REQUIRED_PHASES.slice(),
+      requiredCapabilityGroups: PROTOCOL_REQUIRED_CAPABILITY_GROUPS.slice() } };
+  }
+  return decideNextActionCore(input, policy);
+}
+
+module.exports = { DEFAULT_POLICY, PROTOCOL_REQUIRED_PHASES, PROTOCOL_REQUIRED_CAPABILITY_GROUPS, evaluateProtocolRound, decideNextAction };
