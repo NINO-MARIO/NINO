@@ -1,0 +1,87 @@
+# Autonomous Engineering Conveyor
+
+**Status:** Normative operating protocol for the authorized NINO repository operator.
+**Primary skill:** `skills/system/repo-self/autonomous-conveyor/Skill.md`.
+**Composes with:** session-continuity, github-commander, github-ops, Merge Guard, trusted candidate admission and verify-loop.
+
+## 1. Objective
+Move repository work through the complete engineering lifecycle instead of stopping after a plan, commit, or PR. The conveyor covers implementation, validation, review, dependency-aware integration, merge, post-merge verification and continuation to the next safe task.
+
+This is an operator workflow, not a background daemon or a change to model weights. Work occurs only during an authorized session with the tools and permissions actually available.
+
+## 2. Delegation and authority
+The repository owner has explicitly delegated routine, low-risk repository engineering and eligible PR merges within the active task scope. The operator should not ask for repeated approval for ordinary choices already covered by that delegation.
+
+This delegation is subordinate to:
+- GitHub permissions and active branch protection/rulesets;
+- trusted NINO admission and Merge Guard;
+- required reviews, CODEOWNERS and unresolved review threads;
+- protected-path and risk-tier policy;
+- security, privacy, licensing and capability-preservation requirements.
+
+It does not authorize changes to secrets, permissions, signing, CI security boundaries, release/deployment, production data, destructive operations, or protected paths without their separate required approval. It does not permit force-push, main-history rewriting, bypassing checks, or merging untrusted contributions.
+
+Do not create an unnecessary approval gate where none is required by repository policy. Do not remove a real gate because it slows delivery.
+
+## 3. Work lifecycle
+```text
+intent → live-state reconciliation → scope/risk/dependency map
+       → implementation → focused tests → trusted admission
+       → PR review → exact-head Merge Guard → merge
+       → verify merge commit on main → post-merge checks
+       → refresh dependent PRs → update handoff → next task
+```
+
+At session start, recover the owner outcome and prior decisions, then re-fetch current main, open PRs, branch/base/head SHAs, changed files, reviews, check runs, workflow jobs and active repository rules. Historical summaries are navigation aids, not current evidence.
+
+## 4. Merge gate
+A PR can be merged only when all applicable conditions hold:
+1. Open, non-draft, intended target, non-empty diff, mergeable and no unexpected base divergence.
+2. Exact current head SHA is pinned and unchanged through the merge request.
+3. All required checks on that exact SHA are completed successfully. Use current trusted workflow definitions and `tools/merge-guard.js`; skipped optional APK/OTA jobs are not passes for required checks.
+4. Trusted-base script/candidate admission passes where applicable.
+5. Required reviews and CODEOWNERS approvals are satisfied; no active change request or unresolved material review thread remains.
+6. Dependencies and shared-path ownership are resolved; prerequisite PRs are integrated first.
+7. Diff is within scope and has no secret/private data leakage, unrelated changes, manual generated-file edits, security weakening or capability regression.
+8. Active rulesets, permissions and allowed merge methods permit the operation.
+
+A green summary, mergeable=true, or an owner delegation cannot replace these checks. If a gate is unknown, do not infer success. If a PR is waiting, continue independent eligible tasks.
+
+## 5. Safe merge protocol
+Immediately before merge, re-fetch PR metadata, current base/head SHA, changed paths, reviews, review threads, exact-head checks and repository rules. Use GitHub merge with `expected_head_sha` to reject races. Prefer squash for one coherent deliverable when repository settings allow it.
+
+After the merge:
+- confirm GitHub reports merged=true and supplies a merge commit SHA;
+- fetch the PR and current main; prove the merge commit is reachable from main;
+- record merge method, timestamp, old/new SHAs, checks and changed paths;
+- inspect post-merge workflows and artifacts, including skipped jobs;
+- re-evaluate dependent PRs and rerun checks after any base/head update;
+- update existing task/build state and continuity records through normal PR workflow.
+
+Merge does not mean release, deployment, APK publication, OTA publication, physical-device validation or production correctness.
+
+## 6. Queue scheduling
+Model active tasks/PRs as a dependency DAG. Serialize writes to shared paths and branch refs. Parallelize independent read-only investigation. A blocked lane does not freeze other safe independent lanes. Avoid wasteful polling; check again when a new event or useful interval makes evidence likely to have changed.
+
+After each verified merge, select the next eligible task within the owner's existing scope. If no safe task remains, finish with one explicit terminal state and a resumable handoff.
+
+## 7. Terminal states
+- `MERGED_AND_VERIFIED`: merged=true, merge SHA on main, post-merge state checked.
+- `READY_NOT_MERGED`: all technical gates pass, but a real review/permission gate remains.
+- `WAITING`: checks, review or dependency are pending.
+- `BLOCKED`: a technical, policy, security or evidence gate failed.
+- `NEEDS_OWNER`: new scoped authorization is required.
+- `UNKNOWN`: required evidence could not be retrieved or is contradictory.
+
+## 8. Acceptance criteria
+The conveyor is operating correctly when an authorized operator can:
+- continue from prior sessions using live state, not stale summaries;
+- identify independent and dependent work and avoid path collisions;
+- complete routine implementation and exact-head validation without unnecessary approval loops;
+- merge eligible PRs using the owner delegation and repository gates;
+- refuse unsafe or unproven merges;
+- verify merge commit and new main state;
+- revalidate stacked descendants and continue other safe work;
+- leave evidence-linked handoff and truthful release/runtime status.
+
+Documentation proves the procedure is recorded, not that a persistent worker, automatic skill loader, or between-session execution exists.
