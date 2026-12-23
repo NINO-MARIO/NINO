@@ -494,6 +494,26 @@
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
+    },
+    {
+      "path": "house/council-visual-registry.js",
+      "change": "A",
+      "purpose": "Resolve a Council portrait only after explicit owner-reference mapping and exact Git blob verification; fail closed for every unmapped role.",
+      "rationale": "The Purple House must not show generic, guessed, generated, or cross-assigned character art when the original visual identity is not verified.",
+      "reuse_check": "Reuses the existing canonical persona roster and Node crypto/fs primitives; adds no image service, external lookup, UI framework, or runtime authority.",
+      "tests": [
+        "house/council-visual-registry.test.js"
+      ]
+    },
+    {
+      "path": "house/council-visual-registry.test.js",
+      "change": "A",
+      "purpose": "Verify exact five-role ordering, unmapped fail-closed behavior, rejection of external/missing paths and invented traits, and candidate asset byte integrity.",
+      "rationale": "Visual identity mapping is a user-authored asset contract; regression tests must prevent silent substitution and unnoticed asset drift.",
+      "reuse_check": "Uses the repository's existing Node assert style and a focused standalone House contract test; no new test framework added.",
+      "tests": [
+        "house/council-visual-registry.test.js"
+      ]
     }
   ]
 }
