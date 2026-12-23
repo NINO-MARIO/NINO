@@ -36,6 +36,43 @@
     if (!active) return String(reply == null ? '' : reply);
     return String(reply == null ? '' : reply) + "\n\n⟡ Vaelthir: Ael'va, thalan en'var. ⟡";
   }
+  function notify(message) {
+    if (typeof root.toast === 'function') root.toast(message, 'warn');
+    else if (root.console && typeof root.console.warn === 'function') root.console.warn(message);
+  }
+  function beforeSend(event) {
+    var target = event.target;
+    var sendClick = event.type === 'click' && target && target.closest && target.closest('#btn-send');
+    var sendShortcut = event.type === 'keydown' && target && target.id === 'prompt-input' &&
+      event.key === 'Enter' && (event.ctrlKey || event.metaKey);
+    if (!sendClick && !sendShortcut) return;
+    var input = root.document && root.document.getElementById('prompt-input');
+    if (!input) return;
+    var decision = interpret(input.value);
+    if (decision.action === 'PASS') return;
+    if (decision.action === 'BLOCK') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      notify("Vaelthir mode: ใช้ได้เฉพาะ '" + ENTER + "' เพื่อดำเนินงานต่อ หรือ '" + EXIT + "' เพื่อกลับภาษาเดิม");
+      return;
+    }
+    if (decision.action === 'EXIT') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      input.value = '';
+      input.dispatchEvent(new root.Event('input', { bubbles: true }));
+      notify("Elar ven'tha. กลับสู่ภาษาเดิมแล้ว");
+      return;
+    }
+    if (decision.action === 'CONTINUE') {
+      input.value = decision.taskPrompt;
+      input.dispatchEvent(new root.Event('input', { bubbles: true }));
+    }
+  }
+  if (root.document && typeof root.document.addEventListener === 'function') {
+    root.document.addEventListener('click', beforeSend, true);
+    root.document.addEventListener('keydown', beforeSend, true);
+  }
   root.ninoCreatorLanguage = Object.freeze({
     name: 'Vaelthir', enterPhrase: ENTER, exitPhrase: EXIT,
     isActive: function () { return active; },
