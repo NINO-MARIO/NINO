@@ -144,6 +144,10 @@ An unresolved material dissent cannot be hidden by a `continue` or `complete` sy
 - Keep PRs Draft while exact-head checks are pending or known semantic blockers remain.
 - Do not merge merely because a PR is mergeable. Satisfy review, required checks, branch rules and owner authorization.
 
+## 6.1 Autonomous merge and continuation
+
+When the owner delegates routine PR integration, compose with `skills/system/repo-self/autonomous-conveyor/Skill.md` and `docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md`. Do not stop at PR creation when an eligible merge can be completed. The delegation applies only within the active task scope and never bypasses exact-head required checks, trusted admission, Merge Guard, required reviews, branch rules, dependency order, protected paths or security boundaries. Re-fetch live state immediately before merge, use the exact expected head SHA, then verify merged=true, merge SHA and reachability from new main. If one PR is blocked, continue independent safe work. Do not infer release or runtime validation from a merge.
+
 ## 7. Durable handoff contract
 
 Use the existing PR/Issue and project state files as the durable record. Do not create a second event bus, private memory store, or shadow task database.
