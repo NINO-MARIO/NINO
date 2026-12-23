@@ -50,7 +50,7 @@ async function executeBaseMigration(input, adapters) {
     evidenceFresh: input.evidenceFresh,
   }, input.now);
   if (!authority.allowed) return { state: 'blocked', stage: 'authority', reasons: authority.reasons };
-  if (!adapters.ledger || !['claim', 'complete', 'fail', 'get'].every(k => typeof adapters.ledger[k] === 'function')) {
+  if (!adapters.ledger || !['claim', 'complete', 'fail', 'get', 'enqueueRecheck'].every(k => typeof adapters.ledger[k] === 'function')) {
     return { state: 'blocked', stage: 'ledger', reason: 'durable ledger adapter is unavailable' };
   }
   if (!adapters.github || typeof adapters.github.getPullRequest !== 'function' ||
