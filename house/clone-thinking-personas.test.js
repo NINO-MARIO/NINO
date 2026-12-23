@@ -58,3 +58,47 @@ inventedVisual.roster[0].identity_card = { status: 'not_verified', visual_traits
 assert.strictEqual(council.validateVisualRegistry(inventedVisual, visualRoot).ok, false);
 
 console.log('PASS Council visual registry: canonical roster, fail-closed resolution, and asset integrity');
+
+
+const reportEvidence = [{ evidence_id: 'ev-council-001', kind: 'ci', source: 'exact-head-check', observed_at: '2026-12-23T13:00:00Z', sha: 'a'.repeat(40), summary: 'Focused report contract test evidence' }];
+const reportRoles = council.buildCouncilReportTemplate().map(role => Object.assign(role, {
+  mission: 'Complete the assigned perspective',
+  method: ['Inspect pinned task evidence', 'Record findings and unknowns'],
+  cautions: ['Do not infer missing facts', 'Do not exceed role authority'],
+  acceptance: [{ criterion: 'All required findings are evidence-backed', status: 'passed', evidence_refs: ['ev-council-001'] }],
+  evidence_refs: ['ev-council-001'],
+  ...(role.persona_id === 'nino-synthesis' ? { recommended_sources: [{
+    title: 'GitHub Actions documentation', url: 'https://docs.github.com/en/actions',
+    source_type: 'official_documentation', why_relevant: 'Primary source for GitHub conveyor behavior',
+    verify_for: 'Confirm exact workflow event and status-check behavior',
+  }] } : {}),
+}));
+const reportFixture = { schema_version: 1, task_id: 'council-report-test', observed_at: '2026-12-23T13:00:00Z', roles: reportRoles, evidence: reportEvidence };
+assert.strictEqual(council.validateCouncilReport(reportFixture).ok, true);
+assert.strictEqual(council.validateCouncilReport(reportFixture).completion_percent, 100);
+assert.strictEqual(council.validateCouncilReport(Object.assign({}, reportFixture, { roles: reportRoles.slice(0, 4) })).ok, false);
+const reportWithoutProof = JSON.parse(JSON.stringify(reportFixture));
+reportWithoutProof.roles[0].acceptance[0].evidence_refs = [];
+assert.strictEqual(council.validateCouncilReport(reportWithoutProof).ok, false);
+const reportBadSource = JSON.parse(JSON.stringify(reportFixture));
+reportBadSource.roles[4].recommended_sources[0].url = 'javascript:alert(1)';
+assert.strictEqual(council.validateCouncilReport(reportBadSource).ok, false);
+const baseReady = council.evaluateCouncilBaseReadiness({
+  candidate_head_sha: 'a'.repeat(40), observed_base_sha: 'b'.repeat(40), current_target_sha: 'c'.repeat(40),
+  has_conflicts: false, dependencies_ready: true, candidate_parent_verified: true, diff_reviewed: true,
+  exact_head_checks_passed: true, checks_sha: 'a'.repeat(40), current_target_confirmed: true, protected_path_reviewed: true,
+});
+assert.strictEqual(baseReady.state, council.COUNCIL_BASE_STATES.READY_FOR_RETARGET_REVIEW);
+assert.strictEqual(baseReady.merge_allowed, false);
+const baseBlocked = council.evaluateCouncilBaseReadiness({
+  candidate_head_sha: 'a'.repeat(40), observed_base_sha: 'b'.repeat(40), current_target_sha: 'c'.repeat(40),
+  has_conflicts: false, dependencies_ready: true, candidate_parent_verified: true, diff_reviewed: true,
+  exact_head_checks_passed: true, checks_sha: 'd'.repeat(40), current_target_confirmed: true, protected_path_reviewed: true,
+});
+assert.strictEqual(baseBlocked.state, council.COUNCIL_BASE_STATES.BLOCKED);
+const baseCurrent = council.evaluateCouncilBaseReadiness({
+  candidate_head_sha: 'a'.repeat(40), observed_base_sha: 'c'.repeat(40), current_target_sha: 'c'.repeat(40),
+});
+assert.strictEqual(baseCurrent.state, council.COUNCIL_BASE_STATES.ALREADY_ON_TARGET);
+
+console.log('PASS Council reporting contract: five roles, evidence-backed 100%, NINO sources, and base readiness');
