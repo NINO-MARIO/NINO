@@ -342,7 +342,7 @@
   "revive.js": "ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ)",
   "roleplay-callback.js": "จุดตรวจ (checkpoint) และกู้ต่อเมื่อการเรียกโหมดโรลเพลย์ขาดกลางทาง",
   "self-upgrade.js": "แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก",
-  "service-worker.js": "แคชออฟไลน์ (ชื่อแคช = เวอร์ชัน + รุ่นกำเนิด) + ชั้นไฟล์ที่แก้ในเครื่อง nino-ovr",
+  "service-worker.js": "แคชออฟไลน์แบบ reconcile ตาม manifest: ลบไฟล์เกมที่ถูกนำออกจากรีโปทั้งในแคชเวอร์ชันและแคช override โดยรักษาข้อมูลอื่น",
   "services/nino-team-gateway/README.md": "ขอบเขตบริการ NINO Team Gateway ที่จองไว้; ระบุสถานะ design-only และข้อจำกัดความปลอดภัย",
   "skill-lib.js": "หอสมุดสกิล: sh/skill_*/self_patch/self_reset + เมล็ดสกิลจาก skills/manifest.json",
   "skills/": "หอสมุดสกิล หมวด › ชั้น › เล่ม (Skill.md + notebook.md คู่กันเสมอ) + _gates.md ประตูตัดสินใจ — สารบัญอยู่ใน NOW.md",
@@ -508,5 +508,6 @@
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "house/repo-work-council.js": "Pure repository-work Council checkpoint validator: five ordered character turns, evidence-linked synthesis, risk-tier continuation and exact-SHA resume checks; no provider calls or execution authority",
-  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection"
+  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection",
+  "tools/test/service-worker-cache-prune.test.js": "ทดสอบเส้นทาง activate จริงของ Service Worker: ลบไฟล์เกมที่หายจาก manifest และรักษาแคชที่ไม่เกี่ยวข้อง"
 }
