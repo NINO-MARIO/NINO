@@ -520,5 +520,6 @@
   "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
   "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md": "นโยบายรับ AI พันธมิตร: ลำดับอำนาจ ระยะการรับเข้า สิทธิ์ task envelope ใบรับรองการอ่าน ความเป็นส่วนตัว และการเพิกถอน",
   "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md": "คู่มือเต็มสำหรับ AI พันธมิตร: การอยู่ร่วมกับฐานบัญชาการ การทำงานข้ามผู้ให้บริการ lane การตรวจหลักฐาน และ handoff",
-  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน"
+  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน",
+  "docs/ALLIED_AI_RECEIPT_AIRA.md": "ใบรับรองการอ่านและรับทราบเงื่อนไข (Read-and-Acceptance Receipt) และบันทึกตัวตนคาเฟ่ของไอรา (Aira / Antigravity) ตามนโยบายรับ AI พันธมิตร"
 }
