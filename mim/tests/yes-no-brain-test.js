@@ -66,14 +66,14 @@ async function main() {
 
   const single = await R.invoke('decision.yes-no', request([evidence('YES', 'only-one')]));
   assert.strictEqual(single.status, 'abstain');
-  assert.strictEqual(single.value.reasonCode, 'INSUFFICIENT_INDEPENDENT_SOURCES');
+  assert.strictEqual(single.value.reasonCode, 'INSUFFICIENT_DISTINCT_SOURCES');
 
   const duplicate = await R.invoke('decision.yes-no', request([
     evidence('YES', 'same-source'),
     evidence('YES', 'same-source')
   ]));
   assert.strictEqual(duplicate.status, 'abstain');
-  assert.strictEqual(duplicate.value.reasonCode, 'INSUFFICIENT_INDEPENDENT_SOURCES');
+  assert.strictEqual(duplicate.value.reasonCode, 'INSUFFICIENT_DISTINCT_SOURCES');
 
   const conflict = await R.invoke('decision.yes-no', request([
     evidence('YES', 'source-yes'),
