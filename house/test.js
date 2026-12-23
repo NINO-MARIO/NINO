@@ -1068,4 +1068,5 @@ require('./clone-thinking-bus-adapter.test.js');
 require('./repo-work-council.test.js');
 require('../tools/test/admission-policy.test.js');
 require('../tools/test/repo-conveyor-topology.test.js');
+require('../tools/test/repo-conveyor-execution-guard.test.js');
 console.log('PASS ' + passed + ' checks');
