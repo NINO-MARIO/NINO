@@ -35,7 +35,7 @@ const uiSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'creator
 assert.ok(uiSource.includes('var decision = interpret(input.value)'), 'chat intake invokes the canonical Vaelthir parser');
 assert.ok(uiSource.includes("decision.action === 'BLOCK'"), 'active Vaelthir mode blocks non-command input before dispatch');
 assert.ok(uiSource.includes("decision.action === 'EXIT'"), 'the canonical exit phrase returns to the original language');
-assert.ok(uiSource.includes("root.document.addEventListener('click', beforeSend, true)"), 'development continuation uses the existing Code mode instead of the Roleplay path');
+assert.ok(uiSource.includes("setMode('code', true)"), 'development continuation uses the existing Code mode instead of the Roleplay path');
 assert.ok(uiSource.includes('CREATOR LANGUAGE MODE: Use the original Vaelthir fantasy register'), 'Vaelthir replies use the canonical language flourish');
 
 console.log('creator-language: passed');
