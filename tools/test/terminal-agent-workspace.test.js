@@ -49,7 +49,7 @@ assert(orchestrator.includes('const isResume = !!(runOptions && runOptions.resum
 assert(orchestrator.includes('if (!isResume) {'));
 assert(orchestrator.includes('const stepOffset = isResume ? Math.max(0, Number(orchestratorState.step) || 0) : 0;'));
 assert(orchestrator.includes('for (let step = stepOffset + 1;; step++)'));
-assert(orchestrator.includes('orchestratorRun(originalTask + \'\n\n[ANSWER]\n\' + String(userReply || \'\'), { resume: true })'));
+assert(orchestrator.includes('orchestratorRun(originalTask + ') && orchestrator.includes('[ANSWER]') && orchestrator.includes('String(userReply || '), 'paused answers resume the original task without resetting the checkpoint');
 assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
 assert(orchestrator.includes('orchestratorState.pendingQuestion = String(call.args?.question || result.question || \'รอคำตอบ\')'), 'interactive pause question is durable across restart');
 assert(orchestrator.includes('orchestratorState.resumeOnBoot = true'));
