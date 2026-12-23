@@ -270,7 +270,8 @@
       "rationale": "Math Brain needs one tested calculation API while preserving legacy arithmetic behavior and explicit numeric error handling.",
       "reuse_check": "Reuses the existing arithmetic parser in this file; no second parser, evaluator, network call, or personal-memory access is introduced.",
       "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/skills-test.js"
       ],
       "preserves": [],
       "current_capabilities": [
