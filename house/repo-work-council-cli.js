@@ -91,14 +91,20 @@ async function run(options) {
     } catch (_) {
       return { exitCode: 3, output: { ok: false, error: 'stack_evidence_collection_failed', collection: result.collection, report } };
     }
-    if (!stackResult || !stackResult.ok || !stackResult.report) {
+    if (!stackResult || !stackResult.ok || !stackResult.report || !stackResult.snapshot ||
+        typeof stackResult.snapshot.observed_at !== 'string') {
       return {
         exitCode: 3,
         output: { ok: false, error: 'stack_evidence_collection_incomplete', errors: stackResult && stackResult.errors || [],
           collection: result.collection, report },
       };
     }
-    stackCollection = { complete: true, issues: [], observed_at: stackResult.snapshot.observed_at };
+    stackCollection = {
+      complete: true,
+      issues: [],
+      observed_at: stackResult.snapshot.observed_at,
+      snapshot: stackResult.snapshot,
+    };
     report = Object.assign({}, report, { stack_readiness: stackResult.report });
     const stackReady = stackResult.report.synthesis &&
       (stackResult.report.synthesis.ready_to_retarget === true || stackResult.report.synthesis.decision === 'keep_base');
