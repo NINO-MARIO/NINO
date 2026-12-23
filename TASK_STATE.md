@@ -123,3 +123,10 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Host shell/local checkout remains NOT_AVAILABLE in this session. GitHub API file operations are not a claim of running Terminal Agent locally.
 - No merge, force-push, protected workflow change, secret/settings change, release, or deployment was performed.
 - Next action: run and inspect exact-head House, Terminal Agent browser integration, Android local unit tests, and applicable trusted admission/Merge Guard checks; resolve any integration failures before marking the PR ready.
+
+
+## Terminal Agent GitHub read-only integration test repair — 2026-12-23
+
+- Consolidation PR #409 now includes the Terminal Agent GitHub read-only browser test `tools/test/term-agent-github.test.js` in the file-role registry.
+- The first exact-head browser run passed shell safety, then failed two newline assertions in the GitHub read-only test. The implementation uses real newline joins (`join('\\n')`); the test was serializing message payloads with `JSON.stringify` and comparing over-escaped sequences. The test now decodes the payload before asserting actual newline versus literal backslash-n, rather than weakening the runtime output contract.
+- The follow-up exact-head run must pass both `gh_outline` and `gh_grep` separator assertions, plus the complete Terminal Agent GitHub read-only suite. Do not treat the test fix as verified until that run finishes.
