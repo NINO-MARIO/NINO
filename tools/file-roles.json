@@ -572,5 +572,8 @@
   "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md": "Operational playbook for using Actionlint and zizmor in NINO CI, including invocation, finding triage, evidence semantics and resource boundaries.",
   "skills/system/repo-self/tool-intelligence/Skill.md": "Tool discovery, capability classification, tool-to-task routing, and evidence requirements across session integrations, repository agents, and CI",
   "skills/system/repo-self/tool-intelligence/notebook.md": "Durable observations about NINO tool availability and capability boundaries",
-  "docs/NINO_TOOL_CAPABILITY_CATALOG.md": "Canonical inventory of CI tools, workflow lanes, repository agents, ChatGPT integrations, skills, evidence and limitations"
+  "docs/NINO_TOOL_CAPABILITY_CATALOG.md": "Canonical inventory of CI tools, workflow lanes, repository agents, ChatGPT integrations, skills, evidence and limitations",
+  "docs/AUTONOMOUS_COMMAND_AUTHORITY.md": "สัญญาปฏิบัติการ 5 ส่วน: authority resolver, migration executor, conflict recovery, durable ledger และ post-action verifier",
+  "tools/autonomous-command-authority.js": "Deterministic authority resolution, guarded migration executor adapter contract, conflict recovery planner, durable ledger replay validation, and post-action verifier",
+  "tools/test/autonomous-command-authority.test.js": "Regression tests for delegated authority scope, conflict recovery routing, idempotent ledger replay and post-action verification"
 }
