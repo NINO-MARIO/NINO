@@ -1,0 +1,168 @@
+'use strict';
+
+// Five cooperating autonomy primitives. Policy decisions are pure; mutations require
+// injected, permission-checked adapters and a durable ledger.
+const SHA = /^[a-f0-9]{40}$/i;
+const ACTIONS = new Set(['pr.merge', 'pr.retarget', 'pr.consolidate', 'branch.organize']);
+const RISK = new Set(['routine', 'controlled', 'protected']);
+
+function fail(message) { throw new TypeError(message); }
+function str(v, label) { if (typeof v !== 'string' || !v.trim()) fail(label + ' must be a non-empty string'); return v.trim(); }
+function sha(v, label) { if (typeof v !== 'string' || !SHA.test(v)) fail(label + ' must be a full SHA'); }
+function list(v, label) { if (!Array.isArray(v)) fail(label + ' must be an array'); return v; }
+
+// 1. Resolve owner-approved policy into a narrowly scoped, auditable capability.
+function resolveDecisionAuthority(policy, request, now) {
+  if (!policy || !request) fail('policy and request are required');
+  str(policy.policyId, 'policyId'); str(policy.owner, 'owner'); str(policy.repository, 'repository');
+  str(policy.approvalRef, 'approvalRef'); str(policy.version, 'version');
+  if (!Number.isSafeInteger(policy.expiresAt) || !Number.isSafeInteger(now)) fail('policy expiry and current time must be safe integers');
+  const action = str(request.action, 'request.action');
+  if (!ACTIONS.has(action)) return { allowed: false, tier: 'protected', reason: 'action is not in the delegated action registry' };
+  const tier = request.tier;
+  if (!RISK.has(tier)) fail('request tier is invalid');
+  const reasons = [];
+  if (policy.revokedAt != null) reasons.push('delegation is revoked');
+  if (policy.expiresAt <= now) reasons.push('delegation is expired');
+  if (policy.repository !== request.repository) reasons.push('repository is outside delegation scope');
+  if (!Array.isArray(policy.actions) || !policy.actions.includes(action)) reasons.push('action is outside delegation scope');
+  if (!Array.isArray(policy.branches) || !policy.branches.includes(request.baseBranch)) reasons.push('base branch is outside delegation scope');
+  if (tier !== 'routine') reasons.push('controlled/protected action needs operation-specific authorization');
+  if (request.ownerVerified !== true) reasons.push('PR/branch ownership is not verified');
+  if (request.evidenceFresh !== true) reasons.push('live evidence is not fresh');
+  return {
+    allowed: reasons.length === 0, tier, action, reasons,
+    authority: reasons.length ? null : {
+      policyId: policy.policyId, owner: policy.owner, repository: policy.repository,
+      version: policy.version, approvalRef: policy.approvalRef, expiresAt: policy.expiresAt,
+      action, baseBranch: request.baseBranch,
+    },
+  };
+}
+
+// 2. Executor uses explicit adapters. It refuses to mutate without durable idempotency
+// and an adapter that can enforce the expected head at mutation time.
+async function executeBaseMigration(input, adapters) {
+  if (!input || !adapters) fail('input and adapters are required');
+  const authority = resolveDecisionAuthority(input.policy, {
+    action: 'pr.retarget', tier: input.tier || 'routine', repository: input.repository,
+    baseBranch: input.targetBase, ownerVerified: input.ownerVerified,
+    evidenceFresh: input.evidenceFresh,
+  }, input.now);
+  if (!authority.allowed) return { state: 'blocked', stage: 'authority', reasons: authority.reasons };
+  if (!adapters.ledger || !['claim', 'complete', 'fail', 'get'].every(k => typeof adapters.ledger[k] === 'function')) {
+    return { state: 'blocked', stage: 'ledger', reason: 'durable ledger adapter is unavailable' };
+  }
+  if (!adapters.github || typeof adapters.github.getPullRequest !== 'function' ||
+      typeof adapters.github.updateBase !== 'function' || adapters.github.updateBase.supportsExpectedHeadSha !== true) {
+    return { state: 'blocked', stage: 'executor', reason: 'GitHub adapter lacks an expected-head atomic base-update contract' };
+  }
+  const prNumber = Number(input.prNumber);
+  if (!Number.isSafeInteger(prNumber) || prNumber < 1) fail('prNumber is invalid');
+  sha(input.expectedHeadSha, 'expectedHeadSha');
+  sha(input.expectedBaseSha, 'expectedBaseSha');
+  str(input.operationKey, 'operationKey'); str(input.requestFingerprint, 'requestFingerprint');
+  const claim = await adapters.ledger.claim({
+    operationKey: input.operationKey, requestFingerprint: input.requestFingerprint,
+    authority: authority.authority, prNumber, expectedHeadSha: input.expectedHeadSha,
+    expectedBaseSha: input.expectedBaseSha, targetBase: input.targetBase,
+  });
+  if (!claim || claim.state !== 'claimed') return { state: claim && claim.state || 'unknown', stage: 'ledger', claim };
+  try {
+    const live = await adapters.github.getPullRequest(prNumber);
+    if (!live || live.state !== 'open' || live.draft || live.headSha !== input.expectedHeadSha ||
+        live.baseSha !== input.expectedBaseSha || live.baseBranch === input.targetBase) {
+      const result = { state: 'stale', reason: 'live PR state differs from the approved migration snapshot', live };
+      await adapters.ledger.fail(input.operationKey, result, false);
+      return result;
+    }
+    const moved = await adapters.github.updateBase(prNumber, {
+      targetBase: input.targetBase, expectedHeadSha: input.expectedHeadSha,
+      expectedBaseSha: input.expectedBaseSha, force: false,
+    });
+    const verified = await verifyPostAction({
+      prNumber, expected: { baseBranch: input.targetBase, headSha: input.expectedHeadSha },
+      github: adapters.github,
+    });
+    const result = { state: verified.state === 'verified' ? 'succeeded' : 'needs_recovery', moved, verification: verified };
+    if (result.state === 'succeeded') await adapters.ledger.complete(input.operationKey, result);
+    else await adapters.ledger.fail(input.operationKey, result, true);
+    return result;
+  } catch (error) {
+    const result = { state: 'error', message: String(error && error.message || error) };
+    await adapters.ledger.fail(input.operationKey, result, true);
+    return result;
+  }
+}
+
+// 3. Conflict recovery chooses a bounded route; it never resolves code conflicts itself.
+function planConflictRecovery(input) {
+  if (!input || typeof input !== 'object') fail('conflict input is required');
+  const paths = list(input.conflictedPaths || [], 'conflictedPaths');
+  if (!paths.length && input.mergeable !== false) return { decision: 'continue', reason: 'no conflict evidence' };
+  if (input.securitySensitive === true || input.protectedPath === true) {
+    return { decision: 'hold_for_protected_review', lane: 'blocked', reason: 'security/protected path conflict' };
+  }
+  if (input.ownerVerified !== true || input.evidenceFresh !== true) {
+    return { decision: 'refresh_evidence', lane: 'waiting', reason: 'ownership or conflict evidence is unknown/stale' };
+  }
+  if (input.sameOwner === true && input.sameObjective === true && input.foldable === true && input.pathOwnershipClear === true) {
+    return { decision: 'build_integration_candidate', lane: 'controlled', reason: 'same-owner coherent work can be reviewed as one candidate; preserve source branches' };
+  }
+  if (input.sourceHeadReachable === true && input.targetBaseVerified === true && input.pathOwnershipClear === true) {
+    return { decision: 'repair_existing_branch', lane: 'routine', reason: 'repair is bounded to an owned branch with verified ancestry and path ownership' };
+  }
+  if (input.rebuildBaseVerified === true && input.recoverySnapshotAvailable === true) {
+    return { decision: 'create_replacement_candidate', lane: 'controlled', reason: 'existing topology is unsafe; preserve source refs and build a separately verifiable candidate' };
+  }
+  return { decision: 'hold_and_escalate', lane: 'waiting', reason: 'no safe repair, fold, or rebuild route is proven' };
+}
+
+// 4. Durable ledger contract helpers. The storage adapter must provide atomic claim/CAS;
+// this module deliberately does not pretend process memory is durable.
+function validateLedgerRecord(record) {
+  if (!record || typeof record !== 'object') return { valid: false, reason: 'record missing' };
+  if (!record.operationKey || !record.requestFingerprint || !record.state) return { valid: false, reason: 'required ledger fields missing' };
+  if (!['claimed', 'running', 'succeeded', 'failed'].includes(record.state)) return { valid: false, reason: 'unknown ledger state' };
+  if (!Number.isSafeInteger(record.revision) || record.revision < 1) return { valid: false, reason: 'revision must be positive' };
+  return { valid: true };
+}
+function decideLedgerReplay(existing, requestFingerprint) {
+  if (!existing) return { decision: 'claim_new' };
+  const valid = validateLedgerRecord(existing);
+  if (!valid.valid) return { decision: 'quarantine', reason: valid.reason };
+  if (existing.requestFingerprint !== requestFingerprint) return { decision: 'idempotency_conflict' };
+  if (existing.state === 'succeeded') return { decision: 'reuse_result', result: existing.result };
+  if (existing.state === 'claimed' || existing.state === 'running') return { decision: 'reconcile_inflight' };
+  if (existing.state === 'failed' && existing.retryable === true) return { decision: 'retry_after_live_reconciliation' };
+  return { decision: 'blocked', reason: 'failed operation is not retryable' };
+}
+
+// 5. Verify actual GitHub state after action and request a fresh evidence queue item.
+async function verifyPostAction(input) {
+  if (!input || !input.github || typeof input.github.getPullRequest !== 'function') fail('GitHub read adapter is required');
+  const actual = await input.github.getPullRequest(input.prNumber);
+  const expected = input.expected || {};
+  const mismatches = [];
+  if (!actual) mismatches.push('PR could not be fetched');
+  else {
+    if (expected.baseBranch && actual.baseBranch !== expected.baseBranch) mismatches.push('base branch mismatch');
+    if (expected.headSha && actual.headSha !== expected.headSha) mismatches.push('head SHA mismatch');
+    if (expected.merged === true && actual.merged !== true) mismatches.push('merge state not confirmed');
+    if (expected.mergeSha && actual.mergeSha !== expected.mergeSha) mismatches.push('merge SHA mismatch');
+  }
+  if (mismatches.length) return { state: 'mismatch', mismatches, recheckRequired: true, queue: { kind: 'post_action_reconcile', prNumber: input.prNumber } };
+  const checks = actual && Array.isArray(actual.checks) ? actual.checks : null;
+  const pending = checks ? checks.filter(c => c.conclusion !== 'success' && c.status !== 'completed') : [];
+  const failed = checks ? checks.filter(c => c.status === 'completed' && c.conclusion !== 'success') : [];
+  const state = failed.length ? 'checks_failed' : pending.length ? 'checks_pending' : checks ? 'verified' : 'state_verified_checks_unknown';
+  return {
+    state, actual, recheckRequired: state !== 'verified',
+    queue: state === 'verified' ? null : { kind: 'post_action_reconcile', prNumber: input.prNumber, reason: state },
+  };
+}
+
+module.exports = {
+  resolveDecisionAuthority, executeBaseMigration, planConflictRecovery,
+  validateLedgerRecord, decideLedgerReplay, verifyPostAction,
+};
