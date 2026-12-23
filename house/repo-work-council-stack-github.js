@@ -65,6 +65,12 @@ async function fetchAllPulls(fetchImpl, owner, repo, headers) {
   if (!complete && all.length % PAGE_SIZE !== 0) complete = true;
   return { pulls: all.map(normalizePull), complete };
 }
+function samePullSnapshot(a, b) {
+  return a.number === b.number && a.state === b.state && a.merged === b.merged &&
+    a.draft === b.draft && a.head_ref === b.head_ref && a.head_sha === b.head_sha &&
+    a.base_ref === b.base_ref && a.base_sha === b.base_sha &&
+    a.merge_commit_sha === b.merge_commit_sha;
+}
 async function fetchChangedPaths(fetchImpl, owner, repo, prNumber, headers) {
   const paths = [];
   let complete = false;
@@ -139,18 +145,26 @@ async function collectStackSnapshot(request, options) {
     ]);
     const root = normalizePull(rootResult.value);
     if (root.number !== request.pull_request_number) throw new Error('github_root_pr_identity_mismatch');
+    const chain = [];
+    const lineageIssues = [];
+    const listedRoot = pullList.pulls.find(pr => pr.number === root.number);
+    let lineageComplete = pullList.complete;
+    if (!listedRoot || !samePullSnapshot(root, listedRoot)) {
+      lineageIssues.push('root PR detail and list snapshots do not match');
+      lineageComplete = false;
+    }
     const candidatesByHead = new Map();
+    const unresolvedHeadRefs = new Set();
     for (const pr of pullList.pulls) {
       if (pr.head_repo === request.repository) {
         if (!candidatesByHead.has(pr.head_ref)) candidatesByHead.set(pr.head_ref, []);
         candidatesByHead.get(pr.head_ref).push(pr);
+      } else if (!pr.head_repo && pr.head_ref) {
+        unresolvedHeadRefs.add(pr.head_ref);
       }
     }
-    const chain = [];
-    const lineageIssues = [];
     const seen = new Set();
     let current = root;
-    let lineageComplete = pullList.complete;
     while (current && chain.length < evaluator.MAX_PRS) {
       if (seen.has(current.number)) { lineageIssues.push('cycle detected at PR #' + current.number); lineageComplete = false; break; }
       seen.add(current.number);
@@ -164,6 +178,9 @@ async function collectStackSnapshot(request, options) {
         parent = candidates[0];
         relation = parent.head_sha === current.base_sha ? 'exact' : 'stale';
         if (relation === 'stale') lineageIssues.push('PR #' + current.number + ' base SHA does not match parent PR #' + parent.number + ' head SHA');
+      } else if (unresolvedHeadRefs.has(current.base_ref)) {
+        relation = 'ambiguous';
+        lineageIssues.push('parent PR head repository identity is unavailable for base branch ' + current.base_ref);
       }
       const paths = await fetchChangedPaths(fetchImpl, owner, repo, current.number, headers);
       if (!paths.complete) lineageIssues.push('changed paths are incomplete for PR #' + current.number);
@@ -201,8 +218,29 @@ async function collectStackSnapshot(request, options) {
         pr_number: parent.number,
         merge_commit_sha: parent.merge_commit_sha,
         target_sha: targetSha,
+        base_commit_sha: compare.base_commit_sha,
         merge_base_sha: compare.merge_base_sha,
       });
+    }
+    // Re-read every PR and target branch after comparisons to reject moving snapshots.
+    for (const recorded of chain) {
+      const freshResult = await getJson(fetchImpl, apiUrl(owner, repo, '/pulls/' + recorded.number), headers);
+      const fresh = normalizePull(freshResult.value);
+      const recordedNormalized = {
+        number: recorded.number, state: recorded.state, merged: recorded.merged, draft: recorded.draft,
+        head_ref: recorded.head_ref, head_sha: recorded.head_sha, base_ref: recorded.base_ref,
+        base_sha: recorded.base_sha, merge_commit_sha: recorded.merge_commit_sha,
+      };
+      if (!samePullSnapshot(fresh, recordedNormalized)) {
+        lineageIssues.push('PR #' + recorded.number + ' changed during evidence collection');
+        lineageComplete = false;
+      }
+    }
+    const freshTargetResult = await getJson(fetchImpl,
+      apiUrl(owner, repo, '/branches/' + encodeURIComponent(request.target_base_ref)), headers);
+    if (!freshTargetResult.value.commit || freshTargetResult.value.commit.sha !== targetSha) {
+      lineageIssues.push('target base branch moved during evidence collection');
+      lineageComplete = false;
     }
     const shared = new Map();
     for (const child of chain) {
