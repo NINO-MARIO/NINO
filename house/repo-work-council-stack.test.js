@@ -31,9 +31,9 @@ function snapshot(overrides) {
   return Object.assign(value, overrides || {});
 }
 
-function response(value, status) {
+function response(value, status, link) {
   return { ok: status === undefined || status === 200, status: status || 200,
-    headers: { get: () => null }, json: async () => value };
+    headers: { get: name => name === 'link' ? (link || null) : null }, json: async () => value };
 }
 function fixtureFetch(overrides) {
   const calls = [];
@@ -48,6 +48,7 @@ function fixtureFetch(overrides) {
     head: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
     base: { ref: 'main', sha: a, repo: { full_name: 'NINO-MARIO/NINO' } },
   };
+  const headerOverrides = overrides && overrides.__headers || {};
   const values = Object.assign({
     '/pulls/20': root,
     '/pulls/10': parent,
@@ -64,7 +65,7 @@ function fixtureFetch(overrides) {
     const path = url.replace('https://api.github.com/repos/NINO-MARIO/NINO', '');
     if (Object.prototype.hasOwnProperty.call(values, path)) {
       const value = typeof values[path] === 'function' ? values[path]() : values[path];
-      return response(value);
+      return response(value, 200, headerOverrides[path]);
     }
     return response({ message: 'Not Found' }, 404);
   };
@@ -142,6 +143,26 @@ await check('live collector reads PR ancestry, target branch and exact compariso
   assert.strictEqual(result.report.synthesis.decision, 'ready_for_retarget_review');
   assert(fixture.calls.every(call => call.init.method === 'GET'));
   assert(fixture.calls.some(call => call.url.includes('/compare/' + b + '...' + a)));
+});
+await check('does not mark a short PR listing complete when GitHub advertises another page', async () => {
+  const fixture = fixtureFetch({ __headers: {
+    '/pulls?state=all&per_page=100&page=1': '<https://api.github.com/repos/NINO-MARIO/NINO/pulls?state=all&per_page=100&page=2>; rel="next"',
+  } });
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, false);
+  assert(result.errors.some(x => x.includes('github_api_http_404')));
+});
+await check('does not mark a short changed-file page complete when GitHub advertises another page', async () => {
+  const fixture = fixtureFetch({ __headers: {
+    '/pulls/20/files?per_page=100&page=1': '<https://api.github.com/repos/NINO-MARIO/NINO/pulls/20/files?per_page=100&page=2>; rel="next"',
+  } });
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, false);
+  assert(result.errors.some(x => x.includes('github_api_http_404')));
 });
 await check('live collector blocks stale parent SHA despite mergeable metadata', async () => {
   const fixture = fixtureFetch({
