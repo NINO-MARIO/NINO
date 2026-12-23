@@ -644,6 +644,8 @@ c2.ninoSys._hook();
       'merge guard compares the exact PR head against the current base branch');
   }
 
+  require('./creator-language.test.js');
+
   await require('./claude-session-bridge.test.js').run();
 
   // Repository-work Council contracts run in the existing trusted browser test lane.
