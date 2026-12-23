@@ -31,7 +31,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 9 | — |
 
-## js/ (ชั้นแอป) — 95 ไฟล์
+## js/ (ชั้นแอป) — 96 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -66,6 +66,7 @@
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) | 348 | — |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) | 22 | — |
 | `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage | 72 | — |
+| `js/creator-language.js` | ตัวแปลภาษาผู้สร้าง Vaelthir: คำสั่งเปิด/ดำเนินงานต่อและกลับภาษาเดิม พร้อมสถานะโหมดต่อแท็บ | 54 | — |
 | `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ | 130 | — |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ | 249 | — |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
@@ -124,7 +125,7 @@
 | `js/thought-filter.js` | ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล | 51 | — |
 | `js/threads.js` | หัวข้อแชท: แต่ละแชทมีข้อความ ประวัติ LLM ไฟล์ และตัวละครของตัวเอง ตั้งชื่อจากบริบท เปิด เปลี่ยนชื่อ ลบ และคืนแชทที่ใช้งานอยู่หลังรีโหลด | 281 | schedule |
 | `js/ui-dock.js` | จัดตำแหน่งปุ่ม: ย้าย GH และศูนย์ดาวน์โหลดฉากไปแถบเลื่อนด้านบน และเปลี่ยนปุ่มแนบรูปเป็นเครื่องหมายบวก | 31 | $, bar, dock, tb, gh, g, d, sc, plus, b, run |
-| `js/ui-input.js` | ส่งข้อความ ยกเลิกงาน คัดลอก ตัวตรวจ (inspector) และแท็บ | 343 | _sendLock, updatePhaseUI, endPhaseUI, enterTaskMode, exitTaskMode, handleUserSend, cancelCurrent, copyToClipboard, fallbackCopy, installLogs, switchTab |
+| `js/ui-input.js` | ส่งข้อความ ยกเลิกงาน คัดลอก ตัวตรวจ (inspector) และแท็บ | 366 | _sendLock, updatePhaseUI, endPhaseUI, enterTaskMode, exitTaskMode, handleUserSend, cancelCurrent, copyToClipboard, fallbackCopy, installLogs, switchTab |
 | `js/ui-render.js` | วาดแชท/ข้อความ/เช็กลิสต์/แบนเนอร์/ toast และแถบงบ | 601 | chatContainer, quickReplyContainer, budgetProgressBar, budgetTokenText, sessionPhaseBadge, memoryDrawer, escapeHtml, ninoHardRefresh, sensoryCueState, updateSensoryBanner, stripSensoryCueForDisplay, requestSensoryCueFallback … (+32) |
 | `js/ui-tools.js` | หน้าต่างเครื่องมือ UI: นำเข้าไฟล์ นำเข้า/ส่งออกความจำ ตั้งค่า ค้น/แทนที่ | 187 | handleMemoryExport, exportNative, handleMemoryImport, openSettings, toggleProviderFields, saveSettings, bind, claudeAddOption |
 | `js/video-surface.js` | ศูนย์กลางวิดีโอ (ninoVideo): ซ่อนคลิปจนกว่าเฟรมแรกพร้อม และดักจับ <video> ทุกตัวใน DOM | 93 | — |
@@ -173,4 +174,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 137 ไฟล์ · 32467 บรรทัด
+รวม 138 ไฟล์ · 32544 บรรทัด
