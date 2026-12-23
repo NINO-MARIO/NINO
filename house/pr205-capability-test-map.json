@@ -350,30 +350,6 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "These trusted current-main tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not claim PR205 ancestry and do not prove every future CIP action policy or external GitHub integration."
-    },
-    {
-      "id": "NINO-CREATOR-LANGUAGE-INTAKE",
-      "name": "Vaelthir creator language command parsing and bounded chat intake mode",
-      "source_paths": [
-        "js/creator-language.js",
-        "js/ui-input.js"
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "tests": [
-        {
-          "path": "tools/test/creator-language.test.js",
-          "anchors": [
-            "chat intake invokes the canonical Vaelthir parser",
-            "active Vaelthir mode blocks non-command input before dispatch",
-            "the canonical exit phrase returns to the original language",
-            "development continuation uses the existing Code mode instead of the Roleplay path",
-            "Vaelthir replies use the canonical language flourish"
-          ]
-        }
-      ],
-      "limits": "Deterministic parser and source-wiring tests cover the bounded chat style mode; the phrases are public and do not authenticate identity, resist replay, or grant GitHub permissions."
     }
   ],
   "coverage_gaps": [
