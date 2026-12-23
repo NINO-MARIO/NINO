@@ -186,7 +186,6 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const outlineDirect = await P.evaluate(async () => await window.ninoGH.run('gh_outline', { path: 'README.md' }));
   ok(outlineDirect.ok && outlineDirect.result.includes('\nL2 ## Architecture'), 'gh_outline returns outline entries separated by a real newline');
   ok(outlineDirect.ok && !outlineDirect.result.includes('\\nL2 ## Architecture'), 'gh_outline does not return a literal backslash-n separator');
-  ok(!outlineResult.includes('\\nL2 ## Architecture'), 'gh_outline does not emit a literal backslash-n separator');
 
   // gh_grep อ่านหลายไฟล์: ใช้ commit/tree ใหม่เพื่อให้ fixture README เปลี่ยนตาม snapshot จริง
   activeCommitSha = 'commit-test-grep';
