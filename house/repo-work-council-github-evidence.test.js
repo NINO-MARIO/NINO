@@ -4,7 +4,7 @@ const assert = require('assert');
 const collector = require('./repo-work-council-github-evidence.js');
 
 const SHA = 'd'.repeat(40);
-const NOW = '2026-12-23T09:00:00.000Z';
+const NOW = '2020-01-01T00:00:00.000Z';
 const checkpoint = {
   schema_version: 2, checkpoint_id: 'github-evidence-001', task_id: 'council-live-001',
   repository: 'NINO-MARIO/NINO', branch: 'feat/council-report',
@@ -112,11 +112,12 @@ async function check(name, fn) { await fn(); passed++; console.log('ok   repo-wo
   });
   await check('keeps queued or in-progress runs as not passed', async () => {
     const fixture = fixtureFetch({ '/actions/runs/9001': {
-      id: 9001, head_sha: SHA, status: 'in_progress', conclusion: null,
+      id: 9001, head_sha: SHA, status: 'in_progress', conclusion: null, run_attempt: 1,
+      event: 'pull_request', path: '.github/workflows/house-and-browser.yml',
       repository: { full_name: 'NINO-MARIO/NINO' },
     } });
-    const result = await collector.collectAndBuildReport(checkpoint, { fetchImpl: fixture.fetchImpl });
-    assert.strictEqual(result.report.required_workflows[0].passed, false);
+    const result = await collector.collectAndBuildReport(checkpoint, { fetchImpl: fixture.fetchImpl, requiredJobsByRun: { '9001': ['house'] } });
+    assert.strictEqual(result.report.required_workflows[0].status, 'verified_not_passed');
     assert.strictEqual(result.report.effective_state.can_continue, false);
   });
   await check('marks truncated job pagination incomplete instead of assuming success', async () => {
@@ -124,9 +125,29 @@ async function check(name, fn) { await fn(); passed++; console.log('ok   repo-wo
       '/actions/runs/9001/jobs?per_page=100&page=1': { total_count: 101, jobs: Array.from({ length: 100 }, (_, i) => ({ id: 200 + i, name: 'job-' + i, status: 'completed', conclusion: 'success' })) },
       '/actions/runs/9001/jobs?per_page=100&page=2': { total_count: 101, jobs: [] },
     });
-    const result = await collector.collectAndBuildReport(checkpoint, { fetchImpl: fixture.fetchImpl });
+    const result = await collector.collectAndBuildReport(checkpoint, { fetchImpl: fixture.fetchImpl, requiredJobsByRun: { '9001': ['house'] } });
     assert.strictEqual(result.collection.complete, false);
     assert.strictEqual(result.report.required_workflows[0].passed, false);
+  });
+  await check('does not pass workflows when critical job names were not explicitly configured', async () => {
+    const fixture = fixtureFetch();
+    const result = await collector.collectAndBuildReport(checkpoint, { fetchImpl: fixture.fetchImpl });
+    assert.strictEqual(result.report.required_workflows[0].status, 'verified_not_passed');
+    assert.strictEqual(result.collection.complete, false);
+    assert.strictEqual(result.collection.issues.some(item => item.reason === 'required_workflow_jobs_not_configured'), true);
+  });
+  await check('deduplicates repeated file reads within one checkpoint collection', async () => {
+    const expanded = Object.assign({}, checkpoint, {
+      evidence_catalog: checkpoint.evidence_catalog.concat([
+        { evidence_id: 'ev-source-copy', kind: 'source', reference: 'house/repo-work-council-report.js', claim: 'Same source file is referenced again.', status: 'verified', observed_at: NOW, revision_sha: SHA },
+      ]),
+    });
+    const fixture = fixtureFetch();
+    const result = await collector.collectGitHubEvidence(expanded, {
+      fetchImpl: fixture.fetchImpl, requiredJobsByRun: { '9001': ['house'] },
+    });
+    assert.strictEqual(result.observations.filter(item => item.evidence_id === 'ev-source-copy').length, 1);
+    assert.strictEqual(fixture.calls.filter(call => call.url.includes('/contents/house/repo-work-council-report.js')).length, 1);
   });
   await check('does not label runtime or external evidence verified without a dedicated adapter', async () => {
     const expanded = Object.assign({}, checkpoint, {
