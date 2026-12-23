@@ -46,7 +46,7 @@ function validateSnapshot(snapshot) {
     if (pr.merge_commit_sha !== null && pr.merge_commit_sha !== undefined && !fullSha(pr.merge_commit_sha)) errors.push('merge_commit_sha is invalid');
     if (pr.parent_pr_number !== null && pr.parent_pr_number !== undefined &&
         (!Number.isSafeInteger(pr.parent_pr_number) || pr.parent_pr_number < 1)) errors.push('parent_pr_number is invalid');
-    if (!['exact', 'stale', 'ambiguous', 'none'].includes(pr.base_relation_status)) errors.push('base_relation_status is invalid');
+    if (!['exact', 'stale', 'ambiguous', 'unresolved', 'none'].includes(pr.base_relation_status)) errors.push('base_relation_status is invalid');
     if (!uniqueStrings(pr.changed_paths, 300) || typeof pr.changed_paths_complete !== 'boolean') errors.push('changed path evidence is invalid');
     seen.add(pr.number);
     const next = Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests[index + 1] : null;
@@ -62,6 +62,10 @@ function validateSnapshot(snapshot) {
       }
     } else if (pr.parent_pr_number !== null && pr.parent_pr_number !== undefined) {
       errors.push('last pull request has an unresolved parent edge');
+    } else if (pr.base_ref === snapshot.target_base_ref && pr.base_relation_status !== 'none') {
+      errors.push('terminal PR must explicitly terminate at the requested target base');
+    } else if (pr.base_ref !== snapshot.target_base_ref && pr.base_relation_status !== 'unresolved') {
+      errors.push('non-target terminal PR must be marked unresolved');
     }
   });
   if (Array.isArray(snapshot.pull_requests) && snapshot.pull_requests[0] &&
@@ -128,6 +132,7 @@ function evaluateStackReadiness(snapshot) {
   if (root.head_sha !== snapshot.source_pr.head_sha) blockers.push('source PR head snapshot is inconsistent');
   if (root.base_relation_status === 'stale') blockers.push('source PR base branch no longer matches its parent PR head');
   if (root.base_relation_status === 'ambiguous') blockers.push('source PR base branch maps to multiple possible parent PRs');
+  if (root.base_relation_status === 'unresolved') blockers.push('source PR base branch has no verified parent PR or target-base match');
   if (snapshot.current_base.ref === snapshot.target_base_ref) {
     if (snapshot.current_base.sha !== snapshot.target_base_sha) {
       blockers.push('source PR already targets the requested branch but its recorded base SHA differs from the live target branch tip');
@@ -218,7 +223,8 @@ function buildFiveRoleReport(snapshot) {
   const lineageVerified = evidenceStatus.get('ev-lineage') === true &&
     Array.isArray(snapshot && snapshot.pull_requests) &&
     snapshot.pull_requests.every((pr, index) => index === snapshot.pull_requests.length - 1
-      ? pr && (pr.parent_pr_number === null || pr.parent_pr_number === undefined)
+      ? pr && (pr.parent_pr_number === null || pr.parent_pr_number === undefined) &&
+        pr.base_ref === snapshot.target_base_ref && pr.base_relation_status === 'none'
       : pr && pr.base_relation_status === 'exact');
   const comparisonsVerified = evidenceStatus.get('ev-current-target-ancestry') === true &&
     evidenceStatus.get('ev-target-head-ancestry') === true &&
