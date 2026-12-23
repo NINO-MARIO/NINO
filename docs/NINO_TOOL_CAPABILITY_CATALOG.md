@@ -107,3 +107,11 @@ Use `tool-intelligence` for capability discovery, `workflow-quality` for GitHub 
 - Runner-image package versions drift; inspect the exact run.
 - Repository agent source/tests do not prove persistent execution or multiple independent LLM providers.
 - Signing, rekeying, model release, deployment and other high-impact workflows require their own exact authorization and evidence.
+
+
+## Autonomous command authority and recovery
+
+- `tools/autonomous-command-authority.js`: scoped Decision Authority Resolver, adapter-gated Autonomous Migration Executor, Conflict Recovery planner, Durable Operation Ledger record/replay contract, and Post-action Verifier.
+- `tools/test/autonomous-command-authority.test.js`: deterministic policy regression coverage.
+- `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`: runtime adapter, persistence and recovery contract.
+- Capability boundary: these repository primitives do not create a persistent worker or database. Live base migration requires a durable atomic ledger and a GitHub adapter that enforces expected head/base atomically; the currently exposed base-update connector does not advertise that contract.
