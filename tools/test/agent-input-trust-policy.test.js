@@ -162,6 +162,13 @@ const evidenceGood = assessEvidenceIntegrity({
   identityVerified: true, reviewVerified: true, checksVerified: true,
 });
 assert.strictEqual(evidenceGood.valid, true);
+const hashOnly = assessEvidenceIntegrity({
+  expectedSha: SHA, observedSha: SHA,
+  expectedDigest: DIGEST, observedDigest: DIGEST,
+  identityVerified: false, reviewVerified: true, checksVerified: true,
+});
+assert.strictEqual(hashOnly.valid, false);
+assert(hashOnly.problems.includes('source identity not independently verified'));
 assert.strictEqual(assessEvidenceIntegrity({
   expectedSha: SHA, observedSha: 'c'.repeat(40),
   expectedDigest: DIGEST, observedDigest: DIGEST,
