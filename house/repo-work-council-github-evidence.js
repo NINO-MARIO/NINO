@@ -81,14 +81,14 @@ function checkRequiredJobs(requiredNames, jobs) {
   return { passed: errors.length === 0, errors };
 }
 
-async function fetchAllJobs(fetchImpl, baseUrl, runId, headers) {
+async function fetchAllJobs(fetchImpl, apiBase, owner, repo, runId, headers) {
   const jobs = [];
   let totalCount = null;
   for (let page = 1; page <= MAX_JOB_PAGES; page++) {
     const payload = await getJson(
       fetchImpl,
-      baseUrl + '/repos/' + baseUrl.repository + '/actions/runs/' + encodeURIComponent(runId) +
-        '/jobs?per_page=100&page=' + page,
+      apiBase + '/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) +
+        '/actions/runs/' + encodeURIComponent(runId) + '/jobs?per_page=100&page=' + page,
       headers
     );
     if (!Array.isArray(payload.jobs) || !Number.isSafeInteger(payload.total_count) || payload.total_count < 0) {
@@ -128,8 +128,7 @@ async function collectGitHubEvidence(checkpoint, options) {
   const now = typeof opts.now === 'function' ? opts.now : () => new Date().toISOString();
   const headers = makeHeaders(token);
   const [owner, repo] = checkpoint.repository.split('/');
-  const baseUrl = 'https://api.github.com';
-  const urlContext = { repository: checkpoint.repository };
+  const baseUrl = parsedBase.origin;
   const observations = [];
   const issues = [];
 
@@ -167,7 +166,7 @@ async function collectGitHubEvidence(checkpoint, options) {
         if (!isObject(run.repository) || run.repository.full_name !== checkpoint.repository) {
           throw new Error('github_run_repository_mismatch');
         }
-        const jobsResult = await fetchAllJobs(fetchImpl, Object.assign(baseUrl, urlContext), item.run_id, headers);
+        const jobsResult = await fetchAllJobs(fetchImpl, baseUrl, owner, repo, item.run_id, headers);
         const jobs = summarizeJobs(jobsResult.jobs);
         const required = checkRequiredJobs(requiredJobs[item.run_id] || [], jobs);
         const actualConclusion = workflowConclusion(run);
