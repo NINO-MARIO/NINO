@@ -115,3 +115,11 @@ Use `tool-intelligence` for capability discovery, `workflow-quality` for GitHub 
 - `tools/test/autonomous-command-authority.test.js`: deterministic policy regression coverage.
 - `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`: runtime adapter, persistence and recovery contract.
 - Capability boundary: these repository primitives do not create a persistent worker or database. Live base migration requires a durable atomic ledger and a GitHub adapter that enforces expected head/base atomically; the currently exposed base-update connector does not advertise that contract.
+
+
+## Durable autonomous operation storage
+
+- PostgreSQL adapter: `tools/autonomous-operation-ledger-postgres.js`; schema: `tools/sql/autonomous-operation-ledger.sql`.
+- Deterministic tests: `tools/test/autonomous-operation-ledger-postgres.test.js`.
+- The adapter provides transactional idempotency claims, fingerprint conflict detection, row-lock serialization, revision-checked completion/failure and a deduplicated post-action recheck queue.
+- It requires a caller-provisioned PostgreSQL database and a trusted runtime-provided pool. No database, secret, persistent worker or production connection is provisioned by this repository change.
