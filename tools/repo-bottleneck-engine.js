@@ -218,6 +218,29 @@ function planAutonomousRecovery(finding, context = {}) {
   return { decision: 'continue_within_existing_policy', allowed: true, action, mutationPerformed: false };
 }
 
+function evaluateRetryCandidate(input, options = {}) {
+  if (!input || typeof input !== 'object') fail('retry evidence is required');
+  const maxRetries = options.maxRetries == null ? DEFAULTS.maxAutomaticRetries : options.maxRetries;
+  if (!Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > DEFAULTS.maxAutomaticRetries) fail('maxRetries exceeds the bounded retry policy');
+  if (!Number.isSafeInteger(input.attempts) || input.attempts < 0) fail('attempts must be a non-negative integer');
+  const retryable = new Set(['runner_unavailable', 'network_transient', 'dependency_download_transient']);
+  const blockers = [];
+  if (!retryable.has(input.failureClass)) blockers.push('failure class is not an approved transient infrastructure failure');
+  if (input.attempts >= maxRetries) blockers.push('retry budget is exhausted');
+  if (input.sameHeadSha !== true) blockers.push('failure evidence does not match the current exact head SHA');
+  if (input.idempotent !== true) blockers.push('operation is not proven idempotent');
+  if (input.hardGate === true) blockers.push('a hard gate failed; repair and revalidate instead of retrying around it');
+  if (input.securityRelated === true) blockers.push('security-related failures are never automatically retried');
+  return {
+    decision: blockers.length ? 'blocked' : 'retry_once_candidate',
+    allowed: blockers.length === 0,
+    retryNumber: blockers.length ? null : input.attempts + 1,
+    blockers,
+    mutationPerformed: false,
+    note: 'Candidate only: a trusted runner adapter must still verify current run/job identity and invoke the existing GitHub retry permission boundary.',
+  };
+}
+
 function planRecovery(report, workItems) {
   if (!report || !Array.isArray(report.findings)) fail('a bottleneck report is required');
   if (!Array.isArray(workItems) || workItems.length === 0) fail('workItems must be a non-empty array');
@@ -268,4 +291,4 @@ function planRecovery(report, workItems) {
   };
 }
 
-module.exports = { analyzeBottlenecks, planAutonomousRecovery, planRecovery, DEFAULTS };
+module.exports = { analyzeBottlenecks, planAutonomousRecovery, evaluateRetryCandidate, planRecovery, DEFAULTS };
