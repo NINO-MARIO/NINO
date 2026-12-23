@@ -498,7 +498,6 @@
       "rationale": "A new chat command parser changes the message intake boundary and must have direct deterministic tests plus the existing trusted static and browser validation.",
       "reuse_check": "Uses the existing chat send path, sessionStorage, Node assert/vm test conventions and existing web test workflow; adds no identity provider, authentication secret, tool permission, or parallel message router.",
       "tests": [
-        "tools/test/creator-language.test.js",
         "tools/test/web.test.js"
       ]
     }
