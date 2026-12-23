@@ -74,7 +74,7 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
 
   assert.equal(blocked.stage, 'ledger');
   const retargetBlocked = await executeBaseMigration({
-    policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', targetBase: 'main',
+    policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', targetBase: 'main', now: 1000,
     ownerVerified: true, evidenceFresh: true, prNumber: 42,
     expectedHeadSha: 'a'.repeat(40), expectedBaseSha: 'b'.repeat(40),
     operationKey: 'retarget-42', requestFingerprint: 'retarget-fp',
