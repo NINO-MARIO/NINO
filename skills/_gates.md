@@ -17,3 +17,5 @@
 ประสานเครื่องมือ | อ่านรีโป/เรียก Shell, RepoScout, Agent หรือสมองร่วมกัน → reposcout-engine ; แก้โครงสร้างสกิล/ประตูตัดสินใจ → library-audit / pointer-audit
 
 โครงสร้างคิว PR/การรวมงาน/ย้ายฐาน branch → autonomous-conveyor + repo-conveyor-topology; ตรวจ fold/stack/parallel/shared-path serialization/base migration ก่อนแก้ ref
+
+ก่อนทำ write/branch operation → autonomous-conveyor + repo-conveyor-execution-guard; ตรวจ SHA fence, path lease, idempotency และ checkpoint chain ก่อนส่งให้ adapter ที่มีสิทธิ์
