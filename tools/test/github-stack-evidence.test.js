@@ -61,6 +61,11 @@ const malformed = inspectStackEvidence({
   defaultBranch: 'main',
 });
 assert.strictEqual(malformed.classification, 'unknown');
+const emptyStack = inspectStackEvidence({
+  pullRequest: { number: 10, base: { ref: 'main' }, stack: {} },
+  defaultBranch: 'main',
+});
+assert.strictEqual(emptyStack.classification, 'unknown');
 
 assert.throws(() => inspectStackEvidence(null), /input is required/);
 assert.throws(() => inspectStackEvidence({}), /pullRequest/);
