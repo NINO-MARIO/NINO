@@ -557,5 +557,7 @@
   "docs/COUNCIL_STACK_READINESS.md": "Normative contract for the read-only Council PR stack collector, exact ancestry gates, five-role readiness report, CLI and post-retarget evidence invalidation",
   "tools/operator-decision-engine.js": "Deterministic advisory decision engine for reusing, consolidating, or safely migrating repository task PRs; performs no GitHub mutations",
   "tools/test/operator-decision-engine.test.js": "Regression tests for task routing, exact-head evidence, dependency holds, PR reuse, base migration, stack rebuild and PR budget decisions",
-  "docs/CHATGPT_DECISION_RULES.md": "Proposed operator decision contract for session evidence, PR lifecycle, base drift, branch reuse, safe autonomy and owner-only boundaries"
+  "docs/CHATGPT_DECISION_RULES.md": "Proposed operator decision contract for session evidence, PR lifecycle, base drift, branch reuse, safe autonomy and owner-only boundaries",
+  "skills/_gates.md": "Skill activation and routing gates for NINO system/work skills, including session continuity and the autonomous engineering conveyor.",
+  "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes."
 }
