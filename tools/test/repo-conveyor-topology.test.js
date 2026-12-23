@@ -49,6 +49,16 @@ assert.deepStrictEqual(cycle.cycleNodes, ['a', 'b']);
 assert.strictEqual(cleanPath('./src//a.js'), 'src/a.js');
 assert.strictEqual(overlaps('src/core', 'src/core/index.js'), true);
 assert.throws(() => cleanPath('../secret'), /unsafe repository path/);
+assert.throws(() => cleanPath('./'), /empty repository path/);
+
+const cycleWithDescendant = planRepositoryTopology([
+  { id: 'cycle-a', paths: ['src/a.js'], dependsOn: ['cycle-b'] },
+  { id: 'cycle-b', paths: ['src/b.js'], dependsOn: ['cycle-a'] },
+  { id: 'downstream', paths: ['src/downstream.js'], dependsOn: ['cycle-b'] },
+]);
+assert.deepStrictEqual(cycleWithDescendant.cycleNodes, ['cycle-a', 'cycle-b']);
+assert.deepStrictEqual(cycleWithDescendant.blockedItems, ['cycle-a', 'cycle-b', 'downstream']);
+
 
 const shaA = 'a'.repeat(40), shaB = 'b'.repeat(40), shaC = 'c'.repeat(40);
 const move = evaluateBaseMigration({
