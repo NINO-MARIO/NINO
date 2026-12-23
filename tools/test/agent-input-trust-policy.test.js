@@ -73,8 +73,20 @@ const scopedWrite = evaluateAgentAction({
   changedPaths: ['tools/policy.js', 'docs/security.md'],
   allowedPaths: ['tools/', 'docs/security.md'],
 });
-assert.strictEqual(scopedWrite.status, 'allow');
+assert.strictEqual(scopedWrite.status, 'allow', scopedWrite.reason);
 assert.strictEqual(scopedWrite.sideEffectPerformed, false);
+const invalidScope = evaluateAgentAction({
+  envelope: direct,
+  action: 'write_feature_branch',
+  explicitUserAuthorization: true,
+  targetBranch: 'feat/security-hardening',
+  defaultBranch: 'main',
+  expectedBaseSha: SHA,
+  observedBaseSha: SHA,
+  changedPaths: ['tools/policy.js'],
+  allowedPaths: ['tools//'],
+});
+assert.strictEqual(invalidScope.status, 'deny');
 assert.strictEqual(scopedWrite.independentReviewRequired, true);
 
 const pathEscape = evaluateAgentAction({
