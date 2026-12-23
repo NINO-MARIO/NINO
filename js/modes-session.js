@@ -420,11 +420,11 @@ function scrubSessionCheckpoint(value, depth = 0) {
     if (depth > 5) return null;
     if (typeof value === 'string') {
         return value
-            .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]')
-            .replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED TOKEN]')
-            .replace(/\\bAIza[0-9A-Za-z_-]{30,}\\b/g, '[REDACTED API KEY]')
-            .replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED API KEY]')
-            .replace(/\\bBearer\\s+[A-Za-z0-9._~+\\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]')
+            .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]')
+            .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, '[REDACTED TOKEN]')
+            .replace(/\bAIza[0-9A-Za-z_-]{30,}\b/g, '[REDACTED API KEY]')
+            .replace(/\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/g, '[REDACTED API KEY]')
+            .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]')
             .slice(0, 6000);
     }
     if (value === null || typeof value === 'number' || typeof value === 'boolean') return value;
