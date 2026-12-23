@@ -292,6 +292,17 @@
       ]
     },
     {
+      "path": "mim/engine/70-yes-no-brain.js",
+      "change": "A",
+      "purpose": "Register a local-only YES/NO/UNKNOWN specialist that summarizes bounded structured evidence.",
+      "rationale": "Binary decisions must abstain when evidence is absent, malformed, conflicting, or lacks distinct source references, rather than forcing a guess.",
+      "reuse_check": "Uses the existing BrainRegistry contract and caller-supplied provenance labels; it does not access MiM memory, network services, or claim source authentication.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
       "path": "mim/tests/brain-refs-regression-test.js",
       "change": "A",
       "purpose": "Verify MiM brain references, uncertainty signaling, and cancellation recovery remain grounded in stored knowledge.",
@@ -304,9 +315,9 @@
     {
       "path": "mim/tests/brain-registry-adapters-test.js",
       "change": "M",
-      "purpose": "Keep the compatibility adapter contract suite as the House CI entrypoint and include the dedicated Math Brain regression suite.",
-      "rationale": "The added adapter must be exercised by an existing trusted workflow without editing protected workflow definitions.",
-      "reuse_check": "Reuses the existing House CI adapter-test command and Node assert/VM harness; the focused Math Brain suite is required from this established entrypoint.",
+      "purpose": "Keep the Brain Registry adapter contract suite as the House CI entrypoint for Math Brain and YES/NO Brain focused suites.",
+      "rationale": "New local specialists need direct regression coverage without modifying protected GitHub Actions workflow definitions.",
+      "reuse_check": "Reuses the established House CI command and Node assert/VM conventions; focused suites run through require from this entrypoint.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ],
@@ -316,11 +327,35 @@
       ]
     },
     {
+      "path": "mim/tests/loader-order-test.js",
+      "change": "M",
+      "purpose": "Verify every MiM engine module is loaded by chat.html and assert the YES/NO Brain dependency order and asset inclusion.",
+      "rationale": "A registered specialist is not useful unless its runtime script is loaded before MiM boots and is included in the service-worker asset discovery path.",
+      "reuse_check": "Extends the existing loader-order regression test and existing script discovery checks; no alternate loader or cache mechanism is introduced.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-LOADER-ORDER-TEST"
+      ]
+    },
+    {
       "path": "mim/tests/math-brain-adapter-test.js",
       "change": "A",
       "purpose": "Verify the Math Brain Registry adapter's arithmetic, synchronous path, provenance, input bounds, and abstention behavior.",
       "rationale": "Deterministic calculation needs direct regression coverage for valid results and all important failure boundaries before it is integrated into chat routing.",
       "reuse_check": "Uses the repository's existing Node assert and VM conventions, loading the real Skills parser and Registry adapter without network or storage.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/yes-no-brain-test.js",
+      "change": "A",
+      "purpose": "Verify YES/NO/UNKNOWN evidence aggregation, abstention reasons, bounds, provenance, and synchronous execution.",
+      "rationale": "The decision specialist needs direct tests for consistent, conflicting, missing, malformed, duplicated, and oversized evidence before being used by the router.",
+      "reuse_check": "Uses the existing Node assert and VM testing conventions and is invoked from the established offline House CI adapter-test entrypoint.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ]
