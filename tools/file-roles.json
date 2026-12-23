@@ -521,5 +521,8 @@
   "docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md": "Normative cross-session repository continuity protocol: live-state reconciliation, exact-head evidence, five-perspective Council, stale-checkpoint handling, PR lineage and durable handoff",
   "skills/system/repo-self/autonomous-conveyor/Skill.md": "Autonomous repository engineering conveyor: implementation, exact-head verification, dependency-aware eligible PR merges, post-merge verification and continued safe work",
   "skills/system/repo-self/autonomous-conveyor/notebook.md": "Reusable, evidence-backed operating lessons for the autonomous engineering conveyor",
-  "docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md": "Normative policy for owner-delegated routine PR integration, merge gates, dependency scheduling and post-merge verification"
+  "docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md": "Normative policy for owner-delegated routine PR integration, merge gates, dependency scheduling and post-merge verification",
+  "tools/repo-conveyor-topology.js": "Pure repository topology planner: proposes fold, stack, parallel, shared-path serialization and guarded base migration; never mutates Git refs",
+  "tools/test/repo-conveyor-topology.test.js": "Regression tests for repository topology planning, dependency cycles, path collisions, independent lanes and base migration preconditions",
+  "docs/REPOSITORY_CONVEYOR_TOPOLOGY.md": "Normative multi-mechanism repository topology protocol: fold/stack/parallel/serialize decisions, base migration preconditions, and revalidation"
 }
