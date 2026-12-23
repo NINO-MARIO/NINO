@@ -29,7 +29,7 @@ assert.strictEqual(task.acceptance_criteria.length, 2);
 assert.match(task.idempotency_key, /^[a-f0-9]{64}$/);
 assert.throws(() => worker.parseTaskBody({ ...issue, user: { id: 1 } }), /owner-authored/);
 assert.throws(() => worker.parseTaskBody({ ...issue, title: 'ordinary issue' }), /owner-authored/);
-assert.throws(() => worker.parseTaskBody({ ...issue, body: issue.body.replace('read-only', 'execute') }), /mode read-only/);
+assert.throws(() => worker.parseTaskBody({ ...issue, body: issue.body.replace('## Mode\\nread-only', '## Mode\\nexecute') }), /mode read-only/);
 assert.throws(() => worker.parseTaskBody({ ...issue, body: issue.body.replace('- The worker writes all lifecycle receipts.\n', '') }), /acceptance criteria/);
 
 const now = new Date('2026-12-23T02:00:00.000Z');
