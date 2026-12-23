@@ -246,9 +246,9 @@
     {
       "path": "service-worker.js",
       "change": "M",
-      "purpose": "Reconcile versioned offline game caches against current manifests and prevent stale override entries from being served without deleting preserved override bytes.",
-      "rationale": "The service worker previously kept deleted paths in its active cache and preferred nino-ovr. The fix prunes only the generated version cache and filters stale overrides after a valid manifest is loaded, preserving possible user data.",
-      "reuse_check": "Extends the existing manifest precache and override lookup path; only the versioned game cache is pruned, while override cache bytes remain untouched and stale paths are excluded from serving.",
+      "purpose": "Reconcile versioned offline game caches using previous trusted manifests and prevent stale override entries from being served without deleting unknown/user data.",
+      "rationale": "The service worker previously kept deleted paths in its active cache and preferred nino-ovr. The fix removes only paths recorded in the previous manifest, preserves unknown cache entries and override bytes, and filters stale overrides after a valid current manifest is loaded.",
+      "reuse_check": "Extends existing game manifest precaching and override lookup; deletes only previous-manifest entries absent from the current manifest and never clears the whole override cache.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ],
