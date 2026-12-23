@@ -4,11 +4,8 @@
 // The caller supplies fetch/token; this module never writes to GitHub or executes repo code.
 const council = require('./repo-work-council.js');
 const reportBuilder = require('./repo-work-council-report.js');
-const bus = require('./conversation-bus.js');
-
 const API_VERSION = '2026-03-10';
 const MAX_JOB_PAGES = 5;
-const MAX_JOBS = 500;
 const SHA_RE = /^[a-f0-9]{40}$/i;
 const WORKFLOW_KINDS = new Set(['workflow']);
 const FILE_KINDS = new Set(['source', 'test']);
@@ -72,10 +69,11 @@ function checkRequiredJobs(requiredNames, jobs) {
   const errors = [];
   for (const name of requiredNames) {
     const matches = jobs.filter(job => job.name === name);
-    if (matches.length !== 1) {
-      errors.push({ job: name, status: matches.length ? 'ambiguous' : 'missing' });
-    } else if (matches[0].status !== 'completed' || matches[0].conclusion !== 'success') {
-      errors.push({ job: name, status: matches[0].status, conclusion: matches[0].conclusion || 'unknown' });
+    if (matches.length === 0) {
+      errors.push({ job: name, status: 'missing' });
+    } else {
+      const failed = matches.filter(job => job.status !== 'completed' || job.conclusion !== 'success');
+      if (failed.length) errors.push({ job: name, status: 'not_all_passed', attempts: failed.length });
     }
   }
   return { passed: errors.length === 0, errors };
@@ -96,7 +94,12 @@ async function fetchAllJobs(fetchImpl, apiBase, owner, repo, runId, headers) {
     }
     if (totalCount === null) totalCount = payload.total_count;
     if (payload.total_count !== totalCount) throw new Error('github_jobs_total_changed_during_read');
+    if (payload.jobs.some(job => !isObject(job) || !Number.isSafeInteger(job.id) || typeof job.name !== 'string' || typeof job.status !== 'string')) {
+      throw new Error('github_job_record_invalid');
+    }
     jobs.push(...payload.jobs);
+    if (new Set(jobs.map(job => job.id)).size !== jobs.length) throw new Error('github_job_ids_duplicated');
+    if (jobs.length > totalCount) throw new Error('github_jobs_exceed_reported_total');
     if (jobs.length >= totalCount) return { jobs, complete: true, total_count: totalCount };
     if (payload.jobs.length === 0) break;
   }
