@@ -350,6 +350,28 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "These trusted current-main tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not claim PR205 ancestry and do not prove every future CIP action policy or external GitHub integration."
+    },
+    {
+      "id": "SERVICE-WORKER-OFFLINE-CACHE",
+      "name": "Service Worker offline cache versioning, retirement and game manifest precaching",
+      "source_paths": [
+        "service-worker.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/terminal-agent-workspace.test.js",
+          "anchors": [
+            "service worker names cache from version and generation",
+            "activation retires previous versioned cache",
+            "activation precaches manifest-listed game assets",
+            "activation preserves override and unrelated user cache entries"
+          ]
+        }
+      ],
+      "limits": "The trusted regression covers version/generation naming, previous-version retirement, manifest precaching and preservation of unrelated override data. It does not yet prove stale game-path reconciliation; that is the separate candidate change."
     }
   ],
   "coverage_gaps": [
