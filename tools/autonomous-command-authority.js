@@ -111,7 +111,7 @@ async function executePrMerge(input, adapters) {
     action: 'pr.merge', tier: input.tier || 'routine', repository: input.repository,
     baseBranch: input.baseBranch, ownerVerified: input.ownerVerified,
     evidenceFresh: input.evidenceFresh,
-  }, input.now);
+  }, input.now, input.authorityVerifier);
   if (!authority.allowed) return { state: 'blocked', stage: 'authority', reasons: authority.reasons };
   if (!adapters.ledger || !['claim', 'complete', 'fail', 'get', 'enqueueRecheck'].every(k => typeof adapters.ledger[k] === 'function')) {
     return { state: 'blocked', stage: 'ledger', reason: 'durable ledger and recheck queue adapter are required' };
