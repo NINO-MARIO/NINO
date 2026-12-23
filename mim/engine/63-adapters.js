@@ -33,6 +33,46 @@
     });
   }
 
+  // Deterministic Math Brain: delegates to the existing Skills arithmetic parser.
+  // It has no storage, network, or personal-memory access.
+  if (NINO.Skills && typeof NINO.Skills.calculate === 'function' &&
+      !NINO.BrainRegistry.get('math.calculate')) {
+    NINO.BrainRegistry.register({
+      id: 'math.calculate',
+      version: '1.0.0',
+      kind: 'deterministic',
+      capabilities: ['math.calculate'],
+      privacy: 'local-only',
+      availability: function () {
+        return { available: !!(NINO.Skills && typeof NINO.Skills.calculate === 'function') };
+      },
+      run: function (request) {
+        const expression = request.input.expression;
+        if (typeof expression !== 'string' || !expression.trim() || expression.length > 256) {
+          return { status: 'error', value: null, errorCode: 'INVALID_MATH_INPUT' };
+        }
+        const result = NINO.Skills.calculate(expression);
+        if (!result) return { status: 'abstain', value: null, confidence: null, evidence: [] };
+        if (result.errorCode) {
+          return { status: 'error', value: { text: result.text }, errorCode: result.errorCode, confidence: 1,
+            evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] };
+        }
+        if (typeof result.value !== 'number' || !Number.isFinite(result.value)) {
+          return { status: 'error', value: null, errorCode: 'INVALID_MATH_RESULT' };
+        }
+        return {
+          status: 'ok',
+          value: { result: result.value, text: result.text },
+          confidence: 1,
+          evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }]
+        };
+      },
+      runSync: function (request) {
+        return this.run(request);
+      }
+    });
+  }
+
   // Keyboard suggestions: returns a proposed UI action only; it never edits input.
   // Suggest uses the installed offline lexicon and local character models when ready.
   // It does not receive or read the MiM personal KnowledgeStore.
