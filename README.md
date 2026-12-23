@@ -65,6 +65,7 @@
 - [Creator Intent Protocol (CIP)](docs/CREATOR_INTENT_PROTOCOL.md) — แยกคำถาม ข้อเสนอ คำสั่ง และการอนุมัติ พร้อมด่านหยุดเมื่อเป้าหมายกำกวม
 - [PR Lane Governance](docs/PR_LANE_GOVERNANCE.md) — แบ่งงานเป็น Claude House, ChatGPT Tools, NINO Core, Android, Web/OTA และ Knowledge & Governance
 - [Claude House Lane](docs/CLAUDE_HOUSE_LANE.md) · [ChatGPT Tools Lane](docs/CHATGPT_TOOLS_LANE.md)
+- [Durable Background Worker runbook](docs/NINO_DURABLE_WORKER_RUNBOOK.md) — first GitHub Actions read-only task-intake slice; not yet autonomous code execution
 
 หลักสำคัญ: **ความมั่นใจของ Agent ไม่มีสิทธิ์แทนที่ความหมายที่ผู้สร้างตั้งใจสื่อ** ตอนนี้มีด่านคัดกรองคำถามเกี่ยวกับผลิตภัณฑ์ ChatGPT ใน auto-route และ orchestrator ingress แล้ว แต่การตรวจเจตนาและสิทธิ์ก่อนการแก้ไข/commit/merge/release ทุกชนิดยังอยู่ระหว่างพัฒนา
 
