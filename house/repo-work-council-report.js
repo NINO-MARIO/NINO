@@ -248,7 +248,7 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
         can_mark_complete: decision === 'complete' && safeEvidenceGate,
         status: decision === 'blocked' || decision === 'needs_owner' ? decision : (safeEvidenceGate ? decision : 'evidence_incomplete'),
       },
-      trust_boundary: 'Live verification is asserted by the trusted host adapter that supplied observations; this pure report builder checks exact matching but does not authenticate GitHub or the adapter.',
+      trust_boundary: 'GitHub REST observations are fetched by the read-only host collector over HTTPS; the report builder checks their normalized identities and exact SHA, but does not cryptographically authenticate the host or replace artifact attestation.',
     },
   };
 }
