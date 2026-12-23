@@ -13,6 +13,20 @@
       ]
     },
     {
+      "path": "house/build.js",
+      "change": "M",
+      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
+      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
+      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
+      "preserves": [
+        "HOUSE-STATUS-BUILDER"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
       "path": "house/clone-thinking-adapter.js",
       "change": "M",
       "purpose": "Compose the approved Purple House presentation personas with existing verified Mini-Agent participant cards and protocol phases.",
@@ -73,6 +87,20 @@
       ]
     },
     {
+      "path": "house/conversation-bus.js",
+      "change": "M",
+      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
+      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
+      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
       "path": "house/coordination-model.js",
       "change": "M",
       "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
@@ -96,6 +124,20 @@
       ],
       "tests": [
         "house/test.js"
+      ]
+    },
+    {
+      "path": "house/delivery-store.js",
+      "change": "M",
+      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
+      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
+      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
       ]
     },
     {
@@ -152,6 +194,26 @@
       ]
     },
     {
+      "path": "house/repo-work-council.js",
+      "change": "A",
+      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
+      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
+      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council.test.js",
+      "change": "A",
+      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
+      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
+      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
       "path": "house/test.js",
       "change": "M",
       "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, and resource models.",
@@ -179,6 +241,20 @@
       "reuse_check": "Reuses the existing MiM test runner and deterministic engine fixtures; no external LLM or online service is needed.",
       "tests": [
         "mim/tests/brain-refs-regression-test.js"
+      ]
+    },
+    {
+      "path": "service-worker.js",
+      "change": "M",
+      "purpose": "Reconcile versioned and override offline caches against generated game manifests so assets deleted from the repository stop being served offline.",
+      "rationale": "The service worker previously only added manifest entries and retained stale game paths; its override cache has read precedence, so both layers need a bounded path-scoped cleanup.",
+      "reuse_check": "Extends the existing Service Worker cache lifecycle and manifest generator; pruning is restricted to each game's own manifest prefix and leaves unrelated caches and user data untouched.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "SERVICE-WORKER-OFFLINE-CACHE"
       ]
     },
     {
@@ -250,6 +326,19 @@
       "reuse_check": "Extends the existing lanes.json ownership map and uses a built-in self-test; no second ownership registry was created.",
       "tests": [
         "tools/lane-check.py"
+      ]
+    },
+    {
+      "path": "tools/make-now.js",
+      "change": "M",
+      "purpose": "Generate NOW.md with an accurate distinction between the runtime PROT owner-confirmation gate and the separate file-guardrails review classes.",
+      "rationale": "A generated operator map must not label critical test/check paths as owner-protected when github-agent.js only enforces the android/signing/ path; inaccurate labels can create false approval bottlenecks.",
+      "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [
+        "NINO-REPO-STATUS-MAP"
       ]
     },
     {
@@ -345,9 +434,9 @@
     {
       "path": "tools/test/terminal-agent-workspace.test.js",
       "change": "M",
-      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
-      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
-      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
+      "purpose": "Verify Terminal Agent candidate workspace safety and regression behavior, including Service Worker cache reconciliation after game assets are deleted.",
+      "rationale": "The existing trusted Terminal Agent test is the admitted Node regression entrypoint; it now directly checks that stale game assets are removed without deleting unrelated app or user cache data.",
+      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow and verify-all.sh; no second test runner or workflow permission change.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
@@ -364,81 +453,6 @@
       "preserves": [],
       "current_capabilities": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
-      ]
-    },
-    {
-      "path": "house/conversation-bus.js",
-      "change": "M",
-      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
-      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
-      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
-      "preserves": [
-        "HOUSE-BUS-DELIVERY"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "house/delivery-store.js",
-      "change": "M",
-      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
-      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
-      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
-      "preserves": [
-        "HOUSE-BUS-DELIVERY"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "tools/make-now.js",
-      "change": "M",
-      "purpose": "Generate NOW.md with an accurate distinction between the runtime PROT owner-confirmation gate and the separate file-guardrails review classes.",
-      "rationale": "A generated operator map must not label critical test/check paths as owner-protected when github-agent.js only enforces the android/signing/ path; inaccurate labels can create false approval bottlenecks.",
-      "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "preserves": [
-        "NINO-REPO-STATUS-MAP"
-      ]
-    },
-    {
-      "path": "house/build.js",
-      "change": "M",
-      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
-      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
-      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
-      "preserves": [
-        "HOUSE-STATUS-BUILDER"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council.js",
-      "change": "A",
-      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
-      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
-      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council.test.js",
-      "change": "A",
-      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
-      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
-      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
-      "tests": [
-        "tools/test/web.test.js"
       ]
     }
   ]
