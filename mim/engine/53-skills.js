@@ -85,9 +85,15 @@
     if (!m) return null;
     const a = Number(m[1]), b = Number(m[3]), op = OP[m[2].toLowerCase()];
     if (!op) return null;
-    if (op === '/' && b === 0) return { id: 'math', text: 'หารด้วยศูนย์ไม่ได้ค่ะ' };
+    if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 1e12 || Math.abs(b) > 1e12) {
+      return { id: 'math', text: 'ตัวเลขอยู่นอกขอบเขตที่รองรับค่ะ', errorCode: 'NUMBER_OUT_OF_RANGE' };
+    }
+    if (op === '/' && b === 0) return { id: 'math', text: 'หารด้วยศูนย์ไม่ได้ค่ะ', errorCode: 'DIVIDE_BY_ZERO' };
     const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : a / b;
-    return { id: 'math', text: m[1] + ' ' + m[2] + ' ' + m[3] + ' เท่ากับ ' + fmtNum(r) + ' ค่ะ' };
+    if (!Number.isFinite(r) || Math.abs(r) > 1e15) {
+      return { id: 'math', text: 'ผลลัพธ์อยู่นอกขอบเขตที่รองรับค่ะ', errorCode: 'RESULT_OUT_OF_RANGE' };
+    }
+    return { id: 'math', text: m[1] + ' ' + m[2] + ' ' + m[3] + ' เท่ากับ ' + fmtNum(r) + ' ค่ะ', value: r };
   }
 
   const DAY_WORDS = [['มะรืนนี้', 2], ['มะรืน', 2], ['พรุ่งนี้', 1], ['เมื่อวานซืน', -2], ['เมื่อวาน', -1], ['วานนี้', -1], ['วันนี้', 0]];
@@ -134,6 +140,13 @@
   }
 
   const Skills = {
+    // Dedicated deterministic arithmetic entrypoint for the Multi-Brain adapter.
+    // It deliberately reuses the exact parser used by legacy chat.
+    calculate(input) {
+      const compact = String(input || '').replace(/\\s+/g, '');
+      if (!compact || compact.length > 256) return null;
+      return math(compact);
+    },
     match(input, now) {
       const raw = String(input || '');
       const compact = raw.replace(/\s+/g, '');
