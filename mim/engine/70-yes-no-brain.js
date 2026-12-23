@@ -60,7 +60,8 @@
     if (stances.size !== 1) return unknown('CONFLICTING_EVIDENCE', normalized);
 
     const sourceIds = new Set(normalized.map(item => item.sourceId));
-    if (sourceIds.size < 2) return unknown('INSUFFICIENT_INDEPENDENT_SOURCES', normalized);
+    // Distinct caller-supplied IDs are only a counting rule, not proof of source independence.
+    if (sourceIds.size < 2) return unknown('INSUFFICIENT_DISTINCT_SOURCES', normalized);
 
     return {
       status: 'ok',
