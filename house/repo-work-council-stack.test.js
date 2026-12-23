@@ -171,6 +171,32 @@ await check('five roles report only deterministic evidence projections', () => {
   assert.strictEqual(blockedReport.turns.find(turn => turn.persona === 'Kiro').status, 'challenge');
   assert.strictEqual(blockedReport.turns.find(turn => turn.persona === 'NINO').status, 'blocked');
 });
+await check('blocks a non-target base branch with no uniquely identified parent PR', async () => {
+  const fixture = fixtureFetch({
+    '/pulls?state=all&per_page=100&page=1': [
+      {
+        number: 20, state: 'open', merged: false, draft: false, mergeable: true,
+        head: { ref: 'child', sha: e, repo: { full_name: 'NINO-MARIO/NINO' } },
+        base: { ref: 'orphan-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
+        merge_commit_sha: null,
+      },
+    ],
+    '/pulls/20': {
+      number: 20, state: 'open', merged: false, draft: false, mergeable: true,
+      head: { ref: 'child', sha: e, repo: { full_name: 'NINO-MARIO/NINO' } },
+      base: { ref: 'orphan-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
+      merge_commit_sha: null,
+    },
+  });
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.report.synthesis.decision, 'blocked');
+  assert.strictEqual(result.snapshot.lineage_complete, false);
+  assert(result.snapshot.lineage_issues.some(x => x.includes('has no uniquely identified parent PR or target-base match')));
+  assert.strictEqual(result.snapshot.pull_requests[0].base_relation_status, 'unresolved');
+});
 await check('live collector reads PR ancestry, target branch and exact comparisons without writes', async () => {
   const fixture = fixtureFetch();
   const result = await github.collectStackSnapshot({
