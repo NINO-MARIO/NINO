@@ -4,6 +4,7 @@
 // Live observations must come from a trusted host adapter; this pure module never
 // fetches GitHub, authenticates identities, or grants execution authority.
 const council = require('./repo-work-council.js');
+const bus = require('./conversation-bus.js');
 
 const ROLE_LABELS = Object.freeze({
   'intj-raven': 'Raven — architecture and invariants',
@@ -19,9 +20,7 @@ function isObject(value) {
 }
 
 function isTimestamp(value) {
-  return typeof value === 'string' &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
-    Number.isFinite(Date.parse(value));
+  return bus.isRfc3339Timestamp(value);
 }
 
 function reconcileOne(item, observation, checkpoint) {
@@ -131,13 +130,14 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
   const synthesisWorkflowRefs = synthesisRefs.filter(item => item.kind === 'workflow');
   const synthesisWorkflowsPassed = synthesisWorkflowRefs.every(item => item.status === 'verified_passed');
   const requiredWorkflows = requiredRuns.map(runId => {
-    const item = catalog.find(record => record.kind === 'workflow' && record.run_id === runId);
+    const matches = catalog.filter(record => record.kind === 'workflow' && record.run_id === runId);
+    const item = matches.length === 1 ? matches[0] : null;
     const reconciled = item && evidence.get(item.evidence_id);
     return {
       run_id: runId,
       evidence_id: item ? item.evidence_id : null,
-      status: reconciled ? reconciled.status : 'missing',
-      passed: !!reconciled && reconciled.status === 'verified_passed',
+      status: matches.length > 1 ? 'ambiguous' : (reconciled ? reconciled.status : 'missing'),
+      passed: matches.length === 1 && !!reconciled && reconciled.status === 'verified_passed',
     };
   });
   const requiredWorkflowsPassed = requiredWorkflows.every(item => item.passed);
