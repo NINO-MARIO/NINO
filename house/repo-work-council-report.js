@@ -172,6 +172,8 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
       phase: turn.phase,
       report: turn.content,
       evidence: refs,
+      claim_support_status: refs.length > 0 && refs.every(item => item.live_verified)
+        ? 'references_verified_semantics_unproven' : 'incomplete',
       evidence_coverage: {
         referenced: refs.length,
         live_verified: refs.filter(item => item.live_verified).length,
@@ -217,6 +219,7 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
     errors: [],
     report: {
       schema_version: 1,
+      execution_model: 'five ordered role records; this does not prove five independent model instances executed',
       checkpoint_id: checkpoint.checkpoint_id,
       task_id: checkpoint.task_id,
       repository: checkpoint.repository,
@@ -245,13 +248,15 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
         unresolved_dissent: unresolvedDissent,
         unresolved_items: unresolvedItems,
         evidence_backed: evidenceBacked,
+        evidence_scope: 'live_reference_revision_and_workflow_checks; semantic_claim_entailment_is_not_automatically_proven',
+        semantic_claims_verified: false,
       },
       effective_state: {
         can_continue: decision === 'continue' && safeEvidenceGate,
         can_mark_complete: decision === 'complete' && safeEvidenceGate,
         status: decision === 'blocked' || decision === 'needs_owner' ? decision : (safeEvidenceGate ? decision : 'evidence_incomplete'),
       },
-      trust_boundary: 'GitHub REST observations are fetched by the read-only host collector over HTTPS; the report builder checks their normalized identities and exact SHA, but does not cryptographically authenticate the host or replace artifact attestation.',
+      trust_boundary: 'GitHub REST observations are fetched by the read-only host collector over HTTPS; the report builder checks normalized identities, exact SHA, and required job outcomes. This does not prove semantic entailment of free-text claims or five independent model executions, does not cryptographically authenticate the host, and does not replace artifact attestation.',
     },
   };
 }
