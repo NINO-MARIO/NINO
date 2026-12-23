@@ -118,7 +118,7 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Consolidates verified useful source changes from owner-attributed PRs #391–#398, Council evidence/report PR #399, and Gideon decision-engine PR #408 into one clean main-based candidate. Source PRs remain open and unchanged for traceability until this candidate passes exact-head validation.
 - Includes Terminal Agent workspace/lifecycle, bounded repair and evidence/dependency policy; GitHub Agent feature-branch-only targeting; untrusted tool-output boundary; security trust policy; conveyor topology/idempotency/recovery/bottleneck logic; Council evidence report and read-only GitHub stack collector; Gideon decision engine and non-deferrable Terminal Agent protocol gate.
 - House test registration and `tools/file-roles.json` were reconciled; file-role registry contains 559 entries. Current main versions of shared docs were preserved where the old stacked branches were stale.
-- `house/CODEMAP.md` was intentionally not copied because it is generated output; regenerate only through its canonical generator.
+- `house/CODEMAP.md` was refreshed from the canonical-generator output in the Terminal Agent source branch after verifying identical generator SHA and equivalent root/`js` inputs; House CI must confirm the result against `tools/gen-codemap.js`.
 - Candidate currently has 54 changed files. CI must be checked against the latest exact PR #409 head; all source-PR check results are stale for this integrated head.
 - Host shell/local checkout remains NOT_AVAILABLE in this session. GitHub API file operations are not a claim of running Terminal Agent locally.
 - No merge, force-push, protected workflow change, secret/settings change, release, or deployment was performed.
