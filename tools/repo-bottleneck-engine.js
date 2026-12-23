@@ -1,5 +1,7 @@
 'use strict';
 
+const { planRepositoryTopology } = require('./repo-conveyor-topology');
+
 // Evidence-first bottleneck analysis for the NINO engineering conveyor.
 // Pure and advisory: it never calls GitHub, retries jobs, edits refs, or changes permissions.
 const DEFAULTS = Object.freeze({
@@ -216,4 +218,54 @@ function planAutonomousRecovery(finding, context = {}) {
   return { decision: 'continue_within_existing_policy', allowed: true, action, mutationPerformed: false };
 }
 
-module.exports = { analyzeBottlenecks, planAutonomousRecovery, DEFAULTS };
+function planRecovery(report, workItems) {
+  if (!report || !Array.isArray(report.findings)) fail('a bottleneck report is required');
+  if (!Array.isArray(workItems) || workItems.length === 0) fail('workItems must be a non-empty array');
+  const topology = planRepositoryTopology(workItems.map(item => ({
+    id: item.id,
+    paths: item.paths,
+    dependsOn: item.dependsOn || [],
+    concernKey: item.concernKey,
+    foldable: item.foldable === true,
+  })));
+  const byId = new Map(workItems.map(item => [item.id, item]));
+  const cycleOrMissing = new Set(topology.blockedItems);
+  const runnable = [], waiting = [], blocked = [];
+  for (const item of workItems) {
+    const id = item.id;
+    if (cycleOrMissing.has(id)) {
+      blocked.push({ id, reason: 'dependency graph contains a missing parent or cycle' });
+      continue;
+    }
+    if (item.state === 'blocked' || ['security', 'identity', 'owner_authorization', 'protected_path', 'destructive'].includes(item.blockerClass)) {
+      blocked.push({ id, reason: item.blockerClass || item.blocker || 'task is blocked' });
+      continue;
+    }
+    const unresolved = (item.dependsOn || []).filter(parentId => {
+      const parent = byId.get(parentId);
+      return !parent || !['completed', 'merged_and_verified'].includes(parent.state);
+    });
+    if (unresolved.length) {
+      waiting.push({ id, reason: 'prerequisite work is not completed', dependencies: unresolved });
+      continue;
+    }
+    const placement = topology.placements.find(entry => entry.id === id);
+    if (item.state === 'ready' && placement && placement.strategy !== 'serialize') runnable.push(id);
+    else if (item.state === 'ready') waiting.push({ id, reason: 'shared-path lease/order is required before writing' });
+    else waiting.push({ id, reason: 'task is not ready' });
+  }
+  const hardStops = report.findings.filter(finding => finding.autonomy === 'stop_no_bypass').map(finding => ({
+    id: finding.id, kind: finding.kind, severity: finding.severity,
+  }));
+  return {
+    runnable: runnable.sort(),
+    waiting: waiting.sort((a, b) => a.id.localeCompare(b.id)),
+    blocked: blocked.sort((a, b) => a.id.localeCompare(b.id)),
+    hardStops,
+    topology: { ok: topology.ok, collisions: topology.collisions, cycleNodes: topology.cycleNodes, missingDependencies: topology.missingDependencies },
+    mutationPerformed: false,
+    note: 'This plan routes around engineering delays only. It does not clear a task blocker, satisfy a dependency, acquire a lease, or authorize an action.',
+  };
+}
+
+module.exports = { analyzeBottlenecks, planAutonomousRecovery, planRecovery, DEFAULTS };
