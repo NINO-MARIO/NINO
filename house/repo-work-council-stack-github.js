@@ -73,8 +73,8 @@ async function fetchAllPulls(fetchImpl, owner, repo, headers) {
 function samePullSnapshot(a, b) {
   return a.number === b.number && a.state === b.state && a.merged === b.merged &&
     a.draft === b.draft && a.head_ref === b.head_ref && a.head_sha === b.head_sha &&
-    a.base_ref === b.base_ref && a.base_sha === b.base_sha &&
-    a.merge_commit_sha === b.merge_commit_sha;
+    a.head_repo === b.head_repo && a.base_ref === b.base_ref && a.base_sha === b.base_sha &&
+    a.base_repo === b.base_repo && a.merge_commit_sha === b.merge_commit_sha;
 }
 async function fetchChangedPaths(fetchImpl, owner, repo, prNumber, headers) {
   const paths = [];
@@ -246,6 +246,22 @@ async function collectStackSnapshot(request, options) {
       apiUrl(owner, repo, '/branches/' + encodeURIComponent(request.target_base_ref)), headers);
     if (!freshTargetResult.value.commit || freshTargetResult.value.commit.sha !== targetSha) {
       lineageIssues.push('target base branch moved during evidence collection');
+      lineageComplete = false;
+    }
+    // Parent discovery depends on the complete all-state PR listing. Re-read it
+    // so a newly opened/closed PR or changed head-repository identity cannot
+    // silently invalidate the uniqueness of a branch-to-parent match.
+    const freshPullList = await fetchAllPulls(fetchImpl, owner, repo, headers);
+    const originalByNumber = new Map(pullList.pulls.map(pr => [pr.number, pr]));
+    const freshByNumber = new Map(freshPullList.pulls.map(pr => [pr.number, pr]));
+    const sameListing = pullList.complete === freshPullList.complete &&
+      originalByNumber.size === freshByNumber.size &&
+      [...originalByNumber.entries()].every(([number, pr]) => {
+        const fresh = freshByNumber.get(number);
+        return !!fresh && samePullSnapshot(pr, fresh);
+      });
+    if (!sameListing) {
+      lineageIssues.push('repository PR listing changed during evidence collection');
       lineageComplete = false;
     }
     const shared = new Map();
