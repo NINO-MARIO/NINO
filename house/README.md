@@ -22,7 +22,7 @@
 - CAPABILITIES.md หัวข้อ 7 สัญญาเริ่มเซสชันใหม่และวิธีตรวจความสามารถจริงของ AI แต่ละ runtime
 - `DEVICE-CHECK.md` ขั้นตอนตรวจบิลด์ NINO บนเครื่องจริงใน BrowserStack ตั้งแต่อัปโหลดจนรายงาน
 - `state.json` ภาพรวมที่แท็บ "บ้าน" ในคอนโซลอ่าน เขียนด้วยคำสั่งเท่านั้น
-- `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท การประกอบสถานะ และ envelope validator (ไม่ต้องใช้เครือข่าย)
+- `test.js` เทสต์กฎ การอ่านคิว การอ่านบริบท การประกอบสถานะ, envelope validator และชุดทดสอบ Clone Thinking/Council ทั้ง persona, adapters และ repository checkpoint (ไม่ต้องใช้เครือข่าย)
 
 ## แหล่งข้อมูล (ใช้ทุกช่องที่ทำได้ในที่นั้น)
 1. git ในเครื่อง: สาขา, ahead, วันที่ commit, HANDOFF.md, เลข PR จากชื่อ commit "(#N)"
