@@ -98,3 +98,83 @@ The following references informed the design:
 - No automated JSONL validator or dataset loader is added in this slice.
 - No runtime classifier, prompt, model weights, or MiM storage is changed.
 - Before adding runtime integration, coordinate the required shared file-role/admission manifest updates with other open PRs. Do not bypass repository admission checks to make the dataset appear active.
+
+
+## 9. Normative record schema (v1)
+
+The following JSON Schema 2020-12 describes the record contract. It is documentation for reviewers and future validators; this PR does not yet include an executable schema file or runtime validator.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nino-mario.github.io/NINO/schemas/nino-specialist-routing-v1.schema.json",
+  "title": "NINO Specialist Routing Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "split", "locale", "text", "label", "requires_evidence", "source", "notes"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^nino-route-[0-9]{3,}$"
+    },
+    "split": {
+      "enum": ["train", "validation", "test"]
+    },
+    "locale": {
+      "enum": ["th", "en"]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "enum": ["math_candidate", "factual_yes_no_evidence_required", "chat"]
+    },
+    "requires_evidence": {
+      "type": "boolean"
+    },
+    "source": {
+      "const": "synthetic"
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
+```
+
+Cross-record rules that JSON Schema alone does not enforce:
+
+- IDs must be globally unique within a dataset version.
+- A factual YES/NO evidence-required label must set `requires_evidence: true`; the other current labels must set it to false.
+- Each record must remain in exactly one split. Do not copy or paraphrase a test record into train or validation.
+- A future corpus containing non-synthetic examples must use a new schema/version with explicit provenance and license metadata; do not weaken the v1 source constraint silently.
+
+## 10. v1 class distribution and evaluation limits
+
+Observed class counts in the committed v1 corpus:
+
+| Split | Math candidate | Evidence-required | Chat | Total |
+|---|---:|---:|---:|---:|
+| Train | 7 | 6 | 5 | 18 |
+| Validation | 2 | 1 | 1 | 4 |
+| Test | 1 | 2 | 1 | 4 |
+
+The small validation/test splits are smoke-test fixtures, not statistically meaningful benchmark samples. Their per-class metrics are unstable and must not be used to claim generalization. Before comparing learned routers, expand and review the corpus, keep near-duplicate templates in one split, and report both aggregate and per-language/per-class outcomes.
+
+A useful future evaluation report should include:
+
+- Confusion matrix and per-class precision, recall, and F1.
+- False specialist dispatch rate (especially unsupported arithmetic and unsupported factual verdicts).
+- Evidence-gate bypass rate; target must be zero.
+- Ordinary-chat false-positive rate.
+- Abstention and ambiguous-input handling.
+- Thai/English slices and supported/unsupported syntax slices.
+- Baseline comparison against the current deterministic classifier on the same frozen evaluation version.
+
+Do not tune prompts, rules, or model weights against the held-out test split. Use validation for iteration and reserve test for final comparison.
+
+## 11. Executable validation is a separate gate
+
+A production-ready data contribution still needs an executable validator integrated through the repository's existing admission/test framework. It should verify JSONL parsing, schema conformance, cross-record uniqueness, label/evidence consistency, split isolation, class counts, and provenance. Because the file-role and script-admission manifests are currently shared by several open PRs, adding a validator or dataset role requires coordinated manifest integration; this PR intentionally does not bypass or independently edit those shared manifests.
