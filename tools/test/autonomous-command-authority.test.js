@@ -36,7 +36,24 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
     github: { getPullRequest: async () => ({ baseBranch: 'main', headSha: 'a'.repeat(40), checks: [{ status: 'queued' }] }) },
   });
   assert.equal(pending.state, 'checks_pending');
+
   assert.equal(pending.queue.kind, 'post_action_reconcile');
+  let queuedItem = null;
+  const persistedPending = await verifyPostAction({
+    prNumber: 42, operationKey: 'op-recheck',
+    expected: { baseBranch: 'main' },
+    github: { getPullRequest: async () => ({ baseBranch: 'feature', headSha: 'a'.repeat(40), checks: [] }) },
+    queueAdapter: { enqueueRecheck: async item => { queuedItem = item; return { queued: true }; } },
+  });
+  assert.equal(persistedPending.state, 'mismatch');
+  assert.equal(queuedItem.kind, 'post_action_reconcile');
+  assert.equal(queuedItem.dedupeKey, 'op-recheck:42:mismatch:' + 'a'.repeat(40));
+  const unknownChecks = await verifyPostAction({
+    prNumber: 42, expected: { baseBranch: 'main' },
+    github: { getPullRequest: async () => ({ baseBranch: 'main', headSha: 'a'.repeat(40), checks: [] }) },
+  });
+  assert.equal(unknownChecks.state, 'state_verified_checks_unknown');
+
   const mismatch = await verifyPostAction({
     prNumber: 42, expected: { baseBranch: 'main' },
     github: { getPullRequest: async () => ({ baseBranch: 'feature' }) },
