@@ -131,7 +131,7 @@ async function executePrMerge(input, adapters) {
   try {
     const live = await adapters.github.getPullRequest(prNumber);
     const checks = live && Array.isArray(live.checks) ? live.checks : [];
-    const checksPass = checks.length > 0 && checks.every(check =>
+    const checksPass = live && live.checksHeadSha === input.expectedHeadSha && checks.length > 0 && checks.every(check =>
       (check.status === 'completed' && check.conclusion === 'success') || check.state === 'success');
     const blockers = [];
     if (!live || live.state !== 'open') blockers.push('PR is not open');
@@ -139,8 +139,8 @@ async function executePrMerge(input, adapters) {
     if (live && live.headSha !== input.expectedHeadSha) blockers.push('PR head SHA changed');
     if (live && live.baseBranch !== input.baseBranch) blockers.push('PR base branch changed');
     if (!checksPass) blockers.push('required exact-head checks are not all successful');
-    if (input.reviewApproved !== true) blockers.push('required review approval is not proven');
-    if (input.dependenciesVerified !== true) blockers.push('dependencies are not verified');
+    if (input.reviewApproved !== true || input.reviewEvidenceHeadSha !== input.expectedHeadSha) blockers.push('required review approval is not proven for the exact head SHA');
+    if (input.dependenciesVerified !== true || input.dependenciesEvidenceHeadSha !== input.expectedHeadSha) blockers.push('dependencies are not verified against the exact head SHA');
     if (blockers.length) {
       const result = { state: 'blocked', stage: 'pre_merge', blockers, live };
       await adapters.ledger.fail(input.operationKey, result, false, revision);
@@ -157,7 +157,7 @@ async function executePrMerge(input, adapters) {
     const verification = await verifyPostAction({
       prNumber, operationKey: input.operationKey,
       expected: { merged: true, mergeSha: merged.sha },
-      github: adapters.github, queueAdapter: adapters.ledger,
+      github: adapters.github, queueAdapter: adapters.ledger, requireChecks: false,
     });
     if (verification.state !== 'verified') {
       const result = { state: 'needs_recovery', merged, verification };
@@ -235,7 +235,8 @@ async function verifyPostAction(input) {
   const pending = checks ? checks.filter(c => c.status !== 'completed' && c.conclusion !== 'success' && c.state !== 'success') : [];
   const failed = checks ? checks.filter(c => (c.status === 'completed' || c.state === 'completed') && c.conclusion !== 'success' && c.state !== 'success') : [];
   const state = mismatches.length ? 'mismatch'
-    : failed.length ? 'checks_failed'
+    : input.requireChecks === false ? 'verified'
+      : failed.length ? 'checks_failed'
       : !checks || checks.length === 0 ? 'state_verified_checks_unknown'
         : pending.length ? 'checks_pending' : 'verified';
   const queue = state === 'verified' ? null : {
