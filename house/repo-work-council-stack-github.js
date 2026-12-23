@@ -57,12 +57,17 @@ async function fetchAllPulls(fetchImpl, owner, repo, headers) {
     const result = await getJson(fetchImpl, apiUrl(owner, repo, '/pulls?state=all&per_page=' + PAGE_SIZE + '&page=' + page), headers, 'array');
     all.push(...result.value);
     if (all.length > 1000) throw new Error('github_pull_request_list_exceeds_bound');
-    if (result.hasNext === false && result.value.length < PAGE_SIZE) { complete = true; break; }
-    if (result.hasNext === false && result.value.length === 0) { complete = true; break; }
-    if (result.hasNext === false && result.value.length === PAGE_SIZE && page < MAX_PR_PAGES) continue;
-    if (result.hasNext && page === MAX_PR_PAGES) break;
+    // An explicit Link: rel="next" always wins over page length. A short page
+    // with a next link is still incomplete and must never be promoted to complete.
+    if (result.hasNext) {
+      if (page === MAX_PR_PAGES) break;
+      continue;
+    }
+    if (result.value.length < PAGE_SIZE) { complete = true; break; }
+    // A full page without a Link header may be the final page; probe the next
+    // bounded page to distinguish it from an API/proxy that omitted pagination.
+    if (page < MAX_PR_PAGES) continue;
   }
-  if (!complete && all.length % PAGE_SIZE !== 0) complete = true;
   return { pulls: all.map(normalizePull), complete };
 }
 function samePullSnapshot(a, b) {
@@ -84,9 +89,9 @@ async function fetchChangedPaths(fetchImpl, owner, repo, prNumber, headers) {
       paths.push(file.filename);
     }
     if (paths.length >= 300) break;
-    if (result.value.length < PAGE_SIZE || (result.hasNext === false && result.value.length === 0)) {
-      complete = true; break;
-    }
+    // Do not infer completion from a short page when GitHub explicitly advertises
+    // another page. Missing pagination data must fail closed at the page bound.
+    if (!result.hasNext) { complete = true; break; }
   }
   return { paths: [...new Set(paths)].sort(), complete };
 }
