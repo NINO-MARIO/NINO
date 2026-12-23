@@ -103,3 +103,8 @@ Documentation proves the procedure is recorded, not that a persistent worker, au
 ## 10. Repository topology and base migration
 
 See [`REPOSITORY_CONVEYOR_TOPOLOGY.md`](REPOSITORY_CONVEYOR_TOPOLOGY.md) for the multi-mechanism topology planner. Before placing work on a branch, classify it as a fold candidate, dependent stack, independent parallel lane, shared-path serialized lane, or blocked migration. The planner is advisory and does not mutate refs. Any base/head move invalidates previous checks and requires a fresh diff, review inspection, trusted admission, and Merge Guard on the exact new SHA pair. A confidence score never overrides a missing dependency, path collision, or failed hard gate.
+
+
+## 11. Execution fencing and idempotent recovery
+
+Use [`REPOSITORY_CONVEYOR_EXECUTION_GUARD.md`](REPOSITORY_CONVEYOR_EXECUTION_GUARD.md) for exact-SHA optimistic concurrency fences, path-claim leases, idempotent retries, and append-only checkpoint validation. These helpers are pure policy primitives; durable atomic storage and permission-checked adapters are required before any distributed-lock or persistence guarantee may be claimed.
