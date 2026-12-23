@@ -537,5 +537,7 @@
   "docs/AGENT_INPUT_SECURITY_MODEL.md": "Normative AI and Terminal Agent threat model for prompt injection, provenance, action authority, execution isolation and incident handling",
   "docs/REPOSITORY_SECURITY_BASELINE.md": "Dated evidence-backed snapshot of active GitHub rulesets, main branch protection, existing workflow controls, security gaps and proposed baseline",
   "SECURITY.md": "Repository vulnerability reporting, safe handling and response policy",
-  "AGENTS.md": "Cross-agent repository operating rules and untrusted-content security boundary"
+  "AGENTS.md": "Cross-agent repository operating rules and untrusted-content security boundary",
+  "tools/repo-bottleneck-engine.js": "Pure evidence-first analyzer for CI queues, slow/flaky jobs, stale PR evidence, dependencies, hard gates and capacity pressure; advisory only",
+  "tools/test/repo-bottleneck-engine.test.js": "Regression tests for bottleneck detection, bounded autonomous recovery and non-bypassable trust boundaries"
 }
