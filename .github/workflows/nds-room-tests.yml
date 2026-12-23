@@ -30,6 +30,45 @@ permissions:
   contents: read
 
 jobs:
+  runner-inventory:
+    name: Hosted runner baseline inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Record runner image and preinstalled tool availability
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## Hosted runner baseline"
+            echo "- ImageOS: ${ImageOS:-unknown}"
+            echo "- ImageVersion: ${ImageVersion:-unknown}"
+            echo "- Architecture: $(uname -m)"
+            echo
+            echo "| Tool | Availability | Version |"
+            echo "|---|---|---|"
+            for tool in git node npm python3 java gradle docker jq gh psql redis-cli; do
+              if command -v "$tool" >/dev/null 2>&1; then
+                case "$tool" in
+                  git) version="$(git --version)" ;;
+                  node) version="$(node --version)" ;;
+                  npm) version="$(npm --version)" ;;
+                  python3) version="$(python3 --version)" ;;
+                  java) version="$(java -version 2>&1 | head -n 1)" ;;
+                  gradle) version="$(gradle --version 2>/dev/null | grep -m1 '^Gradle ' || true)" ;;
+                  docker) version="$(docker --version)" ;;
+                  jq) version="$(jq --version)" ;;
+                  gh) version="$(gh --version | head -n 1)" ;;
+                  psql) version="$(psql --version)" ;;
+                  redis-cli) version="$(redis-cli --version)" ;;
+                esac
+                printf '| %s | present | %s |\n' "$tool" "${version:-version unavailable}"
+              else
+                printf '| %s | absent | — |\n' "$tool"
+              fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
   static-detective:
     name: NDS static detective (no browser needed)
     runs-on: ubuntu-latest

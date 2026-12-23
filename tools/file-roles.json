@@ -566,4 +566,4 @@
   "tools/test/nds-import.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-optional-firmware.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-flow.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER"
-}\n
+}
