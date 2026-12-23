@@ -713,7 +713,8 @@ return{from:m[1]+'.'+m[2]+'.'+m[3],to:n,auto:true};
 }
 function workTarget(a,c){
 var n=a&&a.branch?String(a.branch).trim():'';
-if(!n)return{name:c.branch};
+if(!n)return{error:'ต้องระบุ branch nino/... — ปิดการ commit ตรงไปยัง default branch'};
+if(n===c.branch)return{error:'ปิดการ commit ตรงไปยัง default branch — สร้าง branch nino/... แล้วเปิด PR แทน'};
 if(!/^nino\/[A-Za-z0-9._\/-]{1,80}$/.test(n)||/\.\.|\/\/|\/$/.test(n))return{error:'branch ต้องขึ้นต้นด้วย nino/ และใช้ได้เฉพาะตัวอักษร ตัวเลข . _ - /'};
 return{name:n};
 }
@@ -927,7 +928,7 @@ var RULES=[
 '  {op:"replace",find,with,occurrence?,all?} {op:"lines",start,end,text} {op:"delete",start,end} {op:"insert",after|before:N,text} {op:"block",name,code} {op:"append",text} {op:"prepend",text}',
 '  เลขบรรทัดของทุก op อ้างไฟล์ก่อนเริ่มคำสั่งนั้น; op แบบข้อความทำหลังสุด; ผลลัพธ์คืนบรรทัดใหม่พร้อมเลข',
 'gh_create {path,content} | gh_delete {path} | gh_move {from,to} | gh_diff {path?} | gh_status | gh_discard {path?}',
-'gh_pr {title,body?,branch?} เปิด PR จาก branch nino/* ที่ commit ไว้เข้า main (ผู้ใช้เป็นคนกด merge) | gh_commit {message,paths?,confirm?,branch?} commit ทุกไฟล์ที่ stage เป็น 1 commit; branch ว่างคือ main, NINO ใช้ branch nino/* อัตโนมัติ (commit ไฟล์รันไทม์แล้วระบบ bump version.js ให้เอง ห้ามแก้ version.js เอง; แอปแจ้งผู้ใช้รีเฟรชเอง) (confirm:true เมื่อแตะไฟล์ป้องกัน รายชื่ออยู่ใน NOW.md · ผู้ใช้ต้องกดอนุมัติเองอีกชั้น)',
+'gh_pr {title,body?,branch?} เปิด PR จาก branch nino/* ที่ commit ไว้เข้า main (ผู้ใช้เป็นคนกด merge) | gh_commit {message,paths?,confirm?,branch} commit ทุกไฟล์ที่ stage เป็น 1 commit บน branch nino/* ที่ระบุเท่านั้น; ต้องระบุ branch และห้าม commit ตรงไปยัง default branch (จากนั้นใช้ gh_pr เปิด PR ให้ตรวจ) (commit ไฟล์รันไทม์แล้วระบบ bump version.js ให้เอง ห้ามแก้ version.js เอง; แอปแจ้งผู้ใช้รีเฟรชเอง) (confirm:true เมื่อแตะไฟล์ป้องกัน รายชื่ออยู่ใน NOW.md · ผู้ใช้ต้องกดอนุมัติเองอีกชั้น)',
 'gh_history {path?,limit?} | gh_restore {path,ref} คืนไฟล์จาก commit เก่า',
 'gh_pull {path} โหลดไฟล์ repo เข้าที่เก็บของ NINO | gh_push {path} ส่งไฟล์จากที่เก็บของ NINO เข้า stage',
 'gh_multi_read sections:[{path,startLine?,endLine?}] อ่าน ≤5 ช่วงไฟล์ในคำสั่่งเดียว | gh_read_func {path,name} อ่าน function เดียวโดย brace-matching | gh_diagnose {path} ตรวจ brace/paren/bracket + IIFE + script-block',
