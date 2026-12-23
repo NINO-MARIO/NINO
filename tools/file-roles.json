@@ -9,6 +9,7 @@
   ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token",
   ".gitignore": "รายการที่ git ไม่ติดตาม",
   ".nino/": "Repository-native, versioned task-envelope intake; no GitHub Issues task queue.",
+  ".nino/reports/README.md": "Instructions for immutable public health and technology evidence JSON reports stored in the repository and submitted through focused PRs.",
   ".nino/tasks/README.md": "Instructions for submitting read-only task JSON files through task branches and pull requests.",
   ".nojekyll": "บอก GitHub Pages ให้เสิร์ฟไฟล์ตามจริง (ไม่ผ่าน Jekyll)",
   "ai/": "คู่มือ+รายชื่อไฟล์พร้อมแฮชสำหรับ AI ภายนอก (อ่านอย่างเดียว)",
