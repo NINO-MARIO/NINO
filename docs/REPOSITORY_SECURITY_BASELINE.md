@@ -47,6 +47,7 @@ The current main commit `3b029da10828c8c5aa73d2cbc626adfeede6efea` has GitHub co
 3. **Privileged metadata writer credential persistence.** The `workflow_run` writer checks out candidate content with `persist-credentials: true` while the job has `contents: write`. The inspected path runs trusted generators, but credentials should not remain configured in the candidate worktree.
 4. **Agent input policy is not yet enforced by every runtime dispatcher.** The new helper and tests are policy primitives; actual tool dispatch must call them with authenticated source metadata before side effects.
 5. **Repository security toggles are not verified.** Secret scanning, push protection, Actions default token permissions, and private vulnerability reporting remain unknown from the available API response.
+6. **In-app GitHub Agent default target.** The previously inspected `workTarget()` returned the configured branch when no branch was supplied. PR #396 proposes requiring an explicit `nino/*` branch and rejecting the configured default branch; this is not active until merged and app cache refresh is verified.
 
 ## 4. Proposed main ruleset
 
