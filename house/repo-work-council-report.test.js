@@ -99,6 +99,13 @@ check('keeps dissent visible and blocks continuation while material dissent is u
   assert.strictEqual(result.report.synthesis.dissent[0].disposition, 'unresolved');
   assert.strictEqual(result.report.effective_state.can_continue, false);
 });
+check('does not continue or complete while synthesis has unresolved items', () => {
+  const c = checkpoint({ synthesis: { decision: 'continue', summary: 'An open issue remains.', next_action: 'inspect', evidence_refs: ['ev-source', 'ev-ci'], unresolved: ['The required owner confirmation is still missing.'], dissent: [] } });
+  const result = reportBuilder.buildReport(c, observations, ['77']);
+  assert.strictEqual(result.report.evidence_summary.unresolved_items, true);
+  assert.strictEqual(result.report.effective_state.can_continue, false);
+  assert.strictEqual(result.report.effective_state.status, 'evidence_incomplete');
+});
 check('schema v1 remains valid but is never falsely labelled evidence-backed', () => {
   const v1 = checkpoint({ schema_version: 1, synthesis: { decision: 'continue', summary: 'Legacy checkpoint remains readable.', next_action: 'inspect', evidence_refs: ['legacy:reference'], unresolved: [] } });
   delete v1.evidence_catalog;
