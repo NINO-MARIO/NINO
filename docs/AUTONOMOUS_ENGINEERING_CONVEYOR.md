@@ -117,3 +117,10 @@ Use `AGENT_INPUT_SECURITY_MODEL.md` and `tools/agent-input-trust-policy.js` for 
 
 Privileged GitHub Actions triggers such as `pull_request_target` and `workflow_run` must run trusted code from the protected base/default branch and must not execute untrusted candidate code. Keep write credentials out of candidate worktrees and untrusted test jobs. If a required GitHub setting or permission cannot be observed live, report `UNKNOWN`; repository documentation is not proof that the setting is enabled.
 
+
+
+## 13. Five-part command authority and recovery runtime
+
+See [`AUTONOMOUS_COMMAND_AUTHORITY.md`](AUTONOMOUS_COMMAND_AUTHORITY.md) and `tools/autonomous-command-authority.js`. The five cooperating controls are Decision Authority Resolver, Autonomous Migration Executor, Conflict Recovery, Durable Operation Ledger and Post-action Verifier. They compose with the existing topology planner and execution guard; they do not replace them.
+
+The current module provides deterministic policy and adapter contracts. A live executor requires a durable atomic ledger and an expected-head atomic GitHub mutation adapter. The presently connected GitHub base-update operation does not expose that compare-and-swap contract, so live retarget execution remains capability-blocked until a conforming adapter exists. Do not report persistence, crash recovery or autonomous mutation as active merely because the policy module and tests exist.
