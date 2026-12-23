@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert');
+const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 
@@ -161,5 +162,125 @@ merged = transition(merged, 'merge_confirmed',
   { merged: true, mainContainsMerge: true, mergeCommitSha: MERGE, mainShaAfter: MAIN_AFTER });
 assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
+
+async function verifyServiceWorkerCacheLifecycle() {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'service-worker.js'), 'utf8');
+  const origin = 'https://nino.test/';
+  class RequestStub {
+    constructor(input) {
+      this.url = new URL(typeof input === 'string' ? input : input.url, origin).href;
+      this.method = 'GET';
+    }
+  }
+  function makeCache(seed) {
+    const entries = new Set(seed.map(item => new URL(item, origin).href));
+    return {
+      entries,
+      async keys() { return Array.from(entries, url => ({ url })); },
+      async match(input) {
+        const url = new URL(typeof input === 'string' ? input : input.url, origin).href;
+        return entries.has(url) ? { url } : null;
+      },
+      async add(request) { entries.add(request.url); },
+      async delete(request) { return entries.delete(request.url); }
+    };
+  }
+  const active = makeCache(['./index.html']);
+  const overrides = makeCache(['./profile/user-data.json']);
+  const stores = new Map([
+    ['nino-v42-g3', active],
+    ['nino-v41-g2', makeCache([])],
+    ['nino-ovr', overrides]
+  ]);
+  const opened = [];
+  const caches = {
+    async open(name) {
+      opened.push(name);
+      if (!stores.has(name)) stores.set(name, makeCache([]));
+      return stores.get(name);
+    },
+    async keys() { return Array.from(stores.keys()); },
+    async delete(name) { return stores.delete(name); }
+  };
+  const fetch = async input => {
+    const pathname = new URL(typeof input === 'string' ? input : input.url, origin).pathname;
+    if (pathname === '/games/outlaw/offline-files.json') {
+      return { ok: true, async json() { return ['games/outlaw/current.js']; } };
+    }
+    if (pathname === '/games/zombie-warehouse/offline-files.json') {
+      return { ok: true, async json() { return ['games/zombie-warehouse/current.webp']; } };
+    }
+    if (pathname === '/games/168ro/offline-files.json') return { ok: false };
+    return { ok: true };
+  };
+  const listeners = Object.create(null);
+  const self = {
+    NINO_VERSION: 42,
+    NINO_GEN: 3,
+    location: { href: origin + 'service-worker.js', origin: 'https://nino.test' },
+    clients: { async claim() {} },
+    async skipWaiting() {},
+    addEventListener(name, callback) { listeners[name] = callback; }
+  };
+  vm.runInNewContext(source, {
+    self, caches, fetch, URL, Request: RequestStub, Promise, Array, Set, Map,
+    importScripts() {}, console
+  }, { filename: 'service-worker.js' });
+  const waits = [];
+  listeners.activate({ waitUntil(promise) { waits.push(promise); } });
+  await Promise.all(waits);
+  const has = (cache, relative) => cache.entries.has(new URL(relative, origin).href);
+  assert(opened.includes('nino-v42-g3'), 'service worker names cache from version and generation');
+  assert(!stores.has('nino-v41-g2'), 'activation retires previous versioned cache');
+  assert(has(active, './games/outlaw/current.js') && has(active, './games/zombie-warehouse/current.webp'),
+    'activation precaches manifest-listed game assets');
+  assert(stores.has('nino-ovr') && has(overrides, './profile/user-data.json'),
+    'activation preserves override and unrelated user cache entries');
+}
+verifyServiceWorkerCacheLifecycle()
+  .then(() => console.log('service-worker cache lifecycle: regression assertions passed'))
+  .catch(error => { console.error(error && error.stack || error);
+
+async function verifySessionSnapshotPersistence() {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
+  const start = source.indexOf('async function persistSession()');
+  const end = source.indexOf('\nasync function restoreSession()', start);
+  assert(start >= 0 && end > start, 'persistSession function must be present and extractable');
+  const calls = [];
+  let saved = null;
+  let chatSaved = false;
+  const context = {
+    session: { files: { newFile: 'new content' }, currentFile: 'newFile', messages: [] },
+    currentCharacter: { id: 'nino-default' },
+    snapMem(memory) { return { facts: [{ id: 'fact-1' }], events: [], summaries: [], tags: {} }; },
+    snapshotOrchestratorCheckpoint() { return { schemaVersion: 1 }; },
+    SPACES: {
+      code: { memory: {}, vector: { async save(id) { calls.push('code.vector:' + id); } }, episodic: { async save(id) { calls.push('code.episodic:' + id); } } },
+      roleplay: { memory: {}, vector: { async save(id) { calls.push('roleplay.vector:' + id); } }, episodic: { async save(id) { calls.push('roleplay.episodic:' + id); } } }
+    },
+    DB: {
+      async get(store, id) { return { files: { existingFile: 'existing content' } }; },
+      async put(store, snapshot) { saved = snapshot; }
+    },
+    navigator: {},
+    async saveChatForCharacter(id, messages) { chatSaved = id === 'nino-default' && messages.length === 0; },
+    Date, Map
+  };
+  const persistSession = vm.runInNewContext('(' + source.slice(start, end).trim() + ')', context);
+  await persistSession();
+  assert(saved && saved.id === 'default', 'session snapshot is written to the default session record');
+  assert(saved.files.existingFile === 'existing content' && saved.files.newFile === 'new content',
+    'session snapshot preserves existing files and merges current files');
+  assert(saved.currentFile === 'newFile', 'session snapshot preserves the active file');
+  assert(saved.memory.facts.length === 1 && saved.memoryRoleplay.facts.length === 1,
+    'session persistence stores code and roleplay memory separately');
+  assert(calls.includes('code.vector:default') && calls.includes('code.episodic:default') &&
+    calls.includes('roleplay.vector:roleplay') && calls.includes('roleplay.episodic:roleplay'),
+    'session persistence stores both code and roleplay vector stores');
+  assert(chatSaved, 'session persistence saves the active character chat');
+}
+verifySessionSnapshotPersistence()
+  .then(() => console.log('session snapshot persistence: regression assertions passed'))
+  .catch(error => { console.error(error && error.stack || error);
 
 require('../task-envelope.test.js');
