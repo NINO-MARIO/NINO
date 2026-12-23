@@ -236,7 +236,8 @@ function isChatGPTProductOnlyRequest(userText) {
     return !explicitNinoTarget;
 }
 
-async function orchestratorRun(userText) {
+async function orchestratorRun(userText, runOptions) {
+    const isResume = !!(runOptions && runOptions.resume);
     window.ninoCreatorIntent = null;
     if (isChatGPTProductOnlyRequest(userText)) {
         window.ninoCreatorIntent = {
@@ -270,7 +271,7 @@ async function orchestratorRun(userText) {
         if (ghTurn)
             await window.ninoGH.ensureTree();
     }
-    if (window.ninoAgent) {
+    if (window.ninoAgent && !isResume) {
         if (!_nestedRp)
             window.ninoAgent.begin('code');
         if (!/^(ต่อ|ทำต่อ|continue|)/i.test(String(userText).trim()))
@@ -288,19 +289,28 @@ async function orchestratorRun(userText) {
             catch (_) { }
         }
     }
-    orchestratorState.step = 0;
-    orchestratorState.history = [];
-    orchestratorState.done = false;
-    orchestratorState.planOnlyCount = 0;
-    orchestratorState.llmCallCount = 0;
-    orchestratorState.gateRetries = 0;
-    orchestratorState.noopCount = 0;
-    orchestratorState.phase = 'PLAN';
+    if (!isResume) {
+        orchestratorState.step = 0;
+        orchestratorState.history = [];
+        orchestratorState.done = false;
+        orchestratorState.pendingQuestion = null;
+        orchestratorState.pendingUserText = '';
+        orchestratorState.paused = false;
+        orchestratorState.planOnlyCount = 0;
+        orchestratorState.llmCallCount = 0;
+        orchestratorState.gateRetries = 0;
+        orchestratorState.noopCount = 0;
+        orchestratorState.phase = 'PLAN';
+        orchestratorState.pendingUserText = String(userText || '');
+        orchestratorState.resumeOnBoot = true;
+        if (typeof persistSession === 'function') await persistSession();
+    }
     const LLM_CALL_CAP = 400;
     const history = orchestratorState.history;
     let output = { reply: '', action: 'explain', filename: '', code: '', reasoning: '', done: false };
     let stepCap = ORCH_MAX_STEPS, phaseNo = 1;
-    for (let step = 1;; step++) {
+    const stepOffset = isResume ? Math.max(0, Number(orchestratorState.step) || 0) : 0;
+    for (let step = stepOffset + 1;; step++) {
         if (step > stepCap) {
             const _A = window.ninoAgent;
             if (!(_A && _A.canExtend && _A.canExtend()) || phaseNo >= ORCH_MAX_PHASES_SLEEP)
@@ -450,7 +460,23 @@ ${formatAgentHistory(history)}`;
             if (item)
                 updateChecklistItem(item.id, 'in_progress');
             const _t0 = Date.now();
+            // Write-ahead checkpoint: a crash during dispatch must never look like a safe-to-replay step.
+            orchestratorState.inFlightTool = {
+                step: step,
+                name: String(call.name || ''),
+                args: call.args || {},
+                startedAt: Date.now()
+            };
+            if (typeof persistSession === 'function') {
+                const checkpointSaved = await persistSession();
+                if (checkpointSaved === false) {
+                    orchestratorState.inFlightTool = null;
+                    output = { reply: 'บันทึกจุดกู้คืนก่อนเรียกเครื่องมือไม่สำเร็จ จึงหยุดโดยไม่รันคำสั่งนี้', action: 'explain', filename: '', code: '', reasoning: 'pre-dispatch checkpoint failed', done: true };
+                    break;
+                }
+            }
             const result = await dispatchTool(call);
+            orchestratorState.inFlightTool = null;
             if (window.ninoAgent)
                 window.ninoAgent.noteTool(call.name, JSON.stringify(result && result.result != null ? result.result : '').length, Date.now() - _t0);
             if (item) {
@@ -462,12 +488,14 @@ ${formatAgentHistory(history)}`;
             if (result.pause) {
                 history.push({ role: 'assistant', content: payload.thinking, toolResult: result });
                 orchestratorState.pendingUserText = userText;
+                orchestratorState.resumeOnBoot = false;
                 output = {
                     reply: String(call.args?.question || 'รอคำตอบ'), action: 'ask', filename: '', code: '', reasoning: 'รอคำตอบ', done: false, paused: true
                 };
                 break;
             }
             history.push({ role: 'assistant', content: payload.thinking, call: { name: call.name, args: call.args }, toolResult: result });
+            if (typeof persistSession === 'function') await persistSession();
             if (ghTurn && call.name === 'gh_pr' && result.ok) {
                 orchestratorState.phase = 'DONE';
                 updatePhaseUI('DONE', 0.98);
@@ -523,8 +551,15 @@ ${formatAgentHistory(history)}`;
     if (orchestratorState.step >= stepCap && !orchestratorState.done)
         output = { reply: 'ถึงขีดจำกัดขั้นตอน', action: 'explain', filename: '', code: '', reasoning: 'max steps', done: true };
     orchestratorState.paused = !!output.paused;
+    if (orchestratorState.paused || output.done) {
+        orchestratorState.resumeOnBoot = false;
+        if (output.done && !orchestratorState.paused) orchestratorState.pendingUserText = '';
+    } else {
+        orchestratorState.resumeOnBoot = !!orchestratorState.pendingUserText;
+    }
     if (window.ninoGH)
         window.ninoGH.setActive(false);
+    if (typeof persistSession === 'function') await persistSession();
     if (ghTurn && !_nestedRp && window.ninoUpdate) {
         try {
             await window.ninoUpdate.offerCommit();
@@ -535,9 +570,49 @@ ${formatAgentHistory(history)}`;
 }
 
 async function resumeOrchestrator(userReply) {
+    if (!orchestratorState.paused || !orchestratorState.pendingUserText) {
+        return { reply: 'ไม่มีงานที่หยุดรอคำตอบให้ทำต่อ', action: 'ask', done: true, reasoning: 'no pending orchestrator checkpoint' };
+    }
     const question = orchestratorState.pendingQuestion;
+    const originalTask = orchestratorState.pendingUserText;
+    orchestratorState.recoveryRequired = false;
     orchestratorState.pendingQuestion = null;
     orchestratorState.paused = false;
-    orchestratorState.history.push({ role: 'user', content: userReply, toolResult: { question } });
-    return orchestratorRun(orchestratorState.pendingUserText + '\n\n[ANSWER]\n' + userReply);
+    orchestratorState.resumeOnBoot = true;
+    orchestratorState.history.push({ role: 'user', content: String(userReply || ''), toolResult: { question } });
+    if (typeof persistSession === 'function') await persistSession();
+    const result = await orchestratorRun(originalTask + '\n\n[ANSWER]\n' + String(userReply || ''), { resume: true });
+    if (result && result.paused) {
+        orchestratorState.pendingUserText = originalTask;
+        orchestratorState.resumeOnBoot = false;
+    } else if (result && result.done) {
+        orchestratorState.pendingUserText = '';
+        orchestratorState.resumeOnBoot = false;
+    } else {
+        orchestratorState.pendingUserText = originalTask;
+        orchestratorState.resumeOnBoot = true;
+    }
+    if (typeof persistSession === 'function') await persistSession();
+    return result;
+}
+
+// Resume an interrupted task from its last durable tool-result checkpoint after app/session startup.
+async function resumeOrchestratorFromCheckpoint() {
+    if (!orchestratorState.resumeOnBoot || orchestratorState.done || orchestratorState.paused || orchestratorState.pendingQuestion || !orchestratorState.pendingUserText || orchestratorState.resumeInProgress)
+        return { resumed: false, reason: 'no auto-resumable checkpoint' };
+    const taskText = String(orchestratorState.pendingUserText);
+    orchestratorState.resumeInProgress = true;
+    try {
+        const result = await orchestratorRun(taskText, { resume: true, sessionRecovery: true });
+        if (result && result.done) {
+            orchestratorState.resumeOnBoot = false;
+            orchestratorState.pendingUserText = '';
+        } else if (result && result.paused) {
+            orchestratorState.resumeOnBoot = false;
+        }
+        if (typeof persistSession === 'function') await persistSession();
+        return { resumed: true, result };
+    } finally {
+        orchestratorState.resumeInProgress = false;
+    }
 }
