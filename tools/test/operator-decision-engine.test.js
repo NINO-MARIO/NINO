@@ -55,9 +55,9 @@ const protocolRound = overrides => Object.assign({
   inventoryReviewed: true,
   phases: { inspect_existing: true, map_capabilities: true, implement: true, integrate: true, test: true, document: true, verify_exact_head: true },
   capabilities: [
-    { group: 'terminal_agent', disposition: 'adapt', rationale: 'Preserve bounded workspace and verification lifecycle.', evidence: 'Terminal Agent source audit', verification: 'workspace lifecycle tests' },
-    { group: 'agent_read', disposition: 'retain', rationale: 'Reuse the canonical read-only retrieval path.', evidence: 'reader caller map' },
-    { group: 'agent_write', disposition: 'adapt', rationale: 'Keep writes constrained to admitted candidate paths.', evidence: 'writer permission map', verification: 'write-scope regression tests' },
+    { group: 'terminal_agent', disposition: 'adapt', rationale: 'Preserve bounded workspace and verification lifecycle.', evidence: 'Terminal Agent source audit', sourcePaths: ['tools/terminal-agent-workspace.sh', 'tools/terminal-agent-loop-policy.js'], verification: 'workspace lifecycle tests' },
+    { group: 'agent_read', disposition: 'retain', rationale: 'Reuse the canonical read-only retrieval path.', evidence: 'read-only task intake contract', sourcePaths: ['tools/task-envelope.js'] },
+    { group: 'agent_write', disposition: 'adapt', rationale: 'Keep writes constrained to admitted candidate paths.', evidence: 'candidate workspace and promotion policy', sourcePaths: ['tools/terminal-agent-workspace.sh', 'tools/terminal-agent-loop-policy.js'], verification: 'write-scope regression tests' },
   ],
 }, overrides || {});
 result = decideNextAction({ task: protocolTask, snapshot: snapshot([pr()]) });
@@ -66,9 +66,10 @@ assert.strictEqual(result.mutationPerformed, false);
 result = decideNextAction({ task: protocolTask, protocolRound: protocolRound({ phases: { inspect_existing: true } }), snapshot: snapshot([pr()]) });
 assert.strictEqual(result.decision, 'finish_protocol_round');
 assert.strictEqual(evaluateProtocolRound(protocolRound({ capabilities: protocolRound().capabilities.filter(x => x.group !== 'agent_write') })).complete, false);
+assert.strictEqual(evaluateProtocolRound(protocolRound({ capabilities: protocolRound().capabilities.map(x => x.group === 'agent_read' ? { ...x, sourcePaths: [] } : x) })).complete, false, 'capabilities must cite real repository source paths');
 assert.strictEqual(evaluateProtocolRound(protocolRound({ capabilities: protocolRound().capabilities.map(x => x.group === 'agent_read' ? { ...x, disposition: 'defer', rationale: '' } : x) })).complete, false);
 result = decideNextAction({ task: protocolTask, protocolRound: protocolRound(), snapshot: snapshot([pr()]) });
 assert.strictEqual(result.decision, 'reuse_existing_pr');
 assert.strictEqual(result.protocolRound.complete, true);
 
-console.log('PASS operator decision engine: 16 deterministic cases');
+console.log('PASS operator decision engine: 17 deterministic cases');
