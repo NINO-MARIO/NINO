@@ -11,7 +11,9 @@ function cleanPath(value) {
   if (typeof value !== 'string' || !value.trim()) fail('changed paths must be non-empty strings');
   const path = value.replace(/\\/g, '/').replace(/^\.\/+/, '').replace(/\/+/g, '/');
   if (path.startsWith('/') || path.split('/').some(part => part === '..')) fail('unsafe repository path: ' + value);
-  return path.replace(/\/$/, '');
+  const normalized = path.replace(/\/$/, '');
+  if (!normalized) fail('changed path normalizes to an empty repository path');
+  return normalized;
 }
 function overlaps(a, b) {
   return a === b || a.startsWith(b + '/') || b.startsWith(a + '/');
@@ -61,7 +63,27 @@ function planRepositoryTopology(items) {
       }
     }
   }
-  const cycleNodes = [...byId.keys()].filter(id => !order.includes(id)).sort();
+  // Identify actual cycle members separately from descendants blocked by a cycle.
+  const color = new Map();
+  const visitStack = [];
+  const cycleSet = new Set();
+  function visit(id) {
+    color.set(id, 1);
+    visitStack.push(id);
+    for (const parent of byId.get(id).dependsOn) {
+      if (!byId.has(parent)) continue;
+      const state = color.get(parent) || 0;
+      if (state === 0) visit(parent);
+      else if (state === 1) {
+        const start = visitStack.lastIndexOf(parent);
+        for (const member of visitStack.slice(start)) cycleSet.add(member);
+      }
+    }
+    visitStack.pop();
+    color.set(id, 2);
+  }
+  for (const id of byId.keys()) if (!color.has(id)) visit(id);
+  const cycleNodes = [...cycleSet].sort();
 
   const collisions = [];
   const ids = [...byId.keys()].sort();
@@ -122,7 +144,19 @@ function planRepositoryTopology(items) {
     });
   }
 
-  const blockedItems = [...new Set([...cycleNodes, ...missingDependencies.map(x => x.itemId)])].sort();
+  const blockedSet = new Set([...cycleNodes, ...missingDependencies.map(x => x.itemId)]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [id, item] of byId) {
+      if (blockedSet.has(id)) continue;
+      if (item.dependsOn.some(parent => blockedSet.has(parent))) {
+        blockedSet.add(id);
+        grew = true;
+      }
+    }
+  }
+  const blockedItems = [...blockedSet].sort();
   return {
     ok: missingDependencies.length === 0 && cycleNodes.length === 0,
     order,
