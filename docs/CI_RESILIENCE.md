@@ -42,3 +42,19 @@ At implementation time GitHub reported `main` as unprotected (`protected: false`
 
 ## Maintenance
 When adding or renaming CI workflows, verify intentional triggers, least-privilege permissions, unique concurrency groups, no PR-head code execution in privileged workflows, pinned action SHAs, and exact-head merge-gate semantics for pending/failed/cancelled/skipped/missing states.
+
+
+## First integration findings — 2026-12-24
+
+The first PR validation exposed two existing repository contracts that must be maintained when adding CI tooling:
+
+1. `tools/check.js` requires `android/ci/android.yml` to be byte-identical to `.github/workflows/android.yml`. The watchdog change updates the canonical Android workflow and its mirror together.
+2. The trusted Script Water Treatment gate requires every changed JavaScript file to have a durable entry in `tools/script-admission.json`, a meaningful role in `tools/file-roles.json`, and regression coverage routed through a test file already referenced by a trusted workflow. The new monitor and tests are registered; the existing Terminal Agent workspace test runner imports the freshness suite so it runs through the established trusted CI entrypoint.
+
+The first run failed on exactly these two checks (workflow mirror mismatch and missing file role), and the trusted script gate separately rejected the unregistered monitor script. Those are now corrected in this PR. The subsequent exact-head validation observed:
+- Trusted-base PR script admission: success.
+- Script Filter regression tests: success.
+- House regression workflow: success.
+- Android static/browser checks: still running or queued at the last observation; do not infer a pass until the exact head reports completion.
+
+The new `pull_request_target` watchdog is sourced from the trusted base branch by design. It will become active for future PR events after this workflow is merged into `main`; its behavior before merge is covered by the imported deterministic freshness tests and the trusted admission gate. The first live watchdog run must be reviewed after merge.
