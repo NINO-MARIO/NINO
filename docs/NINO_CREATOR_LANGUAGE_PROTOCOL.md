@@ -42,7 +42,7 @@ Example flourish: `Ael'va, thalan en'var.` — “ด้วยเจตจำน
 
 ## Runtime contract
 
-`js/creator-language.js` exposes a pure phrase interpreter and a small stateful session controller as `window.ninoCreatorLanguage`. `js/ui-input.js` intercepts the two commands before image processing, message routing, or tool dispatch. In Vaelthir mode, non-command input is blocked locally. The model receives a Thai canonical development instruction plus a style directive; technical content and evidence remain in Thai for precision. A short Vaelthir sign-off is appended to replies.
+`js/creator-language.js` exposes a pure phrase interpreter and a small stateful session controller as `window.ninoCreatorLanguage`. `js/creator-language.js` installs capture-phase listeners on the existing send button and Ctrl/Meta+Enter path, intercepting the two commands before the existing chat handler runs. In Vaelthir mode, non-command input is blocked locally. The model receives a Thai canonical development instruction plus a style directive; technical content and evidence remain in Thai for precision. The canonical task prompt asks the model to use short Vaelthir fantasy phrasing while keeping technical explanations and evidence in Thai.
 
 ## Security boundary — important
 
