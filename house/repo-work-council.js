@@ -221,8 +221,8 @@ function validateCheckpoint(value) {
   if (Object.keys(value).some(key => !allowed.has(key))) errors.push('checkpoint contains unknown fields');
   if (value.schema_version !== 1 && value.schema_version !== 2) errors.push('schema_version must be 1 or 2');
   if (!ID_RE.test(value.checkpoint_id || '') || !ID_RE.test(value.task_id || '')) errors.push('checkpoint_id or task_id is invalid');
-  if (typeof value.repository !== 'string' || !/^[A-Za-z0-9_.-]{1,100}\\/[A-Za-z0-9_.-]{1,100}$/.test(value.repository)) errors.push('repository is invalid');
-  if (!validText(value.branch, 200) || /[\\u0000-\\u001f]/.test(value.branch || '')) errors.push('branch is invalid');
+  if (typeof value.repository !== 'string' || !/^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/.test(value.repository)) errors.push('repository is invalid');
+  if (!validText(value.branch, 200) || /[\u0000-\u001f]/.test(value.branch || '')) errors.push('branch is invalid');
   if (!SHA_RE.test(value.base_sha || '') || !SHA_RE.test(value.head_sha || '')) errors.push('base_sha and head_sha must be full commit SHAs');
   if (!bus.isRfc3339Timestamp(value.updated_at)) errors.push('updated_at must be RFC3339');
   if (!Number.isInteger(value.risk_tier) || value.risk_tier < 0 || value.risk_tier > 3) errors.push('risk_tier must be 0 to 3');
