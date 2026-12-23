@@ -288,6 +288,43 @@ At the beginning of a new work session:
 **Owner approval recorded:** Proceed with the architecture/audit direction described above and keep this document as the durable source of project intent. Large implementation changes remain staged behind the audit and review process; this approval is not permission to bypass tests, privacy boundaries, or PR safeguards.
 
 
+
+## 13. Runtime architecture audit — historical baseline and current branch status
+
+**Audit baseline:** `main` at `c76c7e66ddb13abf586109d651581dd0db8fe5e7`. This is a dated source snapshot, not a claim that every later PR is already merged into `main`.
+
+### 13.1 Runtime load chain confirmed at the audit baseline
+
+The chat page loads the legacy core and Registry, existing MiM specialists, then the adapter and orchestration layers in dependency order: `63-adapters.js`, `64-brain-router.js`, `65-model-room.js`, `66-multi-brain-pipeline.js`, `67-tool-brain.js`, `68-primary-fallback.js`, `69-web-unit.js`, followed by `mim/mim.js`.
+
+### 13.2 Existing capabilities to reuse
+
+- Thai Primary and Keyboard Suggest are compatibility adapters over existing local specialists.
+- Fly Ranker delegates to the existing Spiking subsystem; this is a simplified LIF-like spiking-inspired ranker, not a full biological fly connectome.
+- Tool Brain is proposal-only and has no execution/dispatch authority.
+- The legacy arithmetic parser lives in `53-skills.js`; it must remain the single deterministic arithmetic implementation.
+- Brain Policy is a learned related/alternate preference mechanism, not a general evidence-based YES/NO verifier.
+
+### 13.3 Additions on the current review stack
+
+- PR #382 adds the local-only `math.calculate` Registry adapter by reusing the existing Skills parser.
+- PR #383 adds `decision.yes-no`, which summarizes caller-supplied structured evidence and returns UNKNOWN when evidence is absent, malformed, conflicting, or has fewer than two distinct source IDs.
+- These additions are on review branches, not on `main` until merged. Distinct source IDs are not proof of source independence or authenticity.
+- The new integration contract test in PR #383 exercises both specialists through `NINO.MultiBrain.run()`; it does not establish automatic dispatch from ordinary chat.
+
+### 13.4 Remaining architecture gaps
+
+- No general Language Brain or semantic final Answer Validator is wired into the pipeline.
+- The pipeline collates structured specialist results and provenance; it does not synthesize a final natural-language answer.
+- The YES/NO specialist does not retrieve, authenticate, or independently verify evidence.
+- The Web Unit is a read-only inventory interface; it does not add compute or prove live CPU/RAM/GPU telemetry.
+- Production streaming to the speech bubble remains gated on request ownership, cancellation, answer validation, and Thai grapheme-safe output.
+- Source wiring and isolated VM tests do not prove parity inside the packaged Android WebView or on a physical device.
+
+### 13.5 Evidence discipline
+
+Treat test files as coverage definitions until the exact current PR-head CI reports success. Treat emulator results as simulator evidence only; do not claim physical ARM64 runtime behavior without device testing. No personal MiM knowledge or credentials belong in this architecture record.
+
 ## 14. Math Brain adapter implementation — 2026-12-23
 
 - Added `NINO.Skills.calculate(expression)` as a dedicated entrypoint that delegates to the exact existing arithmetic parser used by legacy MiM chat; no second parser was introduced.
