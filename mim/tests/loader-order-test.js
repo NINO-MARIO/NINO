@@ -52,7 +52,8 @@ before('mim/engine/67-tool-brain.js', 'mim/engine/68-primary-fallback.js');
 before('mim/engine/68-primary-fallback.js', 'mim/engine/69-web-unit.js');
 before('mim/engine/69-web-unit.js', 'mim/engine/70-yes-no-brain.js');
 before('mim/engine/70-yes-no-brain.js', 'mim/engine/71-task-classifier.js');
-before('mim/engine/71-task-classifier.js', 'mim/mim.js');
+before('mim/engine/71-task-classifier.js', 'mim/engine/72-specialist-dispatcher.js');
+before('mim/engine/72-specialist-dispatcher.js', 'mim/mim.js');
 before('mim/engine/50-chat.js', 'mim/mim.js');
 before('mim/mim.js', 'app.js');
 
