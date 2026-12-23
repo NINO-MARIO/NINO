@@ -1,0 +1,56 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {
+  resolveDecisionAuthority, executeBaseMigration, planConflictRecovery,
+  validateLedgerRecord, decideLedgerReplay, verifyPostAction,
+} = require('../autonomous-command-authority');
+
+const basePolicy = {
+  policyId: 'owner-routine-v1', owner: 'NINO-MARIO', repository: 'NINO-MARIO/NINO',
+  approvalRef: 'owner-approved-repository-delegation', version: '1',
+  expiresAt: 5000, actions: ['pr.retarget', 'pr.merge', 'pr.consolidate', 'branch.organize'],
+  branches: ['main'], revokedAt: null,
+};
+const request = { action: 'pr.retarget', tier: 'routine', repository: 'NINO-MARIO/NINO', baseBranch: 'main', ownerVerified: true, evidenceFresh: true };
+
+assert.equal(resolveDecisionAuthority(basePolicy, request, 1000).allowed, true);
+assert.equal(resolveDecisionAuthority({ ...basePolicy, revokedAt: 10 }, request, 1000).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, { ...request, repository: 'other/repo' }, 1000).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, { ...request, tier: 'protected' }, 1000).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, { ...request, evidenceFresh: false }, 1000).allowed, false);
+
+assert.equal(planConflictRecovery({ conflictedPaths: ['src/a.js'], ownerVerified: true, evidenceFresh: true, sameOwner: true, sameObjective: true, foldable: true, pathOwnershipClear: true }).decision, 'build_integration_candidate');
+assert.equal(planConflictRecovery({ conflictedPaths: ['.github/workflows/x.yml'], ownerVerified: true, evidenceFresh: true, securitySensitive: true }).decision, 'hold_for_protected_review');
+assert.equal(planConflictRecovery({ conflictedPaths: ['src/a.js'], ownerVerified: true, evidenceFresh: true, sourceHeadReachable: true, targetBaseVerified: true, pathOwnershipClear: true }).decision, 'repair_existing_branch');
+assert.equal(planConflictRecovery({ conflictedPaths: ['src/a.js'] }).decision, 'refresh_evidence');
+
+assert.equal(validateLedgerRecord({ operationKey: 'x', requestFingerprint: 'f', state: 'running', revision: 1 }).valid, true);
+assert.equal(decideLedgerReplay(null, 'f').decision, 'claim_new');
+assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', state: 'succeeded', revision: 1, result: 7 }, 'f').decision, 'reuse_result');
+assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'old', state: 'running', revision: 1 }, 'f').decision, 'idempotency_conflict');
+assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', state: 'running', revision: 1 }, 'f').decision, 'reconcile_inflight');
+
+(async () => {
+  const pending = await verifyPostAction({
+    prNumber: 42, expected: { baseBranch: 'main', headSha: 'a'.repeat(40) },
+    github: { getPullRequest: async () => ({ baseBranch: 'main', headSha: 'a'.repeat(40), checks: [{ status: 'queued' }] }) },
+  });
+  assert.equal(pending.state, 'checks_pending');
+  assert.equal(pending.queue.kind, 'post_action_reconcile');
+  const mismatch = await verifyPostAction({
+    prNumber: 42, expected: { baseBranch: 'main' },
+    github: { getPullRequest: async () => ({ baseBranch: 'feature' }) },
+  });
+  assert.equal(mismatch.state, 'mismatch');
+  assert.equal(mismatch.recheckRequired, true);
+
+  const blocked = await executeBaseMigration({
+    policy: basePolicy, repository: 'NINO-MARIO/NINO', targetBase: 'main', now: 1000,
+    ownerVerified: true, evidenceFresh: true, prNumber: 42,
+    expectedHeadSha: 'a'.repeat(40), expectedBaseSha: 'b'.repeat(40),
+    operationKey: 'op-1', requestFingerprint: 'fp-1',
+  }, { ledger: {}, github: {} });
+  assert.equal(blocked.state, 'blocked');
+  assert.equal(blocked.stage, 'ledger');
+  process.stdout.write('autonomous-command-authority: ok\\n');
+})().catch(error => { process.stderr.write(String(error.stack || error) + '\\n'); process.exitCode = 1; });
