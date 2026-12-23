@@ -103,6 +103,12 @@ assert(!Object.prototype.hasOwnProperty.call(scrubbed.nested, 'apiKey') &&
   !Object.prototype.hasOwnProperty.call(scrubbed, 'privateKey'), 'secret-bearing property names are omitted');
 const pem = '-----BEGIN PRIVATE KEY-----\\n' + 'd'.repeat(48) + '\\n-----END PRIVATE KEY-----';
 assert(scrubCheckpoint(pem).includes('[REDACTED PRIVATE KEY]'), 'multiline private keys are redacted');
+assert.strictEqual(scrubbed.nested.harmless, 'ok', 'non-secret checkpoint fields survive redaction');
+assert.deepStrictEqual(Array.from(scrubCheckpoint({ events: Array.from({ length: 25 }, (_, i) => i) }).events), Array.from({ length: 20 }, (_, i) => i + 5),
+  'checkpoint arrays retain only the bounded recent tail');
+assert.strictEqual(scrubCheckpoint({ a: { b: { c: { d: { e: { f: 'too deep' } } } } } }).a.b.c.d.e.f, null,
+  'checkpoint recursion is depth-bounded');
+
 
 
 const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
