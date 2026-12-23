@@ -30,4 +30,12 @@ assert.strictEqual(lang.isActive(), false);
 assert.strictEqual(lang.decorateReply('normal'), 'normal');
 assert.strictEqual(runtime(true).isActive(), true);
 assert.strictEqual(runtime(false).interpret('ordinary Thai message').action, 'PASS');
+
+const uiSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'ui-input.js'), 'utf8');
+assert.ok(uiSource.includes('creatorLanguage.interpret(txt)'), 'chat intake invokes the canonical Vaelthir parser');
+assert.ok(uiSource.includes("languageDecision.action === 'BLOCK'"), 'active Vaelthir mode blocks non-command input before dispatch');
+assert.ok(uiSource.includes("languageDecision.action === 'EXIT'"), 'the canonical exit phrase returns to the original language');
+assert.ok(uiSource.includes('await setMode(\'code\', true)'), 'development continuation uses the existing Code mode instead of the Roleplay path');
+assert.ok(uiSource.includes('creatorLanguage.decorateReply(res.reply)'), 'Vaelthir replies use the canonical language flourish');
+
 console.log('creator-language: passed');
