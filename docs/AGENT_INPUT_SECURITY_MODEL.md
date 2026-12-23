@@ -97,7 +97,7 @@ See `REPOSITORY_SECURITY_BASELINE.md` for the live GitHub settings snapshot and 
 - No `CODEOWNERS` file was found at the repository root, `.github/CODEOWNERS`, or `docs/CODEOWNERS`; do not claim code-owner review is enforced until a valid file and eligible reviewer are configured.
 - The connected GitHub integration can read repository rulesets but does not expose ruleset/branch-protection mutation in this session. No settings were changed.
 - This policy helper is registered in the trusted House suite but is not yet wired into every app runtime or Terminal Agent tool dispatch. Its tests prove the helper's decisions only, not system-wide enforcement. Until each actual tool dispatcher calls it with authenticated source metadata, treat it as a tested policy reference rather than a complete runtime barrier.
-- The in-app GitHub Agent's prior `workTarget()` implementation selected the configured branch when no branch argument was supplied. PR #396 proposes a fail-closed change requiring an explicit `nino/*` feature branch and rejecting the configured default branch. Do not describe this guard as live until that PR passes exact-head checks, is merged, and the app refresh/cache path is verified.
+- The in-app GitHub Agent's prior `workTarget()` implementation selected the configured branch when no branch argument was supplied. PR #396 proposes a fail-closed change requiring an explicit `nino/*` feature branch and rejecting the configured default branch. House, Browser, and Flux-Sim passed for exact head `f48ed962a017d94e43ce60824642c2c88170e7b9`, but the PR remains Draft and unmerged; the guard is not live until merge and app refresh/cache verification.
 
 ## 8. Incident handling
 
