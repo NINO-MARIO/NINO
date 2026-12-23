@@ -113,6 +113,7 @@ for (const skill of registry.skill_inventory.skills) {
   assert.ok(!skillIds.has(skill.id), 'duplicate skill id: ' + skill.id);
   skillIds.add(skill.id);
   assert.ok(manifestSet.has(skill.path), 'skill is absent from manifest: ' + skill.path);
+  // Keep the PR205 ancestor SHA immutable while allowing a candidate branch to record its explicitly reviewed current revision.
   const currentBlobSha = skill.current_blob_sha || skill.blob_sha;
   assert.strictEqual(gitBlobSha(skill.path), currentBlobSha, skill.path + ' current blob SHA mismatch');
   const ancestral = byPath.get(skill.path);
