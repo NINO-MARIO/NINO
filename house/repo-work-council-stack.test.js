@@ -90,6 +90,30 @@ await check('blocks an open ancestor even when GitHub mergeable is true and chec
   s.merged_ancestor_checks = [];
   assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'blocked');
 });
+await check('does not keep a different base ref merely because its commit SHA matches the target', () => {
+  const s = snapshot();
+  s.pull_requests = [Object.assign({}, s.pull_requests[0], {
+    base_ref: 'release', base_sha: a, parent_pr_number: null, base_relation_status: 'none',
+  })];
+  s.current_base = { ref: 'release', sha: a };
+  s.current_base_to_target = {
+    base_sha: a, head_sha: a, base_commit_sha: a, merge_base_sha: a,
+    status: 'identical', ahead_by: 0, behind_by: 0, files_complete: true, file_count: 0,
+  };
+  s.merged_ancestor_checks = [];
+  assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'ready_for_retarget_review');
+});
+await check('blocks a stale SHA when the requested base ref is already selected', () => {
+  const s = snapshot();
+  s.pull_requests = [Object.assign({}, s.pull_requests[0], {
+    base_ref: 'main', parent_pr_number: null, base_relation_status: 'none',
+  })];
+  s.current_base = { ref: 'main', sha: b };
+  s.merged_ancestor_checks = [];
+  const result = stack.evaluateStackReadiness(s);
+  assert.strictEqual(result.decision, 'blocked');
+  assert(result.blockers.includes('source PR already targets the requested branch but its recorded base SHA differs from the live target branch tip'));
+});
 await check('blocks backwards base movement', () => {
   const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: a, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('current base is not proven as an ancestor of the target base'));
