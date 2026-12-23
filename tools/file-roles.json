@@ -522,5 +522,7 @@
   "mim/tests/yes-no-brain-test.js": "ชุดทดสอบสัญญา YES NO UNKNOWN ครอบคลุมหลักฐาน ข้อขัดแย้ง ข้อมูลผิดรูปแบบ และขอบเขต",
   "mim/tests/multi-brain-specialist-integration-test.js": "Integration test proving Math and YES/NO/UNKNOWN adapters are routed through Brain Router and Model Room with provenance and abstention preserved.",
   "mim/engine/71-task-classifier.js": "Conservative local-only classifier for exact arithmetic requests and evidence-required factual yes/no questions; classification only, no execution or memory access.",
-  "mim/tests/task-classifier-test.js": "Contract tests for exact arithmetic classification, evidence-required decisions, ambiguity abstention, and input bounds."
+  "mim/tests/task-classifier-test.js": "Contract tests for exact arithmetic classification, evidence-required decisions, ambiguity abstention, and input bounds.",
+  "mim/engine/72-specialist-dispatcher.js": "Local-only conservative bridge from Task Classifier to the existing Multi-Brain pipeline; request ownership, cancellation, stale-turn suppression, and legacy chat passthrough.",
+  "mim/tests/specialist-dispatcher-test.js": "Contract tests for specialist dispatch, evidence gating, legacy chat preservation, cancellation, and stale-turn suppression."
 }
