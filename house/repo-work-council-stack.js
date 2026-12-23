@@ -49,6 +49,20 @@ function validateSnapshot(snapshot) {
     if (!['exact', 'stale', 'ambiguous', 'none'].includes(pr.base_relation_status)) errors.push('base_relation_status is invalid');
     if (!uniqueStrings(pr.changed_paths, 300) || typeof pr.changed_paths_complete !== 'boolean') errors.push('changed path evidence is invalid');
     seen.add(pr.number);
+    const next = Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests[index + 1] : null;
+    if (next) {
+      if (pr.parent_pr_number !== next.number || pr.base_ref !== next.head_ref) {
+        errors.push('pull request chain edge does not match the next parent record');
+      }
+      if (pr.base_relation_status === 'exact' && pr.base_sha !== next.head_sha) {
+        errors.push('exact parent relation does not match the parent head SHA');
+      }
+      if (pr.base_relation_status === 'stale' && pr.base_sha === next.head_sha) {
+        errors.push('stale parent relation unexpectedly matches the parent head SHA');
+      }
+    } else if (pr.parent_pr_number !== null && pr.parent_pr_number !== undefined) {
+      errors.push('last pull request has an unresolved parent edge');
+    }
   });
   if (Array.isArray(snapshot.pull_requests) && snapshot.pull_requests[0] &&
       snapshot.pull_requests[0].number !== snapshot.root_pr_number) errors.push('first pull request must be the requested root PR');
@@ -68,12 +82,16 @@ function validateSnapshot(snapshot) {
   if (!Array.isArray(snapshot.merged_ancestor_checks) || snapshot.merged_ancestor_checks.length > MAX_PRS) {
     errors.push('merged_ancestor_checks is invalid');
   } else {
+    const checkedParents = new Set();
+    const parentNumbers = new Set((Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests.slice(1) : []).map(pr => pr && pr.number));
     snapshot.merged_ancestor_checks.forEach((item, index) => {
       if (!isObject(item) || !Number.isSafeInteger(item.pr_number) || !fullSha(item.merge_commit_sha) ||
           item.target_sha !== snapshot.target_base_sha ||
-          (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha))) {
-        errors.push('merged_ancestor_checks[' + index + '] is invalid');
+          (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha)) ||
+          checkedParents.has(item.pr_number) || !parentNumbers.has(item.pr_number)) {
+        errors.push('merged_ancestor_checks[' + index + '] is invalid, duplicated, or unrelated to the PR chain');
       }
+      if (item && Number.isSafeInteger(item.pr_number)) checkedParents.add(item.pr_number);
     });
   }
   const paths = snapshot.path_audit;
