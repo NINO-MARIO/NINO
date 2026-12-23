@@ -69,6 +69,8 @@ The implementation is a pure policy evaluator. It does not authenticate GitHub i
 - Use separate jobs for untrusted testing and privileged metadata/promotion. Transfer only narrowly scoped artifacts; validate artifact names, paths, types, size, symlink status, and digest before consumption.
 - Keep credentials out of candidate worktrees. Use short-lived, minimum-permission credentials only in the single trusted step that needs them; remove credentials immediately afterwards.
 - Never interpolate issue/PR text directly into shell source. Pass it through environment variables or structured data and validate types/lengths.
+- The Android Terminal Agent wraps GitHub read results, shell output, and shell errors as JSON-escaped `nino_untrusted_data_v1` records before adding them to model history. Its system instruction explicitly separates direct current-user task text from external data and states that button approval applies only to the exact displayed command.
+- This is prompt-boundary defense-in-depth, not a guarantee against prompt injection and not a substitute for deterministic authorization. The GitHub directive allowlist, shell path/danger checks, and per-command user confirmation remain the actual execution gates; do not claim the pure trust-policy helper is wired into every dispatcher.
 - Pin third-party Actions to verified full commit SHAs or a trusted dependency lockfile. Minimize job-level permissions and use `contents: read` by default.
 - Treat `pull_request_target` and `workflow_run` as privileged triggers. Never check out or execute untrusted PR code in their privileged context.
 
