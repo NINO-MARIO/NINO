@@ -73,22 +73,36 @@ async function main() {
   assert.strictEqual(tooMany.status, 'error');
   assert.strictEqual(tooMany.errorCode, 'EVIDENCE_LIST_INVALID');
 
-  const originalRun = N.MultiBrain.run;
-  N.MultiBrain.run = function (request, options) {
-    return new Promise(resolve => {
-      options.cancelToken.onCancel(reason => resolve({ status: 'cancelled', reason }));
-    });
+  // Exercise cancellation races in a separate minimal host. The production
+  // MultiBrain facade is intentionally frozen and must never be monkey-patched.
+  const raceNino = {
+    TaskClassifier: N.TaskClassifier,
+    BrainRegistry: N.BrainRegistry,
+    MultiBrain: {
+      run: function (request, options) {
+        return new Promise(resolve => {
+          options.cancelToken.onCancel(reason => resolve({ status: 'cancelled', reason }));
+        });
+      }
+    }
   };
-  const older = D.dispatch('1 + 2', { requestId: 'slow-one', channelId: 'same-turn' });
-  const newer = D.dispatch('2 + 2', { requestId: 'slow-two', channelId: 'same-turn' });
+  const raceCtx = { NINO: raceNino };
+  raceCtx.globalThis = raceCtx;
+  vm.createContext(raceCtx);
+  const dispatcherFile = 'mim/engine/72-specialist-dispatcher.js';
+  vm.runInContext(fs.readFileSync(path.join(ROOT, dispatcherFile), 'utf8'), raceCtx, {
+    filename: dispatcherFile
+  });
+  const RaceD = raceNino.SpecialistDispatcher;
+  const older = RaceD.dispatch('1 + 2', { requestId: 'slow-one', channelId: 'same-turn' });
+  const newer = RaceD.dispatch('2 + 2', { requestId: 'slow-two', channelId: 'same-turn' });
   const olderResult = await older;
   assert.strictEqual(olderResult.status, 'superseded',
     'a previous turn must not publish after a newer turn owns the channel');
-  assert.strictEqual(D.cancel('slow-two', 'test-cancel'), true);
+  assert.strictEqual(RaceD.cancel('slow-two', 'test-cancel'), true);
   const newerResult = await newer;
   assert.strictEqual(newerResult.status, 'cancelled');
-  assert.strictEqual(D.activeCount, 0, 'settled and cancelled requests must release ownership');
-  N.MultiBrain.run = originalRun;
+  assert.strictEqual(RaceD.activeCount, 0, 'settled and cancelled requests must release ownership');
 
   console.log('Specialist Dispatcher: Math routing, evidence gate, legacy chat preservation, bounded input, cancellation and stale-turn suppression passed.');
 }
