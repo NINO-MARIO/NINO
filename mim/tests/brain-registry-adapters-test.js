@@ -4,6 +4,8 @@ const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+// Keep the dedicated Math Brain contract in the existing House CI adapter-test entrypoint.
+require('./math-brain-adapter-test.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
 ctx.globalThis = ctx;
