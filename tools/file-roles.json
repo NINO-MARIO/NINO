@@ -87,7 +87,7 @@
   "docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md": "Architecture and evidence-backed implementation status for the bounded Terminal Agent self-repair, candidate admission, PR, and guarded promotion loop",
   "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md": "แผนความร่วมมือแบบ ChatGPT-led Solo Development สำหรับ NINO: บทบาทผู้ร่วมพัฒนา วงจรทำงาน NINO-first การรักษาความสามารถ Terminal Agent หลักฐาน และ roadmap วิวัฒนาการ (เอกสารเสนอแนวทาง ไม่เปลี่ยนระบบอัตโนมัติ)",
   "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements",
-  "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM ในฐานะผู้ช่วยความรู้ส่วนตัวและผู้ประสานงาน Terminal Agent พร้อม task envelope, lifecycle, สิทธิ์จำกัด และข้อกำหนด AGPL สำหรับ Jenny",
+  "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM/Dot Agent และ Terminal Agent: แยกงานบนอุปกรณ์ออกจาก hosted worker, task envelope, durable queue, sandbox, approval, recovery และข้อจำกัดการเชื่อมต่อ",
   "docs/NINO_OPERATOR_START_HERE.md": "Short session-entry and handoff guide for authorized NINO collaborators; live GitHub state remains authoritative",
   "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
   "docs/NINO_PROJECT_INTELLIGENCE.md": "NINO Project Intelligence control-plane specification and implementation roadmap.",
