@@ -22,9 +22,9 @@ function snapshot(overrides) {
         base_relation_status: 'none', changed_paths: ['src/parent.js'], changed_paths_complete: true },
     ],
     lineage_complete: true, lineage_issues: [],
-    current_base_to_target: { base_sha: b, head_sha: a, merge_base_sha: b, status: 'ahead', files_complete: true },
-    target_to_source: { base_sha: a, head_sha: e, merge_base_sha: a, status: 'ahead', files_complete: true },
-    merged_ancestor_checks: [{ pr_number: 10, merge_commit_sha: d, target_sha: a, merge_base_sha: d }],
+    current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: b, status: 'ahead', files_complete: true },
+    target_to_source: { base_sha: a, head_sha: e, base_commit_sha: a, merge_base_sha: a, status: 'ahead', files_complete: true },
+    merged_ancestor_checks: [{ pr_number: 10, merge_commit_sha: d, target_sha: a, base_commit_sha: d, merge_base_sha: d }],
     path_audit: { complete: true, shared_path_review: [] },
     observed_at: now,
   };
@@ -50,6 +50,7 @@ function fixtureFetch(overrides) {
   };
   const values = Object.assign({
     '/pulls/20': root,
+    '/pulls/10': parent,
     '/pulls?state=all&per_page=100&page=1': [root, parent],
     '/pulls/20/files?per_page=100&page=1': [{ filename: 'src/child.js' }],
     '/pulls/10/files?per_page=100&page=1': [{ filename: 'src/parent.js' }],
@@ -86,11 +87,11 @@ await check('blocks an open ancestor even when GitHub mergeable is true and chec
   assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'blocked');
 });
 await check('blocks backwards base movement', () => {
-  const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, merge_base_sha: a, files_complete: true } });
+  const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, base_commit_sha: b, merge_base_sha: a, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('current base is not proven as an ancestor of the target base'));
 });
 await check('blocks target that is not an ancestor of source head', () => {
-  const s = snapshot({ target_to_source: { base_sha: a, head_sha: e, merge_base_sha: b, files_complete: true } });
+  const s = snapshot({ target_to_source: { base_sha: a, head_sha: e, base_commit_sha: a, merge_base_sha: b, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('target base is not proven as an ancestor of the source head'));
 });
 await check('blocks stale parent branch head and incomplete lineage', () => {
