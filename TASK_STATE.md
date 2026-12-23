@@ -130,3 +130,11 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Consolidation PR #409 now includes the Terminal Agent GitHub read-only browser test `tools/test/term-agent-github.test.js` in the file-role registry.
 - The first exact-head browser run passed shell safety, then failed two newline assertions in the GitHub read-only test. The implementation uses real newline joins (`join('\\n')`); the test was serializing message payloads with `JSON.stringify` and comparing over-escaped sequences. The test now decodes the payload before asserting actual newline versus literal backslash-n, rather than weakening the runtime output contract.
 - The follow-up exact-head run must pass both `gh_outline` and `gh_grep` separator assertions, plus the complete Terminal Agent GitHub read-only suite. Do not treat the test fix as verified until that run finishes.
+
+
+## Terminal Agent newline assertion follow-up — 2026-12-23
+
+- The second browser run showed that serialized Gemini history still represents newline characters as escaped JSON sequences, so assertions against that serialized history were not valid tests of the raw GitHub tool result.
+- The GitHub read-only regression now calls `window.ninoGH.run('gh_outline')` and `window.ninoGH.run('gh_grep')` directly and checks their raw result strings for actual newline separators and absence of literal backslash-n text.
+- The history serialization checks remain limited to content/heading presence; they no longer claim to validate the raw tool output format.
+- This test adjustment is not yet verified. Re-run the exact-head Terminal Agent browser integration and require the full GitHub read-only suite to pass.
