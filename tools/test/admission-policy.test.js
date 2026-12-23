@@ -91,6 +91,30 @@ const cycleGraph = resolveDependencyGraph([
 assert.strictEqual(cycleGraph.targetStatus, 'blocked');
 assert.strictEqual(evaluateConveyorConfidence(dimensions, cycleGraph).decision, 'blocked');
 
+
+const unrelatedFailureGraph = resolveDependencyGraph([
+  { id: 'target', dependsOn: [], state: 'open', evidenceRef: 'github://pr/target/head' },
+  { id: 'unrelated', dependsOn: ['missing-unrelated-parent'], state: 'open', evidenceRef: 'github://pr/unrelated/head' },
+], 'target');
+assert.strictEqual(unrelatedFailureGraph.graphIntegrityOk, false);
+assert.strictEqual(unrelatedFailureGraph.targetOk, true);
+assert.strictEqual(unrelatedFailureGraph.targetStatus, 'ready');
+assert.strictEqual(evaluateConveyorConfidence(dimensions, unrelatedFailureGraph).mergeEligible, true);
+
+const mergeOrderViolation = resolveDependencyGraph([
+  { id: 'parent', dependsOn: [], state: 'open', evidenceRef: 'github://pr/parent/head' },
+  { id: 'child', dependsOn: ['parent'], state: 'merged_and_verified', mergeSha: parentMergeSha, mainSha: verifiedMainSha, evidenceRef: 'github://pr/child/merge' },
+], 'child');
+assert.strictEqual(mergeOrderViolation.targetStatus, 'blocked');
+
+const cycleWithDownstream = resolveDependencyGraph([
+  { id: 'a', dependsOn: ['b'], state: 'open', evidenceRef: 'github://pr/a/head' },
+  { id: 'b', dependsOn: ['a'], state: 'open', evidenceRef: 'github://pr/b/head' },
+  { id: 'downstream', dependsOn: ['b'], state: 'open', evidenceRef: 'github://pr/downstream/head' },
+], 'downstream');
+assert.deepStrictEqual(cycleWithDownstream.cycleNodes, ['a', 'b']);
+assert.strictEqual(cycleWithDownstream.targetStatus, 'blocked');
+
 const unverifiedMergeGraph = resolveDependencyGraph([
   { id: 'parent', dependsOn: [], state: 'merged_unverified', evidenceRef: 'github://pr/parent/merge' },
   { id: 'child', dependsOn: ['parent'], state: 'open', evidenceRef: 'github://pr/child/head' },
