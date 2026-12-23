@@ -164,9 +164,12 @@ The six-stage loop below is the practical path from repository discovery to evid
 
 **กาแฟพร้อมแล้ว Repository เปิดอยู่ — Let's explore, discover, and grow together.**
 
-## นโยบายรักษาความสามารถ
+## นโยบายและการทำงานอัตโนมัติ
 
-[Capability Preservation & Continuous Advancement Policy](docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) — รักษาความสามารถเดิมและการทำงานร่วมกับ ChatGPT/GitHub automation ด้วยหลักฐานและการตรวจสอบ
+- [Capability Preservation & Continuous Advancement Policy](docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) — รักษาความสามารถเดิมและการทำงานร่วมกับ ChatGPT/GitHub automation ด้วยหลักฐานและการตรวจสอบ
+- [Daily Autonomous Development Operating Contract](docs/NINO_DAILY_AUTONOMOUS_DEVELOPMENT.md) — ขั้นตอนเริ่มงาน ตรวจ CI รวม PR และส่งต่องาน
+- [Terminal Agent Repository Task Policy](docs/NINO_TERMINAL_AGENT_REPOSITORY_TASK_POLICY.md) — task envelope, สิทธิ์, execution boundary และ promotion gates
+- [Automation Evidence Ledger](docs/NINO_AUTOMATION_EVIDENCE_LEDGER.md) — รายงาน health/technology แบบ JSON ที่เก็บในรีโป
 
 ## โครงสร้างและเอกสาร
 รายละเอียดไฟล์ปัจจุบันอยู่ใน `NOW.md` ซึ่งสร้างอัตโนมัติ ไม่ต้องคัดลอกรายการไฟล์ทั้งหมดมาไว้ใน README ทุกครั้งที่มีการเปลี่ยนแปลงเล็กน้อย
