@@ -1,4 +1,5 @@
-# autonomous-engineering-conveyor
+# autonomous-conveyor
+When continuing repository work through PR checks, dependency resolution, merge, and post-merge verification, activate this skill.
 
 **Purpose:** Drive authorized NINO repository work through implementation, verification, PR integration, merge, post-merge verification, and the next independent task. Do not stop at “PR created” when all merge conditions are already satisfied.
 
