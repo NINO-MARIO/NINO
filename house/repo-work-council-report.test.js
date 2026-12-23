@@ -100,7 +100,7 @@ check('keeps dissent visible and blocks continuation while material dissent is u
   assert.strictEqual(result.report.effective_state.can_continue, false);
 });
 check('schema v1 remains valid but is never falsely labelled evidence-backed', () => {
-  const v1 = checkpoint({ schema_version: 1 });
+  const v1 = checkpoint({ schema_version: 1, synthesis: { decision: 'continue', summary: 'Legacy checkpoint remains readable.', next_action: 'inspect', evidence_refs: ['legacy:reference'], unresolved: [] } });
   delete v1.evidence_catalog;
   const result = reportBuilder.buildReport(v1, [], []);
   assert.strictEqual(result.ok, true);
