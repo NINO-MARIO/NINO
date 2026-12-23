@@ -12,6 +12,7 @@ on:
       - 'skills/manifest.json'
       - 'tools/file-roles.json'
       - '.github/workflows/autonomous-command-authority.yml'
+      - '.github/workflows/workflow-quality.yml'
   push:
     branches: [main]
     paths:
