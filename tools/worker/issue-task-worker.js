@@ -243,3 +243,30 @@ module.exports = {
   OWNER_ID, REPOSITORY, TITLE_PREFIX, RECEIPT_MARKER, PROGRESS, LEASE_MS,
   parseTaskBody, parseReceipts, latestProgress, validateReceipt, runWorker,
 };
+
+
+if (require.main === module) {
+  const issueNumberText = String(process.env.NINO_ISSUE_NUMBER || '').trim();
+  const issueNumber = issueNumberText ? Number(issueNumberText) : undefined;
+  runWorker({
+    token: process.env.GITHUB_TOKEN,
+    repository: process.env.GITHUB_REPOSITORY,
+    runId: Number(process.env.GITHUB_RUN_ID),
+    issueNumber: Number.isSafeInteger(issueNumber) && issueNumber > 0 ? issueNumber : undefined,
+  }).then(result => {
+    console.log(JSON.stringify(result));
+    const summary = process.env.GITHUB_STEP_SUMMARY;
+    if (summary) {
+      const fs = require('fs');
+      fs.appendFileSync(summary,
+        '## NINO Durable Task Worker\\n\\n' +
+        '- Scanned: ' + result.scanned + '\\n' +
+        '- Eligible owner-authored tasks: ' + result.candidates + '\\n' +
+        '- Results: ' + result.results.map(item => item.status + ' (' + (item.task_id || item.number || 'n/a') + ')').join(', ') + '\\n' +
+        '- Mode: read-only intake; no repository code executed or changed.\\n');
+    }
+  }).catch(error => {
+    console.error('NINO durable worker stopped safely:', error.message);
+    process.exitCode = 1;
+  });
+}
