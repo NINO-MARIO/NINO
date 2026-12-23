@@ -82,7 +82,7 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
   };
   const mergeGithub = {
     getPullRequest: async () => ({
-      state: 'open', draft: false, baseBranch: 'main', headSha: 'a'.repeat(40),
+      state: 'open', draft: false, mergeable: true, baseBranch: 'main', headSha: 'a'.repeat(40),
       checksHeadSha: 'a'.repeat(40), checks: [{ status: 'completed', conclusion: 'success' }],
       merged: mergeCalls > 0, mergeSha: mergeCalls > 0 ? 'c'.repeat(40) : null,
     }),
