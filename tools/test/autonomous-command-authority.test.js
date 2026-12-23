@@ -12,12 +12,13 @@ const basePolicy = {
   branches: ['main'], revokedAt: null,
 };
 const request = { action: 'pr.retarget', tier: 'routine', repository: 'NINO-MARIO/NINO', baseBranch: 'main', ownerVerified: true, evidenceFresh: true };
+const authorityVerifier = { verify: policy => policy.approvalRef === 'owner-approved-repository-delegation' };
 
-assert.equal(resolveDecisionAuthority(basePolicy, request, 1000).allowed, true);
-assert.equal(resolveDecisionAuthority({ ...basePolicy, revokedAt: 10 }, request, 1000).allowed, false);
-assert.equal(resolveDecisionAuthority(basePolicy, { ...request, repository: 'other/repo' }, 1000).allowed, false);
-assert.equal(resolveDecisionAuthority(basePolicy, { ...request, tier: 'protected' }, 1000).allowed, false);
-assert.equal(resolveDecisionAuthority(basePolicy, { ...request, evidenceFresh: false }, 1000).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, request, 1000, authorityVerifier).allowed, true);
+assert.equal(resolveDecisionAuthority({ ...basePolicy, revokedAt: 10 }, request, 1000, authorityVerifier).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, { ...request, repository: 'other/repo' }, 1000, authorityVerifier).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, { ...request, tier: 'protected' }, 1000, authorityVerifier).allowed, false);
+assert.equal(resolveDecisionAuthority(basePolicy, { ...request, evidenceFresh: false }, 1000, authorityVerifier).allowed, false);
 
 assert.equal(planConflictRecovery({ conflictedPaths: ['src/a.js'], ownerVerified: true, evidenceFresh: true, sameOwner: true, sameObjective: true, foldable: true, pathOwnershipClear: true }).decision, 'build_integration_candidate');
 assert.equal(planConflictRecovery({ conflictedPaths: ['.github/workflows/x.yml'], ownerVerified: true, evidenceFresh: true, securitySensitive: true }).decision, 'hold_for_protected_review');
@@ -62,7 +63,7 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
   assert.equal(mismatch.recheckRequired, true);
 
   const blocked = await executeBaseMigration({
-    policy: basePolicy, repository: 'NINO-MARIO/NINO', targetBase: 'main', now: 1000,
+    policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', targetBase: 'main', now: 1000,
     ownerVerified: true, evidenceFresh: true, prNumber: 42,
     expectedHeadSha: 'a'.repeat(40), expectedBaseSha: 'b'.repeat(40),
     operationKey: 'op-1', requestFingerprint: 'fp-1',
@@ -108,7 +109,7 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
   };
   mergeGithub.mergePullRequest.supportsExpectedHeadSha = true;
   const merged = await executePrMerge({
-    policy: basePolicy, repository: 'NINO-MARIO/NINO', baseBranch: 'main', now: 1000,
+    policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', baseBranch: 'main', now: 1000,
     ownerVerified: true, evidenceFresh: true, prNumber: 42,
     expectedHeadSha: 'a'.repeat(40), operationKey: 'merge-42', requestFingerprint: 'merge-fp',
     reviewApproved: true, reviewEvidenceHeadSha: 'a'.repeat(40),
