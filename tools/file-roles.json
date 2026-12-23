@@ -2,7 +2,7 @@
   ".github/": "workflow ของ GitHub Actions (แก้ผ่านแอปไม่ได้ ต้องอัปโหลดเอง; สำเนาอยู่ที่ android/ci/)",
   ".github/workflows/house-notify.yml": "แจ้งเตือนสถานะรีโปที่ PR และ push ไป main: อ่านอย่างเดียว คอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง ไม่มี timer",
   ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ",
-  ".github/workflows/nds-room-tests.yml": "NDS static analysis plus Playwright Chromium/Firefox/WebKit regression matrix, CodeQL/Trivy security analysis, and ephemeral PostgreSQL/Redis service-container connectivity lab",
+  ".github/workflows/nds-room-tests.yml": "Existing NDS browser/security/service workflow plus lightweight hosted-runner inventory; detects preinstalled tools and installs only missing service clients",
   ".github/workflows/pr-script-water-treatment.yml": "Trusted-base Script Water Treatment gate for all PRs targeting main; reads PR code as data and never executes it",
   ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only candidate CI: exact-commit syntax and focused tests only; no secrets, APK/OTA publication, or main promotion",
   ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token",
@@ -68,7 +68,7 @@
   "code-brain.js": "วิเคราะห์ stack trace → หาไฟล์/ฟังก์ชันที่เป็นต้นเหตุ ให้โหมดโค้ด",
   "data-trash.json": "ค่าตัวอย่างของถังขยะรูป (ค่าจริงอยู่ใน trash.js)",
   "docs/ANDROID_ARM64_CANCELLATION_TEST.md": "คู่มือทดสอบการยกเลิกและเริ่มสร้างคำตอบใหม่บนอุปกรณ์ Android ARM64 จริง พร้อมเกณฑ์ผ่านและข้อมูลเครื่องที่ต้องบันทึก",
-  "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md": "Operating contract for ChatGPT's structural-first investigation, root-cause repair, evidence discipline, visual technical reporting, capability preservation, and honest model/tool boundaries",
+  "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md": "Structural operator contract including mandatory PR-only command-centre/CI evolution, capability preservation, environment classification, and exact-head verification",
   "docs/CHATGPT_TOOLS_LANE.md": "ChatGPT Tools lane ownership, tool-operation provenance, repository scope and authorization boundaries.",
   "docs/CLAUDE_AI_REMOTE_MCP.md": "สถาปัตยกรรมระยะออกแบบสำหรับ NINO Team Remote MCP Gateway; ไม่มี endpoint, OAuth หรือ deployment จริง",
   "docs/CLAUDE_HOUSE_LANE.md": "Claude House lane ownership, House bus handoffs, checkpoints, consumer cursors and delivery evidence.",
@@ -88,7 +88,7 @@
   "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md": "แผนความร่วมมือแบบ ChatGPT-led Solo Development สำหรับ NINO: บทบาทผู้ร่วมพัฒนา วงจรทำงาน NINO-first การรักษาความสามารถ Terminal Agent หลักฐาน และ roadmap วิวัฒนาการ (เอกสารเสนอแนวทาง ไม่เปลี่ยนระบบอัตโนมัติ)",
   "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements",
   "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM/Dot Agent และ Terminal Agent: แยกงานบนอุปกรณ์ออกจาก hosted worker, task envelope, durable queue, sandbox, approval, recovery และข้อจำกัดการเชื่อมต่อ",
-  "docs/NINO_OPERATOR_START_HERE.md": "Short session-entry and handoff guide for authorized NINO collaborators; live GitHub state remains authoritative",
+  "docs/NINO_OPERATOR_START_HERE.md": "Session entry guide and GitHub Actions environment policy routing",
   "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
   "docs/NINO_PROJECT_INTELLIGENCE.md": "NINO Project Intelligence control-plane specification and implementation roadmap.",
   "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md": "Design contract for NINO's retro sci-fi kawaii typography, lifecycle status meanings, accessibility, and status-chip styling primitives",
@@ -562,8 +562,8 @@
   "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes.",
   "tools/test/term-agent-github.test.js": "Browser integration tests for Terminal Agent GitHub read-only operations: tree/outline, bounded file reads, long-line continuation, multi-file grep, secret masking, retries, snapshot consistency, and read-only HTTP methods.",
   ".github/workflows/android-sim.yml": "Android API 34/35 emulator matrix: builds test-only APKs and records emulator evidence separately per API level",
-  "docs/CI_EXTENDED_TOOLCHAIN.md": "Scope, evidence boundaries, security policy, and cost notes for the extended CI toolchain",
+  "docs/CI_EXTENDED_TOOLCHAIN.md": "CI environment inventory: separates runner-image preinstalled tools, workflow-installed tooling, and ephemeral service containers; documents cost/security boundaries",
   "tools/test/nds-import.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-optional-firmware.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-flow.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER"
-}
+}\n

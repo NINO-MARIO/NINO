@@ -210,3 +210,23 @@ The owner’s broad authorization permits reasonable engineering decisions withi
 ## 12. Cross-session continuation and skill composition
 
 When a task resumes from another conversation, checkpoint, or long-running PR sequence, activate `skills/system/repo-self/session-continuity/Skill.md` and follow `docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md`. Recover the owner's intent and accepted decisions from available prior context, but revalidate every mutable repository fact against live GitHub. Compose with `github-commander` for multi-PR dependency and integration work; do not duplicate its responsibilities. A saved checkpoint is a locator and historical record, not current authority. If the exact current state cannot be retrieved, fail closed and report the unavailable evidence rather than guessing.
+
+
+## 12. PR-only evolution of the command centre and GitHub Actions environment
+
+This is a mandatory delivery invariant for every change to the operator protocol, Council/checkpoint process, command-centre documentation, CI workflow, runner environment, or engineering automation:
+
+1. **Use the existing owned task PR first.** Inspect its live owner, base/head, changed paths, dependencies, and exact head before editing. Extend the existing operator-owned PR when scope and path ownership permit; do not open a duplicate PR for the same task.
+2. **Never commit directly to `main`.** All implementation and documentation changes must be committed to an isolated feature branch and reviewed through a pull request targeting `main`. A PR being mergeable is not merge authorization.
+3. **Keep `main` as the source of truth.** Reconcile the live main SHA and PR base/head before work, after each update, and before promotion. Do not retarget, rebase, force-push, or rewrite another contributor's branch. If the existing PR cannot safely contain the change, record the dependency/collision and use the repository's approved lane decision rather than creating an ungoverned stack.
+4. **Preserve the command centre.** Extend existing workflows, registries, contracts, and test harnesses where compatible. Do not remove, silently replace, or weaken existing jobs, Terminal Agent, trusted admission, Merge Guard, House, Android, browser, or security checks. Any intentional retirement requires a named successor, migration evidence, and explicit review.
+5. **Classify the execution environment before adding dependencies.** Every proposed capability must be recorded as one of:
+   - runner-image preinstalled software (verify against the actual runner image/log; do not install it again by default);
+   - workflow-installed tooling (pin or select a deliberate version and install only in the job that needs it);
+   - an ephemeral service container or external service (declare lifecycle, health check, test-only credentials, and network boundary).
+   A tool's presence on one job is not proof that it exists on every runner image or every job.
+6. **Prefer detection and conditional setup.** Check for a required executable before installing a package. Avoid blanket package-manager updates, duplicate language runtimes, duplicate browser installs, and parallel workflows that perform the same test without a demonstrated need. Keep browser binaries and their OS libraries distinct from the browser engine test harness.
+7. **Make cost and trust visible.** Record added runner minutes, matrix multiplication, cache use, artifact retention, permissions, network access, and whether services are test fixtures or production dependencies. Caches are performance aids, never sources of truth; do not cache secrets or trust cache contents as executable code.
+8. **Verify the exact revision.** After the final branch update, re-fetch the PR head and changed paths; inspect every applicable workflow run against that exact SHA. Pending, skipped, cancelled, stale, and missing checks are not passes. Do not merge until required checks, reviews, dependencies, and repository gates are satisfied.
+
+This rule applies to the operator's work process and repository delivery. It does not grant permission to change repository settings, secrets, branch protection, signing, deployment, or other owner-only controls. It does not create a persistent runner: GitHub-hosted jobs are ephemeral.

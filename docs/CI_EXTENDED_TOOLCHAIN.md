@@ -30,3 +30,36 @@ A dedicated job starts ephemeral PostgreSQL 16 and Redis 7 service containers an
 - Matrix expansion increases runner minutes. Keep the existing focused workflows intact; this workflow supplements them.
 - No secrets, signing keys, release credentials, deployment permissions, or repository write permissions are granted to these jobs.
 - The workflow does not create a persistent server or background agent. GitHub-hosted runners are ephemeral.
+
+
+## GitHub-hosted runner environment inventory
+
+Keep three different resource classes separate. A GitHub-hosted job receives a fresh VM; the image is maintained by GitHub and its included software changes over time. The exact runner's `Set up job → Runner Image → Included Software` log is the authoritative inventory for that job. The inventory job in this workflow is a useful baseline snapshot, not a guarantee that every parallel job received an identical image revision.
+
+### 1. Preinstalled on the hosted runner image
+
+- OS utilities and common build tools supplied by the selected Ubuntu image.
+- Common language/toolchain runtimes such as Git, Node.js, Python, Java, and Docker where listed by that image.
+- Verify exact versions and availability from the run's image manifest and the lightweight inventory job; do not add another installer merely because a tool appears in a setup guide.
+
+### 2. Installed or selected by the workflow
+
+- Node.js 20 is selected explicitly with `actions/setup-node`; the action can use the runner's tool cache or install the requested version when needed.
+- Playwright 1.47.0 and the selected Playwright browser revision are installed for the browser job. The browser package/revision is not the same thing as a system browser already present on the image; Playwright's `install --with-deps` handles the browser-specific OS dependencies.
+- CodeQL's CLI/bundles are provisioned by the pinned CodeQL action.
+- Trivy is provisioned by the pinned Trivy action.
+- PostgreSQL and Redis command-line clients are checked first and installed only if missing.
+
+### 3. Separate ephemeral service containers
+
+- PostgreSQL 16 and Redis 7 are Docker service containers declared under the service-lab job. GitHub creates their job network and removes the containers at job completion.
+- These are isolated test fixtures, not persistent databases, production dependencies, or shared services between jobs.
+- Keep service health checks, test-only credentials, and explicit port/network boundaries. Never put production secrets into these fixtures.
+
+### Dependency and performance policy
+
+- Do not install Docker, Node, Python, Java, Git, or other runner-image tools again without evidence that the selected image lacks the required version.
+- Install language packages and browser binaries only in jobs that consume them; do not move them into every job or a global setup step.
+- Use dependency caches only when measured download/build time justifies them. Cache package-manager data, not secrets or generated evidence; ensure jobs can rebuild when a cache misses.
+- Keep independent test/security jobs parallel where useful, but avoid adding another workflow that duplicates the same suite. A matrix is intentional fan-out and its runner-minute cost must be recorded.
+- Review the runner image manifest periodically because GitHub updates hosted images. Re-check the exact run's image metadata rather than assuming `ubuntu-latest` is immutable.

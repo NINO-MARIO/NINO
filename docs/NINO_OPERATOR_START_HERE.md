@@ -134,3 +134,8 @@ Update `TASK_STATE.md` and `BUILD_STATE.md` in a normal PR. Never state that the
 - Android in-app Console Terminal: a separate app runtime; do not treat it as the host Agent workspace.
 
 A candidate worktree is an isolated working directory, not an OS sandbox. The host helper is not proof that Android WebView or a hosted Agent invokes it.
+
+
+## GitHub Actions environment discipline
+
+Before adding CI dependencies or changing a runner, follow [NINO Extended CI Toolchain](CI_EXTENDED_TOOLCHAIN.md) and section 12 of the [ChatGPT Structural Operator Contract](CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md). Classify every dependency as runner-preinstalled, workflow-installed, or a separate service container; inspect the exact runner image manifest; prefer conditional installation; record cost/permissions; and keep all changes on the existing owned PR branch. Never write directly to `main`.

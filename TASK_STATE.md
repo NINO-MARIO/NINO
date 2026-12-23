@@ -151,3 +151,16 @@ Owner approved adding the full proposed CI toolchain even where capabilities ove
 - CodeQL and Trivy steps have read-only repository permissions plus security-events write only for SARIF publication; service containers use test-only credentials. No signing/release secrets or repository write permissions are granted.
 - These jobs are CI capabilities, not proof of production PostgreSQL/Redis dependencies, Safari parity, persistent workers, or release APK publication.
 - Exact-head CI must verify the browser matrix, CodeQL/Trivy, service lab, API 34/35 emulator jobs, existing House and Terminal Agent tests. Keep PR #409 Draft and unmerged until those results and merge requirements are reviewed.
+
+
+## PR-only command-centre evolution and runner environment inventory (2026-12-24)
+
+Owner requested that protocol, command-centre, and GitHub Actions environment upgrades remain on the existing owned PR branch and never be written directly to main. Added the mandatory delivery invariant to `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` and linked it from the operator start guide.
+
+- PR #409 remains the active integration candidate; all changes in this round are targeted to `integrate/gideon-terminal-agent-conveyor-2026-12-23`, not `main`.
+- Expanded `.github/workflows/nds-room-tests.yml` with a lightweight hosted-runner baseline inventory that records the image identifiers, architecture, and presence/version of common runner tools. It does not install those tools.
+- Updated the service-lab setup to detect `psql` and `redis-cli` first and install only missing clients; it skips apt entirely when both are present.
+- Expanded `docs/CI_EXTENDED_TOOLCHAIN.md` with the three-way resource classification: runner-image preinstalled, workflow-installed, and ephemeral service containers, plus caching/cost/security guidance.
+- The browser job still installs the pinned Playwright package and selected browser revision; CodeQL and Trivy remain provisioned by their pinned actions; PostgreSQL 16 and Redis 7 remain isolated service fixtures. No existing CI job was removed.
+- This inventory is a baseline sample from its own fresh runner, not proof that every parallel job uses the same image revision. Each job's own runner-image log remains authoritative.
+- No CI result is claimed for the new head until the final PR head's workflow runs complete.

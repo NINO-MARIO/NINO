@@ -159,10 +159,18 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install service clients
+      - name: Install only missing service clients
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client redis-tools
+          set -euo pipefail
+          missing=()
+          command -v psql >/dev/null 2>&1 || missing+=(postgresql-client)
+          command -v redis-cli >/dev/null 2>&1 || missing+=(redis-tools)
+          if ((${#missing[@]})); then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          else
+            echo "Both service clients are already present on this runner; skipping package installation."
+          fi
       - name: Verify isolated PostgreSQL and Redis services
         env:
           PGPASSWORD: nino_ci_test_only
