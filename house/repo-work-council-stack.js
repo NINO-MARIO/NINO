@@ -1,0 +1,198 @@
+'use strict';
+
+// Pure, fail-closed evaluator for evidence-backed GitHub PR stack/base readiness.
+// It never mutates refs, retargets PRs, rebases, merges, or treats mergeable as ancestry.
+const SHA_RE = /^[a-f0-9]{40}$/i;
+const MAX_PRS = 30;
+
+function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
+function fullSha(value) { return typeof value === 'string' && SHA_RE.test(value); }
+function text(value, max) { return typeof value === 'string' && value.trim().length > 0 && value.length <= max; }
+function uniqueStrings(value, max) {
+  return Array.isArray(value) && value.length <= max &&
+    value.every(item => text(item, 300)) && new Set(value).size === value.length;
+}
+
+function validateSnapshot(snapshot) {
+  const errors = [];
+  if (!isObject(snapshot)) return { ok: false, errors: ['stack snapshot must be an object'] };
+  const keys = [
+    'schema_version', 'repository', 'root_pr_number', 'target_base_ref', 'target_base_sha',
+    'source_pr', 'current_base', 'pull_requests', 'lineage_complete', 'lineage_issues',
+    'current_base_to_target', 'target_to_source', 'merged_ancestor_checks', 'path_audit',
+    'observed_at',
+  ];
+  if (Object.keys(snapshot).some(key => !keys.includes(key))) errors.push('stack snapshot contains unknown fields');
+  if (snapshot.schema_version !== 1) errors.push('stack snapshot schema_version must be 1');
+  if (!text(snapshot.repository, 200) || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(snapshot.repository)) errors.push('repository is invalid');
+  if (!Number.isSafeInteger(snapshot.root_pr_number) || snapshot.root_pr_number < 1) errors.push('root_pr_number is invalid');
+  if (!text(snapshot.target_base_ref, 200) || !fullSha(snapshot.target_base_sha)) errors.push('target base ref/SHA is invalid');
+  if (!text(snapshot.observed_at, 64) || !Number.isFinite(Date.parse(snapshot.observed_at))) errors.push('observed_at is invalid');
+  if (typeof snapshot.lineage_complete !== 'boolean') errors.push('lineage_complete must be boolean');
+  if (!Array.isArray(snapshot.lineage_issues) || snapshot.lineage_issues.length > 60 ||
+      snapshot.lineage_issues.some(item => !text(item, 500))) errors.push('lineage_issues is invalid');
+  if (!Array.isArray(snapshot.pull_requests) || snapshot.pull_requests.length < 1 || snapshot.pull_requests.length > MAX_PRS) {
+    errors.push('pull_requests must contain 1 to 30 records');
+  }
+  const seen = new Set();
+  (Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests : []).forEach((pr, index) => {
+    if (!isObject(pr)) { errors.push('pull_requests[' + index + '] must be an object'); return; }
+    const allowed = ['number', 'state', 'merged', 'draft', 'head_ref', 'head_sha', 'base_ref', 'base_sha',
+      'merge_commit_sha', 'parent_pr_number', 'base_relation_status', 'changed_paths', 'changed_paths_complete'];
+    if (Object.keys(pr).some(key => !allowed.includes(key))) errors.push('pull_requests[' + index + '] has unknown fields');
+    if (!Number.isSafeInteger(pr.number) || pr.number < 1 || seen.has(pr.number)) errors.push('pull request number is invalid or duplicated');
+    if (!['open', 'closed'].includes(pr.state) || typeof pr.merged !== 'boolean' || typeof pr.draft !== 'boolean') errors.push('pull request state is invalid');
+    if (!text(pr.head_ref, 200) || !text(pr.base_ref, 200) || !fullSha(pr.head_sha) || !fullSha(pr.base_sha)) errors.push('pull request refs/SHAs are invalid');
+    if (pr.merge_commit_sha !== null && pr.merge_commit_sha !== undefined && !fullSha(pr.merge_commit_sha)) errors.push('merge_commit_sha is invalid');
+    if (pr.parent_pr_number !== null && pr.parent_pr_number !== undefined &&
+        (!Number.isSafeInteger(pr.parent_pr_number) || pr.parent_pr_number < 1)) errors.push('parent_pr_number is invalid');
+    if (!['exact', 'stale', 'ambiguous', 'none'].includes(pr.base_relation_status)) errors.push('base_relation_status is invalid');
+    if (!uniqueStrings(pr.changed_paths, 300) || typeof pr.changed_paths_complete !== 'boolean') errors.push('changed path evidence is invalid');
+    seen.add(pr.number);
+  });
+  if (Array.isArray(snapshot.pull_requests) && snapshot.pull_requests[0] &&
+      snapshot.pull_requests[0].number !== snapshot.root_pr_number) errors.push('first pull request must be the requested root PR');
+  const source = snapshot.source_pr;
+  const current = snapshot.current_base;
+  if (!isObject(source) || source.number !== snapshot.root_pr_number || !fullSha(source.head_sha) ||
+      !['open', 'closed'].includes(source.state) || typeof source.merged !== 'boolean') errors.push('source_pr snapshot is invalid');
+  if (!isObject(current) || !text(current.ref, 200) || !fullSha(current.sha)) errors.push('current_base snapshot is invalid');
+  function compare(name, item, expectedBase, expectedHead) {
+    if (!isObject(item) || item.base_sha !== expectedBase || item.head_sha !== expectedHead ||
+        (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha))) {
+      errors.push(name + ' comparison does not bind the expected exact SHAs');
+    }
+  }
+  compare('current_base_to_target', snapshot.current_base_to_target, current && current.sha, snapshot.target_base_sha);
+  compare('target_to_source', snapshot.target_to_source, snapshot.target_base_sha, source && source.head_sha);
+  if (!Array.isArray(snapshot.merged_ancestor_checks) || snapshot.merged_ancestor_checks.length > MAX_PRS) {
+    errors.push('merged_ancestor_checks is invalid');
+  } else {
+    snapshot.merged_ancestor_checks.forEach((item, index) => {
+      if (!isObject(item) || !Number.isSafeInteger(item.pr_number) || !fullSha(item.merge_commit_sha) ||
+          item.target_sha !== snapshot.target_base_sha ||
+          (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha))) {
+        errors.push('merged_ancestor_checks[' + index + '] is invalid');
+      }
+    });
+  }
+  const paths = snapshot.path_audit;
+  if (!isObject(paths) || typeof paths.complete !== 'boolean' ||
+      !Array.isArray(paths.shared_path_review) || paths.shared_path_review.length > 300 ||
+      paths.shared_path_review.some(item => !isObject(item) || !text(item.path, 300) ||
+        !Array.isArray(item.pull_requests) || item.pull_requests.length < 2 ||
+        item.pull_requests.some(n => !Number.isSafeInteger(n)))) {
+    errors.push('path_audit is invalid');
+  }
+  return { ok: errors.length === 0, errors };
+}
+
+function evaluateStackReadiness(snapshot) {
+  const checked = validateSnapshot(snapshot);
+  if (!checked.ok) return { decision: 'blocked', ready_to_retarget: false, blockers: checked.errors, review_flags: [], required_after_move: [] };
+  const blockers = [];
+  const reviewFlags = [];
+  const root = snapshot.pull_requests[0];
+  if (root.state !== 'open' || root.merged || snapshot.source_pr.merged) blockers.push('source PR is not an open, unmerged pull request');
+  if (!snapshot.lineage_complete) blockers.push('PR ancestor lineage is incomplete');
+  blockers.push(...snapshot.lineage_issues.map(issue => 'lineage: ' + issue));
+  if (root.base_ref !== snapshot.current_base.ref || root.base_sha !== snapshot.current_base.sha) {
+    blockers.push('source PR current base snapshot is stale or mismatched');
+  }
+  if (root.head_sha !== snapshot.source_pr.head_sha) blockers.push('source PR head snapshot is inconsistent');
+  if (root.base_relation_status === 'stale') blockers.push('source PR base branch no longer matches its parent PR head');
+  if (root.base_relation_status === 'ambiguous') blockers.push('source PR base branch maps to multiple possible parent PRs');
+  if (snapshot.current_base.sha === snapshot.target_base_sha) {
+    return {
+      decision: blockers.length ? 'blocked' : 'keep_base',
+      ready_to_retarget: false,
+      blockers,
+      review_flags: reviewFlags,
+      reason: blockers.length ? 'current base already equals target but the stack snapshot is inconsistent' : 'source PR already targets the requested base',
+      required_after_move: [],
+    };
+  }
+  if (snapshot.current_base_to_target.merge_base_sha !== snapshot.current_base.sha) {
+    blockers.push('current base is not proven as an ancestor of the target base');
+  }
+  if (snapshot.target_to_source.merge_base_sha !== snapshot.target_base_sha) {
+    blockers.push('target base is not proven as an ancestor of the source head');
+  }
+  for (const parent of snapshot.pull_requests.slice(1)) {
+    if (!parent.merged || parent.state !== 'closed') blockers.push('ancestor PR #' + parent.number + ' is not merged');
+    if (parent.base_relation_status === 'stale') blockers.push('ancestor PR #' + parent.number + ' has a stale parent-base SHA');
+    if (parent.base_relation_status === 'ambiguous') blockers.push('ancestor PR #' + parent.number + ' has ambiguous parent lineage');
+  }
+  const checkedParents = new Map(snapshot.merged_ancestor_checks.map(item => [item.pr_number, item]));
+  for (const parent of snapshot.pull_requests.slice(1).filter(pr => pr.merged)) {
+    const check = checkedParents.get(parent.number);
+    if (!parent.merge_commit_sha || !check || check.merge_commit_sha !== parent.merge_commit_sha ||
+        check.merge_base_sha !== parent.merge_commit_sha) {
+      blockers.push('target base does not prove inclusion of merged ancestor PR #' + parent.number);
+    }
+  }
+  if (!snapshot.path_audit.complete) blockers.push('changed-path comparison is incomplete; shared-path review cannot be trusted');
+  if (snapshot.path_audit.shared_path_review.length) {
+    reviewFlags.push('ancestor and source PRs touch shared paths; inspect the target-base diff before retargeting');
+  }
+  if (blockers.length) {
+    return {
+      decision: 'blocked',
+      ready_to_retarget: false,
+      blockers: [...new Set(blockers)],
+      review_flags: reviewFlags,
+      reason: 'one or more hard ancestry, dependency, or evidence gates remain unresolved',
+      required_after_move: [],
+    };
+  }
+  return {
+    decision: 'ready_for_retarget_review',
+    ready_to_retarget: true,
+    blockers: [],
+    review_flags: reviewFlags,
+    reason: 'exact ancestry, merged dependency inclusion, lineage, and changed-path evidence are verified; this is a review candidate, not a mutation authorization',
+    required_after_move: [
+      'inspect the complete three-dot diff against the target base',
+      're-fetch the exact PR base/head and ancestor graph',
+      're-run all required CI, trusted admission, review, and Merge Guard checks on the new base/head',
+      'verify unresolved review threads and changed-path ownership',
+      'confirm GitHub reports the final intended base and exact head SHA',
+    ],
+  };
+}
+
+function buildFiveRoleReport(snapshot) {
+  const evaluation = evaluateStackReadiness(snapshot);
+  const root = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests[0] : null;
+  const parents = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests.slice(1) : [];
+  const references = [
+    { evidence_id: 'ev-root-pr', reference: 'GitHub PR #' + (snapshot && snapshot.root_pr_number || 'unknown'), verified: !!root },
+    { evidence_id: 'ev-lineage', reference: 'GitHub PR base/head chain', verified: !!snapshot && snapshot.lineage_complete && (!snapshot.lineage_issues || snapshot.lineage_issues.length === 0) },
+    { evidence_id: 'ev-current-target-ancestry', reference: 'compare current base -> target base', verified: !!snapshot && !!snapshot.current_base_to_target && snapshot.current_base_to_target.merge_base_sha === snapshot.current_base.sha },
+    { evidence_id: 'ev-target-head-ancestry', reference: 'compare target base -> source head', verified: !!snapshot && !!snapshot.target_to_source && snapshot.target_to_source.merge_base_sha === snapshot.target_base_sha },
+    { evidence_id: 'ev-parent-merges', reference: 'merged ancestor commits included in target base', verified: !!snapshot && evaluation.blockers.every(item => !item.includes('target base does not prove inclusion')) },
+    { evidence_id: 'ev-paths', reference: 'complete changed-path audit', verified: !!snapshot && !!snapshot.path_audit && snapshot.path_audit.complete },
+  ];
+  const refs = references.filter(item => item.verified).map(item => item.evidence_id);
+  const turns = [
+    { persona: 'Raven', role: 'architecture', report: root ? 'Trace the PR parent chain from #' + root.number + ' through ' + parents.length + ' ancestor PR(s); the base graph is treated as a dependency graph, not inferred from CI.' : 'The root PR record is unavailable.', evidence_refs: ['ev-root-pr', 'ev-lineage'] },
+    { persona: 'Lumen', role: 'evidence', report: 'Exact current-base, target-base, source-head and ancestor merge-commit comparisons are checked independently; missing or stale comparisons remain unverified.', evidence_refs: ['ev-current-target-ancestry', 'ev-target-head-ancestry', 'ev-parent-merges'] },
+    { persona: 'Vesper', role: 'delivery', report: evaluation.ready_to_retarget ? 'The graph is eligible for a human diff review; retargeting still invalidates old checks.' : 'Do not retarget yet; resolve the listed blockers in parent-first order.', evidence_refs: ['ev-lineage', 'ev-paths'] },
+    { persona: 'Kiro', role: 'adversarial', report: evaluation.blockers.length ? 'Counterexample review found hard blockers: ' + evaluation.blockers.join('; ') : 'No hard ancestry blocker was found; shared-path flags and post-move evidence invalidation still require review.', evidence_refs: ['ev-root-pr', 'ev-parent-merges', 'ev-paths'] },
+    { persona: 'NINO', role: 'synthesis', report: evaluation.decision + ': ' + evaluation.reason, evidence_refs: refs },
+  ];
+  return {
+    schema_version: 1,
+    execution_model: 'five deterministic evidence projections, not five independent model executions',
+    repository: snapshot && snapshot.repository || null,
+    root_pr_number: snapshot && snapshot.root_pr_number || null,
+    target_base: snapshot && snapshot.target_base_ref || null,
+    target_base_sha: snapshot && snapshot.target_base_sha || null,
+    observed_at: snapshot && snapshot.observed_at || null,
+    evidence: references,
+    turns,
+    synthesis: evaluation,
+  };
+}
+
+module.exports = Object.freeze({ validateSnapshot, evaluateStackReadiness, buildFiveRoleReport, MAX_PRS });
