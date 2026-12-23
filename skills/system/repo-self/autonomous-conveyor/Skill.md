@@ -117,3 +117,14 @@ Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting 
 - No automatic force-push, branch deletion, history rewrite, or merge is part of this topology planner.
 
 The topology planner, dependency resolver, confidence evaluator, path reservation, migration gate and post-move revalidation are separate cooperating controls. A single algorithm or score never authorizes integration.
+
+
+## Execution fencing, leases and idempotent recovery
+Before any authorized write or branch operation, compose with \`tools/repo-conveyor-execution-guard.js\`:
+- Use \`evaluateExecutionFence(input)\` with exact observed/expected base and head SHAs, matching evidence SHAs, plan fingerprints, verified dependencies, path claims and hard gates. Any drift means stop and re-plan; the helper never authorizes a mutation by itself.
+- Use \`acquirePathLeases(claims, existingLeases, now)\` to detect active path ownership and overlapping directory/file claims. Only the durable coordinator may persist leases. Expired leases may be reclaimed; do not assume a returned in-memory grant is a distributed lock.
+- Use \`evaluateIdempotency(input)\` before retrying a remote operation. Reuse a recorded success only for the same operation key and request fingerprint; wait on running operations; reject key reuse with a different fingerprint.
+- Record lifecycle checkpoints with \`appendCheckpointEvent\` and validate with \`validateCheckpointChain\`. Sequence, run identity, predecessor links and monotonic timestamps must remain intact.
+- If the durable ledger, lock store, or live GitHub observation is unavailable, fail closed for writes and continue only safe read-only work.
+
+These helpers are pure policy primitives. They do not provide persistence, distributed consensus, cryptographic tamper evidence, lease renewal service, or GitHub mutation. A production adapter must supply durable atomic storage, authorization, compare-and-swap semantics, and audit retention before claiming those guarantees.
