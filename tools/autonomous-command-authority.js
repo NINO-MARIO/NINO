@@ -138,6 +138,7 @@ async function executePrMerge(input, adapters) {
     if (live && live.draft) blockers.push('PR is Draft');
     if (live && live.headSha !== input.expectedHeadSha) blockers.push('PR head SHA changed');
     if (live && live.baseBranch !== input.baseBranch) blockers.push('PR base branch changed');
+    if (!live || live.mergeable !== true) blockers.push('GitHub has not confirmed the PR is mergeable');
     if (!checksPass) blockers.push('required exact-head checks are not all successful');
     if (input.reviewApproved !== true || input.reviewEvidenceHeadSha !== input.expectedHeadSha) blockers.push('required review approval is not proven for the exact head SHA');
     if (input.dependenciesVerified !== true || input.dependenciesEvidenceHeadSha !== input.expectedHeadSha) blockers.push('dependencies are not verified against the exact head SHA');
