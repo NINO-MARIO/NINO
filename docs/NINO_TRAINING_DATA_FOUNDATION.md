@@ -178,3 +178,30 @@ Do not tune prompts, rules, or model weights against the held-out test split. Us
 ## 11. Executable validation is a separate gate
 
 A production-ready data contribution still needs an executable validator integrated through the repository's existing admission/test framework. It should verify JSONL parsing, schema conformance, cross-record uniqueness, label/evidence consistency, split isolation, class counts, and provenance. Because the file-role and script-admission manifests are currently shared by several open PRs, adding a validator or dataset role requires coordinated manifest integration; this PR intentionally does not bypass or independently edit those shared manifests.
+
+
+## 12. Thai-language source reconnaissance (candidates only)
+
+Reviewed public documentation on 2026-12-23. These are discovery candidates, **not approved training inputs**. No data was downloaded, copied, or added to v1.
+
+| Candidate | Documented scope | Reported license / caveat | NINO decision |
+|---|---|---|---|
+| PyThaiNLP Corpus | Thai corpora and language resources | The repository README contains both CC0 and CC BY-SA 4.0 statements for project-created resources, and explicitly directs users to individual corpus licenses for bundled third-party corpora. | Do not ingest at project level. Inspect the exact artifact, revision, and license file first. |
+| Universal Dependencies Thai-TUD | 3,627 Thai syntactic trees, with manual UPOS and dependency annotations | CC BY-SA 4.0; source text includes Thai National Corpus and Wikipedia material. | Potential Thai language-structure evaluation/preprocessing source, subject to attribution and ShareAlike review and source-level rights review. |
+| OPUS SCB_MT_EN_TH | Approximately 988,249 English–Thai sentence pairs | CC BY-SA 4.0 as listed by OPUS. | Potential bilingual alignment/translation evaluation material; not directly suitable as specialist-routing labels without a separate annotation task. |
+| OpenThai project datasets | Project-published Thai AI datasets | OpenThai's license page states datasets are CC BY-SA, while model weights and source code are Apache 2.0. The dataset license is not the same as the model license. | Candidate only; inspect the exact dataset card and applicable CC BY-SA version before any use. |
+| ThaiTrees | Thai corpus and Universal Dependencies parsing resources | Hugging Face dataset card reports CC BY-SA 4.0 and describes a mixture of news, Wikipedia, speech transcripts, and social media. | Candidate for linguistic analysis only after reviewing source composition, privacy, and ShareAlike obligations. |
+| OpenThai 2.0 NLP Core Lite | Thai sentence/clause segmentation, word segmentation, POS, parsing, and NER | Project page reports 31 MB int8 model files, Apache-2.0 code, CC BY-SA 4.0 model files, and Python 3.10 + ONNX Runtime + NumPy requirements. | Interesting offline NLP reference, but not adopted: Android packaging, runtime compatibility, memory, latency, and license obligations have not been measured in NINO. |
+
+### Source register
+
+- PyThaiNLP Corpus repository and license notes: https://github.com/PyThaiNLP/pythainlp-corpus
+- Universal Dependencies Thai-TUD corpus card: https://universaldependencies.org/treebanks/th_tud/index.html
+- OPUS SCB_MT_EN_TH corpus page: https://opus.nlpl.eu/datasets/SCB_MT_EN_TH
+- OpenThai dataset/model license distinction: https://openthai.aieat.or.th/license
+- ThaiTrees dataset card: https://huggingface.co/datasets/wannaphong/ThaiTrees
+- OpenThai 2.0 NLP Core Lite model/runtime description: https://openthai.ai/en/openthai2p0-nlp-core-lite
+
+### Admission rule for external data
+
+Before any candidate is ingested, record the exact artifact URL and immutable revision, owner/creator, acquisition date, license text and version, attribution requirements, ShareAlike obligations, source dataset lineage, privacy review, transformations, and permitted purpose. If any of these are unclear or contradictory, quarantine the candidate and do not train on it. A model's code license must never be assumed to cover its weights or training data.
