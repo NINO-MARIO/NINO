@@ -114,7 +114,7 @@ assert.strictEqual(worker.latestProgress([
   const leaseComments = priorReceipts.map((receipt, index) => ({
     id: index + 1,
     user: { login: 'github-actions[bot]' },
-    body: '<!-- NINO_WORKER_RECEIPT_V1\\n' + JSON.stringify(receipt) + '\\n-->',
+    body: '<!-- NINO_WORKER_RECEIPT_V1\n' + JSON.stringify(receipt) + '\n-->',
   }));
   const leaseFetch = async (url, init = {}) => {
     const parsed = new URL(url);
