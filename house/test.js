@@ -1070,4 +1070,5 @@ require('../tools/test/admission-policy.test.js');
 require('../tools/test/repo-conveyor-topology.test.js');
 require('../tools/test/repo-conveyor-execution-guard.test.js');
 require('../tools/test/github-stack-evidence.test.js');
+require('../tools/test/agent-input-trust-policy.test.js');
 console.log('PASS ' + passed + ' checks');
