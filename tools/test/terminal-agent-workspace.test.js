@@ -239,7 +239,7 @@ async function verifyServiceWorkerCacheLifecycle() {
 }
 verifyServiceWorkerCacheLifecycle()
   .then(() => console.log('service-worker cache lifecycle: regression assertions passed'))
-  .catch(error => { console.error(error && error.stack || error);
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
 
 async function verifySessionSnapshotPersistence() {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
@@ -281,6 +281,6 @@ async function verifySessionSnapshotPersistence() {
 }
 verifySessionSnapshotPersistence()
   .then(() => console.log('session snapshot persistence: regression assertions passed'))
-  .catch(error => { console.error(error && error.stack || error);
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
 
 require('../task-envelope.test.js');
