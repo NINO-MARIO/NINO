@@ -31,8 +31,8 @@ function response(value, status) {
 function fixtureFetch(overrides) {
   const calls = [];
   const values = Object.assign({
-    'contents/house/repo-work-council-report.js': { type: 'file', path: 'house/repo-work-council-report.js', sha: '1'.repeat(40) },
-    'contents/house/repo-work-council-github-evidence.test.js': { type: 'file', path: 'house/repo-work-council-github-evidence.test.js', sha: '2'.repeat(40) },
+    '/contents/house/repo-work-council-report.js': { type: 'file', path: 'house/repo-work-council-report.js', sha: '1'.repeat(40) },
+    '/contents/house/repo-work-council-github-evidence.test.js': { type: 'file', path: 'house/repo-work-council-github-evidence.test.js', sha: '2'.repeat(40) },
     '/actions/runs/9001': {
       id: 9001, head_sha: SHA, status: 'completed', conclusion: 'success', run_attempt: 2,
       event: 'pull_request', path: '.github/workflows/house-and-browser.yml',
@@ -42,8 +42,8 @@ function fixtureFetch(overrides) {
     '/actions/runs/9001/jobs?per_page=100&page=1': {
       total_count: 2,
       jobs: [
-        { name: 'house', status: 'completed', conclusion: 'success' },
-        { name: 'Terminal Agent browser integration', status: 'completed', conclusion: 'success' },
+        { id: 101, name: 'house', status: 'completed', conclusion: 'success' },
+        { id: 102, name: 'Terminal Agent browser integration', status: 'completed', conclusion: 'success' },
       ],
     },
   }, overrides || {});
@@ -98,8 +98,8 @@ async function check(name, fn) { await fn(); passed++; console.log('ok   repo-wo
       '/actions/runs/9001/jobs?per_page=100&page=1': {
         total_count: 2,
         jobs: [
-          { name: 'house', status: 'completed', conclusion: 'success' },
-          { name: 'Terminal Agent browser integration', status: 'completed', conclusion: 'skipped' },
+          { id: 101, name: 'house', status: 'completed', conclusion: 'success' },
+          { id: 102, name: 'Terminal Agent browser integration', status: 'completed', conclusion: 'skipped' },
         ],
       },
     });
@@ -121,7 +121,7 @@ async function check(name, fn) { await fn(); passed++; console.log('ok   repo-wo
   });
   await check('marks truncated job pagination incomplete instead of assuming success', async () => {
     const fixture = fixtureFetch({
-      '/actions/runs/9001/jobs?per_page=100&page=1': { total_count: 101, jobs: Array.from({ length: 100 }, (_, i) => ({ name: 'job-' + i, status: 'completed', conclusion: 'success' })) },
+      '/actions/runs/9001/jobs?per_page=100&page=1': { total_count: 101, jobs: Array.from({ length: 100 }, (_, i) => ({ id: 200 + i, name: 'job-' + i, status: 'completed', conclusion: 'success' })) },
       '/actions/runs/9001/jobs?per_page=100&page=2': { total_count: 101, jobs: [] },
     });
     const result = await collector.collectAndBuildReport(checkpoint, { fetchImpl: fixture.fetchImpl });
