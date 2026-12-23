@@ -163,3 +163,4 @@ assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
 
 require('../task-envelope.test.js');
+require('./ci-freshness.test.js');
