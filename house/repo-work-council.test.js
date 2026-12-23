@@ -41,7 +41,7 @@ function baseV2(overrides) {
   const evidence_catalog = [
     { evidence_id: 'ev-source', kind: 'source', reference: 'house/repo-work-council.js', claim: 'Council validator source at the pinned candidate revision.', status: 'verified', observed_at: NOW, revision_sha: SHA_B },
     { evidence_id: 'ev-test', kind: 'test', reference: 'house/repo-work-council.test.js', claim: 'Deterministic Council regression suite at the pinned candidate revision.', status: 'verified', observed_at: NOW, revision_sha: SHA_B },
-    { evidence_id: 'ev-ci', kind: 'workflow', reference: 'https://github.com/NINO-MARIO/NINO/actions/runs/51275505887', claim: 'Exact-head House and browser workflow completed successfully.', status: 'verified', observed_at: NOW, revision_sha: SHA_B, run_id: '51275505887', conclusion: 'success' },
+    { evidence_id: 'ev-ci', kind: 'workflow', reference: 'workflow:fixture-run-001', claim: 'Synthetic workflow evidence fixture at the pinned candidate revision.', status: 'verified', observed_at: NOW, revision_sha: SHA_B, run_id: 'fixture-run-001', conclusion: 'success' },
   ];
   const refsByTurn = [
     ['ev-source'],
@@ -201,6 +201,26 @@ check('schema v2 requires workflow evidence to bind a run, conclusion and exact 
   const wrongRevision = baseV2();
   wrongRevision.evidence_catalog[2] = Object.assign({}, wrongRevision.evidence_catalog[2], { revision_sha: 'short' });
   assert.strictEqual(council.createCheckpoint(wrongRevision).ok, false);
+});
+
+check('schema v2 requires a catalog and rejects duplicate or unknown evidence records', () => {
+  const missing = baseV2();
+  delete missing.evidence_catalog;
+  assert.strictEqual(council.createCheckpoint(missing).ok, false);
+  const duplicate = baseV2();
+  duplicate.evidence_catalog[1].evidence_id = 'ev-source';
+  assert.strictEqual(council.createCheckpoint(duplicate).ok, false);
+  const unknown = baseV2();
+  unknown.evidence_catalog[0].extra = true;
+  assert.strictEqual(council.createCheckpoint(unknown).ok, false);
+});
+
+check('preserves skipped workflow evidence as skipped rather than upgrading it to success', () => {
+  const skipped = baseV2();
+  skipped.evidence_catalog[2].conclusion = 'skipped';
+  const result = council.createCheckpoint(skipped);
+  assert.strictEqual(result.ok, true, result.errors.join('; '));
+  assert.strictEqual(result.checkpoint.evidence_catalog[2].conclusion, 'skipped');
 });
 
 check('NINO records dissent disposition and cannot continue with unresolved dissent', () => {
