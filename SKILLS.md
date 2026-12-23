@@ -59,3 +59,7 @@ The full skill catalog and generated inventory remain in NOW.md and skills/manif
 
 - Discover all current session integrations, repository agents, CI tools, runner utilities and ephemeral services: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)**.
 - Complete capability matrix and workflow inventory: [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md). The catalog distinguishes configured, provisioned, available, executed, passed and persistent states.
+
+
+## Autonomous command authority and recovery
+For autonomous PR consolidation, base migration, conflict routing, idempotent recovery, or post-action reconciliation, compose `github-commander` and `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`. Keep policy resolution, mutation adapters, durable ledger and post-action verification separate. Never claim a durable or live execution capability when its required adapter is unavailable.
