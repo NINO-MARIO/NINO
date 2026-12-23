@@ -183,7 +183,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   const outlineResult = collectText(JSON.parse(outlineResultJson));
   ok(outlineResult.includes('OUTLINE README.md 4 บรรทัด'), 'gh_outline reports the real source line count');
   ok(outlineResult.includes('L1 # NINO test repository') && outlineResult.includes('L2 ## Architecture'), 'gh_outline returns each Markdown heading');
-  ok(outlineResult.includes('\nL2 ## Architecture'), 'gh_outline separates outline entries with an actual newline');
+  const outlineDirect = await P.evaluate(async () => await window.ninoGH.run('gh_outline', { path: 'README.md' }));
+  ok(outlineDirect.ok && outlineDirect.result.includes('\nL2 ## Architecture'), 'gh_outline returns outline entries separated by a real newline');
+  ok(outlineDirect.ok && !outlineDirect.result.includes('\\nL2 ## Architecture'), 'gh_outline does not return a literal backslash-n separator');
   ok(!outlineResult.includes('\\nL2 ## Architecture'), 'gh_outline does not emit a literal backslash-n separator');
 
   // gh_grep อ่านหลายไฟล์: ใช้ commit/tree ใหม่เพื่อให้ fixture README เปลี่ยนตาม snapshot จริง
@@ -210,7 +212,9 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
   ok(grepResult[1] && grepResult[1].includes('hits=2'), 'gh_grep returns both matching files without concurrent tree-epoch failures');
   ok(grepResult[1] && grepResult[1].includes('README.md') && grepResult[1].includes('src/app.js'), 'gh_grep scans and returns matches from distinct repository paths');
   ok(grepResult[1] && !grepResult[1].includes('READ_FAILED'), 'gh_grep does not report false read failures while scanning multiple files');
-  ok(grepResult[1] && /hits=2 ไฟล์ที่ค้น \d+\/\d+\]\nREADME\.md:2:/.test(grepResult[1]) && grepResult[1].includes('README.md:2: Repository needle read works.\nsrc/app.js:1: const note'), 'gh_grep uses real newline separators for its header and cross-file hits');
+  const grepDirect = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: 'needle', max: 10 }));
+  ok(grepDirect.ok && /hits=2 ไฟล์ที่ค้น \d+\/\d+\]\nREADME\.md:2:/.test(grepDirect.result) && grepDirect.result.includes('README.md:2: Repository needle read works.\nsrc/app.js:1: const note'), 'gh_grep returns its header and cross-file hits separated by real newlines');
+  ok(grepDirect.ok && !grepDirect.result.includes('\\nREADME.md:2:'), 'gh_grep does not return literal backslash-n separators');
   // gh_grep ต้องปฏิเสธ regex ที่อาจ backtrack หนัก ก่อนอ่านไฟล์หรือยิง GitHub API
   const grepUnsafeGroup = await P.evaluate(async () => await window.ninoGH.run('gh_grep', { pattern: '(a+)+$' }));
   ok(!grepUnsafeGroup.ok && /ไม่อนุญาตกลุ่ม/.test(grepUnsafeGroup.error), 'gh_grep rejects grouped regex patterns before scanning');
