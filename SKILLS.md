@@ -51,3 +51,5 @@ For a request to continue work from another chat/session, activate [session-cont
 At session start, discover the tools actually available and record whether a host Terminal Agent shell exists. Before each PR action, capture current main, PR base/head SHA, changed files and exact-head checks. After a PR merges, verify the merge commit and new main SHA, record the host terminal/worktree location (or NOT_AVAILABLE), and update TASK_STATE.md and BUILD_STATE.md. Never infer local terminal state from GitHub API access.
 
 The full skill catalog and generated inventory remain in NOW.md and skills/manifest.json. Do not duplicate every skill description here.
+
+- GitHub Actions workflow authoring, review, and security triage: **[workflow-quality](skills/system/repo-self/workflow-quality/Skill.md)**. Compose with github-ops/github-commander and verify-loop; see [NINO GitHub Workflow Quality Playbook](docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md).

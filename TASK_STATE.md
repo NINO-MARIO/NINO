@@ -176,3 +176,11 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Branch/PR: `integrate/gideon-terminal-agent-conveyor-2026-12-23`, PR #409, base main. Exact-head workflow evidence must be fetched again after commit.
 
 - First exact-head run 51447184833: Actionlint archive checksum passed and binary executed. It reported no workflow syntax/expression errors, but the job exited non-zero on existing ShellCheck informational/style/warning findings in four other workflow files. Updated the invocation to disable only Actionlint's optional ShellCheck subprocess (`-shellcheck=`) so this gate remains scoped to workflow validation; ShellCheck cleanup remains separately visible for future review. zizmor was not reached in the first attempt and must be verified on the next exact head.
+
+## 2026-12-24 — Actionlint and zizmor operator skill
+
+- Added `skills/system/repo-self/workflow-quality/Skill.md` and `notebook.md` with activation conditions, pinned-tool usage, exact-head evidence rules, finding triage, baseline-to-enforcement progression, and explicit limits of static analysis.
+- Added `docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md` with concise commands and interpretation of Actionlint, ShellCheck integration, zizmor annotations, and no-exit-codes baseline behavior.
+- Routed the skill from `SKILLS.md` and `skills/_gates.md`; registered all new files in `skills/manifest.json` and `tools/file-roles.json`.
+- This adds reusable repository instructions for future authorized sessions; it does not alter model weights, grant tool permissions, or prove a local terminal exists.
+- Official references: Actionlint usage https://github.com/rhysd/actionlint/blob/v1.7.12/docs/usage.md ; zizmor quickstart https://docs.zizmor.sh/quickstart/ ; usage https://docs.zizmor.sh/usage/ ; integrations https://docs.zizmor.sh/integrations/ .

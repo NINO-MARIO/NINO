@@ -566,5 +566,8 @@
   "tools/test/nds-import.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-optional-firmware.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-flow.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
-  ".github/workflows/workflow-quality.yml": "Focused GitHub Actions workflow governance: checksum-verified Actionlint validation and pinned zizmor security annotations on workflow changes."
+  ".github/workflows/workflow-quality.yml": "Focused GitHub Actions workflow governance: checksum-verified Actionlint validation and pinned zizmor security annotations on workflow changes.",
+  "skills/system/repo-self/workflow-quality/Skill.md": "Operating skill for Actionlint and zizmor: activation, exact-head workflow validation, security finding triage, baseline interpretation and promotion evidence.",
+  "skills/system/repo-self/workflow-quality/notebook.md": "Reusable lessons from NINO's Actionlint/zizmor integration and workflow-quality operating practice.",
+  "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md": "Operational playbook for using Actionlint and zizmor in NINO CI, including invocation, finding triage, evidence semantics and resource boundaries."
 }

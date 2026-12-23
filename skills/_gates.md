@@ -19,3 +19,4 @@
 โครงสร้างคิว PR/การรวมงาน/ย้ายฐาน branch → autonomous-conveyor + repo-conveyor-topology; ตรวจ fold/stack/parallel/shared-path serialization/base migration ก่อนแก้ ref
 
 ก่อนทำ write/branch operation → autonomous-conveyor + repo-conveyor-execution-guard; ตรวจ SHA fence, path lease, idempotency และ checkpoint chain ก่อนส่งให้ adapter ที่มีสิทธิ์
+งาน GitHub Actions | สร้าง/แก้/รีวิว/แก้ปัญหา workflow หรือเตรียมรวม PR ที่แตะ `.github/workflows/**` → workflow-quality + github-ops; ถ้ามีหลาย PR/branch ให้ compose github-commander; ก่อนสรุปให้ใช้ verify-loop

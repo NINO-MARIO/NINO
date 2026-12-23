@@ -79,3 +79,9 @@ A dedicated, path-filtered workflow at `.github/workflows/workflow-quality.yml` 
 ### First-run baseline note
 
 The first exact-head Actionlint run verified the release checksum and executed Actionlint successfully, then exited non-zero only because the hosted runner's preinstalled ShellCheck integration surfaced pre-existing informational/style/warning findings in four unrelated workflows (`android.yml`, `terminal-agent-candidate-admission.yml`, `terminal-agent-generated-metadata.yml`, and `unpack-zip.yml`). No Actionlint workflow syntax/expression errors were reported in that run. To keep this focused addition from silently expanding into unrelated script rewrites, Actionlint is explicitly run with `-shellcheck=` for the initial workflow-correctness gate. ShellCheck findings remain a separately identified follow-up for deliberate review; they are not treated as fixed or suppressed.
+
+## Operating instructions and skill routing
+
+The reusable operator procedure is [GitHub Workflow Quality skill](../skills/system/repo-self/workflow-quality/Skill.md), indexed in `SKILLS.md` and routed by `skills/_gates.md`. The concise [GitHub Workflow Quality Playbook](GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md) documents commands, result interpretation, triage and exact-head evidence. Use it whenever a change touches `.github/workflows/**`; compose with github-ops, github-commander for multi-PR coordination, and verify-loop before declaring completion.
+
+The skill is a repository knowledge artifact. It does not modify ChatGPT model weights or guarantee that a shell/tool is available in every session; operators must discover current tools and use the actual CI runner when local execution is unavailable.
