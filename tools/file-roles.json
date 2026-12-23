@@ -515,5 +515,8 @@
   ".github/workflows/nino-task-envelope-intake.yml": "Trusted-base, read-only validation of repository task JSON; no Issues access and no candidate script execution.",
   "docs/schemas/nino-task-envelope-v1.schema.json": "Strict JSON Schema for the v1 repository-native, read-only task envelope.",
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
-  "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs."
+  "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
+  "skills/system/repo-self/session-continuity/Skill.md": "Cross-session repository operator skill: recover prior intent, revalidate live GitHub state, compose existing skills, run evidence-backed Council checkpoints and persist safe handoffs; no model-memory or background-agent claims",
+  "skills/system/repo-self/session-continuity/notebook.md": "Durable engineering lessons for the cross-session continuity skill; keep only non-sensitive, reusable repository-operating lessons",
+  "docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md": "Normative cross-session repository continuity protocol: live-state reconciliation, exact-head evidence, five-perspective Council, stale-checkpoint handling, PR lineage and durable handoff"
 }
