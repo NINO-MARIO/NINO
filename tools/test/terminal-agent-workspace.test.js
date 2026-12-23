@@ -62,6 +62,72 @@ const dispatchAt = orchestrator.indexOf('const result = await dispatchTool(call)
 assert(writeAheadAt >= 0 && checkpointAt > writeAheadAt && dispatchAt > checkpointAt,
   'tool intent must be persisted before dispatch');
 assert(orchestrator.includes('pre-dispatch checkpoint failed'));
+
+// Exercise the resume functions with controlled dependencies, not only source-text assertions.
+async function verifyOrchestratorResumeBehavior() {
+  const start = orchestrator.indexOf('async function resumeOrchestrator(userReply)');
+  const marker = orchestrator.indexOf('\\n}\n\\n// Resume an interrupted task', start);
+  assert(start >= 0 && marker > start, 'resumeOrchestrator must be extractable');
+  const resumeSource = orchestrator.slice(start, marker + 2);
+  const state = {
+    paused: true, pendingUserText: 'original creator task', pendingQuestion: 'confirm?', history: [],
+    resumeOnBoot: false, recoveryRequired: true, step: 7
+  };
+  let runArgs = null;
+  let writes = 0;
+  const resume = vm.runInNewContext('(' + resumeSource + ')', {
+    orchestratorState: state,
+    persistSession: async () => { writes += 1; return true; },
+    orchestratorRun: async (text, options) => { runArgs = { text, options }; return { done: true }; }
+  });
+  const result = await resume('yes');
+  assert(result.done && runArgs.options.resume === true, 'paused task resumes through the existing orchestrator resume path');
+  assert(runArgs.text.includes('original creator task') && runArgs.text.includes('[ANSWER]') && runArgs.text.includes('yes'),
+    'resume retains the original creator task and appends the user answer');
+  assert.strictEqual(state.step, 7, 'resume does not reset the saved step');
+  assert.strictEqual(state.history[0].content, 'yes', 'user answer is retained in the task history');
+  assert.strictEqual(state.pendingUserText, '', 'completed resume clears the pending task');
+  assert.strictEqual(state.recoveryRequired, false, 'confirmed recovery clears the recovery-required marker');
+  assert.strictEqual(writes, 2, 'answer and final continuation state are both checkpointed');
+
+  const pausedState = { paused: true, pendingUserText: 'task two', pendingQuestion: 'next?', history: [], resumeOnBoot: false };
+  const pausedResume = vm.runInNewContext('(' + resumeSource + ')', {
+    orchestratorState: pausedState, persistSession: async () => true,
+    orchestratorRun: async () => ({ paused: true })
+  });
+  const pausedResult = await pausedResume('answer');
+  assert(pausedResult.paused && pausedState.pendingUserText === 'task two' && pausedState.resumeOnBoot === false,
+    'a second interactive pause remains paused and keeps the original task');
+
+  const noPendingState = { paused: false, pendingUserText: '', history: [] };
+  let called = false;
+  const noPending = vm.runInNewContext('(' + resumeSource + ')', {
+    orchestratorState: noPendingState, persistSession: async () => true,
+    orchestratorRun: async () => { called = true; }
+  });
+  assert.strictEqual((await noPending('x')).done, true);
+  assert.strictEqual(called, false, 'resume without a pending task does not start work');
+
+  const autoStart = orchestrator.indexOf('async function resumeOrchestratorFromCheckpoint()');
+  const autoEnd = orchestrator.indexOf('\\n}', autoStart) + 2;
+  assert(autoStart >= 0 && autoEnd > autoStart, 'automatic checkpoint resume must be extractable');
+  const autoState = { resumeOnBoot: true, done: false, paused: false, pendingQuestion: null, pendingUserText: 'resume me', resumeInProgress: false };
+  let autoArgs = null, autoWrites = 0;
+  const autoResume = vm.runInNewContext('(' + orchestrator.slice(autoStart, autoEnd) + ')', {
+    orchestratorState: autoState,
+    orchestratorRun: async (text, options) => { autoArgs = { text, options }; return { done: true }; },
+    persistSession: async () => { autoWrites += 1; return true; }
+  });
+  const autoResult = await autoResume();
+  assert(autoResult.resumed && autoArgs.text === 'resume me' && autoArgs.options.sessionRecovery === true,
+    'startup recovery resumes the saved task through the same orchestrator');
+  assert(autoState.pendingUserText === '' && autoState.resumeOnBoot === false && autoWrites === 1,
+    'successful startup recovery clears and persists the checkpoint');
+}
+verifyOrchestratorResumeBehavior()
+  .then(() => console.log('orchestrator resume behavior: regression assertions passed'))
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
+
 const sessionSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
 assert(sessionSource.includes('function snapshotOrchestratorCheckpoint()'));
 assert(sessionSource.includes('orchestrator: snapshotOrchestratorCheckpoint()'));
