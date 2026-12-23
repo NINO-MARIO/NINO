@@ -185,7 +185,7 @@ async function verifyServiceWorkerCachePruning() {
         return entries.has(url) ? { url } : null;
       },
       async add(request) { entries.add(request.url); },
-      async delete(request) { return entries.delete(request.url); }
+      async delete(input) { const url = new URL(typeof input === 'string' ? input : input.url, origin).href; return entries.delete(url); }
     };
   }
   const versionedName = 'nino-v42-g1';
