@@ -150,10 +150,10 @@ await check('Lumen cannot claim verified comparisons when a merged ancestor incl
 await check('rejects path-audit completeness that contradicts per-PR or compare evidence', () => {
   const s = snapshot();
   s.pull_requests[0].changed_paths_complete = false;
-  assert(stack.validateSnapshot(s).errors.includes('path_audit completeness does not match its underlying evidence'));
+  assert(stack.validateSnapshot(s).errors.includes('path_audit claims completeness despite incomplete underlying evidence'));
   const t = snapshot();
   t.current_base_to_target.files_complete = false;
-  assert(stack.validateSnapshot(t).errors.includes('path_audit completeness does not match its underlying evidence'));
+  assert(stack.validateSnapshot(t).errors.includes('path_audit claims completeness despite incomplete underlying evidence'));
 });
 await check('five roles report only deterministic evidence projections', () => {
   const report = stack.buildFiveRoleReport(snapshot());
