@@ -231,6 +231,35 @@ await check('rejects non-GitHub API hosts and malformed requests without network
   assert.strictEqual(called, false);
 });
 
+await check('blocks when the repository PR listing changes during parent discovery', async () => {
+  let listingReads = 0;
+  const root = {
+    number: 20, state: 'open', merged: false, draft: false, mergeable: true,
+    head: { ref: 'child', sha: e, repo: { full_name: 'NINO-MARIO/NINO' } },
+    base: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
+    merge_commit_sha: null,
+  };
+  const parent = {
+    number: 10, state: 'closed', merged_at: now, draft: false, merge_commit_sha: d,
+    head: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
+    base: { ref: 'main', sha: a, repo: { full_name: 'NINO-MARIO/NINO' } },
+  };
+  const newlyAmbiguous = {
+    number: 11, state: 'open', merged: false, draft: false, merge_commit_sha: null,
+    head: { ref: 'parent-branch', sha: c, repo: { full_name: 'NINO-MARIO/NINO' } },
+    base: { ref: 'main', sha: a, repo: { full_name: 'NINO-MARIO/NINO' } },
+  };
+  const fixture = fixtureFetch({
+    '/pulls?state=all&per_page=100&page=1': () => (++listingReads === 1 ? [root, parent] : [root, parent, newlyAmbiguous]),
+  });
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.report.synthesis.decision, 'blocked');
+  assert(result.report.synthesis.blockers.includes('PR ancestor lineage is incomplete'));
+  assert(result.snapshot.lineage_issues.includes('repository PR listing changed during evidence collection'));
+});
 await check('live collector blocks a target branch that moves during collection', async () => {
   let reads = 0;
   const fixture = fixtureFetch({
