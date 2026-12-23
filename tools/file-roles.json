@@ -530,5 +530,10 @@
   "docs/REPOSITORY_CONVEYOR_EXECUTION_GUARD.md": "Normative execution protocol for optimistic concurrency fencing, path lease claims, idempotent operation records, append-only checkpoints and persistence boundaries",
   "tools/github-stack-evidence.js": "Pure read-only classifier for GitHub-native stack metadata versus verified manual PR base chains; preserves unknown evidence and never mutates GitHub",
   "tools/test/github-stack-evidence.test.js": "Regression tests for native stack metadata, same-repository parent/base SHA matching, malformed metadata and unknown-state handling",
-  "docs/GITHUB_STACK_EVIDENCE_RECONCILER.md": "Normative evidence contract distinguishing GitHub-native stacked PRs from manually configured PR base chains and unknown states"
+  "docs/GITHUB_STACK_EVIDENCE_RECONCILER.md": "Normative evidence contract distinguishing GitHub-native stacked PRs from manually configured PR base chains and unknown states",
+  "tools/agent-input-trust-policy.js": "Pure trust-boundary policy for classifying external AI inputs as data, checking evidence integrity, and gating scoped agent actions",
+  "tools/test/agent-input-trust-policy.test.js": "Regression tests for prompt-injection authority boundaries, transport identity, path scope, stale evidence and privileged action gates",
+  "docs/AGENT_INPUT_SECURITY_MODEL.md": "Normative AI and Terminal Agent threat model for prompt injection, provenance, action authority, execution isolation and incident handling",
+  "SECURITY.md": "Repository vulnerability reporting, safe handling and response policy",
+  "AGENTS.md": "Cross-agent repository operating rules and untrusted-content security boundary"
 }
