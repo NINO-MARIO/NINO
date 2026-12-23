@@ -20,6 +20,7 @@ function createGitHubPrMutationAdapter(operations) {
       merged: raw.merged === true,
       mergeSha: raw.mergeSha || raw.merge_commit_sha || null,
       checks: Array.isArray(raw.checks) ? raw.checks : null,
+      checksHeadSha: raw.checksHeadSha || raw.checks_head_sha || null,
     };
   };
   const mergePullRequest = async (prNumber, input) => {
