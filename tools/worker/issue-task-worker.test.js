@@ -103,6 +103,47 @@ assert.strictEqual(worker.latestProgress([
   assert.strictEqual(again.results[0].status, 'already-completed');
   assert.strictEqual(comments.length, 7);
   assert(calls.some(x => x.method === 'POST'));
+
+  // An unexpired lease from another run blocks duplicate processing; an expired
+  // lease is reclaimed with a strictly higher fencing token.
+  const leaseExpiry = new Date(now.getTime() + worker.LEASE_MS);
+  const priorReceipts = [
+    { ...validReceipt, run_id: 100, state: 'posted', fencing_token: 0 },
+    { ...validReceipt, run_id: 100, state: 'leased', fencing_token: 1 },
+  ];
+  const leaseComments = priorReceipts.map((receipt, index) => ({
+    id: index + 1,
+    user: { login: 'github-actions[bot]' },
+    body: '<!-- NINO_WORKER_RECEIPT_V1\\n' + JSON.stringify(receipt) + '\\n-->',
+  }));
+  const leaseFetch = async (url, init = {}) => {
+    const parsed = new URL(url);
+    if (parsed.pathname.endsWith('/issues/777') && (init.method || 'GET') === 'GET') {
+      return { ok: true, status: 200, text: async () => JSON.stringify(issue) };
+    }
+    if (parsed.pathname.endsWith('/issues/777/comments') && (init.method || 'GET') === 'GET') {
+      return { ok: true, status: 200, text: async () => JSON.stringify(leaseComments) };
+    }
+    if (parsed.pathname.endsWith('/issues/777/comments') && init.method === 'POST') {
+      const created = { id: leaseComments.length + 1, body: JSON.parse(init.body).body, user: { login: 'github-actions[bot]' } };
+      leaseComments.push(created);
+      return { ok: true, status: 201, text: async () => JSON.stringify(created) };
+    }
+    return { ok: false, status: 404, text: async () => JSON.stringify({ message: 'unexpected mock route' }) };
+  };
+  const held = await worker.runWorker({
+    token: 'test-token', repository: worker.REPOSITORY, runId: 124,
+    issueNumber: 777, now: new Date(now.getTime() + 1000), fetch: leaseFetch,
+  });
+  assert.strictEqual(held.results[0].status, 'leased-elsewhere');
+  assert.strictEqual(leaseComments.length, 2);
+  const reclaimed = await worker.runWorker({
+    token: 'test-token', repository: worker.REPOSITORY, runId: 125,
+    issueNumber: 777, now: new Date(leaseExpiry.getTime() + 1000), fetch: leaseFetch,
+  });
+  assert.strictEqual(reclaimed.results[0].status, 'completed-intake-only');
+  const reclaimedReceipts = worker.parseReceipts(leaseComments, task);
+  assert(reclaimedReceipts.some(x => x.state === 'leased' && x.run_id === 125 && x.fencing_token === 2));
   console.log('durable worker read-only lifecycle: regression assertions passed');
 })().catch(error => {
   console.error(error);
