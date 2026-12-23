@@ -508,7 +508,12 @@
       "rationale": "The shared chat intake path is a high-impact boundary; the language-mode change must prove that non-command messages are blocked only while the mode is active and that normal chat remains unchanged outside it.",
       "reuse_check": "Extends the existing handleUserSend flow, current setMode behavior, session persistence and existing chat test workflow; adds no second message dispatcher or privilege path.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/web.test.js",
+        "tools/test/creator-language.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NINO-CREATOR-LANGUAGE-INTAKE"
       ]
     }
   ]
