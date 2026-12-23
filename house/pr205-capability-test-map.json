@@ -408,6 +408,27 @@
         }
       ],
       "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
+    },
+    {
+      "id": "HOUSE-TEST-RUNNER-ORCHESTRATION",
+      "name": "House regression test runner orchestration and fail-visible result aggregation",
+      "source_paths": [
+        "house/test.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "require('./perspective-log.test.js')",
+            "require('./guest-admission-model.test.js')",
+            "console.log('PASS ' + passed + ' checks');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors prove the established House test runner includes its core regression suites and emits an aggregate pass count. They do not prove that every future suite is registered, that all asynchronous tests are awaited, or that an external runtime was exercised."
     }
   ],
   "coverage_gaps": [

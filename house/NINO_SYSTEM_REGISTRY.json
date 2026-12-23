@@ -445,6 +445,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Current-main extension: verifies that all current manifest Skill books appear in the System Map; separate from the immutable PR #205 ancestor capability snapshot."
+    },
+    {
+      "id": "HOUSE-TEST-RUNNER-ORCHESTRATION",
+      "name": "House regression test runner orchestration and fail-visible result aggregation",
+      "source_paths": [
+        "house/test.js"
+      ],
+      "test_paths": [
+        "house/test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors prove the established House test runner includes core regression suites and emits an aggregate pass count. They do not prove every future suite is registered, every asynchronous test is awaited, or any external runtime was exercised."
     }
   ],
   "main_delta": [
