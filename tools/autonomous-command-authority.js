@@ -98,6 +98,83 @@ async function executeBaseMigration(input, adapters) {
   }
 }
 
+// Exact-head merge executor. Unlike base retarget, GitHub's merge endpoint accepts
+// the expected PR head SHA as an atomic precondition.
+async function executePrMerge(input, adapters) {
+  if (!input || !adapters) fail('input and adapters are required');
+  const authority = resolveDecisionAuthority(input.policy, {
+    action: 'pr.merge', tier: input.tier || 'routine', repository: input.repository,
+    baseBranch: input.baseBranch, ownerVerified: input.ownerVerified,
+    evidenceFresh: input.evidenceFresh,
+  }, input.now);
+  if (!authority.allowed) return { state: 'blocked', stage: 'authority', reasons: authority.reasons };
+  if (!adapters.ledger || !['claim', 'complete', 'fail', 'get', 'enqueueRecheck'].every(k => typeof adapters.ledger[k] === 'function')) {
+    return { state: 'blocked', stage: 'ledger', reason: 'durable ledger and recheck queue adapter are required' };
+  }
+  if (!adapters.github || typeof adapters.github.getPullRequest !== 'function' ||
+      typeof adapters.github.mergePullRequest !== 'function' ||
+      adapters.github.mergePullRequest.supportsExpectedHeadSha !== true) {
+    return { state: 'blocked', stage: 'executor', reason: 'GitHub merge adapter lacks expected-head protection' };
+  }
+  const prNumber = Number(input.prNumber);
+  if (!Number.isSafeInteger(prNumber) || prNumber < 1) fail('prNumber is invalid');
+  sha(input.expectedHeadSha, 'expectedHeadSha');
+  str(input.operationKey, 'operationKey'); str(input.requestFingerprint, 'requestFingerprint');
+  const claim = await adapters.ledger.claim({
+    operationKey: input.operationKey, requestFingerprint: input.requestFingerprint,
+    authority: authority.authority, prNumber, expectedHeadSha: input.expectedHeadSha,
+    baseBranch: input.baseBranch, action: 'pr.merge',
+  });
+  if (!claim || claim.state !== 'claimed') return { state: claim && claim.state || 'unknown', stage: 'ledger', claim };
+  const revision = Number(claim.revision || (claim.record && claim.record.revision));
+  if (!Number.isSafeInteger(revision) || revision < 1) return { state: 'blocked', stage: 'ledger', reason: 'ledger claim omitted a valid revision' };
+  try {
+    const live = await adapters.github.getPullRequest(prNumber);
+    const checks = live && Array.isArray(live.checks) ? live.checks : [];
+    const checksPass = checks.length > 0 && checks.every(check =>
+      (check.status === 'completed' && check.conclusion === 'success') || check.state === 'success');
+    const blockers = [];
+    if (!live || live.state !== 'open') blockers.push('PR is not open');
+    if (live && live.draft) blockers.push('PR is Draft');
+    if (live && live.headSha !== input.expectedHeadSha) blockers.push('PR head SHA changed');
+    if (live && live.baseBranch !== input.baseBranch) blockers.push('PR base branch changed');
+    if (!checksPass) blockers.push('required exact-head checks are not all successful');
+    if (input.reviewApproved !== true) blockers.push('required review approval is not proven');
+    if (input.dependenciesVerified !== true) blockers.push('dependencies are not verified');
+    if (blockers.length) {
+      const result = { state: 'blocked', stage: 'pre_merge', blockers, live };
+      await adapters.ledger.fail(input.operationKey, result, false, revision);
+      return result;
+    }
+    const merged = await adapters.github.mergePullRequest(prNumber, {
+      expectedHeadSha: input.expectedHeadSha, mergeMethod: input.mergeMethod || 'squash',
+    });
+    if (!merged || merged.merged !== true || !merged.sha) {
+      const result = { state: 'merge_unconfirmed', merged: merged || null };
+      await adapters.ledger.fail(input.operationKey, result, true, revision);
+      return result;
+    }
+    const verification = await verifyPostAction({
+      prNumber, operationKey: input.operationKey,
+      expected: { merged: true, mergeSha: merged.sha },
+      github: adapters.github, queueAdapter: adapters.ledger,
+    });
+    if (verification.state !== 'verified') {
+      const result = { state: 'needs_recovery', merged, verification };
+      await adapters.ledger.fail(input.operationKey, result, true, revision);
+      return result;
+    }
+    const result = { state: 'succeeded', merged, verification };
+    const completion = await adapters.ledger.complete(input.operationKey, result, revision);
+    if (!completion || completion.state !== 'succeeded') return { state: 'ledger_completion_unconfirmed', result, completion };
+    return result;
+  } catch (error) {
+    const result = { state: 'error', message: String(error && error.message || error) };
+    await adapters.ledger.fail(input.operationKey, result, true, revision);
+    return result;
+  }
+}
+
 // 3. Conflict recovery chooses a bounded route; it never resolves code conflicts itself.
 function planConflictRecovery(input) {
   if (!input || typeof input !== 'object') fail('conflict input is required');
@@ -176,6 +253,6 @@ async function verifyPostAction(input) {
 }
 
 module.exports = {
-  resolveDecisionAuthority, executeBaseMigration, planConflictRecovery,
+  resolveDecisionAuthority, executeBaseMigration, executePrMerge, planConflictRecovery,
   validateLedgerRecord, decideLedgerReplay, verifyPostAction,
 };
