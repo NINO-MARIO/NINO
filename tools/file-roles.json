@@ -534,6 +534,7 @@
   "tools/agent-input-trust-policy.js": "Pure trust-boundary policy for classifying external AI inputs as data, checking evidence integrity, and gating scoped agent actions",
   "tools/test/agent-input-trust-policy.test.js": "Regression tests for prompt-injection authority boundaries, transport identity, path scope, stale evidence and privileged action gates",
   "docs/AGENT_INPUT_SECURITY_MODEL.md": "Normative AI and Terminal Agent threat model for prompt injection, provenance, action authority, execution isolation and incident handling",
+  "docs/REPOSITORY_SECURITY_BASELINE.md": "Dated evidence-backed snapshot of active GitHub rulesets, main branch protection, existing workflow controls, security gaps and proposed baseline",
   "SECURITY.md": "Repository vulnerability reporting, safe handling and response policy",
   "AGENTS.md": "Cross-agent repository operating rules and untrusted-content security boundary"
 }
