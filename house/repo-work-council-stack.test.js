@@ -155,6 +155,8 @@ await check('rejects non-GitHub API hosts and malformed requests without network
     { fetchImpl })).ok, false);
   assert.strictEqual((await github.collectStackSnapshot({ repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: '../main' },
     { fetchImpl })).ok, false);
+  assert.strictEqual((await github.collectStackSnapshot({ repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main', extra: true },
+    { fetchImpl })).ok, false);
   assert.strictEqual(called, false);
 });
 
