@@ -10,7 +10,7 @@ Read alongside:
 - [NINO Extended CI Toolchain](../../../../docs/CI_EXTENDED_TOOLCHAIN.md)
 - [ChatGPT Tools Lane](../../../../docs/CHATGPT_TOOLS_LANE.md)
 - [GitHub Ops](../github-ops/Skill.md)
-- [Verify Loop](../../../../code/review/verify-loop/Skill.md)
+- [Verify Loop](../../../code/review/verify-loop/Skill.md)
 
 ## Capability boundaries
 
