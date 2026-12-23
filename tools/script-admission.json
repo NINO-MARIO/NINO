@@ -494,6 +494,26 @@
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
+    },
+    {
+      "path": "house/council-report-contract.js",
+      "change": "A",
+      "purpose": "Build and validate a five-role evidence-linked Council report and an explicit base-readiness assessment without performing Git operations.",
+      "rationale": "The owner needs an upfront base status and useful per-role work reports; readiness must never be confused with permission to retarget or merge.",
+      "reuse_check": "Uses the existing canonical persona contract and pure validation conventions; does not add a scheduler, GitHub client, provider, or write authority.",
+      "tests": [
+        "house/council-report-contract.test.js"
+      ]
+    },
+    {
+      "path": "house/council-report-contract.test.js",
+      "change": "A",
+      "purpose": "Verify required role sections, mission/method/cautions/acceptance criteria, NINO source recommendations, evidence provenance, and fail-closed retarget states.",
+      "rationale": "A report that omits dissent, source quality, a 100-percent exit gate, or base freshness must not be represented as complete.",
+      "reuse_check": "Uses Node assert and the existing House test runner; no new framework or external dependency.",
+      "tests": [
+        "house/council-report-contract.test.js"
+      ]
     }
   ]
 }
