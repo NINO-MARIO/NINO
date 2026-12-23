@@ -1,5 +1,5 @@
 # session-continuity
-Recover and continue authorized NINO repository engineering across chat sessions without trusting stale summaries or repeating completed work.
+Resume prior NINO repository work from live GitHub state, exact SHAs, dependencies, and durable handoffs.
 
 ## When to activate
 Activate this skill whenever:
