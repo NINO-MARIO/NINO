@@ -286,3 +286,65 @@ At the beginning of a new work session:
 5. Do not ask the owner to repeat requirements already recorded here.
 
 **Owner approval recorded:** Proceed with the architecture/audit direction described above and keep this document as the durable source of project intent. Large implementation changes remain staged behind the audit and review process; this approval is not permission to bypass tests, privacy boundaries, or PR safeguards.
+
+
+## 13. Verified runtime audit update — 2026-12-23
+
+**Audit base:** `main` at `c76c7e66ddb13abf586109d651581dd0db8fe5e7`.  
+**Method:** read-only inspection of the current `chat.html`, engine source files, and repository test inventory. This confirms source wiring and declared contracts; it does not substitute for executing the packaged app on a physical Android device.
+
+### 13.1 Corrected current architecture state
+
+The earlier note in §4.2 that the Registry had only one adapter is now historical and must not be used as the current inventory. Current `chat.html` explicitly loads the following additive modules in dependency order:
+
+1. `00-core.js` — legacy Bus / Node / Graph.
+2. `02-brain-registry.js` — versioned adapter registry and bounded request contract.
+3. Existing MiM specialists and their data, including Primary, Fly/Spiking, Spell, NextWord, Suggest, Brain Policy, and Feedback Log.
+4. `63-adapters.js` — registers the currently present compatibility adapters.
+5. `64-brain-router.js` — bounded capability routing, maximum four brains.
+6. `65-model-room.js` — validates/collates specialist results; it does not select a winning brain or write a final answer.
+7. `66-multi-brain-pipeline.js` — callable Router → Model Room pipeline.
+8. `67-tool-brain.js` — proposal-only tool risk catalog; it has no execution authority.
+9. `68-primary-fallback.js` — narrow local deterministic Primary fallback.
+10. `69-web-unit.js` — read-only inventory snapshot; it does not invoke brains or add compute.
+11. `mim/mim.js` — MiM UI / legacy chat boot after the engine scripts.
+
+### 13.2 Current adapter inventory (source-confirmed)
+
+- `thai.primary` — deterministic Thai Primary table adapter; local-only.
+- `keyboard.suggest` — compatibility adapter over the existing suggestion API; returns a proposed UI action and does not edit the input.
+- `fly.ranker` — bounded local candidate ranking over the existing `NINO.Spiking` API; ranking is not factual evidence and does not itself teach memory.
+- `tool.brain` — static tool-risk catalog; proposal-only, with no dispatch authority.
+
+The Registry source also explicitly fails closed for every `user-opted-online` adapter because there is no trusted native/host consent authority in v1. Caller-supplied consent-shaped fields do not grant online execution.
+
+### 13.3 Existing capabilities that must be reused, not duplicated
+
+- Thai spelling and text suggestions already have legacy specialists (`55-spell.js`, `56-nextword.js`, `58-suggest.js`); the current Registry adapter covers suggestion decisions, not the whole keyboard feature set.
+- Deterministic arithmetic already exists in `53-skills.js` as a narrow expression parser. It is not yet registered as a dedicated Math Brain capability.
+- The Fly/Spiking subsystem is loaded and used by the legacy Thinker path; the Registry adapter is additive. Its implementation remains a simplified LIF-like spiking-inspired ranker, not a biological fly connectome.
+- Brain Policy and Feedback Log are existing decision/feedback components, but neither is equivalent to a general YES/NO evidence specialist.
+
+### 13.4 Remaining gaps — do not claim complete Multi-Brain yet
+
+- No dedicated Registry YES/NO specialist with explicit YES / NO / UNKNOWN evidence semantics has been confirmed.
+- No dedicated Registry Math Brain adapter has been confirmed, although the legacy deterministic arithmetic skill exists.
+- No general Language Brain or final Answer Validator is wired into this pipeline.
+- The current Multi-Brain pipeline collates structured results; it intentionally does not synthesize a final answer.
+- `69-web-unit.js` is a read-only inventory API, not yet proof of a complete user-facing Model Room control surface or real CPU/RAM/GPU telemetry.
+- Production final-answer streaming to the speech bubble is not established by these modules. Keep it disabled until request ownership, cancellation, validation, and Thai text-boundary behavior are proven end-to-end.
+- Source inclusion and unit tests do not prove that all modules execute correctly inside the shipped Android WebView. Device-side checks remain separate.
+
+### 13.5 Existing test inventory discovered
+
+The repository contains focused suites for Registry contracts and adapters, Brain Router, Model Room, Multi-Brain pipeline, Primary fallback, Tool Brain, Web Unit, loader order, Fly adapter, Thinker/Fly integration, Spiking, Keyboard suggestions, spelling, next-word prediction, and Brain Policy. Their presence is evidence of test coverage being authored, not a claim that this audit executed every suite.
+
+### 13.6 Next safe implementation slice
+
+1. Run the existing MiM test entrypoints against the exact current base and capture results.
+2. Add a dedicated local-only Math adapter that delegates to the existing deterministic math implementation without duplicating its parser; test divide-by-zero, malformed expressions, numeric bounds, and abstention.
+3. Design a separate YES/NO/UNKNOWN evidence contract. Do not infer a binary verdict from Brain Policy's learned preference or Fly ranking.
+4. Add Answer Validator only after specialist provenance and uncertainty fields are stable.
+5. Keep Language Brain, production streaming, and speech-bubble integration behind separate review and device-validation gates.
+
+This update supersedes older inventory statements above wherever they conflict with the verified 2026-12-23 source state. No personal MiM knowledge, credentials, or private user data is included in this audit record.
