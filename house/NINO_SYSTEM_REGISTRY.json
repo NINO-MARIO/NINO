@@ -445,6 +445,42 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Current-main extension: verifies that all current manifest Skill books appear in the System Map; separate from the immutable PR #205 ancestor capability snapshot."
+    },
+    {
+      "id": "SERVICE-WORKER-OFFLINE-CACHE",
+      "name": "Service Worker offline cache versioning, retirement and game manifest precaching",
+      "source_paths": [
+        "service-worker.js"
+      ],
+      "test_paths": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted regression verifies version/generation naming, previous-version retirement, manifest precaching and preservation of unrelated override data. It does not claim stale game-path reconciliation until the candidate-specific regression is admitted and passes."
+    },
+    {
+      "id": "NINO-SESSION-SNAPSHOT-PERSISTENCE",
+      "name": "Code/roleplay session snapshot persistence and active character chat continuity",
+      "source_paths": [
+        "js/modes-session.js"
+      ],
+      "test_paths": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted tests exercise the existing IndexedDB snapshot boundary with deterministic stubs; they do not prove browser quota, process-death timing, or automatic interrupted-task recovery."
+    },
+    {
+      "id": "NINO-ORCHESTRATOR-CHAT-INGRESS-GUARD",
+      "name": "Orchestrator isolates ChatGPT product questions from NINO/GitHub engineering execution",
+      "source_paths": [
+        "js/orchestrator-tools.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted tests cover product-only ingress isolation and routing metadata; they do not prove every natural-language intent classification or all privileged-action authorization."
     }
   ],
   "main_delta": [
