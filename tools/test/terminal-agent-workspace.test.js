@@ -49,7 +49,7 @@ assert(orchestrator.includes('const isResume = !!(runOptions && runOptions.resum
 assert(orchestrator.includes('if (!isResume) {'));
 assert(orchestrator.includes('const stepOffset = isResume ? Math.max(0, Number(orchestratorState.step) || 0) : 0;'));
 assert(orchestrator.includes('for (let step = stepOffset + 1;; step++)'));
-assert(orchestrator.includes('orchestratorRun(originalTask + \'\\n\\n[ANSWER]\\n\' + String(userReply || \'\'), { resume: true })'));
+assert(orchestrator.includes('orchestratorRun(originalTask + \'\n\n[ANSWER]\n\' + String(userReply || \'\'), { resume: true })'));
 assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
 assert(orchestrator.includes('orchestratorState.pendingQuestion = String(call.args?.question || result.question || \'รอคำตอบ\')'), 'interactive pause question is durable across restart');
 assert(orchestrator.includes('orchestratorState.resumeOnBoot = true'));
@@ -89,7 +89,7 @@ assert(sessionSource.includes('function scrubSessionCheckpoint(value, depth = 0)
 assert(sessionSource.includes('[REDACTED TOKEN]'));
 
 const scrubStart = sessionSource.indexOf('function scrubSessionCheckpoint(');
-const scrubEnd = sessionSource.indexOf('\\n}\\n', scrubStart) + 2;
+const scrubEnd = sessionSource.indexOf('\n}\n', scrubStart) + 2;
 assert(scrubStart >= 0 && scrubEnd > scrubStart, 'checkpoint scrubber must be extractable');
 const scrubCheckpoint = vm.runInNewContext('(' + sessionSource.slice(scrubStart, scrubEnd) + ')');
 const scrubbed = scrubCheckpoint({
@@ -102,7 +102,7 @@ assert(!/AIza[b]{36}/.test(scrubbed.note), 'Google API keys are redacted from pe
 assert(!/Bearer c{32}/.test(scrubbed.note), 'Bearer credentials are redacted from persisted values');
 assert(!Object.prototype.hasOwnProperty.call(scrubbed.nested, 'apiKey') &&
   !Object.prototype.hasOwnProperty.call(scrubbed, 'privateKey'), 'secret-bearing property names are omitted');
-const pem = '-----BEGIN PRIVATE KEY-----\\n' + 'd'.repeat(48) + '\\n-----END PRIVATE KEY-----';
+const pem = '-----BEGIN PRIVATE KEY-----\n' + 'd'.repeat(48) + '\n-----END PRIVATE KEY-----';
 assert(scrubCheckpoint(pem).includes('[REDACTED PRIVATE KEY]'), 'multiline private keys are redacted');
 assert.strictEqual(scrubbed.nested.harmless, 'ok', 'non-secret checkpoint fields survive redaction');
 assert.deepStrictEqual(Array.from(scrubCheckpoint({ events: Array.from({ length: 25 }, (_, i) => i) }).events), Array.from({ length: 20 }, (_, i) => i + 5),
