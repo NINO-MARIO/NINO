@@ -69,7 +69,21 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
   }, { ledger: {}, github: {} });
   assert.equal(blocked.state, 'blocked');
 
+
   assert.equal(blocked.stage, 'ledger');
+  const retargetBlocked = await executeBaseMigration({
+    policy: basePolicy, repository: 'NINO-MARIO/NINO', targetBase: 'main', now: 1000,
+    ownerVerified: true, evidenceFresh: true, prNumber: 42,
+    expectedHeadSha: 'a'.repeat(40), expectedBaseSha: 'b'.repeat(40),
+    operationKey: 'retarget-42', requestFingerprint: 'retarget-fp',
+  }, {
+    ledger: { claim: async()=>({state:'claimed',revision:1}), complete:async()=>({state:'succeeded'}),
+      fail:async()=>({state:'failed'}), get:async()=>null, enqueueRecheck:async()=>({queued:true}) },
+    github: { getPullRequest: async()=>({}), updateBase: async()=>({}) },
+  });
+  assert.equal(retargetBlocked.state, 'blocked');
+  assert.equal(retargetBlocked.stage, 'executor');
+
 
   let mergeCalls = 0;
   let ledgerCompleted = false;
