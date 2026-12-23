@@ -73,6 +73,7 @@ function validateSnapshot(snapshot) {
   if (!isObject(current) || !text(current.ref, 200) || !fullSha(current.sha)) errors.push('current_base snapshot is invalid');
   function compare(name, item, expectedBase, expectedHead) {
     if (!isObject(item) || item.base_sha !== expectedBase || item.head_sha !== expectedHead ||
+        item.base_commit_sha !== expectedBase ||
         (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha))) {
       errors.push(name + ' comparison does not bind the expected exact SHAs');
     }
@@ -86,7 +87,7 @@ function validateSnapshot(snapshot) {
     const parentNumbers = new Set((Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests.slice(1) : []).map(pr => pr && pr.number));
     snapshot.merged_ancestor_checks.forEach((item, index) => {
       if (!isObject(item) || !Number.isSafeInteger(item.pr_number) || !fullSha(item.merge_commit_sha) ||
-          item.target_sha !== snapshot.target_base_sha ||
+          item.target_sha !== snapshot.target_base_sha || item.base_commit_sha !== item.merge_commit_sha ||
           (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha)) ||
           checkedParents.has(item.pr_number) || !parentNumbers.has(item.pr_number)) {
         errors.push('merged_ancestor_checks[' + index + '] is invalid, duplicated, or unrelated to the PR chain');
