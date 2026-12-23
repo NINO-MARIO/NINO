@@ -59,7 +59,7 @@ function fixtureFetch(overrides) {
 let passed = 0;
 async function check(name, fn) { await fn(); passed++; console.log('ok   repo-work-council-github-evidence: ' + name); }
 
-(async () => {
+module.exports = (async () => {
   await check('collects exact-SHA file snapshots and completed workflow plus required jobs', async () => {
     const fixture = fixtureFetch();
     const result = await collector.collectAndBuildReport(checkpoint, {
@@ -174,4 +174,4 @@ async function check(name, fn) { await fn(); passed++; console.log('ok   repo-wo
     assert.strictEqual(result.issues.some(item => item.reason === 'github_api_http_403'), true);
   });
   console.log('PASS ' + passed + ' repository work council GitHub evidence checks');
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})();
