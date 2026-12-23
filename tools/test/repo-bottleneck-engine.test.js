@@ -7,7 +7,7 @@ const now = Date.parse('2026-12-23T12:00:00.000Z');
 const report = analyzeBottlenecks({
   workflowRuns: [
     { id: 10, status: 'completed', createdAt: now - 300000, startedAt: now - 180000, headSha: 'a'.repeat(40),
-      jobs: [{ id: 1, name: 'slow-test', status: 'completed', startedAt: now - 180000, completedAt: now - 1000 }] },
+      jobs: [{ id: 1, name: 'slow-test', status: 'completed', startedAt: now - 600000, completedAt: now - 1000 }] },
     { id: 11, status: 'queued', createdAt: now - 900000, jobs: [] },
   ],
   jobHistory: [
