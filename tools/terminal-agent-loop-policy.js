@@ -329,6 +329,7 @@ function resolveDependencyGraph(nodes, targetId) {
     indegree.set(id, degree);
   }
 
+  // Kahn ordering gives a deterministic parent-first execution order.
   const queue = [...byId.keys()].filter(id => indegree.get(id) === 0).sort();
   const order = [];
   while (queue.length) {
@@ -342,69 +343,117 @@ function resolveDependencyGraph(nodes, targetId) {
       }
     }
   }
-  const cycleNodes = [...byId.keys()].filter(id => !order.includes(id));
-  const cycle = cycleNodes.length > 0;
+
+  // Find actual cycle members; nodes merely downstream from a cycle are not mislabeled as cycle members.
+  const color = new Map();
+  const stack = [];
+  const cycleSet = new Set();
+  function visit(id) {
+    color.set(id, 1);
+    stack.push(id);
+    for (const depId of byId.get(id).dependsOn) {
+      if (!byId.has(depId)) continue;
+      const state = color.get(depId) || 0;
+      if (state === 0) visit(depId);
+      else if (state === 1) {
+        const cycleStart = stack.lastIndexOf(depId);
+        for (const member of stack.slice(cycleStart)) cycleSet.add(member);
+      }
+    }
+    stack.pop();
+    color.set(id, 2);
+  }
+  for (const id of byId.keys()) if (!color.has(id)) visit(id);
+  const cycleNodes = [...cycleSet].sort();
+
   const statusById = new Map();
   const blockers = [];
+  for (const id of cycleNodes) {
+    statusById.set(id, 'blocked');
+    blockers.push({ nodeId: id, state: 'blocked', reason: 'dependency cycle detected' });
+  }
 
-  for (const id of order) {
+  function classifyNode(id) {
     const node = byId.get(id);
+    const depStates = node.dependsOn.map(depId => byId.has(depId) ? statusById.get(depId) || 'unknown' : 'unknown');
+    const hasMissing = node.dependsOn.some(depId => !byId.has(depId));
+    const allParentsVerified = node.dependsOn.every(depId => byId.has(depId) && statusById.get(depId) === 'merged_and_verified');
+
+    if (node.state === 'blocked' || node.state === 'closed') return { status: 'blocked', reason: 'PR is blocked or closed' };
+    if (node.state === 'unknown' || node.state === 'merged_unverified') return { status: 'unknown', reason: 'PR state or merge ancestry is unverified' };
+    if (node.state === 'draft') return { status: 'waiting', reason: 'PR is still Draft' };
+
     if (node.state === 'merged_and_verified') {
-      statusById.set(id, 'merged_and_verified');
-      continue;
+      if (allParentsVerified) return { status: 'merged_and_verified', reason: null };
+      if (hasMissing || depStates.includes('unknown')) return { status: 'unknown', reason: 'merged PR has an unverified or missing prerequisite' };
+      if (depStates.includes('blocked')) return { status: 'blocked', reason: 'merged PR dependency chain contains a blocked prerequisite' };
+      return { status: 'blocked', reason: 'merge order violation: PR was merged before its prerequisites were verified' };
     }
-    if (node.state === 'blocked' || node.state === 'closed') {
-      statusById.set(id, 'blocked');
-      blockers.push({ nodeId: id, state: 'blocked', reason: 'dependency PR is blocked or closed' });
-      continue;
+
+    if (allParentsVerified) return { status: 'ready', reason: null };
+    if (depStates.includes('blocked')) return { status: 'blocked', reason: 'a prerequisite is blocked' };
+    if (hasMissing || depStates.includes('unknown')) return { status: 'unknown', reason: 'a prerequisite is missing or unverified' };
+    return { status: 'waiting', reason: 'a prerequisite is not yet merged and verified' };
+  }
+
+  // First classify the acyclic portion in topological order.
+  for (const id of order) {
+    if (statusById.has(id)) continue;
+    const result = classifyNode(id);
+    statusById.set(id, result.status);
+    if (result.reason) blockers.push({ nodeId: id, state: result.status, reason: result.reason });
+  }
+
+  // Resolve descendants of cycles after their parents have been marked blocked.
+  const unresolved = [...byId.keys()].filter(id => !statusById.has(id));
+  let remaining = unresolved.length;
+  while (remaining > 0) {
+    let progressed = false;
+    for (const id of unresolved) {
+      if (statusById.has(id)) continue;
+      const node = byId.get(id);
+      if (node.dependsOn.some(depId => byId.has(depId) && !statusById.has(depId))) continue;
+      const result = classifyNode(id);
+      statusById.set(id, result.status);
+      if (result.reason) blockers.push({ nodeId: id, state: result.status, reason: result.reason });
+      progressed = true;
+      remaining -= 1;
     }
-    if (node.state === 'unknown' || node.state === 'merged_unverified') {
-      statusById.set(id, 'unknown');
-      blockers.push({ nodeId: id, state: 'unknown', reason: 'dependency state or merge ancestry is unverified' });
-      continue;
-    }
-    if (node.state === 'draft') {
-      statusById.set(id, 'waiting');
-      blockers.push({ nodeId: id, state: 'waiting', reason: 'PR is still Draft' });
-      continue;
-    }
-    const unsatisfied = node.dependsOn.filter(depId => {
-      if (!byId.has(depId)) return true;
-      return statusById.get(depId) !== 'merged_and_verified';
-    });
-    if (unsatisfied.length) {
-      const parentStates = unsatisfied.map(depId => byId.has(depId) ? statusById.get(depId) : 'unknown');
-      const status = parentStates.includes('blocked') ? 'blocked'
-        : parentStates.includes('unknown') ? 'unknown' : 'waiting';
-      statusById.set(id, status);
-      blockers.push({ nodeId: id, state: status, reason: 'prerequisite(s) not merged and verified: ' + unsatisfied.join(', ') });
-    } else {
-      statusById.set(id, 'ready');
+    if (!progressed) {
+      for (const id of unresolved) {
+        if (statusById.has(id)) continue;
+        statusById.set(id, 'unknown');
+        blockers.push({ nodeId: id, state: 'unknown', reason: 'dependency status could not be resolved' });
+        remaining -= 1;
+      }
     }
   }
 
-  for (const item of missing) {
-    blockers.push({ nodeId: item.nodeId, state: 'unknown', reason: 'missing dependency node: ' + item.dependencyId });
+  // Only the target and its ancestors determine whether this lane can advance.
+  // A broken, unrelated lane must not freeze independent work.
+  const closure = new Set();
+  function collectAncestors(id) {
+    if (closure.has(id)) return;
+    closure.add(id);
+    for (const depId of byId.get(id).dependsOn) if (byId.has(depId)) collectAncestors(depId);
   }
-  if (cycle) {
-    for (const id of cycleNodes) {
-      statusById.set(id, 'blocked');
-      blockers.push({ nodeId: id, state: 'blocked', reason: 'dependency cycle detected' });
-    }
-  }
-  const target = byId.get(targetId);
-  let targetStatus = statusById.get(targetId) || 'unknown';
-  if (missing.some(x => x.nodeId === targetId || target.dependsOn.includes(x.dependencyId))) targetStatus = 'unknown';
-  if (cycleNodes.includes(targetId)) targetStatus = 'blocked';
+  collectAncestors(targetId);
+  const targetHasMissing = missing.some(item => closure.has(item.nodeId));
+  const targetHasCycle = cycleNodes.some(id => closure.has(id));
+  const targetStatus = statusById.get(targetId) || 'unknown';
+  const targetOk = !targetHasMissing && !targetHasCycle &&
+    (targetStatus === 'ready' || targetStatus === 'waiting' || targetStatus === 'merged_and_verified');
 
   return {
-    ok: !cycle && missing.length === 0,
+    ok: targetOk,
+    targetOk,
+    graphIntegrityOk: missing.length === 0 && cycleNodes.length === 0,
     order,
     cycleNodes,
     missingDependencies: missing,
     targetId,
     targetStatus,
-    targetEvidenceRef: target.evidenceRef,
+    targetEvidenceRef: byId.get(targetId).evidenceRef,
     blockers,
   };
 }
