@@ -517,5 +517,7 @@
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
   "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
   "house/repo-work-council-report.js": "Pure five-character Council report projection; reconciles trusted live evidence observations against the pinned checkpoint without GitHub access or execution authority",
-  "house/repo-work-council-report.test.js": "Regression tests for five-role evidence coverage, exact-SHA reconciliation, workflow conclusions, dissent and honest incomplete states"
+  "house/repo-work-council-report.test.js": "Regression tests for five-role evidence coverage, exact-SHA reconciliation, workflow conclusions, dissent and honest incomplete states",
+  "house/repo-work-council-github-evidence.js": "Read-only GitHub REST evidence collector: fetches source/test snapshots at exact checkpoint SHA and workflow runs/jobs; no GitHub writes or candidate code execution",
+  "house/repo-work-council-github-evidence.test.js": "Mocked GitHub REST regression tests for exact-head file evidence, repository/run identity, workflow attempts, required job outcomes, pagination and fail-closed API errors"
 }
