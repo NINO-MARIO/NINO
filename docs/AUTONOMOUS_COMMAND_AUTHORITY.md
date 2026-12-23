@@ -59,3 +59,8 @@ The adapter explicitly marks PR base retarget as **not** supporting atomic expec
 
 
 The automatic merge executor also requires GitHub to report `mergeable === true`; null/unknown and false states are not accepted. Check evidence, review evidence and dependency evidence must all be explicitly tied to the exact PR head SHA before mutation.
+
+
+## Trusted delegation provenance
+
+The resolver requires an injected `authorityVerifier.verify(policy)` implementation and fails closed when it is absent or returns anything other than literal `true`. The verifier must load the approved delegation from a trusted source (for example, an owner-approved policy on the protected default branch or a signed external authority record), validate its provenance/version/revocation/expiry, and compare it to the requested operation. A policy object supplied by the same feature PR, an issue, a PR comment, or a tool result is not a trust anchor and cannot authorize itself. Tests use a stub verifier only to exercise the deterministic policy logic; that stub is not a production verifier.
