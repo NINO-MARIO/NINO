@@ -609,6 +609,27 @@
       "tests": [
         "mim/tests/task-classifier-test.js"
       ]
+    },
+    {
+      "path": "mim/engine/72-specialist-dispatcher.js",
+      "change": "A",
+      "purpose": "Provide a conservative local-only dispatcher from exact TaskClassifier matches into the existing Multi-Brain pipeline, with request ownership, cancellation, and stale-turn suppression.",
+      "rationale": "Specialist adapters are callable but ordinary chat must remain unchanged until an explicit dispatcher exists; the bridge must require supplied evidence for factual yes/no and preserve legacy chat for non-matches.",
+      "reuse_check": "Reuses TaskClassifier, BrainRegistry cancellation tokens, and NINO.MultiBrain; does not add a second router, provider path, personal-memory access, or auto-hook into legacy chat.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-dispatcher-test.js",
+      "change": "A",
+      "purpose": "Verify Math dispatch, evidence-required abstention, caller-supplied evidence, ordinary chat passthrough, bounded evidence, cancellation, and stale-turn suppression.",
+      "rationale": "A dispatcher can accidentally intercept ordinary conversation or publish late results after a newer request; deterministic contract tests must protect both behaviors.",
+      "reuse_check": "Uses existing Node assert and isolated VM conventions, real local specialists, and a stubbed pipeline only for deterministic cancellation race tests.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
     }
   ]
 }
