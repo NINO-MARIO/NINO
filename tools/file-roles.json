@@ -520,5 +520,8 @@
   "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
   "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md": "นโยบายรับ AI พันธมิตร: ลำดับอำนาจ ระยะการรับเข้า สิทธิ์ task envelope ใบรับรองการอ่าน ความเป็นส่วนตัว และการเพิกถอน",
   "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md": "คู่มือเต็มสำหรับ AI พันธมิตร: การอยู่ร่วมกับฐานบัญชาการ การทำงานข้ามผู้ให้บริการ lane การตรวจหลักฐาน และ handoff",
-  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน"
+  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน",
+  "tools/base-watchdog.js": "ตัวเฝ้าระวังสุขภาพฐานบัญชาการแบบอ่านอย่างเดียว: ใช้ merge-guard.js ตรวจ PR exact-head ตรวจ main.protected คอขวดไฟล์ชน และพื้นที่สำคัญ",
+  "tools/test/base-watchdog.test.js": "ชุดทดสอบเชิงกำหนดสำหรับ tools/base-watchdog.js (ออฟไลน์): ครอบคลุม main protection, merge-guard reuse, collisions, fail-closed และ read-only invariants",
+  "docs/BASE_WATCHDOG.md": "คู่มือใช้งาน ขอบเขตความปลอดภัย และแม่แบบ cron workflow แบบ read-only สำหรับเจ้าของนำไปอัปโหลด"
 }

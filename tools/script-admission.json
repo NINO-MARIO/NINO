@@ -494,6 +494,26 @@
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
+    },
+    {
+      "path": "tools/base-watchdog.js",
+      "change": "A",
+      "purpose": "Provide a read-only CLI that reports main branch-protection status, scheduled-workflow count, PR check-run buckets, shared-file collisions, and sensitive-path touches.",
+      "rationale": "The repository currently has zero scheduled monitoring workflows on main and unprotected main; operators need an unattended read-only health report without giving AI models or MiM write tokens.",
+      "reuse_check": "Reuses tools/merge-guard.js (judge, judgeBase, judgePullRequest) and tools/file-guardrails.json instead of duplicating PR check evaluation or guardrail lists; adds zero dependencies, zero write operations, and does not overlap PR #409.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/base-watchdog.test.js",
+      "change": "A",
+      "purpose": "Deterministically test Base Watchdog classification, branch-protection alerts, collision matrix, sensitive-surface detection, fail-closed validation, CLI exit codes, and read-only safety invariants.",
+      "rationale": "Monitoring reports must fail closed and never falsely mark unprotected main or failing PRs as safe; static checks verify no mutating HTTP or Git calls appear in the watchdog.",
+      "reuse_check": "Uses Node assert and reuses tools/merge-guard.js constants; references tools/test/merge-guard.test.js because it is already wired in .github/workflows/android.yml without modifying owner-controlled workflow files.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
     }
   ]
 }
