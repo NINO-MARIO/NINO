@@ -515,5 +515,7 @@
   ".github/workflows/nino-task-envelope-intake.yml": "Trusted-base, read-only validation of repository task JSON; no Issues access and no candidate script execution.",
   "docs/schemas/nino-task-envelope-v1.schema.json": "Strict JSON Schema for the v1 repository-native, read-only task envelope.",
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
-  "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs."
+  "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
+  "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md": "Canonical owner-supplied Council visual identity registry, fail-closed asset mapping, and integrity-verification contract",
+  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance"
 }
