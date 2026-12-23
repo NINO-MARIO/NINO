@@ -22,23 +22,25 @@ Before routing any non-trivial request, read [NINO Project Intelligence](NINO_PR
 For Terminal Agent self-repair and promotion work, read `docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md` together with `docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md`. The loop is bounded to three evidence-based repair attempts, uses exact-SHA candidate/PR gates, and cannot promote to `main` while main branch protection is absent. The policy module is not proof of a connected always-on runtime.
 
 
-## Five-character repository work checkpoint — required at every pause point
+## Five-character repository work checkpoint — meaningful transitions
 
-This is the repository operator's working method, not a feature inside the NINO Android/WebView app.
+This is the repository operator's working method, not a feature inside the NINO Android/WebView app. Follow the canonical [Council architecture and checkpoint standard](CLONE_THINKING_COUNCIL_ARCHITECTURE.md#81-five-character-repository-work-checkpoint).
 
-At each meaningful checkpoint, run the same task and exact repository evidence through all five perspectives in this order:
+Run the full five-role round at substantial task entry, before a material scope/risk change is written, after implementation before PR review, after exact-head CI changes the decision, and at session handoff. Do not run a full round for every chat pause or trivial isolated read-only subtask. Reuse a checkpoint only after live reconciliation confirms the same repository, branch, base/head SHAs, risk tier, exact allowed paths, preauthorization reference, and v2 evidence catalog. Otherwise treat it as stale and refresh the evidence.
 
-1. **Raven — architecture:** map the affected components, state, invariants, lifecycle, dependencies, ownership, and first proven contract break.
-2. **Lumen — evidence:** inspect source/tests/logs and exact base/head SHAs; distinguish verified facts, inference, and unknowns.
-3. **Vesper — execution plan:** choose the smallest ordered code change, path scope, acceptance criteria, and focused tests.
-4. **Kiro — adversarial review:** try to falsify the plan with edge cases, regressions, stale checkpoints, replay/duplication risks, and permission-boundary attacks.
-5. **NINO — synthesis/continuity:** answer the other four perspectives, preserve meaningful dissent, decide `continue`, `blocked`, `needs_owner`, or `complete`, and write the next concrete action.
+1. **Raven — architecture:** map affected components, state, invariants, lifecycle, dependencies, ownership, and the first proven contract break.
+2. **Lumen — evidence:** verify source/tests/logs and exact base/head SHAs; classify facts, inference, unknowns, and each workflow conclusion.
+3. **Vesper — execution:** select the smallest ordered change, bounded paths, acceptance criteria, dependencies, and focused tests.
+4. **Kiro — adversarial review:** try to falsify the plan with counterexamples, regressions, replay/duplication risks, stale evidence, and permission-boundary attacks.
+5. **NINO — synthesis/continuity:** respond to all four earlier turns, preserve dissent with a reason and evidence, then decide `continue`, `blocked`, `needs_owner`, or `complete` and name the next concrete action.
 
-The later characters must refer to earlier turns; NINO must reconcile all four. Use `house/repo-work-council.js` and its tests as the deterministic record contract. The current ChatGPT session performs these as five structured perspectives of one model; do not claim five independent provider sessions.
+The current ChatGPT session performs these as five structured perspectives of one model; do not claim five independent provider sessions. Record concise conclusions and reasons, never private chain-of-thought. New checkpoint records use schema v2: typed evidence catalog entries bind source/test/workflow/runtime claims to exact revisions, and workflow entries preserve run ID plus terminal conclusion. Every turn/synthesis/dissent reference must resolve to that catalog. NINO's dissent record identifies the prior perspective, position, disposition, rationale, and evidence. Unresolved material dissent forces `blocked` or `needs_owner`; it cannot be waved away by majority agreement. Schema v1 remains readable for backward compatibility.
 
-When the synthesis is `continue`, immediately perform the next bounded action in the same active work session. Do not stop to ask the owner about ordinary implementation choices already covered by the approved task scope: Tier 0/1 work, and pre-authorized Tier 2 work. Re-run the five-perspective checkpoint after meaningful code/test/CI transitions, then continue again.
+The pure contract in `house/repo-work-council.js` validates the record; resume also rejects changes to repository, branch, base/head, risk tier, exact path scope, preauthorization, or the v2 evidence catalog. This validator does not fetch or authenticate GitHub evidence and is not an authorization engine. Re-fetch and verify the live sources/checks before resuming; skipped checks are not passed.
 
-Stop only for a real boundary: missing or contradictory evidence, stale base/head, exhausted repair budget, unavailable required runtime, or Tier 3 / protected-path action needing scoped owner authorization. Council discussion never grants permissions, bypasses Merge Guard, authorizes merge/release/deploy, or overrides CI. A saved checkpoint is a handoff; the next session must fetch live GitHub state and verify the exact SHAs before resuming.
+When synthesis is `continue`, immediately perform the next bounded action without routing ordinary choices back to the owner when they are already covered by the approved task scope: Tier 0/1 work, and Tier 2 work with an explicit preauthorization reference. Council discussion never grants permissions, bypasses Merge Guard/CI, or authorizes merge, release, deployment, secrets, permission changes, destructive actions, or Tier 3 work.
+
+Stop only for a real boundary: missing or contradictory evidence, stale base/head/scope, exhausted repair budget, unavailable required runtime, or Tier 3/protected-path action needing scoped owner authorization. A saved checkpoint is a handoff; the next session must fetch live GitHub state and verify exact SHAs and evidence before resuming.
 
 ## Structural-first operating default
 
