@@ -43,10 +43,12 @@ function record(value) { return value !== null && typeof value === 'object' && !
 function text(value, label) {
   if (typeof value !== 'string' || !value.trim()) fail(label + ' is required');
 }
-function safePath(path) {
-  return typeof path === 'string' && path.length > 0 &&
-    !path.startsWith('/') && !path.includes('\\') &&
-    !path.split('/').some(part => part === '..' || part === '');
+function safePath(path, allowTrailingSlash = false) {
+  if (typeof path !== 'string' || path.length === 0 ||
+      path.startsWith('/') || path.includes('\\')) return false;
+  const parts = path.split('/');
+  if (allowTrailingSlash && parts[parts.length - 1] === '') parts.pop();
+  return parts.length > 0 && !parts.some(part => part === '..' || part === '' || part === '.');
 }
 function pathWithin(path, scope) {
   if (scope.endsWith('/')) return path.startsWith(scope);
@@ -152,7 +154,7 @@ function evaluateAgentAction(input) {
     return result('deny', 'A non-empty explicit changed-path scope is required.');
   }
   if (!input.changedPaths.every(path => safePath(path) &&
-      input.allowedPaths.some(scope => typeof scope === 'string' && safePath(scope) && pathWithin(path, scope)))) {
+      input.allowedPaths.some(scope => typeof scope === 'string' && safePath(scope, true) && pathWithin(path, scope)))) {
     return result('deny', 'At least one changed path falls outside the explicitly authorized scope.');
   }
   if (input.action === 'change_workflow' || input.action === 'change_security_policy') {
