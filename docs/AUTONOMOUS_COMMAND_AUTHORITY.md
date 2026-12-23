@@ -31,3 +31,18 @@ A crash after remote mutation but before ledger completion is recovered by readi
 ## Verification
 
 Run `node tools/test/autonomous-command-authority.test.js`. Tests cover delegation scope/expiry/revocation, protected tiers, conflict routing, ledger replay and post-action mismatch/pending checks. These tests validate deterministic policy behavior; they do not prove a live durable store or GitHub mutation adapter exists.
+
+
+## PostgreSQL durable ledger adapter
+
+Implementation: `tools/autonomous-operation-ledger-postgres.js`.
+Schema: `tools/sql/autonomous-operation-ledger.sql`.
+Tests: `tools/test/autonomous-operation-ledger-postgres.test.js`.
+
+The adapter uses a caller-supplied PostgreSQL pool and database transactions. Operation keys are primary keys; request fingerprints prevent key reuse for a different intent; row locks serialize claims; revisions provide compare-and-swap for completion/failure; successful operations replay their recorded result; in-flight operations return `reconcile_inflight`; retryable failures require a fresh claim. Post-action reconciliation requests use a unique dedupe key in a durable queue table.
+
+Provision the schema once on a dedicated PostgreSQL database, then construct the adapter with a PostgreSQL pool in the trusted worker runtime. No credentials or database are provisioned by this repository change. Do not store user MiM memories, access tokens, or signing secrets in this operations ledger.
+
+## Runtime activation boundary
+
+The PostgreSQL adapter is implemented and covered by deterministic adapter tests, but it is not connected to a provisioned database or a persistent worker in this PR. It becomes durable in operation only after a trusted runtime supplies a real PostgreSQL pool and runs the schema. The PR base-update API still lacks atomic expected-head compare-and-swap, so the migration executor continues to refuse live retargets. A preflight read followed by ordinary REST update is not an atomic guard.
