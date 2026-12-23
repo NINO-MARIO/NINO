@@ -34,7 +34,20 @@ intent → live-state reconciliation → scope/risk/dependency map
 
 At session start, recover the owner outcome and prior decisions, then re-fetch current main, open PRs, branch/base/head SHAs, changed files, reviews, check runs, workflow jobs and active repository rules. Historical summaries are navigation aids, not current evidence.
 
-## 4. Merge gate
+## 4. Confidence and dependency resolution
+
+Use the existing pure algorithm in `tools/terminal-agent-loop-policy.js`; this extends the existing Terminal Agent policy rather than introducing another scheduler or GitHub client.
+
+1. Call `resolveDependencyGraph(nodes, targetId)` using live PR facts. Nodes must include an ID, all parent IDs, current state and evidence reference. A `merged_and_verified` parent must include both its merge SHA and the main SHA in which that merge was verified.
+2. Resolve parent-first. Missing dependency nodes produce UNKNOWN; cycles produce BLOCKED; open/draft/unmerged parents produce WAITING; unverified merges produce UNKNOWN. A child becomes dependency-ready only after every parent is `merged_and_verified`.
+3. Call `evaluateConveyorConfidence(evidence, dependencyResolution)` for ten dimensions: identity (12), freshness (15), checks (18), trusted admission (12), Merge Guard (12), reviews (8), dependencies (8), branch policy (8), diff review (4), and path scope (3).
+4. Each PASS must include a non-empty live evidence reference. Missing references downgrade PASS to UNKNOWN. Only PASS contributes to the 100-point evidence-completeness score.
+5. The score is **not a probability** and cannot grant authority. A 90-point result with a failed check is BLOCKED, not nearly ready. Pending evidence is WAITING; stale or failed evidence is BLOCKED; missing/contradictory evidence is UNKNOWN. Only all ten dimensions PASS yields `decision=ready`, `score=100`, and `mergeEligible=true`.
+6. Recompute after any head/base SHA change, PR retarget, review update, parent merge, or check rerun. Never carry confidence forward across a changed fingerprint.
+
+The algorithm is deterministic policy logic, not a live GitHub verifier. The operator must fetch and authenticate every referenced fact from GitHub and bind it to the current SHA. It does not replace Merge Guard, trusted admission, branch rules or review requirements.
+
+## 5. Merge gate
 A PR can be merged only when all applicable conditions hold:
 1. Open, non-draft, intended target, non-empty diff, mergeable and no unexpected base divergence.
 2. Exact current head SHA is pinned and unchanged through the merge request.
@@ -47,7 +60,7 @@ A PR can be merged only when all applicable conditions hold:
 
 A green summary, mergeable=true, or an owner delegation cannot replace these checks. If a gate is unknown, do not infer success. If a PR is waiting, continue independent eligible tasks.
 
-## 5. Safe merge protocol
+## 6. Safe merge protocol
 Immediately before merge, re-fetch PR metadata, current base/head SHA, changed paths, reviews, review threads, exact-head checks and repository rules. Use GitHub merge with `expected_head_sha` to reject races. Prefer squash for one coherent deliverable when repository settings allow it.
 
 After the merge:
@@ -60,12 +73,12 @@ After the merge:
 
 Merge does not mean release, deployment, APK publication, OTA publication, physical-device validation or production correctness.
 
-## 6. Queue scheduling
+## 7. Queue scheduling
 Model active tasks/PRs as a dependency DAG. Serialize writes to shared paths and branch refs. Parallelize independent read-only investigation. A blocked lane does not freeze other safe independent lanes. Avoid wasteful polling; check again when a new event or useful interval makes evidence likely to have changed.
 
 After each verified merge, select the next eligible task within the owner's existing scope. If no safe task remains, finish with one explicit terminal state and a resumable handoff.
 
-## 7. Terminal states
+## 8. Terminal states
 - `MERGED_AND_VERIFIED`: merged=true, merge SHA on main, post-merge state checked.
 - `READY_NOT_MERGED`: all technical gates pass, but a real review/permission gate remains.
 - `WAITING`: checks, review or dependency are pending.
@@ -73,7 +86,7 @@ After each verified merge, select the next eligible task within the owner's exis
 - `NEEDS_OWNER`: new scoped authorization is required.
 - `UNKNOWN`: required evidence could not be retrieved or is contradictory.
 
-## 8. Acceptance criteria
+## 9. Acceptance criteria
 The conveyor is operating correctly when an authorized operator can:
 - continue from prior sessions using live state, not stale summaries;
 - identify independent and dependent work and avoid path collisions;
