@@ -86,6 +86,7 @@ async function main() {
   const has = (cache, relative) => cache.entries.has(new URL(relative, ORIGIN).href);
   assert(!has(versioned, './games/outlaw/deleted-from-repo.js'), 'deleted game asset is removed from the active version cache');
   assert(!has(overrides, './games/outlaw/deleted-override.js'), 'deleted game asset is removed from the override cache too');
+  assert(!has(versioned, './games/zombie-warehouse/deleted.webp'), 'deleted assets are pruned for every listed game');
   assert(has(versioned, './games/outlaw/current.js'), 'current game asset is retained');
   assert(has(versioned, './games/outlaw/new.js'), 'new manifest asset is precached');
   assert(has(versioned, './index.html'), 'unrelated application cache entry is retained');
