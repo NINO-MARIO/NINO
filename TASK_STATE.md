@@ -212,3 +212,12 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Updated the command authority executor to carry ledger revisions and persist post-action recheck requests. Missing/empty check evidence now remains unknown rather than being called verified.
 - Runtime boundary: schema/adapter are implemented but no PostgreSQL instance or persistent worker is provisioned/connected in this PR. The base-update connector still has no atomic expected-head compare-and-swap; live PR retarget remains blocked until a conforming adapter exists.
 - Exact-head workflow evidence is pending; no tests are claimed as passed until the new workflow reports success on the latest SHA.
+
+
+## 2026-12-24 — exact-head GitHub PR mutation adapter
+
+- Added `tools/github-pr-mutation-adapter.js`: forwards expected head SHA to merge; explicitly refuses to claim atomic base-retarget support.
+- Added `executePrMerge` to `tools/autonomous-command-authority.js`: Routine delegation, exact-head checks, exact-head review/dependency evidence, durable ledger claim, expected-head merge and post-merge SHA verification.
+- Pending/failed pre-merge evidence is queued for refresh; post-action mismatches and unknown checks are queued for reconciliation.
+- Added adapter regression test and included it in the focused Node 20 workflow.
+- No live PR was merged or retargeted by this implementation. Live execution requires a provisioned PostgreSQL pool and a trusted runtime adapter; exact-head merge can then use GitHub's expected-head merge contract. Base retarget remains blocked due lack of an atomic expected-head precondition.
