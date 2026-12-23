@@ -1,6 +1,6 @@
 # NINO Terminal Agent — Repository Task and Durable Runtime Policy
 
-- **Status:** Policy proposal for implementation and verification.
+- **Status:** Canonical repository policy; read-only repository task-envelope intake is implemented and merged. Intent classification, bounded task execution, durable leases, and background continuity remain staged work.
 - **Date:** 2026-12-23
 - **Owner:** NINO repository owner.
 - **Scope:** GitHub collaboration, task intake, intent routing, Terminal Agent execution, background continuity, evidence, and promotion.
@@ -194,3 +194,39 @@ The policy is considered operational only when all applicable criteria are demon
 - [Merging a pull request](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request)
 - [Protected branches and rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 - [Troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
+
+
+## 13. Implementation record and current operational boundary
+
+### Implemented and merged
+
+- **2026-12-23 — PR #366:** merged as `4146670006a2d44b18a75fab317d1cb948544308`.
+- Added the v1 JSON Schema at `docs/schemas/nino-task-envelope-v1.schema.json`.
+- Added deterministic validation at `tools/task-envelope.js` and regression coverage at `tools/task-envelope.test.js`.
+- Added `.nino/tasks/README.md` as the repository-native submission guide.
+- Added `.github/workflows/nino-task-envelope-intake.yml`, which checks the exact current main base, fetches the PR head as data, and validates task files using trusted base code with `contents: read` and `pull-requests: read` only.
+- The validator rejects unknown fields, malformed identifiers, stale base SHAs, path traversal, secret-like strings, unsupported capabilities, and every write request. V1 is intentionally read-only.
+
+### Live intake smoke evidence
+
+- **PR #367** submits a harmless task envelope from a branch based on the exact main SHA.
+- The dedicated `NINO Repository Task Envelope Intake` workflow completed successfully for head `c424cbd4c7dd542da6c6f4caf4e8edb0417f226a` (run `51225584017`).
+- Trusted-base script admission completed successfully for the same head (run `51225584324`).
+- These results prove task-file intake validation only. They do not prove that a task executor, intent classifier, durable lease service, or always-on worker exists.
+- The smoke-test PR is not a product change and must not be merged merely to retain its test payload; close it after the required repository-wide checks finish, retaining its workflow-run evidence.
+
+### Superseded proposal handling
+
+- Earlier issue-backed worker proposals in PRs #360 and #362 were closed without merging. Their use of GitHub Issues as a task ledger is not the accepted architecture.
+- Retain their generally useful lifecycle ideas only where they fit this policy: idempotency, bounded attempts, explicit state transitions, append-only evidence, checkpointing, reconciliation after uncertain outcomes, and restart recovery.
+- Do not revive Issue-based intake, issue templates, issue comments, or issue labels as a task transport or receipt store.
+
+### Remaining acceptance gates
+
+1. Add structured intent classification as a routing-only result with evidence, confidence, ambiguity flags, and abstention; do not grant permissions from classification.
+2. Connect accepted read-only task envelopes to existing Terminal Agent workspace and evidence components without creating a second queue or duplicating the House ledger.
+3. Add bounded candidate-workspace execution only after path allowlists, policy gates, cancellation, idempotency, and exact-SHA verification are covered by tests.
+4. Add durable leases, fencing, checkpoint/restart recovery, and concurrency controls only when the chosen execution substrate can persist and verify them across runs.
+5. Keep privileged actions, merge, release, deployment, signing, and secret access behind separate deterministic gates and explicit approvals.
+6. Do not claim continuous or always-on execution until a deployed runtime, live receiver, monitoring, and restart/re-delivery evidence exist.
+
