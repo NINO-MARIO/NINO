@@ -271,6 +271,10 @@
       "reuse_check": "Reuses the existing arithmetic parser in this file; no second parser, evaluator, network call, or personal-memory access is introduced.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-DETERMINISTIC-SKILLS"
       ]
     },
     {
@@ -305,6 +309,10 @@
       "reuse_check": "Reuses the existing House CI adapter-test command and Node assert/VM harness; the focused Math Brain suite is required from this established entrypoint.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-BRAIN-ADAPTER-TEST-RUNNER"
       ]
     },
     {
