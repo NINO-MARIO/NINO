@@ -36,3 +36,8 @@ Run its deterministic contract checks with:
 ```sh
 node house/clone-thinking-personas.test.js
 ```
+
+
+## Additional owner references supplied on 2026-12-23
+
+Two additional Purple House reference images were inspected in the conversation upload. Their exact SHA-256 digests, byte sizes, dimensions, and embedded-label conflicts are now recorded in `house/council-visual-registry.json`. The images show five distinct figures: dark-purple hair with a gold star, pink side ponytail with a dark bow, central pink bob with round glasses and green bow, long silver-lavender hair, and lavender hair with a white flower. The labels conflict with each other and with the existing canonical role roster; therefore no figure-to-persona mapping is marked verified. The original binary uploads are not yet committed to this repository, so their hashes are provenance records, not repository asset paths. The temporary role glyphs are not final face icons.

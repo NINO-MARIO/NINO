@@ -101,5 +101,52 @@
       "size_bytes": 3287148,
       "classification": "unreviewed_owner_supplied_candidate"
     }
-  ]
+  ],
+  "owner_reference_images": [
+    {
+      "reference_id": "purple-house-reference-1",
+      "source_upload_name": "1000229104.png",
+      "width": 1536,
+      "height": 864,
+      "format": "PNG",
+      "bytes": 264330,
+      "sha256": "b388d6550f6a87820ed6ff69d2ddcc4b5b3ad6371d7adf28606dfae62076a556",
+      "git_blob_sha": "f184178ab515900a9982c8a01e4986bf1848fe52",
+      "repository_asset_status": "not_committed"
+    },
+    {
+      "reference_id": "purple-house-reference-2",
+      "source_upload_name": "1000229109.png",
+      "width": 1536,
+      "height": 864,
+      "format": "PNG",
+      "bytes": 322374,
+      "sha256": "0f6615ad2493f2ee38d52e44aa8c1cc5501be6ed495aecfd37e10bd4b0cb9a25",
+      "git_blob_sha": "f0c52a99549e4362efbed99d0ee5f08fc3f1183b",
+      "repository_asset_status": "not_committed"
+    }
+  ],
+  "reference_conflict": {
+    "status": "unresolved",
+    "summary": "The two images embed conflicting names and MBTI labels. The repository's canonical four MBTI personas plus fifth NINO remain authoritative until the owner confirms figure-to-role mapping.",
+    "visual_observations": [
+      "dark-purple-haired figure with gold star accessory",
+      "pink side-ponytail figure with dark bow",
+      "central pink bob-haired figure with round glasses and green bow",
+      "long silver-lavender-haired figure",
+      "lavender-haired figure with white flower accessory"
+    ],
+    "policy": "Do not assign any observed figure to a persona based on decorative labels alone; do not mark portraits verified."
+  },
+  "reporting_icons": {
+    "status": "temporary_glyphs_only",
+    "mapping": {
+      "intj-raven": "🧭",
+      "intp-lumen": "🔎",
+      "entj-vesper": "📐",
+      "entp-kiro": "🧪",
+      "nino-synthesis": "🌸"
+    },
+    "portrait_status": "reference_mapping_pending"
+  }
 }

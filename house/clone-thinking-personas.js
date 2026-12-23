@@ -169,7 +169,102 @@ function resolveVisualAsset(personaId, registry = VISUAL_REGISTRY) {
   return Object.freeze({ path: entry.portrait.asset_path, git_blob_sha: entry.portrait.git_blob_sha });
 }
 
+
+const COUNCIL_REPORT_ICONS = Object.freeze({
+  'intj-raven': '🧭', 'intp-lumen': '🔎', 'entj-vesper': '📐',
+  'entp-kiro': '🧪', 'nino-synthesis': '🌸',
+});
+const COUNCIL_BASE_STATES = Object.freeze({
+  BLOCKED: 'blocked',
+  READY_FOR_RETARGET_REVIEW: 'ready_for_retarget_review',
+  ALREADY_ON_TARGET: 'already_on_target',
+});
+function reportText(value) { return typeof value === 'string' && value.trim().length > 0; }
+function reportEvidenceRefs(values) {
+  return Array.isArray(values) && values.length > 0 &&
+    values.every(reportText) && new Set(values).size === values.length;
+}
+function buildCouncilReportTemplate() {
+  return PERSONAS.map(persona => ({
+    persona_id: persona.id, display_name: persona.name,
+    icon_fallback: COUNCIL_REPORT_ICONS[persona.id],
+    portrait_status: 'reference_mapping_pending',
+    mission: '', method: [], cautions: [], acceptance: [], evidence_refs: [],
+    ...(persona.id === 'nino-synthesis' ? { recommended_sources: [] } : {}),
+  }));
+}
+function validateCouncilReport(report) {
+  const errors = [];
+  if (!report || report.schema_version !== 1 || !reportText(report.task_id) ||
+      !reportText(report.observed_at) || !Array.isArray(report.roles)) {
+    return { ok: false, completion_percent: 0, errors: ['malformed report envelope'] };
+  }
+  const expected = PERSONAS.map(persona => persona.id);
+  const actual = report.roles.map(role => role && role.persona_id);
+  if (actual.length !== expected.length || expected.some((id, index) => actual[index] !== id)) {
+    errors.push('report must include all five canonical personas exactly once and in canonical order');
+  }
+  for (const role of report.roles) {
+    if (!role || !PERSONAS.some(persona => persona.id === role.persona_id)) {
+      errors.push('unknown persona'); continue;
+    }
+    if (!reportText(role.mission)) errors.push(role.persona_id + ': missing mission');
+    for (const field of ['method', 'cautions', 'acceptance', 'evidence_refs']) {
+      if (!Array.isArray(role[field])) errors.push(role.persona_id + ': ' + field + ' must be an array');
+    }
+    if (!Array.isArray(role.acceptance) || role.acceptance.length === 0 ||
+        role.acceptance.some(gate => !gate || !reportText(gate.criterion) ||
+          gate.status !== 'passed' || !reportEvidenceRefs(gate.evidence_refs))) {
+      errors.push(role.persona_id + ': 100% requires every acceptance criterion passed with evidence references');
+    }
+    if (role.persona_id === 'nino-synthesis' &&
+        (!Array.isArray(role.recommended_sources) || role.recommended_sources.length === 0 ||
+         role.recommended_sources.some(source => !source || !reportText(source.title) ||
+           !/^https:\/\//.test(source.url || '') || !reportText(source.source_type) ||
+           !reportText(source.why_relevant) || !reportText(source.verify_for)))) {
+      errors.push('NINO must recommend relevant sources with rationale and a verification target');
+    }
+  }
+  const evidenceIds = new Set((report.evidence || [])
+    .filter(item => item && reportText(item.evidence_id)).map(item => item.evidence_id));
+  for (const role of report.roles) {
+    if (!role) continue;
+    for (const id of role.evidence_refs || []) if (!evidenceIds.has(id)) errors.push(role.persona_id + ': unknown evidence ' + id);
+    for (const gate of role.acceptance || []) for (const id of (gate && gate.evidence_refs) || []) {
+      if (!evidenceIds.has(id)) errors.push(role.persona_id + ': acceptance references unknown evidence ' + id);
+    }
+  }
+  const complete = errors.length === 0 && report.roles.length === 5 &&
+    report.roles.every(role => role.acceptance.every(gate => gate.status === 'passed' && reportEvidenceRefs(gate.evidence_refs)));
+  return { ok: errors.length === 0, completion_percent: complete ? 100 : 0, errors };
+}
+function evaluateCouncilBaseReadiness(input) {
+  const reasons = [];
+  if (!input || !/^[a-f0-9]{40}$/.test(input.candidate_head_sha || '') ||
+      !/^[a-f0-9]{40}$/.test(input.current_target_sha || '') ||
+      !/^[a-f0-9]{40}$/.test(input.observed_base_sha || '')) {
+    return { state: COUNCIL_BASE_STATES.BLOCKED, reasons: ['missing exact candidate, observed-base, or current-target SHA'], merge_allowed: false };
+  }
+  if (input.observed_base_sha === input.current_target_sha) {
+    return { state: COUNCIL_BASE_STATES.ALREADY_ON_TARGET, reasons: ['candidate is already based on current target SHA'], merge_allowed: false };
+  }
+  if (input.has_conflicts !== false) reasons.push('conflict status is not explicitly clear');
+  if (input.dependencies_ready !== true) reasons.push('parent/dependency PRs are not verified ready');
+  if (input.candidate_parent_verified !== true) reasons.push('candidate ancestry has not been verified');
+  if (input.diff_reviewed !== true) reasons.push('candidate diff has not been reviewed');
+  if (input.exact_head_checks_passed !== true || input.checks_sha !== input.candidate_head_sha) reasons.push('required checks have not passed on the exact current head SHA');
+  if (input.current_target_confirmed !== true) reasons.push('target branch SHA was not refreshed immediately before assessment');
+  if (input.protected_path_reviewed !== true) reasons.push('protected paths and write scopes have not been reviewed');
+  return {
+    state: reasons.length ? COUNCIL_BASE_STATES.BLOCKED : COUNCIL_BASE_STATES.READY_FOR_RETARGET_REVIEW,
+    reasons: reasons.length ? reasons : ['all retarget-review gates have evidence; operator review is still required'],
+    merge_allowed: false,
+  };
+}
+
 module.exports = Object.freeze({
   PERSONAS, MASCOT, listPersonas, getPersona, validatePersonaRoster, isPurpleHouseType,
+  COUNCIL_REPORT_ICONS, COUNCIL_BASE_STATES, buildCouncilReportTemplate,
+  validateCouncilReport, evaluateCouncilBaseReadiness,
   VISUAL_REGISTRY, validateVisualRegistry, resolveVisualAsset, visualGitBlobSha,
 });

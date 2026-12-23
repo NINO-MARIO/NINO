@@ -191,3 +191,12 @@ Each phase is a separate reviewable PR with tests and evidence. Do not combine t
 - No auto-merge or main-write path is enabled while main protection is absent or unverified.
 
 - **PR #400 — House test-runner admission mapping:** merged into `main` on 2026-12-23 at `e87268ed42f3cfc449633aec48dcd28ae1ddd2d9`. This is additive current-main capability evidence and is not attributed to the immutable PR #205 ancestor.
+
+
+## 2026-12-23 Council reporting and base-readiness contract
+
+Every substantive repository checkpoint must report all five canonical perspectives: Raven (architecture), Lumen (evidence/research), Vesper (delivery plan), Kiro (adversarial challenge), and NINO (synthesis/continuity). Each perspective reports its mission, method, cautions, acceptance criteria, status, and evidence references. The four specialist perspectives must each have an explicit 100-percent exit gate; NINO additionally recommends topic-specific primary sources and states why each source is relevant and what claim it can verify. Reports summarize findings and evidence, not private chain-of-thought.
+
+At the beginning of each work cycle, publish the live target SHA, candidate head/base SHAs, parent dependencies, conflict/diff state, exact-head check state, protected-path review, and one of `blocked`, `already_on_target`, or `ready_for_retarget_review`. `ready_for_retarget_review` is not permission to retarget, merge, or deploy. A base update invalidates previous check evidence and requires a fresh exact-head CI run. Never merge on stale checks, `mergeable` alone, or incomplete evidence. See `docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md` for image-reference constraints.
+
+Research-source priority: official product/developer docs and API references; standards and RFCs; upstream source/release notes; security advisories and original research; reproducible independent benchmarks; community reports as secondary signals only. Record version/date, URL, exact claim supported, and limitations.
