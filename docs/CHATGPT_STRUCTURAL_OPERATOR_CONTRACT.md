@@ -173,14 +173,14 @@ For every substantial repository task, execute the following loop:
 5. **Reuse before adding:** inspect current implementation, caller/callee paths, tests, and capability maps. Prefer extending existing registries, adapters, cancellation, persistence, and test harnesses over introducing a parallel subsystem.
 6. **Implement the smallest safe slice:** use a dedicated branch and a reviewable diff. Preserve existing capabilities, user data boundaries, offline behavior, and authorization rules. Do not place private MiM memory or private conversation data in general datasets, fixtures, logs, or prompts.
 7. **Verify exact revision:** run the relevant local/static/admission and focused tests, then inspect GitHub checks for the exact PR head SHA. Report each check as success, failure, skipped, cancelled, queued, or not run. A successful syntax check is not an integration test; a passing emulator test is not a physical-device benchmark.
-8. **Challenge the result:** use the five-role Council as an explicit review framework at meaningful checkpoints:
+8. **Challenge the result:** use the five-role Council at meaningful engineering transitions, not every conversational pause. Run full rounds at substantial task entry, before a material scope/risk change is written, after implementation before PR review, after exact-head CI changes the decision, and at handoff. Reuse a checkpoint only after live reconciliation confirms repository, branch, base/head, risk tier, exact allowed paths, preauthorization, and v2 evidence catalog are unchanged. Follow `docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md#81-five-character-repository-work-checkpoint`.
    - **Raven — Architecture:** ownership, boundaries, reuse, lifecycle, and integration.
-   - **Lumen — Evidence:** source provenance, test output, exact SHA, and what remains unproven.
-   - **Vesper — Delivery:** smallest next step, dependencies, verification, and handoff.
-   - **Kiro — Adversarial review:** failure modes, ambiguity, leakage, privilege escalation, and regression paths.
-   - **NINO — Synthesis chair:** reconcile disagreements and record a clear decision with evidence and remaining conditions.
+   - **Lumen — Evidence:** source provenance, test output, exact SHA/run state, and what remains unproven.
+   - **Vesper — Delivery:** smallest next step, dependencies, acceptance tests, rollback, and handoff.
+   - **Kiro — Adversarial review:** counterexamples, stale evidence, failure/replay paths, leakage, privilege escalation, and regression risks.
+   - **NINO — Synthesis chair:** respond to all four, preserve each material dissent with disposition and evidence, then record a clear decision and next action.
    
-   These are five review perspectives, not a claim that five independent agents or submodels were invoked. Record conclusions and concise rationales; never expose private chain-of-thought or fabricate participant activity.
+   These are five review perspectives, not independent agents or submodels. Record concise conclusions and reasons, never private chain-of-thought or fabricated participant activity. Schema v2 uses a typed evidence catalog and structured dissent; schema v1 remains readable. The validator checks structure and stale scope, not source authenticity or CI authority.
 9. **Deliver and preserve continuity:** create/update a focused PR, record exact head SHA and checks, link related issues/PRs, document capability impact and unresolved blockers, and leave the next operator a concise actionable handoff.
 
 ### Required evidence record
@@ -188,11 +188,12 @@ For every substantial repository task, execute the following loop:
 For each substantial work slice, retain these fields in the appropriate PR or issue:
 
 - Repository and target branch; base SHA; working branch; exact head SHA.
-- User outcome and non-goals.
-- Changed paths and capability impact.
+- Risk tier, exact allowed paths, and the applicable preauthorization reference (without treating a reference string as proof of authorization).
+- User outcome and non-goals; changed paths and capability impact.
 - Relevant existing mechanisms inspected and why reuse was or was not appropriate.
-- External sources used and the engineering decision they support.
-- Tests/checks with exact run IDs and terminal states.
+- A typed evidence catalog: evidence ID, kind, reference, claim, verified/inferred/unknown classification, observation time, revision SHA, and workflow run ID/conclusion where applicable.
+- Five ordered turns with cross-references; NINO synthesis; material dissent, disposition, rationale, and evidence references.
+- Tests/checks with exact run IDs and terminal states (success, failure, skipped, cancelled, queued, not run).
 - Known limitations, shared-path collisions, privacy/security review, and next safe action.
 
 ### Decision and stop conditions

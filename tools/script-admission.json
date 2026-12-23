@@ -159,6 +159,10 @@
       "reuse_check": "Extends the existing House test runner with focused assertions; no parallel test framework or duplicate House engine is introduced.",
       "tests": [
         "house/test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "HOUSE-TEST-RUNNER-ORCHESTRATION"
       ]
     },
     {
@@ -423,7 +427,7 @@
     },
     {
       "path": "house/repo-work-council.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
       "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
       "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
@@ -433,7 +437,7 @@
     },
     {
       "path": "house/repo-work-council.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
       "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
       "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
