@@ -356,3 +356,14 @@ Treat test files as coverage definitions until the exact current PR-head CI repo
 - This is an integration contract test in an isolated Node VM. It does not prove that ordinary user chat automatically classifies and dispatches these tasks, that the final answer is synthesized, or that the Android WebView runtime behaves identically.
 - The test is attached to PR #383's branch; its exact-head CI result must be checked after the latest commit. It is not part of `main` until the reviewed PR stack is merged.
 - The current `main` architecture audit must not be treated as saying the Math and YES/NO adapters are already in production: PR #382 and PR #383 remain separate Draft review items until merged.
+
+
+## 17. Conservative Task Classifier — 2026-12-23
+
+- Added `mim/engine/71-task-classifier.js`, loaded after the YES/NO specialist and before MiM initialization.
+- The classifier is a pure, local-only intent helper. It recognizes only bounded exact arithmetic forms for a Math candidate and explicit factual-subject yes/no questions as evidence-required.
+- Ordinary questions, ambiguous text, empty input, and oversized text remain on the normal chat path.
+- A factual yes/no-shaped question is **not** evidence. The classifier returns an evidence-required descriptor with an empty evidence list; it does not invoke the YES/NO Brain or manufacture a verdict.
+- The classifier does not execute specialist adapters, inspect MiM personal memory, write storage, call a network/provider, or alter the legacy chat route.
+- Focused tests are in `mim/tests/task-classifier-test.js` and are included in the established House CI adapter-test entrypoint. Loader ordering is covered by `mim/tests/loader-order-test.js`.
+- This is a classification boundary only. A separately reviewed dispatcher must later decide how to call `NINO.MultiBrain.run()`, present evidence requirements to users, handle cancellation/request ownership, validate final answers, and preserve the normal chat fallback.
