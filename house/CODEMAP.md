@@ -62,11 +62,11 @@
 | `js/console-ui.js` | หน้า Console เต็มจอ: Terminal · Versions · Godview · Logs | 689 | — |
 | `js/context-manager.js` | จัดงบบริบท/โทเคนต่อโมเดล | 42 | MODEL_OVERHEAD, MAX_OUTPUT_BY_MODEL |
 | `js/continuation.js` | เขียนต่ออัตโนมัติแบบจัดประเภทเหตุผลที่โมเดลหยุด: ถูกตัด/สัญญาณหลุด = ต่อทันที · ขัดข้องชั่วคราว = ลองใหม่ · ตัวกรองเนื้อหา = ลองใหม่จำกัดรอบแล้วแจ้งตรงๆ ใช้ร่วมกันในโรลเพลย์และแชท | 38 | CUT, SOFT, POLICY, LIMIT, classify, wait, live, finalNotice, settle, n, r, got |
+| `js/creator-language.js` | ตัวแปลภาษาผู้สร้าง Vaelthir: คำสั่งเปิด/ดำเนินงานต่อและกลับภาษาเดิม พร้อมสถานะโหมดต่อแท็บ | 54 | — |
 | `js/cutout-core.js` | ตัดพื้นหลังรูป: GrabCut เขียนเองด้วย JavaScript ไม่มีเครือข่าย ใช้ได้ทั้งเวิร์กเกอร์และ Node (ทดสอบด้วย tools/test/cutout-core.test.js) | 530 | — |
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) | 348 | — |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) | 22 | — |
 | `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage | 72 | — |
-| `js/creator-language.js` | ตัวแปลภาษาผู้สร้าง Vaelthir: คำสั่งเปิด/ดำเนินงานต่อและกลับภาษาเดิม พร้อมสถานะโหมดต่อแท็บ | 54 | — |
 | `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ | 130 | — |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ | 249 | — |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
