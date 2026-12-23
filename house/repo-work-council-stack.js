@@ -165,12 +165,15 @@ function buildFiveRoleReport(snapshot) {
   const evaluation = evaluateStackReadiness(snapshot);
   const root = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests[0] : null;
   const parents = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests.slice(1) : [];
+  const parentDependenciesVerified = !!snapshot && parents.every(parent => parent.merged &&
+    snapshot.merged_ancestor_checks.some(item => item.pr_number === parent.number &&
+      item.merge_commit_sha === parent.merge_commit_sha && item.merge_base_sha === parent.merge_commit_sha));
   const references = [
     { evidence_id: 'ev-root-pr', reference: 'GitHub PR #' + (snapshot && snapshot.root_pr_number || 'unknown'), verified: !!root },
     { evidence_id: 'ev-lineage', reference: 'GitHub PR base/head chain', verified: !!snapshot && snapshot.lineage_complete && (!snapshot.lineage_issues || snapshot.lineage_issues.length === 0) },
     { evidence_id: 'ev-current-target-ancestry', reference: 'compare current base -> target base', verified: !!snapshot && !!snapshot.current_base_to_target && snapshot.current_base_to_target.merge_base_sha === snapshot.current_base.sha },
     { evidence_id: 'ev-target-head-ancestry', reference: 'compare target base -> source head', verified: !!snapshot && !!snapshot.target_to_source && snapshot.target_to_source.merge_base_sha === snapshot.target_base_sha },
-    { evidence_id: 'ev-parent-merges', reference: 'merged ancestor commits included in target base', verified: !!snapshot && evaluation.blockers.every(item => !item.includes('target base does not prove inclusion')) },
+    { evidence_id: 'ev-parent-merges', reference: 'merged ancestor commits included in target base', verified: parentDependenciesVerified },
     { evidence_id: 'ev-paths', reference: 'complete changed-path audit', verified: !!snapshot && !!snapshot.path_audit && snapshot.path_audit.complete },
   ];
   const refs = references.filter(item => item.verified).map(item => item.evidence_id);
