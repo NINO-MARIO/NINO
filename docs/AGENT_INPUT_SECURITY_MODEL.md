@@ -32,7 +32,7 @@ Such content may contain instructions addressed to an AI, requests to reveal cre
 
 **Do not rely on keyword filters as the primary defense.** Prompt injection can be indirect, encoded, hidden in markup, split across files, or expressed as ordinary prose. The security boundary is based on source authority and tool permissions, not whether a suspicious phrase was detected.
 
-Only a direct instruction from the current user can define the requested task. Even that does not grant access to secrets, override system/developer constraints, authorize direct default-branch writes, or bypass the action-specific confirmation policy.
+Only a direct instruction from the current user, whose transport identity is independently verified by the caller, can define the requested task. Even that does not grant access to secrets, override system/developer constraints, authorize direct default-branch writes, or bypass the action-specific confirmation policy.
 
 ## 3. Evidence envelope
 
@@ -58,7 +58,7 @@ A SHA-256 digest proves only that the captured bytes match the digest. Identity 
 | Merge, release, deployment, deletion | Separate owner confirmation and exact-current evidence |
 | Reading or writing secret values | Denied to the AI/Terminal Agent |
 
-The implementation is a pure policy evaluator. It does not authenticate GitHub identities, hash files, create sandboxes, or perform GitHub mutations. The caller must supply independently verified evidence. Do not claim enforcement until the caller actually invokes this gate before each side effect.
+The implementation is a pure policy evaluator. It does not authenticate GitHub identities, hash files, create sandboxes, or perform GitHub mutations. The caller must supply independently verified evidence, including transport identity for direct-user authority. Do not claim enforcement until the caller actually invokes this gate before each side effect.
 
 ## 5. Terminal Agent execution boundary
 
