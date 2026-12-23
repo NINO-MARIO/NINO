@@ -271,6 +271,10 @@
       "reuse_check": "Reuses the existing arithmetic parser in this file; no second parser, evaluator, network call, or personal-memory access is introduced.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-DETERMINISTIC-SKILLS"
       ]
     },
     {
@@ -316,6 +320,10 @@
       "reuse_check": "Reuses the established House CI command and Node assert/VM conventions; focused suites run through require from this entrypoint.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-BRAIN-ADAPTER-TEST-RUNNER"
       ]
     },
     {
@@ -326,6 +334,10 @@
       "reuse_check": "Extends the existing loader-order regression test and existing script discovery checks; no alternate loader or cache mechanism is introduced.",
       "tests": [
         "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-LOADER-ORDER-TEST"
       ]
     },
     {
