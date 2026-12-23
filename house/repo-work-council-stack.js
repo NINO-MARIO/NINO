@@ -76,12 +76,25 @@ function validateSnapshot(snapshot) {
       !['open', 'closed'].includes(source.state) || typeof source.merged !== 'boolean') errors.push('source_pr snapshot is invalid');
   if (!isObject(current) || !text(current.ref, 200) || !fullSha(current.sha)) errors.push('current_base snapshot is invalid');
   function compare(name, item, expectedBase, expectedHead) {
+    const validStatuses = ['ahead', 'behind', 'diverged', 'identical'];
+    const countsValid = isObject(item) && Number.isSafeInteger(item.ahead_by) && item.ahead_by >= 0 &&
+      Number.isSafeInteger(item.behind_by) && item.behind_by >= 0;
+    const statusValid = isObject(item) && validStatuses.includes(item.status);
+    const countsStatusMatch = countsValid && statusValid && (
+      item.ahead_by > 0 && item.behind_by === 0 ? item.status === 'ahead' :
+      item.ahead_by === 0 && item.behind_by > 0 ? item.status === 'behind' :
+      item.ahead_by > 0 && item.behind_by > 0 ? item.status === 'diverged' :
+      item.ahead_by === 0 && item.behind_by === 0 && item.status === 'identical'
+    );
+    const mergeBaseValid = isObject(item) && fullSha(item.merge_base_sha);
+    const directionConsistent = mergeBaseValid && countsValid &&
+      (item.merge_base_sha === expectedBase ? item.behind_by === 0 : item.behind_by > 0);
     if (!isObject(item) || item.base_sha !== expectedBase || item.head_sha !== expectedHead ||
         item.base_commit_sha !== expectedBase || typeof item.files_complete !== 'boolean' ||
         (item.file_count !== null && item.file_count !== undefined &&
           (!Number.isSafeInteger(item.file_count) || item.file_count < 0)) ||
-        (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha))) {
-      errors.push(name + ' comparison does not bind the expected exact SHAs');
+        !countsValid || !statusValid || !countsStatusMatch || !directionConsistent) {
+      errors.push(name + ' comparison has mismatched SHAs or inconsistent ancestry/status/count evidence');
     }
   }
   compare('current_base_to_target', snapshot.current_base_to_target, current && current.sha, snapshot.target_base_sha);
@@ -92,9 +105,19 @@ function validateSnapshot(snapshot) {
     const checkedParents = new Set();
     const parentNumbers = new Set((Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests.slice(1) : []).map(pr => pr && pr.number));
     snapshot.merged_ancestor_checks.forEach((item, index) => {
+      const mergeCountsValid = isObject(item) && Number.isSafeInteger(item.ahead_by) && item.ahead_by >= 0 &&
+        Number.isSafeInteger(item.behind_by) && item.behind_by >= 0;
+      const mergeStatusValid = isObject(item) && ['ahead', 'behind', 'diverged', 'identical'].includes(item.status);
+      const mergeStatusConsistent = mergeCountsValid && mergeStatusValid && (
+        item.ahead_by > 0 && item.behind_by === 0 ? item.status === 'ahead' :
+        item.ahead_by === 0 && item.behind_by > 0 ? item.status === 'behind' :
+        item.ahead_by > 0 && item.behind_by > 0 ? item.status === 'diverged' :
+        item.ahead_by === 0 && item.behind_by === 0 && item.status === 'identical'
+      );
       if (!isObject(item) || !Number.isSafeInteger(item.pr_number) || !fullSha(item.merge_commit_sha) ||
           item.target_sha !== snapshot.target_base_sha || item.base_commit_sha !== item.merge_commit_sha ||
-          (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha)) ||
+          item.merge_base_sha !== item.merge_commit_sha || !mergeCountsValid || !mergeStatusConsistent ||
+          item.behind_by !== 0 || !['ahead', 'identical'].includes(item.status) ||
           checkedParents.has(item.pr_number) || !parentNumbers.has(item.pr_number)) {
         errors.push('merged_ancestor_checks[' + index + '] is invalid, duplicated, or unrelated to the PR chain');
       }
