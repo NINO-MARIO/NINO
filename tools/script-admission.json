@@ -345,9 +345,9 @@
     {
       "path": "tools/test/terminal-agent-workspace.test.js",
       "change": "M",
-      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
-      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
-      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
+      "purpose": "Verify Terminal Agent candidate workspace safety, Service Worker cache lifecycle, and code/roleplay session snapshot persistence.",
+      "rationale": "The trusted Node regression entrypoint covers candidate admission safety plus the two current-main runtime contracts that later recovery/cache changes must preserve.",
+      "reuse_check": "Extends the existing test file already invoked by the trusted Terminal Agent candidate-admission workflow; no second runner or workflow permission change.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
