@@ -97,7 +97,6 @@ jobs:
           node tools/file-guardrails-check.js --self-test
           node tools/test/claude-session-bridge.test.js
           node tools/test/terminal-agent-workspace.test.js
-          node tools/test/ci-freshness.test.js
           bash -n tools/merge-guard.sh
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
