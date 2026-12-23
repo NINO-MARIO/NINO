@@ -500,6 +500,16 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "tools/test/creator-language.test.js",
+      "change": "A",
+      "purpose": "Provide deterministic regression coverage for Vaelthir phrase parsing, tab-scoped mode transitions, and capture-phase chat send interception.",
+      "rationale": "A new command-mode test must run through the established trusted web test entrypoint and cover exact phrase matching, fail-closed input blocking, exit behavior, and existing Code-mode handoff.",
+      "reuse_check": "Uses Node built-ins, assert and vm plus the existing tools/test/web.test.js runner; no new test framework or workflow is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
