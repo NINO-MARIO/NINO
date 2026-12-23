@@ -519,5 +519,7 @@
   "house/repo-work-council-report.js": "Pure five-character Council report projection; reconciles trusted live evidence observations against the pinned checkpoint without GitHub access or execution authority",
   "house/repo-work-council-report.test.js": "Regression tests for five-role evidence coverage, exact-SHA reconciliation, workflow conclusions, dissent and honest incomplete states",
   "house/repo-work-council-github-evidence.js": "Read-only GitHub REST evidence collector: fetches source/test snapshots at exact checkpoint SHA and workflow runs/jobs; no GitHub writes or candidate code execution",
-  "house/repo-work-council-github-evidence.test.js": "Mocked GitHub REST regression tests for exact-head file evidence, repository/run identity, workflow attempts, required job outcomes, pagination and fail-closed API errors"
+  "house/repo-work-council-github-evidence.test.js": "Mocked GitHub REST regression tests for exact-head file evidence, repository/run identity, workflow attempts, required job outcomes, pagination and fail-closed API errors",
+  "house/repo-work-council-cli.js": "Read-only stdin/stdout entry point for live Council evidence reports; accepts a checkpoint JSON document and reads optional GitHub token and required-job map from environment variables",
+  "house/repo-work-council-cli.test.js": "Async CLI regression tests for bounded input, malformed checkpoint/config, nonzero incomplete-evidence exits, owner stops and token non-disclosure"
 }
