@@ -517,5 +517,8 @@
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
   "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
   "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md": "Canonical owner-supplied Council visual identity registry, fail-closed asset mapping, and integrity-verification contract",
-  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance"
+  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
+  "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md": "นโยบายรับ AI พันธมิตร: ลำดับอำนาจ ระยะการรับเข้า สิทธิ์ task envelope ใบรับรองการอ่าน ความเป็นส่วนตัว และการเพิกถอน",
+  "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md": "คู่มือเต็มสำหรับ AI พันธมิตร: การอยู่ร่วมกับฐานบัญชาการ การทำงานข้ามผู้ให้บริการ lane การตรวจหลักฐาน และ handoff",
+  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน"
 }
