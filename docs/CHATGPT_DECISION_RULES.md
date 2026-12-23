@@ -159,3 +159,25 @@ This v2 remains **proposed**. The following edits make the decision table determ
 - This proposal does not override any existing protected path, workflow, Merge Guard, branch rule, credential scope, or owner-only setting.
 
 **No runtime or permission changes are included.**
+
+## 13. Executable decision support
+
+The proposed rules now have a deterministic, side-effect-free implementation in
+`tools/operator-decision-engine.js`, with regression coverage in
+`tools/test/operator-decision-engine.test.js` and inclusion in the trusted
+`house/test.js` suite.
+
+The engine chooses among reusing an existing task PR, consolidating duplicate
+same-task PRs, waiting for an unmerged dependency, refreshing stale exact-head
+evidence, retargeting an eligible operator-owned PR to main, rebuilding an
+overgrown operator-owned stack, serializing on a path collision, or creating
+one feature branch when the operator-owned PR budget permits.
+
+It deliberately does not call GitHub or mutate refs. A trusted adapter must
+fetch live PR metadata, verify branch ownership and exact SHAs, obtain the
+owner-authorized base-migration flag, and then perform only the selected action
+through the existing GitHub permission boundary. Unknown ownership, stale
+evidence, unresolved dependencies, conflicts, or missing authorization fail
+closed. This is executable decision support, not a background worker or a
+change to GPT model weights.
+
