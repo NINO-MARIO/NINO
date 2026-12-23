@@ -67,6 +67,16 @@
     if (decision.action === 'CONTINUE') {
       input.value = decision.taskPrompt;
       input.dispatchEvent(new root.Event('input', { bubbles: true }));
+      if (typeof currentCharacter !== 'undefined' && currentCharacter.mode === 'roleplay' &&
+          typeof setMode === 'function' && typeof handleUserSend === 'function') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        Promise.resolve(setMode('code', true)).then(function () {
+          handleUserSend();
+        }).catch(function () {
+          notify('Vaelthir: ไม่สามารถเปลี่ยนไปยัง Code mode ได้ จึงหยุดคำสั่งไว้ก่อน');
+        });
+      }
     }
   }
   if (root.document && typeof root.document.addEventListener === 'function') {
