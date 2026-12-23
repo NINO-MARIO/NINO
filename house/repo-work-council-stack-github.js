@@ -189,6 +189,12 @@ async function collectStackSnapshot(request, options) {
       } else if (unresolvedHeadRefs.has(current.base_ref)) {
         relation = 'ambiguous';
         lineageIssues.push('parent PR head repository identity is unavailable for base branch ' + current.base_ref);
+      } else if (current.base_ref !== request.target_base_ref) {
+        // A non-target base with no uniquely identified parent PR is not a
+        // proven stack root. Do not silently treat an orphan branch as target.
+        relation = 'unresolved';
+        lineageIssues.push('PR #' + current.number + ' base branch ' + current.base_ref + ' has no uniquely identified parent PR or target-base match');
+        lineageComplete = false;
       }
       const paths = await fetchChangedPaths(fetchImpl, owner, repo, current.number, headers);
       if (!paths.complete) lineageIssues.push('changed paths are incomplete for PR #' + current.number);
