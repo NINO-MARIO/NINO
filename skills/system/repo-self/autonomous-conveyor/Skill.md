@@ -101,3 +101,19 @@ Use Raven → Lumen → Vesper → Kiro → NINO at meaningful transitions: befo
 - `UNKNOWN`: tool/API evidence unavailable or contradictory.
 
 Never label a PR complete when only its branch or PR was created. Never claim release/deployment from merge evidence alone.
+
+## Topology, consolidation and base migration — mandatory before branch placement
+Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting a branch. Do not use confidence scoring as a substitute for topology reasoning.
+
+- Decompose work into stable task IDs with explicit concern keys, changed-path sets and dependency edges.
+- Run \`planRepositoryTopology(items)\` to identify parent-first order, cycles, missing dependencies, shared-path collisions, fold candidates, stacks, parallel lanes and serialized lanes.
+- **Fold** only when tasks share an explicit concern, both are marked foldable, and no shared-path collision exists; review the combined diff as one coherent unit.
+- **Stack** when a task explicitly depends on one prerequisite; target the prerequisite branch and keep the PR focused on its layer.
+- **Integration branch** when multiple prerequisites exist; identify and verify a real common base before creating it. Never guess.
+- **Parallel** independent work when paths do not overlap. **Serialize** writes when paths are identical or one path is a directory ancestor of another.
+- Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/base SHAs, GitHub compare merge-base equal to the requested target base, verified dependencies, and an explicit empty path-conflict list. The result is advisory only; it does not move a ref.
+- Any retarget/rebase invalidates prior checks and review assumptions. Re-fetch the PR, recompute its diff, rerun all required checks and Merge Guard on the new exact base/head, and inspect reviews again.
+- Missing dependency or cycle blocks only the affected lane. Continue independent work, but never bypass a shared-path reservation.
+- No automatic force-push, branch deletion, history rewrite, or merge is part of this topology planner.
+
+The topology planner, dependency resolver, confidence evaluator, path reservation, migration gate and post-move revalidation are separate cooperating controls. A single algorithm or score never authorizes integration.
