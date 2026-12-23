@@ -85,6 +85,10 @@ function evaluateProtocolRound(round) {
     }
     for (const group of PROTOCOL_REQUIRED_CAPABILITY_GROUPS) {
       if (!seen.has(group)) problems.push('required capability group not reviewed: ' + group);
+      if (group === 'terminal_agent') {
+        const terminal = round.capabilities.find(item => item && item.group === group);
+        if (terminal && terminal.disposition === 'defer') problems.push('Terminal Agent is mandatory and cannot be deferred');
+      }
     }
   }
   return { complete: problems.length === 0, problems };
