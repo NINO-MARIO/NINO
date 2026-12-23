@@ -78,6 +78,23 @@ async function handleUserSend() {
         return;
     const inp = document.getElementById('prompt-input');
     let txt = inp.value.trim();
+    let displayTxt = txt;
+    const creatorLanguage = window.ninoCreatorLanguage;
+    const languageDecision = creatorLanguage ? creatorLanguage.interpret(txt) : { action: 'PASS' };
+    if (languageDecision.action === 'BLOCK') {
+        toast("Vaelthir mode: ใช้ได้เฉพาะคำสั่ง '" + creatorLanguage.enterPhrase + "' เพื่อดำเนินงานต่อ หรือ '" + creatorLanguage.exitPhrase + "' เพื่อกลับภาษาเดิม", 'warn');
+        return;
+    }
+    if (languageDecision.action === 'EXIT') {
+        session.messages.push({ sender: 'user', phase: session.phase, text: displayTxt, characterId: currentCharacter.id, characterName: currentCharacter.name });
+        session.messages.push({ sender: 'nino', phase: session.phase, action: 'answer', reply: "Elar ven'tha. กลับสู่ภาษาไทยแล้วจ้า", characterId: currentCharacter.id, characterName: currentCharacter.name, characterAvatar: currentCharacter.avatar || '' });
+        renderMessages();
+        persistSession();
+        toast('กลับสู่ภาษาเดิมแล้ว');
+        return;
+    }
+    if (languageDecision.action === 'CONTINUE')
+        txt = languageDecision.taskPrompt;
     const att = window.ninoImg ? window.ninoImg.getPending() : null;
     if (!txt && !att)
         return;
@@ -103,7 +120,7 @@ async function handleUserSend() {
     inp.value = '';
     inp.dispatchEvent(new Event('input'));
     const userMsg = {
-        sender: 'user', phase: session.phase, text: txt, characterId: currentCharacter.id, characterName: currentCharacter.name
+        sender: 'user', phase: session.phase, text: displayTxt, characterId: currentCharacter.id, characterName: currentCharacter.name
     };
     if (imgMeta)
         userMsg.image = imgMeta;
@@ -198,6 +215,8 @@ async function handleUserSend() {
     }
     if (localReqId !== _requestId)
         return;
+    if (creatorLanguage && creatorLanguage.isActive() && res && typeof res.reply === 'string')
+        res.reply = creatorLanguage.decorateReply(res.reply);
     const isErr = res && (res.error || String(res.reasoning || '').startsWith('ERR'));
     if (session.seedStep === 0)
         session.seedStep = 1;
