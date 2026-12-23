@@ -149,7 +149,8 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
     evidence: refsFor(item.evidence_refs),
   })) : [];
   const unresolvedDissent = dissent.some(item => item.disposition === 'unresolved');
-  const safeEvidenceGate = evidenceBacked && synthesisWorkflowsPassed && requiredWorkflowsPassed && !unresolvedDissent;
+  const unresolvedItems = checkpoint.synthesis.unresolved.length > 0;
+  const safeEvidenceGate = evidenceBacked && synthesisWorkflowsPassed && requiredWorkflowsPassed && !unresolvedDissent && !unresolvedItems;
   const decision = checkpoint.synthesis.decision;
   return {
     ok: true,
@@ -182,6 +183,7 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
         synthesis_workflows_passed: synthesisWorkflowsPassed,
         required_workflows_passed: requiredWorkflowsPassed,
         unresolved_dissent: unresolvedDissent,
+        unresolved_items: unresolvedItems,
         evidence_backed: evidenceBacked,
       },
       effective_state: {
