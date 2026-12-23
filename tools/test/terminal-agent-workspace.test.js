@@ -51,6 +51,7 @@ assert(orchestrator.includes('const stepOffset = isResume ? Math.max(0, Number(o
 assert(orchestrator.includes('for (let step = stepOffset + 1;; step++)'));
 assert(orchestrator.includes('orchestratorRun(originalTask + \'\\n\\n[ANSWER]\\n\' + String(userReply || \'\'), { resume: true })'));
 assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
+assert(orchestrator.includes('orchestratorState.pendingQuestion = String(call.args?.question || result.question || \'รอคำตอบ\')'), 'interactive pause question is durable across restart');
 assert(orchestrator.includes('orchestratorState.resumeOnBoot = true'));
 assert(orchestrator.includes('async function resumeOrchestratorFromCheckpoint()'));
 assert(orchestrator.includes('orchestratorState.done || orchestratorState.paused || orchestratorState.pendingQuestion'));
