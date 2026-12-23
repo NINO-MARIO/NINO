@@ -193,3 +193,13 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Updated `SKILLS.md`, `skills/_gates.md`, and `docs/CI_EXTENDED_TOOLCHAIN.md` so the catalog is discoverable and operationally routed.
 - The catalog distinguishes configured/provisioned/available/executed/passed/persistent. It does not claim that ChatGPT connectors are embedded in NINO or that source files prove persistent agents.
 - Exact PR head before this change: 76d4421baa4674fa8945e0b16dac5b2fd14c86aa. Exact-head validation is pending for the new commit; no CI pass is claimed here.
+
+
+## 2026-12-24 — five-part autonomous command authority
+
+- Added `tools/autonomous-command-authority.js` with Decision Authority Resolver, adapter-gated Autonomous Migration Executor, Conflict Recovery planner, durable-ledger record/replay rules, and Post-action Verifier.
+- Added `tools/test/autonomous-command-authority.test.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`.
+- Integrated the five-part protocol into `github-commander`, `autonomous-conveyor`, and `docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md`.
+- Registered all three new artifacts in `skills/manifest.json` and `tools/file-roles.json`.
+- Important runtime boundary: policy and test code are implemented, but a real durable atomic ledger adapter and an expected-head atomic GitHub base-update adapter are not present in the current connector surface. The executor therefore refuses live migration without those adapters; no persistent worker, crash-safe storage or live autonomous retarget is claimed.
+- Exact-head CI and test execution remain pending after these commits; no pass is claimed.
