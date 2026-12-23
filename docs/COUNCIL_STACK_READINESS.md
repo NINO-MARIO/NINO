@@ -50,6 +50,28 @@ Run: node house/repo-work-council-stack-cli.js < stack-request.json
 
 Set GITHUB_TOKEN only when private repository read access is needed. Use least-privilege read-only repository/PR/commit access. The CLI emits a five-role report and exact evidence snapshot. Exit codes: 0 review candidate, 2 invalid request, 3 collection/evidence failure, 4 blocked. No token is printed.
 
+## Integrated checkpoint CLI
+
+The existing Council checkpoint CLI also accepts a two-part envelope, preserving its legacy raw-checkpoint input:
+
+```json
+{
+  "checkpoint": { "...": "existing schema-v1 or schema-v2 checkpoint" },
+  "stack_review": {
+    "repository": "NINO-MARIO/NINO",
+    "pull_request_number": 399,
+    "target_base_ref": "main"
+  }
+}
+```
+
+Run the envelope through the existing entry point:
+
+```sh
+node house/repo-work-council-cli.js < council-checkpoint-with-stack.json
+```
+
+The combined output preserves the original checkpoint report and adds the five-role stack report plus the exact PR/ancestry snapshot. If the checkpoint itself is ready but the requested base move is blocked, the combined CLI exits with code 4. Collection failure exits with code 3. The separate stack-only CLI remains available for topology-only reviews.
 ## Boundaries and limitations
 
 - This is a read-only advisory. It never calls a GitHub mutation endpoint.
