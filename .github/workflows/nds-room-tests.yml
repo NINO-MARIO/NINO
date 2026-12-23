@@ -2,7 +2,7 @@ name: NINO Browser, Security and Service Lab
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'integrate/**']
     paths:
       - 'games/nds/**'
       - 'tools/test/nds-*.test.js'
