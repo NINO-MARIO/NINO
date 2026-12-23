@@ -104,9 +104,7 @@ function planRepositoryTopology(items) {
     }
   }
 
-  const missingByItem = new Set(missingDependencies.map(x => x.itemId));
-  const cycleSet = new Set(cycleNodes);
-  const placements = [];
+    const placements = [];
   for (const id of order) {
     const item = byId.get(id);
     const parents = item.dependsOn.filter(parent => byId.has(parent));
