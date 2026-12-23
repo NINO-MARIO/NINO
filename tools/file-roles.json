@@ -520,5 +520,9 @@
   "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
   "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md": "นโยบายรับ AI พันธมิตร: ลำดับอำนาจ ระยะการรับเข้า สิทธิ์ task envelope ใบรับรองการอ่าน ความเป็นส่วนตัว และการเพิกถอน",
   "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md": "คู่มือเต็มสำหรับ AI พันธมิตร: การอยู่ร่วมกับฐานบัญชาการ การทำงานข้ามผู้ให้บริการ lane การตรวจหลักฐาน และ handoff",
-  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน"
+  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน",
+  "tools/ci/pr-freshness.js": "ตรวจฐาน PR เทียบ SHA ของ event กับ main ปัจจุบันและรายงานความล้าหลังผ่าน GitHub API แบบอ่านอย่างเดียว",
+  "tools/test/ci-freshness.test.js": "ทดสอบกติกา PR freshness แบบ deterministic โดยไม่เรียกเครือข่าย",
+  ".github/workflows/pr-freshness-watchdog.yml": "เฝ้าระวังฐาน PR เมื่อเปิด/อัปเดต PR, main เปลี่ยน, ตรวจรายวัน และสั่งตรวจด้วยมือ โดยใช้สิทธิ์อ่านอย่างเดียว",
+  "docs/CI_RESILIENCE.md": "คู่มือระบบป้องกัน CI stale-base, การอ่านผล Check Runs, ขอบเขตความปลอดภัย และขั้นตอนกู้คืน"
 }
