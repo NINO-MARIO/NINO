@@ -87,10 +87,13 @@ Feature availability depends on repository visibility and plan. A file in the re
 
 ## 7. Known repository observations and open work
 
-- The repository's main branch was previously observed as unprotected. Re-check live settings before relying on branch enforcement; this policy document does not enable protection.
+See `REPOSITORY_SECURITY_BASELINE.md` for the live GitHub settings snapshot and proposed main-branch baseline.
+
+- On 2026-12-23, the GitHub branch resource for `main` reported `protected: false` and `protection.enabled: false`; the rulesets API returned two active rulesets, but their only targets were `refs/heads/Claude-NINO` and `refs/heads/trial/protected`. Neither targets `main`. Therefore the default branch currently has no active ruleset and the branch resource reports classic protection disabled. This is a real high-priority gap, not merely an unknown.
 - The existing `pull_request_target` Script Water Treatment workflow checks out trusted base code and fetches the PR head as data, then invokes the trusted filter. Preserve this boundary.
 - The candidate metadata workflow uses a privileged `workflow_run` job with `contents: write`. Inspection found its candidate checkout currently sets `persist-credentials: true`. The inspected generation steps use trusted scripts (including replacing the candidate's builder with the trusted-base builder) rather than intentionally executing candidate scripts, but keeping write credentials in the worktree is an avoidable exposure window. A dedicated workflow patch should set checkout credentials to false and expose a short-lived token only to the final trusted push step. The repository file-role policy marks `.github/workflows/` as manual-upload-only, so this session did not bypass that restriction or change the workflow.
-- The current connected GitHub integration exposes repository and PR operations but does not expose branch-protection/ruleset mutation in this session. Report settings as unknown unless independently read from GitHub.
+- No `CODEOWNERS` file was found at the repository root, `.github/CODEOWNERS`, or `docs/CODEOWNERS`; do not claim code-owner review is enforced until a valid file and eligible reviewer are configured.
+- The connected GitHub integration can read repository rulesets but does not expose ruleset/branch-protection mutation in this session. No settings were changed.
 - This policy helper is registered in the trusted House suite but is not yet wired into every app runtime or Terminal Agent tool dispatch. Its tests prove the helper's decisions only, not system-wide enforcement. Until each actual tool dispatcher calls it with authenticated source metadata, treat it as a tested policy reference rather than a complete runtime barrier.
 
 ## 8. Incident handling
