@@ -16,6 +16,68 @@
   },
   "capabilities": [
     {
+      "id": "ANDROID-BRIDGE-REQUEST-OWNERSHIP",
+      "name": "Native bridge request-ID validation and owner-scoped release",
+      "source_paths": [
+        "android/app/src/main/java/app/nino/BridgeRequestRegistry.kt"
+      ],
+      "tests": [
+        {
+          "path": "android/app/src/test/java/app/nino/BridgeRequestRegistryTest.kt",
+          "anchors": [
+            "rejectsEmptyOversizedAndMalformedIds",
+            "duplicateIdCannotReplaceOriginalOwner",
+            "oldCompletionCannotReleaseNewerRequestWithSameId",
+            "concurrentDuplicateReservationHasExactlyOneWinner"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Unit tests prove registry behavior under JVM concurrency, not every WebView lifecycle or process-death path."
+    },
+    {
+      "id": "ANDROID-LLM-GENERATION-OWNERSHIP",
+      "name": "Request-scoped native LLM generation ownership and cancellation",
+      "source_paths": [
+        "android/app/src/main/java/app/nino/ActiveLlmGeneration.kt"
+      ],
+      "tests": [
+        {
+          "path": "android/app/src/test/java/app/nino/ActiveLlmGenerationTest.kt",
+          "anchors": [
+            "cancellingNonOwnerNeverStopsActiveGeneration",
+            "staleCancellationCannotStopNextGeneration",
+            "failedNativeResetDoesNotPublishAnOwnerOrBlockRetry",
+            "cancelWaitsForNativeResetAndCannotBeErasedBeforeGenerationStarts"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "JVM unit tests cover synchronization contracts; device/JNI runtime behavior requires separate Android device validation."
+    },
+    {
+      "id": "GITHUB-AGENT-OWNER-GUARDRAILS",
+      "name": "GitHub Agent owner-confirmation and guarded repository mutation boundary",
+      "source_paths": [
+        "github-agent.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "ok(noCb.askUser('x') === false, 'askUser ไม่มี userConfirm และไม่มี confirm → ปฏิเสธ (fail closed)');",
+            "ok(throws.askUser('x') === false, 'askUser ที่ userConfirm โยน error → ปฏิเสธ');",
+            "ok(yes.askUser('x') === true, 'askUser ที่ผู้ใช้ยืนยัน → อนุญาต');",
+            "ok(r.code === 1 && /ด่านอนุมัติ/.test(r.out), 'ถอดกล่องถามผู้ใช้ตอน commit → ด่านล้ม');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "These trusted current-main tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not claim PR205 ancestry and do not prove every future CIP action policy or external GitHub integration."
+    },
+    {
       "id": "HOUSE-BUS-DELIVERY",
       "name": "Shared conversation bus and delivery lifecycle",
       "source_paths": [
@@ -126,6 +188,45 @@
       "limits": "Planner intentionally does not reserve resources or dispatch work; live resource enforcement is outside this module."
     },
     {
+      "id": "HOUSE-STATUS-BUILDER",
+      "name": "House status builder, inbox/transcript parsing and state aggregation",
+      "source_paths": [
+        "house/build.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "check('parseInbox: นับช่องเปิดและเสร็จ รองรับ x และ X ข้ามบรรทัดที่ไม่ใช่รายการ', () => {",
+            "check('contextFromTranscript: ใช้การเรียกโมเดลล่าสุดและรวม input + cache สร้าง + cache อ่าน', () => {",
+            "check('newestTranscript: เลือกไฟล์ที่แก้ล่าสุดข้ามโปรเจกต์', () => {",
+            "check('buildState: โครงสร้างครบและ mainRuns เหลือรันล่าสุดต่อ workflow', () => {"
+          ]
+        }
+      ],
+      "status": "direct",
+      "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
+    },
+    {
+      "id": "MIM-BRAIN-ADAPTER-TEST-RUNNER",
+      "name": "Current-main Brain Registry adapter test entrypoint",
+      "source_paths": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "mim/tests/brain-registry-adapters-test.js",
+          "anchors": [
+            "assert.ok(meta, 'Thai Primary adapter registered');",
+            "assert.ok(keyboardMeta, 'Keyboard suggestion adapter registered');"
+          ]
+        }
+      ]
+    },
+    {
       "id": "MIM-BRAIN-REGISTRY",
       "name": "Versioned brain registry, capability routing, privacy and fail-closed invocation",
       "source_paths": [
@@ -172,6 +273,25 @@
       "limits": "Covers the two registered adapters and script ordering; does not cover every future adapter implementation."
     },
     {
+      "id": "MIM-DETERMINISTIC-SKILLS",
+      "name": "Current-main deterministic MiM Skills and arithmetic parser",
+      "source_paths": [
+        "mim/engine/53-skills.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "mim/tests/skills-test.js",
+          "anchors": [
+            "check('บวก', () => assert.ok(m('2 บวก 3 เท่ากับเท่าไร').text.includes('เท่ากับ 5')));",
+            "check('หารศูนย์', () => assert.ok(m('5 หาร 0').text.includes('ศูนย์')));"
+          ]
+        }
+      ]
+    },
+    {
       "id": "MIM-LEARNED-BRAIN-POLICY",
       "name": "Deterministic related/alternate decision policy, feedback and persistence",
       "source_paths": [
@@ -191,44 +311,24 @@
       "limits": "The tests exercise deterministic policy state and storage stubs; they do not validate real browser storage quota or cross-device synchronization."
     },
     {
-      "id": "ANDROID-LLM-GENERATION-OWNERSHIP",
-      "name": "Request-scoped native LLM generation ownership and cancellation",
+      "id": "MIM-LOADER-ORDER-TEST",
+      "name": "Current-main MiM runtime script loader-order regression",
       "source_paths": [
-        "android/app/src/main/java/app/nino/ActiveLlmGeneration.kt"
-      ],
-      "tests": [
-        {
-          "path": "android/app/src/test/java/app/nino/ActiveLlmGenerationTest.kt",
-          "anchors": [
-            "cancellingNonOwnerNeverStopsActiveGeneration",
-            "staleCancellationCannotStopNextGeneration",
-            "failedNativeResetDoesNotPublishAnOwnerOrBlockRetry",
-            "cancelWaitsForNativeResetAndCannotBeErasedBeforeGenerationStarts"
-          ]
-        }
+        "mim/tests/loader-order-test.js"
       ],
       "status": "direct",
-      "limits": "JVM unit tests cover synchronization contracts; device/JNI runtime behavior requires separate Android device validation."
-    },
-    {
-      "id": "ANDROID-BRIDGE-REQUEST-OWNERSHIP",
-      "name": "Native bridge request-ID validation and owner-scoped release",
-      "source_paths": [
-        "android/app/src/main/java/app/nino/BridgeRequestRegistry.kt"
-      ],
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
       "tests": [
         {
-          "path": "android/app/src/test/java/app/nino/BridgeRequestRegistryTest.kt",
+          "path": "mim/tests/loader-order-test.js",
           "anchors": [
-            "rejectsEmptyOversizedAndMalformedIds",
-            "duplicateIdCannotReplaceOriginalOwner",
-            "oldCompletionCannotReleaseNewerRequestWithSameId",
-            "concurrentDuplicateReservationHasExactlyOneWinner"
+            "const missing = engineFiles.filter(file => !index.has(file));",
+            "assert.deepStrictEqual(missing, [], 'every engine module must be referenced by chat.html');",
+            "before('mim/engine/63-adapters.js', 'mim/mim.js');"
           ]
         }
-      ],
-      "status": "direct",
-      "limits": "Unit tests prove registry behavior under JVM concurrency, not every WebView lifecycle or process-death path."
+      ]
     },
     {
       "id": "MIM-THINK-CHAT-END-TO-END",
@@ -270,27 +370,6 @@
       "limits": "The ancestor tests directly exercise the local graph-to-chat path, answer/fallback behavior, evidence references, step ordering, and live cancellation. They do not prove provider integration, browser scheduling under every lifecycle, or all production/device paths."
     },
     {
-      "id": "NINO-SKILL-LIBRARY-SYSTEM-MAP",
-      "name": "Live skill manifest inventory and System Map routing",
-      "source_paths": [
-        "tools/test/web.test.js"
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "tests": [
-        {
-          "path": "tools/test/web.test.js",
-          "anchors": [
-            "live System Map indexes every current Skill book from the current manifest",
-            "live System Map indexes the new NINO-ENTP Skill book",
-            "live System Map routes product strategy tasks to NINO-ENTP"
-          ]
-        }
-      ],
-      "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
-    },
-    {
       "id": "NINO-REPO-STATUS-MAP",
       "name": "Deterministic generated NOW repository status map and file/skill inventory",
       "source_paths": [
@@ -310,46 +389,25 @@
       "limits": "Trusted-base tests directly exercise deterministic generation, role coverage, skill inventory, and exact NOW.md synchronization; they do not enforce runtime permissions or prove live CI freshness."
     },
     {
-      "id": "HOUSE-STATUS-BUILDER",
-      "name": "House status builder, inbox/transcript parsing and state aggregation",
+      "id": "NINO-SKILL-LIBRARY-SYSTEM-MAP",
+      "name": "Live skill manifest inventory and System Map routing",
       "source_paths": [
-        "house/build.js"
-      ],
-      "tests": [
-        {
-          "path": "house/test.js",
-          "anchors": [
-            "check('parseInbox: นับช่องเปิดและเสร็จ รองรับ x และ X ข้ามบรรทัดที่ไม่ใช่รายการ', () => {",
-            "check('contextFromTranscript: ใช้การเรียกโมเดลล่าสุดและรวม input + cache สร้าง + cache อ่าน', () => {",
-            "check('newestTranscript: เลือกไฟล์ที่แก้ล่าสุดข้ามโปรเจกต์', () => {",
-            "check('buildState: โครงสร้างครบและ mainRuns เหลือรันล่าสุดต่อ workflow', () => {"
-          ]
-        }
-      ],
-      "status": "direct",
-      "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
-    },
-    {
-      "id": "GITHUB-AGENT-OWNER-GUARDRAILS",
-      "name": "GitHub Agent owner-confirmation and guarded repository mutation boundary",
-      "source_paths": [
-        "github-agent.js"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/web.test.js",
-          "anchors": [
-            "ok(noCb.askUser('x') === false, 'askUser ไม่มี userConfirm และไม่มี confirm → ปฏิเสธ (fail closed)');",
-            "ok(throws.askUser('x') === false, 'askUser ที่ userConfirm โยน error → ปฏิเสธ');",
-            "ok(yes.askUser('x') === true, 'askUser ที่ผู้ใช้ยืนยัน → อนุญาต');",
-            "ok(r.code === 1 && /ด่านอนุมัติ/.test(r.out), 'ถอดกล่องถามผู้ใช้ตอน commit → ด่านล้ม');"
-          ]
-        }
+        "tools/test/web.test.js"
       ],
       "status": "direct",
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
-      "limits": "These trusted current-main tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not claim PR205 ancestry and do not prove every future CIP action policy or external GitHub integration."
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "live System Map indexes every current Skill book from the current manifest",
+            "live System Map indexes the new NINO-ENTP Skill book",
+            "live System Map routes product strategy tasks to NINO-ENTP"
+          ]
+        }
+      ],
+      "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
     }
   ],
   "coverage_gaps": [
