@@ -57,12 +57,12 @@ A task is submitted as a JSON file in the task branch, for example `.nino/tasks/
 - `intent`: proposed intent class, not an authorization grant.
 - `objective`: bounded description of the desired outcome.
 - `acceptance_criteria`: measurable list of conditions.
-- `scope`: repository paths and capabilities allowed to be read or changed.
-- `risk_tier`: read-only, low-risk reversible, elevated, or privileged.
+- `scope`: bounded repository-relative read paths, write paths, and capabilities. In v1, `write_paths` must be empty and capabilities are limited to `repository.read` and `checks.read`.
+- `risk_tier`: v1 accepts `read-only` only. Future risk tiers require a new schema version and independently enforced policy gates.
 - `base_sha`: exact source revision the task expects.
 - `dependencies`: task IDs or PR references required first.
 - `deadline` and `attempt_limit`: bounded execution controls.
-- `approval_ref`: explicit approval evidence when a capability requires it.
+- `approval_ref`: must be `null` in v1; any future capability escalation requires explicit approval evidence and a new versioned gate.
 - `privacy_class`: data-handling constraints; never include secrets or raw private chat history.
 
 The parser must reject unknown or malformed schema versions, oversized fields, missing acceptance criteria, path traversal, unbounded scopes, stale base SHAs, and invalid capability requests. Task text is untrusted data. It must never be interpreted as shell syntax, executable code, a prompt override, or a permission grant.
@@ -205,6 +205,7 @@ The policy is considered operational only when all applicable criteria are demon
 - Added deterministic validation at `tools/task-envelope.js` and regression coverage at `tools/task-envelope.test.js`.
 - Added `.nino/tasks/README.md` as the repository-native submission guide.
 - Added `.github/workflows/nino-task-envelope-intake.yml`, which checks the exact current main base, fetches the PR head as data, and validates task files using trusted base code with `contents: read` and `pull-requests: read` only.
+- **2026-12-23 — PR #374:** merged as `c76c7e66ddb13abf586109d651581dd0db8fe5e7`; the validator now requires the complete PR diff to contain only task JSON files and rejects deleted task envelopes, with mixed-content/deletion regression tests.
 - The validator rejects unknown fields, malformed identifiers, stale base SHAs, path traversal, secret-like strings, unsupported capabilities, and every write request. V1 is intentionally read-only.
 
 ### Live intake smoke evidence
