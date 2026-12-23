@@ -73,8 +73,10 @@ async function fetchAllPulls(fetchImpl, owner, repo, headers) {
 function samePullSnapshot(a, b) {
   return a.number === b.number && a.state === b.state && a.merged === b.merged &&
     a.draft === b.draft && a.head_ref === b.head_ref && a.head_sha === b.head_sha &&
-    a.head_repo === b.head_repo && a.base_ref === b.base_ref && a.base_sha === b.base_sha &&
-    a.base_repo === b.base_repo && a.merge_commit_sha === b.merge_commit_sha;
+    (a.head_repo === undefined || b.head_repo === undefined || a.head_repo === b.head_repo) &&
+    a.base_ref === b.base_ref && a.base_sha === b.base_sha &&
+    (a.base_repo === undefined || b.base_repo === undefined || a.base_repo === b.base_repo) &&
+    a.merge_commit_sha === b.merge_commit_sha;
 }
 async function fetchChangedPaths(fetchImpl, owner, repo, prNumber, headers) {
   const paths = [];
