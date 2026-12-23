@@ -17,7 +17,7 @@ function snapshot(overrides) {
       { number: 20, state: 'open', merged: false, draft: false, head_ref: 'child', head_sha: e,
         base_ref: 'parent-branch', base_sha: b, merge_commit_sha: null, parent_pr_number: 10,
         base_relation_status: 'exact', changed_paths: ['src/child.js'], changed_paths_complete: true },
-      { number: 10, state: 'closed', merged: true, draft: false, head_ref: 'parent-branch', head_sha: c,
+      { number: 10, state: 'closed', merged: true, draft: false, head_ref: 'parent-branch', head_sha: b,
         base_ref: 'main', base_sha: a, merge_commit_sha: d, parent_pr_number: null,
         base_relation_status: 'none', changed_paths: ['src/parent.js'], changed_paths_complete: true },
     ],
