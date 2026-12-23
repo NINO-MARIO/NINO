@@ -246,3 +246,10 @@ A session is resumable when a new operator can:
 7. continue without trusting stale snapshots or exceeding the original authorization.
 
 A protocol document or skill file proves only that the procedure is documented and discoverable. It does not prove automatic skill loading, persistent model memory, a live background agent, external provider participation, or end-to-end enforcement. Those require separate implementation and tests.
+## 5.2 Purple House Council HQ presentation
+
+The owner has explicitly requested the five-character Council to be visibly represented as a team in the original Purple House science-fiction command room. Use the existing owner-provided Clone Thinking Council artwork in `assets/repo-cafe/` and the canonical visual direction in `docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md`: deep-violet room, shared holographic table, geometric NINO flower insignia, planetary/data displays, and a collaborative five-character composition.
+
+The roster is exactly Raven (INTJ, architecture), Lumen (INTP, evidence/research), Vesper (ENTJ, planning), Kiro (ENTP, adversarial challenge), and NINO (synthesis/continuity chair, no MBTI). Treat any embedded artwork labels that conflict with this roster as decorative/non-authoritative.
+
+At meaningful checkpoints, present short role-specific turns and let later perspectives respond to earlier ones. NINO must synthesize the evidence, preserve dissent, and state the next safe action. This visual/presentation convention does not imply five independent models, provider fan-out, background execution, or new permissions. The current operator must label unavailable participants honestly and keep actual repository actions governed by GitHub evidence, CI, and authorization.
