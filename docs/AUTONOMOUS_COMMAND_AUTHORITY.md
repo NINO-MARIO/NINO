@@ -56,3 +56,6 @@ Tests: `tools/test/github-pr-mutation-adapter.test.js`.
 The adapter forwards the expected head SHA to the GitHub PR merge operation, which supports an expected-head precondition. `executePrMerge` additionally requires fresh exact-head CI evidence, review evidence tied to the same head SHA, verified dependencies, a scoped Routine delegation, a durable ledger claim and post-merge verification of the actual merge SHA. Failed/pending pre-merge evidence is persisted to the recheck queue for refresh.
 
 The adapter explicitly marks PR base retarget as **not** supporting atomic expected-head protection. This preserves a real capability distinction: exact-head merge is implementable through the merge endpoint, while safe atomic base migration remains unavailable through the current PR update API.
+
+
+The automatic merge executor also requires GitHub to report `mergeable === true`; null/unknown and false states are not accepted. Check evidence, review evidence and dependency evidence must all be explicitly tied to the exact PR head SHA before mutation.
