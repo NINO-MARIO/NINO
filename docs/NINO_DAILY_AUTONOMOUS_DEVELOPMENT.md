@@ -85,3 +85,12 @@ This issue records the creator-provided operating contract for recurring NINO en
 ## Operating note
 This contract guides daily work but does not grant permission to bypass GitHub protections, expose secrets, alter protected security boundaries, or release/deploy without the existing creator approval gates.
 
+
+
+## CAPABILITY PRESERVATION — mandatory policy
+- Follow [Capability Preservation & Continuous Advancement Policy](CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) for every material change.
+- Preserve useful existing capabilities, tests, safeguards, user data, integrations, and workflows by default. Prefer reuse and additive evolution over replacement.
+- Before removing, disabling, weakening, or replacing anything, inventory consumers and impacts; document necessity, alternatives, migration, rollback, and owner authorization where required.
+- Explicitly preserve the available ChatGPT + GitHub engineering workflow and its continuity mechanisms. Inspect actual tools and permissions each session; never assume availability, claim background execution, or confuse ChatGPT tools with NINO's Android Terminal or GitHub Actions.
+- Verify old behavior as well as new behavior with exact-head evidence. A file's presence or green unrelated CI is not proof that a capability remains integrated.
+- This policy is a preservation guard, not a ban on necessary security fixes or justified removal of obsolete/unsafe behavior. Follow higher-priority owner, security, platform, and legal requirements and record the impact.
