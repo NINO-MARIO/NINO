@@ -194,6 +194,7 @@ async function verifyServiceWorkerCachePruning() {
     './games/outlaw/offline-files.json',
     './games/outlaw/current.js',
     './games/outlaw/deleted-from-repo.js',
+    './games/outlaw/dynamic-save.json',
     './games/zombie-warehouse/deleted.webp',
     './games/168ro/retained-on-invalid-manifest.js'
   ]);
@@ -202,9 +203,29 @@ async function verifyServiceWorkerCachePruning() {
     './games/outlaw/deleted-override.js',
     './profile/user-data.json'
   ]);
+  const previousManifests = new Map([
+    ['/games/outlaw/offline-files.json', ['games/outlaw/current.js', 'games/outlaw/deleted-from-repo.js']],
+    ['/games/zombie-warehouse/offline-files.json', ['games/zombie-warehouse/deleted.webp']]
+  ]);
+  class ResponseStub {
+    constructor(body) { this.body = body; }
+    async json() { return JSON.parse(this.body); }
+  }
+  const manifestCache = {
+    async match(input) {
+      const pathname = new URL(typeof input === 'string' ? input : input.url, origin).pathname;
+      const files = previousManifests.get(pathname);
+      return files ? { async json() { return files; } } : null;
+    },
+    async put(input, response) {
+      const pathname = new URL(typeof input === 'string' ? input : input.url, origin).pathname;
+      previousManifests.set(pathname, await response.json());
+    }
+  };
   const stores = new Map([
     [versionedName, versioned],
     ['nino-ovr', overrides],
+    ['nino-game-manifests', manifestCache],
     ['nino-v41-g1', makeCache([])]
   ]);
   const caches = {
@@ -217,6 +238,7 @@ async function verifyServiceWorkerCachePruning() {
     async match(input, options) {
       const target = new URL(typeof input === 'string' ? input : input.url, origin);
       for (const cache of stores.values()) {
+        if (!cache.entries) continue;
         for (const url of cache.entries) {
           const candidate = new URL(url);
           if (options && options.ignoreSearch ? candidate.pathname === target.pathname : candidate.href === target.href) {
@@ -251,7 +273,7 @@ async function verifyServiceWorkerCachePruning() {
     addEventListener(name, callback) { listeners[name] = callback; }
   };
   vm.runInNewContext(source, {
-    self, caches, fetch, URL, Request: RequestStub, Promise, Array, Set, Map,
+    self, caches, fetch, URL, Request: RequestStub, Response: ResponseStub, Promise, Array, Set, Map,
     importScripts() {}, console
   }, { filename: 'service-worker.js' });
   const waits = [];
@@ -270,6 +292,8 @@ async function verifyServiceWorkerCachePruning() {
   const staleServed = await staleOverrideResponse;
   assert.strictEqual(staleServed, null, 'deleted override is not served after a valid current manifest excludes the path');
   assert(!has(versioned, './games/zombie-warehouse/deleted.webp'), 'deleted assets are pruned for every valid game manifest');
+  assert(has(versioned, './games/outlaw/dynamic-save.json'),
+    'cache entries absent from the previous manifest are preserved as possible user data');
   assert(has(versioned, './games/outlaw/current.js') && has(versioned, './games/outlaw/new.js'),
     'current and newly listed game assets are retained or precached');
   assert(has(versioned, './index.html') && has(overrides, './profile/user-data.json'),
