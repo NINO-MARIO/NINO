@@ -21,11 +21,11 @@ function inspectStackEvidence(input) {
 
   const stack = pullRequest.stack;
   if (stack !== undefined && stack !== null) {
-    if (!isRecord(stack)) {
+    if (!isRecord(stack) || Object.keys(stack).length === 0) {
       return {
         classification: 'unknown',
         nativeStack: false,
-        reason: 'GitHub returned a malformed stack field; do not infer membership.',
+        reason: 'GitHub returned a malformed or empty stack field; do not infer membership.',
         evidence: { source: 'pull_request_rest_resource', stackFieldPresent: true },
         mutationAllowed: false,
       };
