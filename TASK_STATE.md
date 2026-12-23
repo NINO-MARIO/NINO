@@ -203,3 +203,12 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Registered all three new artifacts in `skills/manifest.json` and `tools/file-roles.json`.
 - Important runtime boundary: policy and test code are implemented, but a real durable atomic ledger adapter and an expected-head atomic GitHub base-update adapter are not present in the current connector surface. The executor therefore refuses live migration without those adapters; no persistent worker, crash-safe storage or live autonomous retarget is claimed.
 - Exact-head CI and test execution remain pending after these commits; no pass is claimed.
+
+
+## 2026-12-24 — PostgreSQL durable ledger and reconciliation queue
+
+- Added `tools/autonomous-operation-ledger-postgres.js` and `tools/sql/autonomous-operation-ledger.sql`: transactional operation claims, idempotency fingerprint conflicts, row-lock serialization, revision-CAS completion/failure and durable deduplicated post-action recheck queue.
+- Added `tools/test/autonomous-operation-ledger-postgres.test.js` and focused workflow `.github/workflows/autonomous-command-authority.yml` for syntax and deterministic tests.
+- Updated the command authority executor to carry ledger revisions and persist post-action recheck requests. Missing/empty check evidence now remains unknown rather than being called verified.
+- Runtime boundary: schema/adapter are implemented but no PostgreSQL instance or persistent worker is provisioned/connected in this PR. The base-update connector still has no atomic expected-head compare-and-swap; live PR retarget remains blocked until a conforming adapter exists.
+- Exact-head workflow evidence is pending; no tests are claimed as passed until the new workflow reports success on the latest SHA.
