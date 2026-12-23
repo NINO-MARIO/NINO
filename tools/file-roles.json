@@ -581,5 +581,5 @@
   "tools/test/autonomous-operation-ledger-postgres.test.js": "Regression tests for PostgreSQL ledger claims, idempotency conflicts, revision-CAS, result replay and recheck deduplication",
   ".github/workflows/autonomous-command-authority.yml": "Focused Node 20 syntax and regression workflow for autonomous authority and durable ledger adapters",
   "tools/github-pr-mutation-adapter.js": "GitHub PR mutation adapter with exact-head merge precondition and explicit unsupported atomic base-retarget contract",
-  "tools/test/github-pr-mutation-adapter.test.js": "Regression tests for expected-head merge forwarding and refusal of unguarded PR base updates"
+  "tools/test/github-pr-mutation-adapter.test.js": "Regression tests for expected-head GitHub PR merge adapter and explicit base-retarget limitation"
 }
