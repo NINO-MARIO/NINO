@@ -134,7 +134,14 @@ async function apiRequest(api, method, path, body) {
 function issuePath(number) { return '/repos/' + REPOSITORY + '/issues/' + number; }
 
 async function fetchComments(api, number) {
-  return apiRequest(api, 'GET', issuePath(number) + '/comments?per_page=100');
+  const all = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const batch = await apiRequest(api, 'GET', issuePath(number) + '/comments?per_page=100&page=' + page);
+    if (!Array.isArray(batch)) fail('GitHub comments response is not an array');
+    all.push(...batch);
+    if (batch.length < 100) return all;
+  }
+  fail('task comment history exceeds the safe 1000-comment scan limit');
 }
 
 async function appendReceipt(api, issue, task, state, runId, fence, expiresAt, now, extra, comments) {
