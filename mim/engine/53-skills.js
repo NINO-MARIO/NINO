@@ -143,7 +143,7 @@
     // Dedicated deterministic arithmetic entrypoint for the Multi-Brain adapter.
     // It deliberately reuses the exact parser used by legacy chat.
     calculate(input) {
-      const compact = String(input || '').replace(/\\s+/g, '');
+      const compact = String(input || '').replace(/\s+/g, '');
       if (!compact || compact.length > 256) return null;
       return math(compact);
     },
