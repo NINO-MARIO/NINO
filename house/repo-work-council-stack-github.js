@@ -113,7 +113,8 @@ async function collectStackSnapshot(request, options) {
   const opts = options || {};
   const repositoryParts = isObject(request) && typeof request.repository === 'string'
     ? request.repository.split('/') : [];
-  if (!isObject(request) || !Number.isSafeInteger(request.pull_request_number) ||
+  if (!isObject(request) || Object.keys(request).some(key => !['repository', 'pull_request_number', 'target_base_ref'].includes(key)) ||
+      !Number.isSafeInteger(request.pull_request_number) ||
       request.pull_request_number < 1 || typeof request.target_base_ref !== 'string' ||
       !request.target_base_ref.trim() || request.target_base_ref.length > 200 ||
       !/^[A-Za-z0-9._/-]+$/.test(request.target_base_ref) ||
