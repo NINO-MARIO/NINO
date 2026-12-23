@@ -68,12 +68,14 @@ async function executeBaseMigration(input, adapters) {
     expectedBaseSha: input.expectedBaseSha, targetBase: input.targetBase,
   });
   if (!claim || claim.state !== 'claimed') return { state: claim && claim.state || 'unknown', stage: 'ledger', claim };
+  const ledgerRevision = Number(claim.revision || (claim.record && claim.record.revision));
+  if (!Number.isSafeInteger(ledgerRevision) || ledgerRevision < 1) return { state: 'blocked', stage: 'ledger', reason: 'ledger claim omitted a valid revision' };
   try {
     const live = await adapters.github.getPullRequest(prNumber);
     if (!live || live.state !== 'open' || live.draft || live.headSha !== input.expectedHeadSha ||
         live.baseSha !== input.expectedBaseSha || live.baseBranch === input.targetBase) {
       const result = { state: 'stale', reason: 'live PR state differs from the approved migration snapshot', live };
-      await adapters.ledger.fail(input.operationKey, result, false);
+      await adapters.ledger.fail(input.operationKey, result, false, ledgerRevision);
       return result;
     }
     const moved = await adapters.github.updateBase(prNumber, {
@@ -82,15 +84,16 @@ async function executeBaseMigration(input, adapters) {
     });
     const verified = await verifyPostAction({
       prNumber, expected: { baseBranch: input.targetBase, headSha: input.expectedHeadSha },
-      github: adapters.github,
+      github: adapters.github, queueAdapter: adapters.ledger,
+      operationKey: input.operationKey,
     });
     const result = { state: verified.state === 'verified' ? 'succeeded' : 'needs_recovery', moved, verification: verified };
-    if (result.state === 'succeeded') await adapters.ledger.complete(input.operationKey, result);
-    else await adapters.ledger.fail(input.operationKey, result, true);
+    if (result.state === 'succeeded') await adapters.ledger.complete(input.operationKey, result, ledgerRevision);
+    else await adapters.ledger.fail(input.operationKey, result, true, ledgerRevision);
     return result;
   } catch (error) {
     const result = { state: 'error', message: String(error && error.message || error) };
-    await adapters.ledger.fail(input.operationKey, result, true);
+    await adapters.ledger.fail(input.operationKey, result, true, ledgerRevision);
     return result;
   }
 }
@@ -151,15 +154,25 @@ async function verifyPostAction(input) {
     if (expected.merged === true && actual.merged !== true) mismatches.push('merge state not confirmed');
     if (expected.mergeSha && actual.mergeSha !== expected.mergeSha) mismatches.push('merge SHA mismatch');
   }
-  if (mismatches.length) return { state: 'mismatch', mismatches, recheckRequired: true, queue: { kind: 'post_action_reconcile', prNumber: input.prNumber } };
   const checks = actual && Array.isArray(actual.checks) ? actual.checks : null;
-  const pending = checks ? checks.filter(c => c.conclusion !== 'success' && c.status !== 'completed') : [];
-  const failed = checks ? checks.filter(c => c.status === 'completed' && c.conclusion !== 'success') : [];
-  const state = failed.length ? 'checks_failed' : pending.length ? 'checks_pending' : checks ? 'verified' : 'state_verified_checks_unknown';
-  return {
-    state, actual, recheckRequired: state !== 'verified',
-    queue: state === 'verified' ? null : { kind: 'post_action_reconcile', prNumber: input.prNumber, reason: state },
+  const pending = checks ? checks.filter(c => c.status !== 'completed' && c.conclusion !== 'success' && c.state !== 'success') : [];
+  const failed = checks ? checks.filter(c => (c.status === 'completed' || c.state === 'completed') && c.conclusion !== 'success' && c.state !== 'success') : [];
+  const state = mismatches.length ? 'mismatch'
+    : failed.length ? 'checks_failed'
+      : !checks || checks.length === 0 ? 'state_verified_checks_unknown'
+        : pending.length ? 'checks_pending' : 'verified';
+  const queue = state === 'verified' ? null : {
+    kind: 'post_action_reconcile', prNumber: input.prNumber, reason: state,
+    operationKey: input.operationKey || null,
+    dedupeKey: [input.operationKey || 'unscoped', input.prNumber, state, actual && actual.headSha || 'unknown'].join(':'),
   };
+  if (queue && input.queueAdapter && typeof input.queueAdapter.enqueueRecheck === 'function') {
+    const queued = await input.queueAdapter.enqueueRecheck(queue);
+    if (!queued || (queued.queued !== true && queued.deduplicated !== true)) {
+      return { state: 'recheck_queue_failed', actual, queue, queueError: queued || null, recheckRequired: true };
+    }
+  }
+  return { state, actual, mismatches, recheckRequired: state !== 'verified', queue };
 }
 
 module.exports = {
