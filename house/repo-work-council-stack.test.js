@@ -1,0 +1,156 @@
+'use strict';
+
+const assert = require('assert');
+const stack = require('./repo-work-council-stack.js');
+const github = require('./repo-work-council-stack-github.js');
+
+const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40), d = 'd'.repeat(40), e = 'e'.repeat(40);
+const now = '2026-12-23T12:00:00.000Z';
+
+function snapshot(overrides) {
+  const value = {
+    schema_version: 1, repository: 'NINO-MARIO/NINO', root_pr_number: 20,
+    target_base_ref: 'main', target_base_sha: a,
+    source_pr: { number: 20, head_sha: e, state: 'open', merged: false, mergeable: true },
+    current_base: { ref: 'parent-branch', sha: b },
+    pull_requests: [
+      { number: 20, state: 'open', merged: false, draft: false, head_ref: 'child', head_sha: e,
+        base_ref: 'parent-branch', base_sha: b, merge_commit_sha: null, parent_pr_number: 10,
+        base_relation_status: 'exact', changed_paths: ['src/child.js'], changed_paths_complete: true },
+      { number: 10, state: 'closed', merged: true, draft: false, head_ref: 'parent-branch', head_sha: c,
+        base_ref: 'main', base_sha: a, merge_commit_sha: d, parent_pr_number: null,
+        base_relation_status: 'none', changed_paths: ['src/parent.js'], changed_paths_complete: true },
+    ],
+    lineage_complete: true, lineage_issues: [],
+    current_base_to_target: { base_sha: b, head_sha: a, merge_base_sha: b, status: 'ahead', files_complete: true },
+    target_to_source: { base_sha: a, head_sha: e, merge_base_sha: a, status: 'ahead', files_complete: true },
+    merged_ancestor_checks: [{ pr_number: 10, merge_commit_sha: d, target_sha: a, merge_base_sha: d }],
+    path_audit: { complete: true, shared_path_review: [] },
+    observed_at: now,
+  };
+  return Object.assign(value, overrides || {});
+}
+
+function response(value, status) {
+  return { ok: status === undefined || status === 200, status: status || 200,
+    headers: { get: () => null }, json: async () => value };
+}
+function fixtureFetch(overrides) {
+  const calls = [];
+  const root = {
+    number: 20, state: 'open', merged: false, draft: false, mergeable: true,
+    head: { ref: 'child', sha: e, repo: { full_name: 'NINO-MARIO/NINO' } },
+    base: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
+    merge_commit_sha: null,
+  };
+  const parent = {
+    number: 10, state: 'closed', merged_at: now, draft: false, merge_commit_sha: d,
+    head: { ref: 'parent-branch', sha: c, repo: { full_name: 'NINO-MARIO/NINO' } },
+    base: { ref: 'main', sha: a, repo: { full_name: 'NINO-MARIO/NINO' } },
+  };
+  const values = Object.assign({
+    '/pulls/20': root,
+    '/pulls?state=all&per_page=100&page=1': [root, parent],
+    '/pulls/20/files?per_page=100&page=1': [{ filename: 'src/child.js' }],
+    '/pulls/10/files?per_page=100&page=1': [{ filename: 'src/parent.js' }],
+    '/branches/main': { name: 'main', commit: { sha: a } },
+    ['/compare/' + b + '...' + a]: { status: 'ahead', ahead_by: 3, behind_by: 0, base_commit: { sha: b }, merge_base_commit: { sha: b }, files: [{ filename: 'src/base.js' }] },
+    ['/compare/' + a + '...' + e]: { status: 'ahead', ahead_by: 2, behind_by: 0, base_commit: { sha: a }, merge_base_commit: { sha: a }, files: [{ filename: 'src/child.js' }] },
+    ['/compare/' + d + '...' + a]: { status: 'behind', ahead_by: 0, behind_by: 1, base_commit: { sha: d }, merge_base_commit: { sha: d }, files: [] },
+  }, overrides || {});
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init });
+    const path = url.replace('https://api.github.com/repos/NINO-MARIO/NINO', '');
+    if (Object.prototype.hasOwnProperty.call(values, path)) return response(values[path]);
+    return response({ message: 'Not Found' }, 404);
+  };
+  return { fetchImpl, calls };
+}
+
+let passed = 0;
+function check(name, fn) { fn(); passed++; console.log('ok   repo-work-council-stack: ' + name); }
+
+check('accepts exact forward ancestry, merged parent inclusion, complete paths', () => {
+  const result = stack.evaluateStackReadiness(snapshot());
+  assert.strictEqual(result.decision, 'ready_for_retarget_review');
+  assert.strictEqual(result.ready_to_retarget, true);
+  assert.strictEqual(result.required_after_move.length >= 4, true);
+});
+check('blocks an open ancestor even when GitHub mergeable is true and checks are green', () => {
+  const s = snapshot();
+  s.pull_requests[1].state = 'open';
+  s.pull_requests[1].merged = false;
+  s.pull_requests[1].merge_commit_sha = null;
+  s.merged_ancestor_checks = [];
+  assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'blocked');
+});
+check('blocks backwards base movement', () => {
+  const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, merge_base_sha: a, files_complete: true } });
+  assert(stack.evaluateStackReadiness(s).blockers.includes('current base is not proven as an ancestor of the target base'));
+});
+check('blocks target that is not an ancestor of source head', () => {
+  const s = snapshot({ target_to_source: { base_sha: a, head_sha: e, merge_base_sha: b, files_complete: true } });
+  assert(stack.evaluateStackReadiness(s).blockers.includes('target base is not proven as an ancestor of the source head'));
+});
+check('blocks stale parent branch head and incomplete lineage', () => {
+  const s = snapshot();
+  s.pull_requests[0].base_relation_status = 'stale';
+  assert(stack.evaluateStackReadiness(s).blockers.some(x => x.includes('stale parent-base SHA')));
+  s.lineage_complete = false;
+  assert(stack.evaluateStackReadiness(s).blockers.includes('PR ancestor lineage is incomplete'));
+});
+check('blocks missing merge commit inclusion and incomplete changed paths', () => {
+  const s = snapshot({ merged_ancestor_checks: [], path_audit: { complete: false, shared_path_review: [] } });
+  const result = stack.evaluateStackReadiness(s);
+  assert(result.blockers.some(x => x.includes('does not prove inclusion')));
+  assert(result.blockers.includes('changed-path comparison is incomplete; shared-path review cannot be trusted'));
+});
+check('keeps shared-path overlaps as explicit review flags, not fabricated conflicts', () => {
+  const s = snapshot({ path_audit: { complete: true, shared_path_review: [{ path: 'src/shared.js', pull_requests: [10, 20] }] } });
+  const result = stack.evaluateStackReadiness(s);
+  assert.strictEqual(result.decision, 'ready_for_retarget_review');
+  assert.strictEqual(result.review_flags.length, 1);
+});
+check('five roles report only deterministic evidence projections', () => {
+  const report = stack.buildFiveRoleReport(snapshot());
+  assert.strictEqual(report.turns.length, 5);
+  assert.deepStrictEqual(report.turns.map(x => x.persona), ['Raven', 'Lumen', 'Vesper', 'Kiro', 'NINO']);
+  assert(report.execution_model.includes('not five independent'));
+});
+check('live collector reads PR ancestry, target branch and exact comparisons without writes', async () => {
+  const fixture = fixtureFetch();
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.report.synthesis.decision, 'ready_for_retarget_review');
+  assert(fixture.calls.every(call => call.init.method === 'GET'));
+  assert(fixture.calls.some(call => call.url.includes('/compare/' + b + '...' + a)));
+});
+check('live collector blocks stale parent SHA despite mergeable metadata', async () => {
+  const fixture = fixtureFetch({
+    '/pulls?state=all&per_page=100&page=1': [
+      { number: 20, state: 'open', merged: false, draft: false,
+        head: { ref: 'child', sha: e, repo: { full_name: 'NINO-MARIO/NINO' } },
+        base: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } } },
+      { number: 10, state: 'closed', merged_at: now, merge_commit_sha: d, draft: false,
+        head: { ref: 'parent-branch', sha: c, repo: { full_name: 'NINO-MARIO/NINO' } },
+        base: { ref: 'main', sha: a, repo: { full_name: 'NINO-MARIO/NINO' } } },
+    ],
+  });
+  const result = await github.collectStackSnapshot({ repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main' },
+    { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, true);
+  assert(result.report.synthesis.blockers.some(x => x.includes('does not match parent PR')));
+});
+check('rejects non-GitHub API hosts and malformed requests without network access', async () => {
+  let called = false;
+  const fetchImpl = async () => { called = true; throw new Error('unexpected'); };
+  assert.strictEqual((await github.collectStackSnapshot({ repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main' },
+    { fetchImpl, apiBase: 'https://example.com' })).ok, false);
+  assert.strictEqual((await github.collectStackSnapshot({ repository: '../escape', pull_request_number: 20, target_base_ref: 'main' },
+    { fetchImpl })).ok, false);
+  assert.strictEqual(called, false);
+});
+
+console.log('PASS ' + passed + ' Council PR stack assertions');
