@@ -129,15 +129,16 @@ function validatePullRequestTasks({ baseSha, headSha, git = defaultGit }) {
   try { git(['merge-base', '--is-ancestor', baseSha, headSha]); }
   catch (_) { invalid('pull request head must descend from its exact base SHA'); }
   const changed = git([
-    'diff', '--name-only', '-z', '--diff-filter=ACMR',
-    baseSha + '...' + headSha, '--', TASK_DIR,
+    'diff', '--name-only', '-z', baseSha + '...' + headSha,
   ]).toString('utf8').split('\0').filter(Boolean);
   if (changed.length < 1) invalid('pull request contains no repository task JSON files');
   const summaries = [];
   const seen = new Set();
   for (const path of changed) {
-    if (!TASK_PATH.test(path)) invalid('changed task path is outside the approved task directory');
-    const raw = git(['show', headSha + ':' + path]);
+    if (!TASK_PATH.test(path)) invalid('pull request may change only .nino/tasks/<task_id>.json files');
+    let raw;
+    try { raw = git(['show', headSha + ':' + path]); }
+    catch (_) { invalid('task file must exist in PR head; deletions are not valid task submissions'); }
     const result = validateTaskJson(raw, { path, expectedBaseSha: baseSha });
     if (seen.has(result.task_id)) invalid('duplicate task_id in pull request');
     seen.add(result.task_id);
