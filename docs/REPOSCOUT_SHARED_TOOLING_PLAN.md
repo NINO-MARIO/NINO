@@ -220,3 +220,82 @@ The capability boundaries remain strict:
 - Task Graph is structural analysis over validated task snapshots. It does not create task state, leases, reservations, sessions, or dispatch decisions.
 - Worker Coordination is advisory design only. Any future execution path requires separate owner approval, authorization, leases/fencing, cancellation, idempotent delivery, persistence, and exact-head tests.
 - The current trusted admission controller remains the authority; the legacy scheduler PR stack is not activated by this consolidation.
+
+
+---
+
+## 7. Current capability-preservation audit — 2026-12-23
+
+Observed target: `main` at `b7dd2dd536b8ec8fa782ea3ed666c3277230032a`. This is a source-level and repository-metadata audit; it does not claim that every documented integration is deployed or every path is reachable in a live device session.
+
+### 7.1 Existing tools to reuse
+
+| Capability | Existing implementation / evidence | Consumer boundary | Consolidation decision |
+|---|---|---|---|
+| Repository tree, outline, read, grep, history, multi-read, function read, diagnosis | `github-agent.js` registry `T` and `window.ninoGH`; `js/term.js` GH dispatcher | Terminal Agent read-only profile; Code-mode uses the shared facade | Keep one implementation; preserve exact read-only allowlist |
+| Repository edit/create/delete/move/commit/restore/PR | `github-agent.js` registry and existing Code-mode approval paths | Write-capable Code Workshop / authorized maintainer only | Do not expose through Terminal read-only profile or Code Explorer |
+| Native shell | `js/term.js` native `/system/bin/sh` bridge | Device-local Terminal Agent; user confirmation and dangerous-command confirmation remain | Keep separate from GitHub API tools; never use shell to evade repo-scoped GH reads |
+| Code execution | `js/orchestrator-tools.js` `run_js` Worker sandbox with timeout and removed network/browser globals | Code-mode tool dispatcher | Reuse its bounded execution contract; do not turn it into arbitrary repository shell |
+| Orchestration common tools | `js/orchestrator-tools.js` dispatches common, GH, memory, ask-user, web-fetch, run-js and diagnostic/recovery operations | In-app Code-mode Orchestrator | Keep adapters and result/error semantics; audit each capability before sharing it |
+| Task budgets / progress | `nino-agent.js` time/token allowance, progress and sleep-mode controls | In-app task session | Reuse its state model; do not claim it is a background worker scheduler |
+| House envelopes and deduplication | `house/conversation-bus.js` | House protocol consumers | Keep as the canonical message contract; do not create a second bus |
+| House task/agent validation and status aggregation | `house/coordination-model.js`, `house/coordinator.js` | Read-only coordination snapshot | Preserve its advisory/read-only boundary; it does not claim leases or execute tasks |
+| Council personas and presentation | `house/clone-thinking-personas.js`, adapters, visual registry and report contract | Council reporting | Keep the five canonical roles and verified-asset requirement; no provider identity or tool authority is implied |
+| Multi-Brain | `mim/engine/02-brain-registry.js`, existing adapters and skill/parser files | MiM / local brain consumers | Register specialists through the existing interface; do not duplicate parsers or expose personal MiM memory to network tools |
+
+### 7.2 Integrations that remain designs or opt-in bridges
+
+- RepoScout shared registry/dispatcher: the audit confirms an existing GitHub Agent registry and facade. A second engine is not justified; Phase B should be a capability contract and adapters around the existing facade.
+- Code Explorer: the previous RepoScout audit did not find a separate consumer. Do not invent a consumer or claim it is already wired.
+- Claude Code same-task bridge: documented as an opt-in local hook; it does not wake an idle session and does not prove context was injected or read without runtime evidence.
+- House Bus: protocol and validation foundation; a posted message is not equivalent to fetched, injected, acknowledged or completed.
+- Claude.ai Remote MCP / Team Gateway: Phase 0 design only. No deployment, OAuth, external endpoint, or connected runtime is claimed.
+- NINO Dot Agent: design proposal; reuse existing task journal, local memory, brain registry and Android lifecycle only after auditing their real persistence and runtime reachability.
+- External ChatGPT/GitHub/Render tools available to a development session are host-side integrations, not automatically NINO APK capabilities. Do not copy credentials or imply the app can call them.
+
+### 7.3 Preserve benefits while consolidating
+
+1. **One implementation, many adapters:** keep `window.ninoGH` as the existing shared repository implementation. Add a typed capability descriptor and consumer adapters only after tests prove equivalent behavior.
+2. **Separate capability profiles:** Terminal/Explorer read-only; Code Workshop write-capable after explicit authorization; maintainer merge/release/deploy remain separate capabilities.
+3. **One canonical House protocol:** House Bus owns message envelopes, deduplication and checkpoint schema. Consumer-specific adapters own delivery state.
+4. **One task/brain substrate:** reuse existing task journals and Brain Registry. MiM private memory remains local and must not enter shared House messages, online provider prompts, or evidence artifacts without explicit owner consent.
+5. **One evidence model:** all reports bind claims to repository/ref/full SHA, observation time, source and test. Stale evidence expires after relevant SHA/version changes.
+6. **Compatibility first:** keep current public APIs and adapters while consumers migrate; remove duplicate code only after call-site search, consumer integration tests, and a rollback path.
+7. **No privilege widening:** a shared registry is metadata/dispatch reuse, not a shared permission grant. Deny unknown tools and unknown consumers by default.
+8. **No silent feature deletion:** record the capability, current implementation, consumers, tests, replacement, and deprecation evidence before removing any old path.
+
+### 7.4 Active conveyor snapshot and merge decisions
+
+At this audit, 24 pull requests were open. Several were stacked on parent branches rather than based directly on current `main`. Keep their dependency order; do not retarget every child to `main` at once.
+
+- PR #404 (Council reporting/base-readiness contract) was merged into `main` at `b7dd2dd536b8ec8fa782ea3ed666c3277230032a` after all reported exact-head required checks completed successfully.
+- PR #382 (Math Brain adapter) had all listed checks successful on its head, but its compare against the current target was `diverged` (20 commits ahead / 5 behind), and GitHub reported `mergeable=false`, `mergeable_state=dirty`. Do not merge until its changed paths, especially the large admission-map change, are reconciled against current main and the new head is retested.
+- PR #380 (Vaelthir creator-language mode) had successful checks on its recorded head, but its base snapshot was stale and mergeability had not been established. Preserve as a candidate; refresh the target and rerun checks before merge.
+- PR #378, #357 and #341 had a failing Trusted-base admission check in the observed check snapshot. Do not bypass it; inspect the failing evidence and repair the admission record/contract first.
+- PRs #391–#399 form a dependent conveyor chain. Preserve parent-first ordering and branch ancestry; do not collapse the chain by retargeting children directly to main.
+- PR #350 and #378 both concern interrupted orchestrator work. Review overlapping lifecycle/idempotency contracts before merging either independently.
+- PR #358 and #379 both touch House capability/admission evidence. Reconcile their shared registry/test paths before combining.
+- PRs #376, #377 and #381 contain useful policy/research/multi-brain documentation. Their stale-base state means the current exact-head checks are not a substitute for validating a refreshed integration candidate.
+
+This snapshot is historical evidence for the 2026-12-23 audit, not a live status feed. Re-fetch every PR head/base/check before acting.
+
+### 7.5 Base-readiness state machine
+
+Every conveyor report starts with one of these states:
+
+- `blocked`: missing/unknown SHA, stale or failed exact-head checks, unresolved dependencies, conflicts, unreviewed diff, or unreviewed protected paths.
+- `already_on_target`: candidate's observed base is already the current target; no base move is needed.
+- `ready_for_retarget_review`: all required evidence is present and a human/operator may review a base update. This state does not authorize retarget, merge, release or deployment.
+
+After any base/head update, rerun all required checks on the new exact head. Merge only when GitHub's current merge result and repository protections permit it.
+
+### 7.6 Recommended implementation order
+
+1. Complete current PR/branch/consumer inventory and assign one owner per shared path.
+2. Reconcile admission evidence for existing branches; do not make the admission filter weaker.
+3. Land the smallest safe capability contract around the existing GH facade.
+4. Integrate Terminal Agent and Code-mode adapters without changing their permission profiles.
+5. Add Code Explorer only after confirming its actual UI/consumer entry point.
+6. Connect House consumers through the existing envelope/cursor/checkpoint contracts; do not describe protocol-only pieces as live workers.
+7. Continue specialist brain PRs parent-first, with local/private data boundaries preserved.
+8. Only then consider remote MCP/Render gateway implementation; deployment, credentials and paid resources remain separate owner-controlled steps.
