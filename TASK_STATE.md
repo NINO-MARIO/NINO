@@ -107,3 +107,19 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Current main rechecked: `1c9913c77a7f1f19b6f5174d81634a21697eff75`. Open PR count rechecked: 25. Changed-path inventory for every open PR remains incomplete; no PR lifecycle mutation was made.
 - PR #407 current head: `4b667317e921f5580a1e0442113f322c3c648c9a`, base: `1c9913c77a7f1f19b6f5174d81634a21697eff75`. Latest observed check snapshot: 30 completed check runs; pending: 0. Per-check results are available from the exact-head GitHub Check Runs; skipped/cancelled results are not passes.
 - Next action: open one documentation-only PR for owner review. Do not merge it or treat the proposal as active policy without owner decision on C1–C4.
+
+
+---
+
+## Consolidated Terminal Agent / GitHub conveyor candidate — 2026-12-23
+
+- Owner-authorized consolidation candidate: [PR #409](https://github.com/NINO-MARIO/NINO/pull/409), draft, base `main`.
+- Candidate branch: `integrate/gideon-terminal-agent-conveyor-2026-12-23`; starting main SHA: `1c9913c77a7f1f19b6f5174d81634a21697eff75`.
+- Consolidates verified useful source changes from owner-attributed PRs #391–#398, Council evidence/report PR #399, and Gideon decision-engine PR #408 into one clean main-based candidate. Source PRs remain open and unchanged for traceability until this candidate passes exact-head validation.
+- Includes Terminal Agent workspace/lifecycle, bounded repair and evidence/dependency policy; GitHub Agent feature-branch-only targeting; untrusted tool-output boundary; security trust policy; conveyor topology/idempotency/recovery/bottleneck logic; Council evidence report and read-only GitHub stack collector; Gideon decision engine and non-deferrable Terminal Agent protocol gate.
+- House test registration and `tools/file-roles.json` were reconciled; file-role registry contains 559 entries. Current main versions of shared docs were preserved where the old stacked branches were stale.
+- `house/CODEMAP.md` was intentionally not copied because it is generated output; regenerate only through its canonical generator.
+- Candidate currently has 54 changed files. CI must be checked against the latest exact PR #409 head; all source-PR check results are stale for this integrated head.
+- Host shell/local checkout remains NOT_AVAILABLE in this session. GitHub API file operations are not a claim of running Terminal Agent locally.
+- No merge, force-push, protected workflow change, secret/settings change, release, or deployment was performed.
+- Next action: run and inspect exact-head House, Terminal Agent browser integration, Android local unit tests, and applicable trusted admission/Merge Guard checks; resolve any integration failures before marking the PR ready.
