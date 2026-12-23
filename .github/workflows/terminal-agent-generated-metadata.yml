@@ -391,6 +391,24 @@ jobs:
           TRUSTED="$GITHUB_WORKSPACE/trusted"
           TEST_ROOT="$RUNNER_TEMP/nino-trusted-regression"
           mkdir -p "$TEST_ROOT/tools/test"
+          SOURCE="$CANDIDATE/android/app/src/main/java/app/nino/HomeActivity.kt"
+          for rel in android android/app android/app/src android/app/src/main android/app/src/main/java android/app/src/main/java/app android/app/src/main/java/app/nino; do
+            if [ -L "$CANDIDATE/$rel" ]; then
+              echo "::error::Refusing symlink in candidate regression input: $rel"
+              exit 1
+            fi
+          done
+          if [ -L "$SOURCE" ] || [ ! -f "$SOURCE" ]; then
+            echo "::error::Candidate HomeActivity.kt is missing or is a symlink"
+            exit 1
+          fi
+          SOURCE_REAL="$(realpath "$SOURCE")"
+          case "$SOURCE_REAL" in
+            "$CANDIDATE"/*) ;;
+            *) echo "::error::Candidate HomeActivity.kt resolves outside candidate checkout"; exit 1 ;;
+          esac
+          mkdir -p "$TEST_ROOT/android/app/src/main/java/app/nino"
+          cp -- "$SOURCE" "$TEST_ROOT/android/app/src/main/java/app/nino/HomeActivity.kt"
 
           cp "$TRUSTED/tools/script-filter.test.js" "$TEST_ROOT/tools/script-filter.test.js"
           cp "$CANDIDATE/tools/script-filter.js" "$TEST_ROOT/tools/script-filter.js"
