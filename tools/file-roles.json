@@ -277,7 +277,7 @@
   "mim/engine/59-brain-stats.js": "สถิติ neuropil: จำนวน ค่าเฉลี่ย ต่ำสุด สูงสุด และแยกภูมิภาค นับเฉพาะข้อมูลวิจัย",
   "mim/engine/60-brain-policy.js": "สมองตัดสินใจจาก FlyBrain: ระหว่าง related กับ alt ค่าเริ่มต้นเลือก related เสมอ เรียนจากผลตอบรับ จำในคีย์ nino_mim_brain_v1 และตอบ Oracle กับสถิติ",
   "mim/engine/61-spiking.js": "สมองสไปก์ LIF แบบสังเกตอย่างเดียว: เก็บความสัมพันธ์คู่อักษรกับคำตอบ เรียนจากฟีดแบคล่าสุด ไม่เปลี่ยนคำตอบ",
-  "mim/engine/63-adapters.js": "อะแดปเตอร์ตัวแรกที่นำความรู้ภาษาไทยแบบตารางของ Primary เข้า Brain Registry โดยคง API เดิมไว้",
+  "mim/engine/63-adapters.js": "อะแดปเตอร์เชื่อมผู้เชี่ยวชาญเดิมเข้ากับ Brain Registry รวม Thai Primary, Keyboard, Fly และ Math Brain",
   "mim/engine/68-primary-fallback.js": "ตัวเชื่อม Multi-Brain แบบออฟไลน์สำหรับคำตอบสำรองจากตารางภาษาไทยที่ตรวจสอบแล้ว ไม่เขียนความจำและไม่เรียกเครือข่าย",
   "mim/mixlm-infer.js": "ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python",
   "mim/neuropil-map.html": "หน้าแผนที่ neuropil สมองแมลงวัน (อ่านอย่างเดียว) ออกแบบสำหรับมือถือ 390 px ค้นหาและดูค่า pre/post",
@@ -286,7 +286,7 @@
   "mim/tests/brain-policy-test.js": "เทสต์สมองตัดสินใจ: พฤติกรรมเริ่มต้นไม่เปลี่ยน การเรียน การจำถาวร Oracle และสถิติ",
   "mim/tests/brain-refs-regression-test.js": "MiM regression tests for uncertainty signaling, cancellation, and recovery after cancellation",
   "mim/tests/brain-refs-test.js": "เทสต์ระยะที่ 1-2: การอ้างอิงและขั้นตอนคิดต่อคำตอบ ไม่มีการส่งต่อโมเดลภายนอก โมเดลเลือกเฉพาะกลุ่มที่ผ่านเกณฑ์เดิม",
-  "mim/tests/brain-registry-adapters-test.js": "ทดสอบอะแดปเตอร์ Thai Primary ผ่าน Brain Registry ทั้งคำตอบที่รู้และการ abstain เมื่อไม่รู้",
+  "mim/tests/brain-registry-adapters-test.js": "จุดเริ่มชุดทดสอบ House CI สำหรับสัญญาอะแดปเตอร์ Brain Registry แบบออฟไลน์",
   "mim/tests/brain-registry-test.js": "ทดสอบสัญญา Brain Registry แบบออฟไลน์: ลงทะเบียน, capability, consent, cancellation, timeout และข้อผิดพลาด",
   "mim/tests/charlm-infer-test.js": "เทสต์ node: ผล JS ตรงกับ Python ทุกตำแหน่งจาก fixtures/charlm-expected.json, ตัวกรองอักษร, ไม่มีเครือข่าย, ไม่มีน้ำหนักแล้วไม่พัง, ความเร็ว",
   "mim/tests/charlm-suggest-popup-test.js": "เทสต์เบราว์เซอร์: คำแนะนำพิมพ์ต่อในป็อปอัพมิ้ม ค่าเริ่มต้นปิด เปิดแล้วแสดง กดรับเติมคำ จำค่าหลังรีโหลด",
@@ -517,5 +517,7 @@
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
   "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
   "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md": "Canonical owner-supplied Council visual identity registry, fail-closed asset mapping, and integrity-verification contract",
-  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance"
+  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
+  "mim/engine/53-skills.js": "เครื่องมือทักษะ MiM แบบกำหนดผลแน่นอน รวม parser เลขคณิตที่ Math Brain เรียกใช้",
+  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต และการ abstain"
 }

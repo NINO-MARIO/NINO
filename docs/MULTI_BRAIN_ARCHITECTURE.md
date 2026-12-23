@@ -286,3 +286,15 @@ At the beginning of a new work session:
 5. Do not ask the owner to repeat requirements already recorded here.
 
 **Owner approval recorded:** Proceed with the architecture/audit direction described above and keep this document as the durable source of project intent. Large implementation changes remain staged behind the audit and review process; this approval is not permission to bypass tests, privacy boundaries, or PR safeguards.
+
+
+
+## 14. Math Brain adapter implementation — 2026-12-23
+
+- Added `NINO.Skills.calculate(expression)` as a dedicated entrypoint that delegates to the exact existing arithmetic parser used by legacy MiM chat; no second parser was introduced.
+- Added local-only Registry capability `math.calculate` in `63-adapters.js`, with async and explicitly synchronous execution paths.
+- The adapter returns structured numeric results and provenance pointing to `mim/engine/53-skills.js`; unsupported syntax abstains instead of guessing.
+- Added input length/type checks, operand/result range checks, and explicit divide-by-zero errors.
+- Added `mim/tests/math-brain-adapter-test.js` for arithmetic, sync invocation, invalid input, range, divide-by-zero, and abstention; wired it into the House CI workflow.
+- This adapter is callable through the Registry. It is not yet automatically invoked by ordinary MiM chat or the general Multi-Brain pipeline.
+- Validation status must be taken from the exact PR-head GitHub Actions run; source changes and test presence alone are not proof that tests passed.
