@@ -42,4 +42,81 @@ const wrongBase = { ...base, baseSha: 'f'.repeat(40) };
 assert.strictEqual(evaluateEvidence(wrongBase, DEEP).accepted, false);
 assert.strictEqual(evaluateEvidence(null, DEEP).accepted, false);
 
-console.log('admission-policy: 19 assertions passed');
+
+const {
+  resolveDependencyGraph,
+  evaluateConveyorConfidence,
+  CONFIDENCE_DIMENSIONS,
+} = require('../terminal-agent-loop-policy');
+
+const parentMergeSha = '1'.repeat(40);
+const verifiedMainSha = '2'.repeat(40);
+const graphReady = resolveDependencyGraph([
+  { id: 'parent', dependsOn: [], state: 'merged_and_verified', mergeSha: parentMergeSha, mainSha: verifiedMainSha, evidenceRef: 'github://pr/parent/merge' },
+  { id: 'child', dependsOn: ['parent'], state: 'open', evidenceRef: 'github://pr/child/head' },
+], 'child');
+assert.strictEqual(graphReady.ok, true);
+assert.deepStrictEqual(graphReady.order, ['parent', 'child']);
+assert.strictEqual(graphReady.targetStatus, 'ready');
+
+const dimensions = Object.fromEntries(
+  Object.keys(CONFIDENCE_DIMENSIONS)
+    .filter(name => name !== 'dependencies')
+    .map(name => [name, { status: 'pass', evidenceRef: 'github://evidence/' + name }]),
+);
+const confidenceReady = evaluateConveyorConfidence(dimensions, graphReady);
+assert.strictEqual(confidenceReady.decision, 'ready');
+assert.strictEqual(confidenceReady.score, 100);
+assert.strictEqual(confidenceReady.mergeEligible, true);
+assert.strictEqual(confidenceReady.scoreMeaning.includes('not probability'), true);
+
+const waitingGraph = resolveDependencyGraph([
+  { id: 'parent', dependsOn: [], state: 'open', evidenceRef: 'github://pr/parent/head' },
+  { id: 'child', dependsOn: ['parent'], state: 'open', evidenceRef: 'github://pr/child/head' },
+], 'child');
+assert.strictEqual(waitingGraph.targetStatus, 'waiting');
+assert.strictEqual(evaluateConveyorConfidence(dimensions, waitingGraph).decision, 'waiting');
+
+const missingGraph = resolveDependencyGraph([
+  { id: 'child', dependsOn: ['missing-parent'], state: 'open', evidenceRef: 'github://pr/child/head' },
+], 'child');
+assert.strictEqual(missingGraph.ok, false);
+assert.strictEqual(missingGraph.targetStatus, 'unknown');
+assert.strictEqual(evaluateConveyorConfidence(dimensions, missingGraph).mergeEligible, false);
+
+const cycleGraph = resolveDependencyGraph([
+  { id: 'a', dependsOn: ['b'], state: 'open', evidenceRef: 'github://pr/a/head' },
+  { id: 'b', dependsOn: ['a'], state: 'open', evidenceRef: 'github://pr/b/head' },
+], 'a');
+assert.strictEqual(cycleGraph.targetStatus, 'blocked');
+assert.strictEqual(evaluateConveyorConfidence(dimensions, cycleGraph).decision, 'blocked');
+
+const unverifiedMergeGraph = resolveDependencyGraph([
+  { id: 'parent', dependsOn: [], state: 'merged_unverified', evidenceRef: 'github://pr/parent/merge' },
+  { id: 'child', dependsOn: ['parent'], state: 'open', evidenceRef: 'github://pr/child/head' },
+], 'child');
+assert.strictEqual(unverifiedMergeGraph.targetStatus, 'unknown');
+
+const noRef = { ...dimensions, checks: { status: 'pass' } };
+const noRefResult = evaluateConveyorConfidence(noRef, graphReady);
+assert.strictEqual(noRefResult.decision, 'unknown');
+assert.strictEqual(noRefResult.mergeEligible, false);
+assert(noRefResult.problems.some(x => x.includes('pass claim has no evidence reference')));
+
+const pendingChecks = { ...dimensions, checks: { status: 'pending', evidenceRef: 'github://checks/current-head' } };
+assert.strictEqual(evaluateConveyorConfidence(pendingChecks, graphReady).decision, 'waiting');
+
+const failedGuard = { ...dimensions, mergeGuard: { status: 'fail', evidenceRef: 'github://merge-guard/failure' } };
+const failedGuardResult = evaluateConveyorConfidence(failedGuard, graphReady);
+assert.strictEqual(failedGuardResult.decision, 'blocked');
+assert.strictEqual(failedGuardResult.score, 88);
+assert.strictEqual(failedGuardResult.mergeEligible, false);
+
+const staleFreshness = { ...dimensions, freshness: { status: 'stale', evidenceRef: 'github://checks/old-head' } };
+assert.strictEqual(evaluateConveyorConfidence(staleFreshness, graphReady).decision, 'blocked');
+assert.throws(() => resolveDependencyGraph([
+  { id: 'same', dependsOn: [], state: 'open', evidenceRef: 'one' },
+  { id: 'same', dependsOn: [], state: 'open', evidenceRef: 'two' },
+], 'same'), /duplicate dependency node/);
+
+console.log('admission-policy + conveyor-confidence: dependency and evidence assertions passed');
