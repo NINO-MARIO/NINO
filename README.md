@@ -164,6 +164,10 @@ The six-stage loop below is the practical path from repository discovery to evid
 
 **กาแฟพร้อมแล้ว Repository เปิดอยู่ — Let's explore, discover, and grow together.**
 
+## นโยบายรักษาความสามารถ
+
+[Capability Preservation & Continuous Advancement Policy](docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) — ห้ามถดถอยหรือทำให้ความสามารถเดิมที่มีประโยชน์ รวมถึงการทำงานร่วมกับ ChatGPT/GitHub automation หายไปโดยไม่มีการประเมิน หลักฐาน และกระบวนการอนุมัติที่เหมาะสม
+
 ## โครงสร้างและเอกสาร
 รายละเอียดไฟล์ปัจจุบันอยู่ใน `NOW.md` ซึ่งสร้างอัตโนมัติ ไม่ต้องคัดลอกรายการไฟล์ทั้งหมดมาไว้ใน README ทุกครั้งที่มีการเปลี่ยนแปลงเล็กน้อย
 
