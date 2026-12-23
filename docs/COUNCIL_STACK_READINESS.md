@@ -18,7 +18,7 @@ These are five role projections in one deterministic report, not five independen
 
 ## Hard readiness gates
 
-The GitHub adapter (house/repo-work-council-stack-github.js) reads the requested PR, bounded all-state PR listings, target branch, PR changed-file pages, and exact-SHA compare endpoints. It verifies:
+The GitHub adapter (house/repo-work-council-stack-github.js) reads the requested PR, bounded all-state PR listings, target branch, PR changed-file pages, and exact-SHA compare endpoints. It re-reads the complete PR listing as well as every selected ancestor and target ref before accepting the snapshot, so a new or changed branch-to-parent candidate during collection blocks the report. It verifies:
 
 - the PR parent chain is complete and acyclic;
 - a child PR's base SHA equals the matched parent PR's exact head SHA;
