@@ -177,7 +177,6 @@ await check('live collector blocks a target branch that moves during collection'
 });
 await check('live collector blocks a source PR that changes during collection', async () => {
   let reads = 0;
-  const changedRoot = Object.assign({}, fixtureFetch().calls, {});
   const fixture = fixtureFetch({
     '/pulls/20': () => {
       reads++;
