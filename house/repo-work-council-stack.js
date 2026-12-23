@@ -230,61 +230,144 @@ function evaluateStackReadiness(snapshot) {
 function buildFiveRoleReport(snapshot) {
   const evaluation = evaluateStackReadiness(snapshot);
   const root = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests[0] : null;
-  const parents = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests.slice(1) : [];
+  const chain = isObject(snapshot) && Array.isArray(snapshot.pull_requests) ? snapshot.pull_requests : [];
+  const parents = chain.slice(1);
+  const repoUrl = snapshot && typeof snapshot.repository === 'string'
+    ? 'https://github.com/' + snapshot.repository : null;
+  const prUrl = number => repoUrl ? repoUrl + '/pull/' + number : null;
+  const compareUrl = (base, head) => repoUrl && fullSha(base) && fullSha(head)
+    ? repoUrl + '/compare/' + base + '...' + head : null;
   const parentDependenciesVerified = !!snapshot && parents.every(parent => parent.merged &&
     snapshot.merged_ancestor_checks.some(item => item.pr_number === parent.number &&
-      item.merge_commit_sha === parent.merge_commit_sha && item.merge_base_sha === parent.merge_commit_sha));
+      item.merge_commit_sha === parent.merge_commit_sha && item.merge_base_sha === parent.merge_commit_sha &&
+      item.behind_by === 0 && ['ahead', 'identical'].includes(item.status)));
+  const currentCompare = snapshot && snapshot.current_base_to_target;
+  const targetCompare = snapshot && snapshot.target_to_source;
   const references = [
-    { evidence_id: 'ev-root-pr', reference: 'GitHub PR #' + (snapshot && snapshot.root_pr_number || 'unknown'), verified: !!root },
-    { evidence_id: 'ev-lineage', reference: 'GitHub PR base/head chain', verified: !!snapshot && snapshot.lineage_complete && (!snapshot.lineage_issues || snapshot.lineage_issues.length === 0) },
-    { evidence_id: 'ev-current-target-ancestry', reference: 'compare current base -> target base', verified: !!snapshot && !!snapshot.current_base_to_target && snapshot.current_base_to_target.merge_base_sha === snapshot.current_base.sha },
-    { evidence_id: 'ev-target-head-ancestry', reference: 'compare target base -> source head', verified: !!snapshot && !!snapshot.target_to_source && snapshot.target_to_source.merge_base_sha === snapshot.target_base_sha },
-    { evidence_id: 'ev-parent-merges', reference: 'merged ancestor commits included in target base', verified: parentDependenciesVerified },
-    { evidence_id: 'ev-paths', reference: 'complete changed-path audit', verified: !!snapshot && !!snapshot.path_audit && snapshot.path_audit.complete },
+    {
+      evidence_id: 'ev-root-pr',
+      reference: 'GitHub PR #' + (snapshot && snapshot.root_pr_number || 'unknown'),
+      verified: !!root,
+      source_urls: root ? [prUrl(root.number)] : [],
+      details: root ? {
+        state: root.state, merged: root.merged, base_ref: root.base_ref, base_sha: root.base_sha,
+        head_ref: root.head_ref, head_sha: root.head_sha,
+      } : null,
+    },
+    {
+      evidence_id: 'ev-lineage',
+      reference: 'GitHub PR base/head chain',
+      verified: !!snapshot && snapshot.lineage_complete && (!snapshot.lineage_issues || snapshot.lineage_issues.length === 0),
+      source_urls: chain.map(pr => prUrl(pr.number)).filter(Boolean),
+      details: chain.map(pr => ({
+        pr_number: pr.number, state: pr.state, merged: pr.merged,
+        base_ref: pr.base_ref, base_sha: pr.base_sha,
+        head_ref: pr.head_ref, head_sha: pr.head_sha,
+        parent_pr_number: pr.parent_pr_number, base_relation_status: pr.base_relation_status,
+        merge_commit_sha: pr.merge_commit_sha,
+      })),
+    },
+    {
+      evidence_id: 'ev-current-target-ancestry',
+      reference: 'compare current base -> target base',
+      verified: !!currentCompare && currentCompare.merge_base_sha === (snapshot && snapshot.current_base && snapshot.current_base.sha),
+      source_urls: currentCompare ? [compareUrl(currentCompare.base_sha, currentCompare.head_sha)].filter(Boolean) : [],
+      details: currentCompare ? {
+        base_sha: currentCompare.base_sha, head_sha: currentCompare.head_sha,
+        merge_base_sha: currentCompare.merge_base_sha, status: currentCompare.status,
+        ahead_by: currentCompare.ahead_by, behind_by: currentCompare.behind_by,
+      } : null,
+    },
+    {
+      evidence_id: 'ev-target-head-ancestry',
+      reference: 'compare target base -> source head',
+      verified: !!targetCompare && targetCompare.merge_base_sha === (snapshot && snapshot.target_base_sha),
+      source_urls: targetCompare ? [compareUrl(targetCompare.base_sha, targetCompare.head_sha)].filter(Boolean) : [],
+      details: targetCompare ? {
+        base_sha: targetCompare.base_sha, head_sha: targetCompare.head_sha,
+        merge_base_sha: targetCompare.merge_base_sha, status: targetCompare.status,
+        ahead_by: targetCompare.ahead_by, behind_by: targetCompare.behind_by,
+      } : null,
+    },
+    {
+      evidence_id: 'ev-parent-merges',
+      reference: 'merged ancestor commits included in target base',
+      verified: parentDependenciesVerified,
+      source_urls: (snapshot && snapshot.merged_ancestor_checks || [])
+        .map(item => compareUrl(item.merge_commit_sha, item.target_sha)).filter(Boolean),
+      details: (snapshot && snapshot.merged_ancestor_checks || []).map(item => ({
+        pr_number: item.pr_number, merge_commit_sha: item.merge_commit_sha,
+        target_sha: item.target_sha, merge_base_sha: item.merge_base_sha,
+        status: item.status, ahead_by: item.ahead_by, behind_by: item.behind_by,
+      })),
+    },
+    {
+      evidence_id: 'ev-paths',
+      reference: 'complete changed-path audit',
+      verified: !!snapshot && !!snapshot.path_audit && snapshot.path_audit.complete,
+      source_urls: chain.map(pr => prUrl(pr.number)).filter(Boolean),
+      details: {
+        complete: !!(snapshot && snapshot.path_audit && snapshot.path_audit.complete),
+        pull_requests: chain.map(pr => ({
+          pr_number: pr.number, changed_path_count: Array.isArray(pr.changed_paths) ? pr.changed_paths.length : null,
+          changed_paths_complete: pr.changed_paths_complete,
+        })),
+        shared_path_review: snapshot && snapshot.path_audit ? snapshot.path_audit.shared_path_review : [],
+      },
+    },
   ];
   const refs = references.filter(item => item.verified).map(item => item.evidence_id);
   const evidenceStatus = new Map(references.map(item => [item.evidence_id, item.verified]));
   const lineageVerified = evidenceStatus.get('ev-lineage') === true &&
-    Array.isArray(snapshot && snapshot.pull_requests) &&
-    snapshot.pull_requests.every((pr, index) => index === snapshot.pull_requests.length - 1
+    chain.length > 0 &&
+    chain.every((pr, index) => index === chain.length - 1
       ? pr && (pr.parent_pr_number === null || pr.parent_pr_number === undefined) &&
         pr.base_ref === snapshot.target_base_ref && pr.base_relation_status === 'none'
       : pr && pr.base_relation_status === 'exact');
   const comparisonsVerified = evidenceStatus.get('ev-current-target-ancestry') === true &&
     evidenceStatus.get('ev-target-head-ancestry') === true &&
     evidenceStatus.get('ev-parent-merges') === true;
+  const lineageText = chain.map(pr => '#' + pr.number + ' ' + pr.head_ref + '@' + pr.head_sha +
+    ' -> ' + pr.base_ref + '@' + pr.base_sha).join(' | ');
+  const comparisonText = [currentCompare, targetCompare].filter(Boolean).map(item =>
+    item.base_sha + ' -> ' + item.head_sha + ' (merge-base ' + item.merge_base_sha +
+    ', ' + item.status + ', ahead ' + item.ahead_by + ', behind ' + item.behind_by + ')').join('; ');
   const turns = [
     {
       persona: 'Raven', role: 'architecture', status: lineageVerified ? 'verified' : 'incomplete',
       report: lineageVerified
-        ? 'Verified PR parent chain from #' + root.number + ' through ' + parents.length + ' ancestor PR(s); the base graph is treated as a dependency graph, not inferred from CI.'
-        : 'The PR parent chain is partial or inconsistent; do not treat the observed ancestors as a complete graph.',
+        ? 'Verified PR lineage: ' + lineageText + '. Every child base SHA matches its parent head SHA and the chain terminates at the requested target ref.'
+        : 'The PR parent chain is partial or inconsistent; do not treat the observed ancestors as a complete graph. ' + (snapshot && snapshot.lineage_issues || []).join('; '),
       evidence_refs: ['ev-root-pr', 'ev-lineage'],
     },
     {
       persona: 'Lumen', role: 'evidence', status: comparisonsVerified ? 'verified' : 'incomplete',
       report: comparisonsVerified
-        ? 'Exact current-base, target-base, source-head and ancestor merge-commit comparisons are bound to the requested SHAs.'
-        : 'One or more exact-SHA comparisons are absent, stale, or fail the expected ancestry relation; no ancestry claim is upgraded.',
+        ? 'Exact GitHub comparisons: ' + comparisonText + '. Merged-parent inclusion comparisons are separately recorded with their exact SHAs and count/status evidence.'
+        : 'One or more exact-SHA comparisons are absent, stale, internally inconsistent, or fail the expected ancestry relation; no ancestry claim is upgraded.',
       evidence_refs: ['ev-current-target-ancestry', 'ev-target-head-ancestry', 'ev-parent-merges'],
     },
     {
       persona: 'Vesper', role: 'delivery', status: evaluation.ready_to_retarget ? 'review_candidate' : 'blocked',
       report: evaluation.ready_to_retarget
-        ? 'The graph is eligible for a human diff review; retargeting still invalidates old checks.'
-        : 'Do not retarget yet; resolve the listed blockers in parent-first order.',
+        ? 'The graph is eligible for a human diff review; next steps: ' + evaluation.required_after_move.join('; ')
+        : 'Do not retarget yet; resolve the listed blockers in parent-first order: ' + evaluation.blockers.join('; '),
       evidence_refs: ['ev-lineage', 'ev-paths'],
     },
     {
       persona: 'Kiro', role: 'adversarial', status: evaluation.blockers.length ? 'challenge' : 'review',
       report: evaluation.blockers.length
         ? 'Counterexample review found hard blockers: ' + evaluation.blockers.join('; ')
-        : 'No hard ancestry blocker was found; shared-path flags and post-move evidence invalidation still require review.',
+        : 'No hard ancestry blocker was found. Remaining review flags: ' + evaluation.review_flags.join('; ') +
+          '. Old checks become stale after any base change.',
       evidence_refs: ['ev-root-pr', 'ev-parent-merges', 'ev-paths'],
     },
     {
       persona: 'NINO', role: 'synthesis', status: evaluation.decision,
-      report: evaluation.decision + ': ' + evaluation.reason,
+      report: evaluation.decision + ': ' + evaluation.reason +
+        '. Evidence timestamp: ' + (snapshot && snapshot.observed_at || 'unknown') +
+        '; target: ' + (snapshot && snapshot.target_base_ref || 'unknown') +
+        '@' + (snapshot && snapshot.target_base_sha || 'unknown') + '.',
       evidence_refs: refs,
     },
   ];
