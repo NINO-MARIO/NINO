@@ -118,6 +118,19 @@ await check('keeps shared-path overlaps as explicit review flags, not fabricated
   assert.strictEqual(result.decision, 'ready_for_retarget_review');
   assert.strictEqual(result.review_flags.length, 1);
 });
+await check('Lumen cannot claim verified comparisons when a merged ancestor inclusion check is missing', () => {
+  const report = stack.buildFiveRoleReport(snapshot({ merged_ancestor_checks: [] }));
+  assert.strictEqual(report.turns.find(turn => turn.persona === 'Lumen').status, 'incomplete');
+  assert.strictEqual(report.turns.find(turn => turn.persona === 'NINO').status, 'blocked');
+});
+await check('rejects path-audit completeness that contradicts per-PR or compare evidence', () => {
+  const s = snapshot();
+  s.pull_requests[0].changed_paths_complete = false;
+  assert(stack.validateSnapshot(s).errors.includes('path_audit completeness does not match its underlying evidence'));
+  const t = snapshot();
+  t.current_base_to_target.files_complete = false;
+  assert(stack.validateSnapshot(t).errors.includes('path_audit completeness does not match its underlying evidence'));
+});
 await check('five roles report only deterministic evidence projections', () => {
   const report = stack.buildFiveRoleReport(snapshot());
   assert.strictEqual(report.turns.length, 5);
