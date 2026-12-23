@@ -221,3 +221,6 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Pending/failed pre-merge evidence is queued for refresh; post-action mismatches and unknown checks are queued for reconciliation.
 - Added adapter regression test and included it in the focused Node 20 workflow.
 - No live PR was merged or retargeted by this implementation. Live execution requires a provisioned PostgreSQL pool and a trusted runtime adapter; exact-head merge can then use GitHub's expected-head merge contract. Base retarget remains blocked due lack of an atomic expected-head precondition.
+
+
+- Tightened exact-head merge preflight: GitHub must explicitly report `mergeable === true`; null/unknown mergeability is not treated as ready. CI, review and dependency evidence must reference the same expected head SHA.
