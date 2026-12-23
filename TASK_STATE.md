@@ -84,3 +84,26 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Terminal Agent browser integration workflow #1708 completed successfully.
 - No host shell or local checkout was exposed in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
 - PR #339 is the current runtime-status/state refresh PR. Always fetch live main before treating the recorded SHA as current.
+
+
+---
+
+## ChatGPT operator session start — 2026-12-23 20:56 +07:00
+
+- Live `main`: `1c9913c77a7f1f19b6f5174d81634a21697eff75`.
+- Open PR inventory: 25 PRs. Live metadata captured in this session; base/head refs, SHAs and draft states are recorded in this session evidence. Per-PR changed-path inventory is not yet collected.
+- Host shell: `HOST_TERMINAL=NOT_AVAILABLE` (GitHub connector is available; no host shell was exposed in this session).
+- Operator proposal received: `CHATGPT_DECISION_RULES.md` v2. It is not yet present on `main`; proposed rules are not treated as active policy until owner review and merge.
+- Immediate guardrails: no direct commits to `main`; no edits to `.github/**`, protected CI/guard scripts, `house/build.js`, `android/signing/**`, repository settings, rulesets or secrets. Any such path is owner-only.
+- Current conveyor: PR #407 is open against the live main SHA above. Its head is `4b667317e921f5580a1e0442113f322c3c648c9a`; required CI was pending at session start. 24 other PRs are open, several stacked on feature branches.
+- Next action: review v2 against existing governance docs, then open at most one documentation-only PR. No PR retarget, close, rebase, or merge is authorized by this session-start record.
+
+## Decision Rules v2 review outcome — 2026-12-23
+
+- Added `docs/CHATGPT_DECISION_RULES.md` as a **proposed, documentation-only** supplement and linked it from `docs/NINO_OPERATOR_START_HERE.md`.
+- Review adjustments: bootstrap exception for TASK_STATE; unknown facts fail closed; dependency HOLD precedes retarget; >20 commits precedes ordinary rebase; >7-day no-progress precedes KEEP; KEEP requires no conflict; PR limit applies only to operator-attributable PRs; rebase is restricted to isolated operator-owned branches.
+- No workflow, guard, CI, secret, ruleset, branch-protection, signing or runtime files changed.
+- Existing governance already requires fresh-main branches, shared-file collision review, non-draft PRs, exact-head checks and parent-first dependencies. C3/C4 remain owner decisions; proposed rules do not override current policy.
+- Current main rechecked: `1c9913c77a7f1f19b6f5174d81634a21697eff75`. Open PR count rechecked: 25. Changed-path inventory for every open PR remains incomplete; no PR lifecycle mutation was made.
+- PR #407 current head: `4b667317e921f5580a1e0442113f322c3c648c9a`, base: `1c9913c77a7f1f19b6f5174d81634a21697eff75`. Latest observed check snapshot: 30 completed check runs; pending: 0. Per-check results are available from the exact-head GitHub Check Runs; skipped/cancelled results are not passes.
+- Next action: open one documentation-only PR for owner review. Do not merge it or treat the proposal as active policy without owner decision on C1–C4.
