@@ -250,6 +250,7 @@ async function verifySessionSnapshotPersistence() {
     session: { files: { newFile: 'new content' }, currentFile: 'newFile', messages: [] },
     currentCharacter: { id: 'nino-default' },
     snapMem(memory) { return { facts: [{ id: 'fact-1' }], events: [], summaries: [], tags: {} }; },
+    snapshotOrchestratorCheckpoint() { return { schemaVersion: 1 }; },
     SPACES: {
       code: { memory: {}, vector: { async save(id) { calls.push('code.vector:' + id); } }, episodic: { async save(id) { calls.push('code.episodic:' + id); } } },
       roleplay: { memory: {}, vector: { async save(id) { calls.push('roleplay.vector:' + id); } }, episodic: { async save(id) { calls.push('roleplay.episodic:' + id); } } }
