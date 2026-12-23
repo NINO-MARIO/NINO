@@ -34,13 +34,13 @@ A dedicated job starts ephemeral PostgreSQL 16 and Redis 7 service containers an
 
 ## GitHub-hosted runner environment inventory
 
-Keep three different resource classes separate. A GitHub-hosted job receives a fresh VM; the image is maintained by GitHub and its included software changes over time. The exact runner's `Set up job → Runner Image → Included Software` log is the authoritative inventory for that job. The inventory job in this workflow is a useful baseline snapshot, not a guarantee that every parallel job received an identical image revision.
+Keep three different resource classes separate. A GitHub-hosted job receives a fresh VM; the image is maintained by GitHub and its included software changes over time. The exact runner's `Set up job → Runner Image → Included Software` log is the authoritative inventory for that job. The inventory step in the existing static-detective job is a useful baseline snapshot, not a guarantee that every parallel job received an identical image revision.
 
 ### 1. Preinstalled on the hosted runner image
 
 - OS utilities and common build tools supplied by the selected Ubuntu image.
 - Common language/toolchain runtimes such as Git, Node.js, Python, Java, and Docker where listed by that image.
-- Verify exact versions and availability from the run's image manifest and the lightweight inventory job; do not add another installer merely because a tool appears in a setup guide.
+- Verify exact versions and availability from the run's image manifest and the lightweight inventory step; do not add another installer merely because a tool appears in a setup guide.
 
 ### 2. Installed or selected by the workflow
 
@@ -61,5 +61,6 @@ Keep three different resource classes separate. A GitHub-hosted job receives a f
 - Do not install Docker, Node, Python, Java, Git, or other runner-image tools again without evidence that the selected image lacks the required version.
 - Install language packages and browser binaries only in jobs that consume them; do not move them into every job or a global setup step.
 - Use dependency caches only when measured download/build time justifies them. Cache package-manager data, not secrets or generated evidence; ensure jobs can rebuild when a cache misses.
-- Keep independent test/security jobs parallel where useful, but avoid adding another workflow that duplicates the same suite. A matrix is intentional fan-out and its runner-minute cost must be recorded.
+- Keep independent test/security jobs parallel where useful, but avoid adding another workflow that duplicates the same suite. Feature-branch pull requests use the `pull_request` trigger; the `push` trigger is reserved for `main` so a single PR commit does not launch a second identical workflow run. A matrix is intentional fan-out and its runner-minute cost must be recorded.
+- The inventory is a step inside an existing job, not a separate runner job, so it adds no additional VM allocation. Other jobs run on their own fresh VMs and should be inspected through their own runner-image logs when exact package availability matters.
 - Review the runner image manifest periodically because GitHub updates hosted images. Re-check the exact run's image metadata rather than assuming `ubuntu-latest` is immutable.

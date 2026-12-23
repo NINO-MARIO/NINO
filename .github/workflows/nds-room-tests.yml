@@ -2,7 +2,7 @@ name: NINO Browser, Security and Service Lab
 
 on:
   push:
-    branches: [main, 'integrate/**']
+    branches: [main]
     paths:
       - 'games/nds/**'
       - 'tools/test/nds-*.test.js'
@@ -30,17 +30,17 @@ permissions:
   contents: read
 
 jobs:
-  runner-inventory:
-    name: Hosted runner baseline inventory
+  static-detective:
+    name: NDS static detective (no browser needed)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Record runner image and preinstalled tool availability
+      - name: Record hosted runner image and preinstalled tool baseline
         shell: bash
         run: |
           set -euo pipefail
           {
-            echo "## Hosted runner baseline"
+            echo "## Hosted runner baseline (static-detective job)"
             echo "- ImageOS: ${ImageOS:-unknown}"
             echo "- ImageVersion: ${ImageVersion:-unknown}"
             echo "- Architecture: $(uname -m)"
@@ -68,12 +68,6 @@ jobs:
               fi
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
-
-  static-detective:
-    name: NDS static detective (no browser needed)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:

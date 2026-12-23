@@ -158,7 +158,8 @@ Owner approved adding the full proposed CI toolchain even where capabilities ove
 Owner requested that protocol, command-centre, and GitHub Actions environment upgrades remain on the existing owned PR branch and never be written directly to main. Added the mandatory delivery invariant to `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` and linked it from the operator start guide.
 
 - PR #409 remains the active integration candidate; all changes in this round are targeted to `integrate/gideon-terminal-agent-conveyor-2026-12-23`, not `main`.
-- Expanded `.github/workflows/nds-room-tests.yml` with a lightweight hosted-runner baseline inventory that records the image identifiers, architecture, and presence/version of common runner tools. It does not install those tools.
+- Expanded `.github/workflows/nds-room-tests.yml` with a lightweight hosted-runner baseline inventory step inside the existing static-detective job that records the image identifiers, architecture, and presence/version of common runner tools. It does not install those tools or allocate an extra runner VM.
+- Restricted the feature workflow's `push` trigger to `main`; feature-branch PRs are validated by `pull_request`. This prevents duplicate push+PR executions of the same matrix for one PR commit while preserving post-merge main validation.
 - Updated the service-lab setup to detect `psql` and `redis-cli` first and install only missing clients; it skips apt entirely when both are present.
 - Expanded `docs/CI_EXTENDED_TOOLCHAIN.md` with the three-way resource classification: runner-image preinstalled, workflow-installed, and ephemeral service containers, plus caching/cost/security guidance.
 - The browser job still installs the pinned Playwright package and selected browser revision; CodeQL and Trivy remain provisioned by their pinned actions; PostgreSQL 16 and Redis 7 remain isolated service fixtures. No existing CI job was removed.
