@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert');
+const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 
@@ -162,3 +163,99 @@ merged = transition(merged, 'merge_confirmed',
 assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
 
+
+
+// Verify the real activation handler reconciles deleted game assets in both cache layers.
+async function verifyServiceWorkerCachePruning() {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'service-worker.js'), 'utf8');
+  const origin = 'https://nino.test/';
+  class RequestStub {
+    constructor(input) {
+      this.url = new URL(typeof input === 'string' ? input : input.url, origin).href;
+      this.method = 'GET';
+    }
+  }
+  function makeCache(seed) {
+    const entries = new Set(seed.map(item => new URL(item, origin).href));
+    return {
+      entries,
+      async keys() { return Array.from(entries, url => ({ url })); },
+      async match(input) {
+        const url = new URL(typeof input === 'string' ? input : input.url, origin).href;
+        return entries.has(url) ? { url } : null;
+      },
+      async add(request) { entries.add(request.url); },
+      async delete(request) { return entries.delete(request.url); }
+    };
+  }
+  const versionedName = 'nino-v42-g1';
+  const versioned = makeCache([
+    './index.html',
+    './games/outlaw/offline-files.json',
+    './games/outlaw/current.js',
+    './games/outlaw/deleted-from-repo.js',
+    './games/zombie-warehouse/deleted.webp',
+    './games/168ro/retained-on-invalid-manifest.js'
+  ]);
+  const overrides = makeCache([
+    './games/outlaw/current.js',
+    './games/outlaw/deleted-override.js',
+    './profile/user-data.json'
+  ]);
+  const stores = new Map([
+    [versionedName, versioned],
+    ['nino-ovr', overrides],
+    ['nino-v41-g1', makeCache([])]
+  ]);
+  const caches = {
+    async open(name) {
+      if (!stores.has(name)) stores.set(name, makeCache([]));
+      return stores.get(name);
+    },
+    async keys() { return Array.from(stores.keys()); },
+    async delete(name) { return stores.delete(name); }
+  };
+  const fetch = async input => {
+    const pathname = new URL(typeof input === 'string' ? input : input.url, origin).pathname;
+    if (pathname === '/games/outlaw/offline-files.json') {
+      return { ok: true, async json() { return ['games/outlaw/current.js', 'games/outlaw/new.js']; } };
+    }
+    if (pathname === '/games/zombie-warehouse/offline-files.json') {
+      return { ok: true, async json() { return ['games/zombie-warehouse/current.webp']; } };
+    }
+    if (pathname === '/games/168ro/offline-files.json') {
+      return { ok: true, async json() { return ['games/168ro/../outside.js']; } };
+    }
+    return { ok: false };
+  };
+  const listeners = Object.create(null);
+  const self = {
+    NINO_VERSION: 42,
+    NINO_GEN: 1,
+    location: { href: origin + 'service-worker.js', origin: 'https://nino.test' },
+    clients: { async claim() {} },
+    async skipWaiting() {},
+    addEventListener(name, callback) { listeners[name] = callback; }
+  };
+  vm.runInNewContext(source, {
+    self, caches, fetch, URL, Request: RequestStub, Promise, Array, Set, Map,
+    importScripts() {}, console
+  }, { filename: 'service-worker.js' });
+  const waits = [];
+  listeners.activate({ waitUntil(promise) { waits.push(promise); } });
+  await Promise.all(waits);
+  const has = (cache, relative) => cache.entries.has(new URL(relative, origin).href);
+  assert(!has(versioned, './games/outlaw/deleted-from-repo.js'), 'deleted game asset is removed from the active version cache');
+  assert(!has(overrides, './games/outlaw/deleted-override.js'), 'deleted game asset is removed from the override cache too');
+  assert(!has(versioned, './games/zombie-warehouse/deleted.webp'), 'deleted assets are pruned for every valid game manifest');
+  assert(has(versioned, './games/outlaw/current.js') && has(versioned, './games/outlaw/new.js'),
+    'current and newly listed game assets are retained or precached');
+  assert(has(versioned, './index.html') && has(overrides, './profile/user-data.json'),
+    'unrelated application and user cache entries are preserved');
+  assert(has(versioned, './games/168ro/retained-on-invalid-manifest.js'),
+    'invalid manifests fail closed without pruning their game cache');
+  assert(!stores.has('nino-v41-g1'), 'activation still retires the previous versioned cache');
+}
+verifyServiceWorkerCachePruning()
+  .then(() => console.log('service-worker deleted-game cache reconciliation: PASS'))
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
