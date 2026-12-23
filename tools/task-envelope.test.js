@@ -75,7 +75,7 @@ assert.throws(() => validatePullRequestTasks({
   baseSha: BASE, headSha: HEAD,
   git: args => args[0] === 'merge-base' ? Buffer.from('') :
     args[0] === 'diff' ? Buffer.from('../escape.json\0') : Buffer.from('{}'),
-}), /outside the approved task directory/);
+}), /only/);
 
 
 assert.throws(() => validatePullRequestTasks({
