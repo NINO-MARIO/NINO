@@ -1,6 +1,9 @@
 'use strict';
 
+require('../task-envelope.test.js');
+
 const assert = require('assert');
+const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 
@@ -37,6 +40,52 @@ assert(!script.includes('git reset --hard'));
 assert(!script.includes('git push --force'));
 assert(!script.includes('git branch -D'));
 assert(!script.includes('git worktree remove'));
+
+
+// Orchestrator resume must preserve its in-memory checkpoint instead of reinitializing the task.
+const orchestrator = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'orchestrator-tools.js'), 'utf8');
+assert(orchestrator.includes('async function orchestratorRun(userText, runOptions)'));
+assert(orchestrator.includes('const isResume = !!(runOptions && runOptions.resume)'));
+assert(orchestrator.includes('if (!isResume) {'));
+assert(orchestrator.includes('const stepOffset = isResume ? Math.max(0, Number(orchestratorState.step) || 0) : 0;'));
+assert(orchestrator.includes('for (let step = stepOffset + 1;; step++)'));
+assert(orchestrator.includes('orchestratorRun(originalTask + \'\\n\\n[ANSWER]\\n\' + String(userReply || \'\'), { resume: true })'));
+assert(orchestrator.includes('if (!orchestratorState.paused || !orchestratorState.pendingUserText)'));
+assert(orchestrator.includes('orchestratorState.resumeOnBoot = true'));
+assert(orchestrator.includes('async function resumeOrchestratorFromCheckpoint()'));
+assert(orchestrator.includes('orchestratorState.done || orchestratorState.paused || orchestratorState.pendingQuestion'));
+assert(orchestrator.includes('orchestratorRun(taskText, { resume: true, sessionRecovery: true })'));
+const writeAheadAt = orchestrator.indexOf('orchestratorState.inFlightTool = {');
+const checkpointAt = orchestrator.indexOf('const checkpointSaved = await persistSession();', writeAheadAt);
+const dispatchAt = orchestrator.indexOf('const result = await dispatchTool(call);', checkpointAt);
+assert(writeAheadAt >= 0 && checkpointAt > writeAheadAt && dispatchAt > checkpointAt,
+  'tool intent must be persisted before dispatch');
+assert(orchestrator.includes('pre-dispatch checkpoint failed'));
+const sessionSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
+assert(sessionSource.includes('function snapshotOrchestratorCheckpoint()'));
+assert(sessionSource.includes('orchestrator: snapshotOrchestratorCheckpoint()'));
+assert(sessionSource.includes('snap.orchestrator.schemaVersion === 1'));
+assert(sessionSource.includes('pendingUserText: typeof cp.pendingUserText'));
+assert(sessionSource.includes('resumeOnBoot: cp.resumeOnBoot === true'));
+assert(sessionSource.includes('resumeOrchestratorFromCheckpoint().catch'));
+assert(sessionSource.includes('inFlightTool: orchestratorState.inFlightTool || null'));
+assert(sessionSource.includes('recoveryRequired: cp.recoveryRequired === true'));
+assert(sessionSource.includes('execution outcome unknown; reconcile external state before retrying'));
+assert(sessionSource.includes('Never replay it automatically') || sessionSource.includes('Never replay'));
+const recoveryStart = sessionSource.indexOf('function buildInterruptedToolRecovery(');
+const recoveryEnd = sessionSource.indexOf('\n}\n', recoveryStart) + 2;
+assert(recoveryStart >= 0 && recoveryEnd > recoveryStart, 'recovery helper must be extractable');
+const buildRecovery = vm.runInNewContext('(' + sessionSource.slice(recoveryStart, recoveryEnd) + ')');
+assert.strictEqual(buildRecovery(null), null);
+const recoveredTool = buildRecovery({ step: 7, name: 'gh_commit', args: { message: 'commit safely' } });
+assert.strictEqual(recoveredTool.historyEntry.call.name, 'gh_commit');
+assert.strictEqual(recoveredTool.historyEntry.call.args.message, 'commit safely');
+assert.strictEqual(recoveredTool.historyEntry.toolResult.ok, false);
+assert(recoveredTool.question.includes('gh_commit'));
+assert(recoveredTool.question.includes('ไม่รันคำสั่งซ้ำเอง'));
+assert(sessionSource.includes('return true;') && sessionSource.includes('return false;'));
+assert(sessionSource.includes('function scrubSessionCheckpoint(value, depth = 0)'));
+assert(sessionSource.includes('[REDACTED TOKEN]'));
 
 
 const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
@@ -162,4 +211,46 @@ merged = transition(merged, 'merge_confirmed',
 assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
 
-require('../task-envelope.test.js');
+
+
+// Trusted current-main evidence for code/roleplay session snapshot persistence.
+async function verifySessionSnapshotPersistence() {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
+  const start = source.indexOf('async function persistSession()');
+  const end = source.indexOf('\nasync function restoreSession()', start);
+  assert(start >= 0 && end > start, 'persistSession function must be present and extractable');
+  const calls = [];
+  let saved = null;
+  let chatSaved = false;
+  const context = {
+    session: { files: { newFile: 'new content' }, currentFile: 'newFile', messages: [] },
+    currentCharacter: { id: 'nino-default' },
+    snapMem(memory) { return { facts: [{ id: 'fact-1' }], events: [], summaries: [], tags: {} }; },
+    SPACES: {
+      code: { memory: {}, vector: { async save(id) { calls.push('code.vector:' + id); } }, episodic: { async save(id) { calls.push('code.episodic:' + id); } } },
+      roleplay: { memory: {}, vector: { async save(id) { calls.push('roleplay.vector:' + id); } }, episodic: { async save(id) { calls.push('roleplay.episodic:' + id); } } }
+    },
+    DB: {
+      async get(store, id) { return { files: { existingFile: 'existing content' } }; },
+      async put(store, snapshot) { saved = snapshot; }
+    },
+    navigator: {},
+    async saveChatForCharacter(id, messages) { chatSaved = id === 'nino-default' && messages.length === 0; },
+    Date, Map
+  };
+  const persistSession = vm.runInNewContext('(' + source.slice(start, end).trim() + ')', context);
+  await persistSession();
+  assert(saved && saved.id === 'default', 'session snapshot is written to the default session record');
+  assert(saved.files.existingFile === 'existing content' && saved.files.newFile === 'new content',
+    'session snapshot preserves existing files and merges current files');
+  assert(saved.currentFile === 'newFile', 'session snapshot preserves the active file');
+  assert(saved.memory.facts.length === 1 && saved.memoryRoleplay.facts.length === 1,
+    'session persistence stores code and roleplay memory separately');
+  assert(calls.includes('code.vector:default') && calls.includes('code.episodic:default') &&
+    calls.includes('roleplay.vector:roleplay') && calls.includes('roleplay.episodic:roleplay'),
+    'session persistence saves both code and roleplay vector stores');
+  assert(chatSaved, 'session persistence saves the active character chat');
+}
+verifySessionSnapshotPersistence()
+  .then(() => console.log('session snapshot persistence: regression assertions passed'))
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
