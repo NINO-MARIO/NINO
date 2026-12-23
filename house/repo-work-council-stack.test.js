@@ -62,7 +62,10 @@ function fixtureFetch(overrides) {
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
     const path = url.replace('https://api.github.com/repos/NINO-MARIO/NINO', '');
-    if (Object.prototype.hasOwnProperty.call(values, path)) return response(values[path]);
+    if (Object.prototype.hasOwnProperty.call(values, path)) {
+      const value = typeof values[path] === 'function' ? values[path]() : values[path];
+      return response(value);
+    }
     return response({ message: 'Not Found' }, 404);
   };
   return { fetchImpl, calls };
@@ -160,5 +163,39 @@ await check('rejects non-GitHub API hosts and malformed requests without network
   assert.strictEqual(called, false);
 });
 
+await check('live collector blocks a target branch that moves during collection', async () => {
+  let reads = 0;
+  const fixture = fixtureFetch({
+    '/branches/main': () => ({ name: 'main', commit: { sha: ++reads === 1 ? a : c } }),
+  });
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, true);
+  assert(result.report.synthesis.blockers.includes('PR ancestor lineage is incomplete'));
+  assert(result.report.synthesis.blockers.some(x => x.includes('target base branch moved during evidence collection')));
+});
+await check('live collector blocks a source PR that changes during collection', async () => {
+  let reads = 0;
+  const changedRoot = Object.assign({}, fixtureFetch().calls, {});
+  const fixture = fixtureFetch({
+    '/pulls/20': () => {
+      reads++;
+      const root = {
+        number: 20, state: 'open', merged: false, draft: false, mergeable: true,
+        head: { ref: 'child', sha: reads === 1 ? e : c, repo: { full_name: 'NINO-MARIO/NINO' } },
+        base: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
+        merge_commit_sha: null,
+      };
+      return root;
+    },
+  });
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
+  }, { fetchImpl: fixture.fetchImpl, now: () => now });
+  assert.strictEqual(result.ok, true);
+  assert(result.report.synthesis.blockers.includes('PR ancestor lineage is incomplete'));
+  assert(result.report.synthesis.blockers.some(x => x.includes('PR #20 changed during evidence collection')));
+});
 console.log('PASS ' + passed + ' Council PR stack assertions');
 })();
