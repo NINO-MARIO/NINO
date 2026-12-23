@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert');
+const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 
@@ -162,3 +163,83 @@ merged = transition(merged, 'merge_confirmed',
 assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
 
+
+
+// Trusted current-main evidence for the Service Worker offline-cache lifecycle.
+async function verifyServiceWorkerCacheLifecycle() {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'service-worker.js'), 'utf8');
+  const origin = 'https://nino.test/';
+  class RequestStub {
+    constructor(input) {
+      this.url = new URL(typeof input === 'string' ? input : input.url, origin).href;
+      this.method = 'GET';
+    }
+  }
+  function makeCache(seed) {
+    const entries = new Set(seed.map(item => new URL(item, origin).href));
+    return {
+      entries,
+      async keys() { return Array.from(entries, url => ({ url })); },
+      async match(input) {
+        const url = new URL(typeof input === 'string' ? input : input.url, origin).href;
+        return entries.has(url) ? { url } : null;
+      },
+      async add(request) { entries.add(request.url); },
+      async delete(request) { return entries.delete(request.url); }
+    };
+  }
+  const active = makeCache(['./index.html']);
+  const overrides = makeCache(['./profile/user-data.json']);
+  const stores = new Map([
+    ['nino-v42-g3', active],
+    ['nino-v41-g2', makeCache([])],
+    ['nino-ovr', overrides]
+  ]);
+  const opened = [];
+  const caches = {
+    async open(name) {
+      opened.push(name);
+      if (!stores.has(name)) stores.set(name, makeCache([]));
+      return stores.get(name);
+    },
+    async keys() { return Array.from(stores.keys()); },
+    async delete(name) { return stores.delete(name); }
+  };
+  const fetch = async input => {
+    const pathname = new URL(typeof input === 'string' ? input : input.url, origin).pathname;
+    if (pathname === '/games/outlaw/offline-files.json') {
+      return { ok: true, async json() { return ['games/outlaw/current.js']; } };
+    }
+    if (pathname === '/games/zombie-warehouse/offline-files.json') {
+      return { ok: true, async json() { return ['games/zombie-warehouse/current.webp']; } };
+    }
+    if (pathname === '/games/168ro/offline-files.json') return { ok: false };
+    return { ok: true };
+  };
+  const listeners = Object.create(null);
+  const self = {
+    NINO_VERSION: 42,
+    NINO_GEN: 3,
+    location: { href: origin + 'service-worker.js', origin: 'https://nino.test' },
+    clients: { async claim() {} },
+    async skipWaiting() {},
+    addEventListener(name, callback) { listeners[name] = callback; }
+  };
+  vm.runInNewContext(source, {
+    self, caches, fetch, URL, Request: RequestStub, Promise, Array, Set, Map,
+    importScripts() {}, console
+  }, { filename: 'service-worker.js' });
+  const waits = [];
+  listeners.activate({ waitUntil(promise) { waits.push(promise); } });
+  await Promise.all(waits);
+  const has = (cache, relative) => cache.entries.has(new URL(relative, origin).href);
+  assert(opened.includes('nino-v42-g3'), 'service worker names cache from version and generation');
+  assert(!stores.has('nino-v41-g2'), 'activation retires previous versioned cache');
+  assert(has(active, './games/outlaw/current.js') && has(active, './games/zombie-warehouse/current.webp'),
+    'activation precaches manifest-listed game assets');
+  assert(stores.has('nino-ovr') && has(overrides, './profile/user-data.json'),
+    'activation preserves override and unrelated user cache entries');
+}
+verifyServiceWorkerCacheLifecycle()
+  .then(() => console.log('service-worker cache lifecycle: regression assertions passed'))
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
