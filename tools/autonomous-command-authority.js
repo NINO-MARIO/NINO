@@ -143,7 +143,12 @@ async function executePrMerge(input, adapters) {
     if (input.dependenciesVerified !== true || input.dependenciesEvidenceHeadSha !== input.expectedHeadSha) blockers.push('dependencies are not verified against the exact head SHA');
     if (blockers.length) {
       const result = { state: 'blocked', stage: 'pre_merge', blockers, live };
-      await adapters.ledger.fail(input.operationKey, result, false, revision);
+      await adapters.ledger.enqueueRecheck({
+        kind: 'pre_merge_evidence_refresh', prNumber, operationKey: input.operationKey,
+        dedupeKey: [input.operationKey, 'pre_merge_evidence_refresh', live && live.headSha || 'unknown'].join(':'),
+        blockers,
+      });
+      await adapters.ledger.fail(input.operationKey, result, true, revision);
       return result;
     }
     const merged = await adapters.github.mergePullRequest(prNumber, {
