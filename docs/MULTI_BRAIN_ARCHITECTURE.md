@@ -308,3 +308,14 @@ At the beginning of a new work session:
 - The module is loaded after Web Unit and before `mim/mim.js`; loader-order and service-worker asset discovery are covered by `mim/tests/loader-order-test.js`.
 - Focused contract tests cover YES, NO, UNKNOWN, conflicts, malformed inputs, bounds, provenance, and synchronous invocation in `mim/tests/yes-no-brain-test.js`, included through the existing House CI adapter-test entrypoint.
 - This adapter is registered and callable through the Registry; it is **not yet automatically routed from ordinary MiM chat or the general Multi-Brain pipeline**. Integration must preserve the evidence trust boundary above.
+
+
+## 16. Specialist pipeline integration test — 2026-12-23
+
+- Added `mim/tests/multi-brain-specialist-integration-test.js` and included it in the established House CI adapter-test entrypoint.
+- The test loads the real Registry, Math adapter, Router, Model Room, Multi-Brain Pipeline, and YES/NO specialist in dependency order.
+- It verifies that `math.calculate` and `decision.yes-no` can be invoked through `NINO.MultiBrain.run()`, not only through direct Registry calls.
+- It checks that Math provenance survives the pipeline, unsupported math remains an abstention, YES/NO evidence metadata survives collation, and missing evidence remains UNKNOWN/abstain.
+- This is an integration contract test in an isolated Node VM. It does not prove that ordinary user chat automatically classifies and dispatches these tasks, that the final answer is synthesized, or that the Android WebView runtime behaves identically.
+- The test is attached to PR #383's branch; its exact-head CI result must be checked after the latest commit. It is not part of `main` until the reviewed PR stack is merged.
+- The current `main` architecture audit must not be treated as saying the Math and YES/NO adapters are already in production: PR #382 and PR #383 remain separate Draft review items until merged.
