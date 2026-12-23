@@ -76,5 +76,45 @@ module.exports = (async () => {
     });
     assert.strictEqual(owner.exitCode, 4);
   });
+  await check('integrates live PR stack readiness into the five-role checkpoint report', async () => {
+    const stackReview = { repository: 'NINO-MARIO/NINO', pull_request_number: 399, target_base_ref: 'main' };
+    const fakeStackCollector = {
+      collectStackSnapshot: async (request, options) => ({
+        ok: true,
+        snapshot: { observed_at: '2026-12-23T09:00:00.000Z' },
+        report: { synthesis: { decision: 'ready_for_retarget_review', ready_to_retarget: true } },
+        seenToken: options.token,
+      }),
+    };
+    const fakeCheckpointCollector = {
+      collectAndBuildReport: async checkpoint => ({
+        report: { effective_state: { can_continue: true, can_mark_complete: false, status: 'continue' }, checkpoint_id: checkpoint.checkpoint_id },
+        collection: { complete: true, issues: [], observed_items: 1 },
+      }),
+    };
+    const input = JSON.stringify({ checkpoint: validCheckpoint, stack_review: stackReview });
+    const integrated = await cli.run({
+      input, env: { GITHUB_TOKEN: 'do-not-leak' },
+      collector: fakeCheckpointCollector, stackCollector: fakeStackCollector,
+    });
+    assert.strictEqual(integrated.exitCode, 0);
+    assert.strictEqual(integrated.output.ok, true);
+    assert.strictEqual(integrated.output.report.stack_readiness.synthesis.decision, 'ready_for_retarget_review');
+    assert.strictEqual(JSON.stringify(integrated.output).includes('do-not-leak'), false);
+    const blocked = await cli.run({
+      input, env: {}, collector: fakeCheckpointCollector,
+      stackCollector: { collectStackSnapshot: async () => ({
+        ok: true, snapshot: { observed_at: '2026-12-23T09:00:00.000Z' },
+        report: { synthesis: { decision: 'blocked', ready_to_retarget: false } },
+      }) },
+    });
+    assert.strictEqual(blocked.exitCode, 4);
+    assert.strictEqual(blocked.output.ok, false);
+    assert.strictEqual(blocked.output.report.stack_readiness.synthesis.decision, 'blocked');
+    const mismatch = JSON.stringify({ checkpoint: validCheckpoint, stack_review: {
+      repository: 'someone/else', pull_request_number: 399, target_base_ref: 'main',
+    } });
+    assert.strictEqual((await cli.run({ input: mismatch })).exitCode, 2);
+  });
   console.log('PASS ' + passed + ' repository work council CLI checks');
 })();
