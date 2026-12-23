@@ -367,3 +367,16 @@ Treat test files as coverage definitions until the exact current PR-head CI repo
 - The classifier does not execute specialist adapters, inspect MiM personal memory, write storage, call a network/provider, or alter the legacy chat route.
 - Focused tests are in `mim/tests/task-classifier-test.js` and are included in the established House CI adapter-test entrypoint. Loader ordering is covered by `mim/tests/loader-order-test.js`.
 - This is a classification boundary only. A separately reviewed dispatcher must later decide how to call `NINO.MultiBrain.run()`, present evidence requirements to users, handle cancellation/request ownership, validate final answers, and preserve the normal chat fallback.
+
+
+## 18. Conservative Specialist Dispatcher — 2026-12-23
+
+- Added `mim/engine/72-specialist-dispatcher.js` as a separate callable bridge from `NINO.TaskClassifier` to the existing `NINO.MultiBrain.run()` pipeline.
+- Exact arithmetic candidates are sent to the existing `math.calculate` capability. Factual yes/no-shaped questions return `evidence_required` and do not invoke YES/NO until the caller supplies a bounded structured evidence list.
+- Ordinary and ambiguous conversation returns `chat` without invoking the specialist pipeline. **The dispatcher is loaded but is not wired into or replacing the legacy chat route.** This keeps the feature opt-in at the caller boundary until a separately reviewed UI integration is ready.
+- Every specialist request is local-only, has no personal MiM memory context, and uses at most one specialist. The dispatcher does not perform web search or provider fallback.
+- Request lifecycle: bounded active requests, request-ID collision rejection, per-channel latest-request ownership, cancellation of superseded work, stale event/result suppression, explicit cancel APIs, and cleanup after settlement.
+- Caller-supplied evidence remains untrusted structured input. The YES/NO specialist only summarizes those labels; it does not authenticate sources or establish source independence.
+- Added `mim/tests/specialist-dispatcher-test.js` to the existing House CI adapter entrypoint and extended loader-order checks. These tests must pass on the exact PR head; source presence is not runtime proof.
+- The implementation follows the platform cancellation model using explicit cancellation tokens and stale-result ownership. See MDN AbortController cancellation guidance and GitHub's exact-commit status-check guidance; the current Registry token is used rather than adding a parallel cancellation framework.
+- This work is staged in a new PR stacked on PR #383. No direct `main` change or merge was made.
