@@ -1,0 +1,48 @@
+name: Autonomous Command Authority
+on:
+  pull_request:
+    paths:
+      - 'tools/autonomous-command-authority.js'
+      - 'tools/autonomous-operation-ledger-postgres.js'
+      - 'tools/test/autonomous-command-authority.test.js'
+      - 'tools/test/autonomous-operation-ledger-postgres.test.js'
+      - 'tools/sql/autonomous-operation-ledger.sql'
+      - '.github/workflows/autonomous-command-authority.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/autonomous-command-authority.js'
+      - 'tools/autonomous-operation-ledger-postgres.js'
+      - 'tools/test/autonomous-command-authority.test.js'
+      - 'tools/test/autonomous-operation-ledger-postgres.test.js'
+      - 'tools/sql/autonomous-operation-ledger.sql'
+      - '.github/workflows/autonomous-command-authority.yml'
+permissions:
+  contents: read
+concurrency:
+  group: autonomous-command-authority-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  deterministic-authority-and-ledger-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Syntax-check authority and durable ledger modules
+        run: |
+          set -euo pipefail
+          node --check tools/autonomous-command-authority.js
+          node --check tools/autonomous-operation-ledger-postgres.js
+          node --check tools/test/autonomous-command-authority.test.js
+          node --check tools/test/autonomous-operation-ledger-postgres.test.js
+      - name: Run authority, verifier and PostgreSQL ledger adapter tests
+        run: |
+          set -euo pipefail
+          node tools/test/autonomous-command-authority.test.js
+          node tools/test/autonomous-operation-ledger-postgres.test.js
