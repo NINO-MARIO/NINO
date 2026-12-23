@@ -30,7 +30,8 @@ function reconcileOne(item, observation, checkpoint) {
   const allowed = [
     'evidence_id', 'reference', 'claim', 'revision_sha', 'run_id', 'conclusion', 'observed_at',
     'provider', 'source_path', 'source_blob_sha', 'run_status', 'run_attempt', 'event',
-    'workflow_path', 'run_url', 'jobs', 'jobs_complete', 'required_jobs', 'required_jobs_passed',
+    'workflow_path', 'run_url', 'jobs', 'jobs_complete', 'required_jobs',
+    'required_jobs_configured', 'required_jobs_passed',
   ];
   if (Object.keys(observation).some(key => !allowed.includes(key))) return { status: 'mismatch', live_verified: false, reason: 'unknown_observation_fields' };
   if (observation.evidence_id !== item.evidence_id ||
@@ -71,17 +72,19 @@ function reconcileOne(item, observation, checkpoint) {
             typeof job.status !== 'string' || typeof job.conclusion !== 'string') ||
           typeof observation.jobs_complete !== 'boolean' ||
           typeof observation.required_jobs_passed !== 'boolean' ||
+          typeof observation.required_jobs_configured !== 'boolean' ||
           !Array.isArray(observation.required_jobs)) {
         return { status: 'mismatch', live_verified: false, reason: 'github_workflow_snapshot_invalid' };
       }
       const passed = observation.run_status === 'completed' &&
         observation.conclusion === 'success' && observation.jobs_complete &&
-        observation.required_jobs_passed && item.conclusion === 'success';
+        observation.required_jobs_configured && observation.required_jobs_passed && item.conclusion === 'success';
       let reason = 'workflow_run_or_required_jobs_not_passed';
       if (passed) reason = 'exact_github_run_head_and_required_jobs_passed';
       else if (observation.run_status !== 'completed') reason = 'workflow_not_completed';
       else if (observation.conclusion !== 'success') reason = 'workflow_conclusion_not_success';
       else if (!observation.jobs_complete) reason = 'workflow_job_list_incomplete';
+      else if (!observation.required_jobs_configured) reason = 'required_workflow_jobs_not_configured';
       else if (!observation.required_jobs_passed) reason = 'required_workflow_jobs_not_passed';
       return {
         status: passed ? 'verified_passed' : 'verified_not_passed',
@@ -140,7 +143,7 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
     if (observation && observation.provider === 'github-rest') {
       ['provider', 'source_path', 'source_blob_sha', 'run_status', 'run_attempt', 'event',
         'workflow_path', 'run_url', 'jobs', 'jobs_complete', 'required_jobs',
-        'required_jobs_passed'].forEach(key => {
+        'required_jobs_configured', 'required_jobs_passed'].forEach(key => {
         if (observation[key] !== undefined) safeMetadata[key] = observation[key];
       });
     }
