@@ -217,3 +217,28 @@ References: [Jenny source](https://github.com/flagdizero/jenny-android-ai-agent)
 6. Only then consider adapting selected Jenny subsystems. Keep the MiM knowledge store local and private throughout.
 
 **Acceptance rule:** MiM is not considered integrated with Terminal Agent until an end-to-end test proves the real receiver processed a task, executed only the permitted operations, returned exact evidence and respected pause/cancel. Documentation, an Issue comment, or a GitHub Actions run by itself is not that proof.
+
+
+### 9.8 Hosted Terminal Agent for repository engineering
+
+The on-device Dot Agent and the repository Terminal Agent have different lifetime and authority requirements. Do not force both into one queue.
+
+- **On-device tasks:** retain the Android-native DotScheduler design (WorkManager for deferrable work, a user-visible foreground service only for qualifying ongoing work). This lane serves local phone tasks and remains subject to Android battery, force-stop and device-availability limits.
+- **Repository engineering tasks:** use a separate hosted worker when work must continue after the ChatGPT turn, WebView, or phone process ends. The phone may submit and observe tasks, but it must not own the lifetime of the hosted worker.
+
+Recommended hosted shape:
+
+1. An authenticated task-ingress API accepts a versioned, bounded task envelope. A structured owner-approved GitHub task event may be used as transport, but an arbitrary issue/PR comment is never an executable command.
+2. PostgreSQL is the durable source of truth for task state, idempotency keys, leases, fencing tokens, checkpoints and evidence. A cache or ephemeral queue must not be the only copy of a task. If a Redis-compatible broker is added, configure it for queue semantics (no eviction); keep authoritative state in durable storage.
+3. A Render Background Worker (or equivalent) polls/claims tasks, emits heartbeats, checkpoints before side effects, and drains safely on SIGTERM. A worker is a queue consumer, not an inbound HTTP endpoint; expose a separate authenticated API service for task submission.
+4. Run candidate code in an isolated ephemeral sandbox with no provider credentials and no GitHub write token. Candidate worktrees alone are not OS security sandboxes.
+5. A separate trusted delivery stage validates exact base/head SHA, allowed paths, admission and CI evidence before creating a candidate branch/PR. It must not write to `main`, bypass protection, auto-merge or release.
+6. The model provider is a replaceable adapter configured through the deployment secret store. Gemini API and OpenAI API credentials are separate from a ChatGPT subscription; never assume a ChatGPT plan supplies an API key. Never commit or log credentials.
+
+**Producer boundary:** the current ChatGPT GitHub connector can read and write repository objects within its granted GitHub tools, but it does not expose a live NINO Terminal Agent shell or a generic authenticated POST to a hosted worker. Therefore a real producer/receiver bridge must be implemented and tested; merely creating an Issue, posting a comment, or writing this document does not enqueue or execute work.
+
+**Recovery contract:** persist task identity and a checkpoint before every non-idempotent action. On timeout or worker shutdown, mark an uncertain external outcome as unknown and reconcile GitHub/remote state before retrying. Use leases with fencing tokens, bounded retries, idempotency keys, cancellation, path-conflict serialization and append-only evidence. Never blindly replay a commit, PR creation, install, or release.
+
+**Status:** design only. No hosted worker, task API, durable queue, live receiver injection, or 24/7 runtime is claimed to be deployed. The first vertical slice must prove `enqueue → lease → checkpoint → acknowledge → completed` with a harmless read-only task before granting shell-write capability.
+
+Implementation tracking: [Issue #359](https://github.com/NINO-MARIO/NINO/issues/359).
