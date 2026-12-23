@@ -83,6 +83,16 @@ check('rejects duplicate, foreign, and malformed observation entries', () => {
   assert.strictEqual(reportBuilder.buildReport(checkpoint(), [Object.assign({}, observations[0], { evidence_id: 'foreign' })]).ok, false);
   assert.strictEqual(reportBuilder.buildReport(checkpoint(), [Object.assign({}, observations[0], { unexpected: true })]).report.turns[0].evidence[0].status, 'mismatch');
 });
+check('rejects impossible observation timestamps and ambiguous required workflow run IDs', () => {
+  const invalidTime = observations.map(item => Object.assign({}, item));
+  invalidTime[0].observed_at = '2026-02-30T08:01:00.000Z';
+  const invalidReport = reportBuilder.buildReport(checkpoint(), invalidTime, ['77']);
+  assert.strictEqual(invalidReport.report.turns[0].evidence[0].status, 'mismatch');
+  const duplicatedCatalog = catalog.concat([Object.assign({}, catalog[2], { evidence_id: 'ev-ci-duplicate' })]);
+  const ambiguous = reportBuilder.buildReport(checkpoint({ evidence_catalog: duplicatedCatalog }), observations, ['77']);
+  assert.strictEqual(ambiguous.report.required_workflows[0].status, 'ambiguous');
+  assert.strictEqual(ambiguous.report.effective_state.can_continue, false);
+});
 check('validates required workflow run ID input', () => {
   assert.strictEqual(reportBuilder.buildReport(checkpoint(), observations, ['77', '77']).ok, false);
   assert.strictEqual(reportBuilder.buildReport(checkpoint(), observations, Array(17).fill('x')).ok, false);
