@@ -191,6 +191,7 @@ function evaluateBaseMigration(input) {
   fullSha(input.currentBaseSha, 'currentBaseSha');
   fullSha(input.targetBaseSha, 'targetBaseSha');
   if (input.mergeBaseSha != null) fullSha(input.mergeBaseSha, 'mergeBaseSha');
+  if (input.currentTargetMergeBaseSha != null) fullSha(input.currentTargetMergeBaseSha, 'currentTargetMergeBaseSha');
 
   if (input.currentBaseSha === input.targetBaseSha) {
     return {
@@ -203,8 +204,17 @@ function evaluateBaseMigration(input) {
   }
   const blockers = [];
   if (input.dependencySatisfied !== true) blockers.push('target base dependency is not verified');
+  if (typeof input.dependencyEvidenceRef !== 'string' || !input.dependencyEvidenceRef.trim()) {
+    blockers.push('dependency verification evidence reference is missing');
+  }
+  if (input.currentTargetMergeBaseSha !== input.currentBaseSha) {
+    blockers.push('current base is not proven as an ancestor of the target base');
+  }
   if (input.mergeBaseSha !== input.targetBaseSha) blockers.push('target base is not proven as an ancestor of the source head');
   if (!Array.isArray(input.pathConflicts) || input.pathConflicts.length) blockers.push('changed-path conflicts are present or unknown');
+  if (typeof input.pathEvidenceRef !== 'string' || !input.pathEvidenceRef.trim()) {
+    blockers.push('changed-path verification evidence reference is missing');
+  }
   if (input.sourceHeadSha === input.targetBaseSha) blockers.push('source head and target base are identical; no candidate diff exists');
   if (blockers.length) {
     return {
