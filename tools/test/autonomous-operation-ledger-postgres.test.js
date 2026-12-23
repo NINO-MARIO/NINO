@@ -47,6 +47,12 @@ function makePool() {
       if (sql.includes('SELECT * FROM nino_operation_ledger')) {
         const row=operations.get(params[0]); return {rows:row?[row]:[]};
       }
+      if (sql.includes('INSERT INTO nino_operation_recheck_queue')) {
+        const [key,kind,payload]=params;
+        if (queue.has(key)) return {rows:[]};
+        queue.set(key,{dedupe_key:key,kind,payload});
+        return {rows:[{dedupe_key:key}]};
+      }
       throw new Error('unexpected pool SQL: '+sql);
     },
   };
