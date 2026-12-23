@@ -167,6 +167,22 @@ The checkpoint is a durable handoff, not an always-on worker. A future session m
 
 A `continue` decision starts only the next bounded action within the already approved task scope: ordinary Tier 0/1 work and Tier 2 work with a valid preauthorization reference. It does not authorize merge, release, deployment, secrets, permission changes, destructive operations, protected workflow edits, or any Tier 3 action. If evidence is missing, record `blocked`; if scoped authorization is required, record `needs_owner`. Neither state may auto-continue.
 
+
+### Evidence-reconciled user report
+
+`house/repo-work-council-report.js` is an additive, read-only projection over the existing checkpoint contract. It does not replace or mutate schema v1/v2 records and does not create a second evidence store.
+
+- Produces one concise report row for Raven, Lumen, Vesper, Kiro, and NINO, preserving each role's conclusion, cited evidence, uncertainties, and response links.
+- Separates a catalog label from a live-verified observation. A catalog item marked `verified` is still shown as `not_rechecked` until a trusted host adapter supplies a matching observation.
+- Reconciles evidence ID, exact reference, claim, observation time, and (for source/test/workflow/runtime evidence) the checkpoint's exact `head_sha`. Workflow evidence also must match the recorded run ID and conclusion.
+- Shows `verified_passed` separately from `verified_not_passed`; failure, skipped, queued, cancelled, or unknown conclusions are never upgraded to success.
+- Reports evidence coverage per role, synthesis evidence, unresolved dissent, and explicitly requested workflow run IDs. Missing or stale evidence yields `evidence_incomplete`, not a positive completion/continuation claim.
+- Schema v1 remains readable, but without a typed v2 catalog the report deliberately cannot label it evidence-backed.
+- The report builder is pure and cannot authenticate GitHub. The host must independently fetch the referenced files/check runs for the exact SHA and only then pass observations. The host adapter's identity and integrity remain a separate trust boundary; never treat model-written observations as trusted verification.
+- This is a report/decision aid, not a provider runtime, a claim that five independent models executed, or new repository-write authority. No private MiM memory or chat transcript belongs in the report.
+
+The House runner registers the report regression suite. Tests cover exact-SHA matching, stale evidence, skipped workflows, missing required runs, inferred/unknown evidence, duplicate observations, and unresolved dissent.
+
 ## 9. Delivery phases
 
 1. Contract and audit: add explicit clone-session invariants and tests around the existing Mini-Agent protocol; verify participant allowlists, evidence links, bounded rounds, cancellation, and no permission escalation.
