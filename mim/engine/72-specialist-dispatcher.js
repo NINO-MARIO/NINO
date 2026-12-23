@@ -62,12 +62,6 @@
         errorCode: 'REQUEST_ID_ALREADY_ACTIVE'
       }));
     }
-    if (active.size >= MAX_ACTIVE) {
-      return Promise.resolve(response('error', requestId, channelId, classification, {
-        errorCode: 'ACTIVE_REQUEST_LIMIT'
-      }));
-    }
-
     const external = opts.cancelToken || null;
     if (external && (
       typeof external.onCancel !== 'function' ||
@@ -81,7 +75,16 @@
 
     const previousId = latestByChannel.get(channelId);
     const previous = previousId && active.get(previousId);
-    if (previous) previous.token.cancel('superseded-by-newer-request');
+    if (previous) {
+      previous.token.cancel('superseded-by-newer-request');
+      // Release the superseded slot immediately; its eventual cleanup is identity-guarded.
+      active.delete(previousId);
+    }
+    if (active.size >= MAX_ACTIVE) {
+      return Promise.resolve(response('error', requestId, channelId, classification, {
+        errorCode: 'ACTIVE_REQUEST_LIMIT'
+      }));
+    }
 
     const token = NINO.BrainRegistry.createCancelToken();
     const offExternal = external
