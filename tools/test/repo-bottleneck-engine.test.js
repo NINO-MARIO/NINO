@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { analyzeBottlenecks, planAutonomousRecovery } = require('../repo-bottleneck-engine');
+const { analyzeBottlenecks, planAutonomousRecovery, planRecovery } = require('../repo-bottleneck-engine');
 
 const now = Date.parse('2026-12-23T12:00:00.000Z');
 const report = analyzeBottlenecks({
@@ -47,5 +47,18 @@ const staleFinding = report.findings.find(x => x.kind === 'stale_pr_evidence');
 assert.strictEqual(planAutonomousRecovery(staleFinding, { currentHeadSha: 'c'.repeat(40), evidenceHeadSha: 'd'.repeat(40) }).decision, 'refresh_required');
 assert.throws(() => analyzeBottlenecks({ capacity: [{ name: 'bad', used: -1, limit: 1 }] }, { now }), /capacity/);
 assert.throws(() => analyzeBottlenecks({ workflowRuns: 'not-an-array' }, { now }), /workflowRuns/);
+
+const recovery = planRecovery(report, [
+  { id: 'blocked-engineering', paths: ['src/blocked.js'], dependsOn: [], state: 'blocked', blockerClass: 'engineering' },
+  { id: 'independent-docs', paths: ['docs/guide.md'], dependsOn: [], state: 'ready' },
+  { id: 'dependent-child', paths: ['src/child.js'], dependsOn: ['blocked-engineering'], state: 'ready' },
+  { id: 'owner-gated', paths: ['src/protected.js'], dependsOn: [], state: 'blocked', blockerClass: 'owner_authorization' },
+]);
+assert.deepStrictEqual(recovery.runnable, ['independent-docs']);
+assert(recovery.waiting.some(x => x.id === 'dependent-child' && x.dependencies.includes('blocked-engineering')));
+assert(recovery.blocked.some(x => x.id === 'owner-gated'));
+assert(recovery.hardStops.some(x => x.kind === 'protected_boundary'));
+assert.strictEqual(recovery.mutationPerformed, false);
+
 
 console.log('repo-bottleneck-engine: CI, flake, dependency, hard-gate, capacity and autonomy-boundary assertions passed');
