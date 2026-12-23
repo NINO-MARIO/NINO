@@ -90,7 +90,7 @@ await check('blocks an open ancestor even when GitHub mergeable is true and chec
   s.merged_ancestor_checks = [];
   assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'blocked');
 });
-await check('does not keep a different base ref merely because its commit SHA matches the target', () => {
+await check('blocks a non-target base ref with no verified parent even when its SHA matches the target', () => {
   const s = snapshot();
   s.pull_requests = [Object.assign({}, s.pull_requests[0], {
     base_ref: 'release', base_sha: a, parent_pr_number: null, base_relation_status: 'none',
@@ -101,7 +101,10 @@ await check('does not keep a different base ref merely because its commit SHA ma
     status: 'identical', ahead_by: 0, behind_by: 0, files_complete: true, file_count: 0,
   };
   s.merged_ancestor_checks = [];
-  assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'ready_for_retarget_review');
+  const result = stack.evaluateStackReadiness(s);
+  assert.strictEqual(result.decision, 'blocked');
+  assert(result.blockers.includes('PR ancestor lineage is incomplete'));
+  assert(result.blockers.some(item => item.includes('has no verified parent PR or target-base match')));
 });
 await check('blocks a stale SHA when the requested base ref is already selected', () => {
   const s = snapshot();
