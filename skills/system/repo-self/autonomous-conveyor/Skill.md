@@ -35,6 +35,18 @@ RECONCILE
   -> select next independent eligible task
 ```
 
+## Confidence and dependency engine — mandatory pre-merge decision
+Use the existing pure policy module `tools/terminal-agent-loop-policy.js` via `resolveDependencyGraph(nodes, targetId)` and `evaluateConveyorConfidence(evidence, dependencyResolution)`. Do not create a parallel confidence engine.
+
+- Build the dependency DAG from live PR base/head refs, explicit PR dependencies, shared-path ownership and merge history. Include every referenced parent; a missing node is UNKNOWN, a cycle is BLOCKED.
+- A child is WAITING until each prerequisite is `merged_and_verified` with a real merge SHA, current-main SHA and live evidence reference. A parent merely being open, green, mergeable or merged-but-unverified is not enough.
+- Evaluate these ten dimensions: identity, freshness, checks, trustedAdmission, mergeGuard, reviews, dependencies, branchPolicy, diffReview and pathScope. Every `pass` requires a non-empty evidence reference fetched from the live source.
+- The 0–100 score is weighted evidence completeness, **not a probability** and not authority. A high partial score never overrides a missing, pending, stale or failed hard gate. Only `decision=ready`, `score=100` and `mergeEligible=true` permit the confidence layer to say READY; the ordinary repository gates still apply.
+- SHA/base changes invalidate affected evidence and require recomputation. Unknown evidence remains UNKNOWN; never convert absence into a pass.
+- A blocked dependency lane must not freeze independent lanes. Rebuild the DAG and recompute after every prerequisite merge.
+
+This algorithm validates supplied evidence labels and references; it does not authenticate the referenced GitHub facts by itself. The operator must fetch and verify each reference against GitHub and the exact current SHA.
+
 ## Merge eligibility — all conditions required
 Before merging, fetch live state again and prove every item:
 1. PR is open, non-draft, has a non-empty diff, targets the intended base (normally `main`), and GitHub reports `mergeable=true`.
