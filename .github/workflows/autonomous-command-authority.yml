@@ -6,6 +6,8 @@ on:
       - 'tools/autonomous-operation-ledger-postgres.js'
       - 'tools/test/autonomous-command-authority.test.js'
       - 'tools/test/autonomous-operation-ledger-postgres.test.js'
+      - 'tools/github-pr-mutation-adapter.js'
+      - 'tools/test/github-pr-mutation-adapter.test.js'
       - 'tools/sql/autonomous-operation-ledger.sql'
       - '.github/workflows/autonomous-command-authority.yml'
   push:
@@ -41,8 +43,11 @@ jobs:
           node --check tools/autonomous-operation-ledger-postgres.js
           node --check tools/test/autonomous-command-authority.test.js
           node --check tools/test/autonomous-operation-ledger-postgres.test.js
+          node --check tools/github-pr-mutation-adapter.js
+          node --check tools/test/github-pr-mutation-adapter.test.js
       - name: Run authority, verifier and PostgreSQL ledger adapter tests
         run: |
           set -euo pipefail
           node tools/test/autonomous-command-authority.test.js
           node tools/test/autonomous-operation-ledger-postgres.test.js
+          node tools/test/github-pr-mutation-adapter.test.js
