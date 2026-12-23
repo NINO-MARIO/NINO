@@ -1,5 +1,4 @@
 # allied-ai-accession
-
 When onboarding an external AI or validating its acceptance receipt, read the full accession protocol and coexistence handbook before granting non-read-only scope.
 
 ## Purpose
