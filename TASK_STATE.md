@@ -227,3 +227,14 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 
 
 - Security hardening: `resolveDecisionAuthority` now requires a trusted injected provenance verifier and fails closed without it. A policy record in the same unmerged feature PR cannot authorize its own merge; the runtime verifier must validate an owner-approved source outside the candidate branch.
+
+
+## 2026-12-24 — mainline governance integration and exact-head repair checkpoint
+
+- PR #410 (Allied AI Accession Protocol, Coexistence Handbook, coordinator skill, notebook, README entry point and file-role registrations) was merged to `main` by squash at `e501bbcf5ac23f2d467b74183d7c888312f83f1d`. This records the policy landing only; no external AI admission or runtime permission change is claimed.
+- The Terminal Agent integration branch now contains `main` as a second parent through merge commit `a69b5bbb05e3afa2c8db0f6cdf60a673fb5bf1a5`; compare reports 170 commits ahead and 0 behind. Existing branch work was preserved, and the mainline file-role registry was combined with the candidate registry while retaining candidate descriptions for overlapping paths.
+- Repaired the PostgreSQL ledger test double so its pool-level recheck-queue INSERT is handled and deduplication is exercised.
+- Corrected the tool-intelligence and workflow-quality skill index headings/triggers to the exact skill-library format; clarified the workflow-quality routing conditions.
+- Updated the PR205 registry test model to preserve historical ancestor blob evidence while separately recording the current candidate blob SHA for the intentionally evolved github-commander skill.
+- Focused authority/ledger test and Actionlint/zizmor workflow passed on the preceding candidate SHA; all results must be rerun on the latest head. House, Android, browser, security, service-lab, and trusted-base checks are pending or running on the refreshed integration head.
+- PR #409 remains Draft until every applicable check is complete on its exact current head and merge readiness is re-confirmed. Source PRs #391–#398 and #408 remain open for traceability; no source lane has been closed or discarded.
