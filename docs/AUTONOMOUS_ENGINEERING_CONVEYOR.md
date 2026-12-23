@@ -98,3 +98,8 @@ The conveyor is operating correctly when an authorized operator can:
 - leave evidence-linked handoff and truthful release/runtime status.
 
 Documentation proves the procedure is recorded, not that a persistent worker, automatic skill loader, or between-session execution exists.
+
+
+## 10. Repository topology and base migration
+
+See [`REPOSITORY_CONVEYOR_TOPOLOGY.md`](REPOSITORY_CONVEYOR_TOPOLOGY.md) for the multi-mechanism topology planner. Before placing work on a branch, classify it as a fold candidate, dependent stack, independent parallel lane, shared-path serialized lane, or blocked migration. The planner is advisory and does not mutate refs. Any base/head move invalidates previous checks and requires a fresh diff, review inspection, trusted admission, and Merge Guard on the exact new SHA pair. A confidence score never overrides a missing dependency, path collision, or failed hard gate.
