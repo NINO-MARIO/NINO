@@ -423,7 +423,7 @@
     },
     {
       "path": "house/repo-work-council.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
       "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
       "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
