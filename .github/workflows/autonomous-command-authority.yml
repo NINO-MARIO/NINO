@@ -9,6 +9,8 @@ on:
       - 'tools/github-pr-mutation-adapter.js'
       - 'tools/test/github-pr-mutation-adapter.test.js'
       - 'tools/sql/autonomous-operation-ledger.sql'
+      - 'skills/manifest.json'
+      - 'tools/file-roles.json'
       - '.github/workflows/autonomous-command-authority.yml'
   push:
     branches: [main]
