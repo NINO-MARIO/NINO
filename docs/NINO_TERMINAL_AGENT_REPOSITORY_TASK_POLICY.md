@@ -106,6 +106,20 @@ Android WorkManager and user-visible foreground execution remain the local-devic
 ### Optional hosted service
 A durable database plus hosted background worker may be introduced later if measured requirements exceed GitHub Actions' bounded-run model. It requires an approved hosting workspace, explicit credentials, privacy review, operational monitoring, migration plan, and cost review. Do not provision paid infrastructure or store credentials in the repository without explicit owner setup.
 
+
+## 6.1 Existing NINO components to reuse
+
+Before adding a new queue, bus, ledger, or coordinator, inspect and reuse the existing contracts:
+- `house/conversation-bus.js` is a pure envelope/cursor/delivery validator. It is not a network receiver and does not inject a live model session.
+- `house/delivery-store.js` is a local append-only hash-chained filesystem ledger with fsync and local locking. It is not shared durable storage across ephemeral hosted runners.
+- `docs/WORKER_COORDINATION_V1.md` is analysis and coordination guidance, not proof of a running dispatcher, lease service, or remote receiver.
+- Existing Terminal Agent candidate workspaces, script-admission gates, orchestrator recovery, House evidence ledger, and trusted CI should be extended rather than replaced.
+- Do not revive deleted or unavailable transports based only on old documentation. Verify the live endpoint and contract first.
+
+The worker protocol should separately record the delivery path:
+`posted → fetched → injected → acknowledged → completed`.
+Here, `injected` means the validated envelope was passed into the deterministic worker function; it does not imply injection into a ChatGPT session. `completed` means the intake/delivery protocol completed, not that the task objective was carried out. Objective completion requires its own acceptance evidence.
+
 ## 7. Worker lifecycle and evidence
 
 The intended task lifecycle is:
