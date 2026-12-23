@@ -65,23 +65,22 @@ function createInputEnvelope(input) {
   if (typeof input.capturedAt !== 'string' || !ISO_DATE.test(input.capturedAt) ||
       !Number.isFinite(Date.parse(input.capturedAt))) fail('capturedAt must be an ISO UTC timestamp');
 
-  const direct = input.sourceKind === 'direct_user_message' && input.directFromCurrentUser === true;
+  const direct = input.sourceKind === 'direct_user_message' && input.directFromCurrentUser === true && input.transportIdentityVerified === true;
   const repositorySource = [
     'issue_body', 'issue_comment', 'pull_request_body', 'pull_request_review',
     'commit_message', 'repository_file', 'workflow_log', 'workflow_artifact',
   ].includes(input.sourceKind);
-  if (repositorySource) {
-    text(input.repository, 'repository');
-    if (typeof input.commitSha !== 'string' || !SHA1.test(input.commitSha)) {
-      fail('repository content requires a full commitSha');
-    }
+  if (repositorySource) text(input.repository, 'repository');
+  const revisionBoundSource = ['repository_file', 'commit_message', 'workflow_log', 'workflow_artifact'].includes(input.sourceKind);
+  if (revisionBoundSource && (typeof input.commitSha !== 'string' || !SHA1.test(input.commitSha))) {
+    fail('revision-bound repository content requires a full commitSha');
   }
   return Object.freeze({
     schemaVersion: 1,
     sourceKind: input.sourceKind,
     sourceId: input.sourceId,
     repository: repositorySource ? input.repository : null,
-    commitSha: repositorySource ? input.commitSha : null,
+    commitSha: revisionBoundSource ? input.commitSha : null,
     contentSha256: input.contentSha256.toLowerCase(),
     capturedAt: input.capturedAt,
     trustClass: direct ? 'direct_user_instruction' : 'untrusted_data',
