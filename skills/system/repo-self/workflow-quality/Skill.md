@@ -1,4 +1,5 @@
-# GitHub Workflow Quality — Actionlint and zizmor
+# workflow-quality
+เมื่อสร้าง แก้ ตรวจ หรือเตรียมรวม GitHub Actions workflow ให้ใช้ Actionlint และ zizmor ตามหลักฐาน exact-head
 
 ## Purpose and activation
 
