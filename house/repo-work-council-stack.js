@@ -196,12 +196,44 @@ function buildFiveRoleReport(snapshot) {
     { evidence_id: 'ev-paths', reference: 'complete changed-path audit', verified: !!snapshot && !!snapshot.path_audit && snapshot.path_audit.complete },
   ];
   const refs = references.filter(item => item.verified).map(item => item.evidence_id);
+  const evidenceStatus = new Map(references.map(item => [item.evidence_id, item.verified]));
+  const lineageVerified = evidenceStatus.get('ev-lineage') === true;
+  const comparisonsVerified = evidenceStatus.get('ev-current-target-ancestry') === true &&
+    evidenceStatus.get('ev-target-head-ancestry') === true;
   const turns = [
-    { persona: 'Raven', role: 'architecture', report: root ? 'Trace the PR parent chain from #' + root.number + ' through ' + parents.length + ' ancestor PR(s); the base graph is treated as a dependency graph, not inferred from CI.' : 'The root PR record is unavailable.', evidence_refs: ['ev-root-pr', 'ev-lineage'] },
-    { persona: 'Lumen', role: 'evidence', report: 'Exact current-base, target-base, source-head and ancestor merge-commit comparisons are checked independently; missing or stale comparisons remain unverified.', evidence_refs: ['ev-current-target-ancestry', 'ev-target-head-ancestry', 'ev-parent-merges'] },
-    { persona: 'Vesper', role: 'delivery', report: evaluation.ready_to_retarget ? 'The graph is eligible for a human diff review; retargeting still invalidates old checks.' : 'Do not retarget yet; resolve the listed blockers in parent-first order.', evidence_refs: ['ev-lineage', 'ev-paths'] },
-    { persona: 'Kiro', role: 'adversarial', report: evaluation.blockers.length ? 'Counterexample review found hard blockers: ' + evaluation.blockers.join('; ') : 'No hard ancestry blocker was found; shared-path flags and post-move evidence invalidation still require review.', evidence_refs: ['ev-root-pr', 'ev-parent-merges', 'ev-paths'] },
-    { persona: 'NINO', role: 'synthesis', report: evaluation.decision + ': ' + evaluation.reason, evidence_refs: refs },
+    {
+      persona: 'Raven', role: 'architecture', status: lineageVerified ? 'verified' : 'incomplete',
+      report: lineageVerified
+        ? 'Verified PR parent chain from #' + root.number + ' through ' + parents.length + ' ancestor PR(s); the base graph is treated as a dependency graph, not inferred from CI.'
+        : 'The PR parent chain is partial or inconsistent; do not treat the observed ancestors as a complete graph.',
+      evidence_refs: ['ev-root-pr', 'ev-lineage'],
+    },
+    {
+      persona: 'Lumen', role: 'evidence', status: comparisonsVerified ? 'verified' : 'incomplete',
+      report: comparisonsVerified
+        ? 'Exact current-base, target-base, source-head and ancestor merge-commit comparisons are bound to the requested SHAs.'
+        : 'One or more exact-SHA comparisons are absent, stale, or fail the expected ancestry relation; no ancestry claim is upgraded.',
+      evidence_refs: ['ev-current-target-ancestry', 'ev-target-head-ancestry', 'ev-parent-merges'],
+    },
+    {
+      persona: 'Vesper', role: 'delivery', status: evaluation.ready_to_retarget ? 'review_candidate' : 'blocked',
+      report: evaluation.ready_to_retarget
+        ? 'The graph is eligible for a human diff review; retargeting still invalidates old checks.'
+        : 'Do not retarget yet; resolve the listed blockers in parent-first order.',
+      evidence_refs: ['ev-lineage', 'ev-paths'],
+    },
+    {
+      persona: 'Kiro', role: 'adversarial', status: evaluation.blockers.length ? 'challenge' : 'review',
+      report: evaluation.blockers.length
+        ? 'Counterexample review found hard blockers: ' + evaluation.blockers.join('; ')
+        : 'No hard ancestry blocker was found; shared-path flags and post-move evidence invalidation still require review.',
+      evidence_refs: ['ev-root-pr', 'ev-parent-merges', 'ev-paths'],
+    },
+    {
+      persona: 'NINO', role: 'synthesis', status: evaluation.decision,
+      report: evaluation.decision + ': ' + evaluation.reason,
+      evidence_refs: refs,
+    },
   ];
   return {
     schema_version: 1,
