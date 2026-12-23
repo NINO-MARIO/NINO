@@ -15,6 +15,7 @@ const request = { action: 'pr.retarget', tier: 'routine', repository: 'NINO-MARI
 const authorityVerifier = { verify: policy => policy.approvalRef === 'owner-approved-repository-delegation' };
 
 assert.equal(resolveDecisionAuthority(basePolicy, request, 1000, authorityVerifier).allowed, true);
+assert.equal(resolveDecisionAuthority(basePolicy, request, 1000).allowed, false);
 assert.equal(resolveDecisionAuthority({ ...basePolicy, revokedAt: 10 }, request, 1000, authorityVerifier).allowed, false);
 assert.equal(resolveDecisionAuthority(basePolicy, { ...request, repository: 'other/repo' }, 1000, authorityVerifier).allowed, false);
 assert.equal(resolveDecisionAuthority(basePolicy, { ...request, tier: 'protected' }, 1000, authorityVerifier).allowed, false);
@@ -73,7 +74,7 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
 
   assert.equal(blocked.stage, 'ledger');
   const retargetBlocked = await executeBaseMigration({
-    policy: basePolicy, repository: 'NINO-MARIO/NINO', targetBase: 'main', now: 1000,
+    policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', targetBase: 'main',
     ownerVerified: true, evidenceFresh: true, prNumber: 42,
     expectedHeadSha: 'a'.repeat(40), expectedBaseSha: 'b'.repeat(40),
     operationKey: 'retarget-42', requestFingerprint: 'retarget-fp',
