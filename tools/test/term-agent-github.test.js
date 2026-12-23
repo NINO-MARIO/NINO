@@ -5,6 +5,37 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
 
+function untrustedPayloads(contents) {
+  const found = [];
+  for (const message of Array.isArray(contents) ? contents : []) {
+    for (const part of Array.isArray(message.parts) ? message.parts : []) {
+      const raw = String(part && part.text || '');
+      const marker = '{"kind":"nino_untrusted_data_v1"';
+      let start = raw.indexOf(marker);
+      while (start >= 0) {
+        let depth = 0, quoted = false, escaped = false, end = -1;
+        for (let i = start; i < raw.length; i++) {
+          const ch = raw[i];
+          if (quoted) {
+            if (escaped) escaped = false;
+            else if (ch === '\\\\') escaped = true;
+            else if (ch === '"') quoted = false;
+          } else if (ch === '"') quoted = true;
+          else if (ch === '{') depth++;
+          else if (ch === '}' && --depth === 0) { end = i + 1; break; }
+        }
+        if (end < 0) break;
+        try {
+          const item = JSON.parse(raw.slice(start, end));
+          if (item.kind === 'nino_untrusted_data_v1' && typeof item.content === 'string') found.push(item.content);
+        } catch (_) {}
+        start = raw.indexOf(marker, end);
+      }
+    }
+  }
+  return found;
+}
+
 (async () => {
   console.log('== Terminal Agent อ่าน Repository ผ่าน GitHub');
   const h = await H.start();
@@ -173,7 +204,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, outlineCallStart, { timeout: 10000 });
-  const outlineResult = await P.evaluate(n => JSON.stringify(window.__agentCalls[n + 1] && window.__agentCalls[n + 1].contents), outlineCallStart);
+  const outlineContents = await P.evaluate(n => window.__agentCalls[n + 1] && window.__agentCalls[n + 1].contents, outlineCallStart);
+  const outlineResult = untrustedPayloads(outlineContents).join('\n');
   ok(outlineResult.includes('OUTLINE README.md 4 บรรทัด'), 'gh_outline reports the real source line count');
   ok(outlineResult.includes('L1 # NINO test repository') && outlineResult.includes('L2 ## Architecture'), 'gh_outline returns each Markdown heading');
   ok(outlineResult.includes('\\nL2 ## Architecture'), 'gh_outline separates outline entries with an actual newline');
@@ -198,7 +230,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, grepCallStart, { timeout: 15000 });
-  const grepResult = await P.evaluate(n => window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)), grepCallStart);
+  const grepContents = await P.evaluate(n => window.__agentCalls.slice(n).map(c => c.contents), grepCallStart);
+  const grepResult = grepContents.map(contents => untrustedPayloads(contents).join('\n'));
   ok(grepResult[1] && grepResult[1].includes('hits=2'), 'gh_grep returns both matching files without concurrent tree-epoch failures');
   ok(grepResult[1] && grepResult[1].includes('README.md') && grepResult[1].includes('src/app.js'), 'gh_grep scans and returns matches from distinct repository paths');
   ok(grepResult[1] && !grepResult[1].includes('READ_FAILED'), 'gh_grep does not report false read failures while scanning multiple files');
