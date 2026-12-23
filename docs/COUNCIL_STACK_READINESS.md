@@ -27,6 +27,8 @@ The GitHub adapter (house/repo-work-council-stack-github.js) reads the requested
 - the target base contains each ancestor's recorded merge commit, including squash/rebase merge commits where GitHub reports the resulting commit;
 - current base is an ancestor of the target base;
 - target base is an ancestor of the source head;
+- every compare response's exact base/head SHA, merge-base SHA, status, ahead count, and behind count agree; contradictory status/count metadata blocks even when one SHA field appears favorable;
+- each merged-ancestor inclusion comparison independently confirms the merge commit is an ancestor of the target, with consistent status/count metadata;
 - changed-path evidence and compare-file evidence are complete within documented API bounds.
 
 A stale parent SHA, ambiguous parent branch, open ancestor, missing merge-commit inclusion, backwards move, non-ancestor target, or incomplete evidence blocks readiness.
