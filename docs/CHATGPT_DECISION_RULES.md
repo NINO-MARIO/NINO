@@ -225,3 +225,8 @@ The existing implementations were inspected before adding parallel code. Their u
 - Council checkpoints: house/repo-work-council.js validates the five ordered Council perspectives and evidence-linked synthesis; it has no provider or execution authority.
 
 The current repository therefore has candidate-workspace/write-governance primitives and read-only intake, but this inspection does not prove a separately deployed generic read-agent or write-agent runtime. Keep those statuses distinct. Reuse the source contracts above; do not copy them into a second agent framework. The protocol-round inventory now requires each capability record to cite safe repository source paths, rationale, evidence, and (for adopted/adapted items) verification.
+
+
+### Non-deferrable Terminal Agent requirement
+
+Terminal Agent is a mandatory core capability for GitHub repository engineering. It is not an optional enhancement and must never receive the **defer** disposition in a Gideon protocol round. Every protocol-change round must preserve and integrate its useful existing workspace, lifecycle, candidate validation, bounded repair, exact-head evidence, and promotion-gate contracts. If a capability cannot safely be enabled in the current environment, retain its implementation and tests, record the concrete execution blocker, and provide a safe integration path; do not remove it from the plan or replace it with a placeholder. Read/write-agent capabilities must be inventoried and integrated where their verified implementations and permissions permit, while maintaining read-only and candidate-write boundaries. The operator decision engine rejects a protocol inventory that defers Terminal Agent.
