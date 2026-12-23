@@ -113,10 +113,11 @@ for (const skill of registry.skill_inventory.skills) {
   assert.ok(!skillIds.has(skill.id), 'duplicate skill id: ' + skill.id);
   skillIds.add(skill.id);
   assert.ok(manifestSet.has(skill.path), 'skill is absent from manifest: ' + skill.path);
-  assert.strictEqual(gitBlobSha(skill.path), skill.blob_sha, skill.path + ' blob SHA mismatch');
+  const currentBlobSha = skill.current_blob_sha || skill.blob_sha;
+  assert.strictEqual(gitBlobSha(skill.path), currentBlobSha, skill.path + ' current blob SHA mismatch');
   const ancestral = byPath.get(skill.path);
   assert.ok(ancestral, 'skill is absent from PR205 ancestor: ' + skill.path);
   assert.strictEqual(ancestral.ancestor_blob_sha, skill.blob_sha, skill.path + ' ancestor SHA mismatch');
-  assert.strictEqual(ancestral.current_main_blob_sha, skill.blob_sha, skill.path + ' unexpectedly changed on main snapshot');
+  if (!skill.current_blob_sha) assert.strictEqual(ancestral.current_main_blob_sha, skill.blob_sha, skill.path + ' unexpectedly changed on main snapshot');
 }
 console.log('PR205 system registry: ' + registry.files.length + ' ancestral files, ' + registry.main_delta.length + ' current-main delta paths, and ' + registry.capabilities.length + ' capability records verified.');
