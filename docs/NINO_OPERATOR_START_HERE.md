@@ -132,3 +132,7 @@ Update `TASK_STATE.md` and `BUILD_STATE.md` in a normal PR. Never state that the
 - Android in-app Console Terminal: a separate app runtime; do not treat it as the host Agent workspace.
 
 A candidate worktree is an isolated working directory, not an OS sandbox. The host helper is not proof that Android WebView or a hosted Agent invokes it.
+
+## Proposed ChatGPT decision rules
+
+`docs/CHATGPT_DECISION_RULES.md` is a proposed operator-specific supplement covering session-start evidence, base-drift decisions, PR limits, denied paths and factual status language. It remains documentation-only and non-normative until the owner resolves C1–C4 and approves the proposal through a normal PR. Existing repository policy, Merge Guard, branch protection and actual connector permissions remain authoritative.
