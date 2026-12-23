@@ -23,7 +23,13 @@ function makePool() {
           if (sql.includes('UPDATE nino_operation_ledger')) {
             const [key, revision, result, retryable] = params;
             const row=operations.get(key);
-            if (!row || row.revision!==revision || !['claimed','running'].includes(row.state)) return { rows:[] };
+            if (!row || row.revision!==revision) return { rows:[] };
+            if (sql.includes("state = 'claimed'")) {
+              if (row.state !== 'failed' || row.retryable !== true) return { rows:[] };
+              Object.assign(row,{state:'claimed',revision:row.revision+1,result:null,retryable:false});
+              return { rows:[row] };
+            }
+            if (!['claimed','running'].includes(row.state)) return { rows:[] };
             Object.assign(row,{state:sql.includes("state = 'succeeded'")?'succeeded':'failed',revision:row.revision+1,result,retryable:retryable===true});
             return { rows:[row] };
           }
@@ -64,5 +70,11 @@ function makePool() {
   assert.equal(queued.queued,true);
   assert.equal((await ledger.enqueueRecheck({dedupeKey:'op-1:42:pending',kind:'post_action_reconcile'})).deduplicated,true);
   assert.equal((await ledger.get('op-1')).state,'succeeded');
+  const retryClaim=await ledger.claim({operationKey:'op-retry',requestFingerprint:'fp-retry'});
+  assert.equal(retryClaim.state,'claimed');
+  assert.equal((await ledger.fail('op-retry',{temporary:true},true,retryClaim.revision)).state,'failed');
+  const recovered=await ledger.claim({operationKey:'op-retry',requestFingerprint:'fp-retry'});
+  assert.equal(recovered.state,'claimed');
+  assert.equal(recovered.revision,3);
   process.stdout.write('autonomous-operation-ledger-postgres: ok\\n');
 })().catch(error=>{process.stderr.write(String(error.stack||error)+'\\n');process.exitCode=1;});
