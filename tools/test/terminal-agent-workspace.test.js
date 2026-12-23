@@ -170,7 +170,7 @@ require('../task-envelope.test.js');
 async function verifySessionSnapshotPersistence() {
   const source = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
   const start = source.indexOf('async function persistSession()');
-  const end = source.indexOf('\\nasync function restoreSession()', start);
+  const end = source.indexOf('\nasync function restoreSession()', start);
   assert(start >= 0 && end > start, 'persistSession function must be present and extractable');
   const calls = [];
   let saved = null;
