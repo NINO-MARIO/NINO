@@ -165,3 +165,12 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - The browser job still installs the pinned Playwright package and selected browser revision; CodeQL and Trivy remain provisioned by their pinned actions; PostgreSQL 16 and Redis 7 remain isolated service fixtures. No existing CI job was removed.
 - This inventory is a baseline sample from its own fresh runner, not proof that every parallel job uses the same image revision. Each job's own runner-image log remains authoritative.
 - No CI result is claimed for the new head until the final PR head's workflow runs complete.
+
+## 2026-12-24 — focused GitHub workflow quality tooling
+
+- Owner-approved addition: Actionlint 1.7.12 and zizmor 1.33.1.
+- Added `.github/workflows/workflow-quality.yml`, triggered only by workflow-definition or zizmor-policy changes, plus manual dispatch and main-branch updates. It does not fan out the existing NDS browser, Android, CodeQL, Trivy, or service-container matrix for workflow-only edits.
+- Actionlint archive integrity is checked against the publisher's release checksum file before execution.
+- zizmor runs in an isolated Python virtual environment and emits medium+ GitHub annotations in baseline mode (`--no-exit-codes`); findings are visible but do not yet block while the initial baseline is triaged. Runtime/tool errors still fail.
+- Least privilege: `contents: read`, checkout credentials not persisted, no secrets, no write permissions, no SARIF upload.
+- Branch/PR: `integrate/gideon-terminal-agent-conveyor-2026-12-23`, PR #409, base main. Exact-head workflow evidence must be fetched again after commit.

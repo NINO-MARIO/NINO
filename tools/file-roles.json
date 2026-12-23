@@ -565,5 +565,6 @@
   "docs/CI_EXTENDED_TOOLCHAIN.md": "CI environment inventory: separates runner-image preinstalled tools, workflow-installed tooling, and ephemeral service containers; documents cost/security boundaries",
   "tools/test/nds-import.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
   "tools/test/nds-optional-firmware.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
-  "tools/test/nds-flow.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER"
+  "tools/test/nds-flow.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
+  ".github/workflows/workflow-quality.yml": "Focused GitHub Actions workflow governance: checksum-verified Actionlint validation and pinned zizmor security annotations on workflow changes."
 }

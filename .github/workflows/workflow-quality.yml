@@ -1,0 +1,61 @@
+name: NINO GitHub Workflow Quality
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'zizmor.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'zizmor.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-quality:
+    name: Actionlint and zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository without persisting credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install and verify pinned actionlint
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="1.7.12"
+          asset="actionlint_${version}_linux_amd64.tar.gz"
+          base="https://github.com/rhysd/actionlint/releases/download/v${version}"
+          curl --fail --silent --show-error --location "${base}/${asset}" --output "${RUNNER_TEMP}/${asset}"
+          curl --fail --silent --show-error --location "${base}/actionlint_${version}_checksums.txt" --output "${RUNNER_TEMP}/checksums.txt"
+          mapfile -t checksum_lines < <(grep -E "^[[:xdigit:]]{64}  ${asset}$" "${RUNNER_TEMP}/checksums.txt")
+          if [[ "${#checksum_lines[@]}" -ne 1 ]]; then
+            echo "Expected exactly one publisher checksum for ${asset}" >&2
+            exit 1
+          fi
+          printf '%s\n' "${checksum_lines[0]}" | (cd "${RUNNER_TEMP}" && sha256sum --check --strict)
+          tar -xzf "${RUNNER_TEMP}/${asset}" -C "${RUNNER_TEMP}" actionlint
+          "${RUNNER_TEMP}/actionlint" -version
+          "${RUNNER_TEMP}/actionlint" -color
+
+      - name: Install pinned zizmor in an isolated Python environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/zizmor-venv"
+          "${RUNNER_TEMP}/zizmor-venv/bin/python" -m pip install --disable-pip-version-check --no-warn-script-location "zizmor==1.33.1"
+          "${RUNNER_TEMP}/zizmor-venv/bin/zizmor" --version
+
+      - name: Audit workflow security with zizmor
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/zizmor-venv/bin/zizmor" --collect=workflows --format=github --min-severity=medium --no-exit-codes .github/workflows

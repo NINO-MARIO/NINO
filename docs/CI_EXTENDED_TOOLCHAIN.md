@@ -64,3 +64,14 @@ Keep three different resource classes separate. A GitHub-hosted job receives a f
 - Keep independent test/security jobs parallel where useful, but avoid adding another workflow that duplicates the same suite. Feature-branch pull requests use the `pull_request` trigger; the `push` trigger is reserved for `main` so a single PR commit does not launch a second identical workflow run. A matrix is intentional fan-out and its runner-minute cost must be recorded.
 - The inventory is a step inside an existing job, not a separate runner job, so it adds no additional VM allocation. Other jobs run on their own fresh VMs and should be inspected through their own runner-image logs when exact package availability matters.
 - Review the runner image manifest periodically because GitHub updates hosted images. Re-check the exact run's image metadata rather than assuming `ubuntu-latest` is immutable.
+
+## GitHub workflow quality gate
+
+A dedicated, path-filtered workflow at `.github/workflows/workflow-quality.yml` runs when workflow definitions (or the zizmor policy file) change. It is intentionally separate from the NDS browser/security matrix: workflow-only edits receive focused validation without starting Chromium/Firefox/WebKit, Android, CodeQL, Trivy, or service-container jobs.
+
+- **Actionlint 1.7.12** checks workflow syntax, expressions, action inputs, and supported shell snippets. The Linux archive is checked against the publisher's release checksum file before execution.
+- **zizmor 1.33.1** audits GitHub Actions security practices. It runs in an isolated Python virtual environment and emits GitHub workflow annotations for medium-and-higher severity findings.
+- The initial zizmor rollout uses `--no-exit-codes`: findings remain visible as annotations and logs while the repository establishes and reviews its baseline. Tool/runtime failures still fail the job. After findings are triaged and remediated, the policy can be tightened in a separate evidence-backed change.
+- The job has only `contents: read`, does not persist checkout credentials, does not request secrets or write permissions, and does not upload SARIF or require GitHub Advanced Security.
+- Both tool versions are pinned. Updating either version is an explicit reviewed maintenance change.
+- This is a focused workflow-governance check, not a replacement for existing NDS, Android, House, Terminal Agent, CodeQL, or Trivy pipelines.
