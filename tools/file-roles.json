@@ -342,7 +342,7 @@
   "revive.js": "ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ)",
   "roleplay-callback.js": "จุดตรวจ (checkpoint) และกู้ต่อเมื่อการเรียกโหมดโรลเพลย์ขาดกลางทาง",
   "self-upgrade.js": "แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก",
-  "service-worker.js": "แคชออฟไลน์แบบ reconcile ตาม manifest: ลบไฟล์เกมที่ถูกนำออกจากรีโปทั้งในแคชเวอร์ชันและแคช override โดยรักษาข้อมูลอื่น",
+  "service-worker.js": "แคชออฟไลน์ตาม manifest: ลบไฟล์เกมเก่าจาก version cache และปฏิเสธการเสิร์ฟ override เก่าโดยไม่ลบไบต์ override ที่อาจเป็นข้อมูลผู้ใช้",
   "services/nino-team-gateway/README.md": "ขอบเขตบริการ NINO Team Gateway ที่จองไว้; ระบุสถานะ design-only และข้อจำกัดความปลอดภัย",
   "skill-lib.js": "หอสมุดสกิล: sh/skill_*/self_patch/self_reset + เมล็ดสกิลจาก skills/manifest.json",
   "skills/": "หอสมุดสกิล หมวด › ชั้น › เล่ม (Skill.md + notebook.md คู่กันเสมอ) + _gates.md ประตูตัดสินใจ — สารบัญอยู่ใน NOW.md",
