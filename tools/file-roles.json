@@ -559,5 +559,6 @@
   "tools/test/operator-decision-engine.test.js": "Regression tests for task routing, exact-head evidence, dependency holds, PR reuse, base migration, stack rebuild and PR budget decisions",
   "docs/CHATGPT_DECISION_RULES.md": "Proposed operator decision contract for session evidence, PR lifecycle, base drift, branch reuse, safe autonomy and owner-only boundaries",
   "skills/_gates.md": "Skill activation and routing gates for NINO system/work skills, including session continuity and the autonomous engineering conveyor.",
-  "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes."
+  "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes.",
+  "tools/test/term-agent-github.test.js": "Browser integration tests for Terminal Agent GitHub read-only operations: tree/outline, bounded file reads, long-line continuation, multi-file grep, secret masking, retries, snapshot consistency, and read-only HTTP methods."
 }
