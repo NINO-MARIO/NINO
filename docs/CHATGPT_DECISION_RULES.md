@@ -212,3 +212,16 @@ Only after the protocol round is complete:
 - Moving a PR base is not permission to merge. Existing Merge Guard, branch protection, exact-head checks, and merge-method policy remain authoritative.
 
 The deterministic guard in tools/operator-decision-engine.js blocks a protocol-change task until all seven phases and the core Terminal Agent/read-agent/write-agent inventory are complete. It remains advisory and side-effect-free; it does not perform GitHub mutations or create a background worker.
+
+
+### Verified capability source map (2026-12-23)
+
+The existing implementations were inspected before adding parallel code. Their useful contracts are to be preserved and reused:
+- Terminal Agent workspace: tools/terminal-agent-workspace.sh creates candidate worktrees from an exact origin/main SHA without resetting the owner workspace; its candidate check runs the trusted base-commit Script Water Treatment against candidate data and does not execute candidate scripts.
+- Terminal Agent lifecycle: tools/terminal-agent-loop-policy.js defines bounded repair, candidate admission, exact-SHA checks, required gates, promotion evidence, and scoped owner authorization. It is a pure state machine, not a worker.
+- Read-only intake: tools/task-envelope.js validates repository task envelopes and explicitly rejects write_paths; v1 only permits repository.read and checks.read. This is not a general-purpose read-agent runtime.
+- Agent coordination: house/mini-agent-protocol.js validates bounded participant roles, turns, context allowlists, and session states; it does not call providers or grant tools.
+- Resource accounting: house/agent-resource-model.js provides advisory resource validation/allocation; it does not create leases or dispatch sessions.
+- Council checkpoints: house/repo-work-council.js validates the five ordered Council perspectives and evidence-linked synthesis; it has no provider or execution authority.
+
+The current repository therefore has candidate-workspace/write-governance primitives and read-only intake, but this inspection does not prove a separately deployed generic read-agent or write-agent runtime. Keep those statuses distinct. Reuse the source contracts above; do not copy them into a second agent framework. The protocol-round inventory now requires each capability record to cite safe repository source paths, rationale, evidence, and (for adopted/adapted items) verification.
