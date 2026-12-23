@@ -48,6 +48,7 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 - ห้ามอ่านหรือส่งออกค่า secret; ถ้าพบข้อมูลลับให้หยุด เก็บเฉพาะหลักฐานที่ sanitize แล้ว และให้เจ้าของจัดการการหมุน credential ผ่านช่องทางปลอดภัย
 - ถ้า identity, permission, branch protection, ruleset, approval หรือหลักฐาน CI ตรวจสอบไม่ได้ ให้รายงาน UNKNOWN และหยุด side effect ที่มีความเสี่ยง ห้ามอ้างว่ามีการบังคับใช้จากการมีเอกสารเพียงอย่างเดียว
 - รายละเอียดมาตรฐานอยู่ที่ `docs/AGENT_INPUT_SECURITY_MODEL.md`; ตัวช่วยนโยบายและ regression tests อยู่ที่ `tools/agent-input-trust-policy.js` และ `tools/test/agent-input-trust-policy.test.js`
+- ตัวช่วยนโยบายต้องถูกเรียกจาก trusted tool dispatcher พร้อม source identity ที่ตรวจสอบแล้วก่อน side effect; การมีไฟล์ helper หรือ test อย่างเดียวไม่ใช่ runtime enforcement
 
 ## วงจรทำงาน
 1. ก่อนลงมือทุกงาน: gh_read NOW.md (ครั้งแรกของงาน) แล้วเทียบงานกับสารบัญสกิลและประตูตัดสินใจที่อยู่ในพรอมต์ — เงื่อนไขของเล่มใดตรง → skill_read เล่มนั้นก่อน (ผู้ใช้เรียกเองได้ด้วย /ชื่อเล่ม)
