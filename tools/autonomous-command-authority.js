@@ -12,7 +12,7 @@ function sha(v, label) { if (typeof v !== 'string' || !SHA.test(v)) fail(label +
 function list(v, label) { if (!Array.isArray(v)) fail(label + ' must be an array'); return v; }
 
 // 1. Resolve owner-approved policy into a narrowly scoped, auditable capability.
-function resolveDecisionAuthority(policy, request, now) {
+function resolveDecisionAuthority(policy, request, now, authorityVerifier) {
   if (!policy || !request) fail('policy and request are required');
   str(policy.policyId, 'policyId'); str(policy.owner, 'owner'); str(policy.repository, 'repository');
   str(policy.approvalRef, 'approvalRef'); str(policy.version, 'version');
@@ -22,6 +22,11 @@ function resolveDecisionAuthority(policy, request, now) {
   const tier = request.tier;
   if (!RISK.has(tier)) fail('request tier is invalid');
   const reasons = [];
+  let provenanceVerified = false;
+  try {
+    provenanceVerified = Boolean(authorityVerifier && typeof authorityVerifier.verify === 'function' && authorityVerifier.verify(policy) === true);
+  } catch (_) { provenanceVerified = false; }
+  if (!provenanceVerified) reasons.push('delegation provenance is not verified by a trusted authority source');
   if (policy.revokedAt != null) reasons.push('delegation is revoked');
   if (policy.expiresAt <= now) reasons.push('delegation is expired');
   if (policy.repository !== request.repository) reasons.push('repository is outside delegation scope');
@@ -48,7 +53,7 @@ async function executeBaseMigration(input, adapters) {
     action: 'pr.retarget', tier: input.tier || 'routine', repository: input.repository,
     baseBranch: input.targetBase, ownerVerified: input.ownerVerified,
     evidenceFresh: input.evidenceFresh,
-  }, input.now);
+  }, input.now, input.authorityVerifier);
   if (!authority.allowed) return { state: 'blocked', stage: 'authority', reasons: authority.reasons };
   if (!adapters.ledger || !['claim', 'complete', 'fail', 'get', 'enqueueRecheck'].every(k => typeof adapters.ledger[k] === 'function')) {
     return { state: 'blocked', stage: 'ledger', reason: 'durable ledger adapter is unavailable' };
