@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { analyzeBottlenecks, planAutonomousRecovery, planRecovery } = require('../repo-bottleneck-engine');
+const { analyzeBottlenecks, planAutonomousRecovery, evaluateRetryCandidate, planRecovery } = require('../repo-bottleneck-engine');
 
 const now = Date.parse('2026-12-23T12:00:00.000Z');
 const report = analyzeBottlenecks({
@@ -45,6 +45,27 @@ assert.strictEqual(planAutonomousRecovery(independentFinding).allowed, false);
 assert.strictEqual(planAutonomousRecovery(independentFinding, { independentLane: true, pathsVerified: true }).allowed, true);
 const staleFinding = report.findings.find(x => x.kind === 'stale_pr_evidence');
 assert.strictEqual(planAutonomousRecovery(staleFinding, { currentHeadSha: 'c'.repeat(40), evidenceHeadSha: 'd'.repeat(40) }).decision, 'refresh_required');
+
+const retryCandidate = evaluateRetryCandidate({
+  failureClass: 'network_transient', attempts: 0, sameHeadSha: true, idempotent: true,
+  hardGate: false, securityRelated: false,
+});
+assert.strictEqual(retryCandidate.decision, 'retry_once_candidate');
+assert.strictEqual(retryCandidate.retryNumber, 1);
+assert.strictEqual(retryCandidate.mutationPerformed, false);
+assert.strictEqual(evaluateRetryCandidate({
+  failureClass: 'network_transient', attempts: 1, sameHeadSha: true, idempotent: true,
+  hardGate: false, securityRelated: false,
+}).allowed, false);
+assert.strictEqual(evaluateRetryCandidate({
+  failureClass: 'network_transient', attempts: 0, sameHeadSha: false, idempotent: true,
+  hardGate: false, securityRelated: false,
+}).allowed, false);
+assert.strictEqual(evaluateRetryCandidate({
+  failureClass: 'security', attempts: 0, sameHeadSha: true, idempotent: true,
+  hardGate: true, securityRelated: true,
+}).allowed, false);
+
 assert.throws(() => analyzeBottlenecks({ capacity: [{ name: 'bad', used: -1, limit: 1 }] }, { now }), /capacity/);
 assert.throws(() => analyzeBottlenecks({ workflowRuns: 'not-an-array' }, { now }), /workflowRuns/);
 
