@@ -144,10 +144,10 @@ Do not infer a local terminal from a remote branch or previous chat.
 
 Owner approved adding the full proposed CI toolchain even where capabilities overlap. Work was added to the existing consolidation branch/PR #409; main was not modified.
 
-- Added `.github/workflows/extended-toolchain.yml`: Playwright browser matrix (Chromium, Firefox, WebKit) runs the complete eight-script NDS regression suite; CodeQL covers JavaScript/TypeScript and Java/Kotlin; Trivy filesystem scan reports vulnerability, misconfiguration, and secret findings as SARIF; ephemeral PostgreSQL 16 and Redis 7 service containers have connectivity checks.
+- Expanded the existing `.github/workflows/nds-room-tests.yml` (rather than leaving a second overlapping workflow): Playwright browser matrix (Chromium, Firefox, WebKit) runs the complete eight-script NDS regression suite; CodeQL covers JavaScript/TypeScript and Java/Kotlin; Trivy filesystem scan reports vulnerability, misconfiguration, and secret findings as SARIF; ephemeral PostgreSQL 16 and Redis 7 service containers have connectivity checks. The temporary standalone workflow was removed to avoid duplicate CI runs.
 - Updated the eight NDS browser tests to select the engine through `NINO_BROWSER`; Chromium remains the default and the original Chromium workflow remains intact.
 - Expanded Android emulator simulation from API 34 to API 34/35 matrix, with per-API artifact names to prevent collisions.
-- Added `docs/CI_EXTENDED_TOOLCHAIN.md` and registered the new workflow/docs/tests in `tools/file-roles.json` (568 entries).
+- Added `docs/CI_EXTENDED_TOOLCHAIN.md` and registered the new workflow/docs/tests in `tools/file-roles.json` (567 entries).
 - CodeQL and Trivy steps have read-only repository permissions plus security-events write only for SARIF publication; service containers use test-only credentials. No signing/release secrets or repository write permissions are granted.
 - These jobs are CI capabilities, not proof of production PostgreSQL/Redis dependencies, Safari parity, persistent workers, or release APK publication.
 - Exact-head CI must verify the browser matrix, CodeQL/Trivy, service lab, API 34/35 emulator jobs, existing House and Terminal Agent tests. Keep PR #409 Draft and unmerged until those results and merge requirements are reviewed.
