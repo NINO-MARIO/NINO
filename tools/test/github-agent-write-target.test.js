@@ -3,6 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'github-agent.js'), 'utf8');
 const start = source.indexOf('function workTarget(a,c){');
@@ -16,4 +17,12 @@ assert.ok(targetPolicy.includes('!/^nino\\/'), 'only nino/ feature branches may 
 assert.ok(!targetPolicy.includes('return{name:c.branch}'), 'default branch must never be an implicit write target');
 assert.match(source, /gh_commit \{message,paths\?,confirm\?,branch\}[^']*branch nino\/\*/, 'tool instructions must require an explicit nino/* branch');
 
-console.log('github-agent-write-target: missing/default branches fail closed; nino/* feature branch required');
+const sandbox = {};
+vm.runInNewContext(targetPolicy, sandbox);
+assert.strictEqual(sandbox.workTarget({}, { branch: 'main' }).error !== undefined, true);
+assert.strictEqual(sandbox.workTarget({ branch: 'main' }, { branch: 'main' }).error !== undefined, true);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(sandbox.workTarget({ branch: 'nino/security-review' }, { branch: 'main' }))), { name: 'nino/security-review' });
+assert.strictEqual(sandbox.workTarget({ branch: 'feature/other' }, { branch: 'main' }).error !== undefined, true);
+assert.strictEqual(sandbox.workTarget({ branch: 'nino/../main' }, { branch: 'main' }).error !== undefined, true);
+
+console.log('github-agent-write-target: missing/default branches fail closed; safe nino/* feature branch required');
