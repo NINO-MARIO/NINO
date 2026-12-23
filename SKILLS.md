@@ -37,12 +37,16 @@
 ## Repository-operation routing
 
 - One repository/PR operation: **skills/system/repo-self/github-ops/**
-- Cross-session continuation and handoff: **skills/system/repo-self/session-continuity/**\n- Multiple PRs, branches, dependencies, exact-head checks and release coordination: **skills/system/repo-self/github-commander/**
+- Cross-session continuation and handoff: **skills/system/repo-self/session-continuity/**
+- Multiple PRs, branches, dependencies, exact-head checks and release coordination: **skills/system/repo-self/github-commander/**
 - Tree/source exploration and delegated repository inspection: **skills/system/repo-self/reposcout-engine/**
 - Structural investigation across modules: **skills/code/analysis/structural-understanding/**
 - Before declaring work complete: **skills/code/review/verify-loop/**
 
-## Session and PR continuity rule\n\nFor a request to continue work from another chat/session, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md) before acting. It reconstructs intent from available context, then requires live GitHub revalidation; it composes with github-commander rather than replacing it. See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md).\n
+## Session and PR continuity rule
+
+For a request to continue work from another chat/session, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md) before acting. It reconstructs intent from available context, then requires live GitHub revalidation; it composes with github-commander rather than replacing it. See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md).
+
 
 At session start, discover the tools actually available and record whether a host Terminal Agent shell exists. Before each PR action, capture current main, PR base/head SHA, changed files and exact-head checks. After a PR merges, verify the merge commit and new main SHA, record the host terminal/worktree location (or NOT_AVAILABLE), and update TASK_STATE.md and BUILD_STATE.md. Never infer local terminal state from GitHub API access.
 
