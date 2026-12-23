@@ -539,5 +539,6 @@
   "SECURITY.md": "Repository vulnerability reporting, safe handling and response policy",
   "AGENTS.md": "Cross-agent repository operating rules and untrusted-content security boundary",
   "tools/repo-bottleneck-engine.js": "Pure evidence-first analyzer for CI queues, slow/flaky jobs, stale PR evidence, dependencies, hard gates and capacity pressure; advisory only",
-  "tools/test/repo-bottleneck-engine.test.js": "Regression tests for bottleneck detection, bounded autonomous recovery and non-bypassable trust boundaries"
+  "tools/test/repo-bottleneck-engine.test.js": "Regression tests for bottleneck detection, bounded autonomous recovery and non-bypassable trust boundaries",
+  "docs/SELF_BOTTLENECK_ENGINE.md": "Design and safety contract for the self-bottleneck detection engine, evidence signals, bounded recovery and staged runtime integration"
 }
