@@ -27,7 +27,11 @@ function reconcileOne(item, observation, checkpoint) {
   if (item.status !== 'verified') return { status: item.status, live_verified: false, reason: 'catalog_not_verified' };
   if (!observation) return { status: 'not_rechecked', live_verified: false, reason: 'no_live_observation' };
   if (!isObject(observation)) return { status: 'mismatch', live_verified: false, reason: 'invalid_observation' };
-  const allowed = ['evidence_id', 'reference', 'claim', 'revision_sha', 'run_id', 'conclusion', 'observed_at'];
+  const allowed = [
+    'evidence_id', 'reference', 'claim', 'revision_sha', 'run_id', 'conclusion', 'observed_at',
+    'provider', 'source_path', 'source_blob_sha', 'run_status', 'run_attempt', 'event',
+    'workflow_path', 'run_url', 'jobs', 'jobs_complete', 'required_jobs', 'required_jobs_passed',
+  ];
   if (Object.keys(observation).some(key => !allowed.includes(key))) return { status: 'mismatch', live_verified: false, reason: 'unknown_observation_fields' };
   if (observation.evidence_id !== item.evidence_id ||
       observation.reference !== item.reference ||
@@ -35,6 +39,9 @@ function reconcileOne(item, observation, checkpoint) {
       !isTimestamp(observation.observed_at) ||
       Date.parse(observation.observed_at) < Date.parse(item.observed_at)) {
     return { status: 'mismatch', live_verified: false, reason: 'observation_does_not_match_catalog' };
+  }
+  if (observation.provider !== undefined && observation.provider !== 'github-rest') {
+    return { status: 'mismatch', live_verified: false, reason: 'unsupported_evidence_provider' };
   }
   if (REVISION_BOUND_KINDS.has(item.kind)) {
     if (observation.revision_sha !== checkpoint.head_sha ||
@@ -44,9 +51,48 @@ function reconcileOne(item, observation, checkpoint) {
   } else if (observation.revision_sha !== undefined) {
     return { status: 'mismatch', live_verified: false, reason: 'unexpected_revision_binding' };
   }
+  if (observation.provider === 'github-rest' && (item.kind === 'source' || item.kind === 'test')) {
+    if (observation.source_path !== item.reference || !/^[a-f0-9]{40}$/i.test(observation.source_blob_sha || '')) {
+      return { status: 'mismatch', live_verified: false, reason: 'github_file_snapshot_invalid' };
+    }
+  }
   if (item.kind === 'workflow') {
-    if (observation.run_id !== item.run_id || observation.conclusion !== item.conclusion) {
-      return { status: 'mismatch', live_verified: false, reason: 'workflow_identity_or_conclusion_mismatch' };
+    if (observation.run_id !== item.run_id) {
+      return { status: 'mismatch', live_verified: false, reason: 'workflow_identity_mismatch' };
+    }
+    if (observation.provider === 'github-rest') {
+      const validStatuses = new Set(['completed', 'queued', 'in_progress', 'waiting', 'requested', 'pending']);
+      if (!validStatuses.has(observation.run_status) ||
+          !Number.isSafeInteger(observation.run_attempt) || observation.run_attempt < 1 ||
+          typeof observation.event !== 'string' || !observation.event ||
+          typeof observation.workflow_path !== 'string' || !observation.workflow_path ||
+          !Array.isArray(observation.jobs) || observation.jobs.length > 500 ||
+          observation.jobs.some(job => !isObject(job) || typeof job.name !== 'string' ||
+            typeof job.status !== 'string' || typeof job.conclusion !== 'string') ||
+          typeof observation.jobs_complete !== 'boolean' ||
+          typeof observation.required_jobs_passed !== 'boolean' ||
+          !Array.isArray(observation.required_jobs)) {
+        return { status: 'mismatch', live_verified: false, reason: 'github_workflow_snapshot_invalid' };
+      }
+      const passed = observation.run_status === 'completed' &&
+        observation.conclusion === 'success' && observation.jobs_complete &&
+        observation.required_jobs_passed && item.conclusion === 'success';
+      let reason = 'workflow_run_or_required_jobs_not_passed';
+      if (passed) reason = 'exact_github_run_head_and_required_jobs_passed';
+      else if (observation.run_status !== 'completed') reason = 'workflow_not_completed';
+      else if (observation.conclusion !== 'success') reason = 'workflow_conclusion_not_success';
+      else if (!observation.jobs_complete) reason = 'workflow_job_list_incomplete';
+      else if (!observation.required_jobs_passed) reason = 'required_workflow_jobs_not_passed';
+      return {
+        status: passed ? 'verified_passed' : 'verified_not_passed',
+        live_verified: true,
+        workflow_passed: passed,
+        actual_conclusion: observation.conclusion,
+        reason,
+      };
+    }
+    if (observation.conclusion !== item.conclusion) {
+      return { status: 'mismatch', live_verified: false, reason: 'workflow_conclusion_mismatch' };
     }
     return {
       status: item.conclusion === 'success' ? 'verified_passed' : 'verified_not_passed',
@@ -88,16 +134,27 @@ function buildReport(checkpoint, liveObservations, requiredWorkflowRunIds) {
   if (errors.length) return { ok: false, errors, report: null };
 
   const evidence = new Map();
-  catalog.forEach(item => evidence.set(item.evidence_id, Object.assign({
-    evidence_id: item.evidence_id,
-    kind: item.kind,
-    reference: item.reference,
-    claim: item.claim,
-    catalog_status: item.status,
-    revision_sha: item.revision_sha || null,
-    run_id: item.run_id || null,
-    conclusion: item.conclusion || null,
-  }, reconcileOne(item, observedById.get(item.evidence_id), checkpoint))));
+  catalog.forEach(item => {
+    const observation = observedById.get(item.evidence_id);
+    const safeMetadata = {};
+    if (observation && observation.provider === 'github-rest') {
+      ['provider', 'source_path', 'source_blob_sha', 'run_status', 'run_attempt', 'event',
+        'workflow_path', 'run_url', 'jobs', 'jobs_complete', 'required_jobs',
+        'required_jobs_passed'].forEach(key => {
+        if (observation[key] !== undefined) safeMetadata[key] = observation[key];
+      });
+    }
+    evidence.set(item.evidence_id, Object.assign({
+      evidence_id: item.evidence_id,
+      kind: item.kind,
+      reference: item.reference,
+      claim: item.claim,
+      catalog_status: item.status,
+      revision_sha: item.revision_sha || null,
+      run_id: item.run_id || null,
+      conclusion: item.conclusion || null,
+    }, safeMetadata, reconcileOne(item, observation, checkpoint)));
+  });
 
   function refsFor(refs) {
     return refs.map(id => evidence.has(id) ? evidence.get(id) : {
