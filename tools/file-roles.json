@@ -517,5 +517,8 @@
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
   "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
   "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md": "Canonical owner-supplied Council visual identity registry, fail-closed asset mapping, and integrity-verification contract",
-  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance"
+  "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
+  "tools/operator-decision-engine.js": "Deterministic advisory decision engine for reusing, consolidating, or safely migrating repository task PRs; performs no GitHub mutations",
+  "tools/test/operator-decision-engine.test.js": "Regression tests for task routing, exact-head evidence, dependency holds, PR reuse, base migration, stack rebuild and PR budget decisions",
+  "docs/CHATGPT_DECISION_RULES.md": "Proposed operator decision contract for session evidence, PR lifecycle, base drift, branch reuse, safe autonomy and owner-only boundaries"
 }
