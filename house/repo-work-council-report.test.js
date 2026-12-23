@@ -90,14 +90,15 @@ check('validates required workflow run ID input', () => {
 check('keeps dissent visible and blocks continuation while material dissent is unresolved', () => {
   const c = checkpoint({
     synthesis: {
-      decision: 'continue', summary: 'A disagreement remains unresolved.', next_action: 'implement_candidate',
-      evidence_refs: ['ev-source', 'ev-ci'], unresolved: [],
+      decision: 'blocked', summary: 'A material disagreement remains unresolved.', next_action: 'stop',
+      evidence_refs: ['ev-source', 'ev-ci'], unresolved: ['Evidence freshness concern remains unresolved.'],
       dissent: [{ turn_id: 'kiro', position: 'A freshness check may be insufficient.', disposition: 'unresolved', rationale: 'The source does not show a trusted freshness guarantee.', evidence_refs: ['ev-test'] }],
     },
   });
   const result = reportBuilder.buildReport(c, observations, ['77']);
   assert.strictEqual(result.report.synthesis.dissent[0].disposition, 'unresolved');
   assert.strictEqual(result.report.effective_state.can_continue, false);
+  assert.strictEqual(result.report.effective_state.status, 'blocked');
 });
 check('does not continue or complete while synthesis has unresolved items', () => {
   const c = checkpoint({ synthesis: { decision: 'continue', summary: 'An open issue remains.', next_action: 'inspect', evidence_refs: ['ev-source', 'ev-ci'], unresolved: ['The required owner confirmation is still missing.'], dissent: [] } });
