@@ -25,7 +25,7 @@
 | `revive.js` | ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ) | 39 | CK, jget, jset, drop, say, last, markGood, revert, gh, done, f, r … (+4) |
 | `roleplay-callback.js` | จุดตรวจ (checkpoint) และกู้ต่อเมื่อการเรียกโหมดโรลเพลย์ขาดกลางทาง | 92 | CB_KEY, MAX_RETRIES, jget, jset, state, checkpoint, markPending, clearPending, onDisconnect, resume, hasPending, getResumePrompt |
 | `self-upgrade.js` | แผง ตั้งค่า GitHub (owner/repo/branch/token) + ไคลเอนต์ Contents API รุ่นแรก | 206 | — |
-| `service-worker.js` | แคชออฟไลน์ตาม manifest: ลบไฟล์เกมเก่าจาก version cache และปฏิเสธการเสิร์ฟ override เก่าโดยไม่ลบไบต์ override ที่อาจเป็นข้อมูลผู้ใช้ | 140 | gameLookup, GAME_ALLOWED_PATHS, GAME_MANIFEST_PREFIXES, ovrMatch, CACHE, BASE_ASSETS, listAssets, GAME_LISTS, validGameFiles, pruneGameCache, precacheGame |
+| `service-worker.js` | แคชออฟไลน์ตาม manifest: ลบเฉพาะไฟล์เกมที่อยู่ใน manifest เดิมแต่ถูกนำออก และปฏิเสธ override เก่าโดยไม่ลบข้อมูลที่ไม่รู้จัก | 149 | gameLookup, GAME_ALLOWED_PATHS, GAME_MANIFEST_PREFIXES, ovrMatch, CACHE, BASE_ASSETS, listAssets, GAME_LISTS, validGameFiles, reconcileGameCache, precacheGame |
 | `skill-lib.js` | หอสมุดสกิล: sh/skill_*/self_patch/self_reset + เมล็ดสกิลจาก skills/manifest.json | 62 | K, save, S, norm, isLib, ok, bad, fs, toks, run, sh, slug … (+18) |
 | `trash.js` | ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา | 98 | DBN, DEF, MEM, openDB, tx, idbPut, idbDel, idbClear, idbGet, idbAll, fire, newId … (+13) |
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
@@ -173,4 +173,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 137 ไฟล์ · 32501 บรรทัด
+รวม 137 ไฟล์ · 32510 บรรทัด
