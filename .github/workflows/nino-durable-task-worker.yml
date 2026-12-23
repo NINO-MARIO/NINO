@@ -3,8 +3,6 @@ name: NINO Durable Read-only Task Worker
 on:
   issues:
     types: [opened, reopened]
-  schedule:
-    - cron: '13,28,43,58 * * * *'
   workflow_dispatch:
     inputs:
       issue_number:
