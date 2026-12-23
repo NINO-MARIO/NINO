@@ -519,5 +519,6 @@
   "mim/engine/53-skills.js": "เครื่องมือทักษะ MiM แบบกำหนดผลแน่นอน รวม parser เลขคณิตที่ Math Brain เรียกใช้",
   "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต และการ abstain",
   "mim/engine/70-yes-no-brain.js": "สมองตัดสิน YES NO UNKNOWN จากหลักฐานแบบมีโครงสร้าง พร้อม abstain เมื่อข้อมูลไม่พอหรือขัดแย้ง",
-  "mim/tests/yes-no-brain-test.js": "ชุดทดสอบสัญญา YES NO UNKNOWN ครอบคลุมหลักฐาน ข้อขัดแย้ง ข้อมูลผิดรูปแบบ และขอบเขต"
+  "mim/tests/yes-no-brain-test.js": "ชุดทดสอบสัญญา YES NO UNKNOWN ครอบคลุมหลักฐาน ข้อขัดแย้ง ข้อมูลผิดรูปแบบ และขอบเขต",
+  "mim/tests/multi-brain-specialist-integration-test.js": "Integration test proving Math and YES/NO/UNKNOWN adapters are routed through Brain Router and Model Room with provenance and abstention preserved."
 }
