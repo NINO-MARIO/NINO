@@ -408,6 +408,72 @@
         }
       ],
       "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
+    },
+    {
+      "id": "SERVICE-WORKER-OFFLINE-CACHE",
+      "name": "Service Worker offline cache versioning, retirement and game manifest precaching",
+      "source_paths": [
+        "service-worker.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/terminal-agent-workspace.test.js",
+          "anchors": [
+            "service worker names cache from version and generation",
+            "activation retires previous versioned cache",
+            "activation precaches manifest-listed game assets",
+            "activation preserves override and unrelated user cache entries"
+          ]
+        }
+      ],
+      "limits": "The trusted regression covers version/generation naming, previous-version retirement, manifest precaching and preservation of unrelated override data. It does not yet prove stale game-path reconciliation; that is the separate candidate change."
+    },
+    {
+      "id": "NINO-SESSION-SNAPSHOT-PERSISTENCE",
+      "name": "Code/roleplay session snapshot persistence and active character chat continuity",
+      "source_paths": [
+        "js/modes-session.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/terminal-agent-workspace.test.js",
+          "anchors": [
+            "async function verifySessionSnapshotPersistence()",
+            "assert(saved && saved.id === 'default', 'session snapshot is written to the default session record');",
+            "session persistence stores both code and roleplay vector stores",
+            "assert(chatSaved, 'session persistence saves the active character chat');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted tests exercise the existing IndexedDB snapshot boundary with deterministic stubs; they do not prove browser quota, process-death timing, or automatic interrupted-task recovery."
+    },
+    {
+      "id": "NINO-ORCHESTRATOR-CHAT-INGRESS-GUARD",
+      "name": "Orchestrator isolates ChatGPT product questions from NINO/GitHub engineering execution",
+      "source_paths": [
+        "js/orchestrator-tools.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "console.log('== orchestrator creator intent ingress guard');",
+            "eq(routed, 'How do I upgrade ChatGPT Free?', 'orchestrator hands product-only request to the chat handler');",
+            "eq(ghTouches, 0, 'product-only request is stopped before GitHub routing or tree access');",
+            "eq(capturedIntent && capturedIntent.target, 'CHATGPT_PRODUCT'"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted tests cover product-only ingress isolation and routing metadata; they do not prove every natural-language intent classification or all privileged-action authorization."
     }
   ],
   "coverage_gaps": [
