@@ -84,3 +84,16 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Terminal Agent browser integration workflow #1708 completed successfully.
 - No host shell or local checkout was exposed in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
 - PR #339 is the current runtime-status/state refresh PR. Always fetch live main before treating the recorded SHA as current.
+
+
+---
+
+## ChatGPT operator session start — 2026-12-23 20:56 +07:00
+
+- Live `main`: `1c9913c77a7f1f19b6f5174d81634a21697eff75`.
+- Open PR inventory: 25 PRs. Live metadata captured in this session; base/head refs, SHAs and draft states are recorded in this session evidence. Per-PR changed-path inventory is not yet collected.
+- Host shell: `HOST_TERMINAL=NOT_AVAILABLE` (GitHub connector is available; no host shell was exposed in this session).
+- Operator proposal received: `CHATGPT_DECISION_RULES.md` v2. It is not yet present on `main`; proposed rules are not treated as active policy until owner review and merge.
+- Immediate guardrails: no direct commits to `main`; no edits to `.github/**`, protected CI/guard scripts, `house/build.js`, `android/signing/**`, repository settings, rulesets or secrets. Any such path is owner-only.
+- Current conveyor: PR #407 is open against the live main SHA above. Its head is `4b667317e921f5580a1e0442113f322c3c648c9a`; required CI was pending at session start. 24 other PRs are open, several stacked on feature branches.
+- Next action: review v2 against existing governance docs, then open at most one documentation-only PR. No PR retarget, close, rebase, or merge is authorized by this session-start record.
