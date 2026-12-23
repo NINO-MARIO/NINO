@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nino-mario.github.io/NINO/schemas/nino-automation-report-v1.schema.json",
+  "title": "NINO Automation Evidence Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "producer", "run_id", "run_date", "created_at_utc", "status", "repository", "main_sha", "sources", "evidence", "verified", "unknowns", "impact_on_nino", "recommended_actions", "privacy_class"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "producer": { "enum": ["health", "technology"] },
+    "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+    "run_date": { "type": "string", "format": "date" },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["complete", "partial", "blocked"] },
+    "repository": { "const": "NINO-MARIO/NINO" },
+    "main_sha": { "oneOf": [{ "type": "string", "pattern": "^[a-f0-9]{40}$" }, { "enum": ["UNKNOWN", "NOT_APPLICABLE"] }] },
+    "sources": {
+      "type": "array", "maxItems": 30,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["url", "title", "published_at"],
+        "properties": {
+          "url": { "type": "string", "format": "uri", "maxLength": 2048 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "published_at": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    },
+    "evidence": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "verified": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "unknowns": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "impact_on_nino": { "type": "string", "minLength": 1, "maxLength": 3000 },
+    "recommended_actions": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["priority", "action"],
+        "properties": {
+          "priority": { "enum": ["high", "medium", "low"] },
+          "action": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      }
+    },
+    "privacy_class": { "const": "public" }
+  }
+}
