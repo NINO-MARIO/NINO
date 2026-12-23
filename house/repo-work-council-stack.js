@@ -108,7 +108,7 @@ function validateSnapshot(snapshot) {
       isObject(snapshot.target_to_source)) {
     const expectedComplete = snapshot.pull_requests.every(pr => pr && pr.changed_paths_complete === true) &&
       snapshot.current_base_to_target.files_complete === true && snapshot.target_to_source.files_complete === true;
-    if (paths.complete !== expectedComplete) errors.push('path_audit completeness does not match its underlying evidence');
+    if (paths.complete && !expectedComplete) errors.push('path_audit claims completeness despite incomplete underlying evidence');
   }
   return { ok: errors.length === 0, errors };
 }
