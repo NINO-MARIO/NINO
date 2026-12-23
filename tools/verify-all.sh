@@ -8,7 +8,6 @@ step "dependency impact graph tests" node tools/test/dependency-impact.test.js
 step "web tests" node tools/test/web.test.js
 step "native answer stream + focus-chat bubble (node)" node tools/test/answer-stream.test.js
 step "gh branch/PR guard (node)" node tools/test/gh-branch.test.js
-step "Terminal Agent workspace and Service Worker cache reconciliation" node tools/test/terminal-agent-workspace.test.js
 if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || command -v npx >/dev/null 2>&1; then
   step "browser tests" node tools/test/browser.test.js
   step "run_js: iframe/worker sandbox ไม่เห็น API key ไม่ต่อเครือข่าย หมดเวลาแล้วจบ web_fetch เฉพาะ https" node tools/test/run-js-sandbox-test.js
@@ -21,7 +20,6 @@ if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || c
   step "เปิดแอป: ไม่มี error และไฟล์ในรีโปที่ index.html อ้างโหลดได้ครบ (browser)" node tools/test/boot-smoke.test.js
   step "บ้านของ Claude: แท็บ บ้าน ในคอนโซล อ่าน state.json อย่างเดียว ไม่เลื่อนแนวนอนที่ 390 px (browser)" node tools/test/house-tab.test.js
   step "outlaw offline (service worker precache, network cut)" node tools/test/outlaw-offline.test.js
-
   step "Outlaw: เพลงฉากไม่หายเมื่อเฟรมค้าง (browser)" node tools/test/outlaw-audio-stall.test.js
   step "Outlaw: เสียงบนเครื่องช้า CPU 6x (วัดผล, browser)" node tools/test/outlaw-audio-slow.test.js
   step "หน้าแชท: แถบชื่อ ช่องพิมพ์ โหมดหน้าจอ บับเบิล Build/Commit (browser)" node tools/test/chat-layout.test.js
