@@ -345,9 +345,9 @@
     {
       "path": "tools/test/terminal-agent-workspace.test.js",
       "change": "M",
-      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
-      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
-      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
+      "purpose": "Verify candidate worktree safety, orchestrator checkpoint recovery and current code/roleplay session snapshot persistence.",
+      "rationale": "Candidate-loop and recovery contracts are high-impact; direct regression checks protect durable session snapshots and interrupted tool recovery before any resume path can be admitted.",
+      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow; no second runner or workflow permission change.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
@@ -489,6 +489,35 @@
       "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "js/modes-session.js",
+      "change": "M",
+      "purpose": "Persist sanitized code/roleplay orchestrator checkpoints and restore only safe, non-interactive work after session startup.",
+      "rationale": "Session state is the durability boundary for interrupted work; checkpoint serialization must preserve existing files, memory stores and character chat while redacting credentials and not persisting unsafe transient state.",
+      "reuse_check": "Extends the existing persistSession/restoreSession snapshot mechanism; uses the trusted current-main session snapshot capability and adds no second storage layer.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NINO-SESSION-SNAPSHOT-PERSISTENCE"
+      ]
+    },
+    {
+      "path": "js/orchestrator-tools.js",
+      "change": "M",
+      "purpose": "Resume the existing orchestrator from a durable checkpoint and prevent duplicate execution of tools with uncertain outcomes.",
+      "rationale": "Interrupted orchestration can otherwise reset task state or replay a non-idempotent side effect; the update must preserve product-only ingress isolation and add explicit in-flight reconciliation.",
+      "reuse_check": "Extends the existing orchestratorRun/dispatchTool path and uses the trusted current-main chat-ingress guard; no parallel tool router or permission bypass is introduced.",
+      "tests": [
+        "tools/test/web.test.js",
+        "tools/test/terminal-agent-workspace.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NINO-ORCHESTRATOR-CHAT-INGRESS-GUARD"
       ]
     }
   ]
