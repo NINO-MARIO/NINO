@@ -58,3 +58,9 @@ Compose with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAN
 - Use a durable ledger with atomic claim/complete/fail/get, request fingerprints, revision CAS and crash reconciliation. In-memory records are not durable.
 - After every mutation, fetch actual GitHub state, compare expected refs/SHA/merge identity and checks, then enqueue reconciliation when pending, failed, mismatched or unknown.
 - Do not mark an operation succeeded until post-action verification and durable completion both succeed.
+
+
+## Durable execution and recovery adapter
+- Use `tools/autonomous-operation-ledger-postgres.js` with the schema in `tools/sql/autonomous-operation-ledger.sql` for durable operation claims, idempotency, revision-checked completion/failure, and a deduplicated post-action recheck queue. The trusted runtime must supply a provisioned PostgreSQL pool; never substitute in-memory state while reporting durable recovery.
+- `verifyPostAction` persists a recheck item when actual state or CI evidence is mismatched, pending, failed or unknown. A successful mutation is not complete until actual state is verified and the ledger records completion.
+- The standard GitHub PR base-update endpoint has no atomic expected-head compare-and-swap input. Do not adapt a read-then-update sequence and label it atomic; keep retarget blocked until a conforming mutation API is available.
