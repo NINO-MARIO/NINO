@@ -138,5 +138,9 @@
   "TASK_STATE.md",
   "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
   "tools/autonomous-command-authority.js",
-  "tools/test/autonomous-command-authority.test.js"
+  "tools/test/autonomous-command-authority.test.js",
+  "tools/autonomous-operation-ledger-postgres.js",
+  "tools/sql/autonomous-operation-ledger.sql",
+  "tools/test/autonomous-operation-ledger-postgres.test.js",
+  ".github/workflows/autonomous-command-authority.yml"
 ]
