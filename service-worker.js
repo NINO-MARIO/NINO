@@ -59,16 +59,24 @@ function validGameFiles(gameList, files) {
   return files.every((p) => typeof p === 'string' && p.startsWith(prefix) &&
     !p.startsWith('/') && !p.includes('\\') && !p.split('/').includes('..'));
 }
-async function pruneGameCache(cache, gameList, files) {
-  const manifestUrl = new URL(gameList, self.location.href);
-  const prefix = manifestUrl.pathname.slice(0, manifestUrl.pathname.lastIndexOf('/') + 1);
-  const allowed = new Set(files.map((p) => new URL('./' + p, self.location.href).pathname));
-  allowed.add(manifestUrl.pathname);
-  const keys = await cache.keys();
-  for (const request of keys) {
-    const pathname = new URL(request.url).pathname;
-    if (pathname.startsWith(prefix) && !allowed.has(pathname)) await cache.delete(request);
+async function reconcileGameCache(cache, manifestCache, gameList, files) {
+  let previous = null;
+  try {
+    const saved = await manifestCache.match(gameList);
+    if (saved) previous = await saved.json();
+  } catch (e) {}
+  // Delete only paths that were in the last trusted manifest; unknown cache entries may be user data.
+  if (validGameFiles(gameList, previous)) {
+    const current = new Set(files);
+    for (const p of previous) {
+      if (!current.has(p)) await cache.delete('./' + p).catch(() => null);
+    }
   }
+  try {
+    await manifestCache.put(gameList, new Response(JSON.stringify(files), {
+      headers: { 'Content-Type': 'application/json' }
+    }));
+  } catch (e) {}
 }
 async function precacheGame() {
   for (const GAME_LIST of GAME_LISTS) {
@@ -81,8 +89,9 @@ async function precacheGame() {
       const manifestUrl = new URL(GAME_LIST, self.location.href);
       const prefix = manifestUrl.pathname.slice(0, manifestUrl.pathname.lastIndexOf('/') + 1);
       GAME_MANIFEST_PREFIXES.add(prefix);
+      GAME_ALLOWED_PATHS.add(manifestUrl.pathname);
       for (const p of files) GAME_ALLOWED_PATHS.add(new URL('./' + p, self.location.href).pathname);
-      await pruneGameCache(c, GAME_LIST, files);
+      await reconcileGameCache(c, await caches.open('nino-game-manifests'), GAME_LIST, files);
       const todo = [];
       for (const p of files) {
         const u = './' + p;
