@@ -1,4 +1,5 @@
-# Tool Intelligence — discover, route, and verify every available capability
+# tool-intelligence
+เมื่อเริ่มงานวิศวกรรมหรือจำเป็นต้องเลือกเครื่องมือหลายชนิด ให้ตรวจ capability inventory และหลักฐานการเชื่อมต่อก่อนลงมือ
 
 ## Purpose
 
