@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "nino-smoke-check",
+  "title": "Verify repository-native task intake workflow",
+  "intent": "inspect",
+  "objective": "Confirm the repository task-envelope intake accepts a valid read-only task file without using GitHub Issues as task transport.",
+  "acceptance_criteria": [
+    "The task envelope passes the trusted-base schema and path validation.",
+    "The intake workflow runs with read-only repository permissions.",
+    "The workflow reports validation only and does not claim the task objective was executed."
+  ],
+  "scope": {
+    "read_paths": [
+      ".nino/tasks",
+      "docs/schemas"
+    ],
+    "write_paths": [],
+    "capabilities": [
+      "repository.read",
+      "checks.read"
+    ]
+  },
+  "risk_tier": "read-only",
+  "base_sha": "4146670006a2d44b18a75fab317d1cb948544308",
+  "dependencies": [],
+  "deadline": null,
+  "attempt_limit": 1,
+  "approval_ref": null,
+  "privacy_class": "public"
+}
