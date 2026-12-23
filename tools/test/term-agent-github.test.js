@@ -2,6 +2,12 @@
 // รัน: node tools/test/term-agent-github.test.js
 const H = require('./harness.js');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function collectText(value, out = []) {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) value.forEach(item => collectText(item, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach(item => collectText(item, out));
+  return out.join('\n');
+}
 let pass = 0, fail = 0;
 function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); } }
 
@@ -173,7 +179,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, outlineCallStart, { timeout: 10000 });
-  const outlineResult = await P.evaluate(n => JSON.stringify(window.__agentCalls[n + 1] && window.__agentCalls[n + 1].contents), outlineCallStart);
+  const outlineResultJson = await P.evaluate(n => JSON.stringify(window.__agentCalls[n + 1] && window.__agentCalls[n + 1].contents), outlineCallStart);
+  const outlineResult = collectText(JSON.parse(outlineResultJson));
   ok(outlineResult.includes('OUTLINE README.md 4 บรรทัด'), 'gh_outline reports the real source line count');
   ok(outlineResult.includes('L1 # NINO test repository') && outlineResult.includes('L2 ## Architecture'), 'gh_outline returns each Markdown heading');
   ok(outlineResult.includes('\\nL2 ## Architecture'), 'gh_outline separates outline entries with an actual newline');
@@ -198,7 +205,8 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   await P.waitForFunction(n => window.__agentCalls.length >= n + 2, grepCallStart, { timeout: 15000 });
-  const grepResult = await P.evaluate(n => window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)), grepCallStart);
+  const grepResultJson = await P.evaluate(n => window.__agentCalls.slice(n).map(c => JSON.stringify(c.contents)), grepCallStart);
+  const grepResult = grepResultJson.map(value => collectText(JSON.parse(value)));
   ok(grepResult[1] && grepResult[1].includes('hits=2'), 'gh_grep returns both matching files without concurrent tree-epoch failures');
   ok(grepResult[1] && grepResult[1].includes('README.md') && grepResult[1].includes('src/app.js'), 'gh_grep scans and returns matches from distinct repository paths');
   ok(grepResult[1] && !grepResult[1].includes('READ_FAILED'), 'gh_grep does not report false read failures while scanning multiple files');
