@@ -521,5 +521,10 @@
   "house/repo-work-council-github-evidence.js": "Read-only GitHub REST evidence collector: fetches source/test snapshots at exact checkpoint SHA and workflow runs/jobs; no GitHub writes or candidate code execution",
   "house/repo-work-council-github-evidence.test.js": "Mocked GitHub REST regression tests for exact-head file evidence, repository/run identity, workflow attempts, required job outcomes, pagination and fail-closed API errors",
   "house/repo-work-council-cli.js": "Read-only stdin/stdout entry point for live Council evidence reports; accepts a checkpoint JSON document and reads optional GitHub token and required-job map from environment variables",
-  "house/repo-work-council-cli.test.js": "Async CLI regression tests for bounded input, malformed checkpoint/config, nonzero incomplete-evidence exits, owner stops and token non-disclosure"
+  "house/repo-work-council-cli.test.js": "Async CLI regression tests for bounded input, malformed checkpoint/config, nonzero incomplete-evidence exits, owner stops and token non-disclosure",
+  "house/repo-work-council-stack.js": "Pure fail-closed PR stack and base-readiness evaluator; checks forward ancestry, exact parent PR relationships, merged dependency inclusion and evidence completeness without mutating GitHub",
+  "house/repo-work-council-stack-github.js": "Read-only GitHub REST collector for PR parent chains, exact SHA comparisons, merged ancestor inclusion and bounded changed-path evidence",
+  "house/repo-work-council-stack-cli.js": "Read-only stdin/stdout CLI for five-role PR stack readiness reports; reads optional GitHub token from environment and never retargets branches",
+  "house/repo-work-council-stack.test.js": "Regression tests for forward/backward ancestry, stale parent heads, open ancestors, merge inclusion, path evidence, five-role report and live GitHub collection",
+  "house/repo-work-council-stack-cli.test.js": "Regression tests for bounded input, token non-disclosure, blocked readiness and collection failures in the Council stack CLI"
 }
