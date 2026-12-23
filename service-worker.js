@@ -1,6 +1,17 @@
 /* the game adds a cache-busting ?v=... to its files; the precached copies are keyed without it, so game lookups ignore the query */
 function gameLookup(req){return new URL(req.url).pathname.indexOf('/games/')>=0?{ignoreSearch:true}:undefined;}
-function ovrMatch(req){return caches.open('nino-ovr').then((c)=>c.match(req.url.split('?')[0])).then((o)=>o||caches.match(req,gameLookup(req))).catch(()=>caches.match(req,gameLookup(req)));}
+let GAME_ALLOWED_PATHS = new Set();
+let GAME_MANIFEST_PREFIXES = new Set();
+function ovrMatch(req){
+  const pathname = new URL(req.url).pathname;
+  for (const prefix of GAME_MANIFEST_PREFIXES) {
+    if (pathname.startsWith(prefix) && !GAME_ALLOWED_PATHS.has(pathname)) {
+      // Preserve stale override bytes, but never serve them after a valid current manifest excludes the path.
+      return caches.open(CACHE).then((c) => c.match(req, gameLookup(req)));
+    }
+  }
+  return caches.open('nino-ovr').then((c)=>c.match(req.url.split('?')[0])).then((o)=>o||caches.match(req,gameLookup(req))).catch(()=>caches.match(req,gameLookup(req)));
+}
 importScripts('./version.js');
 const CACHE = 'nino-v' + self.NINO_VERSION + '-g' + (self.NINO_GEN || 1);
 const BASE_ASSETS = ['./', './index.html', './chat.html', './style.css', './manifest.json', './version.js', './home.json', './skills/manifest.json', './icons/icon-192.png', './assets/intro/intro-first.mp4', './assets/intro/intro-second.mp4', './icons/icon-512.png', './mim/mim.css', './js/cutout-worker.js'];
@@ -67,9 +78,11 @@ async function precacheGame() {
       if (!res.ok) continue;
       const files = await res.json();
       if (!validGameFiles(GAME_LIST, files)) continue;
+      const manifestUrl = new URL(GAME_LIST, self.location.href);
+      const prefix = manifestUrl.pathname.slice(0, manifestUrl.pathname.lastIndexOf('/') + 1);
+      GAME_MANIFEST_PREFIXES.add(prefix);
+      for (const p of files) GAME_ALLOWED_PATHS.add(new URL('./' + p, self.location.href).pathname);
       await pruneGameCache(c, GAME_LIST, files);
-      // The override cache has precedence over the versioned cache; prune deleted game files there too.
-      try { await pruneGameCache(await caches.open('nino-ovr'), GAME_LIST, files); } catch (e) {}
       const todo = [];
       for (const p of files) {
         const u = './' + p;
