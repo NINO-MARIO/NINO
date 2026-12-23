@@ -209,3 +209,46 @@ merged = transition(merged, 'merge_confirmed',
 assert.strictEqual(merged.state, 'merged');
 console.log('terminal-agent-workspace + candidate-loop policy: regression assertions passed');
 
+
+
+// Trusted current-main evidence for code/roleplay session snapshot persistence.
+async function verifySessionSnapshotPersistence() {
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'modes-session.js'), 'utf8');
+  const start = source.indexOf('async function persistSession()');
+  const end = source.indexOf('\nasync function restoreSession()', start);
+  assert(start >= 0 && end > start, 'persistSession function must be present and extractable');
+  const calls = [];
+  let saved = null;
+  let chatSaved = false;
+  const context = {
+    session: { files: { newFile: 'new content' }, currentFile: 'newFile', messages: [] },
+    currentCharacter: { id: 'nino-default' },
+    snapMem(memory) { return { facts: [{ id: 'fact-1' }], events: [], summaries: [], tags: {} }; },
+    SPACES: {
+      code: { memory: {}, vector: { async save(id) { calls.push('code.vector:' + id); } }, episodic: { async save(id) { calls.push('code.episodic:' + id); } } },
+      roleplay: { memory: {}, vector: { async save(id) { calls.push('roleplay.vector:' + id); } }, episodic: { async save(id) { calls.push('roleplay.episodic:' + id); } } }
+    },
+    DB: {
+      async get(store, id) { return { files: { existingFile: 'existing content' } }; },
+      async put(store, snapshot) { saved = snapshot; }
+    },
+    navigator: {},
+    async saveChatForCharacter(id, messages) { chatSaved = id === 'nino-default' && messages.length === 0; },
+    Date, Map
+  };
+  const persistSession = vm.runInNewContext('(' + source.slice(start, end).trim() + ')', context);
+  await persistSession();
+  assert(saved && saved.id === 'default', 'session snapshot is written to the default session record');
+  assert(saved.files.existingFile === 'existing content' && saved.files.newFile === 'new content',
+    'session snapshot preserves existing files and merges current files');
+  assert(saved.currentFile === 'newFile', 'session snapshot preserves the active file');
+  assert(saved.memory.facts.length === 1 && saved.memoryRoleplay.facts.length === 1,
+    'session persistence stores code and roleplay memory separately');
+  assert(calls.includes('code.vector:default') && calls.includes('code.episodic:default') &&
+    calls.includes('roleplay.vector:roleplay') && calls.includes('roleplay.episodic:roleplay'),
+    'session persistence saves both code and roleplay vector stores');
+  assert(chatSaved, 'session persistence saves the active character chat');
+}
+verifySessionSnapshotPersistence()
+  .then(() => console.log('session snapshot persistence: regression assertions passed'))
+  .catch(error => { console.error(error && error.stack || error); process.exitCode = 1; });
