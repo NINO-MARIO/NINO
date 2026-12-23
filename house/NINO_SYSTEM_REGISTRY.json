@@ -409,6 +409,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted-base tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not prove every future CIP action policy or external GitHub integration."
+    },
+    {
+      "id": "SERVICE-WORKER-OFFLINE-CACHE",
+      "name": "Service Worker offline cache versioning, retirement and game manifest precaching",
+      "source_paths": [
+        "service-worker.js"
+      ],
+      "test_paths": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted regression verifies version/generation naming, previous-version retirement, manifest precaching and preservation of unrelated override data. It does not claim stale game-path reconciliation until the candidate-specific regression is admitted and passes."
     }
   ],
   "main_delta": [
