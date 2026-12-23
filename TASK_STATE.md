@@ -224,3 +224,6 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 
 
 - Tightened exact-head merge preflight: GitHub must explicitly report `mergeable === true`; null/unknown mergeability is not treated as ready. CI, review and dependency evidence must reference the same expected head SHA.
+
+
+- Security hardening: `resolveDecisionAuthority` now requires a trusted injected provenance verifier and fails closed without it. A policy record in the same unmerged feature PR cannot authorize its own merge; the runtime verifier must validate an owner-approved source outside the candidate branch.
