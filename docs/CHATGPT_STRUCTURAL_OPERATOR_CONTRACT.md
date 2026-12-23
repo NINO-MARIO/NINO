@@ -182,6 +182,7 @@ For every substantial repository task, execute the following loop:
    
    These are five review perspectives, not independent agents or submodels. Record concise conclusions and reasons, never private chain-of-thought or fabricated participant activity. Schema v2 uses a typed evidence catalog and structured dissent; schema v1 remains readable. The validator checks structure and stale scope, not source authenticity or CI authority.
 9. **Deliver and preserve continuity:** create/update a focused PR, record exact head SHA and checks, link related issues/PRs, document capability impact and unresolved blockers, and leave the next operator a concise actionable handoff.
+10. **Complete the conveyor when delegated:** activate `skills/system/repo-self/autonomous-conveyor/Skill.md`; merge eligible PRs only after exact-head required checks, trusted admission, review requirements, dependency/path ownership, Merge Guard and active repository rules pass. Use expected_head_sha, verify the merge commit on new main, revalidate descendants, and continue independent safe tasks. Do not stop at PR creation or invent additional approval gates; do not bypass any real gate. Release/deploy and protected or destructive operations remain separately authorized.
 
 ### Required evidence record
 
@@ -204,3 +205,8 @@ For each substantial work slice, retain these fields in the appropriate PR or is
 - **Stop and report:** a change would violate privacy, licensing, safety, protected-path, authorization, or capability-preservation requirements.
 
 The owner’s broad authorization permits reasonable engineering decisions within repository policy; it does not override protected paths, CI gates, least privilege, or the requirement to distinguish implemented, tested, integrated, merged, and released work.
+
+
+## 12. Cross-session continuation and skill composition
+
+When a task resumes from another conversation, checkpoint, or long-running PR sequence, activate `skills/system/repo-self/session-continuity/Skill.md` and follow `docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md`. Recover the owner's intent and accepted decisions from available prior context, but revalidate every mutable repository fact against live GitHub. Compose with `github-commander` for multi-PR dependency and integration work; do not duplicate its responsibilities. A saved checkpoint is a locator and historical record, not current authority. If the exact current state cannot be retrieved, fail closed and report the unavailable evidence rather than guessing.
