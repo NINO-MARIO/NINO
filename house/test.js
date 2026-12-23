@@ -1066,4 +1066,5 @@ require('./clone-thinking-personas.test.js');
 require('./clone-thinking-adapter.test.js');
 require('./clone-thinking-bus-adapter.test.js');
 require('./repo-work-council.test.js');
+require('../tools/test/operator-decision-engine.test.js');
 console.log('PASS ' + passed + ' checks');
