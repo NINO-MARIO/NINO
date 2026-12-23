@@ -1067,5 +1067,10 @@ require('./clone-thinking-adapter.test.js');
 require('./clone-thinking-bus-adapter.test.js');
 require('./repo-work-council.test.js');
 require('./repo-work-council-report.test.js');
-require('./repo-work-council-github-evidence.test.js');
-console.log('PASS ' + passed + ' checks');
+const githubEvidenceSuite = require('./repo-work-council-github-evidence.test.js');
+Promise.resolve(githubEvidenceSuite).then(() => {
+  console.log('PASS ' + passed + ' checks');
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
