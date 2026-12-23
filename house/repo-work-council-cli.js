@@ -32,12 +32,17 @@ async function run(options) {
   } catch (error) {
     return { exitCode: 2, output: { ok: false, error: error.message === 'Unexpected end of JSON input' ? 'invalid_checkpoint_json' : 'invalid_checkpoint_or_required_jobs_json' } };
   }
-  const result = await collect.collectAndBuildReport(checkpoint, {
-    token: env.GITHUB_TOKEN,
-    requiredJobsByRun,
-    fetchImpl: opts.fetchImpl,
-    now: opts.now,
-  });
+  let result;
+  try {
+    result = await collect.collectAndBuildReport(checkpoint, {
+      token: env.GITHUB_TOKEN,
+      requiredJobsByRun,
+      fetchImpl: opts.fetchImpl,
+      now: opts.now,
+    });
+  } catch (_) {
+    return { exitCode: 3, output: { ok: false, error: 'evidence_collection_failed' } };
+  }
   if (!result || !result.report) {
     return {
       exitCode: 2,
@@ -65,8 +70,13 @@ if (require.main === module) {
   let tooLarge = false;
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', chunk => {
+    if (tooLarge) return;
+    if (Buffer.byteLength(input + chunk, 'utf8') > MAX_INPUT_BYTES) {
+      tooLarge = true;
+      input = '';
+      return;
+    }
     input += chunk;
-    if (Buffer.byteLength(input, 'utf8') > MAX_INPUT_BYTES) tooLarge = true;
   });
   process.stdin.on('end', async () => {
     if (tooLarge) {
