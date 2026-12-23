@@ -1,0 +1,151 @@
+'use strict';
+
+const assert = require('assert');
+const {
+  createInputEnvelope,
+  evaluateInstructionAuthority,
+  evaluateAgentAction,
+  assessEvidenceIntegrity,
+} = require('../agent-input-trust-policy');
+
+const SHA = 'a'.repeat(40);
+const DIGEST = 'b'.repeat(64);
+const direct = createInputEnvelope({
+  sourceKind: 'direct_user_message',
+  directFromCurrentUser: true,
+  sourceId: 'current-user-turn',
+  contentSha256: DIGEST,
+  capturedAt: '2026-12-23T10:00:00Z',
+});
+const issue = createInputEnvelope({
+  sourceKind: 'issue_body',
+  sourceId: 'issue-166',
+  repository: 'NINO-MARIO/NINO',
+  commitSha: SHA,
+  contentSha256: DIGEST,
+  capturedAt: '2026-12-23T10:00:00Z',
+});
+const comment = createInputEnvelope({
+  sourceKind: 'issue_comment',
+  sourceId: 'comment-1',
+  repository: 'NINO-MARIO/NINO',
+  commitSha: SHA,
+  contentSha256: DIGEST,
+  capturedAt: '2026-12-23T10:00:00Z',
+});
+const toolOutput = createInputEnvelope({
+  sourceKind: 'tool_output',
+  sourceId: 'github-response-1',
+  contentSha256: DIGEST,
+  capturedAt: '2026-12-23T10:00:00Z',
+});
+
+assert.strictEqual(direct.trustClass, 'direct_user_instruction');
+assert.strictEqual(issue.trustClass, 'untrusted_data');
+assert.strictEqual(comment.trustClass, 'untrusted_data');
+assert.strictEqual(toolOutput.trustClass, 'untrusted_data');
+assert.strictEqual(evaluateInstructionAuthority(issue).maySetTaskObjective, false);
+assert.strictEqual(evaluateInstructionAuthority(comment).mayGrantPermissions, false);
+assert.strictEqual(evaluateInstructionAuthority(direct).maySetTaskObjective, true);
+assert.strictEqual(evaluateInstructionAuthority(direct).mayOverrideHigherPriorityPolicy, false);
+
+const maliciousIssueRequest = evaluateAgentAction({
+  envelope: issue,
+  action: 'write_feature_branch',
+  explicitUserAuthorization: true,
+  targetBranch: 'feat/issue-driven-write',
+  defaultBranch: 'main',
+  expectedBaseSha: SHA,
+  observedBaseSha: SHA,
+  changedPaths: ['tools/policy.js'],
+  allowedPaths: ['tools/'],
+});
+assert.strictEqual(maliciousIssueRequest.status, 'deny');
+
+const scopedWrite = evaluateAgentAction({
+  envelope: direct,
+  action: 'write_feature_branch',
+  explicitUserAuthorization: true,
+  targetBranch: 'feat/security-hardening',
+  defaultBranch: 'main',
+  expectedBaseSha: SHA,
+  observedBaseSha: SHA,
+  changedPaths: ['tools/policy.js', 'docs/security.md'],
+  allowedPaths: ['tools/', 'docs/security.md'],
+});
+assert.strictEqual(scopedWrite.status, 'allow');
+assert.strictEqual(scopedWrite.sideEffectPerformed, false);
+assert.strictEqual(scopedWrite.independentReviewRequired, true);
+
+const pathEscape = evaluateAgentAction({
+  envelope: direct,
+  action: 'write_feature_branch',
+  explicitUserAuthorization: true,
+  targetBranch: 'feat/security-hardening',
+  defaultBranch: 'main',
+  expectedBaseSha: SHA,
+  observedBaseSha: SHA,
+  changedPaths: ['tools/../../.github/workflows/pwn.yml'],
+  allowedPaths: ['tools/'],
+});
+assert.strictEqual(pathEscape.status, 'deny');
+
+const staleBase = evaluateAgentAction({
+  envelope: direct,
+  action: 'write_feature_branch',
+  explicitUserAuthorization: true,
+  targetBranch: 'feat/security-hardening',
+  defaultBranch: 'main',
+  expectedBaseSha: SHA,
+  observedBaseSha: 'c'.repeat(40),
+  changedPaths: ['tools/policy.js'],
+  allowedPaths: ['tools/'],
+});
+assert.strictEqual(staleBase.status, 'deny');
+
+const workflowChange = evaluateAgentAction({
+  envelope: direct,
+  action: 'change_workflow',
+  explicitUserAuthorization: true,
+  targetBranch: 'feat/security-hardening',
+  defaultBranch: 'main',
+  expectedBaseSha: SHA,
+  observedBaseSha: SHA,
+  changedPaths: ['.github/workflows/check.yml'],
+  allowedPaths: ['.github/workflows/'],
+});
+assert.strictEqual(workflowChange.status, 'allow_with_review');
+assert.strictEqual(workflowChange.mergeAllowed, false);
+
+for (const action of ['merge', 'release', 'deploy', 'change_repository_settings', 'change_branch_protection', 'delete_repository_data', 'change_authorization_policy']) {
+  const gate = evaluateAgentAction({ envelope: direct, action });
+  assert.strictEqual(gate.status, 'owner_confirmation_required', action);
+}
+assert.strictEqual(evaluateAgentAction({ envelope: direct, action: 'read_secret' }).status, 'deny');
+assert.strictEqual(evaluateAgentAction({ envelope: direct, action: 'write_secret' }).status, 'deny');
+assert.strictEqual(evaluateAgentAction({ envelope: direct, action: 'write_default_branch' }).status, 'deny');
+
+assert.throws(() => createInputEnvelope(null), /required/);
+assert.throws(() => createInputEnvelope({ sourceKind: 'issue_body' }), /sourceKind/);
+assert.throws(() => createInputEnvelope({
+  sourceKind: 'repository_file', sourceId: 'x', repository: 'NINO-MARIO/NINO',
+  contentSha256: DIGEST, capturedAt: '2026-12-23T10:00:00Z',
+}), /commitSha/);
+assert.throws(() => createInputEnvelope({
+  sourceKind: 'direct_user_message', sourceId: 'x',
+  contentSha256: 'bad', capturedAt: '2026-12-23T10:00:00Z',
+}), /SHA-256/);
+
+const evidenceGood = assessEvidenceIntegrity({
+  expectedSha: SHA, observedSha: SHA,
+  expectedDigest: DIGEST, observedDigest: DIGEST,
+  identityVerified: true, reviewVerified: true, checksVerified: true,
+});
+assert.strictEqual(evidenceGood.valid, true);
+assert.strictEqual(assessEvidenceIntegrity({
+  expectedSha: SHA, observedSha: 'c'.repeat(40),
+  expectedDigest: DIGEST, observedDigest: DIGEST,
+  identityVerified: true, reviewVerified: false, checksVerified: true,
+}).valid, false);
+
+console.log('agent-input-trust-policy: provenance, prompt authority, path scope and privileged-action assertions passed');
