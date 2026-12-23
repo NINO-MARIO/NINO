@@ -122,6 +122,16 @@ await check('five roles report only deterministic evidence projections', () => {
   assert.strictEqual(report.turns.length, 5);
   assert.deepStrictEqual(report.turns.map(x => x.persona), ['Raven', 'Lumen', 'Vesper', 'Kiro', 'NINO']);
   assert(report.execution_model.includes('not five independent'));
+  assert(report.turns.every(turn => Array.isArray(turn.evidence_refs) && turn.evidence_refs.length > 0));
+  const blocked = snapshot();
+  blocked.pull_requests[1].state = 'open';
+  blocked.pull_requests[1].merged = false;
+  blocked.pull_requests[1].merge_commit_sha = null;
+  blocked.merged_ancestor_checks = [];
+  const blockedReport = stack.buildFiveRoleReport(blocked);
+  assert.strictEqual(blockedReport.turns.find(turn => turn.persona === 'Vesper').status, 'blocked');
+  assert.strictEqual(blockedReport.turns.find(turn => turn.persona === 'Kiro').status, 'challenge');
+  assert.strictEqual(blockedReport.turns.find(turn => turn.persona === 'NINO').status, 'blocked');
 });
 await check('live collector reads PR ancestry, target branch and exact comparisons without writes', async () => {
   const fixture = fixtureFetch();
