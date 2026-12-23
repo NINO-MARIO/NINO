@@ -104,6 +104,29 @@ async function main() {
   assert.strictEqual(newerResult.status, 'cancelled');
   assert.strictEqual(RaceD.activeCount, 0, 'settled and cancelled requests must release ownership');
 
-  console.log('Specialist Dispatcher: Math routing, evidence gate, legacy chat preservation, bounded input, cancellation and stale-turn suppression passed.');
+  const saturated = [];
+  for (let i = 0; i < RaceD.maxActive; i++) {
+    saturated.push(RaceD.dispatch('1 + 1', {
+      requestId: 'capacity-' + i, channelId: 'capacity-channel-' + i
+    }));
+  }
+  assert.strictEqual(RaceD.activeCount, RaceD.maxActive);
+  const blocked = await RaceD.dispatch('3 + 3', {
+    requestId: 'capacity-blocked', channelId: 'new-channel'
+  });
+  assert.strictEqual(blocked.errorCode, 'ACTIVE_REQUEST_LIMIT');
+  const replacement = RaceD.dispatch('4 + 4', {
+    requestId: 'capacity-replacement', channelId: 'capacity-channel-0'
+  });
+  assert.strictEqual(RaceD.activeCount, RaceD.maxActive,
+    'same-channel supersession must free its slot before enforcing the global limit');
+  assert.strictEqual((await saturated[0]).status, 'superseded');
+  for (let i = 1; i < RaceD.maxActive; i++) RaceD.cancel('capacity-' + i, 'capacity-cleanup');
+  RaceD.cancel('capacity-replacement', 'capacity-cleanup');
+  const rest = await Promise.all(saturated.slice(1).concat([replacement]));
+  assert.ok(rest.every(item => item.status === 'cancelled'));
+  assert.strictEqual(RaceD.activeCount, 0);
+
+  console.log('Specialist Dispatcher: Math routing, evidence gate, legacy chat preservation, bounded input, cancellation, stale-turn suppression, and active-limit supersession passed.');
 }
 main().catch(error => { console.error(error); process.exit(1); });
