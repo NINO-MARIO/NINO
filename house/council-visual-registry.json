@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "registry_id": "purple-house-council-visuals",
+  "status": "mapping_required",
+  "policy": {
+    "owner_supplied_assets_only": true,
+    "scene_art_is_not_character_identity": true,
+    "labels_and_mbti_are_not_visual_evidence": true,
+    "unverified_identity_must_fail_closed": true,
+    "external_image_fallback": false,
+    "generated_substitutes": false
+  },
+  "roster": [
+    {
+      "persona_id": "intj-raven",
+      "name": "Raven",
+      "mbti": "INTJ",
+      "portrait": {
+        "status": "unmapped",
+        "asset_path": null,
+        "git_blob_sha": null
+      },
+      "identity_card": {
+        "status": "not_verified",
+        "visual_traits": null
+      }
+    },
+    {
+      "persona_id": "intp-lumen",
+      "name": "Lumen",
+      "mbti": "INTP",
+      "portrait": {
+        "status": "unmapped",
+        "asset_path": null,
+        "git_blob_sha": null
+      },
+      "identity_card": {
+        "status": "not_verified",
+        "visual_traits": null
+      }
+    },
+    {
+      "persona_id": "entj-vesper",
+      "name": "Vesper",
+      "mbti": "ENTJ",
+      "portrait": {
+        "status": "unmapped",
+        "asset_path": null,
+        "git_blob_sha": null
+      },
+      "identity_card": {
+        "status": "not_verified",
+        "visual_traits": null
+      }
+    },
+    {
+      "persona_id": "entp-kiro",
+      "name": "Kiro",
+      "mbti": "ENTP",
+      "portrait": {
+        "status": "unmapped",
+        "asset_path": null,
+        "git_blob_sha": null
+      },
+      "identity_card": {
+        "status": "not_verified",
+        "visual_traits": null
+      }
+    },
+    {
+      "persona_id": "nino-synthesis",
+      "name": "NINO",
+      "mbti": null,
+      "portrait": {
+        "status": "unmapped",
+        "asset_path": null,
+        "git_blob_sha": null
+      },
+      "identity_card": {
+        "status": "not_verified",
+        "visual_traits": null
+      }
+    }
+  ],
+  "repository_asset_candidates": [
+    {
+      "path": "assets/repo-cafe/file_00000000050482078bd390f796310097.png",
+      "git_blob_sha": "395a97b0938426d146e69f1cb61da3debd05b56c",
+      "size_bytes": 2469533,
+      "classification": "unreviewed_owner_supplied_candidate"
+    },
+    {
+      "path": "assets/repo-cafe/file_0000000058248211876a506232a55ee2.png",
+      "git_blob_sha": "f2e618fc3bbc4b577f73044c70fdb7e67fdea8ac",
+      "size_bytes": 2899779,
+      "classification": "unreviewed_owner_supplied_candidate"
+    },
+    {
+      "path": "assets/repo-cafe/file_00000000a69c8207b58f694118a72f4f.png",
+      "git_blob_sha": "b174cc8e80a498831612bab463f8c4b1af0696b6",
+      "size_bytes": 3287148,
+      "classification": "unreviewed_owner_supplied_candidate"
+    }
+  ]
+}
