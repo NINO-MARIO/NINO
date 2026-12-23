@@ -73,7 +73,9 @@ function validateSnapshot(snapshot) {
   if (!isObject(current) || !text(current.ref, 200) || !fullSha(current.sha)) errors.push('current_base snapshot is invalid');
   function compare(name, item, expectedBase, expectedHead) {
     if (!isObject(item) || item.base_sha !== expectedBase || item.head_sha !== expectedHead ||
-        item.base_commit_sha !== expectedBase ||
+        item.base_commit_sha !== expectedBase || typeof item.files_complete !== 'boolean' ||
+        (item.file_count !== null && item.file_count !== undefined &&
+          (!Number.isSafeInteger(item.file_count) || item.file_count < 0)) ||
         (item.merge_base_sha !== null && item.merge_base_sha !== undefined && !fullSha(item.merge_base_sha))) {
       errors.push(name + ' comparison does not bind the expected exact SHAs');
     }
@@ -102,6 +104,11 @@ function validateSnapshot(snapshot) {
         !Array.isArray(item.pull_requests) || item.pull_requests.length < 2 ||
         item.pull_requests.some(n => !Number.isSafeInteger(n)))) {
     errors.push('path_audit is invalid');
+  } else if (Array.isArray(snapshot.pull_requests) && isObject(snapshot.current_base_to_target) &&
+      isObject(snapshot.target_to_source)) {
+    const expectedComplete = snapshot.pull_requests.every(pr => pr && pr.changed_paths_complete === true) &&
+      snapshot.current_base_to_target.files_complete === true && snapshot.target_to_source.files_complete === true;
+    if (paths.complete !== expectedComplete) errors.push('path_audit completeness does not match its underlying evidence');
   }
   return { ok: errors.length === 0, errors };
 }
@@ -197,9 +204,14 @@ function buildFiveRoleReport(snapshot) {
   ];
   const refs = references.filter(item => item.verified).map(item => item.evidence_id);
   const evidenceStatus = new Map(references.map(item => [item.evidence_id, item.verified]));
-  const lineageVerified = evidenceStatus.get('ev-lineage') === true;
+  const lineageVerified = evidenceStatus.get('ev-lineage') === true &&
+    Array.isArray(snapshot && snapshot.pull_requests) &&
+    snapshot.pull_requests.every((pr, index) => index === snapshot.pull_requests.length - 1
+      ? pr && (pr.parent_pr_number === null || pr.parent_pr_number === undefined)
+      : pr && pr.base_relation_status === 'exact');
   const comparisonsVerified = evidenceStatus.get('ev-current-target-ancestry') === true &&
-    evidenceStatus.get('ev-target-head-ancestry') === true;
+    evidenceStatus.get('ev-target-head-ancestry') === true &&
+    evidenceStatus.get('ev-parent-merges') === true;
   const turns = [
     {
       persona: 'Raven', role: 'architecture', status: lineageVerified ? 'verified' : 'incomplete',
