@@ -588,6 +588,27 @@
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ]
+    },
+    {
+      "path": "mim/engine/71-task-classifier.js",
+      "change": "A",
+      "purpose": "Classify only exact arithmetic expressions and explicit factual yes/no questions that require evidence before specialist routing.",
+      "rationale": "Specialist adapters need a conservative intent boundary so ordinary conversation and ambiguous text are not accidentally sent to deterministic brains.",
+      "reuse_check": "Pure local classifier; reuses the existing Math Brain and YES/NO Brain capability identifiers, does not execute either brain, does not inspect MiM memory, and performs no network/provider calls.",
+      "tests": [
+        "mim/tests/task-classifier-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/task-classifier-test.js",
+      "change": "A",
+      "purpose": "Verify exact arithmetic recognition, evidence-required factual questions, ordinary chat non-matches, and bounded input behavior.",
+      "rationale": "False-positive routing can corrupt normal chat; classifier rules must fail closed and be independently regression-tested.",
+      "reuse_check": "Uses the repository's existing Node assert and VM conventions and is invoked by the established House CI adapter-test entrypoint.",
+      "tests": [
+        "mim/tests/task-classifier-test.js"
+      ]
     }
   ]
 }
