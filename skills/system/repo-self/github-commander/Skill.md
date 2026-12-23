@@ -64,3 +64,8 @@ Compose with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAN
 - Use `tools/autonomous-operation-ledger-postgres.js` with the schema in `tools/sql/autonomous-operation-ledger.sql` for durable operation claims, idempotency, revision-checked completion/failure, and a deduplicated post-action recheck queue. The trusted runtime must supply a provisioned PostgreSQL pool; never substitute in-memory state while reporting durable recovery.
 - `verifyPostAction` persists a recheck item when actual state or CI evidence is mismatched, pending, failed or unknown. A successful mutation is not complete until actual state is verified and the ledger records completion.
 - The standard GitHub PR base-update endpoint has no atomic expected-head compare-and-swap input. Do not adapt a read-then-update sequence and label it atomic; keep retarget blocked until a conforming mutation API is available.
+
+
+## Exact-head GitHub mutation adapter
+- Use `tools/github-pr-mutation-adapter.js` for the GitHub PR mutation boundary. Its merge operation forwards `expectedHeadSha`; `executePrMerge` additionally requires exact-head CI, review and dependency evidence plus durable ledger state before merging.
+- The adapter deliberately advertises `updateBase.supportsExpectedHeadSha = false`. Do not bypass this limitation with a read-then-write race and do not claim atomic base migration until GitHub exposes a supported conditional mutation or an equivalent safe orchestration primitive.
