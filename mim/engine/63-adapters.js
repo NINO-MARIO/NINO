@@ -37,6 +37,27 @@
   // It has no storage, network, or personal-memory access.
   if (NINO.Skills && typeof NINO.Skills.calculate === 'function' &&
       !NINO.BrainRegistry.get('math.calculate')) {
+    function runMath(request) {
+      const expression = request.input.expression;
+      if (typeof expression !== 'string' || !expression.trim() || expression.length > 256) {
+        return { status: 'error', value: null, errorCode: 'INVALID_MATH_INPUT' };
+      }
+      const result = NINO.Skills.calculate(expression);
+      if (!result) return { status: 'abstain', value: null, confidence: null, evidence: [] };
+      if (result.errorCode) {
+        return { status: 'error', value: { text: result.text }, errorCode: result.errorCode, confidence: 1,
+          evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] };
+      }
+      if (typeof result.value !== 'number' || !Number.isFinite(result.value)) {
+        return { status: 'error', value: null, errorCode: 'INVALID_MATH_RESULT' };
+      }
+      return {
+        status: 'ok',
+        value: { result: result.value, text: result.text },
+        confidence: 1,
+        evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }]
+      };
+    }
     NINO.BrainRegistry.register({
       id: 'math.calculate',
       version: '1.0.0',
@@ -46,30 +67,8 @@
       availability: function () {
         return { available: !!(NINO.Skills && typeof NINO.Skills.calculate === 'function') };
       },
-      run: function (request) {
-        const expression = request.input.expression;
-        if (typeof expression !== 'string' || !expression.trim() || expression.length > 256) {
-          return { status: 'error', value: null, errorCode: 'INVALID_MATH_INPUT' };
-        }
-        const result = NINO.Skills.calculate(expression);
-        if (!result) return { status: 'abstain', value: null, confidence: null, evidence: [] };
-        if (result.errorCode) {
-          return { status: 'error', value: { text: result.text }, errorCode: result.errorCode, confidence: 1,
-            evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] };
-        }
-        if (typeof result.value !== 'number' || !Number.isFinite(result.value)) {
-          return { status: 'error', value: null, errorCode: 'INVALID_MATH_RESULT' };
-        }
-        return {
-          status: 'ok',
-          value: { result: result.value, text: result.text },
-          confidence: 1,
-          evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }]
-        };
-      },
-      runSync: function (request) {
-        return this.run(request);
-      }
+      run: runMath,
+      runSync: runMath
     });
   }
 
