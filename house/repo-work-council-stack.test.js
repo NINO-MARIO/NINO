@@ -193,6 +193,14 @@ await check('five roles report only deterministic evidence projections', () => {
   assert.deepStrictEqual(report.turns.map(x => x.persona), ['Raven', 'Lumen', 'Vesper', 'Kiro', 'NINO']);
   assert(report.execution_model.includes('not five independent'));
   assert(report.turns.every(turn => Array.isArray(turn.evidence_refs) && turn.evidence_refs.length > 0));
+  assert(report.evidence.every(item => Array.isArray(item.source_urls) && item.details !== undefined));
+  assert.strictEqual(report.evidence.find(item => item.evidence_id === 'ev-root-pr').source_urls[0],
+    'https://github.com/NINO-MARIO/NINO/pull/20');
+  assert.strictEqual(report.evidence.find(item => item.evidence_id === 'ev-current-target-ancestry').source_urls[0],
+    'https://github.com/NINO-MARIO/NINO/compare/' + b + '...' + a);
+  assert.strictEqual(report.evidence.find(item => item.evidence_id === 'ev-parent-merges').details[0].merge_commit_sha, d);
+  assert(report.turns.find(turn => turn.persona === 'Raven').report.includes(e));
+  assert(report.turns.find(turn => turn.persona === 'Lumen').report.includes('ahead 3, behind 0'));
   const blocked = snapshot();
   blocked.pull_requests[1].state = 'open';
   blocked.pull_requests[1].merged = false;
