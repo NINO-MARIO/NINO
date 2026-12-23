@@ -115,11 +115,11 @@
         }
       : undefined;
 
-    return NINO.MultiBrain.run(request, {
+    return Promise.resolve().then(() => NINO.MultiBrain.run(request, {
       maxBrains: 1,
       cancelToken: token,
       onEvent: emit
-    }).then(result => {
+    })).then(result => {
       const current = latestByChannel.get(channelId) === requestId;
       if (!current) return response('superseded', requestId, channelId, classification);
       if (token.cancelled || (result && result.status === 'cancelled')) {
