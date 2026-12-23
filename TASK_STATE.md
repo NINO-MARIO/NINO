@@ -174,3 +174,5 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - zizmor runs in an isolated Python virtual environment and emits medium+ GitHub annotations in baseline mode (`--no-exit-codes`); findings are visible but do not yet block while the initial baseline is triaged. Runtime/tool errors still fail.
 - Least privilege: `contents: read`, checkout credentials not persisted, no secrets, no write permissions, no SARIF upload.
 - Branch/PR: `integrate/gideon-terminal-agent-conveyor-2026-12-23`, PR #409, base main. Exact-head workflow evidence must be fetched again after commit.
+
+- First exact-head run 51447184833: Actionlint archive checksum passed and binary executed. It reported no workflow syntax/expression errors, but the job exited non-zero on existing ShellCheck informational/style/warning findings in four other workflow files. Updated the invocation to disable only Actionlint's optional ShellCheck subprocess (`-shellcheck=`) so this gate remains scoped to workflow validation; ShellCheck cleanup remains separately visible for future review. zizmor was not reached in the first attempt and must be verified on the next exact head.

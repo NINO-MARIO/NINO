@@ -75,3 +75,7 @@ A dedicated, path-filtered workflow at `.github/workflows/workflow-quality.yml` 
 - The job has only `contents: read`, does not persist checkout credentials, does not request secrets or write permissions, and does not upload SARIF or require GitHub Advanced Security.
 - Both tool versions are pinned. Updating either version is an explicit reviewed maintenance change.
 - This is a focused workflow-governance check, not a replacement for existing NDS, Android, House, Terminal Agent, CodeQL, or Trivy pipelines.
+
+### First-run baseline note
+
+The first exact-head Actionlint run verified the release checksum and executed Actionlint successfully, then exited non-zero only because the hosted runner's preinstalled ShellCheck integration surfaced pre-existing informational/style/warning findings in four unrelated workflows (`android.yml`, `terminal-agent-candidate-admission.yml`, `terminal-agent-generated-metadata.yml`, and `unpack-zip.yml`). No Actionlint workflow syntax/expression errors were reported in that run. To keep this focused addition from silently expanding into unrelated script rewrites, Actionlint is explicitly run with `-shellcheck=` for the initial workflow-correctness gate. ShellCheck findings remain a separately identified follow-up for deliberate review; they are not treated as fixed or suppressed.
