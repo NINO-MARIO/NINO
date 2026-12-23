@@ -142,7 +142,7 @@
   const Skills = {
     // Dedicated deterministic arithmetic entrypoint; reuses the legacy parser.
     calculate(input) {
-      const compact = String(input || '').replace(/\\s+/g, '');
+      const compact = String(input || '').replace(/\s+/g, '');
       if (!compact || compact.length > 256) return null;
       return math(compact);
     },
