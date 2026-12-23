@@ -433,7 +433,7 @@
     },
     {
       "path": "house/repo-work-council.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
       "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
       "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
