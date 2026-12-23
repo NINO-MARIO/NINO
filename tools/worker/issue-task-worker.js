@@ -232,11 +232,16 @@ async function runWorker(options) {
     issues = await apiRequest(api, 'GET', '/repos/' + REPOSITORY + '/issues?state=open&per_page=100');
   }
   const candidates = issues.filter(issue => !issue.pull_request && issue.state === 'open' &&
-    issue.user?.id === OWNER_ID && typeof issue.title === 'string' && issue.title.startsWith(TITLE_PREFIX))
-    .slice(0, MAX_TASKS_PER_RUN);
+    issue.user?.id === OWNER_ID && typeof issue.title === 'string' && issue.title.startsWith(TITLE_PREFIX));
   const results = [];
-  for (const issue of candidates) results.push(await processIssue(api, issue, options.runId, now));
-  return { scanned: issues.length, candidates: candidates.length, results };
+  let newlyCompleted = 0;
+  for (const issue of candidates) {
+    if (newlyCompleted >= MAX_TASKS_PER_RUN) break;
+    const result = await processIssue(api, issue, options.runId, now);
+    results.push(result);
+    if (result.status === 'completed-intake-only') newlyCompleted += 1;
+  }
+  return { scanned: issues.length, candidates: candidates.length, processed: results.length, results };
 }
 
 module.exports = {
