@@ -3,12 +3,56 @@
   "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
   "entries": [
     {
+      "path": ".github/workflows/nino-task-envelope-intake.yml",
+      "change": "A",
+      "purpose": "Validate repository-native task JSON using trusted base code in a read-only pull_request workflow.",
+      "rationale": "Task input is untrusted data and must not execute candidate-branch code or receive write permissions.",
+      "reuse_check": "Uses pinned checkout/setup actions and the existing trusted-base workflow pattern; no Issue API, comments, labels, or repository write permission.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": ".nino/tasks/README.md",
+      "change": "A",
+      "purpose": "Document the repository-native task submission contract and read-only v1 limits.",
+      "rationale": "Mobile task submission must have a clear repository location and must not depend on GitHub Issues.",
+      "reuse_check": "Points to the canonical policy and schema; adds no second queue or executable template.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": "docs/schemas/nino-task-envelope-v1.schema.json",
+      "change": "A",
+      "purpose": "Define the strict, versioned JSON schema for repository task envelopes.",
+      "rationale": "A versioned schema prevents ambiguous fields, over-scoped tasks, and implicit privilege escalation.",
+      "reuse_check": "Uses standard JSON Schema without introducing a runtime dependency.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
       "path": "github-agent.js",
       "change": "M",
       "purpose": "Maintain the Android WebView agent bridge, request routing, guarded repository edits, and owner confirmation boundaries.",
       "rationale": "The agent bridge is a high-impact entry point for code changes; its dispatch, guardrails, and request lifecycle need regression coverage whenever it changes.",
       "reuse_check": "Extended the existing GitHub agent and browser contract rather than introducing a second agent runtime or alternate repository mutation path.",
       "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/build.js",
+      "change": "M",
+      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
+      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
+      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
+      "preserves": [
+        "HOUSE-STATUS-BUILDER"
+      ],
+      "tests": [
+        "house/test.js",
         "tools/test/web.test.js"
       ]
     },
@@ -73,6 +117,20 @@
       ]
     },
     {
+      "path": "house/conversation-bus.js",
+      "change": "M",
+      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
+      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
+      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
       "path": "house/coordination-model.js",
       "change": "M",
       "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
@@ -96,6 +154,20 @@
       ],
       "tests": [
         "house/test.js"
+      ]
+    },
+    {
+      "path": "house/delivery-store.js",
+      "change": "M",
+      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
+      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
+      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
       ]
     },
     {
@@ -149,6 +221,26 @@
       "reuse_check": "Uses the existing House Node assert test style and is wired into the House workflow; no duplicate test harness was introduced.",
       "tests": [
         "house/perspective-log.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council.js",
+      "change": "A",
+      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
+      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
+      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council.test.js",
+      "change": "A",
+      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
+      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
+      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
+      "tests": [
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -253,6 +345,19 @@
       ]
     },
     {
+      "path": "tools/make-now.js",
+      "change": "M",
+      "purpose": "Generate NOW.md with an accurate distinction between the runtime PROT owner-confirmation gate and the separate file-guardrails review classes.",
+      "rationale": "A generated operator map must not label critical test/check paths as owner-protected when github-agent.js only enforces the android/signing/ path; inaccurate labels can create false approval bottlenecks.",
+      "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [
+        "NINO-REPO-STATUS-MAP"
+      ]
+    },
+    {
       "path": "tools/merge-guard.js",
       "change": "M",
       "purpose": "Require named exact-head checks and reject missing, duplicate, skipped, queued, or failed required evidence before merge.",
@@ -290,6 +395,26 @@
       "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
       "tests": [
         "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/task-envelope.js",
+      "change": "A",
+      "purpose": "Validate repository task JSON, path containment, exact base SHA, bounded read-only scope, and PR task-file provenance.",
+      "rationale": "Task input is untrusted data; validation must reject stale bases, malformed schemas, path traversal, secret-like values, and write capability requests.",
+      "reuse_check": "Uses Node built-ins and git argument arrays only; no shell evaluation, external package, Issue API, or candidate script execution.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": "tools/task-envelope.test.js",
+      "change": "A",
+      "purpose": "Verify strict task envelope validation, read-only capability restrictions, path containment, secret-like input rejection, and exact-base task intake.",
+      "rationale": "The task parser is an admission boundary and needs direct deterministic regression coverage.",
+      "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
+      "tests": [
+        "tools/task-envelope.test.js"
       ]
     },
     {
@@ -349,7 +474,8 @@
       "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
       "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
       "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
+        "tools/test/terminal-agent-workspace.test.js",
+        "tools/task-envelope.test.js"
       ]
     },
     {
@@ -364,81 +490,6 @@
       "preserves": [],
       "current_capabilities": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
-      ]
-    },
-    {
-      "path": "house/conversation-bus.js",
-      "change": "M",
-      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
-      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
-      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
-      "preserves": [
-        "HOUSE-BUS-DELIVERY"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "house/delivery-store.js",
-      "change": "M",
-      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
-      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
-      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
-      "preserves": [
-        "HOUSE-BUS-DELIVERY"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "tools/make-now.js",
-      "change": "M",
-      "purpose": "Generate NOW.md with an accurate distinction between the runtime PROT owner-confirmation gate and the separate file-guardrails review classes.",
-      "rationale": "A generated operator map must not label critical test/check paths as owner-protected when github-agent.js only enforces the android/signing/ path; inaccurate labels can create false approval bottlenecks.",
-      "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "preserves": [
-        "NINO-REPO-STATUS-MAP"
-      ]
-    },
-    {
-      "path": "house/build.js",
-      "change": "M",
-      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
-      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
-      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
-      "preserves": [
-        "HOUSE-STATUS-BUILDER"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council.js",
-      "change": "A",
-      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
-      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
-      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council.test.js",
-      "change": "A",
-      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
-      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
-      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
-      "tests": [
-        "tools/test/web.test.js"
       ]
     }
   ]
