@@ -8,6 +8,7 @@ const assert = require('assert');
 require('./math-brain-adapter-test.js');
 require('./yes-no-brain-test.js');
 require('./multi-brain-specialist-integration-test.js');
+require('./task-classifier-test.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
 ctx.globalThis = ctx;
