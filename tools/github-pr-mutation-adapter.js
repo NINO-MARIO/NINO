@@ -18,6 +18,7 @@ function createGitHubPrMutationAdapter(operations) {
       baseSha: raw.baseSha || raw.base_sha,
       headSha: raw.headSha || raw.head_sha,
       merged: raw.merged === true,
+      mergeable: raw.mergeable === true,
       mergeSha: raw.mergeSha || raw.merge_commit_sha || null,
       checks: Array.isArray(raw.checks) ? raw.checks : null,
       checksHeadSha: raw.checksHeadSha || raw.checks_head_sha || null,
