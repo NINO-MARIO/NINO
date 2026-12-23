@@ -440,6 +440,56 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": ".github/workflows/nino-task-envelope-intake.yml",
+      "change": "A",
+      "purpose": "Validate repository-native task JSON using trusted base code in a read-only pull_request workflow.",
+      "rationale": "Task input is untrusted data and must not execute candidate-branch code or receive write permissions.",
+      "reuse_check": "Uses pinned checkout/setup actions and the existing trusted-base workflow pattern; no Issue API, comments, labels, or repository write permission.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": ".nino/tasks/README.md",
+      "change": "A",
+      "purpose": "Document the repository-native task submission contract and read-only v1 limits.",
+      "rationale": "Mobile task submission must have a clear repository location and must not depend on GitHub Issues.",
+      "reuse_check": "Points to the canonical policy and schema; adds no second queue or executable template.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": "docs/schemas/nino-task-envelope-v1.schema.json",
+      "change": "A",
+      "purpose": "Define the strict, versioned JSON schema for repository task envelopes.",
+      "rationale": "A versioned schema prevents ambiguous fields, over-scoped tasks, and implicit privilege escalation.",
+      "reuse_check": "Uses standard JSON Schema without introducing a runtime dependency.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": "tools/task-envelope.js",
+      "change": "A",
+      "purpose": "Validate repository task JSON, path containment, exact base SHA, bounded read-only scope, and PR task-file provenance.",
+      "rationale": "Task input is untrusted data; validation must reject stale bases, malformed schemas, path traversal, secret-like values, and write capability requests.",
+      "reuse_check": "Uses Node built-ins and git argument arrays only; no shell evaluation, external package, Issue API, or candidate script execution.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/task-envelope.test.js",
+      "change": "A",
+      "purpose": "Verify strict task envelope validation, read-only capability restrictions, path containment, secret-like input rejection, and exact-base task intake.",
+      "rationale": "The task parser is an admission boundary and needs direct deterministic regression coverage.",
+      "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
     }
   ]
 }

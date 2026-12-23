@@ -509,5 +509,11 @@
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "house/repo-work-council.js": "Pure repository-work Council checkpoint validator: five ordered character turns, evidence-linked synthesis, risk-tier continuation and exact-SHA resume checks; no provider calls or execution authority",
   "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection",
-  "docs/NINO_TERMINAL_AGENT_REPOSITORY_TASK_POLICY.md": "Canonical policy for repository-native task envelopes, GitHub Flow, intent classification, durable Terminal Agent runtime, evidence, permissions and merge gates."
+  "docs/NINO_TERMINAL_AGENT_REPOSITORY_TASK_POLICY.md": "Canonical policy for repository-native task envelopes, GitHub Flow, intent classification, durable Terminal Agent runtime, evidence, permissions and merge gates.",
+  ".nino/": "Repository-native, versioned task-envelope intake; no GitHub Issues task queue.",
+  ".nino/tasks/README.md": "Instructions for submitting read-only task JSON files through task branches and pull requests.",
+  ".github/workflows/nino-task-envelope-intake.yml": "Trusted-base, read-only validation of repository task JSON; no Issues access and no candidate script execution.",
+  "docs/schemas/nino-task-envelope-v1.schema.json": "Strict JSON Schema for the v1 repository-native, read-only task envelope.",
+  "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes and exact-base pull-request task files.",
+  "tools/task-envelope.test.js": "Regression tests for task schema, path containment, read-only capability limits, secret-like input, and exact-base validation."
 }

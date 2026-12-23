@@ -1,0 +1,75 @@
+name: NINO Repository Task Envelope Intake
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.nino/tasks/*.json'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: nino-task-envelope-intake-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-task-envelope:
+    name: Validate repository task JSON (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout exact PR base as trusted validator source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: Require current main and exact PR head
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          [[ "$PR_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PR_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          test "$(git rev-parse refs/remotes/origin/main)" = "$PR_BASE_SHA"
+          git fetch --no-tags origin "+refs/pull/$PR_NUMBER/head:refs/remotes/pull/$PR_NUMBER/head"
+          test "$(git rev-parse "refs/remotes/pull/$PR_NUMBER/head")" = "$PR_HEAD_SHA"
+          git merge-base --is-ancestor "$PR_BASE_SHA" "$PR_HEAD_SHA"
+
+      - name: Validate task files using trusted base code only
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          node tools/task-envelope.test.js
+          node tools/task-envelope.js --base-sha "$PR_BASE_SHA" --head-sha "$PR_HEAD_SHA"
+
+      - name: Record read-only intake evidence
+        if: always()
+        run: |
+          {
+            echo "## NINO Repository Task Intake"
+            echo "- Base SHA: ${{ github.event.pull_request.base.sha }}"
+            echo "- Head SHA: ${{ github.event.pull_request.head.sha }}"
+            echo "- Validator source: exact trusted PR base"
+            echo "- Permissions: contents:read, pull-requests:read"
+            echo "- Candidate code execution: none"
+            echo "- GitHub Issues access: none"
+            echo "- Task mode: read-only"
+          } >> "$GITHUB_STEP_SUMMARY"
