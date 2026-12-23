@@ -79,6 +79,22 @@ async function main() {
   assert.strictEqual(unknown.modelRoom.results[0].value.verdict, 'UNKNOWN');
   assert.strictEqual(unknown.modelRoom.results[0].value.reasonCode, 'NO_EVIDENCE');
 
+  const conflict = await N.MultiBrain.run({
+    requestId: 'integration-decision-conflict',
+    task: 'decision.yes-no',
+    input: {
+      proposition: 'The supplied records disagree.',
+      evidence: [
+        { sourceId: 'record-yes', type: 'document', stance: 'YES', summary: 'One supplied record.' },
+        { sourceId: 'record-no', type: 'observation', stance: 'NO', summary: 'A conflicting supplied record.' }
+      ]
+    },
+    policy: { network: 'local-only' }
+  });
+  assert.strictEqual(conflict.modelRoom.results[0].status, 'abstain');
+  assert.strictEqual(conflict.modelRoom.results[0].value.verdict, 'UNKNOWN');
+  assert.strictEqual(conflict.modelRoom.results[0].value.reasonCode, 'CONFLICTING_EVIDENCE');
+
   console.log('Multi-Brain specialist integration: Math and YES/NO/UNKNOWN route through Router -> Model Room with provenance and abstention preserved.');
 }
 
