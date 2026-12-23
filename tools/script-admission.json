@@ -436,7 +436,7 @@
       "change": "M",
       "purpose": "Verify Terminal Agent candidate workspace safety and regression behavior, including Service Worker cache reconciliation after game assets are deleted.",
       "rationale": "The existing trusted Terminal Agent test is the admitted Node regression entrypoint; it now directly checks that stale game assets are removed without deleting unrelated app or user cache data.",
-      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow and verify-all.sh; no second test runner or workflow permission change.",
+      "reuse_check": "Extends the existing Node test file already invoked by the trusted Terminal Agent candidate-admission workflow; no second runner or workflow permission change.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
