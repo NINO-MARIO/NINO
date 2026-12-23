@@ -183,6 +183,21 @@ A `continue` decision starts only the next bounded action within the already app
 
 The House runner registers the report regression suite. Tests cover exact-SHA matching, stale evidence, skipped workflows, missing required runs, inferred/unknown evidence, duplicate observations, and unresolved dissent.
 
+
+### Read-only GitHub evidence collection
+
+`house/repo-work-council-github-evidence.js` is the first concrete host-side adapter for the report projection. It performs only GET requests against the official GitHub REST API, using an injected `fetch` implementation and optional read-only token:
+
+- Source and test file snapshots are fetched with the checkpoint's exact `head_sha` as the `ref`; the returned path and Git blob SHA are checked before creating an observation.
+- Workflow evidence is fetched by the catalogued run ID. The adapter checks the returned run ID, repository full name, head SHA, run status, conclusion, attempt, event, and workflow path.
+- Job records are paginated in bounded batches (up to 500). Duplicate/malformed jobs, changing totals, truncated pagination, missing required jobs, and any required job that is skipped or unsuccessful remain visible and cannot pass the workflow gate.
+- Callers may name required jobs per run (for example, `house` and `Terminal Agent browser integration`). If no required names are configured, the run's own conclusion and complete job listing are still checked; teams should specify their critical jobs explicitly.
+- Runtime, PR, issue, and external evidence are not silently inferred from file existence; they remain uncollected until a dedicated adapter exists.
+- The collector never writes to GitHub, executes repository code, changes permissions, or reads secret values. A token, if needed for a private repository, is passed by the host and used only in the Authorization header; it is never returned or logged.
+- The report builder checks the normalized observation fields, but the host must still trust its HTTPS fetch implementation and protect its token. These API observations are not cryptographic attestations. GitHub artifact attestations are intended for release artifacts/provenance, not every frequently changing test record; they are a possible separate future gate for distributable APKs, not a substitute for exact-head CI checks.
+
+The collector uses the GitHub REST "Get repository content", "Get workflow run", and "List workflow run jobs" endpoints. Its regression tests use mocked API responses and do not require network access or a token. No protected workflow YAML was changed.
+
 ## 9. Delivery phases
 
 1. Contract and audit: add explicit clone-session invariants and tests around the existing Mini-Agent protocol; verify participant allowlists, evidence links, bounded rounds, cancellation, and no permission escalation.
