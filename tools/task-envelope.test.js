@@ -77,4 +77,20 @@ assert.throws(() => validatePullRequestTasks({
     args[0] === 'diff' ? Buffer.from('../escape.json\0') : Buffer.from('{}'),
 }), /outside the approved task directory/);
 
+
+assert.throws(() => validatePullRequestTasks({
+  baseSha: BASE, headSha: HEAD,
+  git: args => args[0] === 'merge-base' ? Buffer.from('') :
+    args[0] === 'diff' ? Buffer.from(path + '\\0README.md\\0') :
+      Buffer.from(JSON.stringify(task())),
+}), /only .nino\\/tasks/);
+assert.throws(() => validatePullRequestTasks({
+  baseSha: BASE, headSha: HEAD,
+  git: args => {
+    if (args[0] === 'merge-base') return Buffer.from('');
+    if (args[0] === 'diff') return Buffer.from(path + '\\0');
+    throw new Error('deleted task file');
+  },
+}), /must exist in PR head/);
+
 console.log('repository task envelope: regression assertions passed');
