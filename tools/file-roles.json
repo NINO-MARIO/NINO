@@ -527,5 +527,8 @@
   "docs/REPOSITORY_CONVEYOR_TOPOLOGY.md": "Normative multi-mechanism repository topology protocol: fold/stack/parallel/serialize decisions, base migration preconditions, and revalidation",
   "tools/repo-conveyor-execution-guard.js": "Pure execution guards for snapshot drift, path leases, idempotency and append-only checkpoint chain validation; does not persist state or mutate GitHub",
   "tools/test/repo-conveyor-execution-guard.test.js": "Regression tests for exact-SHA execution fencing, path lease contention and expiry, idempotency replay/conflict, and checkpoint-chain invariants",
-  "docs/REPOSITORY_CONVEYOR_EXECUTION_GUARD.md": "Normative execution protocol for optimistic concurrency fencing, path lease claims, idempotent operation records, append-only checkpoints and persistence boundaries"
+  "docs/REPOSITORY_CONVEYOR_EXECUTION_GUARD.md": "Normative execution protocol for optimistic concurrency fencing, path lease claims, idempotent operation records, append-only checkpoints and persistence boundaries",
+  "tools/github-stack-evidence.js": "Pure read-only classifier for GitHub-native stack metadata versus verified manual PR base chains; preserves unknown evidence and never mutates GitHub",
+  "tools/test/github-stack-evidence.test.js": "Regression tests for native stack metadata, same-repository parent/base SHA matching, malformed metadata and unknown-state handling",
+  "docs/GITHUB_STACK_EVIDENCE_RECONCILER.md": "Normative evidence contract distinguishing GitHub-native stacked PRs from manually configured PR base chains and unknown states"
 }
