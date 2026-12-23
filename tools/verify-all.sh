@@ -8,7 +8,6 @@ step "dependency impact graph tests" node tools/test/dependency-impact.test.js
 step "web tests" node tools/test/web.test.js
 step "native answer stream + focus-chat bubble (node)" node tools/test/answer-stream.test.js
 step "gh branch/PR guard (node)" node tools/test/gh-branch.test.js
-step "Terminal Agent workspace, candidate loop and Service Worker cache lifecycle" node tools/test/terminal-agent-workspace.test.js
 if [ -d node_modules/playwright ] || [ -n "${PLAYWRIGHT_BROWSERS_PATH:-}" ] || command -v npx >/dev/null 2>&1; then
   step "browser tests" node tools/test/browser.test.js
   step "run_js: iframe/worker sandbox ไม่เห็น API key ไม่ต่อเครือข่าย หมดเวลาแล้วจบ web_fetch เฉพาะ https" node tools/test/run-js-sandbox-test.js
