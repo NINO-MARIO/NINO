@@ -159,6 +159,10 @@
       "reuse_check": "Extends the existing House test runner with focused assertions; no parallel test framework or duplicate House engine is introduced.",
       "tests": [
         "house/test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "HOUSE-TEST-RUNNER-ORCHESTRATION"
       ]
     },
     {
