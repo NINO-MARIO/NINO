@@ -147,3 +147,7 @@ Compose with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAN
 - Use a durable ledger with atomic claim/complete/fail/get, request fingerprints, revision CAS and crash reconciliation. In-memory records are not durable.
 - After every mutation, fetch actual GitHub state, compare expected refs/SHA/merge identity and checks, then enqueue reconciliation when pending, failed, mismatched or unknown.
 - Do not mark an operation succeeded until post-action verification and durable completion both succeed.
+
+
+## Durable ledger adapter
+Use `tools/autonomous-operation-ledger-postgres.js` with `tools/sql/autonomous-operation-ledger.sql` when a trusted runtime supplies a real PostgreSQL pool. Its transactional claims, operation-key uniqueness, fingerprint checks, row locks, revision-CAS transitions and deduplicated recheck queue support crash reconciliation. The adapter is not operationally durable until provisioned and connected; never claim persistence from pure policy helpers alone.
