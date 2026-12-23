@@ -508,5 +508,9 @@
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "house/repo-work-council.js": "Pure repository-work Council checkpoint validator: five ordered character turns, evidence-linked synthesis, risk-tier continuation and exact-SHA resume checks; no provider calls or execution authority",
-  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection"
+  "house/repo-work-council.test.js": "Deterministic regression tests for the five-character repository-work Council, safe continuation, risk boundaries and stale-checkpoint rejection",
+  "tools/worker/issue-task-worker.js": "Bounded GitHub Issues background worker for owner-authored read-only task intake, expiring leases, append-only lifecycle receipts and checkpoints; never executes issue content",
+  "tools/worker/issue-task-worker.test.js": "Deterministic regression tests for owner authentication, strict read-only task envelopes, receiver lifecycle, checkpoint evidence and duplicate-safe recovery",
+  ".github/workflows/nino-durable-task-worker.yml": "Scheduled and event-driven read-only background task intake using least-privilege GitHub Issues comments; no shell, code-write, PR, merge or release authority",
+  ".github/ISSUE_TEMPLATE/nino-background-task.md": "Mobile-friendly owner task template for submitting bounded read-only NINO background work"
 }
