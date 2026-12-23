@@ -395,6 +395,30 @@
         }
       ],
       "limits": "Trusted regression verifies the current snapshot write path and preservation of files, memory spaces, vector stores and character chat. It does not claim automatic recovery or safe replay of interrupted tool calls."
+    },
+    {
+      "id": "NINO-ORCHESTRATOR-CHAT-INGRESS-GUARD",
+      "name": "Orchestrator product-only chat ingress guard and mutation isolation",
+      "source_paths": [
+        "js/orchestrator-tools.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "orchestrator hands product-only request to the chat handler",
+            "product-only request is stopped before GitHub routing or tree access",
+            "temporary intent envelope identifies the product target",
+            "temporary intent envelope explicitly denies NINO mutation",
+            "temporary intent envelope is cleared after chat handoff",
+            "orchestrator returns the chat handler result"
+          ]
+        }
+      ],
+      "limits": "Trusted regression covers the product-only ingress guard and separation from NINO GitHub routing. It does not prove every orchestrator tool dispatch or a persistent worker runtime."
     }
   ],
   "coverage_gaps": [
