@@ -13,6 +13,7 @@ const DIGEST = 'b'.repeat(64);
 const direct = createInputEnvelope({
   sourceKind: 'direct_user_message',
   directFromCurrentUser: true,
+  transportIdentityVerified: true,
   sourceId: 'current-user-turn',
   contentSha256: DIGEST,
   capturedAt: '2026-12-23T10:00:00Z',
@@ -21,7 +22,6 @@ const issue = createInputEnvelope({
   sourceKind: 'issue_body',
   sourceId: 'issue-166',
   repository: 'NINO-MARIO/NINO',
-  commitSha: SHA,
   contentSha256: DIGEST,
   capturedAt: '2026-12-23T10:00:00Z',
 });
@@ -29,7 +29,6 @@ const comment = createInputEnvelope({
   sourceKind: 'issue_comment',
   sourceId: 'comment-1',
   repository: 'NINO-MARIO/NINO',
-  commitSha: SHA,
   contentSha256: DIGEST,
   capturedAt: '2026-12-23T10:00:00Z',
 });
@@ -41,6 +40,15 @@ const toolOutput = createInputEnvelope({
 });
 
 assert.strictEqual(direct.trustClass, 'direct_user_instruction');
+const unverifiedDirect = createInputEnvelope({
+  sourceKind: 'direct_user_message',
+  directFromCurrentUser: true,
+  sourceId: 'unverified-turn',
+  contentSha256: DIGEST,
+  capturedAt: '2026-12-23T10:00:00Z',
+});
+assert.strictEqual(unverifiedDirect.trustClass, 'untrusted_data');
+assert.strictEqual(evaluateInstructionAuthority(unverifiedDirect).maySetTaskObjective, false);
 assert.strictEqual(issue.trustClass, 'untrusted_data');
 assert.strictEqual(comment.trustClass, 'untrusted_data');
 assert.strictEqual(toolOutput.trustClass, 'untrusted_data');
