@@ -37,6 +37,29 @@ function base(overrides) {
   }, overrides || {});
 }
 
+function baseV2(overrides) {
+  const evidence_catalog = [
+    { evidence_id: 'ev-source', kind: 'source', reference: 'house/repo-work-council.js', claim: 'Council validator source at the pinned candidate revision.', status: 'verified', observed_at: NOW, revision_sha: SHA_B },
+    { evidence_id: 'ev-test', kind: 'test', reference: 'house/repo-work-council.test.js', claim: 'Deterministic Council regression suite at the pinned candidate revision.', status: 'verified', observed_at: NOW, revision_sha: SHA_B },
+    { evidence_id: 'ev-ci', kind: 'workflow', reference: 'https://github.com/NINO-MARIO/NINO/actions/runs/51275505887', claim: 'Exact-head House and browser workflow completed successfully.', status: 'verified', observed_at: NOW, revision_sha: SHA_B, run_id: '51275505887', conclusion: 'success' },
+  ];
+  const refsByTurn = [
+    ['ev-source'],
+    ['ev-source', 'ev-test'],
+    ['ev-source', 'ev-test'],
+    ['ev-test', 'ev-ci'],
+    ['ev-source', 'ev-ci'],
+  ];
+  const v2Turns = turns.map((turn, index) => Object.assign({}, turn, { evidence_refs: refsByTurn[index].slice() }));
+  const synthesis = Object.assign({}, base().synthesis, { evidence_refs: ['ev-source', 'ev-ci'], dissent: [] });
+  return Object.assign({}, base({
+    schema_version: 2,
+    turns: v2Turns,
+    synthesis,
+    evidence_catalog,
+  }), overrides || {});
+}
+
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   repo-work-council: ' + name); }
 
@@ -148,6 +171,83 @@ check('rejects unsafe paths, malformed SHAs, impossible timestamps, secrets and 
   leaked[1].content = 'Credential ghp_' + 'a'.repeat(30);
   assert.strictEqual(council.createCheckpoint(base({ turns: leaked })).ok, false);
   assert.strictEqual(council.createCheckpoint(base({ extra_permission: true })).ok, false);
+});
+
+check('keeps schema v1 checkpoints backward-compatible', () => {
+  assert.strictEqual(council.createCheckpoint(base()).ok, true);
+});
+
+check('accepts schema v2 with a typed, revision-bound evidence catalog', () => {
+  const result = council.createCheckpoint(baseV2());
+  assert.strictEqual(result.ok, true, result.errors.join('; '));
+  assert.strictEqual(result.checkpoint.schema_version, 2);
+  assert.strictEqual(Object.isFrozen(result.checkpoint.evidence_catalog), true);
+  assert.strictEqual(Object.isFrozen(result.checkpoint.evidence_catalog[0]), true);
+});
+
+check('schema v2 rejects evidence references absent from its catalog', () => {
+  const invalid = baseV2();
+  invalid.turns[0].evidence_refs = ['ev-not-in-catalog'];
+  assert.strictEqual(council.createCheckpoint(invalid).ok, false);
+  const invalidSynthesis = baseV2();
+  invalidSynthesis.synthesis.evidence_refs = ['ev-not-in-catalog'];
+  assert.strictEqual(council.createCheckpoint(invalidSynthesis).ok, false);
+});
+
+check('schema v2 requires workflow evidence to bind a run, conclusion and exact revision', () => {
+  const invalid = baseV2();
+  invalid.evidence_catalog[2] = Object.assign({}, invalid.evidence_catalog[2], { run_id: undefined });
+  assert.strictEqual(council.createCheckpoint(invalid).ok, false);
+  const wrongRevision = baseV2();
+  wrongRevision.evidence_catalog[2] = Object.assign({}, wrongRevision.evidence_catalog[2], { revision_sha: 'short' });
+  assert.strictEqual(council.createCheckpoint(wrongRevision).ok, false);
+});
+
+check('NINO records dissent disposition and cannot continue with unresolved dissent', () => {
+  const unresolved = {
+    turn_id: 'turn-kiro',
+    position: 'The proposed path may silently accept a stale evidence snapshot.',
+    disposition: 'unresolved',
+    rationale: 'The current evidence does not demonstrate snapshot freshness.',
+    evidence_refs: ['ev-test'],
+  };
+  const continueWithDissent = baseV2();
+  continueWithDissent.synthesis.dissent = [unresolved];
+  assert.strictEqual(council.createCheckpoint(continueWithDissent).ok, false);
+  const blocked = baseV2();
+  blocked.synthesis = Object.assign({}, blocked.synthesis, {
+    decision: 'blocked',
+    summary: 'A material challenge remains unresolved.',
+    next_action: 'stop',
+    unresolved: ['Evidence snapshot freshness is not established.'],
+    dissent: [unresolved],
+  });
+  assert.strictEqual(council.createCheckpoint(blocked).ok, true);
+});
+
+check('rejects dissent attributed to NINO, unknown turns, or missing evidence', () => {
+  const invalidPersona = baseV2();
+  invalidPersona.synthesis.dissent = [{ turn_id: 'turn-nino', position: 'No dissent.', disposition: 'deferred', rationale: 'Not a prior reviewer.', evidence_refs: ['ev-test'] }];
+  assert.strictEqual(council.createCheckpoint(invalidPersona).ok, false);
+  const noEvidence = baseV2();
+  noEvidence.synthesis.dissent = [{ turn_id: 'turn-kiro', position: 'Challenge.', disposition: 'deferred', rationale: 'Needs a traceable reason.', evidence_refs: [] }];
+  assert.strictEqual(council.createCheckpoint(noEvidence).ok, false);
+});
+
+check('resume rejects changed risk tier, allowed paths, or preauthorization reference', () => {
+  const ordinary = council.createCheckpoint(base()).checkpoint;
+  assert.strictEqual(council.resumeCheckpoint(ordinary, Object.assign({}, base(), { risk_tier: 2 })).status, 'stale_checkpoint');
+  assert.strictEqual(council.resumeCheckpoint(ordinary, Object.assign({}, base(), { allowed_paths: ['docs/other.md'] })).status, 'stale_checkpoint');
+  const tierTwo = council.createCheckpoint(base({ risk_tier: 2, preauthorization_ref: 'issue:166' })).checkpoint;
+  assert.strictEqual(council.resumeCheckpoint(tierTwo, Object.assign({}, base({ risk_tier: 2, preauthorization_ref: 'issue:167' }))).status, 'stale_checkpoint');
+});
+
+check('schema v2 resume rejects a changed evidence catalog even when repository SHAs match', () => {
+  const checkpoint = council.createCheckpoint(baseV2()).checkpoint;
+  const changed = baseV2();
+  changed.evidence_catalog[0] = Object.assign({}, changed.evidence_catalog[0], { claim: 'A different claim.' });
+  assert.strictEqual(council.resumeCheckpoint(checkpoint, changed).status, 'stale_checkpoint');
+  assert.strictEqual(council.resumeCheckpoint(checkpoint, baseV2()).status, 'ready_to_continue');
 });
 
 console.log('PASS ' + passed + ' repository work council checks');
