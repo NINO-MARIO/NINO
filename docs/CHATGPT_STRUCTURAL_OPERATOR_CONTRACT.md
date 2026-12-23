@@ -182,6 +182,7 @@ For every substantial repository task, execute the following loop:
    
    These are five review perspectives, not independent agents or submodels. Record concise conclusions and reasons, never private chain-of-thought or fabricated participant activity. Schema v2 uses a typed evidence catalog and structured dissent; schema v1 remains readable. The validator checks structure and stale scope, not source authenticity or CI authority.
 9. **Deliver and preserve continuity:** create/update a focused PR, record exact head SHA and checks, link related issues/PRs, document capability impact and unresolved blockers, and leave the next operator a concise actionable handoff.
+10. **Complete the conveyor when delegated:** activate `skills/system/repo-self/autonomous-conveyor/Skill.md`; merge eligible PRs only after exact-head required checks, trusted admission, review requirements, dependency/path ownership, Merge Guard and active repository rules pass. Use expected_head_sha, verify the merge commit on new main, revalidate descendants, and continue independent safe tasks. Do not stop at PR creation or invent additional approval gates; do not bypass any real gate. Release/deploy and protected or destructive operations remain separately authorized.
 
 ### Required evidence record
 
