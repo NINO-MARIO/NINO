@@ -265,7 +265,7 @@
           "path": "mim/tests/loader-order-test.js",
           "anchors": [
             "before('mim/engine/61-spiking.js', 'mim/engine/63-adapters.js');",
-            "before('mim/engine/63-adapters.js', 'mim/mim.js');"
+            "before('mim/engine/63-adapters.js', 'mim/engine/64-brain-router.js');"
           ]
         }
       ],
@@ -325,7 +325,7 @@
           "anchors": [
             "const missing = engineFiles.filter(file => !index.has(file));",
             "assert.deepStrictEqual(missing, [], 'every engine module must be referenced by chat.html');",
-            "before('mim/engine/63-adapters.js', 'mim/mim.js');"
+            "before('mim/engine/63-adapters.js', 'mim/engine/64-brain-router.js');"
           ]
         }
       ]
