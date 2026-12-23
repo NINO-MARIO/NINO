@@ -58,7 +58,7 @@ function fixtureFetch(overrides) {
     '/branches/main': { name: 'main', commit: { sha: a } },
     ['/compare/' + b + '...' + a]: { status: 'ahead', ahead_by: 3, behind_by: 0, base_commit: { sha: b }, merge_base_commit: { sha: b }, files: [{ filename: 'src/base.js' }] },
     ['/compare/' + a + '...' + e]: { status: 'ahead', ahead_by: 2, behind_by: 0, base_commit: { sha: a }, merge_base_commit: { sha: a }, files: [{ filename: 'src/child.js' }] },
-    ['/compare/' + d + '...' + a]: { status: 'behind', ahead_by: 0, behind_by: 1, base_commit: { sha: d }, merge_base_commit: { sha: d }, files: [] },
+    ['/compare/' + d + '...' + a]: { status: 'ahead', ahead_by: 1, behind_by: 0, base_commit: { sha: d }, merge_base_commit: { sha: d }, files: [] },
   }, overrides || {});
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
