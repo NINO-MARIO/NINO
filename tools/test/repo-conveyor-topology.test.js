@@ -66,8 +66,11 @@ const move = evaluateBaseMigration({
   currentBaseSha: shaA,
   targetBaseSha: shaB,
   mergeBaseSha: shaB,
+  currentTargetMergeBaseSha: shaA,
   dependencySatisfied: true,
+  dependencyEvidenceRef: 'github:parent-pr:verified-head',
   pathConflicts: [],
+  pathEvidenceRef: 'github:compare:target-to-source',
 });
 assert.strictEqual(move.decision, 'retarget_candidate');
 assert.strictEqual(move.safeToRetarget, true);
@@ -79,11 +82,41 @@ const unsafeMove = evaluateBaseMigration({
   currentBaseSha: shaA,
   targetBaseSha: shaB,
   mergeBaseSha: shaA,
+  currentTargetMergeBaseSha: shaA,
   dependencySatisfied: false,
+  dependencyEvidenceRef: 'github:parent-pr:unverified',
   pathConflicts: ['src/shared.js'],
+  pathEvidenceRef: 'github:compare:conflicting-paths',
 });
 assert.strictEqual(unsafeMove.decision, 'blocked');
 assert.strictEqual(unsafeMove.safeToRetarget, false);
+
+
+const backwardsMove = evaluateBaseMigration({
+  sourceHeadSha: shaC,
+  currentBaseSha: shaB,
+  targetBaseSha: shaA,
+  mergeBaseSha: shaA,
+  currentTargetMergeBaseSha: shaA,
+  dependencySatisfied: true,
+  dependencyEvidenceRef: 'github:parent-pr:verified-head',
+  pathConflicts: [],
+  pathEvidenceRef: 'github:compare:target-to-source',
+});
+assert.strictEqual(backwardsMove.decision, 'blocked');
+assert(backwardsMove.blockers.includes('current base is not proven as an ancestor of the target base'));
+
+const missingEvidenceMove = evaluateBaseMigration({
+  sourceHeadSha: shaC,
+  currentBaseSha: shaA,
+  targetBaseSha: shaB,
+  mergeBaseSha: shaB,
+  currentTargetMergeBaseSha: shaA,
+  dependencySatisfied: true,
+  pathConflicts: [],
+});
+assert.strictEqual(missingEvidenceMove.decision, 'blocked');
+assert(missingEvidenceMove.blockers.some(x => x.includes('evidence reference is missing')));
 
 const unchanged = evaluateBaseMigration({
   sourceHeadSha: shaC,
