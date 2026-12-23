@@ -45,7 +45,7 @@
 
 ## Session and PR continuity rule
 
-For a request to continue work from another chat/session, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md) before acting. It reconstructs intent from available context, then requires live GitHub revalidation; it composes with github-commander rather than replacing it. See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md).
+For a request to continue work from another chat/session, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md) before acting. It reconstructs intent from available context, then requires live GitHub revalidation; it composes with github-commander rather than replacing it. See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md). For authorized work that should continue through eligible PR merges, also activate [Autonomous Engineering Conveyor](docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md).
 
 
 At session start, discover the tools actually available and record whether a host Terminal Agent shell exists. Before each PR action, capture current main, PR base/head SHA, changed files and exact-head checks. After a PR merges, verify the merge commit and new main SHA, record the host terminal/worktree location (or NOT_AVAILABLE), and update TASK_STATE.md and BUILD_STATE.md. Never infer local terminal state from GitHub API access.
