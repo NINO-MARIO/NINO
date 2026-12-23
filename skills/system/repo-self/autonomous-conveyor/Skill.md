@@ -128,3 +128,12 @@ Before any authorized write or branch operation, compose with \`tools/repo-conve
 - If the durable ledger, lock store, or live GitHub observation is unavailable, fail closed for writes and continue only safe read-only work.
 
 These helpers are pure policy primitives. They do not provide persistence, distributed consensus, cryptographic tamper evidence, lease renewal service, or GitHub mutation. A production adapter must supply durable atomic storage, authorization, compare-and-swap semantics, and audit retention before claiming those guarantees.
+
+## Native versus manual stacked PR evidence
+Before describing or scheduling a PR as a GitHub-native stack, inspect its live pull-request REST resource with `tools/github-stack-evidence.js`:
+- `native_stack` requires an object-valued GitHub `stack` field in the fetched PR resource.
+- `manual_base_chain` requires a separately fetched parent PR whose head repository, ref and full SHA exactly match the child PR base repository, ref and SHA.
+- `not_stacked` applies only when native metadata is absent and the PR targets the verified default branch.
+- All incomplete, malformed or contradictory cases remain `unknown`; do not infer native stack membership from a non-default base branch or branch naming.
+- The classifier is read-only and does not register or modify native stacks. Do not claim native stack creation until a supported, authorized GitHub stack API adapter has performed and verified it.
+
