@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T01:36:39.010Z",
+  "generatedAt": "2026-12-23T01:40:46.151Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,27 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "30cc006",
-      "fullSha": "30cc0062d96a5805e3430a4bb238d0189728b857",
-      "date": "2026-12-23T08:35:47+07:00",
-      "subject": "fix(test): match actual newline before mode field"
+      "sha": "7888c7c",
+      "fullSha": "7888c7c8dc7e29ed67b58b09a3c7895dfbce8edb",
+      "date": "2026-12-23T08:38:06+07:00",
+      "subject": "chore(metadata): normalize legacy file-role text for strict JSON lint"
     },
     "recent": [
+      {
+        "sha": "7888c7c8",
+        "date": "2026-12-23T08:38:06+07:00",
+        "subject": "chore(metadata): normalize legacy file-role text for strict JSON lint"
+      },
+      {
+        "sha": "48d99d3f",
+        "date": "2026-12-23T08:36:51+07:00",
+        "subject": "fix(test): remove every criterion in empty-criteria rejection case"
+      },
+      {
+        "sha": "16ede74e",
+        "date": "2026-12-23T01:36:41Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "30cc0062",
         "date": "2026-12-23T08:35:47+07:00",
@@ -34,21 +49,6 @@
         "sha": "52aa74c7",
         "date": "2026-12-23T08:35:40+07:00",
         "subject": "test(worker): target mode field in read-only rejection case"
-      },
-      {
-        "sha": "71e67d8a",
-        "date": "2026-12-23T08:35:01+07:00",
-        "subject": "chore(metadata): reflect event-only worker trigger before live proof"
-      },
-      {
-        "sha": "480f57d9",
-        "date": "2026-12-23T08:34:51+07:00",
-        "subject": "docs(worker): sequence scheduled polling after live receiver proof"
-      },
-      {
-        "sha": "8a901201",
-        "date": "2026-12-23T08:34:49+07:00",
-        "subject": "chore(worker): defer scheduled polling until live receiver proof"
       }
     ],
     "remote": {
@@ -69,7 +69,7 @@
         "number": 362,
         "title": "feat(worker): implement durable read-only background task intake",
         "createdAt": "2026-12-23T01:33:53Z",
-        "updatedAt": "2026-12-23T01:36:22Z",
+        "updatedAt": "2026-12-23T01:39:27Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/362",
         "draft": true
       },
@@ -153,8 +153,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "7c6d312",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51219964694",
-        "createdAt": "2026-12-23T01:36:23Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51220622796",
+        "createdAt": "2026-12-23T01:40:28Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
@@ -163,15 +163,6 @@
         "status": "completed",
         "headSha": "7c6d312",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51195198056",
-        "createdAt": "2026-12-22T23:14:12Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "7c6d312",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51195198542",
         "createdAt": "2026-12-22T23:14:12Z"
       }
     ]
