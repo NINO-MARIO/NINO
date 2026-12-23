@@ -560,5 +560,11 @@
   "docs/CHATGPT_DECISION_RULES.md": "Proposed operator decision contract for session evidence, PR lifecycle, base drift, branch reuse, safe autonomy and owner-only boundaries",
   "skills/_gates.md": "Skill activation and routing gates for NINO system/work skills, including session continuity and the autonomous engineering conveyor.",
   "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes.",
-  "tools/test/term-agent-github.test.js": "Browser integration tests for Terminal Agent GitHub read-only operations: tree/outline, bounded file reads, long-line continuation, multi-file grep, secret masking, retries, snapshot consistency, and read-only HTTP methods."
+  "tools/test/term-agent-github.test.js": "Browser integration tests for Terminal Agent GitHub read-only operations: tree/outline, bounded file reads, long-line continuation, multi-file grep, secret masking, retries, snapshot consistency, and read-only HTTP methods.",
+  ".github/workflows/android-sim.yml": "Android API 34/35 emulator matrix: builds test-only APKs and records emulator evidence separately per API level",
+  ".github/workflows/extended-toolchain.yml": "Extended CI matrix for Chromium/Firefox/WebKit NDS regression, CodeQL+Trivy analysis, and ephemeral PostgreSQL/Redis service-container connectivity",
+  "docs/CI_EXTENDED_TOOLCHAIN.md": "Scope, evidence boundaries, security policy, and cost notes for the extended CI toolchain",
+  "tools/test/nds-import.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
+  "tools/test/nds-optional-firmware.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER",
+  "tools/test/nds-flow.test.js": "NDS browser regression test; selects Chromium, Firefox, or WebKit using NINO_BROWSER"
 }
