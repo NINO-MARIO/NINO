@@ -515,5 +515,7 @@
   ".github/workflows/nino-task-envelope-intake.yml": "Trusted-base, read-only validation of repository task JSON; no Issues access and no candidate script execution.",
   "docs/schemas/nino-task-envelope-v1.schema.json": "Strict JSON Schema for the v1 repository-native, read-only task envelope.",
   "tools/task-envelope.js": "Deterministic validation of bounded repository task envelopes, exact-base PR provenance, and task-only PR diffs.",
-  "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs."
+  "tools/task-envelope.test.js": "Regression tests for strict task schema, path containment, read-only scope, secret-like input, exact-base validation, and rejection of mixed-content or deleted-task PRs.",
+  "js/creator-language.js": "Original Vaelthir constructed-language phrase parser and bounded per-tab creator style-mode controller; not an identity authenticator or permission grant.",
+  "docs/NINO_CREATOR_LANGUAGE_PROTOCOL.md": "Canonical Vaelthir language lexicon, exact mode-switch grammar, runtime contract, and explicit non-authentication security boundary."
 }
