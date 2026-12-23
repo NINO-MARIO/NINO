@@ -272,11 +272,11 @@ if (require.main === module) {
     if (summary) {
       const fs = require('fs');
       fs.appendFileSync(summary,
-        '## NINO Durable Task Worker\\n\\n' +
-        '- Scanned: ' + result.scanned + '\\n' +
-        '- Eligible owner-authored tasks: ' + result.candidates + '\\n' +
-        '- Results: ' + result.results.map(item => item.status + ' (' + (item.task_id || item.number || 'n/a') + ')').join(', ') + '\\n' +
-        '- Mode: read-only intake; no repository code executed or changed.\\n');
+        '## NINO Durable Task Worker\n\n' +
+        '- Scanned: ' + result.scanned + '\n' +
+        '- Eligible owner-authored tasks: ' + result.candidates + '\n' +
+        '- Results: ' + result.results.map(item => item.status + ' (' + (item.task_id || item.number || 'n/a') + ')').join(', ') + '\n' +
+        '- Mode: read-only intake; no repository code executed or changed.\n');
     }
   }).catch(error => {
     console.error('NINO durable worker stopped safely:', error.message);
