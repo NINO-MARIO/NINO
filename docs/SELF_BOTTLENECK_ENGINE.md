@@ -43,9 +43,16 @@ The thresholds are configurable and are starting heuristics, not universal SLOs.
 
 ## Runtime integration roadmap
 
-- Phase 1: pure analyzer + regression tests (this PR).
+- Phase 1: pure analyzer + regression tests + topology-aware recovery planner (this PR). The planner can identify ready, path-disjoint lanes while keeping dependent and protected tasks blocked.
 - Phase 2: trusted adapter collects GitHub workflow, job, PR, dependency and path facts; validates timestamps and exact SHAs.
-- Phase 3: conveyor uses findings to select another already-authorized independent lane.
+- Phase 3: conveyor uses findings to select another already-authorized independent lane, then revalidates all gates before any candidate write or PR action.
 - Phase 4: persist append-only, redacted bottleneck events and measure recovery time.
 
 Until phases 2–4 are implemented, do not claim continuous self-monitoring or automatic background recovery. The analyzer only evaluates snapshots supplied by a trusted caller.
+
+## Research references
+
+- [GitHub Actions metrics](https://docs.github.com/en/actions/concepts/metrics): queue time, run/job duration, failures and usage are useful performance signals.
+- [Google Cloud: Designing Better Loops for Multi-Agent Coding (2026-12-12)](https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding): independent validation and explicit guardrails matter; self-reported completion is insufficient.
+- [Datadog: How agent scale breaks shared platform capacity](https://www.datadoghq.com/blog/operating-shared-platforms-agent-scale/): monitor queue depth, oldest-event age, worker availability, concurrency, retries, capacity headroom and correlated audit events.
+- [DORA: Generative AI impact report](https://dora.dev/ai/): fast feedback loops and build/test reliability should be measured as delivery signals.
