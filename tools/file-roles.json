@@ -533,6 +533,7 @@
   "docs/GITHUB_STACK_EVIDENCE_RECONCILER.md": "Normative evidence contract distinguishing GitHub-native stacked PRs from manually configured PR base chains and unknown states",
   "tools/agent-input-trust-policy.js": "Pure trust-boundary policy for classifying external AI inputs as data, checking evidence integrity, and gating scoped agent actions",
   "tools/test/agent-input-trust-policy.test.js": "Regression tests for prompt-injection authority boundaries, transport identity, path scope, stale evidence and privileged action gates",
+  "tools/test/github-agent-write-target.test.js": "Static regression checks that the in-app GitHub Agent requires nino/* feature branches and refuses direct default-branch commits",
   "docs/AGENT_INPUT_SECURITY_MODEL.md": "Normative AI and Terminal Agent threat model for prompt injection, provenance, action authority, execution isolation and incident handling",
   "docs/REPOSITORY_SECURITY_BASELINE.md": "Dated evidence-backed snapshot of active GitHub rulesets, main branch protection, existing workflow controls, security gaps and proposed baseline",
   "SECURITY.md": "Repository vulnerability reporting, safe handling and response policy",
