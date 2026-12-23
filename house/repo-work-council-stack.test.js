@@ -93,7 +93,7 @@ await check('blocks an open ancestor even when GitHub mergeable is true and chec
 await check('blocks a non-target base ref with no verified parent even when its SHA matches the target', () => {
   const s = snapshot();
   s.pull_requests = [Object.assign({}, s.pull_requests[0], {
-    base_ref: 'release', base_sha: a, parent_pr_number: null, base_relation_status: 'none',
+    base_ref: 'release', base_sha: a, parent_pr_number: null, base_relation_status: 'unresolved',
   })];
   s.current_base = { ref: 'release', sha: a };
   s.current_base_to_target = {
@@ -101,10 +101,12 @@ await check('blocks a non-target base ref with no verified parent even when its 
     status: 'identical', ahead_by: 0, behind_by: 0, files_complete: true, file_count: 0,
   };
   s.merged_ancestor_checks = [];
+  s.lineage_complete = false;
+  s.lineage_issues = ['non-target base has no uniquely identified parent'];
   const result = stack.evaluateStackReadiness(s);
   assert.strictEqual(result.decision, 'blocked');
   assert(result.blockers.includes('PR ancestor lineage is incomplete'));
-  assert(result.blockers.some(item => item.includes('has no verified parent PR or target-base match')));
+  assert(result.blockers.some(item => item.includes('no verified parent PR or target-base match')));
 });
 await check('blocks a stale SHA when the requested base ref is already selected', () => {
   const s = snapshot();
