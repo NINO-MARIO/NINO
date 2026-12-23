@@ -372,6 +372,29 @@
         }
       ],
       "limits": "The trusted regression covers version/generation naming, previous-version retirement, manifest precaching and preservation of unrelated override data. It does not yet prove stale game-path reconciliation; that is the separate candidate change."
+    },
+    {
+      "id": "NINO-SESSION-SNAPSHOT-PERSISTENCE",
+      "name": "Code and roleplay session snapshot persistence and restoration baseline",
+      "source_paths": [
+        "js/modes-session.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/terminal-agent-workspace.test.js",
+          "anchors": [
+            "session snapshot preserves existing files and merges current files",
+            "session snapshot preserves the active file",
+            "session persistence stores code and roleplay memory separately",
+            "session persistence saves both code and roleplay vector stores",
+            "session persistence saves the active character chat"
+          ]
+        }
+      ],
+      "limits": "Trusted regression verifies the current snapshot write path and preservation of files, memory spaces, vector stores and character chat. It does not claim automatic recovery or safe replay of interrupted tool calls."
     }
   ],
   "coverage_gaps": [
