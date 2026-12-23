@@ -135,5 +135,8 @@
   "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
   "SKILLS.md",
   "docs/CI_EXTENDED_TOOLCHAIN.md",
-  "TASK_STATE.md"
+  "TASK_STATE.md",
+  "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
+  "tools/autonomous-command-authority.js",
+  "tools/test/autonomous-command-authority.test.js"
 ]
