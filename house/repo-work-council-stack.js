@@ -164,6 +164,7 @@ function evaluateStackReadiness(snapshot) {
     if (!parent.merged || parent.state !== 'closed') blockers.push('ancestor PR #' + parent.number + ' is not merged');
     if (parent.base_relation_status === 'stale') blockers.push('ancestor PR #' + parent.number + ' has a stale parent-base SHA');
     if (parent.base_relation_status === 'ambiguous') blockers.push('ancestor PR #' + parent.number + ' has ambiguous parent lineage');
+    if (parent.base_relation_status === 'unresolved') blockers.push('ancestor PR #' + parent.number + ' has no verified parent PR or target-base match');
   }
   const checkedParents = new Map(snapshot.merged_ancestor_checks.map(item => [item.pr_number, item]));
   for (const parent of snapshot.pull_requests.slice(1).filter(pr => pr.merged)) {
