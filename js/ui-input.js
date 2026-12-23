@@ -98,7 +98,11 @@ async function handleUserSend() {
     const att = window.ninoImg ? window.ninoImg.getPending() : null;
     if (!txt && !att)
         return;
-    const isRoleplay = currentCharacter.mode === 'roleplay';
+    let isRoleplay = currentCharacter.mode === 'roleplay';
+    if (creatorLanguage && creatorLanguage.isActive() && isRoleplay) {
+        await setMode('code', true);
+        isRoleplay = currentCharacter.mode === 'roleplay';
+    }
     let imgMeta = null;
     if (att) {
         _sendLock = true;
