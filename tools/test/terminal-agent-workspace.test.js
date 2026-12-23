@@ -87,6 +87,23 @@ assert(sessionSource.includes('return true;') && sessionSource.includes('return 
 assert(sessionSource.includes('function scrubSessionCheckpoint(value, depth = 0)'));
 assert(sessionSource.includes('[REDACTED TOKEN]'));
 
+const scrubStart = sessionSource.indexOf('function scrubSessionCheckpoint(');
+const scrubEnd = sessionSource.indexOf('\\n}\\n', scrubStart) + 2;
+assert(scrubStart >= 0 && scrubEnd > scrubStart, 'checkpoint scrubber must be extractable');
+const scrubCheckpoint = vm.runInNewContext('(' + sessionSource.slice(scrubStart, scrubEnd) + ')');
+const scrubbed = scrubCheckpoint({
+  note: 'token ghp_' + 'a'.repeat(36) + ' and key AIza' + 'b'.repeat(36) + ' plus Bearer ' + 'c'.repeat(32),
+  nested: { apiKey: 'must not persist', harmless: 'ok' },
+  privateKey: 'must not persist'
+});
+assert(!/ghp_[a]{36}/.test(scrubbed.note), 'GitHub tokens are redacted from persisted values');
+assert(!/AIza[b]{36}/.test(scrubbed.note), 'Google API keys are redacted from persisted values');
+assert(!/Bearer c{32}/.test(scrubbed.note), 'Bearer credentials are redacted from persisted values');
+assert(!Object.prototype.hasOwnProperty.call(scrubbed.nested, 'apiKey') &&
+  !Object.prototype.hasOwnProperty.call(scrubbed, 'privateKey'), 'secret-bearing property names are omitted');
+const pem = '-----BEGIN PRIVATE KEY-----\\n' + 'd'.repeat(48) + '\\n-----END PRIVATE KEY-----';
+assert(scrubCheckpoint(pem).includes('[REDACTED PRIVATE KEY]'), 'multiline private keys are redacted');
+
 
 const { createTask, evaluatePromotion, transition, MAX_REPAIR_ATTEMPTS } = require('../terminal-agent-loop-policy');
 const BASE = 'a'.repeat(40);
