@@ -8,7 +8,7 @@ function createInitialSession() {
 
 let session = createInitialSession();
 const orchestratorState = {
-    step: 0, history: [], done: false, pendingQuestion: null, paused: false, pendingUserText: '', planOnlyCount: 0, validationRetries: 0, hardBlockCount: 0, llmCallCount: 0, gateRetries: 0, noopCount: 0, phase: 'PLAN'
+    step: 0, history: [], done: false, pendingQuestion: null, paused: false, pendingUserText: '', resumeOnBoot: false, resumeInProgress: false, planOnlyCount: 0, validationRetries: 0, hardBlockCount: 0, llmCallCount: 0, gateRetries: 0, noopCount: 0, phase: 'PLAN'
 };
 let vectorStore = new VectorStore();
 let episodicStore = new EpisodicMemory();
@@ -416,11 +416,71 @@ function clearBubblePct(idx) {
 
 let _requestId = 0;
 
+function scrubSessionCheckpoint(value, depth = 0) {
+    if (depth > 5) return null;
+    if (typeof value === 'string') {
+        return value
+            .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED PRIVATE KEY]')
+            .replace(/\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\\b/g, '[REDACTED TOKEN]')
+            .replace(/\\bAIza[0-9A-Za-z_-]{30,}\\b/g, '[REDACTED API KEY]')
+            .replace(/\\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\\b/g, '[REDACTED API KEY]')
+            .replace(/\\bBearer\\s+[A-Za-z0-9._~+\\/-]{12,}/gi, 'Bearer [REDACTED TOKEN]')
+            .slice(0, 6000);
+    }
+    if (value === null || typeof value === 'number' || typeof value === 'boolean') return value;
+    if (Array.isArray(value)) return value.slice(-20).map(v => scrubSessionCheckpoint(v, depth + 1));
+    if (typeof value !== 'object') return null;
+    const out = {};
+    Object.keys(value).slice(0, 40).forEach(key => {
+        if (/token|secret|password|authorization|api.?key|private.?key/i.test(key)) return;
+        out[key] = scrubSessionCheckpoint(value[key], depth + 1);
+    });
+    return out;
+}
+
+function buildInterruptedToolRecovery(pending) {
+    if (!pending || typeof pending.name !== 'string' || !pending.name) return null;
+    const name = pending.name.slice(0, 100);
+    const args = pending.args && typeof pending.args === 'object' ? pending.args : {};
+    return {
+        question: 'พบคำสั่ง "' + name + '" ที่หยุดกลางทาง จึงยังยืนยันผลไม่ได้ กรุณาตรวจสถานะผลลัพธ์ในระบบปลายทางก่อน แล้วบอกว่าเสร็จแล้วหรือยังต้องทำใหม่ ฉันจะไม่รันคำสั่งซ้ำเอง',
+        historyEntry: {
+            role: 'assistant',
+            content: 'การทำงานหยุดระหว่างเรียกเครื่องมือ จึงไม่ทราบว่าคำสั่งสำเร็จหรือไม่',
+            call: { name: name, args: args },
+            toolResult: { ok: false, error: 'execution outcome unknown; reconcile external state before retrying' }
+        }
+    };
+}
+
+function snapshotOrchestratorCheckpoint() {
+    if (typeof orchestratorState === 'undefined' || !orchestratorState) return null;
+    return scrubSessionCheckpoint({
+        schemaVersion: 1,
+        step: orchestratorState.step,
+        history: (orchestratorState.history || []).slice(-10),
+        done: !!orchestratorState.done,
+        pendingQuestion: orchestratorState.pendingQuestion,
+        pendingUserText: orchestratorState.pendingUserText,
+        resumeOnBoot: !!orchestratorState.resumeOnBoot,
+        paused: !!orchestratorState.paused,
+        inFlightTool: orchestratorState.inFlightTool || null,
+        recoveryRequired: !!orchestratorState.recoveryRequired,
+        planOnlyCount: orchestratorState.planOnlyCount,
+        validationRetries: orchestratorState.validationRetries,
+        hardBlockCount: orchestratorState.hardBlockCount,
+        llmCallCount: orchestratorState.llmCallCount,
+        gateRetries: orchestratorState.gateRetries,
+        noopCount: orchestratorState.noopCount,
+        phase: orchestratorState.phase
+    });
+}
+
 async function persistSession() {
     const doWrite = async () => {
         try {
             const snap = {
-                id: 'default', files: { ...session.files }, currentFile: session.currentFile, memory: snapMem(SPACES.code.memory), memoryRoleplay: snapMem(SPACES.roleplay.memory), timestamp: Date.now()
+                id: 'default', files: { ...session.files }, currentFile: session.currentFile, memory: snapMem(SPACES.code.memory), memoryRoleplay: snapMem(SPACES.roleplay.memory), orchestrator: snapshotOrchestratorCheckpoint(), timestamp: Date.now()
             };
             try {
                 const existing = await DB.get('sessions', 'default');
@@ -456,8 +516,12 @@ async function persistSession() {
             await SPACES.roleplay.vector.save('roleplay');
             await SPACES.roleplay.episodic.save('roleplay');
             await saveChatForCharacter(currentCharacter.id, session.messages);
+            return true;
         }
-        catch (_) { }
+        catch (err) {
+            console.error('NINO session checkpoint write failed:', err);
+            return false;
+        }
     };
     if (navigator.locks && navigator.locks.request) {
         try {
@@ -472,6 +536,44 @@ async function restoreSession() {
     try {
         const snap = await DB.get('sessions', 'default');
         if (snap) {
+            if (snap.orchestrator && snap.orchestrator.schemaVersion === 1 && typeof orchestratorState !== 'undefined') {
+                const cp = snap.orchestrator;
+                Object.assign(orchestratorState, {
+                    step: Number.isInteger(cp.step) && cp.step >= 0 ? cp.step : 0,
+                    history: Array.isArray(cp.history) ? cp.history.slice(-10) : [],
+                    done: !!cp.done,
+                    pendingQuestion: typeof cp.pendingQuestion === 'string' ? cp.pendingQuestion.slice(0, 2000) : null,
+                    pendingUserText: typeof cp.pendingUserText === 'string' ? cp.pendingUserText.slice(0, 6000) : '',
+                    resumeOnBoot: cp.resumeOnBoot === true && typeof cp.pendingUserText === 'string' && !!cp.pendingUserText,
+                    resumeInProgress: false,
+                    paused: !!cp.paused,
+                    inFlightTool: cp.inFlightTool && typeof cp.inFlightTool.name === 'string'
+                        ? { step: Number.isInteger(cp.inFlightTool.step) ? cp.inFlightTool.step : 0,
+                            name: cp.inFlightTool.name.slice(0, 100),
+                            args: cp.inFlightTool.args && typeof cp.inFlightTool.args === 'object' ? cp.inFlightTool.args : {},
+                            startedAt: Number.isFinite(cp.inFlightTool.startedAt) ? cp.inFlightTool.startedAt : 0 }
+                        : null,
+                    recoveryRequired: cp.recoveryRequired === true,
+                    planOnlyCount: Number.isInteger(cp.planOnlyCount) ? cp.planOnlyCount : 0,
+                    validationRetries: Number.isInteger(cp.validationRetries) ? cp.validationRetries : 0,
+                    hardBlockCount: Number.isInteger(cp.hardBlockCount) ? cp.hardBlockCount : 0,
+                    llmCallCount: Number.isInteger(cp.llmCallCount) ? cp.llmCallCount : 0,
+                    gateRetries: Number.isInteger(cp.gateRetries) ? cp.gateRetries : 0,
+                    noopCount: Number.isInteger(cp.noopCount) ? cp.noopCount : 0,
+                    phase: typeof cp.phase === 'string' ? cp.phase.slice(0, 30) : 'PLAN'
+                });
+                // The tool may have completed before the app stopped, or may never have started.
+                // Never replay it automatically: ask for reconciliation, then continue at the next step.
+                const recovery = buildInterruptedToolRecovery(orchestratorState.inFlightTool);
+                if (recovery) {
+                    orchestratorState.history.push(recovery.historyEntry);
+                    orchestratorState.pendingQuestion = recovery.question;
+                    orchestratorState.paused = true;
+                    orchestratorState.resumeOnBoot = false;
+                    orchestratorState.recoveryRequired = true;
+                    orchestratorState.inFlightTool = null;
+                }
+            }
             if (snap.files)
                 session.files = snap.files;
             if (snap.currentFile)
@@ -507,7 +609,23 @@ async function restoreSession() {
             });
         }
         session.messages = messages;
+        if (orchestratorState.recoveryRequired && orchestratorState.pendingQuestion &&
+            !session.messages.some(m => m.reasoning === 'tool execution recovery required')) {
+            session.messages.push({
+                sender: 'nino', phase: session.phase, action: 'ask',
+                reply: orchestratorState.pendingQuestion,
+                reasoning: 'tool execution recovery required'
+            });
+        }
         session.phase = Math.max(1, messages.filter(m => m.sender === 'user').length + 1);
+        // Startup is the explicit continuation entry point for interrupted, non-interactive work.
+        // A checkpoint waiting for an answer remains paused and is never auto-advanced.
+        if (orchestratorState.resumeOnBoot && !orchestratorState.paused && !orchestratorState.pendingQuestion && orchestratorState.pendingUserText) {
+            setTimeout(() => {
+                if (typeof resumeOrchestratorFromCheckpoint === 'function')
+                    resumeOrchestratorFromCheckpoint().catch(err => console.error('checkpoint resume failed:', err));
+            }, 1000);
+        }
         return !!snap;
     }
     catch (_) {
