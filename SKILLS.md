@@ -53,3 +53,9 @@ At session start, discover the tools actually available and record whether a hos
 The full skill catalog and generated inventory remain in NOW.md and skills/manifest.json. Do not duplicate every skill description here.
 
 - GitHub Actions workflow authoring, review, and security triage: **[workflow-quality](skills/system/repo-self/workflow-quality/Skill.md)**. Compose with github-ops/github-commander and verify-loop; see [NINO GitHub Workflow Quality Playbook](docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md).
+
+
+## Full tool capability routing
+
+- Discover all current session integrations, repository agents, CI tools, runner utilities and ephemeral services: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)**.
+- Complete capability matrix and workflow inventory: [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md). The catalog distinguishes configured, provisioned, available, executed, passed and persistent states.

@@ -184,3 +184,12 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Routed the skill from `SKILLS.md` and `skills/_gates.md`; registered all new files in `skills/manifest.json` and `tools/file-roles.json`.
 - This adds reusable repository instructions for future authorized sessions; it does not alter model weights, grant tool permissions, or prove a local terminal exists.
 - Official references: Actionlint usage https://github.com/rhysd/actionlint/blob/v1.7.12/docs/usage.md ; zizmor quickstart https://docs.zizmor.sh/quickstart/ ; usage https://docs.zizmor.sh/usage/ ; integrations https://docs.zizmor.sh/integrations/ .
+
+
+## 2026-12-24 — full tool capability inventory and routing
+
+- Added `skills/system/repo-self/tool-intelligence/Skill.md` and `notebook.md` to require runtime discovery and evidence-aware routing across the complete capability surface.
+- Added `docs/NINO_TOOL_CAPABILITY_CATALOG.md` covering the known CI toolchain (Playwright/browser engines, Android emulator/toolchain, CodeQL, Trivy, Actionlint, zizmor, ShellCheck boundary, PostgreSQL, Redis, runner utilities), all current workflow lanes, repository-resident agents, session-connected ChatGPT integrations, and the skill library.
+- Updated `SKILLS.md`, `skills/_gates.md`, and `docs/CI_EXTENDED_TOOLCHAIN.md` so the catalog is discoverable and operationally routed.
+- The catalog distinguishes configured/provisioned/available/executed/passed/persistent. It does not claim that ChatGPT connectors are embedded in NINO or that source files prove persistent agents.
+- Exact PR head before this change: 76d4421baa4674fa8945e0b16dac5b2fd14c86aa. Exact-head validation is pending for the new commit; no CI pass is claimed here.

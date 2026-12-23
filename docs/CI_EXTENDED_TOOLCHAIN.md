@@ -85,3 +85,8 @@ The first exact-head Actionlint run verified the release checksum and executed A
 The reusable operator procedure is [GitHub Workflow Quality skill](../skills/system/repo-self/workflow-quality/Skill.md), indexed in `SKILLS.md` and routed by `skills/_gates.md`. The concise [GitHub Workflow Quality Playbook](GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md) documents commands, result interpretation, triage and exact-head evidence. Use it whenever a change touches `.github/workflows/**`; compose with github-ops, github-commander for multi-PR coordination, and verify-loop before declaring completion.
 
 The skill is a repository knowledge artifact. It does not modify ChatGPT model weights or guarantee that a shell/tool is available in every session; operators must discover current tools and use the actual CI runner when local execution is unavailable.
+
+
+## Full capability catalog
+
+The broader inventory—including all existing workflow lanes, repository-resident agents, ChatGPT-side integrations, skill routing, execution classes and evidence rules—is maintained in [NINO Tool Capability Catalog](NINO_TOOL_CAPABILITY_CATALOG.md). Use [tool-intelligence](../skills/system/repo-self/tool-intelligence/Skill.md) at session start and whenever a task may benefit from a capability beyond the obvious tool. The catalog deliberately separates session-connected integrations from tools installed in CI or embedded in the Android app.
