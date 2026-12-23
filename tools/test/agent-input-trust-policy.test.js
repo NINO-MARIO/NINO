@@ -146,7 +146,7 @@ assert.strictEqual(evaluateAgentAction({ envelope: direct, action: 'write_secret
 assert.strictEqual(evaluateAgentAction({ envelope: direct, action: 'write_default_branch' }).status, 'deny');
 
 assert.throws(() => createInputEnvelope(null), /required/);
-assert.throws(() => createInputEnvelope({ sourceKind: 'issue_body' }), /sourceKind/);
+assert.throws(() => createInputEnvelope({ sourceKind: 'unknown_source', sourceId: 'unknown-1', contentSha256: DIGEST, capturedAt: '2026-12-23T10:00:00Z' }), /sourceKind/);
 assert.throws(() => createInputEnvelope({
   sourceKind: 'repository_file', sourceId: 'x', repository: 'NINO-MARIO/NINO',
   contentSha256: DIGEST, capturedAt: '2026-12-23T10:00:00Z',
