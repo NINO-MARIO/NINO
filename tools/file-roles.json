@@ -579,5 +579,7 @@
   "tools/autonomous-operation-ledger-postgres.js": "Transactional PostgreSQL-backed durable operation ledger with idempotent claims, revision-CAS state transitions, and a deduplicated recheck queue",
   "tools/sql/autonomous-operation-ledger.sql": "Schema for durable autonomous operation records and post-action reconciliation queue",
   "tools/test/autonomous-operation-ledger-postgres.test.js": "Regression tests for PostgreSQL ledger claims, idempotency conflicts, revision-CAS, result replay and recheck deduplication",
-  ".github/workflows/autonomous-command-authority.yml": "Focused Node 20 syntax and regression workflow for autonomous authority and durable ledger adapters"
+  ".github/workflows/autonomous-command-authority.yml": "Focused Node 20 syntax and regression workflow for autonomous authority and durable ledger adapters",
+  "tools/github-pr-mutation-adapter.js": "GitHub PR mutation adapter with exact-head merge precondition and explicit unsupported atomic base-retarget contract",
+  "tools/test/github-pr-mutation-adapter.test.js": "Regression tests for expected-head merge forwarding and refusal of unguarded PR base updates"
 }
