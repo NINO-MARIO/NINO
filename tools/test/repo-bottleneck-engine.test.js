@@ -1,0 +1,51 @@
+'use strict';
+
+const assert = require('assert');
+const { analyzeBottlenecks, planAutonomousRecovery } = require('../repo-bottleneck-engine');
+
+const now = Date.parse('2026-12-23T12:00:00.000Z');
+const report = analyzeBottlenecks({
+  workflowRuns: [
+    { id: 10, status: 'completed', createdAt: now - 300000, startedAt: now - 180000, headSha: 'a'.repeat(40),
+      jobs: [{ id: 1, name: 'slow-test', status: 'completed', startedAt: now - 180000, completedAt: now - 1000 }] },
+    { id: 11, status: 'queued', createdAt: now - 900000, jobs: [] },
+  ],
+  jobHistory: [
+    { workflow: 'browser', job: 'unit', headSha: 'b'.repeat(40), conclusion: 'failure' },
+    { workflow: 'browser', job: 'unit', headSha: 'b'.repeat(40), conclusion: 'success' },
+  ],
+  pullRequests: [
+    { id: 397, state: 'open', headSha: 'c'.repeat(40), evidenceHeadSha: 'd'.repeat(40),
+      dependencies: [{ id: 396, state: 'open' }], checks: [{ name: 'browser', conclusion: 'failure' }] },
+  ],
+  tasks: [
+    { id: 'docs', state: 'blocked', blockerClass: 'engineering', independentReady: true, blocker: 'slow CI' },
+    { id: 'protected', state: 'blocked', blockerClass: 'owner_authorization', blocker: 'owner approval missing' },
+  ],
+  capacity: [{ name: 'runner-pool', used: 9, limit: 10 }],
+}, { now });
+
+assert.strictEqual(report.status, 'critical');
+assert(report.findings.some(x => x.kind === 'ci_queue_latency'));
+assert(report.findings.some(x => x.kind === 'ci_queue_stall'));
+assert(report.findings.some(x => x.kind === 'slow_ci_job'));
+assert(report.findings.some(x => x.kind === 'possible_flaky_ci'));
+assert(report.findings.some(x => x.kind === 'stale_pr_evidence'));
+assert(report.findings.some(x => x.kind === 'dependency_wait'));
+assert(report.findings.some(x => x.kind === 'hard_gate_failure'));
+assert(report.findings.some(x => x.kind === 'recoverable_engineering_block'));
+assert(report.findings.some(x => x.kind === 'protected_boundary'));
+assert(report.findings.some(x => x.kind === 'capacity_pressure'));
+assert.strictEqual(report.mutationPerformed, false);
+
+const protectedFinding = report.findings.find(x => x.kind === 'protected_boundary');
+assert.strictEqual(planAutonomousRecovery(protectedFinding, { independentLane: true, pathsVerified: true }).allowed, false);
+const independentFinding = report.findings.find(x => x.kind === 'recoverable_engineering_block');
+assert.strictEqual(planAutonomousRecovery(independentFinding).allowed, false);
+assert.strictEqual(planAutonomousRecovery(independentFinding, { independentLane: true, pathsVerified: true }).allowed, true);
+const staleFinding = report.findings.find(x => x.kind === 'stale_pr_evidence');
+assert.strictEqual(planAutonomousRecovery(staleFinding, { currentHeadSha: 'c'.repeat(40), evidenceHeadSha: 'd'.repeat(40) }).decision, 'refresh_required');
+assert.throws(() => analyzeBottlenecks({ capacity: [{ name: 'bad', used: -1, limit: 1 }] }, { now }), /capacity/);
+assert.throws(() => analyzeBottlenecks({ workflowRuns: 'not-an-array' }, { now }), /workflowRuns/);
+
+console.log('repo-bottleneck-engine: CI, flake, dependency, hard-gate, capacity and autonomy-boundary assertions passed');
