@@ -73,7 +73,7 @@ At the start of each development run:
 - Never overwrite another producer's report or mutate historical reports.
 - After an uncertain API result, reconcile remote branch/PR/file state before retrying.
 - Use a single writer per producer/run ID; independent health and technology reports may proceed separately.
-- The development consumer is read-only with respect to report files; corrections are new versioned reports with explicit supersession metadata, not silent edits.
+- The development consumer is read-only with respect to report files; corrections are new versioned reports with an optional `supersedes` array of canonical prior report paths, not silent edits.
 - If one report is absent, continue with verified live state and disclose the gap.
 
 ## Security and evidence rules
