@@ -488,9 +488,10 @@ ${formatAgentHistory(history)}`;
             if (result.pause) {
                 history.push({ role: 'assistant', content: payload.thinking, toolResult: result });
                 orchestratorState.pendingUserText = userText;
+                orchestratorState.pendingQuestion = String(call.args?.question || result.question || 'รอคำตอบ');
                 orchestratorState.resumeOnBoot = false;
                 output = {
-                    reply: String(call.args?.question || 'รอคำตอบ'), action: 'ask', filename: '', code: '', reasoning: 'รอคำตอบ', done: false, paused: true
+                    reply: orchestratorState.pendingQuestion, action: 'ask', filename: '', code: '', reasoning: 'รอคำตอบ', done: false, paused: true
                 };
                 break;
             }
