@@ -20,7 +20,8 @@ These are five role projections in one deterministic report, not five independen
 
 The GitHub adapter (house/repo-work-council-stack-github.js) reads the requested PR, bounded all-state PR listings, target branch, PR changed-file pages, and exact-SHA compare endpoints. It re-reads the complete PR listing as well as every selected ancestor and target ref before accepting the snapshot, so a new or changed branch-to-parent candidate during collection blocks the report. It verifies:
 
-- the PR parent chain is complete and acyclic;
+- the PR parent chain is complete and acyclic, terminating explicitly at the requested target-base ref;
+- a non-target terminal branch without a unique, exact parent-PR match is marked unresolved and blocks readiness rather than being mistaken for the stack root;
 - a child PR's base SHA equals the matched parent PR's exact head SHA;
 - every ancestor PR is closed and merged;
 - the target base contains each ancestor's recorded merge commit, including squash/rebase merge commits where GitHub reports the resulting commit;
