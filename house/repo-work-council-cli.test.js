@@ -100,6 +100,7 @@ module.exports = (async () => {
     assert.strictEqual(integrated.exitCode, 0);
     assert.strictEqual(integrated.output.ok, true);
     assert.strictEqual(integrated.output.report.stack_readiness.synthesis.decision, 'ready_for_retarget_review');
+    assert.strictEqual(integrated.output.stack_collection.snapshot.observed_at, '2026-12-23T09:00:00.000Z');
     assert.strictEqual(JSON.stringify(integrated.output).includes('do-not-leak'), false);
     const blocked = await cli.run({
       input, env: {}, collector: fakeCheckpointCollector,
