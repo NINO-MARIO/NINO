@@ -66,9 +66,10 @@ assert(orchestrator.includes('pre-dispatch checkpoint failed'));
 // Exercise the resume functions with controlled dependencies, not only source-text assertions.
 async function verifyOrchestratorResumeBehavior() {
   const start = orchestrator.indexOf('async function resumeOrchestrator(userReply)');
-  const marker = orchestrator.indexOf('\\n}\n\\n// Resume an interrupted task', start);
-  assert(start >= 0 && marker > start, 'resumeOrchestrator must be extractable');
-  const resumeSource = orchestrator.slice(start, marker + 2);
+  const marker = orchestrator.indexOf('// Resume an interrupted task', start);
+  const close = orchestrator.lastIndexOf('}', marker);
+  assert(start >= 0 && marker > start && close > start, 'resumeOrchestrator must be extractable');
+  const resumeSource = orchestrator.slice(start, close + 1);
   const state = {
     paused: true, pendingUserText: 'original creator task', pendingQuestion: 'confirm?', history: [],
     resumeOnBoot: false, recoveryRequired: true, step: 7
@@ -109,11 +110,11 @@ async function verifyOrchestratorResumeBehavior() {
   assert.strictEqual(called, false, 'resume without a pending task does not start work');
 
   const autoStart = orchestrator.indexOf('async function resumeOrchestratorFromCheckpoint()');
-  const autoEnd = orchestrator.indexOf('\\n}', autoStart) + 2;
-  assert(autoStart >= 0 && autoEnd > autoStart, 'automatic checkpoint resume must be extractable');
+  const autoSource = orchestrator.slice(autoStart).trim();
+  assert(autoStart >= 0 && autoSource.endsWith('}'), 'automatic checkpoint resume must be extractable');
   const autoState = { resumeOnBoot: true, done: false, paused: false, pendingQuestion: null, pendingUserText: 'resume me', resumeInProgress: false };
   let autoArgs = null, autoWrites = 0;
-  const autoResume = vm.runInNewContext('(' + orchestrator.slice(autoStart, autoEnd) + ')', {
+  const autoResume = vm.runInNewContext('(' + autoSource + ')', {
     orchestratorState: autoState,
     orchestratorRun: async (text, options) => { autoArgs = { text, options }; return { done: true }; },
     persistSession: async () => { autoWrites += 1; return true; }
