@@ -77,6 +77,7 @@ function evaluateProtocolRound(round) {
       if (!PROTOCOL_DISPOSITIONS.has(item.disposition)) problems.push('capability disposition is invalid: ' + item.group);
       if (typeof item.rationale !== 'string' || !item.rationale.trim()) problems.push('capability rationale is missing: ' + item.group);
       if (typeof item.evidence !== 'string' || !item.evidence.trim()) problems.push('capability evidence is missing: ' + item.group);
+      if (!Array.isArray(item.sourcePaths) || item.sourcePaths.length === 0 || item.sourcePaths.some(path => typeof path !== 'string' || !path.trim() || path.startsWith('/') || path.split('/').includes('..'))) problems.push('capability sourcePaths must identify safe repository files: ' + item.group);
       if ((item.disposition === 'adopt' || item.disposition === 'adapt') &&
           (typeof item.verification !== 'string' || !item.verification.trim())) {
         problems.push('adopted/adapted capability needs verification evidence: ' + item.group);
