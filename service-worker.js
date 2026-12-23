@@ -38,10 +38,27 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(precacheGame());
 });
 
-/* The game (games/outlaw) is not in the install list above: it is many files in folders. Its complete list is written by
-   tools/make-manifests.py. Files already in the cache are kept; the rest are added here so the game opens with no network,
-   even if it was never opened online. A failed file is skipped, and the game's own requests fill any gap when online. */
+/* The game folders are precached from generated manifests. Reconcile each game's cached paths
+   against its current manifest before adding missing files, so deleted assets cannot linger offline.
+   Only paths inside the matching game folder are pruned; unrelated app caches and user data remain. */
 const GAME_LISTS = ['./games/outlaw/offline-files.json', './games/168ro/offline-files.json', './games/zombie-warehouse/offline-files.json'];
+function validGameFiles(gameList, files) {
+  if (!Array.isArray(files)) return false;
+  const prefix = gameList.slice(2, gameList.lastIndexOf('/') + 1);
+  return files.every((p) => typeof p === 'string' && p.startsWith(prefix) &&
+    !p.startsWith('/') && !p.includes('\\\\') && !p.split('/').includes('..'));
+}
+async function pruneGameCache(cache, gameList, files) {
+  const manifestUrl = new URL(gameList, self.location.href);
+  const prefix = manifestUrl.pathname.slice(0, manifestUrl.pathname.lastIndexOf('/') + 1);
+  const allowed = new Set(files.map((p) => new URL('./' + p, self.location.href).pathname));
+  allowed.add(manifestUrl.pathname);
+  const keys = await cache.keys();
+  for (const request of keys) {
+    const pathname = new URL(request.url).pathname;
+    if (pathname.startsWith(prefix) && !allowed.has(pathname)) await cache.delete(request);
+  }
+}
 async function precacheGame() {
   for (const GAME_LIST of GAME_LISTS) {
     try {
@@ -49,6 +66,10 @@ async function precacheGame() {
       const res = await fetch(GAME_LIST, { cache: 'no-cache' });
       if (!res.ok) continue;
       const files = await res.json();
+      if (!validGameFiles(GAME_LIST, files)) continue;
+      await pruneGameCache(c, GAME_LIST, files);
+      // The override cache has precedence over the versioned cache; prune deleted game files there too.
+      try { await pruneGameCache(await caches.open('nino-ovr'), GAME_LIST, files); } catch (e) {}
       const todo = [];
       for (const p of files) {
         const u = './' + p;
