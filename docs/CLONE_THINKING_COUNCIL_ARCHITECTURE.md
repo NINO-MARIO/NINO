@@ -189,3 +189,5 @@ Each phase is a separate reviewable PR with tests and evidence. Do not combine t
 - Participant absence, adapter failure, timeout, cancellation, and uncertainty are visible states.
 - Synthesis preserves evidence and dissent; CI and trusted gates decide promotion.
 - No auto-merge or main-write path is enabled while main protection is absent or unverified.
+
+- **PR #400 — House test-runner admission mapping:** merged into `main` on 2026-12-23 at `e87268ed42f3cfc449633aec48dcd28ae1ddd2d9`. This is additive current-main capability evidence and is not attributed to the immutable PR #205 ancestor.
