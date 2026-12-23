@@ -409,19 +409,6 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted-base tests directly cover fail-closed owner confirmation and the existing repository mutation guard. They do not prove every future CIP action policy or external GitHub integration."
-    },
-    {
-      "id": "NINO-CREATOR-LANGUAGE-INTAKE",
-      "name": "Vaelthir creator language command parsing and bounded chat intake mode",
-      "source_paths": [
-        "js/creator-language.js",
-        "js/ui-input.js"
-      ],
-      "test_paths": [
-        "tools/test/creator-language.test.js"
-      ],
-      "evidence_level": "current-main-direct",
-      "limits": "Deterministic parser and source-wiring tests cover the bounded chat style mode; the phrases are public and do not authenticate identity, resist replay, or grant GitHub permissions."
     }
   ],
   "main_delta": [
