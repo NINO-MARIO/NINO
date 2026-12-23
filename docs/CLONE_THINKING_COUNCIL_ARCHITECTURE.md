@@ -198,6 +198,20 @@ The House runner registers the report regression suite. Tests cover exact-SHA ma
 
 The collector uses the GitHub REST "Get repository content", "Get workflow run", and "List workflow run jobs" endpoints. Its regression tests use mocked API responses and do not require network access or a token. No protected workflow YAML was changed.
 
+
+### Running a live Council report
+
+`house/repo-work-council-cli.js` provides a stdin/stdout entry point without changing workflow permissions. Supply one schema-v2 checkpoint JSON document on stdin. Set `GITHUB_TOKEN` only when the repository needs authenticated read access, and set `NINO_COUNCIL_REQUIRED_JOBS_JSON` to a JSON object mapping every workflow run ID to at least one required job name. The CLI emits JSON only; it never writes to GitHub or executes code from the checkpoint.
+
+Example (run from the repository root):
+
+```sh
+NINO_COUNCIL_REQUIRED_JOBS_JSON='{"123456789":["house","Terminal Agent browser integration"]}' \
+  node house/repo-work-council-cli.js < checkpoint.json
+```
+
+The token, when required, should be injected by the caller's secret manager rather than placed in the command text. Exit codes: `0` report evidence gate ready; `2` invalid input/configuration; `3` incomplete or unverified evidence; `4` blocked or owner-required checkpoint. A successful process exit means the checkpoint's existing decision is eligible under this report gate; it does not authorize merge, release, deployment, or any additional repository write.
+
 ## 9. Delivery phases
 
 1. Contract and audit: add explicit clone-session invariants and tests around the existing Mini-Agent protocol; verify participant allowlists, evidence links, bounded rounds, cancellation, and no permission escalation.
