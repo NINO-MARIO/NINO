@@ -10,9 +10,13 @@ on:
       - 'js/**'
       - 'mim/**'
       - '.github/workflows/extended-toolchain.yml'
+      - '.github/workflows/android-sim.yml'
+      - '.github/workflows/nds-room-tests.yml'
+      - 'tools/file-roles.json'
+      - 'TASK_STATE.md'
       - 'docs/CI_EXTENDED_TOOLCHAIN.md'
   push:
-    branches: [main]
+    branches: [main, 'integrate/**']
     paths:
       - 'games/nds/**'
       - 'tools/test/nds-*.test.js'
