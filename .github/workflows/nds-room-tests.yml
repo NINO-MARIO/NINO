@@ -11,7 +11,6 @@ on:
       - 'js/**'
       - 'mim/**'
       - '.github/workflows/nds-room-tests.yml'
-      - '.github/workflows/extended-toolchain.yml'
       - 'tools/file-roles.json'
       - 'docs/CI_EXTENDED_TOOLCHAIN.md'
   pull_request:
@@ -23,7 +22,6 @@ on:
       - 'js/**'
       - 'mim/**'
       - '.github/workflows/nds-room-tests.yml'
-      - '.github/workflows/extended-toolchain.yml'
       - 'tools/file-roles.json'
       - 'docs/CI_EXTENDED_TOOLCHAIN.md'
   workflow_dispatch: {}
