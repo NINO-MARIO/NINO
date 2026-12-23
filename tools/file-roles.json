@@ -114,7 +114,7 @@
   "games/nds/bios-free/drastic_bios_arm9.bin": "FreeBIOS ARM9 (BSD-2, Gilead Kutnick 2013; มิเรอร์จาก melonDS) ไม่ใช่ของ Nintendo ตรวจ SHA-256 ก่อนใส่ (app.js)",
   "games/nds/core-contract.js": "สัญญาแกนจำลอง NDS: ตรวจว่า core ที่โหลดมีครบ REQUIRED และบอกว่าเป็นแกนทดสอบหรือไม่",
   "games/nds/player.js": "ตัวเล่นเกม NDS: ปุ่มสัมผัส ปุ่มคีย์บอร์ด เสียง ถ่ายรูป หยุดชั่วคราว การตั้งค่า และรายการระบบรองรับของแกน",
-  "github-agent.js": "เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js",
+  "github-agent.js": "เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API; commit ต้องใช้ branch nino/* ที่ระบุ ห้ามเขียน default branch โดยตรง; มี File Guardrails และ protected-path gate",
   "home.json": "รายชื่อไฟล์ 'บ้าน' ให้หน้าตรวจบ้านโหลด (สร้างโดย tools/make-manifests.py)",
   "house/ARCHITECTURE.md": "สถาปัตยกรรม House: control/coordination/execution/evidence planes, agent registry, task graph, leases, capability policy, context bridge และ roadmap",
   "house/CAPABILITIES-LOCKED.md": "ต้นฉบับอ้างอิงความสามารถแบบล็อกเชิงนโยบาย (AI อ่านได้ ห้ามแก้; ปลดล็อกได้เฉพาะคำสั่งเจ้าของอย่างชัดเจน)",
