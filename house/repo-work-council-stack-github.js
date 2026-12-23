@@ -234,6 +234,9 @@ async function collectStackSnapshot(request, options) {
         target_sha: targetSha,
         base_commit_sha: compare.base_commit_sha,
         merge_base_sha: compare.merge_base_sha,
+        status: compare.status,
+        ahead_by: compare.ahead_by,
+        behind_by: compare.behind_by,
       });
     }
     // Re-read every PR and target branch after comparisons to reject moving snapshots.
