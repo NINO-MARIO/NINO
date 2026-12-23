@@ -1,6 +1,6 @@
 # NINO Extended CI Toolchain
 
-This workflow expands the existing CI toolchain without replacing the established Chromium, Android, House, or Terminal Agent pipelines.
+The expanded jobs are integrated into the existing `.github/workflows/nds-room-tests.yml` so they run on pull requests without introducing a duplicate workflow. This expands the existing CI toolchain without replacing the established Chromium, Android, House, or Terminal Agent pipelines.
 
 ## Browser coverage
 
