@@ -6,7 +6,7 @@ const { createGitHubPrMutationAdapter } = require('../github-pr-mutation-adapter
   let received = null;
   const adapter = createGitHubPrMutationAdapter({
     getPullRequest: async () => ({
-      state:'open',draft:false,base:'main',base_sha:'b'.repeat(40),
+      state:'open',draft:false,mergeable:true,base:'main',base_sha:'b'.repeat(40),
       head_sha:'a'.repeat(40),checks_head_sha:'a'.repeat(40),
       checks:[{status:'completed',conclusion:'success'}],
     }),
