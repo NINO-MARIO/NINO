@@ -105,11 +105,17 @@ async function fetchCompare(fetchImpl, owner, repo, baseSha, headSha, headers) {
 }
 async function collectStackSnapshot(request, options) {
   const opts = options || {};
+  const repositoryParts = isObject(request) && typeof request.repository === 'string'
+    ? request.repository.split('/') : [];
   if (!isObject(request) || !Number.isSafeInteger(request.pull_request_number) ||
       request.pull_request_number < 1 || typeof request.target_base_ref !== 'string' ||
       !request.target_base_ref.trim() || request.target_base_ref.length > 200 ||
-      typeof request.repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(request.repository)) {
-    return { ok: false, errors: ['request requires repository, pull_request_number, and target_base_ref'] };
+      !/^[A-Za-z0-9._/-]+$/.test(request.target_base_ref) ||
+      request.target_base_ref.startsWith('/') || request.target_base_ref.endsWith('/') ||
+      request.target_base_ref.includes('..') || request.target_base_ref.includes('//') ||
+      repositoryParts.length !== 2 ||
+      repositoryParts.some(part => !/^[A-Za-z0-9_.-]+$/.test(part) || part === '.' || part === '..')) {
+    return { ok: false, errors: ['request requires a safe repository, pull_request_number, and target_base_ref'] };
   }
   const token = opts.token;
   if (token !== undefined && (typeof token !== 'string' || !token.trim() || /[\r\n]/.test(token))) {
