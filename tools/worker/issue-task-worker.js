@@ -192,19 +192,20 @@ async function processIssue(api, issue, runId, now) {
   let receipts = parseReceipts(comments, task);
   if (receipts.some(item => item.state === 'completed')) return { status: 'already-completed', task_id: task.task_id };
 
-  const last = receipts[receipts.length - 1];
-  const activeLease = last && Date.parse(last.lease_expires_at) > now.getTime();
-  if (activeLease && last.run_id !== runId) return { status: 'leased-elsewhere', task_id: task.task_id };
+  const lastLease = receipts.filter(item => item.state === 'leased').slice(-1)[0];
+  const activeLease = lastLease && Date.parse(lastLease.lease_expires_at) > now.getTime();
+  if (activeLease && lastLease.run_id !== runId) return { status: 'leased-elsewhere', task_id: task.task_id };
 
-  const fence = receipts.reduce((max, item) => Math.max(max, item.fencing_token), 0) +
-    (last && last.run_id === runId ? 0 : 1);
+  const fence = lastLease && lastLease.run_id === runId
+    ? lastLease.fencing_token
+    : receipts.reduce((max, item) => Math.max(max, item.fencing_token), 0) + 1;
   const expiresAt = new Date(now.getTime() + LEASE_MS);
   if (!receipts.length) {
     await appendReceipt(api, issue, task, 'posted', runId, 0, expiresAt, now,
       { evidence: [issue.html_url || issuePath(issue.number)] }, comments);
     receipts = parseReceipts(comments, task);
   }
-  if (!last || last.run_id !== runId || last.state !== 'leased') {
+  if (!lastLease || lastLease.run_id !== runId) {
     await appendReceipt(api, issue, task, 'leased', runId, fence, expiresAt, now,
       { lease_owner: 'github-actions-runner' }, comments);
   }
