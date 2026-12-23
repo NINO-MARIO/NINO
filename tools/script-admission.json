@@ -440,6 +440,26 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "tools/worker/issue-task-worker.js",
+      "change": "A",
+      "purpose": "Receive owner-authored NINO background-task issues and persist a bounded read-only intake lifecycle through GitHub issue receipts.",
+      "rationale": "The first durable worker slice must prove owner validation, leases, idempotent recovery, checkpointing and receiver acknowledgement without executing issue text or granting repository write authority.",
+      "reuse_check": "Uses the existing GitHub Issues surface selected by the durable-worker ADR as the single cross-run task ledger; reuses the existing trusted Terminal Agent candidate-admission test entrypoint and adds no second queue or external service.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/worker/issue-task-worker.test.js",
+      "change": "A",
+      "purpose": "Verify strict owner/task validation, receipt schema, lease-independent lifecycle progression, checkpoint evidence and duplicate-safe completion for the durable worker.",
+      "rationale": "The worker is an external-event boundary; deterministic mocked GitHub API tests must prove malformed tasks and duplicate delivery cannot trigger code execution or duplicate completion receipts.",
+      "reuse_check": "Uses the repository's existing Node assert test style and is imported by tools/test/terminal-agent-workspace.test.js, already wired into the trusted candidate-admission workflow.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
     }
   ]
 }
