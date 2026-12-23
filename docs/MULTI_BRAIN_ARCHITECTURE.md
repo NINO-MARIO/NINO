@@ -297,3 +297,14 @@ At the beginning of a new work session:
 - Added `mim/tests/math-brain-adapter-test.js` for arithmetic, sync invocation, invalid input, range, divide-by-zero, and abstention; wired it into the House CI workflow.
 - This adapter is callable through the Registry. It is not yet automatically invoked by ordinary MiM chat or the general Multi-Brain pipeline.
 - Validation status must be taken from the exact PR-head GitHub Actions run; source changes and test presence alone are not proof that tests passed.
+
+## 15. YES/NO Brain evidence-summary adapter — 2026-12-23
+
+- Added `decision.yes-no` as a local-only `BrainRegistry` decision specialist in `mim/engine/70-yes-no-brain.js`.
+- It accepts a proposition plus a bounded list of structured evidence records (`sourceId`, `type`, `stance`, `summary`). Supported stances are explicit `YES` and `NO`.
+- It returns `YES` or `NO` only when all supplied stances agree and at least two distinct source IDs are present. Missing, single-source/duplicate-source, malformed, over-limit, or conflicting evidence returns `UNKNOWN` with a reason code.
+- Confidence remains `null`; no probability is invented. The result explicitly states `provided-evidence-summary-only` and `verification: not-performed`.
+- **Trust boundary:** source IDs and stances are caller-supplied labels. This adapter does not authenticate sources, prove their independence, or verify that an evidence statement truly supports the proposition. It must not be presented as a fact-checker or authorization mechanism.
+- The module is loaded after Web Unit and before `mim/mim.js`; loader-order and service-worker asset discovery are covered by `mim/tests/loader-order-test.js`.
+- Focused contract tests cover YES, NO, UNKNOWN, conflicts, malformed inputs, bounds, provenance, and synchronous invocation in `mim/tests/yes-no-brain-test.js`, included through the existing House CI adapter-test entrypoint.
+- This adapter is registered and callable through the Registry; it is **not yet automatically routed from ordinary MiM chat or the general Multi-Brain pipeline**. Integration must preserve the evidence trust boundary above.
