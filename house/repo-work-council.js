@@ -132,7 +132,7 @@ function validateSynthesis(synthesis, riskTier, paths, preauthorizationRef, evid
     if (!Array.isArray(synthesis.dissent) || synthesis.dissent.length > 8) {
       errors.push('schema v2 synthesis.dissent must be a bounded array');
     } else {
-      const priorTurnIds = new Set((turns || []).slice(0, 4).map(turn => turn && turn.turn_id));
+      const priorTurnIds = new Set((Array.isArray(turns) ? turns.slice(0, 4) : []).map(turn => turn && turn.turn_id));
       const dissentTurnIds = new Set();
       let hasUnresolvedDissent = false;
       synthesis.dissent.forEach((item, index) => {
