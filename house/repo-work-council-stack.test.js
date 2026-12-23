@@ -45,7 +45,7 @@ function fixtureFetch(overrides) {
   };
   const parent = {
     number: 10, state: 'closed', merged_at: now, draft: false, merge_commit_sha: d,
-    head: { ref: 'parent-branch', sha: c, repo: { full_name: 'NINO-MARIO/NINO' } },
+    head: { ref: 'parent-branch', sha: b, repo: { full_name: 'NINO-MARIO/NINO' } },
     base: { ref: 'main', sha: a, repo: { full_name: 'NINO-MARIO/NINO' } },
   };
   const values = Object.assign({
@@ -68,15 +68,16 @@ function fixtureFetch(overrides) {
 }
 
 let passed = 0;
-function check(name, fn) { fn(); passed++; console.log('ok   repo-work-council-stack: ' + name); }
+async function check(name, fn) { await fn(); passed++; console.log('ok   repo-work-council-stack: ' + name); }
 
-check('accepts exact forward ancestry, merged parent inclusion, complete paths', () => {
+module.exports = (async () => {
+await check('accepts exact forward ancestry, merged parent inclusion, complete paths', () => {
   const result = stack.evaluateStackReadiness(snapshot());
   assert.strictEqual(result.decision, 'ready_for_retarget_review');
   assert.strictEqual(result.ready_to_retarget, true);
   assert.strictEqual(result.required_after_move.length >= 4, true);
 });
-check('blocks an open ancestor even when GitHub mergeable is true and checks are green', () => {
+await check('blocks an open ancestor even when GitHub mergeable is true and checks are green', () => {
   const s = snapshot();
   s.pull_requests[1].state = 'open';
   s.pull_requests[1].merged = false;
@@ -84,40 +85,40 @@ check('blocks an open ancestor even when GitHub mergeable is true and checks are
   s.merged_ancestor_checks = [];
   assert.strictEqual(stack.evaluateStackReadiness(s).decision, 'blocked');
 });
-check('blocks backwards base movement', () => {
+await check('blocks backwards base movement', () => {
   const s = snapshot({ current_base_to_target: { base_sha: b, head_sha: a, merge_base_sha: a, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('current base is not proven as an ancestor of the target base'));
 });
-check('blocks target that is not an ancestor of source head', () => {
+await check('blocks target that is not an ancestor of source head', () => {
   const s = snapshot({ target_to_source: { base_sha: a, head_sha: e, merge_base_sha: b, files_complete: true } });
   assert(stack.evaluateStackReadiness(s).blockers.includes('target base is not proven as an ancestor of the source head'));
 });
-check('blocks stale parent branch head and incomplete lineage', () => {
+await check('blocks stale parent branch head and incomplete lineage', () => {
   const s = snapshot();
   s.pull_requests[0].base_relation_status = 'stale';
   assert(stack.evaluateStackReadiness(s).blockers.some(x => x.includes('stale parent-base SHA')));
   s.lineage_complete = false;
   assert(stack.evaluateStackReadiness(s).blockers.includes('PR ancestor lineage is incomplete'));
 });
-check('blocks missing merge commit inclusion and incomplete changed paths', () => {
+await check('blocks missing merge commit inclusion and incomplete changed paths', () => {
   const s = snapshot({ merged_ancestor_checks: [], path_audit: { complete: false, shared_path_review: [] } });
   const result = stack.evaluateStackReadiness(s);
   assert(result.blockers.some(x => x.includes('does not prove inclusion')));
   assert(result.blockers.includes('changed-path comparison is incomplete; shared-path review cannot be trusted'));
 });
-check('keeps shared-path overlaps as explicit review flags, not fabricated conflicts', () => {
+await check('keeps shared-path overlaps as explicit review flags, not fabricated conflicts', () => {
   const s = snapshot({ path_audit: { complete: true, shared_path_review: [{ path: 'src/shared.js', pull_requests: [10, 20] }] } });
   const result = stack.evaluateStackReadiness(s);
   assert.strictEqual(result.decision, 'ready_for_retarget_review');
   assert.strictEqual(result.review_flags.length, 1);
 });
-check('five roles report only deterministic evidence projections', () => {
+await check('five roles report only deterministic evidence projections', () => {
   const report = stack.buildFiveRoleReport(snapshot());
   assert.strictEqual(report.turns.length, 5);
   assert.deepStrictEqual(report.turns.map(x => x.persona), ['Raven', 'Lumen', 'Vesper', 'Kiro', 'NINO']);
   assert(report.execution_model.includes('not five independent'));
 });
-check('live collector reads PR ancestry, target branch and exact comparisons without writes', async () => {
+await check('live collector reads PR ancestry, target branch and exact comparisons without writes', async () => {
   const fixture = fixtureFetch();
   const result = await github.collectStackSnapshot({
     repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main',
@@ -127,7 +128,7 @@ check('live collector reads PR ancestry, target branch and exact comparisons wit
   assert(fixture.calls.every(call => call.init.method === 'GET'));
   assert(fixture.calls.some(call => call.url.includes('/compare/' + b + '...' + a)));
 });
-check('live collector blocks stale parent SHA despite mergeable metadata', async () => {
+await check('live collector blocks stale parent SHA despite mergeable metadata', async () => {
   const fixture = fixtureFetch({
     '/pulls?state=all&per_page=100&page=1': [
       { number: 20, state: 'open', merged: false, draft: false,
@@ -143,7 +144,7 @@ check('live collector blocks stale parent SHA despite mergeable metadata', async
   assert.strictEqual(result.ok, true);
   assert(result.report.synthesis.blockers.some(x => x.includes('does not match parent PR')));
 });
-check('rejects non-GitHub API hosts and malformed requests without network access', async () => {
+await check('rejects non-GitHub API hosts and malformed requests without network access', async () => {
   let called = false;
   const fetchImpl = async () => { called = true; throw new Error('unexpected'); };
   assert.strictEqual((await github.collectStackSnapshot({ repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'main' },
@@ -154,3 +155,4 @@ check('rejects non-GitHub API hosts and malformed requests without network acces
 });
 
 console.log('PASS ' + passed + ' Council PR stack assertions');
+})();
