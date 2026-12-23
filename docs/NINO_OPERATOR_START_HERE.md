@@ -2,7 +2,10 @@
 
 **Purpose:** A short session-entry guide for ChatGPT and other authorized collaborators. This is an index and operating procedure, not a substitute for live repository evidence.
 
-## First actions in every session\n\n**Cross-session continuation:** when resuming work from a previous chat or checkpoint, activate [session-continuity](../skills/system/repo-self/session-continuity/Skill.md) and follow the [Repository Session Continuity Protocol](REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md). Recover prior intent first, but re-fetch live GitHub state before relying on any historical SHA, PR state, check result, or next action. Compose with github-commander for multi-PR work.\n
+## First actions in every session
+
+**Cross-session continuation:** when resuming work from a previous chat or checkpoint, activate [session-continuity](../skills/system/repo-self/session-continuity/Skill.md) and follow the [Repository Session Continuity Protocol](REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md). Recover prior intent first, but re-fetch live GitHub state before relying on any historical SHA, PR state, check result, or next action. Compose with github-commander for multi-PR work.
+
 
 1. **Reconcile live GitHub state first.** Read the current `main` SHA, open PRs, each PR's base/head SHA, check-runs, workflow runs, and merge state. A previous chat summary, handoff note, or old green check is not current remote evidence.
 2. **Read the project operating snapshot.** Read `PROJECT_MAP.md`, `TASK_STATE.md`, `BUILD_STATE.md`, and `SKILLS.md` for navigation, current work/PR/build state, and skill routing. Then use `NOW.md` and `house/CODEMAP.md` as generated navigation aids; do not hand-edit them, and revalidate important claims against their source files.
