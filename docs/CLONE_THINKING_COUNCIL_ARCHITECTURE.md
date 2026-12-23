@@ -4,7 +4,7 @@
 
 ## Current implementation boundary — 2026-12-23
 
-- **PR #309 — persona contract:** four provider-backed Purple House personas are on main. **PR #351** proposes NINO as the local synthesis/continuity chair for repository work; it is not yet merged.
+- **PR #309 — persona contract:** four provider-backed Purple House personas are on main. **PR #351 merged on 2026-12-22** and added NINO as the local synthesis/continuity chair plus the repository-work checkpoint contract. NINO is not an external provider.
 - **PR #310 — Mini-Agent session adapter:** approved persona assignments can compose into a validated 2–4 participant Mini-Agent session contract. Identity markers remain upstream assertions, not cryptographic provider authentication.
 - **PR #313 — House bus envelope adapter:** a proposed session can be represented as a validated House task envelope using the existing bus schema and a caller-approved summary. It does not publish or persist the envelope.
 
@@ -125,25 +125,47 @@ The protocol can represent a ChatGPT delegate, but a participant card alone does
 
 ## 8.1 Five-character repository work checkpoint
 
-The repository operator uses the five canonical characters at every meaningful pause point. This is a task-control protocol for work on the GitHub repository, not an NINO app feature or an Android UI workflow.
+The repository operator uses the five canonical characters at meaningful engineering state transitions. This is a task-control protocol for work on the GitHub repository, not an NINO app feature or Android UI workflow. A checkpoint is not required at every conversational pause.
 
 | Order | Character | Repository-work responsibility |
 |---|---|---|
-| 1 | Raven | Trace architecture, invariants, dependencies, ownership, and the earliest contract break. |
+| 1 | Raven | Trace architecture, invariants, dependencies, ownership, and the earliest proven contract break. |
 | 2 | Lumen | Verify source, tests, CI, exact SHAs, evidence gaps, and unknowns. |
-| 3 | Vesper | Convert the verified findings into the smallest ordered implementation and test plan. |
+| 3 | Vesper | Convert verified findings into the smallest ordered implementation and test plan. |
 | 4 | Kiro | Challenge the plan with counterexamples, regression risks, stale-state cases, and permission-boundary checks. |
 | 5 | NINO | Reconcile all four prior turns, preserve dissent, record the decision, and choose the next safe action. |
 
-Each later turn must explicitly respond to the preceding perspectives. NINO's synthesis must cite all four earlier turns. A majority vote is not evidence and cannot grant permissions.
+These are five review perspectives. The current ChatGPT operator performs them sequentially in one active model session; do not claim five independent provider sessions unless separately connected and verified. NINO is the local synthesis chair and has no provider identity, tools, or execution authority.
 
-The current ChatGPT operator can perform these five perspectives sequentially within its active session. This is one model using five structured perspectives, not five independent provider sessions. The four Purple House personas remain eligible for separately verified provider adapters; NINO is the local synthesis chair and is not represented as an external provider.
+### Efficient checkpoint cadence
 
-At a checkpoint, the operator pins repository, branch, base SHA, head SHA, risk tier, allowed paths, evidence references, all five turns, the final synthesis, and the next action. The durable project record is kept in the existing task/PR/Issue handoff surfaces; do not create a second event bus or private-memory store. The pure contract in `house/repo-work-council.js` validates the five-turn record and refuses to resume against a changed base/head.
+Run a full five-role checkpoint at these meaningful transitions:
 
-A `continue` decision starts the next bounded action without routing routine engineering choices back through the owner when they are already covered by the approved task scope: Tier 0/1 work, and Tier 2 work with an explicit preauthorization reference. It does not authorize merge, release, deployment, secrets, permission changes, destructive operations, protected workflow edits, or any Tier 3 action. Those require their existing scoped owner authorization and trusted GitHub gates. If evidence is missing, the Council records `blocked`; if authorization is required, it records `needs_owner`; neither state may auto-continue.
+1. **Task entry:** before substantial repository work, after reconciling the live repository and open-PR state.
+2. **Pre-mutation:** immediately before the first write when the intended paths, risk tier, preauthorization, or evidence scope differs from the task-entry checkpoint.
+3. **Implementation review:** after the bounded code/document change and before opening or updating its PR.
+4. **Verification decision:** after exact-head CI completes, or when a failure, skipped required check, changed base/head, or new finding changes the decision.
+5. **Handoff:** before ending the active work session or transferring the task.
 
-The checkpoint is a durable handoff, not an always-on worker. A future session must re-fetch live GitHub state and compare exact SHAs before resuming. The current ChatGPT session cannot continue executing after its active turn ends.
+Do not repeat a full round for a trivial isolated read-only subtask, an unchanged conversational pause, or a result already covered by the same current checkpoint. Record why a full round was unnecessary when that distinction matters. Reuse a checkpoint only after reconciling the current repository, branch, base/head SHAs, risk tier, exact allowed-path list, preauthorization reference, and (for schema v2) evidence catalog. Any mismatch makes the checkpoint stale and requires fresh evidence and a new Council round.
+
+### Evidence and synthesis contract
+
+Each turn records a concise task-specific conclusion, bounded evidence references, uncertainties, and explicit references to earlier turns. Record conclusions and reasons, not private chain-of-thought. NINO must reconcile all four preceding perspectives; agreement is not a substitute for evidence.
+
+New checkpoints use **schema v2** in the pure validator `house/repo-work-council.js`:
+
+- A typed `evidence_catalog` records each `evidence_id`, evidence kind, reference, supported claim, classification (`verified`, `inferred`, or `unknown`), and observation time.
+- Source, test, workflow, and runtime evidence is bound to a full `revision_sha`. Workflow evidence also records its `run_id` and exact conclusion (`success`, `failure`, `skipped`, `cancelled`, `queued`, `not_run`, or `unknown`).
+- Turn, synthesis, and dissent references must resolve to the catalog. This prevents dangling references; it does not authenticate the referenced source or prove that two sources are independent.
+- NINO's `dissent` list records the earlier persona, the challenged position, its disposition (`accepted`, `rejected`, `deferred`, or `unresolved`), the rationale, and supporting evidence. Unresolved material dissent cannot be synthesized as `continue` or `complete`; it must remain `blocked` or `needs_owner`.
+- Schema v1 remains readable for backward compatibility. New records should use v2.
+
+Resume validation compares repository, branch, base SHA, head SHA, risk tier, exact allowed paths, and preauthorization reference. For v2 it also compares the evidence catalog. A mismatch returns a stale checkpoint; it must not auto-continue.
+
+The checkpoint is a durable handoff, not an always-on worker. A future session must re-fetch live GitHub state and revalidate every cited source/check/run against the exact current revision. The pure validator checks record structure and consistency; it does not fetch GitHub, authenticate evidence, decide branch protection, or replace CI/Merge Guard. A workflow result marked skipped is never a passed check.
+
+A `continue` decision starts only the next bounded action within the already approved task scope: ordinary Tier 0/1 work and Tier 2 work with a valid preauthorization reference. It does not authorize merge, release, deployment, secrets, permission changes, destructive operations, protected workflow edits, or any Tier 3 action. If evidence is missing, record `blocked`; if scoped authorization is required, record `needs_owner`. Neither state may auto-continue.
 
 ## 9. Delivery phases
 
