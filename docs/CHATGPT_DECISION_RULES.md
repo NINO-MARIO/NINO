@@ -181,3 +181,34 @@ evidence, unresolved dependencies, conflicts, or missing authorization fail
 closed. This is executable decision support, not a background worker or a
 change to GPT model weights.
 
+
+
+## 14. Gideon protocol completion and capability consolidation
+
+When a task adds or changes a Gideon/operator protocol, mark it as a protocol-change task and finish the entire round before promotion:
+
+1. Inspect the existing protocol, callers, registries, tests, permissions, and actual execution path before adding a parallel implementation.
+2. Inventory useful capabilities and map their owners, boundaries, and dependencies.
+3. Implement the chosen changes rather than leaving a proposal or placeholder.
+4. Integrate with existing systems only where evidence shows a real compatible caller; avoid duplicate routers, queues, registries, or agent facades.
+5. Run focused regression tests and relevant repository/PR checks.
+6. Update canonical documentation and file-role metadata where required.
+7. Re-fetch the exact PR head and verify every check and evidence item against that SHA.
+
+### Capability inventory
+
+Explicitly inspect Terminal Agent (workspace isolation, candidate worktrees, bounded repair, lifecycle/state machine, evidence admission, merge gates), read agents (repository/file discovery, retrieval, provenance, read-only boundaries), and write agents (allowed-path enforcement, candidate-only writes, diff review, rollback/recovery, promotion boundaries).
+
+For every discovered capability, record one disposition: adopt, adapt, retain, or defer. Each requires a rationale and evidence reference. Adopted/adapted capabilities also require verification evidence. Deferred items must explain why they are unsafe, redundant, incompatible, or not useful now. Reuse canonical implementations and preserve their tests and security boundaries instead of copying a second implementation.
+
+### Consolidate, then migrate the base
+
+Only after the protocol round is complete:
+- Fold verified useful changes into the existing operator-owned task branch/PR wherever scopes and ownership permit; do not open a duplicate PR.
+- Preserve useful Terminal Agent and read/write-agent functionality, tests, provenance, and history. Resolve conflicts deliberately; never overwrite a capability merely because another branch is newer.
+- Re-fetch live main, relevant PR bases/heads, dependencies, changed paths, and exact-head checks.
+- Migrate an existing PR to main only when ownership is verified, dependencies are merged and verified, the candidate is conflict-free, drift is within policy, and owner-authorized migration is present. If the stack is too large, rebuild a clean candidate from current main and preserve the original branch until the replacement is verified.
+- Re-run required checks after any head/base change. Skipped, cancelled, pending, stale, or missing checks are not passes.
+- Moving a PR base is not permission to merge. Existing Merge Guard, branch protection, exact-head checks, and merge-method policy remain authoritative.
+
+The deterministic guard in tools/operator-decision-engine.js blocks a protocol-change task until all seven phases and the core Terminal Agent/read-agent/write-agent inventory are complete. It remains advisory and side-effect-free; it does not perform GitHub mutations or create a background worker.
