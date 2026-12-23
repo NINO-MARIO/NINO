@@ -526,5 +526,6 @@
   "house/repo-work-council-stack-github.js": "Read-only GitHub REST collector for PR parent chains, exact SHA comparisons, merged ancestor inclusion and bounded changed-path evidence",
   "house/repo-work-council-stack-cli.js": "Read-only stdin/stdout CLI for five-role PR stack readiness reports; reads optional GitHub token from environment and never retargets branches",
   "house/repo-work-council-stack.test.js": "Regression tests for forward/backward ancestry, stale parent heads, open ancestors, merge inclusion, path evidence, five-role report and live GitHub collection",
-  "house/repo-work-council-stack-cli.test.js": "Regression tests for bounded input, token non-disclosure, blocked readiness and collection failures in the Council stack CLI"
+  "house/repo-work-council-stack-cli.test.js": "Regression tests for bounded input, token non-disclosure, blocked readiness and collection failures in the Council stack CLI",
+  "docs/COUNCIL_STACK_READINESS.md": "Normative contract for the read-only Council PR stack collector, exact ancestry gates, five-role readiness report, CLI and post-retarget evidence invalidation"
 }
