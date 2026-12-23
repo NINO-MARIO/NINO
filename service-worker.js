@@ -46,7 +46,7 @@ function validGameFiles(gameList, files) {
   if (!Array.isArray(files)) return false;
   const prefix = gameList.slice(2, gameList.lastIndexOf('/') + 1);
   return files.every((p) => typeof p === 'string' && p.startsWith(prefix) &&
-    !p.startsWith('/') && !p.includes('\\\\') && !p.split('/').includes('..'));
+    !p.startsWith('/') && !p.includes('\\') && !p.split('/').includes('..'));
 }
 async function pruneGameCache(cache, gameList, files) {
   const manifestUrl = new URL(gameList, self.location.href);
