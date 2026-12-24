@@ -580,6 +580,5 @@
   "skills/library/keep/skill-evolution/Skill.md": "วงจรเรียนรู้และยกระดับบทเรียนเป็นสกิลแบบมีหลักฐาน",
   "skills/library/keep/skill-evolution/notebook.md": "บันทึกประสบการณ์ของวงจร skill-evolution",
   "skills/library/keep/skill-evolution/docs.md": "เกณฑ์ candidate, verification, promotion และ rollback ของสกิล",
-  ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้",
-  "lobby.css": "สไตล์เฉพาะหน้าล็อบบี้เปิดแอป: ธีม Purple House แบบ local-only ครอบกรอบเข้าแอป ปุ่มข้าม safe area และ focus โดยไม่เปลี่ยนตัวควบคุมวิดีโอ เวลา หรือการนำทาง"
+  ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้"
 }
