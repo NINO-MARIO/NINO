@@ -98,6 +98,7 @@ const agent = createRuntimeAgent({
   pollMs: Number(process.env.NINO_RUNTIME_POLL_MS || 1000),
   leaseMs: 30000,
   taskTimeoutMs,
+  workerCount: Number(process.env.NINO_RUNTIME_WORKER_COUNT || 2),
   handlers,
   onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
 });
