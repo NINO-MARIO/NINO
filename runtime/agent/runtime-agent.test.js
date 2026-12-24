@@ -1,0 +1,66 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
+
+async function run() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-runtime-'));
+  const statePath = path.join(root, 'state.json');
+  const store = createFileStore({ statePath });
+  await store.open();
+
+  const queued = await store.enqueue({ task_id: 'task-runtime-001', task_type: 'runtime.echo', payload: { message: 'hello' }, idempotency_key: 'idem-runtime-001' });
+  assert.equal(queued.accepted, true);
+  assert.equal((await store.enqueue({ task_id: 'task-runtime-001', task_type: 'runtime.echo', payload: { message: 'hello' } })).duplicate, true);
+  assert.equal((await store.enqueue({ task_id: 'task-runtime-002', task_type: 'runtime.echo', payload: { message: 'hello' }, idempotency_key: 'idem-runtime-001' })).duplicate, true);
+  await assert.rejects(store.enqueue({ task_id: 'task-runtime-001', task_type: 'runtime.echo', payload: { message: 'different' } }), /different content/);
+  await assert.rejects(store.enqueue({ task_id: 'task-runtime-003', task_type: 'runtime.echo', payload: ['not-object'] }), /JSON object/);
+  await assert.rejects(store.enqueue({ task_id: 'task-runtime-004', task_type: 'runtime.echo', payload: { x: 'a'.repeat(33000) } }), /size limit/);
+
+  const secondStore = createFileStore({ statePath });
+  await assert.rejects(secondStore.open(), /already active/);
+
+  const claimed = await store.claimNext('runtime-worker-001', 30000, ['runtime.echo']);
+  assert.equal(claimed.state, 'running');
+  assert.equal(claimed.attempts, 1);
+  await assert.rejects(store.complete(claimed.task_id, 'runtime-worker-other', claimed.fencing_token, { ok: true }), /stale fencing token/);
+  await store.heartbeat(claimed.task_id, 'runtime-worker-001', claimed.fencing_token, 30000);
+  await store.complete(claimed.task_id, 'runtime-worker-001', claimed.fencing_token, { echoed: 'hello' });
+  assert.equal((await store.getTask(claimed.task_id)).state, 'completed');
+
+  await store.enqueue({ task_id: 'task-runtime-retry', task_type: 'runtime.echo', payload: { message: 'retry' }, max_attempts: 2 });
+  const retry = await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']);
+  assert.equal(retry.task_id, 'task-runtime-retry');
+  const failed = await store.fail(retry.task_id, 'runtime-worker-001', retry.fencing_token, new Error('temporary'));
+  assert.equal(failed.state, 'queued');
+  assert.equal(failed.attempts, 1);
+  assert.ok(Date.parse(failed.available_at) > Date.now());
+
+  await store.enqueue({ task_id: 'task-runtime-unhandled', task_type: 'runtime.not-registered', payload: {} });
+  assert.equal(await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']), null);
+
+  await store.close();
+  const recoveredStore = createFileStore({ statePath });
+  await recoveredStore.open();
+  const recoveredAgent = createRuntimeAgent({
+    store: recoveredStore,
+    agentId: 'runtime-worker-002',
+    pollMs: 100,
+    leaseMs: 1000,
+    taskTimeoutMs: 500,
+    handlers: { 'runtime.echo': async payload => ({ echoed: payload.message }) },
+  });
+  assert.equal((await recoveredAgent.start()).started, true);
+  await new Promise(resolve => setTimeout(resolve, 100));
+  const snapshot = await recoveredStore.snapshot();
+  assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-unhandled' && task.state === 'queued'));
+  assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-retry' && task.state === 'queued'));
+  await recoveredAgent.stop();
+  fs.rmSync(root, { recursive: true, force: true });
+  console.log('persistent runtime agent: regression assertions passed');
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });
