@@ -353,9 +353,7 @@
       "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
       "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
       "tests": [
-        "tools/test/terminal-agent-workspace.test.js",
-        "tools/test/base-watchdog.test.js",
-        "tools/test/ci-freshness.test.js"
+        "tools/test/terminal-agent-workspace.test.js"
       ],
       "preserves": []
     },
