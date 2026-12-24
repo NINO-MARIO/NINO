@@ -786,6 +786,27 @@
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
+    },
+    {
+      "path": "tools/ci/knowledge-drift.js",
+      "change": "A",
+      "purpose": "Deterministic source-to-knowledge impact classifier for the trusted PR Watchdog.",
+      "rationale": "Independent work lanes can change runtime contracts while manuals remain unchanged; explicit path mappings make missing knowledge updates visible without blocking development.",
+      "reuse_check": "Uses Node built-ins and the shared docs/knowledge-map.json; no external service, runtime, or dependency.",
+      "tests": [
+        "tools/test/knowledge-drift.test.js",
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/knowledge-drift.test.js",
+      "change": "A",
+      "purpose": "Regression tests for path matching, source-to-knowledge impact, malformed maps, and advisory status semantics.",
+      "rationale": "The drift detector must fail closed on bad evidence and must not claim global freshness for unmapped changes.",
+      "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace trusted CI entrypoint.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
     }
   ]
 }
