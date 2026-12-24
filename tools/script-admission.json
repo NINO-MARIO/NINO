@@ -588,6 +588,17 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md",
+      "change": "A",
+      "purpose": "Document Sandbox and Policy Engine v1 architecture, configuration, risk tiers, operational limits and integration contract.",
+      "rationale": "Operators must distinguish implemented adapters from host prerequisites, microVM requirements and future Runtime/Android wiring.",
+      "reuse_check": "Describes the existing runtime/security modules and does not introduce a second policy or execution implementation.",
+      "tests": [
+        "runtime/security/security.test.js",
+        "house/test.js"
+      ]
     }
   ]
 }
