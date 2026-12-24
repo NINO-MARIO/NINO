@@ -14,7 +14,7 @@ function createRuntimeHttpServer(options = {}) {
   const agent = options.agent;
   const token = options.token;
   const clock = options.clock || Date.now;
-  if (!store || typeof store.enqueue !== 'function' || typeof store.getTask !== 'function') throw new Error('a compatible runtime store is required');
+  if (!store || typeof store.enqueue !== 'function' || typeof store.getTask !== 'function' || typeof store.snapshot !== 'function') throw new Error('a compatible runtime store is required');
   if (!agent || typeof agent.status !== 'function') throw new Error('a runtime agent is required');
   if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) throw new Error('NINO_RUNTIME_API_TOKEN must contain at least 32 bytes');
   const rates = new Map();
@@ -76,6 +76,21 @@ function createRuntimeHttpServer(options = {}) {
       if (!authorized(req)) return send(res, 401, { error: 'unauthorized' });
       if (req.method === 'GET' && url.pathname === '/v1/status') {
         return send(res, 200, { ok: true, runtime: agent.status() });
+      }
+      if (req.method === 'GET' && url.pathname === '/v1/metrics') {
+        const snapshot = await store.snapshot();
+        const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
+        let oldestQueuedAt = null;
+        for (const task of snapshot.tasks) {
+          if (Object.prototype.hasOwnProperty.call(counts, task.state)) counts[task.state] += 1;
+          if (task.state === 'queued' && (!oldestQueuedAt || task.created_at < oldestQueuedAt)) oldestQueuedAt = task.created_at;
+        }
+        return send(res, 200, {
+          ok: true,
+          observed_at: new Date(clock()).toISOString(),
+          runtime: agent.status(),
+          tasks: { total: snapshot.tasks.length, ...counts, oldest_queued_at: oldestQueuedAt },
+        });
       }
       if (req.method === 'POST' && url.pathname === '/v1/tasks') {
         if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
