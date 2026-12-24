@@ -28,7 +28,10 @@ NINO uses the architectural patterns, not the heavyweight platforms. No hosted d
 5. Script admission entries point to existing scripts and regression tests.
 6. Capability records connect source paths to their regression evidence.
 7. Workflow files that directly name a test are linked as its execution consumer.
-8. Findings and graph structure receive a deterministic SHA-256 digest; CI source SHA is attached when available.
+8. Duplicate manifest references are surfaced as warnings; duplicate generated outputs and generator self/cycles are errors.
+9. Case-fold path collisions are surfaced because they can behave differently across filesystems.
+10. Oversized canonical/generated inputs are still checked for existence and size, with an explicit warning when their inline fingerprint is omitted.
+11. Findings are grouped by code and severity in `anomaly_summary`; graph structure and findings receive a deterministic SHA-256 digest; CI source SHA is attached when available.
 
 ## Output and use
 
@@ -41,14 +44,16 @@ node house/data-observatory.js --json
 
 The report is read-only. It never edits repository files, changes Git refs, calls external services, executes candidate scripts, or grants capabilities. Errors indicate broken declared contracts; warnings identify incomplete historical evidence or paths requiring review.
 
-The existing `node house/test.js` runner includes synthetic regression cases for healthy lineage and a deliberately broken manifest reference. The established House CI workflow already runs that runner, so no second workflow or test framework is needed.
+The existing `node house/test.js` runner includes synthetic regression cases for healthy lineage, broken manifest references, duplicate references, duplicate generated outputs, and cyclic generator lineage. The established House CI workflow already runs that runner, so no second workflow or test framework is needed.
 
 ## Interpretation and limitations
 
 - A graph edge means a relationship was declared or statically observed; it does not prove a runtime caller executed.
 - A workflow reference proves the file text names a test path; it does not prove that the workflow run passed.
 - The digest is not signed and is not an in-toto attestation. Exact-head CI and GitHub workflow evidence remain authoritative for execution claims.
-- This first version uses deterministic contract checks, not machine-learning anomaly detection. Statistical drift needs reliable historical snapshots before it can be meaningful.
+- Detection is deterministic and rule-based, not machine-learning anomaly detection. Statistical drift needs trustworthy historical snapshots before it can be meaningful; this module does not invent a baseline.
+- A warning is a review signal, not proof of corruption. An error means a declared structural contract is broken.
+- The scanner reports anomalies only. It never repairs, deletes, rewrites, or changes permissions.
 - Missing historical capability paths are warnings, not silent deletions or automatic approvals.
 
 ## Safety and compatibility
