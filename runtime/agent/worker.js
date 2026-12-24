@@ -5,6 +5,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
 const { createRuntimeHttpServer } = require('./http-adapter');
+const { createRepairSupervisor } = require('./repair-supervisor');
 const { createGitHubReadOnlyHandlers } = require('./github-observer');
 const { createPolicyEngine } = require('../security/policy-engine');
 const { createDockerSandboxProvider } = require('../security/sandbox-provider');
@@ -101,6 +102,14 @@ const agent = createRuntimeAgent({
   onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
 });
 const server = createRuntimeHttpServer({ store, agent, token });
+const repairSupervisor = createRepairSupervisor({
+  store,
+  agent,
+  intervalMs: Number(process.env.NINO_RUNTIME_REPAIR_INTERVAL_MS || 15000),
+  maxRestarts: Number(process.env.NINO_RUNTIME_REPAIR_MAX_RESTARTS || 3),
+  restartWindowMs: Number(process.env.NINO_RUNTIME_REPAIR_WINDOW_MS || 300000),
+  onEvent: event => process.stdout.write(JSON.stringify(event) + '\\n'),
+});
 
 let stopping = false;
 async function shutdown(signal) {
@@ -108,6 +117,7 @@ async function shutdown(signal) {
   stopping = true;
   process.stdout.write(JSON.stringify({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() }) + '\n');
   await new Promise(resolve => server.close(() => resolve()));
+  await repairSupervisor.stop();
   await agent.stop();
 }
 process.once('SIGINT', () => shutdown('SIGINT').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
@@ -115,6 +125,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
 
 (async () => {
   await agent.start();
+  repairSupervisor.start();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
