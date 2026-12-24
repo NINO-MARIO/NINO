@@ -22142,7 +22142,8 @@
         "category": "system",
         "path": "skills/system/repo-self/github-commander/Skill.md",
         "blob_sha": "856f5e93be8dab9a0dee200f5a1b002149471d0b",
-        "summary": "กำกับงาน GitHub หลาย PR ด้วยหลักฐาน ตรวจ dependency และคุมความเสี่ยงก่อนปล่อย"
+        "summary": "กำกับงาน GitHub หลาย PR ด้วยหลักฐาน ตรวจ dependency และคุมความเสี่ยงก่อนปล่อย",
+        "current_blob_sha": "7f52388d56447d9c35a86d90871c46a3de7ae276"
       },
       {
         "id": "github-ops",
