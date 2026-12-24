@@ -105,6 +105,34 @@ check "ถ่ายภาพหน้าจอได้" $?
 adb shell cmd package set-home-activity "$PKG/app.nino.HomeActivity" > "$OUT/home-set-early.txt" 2>&1
 adb shell input keyevent KEYCODE_HOME
 sleep 6
+# Android 15 may show a system immersive-mode confirmation over the launcher.
+# Dismiss only that exact system overlay before inspecting the NINO launcher icon.
+for _overlay in 1 2 3; do
+  adb shell uiautomator dump /sdcard/ui-overlay.xml > /dev/null 2>&1
+  adb pull /sdcard/ui-overlay.xml "$OUT/ui-overlay.xml" > /dev/null 2>&1
+  read -r OX OY < <(python3 - "$OUT/ui-overlay.xml" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+if 'Viewing full screen' not in s or 'Got it' not in s:
+    print("0 0")
+else:
+    m = re.search(r'text="Got it"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', s) \\
+        or re.search(r'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"[^>]*text="Got it"', s)
+    if not m:
+        print("0 0")
+    else:
+        x1, y1, x2, y2 = map(int, m.groups())
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+PY
+)
+  if [ "${OX:-0}" -gt 0 ] && [ "${OY:-0}" -gt 0 ]; then
+    echo "ปิด Android immersive confirmation overlay ที่ x=$OX y=$OY"
+    adb shell input tap "$OX" "$OY"
+    sleep 2
+  else
+    break
+  fi
+done
 # หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
 TX=0; TY=0
 for _dump in 1 2 3; do
