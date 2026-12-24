@@ -423,3 +423,20 @@ use_mmap แนะนำบนมือถือ https://github.com/alibaba/MNN/
 **Outcome:** Cumulative progress: add new strengths, carry existing strengths forward, make regressions visible, and avoid silent capability loss. This is a stewardship standard, not an architectural freeze; verified improvements and safe modernization remain welcome.
 
 **Canonical policy:** [NINO Project Intelligence — Capability preservation and additive evolution](docs/NINO_PROJECT_INTELLIGENCE.md#capability-preservation-and-additive-evolution).
+
+
+## 2026-12-24 — Separate LLM connectivity, GitHub access and terminal execution
+
+**Decision:** Model connectivity, repository access and terminal execution are independent capabilities with separate readiness states. A working Gemini/LLM key proves only that the model provider can be called; it does not grant GitHub access or create a local shell/worktree.
+
+**Access model:**
+- LLM provider credentials authenticate model requests only. They must never be treated as GitHub credentials.
+- Repository identity (owner/repository/branch), repository visibility, and GitHub credentials are separate inputs. Public repositories may support unauthenticated GET/HEAD reads; private reads require authorized credentials.
+- Every write or state-changing GitHub operation requires authorized credentials and the existing approval/security guards. Read-only access must never imply write access.
+- GitHub API access is remote repository access, not a local checkout or terminal. Host Terminal Agent, Android in-app Console Terminal, and GitHub API are separate execution surfaces.
+
+**Diagnostic rule:** When an Agent reports an empty repository, diagnose model readiness, repository identity, visibility, read readiness/API response, credential/vault path where applicable, native bridge, and actual terminal workspace/runtime as separate checkpoints. Do not bypass guards, weaken allowlists, or switch execution surfaces merely to hide a missing capability.
+
+**Evidence rule:** Report separately whether the model responds, repository files were retrieved through the API, a real local checkout exists, shell commands ran, and required tests passed. Unknown or unavailable states remain explicit; never infer one capability from another.
+
+**Implementation note:** This policy documents the intended architecture and operator behavior. Runtime enforcement must be established by source inspection and regression tests for public unauthenticated GET/HEAD, private-repository authorization, and denial of all unauthenticated writes.
