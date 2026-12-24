@@ -17,7 +17,7 @@ function createRuntimeClient(options = {}) {
   const token = options.token;
   const fetchImpl = options.fetch || globalThis.fetch;
   const timeoutMs = options.timeoutMs === undefined ? 10000 : options.timeoutMs;
-  if (baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash ||
+  if (baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || baseUrl.pathname !== '/' ||
       !['http:', 'https:'].includes(baseUrl.protocol)) {
     throw new Error('runtime base URL must be an HTTP(S) origin without credentials, query or fragment');
   }
@@ -63,15 +63,17 @@ function createRuntimeClient(options = {}) {
     return request('/health', 'GET', undefined, undefined, false);
   }
 
+  async function getTask(taskId) {
+    if (!ID_RE.test(taskId || '')) throw new Error('task id is invalid');
+    const result = await request('/v1/tasks/' + encodeURIComponent(taskId));
+    return result.task;
+  }
+
   return Object.freeze({
     health,
     status: () => request('/v1/status'),
     enqueue: task => request('/v1/tasks', 'POST', task),
-    async getTask(taskId) {
-      if (!ID_RE.test(taskId || '')) throw new Error('task id is invalid');
-      const result = await request('/v1/tasks/' + encodeURIComponent(taskId));
-      return result.task;
-    },
+    getTask,
     async waitForTask(taskId, options = {}) {
       if (!ID_RE.test(taskId || '')) throw new Error('task id is invalid');
       const waitMs = options.timeoutMs === undefined ? 30000 : options.timeoutMs;
@@ -80,7 +82,7 @@ function createRuntimeClient(options = {}) {
           !Number.isInteger(pollMs) || pollMs < 100 || pollMs > 10000) throw new Error('task polling bounds are invalid');
       const deadline = Date.now() + waitMs;
       while (Date.now() < deadline) {
-        const task = await this.getTask(taskId);
+        const task = await getTask(taskId);
         if (task.state === 'completed' || task.state === 'failed') return task;
         await new Promise(resolve => setTimeout(resolve, Math.min(pollMs, Math.max(0, deadline - Date.now()))));
       }
