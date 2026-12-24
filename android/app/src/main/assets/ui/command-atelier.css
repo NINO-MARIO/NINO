@@ -24,7 +24,7 @@
 html,body{color:var(--nino-atelier-ink);-webkit-tap-highlight-color:transparent}
 body{background-color:var(--bg-low)}
 h1,h2{color:var(--accent)}
-.card,.tile,.drawer,.home-chat,.home-term{
+.card,.icon,.drawer,.home-chat,.home-term{
   border-color:var(--nino-atelier-line);
 }
 .card{
@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   outline-offset:3px;
 }
 button{touch-action:manipulation}
-.app,.tile,.back,.btn,.seg,.swatch{
+.app,.icon,.back,.btn,.seg,.swatch{
   transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;
 }
 .app{
@@ -45,7 +45,7 @@ button{touch-action:manipulation}
   background:linear-gradient(145deg,rgba(25,36,63,.84),rgba(10,17,34,.92));
   color:var(--nino-atelier-ink);
 }
-.app:active,.tile:active{background-color:rgba(141,124,255,.20)}
+.app:active,.tile:active .icon{background-color:rgba(141,124,255,.20)}
 .back,.btn{
   border-color:var(--nino-atelier-line);
   color:var(--nino-atelier-ink);
@@ -54,7 +54,7 @@ button{touch-action:manipulation}
 .status{color:var(--nino-atelier-cyan)}
 .stage{background-color:var(--bg-low)}
 .wall{border-color:rgba(181,164,255,.20)}
-.tile{
+.icon{
   border-color:rgba(181,164,255,.30);
   box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.04);
 }
