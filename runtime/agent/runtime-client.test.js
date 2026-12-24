@@ -27,6 +27,7 @@ async function run() {
     const client = createRuntimeClient({ baseUrl, token });
     assert.equal((await client.health()).ok, true);
     assert.equal((await client.status()).runtime.agent_id, 'runtime-client-test');
+    assert.equal((await client.metrics()).tasks.total, 0);
 
     const submitted = await client.enqueue({
       task_id: 'task-client-001', task_type: 'runtime.echo', payload: { message: 'sdk' },
@@ -35,6 +36,9 @@ async function run() {
     const task = await client.waitForTask('task-client-001', { timeoutMs: 5000, pollMs: 100 });
     assert.equal(task.state, 'completed');
     assert.deepEqual(task.result, { echoed: 'sdk' });
+    const metrics = await client.metrics();
+    assert.equal(metrics.tasks.completed, 1);
+    assert.equal(metrics.tasks.failed, 0);
     assert.equal((await client.getTask('task-client-001')).state, 'completed');
 
     await assert.rejects(Promise.resolve().then(() => createRuntimeClient({ baseUrl: 'http://example.org', token })), /require HTTPS/);
