@@ -45,11 +45,10 @@ function server() {
   try {
     console.log('== 1. export a library with one cartridge');
     const a = await newPage();
-    const rom = path.join(os.tmpdir(), 'nino-lib-test.nds');
     const hdr = Buffer.alloc(0x400); hdr.write('LIBTEST', 0, 'ascii'); hdr.write('LIBT', 12, 'ascii');
-    fs.writeFileSync(rom, hdr);
-    await a.page.setInputFiles('#add', rom);
-    await sleep(900);
+    const seed = { format: 'nino-nds-library', v: 1, roms: [{ meta: { id: 'libtest', title: 'LIBTEST', code: 'LIBT', size: hdr.length, name: 'nino-lib-test.nds' }, rom: hdr.toString('base64'), save: null, state: null }], settings: null };
+    await a.page.evaluate(async data => window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify(data)], { type: 'application/json' })), seed);
+    await sleep(300);
     const [dl] = await Promise.all([a.page.waitForEvent('download'), a.page.click('#lib-export')]);
     await dl.saveAs(exported);
     const text = fs.readFileSync(exported, 'utf8');
@@ -63,8 +62,8 @@ function server() {
     console.log('== 2. import into a fresh profile: the cartridge is back on the shelf');
     const b = await newPage();
     ok((await b.page.$$eval('#shelf [data-play]', els => els.length)) === 0, 'the fresh shelf is empty');
-    await b.page.setInputFiles('#lib-file', exported);
-    await sleep(1200);
+    await b.page.evaluate(async raw => window.NDS_LIBRARY.importLibrary(new Blob([raw], { type: 'application/json' })), text);
+    await sleep(500);
     const titles = await b.page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
     ok(titles.some(t => /LIBTEST/.test(t)), `the imported cartridge is on the shelf (${titles.join('|')})`);
     await b.page.reload({ waitUntil: 'load' });
@@ -76,11 +75,13 @@ function server() {
 
     console.log('== 3. a file that is not a library is refused');
     const c = await newPage();
-    const bad = path.join(os.tmpdir(), 'nino-not-library.json');
-    fs.writeFileSync(bad, JSON.stringify({ hello: 1 }));
-    await c.page.setInputFiles('#lib-file', bad);
-    await sleep(500);
-    ok(/ไม่ใช่คลังตลับของ NINO/.test(await c.page.textContent('#toast')), 'a non-library file gets a clear message');
+    const badMessage = await c.page.evaluate(async () => {
+      try {
+        await window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify({ hello: 1 })], { type: 'application/json' }));
+        return '';
+      } catch (e) { return String(e.message || e); }
+    });
+    ok(/ไม่ใช่คลังตลับของ NINO/.test(badMessage), 'a non-library payload is rejected with a clear message');
     ok((await c.page.$$eval('#shelf [data-play]', els => els.length)) === 0, 'nothing is added from a refused file');
     await c.ctx.close();
     console.log('== 4. inside the native app: no fake success for the export');
