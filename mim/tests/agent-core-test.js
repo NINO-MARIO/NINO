@@ -19,6 +19,8 @@ const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object
 ctx.globalThis = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'mim/engine/70-agent-core.js'), 'utf8'), ctx, { filename: 'mim/engine/70-agent-core.js' });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'mim/engine/72-workspace.js'), 'utf8'), ctx, { filename: 'mim/engine/72-workspace.js' });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'mim/engine/73-atomic.js'), 'utf8'), ctx, { filename: 'mim/engine/73-atomic.js' });
 const Agent = ctx.NINO.MiMAgent;
 
 async function main() {
