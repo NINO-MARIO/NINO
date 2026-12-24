@@ -22,6 +22,44 @@ function jsonBytes(value, max, label) {
 }
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function isObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
+function validTimestamp(value) {
+  if (typeof value !== 'string') return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString() === value;
+}
+function hasExactKeys(value, keys) {
+  return isObject(value) && Object.keys(value).length === keys.length &&
+    keys.every(key => Object.prototype.hasOwnProperty.call(value, key));
+}
+function validStoredTask(task) {
+  const keys = [
+    'task_id', 'task_type', 'payload', 'idempotency_key', 'state', 'attempts',
+    'max_attempts', 'fencing_token', 'created_at', 'updated_at', 'available_at',
+    'lease', 'result', 'last_error',
+  ];
+  if (!hasExactKeys(task, keys) || !ID_RE.test(task.task_id || '') || !TYPE_RE.test(task.task_type || '') ||
+      !isObject(task.payload) || !['queued', 'running', 'completed', 'failed'].includes(task.state) ||
+      !Number.isInteger(task.attempts) || task.attempts < 0 ||
+      !Number.isInteger(task.max_attempts) || task.max_attempts < 1 || task.max_attempts > 5 ||
+      task.attempts > task.max_attempts || !Number.isSafeInteger(task.fencing_token) ||
+      task.fencing_token < task.attempts || !validTimestamp(task.created_at) ||
+      !validTimestamp(task.updated_at) || Date.parse(task.updated_at) < Date.parse(task.created_at) ||
+      !validTimestamp(task.available_at) ||
+      (task.idempotency_key !== null && (typeof task.idempotency_key !== 'string' || !ID_RE.test(task.idempotency_key))) ||
+      (task.last_error !== null && (typeof task.last_error !== 'string' || task.last_error.length > 1000))) return false;
+  try {
+    jsonBytes(task.payload, MAX_PAYLOAD_BYTES, 'stored task payload');
+    jsonBytes(task.result, MAX_RESULT_BYTES, 'stored task result');
+  } catch (_) { return false; }
+  if (task.state === 'running') {
+    if (!hasExactKeys(task.lease, ['owner_id', 'fencing_token', 'heartbeat_at', 'expires_at']) ||
+        !ID_RE.test(task.lease.owner_id || '') || task.lease.fencing_token !== task.fencing_token ||
+        !validTimestamp(task.lease.heartbeat_at) || !validTimestamp(task.lease.expires_at) ||
+        Date.parse(task.lease.expires_at) <= Date.parse(task.lease.heartbeat_at)) return false;
+  } else if (task.lease !== null) return false;
+  if (task.state !== 'completed' && task.result !== null) return false;
+  return true;
+}
 
 function createFileStore(options = {}) {
   const statePath = path.resolve(options.statePath || '.nino/runtime/state.json');
@@ -38,8 +76,20 @@ function createFileStore(options = {}) {
     try {
       const raw = await fs.promises.readFile(statePath, 'utf8');
       const parsed = JSON.parse(raw);
-      if (!isObject(parsed) || parsed.schema_version !== 1 || !Array.isArray(parsed.tasks) || parsed.tasks.length > MAX_TASKS) {
+      if (!hasExactKeys(parsed, ['schema_version', 'updated_at', 'tasks']) ||
+          parsed.schema_version !== 1 || !validTimestamp(parsed.updated_at) ||
+          !Array.isArray(parsed.tasks) || parsed.tasks.length > MAX_TASKS) {
         throw new Error('runtime state file has an unsupported or malformed schema');
+      }
+      const ids = new Set();
+      const idempotencyKeys = new Set();
+      for (const task of parsed.tasks) {
+        if (!validStoredTask(task) || ids.has(task.task_id) ||
+            (task.idempotency_key && idempotencyKeys.has(task.idempotency_key))) {
+          throw new Error('runtime state file contains malformed or duplicate task records');
+        }
+        ids.add(task.task_id);
+        if (task.idempotency_key) idempotencyKeys.add(task.idempotency_key);
       }
       return parsed;
     } catch (error) {
