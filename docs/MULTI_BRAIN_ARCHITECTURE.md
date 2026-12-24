@@ -420,3 +420,13 @@ The following PRs are complementary work, not interchangeable branches:
 The trusted-base PR Script Water Treatment workflow failed on the previous documentation PR because the event's recorded base SHA was not equal to the current `main` SHA. This is a stale-base admission failure, not evidence that the script filter itself rejected the documentation. The workflow deliberately stops before fetching or processing the PR head when the base is stale. Preserve this fail-closed behavior. Recovery is to open a fresh PR whose base is the current `main`, then require the trusted admission check and all relevant checks to pass on that exact PR head. Do not weaken or bypass the current-main equality check, and do not mark a skipped downstream step as a pass.
 
 The repository's Android workflow may legitimately skip OTA/APK build jobs for documentation-only changes; the independent static/unit-test jobs and House/browser regression checks remain the relevant evidence. GitHub Actions publishes Check Runs rather than classic commit statuses, so an empty Commit Status API response is not a complete CI result. Inspect workflow runs and Check Runs by exact head SHA.
+
+
+## 16. Current-main Math Brain implementation slice — 2026-12-24
+
+- The implementation is ported onto the current `main` baseline after inspecting the earlier Math Brain PR. The older branch is not merged directly because its base predates current main.
+- Expose `NINO.Skills.calculate(expression)` as a bounded entrypoint over the existing deterministic arithmetic parser. No second parser is introduced.
+- Register `math.calculate` as a local-only Brain Registry adapter with async and synchronous invocation, structured provenance, explicit input/range/divide-by-zero errors, and abstention for unsupported expressions.
+- The adapter contract is executed sequentially from the existing House CI adapter-test entrypoint. Touched source and test files are registered in the existing file-role and script-admission ledgers.
+- The earlier branch's whitespace compaction expression was double-escaped and caused valid expressions containing spaces to abstain. The current-main port uses the actual whitespace regex and adds regression coverage for spaced expressions.
+- Scope boundary: this slice makes Math Brain callable through the Registry; it does not route ordinary chat through Math Brain or claim complete Multi-Brain synthesis. Exact-head CI and review remain required before merge.
