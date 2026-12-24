@@ -34,7 +34,7 @@ const handlers = {
 
 let taskTimeoutMs = 10000;
 if (process.env.NINO_RUNTIME_ENABLE_COMMANDS === 'true') {
-  const dockerBin = process.env.NINO_RUNTIME_DOCKER_BIN || 'docker';
+  const dockerBin = 'docker';
   const dockerProbe = spawnSync(dockerBin, ['info', '--format', '{{.ServerVersion}}'], {
     shell: false, windowsHide: true, encoding: 'utf8', timeout: 5000,
   });
