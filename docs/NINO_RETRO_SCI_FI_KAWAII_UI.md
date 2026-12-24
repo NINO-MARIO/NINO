@@ -38,3 +38,45 @@ The CSS only styles a state explicitly supplied by a feature. It does not decide
 
 ## Verification
 The existing Android PR static-check job and the ZIP-unpack pre-commit gate run inline Node contract assertions against the shared font families, all six documented status variants, reduced-motion fallback, readable status typography, and CSS-only scope. The browser integration workflow also runs the existing OTA reboot/LEVEL UP regression test. No new script runner or trusted-script admission path is introduced.
+
+
+## NINO Command Atelier v3 — product-wide experience contract
+
+The v3 layer unifies the chat surface, command header, model/mode status, memory and character drawers, settings, LOGS, Console, home drawer, and skill-library surfaces. It is a presentation and accessibility layer over the existing product—not a replacement shell or a new feature router.
+
+### Visual identity
+
+- **Purple House as the home identity:** deep midnight navy, layered violet atmosphere, a shared holographic-table feeling, and restrained cyan/pink signal colors.
+- **NINO-specific, not a clone:** use the reference game's broad cyberpunk atmosphere, compact information hierarchy, pixel-art sensibility, and mobile readability as inspiration only. Do not copy its screens, art, text, characters, assets, or game mechanics.
+- **Readable first:** Thai body text remains a normal readable font. Pixel/technical type is limited to metadata, labels, and status details.
+- **One visual grammar:** consistent radii, borders, elevation, status semantics, focus treatment, spacing, and touch targets across every panel.
+
+### Reusable design prompt for NINO UI/UX work
+
+> Act as NINO's senior mobile product designer and front-end accessibility engineer. Evolve the existing NINO interface into a coherent Purple House command atelier: a calm, immersive science-fiction command room with a shared holographic-table atmosphere, layered midnight surfaces, violet identity light, cyan information signals, and small rose accents. Make the product feel like one connected environment rather than a pile of unrelated panels.
+>
+> First inspect the current DOM, CSS, scripts, feature entry points, event bindings, state owners, and mobile/WebView constraints. Reuse existing components and behavior. Keep every existing feature, control ID, route, event handler, storage key, API/provider path, security boundary, and user data contract working. Do not invent a feature or a runtime state to make a screen look complete. Do not replace working interactions with decorative mock controls.
+>
+> Design for a narrow Android phone first, then tablet and desktop. Respect safe areas, the on-screen keyboard, scroll containment, landscape orientation, 44px touch targets, visible focus, screen-reader labels, Thai text wrapping, and reduced-motion preferences. Keep the main task obvious, place secondary actions in discoverable but non-obstructive surfaces, and make status information truthful and easy to scan.
+>
+> Keep the Council's five canonical roles and owner-defined visual direction intact: Raven (architecture), Lumen (evidence), Vesper (planning), Kiro (adversarial challenge), and NINO (synthesis/continuity chair). Never infer a character portrait from an unverified composite image.
+>
+> Avoid new dependencies, remote assets, font downloads, or extra runtime services unless a measured requirement proves they are necessary. Prefer additive CSS and small changes at existing entry points. Preserve the existing NINO retro-sci-fi kawaii foundation, readable Thai typography, and all prior useful capabilities.
+>
+> Before accepting a design, verify the complete interaction path for every touched control, all important feature entry points, empty/loading/error/ready states, mobile viewport behavior, keyboard overlap, reduced motion, and contrast. Run the existing static, browser, offline, and Android/WebView checks available for the exact candidate SHA. Report what was actually verified and what still needs a device check; never claim visual QA from CSS inspection alone.
+
+### Inspiration notes
+
+The public Arclight City product listing describes a cyberpunk setting that combines retro text presentation with modern pixel-art visuals. Its public update log also documents compact selection layouts, clearer reading, and improved scaling on smaller screens. NINO borrows only these general design lessons—atmosphere, hierarchy, concise panels, and responsive readability—and expresses them through its own Purple House identity:
+- [Arclight City public product listing](https://play.google.com/store/apps/details?id=com.arclightCity.dexappstudio)
+- [Arclight City public update log](https://github.com/DexterHuang/Arclight-City/blob/main/update-log.md)
+
+### v3 acceptance checklist
+
+- Existing feature IDs and controls remain present; visual changes do not silently remove access.
+- Header, chat, input, drawers, settings, LOGS, Console, library, and sheets share the same visual language.
+- No horizontal overflow at narrow phone widths; the chat input and primary actions remain reachable above the keyboard and safe area.
+- Interactive targets are at least 44px where practical; focus is visible and color is not the only state cue.
+- Reduced-motion and high-contrast preferences are respected.
+- No new dependency, network permission, provider call, storage schema, or feature lifecycle is introduced by the visual layer.
+- Browser/device visual verification is reported separately from static code and CI checks.
