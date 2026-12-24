@@ -58,14 +58,17 @@ jobs:
           docker run -d --name "$NAME" -p 127.0.0.1:18787:8787 \
             -e NINO_RUNTIME_API_TOKEN="$TOKEN" \
             -e NINO_RUNTIME_HOST=0.0.0.0 \
-            -e NINO_RUNTIME_STATE_PATH=/tmp/state.json \
+            -e NINO_RUNTIME_STATE_PATH=/data/state.json \
             nino-runtime:ci
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:18787/health >/dev/null; then
-              echo "Runtime container health endpoint: PASS"
+            if docker exec "$NAME" node -e "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" \
+              && curl --fail --silent http://127.0.0.1:18787/health >/dev/null; then
+              echo "Runtime container internal and published health endpoints: PASS"
               exit 0
             fi
             sleep 1
           done
           echo "::error::Runtime container did not become healthy"
+          docker inspect "$NAME" --format '{{json .State}}' || true
+          docker logs "$NAME" || true
           exit 1
