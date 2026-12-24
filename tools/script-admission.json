@@ -770,18 +770,19 @@
     {
       "path": "tools/ci/pr-freshness.js",
       "change": "A",
-      "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
-      "rationale": "A queued or running workflow can become stale when main advances. This monitor detects base movement and behind/diverged PR heads while preserving trusted-base admission and collaborator branch ownership.",
-      "reuse_check": "Uses Node built-ins and the GitHub REST API with contents:read and pull-requests:read only; reuses GitHub's compare endpoint and does not execute PR-head code or write to branches.",
+      "purpose": "Read-only GitHub PR freshness and documentation-impact monitor: compare live base ancestry and identify PRs with no documentation update or explicit no-docs reason.",
+      "rationale": "A PR can be current against main yet still leave project documentation stale. Event-driven checks surface documentation review needs while remaining advisory and never mutating branches.",
+      "reuse_check": "Extends the existing trusted-base watchdog using Node built-ins and GitHub REST read access only; does not execute PR-head code, write branches, or block merge for documentation judgement.",
       "tests": [
+        "tools/test/ci-freshness.test.js",
         "tools/test/terminal-agent-workspace.test.js"
       ]
     },
     {
       "path": "tools/test/ci-freshness.test.js",
       "change": "A",
-      "purpose": "Deterministic regression tests for PR freshness classification: exact base, event-base movement, behind/diverged history, ahead state, and malformed evidence.",
-      "rationale": "The freshness gate must fail closed on stale or malformed evidence and must not label an outdated PR as current.",
+      "purpose": "Deterministic regression tests for exact-head PR freshness and documentation-impact status: docs changed, explicit no-docs reason, missing declaration, malformed evidence.",
+      "rationale": "The sentinel must surface missing documentation decisions without converting advisory documentation judgement into a merge gate.",
       "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
