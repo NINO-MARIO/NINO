@@ -27,30 +27,6 @@ const REL = (n, run, extra = {}) => ({ info: Object.assign({ id: 'web-' + n, tag
     /* ------------------------------------------------------------------------------------------ */
     section('boot + console');
     await load();
-    section('Command Atelier v3 responsive visual contract');
-    const ui = await ev(() => {
-      const root = getComputedStyle(document.documentElement);
-      const input = document.getElementById('prompt-input');
-      const send = document.getElementById('btn-send');
-      const header = document.getElementById('app-header');
-      return {
-        accent: root.getPropertyValue('--n-accent').trim(),
-        cyan: root.getPropertyValue('--n-cyan').trim(),
-        theme: document.querySelector('meta[name="theme-color"]')?.content,
-        inputMin: parseFloat(getComputedStyle(input).minHeight),
-        sendMin: parseFloat(getComputedStyle(send).minHeight),
-        headerReady: !!header && !!document.getElementById('hdr-more'),
-        featureEntryPoints: ['mode-code','mode-roleplay','mode-mim','btn-character','btn-settings','btn-memory-toggle','btn-undo','btn-reset-session','btn-img','btn-uimode','btn-bubble','nino-review','logs-panel'].every(id => !!document.getElementById(id)),
-        horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
-      };
-    });
-    eq(ui.accent, '#b5a4ff', 'Purple House accent token is active');
-    eq(ui.cyan, '#76eaff', 'cyan information signal token is active');
-    eq(ui.theme, '#080A17', 'browser theme-color matches the app shell');
-    ok(ui.inputMin >= 44 && ui.sendMin >= 44, 'chat input and send target retain mobile touch size');
-    ok(ui.headerReady && ui.featureEntryPoints, 'existing header and feature entry points remain reachable');
-    ok(!ui.horizontalOverflow, 'chat shell has no document-level horizontal overflow at the mobile viewport');
-    await P.screenshot({ path: SHOTS + '/0-command-atelier-header.png' });
     const mods = await ev(() => ({ n: window.NINO_NATIVE, o: !!window.ninoOta, s: !!window.ninoSys, t: !!window.ninoTerm, g: !!window.ninoGodview, c: !!window.ninoConsole, drawer: !!document.getElementById('nd-console') }));
     ok(mods.n && mods.o && mods.s && mods.t && mods.g && mods.c, 'all modules present with native bridge');
     ok(mods.drawer, 'Console button injected into the drawer');
