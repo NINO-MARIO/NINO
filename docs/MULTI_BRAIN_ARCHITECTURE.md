@@ -286,3 +286,137 @@ At the beginning of a new work session:
 5. Do not ask the owner to repeat requirements already recorded here.
 
 **Owner approval recorded:** Proceed with the architecture/audit direction described above and keep this document as the durable source of project intent. Large implementation changes remain staged behind the audit and review process; this approval is not permission to bypass tests, privacy boundaries, or PR safeguards.
+
+## 13. Verified runtime audit update — 2026-12-23
+
+**Audit base:** `main` at `c76c7e66ddb13abf586109d651581dd0db8fe5e7`.  
+**Method:** read-only inspection of the current `chat.html`, engine source files, and repository test inventory. This confirms source wiring and declared contracts; it does not substitute for executing the packaged app on a physical Android device.
+
+### 13.1 Corrected current architecture state
+
+The earlier note in §4.2 that the Registry had only one adapter is now historical and must not be used as the current inventory. Current `chat.html` explicitly loads the following additive modules in dependency order:
+
+1. `00-core.js` — legacy Bus / Node / Graph.
+2. `02-brain-registry.js` — versioned adapter registry and bounded request contract.
+3. Existing MiM specialists and their data, including Primary, Fly/Spiking, Spell, NextWord, Suggest, Brain Policy, and Feedback Log.
+4. `63-adapters.js` — registers the currently present compatibility adapters.
+5. `64-brain-router.js` — bounded capability routing, maximum four brains.
+6. `65-model-room.js` — validates/collates specialist results; it does not select a winning brain or write a final answer.
+7. `66-multi-brain-pipeline.js` — callable Router → Model Room pipeline.
+8. `67-tool-brain.js` — proposal-only tool risk catalog; it has no execution authority.
+9. `68-primary-fallback.js` — narrow local deterministic Primary fallback.
+10. `69-web-unit.js` — read-only inventory snapshot; it does not invoke brains or add compute.
+11. `mim/mim.js` — MiM UI / legacy chat boot after the engine scripts.
+
+### 13.2 Current adapter inventory (source-confirmed)
+
+- `thai.primary` — deterministic Thai Primary table adapter; local-only.
+- `keyboard.suggest` — compatibility adapter over the existing suggestion API; returns a proposed UI action and does not edit the input.
+- `fly.ranker` — bounded local candidate ranking over the existing `NINO.Spiking` API; ranking is not factual evidence and does not itself teach memory.
+- `tool.brain` — static tool-risk catalog; proposal-only, with no dispatch authority.
+
+The Registry source also explicitly fails closed for every `user-opted-online` adapter because there is no trusted native/host consent authority in v1. Caller-supplied consent-shaped fields do not grant online execution.
+
+### 13.3 Existing capabilities that must be reused, not duplicated
+
+- Thai spelling and text suggestions already have legacy specialists (`55-spell.js`, `56-nextword.js`, `58-suggest.js`); the current Registry adapter covers suggestion decisions, not the whole keyboard feature set.
+- Deterministic arithmetic already exists in `53-skills.js` as a narrow expression parser. It is not yet registered as a dedicated Math Brain capability.
+- The Fly/Spiking subsystem is loaded and used by the legacy Thinker path; the Registry adapter is additive. Its implementation remains a simplified LIF-like spiking-inspired ranker, not a biological fly connectome.
+- Brain Policy and Feedback Log are existing decision/feedback components, but neither is equivalent to a general YES/NO evidence specialist.
+
+### 13.4 Remaining gaps — do not claim complete Multi-Brain yet
+
+- No dedicated Registry YES/NO specialist with explicit YES / NO / UNKNOWN evidence semantics has been confirmed.
+- No dedicated Registry Math Brain adapter has been confirmed, although the legacy deterministic arithmetic skill exists.
+- No general Language Brain or final Answer Validator is wired into this pipeline.
+- The current Multi-Brain pipeline collates structured results; it intentionally does not synthesize a final answer.
+- `69-web-unit.js` is a read-only inventory API, not yet proof of a complete user-facing Model Room control surface or real CPU/RAM/GPU telemetry.
+- Production final-answer streaming to the speech bubble is not established by these modules. Keep it disabled until request ownership, cancellation, validation, and Thai text-boundary behavior are proven end-to-end.
+- Source inclusion and unit tests do not prove that all modules execute correctly inside the shipped Android WebView. Device-side checks remain separate.
+
+### 13.5 Existing test inventory discovered
+
+The repository contains focused suites for Registry contracts and adapters, Brain Router, Model Room, Multi-Brain pipeline, Primary fallback, Tool Brain, Web Unit, loader order, Fly adapter, Thinker/Fly integration, Spiking, Keyboard suggestions, spelling, next-word prediction, and Brain Policy. Their presence is evidence of test coverage being authored, not a claim that this audit executed every suite.
+
+### 13.6 Next safe implementation slice
+
+1. Run the existing MiM test entrypoints against the exact current base and capture results.
+2. Add a dedicated local-only Math adapter that delegates to the existing deterministic math implementation without duplicating its parser; test divide-by-zero, malformed expressions, numeric bounds, and abstention.
+3. Design a separate YES/NO/UNKNOWN evidence contract. Do not infer a binary verdict from Brain Policy's learned preference or Fly ranking.
+4. Add Answer Validator only after specialist provenance and uncertainty fields are stable.
+5. Keep Language Brain, production streaming, and speech-bubble integration behind separate review and device-validation gates.
+
+This update supersedes older inventory statements above wherever they conflict with the verified 2026-12-23 source state. No personal MiM knowledge, credentials, or private user data is included in this audit record.
+
+
+## 14. Owner-approved consolidation direction — 2026-12-24
+
+This section consolidates the owner's approved design direction while keeping implementation evidence and branch ownership explicit. It extends the architecture record; it does not declare the whole system implemented.
+
+### 14.1 Integration map and existing work to preserve
+
+Use the existing components as the starting point and add adapters only where a capability is genuinely missing:
+
+- **Brain Registry / Router / Model Room / Multi-Brain pipeline:** retain the existing versioned Registry, bounded Router, result-collating Model Room, and callable pipeline. The current pipeline is not a final-answer generator and must not be described as one.
+- **Keyboard Brain:** compose the existing spelling, next-word, and suggestion modules (55-spell.js, 56-nextword.js, 58-suggest.js) through narrow capabilities. A suggestion adapter is not a complete keyboard system; segmentation, personal vocabulary, sentence composition, and Thai grapheme-safe rendering require separate evidence before being claimed.
+- **Fly Brain:** preserve the existing Spiking implementation and Fly Ranker adapter. Treat it as a bounded LIF-inspired candidate ranker, not factual evidence, a general reasoning model, or a biological fly connectome. Keep the legacy Thinker path intact until measured parity or improvement is demonstrated.
+- **Math Brain:** reuse the deterministic parser in 53-skills.js through the dedicated math.calculate adapter. Do not introduce a second arithmetic parser or silently reroute all legacy chat.
+- **YES/NO Brain:** keep the dedicated YES / NO / UNKNOWN specialist separate from Brain Policy and Fly ranking. It summarizes supplied structured evidence only. Distinct caller-provided source IDs are labels, not proof of source authenticity, independence, or truth. Preserve abstention for missing, malformed, duplicate-only, conflicting, or out-of-bounds evidence.
+- **Task Classifier:** use conservative classification only. It may identify a specialist candidate; it does not gather evidence, execute tools, grant consent, or itself dispatch a verdict. Ordinary and ambiguous conversation remains on the legacy chat path.
+- **MiM Personal Memory:** maintain a separate, explicit personal-memory capability. Generic specialists receive only authorized context references; no broad store/global access, shared training, cross-user transfer, or silent provider upload.
+- **Language Brain and Answer Validator:** treat these as future responsibilities until a separately tested implementation is present. Language generation may phrase supported results but must not override deterministic results or turn abstention into certainty.
+- **Streaming Output and Speech Bubble:** use explicit request-scoped events/callbacks, not screen scraping or OCR. Require request identity, monotonic sequence, cancellation, completion/error handling, and Thai grapheme-safe buffering before production enablement.
+- **Web Unit / Model Room UI:** remain an observability and management surface. It can report only telemetry actually exposed by the device/runtime; it does not create CPU/GPU/RAM or extra compute.
+
+### 14.2 Common request lifecycle
+
+1. UI submits a bounded request with a unique request ID.
+2. A conservative classifier proposes zero or more capability candidates; normal chat remains the fallback.
+3. Router validates capability, request bounds, privacy class, deadline, and cancellation state.
+4. Only the selected local specialists execute. Each returns a structured status, value, provenance, and uncertainty/abstention where applicable.
+5. Model Room/pipeline collates results without inventing a winner or fabricating evidence.
+6. A separately verified Answer Validator checks consistency and support before any future synthesis step.
+7. A Language Brain may render only supported content; deterministic outputs and UNKNOWN remain authoritative.
+8. Streaming Output sends ordered events to the bubble. UI rendering is presentation only.
+9. Request completion, cancellation, timeout, unavailable specialist, malformed output, and partial results are explicit terminal/observable states.
+
+### 14.3 Cross-cutting reliability requirements
+
+- **Intent and continuity:** persist the owner's intent, architecture decisions, exact implementation state, and next checkpoint in repository documentation; new sessions re-read the current repository and exact PR heads rather than trusting stale summaries.
+- **Capability preservation:** additions are additive by default. Before replacing or retiring a capability, identify its callers, behavior, tests, and migration path; preserve the old route until a verified replacement exists.
+- **Evidence-first status:** distinguish source-present, loaded-by-page, unit-tested, integration-tested, packaged, emulator-tested, and physical-device-tested. Never collapse these into a single “working” label.
+- **Bounded orchestration:** define per-brain deadlines, maximum fan-out, cancellation propagation, output size limits, and deterministic fallback behavior. Avoid unbounded parallelism and duplicated work.
+- **Provenance and uncertainty:** every specialist result identifies its producer and input references. Confidence is nullable unless calibrated; ranking scores are not truth probabilities.
+- **Privacy by construction:** local-only is the default. Personal MiM context is opt-in per capability and request. Network access remains unavailable unless a trusted native/host consent boundary is implemented and tested; request JSON alone cannot grant consent.
+- **Failure isolation:** one unavailable or malformed specialist must not hang or corrupt ordinary chat. Partial results are labeled; retry behavior must be idempotent and cancellation-aware.
+- **Observability:** trace request ID, selected capability IDs, execution order, durations, status, provenance, and resource measurements where available, while excluding personal memory contents and secrets from logs.
+- **Performance claims:** benchmark warm/cold start, throughput, latency, memory, thermal/battery effects, and offline behavior on the actual target phone. The ~20 tokens/second goal remains an aspiration until measured.
+
+### 14.4 Existing PR boundaries and consolidation policy
+
+The following PRs are complementary work, not interchangeable branches:
+
+- **PR #381** was the historical source of the runtime-audit update. This refreshed section is being carried forward on current main by PR #425; PR #381 itself is superseded by this current-base copy.
+- **PR #382** contains the dedicated deterministic Math Brain adapter work and depends on the current Registry/adapter baseline.
+- **PR #383** contains YES/NO/UNKNOWN and conservative Task Classifier work, with a dependency on the Math Brain work. Its latest evidence and CI must be checked at its exact current head.
+- Keep feature implementations in their owning branches until dependency order, changed-file overlap, and exact-head CI are reconciled. Do not cherry-pick or copy whole branch snapshots into this documentation PR, do not close source PRs merely because their ideas are recorded here, and do not force-push shared branches.
+- After a feature PR is merged, refresh this record from the resulting main source and update the inventory. A documented design or open PR is not proof that a capability is already part of main.
+
+### 14.5 Next safe sequence
+
+1. Recheck exact heads, base freshness, changed paths, review threads, and required checks for PRs #382, #383, and #386; their old stacked bases must be reconciled with current main before integration.
+2. Run the existing focused suites and resolve failures on each owning feature branch.
+3. Reconcile the Math Brain dependency first, then YES/NO/UNKNOWN and specialist dispatch; preserve normal chat behavior. PR #418 has already merged Agent Core, Knowledge Adapter, Workspace and Atomic into main.
+4. Only after those contracts stabilize, design and test the answer-validation/synthesis boundary.
+5. Implement request-scoped streaming and speech-bubble integration as a separate slice with Thai text-boundary and cancellation tests.
+6. Extend Model Room/Web Unit only with truthful controls and telemetry available from the host.
+7. Perform emulator and physical-device validation separately; record exact build, device, conditions, and evidence.
+
+**Owner approval:** The owner approved this consolidation direction on 2026-12-24. This approval authorizes careful development within the existing PR/review process; it does not authorize bypassing CI, privacy/consent boundaries, branch ownership, or merge safeguards.
+
+
+## 15. CI admission diagnosis and recovery — 2026-12-24
+
+The trusted-base PR Script Water Treatment workflow failed on the previous documentation PR because the event's recorded base SHA was not equal to the current `main` SHA. This is a stale-base admission failure, not evidence that the script filter itself rejected the documentation. The workflow deliberately stops before fetching or processing the PR head when the base is stale. Preserve this fail-closed behavior. Recovery is to open a fresh PR whose base is the current `main`, then require the trusted admission check and all relevant checks to pass on that exact PR head. Do not weaken or bypass the current-main equality check, and do not mark a skipped downstream step as a pass.
+
+The repository's Android workflow may legitimately skip OTA/APK build jobs for documentation-only changes; the independent static/unit-test jobs and House/browser regression checks remain the relevant evidence. GitHub Actions publishes Check Runs rather than classic commit statuses, so an empty Commit Status API response is not a complete CI result. Inspect workflow runs and Check Runs by exact head SHA.
