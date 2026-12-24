@@ -93,8 +93,9 @@ function createFileStore(options = {}) {
   function ownedTask(taskId, ownerId, fencingToken) {
     const task = state.tasks.find(item => item.task_id === taskId);
     if (!task || task.state !== 'running' || !task.lease ||
-        task.lease.owner_id !== ownerId || task.lease.fencing_token !== fencingToken) {
-      throw new Error('task lease is no longer owned by this runtime (stale fencing token)');
+        task.lease.owner_id !== ownerId || task.lease.fencing_token !== fencingToken ||
+        Date.parse(task.lease.expires_at) <= clock()) {
+      throw new Error('task lease is no longer valid for this runtime (expired or stale fencing token)');
     }
     return task;
   }
@@ -129,12 +130,14 @@ function createFileStore(options = {}) {
     },
     async close() {
       if (!opened) return;
-      opened = false;
-      state = null;
+      // Drain every durable write before releasing the process lock or dropping in-memory state.
+      await persistTail;
       try {
         const current = JSON.parse(await fs.promises.readFile(lockPath, 'utf8'));
         if (current.lock_id === lockId) await fs.promises.unlink(lockPath);
       } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      opened = false;
+      state = null;
       lockId = null;
     },
     async enqueue(input) {
@@ -176,6 +179,10 @@ function createFileStore(options = {}) {
         throw new Error('owner_id or lease duration is invalid');
       }
       await recoverExpired();
+      if (allowedTypes !== undefined && allowedTypes !== null &&
+          (!Array.isArray(allowedTypes) || allowedTypes.some(type => !TYPE_RE.test(type)))) {
+        throw new Error('allowed task types must be a list of valid task type names');
+      }
       const allowed = Array.isArray(allowedTypes) ? new Set(allowedTypes) : null;
       const now = clock();
       const task = state.tasks.find(item => item.state === 'queued' && Date.parse(item.available_at) <= now &&
@@ -194,6 +201,9 @@ function createFileStore(options = {}) {
     },
     async heartbeat(taskId, ownerId, fencingToken, leaseMs) {
       requireOpen();
+      if (!Number.isInteger(leaseMs) || leaseMs < 1000 || leaseMs > 3600000) {
+        throw new Error('lease duration is invalid');
+      }
       const task = ownedTask(taskId, ownerId, fencingToken);
       const timestamp = nowIso(clock);
       task.lease.heartbeat_at = timestamp;
@@ -261,6 +271,10 @@ function createRuntimeAgent(options = {}) {
   async function tick() {
     const task = await store.claimNext(agentId, leaseMs, handlerTypes);
     if (!task) return false;
+    if (!running) {
+      await store.fail(task.task_id, agentId, task.fencing_token, new Error('runtime stopped before handler start'));
+      return true;
+    }
     const handler = handlers[task.task_type];
     const controller = new AbortController();
     activeController = controller;
@@ -309,7 +323,8 @@ function createRuntimeAgent(options = {}) {
     async start() {
       if (running) return { started: false, reason: 'already_running' };
       await store.open();
-      await store.recoverExpired();
+      try { await store.recoverExpired(); }
+      catch (error) { await store.close().catch(() => {}); throw error; }
       running = true;
       loopPromise = loop().catch(error => { emit('runtime.fatal', { reason: String(error.message || error).slice(0, 500) }); running = false; });
       emit('runtime.started', { supported_task_types: handlerTypes, state_path: store.statePath || null });
