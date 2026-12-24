@@ -576,5 +576,9 @@
   "runtime/agent/audit-log.js": "NINO-native durable append-only Runtime LOGS journal with SHA-256 hash-chain verification, bounded retention and sensitive-field minimization.",
   "runtime/agent/audit-log.test.js": "Offline regression tests for native Runtime LOGS integrity, ordering, redaction, capacity and restart recovery.",
   "mim/engine/53-skills.js": "เครื่องมือทักษะ MiM แบบกำหนดผลแน่นอน รวม parser เลขคณิตที่เปิดให้ Math Brain เรียกใช้ผ่าน API แบบ bounded",
-  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain"
+  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain",
+  "house/repo-work-council-stack.js": "Pure bounded evaluator for exact-SHA ancestry, PR stack lineage, merge inclusion, and five-role readiness reporting.",
+  "house/repo-work-council-stack-github.js": "Read-only GitHub REST collector for PR stack ancestry, exact commit comparisons, changed paths, and snapshot consistency.",
+  "house/repo-work-council-stack.test.js": "Offline regressions for Council PR-stack validation, fail-closed ancestry decisions, pagination, and live snapshot drift.",
+  "docs/COUNCIL_STACK_READINESS.md": "Operator guide and trust boundaries for evidence-backed, read-only PR stack readiness review."
 }
