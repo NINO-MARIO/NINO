@@ -36,6 +36,10 @@ check('LOGS runtime changes identify their authoritative privacy and retention m
   assert.deepEqual(missing.impacts[0].expectedKnowledge, ['docs/LOGS_ARCHITECTURE.md']);
   const updated = assessKnowledgeImpact({ files: ['js/obs.js', 'docs/LOGS_ARCHITECTURE.md'], map });
   assert.equal(updated.status, 'knowledge-updated');
+  const nativeMissing = assessKnowledgeImpact({ files: ['android/app/src/main/java/app/nino/core/RingLog.java'], map });
+  assert.equal(nativeMissing.status, 'update-required');
+  const nativeUpdated = assessKnowledgeImpact({ files: ['android/app/src/main/java/app/nino/core/RingLog.java', 'docs/LOGS_ARCHITECTURE.md'], map });
+  assert.equal(nativeUpdated.status, 'knowledge-updated');
 });
 check('unmapped code change is not presented as globally current', () => {
   const result = assessKnowledgeImpact({ files: ['app.js'], map });
