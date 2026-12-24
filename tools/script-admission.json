@@ -1129,6 +1129,19 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "tools/ci/lib/adb-guard.sh",
+      "change": "A",
+      "purpose": "Bound every Flux-Sim ADB command, preserve stdout streams, and suppress subsequent calls after a confirmed emulator disconnect or command timeout.",
+      "rationale": "The prior emulator run lost emulator-5554 after boot and continued issuing ADB commands until the workflow was cancelled at its job timeout. A bounded guard prevents an unavailable transport from consuming the full job window while preserving incomplete-test failure semantics.",
+      "reuse_check": "Uses the runner-provided adb and coreutils timeout; no new device-control dependency, retry loop, privileged permission, or alternate emulator path is introduced.",
+      "tests": [
+        "tools/test/sim-test-adb-guard.test.sh"
+      ],
+      "preserves": [
+        "Existing Flux-Sim install, launcher, WebView, home-intent, crash, and screenshot assertions remain in sim-test.sh."
+      ]
     }
   ]
 }
