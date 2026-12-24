@@ -104,6 +104,7 @@ async function run() {
   await recoveredStore.open();
   const pendingWrite = recoveredStore.enqueue({ task_id: 'task-runtime-close-drain', task_type: 'runtime.echo', payload: { durable: true } });
   const closing = recoveredStore.close();
+  await assert.rejects(recoveredStore.enqueue({ task_id: 'task-runtime-after-close', task_type: 'runtime.echo', payload: {} }), /is closing/);
   await Promise.all([pendingWrite, closing]);
   const verifyStore = createFileStore({ statePath });
   await verifyStore.open();
