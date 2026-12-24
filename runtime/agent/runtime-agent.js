@@ -69,6 +69,7 @@ function createFileStore(options = {}) {
   let state = null;
   let lockId = null;
   let opened = false;
+  let closing = false;
   let persistTail = Promise.resolve();
 
   function freshState() { return { schema_version: 1, updated_at: nowIso(clock), tasks: [] }; }
@@ -139,7 +140,7 @@ function createFileStore(options = {}) {
     persistTail = operation.catch(() => {});
     return operation;
   }
-  function requireOpen() { if (!opened || !state) throw new Error('runtime store is not open'); }
+  function requireOpen() { if (!opened || closing || !state) throw new Error('runtime store is not open or is closing'); }
   function ownedTask(taskId, ownerId, fencingToken) {
     const task = state.tasks.find(item => item.task_id === taskId);
     if (!task || task.state !== 'running' || !task.lease ||
@@ -171,7 +172,7 @@ function createFileStore(options = {}) {
     async open() {
       if (opened) return;
       await acquireLock();
-      try { state = await readState(); opened = true; await persist(); }
+      try { state = await readState(); opened = true; closing = false; await persist(); }
       catch (error) {
         await fs.promises.unlink(lockPath).catch(() => {});
         lockId = null;
@@ -180,7 +181,8 @@ function createFileStore(options = {}) {
     },
     async close() {
       if (!opened) return;
-      // Drain every durable write before releasing the process lock or dropping in-memory state.
+      closing = true;
+      // Stop new producers first, then drain every durable write before releasing the process lock.
       await persistTail;
       try {
         const current = JSON.parse(await fs.promises.readFile(lockPath, 'utf8'));
@@ -189,6 +191,7 @@ function createFileStore(options = {}) {
       opened = false;
       state = null;
       lockId = null;
+      closing = false;
     },
     async enqueue(input) {
       requireOpen();
