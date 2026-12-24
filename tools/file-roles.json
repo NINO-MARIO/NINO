@@ -574,5 +574,7 @@
   "runtime/agent/compose.cloud-browser.yaml": "Optional Browserless Chromium Compose overlay with bounded CPU/RAM/PIDs, session queue/timeouts, pressure health checks and log rotation.",
   ".github/workflows/runtime-agent.yml": "Dedicated Node.js 22 Runtime regression and Docker container smoke-test workflow.",
   "runtime/agent/audit-log.js": "NINO-native durable append-only Runtime LOGS journal with SHA-256 hash-chain verification, bounded retention and sensitive-field minimization.",
-  "runtime/agent/audit-log.test.js": "Offline regression tests for native Runtime LOGS integrity, ordering, redaction, capacity and restart recovery."
+  "runtime/agent/audit-log.test.js": "Offline regression tests for native Runtime LOGS integrity, ordering, redaction, capacity and restart recovery.",
+  "runtime/agent/browserless-origin-policy.js": "Strict origin validation for the configured Browserless control plane; HTTPS by default, explicit private-service HTTP opt-in only; not a general navigation egress firewall.",
+  "runtime/agent/browserless-origin-policy.test.js": "Offline regression tests for Browserless origin transport policy."
 }
