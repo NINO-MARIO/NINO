@@ -27,8 +27,10 @@ function fakeNds() { const b = Buffer.alloc(0x400); b.write('OPTFW', 0, 'ascii')
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const engineName = process.env.NINO_BROWSER || 'chromium';
+  const browserType = loadPlaywright()[engineName];
+  if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
+  const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());

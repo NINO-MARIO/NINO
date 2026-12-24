@@ -37,6 +37,7 @@
 ## Repository-operation routing
 
 - One repository/PR operation: **skills/system/repo-self/github-ops/**
+- Cross-session continuation and handoff: **skills/system/repo-self/session-continuity/**
 - Multiple PRs, branches, dependencies, exact-head checks and release coordination: **skills/system/repo-self/github-commander/**
 - Tree/source exploration and delegated repository inspection: **skills/system/repo-self/reposcout-engine/**
 - Structural investigation across modules: **skills/code/analysis/structural-understanding/**
@@ -44,6 +45,21 @@
 
 ## Session and PR continuity rule
 
+For a request to continue work from another chat/session, activate [session-continuity](skills/system/repo-self/session-continuity/Skill.md) before acting. It reconstructs intent from available context, then requires live GitHub revalidation; it composes with github-commander rather than replacing it. See [Repository Session Continuity Protocol](docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md). For authorized work that should continue through eligible PR merges, also activate [Autonomous Engineering Conveyor](docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md).
+
+
 At session start, discover the tools actually available and record whether a host Terminal Agent shell exists. Before each PR action, capture current main, PR base/head SHA, changed files and exact-head checks. After a PR merges, verify the merge commit and new main SHA, record the host terminal/worktree location (or NOT_AVAILABLE), and update TASK_STATE.md and BUILD_STATE.md. Never infer local terminal state from GitHub API access.
 
 The full skill catalog and generated inventory remain in NOW.md and skills/manifest.json. Do not duplicate every skill description here.
+
+- GitHub Actions workflow authoring, review, and security triage: **[workflow-quality](skills/system/repo-self/workflow-quality/Skill.md)**. Compose with github-ops/github-commander and verify-loop; see [NINO GitHub Workflow Quality Playbook](docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md).
+
+
+## Full tool capability routing
+
+- Discover all current session integrations, repository agents, CI tools, runner utilities and ephemeral services: **[tool-intelligence](skills/system/repo-self/tool-intelligence/Skill.md)**.
+- Complete capability matrix and workflow inventory: [NINO Tool Capability Catalog](docs/NINO_TOOL_CAPABILITY_CATALOG.md). The catalog distinguishes configured, provisioned, available, executed, passed and persistent states.
+
+
+## Autonomous command authority and recovery
+For autonomous PR consolidation, base migration, conflict routing, idempotent recovery, or post-action reconciliation, compose `github-commander` and `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`. Keep policy resolution, mutation adapters, durable ledger and post-action verification separate. Never claim a durable or live execution capability when its required adapter is unavailable.
