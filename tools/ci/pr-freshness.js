@@ -27,43 +27,21 @@ function assessDocsImpact({ files, body = '' }) {
   if (reason.length >= 12) return { status: 'not-needed', reason, docsChanged: false };
   return { status: 'review-required', reason: 'No documentation file changed and no explicit no-documentation reason was declared.', docsChanged: false };
 }
-function summarizeWorkflowRun({ run, jobs }) {
+function summarizeWorkflowRun({ run }) {
   if (!run || !Number.isInteger(run.id) || !/^[0-9a-f]{40}$/i.test(String(run.head_sha || ''))) {
     throw new Error('workflow run identity or head SHA is missing or malformed');
   }
-  if (!Array.isArray(jobs) || jobs.length === 0 || jobs.some(job => !job || typeof job.name !== 'string')) {
-    throw new Error('workflow job evidence is missing or malformed');
+  if (typeof run.conclusion !== 'string' || !run.conclusion.trim()) {
+    throw new Error('completed workflow conclusion is missing or malformed');
   }
-  const attention = new Set(['failure','cancelled','timed_out','startup_failure','action_required','stale']);
-  const failedJobs = jobs.filter(job => attention.has(job.conclusion)).map(job => ({
-    name: job.name, conclusion: job.conclusion, url: job.html_url || null
-  }));
-  const failedSteps = jobs.flatMap(job => (Array.isArray(job.steps) ? job.steps : [])
-    .filter(step => step && attention.has(step.conclusion))
-    .map(step => ({ job: job.name, name: step.name || 'unnamed step', conclusion: step.conclusion })));
-  const skippedJobs = jobs.filter(job => job.conclusion === 'skipped').map(job => job.name);
   const pullRequests = Array.isArray(run.pull_requests) ? run.pull_requests
     .filter(pr => pr && Number.isInteger(pr.number))
     .map(pr => ({ number: pr.number, headSha: pr.head && pr.head.sha || null, baseRef: pr.base && pr.base.ref || null })) : [];
   return {
-    runId: run.id, name: run.name || 'unnamed workflow', conclusion: run.conclusion || run.status || 'unknown',
+    runId: run.id, name: run.name || 'unnamed workflow', conclusion: run.conclusion,
     headSha: run.head_sha, branch: run.head_branch || null, event: run.event || null,
-    url: run.html_url || null, pullRequests, failedJobs, failedSteps, skippedJobs,
-    needsAttention: attention.has(run.conclusion) || failedJobs.length > 0 || failedSteps.length > 0
+    url: run.html_url || null, pullRequests, needsAttention: run.conclusion !== 'success'
   };
-}
-async function workflowRunJobs(repo, runId, token) {
-  const jobs = [];
-  for (let page = 1; page <= 10; page += 1) {
-    const payload = await githubJson(apiUrl(repo, 'actions/runs/' + runId + '/jobs?per_page=100&page=' + page), token);
-    if (!payload || !Array.isArray(payload.jobs)) throw new Error('GitHub workflow job response is malformed');
-    jobs.push(...payload.jobs);
-    if (payload.jobs.length < 100) {
-      if (jobs.length === 0) throw new Error('GitHub returned no workflow job evidence');
-      return jobs;
-    }
-  }
-  throw new Error('workflow job list exceeded the safe pagination limit');
 }
 async function pullRequestFiles(repo, number, token) {
   const files = [];
@@ -93,7 +71,7 @@ async function run() {
   if(eventName==='workflow_run') {
     const run=event.workflow_run;
     if(!run||!Number.isInteger(run.id)) throw new Error('workflow_run payload is incomplete');
-    const report=summarizeWorkflowRun({run,jobs:await workflowRunJobs(repo,run.id,token)});
+    const report=summarizeWorkflowRun({run});
     const lines=[
       report.needsAttention?'## NINO CI completion report: action required':'## NINO CI completion report',
       '- Workflow: **'+report.name+'**',
@@ -101,22 +79,14 @@ async function run() {
       '- Event/branch: `'+(report.event||'unknown')+'` / `'+(report.branch||'unknown')+'`',
       '- Workflow run SHA: `'+report.headSha+'`',
       '- Associated PRs: '+(report.pullRequests.length?report.pullRequests.map(pr=>'#'+pr.number+(pr.baseRef?' → '+pr.baseRef:'')+(pr.headSha?' · PR head `'+pr.headSha+'`':'')).join(', '):'not included in GitHub event payload'),
-      '- Run details: '+(report.url||'URL unavailable')
+      '- Run details: '+(report.url||'URL unavailable'),
+      '- Job/step details: open the source run above; this notifier uses only the completion event payload and does not query job APIs.'
     ];
-    if(report.failedJobs.length) {
-      lines.push('','### Failed jobs');
-      report.failedJobs.forEach(job=>lines.push('- **'+job.name+'** — '+job.conclusion+(job.url?' · '+job.url:'')));
-    }
-    if(report.failedSteps.length) {
-      lines.push('','### Failed steps');
-      report.failedSteps.forEach(step=>lines.push('- '+step.job+' / **'+step.name+'** — '+step.conclusion));
-    }
-    if(report.skippedJobs.length) lines.push('','### Skipped jobs (not counted as passed)',...report.skippedJobs.map(name=>'- '+name));
     if(report.needsAttention) {
-      lines.push('','Action: inspect the linked upstream run and repair the actual failed job/step. This reporter does not rerun, merge, or alter the source PR.');
-      console.error('::error title=Upstream GitHub Actions run needs attention::'+report.name+' '+report.conclusion+' at '+report.headSha);
+      lines.push('','Action: inspect the linked source run and identify the failed, cancelled, skipped, or otherwise non-success jobs. This reporter does not query job APIs, rerun, merge, or alter the source PR.');
+      console.error('::error title=Upstream workflow did not succeed::'+report.name+' '+report.conclusion+' at '+report.headSha);
     } else {
-      lines.push('','The upstream workflow completed successfully. Skipped jobs, if any, remain explicitly listed above.');
+      lines.push('','The workflow-level conclusion is success. This does not imply every optional job ran; inspect the source run for skipped jobs and artifact details.');
     }
     writeSummary(lines.join('\n'));
     if(report.needsAttention) process.exitCode=1;
