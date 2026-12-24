@@ -199,7 +199,6 @@ function scan(repositoryRoot, options) {
   }
 
   if (contract && Array.isArray(contract.manifests)) {
-    const manifestSeen = new Map();
     for (const manifest of contract.manifests) {
       if (!manifest || !safePath(manifest.path) ||
           !['paths', 'files'].includes(manifest.format)) {
