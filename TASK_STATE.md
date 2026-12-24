@@ -257,3 +257,39 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
   - PR #443 (documentation-impact/workflow reporting; head `5ded9f928a0294372c03a69a67f161590be58561`): knowledge-drift test expected `update-required` but received `no-mapped-impact`; Flux-Sim Native Vault host-policy check and Terminal Agent static gate also failed. Fix against current main before considering merge.
 - Other open PRs include stacked Council, continuity, topology, execution-fencing, trust-boundary, cache, orchestrator recovery, Vaelthir, and YES/NO specialist work. Do not close or discard them merely because they are stale or overlapping; inventory and port their distinct benefits onto current main in focused, testable increments.
 - Next action: prioritize reconciling the #441 Council/conveyor integration with current main, then repair the concrete Math Brain and documentation-impact failures on their own lanes. Re-fetch exact PR heads and checks before every mutation. Update this snapshot again after the next meaningful merge.
+
+
+## Live operator checkpoint — 2026-12-25 (after PR #468; PR #469 pending)
+
+- Live `main` was fetched from `refs/heads/main`: `0557f71e3d78f71a10018d903f2f2958cae8af3b`. The SHA is also PR #468's merge commit.
+- PR [#468](https://github.com/NINO-MARIO/NINO/pull/468) is merged. Post-merge runs queried for this exact main SHA:
+  - NINO Android APK run #1728: workflow success; OTA web bundle succeeded; Android APK was skipped by the build planner.
+  - Browser/Security/Service Lab run #190: all returned jobs succeeded, including CodeQL, NDS static/browser suites, Trivy, and Docker connectivity.
+  - House notifier run #2677: House and Terminal Agent browser integration succeeded.
+  - PR Freshness Watchdog run #370: success.
+- PR [#469](https://github.com/NINO-MARIO/NINO/pull/469) is the current-main trusted script-admission baseline prerequisite:
+  - Branch: `fix/pr465-trusted-baseline-current-main-2026-12-25`.
+  - Base SHA: `0557f71e3d78f71a10018d903f2f2958cae8af3b`; head SHA: `7d6e04a4f7207cf0b147a54f06851de5459318ca`.
+  - Compare: 9 commits ahead, 0 behind; mergeable true; Draft; no submitted reviews or review threads.
+  - Exact-head successes: NINO Android APK run #1729 (static/regression and Android local unit tests passed; APK and OTA skipped by planner), Browser/Security/Service Lab #191, GitHub Workflow Quality #99, Autonomous Command Authority #94, Script Filter Regression #521, House notifier #2678, PR Freshness Watchdog #371, and Trusted PR Script Water Treatment #1508.
+  - Static-test job log explicitly records the corrected library-health test, all manifest-freshness add/remove/regenerate cases, and `PR464 trusted script-admission baseline: PASS`.
+  - Flux-Sim run #1118 remains in progress on emulator API 34 and API 35. APK build and pre-emulator steps passed; emulator conclusions are not yet available. Keep #469 Draft and do not promote until it completes and all required checks are re-fetched on the exact head.
+- PR [#464](https://github.com/NINO-MARIO/NINO/pull/464) remains Draft, head `2102c1e71395d8e3911663287fca74761ca93174`, base `519bbf90a81302db35fa5a6f6ad85869e1490774`; compare is stale/diverged from current main and GitHub reports mergeable false. It is not ready for merge or rebase by blind update.
+- Live open PR inventory: 33 open; 22 Draft and 11 non-Draft. All 11 non-Draft PRs compare as diverged from current main:
+  - #447: 7 ahead / 63 behind — NEEDS_REBASE.
+  - #411: 1 / 72 — NEEDS_REBASE.
+  - #408: 18 / 73 — NEEDS_REBASE.
+  - #407: 9 / 73 — NEEDS_REBASE.
+  - #399: 108 / 78 and targets a Council feature branch rather than main — BLOCKED on stacked dependency reconciliation.
+  - #379: 5 / 81 — NEEDS_REBASE.
+  - #378: 16 / 81 — NEEDS_REBASE; one COMMENTED review exists, no inline threads.
+  - #376: 13 / 81 — NEEDS_REBASE.
+  - #358: 12 / 87 — NEEDS_REBASE.
+  - #357: 26 / 87 — NEEDS_REBASE.
+  - #341: 55 / 88 — BLOCKED pending fresh review and privileged CIP/security-boundary gate.
+  - Workflow results were observed for these old heads, but they are not current-main merge evidence. Do not label them READY from historical green runs.
+- Review inventory: the above non-Draft PRs had no submitted reviews except #378's COMMENTED review; no inline review threads were returned. PR #464 and #469 had no submitted reviews or inline threads.
+- Ruleset inventory: active repository rulesets were returned for `Claude-NINO` and `trial/protected`; neither targets `main`. The branch-protection read for `main` returned 403 Resource not accessible by integration. Therefore main branch-protection requirements remain unavailable to this session and must not be inferred.
+- Repository rules and workflow state remain authoritative. GitHub API is available; host terminal/local checkout is NOT_AVAILABLE in this session.
+- Documentation/evidence gap: `.nino/reports/health/` and `.nino/reports/technology/` were not present on main; no report was fabricated. Canonical operating contract, Terminal Agent policy, Automation Evidence Ledger, and report schema were found on main.
+- Next action: poll Flux-Sim #1118 with bounded retries; if complete, refresh all PR #469 exact-head checks, main SHA, and review state. If it remains pending, leave Draft and proceed with independent PR dependency analysis. Then reconcile #464 against the current baseline without replacing mainline registries or broadening the Issues policy into a blanket ban on reading all issue data.
