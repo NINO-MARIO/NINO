@@ -119,6 +119,7 @@
   "games/nds/bios-free/LICENSE.txt": "ไลเซนส์ BSD-2 ของ FreeBIOS ต้องคงไว้เมื่อแจกจ่าย",
   "games/nds/core-contract.js": "สัญญาแกนจำลอง NDS: ตรวจว่า core ที่โหลดมีครบ REQUIRED และบอกว่าเป็นแกนทดสอบหรือไม่",
   "games/nds/CORE-CONTRACT.md": "เอกสารสัญญาระหว่างหน้าห้อง NDS กับ wasm",
+  "games/nds/native-save.js": "สะพานบันทึกไฟล์จากห้อง NDS ผ่าน native saveFile bridge; ตรวจ bridge version, MIME, base64 payload และขนาดก่อนส่ง",
   "games/nds/player.js": "ตัวเล่นเกม NDS: ปุ่มสัมผัส ปุ่มคีย์บอร์ด เสียง ถ่ายรูป หยุดชั่วคราว การตั้งค่า และรายการระบบรองรับของแกน",
   "github-agent.js": "เครื่องมือ gh_* อ่าน/แก้/commit รีโปผ่าน Git Data API + ด่านอนุมัติไฟล์ป้องกัน (PROT) + bump version.js; commit only to explicitly named nino/* branches and preserve protected-path/owner-confirmation gates.",
   "HANDOFF.md": "NINO-specific session rules, task-type verification guidance, permanent app-update checks, and archived historical session notes; live GitHub state remains authoritative",
