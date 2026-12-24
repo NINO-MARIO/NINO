@@ -919,6 +919,26 @@
         "runtime/agent/deployment.test.js",
         "house/test.js"
       ]
+    },
+    {
+      "path": "runtime/agent/audit-log.js",
+      "change": "A",
+      "purpose": "Provide NINO's native bounded append-only runtime LOGS journal with hash-chain verification and sensitive-field minimization.",
+      "rationale": "Runtime lifecycle evidence must survive process restarts and expose tampering without logging credentials, task payloads or browser content.",
+      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
+      "tests": [
+        "runtime/agent/audit-log.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/audit-log.test.js",
+      "change": "A",
+      "purpose": "Verify native LOGS append ordering, sensitive-field filtering, bounded queries, restart verification and tamper detection.",
+      "rationale": "The internal audit journal is a foundational observability component and needs deterministic offline integrity regressions.",
+      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
+      "tests": [
+        "runtime/agent/audit-log.test.js"
+      ]
     }
   ]
 }
