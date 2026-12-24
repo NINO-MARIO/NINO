@@ -111,8 +111,9 @@ async function run() {
       '',result.stale?'Refresh the branch through its owning work lane, resolve conflicts, push a new head, and rerun checks. This monitor never rebases, force-pushes, or merges.':'No branch refresh is required at this checkpoint.'
     ];
     let docsImpact;
+    let changedFiles = null;
     try {
-      const changedFiles = await pullRequestFiles(repo, pr.number, token);
+      changedFiles = await pullRequestFiles(repo, pr.number, token);
       docsImpact = assessDocsImpact({ files: changedFiles, body: pr.body || '' });
     } catch (error) {
       docsImpact = { status: 'unknown', reason: 'Could not inspect PR documentation impact: ' + error.message };
