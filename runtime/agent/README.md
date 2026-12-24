@@ -67,7 +67,7 @@ For a Linux host with Node.js 20+, install the repository runtime files under `/
 
 ## Recovery and operational boundaries
 
-- The state file is schema- and record-validated on open; malformed or duplicate task records fail closed rather than being silently dropped.
+- The state file is schema- and record-validated on open; malformed or duplicate task records fail closed rather than being silently dropped. The journal has a 64 MiB hard size limit; when reached, it stops accepting work and requires operator maintenance rather than deleting task history.
 - A dead process leaves a lock that the next process may reclaim only after verifying the same host and that the recorded PID is no longer alive. A malformed or foreign-host lock requires operator inspection.
 - Expired running leases return to the queue until the configured attempt limit; fencing tokens prevent an old worker from completing a task after a newer claim.
 - If a durable write fails, the store stops accepting new work until restart rather than continuing with potentially uncommitted in-memory state.
