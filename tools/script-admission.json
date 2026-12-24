@@ -1069,6 +1069,66 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "house/repo-work-council-cli.js",
+      "change": "A",
+      "purpose": "Expose a bounded read-only Council CLI that collects live GitHub and PR-stack evidence from creator-supplied checkpoint input.",
+      "rationale": "The command only collects evidence and emits a normalized report; it does not merge, retarget, close or mutate GitHub resources.",
+      "reuse_check": "Reuses the existing Council evidence collector and stack readiness evaluator; no parallel GitHub client or mutation path is introduced.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-cli.test.js",
+      "change": "A",
+      "purpose": "Verify bounded input, identity mismatches, blocked readiness outcomes and token non-disclosure in the Council CLI.",
+      "rationale": "CLI boundary tests prevent malformed checkpoints, wrong repositories and secret-bearing output from being treated as valid evidence.",
+      "reuse_check": "Exercises the production CLI through its exported run function using injected fixtures; no new test framework is introduced.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-github-evidence.js",
+      "change": "A",
+      "purpose": "Collect read-only GitHub REST observations for Council checkpoints and build evidence-backed reports.",
+      "rationale": "Centralizes normalized repository, PR, commit and workflow observations so the Council does not invent status or treat external text as authority.",
+      "reuse_check": "Reuses the existing repository-work-council normalizers and report builder; all network access is injected and read-only.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-github-evidence.test.js",
+      "change": "A",
+      "purpose": "Test exact identity and SHA matching, incomplete observations and visible GitHub API errors in Council evidence collection.",
+      "rationale": "Regression coverage ensures missing or forbidden API data stays incomplete and is never converted into a fabricated pass.",
+      "reuse_check": "Uses injected fetch fixtures against the existing collector; no live token or external service is needed.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-report.js",
+      "change": "A",
+      "purpose": "Synthesize normalized Council checkpoint evidence into a bounded report and effective readiness state.",
+      "rationale": "Separates deterministic evidence evaluation from role/persona synthesis and prevents incomplete evidence from being labelled ready.",
+      "reuse_check": "Reuses the existing Council schema and conversation bus contracts; no second state store or model runtime is introduced.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-report.test.js",
+      "change": "A",
+      "purpose": "Verify report schema, evidence completeness, legacy checkpoint handling and fail-closed readiness decisions.",
+      "rationale": "Protects against false evidence-backed status when required observations or workflow outcomes are missing.",
+      "reuse_check": "Tests the existing report builder with deterministic fixtures and no network dependency.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
