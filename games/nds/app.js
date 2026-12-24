@@ -364,7 +364,7 @@ function b64ToU8(s){
   for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
   return u;
 }
-function exportLibrary(){
+function exportLibraryText(){
   return Promise.all(S.roms.map(function(r){
     return Promise.all([get('rom:'+r.id),get('save:'+r.id),get('state:'+r.id)]).then(function(v){
       if(!v[0]) throw new Error('ไม่พบไฟล์ตลับ '+r.title);
@@ -373,8 +373,13 @@ function exportLibrary(){
   })).then(function(items){
     return get('nds:settings').then(function(st){
       var out={format:'nino-nds-library',v:1,exportedAt:Date.now(),roms:items,settings:st||null};
-      return new Blob([JSON.stringify(out)],{type:'application/json'});
+      return JSON.stringify(out);
     });
+  });
+}
+function exportLibrary(){
+  return exportLibraryText().then(function(text){
+    return new Blob([text],{type:'application/json'});
   });
 }
 function importLibrary(file){
@@ -410,9 +415,15 @@ function importLibrary(file){
 function inNativeApp(){return NDS_NATIVE.inApp();}
 function exportLib(){
   if(inNativeApp()&&!NDS_NATIVE.supported()){toast('แอปรุ่นนี้ยังบันทึกไฟล์ไม่ได้ค่ะ อัปเดตแอปก่อนนะคะ');return;}
+  if(inNativeApp()){
+    exportLibraryText().then(function(text){
+      var n=NDS_NATIVE.saveText('NINO-nds-library.json','application/json',text);
+      if(!n){toast('แอปรุ่นนี้ยังบันทึกไฟล์ไม่ได้ค่ะ อัปเดตแอปก่อนนะคะ');return;}
+      return n.then(function(r){toast(r.saved?'บันทึกคลังตลับแล้วค่ะ':'ยังไม่ได้บันทึก: '+r.why);});
+    }).catch(function(e){toast('ส่งออกไม่สำเร็จ: '+e.message);});
+    return;
+  }
   exportLibrary().then(function(blob){
-    var n=NDS_NATIVE.save('NINO-nds-library.json','application/json',blob);
-    if(n) return n.then(function(r){toast(r.saved?'บันทึกคลังตลับแล้วค่ะ':'ยังไม่ได้บันทึก: '+r.why);});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download='NINO-nds-library.json';
     document.body.appendChild(a); a.click();
