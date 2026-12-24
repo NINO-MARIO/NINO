@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
+  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, agent: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
 
   const APPEARANCE_KEY = 'nino_mim_appearance_v1';
   const APPEARANCES = {
@@ -691,6 +691,17 @@
 
     state.bus = bus;
     state.store = store;
+    // Expose a separate, read-only Agent entry point over the existing private store.
+    // The legacy chat/thinker route remains unchanged and does not invoke this planner.
+    if (N.MiMAgentBridge && typeof N.MiMAgentBridge.attach === 'function') {
+      try {
+        state.agent = N.MiMAgentBridge.attach(store, retrieval);
+        N.MiMAgentRuntime = state.agent;
+      } catch (_) {
+        state.agent = null;
+        N.MiMAgentRuntime = null;
+      }
+    }
     state.booted = true;
 
     bubble('nino', 'สวัสดีค่ะ นี่คือมิ้ม ระบบตอบคำถามที่ทำงานในเครื่องของคุณ ใช้โมเดลตัวอักษรที่เขียนเองช่วยเลือกคำตอบและเติมคำ ไม่เรียกบริการภายนอก ถ้าอยากสอนฉัน กดปุ่มคำถาม พิมพ์คำถาม แล้วกดคำตอบค่ะ ถ้าอยากให้พี่นาเดียร์ช่วยตอบด้วย กดปุ่มนาเดียร์ได้ค่ะ', '', null, 'mim');
