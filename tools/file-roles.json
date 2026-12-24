@@ -397,7 +397,7 @@
   "skills/code/analysis/structural-understanding/notebook.md": "สมุดจด structural-understanding: เหตุผลการออกแบบและบทเรียน",
   "skills/code/analysis/structural-understanding/Skill.md": "สกิลวิเคราะห์โครงสร้างระบบและแก้สาเหตุรากจาก entity/state/invariant/lifecycle/consumer evidence",
   "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน",
-  "skills/system/repo-self/nino-entp/docs.md": "NINO-ENTP operational playbook: product discovery, prioritization, reuse-first, PR lifecycle, merge readiness, truthful feature status and Repo Café reporting",
+  "skills/system/repo-self/nino-entp/docs.md": "NINO-ENTP operational playbook: product discovery, prioritization, reuse-first, PR lifecycle, merge readiness, truthful feature status and Repo Cafe reporting",
   "skills/system/repo-self/nino-entp/notebook.md": "สมุดจด NINO-ENTP: เหตุผลการออกแบบสกิล การแยกบทบาท ข้อกำหนด และบทเรียน",
   "skills/system/repo-self/nino-entp/Skill.md": "NINO-ENTP prompt: proactive product thinking, evidence-first collaboration, non-draft PR and verified delivery rules",
   "skills/system/repo-self/reposcout-engine/notebook.md": "สมุดบันทึกการใช้งานสกิล reposcout-engine และผล audit/การทดสอบ",
