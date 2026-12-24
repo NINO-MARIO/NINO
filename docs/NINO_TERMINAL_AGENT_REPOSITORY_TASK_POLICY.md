@@ -289,3 +289,18 @@ Use these labels consistently in task receipts and human reports:
 - **Deployed:** the intended runtime is live and its operation is observed.
 
 A repository file, unit test, successful build, or green workflow alone must not be described as a live, always-on Terminal Agent. Runtime wiring, task delivery, execution, checkpointing, recovery, and monitoring each require their own evidence.
+
+
+## 15. Canonical application version — fixed at 1.0.0
+
+The NINO application release version is **1.0.0** and must remain exactly `1.0.0` across the repository. Do not automatically bump, infer, or substitute a different application version during routine development, feature work, build-number changes, generation changes, dependency updates, packaging, or release preparation. A version change is permitted only after an explicit, recorded decision by the repository owner that changes this policy.
+
+Requirements:
+- Treat `1.0.0` as the single canonical application release version. All source-of-truth version declarations and generated/package metadata that represent the NINO application version must agree with it.
+- Keep independent technical identifiers independent: generation, build number, bridge API level, schema versions, workflow versions, and dependency versions may evolve when justified, but must never be used to silently change the application release version.
+- Keep version headers, release metadata, package metadata, and changelog entries consistent. A changelog entry describing internal work or a build does not authorize a release-version bump.
+- Do not create a new changelog release heading for another application version unless the owner has explicitly changed this policy. Record routine work under the existing `1.0.0` release history using the repository's established changelog format.
+- Add or preserve deterministic regression checks that fail when an application-version declaration or generated mirror differs from `1.0.0`, or when version metadata becomes inconsistent. Run those checks against the exact PR head before merge.
+- When a pre-existing branch or PR contains a conflicting version, report the drift, reconcile it to `1.0.0` through the normal reviewed workflow, and rerun affected checks. Never hide the discrepancy by weakening or bypassing the version check.
+
+This rule is a standing repository invariant, not a suggestion or an automatic-release convention. Only an explicit owner-approved policy change can replace `1.0.0`.
