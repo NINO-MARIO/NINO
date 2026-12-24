@@ -772,9 +772,8 @@
       "change": "M",
       "purpose": "Read-only GitHub PR freshness and documentation-impact monitor: compare live base ancestry and identify PRs with no documentation update or explicit no-docs reason.",
       "rationale": "A PR can be current against main yet still leave project documentation stale. Event-driven checks surface documentation review needs while remaining advisory and never mutating branches.",
-      "reuse_check": "Extends the existing trusted-base watchdog using Node built-ins and GitHub REST read access only; does not execute PR-head code, write branches, or block merge for documentation judgement.",
+      "reuse_check": "Extends the trusted-base watchdog using Node built-ins and read-only GitHub REST access; focused tests are loaded by tools/test/terminal-agent-workspace.test.js, which is explicitly invoked by the trusted Android PR workflow. Does not execute PR-head code or write branches.",
       "tests": [
-        "tools/test/ci-freshness.test.js",
         "tools/test/terminal-agent-workspace.test.js"
       ]
     },
