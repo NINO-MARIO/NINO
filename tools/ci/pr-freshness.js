@@ -14,7 +14,7 @@ function assessPullRequest({ eventBaseSha = null, liveBaseSha, comparison }) {
   return { stale: reasons.length > 0, reasons, behindBy, status: comparison.status };
 }
 function assessDocsImpact({ files, body = '' }) {
-  if (!Array.isArray(files) || files.some(file => typeof file !== 'string' || !file.trim())) {
+  if (!Array.isArray(files) || files.length === 0 || files.some(file => typeof file !== 'string' || !file.trim())) {
     throw new Error('changed file list is missing or malformed');
   }
   if (typeof body !== 'string') throw new Error('pull request body is malformed');
@@ -27,12 +27,51 @@ function assessDocsImpact({ files, body = '' }) {
   if (reason.length >= 12) return { status: 'not-needed', reason, docsChanged: false };
   return { status: 'review-required', reason: 'No documentation file changed and no explicit no-documentation reason was declared.', docsChanged: false };
 }
+function summarizeWorkflowRun({ run, jobs }) {
+  if (!run || !Number.isInteger(run.id) || !/^[0-9a-f]{40}$/i.test(String(run.head_sha || ''))) {
+    throw new Error('workflow run identity or head SHA is missing or malformed');
+  }
+  if (!Array.isArray(jobs) || jobs.length === 0 || jobs.some(job => !job || typeof job.name !== 'string')) {
+    throw new Error('workflow job evidence is missing or malformed');
+  }
+  const attention = new Set(['failure','cancelled','timed_out','startup_failure','action_required','stale']);
+  const failedJobs = jobs.filter(job => attention.has(job.conclusion)).map(job => ({
+    name: job.name, conclusion: job.conclusion, url: job.html_url || null
+  }));
+  const failedSteps = jobs.flatMap(job => (Array.isArray(job.steps) ? job.steps : [])
+    .filter(step => step && attention.has(step.conclusion))
+    .map(step => ({ job: job.name, name: step.name || 'unnamed step', conclusion: step.conclusion })));
+  const skippedJobs = jobs.filter(job => job.conclusion === 'skipped').map(job => job.name);
+  const pullRequests = Array.isArray(run.pull_requests) ? run.pull_requests
+    .filter(pr => pr && Number.isInteger(pr.number))
+    .map(pr => ({ number: pr.number, headSha: pr.head && pr.head.sha || null, baseRef: pr.base && pr.base.ref || null })) : [];
+  return {
+    runId: run.id, name: run.name || 'unnamed workflow', conclusion: run.conclusion || run.status || 'unknown',
+    headSha: run.head_sha, branch: run.head_branch || null, event: run.event || null,
+    url: run.html_url || null, pullRequests, failedJobs, failedSteps, skippedJobs,
+    needsAttention: attention.has(run.conclusion) || failedJobs.length > 0 || failedSteps.length > 0
+  };
+}
+async function workflowRunJobs(repo, runId, token) {
+  const jobs = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const payload = await githubJson(apiUrl(repo, 'actions/runs/' + runId + '/jobs?per_page=100&page=' + page), token);
+    if (!payload || !Array.isArray(payload.jobs)) throw new Error('GitHub workflow job response is malformed');
+    jobs.push(...payload.jobs);
+    if (payload.jobs.length < 100) {
+      if (jobs.length === 0) throw new Error('GitHub returned no workflow job evidence');
+      return jobs;
+    }
+  }
+  throw new Error('workflow job list exceeded the safe pagination limit');
+}
 async function pullRequestFiles(repo, number, token) {
   const files = [];
   for (let page = 1; page <= 30; page += 1) {
     const batch = await githubJson(apiUrl(repo, 'pulls/' + number + '/files?per_page=100&page=' + page), token);
     if (!Array.isArray(batch)) throw new Error('GitHub changed-file response is malformed');
-    files.push(...batch.map(item => item && item.filename).filter(name => typeof name === 'string'));
+    if (batch.some(item => !item || typeof item.filename !== 'string' || !item.filename.trim())) throw new Error('GitHub changed-file item is malformed');
+    files.push(...batch.map(item => item.filename));
     if (batch.length < 100) return files;
   }
   throw new Error('PR changed-file list exceeded the safe pagination limit');
@@ -51,6 +90,38 @@ async function run() {
   const repo=process.env.GH_REPO, token=process.env.GH_TOKEN, eventName=process.env.GH_EVENT_NAME, eventPath=process.env.GH_EVENT_PATH;
   if(!repo||!token||!eventName||!eventPath) throw new Error('Required GitHub Actions environment is missing');
   const event=JSON.parse(fs.readFileSync(eventPath,'utf8'));
+  if(eventName==='workflow_run') {
+    const run=event.workflow_run;
+    if(!run||!Number.isInteger(run.id)) throw new Error('workflow_run payload is incomplete');
+    const report=summarizeWorkflowRun({run,jobs:await workflowRunJobs(repo,run.id,token)});
+    const lines=[
+      report.needsAttention?'## NINO CI completion report: action required':'## NINO CI completion report',
+      '- Workflow: **'+report.name+'**',
+      '- Run: #'+report.runId+' · conclusion: `'+report.conclusion+'`',
+      '- Event/branch: `'+(report.event||'unknown')+'` / `'+(report.branch||'unknown')+'`',
+      '- Exact head SHA: `'+report.headSha+'`',
+      '- Associated PRs: '+(report.pullRequests.length?report.pullRequests.map(pr=>'#'+pr.number+(pr.baseRef?' → '+pr.baseRef:'')).join(', '):'not included in GitHub event payload'),
+      '- Run details: '+(report.url||'URL unavailable')
+    ];
+    if(report.failedJobs.length) {
+      lines.push('','### Failed jobs');
+      report.failedJobs.forEach(job=>lines.push('- **'+job.name+'** — '+job.conclusion+(job.url?' · '+job.url:'')));
+    }
+    if(report.failedSteps.length) {
+      lines.push('','### Failed steps');
+      report.failedSteps.forEach(step=>lines.push('- '+step.job+' / **'+step.name+'** — '+step.conclusion));
+    }
+    if(report.skippedJobs.length) lines.push('','### Skipped jobs (not counted as passed)',...report.skippedJobs.map(name=>'- '+name));
+    if(report.needsAttention) {
+      lines.push('','Action: inspect the linked upstream run and repair the actual failed job/step. This reporter does not rerun, merge, or alter the source PR.');
+      console.error('::error title=Upstream GitHub Actions run needs attention::'+report.name+' '+report.conclusion+' at '+report.headSha);
+    } else {
+      lines.push('','The upstream workflow completed successfully. Skipped jobs, if any, remain explicitly listed above.');
+    }
+    writeSummary(lines.join('\\n'));
+    if(report.needsAttention) process.exitCode=1;
+    return;
+  }
   if(eventName==='pull_request_target') {
     const pr=event.pull_request;
     if(!pr||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
@@ -61,7 +132,7 @@ async function run() {
     ]);
     const result=assessPullRequest({eventBaseSha:pr.base.sha,liveBaseSha:branch.commit&&branch.commit.sha,comparison});
     const lines=[
-      result.stale?'## ⚠️ PR base freshness: action required':'## ✅ PR base freshness: current',
+      result.stale?'## PR base freshness: action required':'## PR base freshness: current',
       '- PR: #'+pr.number,'- Base: `'+baseRef+'`','- Event base SHA: `'+pr.base.sha+'`',
       '- Current base SHA: `'+branch.commit.sha+'`','- Compare: `'+result.status+'` (behind by '+result.behindBy+')',
       ...(result.reasons.length?result.reasons.map(x=>'- **'+x+'**'):['- PR is current against the live base.']),
@@ -74,10 +145,10 @@ async function run() {
     } catch (error) {
       docsImpact = { status: 'unknown', reason: 'Could not inspect PR documentation impact: ' + error.message };
     }
-    lines.push('', docsImpact.status === 'docs-changed' ? '## ✅ Documentation impact: documentation files changed' :
-      docsImpact.status === 'not-needed' ? '## ℹ️ Documentation impact: declared not needed' :
-      docsImpact.status === 'unknown' ? '## ⚠️ Documentation impact: unknown' :
-      '## ⚠️ Documentation impact: review required');
+    lines.push('', docsImpact.status === 'docs-changed' ? '## Documentation impact: documentation files changed' :
+      docsImpact.status === 'not-needed' ? '## Documentation impact: declared not needed' :
+      docsImpact.status === 'unknown' ? '## Documentation impact: unknown' :
+      '## Documentation impact: review required');
     lines.push('- ' + docsImpact.reason);
     if (docsImpact.status === 'review-required') {
       lines.push('- Action: update relevant documentation, or add this explicit PR-body declaration: `<!-- nino-docs: none | reason: explain why documentation is unnecessary -->`.');
@@ -109,4 +180,4 @@ async function run() {
   writeSummary(lines.join('\n'));
 }
 if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## ❌ CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
-module.exports={assessPullRequest,assessDocsImpact};
+module.exports={assessPullRequest,assessDocsImpact,summarizeWorkflowRun};
