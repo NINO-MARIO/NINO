@@ -154,11 +154,11 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, and resource models.",
-      "rationale": "This shared suite protects PR #205-derived capabilities and the new consumer lifecycle; losing an anchor could allow delivery or coordination regressions unnoticed.",
-      "reuse_check": "Extends the existing House test runner with focused assertions; no parallel test framework or duplicate House engine is introduced.",
+      "purpose": "Run the persistent runtime regression suite through the existing House test entrypoint.",
+      "rationale": "Runtime invariants must run in the established House CI lane without creating a duplicate workflow or bypassing existing tests.",
+      "reuse_check": "Invokes the dedicated runtime test using the current Node executable and existing House CI entrypoint.",
       "tests": [
-        "house/test.js"
+        "runtime/agent/runtime-agent.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -493,6 +493,36 @@
       "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-agent.js",
+      "change": "A",
+      "purpose": "Provide a persistent single-process task runtime with durable local state, idempotent enqueue, leases, fencing tokens, bounded retries, recovery, and graceful lifecycle.",
+      "rationale": "NINO needs a real execution core beyond declarative coordination models; its default surface must not execute arbitrary task text or grant external tools.",
+      "reuse_check": "Uses Node built-ins and existing House/task-governance concepts; one worker per state file, no new provider or shell execution path.",
+      "tests": [
+        "runtime/agent/runtime-agent.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-agent.test.js",
+      "change": "A",
+      "purpose": "Verify persistent queue, idempotency, lease ownership, fencing, restart recovery, retry behavior, and registered-handler execution.",
+      "rationale": "A long-running worker must prove its crash/restart and stale-worker invariants with deterministic local tests.",
+      "reuse_check": "Uses Node built-in assert and temporary directories; no network, provider, or repository mutation.",
+      "tests": [
+        "runtime/agent/runtime-agent.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker.js",
+      "change": "A",
+      "purpose": "Provide a minimal process entrypoint with graceful SIGINT/SIGTERM shutdown and only an explicitly registered health-check handler.",
+      "rationale": "A portable worker process is required to operate the persistent runtime while keeping unapproved capabilities unavailable by default.",
+      "reuse_check": "Delegates queue, lease, persistence, and lifecycle behavior to runtime-agent.js; no shell, network server, or provider integration.",
+      "tests": [
+        "runtime/agent/runtime-agent.test.js"
       ]
     }
   ]
