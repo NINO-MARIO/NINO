@@ -39,13 +39,20 @@ function isRecord(value) {
 function hasOnlyKeys(value, keys) {
   return isRecord(value) && Object.keys(value).every(key => keys.includes(key));
 }
-function approvalValid(approval) {
-  return isRecord(approval) && approval.owner_approved === true &&
-    typeof approval.request_id === 'string' && /^[A-Za-z0-9._:-]{3,128}$/.test(approval.request_id);
+function approvalValid(approval, request, verifier) {
+  if (!isRecord(approval) || typeof approval.request_id !== 'string' ||
+      !/^[A-Za-z0-9._:-]{3,128}$/.test(approval.request_id) ||
+      typeof approval.receipt !== 'string' || approval.receipt.length > 4096) return false;
+  // A caller-provided boolean is not proof. A trusted host must verify a signed,
+  // task-bound owner approval receipt before this engine can accept R3/R4 effects.
+  if (typeof verifier !== 'function') return false;
+  try { return verifier(approval, request) === true; }
+  catch (_) { return false; }
 }
 function createPolicyEngine(options = {}) {
   const capabilities = Object.assign({}, CAPABILITIES, options.capabilities || {});
   const maxContextBytes = options.maxContextBytes || 8192;
+  const verifyApproval = options.verifyApproval;
 
   function evaluate(request) {
     const reasons = [];
@@ -81,7 +88,7 @@ function createPolicyEngine(options = {}) {
       obligations.push('destination_allowlist', 'egress_audit');
     }
     if (risk === 'R3' || risk === 'R4') {
-      if (!approvalValid(request.approval)) {
+      if (!approvalValid(request.approval, request, verifyApproval)) {
         return { decision: 'approval_required', risk, reasons: reasons.concat(['owner_approval_required']), obligations };
       }
       obligations.push('approval_receipt');
