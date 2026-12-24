@@ -123,7 +123,7 @@ function createDockerSandboxProvider(options = {}) {
     const startedAt = Date.now();
     const stdout = [], stderr = [];
     let outputBytes = 0, truncated = false, settled = false, timedOut = false, cancelled = false;
-    let child, timer, forceTimer;
+    let child, timer, forceTimer, onAbort = () => {};
     const result = await new Promise((resolve, reject) => {
       const finish = (error, value) => {
         if (settled) return;
@@ -166,7 +166,7 @@ function createDockerSandboxProvider(options = {}) {
           forceTimer.unref();
         }
       };
-      const onAbort = () => { cancelled = true; terminate(); };
+      onAbort = () => { cancelled = true; terminate(); };
       if (signal) {
         signal.addEventListener('abort', onAbort, { once: true });
         if (signal.aborted) onAbort();
