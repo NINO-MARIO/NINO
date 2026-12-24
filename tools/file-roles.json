@@ -315,7 +315,7 @@
   "mim/tests/flybrain-stats-test.js": "เทสต์สถิติ FlyBrain: ค่าตรงกับการคำนวณอิสระจากไฟล์ต้นทาง",
   "mim/tests/knowledge-agent-adapter-test.js": "เทสต์อะแดปเตอร์ความรู้ของ Agent: local-only, read-only, provenance และตรวจยืนยันผลค้นซ้ำ",
   "mim/tests/known-words-test.js": "เทสต์ตัวกรองคำที่รู้จัก: ไม่มีผลลบลวง ผลบวกลวงสุ่มไม่เกิน 4 เปอร์เซ็นต์",
-  "mim/tests/loader-order-test.js": "ทดสอบว่าหน้าแชทโหลด MiM engine ทุกโมดูลตามลำดับ dependency และ Service Worker เห็นไฟล์สคริปต์ครบ",
+  "mim/tests/loader-order-test.js": "ตรวจลำดับโหลดโมดูล MiM รวมการยืนยันว่า Skills ถูกโหลดก่อน Math Brain adapters",
   "mim/tests/mim-assist-popup-test.js": "เทสต์เบราว์เซอร์: แถบช่วยพิมพ์ของมิ้ม (แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ปิดแล้วซ่อน) และ LOG ใต้คำตอบที่ความรู้ไม่มี",
   "mim/tests/mim-e2e-browser-test.js": "เทสต์เบราว์เซอร์แบบผู้ใช้จริง: เปิดมิ้ม สอน ถามคำที่พิมพ์ผิด และแถบแก้คำผิด",
   "mim/tests/neuropil-map-test.js": "เทสต์หน้าแผนที่ neuropil บนเบราว์เซอร์ 390 px: 78 แถว ค้นได้ ไม่มีแถบเลื่อนแนวนอน ไม่มีข้อผิดพลาด",
