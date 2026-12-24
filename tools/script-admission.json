@@ -154,11 +154,12 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Run the persistent runtime regression suite through the existing House test entrypoint.",
-      "rationale": "Runtime invariants must run in the established House CI lane without creating a duplicate workflow or bypassing existing tests.",
-      "reuse_check": "Invokes the dedicated runtime test using the current Node executable and existing House CI entrypoint.",
+      "purpose": "Run both persistent runtime core and authenticated intake regression suites through the existing House test entrypoint.",
+      "rationale": "The persistent worker and command-center intake must remain covered by the established CI lane.",
+      "reuse_check": "Runs dedicated tests with the current Node executable; does not add a duplicate workflow.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js"
+        "runtime/agent/runtime-agent.test.js",
+        "runtime/agent/runtime-server.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -523,6 +524,26 @@
       "reuse_check": "Delegates queue, lease, persistence, and lifecycle behavior to runtime-agent.js; no shell, network server, or provider integration.",
       "tests": [
         "runtime/agent/runtime-agent.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/http-adapter.js",
+      "change": "A",
+      "purpose": "Provide a bounded authenticated HTTP intake/status API for the persistent runtime, loopback-first with bearer-token authentication and request limits.",
+      "rationale": "The command base needs a real task submission surface without exposing an unauthenticated public control plane.",
+      "reuse_check": "Uses Node built-in HTTP and crypto only; no CORS, provider calls, shell execution, or automatic privilege escalation.",
+      "tests": [
+        "runtime/agent/runtime-server.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-server.test.js",
+      "change": "A",
+      "purpose": "Verify authenticated task submission, health/status endpoints, content-type enforcement, idempotent duplicates, and worker completion through HTTP.",
+      "rationale": "The runtime intake boundary must be tested independently from queue internals.",
+      "reuse_check": "Uses Node built-in fetch and temporary local server/state; no external network or provider.",
+      "tests": [
+        "runtime/agent/runtime-server.test.js"
       ]
     }
   ]
