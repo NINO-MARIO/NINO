@@ -1,0 +1,24 @@
+'use strict';
+const fs = require('fs');
+const vm = require('vm');
+const src = fs.readFileSync(require('path').join(__dirname, '../../js/lib-health.js'), 'utf8');
+const window = {};
+vm.runInNewContext(src, { window: window });
+const H = window.ninoLibHealth;
+function assert(ok, msg) { if (!ok) throw new Error(msg); }
+const lines = H.lineIssues('# Skill\nคำอธิบายที่มีเงื่อนไขเพียงพอสำหรับการเลือกใช้เล่มนี้\n' + 'x'.repeat(181) + '\n## ซ้ำ\n## ซ้ำ');
+assert(lines.some(x => x.line === 3 && /ยาว/.test(x.msg)), 'long line should report exact line');
+assert(lines.some(x => x.line === 5 && /ซ้ำ/.test(x.msg)), 'duplicate heading should report exact line');
+const files = {
+  'skills/system/guardian-01/Skill.md': '# guardian-01\nเมื่อพบสัญญาณผิดปกติให้ตรวจสอบแหล่งข้อมูลและบันทึกหลักฐาน\nเนื้อหาสำหรับทดสอบ\n',
+  'skills/system/guardian-01/notebook.md': 'บันทึก\n',
+  'skills/system/guardian-02/Skill.md': '# guardian-02\nก่อนเปลี่ยนแปลงให้ตรวจสอบผลกระทบและทดสอบการถดถอย\nเนื้อหา\n',
+  'skills/system/guardian-02/notebook.md': 'บันทึก\n'
+};
+const F = { keys: () => Object.keys(files), read: k => Object.prototype.hasOwnProperty.call(files, k) ? files[k] : null };
+const result = H.audit(F, {});
+assert(result.books === 2, 'both books should be counted');
+assert(result.volumes.length === 1, 'numbered shelves should be grouped as one series');
+assert(result.volumes[0].numbers.join(',') === '1,2', 'series volume order should be preserved');
+assert(result.issues.some(x => /:L/.test(x.where)) === false, 'clean skill lines should not create line warnings');
+console.log('lib-health: line diagnostics and numbered series passed');
