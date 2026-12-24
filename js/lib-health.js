@@ -29,15 +29,15 @@
 
 
   function lineIssues(t) {
-    var out = [], ls = String(t == null ? '' : t).split('\\n'), inFence = false, headings = {}, previous = '';
+    var out = [], ls = String(t == null ? '' : t).split('\n'), inFence = false, headings = {}, previous = '';
     ls.forEach(function (line, i) {
       var n = i + 1, trim = line.trim();
-      if (/^\\s*```/.test(line)) { inFence = !inFence; previous = ''; return; }
+      if (/^\s*```/.test(line)) { inFence = !inFence; previous = ''; return; }
       if (inFence || !trim) { previous = ''; return; }
-      if (/\\s+$/.test(line)) out.push({ level: 'yellow', line: n, msg: 'มีช่องว่างท้ายบรรทัด', fix: 'ลบช่องว่างท้ายบรรทัด' });
-      if (/\\t/.test(line)) out.push({ level: 'yellow', line: n, msg: 'ใช้ tab ในบรรทัดข้อความ', fix: 'ใช้ช่องว่างแทน tab เพื่อให้รูปแบบสม่ำเสมอ' });
+      if (/\s+$/.test(line)) out.push({ level: 'yellow', line: n, msg: 'มีช่องว่างท้ายบรรทัด', fix: 'ลบช่องว่างท้ายบรรทัด' });
+      if (/\t/.test(line)) out.push({ level: 'yellow', line: n, msg: 'ใช้ tab ในบรรทัดข้อความ', fix: 'ใช้ช่องว่างแทน tab เพื่อให้รูปแบบสม่ำเสมอ' });
       if (line.length > T.lineWarn) out.push({ level: 'yellow', line: n, msg: 'บรรทัดยาว ' + line.length + ' ตัวอักษร (เกิน ' + T.lineWarn + ')', fix: 'แบ่งเป็นหัวข้อย่อยหรือหลายบรรทัด โดยรักษาความหมายเดิม' });
-      var h = /^(#{1,6})\\s+(.+?)\\s*#*\\s*$/.exec(trim);
+      var h = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(trim);
       if (h) {
         var key = h[1] + ' ' + h[2].toLowerCase();
         if (headings[key]) out.push({ level: 'yellow', line: n, msg: 'หัวข้อซ้ำกับบรรทัด ' + headings[key], fix: 'รวมเนื้อหาไว้ใต้หัวข้อเดียว หรือเปลี่ยนชื่อให้แยกหน้าที่ชัดเจน' });
@@ -52,7 +52,7 @@
   function volumeGroups(books) {
     var groups = {};
     books.forEach(function (b) {
-      var m = /^(.*?)(?:[-_ ](?:vol(?:ume)?[-_ ]*)?)0*(\\d+)$/i.exec(b.shelf);
+      var m = /^(.*?)(?:[-_ ](?:vol(?:ume)?[-_ ]*)?)0*(\d+)$/i.exec(b.shelf);
       if (!m || !m[1]) return;
       var key = b.cat + '/' + m[1].replace(/[-_ ]+$/, '');
       (groups[key] = groups[key] || { category: b.cat, series: m[1].replace(/[-_ ]+$/, ''), volumes: {} }).volumes[Number(m[2])] = 1;
@@ -70,7 +70,7 @@
     opts = opts || {};
     var keys = fs.keys(), rd = function (k) { var v = fs.read(k); return v == null ? null : String(v); };
     var out = [], touched = {};
-    function add(level, where, msg, fix) { out.push({ level: level, where: where, msg: msg, fix: fix || '' }); touched[String(where).replace(/:L\\d+$/, '')] = 1; }
+    function add(level, where, msg, fix) { out.push({ level: level, where: where, msg: msg, fix: fix || '' }); touched[String(where).replace(/:L\d+$/, '')] = 1; }
     var books = keys.filter(function (k) { return /^skills\/[^\/]+\/[^\/]+\/[^\/]+\/Skill\.md$/.test(k); }).sort().map(function (k) {
       var p = k.split('/'); return { file: k, path: k.slice(0, -8), cat: p[1], shelf: p[2], name: p[3], where: p[1] + '/' + p[2] + '/' + p[3] };
     });
@@ -121,10 +121,10 @@
     Object.keys(shelves).forEach(function (sh) {
       var ns = shelves[sh];
       if (ns.length > T.shelfBooks) {
-        var shelfName = sh.split('/')[1], baseName = shelfName.replace(/[-_ ](?:vol(?:ume)?[-_ ]*)?0*\\d+$/i, ''), maxVolume = 0;
+        var shelfName = sh.split('/')[1], baseName = shelfName.replace(/[-_ ](?:vol(?:ume)?[-_ ]*)?0*\d+$/i, ''), maxVolume = 0;
         books.forEach(function (b) {
           if (b.cat !== sh.split('/')[0]) return;
-          var vm = new RegExp('^' + esc(baseName) + '[-_ ](?:vol(?:ume)?[-_ ]*)?0*(\\\\d+)
+          var vm = new RegExp('^' + esc(baseName) + '[-_ ](?:vol(?:ume)?[-_ ]*)?0*(\\d+)
       if (ns.length < 2) return;
       var ok = gates.some(function (g) { return ns.every(function (n) { return mentions(g, n); }); });
       if (!ok) add('yellow', sh, 'ชั้นนี้มี ' + ns.length + ' เล่ม (' + ns.join(', ') + ') แต่ไม่มีประตูตัดสินใจครบทุกเล่มใน skills/_gates.md', 'เพิ่ม 1 บรรทัด: หัวข้อ | เงื่อนไข → เล่ม ; เงื่อนไข → เล่ม');
