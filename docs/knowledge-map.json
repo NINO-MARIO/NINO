@@ -62,7 +62,11 @@
         "js/obs.js",
         "js/console-ui.js",
         "js/thought-filter.js",
-        "js/dateManager.js"
+        "js/dateManager.js",
+        "android/app/src/main/java/app/nino/core/RingLog.java",
+        "android/app/src/main/java/app/nino/NinoApp.kt",
+        "android/app/src/main/java/app/nino/NativeBridge.kt",
+        "android/app/src/main/java/app/nino/MainActivity.kt"
       ],
       "knowledgePaths": [
         "docs/LOGS_ARCHITECTURE.md"
