@@ -7,12 +7,21 @@ on:
     branches: [main]
   schedule:
     - cron: '17 3 * * *'
+  workflow_run:
+    workflows:
+      - "NINO Android APK"
+      - "Flux-Sim (Android จำลองให้ Claude ทดสอบ)"
+      - "บ้านของ Claude: แจ้งเตือนสถานะรีโป"
+      - "Script Filter Regression"
+      - "Trusted PR Script Water Treatment"
+    types: [completed]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   pull-requests: read
 concurrency:
-  group: pr-freshness-watchdog-${{ github.event.pull_request.number || github.ref }}
+  group: pr-freshness-watchdog-${{ github.event.pull_request.number || github.event.workflow_run.id || github.ref }}
   cancel-in-progress: true
 jobs:
   freshness:
@@ -21,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     steps:
