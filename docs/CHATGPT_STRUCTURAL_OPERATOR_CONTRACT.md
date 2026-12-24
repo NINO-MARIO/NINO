@@ -182,6 +182,7 @@ For every substantial repository task, execute the following loop:
    
    These are five review perspectives, not independent agents or submodels. Record concise conclusions and reasons, never private chain-of-thought or fabricated participant activity. Schema v2 uses a typed evidence catalog and structured dissent; schema v1 remains readable. The validator checks structure and stale scope, not source authenticity or CI authority.
 9. **Deliver and preserve continuity:** create/update a focused PR, record exact head SHA and checks, link related issues/PRs, document capability impact and unresolved blockers, and leave the next operator a concise actionable handoff.
+10. **Complete the conveyor when delegated:** activate `skills/system/repo-self/autonomous-conveyor/Skill.md`; merge eligible PRs only after exact-head required checks, trusted admission, review requirements, dependency/path ownership, Merge Guard and active repository rules pass. Use expected_head_sha, verify the merge commit on new main, revalidate descendants, and continue independent safe tasks. Do not stop at PR creation or invent additional approval gates; do not bypass any real gate. Release/deploy and protected or destructive operations remain separately authorized.
 
 ### Required evidence record
 
@@ -204,3 +205,28 @@ For each substantial work slice, retain these fields in the appropriate PR or is
 - **Stop and report:** a change would violate privacy, licensing, safety, protected-path, authorization, or capability-preservation requirements.
 
 The owner’s broad authorization permits reasonable engineering decisions within repository policy; it does not override protected paths, CI gates, least privilege, or the requirement to distinguish implemented, tested, integrated, merged, and released work.
+
+
+## 12. Cross-session continuation and skill composition
+
+When a task resumes from another conversation, checkpoint, or long-running PR sequence, activate `skills/system/repo-self/session-continuity/Skill.md` and follow `docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md`. Recover the owner's intent and accepted decisions from available prior context, but revalidate every mutable repository fact against live GitHub. Compose with `github-commander` for multi-PR dependency and integration work; do not duplicate its responsibilities. A saved checkpoint is a locator and historical record, not current authority. If the exact current state cannot be retrieved, fail closed and report the unavailable evidence rather than guessing.
+
+
+## 12. Continuous command-centre evolution and PR-based delivery
+
+This section defines a continuity-oriented operating model for changes to the operator protocol, Council/checkpoint process, command-centre documentation, CI workflow, runner environment, and engineering automation.
+
+1. **Continue through the established delivery lane.** Prefer the existing owner-approved task PR when its scope and ownership fit. Keep useful parallel development lanes available and connected: a new capability should integrate with the existing command-centre path without interrupting, invalidating, or silently replacing parallel work already in progress.
+2. **Keep changes reviewable and traceable.** Deliver repository changes on an appropriate feature branch through a pull request targeting `main`. Treat `main` as the shared integration source of truth and preserve a clear review trail. Direct changes to `main` are not the default delivery path; if an exceptional repository operation is required, explain its necessity, impact, and evidence before proceeding.
+3. **Reconcile before integrating.** Check the live `main` SHA, PR base/head, changed paths, ownership, dependencies, and checks before work and before promotion. Keep unrelated contributors' branches and parallel lanes intact. When work cannot safely fit the current PR, describe the collision and choose a compatible lane that preserves continuity rather than forcing a merge or creating an unmanaged dependency.
+4. **Preserve and extend existing strengths.** Keep existing workflows, Terminal Agent, trusted admission, Merge Guard, House, Android, browser, security, and other working capabilities available. Prefer additive integration and compatibility adapters. When a capability genuinely needs replacement, identify its successor, migration path, retained behavior, and verification evidence so the useful strengths remain available throughout the transition.
+5. **Classify the execution environment before adding dependencies.** Record each proposed capability as:
+   - runner-image preinstalled software, verified against the actual runner image/log;
+   - workflow-installed tooling, with a deliberate version and installation limited to jobs that use it;
+   - an ephemeral service container or external service, with lifecycle, health check, test-only credentials, and network boundary documented.
+   Presence on one job does not establish availability on every runner image or job.
+6. **Use adaptive setup.** Detect whether a required executable or runtime is already available before installing it. Avoid unnecessary package-manager updates, duplicate language runtimes, duplicate browser downloads, and overlapping workflows unless a measured need justifies them. Keep browser binaries and their OS dependencies distinct from the browser test harness.
+7. **Make cost, trust, and continuity visible.** Record runner-minute impact, matrix fan-out, cache use, artifact retention, permissions, network access, and whether services are test fixtures or production dependencies. Use caches as rebuildable performance aids, not as sources of truth; never cache secrets or treat untrusted cache content as executable code.
+8. **Verify the revision being promoted.** After each meaningful update, re-fetch the PR head and changed paths and inspect applicable workflow runs against that exact SHA. Distinguish passing, pending, skipped, cancelled, stale, and missing checks accurately. Promotion follows repository review, dependency, approval, and required-check conditions.
+
+The intent is continuity, not restriction: keep the command centre's existing strengths and parallel development paths intact while making each improvement compatible, traceable, and verifiable. This delivery model does not itself create a persistent runner or grant additional repository-setting, secret, signing, or deployment permissions. GitHub-hosted jobs remain ephemeral.
