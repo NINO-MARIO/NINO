@@ -71,3 +71,20 @@
 ## Update protocol
 
 For each build, record workflow name/run number/URL, exact head SHA, every job conclusion, skipped jobs, artifact names and sizes, release tag/URL, asset URLs and digests, and device validation separately. If a job is queued or in progress, say so. If APK is skipped or absent, do not claim a new APK was built.
+
+
+## Post-PR #444 main build checkpoint — 2026-12-24
+
+- Source SHA: `da97aef497845f1738ee808820af90bdf2a20616` (PR #444 squash merge; verified identical to live `main`).
+- NINO Runtime Container: [run #21](https://github.com/NINO-MARIO/NINO/actions/runs/51548450547) — success, including Runtime regression and Docker container smoke tests.
+- NINO Android APK workflow: [run #1571](https://github.com/NINO-MARIO/NINO/actions/runs/51548450231) — workflow completed successfully.
+  - Static checks and tests: success.
+  - NDS core WASM build and engine probe: success.
+  - OTA web bundle: success, signed and published as [web-da97aef](https://github.com/NINO-MARIO/NINO/releases/tag/web-da97aef); `web-latest` was advanced by run #1571.
+  - Android APK: SKIPPED by the build planner.
+  - Android local unit tests (PR only): SKIPPED on this push event.
+  - Artifact [NINO-web-bundle](https://github.com/NINO-MARIO/NINO/actions/runs/51548450231) uploaded; 35,969,538 bytes; SHA-256 `6d0bcec43e1c0657ad95b9baa56a5914a971365342374e0cba503e5746f0fef8`.
+  - Additional artifacts: `nds-core-wasm` (604,184 bytes) and `nds-engine-wasm-probe` (1,832 bytes).
+- Claude House notifier: [run #2520](https://github.com/NINO-MARIO/NINO/actions/runs/51548450110) — House and Terminal Agent browser integration both succeeded.
+- Android APK release was not created by this run. The latest APK evidence remains the prior successful APK release until an APK job actually builds and publishes from a newer source SHA.
+- These are GitHub-hosted CI/release results. They do not establish physical-device installation, a live Runtime host deployment, or a running Browserless service.
