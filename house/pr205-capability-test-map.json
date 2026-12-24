@@ -429,6 +429,63 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors prove the established House test runner includes its core regression suites and emits an aggregate pass count. They do not prove that every future suite is registered, that all asynchronous tests are awaited, or that an external runtime was exercised."
+    },
+    {
+      "id": "PR464-CI-GATE-CONTROL-FLOW",
+      "name": "Non-browser CI gate retains its existing health regression entrypoint",
+      "source_paths": [
+        "tools/ci-gate.sh"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/pr464-admission-contract.test.js",
+          "anchors": [
+            "PR464 trusted baseline: ci-gate retains lib-health in its non-browser regression suite"
+          ]
+        }
+      ],
+      "limits": "The test verifies the existing lib-health suite remains in the non-browser loop. It does not claim that every command in the gate has passed on every runner."
+    },
+    {
+      "id": "PR464-VERIFY-ALL-CONTROL-FLOW",
+      "name": "Full verification gate retains strict static and web regression entrypoints",
+      "source_paths": [
+        "tools/verify-all.sh"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/pr464-admission-contract.test.js",
+          "anchors": [
+            "PR464 trusted baseline: verify-all retains strict static and web test entrypoints"
+          ]
+        }
+      ],
+      "limits": "The test verifies the named strict-static and web-test entrypoints, not successful execution of every optional browser or platform suite."
+    },
+    {
+      "id": "PR464-VERSION-CHANGELOG-CONSISTENCY",
+      "name": "Application version header agrees with the newest changelog entry",
+      "source_paths": [
+        "version.js"
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "tests": [
+        {
+          "path": "tools/test/pr464-admission-contract.test.js",
+          "anchors": [
+            "PR464 trusted baseline: version header matches the newest changelog entry"
+          ]
+        }
+      ],
+      "limits": "This checks internal version/changelog consistency; it does not authorize a release or prove a published artifact uses that version."
     }
   ],
   "coverage_gaps": [
