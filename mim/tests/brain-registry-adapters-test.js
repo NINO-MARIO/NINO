@@ -4,6 +4,8 @@ const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+// The focused Math Brain contract is part of this established House CI entrypoint.
+require('./math-brain-adapter-test.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
 ctx.globalThis = ctx;
