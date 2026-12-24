@@ -999,6 +999,22 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "mim/tests/loader-order-test.js",
+      "change": "M",
+      "purpose": "Verify critical MiM script ordering, including Skills loading before the Registry adapters that consume its deterministic Math API.",
+      "rationale": "Math Brain registration depends on NINO.Skills.calculate being present before the adapter file executes; the actual chat.html order is now protected by a direct regression.",
+      "reuse_check": "Extends the existing loader-order test; no new test framework or runtime dependency.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [
+        "MIM-LOADER-ORDER-CONTRACT"
+      ],
+      "current_capabilities": [
+        "MIM-LOADER-ORDER-CONTRACT"
+      ]
     }
   ]
 }
