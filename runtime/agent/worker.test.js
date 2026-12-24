@@ -139,7 +139,7 @@ async function run() {
     assert.ok(fs.existsSync(statePath), 'worker must persist its journal before graceful exit');
     const logPath = statePath + '.logs.jsonl';
     assert.ok(fs.existsSync(logPath), 'worker must persist its native LOGS journal');
-    const logEvents = fs.readFileSync(logPath, 'utf8').trim().split('\\n').map(line => JSON.parse(line).event);
+    const logEvents = fs.readFileSync(logPath, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line).event);
     assert.ok(logEvents.includes('runtime.starting'));
     assert.ok(logEvents.includes('runtime.listening'));
     assert.ok(logEvents.includes('runtime.shutdown_requested'));
