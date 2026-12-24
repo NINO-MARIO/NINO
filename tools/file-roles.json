@@ -571,5 +571,6 @@
   "runtime/agent/browserless-session-broker.test.js": "Offline regression tests for Browserless session ownership, capacity, read-only command allowlist, bounds and cleanup.",
   "runtime/agent/cloud-browser-provider.test.js": "Offline regression tests for Browserless URL validation, authentication, timeout handling and credential redaction.",
   "docs/RUNTIME_CLOUD_BROWSER.md": "Architecture, activation, resource tuning, security boundaries and staged roadmap for the optional self-hosted Browserless service.",
-  "runtime/agent/compose.cloud-browser.yaml": "Optional Browserless Chromium Compose overlay with bounded CPU/RAM/PIDs, session queue/timeouts, pressure health checks and log rotation."
+  "runtime/agent/compose.cloud-browser.yaml": "Optional Browserless Chromium Compose overlay with bounded CPU/RAM/PIDs, session queue/timeouts, pressure health checks and log rotation.",
+  ".github/workflows/runtime-agent.yml": "Dedicated Node.js 22 Runtime regression and Docker container smoke-test workflow."
 }
