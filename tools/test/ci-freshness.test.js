@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {assessPullRequest,assessDocsImpact}=require('../ci/pr-freshness.js');
+const {assessPullRequest,assessDocsImpact,summarizeWorkflowRun}=require('../ci/pr-freshness.js');
 let passed=0;function check(name,fn){fn();passed++;console.log('ok   '+name);}
 const sha=n=>String(n).padStart(40,'0');
 check('exact event base passes',()=>assert.equal(assessPullRequest({eventBaseSha:sha(1),liveBaseSha:sha(1),comparison:{status:'identical',behind_by:0}}).stale,false));
