@@ -599,6 +599,17 @@
         "runtime/security/security.test.js",
         "house/test.js"
       ]
+    },
+    {
+      "path": "runtime/security/command-handler.js",
+      "change": "A",
+      "purpose": "Bridge registered Runtime command tasks through Policy Engine decisions into the Sandbox Provider using trusted task identity and workspace resolution.",
+      "rationale": "The persistent worker needs a reusable handler adapter so task payloads cannot select host paths, network scope or approval state.",
+      "reuse_check": "Uses injected policy, sandbox and trusted workspace resolver; does not create a second task queue or bypass Runtime leases and AbortSignal.",
+      "tests": [
+        "runtime/security/security.test.js",
+        "house/test.js"
+      ]
     }
   ]
 }
