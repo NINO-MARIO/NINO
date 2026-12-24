@@ -47,10 +47,10 @@ public final class RingLog {
     };
     private static final Pattern URL_USERINFO = Pattern.compile("(?i)(https?://)[^\\s/@:]+:[^\\s/@]+@");
     private static final Pattern URL_QUERY = Pattern.compile("(?i)([?&](?:access_token|refresh_token|token|api[_-]?key|apikey|key|password|passwd|secret|session(?:[_-]?id)?|code)=)[^&#\\s]*");
-    private static final Pattern COOKIE = Pattern.compile("(?i)((?:cookie|set-cookie)[\\"'\\s:=]+)[^\\r\\n]*");
-    private static final Pattern AUTH = Pattern.compile("(?i)(authorization[\\"'\\s:=]+)(?:basic|bearer)\\s+[^\\s\\"',;]+");
+    private static final Pattern COOKIE = Pattern.compile("(?i)((?:cookie|set-cookie)[\\x22'\\s:=]+)[^\\r\\n]*");
+    private static final Pattern AUTH = Pattern.compile("(?i)(authorization[\\x22'\\s:=]+)(?:basic|bearer)\\s+[^\\s\\x22',;]+");
     private static final Pattern BEARER = Pattern.compile("(?i)(bearer\\s+)[A-Za-z0-9._~+/=\\-]{8,}");
-    private static final Pattern KV = Pattern.compile("(?i)((?:authorization|cookie|set-cookie|token|access[_-]?token|refresh[_-]?token|api[_-]?key|apikey|password|passwd|secret|session(?:[_-]?id)?|client[_-]?secret|private[_-]?key|x-goog-api-key)[\\"'\\s:=]+)([^\\s\\"',;]{4,})");
+    private static final Pattern KV = Pattern.compile("(?i)((?:authorization|cookie|set-cookie|token|access[_-]?token|refresh[_-]?token|api[_-]?key|apikey|password|passwd|secret|session(?:[_-]?id)?|client[_-]?secret|private[_-]?key|x-goog-api-key)[\\x22'\\s:=]+)([^\\s\\x22',;]{4,})");
     private static final Pattern CONTROL = Pattern.compile("[\\r\\n\\t\\u0000-\\u001F\\u007F]+");
 
     private final File dir;
