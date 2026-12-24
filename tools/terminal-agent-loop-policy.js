@@ -271,4 +271,240 @@ function transition(task, event, evidence = {}, options = {}) {
   return append(next, event, { state: next.state, repairAttempts: next.repairAttempts });
 }
 
-module.exports = { MAX_REPAIR_ATTEMPTS, STATES, createTask, evaluatePromotion, transition };
+
+const CONFIDENCE_DIMENSIONS = Object.freeze({
+  identity: 12,
+  freshness: 15,
+  checks: 18,
+  trustedAdmission: 12,
+  mergeGuard: 12,
+  reviews: 8,
+  dependencies: 8,
+  branchPolicy: 8,
+  diffReview: 4,
+  pathScope: 3,
+});
+const DEPENDENCY_STATES = new Set([
+  'open', 'draft', 'merged_and_verified', 'merged_unverified', 'blocked', 'unknown', 'closed',
+]);
+const EVIDENCE_STATES = new Set(['pass', 'fail', 'pending', 'stale', 'unknown']);
+const FULL_SHA = /^[a-f0-9]{40}$/i;
+
+function resolveDependencyGraph(nodes, targetId) {
+  if (!Array.isArray(nodes) || nodes.length === 0) fail('dependency nodes must be a non-empty array');
+  const byId = new Map();
+  for (const node of nodes) {
+    if (!node || typeof node.id !== 'string' || !node.id.trim()) fail('dependency node id is required');
+    if (byId.has(node.id)) fail('duplicate dependency node: ' + node.id);
+    if (!Array.isArray(node.dependsOn) || node.dependsOn.some(x => typeof x !== 'string' || !x.trim())) {
+      fail('dependsOn must be an array of non-empty node IDs');
+    }
+    if (!DEPENDENCY_STATES.has(node.state)) fail('invalid dependency state for ' + node.id);
+    if (typeof node.evidenceRef !== 'string' || !node.evidenceRef.trim()) {
+      fail('dependency node requires a live evidenceRef: ' + node.id);
+    }
+    if (node.state === 'merged_and_verified') {
+      if (!FULL_SHA.test(node.mergeSha || '') || !FULL_SHA.test(node.mainSha || '')) {
+        fail('merged_and_verified dependency requires mergeSha and mainSha: ' + node.id);
+      }
+    }
+    byId.set(node.id, { ...node, dependsOn: [...new Set(node.dependsOn)] });
+  }
+  if (typeof targetId !== 'string' || !byId.has(targetId)) fail('target dependency node is missing');
+
+  const indegree = new Map();
+  const dependents = new Map();
+  const missing = [];
+  for (const [id, node] of byId) {
+    let degree = 0;
+    for (const depId of node.dependsOn) {
+      if (!byId.has(depId)) {
+        missing.push({ nodeId: id, dependencyId: depId });
+        continue;
+      }
+      degree += 1;
+      if (!dependents.has(depId)) dependents.set(depId, []);
+      dependents.get(depId).push(id);
+    }
+    indegree.set(id, degree);
+  }
+
+  // Kahn ordering gives a deterministic parent-first execution order.
+  const queue = [...byId.keys()].filter(id => indegree.get(id) === 0).sort();
+  const order = [];
+  while (queue.length) {
+    const id = queue.shift();
+    order.push(id);
+    for (const child of dependents.get(id) || []) {
+      indegree.set(child, indegree.get(child) - 1);
+      if (indegree.get(child) === 0) {
+        queue.push(child);
+        queue.sort();
+      }
+    }
+  }
+
+  // Find actual cycle members; nodes merely downstream from a cycle are not mislabeled as cycle members.
+  const color = new Map();
+  const stack = [];
+  const cycleSet = new Set();
+  function visit(id) {
+    color.set(id, 1);
+    stack.push(id);
+    for (const depId of byId.get(id).dependsOn) {
+      if (!byId.has(depId)) continue;
+      const state = color.get(depId) || 0;
+      if (state === 0) visit(depId);
+      else if (state === 1) {
+        const cycleStart = stack.lastIndexOf(depId);
+        for (const member of stack.slice(cycleStart)) cycleSet.add(member);
+      }
+    }
+    stack.pop();
+    color.set(id, 2);
+  }
+  for (const id of byId.keys()) if (!color.has(id)) visit(id);
+  const cycleNodes = [...cycleSet].sort();
+
+  const statusById = new Map();
+  const blockers = [];
+  for (const id of cycleNodes) {
+    statusById.set(id, 'blocked');
+    blockers.push({ nodeId: id, state: 'blocked', reason: 'dependency cycle detected' });
+  }
+
+  function classifyNode(id) {
+    const node = byId.get(id);
+    const depStates = node.dependsOn.map(depId => byId.has(depId) ? statusById.get(depId) || 'unknown' : 'unknown');
+    const hasMissing = node.dependsOn.some(depId => !byId.has(depId));
+    const allParentsVerified = node.dependsOn.every(depId => byId.has(depId) && statusById.get(depId) === 'merged_and_verified');
+
+    if (node.state === 'blocked' || node.state === 'closed') return { status: 'blocked', reason: 'PR is blocked or closed' };
+    if (node.state === 'unknown' || node.state === 'merged_unverified') return { status: 'unknown', reason: 'PR state or merge ancestry is unverified' };
+    if (node.state === 'draft') return { status: 'waiting', reason: 'PR is still Draft' };
+
+    if (node.state === 'merged_and_verified') {
+      if (allParentsVerified) return { status: 'merged_and_verified', reason: null };
+      if (hasMissing || depStates.includes('unknown')) return { status: 'unknown', reason: 'merged PR has an unverified or missing prerequisite' };
+      if (depStates.includes('blocked')) return { status: 'blocked', reason: 'merged PR dependency chain contains a blocked prerequisite' };
+      return { status: 'blocked', reason: 'merge order violation: PR was merged before its prerequisites were verified' };
+    }
+
+    if (allParentsVerified) return { status: 'ready', reason: null };
+    if (depStates.includes('blocked')) return { status: 'blocked', reason: 'a prerequisite is blocked' };
+    if (hasMissing || depStates.includes('unknown')) return { status: 'unknown', reason: 'a prerequisite is missing or unverified' };
+    return { status: 'waiting', reason: 'a prerequisite is not yet merged and verified' };
+  }
+
+  // First classify the acyclic portion in topological order.
+  for (const id of order) {
+    if (statusById.has(id)) continue;
+    const result = classifyNode(id);
+    statusById.set(id, result.status);
+    if (result.reason) blockers.push({ nodeId: id, state: result.status, reason: result.reason });
+  }
+
+  // Resolve descendants of cycles after their parents have been marked blocked.
+  const unresolved = [...byId.keys()].filter(id => !statusById.has(id));
+  let remaining = unresolved.length;
+  while (remaining > 0) {
+    let progressed = false;
+    for (const id of unresolved) {
+      if (statusById.has(id)) continue;
+      const node = byId.get(id);
+      if (node.dependsOn.some(depId => byId.has(depId) && !statusById.has(depId))) continue;
+      const result = classifyNode(id);
+      statusById.set(id, result.status);
+      if (result.reason) blockers.push({ nodeId: id, state: result.status, reason: result.reason });
+      progressed = true;
+      remaining -= 1;
+    }
+    if (!progressed) {
+      for (const id of unresolved) {
+        if (statusById.has(id)) continue;
+        statusById.set(id, 'unknown');
+        blockers.push({ nodeId: id, state: 'unknown', reason: 'dependency status could not be resolved' });
+        remaining -= 1;
+      }
+    }
+  }
+
+  // Only the target and its ancestors determine whether this lane can advance.
+  // A broken, unrelated lane must not freeze independent work.
+  const closure = new Set();
+  function collectAncestors(id) {
+    if (closure.has(id)) return;
+    closure.add(id);
+    for (const depId of byId.get(id).dependsOn) if (byId.has(depId)) collectAncestors(depId);
+  }
+  collectAncestors(targetId);
+  const targetHasMissing = missing.some(item => closure.has(item.nodeId));
+  const targetHasCycle = cycleNodes.some(id => closure.has(id));
+  const targetStatus = statusById.get(targetId) || 'unknown';
+  const targetOk = !targetHasMissing && !targetHasCycle &&
+    (targetStatus === 'ready' || targetStatus === 'waiting' || targetStatus === 'merged_and_verified');
+
+  return {
+    ok: targetOk,
+    targetOk,
+    graphIntegrityOk: missing.length === 0 && cycleNodes.length === 0,
+    order,
+    cycleNodes,
+    missingDependencies: missing,
+    targetId,
+    targetStatus,
+    targetEvidenceRef: byId.get(targetId).evidenceRef,
+    blockers,
+  };
+}
+
+function evaluateConveyorConfidence(evidence, dependencyResolution) {
+  const problems = [];
+  if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) {
+    return { decision: 'unknown', score: 0, scoreMeaning: 'weighted evidence completeness, not probability', problems: ['evidence object is missing'] };
+  }
+  const weights = CONFIDENCE_DIMENSIONS;
+  let score = 0;
+  const dimensions = {};
+  for (const [name, weight] of Object.entries(weights)) {
+    let status;
+    let evidenceRef;
+    if (name === 'dependencies') {
+      evidenceRef = dependencyResolution && dependencyResolution.targetEvidenceRef;
+      if (dependencyResolution && dependencyResolution.ok === true && dependencyResolution.targetStatus === 'ready' &&
+          typeof evidenceRef === 'string' && evidenceRef.trim()) status = 'pass';
+      else if (dependencyResolution && dependencyResolution.targetStatus === 'waiting') status = 'pending';
+      else if (dependencyResolution && dependencyResolution.targetStatus === 'blocked') status = 'fail';
+      else status = 'unknown';
+    } else {
+      const item = evidence[name];
+      status = item && EVIDENCE_STATES.has(item.status) ? item.status : 'unknown';
+      evidenceRef = item && item.evidenceRef;
+      if (status === 'pass' && (typeof evidenceRef !== 'string' || !evidenceRef.trim())) {
+        status = 'unknown';
+        problems.push(name + ': pass claim has no evidence reference');
+      }
+    }
+    dimensions[name] = { status, weight, evidenceRef: typeof evidenceRef === 'string' ? evidenceRef : null };
+    if (status === 'pass') score += weight;
+    else problems.push(name + ': ' + status);
+  }
+
+  const states = Object.values(dimensions).map(x => x.status);
+  let decision = 'ready';
+  if (states.some(s => s === 'fail' || s === 'stale')) decision = 'blocked';
+  else if (states.includes('pending')) decision = 'waiting';
+  else if (states.includes('unknown')) decision = 'unknown';
+
+  return {
+    decision,
+    score,
+    maxScore: 100,
+    scoreMeaning: 'weighted evidence completeness, not probability; a high partial score never overrides a failed or missing hard gate',
+    mergeEligible: decision === 'ready' && score === 100,
+    dimensions,
+    problems,
+  };
+}
+
+module.exports = { MAX_REPAIR_ATTEMPTS, STATES, createTask, evaluatePromotion, resolveDependencyGraph, evaluateConveyorConfidence, CONFIDENCE_DIMENSIONS, transition };
