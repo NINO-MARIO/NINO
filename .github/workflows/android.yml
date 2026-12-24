@@ -61,6 +61,7 @@ jobs:
         run: |
           node tools/make-now.js
           python3 tools/make-manifests.py
+          node tools/gen-codemap.js --write
       - name: Test APK compatibility and fail-closed signing gates
         run: |
           bash tools/test/apk-compat.test.sh
