@@ -101,6 +101,12 @@ async function run() {
     const health = await fetch(base + '/health');
     assert.equal(health.status, 200);
     assert.equal((await health.json()).state, 'idle');
+    const runtimeStatus = await fetch(base + '/v1/status', { headers: { authorization: 'Bearer ' + token } });
+    assert.equal(runtimeStatus.status, 200);
+    const supported = (await runtimeStatus.json()).runtime.supported_task_types;
+    for (const type of ['runtime.health-check', 'runtime.github.pr-status', 'runtime.github.commit-checks', 'runtime.github.main-branch']) {
+      assert.ok(supported.includes(type), 'worker must register ' + type);
+    }
 
     const submitted = await fetch(base + '/v1/tasks', {
       method: 'POST',
