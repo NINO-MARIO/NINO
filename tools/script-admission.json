@@ -502,7 +502,7 @@
       "rationale": "Agent execution must reject malformed plans, unauthorized tool calls, timeouts, unverified outputs, and unbounded work before it can be connected to a model or runtime.",
       "reuse_check": "Reuses the existing MiM Brain Registry, local knowledge engine, and repository Node test conventions; adds no shell execution, eval, provider dependency, or network transport.",
       "tests": [
-        "mim/tests/agent-core-test.js"
+        "mim/tests/engine-tests.js"
       ]
     },
     {
@@ -512,7 +512,7 @@
       "rationale": "The Agent must ground its first capability in the user's existing knowledge without changing legacy memory keys, teaching records, or sending private data to a remote service.",
       "reuse_check": "Wraps the existing KnowledgeStore and RetrievalNode rather than copying their indexes or adding another knowledge database; retrieval stays local and read-only.",
       "tests": [
-        "mim/tests/knowledge-agent-adapter-test.js"
+        "mim/tests/engine-tests.js"
       ]
     },
     {
@@ -522,7 +522,7 @@
       "rationale": "The first executable Agent layer is a high-impact boundary and requires direct deterministic tests before any model-backed planner or additional tool is connected.",
       "reuse_check": "Uses Node built-ins and the existing offline test style; no new test framework, external service, or runtime dependency is introduced.",
       "tests": [
-        "mim/tests/agent-core-test.js"
+        "mim/tests/engine-tests.js"
       ]
     },
     {
@@ -532,7 +532,7 @@
       "rationale": "The adapter touches private user knowledge, so regression coverage must ensure it neither mutates stored knowledge nor reports stale or unsupported retrieval as verified.",
       "reuse_check": "Uses the existing KnowledgeStore and RetrievalNode contracts with isolated in-memory fixtures; no network or external test dependency is introduced.",
       "tests": [
-        "mim/tests/knowledge-agent-adapter-test.js"
+        "mim/tests/engine-tests.js"
       ]
     }
   ]
