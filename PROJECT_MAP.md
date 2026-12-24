@@ -13,6 +13,7 @@
 6. [BUILD_STATE.md](BUILD_STATE.md) — latest workflow and APK artifact evidence.
 7. [DECISIONS.md](DECISIONS.md) — durable decisions and their rationale.
 8. [SKILLS.md](SKILLS.md) — skill discovery and routing.
+9. [MIM Agent Evolution Architecture](docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md) — additive roadmap for MiM Agent, private memory, LLM Wiki, model routing and runtime integration.
 
 ## Repository landmarks
 
@@ -21,7 +22,7 @@
 | Android app shell | **android/** | Kotlin/native Android implementation, build and platform integration |
 | Web app entry | **index.html**, **app.js**, **style.css**, **js/** | WebView UI and browser-side application logic |
 | LLM / agent coordination | **ai/**, **nino-agent.js**, **github-agent.js**, **code-brain.js** | Agent routing, model access and code-task coordination; verify actual callers before claiming runtime behavior |
-| Personal memory | **mim/** | MiM-specific code and private-memory boundaries; user data must never be copied into repository notes |
+| MiM Agent / private memory | **mim/**, **js/memory.js**, **js/knowledge.js** | MiM Agent, knowledge retrieval and private-memory boundaries; user data must never be copied into repository notes. See [MIM Agent Evolution Architecture](docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md) |
 | House / coordination | **house/** | Registries, task/context coordination and governance contracts |
 | Skills library | **skills/** | Skill gates, category indexes, Skill.md and notebooks |
 | Engineering docs | **docs/** | Architecture, operator contracts, delivery policy, research and subsystem guides |

@@ -12,6 +12,7 @@
   "BUILD_STATE.md": "สถานะ GitHub Actions, งาน Build, APK artifact, Release และหลักฐานที่ผูกกับ source SHA ล่าสุด",
   "CHANGES.md": "บันทึกการเปลี่ยนแปลงแบบเล่าเรื่อง (อ่านเมื่อถูกขอ ไม่ต้องอ่านทุกรอบ)",
   "DECISIONS.md": "เหตุผลของการตัดสินใจเชิงสถาปัตยกรรม (ตอบ 'ทำไมเป็นแบบนี้')",
+  "docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md": "MiM knowledge-first AI Agent architecture and additive roadmap for private memory, LLM Wiki, model routing, and runtime integration",
   "HANDOFF.md": "NINO-specific session rules, task-type verification guidance, permanent app-update checks, and archived historical session notes; live GitHub state remains authoritative",
   "NOW.md": "สถานะจริงของโปรเจกต์ สร้างอัตโนมัติจากโค้ด (node tools/make-now.js) อ่านก่อนเริ่มงานทุกครั้ง ห้ามแก้มือ",
   "PROJECT_MAP.md": "แผนที่นำทางไฟล์ โครงสร้างรีโป และเอกสารแหล่งความจริงสำหรับ Agent",
@@ -520,5 +521,12 @@
   "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
   "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md": "นโยบายรับ AI พันธมิตร: ลำดับอำนาจ ระยะการรับเข้า สิทธิ์ task envelope ใบรับรองการอ่าน ความเป็นส่วนตัว และการเพิกถอน",
   "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md": "คู่มือเต็มสำหรับ AI พันธมิตร: การอยู่ร่วมกับฐานบัญชาการ การทำงานข้ามผู้ให้บริการ lane การตรวจหลักฐาน และ handoff",
-  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน"
+  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน",
+  "mim/engine/70-agent-core.js": "แกน Agent แบบ bounded: ตรวจแผน typed JSON, allowlisted tools, สิทธิ์ตามระดับความเสี่ยง, timeout, cancellation, verification และ journal metadata",
+  "mim/engine/71-knowledge-agent-adapter.js": "อะแดปเตอร์อ่านอย่างเดียว เชื่อม Agent Core เข้ากับ KnowledgeStore และ RetrievalNode เดิมของมิ้ม โดยไม่ส่งข้อมูลออกเครือข่าย",
+  "mim/tests/agent-core-test.js": "เทสต์สัญญา Agent Core: แผนผิดรูป, สิทธิ์เครื่องมือ, จำกัดขั้นตอน, timeout, cancellation, verification และ journal",
+  "mim/tests/knowledge-agent-adapter-test.js": "เทสต์อะแดปเตอร์ความรู้ของ Agent: local-only, read-only, provenance และตรวจยืนยันผลค้นซ้ำ",
+  "mim/engine/72-workspace.js": "Local-first MiM Workspace store: bounded project namespaces, revisioned snapshots, optimistic concurrency and atomic single-record persistence; isolated from legacy personal memory",
+  "mim/engine/73-atomic.js": "Staged MiM Atomic transaction coordinator over one Workspace record: preview, commit, abort, idempotency and stale-revision rejection; no external side effects",
+  "mim/tests/workspace-atomic-test.js": "Regression tests for Workspace and Atomic load order, isolation, commit, idempotency, conflicts and abort"
 }
