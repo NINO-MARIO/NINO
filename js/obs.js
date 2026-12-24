@@ -11,6 +11,8 @@
 
   function safeText(value, limit) {
     var s = String(value == null ? '' : value);
+    s = s.replace(/(authorization\s*[:=]\s*)(?:Basic|Bearer)\s+[^\s,;"']+/gi, '$1[REDACTED]');
+    s = s.replace(/((?:set-cookie|cookie)\s*[:=]\s*)[^\r\n]*/gi, '$1[REDACTED]');
     s = s.replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]+=*/gi, '$1[REDACTED]');
     s = s.replace(/([?&](?:access_token|refresh_token|token|api[_-]?key|apikey|key|password|passwd|secret|session|code)=)[^&#\s]*/gi, '$1[REDACTED]');
     s = s.replace(/(https?:\/\/)[^\s/@:]+:[^\s/@]+@/gi, '$1[REDACTED]@');
