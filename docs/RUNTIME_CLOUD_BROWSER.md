@@ -31,7 +31,7 @@ The normal Runtime remains independently startable without Browserless credentia
 
 Runtime container image now uses Node.js 22 LTS, which supplies the built-in WebSocket client used by the broker; no additional npm dependency is introduced.
 
-The session broker defaults to one active session and a four-minute TTL, shorter than the Browserless five-minute server cap. Session IDs are random, bound to the opening owner ID and never written to LOGS. Only the opening owner can issue read-only commands or close that session. The broker closes sessions on expiry and Runtime shutdown.
+The session broker defaults to one active session and a four-minute TTL, shorter than the Browserless five-minute server cap. Session IDs are random, bound to the opening owner ID and never written to LOGS. Only the opening owner can issue read-only commands or close that session. The broker closes sessions on expiry and Runtime shutdown. Lifecycle audit events (open, read-only command request, close and expiry) flow to Runtime stdout/LOGS without session tokens, page content or session IDs. Runtime and Browserless Compose logs both use bounded 10 MiB × 3-file rotation.
 
 ## Performance and capacity
 
