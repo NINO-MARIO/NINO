@@ -148,6 +148,12 @@ ok(/none/.test(obs._format({ page: {}, app: {} })), 'empty report says none');
   ok(!/object-secret|bearer-secret-value/.test(entries.map(x => x.msg).join(' ')) && /REDACTED/.test(entries.map(x => x.msg).join(' ')), 'structured objects and bearer credentials are redacted before buffering');
   const cleanUrl = safe.sanitize('https://example.test/app?access_token=page-secret');
   ok(!/page-secret/.test(cleanUrl) && /access_token=\\[REDACTED\\]/.test(cleanUrl), 'sensitive URL query values are redacted');
+
+  const cleanBasic = safe.sanitize('Authorization: Basic basic-secret-value');
+  const cleanCookie = safe.sanitize('Cookie: sid=cookie-secret-value; other=another-secret');
+  ok(!/basic-secret-value/.test(cleanBasic) && /REDACTED/.test(cleanBasic), 'Basic authorization credentials are redacted');
+  ok(!/cookie-secret-value|another-secret/.test(cleanCookie) && /REDACTED/.test(cleanCookie), 'cookie header values are redacted');
+
   const report = safe._format({ app: {}, page: { url: 'https://example.test/app?token=page-secret' },
     errors: [{ t: Date.now(), tag: 'window', msg: 'password=hunter2' }],
     nativeLog: [{ l: 'E', tag: 'native', msg: 'api_key=native-secret' }], crash: 'Bearer crash-secret-value' });
