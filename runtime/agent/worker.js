@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
+const { createAuditLog } = require('./audit-log');
 const { createRuntimeHttpServer } = require('./http-adapter');
 const { createRepairSupervisor } = require('./repair-supervisor');
 const { createBrowserlessProvider } = require('./browserless-provider');
@@ -21,8 +22,17 @@ if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
 const statePath = path.resolve(process.env.NINO_RUNTIME_STATE_PATH || '.nino/runtime/state.json');
 const host = process.env.NINO_RUNTIME_HOST || '127.0.0.1';
 const port = Number(process.env.NINO_RUNTIME_PORT || 8787);
+const auditLog = createAuditLog({ filePath: process.env.NINO_RUNTIME_LOG_PATH || statePath + '.logs.jsonl' });
+function emitEvent(event) {
+  process.stdout.write(JSON.stringify(event) + '\\n');
+  auditLog.append(event).catch(error => {
+    process.stderr.write('NINO audit log append failed: ' + String(error.message || error) + '\\n');
+  });
+}
 let browserSessions = null;
 const handlers = {
+  'runtime.logs.status': async () => auditLog.status(),
+  'runtime.logs.query': async payload => ({ entries: await auditLog.query({ limit: payload.limit }) }),
   ...createGitHubReadOnlyHandlers({
     repository: process.env.NINO_RUNTIME_GITHUB_REPOSITORY || 'NINO-MARIO/NINO',
     token: process.env.NINO_RUNTIME_GITHUB_TOKEN || '',
@@ -150,11 +160,14 @@ async function shutdown(signal) {
   if (browserSessions) await browserSessions.closeAll();
   await repairSupervisor.stop();
   await agent.stop();
+  await auditLog.close();
 }
 process.once('SIGINT', () => shutdown('SIGINT').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
 process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
 
 (async () => {
+  await auditLog.open();
+  await auditLog.append({ type: 'runtime.starting', at: new Date().toISOString(), host, port });
   await agent.start();
   repairSupervisor.start();
   await new Promise((resolve, reject) => {
@@ -165,5 +178,6 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
 })().catch(async error => {
   process.stderr.write('NINO runtime failed to start: ' + String(error.message || error) + '\n');
   await agent.stop().catch(() => {});
+  await auditLog.close().catch(() => {});
   process.exitCode = 1;
 });
