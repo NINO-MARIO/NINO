@@ -110,6 +110,14 @@ async function run() {
   assert.equal((await verifyStore.getTask('task-runtime-close-drain')).payload.durable, true);
   await verifyStore.close();
 
+  const corruptPath = path.join(root, 'corrupt-state.json');
+  fs.writeFileSync(corruptPath, JSON.stringify({
+    schema_version: 1, updated_at: new Date().toISOString(), tasks: [{ task_id: 'broken-record' }],
+  }));
+  const corruptStore = createFileStore({ statePath: corruptPath });
+  await assert.rejects(corruptStore.open(), /malformed or duplicate task records/);
+  assert.equal(fs.existsSync(corruptPath + '.lock'), false, 'failed recovery must release its lock');
+
   fs.rmSync(root, { recursive: true, force: true });
   console.log('persistent runtime agent: regression assertions passed');
 }
