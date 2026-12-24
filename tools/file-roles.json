@@ -560,5 +560,8 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
+  "runtime/agent/repair-supervisor.js": "Bounded in-process Runtime self-repair: expired-lease recovery, queue diagnostics, offline agent restart budget; trusted actions only.",
+  "runtime/agent/repair-supervisor.test.js": "Offline regression tests for Runtime self-repair lease recovery, bounded restarts, diagnostics and graceful shutdown.",
+  "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md": "Architecture, safety boundaries, configuration and deployment limits for the Runtime self-repair supervisor."
 }
