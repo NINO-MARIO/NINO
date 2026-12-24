@@ -26,7 +26,7 @@ assert.match(service, /^Restart=on-failure$/m);
 assert.match(service, /^NoNewPrivileges=true$/m);
 assert.match(service, /^ProtectSystem=strict$/m);
 assert.match(service, /^StateDirectory=nino-runtime$/m);
-assert.match(service, /^NINO_RUNTIME_HOST=127\.0\.0\.1$/m);
+assert.match(service, /^Environment=NINO_RUNTIME_HOST=127\.0\.0\.1$/m);
 assert.match(envExample, /REPLACE_WITH_AT_LEAST_32_RANDOM_BYTES/);
 assert.doesNotMatch(envExample, /(?:gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/);
 
