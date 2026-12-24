@@ -336,22 +336,29 @@ function createRuntimeAgent(options = {}) {
   if (handlerTypes.some(type => !TYPE_RE.test(type) || typeof handlers[type] !== 'function')) {
     throw new Error('handlers must map safe task type names to functions');
   }
-  let running = false, loopPromise = null, activeController = null;
-  function emit(type, details) {
-    try { onEvent({ type, at: new Date().toISOString(), agent_id: agentId, details: details || {} }); }
+  const workerCount = options.workerCount === undefined ? 1 : options.workerCount;
+  if (!Number.isInteger(workerCount) || workerCount < 1 || workerCount > 8 || agentId.length > 120) {
+    throw new Error('runtime worker count or agent identity is invalid');
+  }
+  const workerIds = Array.from({ length: workerCount }, (_, index) =>
+    workerCount === 1 ? agentId : agentId + '-w' + (index + 1));
+  let running = false, loopPromises = [], activeControllers = new Map();
+  function emit(type, details, workerId) {
+    try { onEvent({ type, at: new Date().toISOString(), agent_id: agentId, worker_id: workerId || null, details: details || {} }); }
     catch (_) { /* observability callbacks cannot crash the worker */ }
   }
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function tick() {
-    const task = await store.claimNext(agentId, leaseMs, handlerTypes);
+  async function tick(workerId) {
+    const ownerId = workerId || agentId;
+    const task = await store.claimNext(ownerId, leaseMs, handlerTypes);
     if (!task) return false;
     if (!running) {
-      await store.fail(task.task_id, agentId, task.fencing_token, new Error('runtime stopped before handler start'));
+      await store.fail(task.task_id, ownerId, task.fencing_token, new Error('runtime stopped before handler start'));
       return true;
     }
     const handler = handlers[task.task_type];
     const controller = new AbortController();
-    activeController = controller;
+    activeControllers.set(ownerId, controller);
     let timedOut = false;
     const timeout = setTimeout(() => {
       timedOut = true;
@@ -361,39 +368,39 @@ function createRuntimeAgent(options = {}) {
     const heartbeat = setInterval(() => {
       if (heartbeatInFlight || controller.signal.aborted) return;
       heartbeatInFlight = true;
-      store.heartbeat(task.task_id, agentId, task.fencing_token, leaseMs)
+      store.heartbeat(task.task_id, ownerId, task.fencing_token, leaseMs)
         .catch(error => controller.abort(error))
         .finally(() => { heartbeatInFlight = false; });
     }, Math.max(100, Math.floor(leaseMs / 3)));
-    emit('task.started', { task_id: task.task_id, task_type: task.task_type, attempt: task.attempts });
+    emit('task.started', { task_id: task.task_id, task_type: task.task_type, attempt: task.attempts }, ownerId);
     try {
       const result = await Promise.race([
         Promise.resolve().then(() => handler(clone(task.payload), {
           task: clone(task), signal: controller.signal,
-          heartbeat: () => store.heartbeat(task.task_id, agentId, task.fencing_token, leaseMs),
+          heartbeat: () => store.heartbeat(task.task_id, ownerId, task.fencing_token, leaseMs),
         })),
         new Promise((_, reject) => controller.signal.addEventListener('abort', () =>
           reject(controller.signal.reason || new Error('task aborted')), { once: true })),
       ]);
       if (controller.signal.aborted) throw controller.signal.reason || new Error('task aborted');
-      await store.complete(task.task_id, agentId, task.fencing_token, result);
-      emit('task.completed', { task_id: task.task_id, attempt: task.attempts });
+      await store.complete(task.task_id, ownerId, task.fencing_token, result);
+      emit('task.completed', { task_id: task.task_id, attempt: task.attempts }, ownerId);
     } catch (error) {
       try {
-        const updated = await store.fail(task.task_id, agentId, task.fencing_token, error);
-        emit('task.failed_attempt', { task_id: task.task_id, state: updated.state, attempt: task.attempts, timed_out: timedOut });
+        const updated = await store.fail(task.task_id, ownerId, task.fencing_token, error);
+        emit('task.failed_attempt', { task_id: task.task_id, state: updated.state, attempt: task.attempts, timed_out: timedOut }, ownerId);
       } catch (leaseError) {
-        emit('task.lease_lost', { task_id: task.task_id, reason: String(leaseError.message || leaseError).slice(0, 300) });
+        emit('task.lease_lost', { task_id: task.task_id, reason: String(leaseError.message || leaseError).slice(0, 300) }, ownerId);
       }
     } finally {
       clearTimeout(timeout); clearInterval(heartbeat);
-      if (activeController === controller) activeController = null;
+      if (activeControllers.get(ownerId) === controller) activeControllers.delete(ownerId);
     }
     return true;
   }
-  async function loop() {
+  async function loop(workerId) {
     while (running) {
-      const worked = await tick();
+      const worked = await tick(workerId);
       if (!worked && running) await sleep(pollMs);
     }
   }
@@ -404,22 +411,31 @@ function createRuntimeAgent(options = {}) {
       try { await store.recoverExpired(); }
       catch (error) { await store.close().catch(() => {}); throw error; }
       running = true;
-      loopPromise = loop().catch(error => { emit('runtime.fatal', { reason: String(error.message || error).slice(0, 500) }); running = false; });
-      emit('runtime.started', { supported_task_types: handlerTypes, state_path: store.statePath || null });
-      return { started: true };
+      loopPromises = workerIds.map(workerId => loop(workerId).catch(error => {
+        emit('runtime.worker_loop_failed', { reason: String(error.message || error).slice(0, 500) }, workerId);
+        running = false;
+      }));
+      emit('runtime.started', { supported_task_types: handlerTypes, state_path: store.statePath || null, worker_count: workerCount, worker_ids: workerIds });
+      return { started: true, worker_count: workerCount };
     },
     async stop() {
-      if (!running && !loopPromise) return { stopped: true };
+      if (!running && loopPromises.length === 0) return { stopped: true };
       running = false;
-      if (activeController) activeController.abort(new Error('runtime is shutting down'));
-      if (loopPromise) await loopPromise;
-      loopPromise = null;
+      for (const controller of activeControllers.values()) controller.abort(new Error('runtime is shutting down'));
+      if (loopPromises.length) await Promise.all(loopPromises);
+      loopPromises = [];
       await store.close();
-      emit('runtime.stopped', {});
+      emit('runtime.stopped', { worker_count: workerCount });
       return { stopped: true };
     },
-    async tick() { if (!running) throw new Error('runtime is not running'); return tick(); },
-    status() { return { state: running ? (activeController ? 'busy' : 'idle') : 'offline', agent_id: agentId, supported_task_types: handlerTypes }; },
+    async tick() { if (!running) throw new Error('runtime is not running'); return tick(workerIds[0]); },
+    status() {
+      return {
+        state: running ? (activeControllers.size ? 'busy' : 'idle') : 'offline',
+        agent_id: agentId, worker_count: workerCount, active_workers: activeControllers.size,
+        worker_ids: workerIds, supported_task_types: handlerTypes,
+      };
+    },
   };
 }
 
