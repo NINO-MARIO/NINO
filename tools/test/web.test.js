@@ -644,6 +644,32 @@ c2.ninoSys._hook();
       'merge guard compares the exact PR head against the current base branch');
   }
 
+
+  console.log('== NINO Command Atelier v3 visual contract');
+  {
+    const uiCss = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+    const uiHtml = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+    ok(uiCss.includes('--n-cyan:#76eaff') && uiCss.includes('--n-accent:#b5a4ff'),
+      'Command Atelier keeps the Purple House violet/cyan visual tokens');
+    ok(uiCss.includes('#nino-console .nc-card') && uiCss.includes('#nino-drawer') && uiCss.includes('#nino-shelf'),
+      'shared design layer reaches Console, home drawer and skill library');
+    ok(uiCss.includes('prefers-reduced-motion:reduce') && uiCss.includes('prefers-contrast:more'),
+      'motion and high-contrast preferences have explicit presentation fallbacks');
+    ok(uiCss.includes('min-height:44px') && uiCss.includes('env(safe-area-inset-bottom'),
+      'touch targets and bottom safe-area are considered');
+    ok(uiHtml.includes('nino-brand-kicker') && uiHtml.includes('aria-modal="true"'),
+      'chat shell exposes the Command Deck identity and dialog semantics');
+    eq(manifest.theme_color, '#080A17', 'installed app theme color matches Command Atelier');
+    [
+      'mode-code','mode-roleplay','mode-mim','btn-send','btn-cancel','prompt-input',
+      'btn-character','btn-settings','btn-memory-toggle','btn-undo','btn-reset-session',
+      'btn-img','btn-uimode','btn-bubble','nino-review','hdr-more',
+      'memory-export-btn','memory-import-btn','memory-clear-btn','cfg-provider',
+      'cfg-api-key','logs-panel','logs-copy','logs-close'
+    ].forEach(id => ok(uiHtml.includes('id="' + id + '"'), 'existing feature entry point remains: ' + id));
+  }
+
   await require('./claude-session-bridge.test.js').run();
 
   // Repository-work Council contracts run in the existing trusted browser test lane.
