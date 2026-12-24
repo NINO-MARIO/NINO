@@ -51,6 +51,7 @@ if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSER
     token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
     maxSessions: Number(process.env.NINO_RUNTIME_BROWSER_MAX_SESSIONS || 1),
     sessionTtlMs: Number(process.env.NINO_RUNTIME_BROWSER_SESSION_TTL_MS || 240000),
+    onEvent: event => process.stdout.write(JSON.stringify(event) + '\\n'),
   });
   handlers['runtime.cloud-browser.session.open'] = async (payload, context) =>
     browserSessions.open(payload.owner_id, context.signal);
