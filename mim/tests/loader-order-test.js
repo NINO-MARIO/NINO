@@ -50,9 +50,7 @@ before('mim/engine/65-model-room.js', 'mim/engine/66-multi-brain-pipeline.js');
 before('mim/engine/66-multi-brain-pipeline.js', 'mim/engine/67-tool-brain.js');
 before('mim/engine/67-tool-brain.js', 'mim/engine/68-primary-fallback.js');
 before('mim/engine/68-primary-fallback.js', 'mim/engine/69-web-unit.js');
-before('mim/engine/69-web-unit.js', 'mim/engine/70-agent-core.js');
-before('mim/engine/70-agent-core.js', 'mim/engine/71-knowledge-agent-adapter.js');
-before('mim/engine/71-knowledge-agent-adapter.js', 'mim/mim.js');
+before('mim/engine/69-web-unit.js', 'mim/mim.js');
 before('mim/engine/50-chat.js', 'mim/mim.js');
 before('mim/mim.js', 'app.js');
 
@@ -68,8 +66,6 @@ assert.ok(swAssets.has('mim/engine/66-multi-brain-pipeline.js'), 'Multi-Brain Pi
 assert.ok(swAssets.has('mim/engine/67-tool-brain.js'), 'Tool Brain is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/68-primary-fallback.js'), 'Primary Fallback is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/69-web-unit.js'), 'Web Unit is in the chat script asset set');
-assert.ok(swAssets.has('mim/engine/70-agent-core.js'), 'MiM Agent Core is in the chat script asset set');
-assert.ok(swAssets.has('mim/engine/71-knowledge-agent-adapter.js'), 'MiM Knowledge Agent adapter is in the chat script asset set');
 
 // The large model weights are intentionally lazy-loaded by MiM on first open, not at app startup.
 for (const file of [
