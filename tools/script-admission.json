@@ -519,9 +519,9 @@
     {
       "path": "runtime/agent/worker.js",
       "change": "A",
-      "purpose": "Provide a minimal process entrypoint with graceful SIGINT/SIGTERM shutdown and only an explicitly registered health-check handler.",
+      "purpose": "Provide the persistent worker process, authenticated command-center HTTP intake, graceful shutdown, and an explicitly registered health-check-only task handler.",
       "rationale": "A portable worker process is required to operate the persistent runtime while keeping unapproved capabilities unavailable by default.",
-      "reuse_check": "Delegates queue, lease, persistence, and lifecycle behavior to runtime-agent.js; no shell, network server, or provider integration.",
+      "reuse_check": "Delegates queue, lease, persistence, lifecycle and authenticated HTTP controls to runtime-agent.js and http-adapter.js; no shell, provider, or arbitrary-code execution.",
       "tests": [
         "runtime/agent/runtime-agent.test.js"
       ]
