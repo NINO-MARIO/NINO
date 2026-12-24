@@ -24,5 +24,23 @@ const result = H.audit(F, {});
 assert(result.books === 2, 'both books should be counted');
 assert(result.volumes.length === 1, 'numbered shelves should be grouped as one series');
 assert(result.volumes[0].numbers.join(',') === '1,2', 'series volume order should be preserved');
+const gapFiles = {
+  'skills/system/series-01/Skill.md': '# series-01\\nเมื่อเริ่มงานให้ตรวจสอบเงื่อนไขและหลักฐาน\\n',
+  'skills/system/series-01/notebook.md': 'บันทึก\\n',
+  'skills/system/series-03/Skill.md': '# series-03\\nเมื่อเริ่มงานให้ตรวจสอบเงื่อนไขและหลักฐาน\\n',
+  'skills/system/series-03/notebook.md': 'บันทึก\\n'
+};
+const gapResult = H.audit({ keys: () => Object.keys(gapFiles), read: k => gapFiles[k] == null ? null : gapFiles[k] }, {});
+assert(gapResult.issues.some(x => /ลำดับขาด: 2/.test(x.msg)), 'missing volume numbers should be reported');
+const crowded = {};
+for (let i = 1; i <= 13; i++) {
+  const name = 'book-' + String(i).padStart(2, '0'), dir = 'skills/system/guardian-01/' + name + '/';
+  crowded[dir + 'Skill.md'] = '# ' + name + '\\nเมื่อเริ่มงานให้ตรวจสอบเงื่อนไขและหลักฐาน\\n';
+  crowded[dir + 'notebook.md'] = 'บันทึก\\n';
+}
+const crowdedResult = H.audit({ keys: () => Object.keys(crowded), read: k => crowded[k] == null ? null : crowded[k] }, {});
+const capacity = crowdedResult.issues.find(x => x.where === 'system/guardian-01' && /เกินขนาดแนะนำ/.test(x.msg));
+assert(capacity && capacity.fix.includes('guardian-02'), 'crowded shelf should recommend next volume in same series');
+
 assert(result.issues.some(x => /:L/.test(x.where)) === false, 'clean skill lines should not create line warnings');
 console.log('lib-health: line diagnostics and numbered series passed');
