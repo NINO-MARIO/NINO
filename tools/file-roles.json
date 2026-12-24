@@ -12,6 +12,7 @@
   "BUILD_STATE.md": "สถานะ GitHub Actions, งาน Build, APK artifact, Release และหลักฐานที่ผูกกับ source SHA ล่าสุด",
   "CHANGES.md": "บันทึกการเปลี่ยนแปลงแบบเล่าเรื่อง (อ่านเมื่อถูกขอ ไม่ต้องอ่านทุกรอบ)",
   "DECISIONS.md": "เหตุผลของการตัดสินใจเชิงสถาปัตยกรรม (ตอบ 'ทำไมเป็นแบบนี้')",
+  "docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md": "MiM knowledge-first AI Agent architecture and additive roadmap for private memory, LLM Wiki, model routing, and runtime integration",
   "HANDOFF.md": "NINO-specific session rules, task-type verification guidance, permanent app-update checks, and archived historical session notes; live GitHub state remains authoritative",
   "NOW.md": "สถานะจริงของโปรเจกต์ สร้างอัตโนมัติจากโค้ด (node tools/make-now.js) อ่านก่อนเริ่มงานทุกครั้ง ห้ามแก้มือ",
   "PROJECT_MAP.md": "แผนที่นำทางไฟล์ โครงสร้างรีโป และเอกสารแหล่งความจริงสำหรับ Agent",
