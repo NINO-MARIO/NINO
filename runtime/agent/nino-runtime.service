@@ -1,0 +1,37 @@
+[Unit]
+Description=NINO Persistent Runtime Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=nino-runtime
+Group=nino-runtime
+WorkingDirectory=/opt/nino/runtime/agent
+EnvironmentFile=/etc/nino-runtime.env
+Environment=NODE_ENV=production
+Environment=NINO_RUNTIME_HOST=127.0.0.1
+Environment=NINO_RUNTIME_PORT=8787
+Environment=NINO_RUNTIME_STATE_PATH=/var/lib/nino-runtime/state.json
+Environment=NINO_RUNTIME_AGENT_ID=nino-runtime-core
+ExecStart=/usr/bin/node /opt/nino/runtime/agent/worker.js
+Restart=on-failure
+RestartSec=5s
+KillSignal=SIGTERM
+TimeoutStopSec=35s
+UMask=0077
+StateDirectory=nino-runtime
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nino-runtime
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

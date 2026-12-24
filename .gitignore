@@ -50,3 +50,4 @@ games/nds/wasm_exec.js
 
 # Python bytecode (สร้างโดยสคริปต์ตรวจ NDS)
 __pycache__/
+.nino/runtime/

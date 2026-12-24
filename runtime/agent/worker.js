@@ -1,0 +1,127 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
+const { createRuntimeHttpServer } = require('./http-adapter');
+const { createGitHubReadOnlyHandlers } = require('./github-observer');
+const { createPolicyEngine } = require('../security/policy-engine');
+const { createDockerSandboxProvider } = require('../security/sandbox-provider');
+const { createRuntimeCommandHandler } = require('../security/command-handler');
+
+const token = process.env.NINO_RUNTIME_API_TOKEN;
+if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
+  process.stderr.write('NINO_RUNTIME_API_TOKEN must be configured with at least 32 bytes.\n');
+  process.exit(1);
+}
+const statePath = path.resolve(process.env.NINO_RUNTIME_STATE_PATH || '.nino/runtime/state.json');
+const host = process.env.NINO_RUNTIME_HOST || '127.0.0.1';
+const port = Number(process.env.NINO_RUNTIME_PORT || 8787);
+const handlers = {
+  ...createGitHubReadOnlyHandlers({
+    repository: process.env.NINO_RUNTIME_GITHUB_REPOSITORY || 'NINO-MARIO/NINO',
+    token: process.env.NINO_RUNTIME_GITHUB_TOKEN || '',
+  }),
+  'runtime.health-check': async () => ({
+    ok: true,
+    runtime: 'nino-persistent-agent',
+    pid: process.pid,
+    uptime_seconds: Math.floor(process.uptime()),
+    checked_at: new Date().toISOString(),
+  }),
+};
+
+let taskTimeoutMs = 10000;
+if (process.env.NINO_RUNTIME_ENABLE_COMMANDS === 'true') {
+  const dockerBin = process.env.NINO_RUNTIME_DOCKER_BIN || 'docker';
+  const dockerProbe = spawnSync(dockerBin, ['info', '--format', '{{.ServerVersion}}'], {
+    shell: false, windowsHide: true, encoding: 'utf8', timeout: 5000,
+  });
+  if (dockerProbe.error || dockerProbe.status !== 0) {
+    throw new Error('sandbox command capability requested, but the host Docker CLI/daemon is unavailable');
+  }
+  const image = process.env.NINO_RUNTIME_SANDBOX_IMAGE || 'node:22-bookworm-slim';
+  const imageProbe = spawnSync(dockerBin, ['image', 'inspect', image], {
+    shell: false, windowsHide: true, encoding: 'utf8', timeout: 5000,
+  });
+  if (imageProbe.error || imageProbe.status !== 0) {
+    throw new Error('sandbox image is not present locally; pull and verify the configured allowlisted image before enabling command execution');
+  }
+  const workspaceRoot = path.resolve(process.env.NINO_RUNTIME_WORKSPACE_ROOT || '.nino/runtime/workspaces');
+  fs.mkdirSync(workspaceRoot, { recursive: true, mode: 0o700 });
+  const rootStat = fs.lstatSync(workspaceRoot);
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+    throw new Error('runtime workspace root must be a real directory, not a symlink');
+  }
+  const realWorkspaceRoot = fs.realpathSync(workspaceRoot);
+  const sandboxTimeoutMs = Number(process.env.NINO_RUNTIME_SANDBOX_TIMEOUT_MS || 300000);
+  if (!Number.isInteger(sandboxTimeoutMs) || sandboxTimeoutMs < 1000 || sandboxTimeoutMs > 300000) {
+    throw new Error('NINO_RUNTIME_SANDBOX_TIMEOUT_MS must be between 1000 and 300000');
+  }
+  const policy = createPolicyEngine();
+  const sandbox = createDockerSandboxProvider({
+    workspaceRoot: realWorkspaceRoot,
+    image,
+    allowedImages: [image],
+    timeoutMs: sandboxTimeoutMs,
+  });
+  handlers['runtime.command.execute'] = createRuntimeCommandHandler({
+    policy,
+    sandbox,
+    workspaceForTask: async taskId => {
+      if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/.test(taskId)) {
+        throw new Error('trusted runtime task identity is invalid');
+      }
+      const taskWorkspace = path.join(realWorkspaceRoot, taskId);
+      fs.mkdirSync(taskWorkspace, { recursive: true, mode: 0o700 });
+      const stat = fs.lstatSync(taskWorkspace);
+      if (stat.isSymbolicLink() || !stat.isDirectory()) {
+        throw new Error('task workspace must be a real directory, not a symlink');
+      }
+      const realTaskWorkspace = fs.realpathSync(taskWorkspace);
+      const relative = path.relative(realWorkspaceRoot, realTaskWorkspace);
+      if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+        throw new Error('task workspace escaped its configured root');
+      }
+      return realTaskWorkspace;
+    },
+  });
+  taskTimeoutMs = sandboxTimeoutMs;
+}
+
+const store = createFileStore({ statePath });
+const agent = createRuntimeAgent({
+  store,
+  agentId: process.env.NINO_RUNTIME_AGENT_ID || 'nino-runtime-core',
+  pollMs: Number(process.env.NINO_RUNTIME_POLL_MS || 1000),
+  leaseMs: 30000,
+  taskTimeoutMs,
+  handlers,
+  onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+});
+const server = createRuntimeHttpServer({ store, agent, token });
+
+let stopping = false;
+async function shutdown(signal) {
+  if (stopping) return;
+  stopping = true;
+  process.stdout.write(JSON.stringify({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() }) + '\n');
+  await new Promise(resolve => server.close(() => resolve()));
+  await agent.stop();
+}
+process.once('SIGINT', () => shutdown('SIGINT').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
+process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
+
+(async () => {
+  await agent.start();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, resolve);
+  });
+  process.stdout.write(JSON.stringify({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() }) + '\n');
+})().catch(async error => {
+  process.stderr.write('NINO runtime failed to start: ' + String(error.message || error) + '\n');
+  await agent.stop().catch(() => {});
+  process.exitCode = 1;
+});
