@@ -113,3 +113,17 @@ The trusted-base PR Freshness Watchdog also evaluates documentation impact whene
 - Generated `NOW.md` remains owned by `tools/make-now.js`; this sentinel does not hand-edit generated state.
 
 The distinction is intentional: documentation freshness requires an explicit decision, while correctness remains subject to review and tests.
+
+
+## 10. CI completion reporting across workflows
+
+The trusted PR Freshness Watchdog also subscribes to completion events from the existing House, Android, Flux-Sim, Script Filter Regression, and trusted PR-admission workflows.
+
+- The reporter runs from the trusted default-branch workflow context; it does not check out or execute PR-head code.
+- It reads the completed run's exact head SHA and Actions job/step conclusions through read-only GitHub API permissions.
+- It publishes a separate Step Summary identifying the upstream workflow, run URL, associated PR when supplied by GitHub, exact SHA, failed jobs/steps, and skipped jobs.
+- A failed, cancelled, timed-out, or otherwise attention-required upstream run makes the reporter run visibly fail as well. This creates a distinct notification path even when the upstream House test job stops before its normal report/comment step.
+- It does not rerun workflows, post commands to agent sessions, modify PRs, merge, deploy, or change permissions.
+- This is event-driven, not a polling daemon. The upstream workflow completion event is the trigger; the existing scheduled freshness scan remains a separate daily safety net.
+
+The original House comment remains the detailed repository-status channel. The trusted completion reporter is the independent failure/status channel; neither is treated as proof of live agent-session delivery.
