@@ -61,6 +61,7 @@ jobs:
         run: |
           node tools/make-now.js
           python3 tools/make-manifests.py
+          node tools/gen-codemap.js --write
       - name: Test APK compatibility and fail-closed signing gates
         run: |
           bash tools/test/apk-compat.test.sh
@@ -101,6 +102,8 @@ jobs:
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
+          node mim/tests/agent-core-test.js
+          node mim/tests/knowledge-agent-adapter-test.js
           node mim/tests/nadia-test.js
           node mim/tests/learn-test.js
           node mim/tests/eval-retrieval.js --gate
