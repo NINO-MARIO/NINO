@@ -12,6 +12,7 @@ check('malformed base SHA fails closed',()=>assert.throws(()=>assessPullRequest(
 check('missing and malformed compare data fail closed',()=>{assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:null}),/compare response/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'behind',behind_by:-1}}),/behind_by/);});
 
 check('documentation change is detected',()=>assert.equal(assessDocsImpact({files:['mim/engine/63-adapters.js','docs/MULTI_BRAIN_ARCHITECTURE.md']}).status,'docs-changed'));
+check('nested module manual counts as documentation',()=>assert.equal(assessDocsImpact({files:['mim/MANUAL_TH.md']}).status,'docs-changed'));
 check('code-only PR requests a documentation review',()=>assert.equal(assessDocsImpact({files:['mim/engine/63-adapters.js'],body:''}).status,'review-required'));
 check('explicit reason can declare documentation unnecessary',()=>assert.equal(assessDocsImpact({files:['mim/tests/example.test.js'],body:'<!-- nino-docs: none | reason: test-only assertion coverage; no runtime behavior changed -->'}).status,'not-needed'));
 check('short no-documentation reason is not accepted',()=>assert.equal(assessDocsImpact({files:['mim/engine/63-adapters.js'],body:'<!-- nino-docs: none | reason: none -->'}).status,'review-required'));
