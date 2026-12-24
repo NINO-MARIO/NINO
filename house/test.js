@@ -1060,7 +1060,9 @@ check('agent resources: planner is deterministic, advisory and never writes assi
   assert.strictEqual(agentResources.planAllocations(snapshot, [Object.assign({}, requests[0], { privileged: true })], NOW).unallocated[0].reason.includes('unknown field privileged'), true);
 });
 
-runRuntimeTest(process.execPath, [path.join(__dirname, '..', 'runtime', 'agent', 'runtime-agent.test.js')], { stdio: 'inherit' });
+for (const runtimeTest of ['runtime-agent.test.js', 'runtime-server.test.js']) {
+  runRuntimeTest(process.execPath, [path.join(__dirname, '..', 'runtime', 'agent', runtimeTest)], { stdio: 'inherit' });
+}
 
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');
