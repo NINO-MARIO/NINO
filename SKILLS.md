@@ -8,7 +8,8 @@
 2. Read [NOW.md](NOW.md) for the generated current file/tool/skill map.
 3. Read [Skill.md](Skill.md) for stable repository rules.
 4. Select the task skill using [skills/_gates.md](skills/_gates.md).
-5. Read the selected Skill.md and relevant notebook.md before acting; record durable lessons in the notebook after the task.
+5. Read the selected Skill.md and relevant notebook.md before acting.
+6. At every meaningful task boundary, run the skill-evolution review: record useful lessons, detect repeats, and promote only verified reusable improvements.
 
 ## Project intelligence routing
 
@@ -29,10 +30,14 @@
 | Testing | **skills/code/testing/** | Test-first and regression workflows |
 | Web/mobile UI | **skills/code/web-files/** | HTML workbench and mobile UI repair |
 | Language | **skills/lang/** | Thai text and language handling |
-| Library maintenance | **skills/library/** | Skill writing, notebook continuity, library and pointer audits |
+| Library maintenance | **skills/library/** | Skill writing, notebook continuity, automatic skill evolution, library and pointer audits |
 | Android | **skills/system/android/** | Native Android work |
 | Repository operations | **skills/system/repo-self/** | GitHub operations, PR coordination, repository exploration and self-maintenance |
 | Work/comms | **skills/work/comms/** | Technical reports and stakeholder communication |
+
+## Automatic skill evolution
+
+After meaningful work, NINO reviews what it learned without waiting for a separate owner prompt. It records the observation in the relevant notebook, checks for duplicates, and turns repeated or independently verified lessons into a candidate skill improvement. Existing skills are improved additively before creating a new skill. Promotion requires reproducible evidence, library/route validation, and the normal repository PR/CI process. Learning never grants new tool permissions, bypasses owner approval, or installs third-party code automatically. Operating procedure: [skill-evolution](skills/library/keep/skill-evolution/Skill.md).
 
 ## Repository-operation routing
 

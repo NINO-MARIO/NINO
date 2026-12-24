@@ -576,5 +576,9 @@
   "runtime/agent/audit-log.js": "NINO-native durable append-only Runtime LOGS journal with SHA-256 hash-chain verification, bounded retention and sensitive-field minimization.",
   "runtime/agent/audit-log.test.js": "Offline regression tests for native Runtime LOGS integrity, ordering, redaction, capacity and restart recovery.",
   "mim/engine/53-skills.js": "เครื่องมือทักษะ MiM แบบกำหนดผลแน่นอน รวม parser เลขคณิตที่เปิดให้ Math Brain เรียกใช้ผ่าน API แบบ bounded",
-  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain"
+  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain",
+  "skills/library/keep/skill-evolution/Skill.md": "วงจรเรียนรู้และยกระดับบทเรียนเป็นสกิลแบบมีหลักฐาน",
+  "skills/library/keep/skill-evolution/notebook.md": "บันทึกประสบการณ์ของวงจร skill-evolution",
+  "skills/library/keep/skill-evolution/docs.md": "เกณฑ์ candidate, verification, promotion และ rollback ของสกิล",
+  ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้"
 }
