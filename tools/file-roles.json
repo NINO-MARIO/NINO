@@ -580,5 +580,7 @@
   "skills/library/keep/skill-evolution/Skill.md": "วงจรเรียนรู้และยกระดับบทเรียนเป็นสกิลแบบมีหลักฐาน",
   "skills/library/keep/skill-evolution/notebook.md": "บันทึกประสบการณ์ของวงจร skill-evolution",
   "skills/library/keep/skill-evolution/docs.md": "เกณฑ์ candidate, verification, promotion และ rollback ของสกิล",
-  ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้"
+  ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้",
+  "docs/SKILL_LIBRARY_HEALTH.md": "เกณฑ์สุขภาพหอสมุดระดับเล่ม/บรรทัด และการขยายชั้นเป็นซีรีส์หลายเล่มโดยรักษาเส้นทางเดิม",
+  "tools/test/lib-health.test.js": "Regression tests for skill-library line diagnostics and numbered volume grouping"
 }
