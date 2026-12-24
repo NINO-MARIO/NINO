@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
+  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, agentRuntime: null, workspaceStore: null, atomicCoordinator: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
 
   const APPEARANCE_KEY = 'nino_mim_appearance_v1';
   const APPEARANCES = {
@@ -691,6 +691,20 @@
 
     state.bus = bus;
     state.store = store;
+    // Attach the first local-only Agent bridge to the existing store/retrieval objects.
+    if (N.MiMAgentBridge && typeof N.MiMAgentBridge.attach === 'function') {
+      try { state.agentRuntime = N.MiMAgentBridge.attach(store, retrieval); } catch (error) { state.agentRuntime = null; }
+    }
+    // Workspace/Atomic are additive and isolated from legacy personal-memory keys.
+    if (N.MiMWorkspace && N.MiMAtomic) {
+      try {
+        state.workspaceStore = N.MiMWorkspace.create();
+        state.atomicCoordinator = N.MiMAtomic.create({ workspace: state.workspaceStore });
+      } catch (error) {
+        state.workspaceStore = null;
+        state.atomicCoordinator = null;
+      }
+    }
     state.booted = true;
 
     bubble('nino', 'สวัสดีค่ะ นี่คือมิ้ม ระบบตอบคำถามที่ทำงานในเครื่องของคุณ ใช้โมเดลตัวอักษรที่เขียนเองช่วยเลือกคำตอบและเติมคำ ไม่เรียกบริการภายนอก ถ้าอยากสอนฉัน กดปุ่มคำถาม พิมพ์คำถาม แล้วกดคำตอบค่ะ ถ้าอยากให้พี่นาเดียร์ช่วยตอบด้วย กดปุ่มนาเดียร์ได้ค่ะ', '', null, 'mim');
@@ -1486,6 +1500,29 @@
       };
     },
     getCloudState: function () { const target = CLOUD_MAGNET_TARGETS[state.cloud.targetIndex]; return { appearance: state.appearance, mood: $('mim-cloud') ? $('mim-cloud').getAttribute('data-mood') : 'idle', magneticMotion: $('mim-cloud') ? $('mim-cloud').getAttribute('data-magnet-motion') === 'true' : false, magneticTarget: target ? target.name : null, gridColumns: CLOUD_MAGNET_COLUMNS, gridRows: CLOUD_MAGNET_ROWS, gridPointCount: CLOUD_MAGNET_TARGETS.length, gridColumn: target ? target.column : null, gridRow: target ? target.row : null }; },
+    runtime: Object.freeze({
+      runKnowledgeTask: function (goal, options) {
+        if (!state.agentRuntime) return Promise.resolve({ status: 'unavailable', errorCode: 'MIM_AGENT_RUNTIME_UNAVAILABLE', steps: [] });
+        return state.agentRuntime.runKnowledgeTask(goal, options);
+      },
+      runWikiTask: function (goal, options) {
+        if (!state.agentRuntime) return Promise.resolve({ status: 'unavailable', errorCode: 'MIM_AGENT_RUNTIME_UNAVAILABLE', steps: [] });
+        return state.agentRuntime.runWikiTask(goal, options);
+      },
+      listTools: function () { return state.agentRuntime ? state.agentRuntime.listTools() : []; },
+      wikiInbox: function () { return state.agentRuntime ? state.agentRuntime.wikiInbox : null; }
+    }),
+    workspace: Object.freeze({
+      list: function () { return state.workspaceStore ? state.workspaceStore.list() : []; },
+      get: function (id) { return state.workspaceStore ? state.workspaceStore.get(id) : null; },
+      create: function (input) { return state.workspaceStore ? state.workspaceStore.create(input) : { ok: false, code: 'WORKSPACE_UNAVAILABLE' }; },
+      read: function (id, key) { return state.workspaceStore ? state.workspaceStore.read(id, key) : { ok: false, code: 'WORKSPACE_UNAVAILABLE' }; },
+      beginAtomic: function (input) { return state.atomicCoordinator ? state.atomicCoordinator.begin(input) : { ok: false, code: 'ATOMIC_UNAVAILABLE' }; },
+      stageAtomic: function (operationId, mutation) { return state.atomicCoordinator ? state.atomicCoordinator.stage(operationId, mutation) : { ok: false, code: 'ATOMIC_UNAVAILABLE' }; },
+      previewAtomic: function (operationId) { return state.atomicCoordinator ? state.atomicCoordinator.preview(operationId) : { ok: false, code: 'ATOMIC_UNAVAILABLE' }; },
+      commitAtomic: function (operationId) { return state.atomicCoordinator ? state.atomicCoordinator.commit(operationId) : { ok: false, code: 'ATOMIC_UNAVAILABLE' }; },
+      abortAtomic: function (operationId, reason) { return state.atomicCoordinator ? state.atomicCoordinator.abort(operationId, reason) : { ok: false, code: 'ATOMIC_UNAVAILABLE' }; }
+    }),
     agent: Object.freeze({
       capabilities: function () { return inspectAgentSurface().capabilities.slice(); },
       inspect: inspectAgentSurface,
