@@ -39,6 +39,10 @@ async function run() {
   assert.equal(failed.state, 'queued');
   assert.equal(failed.attempts, 1);
   assert.ok(Date.parse(failed.available_at) > Date.now());
+  fakeClock.value += 1000;
+  const retryClaim = await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']);
+  assert.equal(retryClaim.task_id, 'task-runtime-retry');
+  await store.complete(retryClaim.task_id, 'runtime-worker-001', retryClaim.fencing_token, { retried: true });
 
   await store.enqueue({ task_id: 'task-runtime-unhandled', task_type: 'runtime.not-registered', payload: {} });
   assert.equal(await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']), null);
