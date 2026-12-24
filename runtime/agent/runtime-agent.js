@@ -70,6 +70,7 @@ function createFileStore(options = {}) {
   let lockId = null;
   let opened = false;
   let closing = false;
+  let persistenceError = null;
   let persistTail = Promise.resolve();
 
   function freshState() { return { schema_version: 1, updated_at: nowIso(clock), tasks: [] }; }
@@ -137,10 +138,13 @@ function createFileStore(options = {}) {
       try { await fs.promises.rename(temp, statePath); }
       catch (error) { await fs.promises.unlink(temp).catch(() => {}); throw error; }
     });
-    persistTail = operation.catch(() => {});
+    persistTail = operation.catch(error => { persistenceError = error; });
     return operation;
   }
-  function requireOpen() { if (!opened || closing || !state) throw new Error('runtime store is not open or is closing'); }
+  function requireOpen() {
+    if (!opened || closing || !state) throw new Error('runtime store is not open or is closing');
+    if (persistenceError) throw new Error('runtime persistence failed; restart is required before accepting more work');
+  }
   function ownedTask(taskId, ownerId, fencingToken) {
     const task = state.tasks.find(item => item.task_id === taskId);
     if (!task || task.state !== 'running' || !task.lease ||
@@ -172,7 +176,7 @@ function createFileStore(options = {}) {
     async open() {
       if (opened) return;
       await acquireLock();
-      try { state = await readState(); opened = true; closing = false; await persist(); }
+      try { state = await readState(); opened = true; closing = false; persistenceError = null; await persist(); }
       catch (error) {
         try {
           const current = JSON.parse(await fs.promises.readFile(lockPath, 'utf8'));
@@ -181,6 +185,7 @@ function createFileStore(options = {}) {
         opened = false;
         closing = false;
         state = null;
+        persistenceError = null;
         lockId = null;
         throw error;
       }
