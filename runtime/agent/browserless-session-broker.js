@@ -29,7 +29,12 @@ function createBrowserlessSessionBroker(options = {}) {
   }
 
   const sessions = new Map();
+  const onEvent = typeof options.onEvent === 'function' ? options.onEvent : () => {};
   let shuttingDown = false;
+  function emit(type, details = {}) {
+    try { onEvent({ type: 'runtime.cloud-browser.session.' + type, at: new Date().toISOString(), ...details }); }
+    catch (_) { /* LOGS must never interrupt browser lifecycle */ }
+  }
   function fail(message) { return new Error(message); }
   function remove(session, reason) {
     if (!sessions.has(session.id)) return;
@@ -99,6 +104,7 @@ function createBrowserlessSessionBroker(options = {}) {
       });
       socket.addEventListener('close', () => remove(session, 'Browserless session disconnected'));
       socket.addEventListener('error', () => remove(session, 'Browserless session failed'));
+      emit('opened', { owner_id: ownerId, expires_at: new Date(session.expiresAt).toISOString() });
       return Object.freeze({
         session_id: session.id, owner_id: ownerId, provider: 'browserless',
         expires_at: new Date(session.expiresAt).toISOString(),
@@ -126,6 +132,7 @@ function createBrowserlessSessionBroker(options = {}) {
     const safeParams = method === 'snapshot'
       ? { maxElements: Math.min(100, Math.max(1, Number.isInteger(params.maxElements) ? params.maxElements : 100)) }
       : {};
+    emit('command_requested', { owner_id: ownerId, method });
     const id = session.nextId++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -147,6 +154,7 @@ function createBrowserlessSessionBroker(options = {}) {
     if (!session) return { closed: true, already_closed: true };
     if (session.ownerId !== ownerId) throw fail('Browserless session was not found for this owner');
     remove(session, 'Browserless session closed by its owner');
+    emit('closed', { owner_id: ownerId, reason: 'owner_request' });
     try { session.socket.close(1000, 'owner closed session'); } catch (_) {}
     return { closed: true, already_closed: false };
   }
@@ -165,6 +173,7 @@ function createBrowserlessSessionBroker(options = {}) {
     for (const session of Array.from(sessions.values())) {
       if (Date.now() >= session.expiresAt) {
         remove(session, 'Browserless session expired');
+        emit('expired', { owner_id: session.ownerId });
         try { session.socket.close(1000, 'expired'); } catch (_) {}
       }
     }
