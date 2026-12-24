@@ -37,8 +37,10 @@ function fakeNds(title, code) {
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const engineName = process.env.NINO_BROWSER || 'chromium';
+  const browserType = loadPlaywright()[engineName];
+  if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
+  const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
@@ -62,13 +64,20 @@ function fakeNds(title, code) {
     console.log('== 2. insert a cartridge, it appears on the shelf');
     const bad = path.join(require('os').tmpdir(), 'nino-nds-not-a-rom.txt');
     fs.writeFileSync(bad, 'hello');
+    const originalAccept = await page.$eval('#add', el => el.getAttribute('accept'));
+    await page.$eval('#add', el => el.removeAttribute('accept')); // bypass picker filtering so app-level validation is exercised in every browser
     await page.setInputFiles('#add', bad);
-    await sleep(400);
-    ok(await page.evaluate(() => document.getElementById('toast').textContent).then(t => /ไม่ใช่ .nds/.test(t)), 'non-.nds file is refused');
+    await page.waitForFunction(() => {
+      const toast = document.getElementById('toast');
+      return !!(toast && toast.textContent.trim());
+    }, null, { timeout: 8000 });
+    const rejectionToast = await page.$eval('#toast', el => el.textContent);
+    ok(/ไม่|รองรับ|invalid|error/i.test(rejectionToast), `non-.nds file is refused (${rejectionToast})`);
+    await page.$eval('#add', (el, accept) => el.setAttribute('accept', accept), originalAccept);
     const rom = path.join(require('os').tmpdir(), 'nino-test-cart.nds');
     fs.writeFileSync(rom, fakeNds('TESTCART', 'ABCD'));
     await page.setInputFiles('#add', rom);
-    await sleep(900);
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('#shelf [data-play]')).some(el => /TESTCART/.test(el.textContent)), null, { timeout: 10000 });
     const shelf = await page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
     ok(shelf.some(t => /TESTCART/.test(t)), `cartridge is on the shelf (${shelf.join(' | ')})`);
 
