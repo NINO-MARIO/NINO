@@ -247,7 +247,7 @@
       P.appendChild(card('ตัวชี้วัด', [h('div', { id: 'nc-met', class: 'nc-pre', text: '…' })]));
       P.appendChild(card('Log เนทีฟ + JS', [h('div', { id: 'nc-lg', class: 'nc-lg', text: '…' })]));
     }
-    if (!N) { P.querySelector('#nc-lg').textContent = 'ไม่มี log เนทีฟในเบราว์เซอร์ — แสดง error ของหน้าเว็บแทน\n' + window.ninoObs.ring().slice(-60).map(function (x) { return new Date(x.t).toISOString().slice(11, 19) + ' ' + safeLog(x.l, 8) + '/' + safeLog(x.tag, 64) + ': ' + safeLog(x.msg, 700).split('\n')[0]; }).join('\n'); return; }
+    if (!N) { P.querySelector('#nc-lg').textContent = 'ไม่มี log เนทีฟในเบราว์เซอร์ — แสดง error ของหน้าเว็บแทน\n' + window.ninoObs.ring().slice(-60).map(function (x) { return new Date(x.t).toISOString().slice(11, 19) + ' ' + safeLog(x.l, 8) + '/' + safeLog(x.tag, 64) + ': ' + safeLog(x.msg, 700).split(' ⏎ ')[0]; }).join('\n'); return; }
     var level = P.querySelector('#nc-lvl').value;
     try {
       var lg = await N.call('log.tail', { n: 150, level: level }), box = P.querySelector('#nc-lg'); box.textContent = '';
