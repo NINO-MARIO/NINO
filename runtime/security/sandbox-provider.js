@@ -174,7 +174,7 @@ function createDockerSandboxProvider(options = {}) {
     });
     // --rm cleans up after normal exit. On client timeout/stream interruption,
     // best-effort explicit removal prevents orphaned named containers.
-    if (timedOut || result.exitCode === null) {
+    if (timedOut || truncated || result.exitCode === null) {
       await new Promise(resolve => {
         let cleanup;
         try {
