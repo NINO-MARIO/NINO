@@ -166,15 +166,8 @@
         "runtime/agent/worker.test.js",
         "runtime/agent/github-observer.test.js"
       ],
-      "preserves": [
-        "HOUSE-BUS-DELIVERY",
-        "HOUSE-COORDINATION",
-        "HOUSE-LEARNING-CAMPUS",
-        "HOUSE-MINI-AGENT-COUNCIL",
-        "HOUSE-RESOURCE-ADVISORY"
-      ],
+      "preserves": [],
       "current_capabilities": [
-        "HOUSE-STATUS-BUILDER",
         "HOUSE-TEST-RUNNER-ORCHESTRATION"
       ]
     },
