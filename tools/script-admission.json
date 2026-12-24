@@ -857,6 +857,16 @@
       ]
     },
     {
+      "path": "runtime/agent/browserless-session-broker.test.js",
+      "change": "A",
+      "purpose": "Regression-test the Browserless WebSocket broker's owner binding, bounded capacity, read-only command allowlist, result limits and cleanup behavior.",
+      "rationale": "Session lifecycle and protocol access must remain restricted and deterministic without connecting to a real browser service.",
+      "reuse_check": "Uses injected fake WebSocket events and Node assert only; the trusted House test runner invokes this suite with no network or external service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
       "path": "runtime/agent/cloud-browser-provider.test.js",
       "change": "A",
       "purpose": "Verify Browserless endpoint validation, token authentication, bounded timeout, response handling and secret-safe evidence.",
