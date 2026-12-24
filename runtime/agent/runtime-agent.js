@@ -12,6 +12,7 @@ const TYPE_RE = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+){0,7}$/;
 const MAX_TASKS = 10000;
 const MAX_PAYLOAD_BYTES = 32768;
 const MAX_RESULT_BYTES = 32768;
+const MAX_STATE_BYTES = 64 * 1024 * 1024;
 
 function nowIso(clock) { return new Date(clock()).toISOString(); }
 function jsonBytes(value, max, label) {
@@ -65,6 +66,10 @@ function createFileStore(options = {}) {
   const statePath = path.resolve(options.statePath || '.nino/runtime/state.json');
   const lockPath = statePath + '.lock';
   const clock = options.clock || Date.now;
+  const maxStateBytes = options.maxStateBytes === undefined ? MAX_STATE_BYTES : options.maxStateBytes;
+  if (!Number.isInteger(maxStateBytes) || maxStateBytes < 1024 || maxStateBytes > MAX_STATE_BYTES) {
+    throw new Error('runtime state size limit must be between 1 KiB and 64 MiB');
+  }
   const host = options.host || os.hostname();
   let state = null;
   let lockId = null;
@@ -76,6 +81,8 @@ function createFileStore(options = {}) {
   function freshState() { return { schema_version: 1, updated_at: nowIso(clock), tasks: [] }; }
   async function readState() {
     try {
+      const stat = await fs.promises.stat(statePath);
+      if (stat.size > maxStateBytes) throw new Error('runtime state file exceeds its configured size limit');
       const raw = await fs.promises.readFile(statePath, 'utf8');
       const parsed = JSON.parse(raw);
       if (!hasExactKeys(parsed, ['schema_version', 'updated_at', 'tasks']) ||
@@ -131,6 +138,9 @@ function createFileStore(options = {}) {
     const operation = persistTail.then(async () => {
       state.updated_at = nowIso(clock);
       const snapshot = JSON.stringify(state, null, 2);
+      if (Buffer.byteLength(snapshot, 'utf8') > maxStateBytes) {
+        throw new Error('runtime state exceeds its configured size limit; operator maintenance is required');
+      }
       const temp = statePath + '.' + process.pid + '.' + crypto.randomUUID() + '.tmp';
       const handle = await fs.promises.open(temp, 'wx', 0o600);
       try { await handle.writeFile(snapshot); await handle.sync(); }
