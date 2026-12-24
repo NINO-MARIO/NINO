@@ -409,3 +409,17 @@ use_mmap แนะนำบนมือถือ https://github.com/alibaba/MNN/
 **Balance:** This is a proportional engineering standard, not a blanket restriction. Internal-first does not mean reinventing a capability when a maintained external component is demonstrably safer or more effective. Dependency minimization does not mean deleting useful existing capabilities. Performance is evaluated against a relevant baseline, and simplification is preferred when overhead has no corresponding benefit. Optional integrations remain isolated so unrelated core functions continue to work independently.
 
 **Canonical policy:** [NINO Project Intelligence — Resource stewardship and internal-first engineering](docs/NINO_PROJECT_INTELLIGENCE.md#resource-stewardship-and-internal-first-engineering) and [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md#nino-resource-stewardship-build-capability-without-accumulating-overhead).
+
+## 2026-12-24 — Capability preservation and additive evolution
+
+**Decision:** All contributors are stewards of NINO's accumulated capabilities. Project evolution prioritizes combining proven strengths, extending existing owners, and adding improvements without silently dismantling useful behavior.
+
+**Preservation contract:** Inventory callers, consumers, interfaces, data formats, workflows, automation, tests, configuration, documentation, safeguards, and edge cases before material refactors or replacements. Preserve behavior and operational benefits, not merely filenames. Overlapping systems are reconciled by composing their distinct strengths or by introducing a feature-complete successor. Newness, aesthetic preference, code brevity, or an assumption of disuse is not sufficient reason to remove an established capability.
+
+**Transition standard:** Prove capability parity with explicit mapping and regression/contract tests; preserve compatibility where required; use staged and reversible migration with rollback; and deprecate only with usage evidence, a named replacement, affected-consumer analysis, owner, and recovery plan.
+
+**Approval boundary:** Destructive loss—deleting or irreversibly disabling established useful capabilities, automation paths, compatibility contracts, or project data—requires the owner's explicit approval after impact and recovery options are explained. Routine additive work and reversible refactors remain enabled within their authorized scope.
+
+**Outcome:** Cumulative progress: add new strengths, carry existing strengths forward, make regressions visible, and avoid silent capability loss. This is a stewardship standard, not an architectural freeze; verified improvements and safe modernization remain welcome.
+
+**Canonical policy:** [NINO Project Intelligence — Capability preservation and additive evolution](docs/NINO_PROJECT_INTELLIGENCE.md#capability-preservation-and-additive-evolution).
