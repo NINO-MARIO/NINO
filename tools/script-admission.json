@@ -160,7 +160,8 @@
       "tests": [
         "runtime/agent/runtime-agent.test.js",
         "runtime/agent/runtime-server.test.js",
-        "house/test.js"
+        "house/test.js",
+        "runtime/agent/deployment.test.js"
       ],
       "preserves": [
         "HOUSE-BUS-DELIVERY",
@@ -552,6 +553,16 @@
       "reuse_check": "Uses Node built-in fetch and temporary local server/state; no external network or provider.",
       "tests": [
         "runtime/agent/runtime-server.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/deployment.test.js",
+      "change": "A",
+      "purpose": "Verify the Docker and systemd deployment definitions retain non-root execution, durable storage, loopback-only host exposure, secret requirements and hardened service settings.",
+      "rationale": "An always-on runtime needs reproducible deployment artifacts whose security boundaries are regression-tested.",
+      "reuse_check": "Uses Node built-in assert and filesystem reads only; does not start containers, install packages, or access the network.",
+      "tests": [
+        "runtime/agent/deployment.test.js"
       ]
     }
   ]
