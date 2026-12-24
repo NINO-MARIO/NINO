@@ -99,8 +99,8 @@ async function run() {
       '- Workflow: **'+report.name+'**',
       '- Run: #'+report.runId+' · conclusion: `'+report.conclusion+'`',
       '- Event/branch: `'+(report.event||'unknown')+'` / `'+(report.branch||'unknown')+'`',
-      '- Exact head SHA: `'+report.headSha+'`',
-      '- Associated PRs: '+(report.pullRequests.length?report.pullRequests.map(pr=>'#'+pr.number+(pr.baseRef?' → '+pr.baseRef:'')).join(', '):'not included in GitHub event payload'),
+      '- Workflow run SHA: `'+report.headSha+'`',
+      '- Associated PRs: '+(report.pullRequests.length?report.pullRequests.map(pr=>'#'+pr.number+(pr.baseRef?' → '+pr.baseRef:'')+(pr.headSha?' · PR head `'+pr.headSha+'`':'')).join(', '):'not included in GitHub event payload'),
       '- Run details: '+(report.url||'URL unavailable')
     ];
     if(report.failedJobs.length) {
