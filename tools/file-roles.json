@@ -657,5 +657,7 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
+  "tools/test/manifest-freshness.test.js": "Regression tests for generated manifests staying synchronized with repository files",
+  "tools/test/pr464-admission-contract.test.js": "Trusted regression tests for CI entrypoints, version metadata, library health, and manifest freshness"
 }
