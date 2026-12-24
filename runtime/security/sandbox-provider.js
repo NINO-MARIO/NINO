@@ -11,7 +11,7 @@ const DEFAULTS = Object.freeze({
   image: 'node:22-bookworm-slim',
   timeoutMs: 30000,
   memory: '512m',
-  cpus: '1',
+  cpus: 1,
   pidsLimit: 128,
   outputLimitBytes: 65536,
 });
