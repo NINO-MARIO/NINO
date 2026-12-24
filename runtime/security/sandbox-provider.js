@@ -101,7 +101,7 @@ function createDockerSandboxProvider(options = {}) {
   }
 
   async function execute(request) {
-    if (!request || typeof request !== 'object' || Object.keys(request).some(k => !['command', 'workspacePath', 'timeoutMs'].includes(k))) {
+    if (!request || typeof request !== 'object' || Object.keys(request).some(k => !['command', 'workspacePath', 'timeoutMs', 'signal'].includes(k))) {
       throw new Error('sandbox request contains unsupported fields');
     }
     const command = validateCommand(request.command);
@@ -109,6 +109,11 @@ function createDockerSandboxProvider(options = {}) {
       throw new Error('an absolute task workspace path is required');
     }
     const workspace = resolveWorkspace(config.workspaceRoot, request.workspacePath);
+    const signal = request.signal;
+    if (signal !== undefined && (!signal || typeof signal.addEventListener !== 'function' || typeof signal.aborted !== 'boolean')) {
+      throw new Error('signal must be an AbortSignal');
+    }
+    if (signal && signal.aborted) throw new Error('sandbox task was cancelled before start');
     const timeoutMs = request.timeoutMs === undefined ? config.timeoutMs : request.timeoutMs;
     if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > config.timeoutMs) {
       throw new Error('task timeout exceeds configured sandbox bounds');
@@ -117,7 +122,7 @@ function createDockerSandboxProvider(options = {}) {
     const args = dockerRunArgs(config, workspace, command, name);
     const startedAt = Date.now();
     const stdout = [], stderr = [];
-    let outputBytes = 0, truncated = false, settled = false, timedOut = false;
+    let outputBytes = 0, truncated = false, settled = false, timedOut = false, cancelled = false;
     let child, timer, forceTimer;
     const result = await new Promise((resolve, reject) => {
       const finish = (error, value) => {
@@ -125,6 +130,7 @@ function createDockerSandboxProvider(options = {}) {
         settled = true;
         clearTimeout(timer);
         clearTimeout(forceTimer);
+        if (signal) signal.removeEventListener('abort', onAbort);
         if (error) reject(error); else resolve(value);
       };
       try { child = spawnProcess('docker', args, { shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); }
@@ -151,9 +157,24 @@ function createDockerSandboxProvider(options = {}) {
       child.stdout.on('data', collect(stdout, 'stdout'));
       child.stderr.on('data', collect(stderr, 'stderr'));
       child.on('error', error => finish(error));
+      const terminate = () => {
+        if (child && child.exitCode === null && child.signalCode === null) {
+          child.kill('SIGTERM');
+          forceTimer = setTimeout(() => {
+            if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+          }, 1500);
+          forceTimer.unref();
+        }
+      };
+      const onAbort = () => { cancelled = true; terminate(); };
+      if (signal) {
+        signal.addEventListener('abort', onAbort, { once: true });
+        if (signal.aborted) onAbort();
+      }
       child.on('close', code => finish(null, {
         exitCode: code,
         timedOut,
+        cancelled,
         stdout: Buffer.concat(stdout).toString('utf8'),
         stderr: Buffer.concat(stderr).toString('utf8'),
         outputTruncated: truncated,
@@ -174,7 +195,7 @@ function createDockerSandboxProvider(options = {}) {
     });
     // --rm cleans up after normal exit. On client timeout/stream interruption,
     // best-effort explicit removal prevents orphaned named containers.
-    if (timedOut || truncated || result.exitCode === null) {
+    if (timedOut || truncated || cancelled || result.exitCode === null) {
       await new Promise(resolve => {
         let cleanup;
         try {
