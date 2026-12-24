@@ -14,6 +14,10 @@ check('directory prefix matches nested files only', () => {
   assert.equal(matchesPath('mim/engine/**', 'mim/engine/63-adapters.js'), true);
   assert.equal(matchesPath('mim/engine/**', 'mim/other/file.js'), false);
 });
+check('single-segment wildcard matches expected path', () => {
+  assert.equal(matchesPath('house/repo-work-council-*.js', 'house/repo-work-council-cli.js'), true);
+  assert.equal(matchesPath('house/repo-work-council-*.js', 'house/other.js'), false);
+});
 check('source-only change identifies missing knowledge update', () => {
   const result = assessKnowledgeImpact({ files: ['mim/engine/63-adapters.js'], map });
   assert.equal(result.status, 'update-required');
