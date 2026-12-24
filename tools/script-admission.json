@@ -616,7 +616,7 @@
     },
     {
       "path": "runtime/agent/runtime-agent.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Persistent durable task queue with idempotent intake, bounded concurrent worker loops, distinct leases/fencing, retry, recovery and graceful lifecycle.",
       "rationale": "The Runtime must preserve task continuity and reject malformed persisted state while safely increasing throughput without sharing a journal across processes.",
       "reuse_check": "Extends the existing Node-built-in store and handler runtime; no duplicate scheduler, queue, or external broker.",
@@ -702,7 +702,7 @@
     },
     {
       "path": "runtime/agent/worker.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
       "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
       "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
