@@ -159,18 +159,23 @@ var NDS_PLAYER = (function () {
   function screenshot() {
     var c = $('screen');
     if (!c) return;
+    var safe = (title || 'game').replace(/[^\w\u0E00-\u0E7F-]+/g, '_').slice(0, 40);
+    var stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    var name = 'NINO-DS-' + safe + '-' + stamp + '.png';
+    if (NDS_NATIVE.inApp()) {
+      if (!NDS_NATIVE.supported()) { io.toast('แอปรุ่นนี้ยังบันทึกรูปไม่ได้ค่ะ อัปเดตแอปก่อนนะคะ'); return; }
+      var dataUrl;
+      try { dataUrl = c.toDataURL('image/png'); }
+      catch (e) { io.toast('บันทึกรูปไม่ได้ค่ะ'); return; }
+      var saving = NDS_NATIVE.saveDataUrl(name, 'image/png', dataUrl);
+      if (!saving) { io.toast('แอปรุ่นนี้ยังบันทึกรูปไม่ได้ค่ะ อัปเดตแอปก่อนนะคะ'); return; }
+      saving.then(function (r) {
+        io.toast(r.saved ? 'บันทึกรูปแล้วค่ะ' : 'ยังไม่ได้บันทึก: ' + r.why);
+      }).catch(function () { io.toast('บันทึกรูปไม่ได้ค่ะ'); });
+      return;
+    }
     c.toBlob(function (blob) {
       if (!blob) { io.toast('บันทึกรูปไม่ได้ค่ะ'); return; }
-      var safe = (title || 'game').replace(/[^\w\u0E00-\u0E7F-]+/g, '_').slice(0, 40);
-      var stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      var name = 'NINO-DS-' + safe + '-' + stamp + '.png';
-      if (NDS_NATIVE.inApp()) {
-        if (!NDS_NATIVE.supported()) { io.toast('แอปรุ่นนี้ยังบันทึกรูปไม่ได้ค่ะ อัปเดตแอปก่อนนะคะ'); return; }
-        NDS_NATIVE.save(name, 'image/png', blob).then(function (r) {
-          io.toast(r.saved ? 'บันทึกรูปแล้วค่ะ' : 'ยังไม่ได้บันทึก: ' + r.why);
-        });
-        return;
-      }
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = name;
