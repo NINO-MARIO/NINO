@@ -283,10 +283,14 @@ function createRuntimeAgent(options = {}) {
       timedOut = true;
       controller.abort(new Error('task execution timed out'));
     }, taskTimeoutMs);
+    let heartbeatInFlight = false;
     const heartbeat = setInterval(() => {
+      if (heartbeatInFlight || controller.signal.aborted) return;
+      heartbeatInFlight = true;
       store.heartbeat(task.task_id, agentId, task.fencing_token, leaseMs)
-        .catch(error => controller.abort(error));
-    }, Math.max(1000, Math.floor(leaseMs / 3)));
+        .catch(error => controller.abort(error))
+        .finally(() => { heartbeatInFlight = false; });
+    }, Math.max(100, Math.floor(leaseMs / 3)));
     emit('task.started', { task_id: task.task_id, task_type: task.task_type, attempt: task.attempts });
     try {
       const result = await Promise.race([
