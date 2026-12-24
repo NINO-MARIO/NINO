@@ -37,6 +37,13 @@ assert.strictEqual(committed.ok, true);
 assert.strictEqual(workspace.read('project-alpha', 'task/state').value.status, 'ready');
 assert.strictEqual(workspace.read('project-alpha', 'task/result').value.verified, true);
 assert.strictEqual(atomic.commit('op-001').replayed, true, 'repeat commit must be idempotent');
+const reopenedWorkspace = ctx.NINO.MiMWorkspace.create({ storage });
+assert.strictEqual(reopenedWorkspace.read('project-alpha', 'task/state').value.status, 'ready', 'committed workspace data must survive store recreation');
+const restartedAtomic = ctx.NINO.MiMAtomic.create({ workspace: reopenedWorkspace });
+const recovered = restartedAtomic.begin({ workspaceId: 'project-alpha', operationId: 'op-001' });
+assert.strictEqual(recovered.ok, true);
+assert.strictEqual(recovered.replayed, true, 'committed operation receipt must recover after coordinator restart');
+assert.strictEqual(restartedAtomic.commit('op-001').replayed, true);
 
 assert.strictEqual(atomic.begin({ workspaceId: 'project-alpha', operationId: 'op-002' }).ok, true);
 assert.strictEqual(atomic.stage('op-002', { type: 'put', key: 'task/state', value: { status: 'stale' } }).ok, true);
