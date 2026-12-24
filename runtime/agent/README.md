@@ -14,7 +14,7 @@ Requires Node.js 20 or newer. From the repository root:
 NINO_RUNTIME_API_TOKEN='[at least 32 random bytes]' node runtime/agent/worker.js
 ```
 
-The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PATH` to place it on a persistent disk. The worker listens on `127.0.0.1:8787` by default and requires `NINO_RUNTIME_API_TOKEN` (at least 32 bytes). `GET /health` is a limited health probe; `POST /v1/tasks`, `GET /v1/tasks/:id`, and `GET /v1/status` and `GET /v1/metrics` require a Bearer token. Metrics expose queue counts and oldest queued timestamp without returning task payloads. The worker intentionally registers only `runtime.health-check`; other task types remain queued until a reviewed handler is explicitly registered. No shell, GitHub, provider, or arbitrary-code task handlers are enabled by default.
+The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PATH` to place it on a persistent disk. The worker listens on `127.0.0.1:8787` by default and requires `NINO_RUNTIME_API_TOKEN` (at least 32 bytes). `GET /health` is a limited health probe; `POST /v1/tasks`, `GET /v1/tasks/:id`, and `GET /v1/status` and `GET /v1/metrics` require a Bearer token. Metrics expose queue counts and oldest queued timestamp without returning task payloads. The worker registers `runtime.health-check` plus read-only `runtime.github.pr-status`, `runtime.github.commit-checks`, and `runtime.github.main-branch` handlers. The GitHub observer is scoped to `NINO_RUNTIME_GITHUB_REPOSITORY` (default `NINO-MARIO/NINO`) and uses GET requests only; an optional `NINO_RUNTIME_GITHUB_TOKEN` improves private-repository access and API quota. No GitHub write, merge, shell, provider, or arbitrary-code task handlers are enabled. No shell, GitHub, provider, or arbitrary-code task handlers are enabled by default.
 
 ## Connect a command-base client
 
@@ -30,7 +30,7 @@ const health = await runtime.health();
 const status = await runtime.status();
 ```
 
-The client also exposes `enqueue(task)`, `getTask(taskId)`, `metrics()`, and `waitForTask(taskId, options)`. Remote non-local endpoints must use HTTPS. The API token must remain in the trusted host process and must never be placed in a task payload, browser storage, logs or a WebView message.
+The client also exposes `enqueue(task)`, `getTask(taskId)`, `metrics()`, and `waitForTask(taskId, options)`. Submit `runtime.github.pr-status` with `{ pr_number: 415 }` to observe a PR, or `runtime.github.main-branch` with an empty object to read the current main SHA. Remote non-local endpoints must use HTTPS. The API token must remain in the trusted host process and must never be placed in a task payload, browser storage, logs or a WebView message.
 
 ## Embed and register a task producer
 
