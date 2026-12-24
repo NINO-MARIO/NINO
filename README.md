@@ -190,7 +190,7 @@ The six-stage loop below is the practical path from repository discovery to evid
 - `update-notifier.js` — แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่
 - `revive.js` — ย้อน commit ล่าสุดเมื่อแอปเปิดไม่ผ่าน (ถามยืนยันก่อนเสมอ)
 - `Skill.md` — กติกาที่ไม่เปลี่ยนของ NINO (ถูกแนบในพรอมต์ทุกรอบ จึงสั้นไว้ ≤ 6000 ตัวอักษร) · `NOW.md` — สถานะจริงที่ **สร้างจากโค้ดอัตโนมัติ** (แผนที่ไฟล์ ไฟล์ป้องกัน เครื่องมือ ลำดับโหลด สารบัญสกิล) อ่านก่อนเริ่มงาน ห้ามแก้มือ
-- `js/lib-health.js` — ตรวจสุขภาพหอสมุดสกิล (`nino lib` / `lib_health`: แดง >500 บรรทัด, pointer คลุมเครือ, ประตูตัดสินใจ) + ผู้ใช้เรียกสกิลเองด้วย `/ชื่อเล่ม` ในแชท · `js/prompt-cache.js` — จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย + เตือน/สรุปแคช (`nino cache` / `cache_report`)
+- `js/lib-health.js` — ตรวจสุขภาพหอสมุดสกิลระดับเล่มและบรรทัด พร้อมจัดกลุ่มชั้นหมายเลขเป็นซีรีส์หลายเล่ม (`nino lib` / `lib_health`) + ผู้ใช้เรียกสกิลเองด้วย `/ชื่อเล่ม` ในแชท · [เกณฑ์สุขภาพและซีรีส์](docs/SKILL_LIBRARY_HEALTH.md) · `js/prompt-cache.js` — จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย + เตือน/สรุปแคช (`nino cache` / `cache_report`)
 - `js/delegate.js` — เครื่องมือ `delegate` ฝากงานเล็กให้โมเดลถูก (9arm Qwen) พร้อมเพดานบริบทและตัวกันความลับ (สกิล `qwen-agent`)
 - `js/obs.js` · `js/ota.js` · `js/nino-sys.js` · `js/term.js` · `js/godview.js` · `js/console-ui.js` — แพลตฟอร์มเนทีฟ (1.0.0): log/OTA/Build/เทอร์มินัล/Godview/หน้า Console (ทำงานเต็มในแอป APK) ดู `android/ARCHITECTURE.md`
 - `tools/check.js` · `tools/test/*` · `tools/ci/*.sh` — ด่านตรวจสถิต, เทสต์, สคริปต์ CI (รันเองได้: `node tools/check.js` · เพิ่ม `--strict` เมื่อต้องการให้ NOW.md และแมนิเฟสต์ต้องตรงโค้ดเป๊ะ)
