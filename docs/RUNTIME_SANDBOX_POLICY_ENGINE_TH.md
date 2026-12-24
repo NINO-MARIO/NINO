@@ -12,6 +12,7 @@
 
 - `runtime/security/policy-engine.js`: Capability Registry แบบ versioned, effect classification R0–R4, policy obligations และ trusted approval-verifier hook
 - `runtime/security/sandbox-provider.js`: Docker execution adapter, structured argv, explicit guest-shell compatibility, task workspace mount, resource limits, bounded output, timeout และ cleanup
+- `runtime/security/command-handler.js`: handler adapter from the persistent Runtime task contract into Policy Engine + Sandbox Provider, using trusted task identity and workspace resolution
 - `runtime/security/security.test.js`: regression tests ซึ่งเรียกจาก `node house/test.js`
 
 ## ขอบเขตการทำงานของ Docker backend
