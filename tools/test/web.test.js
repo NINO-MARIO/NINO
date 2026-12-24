@@ -146,7 +146,8 @@ ok(/none/.test(obs._format({ page: {}, app: {} })), 'empty report says none');
   const entries = safe.ring();
   ok(entries[0].id === 1 && entries[1].id === 2, 'operational log records receive monotonic in-page event IDs');
   ok(!/object-secret|bearer-secret-value/.test(entries.map(x => x.msg).join(' ')) && /REDACTED/.test(entries.map(x => x.msg).join(' ')), 'structured objects and bearer credentials are redacted before buffering');
-  ok(!/page-secret|access_token=/.test(safe.sanitize('https://example.test/app?access_token=page-secret')), 'sensitive URL query values are redacted');
+  const cleanUrl = safe.sanitize('https://example.test/app?access_token=page-secret');
+  ok(!/page-secret/.test(cleanUrl) && /access_token=\\[REDACTED\\]/.test(cleanUrl), 'sensitive URL query values are redacted');
   const report = safe._format({ app: {}, page: { url: 'https://example.test/app?token=page-secret' },
     errors: [{ t: Date.now(), tag: 'window', msg: 'password=hunter2' }],
     nativeLog: [{ l: 'E', tag: 'native', msg: 'api_key=native-secret' }], crash: 'Bearer crash-secret-value' });
