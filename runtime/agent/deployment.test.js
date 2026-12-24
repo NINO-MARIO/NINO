@@ -46,6 +46,7 @@ assert.match(browserCompose, /HEALTH:\s*"true"/);
 assert.match(browserCompose, /MAX_CPU_PERCENT:\s*"80"/);
 assert.match(browserCompose, /MAX_MEMORY_PERCENT:\s*"80"/);
 assert.match(browserCompose, /ENABLE_CORS:\s*"false"/);
+assert.match(browserCompose, /ALLOW_GET:\s*"false"/);
 assert.match(browserCompose, /ALLOW_FILE_PROTOCOL:\s*"false"/);
 assert.match(browserCompose, /DEBUG:\s*"-\*"/);
 assert.match(browserCompose, /pressure\?token=/);
