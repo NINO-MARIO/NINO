@@ -2,6 +2,7 @@
 
 // Optional adapter for a self-hosted Browserless service.
 // Exposes only fixed, read-only health and capability probes.
+const { validateBrowserlessOrigin } = require('./browserless-origin-policy');
 function createBrowserlessProvider(options = {}) {
   const baseUrl = options.baseUrl;
   const token = options.token;
@@ -14,13 +15,7 @@ function createBrowserlessProvider(options = {}) {
   if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 10000) {
     throw new Error('Browserless health timeout must be between 100 and 10000 ms');
   }
-  let parsed;
-  try { parsed = new URL(baseUrl); } catch (_) { throw new Error('Browserless baseUrl must be a valid URL'); }
-  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password ||
-      parsed.search || parsed.hash || parsed.pathname !== '/') {
-    throw new Error('Browserless baseUrl must be an http(s) origin without credentials, path, query or fragment');
-  }
-  const origin = parsed.origin;
+  const origin = validateBrowserlessOrigin(baseUrl, { allowInsecureHttp: options.allowInsecureHttp === true });
 
   async function request(pathname, expectedStatus) {
     const controller = new AbortController();
