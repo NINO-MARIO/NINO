@@ -15,7 +15,7 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 - Browserless overload protection: reject new sessions when CPU or memory reaches 80%.
 - A health check against the authenticated `/pressure` endpoint, bounded container log rotation, disabled CORS and file-protocol navigation.
 - An optional Runtime handler, `runtime.cloud-browser.health`, registered only when both `NINO_RUNTIME_BROWSERLESS_URL` and `NINO_RUNTIME_BROWSERLESS_TOKEN` are configured.
-- A bounded health adapter that calls only the fixed `/active` endpoint and never returns or logs the token.
+- Bounded, read-only Runtime probes for the fixed `/active` liveness endpoint and `/chromium/agent/capabilities` contract. The capability probe validates the v1 route, limits the response to 16 KiB, reports only known available capability groups, and never returns or logs the token.
 
 ## Enable on an operator-controlled Docker host
 
@@ -35,7 +35,7 @@ Increase `NINO_BROWSERLESS_CONCURRENT` only after raising the host/container res
 
 ## Important scope boundary
 
-This is a self-hosted headless Chromium service, not yet a complete interactive Linux desktop, not a deployed hosted cloud computer, and not an Android app feature. The PR wires health evidence into Runtime but does not yet expose the Browserless agent WebSocket as a general task capability or build a streamed viewport in NINO's UI. That next stage needs a dedicated session broker with per-session ownership, explicit approvals for navigation and downloads, URL/SSRF protections, isolated browser contexts, artifact limits, cleanup, audit events and a reviewed WebSocket protocol adapter.
+This is a self-hosted headless Chromium service, not yet a complete interactive Linux desktop, not a deployed hosted cloud computer, and not an Android app feature. The PR wires liveness and agent-protocol capability evidence into Runtime but does not yet expose the Browserless agent WebSocket as a general task capability or build a streamed viewport in NINO's UI. That next stage needs a dedicated session broker with per-session ownership, explicit approvals for navigation and downloads, URL/SSRF protections, isolated browser contexts, artifact limits, cleanup, audit events and a reviewed WebSocket protocol adapter.
 
 The open-source Browserless image is distributed under SSPL-1.0. Review license compatibility before bundling or using it as part of a proprietary/closed-source commercial product; free self-hosting does not mean every distribution model is automatically permitted.\n\nThe browser container can access external websites when enabled. Treat pages and downloaded files as untrusted input. Do not use it to submit credentials or perform irreversible actions without an explicit owner-approved workflow. The Browserless token is a service credential and must remain in the host environment.
 
