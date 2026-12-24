@@ -150,6 +150,55 @@ const weakExtension={...currentExtensionMap,capabilities:[{...currentExtensionMa
 fs.writeFileSync(path.join(trustedRoot,'house','pr205-capability-test-map.json'),JSON.stringify(weakExtension));
 assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[currentExtensionEntry,prior]},legacyRoles,trustedRoot).ok,false,'candidate-only extension evidence cannot satisfy the trusted current-main boundary');
 
+// Guard the known Skill.md path-reference ambiguity in the protected static checker.
+// tools/check.js is a critical path; this regression guard avoids reintroducing the
+// .json prefix false positive without editing or bypassing that protected checker.
+const checkerSource=fs.readFileSync(path.join(__dirname,'check.js'),'utf8');
+const checkerAnchor='const refs = [...rd(b).matchAll(';
+const checkerAnchorAt=checkerSource.indexOf(checkerAnchor);
+assert.notStrictEqual(checkerAnchorAt,-1,'tools/check.js skill-reference matcher must remain discoverable');
+const checkerRegexStart=checkerAnchorAt+checkerAnchor.length;
+const checkerRegexEnd=checkerSource.indexOf(')].map',checkerRegexStart);
+assert.ok(checkerRegexEnd>checkerRegexStart,'tools/check.js skill-reference matcher must have a complete regex literal');
+const checkerRegexLiteral=checkerSource.slice(checkerRegexStart,checkerRegexEnd).trim();
+const checkerRegexParts=/^\/([\s\S]*)\/([a-z]*)$/.exec(checkerRegexLiteral);
+assert.ok(checkerRegexParts,'tools/check.js skill-reference matcher must remain a regex literal');
+const checkerPathRegex=new RegExp(checkerRegexParts[1],checkerRegexParts[2]);
+function checkerPathMatch(value){
+  checkerPathRegex.lastIndex=0;
+  const match=checkerPathRegex.exec(value);
+  return match?match[0]:null;
+}
+assert.strictEqual(checkerPathMatch('skills/example.js'),'skills/example.js','ordinary .js references must remain complete');
+assert.strictEqual(checkerPathMatch('skills/example.md'),'skills/example.md','ordinary .md references must remain complete');
+const jsonProbe=checkerPathMatch('skills/manifest.json');
+const checkerSupportsJsonPaths=jsonProbe==='skills/manifest.json';
+if(!checkerSupportsJsonPaths){
+  assert.strictEqual(jsonProbe,'skills/manifest.js','unexpected .json matcher behavior; inspect the protected checker before updating this guard');
+}
+function collectSkillDocs(dir,out=[]){
+  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    const full=path.join(dir,entry.name);
+    if(entry.isDirectory())collectSkillDocs(full,out);
+    else if(entry.isFile()&&entry.name==='Skill.md')out.push(full);
+  }
+  return out;
+}
+const skillRoot=path.join(__dirname,'..','skills');
+const skillPathCandidate=/skills\/[a-z0-9_\-\/]+\.(?:json|js|md)\b/g;
+for(const file of collectSkillDocs(skillRoot)){
+  const source=fs.readFileSync(file,'utf8');
+  const rel=path.relative(path.join(__dirname,'..'),file).split(path.sep).join('/');
+  for(const candidate of source.matchAll(skillPathCandidate)){
+    const ref=candidate[0];
+    assert.strictEqual(checkerPathMatch(ref),ref,
+      rel+': reference "'+ref+'" is truncated or misread by tools/check.js; keep the reference out until the protected checker receives an owner-approved fix');
+  }
+}
+console.log(checkerSupportsJsonPaths
+  ? 'skill path reference guard: .js/.md/.json references are complete'
+  : 'skill path reference guard: known .json prefix ambiguity is contained; no affected Skill.md references found');
+
 fs.rmSync(trustedRoot,{recursive:true,force:true});
 
 fs.rmSync(root,{recursive:true,force:true});

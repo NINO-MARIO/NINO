@@ -459,7 +459,7 @@
   "tools/safe-edit.py": "แก้ไฟล์ที่มีอยู่แบบปลอดภัย: ต้องส่ง hash ที่อ่านไว้ และข้อความเดิมต้องเจอครั้งเดียว",
   "tools/script-admission.json": "Candidate-scoped admission records for changed scripts: purpose, necessity, reuse checks, regression tests, and preserved ancestor capabilities",
   "tools/script-filter.js": "Trusted-base Script Water Treatment checker; all candidate-worktree reads must remain contained to regular non-symlink files and historical admission records must be preserved.",
-  "tools/script-filter.test.js": "Regression tests for Script Water Treatment path containment, symlink rejection, trusted admission retention, and retirement behavior.",
+  "tools/script-filter.test.js": "Regression tests for Script Water Treatment safety plus Skill.md path-reference compatibility with the protected static checker.",
   "tools/setup-browser.sh": "ติดตั้ง Playwright + Chromium สำหรับเทสต์เบราว์เซอร์ (ไม่รวมเบราว์เซอร์ในซิป) ขนาดจอเทสต์ 390x844",
   "tools/sim/": "Flux-Sim: เปลือกตัวจำลองมือถือ (หน้า HTML ล้วน ไม่อยู่ในชุดแอปที่ใช้จริง; prepare-web ตัดโฟลเดอร์ tools ออก) ระยะ P1 หน้าโฮมและแผงควบคุม",
   "tools/sim/bus.js": "Flux-Sim P3: บัสควบคุม schema v1 (ตรรกะล้วน: สิทธิ์ origin อาร์กิวเมนต์ ล็อก 300 รายการ ปุ่มหยุด) ใช้ได้ทั้งเบราว์เซอร์และโหนด",

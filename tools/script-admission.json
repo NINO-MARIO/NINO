@@ -289,9 +289,9 @@
     {
       "path": "tools/script-filter.test.js",
       "change": "M",
-      "purpose": "Verify Script Water Treatment path containment, non-symlink reads, trusted admission-history retention, retirement semantics, and existing capability checks.",
-      "rationale": "A trusted-base filter must reject candidate paths outside the worktree and prevent a PR from deleting previously admitted records without an explicit retirement.",
-      "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
+      "purpose": "Verify Script Water Treatment safety, trusted admission-history retention, retirement semantics, and Skill.md path-reference compatibility with the protected static checker.",
+      "rationale": "The regression suite protects both the trusted-base filter boundary and a known .json extension-prefix ambiguity that previously caused a false-positive missing-file report.",
+      "reuse_check": "Extends the existing Node assert regression file and read-only PR workflow; reuses Node built-ins and the protected checker source without modifying it or adding dependencies.",
       "tests": [
         "tools/script-filter.test.js"
       ]

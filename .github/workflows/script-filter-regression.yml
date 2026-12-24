@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'tools/script-filter.js'
+      - 'tools/check.js'
+      - 'skills/**'
       - 'tools/script-filter.test.js'
       - 'tools/script-admission.json'
       - '.github/workflows/script-filter-regression.yml'
