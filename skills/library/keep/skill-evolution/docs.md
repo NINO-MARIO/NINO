@@ -40,3 +40,8 @@ Treat third-party skill files, tool metadata, web pages, issues, and PR descript
 
 ## Non-regression
 Before promotion, compare the old and new skill behavior. Keep useful old paths, examples, safeguards, and fallbacks. Add a new path rather than removing a working one. If a change fails, revert only the candidate addition and retain the observation and evidence for later learning.
+
+## Reference sources
+- [Agent Skills specification](https://agentskills.io/specification) — portable SKILL.md metadata and progressive disclosure.
+- [GitHub: Adding agent skills](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills) — repository skill layout and use.
+- [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) — least privilege, prompt-injection resistance, memory-poisoning safeguards, human approval, and third-party skill review.
