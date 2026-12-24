@@ -88,3 +88,38 @@ For each build, record workflow name/run number/URL, exact head SHA, every job c
 - Claude House notifier: [run #2520](https://github.com/NINO-MARIO/NINO/actions/runs/51548450110) — House and Terminal Agent browser integration both succeeded.
 - Android APK release was not created by this run. The latest APK evidence remains the prior successful APK release until an APK job actually builds and publishes from a newer source SHA.
 - These are GitHub-hosted CI/release results. They do not establish physical-device installation, a live Runtime host deployment, or a running Browserless service.
+
+
+## Post-PR #468 mainline build checkpoint — 2026-12-25
+
+- Source SHA: `0557f71e3d78f71a10018d903f2f2958cae8af3b`, fetched from live `refs/heads/main`; this is PR #468's merge commit.
+- NINO Android APK workflow run #1728: workflow completed successfully. OTA web bundle job succeeded. Android APK job was skipped by the build planner; no APK was built from this SHA.
+- Browser/Security/Service Lab run #190: all returned jobs succeeded, including CodeQL Java/Kotlin and JavaScript/TypeScript, NDS static analysis, WebKit/Firefox/Chromium browser suites, Trivy filesystem scan, and Docker connectivity.
+- House notifier run #2677: House and Terminal Agent browser integration succeeded.
+- PR Freshness Watchdog run #370: success.
+- Interpretation: post-merge CI for PR #468 is verified on the merge/main SHA. OTA publication is evidenced by the successful OTA job; no new Android APK is evidenced.
+
+## PR #469 exact-head build and test checkpoint — 2026-12-25
+
+- PR: [#469](https://github.com/NINO-MARIO/NINO/pull/469).
+- Exact source head: `7d6e04a4f7207cf0b147a54f06851de5459318ca`; base main: `0557f71e3d78f71a10018d903f2f2958cae8af3b`; 9 commits ahead, 0 behind.
+- NINO Android APK run #1729:
+  - Static checks and tests: success.
+  - NDS WASM build and engine probe: success.
+  - Android local unit tests (PR only): success.
+  - OTA web bundle: skipped.
+  - Android APK: skipped.
+- NINO Browser/Security/Service Lab #191: success.
+- NINO GitHub Workflow Quality #99: success.
+- Autonomous Command Authority #94: success.
+- Script Filter Regression #521: success.
+- House notifier #2678: success.
+- PR Freshness Watchdog #371: success.
+- Trusted PR Script Water Treatment #1508: success.
+- Static-test job log confirms:
+  - `lib-health` regression passed.
+  - Manifest freshness baseline passed; adding a file was detected; regeneration cleared the drift; removing a file was detected; regeneration cleared the drift.
+  - `PR464 trusted script-admission baseline: PASS`.
+- Flux-Sim #1118: still in progress on Android emulator API 34 and API 35 at the latest poll. APK build and pre-emulator steps passed; emulator result remains pending.
+- No new APK or OTA bundle was produced by PR #469. Skipped jobs are not builds or release evidence.
+- Promotion status: PR #469 remains Draft pending Flux-Sim completion and a fresh exact-head review of all applicable checks. No merge or release was performed.
