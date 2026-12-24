@@ -457,6 +457,42 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors prove the established House test runner includes core regression suites and emits an aggregate pass count. They do not prove every future suite is registered, every asynchronous test is awaited, or any external runtime was exercised."
+    },
+    {
+      "id": "PR464-CI-GATE-CONTROL-FLOW",
+      "name": "Non-browser CI gate retains its existing health regression entrypoint",
+      "source_paths": [
+        "tools/ci-gate.sh"
+      ],
+      "test_paths": [
+        "tools/test/pr464-admission-contract.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "The trusted test verifies the existing lib-health suite remains in the non-browser loop. It does not claim every command in the gate passed on every runner."
+    },
+    {
+      "id": "PR464-VERIFY-ALL-CONTROL-FLOW",
+      "name": "Full verification gate retains strict static and web regression entrypoints",
+      "source_paths": [
+        "tools/verify-all.sh"
+      ],
+      "test_paths": [
+        "tools/test/pr464-admission-contract.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "The trusted test verifies the named strict-static and web-test entrypoints, not successful execution of every optional browser or platform suite."
+    },
+    {
+      "id": "PR464-VERSION-CHANGELOG-CONSISTENCY",
+      "name": "Application version header agrees with the newest changelog entry",
+      "source_paths": [
+        "version.js"
+      ],
+      "test_paths": [
+        "tools/test/pr464-admission-contract.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "This checks internal version/changelog consistency; it does not authorize a release or prove a published artifact uses that version."
     }
   ],
   "main_delta": [
