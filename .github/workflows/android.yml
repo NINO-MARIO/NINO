@@ -101,6 +101,7 @@ jobs:
       - name: มิ้ม เทสต์เครื่องยนต์และพี่นาเดียร์ (ไม่ใช้เครือข่าย)
         run: |
           node mim/tests/engine-tests.js
+          node mim/tests/agent-core-test.js
           node mim/tests/nadia-test.js
           node mim/tests/learn-test.js
           node mim/tests/eval-retrieval.js --gate
