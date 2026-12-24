@@ -13,6 +13,7 @@ LOGS is an operational observability and evidence layer. It is not a transcript 
 | `js/obs.js` | Captures WebView errors and warnings, accepts deliberate operational events, keeps the web ring buffer, and builds a diagnostic report. | In-memory, 300 events per page lifetime; older evictions are counted. |
 | `js/console-ui.js` | Presents the existing Console Logs tab, native log tail, runtime metrics, crash report, and copyable diagnostics. | Presentation and user-invoked export; it is not a log database. |
 | Native `log.add`, `log.tail`, `log.crash` bridge | Receives deliberate sanitized web events and exposes native diagnostics. | Retention and access controls are owned by the Android implementation; do not infer them from the WebView UI. |
+| `android/app/src/main/java/app/nino/core/RingLog.java` | Scrubs native messages, keeps the native in-memory ring, writes rotating log files, counts warnings/errors, and writes crash reports. Android `MainActivity` also forwards WebView console warnings/errors here. | `NinoApp` configures 2,000 in-memory entries, a 512 KiB active file plus four rotated files, and at most five crash reports; `lastCrash()` reads at most 60 KiB. Files are under the app-private `filesDir/logs`. |
 | `js/thought-filter.js` | Applies deterministic rules and emits warning/info flags about answer-readiness. | It returns flags only; raw internal reasoning must not be persisted or displayed. |
 | `js/dateManager.js` | Maintains the separate `history.log` helper and Bangkok time formatting. | Local storage, maximum 500 entries; callers must not pass private conversation or MiM content. |
 | `house/perspective-log.js` | Holds bounded, per-participant evidence notes and call-budget state for a Council run. | In-memory per instance, maximum 100 notes; advisory, not durable or an authorization boundary. |
@@ -55,8 +56,9 @@ A diagnostic report is copied only after the user invokes the copy action. There
 
 - Logging is best-effort and must not block ordinary app behavior. A native logging failure must not prevent the web ring from recording an event or break the caller.
 - A missing log is not proof that an event did not happen. A log entry is not proof that a requested action succeeded.
-- The web ring is volatile and bounded. Native retention behavior must be verified in the Android implementation before promising durability or a retention period.
-- Sanitization in the WebView does not prove that every native subsystem log is sanitized at its source. Native log producers and retention controls require a separate source audit.
+- The web ring is volatile and bounded. The Android implementation has verified app-private rotating-file retention (active log plus four backups at 512 KiB each) and at most five crash reports; this is local diagnostic retention, not a remote backup or tamper-proof archive.
+- Native `RingLog.scrub()` also redacts credential fields, bearer/basic authorization values, URL user-info and sensitive query parameters, and neutralizes control characters before storing or formatting native events.
+- Sanitization in the WebView and native `RingLog` protects their normal logger paths; any future native producer that bypasses `RingLog` still requires a separate source audit.
 - The ring, native log, and Council notes are not cryptographically tamper-proof. Do not describe them as immutable security evidence.
 - Exact workflow claims must still be tied to the GitHub run ID and exact commit SHA. A local LOGS entry cannot replace GitHub Actions evidence.
 
