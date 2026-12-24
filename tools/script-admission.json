@@ -735,7 +735,6 @@
       "rationale": "Deployment drift could accidentally expose a browser-control endpoint or enable it in the default profile.",
       "reuse_check": "Static assertions over Compose text; no Docker daemon, image pull or external service is required.",
       "tests": [
-        "runtime/agent/deployment.test.js",
         "house/test.js"
       ]
     },
@@ -853,7 +852,6 @@
       "rationale": "The command base needs bounded evidence that its isolated browser service is reachable without exposing credentials or allowing task payloads to choose browser endpoints.",
       "reuse_check": "Uses Node built-in fetch, fixed /active health path, trusted environment configuration and bounded abort timeout; no new package or browser-control authority is added.",
       "tests": [
-        "runtime/agent/deployment.test.js",
         "house/test.js"
       ]
     },
@@ -864,7 +862,7 @@
       "rationale": "Optional browser-service connectivity is a network boundary and must be deterministic under malformed configuration and failed probes.",
       "reuse_check": "Uses injected fake fetch and Node assert only; no Docker daemon, external network, secret or browser process is required.",
       "tests": [
-        "runtime/agent/deployment.test.js"
+        "house/test.js"
       ]
     },
     {
