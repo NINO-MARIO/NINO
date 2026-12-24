@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T23:17:01.317Z",
+  "generatedAt": "2026-12-24T09:51:12.111Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -10,58 +10,58 @@
     {
       "id": "unpushed",
       "sev": "low",
-      "title": "สาขา candidate/water-treatment-ledger-history-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
+      "title": "สาขา candidate/checker-reference-regression-guard-2026-12-24 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
     },
     {
       "id": "ci-running",
       "sev": "info",
       "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516"
+      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073913"
     }
   ],
   "git": {
-    "branch": "candidate/water-treatment-ledger-history-v1",
+    "branch": "candidate/checker-reference-regression-guard-2026-12-24",
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "75dd68f",
-      "fullSha": "75dd68fe48dfa38b8703ed561af0bf35c3643eb4",
-      "date": "2026-12-21T06:16:34+07:00",
-      "subject": "Document historical admission ledger continuity"
+      "sha": "0d07a8b",
+      "fullSha": "0d07a8b2dd9124c6459cc4d9066193df26e2f502",
+      "date": "2026-12-24T16:50:00+07:00",
+      "subject": "test: guard Skill.md path references against checker false positives"
     },
     "recent": [
       {
-        "sha": "75dd68f",
-        "date": "2026-12-21T06:16:34+07:00",
-        "subject": "Document historical admission ledger continuity"
+        "sha": "0d07a8b2",
+        "date": "2026-12-24T16:50:00+07:00",
+        "subject": "test: guard Skill.md path references against checker false positives"
       },
       {
-        "sha": "0bc4fc1",
-        "date": "2026-12-21T06:16:31+07:00",
-        "subject": "Scope Water Treatment ledger to the current filter change"
+        "sha": "5ab1cfe9",
+        "date": "2026-12-24T16:48:34+07:00",
+        "subject": "feat(skills): add verified automatic skill evolution"
       },
       {
-        "sha": "9e96047",
-        "date": "2026-12-21T06:16:00+07:00",
-        "subject": "Test retained historical admission and retirement records"
+        "sha": "3320229c",
+        "date": "2026-12-24T16:00:33+07:00",
+        "subject": "feat(multi-brain): add deterministic Math Brain on current main (#446)"
       },
       {
-        "sha": "ac00b82",
-        "date": "2026-12-21T06:15:57+07:00",
-        "subject": "Allow validated historical admission records across candidate generations"
+        "sha": "0c717331",
+        "date": "2026-12-24T15:48:53+07:00",
+        "subject": "docs(state): record PR #444 merge and verified post-merge evidence (#445)"
       },
       {
-        "sha": "12243dd",
-        "date": "2026-12-21T06:15:34+07:00",
-        "subject": "Allow trusted generated metadata commit for any candidate branch"
+        "sha": "da97aef4",
+        "date": "2026-12-24T15:45:07+07:00",
+        "subject": "feat(runtime): add worker pool, self-repair and hardened cloud browser backend"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 247,
-      "mergedPrs": 17
+      "pullRefs": 433,
+      "mergedPrs": 212
     }
   },
   "gh": {
@@ -72,129 +72,300 @@
     "takenAt": null,
     "openPulls": [
       {
-        "number": 253,
-        "title": "Add safe 100-commit Terminal Agent workspace",
-        "createdAt": "2026-12-20T22:24:55Z",
-        "updatedAt": "2026-12-20T22:25:15Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/253",
+        "number": 450,
+        "title": "test: guard Skill.md path references against checker false positives",
+        "createdAt": "2026-12-24T09:50:15Z",
+        "updatedAt": "2026-12-24T09:50:49Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/450",
+        "draft": true
+      },
+      {
+        "number": 448,
+        "title": "feat(runtime): enforce Browserless control-plane origin policy",
+        "createdAt": "2026-12-24T09:16:04Z",
+        "updatedAt": "2026-12-24T09:31:22Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/448",
+        "draft": true
+      },
+      {
+        "number": 447,
+        "title": "feat(council): add evidence-backed PR stack readiness review",
+        "createdAt": "2026-12-24T09:02:30Z",
+        "updatedAt": "2026-12-24T09:03:00Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/447",
         "draft": false
       },
       {
-        "number": 252,
-        "title": "[Draft] Add NINO DEATH CODE charter and README entry",
-        "createdAt": "2026-12-20T22:04:33Z",
-        "updatedAt": "2026-12-20T22:19:20Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/252",
+        "number": 443,
+        "title": "feat(ci): add documentation impact and workflow failure reporting",
+        "createdAt": "2026-12-24T06:19:02Z",
+        "updatedAt": "2026-12-24T07:08:57Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/443",
         "draft": true
       },
       {
-        "number": 251,
-        "title": "Add PR #205-preserving script water treatment gate",
-        "createdAt": "2026-12-20T20:48:39Z",
-        "updatedAt": "2026-12-20T22:11:15Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/251",
+        "number": 442,
+        "title": "feat(multi-brain): add current-main deterministic Math Brain adapter",
+        "createdAt": "2026-12-24T06:14:09Z",
+        "updatedAt": "2026-12-24T06:14:09Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/442",
+        "draft": true
+      },
+      {
+        "number": 441,
+        "title": "feat(operator): integrate Council and autonomous repository conveyor",
+        "createdAt": "2026-12-24T03:53:58Z",
+        "updatedAt": "2026-12-24T03:55:09Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/441",
         "draft": false
       },
       {
-        "number": 245,
-        "title": "fix(collab): restore same-task collaboration guard",
-        "createdAt": "2026-12-20T18:04:54Z",
-        "updatedAt": "2026-12-20T18:23:42Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/245",
-        "draft": true
-      },
-      {
-        "number": 228,
-        "title": "docs(house): define Worker Coordination v1 contract",
-        "createdAt": "2026-12-20T11:56:47Z",
-        "updatedAt": "2026-12-20T12:19:53Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/228",
-        "draft": true
-      },
-      {
-        "number": 227,
-        "title": "feat(house): expose deterministic task dependency graph",
-        "createdAt": "2026-12-20T11:20:12Z",
-        "updatedAt": "2026-12-20T18:27:00Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/227",
+        "number": 411,
+        "title": "docs(governance): add Aira (Antigravity) Allied AI accession receipt",
+        "createdAt": "2026-12-23T22:55:54Z",
+        "updatedAt": "2026-12-23T23:32:12Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/411",
         "draft": false
       },
       {
-        "number": 226,
-        "title": "fix(house): validate context package evidence and expiry",
-        "createdAt": "2026-12-20T11:10:22Z",
-        "updatedAt": "2026-12-20T18:26:59Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/226",
+        "number": 408,
+        "title": "feat(operator): add deterministic repository decision engine",
+        "createdAt": "2026-12-23T13:59:40Z",
+        "updatedAt": "2026-12-23T14:39:05Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/408",
         "draft": false
       },
       {
-        "number": 225,
-        "title": "feat(skills): add evidence-backed skill candidate matching",
-        "createdAt": "2026-12-20T11:01:44Z",
-        "updatedAt": "2026-12-20T11:11:56Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/225",
-        "draft": true
-      },
-      {
-        "number": 224,
-        "title": "docs: refresh intelligence fabric status after System Map merge",
-        "createdAt": "2026-12-20T10:58:10Z",
-        "updatedAt": "2026-12-20T12:15:55Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/224",
+        "number": 407,
+        "title": "feat(multi-brain): integrate deterministic Math Brain on current main",
+        "createdAt": "2026-12-23T13:37:59Z",
+        "updatedAt": "2026-12-23T13:38:25Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/407",
         "draft": false
       },
       {
-        "number": 220,
-        "title": "fix(ci): repair Android APK metadata summary step",
-        "createdAt": "2026-12-20T09:35:07Z",
-        "updatedAt": "2026-12-20T09:43:25Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/220",
+        "number": 399,
+        "title": "feat(council): add evidence-reconciled five-role reports",
+        "createdAt": "2026-12-23T09:46:58Z",
+        "updatedAt": "2026-12-23T11:49:33Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/399",
+        "draft": false
+      },
+      {
+        "number": 398,
+        "title": "feat(conveyor): add self-bottleneck detection and safe autonomy policy",
+        "createdAt": "2026-12-23T09:13:27Z",
+        "updatedAt": "2026-12-23T14:44:01Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/398",
         "draft": true
       },
       {
-        "number": 213,
-        "title": "feat(house): add in-process perspective log and call-budget primitive",
-        "createdAt": "2026-12-20T08:08:01Z",
-        "updatedAt": "2026-12-20T18:25:23Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/213",
+        "number": 397,
+        "title": "feat(security): isolate Terminal Agent external data from task authority",
+        "createdAt": "2026-12-23T08:59:11Z",
+        "updatedAt": "2026-12-23T09:19:27Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/397",
         "draft": true
       },
       {
-        "number": 212,
-        "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
-        "createdAt": "2026-12-20T07:56:03Z",
-        "updatedAt": "2026-12-20T08:15:31Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/212",
+        "number": 396,
+        "title": "fix(security): prevent direct default-branch commits from the app GitHub Agent",
+        "createdAt": "2026-12-23T08:40:56Z",
+        "updatedAt": "2026-12-23T08:43:46Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/396",
         "draft": true
+      },
+      {
+        "number": 395,
+        "title": "feat(security): establish AI input trust and Terminal Agent action boundaries",
+        "createdAt": "2026-12-23T08:34:12Z",
+        "updatedAt": "2026-12-23T08:38:18Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/395",
+        "draft": true
+      },
+      {
+        "number": 394,
+        "title": "feat(conveyor): distinguish native GitHub stacks from manual PR chains",
+        "createdAt": "2026-12-23T08:22:34Z",
+        "updatedAt": "2026-12-23T08:23:45Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/394",
+        "draft": true
+      },
+      {
+        "number": 393,
+        "title": "feat(operator): add conveyor execution fencing and idempotent recovery",
+        "createdAt": "2026-12-23T08:16:29Z",
+        "updatedAt": "2026-12-23T08:16:53Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/393",
+        "draft": true
+      },
+      {
+        "number": 392,
+        "title": "feat(operator): add multi-mechanism repository topology planner",
+        "createdAt": "2026-12-23T08:10:47Z",
+        "updatedAt": "2026-12-23T10:25:10Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/392",
+        "draft": true
+      },
+      {
+        "number": 391,
+        "title": "feat(operator): add cross-session repository continuity system",
+        "createdAt": "2026-12-23T07:50:33Z",
+        "updatedAt": "2026-12-23T12:48:35Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/391",
+        "draft": true
+      },
+      {
+        "number": 389,
+        "title": "test: consolidate trusted cache and session baseline evidence",
+        "createdAt": "2026-12-23T07:23:08Z",
+        "updatedAt": "2026-12-23T07:25:20Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/389",
+        "draft": true
+      },
+      {
+        "number": 387,
+        "title": "data: establish governed synthetic routing corpus v1",
+        "createdAt": "2026-12-23T06:58:48Z",
+        "updatedAt": "2026-12-23T07:20:25Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/387",
+        "draft": true
+      },
+      {
+        "number": 386,
+        "title": "feat: add conservative local specialist dispatcher",
+        "createdAt": "2026-12-23T06:47:34Z",
+        "updatedAt": "2026-12-23T06:59:14Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/386",
+        "draft": true
+      },
+      {
+        "number": 383,
+        "title": "feat: add evidence-based YES NO UNKNOWN Brain",
+        "createdAt": "2026-12-23T03:41:45Z",
+        "updatedAt": "2026-12-23T06:43:49Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/383",
+        "draft": true
+      },
+      {
+        "number": 382,
+        "title": "feat: add deterministic local Math Brain adapter",
+        "createdAt": "2026-12-23T03:35:45Z",
+        "updatedAt": "2026-12-23T03:54:51Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/382",
+        "draft": true
+      },
+      {
+        "number": 380,
+        "title": "feat(language): add Vaelthir creator language mode",
+        "createdAt": "2026-12-23T02:56:40Z",
+        "updatedAt": "2026-12-23T03:32:05Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/380",
+        "draft": true
+      },
+      {
+        "number": 379,
+        "title": "test(admission): add trusted evidence for session and orchestrator source paths",
+        "createdAt": "2026-12-23T02:37:23Z",
+        "updatedAt": "2026-12-23T07:23:20Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/379",
+        "draft": false
+      },
+      {
+        "number": 378,
+        "title": "feat(orchestrator): recover interrupted tasks from durable checkpoints",
+        "createdAt": "2026-12-23T02:33:11Z",
+        "updatedAt": "2026-12-23T07:09:49Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/378",
+        "draft": false
+      },
+      {
+        "number": 377,
+        "title": "docs(research): map long-horizon agent reliability findings to NINO",
+        "createdAt": "2026-12-23T02:30:31Z",
+        "updatedAt": "2026-12-23T02:30:56Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/377",
+        "draft": false
+      },
+      {
+        "number": 376,
+        "title": "docs(policy): move daily evidence and capability contracts into repository",
+        "createdAt": "2026-12-23T02:28:36Z",
+        "updatedAt": "2026-12-23T02:32:33Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/376",
+        "draft": false
+      },
+      {
+        "number": 358,
+        "title": "test(admission): map session, orchestrator and cache contracts",
+        "createdAt": "2026-12-23T01:17:55Z",
+        "updatedAt": "2026-12-23T07:23:18Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/358",
+        "draft": false
+      },
+      {
+        "number": 357,
+        "title": "fix(cache): remove deleted game assets from offline caches",
+        "createdAt": "2026-12-23T01:14:13Z",
+        "updatedAt": "2026-12-23T01:33:44Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/357",
+        "draft": false
       }
     ],
     "mainRuns": [
       {
-        "name": "Commit Trusted Generated Metadata",
+        "name": "Trusted Candidate Admission and Metadata",
         "event": "workflow_run",
-        "conclusion": "skipped",
-        "status": "completed",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693611876",
-        "createdAt": "2026-12-20T23:16:45Z"
+        "conclusion": "",
+        "status": "in_progress",
+        "headSha": "5ab1cfe",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559455856",
+        "createdAt": "2026-12-24T09:50:54Z"
       },
       {
         "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
         "event": "push",
         "conclusion": "",
         "status": "in_progress",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516",
-        "createdAt": "2026-12-20T23:15:36Z"
+        "headSha": "5ab1cfe",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073913",
+        "createdAt": "2026-12-24T09:48:37Z"
+      },
+      {
+        "name": "PR Freshness Watchdog",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "5ab1cfe",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073884",
+        "createdAt": "2026-12-24T09:48:37Z"
       },
       {
         "name": "NINO Android APK",
         "event": "push",
         "conclusion": "success",
         "status": "completed",
-        "headSha": "ce4d3bd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693432132",
-        "createdAt": "2026-12-20T23:15:04Z"
+        "headSha": "5ab1cfe",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073897",
+        "createdAt": "2026-12-24T09:48:37Z"
+      },
+      {
+        "name": "Flux-Sim (Android จำลองให้ Claude ทดสอบ)",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "3320229",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51550937315",
+        "createdAt": "2026-12-24T09:00:36Z"
+      },
+      {
+        "name": "NINO Runtime Container",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "da97aef",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51548450547",
+        "createdAt": "2026-12-24T08:45:10Z"
       }
     ]
   },
