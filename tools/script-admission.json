@@ -353,7 +353,9 @@
       "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
       "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
       "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
+        "tools/test/terminal-agent-workspace.test.js",
+        "tools/test/base-watchdog.test.js",
+        "tools/test/ci-freshness.test.js"
       ]
     },
     {
@@ -609,6 +611,46 @@
       "tests": [
         "runtime/security/security.test.js",
         "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/base-watchdog.js",
+      "change": "A",
+      "purpose": "Provide a read-only CLI reporting main branch protection, scheduled workflow count, exact-head PR check buckets, shared-file collisions and sensitive-path touches.",
+      "rationale": "The command base needs deterministic repository health monitoring without giving the monitor write authority or executing PR-head code.",
+      "reuse_check": "Reuses tools/merge-guard.js and tools/file-guardrails.json; uses GitHub CLI read operations and no mutating commands.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/base-watchdog.test.js",
+      "change": "A",
+      "purpose": "Test Base Watchdog classification, branch-protection alerts, collision matrix, sensitive surfaces, fail-closed validation and read-only invariants.",
+      "rationale": "The watchdog must never label unprotected main or failing PRs as safe and needs offline deterministic coverage.",
+      "reuse_check": "Uses Node assert and existing merge-guard contracts; invoked through the trusted Terminal Agent workspace test entrypoint.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/ci/pr-freshness.js",
+      "change": "A",
+      "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
+      "rationale": "A queued or running workflow can become stale when main advances. This monitor detects base movement and behind/diverged PR heads while preserving trusted-base admission and collaborator branch ownership.",
+      "reuse_check": "Uses Node built-ins and the GitHub REST API with contents:read and pull-requests:read only; reuses GitHub's compare endpoint and does not execute PR-head code or write to branches.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/ci-freshness.test.js",
+      "change": "A",
+      "purpose": "Deterministic regression tests for PR freshness classification: exact base, event-base movement, behind/diverged history, ahead state, and malformed evidence.",
+      "rationale": "The freshness gate must fail closed on stale or malformed evidence and must not label an outdated PR as current.",
+      "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
       ]
     }
   ]
