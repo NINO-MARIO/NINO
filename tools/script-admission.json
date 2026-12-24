@@ -853,8 +853,6 @@
       "rationale": "The Runtime needs a controlled session lifecycle without granting arbitrary navigation, page interaction, file transfer or network-destination authority to task payloads.",
       "reuse_check": "Uses Node.js 22 built-in WebSocket and crypto APIs with injected test sockets; no npm dependency, public browser port or additional service.",
       "tests": [
-        "runtime/agent/browserless-session-broker.test.js",
-        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     },
