@@ -63,6 +63,14 @@ async function run() {
     const status = await fetch(base + '/v1/status', { headers: { authorization: 'Bearer ' + token } });
     assert.equal(status.status, 200);
     assert.equal((await status.json()).runtime.agent_id, 'runtime-http-test');
+
+    const metrics = await fetch(base + '/v1/metrics', { headers: { authorization: 'Bearer ' + token } });
+    assert.equal(metrics.status, 200);
+    const metricBody = await metrics.json();
+    assert.equal(metricBody.tasks.total, 1);
+    assert.equal(metricBody.tasks.completed, 1);
+    assert.equal(metricBody.tasks.queued, 0);
+    assert.equal(metricBody.tasks.failed, 0);
     console.log('persistent runtime HTTP adapter: regression assertions passed');
   } finally {
     await new Promise(resolve => server.close(() => resolve()));
