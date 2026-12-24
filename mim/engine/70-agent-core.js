@@ -109,7 +109,7 @@
     let sequence = 0;
 
     async function record(journal, event) {
-      if (!journal || typeof journal.append !== 'function') return;
+      if (!journal || typeof journal.append !== 'function') return true;
       try {
         const safe = Object.freeze({
           taskId: event.taskId, at: Date.now(), type: event.type,
@@ -118,7 +118,8 @@
           code: event.code || null, durationMs: Math.max(0, Number(event.durationMs) || 0)
         });
         await journal.append(safe);
-      } catch (_) {}
+        return true;
+      } catch (_) { return false; }
     }
 
     function registerTool(raw) {
@@ -200,7 +201,9 @@
       let context = {};
       let plan;
       try {
-        await record(journal, { taskId, type: 'task.started', status: 'running' });
+        if (!(await record(journal, { taskId, type: 'task.started', status: 'running' }))) {
+          return { taskId, status: STATUS.FAILED, errorCode: 'JOURNAL_UNAVAILABLE', steps: [], durationMs: Date.now() - started };
+        }
         if (typeof opts.contextProvider === 'function') {
           context = await timeout(opts.contextProvider({ taskId, goal, cancelToken: token }), config.stepTimeoutMs, () => token.cancel('context-timeout'));
         }
@@ -232,10 +235,12 @@
           }
           let allowed = false;
           try {
-            allowed = await opts.authorize({
+            const remaining = config.taskTimeoutMs - (Date.now() - started);
+            if (remaining <= 0) throw new Error('TASK_TIMEOUT');
+            allowed = await timeout(opts.authorize({
               taskId, goal, step: index, toolId: step.toolId, riskTier: descriptor.riskTier,
               input: cloneJson(step.input, 8192), cancelToken: token
-            }) === true;
+            }), Math.min(config.stepTimeoutMs, remaining), () => token.cancel('authorization-timeout')) === true;
           } catch (_) { allowed = false; }
           if (!allowed) {
             results.push({ toolId: step.toolId, status: STATUS.REJECTED, errorCode: 'AUTHORIZATION_DENIED' });
@@ -260,9 +265,11 @@
 
         let verification;
         try {
+          const verifyRemaining = config.taskTimeoutMs - (Date.now() - started);
+          if (verifyRemaining <= 0) throw new Error('TASK_TIMEOUT');
           verification = await timeout(descriptor.verify(cloneJson(output, 16384), {
             taskId, goal, step: index, input: cloneJson(step.input, 8192), cancelToken: token
-          }), config.stepTimeoutMs, () => token.cancel('verification-timeout'));
+          }), Math.min(config.stepTimeoutMs, verifyRemaining), () => token.cancel('verification-timeout'));
         } catch (error) {
           const code = String(error && error.message || 'VERIFICATION_FAILED').slice(0, 100);
           results.push({ toolId: step.toolId, status: STATUS.UNVERIFIED, errorCode: code });
@@ -278,9 +285,14 @@
         }
         const evidence = verification && Array.isArray(verification.evidence) ? cloneJson(verification.evidence, 4096) : [];
         results.push({ toolId: step.toolId, status: STATUS.OK, output: cloneJson(output, 16384), evidence });
-        await record(journal, { taskId, type: 'step.verified', step: index, toolId: step.toolId, status: STATUS.OK, durationMs: Date.now() - stepStarted });
+        if (!(await record(journal, { taskId, type: 'step.verified', step: index, toolId: step.toolId, status: STATUS.OK, durationMs: Date.now() - stepStarted }))) {
+          results[results.length - 1].status = STATUS.UNVERIFIED;
+          return { taskId, status: STATUS.UNVERIFIED, errorCode: 'JOURNAL_UNAVAILABLE', steps: results, durationMs: Date.now() - started };
+        }
       }
-      await record(journal, { taskId, type: 'task.completed', status: STATUS.OK, durationMs: Date.now() - started });
+      if (!(await record(journal, { taskId, type: 'task.completed', status: STATUS.OK, durationMs: Date.now() - started }))) {
+        return { taskId, status: STATUS.UNVERIFIED, errorCode: 'JOURNAL_UNAVAILABLE', steps: results, durationMs: Date.now() - started };
+      }
       return { taskId, status: STATUS.OK, steps: results, durationMs: Date.now() - started };
     }
 
