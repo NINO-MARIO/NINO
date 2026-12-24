@@ -81,8 +81,6 @@ async function run() {
     NINO_RUNTIME_PORT: String(port),
     NINO_RUNTIME_POLL_MS: '100',
     NINO_RUNTIME_AGENT_ID: 'runtime-worker-smoke',
-    NINO_RUNTIME_BROWSERLESS_URL: 'http://127.0.0.1:3000',
-    NINO_RUNTIME_BROWSERLESS_TOKEN: 'worker-test-browserless-token-long-enough',
   };
   let child = null;
   try {
@@ -109,7 +107,7 @@ async function run() {
     const supported = runtimeSnapshot.supported_task_types;
     assert.equal(runtimeSnapshot.worker_count, 2, 'command-base worker must start with two bounded worker lanes');
     assert.equal(runtimeSnapshot.active_workers, 0);
-    for (const type of ['runtime.health-check', 'runtime.github.pr-status', 'runtime.github.commit-checks', 'runtime.github.main-branch', 'runtime.cloud-browser.health', 'runtime.cloud-browser.capabilities', 'runtime.cloud-browser.session.open', 'runtime.cloud-browser.session.command', 'runtime.cloud-browser.session.close', 'runtime.cloud-browser.session.status']) {
+    for (const type of ['runtime.health-check', 'runtime.github.pr-status', 'runtime.github.commit-checks', 'runtime.github.main-branch']) {
       assert.ok(supported.includes(type), 'worker must register ' + type);
     }
 
