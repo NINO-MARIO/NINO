@@ -648,5 +648,12 @@
   "tools/test/repo-conveyor-execution-guard.test.js": "Regression tests for exact-SHA execution fencing, path lease contention and expiry, idempotency replay/conflict, and checkpoint-chain invariants",
   "tools/test/repo-conveyor-topology.test.js": "Regression tests for repository topology planning, dependency cycles, path collisions, independent lanes and base migration preconditions",
   "tools/test/term-agent-github.test.js": "Browser integration tests for Terminal Agent GitHub read-only operations: tree/outline, bounded file reads, long-line continuation, multi-file grep, secret masking, retries, snapshot consistency, and read-only HTTP methods.",
-  "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes."
+  "tools/test/term-agent.test.js": "Browser integration regression tests for the real Terminal Agent shell UI: command proposals, explicit confirmation, dangerous-command gating, path boundaries, and untrusted shell-output envelopes.",
+  ".nino/reports/": "Immutable public operational evidence reports submitted through focused pull requests.",
+  ".nino/reports/README.md": "Rules for immutable public health and technology evidence reports; no task queue or authority.",
+  "docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md": "Repository policy for additive evolution, capability preservation, automation continuity and evidence-based non-regression.",
+  "docs/NINO_DAILY_AUTONOMOUS_DEVELOPMENT.md": "Daily development operating contract: live-state audit, exact-head checks, safe integration and evidence-based handoff.",
+  "docs/NINO_AUTOMATION_EVIDENCE_LEDGER.md": "Versioned health and technology report contract, schema, privacy, producer/consumer boundaries and adoption criteria.",
+  "docs/schemas/": "JSON Schemas for repository-native machine-readable contracts.",
+  "docs/schemas/nino-automation-report-v1.schema.json": "JSON Schema v1 for public NINO automation evidence reports."
 }
