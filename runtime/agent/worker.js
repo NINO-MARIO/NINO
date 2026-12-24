@@ -108,7 +108,7 @@ const repairSupervisor = createRepairSupervisor({
   intervalMs: Number(process.env.NINO_RUNTIME_REPAIR_INTERVAL_MS || 15000),
   maxRestarts: Number(process.env.NINO_RUNTIME_REPAIR_MAX_RESTARTS || 3),
   restartWindowMs: Number(process.env.NINO_RUNTIME_REPAIR_WINDOW_MS || 300000),
-  onEvent: event => process.stdout.write(JSON.stringify(event) + '\\n'),
+  onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
 });
 
 let stopping = false;
