@@ -87,16 +87,17 @@ function createPolicyEngine(options = {}) {
       }
       obligations.push('destination_allowlist', 'egress_audit');
     }
+    if (request.capability === 'runtime.host.privileged') {
+      const hostReasons = reasons.concat(['host_privilege_not_provided_by_sandbox_backend']);
+      if (!approvalValid(request.approval, request, verifyApproval)) hostReasons.push('owner_approval_required');
+      return { decision: 'approval_required', risk: 'R4',
+        reasons: hostReasons, obligations: obligations.concat(['separate_host_executor_required']) };
+    }
     if (risk === 'R3' || risk === 'R4') {
       if (!approvalValid(request.approval, request, verifyApproval)) {
         return { decision: 'approval_required', risk, reasons: reasons.concat(['owner_approval_required']), obligations };
       }
       obligations.push('approval_receipt');
-    }
-    if (request.capability === 'runtime.host.privileged') {
-      return { decision: 'approval_required', risk: 'R4',
-        reasons: reasons.concat(['host_privilege_not_provided_by_sandbox_backend']),
-        obligations: obligations.concat(['separate_host_executor_required']) };
     }
     if (reasons.length) return { decision: 'deny', risk, reasons, obligations };
     return { decision: 'allow', risk, reasons: ['policy_satisfied'], obligations };
