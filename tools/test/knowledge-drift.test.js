@@ -6,7 +6,7 @@ const map = {
   entries: [
     { id: 'brain', sourcePaths: ['mim/engine/**'], knowledgePaths: ['docs/MULTI_BRAIN_ARCHITECTURE.md'], ownerLane: 'nino-core' },
     { id: 'watchdog', sourcePaths: ['tools/ci/pr-freshness.js'], knowledgePaths: ['docs/PR_LANE_GOVERNANCE.md'], ownerLane: 'knowledge-governance' },
-    { id: 'logs', sourcePaths: ['js/obs.js', 'js/console-ui.js'], knowledgePaths: ['docs/LOGS_ARCHITECTURE.md'], ownerLane: 'nino-core' }
+    { id: 'logs', sourcePaths: ['js/obs.js', 'js/console-ui.js', 'android/app/src/main/java/app/nino/core/RingLog.java'], knowledgePaths: ['docs/LOGS_ARCHITECTURE.md'], ownerLane: 'nino-core' }
   ]
 };
 let passed = 0;
