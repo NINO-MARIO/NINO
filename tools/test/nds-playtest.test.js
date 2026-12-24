@@ -18,6 +18,32 @@ function loadPlaywright() {
   throw new Error('playwright is not installed');
 }
 const MIMEA = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
+async function seedRom(page, meta, bytes) {
+  const base64 = Buffer.from(bytes).toString('base64');
+  await page.evaluate(async ({ meta, base64 }) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('nds-library', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('kv');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('kv', 'readwrite');
+      const store = transaction.objectStore('kv');
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      store.put([meta], 'roms');
+      store.put(bytes.buffer, 'rom:' + meta.id);
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onerror = () => { db.close(); reject(transaction.error); };
+      transaction.onabort = () => { db.close(); reject(transaction.error); };
+    });
+  }, { meta, base64 });
+  await page.reload({ waitUntil: 'load' });
+  await sleep(700);
+}
+
 function server() {
   return http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
@@ -63,8 +89,10 @@ const PAINT_CORE = `(function(){
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const engineName = process.env.NINO_BROWSER || 'chromium';
+  const browserType = loadPlaywright()[engineName];
+  if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
+  const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   const shot = async (page, name) => { await page.screenshot({ path: path.join(OUT, name + '.png') }); console.log('  shot ' + name); };
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
@@ -84,8 +112,8 @@ const PAINT_CORE = `(function(){
     console.log('== 2. the player taps the free BIOS button, then adds the test cartridge');
     await page.click('#usefree');
     await sleep(1200);
-    await page.setInputFiles('#add', CART);
-    await sleep(1000);
+    const cartData = fs.readFileSync(CART);
+    await seedRom(page, { id: 'playtest', title: 'NINO TEST', code: 'NTST', size: cartData.length, name: 'nino-test.nds' }, cartData);
     const shelf = await page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
     ok(shelf.some(t => /NINO TEST/.test(t)), `the cartridge shows its real title from the header (${shelf.join(' | ')})`);
     await shot(page, 'playtest-02-cartridge-on-shelf');

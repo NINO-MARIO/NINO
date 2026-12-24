@@ -4,6 +4,8 @@
 
 ## First actions in every session
 
+**Cross-session continuation:** when resuming work from another chat or checkpoint, activate [session-continuity](../skills/system/repo-self/session-continuity/Skill.md) and follow [Repository Session Continuity Protocol](REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md). Recover prior intent, then re-fetch live GitHub state before relying on historical SHAs, PR state, checks, or next actions. Compose with github-commander for multi-PR work.
+
 1. **Reconcile live GitHub state first.** Read the current `main` SHA, open PRs, each PR's base/head SHA, check-runs, workflow runs, and merge state. A previous chat summary, handoff note, or old green check is not current remote evidence.
 2. **Read the project operating snapshot.** Read `PROJECT_MAP.md`, `TASK_STATE.md`, `BUILD_STATE.md`, and `SKILLS.md` for navigation, current work/PR/build state, and skill routing. Then use `NOW.md` and `house/CODEMAP.md` as generated navigation aids; do not hand-edit them, and revalidate important claims against their source files.
 3. **Read the collaboration and operator contracts.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles and NINO-first direction. `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` defines the required structural investigation, root-cause repair, evidence discipline, visual reporting, and handoff behavior. `docs/NINO_COGNITIVE_OPERATING_LAYER.md` maps existing context, memory, knowledge, retrieval, orchestration, tools, and evaluation boundaries before runtime integration.
@@ -38,7 +40,7 @@ The current ChatGPT session performs these as five structured perspectives of on
 
 The pure contract in `house/repo-work-council.js` validates the record; resume also rejects changes to repository, branch, base/head, risk tier, exact path scope, preauthorization, or the v2 evidence catalog. This validator does not fetch or authenticate GitHub evidence and is not an authorization engine. Re-fetch and verify the live sources/checks before resuming; skipped checks are not passed.
 
-When synthesis is `continue`, immediately perform the next bounded action without routing ordinary choices back to the owner when they are already covered by the approved task scope: Tier 0/1 work, and Tier 2 work with an explicit preauthorization reference. Council discussion never grants permissions, bypasses Merge Guard/CI, or authorizes merge, release, deployment, secrets, permission changes, destructive actions, or Tier 3 work.
+When synthesis is `continue`, immediately perform the next bounded action without routing ordinary choices back to the owner when they are already covered by the approved task scope: Tier 0/1 work, and Tier 2 work with an explicit preauthorization reference. Council discussion never grants permissions or bypasses Merge Guard/CI. Routine eligible PR merges are delegated within the approved task scope: use [Autonomous Engineering Conveyor](../skills/system/repo-self/autonomous-conveyor/Skill.md) and [its operating protocol](AUTONOMOUS_ENGINEERING_CONVEYOR.md), and merge only after exact-head checks, trusted admission, reviews, dependencies, path ownership, Merge Guard, and repository rules all pass. Release, deployment, secrets, permission changes, destructive actions, and Tier 3 work still require separate scoped authorization.
 
 Stop only for a real boundary: missing or contradictory evidence, stale base/head/scope, exhausted repair budget, unavailable required runtime, or Tier 3/protected-path action needing scoped owner authorization. A saved checkpoint is a handoff; the next session must fetch live GitHub state and verify exact SHAs and evidence before resuming.
 
@@ -132,3 +134,8 @@ Update `TASK_STATE.md` and `BUILD_STATE.md` in a normal PR. Never state that the
 - Android in-app Console Terminal: a separate app runtime; do not treat it as the host Agent workspace.
 
 A candidate worktree is an isolated working directory, not an OS sandbox. The host helper is not proof that Android WebView or a hosted Agent invokes it.
+
+
+## GitHub Actions environment discipline
+
+Before adding CI dependencies or changing a runner, follow [NINO Extended CI Toolchain](CI_EXTENDED_TOOLCHAIN.md) and section 12 of the [ChatGPT Structural Operator Contract](CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md). Classify every dependency as runner-preinstalled, workflow-installed, or a separate service container; inspect the exact runner image manifest; prefer conditional installation; record cost/permissions; and keep all changes on the existing owned PR branch. Never write directly to `main`.

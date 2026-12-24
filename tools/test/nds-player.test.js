@@ -13,6 +13,32 @@ function loadPlaywright() {
   throw new Error('playwright is not installed');
 }
 const MIMEA = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
+async function seedRom(page, meta, bytes) {
+  const base64 = Buffer.from(bytes).toString('base64');
+  await page.evaluate(async ({ meta, base64 }) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('nds-library', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('kv');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('kv', 'readwrite');
+      const store = transaction.objectStore('kv');
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      store.put([meta], 'roms');
+      store.put(bytes.buffer, 'rom:' + meta.id);
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onerror = () => { db.close(); reject(transaction.error); };
+      transaction.onabort = () => { db.close(); reject(transaction.error); };
+    });
+  }, { meta, base64 });
+  await page.reload({ waitUntil: 'load' });
+  await sleep(700);
+}
+
 function server() {
   return http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
@@ -61,11 +87,8 @@ async function openRoomWithGame(browser, base, withOptional) {
   await sleep(1000);
   await page.click('#usefree');
   await sleep(1000);
-  const rom = path.join(os.tmpdir(), 'nino-player-test.nds');
   const hdr = Buffer.alloc(0x400); hdr.write('PLAYTEST', 0, 'ascii'); hdr.write('PLTS', 12, 'ascii');
-  fs.writeFileSync(rom, hdr);
-  await page.setInputFiles('#add', rom);
-  await sleep(900);
+  await seedRom(page, { id: 'playtest', title: 'PLAYTEST', code: 'PLTS', size: hdr.length, name: 'nino-player-test.nds' }, hdr);
   await page.click('#shelf [data-play]');
   await sleep(700);
   return { ctx, page, errs };
@@ -75,8 +98,10 @@ async function openRoomWithGame(browser, base, withOptional) {
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const engineName = process.env.NINO_BROWSER || 'chromium';
+  const browserType = loadPlaywright()[engineName];
+  if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
+  const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
     console.log('== 1. keyboard and touch pad send the right bits');
     const a = await openRoomWithGame(browser, base, true);

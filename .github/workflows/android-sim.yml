@@ -43,7 +43,11 @@ permissions:
 
 jobs:
   sim:
-    name: Build sim APK and run on emulator
+    name: Build sim APK and run on emulator (API ${{ matrix.api-level }})
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -98,13 +102,13 @@ jobs:
           cp "$RELEASE_APK" apk-artifacts/NINO-release-ci-check.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: NINO-ci-apks-test-only
+          name: NINO-ci-apks-test-only-api-${{ matrix.api-level }}
           path: apk-artifacts/*.apk
           retention-days: 7
-      - name: รันบน emulator (API 34, x86_64)
+      - name: รันบน emulator (API ${{ matrix.api-level }}, x86_64)
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -115,6 +119,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: flux-sim
+          name: flux-sim-api-${{ matrix.api-level }}
           path: sim-out
           if-no-files-found: warn

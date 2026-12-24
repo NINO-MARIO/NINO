@@ -22,15 +22,44 @@ var NDS_NATIVE = (function () {
     });
   }
   /* คืน null ถ้าไม่รองรับ (ให้ผู้เรียกตัดสินใจเอง), ไม่งั้นคืน Promise<{saved, why}> */
+  function send(n, name, mime, data) {
+    return n.call('saveFile', { name: name, mime: mime, data: data }).then(function (r) {
+      return r && r.saved ? { saved: true } : { saved: false, why: (r && r.error) || 'ไม่ได้บันทึก' };
+    });
+  }
+  function saveDataUrl(name, mime, dataUrl) {
+    var n = of();
+    if (!n || !(Number(n.bridge) >= 4)) return null;
+    var prefix = 'data:' + mime + ';base64,';
+    if (typeof dataUrl !== 'string' || dataUrl.indexOf(prefix) !== 0) return Promise.resolve({ saved: false, why: 'รูปแบบรูปไม่ถูกต้อง' });
+    var data = dataUrl.slice(prefix.length);
+    if (Math.ceil(data.length * 3 / 4) > MAX) return Promise.resolve({ saved: false, why: 'ไฟล์ใหญ่เกินไปสำหรับบันทึกในแอป' });
+    return send(n, name, mime, data);
+  }
+  function saveText(name, mime, text) {
+    var n = of();
+    if (!n || !(Number(n.bridge) >= 4)) return null;
+    var data;
+    try {
+      var bytes = typeof TextEncoder === 'function' ? new TextEncoder().encode(String(text)) : null;
+      var binary = '';
+      if (bytes) {
+        for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      } else {
+        binary = unescape(encodeURIComponent(String(text)));
+      }
+      data = btoa(binary);
+    } catch (e) {
+      return Promise.resolve({ saved: false, why: 'แปลงข้อความสำหรับบันทึกไม่สำเร็จ' });
+    }
+    if (Math.ceil(data.length * 3 / 4) > MAX) return Promise.resolve({ saved: false, why: 'ไฟล์ใหญ่เกินไปสำหรับบันทึกในแอป' });
+    return send(n, name, mime, data);
+  }
   function save(name, mime, blob) {
     var n = of();
     if (!n || !(Number(n.bridge) >= 4)) return null;
     if (blob.size > MAX) return Promise.resolve({ saved: false, why: 'ไฟล์ใหญ่เกินไปสำหรับบันทึกในแอป' });
-    return b64(blob).then(function (data) {
-      return n.call('saveFile', { name: name, mime: mime, data: data });
-    }).then(function (r) {
-      return r && r.saved ? { saved: true } : { saved: false, why: (r && r.error) || 'ไม่ได้บันทึก' };
-    });
+    return b64(blob).then(function (data) { return send(n, name, mime, data); });
   }
-  return { MAX: MAX, inApp: inApp, supported: supported, save: save };
+  return { MAX: MAX, inApp: inApp, supported: supported, save: save, saveDataUrl: saveDataUrl, saveText: saveText };
 })();
