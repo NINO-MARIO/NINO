@@ -770,9 +770,9 @@
     {
       "path": "tools/ci/pr-freshness.js",
       "change": "M",
-      "purpose": "Read-only GitHub PR freshness and documentation-impact monitor: compare live base ancestry and identify PRs with no documentation update or explicit no-docs reason.",
-      "rationale": "A PR can be current against main yet still leave project documentation stale. Event-driven checks surface documentation review needs while remaining advisory and never mutating branches.",
-      "reuse_check": "Extends the trusted-base watchdog using Node built-ins and read-only GitHub REST access; focused tests are loaded by tools/test/terminal-agent-workspace.test.js, which is explicitly invoked by the trusted Android PR workflow. Does not execute PR-head code or write branches.",
+      "purpose": "Read-only PR freshness and documentation-impact monitor plus event-payload CI completion reporter; surfaces missing documentation decisions and upstream workflow conclusions without additional Actions API access.",
+      "rationale": "A PR can leave project docs stale, and failed upstream workflows can disappear before House reports. GitHub completion events provide an independent alert path without widening permissions or executing PR-head code.",
+      "reuse_check": "Uses Node built-ins, existing contents:read and pull-requests:read permissions, and the workflow_run event payload; no actions:read, PR-head execution, branch writes, or external dependency.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
