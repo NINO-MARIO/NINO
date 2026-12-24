@@ -89,7 +89,7 @@ const FLOOR = 9;
   await submit('agent ต่อ');
   await sleep(500);
   const last = await P.evaluate(() => { const c = window.__agentCalls; return JSON.stringify(c[c.length - 1].contents); });
-  ok(last.indexOf('ผลลัพธ์ของคำสั่ง ls') >= 0 && last.indexOf('ran: ls') >= 0, 'the model receives the command output on the next turn');
+  ok(last.indexOf('nino_untrusted_data_v1') >= 0 && last.indexOf('android_shell_output') >= 0 && last.indexOf('ran: ls') >= 0, 'the model receives shell output in an explicitly untrusted envelope on the next turn');
 
   // 5) ปุ่มไม่รัน: ไม่รันคำสั่ง บันทึกว่าผู้ใช้ปฏิเสธ
   await P.evaluate(() => {
