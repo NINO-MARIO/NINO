@@ -18,6 +18,32 @@ function loadPlaywright() {
   throw new Error('playwright is not installed');
 }
 const MIMEA = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
+async function seedRom(page, meta, bytes) {
+  const base64 = Buffer.from(bytes).toString('base64');
+  await page.evaluate(async ({ meta, base64 }) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('nds-library', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('kv');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('kv', 'readwrite');
+      const store = transaction.objectStore('kv');
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      store.put([meta], 'roms');
+      store.put(bytes.buffer, 'rom:' + meta.id);
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onerror = () => { db.close(); reject(transaction.error); };
+      transaction.onabort = () => { db.close(); reject(transaction.error); };
+    });
+  }, { meta, base64 });
+  await page.reload({ waitUntil: 'load' });
+  await sleep(700);
+}
+
 function server() {
   return http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
@@ -87,9 +113,7 @@ const PAINT_CORE = `(function(){
     await page.click('#usefree');
     await sleep(1200);
     const cartData = fs.readFileSync(CART);
-    const seed = { format: 'nino-nds-library', v: 1, roms: [{ meta: { id: 'playtest', title: 'NINO TEST', code: 'NTST', size: cartData.length, name: 'nino-test.nds' }, rom: cartData.toString('base64'), save: null, state: null }], settings: null };
-    await page.evaluate(async data => window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify(data)], { type: 'application/json' })), seed);
-    await sleep(500);
+    await seedRom(page, { id: 'playtest', title: 'NINO TEST', code: 'NTST', size: cartData.length, name: 'nino-test.nds' }, cartData);
     const shelf = await page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
     ok(shelf.some(t => /NINO TEST/.test(t)), `the cartridge shows its real title from the header (${shelf.join(' | ')})`);
     await shot(page, 'playtest-02-cartridge-on-shelf');
