@@ -1,206 +1,107 @@
 {
-  "generatedAt": "2026-12-20T23:17:01.317Z",
+  "generatedAt": "2026-12-24T15:25:19.938Z",
   "mode": "local",
   "sources": {
     "git": "local",
     "lsRemote": "ok",
-    "github": "gh-graphql"
+    "github": "connector"
   },
   "alerts": [
     {
-      "id": "unpushed",
-      "sev": "low",
-      "title": "สาขา candidate/water-treatment-ledger-history-v1 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
-      "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
+      "id": "pr-stale",
+      "sev": "med",
+      "title": "PR ไม่มีความคืบหน้าเกิน 3 วัน: #26 มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง",
+      "detail": "https://github.com/NINO-MARIO/NINO/pull/26"
     },
     {
-      "id": "ci-running",
+      "id": "pr-stale",
+      "sev": "med",
+      "title": "PR ไม่มีความคืบหน้าเกิน 3 วัน: #24 มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด",
+      "detail": "https://github.com/NINO-MARIO/NINO/pull/24"
+    },
+    {
+      "id": "connector-stale",
       "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516"
+      "title": "ข้อมูล GitHub จากตัวเชื่อมเก่าเกินหนึ่งวัน",
+      "detail": "ให้ Claude ป้อนใหม่ตอนเขียนภาพ (--write)"
     }
   ],
   "git": {
-    "branch": "candidate/water-treatment-ledger-history-v1",
-    "upstream": null,
-    "ahead": null,
+    "branch": "main",
+    "upstream": "origin/main",
+    "ahead": 0,
     "head": {
-      "sha": "75dd68f",
-      "fullSha": "75dd68fe48dfa38b8703ed561af0bf35c3643eb4",
-      "date": "2026-12-21T06:16:34+07:00",
-      "subject": "Document historical admission ledger continuity"
+      "sha": "519bbf9",
+      "fullSha": "519bbf90a81302db35fa5a6f6ad85869e1490774",
+      "date": "2026-12-24T21:52:12+07:00",
+      "subject": "Merge pull request #457 from NINO-MARIO/nino/web-ota/command-atelier-ui-verified-2026-12-24"
     },
     "recent": [
       {
-        "sha": "75dd68f",
-        "date": "2026-12-21T06:16:34+07:00",
-        "subject": "Document historical admission ledger continuity"
+        "sha": "519bbf90",
+        "date": "2026-12-24T21:52:12+07:00",
+        "subject": "Merge pull request #457 from NINO-MARIO/nino/web-ota/command-atelier-ui-verified-2026-12-24"
       },
       {
-        "sha": "0bc4fc1",
-        "date": "2026-12-21T06:16:31+07:00",
-        "subject": "Scope Water Treatment ledger to the current filter change"
+        "sha": "58491326",
+        "date": "2026-12-24T21:50:09+07:00",
+        "subject": "Merge pull request #463 from NINO-MARIO/nino/integration/council-conveyor-current-main-r2-2026-12-24"
       },
       {
-        "sha": "9e96047",
-        "date": "2026-12-21T06:16:00+07:00",
-        "subject": "Test retained historical admission and retirement records"
+        "sha": "947f0969",
+        "date": "2026-12-24T21:44:26+07:00",
+        "subject": "test(nds): verify native library payload contents"
       },
       {
-        "sha": "ac00b82",
-        "date": "2026-12-21T06:15:57+07:00",
-        "subject": "Allow validated historical admission records across candidate generations"
+        "sha": "7b335a58",
+        "date": "2026-12-24T21:44:23+07:00",
+        "subject": "fix(nds): send native library export as UTF-8 text payload"
       },
       {
-        "sha": "12243dd",
-        "date": "2026-12-21T06:15:34+07:00",
-        "subject": "Allow trusted generated metadata commit for any candidate branch"
+        "sha": "d496fcd3",
+        "date": "2026-12-24T21:44:19+07:00",
+        "subject": "fix(nds): encode native library text without Blob reads"
       }
     ],
     "remote": {
       "status": "ok",
       "branchOnRemote": true,
-      "pullRefs": 247,
-      "mergedPrs": 17
+      "pullRefs": 446,
+      "mergedPrs": 212
     }
   },
   "gh": {
     "ok": true,
-    "channel": "gh-graphql",
+    "channel": "connector",
     "error": null,
     "repo": "NINO-MARIO/NINO",
-    "takenAt": null,
+    "takenAt": "2026-12-09T10:07:36.000Z",
     "openPulls": [
       {
-        "number": 253,
-        "title": "Add safe 100-commit Terminal Agent workspace",
-        "createdAt": "2026-12-20T22:24:55Z",
-        "updatedAt": "2026-12-20T22:25:15Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/253",
+        "number": 26,
+        "title": "มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง",
+        "createdAt": "2026-12-09T03:34:22Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/26",
         "draft": false
       },
       {
-        "number": 252,
-        "title": "[Draft] Add NINO DEATH CODE charter and README entry",
-        "createdAt": "2026-12-20T22:04:33Z",
-        "updatedAt": "2026-12-20T22:19:20Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/252",
-        "draft": true
-      },
-      {
-        "number": 251,
-        "title": "Add PR #205-preserving script water treatment gate",
-        "createdAt": "2026-12-20T20:48:39Z",
-        "updatedAt": "2026-12-20T22:11:15Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/251",
+        "number": 24,
+        "title": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด",
+        "createdAt": "2026-12-08T23:39:29Z",
+        "url": "https://github.com/NINO-MARIO/NINO/pull/24",
         "draft": false
-      },
-      {
-        "number": 245,
-        "title": "fix(collab): restore same-task collaboration guard",
-        "createdAt": "2026-12-20T18:04:54Z",
-        "updatedAt": "2026-12-20T18:23:42Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/245",
-        "draft": true
-      },
-      {
-        "number": 228,
-        "title": "docs(house): define Worker Coordination v1 contract",
-        "createdAt": "2026-12-20T11:56:47Z",
-        "updatedAt": "2026-12-20T12:19:53Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/228",
-        "draft": true
-      },
-      {
-        "number": 227,
-        "title": "feat(house): expose deterministic task dependency graph",
-        "createdAt": "2026-12-20T11:20:12Z",
-        "updatedAt": "2026-12-20T18:27:00Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/227",
-        "draft": false
-      },
-      {
-        "number": 226,
-        "title": "fix(house): validate context package evidence and expiry",
-        "createdAt": "2026-12-20T11:10:22Z",
-        "updatedAt": "2026-12-20T18:26:59Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/226",
-        "draft": false
-      },
-      {
-        "number": 225,
-        "title": "feat(skills): add evidence-backed skill candidate matching",
-        "createdAt": "2026-12-20T11:01:44Z",
-        "updatedAt": "2026-12-20T11:11:56Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/225",
-        "draft": true
-      },
-      {
-        "number": 224,
-        "title": "docs: refresh intelligence fabric status after System Map merge",
-        "createdAt": "2026-12-20T10:58:10Z",
-        "updatedAt": "2026-12-20T12:15:55Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/224",
-        "draft": false
-      },
-      {
-        "number": 220,
-        "title": "fix(ci): repair Android APK metadata summary step",
-        "createdAt": "2026-12-20T09:35:07Z",
-        "updatedAt": "2026-12-20T09:43:25Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/220",
-        "draft": true
-      },
-      {
-        "number": 213,
-        "title": "feat(house): add in-process perspective log and call-budget primitive",
-        "createdAt": "2026-12-20T08:08:01Z",
-        "updatedAt": "2026-12-20T18:25:23Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/213",
-        "draft": true
-      },
-      {
-        "number": 212,
-        "title": "docs: preserve ChatGPT review checkpoint for perspective budget",
-        "createdAt": "2026-12-20T07:56:03Z",
-        "updatedAt": "2026-12-20T08:15:31Z",
-        "url": "https://github.com/NINO-MARIO/NINO/pull/212",
-        "draft": true
       }
     ],
-    "mainRuns": [
-      {
-        "name": "Commit Trusted Generated Metadata",
-        "event": "workflow_run",
-        "conclusion": "skipped",
-        "status": "completed",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693611876",
-        "createdAt": "2026-12-20T23:16:45Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "",
-        "status": "in_progress",
-        "headSha": "12243dd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693493516",
-        "createdAt": "2026-12-20T23:15:36Z"
-      },
-      {
-        "name": "NINO Android APK",
-        "event": "push",
-        "conclusion": "success",
-        "status": "completed",
-        "headSha": "ce4d3bd",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/50693432132",
-        "createdAt": "2026-12-20T23:15:04Z"
-      }
-    ]
+    "mainRuns": []
   },
   "inbox": {
     "open": [],
     "done": 0
   },
-  "context": null
+  "context": {
+    "tokens": 258723,
+    "model": "claude-haiku-5-5",
+    "at": "2026-12-24T15:25:19.618Z",
+    "session": "fbb327bd-11a4-50e9-85d1-d5a6d1c9d275"
+  }
 }
