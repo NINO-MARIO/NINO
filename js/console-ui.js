@@ -247,7 +247,7 @@
       P.appendChild(card('ตัวชี้วัด', [h('div', { id: 'nc-met', class: 'nc-pre', text: '…' })]));
       P.appendChild(card('Log เนทีฟ + JS', [h('div', { id: 'nc-lg', class: 'nc-lg', text: '…' })]));
     }
-    if (!N) { P.querySelector('#nc-lg').textContent = 'ไม่มี log เนทีฟในเบราว์เซอร์ — แสดง error ของหน้าเว็บแทน\n' + window.ninoObs.ring().slice(-60).map(function (x) { return new Date(x.t).toISOString().slice(11, 19) + ' ' + x.l + '/' + x.tag + ': ' + x.msg.split('\n')[0]; }).join('\n'); return; }
+    if (!N) { P.querySelector('#nc-lg').textContent = 'ไม่มี log เนทีฟในเบราว์เซอร์ — แสดง error ของหน้าเว็บแทน\n' + window.ninoObs.ring().slice(-60).map(function (x) { return new Date(x.t).toISOString().slice(11, 19) + ' ' + safeLog(x.l, 8) + '/' + safeLog(x.tag, 64) + ': ' + safeLog(x.msg, 700).split('\n')[0]; }).join('\n'); return; }
     var level = P.querySelector('#nc-lvl').value;
     try {
       var lg = await N.call('log.tail', { n: 150, level: level }), box = P.querySelector('#nc-lg'); box.textContent = '';
@@ -256,7 +256,7 @@
       var m = (await N.call('metrics')).metrics, c = m.counters || {};
       P.querySelector('#nc-met').textContent = 'เปิดมาแล้ว ' + m.uptimeSec + ' วิ · JVM ' + m.jvmUsedMb + '/' + m.jvmMaxMb + ' MB · native heap ' + m.nativeHeapMb + ' MB · RAM เครื่องว่าง ' + m.deviceAvailMb + ' MB' + (m.deviceLowMemory ? ' (ใกล้เต็ม!)' : '') + '\nbundle ' + m.activeBundle + ' · เก็บ ' + mb(m.bundleBytes) + ' · ' + (m.webview || '') + '\n' + Object.keys(c).sort().map(function (k) { return k + '=' + c[k]; }).join('  ');
       var cr = (await N.call('log.crash')).crash, cb = P.querySelector('#nc-crash'); cb.textContent = '';
-      if (cr) cb.appendChild(card('แอปเคยแครชครั้งก่อน', [h('pre', { class: 'nc-pre', text: String(cr).split('\n').slice(0, 18).join('\n') }), h('div', { class: 'nc-row', style: 'margin-top:6px' }, [
+      if (cr) cb.appendChild(card('แอปเคยแครชครั้งก่อน', [h('pre', { class: 'nc-pre', text: safeLog(cr, 1800) }), h('div', { class: 'nc-row', style: 'margin-top:6px' }, [
         button('คัดลอกทั้งฉบับ', 'sm', async function () { await navigator.clipboard.writeText(safeLog(cr, 1800)); say('คัดลอกแล้ว'); }), button('ล้างรายงาน', 'sm', async function () { await N.call('log.clearCrash'); renderLogs(); })])]));
     } catch (e) { P.querySelector('#nc-lg').textContent = 'อ่าน log ไม่ได้: ' + safeLog(e.message, 300); }
   }
