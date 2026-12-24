@@ -1077,4 +1077,7 @@ require('./clone-thinking-personas.test.js');
 require('./clone-thinking-adapter.test.js');
 require('./clone-thinking-bus-adapter.test.js');
 require('./repo-work-council.test.js');
+require('node:child_process').execFileSync(process.execPath, [
+  require('node:path').join(__dirname, 'repo-work-council-stack.test.js'),
+], { stdio: 'inherit' });
 console.log('PASS ' + passed + ' checks');
