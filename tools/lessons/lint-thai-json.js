@@ -10,9 +10,9 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SKIP = new Set(['node_modules', '.git']);
-const ALLOWED = /^[฀-๿\\p{Script=Latin}\u0009\u000A\u000D -~ ·‐-‧‰-⁞←-↙≡▢◁]$/u;
-const PICTOGRAPH = /^\\p{Extended_Pictographic}$/u;
-const EMOJI_JOINER = /^[\\u200D\\uFE0E\\uFE0F]$/u;
+const ALLOWED = /^[฀-๿\p{Script=Latin}\u0009\u000A\u000D -~ ·‐-‧‰-⁞←-↙≡▢◁]$/u;
+const PICTOGRAPH = /^\p{Extended_Pictographic}$/u;
+const EMOJI_JOINER = /^[\u200D\uFE0E\uFE0F]$/u;
 
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -69,7 +69,7 @@ function selfTest() {
     throw new Error('L3 self-test: Cyrillic must remain rejected');
   if (!has({ label: '中' }, 'tools/file-roles.json', '中'))
     throw new Error('L3 self-test: CJK must remain rejected');
-  if (!has({ label: 'hidden\\u200Bchar' }, 'tools/file-roles.json', '\\u200B'))
+  if (!has({ label: 'hidden\u200Bchar' }, 'tools/file-roles.json', '\u200B'))
     throw new Error('L3 self-test: zero-width characters must remain rejected');
   if (!has({ reporting_icons: { mapping: { 'intj-raven': 'Ж' } } }, 'house/council-visual-registry.json', 'Ж'))
     throw new Error('L3 self-test: non-pictographic scripts must remain rejected in icon fields');
