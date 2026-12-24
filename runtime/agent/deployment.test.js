@@ -26,6 +26,7 @@ assert.doesNotMatch(compose, /nino-browserless:/, 'default Runtime Compose file 
 
 assert.match(browserCompose, /ghcr\.io\/browserless\/chromium:v2\.67\.0/);
 assert.match(browserCompose, /profiles:\s*\n\s*- cloud-browser/);
+assert.match(browserCompose, /nino-runtime:\s*\n\s+depends_on:\s*\n\s+nino-browserless:\s*\n\s+condition: service_healthy/);
 assert.match(browserCompose, /shm_size:\s*"2gb"/);
 assert.match(browserCompose, /cpus:\s*2\.0/);
 assert.match(browserCompose, /mem_limit:\s*4g/);
