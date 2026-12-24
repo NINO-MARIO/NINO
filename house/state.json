@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T09:51:12.111Z",
+  "generatedAt": "2026-12-24T09:54:48.806Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -12,12 +12,6 @@
       "sev": "low",
       "title": "สาขา candidate/checker-reference-regression-guard-2026-12-24 มีบนรีโมตแล้ว แต่ยังไม่ได้ตั้ง upstream",
       "detail": "ผล git ls-remote ยืนยันว่ามีอยู่บนรีโมต"
-    },
-    {
-      "id": "ci-running",
-      "sev": "info",
-      "title": "CI บน main กำลังทำงาน: บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-      "detail": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073913"
     }
   ],
   "git": {
@@ -25,12 +19,27 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "0d07a8b",
-      "fullSha": "0d07a8b2dd9124c6459cc4d9066193df26e2f502",
-      "date": "2026-12-24T16:50:00+07:00",
-      "subject": "test: guard Skill.md path references against checker false positives"
+      "sha": "1c56255",
+      "fullSha": "1c56255939db97fd15bcd672711d03f2df9dfef2",
+      "date": "2026-12-24T16:53:46+07:00",
+      "subject": "fix(lint): correct Unicode property escapes"
     },
     "recent": [
+      {
+        "sha": "1c562559",
+        "date": "2026-12-24T16:53:46+07:00",
+        "subject": "fix(lint): correct Unicode property escapes"
+      },
+      {
+        "sha": "11fb83bd",
+        "date": "2026-12-24T16:53:22+07:00",
+        "subject": "fix(lint): allow scoped Unicode in JSON validation"
+      },
+      {
+        "sha": "5bfba450",
+        "date": "2026-12-24T09:51:14Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "0d07a8b2",
         "date": "2026-12-24T16:50:00+07:00",
@@ -40,21 +49,6 @@
         "sha": "5ab1cfe9",
         "date": "2026-12-24T16:48:34+07:00",
         "subject": "feat(skills): add verified automatic skill evolution"
-      },
-      {
-        "sha": "3320229c",
-        "date": "2026-12-24T16:00:33+07:00",
-        "subject": "feat(multi-brain): add deterministic Math Brain on current main (#446)"
-      },
-      {
-        "sha": "0c717331",
-        "date": "2026-12-24T15:48:53+07:00",
-        "subject": "docs(state): record PR #444 merge and verified post-merge evidence (#445)"
-      },
-      {
-        "sha": "da97aef4",
-        "date": "2026-12-24T15:45:07+07:00",
-        "subject": "feat(runtime): add worker pool, self-repair and hardened cloud browser backend"
       }
     ],
     "remote": {
@@ -75,7 +69,7 @@
         "number": 450,
         "title": "test: guard Skill.md path references against checker false positives",
         "createdAt": "2026-12-24T09:50:15Z",
-        "updatedAt": "2026-12-24T09:50:49Z",
+        "updatedAt": "2026-12-24T09:54:34Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/450",
         "draft": true
       },
@@ -319,17 +313,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "5ab1cfe",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559455856",
-        "createdAt": "2026-12-24T09:50:54Z"
-      },
-      {
-        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
-        "event": "push",
-        "conclusion": "",
-        "status": "in_progress",
-        "headSha": "5ab1cfe",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073913",
-        "createdAt": "2026-12-24T09:48:37Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51560025549",
+        "createdAt": "2026-12-24T09:54:20Z"
       },
       {
         "name": "PR Freshness Watchdog",
@@ -347,6 +332,15 @@
         "status": "completed",
         "headSha": "5ab1cfe",
         "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073897",
+        "createdAt": "2026-12-24T09:48:37Z"
+      },
+      {
+        "name": "บ้านของ Claude: แจ้งเตือนสถานะรีโป",
+        "event": "push",
+        "conclusion": "success",
+        "status": "completed",
+        "headSha": "5ab1cfe",
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51559073913",
         "createdAt": "2026-12-24T09:48:37Z"
       },
       {
