@@ -78,3 +78,16 @@ The user-named Arclight City reference is treated only as a high-level visual mo
 - Reduced-motion and high-contrast preferences are respected.
 - No new dependency, network permission, provider call, storage schema, or feature lifecycle is introduced by the visual layer.
 - Browser/device visual verification is reported separately from static code and CI checks.
+
+
+## Cross-surface Android UI coverage
+
+The Android home room, settings page, and app store are standalone local WebView documents rather than children of the chat stylesheet. They therefore load the same local, offline-first `android/app/src/main/assets/ui/command-atelier.css` token layer. The layer maps the established page variables to Purple House colors and adds consistent focus, contrast, touch-target, card, and motion treatments without changing page markup, IDs, JavaScript, storage, or navigation. The home room keeps its original 3D four-wall navigation and game controls; the shared layer changes its visual palette and interaction affordances only.
+
+### Cross-surface preservation check
+
+- Chat, home room, settings, and app store retain their existing DOM IDs and JavaScript entry points; the shared stylesheet is additive.
+- The shared stylesheet is a bundled local asset. It introduces no network request, font download, package, or runtime dependency.
+- Settings and store retain their existing theme-picker and app-launch behaviors; the shared token layer only restyles their presentation.
+- The home room keeps its existing room rotation, door navigation, drawers, chat bubble, terminal, and touch controls.
+- Visual QA must still be performed on an actual Android viewport with the keyboard open; CI/static checks alone do not establish device-level polish.
