@@ -542,7 +542,8 @@
       "rationale": "Agent tasks need project-scoped working state without mixing private long-term memory or allowing partial multi-item updates.",
       "reuse_check": "Uses the existing MiM browser runtime and localStorage only; introduces no network, shell, server, new dependency or legacy memory migration.",
       "tests": [
-        "mim/tests/engine-tests.js"
+        "mim/tests/engine-tests.js",
+        "mim/tests/workspace-atomic-test.js"
       ]
     },
     {
@@ -552,7 +553,8 @@
       "rationale": "A task that writes several workspace items must publish all validated changes together or publish none, and retries must not duplicate committed changes.",
       "reuse_check": "Delegates storage and revision enforcement to the Workspace module; does not claim cross-store or external-service atomicity and adds no side-effect tool.",
       "tests": [
-        "mim/tests/engine-tests.js"
+        "mim/tests/engine-tests.js",
+        "mim/tests/workspace-atomic-test.js"
       ]
     }
   ]
