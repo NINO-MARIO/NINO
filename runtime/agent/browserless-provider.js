@@ -39,7 +39,10 @@ function createBrowserlessProvider(options = {}) {
       });
     } catch (error) {
       const safe = error && error.name === 'AbortError'
-        ? 'Browserless health probe timed out' : 'Browserless health probe failed';
+        ? 'Browserless health probe timed out'
+        : error && error.message === 'Browserless health probe did not return HTTP 204'
+          ? 'Browserless health probe did not return HTTP 204'
+          : 'Browserless health probe failed';
       throw new Error(safe);
     } finally { clearTimeout(timer); }
   }
