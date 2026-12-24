@@ -581,7 +581,7 @@
   "skills/library/keep/skill-evolution/notebook.md": "บันทึกประสบการณ์ของวงจร skill-evolution",
   "skills/library/keep/skill-evolution/docs.md": "เกณฑ์ candidate, verification, promotion และ rollback ของสกิล",
   ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้",
-  "house/data-observatory.js": "Read-only Data Observatory: repository metadata graph, registry and manifest integrity, generated-artifact provenance, script admission and capability lineage.",
+  "house/data-observatory.js": "Read-only Data Observatory: deterministic anomaly detection for duplicate manifest references, generated-output collisions, generator cycles, cross-filesystem case collisions, fingerprint limits, registry and capability lineage.",
   "house/data-observatory.json": "Declarative Data Observatory contract listing canonical registries, manifests, generated artifacts, and their generators.",
   "docs/NINO_DATA_OBSERVATORY.md": "Architecture, evidence model, data lineage, integrity checks, limits, and operator usage for NINO Data Observatory."
 }
