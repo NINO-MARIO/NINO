@@ -288,3 +288,23 @@ API ภายใน:
 
 การพัฒนาถัดไปควรเพิ่ม source adapters แบบเสียบได้ โดยให้ local file/import เป็นค่าเริ่มต้น และทำ adapter สำหรับ Kiwix/ZIM เป็นตัวเลือก offline archive ก่อนพิจารณาการดึงข้อมูลออนไลน์ ทั้งหมดต้องผ่าน provenance, license, duplicate detection, review และ regression gates
 
+
+## 13. Implementation: MiM Workspace + Atomic (candidate branch)
+
+เพิ่มชั้นทำงานเฉพาะโปรเจกต์โดยไม่แทนที่ KnowledgeStore หรือ personal memory เดิม:
+
+- `mim/engine/72-workspace.js` — local workspace registry แยก namespace ต่อโปรเจกต์ เก็บ item แบบ JSON, snapshot, revision, timestamp และ receipt; จำกัดจำนวน workspace/item/ขนาดข้อมูล; ใช้ storage adapter ที่ฉีดเข้ามาได้และ localStorage เป็นค่าเริ่มต้น
+- `mim/engine/73-atomic.js` — staging transaction ที่มี `begin`, `stage`, `preview`, `commit`, `abort`; commit ผ่าน Workspace เพียงจุดเดียว
+- ทุก batch ตรวจ key, value, duplicate key และ expected revision ก่อนแก้ state; stale revision หรือ mutation ใดผิดรูปทำให้ทั้ง batch ไม่ถูกเขียน
+- การ commit หลาย item เปลี่ยน root storage record ด้วย `setItem` ครั้งเดียว พร้อม revision และ receipt; operation ID เดิม + payload เดิมคืน receipt เดิม ส่วน payload ต่างกันถูกปฏิเสธ
+- workspace แยกจาก legacy memory keys; ไม่มี network, shell, filesystem path, cloud, paid dependency หรือการส่งข้อมูลขึ้น GitHub
+- API เป็น additive module ที่โหลดก่อน MIM UI; ยังไม่ประกาศว่า MIM UI หรือ planner เรียกใช้งานจริงจนกว่าจะมี caller integration แยกต่างหาก
+
+**ขอบเขต atomicity ที่ต้องระบุให้ตรง:** รับประกัน all-or-nothing ภายใน workspace storage record เดียวเท่านั้น ไม่อ้างว่า transaction ครอบคลุม local memory, GitHub, filesystem, Android services หรือ external API; งานที่ข้ามระบบต้องใช้ journal + idempotency + compensating action และอาจต้องมี owner approval ตาม risk tier
+
+API:
+- `NINO.MiMWorkspace.create({ storage? })` → `create/list/get/read/snapshot/applyAtomic`
+- `NINO.MiMAtomic.create({ workspace, maxMutations? })` → `begin/stage/preview/commit/abort`
+
+Regression:
+- `mim/tests/agent-core-test.js` ครอบคลุม isolation, batch atomicity, one-write commit, optimistic revision conflict, idempotent replay, conflicting replay, abort และ persistence reload
