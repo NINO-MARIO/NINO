@@ -1154,6 +1154,31 @@ check('data observatory: builds read-only lineage and catches broken manifest re
   assert.ok(healthy.graph.edges.some(edge => edge.type === 'generates' && edge.to === 'NOW.md'));
   assert.ok(healthy.graph.edges.some(edge => edge.type === 'tested-by' && edge.to === 'house/test.js'));
   assert.strictEqual(healthy.read_only, true);
+  assert.ok(healthy.anomaly_summary && healthy.anomaly_summary.total === 0);
+
+  // Duplicate manifest references are surfaced as warnings without changing source data.
+  put('home.json', ['tools/check.js', 'tools/check.js']);
+  const duplicatedManifest = dataObservatory.scan(fixture);
+  assert.ok(duplicatedManifest.findings.some(finding =>
+    finding.code === 'manifest-reference-duplicate' && finding.path === 'home.json'));
+
+  // Duplicate generated outputs and cyclic generator lineage are structural errors.
+  contract.generated.push(
+    { path: 'NOW.md', generator: 'tools/make-now.js' },
+    { path: 'cycle-a.js', generator: 'cycle-b.js' },
+    { path: 'cycle-b.js', generator: 'cycle-a.js' }
+  );
+  put('cycle-a.js', '');
+  put('cycle-b.js', '');
+  put('house/data-observatory.json', contract);
+  put('home.json', ['tools/check.js']);
+  const structural = dataObservatory.scan(fixture);
+  assert.ok(structural.findings.some(finding => finding.code === 'generated-output-duplicate'));
+  assert.ok(structural.findings.some(finding => finding.code === 'generator-lineage-cycle'));
+
+  put('house/data-observatory.json', Object.assign({}, contract, {
+    generated: contract.generated.slice(0, 6),
+  }));
   put('home.json', ['tools/check.js', 'missing/ghost.js']);
   const drifted = dataObservatory.scan(fixture);
   assert.strictEqual(drifted.summary.status, 'fail');
