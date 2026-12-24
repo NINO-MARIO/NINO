@@ -9,6 +9,10 @@ const { validateCommand, resolveWorkspace, dockerRunArgs, createDockerSandboxPro
 
 function run(check) {
   const policy = createPolicyEngine();
+  const verifiedPolicy = createPolicyEngine({
+    verifyApproval: (approval, request) => approval.receipt === 'verified:' + approval.request_id &&
+      request.scope.destinations.includes('api.example.test'),
+  });
   check('policy: sandbox command allowed only with isolated task scope and no network', () => {
     const result = policy.evaluate({
       capability: 'runtime.command.execute', effect: 'sandbox.execute',
@@ -30,14 +34,18 @@ function run(check) {
     const base = { capability: 'runtime.network.request', effect: 'network.access',
       scope: { destinations: ['api.example.test'] }, context: {} };
     assert.equal(policy.evaluate(base).decision, 'approval_required');
-    assert.equal(policy.evaluate(Object.assign({}, base, {
-      approval: { owner_approved: true, request_id: 'approval-123' },
+    const forged = Object.assign({}, base, {
+      approval: { owner_approved: true, request_id: 'approval-123', receipt: 'forged' },
+    });
+    assert.equal(policy.evaluate(forged).decision, 'approval_required');
+    assert.equal(verifiedPolicy.evaluate(Object.assign({}, base, {
+      approval: { request_id: 'approval-123', receipt: 'verified:approval-123' },
     })).decision, 'allow');
   });
   check('policy: privileged host capability is never silently granted', () => {
     const result = policy.evaluate({
       capability: 'runtime.host.privileged', effect: 'host.privilege',
-      scope: { host: true }, approval: { owner_approved: true, request_id: 'approval-123' },
+      scope: { host: true }, approval: { request_id: 'approval-123', receipt: 'verified:approval-123' },
     });
     assert.equal(result.decision, 'approval_required');
     assert.ok(result.reasons.includes('host_privilege_not_provided_by_sandbox_backend'));
