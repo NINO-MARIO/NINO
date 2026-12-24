@@ -57,6 +57,7 @@ jobs:
           trap cleanup EXIT
           docker run -d --name "$NAME" -p 127.0.0.1:18787:8787 \
             -e NINO_RUNTIME_API_TOKEN="$TOKEN" \
+            -e NINO_RUNTIME_HOST=0.0.0.0 \
             -e NINO_RUNTIME_STATE_PATH=/tmp/state.json \
             nino-runtime:ci
           for attempt in $(seq 1 30); do
