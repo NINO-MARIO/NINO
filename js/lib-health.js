@@ -170,7 +170,7 @@
     });
     if (o.all) res.greenList.forEach(function (w) { L.push(c('green', '● ' + WORD.green) + '  ' + w); });
     if (!res.red && !res.yellow) L.push(c('green', '✓ ทุกเล่มสีเขียว'));
-    else L.push((a ? COL.dim : '') + 'แก้ที่ pointer (บรรทัดที่ 2 ของ Skill.md · ประตูใน skills/_gates.md) ไม่ใช่เนื้อสกิล แล้วตรวจซ้ำ' + (a ? COL.off : ''));
+    else L.push((a ? COL.dim : '') + 'ตรวจตำแหน่งที่รายงาน แล้วแก้เฉพาะสาเหตุ; pointer และประตูตัดสินใจให้แก้ตามเงื่อนไขของแต่ละรายการ จากนั้นตรวจซ้ำ' + (a ? COL.off : ''));
     return L.join('\n');
   }
 
