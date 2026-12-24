@@ -24,9 +24,9 @@ const host = process.env.NINO_RUNTIME_HOST || '127.0.0.1';
 const port = Number(process.env.NINO_RUNTIME_PORT || 8787);
 const auditLog = createAuditLog({ filePath: process.env.NINO_RUNTIME_LOG_PATH || statePath + '.logs.jsonl' });
 function emitEvent(event) {
-  process.stdout.write(JSON.stringify(event) + '\\n');
+  process.stdout.write(JSON.stringify(event) + '\n');
   auditLog.append(event).catch(error => {
-    process.stderr.write('NINO audit log append failed: ' + String(error.message || error) + '\\n');
+    process.stderr.write('NINO audit log append failed: ' + String(error.message || error) + '\n');
   });
 }
 let browserSessions = null;
@@ -61,7 +61,7 @@ if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSER
     token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
     maxSessions: Number(process.env.NINO_RUNTIME_BROWSER_MAX_SESSIONS || 1),
     sessionTtlMs: Number(process.env.NINO_RUNTIME_BROWSER_SESSION_TTL_MS || 240000),
-    onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+  process.stdout.write(JSON.stringify(event) + '\n');
   });
   handlers['runtime.cloud-browser.session.open'] = async (payload, context) =>
     browserSessions.open(payload.owner_id, context.signal);
@@ -139,7 +139,7 @@ const agent = createRuntimeAgent({
   taskTimeoutMs,
   workerCount: Number(process.env.NINO_RUNTIME_WORKER_COUNT || 2),
   handlers,
-    onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+  process.stdout.write(JSON.stringify(event) + '\n');
 });
 const server = createRuntimeHttpServer({ store, agent, token });
 const repairSupervisor = createRepairSupervisor({
@@ -148,14 +148,14 @@ const repairSupervisor = createRepairSupervisor({
   intervalMs: Number(process.env.NINO_RUNTIME_REPAIR_INTERVAL_MS || 15000),
   maxRestarts: Number(process.env.NINO_RUNTIME_REPAIR_MAX_RESTARTS || 3),
   restartWindowMs: Number(process.env.NINO_RUNTIME_REPAIR_WINDOW_MS || 300000),
-    onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+  process.stdout.write(JSON.stringify(event) + '\n');
 });
 
 let stopping = false;
 async function shutdown(signal) {
   if (stopping) return;
   stopping = true;
-  process.stdout.write(JSON.stringify({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() }) + '\n');
+  emitEvent({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() });
   await new Promise(resolve => server.close(() => resolve()));
   if (browserSessions) await browserSessions.closeAll();
   await repairSupervisor.stop();
@@ -174,7 +174,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
-  process.stdout.write(JSON.stringify({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() }) + '\n');
+  emitEvent({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() });
 })().catch(async error => {
   process.stderr.write('NINO runtime failed to start: ' + String(error.message || error) + '\n');
   await agent.stop().catch(() => {});
