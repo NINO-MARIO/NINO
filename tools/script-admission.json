@@ -159,10 +159,18 @@
       "reuse_check": "Runs dedicated tests with the current Node executable; does not add a duplicate workflow.",
       "tests": [
         "runtime/agent/runtime-agent.test.js",
-        "runtime/agent/runtime-server.test.js"
+        "runtime/agent/runtime-server.test.js",
+        "house/test.js"
       ],
-      "preserves": [],
+      "preserves": [
+        "HOUSE-BUS-DELIVERY",
+        "HOUSE-COORDINATION",
+        "HOUSE-LEARNING-CAMPUS",
+        "HOUSE-MINI-AGENT-COUNCIL",
+        "HOUSE-RESOURCE-ADVISORY"
+      ],
       "current_capabilities": [
+        "HOUSE-STATUS-BUILDER",
         "HOUSE-TEST-RUNNER-ORCHESTRATION"
       ]
     },
