@@ -98,3 +98,18 @@ After merge, verify the PR merge commit and new main SHA, inspect triggered work
 - Missing test or CI evidence: keep the PR open and report the gap.
 - Provider or lane unavailable: report `NOT_AVAILABLE`; do not simulate a handoff.
 - Duplicate implementation: reuse or retire through a migration plan, not by silently creating a competing system.
+
+
+## 9. Event-driven documentation-impact signal
+
+The trusted-base PR Freshness Watchdog also evaluates documentation impact whenever a PR is opened, synchronized, reopened, marked ready, or edited.
+
+- If the PR changes a documentation or generated-state file, report `docs-changed`. This proves only that a documentation file changed, not that its content is correct.
+- If no documentation file changed, report `review-required` and add a non-blocking GitHub Actions warning. The PR owner should update the relevant documentation or add an explicit reason in the PR body:
+  `<!-- nino-docs: none | reason: explain why documentation is unnecessary -->`
+- If the GitHub changed-file API cannot be read, report `unknown`; do not silently treat missing evidence as current.
+- The signal is advisory, not a merge gate. It never edits files, rebases branches, changes PR state, or grants an agent additional permissions.
+- This reuses the existing trusted-base workflow and GitHub API read permissions. It adds no SaaS dependency, paid service, or second notification runtime.
+- Generated `NOW.md` remains owned by `tools/make-now.js`; this sentinel does not hand-edit generated state.
+
+The distinction is intentional: documentation freshness requires an explicit decision, while correctness remains subject to review and tests.
