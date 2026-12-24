@@ -70,6 +70,7 @@ For a Linux host with Node.js 20+, install the repository runtime files under `/
 - The state file is schema- and record-validated on open; malformed or duplicate task records fail closed rather than being silently dropped.
 - A dead process leaves a lock that the next process may reclaim only after verifying the same host and that the recorded PID is no longer alive. A malformed or foreign-host lock requires operator inspection.
 - Expired running leases return to the queue until the configured attempt limit; fencing tokens prevent an old worker from completing a task after a newer claim.
+- If a durable write fails, the store stops accepting new work until restart rather than continuing with potentially uncommitted in-memory state.
 - Retries use bounded exponential backoff. Exhausted tasks enter `failed`; v1 does not silently discard them.
 - The worker does not automatically promote code, merge PRs, rewrite branches, run shell commands, or access online providers.
 - Before public network exposure, configure a strong secret, explicit host binding, TLS termination, network restrictions, audit retention, and a reviewed authorization model. The adapter includes bearer authentication, a 32 KiB request limit, a per-IP request cap, no CORS, and loopback binding by default.
