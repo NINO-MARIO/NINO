@@ -28,6 +28,11 @@ services:
       NINO_RUNTIME_BROWSERLESS_TOKEN: ${NINO_BROWSERLESS_TOKEN:-}
     ports:
       - "127.0.0.1:${NINO_RUNTIME_PORT:-8787}:8787"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - nino-runtime-data:/data
     healthcheck:
