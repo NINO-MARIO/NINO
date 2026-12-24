@@ -60,3 +60,15 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 - หมวด › ชั้น › เล่ม ใน skills/ (สารบัญอยู่ท้าย NOW.md) · ทุกเล่ม = Skill.md + notebook.md คู่กัน (+ docs.md/scripts/) · เครื่องมือ: skill_index skill_read skill_note skill_new sh self_patch self_reset
 - ก่อนงาน skill_read · หลังงาน skill_note · งานซ้ำให้ทำเป็นสคริปต์ · แก้ตัวเองในเครื่อง (self_patch) ต้องให้ผู้ใช้กรอกรหัสเอง
 - ไม่มีงบจำกัด: วัดความคืบหน้าเป็น % (งาน/บริบท) · ติดวนซ้ำระบบหยุดให้เองและถามผู้ใช้ · แก้โค้ดหลายจุดด้วย edit_batch ในรอบเดียว
+
+
+## แยกชั้น LLM, GitHub Repository และ Terminal Agent (ห้ามเหมารวม)
+- Gemini/API key ใช้ยืนยันตัวตนกับผู้ให้บริการ LLM เท่านั้น; ไม่ใช่ GitHub credential และไม่ทำให้ Agent อ่าน/เขียน repository ได้โดยอัตโนมัติ
+- GitHub owner/repository/branch เป็นตัวระบุเป้าหมาย; GitHub token เป็น credential สำหรับสิทธิ์ที่ต้องยืนยันตัวตน โดยเฉพาะ private repository และการเขียนทุกชนิด ห้ามนำ token ไปใส่ prompt, log, issue, PR หรือไฟล์
+- แยกความพร้อมใช้งานเป็นคนละความสามารถ: LLM_READY, REPOSITORY_READ_READY, REPOSITORY_WRITE_READY และ HOST_TERMINAL_READY; ห้ามใช้สถานะเดียวแทนกัน
+- Public repository: อนุญาตเฉพาะ GET/HEAD แบบไม่ส่ง credential เมื่อระบุ owner/repository ครบและอ่านผ่าน GitHub API ได้; private repository ต้องใช้ credential ที่ได้รับอนุญาต
+- ทุกการเขียน GitHub (POST/PUT/PATCH/DELETE หรือการกระทำที่เปลี่ยนสถานะ) ต้องยืนยันตัวตนและผ่าน guard/authorization เดิมเสมอ; การเปิด public read ห้ามเพิ่มสิทธิ์เขียน
+- การอ่าน repository ผ่าน GitHub API ไม่ใช่ local checkout และไม่ใช่ shell; Terminal Agent ต้องตรวจ runtime, workspace path และ Git state จริงก่อนสั่งคำสั่งหรืออ้างผลทดสอบ
+- Terminal ภายในแอป Android, host Terminal Agent และ GitHub API เป็นคนละ runtime/ช่องทาง ห้ามส่งต่อหรืออนุมานสิทธิ์/ไฟล์/สถานะระหว่างกัน
+- เมื่อ Agent เห็น repository ว่าง ให้ตรวจทีละชั้น: LLM พร้อมหรือไม่ → owner/repo/branch ถูกต้องหรือไม่ → public/private → read readiness และผล API → token/vault เฉพาะเมื่อจำเป็น → native bridge/runtime → path/allowlist ของ Terminal; ห้ามแก้ด้วยการปิด security guard หรือสลับไปใช้ shell โดยไม่มีหลักฐาน
+- รายงานผลแยกชัดเจนว่าอ่านผ่าน API ได้, มี local checkout จริง, รันคำสั่งได้ และทดสอบผ่านหรือยัง; ห้ามสรุปอย่างหนึ่งแทนอีกอย่าง
