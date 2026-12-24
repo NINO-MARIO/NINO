@@ -10,6 +10,7 @@ var S={tree:null,treeAt:0,treeKey:'',treeCommitSha:'',treeEpoch:0,staged:{},blob
 var H={};
 var T={};
 function cfg(){try{var c=JSON.parse(localStorage.getItem(KEY)||'{}');return{owner:String(c.owner||'').trim(),repo:String(c.repo||'NINO').trim(),branch:String(c.branch||'main').trim(),token:String(c.token||'').trim()};}catch(e){return{owner:'',repo:'nino-app',branch:'main',token:''};}}
+function readConfigured(){var c=cfg();return !!(c.owner&&c.repo);}
 function configured(){var c=cfg();return !!(c.owner&&c.repo&&c.token);}
 function nativeVaultReady(){return !!(window.ninoNative&&window.ninoNative.keyVault&&window.ninoNative.bridgeLevel>=9&&window.ninoNative.vaultSet&&window.ninoNative.vaultHas&&window.ninoFetch);}
 async function secureToken(c){
@@ -95,12 +96,15 @@ return res.status+' '+message;
 async function api(method,path,body,accept,configOverride){
 var nativeHost=!!window.NINO_NATIVE;
 if(nativeHost&&(!window.ninoNative||typeof window.ninoNative.bridgeLevel!=='number'))throw new Error('Android Native Bridge กำลังเริ่มระบบตู้นิรภัย — กรุณาลองอ่าน Repository อีกครั้ง');
-if(nativeHost&&window.ninoNative.bridgeLevel>=9&&!nativeVaultReady())throw new Error('Android Native Vault ของ Bridge API 9 ยังไม่พร้อมหรือไม่สมบูรณ์ — ปฏิเสธการส่ง Token ผ่าน JavaScript และยกเลิกคำขอ');
+var requestedMethod=String(method||'GET').toUpperCase(),readOnly=requestedMethod==='GET'||requestedMethod==='HEAD';
+var initial=cfg(),hasToken=!!initial.token;
+if(nativeHost&&hasToken&&window.ninoNative.bridgeLevel>=9&&!nativeVaultReady())throw new Error('Android Native Vault ของ Bridge API 9 ยังไม่พร้อมหรือไม่สมบูรณ์ — ปฏิเสธการส่ง Token ผ่าน JavaScript และยกเลิกคำขอ');
 var live=cfg(),scope=function(x){return JSON.stringify([x.owner,x.repo,x.branch]);},scopeAtStart=scope(live),c=configOverride||live;
 if(scope(c)!==scopeAtStart)throw new Error('GitHub Config/Repository/Branch เปลี่ยนก่อนส่งคำขอ — กรุณาอ่านใหม่');
-if(!nativeHost||window.ninoNative.bridgeLevel>=9)c=await secureToken(c);
+if(c.token&&(!nativeHost||window.ninoNative.bridgeLevel>=9))c=await secureToken(c);
 if(scope(cfg())!==scopeAtStart)throw new Error('GitHub Config/Repository/Branch เปลี่ยนระหว่างเตรียม Token — ยกเลิกคำขอเก่า');
-if(!c.owner||!c.repo||!c.token)throw new Error('ยังไม่ได้ตั้งค่า GitHub — กดปุ่ม ใส่ owner/repo/token');
+if(!c.owner||!c.repo)throw new Error('ยังไม่ได้ตั้งค่า Repository — ระบุ owner/repo ในการตั้งค่า GitHub');
+if(!readOnly&&!c.token)throw new Error('การแก้ไข Repository ต้องใช้ GitHub Token — โหมดไม่มี Token อนุญาตให้อ่านเท่านั้น');
 var url=API+'/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+path,res;
 var vaulted=c.token===TOKEN_PH;
 if(vaulted&&!nativeVaultReady())throw new Error('GitHub Token อยู่ในตู้นิรภัยของ Android แต่ Native Bridge ยังไม่พร้อม — เปิดแอปใหม่แล้วลองอีกครั้ง');
@@ -999,5 +1003,5 @@ if(JSON.stringify(cfg())!==stamp||stageStorageKey()!==scope)return fail('GitHub 
 return good('['+p+'] '+L.length+' lines '+(iss.length?'ISSUES: '+iss.join('; '):'OK (lexical delimiter scan'+(moduleLike?'; module syntax not parsed':(ext==='js'||ext==='cjs'?'+ script syntax check':''))+'; not a full JavaScript parser)'));
 };
 restore();
-window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
+window.ninoGH={paths:function(){syncStageScope();return allPaths();},check:check,configured:configured,readConfigured:readConfigured,wantsGH:wantsGH,run:run,promptBlock:promptBlock,ensureTree:function(){syncStageScope();return ensureTree.apply(null,arguments);},setHooks:setHooks,stageText:stageText,readText:function(p){syncStageScope();return readText(p);},stagedList:function(){syncStageScope();return Object.keys(S.staged);},setActive:function(v){S.active=!!v;},active:function(){return S.active;},resetTurn:function(){S.turn={read:0,seen:{}};},isProtected:function(p){return PROT.test(String(p||'').replace(/^\.?\/+/,''));},tools:Object.keys(T)};
 })();
