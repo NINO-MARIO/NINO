@@ -1129,6 +1129,36 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "tools/test/lib-health.test.js",
+      "change": "M",
+      "purpose": "Exercise library-health line diagnostics, numbered series grouping, and exact notebook paths.",
+      "rationale": "The health audit depends on the canonical nested Skill book layout; stale fixture paths can make the regression suite report false failures or miss books.",
+      "reuse_check": "Corrects the existing focused lib-health test and reuses the existing audit implementation and Node assert harness; no second health checker is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/manifest-freshness.test.js",
+      "change": "A",
+      "purpose": "Verify strict manifests detect added and removed files and recover after the canonical generator runs.",
+      "rationale": "Stale generated manifests can hide missing or unexpected repository files; this regression exercises both drift directions on an isolated repository copy.",
+      "reuse_check": "Uses the existing tools/check.js strict gate and tools/make-manifests.py generator with Node built-ins; no production files or user data are modified.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/pr464-admission-contract.test.js",
+      "change": "A",
+      "purpose": "Exercise the trusted CI entrypoint contracts, version/changelog consistency, and the library-health and manifest-freshness regressions.",
+      "rationale": "The PR 464 admission baseline must have direct repeatable evidence for the scripts it protects and must execute the corrected regression suites.",
+      "reuse_check": "Reuses the existing Node assert and child-process test harness and is invoked by the existing Android static-test workflow; no new dependency or workflow runtime is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
