@@ -24,5 +24,5 @@
 
 การค้นหา/เลือกเครื่องมือที่มีทั้งหมด → tool-intelligence ก่อน; งาน GitHub Actions ให้ compose workflow-quality; งาน CI/browser/Android/security/database ให้เปิด `docs/NINO_TOOL_CAPABILITY_CATALOG.md` แล้วตรวจ exact-run; งานที่ใช้หลายเครื่องมือให้บันทึกหลักฐานแยกตามเครื่องมือและ SHA.
 
-สัญญาเชิงโครงสร้าง NINO | ต้องตรวจเงื่อนไขและขอบเขต operating contract ก่อนเปลี่ยนสถาปัตยกรรม → structural-understanding
+สัญญาเชิงโครงสร้าง NINO | ต้องตรวจเงื่อนไขและขอบเขต operating contract ก่อนเปลี่ยนสถาปัตยกรรม → structural-understanding ; ต้องตรวจ/อธิบายโครงสร้างโดยไม่เปลี่ยนสถาปัตยกรรม → code-analysis
 ดูแลฐานบัญชาการ NINO | ต้องรับ AI พันธมิตรใหม่ → allied-ai-accession ; ต้องหยุดและทบทวนเมื่อคำสั่งเสี่ยงหรือหลักฐานไม่พอ → careful-mode ; ต้องจัดลำดับ PR/ตรวจคอขวด/วางแผนสายงาน → autonomous-conveyor ; ต้องอ่านสถานะ GitHub/PR/Actions → github-ops ; ต้องประเมินสิทธิ์ก่อนแก้หรือรวม PR → github-commander ; ต้องตรวจบ้านและเส้นทาง UI → home-inspect ; ต้องท้าทายสมมติฐาน/ตรวจข้อโต้แย้ง → nino-entp ; ต้องสำรวจรีโปและหาหลักฐาน → reposcout-engine ; ต้องซ่อมปัญหาเฉพาะจุดอย่างจำกัด → self-fix ; ต้องยกระดับระบบโดยไม่ถดถอย → self-upgrade ; ต้องรับช่วงงานข้ามแชท/กู้ checkpoint → session-continuity ; ต้องเลือกเครื่องมือและตรวจความพร้อม runtime → tool-intelligence ; ต้องตรวจคุณภาพ workflow/Actions → workflow-quality
