@@ -84,3 +84,157 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Terminal Agent browser integration workflow #1708 completed successfully.
 - No host shell or local checkout was exposed in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
 - PR #339 is the current runtime-status/state refresh PR. Always fetch live main before treating the recorded SHA as current.
+
+
+---
+
+## ChatGPT operator session start — 2026-12-23 20:56 +07:00
+
+- Live `main`: `1c9913c77a7f1f19b6f5174d81634a21697eff75`.
+- Open PR inventory: 25 PRs. Live metadata captured in this session; base/head refs, SHAs and draft states are recorded in this session evidence. Per-PR changed-path inventory is not yet collected.
+- Host shell: `HOST_TERMINAL=NOT_AVAILABLE` (GitHub connector is available; no host shell was exposed in this session).
+- Operator proposal received: `CHATGPT_DECISION_RULES.md` v2. It is not yet present on `main`; proposed rules are not treated as active policy until owner review and merge.
+- Immediate guardrails: no direct commits to `main`; no edits to `.github/**`, protected CI/guard scripts, `house/build.js`, `android/signing/**`, repository settings, rulesets or secrets. Any such path is owner-only.
+- Current conveyor: PR #407 is open against the live main SHA above. Its head is `4b667317e921f5580a1e0442113f322c3c648c9a`; required CI was pending at session start. 24 other PRs are open, several stacked on feature branches.
+- Next action: review v2 against existing governance docs, then open at most one documentation-only PR. No PR retarget, close, rebase, or merge is authorized by this session-start record.
+
+## Decision Rules v2 review outcome — 2026-12-23
+
+- Added `docs/CHATGPT_DECISION_RULES.md` as a **proposed, documentation-only** supplement and linked it from `docs/NINO_OPERATOR_START_HERE.md`.
+- Review adjustments: bootstrap exception for TASK_STATE; unknown facts fail closed; dependency HOLD precedes retarget; >20 commits precedes ordinary rebase; >7-day no-progress precedes KEEP; KEEP requires no conflict; PR limit applies only to operator-attributable PRs; rebase is restricted to isolated operator-owned branches.
+- No workflow, guard, CI, secret, ruleset, branch-protection, signing or runtime files changed.
+- Existing governance already requires fresh-main branches, shared-file collision review, non-draft PRs, exact-head checks and parent-first dependencies. C3/C4 remain owner decisions; proposed rules do not override current policy.
+- Current main rechecked: `1c9913c77a7f1f19b6f5174d81634a21697eff75`. Open PR count rechecked: 25. Changed-path inventory for every open PR remains incomplete; no PR lifecycle mutation was made.
+- PR #407 current head: `4b667317e921f5580a1e0442113f322c3c648c9a`, base: `1c9913c77a7f1f19b6f5174d81634a21697eff75`. Latest observed check snapshot: 30 completed check runs; pending: 0. Per-check results are available from the exact-head GitHub Check Runs; skipped/cancelled results are not passes.
+- Next action: open one documentation-only PR for owner review. Do not merge it or treat the proposal as active policy without owner decision on C1–C4.
+
+
+---
+
+## Consolidated Terminal Agent / GitHub conveyor candidate — 2026-12-23
+
+- Owner-authorized consolidation candidate: [PR #409](https://github.com/NINO-MARIO/NINO/pull/409), draft, base `main`.
+- Candidate branch: `integrate/gideon-terminal-agent-conveyor-2026-12-23`; starting main SHA: `1c9913c77a7f1f19b6f5174d81634a21697eff75`.
+- Consolidates verified useful source changes from owner-attributed PRs #391–#398, Council evidence/report PR #399, and Gideon decision-engine PR #408 into one clean main-based candidate. Source PRs remain open and unchanged for traceability until this candidate passes exact-head validation.
+- Includes Terminal Agent workspace/lifecycle, bounded repair and evidence/dependency policy; GitHub Agent feature-branch-only targeting; untrusted tool-output boundary; security trust policy; conveyor topology/idempotency/recovery/bottleneck logic; Council evidence report and read-only GitHub stack collector; Gideon decision engine and non-deferrable Terminal Agent protocol gate.
+- House test registration and `tools/file-roles.json` were reconciled; file-role registry contains 559 entries. Current main versions of shared docs were preserved where the old stacked branches were stale.
+- `house/CODEMAP.md` was refreshed from the canonical-generator output in the Terminal Agent source branch after verifying identical generator SHA and equivalent root/`js` inputs; House CI must confirm the result against `tools/gen-codemap.js`.
+- Candidate currently has 54 changed files. CI must be checked against the latest exact PR #409 head; all source-PR check results are stale for this integrated head.
+- Host shell/local checkout remains NOT_AVAILABLE in this session. GitHub API file operations are not a claim of running Terminal Agent locally.
+- No merge, force-push, protected workflow change, secret/settings change, release, or deployment was performed.
+- Next action: run and inspect exact-head House, Terminal Agent browser integration, Android local unit tests, and applicable trusted admission/Merge Guard checks; resolve any integration failures before marking the PR ready.
+
+
+## Terminal Agent GitHub read-only integration test repair — 2026-12-23
+
+- Consolidation PR #409 now includes the Terminal Agent GitHub read-only browser test `tools/test/term-agent-github.test.js` in the file-role registry.
+- The first exact-head browser run passed shell safety, then failed two newline assertions in the GitHub read-only test. The implementation uses real newline joins (`join('\\n')`); the test was serializing message payloads with `JSON.stringify` and comparing over-escaped sequences. The test now decodes the payload before asserting actual newline versus literal backslash-n, rather than weakening the runtime output contract.
+- The follow-up exact-head run must pass both `gh_outline` and `gh_grep` separator assertions, plus the complete Terminal Agent GitHub read-only suite. Do not treat the test fix as verified until that run finishes.
+
+
+## Terminal Agent newline assertion follow-up — 2026-12-23
+
+- The second browser run showed that serialized Gemini history still represents newline characters as escaped JSON sequences, so assertions against that serialized history were not valid tests of the raw GitHub tool result.
+- The GitHub read-only regression now calls `window.ninoGH.run('gh_outline')` and `window.ninoGH.run('gh_grep')` directly and checks their raw result strings for actual newline separators and absence of literal backslash-n text.
+- The history serialization checks remain limited to content/heading presence; they no longer claim to validate the raw tool output format.
+- This test adjustment is not yet verified. Re-run the exact-head Terminal Agent browser integration and require the full GitHub read-only suite to pass.
+
+
+## Extended CI toolchain expansion (2026-12-24)
+
+Owner approved adding the full proposed CI toolchain even where capabilities overlap. Work was added to the existing consolidation branch/PR #409; main was not modified.
+
+- Expanded the existing `.github/workflows/nds-room-tests.yml` (rather than leaving a second overlapping workflow): Playwright browser matrix (Chromium, Firefox, WebKit) runs the complete eight-script NDS regression suite; CodeQL covers JavaScript/TypeScript and Java/Kotlin; Trivy filesystem scan reports vulnerability, misconfiguration, and secret findings as SARIF; ephemeral PostgreSQL 16 and Redis 7 service containers have connectivity checks. The temporary standalone workflow was removed to avoid duplicate CI runs.
+- Updated the eight NDS browser tests to select the engine through `NINO_BROWSER`; Chromium remains the default and the original Chromium workflow remains intact.
+- Expanded Android emulator simulation from API 34 to API 34/35 matrix, with per-API artifact names to prevent collisions.
+- Added `docs/CI_EXTENDED_TOOLCHAIN.md` and registered the new workflow/docs/tests in `tools/file-roles.json` (567 entries).
+- CodeQL and Trivy steps have read-only repository permissions plus security-events write only for SARIF publication; service containers use test-only credentials. No signing/release secrets or repository write permissions are granted.
+- These jobs are CI capabilities, not proof of production PostgreSQL/Redis dependencies, Safari parity, persistent workers, or release APK publication.
+- Exact-head CI must verify the browser matrix, CodeQL/Trivy, service lab, API 34/35 emulator jobs, existing House and Terminal Agent tests. Keep PR #409 Draft and unmerged until those results and merge requirements are reviewed.
+
+
+## PR-only command-centre evolution and runner environment inventory (2026-12-24)
+
+Owner requested that protocol, command-centre, and GitHub Actions environment upgrades remain on the existing owned PR branch and never be written directly to main. Added the mandatory delivery invariant to `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` and linked it from the operator start guide.
+
+- PR #409 remains the active integration candidate; all changes in this round are targeted to `integrate/gideon-terminal-agent-conveyor-2026-12-23`, not `main`.
+- Expanded `.github/workflows/nds-room-tests.yml` with a lightweight hosted-runner baseline inventory step inside the existing static-detective job that records the image identifiers, architecture, and presence/version of common runner tools. It does not install those tools or allocate an extra runner VM.
+- Restricted the feature workflow's `push` trigger to `main`; feature-branch PRs are validated by `pull_request`. This prevents duplicate push+PR executions of the same matrix for one PR commit while preserving post-merge main validation.
+- Updated the service-lab setup to detect `psql` and `redis-cli` first and install only missing clients; it skips apt entirely when both are present.
+- Expanded `docs/CI_EXTENDED_TOOLCHAIN.md` with the three-way resource classification: runner-image preinstalled, workflow-installed, and ephemeral service containers, plus caching/cost/security guidance.
+- The browser job still installs the pinned Playwright package and selected browser revision; CodeQL and Trivy remain provisioned by their pinned actions; PostgreSQL 16 and Redis 7 remain isolated service fixtures. No existing CI job was removed.
+- This inventory is a baseline sample from its own fresh runner, not proof that every parallel job uses the same image revision. Each job's own runner-image log remains authoritative.
+- No CI result is claimed for the new head until the final PR head's workflow runs complete.
+
+## 2026-12-24 — focused GitHub workflow quality tooling
+
+- Owner-approved addition: Actionlint 1.7.12 and zizmor 1.33.1.
+- Added `.github/workflows/workflow-quality.yml`, triggered only by workflow-definition or zizmor-policy changes, plus manual dispatch and main-branch updates. It does not fan out the existing NDS browser, Android, CodeQL, Trivy, or service-container matrix for workflow-only edits.
+- Actionlint archive integrity is checked against the publisher's release checksum file before execution.
+- zizmor runs in an isolated Python virtual environment and emits medium+ GitHub annotations in baseline mode (`--no-exit-codes`); findings are visible but do not yet block while the initial baseline is triaged. Runtime/tool errors still fail.
+- Least privilege: `contents: read`, checkout credentials not persisted, no secrets, no write permissions, no SARIF upload.
+- Branch/PR: `integrate/gideon-terminal-agent-conveyor-2026-12-23`, PR #409, base main. Exact-head workflow evidence must be fetched again after commit.
+
+- First exact-head run 51447184833: Actionlint archive checksum passed and binary executed. It reported no workflow syntax/expression errors, but the job exited non-zero on existing ShellCheck informational/style/warning findings in four other workflow files. Updated the invocation to disable only Actionlint's optional ShellCheck subprocess (`-shellcheck=`) so this gate remains scoped to workflow validation; ShellCheck cleanup remains separately visible for future review. zizmor was not reached in the first attempt and must be verified on the next exact head.
+
+## 2026-12-24 — Actionlint and zizmor operator skill
+
+- Added `skills/system/repo-self/workflow-quality/Skill.md` and `notebook.md` with activation conditions, pinned-tool usage, exact-head evidence rules, finding triage, baseline-to-enforcement progression, and explicit limits of static analysis.
+- Added `docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md` with concise commands and interpretation of Actionlint, ShellCheck integration, zizmor annotations, and no-exit-codes baseline behavior.
+- Routed the skill from `SKILLS.md` and `skills/_gates.md`; registered all new files in `skills/manifest.json` and `tools/file-roles.json`.
+- This adds reusable repository instructions for future authorized sessions; it does not alter model weights, grant tool permissions, or prove a local terminal exists.
+- Official references: Actionlint usage https://github.com/rhysd/actionlint/blob/v1.7.12/docs/usage.md ; zizmor quickstart https://docs.zizmor.sh/quickstart/ ; usage https://docs.zizmor.sh/usage/ ; integrations https://docs.zizmor.sh/integrations/ .
+
+
+## 2026-12-24 — full tool capability inventory and routing
+
+- Added `skills/system/repo-self/tool-intelligence/Skill.md` and `notebook.md` to require runtime discovery and evidence-aware routing across the complete capability surface.
+- Added `docs/NINO_TOOL_CAPABILITY_CATALOG.md` covering the known CI toolchain (Playwright/browser engines, Android emulator/toolchain, CodeQL, Trivy, Actionlint, zizmor, ShellCheck boundary, PostgreSQL, Redis, runner utilities), all current workflow lanes, repository-resident agents, session-connected ChatGPT integrations, and the skill library.
+- Updated `SKILLS.md`, `skills/_gates.md`, and `docs/CI_EXTENDED_TOOLCHAIN.md` so the catalog is discoverable and operationally routed.
+- The catalog distinguishes configured/provisioned/available/executed/passed/persistent. It does not claim that ChatGPT connectors are embedded in NINO or that source files prove persistent agents.
+- Exact PR head before this change: 76d4421baa4674fa8945e0b16dac5b2fd14c86aa. Exact-head validation is pending for the new commit; no CI pass is claimed here.
+
+
+## 2026-12-24 — five-part autonomous command authority
+
+- Added `tools/autonomous-command-authority.js` with Decision Authority Resolver, adapter-gated Autonomous Migration Executor, Conflict Recovery planner, durable-ledger record/replay rules, and Post-action Verifier.
+- Added `tools/test/autonomous-command-authority.test.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`.
+- Integrated the five-part protocol into `github-commander`, `autonomous-conveyor`, and `docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md`.
+- Registered all three new artifacts in `skills/manifest.json` and `tools/file-roles.json`.
+- Important runtime boundary: policy and test code are implemented, but a real durable atomic ledger adapter and an expected-head atomic GitHub base-update adapter are not present in the current connector surface. The executor therefore refuses live migration without those adapters; no persistent worker, crash-safe storage or live autonomous retarget is claimed.
+- Exact-head CI and test execution remain pending after these commits; no pass is claimed.
+
+
+## 2026-12-24 — PostgreSQL durable ledger and reconciliation queue
+
+- Added `tools/autonomous-operation-ledger-postgres.js` and `tools/sql/autonomous-operation-ledger.sql`: transactional operation claims, idempotency fingerprint conflicts, row-lock serialization, revision-CAS completion/failure and durable deduplicated post-action recheck queue.
+- Added `tools/test/autonomous-operation-ledger-postgres.test.js` and focused workflow `.github/workflows/autonomous-command-authority.yml` for syntax and deterministic tests.
+- Updated the command authority executor to carry ledger revisions and persist post-action recheck requests. Missing/empty check evidence now remains unknown rather than being called verified.
+- Runtime boundary: schema/adapter are implemented but no PostgreSQL instance or persistent worker is provisioned/connected in this PR. The base-update connector still has no atomic expected-head compare-and-swap; live PR retarget remains blocked until a conforming adapter exists.
+- Exact-head workflow evidence is pending; no tests are claimed as passed until the new workflow reports success on the latest SHA.
+
+
+## 2026-12-24 — exact-head GitHub PR mutation adapter
+
+- Added `tools/github-pr-mutation-adapter.js`: forwards expected head SHA to merge; explicitly refuses to claim atomic base-retarget support.
+- Added `executePrMerge` to `tools/autonomous-command-authority.js`: Routine delegation, exact-head checks, exact-head review/dependency evidence, durable ledger claim, expected-head merge and post-merge SHA verification.
+- Pending/failed pre-merge evidence is queued for refresh; post-action mismatches and unknown checks are queued for reconciliation.
+- Added adapter regression test and included it in the focused Node 20 workflow.
+- No live PR was merged or retargeted by this implementation. Live execution requires a provisioned PostgreSQL pool and a trusted runtime adapter; exact-head merge can then use GitHub's expected-head merge contract. Base retarget remains blocked due lack of an atomic expected-head precondition.
+
+
+- Tightened exact-head merge preflight: GitHub must explicitly report `mergeable === true`; null/unknown mergeability is not treated as ready. CI, review and dependency evidence must reference the same expected head SHA.
+
+
+- Security hardening: `resolveDecisionAuthority` now requires a trusted injected provenance verifier and fails closed without it. A policy record in the same unmerged feature PR cannot authorize its own merge; the runtime verifier must validate an owner-approved source outside the candidate branch.
+
+
+## 2026-12-24 — mainline governance integration and exact-head repair checkpoint
+
+- PR #410 (Allied AI Accession Protocol, Coexistence Handbook, coordinator skill, notebook, README entry point and file-role registrations) was merged to `main` by squash at `e501bbcf5ac23f2d467b74183d7c888312f83f1d`. This records the policy landing only; no external AI admission or runtime permission change is claimed.
+- The Terminal Agent integration branch now contains `main` as a second parent through merge commit `a69b5bbb05e3afa2c8db0f6cdf60a673fb5bf1a5`; compare reports 170 commits ahead and 0 behind. Existing branch work was preserved, and the mainline file-role registry was combined with the candidate registry while retaining candidate descriptions for overlapping paths.
+- Repaired the PostgreSQL ledger test double so its pool-level recheck-queue INSERT is handled and deduplication is exercised.
+- Corrected the tool-intelligence and workflow-quality skill index headings/triggers to the exact skill-library format; clarified the workflow-quality routing conditions.
+- Updated the PR205 registry test model to preserve historical ancestor blob evidence while separately recording the current candidate blob SHA for the intentionally evolved github-commander skill.
+- Focused authority/ledger test and Actionlint/zizmor workflow passed on the preceding candidate SHA; all results must be rerun on the latest head. House, Android, browser, security, service-lab, and trusted-base checks are pending or running on the refreshed integration head.
+- PR #409 remains Draft until every applicable check is complete on its exact current head and merge readiness is re-confirmed. Source PRs #391–#398 and #408 remain open for traceability; no source lane has been closed or discarded.
