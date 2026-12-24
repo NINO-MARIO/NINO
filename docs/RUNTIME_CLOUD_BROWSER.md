@@ -14,7 +14,9 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 - One concurrent browser session, two queued requests and a five-minute session timeout by default. Operators can tune the three `NINO_BROWSERLESS_*` settings only alongside corresponding host capacity.
 - Browserless overload protection: reject new sessions when CPU or memory reaches 80%.
 - A health check against the authenticated `/pressure` endpoint, bounded container log rotation, disabled CORS and file-protocol navigation.
-- An optional Runtime handler, `runtime.cloud-browser.health`, registered only when both `NINO_RUNTIME_BROWSERLESS_URL` and `NINO_RUNTIME_BROWSERLESS_TOKEN` are configured.
+- Optional Runtime handlers for liveness, capabilities and a bounded Browserless Agent WebSocket session broker, registered only when both `NINO_RUNTIME_BROWSERLESS_URL` and `NINO_RUNTIME_BROWSERLESS_TOKEN` are configured.
+- The broker supports owner-bound open, command, close and status tasks; enforces one session by default, a bounded session lifetime, command timeouts, response-size limits and shutdown cleanup.
+- The broker currently permits only read-only `version`, `browser`, `capabilities`, `snapshot` and `getTabs` commands. Navigation, clicks, typing, uploads and downloads remain unavailable until a separately reviewed URL/SSRF and action-approval layer is implemented.
 - Bounded, read-only Runtime probes for the fixed `/active` liveness endpoint and `/chromium/agent/capabilities` contract. The capability probe validates the v1 route, limits the response to 16 KiB, reports only known available capability groups, and never returns or logs the token.
 
 ## Enable on an operator-controlled Docker host
@@ -27,6 +29,10 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 
 The normal Runtime remains independently startable without Browserless credentials. The optional browser container has no published host port; it is reachable only by containers on the shared Compose network. Do not expose it through a public reverse proxy without a separate authentication, TLS, network-egress and authorization review.
 
+Runtime container image now uses Node.js 22 LTS, which supplies the built-in WebSocket client used by the broker; no additional npm dependency is introduced.
+
+The session broker defaults to one active session and a four-minute TTL, shorter than the Browserless five-minute server cap. Session IDs are random, bound to the opening owner ID and never written to LOGS. Only the opening owner can issue read-only commands or close that session. The broker closes sessions on expiry and Runtime shutdown.
+
 ## Performance and capacity
 
 The defaults deliberately begin at one concurrent browser session because Chromium can consume substantial memory. Browserless documentation recommends matching concurrency to CPU/RAM, providing 2 GiB shared memory, and enabling pre-request health checks. NINO therefore caps the container at 2 CPU and 4 GiB RAM, reserves 2 GiB, sets `shm_size: 2gb`, and rejects new sessions at 80% CPU or memory pressure.
@@ -35,7 +41,7 @@ Increase `NINO_BROWSERLESS_CONCURRENT` only after raising the host/container res
 
 ## Important scope boundary
 
-This is a self-hosted headless Chromium service, not yet a complete interactive Linux desktop, not a deployed hosted cloud computer, and not an Android app feature. The PR wires liveness and agent-protocol capability evidence into Runtime but does not yet expose the Browserless agent WebSocket as a general task capability or build a streamed viewport in NINO's UI. That next stage needs a dedicated session broker with per-session ownership, explicit approvals for navigation and downloads, URL/SSRF protections, isolated browser contexts, artifact limits, cleanup, audit events and a reviewed WebSocket protocol adapter.
+This is a self-hosted headless Chromium service, not yet a complete interactive Linux desktop, not a deployed hosted cloud computer, and not an Android app feature. The PR now opens and manages owner-bound Browserless Agent WebSocket sessions and exposes a deliberately read-only command subset through Runtime. It does not yet provide navigation, interactive page controls or a streamed viewport in NINO's UI. That next stage needs a dedicated session broker with per-session ownership, explicit approvals for navigation and downloads, URL/SSRF protections, isolated browser contexts, artifact limits, cleanup, audit events and a reviewed WebSocket protocol adapter.
 
 The open-source Browserless image is distributed under SSPL-1.0. Review license compatibility before bundling or using it as part of a proprietary/closed-source commercial product; free self-hosting does not mean every distribution model is automatically permitted.\n\nThe browser container can access external websites when enabled. Treat pages and downloaded files as untrusted input. Do not use it to submit credentials or perform irreversible actions without an explicit owner-approved workflow. The Browserless token is a service credential and must remain in the host environment.
 
@@ -49,6 +55,7 @@ Run:
 
 ```sh
 node runtime/agent/cloud-browser-provider.test.js
+node runtime/agent/browserless-session-broker.test.js
 node runtime/agent/deployment.test.js
 node house/test.js
 ```
