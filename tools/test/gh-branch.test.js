@@ -28,8 +28,15 @@ vm.createContext(ctx);
 const src = fs.readFileSync(SRC, 'utf8');
 const cut = src.lastIndexOf('})();');
 if (cut < 0) throw new Error('ไม่พบจุดปิด IIFE ของ github-agent.js');
-vm.runInContext(src.slice(0, cut) + 'window.__t = { T: T, workTarget: workTarget };' + src.slice(cut), ctx, { filename: 'github-agent.js' });
+vm.runInContext(src.slice(0, cut) + 'window.__t = { T: T, workTarget: workTarget, readConfigured: readConfigured, configured: configured };' + src.slice(cut), ctx, { filename: 'github-agent.js' });
 const t = ctx.window.__t;
+
+// Public repository read access must not imply write authorization.
+store['nino-gh-config'] = JSON.stringify({ owner: 'NINO-MARIO', repo: 'NINO', branch: 'main' });
+ok(t.readConfigured() === true, 'owner/repo เปิดสิทธิ์อ่านโดยไม่ต้องมี Token');
+ok(t.configured() === false, 'ไม่มี Token ต้องไม่เปิดสิทธิ์เขียน');
+store['nino-gh-config'] = JSON.stringify({ owner: '', repo: 'NINO', branch: 'main' });
+ok(t.readConfigured() === false, 'ไม่มี owner ต้องไม่เปิดสิทธิ์อ่าน');
 
 // ตั้งค่า GitHub ในตัวจำลอง (ไม่ใส่ token จริง)
 const c = { owner: 'NINO-MARIO', repo: 'NINO', branch: 'main', token: 'test-only' };

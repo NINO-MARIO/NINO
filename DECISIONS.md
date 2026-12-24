@@ -423,3 +423,21 @@ use_mmap แนะนำบนมือถือ https://github.com/alibaba/MNN/
 **Outcome:** Cumulative progress: add new strengths, carry existing strengths forward, make regressions visible, and avoid silent capability loss. This is a stewardship standard, not an architectural freeze; verified improvements and safe modernization remain welcome.
 
 **Canonical policy:** [NINO Project Intelligence — Capability preservation and additive evolution](docs/NINO_PROJECT_INTELLIGENCE.md#capability-preservation-and-additive-evolution).
+
+
+## 2026-12-24 — Coordinated capability boundaries for LLM, GitHub and Terminal
+
+**Decision:** NINO is one coordinated product and command environment whose model, repository, and execution capabilities use different access paths. We distinguish those paths to understand and verify them accurately—not to fragment NINO, create artificial silos, or interrupt Gideon's continuity in helping the creator.
+
+**Operating interpretation:**
+- A Gemini/LLM credential enables the configured model-provider connection. It does not itself authenticate GitHub requests or create a local checkout. Conversely, missing GitHub access does not mean the LLM or the whole NINO system is unavailable.
+- Repository identity (owner/repository/branch), public/private visibility, and GitHub authorization work together to determine which repository operations are available. Public repositories can often be read through unauthenticated GET/HEAD; private access requires an authorized credential.
+- Reading and changing repository state are different permission levels. Public read access does not grant write access. All changes remain subject to the existing credentials, security guards, owner authorization, and applicable review process.
+- GitHub API, a host checkout/Terminal Agent, and the Android in-app Console Terminal are distinct access or execution surfaces that may cooperate in one workflow. Evidence from one surface must not be presented as proof that another surface exists or ran.
+- These distinctions describe technical boundaries, not separate identities or competing systems. NINO's product intent, existing capabilities, creator context, and coordinated workflows remain the governing whole.
+
+**Diagnostic practice:** If an Agent sees an empty repository, preserve the user's intended task and trace the relevant path: confirm the repository target; check visibility and the actual API response; determine whether authorization is needed; then inspect the native bridge and the specific terminal workspace/runtime if terminal execution is part of the task. Do not weaken a guard or change execution surfaces merely to make an unavailable path appear available.
+
+**Evidence and communication:** Explain what is working together and where the current boundary lies. Distinguish model response, API file retrieval, local checkout, command execution, and test results without turning these labels into rigid gates that block unrelated working capabilities. Mark unknown evidence honestly and continue through an available, safe path when it still serves the creator's intent.
+
+**Implementation note:** This is an interpretation and engineering policy. Runtime behavior must be confirmed from source and regression tests; this record alone does not claim that every surface is integrated or operational.
