@@ -22,6 +22,20 @@ function server() {
   });
 }
 function fakeNds() { const b = Buffer.alloc(0x400); b.write('OPTFW', 0, 'ascii'); b.write('OPTF', 12, 'ascii'); return b; }
+// Inject synthetic files through the DOM change handler so browser engines share one file-input path.
+async function injectFiles(page, selector, filePath) {
+  const bytes = fs.readFileSync(filePath);
+  await page.$eval(selector, (input, payload) => {
+    const binary = atob(payload.base64);
+    const data = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) data[i] = binary.charCodeAt(i);
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([data], payload.name, { type: 'application/octet-stream' }));
+    input.value = '';
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, { name: path.basename(filePath), base64: bytes.toString('base64') });
+}
 
 (async () => {
   const srv = server();
@@ -43,14 +57,14 @@ function fakeNds() { const b = Buffer.alloc(0x400); b.write('OPTFW', 0, 'ascii')
 
     const rom = path.join(os.tmpdir(), 'nino-optfw.nds');
     fs.writeFileSync(rom, fakeNds());
-    await page.setInputFiles('#add', rom);
+    await injectFiles(page, '#add', rom);
     await sleep(800);
 
     // ARM7 and ARM9 only, zero-filled test files of the right size
     for (const [k, size] of [['bios7', 16384], ['bios9', 4096]]) {
       const f = path.join(os.tmpdir(), `nino-optfw-${k}.bin`);
       fs.writeFileSync(f, Buffer.alloc(size));
-      await page.setInputFiles(`input[data-bios="${k}"]`, f);
+      await injectFiles(page, `input[data-bios="${k}"]`, f);
       await sleep(500);
     }
 
