@@ -37,6 +37,7 @@ jobs:
       - name: Run Runtime regression tests
         run: |
           set -euo pipefail
+          node runtime/agent/audit-log.test.js
           node runtime/agent/cloud-browser-provider.test.js
           node runtime/agent/browserless-session-broker.test.js
           node runtime/agent/worker-pool.test.js
