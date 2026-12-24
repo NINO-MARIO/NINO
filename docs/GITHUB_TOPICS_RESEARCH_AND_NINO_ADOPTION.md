@@ -197,3 +197,56 @@ The repository-intelligence node is a candidate extension, not an existing verif
 - `docs/NINO_PROJECT_INTELLIGENCE.md`
 - `docs/CREATOR_INTENT_PROTOCOL.md`
 - `docs/NINO_OPERATOR_START_HERE.md`
+
+
+## 8. Global research update — long-horizon reliability (2026-12-23)
+
+**Research scope:** Recent academic and primary research on agent orchestration, context lifecycle, long-horizon verification, and production evaluation. These sources are candidate evidence, not proof that a particular technique will improve NINO. No new runtime, dependency, paid service, or permission is introduced by this review.
+
+### Findings
+
+1. **Workflow boundaries deserve first-class engineering.** An empirical study of developer-reported agent-system problems finds persistent difficulty around orchestration, runtime execution, workflow behavior, and memory/retrieval. Its practical recommendation is to prioritize explicit control flow, observability, and defensive execution over simply increasing autonomy. This independently supports NINO's existing focus on handoff receipts and interrupted-task recovery.
+2. **Context compaction is an execution concern, not only summarization quality.** Microsoft's CompactionBench/APEC preprint studies long-running coding-agent sessions and reports that synchronous compaction can delay foreground work and disrupt prefix-cache reuse. The proposed direction is progressive asynchronous preparation of indexed summaries. For NINO, this is a research candidate only: measure context size, latency, retained decisions, and recovery quality before adding a compactor.
+3. **Verification should challenge agreement as well as disagreement.** VeriHarness (Google/Cambridge research) reports a verifier workflow that investigates claims on which candidate outputs disagree and challenges claims they all share. The transferable lesson is to make verification evidence-seeking and adversarial, not a vote among personas. NINO should reuse its Evaluation Fabric and Council checkpoint process rather than create a second agent swarm.
+4. **Short isolated benchmarks can hide long-chain failure.** RAMP argues for production-grounded evaluation of serial workflows, tool interactions, dependencies, and recovery after partial failure. AgentArch evaluates combinations of orchestration, agent style, memory, and thinking tools, finding architecture preferences vary by model and task. Therefore, NINO should test complete workflows and avoid assuming one universal agent architecture.
+5. **Memory must have a lifecycle.** The empirical study identifies memory/retrieval as a long-lived difficulty. A durable memory design needs provenance, freshness, supersession, validation, and controlled pruning—not merely a larger vector store. This reinforces keeping session memory, user-taught knowledge, project evidence, and private MiM in their existing ownership boundaries.
+
+### Adoption matrix
+
+| Opportunity | Existing NINO owner to extend | Smallest useful experiment | Acceptance evidence | Decision |
+|---|---|---|---|---|
+| End-to-end handoff trace | Task Orchestrator, Context Ledger, Evidence Ledger, House Bus | Trace one real task from raw intent through tool result, consumer acknowledgement, verification and final delivery using one correlation ID | No missing transition; each state has producer evidence; stale/duplicate/reordered events are rejected; secrets/private MiM are absent | **P0 — validate against existing PR #350 and lane contracts first** |
+| Interrupted-work recovery corpus | Existing orchestrator/session persistence and Terminal Agent regression suites | Add deterministic scenarios for crash before dispatch, during external side effect, after result, and during checkpoint write | No unsafe automatic replay; unknown outcomes require reconciliation; completed results are not lost or duplicated | **P0 — extend existing tests, do not create another runtime** |
+| Adversarial verifier | Existing Evaluation Fabric and five-role Council checkpoint | For a small held-out set, have a verifier challenge both disputed claims and claims shared by all candidate summaries | Every accepted claim links to evidence; unsupported consensus is caught; false rejection and false acceptance are measured | **P1 — experiment offline first** |
+| Progressive context compaction | Existing Context Manager, session checkpoint and prompt cache | Compare current context handling with precomputed, source-indexed summaries on long multi-step tasks | Preserve raw task, approvals, decisions, constraints, pending work, tool receipts and unknowns; measure latency/tokens and task success | **P1 — no runtime change until a measurable benefit is shown** |
+| Long-horizon workflow benchmark | Existing Evaluation Fabric and CI | Build a small serial task suite with context rollover, tool failure, branch/head changes, cancellation and resume | Report completion by stage, recovery correctness, regression rate, tool-call count and time; test exact repository SHA | **P1 — add as an evaluation suite, not a production agent** |
+| Memory lifecycle controls | Existing memory owners and project evidence records | Test source attribution, freshness, supersession, user correction and safe pruning on synthetic data | No cross-contamination between private MiM and shared project records; stale facts are marked; deletion/supersession is auditable | **P1 — preserve separate stores and ownership** |
+| Model-specific architecture selection | Existing model picker, orchestrator and Evaluation Fabric | Compare a small number of existing configurations on the same held-out tasks | Reproducible per-task outcomes and cost/latency; no architecture selected from a single aggregate score | **P2 — no framework migration** |
+
+### Engineering guardrails
+
+- The research supports **better control flow and evidence**, not unlimited autonomy or indiscriminate multi-agent parallelism.
+- A role/persona response is not independent evidence. A Council review is a structured challenge process; it must not be represented as five separately executing models unless that actually happened.
+- A summary is not a replacement for raw creator intent, authorization, exact SHAs, tool receipts, or unresolved unknowns. Preserve links to the source records.
+- Do not add a new vector database, scheduler, workflow engine, telemetry vendor, or agent framework until an existing owner is shown to be insufficient by a reproducible test.
+- Treat academic preprints and reported benchmark gains as provisional. Reproduce the relevant task locally/through trusted CI before using a result as a release gate.
+- A successful unit test does not establish that a background worker is deployed or that work continues after the app/session closes.
+
+### Recommended next implementation order
+
+1. Reconcile the live state and dependencies of PRs #350 and #358. PR #350 already attempts write-ahead checkpoints and unknown-outcome recovery; do not build a parallel implementation. Its base and exact-head checks must be refreshed before it can be considered current.
+2. Extend the existing recovery regression suite with the long-horizon failure cases above, after its trusted-base admission dependency is satisfied.
+3. Add a small offline adversarial-verification dataset to the existing Evaluation Fabric; measure evidence-grounded corrections before considering runtime integration.
+4. Prototype context compaction only after collecting a baseline from representative long tasks. Keep the original task and durable receipts authoritative.
+5. Reassess the priorities after results. Do not promote a candidate from proposed to implemented/integrated/verified based on this document alone.
+
+### Primary research sources
+
+- Ouyang et al., *What challenges do developers face in AI agent systems? An empirical study on Stack Overflow & GitHub issues* (2026): https://www.sciencedirect.com/science/article/pii/S0164121226003419
+- Liu et al., *Benchmarking Long-Horizon Agent Context Compaction with CompactionBench* (Microsoft Research preprint, 2026): https://www.microsoft.com/en-us/research/wp-content/uploads/2026/10/CompactionBench_preprint.pdf
+- Zhang et al., *VeriHarness: Scaling Agentic Verification for Long-Horizon Tasks* (Google/Cambridge research, 2026): https://veriharness.com/assets/paper.pdf
+- Ouyang et al., *Benchmarks are Not Enough: RAMP for Runtime Assessing of Agentic Models in Production Systems* (2026): https://arxiv.org/abs/2605.27492
+- Bogavelli et al., *AgentArch: A Benchmark for Evaluating Agent Architectures in Enterprise Workflows* (AACL 2026): https://aclanthology.org/2026.aacl-long.44/
+- *Agent Harness Engineering: A Survey* (2026): https://openreview.net/pdf?id=eONq7FdiHa
+
+**Research status:** surveyed and mapped; runtime adoption remains pending controlled experiments and exact-head evidence.
