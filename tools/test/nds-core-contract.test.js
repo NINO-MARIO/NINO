@@ -45,8 +45,10 @@ async function roomWithCore(browser, base, coreExpr) {
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const engineName = process.env.NINO_BROWSER || 'chromium';
+  const browserType = loadPlaywright()[engineName];
+  if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
+  const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
     console.log('== 1. the contract check');
     {
