@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 const fs = require('node:fs');
+const path = require('node:path');
+const { assessKnowledgeImpact } = require('./knowledge-drift');
 // Read-only PR freshness monitor. Safe for pull_request_target: it reads PR metadata only.
 function assessPullRequest({ eventBaseSha = null, liveBaseSha, comparison }) {
   if (!/^[0-9a-f]{40}$/i.test(String(liveBaseSha || ''))) throw new Error('live base SHA is missing or malformed');
@@ -126,6 +128,23 @@ async function run() {
     } else if (docsImpact.status === 'unknown') {
       console.log('::warning title=Documentation impact could not be inspected::Check the PR changed-file list manually.');
     }
+    let knowledgeImpact;
+    try {
+      const knowledgeMap = JSON.parse(fs.readFileSync(path.join(__dirname, '../../docs/knowledge-map.json'), 'utf8'));
+      knowledgeImpact = assessKnowledgeImpact({ files: changedFiles, map: knowledgeMap });
+    } catch (error) {
+      knowledgeImpact = { status: 'unknown', reason: 'Knowledge map could not be loaded: ' + error.message, impacts: [] };
+    }
+    lines.push('', knowledgeImpact.status === 'update-required' ? '## Knowledge synchronization: update required' :
+      knowledgeImpact.status === 'knowledge-updated' ? '## Knowledge synchronization: mapped documents changed' :
+      knowledgeImpact.status === 'unknown' ? '## Knowledge synchronization: unknown' :
+      '## Knowledge synchronization: no mapped impact');
+    lines.push('- ' + knowledgeImpact.reason);
+    for (const impact of knowledgeImpact.impacts) {
+      lines.push('- Relationship `' + impact.id + '` (' + impact.ownerLane + '): source changed: ' + impact.changedSources.join(', ') + '; expected knowledge: ' + impact.expectedKnowledge.join(', ') + '; changed knowledge: ' + (impact.changedKnowledge.join(', ') || 'none'));
+    }
+    if (knowledgeImpact.status === 'update-required') console.log('::warning title=Knowledge synchronization needs review::One or more mapped source changes lack a corresponding knowledge-file change.');
+    if (knowledgeImpact.status === 'unknown') console.log('::warning title=Knowledge synchronization could not be assessed::Check the knowledge map and changed-file evidence.');
     writeSummary(lines.join('\n'));
     if(result.stale){console.error('::error title=PR base is stale::'+result.reasons.join('; '));process.exitCode=1;}
     return;
@@ -150,4 +169,4 @@ async function run() {
   writeSummary(lines.join('\n'));
 }
 if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
-module.exports={assessPullRequest,assessDocsImpact,summarizeWorkflowRun};
+module.exports={assessPullRequest,assessDocsImpact,summarizeWorkflowRun,assessKnowledgeImpact};
