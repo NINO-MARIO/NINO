@@ -97,3 +97,5 @@ The launch lobby uses a separate local `lobby.css` layer because its intro contr
 Embedded standalone games keep their own art direction and interaction model; the Purple House system styles NINO's product shell and shared navigation, not unrelated game content.
 
 The launch lobby stylesheet is explicitly included in the service worker's base offline asset set. This is required because the worker discovers local JavaScript entry points automatically but does not enumerate stylesheet links; adding the file to the base set keeps the lobby's new visual layer available on first offline launch.
+
+The MiM popup already consumes the shared `--n-*` tokens, so it inherits the Purple House palette without a second theme. The Local AI settings panel injects its own stylesheet at runtime; scoped overrides in the main stylesheet keep that panel visually consistent while preserving its existing settings, provider controls, and local-only storage behavior.

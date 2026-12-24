@@ -1386,3 +1386,48 @@ a{color:var(--n-cyan)}
 /* Brand micro-label added by Command Atelier v3; kept secondary to the NINO wordmark. */
 .nino-brand-kicker{display:inline-block;margin-left:2px;padding:3px 6px;border-left:1px solid rgba(181,164,255,.42);color:#aebbd5;font:600 9px/1.2 var(--nino-micro-font);letter-spacing:.12em;white-space:nowrap;opacity:.82}
 @media(max-width:639px){.nino-brand-kicker{display:none}}
+
+
+/* Local AI panel: it injects its own legacy inline stylesheet at open time.
+   These scoped important tokens keep it inside the Purple House design system. */
+#nl{
+  background:radial-gradient(ellipse at 12% 0%,rgba(141,124,255,.18),transparent 44%),linear-gradient(180deg,#111a31,#080d1b)!important;
+  color:#edf2ff!important;
+}
+#nl .c{
+  background:linear-gradient(145deg,rgba(25,36,63,.96),rgba(12,19,37,.96))!important;
+  border:1px solid rgba(169,184,235,.20)!important;
+  border-radius:15px!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.18)!important;
+}
+#nl button{
+  min-height:44px!important;
+  background:rgba(31,43,72,.94)!important;
+  border:1px solid rgba(169,184,235,.24)!important;
+  border-radius:11px!important;
+  color:#edf2ff!important;
+}
+#nl button.p{
+  background:linear-gradient(135deg,#7467d8,#a995f4)!important;
+  border-color:rgba(181,164,255,.58)!important;
+  color:#fff!important;
+}
+#nl input,#nl textarea,#nl select{
+  min-height:44px!important;
+  background:rgba(4,10,23,.88)!important;
+  border:1px solid rgba(169,184,235,.28)!important;
+  border-radius:10px!important;
+  color:#edf2ff!important;
+}
+#nl .g{color:#aebbd5!important}
+#nl code{
+  background:#050a16!important;
+  border:1px solid rgba(118,234,255,.18)!important;
+  border-radius:9px!important;
+  color:#9ceeff!important;
+}
+#nl button:focus-visible,#nl input:focus-visible,#nl textarea:focus-visible,#nl select:focus-visible{
+  outline:2px solid #76eaff!important;
+  outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){#nl *{transition:none!important;animation:none!important}}
