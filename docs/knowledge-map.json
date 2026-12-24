@@ -55,6 +55,20 @@
       ],
       "ownerLane": "android",
       "rationale": "Android host, bridge, and packaged asset changes may alter platform architecture and runtime assumptions."
+    },
+    {
+      "id": "web-observability-and-logs",
+      "sourcePaths": [
+        "js/obs.js",
+        "js/console-ui.js",
+        "js/thought-filter.js",
+        "js/dateManager.js"
+      ],
+      "knowledgePaths": [
+        "docs/LOGS_ARCHITECTURE.md"
+      ],
+      "ownerLane": "nino-core",
+      "rationale": "Web diagnostics, Console rendering, thought-filter flags, and local history behavior must remain aligned with the LOGS privacy and retention contract."
     }
   ]
 }
