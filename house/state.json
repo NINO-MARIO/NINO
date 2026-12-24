@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T10:09:28.342Z",
+  "generatedAt": "2026-12-24T10:11:02.183Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "506b948",
-      "fullSha": "506b948c40531b69b4faa02c480629de04da8076",
-      "date": "2026-12-24T17:08:16+07:00",
-      "subject": "chore: trigger trusted candidate data-observatory admission"
+      "sha": "43fd626",
+      "fullSha": "43fd626fcc43b52f61da35e64f3d97c086fd67f7",
+      "date": "2026-12-24T17:09:50+07:00",
+      "subject": "test(house): scan live repository integrity with Data Observatory"
     },
     "recent": [
+      {
+        "sha": "43fd626f",
+        "date": "2026-12-24T17:09:50+07:00",
+        "subject": "test(house): scan live repository integrity with Data Observatory"
+      },
+      {
+        "sha": "d914d6f5",
+        "date": "2026-12-24T10:09:29Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "506b948c",
         "date": "2026-12-24T17:08:16+07:00",
@@ -39,16 +49,6 @@
         "sha": "62870563",
         "date": "2026-12-24T17:07:38+07:00",
         "subject": "feat(house): add read-only NINO Data Observatory"
-      },
-      {
-        "sha": "5ab1cfe9",
-        "date": "2026-12-24T16:48:34+07:00",
-        "subject": "feat(skills): add verified automatic skill evolution"
-      },
-      {
-        "sha": "3320229c",
-        "date": "2026-12-24T16:00:33+07:00",
-        "subject": "feat(multi-brain): add deterministic Math Brain on current main (#446)"
       }
     ],
     "remote": {
@@ -69,7 +69,7 @@
         "number": 451,
         "title": "feat(house): add read-only NINO Data Observatory",
         "createdAt": "2026-12-24T10:08:25Z",
-        "updatedAt": "2026-12-24T10:08:53Z",
+        "updatedAt": "2026-12-24T10:10:44Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/451",
         "draft": true
       },
@@ -313,8 +313,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "5ab1cfe",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51562511858",
-        "createdAt": "2026-12-24T10:09:12Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51562774723",
+        "createdAt": "2026-12-24T10:10:46Z"
       },
       {
         "name": "PR Freshness Watchdog",
