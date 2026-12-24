@@ -52,3 +52,11 @@
 - Session rule: distinguish GitHub remote main, host Terminal Agent checkout/worktree, and Android in-app Console Terminal. A GitHub connector is not a local shell. Record exact cwd/checkout/branch/worktree only when observed; otherwise write NOT_AVAILABLE.
 - PR rule: before every PR action capture exact base/head SHA and checks. After every merge verify PR merged state, merge commit, new main SHA, and triggered workflows; update TASK_STATE.md and BUILD_STATE.md in a normal PR.
 - Current evidence snapshot when this note was authored: main was 95c6fa4cd0f0fee23efe82ad4bae2ed1cd3a53f6; PR #327 and #328 were merged; APK run #920 succeeded and published apk-920 from 3d4421646b4390ce3b7ba8aaa9b87bb7ed652697; main run #921 succeeded with the APK job skipped. No host terminal was exposed in this ChatGPT session.
+
+## 2026-12-24 — Automatic trusted PR Check Runs recovery routing
+
+- The command center now routes every NINO repository session and every new/updated PR Check Runs diagnosis through `github-ops`; the skill's full operating contract is in `Skill.md`, and `skills/_gates.md` is the automatic selector.
+- The one-time bootstrap is historical and resolved: PR #295 corrected the trusted-base workflow sequencing; PR #296 verified the required admission check on a fresh exact head. Do not repeat the one-time merge workaround or expand the PR #291 exception.
+- Steady state for each PR is the normal `pull_request_target` event handled by trusted workflow code from the base/default branch. Bind the required `Trusted-base PR script admission` result to the exact current PR head and base; candidate admission is supplemental only.
+- On missing/stale/failed Check Runs, reconcile live PR metadata, main SHA, workflow revision/enabled state, run attempts, exact check identity, and logs; repair the narrow root cause without weakening admission, permissions, Merge Guard, or existing automation. Verify a fresh exact-head run after repair.
+- Evidence from this change: PR #467 was merged as `f6857beda548c52bf16bea2e03f11a1381715d03`; its exact-head run had 22 completed Check Runs, 20 success and two optional publication checks skipped. This is evidence for that documentation PR only, not proof that future PRs are automatically recovered.

@@ -12,6 +12,8 @@
 4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
 5. **Treat the PR consolidation ledger as historical.** `docs/PR_CONSOLIDATION_LEDGER.md` records a dated #291-era snapshot plus a continuation note; it is not the live PR queue. Check GitHub for current PR state.
 6. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents the historical PR #295 bootstrap and PR #296 verification. The live workflow and Merge Guard—not the historical proposal text—govern current admission.
+   **Automatic Check Runs routing:** for every new or updated PR and any missing/stale/failed Check Runs, invoke `github-ops` and follow its Trusted PR Check Runs and recovery ladder. The historical one-time bootstrap is resolved; normal PRs must use the default-branch event-driven trusted workflow, exact-head admission, and the existing Merge Guard without a recurring exception.
+
 7. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
 8. **Open subsystem documents only as needed.** Follow the actual source entry point and callers for the task; do not read every subsystem document indiscriminately or create a duplicate system because an index is incomplete.
 
