@@ -567,6 +567,8 @@
   "runtime/agent/worker-pool.test.js": "Offline regression tests for bounded concurrent worker lanes, distinct lease owners, durable task completion and graceful shutdown.",
   "docs/RUNTIME_WORKER_POOL.md": "Architecture and safety contract for bounded in-process Runtime worker concurrency and future transactional horizontal scaling.",
   "runtime/agent/browserless-provider.js": "Optional authenticated Browserless adapter with bounded liveness and agent-capability probes; never returns credentials.",
+  "runtime/agent/browserless-session-broker.js": "Owner-bound Browserless Agent WebSocket session lifecycle with bounded read-only commands, capacity, TTL and cleanup.",
+  "runtime/agent/browserless-session-broker.test.js": "Offline regression tests for Browserless session ownership, capacity, read-only command allowlist, bounds and cleanup.",
   "runtime/agent/cloud-browser-provider.test.js": "Offline regression tests for Browserless URL validation, authentication, timeout handling and credential redaction.",
   "docs/RUNTIME_CLOUD_BROWSER.md": "Architecture, activation, resource tuning, security boundaries and staged roadmap for the optional self-hosted Browserless service.",
   "runtime/agent/compose.cloud-browser.yaml": "Optional Browserless Chromium Compose overlay with bounded CPU/RAM/PIDs, session queue/timeouts, pressure health checks and log rotation."
