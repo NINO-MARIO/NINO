@@ -1,0 +1,42 @@
+services:
+  nino-runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nino-persistent-runtime:local
+    container_name: nino-persistent-runtime
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 35s
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      NINO_RUNTIME_API_TOKEN: ${NINO_RUNTIME_API_TOKEN:?Set NINO_RUNTIME_API_TOKEN in the environment}
+      NINO_RUNTIME_HOST: 0.0.0.0
+      NINO_RUNTIME_PORT: 8787
+      NINO_RUNTIME_STATE_PATH: /data/state.json
+      NINO_RUNTIME_AGENT_ID: nino-runtime-core
+    ports:
+      - "127.0.0.1:${NINO_RUNTIME_PORT:-8787}:8787"
+    volumes:
+      - nino-runtime-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  nino-runtime-data:
+    name: nino-runtime-data
