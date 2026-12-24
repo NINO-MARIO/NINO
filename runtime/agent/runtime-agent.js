@@ -31,6 +31,7 @@ function createFileStore(options = {}) {
   let state = null;
   let lockId = null;
   let opened = false;
+  let persistTail = Promise.resolve();
 
   function freshState() { return { schema_version: 1, updated_at: nowIso(clock), tasks: [] }; }
   async function readState() {
@@ -74,14 +75,19 @@ function createFileStore(options = {}) {
     try { await handle.writeFile(JSON.stringify(record)); await handle.sync(); }
     finally { await handle.close(); }
   }
-  async function persist() {
-    state.updated_at = nowIso(clock);
-    const temp = statePath + '.' + process.pid + '.' + crypto.randomUUID() + '.tmp';
-    const handle = await fs.promises.open(temp, 'wx', 0o600);
-    try { await handle.writeFile(JSON.stringify(state, null, 2)); await handle.sync(); }
-    finally { await handle.close(); }
-    try { await fs.promises.rename(temp, statePath); }
-    catch (error) { await fs.promises.unlink(temp).catch(() => {}); throw error; }
+  function persist() {
+    const operation = persistTail.then(async () => {
+      state.updated_at = nowIso(clock);
+      const snapshot = JSON.stringify(state, null, 2);
+      const temp = statePath + '.' + process.pid + '.' + crypto.randomUUID() + '.tmp';
+      const handle = await fs.promises.open(temp, 'wx', 0o600);
+      try { await handle.writeFile(snapshot); await handle.sync(); }
+      finally { await handle.close(); }
+      try { await fs.promises.rename(temp, statePath); }
+      catch (error) { await fs.promises.unlink(temp).catch(() => {}); throw error; }
+    });
+    persistTail = operation.catch(() => {});
+    return operation;
   }
   function requireOpen() { if (!opened || !state) throw new Error('runtime store is not open'); }
   function ownedTask(taskId, ownerId, fencingToken) {
