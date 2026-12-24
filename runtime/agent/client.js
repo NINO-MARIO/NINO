@@ -27,7 +27,7 @@ function createRuntimeClient(options = {}) {
   if (typeof fetchImpl !== 'function') throw new Error('a Fetch-compatible implementation is required');
   if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 60000) throw new Error('runtime client timeout is invalid');
 
-  async function request(path, method = 'GET', body, signal) {
+  async function request(path, method = 'GET', body, signal, includeAuth = true) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(new Error('runtime request timed out')), timeoutMs);
     const abort = () => controller.abort(signal.reason || new Error('runtime request aborted'));
@@ -38,7 +38,7 @@ function createRuntimeClient(options = {}) {
     try {
       const response = await fetchImpl(new URL(path, baseUrl), {
         method,
-        headers: Object.assign({ authorization: 'Bearer ' + token }, body === undefined ? {} : { 'content-type': 'application/json' }),
+        headers: Object.assign(includeAuth ? { authorization: 'Bearer ' + token } : {}, body === undefined ? {} : { 'content-type': 'application/json' }),
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: controller.signal,
       });
@@ -60,13 +60,7 @@ function createRuntimeClient(options = {}) {
   }
 
   async function health() {
-    const response = await fetchImpl(new URL('/health', baseUrl), { method: 'GET' });
-    const raw = await response.text();
-    if (Buffer.byteLength(raw, 'utf8') > MAX_RESPONSE_BYTES) throw new RuntimeClientError('runtime response exceeds the size limit', response.status, 'RESPONSE_TOO_LARGE');
-    let parsed;
-    try { parsed = JSON.parse(raw); } catch (_) { throw new RuntimeClientError('runtime returned invalid JSON', response.status, 'INVALID_RESPONSE'); }
-    if (!response.ok) throw new RuntimeClientError(parsed.error || 'runtime health check failed', response.status, 'HTTP_' + response.status);
-    return parsed;
+    return request('/health', 'GET', undefined, undefined, false);
   }
 
   return Object.freeze({
