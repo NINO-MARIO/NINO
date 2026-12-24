@@ -103,7 +103,10 @@ async function run() {
     assert.equal((await health.json()).state, 'idle');
     const runtimeStatus = await fetch(base + '/v1/status', { headers: { authorization: 'Bearer ' + token } });
     assert.equal(runtimeStatus.status, 200);
-    const supported = (await runtimeStatus.json()).runtime.supported_task_types;
+    const runtimeSnapshot = (await runtimeStatus.json()).runtime;
+    const supported = runtimeSnapshot.supported_task_types;
+    assert.equal(runtimeSnapshot.worker_count, 2, 'command-base worker must start with two bounded worker lanes');
+    assert.equal(runtimeSnapshot.active_workers, 0);
     for (const type of ['runtime.health-check', 'runtime.github.pr-status', 'runtime.github.commit-checks', 'runtime.github.main-branch']) {
       assert.ok(supported.includes(type), 'worker must register ' + type);
     }
