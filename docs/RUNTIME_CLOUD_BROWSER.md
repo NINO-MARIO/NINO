@@ -29,7 +29,7 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 
 The normal Runtime remains independently startable without Browserless credentials. The optional browser container has no published host port; it is reachable only by containers on the shared Compose network. Do not expose it through a public reverse proxy without a separate authentication, TLS, network-egress and authorization review.
 
-Runtime container image now uses Node.js 22 LTS, which supplies the built-in WebSocket client used by the broker; no additional npm dependency is introduced.
+Runtime container image now uses Node.js 22 LTS, which supplies the built-in WebSocket client used by the broker; no additional npm dependency is introduced. The image build context is the repository root so the trusted Runtime Policy Engine and Sandbox Provider modules are included alongside the worker code.
 
 The session broker defaults to one active session and a four-minute TTL, shorter than the Browserless five-minute server cap. Session IDs are random, bound to the opening owner ID and never written to LOGS. Only the opening owner can issue read-only commands or close that session. The broker closes sessions on expiry and Runtime shutdown. Lifecycle audit events (open, read-only command request, close and expiry) flow to Runtime stdout/LOGS without session tokens, page content or session IDs. Runtime and Browserless Compose logs both use bounded 10 MiB × 3-file rotation.
 
