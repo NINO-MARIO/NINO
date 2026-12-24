@@ -8,7 +8,7 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 
 ## What is implemented in this PR
 
-- A separate Compose override, `compose.cloud-browser.yaml`, for the optional `nino-browserless` service. The default Runtime Compose file does not parse or start Browserless.
+- A separate Compose override, `compose.cloud-browser.yaml`, for the optional `nino-browserless` service. The default Runtime Compose file does not parse or start Browserless; when the override is enabled, Runtime waits for Browserless health before starting.
 - A required operator-supplied `NINO_BROWSERLESS_TOKEN`; the browser service is not published on a host port.
 - Conservative resource profile: 2 CPU, 4 GiB memory cap, 2 GiB memory reservation, 2 GiB shared memory, and a 256-process limit.
 - One concurrent browser session, two queued requests and a five-minute session timeout by default. Operators can tune the three `NINO_BROWSERLESS_*` settings only alongside corresponding host capacity.
@@ -21,8 +21,8 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 
 1. Copy `.env.example` to `.env`. Replace the Runtime API placeholder with a unique secret of at least 32 random bytes.
 2. For Browserless, set `NINO_BROWSERLESS_TOKEN` to a separate unique secret and set `NINO_RUNTIME_BROWSERLESS_URL=http://nino-browserless:3000`. Keep both secrets private; never commit them or put them in task payloads.
-3. Start the normal Runtime first with `docker compose -f compose.yaml up -d --build`.
-4. Enable Browserless with `docker compose -f compose.yaml -f compose.cloud-browser.yaml --profile cloud-browser up -d`.
+3. Start the Runtime and Browserless together with `docker compose -f compose.yaml -f compose.cloud-browser.yaml --profile cloud-browser up -d --build`. The override makes Runtime wait until Browserless passes its authenticated pressure health check.
+4. Verify readiness with `docker compose -f compose.yaml -f compose.cloud-browser.yaml --profile cloud-browser ps` and the Runtime task handlers `runtime.cloud-browser.health` and `runtime.cloud-browser.capabilities`.
 5. Check both containers with `docker compose -f compose.yaml -f compose.cloud-browser.yaml ps` and inspect `docker compose -f compose.yaml -f compose.cloud-browser.yaml logs -f nino-browserless`.
 
 The normal Runtime remains independently startable without Browserless credentials. The optional browser container has no published host port; it is reachable only by containers on the shared Compose network. Do not expose it through a public reverse proxy without a separate authentication, TLS, network-egress and authorization review.
