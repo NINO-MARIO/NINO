@@ -200,3 +200,54 @@ Every substantive repository checkpoint must report all five canonical perspecti
 At the beginning of each work cycle, publish the live target SHA, candidate head/base SHAs, parent dependencies, conflict/diff state, exact-head check state, protected-path review, and one of `blocked`, `already_on_target`, or `ready_for_retarget_review`. `ready_for_retarget_review` is not permission to retarget, merge, or deploy. A base update invalidates previous check evidence and requires a fresh exact-head CI run. Never merge on stale checks, `mergeable` alone, or incomplete evidence. See `docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md` for image-reference constraints.
 
 Research-source priority: official product/developer docs and API references; standards and RFCs; upstream source/release notes; security advisories and original research; reproducible independent benchmarks; community reports as secondary signals only. Record version/date, URL, exact claim supported, and limitations.
+
+
+### Evidence-reconciled user report
+
+`house/repo-work-council-report.js` is an additive, read-only projection over the existing checkpoint contract. It does not replace or mutate schema v1/v2 records and does not create a second evidence store.
+
+- Produces one concise report row for Raven, Lumen, Vesper, Kiro, and NINO, preserving each role's conclusion, cited evidence, uncertainties, and response links.
+- Separates a catalog label from a live-verified observation. A catalog item marked `verified` is still shown as `not_rechecked` until a trusted host adapter supplies a matching observation.
+- Reconciles evidence ID, exact reference, claim, observation time, and (for source/test/workflow/runtime evidence) the checkpoint's exact `head_sha`. Workflow evidence also must match the recorded run ID and conclusion.
+- Shows `verified_passed` separately from `verified_not_passed`; failure, skipped, queued, cancelled, or unknown conclusions are never upgraded to success.
+- Reports evidence coverage per role, synthesis evidence, unresolved dissent, and explicitly requested workflow run IDs. Missing or stale evidence yields `evidence_incomplete`, not a positive completion/continuation claim.
+- Schema v1 remains readable, but without a typed v2 catalog the report deliberately cannot label it evidence-backed.
+- The report builder is pure and cannot authenticate GitHub. The host must independently fetch the referenced files/check runs for the exact SHA and only then pass observations. The host adapter's identity and integrity remain a separate trust boundary; never treat model-written observations as trusted verification.
+- This is a report/decision aid, not a provider runtime, a claim that five independent models executed, or new repository-write authority. No private MiM memory or chat transcript belongs in the report.
+
+The House runner registers the report regression suite. Tests cover exact-SHA matching, stale evidence, skipped workflows, missing required runs, inferred/unknown evidence, duplicate observations, and unresolved dissent.
+
+### Read-only GitHub evidence collection
+
+### Evidence collector and CLI contract
+
+`house/repo-work-council-github-evidence.js` is the first concrete host-side adapter for the report projection. It performs only GET requests against the official GitHub REST API, using an injected `fetch` implementation and optional read-only token:
+
+- Source and test file snapshots are fetched with the checkpoint's exact `head_sha` as the `ref`; the returned path and Git blob SHA are checked before creating an observation.
+- Workflow evidence is fetched by the catalogued run ID. The adapter checks the returned run ID, repository full name, head SHA, run status, conclusion, attempt, event, and workflow path.
+- Job records are paginated in bounded batches (up to 500). Duplicate/malformed jobs, changing totals, truncated pagination, missing required jobs, and any required job that is skipped or unsuccessful remain visible and cannot pass the workflow gate. Repeated references to the same file or workflow run are fetched once per collection to reduce API calls.
+- Callers must explicitly name at least one required job per workflow run (for example, `house` and `Terminal Agent browser integration`). A workflow without a configured critical-job gate is collected but remains `verified_not_passed`; an empty list can never silently pass.
+- Runtime, PR, issue, and external evidence are not silently inferred from file existence; they remain uncollected until a dedicated adapter exists.
+- The collector never writes to GitHub, executes repository code, changes permissions, or reads secret values. A token, if needed for a private repository, is passed by the host and used only in the Authorization header; it is never returned or logged.
+- For a private repository, use the minimum read-only GitHub App or fine-grained token permissions: **Contents: read** and **Actions: read**. Do not grant Contents write, Actions write, workflow, administration, or merge permissions to this collector.
+- The report builder checks the normalized observation fields, but the host must still trust its HTTPS fetch implementation and protect its token. These API observations are not cryptographic attestations. GitHub artifact attestations are intended for release artifacts/provenance, not every frequently changing test record; they are a possible separate future gate for distributable APKs, not a substitute for exact-head CI checks.
+
+The collector uses the GitHub REST "Get repository content", "Get workflow run", and "List workflow run jobs" endpoints. Its regression tests use mocked API responses and do not require network access or a token. The collector itself never writes to GitHub or executes repository code; workflow integration is delivered separately through reviewed PRs with exact-head CI and owner authorization.
+
+
+### Running a live Council report
+
+`house/repo-work-council-cli.js` provides a stdin/stdout entry point without changing workflow permissions. Supply one schema-v2 checkpoint JSON document on stdin. Set `GITHUB_TOKEN` only when the repository needs authenticated read access, and set `NINO_COUNCIL_REQUIRED_JOBS_JSON` to a JSON object mapping every workflow run ID to at least one required job name. The CLI emits JSON only; it never writes to GitHub or executes code from the checkpoint.
+
+Example (run from the repository root):
+
+```sh
+NINO_COUNCIL_REQUIRED_JOBS_JSON='{"123456789":["house","Terminal Agent browser integration"]}' \
+  node house/repo-work-council-cli.js < checkpoint.json
+```
+
+The token, when required, should be injected by the caller's secret manager rather than placed in the command text. Exit codes: `0` report evidence gate ready; `2` invalid input/configuration; `3` incomplete or unverified evidence; `4` blocked or owner-required checkpoint. A successful process exit means the checkpoint's existing decision is eligible under this report gate; it does not authorize merge, release, deployment, or any additional repository write.
+
+## Council PR stack readiness
+
+For evidence-backed PR ancestry and base-migration decisions, see [COUNCIL_STACK_READINESS.md](COUNCIL_STACK_READINESS.md). The stack evaluator is read-only, produces five deterministic role projections, and never retargets or merges a PR.
