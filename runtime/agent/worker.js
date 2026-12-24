@@ -53,12 +53,14 @@ if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSER
   const browserless = createBrowserlessProvider({
     baseUrl: process.env.NINO_RUNTIME_BROWSERLESS_URL,
     token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
+    allowInsecureHttp: process.env.NINO_RUNTIME_BROWSERLESS_ALLOW_INSECURE_HTTP === 'true',
   });
   handlers['runtime.cloud-browser.health'] = async () => browserless.health();
   handlers['runtime.cloud-browser.capabilities'] = async () => browserless.capabilities();
   browserSessions = createBrowserlessSessionBroker({
     baseUrl: process.env.NINO_RUNTIME_BROWSERLESS_URL,
     token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
+    allowInsecureHttp: process.env.NINO_RUNTIME_BROWSERLESS_ALLOW_INSECURE_HTTP === 'true',
     maxSessions: Number(process.env.NINO_RUNTIME_BROWSER_MAX_SESSIONS || 1),
     sessionTtlMs: Number(process.env.NINO_RUNTIME_BROWSER_SESSION_TTL_MS || 240000),
     onEvent: emitEvent,

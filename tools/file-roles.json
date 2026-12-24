@@ -576,5 +576,7 @@
   "runtime/agent/audit-log.js": "NINO-native durable append-only Runtime LOGS journal with SHA-256 hash-chain verification, bounded retention and sensitive-field minimization.",
   "runtime/agent/audit-log.test.js": "Offline regression tests for native Runtime LOGS integrity, ordering, redaction, capacity and restart recovery.",
   "mim/engine/53-skills.js": "เครื่องมือทักษะ MiM แบบกำหนดผลแน่นอน รวม parser เลขคณิตที่เปิดให้ Math Brain เรียกใช้ผ่าน API แบบ bounded",
-  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain"
+  "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain",
+  "runtime/agent/browserless-origin-policy.js": "Strict origin validation for the configured Browserless control plane; HTTPS by default, explicit HTTP opt-in only for loopback or the named nino-browserless service; not a general navigation egress firewall.",
+  "runtime/agent/browserless-origin-policy.test.js": "Offline regression tests for Browserless origin transport policy."
 }

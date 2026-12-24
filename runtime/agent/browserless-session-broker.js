@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { validateBrowserlessOrigin } = require('./browserless-origin-policy');
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/;
 const ALLOWED = new Set(['version', 'browser', 'capabilities', 'snapshot', 'getTabs']);
 const MAX_RESULT_BYTES = 24 * 1024;
@@ -12,13 +13,7 @@ function createBrowserlessSessionBroker(options = {}) {
   const ttlMs = options.sessionTtlMs === undefined ? 240000 : options.sessionTtlMs;
   const connectTimeoutMs = options.connectTimeoutMs === undefined ? 8000 : options.connectTimeoutMs;
   const commandTimeoutMs = options.commandTimeoutMs === undefined ? 10000 : options.commandTimeoutMs;
-  let origin;
-  try {
-    const parsed = new URL(options.baseUrl);
-    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password ||
-        parsed.pathname !== '/' || parsed.search || parsed.hash) throw new Error('invalid origin');
-    origin = parsed.origin;
-  } catch (_) { throw new Error('Browserless URL must be a plain HTTP(S) origin'); }
+  const origin = validateBrowserlessOrigin(options.baseUrl, { allowInsecureHttp: options.allowInsecureHttp === true });
   if (typeof token !== 'string' || token.length < 24) throw new Error('Browserless token must contain at least 24 characters');
   if (typeof WebSocketImpl !== 'function') throw new Error('Node.js 22 or later WebSocket support is required');
   if (!Number.isInteger(maxSessions) || maxSessions < 1 || maxSessions > 4 ||

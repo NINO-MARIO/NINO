@@ -838,17 +838,17 @@
     },
     {
       "path": "runtime/agent/browserless-provider.js",
-      "change": "A",
-      "purpose": "Provide an optional authenticated health adapter for the self-hosted Browserless cloud Chromium service.",
-      "rationale": "The command base needs bounded evidence that its isolated browser service is reachable without exposing credentials or allowing task payloads to choose browser endpoints.",
-      "reuse_check": "Uses Node built-in fetch, fixed /active health path, trusted environment configuration and bounded abort timeout; no new package or browser-control authority is added.",
+      "change": "M",
+      "purpose": "Provide an optional authenticated health adapter for the self-hosted Browserless service with strict HTTPS-default control-plane origin validation.",
+      "rationale": "Browser-service connectivity is a network boundary; plaintext HTTP must be explicit and confined to a private single-label service or loopback origin, with fixed read-only probes and redirects rejected.",
+      "reuse_check": "Uses Node built-in fetch, the shared Browserless origin policy, fixed probe paths and redirect:error; no new package or browser-control authority.",
       "tests": [
         "house/test.js"
       ]
     },
     {
       "path": "runtime/agent/browserless-session-broker.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Manage bounded owner-bound Browserless Agent WebSocket sessions with a read-only command allowlist, session TTL, capacity limits and graceful cleanup.",
       "rationale": "The Runtime needs a controlled session lifecycle without granting arbitrary navigation, page interaction, file transfer or network-destination authority to task payloads.",
       "reuse_check": "Uses Node.js 22 built-in WebSocket and crypto APIs with injected test sockets; no npm dependency, public browser port or additional service.",
@@ -858,7 +858,7 @@
     },
     {
       "path": "runtime/agent/browserless-session-broker.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Regression-test the Browserless WebSocket broker's owner binding, bounded capacity, read-only command allowlist, result limits and cleanup behavior.",
       "rationale": "Session lifecycle and protocol access must remain restricted and deterministic without connecting to a real browser service.",
       "reuse_check": "Uses injected fake WebSocket events and Node assert only; the trusted House test runner invokes this suite with no network or external service.",
@@ -868,7 +868,7 @@
     },
     {
       "path": "runtime/agent/cloud-browser-provider.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Verify Browserless endpoint validation, token authentication, bounded timeout, response handling and secret-safe evidence.",
       "rationale": "Optional browser-service connectivity is a network boundary and must be deterministic under malformed configuration and failed probes.",
       "reuse_check": "Uses injected fake fetch and Node assert only; no Docker daemon, external network, secret or browser process is required.",
@@ -1014,6 +1014,28 @@
       ],
       "current_capabilities": [
         "MIM-LOADER-ORDER-CONTRACT"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-origin-policy.js",
+      "change": "A",
+      "purpose": "Validate the configured Browserless control-plane origin with HTTPS by default and a narrowly scoped explicit private HTTP exception.",
+      "rationale": "The Browserless token must not be sent over arbitrary plaintext HTTP or to public hosts through an insecure configuration.",
+      "reuse_check": "Uses the built-in URL parser only; the exception is limited to loopback and the exact nino-browserless service hostname and is not represented as a general navigation firewall.",
+      "tests": [
+        "runtime/agent/cloud-browser-provider.test.js",
+        "runtime/agent/browserless-session-broker.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-origin-policy.test.js",
+      "change": "A",
+      "purpose": "Regression-test Browserless origin validation, HTTPS default, explicit private HTTP opt-in, and rejection of malformed or public HTTP origins.",
+      "rationale": "The transport trust boundary needs deterministic offline tests so later changes cannot silently widen plaintext credential transmission.",
+      "reuse_check": "Uses Node assert and the shared validator only; no network, package, secret, or browser process.",
+      "tests": [
+        "runtime/agent/cloud-browser-provider.test.js",
+        "runtime/agent/browserless-session-broker.test.js"
       ]
     }
   ]
