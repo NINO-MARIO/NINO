@@ -2,6 +2,7 @@
 /* เทสต์ของบ้านของ Claude: กฎแจ้งเตือน การอ่านคิว การอ่านบริบทจาก transcript และการประกอบสถานะ
    ไม่ใช้เครือข่ายและไม่แก้ git หรือ GitHub. รัน: node house/test.js */
 'use strict';
+const { execFileSync: runRuntimeTest } = require('child_process');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -1058,6 +1059,8 @@ check('agent resources: planner is deterministic, advisory and never writes assi
   assert.strictEqual(agentResources.planAllocations(snapshot, requests, '2026-12-09T13:00:00.000Z').unallocated[0].reason, 'agent heartbeat is stale or from the future');
   assert.strictEqual(agentResources.planAllocations(snapshot, [Object.assign({}, requests[0], { privileged: true })], NOW).unallocated[0].reason.includes('unknown field privileged'), true);
 });
+
+runRuntimeTest(process.execPath, [path.join(__dirname, '..', 'runtime', 'agent', 'runtime-agent.test.js')], { stdio: 'inherit' });
 
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');
