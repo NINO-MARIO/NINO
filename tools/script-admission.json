@@ -1019,9 +1019,9 @@
     {
       "path": "house/data-observatory.js",
       "change": "A",
-      "purpose": "Build a read-only metadata lineage graph and integrity report across NINO's canonical registries, manifests, generated artifacts, script admissions, capabilities, and workflow evidence.",
-      "rationale": "NINO needs a cross-plane view that detects dangling manifest references, missing generators, registry drift, and weak evidence links without replacing existing static gates or requiring a hosted data platform.",
-      "reuse_check": "Uses Node built-ins and existing file-role, guardrail, manifest, admission, capability-map, and workflow sources; does not add a second catalog, network client, database, telemetry SDK, or third-party dependency.",
+      "purpose": "Build a read-only metadata lineage graph and deterministic anomaly report across NINO's canonical registries, manifests, generated artifacts, script admissions, capabilities, and workflow evidence.",
+      "rationale": "Detect dangling and duplicate manifest references, missing generators, duplicate generated outputs, generator cycles, case-fold path collisions, and incomplete integrity fingerprints without replacing existing static gates or requiring a hosted data platform.",
+      "reuse_check": "Uses Node built-ins and existing file-role, guardrail, manifest, admission, capability-map, and workflow sources; no second catalog, network client, database, telemetry SDK, third-party dependency, automatic repair, or permission change.",
       "tests": [
         "house/test.js"
       ],
