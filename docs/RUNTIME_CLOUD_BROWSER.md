@@ -19,6 +19,19 @@ The selected backend is the open-source Browserless Chromium image, pinned to `v
 - The broker currently permits only read-only `version`, `browser`, `capabilities`, `snapshot` and `getTabs` commands. Navigation, clicks, typing, uploads and downloads remain unavailable until a separately reviewed URL/SSRF and action-approval layer is implemented.
 - Bounded, read-only Runtime probes for the fixed `/active` liveness endpoint and `/chromium/agent/capabilities` contract. The capability probe validates the v1 route, limits the response to 16 KiB, reports only known available capability groups, and never returns or logs the token.
 
+## Native Runtime LOGS
+
+The Runtime now includes its own Node.js audit journal at `NINO_RUNTIME_LOG_PATH` (default: the state file path plus `.logs.jsonl`). It does not require an external logging SaaS, database or npm package.
+
+- Records lifecycle events as JSON Lines with a monotonically increasing sequence and a SHA-256 hash chain.
+- Verifies the existing chain before accepting new events after restart; malformed or modified history causes startup to fail rather than silently continuing.
+- Applies a strict field allowlist and bounded string/array sizes. Tokens, credentials, task payloads, prompts, page content and arbitrary URLs are not copied into audit records.
+- Provides authenticated read-only Runtime task handlers `runtime.logs.status` and `runtime.logs.query`; query responses are limited to the latest 1–100 records.
+- Bounds the journal to 16 MiB and 50,000 records by default. It does not silently rotate or discard evidence; reaching capacity requires an explicit operator maintenance procedure.
+- Uses the existing single-process Runtime storage ownership model. It is tamper-evident, not a cryptographic proof against an administrator who can rewrite the whole file and recompute the chain; protect the host filesystem and back up the log separately when stronger assurance is required.
+
+The hash chain detects accidental edits and partial corruption, but it is not a replacement for remote immutable storage, signed checkpoints or a security operations platform. Those can be added later as optional export adapters while keeping the native journal authoritative.
+
 ## Enable on an operator-controlled Docker host
 
 1. Copy `.env.example` to `.env`. Replace the Runtime API placeholder with a unique secret of at least 32 random bytes.
