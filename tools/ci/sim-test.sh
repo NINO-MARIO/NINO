@@ -2,6 +2,9 @@
 # Flux-Sim (ระยะ A4): ติดตั้ง app.nino.sim บน emulator แล้วตรวจว่าแอปเปิดขึ้น ไม่มี crash และเก็บภาพหน้าจอ
 # รันโดย reactivecircus/android-emulator-runner หลัง emulator บูตเสร็จ ผลอยู่ใน $OUT/result.json
 set -uo pipefail
+
+source tools/ci/lib/adb-guard.sh
+nino_adb_guard_init
 OUT="${SIM_OUT:-sim-out}"
 PKG="app.nino.sim"
 mkdir -p "$OUT/screenshots"
@@ -54,6 +57,7 @@ PY
 check "Flux-Sim home แสดงองค์ประกอบหลักครบ" $?
 adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
 check "บันทึกภาพหน้า Flux-Sim home ได้" $?
+SX=0; SY=0
 read -r SX SY < "$OUT/ui-sim-home.xml.tap"
 adb shell input tap "$SX" "$SY"
 # Activity transitions can take a few seconds on a cold emulator. Poll the actual
@@ -204,6 +208,7 @@ check "กดโฮมแล้วหน้าโฮมของ NINO (HomeActiv
 CRASHES=$(adb logcat -d 2>/dev/null | grep -c "Process: $PKG" || true)
 [ "${CRASHES:-0}" -eq 0 ]
 check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" $?
+check "ADB remains available for the full emulator test" "$([ "$NINO_ADB_UNAVAILABLE" -eq 0 ] && echo 0 || echo 1)"
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
 
 adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
