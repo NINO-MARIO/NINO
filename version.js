@@ -1,7 +1,6 @@
 self.NINO_VERSION='1.1.0';
 self.NINO_GEN=2;
-self.NINO_BUILD=20261224;
-/* native bridge API this web layer needs (android NativeBridge.BRIDGE_API must be >= this; CI checks it) */
+self.NINO_BUILD=20261224; /* native bridge API this web layer needs (android NativeBridge.BRIDGE_API must be >= this; CI checks it) */
 self.NINO_BRIDGE_API=2;
 self.NINO_CHANGES=[
 {v:'1.1.0',d:'2026-12-24',c:'Command Atelier: unified Purple House UI, responsive chat and command surfaces, and accessibility refinements'},
