@@ -161,7 +161,8 @@
         "runtime/agent/runtime-agent.test.js",
         "runtime/agent/runtime-server.test.js",
         "house/test.js",
-        "runtime/agent/deployment.test.js"
+        "runtime/agent/deployment.test.js",
+        "runtime/agent/runtime-client.test.js"
       ],
       "preserves": [
         "HOUSE-BUS-DELIVERY",
@@ -563,6 +564,26 @@
       "reuse_check": "Uses Node built-in assert and filesystem reads only; does not start containers, install packages, or access the network.",
       "tests": [
         "runtime/agent/deployment.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/client.js",
+      "change": "A",
+      "purpose": "Provide a bounded authenticated client SDK for health/status, task submission, task inspection and terminal-state polling; require HTTPS for non-local endpoints.",
+      "rationale": "The command base needs a reusable, tested integration boundary instead of duplicating HTTP and token handling in each caller.",
+      "reuse_check": "Uses built-in URL, Fetch, AbortController and timers; sends only structured JSON and never invokes shell or provider tools.",
+      "tests": [
+        "runtime/agent/runtime-client.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-client.test.js",
+      "change": "A",
+      "purpose": "Verify the command-base client SDK against a local runtime server, including task submission, status, completion polling and endpoint validation.",
+      "rationale": "The reusable client must prove its full request/response lifecycle and reject insecure remote HTTP endpoints.",
+      "reuse_check": "Uses a temporary local server and local state only; no external network or provider.",
+      "tests": [
+        "runtime/agent/runtime-client.test.js"
       ]
     }
   ]
