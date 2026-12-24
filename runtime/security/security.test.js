@@ -1,8 +1,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { createPolicyEngine } = require('./policy-engine');
-const { validateCommand, dockerRunArgs, createDockerSandboxProvider } = require('./sandbox-provider');
+const { validateCommand, resolveWorkspace, dockerRunArgs, createDockerSandboxProvider } = require('./sandbox-provider');
 
 function run(check) {
   const policy = createPolicyEngine();
@@ -61,12 +64,29 @@ function run(check) {
       '--user', '1000:1000', '--mount']) assert.ok(args.includes(required), required);
     assert.ok(!args.includes('--privileged'));
   });
+  check('sandbox: task workspace is contained by configured root and symlinks are rejected', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-sandbox-root-'));
+    const child = path.join(root, 'task-001');
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-sandbox-outside-'));
+    fs.mkdirSync(child);
+    const link = path.join(root, 'task-link');
+    fs.symlinkSync(outside, link, 'dir');
+    try {
+      assert.equal(resolveWorkspace(root, child), fs.realpathSync(child));
+      assert.throws(() => resolveWorkspace(root, outside));
+      assert.throws(() => resolveWorkspace(root, link));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+      fs.rmSync(outside, { recursive: true, force: true });
+    }
+  });
   check('sandbox: image allowlist and resource bounds enforced', () => {
-    assert.throws(() => createDockerSandboxProvider({ image: 'untrusted:latest' }));
-    assert.throws(() => createDockerSandboxProvider({ timeoutMs: 9999999 }));
+    assert.throws(() => createDockerSandboxProvider({ image: 'untrusted:latest', workspaceRoot: '/tmp' }));
+    assert.throws(() => createDockerSandboxProvider({ timeoutMs: 9999999, workspaceRoot: '/tmp' }));
+    assert.throws(() => createDockerSandboxProvider());
   });
   check('sandbox: request cannot pass arbitrary Docker flags or host environment', () => {
-    const provider = createDockerSandboxProvider();
+    const provider = createDockerSandboxProvider({ workspaceRoot: '/tmp' });
     assert.equal(provider.backend, 'docker');
     assert.equal(typeof provider.execute, 'function');
     assert.throws(() => validateCommand({ executable: 'sh;touch', argv: [] }));
