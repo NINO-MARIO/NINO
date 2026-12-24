@@ -11,7 +11,7 @@ const browserCompose = fs.readFileSync(path.join(root, 'compose.cloud-browser.ya
 const service = fs.readFileSync(path.join(root, 'nino-runtime.service'), 'utf8');
 const envExample = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
 
-assert.match(dockerfile, /^FROM node:20-/m);
+assert.match(dockerfile, /^FROM node:22-/m);
 assert.match(dockerfile, /^USER node$/m);
 assert.match(dockerfile, /HEALTHCHECK/);
 assert.match(dockerfile, /CMD \["node", "worker\.js"\]/);
@@ -61,6 +61,9 @@ assert.doesNotMatch(envExample, /(?:gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]
 
 require('node:child_process').execFileSync(process.execPath, [
   path.join(root, 'cloud-browser-provider.test.js'),
+], { stdio: 'inherit' });
+require('node:child_process').execFileSync(process.execPath, [
+  path.join(root, 'browserless-session-broker.test.js'),
 ], { stdio: 'inherit' });
 
 console.log('persistent runtime deployment hardening: regression assertions passed');
