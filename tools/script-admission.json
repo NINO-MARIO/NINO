@@ -158,8 +158,8 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.",
-      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions.",
+      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.; also runs Council report, live GitHub evidence, and PR stack readiness regression suites.",
+      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions. New stack tests preserve read-only evidence and fail-closed base migration contracts.",
       "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
       "tests": [
         "house/test.js"
@@ -1018,6 +1018,56 @@
       ],
       "current_capabilities": [
         "MIM-LOADER-ORDER-CONTRACT"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack-cli.js",
+      "change": "A",
+      "purpose": "Expose a bounded stdin/stdout entry point for live five-role PR stack readiness reports.",
+      "rationale": "A repeatable CLI lets the Council produce evidence-backed base-readiness reports without relying on manual interpretation or mutating PRs.",
+      "reuse_check": "Reuses the dedicated stack collector and pure evaluator; token is read only from the environment and never emitted.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack-cli.test.js",
+      "change": "A",
+      "purpose": "Test bounded input, blocked outcomes, collection failures and token non-disclosure for the stack CLI.",
+      "rationale": "The CLI must fail closed on invalid requests and evidence failures while never leaking a GitHub token.",
+      "reuse_check": "Uses the existing Node assert style and House test runner; all collector behavior is injected and deterministic.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack-github.js",
+      "change": "A",
+      "purpose": "Collect live PR parent chains, branch heads, compare ancestry and bounded changed-path evidence from GitHub REST.",
+      "rationale": "Stack readiness depends on live PR relationships and exact commit identities; stale or incomplete API evidence must block the decision.",
+      "reuse_check": "Extends the existing read-only Council evidence collector conventions; GET-only, bounded pagination, no GitHub writes or candidate execution.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack.js",
+      "change": "A",
+      "purpose": "Evaluate GitHub pull-request stack ancestry and base-migration readiness with fail-closed exact-SHA gates.",
+      "rationale": "The Council must not infer safe retargeting from CI or mergeability; deterministic ancestry and dependency inclusion checks prevent stale or backward base changes.",
+      "reuse_check": "Pure evaluator only; reuses exact GitHub observations from the dedicated read-only adapter and does not mutate refs.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack.test.js",
+      "change": "A",
+      "purpose": "Cover PR ancestry, exact parent edges, merged dependency inclusion, path evidence and live collector behavior.",
+      "rationale": "Regression tests protect the hard gates against stale parents, open ancestors, backward moves, incomplete evidence and false mergeability assumptions.",
+      "reuse_check": "Uses Node assert and the existing House test runner; no new test framework or network access in mocked API cases.",
+      "tests": [
+        "house/test.js"
       ]
     }
   ]

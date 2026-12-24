@@ -25,12 +25,30 @@ function server() {
 }
 const slots = page => page.$$eval('#bios .slot', els => els.map(e => e.textContent));
 
+// Inject synthetic files through the DOM change handler so WebKit and Chromium use the same path.
+async function injectFiles(page, selector, payloads) {
+  await page.$eval(selector, (input, files) => {
+    const transfer = new DataTransfer();
+    for (const item of files) {
+      const binary = atob(item.base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      transfer.items.add(new File([bytes], item.name, { type: item.type || 'application/octet-stream' }));
+    }
+    input.value = '';
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, payloads);
+}
+
 (async () => {
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}`;
-  const { chromium } = loadPlaywright();
-  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const engineName = process.env.NINO_BROWSER || 'chromium';
+  const browserType = loadPlaywright()[engineName];
+  if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
+  const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
     // the bundled files and licence are served with the room
     for (const [f, size] of [['bios-free/drastic_bios_arm7.bin', 16384], ['bios-free/drastic_bios_arm9.bin', 4096], ['bios-free/LICENSE.txt', 0]]) {
@@ -70,7 +88,7 @@ const slots = page => page.$$eval('#bios .slot', els => els.map(e => e.textConte
     console.log('== 3. a different file in the slot drops the FreeBIOS label');
     const mine = path.join(os.tmpdir(), 'nino-fb-arm7.bin');
     fs.writeFileSync(mine, Buffer.alloc(16384, 7));
-    await page.setInputFiles('input[data-bios="bios7"]', mine);
+    await injectFiles(page, 'input[data-bios="bios7"]', [{ name: path.basename(mine), base64: fs.readFileSync(mine).toString('base64') }]);
     await sleep(800);
     s = await slots(page);
     ok(s.some(t => /ARM7 BIOS/.test(t) && /ใส่แล้ว/.test(t) && !/FreeBIOS/.test(t)), 'ARM7 label is no longer FreeBIOS');
@@ -80,7 +98,7 @@ const slots = page => page.$$eval('#bios .slot', els => els.map(e => e.textConte
     const rom = path.join(os.tmpdir(), 'nino-fb.nds');
     const hdr = Buffer.alloc(0x400); hdr.write('FBTEST', 0, 'ascii'); hdr.write('FBTS', 12, 'ascii');
     fs.writeFileSync(rom, hdr);
-    await page.setInputFiles('#add', rom);
+    await injectFiles(page, '#add', [{ name: path.basename(rom), base64: fs.readFileSync(rom).toString('base64') }]);
     await sleep(800);
     await page.click('#shelf [data-play]');
     await sleep(400);

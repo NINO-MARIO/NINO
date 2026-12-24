@@ -715,10 +715,16 @@ var e0=S.tree&&S.tree.map[p];
 put(p,t,cur,e0?e0.sha:null,crlfOf(p));
 return{from:m[1]+'.'+m[2]+'.'+m[3],to:n,auto:true};
 }
+function validWorkingBranch(name,defaultBranch){
+if(typeof name!=='string'||!name||name===defaultBranch)return false;
+if(!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$/.test(name))return false;
+if(name.indexOf('..')>=0||name.indexOf('//')>=0||name.endsWith('/')||name.endsWith('.')||name.indexOf('@{')>=0)return false;
+return name.split('/').every(function(part){return !!part&&!part.startsWith('.')&&!part.endsWith('.')&&!/\.lock$/i.test(part);});
+}
 function workTarget(a,c){
 var n=a&&a.branch?String(a.branch).trim():'';
-if(!n)return{name:c.branch};
-if(!/^nino\/[A-Za-z0-9._\/-]{1,80}$/.test(n)||/\.\.|\/\/|\/$/.test(n))return{error:'branch ต้องขึ้นต้นด้วย nino/ และใช้ได้เฉพาะตัวอักษร ตัวเลข . _ - /'};
+if(!n)return{error:'ต้องระบุ working branch ที่ไม่ใช่ default branch'};
+if(!validWorkingBranch(n,c.branch))return{error:'branch ไม่ปลอดภัยหรือเป็น default branch; ใช้ชื่อ branch ที่ปลอดภัยและไม่ใช่ default branch'};
 return{name:n};
 }
 T.gh_commit=async function(a){
@@ -830,7 +836,7 @@ if(storageWarning)rr.result+=storageWarning;if(bumpSkipped&&rr.ok)rr.result+='\n
 };
 T.gh_pr=async function(a){
 var c=cfg(),head=String((a&&a.branch)||S.workBranch||'').trim();
-if(!head||head===c.branch||!/^nino\//.test(head))return fail('gh_pr ต้องใช้ branch ที่ขึ้นต้นด้วย nino/ (ไม่ใช่ '+c.branch+')');
+if(!validWorkingBranch(head,c.branch))return fail('gh_pr ต้องใช้ safe non-default working branch (ไม่ใช่ '+c.branch+')');
 var title=String((a&&a.title)||'').trim().slice(0,200);
 if(!title)return fail('title required');
 var r=await api('POST','/pulls',{title:title,head:head,base:c.branch,body:String((a&&a.body)||'').slice(0,4000)+'\n\n(เปิดโดย NINO ผ่าน gh_pr)'});
@@ -931,7 +937,7 @@ var RULES=[
 '  {op:"replace",find,with,occurrence?,all?} {op:"lines",start,end,text} {op:"delete",start,end} {op:"insert",after|before:N,text} {op:"block",name,code} {op:"append",text} {op:"prepend",text}',
 '  เลขบรรทัดของทุก op อ้างไฟล์ก่อนเริ่มคำสั่งนั้น; op แบบข้อความทำหลังสุด; ผลลัพธ์คืนบรรทัดใหม่พร้อมเลข',
 'gh_create {path,content} | gh_delete {path} | gh_move {from,to} | gh_diff {path?} | gh_status | gh_discard {path?}',
-'gh_pr {title,body?,branch?} เปิด PR จาก branch nino/* ที่ commit ไว้เข้า main (ผู้ใช้เป็นคนกด merge) | gh_commit {message,paths?,confirm?,branch?} commit ทุกไฟล์ที่ stage เป็น 1 commit; branch ว่างคือ main, NINO ใช้ branch nino/* อัตโนมัติ (commit ไฟล์รันไทม์แล้วระบบ bump version.js ให้เอง ห้ามแก้ version.js เอง; แอปแจ้งผู้ใช้รีเฟรชเอง) (confirm:true เมื่อแตะไฟล์ป้องกัน รายชื่ออยู่ใน NOW.md · ผู้ใช้ต้องกดอนุมัติเองอีกชั้น)',
+'gh_pr {title,body?,branch?} เปิด PR จาก safe non-default working branch เข้า main (ผู้ใช้เป็นคนกด merge) | gh_commit {message,paths?,confirm?,branch} commit ทุกไฟล์ที่ stage เป็น 1 commit บน safe non-default working branch ที่ระบุเท่านั้น; ต้องระบุ branch และห้าม commit ตรงไปยัง default branch (จากนั้นใช้ gh_pr เปิด PR ให้ตรวจ) (commit ไฟล์รันไทม์แล้วระบบ bump version.js ให้เอง ห้ามแก้ version.js เอง; แอปแจ้งผู้ใช้รีเฟรชเอง) (confirm:true เมื่อแตะไฟล์ป้องกัน รายชื่ออยู่ใน NOW.md · ผู้ใช้ต้องกดอนุมัติเองอีกชั้น)',
 'gh_history {path?,limit?} | gh_restore {path,ref} คืนไฟล์จาก commit เก่า',
 'gh_pull {path} โหลดไฟล์ repo เข้าที่เก็บของ NINO | gh_push {path} ส่งไฟล์จากที่เก็บของ NINO เข้า stage',
 'gh_multi_read sections:[{path,startLine?,endLine?}] อ่าน ≤5 ช่วงไฟล์ในคำสั่่งเดียว | gh_read_func {path,name} อ่าน function เดียวโดย brace-matching | gh_diagnose {path} ตรวจ brace/paren/bracket + IIFE + script-block',
