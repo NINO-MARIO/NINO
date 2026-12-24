@@ -31,9 +31,12 @@ async function run() {
     constructor(url) { super(url); sockets.push(this); }
   }
   const broker = createBrowserlessSessionBroker({
-    baseUrl: 'http://browserless:3000', token: 'session-broker-test-token-long-enough',
+    baseUrl: 'http://browserless:3000', allowInsecureHttp: true, token: 'session-broker-test-token-long-enough',
     WebSocket: TrackingSocket, maxSessions: 1, sessionTtlMs: 30000,
   });
+  assert.throws(() => createBrowserlessSessionBroker({ baseUrl: 'http://browserless:3000', token: 'session-broker-test-token-long-enough', WebSocket: TrackingSocket }), /explicitly enabled/);
+  assert.throws(() => createBrowserlessSessionBroker({ baseUrl: 'http://example.com', allowInsecureHttp: true, token: 'session-broker-test-token-long-enough', WebSocket: TrackingSocket }), /loopback or single-label/);
+  assert.throws(() => createBrowserlessSessionBroker({ baseUrl: 'https://user:pass@browserless:3000', token: 'session-broker-test-token-long-enough', WebSocket: TrackingSocket }), /plain HTTP/);
   const opened = await broker.open('trusted-owner-01');
   assert.equal(opened.provider, 'browserless');
   assert.match(opened.session_id, /^[0-9a-f-]{36}$/);
