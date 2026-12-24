@@ -118,7 +118,7 @@ async function run() {
     } else {
       lines.push('','The upstream workflow completed successfully. Skipped jobs, if any, remain explicitly listed above.');
     }
-    writeSummary(lines.join('\\n'));
+    writeSummary(lines.join('\n'));
     if(report.needsAttention) process.exitCode=1;
     return;
   }
@@ -179,5 +179,5 @@ async function run() {
   } else lines.push('All inspected open PRs are current with their base branches.');
   writeSummary(lines.join('\n'));
 }
-if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## ❌ CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
+if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
 module.exports={assessPullRequest,assessDocsImpact,summarizeWorkflowRun};
