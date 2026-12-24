@@ -11,7 +11,8 @@
       "tests": [
         "tools/test/web.test.js"
       ],
-      "capability_ids": [
+      "preserves": [],
+      "current_capabilities": [
         "GITHUB-AGENT-OWNER-GUARDRAILS"
       ]
     },
