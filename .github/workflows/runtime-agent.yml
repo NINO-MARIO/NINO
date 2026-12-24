@@ -44,7 +44,7 @@ jobs:
           node runtime/agent/deployment.test.js
           node runtime/agent/worker.test.js
       - name: Build the hardened Runtime image
-        run: docker build --pull -t nino-runtime:ci runtime/agent
+        run: docker build --pull -f runtime/agent/Dockerfile -t nino-runtime:ci .
       - name: Verify Node WebSocket support in the image
         run: docker run --rm --entrypoint node nino-runtime:ci -e "if (typeof WebSocket !== 'function') process.exit(1); console.log('Node WebSocket API available')"
       - name: Start container and verify its health endpoint
