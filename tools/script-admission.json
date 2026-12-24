@@ -794,7 +794,6 @@
       "rationale": "Independent work lanes can change runtime contracts while manuals remain unchanged; explicit path mappings make missing knowledge updates visible without blocking development.",
       "reuse_check": "Uses Node built-ins and the shared docs/knowledge-map.json; no external service, runtime, or dependency.",
       "tests": [
-        "tools/test/knowledge-drift.test.js",
         "tools/test/terminal-agent-workspace.test.js"
       ]
     },
