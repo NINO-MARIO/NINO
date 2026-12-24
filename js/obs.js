@@ -62,8 +62,8 @@
   }
 
   var oe = console.error, ow = console.warn;
-  console.error = function () { push('E', 'console', fmt(arguments)); return oe.apply(console, arguments); };
-  console.warn = function () { push('W', 'console', fmt(arguments)); return ow.apply(console, arguments); };
+  console.error = function () { var m = fmt(arguments); push('E', 'console', m); return oe.call(console, m); };
+  console.warn = function () { var m = fmt(arguments); push('W', 'console', m); return ow.call(console, m); };
   window.addEventListener('error', function (e) {
     if (e.target && e.target !== window && (e.target.src || e.target.href)) {
       push('W', 'resource', 'failed to load ' + (e.target.src || e.target.href));
@@ -82,7 +82,7 @@
     var l = ['D', 'I', 'W', 'E'].indexOf(level) >= 0 ? level : 'I';
     var t = safeTag(tag), m = safeText(msg, 1500);
     push(l, t, m);
-    if (native()) window.ninoNative.call('log.add', { level: l, tag: t, msg: m }).catch(function () {});
+    if (native()) { try { var pending = window.ninoNative.call('log.add', { level: l, tag: t, msg: m }); if (pending && typeof pending.catch === 'function') pending.catch(function () {}); } catch (e) {} }
   }
 
   function errors(sinceMs) {
