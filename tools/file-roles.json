@@ -528,5 +528,10 @@
   "mim/tests/knowledge-agent-adapter-test.js": "เทสต์อะแดปเตอร์ความรู้ของ Agent: local-only, read-only, provenance และตรวจยืนยันผลค้นซ้ำ",
   "mim/engine/72-workspace.js": "Local-first MiM Workspace store: bounded project namespaces, revisioned snapshots, optimistic concurrency and atomic single-record persistence; isolated from legacy personal memory",
   "mim/engine/73-atomic.js": "Staged MiM Atomic transaction coordinator over one Workspace record: preview, commit, abort, idempotency and stale-revision rejection; no external side effects",
-  "mim/tests/workspace-atomic-test.js": "Regression tests for Workspace and Atomic load order, isolation, commit, idempotency, conflicts and abort"
+  "mim/tests/workspace-atomic-test.js": "Regression tests for Workspace and Atomic load order, isolation, commit, idempotency, conflicts and abort",
+  "runtime/security/policy-engine.js": "Versioned capability registry and effect-based R0-R4 policy decisions; high-risk approvals require trusted host receipt verification.",
+  "runtime/security/sandbox-provider.js": "Disposable Docker command sandbox with structured argv, explicit guest shell, task-root-contained workspace mount, no network, least privilege, resource/output limits and cleanup.",
+  "runtime/security/security.test.js": "Regression tests for Policy Engine decisions, approval forgery rejection, sandbox argument isolation, workspace containment and resource bounds.",
+  "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md": "Architecture, configuration, risk tiers, limits and integration contract for Runtime Sandbox and Policy Engine v1.",
+  "runtime/security/command-handler.js": "Adapt persistent Runtime command tasks to the Policy Engine and Sandbox Provider using trusted task identity and workspace resolution."
 }
