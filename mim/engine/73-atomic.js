@@ -30,6 +30,19 @@
         if (prior.workspaceId !== workspaceId) return { ok: false, code: 'ATOMIC_OPERATION_ID_CONFLICT' };
         return { ok: true, transaction: prior.publicState() };
       }
+      // Recover committed idempotency receipts after the coordinator itself is recreated.
+      const committedReceipt = Array.isArray(snapshot.receipts)
+        ? snapshot.receipts.find(x => x && x.operationId === operationId)
+        : null;
+      if (committedReceipt) {
+        const restored = {
+          operationId, workspaceId, baseRevision: snapshot.revision, mutations: [],
+          status: 'committed', receipt: clone(committedReceipt),
+          publicState() { return { operationId, workspaceId, baseRevision: this.baseRevision, mutationCount: this.mutations.length, status: this.status }; }
+        };
+        transactions.set(operationId, restored);
+        return { ok: true, replayed: true, transaction: restored.publicState() };
+      }
       const tx = {
         operationId, workspaceId, baseRevision: snapshot.revision, mutations: [], status: 'staging',
         publicState() { return { operationId, workspaceId, baseRevision: this.baseRevision, mutationCount: this.mutations.length, status: this.status }; }
