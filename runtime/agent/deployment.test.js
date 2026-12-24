@@ -35,4 +35,8 @@ assert.match(service, /^Environment=NINO_RUNTIME_HOST=127\.0\.0\.1$/m);
 assert.match(envExample, /REPLACE_WITH_AT_LEAST_32_RANDOM_BYTES/);
 assert.doesNotMatch(envExample, /(?:gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})/);
 
+require('node:child_process').execFileSync(process.execPath, [
+  path.join(root, 'cloud-browser-provider.test.js'),
+], { stdio: 'inherit' });
+
 console.log('persistent runtime deployment hardening: regression assertions passed');
