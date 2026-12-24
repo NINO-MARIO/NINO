@@ -55,13 +55,16 @@ function createGitHubReadOnlyHandlers(options = {}) {
       get('/repos/' + repository + '/commits/' + payload.commit_sha + '/check-runs?per_page=100'),
       get('/repos/' + repository + '/commits/' + payload.commit_sha + '/status'),
     ]);
-    const rows = Array.isArray(checks.check_runs) ? checks.check_runs : [];
+    const rows = Array.isArray(checks.check_runs)
+      ? checks.check_runs.filter(item => item && typeof item === 'object' && !Array.isArray(item))
+      : [];
+    const totalCount = Number.isInteger(checks.total_count) ? checks.total_count : rows.length;
     return {
       repository,
       commit_sha: payload.commit_sha,
-      total_count: Number.isInteger(checks.total_count) ? checks.total_count : rows.length,
+      total_count: totalCount,
       combined_status: typeof status.state === 'string' ? status.state : 'unknown',
-      truncated: rows.length > 50 || (Number.isInteger(checks.total_count) && checks.total_count > 50),
+      truncated: totalCount > 50 || rows.length > 50,
       checks: rows.slice(0, 50).map(item => ({
         name: String(item.name || '').slice(0, 120),
         status: String(item.status || 'unknown').slice(0, 32),
