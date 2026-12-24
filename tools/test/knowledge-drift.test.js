@@ -5,7 +5,8 @@ const map = {
   version: 1,
   entries: [
     { id: 'brain', sourcePaths: ['mim/engine/**'], knowledgePaths: ['docs/MULTI_BRAIN_ARCHITECTURE.md'], ownerLane: 'nino-core' },
-    { id: 'watchdog', sourcePaths: ['tools/ci/pr-freshness.js'], knowledgePaths: ['docs/PR_LANE_GOVERNANCE.md'], ownerLane: 'knowledge-governance' }
+    { id: 'watchdog', sourcePaths: ['tools/ci/pr-freshness.js'], knowledgePaths: ['docs/PR_LANE_GOVERNANCE.md'], ownerLane: 'knowledge-governance' },
+    { id: 'logs', sourcePaths: ['js/obs.js', 'js/console-ui.js'], knowledgePaths: ['docs/LOGS_ARCHITECTURE.md'], ownerLane: 'nino-core' }
   ]
 };
 let passed = 0;
@@ -28,6 +29,13 @@ check('source and related manual changed is acknowledged', () => {
   const result = assessKnowledgeImpact({ files: ['mim/engine/63-adapters.js', 'docs/MULTI_BRAIN_ARCHITECTURE.md'], map });
   assert.equal(result.status, 'knowledge-updated');
   assert.deepEqual(result.impacts[0].changedKnowledge, ['docs/MULTI_BRAIN_ARCHITECTURE.md']);
+});
+check('LOGS runtime changes identify their authoritative privacy and retention manual', () => {
+  const missing = assessKnowledgeImpact({ files: ['js/obs.js'], map });
+  assert.equal(missing.status, 'update-required');
+  assert.deepEqual(missing.impacts[0].expectedKnowledge, ['docs/LOGS_ARCHITECTURE.md']);
+  const updated = assessKnowledgeImpact({ files: ['js/obs.js', 'docs/LOGS_ARCHITECTURE.md'], map });
+  assert.equal(updated.status, 'knowledge-updated');
 });
 check('unmapped code change is not presented as globally current', () => {
   const result = assessKnowledgeImpact({ files: ['app.js'], map });
