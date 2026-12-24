@@ -44,6 +44,9 @@ const independentFinding = report.findings.find(x => x.kind === 'recoverable_eng
 assert.strictEqual(planAutonomousRecovery(independentFinding).allowed, false);
 assert.strictEqual(planAutonomousRecovery(independentFinding, { independentLane: true }).decision, 'need_path_evidence');
 assert.strictEqual(planAutonomousRecovery(independentFinding, { independentLane: true, pathsVerified: true }).allowed, true);
+const continueFinding = Object.assign({}, independentFinding, { autonomy: 'auto_continue_independent_work' });
+assert.strictEqual(planAutonomousRecovery(continueFinding, { independentLane: true }).decision, 'need_path_evidence');
+assert.strictEqual(planAutonomousRecovery(continueFinding, { independentLane: true, pathsVerified: true }).allowed, true);
 const staleFinding = report.findings.find(x => x.kind === 'stale_pr_evidence');
 assert.strictEqual(planAutonomousRecovery(staleFinding, { currentHeadSha: 'c'.repeat(40), evidenceHeadSha: 'd'.repeat(40) }).decision, 'refresh_required');
 
