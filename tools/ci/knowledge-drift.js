@@ -7,7 +7,7 @@ function matchesPath(pattern, file) {
     return file === prefix || file.startsWith(prefix + '/');
   }
   if (pattern.includes('*')) {
-    const escaped = pattern.split('*').map(part => part.replace(/[|\\{}()[\\]^$+?.]/g, '\\$&')).join('.*');
+    const escaped = pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\part.replace(/[|\\{}()[\\]^$+?.]/g, '\\$&')')).join('.*');
     return new RegExp('^' + escaped + '$').test(file);
   }
   return pattern === file;
