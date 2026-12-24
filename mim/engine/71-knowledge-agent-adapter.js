@@ -227,7 +227,7 @@
       },
       verify: function (output, context) {
         if (!output || typeof output !== 'object' || typeof output.found !== 'boolean') return false;
-        const current = retrieval.match(context.query);
+        const current = retrieval.match(context.input.query);
         if (!output.found) {
           return { ok: !current, evidence: [{ sourceId: 'mim/engine/30-retrieval.js', type: 'local-no-match-rechecked' }] };
         }
@@ -257,7 +257,7 @@
       },
       verify: function (output, context) {
         if (!output || typeof output !== 'object' || !Array.isArray(output.results)) return false;
-        const current = wiki.searchApproved(context.query);
+        const current = wiki.searchApproved(context.input.query);
         const same = output.results.length === current.length &&
           output.results.every((item, index) => item.id === current[index].id &&
             item.excerpt === current[index].excerpt && item.sourceId === current[index].sourceId);
