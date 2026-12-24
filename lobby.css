@@ -1,0 +1,68 @@
+/* NINO Command Atelier — launch lobby skin.
+   Scoped overrides only; intro-lobby.js remains the owner of timing and navigation. */
+#nino-lobby{
+  background:
+    radial-gradient(ellipse at 50% 34%,rgba(91,76,166,.30) 0%,rgba(16,19,43,.96) 48%,#070a17 82%)!important;
+  color:#edf2ff!important;
+  font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif!important;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 20px)!important;
+}
+#nino-lobby:before{
+  background:
+    linear-gradient(rgba(181,164,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(118,234,255,.035) 1px,transparent 1px)!important;
+  background-size:32px 32px!important;
+  mask-image:radial-gradient(ellipse at center,#000 12%,transparent 82%);
+}
+#nino-lobby .nl-frame{
+  width:min(100%,440px)!important;
+  padding:clamp(24px,7vw,40px) clamp(18px,6vw,34px)!important;
+  border:1px solid rgba(181,164,255,.58)!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,rgba(25,31,64,.92),rgba(8,13,30,.94))!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.42),0 0 36px rgba(141,124,255,.18),inset 0 1px rgba(255,255,255,.08)!important;
+  backdrop-filter:blur(16px)!important;
+}
+#nino-lobby .nl-title{
+  font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif!important;
+  font-size:clamp(38px,11vw,58px)!important;
+  letter-spacing:.22em!important;
+  color:#d5cbff!important;
+  text-shadow:0 0 16px rgba(181,164,255,.62),0 0 34px rgba(118,234,255,.24)!important;
+}
+#nino-lobby .nl-sub{
+  color:#b8c5e2!important;
+  font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif!important;
+  line-height:1.6!important;
+  letter-spacing:.04em!important;
+}
+#nino-lobby .nl-enter{
+  min-height:48px!important;
+  padding:13px 28px!important;
+  border:1px solid rgba(181,164,255,.72)!important;
+  background:linear-gradient(110deg,rgba(141,124,255,.28),rgba(118,234,255,.16))!important;
+  color:#fff!important;
+  font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif!important;
+  font-weight:700!important;
+  letter-spacing:.05em!important;
+  box-shadow:0 8px 28px rgba(91,76,166,.28),inset 0 1px rgba(255,255,255,.12)!important;
+}
+#nino-lobby .nl-skip{
+  min-height:44px!important;
+  right:max(14px,env(safe-area-inset-right,0px))!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;
+  border-color:rgba(118,234,255,.55)!important;
+  background:rgba(8,13,30,.82)!important;
+  color:#9ceeff!important;
+}
+#nino-lobby button:focus-visible{
+  outline:3px solid #76eaff!important;
+  outline-offset:4px!important;
+}
+@media(max-width:360px){
+  #nino-lobby .nl-frame{padding:22px 16px!important}
+  #nino-lobby .nl-title{letter-spacing:.14em!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #nino-lobby,#nino-lobby *{transition:none!important;animation:none!important}
+}

@@ -82,7 +82,7 @@ The user-named Arclight City reference is treated only as a high-level visual mo
 
 ## Cross-surface Android UI coverage
 
-The Android home room, settings page, and app store are standalone local WebView documents rather than children of the chat stylesheet. They therefore load the same local, offline-first `android/app/src/main/assets/ui/command-atelier.css` token layer. The layer maps the established page variables to Purple House colors and adds consistent focus, contrast, touch-target, card, and motion treatments without changing page markup, IDs, JavaScript, storage, or navigation. The home room keeps its original 3D four-wall navigation and game controls; the shared layer changes its visual palette and interaction affordances only.
+The launch lobby, Android home room, settings page, and app store are standalone surfaces rather than children of the chat stylesheet. They therefore load the same local, offline-first `android/app/src/main/assets/ui/command-atelier.css` token layer. The layer maps the established page variables to Purple House colors and adds consistent focus, contrast, touch-target, card, and motion treatments without changing page markup, IDs, JavaScript, storage, or navigation. The home room keeps its original 3D four-wall navigation and game controls; the shared layer changes its visual palette and interaction affordances only.
 
 ### Cross-surface preservation check
 
@@ -91,3 +91,7 @@ The Android home room, settings page, and app store are standalone local WebView
 - Settings and store retain their existing theme-picker and app-launch behaviors; the shared token layer only restyles their presentation.
 - The home room keeps its existing room rotation, door navigation, drawers, chat bubble, terminal, and touch controls.
 - Visual QA must still be performed on an actual Android viewport with the keyboard open; CI/static checks alone do not establish device-level polish.
+
+The launch lobby uses a separate local `lobby.css` layer because its intro controller injects its own runtime presentation rules. The lobby theme override is intentionally scoped to the lobby classes, uses no external resources, and leaves the intro timing, video fallback, skip action, and handoff navigation untouched.
+
+Embedded standalone games keep their own art direction and interaction model; the Purple House system styles NINO's product shell and shared navigation, not unrelated game content.
