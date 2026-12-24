@@ -16,6 +16,22 @@ NINO_RUNTIME_API_TOKEN='[at least 32 random bytes]' node runtime/agent/worker.js
 
 The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PATH` to place it on a persistent disk. The worker listens on `127.0.0.1:8787` by default and requires `NINO_RUNTIME_API_TOKEN` (at least 32 bytes). `GET /health` is a limited health probe; `POST /v1/tasks`, `GET /v1/tasks/:id`, and `GET /v1/status` require a Bearer token. The worker intentionally registers only `runtime.health-check`; other task types remain queued until a reviewed handler is explicitly registered. No shell, GitHub, provider, or arbitrary-code task handlers are enabled by default.
 
+## Connect a command-base client
+
+Use `client.js` from a trusted Node.js command-base process:
+
+```js
+const { createRuntimeClient } = require('./client');
+const runtime = createRuntimeClient({
+  baseUrl: 'http://127.0.0.1:8787',
+  token: process.env.NINO_RUNTIME_API_TOKEN,
+});
+const health = await runtime.health();
+const status = await runtime.status();
+```
+
+The client also exposes `enqueue(task)`, `getTask(taskId)`, and `waitForTask(taskId, options)`. Remote non-local endpoints must use HTTPS. The API token must remain in the trusted host process and must never be placed in a task payload, browser storage, logs or a WebView message.
+
 ## Embed and register a task producer
 
 Use `createFileStore` and `createRuntimeAgent` from `runtime-agent.js` inside a trusted host process. Producers must submit structured JSON payloads through `store.enqueue` while the same process owns the store lock. Register handlers explicitly in code; never derive a handler from task text or evaluate task payloads.
