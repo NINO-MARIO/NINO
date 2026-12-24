@@ -43,6 +43,7 @@ if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSER
     token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
   });
   handlers['runtime.cloud-browser.health'] = async () => browserless.health();
+  handlers['runtime.cloud-browser.capabilities'] = async () => browserless.capabilities();
 }
 
 let taskTimeoutMs = 10000;
