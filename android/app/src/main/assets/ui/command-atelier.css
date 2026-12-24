@@ -1,0 +1,76 @@
+/* NINO Command Atelier — shared local theme for standalone Android WebViews.
+   Presentation only: keep each page's markup, IDs, scripts, storage and routes intact. */
+:root{
+  --nino-atelier-bg:#080a17;
+  --nino-atelier-bg-raised:#11172a;
+  --nino-atelier-panel:#18213a;
+  --nino-atelier-panel-raised:#202b49;
+  --nino-atelier-line:rgba(169,184,235,.20);
+  --nino-atelier-line-strong:rgba(118,234,255,.42);
+  --nino-atelier-ink:#edf2ff;
+  --nino-atelier-muted:#a5b1cc;
+  --nino-atelier-violet:#b5a4ff;
+  --nino-atelier-cyan:#76eaff;
+  --nino-atelier-rose:#ff9ed0;
+  --bg-low:var(--nino-atelier-bg);
+  --bg-top:#151c38;
+  --ink:var(--nino-atelier-ink);
+  --muted:var(--nino-atelier-muted);
+  --accent:var(--nino-atelier-violet);
+  --tile:rgba(24,33,58,.78);
+  --card:rgba(17,23,42,.86);
+  --edge:var(--nino-atelier-line);
+}
+html,body{color:var(--nino-atelier-ink);-webkit-tap-highlight-color:transparent}
+body{background-color:var(--bg-low)}
+h1,h2{color:var(--accent)}
+.card,.icon,.drawer,.home-chat,.home-term{
+  border-color:var(--nino-atelier-line);
+}
+.card{
+  background:var(--card);
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+button,input,select,textarea{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+  outline:2px solid var(--nino-atelier-cyan);
+  outline-offset:3px;
+}
+button{touch-action:manipulation}
+.app,.icon,.back,.btn,.seg,.swatch{
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;
+}
+.app{
+  border-color:rgba(169,184,235,.20);
+  background:linear-gradient(145deg,rgba(25,36,63,.84),rgba(10,17,34,.92));
+  color:var(--nino-atelier-ink);
+}
+.app:active,.tile:active .icon{background-color:rgba(141,124,255,.20)}
+.back,.btn{
+  border-color:var(--nino-atelier-line);
+  color:var(--nino-atelier-ink);
+}
+.btn:not(.ghost){background:var(--accent);color:#090d1d}
+.status{color:var(--nino-atelier-cyan)}
+.stage{background-color:var(--bg-low)}
+.wall{border-color:rgba(181,164,255,.20)}
+.icon{
+  border-color:rgba(181,164,255,.30);
+  box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.04);
+}
+.drawer{
+  background:linear-gradient(160deg,rgba(20,28,53,.97),rgba(7,12,27,.98));
+}
+.home-chat,.home-term{
+  background-color:rgba(9,15,32,.96);
+  box-shadow:0 12px 32px rgba(0,0,0,.34);
+}
+.home-chat-bubble{border-color:rgba(181,164,255,.48)}
+.home-chat-send{background:var(--nino-atelier-violet);color:#090d1d}
+@media(prefers-contrast:more){
+  :root{--nino-atelier-line:rgba(232,238,255,.48);--nino-atelier-muted:#d1dcf3}
+  .card,.app,.tile,.back,.btn{border-color:rgba(232,238,255,.55)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
