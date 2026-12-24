@@ -1,7 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const {assessPullRequest,assessDocsImpact,summarizeWorkflowRun}=require('../ci/pr-freshness.js');
 let passed=0;function check(name,fn){fn();passed++;console.log('ok   '+name);}
+const workflowSource=fs.readFileSync(path.join(__dirname,'../../.github/workflows/pr-freshness-watchdog.yml'),'utf8');
+const reporterSource=fs.readFileSync(path.join(__dirname,'../ci/pr-freshness.js'),'utf8');
 const sha=n=>String(n).padStart(40,'0');
 check('exact event base passes',()=>assert.equal(assessPullRequest({eventBaseSha:sha(1),liveBaseSha:sha(1),comparison:{status:'identical',behind_by:0}}).stale,false));
 check('base moved after event is detected',()=>{const r=assessPullRequest({eventBaseSha:sha(1),liveBaseSha:sha(2),comparison:{status:'ahead',behind_by:0}});assert.equal(r.stale,true);assert.match(r.reasons[0],/moved after the PR event/);});
@@ -24,4 +28,7 @@ check('successful workflow report preserves run SHA and PR association',()=>{con
 check('failed workflow report requires attention',()=>{const s=summarizeWorkflowRun({run:{...runFixture,conclusion:'failure'}});assert.equal(s.needsAttention,true);assert.equal(s.conclusion,'failure');});
 check('skipped and cancelled workflow conclusions are not treated as success',()=>{assert.equal(summarizeWorkflowRun({run:{...runFixture,conclusion:'skipped'}}).needsAttention,true);assert.equal(summarizeWorkflowRun({run:{...runFixture,conclusion:'cancelled'}}).needsAttention,true);});
 check('malformed workflow event evidence fails closed',()=>{assert.throws(()=>summarizeWorkflowRun({run:{...runFixture,head_sha:'bad'}}),/identity/);assert.throws(()=>summarizeWorkflowRun({run:{...runFixture,conclusion:null}}),/conclusion/);});
+check('workflow completion reporting is event-driven',()=>{assert.match(workflowSource,/workflow_run:/);assert.match(workflowSource,/types:\s*\[completed\]/);});
+check('reporter does not add Actions API permission',()=>assert.doesNotMatch(workflowSource,/actions:\s*read/));
+check('reporter does not query Actions job APIs',()=>assert.doesNotMatch(reporterSource,/actions\/runs\/.*\/jobs|workflowRunJobs/));
 console.log('PR freshness, documentation impact and workflow report tests: '+passed+' passed');
