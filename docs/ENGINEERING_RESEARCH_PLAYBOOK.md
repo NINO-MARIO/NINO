@@ -78,6 +78,24 @@ Sources:
 - https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching
 - https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
 
+## NINO resource stewardship: build capability without accumulating overhead
+
+Research is an input to engineering judgment, not a shopping list. A pattern may be widely used and still be the wrong fit for NINO's current workload, device constraints, budget, or ownership model.
+
+For every proposed dependency or new subsystem, record:
+- the demonstrated capability gap and the existing NINO component responsible for the domain;
+- repository/dependency-graph inspection and the reuse or extension options considered;
+- the smallest viable internal implementation and any external adapter alternative;
+- direct/transitive dependency count, size, license, security posture, maintenance health, and exit cost;
+- expected and measured effects on startup, latency, CPU, memory, storage, network, build time, and operational burden;
+- the concrete consumer, integration point, tests, owner, and removal/review trigger.
+
+Adoption is justified when the added capability provides a material benefit that outweighs its full lifecycle cost. Prefer built-in platform/runtime features and existing NINO owners when they provide equivalent reliability and maintainability. Prefer optional adapters over making a third-party service a mandatory foundation. New packages or services without a concrete consumer and verified value remain research candidates, not production architecture.
+
+Apply data minimization alongside dependency minimization: retain only information needed for a stated product, security, runtime, or continuity purpose; prefer bounded structured events and references over duplicating raw content; define access, retention, and cleanup for durable stores. Observability should answer operational questions without becoming a second product or collecting user content by default.
+
+Performance review should be proportional to the affected path. Benchmark representative workloads and constrained devices when relevant; keep optional work off hot paths; use lazy loading and bounded resource policies where appropriate. Preserve useful existing behavior and parallel lanes. Revisit components whose usage, maintenance cost, or measured overhead no longer justifies their place.
+
 ## NINO's target structure
 
 Use one shared admission model and reuse existing domain checkers. Do not create a second test runner, duplicate script scanner, or parallel policy vocabulary.
