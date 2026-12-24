@@ -24,11 +24,30 @@ A task handler must be idempotent, respect its AbortSignal, avoid storing creden
 
 ## Persistence and 24/7 hosting
 
-- A process remains available only while its host keeps it running.
-- The state file must live on durable storage; ephemeral container filesystems are not sufficient for production.
-- Render Background Workers are a possible always-on host, but the service requires a paid worker instance and a persistent disk if the state must survive instance replacement.
+A process remains available only while its host keeps it running. The state file must live on durable storage; ephemeral container filesystems are not sufficient for production.
+
+### Docker Compose
+
+From this directory on a Linux host with Docker Engine and the Compose plugin:
+
+1. Copy `.env.example` to `.env` and replace the placeholder with a unique secret of at least 32 random bytes. Keep `.env` private; it is excluded from the image build context.
+2. Start with `docker compose -f compose.yaml up -d --build`.
+3. Inspect with `docker compose -f compose.yaml ps` and `docker compose -f compose.yaml logs -f nino-runtime`.
+4. Stop with `docker compose -f compose.yaml down`. The named `nino-runtime-data` volume is retained unless explicitly removed.
+
+The container runs as the non-root Node user, drops Linux capabilities, uses a read-only root filesystem, stores its journal in a named volume, and publishes the port only on host loopback. Put a separately managed TLS/authenticated reverse proxy in front only after reviewing the network policy; do not expose the raw port to the public internet.
+
+### systemd
+
+For a Linux host with Node.js 20+, install the repository runtime files under `/opt/nino/runtime/agent`, create a dedicated `nino-runtime` system user, and install `nino-runtime.service` into `/etc/systemd/system/`. Create `/etc/nino-runtime.env` with `NINO_RUNTIME_API_TOKEN` and restrict it to root and the service group (for example mode 0640). Then run `systemctl daemon-reload`, `systemctl enable --now nino-runtime`, and inspect `systemctl status nino-runtime` / `journalctl -u nino-runtime`. The unit uses a private state directory and restarts after process failure.
+
+### Hosting choices and limitations
+
+- Render Background Workers are a possible managed always-on host, but the service requires a paid worker instance and durable storage for state.
 - GitHub Actions schedules are useful for periodic maintenance, not a continuously running process.
-- Android background execution is subject to OS lifecycle and battery restrictions.
+- Android background execution is subject to OS lifecycle and battery restrictions; this Node worker is not yet embedded as an Android foreground service.
+- Docker restart policy and systemd restart-on-failure recover process exits. A failed health check is an alert signal and must be monitored; it does not itself prove the worker is processing tasks or automatically repair every degraded state.
+- No cloud service is deployed by this repository change. Actual 24/7 operation requires a host, secret provisioning, durable storage and operator-approved network exposure.
 
 ## Recovery and operational boundaries
 
