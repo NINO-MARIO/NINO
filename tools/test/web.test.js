@@ -138,6 +138,29 @@ ok(/bundle web-1/.test(rep) && /page errors \(1\)/.test(rep) && /counters: a=1 b
 ok(!/stack/.test(rep.split('page errors')[1].split('native metrics')[0].split('\n')[1] || ''), 'only first line of each error');
 ok(/none/.test(obs._format({ page: {}, app: {} })), 'empty report says none');
 
+{
+  const ctx = load('js/obs.js', { location: { href: 'https://example.test/app?access_token=page-secret#frag' } });
+  const safe = ctx.ninoObs;
+  ctx.console.error({ apiKey: 'object-secret', message: 'request failed' });
+  safe.push('E', 'security', 'Bearer bearer-secret-value');
+  const entries = safe.ring();
+  ok(entries[0].id === 1 && entries[1].id === 2, 'operational log records receive monotonic in-page event IDs');
+  ok(!/object-secret|bearer-secret-value/.test(entries.map(x => x.msg).join(' ')) && /REDACTED/.test(entries.map(x => x.msg).join(' ')), 'structured objects and bearer credentials are redacted before buffering');
+  ok(!/page-secret|access_token=/.test(safe.sanitize('https://example.test/app?access_token=page-secret')), 'sensitive URL query values are redacted');
+  const report = safe._format({ app: {}, page: { url: 'https://example.test/app?token=page-secret' },
+    errors: [{ t: Date.now(), tag: 'window', msg: 'password=hunter2' }],
+    nativeLog: [{ l: 'E', tag: 'native', msg: 'api_key=native-secret' }], crash: 'Bearer crash-secret-value' });
+  ok(!/page-secret|hunter2|native-secret|crash-secret-value/.test(report), 'diagnostic reports redact page, error, native-log, and crash secrets');
+}
+{
+  const bounded = load('js/obs.js').ninoObs;
+  for (let i = 0; i < 301; i++) bounded.push('I', 'test', 'event-' + i);
+  const state = bounded.stats(), rows = bounded.ring();
+  ok(state.buffered === 300 && state.capacity === 300 && state.dropped === 1, 'web LOGS has an explicit bounded buffer and eviction counter');
+  ok(rows[0].id === 2 && rows[299].id === 301, 'buffer eviction preserves event sequence and newest evidence');
+}
+
+
 console.log('== system tools');
 const sys = load('js/nino-sys.js', { toast() {} });
 const S = sys.ninoSys;
