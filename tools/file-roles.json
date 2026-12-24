@@ -374,13 +374,13 @@
   "runtime/agent/github-observer.test.js": "Offline regression tests for GitHub observer scope, GET-only behavior, token handling and malformed inputs.",
   "runtime/agent/http-adapter.js": "Authenticated loopback-first HTTP API for task intake, status and metrics with bounded requests.",
   "runtime/agent/nino-runtime.service": "Hardened systemd unit for native-host persistent runtime execution and restart recovery.",
-  "runtime/agent/README.md": "Operator guide for the persistent runtime, capability providers, sandbox prerequisites, validation and deployment limits.",
-  "runtime/agent/runtime-agent.js": "Persistent single-process task runtime with durable queue, leases, fencing, retries, cancellation and recovery.",
+  "runtime/agent/README.md": "Operator guide for the persistent runtime, bounded worker pool, self-repair supervisor, capability providers, sandbox prerequisites, validation and deployment limits.",
+  "runtime/agent/runtime-agent.js": "Persistent single-process task runtime with bounded concurrent worker loops, durable queue, distinct leases/fencing, retries, cancellation and recovery.",
   "runtime/agent/runtime-agent.test.js": "Regression tests for durable queue, idempotency, lease fencing, retries, restart recovery and worker lifecycle.",
   "runtime/agent/runtime-client.test.js": "End-to-end regression tests for the authenticated runtime client SDK.",
   "runtime/agent/runtime-server.test.js": "Regression tests for authenticated HTTP intake, limits, idempotency and task completion.",
-  "runtime/agent/worker.js": "Trusted worker entrypoint registering health, read-only GitHub observers and optional policy-controlled sandbox command provider.",
-  "runtime/agent/worker.test.js": "Process-level smoke tests for worker startup, authentication, task execution, shutdown and restart persistence.",
+  "runtime/agent/worker.js": "Trusted command-base entrypoint registering health, read-only GitHub observers, bounded worker pool, self-repair supervisor and optional policy-controlled sandbox command provider.",
+  "runtime/agent/worker.test.js": "Process-level smoke tests for worker startup, authentication, default pool size, task execution, shutdown and restart persistence.",
   "runtime/security/command-handler.js": "Adapt persistent Runtime command tasks to the Policy Engine and Sandbox Provider using trusted task identity and workspace resolution.",
   "runtime/security/policy-engine.js": "Versioned capability registry and effect-based R0-R4 policy decisions; high-risk approvals require trusted host receipt verification.",
   "runtime/security/sandbox-provider.js": "Disposable Docker command sandbox with structured argv, explicit guest shell, task-root-contained workspace mount, no network, least privilege, resource/output limits and cleanup.",
@@ -563,5 +563,7 @@
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "runtime/agent/repair-supervisor.js": "Bounded in-process Runtime self-repair: expired-lease recovery, queue diagnostics, offline agent restart budget; trusted actions only.",
   "runtime/agent/repair-supervisor.test.js": "Offline regression tests for Runtime self-repair lease recovery, bounded restarts, diagnostics and graceful shutdown.",
-  "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md": "Architecture, safety boundaries, configuration and deployment limits for the Runtime self-repair supervisor."
+  "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md": "Architecture, safety boundaries, configuration and deployment limits for the Runtime self-repair supervisor.",
+  "runtime/agent/worker-pool.test.js": "Offline regression tests for bounded concurrent worker lanes, distinct lease owners, durable task completion and graceful shutdown.",
+  "docs/RUNTIME_WORKER_POOL.md": "Architecture and safety contract for bounded in-process Runtime worker concurrency and future transactional horizontal scaling."
 }
