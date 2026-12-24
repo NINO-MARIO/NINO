@@ -5,6 +5,14 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const ROOT = path.resolve(__dirname, '..', '..');
+const chatHtml = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+const chatScripts = [...chatHtml.matchAll(/<script[^>]+src=[\"']([^\"']+)[\"']/gi)]
+  .map(match => match[1].replace(/^\\.\\//, ''));
+const agentCoreAt = chatScripts.indexOf('mim/engine/70-agent-core.js');
+const wikiAdapterAt = chatScripts.indexOf('mim/engine/71-knowledge-agent-adapter.js');
+const mimUiAt = chatScripts.indexOf('mim/mim.js');
+assert.ok(agentCoreAt >= 0 && wikiAdapterAt > agentCoreAt && mimUiAt > wikiAdapterAt,
+  'Agent Core and Wiki adapter must load after their dependencies and before the MIM UI');
 const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error, JSON, Math };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
