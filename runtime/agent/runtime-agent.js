@@ -174,7 +174,13 @@ function createFileStore(options = {}) {
       await acquireLock();
       try { state = await readState(); opened = true; closing = false; await persist(); }
       catch (error) {
-        await fs.promises.unlink(lockPath).catch(() => {});
+        try {
+          const current = JSON.parse(await fs.promises.readFile(lockPath, 'utf8'));
+          if (current.lock_id === lockId) await fs.promises.unlink(lockPath);
+        } catch (_) {}
+        opened = false;
+        closing = false;
+        state = null;
         lockId = null;
         throw error;
       }
