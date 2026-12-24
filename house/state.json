@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T09:54:48.806Z",
+  "generatedAt": "2026-12-24T09:57:33.015Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,12 +19,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "1c56255",
-      "fullSha": "1c56255939db97fd15bcd672711d03f2df9dfef2",
-      "date": "2026-12-24T16:53:46+07:00",
-      "subject": "fix(lint): correct Unicode property escapes"
+      "sha": "f6eaf54",
+      "fullSha": "f6eaf5487c60fbed1058a076cf1e8f659b9d4171",
+      "date": "2026-12-24T16:56:23+07:00",
+      "subject": "revert: keep L3 checker outside this regression-guard change"
     },
     "recent": [
+      {
+        "sha": "f6eaf548",
+        "date": "2026-12-24T16:56:23+07:00",
+        "subject": "revert: keep L3 checker outside this regression-guard change"
+      },
+      {
+        "sha": "9ee113bb",
+        "date": "2026-12-24T09:54:51Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "1c562559",
         "date": "2026-12-24T16:53:46+07:00",
@@ -39,16 +49,6 @@
         "sha": "5bfba450",
         "date": "2026-12-24T09:51:14Z",
         "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
-      },
-      {
-        "sha": "0d07a8b2",
-        "date": "2026-12-24T16:50:00+07:00",
-        "subject": "test: guard Skill.md path references against checker false positives"
-      },
-      {
-        "sha": "5ab1cfe9",
-        "date": "2026-12-24T16:48:34+07:00",
-        "subject": "feat(skills): add verified automatic skill evolution"
       }
     ],
     "remote": {
@@ -69,7 +69,7 @@
         "number": 450,
         "title": "test: guard Skill.md path references against checker false positives",
         "createdAt": "2026-12-24T09:50:15Z",
-        "updatedAt": "2026-12-24T09:54:34Z",
+        "updatedAt": "2026-12-24T09:57:06Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/450",
         "draft": true
       },
@@ -313,8 +313,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "5ab1cfe",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51560025549",
-        "createdAt": "2026-12-24T09:54:20Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51560500336",
+        "createdAt": "2026-12-24T09:57:15Z"
       },
       {
         "name": "PR Freshness Watchdog",
