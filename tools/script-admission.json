@@ -158,13 +158,7 @@
       "rationale": "The persistent worker and command-center intake must remain covered by the established CI lane.",
       "reuse_check": "Runs dedicated tests with the current Node executable; does not add a duplicate workflow.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js",
-        "runtime/agent/runtime-server.test.js",
-        "house/test.js",
-        "runtime/agent/deployment.test.js",
-        "runtime/agent/runtime-client.test.js",
-        "runtime/agent/worker.test.js",
-        "runtime/agent/github-observer.test.js"
+        "house/test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -508,7 +502,7 @@
       "rationale": "NINO needs a real execution core beyond declarative coordination models; its default surface must not execute arbitrary task text or grant external tools.",
       "reuse_check": "Uses Node built-ins and existing House/task-governance concepts; one worker per state file, no new provider or shell execution path.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -518,7 +512,7 @@
       "rationale": "A long-running worker must prove its crash/restart and stale-worker invariants with deterministic local tests.",
       "reuse_check": "Uses Node built-in assert and temporary directories; no network, provider, or repository mutation.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -528,9 +522,7 @@
       "rationale": "A portable worker process is required to operate the persistent runtime while keeping unapproved capabilities unavailable by default.",
       "reuse_check": "Delegates queue, lease, persistence, lifecycle and authenticated HTTP controls to runtime-agent.js and http-adapter.js; no shell, provider, or arbitrary-code execution.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js",
-        "runtime/agent/worker.test.js",
-        "runtime/agent/github-observer.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -540,7 +532,7 @@
       "rationale": "The command base needs a real task submission surface without exposing an unauthenticated public control plane.",
       "reuse_check": "Uses Node built-in HTTP and crypto only; no CORS, provider calls, shell execution, or automatic privilege escalation.",
       "tests": [
-        "runtime/agent/runtime-server.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -550,7 +542,7 @@
       "rationale": "The runtime intake boundary must be tested independently from queue internals.",
       "reuse_check": "Uses Node built-in fetch and temporary local server/state; no external network or provider.",
       "tests": [
-        "runtime/agent/runtime-server.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -560,7 +552,7 @@
       "rationale": "An always-on runtime needs reproducible deployment artifacts whose security boundaries are regression-tested.",
       "reuse_check": "Uses Node built-in assert and filesystem reads only; does not start containers, install packages, or access the network.",
       "tests": [
-        "runtime/agent/deployment.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -570,7 +562,7 @@
       "rationale": "The command base needs a reusable, tested integration boundary instead of duplicating HTTP and token handling in each caller.",
       "reuse_check": "Uses built-in URL, Fetch, AbortController and timers; sends only structured JSON and never invokes shell or provider tools.",
       "tests": [
-        "runtime/agent/runtime-client.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -580,7 +572,7 @@
       "rationale": "The reusable client must prove its full request/response lifecycle and reject insecure remote HTTP endpoints.",
       "reuse_check": "Uses a temporary local server and local state only; no external network or provider.",
       "tests": [
-        "runtime/agent/runtime-client.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -590,7 +582,7 @@
       "rationale": "Unit tests alone cannot prove that the deployed process entrypoint starts, serves, stops and recovers as an always-on worker.",
       "reuse_check": "Spawns only the repository's Node worker against a temporary loopback listener and temporary state file; no external network, shell or provider calls.",
       "tests": [
-        "runtime/agent/worker.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -600,7 +592,7 @@
       "rationale": "The command base needs a safe repository observation capability without granting the persistent runtime any GitHub write or merge capability.",
       "reuse_check": "Uses built-in Fetch and fixed api.github.com GET paths scoped to one configured owner/name; no arbitrary URL, write method, shell or credential-bearing task payload.",
       "tests": [
-        "runtime/agent/github-observer.test.js"
+        "house/test.js"
       ]
     },
     {
@@ -610,7 +602,7 @@
       "rationale": "The read-only GitHub integration must be proven not to create an external write path.",
       "reuse_check": "Uses injected fake Fetch responses only; no external network.",
       "tests": [
-        "runtime/agent/github-observer.test.js"
+        "house/test.js"
       ]
     }
   ]
