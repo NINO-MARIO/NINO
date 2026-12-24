@@ -525,5 +525,7 @@
   "mim/engine/70-agent-core.js": "แกน Agent แบบ bounded: ตรวจแผน typed JSON, allowlisted tools, สิทธิ์ตามระดับความเสี่ยง, timeout, cancellation, verification และ journal metadata",
   "mim/engine/71-knowledge-agent-adapter.js": "อะแดปเตอร์อ่านอย่างเดียว เชื่อม Agent Core เข้ากับ KnowledgeStore และ RetrievalNode เดิมของมิ้ม โดยไม่ส่งข้อมูลออกเครือข่าย",
   "mim/tests/agent-core-test.js": "เทสต์สัญญา Agent Core: แผนผิดรูป, สิทธิ์เครื่องมือ, จำกัดขั้นตอน, timeout, cancellation, verification และ journal",
-  "mim/tests/knowledge-agent-adapter-test.js": "เทสต์อะแดปเตอร์ความรู้ของ Agent: local-only, read-only, provenance และตรวจยืนยันผลค้นซ้ำ"
+  "mim/tests/knowledge-agent-adapter-test.js": "เทสต์อะแดปเตอร์ความรู้ของ Agent: local-only, read-only, provenance และตรวจยืนยันผลค้นซ้ำ",
+  "mim/engine/72-workspace.js": "Local-first MiM Workspace store: bounded project namespaces, revisioned snapshots, optimistic concurrency and atomic single-record persistence; isolated from legacy personal memory",
+  "mim/engine/73-atomic.js": "Staged MiM Atomic transaction coordinator over one Workspace record: preview, commit, abort, idempotency and stale-revision rejection; no external side effects"
 }
