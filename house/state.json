@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T10:11:02.183Z",
+  "generatedAt": "2026-12-24T10:24:53.648Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -19,36 +19,36 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "43fd626",
-      "fullSha": "43fd626fcc43b52f61da35e64f3d97c086fd67f7",
-      "date": "2026-12-24T17:09:50+07:00",
-      "subject": "test(house): scan live repository integrity with Data Observatory"
+      "sha": "26e31b0",
+      "fullSha": "26e31b09b614eb30eb8909e033e03278bc216054",
+      "date": "2026-12-24T17:23:45+07:00",
+      "subject": "policy(observatory): document anomaly detection coverage"
     },
     "recent": [
       {
-        "sha": "43fd626f",
-        "date": "2026-12-24T17:09:50+07:00",
-        "subject": "test(house): scan live repository integrity with Data Observatory"
+        "sha": "26e31b09",
+        "date": "2026-12-24T17:23:45+07:00",
+        "subject": "policy(observatory): document anomaly detection coverage"
       },
       {
-        "sha": "d914d6f5",
-        "date": "2026-12-24T10:09:29Z",
-        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+        "sha": "d55140ea",
+        "date": "2026-12-24T17:23:34+07:00",
+        "subject": "docs(observatory): register anomaly detection scope"
       },
       {
-        "sha": "506b948c",
-        "date": "2026-12-24T17:08:16+07:00",
-        "subject": "chore: trigger trusted candidate data-observatory admission"
+        "sha": "3a396d41",
+        "date": "2026-12-24T17:23:23+07:00",
+        "subject": "docs(observatory): describe expanded anomaly detection"
       },
       {
-        "sha": "14cb29e1",
-        "date": "2026-12-24T17:08:04+07:00",
-        "subject": "fix(house): hash only authoritative observatory sources"
+        "sha": "1231b2b4",
+        "date": "2026-12-24T17:23:19+07:00",
+        "subject": "test(observatory): cover duplicate and cyclic lineage anomalies"
       },
       {
-        "sha": "62870563",
-        "date": "2026-12-24T17:07:38+07:00",
-        "subject": "feat(house): add read-only NINO Data Observatory"
+        "sha": "fd24d5f1",
+        "date": "2026-12-24T17:23:16+07:00",
+        "subject": "chore(observatory): keep anomaly scan lint-clean"
       }
     ],
     "remote": {
@@ -69,7 +69,7 @@
         "number": 451,
         "title": "feat(house): add read-only NINO Data Observatory",
         "createdAt": "2026-12-24T10:08:25Z",
-        "updatedAt": "2026-12-24T10:10:44Z",
+        "updatedAt": "2026-12-24T10:24:17Z",
         "url": "https://github.com/NINO-MARIO/NINO/pull/451",
         "draft": true
       },
@@ -313,8 +313,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "5ab1cfe",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51562774723",
-        "createdAt": "2026-12-24T10:10:46Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51565073810",
+        "createdAt": "2026-12-24T10:24:34Z"
       },
       {
         "name": "PR Freshness Watchdog",

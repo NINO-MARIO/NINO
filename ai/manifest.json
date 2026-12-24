@@ -241,8 +241,8 @@
   },
   {
    "path": "docs/NINO_DATA_OBSERVATORY.md",
-   "bytes": 3813,
-   "sha": "3439fb7950635ddd"
+   "bytes": 4559,
+   "sha": "77e2a473a58dbdf8"
   },
   {
    "path": "docs/NINO_DOT_AGENT_INTEGRATION.md",
@@ -576,8 +576,8 @@
   },
   {
    "path": "house/data-observatory.js",
-   "bytes": 16719,
-   "sha": "2168ea0fe27c7feb"
+   "bytes": 19993,
+   "sha": "1e2da604d6789cad"
   },
   {
    "path": "house/data-observatory.json",
@@ -646,13 +646,13 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 12978,
-   "sha": "226307f7e379d1fd"
+   "bytes": 12949,
+   "sha": "cf9212542c1042d4"
   },
   {
    "path": "house/test.js",
-   "bytes": 72369,
-   "sha": "e94bb715dd6ce30e"
+   "bytes": 73580,
+   "sha": "438d563c5b2e2e1c"
   },
   {
    "path": "index.html",
