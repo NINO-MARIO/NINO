@@ -185,6 +185,8 @@ PR #415 เป็นฐาน worker ที่ควรนำมาต่อย�
 **Exit:** ทุก store มี owner, retention, privacy class และ migration strategy ชัดเจน
 
 ### Phase 1 — MIM Agent Core (local-first)
+
+**Implementation checkpoint (2026-12-24):** an additive `mim/engine/70-agent-core.js` source module and isolated contract test `mim/tests/agent-core-test.js` have been added on the Phase 1 branch. The core supports injected planner/context providers, bounded typed plans, allowlisted tool descriptors, strict input schemas, risk-tier authorization for non-read-only tools, execution timeouts, independent post-action verification, cancellation, and metadata-only journal checkpoints. It is loaded after the existing Web Unit and before `mim/mim.js`. This is an initial orchestration core, not yet a connected production planner, persistent journal adapter, memory/wiki connector, or Android background worker. CI and runtime integration remain to be verified.
 - เพิ่ม orchestrator แบบ deterministic outer loop
 - ใช้ existing BrainRegistry / MultiBrain / ToolBrain ผ่าน adapter
 - typed plan validator, bounded steps, timeout, cancellation, verifier และ trace
