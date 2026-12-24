@@ -199,6 +199,7 @@ function scan(repositoryRoot, options) {
   }
 
   if (contract && Array.isArray(contract.manifests)) {
+    const manifestSeen = new Map();
     for (const manifest of contract.manifests) {
       if (!manifest || !safePath(manifest.path) ||
           !['paths', 'files'].includes(manifest.format)) {
@@ -219,24 +220,41 @@ function scan(repositoryRoot, options) {
           manifest.path + ' does not match its declared format.', manifest.path);
         continue;
       }
+      const seenReferences = new Set();
       for (const relative of refs) {
         if (typeof relative !== 'string' || !safePath(relative)) {
           addFinding('manifest-reference-invalid', 'error',
             manifest.path + ' contains an unsafe or malformed path.', manifest.path);
           continue;
         }
+        if (seenReferences.has(relative)) {
+          addFinding('manifest-reference-duplicate', 'warning',
+            manifest.path + ' repeats the same reference: ' + relative, manifest.path);
+        }
+        seenReferences.add(relative);
         checkReference(relative, manifest.path, 'error');
       }
     }
   }
 
   if (contract && Array.isArray(contract.generated)) {
+    const generatedOutputs = new Set();
     for (const artifact of contract.generated) {
       if (!artifact || !safePath(artifact.path) || !safePath(artifact.generator)) {
         addFinding('generated-contract-invalid', 'error', 'Invalid generated-artifact declaration.');
         continue;
       }
       counters.generatedArtifacts++;
+      if (generatedOutputs.has(artifact.path)) {
+        addFinding('generated-output-duplicate', 'error',
+          'More than one contract entry declares the same generated output: ' + artifact.path,
+          artifact.path);
+      }
+      generatedOutputs.add(artifact.path);
+      if (artifact.path === artifact.generator) {
+        addFinding('generated-self-cycle', 'error',
+          'A generated artifact cannot be its own generator: ' + artifact.path, artifact.path);
+      }
       const output = node(artifact.path, 'generated-artifact', 'generated');
       const generator = node(artifact.generator, 'generator', 'source');
       if (!output || !output.exists) addFinding('generated-output-missing', 'error',
@@ -341,6 +359,59 @@ function scan(repositoryRoot, options) {
     }
   }
 
+  // Detect case-fold collisions that behave differently across filesystems.
+  const casePaths = new Map();
+  for (const relative of nodes.keys()) {
+    const folded = relative.toLocaleLowerCase('en-US');
+    if (casePaths.has(folded) && casePaths.get(folded) !== relative) {
+      addFinding('path-case-collision', 'warning',
+        'Repository paths differ only by letter case: ' + casePaths.get(folded) + ' and ' + relative,
+        relative);
+    } else casePaths.set(folded, relative);
+  }
+
+  // A generator lineage cycle is a structural anomaly, not something to repair automatically.
+  const generatorEdges = edges.filter(item => item.type === 'generates');
+  const adjacency = new Map();
+  for (const item of generatorEdges) {
+    if (!adjacency.has(item.from)) adjacency.set(item.from, []);
+    adjacency.get(item.from).push(item.to);
+  }
+  const visiting = new Set();
+  const visited = new Set();
+  const cycleKeys = new Set();
+  function visitGenerator(current, trail) {
+    if (visiting.has(current)) {
+      const start = trail.indexOf(current);
+      const cycle = trail.slice(start).concat(current);
+      const key = cycle.slice(0, -1).sort().join('|');
+      if (!cycleKeys.has(key)) {
+        cycleKeys.add(key);
+        addFinding('generator-lineage-cycle', 'error',
+          'Generated-artifact lineage contains a cycle: ' + cycle.join(' -> '), current);
+      }
+      return;
+    }
+    if (visited.has(current)) return;
+    visiting.add(current);
+    for (const next of (adjacency.get(current) || []).slice().sort()) {
+      visitGenerator(next, trail.concat(next));
+    }
+    visiting.delete(current);
+    visited.add(current);
+  }
+  for (const source of [...adjacency.keys()].sort()) visitGenerator(source, [source]);
+
+  // Large canonical inputs are still scanned, but are deliberately excluded from the inline digest.
+  for (const item of nodes.values()) {
+    if (['canonical', 'generated', 'source'].includes(item.authority) &&
+        item.bytes > HASH_LIMIT && !item.sha256) {
+      addFinding('fingerprint-size-limit', 'warning',
+        'File exceeds the inline SHA-256 fingerprint limit; existence and size were checked only.',
+        item.path);
+    }
+  }
+
   const errors = findings.filter(item => item.severity === 'error').length;
   const warnings = findings.filter(item => item.severity === 'warning').length;
   const graph = { nodes: [...nodes.values()].sort((a, b) => a.path.localeCompare(b.path)),
@@ -349,6 +420,14 @@ function scan(repositoryRoot, options) {
     process.env.GITHUB_SHA : null, read_only: true, counters, findings, graph };
   const digest = crypto.createHash('sha256').update(stable(reportCore)).digest('hex');
   return Object.assign({}, reportCore, { digest_sha256: digest,
+    anomaly_summary: {
+      total: findings.length,
+      by_code: findings.reduce((counts, finding) => {
+        counts[finding.code] = (counts[finding.code] || 0) + 1;
+        return counts;
+      }, {}),
+      by_severity: { error: errors, warning: warnings },
+    },
     summary: { status: errors ? 'fail' : warnings ? 'attention' : 'pass',
       errors, warnings, nodes: graph.nodes.length, edges: graph.edges.length } });
 }
