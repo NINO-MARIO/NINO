@@ -1,8 +1,8 @@
 services:
   nino-runtime:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: runtime/agent/Dockerfile
     image: nino-persistent-runtime:local
     container_name: nino-persistent-runtime
     init: true
