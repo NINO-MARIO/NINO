@@ -786,6 +786,39 @@
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.js",
+      "change": "A",
+      "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
+      "rationale": "The persistent command-base worker needs recoverable lifecycle behavior without allowing task payloads to select code, shell commands, paths, network destinations, or destructive repairs.",
+      "reuse_check": "Uses the existing Runtime agent/store APIs and Node built-ins; no new service, dependency, external write capability, task-history deletion, or repository mutation.",
+      "tests": [
+        "runtime/agent/repair-supervisor.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.test.js",
+      "change": "A",
+      "purpose": "Verify bounded lease recovery, queue diagnostics, offline restart limits, safe shutdown and malformed dependency rejection.",
+      "rationale": "Self-repair can create crash loops or corrupt task lifecycle if it is not bounded and deterministic.",
+      "reuse_check": "Uses injected fake agent/store/timers and Node assert only; no network, Docker daemon, or external dependency.",
+      "tests": [
+        "runtime/agent/repair-supervisor.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
+      "change": "A",
+      "purpose": "Document the self-repair supervisor behavior, trust boundaries, restart budget, operational limits and actual deployment prerequisites.",
+      "rationale": "Operators must distinguish in-process recovery from host-level process restart and must know which failures still require human inspection.",
+      "reuse_check": "Describes the single supervisor implementation and existing Runtime recovery mechanisms; adds no duplicate service or paid dependency.",
+      "tests": [
+        "runtime/agent/repair-supervisor.test.js",
+        "house/test.js"
+      ]
     }
   ]
 }
