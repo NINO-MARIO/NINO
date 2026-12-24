@@ -62,6 +62,7 @@
 ## 6. เครื่องมือตรวจอื่น ๆ
 
 - `.github/workflows/script-filter-regression.yml`: รันเมื่อมีการแก้ Script Filter, `tools/check.js` หรือไฟล์ใน `skills/`; ทดสอบ path containment/admission และป้องกัน Skill.md อ้าง `.json` จนถูกตัวตรวจเดิมอ่านเป็น `.js` (ไม่เพิ่ม dependency)
+- `node tools/lessons/lint-thai-json.js`: L3 Unicode-aware self-tests — อนุญาตอักษรละติน Unicode และ pictograph เฉพาะ Council icon mapping; ยังคงปฏิเสธอักษรอื่นและ zero-width characters.
 - `tools/test/harness.js` เซิร์ฟเวอร์ในเครื่อง + Chromium + native-mock ใช้ร่วมกันทุกเทสต์เบราว์เซอร์
 - `tools/nds-core/detective.py` ตรวจข้อผิดพลาดในโปรเจกต์ NDS (มี --selftest ที่ใส่ข้อบกพร่องไว้แล้วต้องจับได้)
 
