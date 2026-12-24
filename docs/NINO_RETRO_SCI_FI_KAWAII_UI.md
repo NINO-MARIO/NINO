@@ -65,11 +65,9 @@ The v3 layer unifies the chat surface, command header, model/mode status, memory
 >
 > Before accepting a design, verify the complete interaction path for every touched control, all important feature entry points, empty/loading/error/ready states, mobile viewport behavior, keyboard overlap, reduced motion, and contrast. Run the existing static, browser, offline, and Android/WebView checks available for the exact candidate SHA. Report what was actually verified and what still needs a device check; never claim visual QA from CSS inspection alone.
 
-### Inspiration notes
+### External visual-reference discipline
 
-The public Arclight City product listing describes a cyberpunk setting that combines retro text presentation with modern pixel-art visuals. Its public update log also documents compact selection layouts, clearer reading, and improved scaling on smaller screens. NINO borrows only these general design lessons—atmosphere, hierarchy, concise panels, and responsive readability—and expresses them through its own Purple House identity:
-- [Arclight City public product listing](https://play.google.com/store/apps/details?id=com.arclightCity.dexappstudio)
-- [Arclight City public update log](https://github.com/DexterHuang/Arclight-City/blob/main/update-log.md)
+The user-named Arclight City reference is treated only as a high-level visual moodboard. NINO's own Purple House identity, canonical Council roles, owner-supplied art references, and existing interaction contracts remain authoritative. Do not reproduce external screens, artwork, characters, copy, mechanics, or branding; translate only broad design ideas into original NINO components.
 
 ### v3 acceptance checklist
 
