@@ -1,0 +1,45 @@
+services:
+  nino-browserless:
+    image: ghcr.io/browserless/chromium:v2.67.0
+    container_name: nino-browserless
+    profiles:
+      - cloud-browser
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "2gb"
+    cpus: 2.0
+    mem_limit: 4g
+    mem_reservation: 2g
+    pids_limit: 256
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    environment:
+      TOKEN: ${NINO_BROWSERLESS_TOKEN:?Set NINO_BROWSERLESS_TOKEN before enabling cloud-browser}
+      CONCURRENT: ${NINO_BROWSERLESS_CONCURRENT:-1}
+      QUEUED: ${NINO_BROWSERLESS_QUEUED:-2}
+      TIMEOUT: ${NINO_BROWSERLESS_TIMEOUT_MS:-300000}
+      HEALTH: "true"
+      MAX_CPU_PERCENT: "80"
+      MAX_MEMORY_PERCENT: "80"
+      ENABLE_CORS: "false"
+      ALLOW_FILE_PROTOCOL: "false"
+      DEBUG: "-*"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/pressure?token='+encodeURIComponent(process.env.TOKEN)).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # No published host port. Only same-network containers can reach the service.

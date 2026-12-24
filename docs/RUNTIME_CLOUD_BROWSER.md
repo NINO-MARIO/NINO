@@ -2,27 +2,36 @@
 
 ## Purpose
 
-This adds an opt-in self-hosted headless Chromium service beside the existing persistent Runtime. A browser can run in its own container instead of consuming resources in the Runtime process.
+This adds an opt-in self-hosted headless Chromium service beside the existing persistent Runtime. Browserless runs in a separate container, so browser processes do not consume the Runtime Node process's memory or event loop.
 
-The selected backend is the open-source Browserless Chromium image, pinned to `v2.67.0`. Its documented agent WebSocket supports browser navigation, snapshots, clicks, typing, screenshots and tab operations. Browserless also provides a built-in debugger surface. NINO does not copy Claude's private implementation.
+The selected backend is the open-source Browserless Chromium image, pinned to `v2.67.0`. Its documented agent WebSocket supports browser navigation, snapshots, clicks, typing, screenshots and tab operations. NINO does not copy Claude's private implementation.
 
 ## What is implemented in this PR
 
-- An optional Compose service named `nino-browserless`, activated only by the `cloud-browser` profile.
+- A separate Compose override, `compose.cloud-browser.yaml`, for the optional `nino-browserless` service. The default Runtime Compose file does not parse or start Browserless.
 - A required operator-supplied `NINO_BROWSERLESS_TOKEN`; the browser service is not published on a host port.
-- Bounded service configuration: two concurrent sessions, four queued requests and a 15-minute session timeout.
+- Conservative resource profile: 2 CPU, 4 GiB memory cap, 2 GiB memory reservation, 2 GiB shared memory, and a 256-process limit.
+- One concurrent browser session, two queued requests and a five-minute session timeout by default. Operators can tune the three `NINO_BROWSERLESS_*` settings only alongside corresponding host capacity.
+- Browserless overload protection: reject new sessions when CPU or memory reaches 80%.
+- A health check against the authenticated `/pressure` endpoint, bounded container log rotation, disabled CORS and file-protocol navigation.
 - An optional Runtime handler, `runtime.cloud-browser.health`, registered only when both `NINO_RUNTIME_BROWSERLESS_URL` and `NINO_RUNTIME_BROWSERLESS_TOKEN` are configured.
-- A bounded health adapter that calls only the fixed `/active` endpoint, requires HTTP 204, and never returns or logs the token.
-- Offline tests for URL validation, authentication, timeout bounds, response handling and secret redaction.
+- A bounded health adapter that calls only the fixed `/active` endpoint and never returns or logs the token.
 
 ## Enable on an operator-controlled Docker host
 
-1. Set a unique secret of at least 24 characters as `NINO_BROWSERLESS_TOKEN` in the host's protected environment. Do not commit it to Git, paste it into task payloads, or put it in browser storage.
-2. Set `NINO_RUNTIME_BROWSERLESS_URL=http://nino-browserless:3000`.
-3. Enable the optional profile with `docker compose -f runtime/agent/compose.yaml --profile cloud-browser up -d`.
-4. Check container status and Runtime logs. The Runtime health task is available only when both endpoint and token are configured.
+1. Copy `.env.example` to `.env`. Replace the Runtime API placeholder with a unique secret of at least 32 random bytes.
+2. For Browserless, set `NINO_BROWSERLESS_TOKEN` to a separate unique secret and set `NINO_RUNTIME_BROWSERLESS_URL=http://nino-browserless:3000`. Keep both secrets private; never commit them or put them in task payloads.
+3. Start the normal Runtime first with `docker compose -f compose.yaml up -d --build`.
+4. Enable Browserless with `docker compose -f compose.yaml -f compose.cloud-browser.yaml --profile cloud-browser up -d`.
+5. Check both containers with `docker compose -f compose.yaml -f compose.cloud-browser.yaml ps` and inspect `docker compose -f compose.yaml -f compose.cloud-browser.yaml logs -f nino-browserless`.
 
-The existing default Runtime profile is unchanged. The optional browser container has no published host port; it is reachable by services on the same Compose network. Do not expose it through a public reverse proxy without a separate authentication, TLS, network-egress and authorization review.
+The normal Runtime remains independently startable without Browserless credentials. The optional browser container has no published host port; it is reachable only by containers on the shared Compose network. Do not expose it through a public reverse proxy without a separate authentication, TLS, network-egress and authorization review.
+
+## Performance and capacity
+
+The defaults deliberately begin at one concurrent browser session because Chromium can consume substantial memory. Browserless documentation recommends matching concurrency to CPU/RAM, providing 2 GiB shared memory, and enabling pre-request health checks. NINO therefore caps the container at 2 CPU and 4 GiB RAM, reserves 2 GiB, sets `shm_size: 2gb`, and rejects new sessions at 80% CPU or memory pressure.
+
+Increase `NINO_BROWSERLESS_CONCURRENT` only after raising the host/container resource allocation and observing pressure, queue depth and session duration. Increasing concurrency alone can cause memory pressure or OOM termination. The five-minute timeout bounds abandoned sessions; the two-slot queue absorbs small bursts without allowing unbounded backlog. Browser data and downloads remain ephemeral; the metrics/pressure endpoint and bounded container logs are operational diagnostics, not durable user-file storage.
 
 ## Important scope boundary
 
@@ -30,9 +39,9 @@ This is a self-hosted headless Chromium service, not yet a complete interactive 
 
 The browser container can access external websites when enabled. Treat pages and downloaded files as untrusted input. Do not use it to submit credentials or perform irreversible actions without an explicit owner-approved workflow. The Browserless token is a service credential and must remain in the host environment.
 
-## Resource and cost posture
+## Cost and deployment limits
 
-The service is disabled by default and adds no hosted account, paid cloud runtime, npm dependency, or default resource use. Enabling it requires a Docker host and enough memory for Chromium; the Compose profile reserves 2 GiB shared memory for browser stability. It cannot run persistently on the user's phone merely because the files are in the repository.
+The service is disabled by default and adds no hosted account, paid cloud runtime, npm dependency, or default resource use. Enabling it requires an operator-controlled Docker host with at least the allocated capacity; it cannot run persistently on the user's phone merely because the files are in the repository.
 
 ## Verification
 

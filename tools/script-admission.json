@@ -724,10 +724,11 @@
     {
       "path": "runtime/agent/deployment.test.js",
       "change": "M",
-      "purpose": "Assert the optional Browserless service remains version-pinned, profile-gated, token-protected, memory-configured and unpublished to host ports.",
-      "rationale": "Deployment drift could accidentally expose a browser-control endpoint or enable it in the default profile.",
-      "reuse_check": "Static assertions over Compose text; no Docker daemon, image pull or external service is required.",
+      "purpose": "Verify optional Browserless deployment separation, authentication, resource ceilings, pressure health, security defaults and bounded logging.",
+      "rationale": "Deployment regressions could make Browserless mandatory, unbounded or reachable through a published host port.",
+      "reuse_check": "Static assertions use Node built-ins; no Docker daemon, image pull or external network is required.",
       "tests": [
+        "house/test.js",
         "house/test.js"
       ]
     },
@@ -858,9 +859,9 @@
     {
       "path": "runtime/agent/compose.yaml",
       "change": "M",
-      "purpose": "Add a pinned, opt-in Browserless Chromium service on the private Compose network with bounded concurrency, queue, session lifetime and no published host port.",
-      "rationale": "A cloud browser worker should be isolated from the Runtime container and unavailable unless the operator deliberately enables the cloud-browser profile and supplies a unique token.",
-      "reuse_check": "Uses the existing Compose deployment and Runtime network; adds no hosted account, paid cloud service, host port exposure, or change to the default Runtime profile.",
+      "purpose": "Keep the default Runtime Compose stack independently startable while passing optional Browserless endpoint/token configuration only when explicitly supplied.",
+      "rationale": "The optional browser profile must not make the normal Runtime deployment require Browserless credentials or activate browser compute by default.",
+      "reuse_check": "Reuses the existing Runtime service, state volume, loopback-only API publication and default Compose network.",
       "tests": [
         "runtime/agent/deployment.test.js",
         "house/test.js"
@@ -868,10 +869,32 @@
     },
     {
       "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+      "change": "M",
+      "purpose": "Document the split Compose activation, conservative Browserless resource profile, operational tuning and remaining interactive viewport work.",
+      "rationale": "Operators must understand that container health and headless browsing are not equivalent to a fully deployed cloud desktop.",
+      "reuse_check": "Describes the existing Runtime and Browserless service; adds no second browser backend or paid dependency.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/compose.cloud-browser.yaml",
       "change": "A",
-      "purpose": "Document the optional cloud-browser service, activation, architecture, trust boundary, verification and remaining live-browser UI work.",
-      "rationale": "Operators must distinguish a self-hosted headless browser service from a full virtual desktop or a deployed always-on cloud computer.",
-      "reuse_check": "Describes the existing Runtime, Sandbox and Policy Engine and one optional Browserless service; no duplicate runtime or paid service is introduced.",
+      "purpose": "Define an opt-in self-hosted Browserless Chromium service with bounded CPU, memory, process count, concurrency, queue, session lifetime, pressure health and log rotation.",
+      "rationale": "Chromium can exhaust host resources or expose an unauthenticated browser endpoint unless resource and network boundaries are explicit.",
+      "reuse_check": "Uses the existing Compose project network and Browserless image; no public port, new paid service or runtime npm dependency.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/.env.example",
+      "change": "M",
+      "purpose": "Document optional Browserless credentials and conservative session/concurrency settings without storing live secrets.",
+      "rationale": "Operators need a clear configuration contract while the default Runtime remains usable with Browserless disabled.",
+      "reuse_check": "Uses environment interpolation already supported by Compose and keeps all secrets outside repository source.",
       "tests": [
         "runtime/agent/deployment.test.js",
         "house/test.js"

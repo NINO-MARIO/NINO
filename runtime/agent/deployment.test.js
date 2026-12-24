@@ -7,6 +7,8 @@ const path = require('node:path');
 const root = __dirname;
 const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
 const compose = fs.readFileSync(path.join(root, 'compose.yaml'), 'utf8');
+const browserCompose = fs.readFileSync(path.join(root, 'compose.cloud-browser.yaml'), 'utf8');
+const cloudCompose = compose + '\\n' + browserCompose;
 const service = fs.readFileSync(path.join(root, 'nino-runtime.service'), 'utf8');
 const envExample = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
 
