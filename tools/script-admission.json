@@ -163,7 +163,8 @@
         "house/test.js",
         "runtime/agent/deployment.test.js",
         "runtime/agent/runtime-client.test.js",
-        "runtime/agent/worker.test.js"
+        "runtime/agent/worker.test.js",
+        "runtime/agent/github-observer.test.js"
       ],
       "preserves": [
         "HOUSE-BUS-DELIVERY",
@@ -535,7 +536,8 @@
       "reuse_check": "Delegates queue, lease, persistence, lifecycle and authenticated HTTP controls to runtime-agent.js and http-adapter.js; no shell, provider, or arbitrary-code execution.",
       "tests": [
         "runtime/agent/runtime-agent.test.js",
-        "runtime/agent/worker.test.js"
+        "runtime/agent/worker.test.js",
+        "runtime/agent/github-observer.test.js"
       ]
     },
     {
@@ -596,6 +598,26 @@
       "reuse_check": "Spawns only the repository's Node worker against a temporary loopback listener and temporary state file; no external network, shell or provider calls.",
       "tests": [
         "runtime/agent/worker.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/github-observer.js",
+      "change": "A",
+      "purpose": "Provide fixed-scope read-only GitHub PR, commit-check and main-branch observation handlers with bounded responses and optional bearer token.",
+      "rationale": "The command base needs a safe repository observation capability without granting the persistent runtime any GitHub write or merge capability.",
+      "reuse_check": "Uses built-in Fetch and fixed api.github.com GET paths scoped to one configured owner/name; no arbitrary URL, write method, shell or credential-bearing task payload.",
+      "tests": [
+        "runtime/agent/github-observer.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/github-observer.test.js",
+      "change": "A",
+      "purpose": "Verify repository scope, GET-only behavior, optional token handling, PR/check metadata, main branch observation and malformed input rejection.",
+      "rationale": "The read-only GitHub integration must be proven not to create an external write path.",
+      "reuse_check": "Uses injected fake Fetch responses only; no external network.",
+      "tests": [
+        "runtime/agent/github-observer.test.js"
       ]
     }
   ]
