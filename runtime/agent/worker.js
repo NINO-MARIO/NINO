@@ -6,6 +6,7 @@
 const path = require('node:path');
 const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
 const { createRuntimeHttpServer } = require('./http-adapter');
+const { createGitHubReadOnlyHandlers } = require('./github-observer');
 
 const token = process.env.NINO_RUNTIME_API_TOKEN;
 if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
@@ -23,6 +24,10 @@ const agent = createRuntimeAgent({
   leaseMs: 30000,
   taskTimeoutMs: 10000,
   handlers: {
+    ...createGitHubReadOnlyHandlers({
+      repository: process.env.NINO_RUNTIME_GITHUB_REPOSITORY || 'NINO-MARIO/NINO',
+      token: process.env.NINO_RUNTIME_GITHUB_TOKEN || '',
+    }),
     'runtime.health-check': async () => ({
       ok: true,
       runtime: 'nino-persistent-agent',
