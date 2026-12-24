@@ -154,12 +154,16 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Run the Browserless provider contract regression suite in the existing House test runner.",
-      "rationale": "The new optional provider must be included in the repository's normal offline regression path.",
-      "reuse_check": "Adds one test to the existing Runtime test list without creating another test runner or CI workflow.",
+      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.",
+      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions.",
+      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
       "tests": [
         "runtime/agent/cloud-browser-provider.test.js",
         "house/test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "HOUSE-TEST-RUNNER-ORCHESTRATION"
       ]
     },
     {
@@ -637,11 +641,13 @@
     {
       "path": "runtime/agent/worker.js",
       "change": "M",
-      "purpose": "Register the optional Browserless health capability only when both trusted endpoint and token are configured.",
-      "rationale": "The cloud browser service remains opt-in and task payloads cannot supply or override its endpoint or credential.",
-      "reuse_check": "Extends the existing Runtime handler registry and durable task lifecycle; no second queue, policy engine, or execution runtime.",
+      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox providers, optional Browserless health, and start a bounded in-process worker pool plus self-repair supervisor.",
+      "rationale": "Providers and worker concurrency are registered in trusted code and never selected from task text; the optional browser service is configured only through protected host environment variables.",
+      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine, Docker Sandbox Provider, durable file store and bounded supervisor; command and Browserless modes remain opt-in.",
       "tests": [
         "runtime/agent/worker.test.js",
+        "runtime/agent/worker-pool.test.js",
+        "runtime/agent/command-handler.test.js",
         "runtime/agent/cloud-browser-provider.test.js",
         "house/test.js"
       ]
