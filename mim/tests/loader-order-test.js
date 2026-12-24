@@ -42,6 +42,7 @@ before('mim/engine/40-language.js', 'mim/engine/37-thinker.js');
 before('mim/engine/59-brain-stats.js', 'mim/engine/60-brain-policy.js');
 before('mim/engine/60-brain-policy.js', 'mim/engine/61-spiking.js');
 before('mim/engine/61-spiking.js', 'mim/engine/63-adapters.js');
+before('mim/engine/53-skills.js', 'mim/engine/63-adapters.js');
 before('mim/engine/57-primary.js', 'mim/engine/63-adapters.js');
 before('mim/engine/58-suggest.js', 'mim/engine/63-adapters.js');
 before('mim/engine/63-adapters.js', 'mim/engine/64-brain-router.js');
