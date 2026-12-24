@@ -23,7 +23,7 @@ function server() {
     fs.createReadStream(f).pipe(res);
   });
 }
-const slots = page => page.$eval('#bios .slot', els => els.map(e => e.textContent));
+const slots = page => page.$$eval('#bios .slot', els => els.map(e => e.textContent));
 
 // Inject synthetic files through the DOM change handler so WebKit and Chromium use the same path.
 async function injectFiles(page, selector, payloads) {
