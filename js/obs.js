@@ -19,7 +19,7 @@
     s = s.replace(/\b(authorization|cookie|api[_-]?key|token|password|passwd|secret|session(?:[_-]?id)?|client[_-]?secret)\s*[:=]\s*["']?[^\s,;"']+/gi, '$1=[REDACTED]');
     s = s.replace(SECRET_VALUE, '[REDACTED]');
     s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
-    s = s.replace(/[\r\n\t]+/g, ' ');
+    s = s.replace(/[\r\n]+/g, ' ⏎ ').replace(/[\t]+/g, ' ');
     return s.slice(0, Number.isInteger(limit) && limit > 0 ? limit : 700);
   }
 
@@ -106,7 +106,7 @@
     L.push('page: ' + safeText(g.url || '?', 240) + ' · viewport ' + (g.vw || '?') + 'x' + (g.vh || '?') + ' · online=' + g.online + ' · uptime ' + (g.uptime || 0) + 's');
     var er = p.errors || [];
     L.push('', 'page errors (' + er.length + '):');
-    er.slice(-12).forEach(function (x) { var firstLine = String(x.msg == null ? '' : x.msg).split(/\\r?\\n| ⏎ /)[0]; L.push('  ' + new Date(x.t).toISOString().slice(11, 19) + ' [' + safeTag(x.tag) + '] ' + safeText(firstLine).slice(0, 200)); });
+    er.slice(-12).forEach(function (x) { var firstLine = String(x.msg == null ? '' : x.msg).split(/\r?\n| ⏎ /)[0]; L.push('  ' + new Date(x.t).toISOString().slice(11, 19) + ' [' + safeTag(x.tag) + '] ' + safeText(firstLine).slice(0, 200)); });
     if (!er.length) L.push('  none');
     var m = p.metrics;
     if (m) {
