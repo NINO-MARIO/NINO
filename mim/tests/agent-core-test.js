@@ -95,10 +95,10 @@ async function main() {
   assert.throws(() => agent.registerTool({ id: 'missing.verify', riskTier: 'T0', execute: () => true }), /TOOL_EXECUTOR_AND_VERIFIER_REQUIRED/);
   // Workspace + Atomic contracts: isolated local storage, revision checks and all-or-nothing batches.
   const storeData = new Map();
-  let writes = 0;
+  let storageWrites = 0;
   const storage = {
     getItem: key => storeData.has(key) ? storeData.get(key) : null,
-    setItem: (key, value) => { writes++; storeData.set(key, String(value)); },
+    setItem: (key, value) => { storageWrites++; storeData.set(key, String(value)); },
     removeItem: key => storeData.delete(key)
   };
   const Workspace = ctx.NINO.MiMWorkspace;
@@ -111,11 +111,11 @@ async function main() {
   assert.strictEqual(atomic.stage('task-atomic-1', { type: 'put', key: 'notes/plan', value: { title: 'Plan', steps: [1, 2] } }).ok, true);
   assert.strictEqual(atomic.stage('task-atomic-1', { type: 'put', key: 'notes/status', value: { state: 'draft' } }).ok, true);
   assert.strictEqual(atomic.preview('task-atomic-1').mutations.length, 2);
-  const beforeCommitWrites = writes;
+  const beforeCommitWrites = storageWrites;
   const committed = atomic.commit('task-atomic-1');
   assert.strictEqual(committed.ok, true);
   assert.strictEqual(committed.receipt.revision, 1);
-  assert.strictEqual(writes, beforeCommitWrites + 1, 'a multi-item transaction must persist through one storage write');
+  assert.strictEqual(storageWrites, beforeCommitWrites + 1, 'a multi-item transaction must persist through one storage write');
   assert.strictEqual(workspace.read('project-alpha', 'notes/plan').value.title, 'Plan');
   assert.strictEqual(workspace.read('project-alpha', 'notes/status').value.state, 'draft');
   assert.strictEqual(atomic.commit('task-atomic-1').replayed, true, 'repeated commit must be idempotent');
