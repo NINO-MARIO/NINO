@@ -536,5 +536,7 @@
   "runtime/agent/deployment.test.js": "Regression checks for secure Docker and systemd runtime deployment configuration",
   "runtime/agent/client.js": "Authenticated bounded HTTP client SDK for command-base task submission and runtime inspection",
   "runtime/agent/runtime-client.test.js": "End-to-end regression tests for the authenticated command-base runtime client SDK",
-  "runtime/agent/worker.test.js": "Process-level smoke test for authenticated worker startup, fail-closed secret handling, task execution, graceful shutdown and restart persistence"
+  "runtime/agent/worker.test.js": "Process-level smoke test for authenticated worker startup, fail-closed secret handling, task execution, graceful shutdown and restart persistence",
+  "runtime/agent/github-observer.js": "Fixed-scope read-only GitHub observer handlers for PR status, commit checks and main branch state",
+  "runtime/agent/github-observer.test.js": "Offline regression tests for GitHub observer scope, GET-only contract, token handling and status results"
 }
