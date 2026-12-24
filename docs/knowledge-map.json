@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "description": "Explicit source-to-knowledge relationships used by the trusted PR documentation impact check.",
+  "entries": [
+    {
+      "id": "multi-brain-core",
+      "sourcePaths": [
+        "mim/engine/**",
+        "ai/**",
+        "code-brain.js"
+      ],
+      "knowledgePaths": [
+        "docs/MULTI_BRAIN_ARCHITECTURE.md"
+      ],
+      "ownerLane": "nino-core",
+      "rationale": "Brain registry, adapters, and core reasoning changes can alter the multi-brain contract."
+    },
+    {
+      "id": "council-and-conveyor",
+      "sourcePaths": [
+        "house/repo-work-council-*.js",
+        "house/repo-work-council-*.test.js",
+        "tools/repo-conveyor-*.js",
+        "tools/operator-decision-engine.js"
+      ],
+      "knowledgePaths": [
+        "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md",
+        "docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md"
+      ],
+      "ownerLane": "knowledge-governance",
+      "rationale": "Council evidence and conveyor behavior are governed by the architecture and operating contract."
+    },
+    {
+      "id": "pr-freshness-and-docs-impact",
+      "sourcePaths": [
+        "tools/ci/pr-freshness.js",
+        ".github/workflows/pr-freshness-watchdog.yml",
+        "tools/script-admission.json"
+      ],
+      "knowledgePaths": [
+        "docs/PR_LANE_GOVERNANCE.md",
+        "docs/KNOWLEDGE_SYNC_AND_DRIFT_CONTROL.md"
+      ],
+      "ownerLane": "knowledge-governance",
+      "rationale": "The trusted watchdog and its admission contract are described in lane governance and this control."
+    },
+    {
+      "id": "android-platform",
+      "sourcePaths": [
+        "android/app/src/main/java/app/nino/**",
+        "android/app/src/main/assets/**"
+      ],
+      "knowledgePaths": [
+        "android/ARCHITECTURE.md"
+      ],
+      "ownerLane": "android",
+      "rationale": "Android host, bridge, and packaged asset changes may alter platform architecture and runtime assumptions."
+    }
+  ]
+}\n
