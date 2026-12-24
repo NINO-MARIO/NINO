@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "nino-data-observatory-contract",
+  "purpose": "Read-only repository metadata graph and integrity contract.",
+  "sources": [
+    {
+      "id": "file_roles",
+      "path": "tools/file-roles.json",
+      "authority": "canonical"
+    },
+    {
+      "id": "file_guardrails",
+      "path": "tools/file-guardrails.json",
+      "authority": "canonical"
+    },
+    {
+      "id": "script_admission",
+      "path": "tools/script-admission.json",
+      "authority": "canonical"
+    },
+    {
+      "id": "capability_map",
+      "path": "house/pr205-capability-test-map.json",
+      "authority": "canonical"
+    }
+  ],
+  "manifests": [
+    {
+      "id": "runtime-home",
+      "path": "home.json",
+      "format": "paths"
+    },
+    {
+      "id": "skills-library",
+      "path": "skills/manifest.json",
+      "format": "paths"
+    },
+    {
+      "id": "ai-index",
+      "path": "ai/manifest.json",
+      "format": "files"
+    }
+  ],
+  "generated": [
+    {
+      "path": "NOW.md",
+      "generator": "tools/make-now.js"
+    },
+    {
+      "path": "home.json",
+      "generator": "tools/make-manifests.py"
+    },
+    {
+      "path": "skills/manifest.json",
+      "generator": "tools/make-manifests.py"
+    },
+    {
+      "path": "ai/manifest.json",
+      "generator": "tools/make-manifests.py"
+    },
+    {
+      "path": "house/CODEMAP.md",
+      "generator": "tools/gen-codemap.js"
+    },
+    {
+      "path": "house/state.json",
+      "generator": "house/build.js"
+    }
+  ]
+}

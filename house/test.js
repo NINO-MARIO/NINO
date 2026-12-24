@@ -1059,6 +1059,107 @@ check('agent resources: planner is deterministic, advisory and never writes assi
   assert.strictEqual(agentResources.planAllocations(snapshot, [Object.assign({}, requests[0], { privileged: true })], NOW).unallocated[0].reason.includes('unknown field privileged'), true);
 });
 
+
+const dataObservatory = require('./data-observatory.js');
+check('data observatory: builds read-only lineage and catches broken manifest references', () => {
+  const fixture = path.join(tmp, 'data-observatory-fixture');
+  const put = (relative, value) => {
+    const target = path.join(fixture, relative);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+  };
+  fs.mkdirSync(fixture, { recursive: true });
+  const contract = {
+  "schema_version": 1,
+  "kind": "nino-data-observatory-contract",
+  "purpose": "Read-only repository metadata graph and integrity contract.",
+  "sources": [
+    {
+      "id": "file_roles",
+      "path": "tools/file-roles.json",
+      "authority": "canonical"
+    },
+    {
+      "id": "file_guardrails",
+      "path": "tools/file-guardrails.json",
+      "authority": "canonical"
+    },
+    {
+      "id": "script_admission",
+      "path": "tools/script-admission.json",
+      "authority": "canonical"
+    },
+    {
+      "id": "capability_map",
+      "path": "house/pr205-capability-test-map.json",
+      "authority": "canonical"
+    }
+  ],
+  "manifests": [
+    {
+      "id": "runtime-home",
+      "path": "home.json",
+      "format": "paths"
+    },
+    {
+      "id": "skills-library",
+      "path": "skills/manifest.json",
+      "format": "paths"
+    },
+    {
+      "id": "ai-index",
+      "path": "ai/manifest.json",
+      "format": "files"
+    }
+  ],
+  "generated": [
+    {
+      "path": "NOW.md",
+      "generator": "tools/make-now.js"
+    },
+    {
+      "path": "home.json",
+      "generator": "tools/make-manifests.py"
+    },
+    {
+      "path": "skills/manifest.json",
+      "generator": "tools/make-manifests.py"
+    },
+    {
+      "path": "ai/manifest.json",
+      "generator": "tools/make-manifests.py"
+    },
+    {
+      "path": "house/CODEMAP.md",
+      "generator": "tools/gen-codemap.js"
+    },
+    {
+      "path": "house/state.json",
+      "generator": "house/build.js"
+    }
+  ]
+};
+  put('house/data-observatory.json', contract);
+  put('tools/file-roles.json', { 'tools/check.js': 'Static checker', 'house/test.js': 'House tests' });
+  put('tools/file-guardrails.json', { critical_paths: ['tools/check.js'], generated_paths: ['NOW.md'], immutable_paths: [], protected_paths: [] });
+  put('tools/script-admission.json', { schema_version: 1, entries: [{ path: 'tools/check.js', change: 'M', tests: ['house/test.js'] }] });
+  put('house/pr205-capability-test-map.json', { schema_version: 1, kind: 'pr205-capability-test-map', capabilities: [{ id: 'CHECK-CORE', source_paths: ['tools/check.js'], tests: [{ path: 'house/test.js' }] }] });
+  put('home.json', ['tools/check.js']);
+  put('skills/manifest.json', ['house/test.js']);
+  put('ai/manifest.json', { files: [{ path: 'tools/check.js' }] });
+  for (const relative of ['tools/check.js', 'tools/make-now.js', 'tools/make-manifests.py', 'tools/gen-codemap.js', 'house/build.js', 'house/test.js', 'NOW.md', 'house/CODEMAP.md', 'house/state.json']) put(relative, '');
+  put('.github/workflows/house-notify.yml', 'run: node house/test.js');
+  const healthy = dataObservatory.scan(fixture);
+  assert.strictEqual(healthy.summary.status, 'pass');
+  assert.ok(healthy.graph.edges.some(edge => edge.type === 'generates' && edge.to === 'NOW.md'));
+  assert.ok(healthy.graph.edges.some(edge => edge.type === 'tested-by' && edge.to === 'house/test.js'));
+  assert.strictEqual(healthy.read_only, true);
+  put('home.json', ['tools/check.js', 'missing/ghost.js']);
+  const drifted = dataObservatory.scan(fixture);
+  assert.strictEqual(drifted.summary.status, 'fail');
+  assert.ok(drifted.findings.some(finding => finding.code === 'manifest-path-missing' && finding.path === 'home.json'));
+});
+
 require('../runtime/security/security.test.js').run(check);
 for (const runtimeTest of [
   'runtime-agent.test.js', 'runtime-server.test.js', 'runtime-client.test.js',

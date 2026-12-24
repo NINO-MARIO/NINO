@@ -154,9 +154,9 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.",
-      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions.",
-      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
+      "purpose": "Retain direct regression coverage for House coordination, resource models, runtime safety, and the read-only Data Observatory lineage and integrity contracts.",
+      "rationale": "The existing House runner remains the established CI entrypoint; the Data Observatory is integrated into it so no parallel test runner or workflow is introduced.",
+      "reuse_check": "Extends the existing Node assert runner and current House CI command; preserves all existing suites and reuses native filesystem and crypto APIs.",
       "tests": [
         "house/test.js"
       ],
@@ -1015,6 +1015,18 @@
       "current_capabilities": [
         "MIM-LOADER-ORDER-CONTRACT"
       ]
+    },
+    {
+      "path": "house/data-observatory.js",
+      "change": "A",
+      "purpose": "Build a read-only metadata lineage graph and integrity report across NINO's canonical registries, manifests, generated artifacts, script admissions, capabilities, and workflow evidence.",
+      "rationale": "NINO needs a cross-plane view that detects dangling manifest references, missing generators, registry drift, and weak evidence links without replacing existing static gates or requiring a hosted data platform.",
+      "reuse_check": "Uses Node built-ins and existing file-role, guardrail, manifest, admission, capability-map, and workflow sources; does not add a second catalog, network client, database, telemetry SDK, or third-party dependency.",
+      "tests": [
+        "house/test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
