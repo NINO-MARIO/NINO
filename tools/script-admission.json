@@ -1015,6 +1015,46 @@
       "current_capabilities": [
         "MIM-LOADER-ORDER-CONTRACT"
       ]
+    },
+    {
+      "path": "house/repo-work-council-stack.js",
+      "change": "A",
+      "purpose": "Evaluate bounded PR stack snapshots and produce five-role readiness decisions using exact SHA ancestry evidence.",
+      "rationale": "Stack/base readiness must be proven from exact commit relationships rather than GitHub's mergeable hint or green CI alone.",
+      "reuse_check": "Pure Node.js evaluator; reuses the existing five-role Council report convention and adds no runtime, package, network, or mutation capability.",
+      "tests": [
+        "house/repo-work-council-stack.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack-github.js",
+      "change": "A",
+      "purpose": "Collect read-only PR, branch, changed-file, and exact commit comparison evidence for stack evaluation.",
+      "rationale": "The evaluator needs a live bounded snapshot and must detect PR/ref changes during collection before accepting ancestry evidence.",
+      "reuse_check": "Uses built-in fetch and GitHub REST GET requests only; no SDK, package, write endpoint, token output, or PR/ref mutation.",
+      "tests": [
+        "house/repo-work-council-stack.test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack.test.js",
+      "change": "A",
+      "purpose": "Verify stack ancestry, stale/ambiguous parent detection, merge inclusion, shared paths, bounded pagination, and collection-time drift.",
+      "rationale": "A readiness evaluator is safety-critical for PR base changes and needs deterministic adversarial fixtures before House CI can trust it.",
+      "reuse_check": "Uses the repository's existing Node assert and mock-fetch conventions; no test framework or external network.",
+      "tests": [
+        "house/repo-work-council-stack.test.js"
+      ]
+    },
+    {
+      "path": "docs/COUNCIL_STACK_READINESS.md",
+      "change": "A",
+      "purpose": "Document the read-only stack review contract, five-role projections, hard readiness gates, and operator limitations.",
+      "rationale": "Operators need explicit scope and must understand that readiness is advisory, not authorization to retarget or merge.",
+      "reuse_check": "Documents the existing implementation and preserves the current PR mutation/approval boundaries; no new service or dependency.",
+      "tests": [
+        "house/repo-work-council-stack.test.js"
+      ]
     }
   ]
 }
