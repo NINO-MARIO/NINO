@@ -4,6 +4,7 @@ const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const runMathBrainAdapterTest = require('./math-brain-adapter-test.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
 ctx.globalThis = ctx;
@@ -107,6 +108,7 @@ async function main() {
   assert.strictEqual(noSuggestion.status, 'abstain', 'no prediction must abstain without inventing a completion');
   assert.strictEqual(noSuggestion.value, null);
 
-  console.log('Brain Registry adapters: Thai Primary and offline Keyboard suggestion contracts passed.');
+  await runMathBrainAdapterTest();
+  console.log('Brain Registry adapters: Thai Primary, offline Keyboard, and deterministic Math contracts passed.');
 }
 main().catch(e => { console.error(e); process.exit(1); });
