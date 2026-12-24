@@ -75,7 +75,7 @@ function scan(repositoryRoot, options) {
         authority: authority || 'observed', exists: resolved.ok };
       if (resolved.ok) {
         item.bytes = resolved.stat.isFile() ? resolved.stat.size : null;
-        if (resolved.stat.isFile() && resolved.stat.size <= HASH_LIMIT) {
+        if (['canonical', 'generated', 'source'].includes(authority) && resolved.stat.isFile() && resolved.stat.size <= HASH_LIMIT) {
           item.sha256 = crypto.createHash('sha256').update(fs.readFileSync(resolved.absolute)).digest('hex');
         }
       }
