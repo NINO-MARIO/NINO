@@ -206,11 +206,12 @@ function planAutonomousRecovery(finding, context = {}) {
   if (action === 'stop_no_bypass' || !allowed.has(action)) {
     return { decision: 'stop', allowed: false, reason: 'hard trust/security/authorization boundary; no autonomous bypass', mutationPerformed: false };
   }
-  if (context.independentLane !== true && ['auto_continue_independent_work', 'auto_schedule_independent_lane'].includes(action)) {
-    return { decision: 'need_independent_lane_evidence', allowed: false, reason: 'independent lane and disjoint path evidence are required', mutationPerformed: false };
+  const independentAction = ['auto_continue_independent_work', 'auto_schedule_independent_lane'].includes(action);
+  if (independentAction && context.independentLane !== true) {
+    return { decision: 'need_independent_lane_evidence', allowed: false, reason: 'independent lane evidence is required', mutationPerformed: false };
   }
-  if (context.pathsVerified !== true && action === 'auto_schedule_independent_lane') {
-    return { decision: 'need_path_evidence', allowed: false, reason: 'path ownership and dependency evidence are required', mutationPerformed: false };
+  if (independentAction && context.pathsVerified !== true) {
+    return { decision: 'need_path_evidence', allowed: false, reason: 'disjoint paths, path ownership and dependency evidence are required', mutationPerformed: false };
   }
   if (action === 'refresh_evidence_only' && context.currentHeadSha !== context.evidenceHeadSha) {
     return { decision: 'refresh_required', allowed: true, reason: 'stale evidence may be refreshed; stale checks cannot be reused', mutationPerformed: false };
@@ -229,8 +230,8 @@ function evaluateRetryCandidate(input, options = {}) {
   if (input.attempts >= maxRetries) blockers.push('retry budget is exhausted');
   if (input.sameHeadSha !== true) blockers.push('failure evidence does not match the current exact head SHA');
   if (input.idempotent !== true) blockers.push('operation is not proven idempotent');
-  if (input.hardGate === true) blockers.push('a hard gate failed; repair and revalidate instead of retrying around it');
-  if (input.securityRelated === true) blockers.push('security-related failures are never automatically retried');
+  if (input.hardGate !== false) blockers.push('hard-gate state must be explicitly false before retry consideration');
+  if (input.securityRelated !== false) blockers.push('security-related state must be explicitly false before retry consideration');
   return {
     decision: blockers.length ? 'blocked' : 'retry_once_candidate',
     allowed: blockers.length === 0,
