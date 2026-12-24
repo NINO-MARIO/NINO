@@ -1,4 +1,4 @@
-self.NINO_VERSION='1.0.1';
+self.NINO_VERSION='1.0.0';
 self.NINO_GEN=2;
 self.NINO_BUILD=20261222;
 /* native bridge API this web layer needs (android NativeBridge.BRIDGE_API must be >= this; CI checks it) */

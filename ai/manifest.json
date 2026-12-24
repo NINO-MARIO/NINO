@@ -1,6 +1,6 @@
 {
  "name": "NINO",
- "version": "1.0.1",
+ "version": "1.0.0",
  "readOnly": true,
  "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
  "files": [
@@ -16,8 +16,8 @@
   },
   {
    "path": "AGENTS.md",
-   "bytes": 1586,
-   "sha": "56479cffbe35353a"
+   "bytes": 2723,
+   "sha": "8e446dcc03bbb600"
   },
   {
    "path": "ARCHITECTURE.md",
@@ -41,8 +41,8 @@
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 186410,
-   "sha": "15ec73f647128db8"
+   "bytes": 186452,
+   "sha": "079bb4498713133e"
   },
   {
    "path": "NOW.md",
@@ -435,6 +435,86 @@
    "sha": "457a3a3a7c859321"
   },
   {
+   "path": "docs/archive/github-issues-2026-12-24/README.md",
+   "bytes": 2884,
+   "sha": "353fe50e276b5094"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-161.md",
+   "bytes": 3781,
+   "sha": "50738ba946aa3212"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-163.md",
+   "bytes": 3686,
+   "sha": "9d1a3d8271c15807"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-164.md",
+   "bytes": 7486,
+   "sha": "4e95b40f5470d4ff"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-166.md",
+   "bytes": 348889,
+   "sha": "5f5193ed25337292"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-187.md",
+   "bytes": 13440,
+   "sha": "8dd60820d3830ca0"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-345.md",
+   "bytes": 4190,
+   "sha": "58d4c093785f5f1e"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-346.md",
+   "bytes": 5479,
+   "sha": "ef4fbb0e9e15d70e"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-347.md",
+   "bytes": 4421,
+   "sha": "55f0f8de4fd6eab6"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-348.md",
+   "bytes": 4831,
+   "sha": "1c4209afa9139b91"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-352.md",
+   "bytes": 3358,
+   "sha": "75788481d8da7f48"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-354.md",
+   "bytes": 19391,
+   "sha": "1ce5bd650a9b4caa"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-356.md",
+   "bytes": 8001,
+   "sha": "64a6dab76856b8c5"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-359.md",
+   "bytes": 8075,
+   "sha": "8dda9d79745e8d35"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-363.md",
+   "bytes": 2657,
+   "sha": "ed76534cca65e16b"
+  },
+  {
+   "path": "docs/archive/github-issues-2026-12-24/issue-364.md",
+   "bytes": 8327,
+   "sha": "3431df465787c147"
+  },
+  {
    "path": "docs/art/door-drawing-book.html",
    "bytes": 4485,
    "sha": "d8cf21921c6be7f8"
@@ -771,8 +851,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 3792,
-   "sha": "92a4b737bec1578a"
+   "bytes": 13783,
+   "sha": "f9136521228f3232"
   },
   {
    "path": "house/test.js",
@@ -2202,7 +2282,7 @@
   {
    "path": "version.js",
    "bytes": 753,
-   "sha": "f4f484c849f98b2d"
+   "sha": "4637f2fdce075a2c"
   }
  ]
 }
