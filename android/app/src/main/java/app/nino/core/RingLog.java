@@ -40,13 +40,18 @@ public final class RingLog {
     }
 
     private static final Pattern[] SECRETS = {
-        Pattern.compile("gh[pousr]_[A-Za-z0-9]{20,}"),
+        Pattern.compile("gh[pousr]_[A-Za-z0-9_]{20,}"),
         Pattern.compile("github_pat_[A-Za-z0-9_]{20,}"),
-        Pattern.compile("AIza[0-9A-Za-z_\\-]{30,}"),
+        Pattern.compile("AIza[0-9A-Za-z_\\-]{20,}"),
         Pattern.compile("sk-[A-Za-z0-9_\\-]{16,}"),
     };
-    private static final Pattern BEARER = Pattern.compile("(?i)(bearer\\s+)[A-Za-z0-9._~+/=\\-]{12,}");
-    private static final Pattern KV = Pattern.compile("(?i)((?:authorization|token|api[_-]?key|password|passwd|secret)[\"'\\s:=]+)([^\\s\"',;]{6,})");
+    private static final Pattern URL_USERINFO = Pattern.compile("(?i)(https?://)[^\\s/@:]+:[^\\s/@]+@");
+    private static final Pattern URL_QUERY = Pattern.compile("(?i)([?&](?:access_token|refresh_token|token|api[_-]?key|apikey|key|password|passwd|secret|session(?:[_-]?id)?|code)=)[^&#\\s]*");
+    private static final Pattern COOKIE = Pattern.compile("(?i)((?:cookie|set-cookie)[\\"'\\s:=]+)[^\\r\\n]*");
+    private static final Pattern AUTH = Pattern.compile("(?i)(authorization[\\"'\\s:=]+)(?:basic|bearer)\\s+[^\\s\\"',;]+");
+    private static final Pattern BEARER = Pattern.compile("(?i)(bearer\\s+)[A-Za-z0-9._~+/=\\-]{8,}");
+    private static final Pattern KV = Pattern.compile("(?i)((?:authorization|cookie|set-cookie|token|access[_-]?token|refresh[_-]?token|api[_-]?key|apikey|password|passwd|secret|session(?:[_-]?id)?|client[_-]?secret|private[_-]?key|x-goog-api-key)[\\"'\\s:=]+)([^\\s\\"',;]{4,})");
+    private static final Pattern CONTROL = Pattern.compile("[\\r\\n\\t\\u0000-\\u001F\\u007F]+");
 
     private final File dir;
     private final int ringSize;
@@ -70,9 +75,19 @@ public final class RingLog {
         if (s == null) return "";
         String t = s.length() > MAX_MSG ? s.substring(0, MAX_MSG) + "..." : s;
         for (Pattern p : SECRETS) t = p.matcher(t).replaceAll("***");
+        t = URL_USERINFO.matcher(t).replaceAll("$1***@");
+        t = URL_QUERY.matcher(t).replaceAll("$1***");
+        t = COOKIE.matcher(t).replaceAll("$1***");
+        t = AUTH.matcher(t).replaceAll("$1***");
         t = BEARER.matcher(t).replaceAll("$1***");
         t = KV.matcher(t).replaceAll("$1***");
-        return t;
+        return CONTROL.matcher(t).replaceAll(" ");
+    }
+
+    private static String safeTag(String tag) {
+        String t = (tag == null ? "app" : tag).replaceAll("[^A-Za-z0-9_.:-]", "_");
+        if (t.length() > 64) t = t.substring(0, 64);
+        return t.length() == 0 ? "app" : t;
     }
 
     public static String levelName(int l) {
@@ -115,7 +130,7 @@ public final class RingLog {
             Entry e = new Entry();
             e.ts = System.currentTimeMillis();
             e.level = Math.max(0, Math.min(3, level));
-            e.tag = tag == null ? "app" : tag;
+            e.tag = safeTag(tag);
             e.msg = scrub(msg);
             ring.addLast(e);
             while (ring.size() > ringSize) ring.removeFirst();
@@ -129,7 +144,7 @@ public final class RingLog {
 
     public static String format(Entry e) {
         SimpleDateFormat f = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US);
-        return f.format(new Date(e.ts)) + " " + NAMES[e.level] + "/" + e.tag + ": " + e.msg;
+        return f.format(new Date(e.ts)) + " " + NAMES[Math.max(0, Math.min(3, e.level))] + "/" + safeTag(e.tag) + ": " + scrub(e.msg);
     }
 
     private void writeLine(String line) throws IOException {
@@ -180,13 +195,13 @@ public final class RingLog {
             StringWriter sw = new StringWriter();
             if (t != null) t.printStackTrace(new PrintWriter(sw));
             StringBuilder b = new StringBuilder();
-            b.append("NINO crash report\nkind: ").append(kind).append("\ntime: ");
+            b.append("NINO crash report\nkind: ").append(scrub(kind)).append("\ntime: ");
             SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
             iso.setTimeZone(TimeZone.getTimeZone("UTC"));
             b.append(iso.format(new Date())).append('\n');
             if (extra != null) b.append(scrub(extra)).append('\n');
             b.append("\n--- stack ---\n").append(scrub(sw.toString())).append("\n--- counters ---\n");
-            for (Map.Entry<String, Long> c : counters().entrySet()) b.append(c.getKey()).append('=').append(c.getValue()).append('\n');
+            for (Map.Entry<String, Long> c : counters().entrySet()) b.append(scrub(c.getKey())).append('=').append(c.getValue()).append('\n');
             b.append("\n--- last log lines ---\n").append(export(120));
             File f = new File(dir, "crash-" + System.currentTimeMillis() + ".txt");
             FileOutputStream os = new FileOutputStream(f);
