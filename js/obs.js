@@ -106,7 +106,7 @@
     L.push('page: ' + safeText(g.url || '?', 240) + ' · viewport ' + (g.vw || '?') + 'x' + (g.vh || '?') + ' · online=' + g.online + ' · uptime ' + (g.uptime || 0) + 's');
     var er = p.errors || [];
     L.push('', 'page errors (' + er.length + '):');
-    er.slice(-12).forEach(function (x) { L.push('  ' + new Date(x.t).toISOString().slice(11, 19) + ' [' + safeTag(x.tag) + '] ' + safeText(x.msg).slice(0, 200)); });
+    er.slice(-12).forEach(function (x) { var firstLine = String(x.msg == null ? '' : x.msg).split(/\\r?\\n| ⏎ /)[0]; L.push('  ' + new Date(x.t).toISOString().slice(11, 19) + ' [' + safeTag(x.tag) + '] ' + safeText(firstLine).slice(0, 200)); });
     if (!er.length) L.push('  none');
     var m = p.metrics;
     if (m) {
