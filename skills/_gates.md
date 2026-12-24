@@ -27,4 +27,7 @@
 สัญญาเชิงโครงสร้าง NINO | ต้องตรวจเงื่อนไขและขอบเขต operating contract ก่อนเปลี่ยนสถาปัตยกรรม → structural-understanding ; ต้องตรวจ/อธิบายโครงสร้างโดยไม่เปลี่ยนสถาปัตยกรรม → code-analysis
 ดูแลฐานบัญชาการ NINO | ต้องรับ AI พันธมิตรใหม่ → allied-ai-accession ; ต้องหยุดและทบทวนเมื่อคำสั่งเสี่ยงหรือหลักฐานไม่พอ → careful-mode ; ต้องจัดลำดับ PR/ตรวจคอขวด/วางแผนสายงาน → autonomous-conveyor ; ต้องอ่านสถานะ GitHub/PR/Actions → github-ops ; ต้องประเมินสิทธิ์ก่อนแก้หรือรวม PR → github-commander ; ต้องตรวจบ้านและเส้นทาง UI → home-inspect ; ต้องท้าทายสมมติฐาน/ตรวจข้อโต้แย้ง → nino-entp ; ต้องสำรวจรีโปและหาหลักฐาน → reposcout-engine ; ต้องซ่อมปัญหาเฉพาะจุดอย่างจำกัด → self-fix ; ต้องยกระดับระบบโดยไม่ถดถอย → self-upgrade ; ต้องรับช่วงงานข้ามแชท/กู้ checkpoint → session-continuity ; ต้องเลือกเครื่องมือและตรวจความพร้อม runtime → tool-intelligence ; ต้องตรวจคุณภาพ workflow/Actions → workflow-quality
 
-PR Check Runs / Trusted-base admission | ทุก PR ใหม่หรือ head เปลี่ยน และทุกกรณี Check Runs หาย/ค้าง/เก่า/ผิด SHA/Trusted-base admission ล้มเหลว → เรียก github-ops อัตโนมัติ; ตรวจ event-driven trusted workflow จาก main และ exact-head evidence ตาม Check Runs recovery ladder; ห้ามใช้ bootstrap exception ซ้ำหรือแทน required check ด้วย candidate workflow; ก่อนรายงาน/รวมใช้ verify-loop.
+PR targeting main opened, synchronized, reopened, or materially edited → github-ops
+Check Runs missing, stale, incomplete, ambiguous, unexpectedly skipped, action-required, or attached to another SHA → github-ops
+Trusted-base PR script admission missing or failed → github-ops
+Before reporting CI status or preparing promotion → verify-loop
