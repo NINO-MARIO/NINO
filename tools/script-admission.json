@@ -154,9 +154,9 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, and resource models.",
-      "rationale": "This shared suite protects PR #205-derived capabilities and the new consumer lifecycle; losing an anchor could allow delivery or coordination regressions unnoticed.",
-      "reuse_check": "Extends the existing House test runner with focused assertions; no parallel test framework or duplicate House engine is introduced.",
+      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.",
+      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions.",
+      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
       "tests": [
         "house/test.js"
       ],
@@ -616,12 +616,11 @@
     },
     {
       "path": "runtime/agent/runtime-agent.js",
-      "change": "A",
-      "purpose": "Persistent durable task queue with idempotent intake, leases, fencing, retry, recovery and graceful lifecycle.",
-      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state.",
-      "reuse_check": "Uses Node built-ins and one durable state file; no duplicate scheduler or task store.",
+      "change": "M",
+      "purpose": "Persistent durable task queue with idempotent intake, bounded concurrent worker loops, distinct leases/fencing, retry, recovery and graceful lifecycle.",
+      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state while safely increasing throughput without sharing a journal across processes.",
+      "reuse_check": "Extends the existing Node-built-in store and handler runtime; no duplicate scheduler, queue, or external broker.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js",
         "house/test.js"
       ]
     },
@@ -638,13 +637,11 @@
     },
     {
       "path": "runtime/agent/worker.js",
-      "change": "A",
-      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox command providers.",
-      "rationale": "Providers are registered in trusted code and never selected from task text.",
-      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine and Docker Sandbox Provider; command mode requires explicit host enablement.",
+      "change": "M",
+      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox providers, optional Browserless health, and start a bounded in-process worker pool plus self-repair supervisor.",
+      "rationale": "Providers and worker concurrency are registered in trusted code and never selected from task text; the optional browser service is configured only through protected host environment variables.",
+      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine, Docker Sandbox Provider, durable file store and bounded supervisor; command and Browserless modes remain opt-in.",
       "tests": [
-        "runtime/agent/worker.test.js",
-        "runtime/agent/command-handler.test.js",
         "house/test.js"
       ]
     },
@@ -705,12 +702,11 @@
     },
     {
       "path": "runtime/agent/worker.test.js",
-      "change": "A",
-      "purpose": "Verify worker process startup, fail-closed token handling, task execution and restart persistence.",
-      "rationale": "Process-level behavior is distinct from unit-level queue tests.",
-      "reuse_check": "Spawns only the repository worker on loopback with temporary state.",
+      "change": "M",
+      "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
+      "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
+      "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
       "tests": [
-        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     },
@@ -727,12 +723,12 @@
     },
     {
       "path": "runtime/agent/deployment.test.js",
-      "change": "A",
-      "purpose": "Verify runtime Docker/systemd deployment definitions retain required hardening.",
-      "rationale": "Deployment artifacts must keep non-root, persistence and secret boundaries.",
-      "reuse_check": "Static assertions only; does not claim a host or Docker daemon is installed.",
+      "change": "M",
+      "purpose": "Verify optional Browserless deployment separation, authentication, resource ceilings, pressure health, security defaults and bounded logging.",
+      "rationale": "Deployment regressions could make Browserless mandatory, unbounded or reachable through a published host port.",
+      "reuse_check": "Static assertions use Node built-ins; no Docker daemon, image pull or external network is required.",
       "tests": [
-        "runtime/agent/deployment.test.js",
+        "house/test.js",
         "house/test.js"
       ]
     },
@@ -785,6 +781,163 @@
       "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.js",
+      "change": "A",
+      "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
+      "rationale": "The persistent command-base worker needs recoverable lifecycle behavior without allowing task payloads to select code, shell commands, paths, network destinations, or destructive repairs.",
+      "reuse_check": "Uses the existing Runtime agent/store APIs and Node built-ins; no new service, dependency, external write capability, task-history deletion, or repository mutation.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.test.js",
+      "change": "A",
+      "purpose": "Verify bounded lease recovery, queue diagnostics, offline restart limits, safe shutdown and malformed dependency rejection.",
+      "rationale": "Self-repair can create crash loops or corrupt task lifecycle if it is not bounded and deterministic.",
+      "reuse_check": "Uses injected fake agent/store/timers and Node assert only; no network, Docker daemon, or external dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
+      "change": "A",
+      "purpose": "Document the self-repair supervisor behavior, trust boundaries, restart budget, operational limits and actual deployment prerequisites.",
+      "rationale": "Operators must distinguish in-process recovery from host-level process restart and must know which failures still require human inspection.",
+      "reuse_check": "Describes the single supervisor implementation and existing Runtime recovery mechanisms; adds no duplicate service or paid dependency.",
+      "tests": [
+        "runtime/agent/repair-supervisor.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker-pool.test.js",
+      "change": "A",
+      "purpose": "Prove bounded concurrent Runtime worker execution, unique lease owners, durable task completion and graceful shutdown.",
+      "rationale": "Concurrency changes can cause duplicate claims, over-allocation, lost writes or shutdown races; this direct regression test verifies the new pool contract.",
+      "reuse_check": "Uses Node built-ins, temporary local state and deterministic in-process handlers; no network, broker, paid service or external dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_WORKER_POOL.md",
+      "change": "A",
+      "purpose": "Document worker pool architecture, limits, security boundaries, deployment status and transactional requirements for future horizontal scaling.",
+      "rationale": "Operators must distinguish in-process concurrency from multi-process distribution and must not accidentally share the JSON journal across hosts.",
+      "reuse_check": "Documents the existing Runtime implementation and a staged roadmap; adds no runtime dependency.",
+      "tests": [
+        "runtime/agent/worker-pool.test.js",
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-provider.js",
+      "change": "A",
+      "purpose": "Provide an optional authenticated health adapter for the self-hosted Browserless cloud Chromium service.",
+      "rationale": "The command base needs bounded evidence that its isolated browser service is reachable without exposing credentials or allowing task payloads to choose browser endpoints.",
+      "reuse_check": "Uses Node built-in fetch, fixed /active health path, trusted environment configuration and bounded abort timeout; no new package or browser-control authority is added.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-session-broker.js",
+      "change": "A",
+      "purpose": "Manage bounded owner-bound Browserless Agent WebSocket sessions with a read-only command allowlist, session TTL, capacity limits and graceful cleanup.",
+      "rationale": "The Runtime needs a controlled session lifecycle without granting arbitrary navigation, page interaction, file transfer or network-destination authority to task payloads.",
+      "reuse_check": "Uses Node.js 22 built-in WebSocket and crypto APIs with injected test sockets; no npm dependency, public browser port or additional service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-session-broker.test.js",
+      "change": "A",
+      "purpose": "Regression-test the Browserless WebSocket broker's owner binding, bounded capacity, read-only command allowlist, result limits and cleanup behavior.",
+      "rationale": "Session lifecycle and protocol access must remain restricted and deterministic without connecting to a real browser service.",
+      "reuse_check": "Uses injected fake WebSocket events and Node assert only; the trusted House test runner invokes this suite with no network or external service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/cloud-browser-provider.test.js",
+      "change": "A",
+      "purpose": "Verify Browserless endpoint validation, token authentication, bounded timeout, response handling and secret-safe evidence.",
+      "rationale": "Optional browser-service connectivity is a network boundary and must be deterministic under malformed configuration and failed probes.",
+      "reuse_check": "Uses injected fake fetch and Node assert only; no Docker daemon, external network, secret or browser process is required.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/compose.yaml",
+      "change": "M",
+      "purpose": "Keep the default Runtime Compose stack independently startable while passing optional Browserless endpoint/token configuration only when explicitly supplied.",
+      "rationale": "The optional browser profile must not make the normal Runtime deployment require Browserless credentials or activate browser compute by default.",
+      "reuse_check": "Reuses the existing Runtime service, state volume, loopback-only API publication and default Compose network.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+      "change": "M",
+      "purpose": "Document the split Compose activation, conservative Browserless resource profile, operational tuning and remaining interactive viewport work.",
+      "rationale": "Operators must understand that container health and headless browsing are not equivalent to a fully deployed cloud desktop.",
+      "reuse_check": "Describes the existing Runtime and Browserless service; adds no second browser backend or paid dependency.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/compose.cloud-browser.yaml",
+      "change": "A",
+      "purpose": "Define an opt-in self-hosted Browserless Chromium service with bounded CPU, memory, process count, concurrency, queue, session lifetime, pressure health and log rotation.",
+      "rationale": "Chromium can exhaust host resources or expose an unauthenticated browser endpoint unless resource and network boundaries are explicit.",
+      "reuse_check": "Uses the existing Compose project network and Browserless image; no public port, new paid service or runtime npm dependency.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/.env.example",
+      "change": "M",
+      "purpose": "Document optional Browserless credentials and conservative session/concurrency settings without storing live secrets.",
+      "rationale": "Operators need a clear configuration contract while the default Runtime remains usable with Browserless disabled.",
+      "reuse_check": "Uses environment interpolation already supported by Compose and keeps all secrets outside repository source.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/audit-log.js",
+      "change": "A",
+      "purpose": "Provide NINO's native bounded append-only runtime LOGS journal with hash-chain verification and sensitive-field minimization.",
+      "rationale": "Runtime lifecycle evidence must survive process restarts and expose tampering without logging credentials, task payloads or browser content.",
+      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
+      "tests": [
+        "runtime/agent/audit-log.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/audit-log.test.js",
+      "change": "A",
+      "purpose": "Verify native LOGS append ordering, sensitive-field filtering, bounded queries, restart verification and tamper detection.",
+      "rationale": "The internal audit journal is a foundational observability component and needs deterministic offline integrity regressions.",
+      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
+      "tests": [
+        "runtime/agent/audit-log.test.js"
       ]
     }
   ]

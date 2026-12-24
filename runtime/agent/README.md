@@ -2,7 +2,7 @@
 
 ## What this adds
 
-A portable Node.js worker core with a durable local task journal, a single-process lock, idempotent enqueue, leases with fencing tokens, heartbeat renewal, restart recovery, bounded retries, task timeouts, and graceful shutdown. An authenticated HTTP adapter provides task submission and status inspection.
+A portable Node.js worker core with a durable local task journal, a single-process lock, idempotent enqueue, leases with fencing tokens, heartbeat renewal, restart recovery, bounded retries, task timeouts, and graceful shutdown. A bounded in-process worker pool runs multiple independent claim/heartbeat/handler loops against the same serialized store. An authenticated HTTP adapter provides task submission and status inspection.
 
 This is an executable runtime core, not a claim that a cloud worker has already been deployed or that the NINO Android app is connected to it.
 
@@ -36,7 +36,7 @@ The client also exposes `enqueue(task)`, `getTask(taskId)`, `metrics()`, and `wa
 
 Use `createFileStore` and `createRuntimeAgent` from `runtime-agent.js` inside a trusted host process. Producers must submit structured JSON payloads through `store.enqueue` while the same process owns the store lock. Register handlers explicitly in code; never derive a handler from task text or evaluate task payloads.
 
-A task handler must be idempotent, respect its AbortSignal, avoid storing credentials in payloads/results, and use explicit host authorization for any external side effect. v1 serializes one task at a time per state file and does not support multi-host shared-file operation.
+A task handler must be idempotent, respect its AbortSignal, avoid storing credentials in payloads/results, and use explicit host authorization for any external side effect. The Runtime supports bounded concurrent worker lanes inside one owning Node.js process (default command-base setting: two; configurable from one to eight). Every lane has a distinct lease owner and shares the same in-process serialized file store. The process lock still permits only one process to own a state file; multiple processes or hosts must not share this JSON journal. True horizontal scaling requires a transactional shared backend and atomic claim implementation.
 
 ## Persistence and 24/7 hosting
 
@@ -64,6 +64,16 @@ For a Linux host with Node.js 20+, install the repository runtime files under `/
 - Android background execution is subject to OS lifecycle and battery restrictions; this Node worker is not yet embedded as an Android foreground service.
 - Docker restart policy and systemd restart-on-failure recover process exits. A failed health check is an alert signal and must be monitored; it does not itself prove the worker is processing tasks or automatically repair every degraded state.
 - No cloud service is deployed by this repository change. Actual 24/7 operation requires a host, secret provisioning, durable storage and operator-approved network exposure.
+
+## Bounded in-process worker pool
+
+The command-base worker starts with two concurrent worker lanes by default. Set `NINO_RUNTIME_WORKER_COUNT` to an integer from 1 to 8 to tune concurrency. Each lane claims tasks using a distinct lease owner, renews its own heartbeat, and emits `worker_id` in task lifecycle LOGS. `/v1/status` reports `worker_count`, `active_workers`, and `worker_ids`. The lanes share the existing durable queue and policy-registered handlers; this is concurrency within one process, not multiple independent hosts or provider-backed AI agents. The single-process file lock remains in force. Do not launch multiple processes against the same JSON state file.
+
+## Runtime self-repair supervisor
+
+The worker starts a local self-repair supervisor after the persistent agent is ready. Every 15 seconds by default it checks queue counts, invokes the existing expired-lease recovery, and restarts an unexpectedly offline in-process agent. Automatic agent restarts are capped at three per five-minute rolling window. Configure with `NINO_RUNTIME_REPAIR_INTERVAL_MS`, `NINO_RUNTIME_REPAIR_MAX_RESTARTS`, and `NINO_RUNTIME_REPAIR_WINDOW_MS`. Structured `runtime.repair.*` events are emitted to the existing runtime log stream. The supervisor never runs task-supplied commands, edits repository files, clears corrupt journals, deletes task history, merges, or deploys. A restart budget exhaustion or corrupt/persistence-failed journal requires operator inspection.
+
+This is in-process recovery only: it cannot revive a host or Node process that has exited. systemd/Docker restart policies remain responsible for process-level restart. The supervisor is activated when the worker is actually deployed and started; repository integration alone does not provision or start a host.
 
 ## Recovery and operational boundaries
 

@@ -1,8 +1,8 @@
 services:
   nino-runtime:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ../..
+      dockerfile: runtime/agent/Dockerfile
     image: nino-persistent-runtime:local
     container_name: nino-persistent-runtime
     init: true
@@ -24,8 +24,15 @@ services:
       NINO_RUNTIME_AGENT_ID: nino-runtime-core
       NINO_RUNTIME_GITHUB_REPOSITORY: ${NINO_RUNTIME_GITHUB_REPOSITORY:-NINO-MARIO/NINO}
       NINO_RUNTIME_GITHUB_TOKEN: ${NINO_RUNTIME_GITHUB_TOKEN:-}
+      NINO_RUNTIME_BROWSERLESS_URL: ${NINO_RUNTIME_BROWSERLESS_URL:-}
+      NINO_RUNTIME_BROWSERLESS_TOKEN: ${NINO_BROWSERLESS_TOKEN:-}
     ports:
       - "127.0.0.1:${NINO_RUNTIME_PORT:-8787}:8787"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - nino-runtime-data:/data
     healthcheck:

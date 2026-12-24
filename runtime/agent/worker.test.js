@@ -103,8 +103,13 @@ async function run() {
     assert.equal((await health.json()).state, 'idle');
     const runtimeStatus = await fetch(base + '/v1/status', { headers: { authorization: 'Bearer ' + token } });
     assert.equal(runtimeStatus.status, 200);
-    const supported = (await runtimeStatus.json()).runtime.supported_task_types;
-    for (const type of ['runtime.health-check', 'runtime.github.pr-status', 'runtime.github.commit-checks', 'runtime.github.main-branch']) {
+    const runtimeSnapshot = (await runtimeStatus.json()).runtime;
+    const supported = runtimeSnapshot.supported_task_types;
+    assert.equal(runtimeSnapshot.worker_count, 2, 'command-base worker must start with two bounded worker lanes');
+    assert.equal(runtimeSnapshot.active_workers, 0);
+    assert.ok(supported.includes('runtime.logs.status'));
+    assert.ok(supported.includes('runtime.logs.query'));
+    for (const type of ['runtime.health-check', 'runtime.logs.status', 'runtime.logs.query', 'runtime.github.pr-status', 'runtime.github.commit-checks', 'runtime.github.main-branch']) {
       assert.ok(supported.includes(type), 'worker must register ' + type);
     }
 
@@ -132,6 +137,12 @@ async function run() {
     await stopWorker(child);
     child = null;
     assert.ok(fs.existsSync(statePath), 'worker must persist its journal before graceful exit');
+    const logPath = statePath + '.logs.jsonl';
+    assert.ok(fs.existsSync(logPath), 'worker must persist its native LOGS journal');
+    const logEvents = fs.readFileSync(logPath, 'utf8').trim().split(/\r?\n/).map(line => JSON.parse(line).event);
+    assert.ok(logEvents.includes('runtime.starting'));
+    assert.ok(logEvents.includes('runtime.listening'));
+    assert.ok(logEvents.includes('runtime.shutdown_requested'));
 
     child = startWorker(env);
     await waitForLine(child, event => event.type === 'runtime.listening');

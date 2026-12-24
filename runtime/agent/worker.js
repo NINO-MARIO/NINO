@@ -4,7 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
+const { createAuditLog } = require('./audit-log');
 const { createRuntimeHttpServer } = require('./http-adapter');
+const { createRepairSupervisor } = require('./repair-supervisor');
+const { createBrowserlessProvider } = require('./browserless-provider');
+const { createBrowserlessSessionBroker } = require('./browserless-session-broker');
 const { createGitHubReadOnlyHandlers } = require('./github-observer');
 const { createPolicyEngine } = require('../security/policy-engine');
 const { createDockerSandboxProvider } = require('../security/sandbox-provider');
@@ -18,7 +22,17 @@ if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
 const statePath = path.resolve(process.env.NINO_RUNTIME_STATE_PATH || '.nino/runtime/state.json');
 const host = process.env.NINO_RUNTIME_HOST || '127.0.0.1';
 const port = Number(process.env.NINO_RUNTIME_PORT || 8787);
+const auditLog = createAuditLog({ filePath: process.env.NINO_RUNTIME_LOG_PATH || statePath + '.logs.jsonl' });
+function emitEvent(event) {
+  process.stdout.write(JSON.stringify(event) + '\n');
+  auditLog.append(event).catch(error => {
+    process.stderr.write('NINO audit log append failed: ' + String(error.message || error) + '\n');
+  });
+}
+let browserSessions = null;
 const handlers = {
+  'runtime.logs.status': async () => auditLog.status(),
+  'runtime.logs.query': async payload => ({ entries: await auditLog.query({ limit: payload.limit }) }),
   ...createGitHubReadOnlyHandlers({
     repository: process.env.NINO_RUNTIME_GITHUB_REPOSITORY || 'NINO-MARIO/NINO',
     token: process.env.NINO_RUNTIME_GITHUB_TOKEN || '',
@@ -31,6 +45,32 @@ const handlers = {
     checked_at: new Date().toISOString(),
   }),
 };
+
+if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSERLESS_TOKEN) {
+  if (!process.env.NINO_RUNTIME_BROWSERLESS_URL || !process.env.NINO_RUNTIME_BROWSERLESS_TOKEN) {
+    throw new Error('NINO_RUNTIME_BROWSERLESS_URL and NINO_RUNTIME_BROWSERLESS_TOKEN must be configured together');
+  }
+  const browserless = createBrowserlessProvider({
+    baseUrl: process.env.NINO_RUNTIME_BROWSERLESS_URL,
+    token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
+  });
+  handlers['runtime.cloud-browser.health'] = async () => browserless.health();
+  handlers['runtime.cloud-browser.capabilities'] = async () => browserless.capabilities();
+  browserSessions = createBrowserlessSessionBroker({
+    baseUrl: process.env.NINO_RUNTIME_BROWSERLESS_URL,
+    token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
+    maxSessions: Number(process.env.NINO_RUNTIME_BROWSER_MAX_SESSIONS || 1),
+    sessionTtlMs: Number(process.env.NINO_RUNTIME_BROWSER_SESSION_TTL_MS || 240000),
+    onEvent: emitEvent,
+  });
+  handlers['runtime.cloud-browser.session.open'] = async (payload, context) =>
+    browserSessions.open(payload.owner_id, context.signal);
+  handlers['runtime.cloud-browser.session.command'] = async payload =>
+    browserSessions.command(payload.owner_id, payload.session_id, payload.method, payload.params || {});
+  handlers['runtime.cloud-browser.session.close'] = async payload =>
+    browserSessions.close(payload.owner_id, payload.session_id);
+  handlers['runtime.cloud-browser.session.status'] = async () => browserSessions.status();
+}
 
 let taskTimeoutMs = 10000;
 if (process.env.NINO_RUNTIME_ENABLE_COMMANDS === 'true') {
@@ -97,31 +137,47 @@ const agent = createRuntimeAgent({
   pollMs: Number(process.env.NINO_RUNTIME_POLL_MS || 1000),
   leaseMs: 30000,
   taskTimeoutMs,
+  workerCount: Number(process.env.NINO_RUNTIME_WORKER_COUNT || 2),
   handlers,
-  onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+  onEvent: emitEvent,
 });
 const server = createRuntimeHttpServer({ store, agent, token });
+const repairSupervisor = createRepairSupervisor({
+  store,
+  agent,
+  intervalMs: Number(process.env.NINO_RUNTIME_REPAIR_INTERVAL_MS || 15000),
+  maxRestarts: Number(process.env.NINO_RUNTIME_REPAIR_MAX_RESTARTS || 3),
+  restartWindowMs: Number(process.env.NINO_RUNTIME_REPAIR_WINDOW_MS || 300000),
+  onEvent: emitEvent,
+});
 
 let stopping = false;
 async function shutdown(signal) {
   if (stopping) return;
   stopping = true;
-  process.stdout.write(JSON.stringify({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() }) + '\n');
+  emitEvent({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() });
   await new Promise(resolve => server.close(() => resolve()));
+  if (browserSessions) await browserSessions.closeAll();
+  await repairSupervisor.stop();
   await agent.stop();
+  await auditLog.close();
 }
 process.once('SIGINT', () => shutdown('SIGINT').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
 process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stderr.write(String(error) + '\n'); process.exitCode = 1; }));
 
 (async () => {
+  await auditLog.open();
+  await auditLog.append({ type: 'runtime.starting', at: new Date().toISOString(), host, port });
   await agent.start();
+  repairSupervisor.start();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
-  process.stdout.write(JSON.stringify({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() }) + '\n');
+  emitEvent({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() });
 })().catch(async error => {
   process.stderr.write('NINO runtime failed to start: ' + String(error.message || error) + '\n');
   await agent.stop().catch(() => {});
+  await auditLog.close().catch(() => {});
   process.exitCode = 1;
 });
