@@ -39,6 +39,25 @@ function validateCommand(command) {
   return ['/bin/sh', '-lc', command.shell];
 }
 
+function resolveWorkspace(workspaceRoot, workspacePath) {
+  if (typeof workspaceRoot !== 'string' || !path.isAbsolute(workspaceRoot) ||
+      typeof workspacePath !== 'string' || !path.isAbsolute(workspacePath)) {
+    throw new Error('absolute configured workspaceRoot and task workspacePath are required');
+  }
+  const root = fs.realpathSync(workspaceRoot);
+  const rootStat = fs.statSync(root);
+  if (!rootStat.isDirectory()) throw new Error('configured workspaceRoot must be a directory');
+  const stat = fs.lstatSync(workspacePath);
+  if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('workspace must be a real directory, not a symlink');
+  const workspace = fs.realpathSync(workspacePath);
+  const relative = path.relative(root, workspace);
+  if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+    throw new Error('workspace must be a child directory inside the configured workspaceRoot');
+  }
+  if (workspace.includes(',')) throw new Error('workspace path cannot contain a comma for Docker mount syntax');
+  return workspace;
+}
+
 function dockerRunArgs(options, workspace, command, name) {
   const args = [
     'run', '--rm', '--name', name,
@@ -50,6 +69,7 @@ function dockerRunArgs(options, workspace, command, name) {
     '--security-opt=no-new-privileges:true',
     '--pids-limit', String(options.pidsLimit),
     '--memory', options.memory,
+    '--memory-swap', options.memory,
     '--cpus', String(options.cpus),
     '--user', '1000:1000',
     '--workdir', '/workspace',
@@ -65,6 +85,9 @@ function createDockerSandboxProvider(options = {}) {
   const config = Object.assign({}, DEFAULTS, options);
   const spawnProcess = options.spawn || spawn;
   const allowedImages = new Set(options.allowedImages || [DEFAULTS.image]);
+  if (typeof config.workspaceRoot !== 'string' || !path.isAbsolute(config.workspaceRoot)) {
+    throw new Error('an absolute task workspaceRoot is required');
+  }
   if (!allowedImages.has(config.image)) throw new Error('sandbox image is not in the configured image allowlist');
   if (!Number.isInteger(config.timeoutMs) || config.timeoutMs < 100 || config.timeoutMs > 600000 ||
       !Number.isInteger(config.outputLimitBytes) || config.outputLimitBytes < 1024 ||
@@ -85,10 +108,7 @@ function createDockerSandboxProvider(options = {}) {
     if (typeof request.workspacePath !== 'string' || !path.isAbsolute(request.workspacePath)) {
       throw new Error('an absolute task workspace path is required');
     }
-    const stat = fs.lstatSync(request.workspacePath);
-    if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error('workspace must be a real directory, not a symlink');
-    const workspace = fs.realpathSync(request.workspacePath);
-    if (workspace.includes(',')) throw new Error('workspace path cannot contain a comma for Docker mount syntax');
+    const workspace = resolveWorkspace(config.workspaceRoot, request.workspacePath);
     const timeoutMs = request.timeoutMs === undefined ? config.timeoutMs : request.timeoutMs;
     if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > config.timeoutMs) {
       throw new Error('task timeout exceeds configured sandbox bounds');
@@ -98,12 +118,13 @@ function createDockerSandboxProvider(options = {}) {
     const startedAt = Date.now();
     const stdout = [], stderr = [];
     let outputBytes = 0, truncated = false, settled = false, timedOut = false;
-    let child;
+    let child, timer, forceTimer;
     const result = await new Promise((resolve, reject) => {
       const finish = (error, value) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        clearTimeout(forceTimer);
         if (error) reject(error); else resolve(value);
       };
       try { child = spawnProcess('docker', args, { shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); }
@@ -118,7 +139,13 @@ function createDockerSandboxProvider(options = {}) {
         }
         if (data.length > remaining) {
           truncated = true;
-          if (child && !child.killed) child.kill('SIGTERM');
+          if (child && child.exitCode === null && child.signalCode === null) {
+            child.kill('SIGTERM');
+            forceTimer = setTimeout(() => {
+              if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+            }, 1500);
+            forceTimer.unref();
+          }
         }
       };
       child.stdout.on('data', collect(stdout, 'stdout'));
@@ -134,12 +161,15 @@ function createDockerSandboxProvider(options = {}) {
         sandbox: { backend: 'docker', network: 'none', readOnlyRoot: true, nonRoot: true },
         evidence: { containerName: name, commandDigest: crypto.createHash('sha256').update(JSON.stringify(command)).digest('hex') },
       }));
-      const timer = setTimeout(() => {
+      timer = setTimeout(() => {
         timedOut = true;
-        if (child && !child.killed) child.kill('SIGTERM');
-        setTimeout(() => {
-          if (child && !child.killed) child.kill('SIGKILL');
-        }, 1500).unref();
+        if (child && child.exitCode === null && child.signalCode === null) {
+          child.kill('SIGTERM');
+          forceTimer = setTimeout(() => {
+            if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+          }, 1500);
+          forceTimer.unref();
+        }
       }, timeoutMs);
     });
     // --rm cleans up after normal exit. On client timeout/stream interruption,
@@ -160,4 +190,4 @@ function createDockerSandboxProvider(options = {}) {
   return Object.freeze({ backend: 'docker', execute });
 }
 
-module.exports = { DEFAULTS, validateCommand, dockerRunArgs, createDockerSandboxProvider };
+module.exports = { DEFAULTS, validateCommand, resolveWorkspace, dockerRunArgs, createDockerSandboxProvider };
