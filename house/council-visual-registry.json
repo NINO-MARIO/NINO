@@ -139,13 +139,13 @@
     "policy": "Do not assign any observed figure to a persona based on decorative labels alone; do not mark portraits verified."
   },
   "reporting_icons": {
-    "status": "temporary_glyphs_only",
+    "status": "temporary_ascii_tokens_only",
     "mapping": {
-      "intj-raven": "🧭",
-      "intp-lumen": "🔎",
-      "entj-vesper": "📐",
-      "entp-kiro": "🧪",
-      "nino-synthesis": "🌸"
+      "intj-raven": "R",
+      "intp-lumen": "L",
+      "entj-vesper": "V",
+      "entp-kiro": "K",
+      "nino-synthesis": "N"
     },
     "portrait_status": "reference_mapping_pending"
   }
