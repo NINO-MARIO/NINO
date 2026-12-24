@@ -1070,6 +1070,8 @@ for (const runtimeTest of [
 }
 
 
+
+
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');
 require('./guest-admission-model.test.js');
@@ -1077,4 +1079,32 @@ require('./clone-thinking-personas.test.js');
 require('./clone-thinking-adapter.test.js');
 require('./clone-thinking-bus-adapter.test.js');
 require('./repo-work-council.test.js');
-console.log('PASS ' + passed + ' checks');
+require('./repo-work-council-report.test.js');
+require('../tools/test/admission-policy.test.js');
+require('../tools/test/repo-conveyor-topology.test.js');
+require('../tools/test/repo-conveyor-execution-guard.test.js');
+require('../tools/test/github-stack-evidence.test.js');
+require('../tools/test/agent-input-trust-policy.test.js');
+require('../tools/test/github-agent-write-target.test.js');
+require('../tools/test/repo-bottleneck-engine.test.js');
+require('../tools/test/operator-decision-engine.test.js');
+
+const githubEvidenceSuite = require('./repo-work-council-github-evidence.test.js');
+Promise.resolve(githubEvidenceSuite)
+  .then(() => require('./repo-work-council-cli.test.js'))
+  .then(() => require('./repo-work-council-stack.test.js'))
+  .then(() => require('./repo-work-council-stack-cli.test.js'))
+  .then(() => {
+    for (const runtimeTest of [
+      'runtime-agent.test.js', 'runtime-server.test.js', 'runtime-client.test.js',
+      'worker.test.js', 'github-observer.test.js', 'deployment.test.js', 'command-handler.test.js',
+    ]) {
+      require('node:child_process').execFileSync(process.execPath, [
+        require('node:path').join(__dirname, '..', 'runtime', 'agent', runtimeTest),
+      ], { stdio: 'inherit' });
+    }
+    console.log('PASS ' + passed + ' checks');
+  }).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });

@@ -1,4 +1,11 @@
 [
+  ".github/workflows/autonomous-command-authority.yml",
+  "SKILLS.md",
+  "TASK_STATE.md",
+  "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
+  "docs/CI_EXTENDED_TOOLCHAIN.md",
+  "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md",
+  "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
   "skills/_gates.md",
   "skills/_overwrite.json",
   "skills/code/_title.md",
@@ -122,6 +129,10 @@
   "skills/system/repo-self/self-upgrade/Skill.md",
   "skills/system/repo-self/self-upgrade/notebook.md",
   "skills/system/repo-self/self-upgrade/scripts/check_syntax.js",
+  "skills/system/repo-self/tool-intelligence/Skill.md",
+  "skills/system/repo-self/tool-intelligence/notebook.md",
+  "skills/system/repo-self/workflow-quality/Skill.md",
+  "skills/system/repo-self/workflow-quality/notebook.md",
   "skills/work/_title.md",
   "skills/work/comms/_title.md",
   "skills/work/comms/management-talk/Skill.md",
@@ -129,5 +140,12 @@
   "skills/work/comms/management-talk/notebook.md",
   "skills/work/comms/visual-technical-report/Skill.md",
   "skills/work/comms/visual-technical-report/docs.md",
-  "skills/work/comms/visual-technical-report/notebook.md"
+  "skills/work/comms/visual-technical-report/notebook.md",
+  "tools/autonomous-command-authority.js",
+  "tools/autonomous-operation-ledger-postgres.js",
+  "tools/github-pr-mutation-adapter.js",
+  "tools/sql/autonomous-operation-ledger.sql",
+  "tools/test/autonomous-command-authority.test.js",
+  "tools/test/autonomous-operation-ledger-postgres.test.js",
+  "tools/test/github-pr-mutation-adapter.test.js"
 ]
