@@ -22,13 +22,13 @@
   --edge:var(--nino-atelier-line);
 }
 html,body{color:var(--nino-atelier-ink);-webkit-tap-highlight-color:transparent}
-body{background-color:var(--nino-atelier-bg)}
-h1,h2{color:var(--nino-atelier-violet)}
+body{background-color:var(--bg-low)}
+h1,h2{color:var(--accent)}
 .card,.tile,.drawer,.home-chat,.home-term{
   border-color:var(--nino-atelier-line);
 }
 .card{
-  background:linear-gradient(145deg,rgba(25,36,63,.94),rgba(12,19,37,.94));
+  background:var(--card);
   box-shadow:0 12px 30px rgba(0,0,0,.22);
 }
 button,input,select,textarea{font:inherit}
@@ -50,9 +50,9 @@ button{touch-action:manipulation}
   border-color:var(--nino-atelier-line);
   color:var(--nino-atelier-ink);
 }
-.btn:not(.ghost){background:linear-gradient(135deg,#8d7cff,#b5a4ff);color:#090d1d}
+.btn:not(.ghost){background:var(--accent);color:#090d1d}
 .status{color:var(--nino-atelier-cyan)}
-.stage{background-color:var(--nino-atelier-bg)}
+.stage{background-color:var(--bg-low)}
 .wall{border-color:rgba(181,164,255,.20)}
 .tile{
   border-color:rgba(181,164,255,.30);
