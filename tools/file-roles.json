@@ -565,5 +565,7 @@
   "docs/LOGS_ARCHITECTURE.md": "สถาปัตยกรรม LOGS: ขอบเขต observability, privacy, event schema, retention, external standards, and verification contract",
   "docs/knowledge-map.json": "แผนที่ความสัมพันธ์ระหว่าง source paths กับเอกสารความรู้ที่ต้องทบทวน",
   "tools/ci/knowledge-drift.js": "ตัวจำแนกผลกระทบ source-to-knowledge แบบ deterministic และ read-only สำหรับ PR Watchdog",
-  "tools/test/knowledge-drift.test.js": "Regression tests ของ Knowledge Drift Detector; เรียกผ่าน terminal-agent-workspace.test.js"
+  "tools/test/knowledge-drift.test.js": "Regression tests ของ Knowledge Drift Detector; เรียกผ่าน terminal-agent-workspace.test.js",
+  "android/app/src/main/java/app/nino/core/RingLog.java": "Native diagnostic ring, credential/query redaction, control-character neutralization, rotating file retention, and bounded crash reports",
+  "android/app/src/test/java/app/nino/core/RingLogTest.kt": "Android JVM regression tests for native LOGS credential redaction, line-injection resistance, and bounded ring retention"
 }
