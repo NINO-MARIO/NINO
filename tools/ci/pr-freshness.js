@@ -13,6 +13,30 @@ function assessPullRequest({ eventBaseSha = null, liveBaseSha, comparison }) {
   if (comparison.status === 'diverged') reasons.push('PR head and current base have diverged');
   return { stale: reasons.length > 0, reasons, behindBy, status: comparison.status };
 }
+function assessDocsImpact({ files, body = '' }) {
+  if (!Array.isArray(files) || files.some(file => typeof file !== 'string' || !file.trim())) {
+    throw new Error('changed file list is missing or malformed');
+  }
+  if (typeof body !== 'string') throw new Error('pull request body is malformed');
+  const docsChanged = files.some(file =>
+    /^(docs\/|README(?:\.[^/]+)?$|NOW\.md$|ARCHITECTURE\.md$|DECISIONS\.md$|PROJECT_MAP\.md$|SKILLS\.md$|TASK_STATE\.md$|BUILD_STATE\.md$|[^/]+\.md$)/i.test(file)
+  );
+  if (docsChanged) return { status: 'docs-changed', reason: 'At least one documentation or generated-state file changed.', docsChanged: true };
+  const marker = /<!--\s*nino-docs:\s*none\s*\|\s*reason:\s*([^>]+?)\s*-->/i.exec(body);
+  const reason = marker && marker[1] ? marker[1].trim() : '';
+  if (reason.length >= 12) return { status: 'not-needed', reason, docsChanged: false };
+  return { status: 'review-required', reason: 'No documentation file changed and no explicit no-documentation reason was declared.', docsChanged: false };
+}
+async function pullRequestFiles(repo, number, token) {
+  const files = [];
+  for (let page = 1; page <= 30; page += 1) {
+    const batch = await githubJson(apiUrl(repo, 'pulls/' + number + '/files?per_page=100&page=' + page), token);
+    if (!Array.isArray(batch)) throw new Error('GitHub changed-file response is malformed');
+    files.push(...batch.map(item => item && item.filename).filter(name => typeof name === 'string'));
+    if (batch.length < 100) return files;
+  }
+  throw new Error('PR changed-file list exceeded the safe pagination limit');
+}
 function apiUrl(repo, path) { return 'https://api.github.com/repos/' + repo + '/' + path; }
 async function githubJson(url, token) {
   const response = await fetch(url, {headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','User-Agent':'NINO-CI-Freshness-Watchdog'},signal:AbortSignal.timeout(20000)});
@@ -43,6 +67,24 @@ async function run() {
       ...(result.reasons.length?result.reasons.map(x=>'- **'+x+'**'):['- PR is current against the live base.']),
       '',result.stale?'Refresh the branch through its owning work lane, resolve conflicts, push a new head, and rerun checks. This monitor never rebases, force-pushes, or merges.':'No branch refresh is required at this checkpoint.'
     ];
+    let docsImpact;
+    try {
+      const changedFiles = await pullRequestFiles(repo, pr.number, token);
+      docsImpact = assessDocsImpact({ files: changedFiles, body: pr.body || '' });
+    } catch (error) {
+      docsImpact = { status: 'unknown', reason: 'Could not inspect PR documentation impact: ' + error.message };
+    }
+    lines.push('', docsImpact.status === 'docs-changed' ? '## ✅ Documentation impact: documentation files changed' :
+      docsImpact.status === 'not-needed' ? '## ℹ️ Documentation impact: declared not needed' :
+      docsImpact.status === 'unknown' ? '## ⚠️ Documentation impact: unknown' :
+      '## ⚠️ Documentation impact: review required');
+    lines.push('- ' + docsImpact.reason);
+    if (docsImpact.status === 'review-required') {
+      lines.push('- Action: update relevant documentation, or add this explicit PR-body declaration: `<!-- nino-docs: none | reason: explain why documentation is unnecessary -->`.');
+      console.log('::warning title=Documentation impact not declared::Review whether this PR needs documentation updates; this is advisory and does not block merging.');
+    } else if (docsImpact.status === 'unknown') {
+      console.log('::warning title=Documentation impact could not be inspected::Check the PR changed-file list manually.');
+    }
     writeSummary(lines.join('\n'));
     if(result.stale){console.error('::error title=PR base is stale::'+result.reasons.join('; '));process.exitCode=1;}
     return;
@@ -67,4 +109,4 @@ async function run() {
   writeSummary(lines.join('\n'));
 }
 if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## ❌ CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
-module.exports={assessPullRequest};
+module.exports={assessPullRequest,assessDocsImpact};
