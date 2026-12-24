@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var T = { redLines: 500, yelLines: 200, nbRed: 500, nbYel: 300, rootCap: 6000, ptrMin: 25, ptrMax: 140, lateAt: 45 };
+  var T = { redLines: 500, yelLines: 200, nbRed: 500, nbYel: 300, rootCap: 6000, ptrMin: 25, ptrMax: 140, lateAt: 45, lineWarn: 180, shelfBooks: 12 };
   var VAGUE = /ทั่วไป|ต่างๆ|ฯลฯ|ที่เกี่ยวข้อง|ตามสมควร|เมื่อเหมาะสม|ถ้าจำเป็น|หลายอย่าง|ทุกอย่าง|ช่วยเหลือ/;
   var BROAD = /^(วิธี|ปัญหา|กฎ|เรื่อง|ข้อมูล|ความรู้|คู่มือ|แนวทาง|หลักการ|ภาพรวม)/;
   var TRIG = /เมื่อ|ก่อน|หลัง|ถ้า|ตอน|ใช้ใน|เรียกเครื่องมือ/;
@@ -27,11 +27,51 @@
     return o;
   }
 
+
+  function lineIssues(t) {
+    var out = [], ls = String(t == null ? '' : t).split('\n'), inFence = false, headings = {}, previous = '';
+    ls.forEach(function (line, i) {
+      line = line.replace(/\r$/, '');
+      var n = i + 1, trim = line.trim();
+      if (/^\s*```/.test(line)) { inFence = !inFence; previous = ''; return; }
+      if (inFence || !trim) { previous = ''; return; }
+      if (/\s+$/.test(line)) out.push({ level: 'yellow', line: n, msg: 'มีช่องว่างท้ายบรรทัด', fix: 'ลบช่องว่างท้ายบรรทัด' });
+      if (/\t/.test(line)) out.push({ level: 'yellow', line: n, msg: 'ใช้ tab ในบรรทัดข้อความ', fix: 'ใช้ช่องว่างแทน tab เพื่อให้รูปแบบสม่ำเสมอ' });
+      if (line.length > T.lineWarn) out.push({ level: 'yellow', line: n, msg: 'บรรทัดยาว ' + line.length + ' ตัวอักษร (เกิน ' + T.lineWarn + ')', fix: 'แบ่งเป็นหัวข้อย่อยหรือหลายบรรทัด โดยรักษาความหมายเดิม' });
+      var h = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(trim);
+      if (h) {
+        var key = h[1] + ' ' + h[2].toLowerCase();
+        if (headings[key]) out.push({ level: 'yellow', line: n, msg: 'หัวข้อซ้ำกับบรรทัด ' + headings[key], fix: 'รวมเนื้อหาไว้ใต้หัวข้อเดียว หรือเปลี่ยนชื่อให้แยกหน้าที่ชัดเจน' });
+        else headings[key] = n;
+      }
+      if (previous && previous === trim) out.push({ level: 'yellow', line: n, msg: 'ข้อความซ้ำติดกันกับบรรทัด ' + (n - 1), fix: 'ตรวจว่าซ้ำโดยไม่ตั้งใจหรือไม่' });
+      previous = trim;
+    });
+    return out;
+  }
+
+  function volumeGroups(books) {
+    var groups = {};
+    books.forEach(function (b) {
+      var m = /^(.*?)(?:[-_ ](?:vol(?:ume)?[-_ ]*)?)0*(\d+)$/i.exec(b.shelf);
+      if (!m || !m[1]) return;
+      var key = b.cat + '/' + m[1].replace(/[-_ ]+$/, '');
+      (groups[key] = groups[key] || { category: b.cat, series: m[1].replace(/[-_ ]+$/, ''), volumes: {} }).volumes[Number(m[2])] = 1;
+    });
+    return Object.keys(groups).map(function (k) {
+      var g = groups[k];
+      g.numbers = Object.keys(g.volumes).map(Number).sort(function (a, b) { return a - b; });
+      g.count = g.numbers.length;
+      delete g.volumes;
+      return g;
+    }).filter(function (g) { return g.count > 1; }).sort(function (a, b) { return (a.category + '/' + a.series).localeCompare(b.category + '/' + b.series); });
+  }
+
   function audit(fs, opts) {
     opts = opts || {};
     var keys = fs.keys(), rd = function (k) { var v = fs.read(k); return v == null ? null : String(v); };
     var out = [], touched = {};
-    function add(level, where, msg, fix) { out.push({ level: level, where: where, msg: msg, fix: fix || '' }); touched[where] = 1; }
+    function add(level, where, msg, fix) { out.push({ level: level, where: where, msg: msg, fix: fix || '' }); touched[String(where).replace(/\/notebook\.md(?::L\d+)?$/, '').replace(/:L\d+$/, '')] = 1; }
     var books = keys.filter(function (k) { return /^skills\/[^\/]+\/[^\/]+\/[^\/]+\/Skill\.md$/.test(k); }).sort().map(function (k) {
       var p = k.split('/'); return { file: k, path: k.slice(0, -8), cat: p[1], shelf: p[2], name: p[3], where: p[1] + '/' + p[2] + '/' + p[3] };
     });
@@ -52,7 +92,9 @@
         else if (nn > T.nbYel) add('yellow', b.where, 'สมุดจดยาว ' + nn + ' บรรทัด (เกิน ' + T.nbYel + ')', 'บีบสมุดจดตาม notebook-keeping');
       }
       if ((L[0] || '').trim() !== '# ' + b.name) add('yellow', b.where, 'บรรทัดที่ 1 ควรเป็น "# ' + b.name + '"', 'แก้บรรทัดแรกให้ตรงชื่อเล่ม');
-      pointerIssues(L[1]).forEach(function (i) { add(i[0], b.where, i[1], i[2]); });
+      pointerIssues(L[1]).forEach(function (i) { add(i[0], b.where + ':L2', i[1], i[2]); });
+      lineIssues(t).forEach(function (i) { add(i.level, b.where + ':L' + i.line, i.msg, i.fix); });
+      if (nb != null) lineIssues(nb).forEach(function (i) { add(i.level, b.where + '/notebook.md:L' + i.line, i.msg, i.fix); });
       var seen = {};
       (t.match(/skills\/[A-Za-z0-9_\-\/]+\.(?:json|md|js)/g) || []).forEach(function (r) {
         if (!seen[r] && keys.indexOf(r) < 0) { seen[r] = 1; add('red', b.where, 'ชี้ไฟล์ที่ไม่มีจริง: ' + r, 'แก้ path หรือสร้างไฟล์'); }
@@ -80,6 +122,15 @@
     books.forEach(function (b) { (shelves[b.cat + '/' + b.shelf] = shelves[b.cat + '/' + b.shelf] || []).push(b.name); });
     Object.keys(shelves).forEach(function (sh) {
       var ns = shelves[sh];
+      if (ns.length > T.shelfBooks) {
+        var shelfName = sh.split('/')[1], baseName = shelfName.replace(/[-_ ](?:vol(?:ume)?[-_ ]*)?0*\d+$/i, ''), maxVolume = 0;
+        books.forEach(function (b) {
+          if (b.cat !== sh.split('/')[0]) return;
+          var vm = new RegExp('^' + esc(baseName) + '[-_ ](?:vol(?:ume)?[-_ ]*)?0*(\\d+)$', 'i').exec(b.shelf);
+          if (vm) maxVolume = Math.max(maxVolume, Number(vm[1]));
+        });
+        add('yellow', sh, 'ชั้นนี้มี ' + ns.length + ' เล่ม เกินขนาดแนะนำ ' + T.shelfBooks + ' เล่ม', 'เพิ่มชั้นเล่มถัดไปในหมวดเดิม เช่น ' + baseName + '-' + String(maxVolume + 1).padStart(2, '0') + ', ' + baseName + '-' + String(maxVolume + 2).padStart(2, '0') + ' แล้วเชื่อมทุกเล่มด้วยดัชนีซีรีส์ โดยไม่ย้ายหรือลบต้นฉบับอัตโนมัติ');
+      }
       if (ns.length < 2) return;
       var ok = gates.some(function (g) { return ns.every(function (n) { return mentions(g, n); }); });
       if (!ok) add('yellow', sh, 'ชั้นนี้มี ' + ns.length + ' เล่ม (' + ns.join(', ') + ') แต่ไม่มีประตูตัดสินใจครบทุกเล่มใน skills/_gates.md', 'เพิ่ม 1 บรรทัด: หัวข้อ | เงื่อนไข → เล่ม ; เงื่อนไข → เล่ม');
@@ -96,16 +147,130 @@
       });
     }
 
+    var volumes = volumeGroups(books);
+    volumes.forEach(function (g) {
+      var nums = g.numbers, missing = [];
+      for (var vi = nums[0]; vi <= nums[nums.length - 1]; vi++) if (nums.indexOf(vi) < 0) missing.push(vi);
+      if (missing.length) add('yellow', g.category + '/' + g.series, 'ชุดเล่มมีลำดับขาด: ' + missing.join(', '), 'ตรวจว่ามีชั้นเล่มที่ตกหล่นหรือไม่; ไม่ต้องสร้างเล่มเปล่าโดยอัตโนมัติ');
+    });
+
     var red = 0, yellow = 0;
     out.forEach(function (x) { if (x.level === 'red') red++; else yellow++; });
     var green = books.filter(function (b) { return !touched[b.where]; }).length;
-    return { books: books.length, red: red, yellow: yellow, green: green, issues: out, greenList: books.filter(function (b) { return !touched[b.where]; }).map(function (b) { return b.where; }) };
+    return { books: books.length, red: red, yellow: yellow, green: green, volumes: volumes, issues: out, greenList: books.filter(function (b) { return !touched[b.where]; }).map(function (b) { return b.where; }) };
   }
 
   function format(res, o) {
     o = o || {};
     var a = !!o.ansi, L = [], c = function (k, s) { return a ? COL[k] + s + COL.off : s; };
     L.push('หอสมุดสกิล ' + res.books + ' เล่ม · ' + c('red', WORD.red + ' ' + res.red) + ' · ' + c('yellow', WORD.yellow + ' ' + res.yellow) + ' · ' + c('green', WORD.green + ' ' + res.green));
+    if (res.volumes && res.volumes.length) L.push('ซีรีส์หลายเล่ม: ' + res.volumes.map(function (g) { return g.category + '/' + g.series + ' [' + g.numbers.join(', ') + ']'; }).join(' · '));
+    var order = { red: 0, yellow: 1 };
+    res.issues.slice().sort(function (x, y) { return order[x.level] - order[y.level] || (x.where < y.where ? -1 : x.where > y.where ? 1 : 0); }).forEach(function (x) {
+      L.push(c(x.level, '● ' + WORD[x.level]) + '  ' + x.where + ' — ' + x.msg);
+      if (x.fix) L.push((a ? COL.dim : '') + '   แก้: ' + x.fix + (a ? COL.off : ''));
+    });
+    if (o.all) res.greenList.forEach(function (w) { L.push(c('green', '● ' + WORD.green) + '  ' + w); });
+    if (!res.red && !res.yellow) L.push(c('green', '✓ ทุกเล่มสีเขียว'));
+    else L.push((a ? COL.dim : '') + 'ตรวจตำแหน่งที่รายงาน แล้วแก้เฉพาะสาเหตุ; pointer และประตูตัดสินใจให้แก้ตามเงื่อนไขของแต่ละรายการ จากนั้นตรวจซ้ำ' + (a ? COL.off : ''));
+    return L.join('\n');
+  }
+
+  function current() {
+    var lib = window.ninoLib, ag = window.ninoAgent;
+    if (!lib || !lib.fs) return null;
+    var root = null;
+    try { root = ag && ag.skill ? ag.skill.get() : null; } catch (e) { }
+    return audit(lib.fs, { root: root });
+  }
+  function report(o) {
+    var r = current();
+    return r ? format(r, o) : 'หอสมุดยังไม่พร้อม (ninoLib)';
+  }
+
+  var call = null;
+  function findBook(n) {
+    var lib = window.ninoLib;
+    if (!lib || !lib.fs) return null;
+    var k = lib.fs.keys().filter(function (x) { var p = x.split('/'); return p.length === 5 && p[4] === 'Skill.md' && p[3] === n; })[0];
+    return k ? { name: n, path: k, text: lib.fs.read(k) } : null;
+  }
+
+  var dt = window.dispatchTool;
+  if (typeof dt === 'function') {
+    window.dispatchTool = async function (c) {
+      if (c && c.name === 'lib_health') {
+        try { return { ok: true, result: report({ ansi: false, all: !!(c.args && c.args.all) }), error: null }; }
+        catch (e) { return { ok: false, result: null, error: String(e && e.message || e) }; }
+      }
+      return dt.apply(this, arguments);
+    };
+  }
+
+  var hs = window.handleUserSend;
+  if (typeof hs === 'function') {
+    window.handleUserSend = function () {
+      try {
+        call = null;
+        var inp = document.getElementById('prompt-input'), rp = typeof currentCharacter !== 'undefined' && currentCharacter && currentCharacter.mode === 'roleplay';
+        var m = inp && !rp && /^\/([a-z][a-z0-9-]*)(?:\s+([\s\S]*))?$/.exec(inp.value.trim());
+        var b = m && findBook(m[1]);
+        if (b) {
+          call = b;
+          inp.value = (m[2] || '').trim() || '(ใช้สกิล ' + b.name + ')';
+          if (typeof toast === 'function') toast('ผู้ใช้เรียกสกิล ' + b.name + ' — แนบเข้าพรอมต์ของงานนี้', 'ok');
+        }
+      } catch (e) { call = null; }
+      return hs.apply(this, arguments);
+    };
+  }
+
+  var bp = window.buildSystemPrompt;
+  if (typeof bp === 'function') {
+    window.buildSystemPrompt = function () {
+      var out = bp.apply(this, arguments);
+      try {
+        if (call) out += '\n\n## SKILL ที่ผู้ใช้เรียกเอง (/' + call.name + ') — ปฏิบัติตามเล่มนี้ในงานนี้ ไม่ต้องเลือกเอง\n' + String(call.text || '').slice(0, 6000);
+        out += '\n\nlib_health {all?} ตรวจสุขภาพหอสมุด (สีแดง/เหลือง/เขียว) · ผู้ใช้เรียกสกิลเองได้ด้วย /ชื่อเล่ม ในช่องแชท';
+      } catch (e) { }
+      return out;
+    };
+  }
+
+  window.ninoLibHealth = { audit: audit, format: format, report: report, current: current, pointerIssues: pointerIssues, lineIssues: lineIssues, volumeGroups: volumeGroups, findBook: findBook, limits: T, activeCall: function () { return call; } };
+})();
+      if (!ok) add('yellow', sh, 'ชั้นนี้มี ' + ns.length + ' เล่ม (' + ns.join(', ') + ') แต่ไม่มีประตูตัดสินใจครบทุกเล่มใน skills/_gates.md', 'เพิ่ม 1 บรรทัด: หัวข้อ | เงื่อนไข → เล่ม ; เงื่อนไข → เล่ม');
+    });
+
+    if (opts.root != null) {
+      var rt = String(opts.root);
+      if (rt.length > T.rootCap) add('red', 'Skill.md (ราก)', 'ยาว ' + rt.length + ' ตัวอักษร เกิน ' + T.rootCap + ' — ถูกตัดตอนแนบพรอมต์ทุกรอบ', 'ย้ายข้อเท็จจริงไป NOW.md เหลือแต่กติกา');
+      else if (rt.length > T.rootCap * 0.85) add('yellow', 'Skill.md (ราก)', 'ยาว ' + rt.length + ' ตัวอักษร ใกล้เพดาน ' + T.rootCap, 'เริ่มตัดส่วนที่ไม่ใช่กติกา');
+      rt.split('\n').forEach(function (l, i) {
+        var points = /skill_read|สกิล\s/.test(l) || Object.keys(names).some(function (n) { return mentions(l, n); });
+        var v = points && ROOT_VAGUE.exec(l);
+        if (v) add('yellow', 'Skill.md (ราก)', 'บรรทัด ' + (i + 1) + ' ชี้ไปสกิลด้วยคำคลุมเครือ "' + v[0] + '": ' + l.trim().slice(0, 60), 'เปลี่ยนเป็นเงื่อนไขที่สังเกตได้ เช่น ผลเครื่องมือขึ้น , diff แตะไฟล์ [ล็อก]');
+      });
+    }
+
+    var volumes = volumeGroups(books);
+    volumes.forEach(function (g) {
+      var nums = g.numbers, missing = [];
+      for (var vi = nums[0]; vi <= nums[nums.length - 1]; vi++) if (nums.indexOf(vi) < 0) missing.push(vi);
+      if (missing.length) add('yellow', g.category + '/' + g.series, 'ชุดเล่มมีลำดับขาด: ' + missing.join(', '), 'ตรวจว่ามีชั้นเล่มที่ตกหล่นหรือไม่; ไม่ต้องสร้างเล่มเปล่าโดยอัตโนมัติ');
+    });
+
+    var red = 0, yellow = 0;
+    out.forEach(function (x) { if (x.level === 'red') red++; else yellow++; });
+    var green = books.filter(function (b) { return !touched[b.where]; }).length;
+    return { books: books.length, red: red, yellow: yellow, green: green, volumes: volumes, issues: out, greenList: books.filter(function (b) { return !touched[b.where]; }).map(function (b) { return b.where; }) };
+  }
+
+  function format(res, o) {
+    o = o || {};
+    var a = !!o.ansi, L = [], c = function (k, s) { return a ? COL[k] + s + COL.off : s; };
+    L.push('หอสมุดสกิล ' + res.books + ' เล่ม · ' + c('red', WORD.red + ' ' + res.red) + ' · ' + c('yellow', WORD.yellow + ' ' + res.yellow) + ' · ' + c('green', WORD.green + ' ' + res.green));
+    if (res.volumes && res.volumes.length) L.push('ซีรีส์หลายเล่ม: ' + res.volumes.map(function (g) { return g.category + '/' + g.series + ' [' + g.numbers.join(', ') + ']'; }).join(' · '));
     var order = { red: 0, yellow: 1 };
     res.issues.slice().sort(function (x, y) { return order[x.level] - order[y.level] || (x.where < y.where ? -1 : x.where > y.where ? 1 : 0); }).forEach(function (x) {
       L.push(c(x.level, '● ' + WORD[x.level]) + '  ' + x.where + ' — ' + x.msg);
@@ -178,5 +343,5 @@
     };
   }
 
-  window.ninoLibHealth = { audit: audit, format: format, report: report, current: current, pointerIssues: pointerIssues, findBook: findBook, limits: T, activeCall: function () { return call; } };
+  window.ninoLibHealth = { audit: audit, format: format, report: report, current: current, pointerIssues: pointerIssues, lineIssues: lineIssues, volumeGroups: volumeGroups, findBook: findBook, limits: T, activeCall: function () { return call; } };
 })();
