@@ -163,6 +163,7 @@ function createBrowserlessSessionBroker(options = {}) {
     shuttingDown = true;
     for (const session of Array.from(sessions.values())) {
       remove(session, 'Browserless session broker is shutting down');
+      emit('closed', { owner_id: session.ownerId, reason: 'runtime_shutdown' });
       try { session.socket.close(1001, 'runtime shutdown'); } catch (_) {}
     }
     clearInterval(sweeper);
