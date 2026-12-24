@@ -95,3 +95,5 @@ The launch lobby, Android home room, settings page, and app store are standalone
 The launch lobby uses a separate local `lobby.css` layer because its intro controller injects its own runtime presentation rules. The lobby theme override is intentionally scoped to the lobby classes, uses no external resources, and leaves the intro timing, video fallback, skip action, and handoff navigation untouched.
 
 Embedded standalone games keep their own art direction and interaction model; the Purple House system styles NINO's product shell and shared navigation, not unrelated game content.
+
+The launch lobby stylesheet is explicitly included in the service worker's base offline asset set. This is required because the worker discovers local JavaScript entry points automatically but does not enumerate stylesheet links; adding the file to the base set keeps the lobby's new visual layer available on first offline launch.
