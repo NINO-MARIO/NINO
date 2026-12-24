@@ -28,6 +28,7 @@ async function run() {
   assert.equal(claimed.state, 'running');
   assert.equal(claimed.attempts, 1);
   await assert.rejects(store.complete(claimed.task_id, 'runtime-worker-other', claimed.fencing_token, { ok: true }), /stale fencing token/);
+  await assert.rejects(store.heartbeat(claimed.task_id, 'runtime-worker-001', claimed.fencing_token, 0), /lease duration is invalid/);
   await store.heartbeat(claimed.task_id, 'runtime-worker-001', claimed.fencing_token, 30000);
   await store.complete(claimed.task_id, 'runtime-worker-001', claimed.fencing_token, { echoed: 'hello' });
   assert.equal((await store.getTask(claimed.task_id)).state, 'completed');
@@ -46,6 +47,15 @@ async function run() {
 
   await store.enqueue({ task_id: 'task-runtime-unhandled', task_type: 'runtime.not-registered', payload: {} });
   assert.equal(await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']), null);
+  await assert.rejects(store.claimNext('runtime-worker-001', 1000, ['INVALID TYPE']), /allowed task types/);
+
+  await store.enqueue({ task_id: 'task-runtime-expired', task_type: 'runtime.expire', payload: {} });
+  const expiring = await store.claimNext('runtime-worker-001', 1000, ['runtime.expire']);
+  fakeClock.value += 1001;
+  await assert.rejects(store.complete(expiring.task_id, 'runtime-worker-001', expiring.fencing_token, { stale: true }), /expired or stale/);
+  await assert.rejects(store.heartbeat(expiring.task_id, 'runtime-worker-001', expiring.fencing_token, 1000), /expired or stale/);
+  await store.recoverExpired();
+  assert.equal((await store.getTask('task-runtime-expired')).state, 'queued');
 
   await store.enqueue({ task_id: 'task-runtime-recovery', task_type: 'runtime.echo', payload: { message: 'after-restart' } });
   const interrupted = await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']);
@@ -76,6 +86,17 @@ async function run() {
   assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-agent' && task.state === 'completed'));
   assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-recovery' && task.state === 'queued'));
   await recoveredAgent.stop();
+
+  // A producer write racing graceful close must be fully persisted before the lock is released.
+  await recoveredStore.open();
+  const pendingWrite = recoveredStore.enqueue({ task_id: 'task-runtime-close-drain', task_type: 'runtime.echo', payload: { durable: true } });
+  const closing = recoveredStore.close();
+  await Promise.all([pendingWrite, closing]);
+  const verifyStore = createFileStore({ statePath });
+  await verifyStore.open();
+  assert.equal((await verifyStore.getTask('task-runtime-close-drain')).payload.durable, true);
+  await verifyStore.close();
+
   fs.rmSync(root, { recursive: true, force: true });
   console.log('persistent runtime agent: regression assertions passed');
 }
