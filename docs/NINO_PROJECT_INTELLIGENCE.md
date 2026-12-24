@@ -50,6 +50,28 @@ The target is the smallest complete system, not the smallest line count or the f
 
 These principles guide engineering judgment rather than create blanket gates. A component is evaluated in its actual context, with evidence and proportionality; a narrowly scoped, optional capability should not be blocked by requirements intended for a different risk or workload.
 
+
+## Capability preservation and additive evolution
+
+NINO evolves by **combining proven strengths and extending the existing system**, not by treating a new agent's preferred architecture as a reason to replace what already works. Every contributor—human or AI, new or established—acts as a steward of accumulated capability.
+
+### Preservation contract
+
+1. **Inventory before intervention.** Before refactoring, replacing, consolidating, renaming, moving, disabling, or removing an existing component, inspect its callers, consumers, public interfaces, data formats, workflows, automation, tests, configuration, documentation, operational role, and known edge cases. Record what it does and which benefits it provides.
+2. **Preserve behavior, not just files.** Existing useful capabilities, safeguards, compatibility paths, automation pipelines, user-facing behavior, and parallel work lanes remain part of the system's contract even when their implementation changes.
+3. **Combine strengths first.** When two approaches overlap, identify the distinct advantages of each and seek a compatible composition or a feature-complete successor. Do not discard a capability merely because another implementation appears newer, cleaner, more fashionable, or simpler.
+4. **Prove parity before substitution.** A replacement must map old capabilities to their new equivalents, preserve required interfaces and data, and include regression/contract tests for important behaviors. Where exact parity is not appropriate, document the intentional behavior change and its impact.
+5. **Use staged, reversible transitions.** Prefer adapters, compatibility shims, dual-read/dual-write migration where suitable, feature flags, canaries, and rollback paths. Keep the old path available until the new path is verified in its real consumer context, unless a documented security or correctness emergency requires faster containment.
+6. **Earn deprecation with evidence.** Mark a capability as a deprecation candidate only after checking actual usage and dependencies. State the reason, affected consumers, migration route, replacement, owner, timeline or review trigger, and recovery plan.
+7. **Require explicit owner approval for destructive loss.** Deleting or irreversibly disabling an established useful capability, removing a workflow/automation path, breaking a compatibility contract, or discarding project data requires the owner's explicit approval after the impact and recovery options are presented. Routine additive changes and reversible refactors may proceed within their authorized scope.
+8. **Resolve conflicts by preserving the union of benefits.** If a proposed improvement conflicts with an existing feature, first redesign the integration to retain both sets of benefits. If that cannot be done safely, surface the trade-off and obtain a decision rather than silently choosing what to lose.
+
+### Required change record
+
+For any material change to an established component, record: previous capability and benefits; consumers and dependencies inspected; behavior retained; behavior changed; tests/evidence; migration and rollback; and any owner decision. A clean diff or passing new tests alone does not prove that old capabilities were preserved.
+
+This contract is a continuity and stewardship standard, not a freeze on architecture. NINO may modernize, consolidate, or replace internals when the successor demonstrably preserves or improves the required capability set and the transition is verified. The goal is cumulative progress: **new strengths added, existing strengths carried forward, regressions made visible, and no silent loss of capability.**
+
 ## Control-plane components
 
 | Component | Responsibility | Evidence boundary |
