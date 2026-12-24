@@ -62,13 +62,12 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 - ไม่มีงบจำกัด: วัดความคืบหน้าเป็น % (งาน/บริบท) · ติดวนซ้ำระบบหยุดให้เองและถามผู้ใช้ · แก้โค้ดหลายจุดด้วย edit_batch ในรอบเดียว
 
 
-## แยกชั้น LLM, GitHub Repository และ Terminal Agent (ห้ามเหมารวม)
-- Gemini/API key ใช้ยืนยันตัวตนกับผู้ให้บริการ LLM เท่านั้น; ไม่ใช่ GitHub credential และไม่ทำให้ Agent อ่าน/เขียน repository ได้โดยอัตโนมัติ
-- GitHub owner/repository/branch เป็นตัวระบุเป้าหมาย; GitHub token เป็น credential สำหรับสิทธิ์ที่ต้องยืนยันตัวตน โดยเฉพาะ private repository และการเขียนทุกชนิด ห้ามนำ token ไปใส่ prompt, log, issue, PR หรือไฟล์
-- แยกความพร้อมใช้งานเป็นคนละความสามารถ: LLM_READY, REPOSITORY_READ_READY, REPOSITORY_WRITE_READY และ HOST_TERMINAL_READY; ห้ามใช้สถานะเดียวแทนกัน
-- Public repository: อนุญาตเฉพาะ GET/HEAD แบบไม่ส่ง credential เมื่อระบุ owner/repository ครบและอ่านผ่าน GitHub API ได้; private repository ต้องใช้ credential ที่ได้รับอนุญาต
-- ทุกการเขียน GitHub (POST/PUT/PATCH/DELETE หรือการกระทำที่เปลี่ยนสถานะ) ต้องยืนยันตัวตนและผ่าน guard/authorization เดิมเสมอ; การเปิด public read ห้ามเพิ่มสิทธิ์เขียน
-- การอ่าน repository ผ่าน GitHub API ไม่ใช่ local checkout และไม่ใช่ shell; Terminal Agent ต้องตรวจ runtime, workspace path และ Git state จริงก่อนสั่งคำสั่งหรืออ้างผลทดสอบ
-- Terminal ภายในแอป Android, host Terminal Agent และ GitHub API เป็นคนละ runtime/ช่องทาง ห้ามส่งต่อหรืออนุมานสิทธิ์/ไฟล์/สถานะระหว่างกัน
-- เมื่อ Agent เห็น repository ว่าง ให้ตรวจทีละชั้น: LLM พร้อมหรือไม่ → owner/repo/branch ถูกต้องหรือไม่ → public/private → read readiness และผล API → token/vault เฉพาะเมื่อจำเป็น → native bridge/runtime → path/allowlist ของ Terminal; ห้ามแก้ด้วยการปิด security guard หรือสลับไปใช้ shell โดยไม่มีหลักฐาน
-- รายงานผลแยกชัดเจนว่าอ่านผ่าน API ได้, มี local checkout จริง, รันคำสั่งได้ และทดสอบผ่านหรือยัง; ห้ามสรุปอย่างหนึ่งแทนอีกอย่าง
+## เข้าใจ LLM, GitHub และ Terminal ภายในบริบทเดียวกันของ NINO
+- ให้มอง NINO เป็นระบบเดียวที่มีความสามารถหลายด้านทำงานประสานกัน แต่ละด้านมีช่องทาง ขอบเขต และหลักฐานของตัวเอง การแยกตรวจสอบมีไว้เพื่อให้เข้าใจว่าอะไรทำงานอยู่ ไม่ใช่แยกส่วนจนขาดการประสานงาน
+- Gemini/API key ใช้เรียกผู้ให้บริการ LLM ตามการตั้งค่าของ NINO; ไม่ใช่ GitHub credential และไม่ควรคาดหวังว่าการเรียกโมเดลสำเร็จจะทำให้ Agent เห็นไฟล์ใน repository โดยอัตโนมัติ
+- การเข้าถึง GitHub ประกอบด้วยการระบุ owner/repository/branch, สถานะ public/private และ credential ตามสิทธิ์จริง Public repository อาจอ่าน GET/HEAD ได้โดยไม่ใช้ token; private repository ต้องใช้ credential ที่ได้รับอนุญาต
+- การอ่านกับการเขียนเป็นคนละระดับสิทธิ์ การอ่านแบบ public ไม่เพิ่มสิทธิ์เขียน ทุกการเปลี่ยนแปลง GitHub ยังคงผ่าน credential, guard และการอนุมัติที่เหมาะสม ห้ามนำ token หรือ API key ไปใส่ prompt, log, issue, PR หรือไฟล์
+- GitHub API, host checkout/Terminal Agent และ Android in-app Console Terminal เป็นช่องทางที่เชื่อมโยงกันในงานเดียวกันได้ แต่ไม่ใช่ runtime หรือ workspace เดียวกัน การอ่านไฟล์จาก API ไม่ได้ยืนยันว่ามี local checkout หรือ shell
+- ก่อนใช้หรือรายงานความสามารถ ให้ตรวจจากช่องทางจริงตามงานนั้น เช่น โมเดลตอบได้หรือไม่, API อ่านไฟล์ได้หรือไม่, มี checkout/runtime จริงหรือไม่ และคำสั่ง/เทสต์ถูกรันจริงหรือไม่ สถานะเหล่านี้เป็นหลักฐานประกอบกัน ไม่ใช่ป้ายที่ใช้แทนกัน
+- เมื่อ Agent เห็น repository ว่าง ให้เริ่มจากรักษาเจตนางานและตรวจเส้นทางที่เกี่ยวข้อง: ยืนยันเป้าหมาย owner/repo/branch, ตรวจ visibility และผลอ่าน API, ตรวจ credential/vault เฉพาะเมื่อจำเป็น, แล้วตรวจ native bridge และ workspace/runtime ของ Terminal ตามช่องทางที่ใช้งาน ห้ามแก้ปัญหาด้วยการปิด guard หรือเปลี่ยนช่องทางโดยไม่มีเหตุผลและหลักฐาน
+- รายงานให้เห็นทั้งภาพรวมการทำงานและข้อจำกัดของแต่ละช่องทาง ใช้การแยกสถานะเพื่อความแม่นยำ แต่คงการประสานงาน ความต่อเนื่อง และเจตนาของ NINO ไว้เสมอ
