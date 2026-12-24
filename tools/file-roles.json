@@ -6,7 +6,7 @@
   ".github/workflows/pr-script-water-treatment.yml": "Trusted-base Script Water Treatment gate for all PRs targeting main; reads PR code as data and never executes it",
   ".github/workflows/terminal-agent-candidate-admission.yml": "Trusted read-only candidate CI: exact-commit syntax and focused tests only; no secrets, APK/OTA publication, or main promotion",
   ".github/workflows/terminal-agent-generated-metadata.yml": "Trusted workflow_run job that commits only generated metadata artifacts after exact-head candidate CI succeeds; candidate tests receive no write token",
-  ".gitignore": "รายการที่ git ไม่ติดตาม",
+  ".gitignore": "Repository ignore policy, including local persistent runtime state and temporary worker data",
   ".nojekyll": "บอก GitHub Pages ให้เสิร์ฟไฟล์ตามจริง (ไม่ผ่าน Jekyll)",
   "ARCHITECTURE.md": "หน้าเริ่มต้นสถาปัตยกรรม NINO และลิงก์ไปยังแผนผังสถาปัตยกรรมฉบับละเอียด",
   "BUILD_STATE.md": "สถานะ GitHub Actions, งาน Build, APK artifact, Release และหลักฐานที่ผูกกับ source SHA ล่าสุด",
@@ -524,5 +524,6 @@
   "runtime/agent/runtime-agent.js": "Persistent task runtime core: durable file-backed queue, leases, fencing tokens, recovery, bounded retry and graceful worker lifecycle",
   "runtime/agent/runtime-agent.test.js": "Regression tests for durable runtime queue, idempotency, lease fencing, restart recovery and worker execution",
   "runtime/agent/worker.js": "Minimal persistent worker process entrypoint with graceful shutdown and explicit health-check-only handler",
-  "runtime/agent/README.md": "Operator guide for starting, configuring, persisting, validating and safely hosting the NINO Persistent Runtime Agent"
+  "runtime/agent/README.md": "Operator guide for starting, configuring, persisting, validating and safely hosting the NINO Persistent Runtime Agent",
+  "runtime/": "Portable NINO persistent runtime implementation, worker process, durable task queue, lifecycle and regression tests"
 }
