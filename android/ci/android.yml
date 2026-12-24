@@ -104,6 +104,7 @@ jobs:
           node mim/tests/engine-tests.js
           node mim/tests/agent-core-test.js
           node mim/tests/knowledge-agent-adapter-test.js
+          node mim/tests/workspace-atomic-test.js
           node mim/tests/nadia-test.js
           node mim/tests/learn-test.js
           node mim/tests/eval-retrieval.js --gate
