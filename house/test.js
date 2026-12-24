@@ -1160,6 +1160,16 @@ check('data observatory: builds read-only lineage and catches broken manifest re
   assert.ok(drifted.findings.some(finding => finding.code === 'manifest-path-missing' && finding.path === 'home.json'));
 });
 
+check('data observatory: current NINO registry and manifest integrity', () => {
+  const actual = dataObservatory.scan(path.join(__dirname, '..'));
+  const errors = actual.findings.filter(finding => finding.severity === 'error');
+  console.log('Data Observatory live scan: ' + actual.summary.status +
+    ' | nodes=' + actual.summary.nodes + ' | edges=' + actual.summary.edges +
+    ' | warnings=' + actual.summary.warnings);
+  assert.strictEqual(errors.length, 0, errors.map(finding =>
+    finding.code + ': ' + finding.message).join('\\n'));
+});
+
 require('../runtime/security/security.test.js').run(check);
 for (const runtimeTest of [
   'runtime-agent.test.js', 'runtime-server.test.js', 'runtime-client.test.js',
