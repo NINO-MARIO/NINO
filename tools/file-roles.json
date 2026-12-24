@@ -565,5 +565,8 @@
   "runtime/agent/repair-supervisor.test.js": "Offline regression tests for Runtime self-repair lease recovery, bounded restarts, diagnostics and graceful shutdown.",
   "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md": "Architecture, safety boundaries, configuration and deployment limits for the Runtime self-repair supervisor.",
   "runtime/agent/worker-pool.test.js": "Offline regression tests for bounded concurrent worker lanes, distinct lease owners, durable task completion and graceful shutdown.",
-  "docs/RUNTIME_WORKER_POOL.md": "Architecture and safety contract for bounded in-process Runtime worker concurrency and future transactional horizontal scaling."
+  "docs/RUNTIME_WORKER_POOL.md": "Architecture and safety contract for bounded in-process Runtime worker concurrency and future transactional horizontal scaling.",
+  "runtime/agent/browserless-provider.js": "Optional authenticated adapter for the self-hosted Browserless cloud Chromium service; exposes bounded health evidence and never returns credentials.",
+  "runtime/agent/cloud-browser-provider.test.js": "Offline regression tests for Browserless URL validation, authentication, timeout handling and credential redaction.",
+  "docs/RUNTIME_CLOUD_BROWSER.md": "Cloud Browser architecture, optional self-hosted Browserless deployment, security boundaries, health integration and staged interactive-agent roadmap."
 }

@@ -6,6 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
 const { createRuntimeHttpServer } = require('./http-adapter');
 const { createRepairSupervisor } = require('./repair-supervisor');
+const { createBrowserlessProvider } = require('./browserless-provider');
 const { createGitHubReadOnlyHandlers } = require('./github-observer');
 const { createPolicyEngine } = require('../security/policy-engine');
 const { createDockerSandboxProvider } = require('../security/sandbox-provider');
@@ -32,6 +33,17 @@ const handlers = {
     checked_at: new Date().toISOString(),
   }),
 };
+
+if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSERLESS_TOKEN) {
+  if (!process.env.NINO_RUNTIME_BROWSERLESS_URL || !process.env.NINO_RUNTIME_BROWSERLESS_TOKEN) {
+    throw new Error('NINO_RUNTIME_BROWSERLESS_URL and NINO_RUNTIME_BROWSERLESS_TOKEN must be configured together');
+  }
+  const browserless = createBrowserlessProvider({
+    baseUrl: process.env.NINO_RUNTIME_BROWSERLESS_URL,
+    token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
+  });
+  handlers['runtime.cloud-browser.health'] = async () => browserless.health();
+}
 
 let taskTimeoutMs = 10000;
 if (process.env.NINO_RUNTIME_ENABLE_COMMANDS === 'true') {

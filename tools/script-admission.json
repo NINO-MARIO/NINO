@@ -154,15 +154,12 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.",
-      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions.",
-      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
+      "purpose": "Run the Browserless provider contract regression suite in the existing House test runner.",
+      "rationale": "The new optional provider must be included in the repository's normal offline regression path.",
+      "reuse_check": "Adds one test to the existing Runtime test list without creating another test runner or CI workflow.",
       "tests": [
+        "runtime/agent/cloud-browser-provider.test.js",
         "house/test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "HOUSE-TEST-RUNNER-ORCHESTRATION"
       ]
     },
     {
@@ -639,14 +636,13 @@
     },
     {
       "path": "runtime/agent/worker.js",
-      "change": "A",
-      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox providers and start a bounded in-process worker pool plus self-repair supervisor.",
-      "rationale": "Providers and worker concurrency are registered in trusted code and never selected from task text.",
-      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine, Docker Sandbox Provider, durable file store and bounded supervisor; command mode remains opt-in.",
+      "change": "M",
+      "purpose": "Register the optional Browserless health capability only when both trusted endpoint and token are configured.",
+      "rationale": "The cloud browser service remains opt-in and task payloads cannot supply or override its endpoint or credential.",
+      "reuse_check": "Extends the existing Runtime handler registry and durable task lifecycle; no second queue, policy engine, or execution runtime.",
       "tests": [
         "runtime/agent/worker.test.js",
-        "runtime/agent/worker-pool.test.js",
-        "runtime/agent/command-handler.test.js",
+        "runtime/agent/cloud-browser-provider.test.js",
         "house/test.js"
       ]
     },
@@ -729,10 +725,10 @@
     },
     {
       "path": "runtime/agent/deployment.test.js",
-      "change": "A",
-      "purpose": "Verify runtime Docker/systemd deployment definitions retain required hardening.",
-      "rationale": "Deployment artifacts must keep non-root, persistence and secret boundaries.",
-      "reuse_check": "Static assertions only; does not claim a host or Docker daemon is installed.",
+      "change": "M",
+      "purpose": "Assert the optional Browserless service remains version-pinned, profile-gated, token-protected, memory-configured and unpublished to host ports.",
+      "rationale": "Deployment drift could accidentally expose a browser-control endpoint or enable it in the default profile.",
+      "reuse_check": "Static assertions over Compose text; no Docker daemon, image pull or external service is required.",
       "tests": [
         "runtime/agent/deployment.test.js",
         "house/test.js"
@@ -842,6 +838,51 @@
       "tests": [
         "runtime/agent/worker-pool.test.js",
         "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-provider.js",
+      "change": "A",
+      "purpose": "Provide an optional authenticated health adapter for the self-hosted Browserless cloud Chromium service.",
+      "rationale": "The command base needs bounded evidence that its isolated browser service is reachable without exposing credentials or allowing task payloads to choose browser endpoints.",
+      "reuse_check": "Uses Node built-in fetch, fixed /active health path, trusted environment configuration and bounded abort timeout; no new package or browser-control authority is added.",
+      "tests": [
+        "runtime/agent/cloud-browser-provider.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/cloud-browser-provider.test.js",
+      "change": "A",
+      "purpose": "Verify Browserless endpoint validation, token authentication, bounded timeout, response handling and secret-safe evidence.",
+      "rationale": "Optional browser-service connectivity is a network boundary and must be deterministic under malformed configuration and failed probes.",
+      "reuse_check": "Uses injected fake fetch and Node assert only; no Docker daemon, external network, secret or browser process is required.",
+      "tests": [
+        "runtime/agent/cloud-browser-provider.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/compose.yaml",
+      "change": "M",
+      "purpose": "Add a pinned, opt-in Browserless Chromium service on the private Compose network with bounded concurrency, queue, session lifetime and no published host port.",
+      "rationale": "A cloud browser worker should be isolated from the Runtime container and unavailable unless the operator deliberately enables the cloud-browser profile and supplies a unique token.",
+      "reuse_check": "Uses the existing Compose deployment and Runtime network; adds no hosted account, paid cloud service, host port exposure, or change to the default Runtime profile.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+      "change": "A",
+      "purpose": "Document the optional cloud-browser service, activation, architecture, trust boundary, verification and remaining live-browser UI work.",
+      "rationale": "Operators must distinguish a self-hosted headless browser service from a full virtual desktop or a deployed always-on cloud computer.",
+      "reuse_check": "Describes the existing Runtime, Sandbox and Policy Engine and one optional Browserless service; no duplicate runtime or paid service is introduced.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "runtime/agent/cloud-browser-provider.test.js",
         "house/test.js"
       ]
     }

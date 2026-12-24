@@ -24,6 +24,8 @@ services:
       NINO_RUNTIME_AGENT_ID: nino-runtime-core
       NINO_RUNTIME_GITHUB_REPOSITORY: ${NINO_RUNTIME_GITHUB_REPOSITORY:-NINO-MARIO/NINO}
       NINO_RUNTIME_GITHUB_TOKEN: ${NINO_RUNTIME_GITHUB_TOKEN:-}
+      NINO_RUNTIME_BROWSERLESS_URL: ${NINO_RUNTIME_BROWSERLESS_URL:-}
+      NINO_RUNTIME_BROWSERLESS_TOKEN: ${NINO_BROWSERLESS_TOKEN:-}
     ports:
       - "127.0.0.1:${NINO_RUNTIME_PORT:-8787}:8787"
     volumes:
@@ -38,6 +40,21 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+
+
+  nino-browserless:
+    image: ghcr.io/browserless/chromium:v2.67.0
+    container_name: nino-browserless
+    profiles:
+      - cloud-browser
+    restart: unless-stopped
+    shm_size: "2gb"
+    environment:
+      TOKEN: ${NINO_BROWSERLESS_TOKEN:?Set NINO_BROWSERLESS_TOKEN to a unique secret}
+      CONCURRENT: 2
+      QUEUED: 4
+      TIMEOUT: 900000
+    # No published host port: only containers on this Compose network can reach it.
 
 volumes:
   nino-runtime-data:
