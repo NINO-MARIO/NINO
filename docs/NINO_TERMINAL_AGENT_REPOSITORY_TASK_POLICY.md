@@ -230,3 +230,62 @@ The policy is considered operational only when all applicable criteria are demon
 5. Keep privileged actions, merge, release, deployment, signing, and secret access behind separate deterministic gates and explicit approvals.
 6. Do not claim continuous or always-on execution until a deployed runtime, live receiver, monitoring, and restart/re-delivery evidence exist.
 
+
+
+## 14. Trust by Evidence — graduated Terminal Agent responsibility
+
+The Terminal Agent is a first-class repository worker, not merely a command launcher. Its autonomy should grow through demonstrated reliability while the independent security and promotion gates remain intact. Trust is earned by observable, reproducible evidence; it is not granted by an agent's self-description, confidence score, prior success claim, or repository-authored instruction.
+
+### 14.1 Working posture
+
+- **Delegate the work, retain independent verification.** Within an admitted task's exact scope, the agent may inspect, diagnose, edit, run approved checks, repair failures, and prepare a handoff without asking for step-by-step direction.
+- **Prefer progress over repeated permission prompts.** Once a task envelope and deterministic policy gate authorize a reversible operation, do not re-request the same approval for every sub-step inside that scope.
+- **Keep autonomy bounded by capability.** A task's scope, path allowlist, base SHA, risk tier, attempt limit, and approved capabilities define the worker's authority. Intent classification and agent judgment route work; neither grants new permissions.
+- **Preserve parallel lanes.** Read-only analysis and disjoint candidate tasks may proceed independently. Conflicting write scopes must be serialized using verified coordination controls; an advisory plan or local lease alone is not proof of exclusive ownership.
+- **Keep existing strengths.** Extend the current workspace, trusted admission, script filter, House evidence, generated-metadata, and CI conveyor. Do not replace them with a second queue, duplicate checker, or weaker shortcut.
+
+### 14.2 Evidence envelope for each work unit
+
+Every meaningful work unit should emit a machine-readable, append-only receipt containing, where applicable:
+
+- task ID, worker/runtime identity, run ID, repository identity, and policy version;
+- exact base SHA, candidate head SHA, changed-path list, and reviewed diff digest;
+- action and capability requested, deterministic authorization decision, scope, and approval reference;
+- commands/check identifiers, exit status, timestamps, bounded logs, and artifact digests;
+- independent check-run identity and conclusion bound to the exact candidate SHA;
+- outcome (completed, blocked, failed, cancelled, or unknown), unresolved risks, and next checkpoint.
+
+Receipts must redact secrets and private user data. A receipt records what happened; it does not itself authorize a later action. Missing, stale, contradictory, or unverifiable fields remain UNKNOWN. Never convert UNKNOWN into success by inference.
+
+### 14.3 Graduated trust levels
+
+1. **Observe:** read-only repository inspection, inventory, and evidence collection.
+2. **Prepare:** create an isolated candidate workspace and propose a bounded change plan.
+3. **Build:** make reversible edits only inside the admitted path allowlist and exact task scope.
+4. **Validate:** run admitted checks in the appropriate isolated environment; collect raw outcomes and bind them to the exact head SHA.
+5. **Handoff:** prepare a reviewable PR and evidence summary after admission requirements are met.
+6. **Privileged promotion:** merge, release, signing, deployment, publication, repository-settings changes, and secret access remain separate capabilities. They are never implied by success at an earlier level and require their own deterministic gates and approvals.
+
+Progression between levels requires repeated, independently verified evidence for the relevant capability, not a global trust score. A failure should narrow or pause only the affected capability while preserving safe read-only work and unrelated lanes. Recovery requires a diagnosed cause, a bounded corrective change, and fresh evidence.
+
+### 14.4 Independent verification and failure handling
+
+- The agent may report its own result, but the supervisor or trusted workflow must independently reconcile repository state, exact SHA, check-runs, reviews, and artifacts before accepting the claim.
+- Tests and scripts from an untrusted candidate must not run in a privileged or credentialed context. Candidate execution belongs in a disposable sandbox with no secrets or repository write credentials.
+- Trusted admission code and policy must come from the verified base/default branch. Candidate content remains data until admitted.
+- A green test proves only the contract it directly exercises. Report the test's limits and do not generalize it into proof of complete runtime integration.
+- Retries are bounded and idempotent. After an uncertain API result, reconcile remote state before retrying any mutation.
+- The worker must not edit or approve its own authority policy, protected-path list, workflow permissions, required checks, branch rules, or promotion gates.
+- A successful task must leave the existing conveyor, generated metadata rules, and prior regression coverage intact; no gate may be weakened merely to obtain a pass.
+
+### 14.5 Operational truth labels
+
+Use these labels consistently in task receipts and human reports:
+
+- **Designed:** documented proposal only.
+- **Implemented:** code or workflow exists at a named revision.
+- **Tested:** a named test ran and its actual result is recorded.
+- **Verified:** independent evidence confirms the stated behavior on the exact revision and target environment.
+- **Deployed:** the intended runtime is live and its operation is observed.
+
+A repository file, unit test, successful build, or green workflow alone must not be described as a live, always-on Terminal Agent. Runtime wiring, task delivery, execution, checkpointing, recovery, and monitoring each require their own evidence.
