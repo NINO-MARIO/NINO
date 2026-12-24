@@ -120,9 +120,9 @@ The distinction is intentional: documentation freshness requires an explicit dec
 The trusted PR Freshness Watchdog also subscribes to completion events from the existing House, Android, Flux-Sim, Script Filter Regression, and trusted PR-admission workflows.
 
 - The reporter runs from the trusted default-branch workflow context; it does not check out or execute PR-head code.
-- It reads the completed run's exact head SHA and Actions job/step conclusions through read-only GitHub API permissions.
-- It publishes a separate Step Summary identifying the upstream workflow, run URL, workflow execution SHA, associated PR and PR head SHA when supplied by GitHub, failed jobs/steps, and skipped jobs.
-- A failed, cancelled, timed-out, or otherwise attention-required upstream run makes the reporter run visibly fail as well. This creates a distinct notification path even when the upstream House test job stops before its normal report/comment step.
+- It reads the completed run's workflow-level conclusion, execution SHA, source URL, and associated PR/head SHA directly from the GitHub completion-event payload. It uses no Actions API permission.
+- It publishes a separate Step Summary identifying the upstream workflow, run URL, workflow execution SHA, associated PR and PR head SHA when supplied by GitHub. Job/step details remain available through the linked source run; the reporter does not infer that optional or skipped jobs passed.
+- Any upstream conclusion other than `success` (including skipped, cancelled, and timed-out) makes the reporter run visibly fail as well. This creates a distinct notification path even when the upstream House test job stops before its normal report/comment step.
 - It does not rerun workflows, post commands to agent sessions, modify PRs, merge, deploy, or change permissions.
 - This is event-driven, not a polling daemon. The upstream workflow completion event is the trigger; the existing scheduled freshness scan remains a separate daily safety net.
 
