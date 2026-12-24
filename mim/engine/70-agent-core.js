@@ -108,7 +108,7 @@
     const tools = new Map();
     let sequence = 0;
 
-    function record(journal, event) {
+    async function record(journal, event) {
       if (!journal || typeof journal.append !== 'function') return;
       try {
         const safe = Object.freeze({
@@ -117,8 +117,7 @@
           toolId: event.toolId || null, status: event.status || null,
           code: event.code || null, durationMs: Math.max(0, Number(event.durationMs) || 0)
         });
-        const result = journal.append(safe);
-        if (result && typeof result.catch === 'function') result.catch(() => {});
+        await journal.append(safe);
       } catch (_) {}
     }
 
@@ -198,16 +197,17 @@
       if (token.cancelled) return { taskId, status: STATUS.CANCELLED, errorCode: 'CANCELLED', steps: [] };
       const started = Date.now();
       const journal = opts.journal;
-      const context = typeof opts.contextProvider === 'function'
-        ? await opts.contextProvider({ taskId, goal, cancelToken: token })
-        : {};
+      let context = {};
       let plan;
       try {
         record(journal, { taskId, type: 'task.started', status: 'running' });
+        if (typeof opts.contextProvider === 'function') {
+          context = await timeout(opts.contextProvider({ taskId, goal, cancelToken: token }), config.stepTimeoutMs, () => token.cancel('context-timeout'));
+        }
         plan = normalizePlan(await timeout(makePlan(goal, cloneJson(context || {}, 16384), taskId, token), config.stepTimeoutMs, () => token.cancel('planner-timeout')));
       } catch (error) {
         const code = String(error && error.message || 'PLANNING_FAILED').slice(0, 100);
-        record(journal, { taskId, type: 'task.planning_failed', status: STATUS.FAILED, code });
+        await record(journal, { taskId, type: 'task.planning_failed', status: STATUS.FAILED, code });
         return { taskId, status: STATUS.FAILED, errorCode: code, steps: [], durationMs: Date.now() - started };
       }
 
@@ -215,14 +215,19 @@
       for (let index = 0; index < plan.steps.length; index++) {
         const step = plan.steps[index], descriptor = tools.get(step.toolId);
         if (token.cancelled) {
-          record(journal, { taskId, type: 'task.cancelled', step: index, status: STATUS.CANCELLED });
+          await record(journal, { taskId, type: 'task.cancelled', step: index, status: STATUS.CANCELLED });
           return { taskId, status: STATUS.CANCELLED, errorCode: 'CANCELLED', steps: results, durationMs: Date.now() - started };
+        }
+        if (Date.now() - started >= config.taskTimeoutMs) {
+          token.cancel('task-timeout');
+          await record(journal, { taskId, type: 'task.deadline_exceeded', step: index, status: STATUS.FAILED, code: 'TASK_TIMEOUT' });
+          return { taskId, status: STATUS.FAILED, errorCode: 'TASK_TIMEOUT', steps: results, durationMs: Date.now() - started };
         }
         const stepStarted = Date.now();
         if (descriptor.riskTier !== 'T0') {
           if (typeof opts.authorize !== 'function') {
             results.push({ toolId: step.toolId, status: STATUS.REJECTED, errorCode: 'AUTHORITY_REQUIRED' });
-            record(journal, { taskId, type: 'step.rejected', step: index, toolId: step.toolId, status: STATUS.REJECTED, code: 'AUTHORITY_REQUIRED' });
+            await record(journal, { taskId, type: 'step.rejected', step: index, toolId: step.toolId, status: STATUS.REJECTED, code: 'AUTHORITY_REQUIRED' });
             return { taskId, status: STATUS.REJECTED, errorCode: 'AUTHORITY_REQUIRED', steps: results, durationMs: Date.now() - started };
           }
           let allowed = false;
@@ -234,20 +239,22 @@
           } catch (_) { allowed = false; }
           if (!allowed) {
             results.push({ toolId: step.toolId, status: STATUS.REJECTED, errorCode: 'AUTHORIZATION_DENIED' });
-            record(journal, { taskId, type: 'step.rejected', step: index, toolId: step.toolId, status: STATUS.REJECTED, code: 'AUTHORIZATION_DENIED' });
+            await record(journal, { taskId, type: 'step.rejected', step: index, toolId: step.toolId, status: STATUS.REJECTED, code: 'AUTHORIZATION_DENIED' });
             return { taskId, status: STATUS.REJECTED, errorCode: 'AUTHORIZATION_DENIED', steps: results, durationMs: Date.now() - started };
           }
         }
 
         let output;
         try {
+          const remainingMs = config.taskTimeoutMs - (Date.now() - started);
+          if (remainingMs <= 0) throw new Error('TASK_TIMEOUT');
           output = await timeout(descriptor.execute(cloneJson(step.input, 8192), {
             taskId, goal, step: index, cancelToken: token
-          }), Math.min(config.stepTimeoutMs, Math.max(100, config.taskTimeoutMs - (Date.now() - started))), () => token.cancel('tool-timeout'));
+          }), Math.min(config.stepTimeoutMs, remainingMs), () => token.cancel('tool-timeout'));
         } catch (error) {
           const code = String(error && error.message || 'TOOL_EXECUTION_FAILED').slice(0, 100);
           results.push({ toolId: step.toolId, status: code === 'STEP_TIMEOUT' ? STATUS.UNVERIFIED : STATUS.FAILED, errorCode: code });
-          record(journal, { taskId, type: 'step.execution_failed', step: index, toolId: step.toolId, status: STATUS.FAILED, code, durationMs: Date.now() - stepStarted });
+          await record(journal, { taskId, type: 'step.execution_failed', step: index, toolId: step.toolId, status: STATUS.FAILED, code, durationMs: Date.now() - stepStarted });
           return { taskId, status: code === 'STEP_TIMEOUT' ? STATUS.UNVERIFIED : STATUS.FAILED, errorCode: code, steps: results, durationMs: Date.now() - started };
         }
 
@@ -259,21 +266,21 @@
         } catch (error) {
           const code = String(error && error.message || 'VERIFICATION_FAILED').slice(0, 100);
           results.push({ toolId: step.toolId, status: STATUS.UNVERIFIED, errorCode: code });
-          record(journal, { taskId, type: 'step.verification_failed', step: index, toolId: step.toolId, status: STATUS.UNVERIFIED, code, durationMs: Date.now() - stepStarted });
+          await record(journal, { taskId, type: 'step.verification_failed', step: index, toolId: step.toolId, status: STATUS.UNVERIFIED, code, durationMs: Date.now() - stepStarted });
           return { taskId, status: STATUS.UNVERIFIED, errorCode: code, steps: results, durationMs: Date.now() - started };
         }
         const verified = verification === true || Boolean(verification && verification.ok === true);
         if (!verified) {
           const evidence = verification && Array.isArray(verification.evidence) ? cloneJson(verification.evidence, 4096) : [];
           results.push({ toolId: step.toolId, status: STATUS.UNVERIFIED, evidence });
-          record(journal, { taskId, type: 'step.unverified', step: index, toolId: step.toolId, status: STATUS.UNVERIFIED, durationMs: Date.now() - stepStarted });
+          await record(journal, { taskId, type: 'step.unverified', step: index, toolId: step.toolId, status: STATUS.UNVERIFIED, durationMs: Date.now() - stepStarted });
           return { taskId, status: STATUS.UNVERIFIED, errorCode: 'POST_ACTION_VERIFICATION_FAILED', steps: results, durationMs: Date.now() - started };
         }
         const evidence = verification && Array.isArray(verification.evidence) ? cloneJson(verification.evidence, 4096) : [];
         results.push({ toolId: step.toolId, status: STATUS.OK, output: cloneJson(output, 16384), evidence });
-        record(journal, { taskId, type: 'step.verified', step: index, toolId: step.toolId, status: STATUS.OK, durationMs: Date.now() - stepStarted });
+        await record(journal, { taskId, type: 'step.verified', step: index, toolId: step.toolId, status: STATUS.OK, durationMs: Date.now() - stepStarted });
       }
-      record(journal, { taskId, type: 'task.completed', status: STATUS.OK, durationMs: Date.now() - started });
+      await record(journal, { taskId, type: 'task.completed', status: STATUS.OK, durationMs: Date.now() - started });
       return { taskId, status: STATUS.OK, steps: results, durationMs: Date.now() - started };
     }
 
