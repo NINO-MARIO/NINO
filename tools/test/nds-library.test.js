@@ -143,9 +143,9 @@ function server() {
       await page.click('#lib-export');
       await sleep(700);
       const calls = await page.evaluate(() => window.__calls);
-      const last = await page.evaluate(() => ({ name: window.__last.name, mime: window.__last.mime, len: window.__last.data.length }));
+      const last = await page.evaluate(() => ({ name: window.__last.name, mime: window.__last.mime, len: window.__last.data.length, text: atob(window.__last.data) }));
       ok(calls.includes('saveFile'), 'the export asks the app to save the file');
-      ok(last.name === 'NINO-nds-library.json' && last.mime === 'application/json' && last.len > 100, `the saved file carries the library (${JSON.stringify(last)})`);
+      ok(last.name === 'NINO-nds-library.json' && last.mime === 'application/json' && last.len > 100 && last.text.includes('nino-nds-library'), `the saved file carries the library (${JSON.stringify({ name: last.name, mime: last.mime, len: last.len })})`);
       ok(downloads === 0, 'no browser download happens inside the app');
       ok(/บันทึกคลังตลับแล้ว/.test(await page.textContent('#toast')), 'a saved library is reported as saved');
       await page.evaluate(() => { window.__reply = { error: 'cancelled' }; });
