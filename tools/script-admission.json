@@ -1015,16 +1015,6 @@
       "current_capabilities": [
         "MIM-LOADER-ORDER-CONTRACT"
       ]
-    },
-    {
-      "path": "tools/lessons/lint-thai-json.js",
-      "change": "M",
-      "purpose": "Keep L3 JSON character validation Unicode-aware without weakening detection of unrelated scripts or hidden characters.",
-      "rationale": "The previous ASCII-oriented allowlist falsely rejected legitimate Latin-extended names and Council pictographs; context-scoped allowances and self-tests preserve the intended boundary.",
-      "reuse_check": "Extends the existing dependency-free Node linter with built-in regression cases; no external parser, runtime dependency, or parallel validation tool.",
-      "tests": [
-        "tools/lessons/lint-thai-json.js"
-      ]
     }
   ]
 }

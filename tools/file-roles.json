@@ -435,7 +435,7 @@
   "tools/lessons/ledger.json": "บันทึกความพลาดที่เกิดจริง พร้อมประตูที่จับได้ (ปิดแล้วต้องมีประตูจริง)",
   "tools/lessons/lint-evaluate.js": "ตรวจเทสต์เบราว์เซอร์ไม่ให้ page.evaluate ที่ไม่รับอาร์กิวเมนต์อ้างตัวแปรของ Node",
   "tools/lessons/lint-provider-source.js": "ตรวจ URL ผู้ให้บริการโมเดลในโค้ดว่ามีแหล่งอ้างอิงหรือป้าย ยังไม่ได้ตรวจ ไม่ได้ตรวจโฟลเดอร์เทสต์ บันทึก L4",
-  "tools/lessons/lint-thai-json.js": "L3 JSON character gate: Thai/Unicode Latin, basic symbols, and Council pictographs only in the approved reporting-icons field; rejects unrelated scripts and hidden characters.",
+  "tools/lessons/lint-thai-json.js": "ตรวจค่าและชื่อคีย์ในไฟล์ JSON ไม่ให้มีอักขระแปลกปลอม (ค่าไทยต้องเป็นไทย ละติน ตัวเลข สัญลักษณ์พื้นฐาน) บันทึก L3",
   "tools/make-manifests.py": "สร้าง home.json · skills/manifest.json · ai/manifest.json",
   "tools/make-now.js": "สร้าง NOW.md จากโค้ดจริง (--check = ตรวจว่าตรงไหม)",
   "tools/make-packs.py": "สร้าง packs/manifest.json (ขนาด+sha256+เวอร์ชันจากเนื้อไฟล์) --check = ตรวจว่าตรงไหม",
