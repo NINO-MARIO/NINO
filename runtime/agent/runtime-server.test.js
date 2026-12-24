@@ -11,7 +11,7 @@ async function run() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-runtime-http-'));
   const store = createFileStore({ statePath: path.join(root, 'state.json') });
   const agent = createRuntimeAgent({
-    store, agentId: 'runtime-http-test', pollMs: 20, leaseMs: 1000, taskTimeoutMs: 500,
+    store, agentId: 'runtime-http-test', pollMs: 100, leaseMs: 1000, taskTimeoutMs: 500,
     handlers: { 'runtime.echo': async payload => ({ echoed: payload.message }) },
   });
   const token = 'nino-test-token-' + 'x'.repeat(40);
