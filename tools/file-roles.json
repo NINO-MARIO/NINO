@@ -379,7 +379,7 @@
   "runtime/agent/runtime-agent.test.js": "Regression tests for durable queue, idempotency, lease fencing, retries, restart recovery and worker lifecycle.",
   "runtime/agent/runtime-client.test.js": "End-to-end regression tests for the authenticated runtime client SDK.",
   "runtime/agent/runtime-server.test.js": "Regression tests for authenticated HTTP intake, limits, idempotency and task completion.",
-  "runtime/agent/worker.js": "Trusted command-base entrypoint registering health, read-only GitHub observers, bounded worker pool, self-repair supervisor and optional policy-controlled sandbox command provider.",
+  "runtime/agent/worker.js": "Trusted command-base entrypoint registering health, read-only GitHub observers, optional Browserless liveness/capability probes, bounded worker pool, self-repair supervisor and optional policy-controlled sandbox command provider.",
   "runtime/agent/worker.test.js": "Process-level smoke tests for worker startup, authentication, default pool size, task execution, shutdown and restart persistence.",
   "runtime/security/command-handler.js": "Adapt persistent Runtime command tasks to the Policy Engine and Sandbox Provider using trusted task identity and workspace resolution.",
   "runtime/security/policy-engine.js": "Versioned capability registry and effect-based R0-R4 policy decisions; high-risk approvals require trusted host receipt verification.",
@@ -566,7 +566,7 @@
   "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md": "Architecture, safety boundaries, configuration and deployment limits for the Runtime self-repair supervisor.",
   "runtime/agent/worker-pool.test.js": "Offline regression tests for bounded concurrent worker lanes, distinct lease owners, durable task completion and graceful shutdown.",
   "docs/RUNTIME_WORKER_POOL.md": "Architecture and safety contract for bounded in-process Runtime worker concurrency and future transactional horizontal scaling.",
-  "runtime/agent/browserless-provider.js": "Optional authenticated adapter for the self-hosted Browserless cloud Chromium service; exposes bounded health evidence and never returns credentials.",
+  "runtime/agent/browserless-provider.js": "Optional authenticated Browserless adapter with bounded liveness and agent-capability probes; never returns credentials.",
   "runtime/agent/cloud-browser-provider.test.js": "Offline regression tests for Browserless URL validation, authentication, timeout handling and credential redaction.",
   "docs/RUNTIME_CLOUD_BROWSER.md": "Architecture, activation, resource tuning, security boundaries and staged roadmap for the optional self-hosted Browserless service.",
   "runtime/agent/compose.cloud-browser.yaml": "Optional Browserless Chromium Compose overlay with bounded CPU/RAM/PIDs, session queue/timeouts, pressure health checks and log rotation."
