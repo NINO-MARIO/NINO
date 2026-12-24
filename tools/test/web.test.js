@@ -151,6 +151,14 @@ ok(/none/.test(obs._format({ page: {}, app: {} })), 'empty report says none');
     errors: [{ t: Date.now(), tag: 'window', msg: 'password=hunter2' }],
     nativeLog: [{ l: 'E', tag: 'native', msg: 'api_key=native-secret' }], crash: 'Bearer crash-secret-value' });
   ok(!/page-secret|hunter2|native-secret|crash-secret-value/.test(report), 'diagnostic reports redact page, error, native-log, and crash secrets');
+
+  const forwarded = [];
+  const nativeCtx = load('js/obs.js', { NINO_NATIVE: true, ninoNative: { call(op, payload) { forwarded.push({ op, payload }); return Promise.resolve({}); } } });
+  nativeCtx.ninoObs.log('W', 'auth', 'token=native-forward-secret');
+  ok(forwarded[0] && forwarded[0].op === 'log.add' && /REDACTED/.test(forwarded[0].payload.msg) && !/native-forward-secret/.test(forwarded[0].payload.msg), 'native log forwarding receives sanitized messages only');
+  const failingNative = load('js/obs.js', { NINO_NATIVE: true, ninoNative: { call() { throw new Error('native bridge unavailable'); } } });
+  ok(failingNative.ninoObs.log('E', 'bridge', 'safe event') === undefined, 'synchronous native logging failure does not escape into the app');
+
 }
 {
   const bounded = load('js/obs.js').ninoObs;
