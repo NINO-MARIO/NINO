@@ -657,5 +657,10 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
+  "tools/registry-shards.js": "ตัวโหลดทะเบียนแบบแยกชิ้น (sharded) และกัน symlink สำหรับ tools/file-roles.d/ และ tools/script-admission.d/ แบบ fail closed",
+  "tools/test/registry-shards.test.js": "ชุดทดสอบเชิงกำหนดสำหรับ tools/registry-shards.js: ตรวจรวม shard เรียงลำดับ ป้องกัน key/path ซ้ำ schema ผิด และ symlink",
+  "tools/file-roles.d/README.md": "คู่มือรูปแบบไฟล์ shard ของ tools/file-roles.d/ เพื่อลดการแก้ tools/file-roles.json ชนกัน",
+  "tools/script-admission.d/README.md": "คู่มือรูปแบบไฟล์ shard ของ tools/script-admission.d/ เพื่อลดการแก้ tools/script-admission.json ชนกัน",
+  "docs/CONVEYOR_ANTI_BOTTLENECK.md": "คู่มือสถาปัตยกรรมลดคอขวดของสายพาน PR และรายการตั้งค่า GitHub ที่เจ้าของต้องเปิดก่อนใช้งาน auto-merge"
 }

@@ -6,6 +6,7 @@
           node tools/make-now.js --check    exit 1 if NOW.md is not what the code says
           node tools/make-now.js --root DIR  operate on another tree */
 const fs = require('fs'), path = require('path');
+const { loadFileRoles } = require('./registry-shards.js');
 
 function readIf(root, p) { try { return fs.readFileSync(path.join(root, p), 'utf8'); } catch (e) { return null; } }
 function walk(root, dir, out) {
@@ -109,7 +110,7 @@ function build(root) {
   const ver = readIf(root, 'version.js') || '';
   const V = (/NINO_VERSION='([^']+)'/.exec(ver) || [])[1] || '?', G = (/NINO_GEN=(\d+)/.exec(ver) || [])[1] || '?';
   const prot = protectedRegex(root), psrc = protectedSource(root);
-  const roles = JSON.parse(readIf(root, 'tools/file-roles.json') || '{}');
+  const roles = fs.existsSync(path.join(root, 'tools/file-roles.json')) ? loadFileRoles(root) : {};
   const files = walk(root, '');
   const lock = (rel) => (prot && prot.test(rel) ? '[ล็อก] ' : '');
   const L = [];
