@@ -162,7 +162,8 @@
         "runtime/agent/runtime-server.test.js",
         "house/test.js",
         "runtime/agent/deployment.test.js",
-        "runtime/agent/runtime-client.test.js"
+        "runtime/agent/runtime-client.test.js",
+        "runtime/agent/worker.test.js"
       ],
       "preserves": [
         "HOUSE-BUS-DELIVERY",
@@ -533,7 +534,8 @@
       "rationale": "A portable worker process is required to operate the persistent runtime while keeping unapproved capabilities unavailable by default.",
       "reuse_check": "Delegates queue, lease, persistence, lifecycle and authenticated HTTP controls to runtime-agent.js and http-adapter.js; no shell, provider, or arbitrary-code execution.",
       "tests": [
-        "runtime/agent/runtime-agent.test.js"
+        "runtime/agent/runtime-agent.test.js",
+        "runtime/agent/worker.test.js"
       ]
     },
     {
@@ -584,6 +586,16 @@
       "reuse_check": "Uses a temporary local server and local state only; no external network or provider.",
       "tests": [
         "runtime/agent/runtime-client.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker.test.js",
+      "change": "A",
+      "purpose": "Exercise the real worker process through startup, missing-token fail-closed behavior, authenticated health-task execution, graceful SIGTERM and persisted restart recovery.",
+      "rationale": "Unit tests alone cannot prove that the deployed process entrypoint starts, serves, stops and recovers as an always-on worker.",
+      "reuse_check": "Spawns only the repository's Node worker against a temporary loopback listener and temporary state file; no external network, shell or provider calls.",
+      "tests": [
+        "runtime/agent/worker.test.js"
       ]
     }
   ]
