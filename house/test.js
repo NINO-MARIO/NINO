@@ -1060,6 +1060,15 @@ check('agent resources: planner is deterministic, advisory and never writes assi
 });
 
 require('../runtime/security/security.test.js').run(check);
+for (const runtimeTest of [
+  'runtime-agent.test.js', 'runtime-server.test.js', 'runtime-client.test.js',
+  'worker.test.js', 'github-observer.test.js', 'deployment.test.js', 'command-handler.test.js',
+]) {
+  require('node:child_process').execFileSync(process.execPath, [
+    require('node:path').join(__dirname, '..', 'runtime', 'agent', runtimeTest),
+  ], { stdio: 'inherit' });
+}
+
 
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');

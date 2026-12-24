@@ -610,6 +610,139 @@
         "runtime/security/security.test.js",
         "house/test.js"
       ]
+    },
+    {
+      "path": "runtime/agent/runtime-agent.js",
+      "change": "A",
+      "purpose": "Persistent durable task queue with idempotent intake, leases, fencing, retry, recovery and graceful lifecycle.",
+      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state.",
+      "reuse_check": "Uses Node built-ins and one durable state file; no duplicate scheduler or task store.",
+      "tests": [
+        "runtime/agent/runtime-agent.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/http-adapter.js",
+      "change": "A",
+      "purpose": "Authenticated bounded HTTP intake, status and metrics for the persistent worker.",
+      "rationale": "The command base needs a real authenticated task submission surface.",
+      "reuse_check": "Uses Node HTTP/crypto, loopback default and bounded JSON; no provider authority.",
+      "tests": [
+        "runtime/agent/runtime-server.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker.js",
+      "change": "A",
+      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox command providers.",
+      "rationale": "Providers are registered in trusted code and never selected from task text.",
+      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine and Docker Sandbox Provider; command mode requires explicit host enablement.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "runtime/agent/command-handler.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/github-observer.js",
+      "change": "A",
+      "purpose": "Fixed-scope GET-only GitHub PR, check and main-branch observation handlers.",
+      "rationale": "Repository observation must not grant write or merge permissions.",
+      "reuse_check": "Uses fixed api.github.com paths and optional read-only token; no arbitrary URL or write method.",
+      "tests": [
+        "runtime/agent/github-observer.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/client.js",
+      "change": "A",
+      "purpose": "Bounded authenticated Runtime HTTP client for status, enqueue, task lookup and polling.",
+      "rationale": "Callers need one reusable client with HTTPS enforcement for remote endpoints.",
+      "reuse_check": "Uses structured JSON and never forwards credentials in task payloads.",
+      "tests": [
+        "runtime/agent/runtime-client.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-agent.test.js",
+      "change": "A",
+      "purpose": "Verify durable queue, idempotency, fencing, recovery, retries and graceful shutdown.",
+      "rationale": "Persistent execution invariants need deterministic offline regression coverage.",
+      "reuse_check": "Uses temporary local files and Node built-ins only.",
+      "tests": [
+        "runtime/agent/runtime-agent.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-server.test.js",
+      "change": "A",
+      "purpose": "Verify authenticated task intake, request bounds, duplicate handling and task completion.",
+      "rationale": "HTTP trust boundary must be tested independently from queue internals.",
+      "reuse_check": "Uses a temporary loopback server and local state only.",
+      "tests": [
+        "runtime/agent/runtime-server.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-client.test.js",
+      "change": "A",
+      "purpose": "Verify client SDK authentication, task polling and endpoint validation.",
+      "rationale": "Client request and response lifecycle needs regression coverage.",
+      "reuse_check": "Uses a temporary loopback server and injected local state only.",
+      "tests": [
+        "runtime/agent/runtime-client.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker.test.js",
+      "change": "A",
+      "purpose": "Verify worker process startup, fail-closed token handling, task execution and restart persistence.",
+      "rationale": "Process-level behavior is distinct from unit-level queue tests.",
+      "reuse_check": "Spawns only the repository worker on loopback with temporary state.",
+      "tests": [
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/github-observer.test.js",
+      "change": "A",
+      "purpose": "Verify GitHub observer fixed repository scope and GET-only contract.",
+      "rationale": "Read-only integration must not grow an implicit write path.",
+      "reuse_check": "Uses injected fake fetch responses; no external network.",
+      "tests": [
+        "runtime/agent/github-observer.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/deployment.test.js",
+      "change": "A",
+      "purpose": "Verify runtime Docker/systemd deployment definitions retain required hardening.",
+      "rationale": "Deployment artifacts must keep non-root, persistence and secret boundaries.",
+      "reuse_check": "Static assertions only; does not claim a host or Docker daemon is installed.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/command-handler.test.js",
+      "change": "A",
+      "purpose": "Verify Runtime -> Policy -> command handler -> sandbox provider contract and task-scoped workspace resolution.",
+      "rationale": "Command capability must be integrated without bypassing durable task lifecycle or policy.",
+      "reuse_check": "Uses a fake sandbox executor for offline integration; real Docker isolation is a separate host test.",
+      "tests": [
+        "runtime/agent/command-handler.test.js",
+        "house/test.js"
+      ]
     }
   ]
 }
