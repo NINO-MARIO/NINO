@@ -12,6 +12,10 @@ const service = fs.readFileSync(path.join(root, 'nino-runtime.service'), 'utf8')
 const envExample = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
 
 assert.match(dockerfile, /^FROM node:22-/m);
+assert.match(dockerfile, /^COPY --chown=node:node runtime\/agent\/ \/app\/$/m);
+assert.match(dockerfile, /^COPY --chown=node:node runtime\/security\/ \/security\/$/m);
+assert.match(compose, /context:\s*\.\.\/\.\./);
+assert.match(compose, /dockerfile:\s*runtime\/agent\/Dockerfile/);
 assert.match(dockerfile, /^USER node$/m);
 assert.match(dockerfile, /HEALTHCHECK/);
 assert.match(dockerfile, /CMD \["node", "worker\.js"\]/);
