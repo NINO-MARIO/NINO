@@ -13,6 +13,32 @@ function loadPlaywright() {
   throw new Error('playwright is not installed');
 }
 const MIMEA = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
+async function seedRom(page, meta, bytes) {
+  const base64 = Buffer.from(bytes).toString('base64');
+  await page.evaluate(async ({ meta, base64 }) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('nds-library', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('kv');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('kv', 'readwrite');
+      const store = transaction.objectStore('kv');
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      store.put([meta], 'roms');
+      store.put(bytes.buffer, 'rom:' + meta.id);
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onerror = () => { db.close(); reject(transaction.error); };
+      transaction.onabort = () => { db.close(); reject(transaction.error); };
+    });
+  }, { meta, base64 });
+  await page.reload({ waitUntil: 'load' });
+  await sleep(700);
+}
+
 function server() {
   return http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]);
@@ -46,9 +72,7 @@ function server() {
     console.log('== 1. export a library with one cartridge');
     const a = await newPage();
     const hdr = Buffer.alloc(0x400); hdr.write('LIBTEST', 0, 'ascii'); hdr.write('LIBT', 12, 'ascii');
-    const seed = { format: 'nino-nds-library', v: 1, roms: [{ meta: { id: 'libtest', title: 'LIBTEST', code: 'LIBT', size: hdr.length, name: 'nino-lib-test.nds' }, rom: hdr.toString('base64'), save: null, state: null }], settings: null };
-    await a.page.evaluate(async data => window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify(data)], { type: 'application/json' })), seed);
-    await sleep(300);
+    await seedRom(a.page, { id: 'libtest', title: 'LIBTEST', code: 'LIBT', size: hdr.length, name: 'nino-lib-test.nds' }, hdr);
     const [dl] = await Promise.all([a.page.waitForEvent('download'), a.page.click('#lib-export')]);
     await dl.saveAs(exported);
     const text = fs.readFileSync(exported, 'utf8');
@@ -62,7 +86,7 @@ function server() {
     console.log('== 2. import into a fresh profile: the cartridge is back on the shelf');
     const b = await newPage();
     ok((await b.page.$$eval('#shelf [data-play]', els => els.length)) === 0, 'the fresh shelf is empty');
-    await b.page.evaluate(async raw => window.NDS_LIBRARY.importLibrary(new Blob([raw], { type: 'application/json' })), text);
+    await b.page.evaluate(async raw => window.NDS_LIBRARY.importLibrary({ text: () => Promise.resolve(raw) }), text);
     await sleep(500);
     const titles = await b.page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
     ok(titles.some(t => /LIBTEST/.test(t)), `the imported cartridge is on the shelf (${titles.join('|')})`);
@@ -77,7 +101,7 @@ function server() {
     const c = await newPage();
     const badMessage = await c.page.evaluate(async () => {
       try {
-        await window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify({ hello: 1 })], { type: 'application/json' }));
+        await window.NDS_LIBRARY.importLibrary({ text: () => Promise.resolve(JSON.stringify({ hello: 1 })) });
         return '';
       } catch (e) { return String(e.message || e); }
     });
