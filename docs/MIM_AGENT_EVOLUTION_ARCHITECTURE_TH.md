@@ -264,3 +264,27 @@ NINO บันทึกผลเป็น `continue`, `revise`, `hold` หรื
 - Pinard — deterministic control, durable journals and persistent memory for agent orchestration: https://github.com/Genentech/pinard
 
 แหล่งภายนอกเป็นแนวคิด/implementation references ไม่ใช่ dependency ที่อนุมัติให้นำเข้าทันที ต้องตรวจ license, maintenance, supply-chain และ benchmark ก่อน reuse
+
+## 12. สถานะ implementation: Local Wiki Inbox (PR #417)
+
+ส่วนแรกของ Wiki intake ถูกเพิ่มเป็น **local, owner-reviewed inbox** ใน `mim/engine/71-knowledge-agent-adapter.js` โดยมีขอบเขตดังนี้:
+
+- รับเฉพาะข้อความที่ผู้ใช้หรือระบบภายในส่งเข้ามาโดยตรง ไม่ดึงเว็บหรือดาวน์โหลดข้อมูลเอง
+- เก็บใน local storage แยกคีย์ `nino_mim_wiki_inbox_v1` ไม่เปลี่ยนคีย์ KnowledgeStore เดิม
+- เก็บ source ID, ชื่อแหล่ง, URL (ถ้ามี), license label, เวลา import และ fingerprint สำหรับตรวจรายการซ้ำ
+- รายการใหม่เริ่มที่ `pending`; ค้นหาโดย Agent ไม่ได้จนกว่าเจ้าของจะ review เป็น `approved`
+- รายการ `rejected` และ `pending` ไม่ถูกนำไปใช้ตอบ
+- การค้น Wiki เป็น T0 read-only tool และตรวจผลซ้ำก่อนรายงานว่าผ่าน
+- ไม่มีการย้าย/คัดลอกเนื้อหาเข้า legacy KnowledgeStore อัตโนมัติ ไม่มี network egress และไม่มีการส่งเนื้อหา Wiki ไป GitHub
+
+API ภายใน:
+- `NINO.MiMWikiInbox.create({ storage })`
+- `inbox.ingest({ sourceId, sourceTitle, sourceUrl, license, text })`
+- `inbox.list(status)`, `inbox.review(id, 'approved'|'rejected', note)`
+- `inbox.searchApproved(query)`, `inbox.stats()`
+- `NINO.MiMAgentBridge.attach(store, retrieval).runWikiTask(query)`
+
+**ขอบเขตที่ยังไม่เสร็จ:** ยังไม่มี crawler, scheduled feed, parser สำหรับ ZIM/EPUB/PDF, vector embeddings, UI สำหรับ review, การต่อ Runtime Worker PR #415, หรือการยืนยันการทำงานบนอุปกรณ์จริง รายการ Wiki ที่อนุมัติแล้วเป็นคลังอ้างอิงแยกต่างหาก ยังไม่ใช่ความรู้ที่ถูกสอนเข้า legacy MiM memory
+
+การพัฒนาถัดไปควรเพิ่ม source adapters แบบเสียบได้ โดยให้ local file/import เป็นค่าเริ่มต้น และทำ adapter สำหรับ Kiwix/ZIM เป็นตัวเลือก offline archive ก่อนพิจารณาการดึงข้อมูลออนไลน์ ทั้งหมดต้องผ่าน provenance, license, duplicate detection, review และ regression gates
+
