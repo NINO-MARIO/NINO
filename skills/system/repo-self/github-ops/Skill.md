@@ -1,4 +1,5 @@
-# github-ops — GitHub session bootstrap and trusted PR admission
+# github-ops
+ทุก session ของ NINO repo และทุก PR/Check Runs ที่เปิดใหม่ เปลี่ยน head หรือมีสถานะผิดปกติ → ใช้ bootstrap และ recovery contract นี้
 
 **Purpose:** The command-center skill for every NINO repository session. It establishes the actual tools available in this session, reconciles live GitHub state, and keeps the trusted PR Check Runs loop healthy without weakening admission or merge policy.
 
