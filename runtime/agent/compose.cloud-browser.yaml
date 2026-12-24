@@ -1,5 +1,8 @@
 services:
   nino-runtime:
+    environment:
+      # Explicit opt-in for the private Docker service hostname only.
+      NINO_RUNTIME_BROWSERLESS_ALLOW_INSECURE_HTTP: "true"
     depends_on:
       nino-browserless:
         condition: service_healthy
