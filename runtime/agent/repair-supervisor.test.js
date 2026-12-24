@@ -14,7 +14,7 @@ async function run() {
     async start() { starts += 1; state = 'idle'; return { started: true }; },
   };
   const supervisor = createRepairSupervisor({
-    agent, store, clock: () => 1000000, intervalMs: 1000,
+    agent, store, clock: () => 1000000, intervalMs: 1000, maxRestarts: 2,
     setInterval(fn) { timerCallback = fn; return { unref() {} }; },
     clearInterval() { timerCleared = true; }, onEvent(event) { events.push(event); },
   });
