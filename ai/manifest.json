@@ -1,9 +1,29 @@
 {
  "name": "NINO",
- "version": "1.0.0",
+ "version": "1.0.1",
  "readOnly": true,
  "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
  "files": [
+  {
+   "path": ".agents/skills/nino-skill-evolution/SKILL.md",
+   "bytes": 1236,
+   "sha": "bebf84de33aa0818"
+  },
+  {
+   "path": ".nino/tasks/README.md",
+   "bytes": 1108,
+   "sha": "785280a48622c161"
+  },
+  {
+   "path": "ARCHITECTURE.md",
+   "bytes": 3434,
+   "sha": "aaab1ac4271a6708"
+  },
+  {
+   "path": "BUILD_STATE.md",
+   "bytes": 7993,
+   "sha": "c16fe8bf50d66b00"
+  },
   {
    "path": "CHANGES.md",
    "bytes": 148978,
@@ -11,23 +31,28 @@
   },
   {
    "path": "DECISIONS.md",
-   "bytes": 92279,
-   "sha": "b31bcd5b4bbbc1ba"
+   "bytes": 100214,
+   "sha": "ef3107d835153060"
   },
   {
    "path": "HANDOFF.md",
-   "bytes": 183271,
-   "sha": "24fcb7c637db07f9"
+   "bytes": 186410,
+   "sha": "15ec73f647128db8"
   },
   {
    "path": "NOW.md",
-   "bytes": 49532,
-   "sha": "71ceac20c45c9a16"
+   "bytes": 53725,
+   "sha": "302ab52d6366c235"
+  },
+  {
+   "path": "PROJECT_MAP.md",
+   "bytes": 3763,
+   "sha": "4a19970540ba3dbb"
   },
   {
    "path": "README.md",
-   "bytes": 18999,
-   "sha": "ed378189cc81846b"
+   "bytes": 31463,
+   "sha": "aaa6d79c7c274970"
   },
   {
    "path": "Readme.html",
@@ -35,9 +60,19 @@
    "sha": "7de7e35a1eca7c48"
   },
   {
+   "path": "SKILLS.md",
+   "bytes": 4304,
+   "sha": "ee0db917cbe125f9"
+  },
+  {
    "path": "Skill.md",
    "bytes": 12908,
    "sha": "6f61573dd1f024a6"
+  },
+  {
+   "path": "TASK_STATE.md",
+   "bytes": 10848,
+   "sha": "3a00777e00c07376"
   },
   {
    "path": "app.js",
@@ -61,8 +96,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 48914,
-   "sha": "858017dd909a0b30"
+   "bytes": 49162,
+   "sha": "7b01899751710fc2"
   },
   {
    "path": "code-brain.js",
@@ -75,19 +110,94 @@
    "sha": "3888408353146129"
   },
   {
+   "path": "docs/BASE_WATCHDOG.md",
+   "bytes": 6575,
+   "sha": "e1bfdd4d5185f754"
+  },
+  {
+   "path": "docs/CAPABILITY_COMPLETE_RUNTIME_SAFETY_ARCHITECTURE_TH.md",
+   "bytes": 11522,
+   "sha": "f4e5a1413a0c641b"
+  },
+  {
+   "path": "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md",
+   "bytes": 19217,
+   "sha": "5579a115fbbb2cb8"
+  },
+  {
+   "path": "docs/CHATGPT_TOOLS_LANE.md",
+   "bytes": 3328,
+   "sha": "a485f98cd652c674"
+  },
+  {
+   "path": "docs/CI_RESILIENCE.md",
+   "bytes": 5983,
+   "sha": "1d360f7038b46367"
+  },
+  {
    "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
    "bytes": 9737,
    "sha": "0395119bfda4f829"
   },
   {
+   "path": "docs/CLAUDE_HOUSE_LANE.md",
+   "bytes": 2707,
+   "sha": "c6d6bac626897aa5"
+  },
+  {
+   "path": "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md",
+   "bytes": 19414,
+   "sha": "70832b82c98221fe"
+  },
+  {
+   "path": "docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md",
+   "bytes": 3761,
+   "sha": "998328a5a111ef0e"
+  },
+  {
+   "path": "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md",
+   "bytes": 2572,
+   "sha": "3a71fd1f89b45342"
+  },
+  {
+   "path": "docs/CREATOR_INTENT_PROTOCOL.md",
+   "bytes": 7014,
+   "sha": "7df90c521cea2144"
+  },
+  {
+   "path": "docs/ENGINEERING_RESEARCH_PLAYBOOK.md",
+   "bytes": 12715,
+   "sha": "9d81451ce68a355e"
+  },
+  {
+   "path": "docs/FILE_GUARDRAILS.md",
+   "bytes": 7975,
+   "sha": "aaffecf0a348c755"
+  },
+  {
+   "path": "docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md",
+   "bytes": 19346,
+   "sha": "b7b4a4cc6220ba2c"
+  },
+  {
+   "path": "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md",
+   "bytes": 18241,
+   "sha": "e74700f2111cb43a"
+  },
+  {
+   "path": "docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md",
+   "bytes": 32758,
+   "sha": "11019dacf4c99e60"
+  },
+  {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
-   "bytes": 22341,
-   "sha": "6037f4614a0159e6"
+   "bytes": 38969,
+   "sha": "5fed75af9dd60a9d"
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
-   "bytes": 104695,
-   "sha": "4704daad473b4922"
+   "bytes": 121238,
+   "sha": "a29e679433160fcf"
   },
   {
    "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
@@ -96,13 +206,88 @@
   },
   {
    "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
-   "bytes": 7144,
-   "sha": "1fbd22d080ad6842"
+   "bytes": 20999,
+   "sha": "a072f3f174338066"
+  },
+  {
+   "path": "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md",
+   "bytes": 16416,
+   "sha": "a7112655e246ef34"
+  },
+  {
+   "path": "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md",
+   "bytes": 17943,
+   "sha": "1fa14f97b378041f"
   },
   {
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
-   "bytes": 20474,
-   "sha": "5a6ec6f322b07eab"
+   "bytes": 23690,
+   "sha": "5319e910740cbe85"
+  },
+  {
+   "path": "docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md",
+   "bytes": 11870,
+   "sha": "f2bee1d0c7ee626e"
+  },
+  {
+   "path": "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md",
+   "bytes": 20310,
+   "sha": "bc423bbeea5e3360"
+  },
+  {
+   "path": "docs/NINO_COGNITIVE_OPERATING_LAYER.md",
+   "bytes": 18586,
+   "sha": "8743e21828ba91d9"
+  },
+  {
+   "path": "docs/NINO_DATA_OBSERVATORY.md",
+   "bytes": 3813,
+   "sha": "3439fb7950635ddd"
+  },
+  {
+   "path": "docs/NINO_DOT_AGENT_INTEGRATION.md",
+   "bytes": 23304,
+   "sha": "a48dbea119747a08"
+  },
+  {
+   "path": "docs/NINO_OPERATOR_START_HERE.md",
+   "bytes": 14657,
+   "sha": "b30f8fec309b1c68"
+  },
+  {
+   "path": "docs/NINO_PHASE0_REALITY_MAP.md",
+   "bytes": 10804,
+   "sha": "fe57d8b6e30385e8"
+  },
+  {
+   "path": "docs/NINO_PROJECT_INTELLIGENCE.md",
+   "bytes": 16669,
+   "sha": "00e7ed9cd3cce668"
+  },
+  {
+   "path": "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md",
+   "bytes": 3998,
+   "sha": "0172a79bba528360"
+  },
+  {
+   "path": "docs/NINO_TERMINAL_AGENT_REPOSITORY_TASK_POLICY.md",
+   "bytes": 19193,
+   "sha": "3185114ffa4d5416"
+  },
+  {
+   "path": "docs/PR205_PERMANENT_IDENTITY.md",
+   "bytes": 27548,
+   "sha": "fba3edd5c4fbec91"
+  },
+  {
+   "path": "docs/PR_CONSOLIDATION_LEDGER.md",
+   "bytes": 22023,
+   "sha": "5063e690ff1d2671"
+  },
+  {
+   "path": "docs/PR_LANE_GOVERNANCE.md",
+   "bytes": 6021,
+   "sha": "04cbec88154ff34d"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -111,13 +296,38 @@
   },
   {
    "path": "docs/REPOSCOUT_OPERATOR_GUIDE.md",
-   "bytes": 7608,
-   "sha": "7ea775d93e492c1c"
+   "bytes": 13273,
+   "sha": "1f9066a8495797ee"
   },
   {
    "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
-   "bytes": 16137,
-   "sha": "04b9390e25143a46"
+   "bytes": 32822,
+   "sha": "e02f8f9d3afec684"
+  },
+  {
+   "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+   "bytes": 9556,
+   "sha": "580c54e988a34bf5"
+  },
+  {
+   "path": "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md",
+   "bytes": 7432,
+   "sha": "41b43e82a0c2466a"
+  },
+  {
+   "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
+   "bytes": 2557,
+   "sha": "64966de0d15cc932"
+  },
+  {
+   "path": "docs/RUNTIME_WORKER_POOL.md",
+   "bytes": 3275,
+   "sha": "3304dce11273b6bc"
+  },
+  {
+   "path": "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md",
+   "bytes": 11319,
+   "sha": "94362034d53aadda"
   },
   {
    "path": "docs/SCRIPT_WATER_TREATMENT.md",
@@ -126,8 +336,23 @@
   },
   {
    "path": "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md",
-   "bytes": 5889,
-   "sha": "1b11d2d2e413d928"
+   "bytes": 6644,
+   "sha": "926054da882ae616"
+  },
+  {
+   "path": "docs/TERMINAL_AGENT_WORKSPACE.md",
+   "bytes": 2687,
+   "sha": "d94a40bce84de959"
+  },
+  {
+   "path": "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md",
+   "bytes": 12941,
+   "sha": "c0f6fb315195f10a"
+  },
+  {
+   "path": "docs/WORKER_COORDINATION_V1.md",
+   "bytes": 4784,
+   "sha": "457a3a3a7c859321"
   },
   {
    "path": "docs/art/door-drawing-book.html",
@@ -138,6 +363,11 @@
    "path": "docs/plans/NINO-process-plan.md",
    "bytes": 10162,
    "sha": "7343e357fc0519f4"
+  },
+  {
+   "path": "docs/schemas/nino-task-envelope-v1.schema.json",
+   "bytes": 2238,
+   "sha": "6a1202656ff7eb5f"
   },
   {
    "path": "games/nds/CORE-CONTRACT.md",
@@ -171,13 +401,13 @@
   },
   {
    "path": "games/nds/player.css",
-   "bytes": 8257,
-   "sha": "354e42f4461adf8b"
+   "bytes": 9760,
+   "sha": "8b16d86050778828"
   },
   {
    "path": "games/nds/player.js",
-   "bytes": 27088,
-   "sha": "9d3a67aec26b9621"
+   "bytes": 27745,
+   "sha": "69b09fff1dba9b5b"
   },
   {
    "path": "games/outlaw/assets/boot.pack.json",
@@ -186,8 +416,8 @@
   },
   {
    "path": "games/outlaw/assets/index-BVQB7jwx.css",
-   "bytes": 23981,
-   "sha": "70265f3875d16850"
+   "bytes": 24948,
+   "sha": "1727b02918526ef4"
   },
   {
    "path": "games/outlaw/assets/manifest.json",
@@ -206,13 +436,13 @@
   },
   {
    "path": "games/zombie-warehouse/index.html",
-   "bytes": 183847,
-   "sha": "621c16ca7d66d57f"
+   "bytes": 186057,
+   "sha": "d413770aa20247af"
   },
   {
    "path": "github-agent.js",
-   "bytes": 84989,
-   "sha": "826c75f6f7046535"
+   "bytes": 89313,
+   "sha": "5f537dcf5d16f3c0"
   },
   {
    "path": "house/ARCHITECTURE.md",
@@ -226,23 +456,23 @@
   },
   {
    "path": "house/CAPABILITIES.md",
-   "bytes": 23201,
-   "sha": "f7786fab6c006b46"
+   "bytes": 28462,
+   "sha": "01f02fe857bb03d5"
   },
   {
    "path": "house/CHATGPT_CONTINUITY_LOG.md",
-   "bytes": 12951,
-   "sha": "25fb69aca90bf7f3"
+   "bytes": 23508,
+   "sha": "7aaa95abdc5ed0b2"
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46411,
-   "sha": "0c9d96759da23342"
+   "bytes": 47508,
+   "sha": "f9a10c8491499e9f"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
-   "bytes": 19726,
-   "sha": "6934fe94a81985b0"
+   "bytes": 26741,
+   "sha": "acbb361834580306"
   },
   {
    "path": "house/DEVICE-CHECK.md",
@@ -250,19 +480,34 @@
    "sha": "dca468f131e35cd4"
   },
   {
+   "path": "house/HONEY-ROOM.md",
+   "bytes": 4254,
+   "sha": "fa1aac53a8aecb01"
+  },
+  {
    "path": "house/LEARNING-CAMPUS.md",
    "bytes": 15450,
    "sha": "87b07025ffed36d9"
   },
   {
+   "path": "house/NINO-DEATH-CODE.md",
+   "bytes": 10322,
+   "sha": "02343ee40ddc8372"
+  },
+  {
+   "path": "house/NINO_SYSTEM_REGISTRY.json",
+   "bytes": 853210,
+   "sha": "5efdaf5e32a9bb51"
+  },
+  {
    "path": "house/PR205-CAPABILITY-TEST-MAP.md",
-   "bytes": 4220,
-   "sha": "231f1d8e3831068e"
+   "bytes": 4539,
+   "sha": "3007ad8103b69fbd"
   },
   {
    "path": "house/README.md",
-   "bytes": 8804,
-   "sha": "a6b00b67ae1eb95b"
+   "bytes": 9769,
+   "sha": "658a6f0317ba178c"
   },
   {
    "path": "house/agent-resource-model.js",
@@ -275,29 +520,84 @@
    "sha": "3dd407b5b35b94eb"
   },
   {
+   "path": "house/clone-thinking-adapter.js",
+   "bytes": 6215,
+   "sha": "c2b18e75fa7cfae6"
+  },
+  {
+   "path": "house/clone-thinking-adapter.test.js",
+   "bytes": 9808,
+   "sha": "49fe88e716349838"
+  },
+  {
+   "path": "house/clone-thinking-bus-adapter.js",
+   "bytes": 6516,
+   "sha": "70b8f06bd0ad2018"
+  },
+  {
+   "path": "house/clone-thinking-bus-adapter.test.js",
+   "bytes": 5906,
+   "sha": "37acea005ca722a2"
+  },
+  {
+   "path": "house/clone-thinking-personas.js",
+   "bytes": 13948,
+   "sha": "1c3474a3e6ea5bff"
+  },
+  {
+   "path": "house/clone-thinking-personas.test.js",
+   "bytes": 6878,
+   "sha": "b881e9ff51c46aa7"
+  },
+  {
    "path": "house/connector.json",
    "bytes": 891,
    "sha": "ca4427ed87c5581b"
   },
   {
    "path": "house/conversation-bus.js",
-   "bytes": 11441,
-   "sha": "0d244e41e7fe0b7a"
+   "bytes": 13013,
+   "sha": "df5db8ab5a71bc3c"
   },
   {
    "path": "house/coordination-model.js",
-   "bytes": 7870,
-   "sha": "e51a22415aa6a7ff"
+   "bytes": 12766,
+   "sha": "10b4426cb24bccef"
   },
   {
    "path": "house/coordinator.js",
-   "bytes": 7629,
-   "sha": "e02af9ce4c138f9b"
+   "bytes": 7800,
+   "sha": "74adcddcd0d51e4c"
+  },
+  {
+   "path": "house/council-visual-registry.json",
+   "bytes": 4538,
+   "sha": "c38b761b0f060634"
+  },
+  {
+   "path": "house/data-observatory.js",
+   "bytes": 16719,
+   "sha": "2168ea0fe27c7feb"
+  },
+  {
+   "path": "house/data-observatory.json",
+   "bytes": 1497,
+   "sha": "cd1d6f4501612b68"
   },
   {
    "path": "house/delivery-store.js",
-   "bytes": 5497,
-   "sha": "96ede7a65152bb2b"
+   "bytes": 5740,
+   "sha": "8fe17898a8203473"
+  },
+  {
+   "path": "house/guest-admission-model.js",
+   "bytes": 16065,
+   "sha": "f0af2c402ab691ea"
+  },
+  {
+   "path": "house/guest-admission-model.test.js",
+   "bytes": 10372,
+   "sha": "d4f2fb6696da9a94"
   },
   {
    "path": "house/inbox.md",
@@ -306,8 +606,8 @@
   },
   {
    "path": "house/learning-campus-model.js",
-   "bytes": 18908,
-   "sha": "5aa1207d042bcf10"
+   "bytes": 19270,
+   "sha": "5c9c86ef9b7bd195"
   },
   {
    "path": "house/mini-agent-protocol.js",
@@ -315,9 +615,29 @@
    "sha": "6b261d08db2daefb"
   },
   {
+   "path": "house/perspective-log.js",
+   "bytes": 5097,
+   "sha": "6487a06c808fbb86"
+  },
+  {
+   "path": "house/perspective-log.test.js",
+   "bytes": 6129,
+   "sha": "208a46d090ff4da2"
+  },
+  {
    "path": "house/pr205-capability-test-map.json",
-   "bytes": 13646,
-   "sha": "6af1ff6a751cbe77"
+   "bytes": 20988,
+   "sha": "6ddcbfc7487f8bb8"
+  },
+  {
+   "path": "house/repo-work-council.js",
+   "bytes": 18463,
+   "sha": "0ce944537c08598b"
+  },
+  {
+   "path": "house/repo-work-council.test.js",
+   "bytes": 15772,
+   "sha": "a5c5d4f2adb13ec6"
   },
   {
    "path": "house/rules.js",
@@ -326,13 +646,13 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 6822,
-   "sha": "b0a04a1692733f01"
+   "bytes": 12964,
+   "sha": "01bd759323d3a731"
   },
   {
    "path": "house/test.js",
-   "bytes": 62510,
-   "sha": "92cebd51af0250d5"
+   "bytes": 71821,
+   "sha": "5cdce28f594bf059"
   },
   {
    "path": "index.html",
@@ -381,8 +701,8 @@
   },
   {
    "path": "js/auto-route.js",
-   "bytes": 1367,
-   "sha": "47809344d6c31967"
+   "bytes": 1856,
+   "sha": "ecad032c1b6959eb"
   },
   {
    "path": "js/boot.js",
@@ -592,7 +912,7 @@
   {
    "path": "js/lib-health.js",
    "bytes": 15469,
-   "sha": "8b06cd8d6dd0ed16"
+   "sha": "b99280565aecca40"
   },
   {
    "path": "js/llm-hub.js",
@@ -706,8 +1026,8 @@
   },
   {
    "path": "js/orchestrator-tools.js",
-   "bytes": 28675,
-   "sha": "6128ca1f7995fb05"
+   "bytes": 30331,
+   "sha": "77421c23f2640d0b"
   },
   {
    "path": "js/ota.js",
@@ -851,8 +1171,8 @@
   },
   {
    "path": "mim/MANUAL_TH.md",
-   "bytes": 116662,
-   "sha": "96c41de4117236a3"
+   "bytes": 133048,
+   "sha": "d893f5b10f8f26dc"
   },
   {
    "path": "mim/RESEARCH_SOURCES_TH.md",
@@ -926,8 +1246,8 @@
   },
   {
    "path": "mim/engine/02-brain-registry.js",
-   "bytes": 10678,
-   "sha": "6fac63cec7f6db9e"
+   "bytes": 13820,
+   "sha": "9f48fcba4572585d"
   },
   {
    "path": "mim/engine/05-seed.js",
@@ -986,8 +1306,8 @@
   },
   {
    "path": "mim/engine/37-thinker.js",
-   "bytes": 72208,
-   "sha": "cac932b8650244fd"
+   "bytes": 73902,
+   "sha": "24ed6e2204834496"
   },
   {
    "path": "mim/engine/38-profile.js",
@@ -1031,8 +1351,8 @@
   },
   {
    "path": "mim/engine/50-chat.js",
-   "bytes": 42108,
-   "sha": "fc1c7c678553003c"
+   "bytes": 42280,
+   "sha": "19c117e67ac456bc"
   },
   {
    "path": "mim/engine/52-coin.js",
@@ -1041,8 +1361,8 @@
   },
   {
    "path": "mim/engine/53-skills.js",
-   "bytes": 12872,
-   "sha": "f26abdd7b5b3b0f1"
+   "bytes": 13667,
+   "sha": "cdf48cc093accc36"
   },
   {
    "path": "mim/engine/54-webcand.js",
@@ -1086,13 +1406,13 @@
   },
   {
    "path": "mim/engine/61-spiking.js",
-   "bytes": 10134,
-   "sha": "98da29cf79b45d34"
+   "bytes": 12156,
+   "sha": "91c0d044c64726d9"
   },
   {
    "path": "mim/engine/63-adapters.js",
-   "bytes": 2460,
-   "sha": "da8d4538f5c79315"
+   "bytes": 6813,
+   "sha": "89c65d9832f82098"
   },
   {
    "path": "mim/engine/64-brain-router.js",
@@ -1115,14 +1435,44 @@
    "sha": "f7a80a193ddd2dfa"
   },
   {
+   "path": "mim/engine/68-primary-fallback.js",
+   "bytes": 2977,
+   "sha": "5078035952ca5c18"
+  },
+  {
+   "path": "mim/engine/69-web-unit.js",
+   "bytes": 3152,
+   "sha": "ec63c68315339551"
+  },
+  {
+   "path": "mim/engine/70-agent-core.js",
+   "bytes": 17537,
+   "sha": "f390afd6f0d533e5"
+  },
+  {
+   "path": "mim/engine/71-knowledge-agent-adapter.js",
+   "bytes": 12522,
+   "sha": "0192562e809ef1d6"
+  },
+  {
+   "path": "mim/engine/72-workspace.js",
+   "bytes": 7662,
+   "sha": "cf844de718ef3e74"
+  },
+  {
+   "path": "mim/engine/73-atomic.js",
+   "bytes": 5464,
+   "sha": "f217e1e487dd9a17"
+  },
+  {
    "path": "mim/mim.css",
-   "bytes": 15301,
-   "sha": "f96a2fb035ef5d0c"
+   "bytes": 24785,
+   "sha": "66bc99d65ae45700"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 55582,
-   "sha": "44a06a1c6b20a2a8"
+   "bytes": 86226,
+   "sha": "faccb44b433e4ddd"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1155,9 +1505,19 @@
    "sha": "ffca437c8ca1fa9b"
   },
   {
+   "path": "mim/tests/agent-core-test.js",
+   "bytes": 10761,
+   "sha": "07c6961d0ba1e379"
+  },
+  {
    "path": "mim/tests/brain-policy-test.js",
    "bytes": 7289,
    "sha": "526d73717802e704"
+  },
+  {
+   "path": "mim/tests/brain-refs-regression-test.js",
+   "bytes": 6126,
+   "sha": "dabae3e71135a549"
   },
   {
    "path": "mim/tests/brain-refs-test.js",
@@ -1166,13 +1526,13 @@
   },
   {
    "path": "mim/tests/brain-registry-adapters-test.js",
-   "bytes": 4899,
-   "sha": "943c6d0a11e6604e"
+   "bytes": 5017,
+   "sha": "2080171ff0149f71"
   },
   {
    "path": "mim/tests/brain-registry-test.js",
-   "bytes": 10300,
-   "sha": "f1df569d7a504c6e"
+   "bytes": 13639,
+   "sha": "19da368e96b57106"
   },
   {
    "path": "mim/tests/brain-router-test.js",
@@ -1270,6 +1630,11 @@
    "sha": "33a0a76ecd46f15e"
   },
   {
+   "path": "mim/tests/fly-brain-adapter-test.js",
+   "bytes": 4696,
+   "sha": "9744a1cd880e36be"
+  },
+  {
    "path": "mim/tests/flybrain-stats-test.js",
    "bytes": 3176,
    "sha": "bebf34e836db2b28"
@@ -1283,6 +1648,11 @@
    "path": "mim/tests/gaps-test.js",
    "bytes": 4024,
    "sha": "a1ce0322dd3fdb04"
+  },
+  {
+   "path": "mim/tests/knowledge-agent-adapter-test.js",
+   "bytes": 4919,
+   "sha": "64486601cd233e22"
   },
   {
    "path": "mim/tests/known-words-test.js",
@@ -1306,8 +1676,13 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 4069,
-   "sha": "9d31a973c3e7c0d1"
+   "bytes": 4493,
+   "sha": "d991af32f7109100"
+  },
+  {
+   "path": "mim/tests/math-brain-adapter-test.js",
+   "bytes": 3533,
+   "sha": "806629134bfd929e"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1321,8 +1696,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 7224,
-   "sha": "820b6a065577e7a9"
+   "bytes": 22906,
+   "sha": "22876142c0057a45"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -1365,6 +1740,11 @@
    "sha": "05a748ecc0929bd9"
   },
   {
+   "path": "mim/tests/primary-fallback-test.js",
+   "bytes": 3972,
+   "sha": "d7089bbc7cb28e10"
+  },
+  {
    "path": "mim/tests/primary-test.js",
    "bytes": 3107,
    "sha": "3f941c9b78dad7ae"
@@ -1396,13 +1776,18 @@
   },
   {
    "path": "mim/tests/spiking-test.js",
-   "bytes": 7933,
-   "sha": "6a98fc34ac56c27b"
+   "bytes": 8896,
+   "sha": "6c5659c778641577"
   },
   {
    "path": "mim/tests/suggest-engine-test.js",
    "bytes": 3472,
    "sha": "12d274ea09b0da8c"
+  },
+  {
+   "path": "mim/tests/thinker-fly-registry-test.js",
+   "bytes": 4068,
+   "sha": "f0a16c459480bf78"
   },
   {
    "path": "mim/tests/to-top-test.js",
@@ -1430,9 +1815,19 @@
    "sha": "b7bfddcb18f48620"
   },
   {
+   "path": "mim/tests/web-unit-test.js",
+   "bytes": 3342,
+   "sha": "fd055eba208c98a9"
+  },
+  {
    "path": "mim/tests/webcand-test.js",
    "bytes": 11133,
    "sha": "6e5d32a32a32531b"
+  },
+  {
+   "path": "mim/tests/workspace-atomic-test.js",
+   "bytes": 4336,
+   "sha": "c1dd9476f1a9320f"
   },
   {
    "path": "mim/transformer-big-weights.js",
@@ -1500,6 +1895,136 @@
    "sha": "9bbd8be021e40d57"
   },
   {
+   "path": "runtime/agent/README.md",
+   "bytes": 10777,
+   "sha": "d99c4e67ffe4de5e"
+  },
+  {
+   "path": "runtime/agent/audit-log.js",
+   "bytes": 7292,
+   "sha": "aaae8a79d5cbbde7"
+  },
+  {
+   "path": "runtime/agent/audit-log.test.js",
+   "bytes": 2207,
+   "sha": "27dbcb804c5d6a95"
+  },
+  {
+   "path": "runtime/agent/browserless-provider.js",
+   "bytes": 3824,
+   "sha": "62bcec412d27bcd9"
+  },
+  {
+   "path": "runtime/agent/browserless-session-broker.js",
+   "bytes": 9621,
+   "sha": "19f6082c4dffaefc"
+  },
+  {
+   "path": "runtime/agent/browserless-session-broker.test.js",
+   "bytes": 3328,
+   "sha": "f0f038ffcb5309ac"
+  },
+  {
+   "path": "runtime/agent/client.js",
+   "bytes": 4723,
+   "sha": "8164dc587ee8f3e1"
+  },
+  {
+   "path": "runtime/agent/cloud-browser-provider.test.js",
+   "bytes": 4263,
+   "sha": "7a6ece673a1219f4"
+  },
+  {
+   "path": "runtime/agent/command-handler.test.js",
+   "bytes": 3219,
+   "sha": "515fcaec275ae953"
+  },
+  {
+   "path": "runtime/agent/deployment.test.js",
+   "bytes": 4075,
+   "sha": "5531dc3dfdea91b9"
+  },
+  {
+   "path": "runtime/agent/github-observer.js",
+   "bytes": 5496,
+   "sha": "710337d4b5247104"
+  },
+  {
+   "path": "runtime/agent/github-observer.test.js",
+   "bytes": 2745,
+   "sha": "5ccd189afe1f02f1"
+  },
+  {
+   "path": "runtime/agent/http-adapter.js",
+   "bytes": 5635,
+   "sha": "4673decb63ee75ea"
+  },
+  {
+   "path": "runtime/agent/repair-supervisor.js",
+   "bytes": 4555,
+   "sha": "610308c28b8df2f0"
+  },
+  {
+   "path": "runtime/agent/repair-supervisor.test.js",
+   "bytes": 2361,
+   "sha": "4bc2c05f448f1dba"
+  },
+  {
+   "path": "runtime/agent/runtime-agent.js",
+   "bytes": 21867,
+   "sha": "f1fcd923e7c20f94"
+  },
+  {
+   "path": "runtime/agent/runtime-agent.test.js",
+   "bytes": 8792,
+   "sha": "01337886c433cdf1"
+  },
+  {
+   "path": "runtime/agent/runtime-client.test.js",
+   "bytes": 2608,
+   "sha": "ee4ba17982b3dd22"
+  },
+  {
+   "path": "runtime/agent/runtime-server.test.js",
+   "bytes": 3649,
+   "sha": "52653916e515c46e"
+  },
+  {
+   "path": "runtime/agent/worker-pool.test.js",
+   "bytes": 3089,
+   "sha": "c6e8eb72e82e9108"
+  },
+  {
+   "path": "runtime/agent/worker.js",
+   "bytes": 8699,
+   "sha": "371d6ff146ec0c76"
+  },
+  {
+   "path": "runtime/agent/worker.test.js",
+   "bytes": 6593,
+   "sha": "62dcf8e27dbf89ce"
+  },
+  {
+   "path": "runtime/security/command-handler.js",
+   "bytes": 2674,
+   "sha": "b4bcbe335d1a0bdd"
+  },
+  {
+   "path": "runtime/security/policy-engine.js",
+   "bytes": 5625,
+   "sha": "4aee2b2223c47012"
+  },
+  {
+   "path": "runtime/security/sandbox-provider.js",
+   "bytes": 9819,
+   "sha": "603a22f2a3de3b39"
+  },
+  {
+   "path": "runtime/security/security.test.js",
+   "bytes": 6641,
+   "sha": "14bc6f208755c5f1"
+  },
+  {
    "path": "self-upgrade.js",
    "bytes": 12020,
    "sha": "9b81a992d474dfa8"
@@ -1516,13 +2041,13 @@
   },
   {
    "path": "skill-lib.js",
-   "bytes": 15078,
-   "sha": "098aab6bdeaf62e0"
+   "bytes": 17472,
+   "sha": "010e7ade5ffd6a4a"
   },
   {
    "path": "style.css",
-   "bytes": 58897,
-   "sha": "61c8a9a737acb309"
+   "bytes": 70521,
+   "sha": "c2b3811cebe1d700"
   },
   {
    "path": "third_party/pythainlp-words/NOTICE.md",
@@ -1551,8 +2076,8 @@
   },
   {
    "path": "version.js",
-   "bytes": 562,
-   "sha": "1dbf9ba16f360b39"
+   "bytes": 753,
+   "sha": "f4f484c849f98b2d"
   }
  ]
 }
