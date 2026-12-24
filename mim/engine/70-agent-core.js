@@ -200,7 +200,7 @@
       let context = {};
       let plan;
       try {
-        record(journal, { taskId, type: 'task.started', status: 'running' });
+        await record(journal, { taskId, type: 'task.started', status: 'running' });
         if (typeof opts.contextProvider === 'function') {
           context = await timeout(opts.contextProvider({ taskId, goal, cancelToken: token }), config.stepTimeoutMs, () => token.cancel('context-timeout'));
         }
