@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { createPolicyEngine } = require('./policy-engine');
 const { validateCommand, resolveWorkspace, dockerRunArgs, createDockerSandboxProvider } = require('./sandbox-provider');
+const { validateCommandTaskPayload, createRuntimeCommandHandler } = require('./command-handler');
 
 function run(check) {
   const policy = createPolicyEngine();
@@ -92,6 +93,21 @@ function run(check) {
     assert.throws(() => createDockerSandboxProvider({ image: 'untrusted:latest', workspaceRoot: '/tmp' }));
     assert.throws(() => createDockerSandboxProvider({ timeoutMs: 9999999, workspaceRoot: '/tmp' }));
     assert.throws(() => createDockerSandboxProvider());
+  });
+  check('command handler: accepts only structured task payload and bounded timeout', () => {
+    assert.deepEqual(validateCommandTaskPayload({ command: { executable: 'node', argv: ['--version'] }, timeout_ms: 5000 }),
+      { command: { executable: 'node', argv: ['--version'] }, timeoutMs: 5000 });
+    assert.throws(() => validateCommandTaskPayload({ command: { shell: 'echo ok' }, workspacePath: '/host' }));
+    assert.throws(() => validateCommandTaskPayload({ command: { shell: 'echo ok' }, timeout_ms: 9999999 }));
+  });
+  check('command handler: requires trusted policy, sandbox and workspace resolver', () => {
+    assert.throws(() => createRuntimeCommandHandler());
+    const handler = createRuntimeCommandHandler({
+      policy: { version: 1, evaluate: () => ({ decision: 'allow', risk: 'R2' }) },
+      sandbox: { execute: async () => ({ exitCode: 0 }) },
+      workspaceForTask: () => '/var/lib/nino/workspaces/task-123',
+    });
+    assert.equal(typeof handler, 'function');
   });
   check('sandbox: request cannot pass arbitrary Docker flags or host environment', () => {
     const provider = createDockerSandboxProvider({ workspaceRoot: '/tmp' });
