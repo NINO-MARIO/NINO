@@ -61,11 +61,10 @@ async function openRoomWithGame(browser, base, withOptional) {
   await sleep(1000);
   await page.click('#usefree');
   await sleep(1000);
-  const rom = path.join(os.tmpdir(), 'nino-player-test.nds');
   const hdr = Buffer.alloc(0x400); hdr.write('PLAYTEST', 0, 'ascii'); hdr.write('PLTS', 12, 'ascii');
-  fs.writeFileSync(rom, hdr);
-  await page.setInputFiles('#add', rom);
-  await sleep(900);
+  const seed = { format: 'nino-nds-library', v: 1, roms: [{ meta: { id: 'playtest', title: 'PLAYTEST', code: 'PLTS', size: hdr.length, name: 'nino-player-test.nds' }, rom: hdr.toString('base64'), save: null, state: null }], settings: null };
+  await page.evaluate(async data => window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify(data)], { type: 'application/json' })), seed);
+  await sleep(400);
   await page.click('#shelf [data-play]');
   await sleep(700);
   return { ctx, page, errs };
