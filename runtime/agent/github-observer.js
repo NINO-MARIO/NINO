@@ -61,7 +61,8 @@ function createGitHubReadOnlyHandlers(options = {}) {
       commit_sha: payload.commit_sha,
       total_count: Number.isInteger(checks.total_count) ? checks.total_count : rows.length,
       combined_status: typeof status.state === 'string' ? status.state : 'unknown',
-      checks: rows.slice(0, 100).map(item => ({
+      truncated: rows.length > 50 || (Number.isInteger(checks.total_count) && checks.total_count > 50),
+      checks: rows.slice(0, 50).map(item => ({
         name: String(item.name || '').slice(0, 120),
         status: String(item.status || 'unknown').slice(0, 32),
         conclusion: item.conclusion == null ? null : String(item.conclusion).slice(0, 32),
