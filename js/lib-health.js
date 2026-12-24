@@ -239,13 +239,6 @@
 
   window.ninoLibHealth = { audit: audit, format: format, report: report, current: current, pointerIssues: pointerIssues, lineIssues: lineIssues, volumeGroups: volumeGroups, findBook: findBook, limits: T, activeCall: function () { return call; } };
 })();
-, 'i').exec(b.shelf);
-          if (vm) maxVolume = Math.max(maxVolume, Number(vm[1]));
-        });
-        add('yellow', sh, 'ชั้นนี้มี ' + ns.length + ' เล่ม เกินขนาดแนะนำ ' + T.shelfBooks + ' เล่ม', 'เพิ่มชั้นเล่มถัดไปในหมวดเดิม เช่น ' + baseName + '-' + String(maxVolume + 1).padStart(2, '0') + ', ' + baseName + '-' + String(maxVolume + 2).padStart(2, '0') + ' แล้วเชื่อมทุกเล่มด้วยดัชนีซีรีส์ โดยไม่ย้ายหรือลบต้นฉบับอัตโนมัติ');
-      }
-      if (ns.length < 2) return;
-      var ok = gates.some(function (g) { return ns.every(function (n) { return mentions(g, n); }); });
       if (!ok) add('yellow', sh, 'ชั้นนี้มี ' + ns.length + ' เล่ม (' + ns.join(', ') + ') แต่ไม่มีประตูตัดสินใจครบทุกเล่มใน skills/_gates.md', 'เพิ่ม 1 บรรทัด: หัวข้อ | เงื่อนไข → เล่ม ; เงื่อนไข → เล่ม');
     });
 
