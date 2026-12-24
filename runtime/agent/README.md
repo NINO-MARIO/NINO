@@ -2,7 +2,7 @@
 
 ## What this adds
 
-A portable Node.js worker core with a durable local task journal, a single-process lock, idempotent enqueue, leases with fencing tokens, heartbeat renewal, restart recovery, bounded retries, task timeouts, and graceful shutdown.
+A portable Node.js worker core with a durable local task journal, a single-process lock, idempotent enqueue, leases with fencing tokens, heartbeat renewal, restart recovery, bounded retries, task timeouts, and graceful shutdown. An authenticated HTTP adapter provides task submission and status inspection.
 
 This is an executable runtime core, not a claim that a cloud worker has already been deployed or that the NINO Android app is connected to it.
 
@@ -11,10 +11,10 @@ This is an executable runtime core, not a claim that a cloud worker has already 
 Requires Node.js 20 or newer. From the repository root:
 
 ```sh
-node runtime/agent/worker.js
+NINO_RUNTIME_API_TOKEN='[at least 32 random bytes]' node runtime/agent/worker.js
 ```
 
-The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PATH` to place it on a persistent disk. The worker intentionally registers only `runtime.health-check`; no shell, GitHub, provider, or arbitrary-code task handlers are enabled by default.
+The default state file is `.nino/runtime/state.json`. Set `NINO_RUNTIME_STATE_PATH` to place it on a persistent disk. The worker listens on `127.0.0.1:8787` by default and requires `NINO_RUNTIME_API_TOKEN` (at least 32 bytes). `GET /health` is a limited health probe; `POST /v1/tasks`, `GET /v1/tasks/:id`, and `GET /v1/status` require a Bearer token. The worker intentionally registers only `runtime.health-check`; other task types remain queued until a reviewed handler is explicitly registered. No shell, GitHub, provider, or arbitrary-code task handlers are enabled by default.
 
 ## Embed and register a task producer
 
@@ -36,7 +36,7 @@ A task handler must be idempotent, respect its AbortSignal, avoid storing creden
 - Expired running leases return to the queue until the configured attempt limit; fencing tokens prevent an old worker from completing a task after a newer claim.
 - Retries use bounded exponential backoff. Exhausted tasks enter `failed`; v1 does not silently discard them.
 - The worker does not automatically promote code, merge PRs, rewrite branches, run shell commands, or access online providers.
-- Before public network exposure, add an authenticated intake adapter, rate limits, request-size limits, audit retention, and a reviewed authorization model.
+- Before public network exposure, configure a strong secret, explicit host binding, TLS termination, network restrictions, audit retention, and a reviewed authorization model. The adapter includes bearer authentication, a 32 KiB request limit, a per-IP request cap, no CORS, and loopback binding by default.
 
 ## Validation
 
