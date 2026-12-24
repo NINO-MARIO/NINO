@@ -1,0 +1,70 @@
+name: NINO Runtime Container
+
+on:
+  pull_request:
+    paths:
+      - 'runtime/agent/**'
+      - 'docs/RUNTIME_CLOUD_BROWSER.md'
+      - '.github/workflows/runtime-agent.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'runtime/agent/**'
+      - 'docs/RUNTIME_CLOUD_BROWSER.md'
+      - '.github/workflows/runtime-agent.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nino-runtime-container-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime-tests:
+    name: Runtime unit and container smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Check Runtime JavaScript syntax
+        run: |
+          set -euo pipefail
+          for file in runtime/agent/*.js; do node --check "$file"; done
+      - name: Run Runtime regression tests
+        run: |
+          set -euo pipefail
+          node runtime/agent/cloud-browser-provider.test.js
+          node runtime/agent/browserless-session-broker.test.js
+          node runtime/agent/worker-pool.test.js
+          node runtime/agent/repair-supervisor.test.js
+          node runtime/agent/deployment.test.js
+          node runtime/agent/worker.test.js
+      - name: Build the hardened Runtime image
+        run: docker build --pull -t nino-runtime:ci runtime/agent
+      - name: Verify Node WebSocket support in the image
+        run: docker run --rm --entrypoint node nino-runtime:ci -e "if (typeof WebSocket !== 'function') process.exit(1); console.log('Node WebSocket API available')"
+      - name: Start container and verify its health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME=nino-runtime-ci
+          TOKEN=ci-runtime-token-with-more-than-32-random-looking-characters
+          cleanup() { docker logs "$NAME" 2>/dev/null || true; docker rm -f "$NAME" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker run -d --name "$NAME" -p 127.0.0.1:18787:8787 \
+            -e NINO_RUNTIME_API_TOKEN="$TOKEN" \
+            -e NINO_RUNTIME_STATE_PATH=/tmp/state.json \
+            nino-runtime:ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18787/health >/dev/null; then
+              echo "Runtime container health endpoint: PASS"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Runtime container did not become healthy"
+          exit 1
