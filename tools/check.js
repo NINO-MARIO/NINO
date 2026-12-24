@@ -229,7 +229,7 @@ section('skill library structure');
     for (const t of ['skills/' + parts[1] + '/_title.md', 'skills/' + parts[1] + '/' + parts[2] + '/_title.md']) {
       if (!exists(t)) fail(t + ' ไม่มี (ชื่อไทยของหมวด/ชั้น)'); else ok();
     }
-    const refs = [...rd(b).matchAll(/skills\/[a-z0-9_\-\/]+\.(?:js|md|json)/g)].map(m => m[0]);
+    const refs = [...rd(b).matchAll(/skills\/[a-z0-9_\-\/]+\.(?:json|js|md)/g)].map(m => m[0]);
     for (const r of refs) { if (!exists(r)) fail(b + ' อ้างไฟล์ที่ไม่มีจริง: ' + r); else ok(); }
   }
   const OW = 'skills/_overwrite.json';
