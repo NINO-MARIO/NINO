@@ -60,8 +60,8 @@ jobs:
       - name: Refresh generated NOW and manifests before static and regression tests
         run: |
           node tools/make-now.js
-          python3 tools/make-manifests.py
           node tools/gen-codemap.js --write
+          python3 tools/make-manifests.py
       - name: Test APK compatibility and fail-closed signing gates
         run: |
           bash tools/test/apk-compat.test.sh
