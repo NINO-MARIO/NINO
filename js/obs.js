@@ -45,7 +45,7 @@
 
   function push(level, tag, msg) {
     var l = ['D', 'I', 'W', 'E'].indexOf(level) >= 0 ? level : 'I';
-    ring.push({ id: ++seq, t: Date.now(), l: l, tag: safeTag(tag), msg: safeText(msg) });
+    ring.push({ v: 1, id: ++seq, t: Date.now(), l: l, tag: safeTag(tag), msg: safeText(msg) });
     if (ring.length > MAX) { ring.shift(); dropped += 1; }
   }
 
