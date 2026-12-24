@@ -12,6 +12,7 @@
 6. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents the historical PR #295 bootstrap and PR #296 verification. The live workflow and Merge Guard—not the historical proposal text—govern current admission.
 7. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
 8. **Open subsystem documents only as needed.** Follow the actual source entry point and callers for the task; do not read every subsystem document indiscriminately or create a duplicate system because an index is incomplete.
+9. **When changing LOGS or diagnostics, read [LOGS Architecture](LOGS_ARCHITECTURE.md).** Preserve the separation between operational diagnostics, Council evidence, continuity notes, and private MiM/conversation content; verify native retention at its source before claiming durability.
 
 ## Creator intent and lane routing
 
