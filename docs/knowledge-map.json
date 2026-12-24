@@ -25,7 +25,7 @@
       ],
       "knowledgePaths": [
         "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md",
-        "docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md"
+        "docs/NINO_OPERATOR_START_HERE.md"
       ],
       "ownerLane": "knowledge-governance",
       "rationale": "Council evidence and conveyor behavior are governed by the architecture and operating contract."
@@ -57,4 +57,4 @@
       "rationale": "Android host, bridge, and packaged asset changes may alter platform architecture and runtime assumptions."
     }
   ]
-}\n
+}
