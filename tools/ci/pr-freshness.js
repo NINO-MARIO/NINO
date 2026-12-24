@@ -19,7 +19,7 @@ function assessDocsImpact({ files, body = '' }) {
   }
   if (typeof body !== 'string') throw new Error('pull request body is malformed');
   const docsChanged = files.some(file =>
-    /^(docs\/|README(?:\.[^/]+)?$|NOW\.md$|ARCHITECTURE\.md$|DECISIONS\.md$|PROJECT_MAP\.md$|SKILLS\.md$|TASK_STATE\.md$|BUILD_STATE\.md$|[^/]+\.md$)/i.test(file)
+    /^(docs\/|README(?:\.[^/]+)?$|NOW\.md$|ARCHITECTURE\.md$|DECISIONS\.md$|PROJECT_MAP\.md$|SKILLS\.md$|TASK_STATE\.md$|BUILD_STATE\.md$|.*\.md$)/i.test(file)
   );
   if (docsChanged) return { status: 'docs-changed', reason: 'At least one documentation or generated-state file changed.', docsChanged: true };
   const marker = /<!--\s*nino-docs:\s*none\s*\|\s*reason:\s*([^>]+?)\s*-->/i.exec(body);
