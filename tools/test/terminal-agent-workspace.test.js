@@ -165,3 +165,4 @@ console.log('terminal-agent-workspace + candidate-loop policy: regression assert
 require('../task-envelope.test.js');
 require('./base-watchdog.test.js');
 require('./ci-freshness.test.js');
+require('./knowledge-drift.test.js');
