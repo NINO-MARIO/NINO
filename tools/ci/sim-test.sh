@@ -116,8 +116,8 @@ s = open(sys.argv[1], encoding="utf-8").read()
 if 'Viewing full screen' not in s or 'Got it' not in s:
     print("0 0")
 else:
-    m = re.search(r'text="Got it"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', s) \\
-        or re.search(r'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"[^>]*text="Got it"', s)
+    bounds = r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'
+    m = re.search(r'text="Got it"[^>]*' + bounds, s) or re.search(bounds + r'[^>]*text="Got it"', s)
     if not m:
         print("0 0")
     else:
