@@ -1382,3 +1382,7 @@ a{color:var(--n-cyan)}
   :root{--n-line:rgba(220,230,255,.42);--n-mute:#c0cbe0}
   #app-header button,#chat-input-bar button{border-color:rgba(220,230,255,.48)!important}
 }
+
+/* Brand micro-label added by Command Atelier v3; kept secondary to the NINO wordmark. */
+.nino-brand-kicker{display:inline-block;margin-left:2px;padding:3px 6px;border-left:1px solid rgba(181,164,255,.42);color:#aebbd5;font:600 9px/1.2 var(--nino-micro-font);letter-spacing:.12em;white-space:nowrap;opacity:.82}
+@media(max-width:639px){.nino-brand-kicker{display:none}}
