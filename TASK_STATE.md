@@ -84,3 +84,22 @@ Do not infer a local terminal from a remote branch or previous chat.
 - Terminal Agent browser integration workflow #1708 completed successfully.
 - No host shell or local checkout was exposed in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
 - PR #339 is the current runtime-status/state refresh PR. Always fetch live main before treating the recorded SHA as current.
+
+
+## Live checkpoint — 2026-12-24 after PR #444
+
+- Verified live `main` SHA: `da97aef497845f1738ee808820af90bdf2a20616`; GitHub compare reports `main` identical to the PR #444 squash merge commit.
+- PR [#444](https://github.com/NINO-MARIO/NINO/pull/444) is merged (squash); merge commit `da97aef497845f1738ee808820af90bdf2a20616`.
+- The merged change includes the bounded Runtime worker pool, self-repair supervisor, optional self-hosted Browserless adapter/session broker, native append-only hash-chained Runtime LOGS, resource stewardship policy, and capability-preservation policy.
+- Post-merge evidence on this exact SHA:
+  - Runtime Container run #21: success.
+  - NINO Android APK workflow run #1571: static checks, NDS WASM build/probe, and OTA web bundle publication succeeded; Android APK job was skipped by the build planner, and PR-only Android unit tests were skipped on push.
+  - Claude House notifier run #2520: House and Terminal Agent browser integration jobs succeeded.
+- Latest host shell/local checkout remains NOT_AVAILABLE in this ChatGPT session. GitHub API activity is not local terminal execution or proof of host deployment.
+- The current live PR search returned 29 open PRs. They are not 29 independent merge candidates: several are stacked, based on older feature branches, or overlap shared paths. Preserve them while mapping dependencies and unique capability.
+- High-priority open PR evidence reviewed:
+  - PR #441 (Council/conveyor omnibus; head `47432e52a039f3c7c1b6dae0485f875cfa3c88dc`, base SHA `48998391d65787a9ea1f614736cd1dc6b0a66e70)): exact-head Browser/WebKit suite and Flux-Sim API 35 failed; API 34 and other listed jobs passed. Do not merge until failures and base freshness are reconciled.
+  - PR #442 (Math Brain adapter; head `5e1ab55c588f7103af25f3e66672995f97090a36`): adapter regression returned `abstain` where test expected `ok`; House legacy adapter test failed on the same contract. Investigate actual adapter contract before changing expected behavior.
+  - PR #443 (documentation-impact/workflow reporting; head `5ded9f928a0294372c03a69a67f161590be58561`): knowledge-drift test expected `update-required` but received `no-mapped-impact`; Flux-Sim Native Vault host-policy check and Terminal Agent static gate also failed. Fix against current main before considering merge.
+- Other open PRs include stacked Council, continuity, topology, execution-fencing, trust-boundary, cache, orchestrator recovery, Vaelthir, and YES/NO specialist work. Do not close or discard them merely because they are stale or overlapping; inventory and port their distinct benefits onto current main in focused, testable increments.
+- Next action: prioritize reconciling the #441 Council/conveyor integration with current main, then repair the concrete Math Brain and documentation-impact failures on their own lanes. Re-fetch exact PR heads and checks before every mutation. Update this snapshot again after the next meaningful merge.
