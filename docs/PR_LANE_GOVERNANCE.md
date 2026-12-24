@@ -127,3 +127,17 @@ The trusted PR Freshness Watchdog also subscribes to completion events from the 
 - This is event-driven, not a polling daemon. The upstream workflow completion event is the trigger; the existing scheduled freshness scan remains a separate daily safety net.
 
 The original House comment remains the detailed repository-status channel. The trusted completion reporter is the independent failure/status channel; neither is treated as proof of live agent-session delivery.
+
+
+## 11. Knowledge synchronization and drift control
+
+The trusted PR Watchdog uses `docs/knowledge-map.json` and `tools/ci/knowledge-drift.js` to compare changed source paths with their registered knowledge documents.
+
+- `update-required`: a mapped source changed without a corresponding mapped knowledge-file change.
+- `knowledge-updated`: mapped source and knowledge files changed together.
+- `no-mapped-impact`: no registered relationship was touched; this does not certify all documentation as current.
+- `unknown`: the map or changed-file evidence is malformed or unavailable.
+
+The result is advisory. It reports affected relationships, source paths, expected documents, and owning lanes; it does not rewrite docs, block merges, or modify branches. The map is intentionally explicit and must be expanded only after validating the actual source/document relationship. The trusted-base copy is used so PR-head code/configuration is not executed or trusted by the monitor.
+
+See [Knowledge Synchronization & Drift Control](KNOWLEDGE_SYNC_AND_DRIFT_CONTROL.md) and [the source-to-knowledge map](knowledge-map.json). Generated state remains owned by its generator.
