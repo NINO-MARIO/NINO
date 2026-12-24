@@ -23,6 +23,12 @@ class RingLogTest {
             "query-secret-value"
         ).forEach { assertFalse("secret leaked: $it", clean.contains(it)) }
         assertTrue(clean.contains("***"))
+
+        val url = RingLog.scrub("https://user:password@example.test/path?access_token=query-secret-value&session_id=session-secret-value")
+        assertFalse(url.contains("user:password"))
+        assertFalse(url.contains("query-secret-value"))
+        assertFalse(url.contains("session-secret-value"))
+
     }
 
     @Test
