@@ -1059,6 +1059,8 @@ check('agent resources: planner is deterministic, advisory and never writes assi
   assert.strictEqual(agentResources.planAllocations(snapshot, [Object.assign({}, requests[0], { privileged: true })], NOW).unallocated[0].reason.includes('unknown field privileged'), true);
 });
 
+require('../runtime/security/security.test.js').run(check);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');
 require('./guest-admission-model.test.js');
