@@ -69,21 +69,34 @@ async function run() {
   assert.ok(recovered.fencing_token > interrupted.fencing_token);
   await assert.rejects(recoveredStore.complete(interrupted.task_id, 'runtime-worker-001', interrupted.fencing_token, { stale: true }), /stale fencing token/);
   await recoveredStore.enqueue({ task_id: 'task-runtime-agent', task_type: 'runtime.echo', payload: { message: 'agent-executed' } });
+  await recoveredStore.enqueue({ task_id: 'task-runtime-heartbeat', task_type: 'runtime.slow', payload: { message: 'long-running' } });
   await recoveredStore.fail(recovered.task_id, 'runtime-worker-002', recovered.fencing_token, new Error('release recovery test lease'));
   const recoveredAgent = createRuntimeAgent({
     store: recoveredStore,
     agentId: 'runtime-worker-002',
     pollMs: 100,
     leaseMs: 1000,
-    taskTimeoutMs: 500,
-    handlers: { 'runtime.echo': async payload => ({ echoed: payload.message }) },
+    taskTimeoutMs: 2000,
+    handlers: {
+      'runtime.echo': async payload => ({ echoed: payload.message }),
+      'runtime.slow': async payload => {
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        return { echoed: payload.message, lease_renewed: true };
+      },
+    },
   });
   assert.equal((await recoveredAgent.start()).started, true);
-  await new Promise(resolve => setTimeout(resolve, 100));
-  await new Promise(resolve => setTimeout(resolve, 150));
-  const snapshot = await recoveredStore.snapshot();
+  const executionDeadline = Date.now() + 3000;
+  let snapshot;
+  do {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    snapshot = await recoveredStore.snapshot();
+  } while (Date.now() < executionDeadline &&
+    !snapshot.tasks.some(task => task.task_id === 'task-runtime-heartbeat' && task.state === 'completed'));
+  
   assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-unhandled' && task.state === 'queued'));
   assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-agent' && task.state === 'completed'));
+  assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-heartbeat' && task.state === 'completed' && task.result.lease_renewed));
   assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-recovery' && task.state === 'queued'));
   await recoveredAgent.stop();
 
