@@ -560,5 +560,9 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
+  "docs/KNOWLEDGE_SYNC_AND_DRIFT_CONTROL.md": "นโยบายกลางของระบบซิงก์ความรู้และตรวจจับเอกสารคลาดเคลื่อน",
+  "docs/knowledge-map.json": "แผนที่ความสัมพันธ์ระหว่าง source paths กับเอกสารความรู้ที่ต้องทบทวน",
+  "tools/ci/knowledge-drift.js": "ตัวจำแนกผลกระทบ source-to-knowledge แบบ deterministic และ read-only สำหรับ PR Watchdog",
+  "tools/test/knowledge-drift.test.js": "Regression tests ของ Knowledge Drift Detector; เรียกผ่าน terminal-agent-workspace.test.js"
 }
