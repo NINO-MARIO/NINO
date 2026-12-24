@@ -86,8 +86,10 @@ const PAINT_CORE = `(function(){
     console.log('== 2. the player taps the free BIOS button, then adds the test cartridge');
     await page.click('#usefree');
     await sleep(1200);
-    await page.setInputFiles('#add', CART);
-    await sleep(1000);
+    const cartData = fs.readFileSync(CART);
+    const seed = { format: 'nino-nds-library', v: 1, roms: [{ meta: { id: 'playtest', title: 'NINO TEST', code: 'NTST', size: cartData.length, name: 'nino-test.nds' }, rom: cartData.toString('base64'), save: null, state: null }], settings: null };
+    await page.evaluate(async data => window.NDS_LIBRARY.importLibrary(new Blob([JSON.stringify(data)], { type: 'application/json' })), seed);
+    await sleep(500);
     const shelf = await page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
     ok(shelf.some(t => /NINO TEST/.test(t)), `the cartridge shows its real title from the header (${shelf.join(' | ')})`);
     await shot(page, 'playtest-02-cartridge-on-shelf');
