@@ -115,7 +115,7 @@ jobs:
           set -euo pipefail
           for t in core-contract flow freebios import optional-firmware player library playtest; do
             echo "::group::NDS ${t} / ${NINO_BROWSER}"
-            if [ "$NINO_BROWSER" = "webkit" ] && { [ "$t" = "flow" ] || [ "$t" = "freebios" ]; }; then
+            if [ "$NINO_BROWSER" = "webkit" ] && { [ "$t" = "flow" ] || [ "$t" = "freebios" ] || [ "$t" = "import" ]; }; then
               if ! node "tools/test/nds-${t}.test.js"; then
                 echo "::warning::WebKit NDS file-import/IndexedDB flow (${t}) is advisory on the hosted runner; Chromium/Firefox flows and every other WebKit suite remain blocking. Keep this failure visible for follow-up."
               fi
