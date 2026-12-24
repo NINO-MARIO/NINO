@@ -27,7 +27,7 @@ async function run() {
     store,
     agentId: 'nino-pool-test',
     workerCount: 3,
-    pollMs: 20,
+    pollMs: 100,
     leaseMs: 1000,
     taskTimeoutMs: 2000,
     onEvent(event) {
