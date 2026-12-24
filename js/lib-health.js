@@ -31,6 +31,7 @@
   function lineIssues(t) {
     var out = [], ls = String(t == null ? '' : t).split('\n'), inFence = false, headings = {}, previous = '';
     ls.forEach(function (line, i) {
+      line = line.replace(/\r$/, '');
       var n = i + 1, trim = line.trim();
       if (/^\s*```/.test(line)) { inFence = !inFence; previous = ''; return; }
       if (inFence || !trim) { previous = ''; return; }
