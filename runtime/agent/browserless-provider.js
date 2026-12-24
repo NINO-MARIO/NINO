@@ -1,8 +1,7 @@
 'use strict';
 
 // Optional adapter for a self-hosted Browserless service.
-// It intentionally exposes health evidence only; browser commands remain a
-// separate, explicitly reviewed integration surface.
+// Exposes only fixed, read-only health and capability probes.
 function createBrowserlessProvider(options = {}) {
   const baseUrl = options.baseUrl;
   const token = options.token;
@@ -22,30 +21,63 @@ function createBrowserlessProvider(options = {}) {
     throw new Error('Browserless baseUrl must be an http(s) origin without credentials, path, query or fragment');
   }
   const origin = parsed.origin;
-  async function health() {
+
+  async function request(pathname, expectedStatus) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const url = new URL('/active', origin);
+      const url = new URL(pathname, origin);
       url.searchParams.set('token', token);
       const response = await fetchImpl(url.toString(), {
         method: 'GET', redirect: 'error', signal: controller.signal,
-        headers: { accept: 'application/json' },
+        headers: { accept: pathname.endsWith('/capabilities') ? 'application/json' : '*/*' },
       });
-      if (!response || response.status !== 204) throw new Error('Browserless health probe did not return HTTP 204');
-      return Object.freeze({
-        ok: true, provider: 'browserless', mode: 'self-hosted-headless-chromium',
-        status: 204, checked_at: new Date().toISOString(),
-      });
+      if (!response || response.status !== expectedStatus) {
+        throw new Error('Browserless probe returned an unexpected status');
+      }
+      return response;
     } catch (error) {
-      const safe = error && error.name === 'AbortError'
-        ? 'Browserless health probe timed out'
-        : error && error.message === 'Browserless health probe did not return HTTP 204'
-          ? 'Browserless health probe did not return HTTP 204'
-          : 'Browserless health probe failed';
-      throw new Error(safe);
+      if (error && error.message === 'Browserless probe returned an unexpected status') throw error;
+      if (error && error.name === 'AbortError') throw new Error('Browserless probe timed out');
+      throw new Error('Browserless probe failed');
     } finally { clearTimeout(timer); }
   }
-  return Object.freeze({ provider: 'browserless', health });
+
+  async function health() {
+    await request('/active', 204);
+    return Object.freeze({
+      ok: true, provider: 'browserless', mode: 'self-hosted-headless-chromium',
+      status: 204, checked_at: new Date().toISOString(),
+    });
+  }
+
+  async function capabilities() {
+    const response = await request('/chromium/agent/capabilities', 200);
+    let body;
+    try {
+      if (!response || typeof response.text !== 'function') throw new Error('invalid response');
+      const raw = await response.text();
+      if (typeof raw !== 'string' || Buffer.byteLength(raw, 'utf8') > 16384) {
+        throw new Error('response too large');
+      }
+      body = JSON.parse(raw);
+    } catch (_) {
+      throw new Error('Browserless capabilities response is invalid');
+    }
+    if (!body || body.version !== 1 || body.route !== '/chromium/agent' ||
+        !body.capabilities || typeof body.capabilities !== 'object' || Array.isArray(body.capabilities)) {
+      throw new Error('Browserless agent capability contract is unsupported');
+    }
+    const supported = ['snapshot', 'tabs', 'uploads', 'downloads'];
+    const available = supported.filter(name => body.capabilities[name] &&
+      body.capabilities[name].available === true);
+    return Object.freeze({
+      ok: true, provider: 'browserless', route: '/chromium/agent',
+      protocol_version: 1, available_capabilities: available,
+      checked_at: new Date().toISOString(),
+    });
+  }
+
+  return Object.freeze({ provider: 'browserless', health, capabilities });
 }
 module.exports = { createBrowserlessProvider };
