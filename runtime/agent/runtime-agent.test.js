@@ -111,6 +111,19 @@ async function run() {
   assert.equal((await verifyStore.getTask('task-runtime-close-drain')).payload.durable, true);
   await verifyStore.close();
 
+  const cappedPath = path.join(root, 'capped-state.json');
+  const cappedStore = createFileStore({ statePath: cappedPath, maxStateBytes: 1024 });
+  await cappedStore.open();
+  await assert.rejects(cappedStore.enqueue({
+    task_id: 'task-runtime-capacity', task_type: 'runtime.echo', payload: { content: 'x'.repeat(900) },
+  }), /runtime state exceeds its configured size limit/);
+  await assert.rejects(cappedStore.snapshot(), /restart is required/);
+  await cappedStore.close();
+  const afterCapacity = createFileStore({ statePath: cappedPath, maxStateBytes: 1024 });
+  await afterCapacity.open();
+  assert.equal((await afterCapacity.snapshot()).tasks.length, 0, 'failed capacity writes must not appear after restart');
+  await afterCapacity.close();
+
   const corruptPath = path.join(root, 'corrupt-state.json');
   fs.writeFileSync(corruptPath, JSON.stringify({
     schema_version: 1, updated_at: new Date().toISOString(), tasks: [{ task_id: 'broken-record' }],
