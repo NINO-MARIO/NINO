@@ -9,7 +9,8 @@ const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
 async function run() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-runtime-'));
   const statePath = path.join(root, 'state.json');
-  const store = createFileStore({ statePath });
+  const fakeClock = { value: Date.now() };
+  const store = createFileStore({ statePath, clock: () => fakeClock.value });
   await store.open();
 
   const queued = await store.enqueue({ task_id: 'task-runtime-001', task_type: 'runtime.echo', payload: { message: 'hello' }, idempotency_key: 'idem-runtime-001' });
@@ -42,9 +43,19 @@ async function run() {
   await store.enqueue({ task_id: 'task-runtime-unhandled', task_type: 'runtime.not-registered', payload: {} });
   assert.equal(await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']), null);
 
+  await store.enqueue({ task_id: 'task-runtime-recovery', task_type: 'runtime.echo', payload: { message: 'after-restart' } });
+  const interrupted = await store.claimNext('runtime-worker-001', 1000, ['runtime.echo']);
+  assert.equal(interrupted.task_id, 'task-runtime-recovery');
   await store.close();
-  const recoveredStore = createFileStore({ statePath });
+  fakeClock.value += 2000;
+  const recoveredStore = createFileStore({ statePath, clock: () => fakeClock.value });
   await recoveredStore.open();
+  const recovered = await recoveredStore.claimNext('runtime-worker-002', 1000, ['runtime.echo']);
+  assert.equal(recovered.task_id, 'task-runtime-recovery');
+  assert.ok(recovered.fencing_token > interrupted.fencing_token);
+  await assert.rejects(recoveredStore.complete(interrupted.task_id, 'runtime-worker-001', interrupted.fencing_token, { stale: true }), /stale fencing token/);
+  await recoveredStore.enqueue({ task_id: 'task-runtime-agent', task_type: 'runtime.echo', payload: { message: 'agent-executed' } });
+  await recoveredStore.fail(recovered.task_id, 'runtime-worker-002', recovered.fencing_token, new Error('release recovery test lease'));
   const recoveredAgent = createRuntimeAgent({
     store: recoveredStore,
     agentId: 'runtime-worker-002',
@@ -55,9 +66,11 @@ async function run() {
   });
   assert.equal((await recoveredAgent.start()).started, true);
   await new Promise(resolve => setTimeout(resolve, 100));
+  await new Promise(resolve => setTimeout(resolve, 150));
   const snapshot = await recoveredStore.snapshot();
   assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-unhandled' && task.state === 'queued'));
-  assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-retry' && task.state === 'queued'));
+  assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-agent' && task.state === 'completed'));
+  assert.ok(snapshot.tasks.some(task => task.task_id === 'task-runtime-recovery' && task.state === 'queued'));
   await recoveredAgent.stop();
   fs.rmSync(root, { recursive: true, force: true });
   console.log('persistent runtime agent: regression assertions passed');
