@@ -521,5 +521,9 @@
   "house/council-visual-registry.json": "Canonical five-role Council visual registry with verified asset mappings, identity-card status, and candidate asset provenance",
   "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md": "นโยบายรับ AI พันธมิตร: ลำดับอำนาจ ระยะการรับเข้า สิทธิ์ task envelope ใบรับรองการอ่าน ความเป็นส่วนตัว และการเพิกถอน",
   "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md": "คู่มือเต็มสำหรับ AI พันธมิตร: การอยู่ร่วมกับฐานบัญชาการ การทำงานข้ามผู้ให้บริการ lane การตรวจหลักฐาน และ handoff",
-  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน"
+  "skills/system/repo-self/allied-ai-accession/Skill.md": "ขั้นตอนผู้ประสานงานสำหรับรับ AI ภายนอก ตรวจใบรับรองการอ่าน กำหนดขอบเขต และตรวจหลักฐาน",
+  "mim/engine/70-agent-core.js": "แกน Agent แบบ bounded: ตรวจแผน typed JSON, allowlisted tools, สิทธิ์ตามระดับความเสี่ยง, timeout, cancellation, verification และ journal metadata",
+  "mim/engine/71-knowledge-agent-adapter.js": "อะแดปเตอร์อ่านอย่างเดียว เชื่อม Agent Core เข้ากับ KnowledgeStore และ RetrievalNode เดิมของมิ้ม โดยไม่ส่งข้อมูลออกเครือข่าย",
+  "mim/tests/agent-core-test.js": "เทสต์สัญญา Agent Core: แผนผิดรูป, สิทธิ์เครื่องมือ, จำกัดขั้นตอน, timeout, cancellation, verification และ journal",
+  "mim/tests/knowledge-agent-adapter-test.js": "เทสต์อะแดปเตอร์ความรู้ของ Agent: local-only, read-only, provenance และตรวจยืนยันผลค้นซ้ำ"
 }
