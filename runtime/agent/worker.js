@@ -7,6 +7,7 @@ const { createFileStore, createRuntimeAgent } = require('./runtime-agent');
 const { createRuntimeHttpServer } = require('./http-adapter');
 const { createRepairSupervisor } = require('./repair-supervisor');
 const { createBrowserlessProvider } = require('./browserless-provider');
+const { createBrowserlessSessionBroker } = require('./browserless-session-broker');
 const { createGitHubReadOnlyHandlers } = require('./github-observer');
 const { createPolicyEngine } = require('../security/policy-engine');
 const { createDockerSandboxProvider } = require('../security/sandbox-provider');
@@ -20,6 +21,7 @@ if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
 const statePath = path.resolve(process.env.NINO_RUNTIME_STATE_PATH || '.nino/runtime/state.json');
 const host = process.env.NINO_RUNTIME_HOST || '127.0.0.1';
 const port = Number(process.env.NINO_RUNTIME_PORT || 8787);
+let browserSessions = null;
 const handlers = {
   ...createGitHubReadOnlyHandlers({
     repository: process.env.NINO_RUNTIME_GITHUB_REPOSITORY || 'NINO-MARIO/NINO',
@@ -44,6 +46,19 @@ if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSER
   });
   handlers['runtime.cloud-browser.health'] = async () => browserless.health();
   handlers['runtime.cloud-browser.capabilities'] = async () => browserless.capabilities();
+  browserSessions = createBrowserlessSessionBroker({
+    baseUrl: process.env.NINO_RUNTIME_BROWSERLESS_URL,
+    token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
+    maxSessions: Number(process.env.NINO_RUNTIME_BROWSER_MAX_SESSIONS || 1),
+    sessionTtlMs: Number(process.env.NINO_RUNTIME_BROWSER_SESSION_TTL_MS || 240000),
+  });
+  handlers['runtime.cloud-browser.session.open'] = async (payload, context) =>
+    browserSessions.open(payload.owner_id, context.signal);
+  handlers['runtime.cloud-browser.session.command'] = async payload =>
+    browserSessions.command(payload.owner_id, payload.session_id, payload.method, payload.params || {});
+  handlers['runtime.cloud-browser.session.close'] = async payload =>
+    browserSessions.close(payload.owner_id, payload.session_id);
+  handlers['runtime.cloud-browser.session.status'] = async () => browserSessions.status();
 }
 
 let taskTimeoutMs = 10000;
@@ -131,6 +146,7 @@ async function shutdown(signal) {
   stopping = true;
   process.stdout.write(JSON.stringify({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() }) + '\n');
   await new Promise(resolve => server.close(() => resolve()));
+  if (browserSessions) await browserSessions.closeAll();
   await repairSupervisor.stop();
   await agent.stop();
 }
