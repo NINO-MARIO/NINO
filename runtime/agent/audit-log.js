@@ -93,6 +93,7 @@ function createAuditLog(options = {}) {
     if (!validAt(at)) throw new Error('audit event timestamp is invalid');
     const details = safeValue(event.details || event);
     const operation = writeTail.then(async () => {
+      if (writeError) throw new Error('audit log persistence failed; restart is required');
       if (seq >= maxEntries) throw new Error('audit log entry capacity reached');
       const record = {
         schema_version: 1, seq: seq + 1, at, event: eventName,
@@ -118,6 +119,7 @@ function createAuditLog(options = {}) {
       if (opened) return { opened: false, reason: 'already_open' };
       await fs.promises.mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
       await verifyExisting();
+      await fs.promises.chmod(filePath, 0o600).catch(error => { if (error.code !== 'ENOENT') throw error; });
       opened = true;
       closing = false;
       writeError = null;
