@@ -572,5 +572,7 @@
   "runtime/agent/cloud-browser-provider.test.js": "Offline regression tests for Browserless URL validation, authentication, timeout handling and credential redaction.",
   "docs/RUNTIME_CLOUD_BROWSER.md": "Architecture, activation, resource tuning, security boundaries and staged roadmap for the optional self-hosted Browserless service.",
   "runtime/agent/compose.cloud-browser.yaml": "Optional Browserless Chromium Compose overlay with bounded CPU/RAM/PIDs, session queue/timeouts, pressure health checks and log rotation.",
-  ".github/workflows/runtime-agent.yml": "Dedicated Node.js 22 Runtime regression and Docker container smoke-test workflow."
+  ".github/workflows/runtime-agent.yml": "Dedicated Node.js 22 Runtime regression and Docker container smoke-test workflow.",
+  "runtime/agent/audit-log.js": "NINO-native durable append-only Runtime LOGS journal with SHA-256 hash-chain verification, bounded retention and sensitive-field minimization.",
+  "runtime/agent/audit-log.test.js": "Offline regression tests for native Runtime LOGS integrity, ordering, redaction, capacity and restart recovery."
 }
