@@ -72,6 +72,7 @@ function createRuntimeClient(options = {}) {
   return Object.freeze({
     health,
     status: () => request('/v1/status'),
+    metrics: () => request('/v1/metrics'),
     enqueue: task => request('/v1/tasks', 'POST', task),
     getTask,
     async waitForTask(taskId, options = {}) {
