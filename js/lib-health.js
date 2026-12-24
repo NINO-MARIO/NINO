@@ -70,7 +70,7 @@
     opts = opts || {};
     var keys = fs.keys(), rd = function (k) { var v = fs.read(k); return v == null ? null : String(v); };
     var out = [], touched = {};
-    function add(level, where, msg, fix) { out.push({ level: level, where: where, msg: msg, fix: fix || '' }); touched[String(where).replace(/:L\d+$/, '')] = 1; }
+    function add(level, where, msg, fix) { out.push({ level: level, where: where, msg: msg, fix: fix || '' }); touched[String(where).replace(/\/notebook\.md(?::L\d+)?$/, '').replace(/:L\d+$/, '')] = 1; }
     var books = keys.filter(function (k) { return /^skills\/[^\/]+\/[^\/]+\/[^\/]+\/Skill\.md$/.test(k); }).sort().map(function (k) {
       var p = k.split('/'); return { file: k, path: k.slice(0, -8), cat: p[1], shelf: p[2], name: p[3], where: p[1] + '/' + p[2] + '/' + p[3] };
     });
@@ -93,6 +93,7 @@
       if ((L[0] || '').trim() !== '# ' + b.name) add('yellow', b.where, 'บรรทัดที่ 1 ควรเป็น "# ' + b.name + '"', 'แก้บรรทัดแรกให้ตรงชื่อเล่ม');
       pointerIssues(L[1]).forEach(function (i) { add(i[0], b.where + ':L2', i[1], i[2]); });
       lineIssues(t).forEach(function (i) { add(i.level, b.where + ':L' + i.line, i.msg, i.fix); });
+      if (nb != null) lineIssues(nb).forEach(function (i) { add(i.level, b.where + '/notebook.md:L' + i.line, i.msg, i.fix); });
       var seen = {};
       (t.match(/skills\/[A-Za-z0-9_\-\/]+\.(?:json|md|js)/g) || []).forEach(function (r) {
         if (!seen[r] && keys.indexOf(r) < 0) { seen[r] = 1; add('red', b.where, 'ชี้ไฟล์ที่ไม่มีจริง: ' + r, 'แก้ path หรือสร้างไฟล์'); }
