@@ -33,7 +33,7 @@ async function run() {
   });
   const store = createFileStore({ statePath: path.join(root, 'state.json') });
   const agent = createRuntimeAgent({
-    store, agentId: 'runtime-command-test', pollMs: 50, leaseMs: 1000, taskTimeoutMs: 5000,
+    store, agentId: 'runtime-command-test', pollMs: 100, leaseMs: 1000, taskTimeoutMs: 5000,
     handlers: { 'runtime.command.execute': handler },
   });
   try {
