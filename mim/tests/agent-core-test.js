@@ -7,7 +7,7 @@ const assert = require('assert');
 const ROOT = path.resolve(__dirname, '..', '..');
 const chatHtml = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
 const chatScripts = [...chatHtml.matchAll(/<script[^>]+src=[\"']([^\"']+)[\"']/gi)]
-  .map(match => match[1].replace(/^\\.\\//, ''));
+  .map(match => match[1].replace(/^\.\//, ''));
 const agentCoreAt = chatScripts.indexOf('mim/engine/70-agent-core.js');
 const wikiAdapterAt = chatScripts.indexOf('mim/engine/71-knowledge-agent-adapter.js');
 const mimUiAt = chatScripts.indexOf('mim/mim.js');
