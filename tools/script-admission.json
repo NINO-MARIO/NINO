@@ -154,9 +154,9 @@
     {
       "path": "house/test.js",
       "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, and resource models.",
-      "rationale": "This shared suite protects PR #205-derived capabilities and the new consumer lifecycle; losing an anchor could allow delivery or coordination regressions unnoticed.",
-      "reuse_check": "Extends the existing House test runner with focused assertions; no parallel test framework or duplicate House engine is introduced.",
+      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.",
+      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions.",
+      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
       "tests": [
         "house/test.js"
       ],
@@ -617,11 +617,12 @@
     {
       "path": "runtime/agent/runtime-agent.js",
       "change": "A",
-      "purpose": "Persistent durable task queue with idempotent intake, leases, fencing, retry, recovery and graceful lifecycle.",
-      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state.",
-      "reuse_check": "Uses Node built-ins and one durable state file; no duplicate scheduler or task store.",
+      "purpose": "Persistent durable task queue with idempotent intake, bounded concurrent worker loops, distinct leases/fencing, retry, recovery and graceful lifecycle.",
+      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state while safely increasing throughput without sharing a journal across processes.",
+      "reuse_check": "Extends the existing Node-built-in store and handler runtime; no duplicate scheduler, queue, or external broker.",
       "tests": [
         "runtime/agent/runtime-agent.test.js",
+        "runtime/agent/worker-pool.test.js",
         "house/test.js"
       ]
     },
@@ -639,11 +640,12 @@
     {
       "path": "runtime/agent/worker.js",
       "change": "A",
-      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox command providers.",
-      "rationale": "Providers are registered in trusted code and never selected from task text.",
-      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine and Docker Sandbox Provider; command mode requires explicit host enablement.",
+      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox providers and start a bounded in-process worker pool plus self-repair supervisor.",
+      "rationale": "Providers and worker concurrency are registered in trusted code and never selected from task text.",
+      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine, Docker Sandbox Provider, durable file store and bounded supervisor; command mode remains opt-in.",
       "tests": [
         "runtime/agent/worker.test.js",
+        "runtime/agent/worker-pool.test.js",
         "runtime/agent/command-handler.test.js",
         "house/test.js"
       ]
@@ -706,9 +708,9 @@
     {
       "path": "runtime/agent/worker.test.js",
       "change": "A",
-      "purpose": "Verify worker process startup, fail-closed token handling, task execution and restart persistence.",
-      "rationale": "Process-level behavior is distinct from unit-level queue tests.",
-      "reuse_check": "Spawns only the repository worker on loopback with temporary state.",
+      "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
+      "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
+      "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
       "tests": [
         "runtime/agent/worker.test.js",
         "house/test.js"
@@ -817,6 +819,29 @@
       "reuse_check": "Describes the single supervisor implementation and existing Runtime recovery mechanisms; adds no duplicate service or paid dependency.",
       "tests": [
         "runtime/agent/repair-supervisor.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker-pool.test.js",
+      "change": "A",
+      "purpose": "Prove bounded concurrent Runtime worker execution, unique lease owners, durable task completion and graceful shutdown.",
+      "rationale": "Concurrency changes can cause duplicate claims, over-allocation, lost writes or shutdown races; this direct regression test verifies the new pool contract.",
+      "reuse_check": "Uses Node built-ins, temporary local state and deterministic in-process handlers; no network, broker, paid service or external dependency.",
+      "tests": [
+        "runtime/agent/worker-pool.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_WORKER_POOL.md",
+      "change": "A",
+      "purpose": "Document worker pool architecture, limits, security boundaries, deployment status and transactional requirements for future horizontal scaling.",
+      "rationale": "Operators must distinguish in-process concurrency from multi-process distribution and must not accidentally share the JSON journal across hosts.",
+      "reuse_check": "Documents the existing Runtime implementation and a staged roadmap; adds no runtime dependency.",
+      "tests": [
+        "runtime/agent/worker-pool.test.js",
+        "runtime/agent/worker.test.js",
         "house/test.js"
       ]
     }
