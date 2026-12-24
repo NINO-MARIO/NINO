@@ -9,6 +9,10 @@ function assert(ok, msg) { if (!ok) throw new Error(msg); }
 const lines = H.lineIssues('# Skill\nคำอธิบายที่มีเงื่อนไขเพียงพอสำหรับการเลือกใช้เล่มนี้\n' + 'x'.repeat(181) + '\n## ซ้ำ\n## ซ้ำ');
 assert(lines.some(x => x.line === 3 && /ยาว/.test(x.msg)), 'long line should report exact line');
 assert(lines.some(x => x.line === 5 && /ซ้ำ/.test(x.msg)), 'duplicate heading should report exact line');
+const fenced = H.lineIssues('```js\\n' + 'x'.repeat(200) + '\\n```');
+assert(fenced.length === 0, 'code fences should not produce prose line warnings');
+const trailing = H.lineIssues('ข้อความมีช่องว่าง  ');
+assert(trailing.some(x => x.line === 1 && /ท้ายบรรทัด/.test(x.msg)), 'trailing whitespace should report exact line');
 const files = {
   'skills/system/guardian-01/Skill.md': '# guardian-01\nเมื่อพบสัญญาณผิดปกติให้ตรวจสอบแหล่งข้อมูลและบันทึกหลักฐาน\nเนื้อหาสำหรับทดสอบ\n',
   'skills/system/guardian-01/notebook.md': 'บันทึก\n',
