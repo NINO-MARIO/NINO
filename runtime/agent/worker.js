@@ -51,7 +51,7 @@ if (process.env.NINO_RUNTIME_BROWSERLESS_URL || process.env.NINO_RUNTIME_BROWSER
     token: process.env.NINO_RUNTIME_BROWSERLESS_TOKEN,
     maxSessions: Number(process.env.NINO_RUNTIME_BROWSER_MAX_SESSIONS || 1),
     sessionTtlMs: Number(process.env.NINO_RUNTIME_BROWSER_SESSION_TTL_MS || 240000),
-    onEvent: event => process.stdout.write(JSON.stringify(event) + '\\n'),
+    onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
   });
   handlers['runtime.cloud-browser.session.open'] = async (payload, context) =>
     browserSessions.open(payload.owner_id, context.signal);
@@ -129,7 +129,7 @@ const agent = createRuntimeAgent({
   taskTimeoutMs,
   workerCount: Number(process.env.NINO_RUNTIME_WORKER_COUNT || 2),
   handlers,
-  onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+    onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
 });
 const server = createRuntimeHttpServer({ store, agent, token });
 const repairSupervisor = createRepairSupervisor({
@@ -138,7 +138,7 @@ const repairSupervisor = createRepairSupervisor({
   intervalMs: Number(process.env.NINO_RUNTIME_REPAIR_INTERVAL_MS || 15000),
   maxRestarts: Number(process.env.NINO_RUNTIME_REPAIR_MAX_RESTARTS || 3),
   restartWindowMs: Number(process.env.NINO_RUNTIME_REPAIR_WINDOW_MS || 300000),
-  onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
+    onEvent: event => process.stdout.write(JSON.stringify(event) + '\n'),
 });
 
 let stopping = false;
