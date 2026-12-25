@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "tools/ci/lib/adb-guard.sh",
+      "change": "A",
+      "purpose": "Bound every Flux-Sim ADB command, preserve stdout streams, and suppress subsequent calls after a confirmed emulator disconnect or command timeout.",
+      "rationale": "The prior emulator run lost emulator-5554 after boot and continued issuing ADB commands until the workflow was cancelled at its job timeout. A bounded guard prevents an unavailable transport from consuming the full job window while preserving incomplete-test failure semantics.",
+      "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [],
+      "current_capabilities": [],
+      "preserves_notes": [
+        "Existing Flux-Sim install, launcher, WebView, home-intent, crash, and screenshot assertions remain in sim-test.sh."
+      ]
+    }
+  ]
+}
