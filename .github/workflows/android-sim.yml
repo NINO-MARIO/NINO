@@ -120,6 +120,7 @@ jobs:
             bash -c 'source tools/ci/lib/adb-guard.sh && nino_adb_guard_init && set +e && source tools/ci/sim-test.sh'
         env:
           SIM_OUT: sim-out
+          ADB_COMMAND_TIMEOUT: "60"
       - name: เก็บผลและภาพหน้าจอ
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
