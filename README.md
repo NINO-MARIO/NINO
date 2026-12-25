@@ -256,22 +256,22 @@ The project dashboard below summarizes the intended ecosystem. Its status lanes 
 
 Use repository code, current architecture documents, tests, and generated state files to determine the exact status of any individual capability. Prefer extending a working component over creating a competing implementation. When a capability is only a proposal or prototype, label it accordingly until end-to-end behavior is demonstrated.
 
-### Technology boundaries
+### หลักการเลือกเทคโนโลยีและจัดวางสถาปัตยกรรม
 
-Choose a language or runtime because it fits the responsibility, not because every component should use the same technology.
+เลือกภาษาและ runtime ตามหน้าที่จริงของงาน ไม่ใช่บังคับให้ทุกส่วนใช้เทคโนโลยีเดียวกัน
 
-- **Rust** is for isolated core-processing components where memory safety, performance, and predictable execution materially matter. Keep its responsibilities bounded and expose a stable interface.
-- **JavaScript** is for UI, Browser, Web Unit, brain coordination, and work that belongs in the browser or WebView. Reuse the existing JavaScript runtime and APIs where they already fit.
-- **WebAssembly (WASM)** is a selective bridge between Rust and JavaScript only when it provides a measurable benefit, such as a well-defined compute boundary. Do not introduce a bridge for every new function, and do not add a language boundary without a demonstrated need.
-- **Java/Kotlin** is for Android-native responsibilities such as platform lifecycle, permissions, and native integration. Avoid duplicating web application logic in the Android layer.
+- **Rust:** ใช้กับแกนประมวลผลที่ต้องการความปลอดภัยของหน่วยความจำ ประสิทธิภาพ และการทำงานที่คาดเดาได้ ควรแยกขอบเขตความรับผิดชอบให้ชัด และเปิด интерфейс ที่เสถียรเมื่อจำเป็นต้องเชื่อมกับส่วนอื่น
+- **JavaScript:** ใช้กับ UI, Browser, Web Unit, การเชื่อมต่อสมอง และงานที่ต้องทำงานใน WebView โดยต่อยอด runtime และ API เดิมเมื่อยังตอบโจทย์ แทนการสร้างระบบคู่ขนาน
+- **WASM:** เป็นสะพานเชื่อม Rust กับ JavaScript เฉพาะจุดที่มีประโยชน์จริง เช่น ขอบเขตงานคำนวณที่วัดผลได้ ไม่สร้างสะพานทุกครั้งที่มีฟังก์ชันใหม่ และไม่เพิ่มขอบเขตภาษาโดยไม่มีเหตุผลที่พิสูจน์ได้
+- **Java/Kotlin:** ใช้กับงานที่ต้องพึ่งความสามารถ native ของ Android เช่น lifecycle, permissions และ native integration ไม่ย้ายตรรกะเว็บไปเขียนซ้ำใน Android โดยไม่จำเป็น
 
-### Five rules that keep the system understandable
+### กฎ 5 ข้อที่ทำให้ระบบฉลาดโดยไม่พันกัน
 
-1. **Right tool, right boundary.** A component owns one clear responsibility and uses the simplest suitable runtime. Cross-runtime calls must have explicit inputs, outputs, errors, and ownership.
-2. **Stable Identity.** Books, volumes, capabilities, agents, and modules have durable identities of their own. A pull-request number, branch name, commit, or URL is temporary workflow metadata—not the identity of a project concept or knowledge item.
-3. **Single Source of Truth.** Every authoritative fact has one clearly designated owner. Other views, indexes, dashboards, and caches are derived or explicitly synchronized; they must not become competing registries.
-4. **Reuse before duplication.** Discover existing code, data, interfaces, and tests before adding a new subsystem. Extend or replace a component only through a deliberate, verified migration.
-5. **Evidence before claims.** Report what was actually inspected, changed, built, and tested. A successful API response, a mergeable label, or a planned workflow is not proof that the complete user-facing capability works.
+1. **Right Tool, Right Boundary:** แต่ละส่วนมีหน้าที่ชัดเจน เลือกภาษา เครื่องมือ และ runtime ให้เหมาะกับงาน กำหนด input, output, error และเจ้าของข้อมูลให้ชัดเมื่อมีการเชื่อมข้ามระบบ
+2. **Stable Identity — ตัวตนถาวร:** หนังสือ ความสามารถ และโมดูลต้องมีตัวตนของตัวเอง ไม่ใช้หมายเลข PR หรือลิงก์ PR เป็นตัวตน ชื่อ branch, commit และ URL เป็นเพียงข้อมูลของกระบวนการทำงานที่เปลี่ยนแปลงได้
+3. **Single Source of Truth — แหล่งความจริงเดียว:** แต่ละข้อมูลมีแหล่งหลักที่ชัดเจน ไม่มีทะเบียนหลายชุดที่แย่งกันเป็นเจ้าของข้อมูล ส่วนแสดงผล ดัชนี และ cache ต้องเป็นข้อมูลอนุพันธ์หรือมีกติกาซิงก์ที่ระบุได้
+4. **Reuse Before Duplication — ใช้ของเดิมก่อนสร้างซ้ำ:** สำรวจโค้ด ข้อมูล API และชุดทดสอบที่มีอยู่ก่อน เพิ่มระบบใหม่เมื่อมีช่องว่างจริง และย้ายความรับผิดชอบผ่านขั้นตอนที่ตรวจสอบได้
+5. **Evidence Before Claims — หลักฐานก่อนคำกล่าวอ้าง:** รายงานเฉพาะสิ่งที่ตรวจ แก้ สร้าง และทดสอบจริง การตอบกลับสำเร็จจาก API ป้าย mergeable หรือแผนงาน ไม่ได้พิสูจน์ว่าความสามารถครบวงจรทำงานแล้ว
 
 ### How NINO should evolve
 
