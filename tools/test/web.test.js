@@ -306,6 +306,7 @@ c2.ninoSys._hook();
   // ---- สุขภาพหอสมุด: แดง/เหลือง/เขียว + pointer + ประตูตัดสินใจ ----
   console.log('== library health');
   const LH = load('js/lib-health.js').ninoLibHealth;
+  ok(!LH.lineIssues('| Field | ' + 'x'.repeat(181) + ' |').some(x => /ยาว/.test(x.msg)), 'wide Markdown table rows are not prose line warnings');
   const archiveHealthFiles = {
     'skills/system/series-01/book-a/Skill.md': '# book-a\\nเมื่อเริ่มงานให้ตรวจสอบเงื่อนไขและหลักฐาน\\n',
     'skills/system/series-01/book-a/notebook.md': '# notes\\n',
