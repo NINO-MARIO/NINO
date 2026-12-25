@@ -596,8 +596,8 @@
   },
   {
    "path": "js/lib-health.js",
-   "bytes": 28223,
-   "sha": "2c9a796793ec8f70"
+   "bytes": 28373,
+   "sha": "0c0c3603e03145d3"
   },
   {
    "path": "js/llm-hub.js",
