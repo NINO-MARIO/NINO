@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "archive_id": "nino.knowledge-archive",
+  "revision": 4,
+  "policy": {
+    "identity": "book_id",
+    "locator": "path",
+    "reference_rule": "Never use pull-request numbers or PR URLs as durable knowledge, task, or series references.",
+    "path_migration": "Book IDs remain stable when paths move; update the path locator and preserve old paths in aliases.",
+    "loading": "Read the series map first, then one requested volume per call. Include series context and adjacent-volume pointers. Never load every volume by default.",
+    "limits": "No archive-wide character or volume ceiling. Enforce health per file and load long material progressively.",
+    "legacy": "Unregistered legacy books remain available through skill_index and skill_read until explicitly migrated.",
+    "collection_membership": "A Book ID may belong to any number of Collections. Collections[].book_ids is authoritative; books[].collection_ids is a validated reverse index. Legacy collection_id is a non-exclusive primary hint only."
+  },
+  "collections": [
+    {
+      "collection_id": "nino.collection.repository-operations",
+      "title": "Repository Operations",
+      "description": "Virtual shelf for the six-volume path from discovery to verified delivery.",
+      "book_ids": [
+        "nino.book.repo-self.reposcout-engine",
+        "nino.book.repo-self.github-ops",
+        "nino.book.repo-self.session-continuity",
+        "nino.book.repo-self.github-commander",
+        "nino.book.repo-self.workflow-quality",
+        "nino.book.repo-self.autonomous-conveyor"
+      ]
+    },
+    {
+      "collection_id": "nino.collection.repository-intelligence",
+      "title": "Repository Intelligence and Stewardship",
+      "description": "Virtual shelf for collaboration, safety, inspection, product direction, and self-improvement.",
+      "book_ids": [
+        "nino.book.repo-self.allied-ai-accession",
+        "nino.book.repo-self.careful-mode",
+        "nino.book.repo-self.home-inspect",
+        "nino.book.repo-self.nino-entp",
+        "nino.book.repo-self.self-upgrade",
+        "nino.book.repo-self.tool-intelligence"
+      ]
+    }
+  ],
+  "books": [
+    {
+      "book_id": "nino.book.repo-self.allied-ai-accession",
+      "path": "skills/system/repo-self/allied-ai-accession",
+      "title": "allied-ai-accession",
+      "summary": "AI partner onboarding and collaboration boundaries.",
+      "collection_id": "nino.collection.repository-intelligence",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.autonomous-conveyor",
+      "path": "skills/system/repo-self/autonomous-conveyor",
+      "title": "autonomous-conveyor",
+      "summary": "Continuous engineering workflow from investigation through verification.",
+      "collection_id": "nino.collection.repository-operations",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.careful-mode",
+      "path": "skills/system/repo-self/careful-mode",
+      "title": "careful-mode",
+      "summary": "Pause, assess risk, and require evidence before consequential operations.",
+      "collection_id": "nino.collection.repository-intelligence",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.github-commander",
+      "path": "skills/system/repo-self/github-commander",
+      "title": "github-commander",
+      "summary": "Coordinate multiple branches, dependencies, and exact-head evidence.",
+      "collection_id": "nino.collection.repository-operations",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.github-ops",
+      "path": "skills/system/repo-self/github-ops",
+      "title": "github-ops",
+      "summary": "Repository session bootstrap and safe single-repository operations.",
+      "collection_id": "nino.collection.repository-operations",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.home-inspect",
+      "path": "skills/system/repo-self/home-inspect",
+      "title": "home-inspect",
+      "summary": "Inspect the app home and repository health before changes.",
+      "collection_id": "nino.collection.repository-intelligence",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.nino-entp",
+      "path": "skills/system/repo-self/nino-entp",
+      "title": "nino-entp",
+      "summary": "Product direction, opportunity analysis, and creator-intent challenge.",
+      "collection_id": "nino.collection.repository-intelligence",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.reposcout-engine",
+      "path": "skills/system/repo-self/reposcout-engine",
+      "title": "reposcout-engine",
+      "summary": "Explore repository structure and collect source evidence.",
+      "collection_id": "nino.collection.repository-operations",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.self-upgrade",
+      "path": "skills/system/repo-self/self-upgrade",
+      "title": "self-upgrade",
+      "summary": "Improve NINO while preserving existing capabilities.",
+      "collection_id": "nino.collection.repository-intelligence",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.session-continuity",
+      "path": "skills/system/repo-self/session-continuity",
+      "title": "session-continuity",
+      "summary": "Recover intent and checkpoints across conversations and sessions.",
+      "collection_id": "nino.collection.repository-operations",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.tool-intelligence",
+      "path": "skills/system/repo-self/tool-intelligence",
+      "title": "tool-intelligence",
+      "summary": "Discover actual tools and execution capabilities in the current session.",
+      "collection_id": "nino.collection.repository-intelligence",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
+    },
+    {
+      "book_id": "nino.book.repo-self.workflow-quality",
+      "path": "skills/system/repo-self/workflow-quality",
+      "title": "workflow-quality",
+      "summary": "Design, inspect, and verify GitHub Actions workflows.",
+      "collection_id": "nino.collection.repository-operations",
+      "entrypoint": "Skill.md",
+      "notebook": "notebook.md",
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
+    }
+  ],
+  "series": [
+    {
+      "series_id": "nino.series.repository-operations",
+      "title": "NINO Repository Operations — จากสำรวจถึงส่งมอบ",
+      "summary": "A coherent path from repository discovery through safe operations, continuity, coordination, workflow quality, and verified delivery.",
+      "collection_id": "nino.collection.repository-operations",
+      "reading_policy": "progressive",
+      "shared_invariants": [
+        "Use live main as the operational base and verify its SHA before changes.",
+        "Use Book IDs and current paths as knowledge references; never use PR numbers.",
+        "Load only relevant volumes, one at a time, when needed.",
+        "Distinguish observed, implemented, tested, and verified.",
+        "Never write directly to main or weaken a guard to make checks pass."
+      ],
+      "volumes": [
+        {
+          "order": 1,
+          "book_id": "nino.book.repo-self.reposcout-engine",
+          "title": "Discover and gather evidence",
+          "summary": "Understand the tree, source, callers, and system boundaries."
+        },
+        {
+          "order": 2,
+          "book_id": "nino.book.repo-self.github-ops",
+          "title": "Repository operations",
+          "summary": "Bootstrap a session, inspect main, and perform safe GitHub operations."
+        },
+        {
+          "order": 3,
+          "book_id": "nino.book.repo-self.session-continuity",
+          "title": "Continuity",
+          "summary": "Recover intent and checkpoints, then revalidate live state."
+        },
+        {
+          "order": 4,
+          "book_id": "nino.book.repo-self.github-commander",
+          "title": "Multi-branch coordination",
+          "summary": "Inspect dependencies, shared paths, ancestry, and exact-head evidence."
+        },
+        {
+          "order": 5,
+          "book_id": "nino.book.repo-self.workflow-quality",
+          "title": "Workflow quality",
+          "summary": "Review workflows, admission, checks, and CI safety."
+        },
+        {
+          "order": 6,
+          "book_id": "nino.book.repo-self.autonomous-conveyor",
+          "title": "Verified delivery",
+          "summary": "Connect investigation, implementation, verification, and post-merge checks."
+        }
+      ]
+    }
+  ],
+  "runtime_assets": [
+    ".github/workflows/autonomous-command-authority.yml",
+    "SKILLS.md",
+    "TASK_STATE.md",
+    "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
+    "docs/CI_EXTENDED_TOOLCHAIN.md",
+    "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md",
+    "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
+    "tools/autonomous-command-authority.js",
+    "tools/autonomous-operation-ledger-postgres.js",
+    "tools/github-pr-mutation-adapter.js",
+    "tools/sql/autonomous-operation-ledger.sql",
+    "tools/test/autonomous-command-authority.test.js",
+    "tools/test/autonomous-operation-ledger-postgres.test.js",
+    "tools/test/github-pr-mutation-adapter.test.js"
+  ]
+}
