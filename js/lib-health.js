@@ -37,7 +37,8 @@
       if (inFence || !trim) { previous = ''; return; }
       if (/\s+$/.test(line)) out.push({ level: 'yellow', line: n, msg: 'มีช่องว่างท้ายบรรทัด', fix: 'ลบช่องว่างท้ายบรรทัด' });
       if (/\t/.test(line)) out.push({ level: 'yellow', line: n, msg: 'ใช้ tab ในบรรทัดข้อความ', fix: 'ใช้ช่องว่างแทน tab เพื่อให้รูปแบบสม่ำเสมอ' });
-      if (line.length > T.lineWarn) out.push({ level: 'yellow', line: n, msg: 'บรรทัดยาว ' + line.length + ' ตัวอักษร (เกิน ' + T.lineWarn + ')', fix: 'แบ่งเป็นหัวข้อย่อยหรือหลายบรรทัด โดยรักษาความหมายเดิม' });
+      var tableRow = /^\\s*\\|.*\\|\\s*$/.test(line);
+      if (!tableRow && line.length > T.lineWarn) out.push({ level: 'yellow', line: n, msg: 'บรรทัดยาว ' + line.length + ' ตัวอักษร (เกิน ' + T.lineWarn + ')', fix: 'แบ่งเป็นหัวข้อย่อยหรือหลายบรรทัด โดยรักษาความหมายเดิม' });
       var h = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(trim);
       if (h) {
         var key = h[1] + ' ' + h[2].toLowerCase();
