@@ -5,8 +5,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "A",
-      "purpose": "Wait for emulator boot completion within a fixed deadline, bound every ADB command, preserve binary stdout, and fail the simulator run when an activity snapshot is empty or untrustworthy.",
-      "rationale": "A failed or empty dumpsys response must not be interpreted as proof that MainActivity left the foreground. The shared ADB wrapper validates topResumedActivity and latches FAIL before the existing negative assertion can pass.",
+      "purpose": "Wait for emulator boot completion within a fixed deadline, bound every ADB command, preserve binary stdout, and persist fail-closed activity-snapshot failures until cleanup.",
+      "rationale": "A failed or empty dumpsys response must not be interpreted as proof that MainActivity left the foreground. The shared ADB wrapper writes an activity_snapshot_failed marker to shared state; the trusted cleanup trap converts it into a failing workflow exit.",
       "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -31,8 +31,8 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "A",
-      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, and fail-closed handling of empty or failed activity snapshots.",
-      "rationale": "The focused fake-ADB regression proves that empty output and partial output from a failed dumpsys command cannot satisfy the simulator's MainActivity handoff check. It runs from the existing trusted APK compatibility entrypoint.",
+      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, and persistent fail-closed handling of empty or failed activity snapshots.",
+      "rationale": "The focused fake-ADB regression proves that empty output and partial output from a failed dumpsys command persist a failure marker that forces the existing workflow cleanup trap to fail.",
       "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
       "tests": [
         "tools/test/apk-compat.test.sh"
