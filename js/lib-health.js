@@ -189,16 +189,20 @@
         ar.series.forEach(function (s) {
           if (!s || typeof s.series_id !== 'string' || !/^nino\.series\.[a-z0-9.-]+$/.test(s.series_id) || /pr[-_ ]?\d+/i.test(s.series_id) || seriesMap[s.series_id]) throw new Error('Series ID ว่าง ซ้ำ หรืออ้างหมายเลข PR');
           var seriesCollections = [];
-          if (s.collection_id) seriesCollections.push(s.collection_id);
           if (s.collection_ids !== undefined) {
             if (!Array.isArray(s.collection_ids) || !s.collection_ids.length) throw new Error('Series collection_ids ต้องเป็น array ที่ไม่ว่าง: ' + s.series_id);
+            var seriesCollectionSeen = {};
             s.collection_ids.forEach(function (cid) {
               if (!collectionMap[cid]) throw new Error('Series ชี้ Collection ที่ไม่มี: ' + cid);
-              if (seriesCollections.indexOf(cid) < 0) seriesCollections.push(cid);
+              if (seriesCollectionSeen[cid]) throw new Error('Series collection_ids ซ้ำ: ' + cid);
+              seriesCollectionSeen[cid] = 1;
+              seriesCollections.push(cid);
             });
-            if (s.collection_id && s.collection_ids.indexOf(s.collection_id) < 0) throw new Error('Series collection_id ต้องอยู่ใน collection_ids: ' + s.series_id);
+            if (s.collection_id && !seriesCollectionSeen[s.collection_id]) throw new Error('Series collection_id ต้องอยู่ใน collection_ids: ' + s.series_id);
+          } else if (s.collection_id) {
+            if (!collectionMap[s.collection_id]) throw new Error('Series ชี้ Collection ที่ไม่มี: ' + s.collection_id);
+            seriesCollections.push(s.collection_id);
           }
-          if (s.collection_id && !collectionMap[s.collection_id]) throw new Error('Series ชี้ Collection ที่ไม่มี: ' + s.collection_id);
           seriesMap[s.series_id] = 1;
           var vs = Array.isArray(s.volumes) ? s.volumes.slice().sort(function (x, y) { return x.order - y.order; }) : [], seen = {};
           if (!vs.length) throw new Error('ซีรีส์ไม่มี volume: ' + s.series_id);
