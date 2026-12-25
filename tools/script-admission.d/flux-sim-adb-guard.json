@@ -5,8 +5,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "M",
-      "purpose": "Bound ADB calls and separate transport availability from Activity inspection completeness; incomplete snapshots remain retryable without disabling subsequent ADB operations.",
-      "rationale": "Flux-Sim logs showed an empty/transient Activity snapshot poisoning the shared ADB transport state and suppressing later taps and UI evidence. Only timeout or explicit transport diagnostics now mark transport unavailable; the exact simulator check still fails when required inspection evidence is absent.",
+      "purpose": "Bound ADB calls and separate transport availability from Activity inspection completeness; incomplete snapshots remain explicitly untrusted without disabling later ADB diagnostics.",
+      "rationale": "Flux-Sim logs showed an empty/transient Activity snapshot poisoning shared transport state and suppressing later taps/UI evidence. Inspection failure is now recorded separately; only timeout or explicit transport diagnostics mark ADB unavailable, while cleanup still fails if any required Activity snapshot remained unverified.",
       "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -31,8 +31,8 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, and recovery of transport after incomplete or non-transport Activity inspection failures.",
-      "rationale": "Fake-ADB regression verifies that empty and generic failed Activity inspections do not mark transport unavailable and that a subsequent adb devices command still succeeds. Existing explicit transport failures remain fail-closed.",
+      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, and separation of Activity inspection failures from transport state.",
+      "rationale": "Fake-ADB regression proves empty and generic failed Activity inspections retain an inspection-failure marker, keep NINO_ADB_UNAVAILABLE false, allow a subsequent adb devices command, and still make cleanup fail closed. Explicit transport failures remain fail-closed.",
       "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
       "tests": [
         "tools/test/apk-compat.test.sh"
