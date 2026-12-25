@@ -4,7 +4,18 @@
 nino_adb_guard_cleanup() {
   local activity_failed=0
   if [ -n "${NINO_ADB_STATE_FILE:-}" ] && [ -f "$NINO_ADB_STATE_FILE" ] &&
-     grep -q '^activity_snapshot_failed
+     grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE"; then
+    activity_failed=1
+  fi
+  if [ -n "${NINO_ADB_STATE_FILE:-}" ]; then
+    rm -f "$NINO_ADB_STATE_FILE"
+    unset NINO_ADB_STATE_FILE
+  fi
+  if [ "$activity_failed" -eq 1 ]; then
+    echo "::error::An ADB activity snapshot was unavailable; refusing a false simulator handoff pass" >&2
+    exit 1
+  fi
+}
 
 nino_adb_guard_init() {
   nino_adb_guard_cleanup
@@ -106,21 +117,20 @@ adb() {
     echo "::warning::ADB is unavailable; skipped: adb $*" >&2
     return 125
   fi
-  if [ -z "\${NINO_ADB_BIN:-}" ] || [ ! -x "$NINO_ADB_BIN" ]; then
+  if [ -z "$NINO_ADB_BIN" ] || [ ! -x "$NINO_ADB_BIN" ]; then
     NINO_ADB_UNAVAILABLE=1
-    [ -n "\${NINO_ADB_STATE_FILE:-}" ] && printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+    [ -n "$NINO_ADB_STATE_FILE" ] && printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
     echo "::error::ADB executable is unavailable" >&2
     return 127
   fi
-
   local stderr_file rc snapshot
   stderr_file=$(mktemp) || return 125
   if [ "$#" -ge 4 ] && [ "$1" = "shell" ] && [ "$2" = "dumpsys" ] &&
      [ "$3" = "activity" ] && [ "$4" = "activities" ]; then
-    if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "\${NINO_ADB_COMMAND_TIMEOUT}s" "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
+    if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
       [ -s "$stderr_file" ] && cat "$stderr_file" >&2
       rm -f "$stderr_file"
-      if ! grep -q 'topResumedActivity' <<< "$snapshot"; then
+      if ! grep -q topResumedActivity <<< "$snapshot"; then
         NINO_ADB_UNAVAILABLE=1
         printf 'unavailable\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
         echo "::error::ADB activity snapshot succeeded without topResumedActivity; simulator result is not trustworthy" >&2
@@ -138,8 +148,7 @@ adb() {
       return "$rc"
     fi
   fi
-
-  timeout --foreground --signal=TERM --kill-after=3s "\${NINO_ADB_COMMAND_TIMEOUT}s" "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
+  timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
   rc=$?
   if [ -s "$stderr_file" ]; then cat "$stderr_file" >&2; fi
   if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
