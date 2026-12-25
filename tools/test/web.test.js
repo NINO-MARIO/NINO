@@ -236,7 +236,17 @@ c2.ninoSys._hook();
     const librarian = JSON.parse((await c.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
     ok(librarian.status === 'suggestions_only' && librarian.collections.length > 0, 'Auto Librarian suggests relevant collections without mutating the registry');
     const duplicates = JSON.parse((await c.dispatchTool({ name: 'skill_duplicates', args: { threshold: 1 } })).result);
-    ok(duplicates.status === 'review_required' && /Never delete/.test(duplicates.policy), 'duplicate intelligence is review-only and never deletes source books');
+    ok(duplicates.status === 'review_required' && /Never delete/.test(duplicates.policy) && duplicates.compared_books === 2 && duplicates.book_scan_truncated === false, 'duplicate intelligence reports its bounded scan and remains review-only');
+    const duplicateFiles = Object.assign({}, files, {
+      './skills/manifest.json': ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'],
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.duplicate.primary', path: 'skills/code/debug/debug-loop', title: 'Same Book', summary: 'same reusable knowledge', canonical: true }, { book_id: 'nino.book.duplicate.copy', path: 'skills/code/web-files/html-workbench', title: 'Same Book', summary: 'same reusable knowledge' }], collections: [{ collection_id: 'nino.collection.duplicate', book_ids: ['nino.book.duplicate.primary', 'nino.book.duplicate.copy'] }], series: [] }),
+      './skills/code/web-files/html-workbench/Skill.md': files['./skills/code/debug/debug-loop/Skill.md']
+    });
+    const duplicateStorage = {}, duplicateLs = { getItem: k => duplicateStorage[k] === undefined ? null : duplicateStorage[k], setItem: (k, v) => { duplicateStorage[k] = String(v); } };
+    const duplicateCtx = load('skill-lib.js', { localStorage: duplicateLs, fetch: async url => { const value = duplicateFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const duplicatePair = JSON.parse((await duplicateCtx.dispatchTool({ name: 'skill_duplicates', args: { threshold: 0.99 } })).result);
+    ok(duplicatePair.pair_count === 1 && duplicatePair.pairs[0].preferred_source === 'nino.book.duplicate.primary', 'duplicate scoring precomputes token sets and ranks an explicit canonical source deterministically');
     const repair = JSON.parse((await c.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     ok(repair.mutated === false && Array.isArray(repair.issues), 'archive self-healing emits a read-only repair plan');
   // ---- archive-aware skill manifest generation ----
