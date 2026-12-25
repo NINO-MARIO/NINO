@@ -293,3 +293,50 @@ The preferred direction is a coherent system with modular capabilities, durable 
 7. **Verify completion on the destination.** After merge, verify the merge commit and new main SHA, inspect relevant post-merge checks, and update the existing project state/handoff. Report committed, checked, merged, and post-merge-verified as separate facts. Never claim a step that has not happened.
 
 **Default behavior:** continue the active work, commit it to the matching active PR, keep its description and evidence current, and finish the normal delivery path without making the creator act as a human reminder or release clerk. Use a separate PR only for a separate body of work—not as a substitute for continuing the one already in progress.
+
+
+### PR consolidation, base migration, and merge-to-main conveyor
+
+**Outcome:** keep one canonical integration PR per coherent delivery set, promote eligible work to `main`, and reduce the open-PR queue instead of growing it. PR numbers, URLs, and branch names are temporary transport metadata; stable task/capability identities live in the repository's own domain model.
+
+#### 1. Reconcile before creating or moving anything
+
+1. Read the live default-branch SHA, every open PR's state/draft/base/head SHA, changed files, commits, reviews, unresolved threads, required checks, workflow runs, and branch rules. Fetch current refs again immediately before each mutation.
+2. Build a dependency DAG from actual commit ancestry, PR base/head refs, explicit dependencies, and changed-path ownership. Compare full SHAs; branch names and PR descriptions alone do not prove ancestry. Detect cycles, missing parents, duplicate concerns, and path collisions.
+3. Classify each PR as: already represented by the canonical candidate; prerequisite/stack layer; independent compatible work; duplicate/alternative implementation; blocked by checks/review/security; or obsolete only after its replacement is verified. Never discard a useful diff because another PR has a similar title.
+4. Reuse an existing open, non-draft integration PR targeting the current default branch when its branch is a valid common descendant and its scope can safely contain the work. Otherwise create exactly one integration branch from the freshly fetched default-branch SHA and one PR for that coherent set. Do not create a second integration PR while the first remains the canonical active delivery workspace.
+
+#### 2. Fold work into the canonical PR
+
+1. Process prerequisites before dependents. For each candidate, compare its full head SHA with the integration head and inspect the exact file-level diff against the verified common ancestor.
+2. If the candidate's changes are already ancestors of or otherwise demonstrably present in the integration branch, record it as represented; do not copy it again.
+3. Fold compatible, non-overlapping changes into the integration branch. For overlapping paths, inspect both patches and tests, preserve the stronger behavior and all non-duplicate benefits, then add or retain regression coverage. A matching title is not proof of duplication; a green workflow is not proof that the implementation is semantically equivalent.
+4. Preserve source branches and PRs while integration is unverified. Never force-push, rewrite `main`, or delete a source branch to make the queue look smaller. If the available GitHub tools cannot safely construct or verify a combined tree, stop that fold and report the exact capability gap rather than pretending the PRs were combined.
+5. Keep the canonical PR description synchronized with the actual diff, included stable task IDs, source SHAs, conflicts resolved, checks, and outstanding blockers. Update the same PR for subsequent compatible work.
+
+#### 3. Migrate stacked PR bases without losing work
+
+1. For a child PR based on a parent branch, first prove the parent is a real ancestor of the child's head and that the child diff contains only the child's intended layer. Record the child head SHA and compare results.
+2. Promote the parent layer first. Once GitHub confirms the parent is merged and its merge commit is reachable from the fresh default-branch SHA, fetch the child again and compare its head against the new default branch.
+3. Retarget the child to the default branch only when the resulting diff is exactly the intended child work, no parent-only files/commits are accidentally reintroduced, there is no ownership/path conflict, and the branch remains a valid descendant. Do not force-push or rewrite history to fake a clean stack.
+4. GitHub's ordinary PR base-update endpoint does not accept an expected-head compare-and-swap token. Therefore a retarget is a bounded read–update–read operation, not an atomic transaction: fetch base/head immediately before, update only the base, then immediately refetch and verify base, head, ancestry, changed files, mergeability, and checks. If either ref moved or the diff is unexpected, stop that lane and reconcile; never claim atomic protection.
+5. A base change invalidates previous CI and review assumptions. Wait for fresh workflows on the exact current head/base and repeat all required gates before promotion.
+
+#### 4. Actions pass → advance immediately, but only on complete evidence
+
+1. Inspect the workflow runs and check runs attached to the exact current head SHA and current base SHA. Required checks must be completed with `success`; queued, in-progress, skipped, cancelled, missing, stale, or unknown checks are not passes. A passing subset of Actions does not override a failed or missing required gate.
+2. Verify the trusted-base script-admission check, Merge Guard, applicable CODEOWNERS/branch protection approvals, unresolved review threads, dependency completion, diff scope, and security policy. Do not invent optional review requirements, but never bypass a real required one.
+3. Immediately before merge, refetch PR metadata, refs, checks, reviews, and rules. Merge with `expected_head_sha` set to that freshly verified head. If the head changed, the merge must fail closed and the full gate must be recomputed.
+4. When all gates pass, merge promptly using the repository-approved method (prefer squash for one coherent deliverable when allowed). Do not wait for another conversational prompt. If GitHub rejects the merge, inspect the actual reason and continue only after resolving it safely.
+5. After merge, verify `merged=true`, the merge commit SHA, and that the merge commit is reachable from the new live default-branch SHA. Inspect relevant post-merge workflows. Only then mark the source work as integrated and consider closing superseded PRs.
+
+#### 5. Close the queue by evidence, not by deleting history
+
+1. Close a duplicate or superseded PR only after its useful changes are proven present in the canonical merged result, its required behavior/tests are covered, and its head/base/diff have been rechecked. Preserve its discussion and source branch unless there is a separate, explicit cleanup policy.
+2. After each merge, rebuild the dependency graph from live GitHub state, refresh the default-branch SHA, re-evaluate every dependent PR, and continue with the next eligible lane. Independent safe work continues while another lane is blocked.
+3. Repeat until no open PR remains that can safely be integrated or closed as verified superseded. Keep genuinely blocked work open with a precise blocker; do not close, abandon, or silently drop it merely to report zero.
+4. Update the existing task/build state and handoff through their established generators. Do not create duplicate ledgers, new process documents, or PR-number-based permanent records.
+
+**Completion states:** `INTEGRATED` means the diff is proven present in the canonical candidate; `MERGED` means GitHub confirms the merge; `POST_MERGE_VERIFIED` means the merge SHA is reachable from live default branch and post-merge evidence is checked; `SUPERSEDED_CLOSED` means a replacement is already verified; `BLOCKED` means a real gate or missing capability remains. Never collapse these states into one green checkmark.
+
+**Default:** reuse the active integration PR, fold the next verified compatible change into it, let Actions run, merge immediately when every required gate passes, then re-evaluate the remaining queue. The creator must not be used as the PR janitor or the reminder mechanism.
