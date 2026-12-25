@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 49943,
-   "sha": "7c90a7ad3533c9c6"
+   "bytes": 50015,
+   "sha": "37b20a375ef57bc6"
   },
   {
    "path": "code-brain.js",
@@ -81,8 +81,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
-   "bytes": 41092,
-   "sha": "09289268319043b2"
+   "bytes": 41134,
+   "sha": "9686b5fb4625eede"
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
@@ -241,8 +241,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 47909,
-   "sha": "4f15a4c620ba3a92"
+   "bytes": 48078,
+   "sha": "1742dcede06422bb"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
@@ -1140,14 +1140,19 @@
    "sha": "7724b0f5b7dd72a4"
   },
   {
+   "path": "mim/engine/74-specialist-chat-bridge.js",
+   "bytes": 7686,
+   "sha": "0ad498a76003786f"
+  },
+  {
    "path": "mim/mim.css",
    "bytes": 15301,
    "sha": "f96a2fb035ef5d0c"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 89074,
-   "sha": "f784b9bd9d241b2a"
+   "bytes": 86226,
+   "sha": "faccb44b433e4ddd"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1191,8 +1196,8 @@
   },
   {
    "path": "mim/tests/brain-registry-adapters-test.js",
-   "bytes": 5191,
-   "sha": "b470052598436f27"
+   "bytes": 5236,
+   "sha": "26ce813abe1decdf"
   },
   {
    "path": "mim/tests/brain-registry-test.js",
@@ -1331,8 +1336,8 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 5081,
-   "sha": "b76e8186e0fce855"
+   "bytes": 5329,
+   "sha": "038147784285bd00"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1413,6 +1418,11 @@
    "path": "mim/tests/sources-test.js",
    "bytes": 11905,
    "sha": "fba58239ed4187b4"
+  },
+  {
+   "path": "mim/tests/specialist-chat-bridge-test.js",
+   "bytes": 4203,
+   "sha": "0dc6b4fe115fd912"
   },
   {
    "path": "mim/tests/specialist-dispatcher-test.js",
