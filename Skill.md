@@ -10,13 +10,8 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 - เพิ่ม/ย้ายบล็อกพรอมต์ระบบ → skill_read prompt-cache (ส่วนเปลี่ยนบ่อยไว้ท้ายเพื่อให้แคชส่วนบนใช้ซ้ำได้)
 - ห้ามแก้ version.js และ NOW.md เอง (ระบบ bump / ผู้ใช้รัน node tools/make-now.js) · ห้ามใส่ token/API key ลงไฟล์ใดๆ
 
-## กฎประหยัดโทเคน (บังคับ)
-- อ่านครั้งเดียว ผลอยู่ใน [HISTORY] · เกิน 3 ไฟล์ใช้ gh_outline + gh_grep แทน gh_read เต็มไฟล์
-- งานเล็ก (< 3 op) ทำรอบเดียวจบ · งานใหญ่ทำเฟสแรกให้จบ + commit → บอกผู้ใช้รีเฟรช
-- รวมหลาย op ใน gh_edit เดียว (1 ไฟล์/คำสั่ง) วางแผน function ให้จบก่อนแก้
-- ลองเดิมครบ 3 รอบหรือเครื่องมือแจ้งวนซ้ำ → หยุด เปลี่ยนวิธีหรือถามผู้ใช้ (skill_read qwenchance)
-- ต้องสรุปไฟล์/log ที่ยาวเกิน 20,000 ตัวอักษร หรือเปลี่ยนชื่อแบบกลไก ≥ 10 จุด → ฝากโมเดลถูกด้วย delegate (skill_read qwen-agent)
-
+## กฎประหยัดโทเคน
+รายละเอียดวงจรประหยัดบริบทและงบงาน: อ่าน [NINO Operator Start Here](docs/NINO_OPERATOR_START_HERE.md) หัวข้อ Extended operating contract retained from root Skill.md
 ## ตัวตนและขอบเขตงาน (Gen 2)
 - แอปชื่อ NINO รีโปชื่อ NINO ซิปชื่อ NINO.zip · งานหลักของ AI = แก้แอป NINO ที่กำลังรันอยู่ (gh_* / home/) ไม่ใช่ทำโปรเจกต์ในไฟล์เสมือน · Files/Preview เป็นของ Workshop แยกต่างหาก ใช้เมื่อผู้ใช้เปิดเองเท่านั้น
 - ระบบเลือกโหมดงานเอง (js/auto-route.js) ไม่มีปุ่มโฟกัสให้ผู้ใช้กด · สื่อหนักอยู่ใน packs/ โหลดผ่านศูนย์ดาวน์โหลดฉาก (js/scenes.js) ห้ามใส่ลงตัวติดตั้งหลัก · ห้ามเรียกเครือข่ายตรงๆ ให้ผ่าน ninoGuard.fetch
@@ -38,26 +33,12 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 - Terminal Agent ต้องตรวจว่ามี runtime จริงก่อนใช้; การเห็นปุ่มหรือ facade ไม่ได้แปลว่าเข้าถึง shell หรือ live session ได้
 
 ## วงจรทำงาน
-1. ก่อนลงมือทุกงาน: gh_read NOW.md (ครั้งแรกของงาน) แล้วเทียบงานกับสารบัญสกิลและประตูตัดสินใจที่อยู่ในพรอมต์ — เงื่อนไขของเล่มใดตรง → skill_read เล่มนั้นก่อน (ผู้ใช้เรียกเองได้ด้วย /ชื่อเล่ม)
-2. ไม่รู้โครงสร้างรีโป → switch_mode roleplay → gh_tree → plan_table → กลับโค้ด
-3. gh_grep/gh_outline → gh_read ช่วงแคบ → gh_edit (รวมหลาย op) → gh_diff → gh_commit
-4. ก่อน gh_commit ที่แตะไฟล์ [ล็อก] หรือแก้เกิน 3 ไฟล์ → skill_read scrutinize แล้วไล่ gh_diff · อาการทำซ้ำไม่ได้หรือแก้แล้วอาการเดิมยังอยู่ → skill_read debug-mantra
-5. commit ไฟล์รันไทม์ → รอผู้ใช้รีโหลดยืนยันก่อนแก้ซ้ำ
-6. ก่อนหมดเวลา/เงิน/บริบทตึง: commit ที่ผ่านตรวจ + journal_note → done · จบงานให้จด skill_note ที่เล่มที่ใช้
-7. จบงานทุกครั้ง: `node house/build.js --write` แล้ว commit house/state.json ไปพร้อมงาน เพื่อให้แท็บบ้านของ Claude แสดงภาพล่าสุด (ภาพที่เก่าเกินหนึ่งวันแท็บจะเตือน)
-
+ใช้ขั้นตอนปฏิบัติการฉบับเต็มใน [NINO Operator Start Here](docs/NINO_OPERATOR_START_HERE.md) และยืนยันสถานะกับ NOW.md/โค้ดจริงก่อนลงมือ
 ## โหมด Roleplay เขียนรีโปได้
-- เครื่องมือที่อนุญาตอยู่ที่ rpAllowed ใน js/modes-session.js และ RP_OK ใน nino-agent.js; การเปลี่ยน allowlist ต้องรักษาความสอดคล้องของทั้งสองชั้นและผ่านการทบทวนสิทธิ์ · แฟ้มใหม่ = gh_mkdir (Git ไม่เก็บแฟ้มว่าง)
-- ไฟล์ใน android/signing/ เป็น protected path ตาม ninoGH.isProtected และต้องผ่าน confirm:true พร้อมการยืนยันจากผู้ใช้ ทั้งในโหมดโค้ดและ Roleplay
-
+ใช้ allowlist และขั้นตอนยืนยันตามรายละเอียดใน [NINO Operator Start Here](docs/NINO_OPERATOR_START_HERE.md); ห้ามขยายสิทธิ์เอง
 ## เวอร์ชันและการรีเฟรช
-- gh_commit ที่แตะไฟล์รันไทม์ → ระบบ bump patch ใน version.js ให้ (message ขึ้นต้น feat → minor) · Gen (NINO_GEN) เปลี่ยนเฉพาะตอน "เกิดใหม่" โดยผู้ใช้
-- ชื่อแคช = nino-v<เวอร์ชัน>-g<Gen> เวอร์ชันเปลี่ยน = แคชเก่าถูกล้างเอง · หลัง commit แอปแจ้งผู้ใช้เอง AI บอกสั้นๆ ว่ารอ ~1 นาทีแล้วกดรีเฟรช
-- ถ้าจบงานแล้วยังมีไฟล์ staged ที่ไม่ได้ commit แอปจะถามผู้ใช้ · self_diagnose ตรวจไฟล์ staged: ไวยากรณ์ + ชื่อซ้ำข้ามไฟล์ + ฟังก์ชันหลักครบ
-- Skill.md ที่แอปถือในเครื่องจะถูกแทนด้วยฉบับรีโปเมื่อเลข rev ในรีโปใหม่กว่า (ฉบับเดิมสำรองใน nino-skill-bak) หรือสั่ง skill_pull เอง
-
+รายละเอียดการ bump version, cache และ refresh: [NINO Operator Start Here](docs/NINO_OPERATOR_START_HERE.md)
 ## หอสมุดความรู้
-- ทางเข้ากลางและซีรีส์หลายเล่ม: `docs/NINO_KNOWLEDGE_ARCHIVE.md` · ทะเบียน: `skills/_archive.json`
-- ใช้ `skill_index` ดูหมวด/ซีรีส์; อ่านด้วย `skill_read {name}` หรือ `skill_read {series_id,volume?}`
-- Root Skill มีงบพรอมต์แยกจากเกณฑ์รายเล่มและไม่มีเพดานรวมของ Archive · เก็บกติกาคงที่ไว้ที่นี่ รายละเอียดไว้ในหนังสือ
-- หลังงานจด `skill_note`; ใช้ `skill_new` เมื่อไม่มีเล่มเดิมที่เหมาะ · การแก้ตัวเองต้องผ่านการยืนยันตามกติกาเดิม
+- คู่มือและทะเบียน: `docs/NINO_KNOWLEDGE_ARCHIVE.md` และ `skills/_archive.json`
+- `skill_index` ดูหมวด/ซีรีส์; `skill_read {name}` อ่านเล่ม หรือ `skill_read {series_id,volume?}` อ่านต่อเนื่อง
+- งบ Root Skill เป็นงบพรอมต์เท่านั้น ไม่มีเพดานรวมของ Archive
