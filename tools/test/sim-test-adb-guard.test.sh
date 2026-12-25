@@ -93,10 +93,15 @@ nino_adb_guard_init
 OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
 [ "$OUTPUT" = "00ff" ] || { echo "binary stdout was not preserved: $OUTPUT"; exit 1; }
 
-# Activity snapshots fail closed across command substitutions.
+# An incomplete Activity snapshot is an inspection failure, not a transport failure.
+# A later ADB command must still run so the simulator can retry during Activity transitions.
 cat > "$TMP/adb-activity-empty" <<'SH'
 #!/usr/bin/env bash
-printf 'activity manager response unavailable\n'
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  printf 'activity manager response unavailable\\n'
+else
+  printf 'List of devices attached\\nemulator-5554 device\\n'
+fi
 SH
 chmod +x "$TMP/adb-activity-empty"
 NINO_ADB_BIN="$TMP/adb-activity-empty"
@@ -105,17 +110,21 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   echo "empty activity snapshot unexpectedly passed"
   exit 1
 fi
-grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot failure was not persisted"; exit 1; }
 ! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
-grep -Fv activity_snapshot_failed "$NINO_ADB_STATE_FILE" > "$TMP/state-clean"
-mv "$TMP/state-clean" "$NINO_ADB_STATE_FILE"
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "empty activity snapshot incorrectly disabled ADB transport"; exit 1; }
+grep -Fxq available "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot changed transport state"; exit 1; }
+adb devices >/dev/null || { echo "ADB transport was not usable after an incomplete Activity snapshot"; exit 1; }
 nino_adb_guard_cleanup
 
+# A non-transport command error also remains an inspection-only failure.
 cat > "$TMP/adb-activity-error" <<'SH'
 #!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.MainActivity\n'
-echo 'transport error' >&2
-exit 1
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  printf 'topResumedActivity=app.nino/.MainActivity\\n'
+  echo 'activity inspection failed' >&2
+  exit 1
+fi
+printf 'List of devices attached\\nemulator-5554 device\\n'
 SH
 chmod +x "$TMP/adb-activity-error"
 NINO_ADB_BIN="$TMP/adb-activity-error"
@@ -124,10 +133,9 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   echo "failed activity snapshot unexpectedly passed"
   exit 1
 fi
-grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed activity snapshot failure was not persisted"; exit 1; }
 ! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
-grep -Fv activity_snapshot_failed "$NINO_ADB_STATE_FILE" > "$TMP/state-clean"
-mv "$TMP/state-clean" "$NINO_ADB_STATE_FILE"
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "inspection-only command error incorrectly disabled ADB transport"; exit 1; }
+adb devices >/dev/null || { echo "ADB transport was not usable after an inspection-only command error"; exit 1; }
 nino_adb_guard_cleanup
 
 cat > "$TMP/adb-activity-ok" <<'SH'
