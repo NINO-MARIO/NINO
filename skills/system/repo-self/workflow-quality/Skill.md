@@ -17,8 +17,10 @@ Read alongside:
 
 ## Capability boundaries
 
-- **Actionlint** checks workflow YAML structure, expressions, action inputs/outputs, and supported workflow contracts. Optional ShellCheck/Pyflakes integrations apply only when enabled. It cannot prove live runner behavior, runtime permissions, or application builds.
-- **zizmor** performs static security analysis of collected GitHub Actions workflow definitions and supported repository inputs. It cannot prove runtime behavior, secret values, actual token grants, branch protection, or exploitability in a deployed context.
+- **Actionlint** checks workflow YAML structure, expressions, action inputs/outputs, and supported workflow contracts. Optional ShellCheck/Pyflakes integrations apply
+  only when enabled. It cannot prove live runner behavior, runtime permissions, or application builds.
+- **zizmor** performs static security analysis of collected GitHub Actions workflow definitions and supported repository inputs. It cannot prove runtime behavior, secret
+  values, actual token grants, branch protection, or exploitability in a deployed context.
 
 Treat findings as evidence to investigate, not as an automatic instruction to rewrite files. Keep source facts, static findings, runtime results, and policy decisions distinct.
 
