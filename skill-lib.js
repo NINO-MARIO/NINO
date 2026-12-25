@@ -39,12 +39,12 @@ function indexCompact(){var bs=Object.keys(store).filter(function(k){return /^sk
 function index(){var f=indexFull();return f.length<=CAP_INDEX?f:indexCompact();}
 function find(n){n=norm(n).replace(/^skills\//,'').replace(/\/$/,'');if(store['skills/'+n+'/Skill.md']!==undefined)return 'skills/'+n+'/';var l=n.split('/').pop(),h=Object.keys(store).filter(function(k){var p=k.split('/');return p.length===5&&p[4]==='Skill.md'&&p[3]===l;});return h.length?h[0].slice(0,-8):null;}
 function pageRead(text,args,part){
-  var raw=String(text==null?'':text),lines=raw.replace(/\n+$/,'').split('\n'),hasPaging=args&& (args.offset!=null||args.limit!=null);
-  if(!hasPaging)return String(text==null?'':text);
-  var rawOffset=Number(args.offset),offset=isFinite(rawOffset)?Math.max(0,Math.floor(rawOffset)):0;
+  var raw=String(text==null?'':text),normalized=raw.replace(/\n+$/,''),lines=normalized?normalized.split('\n'):[],hasPaging=args&& (args.offset!=null||args.limit!=null);
+  if(!hasPaging)return raw;
+  var rawOffset=Number(args.offset),offset=isFinite(rawOffset)?Math.min(lines.length,Math.max(0,Math.floor(rawOffset))):0;
   var rawLimit=args.limit==null?120:Number(args.limit),limit=isFinite(rawLimit)?Math.max(1,Math.min(200,Math.floor(rawLimit))):120;
-  var end=Math.min(lines.length,offset+limit),page=lines.slice(offset,end);
-  return '## ส่วนที่อ่าน: '+part+'\nบรรทัด: '+(lines.length?Math.min(offset+1,lines.length):0)+'-'+end+' / '+lines.length+'\nnext_offset: '+(end<lines.length?end:'ไม่มี')+'\n\n'+page.join('\n');
+  var end=Math.min(lines.length,offset+limit),page=lines.slice(offset,end),range=page.length?(offset+1)+'-'+end:'ไม่มี';
+  return '## ส่วนที่อ่าน: '+part+'\nบรรทัด: '+range+' / '+lines.length+'\nnext_offset: '+(end<lines.length?end:'ไม่มี')+'\n\n'+page.join('\n');
 }
 function readSkill(n,args){
   args=args||{};
