@@ -50,11 +50,9 @@ function makeTempRepo() {
   fs.mkdirSync(path.join(dir, 'tools', 'file-roles.d'));
   fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', 'README.md'), 'ignore me');
   fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', 'pr-b.json'), JSON.stringify({ 'b.js': 'feature B' }));
-  fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', '..leading.json'), JSON.stringify({
-    '..leading.js': 'valid filename beginning with two dots',
-    '__proto__': 'prototype-safe role',
-    'constructor': 'constructor-safe role',
-  }));
+  fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', '..leading.json'), JSON.stringify(JSON.parse(
+    '{"..leading.js":"valid filename beginning with two dots","__proto__":"prototype-safe role","constructor":"constructor-safe role"}'
+  )));
   fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', 'pr-a.json'), JSON.stringify({ 'a.js': 'feature A' }));
   const roles = shards.loadFileRoles(dir);
   assert.deepStrictEqual(Object.keys(roles), ['README.md', '..leading.js', '__proto__', 'constructor', 'a.js', 'b.js']);
@@ -94,9 +92,22 @@ function makeTempRepo() {
   fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', 'empty.json'), JSON.stringify({ 'y.js': '   ' }));
   assert.throws(() => shards.loadFileRoles(dir), /non-empty string/);
 
+  fs.unlinkSync(path.join(dir, 'tools', 'file-roles.d', 'empty.json'));
   fs.writeFileSync(path.join(dir, 'tools', 'file-roles.json'), JSON.stringify({ 'README.md': '   ' }));
   assert.throws(() => shards.loadFileRoles(dir), /non-empty string/);
   fs.writeFileSync(path.join(dir, 'tools', 'file-roles.json'), JSON.stringify({ 'README.md': 'root readme' }));
+
+  fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', 'unsafe-path.json'), JSON.stringify({ '../escape.js': 'unsafe path' }));
+  assert.throws(() => shards.loadFileRoles(dir), /unsafe file-role path/);
+  fs.unlinkSync(path.join(dir, 'tools', 'file-roles.d', 'unsafe-path.json'));
+
+  const baseAdmissionPath = path.join(dir, 'tools', 'script-admission.json');
+  const validAdmission = JSON.parse(fs.readFileSync(baseAdmissionPath, 'utf8'));
+  validAdmission.entries[0].path = '../escape.js';
+  fs.writeFileSync(baseAdmissionPath, JSON.stringify(validAdmission));
+  assert.throws(() => shards.loadScriptAdmissions(dir), /unsafe entry path/);
+  validAdmission.entries[0].path = 'tools/check.js';
+  fs.writeFileSync(baseAdmissionPath, JSON.stringify(validAdmission));
 
   fs.mkdirSync(path.join(dir, 'tools', 'script-admission.d'));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'unsafe.json'), JSON.stringify({
