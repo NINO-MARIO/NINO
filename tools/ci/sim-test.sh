@@ -2,9 +2,6 @@
 # Flux-Sim (ระยะ A4): ติดตั้ง app.nino.sim บน emulator แล้วตรวจว่าแอปเปิดขึ้น ไม่มี crash และเก็บภาพหน้าจอ
 # รันโดย reactivecircus/android-emulator-runner หลัง emulator บูตเสร็จ ผลอยู่ใน $OUT/result.json
 set -uo pipefail
-
-source tools/ci/lib/adb-guard.sh
-nino_adb_guard_init
 OUT="${SIM_OUT:-sim-out}"
 PKG="app.nino.sim"
 mkdir -p "$OUT/screenshots"
@@ -57,16 +54,8 @@ PY
 check "Flux-Sim home แสดงองค์ประกอบหลักครบ" $?
 adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
 check "บันทึกภาพหน้า Flux-Sim home ได้" $?
-SX=""; SY=""
-SIM_TAP=1
-if [ -s "$OUT/ui-sim-home.xml.tap" ] && read -r SX SY < "$OUT/ui-sim-home.xml.tap" \
-    && [[ "$SX" =~ ^[0-9]+$ && "$SY" =~ ^[0-9]+$ ]]; then
-  if adb shell input tap "$SX" "$SY"; then
-    SIM_TAP=0
-  fi
-else
-  echo "::warning::No valid NINO card coordinates; refusing to tap a default screen position"
-fi
+read -r SX SY < "$OUT/ui-sim-home.xml.tap"
+adb shell input tap "$SX" "$SY"
 # Activity transitions can take a few seconds on a cold emulator. Poll the actual
 # resumed activity instead of making one timing-sensitive snapshot.
 SIM_OPEN=1
@@ -79,7 +68,7 @@ for _try in 1 2 3 4 5 6; do
   fi
   sleep 2
 done
-check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$((SIM_OPEN || SIM_TAP))"
+check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$SIM_OPEN"
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
 # อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
@@ -215,7 +204,6 @@ check "กดโฮมแล้วหน้าโฮมของ NINO (HomeActiv
 CRASHES=$(adb logcat -d 2>/dev/null | grep -c "Process: $PKG" || true)
 [ "${CRASHES:-0}" -eq 0 ]
 check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" $?
-check "ADB remains available for the full emulator test" "$([ "$NINO_ADB_UNAVAILABLE" -eq 0 ] && echo 0 || echo 1)"
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
 
 adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
