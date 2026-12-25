@@ -1262,6 +1262,19 @@
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ]
+    },
+    {
+      "path": "mim/engine/69-web-unit.js",
+      "change": "A",
+      "purpose": "Expose a bounded, read-only Web Unit snapshot of registered brain metadata, runtime availability, and capability limits for the in-app Model Room panel.",
+      "rationale": "Users need to inspect which brains and runtime components are present without accidentally invoking a brain, routing a task, running the multi-brain pipeline, executing tools, or accessing personal memory.",
+      "reuse_check": "Reuses BrainRegistry.list and existing Spiking, ModelRoom, MultiBrain, and fallback descriptors. The module only snapshots and freezes metadata; it creates no parallel registry or execution path.",
+      "tests": [
+        "mim/tests/web-unit-test.js",
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
