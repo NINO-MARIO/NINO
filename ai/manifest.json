@@ -81,8 +81,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
-   "bytes": 41134,
-   "sha": "9686b5fb4625eede"
+   "bytes": 41296,
+   "sha": "390ef6c86f19744d"
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
@@ -1351,8 +1351,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 23631,
-   "sha": "1333a435938447fc"
+   "bytes": 22906,
+   "sha": "22876142c0057a45"
   },
   {
    "path": "mim/tests/mim-popup.test.js",

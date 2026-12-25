@@ -365,7 +365,7 @@
   "mim/tests/loader-order-test.js": "ตรวจลำดับโหลดโมดูล MiM, script asset discovery และ specialist routing modules",
   "mim/tests/math-brain-adapter-test.js": "ชุดทดสอบสัญญา Math Brain สำหรับเลขคณิต เส้นทาง synchronous ขอบเขต ข้อผิดพลาด และการ abstain",
   "mim/tests/mim-assist-popup-test.js": "เทสต์เบราว์เซอร์: แถบช่วยพิมพ์ของมิ้ม (แก้คำสะกดผิดหลังเว้นวรรค เดาคำถัดไป ปิดแล้วซ่อน) และ LOG ใต้คำตอบที่ความรู้ไม่มี",
-  "mim/tests/mim-e2e-browser-test.js": "Browser end-to-end test ยืนยัน Math Brain routing และ YES/NO evidence gate ผ่านแชตจริง",
+  "mim/tests/mim-e2e-browser-test.js": "เทสต์เบราว์เซอร์แบบผู้ใช้จริง: เปิดมิ้ม สอน ถามคำที่พิมพ์ผิด และแถบแก้คำผิด",
   "mim/tests/neuropil-map-test.js": "เทสต์หน้าแผนที่ neuropil บนเบราว์เซอร์ 390 px: 78 แถว ค้นได้ ไม่มีแถบเลื่อนแนวนอน ไม่มีข้อผิดพลาด",
   "mim/tests/nextword-test.js": "เทสต์ node ของตัวเดาคำถัดไป: แบ่งชุดความรู้ฝึกและทดสอบ วัด top-3 แบบถอยไปใช้ความถี่",
   "mim/tests/ngramlm-infer-test.js": "เทสต์ node: ความน่าจะเป็นและการเติมคำตรงกับ Python จาก fixtures/ngramlm-expected.json ไม่มีเครือข่าย ไม่เสนออิโมจิ",

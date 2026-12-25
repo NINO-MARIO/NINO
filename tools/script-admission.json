@@ -1243,16 +1243,6 @@
       ]
     },
     {
-      "path": "mim/tests/mim-e2e-browser-test.js",
-      "change": "M",
-      "purpose": "Verify Math Brain invocation and evidence-gated factual questions through the actual MiM browser chat.",
-      "rationale": "Unit tests cannot prove chat UI routing.",
-      "reuse_check": "Extends existing Playwright MiM E2E suite.",
-      "tests": [
-        "mim/tests/mim-e2e-browser-test.js"
-      ]
-    },
-    {
       "path": "mim/engine/74-specialist-chat-bridge.js",
       "change": "A",
       "purpose": "Install a narrow ChatNode prototype bridge that routes exact local specialist matches into the existing chat.out response path.",

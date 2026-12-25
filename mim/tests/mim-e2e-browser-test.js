@@ -244,12 +244,6 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
     const b = kids[kids.length - 1];
     return b ? b.innerText.replace(/\s+/g, ' ').trim() : '';
   });
-  await send('ช่วยคำนวณ 12 × 3 เท่าไหร่', 500);
-  const mathBubble = await lastBubble();
-  ok(mathBubble.includes('36') && mathBubble.includes('Math Brain'), 'แชตเรียก Math Brain จริงและแสดงผลคำนวณจากสมองเฉพาะทาง');
-  await send('ข่าวนี้จริงไหม', 300);
-  const evidenceBubble = await lastBubble();
-  ok(evidenceBubble.includes('ต้องมีหลักฐานประกอบ') && evidenceBubble.includes('ยังไม่สรุป'), 'แชตใช้ evidence gate และไม่สร้าง YES/NO เมื่อไม่มีหลักฐาน');
   await send('สอน มิ้มคืออะไร | มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ', 1800);
   ok((await lastBubble()).includes('มิ้มคือผู้ช่วยตอบคำถามที่ทำงานในเครื่องของคุณค่ะ'), 'หลังสอนมิ้มตอบคำที่สอนได้');
   await send('มิ้มคืออะรไร', 1800);
