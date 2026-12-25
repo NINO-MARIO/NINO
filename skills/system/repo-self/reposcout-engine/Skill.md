@@ -16,7 +16,8 @@
 - PR #168 ถูก merge แล้ว: reuse implementation ที่อยู่บน main ไม่ cherry-pick ซ้ำ
 
 ## Unified Tool Orchestration
-- Chat, LLM, Shell/Terminal, RepoScout, Code-mode, Build/Test และ specialist brains เป็นเครื่องมือที่ประสานและส่งต่องานกันได้ผ่าน orchestrator เดียว ไม่สร้าง silo หรือ registry ซ้ำโดยไม่มีเหตุผล
+- Chat, LLM, Shell/Terminal, RepoScout, Code-mode, Build/Test และ specialist brains เป็นเครื่องมือที่ประสานและส่งต่องานกันได้ผ่าน orchestrator เดียว ไม่สร้าง silo หรือ
+  registry ซ้ำโดยไม่มีเหตุผล
 - เลือก tool ตามความสามารถและหลักฐานที่ต้องการ; งานอ่านไฟล์ที่เป็นอิสระต่อกันสามารถอ่านแบบคู่ขนานได้ ส่วนงานที่มี dependency ต้องเรียงลำดับ
 - ใช้ parallel calls สำหรับการสำรวจแบบ read-only ที่แยกจากกัน เช่น อ่าน consumer, registry, tests และ workflow พร้อมกัน แล้วรวมผลก่อนตัดสินใจ
 - หลีกเลี่ยงการอ่านไฟล์เดิมซ้ำ ใช้ผลการอ่านร่วมกัน และจำกัด concurrency ตามขนาดผลลัพธ์/ข้อจำกัดของ runtime
