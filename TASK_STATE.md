@@ -257,3 +257,14 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
   - PR #443 (documentation-impact/workflow reporting; head `5ded9f928a0294372c03a69a67f161590be58561`): knowledge-drift test expected `update-required` but received `no-mapped-impact`; Flux-Sim Native Vault host-policy check and Terminal Agent static gate also failed. Fix against current main before considering merge.
 - Other open PRs include stacked Council, continuity, topology, execution-fencing, trust-boundary, cache, orchestrator recovery, Vaelthir, and YES/NO specialist work. Do not close or discard them merely because they are stale or overlapping; inventory and port their distinct benefits onto current main in focused, testable increments.
 - Next action: prioritize reconciling the #441 Council/conveyor integration with current main, then repair the concrete Math Brain and documentation-impact failures on their own lanes. Re-fetch exact PR heads and checks before every mutation. Update this snapshot again after the next meaningful merge.
+
+
+## ChatGPT operator checkpoint — 2026-12-26
+
+- Live source-of-truth `main`: `1e7e4da6753bae3a7f6fe27839b0cd5cd1df6cc8` (verified before branch creation).
+- Host terminal/local checkout: NOT_AVAILABLE; this session has GitHub API connector only.
+- Open PR inventory: fetched live (all open PRs authored by NINO-MARIO); many candidate heads are materially behind current main. No stale head/check result is accepted as merge evidence. Candidate decisions must be recalculated against live main and exact head SHA.
+- Current focused task: fix Flux-Sim ADB guard so an empty/transient Activity snapshot is an inspection failure, not a transport disconnect. Preserve transport state and allow bounded follow-up inspections; simulator must still fail if its required final activity state cannot be verified.
+- Evidence: main CI Flux-Sim run on the recorded SHA shows boot readiness recovering after one initial `device offline` response; later the Activity inspection wrapper marks ADB globally unavailable and subsequent taps/screen reads are suppressed. The emulator job then reports missing UI evidence, so those checks are downstream failures rather than proof of an app crash.
+- Work branch: `fix/adb-inspection-transport-isolation-2026-12-26`, created from the exact live main SHA above. No source changes have been made yet at this checkpoint.
+- Merge boundary: no direct main writes, no branch-protection bypass, no merge until a fresh-base candidate has exact-head required checks and Merge Guard evidence.
