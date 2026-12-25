@@ -447,3 +447,34 @@ This section records the implementation now wired into the existing MiM chat pat
 ### Remaining boundary
 
 This is an integrated local-specialist routing slice, not the complete Multi-Brain vision. The chat UI does not yet collect or authenticate external evidence for YES/NO, so factual questions remain gated until a trusted evidence flow exists. A general Language Brain, semantic Answer Validator, general-purpose synthesis, and production streaming protocol remain unimplemented.
+
+### 11.1 Gideon MIRROR — engineering verification role, not a runtime brain
+
+Gideon MIRROR is the assistant's adversarial engineering role for NINO repository work. It is the opposite-side review of the creator's constructive vision: decompose systems, challenge assumptions, identify hidden defects, simulate failure cases, and plan risk controls before implementation. It is not a new MiM brain, Android runtime service, independent person, or source of extra compute. Do not add it to the runtime brain registry merely because the name exists in repository governance.
+
+Operating invariants:
+- Preserve creator intent while independently testing the design's assumptions and evidence.
+- Inspect live repository state and exact refs; never use historical PR numbers/URLs as durable work pointers.
+- Reuse the current Multi-Brain Registry, adapters, graph, storage, event channel, and tests where suitable. Do not create parallel orchestration or duplicate registries.
+- Keep specialist boundaries explicit and dependencies acyclic; do not let the speech bubble become a reasoning source or make Model Room an imaginary compute provider.
+- After reporting a plan, immediately execute the next safe implementation/verification step in the same session. If blocked, record the exact blocker and continue independent work.
+- Verify both new behavior and preserved behavior; do not call a module integrated because its file exists or its script tag is present.
+- Do not create a new PR for every incremental step. Continue an existing compatible work lane when safe; split only for a real ownership, review, security, or dependency boundary.
+
+This role is an engineering quality practice governed by the Creator Intent Protocol and repository policies; it does not bypass permissions, privacy boundaries, protected files, or CI.
+
+## 12. Session handoff checklist
+
+At the beginning of a new work session:
+1. Read this document first.
+2. Recheck main HEAD, active branches, and relevant PRs; this document's SHAs/status are historical observations.
+3. Continue the audit from the last verified checkpoint.
+4. Report what is confirmed, what is still unknown, and the next safe action.
+5. Do not ask the owner to repeat requirements already recorded here.
+
+**Owner approval recorded:** Proceed with the architecture/audit direction described above and keep this document as the durable source of project intent. Large implementation changes remain staged behind the audit and review process; this approval is not permission to bypass tests, privacy boundaries, or PR safeguards.
+
+## 13. Verified runtime audit update — 2026-12-23
+
+**Audit base:** `main` at `c76c7e66ddb13abf586109d651581dd0db8fe5e7`.  
+**Method:** read-only inspection of the current `chat.html`, engine source files, and repository test inventory. This confirms source wiring and declared contracts; it does not substitute for executing the packaged app on a physical Android device.

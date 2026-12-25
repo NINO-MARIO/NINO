@@ -433,7 +433,8 @@
       'Brain Router: ' + (snapshot.runtime.brainRouterLoaded ? 'โหลดแล้ว' : 'ยังไม่โหลด'),
       'Model Room: ' + (snapshot.runtime.modelRoomLoaded ? 'โหลดแล้ว' : 'ยังไม่โหลด'),
       'Multi-Brain Pipeline: ' + (snapshot.runtime.multiBrainPipelineLoaded ? 'โหลดแล้ว · ใช้ผ่านเส้นทาง fallback ที่กำหนด' : 'ยังไม่โหลด'),
-      'Thai Primary fallback: ' + (snapshot.runtime.thaiPrimaryFallbackLoaded ? 'เปิดใช้แบบ ' + (snapshot.runtime.thaiPrimaryFallbackMode || 'local-only') : 'ยังไม่โหลด')
+      'Thai Primary fallback: ' + (snapshot.runtime.thaiPrimaryFallbackLoaded ? 'เปิดใช้แบบ ' + (snapshot.runtime.thaiPrimaryFallbackMode || 'local-only') : 'ยังไม่โหลด'),
+      'Experimental Body: ' + (snapshot.experimentalBody && snapshot.experimentalBody.loaded ? 'พร้อม · ' + snapshot.experimentalBody.total + '/' + snapshot.experimentalBody.maxItems + ' รายการ · ไม่รันโค้ดทดลอง · ไม่ใช้เครือข่าย · ไม่แตะความจำส่วนตัว' : 'ยังไม่โหลด')
     ];
     routeLines.forEach(function (line) {
       runtime.appendChild(el('div', 'mim-brain-runtime-row', line));

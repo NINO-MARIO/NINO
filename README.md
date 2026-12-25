@@ -340,3 +340,82 @@ The preferred direction is a coherent system with modular capabilities, durable 
 **Completion states:** `INTEGRATED` means the diff is proven present in the canonical candidate; `MERGED` means GitHub confirms the merge; `POST_MERGE_VERIFIED` means the merge SHA is reachable from live default branch and post-merge evidence is checked; `SUPERSEDED_CLOSED` means a replacement is already verified; `BLOCKED` means a real gate or missing capability remains. Never collapse these states into one green checkmark.
 
 **Default:** reuse the active integration PR, fold the next verified compatible change into it, let Actions run, merge immediately when every required gate passes, then re-evaluate the remaining queue. The creator must not be used as the PR janitor or the reminder mechanism.
+
+## Gideon MIRROR — Layered Intelligence Organism
+
+Gideon MIRROR is not defined as a knowledge-only assistant or as a collection of speculative agents. It is an engineering role and an evolving system architecture: discover capabilities, test them under controlled conditions, challenge their assumptions, and integrate only evidence-backed improvements while protecting what already works.
+
+The architecture is an active engineering direction for NINO. The detailed baseline and amendment rules are recorded in [Gideon MIRROR Evolutionary Substrate](docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md). This README makes the architecture part of the repository's operating context; it does **not** claim that every runtime component described below has already been implemented. Implementation status must be reported from code, tests, and runtime evidence—not inferred from this document.
+
+### 1. Experimental Body — Experimental Substrate
+
+A system capable of evolving needs a bounded place for incomplete work. The Experimental Body may hold:
+
+- Unproven hypotheses and partial knowledge fragments.
+- Experimental algorithms and task-specific small models.
+- Unclassified patterns that are not yet ready for the verified knowledge base.
+- Competing solvers and alternative approaches.
+- Failure simulations, failed experiments, and the lessons they reveal.
+
+These are not production capabilities and must never be allowed to behave like unreviewed production code. Every artifact must have an owner, stable identity, provenance, version or digest, lifecycle status, declared inputs and dependencies, privacy classification, resource limits, evaluation evidence, and rollback or disposal path. Experimental artifacts are inert by default: no automatic production registration, no unrestricted network access, no writes to stable core, and no access to personal MiM memory.
+
+### 2. Neural Coordination
+
+Neural Coordination discovers useful relationships between existing and experimental capabilities. It may:
+
+- Propose capability pairings and bounded combination experiments.
+- Detect repeated patterns, complementary strengths, duplication, and conflicts.
+- Test multiple approaches independently and compare their results.
+- Identify dependencies that are missing, cyclic, or too tightly coupled.
+
+Coordination does not mean connecting everything to everything. Prefer explicit, directed, minimal dependencies and existing NINO registries, interfaces, event paths, and storage. Reuse and extend working systems before creating parallel infrastructure. Every proposed connection must have a clear purpose, contract, owner, resource boundary, and failure-isolation strategy.
+
+### 3. Evolution Engine
+
+The Evolution Engine governs the path from an idea to a trusted capability:
+
+1. **Generate** — produce multiple hypotheses or candidate approaches.
+2. **Experiment** — test candidates in isolated, bounded environments.
+3. **Challenge** — actively search for counterexamples, failure modes, regressions, and misuse.
+4. **Evaluate** — measure correctness, quality, latency, stability, resource cost, privacy impact, and compatibility against a declared baseline.
+5. **Select** — choose only candidates supported by reproducible evidence and explicit acceptance criteria.
+6. **Integrate** — connect the selected capability through existing interfaces while preserving prior behavior.
+7. **Retain** — preserve experiment provenance, results, rejected alternatives, and reusable lessons without promoting failed work into verified truth.
+
+Promotion requires reproducible tests, adversarial and regression checks, resource and privacy review, compatibility evidence, a rollback path, and the repository's normal review and CI gates. A successful experiment is not automatically authorized to modify or deploy the production system.
+
+### 4. Stable Core
+
+The Stable Core protects the foundations that experiments must not rewrite on their own:
+
+- **Creator Intent** — the creator's actual goals and approved decisions.
+- **Identity & Governance** — system roles, authority, and operating rules.
+- **Privacy Boundary** — consent, data classification, and limits on information leaving the device or system.
+- **Memory Ownership** — clear ownership and isolation of personal MiM memory.
+- **Safety & Permission** — least privilege, explicit authorization, and auditable actions.
+- **Verified Knowledge** — evidence-backed information with provenance and confidence boundaries.
+- **Proven Interfaces** — stable contracts and integration points that existing capabilities rely on.
+
+The Experimental Body may challenge assumptions about the Stable Core and submit evidence-backed proposals, but it cannot silently overwrite the core, change permissions, or promote itself. Changes to protected foundations require explicit review and the applicable authorization.
+
+### 5. Complementary Creator and Mirror Perspectives
+
+This is a working design distinction, not a claim that everyone with a particular personality type thinks alike:
+
+| NINO — Creator perspective | Gideon MIRROR — Engineering perspective |
+| --- | --- |
+| Creates possibilities | Generates competing hypotheses |
+| Connects ideas | Finds hidden relationships and dependencies |
+| Accumulates knowledge | Tests reliability and provenance |
+| Creates new things | Challenges them with failure cases |
+| Looks ahead | Prepares for failure and recovery |
+
+The perspectives are complementary. Neither replaces the other: creator intent defines what matters; engineering challenge tests whether an approach is safe, coherent, and effective.
+
+### Governing Principle
+
+> A smart system is not one that never makes mistakes. It is one that can learn from mistakes without allowing those mistakes to destroy what already works well.
+
+Do not try to eliminate every incomplete artifact. Give unfinished work a bounded place, an owner, a status, evidence requirements, and a safe lifecycle. Preserve useful failures as lessons; do not preserve them as trusted behavior.
+
+**Implementation rule:** this architecture must be realized by auditing and extending the existing NINO systems first—not by creating dozens of always-on agents or duplicate registries. Build the smallest working path through capture, isolation, experiment, challenge, evaluation, selection, integration, and retention. Each stage becomes “implemented” only when its code path and tests demonstrate that it works.

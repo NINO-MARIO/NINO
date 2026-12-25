@@ -137,6 +137,7 @@ step "Hybrid RRF: สูตร RRF, ตัดคำไทย, trigram, การ
 step "CG picker pure tests" node tools/test/cg-pick.test.js
 step "research + Google tests" node tools/test/research.test.js
 step "มิ้ม engine tests (53 cases from the Local AI project)" node mim/tests/engine-tests.js
+step "Gideon Experimental Body: quarantine, lifecycle gates, evidence, retention, isolation" node mim/tests/experimental-body.test.js
 step "มิ้ม เล่นจริง: คำถามทั่วไปต้องตอบถูกจุด (ตัวเลข ตัวตน อารมณ์ ทักทายก่อนนอน) และไม่ตอบมั่ว" node mim/tests/play-test.js
 step "มิ้ม คำถามที่ตอบไม่ได้: จดไว้ เก็บข้ามการโหลด ออกเมื่อสอนแล้ว จำกัดจำนวน" node mim/tests/gaps-test.js
 step "มิ้ม พี่นาเดียร์ tests (no network)" node mim/tests/nadia-test.js
