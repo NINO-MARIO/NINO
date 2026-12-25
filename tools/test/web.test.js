@@ -163,6 +163,8 @@ c2.ninoSys._hook();
 
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   console.log('== skill intelligence candidates');
+const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+ok(/<script src="\.\/skill-lib\.js" defer><\/script>\s*<script src="\.\/js\/archive-library\.js" defer><\/script>/.test(chatArchiveOrder), 'chat loads the isolated archive runtime immediately after the protected Skill core');
   {
     const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
