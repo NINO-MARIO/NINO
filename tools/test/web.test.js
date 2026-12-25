@@ -309,6 +309,8 @@ c2.ninoSys._hook();
   {
     const cp = require('child_process'), os = require('os');
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-archive-manifest-'));
+    fs.mkdirSync(path.join(tmp, 'ai'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'games', 'outlaw'), { recursive: true });
     const put = (p, v) => { const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, v); };
     put('tools/make-manifests.py', fs.readFileSync(path.join(ROOT, 'tools/make-manifests.py'), 'utf8'));
     put('version.js', "var NINO_VERSION='1.2.3';");
@@ -416,6 +418,7 @@ c2.ninoSys._hook();
   const brokenArchive = LH.audit({ keys: () => Object.keys(brokenArchiveFiles), read: k => brokenArchiveFiles[k] == null ? null : brokenArchiveFiles[k] }, {});
   ok(brokenArchive.issues.some(x => x.where === 'skills/_archive.json' && /Book ID ที่ไม่มี/.test(x.msg)), 'library health detects a series volume pointing to a missing book');
   const virtualShelfFiles = {}, virtualBooks = [], opsIds = [], intelIds = [];
+  virtualShelfFiles['tools/helper.js'] = 'module.exports = true;';
   for (let i = 1; i <= 13; i++) {
     const slug = 'book-' + String(i).padStart(2, '0'), p = 'skills/system/repo-self/' + slug, id = 'nino.book.virtual.' + slug;
     virtualShelfFiles[p + '/Skill.md'] = '# ' + slug + '\\nUse this book when it is relevant to a repository task.\\n';
