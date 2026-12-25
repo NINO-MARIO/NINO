@@ -14,6 +14,13 @@
 5. จัดประเภท PR เป็น READY, NEEDS_REBASE, CI_PENDING, CI_FAILED, BLOCKED หรือ DRAFT พร้อม blocker ที่ชัดเจน
 6. ตรวจ branch และ PR ที่มีอยู่ก่อนสร้างงานใหม่ เพื่อป้องกันการทำซ้ำข้ามรอบ
 
+## PR identity and historical provenance
+
+- Discover current pull requests from live GitHub state on every session; never hard-code or reuse an old PR number, URL, branch, head SHA, or historical status as a task selector or development base.
+- PR numbers and URLs may be recorded only as identifiers of specific historical or live GitHub records. Historical records are archival evidence, not instructions to reopen, recreate, cherry-pick, or resume work.
+- Use the live `main` head as the operational development base. Verify ancestry through Git commit relationships and exact SHAs, not by treating a historical PR as a permanent base.
+- Preserve immutable historical commits, archive refs, capability manifests, and provenance evidence. Do not delete or rewrite them merely to remove confusing PR-number references.
+
 ## DEVELOPMENT
 - เลือกงานที่มีคุณค่าสูงสุดและทำ implementation จริง พร้อม regression tests, static checks และ security review
 - ค้นคว้าแหล่งทางการและโครงการโอเพนซอร์สที่เกี่ยวข้องทั่วโลก เปรียบเทียบกับสถาปัตยกรรมและเจ้าของไฟล์ของ NINO ก่อนนำแนวคิดหรือโค้ดมาใช้
