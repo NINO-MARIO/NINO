@@ -999,9 +999,7 @@
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ],
-      "preserves": [
-        "MIM-BRAIN-ADAPTER-TEST-RUNNER"
-      ],
+      "preserves": [],
       "current_capabilities": [
         "MIM-BRAIN-ADAPTER-TEST-RUNNER"
       ]
@@ -1027,11 +1025,9 @@
       "tests": [
         "mim/tests/loader-order-test.js"
       ],
-      "preserves": [
-        "MIM-LOADER-ORDER-CONTRACT"
-      ],
+      "preserves": [],
       "current_capabilities": [
-        "MIM-LOADER-ORDER-CONTRACT"
+        "MIM-LOADER-ORDER-TEST"
       ]
     },
     {
