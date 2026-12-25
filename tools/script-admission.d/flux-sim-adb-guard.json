@@ -39,18 +39,6 @@
       ],
       "preserves": [],
       "current_capabilities": []
-    },
-    {
-      "path": "tools/ci/sim-test.sh",
-      "change": "M",
-      "purpose": "Treat incomplete Activity snapshots as failed inspection evidence instead of interpreting missing topResumedActivity as proof that MainActivity exited; preserve later ADB checks.",
-      "rationale": "The simulator previously converted an empty Activity snapshot into HANDOFF success because it only checked whether MainActivity was absent. The explicit command-success branch now fails the handoff check when the snapshot cannot be verified.",
-      "reuse_check": "Extends the existing Flux-Sim runner and its established regression entrypoint; no parallel simulator runner or new dependency is introduced.",
-      "tests": [
-        "tools/test/apk-compat.test.sh"
-      ],
-      "preserves": [],
-      "current_capabilities": []
     }
   ]
 }
