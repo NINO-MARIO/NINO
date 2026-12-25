@@ -1283,7 +1283,6 @@
       "rationale": "Candidates remain quarantined and non-executable until reproducible evidence, regression, privacy review, explicit approval, and rollback planning are recorded. User-authored hypotheses and payloads are sensitive by default and remain in memory only; the module never writes them to localStorage, executes candidate code, accesses MiM personal memory, or uses the network.",
       "reuse_check": "Uses the existing NINO namespace and Web Unit snapshot; it does not create another brain registry, router, execution engine, or plaintext memory store.",
       "tests": [
-        "mim/tests/experimental-body.test.js",
         "mim/tests/loader-order-test.js",
         "mim/tests/brain-registry-adapters-test.js"
       ],
