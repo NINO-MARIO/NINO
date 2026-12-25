@@ -260,6 +260,7 @@
     "docs/CI_EXTENDED_TOOLCHAIN.md",
     "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md",
     "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
+    "js/archive-library.js",
     "tools/autonomous-command-authority.js",
     "tools/autonomous-operation-ledger-postgres.js",
     "tools/github-pr-mutation-adapter.js",
