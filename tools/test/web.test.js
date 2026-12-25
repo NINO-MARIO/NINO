@@ -278,7 +278,7 @@ c2.ninoSys._hook();
     ok(tiePair.pairs[0].preferred_source === 'nino.book.tie.a', 'duplicate source ranking breaks equal-evidence ties by stable Book ID, not registry order');
     const repair = JSON.parse((await c.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     ok(repair.mutated === false && Array.isArray(repair.issues), 'archive self-healing emits a read-only repair plan');
-    const malformedFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [null, { book_id: 'PR-205', path: 'skills/code/debug/debug-loop' }], collections: [null, { collection_id: 'PR-1', book_ids: 'not-an-array' }], series: [null, { series_id: 'PR-2', volumes: [null] }], runtime_assets: ['tools/missing-archive-asset.js'] }) });
+    const malformedFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [null, { book_id: 'invalid-book-id', path: 'skills/code/debug/debug-loop' }], collections: [null, { collection_id: 'invalid-collection-id', book_ids: 'not-an-array' }], series: [null, { series_id: 'invalid-series-id', volumes: [null] }], runtime_assets: ['tools/missing-archive-asset.js'] }) });
     const malformedStorage = {}, malformedLs = { getItem: k => malformedStorage[k] === undefined ? null : malformedStorage[k], setItem: (k, v) => { malformedStorage[k] = String(v); } };
     const malformedCtx = load('skill-lib.js', { localStorage: malformedLs, fetch: async url => { const value = malformedFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
     await new Promise(resolve => setTimeout(resolve, 0));
