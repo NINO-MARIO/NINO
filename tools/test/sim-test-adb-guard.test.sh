@@ -96,7 +96,7 @@ OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
 # A transient empty Activity snapshot is retried and can recover without poisoning transport.
 cat > "$TMP/adb-activity-transient" <<SH
 #!/usr/bin/env bash
-if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
   count=\$(cat "$TMP/activity-count" 2>/dev/null || echo 0)
   count=\$((count + 1))
   printf '%s' "\$count" > "$TMP/activity-count"
