@@ -15,7 +15,7 @@
     {
       "collection_id": "nino.collection.repository-operations",
       "title": "Repository Operations",
-      "description": "Virtual shelf for the six-volume path from discovery to verified delivery.",
+      "description": "Virtual shelf for discovery, safe repository operations, continuity, coordination, workflow quality, and verified delivery.",
       "book_ids": [
         "nino.book.repo-self.reposcout-engine",
         "nino.book.repo-self.github-ops",
@@ -175,9 +175,8 @@
   "series": [
     {
       "series_id": "nino.series.repository-operations",
-      "title": "NINO Repository Operations — จากสำรวจถึงส่งมอบ",
-      "summary": "A coherent path from repository discovery through safe operations, continuity, coordination, workflow quality, and verified delivery.",
-      "collection_id": "nino.collection.repository-operations",
+      "title": "NINO Repository Stewardship — จากสำรวจถึงพัฒนาต่อเนื่อง",
+      "summary": "A single progressive learning path from repository discovery and safe operations through collaboration, safety, inspection, product direction, repair, and continuous improvement.",
       "reading_policy": "progressive",
       "shared_invariants": [
         "Use live main as the operational base and verify its SHA before changes.",
@@ -222,7 +221,53 @@
           "book_id": "nino.book.repo-self.autonomous-conveyor",
           "title": "Verified delivery",
           "summary": "Connect investigation, implementation, verification, and post-merge checks."
+        },
+        {
+          "order": 7,
+          "book_id": "nino.book.repo-self.allied-ai-accession",
+          "title": "External AI onboarding",
+          "summary": "Review provenance, scope, and acceptance before granting external AI access."
+        },
+        {
+          "order": 8,
+          "book_id": "nino.book.repo-self.careful-mode",
+          "title": "Safety boundaries",
+          "summary": "Preserve trust boundaries, confirmations, and safe failure behavior."
+        },
+        {
+          "order": 9,
+          "book_id": "nino.book.repo-self.home-inspect",
+          "title": "Inspect the running app",
+          "summary": "Compare current interface and runtime evidence with source."
+        },
+        {
+          "order": 10,
+          "book_id": "nino.book.repo-self.nino-entp",
+          "title": "Product direction",
+          "summary": "Translate creator intent into coherent product constraints and design decisions."
+        },
+        {
+          "order": 11,
+          "book_id": "nino.book.repo-self.self-fix",
+          "title": "Repair safely",
+          "summary": "Diagnose defects, make minimal changes, and verify regressions."
+        },
+        {
+          "order": 12,
+          "book_id": "nino.book.repo-self.self-upgrade",
+          "title": "Improve architecture",
+          "summary": "Evolve systems while preserving prior capabilities and invariants."
+        },
+        {
+          "order": 13,
+          "book_id": "nino.book.repo-self.tool-intelligence",
+          "title": "Choose tools",
+          "summary": "Select tools based on task needs, evidence, capabilities, and limits."
         }
+      ],
+      "collection_ids": [
+        "nino.collection.repository-operations",
+        "nino.collection.repository-intelligence"
       ]
     }
   ],
