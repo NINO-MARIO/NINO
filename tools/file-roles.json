@@ -113,6 +113,7 @@
   "docs/NINO_COGNITIVE_OPERATING_LAYER.md": "Architecture and integration contract mapping existing context, memory, knowledge, retrieval, orchestration, tools, evaluation, privacy boundaries, phased implementation, and evidence requirements",
   "docs/NINO_DAILY_AUTONOMOUS_DEVELOPMENT.md": "Daily development operating contract: live-state audit, exact-head checks, safe integration and evidence-based handoff.",
   "docs/NINO_DOT_AGENT_INTEGRATION.md": "สถาปัตยกรรม MiM/Dot Agent และ Terminal Agent: แยกงานบนอุปกรณ์ออกจาก hosted worker, task envelope, durable queue, sandbox, approval, recovery และข้อจำกัดการเชื่อมต่อ",
+  "docs/NINO_KNOWLEDGE_ARCHIVE.md": "Normative archive architecture, stable book and series identity, progressive reading, adaptive indexing, and read-only repair policy",
   "docs/NINO_OPERATOR_START_HERE.md": "Short session-entry and handoff guide for authorized NINO collaborators; live GitHub state remains authoritative; includes GitHub Actions environment policy routing.",
   "docs/NINO_PHASE0_REALITY_MAP.md": "Initial evidence-based map of NINO subsystems, source entry points, consumers, tests, runtime boundaries, and Phase 0 gaps; documentation only",
   "docs/NINO_PROJECT_INTELLIGENCE.md": "NINO Project Intelligence control-plane specification and implementation roadmap.",
