@@ -219,6 +219,8 @@ c2.ninoSys._hook();
     const multiCollection = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.debug-specialist' } });
     ok(multiCollection.ok && /Debug Book/.test(multiCollection.result), 'one Book ID may be listed in a second independent Collection');
     const adaptive = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { limit: 1 } })).result);
+    const topicIndex = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { query: 'debug', limit: 4 } })).result);
+    ok(topicIndex.collections.some(x => x.collection_id === 'nino.collection.demo') && topicIndex.series.some(x => x.series_id === 'nino.series.demo'), 'Adaptive Index routes a topic through book content to its Collection and Series');
     ok(adaptive.total === 2 && adaptive.books.length === 1 && adaptive.next_offset === 1, 'adaptive index paginates without loading every book into one response');
     ok(adaptive.collection_total === 2 && adaptive.collections.length === 1 && adaptive.next_collection_offset === 1, 'adaptive index paginates Collection navigation independently');
     const collectionPage = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { collection_offset: 1, limit: 1 } })).result);
