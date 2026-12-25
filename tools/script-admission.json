@@ -217,6 +217,10 @@
       "reuse_check": "Extended the existing checker in place and reused its current validation modules; no parallel static gate was introduced.",
       "tests": [
         "tools/check.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "STATIC-GATE-CHECK-JS"
       ]
     },
     {
@@ -1128,6 +1132,27 @@
       "reuse_check": "Tests the existing report builder with deterministic fixtures and no network dependency.",
       "tests": [
         "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/registry-shards.js",
+      "change": "A",
+      "purpose": "Load base registries merged with fail-closed, symlink-safe drop-in JSON shards under tools/file-roles.d/ and tools/script-admission.d/.",
+      "rationale": "Live GitHub evidence on main @ 0557f71 showed 25 of 30 open PRs colliding on tools/file-roles.json and 16 of 30 colliding on tools/script-admission.json; shard support removes the trailing-comma merge bottleneck without breaking existing registries.",
+      "reuse_check": "Reused directly by tools/check.js, tools/make-now.js, and tools/script-filter.js with zero external dependencies and no duplicate validation engine.",
+      "tests": [
+        "tools/script-filter.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/registry-shards.test.js",
+      "change": "A",
+      "purpose": "Deterministically verify shard loading, sorted merge order, duplicate key/path rejection, schema/baseline checks, symlink blocking, and real-repo compatibility.",
+      "rationale": "The shard loader is part of the static and trusted script-admission path; regressions could allow duplicate keys, overridden entries, or symlink escapes.",
+      "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
+      "tests": [
+        "tools/script-filter.test.js"
       ]
     }
   ]

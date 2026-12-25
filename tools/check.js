@@ -181,12 +181,13 @@ const STRICT = process.argv.includes('--strict');
 function warn(m) { console.log('  ! ' + m); }
 let MN = null;
 try { MN = require('./make-now.js'); } catch (e) { MN = null; }
+const { loadFileRoles } = require('./registry-shards.js');
 function exists(f) { return files.includes(f); }
 function head(a, n) { return a.slice(0, n).join(', ') + (a.length > n ? ' …(+' + (a.length - n) + ')' : ''); }
 
 section('one source of truth (file roles, NOW.md, manifests)');
 if (MN && exists('tools/file-roles.json')) {
-  const roles = JSON.parse(rd('tools/file-roles.json'));
+  const roles = loadFileRoles(ROOT);
   const noRole = files.filter(f => MN.roleFor(roles, f) === null);
   if (noRole.length) fail('ไฟล์ไม่มีบทบาทใน tools/file-roles.json (เพิ่มบรรทัดละ 1 ไฟล์): ' + head(noRole, 8)); else ok();
   const stale = Object.keys(roles).filter(k => (k.endsWith('/') ? !files.some(f => f.startsWith(k)) : !exists(k)));
@@ -319,7 +320,7 @@ section('house state: state.json ต้องตรงกับโค้ดท�
 
 section('file-roles: ไม่มีคำอธิบายซ้ำ');
 if (!FULL_TREE) console.log('  (ข้าม: ชุดนี้ไม่ใช่รีโปเต็ม เช่นชุดเว็บของ OTA)'); else {
-  const fr = JSON.parse(rd('tools/file-roles.json'));
+  const fr = loadFileRoles(ROOT);
   const seen = new Map(), dup = [];
   for (const [k, v] of Object.entries(fr)) {
     if (typeof v !== 'string') continue;
