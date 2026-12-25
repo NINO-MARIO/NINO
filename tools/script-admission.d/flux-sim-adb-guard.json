@@ -39,6 +39,18 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/ci/sim-test.sh",
+      "change": "M",
+      "purpose": "Fail closed when an ADB activity snapshot is unavailable instead of treating an empty or failed snapshot as proof that MainActivity is not foreground.",
+      "rationale": "A failed ADB command can produce empty output; the simulator regression must distinguish unavailable transport from a real foreground-activity mismatch.",
+      "reuse_check": "Keeps the existing Flux-Sim script and its ADB guard; the existing trusted APK compatibility test entrypoint invokes the focused fake-ADB regression. No new workflow or permission.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
