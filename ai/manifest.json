@@ -5,6 +5,41 @@
  "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
  "files": [
   {
+   "path": "CHANGES.md",
+   "bytes": 148978,
+   "sha": "c19ef410e168a821"
+  },
+  {
+   "path": "DECISIONS.md",
+   "bytes": 92279,
+   "sha": "b31bcd5b4bbbc1ba"
+  },
+  {
+   "path": "HANDOFF.md",
+   "bytes": 183271,
+   "sha": "24fcb7c637db07f9"
+  },
+  {
+   "path": "NOW.md",
+   "bytes": 49532,
+   "sha": "71ceac20c45c9a16"
+  },
+  {
+   "path": "README.md",
+   "bytes": 18999,
+   "sha": "ed378189cc81846b"
+  },
+  {
+   "path": "Readme.html",
+   "bytes": 163,
+   "sha": "7de7e35a1eca7c48"
+  },
+  {
+   "path": "Skill.md",
+   "bytes": 12908,
+   "sha": "6f61573dd1f024a6"
+  },
+  {
    "path": "app.js",
    "bytes": 17431,
    "sha": "5745dfbe8680a4b8"
@@ -25,14 +60,9 @@
    "sha": "efc7b69416dc43c4"
   },
   {
-   "path": "CHANGES.md",
-   "bytes": 148978,
-   "sha": "c19ef410e168a821"
-  },
-  {
    "path": "chat.html",
-   "bytes": 48914,
-   "sha": "858017dd909a0b30"
+   "bytes": 49943,
+   "sha": "7c90a7ad3533c9c6"
   },
   {
    "path": "code-brain.js",
@@ -40,19 +70,9 @@
    "sha": "35c5c1c637261d6c"
   },
   {
-   "path": "DECISIONS.md",
-   "bytes": 92279,
-   "sha": "b31bcd5b4bbbc1ba"
-  },
-  {
    "path": "docs/ANDROID_ARM64_CANCELLATION_TEST.md",
    "bytes": 3819,
    "sha": "3888408353146129"
-  },
-  {
-   "path": "docs/art/door-drawing-book.html",
-   "bytes": 4485,
-   "sha": "d8cf21921c6be7f8"
   },
   {
    "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
@@ -61,8 +81,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
-   "bytes": 22341,
-   "sha": "6037f4614a0159e6"
+   "bytes": 41092,
+   "sha": "09289268319043b2"
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
@@ -90,11 +110,6 @@
    "sha": "55d3f386d006fdbd"
   },
   {
-   "path": "docs/plans/NINO-process-plan.md",
-   "bytes": 10162,
-   "sha": "7343e357fc0519f4"
-  },
-  {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
    "bytes": 11187,
    "sha": "4ad6fe1a7e1107b3"
@@ -120,6 +135,21 @@
    "sha": "1b11d2d2e413d928"
   },
   {
+   "path": "docs/art/door-drawing-book.html",
+   "bytes": 4485,
+   "sha": "d8cf21921c6be7f8"
+  },
+  {
+   "path": "docs/plans/NINO-process-plan.md",
+   "bytes": 10162,
+   "sha": "7343e357fc0519f4"
+  },
+  {
+   "path": "games/nds/CORE-CONTRACT.md",
+   "bytes": 6859,
+   "sha": "638073e6d7b2668f"
+  },
+  {
    "path": "games/nds/app.js",
    "bytes": 24795,
    "sha": "31a9b4e00b6fcf4b"
@@ -133,11 +163,6 @@
    "path": "games/nds/core-contract.js",
    "bytes": 1858,
    "sha": "3f2b4439b7ab53b0"
-  },
-  {
-   "path": "games/nds/CORE-CONTRACT.md",
-   "bytes": 6859,
-   "sha": "638073e6d7b2668f"
   },
   {
    "path": "games/nds/index.html",
@@ -195,24 +220,9 @@
    "sha": "826c75f6f7046535"
   },
   {
-   "path": "HANDOFF.md",
-   "bytes": 183271,
-   "sha": "24fcb7c637db07f9"
-  },
-  {
-   "path": "house/agent-resource-model.js",
-   "bytes": 14791,
-   "sha": "8d5767109f73c1df"
-  },
-  {
    "path": "house/ARCHITECTURE.md",
    "bytes": 15853,
    "sha": "ae17e7a360a3c7c7"
-  },
-  {
-   "path": "house/build.js",
-   "bytes": 14700,
-   "sha": "3dd407b5b35b94eb"
   },
   {
    "path": "house/CAPABILITIES-LOCKED.md",
@@ -231,18 +241,48 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46411,
-   "sha": "0c9d96759da23342"
-  },
-  {
-   "path": "house/connector.json",
-   "bytes": 891,
-   "sha": "ca4427ed87c5581b"
+   "bytes": 47909,
+   "sha": "4f15a4c620ba3a92"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
    "bytes": 19726,
    "sha": "6934fe94a81985b0"
+  },
+  {
+   "path": "house/DEVICE-CHECK.md",
+   "bytes": 5889,
+   "sha": "dca468f131e35cd4"
+  },
+  {
+   "path": "house/LEARNING-CAMPUS.md",
+   "bytes": 15450,
+   "sha": "87b07025ffed36d9"
+  },
+  {
+   "path": "house/PR205-CAPABILITY-TEST-MAP.md",
+   "bytes": 4220,
+   "sha": "231f1d8e3831068e"
+  },
+  {
+   "path": "house/README.md",
+   "bytes": 8804,
+   "sha": "a6b00b67ae1eb95b"
+  },
+  {
+   "path": "house/agent-resource-model.js",
+   "bytes": 14791,
+   "sha": "8d5767109f73c1df"
+  },
+  {
+   "path": "house/build.js",
+   "bytes": 14700,
+   "sha": "3dd407b5b35b94eb"
+  },
+  {
+   "path": "house/connector.json",
+   "bytes": 891,
+   "sha": "ca4427ed87c5581b"
   },
   {
    "path": "house/conversation-bus.js",
@@ -265,11 +305,6 @@
    "sha": "96ede7a65152bb2b"
   },
   {
-   "path": "house/DEVICE-CHECK.md",
-   "bytes": 5889,
-   "sha": "dca468f131e35cd4"
-  },
-  {
    "path": "house/inbox.md",
    "bytes": 1159,
    "sha": "240bc1917be97261"
@@ -280,11 +315,6 @@
    "sha": "5aa1207d042bcf10"
   },
   {
-   "path": "house/LEARNING-CAMPUS.md",
-   "bytes": 15450,
-   "sha": "87b07025ffed36d9"
-  },
-  {
    "path": "house/mini-agent-protocol.js",
    "bytes": 16028,
    "sha": "6b261d08db2daefb"
@@ -293,16 +323,6 @@
    "path": "house/pr205-capability-test-map.json",
    "bytes": 13646,
    "sha": "6af1ff6a751cbe77"
-  },
-  {
-   "path": "house/PR205-CAPABILITY-TEST-MAP.md",
-   "bytes": 4220,
-   "sha": "231f1d8e3831068e"
-  },
-  {
-   "path": "house/README.md",
-   "bytes": 8804,
-   "sha": "a6b00b67ae1eb95b"
   },
   {
    "path": "house/rules.js",
@@ -840,6 +860,21 @@
    "sha": "67ccbf3d48a54a93"
   },
   {
+   "path": "mim/MANUAL_TH.md",
+   "bytes": 116662,
+   "sha": "96c41de4117236a3"
+  },
+  {
+   "path": "mim/RESEARCH_SOURCES_TH.md",
+   "bytes": 21926,
+   "sha": "95be1fadf3b82786"
+  },
+  {
+   "path": "mim/TRUSTED_TOOL_GATE_AUDIT_TH.md",
+   "bytes": 12854,
+   "sha": "ba3602d139a74b1d"
+  },
+  {
    "path": "mim/charlm-infer.js",
    "bytes": 5910,
    "sha": "5984c672a304bc1f"
@@ -1090,9 +1125,19 @@
    "sha": "f7a80a193ddd2dfa"
   },
   {
-   "path": "mim/MANUAL_TH.md",
-   "bytes": 116662,
-   "sha": "96c41de4117236a3"
+   "path": "mim/engine/70-yes-no-brain.js",
+   "bytes": 3560,
+   "sha": "e037ad81c877beec"
+  },
+  {
+   "path": "mim/engine/71-task-classifier.js",
+   "bytes": 2876,
+   "sha": "ad073f96085a4121"
+  },
+  {
+   "path": "mim/engine/72-specialist-dispatcher.js",
+   "bytes": 6409,
+   "sha": "7724b0f5b7dd72a4"
   },
   {
    "path": "mim/mim.css",
@@ -1101,8 +1146,8 @@
   },
   {
    "path": "mim/mim.js",
-   "bytes": 55582,
-   "sha": "44a06a1c6b20a2a8"
+   "bytes": 89074,
+   "sha": "f784b9bd9d241b2a"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1130,11 +1175,6 @@
    "sha": "27bb66660d1739d8"
   },
   {
-   "path": "mim/RESEARCH_SOURCES_TH.md",
-   "bytes": 21926,
-   "sha": "95be1fadf3b82786"
-  },
-  {
    "path": "mim/tests/adapt-test.js",
    "bytes": 7534,
    "sha": "ffca437c8ca1fa9b"
@@ -1151,8 +1191,8 @@
   },
   {
    "path": "mim/tests/brain-registry-adapters-test.js",
-   "bytes": 4899,
-   "sha": "943c6d0a11e6604e"
+   "bytes": 5191,
+   "sha": "b470052598436f27"
   },
   {
    "path": "mim/tests/brain-registry-test.js",
@@ -1291,8 +1331,8 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 4069,
-   "sha": "9d31a973c3e7c0d1"
+   "bytes": 5081,
+   "sha": "b76e8186e0fce855"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1306,8 +1346,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 7224,
-   "sha": "820b6a065577e7a9"
+   "bytes": 23631,
+   "sha": "1333a435938447fc"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -1323,6 +1363,11 @@
    "path": "mim/tests/multi-brain-pipeline-test.js",
    "bytes": 4398,
    "sha": "53fd6879ba4ef5db"
+  },
+  {
+   "path": "mim/tests/multi-brain-specialist-integration-test.js",
+   "bytes": 4169,
+   "sha": "56a943bdf02c2798"
   },
   {
    "path": "mim/tests/nadia-test.js",
@@ -1370,6 +1415,11 @@
    "sha": "fba58239ed4187b4"
   },
   {
+   "path": "mim/tests/specialist-dispatcher-test.js",
+   "bytes": 5839,
+   "sha": "bcbe239bc7008e3c"
+  },
+  {
    "path": "mim/tests/spell-pairs-test.js",
    "bytes": 3130,
    "sha": "e17b9ec6418aa71a"
@@ -1388,6 +1438,11 @@
    "path": "mim/tests/suggest-engine-test.js",
    "bytes": 3472,
    "sha": "12d274ea09b0da8c"
+  },
+  {
+   "path": "mim/tests/task-classifier-test.js",
+   "bytes": 2211,
+   "sha": "cc58d254a8699f04"
   },
   {
    "path": "mim/tests/to-top-test.js",
@@ -1420,6 +1475,11 @@
    "sha": "6e5d32a32a32531b"
   },
   {
+   "path": "mim/tests/yes-no-brain-test.js",
+   "bytes": 4836,
+   "sha": "c5a59d0c124b2e0c"
+  },
+  {
    "path": "mim/transformer-big-weights.js",
    "bytes": 380664,
    "sha": "6c543a1a109492b2"
@@ -1435,11 +1495,6 @@
    "sha": "f7d3e70d0e50f46d"
   },
   {
-   "path": "mim/TRUSTED_TOOL_GATE_AUDIT_TH.md",
-   "bytes": 12854,
-   "sha": "ba3602d139a74b1d"
-  },
-  {
    "path": "nino-agent.js",
    "bytes": 17277,
    "sha": "19426ce362dced83"
@@ -1448,11 +1503,6 @@
    "path": "nino-home.js",
    "bytes": 17359,
    "sha": "9643494340be808d"
-  },
-  {
-   "path": "NOW.md",
-   "bytes": 49532,
-   "sha": "71ceac20c45c9a16"
   },
   {
    "path": "packs/manifest.json",
@@ -1478,16 +1528,6 @@
    "path": "plans/FLUXSIM-PLAN.md",
    "bytes": 95774,
    "sha": "6811887956490440"
-  },
-  {
-   "path": "Readme.html",
-   "bytes": 163,
-   "sha": "7de7e35a1eca7c48"
-  },
-  {
-   "path": "README.md",
-   "bytes": 18999,
-   "sha": "ed378189cc81846b"
   },
   {
    "path": "research/llm/README.md",
@@ -1523,11 +1563,6 @@
    "path": "skill-lib.js",
    "bytes": 15078,
    "sha": "098aab6bdeaf62e0"
-  },
-  {
-   "path": "Skill.md",
-   "bytes": 12908,
-   "sha": "6f61573dd1f024a6"
   },
   {
    "path": "style.css",
