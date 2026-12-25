@@ -272,6 +272,7 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 
 ### ADB inspection/transport fix — implementation checkpoint
 
-- Updated `tools/ci/lib/adb-guard.sh`: missing Activity snapshot now returns an inspection error without setting the global transport-unavailable state; command failures only poison transport on timeout or explicit transport diagnostics. Cleanup no longer turns a transient inspection failure into a second global failure.
-- Updated `tools/test/sim-test-adb-guard.test.sh`: verifies that empty and non-transport-failed Activity snapshots leave ADB usable and allow a subsequent `adb devices` call.
+- Updated `tools/ci/lib/adb-guard.sh`: missing Activity snapshots are recorded as inspection failures without setting the global transport-unavailable state; command failures only poison transport on timeout or explicit transport diagnostics. Cleanup still fails closed if an Activity snapshot remained unverified.
+- Updated `tools/test/sim-test-adb-guard.test.sh`: verifies that empty and non-transport-failed Activity snapshots leave ADB usable, allow a subsequent `adb devices` call, and still fail cleanup rather than permitting an unverified simulator handoff.
+- Kept `tools/ci/sim-test.sh` unchanged because trusted-base admission has no direct capability evidence for modifying that ancestor script; the existing runner remains on its trusted baseline.
 - Changes are isolated on `fix/adb-inspection-transport-isolation-2026-12-26`, based on the recorded live main SHA. Local shell is unavailable; exact-head CI is required before any merge.
