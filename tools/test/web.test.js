@@ -375,10 +375,12 @@ c2.ninoSys._hook();
     'skills/system/series-01/book-a/notebook.md': '# notes\\n',
     'skills/system/series-01/book-b/Skill.md': '# book-b\\nก่อนดำเนินการให้ตรวจสอบผลกระทบและหลักฐาน\\n',
     'skills/system/series-01/book-b/notebook.md': '# notes\\n',
-    'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', book_ids: ['nino.book.demo.a', 'nino.book.demo.b'] }], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }, { book_id: 'nino.book.demo.b', path: 'skills/system/series-01/book-b' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.demo.a' }, { order: 2, book_id: 'nino.book.demo.b' }] }] })
+    'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', book_ids: ['nino.book.demo.a', 'nino.book.demo.b'] }], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }, { book_id: 'nino.book.demo.b', path: 'skills/system/series-01/book-b' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.demo.a' }, { order: 2, book_id: 'nino.book.demo.b' }] }], runtime_assets: ['tools/helper.js'] }),
+    'tools/helper.js': 'module.exports = true;'
   };
   const archiveHealth = LH.audit({ keys: () => Object.keys(archiveHealthFiles), read: k => archiveHealthFiles[k] == null ? null : archiveHealthFiles[k] }, {});
   ok(archiveHealth.archive && archiveHealth.archive.books === 2 && archiveHealth.archive.series === 1, 'library health validates Book IDs and coherent series volumes');
+  ok(!archiveHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red'), 'library health accepts a present runtime asset outside the Skill store');
   const brokenArchiveFiles = Object.assign({}, archiveHealthFiles, { 'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', book_ids: ['nino.book.demo.a'] }], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.missing' }] }] }) });
   const brokenArchive = LH.audit({ keys: () => Object.keys(brokenArchiveFiles), read: k => brokenArchiveFiles[k] == null ? null : brokenArchiveFiles[k] }, {});
   ok(brokenArchive.issues.some(x => x.where === 'skills/_archive.json' && /Book ID ที่ไม่มี/.test(x.msg)), 'library health detects a series volume pointing to a missing book');
