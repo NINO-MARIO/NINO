@@ -50,3 +50,7 @@ run_fail "$TMP/wrong-abi.apk"
 grep -q 'required arm64-v8a' "$TMP/fail.log"
 
 echo "APK compatibility checker tests passed (valid package, minSdk, and ABI; rejects invalid cases)."
+
+# The trusted Android-Sim workflow already invokes this entrypoint. Keep the
+# new ADB guard regression behind this established, main-trusted test path.
+bash "$ROOT/tools/test/sim-test-adb-guard.test.sh"
