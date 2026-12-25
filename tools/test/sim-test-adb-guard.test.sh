@@ -5,6 +5,7 @@ source "$ROOT/tools/ci/lib/adb-guard.sh"
 WORKFLOW="$ROOT/.github/workflows/android-sim.yml"
 grep -q 'source tools/ci/lib/adb-guard.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not source the ADB guard"; exit 1; }
 grep -q 'nino_adb_guard_init' "$WORKFLOW" || { echo "Android-Sim workflow does not initialize the ADB guard"; exit 1; }
+grep -q 'set +e' "$WORKFLOW" || { echo "Android-Sim workflow must preserve sim-test.sh failure aggregation semantics"; exit 1; }
 grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not run sim-test in the guarded shell"; exit 1; }
 
 TMP="$(mktemp -d)"
