@@ -217,6 +217,7 @@
           ar.runtime_assets.forEach(function (p) {
             if (typeof p !== 'string' || !p || p.charAt(0) === '/' || p.indexOf('\\') >= 0 || p.split('/').some(function (part) { return !part || part === '.' || part === '..'; }) || p.indexOf('skills/') === 0) throw new Error('runtime_assets มี path ไม่ปลอดภัย: ' + p);
             if (assetSeen[p]) throw new Error('runtime_assets ซ้ำ: ' + p);
+            if (keys.indexOf(p) < 0) throw new Error('runtime_assets ไม่มีไฟล์จริง: ' + p);
             assetSeen[p] = 1;
           });
         }
