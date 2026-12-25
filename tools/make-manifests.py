@@ -2,7 +2,15 @@ import os,json,re,hashlib
 ex=('.js','.css','.html','.json','.md')
 hj=sorted(os.path.join(d,f).replace('./','') for d,ds,fs in os.walk('.') for f in fs if f.endswith(ex) and not re.match(r'^\./(skills|icons|ai|tools|android|\.github|games/168ro)',os.path.join(d,f)) and f not in('home.json','data-trash.json','make-manifests.py','offline-files.json'))
 json.dump(hj,open('home.json','w',encoding='utf8'))
-sk=sorted(os.path.join(d,f) for d,_,fs in os.walk('skills') for f in fs if f!='manifest.json')
+# Explicit non-skill assets needed by the in-app skill runtime live in the archive registry.
+archive=json.load(open('skills/_archive.json',encoding='utf8')) if os.path.isfile('skills/_archive.json') else {}
+assets=archive.get('runtime_assets',[])
+def safe_runtime_asset(p):
+    return isinstance(p,str) and bool(p) and "\\" not in p and not p.startswith('/') and not p.startswith('skills/') and all(part not in ('','.','..') for part in p.split('/')) and os.path.isfile(p)
+if not isinstance(assets,list) or any(not isinstance(p,str) for p in assets) or len(assets)!=len(set(assets)) or any(not safe_runtime_asset(p) for p in assets):
+    raise ValueError('skills/_archive.json runtime_assets contains invalid, duplicate, or missing paths')
+sk=sorted(set(sk+assets))
+json.dump(sk,open('skills/manifest.json','w',encoding='utf8'),ensure_ascii=False)
 json.dump(sk,open('skills/manifest.json','w',encoding='utf8'),ensure_ascii=False)
 ver=re.search(r"NINO_VERSION\s*=\s*'([^']+)'",open('version.js',encoding='utf8').read()).group(1)
 fl=[{'path':p,'bytes':os.path.getsize(p),'sha':hashlib.sha256(open(p,'rb').read()).hexdigest()[:16]} for p in hj]
