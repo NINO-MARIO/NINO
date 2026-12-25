@@ -217,6 +217,10 @@
       "reuse_check": "Extended the existing checker in place and reused its current validation modules; no parallel static gate was introduced.",
       "tests": [
         "tools/check.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "STATIC-GATE-CHECK-JS"
       ]
     },
     {
