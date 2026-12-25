@@ -1300,6 +1300,18 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/test/android-ci-trigger.test.js",
+      "change": "M",
+      "purpose": "Verify Android CI trigger classification and the mandatory APK build planner while keeping web-only paths outside the Android pipeline classifier.",
+      "rationale": "PRs must still build and validate APKs; only OTA publication may be skipped for PR events. This regression prevents future workflow edits from silently disabling mandatory APK validation.",
+      "reuse_check": "Extends the existing trusted Android CI trigger planner test and uses the existing house-notify workflow entrypoint; no new runner or workflow is introduced.",
+      "tests": [
+        "tools/test/android-ci-trigger.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
