@@ -8,7 +8,6 @@
   const NINO = root.NINO || (root.NINO = {});
   if (NINO.ExperimentalBody) return;
 
-  const KEY = 'nino_experimental_body_v1';
   const MAX_ITEMS = 100;
   const MAX_TEXT = 8000;
   const MAX_EVENTS = 32;
@@ -32,23 +31,12 @@
     if ((required && !s) || s.length > max) throw new TypeError(code);
     return s;
   }
-  function read() {
-    try {
-      if (root.localStorage) {
-        const raw = root.localStorage.getItem(KEY);
-        if (!raw) return clone(volatile);
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 1 && Array.isArray(parsed.items)) {
-          return { revision: Number(parsed.revision) || 0, items: parsed.items.slice(-MAX_ITEMS) };
-        }
-      }
-    } catch (_) { /* fall back to in-memory state */ }
-    return clone(volatile);
-  }
+  // User-authored hypotheses and payloads can contain sensitive context.
+  // Keep records in memory only until a dedicated encrypted read/write record API exists.
+  function read() { return clone(volatile); }
   function write(state) {
     state.revision = (Number(state.revision) || 0) + 1;
     volatile = clone(state);
-    try { if (root.localStorage) root.localStorage.setItem(KEY, JSON.stringify({ version: 1, revision: state.revision, items: state.items })); } catch (_) { /* bounded volatile fallback */ }
     return state.revision;
   }
   function publicItem(item) { return clone(item); }
@@ -79,7 +67,7 @@
       const hypothesis = cleanText(raw.hypothesis, 1200, true, 'EXPERIMENT_HYPOTHESIS_REQUIRED');
       const payload = cleanText(raw.payload, MAX_TEXT, false, 'EXPERIMENT_PAYLOAD_TOO_LARGE');
       const provenance = cleanText(raw.provenance, 500, true, 'EXPERIMENT_PROVENANCE_REQUIRED');
-      const privacy = raw.privacy === 'sensitive' ? 'sensitive' : 'non-personal';
+      const privacy = raw.privacy === 'non-personal' ? 'non-personal' : 'sensitive';
       const now = Date.now();
       const id = 'exp-' + now.toString(36) + '-' + (++seq).toString(36);
       item = {
@@ -89,7 +77,7 @@
         resourceLimits: { maxRuntimeMs: 30000, maxMemoryMb: 64, network: false, personalMemory: false, execution: false },
         evaluation: null, rollbackPlan: '',
         createdAt: now, updatedAt: now,
-        events: [{ type: 'created', at: now, detail: 'Stored inertly in Experimental Body' }]
+        events: [{ type: 'created', at: now, detail: 'Created in memory-only Experimental Body session' }]
       };
     } catch (error) { return { ok: false, code: String(error.message || 'EXPERIMENT_INVALID') }; }
     state.items.push(item);
@@ -140,10 +128,11 @@
     states: Object.freeze([...STATES]),
     create, get, list, transition, remove,
     stats() {
-      const items = read().items;
+      const state = read();
+      const items = state.items;
       const counts = {};
       for (const status of STATES) counts[status] = items.filter(x => x.status === status).length;
-      return { revision: read().revision, total: items.length, counts, maxItems: MAX_ITEMS, executionEnabled: false, networkEnabled: false, personalMemoryAccess: false };
+      return { revision: state.revision, total: items.length, counts, maxItems: MAX_ITEMS, persistence: 'session-only', storage: 'memory-only', privacyDefault: 'sensitive', executionEnabled: false, networkEnabled: false, personalMemoryAccess: false };
     }
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -349,6 +349,9 @@ The architecture is an active engineering direction for NINO. The detailed basel
 
 ### 1. Experimental Body — Experimental Substrate
 
+**Privacy status:** Experimental Body records are currently memory-only for the active app session. Hypotheses and payloads are never written to browser localStorage; cross-session persistence stays disabled until a dedicated encrypted record-read/write API is available.
+
+
 A system capable of evolving needs a bounded place for incomplete work. The Experimental Body may hold:
 
 - Unproven hypotheses and partial knowledge fragments.

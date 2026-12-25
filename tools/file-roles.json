@@ -678,7 +678,7 @@
   "mim/tests/specialist-dispatcher-test.js": "ทดสอบ specialist dispatch, evidence gate, cancellation และ stale-turn suppression",
   "mim/engine/74-specialist-chat-bridge.js": "Adapter that connects local specialist dispatch to the existing ChatNode live-chat path and renders only validated results through chat.out.",
   "mim/tests/specialist-chat-bridge-test.js": "Offline contract tests for the ChatNode specialist bridge, including math, evidence gating, legacy fallback, stale-turn suppression, and cancellation.",
-  "mim/engine/74-experimental-body.js": "Experimental Body: inert, bounded experiment metadata and lifecycle registry; no candidate execution, network, or MiM personal-memory access",
-  "mim/tests/experimental-body.test.js": "Regression tests for Experimental Body quarantine, evidence-gated promotion, integration approval, retention, and isolation",
+  "mim/engine/74-experimental-body.js": "Bounded, inert, memory-only Experimental Body lifecycle registry; sensitive by default, no localStorage, candidate execution, network, or MiM personal-memory access.",
+  "mim/tests/experimental-body.test.js": "Regression tests for Experimental Body lifecycle, evidence gates, safe defaults, session-only storage, and disabled execution/network/personal-memory access.",
   "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md": "Gideon MIRROR layered architecture and Evolutionary Substrate design baseline; proposal only, no candidate code execution or automatic production promotion."
 }

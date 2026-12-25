@@ -4,9 +4,9 @@ const fs = require('fs');
 const vm = require('vm');
 const source = fs.readFileSync('mim/engine/74-experimental-body.js', 'utf8');
 const webUnitSource = fs.readFileSync('mim/engine/69-web-unit.js', 'utf8');
-const memory = new Map();
+let storageReads = 0, storageWrites = 0;
 const sandbox = { Date, JSON, Math, Set, Map, Object, Array, String, Number, TypeError,
-  localStorage: { getItem:k=>memory.has(k)?memory.get(k):null, setItem:(k,v)=>memory.set(k,String(v)) } };
+  localStorage: { getItem:()=>{storageReads++;return null;}, setItem:()=>{storageWrites++;} } };
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
 vm.runInContext(webUnitSource, sandbox);
@@ -16,6 +16,7 @@ const created = body.create({ owner:'test-suite', title:'candidate', hypothesis:
 assert.strictEqual(created.ok, true);
 const id = created.item.id;
 assert.strictEqual(created.item.status, 'quarantined');
+assert.strictEqual(created.item.privacy, 'sensitive');
 assert.strictEqual(created.item.resourceLimits.execution, false);
 assert.strictEqual(created.item.resourceLimits.network, false);
 assert.strictEqual(body.transition(id, 'integrated', { approved:true, rollbackPlan:'rollback test' }).code, 'EXPERIMENT_TRANSITION_DENIED');

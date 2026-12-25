@@ -238,3 +238,7 @@ This document is a **locked design baseline**. “Locked” means:
 ---
 
 **End of locked plan.**
+
+### Current privacy gate — session-only records
+
+The first Experimental Body runtime is deliberately **memory-only for the active app session**. Hypotheses, payloads, provenance, and evaluation notes may contain sensitive context, so the registry does not write them to browser localStorage. The Android key vault currently exposes secret presence/write/delete operations, not a general authorized record-read API; it is therefore not used as a pretend database. Cross-session persistence remains disabled until NINO has a dedicated encrypted record API with explicit read authorization, quotas, deletion, migration, and regression tests.
