@@ -20,9 +20,11 @@
 เกณฑ์ตรวจเป็น static heuristic; การตรวจความหมาย ความถูกต้องเชิงโดเมน และความปลอดภัยของคำแนะนำยังต้องใช้การทบทวนและหลักฐานจากงานจริง
 
 ## Runtime assets และความครบถ้วนของทะเบียน
+
+การตรวจสุขภาพเนื้อหาใน `js/lib-health.js` ยังคงแยกจากการตรวจความสมบูรณ์ของ Archive: Static Checker ตรวจสัญญาไฟล์ใน CI ส่วน `skill_repair_plan` ตรวจทะเบียนเชิงโครงสร้างใน runtime โดยไม่แก้ต้นฉบับ
 - `skills/_archive.json` เป็นแหล่งอ้างอิง runtime assets ที่อยู่นอก `skills/`; path ต้องเป็น relative, ไม่มี `.`/`..`, backslash, absolute path หรือรายการซ้ำ
-- ตัวตรวจสุขภาพยืนยันว่าแต่ละ runtime asset มีอยู่ในรายการไฟล์จริงของรีโป ไม่ใช่แค่ path ที่ดูปลอดภัย
-- `skill_repair_plan` ใช้ตัวอ่านไฟล์ร่วมของ Skill runtime เพื่อตรวจ asset ทั้งในพื้นที่ Skill และไฟล์ Session/รีโป จึงไม่แจ้งไฟล์นอก `skills/` ว่าหายเพียงเพราะไม่ได้เก็บใน local Skill store
+- Static Checker (`tools/check.js`) และตัวสร้าง manifest ยืนยันว่า runtime asset ทุกไฟล์มีอยู่จริงในรีโป พร้อมปฏิเสธ path ที่ไม่ปลอดภัยหรือซ้ำ
+- `skill_repair_plan` ตรวจ Book/Collection/Series references และ runtime assets แบบ read-only ผ่านตัวอ่านไฟล์ร่วมของ Skill runtime รวมถึงไฟล์ Session/รีโปที่อยู่นอก local Skill store
 - การตรวจนี้เป็น read-only; การแก้ทะเบียนหรือคืนไฟล์ต้องผ่านการตรวจหลักฐานและอนุมัติแยกต่างหาก
 
 ## แยกงบ Root Skill ออกจากหอสมุด
