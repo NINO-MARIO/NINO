@@ -31,13 +31,19 @@ This is a routing and operating contract. It does not install tools, grant permi
 
 ## Capability classes
 
-- **Session-connected integrations:** GitHub connector, Files, Render, Automations, and advertised Skills/plugin management. Proof: current session tool inventory plus a successful read-only probe.
-- **Repository-resident agents:** Terminal Agent, GitHub Agent, RepoScout, House/Council, task-envelope, and candidate admission. Proof: current source, tests, permissions, and a real invocation; source presence alone is not runtime proof.
-- **Hosted runner preinstalls:** Git, shell utilities, Node, Python, Java, Gradle, Docker CLI, jq, gh, and database clients. Proof: exact job's runner image manifest and inventory output.
-- **Workflow-provisioned tools:** Playwright/browser binaries, CodeQL, Trivy, Actionlint, zizmor, and SDK/toolchain setup. Proof: workflow source plus successful setup and execution in the exact run.
+- **Session-connected integrations:** GitHub connector, Files, Render, Automations, and advertised Skills/plugin management. Proof: current session tool inventory plus a
+  successful read-only probe.
+- **Repository-resident agents:** Terminal Agent, GitHub Agent, RepoScout, House/Council, task-envelope, and candidate admission. Proof: current source, tests,
+  permissions, and a real invocation; source presence alone is not runtime proof.
+- **Hosted runner preinstalls:** Git, shell utilities, Node, Python, Java, Gradle, Docker CLI, jq, gh, and database clients. Proof: exact job's runner image manifest and
+  inventory output.
+- **Workflow-provisioned tools:** Playwright/browser binaries, CodeQL, Trivy, Actionlint, zizmor, and SDK/toolchain setup. Proof: workflow source plus successful setup
+  and execution in the exact run.
 - **Ephemeral service fixtures:** PostgreSQL 16 and Redis 7. Proof: service health and client connectivity in the same job.
-- **Skills and scripts:** repository skill library, notebooks, validation, and generation scripts. Proof: file exists, is registered/routed, and its instructions match current code.
-- **External providers/services:** Gemini API, Claude/other model lanes, and hosted services. Proof: explicit configuration/connection and a live authorized call; never infer from a lane document.
+- **Skills and scripts:** repository skill library, notebooks, validation, and generation scripts. Proof: file exists, is registered/routed, and its instructions match
+  current code.
+- **External providers/services:** Gemini API, Claude/other model lanes, and hosted services. Proof: explicit configuration/connection and a live authorized call; never
+  infer from a lane document.
 
 ## Operating principles
 
