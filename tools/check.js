@@ -264,7 +264,7 @@ if (exists('js/lib-health.js') && files.some(f => f.startsWith('skills/'))) {
   cx.window = cx;
   vmx.createContext(cx);
   vmx.runInContext(rd('js/lib-health.js'), cx, { filename: 'js/lib-health.js' });
-  const keys = files;
+  const keys = files.filter(f => f.startsWith('skills/'));
   const res = cx.ninoLibHealth.audit({ keys: () => keys, read: k => (exists(k) ? rd(k) : null) }, { root: exists('Skill.md') ? rd('Skill.md') : null });
   for (const i of res.issues) {
     if (i.level === 'red') fail(i.where + ' — ' + i.msg + (i.fix ? ' → ' + i.fix : ''));
