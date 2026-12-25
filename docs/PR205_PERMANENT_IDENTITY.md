@@ -13,7 +13,7 @@ The immutable historical ancestor is the permanent source of NINO's original cap
 - Never delete the immutable ancestor's merge commit, ancestry, or historical evidence.
 - Never rewrite, force-push over, amend, retarget, or otherwise mutate the immutable ancestor or its ancestors.
 - The exact immutable merge commit is `f562900cbbc67c802f9220d23c72e933d97a62ba`.
-- The branch `archive/pr205-immutable-ancestor` is an additional stable Git reference to that exact commit. It is not a substitute for the original PR or its merge history.
+- The branch `archive/pr205-immutable-ancestor` is an additional stable Git reference to that exact commit. It preserves Git provenance independently of any pull-request record.
 - All new work must move forward from current `main`; migration means audited forward-porting, adaptation, or explicit reuse—not rewriting the ancestor.
 - Do not weaken repository branch protection or rulesets as part of this charter.
 
@@ -156,7 +156,7 @@ The complete 49-path list is available from GitHub's exact comparison between `f
 
 Added **`house/NINO_SYSTEM_REGISTRY.json`** and its integrity test **`tools/test/pr205-system-registry.test.js`**.
 
-The registry is anchored to exact current-main snapshot `4a1007f9b5a610e099318694daa0c63b9b4894e2` and the immutable PR #205 ancestor. It contains:
+The registry is anchored to exact current-main snapshot `4a1007f9b5a610e099318694daa0c63b9b4894e2` and the immutable historical ancestor. It contains:
 
 - **2,349/2,349** ancestral file records, each retaining path, Git mode, byte size, ancestor blob SHA, current-main status, and current-main blob SHA.
 - **49** post-ancestor changed paths: **33 additions and 16 modifications**. No deletion was reported in this comparison.
@@ -165,7 +165,7 @@ The registry is anchored to exact current-main snapshot `4a1007f9b5a610e09931869
 - **39 skill definitions** indexed by stable slug, category, path, summary, and exact Git blob SHA; the skill manifest contains 119 managed paths, and the root `Skill.md` policy has its own separate pinned SHA.
 - A clear evidence policy separating contract tests, loader-order proof, and true runtime proof.
 
-The inventory covers every ancestral path, including assets and skills; it is not limited to PR #205's 77 changed paths. The current-main comparison is frozen to the recorded snapshot SHA so later main changes cannot silently rewrite historical evidence. A future refresh must create a new dated/sha-pinned snapshot rather than mutate this record in place.
+The inventory covers every ancestral path, including assets and skills; it is not limited to the 77 ancestor-related changed paths. The current-main comparison is frozen to the recorded snapshot SHA so later main changes cannot silently rewrite historical evidence. A future refresh must create a new dated/sha-pinned snapshot rather than mutate this record in place.
 
 The integrity test checks every ancestral path and blob SHA against the original baseline, checks every current-main delta blob SHA, checks capability-map cardinality, and checks that all four MiM modules are actually referenced by `chat.html` and the loader-order test.
 
