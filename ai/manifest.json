@@ -106,8 +106,8 @@
   },
   {
    "path": "docs/NINO_KNOWLEDGE_ARCHIVE.md",
-   "bytes": 13636,
-   "sha": "b4fdcd288ec68212"
+   "bytes": 13932,
+   "sha": "b99b415522754a57"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -596,8 +596,8 @@
   },
   {
    "path": "js/lib-health.js",
-   "bytes": 27326,
-   "sha": "982a6c0153b11846"
+   "bytes": 28223,
+   "sha": "2c9a796793ec8f70"
   },
   {
    "path": "js/llm-hub.js",
