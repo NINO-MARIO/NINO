@@ -57,7 +57,7 @@ jobs:
         run: node mim/tests/brain-refs-regression-test.js
       - name: Android CI trigger planner regression test
         run: node tools/test/android-ci-trigger.test.js
-      - name: Immutable historical ancestor registry integrity
+      - name: PR #205 permanent system registry integrity
         run: node tools/test/pr205-system-registry.test.js
       - name: Session continuity and forward-evolution regression
         run: node tools/test/dependency-impact.test.js
