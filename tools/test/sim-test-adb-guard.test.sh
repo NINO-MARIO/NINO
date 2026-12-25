@@ -5,6 +5,18 @@ source "$ROOT/tools/ci/lib/adb-guard.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
+# Timeout configuration is bounded; invalid or excessive values use the safe default.
+ADB_COMMAND_TIMEOUT=0
+export ADB_COMMAND_TIMEOUT
+nino_adb_guard_init
+[ "$NINO_ADB_COMMAND_TIMEOUT" = "20" ] || { echo "zero timeout was not rejected"; exit 1; }
+ADB_COMMAND_TIMEOUT=121
+nino_adb_guard_init
+[ "$NINO_ADB_COMMAND_TIMEOUT" = "20" ] || { echo "excessive timeout was not capped"; exit 1; }
+ADB_COMMAND_TIMEOUT=2
+nino_adb_guard_init
+[ "$NINO_ADB_COMMAND_TIMEOUT" = "2" ] || { echo "valid timeout was not retained"; exit 1; }
+
 # Successful commands preserve stdout byte-for-byte (including binary screencaps).
 cat > "$TMP/adb-ok" <<'SH'
 #!/usr/bin/env bash
