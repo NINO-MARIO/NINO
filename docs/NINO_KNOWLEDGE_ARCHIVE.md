@@ -14,6 +14,9 @@
 - **Section/Page**: รายละเอียดอ้างอิงที่แยกจากคำสั่งหลัก เช่น `docs.md`, `prompt.md`, `pages/NNN.md` หรือ `scripts/`
 - **Notebook/Artifacts**: บันทึกบทเรียนและไฟล์สนับสนุน ไม่ใช้แทนคำสั่งที่ผ่านการตรวจสอบแล้ว
 
+## Runtime assets และ manifest
+ไฟล์ที่ไม่ใช่หนังสือแต่จำเป็นต่อการทำงานของ Skill runtime ต้องอยู่ใน `runtime_assets` ของ `skills/_archive.json` อย่างชัดเจน ตัวสร้าง manifest และ static checker ใช้รายการเดียวกันเพื่อรักษาไฟล์เดิม ไม่ลบ asset ที่มีอยู่ และตรวจว่า path มีอยู่จริง การเพิ่ม asset ใหม่จึงไม่ต้องแก้ manifest ด้วยมือ
+
 ## กติกาอ้างอิงถาวร
 1. ใช้ `book_id` และ `series_id` ที่ไม่เปลี่ยนตามตำแหน่งไฟล์
 2. path เป็น locator ปัจจุบันเท่านั้น ย้ายไฟล์ได้เมื่ออัปเดตทะเบียนและ alias พร้อมตรวจ pointer
