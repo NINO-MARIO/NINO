@@ -218,5 +218,21 @@
         }
       ]
     }
+  ],
+  "runtime_assets": [
+    ".github/workflows/autonomous-command-authority.yml",
+    "SKILLS.md",
+    "TASK_STATE.md",
+    "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
+    "docs/CI_EXTENDED_TOOLCHAIN.md",
+    "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md",
+    "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
+    "tools/autonomous-command-authority.js",
+    "tools/autonomous-operation-ledger-postgres.js",
+    "tools/github-pr-mutation-adapter.js",
+    "tools/sql/autonomous-operation-ledger.sql",
+    "tools/test/autonomous-command-authority.test.js",
+    "tools/test/autonomous-operation-ledger-postgres.test.js",
+    "tools/test/github-pr-mutation-adapter.test.js"
   ]
 }
