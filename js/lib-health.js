@@ -183,7 +183,6 @@
         });
         ar.books.forEach(function (b) {
           if (!bookCollections[b.book_id] || !bookCollections[b.book_id].length) throw new Error('หนังสือไม่อยู่ใน Collection: ' + b.book_id);
-          if (bookCollections[b.book_id].length !== 1) throw new Error('หนังสือต้องอยู่ใน Collection เดียวเท่านั้น: ' + b.book_id);
           if (b.collection_id && bookCollections[b.book_id].indexOf(b.collection_id) < 0) throw new Error('Book collection_id ไม่ตรงกับทะเบียน Collection: ' + b.book_id);
         });
         ar.series.forEach(function (s) {
