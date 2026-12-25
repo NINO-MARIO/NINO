@@ -288,6 +288,15 @@ ok(/<script src="\.\/skill-lib\.js" defer><\/script>\s*<script src="\.\/js\/arch
     const malformedPlan = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     const malformedKinds = malformedPlan.issues.map(x => x.kind);
     ok(malformedPlan.mutated === false && ['invalid_book_record', 'invalid_book_id', 'invalid_collection_record', 'invalid_collection_id', 'invalid_collection_books', 'invalid_series_record', 'invalid_series_id', 'invalid_volume_record', 'missing_runtime_asset'].every(x => malformedKinds.includes(x)), 'repair planner diagnoses malformed records and arrays without crashing or mutating the archive');
+    const malformedIndex = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_index', args: { query: 'debug' } })).result);
+    const malformedLibrarian = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
+    const malformedDuplicates = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_duplicates', args: {} })).result);
+    const malformedContinuity = await malformedCtx.dispatchTool({ name: 'skill_continuity', args: { book_id: 'invalid-book-id' } });
+    const malformedCollectionRead = await malformedCtx.dispatchTool({ name: 'skill_read', args: { collection_id: 'invalid-collection-id' } });
+    const malformedSeriesRead = await malformedCtx.dispatchTool({ name: 'skill_read', args: { series_id: 'invalid-series-id' } });
+    ok(malformedIndex.status === 'ok' && malformedIndex.books.length === 0 && malformedLibrarian.status === 'suggestions_only' && malformedLibrarian.collections.length === 0, 'Adaptive Index and Auto Librarian skip malformed records without crashing');
+    ok(malformedDuplicates.status === 'review_required' && malformedDuplicates.compared_books === 1 && malformedDuplicates.invalid_book_records_skipped === 1, 'Duplicate Intelligence skips malformed book records and reports the skipped count');
+    ok(malformedContinuity.ok === false && malformedCollectionRead.ok === false && malformedSeriesRead.ok === false, 'Continuity and collection/series readers fail closed on malformed records');
     const invalidReferenceFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'bad id', path: 'skills/code/debug/debug-loop' }], collections: [{ collection_id: 'nino.collection.valid', book_ids: ['bad id'] }], series: [{ series_id: 'nino.series.valid', volumes: [{ order: 1, book_id: 'bad id' }] }] }) });
     const invalidReferenceStorage = {}, invalidReferenceLs = { getItem: k => invalidReferenceStorage[k] === undefined ? null : invalidReferenceStorage[k], setItem: (k, v) => { invalidReferenceStorage[k] = String(v); } };
     const invalidReferenceCtx = load('skill-lib.js', { localStorage: invalidReferenceLs, fetch: async url => { const value = invalidReferenceFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
