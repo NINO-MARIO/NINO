@@ -27,7 +27,6 @@ unset NINO_ADB_BIN ADB_BIN
 nino_adb_guard_init
 [ "$NINO_ADB_BIN" = "$TMP/path-bin/adb" ] || { echo "ADB resolver selected a shell function or wrong executable: $NINO_ADB_BIN"; exit 1; }
 PATH="$ORIGINAL_PATH"
- 'nino_adb_guard_cleanup; rm -rf "$TMP"' EXIT
 
 # Timeout configuration is bounded; invalid or excessive values use the safe default.
 ADB_COMMAND_TIMEOUT=0
