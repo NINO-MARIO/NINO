@@ -68,3 +68,11 @@ The full skill catalog and generated inventory remain in NOW.md and skills/manif
 
 ## Autonomous command authority and recovery
 For autonomous PR consolidation, base migration, conflict routing, idempotent recovery, or post-action reconciliation, compose `github-commander` and `autonomous-conveyor` with `tools/autonomous-command-authority.js` and `docs/AUTONOMOUS_COMMAND_AUTHORITY.md`. Keep policy resolution, mutation adapters, durable ledger and post-action verification separate. Never claim a durable or live execution capability when its required adapter is unavailable.
+
+## NINO Knowledge Archive
+
+- Canonical guide: [NINO Knowledge Archive](docs/NINO_KNOWLEDGE_ARCHIVE.md).
+- Machine-readable Book IDs, collections, and ordered series: [skills/_archive.json](skills/_archive.json).
+- Read one coherent topic progressively: `skill_index` → `skill_read {series_id}` → `skill_read {series_id, volume}`.
+- Book IDs are stable; paths are locators. Pull-request numbers and URLs are never durable knowledge references.
+- The root prompt budget is separate from per-book health thresholds; the archive has no aggregate size or volume ceiling.
