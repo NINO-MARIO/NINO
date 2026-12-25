@@ -1,9 +1,9 @@
-# NINO PR Consolidation Ledger
+# NINO Historical Integration Ledger
 
-**สถานะเอกสาร:** Historical consolidation snapshot from the PR #291 integration period, not the live PR queue. The tables below preserve what was known during that consolidation; later PR states and exact-head evidence must be checked on GitHub before acting. In particular, do not interpret old `Open`/`Draft` labels or the old #291 bootstrap wording as current remote state.
+**สถานะเอกสาร:** Historical integration archive from the consolidation period, not the live PR queue. PR numbers, URLs, branch names, statuses, and SHAs in this file are preserved as historical audit metadata only. They must never be used as a current task selector, development base, rollback target, or instruction to reopen/recreate work. Discover current PRs and verify exact base/head SHAs and checks directly from GitHub before acting. Old `Open`/`Draft` labels and bootstrap notes are not current remote state.
 
 วันที่ snapshot เดิม: 2026-12-22  
-เป้าหมาย: รวบรวมความสามารถจาก PR ที่ยังเปิดและ PR เก่าที่ปิดแบบไม่ merge โดยรักษา #205, #290 และ PR รวมงาน #291
+เป้าหมายในเวลานั้น: บันทึกการรวบรวมความสามารถจาก PR ที่เปิดอยู่และ PR เก่าที่ปิดแบบไม่ merge โดยรักษา immutable ancestor, historical integration checkpoint และประวัติการรวมงานในช่วงนั้น
 
 ## Immutable history and integration lane
 
