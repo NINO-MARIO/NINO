@@ -1,5 +1,9 @@
 name: NINO Browser, Security and Service Lab
 
+# The required JavaScript/TypeScript CodeQL status is being moved to the
+# always-on codeql-required.yml workflow; keep this legacy matrix during the
+# bootstrap PR so its exact-head required check remains observable.
+
 on:
   push:
     branches: [main]
