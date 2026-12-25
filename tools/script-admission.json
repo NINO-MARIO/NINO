@@ -200,6 +200,16 @@
       ]
     },
     {
+      "path": "js/archive-library.js",
+      "change": "A",
+      "purpose": "Keep the NINO Knowledge Archive runtime isolated from the protected skill core while providing adaptive indexing, librarian suggestions, continuity, duplicate review, repair planning, and paginated reading.",
+      "rationale": "Archive behavior must remain outside skill-lib.js so the protected Skill core stays byte-identical to main; the module uses the existing ninoLib.fs and dispatch/prompt hooks without creating a second storage or permission system.",
+      "reuse_check": "Reuses the existing Skill runtime filesystem, archive registry schema, chat.html script order, and tools/test/web.test.js harness; no parallel loader, store, or authorization layer is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
       "path": "tools/admission-policy.js",
       "change": "M",
       "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
