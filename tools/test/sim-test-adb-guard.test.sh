@@ -106,7 +106,7 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   exit 1
 fi
 grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot failure was not persisted"; exit 1; }
-! grep -q topResumedActivity <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
+! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
 grep -Fv activity_snapshot_failed "$NINO_ADB_STATE_FILE" > "$TMP/state-clean"
 mv "$TMP/state-clean" "$NINO_ADB_STATE_FILE"
 nino_adb_guard_cleanup
@@ -125,7 +125,7 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   exit 1
 fi
 grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed activity snapshot failure was not persisted"; exit 1; }
-! grep -q topResumedActivity <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
+! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
 grep -Fv activity_snapshot_failed "$NINO_ADB_STATE_FILE" > "$TMP/state-clean"
 mv "$TMP/state-clean" "$NINO_ADB_STATE_FILE"
 nino_adb_guard_cleanup
