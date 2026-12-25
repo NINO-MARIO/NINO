@@ -230,6 +230,8 @@ c2.ninoSys._hook();
     ok(pagedSeriesVolume.ok && /กติกากลาง/.test(pagedSeriesVolume.result) && /next_offset: 1/.test(pagedSeriesVolume.result) && /เล่มก่อนหน้า/.test(pagedSeriesVolume.result), 'series volume pagination retains shared invariants and adjacent-volume context');
     const invalidPart = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'pages' } });
     ok(invalidPart.ok === false, 'unknown reading parts fail closed');
+    const pastEnd = await c.dispatchTool({ name: 'skill_read', args: { name: 'html-workbench', part: 'skill', offset: 999, limit: 1 } });
+    ok(pastEnd.ok && /บรรทัด: ไม่มี \/ 2/.test(pastEnd.result) && /next_offset: ไม่มี/.test(pastEnd.result), 'out-of-range pagination returns an explicit empty page without a false line range');
     const unknownVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 9 } });
     ok(unknownVolume.ok === false, 'unknown volume fails closed');
     const multiCollection = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.debug-specialist' } });
