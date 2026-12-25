@@ -12,7 +12,7 @@ grep -q 'trap nino_adb_guard_cleanup EXIT' "$WORKFLOW" || { echo "Android-Sim wo
 grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not run sim-test in the guarded shell"; exit 1; }
 
 TMP="$(mktemp -d)"
-trap 'nino_adb_guard_cleanup; rm -rf "$TMP"' EXIT
+traptrap 'nino_adb_guard_cleanup; rm -rf "$TMP"' EXIT
 
 # Resolve the real adb executable, not the shell function defined by this guard.
 mkdir -p "$TMP/path-bin"
