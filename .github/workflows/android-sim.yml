@@ -39,8 +39,9 @@ on:
       - '.github/workflows/android-sim.yml'
 
 concurrency:
-  group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  # ยกเลิกเฉพาะรันของ PR ที่ถูกแทนด้วย push ใหม่ ไม่ยกเลิกการปล่อยบน main
+  # แยก attempt เพื่อไม่ให้การ retry ของ emulator ถูกยกเลิกโดย attempt ก่อนหน้า
+  group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}-attempt-${{ github.run_attempt }}
+  # PR attempt ใหม่ยังยกเลิกรันเก่าของ attempt เดียวกันได้; retries แยกกลุ่มเพื่อจบงานได้
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
