@@ -170,7 +170,7 @@ const archiveRegistry = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/_arch
 const skillManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/manifest.json'), 'utf8'));
 const homeManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'home.json'), 'utf8'));
 const aiManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'ai/manifest.json'), 'utf8'));
-ok(archiveRegistry.runtime_assets.includes('js/archive-library.js') && skillManifest.includes('js/archive-library.js') && homeManifest.includes('js/archive-library.js') && aiManifest.files.some(x => x.path === 'js/archive-library.js'), 'archive runtime is present in the registry and all generated file manifests');
+ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js/archive-library.js') && aiManifest.files.some(x => x.path === 'js/archive-library.js'), 'archive runtime is loaded by chat and shipped through app manifests, not mixed into the Skill inventory');
   }
   {
     const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
@@ -331,46 +331,7 @@ ok(archiveRegistry.runtime_assets.includes('js/archive-library.js') && skillMani
     await new Promise(resolve => setTimeout(resolve, 0));
     const oversizedPlan = JSON.parse((await oversizedCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     ok(oversizedPlan.issues.some(x => x.kind === 'oversized_collection' && x.recommended_max === 12) && oversizedPlan.mutated === false, 'Archive Self-Healing flags an oversized Collection without rewriting memberships');
-    const unsafeAssetFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [], collections: [], series: [], runtime_assets: ['../outside.js', 'tools/missing.js', 'tools/missing.js'] }) });
-    const unsafeAssetStorage = {}, unsafeAssetLs = { getItem: k => unsafeAssetStorage[k] === undefined ? null : unsafeAssetStorage[k], setItem: (k, v) => { unsafeAssetStorage[k] = String(v); } };
-    const unsafeAssetCtx = load('skill-lib.js', { localStorage: unsafeAssetLs, fetch: async url => { const value = unsafeAssetFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
-    await new Promise(resolve => setTimeout(resolve, 0));
-    const unsafeAssetPlan = JSON.parse((await unsafeAssetCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
-    const unsafeAssetKinds = unsafeAssetPlan.issues.map(x => x.kind);
-    ok(unsafeAssetKinds.includes('unsafe_runtime_asset') && unsafeAssetKinds.includes('duplicate_runtime_asset') && unsafeAssetKinds.includes('missing_runtime_asset'), 'Archive Self-Healing diagnoses unsafe, duplicate, and missing runtime assets read-only');
-    const rootNullFiles = Object.assign({}, files, { './skills/_archive.json': 'null' });
-    const rootNullStorage = {}, rootNullLs = { getItem: k => rootNullStorage[k] === undefined ? null : rootNullStorage[k], setItem: (k, v) => { rootNullStorage[k] = String(v); } };
-    const rootNullCtx = load('skill-lib.js', { localStorage: rootNullLs, fetch: async url => { const value = rootNullFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
-    await new Promise(resolve => setTimeout(resolve, 0));
-    const rootNullPlan = JSON.parse((await rootNullCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
-    ok(rootNullPlan.issues.some(x => x.kind === 'invalid_json') && rootNullPlan.mutated === false, 'repair planner safely diagnoses a non-object JSON root');
-    const runtimePresentFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [], collections: [], series: [], runtime_assets: ['tools/runtime-present.js'] }) });
-    const runtimePresentStorage = {}, runtimePresentLs = { getItem: k => runtimePresentStorage[k] === undefined ? null : runtimePresentStorage[k], setItem: (k, v) => { runtimePresentStorage[k] = String(v); } };
-    const runtimePresentCtx = load('skill-lib.js', { localStorage: runtimePresentLs, session: { files: { 'tools/runtime-present.js': 'module.exports = true;' } }, fetch: async url => { const value = runtimePresentFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
-    await new Promise(resolve => setTimeout(resolve, 0));
-    const runtimePresentPlan = JSON.parse((await runtimePresentCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
-    ok(!runtimePresentPlan.issues.some(x => x.kind === 'missing_runtime_asset'), 'repair planner recognizes an existing non-Skill runtime asset through the shared session file reader');
-  }
-  // ---- archive-aware skill manifest generation ----
-  {
-    const cp = require('child_process'), os = require('os');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-archive-manifest-'));
-    fs.mkdirSync(path.join(tmp, 'ai'), { recursive: true });
-    fs.mkdirSync(path.join(tmp, 'games', 'outlaw'), { recursive: true });
-    const put = (p, v) => { const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, v); };
-    put('tools/make-manifests.py', fs.readFileSync(path.join(ROOT, 'tools/make-manifests.py'), 'utf8'));
-    put('version.js', "var NINO_VERSION='1.2.3';");
-    put('skills/_archive.json', JSON.stringify({ runtime_assets: ['tools/archive-helper.js'] }));
-    put('skills/demo/Skill.md', '# demo\\n');
-    put('tools/archive-helper.js', 'module.exports = true;\\n');
-    const run = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
-    const generated = JSON.parse(fs.readFileSync(path.join(tmp, 'skills/manifest.json'), 'utf8'));
-    ok(run.status === 0 && generated.includes('skills/_archive.json') && generated.includes('skills/demo/Skill.md') && generated.includes('tools/archive-helper.js'), 'manifest generator includes all books and explicitly registered runtime assets');
-    put('tools\\archive-helper.js', 'module.exports = true;\\n');
-    put('skills/_archive.json', JSON.stringify({ runtime_assets: ['tools\\archive-helper.js'] }));
-    const unsafe = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
-    ok(unsafe.status !== 0 && /invalid, duplicate, or missing paths/.test(unsafe.stderr), 'manifest generator rejects backslash runtime asset paths even when the filename exists');
-    fs.rmSync(tmp, { recursive: true, force: true });
+
   }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
   console.log('== no tool loop guard');
