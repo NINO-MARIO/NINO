@@ -73,6 +73,7 @@ For autonomous PR consolidation, base migration, conflict routing, idempotent re
 
 - Canonical guide: [NINO Knowledge Archive](docs/NINO_KNOWLEDGE_ARCHIVE.md).
 - Machine-readable Book IDs, collections, and ordered series: [skills/_archive.json](skills/_archive.json).
+- Browse virtual shelves with `skill_read {collection_id}`; open a book with `skill_read {collection_id, book_id}`.
 - Read one coherent topic progressively: `skill_index` → `skill_read {series_id}` → `skill_read {series_id, volume}`.
 - Book IDs are stable; paths are locators. Pull-request numbers and URLs are never durable knowledge references.
 - The root prompt budget is separate from per-book health thresholds; the archive has no aggregate size or volume ceiling.
