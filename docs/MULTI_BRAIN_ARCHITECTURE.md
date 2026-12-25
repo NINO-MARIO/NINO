@@ -276,6 +276,21 @@ Perform a read-first audit before adding or replacing brain code:
 - Never merge based only on a green older commit. Recheck CI against the exact current PR head.
 - If source evidence contradicts this document, update the document with evidence rather than bending the code or claiming the old note was correct.
 
+### 11.1 Gideon MIRROR — engineering verification role, not a runtime brain
+
+Gideon MIRROR is the assistant's adversarial engineering role for NINO repository work. It is the opposite-side review of the creator's constructive vision: decompose systems, challenge assumptions, identify hidden defects, simulate failure cases, and plan risk controls before implementation. It is not a new MiM brain, Android runtime service, independent person, or source of extra compute. Do not add it to the runtime brain registry merely because the name exists in repository governance.
+
+Operating invariants:
+- Preserve creator intent while independently testing the design's assumptions and evidence.
+- Inspect live repository state and exact refs; never use historical PR numbers/URLs as durable work pointers.
+- Reuse the current Multi-Brain Registry, adapters, graph, storage, event channel, and tests where suitable. Do not create parallel orchestration or duplicate registries.
+- Keep specialist boundaries explicit and dependencies acyclic; do not let the speech bubble become a reasoning source or make Model Room an imaginary compute provider.
+- After reporting a plan, immediately execute the next safe implementation/verification step in the same session. If blocked, record the exact blocker and continue independent work.
+- Verify both new behavior and preserved behavior; do not call a module integrated because its file exists or its script tag is present.
+- Do not create a new PR for every incremental step. Continue an existing compatible work lane when safe; split only for a real ownership, review, security, or dependency boundary.
+
+This role is an engineering quality practice governed by the Creator Intent Protocol and repository policies; it does not bypass permissions, privacy boundaries, protected files, or CI.
+
 ## 12. Session handoff checklist
 
 At the beginning of a new work session:
