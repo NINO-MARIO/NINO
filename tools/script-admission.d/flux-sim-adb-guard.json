@@ -13,6 +13,18 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/test/apk-compat.test.sh",
+      "change": "M",
+      "purpose": "Run the APK compatibility regression suite and invoke the focused Flux-Sim ADB guard regression from an established Android test entrypoint.",
+      "rationale": "This existing shell test is already executed by the trusted Android workflow. It now delegates to the new ADB guard regression, so the helper is tested without making the PR's new workflow path self-trusting.",
+      "reuse_check": "Reuses the existing main-trusted Android local unit test entrypoint and runner-provided shell utilities; adds no new permissions or dependencies.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
