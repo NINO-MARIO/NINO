@@ -103,6 +103,7 @@ jobs:
         run: |
           node mim/tests/engine-tests.js
           node mim/tests/experimental-body.test.js
+          node tools/test/android-ci-trigger.test.js
           node mim/tests/agent-core-test.js
           node mim/tests/knowledge-agent-adapter-test.js
           node mim/tests/workspace-atomic-test.js
@@ -173,13 +174,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           # NINO invariant: every workflow run builds and verifies a real APK.
-          # PR runs publish no releases, but still produce the APK artifact for exact-head verification.
+          # Keep the Android-path classifier for diagnostics; it no longer disables APK builds.
           WEB=true
           APK=true
           if [ "$EVENT" = "pull_request" ]; then
             WEB=false
           elif [ "$EVENT" = "workflow_dispatch" ] && [ "$TARGET" = "apk" ]; then
             WEB=false
+          fi
+          if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(android/(app/|build\.gradle|settings\.gradle|gradle|ci/)|\.github/workflows/android\.yml$|tools/ci/|tools/ci-gate\.sh$|tools/check\.js$|tools/test/(apk-compat|signing-gate)\.test\.sh$)'; then
+              echo "::notice::Android pipeline files changed; APK build remains mandatory."
+            else
+              echo "::notice::Non-Android changes detected; APK build remains mandatory by NINO policy."
+            fi
           fi
           echo "web=$WEB" >> "$GITHUB_OUTPUT"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"

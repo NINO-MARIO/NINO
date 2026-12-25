@@ -34,15 +34,15 @@ for (const file of shouldBuild) {
   assert.ok(changedPath.test(file), 'must trigger APK build for ' + file);
 }
 
-const shouldNotBuild = [
+const nonAndroidPipelinePaths = [
   'android/signing/release-key.jks',
   'chat.html',
   'mim/engine/37-thinker.js',
   'tools/test/web.test.js',
   '.github/workflows/android-sim.yml'
 ];
-for (const file of shouldNotBuild) {
-  assert.ok(!changedPath.test(file), 'must not trigger APK build for ' + file);
+for (const file of nonAndroidPipelinePaths) {
+  assert.ok(!changedPath.test(file), 'must stay outside the Android-pipeline classifier: ' + file);
 }
 
 const pushPaths = primary.match(/    paths:\n([\s\S]*?)\n\nconcurrency:/);
@@ -53,6 +53,13 @@ for (const glob of ["'**'", "'.github/workflows/android.yml'"]) {
 for (const excluded of ["'!**/*.zip'", "'!android/signing/**'", "'!.github/workflows/**'"]) {
   assert.ok(pushPaths[1].includes(excluded), 'push filter must exclude ' + excluded);
 }
-assert.ok(!changedPath.test('mim/engine/37-thinker.js'), 'web-only code changes must publish OTA without forcing APK');
+assert.ok(!changedPath.test('mim/engine/37-thinker.js'), 'web-only code stays outside the Android-pipeline classifier; APK remains mandatory');
 
-console.log('Android CI trigger planner: pipeline changes build APK; signing-only and web-only changes do not.');
+const planStart = primary.indexOf('  plan:');
+const planEnd = primary.indexOf('  web:', planStart);
+assert.ok(planStart >= 0 && planEnd > planStart, 'workflow must have a bounded build planner');
+const plan = primary.slice(planStart, planEnd);
+assert.ok(plan.includes('APK=true'), 'APK must be enabled for every workflow event');
+assert.ok(!plan.includes('APK=false'), 'no workflow event may disable the mandatory APK build');
+assert.ok(plan.includes('if [ "$EVENT" = "pull_request" ]; then\n            WEB=false'), 'PR runs must skip OTA only, not APK');
+console.log('Android CI trigger planner: APK is mandatory; Android path classification remains scoped.');
