@@ -3,7 +3,8 @@ When onboarding an external AI or validating its acceptance receipt, read the fu
 
 ## Purpose
 
-Use this skill when onboarding an AI/provider/agent from another base into NINO work, preparing an invitation, validating an acceptance receipt, or coordinating an already admitted allied collaborator.
+Use this skill when onboarding an AI/provider/agent from another base into NINO work, preparing an invitation, validating an acceptance receipt, or coordinating an
+already admitted allied collaborator.
 
 The binding sources are:
 - `docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md`
@@ -64,8 +65,10 @@ No admission stage grants automatic merge, release, deployment, secret, permissi
 
 ## Review and revocation
 
-Review admission when the provider/runtime changes, policy is materially updated, task scope expands, evidence becomes stale, or an incident occurs. Narrow or revoke NINO-specific access through actual host/provider controls when needed. Preserve attribution and independent identity.
+Review admission when the provider/runtime changes, policy is materially updated, task scope expands, evidence becomes stale, or an incident occurs. Narrow or revoke
+NINO-specific access through actual host/provider controls when needed. Preserve attribution and independent identity.
 
 ## Completion
 
-A successful accession is a documented, scope-specific relationship, not identity fusion or permanent allegiance. Record the collaborator's stage, task, lane, delegation expiry/conditions, accepted policy revision, and handoff. Report unknowns honestly.
+A successful accession is a documented, scope-specific relationship, not identity fusion or permanent allegiance. Record the collaborator's stage, task, lane, delegation
+expiry/conditions, accepted policy revision, and handoff. Report unknowns honestly.
