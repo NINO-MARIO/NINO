@@ -95,6 +95,32 @@ nino_adb_guard_init
 OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
 [ "$OUTPUT" = "00ff" ] || { echo "binary stdout was not preserved: $OUTPUT"; exit 1; }
 
+# A transient empty Activity snapshot is retried and can recover without poisoning transport.
+cat > "$TMP/adb-activity-transient" <<SH
+#!/usr/bin/env bash
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  count=\$(cat "$TMP/activity-count" 2>/dev/null || echo 0)
+  count=\$((count + 1))
+  printf '%s' "\$count" > "$TMP/activity-count"
+  if [ "\$count" -eq 1 ]; then
+    printf 'activity transition in progress\\n'
+  else
+    printf 'topResumedActivity=app.nino/.HomeActivity\\n'
+  fi
+else
+  printf 'List of devices attached\\nemulator-5554 device\\n'
+fi
+SH
+chmod +x "$TMP/adb-activity-transient"
+NINO_ADB_BIN="$TMP/adb-activity-transient"
+nino_adb_guard_init
+ACT_OUT="$(adb shell dumpsys activity activities)"
+[ "$(cat "$TMP/activity-count")" -eq 2 ] || { echo "transient Activity snapshot was not retried exactly once"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recovered Activity snapshot poisoned ADB transport"; exit 1; }
+! grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "recovered Activity snapshot retained a failure marker"; exit 1; }
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "recovered Activity snapshot was not returned"; exit 1; }
+nino_adb_guard_cleanup
+
 # An incomplete Activity snapshot is an inspection failure, not a transport failure.
 # A later ADB command must still run so the simulator can retry during Activity transitions.
 cat > "$TMP/adb-activity-empty" <<'SH'
