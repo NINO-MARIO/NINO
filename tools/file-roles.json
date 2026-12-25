@@ -659,5 +659,6 @@
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
   "tools/ci/lib/adb-guard.sh": "Shared CI helper that bounds ADB commands, preserves stdout streams, and stops repeated calls after emulator disconnection or timeout.",
-  "tools/test/sim-test-adb-guard.test.sh": "Shell regression tests for Flux-Sim ADB timeout, disconnect suppression, and binary stdout preservation."
+  "tools/test/sim-test-adb-guard.test.sh": "Shell regression tests for Flux-Sim ADB timeout, disconnect suppression, and binary stdout preservation.",
+  "tools/ci/sim-test.sh": "Flux-Sim Android emulator acceptance test; validates install, launch, UI hierarchy, WebView, home intent, crash state, and screenshot evidence using bounded ADB."
 }
