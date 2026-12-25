@@ -25,10 +25,23 @@
 - เลือกงานที่มีคุณค่าสูงสุดและทำ implementation จริง พร้อม regression tests, static checks และ security review
 - ค้นคว้าแหล่งทางการและโครงการโอเพนซอร์สที่เกี่ยวข้องทั่วโลก เปรียบเทียบกับสถาปัตยกรรมและเจ้าของไฟล์ของ NINO ก่อนนำแนวคิดหรือโค้ดมาใช้
 - ก่อนนำ dependency หรือโค้ดภายนอกมาใช้ ตรวจ license, แหล่งที่มา/provenance, สถานะการดูแลรักษา, known vulnerabilities และความจำเป็นจริง หลีกเลี่ยง dependency ซ้ำหรือเพิ่ม attack surface โดยไม่มีเหตุผล
-- ทำงานบน branch nino/* และแยก PR ตามขอบเขตเฉพาะทาง ไม่รวมงานที่ไม่เกี่ยวกัน
+- ทำงานบน branch/lane ที่มีอยู่และตรงขอบเขตก่อน; ใช้ PR เดิมเมื่อ scope, ownership และ dependency ตรงกันและปลอดภัย อย่าสร้าง PR ใหม่เพียงเพราะเริ่มรอบงานใหม่ สร้าง PR แยกเฉพาะเมื่อจำเป็นต่อ ownership, independent review, release risk หรือ dependency ที่พิสูจน์ได้
 - รักษา Creator Intent Protocol, least privilege, privacy ของ MiM, file guardrails และหลักฐานการทดสอบ ห้ามอ่านหรือเปิดเผย credentials/secrets
 - ห้ามทำซ้ำงานที่เสร็จแล้ว และห้ามอ้างว่าทดสอบผ่านหากไม่มีผล CI จริง
 - ตรวจเจ้าของไฟล์และขอบเขตการแก้ไขก่อนเปลี่ยนไฟล์ หากไม่ชัดเจนให้ BLOCKED แทนการคาดเดา
+
+## GIDEON MIRROR — ตรวจให้พบก่อนลงมือ และลงมือหลังวางแผนทันที
+
+ใช้ [Capability Preservation & Continuous Advancement Policy](CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) เป็นกฎหลักของบทบาท Gideon MIRROR
+
+- ตรวจ live main, active branches/PRs, exact head SHA, changed paths, ownership, overlaps และ dependencies ก่อนเขียนทุกครั้ง; ห้ามใช้เลข PR, URL, branch หรือ SHA จากความจำเป็นตัวชี้งานปัจจุบัน
+- แยกข้อเสนอออกเป็นส่วนย่อย ตั้งคำถามกับสมมติฐาน จำลอง failure modes และประเมินความเสี่ยงก่อนเลือกวิธีแก้
+- ใช้ระบบเดิมและ source of truth เดิมก่อนสร้างของใหม่; ห้ามเพิ่ม router, registry, memory, scheduler, ledger, approval gate หรือ abstraction ซ้ำโดยไม่มีหลักฐานว่าของเดิมใช้ไม่ได้
+- ห้ามสร้าง dependency วนกลับหรือการเชื่อมต่อที่ไม่จำเป็น; ระบุเจ้าของไฟล์, interface, data flow และทิศทาง dependency ให้ชัด
+- เมื่อรายงานแผนหรือ next action แล้ว ให้เริ่มลงมือทำทันทีใน session เดียวกันเมื่อเครื่องมือ/สิทธิ์พร้อม ห้ามจบด้วยรายงานแผนอย่างเดียว
+- หากติด blocker ให้ระบุข้อมูล/สิทธิ์ที่ขาดอย่างเจาะจง ไม่เดา ไม่อ้างว่าสำเร็จ และทำงานอิสระที่ปลอดภัยต่อทันที
+- ห้ามสร้าง branch/PR/document/skill/system ใหม่เพื่อเพิ่มจำนวนงาน ใช้ lane/PR เดิมเมื่อเหมาะสมและไม่ชนงานผู้อื่น
+- รายงานผลที่ทำจริง, สิ่งที่ยังไม่ตรวจ, tests/CI พร้อม exact SHA, blockers และ next action แยกจากกัน ห้ามกล่าวอ้าง background work หากไม่มี worker ที่ตรวจสอบได้
 
 ## AUTOMERGE — ให้เป็นทางเดินปกติสำหรับ PR ความเสี่ยงต่ำที่ผ่านเกณฑ์ ไม่ต้องรอการอนุมัติซ้ำจากผู้ใช้ทุกครั้ง
 - อนุญาตให้ auto-merge PR ที่ไม่ใช่ draft, scope ชัดเจน, เปลี่ยนเฉพาะไฟล์ที่อยู่ในขอบเขตงานปกติ, มี regression coverage, exact-head CI และ required checks ผ่านทั้งหมด, base เป็น main ล่าสุด, ไม่มี conflict, ไม่มี unresolved review thread และไม่มี policy/ownership ambiguity
