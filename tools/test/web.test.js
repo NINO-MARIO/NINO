@@ -201,7 +201,7 @@ c2.ninoSys._hook();
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
   }
     ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
-    ok(/part: all\\|skill\\|notebook/.test(c.buildSystemPrompt()) && /offset\\?/.test(c.buildSystemPrompt()), 'root prompt documents separated and paginated book reading');
+    ok(c.buildSystemPrompt().includes('part: all|skill|notebook') && c.buildSystemPrompt().includes('offset?'), 'root prompt documents separated and paginated book reading');
 
     ok(/0 legacy books/.test(c.buildSystemPrompt()), 'archive summary counts only unregistered Skill books as legacy');
     const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
