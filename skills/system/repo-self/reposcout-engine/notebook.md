@@ -19,11 +19,13 @@
 
 ## 2026-12-20 — Phase A2 consumer discovery
 - ค้น `app.js`, `index.html`, `chat.html`, `js/code-fast.js`, `js/orchestrator-tools.js`, `js/orchestrator-core.js`, `js/console-ui.js`, `js/agent-launch.js`, `js/term.js`
-- พบ Code-mode Orchestrator เป็น consumer เพิ่ม: `orchestratorRun()` ใช้ `ninoGH.resetTurn/setActive/ensureTree/readText`; `dispatchGH()` ใช้ `readText/stageText/run` และมี adapter `gh_pull`, `gh_push`, `gh_mkdir`, `gh_commit`
+- พบ Code-mode Orchestrator เป็น consumer เพิ่ม: `orchestratorRun()` ใช้ `ninoGH.resetTurn/setActive/ensureTree/readText`; `dispatchGH()` ใช้ `readText/stageText/run`
+  และมี adapter `gh_pull`, `gh_push`, `gh_mkdir`, `gh_commit`
 - แยก Code-mode Orchestrator ออกจาก Code Explorer: ยังไม่พบ module/UI ที่ระบุว่าเป็น Code Explorer
 - ข้อสรุปใหม่: มี Terminal Agent + Code-mode Orchestrator ใช้ facade ร่วมกันแล้ว; อย่าสร้าง registry/engine ซ้ำ
 - Qwen delegation skill ระบุไม่ให้ delegate งาน architecture/security-sensitive; จึงใช้การตรวจแยกมุมมองและการทดสอบ integration แทนการส่งงานออกไป
-- ในสภาพแวดล้อมนี้ไม่มี shell/Terminal Agent tool สำหรับสั่งรัน NINO ในเครื่องโดยตรง; ใช้ source audit และ GitHub Actions evidence เท่าที่มี และไม่อ้างว่าได้รัน Terminal Agent บนอุปกรณ์จริง
+- ในสภาพแวดล้อมนี้ไม่มี shell/Terminal Agent tool สำหรับสั่งรัน NINO ในเครื่องโดยตรง; ใช้ source audit และ GitHub Actions evidence เท่าที่มี และไม่อ้างว่าได้รัน Terminal
+  Agent บนอุปกรณ์จริง
 
 ## 2026-12-20 — Unified tool orchestration and performance policy
 - เพิ่มแนวทางให้ Chat, Shell/Terminal, RepoScout, Code-mode, Build/Test และ specialist brains ประสานและส่งต่องานกันได้ผ่าน orchestrator ร่วม โดยไม่สร้าง registry ซ้ำ
@@ -38,7 +40,8 @@
 
 ## 2026-12-20 — CI recheck and index remediation
 - PR #198 head `284de635c998975662098186a75b843504052686` มี workflow run `50561787776`: house ผ่าน แต่ Terminal Agent browser integration หยุดที่ Static Gate
-- สาเหตุที่ยืนยันจาก log: skill index 6390 ตัวอักษร เกินเพดาน 6200; checks 1165 รายการ และมี generated-file drift warnings ของ NOW.md, home.json, ai/manifest.json (warnings ไม่ใช่สาเหตุ exit 1)
+- สาเหตุที่ยืนยันจาก log: skill index 6390 ตัวอักษร เกินเพดาน 6200; checks 1165 รายการ และมี generated-file drift warnings ของ NOW.md, home.json, ai/manifest.json
+  (warnings ไม่ใช่สาเหตุ exit 1)
 - Gate ยังแจ้งว่า reposcout-engine ไม่มี decision route ชัดเจน จึงเพิ่มเส้นทางใน `skills/_gates.md`
 - ย่อคำอธิบายสกิล reposcout-engine, self-fix, careful-mode และ home-inspect เพื่อแก้ขนาด index; ไม่แก้ runtime
 - commit ล่าสุดของการแก้ไขคือ `96872e70303695c5ab8330c1cde209487603bddb`
@@ -51,8 +54,10 @@
 
 ## 2026-12-20 — System Map v1 merged; next gap is Skill Intelligence
 
-- PR #222 merge commit `9428bfed189ee1a313fa1168d250bc8f4bf317bc` เพิ่ม `buildGraph(root)` และ `--json` ใน generator เดิม พร้อม provenance สำหรับ explicit gates, roles/lanes, skill inventory, script order และ static dependencies.
+- PR #222 merge commit `9428bfed189ee1a313fa1168d250bc8f4bf317bc` เพิ่ม `buildGraph(root)` และ `--json` ใน generator เดิม พร้อม provenance สำหรับ explicit gates,
+  roles/lanes, skill inventory, script order และ static dependencies.
 - ขอบเขต: ไม่ใช่ dynamic call graph, semantic task graph, worker dispatch, persistent leases หรือ execution status.
-- `skill-lib.js` ยังเป็น loader/read path และ `js/lib-health.js` ยังเป็น integrity audit; ยังต้องสร้าง task-aware skill candidate selection ที่อธิบาย pointer/gate/source evidence โดยไม่ auto-execute.
+- `skill-lib.js` ยังเป็น loader/read path และ `js/lib-health.js` ยังเป็น integrity audit; ยังต้องสร้าง task-aware skill candidate selection ที่อธิบาย pointer/gate/source
+  evidence โดยไม่ auto-execute.
 - `house/coordinator.js` ยังคงเป็น advisory dependency/conflict analysis; worker coordination เป็นเฟสถัดไป ไม่ใช่ runtime ที่พร้อมใช้.
 - Snapshot ที่ยืนยัน: main `650be25b0994e488c50395bffb6128205f21121f`; manifest 119 paths, 39 Skill.md, 39 notebooks, 8 docs.md, 7 scripts.

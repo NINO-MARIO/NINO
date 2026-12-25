@@ -430,3 +430,51 @@ The repository's Android workflow may legitimately skip OTA/APK build jobs for d
 - The adapter contract is executed sequentially from the existing House CI adapter-test entrypoint. Touched source and test files are registered in the existing file-role and script-admission ledgers.
 - The earlier branch's whitespace compaction expression was double-escaped and caused valid expressions containing spaces to abstain. The current-main port uses the actual whitespace regex and adds regression coverage for spaced expressions.
 - Scope boundary: this slice makes Math Brain callable through the Registry; it does not route ordinary chat through Math Brain or claim complete Multi-Brain synthesis. Exact-head CI and review remain required before merge.
+
+
+## 17. Integrated local specialist routing — 2026-12-26
+
+This section records the implementation now wired into the existing MiM chat path and supersedes earlier notes that Math was only callable through Registry or Dispatcher existed only as an isolated callable component.
+
+- Math reuses the one deterministic parser in `53-skills.js` through the existing `math.calculate` adapter.
+- `70-yes-no-brain.js` provides local-only YES/NO/UNKNOWN evidence summaries. It returns binary results only for consistent caller-supplied structured evidence with at least two distinct source labels. Missing, malformed, duplicate-only, conflicting, or over-limit evidence abstains. Source labels do not authenticate sources or prove independence.
+- `71-task-classifier.js` recognizes bounded exact arithmetic and explicit factual yes/no forms. Ordinary and ambiguous chat remains on the existing route.
+- `72-specialist-dispatcher.js` invokes the existing Multi-Brain pipeline with deadlines, local-only policy, cancellation, request ownership, and stale-turn suppression. It does not read personal MiM memory or call providers.
+- `74-specialist-chat-bridge.js` wraps the existing `ChatNode.prototype.handleLive` after ChatNode and Dispatcher load. It sends validated Math results and evidence-required responses through the existing `chat.out`/speech-bubble path. Ordinary chat falls through to the original ChatNode method. `mim/mim.js` and `50-chat.js` remain unchanged.
+- `chat.html` loads the modules before MiM UI boot. Loader-order and Service Worker discovery tests cover the script chain.
+- The established House adapter test entrypoint runs the YES/NO, classifier, pipeline integration, dispatcher, and ChatNode bridge contract suites. The bridge test verifies the existing handleLive/reply integration contract, ordinary-chat fallback, cancellation, and stale-turn suppression without changing the protected UI controller.
+
+### Remaining boundary
+
+This is an integrated local-specialist routing slice, not the complete Multi-Brain vision. The chat UI does not yet collect or authenticate external evidence for YES/NO, so factual questions remain gated until a trusted evidence flow exists. A general Language Brain, semantic Answer Validator, general-purpose synthesis, and production streaming protocol remain unimplemented.
+
+### 11.1 Gideon MIRROR — engineering verification role, not a runtime brain
+
+Gideon MIRROR is the assistant's adversarial engineering role for NINO repository work. It is the opposite-side review of the creator's constructive vision: decompose systems, challenge assumptions, identify hidden defects, simulate failure cases, and plan risk controls before implementation. It is not a new MiM brain, Android runtime service, independent person, or source of extra compute. Do not add it to the runtime brain registry merely because the name exists in repository governance.
+
+Operating invariants:
+- Preserve creator intent while independently testing the design's assumptions and evidence.
+- Inspect live repository state and exact refs; never use historical PR numbers/URLs as durable work pointers.
+- Reuse the current Multi-Brain Registry, adapters, graph, storage, event channel, and tests where suitable. Do not create parallel orchestration or duplicate registries.
+- Keep specialist boundaries explicit and dependencies acyclic; do not let the speech bubble become a reasoning source or make Model Room an imaginary compute provider.
+- After reporting a plan, immediately execute the next safe implementation/verification step in the same session. If blocked, record the exact blocker and continue independent work.
+- Verify both new behavior and preserved behavior; do not call a module integrated because its file exists or its script tag is present.
+- Do not create a new PR for every incremental step. Continue an existing compatible work lane when safe; split only for a real ownership, review, security, or dependency boundary.
+
+This role is an engineering quality practice governed by the Creator Intent Protocol and repository policies; it does not bypass permissions, privacy boundaries, protected files, or CI.
+
+## 12. Session handoff checklist
+
+At the beginning of a new work session:
+1. Read this document first.
+2. Recheck main HEAD, active branches, and relevant PRs; this document's SHAs/status are historical observations.
+3. Continue the audit from the last verified checkpoint.
+4. Report what is confirmed, what is still unknown, and the next safe action.
+5. Do not ask the owner to repeat requirements already recorded here.
+
+**Owner approval recorded:** Proceed with the architecture/audit direction described above and keep this document as the durable source of project intent. Large implementation changes remain staged behind the audit and review process; this approval is not permission to bypass tests, privacy boundaries, or PR safeguards.
+
+## 13. Verified runtime audit update — 2026-12-23
+
+**Audit base:** `main` at `c76c7e66ddb13abf586109d651581dd0db8fe5e7`.  
+**Method:** read-only inspection of the current `chat.html`, engine source files, and repository test inventory. This confirms source wiring and declared contracts; it does not substitute for executing the packaged app on a physical Android device.

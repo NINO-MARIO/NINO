@@ -43,6 +43,7 @@ function load(file, extra) {
   ctx.window = ctx; ctx.addEventListener = () => {}; ctx.self = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
+  if (file === 'skill-lib.js') vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/archive-library.js'), 'utf8'), ctx, { filename: 'js/archive-library.js' });
   return ctx;
 }
 
@@ -163,9 +164,19 @@ c2.ninoSys._hook();
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   console.log('== skill intelligence candidates');
   {
-    const manifest = ['skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
+const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+ok(/<script src="\.\/skill-lib\.js" defer><\/script>\s*<script src="\.\/js\/archive-library\.js" defer><\/script>/.test(chatArchiveOrder), 'chat loads the isolated archive runtime immediately after the protected Skill core');
+const archiveRegistry = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/_archive.json'), 'utf8'));
+const skillManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/manifest.json'), 'utf8'));
+const homeManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'home.json'), 'utf8'));
+const aiManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'ai/manifest.json'), 'utf8'));
+ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js/archive-library.js') && aiManifest.files.some(x => x.path === 'js/archive-library.js'), 'archive runtime is loaded by chat and shipped through app manifests, not mixed into the Skill inventory');
+  }
+  {
+    const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
       './skills/manifest.json': manifest,
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', title: 'Demo Collection', description: 'Two related books.', book_ids: ['nino.book.demo.debug', 'nino.book.demo.html'] }, { collection_id: 'nino.collection.debug-specialist', title: 'Debug Specialist Shelf', description: 'Cross-cutting debugging references.', book_ids: ['nino.book.demo.debug'] }], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop', title: 'Debug Book', collection_id: 'nino.collection.demo' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench', title: 'HTML Book', collection_id: 'nino.collection.demo' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', collection_id: 'nino.collection.demo', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
       './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
       './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
       './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
@@ -198,6 +209,155 @@ c2.ninoSys._hook();
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
     const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
+    ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
+    ok(c.buildSystemPrompt().includes('part: all|skill|notebook') && c.buildSystemPrompt().includes('offset?'), 'root prompt documents separated and paginated book reading');
+
+    ok(/0 legacy books/.test(c.buildSystemPrompt()), 'archive summary counts only unregistered Skill books as legacy');
+    const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
+    ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
+    const collectionToc = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo' } });
+    ok(collectionToc.ok && /Debug Book/.test(collectionToc.result) && /HTML Book/.test(collectionToc.result), 'collection read returns its virtual shelf of books');
+    const collectionTocPage = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo', limit: 1 } });
+    ok(collectionTocPage.ok && /next_offset: 1/.test(collectionTocPage.result), 'Collection table of contents is paginated for large shelves');
+    const collectionBook = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo', book_id: 'nino.book.demo.html' } });
+    ok(collectionBook.ok && /html-workbench/.test(collectionBook.result), 'collection can open one stable Book ID');
+    const seriesToc = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo' } });
+    ok(seriesToc.ok && /Debug Chapter/.test(seriesToc.result) && /HTML Chapter/.test(seriesToc.result), 'series read returns a coherent ordered table of contents');
+    const seriesTocPage = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', limit: 1 } });
+    ok(seriesTocPage.ok && /next_offset: 1/.test(seriesTocPage.result), 'Series table of contents is paginated while preserving shared story context');
+    const seriesVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 2 } });
+    ok(seriesVolume.ok && /HTML Chapter/.test(seriesVolume.result) && /html-workbench/.test(seriesVolume.result) && /Debug Chapter/.test(seriesVolume.result), 'series volume includes shared context, current book, and previous-volume continuity');
+    const directBook = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html' } });
+    ok(directBook.ok && /html-workbench/.test(directBook.result), 'stable Book ID resolves to its current path');
+    ok(/สมุดจดคู่เล่ม/.test(directBook.result), 'default all mode preserves the legacy Skill.md plus notebook response');
+
+    const skillOnly = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'skill' } });
+    ok(skillOnly.ok && /html-workbench/.test(skillOnly.result) && !/สมุดจดคู่เล่ม/.test(skillOnly.result), 'skill part reads only the Skill.md entry point');
+    const notebookOnly = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'notebook' } });
+    ok(notebookOnly.ok && /สมุดจด/.test(notebookOnly.result) && !/เมื่อผู้ใช้ขอสร้างหรือแก้หน้า html/.test(notebookOnly.result), 'notebook part reads only the companion notebook');
+    const pagedSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'html-workbench', part: 'skill', offset: 0, limit: 1 } });
+    ok(pagedSkill.ok && /บรรทัด: 1-1 \/ 2/.test(pagedSkill.result) && /next_offset: 1/.test(pagedSkill.result), 'skill content supports bounded line pagination with a resumable offset');
+    const resumedSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'html-workbench', part: 'skill', offset: 1, limit: 1 } });
+    ok(resumedSkill.ok && /next_offset: ไม่มี/.test(resumedSkill.result) && /ผู้ใช้ขอสร้างหรือแก้หน้า html/.test(resumedSkill.result), 'paged reading resumes at the exact next line');
+    const pagedSeriesVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 2, part: 'skill', offset: 0, limit: 1 } });
+    ok(pagedSeriesVolume.ok && /กติกากลาง/.test(pagedSeriesVolume.result) && /next_offset: 1/.test(pagedSeriesVolume.result) && /เล่มก่อนหน้า/.test(pagedSeriesVolume.result), 'series volume pagination retains shared invariants and adjacent-volume context');
+    const invalidPart = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'pages' } });
+    ok(invalidPart.ok === false, 'unknown reading parts fail closed');
+    const pastEnd = await c.dispatchTool({ name: 'skill_read', args: { name: 'html-workbench', part: 'skill', offset: 999, limit: 1 } });
+    ok(pastEnd.ok && /บรรทัด: ไม่มี \/ 2/.test(pastEnd.result) && /next_offset: ไม่มี/.test(pastEnd.result), 'out-of-range pagination returns an explicit empty page without a false line range');
+    const unknownVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 9 } });
+    ok(unknownVolume.ok === false, 'unknown volume fails closed');
+    const traversalSkill = await c.dispatchTool({ name: 'skill_read', args: { name: '../html-workbench' } });
+    const nestedTraversalSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'skills/code/debug/../web-files/html-workbench' } });
+    const absoluteSkill = await c.dispatchTool({ name: 'skill_read', args: { name: '/skills/code/web-files/html-workbench' } });
+    const backslashSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'skills\\code\\web-files\\html-workbench' } });
+    ok([traversalSkill, nestedTraversalSkill, absoluteSkill, backslashSkill].every(x => x.ok === false), 'archive skill lookup rejects traversal, absolute, and backslash paths instead of silently rewriting them');
+    const multiCollection = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.debug-specialist' } });
+    ok(multiCollection.ok && /Debug Book/.test(multiCollection.result), 'one Book ID may be listed in a second independent Collection');
+    const adaptive = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { limit: 1 } })).result);
+    const topicIndex = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { query: 'debug', limit: 4 } })).result);
+    ok(topicIndex.collections.some(x => x.collection_id === 'nino.collection.demo') && topicIndex.series.some(x => x.series_id === 'nino.series.demo'), 'Adaptive Index routes a topic through book content to its Collection and Series');
+    const thaiFiles = Object.assign({}, files, { './skills/code/debug/debug-loop/Skill.md': '# debug-loop\\nระบบหอสมุดจัดการหนังสือหลายเล่มโดยรักษาความต่อเนื่องของความรู้\\n' });
+    const thaiStorage = {}, thaiLs = { getItem: k => thaiStorage[k] === undefined ? null : thaiStorage[k], setItem: (k, v) => { thaiStorage[k] = String(v); } };
+    const thaiCtx = load('skill-lib.js', { localStorage: thaiLs, fetch: async url => { const value = thaiFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const thaiIndex = JSON.parse((await thaiCtx.dispatchTool({ name: 'skill_index', args: { query: 'หอสมุด', limit: 4 } })).result);
+    ok(thaiIndex.books.some(x => x.book_id === 'nino.book.demo.debug' && x.score > 0.5), 'Adaptive Index matches a Thai query inside a longer Thai phrase without spaces and scores query coverage');
+    ok(adaptive.total === 2 && adaptive.books.length === 1 && adaptive.next_offset === 1, 'adaptive index paginates without loading every book into one response');
+    ok(adaptive.collection_total === 2 && adaptive.collections.length === 1 && adaptive.next_collection_offset === 1, 'adaptive index paginates Collection navigation independently');
+    const collectionPage = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { collection_offset: 1, limit: 1 } })).result);
+    ok(collectionPage.collection_total === 2 && collectionPage.collections.length === 1 && collectionPage.next_collection_offset === null, 'Collection pagination resumes independently from its own offset');
+    const seriesPage = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { series_offset: 1, limit: 1 } })).result);
+    ok(seriesPage.series_total === 1 && seriesPage.series.length === 0 && seriesPage.next_series_offset === null, 'Series navigation has an independent bounded offset');
+    const continuity = JSON.parse((await c.dispatchTool({ name: 'skill_continuity', args: { book_id: 'nino.book.demo.debug' } })).result);
+    ok(continuity.collections.length === 2 && continuity.series[0].next.book_id === 'nino.book.demo.html', 'continuity preserves multi-collection membership and adjacent-volume links');
+    const librarian = JSON.parse((await c.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
+    ok(librarian.status === 'suggestions_only' && librarian.collections.length > 0, 'Auto Librarian suggests relevant collections without mutating the registry');
+    const duplicates = JSON.parse((await c.dispatchTool({ name: 'skill_duplicates', args: { threshold: 1 } })).result);
+    ok(duplicates.status === 'review_required' && /Never delete/.test(duplicates.policy) && duplicates.compared_books === 2 && duplicates.book_scan_truncated === false, 'duplicate intelligence reports its bounded scan and remains review-only');
+    const duplicateFiles = Object.assign({}, files, {
+      './skills/manifest.json': ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'],
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.duplicate.primary', path: 'skills/code/debug/debug-loop', title: 'Same Book', summary: 'same reusable knowledge', canonical: true }, { book_id: 'nino.book.duplicate.copy', path: 'skills/code/web-files/html-workbench', title: 'Same Book', summary: 'same reusable knowledge' }], collections: [{ collection_id: 'nino.collection.duplicate', book_ids: ['nino.book.duplicate.primary', 'nino.book.duplicate.copy'] }], series: [] }),
+      './skills/code/web-files/html-workbench/Skill.md': files['./skills/code/debug/debug-loop/Skill.md']
+    });
+    const duplicateStorage = {}, duplicateLs = { getItem: k => duplicateStorage[k] === undefined ? null : duplicateStorage[k], setItem: (k, v) => { duplicateStorage[k] = String(v); } };
+    const duplicateCtx = load('skill-lib.js', { localStorage: duplicateLs, fetch: async url => { const value = duplicateFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const duplicatePair = JSON.parse((await duplicateCtx.dispatchTool({ name: 'skill_duplicates', args: { threshold: 0.99 } })).result);
+    ok(duplicatePair.pair_count === 1 && duplicatePair.pairs[0].preferred_source === 'nino.book.duplicate.primary', 'duplicate scoring precomputes token sets and ranks an explicit canonical source deterministically');
+    const tieFiles = Object.assign({}, duplicateFiles, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.tie.z', path: 'skills/code/web-files/html-workbench', title: 'Same Book', summary: 'same reusable knowledge' }, { book_id: 'nino.book.tie.a', path: 'skills/code/debug/debug-loop', title: 'Same Book', summary: 'same reusable knowledge' }], collections: [{ collection_id: 'nino.collection.tie', book_ids: ['nino.book.tie.z', 'nino.book.tie.a'] }], series: [] }) });
+    const tieStorage = {}, tieLs = { getItem: k => tieStorage[k] === undefined ? null : tieStorage[k], setItem: (k, v) => { tieStorage[k] = String(v); } };
+    const tieCtx = load('skill-lib.js', { localStorage: tieLs, fetch: async url => { const value = tieFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const tiePair = JSON.parse((await tieCtx.dispatchTool({ name: 'skill_duplicates', args: { threshold: 0.99 } })).result);
+    ok(tiePair.pairs[0].preferred_source === 'nino.book.tie.a', 'duplicate source ranking breaks equal-evidence ties by stable Book ID, not registry order');
+    const repair = JSON.parse((await c.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(repair.mutated === false && Array.isArray(repair.issues), 'archive self-healing emits a read-only repair plan');
+    const malformedFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [null, { book_id: 'invalid-book-id', path: 'skills/code/debug/debug-loop' }], collections: [null, { collection_id: 'invalid-collection-id', book_ids: 'not-an-array' }], series: [null, { series_id: 'invalid-series-id', volumes: [null] }] }) });
+    const malformedStorage = {}, malformedLs = { getItem: k => malformedStorage[k] === undefined ? null : malformedStorage[k], setItem: (k, v) => { malformedStorage[k] = String(v); } };
+    const malformedCtx = load('skill-lib.js', { localStorage: malformedLs, fetch: async url => { const value = malformedFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const malformedPlan = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    const malformedKinds = malformedPlan.issues.map(x => x.kind);
+    ok(malformedPlan.mutated === false && ['invalid_book_record', 'invalid_book_id', 'invalid_collection_record', 'invalid_collection_id', 'invalid_collection_books', 'invalid_series_record', 'invalid_series_id', 'invalid_volume_record'].every(x => malformedKinds.includes(x)), 'repair planner diagnoses malformed records and arrays without crashing or mutating the archive');
+    const malformedIndex = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_index', args: { query: 'debug' } })).result);
+    const malformedLibrarian = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
+    const malformedDuplicates = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_duplicates', args: {} })).result);
+    const malformedContinuity = await malformedCtx.dispatchTool({ name: 'skill_continuity', args: { book_id: 'invalid-book-id' } });
+    const malformedCollectionRead = await malformedCtx.dispatchTool({ name: 'skill_read', args: { collection_id: 'invalid-collection-id' } });
+    const malformedSeriesRead = await malformedCtx.dispatchTool({ name: 'skill_read', args: { series_id: 'invalid-series-id' } });
+    ok(malformedIndex.status === 'ok' && malformedIndex.books.length === 1 && malformedIndex.books[0].legacy && malformedLibrarian.status === 'suggestions_only' && malformedLibrarian.collections.length === 0, 'Adaptive Index skips malformed registrations but preserves readable legacy Skills');
+    ok(malformedDuplicates.status === 'review_required' && malformedDuplicates.compared_books === 0 && malformedDuplicates.invalid_book_records_skipped === 2, 'Duplicate Intelligence skips malformed book records and reports the skipped count');
+    ok(malformedContinuity.ok === false && malformedCollectionRead.ok === false && malformedSeriesRead.ok === false, 'Continuity and collection/series readers fail closed on malformed records');
+    const invalidReferenceFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'bad id', path: 'skills/code/debug/debug-loop' }], collections: [{ collection_id: 'nino.collection.valid', book_ids: ['bad id'] }], series: [{ series_id: 'nino.series.valid', volumes: [{ order: 1, book_id: 'bad id' }] }] }) });
+    const invalidReferenceStorage = {}, invalidReferenceLs = { getItem: k => invalidReferenceStorage[k] === undefined ? null : invalidReferenceStorage[k], setItem: (k, v) => { invalidReferenceStorage[k] = String(v); } };
+    const invalidReferenceCtx = load('skill-lib.js', { localStorage: invalidReferenceLs, fetch: async url => { const value = invalidReferenceFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const invalidReferencePlan = JSON.parse((await invalidReferenceCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    const invalidReferenceKinds = invalidReferencePlan.issues.map(x => x.kind);
+    ok(invalidReferenceKinds.includes('invalid_book_id') && invalidReferenceKinds.includes('dangling_collection_reference') && invalidReferenceKinds.includes('dangling_volume'), 'invalid Book IDs cannot satisfy Collection or Series references in a repair plan');
+    const unsafeIdentityFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.pr123', path: 'skills/code/debug/debug-loop' }, { book_id: 'nino.book.path-safe', path: 'skills/code/../debug-loop' }], collections: [{ collection_id: 'nino.collection.safe', book_ids: ['nino.book.pr123'] }], series: [{ series_id: 'nino.series.safe', volumes: [{ order: 1, book_id: 'nino.book.pr123' }] }] }) });
+    const unsafeIdentityStorage = {}, unsafeIdentityLs = { getItem: k => unsafeIdentityStorage[k] === undefined ? null : unsafeIdentityStorage[k], setItem: (k, v) => { unsafeIdentityStorage[k] = String(v); } };
+    const unsafeIdentityCtx = load('skill-lib.js', { localStorage: unsafeIdentityLs, fetch: async url => { const value = unsafeIdentityFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const unsafeIdentityIndex = JSON.parse((await unsafeIdentityCtx.dispatchTool({ name: 'skill_index', args: {} })).result);
+    const unsafeIdentityCollection = await unsafeIdentityCtx.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.safe' } });
+    const unsafeIdentitySeries = await unsafeIdentityCtx.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.safe' } });
+    ok(unsafeIdentityIndex.books.length > 0 && unsafeIdentityIndex.books.every(x => x.legacy && !/pr[-_ ]?123/i.test(x.book_id) && !x.path.split('/').some(p => p === '.' || p === '..')) && unsafeIdentityCollection.ok === false && unsafeIdentitySeries.ok === false, 'archive readers reject PR-like Book IDs and path traversal while retaining safe legacy Skills');
+    const unsafeIdentityPlan = JSON.parse((await unsafeIdentityCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(unsafeIdentityPlan.issues.some(x => x.kind === 'invalid_book_path' && x.path === 'skills/code/../debug-loop'), 'Archive Self-Healing explicitly flags dot-segment paths instead of silently treating them as ordinary missing books');
+    const invalidOrderFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.order.demo', path: 'skills/code/debug/debug-loop' }], collections: [], series: [{ series_id: 'nino.series.order-demo', volumes: [{ order: 1.5, book_id: 'nino.book.order.demo' }] }] }) });
+    const invalidOrderStorage = {}, invalidOrderLs = { getItem: k => invalidOrderStorage[k] === undefined ? null : invalidOrderStorage[k], setItem: (k, v) => { invalidOrderStorage[k] = String(v); } };
+    const invalidOrderCtx = load('skill-lib.js', { localStorage: invalidOrderLs, fetch: async url => { const value = invalidOrderFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const invalidOrderPlan = JSON.parse((await invalidOrderCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    const invalidOrderIndex = JSON.parse((await invalidOrderCtx.dispatchTool({ name: 'skill_index', args: {} })).result);
+    ok(invalidOrderPlan.issues.some(x => x.kind === 'invalid_volume_order' && x.order === 1.5) && invalidOrderIndex.series.length === 0, 'Series readers reject fractional volume order while repair planning reports the exact invalid value');
+    const shapeFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.shape.debug', path: 'skills/code/debug/debug-loop' }, { book_id: 'nino.book.shape.html', path: 'skills/code/web-files/html-workbench' }], collections: [{ collection_id: 'nino.collection.shape-duplicate', book_ids: ['nino.book.shape.debug', 'nino.book.shape.debug'] }], series: [{ series_id: 'nino.series.shape-gap', volumes: [{ order: 1, book_id: 'nino.book.shape.debug' }, { order: 3, book_id: 'nino.book.shape.html' }] }, { series_id: 'nino.series.shape-duplicate', volumes: [{ order: 1, book_id: 'nino.book.shape.debug' }, { order: 2, book_id: 'nino.book.shape.debug' }] }, { series_id: 'nino.series.shape-string', volumes: [{ order: '1', book_id: 'nino.book.shape.debug' }] }] }) });
+    const shapeStorage = {}, shapeLs = { getItem: k => shapeStorage[k] === undefined ? null : shapeStorage[k], setItem: (k, v) => { shapeStorage[k] = String(v); } };
+    const shapeCtx = load('skill-lib.js', { localStorage: shapeLs, fetch: async url => { const value = shapeFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const shapeCollection = await shapeCtx.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.shape-duplicate' } });
+    const shapeGap = await shapeCtx.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.shape-gap' } });
+    const shapeDuplicate = await shapeCtx.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.shape-duplicate' } });
+    const shapeString = await shapeCtx.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.shape-string' } });
+    const shapePlan = JSON.parse((await shapeCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    const shapeKinds = shapePlan.issues.map(x => x.kind);
+    ok([shapeCollection, shapeGap, shapeDuplicate, shapeString].every(x => x.ok === false), 'archive readers reject duplicate Collection members, duplicate volume books, missing order numbers, and string volume numbers');
+    ok(['duplicate_membership', 'volume_order_gap', 'duplicate_volume_book', 'invalid_volume_order'].every(x => shapeKinds.includes(x)), 'read-only repair plan reports each rejected Collection and Series invariant');
+    const malformedRegistrationFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'invalid-book-id', path: 'skills/code/debug/debug-loop' }], collections: [], series: [] }) });
+    const malformedRegistrationStorage = {}, malformedRegistrationLs = { getItem: k => malformedRegistrationStorage[k] === undefined ? null : malformedRegistrationStorage[k], setItem: (k, v) => { malformedRegistrationStorage[k] = String(v); } };
+    const malformedRegistrationCtx = load('skill-lib.js', { localStorage: malformedRegistrationLs, fetch: async url => { const value = malformedRegistrationFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const malformedRegistrationIndex = JSON.parse((await malformedRegistrationCtx.dispatchTool({ name: 'skill_index', args: {} })).result);
+    ok(malformedRegistrationIndex.books.some(x => x.legacy && x.path === 'skills/code/debug/debug-loop'), 'an invalid archive record cannot hide an otherwise readable legacy Skill from the index');
+    const oversizedFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop' }], collections: [{ collection_id: 'nino.collection.oversized', book_ids: Array(13).fill('nino.book.demo.debug') }], series: [] }) });
+    const oversizedStorage = {}, oversizedLs = { getItem: k => oversizedStorage[k] === undefined ? null : oversizedStorage[k], setItem: (k, v) => { oversizedStorage[k] = String(v); } };
+    const oversizedCtx = load('skill-lib.js', { localStorage: oversizedLs, fetch: async url => { const value = oversizedFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const oversizedPlan = JSON.parse((await oversizedCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(oversizedPlan.issues.some(x => x.kind === 'oversized_collection' && x.recommended_max === 12) && oversizedPlan.mutated === false, 'Archive Self-Healing flags an oversized Collection without rewriting memberships');
+
   }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
   console.log('== no tool loop guard');

@@ -31,7 +31,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 9 | — |
 
-## js/ (ชั้นแอป) — 95 ไฟล์
+## js/ (ชั้นแอป) — 96 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -42,6 +42,7 @@
 | `js/amongai.js` | หน้าเกม Among AI ในแอป: ปุ่มเปิดบนแถบเครื่องมือ แผนที่ ฟีดเหตุการณ์ และต่อสมองกับโมเดลที่ NINO ตั้งไว้ | 756 | MAX_CALLS, MAX_FAILS, HUMAN_NAME, NAMES, COLOR_KEYS, WIN, WHY, SABO, ACT, DELAY, SKIP, NOTE … (+47) |
 | `js/answer-stream.js` | ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย | 62 | — |
 | `js/api-guard.js` | ตัวคุมการเรียกเครือข่าย: timeout, retry พร้อมถอยหลัง, ตัวตัดวงจรต่อโฮสต์, รู้สถานะออนไลน์/ออฟไลน์ | 40 | HOSTS, DEF, hostOf, st, isOpen, markFail, markOk, sleep, retryable, guardedFetch, h, ac … (+5) |
+| `js/archive-library.js` | รันไทม์หอสมุดความรู้แยกจาก skill-lib.js: Adaptive Index, Auto Librarian, Continuity, Duplicate Intelligence และแผนซ่อมทะเบียนแบบ read-only | 97 | lib, store, syncStore, norm, slug, ok, bad, title, archiveData, archiveLines, indexFull, CAP_INDEX … (+24) |
 | `js/assoc-recall.js` | การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม) | 68 | — |
 | `js/auto-route.js` | ตัวเลือกเส้นทางจากเจตนาข้อความ: คำถาม ChatGPT ที่ไม่ระบุเป้าหมาย NINO เข้าโหมดแชต; งานที่ระบุเป้าหมาย NINO เข้าโหมดงาน; ข้อความทั่วไปใช้เส้นทางคุย/ออฟไลน์ | 26 | LS, TASK, CHATGPT_PRODUCT, NINO_TARGET, CHAT_ONLY, localReady, decide, t, prev, s |
 | `js/boot.js` | ลงทะเบียน service worker (เว็บล้วน) + รีโหลดเมื่อมีตัวควบคุมใหม่ | 71 | — |
@@ -154,7 +155,7 @@
 | `android/app/src/main/java/app/nino/BridgeLlmCancellationRegistry.kt` | ทะเบียน cancellation token ต่อ request ของ NativeBridge LLM; ป้องกัน stale cleanup และทดสอบได้แบบ JVM | 29 | BridgeLlmCancellationRegistry, register, cancel, release, snapshot, clear |
 | `android/app/src/main/java/app/nino/BridgeRequestRegistry.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 34 | BridgeRequestRegistry, reserve, release, isActive |
 | `android/app/src/main/java/app/nino/Consent.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 68 | Consent, ask |
-| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity หน้าแรกของเครื่อง โหลด assets/home และให้สะพานเปิดแอป/เทอร์มินัลกับ LLM ออฟไลน์ผ่าน NinoLlm แบบอะซิงโครนัส | 637 | HomeActivity, safeLlmRequestId, homeLlmEvent, startHomeLlmJob, cancelHomeLlmJobs, openMainActivity, elapsed, diag, scheduleRender, renderDiag, hideSystemBars, onWindowFocusChanged … (+9) |
+| `android/app/src/main/java/app/nino/HomeActivity.kt` | หน้าโฮม NINO (H2a): Activity หน้าแรกของเครื่อง โหลด assets/home และให้สะพานเปิดแอป/เทอร์มินัลกับ LLM ออฟไลน์ผ่าน NinoLlm แบบอะซิงโครนัส; การเปิดไอคอน NINO เองจะเข้าสู่ MainActivity โดยข้าม intro ซ้ำ | 641 | HomeActivity, safeLlmRequestId, homeLlmEvent, startHomeLlmJob, cancelHomeLlmJobs, openMainActivity, elapsed, diag, scheduleRender, renderDiag, hideSystemBars, onWindowFocusChanged … (+9) |
 | `android/app/src/main/java/app/nino/LiveAssets.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 65 | mimeOf, fileResponse, LiveBundleHandler, handle, SnapHandler |
 | `android/app/src/main/java/app/nino/LocalAudio.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 185 | LocalAudio, readIndex, writeIndex, newId, add, list, lookup, withController, play, control, snapshot, state |
 | `android/app/src/main/java/app/nino/MainActivity.kt` | โปรเจกต์ Android (Kotlin) — ตัวห่อเว็บ + ระบบ OTA/เนทีฟ ดู android/ARCHITECTURE.md | 612 | MainActivity, onCreate, boot, reloadWeb, markHealthy, restartApp, snapshot, openInstallSettings, setKeepAlive, pickAudio, askNotifications, setImmersive … (+17) |
@@ -173,4 +174,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 137 ไฟล์ · 32586 บรรทัด
+รวม 138 ไฟล์ · 32687 บรรทัด

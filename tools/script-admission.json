@@ -200,6 +200,16 @@
       ]
     },
     {
+      "path": "js/archive-library.js",
+      "change": "A",
+      "purpose": "Keep the NINO Knowledge Archive runtime isolated from the protected skill core while providing adaptive indexing, librarian suggestions, continuity, duplicate review, repair planning, and paginated reading.",
+      "rationale": "Archive behavior must remain outside skill-lib.js so the protected Skill core stays byte-identical to main; the module uses the existing ninoLib.fs and dispatch/prompt hooks without creating a second storage or permission system.",
+      "reuse_check": "Reuses the existing Skill runtime filesystem, archive registry schema, chat.html script order, and tools/test/web.test.js harness; no parallel loader, store, or authorization layer is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
       "path": "tools/admission-policy.js",
       "change": "M",
       "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
@@ -983,15 +993,13 @@
     {
       "path": "mim/tests/brain-registry-adapters-test.js",
       "change": "M",
-      "purpose": "Keep the compatibility adapter contract suite as the House CI entrypoint and include the dedicated Math Brain regression suite.",
-      "rationale": "The added adapter must be exercised by an existing trusted workflow without editing protected workflow definitions.",
-      "reuse_check": "Reuses the existing House CI adapter-test command and Node assert/VM harness; the focused Math Brain suite is required from this established entrypoint.",
+      "purpose": "Run YES/NO, classifier, pipeline integration, and dispatcher suites from existing House adapter entrypoint.",
+      "rationale": "New tests must execute in trusted CI.",
+      "reuse_check": "Reuses existing House workflow and Node VM test convention.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ],
-      "preserves": [
-        "MIM-BRAIN-ADAPTER-TEST-RUNNER"
-      ],
+      "preserves": [],
       "current_capabilities": [
         "MIM-BRAIN-ADAPTER-TEST-RUNNER"
       ]
@@ -1011,17 +1019,15 @@
     {
       "path": "mim/tests/loader-order-test.js",
       "change": "M",
-      "purpose": "Verify critical MiM script ordering, including Skills loading before the Registry adapters that consume its deterministic Math API.",
-      "rationale": "Math Brain registration depends on NINO.Skills.calculate being present before the adapter file executes; the actual chat.html order is now protected by a direct regression.",
-      "reuse_check": "Extends the existing loader-order test; no new test framework or runtime dependency.",
+      "purpose": "Assert dependency order and Service Worker discovery for the new specialist modules.",
+      "rationale": "Protects actual runtime loading.",
+      "reuse_check": "Extends existing loader contract; no new loader.",
       "tests": [
         "mim/tests/loader-order-test.js"
       ],
-      "preserves": [
-        "MIM-LOADER-ORDER-CONTRACT"
-      ],
+      "preserves": [],
       "current_capabilities": [
-        "MIM-LOADER-ORDER-CONTRACT"
+        "MIM-LOADER-ORDER-TEST"
       ]
     },
     {
@@ -1154,6 +1160,158 @@
       "tests": [
         "tools/script-filter.test.js"
       ]
+    },
+    {
+      "path": "mim/engine/70-yes-no-brain.js",
+      "change": "A",
+      "purpose": "Register a local-only YES/NO/UNKNOWN evidence-summary specialist with bounded inputs and explicit abstention.",
+      "rationale": "Missing or conflicting evidence must never become a binary verdict.",
+      "reuse_check": "Reuses BrainRegistry; no network, personal memory, provider, or duplicate decision engine.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/71-task-classifier.js",
+      "change": "A",
+      "purpose": "Conservatively classify exact arithmetic and evidence-required factual yes/no questions.",
+      "rationale": "False-positive specialist routing must not intercept ordinary chat or manufacture evidence.",
+      "reuse_check": "Pure local classifier reuses existing Math and YES/NO adapters; no storage/network access.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/72-specialist-dispatcher.js",
+      "change": "A",
+      "purpose": "Dispatch bounded local specialist requests through existing Multi-Brain with cancellation and stale-turn suppression.",
+      "rationale": "Callable specialists are not user capabilities until the real chat path invokes them.",
+      "reuse_check": "Reuses TaskClassifier, BrainRegistry cancellation, and NINO.MultiBrain; no second router or provider path.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/yes-no-brain-test.js",
+      "change": "A",
+      "purpose": "Verify YES/NO/UNKNOWN evidence summaries, malformed inputs, conflicts, bounds, and abstention.",
+      "rationale": "Protects the evidence trust boundary.",
+      "reuse_check": "Existing Node assert and isolated VM Registry harness.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/task-classifier-test.js",
+      "change": "A",
+      "purpose": "Verify exact arithmetic, evidence-required questions, ordinary chat passthrough, and bounds.",
+      "rationale": "Prevents false-positive routing.",
+      "reuse_check": "Existing Node assert and VM conventions.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/multi-brain-specialist-integration-test.js",
+      "change": "A",
+      "purpose": "Verify Math and YES/NO through real Router -> Model Room with provenance and abstention.",
+      "rationale": "Registry unit tests alone do not prove pipeline integration.",
+      "reuse_check": "Existing offline Node VM pipeline and local adapters.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-dispatcher-test.js",
+      "change": "A",
+      "purpose": "Verify Math dispatch, evidence gating, ordinary chat, cancellation, stale-turn suppression, and capacity.",
+      "rationale": "Prevents stale answers and normal-chat interception.",
+      "reuse_check": "Existing Node assert, real local specialists, isolated cancellation VM.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "chat.html",
+      "change": "M",
+      "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
+      "rationale": "Missing/misordered scripts silently leave chat on legacy path.",
+      "reuse_check": "Extends existing script chain and Service Worker script-src discovery.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/74-specialist-chat-bridge.js",
+      "change": "A",
+      "purpose": "Install a narrow ChatNode prototype bridge that routes exact local specialist matches into the existing chat.out response path.",
+      "rationale": "Specialist modules must be invoked by the real chat path without modifying protected legacy UI or weakening trusted script admission.",
+      "reuse_check": "Wraps the existing ChatNode.handleLive method once; reuses the existing dispatcher, reply(), and chat.out bus. No network, personal memory, or parallel chat UI.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-chat-bridge-test.js",
+      "change": "A",
+      "purpose": "Verify ChatNode specialist interception, math rendering, evidence gating, ordinary chat fallback, stale-turn suppression, and cancellation.",
+      "rationale": "A new bridge must prove it preserves the existing user-facing chat contract and cannot publish stale or unsupported results.",
+      "reuse_check": "Runs in the existing trusted MiM adapter test entrypoint using a minimal isolated VM harness.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/69-web-unit.js",
+      "change": "M",
+      "purpose": "Expose a bounded, read-only Web Unit snapshot of registered brain metadata, runtime availability, and capability limits for the in-app Model Room panel.",
+      "rationale": "Users need to inspect which brains and runtime components are present without accidentally invoking a brain, routing a task, running the multi-brain pipeline, executing tools, or accessing personal memory.",
+      "reuse_check": "Reuses BrainRegistry.list and existing Spiking, ModelRoom, MultiBrain, and fallback descriptors. The module only snapshots and freezes metadata; it creates no parallel registry or execution path.",
+      "tests": [
+        "mim/tests/web-unit-test.js",
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/engine/74-experimental-body.js",
+      "change": "A",
+      "purpose": "Provide a bounded, inert, session-only lifecycle registry for unfinished capabilities and experiments.",
+      "rationale": "Candidates remain quarantined and non-executable until reproducible evidence, regression, privacy review, explicit approval, and rollback planning are recorded. User-authored hypotheses and payloads are sensitive by default and remain in memory only; the module never writes them to localStorage, executes candidate code, accesses MiM personal memory, or uses the network.",
+      "reuse_check": "Uses the existing NINO namespace and Web Unit snapshot; it does not create another brain registry, router, execution engine, or plaintext memory store.",
+      "tests": [
+        "mim/tests/loader-order-test.js",
+        "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/tests/experimental-body.test.js",
+      "change": "A",
+      "purpose": "Verify Experimental Body quarantine, evidence-gated lifecycle transitions, approval and rollback requirements, retention, sensitive-by-default classification, and zero localStorage access.",
+      "rationale": "The registry must prove that experiments cannot be executed or integrated without evidence and explicit approval, and that user-authored content is not persisted in plaintext.",
+      "reuse_check": "Runs in the existing Android CI Node VM test lane and verifies the same public NINO namespace and Web Unit snapshot; no new test runner or storage layer is introduced.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/android-ci-trigger.test.js",
+      "change": "M",
+      "purpose": "Verify Android CI trigger classification and the mandatory APK build planner while keeping web-only paths outside the Android pipeline classifier.",
+      "rationale": "PRs must still build and validate APKs; only OTA publication may be skipped for PR events. This regression prevents future workflow edits from silently disabling mandatory APK validation.",
+      "reuse_check": "Extends the existing trusted Android CI trigger planner test and uses the existing house-notify workflow entrypoint; no new runner or workflow is introduced.",
+      "tests": [
+        "tools/test/android-ci-trigger.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }

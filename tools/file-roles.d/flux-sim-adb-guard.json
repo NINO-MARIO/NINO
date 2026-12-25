@@ -1,0 +1,6 @@
+{
+  "tools/ci/lib/adb-guard.sh": "Shared CI helper for bounded emulator boot readiness, per-command ADB timeouts, binary stdout preservation, persistent fail-closed activity snapshots, and disconnect suppression.",
+  "tools/test/sim-test-adb-guard.test.sh": "Shell regression tests for Flux-Sim ADB boot/timeout/disconnect behavior, binary stdout preservation, and persistent activity-snapshot failure markers.",
+  "tools/file-roles.d/flux-sim-adb-guard.json": "Sharded file-role registry entries for Flux-Sim ADB guard and regression files.",
+  "tools/script-admission.d/flux-sim-adb-guard.json": "Sharded script-admission registry entries for Flux-Sim ADB guard and regression files."
+}

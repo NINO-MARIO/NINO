@@ -61,8 +61,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 48914,
-   "sha": "858017dd909a0b30"
+   "bytes": 50015,
+   "sha": "37b20a375ef57bc6"
   },
   {
    "path": "code-brain.js",
@@ -81,8 +81,8 @@
   },
   {
    "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
-   "bytes": 22341,
-   "sha": "6037f4614a0159e6"
+   "bytes": 41296,
+   "sha": "390ef6c86f19744d"
   },
   {
    "path": "docs/MULTI_BRAIN_AUDIT.md",
@@ -103,6 +103,11 @@
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
    "bytes": 20474,
    "sha": "5a6ec6f322b07eab"
+  },
+  {
+   "path": "docs/NINO_KNOWLEDGE_ARCHIVE.md",
+   "bytes": 19610,
+   "sha": "55d3f386d006fdbd"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -236,8 +241,8 @@
   },
   {
    "path": "house/CODEMAP.md",
-   "bytes": 46411,
-   "sha": "0c9d96759da23342"
+   "bytes": 48078,
+   "sha": "1742dcede06422bb"
   },
   {
    "path": "house/CONVERSATION_BUS.md",
@@ -373,6 +378,11 @@
    "path": "js/api-guard.js",
    "bytes": 2978,
    "sha": "5e894c6b13d529f2"
+  },
+  {
+   "path": "js/archive-library.js",
+   "bytes": 33080,
+   "sha": "e001a0feeb3dbb9e"
   },
   {
    "path": "js/assoc-recall.js",
@@ -1115,14 +1125,34 @@
    "sha": "f7a80a193ddd2dfa"
   },
   {
+   "path": "mim/engine/70-yes-no-brain.js",
+   "bytes": 3560,
+   "sha": "e037ad81c877beec"
+  },
+  {
+   "path": "mim/engine/71-task-classifier.js",
+   "bytes": 2876,
+   "sha": "ad073f96085a4121"
+  },
+  {
+   "path": "mim/engine/72-specialist-dispatcher.js",
+   "bytes": 6409,
+   "sha": "7724b0f5b7dd72a4"
+  },
+  {
+   "path": "mim/engine/74-specialist-chat-bridge.js",
+   "bytes": 7686,
+   "sha": "0ad498a76003786f"
+  },
+  {
    "path": "mim/mim.css",
    "bytes": 15301,
    "sha": "f96a2fb035ef5d0c"
   },
   {
    "path": "mim/mim.js",
-   "bytes": 55582,
-   "sha": "44a06a1c6b20a2a8"
+   "bytes": 86226,
+   "sha": "faccb44b433e4ddd"
   },
   {
    "path": "mim/mixlm-infer.js",
@@ -1166,8 +1196,8 @@
   },
   {
    "path": "mim/tests/brain-registry-adapters-test.js",
-   "bytes": 4899,
-   "sha": "943c6d0a11e6604e"
+   "bytes": 5236,
+   "sha": "26ce813abe1decdf"
   },
   {
    "path": "mim/tests/brain-registry-test.js",
@@ -1306,8 +1336,8 @@
   },
   {
    "path": "mim/tests/loader-order-test.js",
-   "bytes": 4069,
-   "sha": "9d31a973c3e7c0d1"
+   "bytes": 5329,
+   "sha": "038147784285bd00"
   },
   {
    "path": "mim/tests/memory-tools-test.js",
@@ -1321,8 +1351,8 @@
   },
   {
    "path": "mim/tests/mim-e2e-browser-test.js",
-   "bytes": 7224,
-   "sha": "820b6a065577e7a9"
+   "bytes": 22906,
+   "sha": "22876142c0057a45"
   },
   {
    "path": "mim/tests/mim-popup.test.js",
@@ -1338,6 +1368,11 @@
    "path": "mim/tests/multi-brain-pipeline-test.js",
    "bytes": 4398,
    "sha": "53fd6879ba4ef5db"
+  },
+  {
+   "path": "mim/tests/multi-brain-specialist-integration-test.js",
+   "bytes": 4169,
+   "sha": "56a943bdf02c2798"
   },
   {
    "path": "mim/tests/nadia-test.js",
@@ -1385,6 +1420,16 @@
    "sha": "fba58239ed4187b4"
   },
   {
+   "path": "mim/tests/specialist-chat-bridge-test.js",
+   "bytes": 4203,
+   "sha": "0dc6b4fe115fd912"
+  },
+  {
+   "path": "mim/tests/specialist-dispatcher-test.js",
+   "bytes": 5839,
+   "sha": "bcbe239bc7008e3c"
+  },
+  {
    "path": "mim/tests/spell-pairs-test.js",
    "bytes": 3130,
    "sha": "e17b9ec6418aa71a"
@@ -1403,6 +1448,11 @@
    "path": "mim/tests/suggest-engine-test.js",
    "bytes": 3472,
    "sha": "12d274ea09b0da8c"
+  },
+  {
+   "path": "mim/tests/task-classifier-test.js",
+   "bytes": 2211,
+   "sha": "cc58d254a8699f04"
   },
   {
    "path": "mim/tests/to-top-test.js",
@@ -1433,6 +1483,11 @@
    "path": "mim/tests/webcand-test.js",
    "bytes": 11133,
    "sha": "6e5d32a32a32531b"
+  },
+  {
+   "path": "mim/tests/yes-no-brain-test.js",
+   "bytes": 4836,
+   "sha": "c5a59d0c124b2e0c"
   },
   {
    "path": "mim/transformer-big-weights.js",

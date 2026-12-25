@@ -15,6 +15,8 @@ on:
       - 'mim/**'
       - 'tools/ci/prepare-web.sh'
       - 'tools/ci/sim-test.sh'
+      - 'tools/ci/lib/adb-guard.sh'
+      - 'tools/test/sim-test-adb-guard.test.sh'
       - 'tools/ci/check-apk-compat.sh'
       - 'tools/test/apk-compat.test.sh'
       - '.github/workflows/android-sim.yml'
@@ -30,13 +32,16 @@ on:
       - 'mim/**'
       - 'tools/ci/prepare-web.sh'
       - 'tools/ci/sim-test.sh'
+      - 'tools/ci/lib/adb-guard.sh'
+      - 'tools/test/sim-test-adb-guard.test.sh'
       - 'tools/ci/check-apk-compat.sh'
       - 'tools/test/apk-compat.test.sh'
       - '.github/workflows/android-sim.yml'
 
 concurrency:
-  group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  # ยกเลิกเฉพาะรันของ PR ที่ถูกแทนด้วย push ใหม่ ไม่ยกเลิกการปล่อยบน main
+  # แยก attempt เพื่อไม่ให้การ retry ของ emulator ถูกยกเลิกโดย attempt ก่อนหน้า
+  group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}-attempt-${{ github.run_attempt }}
+  # PR attempt ใหม่ยังยกเลิกรันเก่าของ attempt เดียวกันได้; retries แยกกลุ่มเพื่อจบงานได้
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
@@ -112,9 +117,13 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash tools/ci/sim-test.sh
+          script: |
+            bash -c 'source tools/ci/lib/adb-guard.sh && nino_adb_guard_init && trap nino_adb_guard_cleanup EXIT && nino_adb_wait_for_device && set +e && source tools/ci/sim-test.sh'
         env:
           SIM_OUT: sim-out
+          ADB_COMMAND_TIMEOUT: "60"
+          ADB_BOOT_TIMEOUT: "90"
+          ANDROID_SERIAL: "emulator-5554"
       - name: เก็บผลและภาพหน้าจอ
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

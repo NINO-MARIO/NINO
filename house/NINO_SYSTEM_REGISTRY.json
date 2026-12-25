@@ -22167,7 +22167,7 @@
         "path": "skills/system/repo-self/github-commander/Skill.md",
         "blob_sha": "856f5e93be8dab9a0dee200f5a1b002149471d0b",
         "summary": "กำกับงาน GitHub หลาย PR ด้วยหลักฐาน ตรวจ dependency และคุมความเสี่ยงก่อนปล่อย",
-        "current_blob_sha": "7f52388d56447d9c35a86d90871c46a3de7ae276"
+        "current_blob_sha": "fffab8b91f04fe7d70962b1f5c88c1c2a4d89623"
       },
       {
         "id": "github-ops",
@@ -22175,7 +22175,7 @@
         "path": "skills/system/repo-self/github-ops/Skill.md",
         "blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822",
         "summary": "ก่อนใช้ gh_*: grep/outline → read → diff; ทำตามกฎใน Skill.md",
-        "current_blob_sha": "0af88d2eacee74523584679d9f12b471db505185"
+        "current_blob_sha": "33b4a889cde81da40dd4581846f91be5f3127b86"
       },
       {
         "id": "home-inspect",
@@ -22189,7 +22189,8 @@
         "category": "system",
         "path": "skills/system/repo-self/reposcout-engine/Skill.md",
         "blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
-        "summary": "เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ"
+        "summary": "เปิดเมื่อสำรวจ GH tools หรือประสาน Shell/Agent/เครื่องมือ",
+        "current_blob_sha": "a13503f52636751dfee5d168fc4cde5ac6f38a21"
       },
       {
         "id": "self-fix",

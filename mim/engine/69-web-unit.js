@@ -42,6 +42,9 @@
     const spiking = NINO.Spiking || null;
     const modelRoom = NINO.ModelRoom || null;
     const fallback = NINO.MultiBrainFallback || null;
+    const experimentalBody = NINO.ExperimentalBody || null;
+    let experimentalStats = null;
+    try { if (experimentalBody && typeof experimentalBody.stats === 'function') experimentalStats = experimentalBody.stats(); } catch (_) { experimentalStats = null; }
 
     return freezeTree({
       version: '1.0.0',
@@ -60,6 +63,15 @@
         flyRegistryConnected: flyRegistered && !!(spiking &&
           typeof spiking.tokensOf === 'function' && typeof spiking.rerank === 'function')
       },
+      experimentalBody: experimentalStats ? {
+        loaded: true,
+        total: Number(experimentalStats.total) || 0,
+        maxItems: Number(experimentalStats.maxItems) || 0,
+        counts: experimentalStats.counts || {},
+        executionEnabled: experimentalStats.executionEnabled === true,
+        networkEnabled: experimentalStats.networkEnabled === true,
+        personalMemoryAccess: experimentalStats.personalMemoryAccess === true
+      } : { loaded: false, total: 0, maxItems: 0, counts: {}, executionEnabled: false, networkEnabled: false, personalMemoryAccess: false },
       limits: {
         maxBrains: modelRoom && Number.isFinite(Number(modelRoom.maxBrains)) ? Number(modelRoom.maxBrains) : 0,
         flyMaxCandidates: spiking && Number.isFinite(Number(spiking.RERANK_CANDIDATE_MAX))
