@@ -43,6 +43,7 @@ function load(file, extra) {
   ctx.window = ctx; ctx.addEventListener = () => {}; ctx.self = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), ctx, { filename: file });
+  if (file === 'skill-lib.js') vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/archive-library.js'), 'utf8'), ctx, { filename: 'js/archive-library.js' });
   return ctx;
 }
 
