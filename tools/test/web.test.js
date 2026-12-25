@@ -163,6 +163,7 @@ c2.ninoSys._hook();
 
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   console.log('== skill intelligence candidates');
+  {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
 ok(/<script src="\.\/skill-lib\.js" defer><\/script>\s*<script src="\.\/js\/archive-library\.js" defer><\/script>/.test(chatArchiveOrder), 'chat loads the isolated archive runtime immediately after the protected Skill core');
 const archiveRegistry = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/_archive.json'), 'utf8'));
@@ -170,6 +171,7 @@ const skillManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'skills/manifes
 const homeManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'home.json'), 'utf8'));
 const aiManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'ai/manifest.json'), 'utf8'));
 ok(archiveRegistry.runtime_assets.includes('js/archive-library.js') && skillManifest.includes('js/archive-library.js') && homeManifest.includes('js/archive-library.js') && aiManifest.files.some(x => x.path === 'js/archive-library.js'), 'archive runtime is present in the registry and all generated file manifests');
+  }
   {
     const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
