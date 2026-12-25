@@ -210,7 +210,7 @@
           });
         }
         out = out.filter(function (issue) {
-          if (issue.level !== 'yellow' || issue.msg.indexOf('ชั้นนี้มี ') !== 0) return true;
+          if (issue.level !== 'yellow' || issue.msg.indexOf('ชั้นนี้มี ') !== 0 || issue.msg.indexOf('เกินขนาดแนะนำ ') < 0) return true;
           var shelfBooks = books.filter(function (b) { return b.cat + '/' + b.shelf === issue.where; });
           if (!shelfBooks.length) return true;
           return !shelfBooks.every(function (b) {
