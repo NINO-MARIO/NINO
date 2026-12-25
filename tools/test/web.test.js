@@ -198,6 +198,7 @@ c2.ninoSys._hook();
     ok(ls.getItem('nino.lib.v1') === before && delegated === 0, 'candidate lookup does not mutate the library or delegate execution');
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
     ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
+    ok(/0 legacy books/.test(c.buildSystemPrompt()), 'archive summary counts only unregistered Skill books as legacy');
     const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
     ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
     const collectionToc = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo' } });
@@ -251,6 +252,10 @@ c2.ninoSys._hook();
     const run = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
     const generated = JSON.parse(fs.readFileSync(path.join(tmp, 'skills/manifest.json'), 'utf8'));
     ok(run.status === 0 && generated.includes('skills/_archive.json') && generated.includes('skills/demo/Skill.md') && generated.includes('tools/archive-helper.js'), 'manifest generator includes all books and explicitly registered runtime assets');
+    put('tools\\archive-helper.js', 'module.exports = true;\\n');
+    put('skills/_archive.json', JSON.stringify({ runtime_assets: ['tools\\archive-helper.js'] }));
+    const unsafe = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
+    ok(unsafe.status !== 0 && /invalid, duplicate, or missing paths/.test(unsafe.stderr), 'manifest generator rejects backslash runtime asset paths even when the filename exists');
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
