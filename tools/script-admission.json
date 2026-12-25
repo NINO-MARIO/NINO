@@ -1164,16 +1164,6 @@
       "tests": [
         "tools/script-filter.test.js"
       ]
-    },
-    {
-      "path": "tools/make-manifests.py",
-      "change": "M",
-      "purpose": "Generate deterministic app and Skill manifests while including explicitly registered Knowledge Archive runtime assets and rejecting unsafe, duplicate, or missing asset paths.",
-      "rationale": "The archive reader depends on non-Skill runtime files being present in the in-app Skill manifest; manifest generation must preserve that dependency without silently admitting arbitrary or stale paths.",
-      "reuse_check": "Extends the existing manifest generator and skills/_archive.json registry as the single source of runtime asset declarations; adds no parallel manifest or path scanner.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
     }
   ]
 }
