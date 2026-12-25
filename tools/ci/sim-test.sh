@@ -57,9 +57,16 @@ PY
 check "Flux-Sim home แสดงองค์ประกอบหลักครบ" $?
 adb exec-out screencap -p > "$OUT/screenshots/00-sim-home.png"
 check "บันทึกภาพหน้า Flux-Sim home ได้" $?
-SX=0; SY=0
-read -r SX SY < "$OUT/ui-sim-home.xml.tap"
-adb shell input tap "$SX" "$SY"
+SX=""; SY=""
+SIM_TAP=1
+if [ -s "$OUT/ui-sim-home.xml.tap" ] && read -r SX SY < "$OUT/ui-sim-home.xml.tap" \
+    && [[ "$SX" =~ ^[0-9]+$ && "$SY" =~ ^[0-9]+$ ]]; then
+  if adb shell input tap "$SX" "$SY"; then
+    SIM_TAP=0
+  fi
+else
+  echo "::warning::No valid NINO card coordinates; refusing to tap a default screen position"
+fi
 # Activity transitions can take a few seconds on a cold emulator. Poll the actual
 # resumed activity instead of making one timing-sensitive snapshot.
 SIM_OPEN=1
@@ -72,7 +79,7 @@ for _try in 1 2 3 4 5 6; do
   fi
   sleep 2
 done
-check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$SIM_OPEN"
+check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$((SIM_OPEN || SIM_TAP))"
 
 # เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
 # อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
