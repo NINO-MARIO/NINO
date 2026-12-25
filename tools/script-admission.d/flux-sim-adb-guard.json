@@ -27,6 +27,18 @@
       "current_capabilities": [
         "APK-COMPAT-TEST-SUITE"
       ]
+    },
+    {
+      "path": "tools/test/sim-test-adb-guard.test.sh",
+      "change": "A",
+      "purpose": "Exercise ADB timeout bounds, stdout preservation, disconnect detection, and suppression of follow-up calls.",
+      "rationale": "The focused shell regression runs from the existing trusted APK compatibility test entrypoint, validating the new guard without making the PR's own workflow file the trust source.",
+      "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
