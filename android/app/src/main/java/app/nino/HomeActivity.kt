@@ -263,6 +263,10 @@ class HomeActivity : Activity() {
         fun launchApp(pkg: String) {
             val target = pkg.take(256)
             cancelHomeLlmJobs()
+            if (target == packageName) {
+                runOnUiThread { if (!terminalDestroyed) openMainActivity() }
+                return
+            }
             try {
                 // Release the large local model before handing the device to a user-installed app.
                 llmExecutor.execute {
