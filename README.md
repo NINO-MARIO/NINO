@@ -225,3 +225,56 @@ The six-stage loop below is the practical path from repository discovery to evid
 
 ## Console (แอป APK)
 `>_` › รูปเมนู › **Console** · แท็บ Terminal (เชลล์จริง) · Versions (ปุ่ม **Build**, ย้อนกลับ/ถัดไป, อัปเดต, APK) · Godview (ภาพก่อน/หลัง) · Logs (log, ตัวชี้วัด, crash) · รายละเอียดและข้อจำกัด: `android/ARCHITECTURE.md` · วิธีใช้: `android/GUIDE-TH.md` ข้อ 8
+
+
+---
+
+## NINO: Project Identity, Mission & Engineering Principles
+
+### What is NINO?
+
+**NINO is a modular personal-intelligence platform.** It brings together AI models, specialist capabilities, knowledge, tools, and user-facing experiences so that each part can contribute what it does best. NINO is not one model expected to do everything, and it is not a collection of disconnected features. Its value comes from useful coordination: selecting the right capability for a task, passing only the context needed, reusing proven components, and checking the result.
+
+**Gideon** is the name used for an AI collaborator/coordinator working with the NINO project. It describes a working role and conversational identity; it does not mean that every model, service, agent, or component in NINO is the same system. The repository, its code, explicit owner decisions, security boundaries, and verified evidence remain authoritative.
+
+### Project mission
+
+NINO aims to make useful intelligence easier to access, combine, and apply across everyday work, learning, creativity, research, and software development. The platform should:
+
+- **Coordinate complementary AI capabilities.** Choose a suitable model, tool, or specialist for each task; delegate bounded work; preserve the relevant context; and combine outputs with evidence and clear responsibility.
+- **Turn information into durable knowledge.** Organize material into searchable collections and books, support multiple volumes under one stable identity, connect related topics, detect duplication, maintain adaptive indexes, and recover inconsistent archive metadata without silently corrupting source material.
+- **Support learning and creation.** Bring together explanation, research, classroom/library workflows, note capture, writing, media-aware assistance, and project-building tools without forcing unrelated workflows into one interface or runtime.
+- **Connect experiences across environments.** Evolve the web interface, Browser/Web Unit, Android integration, and existing phone apps through explicit interfaces while keeping each environment usable on its own.
+- **Explore personal and offline assistance responsibly.** Develop private personal-mirror and offline-continuity capabilities as clearly separated directions, with explicit data ownership, permissions, and synchronization boundaries. A planned capability must not be described as shipped until its implementation is verified.
+- **Make trust part of the design.** Respect user control, minimize unnecessary data movement, keep security boundaries explicit, record meaningful LOGS, and distinguish discovered, implemented, tested, and still-planned behavior.
+
+### Capability map and delivery status
+
+The project dashboard below summarizes the intended ecosystem. Its status lanes are deliberately broad: an existing foundation does not imply that every integration is complete, and a long-term direction is not a claim that the feature is already available.
+
+![NINO project mission dashboard](assets/repo-cafe/nino-project-dashboard.svg)
+
+Use repository code, current architecture documents, tests, and generated state files to determine the exact status of any individual capability. Prefer extending a working component over creating a competing implementation. When a capability is only a proposal or prototype, label it accordingly until end-to-end behavior is demonstrated.
+
+### Technology boundaries
+
+Choose a language or runtime because it fits the responsibility, not because every component should use the same technology.
+
+- **Rust** is for isolated core-processing components where memory safety, performance, and predictable execution materially matter. Keep its responsibilities bounded and expose a stable interface.
+- **JavaScript** is for UI, Browser, Web Unit, brain coordination, and work that belongs in the browser or WebView. Reuse the existing JavaScript runtime and APIs where they already fit.
+- **WebAssembly (WASM)** is a selective bridge between Rust and JavaScript only when it provides a measurable benefit, such as a well-defined compute boundary. Do not introduce a bridge for every new function, and do not add a language boundary without a demonstrated need.
+- **Java/Kotlin** is for Android-native responsibilities such as platform lifecycle, permissions, and native integration. Avoid duplicating web application logic in the Android layer.
+
+### Five rules that keep the system understandable
+
+1. **Right tool, right boundary.** A component owns one clear responsibility and uses the simplest suitable runtime. Cross-runtime calls must have explicit inputs, outputs, errors, and ownership.
+2. **Stable Identity.** Books, volumes, capabilities, agents, and modules have durable identities of their own. A pull-request number, branch name, commit, or URL is temporary workflow metadata—not the identity of a project concept or knowledge item.
+3. **Single Source of Truth.** Every authoritative fact has one clearly designated owner. Other views, indexes, dashboards, and caches are derived or explicitly synchronized; they must not become competing registries.
+4. **Reuse before duplication.** Discover existing code, data, interfaces, and tests before adding a new subsystem. Extend or replace a component only through a deliberate, verified migration.
+5. **Evidence before claims.** Report what was actually inspected, changed, built, and tested. A successful API response, a mergeable label, or a planned workflow is not proof that the complete user-facing capability works.
+
+### How NINO should evolve
+
+NINO should become more capable by improving the quality of its connections—not by maximizing the number of agents, languages, registries, services, or layers. Every proposed addition should answer four questions: What user outcome does it improve? Which existing component should own it? What new dependency or failure mode does it introduce? How will its value and safety be verified?
+
+The preferred direction is a coherent system with modular capabilities, durable knowledge, clear authority, controlled interoperability, privacy-aware personal assistance, and a user experience that remains understandable. If a proposed feature adds complexity without a measurable benefit, simplify it, defer it, or do not build it.
