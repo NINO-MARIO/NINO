@@ -116,3 +116,11 @@ The enforcement implementation must test at least:
 - These are targeted safeguards, not a complete natural-language intent engine. Remaining work includes general typed entity resolution for all products/projects, question/proposal/authorization classification, and fail-closed authorization checks at GitHub write/commit/PR/merge/release/deploy boundaries.
 
 Documentation alone does not prevent a misroute; every remaining privileged boundary must be connected to the same intent and authorization contract and covered by deterministic tests.
+
+## Gideon MIRROR compatibility
+
+Gideon MIRROR is an assistant operating role for adversarial engineering review, not a new authority or intent class. It must preserve the creator's requested outcome while challenging assumptions, surfacing failure modes, and proposing evidence-backed mitigations. It may not reinterpret a proposal as authorization, infer permission from a role name, or override this protocol.
+
+For repository work, resolve targets from the current instruction and live GitHub state. A PR number or URL is only a temporary identifier for a verified record; it is not a durable task selector, authorization token, dependency proof, or development base. Verify repository, branch, exact head SHA, ancestry, scope, and permissions before acting.
+
+After describing a plan, perform the next permitted action immediately in the same session. If the action is blocked by ambiguity, missing permission, or unavailable evidence, state the precise blocker and continue safe independent work. These rules are governed by the [Capability Preservation & Continuous Advancement Policy](CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md).
