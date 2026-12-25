@@ -2,11 +2,18 @@
 # Bound every ADB call and stop issuing commands after a confirmed disconnect.
 # Source this file from a CI script, then call nino_adb_guard_init.
 nino_adb_guard_cleanup() {
-  # Inspection failures are reported by the exact simulator check that needed
-  # the snapshot. They must not poison transport state or override later retries.
+  local activity_failed=0
+  if [ -n "${NINO_ADB_STATE_FILE:-}" ] && [ -f "$NINO_ADB_STATE_FILE" ] &&
+     grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE"; then
+    activity_failed=1
+  fi
   if [ -n "${NINO_ADB_STATE_FILE:-}" ]; then
     rm -f "$NINO_ADB_STATE_FILE"
     unset NINO_ADB_STATE_FILE
+  fi
+  if [ "$activity_failed" -eq 1 ]; then
+    echo "::error::An ADB activity snapshot was unavailable; refusing a false simulator handoff pass" >&2
+    exit 1
   fi
 }
 
@@ -124,9 +131,8 @@ adb() {
       [ -s "$stderr_file" ] && cat "$stderr_file" >&2
       rm -f "$stderr_file"
       if ! grep -q topResumedActivity <<< "$snapshot"; then
-        # The transport succeeded; only this inspection result is incomplete.
-        # Keep ADB usable so the simulator can retry during Activity transitions.
-        echo "::warning::ADB activity snapshot has no topResumedActivity yet; retry inspection without disabling transport" >&2
+        printf 'available\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+        echo "::warning::ADB activity snapshot has no topResumedActivity; inspection is untrusted but ADB transport remains available" >&2
         return 1
       fi
       printf '%s\n' "$snapshot"
@@ -140,10 +146,11 @@ adb() {
       if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
          grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
         NINO_ADB_UNAVAILABLE=1
-        printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+        printf 'unavailable\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
         echo "::error::ADB transport failed during activity inspection; subsequent calls are suppressed" >&2
       else
-        echo "::warning::ADB activity inspection failed without a confirmed transport failure; transport remains available for retry" >&2
+        printf 'available\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+        echo "::warning::ADB activity inspection failed without a confirmed transport failure; transport remains available for diagnostics" >&2
       fi
       return "$rc"
     fi
