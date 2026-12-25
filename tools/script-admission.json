@@ -1172,8 +1172,7 @@
       "rationale": "Missing or conflicting evidence must never become a binary verdict.",
       "reuse_check": "Reuses BrainRegistry; no network, personal memory, provider, or duplicate decision engine.",
       "tests": [
-        "mim/tests/yes-no-brain-test.js",
-        "mim/tests/multi-brain-specialist-integration-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
@@ -1183,7 +1182,7 @@
       "rationale": "False-positive specialist routing must not intercept ordinary chat or manufacture evidence.",
       "reuse_check": "Pure local classifier reuses existing Math and YES/NO adapters; no storage/network access.",
       "tests": [
-        "mim/tests/task-classifier-test.js",
+        "mim/tests/brain-registry-adapters-test.js",
         "mim/tests/loader-order-test.js"
       ]
     },
@@ -1194,7 +1193,7 @@
       "rationale": "Callable specialists are not user capabilities until the real chat path invokes them.",
       "reuse_check": "Reuses TaskClassifier, BrainRegistry cancellation, and NINO.MultiBrain; no second router or provider path.",
       "tests": [
-        "mim/tests/specialist-dispatcher-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
@@ -1245,7 +1244,7 @@
       "reuse_check": "Reuses UI bubble, request sequence, TaskClassifier, Dispatcher, and MultiBrain; local-only.",
       "tests": [
         "mim/tests/mim-e2e-browser-test.js",
-        "mim/tests/specialist-dispatcher-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
