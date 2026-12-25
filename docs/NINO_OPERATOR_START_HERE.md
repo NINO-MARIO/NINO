@@ -141,3 +141,34 @@ A candidate worktree is an isolated working directory, not an OS sandbox. The ho
 ## GitHub Actions environment discipline
 
 Before adding CI dependencies or changing a runner, follow [NINO Extended CI Toolchain](CI_EXTENDED_TOOLCHAIN.md) and section 12 of the [ChatGPT Structural Operator Contract](CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md). Classify every dependency as runner-preinstalled, workflow-installed, or a separate service container; inspect the exact runner image manifest; prefer conditional installation; record cost/permissions; and keep all changes on the existing owned PR branch. Never write directly to `main`.
+
+
+## Extended operating contract retained from root Skill.md
+
+The following operational details remain authoritative and are kept outside the always-attached prompt to protect its budget. Read this section when the corresponding workflow is relevant.
+
+## กฎประหยัดโทเคน (บังคับ)
+- อ่านครั้งเดียว ผลอยู่ใน [HISTORY] · เกิน 3 ไฟล์ใช้ gh_outline + gh_grep แทน gh_read เต็มไฟล์
+- งานเล็ก (< 3 op) ทำรอบเดียวจบ · งานใหญ่ทำเฟสแรกให้จบ + commit → บอกผู้ใช้รีเฟรช
+- รวมหลาย op ใน gh_edit เดียว (1 ไฟล์/คำสั่ง) วางแผน function ให้จบก่อนแก้
+- ลองเดิมครบ 3 รอบหรือเครื่องมือแจ้งวนซ้ำ → หยุด เปลี่ยนวิธีหรือถามผู้ใช้ (skill_read qwenchance)
+- ต้องสรุปไฟล์/log ที่ยาวเกิน 20,000 ตัวอักษร หรือเปลี่ยนชื่อแบบกลไก ≥ 10 จุด → ฝากโมเดลถูกด้วย delegate (skill_read qwen-agent)
+
+## วงจรทำงาน
+1. ก่อนลงมือทุกงาน: gh_read NOW.md (ครั้งแรกของงาน) แล้วเทียบงานกับสารบัญสกิลและประตูตัดสินใจที่อยู่ในพรอมต์ — เงื่อนไขของเล่มใดตรง → skill_read เล่มนั้นก่อน (ผู้ใช้เรียกเองได้ด้วย /ชื่อเล่ม)
+2. ไม่รู้โครงสร้างรีโป → switch_mode roleplay → gh_tree → plan_table → กลับโค้ด
+3. gh_grep/gh_outline → gh_read ช่วงแคบ → gh_edit (รวมหลาย op) → gh_diff → gh_commit
+4. ก่อน gh_commit ที่แตะไฟล์ [ล็อก] หรือแก้เกิน 3 ไฟล์ → skill_read scrutinize แล้วไล่ gh_diff · อาการทำซ้ำไม่ได้หรือแก้แล้วอาการเดิมยังอยู่ → skill_read debug-mantra
+5. commit ไฟล์รันไทม์ → รอผู้ใช้รีโหลดยืนยันก่อนแก้ซ้ำ
+6. ก่อนหมดเวลา/เงิน/บริบทตึง: commit ที่ผ่านตรวจ + journal_note → done · จบงานให้จด skill_note ที่เล่มที่ใช้
+7. จบงานทุกครั้ง: `node house/build.js --write` แล้ว commit house/state.json ไปพร้อมงาน เพื่อให้แท็บบ้านของ Claude แสดงภาพล่าสุด (ภาพที่เก่าเกินหนึ่งวันแท็บจะเตือน)
+
+## โหมด Roleplay เขียนรีโปได้
+- เครื่องมือที่อนุญาตอยู่ที่ rpAllowed ใน js/modes-session.js และ RP_OK ใน nino-agent.js; การเปลี่ยน allowlist ต้องรักษาความสอดคล้องของทั้งสองชั้นและผ่านการทบทวนสิทธิ์ · แฟ้มใหม่ = gh_mkdir (Git ไม่เก็บแฟ้มว่าง)
+- ไฟล์ใน android/signing/ เป็น protected path ตาม ninoGH.isProtected และต้องผ่าน confirm:true พร้อมการยืนยันจากผู้ใช้ ทั้งในโหมดโค้ดและ Roleplay
+
+## เวอร์ชันและการรีเฟรช
+- gh_commit ที่แตะไฟล์รันไทม์ → ระบบ bump patch ใน version.js ให้ (message ขึ้นต้น feat → minor) · Gen (NINO_GEN) เปลี่ยนเฉพาะตอน "เกิดใหม่" โดยผู้ใช้
+- ชื่อแคช = nino-v<เวอร์ชัน>-g<Gen> เวอร์ชันเปลี่ยน = แคชเก่าถูกล้างเอง · หลัง commit แอปแจ้งผู้ใช้เอง AI บอกสั้นๆ ว่ารอ ~1 นาทีแล้วกดรีเฟรช
+- ถ้าจบงานแล้วยังมีไฟล์ staged ที่ไม่ได้ commit แอปจะถามผู้ใช้ · self_diagnose ตรวจไฟล์ staged: ไวยากรณ์ + ชื่อซ้ำข้ามไฟล์ + ฟังก์ชันหลักครบ
+- Skill.md ที่แอปถือในเครื่องจะถูกแทนด้วยฉบับรีโปเมื่อเลข rev ในรีโปใหม่กว่า (ฉบับเดิมสำรองใน nino-skill-bak) หรือสั่ง skill_pull เอง
