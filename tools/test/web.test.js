@@ -215,6 +215,7 @@ c2.ninoSys._hook();
     ok(multiCollection.ok && /Debug Book/.test(multiCollection.result), 'one Book ID may be listed in a second independent Collection');
     const adaptive = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { limit: 1 } })).result);
     ok(adaptive.total === 2 && adaptive.books.length === 1 && adaptive.next_offset === 1, 'adaptive index paginates without loading every book into one response');
+    ok(adaptive.collection_total === 2 && adaptive.collections.length === 1 && adaptive.next_collection_offset === 1, 'adaptive index paginates Collection navigation independently');
     const continuity = JSON.parse((await c.dispatchTool({ name: 'skill_continuity', args: { book_id: 'nino.book.demo.debug' } })).result);
     ok(continuity.collections.length === 2 && continuity.series[0].next.book_id === 'nino.book.demo.html', 'continuity preserves multi-collection membership and adjacent-volume links');
     const librarian = JSON.parse((await c.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
