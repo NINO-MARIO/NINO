@@ -10,7 +10,7 @@ grep -q 'set +e' "$WORKFLOW" || { echo "Android-Sim workflow must preserve sim-t
 grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not run sim-test in the guarded shell"; exit 1; }
 
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+trap 'nino_adb_guard_cleanup; rm -rf "$TMP"' EXIT
 
 # Timeout configuration is bounded; invalid or excessive values use the safe default.
 ADB_COMMAND_TIMEOUT=0
@@ -46,9 +46,14 @@ SH
 chmod +x "$TMP/adb-offline"
 NINO_ADB_BIN="$TMP/adb-offline"
 nino_adb_guard_init
-if adb shell getprop; then echo "offline ADB unexpectedly passed"; exit 1; fi
+# The simulator uses command substitutions and pipelines; the shared state file
+# must propagate disconnect state out of those subshells.
+if OUTPUT="$(adb shell getprop 2>&1 | cat)"; then echo "offline ADB unexpectedly passed"; exit 1; fi
+grep -q "device 'emulator-5554' not found" <<< "$OUTPUT" || { echo "disconnect diagnostic was lost"; exit 1; }
+[ "$(cat "$NINO_ADB_STATE_FILE")" = "unavailable" ] || { echo "disconnect state did not persist across the pipeline"; exit 1; }
 if adb shell logcat; then echo "second offline ADB unexpectedly passed"; exit 1; fi
 [ "$(wc -l < "$TMP/offline-count")" -eq 1 ] || { echo "ADB commands were not suppressed after disconnect"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "parent shell did not observe persisted disconnect state"; exit 1; }
 
 # A hung ADB process is terminated within the configured bound and suppresses later calls.
 cat > "$TMP/adb-slow" <<'SH'
