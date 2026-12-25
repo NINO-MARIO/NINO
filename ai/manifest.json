@@ -36,8 +36,8 @@
   },
   {
    "path": "Skill.md",
-   "bytes": 12908,
-   "sha": "6f61573dd1f024a6"
+   "bytes": 12892,
+   "sha": "2cc3d40db35bf10f"
   },
   {
    "path": "app.js",
@@ -103,6 +103,11 @@
    "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
    "bytes": 20474,
    "sha": "5a6ec6f322b07eab"
+  },
+  {
+   "path": "docs/NINO_KNOWLEDGE_ARCHIVE.md",
+   "bytes": 9706,
+   "sha": "1619c67f491dd4ff"
   },
   {
    "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
@@ -591,8 +596,8 @@
   },
   {
    "path": "js/lib-health.js",
-   "bytes": 15469,
-   "sha": "8b06cd8d6dd0ed16"
+   "bytes": 23934,
+   "sha": "c2cb98f691fdfa3d"
   },
   {
    "path": "js/llm-hub.js",
@@ -1516,8 +1521,8 @@
   },
   {
    "path": "skill-lib.js",
-   "bytes": 15078,
-   "sha": "098aab6bdeaf62e0"
+   "bytes": 20101,
+   "sha": "98a25fca0930ed87"
   },
   {
    "path": "style.css",
