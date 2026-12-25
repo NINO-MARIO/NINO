@@ -201,6 +201,8 @@ c2.ninoSys._hook();
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
   }
     ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
+    ok(/part: all\\|skill\\|notebook/.test(c.buildSystemPrompt()) && /offset\\?/.test(c.buildSystemPrompt()), 'root prompt documents separated and paginated book reading');
+
     ok(/0 legacy books/.test(c.buildSystemPrompt()), 'archive summary counts only unregistered Skill books as legacy');
     const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
     ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
@@ -218,6 +220,8 @@ c2.ninoSys._hook();
     ok(seriesVolume.ok && /HTML Chapter/.test(seriesVolume.result) && /html-workbench/.test(seriesVolume.result) && /Debug Chapter/.test(seriesVolume.result), 'series volume includes shared context, current book, and previous-volume continuity');
     const directBook = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html' } });
     ok(directBook.ok && /html-workbench/.test(directBook.result), 'stable Book ID resolves to its current path');
+    ok(/สมุดจดคู่เล่ม/.test(directBook.result), 'default all mode preserves the legacy Skill.md plus notebook response');
+
     const skillOnly = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'skill' } });
     ok(skillOnly.ok && /html-workbench/.test(skillOnly.result) && !/สมุดจดคู่เล่ม/.test(skillOnly.result), 'skill part reads only the Skill.md entry point');
     const notebookOnly = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'notebook' } });
