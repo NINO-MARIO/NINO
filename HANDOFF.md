@@ -8,7 +8,7 @@
 - `NOW.md` และ `house/CODEMAP.md` เป็นแผนที่สร้างอัตโนมัติ ใช้ค้นทางแล้วตรวจข้ออ้างสำคัญกับ source จริง
 - เอกสาร collaboration plan และ operator start guide กำหนดวิธีทำงานปัจจุบัน ส่วนหัวข้อวันที่เก่าด้านล่างเป็นประวัติ ไม่ใช่คิวงานหรือสถานะสด
 - เมื่อเอกสาร/แชตเก่าขัดกับ source, live GitHub state หรือผล exact-head CI ให้ตรวจหลักฐานใหม่และแก้เอกสารที่เกี่ยวข้อง ห้ามเดาสถานะ
-- บรรพบุรุษไม่ใช่เป้าหมาย rollback: PR #205 เป็นบรรพบุรุษถาวรและ immutable provenance; merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ย้อนหลังหรือ rewrite ancestry
+- บรรพบุรุษทางประวัติศาสตร์ไม่ใช่เป้าหมาย rollback หรือฐานทำงาน: เก็บ immutable provenance ด้วย Git ancestry และ merge commit `f562900cbbc67c802f9220d23c72e933d97a62ba`; ห้ามแก้ย้อนหลังหรือ rewrite ancestry; งานใหม่ต้องเริ่มจาก `main` ปัจจุบันเสมอ
 
 ## Project identity and subsystem boundaries
 

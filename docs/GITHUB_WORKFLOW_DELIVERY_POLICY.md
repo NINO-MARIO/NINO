@@ -109,13 +109,13 @@ A PR queue is operational work. Review it regularly and classify each open PR as
 - Never alter an immutable ancestor, protected PR, or historical reference to make a new change easier to merge.
 - New work must proceed on a new branch from the current intended base and be merged forward.
 
-### NINO permanent historical constraint
+### NINO immutable historical ancestor
 
-PR #205 is immutable historical foundation. Its merge commit is:
+The repository preserves an immutable historical ancestor identified by merge commit:
 
 `f562900cbbc67c802f9220d23c72e933d97a62ba`
 
-Do not edit PR #205's commits/files, delete it, rewrite its history, force-push over it, or change its ancestry. New work proceeds forward from descendants of that commit. Cite it as historical context and verify ancestry when a change could affect repository history.
+This commit and its ancestry are historical provenance only. Do not edit its historical content, rewrite its history, force-push over it, or change its ancestry. It is not the current development base, rollback target, task selector, or architecture template. New work must start from the live `main` head, and ancestry checks should use Git commit relationships rather than historical PR numbers.
 
 ## 8. Evidence and status reporting
 
@@ -163,7 +163,7 @@ For each additional repository, map:
 - approved merge strategy;
 - PR/issue closure and branch cleanup conventions.
 
-Adapt commands and file names to that repository. Do not copy NINO-specific paths or the PR #205 constraint into unrelated repositories.
+Adapt commands and file names to that repository. Do not copy NINO-specific paths or its immutable historical-ancestor constraint into unrelated repositories.
 
 ## 11. Definition of done
 
@@ -218,7 +218,7 @@ Author and committer are distinct Git fields. Preserve the actual author when ap
 - An ordinary commit must descend from the intended current branch head.
 - A merge commit records the integration of separate histories through multiple parents.
 - For NINO, new delivery uses a non-draft PR against current `main`; a normal merge commit is the default integration method.
-- Never amend, rebase, reset, force-push, or otherwise rewrite a published/shared branch or the immutable PR #205 ancestry.
+- Never amend, rebase, reset, force-push, or otherwise rewrite a published/shared branch or the immutable historical-ancestor ancestry.
 - If a published change needs correction, add a new corrective commit. If a merged change must be undone, use a reviewed revert commit rather than rewriting shared history.
 - Squash or rebase is an exception only when a current repository policy explicitly permits it and the authorized owner accepts the history effect. Legacy skill wording does not override this current policy.
 

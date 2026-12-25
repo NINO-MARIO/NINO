@@ -1,0 +1,5 @@
+{
+  "tools/test/dependency-impact.test.js": "Regression tests for static dependency impact analysis and repository session-continuity/provenance invariants.",
+  "tools/file-roles.d/immutable-ancestor-terminology.json": "Sharded file-role metadata for the immutable-ancestor terminology regression change.",
+  "tools/script-admission.d/immutable-ancestor-terminology.json": "Trusted admission metadata for the focused dependency-impact and continuity regression test change."
+}
