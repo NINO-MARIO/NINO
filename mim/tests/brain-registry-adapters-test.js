@@ -10,6 +10,7 @@ require('./multi-brain-specialist-integration-test.js');
 require('./task-classifier-test.js');
 require('./specialist-dispatcher-test.js');
 require('./specialist-chat-bridge-test.js');
+require('./experimental-body.test.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const ctx = { console, Date, setTimeout, clearTimeout, Promise, Map, Set, Object, Array, Number, String, TypeError, Error };
 ctx.globalThis = ctx;

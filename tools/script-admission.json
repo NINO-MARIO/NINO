@@ -1275,6 +1275,31 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "mim/engine/74-experimental-body.js",
+      "change": "A",
+      "purpose": "Provide a bounded, inert lifecycle registry for unfinished capabilities and experiments.",
+      "rationale": "Candidates remain quarantined and non-executable until reproducible evidence, regression, privacy review, explicit approval, and rollback planning are recorded. The registry never executes candidate code, accesses MiM personal memory, or uses the network.",
+      "reuse_check": "Uses the existing NINO namespace and Web Unit snapshot; it does not create another brain registry, router, execution engine, or memory store.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/tests/experimental-body.test.js",
+      "change": "A",
+      "purpose": "Verify Experimental Body quarantine, evidence-gated lifecycle transitions, approval and rollback requirements, retention, and disabled execution/network/privacy capabilities.",
+      "rationale": "The lifecycle registry must prove that experiments cannot be executed or integrated without evidence and explicit approval.",
+      "reuse_check": "Runs inside the existing trusted Brain Registry adapter test entrypoint and its Node VM sandbox; no new workflow or test runner is introduced.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
