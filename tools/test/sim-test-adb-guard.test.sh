@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+source "$ROOT/tools/ci/lib/adb-guard.sh"
+WORKFLOW="$ROOT/.github/workflows/android-sim.yml"
+grep -q 'source tools/ci/lib/adb-guard.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not source the ADB guard"; exit 1; }
+grep -q 'nino_adb_guard_init' "$WORKFLOW" || { echo "Android-Sim workflow does not initialize the ADB guard"; exit 1; }
+grep -q 'set +e' "$WORKFLOW" || { echo "Android-Sim workflow must preserve sim-test.sh failure aggregation semantics"; exit 1; }
+grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not run sim-test in the guarded shell"; exit 1; }
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+# Timeout configuration is bounded; invalid or excessive values use the safe default.
+ADB_COMMAND_TIMEOUT=0
+export ADB_COMMAND_TIMEOUT
+nino_adb_guard_init
+[ "$NINO_ADB_COMMAND_TIMEOUT" = "20" ] || { echo "zero timeout was not rejected"; exit 1; }
+ADB_COMMAND_TIMEOUT=121
+nino_adb_guard_init
+[ "$NINO_ADB_COMMAND_TIMEOUT" = "20" ] || { echo "excessive timeout was not capped"; exit 1; }
+ADB_COMMAND_TIMEOUT=2
+nino_adb_guard_init
+[ "$NINO_ADB_COMMAND_TIMEOUT" = "2" ] || { echo "valid timeout was not retained"; exit 1; }
+
+# Successful commands preserve stdout byte-for-byte (including binary screencaps).
+cat > "$TMP/adb-ok" <<'SH'
+#!/usr/bin/env bash
+printf '\000\377'
+SH
+chmod +x "$TMP/adb-ok"
+NINO_ADB_BIN="$TMP/adb-ok" ADB_COMMAND_TIMEOUT=2
+export NINO_ADB_BIN ADB_COMMAND_TIMEOUT
+nino_adb_guard_init
+OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
+[ "$OUTPUT" = "00ff" ] || { echo "binary stdout was not preserved: $OUTPUT"; exit 1; }
+
+# A disconnected emulator is recorded once; subsequent commands are skipped.
+cat > "$TMP/adb-offline" <<SH
+#!/usr/bin/env bash
+echo called >> "$TMP/offline-count"
+echo "error: device 'emulator-5554' not found" >&2
+exit 1
+SH
+chmod +x "$TMP/adb-offline"
+NINO_ADB_BIN="$TMP/adb-offline"
+nino_adb_guard_init
+if adb shell getprop; then echo "offline ADB unexpectedly passed"; exit 1; fi
+if adb shell logcat; then echo "second offline ADB unexpectedly passed"; exit 1; fi
+[ "$(wc -l < "$TMP/offline-count")" -eq 1 ] || { echo "ADB commands were not suppressed after disconnect"; exit 1; }
+
+# A hung ADB process is terminated within the configured bound and suppresses later calls.
+cat > "$TMP/adb-slow" <<'SH'
+#!/usr/bin/env bash
+sleep 10
+SH
+chmod +x "$TMP/adb-slow"
+NINO_ADB_BIN="$TMP/adb-slow"
+ADB_COMMAND_TIMEOUT=1
+nino_adb_guard_init
+START=$SECONDS
+if adb devices; then echo "timed-out ADB unexpectedly passed"; exit 1; fi
+ELAPSED=$((SECONDS - START))
+[ "$ELAPSED" -le 6 ] || { echo "ADB timeout exceeded bound: ${ELAPSED}s"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 1 ]
+echo "Flux-Sim ADB guard tests: PASS"
