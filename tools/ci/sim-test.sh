@@ -90,9 +90,15 @@ check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ 
 # CI ปิดแอนิเมชัน ทำให้ WebView เปิดการลดการเคลื่อนไหว อินโทรจึงข้ามไปหน้าโฮมทันทีตามที่ออกแบบ
 # (MainActivity จะปิดตัวเมื่อรับ nino://home) จึงเช็กว่าการข้ามเกิดจริง คือ MainActivity ไม่อยู่บนสุด
 sleep 5
-ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
-TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
-if grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then HANDOFF=1; else HANDOFF=0; fi
+if ACT_OUT=$(adb shell dumpsys activity activities 2>&1); then
+  TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+  if grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then HANDOFF=1; else HANDOFF=0; fi
+else
+  # A missing Activity snapshot is not proof that MainActivity left the foreground.
+  # Fail this check explicitly while keeping ADB transport available for later checks.
+  echo "::warning::Activity handoff inspection was incomplete; cannot verify the MainActivity transition"
+  HANDOFF=1
+fi
 check "อินโทรข้ามไปหน้าโฮมตามการลดการเคลื่อนไหว (MainActivity ไม่อยู่บนสุด)" $HANDOFF
 
 sleep 20
