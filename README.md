@@ -76,7 +76,7 @@
 
 ## แผนที่สถาปัตยกรรมและการรวมระบบ
 
-อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ, [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง และ [GitHub Topics Research & NINO Adoption](docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md) สำหรับผลตรวจ ZIP, การสำรวจ GitHub Topics, แนวทางที่ควรนำมาใช้ และสิ่งที่ควรหลีกเลี่ยง และ [GitHub Workflow Delivery Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md) สำหรับกติกาส่ง PR แบบไม่ Draft, ตรวจด้วย GitHub Actions ตาม Head SHA, ไม่รอ Independent Review ที่ไม่ได้บังคับ, Merge โดยไม่ Rewrite และปิดวงจรงานให้ครบ อ่าน [Git Commit and History Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md#12-git-commit-object-and-commit-discipline) สำหรับการสร้าง commit, parent/tree, การเลื่อน ref แบบ expected-SHA และการรักษาประวัติ; บันทึกผลตรวจสกิล/คู่มืออยู่ใน [PR #205 Permanent Identity](docs/PR205_PERMANENT_IDENTITY.md#12-repository-skill-and-documentation-audit--2026-12-21)
+อ่าน [Architecture & Integration Map](docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md) สำหรับภาพรวมระบบ, [Engineering Research Playbook](docs/ENGINEERING_RESEARCH_PLAYBOOK.md) สำหรับแนวทางที่อ้างอิงงานวิจัยและระบบที่ใช้งานจริง และ [GitHub Topics Research & NINO Adoption](docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md) สำหรับผลตรวจ ZIP, การสำรวจ GitHub Topics, แนวทางที่ควรนำมาใช้ และสิ่งที่ควรหลีกเลี่ยง และ [GitHub Workflow Delivery Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md) สำหรับกติกาส่ง PR แบบไม่ Draft, ตรวจด้วย GitHub Actions ตาม Head SHA, ไม่รอ Independent Review ที่ไม่ได้บังคับ, Merge โดยไม่ Rewrite และปิดวงจรงานให้ครบ อ่าน [Git Commit and History Policy](docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md#12-git-commit-object-and-commit-discipline) สำหรับการสร้าง commit, parent/tree, การเลื่อน ref แบบ expected-SHA และการรักษาประวัติ; บันทึกผลตรวจสกิล/คู่มือและที่มาทางประวัติศาสตร์อยู่ใน [Immutable Historical Ancestor Registry](docs/PR205_PERMANENT_IDENTITY.md#12-repository-skill-and-documentation-audit--2026-12-21)
 
 
 **Project Operating System:** เริ่มต้นที่ [PROJECT_MAP.md](PROJECT_MAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [SKILLS.md](SKILLS.md) · [DECISIONS.md](DECISIONS.md) · [TASK_STATE.md](TASK_STATE.md) · [BUILD_STATE.md](BUILD_STATE.md) · [Operator Start Here](docs/NINO_OPERATOR_START_HERE.md)
@@ -103,7 +103,7 @@ Owner-provided artwork is a visual reference, not a roster or permission source.
 
 ## NINO DEATH CODE
 
-กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) · [ตรวจบัญชี PR ทั้งหมด](docs/PR_CONSOLIDATION_LEDGER.md) — PR #205 เป็นฐานถาวร และการรับเข้าระบบต้องอาศัยหลักฐาน ไม่ใช่ความมั่นใจ
+กฎการคัดกรองการเปลี่ยนแปลงและสคริปต์ของ NINO: [อ่าน NINO DEATH CODE v1.0](house/NINO-DEATH-CODE.md) · [Historical Integration Ledger](docs/PR_CONSOLIDATION_LEDGER.md) — เก็บประวัติการรวมงานไว้เพื่อการตรวจสอบเท่านั้น ไม่ใช่คิวงานหรือฐานปฏิบัติการ; ใช้ `main` ปัจจุบันเป็นแหล่งอ้างอิงการทำงาน และใช้ Git ancestry/commit identity ตรวจสอบต้นกำเนิดทางประวัติศาสตร์
 
 ## ☕ NINO Repo Café
 ### A Place Where Intelligence Meets Engineering
