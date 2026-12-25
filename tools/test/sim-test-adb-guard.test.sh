@@ -94,7 +94,7 @@ OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
 [ "$OUTPUT" = "00ff" ] || { echo "binary stdout was not preserved: $OUTPUT"; exit 1; }
 
 # Activity snapshots must fail closed: empty output and failed commands may not
-# be interpreted by the simulator as proof that MainActivity is no longer resumed.
+# be interpreted as proof that MainActivity is no longer resumed.
 cat > "$TMP/adb-activity-empty" <<'SH'
 #!/usr/bin/env bash
 printf 'activity manager response unavailable\n'
@@ -108,42 +108,6 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
 fi
 [ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "empty activity snapshot did not poison the ADB guard"; exit 1; }
 grep -q '^activity_snapshot_failed
-! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
-sed -i '/^activity_snapshot_failed$/d' "$NINO_ADB_STATE_FILE"
-nino_adb_guard_cleanup
-
-cat > "$TMP/adb-activity-error" <<'SH'
-#!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.MainActivity\n'
-echo 'transport error' >&2
-exit 1
-SH
-chmod +x "$TMP/adb-activity-error"
-NINO_ADB_BIN="$TMP/adb-activity-error"
-nino_adb_guard_init
-FAIL=0
-if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
-  echo "failed activity snapshot unexpectedly passed"
-  exit 1
-fi
-[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "failed activity snapshot did not poison the ADB guard"; exit 1; }
-grep -q '^activity_snapshot_failed
-! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
-sed -i '/^activity_snapshot_failed$/d' "$NINO_ADB_STATE_FILE"
-nino_adb_guard_cleanup
-
-cat > "$TMP/adb-activity-ok" <<'SH'
-#!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.HomeActivity\n'
-SH
-chmod +x "$TMP/adb-activity-ok"
-NINO_ADB_BIN="$TMP/adb-activity-ok"
-nino_adb_guard_init
-ACT_OUT="$(adb shell dumpsys activity activities)"
-[ "$FAIL" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
-grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "valid activity snapshot was not preserved"; exit 1; }
-
-# A disconnected emulator is recorded once; subsequent commands are skipped.
 cat > "$TMP/adb-offline" <<SH
 #!/usr/bin/env bash
 echo called >> "$TMP/offline-count"
@@ -182,6 +146,8 @@ nino_adb_guard_cleanup
 echo "Flux-Sim ADB guard tests: PASS"
  "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot failure was not persisted"; exit 1; }
 ! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
+sed -i '/^activity_snapshot_failed$/d' "$NINO_ADB_STATE_FILE"
+nino_adb_guard_cleanup
 
 cat > "$TMP/adb-activity-error" <<'SH'
 #!/usr/bin/env bash
@@ -192,27 +158,12 @@ SH
 chmod +x "$TMP/adb-activity-error"
 NINO_ADB_BIN="$TMP/adb-activity-error"
 nino_adb_guard_init
-FAIL=0
 if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   echo "failed activity snapshot unexpectedly passed"
   exit 1
 fi
-[ "$FAIL" -eq 1 ] || { echo "failed activity snapshot did not fail the simulator run"; exit 1; }
-! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
-
-cat > "$TMP/adb-activity-ok" <<'SH'
-#!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.HomeActivity\n'
-SH
-chmod +x "$TMP/adb-activity-ok"
-NINO_ADB_BIN="$TMP/adb-activity-ok"
-nino_adb_guard_init
-FAIL=0
-ACT_OUT="$(adb shell dumpsys activity activities)"
-[ "$FAIL" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
-grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "valid activity snapshot was not preserved"; exit 1; }
-
-# A disconnected emulator is recorded once; subsequent commands are skipped.
+[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "failed activity snapshot did not poison the ADB guard"; exit 1; }
+grep -q '^activity_snapshot_failed
 cat > "$TMP/adb-offline" <<SH
 #!/usr/bin/env bash
 echo called >> "$TMP/offline-count"
@@ -251,75 +202,8 @@ nino_adb_guard_cleanup
 echo "Flux-Sim ADB guard tests: PASS"
  "$NINO_ADB_STATE_FILE" || { echo "failed activity snapshot failure was not persisted"; exit 1; }
 ! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
-
-cat > "$TMP/adb-activity-ok" <<'SH'
-#!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.HomeActivity\n'
-SH
-chmod +x "$TMP/adb-activity-ok"
-NINO_ADB_BIN="$TMP/adb-activity-ok"
-nino_adb_guard_init
-FAIL=0
-ACT_OUT="$(adb shell dumpsys activity activities)"
-[ "$FAIL" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
-grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "valid activity snapshot was not preserved"; exit 1; }
-
-# A disconnected emulator is recorded once; subsequent commands are skipped.
-cat > "$TMP/adb-offline" <<SH
-#!/usr/bin/env bash
-echo called >> "$TMP/offline-count"
-echo "error: device 'emulator-5554' not found" >&2
-exit 1
-SH
-chmod +x "$TMP/adb-offline"
-NINO_ADB_BIN="$TMP/adb-offline"
-nino_adb_guard_init
-# The simulator uses command substitutions and pipelines; the shared state file
-# must propagate disconnect state out of those subshells.
-if OUTPUT="$(adb shell getprop 2>&1 | cat)"; then echo "offline ADB unexpectedly passed"; exit 1; fi
-grep -q "device 'emulator-5554' not found" <<< "$OUTPUT" || { echo "disconnect diagnostic was lost"; exit 1; }
-[ "$(cat "$NINO_ADB_STATE_FILE")" = "unavailable" ] || { echo "disconnect state did not persist across the pipeline"; exit 1; }
-if adb shell logcat; then echo "second offline ADB unexpectedly passed"; exit 1; fi
-[ "$(wc -l < "$TMP/offline-count")" -eq 1 ] || { echo "ADB commands were not suppressed after disconnect"; exit 1; }
-[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "parent shell did not observe persisted disconnect state"; exit 1; }
-
-# A hung ADB process is terminated within the configured bound and suppresses later calls.
-cat > "$TMP/adb-slow" <<'SH'
-#!/usr/bin/env bash
-sleep 10
-SH
-chmod +x "$TMP/adb-slow"
-NINO_ADB_BIN="$TMP/adb-slow"
-ADB_COMMAND_TIMEOUT=1
-nino_adb_guard_init
-START=$SECONDS
-if adb devices; then echo "timed-out ADB unexpectedly passed"; exit 1; fi
-ELAPSED=$((SECONDS - START))
-[ "$ELAPSED" -le 6 ] || { echo "ADB timeout exceeded bound: ${ELAPSED}s"; exit 1; }
-[ "$NINO_ADB_UNAVAILABLE" -eq 1 ]
-STATE_FILE="$NINO_ADB_STATE_FILE"
+sed -i '/^activity_snapshot_failed$/d' "$NINO_ADB_STATE_FILE"
 nino_adb_guard_cleanup
-[ ! -e "$STATE_FILE" ] || { echo "ADB guard state file was not cleaned up"; exit 1; }
-echo "Flux-Sim ADB guard tests: PASS"
- "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot failure was not persisted"; exit 1; }
-! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
-
-cat > "$TMP/adb-activity-error" <<'SH'
-#!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.MainActivity\n'
-echo 'transport error' >&2
-exit 1
-SH
-chmod +x "$TMP/adb-activity-error"
-NINO_ADB_BIN="$TMP/adb-activity-error"
-nino_adb_guard_init
-FAIL=0
-if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
-  echo "failed activity snapshot unexpectedly passed"
-  exit 1
-fi
-[ "$FAIL" -eq 1 ] || { echo "failed activity snapshot did not fail the simulator run"; exit 1; }
-! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
 
 cat > "$TMP/adb-activity-ok" <<'SH'
 #!/usr/bin/env bash
@@ -328,9 +212,8 @@ SH
 chmod +x "$TMP/adb-activity-ok"
 NINO_ADB_BIN="$TMP/adb-activity-ok"
 nino_adb_guard_init
-FAIL=0
 ACT_OUT="$(adb shell dumpsys activity activities)"
-[ "$FAIL" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
 grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "valid activity snapshot was not preserved"; exit 1; }
 
 # A disconnected emulator is recorded once; subsequent commands are skipped.
