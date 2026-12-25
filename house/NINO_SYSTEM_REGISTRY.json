@@ -469,6 +469,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors verify that tools/check.js enforces file-role coverage, duplicate-description detection, file-guardrails policy checks, and aggregate pass/fail reporting. They do not prove runtime behavior, unexercised branches, or server-side branch protection."
+    },
+    {
+      "id": "APK-COMPAT-TEST-SUITE",
+      "name": "APK compatibility metadata gate regression suite",
+      "source_paths": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "test_paths": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors verify package applicationId, minimum SDK, and required arm64-v8a ABI checks, including rejection cases. They do not prove emulator boot, app runtime behavior, or ADB transport reliability."
     }
   ],
   "main_delta": [
