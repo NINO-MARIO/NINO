@@ -1142,6 +1142,19 @@
       "preserves": [
         "Existing Flux-Sim install, launcher, WebView, home-intent, crash, and screenshot assertions remain in sim-test.sh."
       ]
+    },
+    {
+      "path": "tools/ci/sim-test.sh",
+      "change": "M",
+      "purpose": "Run the Flux-Sim Android emulator acceptance flow with bounded ADB operations and fail clearly when UI evidence is missing.",
+      "rationale": "The emulator script is changed to initialize the shared ADB guard, preserve diagnostics after transport loss, and avoid tapping an invented default coordinate when UIAutomator did not identify the NINO card.",
+      "reuse_check": "Reuses the existing emulator runner, ADB executable, timeout helper, and trusted APK compatibility test entrypoint; introduces no new device permissions or alternate execution channel.",
+      "tests": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "preserves": [
+        "Existing install, launch, WebView, home-intent, crash, and screenshot assertions remain fail-closed."
+      ]
     }
   ]
 }
