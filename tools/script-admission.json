@@ -1296,7 +1296,7 @@
       "rationale": "The registry must prove that experiments cannot be executed or integrated without evidence and explicit approval, and that user-authored content is not persisted in plaintext.",
       "reuse_check": "Runs in the existing Android CI Node VM test lane and verifies the same public NINO namespace and Web Unit snapshot; no new test runner or storage layer is introduced.",
       "tests": [
-        "mim/tests/experimental-body.test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ],
       "preserves": [],
       "current_capabilities": []
