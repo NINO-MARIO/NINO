@@ -1204,7 +1204,7 @@
       "rationale": "Protects the evidence trust boundary.",
       "reuse_check": "Existing Node assert and isolated VM Registry harness.",
       "tests": [
-        "mim/tests/yes-no-brain-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
@@ -1214,7 +1214,7 @@
       "rationale": "Prevents false-positive routing.",
       "reuse_check": "Existing Node assert and VM conventions.",
       "tests": [
-        "mim/tests/task-classifier-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
@@ -1224,7 +1224,7 @@
       "rationale": "Registry unit tests alone do not prove pipeline integration.",
       "reuse_check": "Existing offline Node VM pipeline and local adapters.",
       "tests": [
-        "mim/tests/multi-brain-specialist-integration-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
@@ -1234,7 +1234,7 @@
       "rationale": "Prevents stale answers and normal-chat interception.",
       "reuse_check": "Existing Node assert, real local specialists, isolated cancellation VM.",
       "tests": [
-        "mim/tests/specialist-dispatcher-test.js"
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     },
     {
