@@ -115,8 +115,9 @@ fi
 ! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "empty activity snapshot incorrectly disabled ADB transport"; exit 1; }
 grep -Fxq available "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot changed transport state"; exit 1; }
+grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "empty activity inspection failure was not retained for final validation"; exit 1; }
 adb devices >/dev/null || { echo "ADB transport was not usable after an incomplete Activity snapshot"; exit 1; }
-nino_adb_guard_cleanup
+if (nino_adb_guard_cleanup); then echo "cleanup accepted an unverified Activity snapshot"; exit 1; fi
 
 # A non-transport command error also remains an inspection-only failure.
 cat > "$TMP/adb-activity-error" <<'SH'
@@ -137,8 +138,9 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
 fi
 ! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "inspection-only command error incorrectly disabled ADB transport"; exit 1; }
+grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed Activity inspection was not retained for final validation"; exit 1; }
 adb devices >/dev/null || { echo "ADB transport was not usable after an inspection-only command error"; exit 1; }
-nino_adb_guard_cleanup
+if (nino_adb_guard_cleanup); then echo "cleanup accepted a failed Activity inspection"; exit 1; fi
 
 cat > "$TMP/adb-activity-ok" <<'SH'
 #!/usr/bin/env bash
