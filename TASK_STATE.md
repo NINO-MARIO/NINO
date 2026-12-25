@@ -1,6 +1,6 @@
 # NINO Task State
 
-> Operational snapshot, not the authority for live GitHub state. At the start of every session, fetch main, open PRs, exact PR heads, checks and workflow runs again. Update this file after meaningful transitions and every feature PR merge.
+> Historical operational snapshot, not the authority for live GitHub state. Dated PR numbers, URLs, SHAs, and status labels below are archival evidence only—not a work queue, development-base selector, rollback target, or instruction to reopen old work. At the start of every session, fetch live `main`, discover open PRs, and verify exact heads, checks, and workflow runs again. Current `main` is the operational source of truth.
 
 ## Snapshot
 
