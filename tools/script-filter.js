@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+const {loadFileRoles,loadScriptAdmissions}=require('./registry-shards.js');
 const BASELINE_COMMIT='f562900cbbc67c802f9220d23c72e933d97a62ba';
 const BASELINE_TREE='1411a64818a30b03f76e4046d2ce08611d40d972';
 const BASELINE_COUNT=2349;
@@ -281,7 +282,7 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
   const trustedLedgerFile=resolveRepoFile(workflowRoot,ADMISSION,evidenceReal);
   if(!trustedLedgerFile.ok)return bad('trusted-base script admission ledger is missing or unsafe: '+trustedLedgerFile.reason);
   let trustedLedger;
-  try{trustedLedger=JSON.parse(fs.readFileSync(trustedLedgerFile.path,'utf8'));}catch(e){return bad('trusted-base script admission ledger cannot be parsed: '+e.message);}
+  try{trustedLedger=loadScriptAdmissions(workflowRoot);}catch(e){return bad('trusted-base script admission ledger cannot be parsed: '+e.message);}
   if(!trustedLedger||trustedLedger.schema_version!==1||trustedLedger.baseline_commit!==BASELINE_COMMIT||!Array.isArray(trustedLedger.entries))return bad('trusted-base script admission ledger schema/baseline invalid');
   const trustedPaths=new Set();
   for(const entry of trustedLedger.entries){
@@ -381,9 +382,9 @@ function run(root,base,workflowRoot){
  const rolesFile=resolveRepoFile(root,'tools/file-roles.json',rootReal);
  let ad=null,roles=null;
  if(!admissionFile.ok)errors.push('candidate script admission ledger is missing or unsafe: '+admissionFile.reason);
- else try{ad=JSON.parse(fs.readFileSync(admissionFile.path,'utf8'));}catch(e){errors.push('candidate script admission ledger cannot be parsed: '+e.message);}
+ else try{ad=loadScriptAdmissions(root);}catch(e){errors.push('candidate script admission ledger cannot be parsed: '+e.message);}
  if(!rolesFile.ok)errors.push('candidate file roles are missing or unsafe: '+rolesFile.reason);
- else try{roles=JSON.parse(fs.readFileSync(rolesFile.path,'utf8'));}catch(e){errors.push('candidate file roles cannot be parsed: '+e.message);}
+ else try{roles=loadFileRoles(root);}catch(e){errors.push('candidate file roles cannot be parsed: '+e.message);}
  const admission=ad&&roles?validateAdmissions(root,changed,ad,roles,workflowRoot):bad('admission inputs unavailable');
  if(!admission.ok)errors.push(...admission.errors);
  const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
