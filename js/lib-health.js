@@ -171,7 +171,7 @@
           if (!c || typeof c.collection_id !== 'string' || !/^nino\.collection\.[a-z0-9.-]+$/.test(c.collection_id) || collectionMap[c.collection_id]) throw new Error('Collection ID ว่าง รูปแบบผิด หรือซ้ำ');
           if (!Array.isArray(c.book_ids)) throw new Error('Collection ต้องมี book_ids เป็น array: ' + c.collection_id);
           if (c.book_ids.length > T.shelfBooks) throw new Error('Collection เกินขนาดแนะนำ ' + T.shelfBooks + ' เล่ม: ' + c.collection_id);
-          if (/pr[-_ ]?\\d+/i.test(c.collection_id)) throw new Error('Collection ID ห้ามอ้างหมายเลข PR: ' + c.collection_id);
+          if (/pr[-_ ]?\d+/i.test(c.collection_id)) throw new Error('Collection ID ห้ามอ้างหมายเลข PR: ' + c.collection_id);
           collectionMap[c.collection_id] = c;
           var seenCollectionBooks = {};
           c.book_ids.forEach(function (id) {
@@ -204,7 +204,7 @@
           if (!Array.isArray(ar.runtime_assets)) throw new Error('runtime_assets ต้องเป็น array');
           var assetSeen = {};
           ar.runtime_assets.forEach(function (p) {
-            if (typeof p !== 'string' || !p || p.charAt(0) === '/' || p.indexOf('\\\\') >= 0 || p.split('/').some(function (part) { return !part || part === '.' || part === '..'; }) || p.indexOf('skills/') === 0) throw new Error('runtime_assets มี path ไม่ปลอดภัย: ' + p);
+            if (typeof p !== 'string' || !p || p.charAt(0) === '/' || p.indexOf('\\') >= 0 || p.split('/').some(function (part) { return !part || part === '.' || part === '..'; }) || p.indexOf('skills/') === 0) throw new Error('runtime_assets มี path ไม่ปลอดภัย: ' + p);
             if (assetSeen[p]) throw new Error('runtime_assets ซ้ำ: ' + p);
             assetSeen[p] = 1;
           });
