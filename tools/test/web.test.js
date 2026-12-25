@@ -328,6 +328,7 @@ c2.ninoSys._hook();
     virtualBooks.push({ book_id: id, path: p, collection_id: collection_id });
     (i <= 6 ? opsIds : intelIds).push(id);
   }
+  virtualShelfFiles['skills/_gates.md'] = '# gates\\nrepo operations | repository task → book-01 ; repository task → book-02 ; repository task → book-03 ; repository task → book-04 ; repository task → book-05 ; repository task → book-06\\nrepo intelligence | repository task → book-07 ; repository task → book-08 ; repository task → book-09 ; repository task → book-10 ; repository task → book-11 ; repository task → book-12 ; repository task → book-13\\n';
   virtualShelfFiles['skills/_archive.json'] = JSON.stringify({
     schema_version: 1,
     collections: [
@@ -340,6 +341,10 @@ c2.ninoSys._hook();
   const virtualShelfHealth = LH.audit({ keys: () => Object.keys(virtualShelfFiles), read: k => virtualShelfFiles[k] == null ? null : virtualShelfFiles[k] }, {});
   ok(!virtualShelfHealth.issues.some(x => x.where === 'system/repo-self' && x.msg.indexOf('ชั้นนี้มี ') === 0), 'two virtual collections prevent a false physical-shelf overflow warning without moving books');
   ok(virtualShelfHealth.archive && virtualShelfHealth.archive.collections === 2 && !virtualShelfHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red'), 'virtual collections remain valid when every shelf stays within capacity');
+  const ungatedFiles = Object.assign({}, virtualShelfFiles);
+  delete ungatedFiles['skills/_gates.md'];
+  const ungatedHealth = LH.audit({ keys: () => Object.keys(ungatedFiles), read: k => ungatedFiles[k] == null ? null : ungatedFiles[k] }, {});
+  ok(ungatedHealth.issues.some(x => x.where === 'system/repo-self' && /ไม่มีประตูตัดสินใจ/.test(x.msg)), 'virtual collections suppress only overflow warnings and keep missing-gate warnings visible');
   const oversizedArchive = JSON.parse(virtualShelfFiles['skills/_archive.json']);
   oversizedArchive.collections = [{ collection_id: 'nino.collection.oversized', book_ids: opsIds.concat(intelIds) }];
   oversizedArchive.books.forEach(b => { b.collection_id = 'nino.collection.oversized'; });
