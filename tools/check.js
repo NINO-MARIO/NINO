@@ -201,17 +201,7 @@ if (MN && exists('tools/file-roles.json')) {
   else warn('NOW.md เก่ากว่าโค้ด (CI ไม่ล้ม) — รัน: node tools/make-now.js แล้วส่งใหม่');
   const exts = /\.(js|css|html|json|md)$/, skip = /^(skills|icons|ai|tools|android|\.github)/;
   const home = files.filter(f => exts.test(f) && !skip.test(f) && !['home.json', 'data-trash.json', 'make-manifests.py', 'offline-files.json'].includes(path.basename(f))).sort();
-  let runtimeAssets = [];
-  if (exists('skills/_archive.json')) {
-    try {
-      const archive = JSON.parse(rd('skills/_archive.json'));
-      if (archive.runtime_assets !== undefined && !Array.isArray(archive.runtime_assets)) fail('skills/_archive.json runtime_assets ต้องเป็น array');
-      runtimeAssets = Array.isArray(archive.runtime_assets) ? archive.runtime_assets : [];
-      const badAssets = runtimeAssets.filter((p, i) => typeof p !== 'string' || !p || p.includes('\\') || p.startsWith('/') || p.startsWith('skills/') || p.split('/').some(part => !part || part === '.' || part === '..') || !files.includes(p) || runtimeAssets.indexOf(p) !== i);
-      if (badAssets.length) fail('skills/_archive.json runtime_assets มี path ผิด ซ้ำ หรือไม่มีจริง: ' + badAssets.join(', '));
-    } catch (e) { fail('อ่าน skills/_archive.json ไม่ได้: ' + e.message); }
-  }
-  const sk = files.filter(f => f.startsWith('skills/') && path.basename(f) !== 'manifest.json').concat(runtimeAssets).sort();
+  const sk = files.filter(f => f.startsWith('skills/') && path.basename(f) !== 'manifest.json').sort();
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const drift = [];
   if (exists('home.json') && !eq(JSON.parse(rd('home.json')), home)) drift.push('home.json');
@@ -245,16 +235,10 @@ section('skill library structure');
   }
   const OW = 'skills/_overwrite.json';
   if (exists(OW)) { for (const f of JSON.parse(rd(OW)).files) { if (!exists(f)) fail(OW + ' ชี้ไฟล์ที่ไม่มี: ' + f); else ok(); } }
-  if (MN && exists('js/archive-library.js') && books.length) {
-    const source = rd('js/archive-library.js');
-    const cap = /var CAP_INDEX=(\d+);/.exec(source);
-    const dynamicIndex = /function archiveIndex\(args\)/.test(source) && /name==='skill_index'/.test(source);
-    const promptBlock = /function promptBlock\(\)\{([\s\S]*?)\n\}/.exec(source);
-    const summaryOnly = !!promptBlock && /archivePromptSummary\(\)/.test(source) && !/\bindex\(\)\.slice/.test(promptBlock[1]);
-    if (!cap) fail('js/archive-library.js: missing bounded CAP_INDEX');
-    else if (+cap[1] > 6200) fail('js/archive-library.js: CAP_INDEX exceeds the 6200-character compact-index budget');
-    else if (!dynamicIndex || !summaryOnly) fail('js/archive-library.js: archive prompt must stay summary-only and expose on-demand skill_index');
-    else ok();
+  if (MN && exists('skill-lib.js') && books.length) {
+    const cap = /index\(\)\.slice\(0,(\d+)\)/.exec(rd('skill-lib.js'));
+    const len = MN.libraryForPrompt(ROOT, +(cap ? cap[1] : 6200)).join('\n').length;
+    if (!cap) fail('skill-lib.js: หา index().slice(0,N) ไม่เจอ'); else if (len > +cap[1]) fail('สารบัญสกิลยาว ' + len + ' > ' + cap[1] + ' ตัวอักษร — AI จะไม่เห็นเล่มท้ายๆ (ย่อคำอธิบายหรือเพิ่มเพดานใน skill-lib.js)'); else ok();
   }
 }
 
