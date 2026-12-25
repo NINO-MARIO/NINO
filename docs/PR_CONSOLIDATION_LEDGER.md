@@ -1,13 +1,13 @@
-# NINO PR Consolidation Ledger
+# NINO Historical Integration Ledger
 
-**สถานะเอกสาร:** Historical consolidation snapshot from the PR #291 integration period, not the live PR queue. The tables below preserve what was known during that consolidation; later PR states and exact-head evidence must be checked on GitHub before acting. In particular, do not interpret old `Open`/`Draft` labels or the old #291 bootstrap wording as current remote state.
+**สถานะเอกสาร:** Historical integration archive from the consolidation period, not the live PR queue. PR numbers, URLs, branch names, statuses, and SHAs in this file are preserved as historical audit metadata only. They must never be used as a current task selector, development base, rollback target, or instruction to reopen/recreate work. Discover current PRs and verify exact base/head SHAs and checks directly from GitHub before acting. Old `Open`/`Draft` labels and bootstrap notes are not current remote state.
 
 วันที่ snapshot เดิม: 2026-12-22  
-เป้าหมาย: รวบรวมความสามารถจาก PR ที่ยังเปิดและ PR เก่าที่ปิดแบบไม่ merge โดยรักษา #205, #290 และ PR รวมงาน #291
+เป้าหมายในเวลานั้น: บันทึกการรวบรวมความสามารถจาก PR ที่เปิดอยู่และ PR เก่าที่ปิดแบบไม่ merge โดยรักษา immutable ancestor, historical integration checkpoint และประวัติการรวมงานในช่วงนั้น
 
 ## Immutable history and integration lane
 
-- PR #205 merge commit: `f562900cbbc67c802f9220d23c72e933d97a62ba`. It remains an ancestor and is not rewritten.
+- Immutable historical-ancestor merge commit: `f562900cbbc67c802f9220d23c72e933d97a62ba`. It remains in Git ancestry and is never rewritten.
 - PR #290 merge commit / current main baseline at branch creation: `aabafd5ac3b337c99b3393808430bfdc492de7b2`. Keep this checkpoint for rollback/reference.
 - PR #291 branch: `integration/nino-consolidation-291`, based directly on the recorded main SHA above.
 - No force-push, reset, rebase of main, remote-ref deletion, or commit-history rewrite is part of this consolidation.
@@ -16,7 +16,7 @@
 
 | PR | Capability | Disposition in #291 or current main | Boundary / evidence |
 |---|---|---|---|
-| #212 | ChatGPT ↔ Claude continuity log, including Claude Entry 006 | Partially integrated; main contains Entries 001–005, but the unique Claude-authored Entry 006 on current PR #212 head `bb9a848c2cce9da7c412325cce7f038018e0cfc4` is not present on main | PR #212 is based on the old PR #205 head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`. Keep open until Entry 006 is reviewed/imported as a historical append or the owner elects to archive it; do not overwrite earlier authors' entries. |
+| #212 | ChatGPT ↔ Claude continuity log, including Claude Entry 006 | Partially integrated; main contains Entries 001–005, but the unique Claude-authored Entry 006 on current PR #212 head `bb9a848c2cce9da7c412325cce7f038018e0cfc4` is not present on main | PR #212 is based on the old historical-ancestor head `a7803a4d1f890012ef8b53ec3b2833cced9d318e`. Keep open until Entry 006 is reviewed/imported as a historical append or the owner elects to archive it; do not overwrite earlier authors' entries. |
 | #213 | Perspective Log and bounded call-budget primitives | Integrated in #291: `house/perspective-log.js`, tests, House test entrypoint | In-process advisory only; not a provider-call security boundary |
 | #220 | APK metadata summary | Closed / Unmerged as superseded after verification | Both workflow mirrors on main contain the same signer-summary step using `NINO_APK_CERT_SHA256`; a PR comment records the evidence. |
 | #224 | RepoScout/Multi-Brain audit and skill notebooks | Selected audit and notebook improvements integrated in #291; operator/plan docs updated with a fresh #291 status note | Stale generated `ai/manifest.json` was not copied; current status is explicitly marked proposed |
@@ -25,7 +25,7 @@
 | #227 | Deterministic Task Graph | Integrated in #291 | Structural/read-only graph only; no task claim, lease, dispatch, or worker execution |
 | #228 | Worker Coordination v1 design | Integrated in #291 as `docs/WORKER_COORDINATION_V1.md` | Design-only; no autonomous dispatch or resource reservation |
 | #245 | Same-task collaboration and fail-closed lane checker | #291 integrates the upgraded `lane-check.py`, `lanes.json` same-task contract, and offline self-test wired into House CI | Path groups are technical collision boundaries, not task ownership. Coordination was posted to Issue #204 (comment `7920481051`) and shared-path review was declared in Issue #166; posting is not acknowledgement. |
-| #251 | Script Water Treatment, PR #205 baseline, capability-to-test map, plus focused MiM/Android cancellation regressions | #291 integrates the all-main-PR trusted admission workflow, MiM uncertainty/cancellation regression, request-scoped `BridgeLlmCancellationRegistry` with JVM tests, and admission records for every changed script including exact PR #205 capability-preservation IDs | Main's existing trusted admission workflow only triggers on `candidate/**` pushes. The new `pull_request_target` workflow is sourced from trusted main and starts protecting subsequent PR events after #291 merges; it cannot execute from its own unmerged workflow file. |
+| #251 | Script Water Treatment, immutable-ancestor baseline, capability-to-test map, plus focused MiM/Android cancellation regressions | #291 integrates the all-main-PR trusted admission workflow, MiM uncertainty/cancellation regression, request-scoped `BridgeLlmCancellationRegistry` with JVM tests, and admission records for every changed script including exact ancestor capability-preservation IDs | Main's existing trusted admission workflow only triggers on `candidate/**` pushes. The new `pull_request_target` workflow is sourced from trusted main and starts protecting subsequent PR events after #291 merges; it cannot execute from its own unmerged workflow file. |
 | #252 | NINO DEATH CODE and Repo Café documentation | NINO DEATH CODE integrated in #291 and linked from README | Repo Café image assets were not copied because their original bytes were not available in the text-only workflow |
 | #253 | Terminal Agent 100-commit workspace | Workspace implementation already present on main; updated current behavior guide added in #291 | Main helper additionally supports candidate worktrees and trusted Script Water Treatment; remote history remains full |
 | #255–#260 | Parallel admission scheduler, worktree/evidence hardening, and scheduler tests | Not integrated; no separate scheduler added | Current trusted workflow already verifies the source run, exact candidate/main SHAs, branch head, diff digest, clean worktrees and generated-path symlinks, then runs `trusted-static-admission` and `trusted-regression` as independent parallel jobs. The proposed scheduler repeats static/core and Android-unit gates and adds a separate evidence artifact; its canonical output-path protection only applies to that new artifact, which the current DAG does not need. Reconsider only if a measured gap remains after the existing job evidence is audited. |
@@ -71,7 +71,7 @@
 
 ## Deliberately excluded capabilities
 
-1. **No destructive history cleanup.** Commit ancestry is not a PR list. Squashing or deleting old commits would rewrite provenance and risk the required #205/#290 checkpoints.
+1. **No destructive history cleanup.** Commit ancestry is not a PR list. Squashing or deleting old commits would rewrite provenance and risk the required historical ancestry/integration checkpoints.
 2. **No unsafe trial bot.** The #157 workflow's write-capable probe push is not included.
 3. **No unverified paid provider.** #266 remains out until its model/default, billing implications, API contract and exact-head tests are corrected and explicitly approved.
 4. **No duplicate scheduler.** The current trusted admission workflow already separates static admission and regression into independent jobs after metadata generation. A new scheduler must demonstrate a real missing capability before it can be justified.

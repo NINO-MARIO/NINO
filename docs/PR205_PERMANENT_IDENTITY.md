@@ -1,29 +1,29 @@
-# NINO Permanent Identity — PR #205 Ancestry and System Registry
+# NINO Immutable Historical Ancestor — Capability Provenance and System Registry
 
 **Status:** Canonical preservation and integration charter  
 **Repository:** `NINO-MARIO/NINO`  
-**Immutable PR #205 merge ancestor:** `f562900cbbc67c802f9220d23c72e933d97a62ba`  
+**Immutable historical-ancestor commit:** `f562900cbbc67c802f9220d23c72e933d97a62ba`  
 **Permanent archive ref:** `archive/pr205-immutable-ancestor` (created directly at the immutable ancestor SHA)  
 **Forward development:** `main` and reviewed integration branches only
 
 ## 1. Non-negotiable ancestry rule
 
-PR #205 is the permanent ancestral source of NINO's original capabilities, structures, scripts, skills, contracts, and engineering history.
+The immutable historical ancestor is the permanent source of NINO's original capabilities, structures, scripts, skills, contracts, and engineering history.
 
-- Never delete PR #205, its merge commit, its ancestry, or its historical evidence.
-- Never rewrite, force-push over, amend, retarget, or otherwise mutate PR #205 or its ancestors.
+- Never delete the immutable ancestor's merge commit, ancestry, or historical evidence.
+- Never rewrite, force-push over, amend, retarget, or otherwise mutate the immutable ancestor or its ancestors.
 - The exact immutable merge commit is `f562900cbbc67c802f9220d23c72e933d97a62ba`.
-- The branch `archive/pr205-immutable-ancestor` is an additional stable Git reference to that exact commit. It is not a substitute for the original PR or its merge history.
+- The branch `archive/pr205-immutable-ancestor` is an additional stable Git reference to that exact commit. It preserves Git provenance independently of any pull-request record.
 - All new work must move forward from current `main`; migration means audited forward-porting, adaptation, or explicit reuse—not rewriting the ancestor.
 - Do not weaken repository branch protection or rulesets as part of this charter.
 
 ### Immutable ancestry is not a rollback target
 
-The PR #205 tree manifest is **historical provenance**, not a specification of the desired current `main` tree. A path appearing in the ancestor inventory does not mean its descendant implementation must remain byte-for-byte identical, and a failed registry check must never be “fixed” by blindly restoring an old ancestor blob.
+The immutable-ancestor tree manifest is **historical provenance**, not a specification of the desired current `main` tree. A path appearing in the ancestor inventory does not mean its descendant implementation must remain byte-for-byte identical, and a failed registry check must never be “fixed” by blindly restoring an old ancestor blob.
 
 - Preserve `ancestor_blob_sha` as historical evidence and track `current_main_blob_sha` / successor evidence separately.
-- New capabilities and successor implementations must continue forward on descendants of current `main`; do not collapse them into a copy of PR #205.
-- The current registry intentionally pins the root `Skill.md`, `skills/manifest.json`, and 39 existing `Skill.md` definitions. Keep those pinned snapshots unchanged during ordinary feature work. If the owner later authorizes skill-system evolution, use a separate, explicit registry-migration design that retains all original ancestor hashes and historical evidence; never rewrite PR #205.
+- New capabilities and successor implementations must continue forward on descendants of current `main`; do not collapse them into a copy of the historical ancestor.
+- The current registry intentionally pins the root `Skill.md`, `skills/manifest.json`, and 39 existing `Skill.md` definitions. Keep those pinned snapshots unchanged during ordinary feature work. If the owner later authorizes skill-system evolution, use a separate, explicit registry-migration design that retains all original ancestor hashes and historical evidence; never rewrite the historical ancestor.
 - A baseline mismatch is a diagnostic signal. Inspect which contract is protected, whether a successor is allowed, and why the mismatch occurred before changing anything. Never weaken a gate or revert useful descendant work merely to make a historical snapshot check green.
 
 This distinction protects both sides of NINO's identity: **the ancestor remains immutable, while the system on current `main` continues to evolve.**
@@ -33,7 +33,7 @@ This distinction protects both sides of NINO's identity: **the ancestor remains 
 Every NINO subsystem must be discoverable through a traceable registry that records:
 
 1. **Identity:** stable system ID, name, purpose, owner/boundary, and lifecycle status.
-2. **Source:** canonical source paths and their historical PR #205 provenance where applicable.
+2. **Source:** canonical source paths and their historical ancestor provenance where applicable.
 3. **Dependencies:** imports, runtime entry points, producers, consumers, adapters, and native bridges.
 4. **Capabilities:** what it can actually do, and what it explicitly cannot do.
 5. **Evidence:** tests, workflows, exact commit SHA, device/browser observations, and known limitations.
@@ -44,16 +44,16 @@ A filename, design document, schema test, PR description, or passing unrelated C
 
 ## 3. Immutable source inventory and provenance
 
-The repository's checked-in baseline `tools/baselines/pr205-tree.json` is the machine-readable path-and-blob-SHA inventory for the PR #205 ancestor:
+The repository's checked-in baseline `tools/baselines/pr205-tree.json` is the machine-readable path-and-blob-SHA inventory for the immutable ancestor:
 
 - Ancestor tree SHA: `1411a64818a30b03f76e4046d2ce08611d40d972`
 - Snapshot records: **2,349 files**
-- PR #205 changed paths: **77**
+- Ancestor-related changed paths: **77**
 - The baseline records each path, Git mode, blob SHA, and size. It is a provenance manifest, not a second copy of all file bytes; the Git ancestor and archive ref preserve the actual content.
 
 The ancestor spans the Android application and native bridge, WebView/UI, JavaScript systems, MiM, House coordination and delivery, tools and CI, skills, research/docs, and game/assets. The inventory includes, among others, 120 files under `skills/`, 109 under `mim/`, 107 under `android/`, 94 under `js/`, 22 under `house/`, and 345 under `tools/`. Large asset families are part of the historical identity too; they must not be silently omitted from a completeness audit.
 
-## 4. PR #205 capability map — starting evidence
+## 4. Ancestor capability map — starting evidence
 
 The checked-in `house/pr205-capability-test-map.json` records 11 direct source-to-test relationships. “Direct” means the named tests exercise the stated contract; it does not claim every production path is live.
 
@@ -90,7 +90,7 @@ MiM is NINO's user-taught personal knowledge and memory system. It is not to be 
 
 ## 6. Integration rules for every existing and future subsystem
 
-- Inventory all files from the ancestor snapshot, not only files changed by PR #205. The 77 changed paths identify the PR delta; the 2,349-file tree identifies the full ancestral repository state.
+- Inventory all files from the ancestor snapshot, not only the 77 ancestor-related changed paths; the 2,349-file tree identifies the full ancestral repository state.
 - For each subsystem, compare ancestor path/blob SHA with current `main`, inspect current source and callers, and classify it as preserved, evolved, migrated, superseded, missing, or not yet audited.
 - A successor must declare the predecessor IDs and prove compatibility with focused regression tests before the old capability is considered replaced.
 - Preserve original scripts and skills as usable source or explicitly mapped successors. Never import unreviewed scripts merely because they are present in the ancestor.
@@ -123,14 +123,14 @@ Update this registry as integrations are proven. Do not mark a subsystem complet
 
 ---
 
-**Preservation statement:** PR #205 and commit `f562900cbbc67c802f9220d23c72e933d97a62ba` remain the immutable historical source. This registry is a forward-only map for understanding and selectively integrating the complete NINO system without erasing its identity or history.
+**Preservation statement:** The immutable historical ancestor and commit `f562900cbbc67c802f9220d23c72e933d97a62ba` remain the immutable historical source. This registry is a forward-only map for understanding and selectively integrating the complete NINO system without erasing its identity or history.
 
 
 ## 9. Verified post-ancestor evolution already present on current main
 
-A Git compare from the immutable ancestor to current `main` reports **117 commits ahead, zero behind, with the exact PR #205 commit as merge base**, and 49 distinct changed paths. This confirms the current line descends from the ancestor; it does not by itself prove every new subsystem is runtime-wired.
+A Git compare from the immutable ancestor to current `main` reports **117 commits ahead, zero behind, with the exact immutable-ancestor commit as merge base**, and 49 distinct changed paths. This confirms the current line descends from the ancestor; it does not by itself prove every new subsystem is runtime-wired.
 
-The most important MiM evolution found in that delta is a four-part multi-brain pipeline. These are successors/extensions to the PR #205 Brain Registry and must be preserved as one coherent capability family:
+The most important MiM evolution found in that delta is a four-part multi-brain pipeline. These are successors/extensions to the ancestor Brain Registry and must be preserved as one coherent capability family:
 
 | Stable ID | Current source | Observed responsibility | Existing evidence | Explicit limit |
 |---|---|---|---|---|
@@ -156,7 +156,7 @@ The complete 49-path list is available from GitHub's exact comparison between `f
 
 Added **`house/NINO_SYSTEM_REGISTRY.json`** and its integrity test **`tools/test/pr205-system-registry.test.js`**.
 
-The registry is anchored to exact current-main snapshot `4a1007f9b5a610e099318694daa0c63b9b4894e2` and the immutable PR #205 ancestor. It contains:
+The registry is anchored to exact current-main snapshot `4a1007f9b5a610e099318694daa0c63b9b4894e2` and the immutable historical ancestor. It contains:
 
 - **2,349/2,349** ancestral file records, each retaining path, Git mode, byte size, ancestor blob SHA, current-main status, and current-main blob SHA.
 - **49** post-ancestor changed paths: **33 additions and 16 modifications**. No deletion was reported in this comparison.
@@ -165,7 +165,7 @@ The registry is anchored to exact current-main snapshot `4a1007f9b5a610e09931869
 - **39 skill definitions** indexed by stable slug, category, path, summary, and exact Git blob SHA; the skill manifest contains 119 managed paths, and the root `Skill.md` policy has its own separate pinned SHA.
 - A clear evidence policy separating contract tests, loader-order proof, and true runtime proof.
 
-The inventory covers every ancestral path, including assets and skills; it is not limited to PR #205's 77 changed paths. The current-main comparison is frozen to the recorded snapshot SHA so later main changes cannot silently rewrite historical evidence. A future refresh must create a new dated/sha-pinned snapshot rather than mutate this record in place.
+The inventory covers every ancestral path, including assets and skills; it is not limited to the 77 ancestor-related changed paths. The current-main comparison is frozen to the recorded snapshot SHA so later main changes cannot silently rewrite historical evidence. A future refresh must create a new dated/sha-pinned snapshot rather than mutate this record in place.
 
 The integrity test checks every ancestral path and blob SHA against the original baseline, checks every current-main delta blob SHA, checks capability-map cardinality, and checks that all four MiM modules are actually referenced by `chat.html` and the loader-order test.
 
@@ -196,7 +196,7 @@ Evidence status: `verified-contract`. Exact head `60749dabfbcebd758f519e72c59a42
 
 This audit inspected the current `main` inventory and the active PR #272 candidate branch. The observed baseline for this audit was:
 - `main`: `931a94f9a4b178de8843f5b1dcdd4f2631281ae4`
-- immutable PR #205 ancestor: `f562900cbbc67c802f9220d23c72e933d97a62ba`
+- immutable historical ancestor: `f562900cbbc67c802f9220d23c72e933d97a62ba`
 - PR #272 head at audit start: `4b3e58f1a6311f123a473101fcc4b1d687d152e7`
 
 The repository tree contained 39 skill books with 39 paired `Skill.md` definitions and 39 paired `notebook.md` files. The curated project documentation inventory contained 37 root, `docs/`, `house/`, and `mim/` guide/manual files. The inventory and content of all 39 skill definitions and all 39 notebooks were inspected; the documentation set was fetched and cross-checked for policy, status, provenance, and stale operational instructions.
@@ -206,7 +206,7 @@ The repository tree contained 39 skill books with 39 paired `Skill.md` definitio
 - The root `Skill.md`, `skills/manifest.json`, and the 39 skill definitions are pinned by the current system-registry integrity test. Preserve their existing blobs during ordinary development.
 - The skill library consistently uses short trigger descriptions, paired notebooks, explicit safety boundaries, and progressive disclosure for longer supporting material.
 - `house/CODEMAP.md`, `NOW.md`, and manifests are generated artifacts; use their canonical generators rather than hand-editing them.
-- The PR #205 baseline is historical provenance, not the desired current tree. Current successors must be assessed against their actual source, callers, tests, and permissions.
+- The immutable-ancestor baseline is historical provenance, not the desired current tree. Current successors must be assessed against their actual source, callers, tests, and permissions.
 - MiM's user-taught knowledge and private user material remain private by default and must not be committed or exported without explicit, scoped consent.
 
 ### Conflicts and stale-status hazards
@@ -221,10 +221,10 @@ The repository tree contained 39 skill books with 39 paired `Skill.md` definitio
 
 ### Change-control decisions
 
-- No changes were made to PR #205, its merge commit, or its ancestry.
+- No changes were made to the immutable ancestor, its merge commit, or its ancestry.
 - No root `Skill.md`, skill definition, skill notebook, `skills/manifest.json`, or `house/CAPABILITIES-LOCKED.md` was edited.
 - No new parallel Git engine or commit subsystem was introduced; the Git commit policy documents the existing Git object/ref model and the connected GitHub Git Database API path.
-- The audit does not claim that every design proposal is runtime implemented, that a Terminal Agent shell is connected, or that every PR #205 capability has been re-executed.
+- The audit does not claim that every design proposal is runtime implemented, that a Terminal Agent shell is connected, or that every ancestral capability has been re-executed.
 
 ### Candidate admission result observed during this audit
 

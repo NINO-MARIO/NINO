@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "tools/test/dependency-impact.test.js",
+      "change": "M",
+      "purpose": "Verify dependency-impact analysis and repository session-continuity invariants across documented handoff and provenance contracts.",
+      "rationale": "The terminology migration changes durable operator contracts; this regression test must ensure immutable ancestry remains preserved while live main remains the operational source of truth.",
+      "reuse_check": "Extends the existing dependency-impact and continuity regression test; reuses the current graph builder, Node assert conventions, and House workflow instead of introducing a new test runner.",
+      "tests": [
+        "tools/test/dependency-impact.test.js"
+      ]
+    }
+  ]
+}

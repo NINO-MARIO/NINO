@@ -10,8 +10,8 @@
 2. **Read the project operating snapshot.** Read `PROJECT_MAP.md`, `TASK_STATE.md`, `BUILD_STATE.md`, and `SKILLS.md` for navigation, current work/PR/build state, and skill routing. Then use `NOW.md` and `house/CODEMAP.md` as generated navigation aids; do not hand-edit them, and revalidate important claims against their source files.
 3. **Read the collaboration and operator contracts.** `docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md` defines the owner/operator roles and NINO-first direction. `docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md` defines the required structural investigation, root-cause repair, evidence discipline, visual reporting, and handoff behavior. `docs/NINO_COGNITIVE_OPERATING_LAYER.md` maps existing context, memory, knowledge, retrieval, orchestration, tools, and evaluation boundaries before runtime integration.
 4. **Read the reality snapshot.** `docs/NINO_PHASE0_REALITY_MAP.md` records an initial evidence snapshot. It is not a live service dashboard; verify relevant callers, runtime paths, and tests on current `main`.
-5. **Treat the PR consolidation ledger as historical.** `docs/PR_CONSOLIDATION_LEDGER.md` records a dated #291-era snapshot plus a continuation note; it is not the live PR queue. Check GitHub for current PR state.
-6. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents the historical PR #295 bootstrap and PR #296 verification. The live workflow and Merge Guard—not the historical proposal text—govern current admission.
+5. **Treat the Historical Integration Ledger as an archive.** `docs/PR_CONSOLIDATION_LEDGER.md` records dated integration history; identifiers inside it are archival metadata only, never a live work queue, development base, rollback target, or instruction to reopen old work. Discover current PRs and verify their exact base/head SHAs and checks directly from GitHub each session.
+6. **Read the trusted-admission decision record when touching PRs or CI.** `docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md` documents a historical one-time trusted-admission bootstrap and its verification. The live workflow and Merge Guard—not historical PR identifiers or proposal text—govern current admission.
    **Automatic Check Runs routing:** for every new or updated PR and any missing/stale/failed Check Runs, invoke `github-ops` and follow its Trusted PR Check Runs and recovery ladder. The historical one-time bootstrap is resolved; normal PRs must use the default-branch event-driven trusted workflow, exact-head admission, and the existing Merge Guard without a recurring exception.
 
 7. **Use the current top section of `HANDOFF.md` for NINO-specific operating rules.** Its dated entries below the archive marker are historical notes, not a live task queue; do not resume old pending items without checking current GitHub state.
@@ -74,7 +74,7 @@ This is not permission to treat source code alone as proof of runtime behavior. 
 - The RepoScout skill and audit/operator documents describe tooling and a plan; they do not prove a separately running RepoScout service.
 - Do not claim a separate Code Explorer consumer until a real source caller is located and verified.
 - `tools/terminal-agent-workspace.sh` is a host-side helper, not an OS sandbox and not proof that Android WebView or a hosted Terminal Agent invokes it.
-- `house/NINO_SYSTEM_REGISTRY.json` contains a PR #205 historical provenance snapshot (including its pinned commit); do not repin it to current `main` or treat it as a live current-state index without first deciding its intended provenance.
+- `house/NINO_SYSTEM_REGISTRY.json` contains an immutable-ancestor provenance snapshot (including its pinned commit); do not repin it to current `main` or treat it as a live current-state index without first deciding its intended provenance.
 - A House/MiM registry, protocol, test suite, or UI proves only the contract it exercises—not live provider participation, external dispatch, production lease enforcement, or end-to-end behavior.
 
 ## Non-negotiable operating boundaries
@@ -88,7 +88,7 @@ This is not permission to treat source code alone as proof of runtime behavior. 
 - Never claim live provider, device, browser, House, MiM, or Terminal Agent behavior from a unit test or architecture contract alone.
 - Keep private user knowledge, credentials, and conversation data out of repository artifacts.
 - Regenerate generated files from their authoritative inputs; never edit generated outputs manually.
-- PR #205 is immutable historical provenance, not a frozen architecture template.
+- The immutable historical ancestor is provenance, not a frozen architecture template or operational base.
 
 ## What every handoff must preserve
 
