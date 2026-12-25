@@ -1,9 +1,10 @@
 # allied-ai-accession
-When onboarding an external AI or validating its acceptance receipt, read the full accession protocol and coexistence handbook before granting non-read-only scope.
+When onboarding an external AI or reviewing its acceptance receipt, read the accession protocol before granting scope.
 
 ## Purpose
 
-Use this skill when onboarding an AI/provider/agent from another base into NINO work, preparing an invitation, validating an acceptance receipt, or coordinating an already admitted allied collaborator.
+Use this skill when onboarding an AI/provider/agent from another base into NINO work, preparing an invitation, validating an acceptance receipt, or coordinating
+an already admitted allied collaborator.
 
 The binding sources are:
 - `docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md`
@@ -19,7 +20,8 @@ Read both in full before administering a non-read-only admission.
 4. Capture exact revisions/content hashes and prepare a read-and-acceptance receipt. A link or summary is not proof of reading.
 5. Reconcile live repository state, open PRs, changed paths, branch ownership, dependencies, and exact base/head SHAs.
 6. Classify the requested interaction: guest orientation, read-only inspection, scoped contribution, delegated operation, or maintainer action.
-7. Verify the task envelope: owner/delegation reference, task ID, lane, target, allowed paths, tools, privacy class, side effects, acceptance criteria, and handoff.
+7. Verify the task envelope: owner/delegation reference, task ID, lane, target, allowed paths, tools, privacy class, side effects, acceptance criteria, and
+   handoff.
 8. Grant only the stage and scope supported by actual host permissions and owner delegation.
 9. Preserve parallel lanes, avoid shared-file races, and use a focused feature branch/PR for source changes.
 10. Verify exact-head evidence and produce a durable handoff.
@@ -64,8 +66,10 @@ No admission stage grants automatic merge, release, deployment, secret, permissi
 
 ## Review and revocation
 
-Review admission when the provider/runtime changes, policy is materially updated, task scope expands, evidence becomes stale, or an incident occurs. Narrow or revoke NINO-specific access through actual host/provider controls when needed. Preserve attribution and independent identity.
+Review admission when the provider/runtime changes, policy is materially updated, task scope expands, evidence becomes stale, or an incident occurs. Narrow or
+revoke NINO-specific access through actual host/provider controls when needed. Preserve attribution and independent identity.
 
 ## Completion
 
-A successful accession is a documented, scope-specific relationship, not identity fusion or permanent allegiance. Record the collaborator's stage, task, lane, delegation expiry/conditions, accepted policy revision, and handoff. Report unknowns honestly.
+A successful accession is a documented, scope-specific relationship, not identity fusion or permanent allegiance. Record the collaborator's stage, task, lane,
+delegation expiry/conditions, accepted policy revision, and handoff. Report unknowns honestly.
