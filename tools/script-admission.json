@@ -993,9 +993,9 @@
     {
       "path": "mim/tests/brain-registry-adapters-test.js",
       "change": "M",
-      "purpose": "Keep the compatibility adapter contract suite as the House CI entrypoint and include the dedicated Math Brain regression suite.",
-      "rationale": "The added adapter must be exercised by an existing trusted workflow without editing protected workflow definitions.",
-      "reuse_check": "Reuses the existing House CI adapter-test command and Node assert/VM harness; the focused Math Brain suite is required from this established entrypoint.",
+      "purpose": "Run YES/NO, classifier, pipeline integration, and dispatcher suites from existing House adapter entrypoint.",
+      "rationale": "New tests must execute in trusted CI.",
+      "reuse_check": "Reuses existing House workflow and Node VM test convention.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
       ],
@@ -1021,9 +1021,9 @@
     {
       "path": "mim/tests/loader-order-test.js",
       "change": "M",
-      "purpose": "Verify critical MiM script ordering, including Skills loading before the Registry adapters that consume its deterministic Math API.",
-      "rationale": "Math Brain registration depends on NINO.Skills.calculate being present before the adapter file executes; the actual chat.html order is now protected by a direct regression.",
-      "reuse_check": "Extends the existing loader-order test; no new test framework or runtime dependency.",
+      "purpose": "Assert dependency order and Service Worker discovery for the new specialist modules.",
+      "rationale": "Protects actual runtime loading.",
+      "reuse_check": "Extends existing loader contract; no new loader.",
       "tests": [
         "mim/tests/loader-order-test.js"
       ],
@@ -1163,6 +1163,109 @@
       "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
       "tests": [
         "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/70-yes-no-brain.js",
+      "change": "A",
+      "purpose": "Register a local-only YES/NO/UNKNOWN evidence-summary specialist with bounded inputs and explicit abstention.",
+      "rationale": "Missing or conflicting evidence must never become a binary verdict.",
+      "reuse_check": "Reuses BrainRegistry; no network, personal memory, provider, or duplicate decision engine.",
+      "tests": [
+        "mim/tests/yes-no-brain-test.js",
+        "mim/tests/multi-brain-specialist-integration-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/71-task-classifier.js",
+      "change": "A",
+      "purpose": "Conservatively classify exact arithmetic and evidence-required factual yes/no questions.",
+      "rationale": "False-positive specialist routing must not intercept ordinary chat or manufacture evidence.",
+      "reuse_check": "Pure local classifier reuses existing Math and YES/NO adapters; no storage/network access.",
+      "tests": [
+        "mim/tests/task-classifier-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/72-specialist-dispatcher.js",
+      "change": "A",
+      "purpose": "Dispatch bounded local specialist requests through existing Multi-Brain with cancellation and stale-turn suppression.",
+      "rationale": "Callable specialists are not user capabilities until the real chat path invokes them.",
+      "reuse_check": "Reuses TaskClassifier, BrainRegistry cancellation, and NINO.MultiBrain; no second router or provider path.",
+      "tests": [
+        "mim/tests/specialist-dispatcher-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/yes-no-brain-test.js",
+      "change": "A",
+      "purpose": "Verify YES/NO/UNKNOWN evidence summaries, malformed inputs, conflicts, bounds, and abstention.",
+      "rationale": "Protects the evidence trust boundary.",
+      "reuse_check": "Existing Node assert and isolated VM Registry harness.",
+      "tests": [
+        "mim/tests/yes-no-brain-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/task-classifier-test.js",
+      "change": "A",
+      "purpose": "Verify exact arithmetic, evidence-required questions, ordinary chat passthrough, and bounds.",
+      "rationale": "Prevents false-positive routing.",
+      "reuse_check": "Existing Node assert and VM conventions.",
+      "tests": [
+        "mim/tests/task-classifier-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/multi-brain-specialist-integration-test.js",
+      "change": "A",
+      "purpose": "Verify Math and YES/NO through real Router -> Model Room with provenance and abstention.",
+      "rationale": "Registry unit tests alone do not prove pipeline integration.",
+      "reuse_check": "Existing offline Node VM pipeline and local adapters.",
+      "tests": [
+        "mim/tests/multi-brain-specialist-integration-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-dispatcher-test.js",
+      "change": "A",
+      "purpose": "Verify Math dispatch, evidence gating, ordinary chat, cancellation, stale-turn suppression, and capacity.",
+      "rationale": "Prevents stale answers and normal-chat interception.",
+      "reuse_check": "Existing Node assert, real local specialists, isolated cancellation VM.",
+      "tests": [
+        "mim/tests/specialist-dispatcher-test.js"
+      ]
+    },
+    {
+      "path": "mim/mim.js",
+      "change": "M",
+      "purpose": "Connect MiM send path to local Specialist Dispatcher before legacy ChatNode fallback; render Math and require evidence for factual YES/NO.",
+      "rationale": "Registered but uncalled adapters are not user-facing capabilities.",
+      "reuse_check": "Reuses UI bubble, request sequence, TaskClassifier, Dispatcher, and MultiBrain; local-only.",
+      "tests": [
+        "mim/tests/mim-e2e-browser-test.js",
+        "mim/tests/specialist-dispatcher-test.js"
+      ]
+    },
+    {
+      "path": "chat.html",
+      "change": "M",
+      "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
+      "rationale": "Missing/misordered scripts silently leave chat on legacy path.",
+      "reuse_check": "Extends existing script chain and Service Worker script-src discovery.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/mim-e2e-browser-test.js",
+      "change": "M",
+      "purpose": "Verify Math Brain invocation and evidence-gated factual questions through the actual MiM browser chat.",
+      "rationale": "Unit tests cannot prove chat UI routing.",
+      "reuse_check": "Extends existing Playwright MiM E2E suite.",
+      "tests": [
+        "mim/tests/mim-e2e-browser-test.js"
       ]
     }
   ]

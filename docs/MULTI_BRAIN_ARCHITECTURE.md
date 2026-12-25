@@ -430,3 +430,20 @@ The repository's Android workflow may legitimately skip OTA/APK build jobs for d
 - The adapter contract is executed sequentially from the existing House CI adapter-test entrypoint. Touched source and test files are registered in the existing file-role and script-admission ledgers.
 - The earlier branch's whitespace compaction expression was double-escaped and caused valid expressions containing spaces to abstain. The current-main port uses the actual whitespace regex and adds regression coverage for spaced expressions.
 - Scope boundary: this slice makes Math Brain callable through the Registry; it does not route ordinary chat through Math Brain or claim complete Multi-Brain synthesis. Exact-head CI and review remain required before merge.
+
+
+## 17. Integrated local specialist routing — 2026-12-26
+
+This section records the implementation now wired into the existing MiM chat path and supersedes earlier notes that Math was only callable through Registry or Dispatcher existed only as an isolated callable component.
+
+- Math reuses the one deterministic parser in `53-skills.js` through the existing `math.calculate` adapter.
+- `70-yes-no-brain.js` provides local-only YES/NO/UNKNOWN evidence summaries. It returns binary results only for consistent caller-supplied structured evidence with at least two distinct source labels. Missing, malformed, duplicate-only, conflicting, or over-limit evidence abstains. Source labels do not authenticate sources or prove independence.
+- `71-task-classifier.js` recognizes bounded exact arithmetic and explicit factual yes/no forms. Ordinary and ambiguous chat remains on the existing route.
+- `72-specialist-dispatcher.js` invokes the existing Multi-Brain pipeline with deadlines, local-only policy, cancellation, request ownership, and stale-turn suppression. It does not read personal MiM memory or call providers.
+- `mim/mim.js` now invokes the Dispatcher before the legacy offline ChatNode stream. Math results render in the existing speech bubble. Factual yes/no questions without evidence stop at an evidence-required response; no verdict is invented. Non-matches and dispatcher failures fall back to legacy chat.
+- `chat.html` loads the modules before MiM UI boot. Loader-order and Service Worker discovery tests cover the script chain.
+- The established House adapter test entrypoint runs the YES/NO, classifier, pipeline integration, and dispatcher suites. Browser E2E adds checks through the actual chat UI.
+
+### Remaining boundary
+
+This is an integrated local-specialist routing slice, not the complete Multi-Brain vision. The chat UI does not yet collect or authenticate external evidence for YES/NO, so factual questions remain gated until a trusted evidence flow exists. A general Language Brain, semantic Answer Validator, general-purpose synthesis, and production streaming protocol remain unimplemented.

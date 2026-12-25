@@ -1250,6 +1250,42 @@
     refreshSuggest();
   }
 
+  // Route exact, local-only specialist matches before the legacy chat path.
+  // Any non-match or specialist failure falls back to the existing ChatNode stream.
+  function routeOffline(text, requestSeq) {
+    const fallback = function () {
+      if (requestSeq === state.chatRequestSeq) state.bus.emit('chat.stream', text);
+    };
+    const dispatcher = window.NINO && NINO.SpecialistDispatcher;
+    if (!dispatcher || typeof dispatcher.dispatch !== 'function') { fallback(); return; }
+    dispatcher.dispatch(text, { requestId: 'mim-chat-' + requestSeq, channelId: 'mim-main-chat', deadlineMs: 15000 })
+      .then(function (outcome) {
+        if (requestSeq !== state.chatRequestSeq || !outcome || outcome.status === 'superseded' || outcome.status === 'cancelled') return;
+        if (outcome.status === 'chat') { fallback(); return; }
+        if (outcome.status === 'evidence_required') {
+          setCloudMood('confused');
+          bubble('nino', 'คำถามนี้ต้องมีหลักฐานประกอบก่อนค่ะ มิ้มจะยังไม่สรุปว่าใช่หรือไม่ใช่จากถ้อยคำของคำถามเพียงอย่างเดียว ส่งหลักฐานที่ต้องการให้พิจารณาได้ค่ะ', 'YES/NO Brain · ต้องมีหลักฐาน · local-only', null, 'mim');
+          return;
+        }
+        if (outcome.status === 'completed' && outcome.result) {
+          const run = outcome.result, room = run.modelRoom;
+          const item = room && Array.isArray(room.results) ? room.results[0] : null;
+          if (run.task === 'math.calculate' && item && item.value && typeof item.value.text === 'string' && item.value.text) {
+            setCloudMood(item.status === 'ok' ? 'happy' : 'confused');
+            bubble('nino', item.value.text, 'Math Brain · local-only · ' + (item.evidence && item.evidence[0] ? item.evidence[0].sourceId : 'deterministic'), null, 'mim');
+            return;
+          }
+          if (run.task === 'decision.yes-no' && item && item.value && ['YES', 'NO', 'UNKNOWN'].includes(item.value.verdict)) {
+            const verdict = item.value.verdict;
+            setCloudMood(verdict === 'UNKNOWN' ? 'confused' : 'happy');
+            bubble('nino', verdict === 'UNKNOWN' ? 'ยังสรุปไม่ได้ค่ะ: ' + (item.value.reasonCode || 'หลักฐานไม่เพียงพอ') : 'ผลสรุปจากหลักฐานที่ส่งมา: ' + verdict + ' (ยังไม่ได้ตรวจสอบความแท้จริงของแหล่งข้อมูล)', 'YES/NO Brain · provided-evidence-summary-only · local-only', null, 'mim');
+            return;
+          }
+        }
+        fallback();
+      }).catch(fallback);
+  }
+
   function send() {
     const input = $('mim-input');
     const text = input.value.trim();
@@ -1259,29 +1295,30 @@
     hideSuggest();
     setCloudMood('thinking');
     bubble('user', text, '');
-    state.chatRequestSeq += 1;
+    const requestSeq = ++state.chatRequestSeq;
     state.lastQ = text;
     if (NADIA().status().on) {
       if (online() && apiReady() && typeof window.geminiGenerate === 'function') {
-        askNadia(text);
+        askNadia(text, requestSeq);
       } else {
         bubble('nino', online()
           ? 'ตอนนี้ยังไม่ได้ตั้งค่า API ในแอป จึงใช้มิ้มออฟไลน์ตอบค่ะ'
           : 'ตอนนี้ไม่มีเครือข่าย จึงใช้มิ้มออฟไลน์ตอบค่ะ', '', null, 'mim');
-        state.bus.emit('chat.in', text);
+        routeOffline(text, requestSeq);
       }
     } else {
-      // ChatNode รับข้อความทางบัส คิดทีละขั้นให้เห็นระหว่างคิด แล้วตอบกลับทาง chat.out ซึ่งแสดงผลด้านบน
-      state.bus.emit('chat.stream', text);
+      // Exact specialist matches run locally; ordinary chat keeps the original ChatNode stream.
+      routeOffline(text, requestSeq);
     }
     input.focus();
   }
 
   // ถามพี่นาเดียร์ ถ้าใช้ไม่ได้ให้กลับไปใช้มิ้มออฟไลน์ทันที และบอกผู้ใช้ว่าทำไม
-  function askNadia(text) {
+  function askNadia(text, requestSeq) {
     const waiting = bubble('nino', NADIA().NAME + ' กำลังตอบ...', '', null, 'nadia');
     NADIA().ask({ question: text, store: state.store, generate: function (a) { return window.geminiGenerate(Object.assign({}, a, { noLocal: true })); } }).then(function (r) {
       waiting.remove();
+      if (requestSeq !== state.chatRequestSeq) return;
       setCloudMood(r.ok ? 'happy' : 'confused');
       clearTimeout(state.cloud.moodTimer);
       state.cloud.moodTimer = setTimeout(function () { setCloudMood('idle'); }, 1800);
@@ -1291,7 +1328,7 @@
           { teach: { q: text, a: r.text } }, 'nadia');
       } else {
         bubble('nino', NADIA().NAME + ' ตอบไม่ได้ตอนนี้ (' + r.error + ') จึงใช้มิ้มออฟไลน์ตอบแทนค่ะ', '', null, 'nadia');
-        state.bus.emit('chat.in', text);
+        routeOffline(text, requestSeq);
       }
       refreshBar();
     });
