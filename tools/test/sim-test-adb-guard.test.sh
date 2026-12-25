@@ -142,6 +142,26 @@ grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed Acti
 adb devices >/dev/null || { echo "ADB transport was not usable after an inspection-only command error"; exit 1; }
 if (nino_adb_guard_cleanup); then echo "cleanup accepted a failed Activity inspection"; exit 1; fi
 
+# An explicit transport diagnostic during an Activity snapshot still disables ADB.
+cat > "$TMP/adb-activity-offline" <<'SH'
+#!/usr/bin/env bash
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  echo "adb: device offline" >&2
+  exit 1
+fi
+printf 'List of devices attached\\nemulator-5554 device\\n'
+SH
+chmod +x "$TMP/adb-activity-offline"
+NINO_ADB_BIN="$TMP/adb-activity-offline"
+nino_adb_guard_init
+if adb shell dumpsys activity activities; then
+  echo "offline Activity snapshot unexpectedly passed"
+  exit 1
+fi
+[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "explicit Activity transport failure did not disable ADB"; exit 1; }
+if adb devices; then echo "ADB command ran after explicit transport failure"; exit 1; fi
+if (nino_adb_guard_cleanup); then echo "cleanup accepted an unavailable Activity transport"; exit 1; fi
+
 cat > "$TMP/adb-activity-ok" <<'SH'
 #!/usr/bin/env bash
 printf 'topResumedActivity=app.nino/.HomeActivity\n'
