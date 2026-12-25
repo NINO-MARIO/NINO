@@ -84,9 +84,9 @@ Collection เป็นชั้นจัดหมวดเชิงตรรก
 
 ## ความสามารถอัจฉริยะของหอสมุด
 
-- **Auto Librarian** (skill_auto_librarian): วิเคราะห์หัวข้อเทียบชื่อ/คำอธิบาย Collection และหนังสือ เสนอหมวดเดิมหรือชั้นใหม่ พร้อมแนวทางแบ่งกลุ่มไม่เกิน 12 เล่ม ไม่เขียนทะเบียนเอง
+- **Auto Librarian** (skill_auto_librarian): ใช้ token-overlap heuristic เทียบหัวข้อกับชื่อ/คำอธิบายและเนื้อหาหนังสือ เสนอ Collection ที่เกี่ยวข้องหรือชั้นใหม่เมื่อถึงเกณฑ์ 12 เล่ม; เป็นคำแนะนำ ไม่ใช่การจัดหมวดเชิงความหมายโดย LLM และไม่เขียนทะเบียนเอง
 - **Knowledge Continuity** (skill_continuity): คืน memberships ทุก Collection และตำแหน่งในทุก Series รวม shared invariants กับเล่มก่อนหน้า/ถัดไป เพื่อรักษาบริบทข้ามหมวด
-- **Duplicate Intelligence** (skill_duplicates): คัดกรองความคล้ายจากชื่อ คำอธิบาย alias และ Skill.md พร้อมจัดลำดับแหล่งที่ควรตรวจเป็นหลัก ไม่มีการลบ รวม หรือเขียนทับอัตโนมัติ
+- **Duplicate Intelligence** (skill_duplicates): คัดกรองความคล้ายจากชื่อ คำอธิบาย alias และ Skill.md ด้วย Jaccard token overlap; เตรียม token set ต่อเล่มครั้งเดียวและตรวจได้สูงสุด 500 เล่มต่อคำขอ โดยส่ง `book_scan_truncated` เมื่อเกินขอบเขต จัดลำดับ canonical/primary หรือเนื้อหาที่ครบกว่าเป็นแหล่งตรวจหลัก ไม่มีการลบ รวม หรือเขียนทับอัตโนมัติ
 - **Adaptive Index** (skill_index): ค้นตาม query, Collection หรือ Series และแบ่งหน้าแยกสำหรับหนังสือ/หมวด/ซีรีส์ด้วย offset ของแต่ละส่วน และแบ่งหน้า TOC ของ Collection/Series ได้ด้วย; ไม่ต้องแนบสารบัญทั้งหมดทุกครั้ง
 - **Archive Self-Healing** (skill_repair_plan): ตรวจ JSON, schema, entrypoint, notebook, dangling references และลำดับ Volume แล้วสร้างแผนซ่อมแบบ read-only ไม่แก้ต้นฉบับหรือทะเบียนเอง
 
