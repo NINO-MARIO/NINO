@@ -188,6 +188,16 @@
         });
         ar.series.forEach(function (s) {
           if (!s || typeof s.series_id !== 'string' || !/^nino\.series\.[a-z0-9.-]+$/.test(s.series_id) || /pr[-_ ]?\d+/i.test(s.series_id) || seriesMap[s.series_id]) throw new Error('Series ID ว่าง ซ้ำ หรืออ้างหมายเลข PR');
+          var seriesCollections = [];
+          if (s.collection_id) seriesCollections.push(s.collection_id);
+          if (s.collection_ids !== undefined) {
+            if (!Array.isArray(s.collection_ids) || !s.collection_ids.length) throw new Error('Series collection_ids ต้องเป็น array ที่ไม่ว่าง: ' + s.series_id);
+            s.collection_ids.forEach(function (cid) {
+              if (!collectionMap[cid]) throw new Error('Series ชี้ Collection ที่ไม่มี: ' + cid);
+              if (seriesCollections.indexOf(cid) < 0) seriesCollections.push(cid);
+            });
+            if (s.collection_id && s.collection_ids.indexOf(s.collection_id) < 0) throw new Error('Series collection_id ต้องอยู่ใน collection_ids: ' + s.series_id);
+          }
           if (s.collection_id && !collectionMap[s.collection_id]) throw new Error('Series ชี้ Collection ที่ไม่มี: ' + s.collection_id);
           seriesMap[s.series_id] = 1;
           var vs = Array.isArray(s.volumes) ? s.volumes.slice().sort(function (x, y) { return x.order - y.order; }) : [], seen = {};
@@ -196,7 +206,7 @@
             if (!v || v.order !== i + 1) throw new Error('ลำดับ volume ซ้ำหรือขาดใน ' + s.series_id);
             if (!bookMap[v.book_id]) throw new Error('Volume ชี้ Book ID ที่ไม่มี: ' + v.book_id);
             if (seen[v.book_id]) throw new Error('Book ID ซ้ำในซีรีส์: ' + v.book_id);
-            if (s.collection_id && (bookCollections[v.book_id] || []).indexOf(s.collection_id) < 0) throw new Error('Volume อยู่นอก Collection ของซีรีส์: ' + v.book_id);
+            if (seriesCollections.length && !(bookCollections[v.book_id] || []).some(function (cid) { return seriesCollections.indexOf(cid) >= 0; })) throw new Error('Volume อยู่นอก Collection ที่ซีรีส์ระบุไว้: ' + v.book_id);
             seen[v.book_id] = 1;
           });
         });
