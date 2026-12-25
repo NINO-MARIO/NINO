@@ -87,7 +87,7 @@ Collection เป็นชั้นจัดหมวดเชิงตรรก
 - **Auto Librarian** (skill_auto_librarian): วิเคราะห์หัวข้อเทียบชื่อ/คำอธิบาย Collection และหนังสือ เสนอหมวดเดิมหรือชั้นใหม่ พร้อมแนวทางแบ่งกลุ่มไม่เกิน 12 เล่ม ไม่เขียนทะเบียนเอง
 - **Knowledge Continuity** (skill_continuity): คืน memberships ทุก Collection และตำแหน่งในทุก Series รวม shared invariants กับเล่มก่อนหน้า/ถัดไป เพื่อรักษาบริบทข้ามหมวด
 - **Duplicate Intelligence** (skill_duplicates): คัดกรองความคล้ายจากชื่อ คำอธิบาย alias และ Skill.md พร้อมจัดลำดับแหล่งที่ควรตรวจเป็นหลัก ไม่มีการลบ รวม หรือเขียนทับอัตโนมัติ
-- **Adaptive Index** (skill_index): ค้นตาม query, Collection หรือ Series และแบ่งหน้าแยกสำหรับหนังสือ/หมวด/ซีรีส์ด้วย offset; ไม่ต้องแนบสารบัญทั้งหมดทุกครั้ง
+- **Adaptive Index** (skill_index): ค้นตาม query, Collection หรือ Series และแบ่งหน้าแยกสำหรับหนังสือ/หมวด/ซีรีส์ด้วย offset ของแต่ละส่วน และแบ่งหน้า TOC ของ Collection/Series ได้ด้วย; ไม่ต้องแนบสารบัญทั้งหมดทุกครั้ง
 - **Archive Self-Healing** (skill_repair_plan): ตรวจ JSON, schema, entrypoint, notebook, dangling references และลำดับ Volume แล้วสร้างแผนซ่อมแบบ read-only ไม่แก้ต้นฉบับหรือทะเบียนเอง
 
 คำสั่งซ่อมทุกชนิดเป็นข้อเสนอจนกว่าจะผ่านการตรวจหลักฐานและได้รับอนุมัติ การซ่อมต้องรักษา Book ID, memberships ทุกหมวด, alias และ reverse references ไว้เสมอ
