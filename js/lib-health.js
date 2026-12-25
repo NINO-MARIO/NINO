@@ -170,6 +170,8 @@
         ar.collections.forEach(function (c) {
           if (!c || typeof c.collection_id !== 'string' || !/^nino\.collection\.[a-z0-9.-]+$/.test(c.collection_id) || collectionMap[c.collection_id]) throw new Error('Collection ID ว่าง รูปแบบผิด หรือซ้ำ');
           if (!Array.isArray(c.book_ids)) throw new Error('Collection ต้องมี book_ids เป็น array: ' + c.collection_id);
+          if (c.book_ids.length > T.shelfBooks) throw new Error('Collection เกินขนาดแนะนำ ' + T.shelfBooks + ' เล่ม: ' + c.collection_id);
+          if (/pr[-_ ]?\\d+/i.test(c.collection_id)) throw new Error('Collection ID ห้ามอ้างหมายเลข PR: ' + c.collection_id);
           collectionMap[c.collection_id] = c;
           var seenCollectionBooks = {};
           c.book_ids.forEach(function (id) {
@@ -181,6 +183,7 @@
         });
         ar.books.forEach(function (b) {
           if (!bookCollections[b.book_id] || !bookCollections[b.book_id].length) throw new Error('หนังสือไม่อยู่ใน Collection: ' + b.book_id);
+          if (bookCollections[b.book_id].length !== 1) throw new Error('หนังสือต้องอยู่ใน Collection เดียวเท่านั้น: ' + b.book_id);
           if (b.collection_id && bookCollections[b.book_id].indexOf(b.collection_id) < 0) throw new Error('Book collection_id ไม่ตรงกับทะเบียน Collection: ' + b.book_id);
         });
         ar.series.forEach(function (s) {
@@ -193,10 +196,19 @@
             if (!v || v.order !== i + 1) throw new Error('ลำดับ volume ซ้ำหรือขาดใน ' + s.series_id);
             if (!bookMap[v.book_id]) throw new Error('Volume ชี้ Book ID ที่ไม่มี: ' + v.book_id);
             if (seen[v.book_id]) throw new Error('Book ID ซ้ำในซีรีส์: ' + v.book_id);
+            if (s.collection_id && (bookCollections[v.book_id] || []).indexOf(s.collection_id) < 0) throw new Error('Volume อยู่นอก Collection ของซีรีส์: ' + v.book_id);
             seen[v.book_id] = 1;
           });
         });
-        if (ar.runtime_assets !== undefined && !Array.isArray(ar.runtime_assets)) throw new Error('runtime_assets ต้องเป็น array');
+        if (ar.runtime_assets !== undefined) {
+          if (!Array.isArray(ar.runtime_assets)) throw new Error('runtime_assets ต้องเป็น array');
+          var assetSeen = {};
+          ar.runtime_assets.forEach(function (p) {
+            if (typeof p !== 'string' || !p || p.charAt(0) === '/' || p.indexOf('\\\\') >= 0 || p.split('/').some(function (part) { return !part || part === '.' || part === '..'; }) || p.indexOf('skills/') === 0) throw new Error('runtime_assets มี path ไม่ปลอดภัย: ' + p);
+            if (assetSeen[p]) throw new Error('runtime_assets ซ้ำ: ' + p);
+            assetSeen[p] = 1;
+          });
+        }
         out = out.filter(function (issue) {
           if (issue.level !== 'yellow' || issue.msg.indexOf('ชั้นนี้มี ') !== 0) return true;
           var shelfBooks = books.filter(function (b) { return b.cat + '/' + b.shelf === issue.where; });
