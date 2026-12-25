@@ -3,7 +3,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/tools/ci/lib/adb-guard.sh"
 WORKFLOW="$ROOT/.github/workflows/android-sim.yml"
-SIM_TEST="$ROOT/tools/ci/sim-test.sh"
 grep -q 'source tools/ci/lib/adb-guard.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not source the ADB guard"; exit 1; }
 grep -q "bash -c" "$WORKFLOW" || { echo "Android-Sim workflow must run the guard and simulator in one Bash process"; exit 1; }
 grep -q 'nino_adb_guard_init' "$WORKFLOW" || { echo "Android-Sim workflow does not initialize the ADB guard"; exit 1; }
