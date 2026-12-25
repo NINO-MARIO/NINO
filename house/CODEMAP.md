@@ -31,7 +31,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 9 | — |
 
-## js/ (ชั้นแอป) — 95 ไฟล์
+## js/ (ชั้นแอป) — 96 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -42,6 +42,7 @@
 | `js/amongai.js` | หน้าเกม Among AI ในแอป: ปุ่มเปิดบนแถบเครื่องมือ แผนที่ ฟีดเหตุการณ์ และต่อสมองกับโมเดลที่ NINO ตั้งไว้ | 756 | MAX_CALLS, MAX_FAILS, HUMAN_NAME, NAMES, COLOR_KEYS, WIN, WHY, SABO, ACT, DELAY, SKIP, NOTE … (+47) |
 | `js/answer-stream.js` | ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย | 62 | — |
 | `js/api-guard.js` | ตัวคุมการเรียกเครือข่าย: timeout, retry พร้อมถอยหลัง, ตัวตัดวงจรต่อโฮสต์, รู้สถานะออนไลน์/ออฟไลน์ | 40 | HOSTS, DEF, hostOf, st, isOpen, markFail, markOk, sleep, retryable, guardedFetch, h, ac … (+5) |
+| `js/archive-library.js` | รันไทม์หอสมุดความรู้แยกจาก skill-lib.js: Adaptive Index, Auto Librarian, Continuity, Duplicate Intelligence และแผนซ่อมทะเบียนแบบ read-only | 93 | lib, store, syncStore, norm, slug, ok, bad, title, archiveData, archiveLines, indexFull, CAP_INDEX … (+20) |
 | `js/assoc-recall.js` | การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม) | 68 | — |
 | `js/auto-route.js` | ตัวเลือกเส้นทางจากเจตนาข้อความ: คำถาม ChatGPT ที่ไม่ระบุเป้าหมาย NINO เข้าโหมดแชต; งานที่ระบุเป้าหมาย NINO เข้าโหมดงาน; ข้อความทั่วไปใช้เส้นทางคุย/ออฟไลน์ | 26 | LS, TASK, CHATGPT_PRODUCT, NINO_TARGET, CHAT_ONLY, localReady, decide, t, prev, s |
 | `js/boot.js` | ลงทะเบียน service worker (เว็บล้วน) + รีโหลดเมื่อมีตัวควบคุมใหม่ | 71 | — |
@@ -173,4 +174,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 137 ไฟล์ · 32586 บรรทัด
+รวม 138 ไฟล์ · 32679 บรรทัด
