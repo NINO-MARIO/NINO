@@ -429,6 +429,28 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors prove the established House test runner includes its core regression suites and emits an aggregate pass count. They do not prove that every future suite is registered, that all asynchronous tests are awaited, or that an external runtime was exercised."
+    },
+    {
+      "id": "STATIC-GATE-CHECK-JS",
+      "name": "Static repository gate checking file roles, duplicate descriptions, guardrails, and aggregate pass count",
+      "source_paths": [
+        "tools/check.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/check.js",
+          "anchors": [
+            "section('one source of truth (file roles, NOW.md, manifests)');",
+            "section('file-roles: ไม่มีคำอธิบายซ้ำ');",
+            "section('file guardrails: policy and existing protected-path gate');",
+            "console.log('\\n' + (bad ? '✗ ' + bad + ' problem(s)' : '✓ all clear') + ' (' + checks + ' checks)');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors verify that tools/check.js enforces file-role coverage, duplicate-description detection, file-guardrails policy checks, and aggregate pass/fail reporting. They do not prove runtime behavior, unexercised branches, or server-side branch protection."
     }
   ],
   "coverage_gaps": [
