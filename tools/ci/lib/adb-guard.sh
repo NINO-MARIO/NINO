@@ -134,7 +134,7 @@ adb() {
         if grep -q topResumedActivity <<< "$snapshot"; then
           [ -s "$stderr_file" ] && cat "$stderr_file" >&2
           rm -f "$stderr_file"
-          printf '%s\\n' "$snapshot"
+          printf '%s\n' "$snapshot"
           return 0
         fi
         [ -s "$stderr_file" ] && cat "$stderr_file" >&2
@@ -143,7 +143,7 @@ adb() {
           sleep 1
           continue
         fi
-        printf 'available\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+        printf 'available\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
         echo "::error::ADB activity snapshot remained incomplete after 3 attempts; transport remains available but simulator evidence is untrusted" >&2
         rm -f "$stderr_file"
         return 1
@@ -154,7 +154,7 @@ adb() {
         if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
            grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
           NINO_ADB_UNAVAILABLE=1
-          printf 'unavailable\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+          printf 'unavailable\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
           echo "::error::ADB transport failed during activity inspection; subsequent calls are suppressed" >&2
           rm -f "$stderr_file"
           return "$rc"
@@ -164,7 +164,7 @@ adb() {
           sleep 1
           continue
         fi
-        printf 'available\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+        printf 'available\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
         echo "::error::ADB activity inspection failed after 3 attempts; transport remains available for diagnostics" >&2
         rm -f "$stderr_file"
         return "$rc"
