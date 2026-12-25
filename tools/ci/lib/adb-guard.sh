@@ -3,7 +3,13 @@
 # Source this file from a CI script, then call nino_adb_guard_init.
 nino_adb_guard_init() {
   NINO_ADB_BIN="${NINO_ADB_BIN:-${ADB_BIN:-$(command -v adb || true)}}"
-  NINO_ADB_COMMAND_TIMEOUT="${ADB_COMMAND_TIMEOUT:-20}"
+  local requested_timeout="${ADB_COMMAND_TIMEOUT:-20}"
+  if [[ "$requested_timeout" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$requested_timeout" -le 120 ]; then
+    NINO_ADB_COMMAND_TIMEOUT="$requested_timeout"
+  else
+    NINO_ADB_COMMAND_TIMEOUT=20
+    echo "::warning::ADB_COMMAND_TIMEOUT must be an integer from 1 to 120; using the safe 20s default" >&2
+  fi
   NINO_ADB_UNAVAILABLE=0
 }
 
