@@ -207,7 +207,7 @@ if (MN && exists('tools/file-roles.json')) {
       const archive = JSON.parse(rd('skills/_archive.json'));
       if (archive.runtime_assets !== undefined && !Array.isArray(archive.runtime_assets)) fail('skills/_archive.json runtime_assets ต้องเป็น array');
       runtimeAssets = Array.isArray(archive.runtime_assets) ? archive.runtime_assets : [];
-      const badAssets = runtimeAssets.filter((p, i) => typeof p !== 'string' || !p || p.startsWith('/') || p.startsWith('skills/') || p.split('/').includes('..') || !files.includes(p) || runtimeAssets.indexOf(p) !== i);
+      const badAssets = runtimeAssets.filter((p, i) => typeof p !== 'string' || !p || p.includes('\\') || p.startsWith('/') || p.startsWith('skills/') || p.split('/').some(part => !part || part === '.' || part === '..') || !files.includes(p) || runtimeAssets.indexOf(p) !== i);
       if (badAssets.length) fail('skills/_archive.json runtime_assets มี path ผิด ซ้ำ หรือไม่มีจริง: ' + badAssets.join(', '));
     } catch (e) { fail('อ่าน skills/_archive.json ไม่ได้: ' + e.message); }
   }
