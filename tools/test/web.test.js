@@ -247,6 +247,11 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     ok(pastEnd.ok && /บรรทัด: ไม่มี \/ 2/.test(pastEnd.result) && /next_offset: ไม่มี/.test(pastEnd.result), 'out-of-range pagination returns an explicit empty page without a false line range');
     const unknownVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 9 } });
     ok(unknownVolume.ok === false, 'unknown volume fails closed');
+    const traversalSkill = await c.dispatchTool({ name: 'skill_read', args: { name: '../html-workbench' } });
+    const nestedTraversalSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'skills/code/debug/../web-files/html-workbench' } });
+    const absoluteSkill = await c.dispatchTool({ name: 'skill_read', args: { name: '/skills/code/web-files/html-workbench' } });
+    const backslashSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'skills\\code\\web-files\\html-workbench' } });
+    ok([traversalSkill, nestedTraversalSkill, absoluteSkill, backslashSkill].every(x => x.ok === false), 'archive skill lookup rejects traversal, absolute, and backslash paths instead of silently rewriting them');
     const multiCollection = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.debug-specialist' } });
     ok(multiCollection.ok && /Debug Book/.test(multiCollection.result), 'one Book ID may be listed in a second independent Collection');
     const adaptive = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { limit: 1 } })).result);
