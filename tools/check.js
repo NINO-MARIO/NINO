@@ -246,9 +246,15 @@ section('skill library structure');
   const OW = 'skills/_overwrite.json';
   if (exists(OW)) { for (const f of JSON.parse(rd(OW)).files) { if (!exists(f)) fail(OW + ' ชี้ไฟล์ที่ไม่มี: ' + f); else ok(); } }
   if (MN && exists('skill-lib.js') && books.length) {
-    const cap = /index\(\)\.slice\(0,(\d+)\)/.exec(rd('skill-lib.js'));
-    const len = MN.libraryForPrompt(ROOT, +(cap ? cap[1] : 6200)).join('\n').length;
-    if (!cap) fail('skill-lib.js: หา index().slice(0,N) ไม่เจอ'); else if (len > +cap[1]) fail('สารบัญสกิลยาว ' + len + ' > ' + cap[1] + ' ตัวอักษร — AI จะไม่เห็นเล่มท้ายๆ (ย่อคำอธิบายหรือเพิ่มเพดานใน skill-lib.js)'); else ok();
+    const source = rd('skill-lib.js');
+    const cap = /var CAP_INDEX=(\\d+);/.exec(source);
+    const dynamicIndex = /function archiveIndex\\(args\\)/.test(source) && /if\\(n==='skill_index'\\)/.test(source);
+    const block = /function block\\(\\)\\{([\\s\\S]*?)\\}\\nvar dt/.exec(source);
+    const summaryOnly = !!block && /archivePromptSummary\\(\\)/.test(block[1]) && !/\\bindex\\(\\)/.test(block[1]);
+    if (!cap) fail('skill-lib.js: missing bounded CAP_INDEX');
+    else if (+cap[1] > 6200) fail('skill-lib.js: CAP_INDEX exceeds the 6200-character compact-index budget');
+    else if (!dynamicIndex || !summaryOnly) fail('skill-lib.js: archive prompt must stay summary-only and expose on-demand skill_index');
+    else ok();
   }
 }
 
@@ -258,7 +264,7 @@ if (exists('js/lib-health.js') && files.some(f => f.startsWith('skills/'))) {
   cx.window = cx;
   vmx.createContext(cx);
   vmx.runInContext(rd('js/lib-health.js'), cx, { filename: 'js/lib-health.js' });
-  const keys = files.filter(f => f.startsWith('skills/'));
+  const keys = files;
   const res = cx.ninoLibHealth.audit({ keys: () => keys, read: k => (exists(k) ? rd(k) : null) }, { root: exists('Skill.md') ? rd('Skill.md') : null });
   for (const i of res.issues) {
     if (i.level === 'red') fail(i.where + ' — ' + i.msg + (i.fix ? ' → ' + i.fix : ''));
