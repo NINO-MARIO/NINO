@@ -667,5 +667,6 @@
   "docs/CONVEYOR_ANTI_BOTTLENECK.md": "คู่มือสถาปัตยกรรมลดคอขวดของสายพาน PR และรายการตั้งค่า GitHub ที่เจ้าของต้องเปิดก่อนใช้งาน auto-merge",
   "datasets/nino-specialist-routing-v1.jsonl": "Synthetic Thai/English specialist-routing evaluation seed; not connected to runtime training and contains no private user data.",
   "docs/NINO_TRAINING_DATA_FOUNDATION.md": "Governance, schema, provenance, privacy, evaluation, and licensing rules for the synthetic NINO routing dataset.",
-  "docs/NINO_TRAINING_DATA_CHANGELOG.md": "Immutable version history for the NINO specialist-routing evaluation dataset."
+  "docs/NINO_TRAINING_DATA_CHANGELOG.md": "Immutable version history for the NINO specialist-routing evaluation dataset.",
+  "docs/ALLIED_AI_RECEIPT_AIRA.md": "Read-and-acceptance receipt and provenance record for an allied AI participant under NINO's accession protocol."
 }
