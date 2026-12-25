@@ -44,6 +44,58 @@ nino_adb_is_unavailable() {
   return 1
 }
 
+
+nino_adb_wait_for_device() {
+  if nino_adb_is_unavailable; then
+    echo "::error::ADB guard is already in the unavailable state before emulator boot" >&2
+    return 125
+  fi
+  if [ -z "${NINO_ADB_BIN:-}" ] || [ ! -x "$NINO_ADB_BIN" ]; then
+    NINO_ADB_UNAVAILABLE=1
+    [ -n "${NINO_ADB_STATE_FILE:-}" ] && printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+    echo "::error::ADB executable is unavailable during boot readiness check" >&2
+    return 127
+  fi
+
+  local boot_timeout="${ADB_BOOT_TIMEOUT:-60}" deadline stderr_file state rc
+  if [[ ! "$boot_timeout" =~ ^[1-9][0-9]{0,2}$ ]] || [ "$boot_timeout" -gt 180 ]; then
+    boot_timeout=60
+    echo "::warning::ADB_BOOT_TIMEOUT must be an integer from 1 to 180; using the safe 60s default" >&2
+  fi
+  deadline=$((SECONDS + boot_timeout))
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    stderr_file=$(mktemp) || return 125
+    if [ -n "${ANDROID_SERIAL:-}" ]; then
+      state=$(timeout --foreground --signal=TERM --kill-after=3s 5s "$NINO_ADB_BIN" -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>"$stderr_file")
+    else
+      state=$(timeout --foreground --signal=TERM --kill-after=3s 5s "$NINO_ADB_BIN" shell getprop sys.boot_completed 2>"$stderr_file")
+    fi
+    rc=$?
+    if [ "$rc" -eq 0 ] && [ "$state" = "1" ]; then
+      rm -f "$stderr_file"
+      echo "ADB emulator boot readiness: complete"
+      return 0
+    fi
+    if [ -s "$stderr_file" ] &&
+       ! grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file" &&
+       [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then
+      cat "$stderr_file" >&2
+      rm -f "$stderr_file"
+      NINO_ADB_UNAVAILABLE=1
+      printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+      echo "::error::ADB boot readiness probe failed with a non-recoverable error" >&2
+      return "$rc"
+    fi
+    rm -f "$stderr_file"
+    sleep 1
+  done
+
+  NINO_ADB_UNAVAILABLE=1
+  printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+  echo "::error::Emulator did not reach sys.boot_completed=1 within ${boot_timeout}s; subsequent ADB calls are suppressed" >&2
+  return 124
+}
+
 adb() {
   if nino_adb_is_unavailable; then
     echo "::warning::ADB is unavailable; skipped: adb $*" >&2
