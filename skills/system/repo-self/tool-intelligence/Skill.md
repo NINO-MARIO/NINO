@@ -3,16 +3,20 @@
 
 ## Purpose
 
-Use this skill at the start of repository engineering sessions and whenever a task may benefit from tools beyond the obvious editor or GitHub operation. Its purpose is to make the full capability surface usable without confusing a documented tool, a connected integration, a CI-installed executable, a runner-image utility, a service fixture, or a live persistent agent.
+Use this skill at the start of repository engineering sessions and whenever a task may benefit from tools beyond the obvious editor or GitHub operation. Its
+purpose is to make the full capability surface usable without confusing a documented tool, a connected integration, a CI-installed executable, a runner-image
+utility, a service fixture, or a live persistent agent.
 
-This is a routing and operating contract. It does not install tools, grant permissions, create a persistent worker, or prove that a tool is available in a particular session.
+This is a routing and operating contract. It does not install tools, grant permissions, create a persistent worker, or prove that a tool is available in a
+particular session.
 
 ## Required discovery sequence
 
 1. Read `docs/NINO_TOOL_CAPABILITY_CATALOG.md` and the relevant toolchain/skill notes.
 2. Inspect the current session's advertised tool inventory and connected integrations. Record exact tool namespace/name and whether it is callable now.
 3. Inspect the live PR head/base and the relevant workflow definitions before editing repository instructions.
-4. For CI tools, inspect the exact run's runner image manifest and job logs. Never infer that a utility exists on every runner because it appeared in one inventory step.
+4. For CI tools, inspect the exact run's runner image manifest and job logs. Never infer that a utility exists on every runner because it appeared in one
+   inventory step.
 5. Select the narrowest useful skill and compose it with repository governance:
    - one GitHub operation: github-ops;
    - multiple PRs/branches/dependencies: github-commander;
@@ -22,8 +26,10 @@ This is a routing and operating contract. It does not install tools, grant permi
    - structural/code work: the relevant analysis, edit, debug, test, review and Android skills;
    - before completion: verify-loop.
 6. Prefer existing capabilities and existing PR lanes before creating parallel tools or duplicate workflows.
-7. Run the tool only when its inputs, permissions, and side effects fit the task. Keep read, candidate-write, promotion, release, and external-service authority distinct.
-8. Record the exact tool/version, invocation, target SHA, outcome, artifacts, and limitations. Distinguish unavailable, not attempted, queued, skipped, failed, passed, stale, and not applicable.
+7. Run the tool only when its inputs, permissions, and side effects fit the task. Keep read, candidate-write, promotion, release, and external-service authority
+   distinct.
+8. Record the exact tool/version, invocation, target SHA, outcome, artifacts, and limitations. Distinguish unavailable, not attempted, queued, skipped, failed,
+   passed, stale, and not applicable.
 9. Update the catalog or notebook only when durable facts changed; do not turn a transient runner observation into a permanent availability claim.
 
 ## Capability classes
@@ -41,7 +47,8 @@ This is a routing and operating contract. It does not install tools, grant permi
 ## Operating principles
 
 - Discover first; do not reinstall tools already supplied by the runner or setup action.
-- Use a tool's actual strengths: static analysis for static contracts, tests for behavior, runtime logs for execution, security scanners for findings, and GitHub metadata for repository state.
+- Use a tool's actual strengths: static analysis for static contracts, tests for behavior, runtime logs for execution, security scanners for findings, and
+  GitHub metadata for repository state.
 - Compose tools when they provide independent evidence. Avoid redundant scans that add cost but no new signal.
 - Pin versions/actions where practical and verify publisher integrity for downloaded binaries.
 - Keep credentials least-privileged; never echo secrets or move credentials into candidate-controlled execution.
