@@ -63,7 +63,7 @@ function archivePromptSummary(){
 }
 function promptBlock(){
  return '\n\n## NINO Knowledge Archive\n'+archivePromptSummary()+
- '\nวงจร: skill_index {query?,collection_id?,series_id?,offset?,limit?} · skill_auto_librarian {topic} (เสนอเท่านั้น) · skill_continuity {book_id} · skill_duplicates {threshold?,limit?} (ตรวจซ้ำเพื่อทบทวน) · skill_repair_plan (วิเคราะห์แบบ read-only) · skill_read {name|book_id|collection_id|series_id,part?,offset?,limit?} (part: all|skill|notebook; อ่านแบบแบ่งหน้า) → ลงมือ → skill_note จดบทเรียน. Book ID ไม่ผูกกับหมายเลข PR; หนังสือหนึ่งเล่มอยู่ได้หลาย Collection; Series รักษาลำดับและบริบทข้ามเล่ม.\n';
+ '\nวงจร: skill_index {query?,collection_id?,series_id?,offset?,limit?} · skill_auto_librarian {topic} (เสนอเท่านั้น) · skill_continuity {book_id} · skill_duplicates {threshold?,limit?} (ตรวจซ้ำเพื่อทบทวน) · skill_repair_plan (วิเคราะห์แบบ read-only) · skill_match {query,limit?} (candidate จาก pointer/ประตู พร้อม source line; ไม่ execute) · skill_read {name|book_id|collection_id|series_id,part?,offset?,limit?} (part: all|skill|notebook; อ่านแบบแบ่งหน้า) → ลงมือ → skill_note จดบทเรียน. Book ID ไม่ผูกกับหมายเลข PR; หนังสือหนึ่งเล่มอยู่ได้หลาย Collection; Series รักษาลำดับและบริบทข้ามเล่ม.\n';
 }
 var baseDispatch=window.dispatchTool,basePrompt=window.buildSystemPrompt;
 window.dispatchTool=async function(call){
