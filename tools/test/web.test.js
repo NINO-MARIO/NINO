@@ -197,6 +197,7 @@ c2.ninoSys._hook();
     ok(noMatch.status === 'no_match' && noMatch.candidates.length === 0, 'no explicit evidence produces no candidate');
     ok(ls.getItem('nino.lib.v1') === before && delegated === 0, 'candidate lookup does not mutate the library or delegate execution');
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
+    ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
     const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
     ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
     const collectionToc = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo' } });
