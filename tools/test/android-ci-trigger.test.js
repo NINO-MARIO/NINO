@@ -56,7 +56,7 @@ for (const excluded of ["'!**/*.zip'", "'!android/signing/**'", "'!.github/workf
 assert.ok(!changedPath.test('mim/engine/37-thinker.js'), 'web-only code stays outside the Android-pipeline classifier; APK remains mandatory');
 
 const planStart = primary.indexOf('  plan:');
-const planEnd = primary.indexOf('  web:', planStart);
+const planEnd = primary.indexOf('\n  web:\n', planStart);
 assert.ok(planStart >= 0 && planEnd > planStart, 'workflow must have a bounded build planner');
 const plan = primary.slice(planStart, planEnd);
 assert.ok(plan.includes('APK=true'), 'APK must be enabled for every workflow event');
