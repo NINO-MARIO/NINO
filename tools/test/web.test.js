@@ -166,7 +166,7 @@ c2.ninoSys._hook();
     const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
       './skills/manifest.json': manifest,
-      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', title: 'Demo Collection', description: 'Two related books.', book_ids: ['nino.book.demo.debug', 'nino.book.demo.html'] }], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop', title: 'Debug Book', collection_id: 'nino.collection.demo' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench', title: 'HTML Book', collection_id: 'nino.collection.demo' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', collection_id: 'nino.collection.demo', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
       './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
       './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
       './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
@@ -199,6 +199,10 @@ c2.ninoSys._hook();
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
     const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
     ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
+    const collectionToc = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo' } });
+    ok(collectionToc.ok && /Debug Book/.test(collectionToc.result) && /HTML Book/.test(collectionToc.result), 'collection read returns its virtual shelf of books');
+    const collectionBook = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo', book_id: 'nino.book.demo.html' } });
+    ok(collectionBook.ok && /html-workbench/.test(collectionBook.result), 'collection can open one stable Book ID');
     const seriesToc = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo' } });
     ok(seriesToc.ok && /Debug Chapter/.test(seriesToc.result) && /HTML Chapter/.test(seriesToc.result), 'series read returns a coherent ordered table of contents');
     const seriesVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 2 } });
@@ -314,6 +318,27 @@ c2.ninoSys._hook();
   const brokenArchiveFiles = Object.assign({}, archiveHealthFiles, { 'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.missing' }] }] }) });
   const brokenArchive = LH.audit({ keys: () => Object.keys(brokenArchiveFiles), read: k => brokenArchiveFiles[k] == null ? null : brokenArchiveFiles[k] }, {});
   ok(brokenArchive.issues.some(x => x.where === 'skills/_archive.json' && /Book ID ที่ไม่มี/.test(x.msg)), 'library health detects a series volume pointing to a missing book');
+  const virtualShelfFiles = {}, virtualBooks = [], opsIds = [], intelIds = [];
+  for (let i = 1; i <= 13; i++) {
+    const slug = 'book-' + String(i).padStart(2, '0'), p = 'skills/system/repo-self/' + slug, id = 'nino.book.virtual.' + slug;
+    virtualShelfFiles[p + '/Skill.md'] = '# ' + slug + '\\nUse this book when it is relevant to a repository task.\\n';
+    virtualShelfFiles[p + '/notebook.md'] = '# notes\\n';
+    const collection_id = i <= 6 ? 'nino.collection.virtual-ops' : 'nino.collection.virtual-intel';
+    virtualBooks.push({ book_id: id, path: p, collection_id: collection_id });
+    (i <= 6 ? opsIds : intelIds).push(id);
+  }
+  virtualShelfFiles['skills/_archive.json'] = JSON.stringify({
+    schema_version: 1,
+    collections: [
+      { collection_id: 'nino.collection.virtual-ops', book_ids: opsIds },
+      { collection_id: 'nino.collection.virtual-intel', book_ids: intelIds }
+    ],
+    books: virtualBooks,
+    series: [{ series_id: 'nino.series.virtual', collection_id: 'nino.collection.virtual-ops', volumes: opsIds.map((id, i) => ({ order: i + 1, book_id: id })) }]
+  });
+  const virtualShelfHealth = LH.audit({ keys: () => Object.keys(virtualShelfFiles), read: k => virtualShelfFiles[k] == null ? null : virtualShelfFiles[k] }, {});
+  ok(!virtualShelfHealth.issues.some(x => x.where === 'system/repo-self' && x.msg.indexOf('ชั้นนี้มี ') === 0), 'two virtual collections prevent a false physical-shelf overflow warning without moving books');
+
 
   const fx = m => ({ keys: () => Object.keys(m), read: k => (m[k] === undefined ? null : m[k]) });
   const bk = (n, l2, body, sh) => ({ ['skills/c/' + (sh || 's') + '/' + n + '/Skill.md']: '# ' + n + '\n' + l2 + '\n' + (body || ''), ['skills/c/' + (sh || 's') + '/' + n + '/notebook.md']: '# สมุด\n' });
