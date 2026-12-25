@@ -163,9 +163,10 @@ c2.ninoSys._hook();
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   console.log('== skill intelligence candidates');
   {
-    const manifest = ['skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
+    const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
       './skills/manifest.json': manifest,
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
       './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
       './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
       './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
@@ -196,6 +197,16 @@ c2.ninoSys._hook();
     ok(noMatch.status === 'no_match' && noMatch.candidates.length === 0, 'no explicit evidence produces no candidate');
     ok(ls.getItem('nino.lib.v1') === before && delegated === 0, 'candidate lookup does not mutate the library or delegate execution');
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
+    const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
+    ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
+    const seriesToc = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo' } });
+    ok(seriesToc.ok && /Debug Chapter/.test(seriesToc.result) && /HTML Chapter/.test(seriesToc.result), 'series read returns a coherent ordered table of contents');
+    const seriesVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 2 } });
+    ok(seriesVolume.ok && /HTML Chapter/.test(seriesVolume.result) && /html-workbench/.test(seriesVolume.result) && /Debug Chapter/.test(seriesVolume.result), 'series volume includes shared context, current book, and previous-volume continuity');
+    const directBook = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html' } });
+    ok(directBook.ok && /html-workbench/.test(directBook.result), 'stable Book ID resolves to its current path');
+    const unknownVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 9 } });
+    ok(unknownVolume.ok === false, 'unknown volume fails closed');
     const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
   }
@@ -276,6 +287,19 @@ c2.ninoSys._hook();
   // ---- สุขภาพหอสมุด: แดง/เหลือง/เขียว + pointer + ประตูตัดสินใจ ----
   console.log('== library health');
   const LH = load('js/lib-health.js').ninoLibHealth;
+  const archiveHealthFiles = {
+    'skills/system/series-01/book-a/Skill.md': '# book-a\\nเมื่อเริ่มงานให้ตรวจสอบเงื่อนไขและหลักฐาน\\n',
+    'skills/system/series-01/book-a/notebook.md': '# notes\\n',
+    'skills/system/series-01/book-b/Skill.md': '# book-b\\nก่อนดำเนินการให้ตรวจสอบผลกระทบและหลักฐาน\\n',
+    'skills/system/series-01/book-b/notebook.md': '# notes\\n',
+    'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', book_ids: ['nino.book.demo.a', 'nino.book.demo.b'] }], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }, { book_id: 'nino.book.demo.b', path: 'skills/system/series-01/book-b' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.demo.a' }, { order: 2, book_id: 'nino.book.demo.b' }] }] })
+  };
+  const archiveHealth = LH.audit({ keys: () => Object.keys(archiveHealthFiles), read: k => archiveHealthFiles[k] == null ? null : archiveHealthFiles[k] }, {});
+  ok(archiveHealth.archive && archiveHealth.archive.books === 2 && archiveHealth.archive.series === 1, 'library health validates Book IDs and coherent series volumes');
+  const brokenArchiveFiles = Object.assign({}, archiveHealthFiles, { 'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.missing' }] }] }) });
+  const brokenArchive = LH.audit({ keys: () => Object.keys(brokenArchiveFiles), read: k => brokenArchiveFiles[k] == null ? null : brokenArchiveFiles[k] }, {});
+  ok(brokenArchive.issues.some(x => x.where === 'skills/_archive.json' && /Book ID ที่ไม่มี/.test(x.msg)), 'library health detects a series volume pointing to a missing book');
+
   const fx = m => ({ keys: () => Object.keys(m), read: k => (m[k] === undefined ? null : m[k]) });
   const bk = (n, l2, body, sh) => ({ ['skills/c/' + (sh || 's') + '/' + n + '/Skill.md']: '# ' + n + '\n' + l2 + '\n' + (body || ''), ['skills/c/' + (sh || 's') + '/' + n + '/notebook.md']: '# สมุด\n' });
   const GOOD = 'ก่อนแก้ไฟล์ที่ยาวเกิน 300 บรรทัด: แบ่งเป็นช่วงแล้วแก้ทีละช่วง';
