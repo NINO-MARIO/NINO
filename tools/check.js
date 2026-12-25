@@ -247,10 +247,10 @@ section('skill library structure');
   if (exists(OW)) { for (const f of JSON.parse(rd(OW)).files) { if (!exists(f)) fail(OW + ' ชี้ไฟล์ที่ไม่มี: ' + f); else ok(); } }
   if (MN && exists('skill-lib.js') && books.length) {
     const source = rd('skill-lib.js');
-    const cap = /var CAP_INDEX=(\\d+);/.exec(source);
-    const dynamicIndex = /function archiveIndex\\(args\\)/.test(source) && /if\\(n==='skill_index'\\)/.test(source);
-    const block = /function block\\(\\)\\{([\\s\\S]*?)\\}\\nvar dt/.exec(source);
-    const summaryOnly = !!block && /archivePromptSummary\\(\\)/.test(block[1]) && !/\\bindex\\(\\)/.test(block[1]);
+    const cap = /var CAP_INDEX=(\d+);/.exec(source);
+    const dynamicIndex = /function archiveIndex\(args\)/.test(source) && /if\(n==='skill_index'\)/.test(source);
+    const promptBlock = /function block\(\)\{([\s\S]*?)\}\nvar dt/.exec(source);
+    const summaryOnly = !!promptBlock && /archivePromptSummary\(\)/.test(promptBlock[1]) && !/\bindex\(\)/.test(promptBlock[1]);
     if (!cap) fail('skill-lib.js: missing bounded CAP_INDEX');
     else if (+cap[1] > 6200) fail('skill-lib.js: CAP_INDEX exceeds the 6200-character compact-index budget');
     else if (!dynamicIndex || !summaryOnly) fail('skill-lib.js: archive prompt must stay summary-only and expose on-demand skill_index');
