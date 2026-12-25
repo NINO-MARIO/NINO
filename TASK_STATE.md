@@ -268,3 +268,10 @@ Owner requested that protocol, command-centre, and GitHub Actions environment up
 - Evidence: main CI Flux-Sim run on the recorded SHA shows boot readiness recovering after one initial `device offline` response; later the Activity inspection wrapper marks ADB globally unavailable and subsequent taps/screen reads are suppressed. The emulator job then reports missing UI evidence, so those checks are downstream failures rather than proof of an app crash.
 - Work branch: `fix/adb-inspection-transport-isolation-2026-12-26`, created from the exact live main SHA above. No source changes have been made yet at this checkpoint.
 - Merge boundary: no direct main writes, no branch-protection bypass, no merge until a fresh-base candidate has exact-head required checks and Merge Guard evidence.
+
+
+### ADB inspection/transport fix — implementation checkpoint
+
+- Updated `tools/ci/lib/adb-guard.sh`: missing Activity snapshot now returns an inspection error without setting the global transport-unavailable state; command failures only poison transport on timeout or explicit transport diagnostics. Cleanup no longer turns a transient inspection failure into a second global failure.
+- Updated `tools/test/sim-test-adb-guard.test.sh`: verifies that empty and non-transport-failed Activity snapshots leave ADB usable and allow a subsequent `adb devices` call.
+- Changes are isolated on `fix/adb-inspection-transport-isolation-2026-12-26`, based on the recorded live main SHA. Local shell is unavailable; exact-head CI is required before any merge.
