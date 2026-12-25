@@ -52,6 +52,21 @@ nino_adb_wait_for_device
 [ "$(cat "$TMP/boot-count")" -eq 3 ] || { echo "boot readiness did not tolerate transient offline state"; exit 1; }
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "transient boot offline state poisoned the ADB guard"; exit 1; }
 
+# A device that never finishes booting is bounded by ADB_BOOT_TIMEOUT.
+cat > "$TMP/adb-booting" <<'SH'
+#!/usr/bin/env bash
+printf '0\\n'
+SH
+chmod +x "$TMP/adb-booting"
+NINO_ADB_BIN="$TMP/adb-booting"
+ADB_BOOT_TIMEOUT=2
+nino_adb_guard_init
+START=$SECONDS
+if nino_adb_wait_for_device; then echo "unbooted emulator unexpectedly passed readiness"; exit 1; fi
+ELAPSED=$((SECONDS - START))
+[ "$ELAPSED" -le 4 ] || { echo "boot readiness exceeded its configured bound: ${ELAPSED}s"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "boot readiness timeout did not poison the ADB guard"; exit 1; }
+
 # Successful commands preserve stdout byte-for-byte (including binary screencaps).
 cat > "$TMP/adb-ok" <<'SH'
 #!/usr/bin/env bash
