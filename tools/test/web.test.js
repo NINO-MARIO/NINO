@@ -328,7 +328,7 @@ c2.ninoSys._hook();
     virtualBooks.push({ book_id: id, path: p, collection_id: collection_id });
     (i <= 6 ? opsIds : intelIds).push(id);
   }
-  virtualShelfFiles['skills/_gates.md'] = '# gates\\nrepo operations | repository task → book-01 ; repository task → book-02 ; repository task → book-03 ; repository task → book-04 ; repository task → book-05 ; repository task → book-06\\nrepo intelligence | repository task → book-07 ; repository task → book-08 ; repository task → book-09 ; repository task → book-10 ; repository task → book-11 ; repository task → book-12 ; repository task → book-13\\n';
+  virtualShelfFiles['skills/_gates.md'] = '# gates\\nrepo operations | repository task → book-01 ; repository task → book-02 ; repository task → book-03 ; repository task → book-04 ; repository task → book-05 ; repository task → book-06 ; repository task → book-07 ; repository task → book-08 ; repository task → book-09 ; repository task → book-10 ; repository task → book-11 ; repository task → book-12 ; repository task → book-13\\n';
   virtualShelfFiles['skills/_archive.json'] = JSON.stringify({
     schema_version: 1,
     collections: [
