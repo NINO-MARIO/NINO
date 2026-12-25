@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "archive_id": "nino.knowledge-archive",
-  "revision": 2,
+  "revision": 3,
   "policy": {
     "identity": "book_id",
     "locator": "path",
@@ -9,7 +9,8 @@
     "path_migration": "Book IDs remain stable when paths move; update the path locator and preserve old paths in aliases.",
     "loading": "Read the series map first, then one requested volume per call. Include series context and adjacent-volume pointers. Never load every volume by default.",
     "limits": "No archive-wide character or volume ceiling. Enforce health per file and load long material progressively.",
-    "legacy": "Unregistered legacy books remain available through skill_index and skill_read until explicitly migrated."
+    "legacy": "Unregistered legacy books remain available through skill_index and skill_read until explicitly migrated.",
+    "collection_membership": "A Book ID may belong to any number of Collections. Collections[].book_ids is authoritative; books[].collection_ids is a validated reverse index. Legacy collection_id is a non-exclusive primary hint only."
   },
   "collections": [
     {
@@ -49,7 +50,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.autonomous-conveyor",
@@ -59,7 +63,10 @@
       "collection_id": "nino.collection.repository-operations",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.careful-mode",
@@ -69,7 +76,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.github-commander",
@@ -79,7 +89,10 @@
       "collection_id": "nino.collection.repository-operations",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.github-ops",
@@ -89,7 +102,10 @@
       "collection_id": "nino.collection.repository-operations",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.home-inspect",
@@ -99,7 +115,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.nino-entp",
@@ -109,7 +128,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.reposcout-engine",
@@ -119,7 +141,10 @@
       "collection_id": "nino.collection.repository-operations",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.self-fix",
@@ -129,7 +154,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.self-upgrade",
@@ -139,7 +167,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.session-continuity",
@@ -149,7 +180,10 @@
       "collection_id": "nino.collection.repository-operations",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.tool-intelligence",
@@ -159,7 +193,10 @@
       "collection_id": "nino.collection.repository-intelligence",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-intelligence"
+      ]
     },
     {
       "book_id": "nino.book.repo-self.workflow-quality",
@@ -169,7 +206,10 @@
       "collection_id": "nino.collection.repository-operations",
       "entrypoint": "Skill.md",
       "notebook": "notebook.md",
-      "aliases": []
+      "aliases": [],
+      "collection_ids": [
+        "nino.collection.repository-operations"
+      ]
     }
   ],
   "series": [
