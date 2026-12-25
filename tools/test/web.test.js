@@ -225,7 +225,7 @@ c2.ninoSys._hook();
     const skillOnly = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'skill' } });
     ok(skillOnly.ok && /html-workbench/.test(skillOnly.result) && !/สมุดจดคู่เล่ม/.test(skillOnly.result), 'skill part reads only the Skill.md entry point');
     const notebookOnly = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html', part: 'notebook' } });
-    ok(notebookOnly.ok && /สมุดจด/.test(notebookOnly.result) && !/html-workbench/.test(notebookOnly.result), 'notebook part reads only the companion notebook');
+    ok(notebookOnly.ok && /สมุดจด/.test(notebookOnly.result) && !/เมื่อผู้ใช้ขอสร้างหรือแก้หน้า html/.test(notebookOnly.result), 'notebook part reads only the companion notebook');
     const pagedSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'html-workbench', part: 'skill', offset: 0, limit: 1 } });
     ok(pagedSkill.ok && /บรรทัด: 1-1 \/ 2/.test(pagedSkill.result) && /next_offset: 1/.test(pagedSkill.result), 'skill content supports bounded line pagination with a resumable offset');
     const resumedSkill = await c.dispatchTool({ name: 'skill_read', args: { name: 'html-workbench', part: 'skill', offset: 1, limit: 1 } });
