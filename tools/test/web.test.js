@@ -199,7 +199,6 @@ c2.ninoSys._hook();
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
     const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
-  }
     ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
     ok(c.buildSystemPrompt().includes('part: all|skill|notebook') && c.buildSystemPrompt().includes('offset?'), 'root prompt documents separated and paginated book reading');
 
@@ -305,6 +304,7 @@ c2.ninoSys._hook();
     await new Promise(resolve => setTimeout(resolve, 0));
     const runtimePresentPlan = JSON.parse((await runtimePresentCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     ok(!runtimePresentPlan.issues.some(x => x.kind === 'missing_runtime_asset'), 'repair planner recognizes an existing non-Skill runtime asset through the shared session file reader');
+  }
   // ---- archive-aware skill manifest generation ----
   {
     const cp = require('child_process'), os = require('os');
