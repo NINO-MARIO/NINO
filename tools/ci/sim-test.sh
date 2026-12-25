@@ -90,9 +90,27 @@ check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ 
 # CI ปิดแอนิเมชัน ทำให้ WebView เปิดการลดการเคลื่อนไหว อินโทรจึงข้ามไปหน้าโฮมทันทีตามที่ออกแบบ
 # (MainActivity จะปิดตัวเมื่อรับ nino://home) จึงเช็กว่าการข้ามเกิดจริง คือ MainActivity ไม่อยู่บนสุด
 sleep 5
+# Do not interpret an empty/failed ADB snapshot as a successful activity handoff.
+# Command substitution captures stderr too, so explicitly print the first transport
+# diagnostic instead of silently converting "device offline" into "MainActivity gone".
 ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
-TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
-if grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then HANDOFF=1; else HANDOFF=0; fi
+ACT_RC=$?
+if [ "$ACT_RC" -ne 0 ] || nino_adb_is_unavailable; then
+  echo "::error::Could not verify the post-intro activity state (adb exit=$ACT_RC)"
+  printf '%s\n' "$ACT_OUT" | tail -20
+  HANDOFF=1
+else
+  TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+  if [ -z "$TOP_NOW" ]; then
+    echo "::error::Activity snapshot did not contain topResumedActivity; refusing a false-positive handoff"
+    printf '%s\n' "$ACT_OUT" | tail -20
+    HANDOFF=1
+  elif grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then
+    HANDOFF=1
+  else
+    HANDOFF=0
+  fi
+fi
 check "อินโทรข้ามไปหน้าโฮมตามการลดการเคลื่อนไหว (MainActivity ไม่อยู่บนสุด)" $HANDOFF
 
 sleep 20
