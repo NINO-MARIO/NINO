@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "tools/make-manifests.py",
+      "change": "M",
+      "purpose": "Generate the skill runtime manifest from all books plus explicitly registered archive runtime assets.",
+      "rationale": "Manifest generation must preserve required in-app tool assets while adding every current book and preventing stale or missing entries.",
+      "reuse_check": "Extended the existing manifest generator and uses skills/_archive.json as the single source for non-skill runtime assets.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}
