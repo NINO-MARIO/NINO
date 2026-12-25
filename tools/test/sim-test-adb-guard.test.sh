@@ -7,6 +7,7 @@ grep -q 'source tools/ci/lib/adb-guard.sh' "$WORKFLOW" || { echo "Android-Sim wo
 grep -q "bash -c" "$WORKFLOW" || { echo "Android-Sim workflow must run the guard and simulator in one Bash process"; exit 1; }
 grep -q 'nino_adb_guard_init' "$WORKFLOW" || { echo "Android-Sim workflow does not initialize the ADB guard"; exit 1; }
 grep -q 'set +e' "$WORKFLOW" || { echo "Android-Sim workflow must preserve sim-test.sh failure aggregation semantics"; exit 1; }
+grep -q 'trap nino_adb_guard_cleanup EXIT' "$WORKFLOW" || { echo "Android-Sim workflow must clean up shared ADB state"; exit 1; }
 grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not run sim-test in the guarded shell"; exit 1; }
 
 TMP="$(mktemp -d)"
@@ -69,4 +70,7 @@ if adb devices; then echo "timed-out ADB unexpectedly passed"; exit 1; fi
 ELAPSED=$((SECONDS - START))
 [ "$ELAPSED" -le 6 ] || { echo "ADB timeout exceeded bound: ${ELAPSED}s"; exit 1; }
 [ "$NINO_ADB_UNAVAILABLE" -eq 1 ]
+STATE_FILE="$NINO_ADB_STATE_FILE"
+nino_adb_guard_cleanup
+[ ! -e "$STATE_FILE" ] || { echo "ADB guard state file was not cleaned up"; exit 1; }
 echo "Flux-Sim ADB guard tests: PASS"
