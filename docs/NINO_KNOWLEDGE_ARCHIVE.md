@@ -31,7 +31,7 @@ Collection เป็นชั้นจัดหมวดเชิงตรรก
 ## สัญญาของ Collection
 - แต่ละ Collection มี ID ถาวร ชื่อ คำอธิบาย และรายการ Book ID ที่มีอยู่จริง
 - Collection ใช้จัดกลุ่มหนังสือที่เกี่ยวข้อง และทำหน้าที่เป็นชั้นเสมือนเมื่อชั้นกายภาพมีหนังสือมากเกินไป
-- หนังสือหนึ่งเล่มอยู่ได้หลาย Collection หากมีเหตุผล แต่ต้องไม่สร้างสำเนาเนื้อหา และ `book.collection_id` ระบุ Collection หลักได้หนึ่งแห่ง
+- หนังสือหนึ่งเล่มอยู่ได้หลาย Collection พร้อมกันโดยใช้ book_id เดิมและไม่สร้างสำเนาเนื้อหา; book.collection_ids เป็นรายการสมาชิกหลายหมวดที่ตัวตรวจสอบยืนยันกับ collections[].book_ids; book.collection_id เดิมยังอ่านได้ในฐานะ primary/legacy hint เท่านั้น ไม่ได้จำกัดจำนวน Collection
 - แต่ละ Collection มีหนังสือไม่เกิน 12 เล่มตามเกณฑ์สุขภาพเริ่มต้น; เมื่อโตให้เพิ่ม Collection ใหม่โดยไม่ย้าย path เดิม
 - Volume ใน Series ต้องเป็นสมาชิกของ Collection ที่ Series ระบุไว้
 - Collection ID, Book ID และ Series ID ห้ามฝังหมายเลข PR หรือใช้ URL ของ PR
@@ -81,3 +81,13 @@ Collection เป็นชั้นจัดหมวดเชิงตรรก
 
 ## ซีรีส์เริ่มต้น
 ทะเบียน v1 สร้างเส้นทาง **NINO Repository Operations** จากหนังสือเดิม: สำรวจหลักฐาน → ปฏิบัติการรีโป → ความต่อเนื่อง → ประสานหลายสาขา → คุณภาพ workflow → สายพานส่งมอบ หนังสือเดิมคง path และเครื่องมือเดิม ไม่มีการย้ายหรือลบเพื่อสร้างซีรีส์นี้
+
+## ความสามารถอัจฉริยะของหอสมุด
+
+- **Auto Librarian** (skill_auto_librarian): วิเคราะห์หัวข้อเทียบชื่อ/คำอธิบาย Collection และหนังสือ เสนอหมวดเดิมหรือชั้นใหม่ พร้อมแนวทางแบ่งกลุ่มไม่เกิน 12 เล่ม ไม่เขียนทะเบียนเอง
+- **Knowledge Continuity** (skill_continuity): คืน memberships ทุก Collection และตำแหน่งในทุก Series รวม shared invariants กับเล่มก่อนหน้า/ถัดไป เพื่อรักษาบริบทข้ามหมวด
+- **Duplicate Intelligence** (skill_duplicates): คัดกรองความคล้ายจากชื่อ คำอธิบาย alias และ Skill.md พร้อมจัดลำดับแหล่งที่ควรตรวจเป็นหลัก ไม่มีการลบ รวม หรือเขียนทับอัตโนมัติ
+- **Adaptive Index** (skill_index): ค้นตาม query, Collection หรือ Series และแบ่งหน้าแยกสำหรับหนังสือ/หมวด/ซีรีส์ด้วย offset; ไม่ต้องแนบสารบัญทั้งหมดทุกครั้ง
+- **Archive Self-Healing** (skill_repair_plan): ตรวจ JSON, schema, entrypoint, notebook, dangling references และลำดับ Volume แล้วสร้างแผนซ่อมแบบ read-only ไม่แก้ต้นฉบับหรือทะเบียนเอง
+
+คำสั่งซ่อมทุกชนิดเป็นข้อเสนอจนกว่าจะผ่านการตรวจหลักฐานและได้รับอนุมัติ การซ่อมต้องรักษา Book ID, memberships ทุกหมวด, alias และ reverse references ไว้เสมอ
