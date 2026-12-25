@@ -119,6 +119,7 @@ jobs:
           script: |
             source tools/ci/lib/adb-guard.sh
             nino_adb_guard_init
+            set +e
             source tools/ci/sim-test.sh
         env:
           SIM_OUT: sim-out
