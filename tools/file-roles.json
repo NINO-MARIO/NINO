@@ -676,5 +676,6 @@
   "mim/tests/task-classifier-test.js": "สัญญาทดสอบ Task Classifier ป้องกัน false-positive และคง ordinary chat",
   "mim/tests/multi-brain-specialist-integration-test.js": "ทดสอบ Math และ YES/NO ผ่าน Router และ Model Room พร้อม provenance",
   "mim/tests/specialist-dispatcher-test.js": "ทดสอบ specialist dispatch, evidence gate, cancellation และ stale-turn suppression",
-  "mim/mim.js": "MiM chat UI controller; routes exact local specialist matches through SpecialistDispatcher and preserves legacy ChatNode fallback"
+  "mim/engine/74-specialist-chat-bridge.js": "Adapter that connects local specialist dispatch to the existing ChatNode live-chat path and renders only validated results through chat.out.",
+  "mim/tests/specialist-chat-bridge-test.js": "Offline contract tests for the ChatNode specialist bridge, including math, evidence gating, legacy fallback, stale-turn suppression, and cancellation."
 }

@@ -1237,17 +1237,6 @@
       ]
     },
     {
-      "path": "mim/mim.js",
-      "change": "M",
-      "purpose": "Connect MiM send path to local Specialist Dispatcher before legacy ChatNode fallback; render Math and require evidence for factual YES/NO.",
-      "rationale": "Registered but uncalled adapters are not user-facing capabilities.",
-      "reuse_check": "Reuses UI bubble, request sequence, TaskClassifier, Dispatcher, and MultiBrain; local-only.",
-      "tests": [
-        "mim/tests/mim-e2e-browser-test.js",
-        "mim/tests/brain-registry-adapters-test.js"
-      ]
-    },
-    {
       "path": "chat.html",
       "change": "M",
       "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
@@ -1265,6 +1254,27 @@
       "reuse_check": "Extends existing Playwright MiM E2E suite.",
       "tests": [
         "mim/tests/mim-e2e-browser-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/74-specialist-chat-bridge.js",
+      "change": "A",
+      "purpose": "Install a narrow ChatNode prototype bridge that routes exact local specialist matches into the existing chat.out response path.",
+      "rationale": "Specialist modules must be invoked by the real chat path without modifying protected legacy UI or weakening trusted script admission.",
+      "reuse_check": "Wraps the existing ChatNode.handleLive method once; reuses the existing dispatcher, reply(), and chat.out bus. No network, personal memory, or parallel chat UI.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-chat-bridge-test.js",
+      "change": "A",
+      "purpose": "Verify ChatNode specialist interception, math rendering, evidence gating, ordinary chat fallback, stale-turn suppression, and cancellation.",
+      "rationale": "A new bridge must prove it preserves the existing user-facing chat contract and cannot publish stale or unsupported results.",
+      "reuse_check": "Runs in the existing trusted MiM adapter test entrypoint using a minimal isolated VM harness.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
       ]
     }
   ]

@@ -440,7 +440,7 @@ This section records the implementation now wired into the existing MiM chat pat
 - `70-yes-no-brain.js` provides local-only YES/NO/UNKNOWN evidence summaries. It returns binary results only for consistent caller-supplied structured evidence with at least two distinct source labels. Missing, malformed, duplicate-only, conflicting, or over-limit evidence abstains. Source labels do not authenticate sources or prove independence.
 - `71-task-classifier.js` recognizes bounded exact arithmetic and explicit factual yes/no forms. Ordinary and ambiguous chat remains on the existing route.
 - `72-specialist-dispatcher.js` invokes the existing Multi-Brain pipeline with deadlines, local-only policy, cancellation, request ownership, and stale-turn suppression. It does not read personal MiM memory or call providers.
-- `mim/mim.js` now invokes the Dispatcher before the legacy offline ChatNode stream. Math results render in the existing speech bubble. Factual yes/no questions without evidence stop at an evidence-required response; no verdict is invented. Non-matches and dispatcher failures fall back to legacy chat.
+- `74-specialist-chat-bridge.js` wraps the existing `ChatNode.prototype.handleLive` after ChatNode and Dispatcher load. It sends validated Math results and evidence-required responses through the existing `chat.out`/speech-bubble path. Ordinary chat falls through to the original ChatNode method. `mim/mim.js` and `50-chat.js` remain unchanged.
 - `chat.html` loads the modules before MiM UI boot. Loader-order and Service Worker discovery tests cover the script chain.
 - The established House adapter test entrypoint runs the YES/NO, classifier, pipeline integration, and dispatcher suites. Browser E2E adds checks through the actual chat UI.
 
