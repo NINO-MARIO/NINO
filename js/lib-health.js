@@ -193,6 +193,9 @@
               if (seenBookCollections[cid]) throw new Error('Book collection_ids ซ้ำ: ' + b.book_id + ' → ' + cid);
               seenBookCollections[cid] = 1;
             });
+            bookCollections[b.book_id].forEach(function (cid) {
+              if (!seenBookCollections[cid]) throw new Error('Book collection_ids ขาดสมาชิกย้อนกลับ: ' + b.book_id + ' → ' + cid);
+            });
           }
         });
         ar.series.forEach(function (s) {
