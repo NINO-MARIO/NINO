@@ -6,6 +6,7 @@ WORKFLOW="$ROOT/.github/workflows/android-sim.yml"
 grep -q 'source tools/ci/lib/adb-guard.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not source the ADB guard"; exit 1; }
 grep -q "bash -c" "$WORKFLOW" || { echo "Android-Sim workflow must run the guard and simulator in one Bash process"; exit 1; }
 grep -q 'nino_adb_guard_init' "$WORKFLOW" || { echo "Android-Sim workflow does not initialize the ADB guard"; exit 1; }
+grep -q 'nino_adb_wait_for_device' "$WORKFLOW" || { echo "Android-Sim workflow must wait for a fully booted emulator before sim-test"; exit 1; }
 grep -q 'set +e' "$WORKFLOW" || { echo "Android-Sim workflow must preserve sim-test.sh failure aggregation semantics"; exit 1; }
 grep -q 'trap nino_adb_guard_cleanup EXIT' "$WORKFLOW" || { echo "Android-Sim workflow must clean up shared ADB state"; exit 1; }
 grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not run sim-test in the guarded shell"; exit 1; }
@@ -24,6 +25,32 @@ nino_adb_guard_init
 ADB_COMMAND_TIMEOUT=2
 nino_adb_guard_init
 [ "$NINO_ADB_COMMAND_TIMEOUT" = "2" ] || { echo "valid timeout was not retained"; exit 1; }
+
+# A transient offline state during startup is tolerated only within a bounded boot window.
+cat > "$TMP/adb-boot" <<SH
+#!/usr/bin/env bash
+count=\$(cat "$TMP/boot-count" 2>/dev/null || echo 0)
+count=\$((count + 1))
+printf '%s' "\$count" > "$TMP/boot-count"
+if [ "\$count" -eq 1 ]; then
+  echo "adb: device offline" >&2
+  exit 1
+elif [ "\$count" -eq 2 ]; then
+  printf '0\\n'
+else
+  printf '1\\n'
+fi
+SH
+chmod +x "$TMP/adb-boot"
+NINO_ADB_BIN="$TMP/adb-boot"
+ADB_BOOT_TIMEOUT=8
+ADB_COMMAND_TIMEOUT=2
+ANDROID_SERIAL=emulator-5554
+export NINO_ADB_BIN ADB_BOOT_TIMEOUT ADB_COMMAND_TIMEOUT ANDROID_SERIAL
+nino_adb_guard_init
+nino_adb_wait_for_device
+[ "$(cat "$TMP/boot-count")" -eq 3 ] || { echo "boot readiness did not tolerate transient offline state"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "transient boot offline state poisoned the ADB guard"; exit 1; }
 
 # Successful commands preserve stdout byte-for-byte (including binary screencaps).
 cat > "$TMP/adb-ok" <<'SH'
