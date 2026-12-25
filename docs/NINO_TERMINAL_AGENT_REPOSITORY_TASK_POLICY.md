@@ -231,3 +231,15 @@ The policy is considered operational only when all applicable criteria are demon
 5. Keep privileged actions, merge, release, deployment, signing, and secret access behind separate deterministic gates and explicit approvals.
 6. Do not claim continuous or always-on execution until a deployed runtime, live receiver, monitoring, and restart/re-delivery evidence exist.
 
+## Gideon MIRROR execution discipline
+
+Follow [Capability Preservation & Continuous Advancement Policy](CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) as the canonical adversarial-review and anti-confusion contract.
+
+- Resolve task identity from the current user instruction and live repository state. PR numbers, URLs, branch names, and SHAs copied from old reports are not current task identity.
+- Inspect existing branches, PRs, file ownership, dependencies, and changed paths before creating work. Reuse a compatible active lane; create a separate PR only for a real ownership, review, security, release, or merge-dependency boundary.
+- Do not create duplicate task queues, schedulers, ledgers, checkpoints, registries, or memory stores when the existing system can be safely extended.
+- Challenge assumptions, model failure modes, and select the smallest safe implementation. Keep dependency direction explicit and avoid cycles or hidden cross-system coupling.
+- A status report or plan must be followed by the next safe action in the same session. If blocked, record the exact blocker and continue independent safe work; never imply persistent execution without a verified worker.
+- Report actual actions and evidence separately from proposals, unrun checks, and unknowns. Tie CI claims to the exact head SHA.
+
+This section changes operating discipline only; it grants no additional permissions and does not bypass CIP, path guardrails, approval gates, or required CI.
