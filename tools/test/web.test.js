@@ -268,6 +268,12 @@ c2.ninoSys._hook();
     await new Promise(resolve => setTimeout(resolve, 0));
     const rootNullPlan = JSON.parse((await rootNullCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     ok(rootNullPlan.issues.some(x => x.kind === 'invalid_json') && rootNullPlan.mutated === false, 'repair planner safely diagnoses a non-object JSON root');
+    const runtimePresentFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [], collections: [], series: [], runtime_assets: ['tools/runtime-present.js'] }) });
+    const runtimePresentStorage = {}, runtimePresentLs = { getItem: k => runtimePresentStorage[k] === undefined ? null : runtimePresentStorage[k], setItem: (k, v) => { runtimePresentStorage[k] = String(v); } };
+    const runtimePresentCtx = load('skill-lib.js', { localStorage: runtimePresentLs, session: { files: { 'tools/runtime-present.js': 'module.exports = true;' } }, fetch: async url => { const value = runtimePresentFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const runtimePresentPlan = JSON.parse((await runtimePresentCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(!runtimePresentPlan.issues.some(x => x.kind === 'missing_runtime_asset'), 'repair planner recognizes an existing non-Skill runtime asset through the shared session file reader');
   // ---- archive-aware skill manifest generation ----
   {
     const cp = require('child_process'), os = require('os');
