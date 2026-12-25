@@ -249,6 +249,19 @@ c2.ninoSys._hook();
     ok(duplicatePair.pair_count === 1 && duplicatePair.pairs[0].preferred_source === 'nino.book.duplicate.primary', 'duplicate scoring precomputes token sets and ranks an explicit canonical source deterministically');
     const repair = JSON.parse((await c.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
     ok(repair.mutated === false && Array.isArray(repair.issues), 'archive self-healing emits a read-only repair plan');
+    const malformedFiles = Object.assign({}, files, { './skills/_archive.json': JSON.stringify({ schema_version: 1, books: [null, { book_id: 'nino.book.broken', path: 'skills/code/debug/debug-loop' }], collections: [null, { collection_id: 'nino.collection.broken', book_ids: 'not-an-array' }], series: [null, { series_id: 'nino.series.broken', volumes: [null] }] }) });
+    const malformedStorage = {}, malformedLs = { getItem: k => malformedStorage[k] === undefined ? null : malformedStorage[k], setItem: (k, v) => { malformedStorage[k] = String(v); } };
+    const malformedCtx = load('skill-lib.js', { localStorage: malformedLs, fetch: async url => { const value = malformedFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const malformedPlan = JSON.parse((await malformedCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    const malformedKinds = malformedPlan.issues.map(x => x.kind);
+    ok(malformedPlan.mutated === false && ['invalid_book_record', 'invalid_collection_record', 'invalid_collection_books', 'invalid_series_record', 'invalid_volume_record'].every(x => malformedKinds.includes(x)), 'repair planner diagnoses malformed records and arrays without crashing or mutating the archive');
+    const rootNullFiles = Object.assign({}, files, { './skills/_archive.json': 'null' });
+    const rootNullStorage = {}, rootNullLs = { getItem: k => rootNullStorage[k] === undefined ? null : rootNullStorage[k], setItem: (k, v) => { rootNullStorage[k] = String(v); } };
+    const rootNullCtx = load('skill-lib.js', { localStorage: rootNullLs, fetch: async url => { const value = rootNullFiles[url]; return { ok: value !== undefined, json: async () => value, text: async () => value }; }, dispatchTool: async () => ({ ok: true, result: 'delegated' }), buildSystemPrompt: () => 'BASE' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const rootNullPlan = JSON.parse((await rootNullCtx.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(rootNullPlan.issues.some(x => x.kind === 'invalid_json') && rootNullPlan.mutated === false, 'repair planner safely diagnoses a non-object JSON root');
   // ---- archive-aware skill manifest generation ----
   {
     const cp = require('child_process'), os = require('os');
