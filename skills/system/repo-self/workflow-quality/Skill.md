@@ -3,9 +3,11 @@
 
 ## Purpose and activation
 
-Use this skill whenever a task creates, edits, reviews, troubleshoots, consolidates, or prepares to merge GitHub Actions workflows under `.github/workflows/**`, or changes the NINO workflow-quality gate.
+Use this skill whenever a task creates, edits, reviews, troubleshoots, consolidates, or prepares to merge GitHub Actions workflows under `.github/workflows/**`, or
+changes the NINO workflow-quality gate.
 
-This skill teaches the repository operator how to use the two tools already provisioned by `.github/workflows/workflow-quality.yml`. It is a reusable repository instruction, not a change to model weights, hidden reasoning, account tools, or a claim that a local executable is installed in every session.
+This skill teaches the repository operator how to use the two tools already provisioned by `.github/workflows/workflow-quality.yml`. It is a reusable repository
+instruction, not a change to model weights, hidden reasoning, account tools, or a claim that a local executable is installed in every session.
 
 Read alongside:
 - [NINO Extended CI Toolchain](../../../../docs/CI_EXTENDED_TOOLCHAIN.md)
@@ -24,8 +26,10 @@ Treat findings as evidence to investigate, not as an automatic instruction to re
 
 ## Standard operating sequence
 
-1. **Resolve the live target.** Identify repository, PR, branch, base SHA, head SHA, changed workflow paths, active PR owners, dependencies, and current exact-head checks. Re-fetch immediately before writing.
-2. **Inspect the current toolchain.** Read `.github/workflows/workflow-quality.yml`, `docs/CI_EXTENDED_TOOLCHAIN.md`, and this skill. Confirm the pinned tool versions and actual invocation; never assume a newer CLI option exists.
+1. **Resolve the live target.** Identify repository, PR, branch, base SHA, head SHA, changed workflow paths, active PR owners, dependencies, and current exact-head
+   checks. Re-fetch immediately before writing.
+2. **Inspect the current toolchain.** Read `.github/workflows/workflow-quality.yml`, `docs/CI_EXTENDED_TOOLCHAIN.md`, and this skill. Confirm the pinned tool versions and
+   actual invocation; never assume a newer CLI option exists.
 3. **Run Actionlint first.** On a checkout with the pinned version, run:
    ```bash
    actionlint -color
@@ -34,7 +38,9 @@ Treat findings as evidence to investigate, not as an automatic instruction to re
    ```bash
    actionlint -shellcheck= -color
    ```
-   The empty `-shellcheck=` value disables only Actionlint's ShellCheck integration. It does not disable Actionlint's workflow checks. If shell scripts changed, run ShellCheck separately against the changed scripts using the repository's supported version/tool path, and report that result separately. Do not interpret the isolated Actionlint pass as ShellCheck coverage.
+   The empty `-shellcheck=` value disables only Actionlint's ShellCheck integration. It does not disable Actionlint's workflow checks. If shell scripts changed, run
+   ShellCheck separately against the changed scripts using the repository's supported version/tool path, and report that result separately. Do not interpret the isolated
+   Actionlint pass as ShellCheck coverage.
 4. **Run zizmor.** For workflow-only auditing:
    ```bash
    zizmor --collect=workflows --format=plain .github/workflows
@@ -43,12 +49,18 @@ Treat findings as evidence to investigate, not as an automatic instruction to re
    ```bash
    zizmor --collect=workflows --format=github --min-severity=medium .github/workflows
    ```
-   NINO currently uses `--no-exit-codes` during baseline collection. This keeps findings visible while not making every pre-existing finding a blocking exit. It does not mean “no findings” or “security passed”. Tool, parsing, or execution failures must remain visible.
-5. **Review each finding.** Capture rule ID, severity, file/line, triggering source, attacker-controlled inputs, event context, permissions, token exposure, action pinning, and realistic exploit preconditions. Open the rule's official explanation before deciding.
-6. **Choose a narrow disposition.** Fix a confirmed issue at its source; add a regression test or focused static assertion where practical. If a finding is a justified false positive or intentional pattern, use the narrowest documented ignore with a reason and review date. Avoid global ignores, blanket suppressions, and speculative rewrites.
+   NINO currently uses `--no-exit-codes` during baseline collection. This keeps findings visible while not making every pre-existing finding a blocking exit. It does not
+   mean “no findings” or “security passed”. Tool, parsing, or execution failures must remain visible.
+5. **Review each finding.** Capture rule ID, severity, file/line, triggering source, attacker-controlled inputs, event context, permissions, token exposure, action
+   pinning, and realistic exploit preconditions. Open the rule's official explanation before deciding.
+6. **Choose a narrow disposition.** Fix a confirmed issue at its source; add a regression test or focused static assertion where practical. If a finding is a justified
+   false positive or intentional pattern, use the narrowest documented ignore with a reason and review date. Avoid global ignores, blanket suppressions, and speculative
+   rewrites.
 7. **Re-run both tools.** Verify that the targeted finding is resolved and no new findings were introduced. Preserve unrelated findings in the report.
-8. **Verify CI on the exact commit.** Fetch the workflow run and job logs for the current PR head SHA. A green run on an older SHA is stale. Distinguish queued, in-progress, success, failure, skipped, cancelled, missing, and stale.
-9. **Apply repository promotion gates.** Continue through the existing PR review, dependency, trusted-admission, required-check, and owner-authorization rules. These tools do not grant merge or release permission.
+8. **Verify CI on the exact commit.** Fetch the workflow run and job logs for the current PR head SHA. A green run on an older SHA is stale. Distinguish queued,
+   in-progress, success, failure, skipped, cancelled, missing, and stale.
+9. **Apply repository promotion gates.** Continue through the existing PR review, dependency, trusted-admission, required-check, and owner-authorization rules. These
+   tools do not grant merge or release permission.
 10. **Record durable learning.** Add concise reusable observations to this skill's `notebook.md`; update the toolchain document only when the operating contract changes.
 
 ## NINO CI installation and invocation
@@ -67,8 +79,10 @@ Do not add the tools to the Android app runtime or install them globally on ever
 ## Findings and failure interpretation
 
 - **Actionlint syntax/contract error:** inspect the exact file and line; fix the workflow definition, then rerun Actionlint.
-- **Actionlint ShellCheck finding:** determine whether the ShellCheck integration was enabled. If the current isolated command was used, ShellCheck was not run. Route shell findings to a separate ShellCheck review.
-- **zizmor finding:** identify the exact rule and threat preconditions; evaluate workflow event, trust boundary, expressions, permissions, and checkout behavior. Do not suppress merely to turn the check green.
+- **Actionlint ShellCheck finding:** determine whether the ShellCheck integration was enabled. If the current isolated command was used, ShellCheck was not run. Route
+  shell findings to a separate ShellCheck review.
+- **zizmor finding:** identify the exact rule and threat preconditions; evaluate workflow event, trust boundary, expressions, permissions, and checkout behavior. Do not
+  suppress merely to turn the check green.
 - **zizmor no-exit-codes run succeeds:** this means the audit process completed under baseline mode; it does not mean there were zero findings.
 - **Tool download/checksum/install failure:** classify as infrastructure/tool setup failure, not a source-code finding. Do not silently fall back to an unpinned binary.
 - **Workflow run absent or queued:** report pending/missing evidence; do not infer a pass.
