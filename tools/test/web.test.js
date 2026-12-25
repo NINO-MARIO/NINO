@@ -163,9 +163,10 @@ c2.ninoSys._hook();
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
   console.log('== skill intelligence candidates');
   {
-    const manifest = ['skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
+    const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
       './skills/manifest.json': manifest,
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', title: 'Demo Collection', description: 'Two related books.', book_ids: ['nino.book.demo.debug', 'nino.book.demo.html'] }, { collection_id: 'nino.collection.debug-specialist', title: 'Debug Specialist Shelf', description: 'Cross-cutting debugging references.', book_ids: ['nino.book.demo.debug'] }], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop', title: 'Debug Book', collection_id: 'nino.collection.demo' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench', title: 'HTML Book', collection_id: 'nino.collection.demo' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', collection_id: 'nino.collection.demo', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
       './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
       './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
       './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
@@ -198,6 +199,64 @@ c2.ninoSys._hook();
     ok(/skill_match/.test(c.buildSystemPrompt()) && /ไม่ execute/.test(c.buildSystemPrompt()), 'system prompt documents the non-executing candidate workflow');
     const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
+  }
+    ok(/ทะเบียนหอสมุด/.test(c.buildSystemPrompt()) && !/Debug Book/.test(c.buildSystemPrompt()), 'root prompt keeps only a bounded archive summary and loads topic-specific index on demand');
+    ok(/0 legacy books/.test(c.buildSystemPrompt()), 'archive summary counts only unregistered Skill books as legacy');
+    const archiveIndex = await c.dispatchTool({ name: 'skill_index', args: {} });
+    ok(/nino.series.demo/.test(archiveIndex.result) && /Demo Series/.test(archiveIndex.result), 'skill_index exposes registered archive series');
+    const collectionToc = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo' } });
+    ok(collectionToc.ok && /Debug Book/.test(collectionToc.result) && /HTML Book/.test(collectionToc.result), 'collection read returns its virtual shelf of books');
+    const collectionTocPage = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo', limit: 1 } });
+    ok(collectionTocPage.ok && /next_offset: 1/.test(collectionTocPage.result), 'Collection table of contents is paginated for large shelves');
+    const collectionBook = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.demo', book_id: 'nino.book.demo.html' } });
+    ok(collectionBook.ok && /html-workbench/.test(collectionBook.result), 'collection can open one stable Book ID');
+    const seriesToc = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo' } });
+    ok(seriesToc.ok && /Debug Chapter/.test(seriesToc.result) && /HTML Chapter/.test(seriesToc.result), 'series read returns a coherent ordered table of contents');
+    const seriesTocPage = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', limit: 1 } });
+    ok(seriesTocPage.ok && /next_offset: 1/.test(seriesTocPage.result), 'Series table of contents is paginated while preserving shared story context');
+    const seriesVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 2 } });
+    ok(seriesVolume.ok && /HTML Chapter/.test(seriesVolume.result) && /html-workbench/.test(seriesVolume.result) && /Debug Chapter/.test(seriesVolume.result), 'series volume includes shared context, current book, and previous-volume continuity');
+    const directBook = await c.dispatchTool({ name: 'skill_read', args: { book_id: 'nino.book.demo.html' } });
+    ok(directBook.ok && /html-workbench/.test(directBook.result), 'stable Book ID resolves to its current path');
+    const unknownVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 9 } });
+    ok(unknownVolume.ok === false, 'unknown volume fails closed');
+    const multiCollection = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.debug-specialist' } });
+    ok(multiCollection.ok && /Debug Book/.test(multiCollection.result), 'one Book ID may be listed in a second independent Collection');
+    const adaptive = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { limit: 1 } })).result);
+    const topicIndex = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { query: 'debug', limit: 4 } })).result);
+    ok(topicIndex.collections.some(x => x.collection_id === 'nino.collection.demo') && topicIndex.series.some(x => x.series_id === 'nino.series.demo'), 'Adaptive Index routes a topic through book content to its Collection and Series');
+    ok(adaptive.total === 2 && adaptive.books.length === 1 && adaptive.next_offset === 1, 'adaptive index paginates without loading every book into one response');
+    ok(adaptive.collection_total === 2 && adaptive.collections.length === 1 && adaptive.next_collection_offset === 1, 'adaptive index paginates Collection navigation independently');
+    const collectionPage = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { collection_offset: 1, limit: 1 } })).result);
+    ok(collectionPage.collection_total === 2 && collectionPage.collections.length === 1 && collectionPage.next_collection_offset === null, 'Collection pagination resumes independently from its own offset');
+    const seriesPage = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { series_offset: 1, limit: 1 } })).result);
+    ok(seriesPage.series_total === 1 && seriesPage.series.length === 0 && seriesPage.next_series_offset === null, 'Series navigation has an independent bounded offset');
+    const continuity = JSON.parse((await c.dispatchTool({ name: 'skill_continuity', args: { book_id: 'nino.book.demo.debug' } })).result);
+    ok(continuity.collections.length === 2 && continuity.series[0].next.book_id === 'nino.book.demo.html', 'continuity preserves multi-collection membership and adjacent-volume links');
+    const librarian = JSON.parse((await c.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
+    ok(librarian.status === 'suggestions_only' && librarian.collections.length > 0, 'Auto Librarian suggests relevant collections without mutating the registry');
+    const duplicates = JSON.parse((await c.dispatchTool({ name: 'skill_duplicates', args: { threshold: 1 } })).result);
+    ok(duplicates.status === 'review_required' && /Never delete/.test(duplicates.policy), 'duplicate intelligence is review-only and never deletes source books');
+    const repair = JSON.parse((await c.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(repair.mutated === false && Array.isArray(repair.issues), 'archive self-healing emits a read-only repair plan');
+  // ---- archive-aware skill manifest generation ----
+  {
+    const cp = require('child_process'), os = require('os');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-archive-manifest-'));
+    const put = (p, v) => { const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, v); };
+    put('tools/make-manifests.py', fs.readFileSync(path.join(ROOT, 'tools/make-manifests.py'), 'utf8'));
+    put('version.js', "var NINO_VERSION='1.2.3';");
+    put('skills/_archive.json', JSON.stringify({ runtime_assets: ['tools/archive-helper.js'] }));
+    put('skills/demo/Skill.md', '# demo\\n');
+    put('tools/archive-helper.js', 'module.exports = true;\\n');
+    const run = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
+    const generated = JSON.parse(fs.readFileSync(path.join(tmp, 'skills/manifest.json'), 'utf8'));
+    ok(run.status === 0 && generated.includes('skills/_archive.json') && generated.includes('skills/demo/Skill.md') && generated.includes('tools/archive-helper.js'), 'manifest generator includes all books and explicitly registered runtime assets');
+    put('tools\\archive-helper.js', 'module.exports = true;\\n');
+    put('skills/_archive.json', JSON.stringify({ runtime_assets: ['tools\\archive-helper.js'] }));
+    const unsafe = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
+    ok(unsafe.status !== 0 && /invalid, duplicate, or missing paths/.test(unsafe.stderr), 'manifest generator rejects backslash runtime asset paths even when the filename exists');
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
   console.log('== no tool loop guard');
@@ -276,6 +335,77 @@ c2.ninoSys._hook();
   // ---- สุขภาพหอสมุด: แดง/เหลือง/เขียว + pointer + ประตูตัดสินใจ ----
   console.log('== library health');
   const LH = load('js/lib-health.js').ninoLibHealth;
+  const archiveHealthFiles = {
+    'skills/system/series-01/book-a/Skill.md': '# book-a\\nเมื่อเริ่มงานให้ตรวจสอบเงื่อนไขและหลักฐาน\\n',
+    'skills/system/series-01/book-a/notebook.md': '# notes\\n',
+    'skills/system/series-01/book-b/Skill.md': '# book-b\\nก่อนดำเนินการให้ตรวจสอบผลกระทบและหลักฐาน\\n',
+    'skills/system/series-01/book-b/notebook.md': '# notes\\n',
+    'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', book_ids: ['nino.book.demo.a', 'nino.book.demo.b'] }], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }, { book_id: 'nino.book.demo.b', path: 'skills/system/series-01/book-b' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.demo.a' }, { order: 2, book_id: 'nino.book.demo.b' }] }] })
+  };
+  const archiveHealth = LH.audit({ keys: () => Object.keys(archiveHealthFiles), read: k => archiveHealthFiles[k] == null ? null : archiveHealthFiles[k] }, {});
+  ok(archiveHealth.archive && archiveHealth.archive.books === 2 && archiveHealth.archive.series === 1, 'library health validates Book IDs and coherent series volumes');
+  const brokenArchiveFiles = Object.assign({}, archiveHealthFiles, { 'skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', book_ids: ['nino.book.demo.a'] }], books: [{ book_id: 'nino.book.demo.a', path: 'skills/system/series-01/book-a' }], series: [{ series_id: 'nino.series.demo', volumes: [{ order: 1, book_id: 'nino.book.missing' }] }] }) });
+  const brokenArchive = LH.audit({ keys: () => Object.keys(brokenArchiveFiles), read: k => brokenArchiveFiles[k] == null ? null : brokenArchiveFiles[k] }, {});
+  ok(brokenArchive.issues.some(x => x.where === 'skills/_archive.json' && /Book ID ที่ไม่มี/.test(x.msg)), 'library health detects a series volume pointing to a missing book');
+  const virtualShelfFiles = {}, virtualBooks = [], opsIds = [], intelIds = [];
+  for (let i = 1; i <= 13; i++) {
+    const slug = 'book-' + String(i).padStart(2, '0'), p = 'skills/system/repo-self/' + slug, id = 'nino.book.virtual.' + slug;
+    virtualShelfFiles[p + '/Skill.md'] = '# ' + slug + '\\nUse this book when it is relevant to a repository task.\\n';
+    virtualShelfFiles[p + '/notebook.md'] = '# notes\\n';
+    const collection_id = i <= 6 ? 'nino.collection.virtual-ops' : 'nino.collection.virtual-intel';
+    virtualBooks.push({ book_id: id, path: p, collection_id: collection_id });
+    (i <= 6 ? opsIds : intelIds).push(id);
+  }
+  virtualShelfFiles['skills/_archive.json'] = JSON.stringify({
+    schema_version: 1,
+    collections: [
+      { collection_id: 'nino.collection.virtual-ops', book_ids: opsIds },
+      { collection_id: 'nino.collection.virtual-intel', book_ids: intelIds }
+    ],
+    books: virtualBooks,
+    series: [{ series_id: 'nino.series.virtual', collection_id: 'nino.collection.virtual-ops', volumes: opsIds.map((id, i) => ({ order: i + 1, book_id: id })) }]
+  });
+  const virtualShelfHealth = LH.audit({ keys: () => Object.keys(virtualShelfFiles), read: k => virtualShelfFiles[k] == null ? null : virtualShelfFiles[k] }, {});
+  ok(!virtualShelfHealth.issues.some(x => x.where === 'system/repo-self' && x.msg.indexOf('ชั้นนี้มี ') === 0), 'two virtual collections prevent a false physical-shelf overflow warning without moving books');
+  ok(virtualShelfHealth.archive && virtualShelfHealth.archive.collections === 2 && !virtualShelfHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red'), 'virtual collections remain valid when every shelf stays within capacity');
+  const oversizedArchive = JSON.parse(virtualShelfFiles['skills/_archive.json']);
+  oversizedArchive.collections = [{ collection_id: 'nino.collection.oversized', book_ids: opsIds.concat(intelIds) }];
+  oversizedArchive.books.forEach(b => { b.collection_id = 'nino.collection.oversized'; });
+  oversizedArchive.series[0].collection_id = 'nino.collection.oversized';
+  const oversizedFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(oversizedArchive) });
+  const oversizedHealth = LH.audit({ keys: () => Object.keys(oversizedFiles), read: k => oversizedFiles[k] == null ? null : oversizedFiles[k] }, {});
+  ok(oversizedHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red' && /เกินขนาดแนะนำ 12/.test(x.msg)), 'archive rejects a virtual collection that exceeds the 12-book recommendation');
+  const misplacedSeries = JSON.parse(virtualShelfFiles['skills/_archive.json']);
+  misplacedSeries.series[0].collection_id = 'nino.collection.virtual-intel';
+  const misplacedFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(misplacedSeries) });
+  const misplacedHealth = LH.audit({ keys: () => Object.keys(misplacedFiles), read: k => misplacedFiles[k] == null ? null : misplacedFiles[k] }, {});
+  ok(misplacedHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red' && /อยู่นอก Collection/.test(x.msg)), 'archive rejects a series volume outside its declared collection');
+  const sharedMembership = JSON.parse(virtualShelfFiles['skills/_archive.json']);
+  sharedMembership.collections[1].book_ids.push(opsIds[0]);
+  const sharedFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(sharedMembership) });
+  const sharedHealth = LH.audit({ keys: () => Object.keys(sharedFiles), read: k => sharedFiles[k] == null ? null : sharedFiles[k] }, {});
+  ok(!sharedHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red'), 'a book may belong to multiple virtual collections without duplicating its content');
+  sharedMembership.books[0].collection_ids = ['nino.collection.virtual-ops'];
+  const incompleteReverseFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(sharedMembership) });
+  const incompleteReverse = LH.audit({ keys: () => Object.keys(incompleteReverseFiles), read: k => incompleteReverseFiles[k] == null ? null : incompleteReverseFiles[k] }, {});
+  ok(incompleteReverse.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red' && /ขาดสมาชิกย้อนกลับ/.test(x.msg)), 'library health detects a missing reverse-index membership while preserving authoritative multi-collection links');
+  const unsafeAssets = JSON.parse(virtualShelfFiles['skills/_archive.json']);
+  unsafeAssets.runtime_assets = ['../outside.js'];
+  const unsafeFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(unsafeAssets) });
+  const unsafeHealth = LH.audit({ keys: () => Object.keys(unsafeFiles), read: k => unsafeFiles[k] == null ? null : unsafeFiles[k] }, {});
+  ok(unsafeHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red' && /path ไม่ปลอดภัย/.test(x.msg)), 'archive rejects unsafe runtime asset paths');
+  const prCollection = JSON.parse(virtualShelfFiles['skills/_archive.json']);
+  prCollection.collections[0].collection_id = 'nino.collection.pr205';
+  prCollection.books.forEach(b => { if (b.collection_id === 'nino.collection.virtual-ops') b.collection_id = 'nino.collection.pr205'; });
+  prCollection.series[0].collection_id = 'nino.collection.pr205';
+  const prFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(prCollection) });
+  const prHealth = LH.audit({ keys: () => Object.keys(prFiles), read: k => prFiles[k] == null ? null : prFiles[k] }, {});
+  ok(prHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red' && /หมายเลข PR/.test(x.msg)), 'archive rejects a Collection ID that embeds a PR number');
+  const duplicateAssets = JSON.parse(virtualShelfFiles['skills/_archive.json']);
+  duplicateAssets.runtime_assets = ['tools/helper.js', 'tools/helper.js'];
+  const duplicateAssetFiles = Object.assign({}, virtualShelfFiles, { 'skills/_archive.json': JSON.stringify(duplicateAssets) });
+  const duplicateAssetHealth = LH.audit({ keys: () => Object.keys(duplicateAssetFiles), read: k => duplicateAssetFiles[k] == null ? null : duplicateAssetFiles[k] }, {});
+  ok(duplicateAssetHealth.issues.some(x => x.where === 'skills/_archive.json' && x.level === 'red' && /runtime_assets ซ้ำ/.test(x.msg)), 'archive rejects duplicate runtime asset paths');
   const fx = m => ({ keys: () => Object.keys(m), read: k => (m[k] === undefined ? null : m[k]) });
   const bk = (n, l2, body, sh) => ({ ['skills/c/' + (sh || 's') + '/' + n + '/Skill.md']: '# ' + n + '\n' + l2 + '\n' + (body || ''), ['skills/c/' + (sh || 's') + '/' + n + '/notebook.md']: '# สมุด\n' });
   const GOOD = 'ก่อนแก้ไฟล์ที่ยาวเกิน 300 บรรทัด: แบ่งเป็นช่วงแล้วแก้ทีละช่วง';
