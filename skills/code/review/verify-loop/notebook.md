@@ -3,10 +3,6 @@
 
 ## 2026-12-20 — Exact-head evidence and skipped jobs
 
-- อาการ: workflow สรุป success แล้วถูกตีความว่า APK/OTA ผ่าน → สาเหตุ: ไม่แยก jobs ที่สำเร็จกับ jobs ที่ skipped → วิธี: ผูกผลกับ exact head SHA และตรวจ jobs/steps; ระบุ APK/OTA/physical-device checks ที่ skipped หรือไม่ได้รันให้ชัด.
-- House notification success ไม่ใช่หลักฐานแทน strict tests หรือ build jobs.
-
-## 2026-12-20 — Exact-head evidence and skipped jobs
-
-- อาการ: workflow สรุป success แล้วถูกตีความว่า APK/OTA ผ่าน → สาเหตุ: ไม่แยก jobs ที่สำเร็จกับ jobs ที่ skipped → วิธี: ผูกผลกับ exact head SHA และตรวจ jobs/steps; ระบุ APK/OTA/physical-device checks ที่ skipped หรือไม่ได้รันให้ชัด.
+- อาการ: workflow สรุป success แล้วถูกตีความว่า APK/OTA ผ่าน → สาเหตุ: ไม่แยก jobs ที่สำเร็จกับ jobs ที่ skipped → วิธี: ผูกผลกับ exact head SHA และตรวจ
+  jobs/steps; ระบุ APK/OTA/physical-device checks ที่ skipped หรือไม่ได้รันให้ชัด.
 - House notification success ไม่ใช่หลักฐานแทน strict tests หรือ build jobs.
