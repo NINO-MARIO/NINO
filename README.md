@@ -59,6 +59,8 @@
 
 ## NINO Project Intelligence
 
+**Gideon MIRROR operating rules:** the assistant's adversarial engineering role for challenging assumptions, finding failure modes, preventing tangled dependencies and PR/reference confusion, and executing the next safe action instead of stopping at a plan. The canonical rules are part of the [Capability Preservation & Continuous Advancement Policy](docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md); the role does not create a new runtime brain or grant extra permissions.
+
 **NINO Project Intelligence** คือชั้นประสานงานที่ช่วยให้ AI และเครื่องมือหลายส่วนทำงานร่วมกันโดยไม่หลงเจตนาของผู้สร้าง ไม่สลับบริบทของ ChatGPT, Claude, Gemini และ NINO และไม่ให้ Agent หนึ่งเขียนทับขอบเขตงานของอีก Agent
 
 - [Project Intelligence overview](docs/NINO_PROJECT_INTELLIGENCE.md)
