@@ -185,6 +185,15 @@
         ar.books.forEach(function (b) {
           if (!bookCollections[b.book_id] || !bookCollections[b.book_id].length) throw new Error('หนังสือไม่อยู่ใน Collection: ' + b.book_id);
           if (b.collection_id && bookCollections[b.book_id].indexOf(b.collection_id) < 0) throw new Error('Book collection_id ไม่ตรงกับทะเบียน Collection: ' + b.book_id);
+          if (b.collection_ids !== undefined) {
+            if (!Array.isArray(b.collection_ids)) throw new Error('Book collection_ids ต้องเป็น array: ' + b.book_id);
+            var seenBookCollections = {};
+            b.collection_ids.forEach(function (cid) {
+              if (!collectionMap[cid] || bookCollections[b.book_id].indexOf(cid) < 0) throw new Error('Book collection_ids ชี้สมาชิกที่ไม่มีจริง: ' + b.book_id + ' → ' + cid);
+              if (seenBookCollections[cid]) throw new Error('Book collection_ids ซ้ำ: ' + b.book_id + ' → ' + cid);
+              seenBookCollections[cid] = 1;
+            });
+          }
         });
         ar.series.forEach(function (s) {
           if (!s || typeof s.series_id !== 'string' || !/^nino\.series\.[a-z0-9.-]+$/.test(s.series_id) || /pr[-_ ]?\d+/i.test(s.series_id) || seriesMap[s.series_id]) throw new Error('Series ID ว่าง ซ้ำ หรืออ้างหมายเลข PR');
