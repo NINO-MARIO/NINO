@@ -5,8 +5,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "A",
-      "purpose": "Bound every Flux-Sim ADB command, preserve stdout streams, and suppress subsequent calls after a confirmed emulator disconnect or command timeout.",
-      "rationale": "The prior emulator run lost emulator-5554 after boot and continued issuing ADB commands until the workflow was cancelled at its job timeout. A bounded guard prevents an unavailable transport from consuming the full job window while preserving incomplete-test failure semantics.",
+      "purpose": "Wait for emulator boot completion within a fixed deadline, bound every subsequent Flux-Sim ADB command, preserve stdout streams, and suppress follow-up calls after a confirmed disconnect or timeout.",
+      "rationale": "The emulator action can begin the simulator script while the transport is still temporarily offline. A bounded boot-readiness probe tolerates transient offline/booting states for at most the configured window; normal ADB calls then fail closed on disconnect or timeout.",
       "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -31,8 +31,8 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "A",
-      "purpose": "Exercise ADB timeout bounds, stdout preservation, disconnect detection, and suppression of follow-up calls.",
-      "rationale": "The focused shell regression runs from the existing trusted APK compatibility test entrypoint, validating the new guard without making the PR's own workflow file the trust source.",
+      "purpose": "Exercise bounded boot readiness, transient offline recovery, boot timeout, ADB timeout bounds, stdout preservation, disconnect detection, and suppression of follow-up calls.",
+      "rationale": "The focused shell regression uses fake ADB executables and verifies both startup recovery and persistent disconnect state across command substitutions and pipelines. It runs from the existing trusted APK compatibility entrypoint.",
       "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
       "tests": [
         "tools/test/apk-compat.test.sh"
