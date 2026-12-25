@@ -66,11 +66,18 @@ nino_adb_wait_for_device() {
   while [ "$SECONDS" -lt "$deadline" ]; do
     stderr_file=$(mktemp) || return 125
     if [ -n "${ANDROID_SERIAL:-}" ]; then
-      state=$(timeout --foreground --signal=TERM --kill-after=3s 5s "$NINO_ADB_BIN" -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>"$stderr_file")
+      if state=$(timeout --foreground --signal=TERM --kill-after=3s 5s "$NINO_ADB_BIN" -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>"$stderr_file"); then
+        rc=0
+      else
+        rc=$?
+      fi
     else
-      state=$(timeout --foreground --signal=TERM --kill-after=3s 5s "$NINO_ADB_BIN" shell getprop sys.boot_completed 2>"$stderr_file")
+      if state=$(timeout --foreground --signal=TERM --kill-after=3s 5s "$NINO_ADB_BIN" shell getprop sys.boot_completed 2>"$stderr_file"); then
+        rc=0
+      else
+        rc=$?
+      fi
     fi
-    rc=$?
     if [ "$rc" -eq 0 ] && [ "$state" = "1" ]; then
       rm -f "$stderr_file"
       echo "ADB emulator boot readiness: complete"
