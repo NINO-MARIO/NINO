@@ -17,8 +17,6 @@ on:
       - 'tools/ci/sim-test.sh'
       - 'tools/ci/lib/adb-guard.sh'
       - 'tools/test/sim-test-adb-guard.test.sh'
-      - 'tools/ci/lib/adb-guard.sh'
-      - 'tools/test/sim-test-adb-guard.test.sh'
       - 'tools/ci/check-apk-compat.sh'
       - 'tools/test/apk-compat.test.sh'
       - '.github/workflows/android-sim.yml'
@@ -60,8 +58,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: ทดสอบ APK compatibility checker
         run: bash tools/test/apk-compat.test.sh
-      - name: ทดสอบ ADB disconnect/timeout guard
-        run: bash tools/test/sim-test-adb-guard.test.sh
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
