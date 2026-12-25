@@ -6,7 +6,9 @@ sk=sorted(os.path.join(d,f) for d,_,fs in os.walk('skills') for f in fs if f!='m
 # Explicit non-skill assets needed by the in-app skill runtime live in the archive registry.
 archive=json.load(open('skills/_archive.json',encoding='utf8')) if os.path.isfile('skills/_archive.json') else {}
 assets=archive.get('runtime_assets',[])
-if not isinstance(assets,list) or len(assets)!=len(set(assets)) or any(not isinstance(p,str) or not p or p.startswith('/') or p.startswith('skills/') or '..' in p.split('/') or not os.path.isfile(p) for p in assets):
+def safe_runtime_asset(p):
+    return isinstance(p,str) and bool(p) and "\\" not in p and not p.startswith('/') and not p.startswith('skills/') and all(part not in ('','.','..') for part in p.split('/')) and os.path.isfile(p)
+if not isinstance(assets,list) or any(not isinstance(p,str) for p in assets) or len(assets)!=len(set(assets)) or any(not safe_runtime_asset(p) for p in assets):
     raise ValueError('skills/_archive.json runtime_assets contains invalid, duplicate, or missing paths')
 sk=sorted(set(sk+assets))
 json.dump(sk,open('skills/manifest.json','w',encoding='utf8'),ensure_ascii=False)
