@@ -210,6 +210,21 @@ c2.ninoSys._hook();
     const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
   }
+  // ---- archive-aware skill manifest generation ----
+  {
+    const cp = require('child_process'), os = require('os');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-archive-manifest-'));
+    const put = (p, v) => { const f = path.join(tmp, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, v); };
+    put('tools/make-manifests.py', fs.readFileSync(path.join(ROOT, 'tools/make-manifests.py'), 'utf8'));
+    put('version.js', "var NINO_VERSION='1.2.3';");
+    put('skills/_archive.json', JSON.stringify({ runtime_assets: ['tools/archive-helper.js'] }));
+    put('skills/demo/Skill.md', '# demo\\n');
+    put('tools/archive-helper.js', 'module.exports = true;\\n');
+    const run = cp.spawnSync('python3', [path.join(tmp, 'tools/make-manifests.py')], { cwd: tmp, encoding: 'utf8' });
+    const generated = JSON.parse(fs.readFileSync(path.join(tmp, 'skills/manifest.json'), 'utf8'));
+    ok(run.status === 0 && generated.includes('skills/_archive.json') && generated.includes('skills/demo/Skill.md') && generated.includes('tools/archive-helper.js'), 'manifest generator includes all books and explicitly registered runtime assets');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
   // ---- ไม่มีตัวกันลูปเครื่องมือแล้ว: เรียกซ้ำกี่ครั้งก็ไม่หยุดและไม่มีคำใบ้ ----
   console.log('== no tool loop guard');
   function lg(handler) {
