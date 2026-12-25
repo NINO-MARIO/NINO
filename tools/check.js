@@ -201,7 +201,17 @@ if (MN && exists('tools/file-roles.json')) {
   else warn('NOW.md เก่ากว่าโค้ด (CI ไม่ล้ม) — รัน: node tools/make-now.js แล้วส่งใหม่');
   const exts = /\.(js|css|html|json|md)$/, skip = /^(skills|icons|ai|tools|android|\.github)/;
   const home = files.filter(f => exts.test(f) && !skip.test(f) && !['home.json', 'data-trash.json', 'make-manifests.py', 'offline-files.json'].includes(path.basename(f))).sort();
-  const sk = files.filter(f => f.startsWith('skills/') && path.basename(f) !== 'manifest.json').sort();
+  let runtimeAssets = [];
+  if (exists('skills/_archive.json')) {
+    try {
+      const archive = JSON.parse(rd('skills/_archive.json'));
+      if (archive.runtime_assets !== undefined && !Array.isArray(archive.runtime_assets)) fail('skills/_archive.json runtime_assets ต้องเป็น array');
+      runtimeAssets = Array.isArray(archive.runtime_assets) ? archive.runtime_assets : [];
+      const badAssets = runtimeAssets.filter((p, i) => typeof p !== 'string' || !p || p.includes('\\') || p.startsWith('/') || p.startsWith('skills/') || p.split('/').some(part => !part || part === '.' || part === '..') || !files.includes(p) || runtimeAssets.indexOf(p) !== i);
+      if (badAssets.length) fail('skills/_archive.json runtime_assets มี path ผิด ซ้ำ หรือไม่มีจริง: ' + badAssets.join(', '));
+    } catch (e) { fail('อ่าน skills/_archive.json ไม่ได้: ' + e.message); }
+  }
+  const sk = files.filter(f => f.startsWith('skills/') && path.basename(f) !== 'manifest.json').concat(runtimeAssets).sort();
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const drift = [];
   if (exists('home.json') && !eq(JSON.parse(rd('home.json')), home)) drift.push('home.json');
