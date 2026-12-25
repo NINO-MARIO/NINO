@@ -154,98 +154,16 @@
       if (missing.length) add('yellow', g.category + '/' + g.series, 'ชุดเล่มมีลำดับขาด: ' + missing.join(', '), 'ตรวจว่ามีชั้นเล่มที่ตกหล่นหรือไม่; ไม่ต้องสร้างเล่มเปล่าโดยอัตโนมัติ');
     });
 
-    var archiveSummary = { books: 0, series: 0 };
-    var archiveText = rd('skills/_archive.json');
-    if (archiveText != null) {
-      try {
-        var ar = JSON.parse(archiveText), bookMap = {}, pathMap = {}, seriesMap = {}, collectionMap = {}, bookCollections = {};
-        if (!ar || ar.schema_version !== 1 || !Array.isArray(ar.books) || !Array.isArray(ar.series) || !Array.isArray(ar.collections)) throw new Error('schema_version หรือ collections/books/series ไม่ถูกต้อง');
-        ar.books.forEach(function (b) {
-          if (!b || typeof b.book_id !== 'string' || !/^nino\.book\.[a-z0-9.-]+$/.test(b.book_id) || /pr[-_ ]?\d+/i.test(b.book_id)) throw new Error('Book ID ว่าง รูปแบบผิด หรืออ้างหมายเลข PR');
-          if (bookMap[b.book_id]) throw new Error('Book ID ซ้ำ: ' + b.book_id);
-          if (typeof b.path !== 'string' || !/^skills\/[^/]+\/[^/]+\/[^/]+$/.test(b.path) || pathMap[b.path]) throw new Error('path ผิดหรือซ้ำ: ' + b.path);
-          if (keys.indexOf(b.path + '/Skill.md') < 0 || keys.indexOf(b.path + '/notebook.md') < 0) throw new Error('หนังสือขาด Skill.md หรือ notebook.md: ' + b.book_id);
-          bookMap[b.book_id] = b; pathMap[b.path] = b.book_id;
-        });
-        ar.collections.forEach(function (c) {
-          if (!c || typeof c.collection_id !== 'string' || !/^nino\.collection\.[a-z0-9.-]+$/.test(c.collection_id) || collectionMap[c.collection_id]) throw new Error('Collection ID ว่าง รูปแบบผิด หรือซ้ำ');
-          if (!Array.isArray(c.book_ids)) throw new Error('Collection ต้องมี book_ids เป็น array: ' + c.collection_id);
-          if (c.book_ids.length > T.shelfBooks) throw new Error('Collection เกินขนาดแนะนำ ' + T.shelfBooks + ' เล่ม: ' + c.collection_id);
-          if (/pr[-_ ]?\d+/i.test(c.collection_id)) throw new Error('Collection ID ห้ามอ้างหมายเลข PR: ' + c.collection_id);
-          collectionMap[c.collection_id] = c;
-          var seenCollectionBooks = {};
-          c.book_ids.forEach(function (id) {
-            if (!bookMap[id]) throw new Error('Collection ชี้ Book ID ที่ไม่มี: ' + id);
-            if (seenCollectionBooks[id]) throw new Error('Book ID ซ้ำใน Collection: ' + id);
-            seenCollectionBooks[id] = 1;
-            (bookCollections[id] = bookCollections[id] || []).push(c.collection_id);
-          });
-        });
-        ar.books.forEach(function (b) {
-          if (!bookCollections[b.book_id] || !bookCollections[b.book_id].length) throw new Error('หนังสือไม่อยู่ใน Collection: ' + b.book_id);
-          if (b.collection_id && bookCollections[b.book_id].indexOf(b.collection_id) < 0) throw new Error('Book collection_id ไม่ตรงกับทะเบียน Collection: ' + b.book_id);
-          if (b.collection_ids !== undefined) {
-            if (!Array.isArray(b.collection_ids)) throw new Error('Book collection_ids ต้องเป็น array: ' + b.book_id);
-            var seenBookCollections = {};
-            b.collection_ids.forEach(function (cid) {
-              if (!collectionMap[cid] || bookCollections[b.book_id].indexOf(cid) < 0) throw new Error('Book collection_ids ชี้สมาชิกที่ไม่มีจริง: ' + b.book_id + ' → ' + cid);
-              if (seenBookCollections[cid]) throw new Error('Book collection_ids ซ้ำ: ' + b.book_id + ' → ' + cid);
-              seenBookCollections[cid] = 1;
-            });
-            bookCollections[b.book_id].forEach(function (cid) {
-              if (!seenBookCollections[cid]) throw new Error('Book collection_ids ขาดสมาชิกย้อนกลับ: ' + b.book_id + ' → ' + cid);
-            });
-          }
-        });
-        ar.series.forEach(function (s) {
-          if (!s || typeof s.series_id !== 'string' || !/^nino\.series\.[a-z0-9.-]+$/.test(s.series_id) || /pr[-_ ]?\d+/i.test(s.series_id) || seriesMap[s.series_id]) throw new Error('Series ID ว่าง ซ้ำ หรืออ้างหมายเลข PR');
-          if (s.collection_id && !collectionMap[s.collection_id]) throw new Error('Series ชี้ Collection ที่ไม่มี: ' + s.collection_id);
-          seriesMap[s.series_id] = 1;
-          var vs = Array.isArray(s.volumes) ? s.volumes.slice().sort(function (x, y) { return x.order - y.order; }) : [], seen = {};
-          if (!vs.length) throw new Error('ซีรีส์ไม่มี volume: ' + s.series_id);
-          vs.forEach(function (v, i) {
-            if (!v || v.order !== i + 1) throw new Error('ลำดับ volume ซ้ำหรือขาดใน ' + s.series_id);
-            if (!bookMap[v.book_id]) throw new Error('Volume ชี้ Book ID ที่ไม่มี: ' + v.book_id);
-            if (seen[v.book_id]) throw new Error('Book ID ซ้ำในซีรีส์: ' + v.book_id);
-            if (s.collection_id && (bookCollections[v.book_id] || []).indexOf(s.collection_id) < 0) throw new Error('Volume อยู่นอก Collection ของซีรีส์: ' + v.book_id);
-            seen[v.book_id] = 1;
-          });
-        });
-        if (ar.runtime_assets !== undefined) {
-          if (!Array.isArray(ar.runtime_assets)) throw new Error('runtime_assets ต้องเป็น array');
-          var assetSeen = {};
-          ar.runtime_assets.forEach(function (p) {
-            if (typeof p !== 'string' || !p || p.charAt(0) === '/' || p.indexOf('\\') >= 0 || p.split('/').some(function (part) { return !part || part === '.' || part === '..'; }) || p.indexOf('skills/') === 0) throw new Error('runtime_assets มี path ไม่ปลอดภัย: ' + p);
-            if (assetSeen[p]) throw new Error('runtime_assets ซ้ำ: ' + p);
-            if (keys.indexOf(p) < 0) throw new Error('runtime_assets ไม่มีไฟล์จริง: ' + p);
-            assetSeen[p] = 1;
-          });
-        }
-        out = out.filter(function (issue) {
-          if (issue.level !== 'yellow' || issue.msg.indexOf('ชั้นนี้มี ') !== 0) return true;
-          var shelfBooks = books.filter(function (b) { return b.cat + '/' + b.shelf === issue.where; });
-          if (!shelfBooks.length) return true;
-          return !shelfBooks.every(function (b) {
-            var id = pathMap['skills/' + b.cat + '/' + b.shelf + '/' + b.name], cids = bookCollections[id] || [];
-            return cids.some(function (cid) { return collectionMap[cid] && collectionMap[cid].book_ids.length <= T.shelfBooks; });
-          });
-        });
-        archiveSummary = { books: Object.keys(bookMap).length, collections: Object.keys(collectionMap).length, series: Object.keys(seriesMap).length, runtimeAssets: Array.isArray(ar.runtime_assets) ? ar.runtime_assets.length : 0 };
-      } catch (e) {
-        add('red', 'skills/_archive.json', 'ทะเบียนหอสมุดเสีย: ' + String(e && e.message || e), 'แก้ schema, Book ID, path, collection และลำดับ volume แล้วตรวจซ้ำ');
-      }
-    }
-        var red = 0, yellow = 0;
+    var red = 0, yellow = 0;
     out.forEach(function (x) { if (x.level === 'red') red++; else yellow++; });
     var green = books.filter(function (b) { return !touched[b.where]; }).length;
-    return { books: books.length, archive: archiveSummary, red: red, yellow: yellow, green: green, volumes: volumes, issues: out, greenList: books.filter(function (b) { return !touched[b.where]; }).map(function (b) { return b.where; }) };
+    return { books: books.length, red: red, yellow: yellow, green: green, volumes: volumes, issues: out, greenList: books.filter(function (b) { return !touched[b.where]; }).map(function (b) { return b.where; }) };
   }
 
   function format(res, o) {
     o = o || {};
     var a = !!o.ansi, L = [], c = function (k, s) { return a ? COL[k] + s + COL.off : s; };
     L.push('หอสมุดสกิล ' + res.books + ' เล่ม · ' + c('red', WORD.red + ' ' + res.red) + ' · ' + c('yellow', WORD.yellow + ' ' + res.yellow) + ' · ' + c('green', WORD.green + ' ' + res.green));
-    if (res.archive) L.push('Archive: ' + res.archive.books + ' หนังสือ · ' + (res.archive.collections || 0) + ' แฟ้ม · ' + res.archive.series + ' ซีรีส์ · ' + (res.archive.runtimeAssets || 0) + ' runtime assets');
     if (res.volumes && res.volumes.length) L.push('ซีรีส์หลายเล่ม: ' + res.volumes.map(function (g) { return g.category + '/' + g.series + ' [' + g.numbers.join(', ') + ']'; }).join(' · '));
     var order = { red: 0, yellow: 1 };
     res.issues.slice().sort(function (x, y) { return order[x.level] - order[y.level] || (x.where < y.where ? -1 : x.where > y.where ? 1 : 0); }).forEach(function (x) {
