@@ -98,3 +98,15 @@ After merge, verify the PR merge commit and new main SHA, inspect triggered work
 - Missing test or CI evidence: keep the PR open and report the gap.
 - Provider or lane unavailable: report `NOT_AVAILABLE`; do not simulate a handoff.
 - Duplicate implementation: reuse or retire through a migration plan, not by silently creating a competing system.
+
+## Gideon MIRROR lane discipline
+
+Use the canonical [Capability Preservation & Continuous Advancement Policy](CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md) for adversarial review and anti-confusion rules.
+
+- Inspect live branches and PRs before creating a lane. Continue an existing compatible branch/PR when scope, ownership, base, and dependencies are safe.
+- Do not create a new PR for each incremental change or to make activity visible. Split only when independent ownership, required review, security/release risk, or merge ordering genuinely requires it.
+- Never use a remembered PR number, URL, branch, or SHA as a durable work pointer. Resolve the current record from GitHub and verify exact refs and ancestry.
+- Keep one clear owner per changed path at a time; coordinate shared manifests and high-contention files before writing. Do not solve overlap by force-push or by silently retargeting another contributor's work.
+- A report that names a next action must be followed by that action in the same session unless a concrete blocker exists; then continue independent safe work.
+
+These rules reduce coordination overhead; they do not weaken isolation, review, branch protection, or CI requirements.
