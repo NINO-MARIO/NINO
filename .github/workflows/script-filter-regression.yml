@@ -3,9 +3,11 @@ name: Script Filter Regression
 on:
   pull_request:
     paths:
-      - 'tools/script-filter.js'
-      - 'tools/script-filter.test.js'
-      - 'tools/script-admission.json'
+      # The filter consumes the whole tools registry/script surface, including
+      # drop-in shards and static-gate callers such as tools/check.js.
+      - 'tools/**'
+      # Trusted capability evidence is part of the admission contract.
+      - 'house/pr205-capability-test-map.json'
       - '.github/workflows/script-filter-regression.yml'
 
 permissions:
