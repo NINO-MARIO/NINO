@@ -183,7 +183,8 @@
             seen[v.book_id] = 1;
           });
         });
-        archiveSummary = { books: Object.keys(bookMap).length, series: Object.keys(seriesMap).length };
+        if (ar.runtime_assets !== undefined && !Array.isArray(ar.runtime_assets)) throw new Error('runtime_assets ต้องเป็น array');
+        archiveSummary = { books: Object.keys(bookMap).length, series: Object.keys(seriesMap).length, runtimeAssets: Array.isArray(ar.runtime_assets) ? ar.runtime_assets.length : 0 };
       } catch (e) {
         add('red', 'skills/_archive.json', 'ทะเบียนหอสมุดเสีย: ' + String(e && e.message || e), 'แก้ schema, Book ID, path, collection และลำดับ volume แล้วตรวจซ้ำ');
       }
@@ -198,7 +199,7 @@
     o = o || {};
     var a = !!o.ansi, L = [], c = function (k, s) { return a ? COL[k] + s + COL.off : s; };
     L.push('หอสมุดสกิล ' + res.books + ' เล่ม · ' + c('red', WORD.red + ' ' + res.red) + ' · ' + c('yellow', WORD.yellow + ' ' + res.yellow) + ' · ' + c('green', WORD.green + ' ' + res.green));
-    if (res.archive) L.push('Archive: ' + res.archive.books + ' หนังสือ · ' + res.archive.series + ' ซีรีส์');
+    if (res.archive) L.push('Archive: ' + res.archive.books + ' หนังสือ · ' + res.archive.series + ' ซีรีส์ · ' + (res.archive.runtimeAssets || 0) + ' runtime assets');
     if (res.volumes && res.volumes.length) L.push('ซีรีส์หลายเล่ม: ' + res.volumes.map(function (g) { return g.category + '/' + g.series + ' [' + g.numbers.join(', ') + ']'; }).join(' · '));
     var order = { red: 0, yellow: 1 };
     res.issues.slice().sort(function (x, y) { return order[x.level] - order[y.level] || (x.where < y.where ? -1 : x.where > y.where ? 1 : 0); }).forEach(function (x) {
