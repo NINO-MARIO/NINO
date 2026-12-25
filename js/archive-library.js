@@ -10,7 +10,7 @@ function syncStore(){
   store=Object.create(null);
   fs.keys().forEach(function(k){if(k.indexOf('skills/')===0){var v=fs.read(k);if(v!==undefined&&v!==null)store[k]=v;}});
 }
-function norm(p){return String(p||'').replace(/^\.?\/+/,'').replace(/\/{2,}/g,'/').replace(/\.\.+\/?/g,'').slice(0,160);}
+function norm(p){var raw=String(p||'');if(raw.length>160||raw.indexOf('\\')>=0||raw.charAt(0)==='/'||raw.indexOf('\0')>=0)return null;if(raw.slice(0,2)==='./')raw=raw.slice(2);if(raw.charAt(raw.length-1)==='/')raw=raw.slice(0,-1);if(!raw||raw.split('/').some(function(part){return !part||part==='.'||part==='..';}))return null;return raw;}
 function slug(x){return String(x||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'');}
 function ok(r){return{ok:true,result:r,error:null};}
 function bad(e){return{ok:false,result:null,error:e};}
@@ -21,7 +21,7 @@ function indexFull(){var bs=Object.keys(store).filter(function(k){return /^skill
 var CAP_INDEX=6200;
 function indexCompact(){var bs=Object.keys(store).filter(function(k){return /^skills\/[^\/]+\/[^\/]+\/[^\/]+\/Skill\.md$/.test(k);}).sort(),g={},order=[],o=archiveLines().concat(['(สารบัญแบบย่อ: เกินเพดานจึงย่อให้อัตโนมัติ — อ่านเนื้อหาเล่มด้วย skill_read ชื่อเล่ม)']),lc='';bs.forEach(function(k){var p=k.split('/'),key=p[1]+'/'+p[2];if(!g[key]){g[key]=[];order.push(key);}g[key].push(p[3]);});order.forEach(function(key){var p=key.split('/');if(p[0]!==lc){o.push('## '+p[0]+' · '+title('skills/'+p[0]+'/_title.md',p[0]));lc=p[0];}o.push('- '+p[1]+' · '+title('skills/'+key+'/_title.md',p[1])+': '+g[key].join(', '));});var gt=(store['skills/_gates.md']||'').split('\n').filter(function(l){return l.trim()&&l.charAt(0)!=='#'&&l.indexOf('|')>0;});if(gt.length){o.push('## ประตูตัดสินใจ — หลายเล่มคล้ายกัน ใช้เงื่อนไขแรกที่ตรง');gt.forEach(function(l){o.push('- '+l.trim());});}return o.join('\n')||'(ว่าง)';}
 function index(){var f=indexFull();return f.length<=CAP_INDEX?f:indexCompact();}
-function find(n){n=norm(n).replace(/^skills\//,'').replace(/\/$/,'');if(store['skills/'+n+'/Skill.md']!==undefined)return 'skills/'+n+'/';var l=n.split('/').pop(),h=Object.keys(store).filter(function(k){var p=k.split('/');return p.length===5&&p[4]==='Skill.md'&&p[3]===l;});return h.length?h[0].slice(0,-8):null;}
+function find(n){n=norm(n);if(n===null)return null;n=n.replace(/^skills\//,'').replace(/\/$/,'');if(store['skills/'+n+'/Skill.md']!==undefined)return 'skills/'+n+'/';var l=n.split('/').pop(),h=Object.keys(store).filter(function(k){var p=k.split('/');return p.length===5&&p[4]==='Skill.md'&&p[3]===l;});return h.length?h[0].slice(0,-8):null;}
 function pageRead(text,args,part){
   var raw=String(text==null?'':text),normalized=raw.replace(/\n+$/,''),lines=normalized?normalized.split('\n'):[],hasPaging=args&& (args.offset!=null||args.limit!=null);
   if(!hasPaging)return raw;
