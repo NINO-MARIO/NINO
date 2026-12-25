@@ -115,14 +115,41 @@ adb() {
     return 127
   fi
 
-  local stderr_file rc
+  local stderr_file rc snapshot
   stderr_file=$(mktemp) || return 125
-  timeout --foreground --signal=TERM --kill-after=3s "${NINO_ADB_COMMAND_TIMEOUT}s" "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
-  rc=$?
-  if [ -s "$stderr_file" ]; then
-    cat "$stderr_file" >&2
+
+  # Activity snapshots drive a negative assertion in sim-test.sh: an empty or
+  # failed snapshot must never be interpreted as proof that MainActivity exited.
+  if [ "$#" -ge 4 ] && [ "$1" = "shell" ] && [ "$2" = "dumpsys" ] &&
+     [ "$3" = "activity" ] && [ "$4" = "activities" ]; then
+    if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "${NINO_ADB_COMMAND_TIMEOUT}s" "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
+      if [ -s "$stderr_file" ]; then cat "$stderr_file" >&2; fi
+      rm -f "$stderr_file"
+      if ! grep -q 'topResumedActivity' <<< "$snapshot"; then
+        FAIL=1
+        echo "::error::ADB activity snapshot succeeded without topResumedActivity; simulator result is not trustworthy" >&2
+        return 1
+      fi
+      printf '%s\n' "$snapshot"
+      return 0
+    else
+      rc=$?
+      [ -s "$stderr_file" ] && cat "$stderr_file" >&2
+      if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
+         grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+        NINO_ADB_UNAVAILABLE=1
+        printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+      fi
+      rm -f "$stderr_file"
+      FAIL=1
+      echo "::error::ADB activity snapshot command failed; simulator result is not trustworthy" >&2
+      return "$rc"
+    fi
   fi
 
+  timeout --foreground --signal=TERM --kill-after=3s "${NINO_ADB_COMMAND_TIMEOUT}s" "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
+  rc=$?
+  if [ -s "$stderr_file" ]; then cat "$stderr_file" >&2; fi
   if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
      grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
     NINO_ADB_UNAVAILABLE=1

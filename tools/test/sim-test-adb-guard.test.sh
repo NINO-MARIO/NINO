@@ -93,6 +93,52 @@ nino_adb_guard_init
 OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
 [ "$OUTPUT" = "00ff" ] || { echo "binary stdout was not preserved: $OUTPUT"; exit 1; }
 
+# Activity snapshots must fail closed: empty output and failed commands may not
+# be interpreted by the simulator as proof that MainActivity is no longer resumed.
+cat > "$TMP/adb-activity-empty" <<'SH'
+#!/usr/bin/env bash
+printf 'activity manager response unavailable\n'
+SH
+chmod +x "$TMP/adb-activity-empty"
+NINO_ADB_BIN="$TMP/adb-activity-empty"
+nino_adb_guard_init
+FAIL=0
+if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
+  echo "empty activity snapshot unexpectedly passed"
+  exit 1
+fi
+[ "$FAIL" -eq 1 ] || { echo "empty activity snapshot did not fail the simulator run"; exit 1; }
+! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
+
+cat > "$TMP/adb-activity-error" <<'SH'
+#!/usr/bin/env bash
+printf 'topResumedActivity=app.nino/.MainActivity\n'
+echo 'transport error' >&2
+exit 1
+SH
+chmod +x "$TMP/adb-activity-error"
+NINO_ADB_BIN="$TMP/adb-activity-error"
+nino_adb_guard_init
+FAIL=0
+if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
+  echo "failed activity snapshot unexpectedly passed"
+  exit 1
+fi
+[ "$FAIL" -eq 1 ] || { echo "failed activity snapshot did not fail the simulator run"; exit 1; }
+! grep -q 'topResumedActivity' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
+
+cat > "$TMP/adb-activity-ok" <<'SH'
+#!/usr/bin/env bash
+printf 'topResumedActivity=app.nino/.HomeActivity\n'
+SH
+chmod +x "$TMP/adb-activity-ok"
+NINO_ADB_BIN="$TMP/adb-activity-ok"
+nino_adb_guard_init
+FAIL=0
+ACT_OUT="$(adb shell dumpsys activity activities)"
+[ "$FAIL" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "valid activity snapshot was not preserved"; exit 1; }
+
 # A disconnected emulator is recorded once; subsequent commands are skipped.
 cat > "$TMP/adb-offline" <<SH
 #!/usr/bin/env bash

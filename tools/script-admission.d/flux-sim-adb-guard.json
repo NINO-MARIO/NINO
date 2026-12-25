@@ -5,8 +5,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "A",
-      "purpose": "Wait for emulator boot completion within a fixed deadline, bound every subsequent Flux-Sim ADB command, preserve stdout streams, and suppress follow-up calls after a confirmed disconnect or timeout.",
-      "rationale": "The emulator action can begin the simulator script while the transport is still temporarily offline. A bounded boot-readiness probe tolerates transient offline/booting states for at most the configured window; normal ADB calls then fail closed on disconnect or timeout.",
+      "purpose": "Wait for emulator boot completion within a fixed deadline, bound every ADB command, preserve binary stdout, and fail the simulator run when an activity snapshot is empty or untrustworthy.",
+      "rationale": "A failed or empty dumpsys response must not be interpreted as proof that MainActivity left the foreground. The shared ADB wrapper validates topResumedActivity and latches FAIL before the existing negative assertion can pass.",
       "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -31,21 +31,9 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "A",
-      "purpose": "Exercise bounded boot readiness, transient offline recovery, boot timeout, ADB timeout bounds, stdout preservation, disconnect detection, and suppression of follow-up calls.",
-      "rationale": "The focused shell regression uses fake ADB executables and verifies both startup recovery and persistent disconnect state across command substitutions and pipelines. It runs from the existing trusted APK compatibility entrypoint.",
+      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, and fail-closed handling of empty or failed activity snapshots.",
+      "rationale": "The focused fake-ADB regression proves that empty output and partial output from a failed dumpsys command cannot satisfy the simulator's MainActivity handoff check. It runs from the existing trusted APK compatibility entrypoint.",
       "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
-      "tests": [
-        "tools/test/apk-compat.test.sh"
-      ],
-      "preserves": [],
-      "current_capabilities": []
-    },
-    {
-      "path": "tools/ci/sim-test.sh",
-      "change": "M",
-      "purpose": "Fail closed when an ADB activity snapshot is unavailable instead of treating an empty or failed snapshot as proof that MainActivity is not foreground.",
-      "rationale": "A failed ADB command can produce empty output; the simulator regression must distinguish unavailable transport from a real foreground-activity mismatch.",
-      "reuse_check": "Keeps the existing Flux-Sim script and its ADB guard; the existing trusted APK compatibility test entrypoint invokes the focused fake-ADB regression. No new workflow or permission.",
       "tests": [
         "tools/test/apk-compat.test.sh"
       ],
