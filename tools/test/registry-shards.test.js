@@ -149,6 +149,17 @@ function makeTempRepo() {
   fs.symlinkSync(target, path.join(dir, 'tools', 'file-roles.d', 'link.json'));
   assert.throws(() => shards.loadFileRoles(dir), /symlink disallowed/);
   fs.rmSync(dir, { recursive: true, force: true });
+
+  const dirSymlink = makeTempRepo();
+  fs.symlinkSync(outside, path.join(dirSymlink, 'tools', 'file-roles.d'), 'dir');
+  assert.throws(() => shards.loadFileRoles(dirSymlink), /shard directory must be a real non-symlink directory/);
+  fs.rmSync(dirSymlink, { recursive: true, force: true });
+
+  const baseSymlink = makeTempRepo();
+  fs.unlinkSync(path.join(baseSymlink, 'tools', 'file-roles.json'));
+  fs.symlinkSync(target, path.join(baseSymlink, 'tools', 'file-roles.json'));
+  assert.throws(() => shards.loadFileRoles(baseSymlink), /expected regular non-symlink file/);
+  fs.rmSync(baseSymlink, { recursive: true, force: true });
   fs.rmSync(outside, { recursive: true, force: true });
 }
 
