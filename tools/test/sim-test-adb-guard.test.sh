@@ -2,6 +2,11 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/tools/ci/lib/adb-guard.sh"
+SIM_TEST="$ROOT/tools/ci/sim-test.sh"
+grep -q 'source tools/ci/lib/adb-guard.sh' "$SIM_TEST" || { echo "sim-test.sh does not initialize the ADB guard"; exit 1; }
+grep -q 'No valid NINO card coordinates' "$SIM_TEST" || { echo "sim-test.sh does not fail closed on missing UI coordinates"; exit 1; }
+! grep -q 'SX=0; SY=0' "$SIM_TEST" || { echo "sim-test.sh must not tap a default coordinate"; exit 1; }
+
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
