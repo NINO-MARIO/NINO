@@ -166,7 +166,7 @@ c2.ninoSys._hook();
     const manifest = ['skills/_archive.json', 'skills/_gates.md', 'skills/code/debug/debug-loop/Skill.md', 'skills/code/web-files/html-workbench/Skill.md'];
     const files = {
       './skills/manifest.json': manifest,
-      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', title: 'Demo Collection', description: 'Two related books.', book_ids: ['nino.book.demo.debug', 'nino.book.demo.html'] }], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop', title: 'Debug Book', collection_id: 'nino.collection.demo' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench', title: 'HTML Book', collection_id: 'nino.collection.demo' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', collection_id: 'nino.collection.demo', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
+      './skills/_archive.json': JSON.stringify({ schema_version: 1, collections: [{ collection_id: 'nino.collection.demo', title: 'Demo Collection', description: 'Two related books.', book_ids: ['nino.book.demo.debug', 'nino.book.demo.html'] }, { collection_id: 'nino.collection.debug-specialist', title: 'Debug Specialist Shelf', description: 'Cross-cutting debugging references.', book_ids: ['nino.book.demo.debug'] }], books: [{ book_id: 'nino.book.demo.debug', path: 'skills/code/debug/debug-loop', title: 'Debug Book', collection_id: 'nino.collection.demo' }, { book_id: 'nino.book.demo.html', path: 'skills/code/web-files/html-workbench', title: 'HTML Book', collection_id: 'nino.collection.demo' }], series: [{ series_id: 'nino.series.demo', title: 'Demo Series', summary: 'One coherent topic split into chapters.', collection_id: 'nino.collection.demo', shared_invariants: ['Keep context across volumes.'], volumes: [{ order: 1, book_id: 'nino.book.demo.debug', title: 'Debug Chapter', summary: 'First chapter.' }, { order: 2, book_id: 'nino.book.demo.html', title: 'HTML Chapter', summary: 'Second chapter.' }] }] }),
       './skills/_gates.md': '# Gates\nหาบั๊ก | ผล error/อาการทำซ้ำได้ในโค้ดหรือเครื่องมือของ NINO → debug-loop ; ทำซ้ำไม่ได้ สาเหตุไม่ชัด → debug-mantra\nแก้หน้าเว็บ | ผู้ใช้ขอสร้างหรือแก้หน้า html → html-workbench\n',
       './skills/code/debug/debug-loop/Skill.md': '# debug-loop\nเมื่อผล error หรืออาการทำซ้ำได้: ตรวจหลักฐานและไล่สาเหตุทีละจุด\n',
       './skills/code/web-files/html-workbench/Skill.md': '# html-workbench\nเมื่อผู้ใช้ขอสร้างหรือแก้หน้า html: ตรวจไฟล์เดิมก่อนลงมือ\n'
@@ -211,6 +211,18 @@ c2.ninoSys._hook();
     ok(directBook.ok && /html-workbench/.test(directBook.result), 'stable Book ID resolves to its current path');
     const unknownVolume = await c.dispatchTool({ name: 'skill_read', args: { series_id: 'nino.series.demo', volume: 9 } });
     ok(unknownVolume.ok === false, 'unknown volume fails closed');
+    const multiCollection = await c.dispatchTool({ name: 'skill_read', args: { collection_id: 'nino.collection.debug-specialist' } });
+    ok(multiCollection.ok && /Debug Book/.test(multiCollection.result), 'one Book ID may be listed in a second independent Collection');
+    const adaptive = JSON.parse((await c.dispatchTool({ name: 'skill_index', args: { limit: 1 } })).result);
+    ok(adaptive.total === 2 && adaptive.books.length === 1 && adaptive.next_offset === 1, 'adaptive index paginates without loading every book into one response');
+    const continuity = JSON.parse((await c.dispatchTool({ name: 'skill_continuity', args: { book_id: 'nino.book.demo.debug' } })).result);
+    ok(continuity.collections.length === 2 && continuity.series[0].next.book_id === 'nino.book.demo.html', 'continuity preserves multi-collection membership and adjacent-volume links');
+    const librarian = JSON.parse((await c.dispatchTool({ name: 'skill_auto_librarian', args: { topic: 'debug' } })).result);
+    ok(librarian.status === 'suggestions_only' && librarian.collections.length > 0, 'Auto Librarian suggests relevant collections without mutating the registry');
+    const duplicates = JSON.parse((await c.dispatchTool({ name: 'skill_duplicates', args: { threshold: 1 } })).result);
+    ok(duplicates.status === 'review_required' && /Never delete/.test(duplicates.policy), 'duplicate intelligence is review-only and never deletes source books');
+    const repair = JSON.parse((await c.dispatchTool({ name: 'skill_repair_plan', args: {} })).result);
+    ok(repair.mutated === false && Array.isArray(repair.issues), 'archive self-healing emits a read-only repair plan');
     const tooLong = await c.dispatchTool({ name: 'skill_match', args: { query: 'x'.repeat(241) } });
     ok(tooLong.ok === false && /240/.test(tooLong.error), 'skill_match bounds query size');
   }
