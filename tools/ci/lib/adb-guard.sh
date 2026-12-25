@@ -140,7 +140,6 @@ adb() {
     else
       rc=$?
       [ -s "$stderr_file" ] && cat "$stderr_file" >&2
-      rm -f "$stderr_file"
       # A failed inspection is not automatically a disconnected transport.
       # Only a timeout or explicit ADB transport diagnostic may disable later calls.
       if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
@@ -152,6 +151,7 @@ adb() {
         printf 'available\\nactivity_snapshot_failed\\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
         echo "::warning::ADB activity inspection failed without a confirmed transport failure; transport remains available for diagnostics" >&2
       fi
+      rm -f "$stderr_file"
       return "$rc"
     fi
   fi
