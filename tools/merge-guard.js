@@ -16,8 +16,8 @@ const REQUIRED_CHECKS = Object.freeze([
   TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
   'Android local unit tests (PR only)',
-  'nds-core / probe-engine',
-  'nds-core / build-wasm',
+  'nds-core / Rust NDS core (native tests + WebAssembly)',
+  // The reusable nds-wasm workflow emits one combined native+WASM check-run.
   'Android APK',
 ]);
 const OPTIONAL_CHECKS = new Set(['OTA web bundle']);
