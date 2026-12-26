@@ -1,6 +1,9 @@
 # NINO Task State
 
 ## Current operational checkpoint — 2026-12-27 (verified against live GitHub)
+- GVSI — Visual Situational Intelligence is being added on this same PR branch: universal Thai trigger `สเตตัส`, evidence-first SVG engine, exact shared `status-session/` workspace, display-gated cleanup, and cross-agent routing through AGENTS.md / llms.txt / SKILLS.md.
+- Status protocol is read-only and creates no Issues/PRs/tasks. Raw evidence/model/render data is ephemeral and is removed only after confirmed display; a minimal redacted cleanup audit remains.
+- Host shell is unavailable in this ChatGPT session; code validation must come from exact-head GitHub Actions after the commit.
 
 - Repository: `NINO-MARIO/NINO`.
 - Live `main` SHA: `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
