@@ -2,7 +2,9 @@
 'use strict';
 var W=256,H=384,DB='nds-library',ST='kv',MAX_ZIP=64*1024*1024;
 var SPINE=['#f28ab2','#7fe7ff','#8fd3b0','#f2c275','#c9a8f5','#f26d78','#79c0ff'];
-var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,playId:null};
+/* Nintendo DS runs at ~59.826 Hz; do not tie emulation speed to a 90/120 Hz display. */
+var NDS_FRAME_MS=1000/59.826098, NDS_MAX_FRAME_STEPS=3;
+var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,playId:null,frameAt:null,frameDebt:0};
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
@@ -162,15 +164,29 @@ function inflateRaw(u8){
 function tick(t){
   var st=NDS_PLAYER.status();
   if(st!=='running'){
-    /* ไม่ได้รันแกน (พัก, กำลังโหลดเซฟ, หรือปิดแล้ว): ไม่นับ FPS */
+    /* Reset the clock on pause/loading/background so returning never fast-forwards the game. */
+    S.frameAt=null;S.frameDebt=0;
     S.fpsAt=0;S.fpsN=0;
     $('fps').textContent=st==='paused'?'หยุดอยู่':st==='loading'?'กำลังโหลดเซฟ':'FPS --';
+  }else if(S.frameAt===null){
+    S.frameAt=t;
   }else{
-    NDS_PLAYER.beforeFrame();
-    S.core.runFrame();
-    S.img.data.set(S.core.framebuffer());
-    NDS_PLAYER.afterFrame();
-    S.fpsN++;
+    /* rAF is only the presentation clock. Accumulate elapsed time and step the DS at its own rate. */
+    var elapsed=Math.max(0,Math.min(t-S.frameAt,NDS_FRAME_MS*NDS_MAX_FRAME_STEPS));
+    S.frameAt=t;
+    S.frameDebt+=elapsed;
+    var stepped=0;
+    while(S.frameDebt+0.001>=NDS_FRAME_MS&&stepped<NDS_MAX_FRAME_STEPS){
+      NDS_PLAYER.beforeFrame();
+      S.core.runFrame();
+      NDS_PLAYER.afterFrame();
+      S.frameDebt-=NDS_FRAME_MS;
+      stepped++;
+    }
+    /* Drop excess backlog after a slow/hidden frame; never accelerate to catch up. */
+    if(stepped===NDS_MAX_FRAME_STEPS&&S.frameDebt>=NDS_FRAME_MS)S.frameDebt%=NDS_FRAME_MS;
+    if(stepped)S.img.data.set(S.core.framebuffer());
+    S.fpsN+=stepped;
     if(!S.fpsAt)S.fpsAt=t;
     if(t-S.fpsAt>=1000){
       S.fps=Math.round(S.fpsN*1000/(t-S.fpsAt));
@@ -194,7 +210,7 @@ function openPlay(r){
   $('fps').textContent='FPS --';
   $('play').classList.add('on');
   NDS_PLAYER.start(S.core,r.title,r.id);
-  S.fpsAt=0;S.fpsN=0;
+  S.fpsAt=0;S.fpsN=0;S.frameAt=null;S.frameDebt=0;
   cancelAnimationFrame(S.raf);
   S.raf=requestAnimationFrame(tick);
 }
@@ -202,7 +218,7 @@ function openPlay(r){
 function closePlay(){
   if(!$('play').classList.contains('on'))return false;
   cancelAnimationFrame(S.raf);
-  S.raf=0;
+  S.raf=0;S.frameAt=null;S.frameDebt=0;
   $('play').classList.remove('on');
   NDS_PLAYER.stop();
   S.playId=null;
