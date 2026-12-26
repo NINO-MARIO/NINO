@@ -31,6 +31,17 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "js/shelf.js",
+      "change": "M",
+      "purpose": "Add a separate NINO Library Reader entry beside the existing two-page knowledge-book view.",
+      "rationale": "The original shelf detail and knowledge-pages.open API remain unchanged; users can choose either the existing book view or the additive Reader overlay.",
+      "reuse_check": "Reuses the existing book directory, ninoPages store and shelf detail screen; adds no second catalog, database, external asset or remote dependency.",
+      "tests": [
+        "tools/test/knowledge-reader-browser.test.js",
+        "tools/test/knowledge-reader.test.js"
+      ]
     }
   ]
 }
