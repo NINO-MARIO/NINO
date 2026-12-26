@@ -61,6 +61,8 @@ function startCore(){
         S.coreErr='แกน Rust ไม่ครบตามสัญญา: ขาด '+chk.missing.join(', ');
         return;
       }
+      // dsemu-core emits interleaved stereo samples at 48 kHz; align the existing Web Audio player.
+      NDS_CORE.AUDIO_RATE = 48000;
       S.core=core;S.coreTest=chk.isTest;window.ndsCore=core;
     });
   }).catch(function(e){
