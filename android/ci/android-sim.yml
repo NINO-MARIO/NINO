@@ -1,12 +1,7 @@
 name: Flux-Sim (Android จำลองให้ Claude ทดสอบ)
 
-# OWNER-UPLOAD MIRROR
-# Source for the protected .github/workflows/android-sim.yml.
-# Copy this file to that protected path after review; do not edit the protected
-# workflow through the repository app.
-# The only runtime change from the current workflow is explicit modern software
-# graphics selection, avoiding the deprecated swiftshader_indirect default.
-
+# ระยะ A4: สร้าง APK ของ build type "sim" แล้วรันบน emulator ของ GitHub (มี KVM หลังตั้ง udev)
+# ผลลัพธ์: artifact "flux-sim" มี result.json, logcat.txt และภาพหน้าจอ
 on:
   workflow_dispatch:
   push:
@@ -25,6 +20,7 @@ on:
       - 'tools/ci/check-apk-compat.sh'
       - 'tools/test/apk-compat.test.sh'
       - '.github/workflows/android-sim.yml'
+  # WebView เป็น runtime ของแอป Android ด้วย: เปลี่ยน JS/HTML/Agent ต้องตรวจบน emulator ก่อน
   pull_request:
     types: [opened, synchronize, reopened, edited]
     paths:
@@ -43,7 +39,9 @@ on:
       - '.github/workflows/android-sim.yml'
 
 concurrency:
+  # แยก attempt เพื่อไม่ให้การ retry ของ emulator ถูกยกเลิกโดย attempt ก่อนหน้า
   group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}-attempt-${{ github.run_attempt }}
+  # PR attempt ใหม่ยังยกเลิกรันเก่าของ attempt เดียวกันได้; retries แยกกลุ่มเพื่อจบงานได้
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
@@ -82,7 +80,8 @@ jobs:
       - name: ทดสอบ Native Vault host policy
         run: gradle -p android testSimUnitTest --stacktrace --console=plain
       - name: สร้าง APK ของ sim และ debug สำหรับติดตั้งจริง
-        run: gradle -p android assembleSim assembleDebug --stacktrace --console=plain
+        run: |
+          gradle -p android assembleSim assembleDebug --stacktrace --console=plain
       - name: ตรวจว่า release ยังสร้างได้และ path เดิม (ไม่ลงนามบน PR)
         run: |
           gradle -p android assembleRelease --stacktrace --console=plain
@@ -118,14 +117,12 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           script: |
             bash -c 'source tools/ci/lib/adb-guard.sh && nino_adb_guard_init && trap nino_adb_guard_cleanup EXIT && nino_adb_wait_for_device && set +e && source tools/ci/sim-test.sh'
         env:
           SIM_OUT: sim-out
           ADB_COMMAND_TIMEOUT: "60"
-          ADB_BOOT_TIMEOUT: "180"
+          ADB_BOOT_TIMEOUT: "90"
           ANDROID_SERIAL: "emulator-5554"
       - name: เก็บผลและภาพหน้าจอ
         if: always()
