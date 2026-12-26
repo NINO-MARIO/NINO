@@ -81,7 +81,7 @@
 | `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 148 | — |
 | `js/keep-awake.js` | ให้จอไม่ดับระหว่าง NINO กำลังเขียนคำตอบ (Screen Wake Lock) ซ้อนได้ ปล่อยเมื่อเสร็จ ยกเลิกเมื่อแอปไปพื้นหลังแล้วขอใหม่เมื่อกลับมา | 44 | — |
 | `js/knowledge-pages.js` | คลังความรู้ของแต่ละเล่ม: หน้า 1–100 เป็นไฟล์ pages/NNN.md ในโฟลเดอร์เล่ม หน้าเรียงต่อเนื่อง ตรวจการเขียนทุกครั้ง มีหน้าหนังสือกางสองหน้า ลูกศรที่ขอบ พลิกพร้อมแอนิเมชัน | 219 | — |
-| `js/knowledge-reader.js` | NINO Library Reader extension: local Grid, Single and Continuous page views, per-book reading progress and resume state built on the existing knowledge-page store. | 264 | — |
+| `js/knowledge-reader.js` | NINO Library Reader extension: local Grid, Single and Continuous page views, per-book reading progress and resume state built on the existing knowledge-page store. | 261 | — |
 | `js/knowledge-search.js` | ดัชนีค้นคลังความรู้ทุกเล่ม (เฟส C): BM25 คำทั้งหน้า และ trigram หัวหน้า รวมด้วย RRF แคชทีละหน้า ประกอบดัชนีเฉพาะเมื่อหน้าเปลี่ยน ตัดคำเป็นช่วงให้หน้าจอไม่ค้าง ผลไม่เกิน 5 และข้อความตัวอย่างไม่เกิน 160 | 151 | — |
 | `js/knowledge-tools.js` | เครื่องมือ knowledge_read และ knowledge_write ให้ AI ใช้ได้ทั้งแอป มีเพดานอ่าน 3000 และเขียน 6000 ตัวอักษร บล็อกพรอมต์คงที่ขนาดเล็ก และผู้เขียนหลังห้องเรียนที่เขียนเป็นเสียงของตัวละคร ผ่าน JSON {text} | 227 | — |
 | `js/knowledge.js` | ชั้นความรู้แบบ ADTRA: ไฟล์ที่ผู้ใช้สอนเองเก็บในห้องสมุด (skills/lab/knowledge/) ค้นด้วย BM25 เป็นช่วงข้อความ ให้ตัวค้นวิจัยใช้เป็นแหล่งชื่อ "ชั้นความรู้" | 93 | — |
