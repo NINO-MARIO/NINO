@@ -103,6 +103,8 @@ async function openRoomWithGame(browser, base, withOptional) {
     console.log('== 1. keyboard and virtual buttons send the right bits');
     const a = await openRoomWithGame(browser, base, true);
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
+    ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
+    ok(await a.page.isVisible('#screen-top') && await a.page.isVisible('#screen-bottom'), 'both DS screens are visible');
     await a.page.keyboard.down('ArrowRight');
     await a.page.keyboard.down('KeyX');
     await sleep(200);
