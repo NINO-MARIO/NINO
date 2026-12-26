@@ -1,8 +1,34 @@
 # NINO Build State
 
+## Latest verified main build — 2026-12-26
+
+- Repository: `NINO-MARIO/NINO`.
+- Source SHA: `d3cc86db07deb7b0b3081e77f644e6de81b28868` (GitHub compare confirms identical to live `main`).
+- Workflow: [NINO Android APK · run #2051](https://github.com/NINO-MARIO/NINO/actions/runs/51907056718) — completed successfully.
+- Build Planner: `web=true`, `apk=true`; the planner explicitly reports that APK build is mandatory. This is the current behavior in `.github/workflows/android.yml`; do not use older skipped-APK records below as current status.
+- Static checks and tests: success. NDS WASM build and engine probe: success. OTA bundle signed, verified and published as [web-d3cc86d](https://github.com/NINO-MARIO/NINO/releases/tag/web-d3cc86d); `web-latest` advanced to this release (run 2051).
+- Android APK job: success, including SDK setup, project signing-key restore/requirement, Android local unit tests, release APK build, compatibility/signer validation, metadata generation, artifact upload and release publication.
+- APK: [nino-latest](https://github.com/NINO-MARIO/NINO/releases/tag/nino-latest) and archived run copy [apk-2051](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2051). Asset: [NINO.apk](https://github.com/NINO-MARIO/NINO/releases/download/nino-latest/NINO.apk) — 67,217,699 bytes. Version `1.0.1`; versionCode `6051`; applicationId `app.nino`; minSdk 26; targetSdk 34; native ABI `arm64-v8a`.
+- APK SHA-256: `941a8c998c55eb4899d6779f9206c6b99e7c5e769230967bfc02585c809128bc`. Signer SHA-256: `4A3BC764382113A1B33A0B838CB138A0875DA579A0AD785D12420FCE368754A4`.
+- Workflow artifact `NINO-apk`: 62,568,300 bytes (artifact ZIP digest `7529f1225e1892c42d4a5627e6860d94df678ee02156e6422e20fa77ae69d752`). This ZIP digest is not the APK file digest above.
+- OTA web bundle: 36,634,110 bytes; uploaded artifact ZIP digest `d413745730653f734886ebd269c64fea11e86a3dce5fa77d3e53f47b943e0c4b`.
+- The separate Android local unit-test job (PR only) was skipped on this push. The APK job's own Android local unit-test step succeeded.
+- Flux-Sim run on this same source: API 34 failed at the emulator execution step; API 35 succeeded. Full emulator matrix is therefore not green.
+- Physical-device validation: NOT PERFORMED. CI build/signing/ABI validation does not prove install or upgrade on a physical ARM64 phone, data preservation, or runtime behavior.
+
+## How every AI/agent must interpret build status
+
+- Read this newest section first, then inspect live GitHub workflow runs and release assets for the exact current `main` SHA.
+- `success`, `failure`, `skipped`, `cancelled`, `queued`, and `not run` are distinct states. A skipped APK job is never an APK build.
+- OTA and APK are separate deliverables. An OTA success cannot be used as evidence of an APK build; an APK success cannot be used as evidence of a physical-device install.
+- Compare the APK metadata SHA-256 with the downloaded asset before asserting artifact identity. Do not confuse the Actions artifact ZIP digest with the APK file digest.
+- Dated sections below are retained history. They must never override this current section or live GitHub evidence.
+
+---
+
 > Build evidence snapshot. Update after every main merge and build transition. Every claim must identify the exact source SHA. A skipped job is not a build.
 
-## Latest verified main workflow
+## Historical main workflow — PR #338 / run #952 (superseded 2026-12-26)
 
 - Repository: NINO-MARIO/NINO
 - Source SHA: 38b97d659c695eb2542a71b0b06a9e747c896d28 (PR #338 merge commit).
@@ -50,7 +76,7 @@
   - [bundle.json.sig](https://github.com/NINO-MARIO/NINO/releases/download/web-38b97d6/bundle.json.sig) — 512 bytes; SHA-256 `62a2122d0b2839b4e5530435df7d6d1acf5e23d61078c7a2a14c84f6584ac99a`.
   - [web-bundle.zip](https://github.com/NINO-MARIO/NINO/releases/download/web-38b97d6/web-bundle.zip) — 36,166,475 bytes; SHA-256 `f910d689f10a0d7c94643d2f229322c5248f1f3c41f3afe429239caf255b8a07`.
 
-## Latest verified APK release
+## Historical APK release — apk-920 (superseded 2026-12-26)
 
 - APK workflow: [NINO Android APK · run #920](https://github.com/NINO-MARIO/NINO/actions/runs/51049416899).
 - APK job: success, including signing-key restore/requirement, Android local unit tests, APK build, APK validation, metadata summary, artifact collection and release publication.
@@ -73,7 +99,7 @@
 For each build, record workflow name/run number/URL, exact head SHA, every job conclusion, skipped jobs, artifact names and sizes, release tag/URL, asset URLs and digests, and device validation separately. If a job is queued or in progress, say so. If APK is skipped or absent, do not claim a new APK was built.
 
 
-## Post-PR #444 main build checkpoint — 2026-12-24
+## Historical post-PR #444 build checkpoint — 2026-12-24
 
 - Source SHA: `da97aef497845f1738ee808820af90bdf2a20616` (PR #444 squash merge; verified identical to live `main`).
 - NINO Runtime Container: [run #21](https://github.com/NINO-MARIO/NINO/actions/runs/51548450547) — success, including Runtime regression and Docker container smoke tests.

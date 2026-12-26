@@ -1,5 +1,19 @@
 # NINO Task State
 
+## Current operational checkpoint — 2026-12-26 (verified against live main)
+
+- Live `main` SHA: `d3cc86db07deb7b0b3081e77f644e6de81b28868`; GitHub compare confirms this commit is identical to `main`.
+- Latest main commit: Knowledge Archive sibling UI and Merge Guard exact-head/ancestry hardening. The original shelf and Reader remain intact; the archive is an additional view.
+- Latest main Android workflow: run **#2051** (run ID `51907056718`) on this exact SHA; workflow completed successfully.
+- Build Planner output: `web=true`, `apk=true`. Static checks, planner, OTA publication, Android local unit tests, signed APK build and APK validation succeeded. The separate PR-only Android unit-test job was skipped on this push; the APK job's own Android unit-test step passed.
+- Published OTA: [web-d3cc86d](https://github.com/NINO-MARIO/NINO/releases/tag/web-d3cc86d). Published APK: [nino-latest](https://github.com/NINO-MARIO/NINO/releases/tag/nino-latest), archived build [apk-2051](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2051).
+- Flux-Sim on the same SHA is mixed: API 34 failed in its emulator run step; API 35 succeeded. Do not describe the full emulator matrix as passed.
+- Physical ARM64 phone installation/upgrade was not performed or verified by these GitHub-hosted jobs.
+- Current documentation synchronization branch: `docs/agent-state-build-continuity-2026-12-26`, created from the exact main SHA above. Its PR and checks must be fetched live after publication; do not infer readiness from this note.
+- No Issue was created for this work. Older dated checkpoints below are historical evidence, not current instructions or live PR state.
+
+---
+
 > Historical operational snapshot, not the authority for live GitHub state. Dated PR numbers, URLs, SHAs, and status labels below are archival evidence only—not a work queue, development-base selector, rollback target, or instruction to reopen old work. At the start of every session, fetch live `main`, discover open PRs, and verify exact heads, checks, and workflow runs again. Current `main` is the operational source of truth.
 
 ## Snapshot
