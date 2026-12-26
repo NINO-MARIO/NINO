@@ -479,7 +479,8 @@
       "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
       "name": "NDS room emulator startup, contract validation and local firmware restoration",
       "source_paths": [
-        "games/nds/app.js"
+        "games/nds/app.js",
+        "tools/test/nds-core-contract.test.js"
       ],
       "tests": [
         {
