@@ -6,7 +6,7 @@ var CSS='#nds-root{position:fixed;inset:0;z-index:2147483070;background:#14111a;
 +'#nds-root .nds-bar button{background:#272030;border:1px solid #3a3145;color:#fbf7fd;border-radius:8px;padding:6px 12px;min-height:36px}'
 +'#nds-root iframe{flex:1;width:100%;min-height:0;border:0;background:#14111a}';
 var SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 3h14v18H5z"/><path d="M8 3v7h8V3M9 15h6"/></svg>';
-var root=null,frame=null,ext=null,autoOpened=false;
+var root=null,frame=null,ext=null;
 
 function css(){
   if(document.getElementById('nds-css'))return;
@@ -71,12 +71,7 @@ function dock(){
   anchor.parentNode.insertBefore(b,anchor.nextSibling);
 }
 
-function run(){
-  dock();
-  try {
-    if (!autoOpened && new URLSearchParams(window.location.search).get('open') === 'nds') { autoOpened=true; open(); }
-  } catch (e) {}
-}
+function run(){dock();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
 
