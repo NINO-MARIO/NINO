@@ -741,6 +741,10 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     ok(liveSkills.length === currentSkillCount, 'live System Map indexes every current Skill book from the current manifest');
     const ninoEntpPath = 'skills/system/repo-self/nino-entp/Skill.md';
     ok(liveSkills.some(n => n.id === 'skill:' + ninoEntpPath), 'live System Map indexes the new NINO-ENTP Skill book');
+    const gideonPath = 'skills/system/repo-self/gideon-mirror-entp/Skill.md';
+    ok(liveSkills.some(n => n.id === 'skill:' + gideonPath), 'live System Map indexes the separate Gideon Mirror ENTP Skill book');
+    ok(live.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + gideonPath),
+      'live System Map routes reflective thinking requests to Gideon Mirror ENTP');
     ok(live.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + ninoEntpPath),
       'live System Map routes product strategy tasks to NINO-ENTP');
     ok(!live.nodes.some(n => n.type === 'integrity_warning'), 'live System Map finds all paired Skill notebooks');
