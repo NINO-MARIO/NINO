@@ -7,12 +7,8 @@
       "change": "M",
       "purpose": "Replace the NDS room's Go runtime with the Rust/WASM core and integrate the complete dual-screen gameplay surface.",
       "rationale": "The NDS room now uses Rust HLE boot, two independently rendered DS screens, direct lower-screen stylus input, virtual/key/gamepad controls, pause/reset/fullscreen, save RAM and savestate flows.",
-      "reuse_check": "Reuses the existing NDS_CORE contract, single NDS_PLAYER controller, IndexedDB cartridge library, native save bridge, and existing room entrypoint; no parallel emulator or ROM store is added.",
+      "reuse_check": "Reuses the existing NDS_CORE contract, single NDS_PLAYER controller, IndexedDB cartridge library, native save bridge, and existing room entrypoint; no parallel emulator or ROM store is added. The trusted web workflow pins the existing page entrypoint; the NDS browser matrix additionally executes the focused Rust-room suites through its parameterized suite.",
       "tests": [
-        "tools/test/nds-core-contract.test.js",
-        "tools/test/nds-flow.test.js",
-        "tools/test/nds-playtest.test.js",
-        "tools/test/nds-player.test.js",
         "tools/test/web.test.js"
       ],
       "preserves": [],
@@ -25,9 +21,9 @@
       "change": "M",
       "purpose": "Complete NDS player input, screen-layout, audio-availability and save-state UX using the existing NDS_PLAYER contract.",
       "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Reuses the single player module and the existing core contract; no parallel input, audio, or save runtime.",
+      "reuse_check": "Reuses the single player module and the existing core contract; no parallel input, audio, or save runtime. The trusted web workflow verifies the existing room script entrypoint; the NDS browser matrix additionally executes the focused player suite through its parameterized suite.",
       "tests": [
-        "tools/test/nds-player.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
@@ -37,9 +33,9 @@
       "change": "M",
       "purpose": "Browser regression for the Rust room's missing-core state, local cartridge import, HLE setup and game entry.",
       "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Extends the existing NDS flow test and browser harness; no second test runner.",
+      "reuse_check": "Extends the existing NDS flow test and browser harness; no second test runner. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
       "tests": [
-        "tools/test/nds-flow.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
@@ -49,9 +45,9 @@
       "change": "M",
       "purpose": "Ensure obsolete FreeBIOS and external firmware UI is absent from the Rust HLE room.",
       "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Replaces stale FreeBIOS behavior assertions with a direct regression in the existing browser test file.",
+      "reuse_check": "Replaces stale FreeBIOS behavior assertions with a direct regression in the existing browser test file. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
       "tests": [
-        "tools/test/nds-freebios.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
@@ -61,9 +57,9 @@
       "change": "M",
       "purpose": "Verify a cartridge enters the player using Rust HLE without external BIOS or firmware.",
       "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Reuses the existing Playwright browser harness and synthetic Rust module stub; does not claim real-game compatibility.",
+      "reuse_check": "Reuses the existing Playwright browser harness and synthetic Rust module stub; does not claim real-game compatibility. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
       "tests": [
-        "tools/test/nds-optional-firmware.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
@@ -73,9 +69,9 @@
       "change": "M",
       "purpose": "Verify keyboard, virtual controls, direct lower-screen stylus input, dual-screen layout persistence, pause, save, and honest audio capability status.",
       "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Extends the existing NDS player browser suite; no new test runner or dependency.",
+      "reuse_check": "Extends the existing NDS player browser suite; no new test runner or dependency. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
       "tests": [
-        "tools/test/nds-player.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
@@ -85,9 +81,9 @@
       "change": "M",
       "purpose": "Exercise the complete player flow including dual-screen touch, pause, save-state, settings and exit.",
       "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Reuses the existing screenshot playtest and synthetic core; clearly labels the core as a test double.",
+      "reuse_check": "Reuses the existing screenshot playtest and synthetic core; clearly labels the core as a test double. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
       "tests": [
-        "tools/test/nds-playtest.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
