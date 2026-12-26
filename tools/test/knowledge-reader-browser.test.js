@@ -60,8 +60,8 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
 
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
     await page.waitForFunction(() => !!document.querySelector('#sh-reader'));
-    await page.click('#sh-kp');
-    await page.waitForSelector('#nino-pages .kp-ta[data-n="2"]');
+    await page.click('#sh-reader');
+    await page.waitForSelector('#nino-pages.kp-reader-over .kp-ta[data-n="2"]');
     ok(true, 'reader resumes at the saved page');
 
     await page.click('#nino-pages input[data-act="remember"]');
