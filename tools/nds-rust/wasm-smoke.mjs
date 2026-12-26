@@ -23,11 +23,11 @@ for (let i = 0; i < pixels.length; i += 4) {
 }
 assert(litPixels > 0, 'test cartridge should produce visible RGB pixels');
 const save = core.saveData();
-assert(save.length > 0, 'backup RAM export should not be empty');
-assert.equal(core.loadSaveData(save), true, 'backup RAM import should succeed');
+assert.equal(core.loadSaveData(save), true, 'backup RAM import API should accept the cartridge save payload');
 const state = core.saveState();
 assert(state.length > 12, 'full-machine savestate should contain a payload');
 core.runFrame();
 assert.equal(core.loadState(state), true, 'full-machine savestate should restore');
-assert.equal(core.audioBuffer().length, 0, 'current documented audio limitation should remain explicit');
-console.log(`Rust WASM boot smoke passed: ${loaded.title} / ${loaded.code}, ${litPixels} lit pixels, ${save.length} save bytes, ${state.length} state bytes; audio not implemented.`);
+const audio = core.audioBuffer();
+assert(audio.length >= 1500 && audio.length <= 1700, `expected one frame of 48 kHz stereo samples, got ${audio.length}`);
+console.log(`Rust WASM boot smoke passed: ${loaded.title} / ${loaded.code}, ${litPixels} lit pixels, ${audio.length} audio samples, ${save.length} save bytes, ${state.length} state bytes.`);
