@@ -59,9 +59,9 @@ jobs:
           NINO_BROWSER: ${{ matrix.browser }}
         run: |
           set -euo pipefail
-          for t in rust-contract rust-flow rust-hle rust-optional-firmware library rust-player rust-playtest; do
+          for t in rust-contract rust-flow rust-import rust-hle rust-optional-firmware library rust-player rust-playtest; do
             echo "::group::NDS ${t} / ${NINO_BROWSER}"
-            if [ "$NINO_BROWSER" = "webkit" ] && { [ "$t" = "rust-flow" ] || [ "$t" = "rust-hle" ] || [ "$t" = "rust-optional-firmware" ]; }; then
+            if [ "$NINO_BROWSER" = "webkit" ] && { [ "$t" = "rust-flow" ] || [ "$t" = "rust-import" ] || [ "$t" = "rust-hle" ] || [ "$t" = "rust-optional-firmware" ]; }; then
               if ! node "tools/test/nds-${t}.test.js"; then
                 echo "::warning::WebKit NDS file-import-dependent suite (${t}) is advisory only on the hosted runner because synthetic-file reads fail with WebKit NotReadableError; the failure remains visible for follow-up. Chromium/Firefox remain blocking, and WebKit rust-contract, library, player, and playtest remain blocking."
               fi

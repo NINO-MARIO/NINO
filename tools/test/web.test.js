@@ -190,6 +190,10 @@ c2.ninoSys._hook();
   ok(!ndsRoomWorkflow.includes('tools/nds-core') && !ndsRoomWorkflow.includes('gofront'), 'NDS CI no longer runs the legacy Go detective');
   ok(webPrepare.includes('--exclude=./tools'), 'archival Go sources are excluded from the packaged web bundle');
   ok(!fs.existsSync(path.join(ROOT, 'games/nds/bios-free')), 'external FreeBIOS assets are not shipped');
+  // Keep the Rust HLE cartridge-import regression in the blocking browser matrix.
+  const rustImportWorkflowText = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
+  const rustImportSuiteText = fs.readFileSync(path.join(ROOT, 'tools/test/nds-rust-import.test.js'), 'utf8');
+  ok(rustImportWorkflowText.includes('rust-import') && rustImportSuiteText.includes('NDS Rust cartridge import regression'), 'NDS Rust import regression is wired into the browser workflow');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');

@@ -758,7 +758,7 @@
       "path": "tools/file-roles.json",
       "status": "modified",
       "ancestor_blob_sha": "d4528071eb5520583206857d0b8f9ebbf02af721",
-      "current_main_blob_sha": "e55a8a156aea17b56af6e31f49817e33dff8f29a"
+      "current_main_blob_sha": "2ab4f12f749588466893e9c189e27cdc911ea6fe"
     },
     {
       "path": "tools/gen-codemap.js",
@@ -824,7 +824,7 @@
       "path": "tools/test/web.test.js",
       "status": "modified",
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
-      "current_main_blob_sha": "bc2401cb89c05f2299ad441da51aad1b7b73ac98"
+      "current_main_blob_sha": "3069dcdbd207cde95fc1cee14341bd25aa158dc5"
     }
   ],
   "files": [
@@ -889,7 +889,7 @@
       "size_bytes": 2330,
       "ancestor_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127",
       "current_main_status": "unchanged",
-      "current_main_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127"
+      "current_main_blob_sha": "cd161b2a3e82069580d2fe94976ab9ec2a8e00cd"
     },
     {
       "path": ".github/workflows/nds-wasm.yml",
@@ -1762,7 +1762,7 @@
       "size_bytes": 2330,
       "ancestor_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127",
       "current_main_status": "unchanged",
-      "current_main_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127"
+      "current_main_blob_sha": "cd161b2a3e82069580d2fe94976ab9ec2a8e00cd"
     },
     {
       "path": "android/ci/nds-wasm.yml",
@@ -18997,7 +18997,7 @@
       "size_bytes": 113412,
       "ancestor_blob_sha": "d4528071eb5520583206857d0b8f9ebbf02af721",
       "current_main_status": "modified",
-      "current_main_blob_sha": "e55a8a156aea17b56af6e31f49817e33dff8f29a"
+      "current_main_blob_sha": "2ab4f12f749588466893e9c189e27cdc911ea6fe"
     },
     {
       "path": "tools/gen-codemap.js",
@@ -21904,7 +21904,7 @@
       "size_bytes": 43884,
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
       "current_main_status": "modified",
-      "current_main_blob_sha": "bc2401cb89c05f2299ad441da51aad1b7b73ac98"
+      "current_main_blob_sha": "3069dcdbd207cde95fc1cee14341bd25aa158dc5"
     },
     {
       "path": "tools/test/zombie-launcher.test.js",
