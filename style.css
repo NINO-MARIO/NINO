@@ -1431,3 +1431,63 @@ a{color:var(--n-cyan)}
   outline-offset:3px!important;
 }
 @media(prefers-reduced-motion:reduce){#nl *{transition:none!important;animation:none!important}}
+
+
+/* NINO Knowledge Archive — a separate layer inside the existing bookshelf. */
+#nino-archive-library{background:radial-gradient(ellipse at 12% 0%,rgba(127,231,255,.12),transparent 48%),linear-gradient(180deg,#100d1b,#090711)!important;color:#f0eaf5!important;}
+#nino-archive-library .ka-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;border:2px solid #7FE7FF;background:linear-gradient(145deg,#171225,#0e0b17);box-shadow:4px 4px 0 #2A1F3D;margin-bottom:12px;}
+#nino-archive-library .ka-kicker{font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.16em;color:#8da9c5;text-transform:uppercase;}
+#nino-archive-library .ka-head h1{margin:3px 0;color:#f5efff;font-size:21px;line-height:1.2;}
+#nino-archive-library .ka-head p{margin:4px 0 0;color:#a79bb3;font-size:11px;line-height:1.5;}
+#nino-archive-library .ka-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#nino-archive-library input{min-height:44px;min-width:min(260px,65vw);padding:8px 10px;border:1px solid rgba(127,231,255,.36);border-radius:10px;background:#0b0913;color:#fbf7fd;font:12px system-ui,sans-serif;}
+#nino-archive-library button{min-height:42px;padding:8px 11px;border:1px solid rgba(127,231,255,.36);border-radius:10px;background:rgba(29,24,36,.96);color:#e9e2ee;font:600 11px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}
+#nino-archive-library button:disabled{opacity:.42;cursor:not-allowed;}
+#nino-archive-library button:focus-visible,#nino-archive-library input:focus-visible{outline:2px solid #F28AB2;outline-offset:3px;}
+#nino-archive-library .ka-close{border-color:#F28AB2;color:#F7B5CF;}
+#nino-archive-library .ka-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;}
+#nino-archive-library .ka-tab{white-space:nowrap;flex:none;}
+#nino-archive-library .ka-tab.active{background:linear-gradient(135deg,#55417b,#263c55);border-color:#BCA8FF;color:#fff;}
+#nino-archive-library .ka-body{display:flex;flex-direction:column;gap:16px;max-width:1180px;margin:0 auto;}
+#nino-archive-library .ka-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#nino-archive-library .ka-stats>div{display:flex;align-items:baseline;gap:7px;padding:10px 12px;border:1px solid rgba(127,231,255,.22);border-radius:12px;background:rgba(24,20,36,.9);}
+#nino-archive-library .ka-stats b{font-size:22px;color:#7FE7FF;}
+#nino-archive-library .ka-stats span{font-size:11px;color:#b7adc4;}
+#nino-archive-library .ka-section{display:flex;flex-direction:column;gap:9px;}
+#nino-archive-library .ka-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#nino-archive-library .ka-section h2{margin:0;color:#f2c275;font-size:14px;letter-spacing:.03em;}
+#nino-archive-library .ka-section-head p{margin:3px 0 0;color:#9f94ac;font-size:11px;}
+#nino-archive-library .ka-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:9px;}
+#nino-archive-library .ka-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:12px;border:1px solid rgba(127,231,255,.2);border-radius:13px;background:linear-gradient(145deg,rgba(26,21,39,.96),rgba(14,12,23,.96));color:#e9e2ee;text-align:left;box-shadow:0 7px 16px rgba(0,0,0,.14);}
+#nino-archive-library button.ka-card{width:100%;}
+#nino-archive-library .ka-card h3{margin:0;color:#f6efff;font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
+#nino-archive-library .ka-card p{margin:0;color:#afa5bd;font-size:11px;line-height:1.55;overflow-wrap:anywhere;}
+#nino-archive-library .ka-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;}
+#nino-archive-library .ka-count{color:#9eabc5;font-size:10px;line-height:1.4;}
+#nino-archive-library .ka-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px;}
+#nino-archive-library .ka-actions button,[data-ka-open],.ka-volume button{background:#211a30;border-color:rgba(242,138,178,.4);color:#f5c6d8;}
+#nino-archive-library .ka-empty{padding:18px;border:1px dashed rgba(167,155,179,.35);border-radius:12px;color:#a79bb3;font-size:12px;text-align:center;}
+#nino-archive-library .ka-back{align-self:flex-start;color:#9ceeff;border-color:rgba(127,231,255,.32);}
+#nino-archive-library .ka-invariants,#nino-archive-library .ka-result{padding:12px;border:1px solid rgba(201,168,245,.24);border-radius:12px;background:rgba(21,17,32,.9);}
+#nino-archive-library .ka-invariants b,#nino-archive-library .ka-result>b{color:#d8c8ff;font-size:12px;}
+#nino-archive-library .ka-invariants ul,#nino-archive-library .ka-list{margin:8px 0 0;padding-left:19px;color:#c1b8cb;font-size:11px;line-height:1.6;}
+#nino-archive-library .ka-volume-list{display:flex;flex-direction:column;gap:7px;}
+#nino-archive-library .ka-volume{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid rgba(127,231,255,.16);border-radius:11px;background:rgba(19,16,29,.88);}
+#nino-archive-library .ka-volume-no{color:#7FE7FF;font:700 16px ui-monospace,monospace;}
+#nino-archive-library .ka-volume h3{margin:0;color:#f5efff;font-size:12px;}
+#nino-archive-library .ka-volume p{margin:3px 0;color:#afa5bd;font-size:10px;}
+#nino-archive-library .ka-volume small{color:#8c8297;font-size:9px;overflow-wrap:anywhere;}
+#nino-archive-library .ka-librarian label{display:block;margin-bottom:6px;color:#c7bdd3;font-size:11px;}
+#nino-archive-library .ka-input-row{display:flex;gap:8px;flex-wrap:wrap;}
+#nino-archive-library .ka-input-row input{flex:1;min-width:160px;}
+#nino-archive-library .ka-result{margin-top:12px;}
+#nino-archive-library .ka-result p,#nino-archive-library .ka-result small{color:#aaa0b6;font-size:11px;line-height:1.5;}
+#nino-archive-library .ka-footer{padding:10px 2px;color:#8e8299;font-size:10px;text-align:center;}
+@media(max-width:560px){
+ #nino-archive-library .ka-head{padding:10px;}
+ #nino-archive-library .ka-head-actions{width:100%;}
+ #nino-archive-library .ka-head-actions input{flex:1;min-width:0;width:100%;}
+ #nino-archive-library .ka-stats>div{flex-direction:column;gap:2px;padding:9px;}
+ #nino-archive-library .ka-volume{grid-template-columns:30px minmax(0,1fr);}
+ #nino-archive-library .ka-volume button{grid-column:2;justify-self:start;}
+}
