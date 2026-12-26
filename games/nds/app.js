@@ -61,6 +61,8 @@ function startCore(){
         S.coreErr='แกน Rust ไม่ครบตามสัญญา: ขาด '+chk.missing.join(', ');
         return;
       }
+      // dsemu-core emits interleaved stereo samples at 48 kHz; align the existing Web Audio player.
+      NDS_CORE.AUDIO_RATE = 48000;
       S.core=core;S.coreTest=chk.isTest;window.ndsCore=core;
     });
   }).catch(function(e){
@@ -211,6 +213,8 @@ function play(id){
   var r=S.roms.filter(function(x){return x.id===id;})[0];
   if(!r)return;
   if(!S.core){toast('แกนจำลองยังไม่พร้อม ฉันเปิดให้ไม่ได้ค่ะ');return;}
+  // Unlock Web Audio in the original tap gesture, before the asynchronous IndexedDB read.
+  if(NDS_PLAYER&&typeof NDS_PLAYER.unlockAudio==='function')NDS_PLAYER.unlockAudio();
   get('rom:'+id).then(function(buf){
     if(!buf){toast('ไม่พบข้อมูลของตลับนี้ค่ะ');return;}
     var res=S.core.loadRom(new Uint8Array(buf));

@@ -222,7 +222,7 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 
 ## หอสมุดสกิล (หมวด/ชั้น: เล่ม)
 คำอธิบายแต่ละเล่มและประตูตัดสินใจอยู่ในสารบัญสกิลของพรอมต์ (และ `skills/_gates.md`) — ไม่ซ้ำที่นี่เพื่อไม่ให้ไฟล์นี้อ้วน ตรวจสุขภาพด้วย `nino lib` / `lib_health`
-- code/analysis: code-analysis, decision-record, reuse-first
+- code/analysis: code-analysis, decision-record, reuse-first, structural-understanding
 - code/debug: debug-loop, debug-mantra, post-mortem
 - code/delegate: qwen-agent
 - code/editing: anti-loop, fact-first, fast-edit
@@ -232,10 +232,10 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 - lab/games: amongai, outlaw
 - lab/research: research-method
 - lang/thai: thai-text
-- library/keep: library-audit, notebook-keeping, pointer-audit
+- library/keep: library-audit, notebook-keeping, pointer-audit, skill-evolution
 - library/make: skill-writer
 - system/android: android-native
 - system/budget-plan: compact-at-boundary, plan-and-budget, prompt-cache, qwenchance
 - system/local-ai: local-brain
-- system/repo-self: careful-mode, github-commander, github-ops, home-inspect, reposcout-engine, self-fix, self-upgrade
-- work/comms: management-talk
+- system/repo-self: allied-ai-accession, autonomous-conveyor, careful-mode, gideon-mirror-entp, github-commander, github-ops, home-inspect, nino-entp, reposcout-engine, self-fix, self-upgrade, session-continuity, tool-intelligence, workflow-quality
+- work/comms: management-talk, visual-technical-report

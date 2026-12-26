@@ -499,10 +499,16 @@
   }
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
-  var DRAWER_SYSTEM = [
+  // Show NDS as a native home app only when Android provides its launch bridge.
+  // Browser-only home previews keep the original drawer contents.
+  var DRAWER_SYSTEM = [];
+  if (window.NinoHome && typeof window.NinoHome.openNds === 'function') {
+    DRAWER_SYSTEM.push({ id: 'nds', label: 'NDS', kind: 'nds' });
+  }
+  DRAWER_SYSTEM.push(
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
     { id: 'settings', label: 'ตั้งค่า', kind: 'settings' }
-  ];
+  );
   var DOCK = [
     { id: 'dock-chat', label: 'แชท', kind: 'nino' },
     { id: 'dock-agent', label: 'เอเจนต์', kind: 'agent' },
@@ -600,6 +606,11 @@
   // เปิดแอปจริงผ่านสะพาน ถ้าไม่มีสะพานจะแจ้งเตือน
   function launch(item) {
     var bridge = window.NinoHome;
+    if (item.kind === 'nds') {
+      if (bridge && typeof bridge.openNds === 'function') bridge.openNds();
+      else toast('ยังไม่มีการเชื่อมต่อ');
+      return;
+    }
     if (item.kind === 'agent') {
       if (bridge && typeof bridge.openAgent === 'function') bridge.openAgent('code');
       else toast('ยังไม่มีการเชื่อมต่อ');

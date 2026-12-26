@@ -167,10 +167,20 @@ c2.ninoSys._hook();
   const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
   const ndsHtml = fs.readFileSync(path.join(ROOT, 'games/nds/index.html'), 'utf8');
   const ndsPlayer = fs.readFileSync(path.join(ROOT, 'games/nds/player.js'), 'utf8');
+  const ndsOverlay = fs.readFileSync(path.join(ROOT, 'js/nds.js'), 'utf8');
+  const mainActivity = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/app/nino/MainActivity.kt'), 'utf8');
+  const ndsHomeHtml = fs.readFileSync(path.join(ROOT, 'android/app/src/main/assets/home/index.html'), 'utf8');
+  const ndsHomeActivity = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/app/nino/HomeActivity.kt'), 'utf8');
+  ok(ndsOverlay.includes('window.ninoNds={open:open,close:close,back:back};'), 'NDS overlay exposes one reusable open/close/back API');
+  ok(mainActivity.includes('openNdsOnNextPageLoad') && mainActivity.includes('window.ninoNds.open()'), 'Android home launcher opens the existing overlay after chat boot');
+  ok(ndsHomeHtml.includes("typeof window.NinoHome.openNds === 'function'") && ndsHomeHtml.includes("{ id: 'nds', label: 'NDS', kind: 'nds' }"), 'NDS drawer tile is exposed only when the native bridge exists');
+  ok(ndsHomeActivity.includes('fun openNds()') && ndsHomeActivity.includes('openMainActivity(openNds = true)'), 'Android home bridge launches NDS through MainActivity');
   ok(ndsRoom.includes("import('./rust-core/nds_rust.js')"), 'NDS browser adapter imports the Rust WASM module');
   const validateCore = ndsRoom.indexOf('var chk=NDS_CORE.check(core);');
+  const setAudioRate = ndsRoom.indexOf('NDS_CORE.AUDIO_RATE = 48000;');
   const activateCore = ndsRoom.indexOf('S.core=core;S.coreTest=chk.isTest;window.ndsCore=core;');
   ok(validateCore >= 0, 'NDS browser adapter validates the newly constructed Rust core');
+  ok(setAudioRate > validateCore && activateCore > setAudioRate, 'NDS runtime aligns the dsemu 48 kHz audio rate after validation and before activation');
   ok(activateCore > validateCore, 'NDS browser adapter exposes the core only after contract validation');
   ok(ndsHtml.includes('id="screen-top"') && ndsHtml.includes('id="screen-bottom"'), 'NDS room exposes both DS displays');
   ok(ndsPlayer.includes("touchScreen.addEventListener('pointerdown'"), 'NDS lower display is the real stylus input surface');
@@ -731,6 +741,10 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     ok(liveSkills.length === currentSkillCount, 'live System Map indexes every current Skill book from the current manifest');
     const ninoEntpPath = 'skills/system/repo-self/nino-entp/Skill.md';
     ok(liveSkills.some(n => n.id === 'skill:' + ninoEntpPath), 'live System Map indexes the new NINO-ENTP Skill book');
+    const gideonPath = 'skills/system/repo-self/gideon-mirror-entp/Skill.md';
+    ok(liveSkills.some(n => n.id === 'skill:' + gideonPath), 'live System Map indexes the separate Gideon Mirror ENTP Skill book');
+    ok(live.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + gideonPath),
+      'live System Map routes reflective thinking requests to Gideon Mirror ENTP');
     ok(live.edges.some(e => e.type === 'routes_to' && e.to === 'skill:' + ninoEntpPath),
       'live System Map routes product strategy tasks to NINO-ENTP');
     ok(!live.nodes.some(n => n.type === 'integrity_warning'), 'live System Map finds all paired Skill notebooks');

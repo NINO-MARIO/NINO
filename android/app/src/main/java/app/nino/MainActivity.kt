@@ -50,6 +50,7 @@ class MainActivity : Activity(), BridgeHost {
         /** เปิดจากปุ่ม NINO บนหน้าโฮม: ข้ามวิดีโออินโทรและเปิดแชตเลย */
         const val EXTRA_SKIP_INTRO = "app.nino.SKIP_INTRO"
         const val EXTRA_AGENT_MODE = "app.nino.AGENT_MODE"
+        const val EXTRA_OPEN_NDS = "app.nino.OPEN_NDS"
 
         /** ลิงก์ที่ชี้กลับหน้าโฮม: เว็บส่ง nino://home แล้วกิจกรรมนี้ปิดตัวลงและกลับไปหน้าโฮม */
         const val HOME_LINK = "nino://home"
@@ -75,6 +76,7 @@ class MainActivity : Activity(), BridgeHost {
     private lateinit var apk: ApkUpdater
     private lateinit var snaps: Snap
     private var web: WebView? = null
+    private var openNdsOnNextPageLoad = false
     private var nativeBridge: NativeBridge? = null
     private var chooser: ValueCallback<Array<Uri>>? = null
     private var pendingAudio: ((Uri?) -> Unit)? = null
@@ -115,6 +117,7 @@ class MainActivity : Activity(), BridgeHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openNdsOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true
         vault = Vault(this)
         consent = Consent(this)
         apk = ApkUpdater(this, app.log)
@@ -362,6 +365,17 @@ class MainActivity : Activity(), BridgeHost {
                 return true
             }
 
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                if (openNdsOnNextPageLoad && url == "$ORIGIN/app/chat.html") {
+                    openNdsOnNextPageLoad = false
+                    view.evaluateJavascript(
+                        "window.ninoNds && typeof window.ninoNds.open === 'function' && window.ninoNds.open()",
+                        null
+                    )
+                }
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame) return
                 app.log.incr("webview.main_frame_errors")
@@ -525,10 +539,11 @@ class MainActivity : Activity(), BridgeHost {
     private fun startUrl(): String =
         if (intent?.getBooleanExtra(EXTRA_SKIP_INTRO, false) == true) {
             val mode = intent?.getStringExtra(EXTRA_AGENT_MODE)
-            if (mode == "terminal" || mode == "code")
-                "$ORIGIN/app/chat.html?agent=$mode"
-            else
-                "$ORIGIN/app/chat.html"
+            when {
+                mode == "terminal" || mode == "code" -> "$ORIGIN/app/chat.html?agent=$mode"
+                intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true -> "$ORIGIN/app/chat.html"
+                else -> "$ORIGIN/app/chat.html"
+            }
         } else START
 
     override fun onBackPressed() {

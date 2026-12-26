@@ -1,6 +1,6 @@
 # NINO Rust NDS core
 
-This directory contains the Rust NDS emulator core and its WebAssembly adapter. The emulation source is based on **x0cero/nds** by 0arch under MIT; see `LICENSE-MIT` and `THIRD_PARTY_NOTICES.md`. NINO-specific changes provide the browser adapter, direct ROM boot, dual-screen RGBA output, lower-screen stylus input, key/gamepad input, cartridge backup-save and savestate bridges.
+The active NINO Nintendo DS runtime is a WebAssembly adapter over **emuforge/dsemu-core 0.1.2**, pinned to commit `d47c81078941e28e1b31a9e1d7a4258f2014f2cd`. The upstream core is a safe-Rust port of melonDS under GPL-3.0-or-later. The previous x0cero/nds MIT implementation remains in this directory for provenance but is no longer compiled or used by the active runtime; its original license is retained in `LICENSE-MIT`.
 
 ## Build
 
@@ -8,14 +8,14 @@ This directory contains the Rust NDS emulator core and its WebAssembly adapter. 
 - Native core tests: `cargo test --manifest-path tools/nds-rust/Cargo.toml`.
 - WebAssembly compile: `cargo build --manifest-path tools/nds-rust/Cargo.toml --target wasm32-unknown-unknown --release --lib`.
 
-No commercial ROMs, Nintendo BIOS images, or firmware images are included. The Rust core implements the BIOS services it needs and synthesizes firmware settings. Only load ROMs you are authorized to use.
+No commercial ROMs, Nintendo BIOS images, firmware images or proprietary game data are included. dsemu generates its FreeBIOS replacement in Rust. Only load ROMs you are authorized to use.
 
-## Implemented baseline
+## Active runtime
 
-The upstream project documents successful boot and gameplay through the opening sequence into the 3D overworld of its target title, dual ARM cores, dual-engine 2D video, 3D geometry/rasterization, touchscreen, cartridge saves, and savestates. This is a real emulator core, not a UI-only test stub; that upstream report is not a NINO commercial-ROM validation result. The NINO player presents both 256×192 displays independently with stacked/side-by-side layout, direct stylus input on the lower screen, virtual DS controls, remappable keyboard, Gamepad API, pause/reset/fullscreen/screenshot, FPS, automatic cartridge-save persistence and manual savestate controls. No external BIOS or firmware is required by the HLE path.
+The adapter drives both ARM9 and ARM7 CPUs through dsemu's scheduler, exposes both 256×192 framebuffers, sends DS key and stylus input, returns interleaved 48 kHz stereo audio samples, and bridges cartridge save RAM and full-machine savestates. The existing NINO library and player UI are retained, including ROM import/export, stacked/side-by-side displays, touch controls, remappable keyboard, Gamepad API, pause/reset/fullscreen/screenshot, FPS, automatic save persistence and manual savestate controls.
 
-## Known compatibility limits
+## Upstream scope and limitations
 
-Audio is not implemented, so the current browser adapter returns an empty audio buffer; the player reports audio unavailable and disables its volume slider instead of implying that sound is active. Compressed 4×4 textures, toon/highlight shading, shadow volumes, affine and bitmap backgrounds, per-scanline effects, and the real-time clock protocol are incomplete. Some titles will render incorrectly or fail to progress. The current CI build proves compilation and API wiring only; do not claim broad compatibility until named game tests and device runs are recorded.
+The pinned upstream status documents 2D/3D rendering, a 16-channel SPU, Slot-1 EEPROM/Flash/FRAM saves, SPI, touchscreen, RTC and versioned savestates. It does not implement live host microphone capture, local/online Wi-Fi, Nintendo DSi extensions, Slot-2 GBA cartridges or NAND-save cartridges. Its compatibility database distinguishes "lasted" from "playable"; do not describe every tested or still-running title as fully playable. NINO's own CI uses only a synthetic homebrew cartridge. A successful build or smoke test does not establish compatibility with all games or performance on a physical Android phone.
 
-The legacy Go emulator source tree is retained only as an inert historical archive for the protected PR #205 baseline. It is not imported by the NDS page, not called by the web/Android build, not run by CI, and is excluded from the packaged web bundle. The maintained NDS runtime and active build pipeline are Rust/WASM only.
+See `THIRD_PARTY_NOTICES.md` and `games/nds/NOTICE.txt` for attribution and license texts.

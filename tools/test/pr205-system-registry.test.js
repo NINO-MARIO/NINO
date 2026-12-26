@@ -20,9 +20,12 @@ assert.strictEqual(registry.snapshot.ancestor_merge_commit, 'f562900cbbc67c802f9
 assert.strictEqual(registry.snapshot.ancestor_tree_sha, baseline.ancestor.tree_sha);
 assert.strictEqual(registry.snapshot.ancestor_file_count, baseline.file_count);
 assert.strictEqual(registry.files.length, baseline.files.length);
-assert.strictEqual(registry.snapshot.main_delta_path_count, 49);
-assert.strictEqual(registry.main_delta.length, 49);
-assert.strictEqual(registry.snapshot.current_main_commit, '4a1007f9b5a610e099318694daa0c63b9b4894e2');
+assert.strictEqual(registry.snapshot.main_delta_path_count, 448);
+assert.strictEqual(registry.main_delta.length, 448);
+assert.strictEqual(registry.snapshot.current_main_commit, '0856f585e49a36917e1ba92c633a76fbe981bfb4');
+assert.strictEqual(registry.snapshot.main_delta_added_count, 309);
+assert.strictEqual(registry.snapshot.main_delta_modified_count, 135);
+assert.strictEqual(registry.snapshot.main_delta_deleted_count, 4);
 assert.strictEqual(registry.preservation.archive_ref, 'archive/pr205-immutable-ancestor');
 assert.ok(registry.preservation.private_mim_memory.includes('Never commit'));
 
@@ -34,27 +37,39 @@ for (const original of baseline.files) {
   assert.strictEqual(actual.mode, original.mode, original.path + ' mode changed in registry');
   assert.strictEqual(actual.size_bytes, original.size, original.path + ' size changed in registry');
   assert.strictEqual(actual.ancestor_blob_sha, original.sha, original.path + ' blob provenance changed');
-  assert.ok(['unchanged', 'modified'].includes(actual.current_main_status));
-  assert.ok(/^[a-f0-9]{40}$/.test(actual.current_main_blob_sha));
-  if (actual.current_main_status === 'unchanged') assert.strictEqual(actual.current_main_blob_sha, original.sha);
+  assert.ok(['unchanged', 'modified', 'deleted'].includes(actual.current_main_status));
+  if (actual.current_main_status === 'deleted') assert.strictEqual(actual.current_main_blob_sha, null);
+  else {
+    assert.ok(/^[a-f0-9]{40}$/.test(actual.current_main_blob_sha));
+    if (actual.current_main_status === 'unchanged') assert.strictEqual(actual.current_main_blob_sha, original.sha);
+  }
 }
 
 const deltaByPath = new Map(registry.main_delta.map(x => [x.path, x]));
 assert.strictEqual(deltaByPath.size, registry.main_delta.length, 'main delta paths must be unique');
 for (const d of registry.main_delta) {
-  assert.ok(['added', 'modified'].includes(d.status), d.path + ' has an unsupported delta status');
-  assert.ok(/^[a-f0-9]{40}$/.test(d.current_main_blob_sha), d.path + ' needs a current-main blob SHA');
+  assert.ok(['added', 'modified', 'deleted'].includes(d.status), d.path + ' has an unsupported delta status');
   const old = byPath.get(d.path);
-  if (d.status === 'added') assert.strictEqual(old, undefined, d.path + ' is not a true addition');
-  else {
+  if (d.status === 'added') {
+    assert.ok(/^[a-f0-9]{40}$/.test(d.current_main_blob_sha), d.path + ' needs a current-main blob SHA');
+    assert.strictEqual(old, undefined, d.path + ' is not a true addition');
+    assert.strictEqual(d.ancestor_blob_sha, null);
+  } else if (d.status === 'modified') {
+    assert.ok(/^[a-f0-9]{40}$/.test(d.current_main_blob_sha), d.path + ' needs a current-main blob SHA');
     assert.ok(old, d.path + ' modified path must exist in ancestor inventory');
     assert.strictEqual(old.current_main_status, 'modified');
     assert.strictEqual(old.current_main_blob_sha, d.current_main_blob_sha);
     assert.strictEqual(old.ancestor_blob_sha, d.ancestor_blob_sha);
+  } else {
+    assert.strictEqual(d.current_main_blob_sha, null);
+    assert.ok(old, d.path + ' deleted path must exist in ancestor inventory');
+    assert.strictEqual(old.current_main_status, 'deleted');
+    assert.strictEqual(old.current_main_blob_sha, null);
+    assert.strictEqual(old.ancestor_blob_sha, d.ancestor_blob_sha);
   }
 }
 for (const f of registry.files) {
-  if (f.current_main_status === 'modified') assert.ok(deltaByPath.has(f.path), 'modified file absent from delta: ' + f.path);
+  if (f.current_main_status !== 'unchanged') assert.ok(deltaByPath.has(f.path), f.current_main_status + ' file absent from delta: ' + f.path);
 }
 
 const historicalMappedCapabilities = capabilityMap.capabilities.filter(c => c.origin !== 'current-main-extension');

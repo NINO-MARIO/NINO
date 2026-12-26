@@ -448,6 +448,17 @@
       ]
     },
     {
+      "path": "js/nds.js",
+      "change": "M",
+      "purpose": "Open the existing NDS overlay directly when the Android home-app shortcut launches chat.html?open=nds, while preserving the existing toolbar entry.",
+      "rationale": "The NDS home tile must reach the existing emulator room without creating a second player, changing the library, or bypassing the established back/close lifecycle.",
+      "reuse_check": "Reuses the single NDS overlay, iframe room, existing ninoOutlaw back hook and NDS_NATIVE bridge; the query flag only selects the already-existing room.",
+      "tests": [
+        "tools/test/home-grid.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
       "path": "mim/engine/53-skills.js",
       "change": "M",
       "purpose": "Expose a bounded deterministic arithmetic entrypoint by reusing the existing MiM Skills parser.",

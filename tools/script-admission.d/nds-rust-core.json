@@ -72,7 +72,7 @@
     },
     {
       "path": "tools/nds-rust/wasm-smoke.mjs",
-      "change": "A",
+      "change": "M",
       "purpose": "Smoke-test the Node WASM binding for ROM boot, frame rendering, save RAM and savestate round-trip.",
       "rationale": "The generated emulator binding needs a direct engine-level test independent of browser UI mocks.",
       "reuse_check": "Uses the Node target from the existing wasm-bindgen CLI and NINO synthetic test ROM fixture; no additional test framework.",
@@ -132,7 +132,7 @@
     },
     {
       "path": "tools/test/nds-rust-player.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Exercise the Rust player controls, direct stylus screen, settings, pause and save states.",
       "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
