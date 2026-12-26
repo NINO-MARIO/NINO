@@ -103,8 +103,8 @@ async function testHomeNdsShortcut(browser, base) {
   await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
   await page.getByRole('button', { name: /แอป/ }).click();
   await sleep(350);
-  const drawer = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(b => b.getAttribute('aria-label')));
-  ok(drawer.join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps');
+  const drawer = await page.locator('#drawer-grid button').allTextContents();
+  ok(drawer.map(x => x.trim()).join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps');
   await page.locator('#drawer-grid').getByRole('button', { name: 'NDS' }).click();
   ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS home tile calls the native openNds bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
