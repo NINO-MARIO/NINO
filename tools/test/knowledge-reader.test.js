@@ -54,7 +54,7 @@ P.saveState(BOOK, { page: 2, mode: 'single', remember: true, columns: 3, maxWidt
 assert.strictEqual(P.getState(BOOK).columns, 1, 'unsupported column counts fall back to one');
 assert.strictEqual(P.getState(BOOK).maxWidth, 'full', 'unsupported widths fall back to full width');
 F.dropWrites = true;
-assert.strictEqual(P.saveState(BOOK, { page: 2, mode: 'single', remember: true }).ok, false, 'failed writes are reported');
+assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'continuous', remember: true, columns: 2, maxWidth: '480' }).ok, false, 'failed writes are reported');
 assert.strictEqual(P.saveState('skills/missing/book/dir/', { page: 1 }).ok, false, 'unknown book paths are rejected');
 assert.strictEqual(F.read(BOOK + 'Skill.md'), '# Debug Loop', 'the original Skill.md is never changed');
 
