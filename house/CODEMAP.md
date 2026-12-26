@@ -104,7 +104,7 @@
 | `js/music.js` | ปุ่มเพลงข้างปุ่ม Build เล่นลิงก์ YouTube ผ่านเครื่องเล่นฝังตัว: เสียงอย่างเดียว (ซ่อน) หรือดูวิดีโอ 16:9 ใต้ปุ่มได้ พร้อมแผงควบคุม แถบเลื่อนเวลา พับแผง ชื่อเพลงจริง รายการเพลง วนซ้ำ ระดับเสียง ตรวจสถานะเสียงจริงจาก YouTube และโน้ตลอย | 610 | — |
 | `js/native-bridge.js` | สะพานเว็บ↔เนทีฟ Android (ตู้นิรภัยคีย์ ฯลฯ) | 20 | pend, epoch, send, rpc, call, pump, readAll, R, id, E |
 | `js/native-catalog.js` | แคตตาล็อกโมเดลในเครื่อง 24 รายการ (ข้อมูล) จาก native-models.json ของแพ็กเดิม ใช้ยืนยันไฟล์ด้วย sha256 | 453 | — |
-| `js/nds.js` | ทางเข้าห้องสมุด NDS: ปุ่มในแถบเครื่องมือ + overlay เปิด games/nds/index.html ผูกการย้อนกลับกับ ninoOutlaw.back | 91 | SRC, CSS, SVG, root, css, ensure, open, close, back, dock, run |
+| `js/nds.js` | ทางเข้าห้องสมุด NDS: ปุ่มในแถบเครื่องมือ + overlay เปิด games/nds/index.html ผูกการย้อนกลับกับ ninoOutlaw.back | 86 | SRC, CSS, SVG, root, css, ensure, open, close, back, dock, run |
 | `js/nino-sys.js` | ปุ่ม Build + ขั้นเวอร์ชัน + เครื่องมือ AI สำหรับแอปจริง | 341 | — |
 | `js/no-emoji.js` | กรองอิโมจิออกจากคำตอบของโมเดลก่อนแสดง (กติกา: ห้ามใช้อิโมจิ) | 14 | RE, strip, g, si, out |
 | `js/notes.js` | บันทึกย่อ: สรุปทุก 8 รอบที่คุยจบ แก้ไข สร้างใหม่ ลบ ไปยังเนื้อเรื่อง และส่งบันทึกย่อล่าสุดเข้า system prompt ทุกโหมด · เมนู + มีตัวเลือกบันทึกย่อ | 280 | — |
@@ -175,4 +175,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 139 ไฟล์ · 33204 บรรทัด
+รวม 139 ไฟล์ · 33199 บรรทัด
