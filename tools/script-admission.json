@@ -1039,10 +1039,12 @@
     {
       "path": "tools/base-watchdog.js",
       "change": "A",
-      "purpose": "Provide a read-only CLI reporting main branch protection, scheduled workflow count, exact-head PR check buckets, shared-file collisions and sensitive-path touches.",
-      "rationale": "The command base needs deterministic repository health monitoring without giving the monitor write authority or executing PR-head code.",
-      "reuse_check": "Reuses tools/merge-guard.js and tools/file-guardrails.json; uses GitHub CLI read operations and no mutating commands.",
+      "purpose": "Provide read-only monitoring of main protection, scheduled workflows, PR check buckets, shared-file collisions and sensitive-path touches without granting merge authorization.",
+      "rationale": "The watchdog lacks a per-PR merge-base SHA snapshot, so it may classify check health but must never impersonate the strict exact-ancestry merge gate.",
+      "reuse_check": "Uses judgePullRequestMetadata for monitoring and reserves judgePullRequest for the exact-head merge wrapper; keeps GitHub operations read-only.",
       "tests": [
+        "tools/test/base-watchdog.test.js",
+        "tools/test/merge-guard.test.js",
         "tools/test/terminal-agent-workspace.test.js"
       ]
     },
@@ -1132,7 +1134,8 @@
       "reuse_check": "Extends the existing named-check judge and metadata gate; no second merge service or blanket all-checks-green policy.",
       "tests": [
         "tools/test/merge-guard.test.js",
-        "tools/test/web.test.js"
+        "tools/test/web.test.js",
+        "tools/test/base-watchdog.test.js"
       ]
     },
     {
