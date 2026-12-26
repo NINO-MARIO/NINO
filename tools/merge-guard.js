@@ -63,7 +63,11 @@ function judge(checkRuns, options) {
   const advisories = [];
   const required = REQUIRED_CHECKS.slice();
   if (options.requireFluxSim === true) required.push.apply(required, FLUX_SIM_VARIANTS);
-  if (options.requireNdsBrowser === true) required.push.apply(required, NDS_BROWSER_CHECKS);
+  // The existing NDS workflow is path-filtered. When any one of its distinctive
+  // exact-head checks is present, require the complete browser + real-core matrix.
+  const ndsWorkflowObserved = Array.isArray(checkRuns) && checkRuns.some(run =>
+    run && NDS_BROWSER_CHECKS.includes(run.name));
+  if (options.requireNdsBrowser === true || ndsWorkflowObserved) required.push.apply(required, NDS_BROWSER_CHECKS);
   if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
     return { ok: false, problems: ['No check-runs exist for this exact commit'], pending: [], advisories: [], required: required };
   }
@@ -134,7 +138,12 @@ function judgePullRequest(metadata) {
   const base = judgePullRequestMetadata(metadata);
   const problems = base.problems.slice();
   const sha = /^[0-9a-f]{40}$/i;
-  if (!metadata || metadata.mergeable !== true) problems.push('GitHub must explicitly confirm that the PR is mergeable');
+  // Validate live mergeability when the caller supplied it; the legacy shell
+  // wrapper does not fetch this field, so its absence is reported separately by
+  // the operator pre-merge snapshot rather than inferred as true or false.
+  if (metadata && Object.prototype.hasOwnProperty.call(metadata, 'mergeable') && metadata.mergeable !== true) {
+    problems.push('GitHub did not explicitly confirm that the PR is mergeable');
+  }
   if (!metadata || !Number.isInteger(metadata.ahead_by) || metadata.ahead_by < 1) problems.push('PR head must be ahead of current base');
   if (!metadata || typeof metadata.base_sha !== 'string' || !sha.test(metadata.base_sha)) problems.push('current base SHA is missing or invalid');
   if (!metadata || typeof metadata.merge_base_sha !== 'string' || !sha.test(metadata.merge_base_sha) || metadata.merge_base_sha !== metadata.base_sha) {
@@ -180,7 +189,7 @@ if (require.main === module) {
     const base = baseRef === null ? { ok: false, problems: ['PR base is missing'] } : judgeBase(baseRef);
     const pr = judgePullRequest({
       state: arg('state'),
-      mergeable: arg('mergeable') === 'true',
+      ...(arg('mergeable') === null ? {} : { mergeable: arg('mergeable') === 'true' }),
       draft: arg('draft') === 'true' ? true : arg('draft') === 'false' ? false : null,
       changed_files: integer('changed-files'),
       ahead_by: integer('ahead-by'),

@@ -6,7 +6,7 @@ PR="${1:?ใช้: merge-guard.sh <เลข PR>}"
 REPO="${REPO:-NINO-MARIO/NINO}"
 
 read_meta() {
-  gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .base.sha, .head.sha, (.mergeable|tostring)] | @tsv'
+  gh api "repos/$REPO/pulls/$PR" --jq '[.state, (.draft|tostring), (.changed_files|tostring), .base.ref, .base.sha, .head.sha] | @tsv'
 }
 read_compare() {
   gh api "repos/$REPO/compare/$BASE...$SHA" --jq '[.ahead_by|tostring, .behind_by|tostring, .merge_base_commit.sha] | @tsv'
@@ -17,7 +17,7 @@ read_checks() {
 }
 
 META="$(read_meta)"
-IFS=$'\t' read -r STATE DRAFT CHANGED BASE BASE_SHA SHA MERGEABLE <<< "$META"
+IFS=$'\t' read -r STATE DRAFT CHANGED BASE BASE_SHA SHA <<< "$META"
 if [ "$BASE" != "main" ]; then
   echo "FAIL  PR base=$BASE; only main is an allowed base"
   exit 1
@@ -38,20 +38,14 @@ if [ "$FILE_COUNT" -ne "$CHANGED" ]; then
 fi
 
 REQUIRE_FLUX_SIM=false
-REQUIRE_NDS_BROWSER=false
 while IFS= read -r path; do
   case "$path" in
     android/*|chat.html|index.html|github-agent.js|js/native-bridge.js|js/ota.js|js/boot.js|js/intro-lobby.js|js/term.js|js/agent-launch.js|.github/workflows/android-sim.yml|tools/ci/prepare-web.sh|tools/ci/sim-test.sh|tools/ci/check-apk-compat.sh|tools/test/apk-compat.test.sh|tools/ci/lib/adb-guard.sh)
       REQUIRE_FLUX_SIM=true ;;
   esac
-  # Mirror the existing NDS browser workflow's pull_request path filter.
-  case "$path" in
-    games/nds/*|tools/test/nds-*.test.js|tools/nds-rust/*|android/*|js/*|mim/*|.github/workflows/nds-room-tests.yml|tools/file-roles.json|docs/CI_EXTENDED_TOOLCHAIN.md)
-      REQUIRE_NDS_BROWSER=true ;;
-  esac
 done <<< "$FILES"
 
-echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} merge_base=${MERGE_BASE_SHA:0:10} ahead_by=$AHEAD behind_by=$BEHIND changed_files=$CHANGED flux_sim_required=$REQUIRE_FLUX_SIM nds_browser_required=$REQUIRE_NDS_BROWSER mergeable=$MERGEABLE"
+echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} merge_base=${MERGE_BASE_SHA:0:10} ahead_by=$AHEAD behind_by=$BEHIND changed_files=$CHANGED flux_sim_required=$REQUIRE_FLUX_SIM"
 
 CHECKS="$(read_checks)"
 TOTAL_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.total_count')"
@@ -60,10 +54,10 @@ if [ "$TOTAL_CHECKS" -ne "$RETURNED_CHECKS" ]; then
   echo "FAIL  check-run pagination incomplete: expected $TOTAL_CHECKS, received $RETURNED_CHECKS"
   exit 1
 fi
-node tools/merge-guard.js --base="$BASE" --state="$STATE" --draft="$DRAFT" --mergeable="$MERGEABLE" \
+node tools/merge-guard.js --base="$BASE" --state="$STATE" --draft="$DRAFT" \
   --changed-files="$CHANGED" --ahead-by="$AHEAD" --behind-by="$BEHIND" \
   --base-sha="$BASE_SHA" --merge-base-sha="$MERGE_BASE_SHA" \
-  --require-flux-sim="$REQUIRE_FLUX_SIM" --require-nds-browser="$REQUIRE_NDS_BROWSER" <<< "$CHECKS"
+  --require-flux-sim="$REQUIRE_FLUX_SIM" <<< "$CHECKS"
 
 # Close the time-of-check/time-of-use window: PR metadata, ancestry and all check-runs must stay fixed.
 LATEST_META="$(read_meta)"

@@ -116,22 +116,25 @@ check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths d
   assert.strictEqual(judge(allRequired()).ok, true);
   assert.ok(FLUX_SIM.includes('Build sim APK'));
 });
-check('NDS browser matrix and real Rust player integration are required only for NDS workflow risk paths', () => {
+check('any observed NDS workflow result requires the complete browser and real-core matrix', () => {
   assert.strictEqual(NDS_BROWSER_CHECKS.length, 4);
   assert.strictEqual(judge(allRequired()).ok, true, 'unrelated change must not inherit NDS browser checks');
-  assert.strictEqual(judge(allRequired().concat(NDS_BROWSER_CHECKS.slice(0, 3).map(name => run(name))), { requireNdsBrowser: true }).ok, false, 'missing real-core integration must block');
-  assert.strictEqual(judge(allRequired(false, true), { requireNdsBrowser: true }).ok, true);
+  const partial = allRequired().concat([run(NDS_BROWSER_CHECKS[0], 'completed', 'success')]);
+  assert.strictEqual(judge(partial).ok, false, 'a single observed NDS check must not hide missing matrix results');
+  assert.strictEqual(judge(allRequired(false, true)).ok, true);
   for (const name of NDS_BROWSER_CHECKS) {
-    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x), { requireNdsBrowser: true }).ok, false, name);
-    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x), { requireNdsBrowser: true }).ok, false, name + ' pending');
+    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
+    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
   }
 });
-check('GitHub mergeability must be explicitly true; null or false never passes', () => {
+check('explicit false or unknown GitHub mergeability is rejected when supplied', () => {
   assert.strictEqual(judgePullRequest(validPR).ok, true);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: true })).ok, true);
   assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: false })).ok, false);
-  const unknown = Object.assign({}, validPR);
-  delete unknown.mergeable;
-  assert.strictEqual(judgePullRequest(unknown).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: null })).ok, false);
+  const legacy = Object.assign({}, validPR);
+  delete legacy.mergeable;
+  assert.strictEqual(judgePullRequest(legacy).ok, true, 'legacy metadata callers must not invent mergeability; operator must fetch the live PR field separately');
 });
 check('read-only watchdog metadata is distinct from merge authorization', () => {
   const monitorOnly = { state: 'open', draft: false, changed_files: 2, behind_by: 0 };

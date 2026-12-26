@@ -1155,9 +1155,9 @@
     {
       "path": "tools/merge-guard.sh",
       "change": "M",
-      "purpose": "Fetch complete exact-head check-run pages, prove current-main ancestry and mergeability, derive Flux-Sim and NDS browser requirements from their existing workflow path filters, then revalidate the snapshots.",
-      "rationale": "A truncated check list, stale base, unknown mergeability, missing Android emulator leg or missing Rust-player/browser evidence can otherwise permit a false merge-ready result; unrelated changes must not inherit these risk gates.",
-      "reuse_check": "Uses the existing GitHub CLI, jq, and Node merge-guard judge; mirrors existing workflow path filters and double-checks pagination, ancestry, PR metadata and exact-head check runs.",
+      "purpose": "Fetch complete exact-head check-run pages, prove the current main SHA is the PR merge base, apply narrow native-risk Flux-Sim requirements, and revalidate all snapshots.",
+      "rationale": "A truncated check list, diverged branch, stale base, historical PR exception, or broad JS path match can respectively create false passes or unnecessary emulator blockers.",
+      "reuse_check": "Uses the existing GitHub CLI, jq, and Node merge-guard judge; pagination and ancestry are verified twice without adding another API client.",
       "tests": [
         "tools/test/merge-guard.test.js",
         "tools/test/web.test.js"
