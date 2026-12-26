@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 const [modulePath, wasmPath, romPath] = process.argv.slice(2);
 assert(modulePath && wasmPath && romPath, 'usage: node wasm-smoke.mjs MODULE WASM ROM');
 const { default: init, NdsCore } = await import(pathToFileURL(path.resolve(modulePath)).href);
-await init(new Uint8Array(await readFile(wasmPath)));
+await init({ module_or_path: new Uint8Array(await readFile(wasmPath)) });
 const core = new NdsCore();
 const rom = new Uint8Array(await readFile(romPath));
 const loaded = core.loadRom(rom);
