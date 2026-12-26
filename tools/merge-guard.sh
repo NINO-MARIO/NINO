@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ใช้: bash tools/merge-guard.sh <เลข PR>   (ต้องมี gh ที่ล็อกอินแล้ว)
-# ตรวจ exact head/base SHA, required check-runs, PR metadata และ Flux-Sim ตาม path ที่เปลี่ยน
+# ตรวจ exact head/base SHA, explicit required checks, PR metadata และ Flux-Sim เฉพาะ path ที่ต้องใช้
 set -euo pipefail
 PR="${1:?ใช้: merge-guard.sh <เลข PR>}"
 REPO="${REPO:-NINO-MARIO/NINO}"
