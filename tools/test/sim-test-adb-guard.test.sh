@@ -13,6 +13,8 @@ grep -q 'source tools/ci/sim-test.sh' "$WORKFLOW" || { echo "Android-Sim workflo
 
 TMP="$(mktemp -d)"
 trap 'nino_adb_guard_cleanup; rm -rf "$TMP"' EXIT
+SIM_OUT="$TMP/sim-out"
+export SIM_OUT
 
 # Resolve the real adb executable, not the shell function defined by this guard.
 mkdir -p "$TMP/path-bin"
@@ -117,6 +119,43 @@ ACT_OUT="$(adb shell dumpsys activity activities)"
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recovered Activity snapshot poisoned ADB transport"; exit 1; }
 ! grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "recovered Activity snapshot retained a failure marker"; exit 1; }
 grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "recovered Activity snapshot was not returned"; exit 1; }
+nino_adb_guard_cleanup
+
+# A read-only Activity snapshot timeout must not poison transport. A later
+# successful snapshot clears the temporary inspection failure. Diagnostics remain
+# in the artifact even when the caller suppresses stderr while parsing the snapshot.
+cat > "$TMP/adb-activity-timeout-recover" <<SH
+#!/usr/bin/env bash
+if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
+  count=\$(cat "$TMP/activity-timeout-count" 2>/dev/null || echo 0)
+  count=\$((count + 1))
+  printf '%s' "\$count" > "$TMP/activity-timeout-count"
+  if [ "\$count" -le 3 ]; then
+    sleep 3
+  else
+    printf 'topResumedActivity=app.nino/.HomeActivity\\n'
+  fi
+else
+  printf 'List of devices attached\\nemulator-5554 device\\n'
+fi
+SH
+chmod +x "$TMP/adb-activity-timeout-recover"
+NINO_ADB_BIN="$TMP/adb-activity-timeout-recover"
+ADB_COMMAND_TIMEOUT=1
+export NINO_ADB_BIN ADB_COMMAND_TIMEOUT
+nino_adb_guard_init
+if adb shell dumpsys activity activities 2>/dev/null; then
+  echo "timed-out Activity snapshot unexpectedly passed"
+  exit 1
+fi
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "read-only Activity timeout incorrectly disabled ADB transport"; exit 1; }
+grep -Fxq available "$NINO_ADB_STATE_FILE" || { echo "Activity timeout incorrectly marked transport unavailable"; exit 1; }
+grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "Activity timeout was not retained for final validation"; exit 1; }
+adb devices >/dev/null || { echo "transport was not usable after a read-only Activity timeout"; exit 1; }
+grep -q 'activity snapshot timed out after 3 attempts' "$SIM_OUT/adb-guard.log" || { echo "suppressed stderr hid the timeout from the artifact diagnostic log"; exit 1; }
+ACT_OUT="$(adb shell dumpsys activity activities 2>/dev/null)"
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "later Activity snapshot did not recover"; exit 1; }
+! grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "successful later snapshot did not clear the failure marker"; exit 1; }
 nino_adb_guard_cleanup
 
 # An incomplete Activity snapshot is an inspection failure, not a transport failure.
