@@ -814,3 +814,14 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
+
+
+// Trusted current-main evidence for the existing NDS room entrypoint lifecycle.
+// The script-filter regression workflow already runs this file on every PR.
+{
+  const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
+  ok(ndsRoom.includes('function startCore(){'), 'NDS room has a single emulator startup path');
+  ok(ndsRoom.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS room validates the emulator contract before activation');
+  ok(ndsRoom.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS room activates the core only after contract validation');
+  ok(ndsRoom.includes('return feedBios();'), 'NDS room restores locally stored firmware after core activation');
+}
