@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 const fs = require('node:fs');
+const MAX_PR_PAGES = 20;
+const COMPARE_CONCURRENCY = 5;
 // Read-only moving-base monitor. Every active PR is compared to the live main ref;
 // historical PR identities and feature-branch parents are never authoritative.
 function assessPullRequest({ eventBaseRef = 'main', eventBaseSha = null, liveBaseSha, comparison }) {
@@ -50,13 +52,13 @@ function inventoryFingerprint(prs) {
 }
 async function listAllOpenPullRequests(repo, token) {
   const all = [];
-  for (let page = 1; ; page += 1) {
+  for (let page = 1; page <= MAX_PR_PAGES; page += 1) {
     const batch = await githubJson(apiUrl(repo,'pulls?state=open&per_page=100&page='+page),token);
     if (!Array.isArray(batch)) throw new Error('GitHub open-PR page is malformed');
     all.push(...batch);
-    if (batch.length < 100) break;
+    if (batch.length < 100) return all;
   }
-  return all;
+  throw new Error('Open PR inventory exceeds the bounded pagination limit; scan is incomplete');
 }
 async function run() {
   const repo=process.env.GH_REPO, token=process.env.GH_TOKEN, eventName=process.env.GH_EVENT_NAME, eventPath=process.env.GH_EVENT_PATH;
@@ -91,12 +93,16 @@ async function run() {
     return;
   }
   const prs=await listAllOpenPullRequests(repo,token), initialInventory=inventoryFingerprint(prs), rows=[];
-  for(const pr of prs){
-    const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
-    if(!Number.isSafeInteger(pr.number)||!baseRef||!pr.base.sha||!headSha||!/^[0-9a-f]{40}$/i.test(pr.base.sha)||!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('Open PR inventory contains an incomplete base/head identity');
-    const comparison=await compareToMain(repo,headSha,token);
-    const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
-    rows.push({number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons});
+  for(let offset=0;offset<prs.length;offset+=COMPARE_CONCURRENCY){
+    const batch=prs.slice(offset,offset+COMPARE_CONCURRENCY);
+    const assessed=await Promise.all(batch.map(async pr=>{
+      const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
+      if(!Number.isSafeInteger(pr.number)||!baseRef||!pr.base.sha||!headSha||!/^[0-9a-f]{40}$/i.test(pr.base.sha)||!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('Open PR inventory contains an incomplete base/head identity');
+      const comparison=await compareToMain(repo,headSha,token);
+      const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
+      return {number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons};
+    }));
+    rows.push(...assessed);
   }
   const [latestMainSha,latestPrs]=await Promise.all([
     readLiveMainSha(repo,token),listAllOpenPullRequests(repo,token)
