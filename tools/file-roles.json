@@ -693,11 +693,11 @@
   "tools/nds-rust/src/state.rs": "Rust emulator machine and CPU save-state serialization",
   "tools/nds-rust/src/wasm.rs": "NINO browser WebAssembly adapter for ROM loading, CPU scheduling, input, framebuffer, backup RAM and savestates",
   "tools/nds-core/": "Archived Go NDS source and old probe tools retained only for PR205 historical provenance; not imported, built, tested by active NDS CI, or shipped in web/Android bundles.",
-  "tools/nds-core/detective.py": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow.",
-  "tools/nds-core/gofront/check.py": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow.",
-  "tools/nds-core/gofront/lexer.py": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow.",
-  "tools/nds-core/gofront/parser.py": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow.",
-  "tools/nds-core/gofront/resolve.py": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow.",
-  "tools/nds-core/probe-baseline.txt": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow.",
-  "tools/nds-core/probe-report.py": "Archived legacy Go NDS tool/source retained for historical provenance; not used by the Rust runtime or active NDS build workflow."
+  "tools/nds-core/detective.py": "Python audit entrypoint for the archived Go NDS source tree; retained for provenance and no longer run by active NDS CI.",
+  "tools/nds-core/gofront/check.py": "Static Go front-end checker for archived NDS source files; not part of the Rust build.",
+  "tools/nds-core/gofront/lexer.py": "Lexer implementation used by the archived Go front-end source scanner.",
+  "tools/nds-core/gofront/parser.py": "Parser implementation used by the archived Go front-end source scanner.",
+  "tools/nds-core/gofront/resolve.py": "Import and package resolver used by the archived Go front-end source scanner.",
+  "tools/nds-core/probe-baseline.txt": "Historical baseline output from the legacy Go NDS emulator probe.",
+  "tools/nds-core/probe-report.py": "Python report generator for historical legacy Go NDS emulator probe output."
 }
