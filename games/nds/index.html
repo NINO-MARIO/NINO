@@ -96,7 +96,14 @@ p{margin:0}
     <span id="fps">FPS --</span>
     <button class="btn small" data-act="out" type="button">ออก</button>
   </div>
-  <div class="frame"><canvas id="screen" width="256" height="384"></canvas></div>
+  <div class="frame np-tv" id="np-frame" aria-label="หน้าจอ Nintendo DS">
+    <div class="np-screen-pair np-layout-stacked" id="np-screen-pair">
+      <canvas class="np-screen-canvas" id="screen-top" width="256" height="192" aria-label="หน้าจอด้านบน"></canvas>
+      <canvas class="np-screen-canvas np-screen-touch" id="screen-bottom" width="256" height="192" aria-label="หน้าจอสัมผัสด้านล่าง แตะหรือใช้ปากกาเพื่อควบคุมเกม" tabindex="0"></canvas>
+    </div>
+    <canvas id="screen" width="256" height="384" hidden aria-hidden="true"></canvas>
+  </div>
+  <p class="np-screen-hint" id="np-screen-hint">แตะหน้าจอล่างเพื่อใช้ปากกา DS ได้โดยตรง</p>
   <p id="testnote" class="hint" hidden style="max-width:520px;text-align:center">โหมดทดสอบ: ยังไม่ได้ต่อแกนจำลอง ฉันแสดงภาพทดสอบแทนค่ะ</p>
 </section>
 
