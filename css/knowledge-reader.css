@@ -75,3 +75,15 @@
 #nino-pages.kp-reader-over #kp-content[data-columns="2"] .kp-continuous .kp-ta{min-height:180px}
 #nino-pages.kp-reader-over .kp-single .kp-page{width:100%}
 @media(max-width:560px){#nino-pages.kp-reader-over #kp-content[data-columns="2"] .kp-continuous{grid-template-columns:minmax(0,1fr)}#nino-pages.kp-reader-over .kp-tools{justify-content:flex-start;gap:8px}#nino-pages.kp-reader-over .kp-cont-settings select{max-width:100px}}
+
+
+/* Personal library metadata: local favorite, last-read date, and expandable details. */
+#nino-pages.kp-reader-over .kp-head-actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+#nino-pages.kp-reader-over .kp-like,#nino-pages.kp-reader-over .kp-more{min-height:38px;padding:0 11px;border:1px solid rgba(159,176,218,.22);border-radius:12px;background:rgba(23,33,56,.88);color:#b8c5e4;font:650 10px system-ui,sans-serif;cursor:pointer}
+#nino-pages.kp-reader-over .kp-like.active{border-color:rgba(255,145,183,.55);background:rgba(113,43,82,.28);color:#ffabc9}
+#nino-pages.kp-reader-over .kp-more[aria-expanded="true"]{border-color:rgba(157,146,255,.45);color:#d1c9ff}
+#nino-pages.kp-reader-over .kp-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid rgba(159,176,218,.16);border-radius:15px;background:rgba(15,23,42,.72)}
+#nino-pages.kp-reader-over .kp-detail{display:flex;min-width:0;flex-direction:column;gap:5px;padding:9px 10px;border:1px solid rgba(159,176,218,.12);border-radius:10px;background:rgba(28,39,66,.52)}
+#nino-pages.kp-reader-over .kp-detail small{color:#8d9cbd;font-size:9px;font-weight:700;letter-spacing:.1em}
+#nino-pages.kp-reader-over .kp-detail b{color:#e5eaff;font-size:11px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:560px){#nino-pages.kp-reader-over .kp-head{align-items:flex-start}#nino-pages.kp-reader-over .kp-head-actions{gap:5px}#nino-pages.kp-reader-over .kp-like,#nino-pages.kp-reader-over .kp-more{padding:0 8px;font-size:9px}#nino-pages.kp-reader-over .kp-details{grid-template-columns:minmax(0,1fr)}}
