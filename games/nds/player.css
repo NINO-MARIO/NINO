@@ -77,3 +77,19 @@
 #np-face .np-btn{border-radius:50%;min-width:46px;min-height:46px;border-color:rgba(255,154,203,.45);background:linear-gradient(145deg,#53324f,#29213d)}
 .np-btn:focus-visible{outline:2px solid #a8f2ff;outline-offset:3px}
 @media(max-height:560px){.np-console{padding:9px 10px}.np-btn{min-height:36px;padding:6px 9px}}@media(prefers-reduced-motion:reduce){.np-btn{transition:none!important}}
+
+
+/* Dual-screen presentation: each DS display is a real 4:3 canvas.
+   The lower display itself is the stylus surface; no detached fake touchpad. */
+#screen[hidden]{display:none!important}
+.np-screen-pair{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(calc(100vw - 84px),360px);max-width:100%;margin:0 auto}
+.np-screen-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+.np-screen-canvas:focus-visible{outline:3px solid #75e5ff;outline-offset:4px}
+.np-screen-pair.np-layout-side{flex-direction:row;width:min(calc(100vw - 100px),560px);gap:8px}
+.np-screen-pair.np-layout-side .np-screen-canvas{width:calc(50% - 4px);flex:1 1 0;min-width:0}
+.np-screen-hint{max-width:520px;margin:0 auto 4px;text-align:center;color:#a9ddec;font-size:12px;line-height:1.5}
+.np-set select{min-height:38px;max-width:100%;padding:6px 10px;color:#edf8ff;background:#13243a;border:1px solid #3b7891;border-radius:8px;font:inherit}
+.np-set input:disabled{opacity:.45}
+.np-audio-hint{margin:4px 0 10px;color:#f2c275;font-size:12px;line-height:1.5}
+@media(max-width:380px){.np-screen-pair.np-layout-side{width:calc(100vw - 76px);gap:5px}}
+@media(max-height:560px){.np-screen-pair{width:min(calc(100vw - 84px),260px)}.np-screen-pair.np-layout-side{width:min(calc(100vw - 84px),440px)}}
