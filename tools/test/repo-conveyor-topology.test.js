@@ -117,8 +117,8 @@ const movedBase = reconcileMovingAncestralBase({
   previousMainSha: priorMain,
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'active-work-a', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
-    { id: 'active-work-b', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: priorMain, behindBy: 2 },
+    { id: 'active-work-a', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+    { id: 'active-work-b', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'behind', behindBy: 2 },
   ],
 });
 assert.strictEqual(movedBase.mainMoved, true);
@@ -133,7 +133,7 @@ assert.strictEqual(movedBase.mutationAllowed, false);
 const stableBase = reconcileMovingAncestralBase({
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'active-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
+    { id: 'active-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
   ],
 });
 assert.strictEqual(stableBase.ok, true);
@@ -142,17 +142,26 @@ assert.strictEqual(stableBase.pullRequests[0].mergeEligibleFromAncestry, true);
 const historicalBase = reconcileMovingAncestralBase({
   currentMainSha: movingMain,
   pullRequests: [
-    { id: 'legacy-parent-chain', baseRef: 'legacy-feature', baseSha: priorMain, headSha: liveHead, mergeBaseSha: priorMain, behindBy: 0 },
+    { id: 'legacy-parent-chain', baseRef: 'legacy-feature', baseSha: priorMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
   ],
 });
 assert.strictEqual(historicalBase.ok, false);
 assert.strictEqual(historicalBase.pullRequests[0].state, 'base_mismatch');
 assert.strictEqual(historicalBase.pullRequests[0].action, 'plan_retarget_to_live_main');
+const staleCompareBase = reconcileMovingAncestralBase({
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'stale-compare', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: priorMain, compareStatus: 'ahead', behindBy: 0 },
+  ],
+});
+assert.strictEqual(staleCompareBase.pullRequests[0].state, 'compare_base_stale');
+assert.strictEqual(staleCompareBase.ok, false);
+
 
 assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: 'short', pullRequests: [] }), /full 40-character/);
 assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [
-  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
-  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
+  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
 ]}), /duplicate PR id/);
 
 console.log('repo-conveyor-topology: topology, migration, collision and lane assertions passed');
