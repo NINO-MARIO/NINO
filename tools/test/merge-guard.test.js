@@ -219,7 +219,7 @@ if (args.includes('/pulls/507/files')) {
   process.stderr.write('unexpected fake gh invocation: ' + args + '\n');
   process.exit(2);
 }
-`));
+`);
   fs.chmodSync(ghPath, 0o755);
   try {
     return spawnSync('bash', [path.join(root, 'tools/merge-guard.sh'), '507'], {
