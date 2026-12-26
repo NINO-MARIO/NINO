@@ -147,9 +147,11 @@
             var continuousSettings = mode === 'continuous'
                 ? '<label class="kp-cont-settings">ระยะห่าง <select data-act="spacing"><option value="comfortable"' + (spacing === 'comfortable' ? ' selected' : '') + '>ปกติ</option><option value="compact"' + (spacing === 'compact' ? ' selected' : '') + '>กระชับ</option></select></label>'
                 : '';
+            var columnSettings = mode === 'continuous'
+                ? '<label class="kp-cont-settings">คอลัมน์ <select data-act="columns"><option value="1"' + (columns === 1 ? ' selected' : '') + '>1 คอลัมน์</option><option value="2"' + (columns === 2 ? ' selected' : '') + '>2 คอลัมน์</option></select></label>'
+                : '';
             var readingSettings = mode !== 'grid'
-                ? '<label class="kp-cont-settings">คอลัมน์ <select data-act="columns"><option value="1"' + (columns === 1 ? ' selected' : '') + '>1 คอลัมน์</option><option value="2"' + (columns === 2 ? ' selected' : '') + '>2 คอลัมน์</option></select></label>' +
-                  '<label class="kp-cont-settings">ความกว้าง <select data-act="maxWidth"><option value="full"' + (maxWidth === 'full' ? ' selected' : '') + '>เต็มจอ</option><option value="1280"' + (maxWidth === '1280' ? ' selected' : '') + '>1280px</option><option value="960"' + (maxWidth === '960' ? ' selected' : '') + '>960px</option><option value="720"' + (maxWidth === '720' ? ' selected' : '') + '>720px</option><option value="480"' + (maxWidth === '480' ? ' selected' : '') + '>480px</option></select></label>'
+                ? columnSettings + '<label class="kp-cont-settings">ความกว้าง <select data-act="maxWidth"><option value="full"' + (maxWidth === 'full' ? ' selected' : '') + '>เต็มจอ</option><option value="1280"' + (maxWidth === '1280' ? ' selected' : '') + '>1280px</option><option value="960"' + (maxWidth === '960' ? ' selected' : '') + '>960px</option><option value="720"' + (maxWidth === '720' ? ' selected' : '') + '>720px</option><option value="480"' + (maxWidth === '480' ? ' selected' : '') + '>480px</option></select></label>'
                 : '';
             o.innerHTML = '<main class="kp-shell" role="dialog" aria-modal="true"><header class="kp-head"><div><small>NINO KNOWLEDGE ARCHIVE</small><h1 class="kp-title">' +
                 esc(title()) + '</h1><div class="kp-meta">' + c + ' หน้า · หน้า ' + Math.min(page, c + 1) + ' · ' + pct +
