@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var W=256,H=384,DB='nds-library',ST='kv';
+var W=256,H=384,DB='nds-library',ST='kv',MAX_ZIP=64*1024*1024;
 var SPINE=['#f28ab2','#7fe7ff','#8fd3b0','#f2c275','#c9a8f5','#f26d78','#79c0ff'];
 var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,playId:null};
 function $(i){return document.getElementById(i);}
@@ -108,7 +108,7 @@ function routeOne(name,buf){
   return Promise.resolve(false);
 }
 
-/* อ่านซิป (เฉพาะรายการที่ใช้: .nds และ .bin) ด้วย DecompressionStream ของเบราว์เซอร์ ไม่ต้องใช้ไลบรารี */
+/* อ่านเฉพาะตลับ .nds ในซิปด้วย DecompressionStream ของเบราว์เซอร์ ไม่ต้องใช้ไลบรารี */
 function readZip(buf){
   var u=new Uint8Array(buf), dv=new DataView(buf);
   var eocd=-1;
