@@ -6,6 +6,11 @@ const assert=(v,m)=>{if(!v)throw new Error(m);};
 const readJson=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const writeJson=(f,v)=>fs.writeFileSync(f,JSON.stringify(v,null,2)+'\n',{encoding:'utf8',flag:'wx'});
 const dateOk=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
+function safeText(v){return String(v==null?'':v).replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/(Bearer\\s+)[A-Za-z0-9._~+/-]{8,}/gi,'$1[REDACTED]').replace(/\\b(?:gh[pousr]_[A-Za-z0-9_]{8,}|github_pat_[A-Za-z0-9_]{8,}|sk-[A-Za-z0-9_-]{8,})\\b/gi,'[REDACTED]').replace(/([?&](?:access_token|token|api_key|apikey|secret|password|client_secret)=)[^&#\\s]*/gi,'$1[REDACTED]').replace(/(authorization\\s*[:=]\\s*)[^\\s,;]+/gi,'$1[REDACTED]');}
+function safeSources(list){return list.map(s=>({source_id:s.source_id,kind:s.kind,locator:safeText(s.locator),observed_at:s.observed_at,revision:safeText(s.revision)}));}
+function safeObservations(list){return list.map(o=>({observation_id:o.observation_id,source_id:o.source_id,observed_at:o.observed_at,status:o.status,subject:safeText(o.subject),summary:safeText(o.summary),revision:safeText(o.revision),evidence_ref:safeText(o.evidence_ref)}));}
+function safeModel(model){return{title:safeText(model.title||'GIDEON STATUS'),summary:safeText(model.summary||''),items:model.items.map(i=>({id:safeText(i.id),label:safeText(i.label),status:i.status,detail:safeText(i.detail),evidence_ids:i.evidence_ids.slice()}))};}
+function safeGraph(graph){const g=graph||{nodes:[],edges:[]};return{nodes:(Array.isArray(g.nodes)?g.nodes:[]).map(n=>({id:safeText(n.id),label:safeText(n.label||n.id),evidence_ids:Array.isArray(n.evidence_ids)?n.evidence_ids.slice():[]})),edges:(Array.isArray(g.edges)?g.edges:[]).map(x=>({from:safeText(x.from),to:safeText(x.to),relation:safeText(x.relation),epistemic_state:safeText(x.epistemic_state||'hypothesis'),evidence_ids:Array.isArray(x.evidence_ids)?x.evidence_ids.slice():[]}))};}
 function validateInputs(sources,observations,model){
  assert(Array.isArray(sources)&&Array.isArray(observations),'sources and observations must be arrays');
  assert(model&&Array.isArray(model.items)&&model.items.length<=12,'statusModel.items must be an array of at most 12 cards');
@@ -30,15 +35,15 @@ function renderStatusSvg(model){
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+height+'" role="img" aria-labelledby="status-title status-desc"><title id="status-title">'+escapeXml(model.title||'GIDEON STATUS')+'</title><desc id="status-desc">'+escapeXml(model.summary||'Evidence-first system overview')+'</desc><rect width="960" height="'+height+'" rx="18" fill="#08131f"/><path d="M32 92H928" stroke="#29465c"/><text x="32" y="42" fill="#8fb8d2" font-size="12" letter-spacing="3">GIDEON / VISUAL SITUATIONAL INTELLIGENCE</text><text x="32" y="72" fill="#e5f3ff" font-size="22" font-weight="700">'+escapeXml(model.title||'GIDEON STATUS')+'</text><text x="928" y="72" fill="#8fb8d2" font-size="11" text-anchor="end">EVIDENCE-BOUND VIEW</text><text x="32" y="116" fill="#9bb3c5" font-size="12">'+escapeXml(model.summary||'Evidence-first system overview')+'</text>'+cards+'<text x="32" y="'+(height-20)+'" fill="#688399" font-size="10">Unknown is not success · Values derive from validated observations</text></svg>';
 }
 function createStatusSession(options={}){
- const tempRoot=path.resolve(options.tempRoot||os.tmpdir()),sources=options.sources||[],observations=options.observations||[],model=options.statusModel||{title:'GIDEON STATUS',summary:'No status data supplied',items:[]};
- validateInputs(sources,observations,model);fs.mkdirSync(tempRoot,{recursive:true});assert(!fs.lstatSync(tempRoot).isSymbolicLink(),'tempRoot cannot be symlink');
+ const tempRoot=path.resolve(options.tempRoot||os.tmpdir()),rawSources=options.sources||[],rawObservations=options.observations||[],rawModel=options.statusModel||{title:'GIDEON STATUS',summary:'No status data supplied',items:[]};
+ validateInputs(rawSources,rawObservations,rawModel);const sources=safeSources(rawSources),observations=safeObservations(rawObservations),model=safeModel(rawModel),graph=safeGraph(options.causalGraph);validateInputs(sources,observations,model);fs.mkdirSync(tempRoot,{recursive:true});assert(!fs.lstatSync(tempRoot).isSymbolicLink(),'tempRoot cannot be symlink');
  const work=fs.mkdtempSync(path.join(tempRoot,'nino-status-')),dir=path.join(work,'status-session');for(const n of ['evidence','model','render','lifecycle'])fs.mkdirSync(path.join(dir,n));
  const sessionId=crypto.randomUUID(),createdAt=new Date().toISOString();
  writeJson(path.join(dir,'session-manifest.json'),{schema_version:1,session_id:sessionId,created_at:createdAt,state:'evidence_ready',source_count:sources.length,evidence_count:observations.length,retention:'ephemeral_until_displayed'});
  fs.writeFileSync(path.join(dir,'evidence','observations.jsonl'),observations.map(x=>JSON.stringify(x)).join('\n')+(observations.length?'\n':''),{encoding:'utf8',flag:'wx'});
  writeJson(path.join(dir,'evidence','source-index.json'),{schema_version:1,sources});
- writeJson(path.join(dir,'evidence','validation.json'),{schema_version:1,checked_at:createdAt,schema_valid:true,source_authentication:(options.validation||{}).source_authentication||'caller_responsibility',checks:(options.validation||{}).checks||[]});
- writeJson(path.join(dir,'model','status-model.json'),model);writeJson(path.join(dir,'model','causal-graph.json'),options.causalGraph||{nodes:[],edges:[]});
+ writeJson(path.join(dir,'evidence','validation.json'),{schema_version:1,checked_at:createdAt,schema_valid:true,source_authentication:safeText((options.validation||{}).source_authentication||'caller_responsibility'),checks:Array.isArray((options.validation||{}).checks)?options.validation.checks.map(safeText):[]});
+ writeJson(path.join(dir,'model','status-model.json'),model);writeJson(path.join(dir,'model','causal-graph.json'),graph);
  writeJson(path.join(dir,'lifecycle','cleanup-policy.json'),{schema_version:1,mode:'ephemeral',cleanup_after_display_confirmation:true,delete_paths:['evidence','model','render'],preserve_paths:['session-manifest.json','lifecycle/cleanup-policy.json','lifecycle/cleanup-result.json'],never_delete_outside_session:true,preserve_evidence_on_render_failure:true});
  return{sessionId,sessionDir:dir,tempRoot};
 }
