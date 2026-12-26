@@ -23941,7 +23941,7 @@
     "manifest_path_count": 119,
     "skill_definition_count": 39,
     "root_policy_path": "Skill.md",
-    "root_policy_blob_sha": "de41ecec227123a2e116f81a198067301d61f061",
+    "root_policy_blob_sha": "d5a0af3104aeaeaa9ee57597c878c5f88f97f7a0",
     "description": "The 39 Skill.md definitions are indexed by stable slug, category, path, Git blob SHA, and the second-line trigger/summary. The manifest contains 119 managed paths; the ancestor skills/ tree contains 120 paths including skills/manifest.json, plus root Skill.md as a separate system policy file.",
     "skills": [
       {
@@ -24182,7 +24182,7 @@
         "path": "skills/system/repo-self/github-ops/Skill.md",
         "blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822",
         "summary": "ก่อนใช้ gh_*: grep/outline → read → diff; ทำตามกฎใน Skill.md",
-        "current_blob_sha": "33b4a889cde81da40dd4581846f91be5f3127b86"
+        "current_blob_sha": "8ebca0f5b81ac12d3f79a50688485e98fa140d89"
       },
       {
         "id": "home-inspect",
