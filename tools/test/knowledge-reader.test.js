@@ -35,6 +35,7 @@ const P = window.ninoPages;
 assert.strictEqual(P.open, originalOpen, 'the original two-page library API is preserved');
 assert.strictEqual(P.close, originalClose, 'the original library close API is preserved');
 assert.strictEqual(typeof P.openReader, 'function', 'the new Reader has a separate entry point');
+assert.strictEqual(typeof P.decorateShelfBook, 'function', 'the new Reader exposes a shelf hook that is safe across script load orders');
 
 assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full' }));
 assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
