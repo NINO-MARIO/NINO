@@ -139,7 +139,7 @@ function fresh() {
   S.writeState(BOOK, { page: 2, mode: 'remote', remember: true });
   ok(S.readState(BOOK).mode === 'grid', 'unknown reading modes fall back to Grid');
   F.dropWrites = true;
-  ok(!S.writeState(BOOK, { page: 1, mode: 'grid', remember: true }).ok, 'failed progress writes are reported');
+  ok(!S.writeState(BOOK, { page: 1, mode: 'single', remember: true }).ok, 'failed progress writes are reported');
 }
 
 console.log('knowledge-pages: ' + pass + ' ผ่าน, ' + fail + ' ไม่ผ่าน');
