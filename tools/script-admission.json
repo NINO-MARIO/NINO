@@ -1274,18 +1274,16 @@
       ]
     },
     {
-      "path": "tools/test/nds-core-contract.test.js",
-      "change": "M",
-      "purpose": "Directly exercise the NDS room startup lifecycle and verify the emulator contract is checked before core activation and local firmware restoration.",
-      "rationale": "The NDS entrypoint is a changed ancestor script in the consolidated Rust core integration; its current-main capability must be grounded in a trusted browser regression test, not candidate-authored evidence.",
-      "reuse_check": "Extends the existing NDS core-contract Playwright test already used by the NDS browser matrix; no new runner or external dependency.",
+      "path": "tools/test/nds-room-entrypoint-evidence.test.js",
+      "change": "A",
+      "purpose": "Pin the NDS room's single startup path, core-contract validation gate and local firmware restoration as trusted current-main evidence.",
+      "rationale": "The Rust integration changes the existing NDS room entrypoint. A focused new test provides stable direct evidence without modifying an already-trusted ancestor test script.",
+      "reuse_check": "Uses the existing Node assert and fs modules and is invoked by the existing NDS room browser-matrix workflow; no new runner or dependency.",
       "tests": [
-        "tools/test/nds-core-contract.test.js"
+        "tools/test/nds-room-entrypoint-evidence.test.js"
       ],
       "preserves": [],
-      "current_capabilities": [
-        "NDS-ROOM-ENTRYPOINT-LIFECYCLE"
-      ]
+      "current_capabilities": []
     },
     {
       "path": "tools/test/pr205-system-registry.test.js",
