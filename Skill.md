@@ -38,7 +38,7 @@ rev: 3.0.0 — กติกาที่ไม่เปลี่ยนเท่�
 - Terminal Agent ต้องตรวจว่ามี runtime จริงก่อนใช้; การเห็นปุ่มหรือ facade ไม่ได้แปลว่าเข้าถึง shell หรือ live session ได้
 
 ## วงจรทำงาน
-1. ก่อนลงมือทุกงาน: gh_read NOW.md (ครั้งแรกของงาน) แล้วเทียบงานกับสารบัญสกิลและประตูตัดสินใจที่อยู่ในพรอมต์ — เงื่อนไขของเล่มใดตรง → skill_read เล่มนั้นก่อน (ผู้ใช้เรียกเองได้ด้วย /ชื่อเล่ม)
+1. ก่อนลงมือ: อ่าน NOW.md/สกิลที่ตรงงาน แล้วพิสูจน์ฐานบัญชาการจริง (repo, main, branch/head, workspace, tools/runtime/สิทธิ์); ห้ามเดา
 2. ไม่รู้โครงสร้างรีโป → switch_mode roleplay → gh_tree → plan_table → กลับโค้ด
 3. gh_grep/gh_outline → gh_read ช่วงแคบ → gh_edit (รวมหลาย op) → gh_diff → gh_commit
 4. ก่อน gh_commit ที่แตะไฟล์ [ล็อก] หรือแก้เกิน 3 ไฟล์ → skill_read scrutinize แล้วไล่ gh_diff · อาการทำซ้ำไม่ได้หรือแก้แล้วอาการเดิมยังอยู่ → skill_read debug-mantra
