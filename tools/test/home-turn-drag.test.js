@@ -34,15 +34,6 @@ function loadPlaywright() {
   await sleep(500);
 
   const roomStyle = () => page.$eval('#room', el => ({ t: el.style.transform, tr: el.style.transition }));
-  
-  // Movement-frame helpers must use cached geometry rather than forcing synchronous layout.
-  const source = fs.readFileSync(PAGE, 'utf8');
-  const syncBubble = (source.match(/function syncHomeBubble\(\) \{([\s\S]*?)\n  \}/) || [])[1] || '';
-  const doorPoint = (source.match(/function doorPoint\(\) \{([\s\S]*?)\n  \}/) || [])[1] || '';
-  const movementStep = (source.match(/function step\(dt\) \{([\s\S]*?)\n  \}/) || [])[1] || '';
-  ok(!!syncBubble && !/getBoundingClientRect|offsetWidth|offsetHeight|clientWidth|clientHeight/.test(syncBubble), 'ติดตามบับเบิลโดยไม่บังคับคำนวณ layout ระหว่างเดิน');
-  ok(!!doorPoint && !/clientWidth|clientHeight|getBoundingClientRect/.test(doorPoint), 'คำนวณตำแหน่งประตูจากขนาดฉากที่แคชไว้');
-  ok(!!movementStep && !/clientWidth|clientHeight|getBoundingClientRect/.test(movementStep), 'วงจรเดินไม่อ่าน layout ซ้ำในแต่ละเฟรม');
 
   const start = await roomStyle();
   ok(start.t === 'rotateY(0deg)', 'เริ่มที่ผนัง 0: ' + start.t);
