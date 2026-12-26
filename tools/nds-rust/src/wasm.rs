@@ -159,6 +159,14 @@ impl NdsCore {
         if self.rom.is_empty() {
             return false;
         }
-        self.nds.load_state(&data).is_ok()
+        // Upstream documents that a mid-stream state error can partially mutate the machine.
+        // Keep the user's running game intact if an imported/corrupt savestate is rejected.
+        let rollback = self.nds.save_state();
+        if self.nds.load_state(&data).is_ok() {
+            true
+        } else {
+            let _ = self.nds.load_state(&rollback);
+            false
+        }
     }
 }
