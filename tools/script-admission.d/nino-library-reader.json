@@ -5,31 +5,31 @@
     {
       "path": "js/knowledge-reader.js",
       "change": "M",
-      "purpose": "Add NINO Library Reader presentation with Grid, Single and Continuous modes and local resume state.",
-      "rationale": "The existing knowledge-page store remains the source of truth; this isolated extension adds the reader UX without replacing trusted storage or introducing remote assets.",
-      "reuse_check": "Reuses window.ninoPages.store(), ninoLib.fs, existing shelf entry points, Markdown page files, and the repository Playwright harness; no second storage engine or CDN.",
+      "purpose": "Provide the NINO Library Reader with Grid, Single and Continuous modes, saved position, local favorites, last-read time and expandable book details.",
+      "rationale": "The Reader is an additional way to open an existing book, not a replacement for the two-page library view. Book content stays in the shared page store; favorite and last-read metadata stay in the existing per-book reader-state.json.",
+      "reuse_check": "Reuses window.ninoPages.store(), ninoLib.fs, the existing shelf Reader entry point, Markdown page files and bundled local CSS; no second book database, CDN asset or global DOM observer.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/knowledge-reader.test.js"
       ]
     },
     {
       "path": "tools/test/knowledge-reader.test.js",
       "change": "M",
-      "purpose": "Verify per-book reader progress validation, persistence, reset behavior and storage failure handling.",
-      "rationale": "The progress file is user state; deterministic tests ensure invalid paths and failed writes are reported and original book files remain unchanged.",
-      "reuse_check": "Uses Node vm and the existing fake ninoLib.fs pattern; no new test framework, dependency, or storage implementation.",
+      "purpose": "Verify per-book reader progress, Grid/Single/Continuous preferences, local favorites, last-read timestamps, legacy state migration and write-failure handling.",
+      "rationale": "Reader state is user data. Regression tests ensure schema extension preserves existing reading preferences, handles older files safely, and never alters the original Skill.md or notebook.",
+      "reuse_check": "Uses the existing Node vm and fake ninoLib.fs harness and the current Android static-test workflow; no new test framework or storage implementation.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/knowledge-reader.test.js"
       ]
     },
     {
       "path": "tools/test/knowledge-reader-browser.test.js",
       "change": "M",
-      "purpose": "Verify the reader's Grid, Single and Continuous user flows in a real mobile-sized browser context.",
-      "rationale": "Browser coverage validates navigation, editing, autosave, resume state, offline local CSS, mobile overflow and preservation of original book files.",
-      "reuse_check": "Uses the existing tools/test/harness.js Playwright server and the trusted Chromium workflow; adds no browser package or external service.",
+      "purpose": "Exercise the Library Reader's mobile browser flows, including book favorites, expanded details, reading modes, autosave and resume.",
+      "rationale": "A mobile-sized browser test checks that the new Reader controls remain usable alongside the original two-page book view and that page content survives reload.",
+      "reuse_check": "Uses the existing tools/test/harness.js Playwright harness and the bundled local Reader stylesheet; no new browser dependency or remote asset.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/knowledge-reader.test.js"
       ]
     }
   ]
