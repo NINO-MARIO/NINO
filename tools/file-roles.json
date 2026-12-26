@@ -685,5 +685,6 @@
   "tools/test/knowledge-reader.test.js": "Unit tests for NINO Library Reader per-book progress persistence, validation, storage failures and unchanged original book files.",
   "tools/test/knowledge-reader-browser.test.js": "Playwright regression for NINO Library Reader modes, autosave, resume progress, mobile layout and original book preservation.",
   "css/knowledge-reader.css": "NINO Library Reader: first-party offline stylesheet for Grid, Single and Continuous reading modes, responsive reader controls and saved-progress presentation.",
-  "tools/script-admission.d/nino-library-reader.json": "Trusted-base admission record for the isolated NINO Library Reader extension and its regression-test declarations."
+  "tools/script-admission.d/nino-library-reader.json": "Trusted-base admission record for the isolated NINO Library Reader extension and its regression-test declarations.",
+  "tools/script-admission.d/nds-rust-core.json": "Admission record for the NDS browser loader migration from the legacy Go runtime to the Rust WebAssembly core."
 }
