@@ -5,12 +5,13 @@
 'use strict';
 
 const FLUX_SIM = 'Build sim APK and run on emulator';
-const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
+const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const REQUIRED_CHECKS = Object.freeze([
   'house',
   'Terminal Agent browser integration',
   'Static checks and tests',
   'CodeQL (javascript-typescript)',
+  TRUSTED_PR_SCRIPT_ADMISSION,
   'Script Filter regression tests',
   'Decide what to build',
   'Android APK',
