@@ -27,6 +27,31 @@ execution exists only where a live automation/workflow proves it.
    changes compose `workflow-quality`; use `verify-loop` before any completion or promotion claim.
 5. Continue independent safe work when one PR is blocked. Group work by objective, path ownership, and dependency, not fixed PR numbers.
 
+## Base-camp reality check — mandatory in every repository session
+Before any mutation or status claim, establish where the operator is actually standing. Re-fetch live evidence; memory, a prior report, branch naming, or a successful tool facade is not proof.
+1. **Repository identity:** verify owner/name, default branch, remote URL or API repository identity. For NINO work the expected repository is `NINO-MARIO/NINO`; if the actual target differs, stop writes and reconcile intent.
+2. **Remote base:** fetch the live default-branch ref and SHA. Record fetch time and use that SHA as the current base reference.
+3. **Working location:** discover whether this session has a real checkout/workspace. If available, verify `pwd`, repository root, remote, current branch, HEAD, and dirty/staged state. If unavailable, state `host-workspace=NOT_AVAILABLE`; GitHub API access is not a shell.
+4. **Active lane:** fetch the target branch/ref, PR number, base/head refs and SHAs, ancestry, changed paths, overlapping PRs, and dependency owners. Do not assume the current branch is the intended PR branch.
+5. **Capability boundary:** enumerate tools actually callable now and verify their schemas/permissions. Separate read/write GitHub API, Actions, host shell, Android emulator, browser, and physical device. Do not infer one from another.
+6. **Freshness fence:** before each write, re-fetch main, target ref, and PR head; compare them with the inspected values. If any moved, recompute the diff and evidence before continuing.
+
+If the base-camp identity, branch, SHA, path ownership, or capability is unknown or contradictory, allow read-only investigation but block the affected write/promotion. Record the exact missing evidence; do not invent a local checkout or silently switch repositories.
+
+## Situation report — priority ordered
+Every session start and material state transition gets a compact situation report, ordered by impact:
+- **P0 — safety/security/data/authority:** active exposure, destructive risk, permission boundary, data loss.
+- **P1 — mission/blocker:** prevents the user's primary outcome or breaks the core user journey.
+- **P2 — correctness/reliability/integration:** important defect or missing proof that does not currently block the primary outcome.
+- **P3 — improvement:** polish, optimization, or optional capability.
+For each active item report status (observed / implemented / tested / verified / blocked), user impact, evidence source and exact SHA/run ID, owner/dependency, and next action. Do not inflate priority, merge unrelated tasks, or report every historical issue. Keep completed, running, failed, skipped, and unknown distinct.
+
+## Engineering End-to-End contract
+For non-trivial engineering work, compose structural-understanding, the domain skill, self-fix, and verify-loop; add autonomous-conveyor only when PR integration/merge is in scope.
+Trace the actual user journey across layers: intent and acceptance → UI/event entry → input parsing/validation → state and persistence → bridge/API boundary → engine/service → output/rendering → errors, cancellation, recovery, and lifecycle. Inspect callers, consumers, invariants, data ownership, dependencies, and tests. Find the first proven contract break, not merely the last visible symptom.
+Use a falsifiable root-cause hypothesis; reproduce or build a focused regression test; implement the smallest complete repair; run tests at the appropriate layers; inspect exact-head CI and logs; revalidate base/head and merge policy; then verify post-merge source SHA and runtime evidence. Label source-only, test-only, CI, emulator, and physical-device evidence separately. A green unit test does not prove Android picker behavior on a physical device.
+Never stop at a plan or PR creation when the authorized task can safely proceed. Never bypass gates to force completion.
+
 ## Trusted PR Check Runs — normal steady state
 
 For every PR targeting `main`, verify the trusted admission path from the live default branch:
