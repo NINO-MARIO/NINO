@@ -53,7 +53,7 @@ function server() {
     fs.createReadStream(f).pipe(res);
   });
 }
-/* แกนทดสอบที่วาดภาพ (ส่งเป็นโมดูล Rust/WASM จำลอง) */
+/* แกนทดสอบที่วาดภาพ (ส่งเป็นข้อความ JS ใน Go stub) */
 const PAINT_CORE = `(function(){
   var W=256,H=384,fb=new Uint8ClampedArray(W*H*4),mask=0,touch=[0,0,0],frames=0;
   var KEYS=[['L',0,8,9],['R',44,8,8],['UP',8,40,6],['DOWN',8,72,7],['LEFT',-8,56,5],['RIGHT',24,56,4],
@@ -97,8 +97,9 @@ const PAINT_CORE = `(function(){
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-    await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
-      'export default async function init(){}; export class NdsCore { constructor(){ Object.assign(this, ' + PAINT_CORE + '); } }' }));
+    await ctx.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
+      'window.Go=function(){this.importObject={};this.run=function(){window.ndsCore=' + PAINT_CORE + ';return Promise.resolve();};};' }));
+    await ctx.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', e => errs.push(String(e.message || e)));

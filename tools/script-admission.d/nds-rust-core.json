@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "games/nds/app.js",
+      "change": "M",
+      "purpose": "Switch the NDS room loader to the Rust WebAssembly core while preserving the existing library and player UI.",
+      "rationale": "The previous Go webcore runtime is being replaced by the Rust NDS adapter; the browser must load one versioned WASM module and keep the existing ROM, touch, key, and save workflows.",
+      "reuse_check": "Reuses the existing NDS_CORE contract, NDS_PLAYER input/audio/save hooks, IndexedDB ROM library, and the current two-screen canvas; adds no second player or parallel ROM store.",
+      "tests": [
+        "tools/test/nds-core-contract.test.js",
+        "tools/test/nds-flow.test.js",
+        "tools/test/nds-playtest.test.js",
+        "tools/test/nds-player.test.js"
+      ]
+    }
+  ]
+}

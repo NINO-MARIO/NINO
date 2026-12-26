@@ -62,7 +62,8 @@ async function injectFiles(page, selector, payloads) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
     // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ตัวบิลด์จริงมีแกนแล้ว)
-    await ctx.route('**/rust-core/nds_rust.js', r => r.abort());
+    await ctx.route('**/wasm_exec.js', r => r.abort());
+    await ctx.route('**/core.wasm', r => r.abort());
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', e => errs.push(String(e.message || e)));
@@ -76,7 +77,7 @@ async function injectFiles(page, selector, payloads) {
     ok(s.some(t => /ARM7 BIOS/.test(t) && /ใส่แล้ว/.test(t) && /FreeBIOS/.test(t)), 'ARM7 slot shows FreeBIOS and inserted');
     ok(s.some(t => /ARM9 BIOS/.test(t) && /ใส่แล้ว/.test(t) && /FreeBIOS/.test(t)), 'ARM9 slot shows FreeBIOS and inserted');
     ok(s.some(t => /Firmware/.test(t) && /ไม่ได้ใส่ \(ไม่บังคับ\)/.test(t)), 'Firmware stays optional');
-    ok(/HLE/.test(await page.textContent('#note')), 'Rust HLE BIOS note is shown; external BIOS is not required');
+    ok(/พร้อมแล้ว/.test(await page.textContent('#note')), 'cabinet is ready');
 
     console.log('== 2. FreeBIOS survives a reload');
     await page.reload({ waitUntil: 'load' });

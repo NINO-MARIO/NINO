@@ -77,8 +77,9 @@ async function openRoomWithGame(browser, base, withOptional) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(url => !url.href.startsWith(base), r => r.abort());
   await ctx.addInitScript(() => { window.__pad = null; navigator.getGamepads = () => (window.__pad ? [window.__pad] : []); });
-  await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
-    'export default async function init(){}; export class NdsCore { constructor(){ Object.assign(this, (' + testCore(withOptional) + ')); } }' }));
+  await ctx.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
+    'window.Go=function(){this.importObject={};this.run=function(){window.ndsCore=(' + testCore(withOptional) + ');return Promise.resolve();};};' }));
+  await ctx.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e)));

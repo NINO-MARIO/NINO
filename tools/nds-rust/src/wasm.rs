@@ -15,7 +15,7 @@ fn read_u32(data: &[u8], offset: usize) -> Result<u32, String> {
     Ok(u32::from_le_bytes(bytes.try_into().map_err(|_| "invalid ROM header".to_string())?))
 }
 fn ascii(data: &[u8]) -> String {
-    data.iter().take_while(|b| **b != 0).filter(|b| **b >= 0x20 && **b < 0x7f).map(|b| *b as char).collect()
+    data.iter().take_while(|b| **b != 0).filter(|b| (0x20..0x7f).contains(b)).map(|b| *b as char).collect()
 }
 fn reply(ok: bool, msg: &str, title: &str, code: &str, size: usize) -> JsValue {
     let o = js_sys::Object::new();
@@ -146,36 +146,4 @@ impl NdsCore {
     pub fn save_data(&self) -> Vec<u8> { self.machine.borrow().save.clone() }
     #[wasm_bindgen(js_name = loadSaveData)]
     pub fn load_save_data(&mut self, data: Vec<u8>) -> bool { let mut m=self.machine.borrow_mut(); let n=data.len().min(m.save.len()); m.save[..n].copy_from_slice(&data[..n]); true }
-
-    #[wasm_bindgen(js_name = saveState)]
-    pub fn save_state(&self) -> Vec<u8> {
-        let machine=self.machine.borrow();
-        let snapshot=crate::state::SaveState { machine:&*machine, cpu9:&self.cpu9.st, cpu7:&self.cpu7.st, ppu:&self.ppu, frame:self.frames as u32 };
-        let body=bincode::serde::encode_to_vec(&snapshot,bincode::config::standard()).unwrap_or_default();
-        let mut out=Vec::with_capacity(body.len()+12);
-        out.extend_from_slice(b"NDSSTATE");
-        out.extend_from_slice(&1u32.to_le_bytes());
-        out.extend_from_slice(&body);
-        out
-    }
-
-    #[wasm_bindgen(js_name = loadState)]
-    pub fn load_state(&mut self, data: Vec<u8>) -> bool {
-        if data.len()<12 || &data[..8]!=b"NDSSTATE" || u32::from_le_bytes(data[8..12].try_into().unwrap())!=1 { return false; }
-        let decoded=bincode::serde::decode_from_slice::<crate::state::SaveState,_>(&data[12..],bincode::config::standard());
-        let (snapshot,_)=match decoded { Ok(v)=>v, Err(_)=>return false };
-        let crate::state::SaveState { machine, cpu9, cpu7, ppu, frame }=snapshot;
-        {
-            let mut current=self.machine.borrow_mut();
-            let io_log=current.io_log.take();
-            *current=machine;
-            current.rom=self.rom.clone();
-            current.io_log=io_log;
-        }
-        self.cpu9.restore(cpu9);
-        self.cpu7.restore(cpu7);
-        self.ppu=ppu;
-        self.frames=frame as u64;
-        true
-    }
 }

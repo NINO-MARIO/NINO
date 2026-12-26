@@ -49,7 +49,8 @@ async function injectFiles(page, selector, filePath) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
     // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ตัวบิลด์จริงมีแกนแล้ว)
-    await ctx.route('**/rust-core/nds_rust.js', r => r.abort());
+    await ctx.route('**/wasm_exec.js', r => r.abort());
+    await ctx.route('**/core.wasm', r => r.abort());
     const page = await ctx.newPage();
     await page.goto(base + '/games/nds/index.html', { waitUntil: 'load' });
     await sleep(1000);
@@ -71,7 +72,7 @@ async function injectFiles(page, selector, filePath) {
     ok(slots.some(t => /ARM7 BIOS/.test(t) && /ใส่แล้ว/.test(t)), 'ARM7 slot is inserted');
     ok(slots.some(t => /ARM9 BIOS/.test(t) && /ใส่แล้ว/.test(t)), 'ARM9 slot is inserted');
     ok(slots.some(t => /Firmware/.test(t) && /ไม่ได้ใส่ \(ไม่บังคับ\)/.test(t)), 'Firmware slot says it is optional');
-    ok(/HLE/.test(await page.textContent('#note')), 'note explains that Rust HLE BIOS removes the external BIOS requirement');
+    ok(/พร้อมแล้ว/.test(await page.textContent('#note')), 'note says the cabinet is ready without firmware');
 
     await page.click('#shelf [data-play]');
     await sleep(400);

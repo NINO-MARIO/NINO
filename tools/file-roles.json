@@ -685,20 +685,5 @@
   "tools/test/knowledge-reader.test.js": "Unit tests for NINO Library Reader per-book progress persistence, validation, storage failures and unchanged original book files.",
   "tools/test/knowledge-reader-browser.test.js": "Playwright regression for NINO Library Reader modes, autosave, resume progress, mobile layout and original book preservation.",
   "css/knowledge-reader.css": "NINO Library Reader: first-party offline stylesheet for Grid, Single and Continuous reading modes, responsive reader controls and saved-progress presentation.",
-  "tools/script-admission.d/nino-library-reader.json": "Trusted-base admission record for the isolated NINO Library Reader extension and its regression-test declarations.",
-  "tools/nds-rust/Cargo.toml": "Rust NDS core crate manifest and wasm-bindgen target dependencies",
-  "tools/nds-rust/LICENSE-MIT": "MIT license for the upstream x0cero/nds Rust emulator source",
-  "tools/nds-rust/README.md": "Build, browser integration, and compatibility boundaries for the NINO Rust NDS core",
-  "tools/nds-rust/THIRD_PARTY_NOTICES.md": "Attribution and license provenance for the imported Rust NDS emulator source",
-  "tools/nds-rust/build-web.sh": "Builds the Rust NDS core as a wasm-bindgen browser package in the prepared web tree",
-  "tools/nds-rust/src/bus.rs": "Rust Nintendo DS machine bus, memory map, cartridge, DMA, timers, RTC and peripheral state",
-  "tools/nds-rust/src/cpu.rs": "Rust ARM7/ARM9 CPU interpreter and architectural state",
-  "tools/nds-rust/src/gpu3d.rs": "Rust Nintendo DS 3D geometry command processor",
-  "tools/nds-rust/src/key1.bin": "KEY1 lookup constants required for secure-area decryption",
-  "tools/nds-rust/src/key1.rs": "Rust KEY1 secure-area decryption routine",
-  "tools/nds-rust/src/lib.rs": "Rust NDS emulator library module root and WebAssembly adapter gate",
-  "tools/nds-rust/src/ppu.rs": "Rust Nintendo DS dual-screen 2D display engine and framebuffer renderer",
-  "tools/nds-rust/src/render3d.rs": "Rust Nintendo DS software 3D rasterizer and texture sampler",
-  "tools/nds-rust/src/state.rs": "Rust emulator machine and CPU save-state serialization",
-  "tools/nds-rust/src/wasm.rs": "NINO browser WebAssembly adapter for ROM loading, CPU scheduling, input, framebuffer and saves"
+  "tools/script-admission.d/nino-library-reader.json": "Trusted-base admission record for the isolated NINO Library Reader extension and its regression-test declarations."
 }

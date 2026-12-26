@@ -62,7 +62,8 @@ async function injectFiles(page, selector, payloads) {
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
     // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ไม่มี wasm_exec.js และ core.wasm)
     // ตัวบิลด์จริงมีแกนแล้ว เทสต์ส่วนนี้จึงตัดไฟล์แกนออกเองเพื่อคงเงื่อนไขเดิม
-    await ctx.route('**/rust-core/nds_rust.js', r => r.abort());
+    await ctx.route('**/wasm_exec.js', r => r.abort());
+    await ctx.route('**/core.wasm', r => r.abort());
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(String(e.message || e)));
@@ -104,12 +105,12 @@ async function injectFiles(page, selector, payloads) {
     }));
     ok(importState.shelf.some(t => /TESTCART/.test(t)), `cartridge is on the shelf (${importState.shelf.join(' | ')}); toast=${importState.toast}`);
 
-    console.log('== 3. click the cartridge: Rust core availability gate first');
+    console.log('== 3. click the cartridge: BIOS gate first');
     await page.click('#shelf [data-play]');
     await sleep(400);
     let toast = await page.textContent('#toast');
-    ok(/แกนจำลองยังไม่พร้อม/.test(toast), `asks for the Rust core when the WASM module is absent (${toast})`);
-    ok(!(await page.$eval('#play', el => el.classList.contains('on'))), 'game page stays closed without a core');
+    ok(/BIOS/.test(toast), `asks for the three BIOS files (${toast})`);
+    ok(!(await page.$eval('#play', el => el.classList.contains('on'))), 'game page stays closed without BIOS');
 
     console.log('== 4. BIOS files of the right size are accepted (test files, not real BIOS)');
     const sizes = { bios7: 16384, bios9: 4096, firmware: 262144 };
@@ -133,9 +134,10 @@ async function injectFiles(page, selector, payloads) {
     console.log('== 6. with a TEST core stub, the click opens the game page and Escape closes it');
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx2.route(url => !url.href.startsWith(base), r => r.abort());
-    // Rust module stand-in: it proves browser wiring only; it is not an emulator.
-    await ctx2.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
-      "export default async function init(){}; export class NdsCore { constructor(){ this.version='TEST-STUB'; this.loadRom=function(b){return{ok:true,title:'TESTCART',code:'ABCD',size:b.length};}; this.loadBios=function(k,b){return{ok:true};}; this.runFrame=function(){}; this.framebuffer=function(){return new Uint8Array(256*384*4);}; this.setKeys=function(){}; this.setTouch=function(){}; this.audioBuffer=function(){return new Int16Array(0);}; this.reset=function(){}; this.saveData=function(){return new Uint8Array(0);}; this.loadSaveData=function(){return true;}; this.saveState=function(){return new Uint8Array([1,2,3]);}; this.loadState=function(){return true;}; } }" }));
+    // stand-in for wasm_exec.js and core.wasm: it only proves the page wiring, it is not an emulator
+    await ctx2.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
+      "window.Go=function(){this.importObject={};this.run=function(){window.ndsCore={version:'TEST-STUB',loadRom:function(b){return{ok:true};},loadBios:function(k,b){return{ok:true};},runFrame:function(){},framebuffer:function(){return new Uint8Array(256*384*4);}};return Promise.resolve();};};" }));
+    await ctx2.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
     const p2 = await ctx2.newPage();
     const errors2 = [];
     p2.on('pageerror', e => errors2.push(String(e.message || e)));
