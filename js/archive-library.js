@@ -108,7 +108,7 @@ function archiveSeriesDetails(seriesId){
  };
 }
 window.ninoArchive={
- version:2,
+ version:1,
  refresh:syncStore,
  summary:function(){syncStore();return archivePromptSummary();},
  index:function(args){syncStore();return archiveIndex(args||{});},
