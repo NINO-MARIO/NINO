@@ -1,6 +1,6 @@
 /* ห้อง NDS: ตรวจขั้นตอนที่ผู้เล่นทำได้จริงจนถึงหน้าเกม
    Run: node tools/test/nds-flow.test.js
-   - Rust HLE BIOS: ไม่ต้องนำเข้า BIOS หรือ firmware ภายนอก
+   - ไม่มี BIOS/firmware จริงในเทสต์: ใช้ไฟล์ทดสอบที่มีขนาดถูกต้องแต่เนื้อเป็นศูนย์ เพื่อผ่านด่านขนาดเท่านั้น
    - ไม่มีเอนจินจริง: ใช้ "แกนปลอม" (window.ndsCore) เพื่อตรวจว่าปุ่มเปิดหน้าเกมทำงาน ไม่ได้ตรวจว่าเกมเล่นได้จริง
    Needs playwright + chromium (PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers on this machine). */
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -60,9 +60,10 @@ async function injectFiles(page, selector, payloads) {
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-    // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ไม่มี rust-core/nds_rust.js และไฟล์ WASM)
+    // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ไม่มี wasm_exec.js และ core.wasm)
     // ตัวบิลด์จริงมีแกนแล้ว เทสต์ส่วนนี้จึงตัดไฟล์แกนออกเองเพื่อคงเงื่อนไขเดิม
-    await ctx.route('**/rust-core/nds_rust.js', r => r.abort());
+    await ctx.route('**/wasm_exec.js', r => r.abort());
+    await ctx.route('**/core.wasm', r => r.abort());
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(String(e.message || e)));
@@ -72,8 +73,9 @@ async function injectFiles(page, selector, payloads) {
     await sleep(1200);
     const core0 = await page.textContent('#core');
     ok(/ยังไม่พร้อม/.test(core0) || /ไม่พบ/.test(core0), `core status shown (${core0})`);
-    ok(/HLE BIOS/.test(await page.textContent('#core-info')), 'the room explains that external BIOS files are not required');
-    ok(await page.locator('input[data-bios]').count() === 0, 'the Rust room has no obsolete external BIOS upload controls');
+    const biosRows = await page.$$eval('#bios .slot', els => els.map(e => e.textContent));
+    ok(biosRows.length === 3, 'three BIOS slots shown');
+    ok(biosRows.some(t => /ARM7 BIOS/.test(t) && /ยังไม่ใส่/.test(t)), 'ARM7 BIOS slot says not inserted');
 
     console.log('== 2. insert a cartridge, it appears on the shelf');
     const bad = path.join(require('os').tmpdir(), 'nino-nds-not-a-rom.txt');
@@ -103,15 +105,23 @@ async function injectFiles(page, selector, payloads) {
     }));
     ok(importState.shelf.some(t => /TESTCART/.test(t)), `cartridge is on the shelf (${importState.shelf.join(' | ')}); toast=${importState.toast}`);
 
-    console.log('== 3. click the cartridge: Rust core availability gate first');
+    console.log('== 3. click the cartridge: BIOS gate first');
     await page.click('#shelf [data-play]');
     await sleep(400);
     let toast = await page.textContent('#toast');
-    ok(/แกนจำลองยังไม่พร้อม/.test(toast), `asks for the Rust core when the WASM module is absent (${toast})`);
-    ok(!(await page.$eval('#play', el => el.classList.contains('on'))), 'game page stays closed without a core');
+    ok(/BIOS/.test(toast), `asks for the three BIOS files (${toast})`);
+    ok(!(await page.$eval('#play', el => el.classList.contains('on'))), 'game page stays closed without BIOS');
 
-    console.log('== 4. no external BIOS step is required');
-    ok(/HLE BIOS/.test(await page.textContent('#core-info')), 'HLE BIOS remains the active setup');
+    console.log('== 4. BIOS files of the right size are accepted (test files, not real BIOS)');
+    const sizes = { bios7: 16384, bios9: 4096, firmware: 262144 };
+    for (const k of Object.keys(sizes)) {
+      const f = path.join(require('os').tmpdir(), `nino-test-${k}.bin`);
+      fs.writeFileSync(f, Buffer.alloc(sizes[k]));
+      await page.setInputFiles(`input[data-bios="${k}"]`, f);
+      await sleep(500);
+    }
+    const slots = await page.$$eval('#bios .slot', els => els.map(e => e.textContent));
+    ok(slots.every(t => /ใส่แล้ว/.test(t)), 'all three slots say inserted');
 
     console.log('== 5. click again: the core is still not ready, so the game page does not open');
     await page.click('#shelf [data-play]');
@@ -124,17 +134,23 @@ async function injectFiles(page, selector, payloads) {
     console.log('== 6. with a TEST core stub, the click opens the game page and Escape closes it');
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx2.route(url => !url.href.startsWith(base), r => r.abort());
-    // Rust module stand-in: it proves browser wiring only; it is not an emulator.
-    await ctx2.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
-      "export default async function init(){}; export class NdsCore { constructor(){ this.version='TEST-STUB'; this.loadRom=function(b){return{ok:true,title:'TESTCART',code:'ABCD',size:b.length};}; this.loadBios=function(k,b){return{ok:true};}; this.runFrame=function(){}; this.framebuffer=function(){return new Uint8Array(256*384*4);}; this.setKeys=function(){}; this.setTouch=function(){}; this.audioBuffer=function(){return new Int16Array(0);}; this.reset=function(){}; this.saveData=function(){return new Uint8Array(0);}; this.loadSaveData=function(){return true;}; this.saveState=function(){return new Uint8Array([1,2,3]);}; this.loadState=function(){return true;}; } }" }));
+    // stand-in for wasm_exec.js and core.wasm: it only proves the page wiring, it is not an emulator
+    await ctx2.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
+      "window.Go=function(){this.importObject={};this.run=function(){window.ndsCore={version:'TEST-STUB',loadRom:function(b){return{ok:true};},loadBios:function(k,b){return{ok:true};},runFrame:function(){},framebuffer:function(){return new Uint8Array(256*384*4);}};return Promise.resolve();};};" }));
+    await ctx2.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
     const p2 = await ctx2.newPage();
     const errors2 = [];
     p2.on('pageerror', e => errors2.push(String(e.message || e)));
     await p2.goto(base + '/games/nds/index.html', { waitUntil: 'load' });
     await sleep(1000);
-    // Each browser context owns its own local cartridge library.
+    // data from step 2-4 lives in the first context, so insert again in this one
     await p2.setInputFiles('#add', rom);
     await sleep(900);
+    for (const k of Object.keys(sizes)) {
+      const f = path.join(require('os').tmpdir(), `nino-test-${k}.bin`);
+      await p2.setInputFiles(`input[data-bios="${k}"]`, f);
+      await sleep(500);
+    }
     ok((await p2.textContent('#core')).indexOf('TEST-STUB') >= 0, 'test stub core reported ready');
     await p2.click('#shelf [data-play]');
     await sleep(700);
@@ -142,7 +158,7 @@ async function injectFiles(page, selector, payloads) {
     ok(playOpen, 'clicking the cartridge opens the game page');
     const title = await p2.textContent('#play-title');
     ok(/TESTCART/.test(title), `game page shows the cartridge title (${title})`);
-    ok(await p2.isVisible('#screen-top') && await p2.isVisible('#screen-bottom'), 'both DS screens are visible');
+    ok(await p2.isVisible('#screen'), 'game screen is visible');
     await p2.keyboard.press('Escape');
     await sleep(300);
     ok(!(await p2.$eval('#play', el => el.classList.contains('on'))), 'Escape closes the game page');
