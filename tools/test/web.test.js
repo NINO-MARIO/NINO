@@ -174,6 +174,10 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes("touchPad.addEventListener('pointerdown'"), 'NDS player exposes a pointer-driven touchpad');
   ok(ndsPlayer.includes('core.saveState()') && ndsPlayer.includes('core.loadState'), 'NDS player exposes savestate save and restore');
   ok(ndsPlayer.includes('core.setTouch(touchDown ? touchX : 0, touchDown ? touchY : 0, touchDown)'), 'NDS player forwards stylus coordinates to the emulator core');
+  const ndsBuild = fs.readFileSync(path.join(ROOT, 'tools/ci/build-nds.sh'), 'utf8');
+  const webPrepare = fs.readFileSync(path.join(ROOT, 'tools/ci/prepare-web.sh'), 'utf8');
+  ok(ndsBuild.includes('SRC="$REPO/tools/nds-core"') && ndsBuild.includes('GOOS=js GOARCH=wasm'), 'legacy NDS build helper compiles the Go webcore from the existing source tree');
+  ok(webPrepare.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"'), 'web packager delegates NDS compilation to the shared build helper');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
