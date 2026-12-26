@@ -2,12 +2,7 @@
 'use strict';
 var W=256,H=384,DB='nds-library',ST='kv';
 var SPINE=['#f28ab2','#7fe7ff','#8fd3b0','#f2c275','#c9a8f5','#f26d78','#79c0ff'];
-var BIOS=[
-  {k:'bios7',name:'ARM7 BIOS',size:16384,txt:'16 KB',req:true,what:'ไฟล์ระบบของชิป ARM7 (ไฟล์จากเครื่องของคุณเอง)'},
-  {k:'bios9',name:'ARM9 BIOS',size:4096,txt:'4 KB',req:true,what:'ไฟล์ระบบของชิป ARM9 (ไฟล์จากเครื่องของคุณเอง)'},
-  {k:'firmware',name:'Firmware',size:262144,txt:'256 KB',req:false,what:'ข้อมูลตั้งค่าของเครื่อง ไม่บังคับ: ไม่ใส่ก็เล่นได้ แต่เข้าเมนูระบบ DS ไม่ได้'}
-];
-var S={roms:[],have:{},free:{},core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,playId:null};
+var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,playId:null};
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
@@ -37,41 +32,10 @@ function put(k,v){return run('readwrite',function(s){return s.put(v,k);});}
 function del(k){return run('readwrite',function(s){return s.delete(k);});}
 function saveRoms(){return put('roms',S.roms);}
 
-/* แฮช SHA-256 ที่ยืนยันแล้ว (อ่านจาก bios-hashes.json) ว่าง = ยังไม่มีแฮชให้เทียบ */
-var KNOWN={bios7:[],bios9:[],firmware:[]};
-var MAX_ZIP=64*1024*1024;
-function loadKnown(){
-  return fetch('bios-hashes.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
-    if(!j)return;
-    BIOS.forEach(function(b){KNOWN[b.k]=Array.isArray(j[b.k])?j[b.k].map(function(x){return String(x).toLowerCase();}):[];});
-  }).catch(function(){});
-}
-function sha256Hex(buf){
-  return crypto.subtle.digest('SHA-256',buf).then(function(d){
-    return Array.prototype.map.call(new Uint8Array(d),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
-  });
-}
-/* ด่านก่อนเล่น: เฉพาะไฟล์ที่ req=true (ARM7, ARM9) ต้องมี Firmware ไม่บังคับ */
-function biosReady(){return true; /* Rust core synthesizes the BIOS services it needs. */}
-function biosBySize(size){
-  return BIOS.filter(function(b){return b.size===size;})[0]||null;
-}
-
 function render(){
   var c=$('core');
   c.className='core '+(S.core?'ok':'no');
   c.textContent=S.core?'แกนจำลอง: พร้อม ('+S.core.version+')':'แกนจำลอง: ยังไม่พร้อม'+(S.coreErr?' · '+S.coreErr:'');
-  $('bios').innerHTML=BIOS.map(function(b){
-    var on=!!S.have[b.k];
-    var h=(S.hash&&S.hash[b.k])||'';
-    var refs=(KNOWN[b.k]||[]).length;
-    var st=on?('ใส่แล้ว'+(h?' · SHA-256 '+h.slice(0,12)+'…':'')+(S.free[b.k]?' · FreeBIOS (BSD-2) ยืนยันแฮชแล้ว':(refs?' · ยืนยันแฮชแล้ว':' · ยังไม่มีแฮชอ้างอิง'))):(b.req?'ยังไม่ใส่':'ไม่ได้ใส่ (ไม่บังคับ)');
-    return '<div class="slot"><span class="led '+(on?'on':'')+'"></span>'
-      +'<div class="slot-t"><b>'+b.name+'</b><small>'+st+' · ต้องการ '+b.txt+'</small><small>'+b.what+'</small></div>'
-      +'<label class="btn small">'+(on?'เปลี่ยน':'ใส่ไฟล์')+'<input class="sr" type="file" data-bios="'+b.k+'"></label></div>';
-  }).join('');
-  var ready=biosReady();
-  $('note').textContent='แกน Rust ใช้ BIOS แบบ HLE ที่เขียนขึ้นใหม่ ไม่จำเป็นต้องใส่ BIOS หรือ Firmware ภายนอกค่ะ';
   var tn=$('testnote');
   if(tn)tn.hidden=!(S.core&&S.coreTest);
   $('shelf').innerHTML=S.roms.length
@@ -87,26 +51,6 @@ function render(){
 function loadRoms(){
   return get('roms').then(function(v){S.roms=Array.isArray(v)?v:[];});
 }
-function loadHave(){
-  S.hash=S.hash||{};
-  return Promise.all(BIOS.map(function(b){
-    return Promise.all([get('bios:'+b.k),get('biosh:'+b.k),get('biosfree:'+b.k)]).then(function(r){
-      S.have[b.k]=!!r[0];
-      S.hash[b.k]=r[1]||'';
-      S.free[b.k]=!!r[2];
-    });
-  }));
-}
-function feedBios(){
-  return Promise.all(BIOS.map(function(b){
-    return get('bios:'+b.k).then(function(buf){
-      if(!buf)return;
-      var r=S.core.loadBios(b.k,new Uint8Array(buf));
-      if(!r.ok)toast(r.msg);
-    });
-  }));
-}
-
 function startCore(){
   return import('./rust-core/nds_rust.js').then(function(mod){
     return mod.default().then(function(){
@@ -118,7 +62,6 @@ function startCore(){
         return;
       }
       S.core=core;S.coreTest=chk.isTest;window.ndsCore=core;
-      return feedBios();
     });
   }).catch(function(e){
     S.core=null;
@@ -144,71 +87,14 @@ function addRomBuf(fname,buf){
   }).catch(function(e){toast('บันทึกไม่สำเร็จ: '+e.message);});
 }
 
-/* FreeBIOS: BIOS ทดแทนฟรี (BSD-2, Gilead Kutnick 2013) ไม่ได้มาจาก Nintendo มากับแอปที่ games/nds/bios-free/
-   ตรวจขนาดและ SHA-256 ก่อนใส่ทุกครั้ง. ไม่มี Firmware ทดแทนในชุดนี้ (Firmware ไม่บังคับ) */
-var FREE_BIOS={
-  bios7:{url:'bios-free/drastic_bios_arm7.bin',size:16384,sha256:'80ae613b1cfd4cd56dd49f9e985b9788563388facaf0d0f5f78ea2b185f3f7c5'},
-  bios9:{url:'bios-free/drastic_bios_arm9.bin',size:4096,sha256:'39b4a574f4a24465fa4c7c9d2d4c847fdd46133b54528a22a7e198fe3a37e281'}
-};
-function useFreeBios(){
-  var keys=Object.keys(FREE_BIOS);
-  return Promise.all(keys.map(function(k){
-    var f=FREE_BIOS[k];
-    return fetch(f.url,{cache:'no-cache'}).then(function(r){
-      if(!r.ok)throw new Error('ไม่พบไฟล์ '+f.url);
-      return r.arrayBuffer();
-    }).then(function(buf){
-      if(buf.byteLength!==f.size)throw new Error(k+' ขนาดไม่ถูกต้อง');
-      return sha256Hex(buf).then(function(h){
-        if(h!==f.sha256)throw new Error(k+' แฮชไม่ตรง ไฟล์ในแอปอาจเสียหาย');
-        return put('bios:'+k,buf).then(function(){return put('biosh:'+k,h);}).then(function(){return put('biosfree:'+k,true);}).then(function(){
-          S.have[k]=true;S.hash[k]=h;S.free[k]=true;
-          if(S.core){var r=S.core.loadBios(k,new Uint8Array(buf));if(r&&!r.ok)toast(r.msg);}
-        });
-      });
-    });
-  })).then(function(){
-    /* FreeBIOS ในแอปเป็นสตับ: รีเซ็ตแล้วค้างที่ 0x100 จึงบูตเกมไม่ได้ ต้องใช้โหมดบูตตรง */
-    if(S.core&&typeof S.core.skipBios==='function'){S.core.skipBios(true);}
-    render();
-    toast('ใส่ FreeBIOS (BSD-2) แล้วค่ะ ใช้โหมดบูตตรง (FreeBIOS บูตตามปกติไม่ได้)');
-  }).catch(function(e){toast('ใส่ FreeBIOS ไม่สำเร็จ: '+e.message);});
-}
-
-/* ใส่ BIOS/firmware: ด่านแรกขนาด ด่านที่สองแฮช (ถ้ามีแฮชอ้างอิง) */
-function setBiosBuf(k,buf,fname){
-  var b=BIOS.filter(function(x){return x.k===k;})[0];
-  if(!b)return Promise.resolve(false);
-  if(buf.byteLength!==b.size){
-    toast(b.name+' ขนาดไม่ตรง ('+fname+' ได้ '+buf.byteLength+' ไบต์ ต้องการ '+b.size+' ไบต์) ค่ะ');
-    return Promise.resolve(false);
-  }
-  return sha256Hex(buf).then(function(h){
-    var ref=KNOWN[k]||[];
-    if(ref.length&&ref.indexOf(h)<0){
-      toast(b.name+' ไม่ตรงกับแฮชที่รู้จัก ฉันไม่ใส่ไฟล์นี้ค่ะ');
-      return false;
-    }
-    return put('bios:'+k,buf).then(function(){return put('biosh:'+k,h);}).then(function(){return put('biosfree:'+k,false);}).then(function(){
-      S.have[k]=true;S.hash[k]=h;S.free[k]=false;
-      if(S.core){var r=S.core.loadBios(k,new Uint8Array(buf));if(!r.ok)toast(r.msg);}
-      /* BIOS ของเจ้าของ: บูตตามปกติ (ไม่ข้าม BIOS) */
-      if(S.core&&typeof S.core.skipBios==='function'){S.core.skipBios(false);}
-      render();
-      toast(b.name+(ref.length?' ยืนยันแฮชแล้วค่ะ':' ใส่แล้วค่ะ (ยังไม่มีแฮชให้เทียบ)'));
-      return true;
-    });
-  }).catch(function(e){toast('บันทึกไม่สำเร็จ: '+e.message);return false;});
-}
-
-/* วางไฟล์ทั้งหมดในครั้งเดียว: แยกชนิดเอง (ซิป > .nds > ขนาด BIOS) */
+/* วางไฟล์ทั้งหมดในครั้งเดียว: แยกตลับ .nds และซิปที่มีตลับ */
 function routeFiles(files){
   var list=Array.prototype.slice.call(files||[]);
   return Promise.all(list.map(function(f){
     var n=f.name||'';
     if(/\.zip$/i.test(n)){
       return f.arrayBuffer().then(readZip).then(function(entries){
-        if(!entries.length){toast('ซิปนี้ไม่มีตลับหรือ BIOS ที่ใช้ได้ค่ะ');return;}
+        if(!entries.length){toast('ซิปนี้ไม่มีตลับ .nds ที่ใช้ได้ค่ะ');return;}
         return Promise.all(entries.map(function(en){return routeOne(en.name,en.data.buffer);}));
       }).catch(function(e){toast('เปิดซิปไม่ได้: '+e.message);});
     }
@@ -218,9 +104,7 @@ function routeFiles(files){
 function routeOne(name,buf){
   var base=String(name).split(/[\\\/]/).pop();
   if(/\.nds$/i.test(base))return addRomBuf(base,buf);
-  var b=biosBySize(buf.byteLength);
-  if(b)return setBiosBuf(b.k,buf,base);
-  toast('ไฟล์ '+base+' ไม่ใช่ .nds, .zip หรือ BIOS ที่รู้จักค่ะ');
+  toast('ไฟล์ '+base+' ไม่ใช่ตลับ .nds ที่รองรับค่ะ');
   return Promise.resolve(false);
 }
 
@@ -249,7 +133,7 @@ function readZip(buf){
   metas.forEach(function(m){
     chain=chain.then(function(){
       if(/\/$/.test(m.name)||/(^|\/)__MACOSX\//.test(m.name)||m.name.indexOf('..')>=0)return;
-      if(!/\.(nds|bin)$/i.test(m.name))return;
+      if(!/\.nds$/i.test(m.name))return;
       var lp=m.loff;
       if(lp+30>u.length||dv.getUint32(lp,true)!==0x04034b50)throw new Error('ซิปเสียหาย');
       var start=lp+30+dv.getUint16(lp+26,true)+dv.getUint16(lp+28,true);
@@ -326,7 +210,6 @@ function closePlay(){
 function play(id){
   var r=S.roms.filter(function(x){return x.id===id;})[0];
   if(!r)return;
-  if(!biosReady()){toast('แกน BIOS ภายในยังไม่พร้อมค่ะ');return;}
   if(!S.core){toast('แกนจำลองยังไม่พร้อม ฉันเปิดให้ไม่ได้ค่ะ');return;}
   get('rom:'+id).then(function(buf){
     if(!buf){toast('ไม่พบข้อมูลของตลับนี้ค่ะ');return;}
@@ -346,8 +229,7 @@ function remove(id){
     .catch(function(e){toast('ลบไม่สำเร็จ: '+e.message);});
 }
 
-/* ---------- คลังตลับ: ส่งออก/นำเข้าเป็นไฟล์ JSON (ตลับ + เซฟ + สถานะ + การตั้งค่า). BIOS ไม่รวม ----------
-   ผู้ใช้หา BIOS เอง ไม่ควรสร้างสำเนาไฟล์เฟิร์มแวร์ไว้ในไฟล์สำรอง */
+/* ---------- คลังตลับ: ส่งออก/นำเข้าเป็นไฟล์ JSON (ตลับ + เซฟ + สถานะ + การตั้งค่า) ----------
 var LIB_ID=/^[a-z0-9]{1,40}$/, LIB_MAX_ROM=128*1024*1024;
 function bytesToB64(buf){
   var u=new Uint8Array(buf), parts=[], CH=0x8000;
@@ -431,7 +313,6 @@ window.NDS_LIBRARY={exportLibrary:exportLibrary,importLibrary:importLibrary};
 function bind(){
   document.addEventListener('click',function(e){
     var t=e.target;
-    if(t.closest&&t.closest('#usefree')){useFreeBios();return;}
     if(t.closest&&t.closest('#lib-export')){exportLib();return;}
     var p=t.closest&&t.closest('[data-play]');
     if(p){play(p.getAttribute('data-play'));return;}
@@ -447,10 +328,8 @@ function bind(){
     t.value='';
     if(t.id==='add'){routeFiles(files);return;}
     if(t.id==='lib-file'){importLibrary(files[0]).catch(function(e){toast('นำเข้าไม่สำเร็จ: '+e.message);});return;}
-    var k=t.getAttribute('data-bios');
-    if(k)files[0].arrayBuffer().then(function(buf){return setBiosBuf(k,buf,files[0].name);});
   });
-  /* ลากไฟล์มาวางได้ทั้งหน้า (ตลับ ซิป หรือ BIOS หลายไฟล์พร้อมกัน) */
+  /* ลากไฟล์ตลับหรือซิปมาวางได้ทั้งหน้า */
   document.addEventListener('dragover',function(e){
     if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')>=0)e.preventDefault();
   });
@@ -475,7 +354,7 @@ function init(){
   S.bottomCtx=bottom&&bottom.getContext('2d');
   bind();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
-  Promise.all([loadRoms(),loadHave(),loadKnown(),NDS_PLAYER.init({get:get,put:put,toast:toast})]).then(function(){render();return startCore();}).then(function(){render();}).catch(function(e){
+  Promise.all([loadRoms(),NDS_PLAYER.init({get:get,put:put,toast:toast})]).then(function(){render();return startCore();}).then(function(){render();}).catch(function(e){
     S.coreErr=e&&e.message?e.message:String(e);
     render();
   });
