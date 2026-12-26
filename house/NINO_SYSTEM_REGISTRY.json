@@ -493,6 +493,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors verify that tools/check.js enforces file-role coverage, duplicate-description detection, file-guardrails policy checks, and aggregate pass/fail reporting. They do not prove runtime behavior, unexercised branches, or server-side branch protection."
+    },
+    {
+      "id": "NDS-PLAYER-INPUT-SAVE-LIFECYCLE",
+      "name": "NDS player input, Gamepad, stylus and savestate lifecycle",
+      "source_paths": [
+        "games/nds/player.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
     }
   ],
   "main_delta": [
