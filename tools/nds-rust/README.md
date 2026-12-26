@@ -19,3 +19,24 @@ The adapter drives both ARM9 and ARM7 CPUs through dsemu's scheduler, exposes bo
 The pinned upstream status documents 2D/3D rendering, a 16-channel SPU, Slot-1 EEPROM/Flash/FRAM saves, SPI, touchscreen, RTC and versioned savestates. It does not implement live host microphone capture, local/online Wi-Fi, Nintendo DSi extensions, Slot-2 GBA cartridges or NAND-save cartridges. Its compatibility database distinguishes "lasted" from "playable"; do not describe every tested or still-running title as fully playable. NINO's own CI uses only a synthetic homebrew cartridge. A successful build or smoke test does not establish compatibility with all games or performance on a physical Android phone.
 
 See `THIRD_PARTY_NOTICES.md` and `games/nds/NOTICE.txt` for attribution and license texts.
+
+
+## Reproducible self-test and evidence limits
+
+The repository includes an original, synthetic NDS homebrew diagnostic cartridge at `tools/test/fixtures/nino-self-test.nds`. Regenerate it with:
+
+```sh
+node tools/nds-rust/wasm-smoke.mjs --write-rom tools/test/fixtures/nino-self-test.nds
+```
+
+The ROM contains no commercial game data, Nintendo BIOS or proprietary firmware. Its ARM9 program reads the real emulated `KEYINPUT` register and changes the top-screen backdrop when A or RIGHT is pressed. The WebAssembly smoke test compares the committed ROM byte-for-byte with its deterministic generator and executes that exact file using the Rust WASM core.
+
+The smoke test also checks the dual-screen framebuffer contract, exercises the Rust stylus injection and release API (including coordinate clamping), validates the 48 kHz interleaved stereo sample-buffer shape and signed-16-bit range, round-trips save data and savestates, verifies that a rejected truncated savestate does not corrupt the machine, and confirms that a rejected truncated ROM does not replace the running cartridge. It prints a WASM frame-time measurement for trend observation only; hosted-runner timing is not a pass/fail performance threshold.
+
+**Evidence boundaries:** this cartridge tests a simple 2D backdrop and CPU key polling. It does not yet prove game-side touchscreen SPI polling, audible output from a physical speaker (the diagnostic ROM is intentionally silent), microphone, Wi-Fi, DSi/Slot-2 behavior, all 2D effects, 3D rendering, or compatibility with commercial titles. The Playwright `nds-rust-playtest` is a separate UI-wiring test that uses a painter stub; it is not gameplay or emulator-core evidence.
+
+For compatibility records, keep ROM bytes private and record only the title/build identifier, SHA-1 of the exact ROM file, NINO release/core version, device model/Android version, and separate outcomes for boot, sustained running, controls, stylus, audio, 2D/3D, and save persistence. Use only ROM files you have the right to test. Keep **booted**, **running**, and **playable** as distinct outcomes; one successful title or hosted WASM smoke test must never be generalized to all games.
+
+## Physical Android acceptance
+
+A hosted build cannot prove behavior on a particular phone. A physical-device pass still requires installing the signed NINO APK and checking: home-screen launch and in-app launch, both screens in stacked and side-by-side layouts, A/B and D-pad input, lower-screen stylus response, audible output, save persistence after fully closing and reopening the app, stable near-60 Hz pacing, and heat/performance during sustained play. Record any failure against the exact APK release and device instead of marking it as a generic emulator failure.

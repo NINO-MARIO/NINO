@@ -30,5 +30,5 @@ jobs:
           test -s "$RUNNER_TEMP/nds-rust-web/nds_rust_bg.wasm"
           test -s "$RUNNER_TEMP/nds-rust-node/nds_rust.js"
           test -s "$RUNNER_TEMP/nds-rust-node/nds_rust_bg.wasm"
-      - name: Boot the repository NDS test cartridge in the Rust WASM core
-        run: node tools/nds-rust/wasm-smoke.mjs "$RUNNER_TEMP/nds-rust-node/nds_rust.js" tools/test/fixtures/nino-test.nds
+      - name: Boot the NINO homebrew self-test cartridge in the Rust WASM core
+        run: node tools/nds-rust/wasm-smoke.mjs "$RUNNER_TEMP/nds-rust-node/nds_rust.js" tools/test/fixtures/nino-self-test.nds
