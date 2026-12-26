@@ -117,7 +117,7 @@ function startCore(){
         S.coreErr='แกน Rust ไม่ครบตามสัญญา: ขาด '+chk.missing.join(', ');
         return;
       }
-      S.core=core;S.coreTest=false;window.ndsCore=core;
+      S.core=core;S.coreTest=chk.isTest;window.ndsCore=core;
       return feedBios();
     });
   }).catch(function(e){
