@@ -26,7 +26,7 @@ See `THIRD_PARTY_NOTICES.md` and `games/nds/NOTICE.txt` for attribution and lice
 The repository includes an original, synthetic NDS homebrew diagnostic cartridge at `tools/test/fixtures/nino-self-test.nds`. Regenerate it with:
 
 ```sh
-node tools/nds-rust/make-self-test-rom.mjs tools/test/fixtures/nino-self-test.nds
+node tools/nds-rust/wasm-smoke.mjs --write-rom tools/test/fixtures/nino-self-test.nds
 ```
 
 The ROM contains no commercial game data, Nintendo BIOS or proprietary firmware. Its ARM9 program reads the real emulated `KEYINPUT` register and changes the top-screen backdrop when A or RIGHT is pressed. The WebAssembly smoke test compares the committed ROM byte-for-byte with its deterministic generator and executes that exact file using the Rust WASM core.

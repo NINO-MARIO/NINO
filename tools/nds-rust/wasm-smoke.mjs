@@ -3,9 +3,52 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { makeSelfTestRom } from './make-self-test-rom.mjs';
+
+
+/* Reproducible original homebrew diagnostic cartridge; no commercial game data or BIOS.
+ * ARM9 reads active-low KEYINPUT (0x04000130): released=green, A=red, RIGHT=blue. */
+function makeSelfTestRom() {
+  const rom = new Uint8Array(0x10000);
+  const view = new DataView(rom.buffer);
+  rom.set(new TextEncoder().encode('NINO TEST   '), 0);
+  rom.set(new TextEncoder().encode('NST1'), 12);
+  const headerWords = [
+    [0x20, 0x8000], [0x24, 0x02000000], [0x28, 0x02000000], [0x2c, 0x1000],
+    [0x30, 0x6000], [0x34, 0x02380000], [0x38, 0x02380000], [0x3c, 0x0800]
+  ];
+  for (const [offset, value] of headerWords) view.setUint32(offset, value, true);
+  const arm9 = [
+    0xE3A00404, // MOV R0, #0x04000000
+    0xE3A01801, // MOV R1, #0x00010000
+    0xE5801000, // STR R1, [R0]
+    0xE3A02405, // MOV R2, #0x05000000
+    0xE3A04404, // MOV R4, #0x04000000
+    0xE2844F4C, // ADD R4, R4, #0x130 (KEYINPUT)
+    0xE1D450B0, // LDRH R5, [R4]
+    0xE3A03E3E, // MOV R3, #0x03E0 (green / released)
+    0xE3150001, // TST R5, #1 (A)
+    0x03A0301F, // MOVEQ R3, #0x001F (red / A pressed)
+    0xE3150010, // TST R5, #0x10 (RIGHT)
+    0x03A03C7C, // MOVEQ R3, #0x7C00 (blue / RIGHT pressed)
+    0xE1C230B0, // STRH R3, [R2]
+    0xEAFFFFF5  // Branch back to KEYINPUT polling
+  ];
+  const arm7 = [0xEAFFFFFE]; // Stable idle loop; HLE BIOS path is used.
+  arm9.forEach((word, index) => view.setUint32(0x8000 + index * 4, word, true));
+  arm7.forEach((word, index) => view.setUint32(0x6000 + index * 4, word, true));
+  return rom;
+}
 
 const [modulePath, romPath] = process.argv.slice(2);
+if (modulePath === '--write-rom') {
+  assert(romPath, 'usage: node wasm-smoke.mjs --write-rom OUTPUT.nds');
+  const outputPath = path.resolve(romPath);
+  const output = makeSelfTestRom();
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, output);
+  console.log(`Wrote original NINO self-test ROM: ${outputPath} (${output.length} bytes)`);
+  process.exit(0);
+}
 assert(modulePath, 'usage: node wasm-smoke.mjs NODE_MODULE [SELF_TEST_ROM]');
 const require = createRequire(import.meta.url);
 const { NdsCore } = require(path.resolve(modulePath));
