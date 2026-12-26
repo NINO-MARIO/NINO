@@ -36,6 +36,18 @@ function writeSummary(markdown) { if (process.env.GITHUB_STEP_SUMMARY) fs.append
 async function compareToMain(repo, headSha, token) {
   return githubJson(apiUrl(repo,'compare/main...'+encodeURIComponent(headSha)),token);
 }
+async function readLiveMainSha(repo,token) {
+  const branch=await githubJson(apiUrl(repo,'branches/main'),token);
+  const sha=branch.commit&&branch.commit.sha;
+  if(!/^[0-9a-f]{40}$/i.test(String(sha||''))) throw new Error('Live main ref did not return a valid commit SHA');
+  return sha;
+}
+function inventoryFingerprint(prs) {
+  return JSON.stringify(prs.map(pr=>({
+    number:pr.number,baseRef:pr.base&&pr.base.ref,baseSha:pr.base&&pr.base.sha,
+    headSha:pr.head&&pr.head.sha,state:pr.state
+  })).sort((a,b)=>a.number-b.number));
+}
 async function listAllOpenPullRequests(repo, token) {
   const all = [];
   for (let page = 1; ; page += 1) {
@@ -58,6 +70,13 @@ async function run() {
     if(!pr||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
     const comparison=await compareToMain(repo,pr.head.sha,token);
     const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
+    const [latestMainSha,latestPr]=await Promise.all([
+      readLiveMainSha(repo,token),githubJson(apiUrl(repo,'pulls/'+pr.number),token)
+    ]);
+    if(latestMainSha!==liveMainSha||!latestPr.base||!latestPr.head||
+       latestPr.base.ref!==pr.base.ref||latestPr.base.sha!==pr.base.sha||latestPr.head.sha!==pr.head.sha) {
+      throw new Error('main or PR head/base moved during the exact-head freshness check; evidence must be recollected');
+    }
     const lines=[
       result.stale?'## PR base freshness: action required':'## PR base freshness: current',
       '- PR: #'+pr.number,'- Event base: `'+pr.base.ref+'`','- Authoritative base: `main`',
@@ -71,13 +90,19 @@ async function run() {
     if(result.stale){console.error('::error title=PR base is stale::'+result.reasons.join('; '));process.exitCode=1;}
     return;
   }
-  const prs=await listAllOpenPullRequests(repo,token), rows=[];
+  const prs=await listAllOpenPullRequests(repo,token), initialInventory=inventoryFingerprint(prs), rows=[];
   for(const pr of prs){
     const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
     if(!baseRef||!headSha) throw new Error('Open PR inventory contains an incomplete base/head record');
     const comparison=await compareToMain(repo,headSha,token);
     const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
     rows.push({number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons});
+  }
+  const [latestMainSha,latestPrs]=await Promise.all([
+    readLiveMainSha(repo,token),listAllOpenPullRequests(repo,token)
+  ]);
+  if(latestMainSha!==liveMainSha||inventoryFingerprint(latestPrs)!==initialInventory) {
+    throw new Error('live main or the complete open-PR inventory moved during the scan; no partial scan may be treated as current');
   }
   const stale=rows.filter(x=>x.stale), lines=[
     '## NINO moving ancestral base scan',
