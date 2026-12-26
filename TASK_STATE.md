@@ -1,16 +1,29 @@
 # NINO Task State
 
-## Current operational checkpoint — 2026-12-26 (verified against live main)
+## Current operational checkpoint — 2026-12-27 (verified against live GitHub)
 
-- Live `main` SHA: `d3cc86db07deb7b0b3081e77f644e6de81b28868`; GitHub compare confirms this commit is identical to `main`.
-- Latest main commit: Knowledge Archive sibling UI and Merge Guard exact-head/ancestry hardening. The original shelf and Reader remain intact; the archive is an additional view.
-- Latest main Android workflow: run **#2051** (run ID `51907056718`) on this exact SHA; workflow completed successfully.
-- Build Planner output: `web=true`, `apk=true`. Static checks, planner, OTA publication, Android local unit tests, signed APK build and APK validation succeeded. The separate PR-only Android unit-test job was skipped on this push; the APK job's own Android unit-test step passed.
-- Published OTA: [web-d3cc86d](https://github.com/NINO-MARIO/NINO/releases/tag/web-d3cc86d). Published APK: [nino-latest](https://github.com/NINO-MARIO/NINO/releases/tag/nino-latest), archived build [apk-2051](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2051).
-- Flux-Sim on the same SHA is mixed: API 34 failed in its emulator run step; API 35 succeeded. Do not describe the full emulator matrix as passed.
-- Physical ARM64 phone installation/upgrade was not performed or verified by these GitHub-hosted jobs.
-- Current documentation synchronization branch: `docs/agent-state-build-continuity-2026-12-26`, created from the exact main SHA above. Its PR and checks must be fetched live after publication; do not infer readiness from this note.
-- No Issue was created for this work. Older dated checkpoints below are historical evidence, not current instructions or live PR state.
+- Repository: `NINO-MARIO/NINO`.
+- Live `main` SHA: `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
+- Open PR inventory: exactly one open PR; no Issue or additional PR was created for this work.
+- Active PR: [#507 — NDS real Rust/WASM player integration and moving ancestral base policy](https://github.com/NINO-MARIO/NINO/pull/507).
+  - Base: `main` at `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
+  - Head: `b57777b3f9ad43d7072b2b7ae6bf62382d68a971`.
+  - GitHub mergeable: `true`; PR remains open and unmerged.
+  - 85 commits, 46 changed files. Consolidate with a squash merge only after all exact-head required checks pass; do not create another PR.
+- Moving Ancestral Base policy is implemented in the candidate branch:
+  - Live `main` is the only operational ancestral base; no historical PR identity or old merge SHA selects a base.
+  - PR freshness scans the complete open-PR inventory against live main, verifies PR base SHA, compare base SHA, head SHA, merge-base SHA and behind count, then rechecks main and the inventory for movement during the scan.
+  - Trusted Script Admission resolves its base from live main and uses a live-main capability map. The old registry/tree/skill snapshots are archive-only.
+  - The root admission ledger retains `baseline_commit` temporarily as compatibility metadata because the currently trusted main-side filter still expects it during this transition. The new filter does not use it to select a base or decide ancestry.
+  - Repository topology waits for prerequisites to land on main rather than creating persistent child-PR bases. Council stack evaluation permits only `main` as its target.
+  - Read-only monitors do not retarget or rewrite branches. A stale lane must be safely reconciled and rechecked; no force-push or Merge Guard bypass.
+- Exact-head checks for `b57777b3f9ad43d7072b2b7ae6bf62382d68a971` are queued/pending at this checkpoint. Required evidence includes Trusted Script Admission, PR Freshness Watchdog, Script Filter regression, Actionlint/zizmor, House, Terminal Agent browser integration, Static checks, Rust/WASM core, Android APK, and NDS browser/security integration. No pending check is a pass.
+- The PR is not ready to merge until every required check on this exact head succeeds and main remains unchanged.
+- Latest verified main build: Android APK workflow run #2286 on the live main SHA above succeeded; APK and OTA details are recorded in BUILD_STATE.md.
+- Flux-Sim run #1589 on the same main SHA failed on both API 34 and API 35 during ADB/emulator activity capture. This is a real CI failure, not a pass; details are in BUILD_STATE.md.
+- Physical ARM64 phone installation/upgrade was not performed. Do not infer device success from CI.
+- Host shell/local checkout: NOT_AVAILABLE in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
+- Next safe action: wait for the exact-head PR #507 checks, inspect failures, fix on the same branch, re-fetch live main and the complete open-PR inventory, then squash-merge only after all required gates pass.
 
 ---
 
