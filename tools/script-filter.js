@@ -202,16 +202,25 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  const transitionMap=matrix&&mapSource===LEGACY_CAPABILITY_MAP&&matrix.kind==='pr205-capability-test-map'&&Array.isArray(matrix.capabilities);
  if(!matrix||matrix.schema_version!==1||(!liveMap&&!transitionMap)||!Array.isArray(matrix.capabilities))return bad('trusted live-main capability map schema/policy invalid');
  const mapped=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
- const declared=[...(Array.isArray(entry.preserves)?entry.preserves:[]),...(Array.isArray(entry.current_capabilities)?entry.current_capabilities:[]),...(Array.isArray(entry.capabilities)?entry.capabilities:[])];
+ const legacy=mapped.filter(x=>!x.origin),current=mapped.filter(x=>x.origin==='current-main-extension'||x.origin==='live-main');
+ const unsupported=mapped.filter(x=>x.origin&&!['current-main-extension','live-main'].includes(x.origin));
+ if(unsupported.length)return bad('trusted capability map has an unsupported origin for '+changed.path);
+ const declaredLegacy=Array.isArray(entry.preserves)?entry.preserves:[];
+ const declaredCurrent=Array.isArray(entry.current_capabilities)?entry.current_capabilities:[];
+ const declared=[...declaredLegacy,...declaredCurrent];
  if(declared.some(x=>typeof x!=='string'||!x)||new Set(declared).size!==declared.length)return bad('capability declarations must be unique non-empty IDs: '+changed.path);
  if(!mapped.length){
   if(declared.length)return bad('script declares capabilities absent from the trusted live-main map: '+changed.path);
   return {ok:true,errors:[],value:{capabilities:[],tests:[]}};
  }
  if(mapped.some(x=>x.status!=='direct'))return bad('mapped live-main capability lacks direct regression coverage; script remains quarantined: '+changed.path);
- const expected=mapped.map(x=>x.id).sort();
- if(expected.some(x=>typeof x!=='string'||!x)||new Set(expected).size!==expected.length)return bad('trusted capability map contains invalid or duplicate IDs');
- if(JSON.stringify(declared.slice().sort())!==JSON.stringify(expected))return bad('declared capabilities must exactly match trusted live-main capability IDs for '+changed.path+' (expected '+expected.join(', ')+')');
+ if(current.some(x=>x.evidence_level!=='current-main-direct'&&x.evidence_level!=='live-main-direct'))return bad('live-main capability extension lacks direct trusted regression coverage: '+changed.path);
+ const expectedLegacy=legacy.map(x=>x.id).sort(),expectedCurrent=current.map(x=>x.id).sort();
+ const validIds=ids=>ids.every(x=>typeof x==='string'&&x)&&new Set(ids).size===ids.length;
+ if(!validIds(expectedLegacy)||!validIds(expectedCurrent)||new Set(expectedLegacy.concat(expectedCurrent)).size!==expectedLegacy.length+expectedCurrent.length)return bad('trusted capability map contains invalid or duplicate IDs');
+ if(JSON.stringify(declaredLegacy.slice().sort())!==JSON.stringify(expectedLegacy))return bad('preserves must exactly match live-main capability IDs for '+changed.path+' (expected '+expectedLegacy.join(', ')+')');
+ if(JSON.stringify(declaredCurrent.slice().sort())!==JSON.stringify(expectedCurrent))return bad('current_capabilities must exactly match live-main extension IDs for '+changed.path+' (expected '+expectedCurrent.join(', ')+')');
+ const expected=expectedLegacy.concat(expectedCurrent).sort();
  const requiredTests=new Set();
  for(const cap of mapped){
   if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped live-main capability has no regression test evidence: '+cap.id);
