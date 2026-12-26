@@ -60,7 +60,7 @@ async function injectFiles(page, selector, payloads) {
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-    // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ไม่มี wasm_exec.js และ core.wasm)
+    // สถานะตั้งต้นของเทสต์นี้ = บิลด์ที่ไม่มีแกน (ไม่มี rust-core/nds_rust.js และไฟล์ WASM)
     // ตัวบิลด์จริงมีแกนแล้ว เทสต์ส่วนนี้จึงตัดไฟล์แกนออกเองเพื่อคงเงื่อนไขเดิม
     await ctx.route('**/rust-core/nds_rust.js', r => r.abort());
     const page = await ctx.newPage();
