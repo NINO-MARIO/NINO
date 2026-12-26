@@ -700,5 +700,10 @@
   "tools/nds-core/gofront/resolve.py": "Import and package resolver used by the archived Go front-end source scanner.",
   "tools/nds-core/probe-baseline.txt": "Historical baseline output from the legacy Go NDS emulator probe.",
   "tools/nds-core/probe-report.py": "Python report generator for historical legacy Go NDS emulator probe output.",
-  "tools/test/nds-rust-contract.test.js": "Dedicated Rust NDS browser contract regression; keeps the PR #205 legacy Go contract fixture unchanged for trusted admission."
+  "tools/test/nds-rust-contract.test.js": "Dedicated Rust NDS browser contract regression; keeps the PR #205 legacy Go contract fixture unchanged for trusted admission.",
+  "tools/test/nds-rust-flow.test.js": "Playwright regression for Rust NDS cartridge import, HLE startup, dual-screen visibility and player entry flow.",
+  "tools/test/nds-rust-hle.test.js": "Playwright regression ensuring the Rust HLE room has no external BIOS or FreeBIOS upload path.",
+  "tools/test/nds-rust-optional-firmware.test.js": "Playwright regression proving the Rust HLE browser adapter starts a cartridge without external firmware.",
+  "tools/test/nds-rust-player.test.js": "Playwright regression for Rust NDS dual-display stylus input, Gamepad, keyboard, settings, pause and savestates.",
+  "tools/test/nds-rust-playtest.test.js": "Playwright playtest for the Rust NDS player UI using the synthetic cartridge and input-visualization test core."
 }
