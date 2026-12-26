@@ -3,6 +3,8 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const { spawnSync } = require('child_process');
 const {
   REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS,
   TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
@@ -169,6 +171,90 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(NDS_REQUIRED_CHECKS.includes('NDS CodeQL (java-kotlin)'));
   assert.ok(NDS_REQUIRED_CHECKS.includes('Trivy filesystem security analysis'));
 });
+
+function runMergeGuardCliFixture(options) {
+  options = options || {};
+  const root = path.resolve(__dirname, '../..');
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-merge-guard-cli-'));
+  const files = ['android/app/src/main/AndroidManifest.xml', 'games/nds/player.js'];
+  const names = REQUIRED_CHECKS.concat(FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS);
+  const checkRuns = names.map((name, index) => ({
+    id: index + 1,
+    name,
+    status: 'completed',
+    conclusion: options.failedCheck === name ? 'failure' : 'success',
+    started_at: '2026-12-27T00:00:00Z'
+  }));
+  const fixture = {
+    state: 'open',
+    draft: 'false',
+    changed_files: files.length,
+    base: 'main',
+    base_sha: 'a'.repeat(40),
+    head_sha: 'b'.repeat(40),
+    ahead_by: 14,
+    behind_by: 0,
+    merge_base_sha: 'a'.repeat(40),
+    files,
+    total_count: checkRuns.length + (options.truncated ? 1 : 0),
+    check_runs: checkRuns
+  };
+  const fixturePath = path.join(temp, 'fixture.json');
+  const ghPath = path.join(temp, 'gh');
+  fs.writeFileSync(fixturePath, JSON.stringify(fixture));
+  fs.writeFileSync(ghPath, String.raw`#!/usr/bin/env node
+'use strict';
+const fs = require('fs');
+const f = JSON.parse(fs.readFileSync(process.env.NINO_MERGE_GUARD_FIXTURE, 'utf8'));
+const args = process.argv.slice(2).join(' ');
+if (args.includes('/pulls/507/files')) {
+  process.stdout.write(f.files.join('\n') + '\n');
+} else if (args.includes('/pulls/507')) {
+  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.base_sha, f.head_sha].join('\t') + '\n');
+} else if (args.includes('/compare/')) {
+  process.stdout.write([String(f.ahead_by), String(f.behind_by), f.merge_base_sha].join('\t') + '\n');
+} else if (args.includes('/check-runs')) {
+  process.stdout.write(JSON.stringify([{ total_count: f.total_count, check_runs: f.check_runs }]));
+} else {
+  process.stderr.write('unexpected fake gh invocation: ' + args + '\n');
+  process.exit(2);
+}
+`));
+  fs.chmodSync(ghPath, 0o755);
+  try {
+    return spawnSync('bash', [path.join(root, 'tools/merge-guard.sh'), '507'], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 20000,
+      env: Object.assign({}, process.env, {
+        PATH: temp + path.delimiter + process.env.PATH,
+        NINO_MERGE_GUARD_FIXTURE: fixturePath,
+        REPO: 'NINO-MARIO/NINO'
+      })
+    });
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+check('merge-guard CLI executes the full path-sensitive Flux-Sim and NDS matrix', () => {
+  const result = runMergeGuardCliFixture();
+  assert.strictEqual(result.error, undefined, String(result.error || ''));
+  assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
+  assert.ok((result.stdout || '').includes('PASS required checks'));
+  assert.ok((result.stdout || '').includes('PR metadata, current-base ancestry and every exact-head check-run stayed unchanged'));
+});
+check('merge-guard CLI rejects a failed API 35 check', () => {
+  const result = runMergeGuardCliFixture({ failedCheck: FLUX_SIM_VARIANTS[1] });
+  assert.notStrictEqual(result.status, 0);
+  assert.ok(((result.stdout || '') + (result.stderr || '')).includes(FLUX_SIM_VARIANTS[1] + ': latest required check must be success'));
+});
+check('merge-guard CLI rejects incomplete exact-head check-run pagination', () => {
+  const result = runMergeGuardCliFixture({ truncated: true });
+  assert.notStrictEqual(result.status, 0);
+  assert.ok(((result.stdout || '') + (result.stderr || '')).includes('check-run pagination incomplete'));
+});
+
 // Run the existing downstream consumer regression from this already trusted test entrypoint.
 require('./base-watchdog.test.js');
 console.log('PASS ' + passed + ' merge-guard test groups');
