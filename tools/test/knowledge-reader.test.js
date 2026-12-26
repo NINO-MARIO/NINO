@@ -28,7 +28,7 @@ const S = {
 const originalOpen = function (dir) { return 'legacy:' + dir; };
 const originalClose = function () { return 'legacy-close'; };
 const window = { ninoLib: { fs: F }, ninoPages: { store: () => S, count: dir => S.count(dir), open: originalOpen, close: originalClose }, ninoShelf: null };
-const context = { window, document: undefined, console, Math, Number, String, Object, Array, isFinite, MutationObserver: undefined };
+const context = { window, document: undefined, console, Math, Number, String, Object, Array, Date, isFinite, MutationObserver: undefined };
 vm.createContext(context);
 vm.runInContext(source, context, { filename: 'js/knowledge-reader.js' });
 const P = window.ninoPages;
@@ -36,14 +36,14 @@ assert.strictEqual(P.open, originalOpen, 'the original two-page library API is p
 assert.strictEqual(P.close, originalClose, 'the original library close API is preserved');
 assert.strictEqual(typeof P.openReader, 'function', 'the new Reader has a separate entry point');
 
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full' }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full', liked: false, lastReadAt: null }));
 assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full' }), 'progress clamps to the next available page');
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full', liked: false, lastReadAt: null }), 'progress clamps to the next available page');
 S.add(BOOK); S.add(BOOK); S.add(BOOK);
 assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'single', remember: true }).ok, true);
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full' }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full', liked: false, lastReadAt: null }));
 P.saveState(BOOK, { page: 2, mode: 'continuous', remember: false });
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false, spacing: 'comfortable', columns: 1, maxWidth: 'full' }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false, spacing: 'comfortable', columns: 1, maxWidth: 'full', liked: false, lastReadAt: null }));
 P.saveState(BOOK, { page: 2, mode: 'unsupported', remember: true, spacing: 'compact' });
 assert.strictEqual(P.getState(BOOK).spacing, 'compact', 'continuous spacing preference persists');
 assert.strictEqual(P.getState(BOOK).mode, 'grid', 'unsupported modes fall back to Grid');
@@ -53,6 +53,16 @@ assert.strictEqual(P.getState(BOOK).maxWidth, '720', 'reader width preference pe
 P.saveState(BOOK, { page: 2, mode: 'single', remember: true, columns: 3, maxWidth: '999' });
 assert.strictEqual(P.getState(BOOK).columns, 1, 'unsupported column counts fall back to one');
 assert.strictEqual(P.getState(BOOK).maxWidth, 'full', 'unsupported widths fall back to full width');
+const readAt = '2026-12-26T03:40:00.000Z';
+assert.strictEqual(P.saveState(BOOK, { page: 2, mode: 'single', remember: true, liked: true, lastReadAt: readAt }).ok, true);
+assert.strictEqual(P.getState(BOOK).liked, true, 'favorite state is saved per book');
+assert.strictEqual(P.getState(BOOK).lastReadAt, readAt, 'last-read timestamp is saved per book');
+P.saveState(BOOK, { page: 2, mode: 'single', remember: true, columns: 2 });
+assert.strictEqual(P.getState(BOOK).liked, true, 'partial preference updates preserve the favorite flag');
+assert.strictEqual(P.getState(BOOK).lastReadAt, readAt, 'partial preference updates preserve the last-read date');
+F.write(BOOK + 'reader-state.json', JSON.stringify({ schema: 2, page: 2, mode: 'grid', remember: true }));
+assert.strictEqual(P.getState(BOOK).liked, false, 'older reader-state files migrate with a safe favorite default');
+assert.strictEqual(P.getState(BOOK).lastReadAt, null, 'older reader-state files do not invent a date');
 F.dropWrites = true;
 assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'continuous', remember: true, columns: 2, maxWidth: '480' }).ok, false, 'failed writes are reported');
 assert.strictEqual(P.saveState('skills/missing/book/dir/', { page: 1 }).ok, false, 'unknown book paths are rejected');

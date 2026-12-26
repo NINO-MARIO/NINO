@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 # Bound every ADB call and stop issuing commands after a confirmed disconnect.
 # Source this file from a CI script, then call nino_adb_guard_init.
+# Persist diagnostics in the simulator artifact because callers may suppress stderr
+# while extracting a top-activity snapshot.
+nino_adb_log() {
+  local message="$*"
+  if [ -n "${SIM_OUT:-}" ]; then
+    mkdir -p "$SIM_OUT" 2>/dev/null || true
+    printf '%s\n' "$message" >> "$SIM_OUT/adb-guard.log" 2>/dev/null || true
+  fi
+  printf '%s\n' "$message" >&2
+}
 nino_adb_guard_cleanup() {
   local activity_failed=0
   if [ -n "${NINO_ADB_STATE_FILE:-}" ] && [ -f "$NINO_ADB_STATE_FILE" ] &&
@@ -12,7 +22,7 @@ nino_adb_guard_cleanup() {
     unset NINO_ADB_STATE_FILE
   fi
   if [ "$activity_failed" -eq 1 ]; then
-    echo "::error::An ADB activity snapshot was unavailable; refusing a false simulator handoff pass" >&2
+    nino_adb_log "::error::An ADB activity snapshot was unavailable; refusing a false simulator handoff pass"
     exit 1
   fi
 }
@@ -31,11 +41,18 @@ nino_adb_guard_init() {
 
   NINO_ADB_BIN="${NINO_ADB_BIN:-${ADB_BIN:-$(type -P adb || true)}}"
   local requested_timeout="${ADB_COMMAND_TIMEOUT:-20}"
+  local requested_activity_timeout="${ADB_ACTIVITY_TIMEOUT:-12}"
   if [[ "$requested_timeout" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$requested_timeout" -le 120 ]; then
     NINO_ADB_COMMAND_TIMEOUT="$requested_timeout"
   else
     NINO_ADB_COMMAND_TIMEOUT=20
     echo "::warning::ADB_COMMAND_TIMEOUT must be an integer from 1 to 120; using the safe 20s default" >&2
+  fi
+  if [[ "$requested_activity_timeout" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$requested_activity_timeout" -le 60 ]; then
+    NINO_ADB_ACTIVITY_TIMEOUT="$requested_activity_timeout"
+  else
+    NINO_ADB_ACTIVITY_TIMEOUT=12
+    nino_adb_log "::warning::ADB_ACTIVITY_TIMEOUT must be an integer from 1 to 60; using the safe 12s default"
   fi
   NINO_ADB_UNAVAILABLE=0
 }
@@ -117,14 +134,27 @@ nino_adb_wait_for_device() {
 # must prove the selected emulator is booted before any command is retried.
 nino_adb_recover_offline() {
   local serial="${ANDROID_SERIAL:-}" state
-  [ -n "$serial" ] || return 1
+  [ -n "$serial" ] || {
+    nino_adb_log "::warning::ADB transport recovery unavailable because ANDROID_SERIAL is not set"
+    return 1
+  }
+  nino_adb_log "::notice::Starting bounded ADB transport recovery"
   timeout --foreground --signal=TERM --kill-after=1s 5s "$NINO_ADB_BIN" start-server >/dev/null 2>&1 || true
   timeout --foreground --signal=TERM --kill-after=1s 5s "$NINO_ADB_BIN" reconnect offline >/dev/null 2>&1 || true
   if ! timeout --foreground --signal=TERM --kill-after=1s 12s "$NINO_ADB_BIN" -s "$serial" wait-for-device >/dev/null 2>&1; then
+    nino_adb_log "::warning::ADB recovery did not reattach the emulator within 12s"
     return 1
   fi
-  state=$(timeout --foreground --signal=TERM --kill-after=1s 8s "$NINO_ADB_BIN" -s "$serial" shell getprop sys.boot_completed 2>/dev/null) || return 1
-  [ "$state" = "1" ]
+  state=$(timeout --foreground --signal=TERM --kill-after=1s 8s "$NINO_ADB_BIN" -s "$serial" shell getprop sys.boot_completed 2>/dev/null) || {
+    nino_adb_log "::warning::ADB recovery reattached the emulator but could not verify boot readiness"
+    return 1
+  }
+  if [ "$state" != "1" ]; then
+    nino_adb_log "::warning::ADB recovery did not verify sys.boot_completed=1"
+    return 1
+  fi
+  nino_adb_log "::notice::ADB transport recovery confirmed emulator boot readiness"
+  return 0
 }
 
 adb() {
@@ -145,55 +175,57 @@ adb() {
     local attempt
     for attempt in 1 2 3; do
       : > "$stderr_file"
-      if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
+      if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_ACTIVITY_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
         if grep -q topResumedActivity <<< "$snapshot"; then
           [ -s "$stderr_file" ] && cat "$stderr_file" >&2
+          # A later trustworthy snapshot clears any earlier read-only inspection failure.
+          printf 'available\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
           rm -f "$stderr_file"
           printf '%s\n' "$snapshot"
           return 0
         fi
         [ -s "$stderr_file" ] && cat "$stderr_file" >&2
         if [ "$attempt" -lt 3 ]; then
-          echo "::warning::ADB activity snapshot is incomplete (attempt $attempt/3); retrying inspection without disabling transport" >&2
+          nino_adb_log "::warning::ADB activity snapshot is incomplete (attempt $attempt/3); retrying inspection without disabling transport"
           sleep 1
           continue
         fi
         printf 'available\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-        echo "::error::ADB activity snapshot remained incomplete after 3 attempts; transport remains available but simulator evidence is untrusted" >&2
+        nino_adb_log "::error::ADB activity snapshot remained incomplete after 3 attempts; transport remains available but simulator evidence is untrusted"
         rm -f "$stderr_file"
         return 1
       else
         rc=$?
         [ -s "$stderr_file" ] && cat "$stderr_file" >&2
-        # Only a timeout or explicit transport diagnostic may disable later ADB calls.
-        if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] &&
-           grep -Eqi "device .*offline" "$stderr_file"; then
+        # A read-only Activity snapshot timeout is not proof that the ADB
+        # transport is dead. Keep transport available for bounded later retries.
+        if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+          printf 'available\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+          nino_adb_log "::warning::ADB activity snapshot timed out after ${NINO_ADB_ACTIVITY_TIMEOUT}s; transport remains available for a later read-only retry"
+          rm -f "$stderr_file"
+          return "$rc"
+        fi
+        local transport_detail
+        if grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+          transport_detail="$(tr '\n' ' ' < "$stderr_file" | cut -c1-400)"
           if nino_adb_recover_offline; then
-            echo "::warning::ADB emulator transport recovered after a transient offline response; retrying Activity inspection" >&2
+            nino_adb_log "::warning::ADB transport recovered after a transient Activity inspection transport error; retrying read-only snapshot. Detail: $transport_detail"
             rm -f "$stderr_file"
             continue
           fi
           NINO_ADB_UNAVAILABLE=1
           printf 'unavailable\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-          echo "::error::ADB emulator remained offline after bounded recovery; subsequent calls are suppressed" >&2
-          rm -f "$stderr_file"
-          return "$rc"
-        fi
-        if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
-           grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
-          NINO_ADB_UNAVAILABLE=1
-          printf 'unavailable\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-          echo "::error::ADB transport failed during activity inspection; subsequent calls are suppressed" >&2
+          nino_adb_log "::error::ADB transport recovery failed during Activity inspection; subsequent calls are suppressed. Detail: $transport_detail"
           rm -f "$stderr_file"
           return "$rc"
         fi
         if [ "$attempt" -lt 3 ]; then
-          echo "::warning::ADB activity inspection failed without a confirmed transport failure (attempt $attempt/3); retrying" >&2
+          nino_adb_log "::warning::ADB activity inspection failed without a confirmed transport failure (attempt $attempt/3); retrying"
           sleep 1
           continue
         fi
         printf 'available\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-        echo "::error::ADB activity inspection failed after 3 attempts; transport remains available for diagnostics" >&2
+        nino_adb_log "::error::ADB activity inspection failed after 3 attempts; transport remains available for diagnostics"
         rm -f "$stderr_file"
         return "$rc"
       fi
@@ -202,23 +234,30 @@ adb() {
   timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
   rc=$?
   if [ -s "$stderr_file" ]; then cat "$stderr_file" >&2; fi
-  # A confirmed offline response may be a transient emulator transport loss.
-  # Recover the transport, but never replay the original command: taps and other
-  # state-changing operations may already have reached the device.
+  # Recover recognized transport errors for subsequent diagnostics, but never replay
+  # the original command: taps and other state-changing operations may already have
+  # reached the device even when ADB reports a transport failure.
+  local transport_detail
   if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] &&
-     grep -Eqi "device .*offline" "$stderr_file"; then
+     grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+    transport_detail="$(tr '\n' ' ' < "$stderr_file" | cut -c1-400)"
     if nino_adb_recover_offline; then
-      echo "::warning::ADB transport recovered after an offline response; original command remains failed and was not replayed" >&2
+      nino_adb_log "::warning::ADB transport recovered after a transport error; original command remains failed and was not replayed. Detail: $transport_detail"
       rm -f "$stderr_file"
       [ "$rc" -ne 0 ] || rc=1
       return "$rc"
     fi
-  fi
-  if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
-     grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
     NINO_ADB_UNAVAILABLE=1
     printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-    echo "::error::ADB command failed or timed out; subsequent ADB calls are suppressed to preserve diagnostics" >&2
+    nino_adb_log "::error::ADB transport recovery failed; subsequent calls are suppressed and the original command was not replayed. Detail: $transport_detail"
+    rm -f "$stderr_file"
+    [ "$rc" -ne 0 ] || rc=1
+    return "$rc"
+  fi
+  if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+    NINO_ADB_UNAVAILABLE=1
+    printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+    nino_adb_log "::error::ADB command timed out; subsequent ADB calls are suppressed to preserve diagnostics"
     [ "$rc" -ne 0 ] || rc=1
   fi
   rm -f "$stderr_file"

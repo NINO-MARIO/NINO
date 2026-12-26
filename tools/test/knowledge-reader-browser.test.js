@@ -26,6 +26,14 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(await page.locator('#nino-pages [data-mode="grid"]').getAttribute('aria-pressed') === 'true', 'reader opens in Grid mode');
     ok(await page.locator('#nino-pages .kp-empty').count() > 0, 'empty book offers a first-page action');
     ok(await page.locator('link[href="./css/knowledge-reader.css"]').count() === 1, 'reader uses its own local CSS file');
+    await page.click('#nino-pages [data-act="like"]');
+    ok(await page.locator('#nino-pages [data-act="like"]').getAttribute('aria-pressed') === 'true', 'book can be added to the local favorites list');
+    ok(!!(await page.evaluate(b => window.ninoPages.getState(b).lastReadAt, BOOK)), 'last-read date is stored with the existing per-book reader state');
+    await page.click('#nino-pages [data-act="details"]');
+    ok(await page.locator('#nino-pages .kp-details').count() === 1, 'More details expands the book metadata panel');
+    const detailText = await page.locator('#nino-pages .kp-details').innerText();
+    ok(detailText.includes('จำนวนหน้า') && detailText.includes('อ่านล่าสุด'), 'details show actual page count and last-read date');
+    await page.click('#nino-pages [data-act="details"]');
 
     await page.click('#nino-pages [data-act="add"]');
     await page.waitForSelector('#nino-pages .kp-ta[data-n="1"]');
@@ -82,8 +90,9 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
 
     await page.reload();
     await page.waitForFunction(() => window.ninoPages && window.ninoLib && window.ninoLib.fs, null, { timeout: 60000 });
-    const persisted = await page.evaluate(b => ({ n: window.ninoPages.count(b), t: window.ninoLib.fs.read(b + 'pages/001.md') }), BOOK);
+    const persisted = await page.evaluate(b => ({ n: window.ninoPages.count(b), t: window.ninoLib.fs.read(b + 'pages/001.md'), liked: window.ninoPages.getState(b).liked }), BOOK);
     ok(persisted.n === 2 && persisted.t === 'บทเรียนแรก: วนซ้ำต้องมีจุดหยุด', 'page content survives app reload');
+    ok(persisted.liked === true, 'local favorite survives app reload');
 
     const cap = await page.evaluate(() => {
       const S = window.ninoPages.store(); let last = null;
