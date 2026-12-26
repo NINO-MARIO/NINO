@@ -15,7 +15,7 @@
         try { return base.store().bookOk(dir); } catch (_) { return null; }
     }
     function readState(dir) {
-        var d = validDir(dir), fallback = { page: 1, mode: 'grid', remember: true, spacing: 'comfortable' };
+        var d = validDir(dir), fallback = { page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full' };
         if (!d) return fallback;
         try {
             var raw = F.read(d + 'reader-state.json');
@@ -24,8 +24,11 @@
             var mode = MODES.indexOf(x.mode) >= 0 ? x.mode : 'grid';
             var remember = x.remember !== false;
             var spacing = x.spacing === 'compact' ? 'compact' : 'comfortable';
+            var columns = x.columns === 2 ? 2 : 1;
+            var widths = ['full', '1280', '960', '720', '480'];
+            var maxWidth = widths.indexOf(String(x.maxWidth)) >= 0 ? String(x.maxWidth) : 'full';
             var page = Number.isInteger(x.page) && x.page >= 1 && x.page <= MAX_PAGES ? x.page : 1;
-            return { page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing };
+            return { page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth };
         } catch (_) { return fallback; }
     }
     function writeState(dir, value) {
@@ -35,8 +38,11 @@
         var mode = MODES.indexOf(value.mode) >= 0 ? value.mode : 'grid';
         var remember = value.remember !== false;
         var spacing = value.spacing === 'compact' ? 'compact' : 'comfortable';
+        var columns = value.columns === 2 ? 2 : 1;
+        var widths = ['full', '1280', '960', '720', '480'];
+        var maxWidth = widths.indexOf(String(value.maxWidth)) >= 0 ? String(value.maxWidth) : 'full';
         var page = Number.isInteger(value.page) && value.page >= 1 && value.page <= MAX_PAGES ? value.page : 1;
-        var saved = { schema: 1, page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing };
+        var saved = { schema: 2, page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth };
         var raw = JSON.stringify(saved);
         try {
             F.write(d + 'reader-state.json', raw);
@@ -53,7 +59,7 @@
     }
 
     function ui() {
-        var S = base.store(), dir = null, page = 1, mode = 'grid', remember = true, spacing = 'comfortable', timer = null;
+        var S = base.store(), dir = null, page = 1, mode = 'grid', remember = true, spacing = 'comfortable', columns = 1, maxWidth = 'full', timer = null;
         function overlay() {
             var o = document.getElementById('nino-pages');
             if (o) o.remove();
@@ -78,7 +84,7 @@
             e.className = 'kp-status' + (bad ? ' is-error' : '');
         }
         function saveProgress() {
-            var r = writeState(dir, { page: page, mode: mode, remember: remember });
+            var r = writeState(dir, { page: page, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth });
             if (!r.ok) status(r.error, true);
             return r.ok;
         }
@@ -118,13 +124,13 @@
                 return h + '</div>' + (!c ? '<div class="kp-empty"><b>เล่มนี้ยังไม่มีหน้า</b><button class="kp-primary" data-act="add">สร้างหน้าแรก</button></div>' : '');
             }
             if (mode === 'continuous') {
-                var all = '<div class="kp-continuous">';
+                var all = '';
                 if (!c) all += editor(1, 0);
                 else {
                     for (var i = 1; i <= c; i++) all += editor(i, c);
                     if (c < MAX_PAGES) all += editor(c + 1, c);
                 }
-                return '<div class="kp-continuous kp-spacing-' + spacing + '">' + all.slice('<div class="kp-continuous">'.length) + '</div>';
+                return '<div class="kp-continuous kp-spacing-' + spacing + '">' + all + '</div>';
             }
             return '<div class="kp-single"><button class="kp-nav" data-act="prev"' + (page <= 1 ? ' disabled' : '') + '>‹</button>' +
                 editor(page, c) + '<button class="kp-nav" data-act="next"' + (page >= Math.min(c + 1, MAX_PAGES) ? ' disabled' : '') + '>›</button></div>';
@@ -141,13 +147,19 @@
             var continuousSettings = mode === 'continuous'
                 ? '<label class="kp-cont-settings">ระยะห่าง <select data-act="spacing"><option value="comfortable"' + (spacing === 'comfortable' ? ' selected' : '') + '>ปกติ</option><option value="compact"' + (spacing === 'compact' ? ' selected' : '') + '>กระชับ</option></select></label>'
                 : '';
+            var columnSettings = mode === 'continuous'
+                ? '<label class="kp-cont-settings">คอลัมน์ <select data-act="columns"><option value="1"' + (columns === 1 ? ' selected' : '') + '>1 คอลัมน์</option><option value="2"' + (columns === 2 ? ' selected' : '') + '>2 คอลัมน์</option></select></label>'
+                : '';
+            var readingSettings = mode !== 'grid'
+                ? columnSettings + '<label class="kp-cont-settings">ความกว้าง <select data-act="maxWidth"><option value="full"' + (maxWidth === 'full' ? ' selected' : '') + '>เต็มจอ</option><option value="1280"' + (maxWidth === '1280' ? ' selected' : '') + '>1280px</option><option value="960"' + (maxWidth === '960' ? ' selected' : '') + '>960px</option><option value="720"' + (maxWidth === '720' ? ' selected' : '') + '>720px</option><option value="480"' + (maxWidth === '480' ? ' selected' : '') + '>480px</option></select></label>'
+                : '';
             o.innerHTML = '<main class="kp-shell" role="dialog" aria-modal="true"><header class="kp-head"><div><small>NINO KNOWLEDGE ARCHIVE</small><h1 class="kp-title">' +
                 esc(title()) + '</h1><div class="kp-meta">' + c + ' หน้า · หน้า ' + Math.min(page, c + 1) + ' · ' + pct +
                 '%</div><div class="kp-tags">' + tags + '</div></div><div class="kp-head-actions"><button class="kp-resume" data-act="resume">อ่านต่อ →</button><button class="kp-close" data-act="close" aria-label="ปิด">×</button></div></header>' +
                 '<div class="kp-progress"><i style="width:' + pct + '%"></i></div><div class="kp-toolbar"><div class="kp-mode-block"><span class="kp-section-label">รูปแบบหน้า</span><div class="kp-modes">' + buttons +
-                '</div></div><div class="kp-tools">' + continuousSettings + '<label><input type="checkbox" data-act="remember"' + (remember ? ' checked' : '') +
+                '</div></div><div class="kp-tools">' + readingSettings + continuousSettings + '<label><input type="checkbox" data-act="remember"' + (remember ? ' checked' : '') +
                 '> จำตำแหน่งอ่าน</label><button data-act="clear" class="kp-link">ล้างตำแหน่ง</button></div></div>' +
-                '<div class="kp-preview-label">ตัวอย่างหน้าและสื่อในเล่ม · เลื่อนเพื่ออ่านต่อ</div><div class="kp-content" id="kp-content">' + content(c) + '</div><footer class="kp-footer"><span id="kp-status" class="kp-status">เก็บในห้องสมุดของเครื่องนี้</span><div>' +
+                '<div class="kp-preview-label">ตัวอย่างหน้าและสื่อในเล่ม · เลื่อนเพื่ออ่านต่อ</div><div class="kp-content" id="kp-content" data-columns="' + columns + '" data-width="' + maxWidth + '">' + content(c) + '</div><footer class="kp-footer"><span id="kp-status" class="kp-status">เก็บในห้องสมุดของเครื่องนี้</span><div>' +
                 '<button class="kp-link" data-act="toc">สารบัญ</button><button class="kp-primary" data-act="' + (mode === 'grid' ? 'read' : 'next') +
                 '">' + (mode === 'grid' ? 'อ่านต่อ →' : 'หน้าถัดไป →') + '</button></div></footer></main>';
             if (mode === 'continuous') {
@@ -210,6 +222,11 @@
             } else if (e.target && e.target.matches('select[data-act="spacing"]')) {
                 spacing = e.target.value === 'compact' ? 'compact' : 'comfortable'; saveProgress(); render();
                 status(spacing === 'compact' ? 'ใช้ระยะห่างแบบกระชับ' : 'ใช้ระยะห่างแบบปกติ');
+            } else if (e.target && e.target.matches('select[data-act="columns"]')) {
+                columns = e.target.value === '2' ? 2 : 1; saveProgress(); render(); status('ปรับเป็น ' + columns + ' คอลัมน์แล้ว');
+            } else if (e.target && e.target.matches('select[data-act="maxWidth"]')) {
+                maxWidth = ['full', '1280', '960', '720', '480'].indexOf(e.target.value) >= 0 ? e.target.value : 'full';
+                saveProgress(); render(); status(maxWidth === 'full' ? 'ใช้ความกว้างเต็มจอ' : 'จำกัดความกว้าง ' + maxWidth + 'px');
             }
         }
         function key(e) {
@@ -231,7 +248,7 @@
             dir = S.bookOk(bookDir);
             var saved = readState(dir);
             page = saved.remember ? saved.page : 1;
-            mode = saved.mode; remember = saved.remember; spacing = saved.spacing;
+            mode = saved.mode; remember = saved.remember; spacing = saved.spacing; columns = saved.columns || 1; maxWidth = saved.maxWidth || 'full';
             render(); document.addEventListener('keydown', key);
         }
         return { open: open, close: close };
