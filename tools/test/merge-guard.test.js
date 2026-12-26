@@ -169,4 +169,6 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(!shell.slice(fluxStart, fluxEnd).includes('js/*|'), 'broad JS paths must not make Flux-Sim mandatory');
   assert.ok(shell.slice(fluxEnd).includes('js/*|'), 'NDS workflow paths must mirror its JS trigger');
 });
+// Run the existing downstream consumer regression from this already trusted test entrypoint.
+require('./base-watchdog.test.js');
 console.log('PASS ' + passed + ' merge-guard test groups');

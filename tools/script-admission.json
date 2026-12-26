@@ -1142,11 +1142,10 @@
       "change": "M",
       "purpose": "Enforce exact-head checks, explicit GitHub mergeability, risk-specific Flux-Sim and NDS browser matrices, and current-base ancestry.",
       "rationale": "A change must not merge with missing NDS browser/player evidence or an unknown GitHub mergeability result; unrelated paths must not inherit those risk-specific gates.",
-      "reuse_check": "Extends the existing named-check judge and current path-aware Flux-Sim admission; adds only the existing NDS browser workflow's four check identities, with no second merge service or blanket all-checks-green policy.",
+      "reuse_check": "Extends the existing named-check judge and current path-aware Flux-Sim/NDS requirements; the already trusted merge-guard regression entrypoint also runs the downstream Base Watchdog consumer suite, so no second gate or test runner is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js",
-        "tools/test/web.test.js",
-        "tools/test/base-watchdog.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
