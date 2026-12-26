@@ -177,6 +177,16 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes('navigator.getGamepads'), 'NDS player accepts standard Gamepad API input');
   ok(ndsPlayer.includes('core.saveState()') && ndsPlayer.includes('core.loadState'), 'NDS player exposes savestate save and restore');
   ok(ndsPlayer.includes("settings.screenLayout === 'side'"), 'NDS player supports persistent dual-screen layout');
+  const ndsBuild = fs.readFileSync(path.join(ROOT, 'tools/ci/build-nds.sh'), 'utf8');
+  const webPrepare = fs.readFileSync(path.join(ROOT, 'tools/ci/prepare-web.sh'), 'utf8');
+  const rustBuild = fs.readFileSync(path.join(ROOT, 'tools/nds-rust/build-web.sh'), 'utf8');
+  const wasmSmoke = fs.readFileSync(path.join(ROOT, 'tools/nds-rust/wasm-smoke.mjs'), 'utf8');
+  ok(ndsBuild.includes('tools/nds-rust/build-web.sh'), 'NDS build helper selects the Rust WASM builder');
+  ok(webPrepare.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"') && webPrepare.includes('make-manifests.py') && webPrepare.includes('RUST_GLUE'), 'web packager builds Rust WASM and regenerates offline manifests');
+  ok(rustBuild.includes('cargo build') && rustBuild.includes('wasm-bindgen'), 'Rust WASM builder compiles and binds the emulator');
+  ok(wasmSmoke.includes('core.runFrame()') && wasmSmoke.includes('core.saveState()') && wasmSmoke.includes('core.framebuffer()'), 'Rust WASM smoke covers frame, savestate and framebuffer output');
+  ok(!fs.existsSync(path.join(ROOT, 'tools/nds-core')), 'legacy Go NDS source tree is retired');
+  ok(!fs.existsSync(path.join(ROOT, 'games/nds/bios-free')), 'external FreeBIOS assets are not shipped');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
