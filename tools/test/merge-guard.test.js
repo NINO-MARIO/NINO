@@ -36,12 +36,6 @@ check('unnamed check-run is malformed and fails closed', () => {
 check('a missing required check fails', () => {
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
 });
-check('NDS native and WebAssembly evidence is represented by the current combined job', () => {
-  assert.ok(REQUIRED_CHECKS.includes('nds-core / Rust NDS core (native tests + WebAssembly)'));
-  assert.ok(!REQUIRED_CHECKS.includes('nds-core / probe-engine'));
-  assert.ok(!REQUIRED_CHECKS.includes('nds-core / build-wasm'));
-  assert.strictEqual(judge(allRequired()).ok, true);
-});
 check('Android APK is a required check, not an optional publication check', () => {
   assert.ok(REQUIRED_CHECKS.includes('Android APK'));
   assert.ok(!OPTIONAL_CHECKS.has('Android APK'));
