@@ -167,6 +167,8 @@ c2.ninoSys._hook();
   const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
   const ndsHtml = fs.readFileSync(path.join(ROOT, 'games/nds/index.html'), 'utf8');
   const ndsPlayer = fs.readFileSync(path.join(ROOT, 'games/nds/player.js'), 'utf8');
+  const ndsOverlay = fs.readFileSync(path.join(ROOT, 'js/nds.js'), 'utf8');
+  ok(ndsOverlay.includes("get('open') === 'nds'") && ndsOverlay.includes('autoOpened=true'), 'NDS home app opens the existing overlay exactly once');
   ok(ndsRoom.includes("import('./rust-core/nds_rust.js')"), 'NDS browser adapter imports the Rust WASM module');
   const validateCore = ndsRoom.indexOf('var chk=NDS_CORE.check(core);');
   const setAudioRate = ndsRoom.indexOf('NDS_CORE.AUDIO_RATE = 48000;');
