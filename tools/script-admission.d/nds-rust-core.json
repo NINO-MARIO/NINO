@@ -26,7 +26,9 @@
         "tools/test/web.test.js"
       ],
       "preserves": [],
-      "current_capabilities": []
+      "current_capabilities": [
+        "NDS-PLAYER-INPUT-SAVE-LIFECYCLE"
+      ]
     },
     {
       "path": "tools/test/nds-flow.test.js",
