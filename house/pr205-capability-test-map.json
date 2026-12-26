@@ -605,6 +605,35 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main assertions pin the legacy Go toolchain files and contract-test workflow before retirement. They do not certify the candidate Rust replacement, emulator correctness or commercial-ROM compatibility."
+    },
+    {
+      "id": "NDS-GO-CORE-TOOLCHAIN-BASELINE",
+      "name": "Legacy NDS Go core toolchain and contract-test baseline",
+      "source_paths": [
+        "tools/nds-core/build-wasm.sh",
+        "tools/nds-core/build-webcore.sh",
+        "tools/nds-core/detective.py",
+        "tools/nds-core/gofront/check.py",
+        "tools/nds-core/gofront/lexer.py",
+        "tools/nds-core/gofront/parser.py",
+        "tools/nds-core/gofront/resolve.py",
+        "tools/nds-core/prepare-js-deps.sh",
+        "tools/nds-core/probe-report.py",
+        "tools/test/nds-core-contract.test.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "legacy NDS Go core toolchain files exist before replacement",
+            "legacy NDS core-contract test is wired into the browser workflow"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main assertions pin the legacy Go core scripts and contract-test workflow before retirement. They do not certify the candidate Rust replacement, emulator correctness or commercial-ROM compatibility."
     }
   ],
   "coverage_gaps": [
