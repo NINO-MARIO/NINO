@@ -181,7 +181,7 @@ if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
   printf 'topResumedActivity=app.nino/.HomeActivity\\n'
   exit 0
 fi
-echo "unexpected fake ADB command: $*" >&2
+echo "unexpected fake ADB command: \$*" >&2
 exit 2
 SH
 chmod +x "$TMP/adb-activity-recover"
