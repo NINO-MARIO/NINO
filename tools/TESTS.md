@@ -77,6 +77,7 @@
 ## 6. ฐานบรรพบุรุษแบบเคลื่อนที่ (Moving Ancestral Base)
 
 - `node tools/test/repo-conveyor-topology.test.js` ตรวจ dependency topology, base migration preconditions และการประเมิน PR ทุกตัวเทียบกับ `main` SHA ปัจจุบัน
+- `node tools/test/ci-freshness.test.js` ตรวจ workflow freshness contract: ทุก PR ต้องเทียบกับ live `main`, ต้องมี merge-base SHA ตรงกับ Main, ตรวจ PR ที่ตั้งฐานเป็น feature branch และปฏิเสธข้อมูล ancestry ที่ไม่ครบ
 - ฐานอ้างอิงเชิงปฏิบัติการคือ Git ref `main` ที่อ่านสดเท่านั้น ไม่มีเลข PR, merge commit หรือ tree snapshot ในอดีตเป็นฐานถาวร
 - เมื่อ `main` เปลี่ยน SHA ต้องทำให้หลักฐานเดิมของ PR ที่ยังเปิดอยู่หมดอายุ แล้วประเมิน base ref/SHA, head SHA, merge-base, behind count, dependency และ changed paths ใหม่ทั้งหมด
 - PR ที่ยังอิง feature branch เก่าต้องถูกจัดเป็น `base_mismatch`; PR ที่ตาม main ไม่ทันเป็น `ancestry_stale`; ห้าม Merge จนกว่าจะย้าย/ปรับ branch อย่างปลอดภัยและตรวจ exact-head ใหม่
