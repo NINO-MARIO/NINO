@@ -229,7 +229,7 @@ function remove(id){
     .catch(function(e){toast('ลบไม่สำเร็จ: '+e.message);});
 }
 
-/* ---------- คลังตลับ: ส่งออก/นำเข้าเป็นไฟล์ JSON (ตลับ + เซฟ + สถานะ + การตั้งค่า) ----------
+/* ---------- คลังตลับ: ส่งออก/นำเข้าเป็นไฟล์ JSON (ตลับ + เซฟ + สถานะ + การตั้งค่า) ---------- */
 var LIB_ID=/^[a-z0-9]{1,40}$/, LIB_MAX_ROM=128*1024*1024;
 function bytesToB64(buf){
   var u=new Uint8Array(buf), parts=[], CH=0x8000;
