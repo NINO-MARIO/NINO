@@ -206,15 +206,17 @@ function classifyPullRequest(pr, context) {
   }
 
   const requireFluxSim = isFluxSimRelevant(files);
-  const checkVerdict = mergeGuard.judge(checkRuns, {
-    requireFluxSim,
-    requireTrustedPrScriptAdmission: true,
-  });
-  const prVerdict = mergeGuard.judgePullRequest({
+  const checkVerdict = mergeGuard.judge(checkRuns, { requireFluxSim });
+  if (behindBy === null) {
+    summary.bucket = 'UNKNOWN';
+    summary.reasons.push('behind_by is unavailable; ancestry cannot be inferred from check totals');
+    return summary;
+  }
+  const prVerdict = mergeGuard.judgePullRequestMetadata({
     state: 'open',
     draft: false,
     changed_files: files.length,
-    behind_by: behindBy === null ? 0 : behindBy,
+    behind_by: behindBy,
   });
 
   // Preserve UNKNOWN when no check-run evidence exists at all.

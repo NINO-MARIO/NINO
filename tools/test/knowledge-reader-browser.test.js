@@ -14,6 +14,48 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     await page.goto(h.base + '/chat.html');
     await page.waitForFunction(w => window.ninoShelf && window.ninoPages && window.ninoLib && window.ninoLib.fs &&
       window.ninoLib.fs.keys().filter(k => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(k)).length >= w, want, { timeout: 120000 });
+    await page.evaluate(() => window.ninoShelf.open());
+    await page.waitForSelector('#sh-archive');
+    await page.click('#sh-archive');
+    await page.waitForSelector('#nino-archive-library .ka-tabs');
+    const archiveStats = await page.evaluate(() => {
+      const x = window.ninoArchive.index({ limit: 1 });
+      return { books: x.total, collections: x.collection_total, series: x.series_total };
+    });
+    ok(archiveStats.books >= 1 && archiveStats.collections >= 1 && archiveStats.series >= 1,
+      'Knowledge Archive opens from the existing shelf and shows real registry counts');
+    await page.click('#nino-archive-library [data-ka-tab="collections"]');
+    await page.waitForSelector('#ka-body .ka-collection');
+    await page.click('#ka-body .ka-collection');
+    await page.waitForSelector('#ka-body .ka-book');
+    ok(await page.locator('#ka-body .ka-book').count() > 0, 'collection view opens its existing books without copying them');
+    await page.click('#nino-archive-library [data-ka-tab="series"]');
+    await page.waitForSelector('#ka-body .ka-series');
+    await page.click('#ka-body .ka-series');
+    await page.waitForSelector('#ka-body .ka-volume');
+    const volumeOrder = await page.locator('#ka-body .ka-volume').evaluateAll(rows => rows.map(x => Number(x.dataset.order)));
+    ok(volumeOrder.length >= 2 && volumeOrder[0] === 1 && volumeOrder.every((x, i) => x === i + 1),
+      'series UI preserves the actual ordered multi-volume sequence');
+    await page.click('#nino-archive-library [data-ka-tab="librarian"]');
+    await page.fill('#ka-topic', 'repository operations');
+    await page.click('#ka-body [data-ka-action="suggest"]');
+    await page.waitForSelector('#ka-body .ka-librarian-results');
+    ok((await page.locator('#ka-body .ka-librarian-results').innerText()).includes('suggestions_only'),
+      'Auto Librarian UI exposes suggestions without mutating the archive');
+    await page.click('#nino-archive-library [data-ka-tab="diagnostics"]');
+    await page.click('#ka-body [data-ka-action="repair"]');
+    await page.waitForSelector('#ka-body .ka-repair-result');
+    await page.click('#ka-body [data-ka-action="duplicates"]');
+    await page.waitForSelector('#ka-body .ka-duplicate-result');
+    ok(true, 'Archive Self-Healing and Duplicate Intelligence are reachable from the UI');
+    await page.click('#nino-archive-library [data-ka-tab="overview"]');
+    await page.waitForSelector('#ka-body .ka-book [data-ka-open]');
+    await page.click('#ka-body .ka-book [data-ka-open]');
+    await page.waitForSelector('#nino-shelf-book #sh-reader');
+    ok(true, 'archive book opens in the existing shelf and exposes the sibling Reader control');
+    await page.click('#nino-shelf-book #sh-back');
+    await page.evaluate(() => window.ninoShelf.close());
+
     const before = await page.evaluate(b => ({ skill: window.ninoLib.fs.read(b + 'Skill.md'), nb: window.ninoLib.fs.read(b + 'notebook.md') }), BOOK);
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
     await page.waitForFunction(() => !!document.querySelector('#sh-kp') && !!document.querySelector('#sh-reader'));

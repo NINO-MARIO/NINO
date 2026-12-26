@@ -785,23 +785,22 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     console.log('== pull-request merge readiness');
   {
     const mergeGuard = require('../merge-guard.js');
-    ok(mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 0 }).ok,
-      'open, ready, non-empty PR passes metadata gate');
-    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: true, changed_files: 2, behind_by: 0 }).ok,
-      'draft PR cannot pass merge metadata gate');
-    ok(!mergeGuard.judgePullRequest({ state: 'closed', draft: false, changed_files: 2, behind_by: 0 }).ok,
-      'closed PR cannot pass merge metadata gate');
-    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 0, behind_by: 0 }).ok,
-      'empty PR cannot pass merge metadata gate');
-    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: null, behind_by: 0 }).ok,
-      'unknown changed-file count fails closed');
-    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 1 }).ok,
-      'PR behind its current base cannot pass merge readiness');
-    ok(!mergeGuard.judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: null }).ok,
-      'unknown base freshness fails closed');
+    const baseSha = 'a'.repeat(40);
+    const valid = { state: 'open', draft: false, changed_files: 2, ahead_by: 1, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
+    ok(mergeGuard.judgePullRequest(valid).ok, 'open, ready PR passes only when current base is proven as its merge ancestor');
+    ok(!mergeGuard.judgePullRequest(Object.assign({}, valid, { draft: true })).ok, 'draft PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest(Object.assign({}, valid, { state: 'closed' })).ok, 'closed PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest(Object.assign({}, valid, { changed_files: 0 })).ok, 'empty PR cannot pass merge metadata gate');
+    ok(!mergeGuard.judgePullRequest(Object.assign({}, valid, { changed_files: null })).ok, 'unknown changed-file count fails closed');
+    ok(!mergeGuard.judgePullRequest(Object.assign({}, valid, { behind_by: 1 })).ok, 'PR behind its current base cannot pass merge readiness');
+    ok(!mergeGuard.judgePullRequest(Object.assign({}, valid, { merge_base_sha: 'b'.repeat(40) })).ok, 'diverged ancestry cannot pass merge readiness');
+    ok(mergeGuard.REQUIRED_CHECKS.includes('Android APK') && !mergeGuard.OPTIONAL_CHECKS.has('Android APK'), 'production APK remains required');
+    ok(mergeGuard.OPTIONAL_CHECKS.has('OTA web bundle'), 'OTA publication remains advisory');
     const guardShell = fs.readFileSync(path.join(ROOT, 'tools/merge-guard.sh'), 'utf8');
-    ok(guardShell.includes('compare/$BASE...$SHA') && guardShell.includes('--behind-by=$BEHIND'),
-      'merge guard compares the exact PR head against the current base branch');
+    ok(guardShell.includes('compare/$BASE...$SHA') && guardShell.includes('--merge-base-sha="$MERGE_BASE_SHA"') && guardShell.includes('--paginate --slurp'),
+      'merge guard proves current-base ancestry and fetches every exact-head check page');
+    ok(!guardShell.includes('PR" = "291') && !guardShell.includes('js/*|'),
+      'merge guard has no historical PR bypass and does not make every JS-only change wait for emulator diagnostics');
   }
 
   await require('./claude-session-bridge.test.js').run();

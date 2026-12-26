@@ -19,7 +19,6 @@ function passingChecks(extra = []) {
       conclusion: 'SUCCESS',
       startedAt: `2026-12-23T22:0${i}:00Z`,
     })),
-    { name: 'Android APK', status: 'COMPLETED', conclusion: 'SKIPPED', startedAt: '2026-12-23T22:10:00Z' },
     { name: 'OTA web bundle', status: 'COMPLETED', conclusion: 'SKIPPED', startedAt: '2026-12-23T22:10:00Z' },
     ...extra,
   ];
