@@ -370,7 +370,7 @@ class MainActivity : Activity(), BridgeHost {
                 if (openNdsOnNextPageLoad && url == "$ORIGIN/app/chat.html") {
                     openNdsOnNextPageLoad = false
                     view.evaluateJavascript(
-                        "(function(){var n=window.ninoNds;if(n&&typeof n.open==='function'){n.open();return true;}return false;})()",
+                        "window.ninoNds && typeof window.ninoNds.open === 'function' && window.ninoNds.open()",
                         null
                     )
                 }
