@@ -24182,7 +24182,7 @@
         "path": "skills/system/repo-self/github-ops/Skill.md",
         "blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822",
         "summary": "ก่อนใช้ gh_*: grep/outline → read → diff; ทำตามกฎใน Skill.md",
-        "current_blob_sha": "8ebca0f5b81ac12d3f79a50688485e98fa140d89"
+        "current_blob_sha": "3e168b3b09b3d47eb2ffcd5096c2f5f288db1cf8"
       },
       {
         "id": "home-inspect",
