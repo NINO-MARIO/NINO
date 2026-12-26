@@ -60,17 +60,17 @@ jobs:
           const fs = require('node:fs');
           const html = fs.readFileSync('games/nds/index.html', 'utf8');
           const native = fs.readFileSync('android/app/src/main/java/app/nino/MainActivity.kt', 'utf8');
-          const input = /<input\\b[^>]*\\bid="add"[^>]*>/i.exec(html);
+          const input = /<input\b[^>]*\bid="add"[^>]*>/i.exec(html);
           assert.ok(input, 'NDS ROM input must exist');
-          assert.doesNotMatch(input[0], /\\saccept\\s*=/i, 'ROM input must not send guessed extension/MIME filters to Android providers');
-          assert.match(input[0], /\\bmultiple\\b/, 'ROM picker must retain multi-select');
+          assert.doesNotMatch(input[0], /\saccept\s*=/i, 'ROM input must not send guessed extension/MIME filters to Android providers');
+          assert.match(input[0], /\bmultiple\b/, 'ROM picker must retain multi-select');
           const start = native.indexOf('override fun onShowFileChooser(');
           const end = native.indexOf('override fun onShowCustomView(', start);
           assert.ok(start >= 0 && end > start, 'Android WebView file chooser must exist');
           const chooser = native.slice(start, end);
-          assert.match(chooser, /Intent\\(Intent\\.ACTION_GET_CONTENT\\)/, 'picker must use the system content picker');
-          assert.match(chooser, /i\\.type\\s*=\\s*"\\*\\/\\*"/, 'picker must remain open to provider-reported MIME types');
-          assert.match(chooser, /if \\(!types\\.isNullOrEmpty\\(\\)\\) i\\.putExtra\\(Intent\\.EXTRA_MIME_TYPES/, 'Android only applies MIME filters when the page explicitly supplies them');
+          assert.match(chooser, /Intent\(Intent\.ACTION_GET_CONTENT\)/, 'picker must use the system content picker');
+          assert.match(chooser, /i\.type\s*=\s*"\*\/\*"/, 'picker must remain open to provider-reported MIME types');
+          assert.match(chooser, /if \(!types\.isNullOrEmpty\(\)\) i\.putExtra\(Intent\.EXTRA_MIME_TYPES/, 'Android only applies MIME filters when the page explicitly supplies them');
           console.log('NDS Android picker contract: PASS');
           NODE
       - name: Run complete NDS browser regression suite
