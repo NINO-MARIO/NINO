@@ -206,6 +206,45 @@ grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed Acti
 adb devices >/dev/null || { echo "ADB transport was not usable after an inspection-only command error"; exit 1; }
 if (nino_adb_guard_cleanup); then echo "cleanup accepted a failed Activity inspection"; exit 1; fi
 
+# A non-literal transport diagnostic (no devices/emulators found) also
+# receives bounded recovery; only the read-only Activity query is retried.
+cat > "$TMP/adb-no-devices-recover" <<SH
+#!/usr/bin/env bash
+if [ "\$1" = "start-server" ] || [ "\$1" = "reconnect" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "wait-for-device" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "shell" ] && [ "\$4" = "getprop" ]; then echo 1; exit 0; fi
+if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
+  count=\$(cat "$TMP/no-devices-count" 2>/dev/null || echo 0)
+  count=\$((count + 1))
+  printf '%s' "\$count" > "$TMP/no-devices-count"
+  if [ "\$count" -eq 1 ]; then
+    echo "error: no devices/emulators found" >&2
+    exit 1
+  fi
+  printf 'topResumedActivity=app.nino/.HomeActivity\\n'
+  exit 0
+fi
+if [ "\$1" = "devices" ]; then
+  printf 'List of devices attached\\nemulator-5554 device\\n'
+  exit 0
+fi
+echo "unexpected fake ADB command: \$*" >&2
+exit 2
+SH
+chmod +x "$TMP/adb-no-devices-recover"
+NINO_ADB_BIN="$TMP/adb-no-devices-recover"
+ANDROID_SERIAL=emulator-5554
+export NINO_ADB_BIN ANDROID_SERIAL
+nino_adb_guard_init
+ACT_OUT="$(adb shell dumpsys activity activities)"
+[ "$(cat "$TMP/no-devices-count")" -eq 2 ] || { echo "non-literal transport error was not recovered and retried"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recovered no-devices transport remained unavailable"; exit 1; }
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "read-only Activity retry did not return a verified snapshot"; exit 1; }
+grep -q 'no devices/emulators found' "$SIM_OUT/adb-guard.log" || { echo "original transport diagnostic was not preserved"; exit 1; }
+grep -q 'transport recovered after a transient Activity inspection transport error' "$SIM_OUT/adb-guard.log" || { echo "bounded recovery event was not preserved"; exit 1; }
+nino_adb_guard_cleanup
+unset ANDROID_SERIAL
+
 # A transient offline emulator is reconnected within a bounded window and
 # the Activity inspection is retried only after boot readiness is proven.
 cat > "$TMP/adb-activity-recover" <<SH
