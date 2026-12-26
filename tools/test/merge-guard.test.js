@@ -66,6 +66,13 @@ check('unknown checks are advisory regardless of failure, skip, or running state
     assert.strictEqual(judge([...allRequired(), run('New diagnostic check', status, conclusion)]).ok, true);
   }
 });
+check('ambiguous reruns of unknown advisory checks do not become blockers', () => {
+  const unknown = [
+    run('Unknown telemetry', 'completed', 'failure', '2026-12-21T17:00:00Z', null),
+    run('Unknown telemetry', 'in_progress', null, '2026-12-21T17:00:00Z', null),
+  ];
+  assert.strictEqual(judge([...allRequired(), ...unknown]).ok, true);
+});
 check('trusted PR Script Water Treatment is required after bootstrap', () => {
   assert.strictEqual(judge(allRequired()).ok, true);
   assert.strictEqual(judge(allRequired(true, false)).ok, false);
