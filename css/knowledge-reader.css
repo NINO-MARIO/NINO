@@ -60,3 +60,18 @@
 #nino-pages.kp-reader-over .kp-continuous.kp-spacing-compact .kp-page{min-height:190px;padding:12px}
 #nino-pages.kp-reader-over .kp-continuous.kp-spacing-compact .kp-ta{min-height:150px}
 @media(max-width:390px){#nino-pages.kp-reader-over .kp-head-actions{gap:5px}#nino-pages.kp-reader-over .kp-resume{padding:0 9px;font-size:10px}}
+
+/* Reader layout controls: width and column preferences apply to reading views only. */
+#nino-pages.kp-reader-over .kp-tools{flex-wrap:wrap;justify-content:flex-end}
+#nino-pages.kp-reader-over .kp-cont-settings select{max-width:112px;min-height:30px}
+#nino-pages.kp-reader-over #kp-content[data-width="1280"] .kp-page,#nino-pages.kp-reader-over #kp-content[data-width="1280"] .kp-continuous{max-width:1280px}
+#nino-pages.kp-reader-over #kp-content[data-width="960"] .kp-page,#nino-pages.kp-reader-over #kp-content[data-width="960"] .kp-continuous{max-width:960px}
+#nino-pages.kp-reader-over #kp-content[data-width="720"] .kp-page,#nino-pages.kp-reader-over #kp-content[data-width="720"] .kp-continuous{max-width:720px}
+#nino-pages.kp-reader-over #kp-content[data-width="480"] .kp-page,#nino-pages.kp-reader-over #kp-content[data-width="480"] .kp-continuous{max-width:480px}
+#nino-pages.kp-reader-over #kp-content[data-width] .kp-page,#nino-pages.kp-reader-over #kp-content[data-width] .kp-continuous{margin-left:auto;margin-right:auto;width:100%}
+#nino-pages.kp-reader-over #kp-content[data-width="full"] .kp-page,#nino-pages.kp-reader-over #kp-content[data-width="full"] .kp-continuous{max-width:none}
+#nino-pages.kp-reader-over #kp-content[data-columns="2"] .kp-continuous{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+#nino-pages.kp-reader-over #kp-content[data-columns="2"] .kp-continuous .kp-page{min-width:0;min-height:240px}
+#nino-pages.kp-reader-over #kp-content[data-columns="2"] .kp-continuous .kp-ta{min-height:180px}
+#nino-pages.kp-reader-over .kp-single .kp-page{width:100%}
+@media(max-width:560px){#nino-pages.kp-reader-over #kp-content[data-columns="2"] .kp-continuous{grid-template-columns:minmax(0,1fr)}#nino-pages.kp-reader-over .kp-tools{justify-content:flex-start;gap:8px}#nino-pages.kp-reader-over .kp-cont-settings select{max-width:100px}}
