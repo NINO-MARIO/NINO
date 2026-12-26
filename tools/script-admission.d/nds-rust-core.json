@@ -31,6 +31,58 @@
       ]
     },
     {
+      "path": "tools/ci/build-nds.sh",
+      "change": "M",
+      "purpose": "Build the NDS browser core through the maintained Rust/WASM builder.",
+      "rationale": "The emulator source has migrated to Rust and the shared package path must not invoke the removed Go implementation or a test-only fallback.",
+      "reuse_check": "Delegates to tools/nds-rust/build-web.sh and the existing cargo/wasm-bindgen toolchain; no second emulator implementation or build pipeline.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NDS-GO-BUILD-HELPER"
+      ]
+    },
+    {
+      "path": "tools/ci/prepare-web.sh",
+      "change": "M",
+      "purpose": "Prepare the shared web bundle and include the generated Rust NDS WASM package and offline manifest entries.",
+      "rationale": "The Android APK and OTA bundle share this preparation path and must ship the same Rust core assets and complete offline cache manifest.",
+      "reuse_check": "Extends the existing web preparation script and existing manifest generator; no duplicate packaging path.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NDS-WEB-PACKAGER-ENTRYPOINT"
+      ]
+    },
+    {
+      "path": "tools/nds-rust/build-web.sh",
+      "change": "A",
+      "purpose": "Compile the maintained Rust NDS crate for wasm32 and generate the browser binding package.",
+      "rationale": "This is the only maintained NDS emulator build path used by the browser and Android package.",
+      "reuse_check": "Uses the existing Rust crate and pinned wasm-bindgen CLI; no new emulator implementation or runtime dependency.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/nds-rust/wasm-smoke.mjs",
+      "change": "A",
+      "purpose": "Smoke-test the Node WASM binding for ROM boot, frame rendering, save RAM and savestate round-trip.",
+      "rationale": "The generated emulator binding needs a direct engine-level test independent of browser UI mocks.",
+      "reuse_check": "Uses the Node target from the existing wasm-bindgen CLI and NINO synthetic test ROM fixture; no additional test framework.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
       "path": "tools/test/nds-flow.test.js",
       "change": "M",
       "purpose": "Browser regression for the Rust room's missing-core state, local cartridge import, HLE setup and game entry.",
