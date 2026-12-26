@@ -17,11 +17,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     const before = await page.evaluate(b => ({ skill: window.ninoLib.fs.read(b + 'Skill.md'), nb: window.ninoLib.fs.read(b + 'notebook.md') }), BOOK);
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
     await page.waitForFunction(() => !!document.querySelector('#sh-kp') && !!document.querySelector('#sh-reader'));
-    await page.click('#sh-reader');
-    await page.waitForSelector('#nino-pages .kp-book');
-    ok(await page.locator('#nino-pages .kp-spread').count() === 1, 'original two-page library view remains available from its original button');
-    await page.click('#nino-pages [data-act="close"]');
-    await page.click('#sh-reader');
+    await page.click('#sh-kp');
     await page.waitForSelector('#nino-pages .kp-book');
     ok(await page.locator('#nino-pages .kp-spread').count() === 1, 'original two-page library view remains available from its original button');
     await page.click('#nino-pages [data-act="close"]');
