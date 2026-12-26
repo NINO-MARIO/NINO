@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the Rust NDS WebAssembly core into the prepared web tree.
-# The browser never falls back to the old Go test stub or an unverified core.
+# The NDS room and package build use only this Rust core.
 set -euo pipefail
 DEST="${1:?destination web root}"
 REPO="$(pwd)"
