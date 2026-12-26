@@ -485,10 +485,14 @@
         {
           "path": "tools/test/web.test.js",
           "anchors": [
-            "NDS room has a single emulator startup path",
-            "NDS room validates the emulator contract before activation",
-            "NDS room activates the core only after contract validation",
-            "NDS room restores locally stored firmware after core activation"
+            "NDS browser adapter imports the Rust WASM module",
+            "NDS browser adapter validates the newly constructed Rust core",
+            "NDS browser adapter exposes the core only after contract validation",
+            "NDS room exposes both DS displays",
+            "NDS lower display is the real stylus input surface",
+            "NDS player accepts standard Gamepad API input",
+            "NDS player exposes savestate save and restore",
+            "NDS player supports persistent dual-screen layout"
           ]
         }
       ],
@@ -507,10 +511,10 @@
         {
           "path": "tools/test/web.test.js",
           "anchors": [
-            "NDS player polls standard Gamepad API input",
-            "NDS player exposes a pointer-driven touchpad",
+            "NDS lower display is the real stylus input surface",
+            "NDS player accepts standard Gamepad API input",
             "NDS player exposes savestate save and restore",
-            "NDS player forwards stylus coordinates to the emulator core"
+            "NDS player supports persistent dual-screen layout"
           ]
         }
       ],
@@ -529,14 +533,14 @@
         {
           "path": "tools/test/web.test.js",
           "anchors": [
-            "legacy NDS build helper compiles the Go webcore from the existing source tree"
+            "NDS build helper selects the Rust WASM builder"
           ]
         }
       ],
       "status": "direct",
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
-      "limits": "This evidence pins the existing main-branch Go build helper before replacement. It does not certify the replacement Rust build, commercial-ROM compatibility, audio, or Android device behavior."
+      "limits": "Candidate assertions pin the Rust replacement builder and removal of the legacy Go source tree. They do not certify commercial-ROM compatibility, audio or physical Android behavior."
     },
     {
       "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
@@ -548,14 +552,14 @@
         {
           "path": "tools/test/web.test.js",
           "anchors": [
-            "web packager delegates NDS compilation to the shared build helper"
+            "web packager builds Rust WASM and regenerates offline manifests"
           ]
         }
       ],
       "status": "direct",
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
-      "limits": "This evidence pins the existing web-packaging handoff before replacement. It does not certify the candidate Rust WASM output, offline manifest correctness, or Android device behavior."
+      "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
     }
   ],
   "coverage_gaps": [

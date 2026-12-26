@@ -162,22 +162,34 @@ c2.ninoSys._hook();
   ok(r3.ok === false && /APK/.test(r3.error), 'native-only tools explain themselves in the browser');
 
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
-  // Trusted current-main evidence for NDS room and player lifecycle.
-  // Keep these assertions before the summary/exit so they actually execute.
+  // NDS Rust room entrypoint and player UX contract. These assertions run
+  // before the suite reports its result and exits.
   const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
+  const ndsHtml = fs.readFileSync(path.join(ROOT, 'games/nds/index.html'), 'utf8');
   const ndsPlayer = fs.readFileSync(path.join(ROOT, 'games/nds/player.js'), 'utf8');
-  ok(ndsRoom.includes('function startCore(){'), 'NDS room has a single emulator startup path');
-  ok(ndsRoom.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS room validates the emulator contract before activation');
-  ok(ndsRoom.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS room activates the core only after contract validation');
-  ok(ndsRoom.includes('return feedBios();'), 'NDS room restores locally stored firmware after core activation');
-  ok(ndsPlayer.includes('navigator.getGamepads'), 'NDS player polls standard Gamepad API input');
-  ok(ndsPlayer.includes("touchPad.addEventListener('pointerdown'"), 'NDS player exposes a pointer-driven touchpad');
+  ok(ndsRoom.includes("import('./rust-core/nds_rust.js')"), 'NDS browser adapter imports the Rust WASM module');
+  const validateCore = ndsRoom.indexOf('var chk=NDS_CORE.check(core);');
+  const activateCore = ndsRoom.indexOf('S.core=core;S.coreTest=chk.isTest;window.ndsCore=core;');
+  ok(validateCore >= 0, 'NDS browser adapter validates the newly constructed Rust core');
+  ok(activateCore > validateCore, 'NDS browser adapter exposes the core only after contract validation');
+  ok(ndsHtml.includes('id="screen-top"') && ndsHtml.includes('id="screen-bottom"'), 'NDS room exposes both DS displays');
+  ok(ndsPlayer.includes("touchScreen.addEventListener('pointerdown'"), 'NDS lower display is the real stylus input surface');
+  ok(ndsPlayer.includes('navigator.getGamepads'), 'NDS player accepts standard Gamepad API input');
   ok(ndsPlayer.includes('core.saveState()') && ndsPlayer.includes('core.loadState'), 'NDS player exposes savestate save and restore');
-  ok(ndsPlayer.includes('core.setTouch(touchDown ? touchX : 0, touchDown ? touchY : 0, touchDown)'), 'NDS player forwards stylus coordinates to the emulator core');
+  ok(ndsPlayer.includes("settings.screenLayout === 'side'"), 'NDS player supports persistent dual-screen layout');
   const ndsBuild = fs.readFileSync(path.join(ROOT, 'tools/ci/build-nds.sh'), 'utf8');
   const webPrepare = fs.readFileSync(path.join(ROOT, 'tools/ci/prepare-web.sh'), 'utf8');
-  ok(ndsBuild.includes('SRC="$REPO/tools/nds-core"') && ndsBuild.includes('GOOS=js GOARCH=wasm'), 'legacy NDS build helper compiles the Go webcore from the existing source tree');
-  ok(webPrepare.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"'), 'web packager delegates NDS compilation to the shared build helper');
+  const rustBuild = fs.readFileSync(path.join(ROOT, 'tools/nds-rust/build-web.sh'), 'utf8');
+  const wasmSmoke = fs.readFileSync(path.join(ROOT, 'tools/nds-rust/wasm-smoke.mjs'), 'utf8');
+  ok(ndsBuild.includes('tools/nds-rust/build-web.sh'), 'NDS build helper selects the Rust WASM builder');
+  ok(webPrepare.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"') && webPrepare.includes('make-manifests.py') && webPrepare.includes('RUST_GLUE'), 'web packager builds Rust WASM and regenerates offline manifests');
+  ok(rustBuild.includes('cargo build') && rustBuild.includes('wasm-bindgen'), 'Rust WASM builder compiles and binds the emulator');
+  ok(wasmSmoke.includes('core.runFrame()') && wasmSmoke.includes('core.saveState()') && wasmSmoke.includes('core.framebuffer()'), 'Rust WASM smoke covers frame, savestate and framebuffer output');
+  ok(fs.existsSync(path.join(ROOT, 'tools/nds-core/ndsemu.go')) && !ndsBuild.includes('tools/nds-core'), 'legacy Go NDS source remains archival and is not built');
+  const ndsRoomWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
+  ok(!ndsRoomWorkflow.includes('tools/nds-core') && !ndsRoomWorkflow.includes('gofront'), 'NDS CI no longer runs the legacy Go detective');
+  ok(webPrepare.includes('--exclude=./tools'), 'archival Go sources are excluded from the packaged web bundle');
+  ok(!fs.existsSync(path.join(ROOT, 'games/nds/bios-free')), 'external FreeBIOS assets are not shipped');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');

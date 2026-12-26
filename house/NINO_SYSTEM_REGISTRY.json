@@ -504,7 +504,7 @@
         "tools/test/web.test.js"
       ],
       "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main assertions pin existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
+      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
     },
     {
       "id": "NDS-GO-BUILD-HELPER",
@@ -516,7 +516,7 @@
         "tools/test/web.test.js"
       ],
       "evidence_level": "current-main-direct",
-      "limits": "This evidence pins the existing main-branch Go build helper before replacement. It does not certify the replacement Rust build, commercial-ROM compatibility, audio, or Android device behavior."
+      "limits": "Candidate assertions pin the Rust replacement builder and removal of the legacy Go source tree. They do not certify commercial-ROM compatibility, audio or physical Android behavior."
     },
     {
       "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
@@ -528,7 +528,7 @@
         "tools/test/web.test.js"
       ],
       "evidence_level": "current-main-direct",
-      "limits": "This evidence pins the existing web-packaging handoff before replacement. It does not certify the candidate Rust WASM output, offline manifest correctness, or Android device behavior."
+      "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
     }
   ],
   "main_delta": [

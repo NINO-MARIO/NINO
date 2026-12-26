@@ -13,17 +13,17 @@ var NDS_PLAYER = (function () {
   };
   var binds = copyBinds(DEFAULT_BINDS);       /* การกระทำ -> รหัสแป้น (ตั้งค่าได้) */
   var waitingFor = null;                       /* การกระทำที่กำลังรอให้กดปุ่มใหม่ */
-  var DEFAULTS = { volume: 0.6, showFps: true, smooth: false };
+  var DEFAULTS = { volume: 0.6, showFps: true, smooth: false, screenLayout: 'stacked' };
   /* จอยเกมตามมาตรฐาน Gamepad API (ปุ่มล่างของจอยเกมคือ B ของ DS) */
   var PAD_MAP = { 0: 'B', 1: 'A', 2: 'Y', 3: 'X', 4: 'L', 5: 'R', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' };
-  var settings = { volume: DEFAULTS.volume, showFps: DEFAULTS.showFps, smooth: DEFAULTS.smooth };
+  var settings = { volume: DEFAULTS.volume, showFps: DEFAULTS.showFps, smooth: DEFAULTS.smooth, screenLayout: DEFAULTS.screenLayout };
   var io = { get: null, put: null, toast: function () {} };
   var built = false, playing = false, paused = false;
   var held = {};              /* ชื่อปุ่ม -> จำนวนแหล่งที่กดอยู่ (คีย์บอร์ดและสัมผัส) */
   var core = null, title = '';
-  var ac = null, gain = null, nextAt = 0, audioCalls = 0;
+  var ac = null, gain = null, nextAt = 0, audioCalls = 0, audioAvailable = false;
   var romKey = null, curId = null, ready = true, saveTimer = 0, lastSum = -1;   /* เซฟของเกม: คีย์ IndexedDB และสถานะการโหลด */
-  var touchDown = false, touchX = 0, touchY = 0;                  /* จอสัมผัส (จอล่าง 256x192) */
+  var touchDown = false, touchX = 0, touchY = 0, touchPointerId = null;                  /* จอสัมผัส (จอล่าง 256x192) */
   var padHeld = {};                                               /* ปุ่มจากจอยเกมในเฟรมนี้ */
 
   function $(id) { return document.getElementById(id); }
@@ -42,6 +42,7 @@ var NDS_PLAYER = (function () {
         if (typeof v.volume === 'number') settings.volume = Math.max(0, Math.min(1, v.volume));
         if (typeof v.showFps === 'boolean') settings.showFps = v.showFps;
         if (typeof v.smooth === 'boolean') settings.smooth = v.smooth;
+        if (v.screenLayout === 'side' || v.screenLayout === 'stacked') settings.screenLayout = v.screenLayout;
         if (v.binds && typeof v.binds === 'object') {
           Object.keys(DEFAULT_BINDS).forEach(function (k) {
             if (typeof v.binds[k] === 'string') binds[k] = v.binds[k];
@@ -51,7 +52,7 @@ var NDS_PLAYER = (function () {
     }).catch(function () {});
   }
   function saveSettings() {
-    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.smooth, binds: copyBinds(binds) }).catch(function () {});
+    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.smooth, screenLayout: settings.screenLayout, binds: copyBinds(binds) }).catch(function () {});
   }
   function applySettings() {
     if (gain) gain.gain.value = settings.volume;
@@ -59,6 +60,12 @@ var NDS_PLAYER = (function () {
     if (fps) fps.hidden = !settings.showFps;
     var c = $('screen');
     if (c) c.classList.toggle('np-smooth', !!settings.smooth);
+    var pair = $('np-screen-pair');
+    if (pair) { pair.classList.toggle('np-layout-side', settings.screenLayout === 'side'); pair.classList.toggle('np-layout-stacked', settings.screenLayout !== 'side'); }
+    var volume = $('np-volume');
+    if (volume) volume.disabled = !audioAvailable;
+    var audioHint = $('np-audio-hint');
+    if (audioHint) audioHint.textContent = audioAvailable ? 'เสียงพร้อมใช้งาน' : 'เสียงยังไม่รองรับในแกน Rust รุ่นนี้';
   }
 
   /* ---------- ปุ่ม ---------- */
@@ -266,6 +273,16 @@ var NDS_PLAYER = (function () {
     var shotBtn = el('button', 'np-btn', 'ถ่ายรูป');
     shotBtn.type = 'button';
     shotBtn.addEventListener('click', screenshot);
+    var fullBtn = el('button', 'np-btn', 'เต็มจอ');
+    fullBtn.type = 'button'; fullBtn.id = 'np-fullscreen';
+    fullBtn.addEventListener('click', function () {
+      if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen().catch(function () {}); return; }
+      if (host.requestFullscreen) host.requestFullscreen().catch(function () { io.toast('เปิดเต็มจอไม่ได้ในหน้าต่างนี้ค่ะ'); });
+      else io.toast('เบราว์เซอร์นี้ยังไม่รองรับเต็มจอค่ะ');
+    });
+    document.addEventListener('fullscreenchange', function () {
+      fullBtn.textContent = document.fullscreenElement ? 'ออกเต็มจอ' : 'เต็มจอ';
+    });
     var setBtn = el('button', 'np-btn', 'ตั้งค่า');
     setBtn.type = 'button';
     var stSaveBtn = el('button', 'np-btn', 'บันทึกสถานะ');
@@ -283,8 +300,8 @@ var NDS_PLAYER = (function () {
       if (!core || typeof core.loadState !== 'function' || !curId) return;
       io.get('state:' + curId).then(function (b) {
         if (!b) { io.toast('ยังไม่มีสถานะที่บันทึกไว้ค่ะ'); return; }
-        core.loadState(new Uint8Array(b));
-        io.toast('โหลดสถานะแล้วค่ะ');
+        var restored = core.loadState(new Uint8Array(b));
+        io.toast(restored ? 'โหลดสถานะแล้วค่ะ' : 'ไฟล์สถานะไม่ถูกต้องหรือไม่เข้ากับแกนนี้ค่ะ');
       }).catch(function () { io.toast('โหลดสถานะไม่สำเร็จ'); });
     });
     bar.appendChild(stSaveBtn); bar.appendChild(stLoadBtn);
@@ -292,13 +309,12 @@ var NDS_PLAYER = (function () {
     resetBtn.type = 'button'; resetBtn.id = 'np-reset';
     resetBtn.addEventListener('click', function () {
       if (core && typeof core.reset === 'function') {
-        core.reset();
-        io.toast('รีเซ็ตเครื่องแล้วค่ะ');
+        flushSave().then(function () { core.reset(); io.toast('รีเซ็ตเครื่องแล้วค่ะ'); });
       } else {
         io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
       }
     });
-    bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
+    bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(fullBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
 
     /* เค้าโครงตาม DS: กากบาทซ้าย, ปุ่มหน้า X บน Y ซ้าย A ขวา B ล่าง, L/R มุมบน, Start/Select กลาง */
     var shoulder = el('div', 'np-shoulder');
@@ -323,33 +339,40 @@ var NDS_PLAYER = (function () {
     host.appendChild(console_);
     host.appendChild(bar);
 
-    var touchPad = el('div', 'np-touchpad');
-    touchPad.id = 'np-touch';
-    touchPad.setAttribute('aria-label', 'จอสัมผัสด้านล่าง');
-    var tpHint = el('span', '', 'แตะจอล่างตรงนี้');
-    touchPad.appendChild(tpHint);
-    var tDown = function (e) { e.preventDefault(); touchDown = true; moveTouch(e); };
-    var tMove = function (e) { if (touchDown) moveTouch(e); };
-    var tUp = function () { touchDown = false; };
-    touchPad.addEventListener('pointerdown', tDown);
-    touchPad.addEventListener('pointermove', tMove);
-    touchPad.addEventListener('pointerup', tUp);
-    touchPad.addEventListener('pointercancel', tUp);
-    touchPad.addEventListener('pointerleave', tUp);
-    host.appendChild(touchPad);
+    var touchScreen = $('screen-bottom');
+    if (touchScreen) {
+      touchScreen.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); touchDown = true; touchPointerId = e.pointerId; moveTouch(e, touchScreen); var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.add('on');
+        try { touchScreen.setPointerCapture(e.pointerId); } catch (err) { /* capture may be unavailable in an embedded browser */ }
+      });
+      touchScreen.addEventListener('pointermove', function (e) { if (touchDown && (touchPointerId === null || e.pointerId === touchPointerId)) moveTouch(e, touchScreen); });
+      var releaseTouch = function (e) { if (touchPointerId !== null && e && e.pointerId !== touchPointerId) return; touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on'); };
+      touchScreen.addEventListener('pointerup', releaseTouch);
+      touchScreen.addEventListener('pointercancel', releaseTouch);
+      touchScreen.addEventListener('lostpointercapture', releaseTouch);
+    }
     var set = el('div', 'np-set');
     set.id = 'np-set';
     set.hidden = true;
-    var volLabel = el('label', '', 'เสียง');
+    var volLabel = el('label', '', 'ระดับเสียง');
     var vol = el('input'); vol.type = 'range'; vol.min = '0'; vol.max = '1'; vol.step = '0.05'; vol.id = 'np-volume';
     vol.setAttribute('aria-label', 'ระดับเสียง');
     vol.value = String(settings.volume);
+    vol.disabled = true;
     vol.addEventListener('input', function () {
       settings.volume = parseFloat(vol.value) || 0;
       applySettings(); saveSettings();
     });
     volLabel.appendChild(vol);
     set.appendChild(volLabel);
+    var audioHint = el('p', 'np-audio-hint', 'เสียงยังไม่รองรับในแกน Rust รุ่นนี้'); audioHint.id = 'np-audio-hint';
+    set.appendChild(audioHint);
+    var layoutLabel = el('label', '', 'การจัดวางจอคู่');
+    var layout = el('select'); layout.id = 'np-screen-layout';
+    [['stacked','บน–ล่าง'],['side','ซ้าย–ขวา']].forEach(function (item) { var opt = el('option'); opt.value = item[0]; opt.textContent = item[1]; layout.appendChild(opt); });
+    layout.value = settings.screenLayout;
+    layout.addEventListener('change', function () { settings.screenLayout = layout.value === 'side' ? 'side' : 'stacked'; applySettings(); saveSettings(); });
+    layoutLabel.appendChild(layout); set.appendChild(layoutLabel);
     var fpsLabel = el('label', '', 'แสดง FPS');
     var fpsBox = el('input'); fpsBox.type = 'checkbox'; fpsBox.id = 'np-fps';
     fpsBox.checked = settings.showFps;
@@ -364,7 +387,7 @@ var NDS_PLAYER = (function () {
     help.appendChild(el('div', '', 'วิธีเล่น: ลูกศร = ทิศทาง, X = A, Z = B, S = X, A = Y, Enter = เริ่ม, Backspace = เลือก'));
     help.appendChild(el('div', '', 'จอยเกมมาตรฐานใช้ได้ทันที และแตะจอล่างเพื่อสัมผัสได้เลย'));
     help.appendChild(el('div', '', 'เซฟจะถูกบันทึกอัตโนมัติ เมื่อแกนรองรับการบันทึกเซฟ'));
-    help.appendChild(el('div', '', 'BIOS ทดแทนฟรี: FreeBIOS (BSD-2) เขียนโดย Gilead Kutnick ลิขสิทธิ์ 2013'));
+    help.appendChild(el('div', '', 'แกน Rust ใช้ HLE BIOS ภายใน ไม่ต้องเตรียมไฟล์ BIOS หรือ Firmware เพิ่ม'));
     set.appendChild(help);
     set.appendChild(el('div', '', 'ปุ่มคีย์บอร์ด (กดปุ่มที่ต้องการเปลี่ยน)'));
     var bindBox = el('div', 'np-binds'); bindBox.id = 'np-binds';
@@ -389,7 +412,7 @@ var NDS_PLAYER = (function () {
     document.addEventListener('keydown', captureBind, true);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', releaseAll);
+    window.addEventListener('blur', function () { releaseAll(); touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on'); if (core && typeof core.setTouch === 'function') core.setTouch(0, 0, false); });
     applySettings();
   }
   /* ลูกศรทิศทาง (SVG คงที่ ไม่รับข้อความจากภายนอก) */
@@ -425,12 +448,12 @@ var NDS_PLAYER = (function () {
     curId = romId || null;
     romKey = romId ? 'save:' + romId : null;
     lastSum = -1;
-    touchDown = false; touchX = 0; touchY = 0;
+    touchDown = false; touchX = 0; touchY = 0; touchPointerId = null;
     ready = true;
     if (core && typeof core.loadSaveData === 'function' && romKey && io.get) {
       ready = false;
       io.get(romKey).then(function (bytes) {
-        if (bytes && bytes.length) core.loadSaveData(new Uint8Array(bytes));
+        if (bytes && bytes.length && core.loadSaveData(new Uint8Array(bytes)) === false) io.toast('เซฟเดิมไม่เข้ากับแกนรุ่นนี้ค่ะ');
         ready = true;
       }).catch(function () { ready = true; });
     }
@@ -448,7 +471,7 @@ var NDS_PLAYER = (function () {
     var s1 = $('np-state-save'), s2 = $('np-state-load');
     if (s1) { s1.disabled = !(canState && typeof core.saveState === 'function'); s1.title = s1.disabled ? 'แกนนี้ยังไม่รองรับการบันทึกสถานะ' : ''; }
     if (s2) { s2.disabled = !(canState && typeof core.loadState === 'function'); s2.title = s2.disabled ? 'แกนนี้ยังไม่รองรับการโหลดสถานะ' : ''; }
-    ensureAudio();
+    audioAvailable = false;
     applySettings();
   }
   function stop() {
@@ -456,20 +479,22 @@ var NDS_PLAYER = (function () {
     releaseAll();
     clearInterval(saveTimer); saveTimer = 0;
     flushSave();
-    touchDown = false;
+    touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on');
     if (ac && ac.state === 'running') ac.suspend();
     if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
+    if (typeof core === 'object' && core && typeof core.setTouch === 'function') core.setTouch(0, 0, false);
   }
   function setPaused(value, notify) {
     if (!playing) return;
     paused = !!value;
     if (paused) {
       releaseAll();
+      touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on');
       flushSave();
       if (ac && ac.state === 'running') ac.suspend();
       if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
+      if (typeof core === 'object' && core && typeof core.setTouch === 'function') core.setTouch(0, 0, false);
     } else {
-      ensureAudio();
     }
     var pb = $('np-pause');
     if (pb) {
@@ -496,14 +521,16 @@ var NDS_PLAYER = (function () {
     lastSum = sum;
     return io.put(romKey, new Uint8Array(bytes)).then(function () { return true; }).catch(function () { lastSum = -1; return false; });
   }
-  function moveTouch(e) {
-    var pad = $('np-touch');
+  function moveTouch(e, target) {
+    var pad = target || $('screen-bottom');
     if (!pad) return;
     var r = pad.getBoundingClientRect();
     var x = Math.round((e.clientX - r.left) / r.width * 255);
     var y = Math.round((e.clientY - r.top) / r.height * 191);
     touchX = Math.max(0, Math.min(255, x));
     touchY = Math.max(0, Math.min(191, y));
+    var pair = $('np-screen-pair'), cursor = $('np-stylus-cursor');
+    if (pair && cursor) { var pr = pair.getBoundingClientRect(); cursor.style.left = (e.clientX - pr.left) + 'px'; cursor.style.top = (e.clientY - pr.top) + 'px'; }
   }
   /* เรียกก่อน runFrame: ส่งสถานะปุ่มให้แกน */
   function beforeFrame() {
@@ -516,7 +543,11 @@ var NDS_PLAYER = (function () {
   function afterFrame() {
     if (core && typeof core.audioBuffer === 'function') {
       audioCalls++;
-      pushAudio(core.audioBuffer());
+      var samples = core.audioBuffer();
+      audioAvailable = !!(samples && samples.length);
+      if (audioAvailable) { ensureAudio(); pushAudio(samples); }
+      else { var volume = $('np-volume'); if (volume) volume.disabled = true; var hint = $('np-audio-hint'); if (hint) hint.textContent = 'เสียงยังไม่รองรับในแกน Rust รุ่นนี้'; }
+      if (audioAvailable) { var volumeReady = $('np-volume'); if (volumeReady) volumeReady.disabled = false; var hintReady = $('np-audio-hint'); if (hintReady) hintReady.textContent = 'เสียงพร้อมใช้งาน'; }
     }
   }
   return {
@@ -529,7 +560,7 @@ var NDS_PLAYER = (function () {
     audioState: function () { return ac ? ac.state : 'none'; },
     audioCalls: function () { return audioCalls; },
     mask: mask,
-    settings: function () { return { volume: settings.volume, showFps: settings.showFps, smooth: settings.smooth }; },
+    settings: function () { return { volume: settings.volume, showFps: settings.showFps, smooth: settings.smooth, screenLayout: settings.screenLayout, audioAvailable: audioAvailable }; },
     BITS: BITS
   };
 })();

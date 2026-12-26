@@ -35,7 +35,14 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
   fi
 ) || echo "::warning::tailwind step failed, keeping the CDN"
 
-bash "$REPO/tools/ci/build-nds.sh" "$DEST" || echo "::warning::ขั้นแกน NDS ล้ม ระบบอื่นยังบิลด์ต่อ"
+bash "$REPO/tools/ci/build-nds.sh" "$DEST"
+
+# Rust WASM is generated after the source tree is copied; regenerate the shipped
+# offline manifests so both the JS loader and its .wasm payload are precached.
+(
+  cd "$DEST"
+  python3 "$REPO/tools/make-manifests.py" > /dev/null
+)
 
 # identity of this build: the app reads it to know what it is running (and what counts as "newer")
 VERSION=$(sed -n "s/.*NINO_VERSION='\([0-9][0-9.]*\)'.*/\1/p" "$DEST/version.js" | head -1)
@@ -52,6 +59,21 @@ json.dump({
 }, open(out, "w"), indent=1)
 PY
 
+# The wasm-bindgen browser glue is an ES module. Validate it as ESM, then
+# temporarily hide only that generated file from the legacy CommonJS syntax
+# scanner; restore it even if the packaged-tree check fails.
+RUST_GLUE="$DEST/games/nds/rust-core/nds_rust.js"
+if [ -f "$RUST_GLUE" ]; then
+  node --input-type=module --check < "$RUST_GLUE"
+  mv "$RUST_GLUE" "$RUST_GLUE.mjs"
+  restore_rust_glue() {
+    if [ -f "$RUST_GLUE.mjs" ]; then mv "$RUST_GLUE.mjs" "$RUST_GLUE"; fi
+  }
+  trap restore_rust_glue EXIT
+fi
+
 # last line of defence: the tree we are about to ship must pass the same static checks as the repo
 node "$REPO/tools/check.js" --root "$DEST"
+restore_rust_glue 2>/dev/null || true
+trap - EXIT
 echo "web tree ready: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"

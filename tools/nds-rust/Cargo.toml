@@ -1,0 +1,23 @@
+[package]
+name = "nds-rust-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Pure Rust Nintendo DS emulator core for NINO"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+bincode = { version = "2", features = ["serde"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.105"
+js-sys = "=0.3.82"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
