@@ -26,6 +26,14 @@ function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
 check('all required exact-head checks succeed', () => {
   assert.strictEqual(judge(allRequired()).ok, true);
 });
+check('NDS Rust core requires the single current workflow check name', () => {
+  const current = 'nds-core / Rust NDS core (native tests + WebAssembly)';
+  assert.ok(REQUIRED_CHECKS.includes(current));
+  assert.ok(!REQUIRED_CHECKS.includes('nds-core / probe-engine'));
+  assert.ok(!REQUIRED_CHECKS.includes('nds-core / build-wasm'));
+  assert.strictEqual(REQUIRED_CHECKS.filter(name => name.startsWith('nds-core /')).length, 1);
+  assert.strictEqual(judge(allRequired().filter(x => x.name !== current)).ok, false);
+});
 check('empty or missing check-runs fail closed', () => {
   assert.strictEqual(judge([]).ok, false);
   assert.strictEqual(judge(null).ok, false);
