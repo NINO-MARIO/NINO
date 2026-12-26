@@ -246,44 +246,7 @@ export ANDROID_SERIAL
 nino_adb_guard_init
 if adb shell input tap 31 94; then echo "offline tap unexpectedly passed"; exit 1; fi
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recoverable offline command poisoned transport"; exit 1; }
-[ "$(grep -c '^shell input tap 31 94
-cat > "$TMP/adb-offline" <<SH
-#!/usr/bin/env bash
-echo called >> "$TMP/offline-count"
-echo "error: device 'emulator-5554' not found" >&2
-exit 1
-SH
-chmod +x "$TMP/adb-offline"
-NINO_ADB_BIN="$TMP/adb-offline"
-nino_adb_guard_init
-# The simulator uses command substitutions and pipelines; the shared state file
-# must propagate disconnect state out of those subshells.
-if OUTPUT="$(adb shell getprop 2>&1 | cat)"; then echo "offline ADB unexpectedly passed"; exit 1; fi
-grep -q "device 'emulator-5554' not found" <<< "$OUTPUT" || { echo "disconnect diagnostic was lost"; exit 1; }
-[ "$(cat "$NINO_ADB_STATE_FILE")" = "unavailable" ] || { echo "disconnect state did not persist across the pipeline"; exit 1; }
-if adb shell logcat; then echo "second offline ADB unexpectedly passed"; exit 1; fi
-[ "$(wc -l < "$TMP/offline-count")" -eq 1 ] || { echo "ADB commands were not suppressed after disconnect"; exit 1; }
-[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "parent shell did not observe persisted disconnect state"; exit 1; }
-
-# A hung ADB process is terminated within the configured bound and suppresses later calls.
-cat > "$TMP/adb-slow" <<'SH'
-#!/usr/bin/env bash
-sleep 10
-SH
-chmod +x "$TMP/adb-slow"
-NINO_ADB_BIN="$TMP/adb-slow"
-ADB_COMMAND_TIMEOUT=1
-nino_adb_guard_init
-START=$SECONDS
-if adb devices; then echo "timed-out ADB unexpectedly passed"; exit 1; fi
-ELAPSED=$((SECONDS - START))
-[ "$ELAPSED" -le 6 ] || { echo "ADB timeout exceeded bound: ${ELAPSED}s"; exit 1; }
-[ "$NINO_ADB_UNAVAILABLE" -eq 1 ]
-STATE_FILE="$NINO_ADB_STATE_FILE"
-nino_adb_guard_cleanup
-[ ! -e "$STATE_FILE" ] || { echo "ADB guard state file was not cleaned up"; exit 1; }
-echo "Flux-Sim ADB guard tests: PASS"
- "$TMP/command-recover-log")" -eq 1 ] || { echo "state-changing command was replayed"; exit 1; }
+[ "$(grep -Fxc "shell input tap 31 94" "$TMP/command-recover-log")" -eq 1 ] || { echo "state-changing command was replayed"; exit 1; }
 adb devices >/dev/null || { echo "transport was not usable after bounded offline recovery"; exit 1; }
 nino_adb_guard_cleanup
 unset ANDROID_SERIAL
