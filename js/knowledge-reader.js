@@ -246,4 +246,37 @@
         view.open(dir);
     };
     base.closeReader = function () { if (view) view.close(); };
+
+    // Add the Reader as a sibling control; do not replace the existing two-page button/API.
+    function decorateBook(dir) {
+        if (typeof document === 'undefined') return;
+        var box = document.getElementById('nino-shelf-book');
+        if (!box) return;
+        var sub = box.querySelector('.sh-sub');
+        dir = String(dir || (sub && sub.textContent) || '').trim();
+        if (!/^skills\/[^/]+\/[^/]+\/[^/]+\/?$/.test(dir)) return;
+        if (dir.charAt(dir.length - 1) !== '/') dir += '/';
+        var legacy = box.querySelector('#sh-kp');
+        var foot = box.querySelector('.sh-foot');
+        if (!legacy || !foot) return;
+        var button = box.querySelector('#sh-reader');
+        if (!button) {
+            button = document.createElement('button');
+            button.type = 'button';
+            button.id = 'sh-reader';
+            button.className = legacy.className;
+            button.textContent = 'Reader ใหม่';
+            button.setAttribute('aria-label', 'เปิด Reader รูปแบบใหม่');
+            legacy.insertAdjacentElement('afterend', button);
+        }
+        button.onclick = function () { base.openReader(dir); };
+    }
+    if (window.ninoShelf && typeof window.ninoShelf.openBook === 'function') {
+        var originalOpenBook = window.ninoShelf.openBook;
+        window.ninoShelf.openBook = function (dir, focus) {
+            var result = originalOpenBook.apply(this, arguments);
+            decorateBook(dir);
+            return result;
+        };
+    }
 })();
