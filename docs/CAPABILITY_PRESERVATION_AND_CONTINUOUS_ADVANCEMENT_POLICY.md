@@ -98,3 +98,31 @@ This document is a repository governance policy. It does not grant new permissio
 **Execution loop:** understand the requested outcome → inspect live state and existing capabilities → identify assumptions and failure modes → choose the smallest safe reuse/integration path → implement immediately → test changed and preserved behavior → verify exact-head evidence → report actual results and the next action. A report must separate completed work, unverified work, blockers, and actions not run.
 
 These rules operate through the existing Creator Intent Protocol, repository ownership, security, privacy, protected-path, CI, and approval controls. They do not grant new permissions, authorize protected changes, or create a second governance system.
+
+
+## 10. Goal-level completion — prevent false completion by fragmentation
+
+**Core invariant:** Completion belongs to the creator's requested outcome, not to the number or status of implementation units. Splitting work is an execution technique; it must never redefine, shrink, or silently replace the requested outcome.
+
+1. **Keep one canonical outcome.** For each user request, preserve a concise goal statement and its observable acceptance criteria. Derive implementation tasks from that goal; do not let task cards, branches, PRs, agents, or workflow jobs become substitute definitions of success.
+2. **Decomposition is not completion.** Work may be split or parallelized when this improves ownership, safety, review, or execution. A subtask passing its own tests proves only that subtask's tested contract. It does not prove that the subtasks are integrated, that their dependencies work together, or that the requested outcome exists end to end.
+3. **Never use activity or queue counts as outcome evidence.** The number of closed issues, merged PRs, completed jobs, green checks, commits, or empty work queues is not a completion metric. Closing or merging records for housekeeping must not change the truth about unfinished functionality.
+4. **Require integration-level verification.** Before declaring the requested outcome complete, reconcile the original acceptance criteria against the actual integrated state on the current target branch. Verify relevant cross-component paths, data and state flow, user-visible behavior, compatibility, and preserved capabilities. Run suitable end-to-end or integration checks where available; unit tests and per-part checks remain useful but are not substitutes.
+5. **Keep failures visible across boundaries.** Do not hide a failing integration by moving code into another task, branch, PR, workflow, or status category. Record the affected goal criterion as failed, blocked, or unknown until new evidence resolves it. A skipped, cancelled, stale, unrelated, or earlier-revision check is not a pass.
+6. **Do not force artificial task or PR shapes.** Do not split work merely to make each piece independently green, reduce visible scope, clear a queue, or claim progress. Do not combine unrelated work into one oversized change merely to avoid multiple PRs. Choose boundaries based on coherent behavior, ownership, dependencies, review risk, and safe integration.
+7. **Track dependencies to the outcome.** If one part depends on another, retain that relationship until the integrated behavior is verified. A producer being merged does not mean its consumer is connected; an adapter existing does not mean messages are delivered; a feature being built does not mean it is reachable from the user interface.
+8. **Distinguish delivery states.** Keep implementation, tests, integration, merge, release, deployment, and real-device/user validation as separate claims. Only claim the states for which direct evidence exists, and bind revision-specific evidence to the exact integrated revision and target environment.
+9. **Report against the request, not the work queue.** The final report must list the requested outcomes and mark each as verified complete, partially complete, blocked, or unknown, with concise evidence. Explicitly name any omitted, deferred, or unverified criterion. Never summarize a collection of successful subtasks as “everything is done” while any requested criterion remains unresolved.
+10. **Re-open the goal when reality disagrees.** If post-merge checks, runtime behavior, user feedback, or later inspection reveals that an acceptance criterion was not met, correct the completion status and resume the missing work. A prior “done” report does not override current evidence.
+
+**Completion rule:** Declare the overall request complete only when every in-scope acceptance criterion has been verified against the integrated result at the requested delivery level. If the user asked only for a code change, do not imply release or device validation; if the user asked for a working installed build, a merged source change alone is insufficient. When evidence is unavailable, say **unknown** rather than guessing. Continue independent safe work while a criterion is blocked, but do not mark the overall goal complete.
+
+**Practical close-out checklist:**
+- [ ] The original requested outcome and acceptance criteria are still intact.
+- [ ] Every requested criterion is accounted for; none disappeared during decomposition.
+- [ ] Subtasks are integrated and their cross-component dependencies work together.
+- [ ] Relevant existing behavior and capabilities remain usable.
+- [ ] Integration/end-to-end evidence covers the combined result, not only isolated units.
+- [ ] Evidence is current and tied to the actual integrated revision/environment.
+- [ ] Release, deployment, and device validation are claimed only when directly verified.
+- [ ] The report states any remaining blocked, partial, or unknown criteria.
