@@ -84,8 +84,6 @@ async function openRoomWithGame(browser, base, withOptional) {
   page.on('pageerror', e => errs.push(String(e.message || e)));
   await page.goto(base + '/games/nds/index.html', { waitUntil: 'load' });
   await sleep(1000);
-  await page.click('#usefree');
-  await sleep(1000);
   const hdr = Buffer.alloc(0x400); hdr.write('PLAYTEST', 0, 'ascii'); hdr.write('PLTS', 12, 'ascii');
   await seedRom(page, { id: 'playtest', title: 'PLAYTEST', code: 'PLTS', size: hdr.length, name: 'nino-player-test.nds' }, hdr);
   await page.click('#shelf [data-play]');
