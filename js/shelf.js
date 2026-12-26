@@ -149,9 +149,6 @@
         var skill = F.read(dir + 'Skill.md') || '';
         var nb = F.read(dir + 'notebook.md') || '';
         var ex = LEARN() ? LEARN().readExam(dir) : null;
-        var pageCount = window.ninoPages ? window.ninoPages.count(dir) : 0;
-        var readerState = window.ninoPages ? window.ninoPages.getState(dir) : { page: 1, remember: true };
-        var resumePage = readerState.remember ? Math.min(readerState.page || 1, Math.max(1, pageCount)) : 1;
         var b = overlay('nino-shelf-book');
         b.innerHTML = '<div class="sh-bk">' +
             '<header class="sh-head"><div class="sh-title"><div class="sh-h1">' + esc(name) + '</div><div class="sh-sub">' + esc(dir) + '</div></div><button type="button" class="sh-x" id="sh-back">‹ กลับชั้น</button></header>' +
@@ -160,8 +157,7 @@
             '<section class="sh-page sh-right"><div class="sh-pagehead">สมุดจด · notebook.md</div><textarea id="sh-nb" class="sh-nbta" spellcheck="false">' + esc(nb) + '</textarea><div class="sh-actions"><button type="button" class="sh-btn" id="sh-savenb">บันทึกสมุดจด</button></div></section>' +
             '</div>' +
             '<section class="sh-examwrap"><div class="sh-h4 big">ผลสอบตอนเรียน</div>' + examHtml(ex, dir) + '</section>' +
-            '<div class="sh-reader-progress">' + (pageCount ? ('อ่านล่าสุดหน้า ' + resumePage + ' จาก ' + pageCount + (readerState.remember ? ' · บันทึกไว้ในเครื่อง' : ' · ไม่จำตำแหน่ง')) : 'เล่มนี้พร้อมสำหรับการอ่านและจดบันทึก') + '</div>' +
-            '<footer class="sh-foot"><button type="button" class="sh-btn" id="sh-kp">' + (pageCount ? ('อ่านต่อ · หน้า ' + resumePage + ' / ' + pageCount) : 'เปิดห้องอ่าน') + '</button><button type="button" class="sh-btn danger" id="sh-del">ลบเล่มนี้</button></footer>' +
+            '<footer class="sh-foot"><button type="button" class="sh-btn" id="sh-kp">คลังความรู้ (' + (window.ninoPages ? window.ninoPages.count(dir) : 0) + ' หน้า)</button><button type="button" class="sh-btn danger" id="sh-del">ลบเล่มนี้</button></footer>' +
             '</div>';
         b.querySelector('#sh-back').onclick = closeBook;
         b.querySelector('#sh-kp').onclick = function () { if (window.ninoPages) window.ninoPages.open(dir); };

@@ -127,20 +127,5 @@ function fresh() {
   ok(F.read(BOOK + 'notebook.md') === '# สมุดจด', 'notebook.md ต้องไม่เปลี่ยน');
 }
 
-// 8) Reader progress is a separate, validated per-book file.
-{
-  const { F, P } = fresh();
-  const S = P.store();
-  const saved = S.writeState(BOOK, { page: 7, mode: 'continuous', remember: true });
-  ok(saved.ok && F.read(BOOK + 'reader-state.json') === '{"schema":1,"page":1,"mode":"continuous","remember":true}', 'progress is stored in reader-state.json and clamps to available pages');
-  ok(S.readState(BOOK).page === 1 && S.readState(BOOK).mode === 'continuous', 'saved mode and progress can be restored');
-  S.writeState(BOOK, { page: 9, mode: 'single', remember: false });
-  ok(S.readState(BOOK).page === 1 && !S.readState(BOOK).remember, 'disabled progress does not retain a page number');
-  S.writeState(BOOK, { page: 2, mode: 'remote', remember: true });
-  ok(S.readState(BOOK).mode === 'grid', 'unknown reading modes fall back to Grid');
-  F.dropWrites = true;
-  ok(!S.writeState(BOOK, { page: 1, mode: 'single', remember: true }).ok, 'failed progress writes are reported');
-}
-
 console.log('knowledge-pages: ' + pass + ' ผ่าน, ' + fail + ' ไม่ผ่าน');
 if (fail) process.exit(1);

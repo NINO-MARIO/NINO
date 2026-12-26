@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
+  "entries": [
+    {
+      "path": "js/knowledge-reader.js",
+      "change": "A",
+      "purpose": "Add NINO Library Reader presentation with Grid, Single and Continuous modes and local resume state.",
+      "rationale": "The existing knowledge-page store remains the source of truth; this isolated extension adds the reader UX without replacing trusted storage or introducing remote assets.",
+      "reuse_check": "Reuses window.ninoPages.store(), ninoLib.fs, existing shelf entry points, Markdown page files, and the repository Playwright harness; no second storage engine or CDN.",
+      "tests": [
+        "tools/test/knowledge-reader.test.js",
+        "tools/test/knowledge-reader-browser.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/knowledge-reader.test.js",
+      "change": "A",
+      "purpose": "Verify per-book reader progress validation, persistence, reset behavior and storage failure handling.",
+      "rationale": "The progress file is user state; deterministic tests ensure invalid paths and failed writes are reported and original book files remain unchanged.",
+      "reuse_check": "Uses Node vm and the existing fake ninoLib.fs pattern; no new test framework, dependency, or storage implementation.",
+      "tests": [
+        "tools/test/knowledge-reader.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/knowledge-reader-browser.test.js",
+      "change": "A",
+      "purpose": "Verify the reader's Grid, Single and Continuous user flows in a real mobile-sized browser context.",
+      "rationale": "Browser coverage validates navigation, editing, autosave, resume state, offline local CSS, mobile overflow and preservation of original book files.",
+      "reuse_check": "Uses the existing tools/test/harness.js Playwright server and the trusted Chromium workflow; adds no browser package or external service.",
+      "tests": [
+        "tools/test/knowledge-reader-browser.test.js"
+      ]
+    }
+  ]
+}

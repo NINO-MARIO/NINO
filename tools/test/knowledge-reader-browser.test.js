@@ -1,0 +1,97 @@
+// Browser regression for NINO Library Reader: Grid, Single, Continuous, autosave and progress.
+const os = require('os');
+const path = require('path');
+const H = require('./harness.js');
+const BOOK = 'skills/code/debug/debug-loop/';
+let pass = 0, fail = 0;
+function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); } }
+
+(async () => {
+  const want = require(path.join(H.ROOT, 'skills/manifest.json')).filter(x => /\/Skill\.md$/.test(x)).length;
+  const h = await H.start();
+  try {
+    const page = h.page;
+    await page.goto(h.base + '/chat.html');
+    await page.waitForFunction(w => window.ninoShelf && window.ninoPages && window.ninoLib && window.ninoLib.fs &&
+      window.ninoLib.fs.keys().filter(k => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(k)).length >= w, want, { timeout: 120000 });
+    const before = await page.evaluate(b => ({ skill: window.ninoLib.fs.read(b + 'Skill.md'), nb: window.ninoLib.fs.read(b + 'notebook.md') }), BOOK);
+    await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
+    await page.waitForFunction(() => /เปิดห้องอ่าน/.test(document.querySelector('#sh-kp')?.textContent || ''));
+    await page.click('#sh-kp');
+    await page.waitForSelector('#nino-pages .kp-modes');
+    ok(await page.locator('#nino-pages [data-mode="grid"]').getAttribute('aria-pressed') === 'true', 'reader opens in Grid mode');
+    ok(await page.locator('#nino-pages .kp-empty').count() > 0, 'empty book offers a first-page action');
+    ok(await page.locator('link[href="./css/knowledge-reader.css"]').count() === 1, 'reader uses its own local CSS file');
+
+    await page.click('#nino-pages [data-act="add"]');
+    await page.waitForSelector('#nino-pages .kp-ta[data-n="1"]');
+    await page.fill('#nino-pages .kp-ta[data-n="1"]', 'บทเรียนแรก: วนซ้ำต้องมีจุดหยุด');
+    await page.click('#nino-pages .kp-title');
+    await page.waitForTimeout(850);
+    const saved = await page.evaluate(b => window.ninoLib.fs.read(b + 'pages/001.md'), BOOK);
+    ok(saved === 'บทเรียนแรก: วนซ้ำต้องมีจุดหยุด', 'page 1 autosaves to its Markdown file');
+
+    await page.click('#nino-pages .kp-single [data-act="next"]');
+    await page.click('#nino-pages [data-act="add"]');
+    await page.waitForFunction(() => window.ninoPages.count('skills/code/debug/debug-loop/') === 2, null, { timeout: 5000 });
+    ok(true, 'page 2 is created sequentially');
+
+    await page.click('#nino-pages [data-mode="grid"]');
+    await page.waitForSelector('#nino-pages .kp-card[data-page="1"]');
+    await page.click('#nino-pages .kp-card[data-page="1"]');
+    await page.waitForSelector('#nino-pages .kp-ta[data-n="1"]');
+    ok(await page.inputValue('#nino-pages .kp-ta[data-n="1"]') === 'บทเรียนแรก: วนซ้ำต้องมีจุดหยุด', 'Grid opens the selected page in Single mode');
+
+    await page.click('#nino-pages [data-mode="continuous"]');
+    await page.waitForSelector('#nino-pages .kp-continuous');
+    ok(await page.locator('#nino-pages .kp-continuous .kp-ta').count() === 2, 'Continuous shows all existing pages in one scrollable view');
+
+    await page.click('#nino-pages [data-mode="single"]');
+    await page.click('#nino-pages .kp-single [data-act="next"]');
+    await page.waitForSelector('#nino-pages .kp-ta[data-n="2"]');
+    await page.keyboard.press('Escape');
+    ok(await page.locator('#nino-pages').count() === 0, 'Escape closes the reader');
+    const state = await page.evaluate(b => window.ninoPages.getState(b), BOOK);
+    ok(state.page === 2 && state.mode === 'single' && state.remember, 'last page and mode persist per book');
+
+    await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
+    await page.waitForFunction(() => /อ่านต่อ/.test(document.querySelector('#sh-kp')?.textContent || ''));
+    await page.click('#sh-kp');
+    await page.waitForSelector('#nino-pages .kp-ta[data-n="2"]');
+    ok(true, 'reader resumes at the saved page');
+
+    await page.click('#nino-pages input[data-act="remember"]');
+    const off = await page.evaluate(b => window.ninoPages.getState(b), BOOK);
+    ok(!off.remember && off.page === 1, 'disabling remember progress resets the stored page');
+    await page.click('#nino-pages [data-act="clear"]');
+    await page.keyboard.press('Escape');
+
+    const after = await page.evaluate(b => ({ skill: window.ninoLib.fs.read(b + 'Skill.md'), nb: window.ninoLib.fs.read(b + 'notebook.md'), n: window.ninoPages.count(b), state: window.ninoLib.fs.read(b + 'reader-state.json') }), BOOK);
+    ok(after.skill === before.skill && after.nb === before.nb && after.n === 2, 'original Skill.md and notebook.md remain unchanged');
+    ok(!!after.state, 'reading preferences are stored in the book folder');
+
+    await page.reload();
+    await page.waitForFunction(() => window.ninoPages && window.ninoLib && window.ninoLib.fs, null, { timeout: 60000 });
+    const persisted = await page.evaluate(b => ({ n: window.ninoPages.count(b), t: window.ninoLib.fs.read(b + 'pages/001.md') }), BOOK);
+    ok(persisted.n === 2 && persisted.t === 'บทเรียนแรก: วนซ้ำต้องมีจุดหยุด', 'page content survives app reload');
+
+    const cap = await page.evaluate(() => {
+      const S = window.ninoPages.store(); let last = null;
+      while (S.count('skills/code/debug/debug-loop/') < 100) last = S.add('skills/code/debug/debug-loop/');
+      const over = S.add('skills/code/debug/debug-loop/');
+      return { lastOk: last.ok, count: S.count('skills/code/debug/debug-loop/'), overOk: over.ok, error: over.error || '' };
+    });
+    ok(cap.lastOk && cap.count === 100 && !cap.overOk && /100/.test(cap.error), '100-page limit remains enforced');
+
+    await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
+    await page.click('#sh-kp');
+    await page.waitForSelector('#nino-pages .kp-modes');
+    await page.screenshot({ path: process.env.KP_SHOT || path.join(os.tmpdir(), 'knowledge-reader.png') });
+    const layout = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, reader: document.querySelector('#nino-pages').getBoundingClientRect().width }));
+    ok(layout.sw <= layout.iw && layout.reader <= layout.iw, 'mobile reader has no horizontal overflow: ' + JSON.stringify(layout));
+    ok(h.errors.length === 0, 'no browser errors: ' + h.errors.slice(0, 2).join(' | '));
+  } catch (e) { fail++; console.log('  FAIL: ' + (e && e.message || e)); }
+  finally { await h.close(); }
+  console.log('knowledge-reader-browser: ' + pass + ' ผ่าน, ' + fail + ' ไม่ผ่าน');
+  if (fail) process.exit(1);
+})();
