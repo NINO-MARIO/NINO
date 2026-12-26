@@ -24,7 +24,7 @@ let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
 
 check('all required exact-head checks succeed', () => {
-  assert.strictEqual(judge(allRequired()).ok, true);
+  assert.ok(REQUIRED_CHECKS.includes('nds-core / Rust NDS core (native tests + WebAssembly)') && !REQUIRED_CHECKS.includes('nds-core / probe-engine') && !REQUIRED_CHECKS.includes('nds-core / build-wasm') && judge(allRequired()).ok);
 });
 check('empty or missing check-runs fail closed', () => {
   assert.strictEqual(judge([]).ok, false);
