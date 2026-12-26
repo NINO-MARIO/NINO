@@ -166,3 +166,4 @@ require('../task-envelope.test.js');
 require('./base-watchdog.test.js');
 require('./ci-freshness.test.js');
 require('./repo-conveyor-topology.test.js');
+require('./pr205-system-registry.test.js');
