@@ -560,6 +560,29 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
+    },
+    {
+      "id": "MERGE-GUARD-EXACT-HEAD-CHECKS",
+      "name": "Merge Guard exact-head required-check classification and current-base ancestry",
+      "source_paths": [
+        "tools/merge-guard.js",
+        "tools/test/merge-guard.test.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/merge-guard.test.js",
+          "anchors": [
+            "check('all required exact-head checks succeed', () => {",
+            "check('a missing required check fails', () => {",
+            "check('optional OTA absence, pending, skipped, neutral and failure never block', () => {",
+            "check('PR must be open, ready, changed, current, and based on its exact merge ancestor', () => {"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted regression tests cover exact-head required/optional check classification and current-base ancestry. The capability record is additive current-main evidence and does not alter the immutable historical ancestor snapshot."
     }
   ],
   "coverage_gaps": [
