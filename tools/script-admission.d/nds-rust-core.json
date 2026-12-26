@@ -27,7 +27,9 @@
         "tools/test/nds-rust-player.test.js"
       ],
       "preserves": [],
-      "current_capabilities": []
+      "current_capabilities": [
+        "NDS-CORE-CONTRACT"
+      ]
     },
     {
       "path": "games/nds/player.js",
