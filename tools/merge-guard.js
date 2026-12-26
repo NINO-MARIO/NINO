@@ -1,37 +1,40 @@
 #!/usr/bin/env node
-// PR merge gate: the latest run for each named check must finish successfully.
-// Historical reruns are superseded by newer timestamps/IDs; ambiguous ordering fails closed.
-// Required checks are explicit; Flux-Sim and unregistered diagnostics are advisory unless explicitly required.
+// Exact-head merge gate: required evidence blocks; optional publication and diagnostics never do.
 'use strict';
 
 const FLUX_SIM = 'Build sim APK and run on emulator';
+const FLUX_SIM_VARIANTS = Object.freeze([
+  FLUX_SIM + ' (API 34)',
+  FLUX_SIM + ' (API 35)',
+]);
 const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
 const REQUIRED_CHECKS = Object.freeze([
   'house',
   'Terminal Agent browser integration',
   'Static checks and tests',
   'CodeQL (javascript-typescript)',
-  'Script Filter regression tests',
+  TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
   'Android local unit tests (PR only)',
   'nds-core / probe-engine',
   'nds-core / build-wasm',
+  'Android APK',
 ]);
-const OPTIONAL_CHECKS = new Set(['Android APK', 'OTA web bundle']);
+const OPTIONAL_CHECKS = new Set(['OTA web bundle']);
 const OPTIONAL_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
 
 function runTime(run) {
-  const value = run?.started_at || run?.completed_at || run?.created_at;
+  const value = run && (run.started_at || run.completed_at || run.created_at);
   if (typeof value !== 'string') return null;
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function latestRunForName(runs, name, problems) {
+function latestRunForName(runs, name, issues) {
   if (runs.length === 1) return runs[0];
-  const decorated = runs.map(run => ({ run, time: runTime(run), id: Number(run.id) }));
+  const decorated = runs.map(run => ({ run: run, time: runTime(run), id: Number(run.id) }));
   if (decorated.some(x => x.time === null)) {
-    problems.push(`${name}: มี check-run ซ้ำแต่ไม่มี timestamp พอพิสูจน์ลำดับล่าสุด`);
+    issues.push(name + ': duplicate runs lack timestamps to prove the latest result');
     return null;
   }
   decorated.sort((a, b) => {
@@ -42,141 +45,140 @@ function latestRunForName(runs, name, problems) {
   const last = decorated[decorated.length - 1];
   const prior = decorated[decorated.length - 2];
   if (last.time === prior.time && (!Number.isSafeInteger(last.id) || !Number.isSafeInteger(prior.id) || last.id === prior.id)) {
-    problems.push(`${name}: ลำดับ check-run ล่าสุดกำกวม (timestamp/id ซ้ำ)`);
+    issues.push(name + ': latest duplicate run ordering is ambiguous');
     return null;
   }
   return last.run;
 }
 
-function judge(checkRuns, options = {}) {
+function judge(checkRuns, options) {
+  options = options || {};
   const problems = [];
   const pending = [];
+  const advisories = [];
   if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
-    return { ok: false, problems: ['ยังไม่มี check-run ของ commit นี้ (ยังไม่เริ่มรัน หรือ CI ไม่ได้ตั้งไว้)'] };
+    return { ok: false, problems: ['No check-runs exist for this exact commit'], pending: [], advisories: [], required: REQUIRED_CHECKS.slice() };
   }
 
-  const requireFluxSim = options.requireFluxSim === true;
-  const requireTrustedPrScriptAdmission = options.requireTrustedPrScriptAdmission !== false;
-  const required = REQUIRED_CHECKS.filter(name => requireTrustedPrScriptAdmission || name !== TRUSTED_PR_SCRIPT_ADMISSION);
-  const fluxNames = [...new Set(checkRuns.filter(run => typeof run?.name === 'string' && (run.name === FLUX_SIM || run.name.startsWith(FLUX_SIM + ' ('))).map(run => run.name))];
-  if (requireFluxSim) required.push(...(fluxNames.length ? fluxNames : [FLUX_SIM]));
-  const optional = new Set(OPTIONAL_CHECKS);
+  const required = REQUIRED_CHECKS.slice();
+  if (options.requireFluxSim === true) required.push.apply(required, FLUX_SIM_VARIANTS);
+  const recognized = new Set(required.concat(Array.from(OPTIONAL_CHECKS)));
   const grouped = new Map();
 
-  for (const run of checkRuns) {
+  checkRuns.forEach(function (run) {
     if (!run || typeof run.name !== 'string' || !run.name.trim()) {
-      problems.push('check-run ไม่มีชื่อที่ตรวจสอบได้');
-      continue;
+      problems.push('check-run has no verifiable name');
+      return;
     }
-    const name = run.name;
-    if (!grouped.has(name)) grouped.set(name, []);
-    grouped.get(name).push(run);
-  }
+    if (!grouped.has(run.name)) grouped.set(run.name, []);
+    grouped.get(run.name).push(run);
+  });
 
-  const recognized = new Set([...required, ...OPTIONAL_CHECKS]);
-  if (!requireTrustedPrScriptAdmission) recognized.add(TRUSTED_PR_SCRIPT_ADMISSION);
   const latest = new Map();
-  for (const [name, runs] of grouped) {
-    if (!recognized.has(name)) continue;
-    const selected = latestRunForName(runs, name, problems);
+  grouped.forEach(function (runs, name) {
+    if (!recognized.has(name)) return;
+    const sink = OPTIONAL_CHECKS.has(name) ? advisories : problems;
+    const selected = latestRunForName(runs, name, sink);
     if (selected) latest.set(name, selected);
-  }
+  });
 
-  for (const name of required) {
+  required.forEach(function (name) {
     const run = latest.get(name);
     if (!run) {
-      if (!problems.some(p => p.startsWith(name + ':'))) problems.push(`${name}: required check หายไป`);
-      continue;
+      if (!problems.some(function (p) { return p.indexOf(name + ':') === 0; })) problems.push(name + ': required check is missing');
+      return;
     }
     if (run.status !== 'completed') {
-      const message = `${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`;
+      const message = name + ': latest required check is not complete (' + (run.status || 'unknown') + ')';
       problems.push(message);
       pending.push(message);
     } else if (run.conclusion !== 'success') {
-      problems.push(`${name}: latest required check ต้องเป็น success (ได้ ${run.conclusion})`);
+      problems.push(name + ': latest required check must be success (got ' + run.conclusion + ')');
     }
-  }
+  });
 
-  for (const [name, run] of latest) {
-    if (required.includes(name)) continue;
-    if (name === TRUSTED_PR_SCRIPT_ADMISSION && !requireTrustedPrScriptAdmission) {
-      if (run.status !== 'completed' || run.conclusion !== 'success') problems.push(`${name}: check ที่ทำงานอยู่ต้อง success แม้จะยกเว้นการบังคับว่าต้องมี`);
-    } else if (optional.has(name)) {
-      if (run.status !== 'completed') {
-        const message = `${name}: latest optional check ยังไม่จบ (${run.status ?? 'unknown'})`;
-        problems.push(message);
-        pending.push(message);
-      }
-      else if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: latest optional check ล้มเหลว (${run.conclusion})`);
+  OPTIONAL_CHECKS.forEach(function (name) {
+    const run = latest.get(name);
+    if (!run) {
+      if (!advisories.some(function (p) { return p.indexOf(name + ':') === 0; })) advisories.push(name + ': optional check is absent');
+      return;
     }
-    // Unknown checks and non-required Flux-Sim variants are advisory only.
-    // They remain visible in GitHub but cannot silently become new merge blockers.
-  }
+    if (run.status !== 'completed') advisories.push(name + ': optional check is still running (' + (run.status || 'unknown') + ')');
+    else if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) advisories.push(name + ': optional check did not pass (' + run.conclusion + ')');
+  });
 
-  return { ok: problems.length === 0, problems, required, pending };
+  return { ok: problems.length === 0, problems: problems, required: required, pending: pending, advisories: advisories };
 }
 
-// ฐานของ PR ต้องตรงกับสาขาที่อนุญาต (ค่าเริ่มต้น main)
-function judgeBase(baseRef, allowed = 'main') {
+function judgeBase(baseRef, allowed) {
+  allowed = allowed || 'main';
   if (baseRef === allowed) return { ok: true, problems: [] };
-  return {
-    ok: false,
-    problems: [`ฐานของ PR คือ "${baseRef}" ไม่ใช่ "${allowed}": ต้อง rebase หรือสร้าง PR ใหม่จาก ${allowed} ก่อนรวม (การรวมแบบ squash อาจทำให้ diff เก่ากลับมาทั้งชุด)`],
-  };
+  return { ok: false, problems: ['PR base must be ' + allowed + ', got "' + baseRef + '"'] };
 }
 
 function judgePullRequest(metadata) {
   const problems = [];
+  const sha = /^[0-9a-f]{40}$/i;
   if (!metadata || metadata.state !== 'open') problems.push('PR must be open');
-  if (!metadata || metadata.draft !== false) problems.push('draft or unknown PR state cannot be merged');
-  if (!metadata || !Number.isInteger(metadata.changed_files) || metadata.changed_files < 1) {
-    problems.push('PR must contain at least one changed file; unknown counts fail closed');
+  if (!metadata || metadata.draft !== false) problems.push('PR must be ready, not draft');
+  if (!metadata || !Number.isInteger(metadata.changed_files) || metadata.changed_files < 1) problems.push('PR must contain at least one changed file');
+  if (!metadata || !Number.isInteger(metadata.ahead_by) || metadata.ahead_by < 1) problems.push('PR head must be ahead of current base');
+  if (!metadata || !Number.isInteger(metadata.behind_by) || metadata.behind_by !== 0) problems.push('PR must include the current base; behind_by must be exactly 0');
+  if (!metadata || typeof metadata.base_sha !== 'string' || !sha.test(metadata.base_sha)) problems.push('current base SHA is missing or invalid');
+  if (!metadata || typeof metadata.merge_base_sha !== 'string' || !sha.test(metadata.merge_base_sha) || metadata.merge_base_sha !== metadata.base_sha) {
+    problems.push('current base SHA is not the merge base; PR ancestry is not proven');
   }
-  if (!metadata || !Number.isInteger(metadata.behind_by) || metadata.behind_by !== 0) {
-    problems.push('PR branch must include the current base; behind_by must be exactly 0');
-  }
-  return { ok: problems.length === 0, problems };
+  return { ok: problems.length === 0, problems: problems };
 }
 
-module.exports = { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, OPTIONAL_CHECKS, judge, judgeBase, judgePullRequest };
+module.exports = {
+  REQUIRED_CHECKS: REQUIRED_CHECKS,
+  OPTIONAL_CHECKS: OPTIONAL_CHECKS,
+  FLUX_SIM: FLUX_SIM,
+  FLUX_SIM_VARIANTS: FLUX_SIM_VARIANTS,
+  TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
+  judge: judge,
+  judgeBase: judgeBase,
+  judgePullRequest: judgePullRequest
+};
 
 if (require.main === module) {
-  const baseArg = process.argv.find(a => a.startsWith('--base='));
-  const baseRef = baseArg ? baseArg.slice('--base='.length) : null;
-  const fluxArg = process.argv.find(a => a.startsWith('--require-flux-sim='));
-  const fluxValue = fluxArg ? fluxArg.slice('--require-flux-sim='.length) : 'false';
-  const trustedArg = process.argv.find(a => a.startsWith('--require-trusted-pr-script-admission='));
-  const trustedValue = trustedArg ? trustedArg.slice('--require-trusted-pr-script-admission='.length) : 'true';
-  if (!['true', 'false'].includes(fluxValue) || !['true', 'false'].includes(trustedValue)) {
-    console.log('FAIL  merge-guard flags ต้องเป็น true หรือ false');
-    process.exit(1);
-  }
+  const arg = function (name) {
+    const prefix = '--' + name + '=';
+    const item = process.argv.find(function (x) { return x.indexOf(prefix) === 0; });
+    return item ? item.slice(prefix.length) : null;
+  };
+  const integer = function (name) {
+    const value = arg(name);
+    return value !== null && /^\d+$/.test(value) ? Number(value) : null;
+  };
   let raw = '';
   process.stdin.setEncoding('utf8');
-  process.stdin.on('data', c => { raw += c; });
-  process.stdin.on('end', () => {
+  process.stdin.on('data', function (chunk) { raw += chunk; });
+  process.stdin.on('end', function () {
     let data;
-    try { data = JSON.parse(raw); } catch (e) {
-      console.log('FAIL  อ่าน JSON ของ check-runs ไม่ได้');
+    try { data = JSON.parse(raw); } catch (_) {
+      console.log('FAIL  unable to parse check-run JSON');
       process.exit(1);
     }
-    const checks = judge(data.check_runs, { requireFluxSim: fluxValue === 'true', requireTrustedPrScriptAdmission: trustedValue === 'true' });
-    const base = baseRef === null ? { ok: false, problems: ['ไม่ได้ส่งฐานของ PR (--base=) ตรวจฐานไม่ได้'] } : judgeBase(baseRef);
-    const stateArg = process.argv.find(a => a.startsWith('--state='));
-    const draftArg = process.argv.find(a => a.startsWith('--draft='));
-    const changedArg = process.argv.find(a => a.startsWith('--changed-files='));
-    const behindArg = process.argv.find(a => a.startsWith('--behind-by='));
+    const checks = judge(data.check_runs, { requireFluxSim: arg('require-flux-sim') === 'true' });
+    const baseRef = arg('base');
+    const base = baseRef === null ? { ok: false, problems: ['PR base is missing'] } : judgeBase(baseRef);
     const pr = judgePullRequest({
-      state: stateArg ? stateArg.slice('--state='.length) : null,
-      draft: draftArg ? (draftArg.slice('--draft='.length) === 'true' ? true : draftArg.slice('--draft='.length) === 'false' ? false : null) : null,
-      changed_files: changedArg && /^\d+$/.test(changedArg.slice('--changed-files='.length)) ? Number(changedArg.slice('--changed-files='.length)) : null,
-      behind_by: behindArg && /^\d+$/.test(behindArg.slice('--behind-by='.length)) ? Number(behindArg.slice('--behind-by='.length)) : null,
+      state: arg('state'),
+      draft: arg('draft') === 'true' ? true : arg('draft') === 'false' ? false : null,
+      changed_files: integer('changed-files'),
+      ahead_by: integer('ahead-by'),
+      behind_by: integer('behind-by'),
+      base_sha: arg('base-sha'),
+      merge_base_sha: arg('merge-base-sha')
     });
     if (checks.ok && base.ok && pr.ok) {
-      console.log(`PASS required checks (${checks.required.length}) success · optional APK/OTA may be skipped · PR=open · draft=false · changed_files>0 · behind_by=0 · base=${baseRef}`);
+      console.log('PASS required checks (' + checks.required.length + ') · optional OTA is advisory · base=main · base is proven ancestor · draft=false · changed_files>0 · ahead_by>0 · behind_by=0');
       process.exit(0);
     }
-    for (const p of [...checks.problems, ...base.problems, ...pr.problems]) console.log('FAIL  ' + p);
+    checks.problems.concat(base.problems, pr.problems).forEach(function (p) { console.log('FAIL  ' + p); });
+    checks.advisories.forEach(function (p) { console.log('ADVISORY  ' + p); });
     process.exit(1);
   });
 }
