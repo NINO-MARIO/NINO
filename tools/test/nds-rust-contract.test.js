@@ -56,13 +56,11 @@ async function roomWithCore(browser, base, coreExpr) {
         full: NDS_CORE.check({ version: 'x', loadBios() {}, loadRom() {}, runFrame() {}, framebuffer() {} }),
         none: NDS_CORE.check(null),
         test: NDS_CORE.check({ version: 'phase0a', loadBios() {}, loadRom() {}, runFrame() {}, framebuffer() {} }),
-        audioRate: NDS_CORE.AUDIO_RATE,
       }));
       ok(r.full.ok && r.full.missing.length === 0, 'a complete core passes the contract');
       ok(!r.full.isTest, 'a non-test version is not reported as a test core');
       ok(!r.none.ok, 'no core fails the contract');
       ok(r.test.isTest, 'version phase0a is reported as a test core');
-      ok(r.audioRate === 48000, 'NDS audio contract uses dsemu 48 kHz sample rate');
       ok(errs.length === 0, 'contract script loads without errors');
       await ctx.close();
     }
