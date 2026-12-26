@@ -811,17 +811,20 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   require('../../house/clone-thinking-bus-adapter.test.js');
   require('../../house/repo-work-council.test.js');
 
+  // Trusted current-main NDS evidence. Keep these assertions inside the awaited suite
+  // so the trusted-base admission workflow actually executes them before process exit.
+  {
+    const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
+    const ndsPlayer = fs.readFileSync(path.join(ROOT, 'games/nds/player.js'), 'utf8');
+    ok(ndsRoom.includes('function startCore(){'), 'NDS room has a single emulator startup path');
+    ok(ndsRoom.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS room validates the emulator contract before activation');
+    ok(ndsRoom.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS room activates the core only after contract validation');
+    ok(ndsRoom.includes('return feedBios();'), 'NDS room restores locally stored firmware after core activation');
+    ok(ndsPlayer.includes('function start(theCore, theTitle, romId) {'), 'NDS player has a single cartridge startup path');
+    ok(ndsPlayer.includes('function beforeFrame() {') && ndsPlayer.includes('core.setKeys(mask())'), 'NDS player forwards input state before each emulator frame');
+    ok(ndsPlayer.includes('function setPaused(value, notify)') && ndsPlayer.includes('function stop()'), 'NDS player exposes pause and stop lifecycle controls');
+  }
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
-
-
-// Trusted current-main evidence for the existing NDS room entrypoint lifecycle.
-// The script-filter regression workflow already runs this file on every PR.
-{
-  const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
-  ok(ndsRoom.includes('function startCore(){'), 'NDS room has a single emulator startup path');
-  ok(ndsRoom.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS room validates the emulator contract before activation');
-  ok(ndsRoom.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS room activates the core only after contract validation');
-  ok(ndsRoom.includes('return feedBios();'), 'NDS room restores locally stored firmware after core activation');
-}

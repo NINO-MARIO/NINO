@@ -496,6 +496,27 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted main tests pin the current NDS room startup, contract gate and local firmware restore path. They do not certify any candidate emulator implementation, complete commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
+    },
+    {
+      "id": "NDS-PLAYER-INPUT-LIFECYCLE",
+      "name": "NDS player cartridge lifecycle, frame input forwarding, pause and stop controls",
+      "source_paths": [
+        "games/nds/player.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS player has a single cartridge startup path",
+            "NDS player forwards input state before each emulator frame",
+            "NDS player exposes pause and stop lifecycle controls"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors verify the existing player's startup, per-frame input forwarding and pause/stop lifecycle. They do not certify the candidate Rust core, all input devices, commercial-game compatibility, audio fidelity or Android runtime."
     }
   ],
   "coverage_gaps": [
