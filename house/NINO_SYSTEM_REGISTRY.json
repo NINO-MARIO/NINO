@@ -505,6 +505,30 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main assertions pin existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
+    },
+    {
+      "id": "NDS-GO-BUILD-HELPER",
+      "name": "NDS legacy core build helper baseline",
+      "source_paths": [
+        "tools/ci/build-nds.sh"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "This evidence pins the existing main-branch Go build helper before replacement. It does not certify the replacement Rust build, commercial-ROM compatibility, audio, or Android device behavior."
+    },
+    {
+      "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
+      "name": "NDS web packaging build handoff baseline",
+      "source_paths": [
+        "tools/ci/prepare-web.sh"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "This evidence pins the existing web-packaging handoff before replacement. It does not certify the candidate Rust WASM output, offline manifest correctness, or Android device behavior."
     }
   ],
   "main_delta": [
