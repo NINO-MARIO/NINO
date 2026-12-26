@@ -234,7 +234,7 @@ async function openRoomWithGame(browser, base, withOptional) {
       ok((await c.page.evaluate(() => window.__mask)) === 0, 'unplugging the pad clears its buttons');
       await c.page.click('button:has-text("ตั้งค่า")');
       await sleep(200);
-      ok(/Gilead Kutnick/.test(await c.page.textContent('#np-set')), 'FreeBIOS credit is shown in the settings');
+      ok(/เสียงพร้อมใช้งาน/.test(await c.page.textContent('#np-set')), 'settings show that the test core returned audio samples');
       ok(/วิธีเล่น/.test(await c.page.textContent('#np-set')), 'how-to-play text is shown in the settings');
       await c.ctx.close();
     }
