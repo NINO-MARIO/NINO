@@ -47,3 +47,16 @@
 @media(min-width:640px){#nino-pages.kp-reader-over .kp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#nino-pages.kp-reader-over .kp-card{min-height:160px;padding:16px}#nino-pages.kp-reader-over .kp-page{max-width:680px;margin:0 auto}#nino-pages.kp-reader-over .kp-single{grid-template-columns:42px minmax(0,1fr) 42px;gap:12px}#nino-pages.kp-reader-over .kp-nav{width:40px}}
 @media(max-width:390px){#nino-pages.kp-reader-over.kp-over{padding-left:8px;padding-right:8px}#nino-pages.kp-reader-over .kp-toolbar{align-items:flex-start}#nino-pages.kp-reader-over .kp-mode{padding:0 7px;font-size:10px}#nino-pages.kp-reader-over .kp-tools{width:100%;justify-content:space-between}#nino-pages.kp-reader-over .kp-grid{gap:8px}#nino-pages.kp-reader-over .kp-card{min-height:132px;padding:10px}#nino-pages.kp-reader-over .kp-footer{align-items:flex-start;flex-direction:column}#nino-pages.kp-reader-over .kp-footer>div{width:100%;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){#nino-pages.kp-reader-over *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+#nino-pages.kp-reader-over .kp-head-actions{display:flex;align-items:center;gap:8px;flex:none}
+#nino-pages.kp-reader-over .kp-resume{min-height:38px;padding:0 13px;border:1px solid rgba(173,164,255,.48);border-radius:12px;background:linear-gradient(110deg,#a99aff,#73d9e9);color:#11162a;font:750 11px system-ui,sans-serif;cursor:pointer}
+#nino-pages.kp-reader-over .kp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#nino-pages.kp-reader-over .kp-tag{padding:3px 8px;border:1px solid rgba(153,164,209,.22);border-radius:99px;background:rgba(26,36,64,.72);color:#b9c4df;font-size:9px}
+#nino-pages.kp-reader-over .kp-mode-block{display:flex;flex-direction:column;gap:5px}
+#nino-pages.kp-reader-over .kp-section-label,#nino-pages.kp-reader-over .kp-preview-label{color:#8392b5;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#nino-pages.kp-reader-over .kp-cont-settings{display:flex;align-items:center;gap:6px;color:#aeb9d3;font-size:10px;white-space:nowrap}
+#nino-pages.kp-reader-over .kp-cont-settings select{max-width:90px;padding:6px 8px;border:1px solid rgba(159,176,218,.2);border-radius:9px;background:#17223b;color:#dce5ff;font:inherit}
+#nino-pages.kp-reader-over .kp-preview-label{padding:0 4px}
+#nino-pages.kp-reader-over .kp-continuous.kp-spacing-compact{gap:7px}
+#nino-pages.kp-reader-over .kp-continuous.kp-spacing-compact .kp-page{min-height:190px;padding:12px}
+#nino-pages.kp-reader-over .kp-continuous.kp-spacing-compact .kp-ta{min-height:150px}
+@media(max-width:390px){#nino-pages.kp-reader-over .kp-head-actions{gap:5px}#nino-pages.kp-reader-over .kp-resume{padding:0 9px;font-size:10px}}
