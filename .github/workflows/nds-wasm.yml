@@ -1,17 +1,7 @@
 name: NDS Rust core (WebAssembly)
 
 on:
-  push:
-    paths:
-      - 'tools/nds-rust/**'
-      - 'games/nds/**'
-      - '.github/workflows/nds-wasm.yml'
-  pull_request:
-    paths:
-      - 'tools/nds-rust/**'
-      - 'games/nds/**'
-      - '.github/workflows/nds-wasm.yml'
-  workflow_dispatch: {}
+  # Called once by the Android build workflow; avoid a duplicate standalone build.
   workflow_call: {}
 
 permissions:
