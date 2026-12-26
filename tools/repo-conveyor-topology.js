@@ -252,7 +252,9 @@ function reconcileMovingAncestralBase(input) {
     if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.id + ': baseRef is required');
     fullSha(pr.baseSha, pr.id + '.baseSha');
     fullSha(pr.headSha, pr.id + '.headSha');
-    if (pr.mergeBaseSha != null) fullSha(pr.mergeBaseSha, pr.id + '.mergeBaseSha');
+    fullSha(pr.mergeBaseSha, pr.id + '.mergeBaseSha');
+    fullSha(pr.compareBaseSha, pr.id + '.compareBaseSha');
+    if (!['ahead', 'behind', 'identical', 'diverged'].includes(pr.compareStatus)) fail(pr.id + '.compareStatus is invalid');
     if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.id + '.behindBy must be a non-negative integer');
     const blockers = [];
     let state = 'current_ancestry';
@@ -261,11 +263,15 @@ function reconcileMovingAncestralBase(input) {
       state = 'base_mismatch';
       action = 'plan_retarget_to_live_main';
       blockers.push('PR does not target the moving main base');
+    } else if (pr.compareBaseSha !== input.currentMainSha) {
+      state = 'compare_base_stale';
+      action = 'repeat_compare_against_live_main';
+      blockers.push('GitHub comparison did not use the exact current main SHA');
     } else if (pr.baseSha !== input.currentMainSha) {
       state = 'stale_base_snapshot';
       action = 'refresh_live_pr_and_main_snapshot';
       blockers.push('PR base snapshot does not match current main');
-    } else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha) {
+    } else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha || pr.compareStatus === 'diverged' || pr.compareStatus === 'behind') {
       state = 'ancestry_stale';
       action = 'integrate_current_main_then_rerun_evidence';
       blockers.push('PR head does not descend from the exact current main base');
@@ -279,7 +285,9 @@ function reconcileMovingAncestralBase(input) {
       baseRef: pr.baseRef,
       baseSha: pr.baseSha,
       headSha: pr.headSha,
-      mergeBaseSha: pr.mergeBaseSha || null,
+      mergeBaseSha: pr.mergeBaseSha,
+      compareBaseSha: pr.compareBaseSha,
+      compareStatus: pr.compareStatus,
       behindBy: pr.behindBy,
       requiresEvidenceRefresh,
       mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved,
