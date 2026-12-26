@@ -15,7 +15,7 @@ fn read_u32(data: &[u8], offset: usize) -> Result<u32, String> {
     Ok(u32::from_le_bytes(bytes.try_into().map_err(|_| "invalid ROM header".to_string())?))
 }
 fn ascii(data: &[u8]) -> String {
-    data.iter().take_while(|b| **b != 0).filter(|b| (0x20..0x7f).contains(b)).map(|b| *b as char).collect()
+    data.iter().take_while(|b| **b != 0).filter(|b| **b >= 0x20 && **b < 0x7f).map(|b| *b as char).collect()
 }
 fn reply(ok: bool, msg: &str, title: &str, code: &str, size: usize) -> JsValue {
     let o = js_sys::Object::new();
