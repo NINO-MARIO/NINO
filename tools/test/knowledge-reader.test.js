@@ -51,4 +51,17 @@ F.dropWrites = true;
 assert.strictEqual(P.saveState(BOOK, { page: 2, mode: 'single', remember: true }).ok, false, 'failed writes are reported');
 assert.strictEqual(P.saveState('skills/missing/book/dir/', { page: 1 }).ok, false, 'unknown book paths are rejected');
 assert.strictEqual(F.read(BOOK + 'Skill.md'), '# Debug Loop', 'the original Skill.md is never changed');
+
+// Regression guard for the Android home movement frame: geometry must be cached,
+// and the bubble must not force synchronous layout while the character walks.
+const homePage = fs.readFileSync(path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'home', 'index.html'), 'utf8');
+const block = re => (homePage.match(re) || [])[1] || '';
+const stepBlock = block(/function step\(dt\) \{([\s\S]*?)\n  \}/);
+const bubbleBlock = block(/function syncHomeBubble\(\) \{([\s\S]*?)\n  \}/);
+const doorBlock = block(/function doorPoint\(\) \{([\s\S]*?)\n  \}/);
+assert.ok(stepBlock && !/(clientWidth|clientHeight|getBoundingClientRect)/.test(stepBlock), 'walking step uses cached stage dimensions');
+assert.ok(bubbleBlock && !/(getBoundingClientRect|offsetWidth|offsetHeight|clientWidth|clientHeight)/.test(bubbleBlock), 'walking bubble sync avoids forced layout reads');
+assert.ok(doorBlock && !/(clientWidth|clientHeight|getBoundingClientRect)/.test(doorBlock), 'door geometry uses cached stage dimensions');
+assert.ok(homePage.includes('stageSize.width = W;') && homePage.includes('stageSize.height = H;'), 'stage dimensions refresh outside the animation frame');
+
 console.log('knowledge-reader: PASS');
