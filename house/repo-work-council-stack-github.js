@@ -126,10 +126,11 @@ async function collectStackSnapshot(request, options) {
       !request.target_base_ref.trim() || request.target_base_ref.length > 200 ||
       !/^[A-Za-z0-9._/-]+$/.test(request.target_base_ref) ||
       request.target_base_ref.startsWith('/') || request.target_base_ref.endsWith('/') ||
+      request.target_base_ref !== 'main' ||
       request.target_base_ref.includes('..') || request.target_base_ref.includes('//') ||
       repositoryParts.length !== 2 ||
       repositoryParts.some(part => !/^[A-Za-z0-9_.-]+$/.test(part) || part === '.' || part === '..')) {
-    return { ok: false, errors: ['request requires a safe repository, pull_request_number, and target_base_ref'] };
+    return { ok: false, errors: ['request requires a safe repository, pull_request_number, and the live main target_base_ref'] };
   }
   const token = opts.token;
   if (token !== undefined && (typeof token !== 'string' || !token.trim() || /[\r\n]/.test(token))) {
