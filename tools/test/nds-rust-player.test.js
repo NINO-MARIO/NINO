@@ -148,6 +148,66 @@ async function openRoomWithGame(browser, base, withOptional) {
   return { ctx, page, errs };
 }
 
+async function testRefreshRatePacing(browser, base) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route(url => !url.href.startsWith(base), r => r.abort());
+  await ctx.addInitScript(() => {
+    let now = 0, nextId = 0;
+    const pending = new Map();
+    window.requestAnimationFrame = cb => { const id = ++nextId; pending.set(id, cb); return id; };
+    window.cancelAnimationFrame = id => pending.delete(id);
+    window.__stepRaf = (count, stepMs) => {
+      for (let i = 0; i < count; i++) {
+        now += stepMs;
+        const callbacks = Array.from(pending.values());
+        pending.clear();
+        callbacks.forEach(callback => callback(now));
+      }
+    };
+  });
+  const core = `{
+    version:'NINO-CLOCK-TEST',
+    loadBios:function(){return{ok:true};},
+    loadRom:function(b){return{ok:true,title:'CLOCK TEST',code:'CLK1',size:b.length};},
+    runFrame:function(){window.__clockFrames=(window.__clockFrames||0)+1;},
+    framebuffer:function(){return new Uint8Array(256*384*4);},
+    audioBuffer:function(){return new Int16Array(0);}
+  }`;
+  await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({
+    contentType: 'text/javascript',
+    body: 'export default async function init(){}; export class NdsCore { constructor(){ Object.assign(this, (' + core + ')); } }'
+  }));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e.message || e)));
+  try {
+    await page.goto(base + '/games/nds/index.html', { waitUntil: 'load' });
+    await sleep(700);
+    const rom = Buffer.alloc(0x400);
+    rom.write('CLOCK TEST', 0, 'ascii');
+    rom.write('CLK1', 12, 'ascii');
+    await seedRom(page, { id: 'clock-test', title: 'CLOCK TEST', code: 'CLK1', size: rom.length, name: 'clock-test.nds' }, rom);
+    await page.click('#shelf [data-play]');
+    await sleep(500);
+    ok(await page.$eval('#play', el => el.classList.contains('on')), 'the pacing test opens the NDS player');
+    const afterOneSecond = await page.evaluate(() => {
+      window.__stepRaf(120, 1000 / 120);
+      return window.__clockFrames || 0;
+    });
+    ok(afterOneSecond >= 58 && afterOneSecond <= 60,
+      `120 Hz display advances about 60 DS frames per second (got ${afterOneSecond})`);
+    const afterTwoSeconds = await page.evaluate(() => {
+      window.__stepRaf(120, 1000 / 120);
+      return window.__clockFrames || 0;
+    });
+    ok(afterTwoSeconds >= 117 && afterTwoSeconds <= 120,
+      `120 Hz display does not double game speed (got ${afterTwoSeconds} frames in 2 s)`);
+    ok(errors.length === 0, 'no page errors during the refresh-rate pacing test (' + errors.slice(0, 2).join(' | ') + ')');
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   const srv = server();
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -157,6 +217,8 @@ async function openRoomWithGame(browser, base, withOptional) {
   if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
   const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
+    console.log('== 0a. fixed Nintendo DS timing on a 120 Hz display');
+    await testRefreshRatePacing(browser, base);
     console.log('== 0. Android home NDS app shortcut');
     await testHomeNdsShortcut(browser, base);
     console.log('== 1. keyboard and virtual buttons send the right bits');
