@@ -93,3 +93,8 @@
 .np-audio-hint{margin:4px 0 10px;color:#f2c275;font-size:12px;line-height:1.5}
 @media(max-width:380px){.np-screen-pair.np-layout-side{width:calc(100vw - 76px);gap:5px}}
 @media(max-height:560px){.np-screen-pair{width:min(calc(100vw - 84px),260px)}.np-screen-pair.np-layout-side{width:min(calc(100vw - 84px),440px)}}
+
+#play:fullscreen{width:100vw;height:100vh;max-width:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);background:radial-gradient(ellipse at 50% 20%,#1a2940,#050b14 75%)}
+#play:fullscreen .np-screen-pair{width:min(calc(100vw - 64px),min(70vh,520px))}
+#play:fullscreen .np-screen-pair.np-layout-side{width:min(calc(100vw - 80px),min(88vw,820px))}
+#play:fullscreen .np-console{width:min(100%,520px)}
