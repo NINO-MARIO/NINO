@@ -1127,21 +1127,23 @@
     {
       "path": "tools/merge-guard.js",
       "change": "M",
-      "purpose": "Require named exact-head checks and reject missing, duplicate, skipped, queued, or failed required evidence before merge.",
-      "rationale": "A generic all-green check count can pass when a required job is absent or skipped; the guard must distinguish required checks from the two explicitly optional PR publication jobs.",
-      "reuse_check": "Hardens the existing merge guard and uses the current GitHub check-run model; no separate merge approval service was introduced.",
+      "purpose": "Enforce exact-head required checks, required production APK evidence, non-blocking optional OTA diagnostics, complete Flux-Sim matrix evidence when risk-relevant, and current-base ancestry.",
+      "rationale": "The gate must not turn optional publication jobs into blockers, must not waive required APK or one missing emulator matrix leg, and must prove main is the actual merge ancestor.",
+      "reuse_check": "Extends the existing named-check judge and metadata gate; no second merge service or blanket all-checks-green policy.",
       "tests": [
-        "tools/test/merge-guard.test.js"
+        "tools/test/merge-guard.test.js",
+        "tools/test/web.test.js"
       ]
     },
     {
       "path": "tools/merge-guard.sh",
       "change": "M",
-      "purpose": "Fetch PR metadata and complete file lists, evaluate exact-head check-runs, and revalidate head/base stability before merge.",
-      "rationale": "A stale SHA or incomplete file list could incorrectly waive Flux-Sim or accept evidence for another PR revision; the shell wrapper fails closed on mismatch.",
-      "reuse_check": "Uses the installed GitHub CLI and existing Node merge-guard logic; no second API client or force-push path was added.",
+      "purpose": "Fetch complete exact-head check-run pages, prove the current main SHA is the PR merge base, apply narrow native-risk Flux-Sim requirements, and revalidate all snapshots.",
+      "rationale": "A truncated check list, diverged branch, stale base, historical PR exception, or broad JS path match can respectively create false passes or unnecessary emulator blockers.",
+      "reuse_check": "Uses the existing GitHub CLI, jq, and Node merge-guard judge; pagination and ancestry are verified twice without adding another API client.",
       "tests": [
-        "tools/test/merge-guard.test.js"
+        "tools/test/merge-guard.test.js",
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -1260,9 +1262,9 @@
     {
       "path": "tools/test/merge-guard.test.js",
       "change": "M",
-      "purpose": "Test required and optional check semantics, duplicate/missing runs, stale PR metadata, and path-aware Flux-Sim policy.",
-      "rationale": "Merge authorization logic is security-sensitive; unit tests must prove missing or skipped required evidence cannot pass the guard.",
-      "reuse_check": "Extended the existing merge-guard test file and reused the Node assert harness; no duplicate policy implementation was added.",
+      "purpose": "Verify required versus optional check semantics, APK requirement, complete emulator matrix, exact ancestry, pagination policy, and removal of historical exceptions.",
+      "rationale": "The merge authorization contract is security-sensitive; tests must prove required evidence cannot be skipped while optional diagnostics cannot block unrelated work.",
+      "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate or test framework is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js"
       ]
