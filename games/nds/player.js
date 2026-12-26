@@ -299,8 +299,7 @@ var NDS_PLAYER = (function () {
     resetBtn.type = 'button'; resetBtn.id = 'np-reset';
     resetBtn.addEventListener('click', function () {
       if (core && typeof core.reset === 'function') {
-        core.reset();
-        io.toast('รีเซ็ตเครื่องแล้วค่ะ');
+        flushSave().then(function () { core.reset(); io.toast('รีเซ็ตเครื่องแล้วค่ะ'); });
       } else {
         io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
       }
@@ -470,20 +469,22 @@ var NDS_PLAYER = (function () {
     releaseAll();
     clearInterval(saveTimer); saveTimer = 0;
     flushSave();
-    touchDown = false;
+    touchDown = false; touchPointerId = null;
     if (ac && ac.state === 'running') ac.suspend();
     if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
+    if (typeof core === 'object' && core && typeof core.setTouch === 'function') core.setTouch(0, 0, false);
   }
   function setPaused(value, notify) {
     if (!playing) return;
     paused = !!value;
     if (paused) {
       releaseAll();
+      touchDown = false; touchPointerId = null;
       flushSave();
       if (ac && ac.state === 'running') ac.suspend();
       if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
+      if (typeof core === 'object' && core && typeof core.setTouch === 'function') core.setTouch(0, 0, false);
     } else {
-      ensureAudio();
     }
     var pb = $('np-pause');
     if (pb) {
