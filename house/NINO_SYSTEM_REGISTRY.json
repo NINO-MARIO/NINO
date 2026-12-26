@@ -485,15 +485,16 @@
     },
     {
       "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
-      "name": "NDS room emulator startup, contract validation and local HLE setup lifecycle",
+      "name": "NDS room and overlay entrypoint lifecycle",
       "source_paths": [
-        "games/nds/app.js"
+        "games/nds/app.js",
+        "js/nds.js"
       ],
       "test_paths": [
         "tools/test/web.test.js"
       ],
       "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main browser tests pin the room startup path, emulator contract gate and local setup behavior. They do not certify candidate emulator internals, commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
+      "limits": "Trusted main tests pin the NDS room startup, Rust core contract, dual-screen controls and player lifecycle. The overlay script is the single entrypoint wrapper for this room; candidate home-shortcut behavior is additionally checked by the home-grid regression. These tests do not certify commercial-game compatibility, audio fidelity or Android device performance."
     },
     {
       "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
