@@ -181,7 +181,7 @@ c2.ninoSys._hook();
   // Trusted current-main evidence for the existing NDS import regression and workflow.
   const ndsImportTest = fs.readFileSync(path.join(ROOT, 'tools/test/nds-import.test.js'), 'utf8');
   const ndsWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
-  ok(ndsImportTest.includes('function fakeNds') && ndsImportTest.includes('input[data-bios]'), 'NDS import regression covers the legacy cartridge and firmware paths');
+  ok(ndsImportTest.includes('function fakeNds') && ndsImportTest.includes('#bios'), 'NDS import regression covers the legacy cartridge and firmware paths');
   ok(ndsWorkflow.includes('import'), 'NDS browser workflow runs the import regression suite');
   // Trusted current-main evidence for the legacy NDS Go toolchain before its Rust replacement.
   const legacyNdsScripts = [
