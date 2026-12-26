@@ -106,7 +106,7 @@ These rules operate through the existing Creator Intent Protocol, repository own
 
 1. **Keep one canonical outcome.** For each user request, preserve a concise goal statement and its observable acceptance criteria. Derive implementation tasks from that goal; do not let task cards, branches, PRs, agents, or workflow jobs become substitute definitions of success.
 2. **Decomposition is not completion.** Work may be split or parallelized when this improves ownership, safety, review, or execution. A subtask passing its own tests proves only that subtask's tested contract. It does not prove that the subtasks are integrated, that their dependencies work together, or that the requested outcome exists end to end.
-3. **Never use activity or queue counts as outcome evidence.** The number of closed issues, merged PRs, completed jobs, green checks, commits, or empty work queues is not a completion metric. Closing or merging records for housekeeping must not change the truth about unfinished functionality.
+3. **Never use activity or queue counts as outcome evidence.** The number of closed records, merged changes, completed jobs, green checks, commits, or empty work queues is not a completion metric. Closing or merging records for housekeeping must not change the truth about unfinished functionality.
 4. **Require integration-level verification.** Before declaring the requested outcome complete, reconcile the original acceptance criteria against the actual integrated state on the current target branch. Verify relevant cross-component paths, data and state flow, user-visible behavior, compatibility, and preserved capabilities. Run suitable end-to-end or integration checks where available; unit tests and per-part checks remain useful but are not substitutes.
 5. **Keep failures visible across boundaries.** Do not hide a failing integration by moving code into another task, branch, PR, workflow, or status category. Record the affected goal criterion as failed, blocked, or unknown until new evidence resolves it. A skipped, cancelled, stale, unrelated, or earlier-revision check is not a pass.
 6. **Do not force artificial task or PR shapes.** Do not split work merely to make each piece independently green, reduce visible scope, clear a queue, or claim progress. Do not combine unrelated work into one oversized change merely to avoid multiple PRs. Choose boundaries based on coherent behavior, ownership, dependencies, review risk, and safe integration.
@@ -126,3 +126,35 @@ These rules operate through the existing Creator Intent Protocol, repository own
 - [ ] Evidence is current and tied to the actual integrated revision/environment.
 - [ ] Release, deployment, and device validation are claimed only when directly verified.
 - [ ] The report states any remaining blocked, partial, or unknown criteria.
+
+
+## 11. Issue-free execution and work tracking
+
+**Default rule: do not use GitHub Issues for NINO work.** Do not create, reopen, update, close, assign, label, comment on, or otherwise use GitHub Issues to receive, decompose, plan, track, delegate, prioritize, or report engineering work. Do not create an Issue as a substitute for a task card, a handoff, a reminder, or a missing workflow.
+
+- Keep the creator's current request as the authoritative goal. Keep implementation and review evidence with the active code change and its commits; use existing continuity/state documents only where they are already part of the repository's working model.
+- A pull request is a code-delivery and review boundary, not a task database. Do not create extra pull requests merely to represent subtasks, status records, or administrative bookkeeping.
+- Do not make new work depend on historic Issue or pull-request numbers, labels, tags, branch names, or links. Do not copy old numbered references or stale URLs into new policy, code comments, commit messages, pull-request descriptions, or handoffs.
+- Refer to durable concepts by their current file path, exported symbol, workflow name, or behavior. If a path or symbol changes, update the actual reference rather than preserving a stale identifier.
+- This rule does not require deleting or modifying historical records. Leave existing records untouched unless the creator explicitly requests a separate cleanup action; their existence or closure must never affect completion status.
+
+## 12. Identifier and reference hygiene
+
+New engineering instructions must be self-contained and unambiguous. Do not use historical PR/Issue numbers, old URLs, stale branch names, obsolete tags, or sequence numbers as prerequisites for understanding or executing work. Do not write instructions such as "continue PR X", "follow Issue Y", or "use the old link". Describe the desired behavior and point to the current in-repository source by stable path or symbol. A newly opened change must explain its own purpose, scope, acceptance evidence, and current base without relying on another change's identifier.
+
+## 13. Merge Guard must protect integration without becoming a workflow bottleneck
+
+Merge Guard is a narrow integrity and risk control, not a general project-management system or a second approval authority.
+
+1. **Protect real invariants.** Verify the current PR head, target base, ancestry/freshness, complete changed-file inventory, and the latest required checks for the exact head revision. Reject stale, incomplete, mismatched, or ambiguous evidence when it could permit an unsafe merge.
+2. **Use one authoritative required-check definition.** Required check names and path/risk conditions must come from a current, documented source that matches active workflows. Do not maintain contradictory copies of required checks or silently turn every newly appearing check into a mandatory gate.
+3. **Optional means non-blocking.** Advisory or optional checks may be displayed and reported, but their absence, pending state, skipped state, or failure must not block an otherwise safe merge unless an explicit, current risk rule makes that check mandatory for the affected change. Do not call a check optional while still treating its normal non-success states as blockers.
+4. **No arbitrary historical exceptions.** Do not hard-code individual PR numbers, old branch names, or one-off historical bootstrap exceptions into the guard. Express any genuine bootstrap or path-specific rule as a general, testable condition based on current files, workflow availability, or change risk, with a clear removal condition.
+5. **Do not block on unrelated churn.** A rerun or status change in an advisory/unknown check must not invalidate otherwise unchanged required-check evidence. Recheck the exact PR head/base and the required-check snapshot to close race windows; compare only evidence relevant to the merge decision.
+6. **Handle pagination explicitly.** Fetch all pages of required check data and changed-file data, or verify completeness before making a decision. A hard API page limit must not become an unexplained permanent blocker; if evidence is incomplete, state exactly what is missing and provide a retry path.
+7. **Avoid unnecessary serial waits.** Independent checks may run in parallel. Do not require optional diagnostics to finish before merge, repeatedly restart the whole gate for unrelated activity, or require manual acknowledgement when the existing verified control already covers the risk.
+8. **Keep failure messages actionable.** Each blocking result must identify the failed invariant, the evidence that failed, and the smallest safe remediation. Do not report a generic "guard failed" when the system can identify the actual cause.
+9. **Test behavior, not ceremony.** Tests must cover stale heads, changed bases, missing required checks, failed required checks, optional pending/failure, duplicate or ambiguous runs, pagination, path-specific requirements, and unrelated advisory reruns. Do not add a new guard layer merely to test the guard.
+10. **Preserve the security boundary.** These rules do not authorize bypassing branch protection, weakening required security checks, changing permissions, or merging without the creator's applicable authorization. Remove a redundant blocker only after proving that the protected invariant remains enforced elsewhere.
+
+**Guard decision rule:** Block only when a current, relevant, required safety or integrity invariant is violated or cannot be verified. Otherwise report advisory information without turning it into a merge prerequisite. The guard must not decide whether the user's product goal is complete; that is established separately through integrated outcome evidence.
