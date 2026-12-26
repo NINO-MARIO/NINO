@@ -37,3 +37,5 @@ jobs:
           wasm-bindgen --target web --no-typescript --out-dir "$RUNNER_TEMP/nds-rust" --out-name nds_rust tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm
           test -s "$RUNNER_TEMP/nds-rust/nds_rust.js"
           test -s "$RUNNER_TEMP/nds-rust/nds_rust_bg.wasm"
+      - name: Boot the repository NDS test cartridge in the Rust WASM core
+        run: node tools/nds-rust/wasm-smoke.mjs "$RUNNER_TEMP/nds-rust/nds_rust.js" tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm tools/test/fixtures/nino-test.nds
