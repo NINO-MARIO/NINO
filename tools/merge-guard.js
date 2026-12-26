@@ -116,14 +116,20 @@ function judgeBase(baseRef, allowed) {
   return { ok: false, problems: ['PR base must be ' + allowed + ', got "' + baseRef + '"'] };
 }
 
-function judgePullRequest(metadata) {
+function judgePullRequestMetadata(metadata) {
   const problems = [];
-  const sha = /^[0-9a-f]{40}$/i;
   if (!metadata || metadata.state !== 'open') problems.push('PR must be open');
   if (!metadata || metadata.draft !== false) problems.push('PR must be ready, not draft');
   if (!metadata || !Number.isInteger(metadata.changed_files) || metadata.changed_files < 1) problems.push('PR must contain at least one changed file');
-  if (!metadata || !Number.isInteger(metadata.ahead_by) || metadata.ahead_by < 1) problems.push('PR head must be ahead of current base');
   if (!metadata || !Number.isInteger(metadata.behind_by) || metadata.behind_by !== 0) problems.push('PR must include the current base; behind_by must be exactly 0');
+  return { ok: problems.length === 0, problems: problems };
+}
+
+function judgePullRequest(metadata) {
+  const base = judgePullRequestMetadata(metadata);
+  const problems = base.problems.slice();
+  const sha = /^[0-9a-f]{40}$/i;
+  if (!metadata || !Number.isInteger(metadata.ahead_by) || metadata.ahead_by < 1) problems.push('PR head must be ahead of current base');
   if (!metadata || typeof metadata.base_sha !== 'string' || !sha.test(metadata.base_sha)) problems.push('current base SHA is missing or invalid');
   if (!metadata || typeof metadata.merge_base_sha !== 'string' || !sha.test(metadata.merge_base_sha) || metadata.merge_base_sha !== metadata.base_sha) {
     problems.push('current base SHA is not the merge base; PR ancestry is not proven');
@@ -139,6 +145,7 @@ module.exports = {
   TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
   judge: judge,
   judgeBase: judgeBase,
+  judgePullRequestMetadata: judgePullRequestMetadata,
   judgePullRequest: judgePullRequest
 };
 
