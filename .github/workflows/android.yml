@@ -68,6 +68,8 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
+      - name: NDS Android file-picker regression
+        run: node tools/test/nds-android-file-chooser.test.js
       - name: Retro-sci-fi kawaii UI typography and status-chip contract
         run: |
           node <<'NODE'
