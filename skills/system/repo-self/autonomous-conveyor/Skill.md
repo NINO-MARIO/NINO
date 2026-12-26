@@ -137,7 +137,7 @@ Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting 
 - Run \`planRepositoryTopology(items)\` to identify parent-first order, cycles, missing dependencies, shared-path collisions, fold candidates, stacks, parallel lanes and
   serialized lanes.
 - **Fold** only when tasks share an explicit concern, both are marked foldable, and no shared-path collision exists; review the combined diff as one coherent unit.
-- **Stack** when a task explicitly depends on one prerequisite; target the prerequisite branch and keep the PR focused on its layer.
+- **Dependency staging is temporary, not a permanent PR base.** Record prerequisite edges in the DAG; the authoritative PR base remains live `main`. If a short-lived integration workspace must consume an unmerged prerequisite, do not leave a long-lived child PR pinned to that branch. Once the prerequisite lands, reconcile the child against the new live `main`, rebuild/rebase without force-push, and rerun all evidence. If safe migration cannot be proven, keep that lane waiting rather than preserving a retired ancestor.
 - **Integration branch** when multiple prerequisites exist; identify and verify a real common base before creating it. Never guess.
 - **Parallel** independent work when paths do not overlap. **Serialize** writes when paths are identical or one path is a directory ancestor of another.
 - Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/base SHAs, GitHub compare merge-base equal to the requested target base, verified
