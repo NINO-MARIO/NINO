@@ -25,11 +25,16 @@ const S = {
   write: (dir, n, text) => { F.write(dir + 'pages/' + String(n).padStart(3, '0') + '.md', text); return { ok: F.read(dir + 'pages/' + String(n).padStart(3, '0') + '.md') === text }; },
   add: dir => { const n = S.count(dir) + 1; return S.write(dir, n, ''); }
 };
-const window = { ninoLib: { fs: F }, ninoPages: { store: () => S, count: dir => S.count(dir) }, ninoShelf: null };
+const originalOpen = function (dir) { return 'legacy:' + dir; };
+const originalClose = function () { return 'legacy-close'; };
+const window = { ninoLib: { fs: F }, ninoPages: { store: () => S, count: dir => S.count(dir), open: originalOpen, close: originalClose }, ninoShelf: null };
 const context = { window, document: undefined, console, Math, Number, String, Object, Array, isFinite, MutationObserver: undefined };
 vm.createContext(context);
 vm.runInContext(source, context, { filename: 'js/knowledge-reader.js' });
 const P = window.ninoPages;
+assert.strictEqual(P.open, originalOpen, 'the original two-page library API is preserved');
+assert.strictEqual(P.close, originalClose, 'the original library close API is preserved');
+assert.strictEqual(typeof P.openReader, 'function', 'the new Reader has a separate entry point');
 
 assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true }));
 assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
