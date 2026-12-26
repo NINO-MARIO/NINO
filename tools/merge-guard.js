@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PR merge gate: the latest run for each named check must finish successfully.
+// PR merge gate: the latest run for each required check must finish successfully.
 // Historical reruns are superseded by newer timestamps/IDs; ambiguous ordering fails closed.
 // Required checks are explicit; Android APK is mandatory, Flux-Sim is path-sensitive, and OTA/unknown diagnostics are advisory.
 'use strict';
