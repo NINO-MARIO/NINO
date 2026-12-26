@@ -48,7 +48,7 @@ check('latest in-progress rerun blocks older success', () => {
 });
 check('ambiguous duplicate timestamps without ordered IDs fail closed', () => {
   const runs = allRequired().filter(x => x.name !== 'house');
-  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', undefined));
+  runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', null));
   runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', undefined));
   assert.strictEqual(judge(runs).ok, false);
 });
