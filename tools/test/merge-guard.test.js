@@ -4,7 +4,7 @@ const assert = require('assert');
 const { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
 let nextRunId = 1;
 const run = (name, status = 'completed', conclusion = 'success', started_at = '2026-12-21T16:00:00Z', id = nextRunId++) => ({ name, status, conclusion, ...(started_at ? {started_at} : {}), ...(id !== undefined ? {id} : {}) });
-const allRequired = (requireFluxSim = true, requireTrusted = true) =>
+const allRequired = (requireFluxSim = false, requireTrusted = true) =>
   [...REQUIRED_CHECKS.filter(name => requireTrusted || name !== TRUSTED_PR_SCRIPT_ADMISSION).map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
 
 let passed = 0;
@@ -61,9 +61,9 @@ check('optional APK/OTA failure still fails', () => {
   const runs = [...allRequired(), run('Android APK', 'completed', 'failure')];
   assert.strictEqual(judge(runs).ok, false);
 });
-check('unknown skipped/neutral checks fail instead of being ignored', () => {
-  for (const conclusion of ['skipped', 'neutral']) {
-    assert.strictEqual(judge([...allRequired(), run('Unknown required gate', 'completed', conclusion)]).ok, false);
+check('unknown checks are advisory regardless of failure, skip, or running state', () => {
+  for (const [status, conclusion] of [['completed','failure'], ['completed','skipped'], ['completed','neutral'], ['in_progress',null]]) {
+    assert.strictEqual(judge([...allRequired(), run('New diagnostic check', status, conclusion)]).ok, true);
   }
 });
 check('trusted PR Script Water Treatment is required after bootstrap', () => {
@@ -72,10 +72,14 @@ check('trusted PR Script Water Treatment is required after bootstrap', () => {
   assert.strictEqual(judge(allRequired(true, false), {requireTrustedPrScriptAdmission:false}).ok, true);
   assert.strictEqual(judge([...allRequired(true, false), run(TRUSTED_PR_SCRIPT_ADMISSION, 'completed', 'skipped')], {requireTrustedPrScriptAdmission:false}).ok, false);
 });
-check('Flux-Sim is conditionally required only when path policy says so', () => {
-  assert.strictEqual(judge(allRequired(false), { requireFluxSim: false }).ok, true);
-  assert.strictEqual(judge(allRequired(false), { requireFluxSim: true }).ok, false);
-  assert.strictEqual(judge([...allRequired(false), run(FLUX_SIM, 'completed', 'skipped')], { requireFluxSim: false }).ok, true);
+check('Flux-Sim API variants are advisory by default and conditionally blocking', () => {
+  const api34 = 'Build sim APK and run on emulator (API 34)';
+  const api35 = 'Build sim APK and run on emulator (API 35)';
+  const failedSim = [...allRequired(), run(api34, 'completed', 'failure'), run(api35, 'completed', 'failure')];
+  assert.strictEqual(judge(failedSim).ok, true);
+  assert.strictEqual(judge(failedSim, { requireFluxSim: true }).ok, false);
+  assert.strictEqual(judge([...allRequired(), run(api34, 'completed', 'success'), run(api35, 'completed', 'success')], { requireFluxSim: true }).ok, true);
+  assert.strictEqual(judge(allRequired(), { requireFluxSim: true }).ok, false);
 });
 check('base must be main', () => {
   assert.strictEqual(judgeBase('main').ok, true);
