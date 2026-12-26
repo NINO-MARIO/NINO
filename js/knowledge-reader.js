@@ -56,7 +56,7 @@
             var o = document.getElementById('nino-pages');
             if (o) o.remove();
             o = document.createElement('div');
-            o.id = 'nino-pages'; o.className = 'kp-over';
+            o.id = 'nino-pages'; o.className = 'kp-reader-over';
             o.addEventListener('click', click);
             o.addEventListener('input', input);
             o.addEventListener('focusout', blur, true);
@@ -218,8 +218,6 @@
         }
         function open(bookDir) {
             if (!S.bookOk(bookDir)) return;
-            var oldCss = document.getElementById('kp-css');
-            if (oldCss) oldCss.remove();
             dir = S.bookOk(bookDir);
             var saved = readState(dir);
             page = saved.remember ? saved.page : 1;
@@ -229,33 +227,13 @@
         return { open: open, close: close };
     }
 
+    // Add a distinct reader entry point; preserve the original ninoPages.open/close API.
     base.getState = readState;
     base.saveState = writeState;
-    base.open = function (dir) {
+    base.openReader = function (dir) {
         if (typeof document === 'undefined' || !F) return;
         if (!view) view = ui();
         view.open(dir);
     };
-    base.close = function () { if (view) view.close(); };
-
-    function decorateBook(dir) {
-        if (typeof document === 'undefined') return;
-        var box = document.getElementById('nino-shelf-book');
-        var sub = box && box.querySelector('.sh-sub');
-        dir = String(dir || (sub && sub.textContent) || '').trim();
-        if (!/^skills\/[^/]+\/[^/]+\/[^/]+\/?$/.test(dir)) return;
-        if (dir.charAt(dir.length - 1) !== '/') dir += '/';
-        var count = base.count(dir), state = readState(dir);
-        var button = box.querySelector('#sh-kp'), foot = box.querySelector('.sh-foot');
-        if (button) { var label = count ? ('อ่านต่อ · หน้า ' + Math.min(state.page, count) + ' / ' + count) : 'เปิดห้องอ่าน'; if (button.textContent !== label) button.textContent = label; }
-        if (foot) {
-            var note = box.querySelector('.sh-reader-progress');
-            if (!note) { note = document.createElement('div'); note.className = 'sh-reader-progress'; foot.parentNode.insertBefore(note, foot); }
-            var noteText = count ? ('อ่านล่าสุดหน้า ' + Math.min(state.page, count) + ' จาก ' + count + (state.remember ? ' · บันทึกไว้ในเครื่อง' : ' · ไม่จำตำแหน่ง')) : 'เล่มนี้พร้อมสำหรับการอ่านและจดบันทึก'; if (note.textContent !== noteText) note.textContent = noteText;
-        }
-    }
-    if (window.ninoShelf && typeof window.ninoShelf.openBook === 'function') {
-        var originalOpenBook = window.ninoShelf.openBook;
-        window.ninoShelf.openBook = function (dir, focus) { var result = originalOpenBook.apply(this, arguments); decorateBook(dir); return result; };
-    }
+    base.closeReader = function () { if (view) view.close(); };
 })();
