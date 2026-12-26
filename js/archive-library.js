@@ -93,5 +93,29 @@ if(typeof basePrompt==='function')window.buildSystemPrompt=function(){
  syncStore();
  return p+promptBlock();
 };
-window.ninoArchive={version:1,refresh:syncStore,summary:function(){syncStore();return archivePromptSummary();}};
+function archiveSeriesDetails(seriesId){
+ syncStore();
+ var snap=archiveSnapshot(),s=snap.series.filter(validSeriesRecord).filter(function(x){return x.series_id===seriesId;})[0];
+ if(!s)return null;
+ var books=snap.books.filter(validBook);
+ return {
+  series_id:s.series_id,title:s.title||s.series_id,summary:s.summary||'',
+  shared_invariants:Array.isArray(s.shared_invariants)?s.shared_invariants.slice():[],
+  volumes:(s.volumes||[]).slice().sort(function(a,b){return a.order-b.order;}).map(function(v){
+   var b=books.filter(function(x){return x.book_id===v.book_id;})[0];
+   return {order:v.order,book_id:v.book_id,title:v.title||(b&&b.title)||v.book_id,summary:v.summary||(b&&b.summary)||'',path:b?b.path:null};
+  })
+ };
+}
+window.ninoArchive={
+ version:2,
+ refresh:syncStore,
+ summary:function(){syncStore();return archivePromptSummary();},
+ index:function(args){syncStore();return archiveIndex(args||{});},
+ librarian:function(args){syncStore();return autoLibrarian(args||{});},
+ continuity:function(args){syncStore();return knowledgeContinuity(args||{});},
+ duplicates:function(args){syncStore();return duplicateIntelligence(args||{});},
+ repairPlan:function(){syncStore();return archiveRepairPlan();},
+ series:archiveSeriesDetails
+};
 })();
