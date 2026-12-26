@@ -1,4 +1,5 @@
-# GIDEON VISUAL SITUATIONAL INTELLIGENCE (GVSI)
+# visual-situational-intelligence
+Provider-neutral, evidence-first status inspection and XML/SVG situational dashboards for every AI/Agent.
 
 **Purpose:** A provider-neutral, evidence-first protocol for turning a live situation into a verifiable visual dashboard. This is a shared operating contract for ChatGPT, Claude, Gemini, NINO agents, and other AI agents that can read repository instructions. It does not imply that every provider has the same tools or runtime.
 
