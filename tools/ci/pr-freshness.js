@@ -15,6 +15,9 @@ function assessPullRequest({ eventBaseRef = 'main', eventBaseSha = null, liveBas
   if (!Number.isInteger(behindBy) || behindBy < 0) throw new Error('GitHub compare response has an invalid behind_by value');
   if (behindBy > 0) reasons.push('PR head is behind live main by ' + behindBy + ' commit(s)');
   if (comparison.status === 'diverged') reasons.push('PR head and live main have diverged');
+  const compareBaseSha = comparison.base_commit && comparison.base_commit.sha;
+  if (!/^[0-9a-f]{40}$/i.test(String(compareBaseSha || ''))) throw new Error('GitHub compare response has no verifiable base SHA');
+  if (compareBaseSha !== liveBaseSha) reasons.push('GitHub comparison did not use the exact live main SHA');
   const mergeBaseSha = comparison.merge_base_commit && comparison.merge_base_commit.sha;
   if (!/^[0-9a-f]{40}$/i.test(String(mergeBaseSha || ''))) throw new Error('GitHub compare response has no verifiable merge-base SHA');
   if (mergeBaseSha !== liveBaseSha) reasons.push('PR head does not descend from the exact live main SHA');
