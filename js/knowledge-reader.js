@@ -15,7 +15,7 @@
         try { return base.store().bookOk(dir); } catch (_) { return null; }
     }
     function readState(dir) {
-        var d = validDir(dir), fallback = { page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full' };
+        var d = validDir(dir), fallback = { page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full', liked: false, lastReadAt: null };
         if (!d) return fallback;
         try {
             var raw = F.read(d + 'reader-state.json');
@@ -28,13 +28,16 @@
             var widths = ['full', '1280', '960', '720', '480'];
             var maxWidth = widths.indexOf(String(x.maxWidth)) >= 0 ? String(x.maxWidth) : 'full';
             var page = Number.isInteger(x.page) && x.page >= 1 && x.page <= MAX_PAGES ? x.page : 1;
-            return { page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth };
+            var liked = x.liked === true;
+            var lastReadAt = typeof x.lastReadAt === 'string' && Number.isFinite(Date.parse(x.lastReadAt)) ? x.lastReadAt : null;
+            return { page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth, liked: liked, lastReadAt: lastReadAt };
         } catch (_) { return fallback; }
     }
     function writeState(dir, value) {
         var d = validDir(dir);
         if (!d) return { ok: false, error: 'ไม่พบเล่มนี้ในห้องสมุด' };
         value = value || {};
+        var prior = readState(d);
         var mode = MODES.indexOf(value.mode) >= 0 ? value.mode : 'grid';
         var remember = value.remember !== false;
         var spacing = value.spacing === 'compact' ? 'compact' : 'comfortable';
@@ -42,7 +45,9 @@
         var widths = ['full', '1280', '960', '720', '480'];
         var maxWidth = widths.indexOf(String(value.maxWidth)) >= 0 ? String(value.maxWidth) : 'full';
         var page = Number.isInteger(value.page) && value.page >= 1 && value.page <= MAX_PAGES ? value.page : 1;
-        var saved = { schema: 2, page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth };
+        var liked = typeof value.liked === 'boolean' ? value.liked : prior.liked;
+        var lastReadAt = value.lastReadAt === null ? null : (typeof value.lastReadAt === 'string' && Number.isFinite(Date.parse(value.lastReadAt)) ? value.lastReadAt : prior.lastReadAt);
+        var saved = { schema: 3, page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth, liked: liked, lastReadAt: lastReadAt };
         var raw = JSON.stringify(saved);
         try {
             F.write(d + 'reader-state.json', raw);
@@ -59,7 +64,7 @@
     }
 
     function ui() {
-        var S = base.store(), dir = null, page = 1, mode = 'grid', remember = true, spacing = 'comfortable', columns = 1, maxWidth = 'full', timer = null;
+        var S = base.store(), dir = null, page = 1, mode = 'grid', remember = true, spacing = 'comfortable', columns = 1, maxWidth = 'full', liked = false, lastReadAt = null, detailsOpen = false, timer = null;
         function overlay() {
             var o = document.getElementById('nino-pages');
             if (o) o.remove();
@@ -84,7 +89,8 @@
             e.className = 'kp-status' + (bad ? ' is-error' : '');
         }
         function saveProgress() {
-            var r = writeState(dir, { page: page, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth });
+            lastReadAt = new Date().toISOString();
+            var r = writeState(dir, { page: page, mode: mode, remember: remember, spacing: spacing, columns: columns, maxWidth: maxWidth, liked: liked, lastReadAt: lastReadAt });
             if (!r.ok) status(r.error, true);
             return r.ok;
         }
@@ -137,6 +143,8 @@
         }
         function render() {
             var o = overlay(), c = S.count(dir), pct = c ? Math.round(Math.min(page, c) / c * 100) : 0;
+            var lastReadLabel = lastReadAt ? new Date(lastReadAt).toLocaleString('th-TH') : 'ยังไม่มีประวัติการอ่าน';
+            var details = detailsOpen ? '<section class="kp-details" aria-label="รายละเอียดหนังสือ"><div class="kp-detail"><small>ตำแหน่งในห้องสมุด</small><b>' + esc(dir) + '</b></div><div class="kp-detail"><small>จำนวนหน้า</small><b>' + c + ' หน้า · อ่านอยู่หน้า ' + Math.min(page, c + 1) + '</b></div><div class="kp-detail"><small>อ่านล่าสุด</small><b>' + esc(lastReadLabel) + '</b></div><div class="kp-detail"><small>รายการส่วนตัว</small><b>' + (liked ? 'อยู่ในรายการถูกใจ' : 'ยังไม่ได้กดถูกใจ') + '</b></div></section>' : '';
             var modes = [['grid', '▦', 'Grid'], ['single', '▣', 'Single'], ['continuous', '≋', 'Continuous']];
             var buttons = modes.map(function (m) {
                 return '<button class="kp-mode' + (mode === m[0] ? ' active' : '') + '" data-mode="' + m[0] +
@@ -155,7 +163,7 @@
                 : '';
             o.innerHTML = '<main class="kp-shell" role="dialog" aria-modal="true"><header class="kp-head"><div><small>NINO KNOWLEDGE ARCHIVE</small><h1 class="kp-title">' +
                 esc(title()) + '</h1><div class="kp-meta">' + c + ' หน้า · หน้า ' + Math.min(page, c + 1) + ' · ' + pct +
-                '%</div><div class="kp-tags">' + tags + '</div></div><div class="kp-head-actions"><button class="kp-resume" data-act="resume">อ่านต่อ →</button><button class="kp-close" data-act="close" aria-label="ปิด">×</button></div></header>' +
+                '%</div><div class="kp-tags">' + tags + '</div></div><div class="kp-head-actions"><button class="kp-like' + (liked ? ' active' : '') + '" data-act="like" aria-pressed="' + liked + '">' + (liked ? '♥ ถูกใจแล้ว' : '♡ ถูกใจ') + '</button><button class="kp-more" data-act="details" aria-expanded="' + detailsOpen + '">รายละเอียดเพิ่มเติม</button><button class="kp-resume" data-act="resume">อ่านต่อ →</button><button class="kp-close" data-act="close" aria-label="ปิด">×</button></div></header>' + details +
                 '<div class="kp-progress"><i style="width:' + pct + '%"></i></div><div class="kp-toolbar"><div class="kp-mode-block"><span class="kp-section-label">รูปแบบหน้า</span><div class="kp-modes">' + buttons +
                 '</div></div><div class="kp-tools">' + readingSettings + continuousSettings + '<label><input type="checkbox" data-act="remember"' + (remember ? ' checked' : '') +
                 '> จำตำแหน่งอ่าน</label><button data-act="clear" class="kp-link">ล้างตำแหน่ง</button></div></div>' +
@@ -187,6 +195,8 @@
             if (!a || a.disabled) return;
             switch (a.dataset.act) {
                 case 'close': close(); break;
+                case 'like': liked = !liked; saveProgress(); render(); status(liked ? 'เพิ่มเล่มนี้ในรายการถูกใจแล้ว' : 'นำเล่มนี้ออกจากรายการถูกใจแล้ว'); break;
+                case 'details': detailsOpen = !detailsOpen; render(); break;
                 case 'add': add(); break;
                 case 'prev': move(page - 1); break;
                 case 'next': move(page >= S.count(dir) + 1 ? 1 : page + 1); break;
@@ -249,6 +259,7 @@
             var saved = readState(dir);
             page = saved.remember ? saved.page : 1;
             mode = saved.mode; remember = saved.remember; spacing = saved.spacing; columns = saved.columns || 1; maxWidth = saved.maxWidth || 'full';
+            liked = saved.liked === true; lastReadAt = saved.lastReadAt || null; detailsOpen = false;
             render(); document.addEventListener('keydown', key);
         }
         return { open: open, close: close };
