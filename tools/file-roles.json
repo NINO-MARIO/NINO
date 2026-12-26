@@ -691,5 +691,13 @@
   "tools/nds-rust/src/ppu.rs": "Rust Nintendo DS dual-screen 2D display engine and framebuffer renderer",
   "tools/nds-rust/src/render3d.rs": "Rust Nintendo DS software 3D rasterizer and texture sampler",
   "tools/nds-rust/src/state.rs": "Rust emulator machine and CPU save-state serialization",
-  "tools/nds-rust/src/wasm.rs": "NINO browser WebAssembly adapter for ROM loading, CPU scheduling, input, framebuffer, backup RAM and savestates"
+  "tools/nds-rust/src/wasm.rs": "NINO browser WebAssembly adapter for ROM loading, CPU scheduling, input, framebuffer, backup RAM and savestates",
+  "tools/nds-core/": "แกน NDS: ซอร์ส ndsemu (MIT) และ entry wasm ทดสอบ ไม่เข้าบันเดิลเว็บ (prepare-web ข้าม tools/)",
+  "tools/nds-core/detective.py": "นักสืบ NDS: ตรวจการประกาศซ้ำ, import ที่ไม่ได้ใช้, การเข้าถึงข้ามแพ็กเกจ, tag ของ build, และสัญญาระหว่างห้องกับแกน (พร้อม --selftest)",
+  "tools/nds-core/gofront/check.py": "ตัวขับ gofront: ตรวจทุกแพ็กเกจต่อ GOOS และ self test (พร้อม --selftest)",
+  "tools/nds-core/gofront/lexer.py": "คอมไพเลอร์ Go ส่วนหน้า: lexer พร้อมการใส่ semicolon อัตโนมัติ",
+  "tools/nds-core/gofront/parser.py": "คอมไพเลอร์ Go ส่วนหน้า: parser แบบ recursive descent สร้าง AST (ไม่มี generics)",
+  "tools/nds-core/gofront/resolve.py": "คอมไพเลอร์ Go ส่วนหน้า: การอ้างชื่อตามขอบเขต, ตัวแปรที่ไม่ได้ใช้, import ที่ไม่ได้ใช้",
+  "tools/nds-core/probe-baseline.txt": "แพ็กเกจของเอนจินที่ build ผ่านบน js/wasm (ใช้ตรวจการถดถอย)",
+  "tools/nds-core/probe-report.py": "อธิบายผล probe ของ NDS จากกราฟ import และตรวจการถดถอยกับ probe-baseline.txt"
 }
