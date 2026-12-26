@@ -160,3 +160,4 @@ fs.rmSync(trustedRoot,{recursive:true,force:true});
 
 fs.rmSync(root,{recursive:true,force:true});
 console.log('script-filter tests passed');
+require('./test/registry-shards.test.js');
