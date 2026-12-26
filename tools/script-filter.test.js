@@ -119,6 +119,13 @@ const trustedMap={schema_version:1,kind:'nino-live-main-capability-map',base_ref
 fs.writeFileSync(path.join(trustedRoot,'house','capability-test-map.json'),JSON.stringify(trustedMap));
 fs.writeFileSync(path.join(root,'house','capability-test-map.json'),JSON.stringify({...trustedMap,capabilities:[{...trustedMap.capabilities[0],source_paths:['attacker/changed.js']}]}));
 assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[legacyEntry]},legacyRoles,trustedRoot).ok,true,'trusted base capability map and tests must override PR-side replacements');
+const trustedLiveMapPath=path.join(trustedRoot,'house','capability-test-map.json');
+const trustedLegacyMapPath=path.join(trustedRoot,'house','pr205-capability-test-map.json');
+const legacyTransitionMap={...trustedMap,kind:'pr205-capability-test-map',ancestor:{pull_request:205,merge_commit:'f'.repeat(40)}};
+fs.writeFileSync(trustedLegacyMapPath,JSON.stringify(legacyTransitionMap));
+fs.rmSync(trustedLiveMapPath,{force:true});
+assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[legacyEntry]},legacyRoles,trustedRoot).ok,true,'trusted legacy capability data may bridge the one-time schema transition without becoming a base selector');
+fs.writeFileSync(trustedLiveMapPath,JSON.stringify(trustedMap));
 trustedMap.capabilities[0].status='partial';
 fs.writeFileSync(path.join(trustedRoot,'house','capability-test-map.json'),JSON.stringify(trustedMap));
 assert.strictEqual(f.validateAdmissions(root,legacyChange,{...admission,entries:[legacyEntry]},legacyRoles,trustedRoot).ok,false,'PR-side capability map cannot upgrade a partial trusted capability');
