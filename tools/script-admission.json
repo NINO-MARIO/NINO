@@ -1283,7 +1283,9 @@
         "tools/test/nds-core-contract.test.js"
       ],
       "preserves": [],
-      "current_capabilities": []
+      "current_capabilities": [
+        "NDS-ROOM-ENTRYPOINT-LIFECYCLE"
+      ]
     },
     {
       "path": "tools/test/pr205-system-registry.test.js",
