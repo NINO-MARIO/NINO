@@ -19,6 +19,10 @@
 - ChatGPT GitHub/tool orchestration: [ChatGPT Tools Lane](docs/CHATGPT_TOOLS_LANE.md).
 - The lane registry is a routing contract, not proof that a provider or runtime is active.
 
+## Universal status trigger
+
+When the user says **"สเตตัส"** or requests a current status dashboard, every agent MUST read and follow [GIDEON Visual Situational Intelligence](skills/system/repo-self/visual-situational-intelligence/Skill.md) and [its protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md). This shared trigger is evidence-first, read-only, SVG/XML-code based, and uses the exact `status-session/` workspace defined in `AGENTS.md`. It does not grant tools or permissions.
+
 ## Main skill families
 
 | Family | Path | Use |
