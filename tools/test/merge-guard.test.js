@@ -162,7 +162,7 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(shell.includes('--mergeable="$MERGEABLE"'));
   assert.ok(shell.includes('--require-nds-browser="$REQUIRE_NDS_BROWSER"'));
   assert.ok(shell.includes('games/nds/*'));
-  assert.ok(shell.includes('NDS real Rust core browser integration'));
+  assert.ok(NDS_BROWSER_CHECKS.includes('NDS real Rust core browser integration (Chromium)'));
   const fluxStart = shell.indexOf('case "$path" in');
   const fluxEnd = shell.indexOf('esac', fluxStart);
   assert.ok(fluxStart >= 0 && fluxEnd > fluxStart);
