@@ -46,6 +46,23 @@ When synthesis is `continue`, immediately perform the next bounded action withou
 
 Stop only for a real boundary: missing or contradictory evidence, stale base/head/scope, exhausted repair budget, unavailable required runtime, or Tier 3/protected-path action needing scoped owner authorization. A saved checkpoint is a handoff; the next session must fetch live GitHub state and verify exact SHAs and evidence before resuming.
 
+## Verify the actual command center before acting
+
+At every session start, and again before a write after any material pause, establish the real operating location rather than inheriting it from memory:
+- Verify repository identity and default branch from the live remote; for this project the expected identity is `NINO-MARIO/NINO`.
+- Fetch live `main` SHA, current branch/ref and PR base/head SHA, ancestry, changed paths, overlapping ownership, and active dependencies.
+- Discover whether a real local checkout exists. If it does, verify repository root, remote, branch, HEAD, and working-tree state. If it does not, explicitly record `host-workspace=NOT_AVAILABLE`; a GitHub connector is not a terminal.
+- Discover tools, runtime, permissions, emulator, browser, and physical-device access available in this session. Do not transfer capability claims from another session.
+- Re-fetch the relevant refs immediately before mutation. A changed base/head invalidates prior diff and check evidence.
+
+Unknown or contradictory command-center identity blocks writes to the affected lane, not safe read-only investigation. Never silently change repository, branch, workspace, or tool surface.
+
+## End-to-end engineering and priority situation report
+
+For non-trivial work, trace the complete user-visible journey: intent/acceptance → entry point/UI → input and validation → state/data/persistence → bridge/API → engine/service → output → errors/cancellation/recovery. Map callers, consumers, lifecycle, invariants, dependencies, and tests; identify the first proven contract break and repair that boundary with the smallest complete change.
+
+Prioritize findings P0 safety/security/data/authority, P1 primary mission blockers, P2 correctness/reliability/integration, then P3 optional improvements. A situation report must state the verified command center, current objective, prioritized active findings, what is implemented/tested/verified/blocked, exact SHAs and run IDs, evidence limits, and the next concrete action. Keep CI, emulator, browser, and physical-device evidence distinct. Summarize evidence and decisions; do not expose private chain-of-thought.
+
 ## Structural-first operating default
 
 For non-trivial analysis or implementation, apply `skills/code/analysis/structural-understanding/Skill.md` before selecting a code change. Map the relevant entities, state, invariants, ownership, lifecycle, dependencies, consumers, and evidence; locate the first proven contract break; then repair the smallest responsible boundary. For technical communication to the project creator, apply `skills/work/comms/visual-technical-report/Skill.md` and include a source-grounded visual companion or an explicitly stated text-diagram fallback. These are operating contracts, not claims that GPT-6 model weights or hidden internals have been modified.
