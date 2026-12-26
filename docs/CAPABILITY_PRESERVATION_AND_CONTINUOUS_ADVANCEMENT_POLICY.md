@@ -181,7 +181,7 @@ This section records observed implementation gaps. It is an audit result, not a 
 
 ## 15. Emulator evidence and ADB transport integrity
 
-1. **Separate inspection failure from transport failure.** A timeout or incomplete response from a read-only Activity snapshot does not, by itself, prove that the ADB transport is disconnected. Keep the transport available for bounded retries and diagnostics; mark the Activity evidence incomplete until a later trustworthy snapshot succeeds.
+1. **Separate inspection failure from transport failure.** A timeout or incomplete response from a read-only Activity snapshot does not, by itself, prove that the ADB transport is disconnected. Use a dedicated short, bounded Activity-snapshot timeout separate from the general ADB command timeout. Keep the transport available for later retries and diagnostics; mark the Activity evidence incomplete until a later trustworthy snapshot succeeds.
 2. **Keep confirmed disconnects fail-closed.** An explicit offline/not-found/closed transport that cannot be recovered within a bounded window must stop subsequent device commands. Never replay a tap, launch, key event, or other state-changing command after an uncertain result.
 3. **Clear failures only with new evidence.** A later successful Activity snapshot may clear an earlier inspection-failure marker. Merely completing a retry loop, finding a process, or seeing no crash must not clear it.
 4. **Preserve the original reason.** A caller must not hide ADB guard diagnostics by redirecting stderr without another durable log path. Preserve timeout, offline, recovery, and snapshot-completeness reasons in the simulator artifact.

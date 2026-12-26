@@ -41,11 +41,18 @@ nino_adb_guard_init() {
 
   NINO_ADB_BIN="${NINO_ADB_BIN:-${ADB_BIN:-$(type -P adb || true)}}"
   local requested_timeout="${ADB_COMMAND_TIMEOUT:-20}"
+  local requested_activity_timeout="${ADB_ACTIVITY_TIMEOUT:-12}"
   if [[ "$requested_timeout" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$requested_timeout" -le 120 ]; then
     NINO_ADB_COMMAND_TIMEOUT="$requested_timeout"
   else
     NINO_ADB_COMMAND_TIMEOUT=20
     echo "::warning::ADB_COMMAND_TIMEOUT must be an integer from 1 to 120; using the safe 20s default" >&2
+  fi
+  if [[ "$requested_activity_timeout" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$requested_activity_timeout" -le 60 ]; then
+    NINO_ADB_ACTIVITY_TIMEOUT="$requested_activity_timeout"
+  else
+    NINO_ADB_ACTIVITY_TIMEOUT=12
+    nino_adb_log "::warning::ADB_ACTIVITY_TIMEOUT must be an integer from 1 to 60; using the safe 12s default"
   fi
   NINO_ADB_UNAVAILABLE=0
 }
@@ -155,7 +162,7 @@ adb() {
     local attempt
     for attempt in 1 2 3; do
       : > "$stderr_file"
-      if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
+      if snapshot=$(timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_ACTIVITY_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"); then
         if grep -q topResumedActivity <<< "$snapshot"; then
           [ -s "$stderr_file" ] && cat "$stderr_file" >&2
           # A later trustworthy snapshot clears any earlier read-only inspection failure.
@@ -180,13 +187,8 @@ adb() {
         # A read-only Activity snapshot timeout is not proof that the ADB
         # transport is dead. Keep transport available for bounded later retries.
         if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-          if [ "$attempt" -lt 3 ]; then
-            nino_adb_log "::warning::ADB activity snapshot timed out (attempt $attempt/3); retrying read-only inspection without disabling transport"
-            sleep 1
-            continue
-          fi
           printf 'available\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-          nino_adb_log "::error::ADB activity snapshot timed out after 3 attempts; transport remains available for later retries"
+          nino_adb_log "::warning::ADB activity snapshot timed out after ${NINO_ADB_ACTIVITY_TIMEOUT}s; transport remains available for a later read-only retry"
           rm -f "$stderr_file"
           return "$rc"
         fi

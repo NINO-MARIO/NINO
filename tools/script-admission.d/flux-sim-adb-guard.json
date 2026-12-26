@@ -5,8 +5,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "M",
-      "purpose": "Bound ADB calls while separating read-only Activity snapshot timeouts from confirmed transport loss; recover transient offline states and preserve diagnostics in simulator artifacts.",
-      "rationale": "A slow dumpsys snapshot is not proof that the emulator transport is dead. Keep bounded retries available, clear temporary inspection failure only after a later trustworthy snapshot, and continue to suppress commands after confirmed disconnect without replaying state-changing operations.",
+      "purpose": "Bound ADB calls with a dedicated short timeout for read-only Activity snapshots, separate transport availability from inspection completeness, recover transient offline states, and preserve diagnostics in simulator artifacts.",
+      "rationale": "A slow dumpsys snapshot is not proof that the emulator transport is dead. Use a short bounded inspection timeout, keep transport available for later retries, clear temporary inspection failure only after a later trustworthy snapshot, and continue to suppress commands after confirmed disconnect without replaying state-changing operations.",
       "reuse_check": "Extends the existing ADB guard, shared state file, SIM_OUT artifact directory and fake-ADB regression suite; no new emulator framework or external dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -31,8 +31,8 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Verify bounded boot readiness, transient offline recovery, read-only Activity snapshot retries/timeouts, diagnostic persistence, fail-closed cleanup and non-replay of state-changing commands.",
-      "rationale": "Covers the distinction between an incomplete read-only Activity snapshot and a confirmed ADB transport failure, including recovery after a suppressed-stderr timeout.",
+      "purpose": "Verify bounded boot readiness, transient offline recovery, short read-only Activity snapshot timeouts and later recovery, diagnostic persistence, fail-closed cleanup and non-replay of state-changing commands.",
+      "rationale": "Covers the distinction between a timed-out read-only Activity snapshot and confirmed ADB transport failure, including recovery after a caller suppresses stderr.",
       "reuse_check": "Runs through the existing Android APK compatibility test entrypoint with fake ADB executables and temporary state; no real emulator or new test framework is required.",
       "tests": [
         "tools/test/apk-compat.test.sh"
