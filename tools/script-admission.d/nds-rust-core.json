@@ -87,6 +87,20 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/test/web.test.js",
+      "change": "M",
+      "purpose": "Run the shared integration suite and pin the Rust NDS room, dual-display, stylus, Gamepad and savestate browser contract.",
+      "rationale": "The current-main NDS capability now uses this trusted web workflow test as its direct evidence path; keep the assertions executable before the suite exits.",
+      "reuse_check": "Extends the existing pure-function web test and existing NDS browser matrix; no new runner or test dependency.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NINO-SKILL-LIBRARY-SYSTEM-MAP"
+      ]
     }
   ]
 }
