@@ -1305,9 +1305,9 @@
     {
       "path": "tools/test/web.test.js",
       "change": "M",
-      "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
-      "rationale": "WebView and agent runtime regressions can affect repository mutations and message delivery; the existing browser suite remains the integration contract.",
-      "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
+      "purpose": "Verify WebView bridge contracts, archive-to-shelf integration, exact merge ancestry, required versus optional checks, and file-guardrail integration.",
+      "rationale": "The web suite is the shared integration contract for the existing library and merge readiness system; assertions must prove new UI paths are reachable and guard policy remains consistent.",
+      "reuse_check": "Extends the existing web test suite and retained fixtures; no second browser test framework, archive store, or merge gate was introduced.",
       "tests": [
         "tools/test/web.test.js"
       ],
