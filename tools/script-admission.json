@@ -1140,9 +1140,9 @@
     {
       "path": "tools/merge-guard.js",
       "change": "M",
-      "purpose": "Enforce exact-head required checks, required production APK evidence, non-blocking optional OTA diagnostics, complete Flux-Sim matrix evidence when risk-relevant, and current-base ancestry.",
-      "rationale": "The gate must not turn optional publication jobs into blockers, must not waive required APK or one missing emulator matrix leg, and must prove main is the actual merge ancestor.",
-      "reuse_check": "Extends the existing named-check judge and metadata gate; no second merge service or blanket all-checks-green policy.",
+      "purpose": "Enforce exact-head checks, explicit GitHub mergeability, risk-specific Flux-Sim and NDS browser matrices, and current-base ancestry.",
+      "rationale": "A change must not merge with missing NDS browser/player evidence or an unknown GitHub mergeability result; unrelated paths must not inherit those risk-specific gates.",
+      "reuse_check": "Extends the existing named-check judge and current path-aware Flux-Sim admission; adds only the existing NDS browser workflow's four check identities, with no second merge service or blanket all-checks-green policy.",
       "tests": [
         "tools/test/merge-guard.test.js",
         "tools/test/web.test.js",
@@ -1156,9 +1156,9 @@
     {
       "path": "tools/merge-guard.sh",
       "change": "M",
-      "purpose": "Fetch complete exact-head check-run pages, prove the current main SHA is the PR merge base, apply narrow native-risk Flux-Sim requirements, and revalidate all snapshots.",
-      "rationale": "A truncated check list, diverged branch, stale base, historical PR exception, or broad JS path match can respectively create false passes or unnecessary emulator blockers.",
-      "reuse_check": "Uses the existing GitHub CLI, jq, and Node merge-guard judge; pagination and ancestry are verified twice without adding another API client.",
+      "purpose": "Fetch complete exact-head check-run pages, prove current-main ancestry and mergeability, derive Flux-Sim and NDS browser requirements from their existing workflow path filters, then revalidate the snapshots.",
+      "rationale": "A truncated check list, stale base, unknown mergeability, missing Android emulator leg or missing Rust-player/browser evidence can otherwise permit a false merge-ready result; unrelated changes must not inherit these risk gates.",
+      "reuse_check": "Uses the existing GitHub CLI, jq, and Node merge-guard judge; mirrors existing workflow path filters and double-checks pagination, ancestry, PR metadata and exact-head check runs.",
       "tests": [
         "tools/test/merge-guard.test.js",
         "tools/test/web.test.js"
@@ -1281,9 +1281,9 @@
     {
       "path": "tools/test/merge-guard.test.js",
       "change": "M",
-      "purpose": "Verify required versus optional check semantics, APK requirement, complete emulator matrix, exact ancestry, pagination policy, and removal of historical exceptions.",
-      "rationale": "The merge authorization contract is security-sensitive; tests must prove required evidence cannot be skipped while optional diagnostics cannot block unrelated work.",
-      "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate or test framework is introduced.",
+      "purpose": "Verify exact-head required/optional checks, APK and Android/NDS risk matrices, explicit mergeability, exact ancestry, pagination policy and removal of historical exceptions.",
+      "rationale": "The merge authorization contract is safety-critical; regressions must prove a missing/pending/failed NDS check or unknown mergeability cannot pass while unrelated paths do not acquire unnecessary emulator/browser blockers.",
+      "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate, workflow, or test framework is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js"
       ],

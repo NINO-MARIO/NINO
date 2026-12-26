@@ -82,6 +82,9 @@ delegated routine merges and repository policy does not require one.
 ## Merge execution
 - Re-fetch PR metadata, base/head SHAs, changed files, reviews, review threads, required check runs/jobs and repository rules immediately before the merge.
 - Run the trusted Merge Guard using its current interface and exact-head check evidence when available; inspect its source/tests before interpreting the result.
+- Execute `bash tools/merge-guard.sh <PR>` from a trusted checkout immediately before merge. Running its unit tests, reading a green badge, or manually describing the expected result is not the same as executing the CLI. If shell/GitHub CLI access is unavailable, record `mergeGuard=UNKNOWN` and do not claim the CLI passed.
+- The CLI is an operator-side preflight, not a GitHub server-side rule. Server enforcement exists only when matching status contexts are configured in an active ruleset/branch protection; report those controls separately and never assume the CLI is automatically invoked.
+- Derive review requirements from the active target-branch ruleset and live review threads. Do not invent a reviewer approval gate when the configured approving-review count is zero; do not skip approvals when the actual rule requires them.
 - Prefer squash for one coherent deliverable when allowed; otherwise use the repository's configured method that preserves intended history.
 - Call the GitHub merge operation with `expected_head_sha` equal to the just-verified head. A head race must reject the merge; reconcile and restart the gate.
 - Never call a merge tool before eligibility is proven. Never use merge API to bypass the repository's trusted admission or branch rules.

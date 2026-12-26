@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const {
-  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS,
+  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_BROWSER_CHECKS,
   TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
 } = require('../merge-guard.js');
 
@@ -16,9 +16,9 @@ const run = (name, status, conclusion, started_at, id) => ({
   ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
   ...(id === undefined ? { id: nextRunId++ } : (id !== null ? { id: id } : {}))
 });
-const allRequired = (withFlux) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : []);
+const allRequired = (withFlux, withNdsBrowser) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : [], withNdsBrowser ? NDS_BROWSER_CHECKS.map(name => run(name)) : []);
 const baseSha = 'a'.repeat(40);
-const validPR = { state: 'open', draft: false, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
+const validPR = { state: 'open', draft: false, mergeable: true, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
 
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
@@ -116,6 +116,23 @@ check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths d
   assert.strictEqual(judge(allRequired()).ok, true);
   assert.ok(FLUX_SIM.includes('Build sim APK'));
 });
+check('NDS browser matrix and real Rust player integration are required only for NDS workflow risk paths', () => {
+  assert.strictEqual(NDS_BROWSER_CHECKS.length, 4);
+  assert.strictEqual(judge(allRequired()).ok, true, 'unrelated change must not inherit NDS browser checks');
+  assert.strictEqual(judge(allRequired().concat(NDS_BROWSER_CHECKS.slice(0, 3).map(name => run(name))), { requireNdsBrowser: true }).ok, false, 'missing real-core integration must block');
+  assert.strictEqual(judge(allRequired(false, true), { requireNdsBrowser: true }).ok, true);
+  for (const name of NDS_BROWSER_CHECKS) {
+    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x), { requireNdsBrowser: true }).ok, false, name);
+    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x), { requireNdsBrowser: true }).ok, false, name + ' pending');
+  }
+});
+check('GitHub mergeability must be explicitly true; null or false never passes', () => {
+  assert.strictEqual(judgePullRequest(validPR).ok, true);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: false })).ok, false);
+  const unknown = Object.assign({}, validPR);
+  delete unknown.mergeable;
+  assert.strictEqual(judgePullRequest(unknown).ok, false);
+});
 check('read-only watchdog metadata is distinct from merge authorization', () => {
   const monitorOnly = { state: 'open', draft: false, changed_files: 2, behind_by: 0 };
   assert.strictEqual(require('../merge-guard.js').judgePullRequestMetadata(monitorOnly).ok, true);
@@ -142,6 +159,14 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(shell.includes('merge_base_commit.sha'));
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
-  assert.ok(!shell.includes('js/*|'));
+  assert.ok(shell.includes('--mergeable="$MERGEABLE"'));
+  assert.ok(shell.includes('--require-nds-browser="$REQUIRE_NDS_BROWSER"'));
+  assert.ok(shell.includes('games/nds/*'));
+  assert.ok(shell.includes('NDS real Rust core browser integration'));
+  const fluxStart = shell.indexOf('case "$path" in');
+  const fluxEnd = shell.indexOf('esac', fluxStart);
+  assert.ok(fluxStart >= 0 && fluxEnd > fluxStart);
+  assert.ok(!shell.slice(fluxStart, fluxEnd).includes('js/*|'), 'broad JS paths must not make Flux-Sim mandatory');
+  assert.ok(shell.slice(fluxEnd).includes('js/*|'), 'NDS workflow paths must mirror its JS trigger');
 });
 console.log('PASS ' + passed + ' merge-guard test groups');

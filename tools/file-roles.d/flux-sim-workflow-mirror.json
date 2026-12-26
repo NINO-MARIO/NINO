@@ -1,5 +1,5 @@
 {
   "android/ci/android-sim.yml": "Exact mirror of the protected Flux-Sim GitHub Actions workflow; must remain byte-for-byte identical to .github/workflows/android-sim.yml.",
-  "android/ci/android-sim-gpu-software.patch": "Owner-applied minimal patch for the protected Flux-Sim workflow: use supported software GPU rendering and extend bounded emulator/ADB boot timeouts.",
+  "android/ci/android-sim-gpu-software.patch": "Owner-applied minimal renderer-only patch for the protected Flux-Sim workflow: switch from swiftshader_indirect to the supported software GPU renderer; preserve existing boot and ADB timeout values unless new logs prove a boot delay.",
   "tools/file-roles.d/flux-sim-workflow-mirror.json": "Sharded file-role registry entries for the exact Flux-Sim workflow mirror and owner-applied GPU patch."
 }

@@ -8,6 +8,12 @@ const FLUX_SIM_VARIANTS = Object.freeze([
   FLUX_SIM + ' (API 35)',
 ]);
 const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
+const NDS_BROWSER_CHECKS = Object.freeze([
+  'NDS browser suite (chromium)',
+  'NDS browser suite (firefox)',
+  'NDS browser suite (webkit)',
+  'NDS real Rust core browser integration (Chromium)',
+]);
 const REQUIRED_CHECKS = Object.freeze([
   'house',
   'Terminal Agent browser integration',
@@ -55,12 +61,12 @@ function judge(checkRuns, options) {
   const problems = [];
   const pending = [];
   const advisories = [];
-  if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
-    return { ok: false, problems: ['No check-runs exist for this exact commit'], pending: [], advisories: [], required: REQUIRED_CHECKS.slice() };
-  }
-
   const required = REQUIRED_CHECKS.slice();
   if (options.requireFluxSim === true) required.push.apply(required, FLUX_SIM_VARIANTS);
+  if (options.requireNdsBrowser === true) required.push.apply(required, NDS_BROWSER_CHECKS);
+  if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
+    return { ok: false, problems: ['No check-runs exist for this exact commit'], pending: [], advisories: [], required: required };
+  }
   const recognized = new Set(required.concat(Array.from(OPTIONAL_CHECKS)));
   const grouped = new Map();
 
@@ -128,6 +134,7 @@ function judgePullRequest(metadata) {
   const base = judgePullRequestMetadata(metadata);
   const problems = base.problems.slice();
   const sha = /^[0-9a-f]{40}$/i;
+  if (!metadata || metadata.mergeable !== true) problems.push('GitHub must explicitly confirm that the PR is mergeable');
   if (!metadata || !Number.isInteger(metadata.ahead_by) || metadata.ahead_by < 1) problems.push('PR head must be ahead of current base');
   if (!metadata || typeof metadata.base_sha !== 'string' || !sha.test(metadata.base_sha)) problems.push('current base SHA is missing or invalid');
   if (!metadata || typeof metadata.merge_base_sha !== 'string' || !sha.test(metadata.merge_base_sha) || metadata.merge_base_sha !== metadata.base_sha) {
@@ -141,6 +148,7 @@ module.exports = {
   OPTIONAL_CHECKS: OPTIONAL_CHECKS,
   FLUX_SIM: FLUX_SIM,
   FLUX_SIM_VARIANTS: FLUX_SIM_VARIANTS,
+  NDS_BROWSER_CHECKS: NDS_BROWSER_CHECKS,
   TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
   judge: judge,
   judgeBase: judgeBase,
@@ -167,11 +175,12 @@ if (require.main === module) {
       console.log('FAIL  unable to parse check-run JSON');
       process.exit(1);
     }
-    const checks = judge(data.check_runs, { requireFluxSim: arg('require-flux-sim') === 'true' });
+    const checks = judge(data.check_runs, { requireFluxSim: arg('require-flux-sim') === 'true', requireNdsBrowser: arg('require-nds-browser') === 'true' });
     const baseRef = arg('base');
     const base = baseRef === null ? { ok: false, problems: ['PR base is missing'] } : judgeBase(baseRef);
     const pr = judgePullRequest({
       state: arg('state'),
+      mergeable: arg('mergeable') === 'true',
       draft: arg('draft') === 'true' ? true : arg('draft') === 'false' ? false : null,
       changed_files: integer('changed-files'),
       ahead_by: integer('ahead-by'),
