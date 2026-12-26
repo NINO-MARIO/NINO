@@ -15,7 +15,7 @@
         try { return base.store().bookOk(dir); } catch (_) { return null; }
     }
     function readState(dir) {
-        var d = validDir(dir), fallback = { page: 1, mode: 'grid', remember: true };
+        var d = validDir(dir), fallback = { page: 1, mode: 'grid', remember: true, spacing: 'comfortable' };
         if (!d) return fallback;
         try {
             var raw = F.read(d + 'reader-state.json');
@@ -23,8 +23,9 @@
             var x = JSON.parse(String(raw));
             var mode = MODES.indexOf(x.mode) >= 0 ? x.mode : 'grid';
             var remember = x.remember !== false;
+            var spacing = x.spacing === 'compact' ? 'compact' : 'comfortable';
             var page = Number.isInteger(x.page) && x.page >= 1 && x.page <= MAX_PAGES ? x.page : 1;
-            return { page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember };
+            return { page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing };
         } catch (_) { return fallback; }
     }
     function writeState(dir, value) {
@@ -33,8 +34,9 @@
         value = value || {};
         var mode = MODES.indexOf(value.mode) >= 0 ? value.mode : 'grid';
         var remember = value.remember !== false;
+        var spacing = value.spacing === 'compact' ? 'compact' : 'comfortable';
         var page = Number.isInteger(value.page) && value.page >= 1 && value.page <= MAX_PAGES ? value.page : 1;
-        var saved = { schema: 1, page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember };
+        var saved = { schema: 1, page: remember ? Math.min(page, Math.max(1, base.count(d) + 1)) : 1, mode: mode, remember: remember, spacing: spacing };
         var raw = JSON.stringify(saved);
         try {
             F.write(d + 'reader-state.json', raw);
@@ -51,7 +53,7 @@
     }
 
     function ui() {
-        var S = base.store(), dir = null, page = 1, mode = 'grid', remember = true, timer = null;
+        var S = base.store(), dir = null, page = 1, mode = 'grid', remember = true, spacing = 'comfortable', timer = null;
         function overlay() {
             var o = document.getElementById('nino-pages');
             if (o) o.remove();
@@ -122,7 +124,7 @@
                     for (var i = 1; i <= c; i++) all += editor(i, c);
                     if (c < MAX_PAGES) all += editor(c + 1, c);
                 }
-                return all + '</div>';
+                return '<div class="kp-continuous kp-spacing-' + spacing + '">' + all.slice('<div class="kp-continuous">'.length) + '</div>';
             }
             return '<div class="kp-single"><button class="kp-nav" data-act="prev"' + (page <= 1 ? ' disabled' : '') + '>‹</button>' +
                 editor(page, c) + '<button class="kp-nav" data-act="next"' + (page >= Math.min(c + 1, MAX_PAGES) ? ' disabled' : '') + '>›</button></div>';
@@ -134,13 +136,18 @@
                 return '<button class="kp-mode' + (mode === m[0] ? ' active' : '') + '" data-mode="' + m[0] +
                     '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + ' ' + m[2] + '</button>';
             }).join('');
+            var pathParts = dir.split('/').filter(Boolean);
+            var tags = pathParts.slice(1, 3).map(function (part) { return '<span class="kp-tag">' + esc(part) + '</span>'; }).join('');
+            var continuousSettings = mode === 'continuous'
+                ? '<label class="kp-cont-settings">ระยะห่าง <select data-act="spacing"><option value="comfortable"' + (spacing === 'comfortable' ? ' selected' : '') + '>ปกติ</option><option value="compact"' + (spacing === 'compact' ? ' selected' : '') + '>กระชับ</option></select></label>'
+                : '';
             o.innerHTML = '<main class="kp-shell" role="dialog" aria-modal="true"><header class="kp-head"><div><small>NINO KNOWLEDGE ARCHIVE</small><h1 class="kp-title">' +
                 esc(title()) + '</h1><div class="kp-meta">' + c + ' หน้า · หน้า ' + Math.min(page, c + 1) + ' · ' + pct +
-                '%</div></div><button class="kp-close" data-act="close" aria-label="ปิด">×</button></header>' +
-                '<div class="kp-progress"><i style="width:' + pct + '%"></i></div><div class="kp-toolbar"><div class="kp-modes">' + buttons +
-                '</div><div class="kp-tools"><label><input type="checkbox" data-act="remember"' + (remember ? ' checked' : '') +
+                '%</div><div class="kp-tags">' + tags + '</div></div><div class="kp-head-actions"><button class="kp-resume" data-act="resume">อ่านต่อ →</button><button class="kp-close" data-act="close" aria-label="ปิด">×</button></div></header>' +
+                '<div class="kp-progress"><i style="width:' + pct + '%"></i></div><div class="kp-toolbar"><div class="kp-mode-block"><span class="kp-section-label">รูปแบบหน้า</span><div class="kp-modes">' + buttons +
+                '</div></div><div class="kp-tools">' + continuousSettings + '<label><input type="checkbox" data-act="remember"' + (remember ? ' checked' : '') +
                 '> จำตำแหน่งอ่าน</label><button data-act="clear" class="kp-link">ล้างตำแหน่ง</button></div></div>' +
-                '<div class="kp-content" id="kp-content">' + content(c) + '</div><footer class="kp-footer"><span id="kp-status" class="kp-status">เก็บในห้องสมุดของเครื่องนี้</span><div>' +
+                '<div class="kp-preview-label">ตัวอย่างหน้าและสื่อในเล่ม · เลื่อนเพื่ออ่านต่อ</div><div class="kp-content" id="kp-content">' + content(c) + '</div><footer class="kp-footer"><span id="kp-status" class="kp-status">เก็บในห้องสมุดของเครื่องนี้</span><div>' +
                 '<button class="kp-link" data-act="toc">สารบัญ</button><button class="kp-primary" data-act="' + (mode === 'grid' ? 'read' : 'next') +
                 '">' + (mode === 'grid' ? 'อ่านต่อ →' : 'หน้าถัดไป →') + '</button></div></footer></main>';
             if (mode === 'continuous') {
@@ -173,6 +180,7 @@
                 case 'next': move(page >= S.count(dir) + 1 ? 1 : page + 1); break;
                 case 'toc': if (save()) { mode = 'grid'; saveProgress(); render(); } break;
                 case 'read': mode = 'single'; page = Math.min(page, S.count(dir) + 1); saveProgress(); render(); break;
+                case 'resume': mode = 'single'; page = Math.min(page, S.count(dir) + 1); saveProgress(); render(); break;
                 case 'clear': page = 1; saveProgress(); render(); status('ล้างตำแหน่งอ่านแล้ว'); break;
             }
         }
@@ -199,6 +207,9 @@
             if (e.target && e.target.matches('input[data-act="remember"]')) {
                 remember = e.target.checked; saveProgress();
                 status(remember ? 'เปิดการจำตำแหน่งอ่าน' : 'ปิดการจำตำแหน่งอ่าน');
+            } else if (e.target && e.target.matches('select[data-act="spacing"]')) {
+                spacing = e.target.value === 'compact' ? 'compact' : 'comfortable'; saveProgress(); render();
+                status(spacing === 'compact' ? 'ใช้ระยะห่างแบบกระชับ' : 'ใช้ระยะห่างแบบปกติ');
             }
         }
         function key(e) {
@@ -214,14 +225,13 @@
             if (o) o.remove();
             document.removeEventListener('keydown', key);
             clearTimeout(timer);
-            decorateBook(dir);
         }
         function open(bookDir) {
             if (!S.bookOk(bookDir)) return;
             dir = S.bookOk(bookDir);
             var saved = readState(dir);
             page = saved.remember ? saved.page : 1;
-            mode = saved.mode; remember = saved.remember;
+            mode = saved.mode; remember = saved.remember; spacing = saved.spacing;
             render(); document.addEventListener('keydown', key);
         }
         return { open: open, close: close };
