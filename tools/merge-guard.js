@@ -60,7 +60,6 @@ function judge(checkRuns, options = {}) {
   const fluxNames = [...new Set(checkRuns.filter(run => typeof run?.name === 'string' && (run.name === FLUX_SIM || run.name.startsWith(FLUX_SIM + ' ('))).map(run => run.name))];
   if (requireFluxSim) required.push(...(fluxNames.length ? fluxNames : [FLUX_SIM]));
   const optional = new Set(OPTIONAL_CHECKS);
-  if (!requireTrustedPrScriptAdmission) optional.add(TRUSTED_PR_SCRIPT_ADMISSION);
   const grouped = new Map();
 
   for (const run of checkRuns) {
@@ -94,7 +93,9 @@ function judge(checkRuns, options = {}) {
 
   for (const [name, run] of latest) {
     if (required.includes(name)) continue;
-    if (optional.has(name)) {
+    if (name === TRUSTED_PR_SCRIPT_ADMISSION && !requireTrustedPrScriptAdmission) {
+      if (run.status !== 'completed' || run.conclusion !== 'success') problems.push(`${name}: check ที่ทำงานอยู่ต้อง success แม้จะยกเว้นการบังคับว่าต้องมี`);
+    } else if (optional.has(name)) {
       if (run.status !== 'completed') problems.push(`${name}: latest optional check ยังไม่จบ (${run.status ?? 'unknown'})`);
       else if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: latest optional check ล้มเหลว (${run.conclusion})`);
     }
