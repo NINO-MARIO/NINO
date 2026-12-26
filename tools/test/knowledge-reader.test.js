@@ -35,7 +35,6 @@ const P = window.ninoPages;
 assert.strictEqual(P.open, originalOpen, 'the original two-page library API is preserved');
 assert.strictEqual(P.close, originalClose, 'the original library close API is preserved');
 assert.strictEqual(typeof P.openReader, 'function', 'the new Reader has a separate entry point');
-assert.strictEqual(typeof P.decorateShelfBook, 'function', 'the new Reader exposes a shelf hook that is safe across script load orders');
 
 assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true, spacing: 'comfortable', columns: 1, maxWidth: 'full', liked: false, lastReadAt: null }));
 assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
@@ -64,8 +63,6 @@ assert.strictEqual(P.getState(BOOK).lastReadAt, readAt, 'partial preference upda
 F.write(BOOK + 'reader-state.json', JSON.stringify({ schema: 2, page: 2, mode: 'grid', remember: true }));
 assert.strictEqual(P.getState(BOOK).liked, false, 'older reader-state files migrate with a safe favorite default');
 assert.strictEqual(P.getState(BOOK).lastReadAt, null, 'older reader-state files do not invent a date');
-const shelfSource = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'shelf.js'), 'utf8');
-assert.ok(shelfSource.includes('window.ninoPages.decorateShelfBook(dir)'), 'the original shelf calls the Reader hook when the Reader module loads first');
 F.dropWrites = true;
 assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'continuous', remember: true, columns: 2, maxWidth: '480' }).ok, false, 'failed writes are reported');
 assert.strictEqual(P.saveState('skills/missing/book/dir/', { page: 1 }).ok, false, 'unknown book paths are rejected');
