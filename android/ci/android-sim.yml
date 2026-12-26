@@ -1,0 +1,136 @@
+name: Flux-Sim (Android จำลองให้ Claude ทดสอบ)
+
+# OWNER-UPLOAD MIRROR
+# Source for the protected .github/workflows/android-sim.yml.
+# Copy this file to that protected path after review; do not edit the protected
+# workflow through the repository app.
+# The only runtime change from the current workflow is explicit modern software
+# graphics selection, avoiding the deprecated swiftshader_indirect default.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'js/**'
+      - 'github-agent.js'
+      - 'chat.html'
+      - 'index.html'
+      - 'mim/**'
+      - 'tools/ci/prepare-web.sh'
+      - 'tools/ci/sim-test.sh'
+      - 'tools/ci/lib/adb-guard.sh'
+      - 'tools/test/sim-test-adb-guard.test.sh'
+      - 'tools/ci/check-apk-compat.sh'
+      - 'tools/test/apk-compat.test.sh'
+      - '.github/workflows/android-sim.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    paths:
+      - 'android/**'
+      - 'js/**'
+      - 'github-agent.js'
+      - 'chat.html'
+      - 'index.html'
+      - 'mim/**'
+      - 'tools/ci/prepare-web.sh'
+      - 'tools/ci/sim-test.sh'
+      - 'tools/ci/lib/adb-guard.sh'
+      - 'tools/test/sim-test-adb-guard.test.sh'
+      - 'tools/ci/check-apk-compat.sh'
+      - 'tools/test/apk-compat.test.sh'
+      - '.github/workflows/android-sim.yml'
+
+concurrency:
+  group: flux-sim-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}-attempt-${{ github.run_attempt }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+
+jobs:
+  sim:
+    name: Build sim APK and run on emulator (API ${{ matrix.api-level }})
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: ทดสอบ APK compatibility checker
+        run: bash tools/test/apk-compat.test.sh
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          gradle-version: '8.9'
+      - name: เปิด KVM ให้ emulator ใช้ฮาร์ดแวร์เร่ง
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: ใส่ไฟล์เว็บของ NINO เข้า APK (เหมือน android.yml)
+        run: |
+          bash tools/ci/prepare-web.sh "$RUNNER_TEMP/web"
+          rm -rf android/app/src/main/assets/web
+          mkdir -p android/app/src/main/assets
+          cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
+      - name: ทดสอบ Native Vault host policy
+        run: gradle -p android testSimUnitTest --stacktrace --console=plain
+      - name: สร้าง APK ของ sim และ debug สำหรับติดตั้งจริง
+        run: gradle -p android assembleSim assembleDebug --stacktrace --console=plain
+      - name: ตรวจว่า release ยังสร้างได้และ path เดิม (ไม่ลงนามบน PR)
+        run: |
+          gradle -p android assembleRelease --stacktrace --console=plain
+          find android/app/build/outputs/apk/release -name '*.apk' | grep -q . || { echo "::error::ไม่พบ APK ของ release"; exit 1; }
+          find android/app/build/outputs/apk/release -name '*.apk' -print
+      - name: เก็บ APK สำหรับทดสอบเท่านั้นและตรวจลายเซ็น
+        run: |
+          set -euo pipefail
+          mkdir -p apk-artifacts
+          SIM_APK=$(find android/app/build/outputs/apk/sim -name '*.apk' | head -n 1)
+          DEBUG_APK=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -n 1)
+          RELEASE_APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          test -s "$SIM_APK" || { echo "::error::ไม่พบ NINO-sim APK"; exit 1; }
+          test -s "$DEBUG_APK" || { echo "::error::ไม่พบ NINO-debug APK"; exit 1; }
+          test -s "$RELEASE_APK" || { echo "::error::ไม่พบ NINO-release CI check APK"; exit 1; }
+          AS=$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -x "$AS" || { echo "::error::ไม่พบ apksigner สำหรับตรวจลายเซ็น"; exit 1; }
+          "$AS" verify --verbose "$SIM_APK"
+          "$AS" verify --verbose "$DEBUG_APK"
+          bash tools/ci/check-apk-compat.sh "$RELEASE_APK"
+          cp "$SIM_APK" apk-artifacts/NINO-sim-test-only.apk
+          cp "$DEBUG_APK" apk-artifacts/NINO-debug-install-test-only.apk
+          cp "$RELEASE_APK" apk-artifacts/NINO-release-ci-check.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: NINO-ci-apks-test-only-api-${{ matrix.api-level }}
+          path: apk-artifacts/*.apk
+          retention-days: 7
+      - name: รันบน emulator (API ${{ matrix.api-level }}, x86_64)
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
+          script: |
+            bash -c 'source tools/ci/lib/adb-guard.sh && nino_adb_guard_init && trap nino_adb_guard_cleanup EXIT && nino_adb_wait_for_device && set +e && source tools/ci/sim-test.sh'
+        env:
+          SIM_OUT: sim-out
+          ADB_COMMAND_TIMEOUT: "60"
+          ADB_BOOT_TIMEOUT: "180"
+          ANDROID_SERIAL: "emulator-5554"
+      - name: เก็บผลและภาพหน้าจอ
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: flux-sim-api-${{ matrix.api-level }}
+          path: sim-out
+          if-no-files-found: warn

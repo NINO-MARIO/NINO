@@ -1,0 +1,4 @@
+{
+  "android/ci/android-sim.yml": "Owner-upload source mirror for the protected Flux-Sim GitHub Actions workflow; pins supported software graphics mode and bounded Android API 34/35 emulator evidence collection.",
+  "tools/file-roles.d/flux-sim-workflow-mirror.json": "Sharded file-role registry entry for the owner-upload Flux-Sim workflow source mirror."
+}
