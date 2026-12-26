@@ -260,7 +260,7 @@
             page = saved.remember ? saved.page : 1;
             mode = saved.mode; remember = saved.remember; spacing = saved.spacing; columns = saved.columns || 1; maxWidth = saved.maxWidth || 'full';
             liked = saved.liked === true; lastReadAt = saved.lastReadAt || null; detailsOpen = false;
-            render(); document.addEventListener('keydown', key);
+            render(); saveProgress(); document.addEventListener('keydown', key);
         }
         return { open: open, close: close };
     }
