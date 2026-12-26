@@ -512,6 +512,8 @@
   ];
 
   var stageEl = document.getElementById('stage');
+  // Cached stage geometry keeps synchronous layout reads out of the animation loop.
+  var stageSize = { width: 360, height: 640 };
   var roomEl = document.getElementById('room');
   var heroEl = document.getElementById('hero');
   var homeChatBubbleEl = document.getElementById('home-chat-bubble');
@@ -750,6 +752,8 @@
   // ขนาดประตูคำนวณจากขนาดจอ: ค่าในผนัง (ก่อนขยายตามมุมมอง)
   function layoutRoom() {
     var W = stageEl.clientWidth || 360, H = stageEl.clientHeight || 640;
+    stageSize.width = W;
+    stageSize.height = H;
     var root = document.documentElement.style;
     root.setProperty('--half', (W / 2) + 'px');
     // ชีตประตูเป็นสัดส่วน 3:4 (กว้าง:สูง) จึงคิดความสูงจากความกว้าง
@@ -868,7 +872,7 @@
 
   // ตำแหน่งบนจอของพื้นที่หน้าประตูที่หันอยู่ (คำนวณจากมุมมอง 3 มิติ)
   function doorPoint() {
-    var W = stageEl.clientWidth, H = stageEl.clientHeight;
+    var W = stageSize.width, H = stageSize.height;
     var S = PERSP / (PERSP - W / 2);
     return { x: W / 2, y: H / 2 + H * (FLOOR - 0.5) * S };
   }
@@ -1176,7 +1180,7 @@
 
   // ---------- ตัวละคร จอยสติ๊ก ----------
   function heroH() {
-    var h = Math.round(stageEl.clientHeight * 0.24);
+    var h = Math.round(stageSize.height * 0.24);
     return Math.max(150, Math.min(230, h));
   }
   function reducedMotion() {
@@ -1230,7 +1234,7 @@
   }
 
   function step(dt) {
-    var W = stageEl.clientWidth, H = stageEl.clientHeight;
+    var W = stageSize.width, H = stageSize.height;
     var half = heroH() * 0.3;
     var nx = pos.x + inX * SPEED * dt;
     var ny = pos.y + inY * SPEED * dt;
@@ -1495,19 +1499,19 @@
   var homeChatRequests = Object.create(null);
 
   function syncHomeBubble() {
-    if (!homeChatBubbleEl || !heroEl || !stageEl) return;
+    if (!homeChatBubbleEl || !heroEl || !stageEl || !homeChatBubbleEl.classList.contains('show')) return;
     if (stageEl.classList.contains('inside') || stageEl.classList.contains('over')) {
       homeChatBubbleEl.classList.remove('show');
       return;
     }
-    var heroRect = heroEl.getBoundingClientRect();
-    var stageRect = stageEl.getBoundingClientRect();
-    var w = homeChatBubbleEl.offsetWidth || Math.min(300, stageRect.width - 24);
-    var x = clamp(heroRect.left + heroRect.width / 2 - stageRect.left,
-      Math.min(w / 2 + 12, stageRect.width / 2), Math.max(stageRect.width - w / 2 - 12, stageRect.width / 2));
-    var y = Math.max(54, heroRect.top - stageRect.top - 8);
-    homeChatBubbleEl.style.left = x + 'px';
-    homeChatBubbleEl.style.top = y + 'px';
+    // pos is already in stage coordinates; avoid layout reads in the RAF loop.
+    var W = stageSize.width;
+    var bubbleW = Math.max(0, Math.min(340, W * 0.88, W - 24));
+    var x = clamp(pos.x, Math.min(bubbleW / 2 + 12, W / 2), Math.max(W - bubbleW / 2 - 12, W / 2));
+    var y = Math.max(54, pos.y - heroH() / 2 - 8);
+    var left = x + 'px', top = y + 'px';
+    if (homeChatBubbleEl.style.left !== left) homeChatBubbleEl.style.left = left;
+    if (homeChatBubbleEl.style.top !== top) homeChatBubbleEl.style.top = top;
   }
 
   function homeChatSay(text) {

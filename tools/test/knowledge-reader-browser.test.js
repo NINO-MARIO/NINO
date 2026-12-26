@@ -16,9 +16,13 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
       window.ninoLib.fs.keys().filter(k => /^skills\/[^/]+\/[^/]+\/[^/]+\/Skill\.md$/.test(k)).length >= w, want, { timeout: 120000 });
     const before = await page.evaluate(b => ({ skill: window.ninoLib.fs.read(b + 'Skill.md'), nb: window.ninoLib.fs.read(b + 'notebook.md') }), BOOK);
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
-    await page.waitForFunction(() => /เปิดห้องอ่าน/.test(document.querySelector('#sh-kp')?.textContent || ''));
+    await page.waitForFunction(() => !!document.querySelector('#sh-kp') && !!document.querySelector('#sh-reader'));
     await page.click('#sh-kp');
-    await page.waitForSelector('#nino-pages .kp-modes');
+    await page.waitForSelector('#nino-pages .kp-book');
+    ok(await page.locator('#nino-pages .kp-spread').count() === 1, 'original two-page library view remains available from its original button');
+    await page.click('#nino-pages [data-act="close"]');
+    await page.click('#sh-reader');
+    await page.waitForSelector('#nino-pages.kp-reader-over .kp-modes');
     ok(await page.locator('#nino-pages [data-mode="grid"]').getAttribute('aria-pressed') === 'true', 'reader opens in Grid mode');
     ok(await page.locator('#nino-pages .kp-empty').count() > 0, 'empty book offers a first-page action');
     ok(await page.locator('link[href="./css/knowledge-reader.css"]').count() === 1, 'reader uses its own local CSS file');
@@ -55,9 +59,9 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(state.page === 2 && state.mode === 'single' && state.remember, 'last page and mode persist per book');
 
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
-    await page.waitForFunction(() => /อ่านต่อ/.test(document.querySelector('#sh-kp')?.textContent || ''));
-    await page.click('#sh-kp');
-    await page.waitForSelector('#nino-pages .kp-ta[data-n="2"]');
+    await page.waitForFunction(() => !!document.querySelector('#sh-reader'));
+    await page.click('#sh-reader');
+    await page.waitForSelector('#nino-pages.kp-reader-over .kp-ta[data-n="2"]');
     ok(true, 'reader resumes at the saved page');
 
     await page.click('#nino-pages input[data-act="remember"]');
@@ -84,8 +88,8 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(cap.lastOk && cap.count === 100 && !cap.overOk && /100/.test(cap.error), '100-page limit remains enforced');
 
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
-    await page.click('#sh-kp');
-    await page.waitForSelector('#nino-pages .kp-modes');
+    await page.click('#sh-reader');
+    await page.waitForSelector('#nino-pages.kp-reader-over .kp-modes');
     await page.screenshot({ path: process.env.KP_SHOT || path.join(os.tmpdir(), 'knowledge-reader.png') });
     const layout = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, reader: document.querySelector('#nino-pages').getBoundingClientRect().width }));
     ok(layout.sw <= layout.iw && layout.reader <= layout.iw, 'mobile reader has no horizontal overflow: ' + JSON.stringify(layout));

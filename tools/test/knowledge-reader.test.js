@@ -25,24 +25,43 @@ const S = {
   write: (dir, n, text) => { F.write(dir + 'pages/' + String(n).padStart(3, '0') + '.md', text); return { ok: F.read(dir + 'pages/' + String(n).padStart(3, '0') + '.md') === text }; },
   add: dir => { const n = S.count(dir) + 1; return S.write(dir, n, ''); }
 };
-const window = { ninoLib: { fs: F }, ninoPages: { store: () => S, count: dir => S.count(dir) }, ninoShelf: null };
+const originalOpen = function (dir) { return 'legacy:' + dir; };
+const originalClose = function () { return 'legacy-close'; };
+const window = { ninoLib: { fs: F }, ninoPages: { store: () => S, count: dir => S.count(dir), open: originalOpen, close: originalClose }, ninoShelf: null };
 const context = { window, document: undefined, console, Math, Number, String, Object, Array, isFinite, MutationObserver: undefined };
 vm.createContext(context);
 vm.runInContext(source, context, { filename: 'js/knowledge-reader.js' });
 const P = window.ninoPages;
+assert.strictEqual(P.open, originalOpen, 'the original two-page library API is preserved');
+assert.strictEqual(P.close, originalClose, 'the original library close API is preserved');
+assert.strictEqual(typeof P.openReader, 'function', 'the new Reader has a separate entry point');
 
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true, spacing: 'comfortable' }));
 assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true }), 'progress clamps to the next available page');
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true, spacing: 'comfortable' }), 'progress clamps to the next available page');
 S.add(BOOK); S.add(BOOK); S.add(BOOK);
 assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'single', remember: true }).ok, true);
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true, spacing: 'comfortable' }));
 P.saveState(BOOK, { page: 2, mode: 'continuous', remember: false });
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false }));
-P.saveState(BOOK, { page: 2, mode: 'unsupported', remember: true });
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false, spacing: 'comfortable' }));
+P.saveState(BOOK, { page: 2, mode: 'unsupported', remember: true, spacing: 'compact' });
+assert.strictEqual(P.getState(BOOK).spacing, 'compact', 'continuous spacing preference persists');
 assert.strictEqual(P.getState(BOOK).mode, 'grid', 'unsupported modes fall back to Grid');
 F.dropWrites = true;
 assert.strictEqual(P.saveState(BOOK, { page: 2, mode: 'single', remember: true }).ok, false, 'failed writes are reported');
 assert.strictEqual(P.saveState('skills/missing/book/dir/', { page: 1 }).ok, false, 'unknown book paths are rejected');
 assert.strictEqual(F.read(BOOK + 'Skill.md'), '# Debug Loop', 'the original Skill.md is never changed');
+
+// Regression guard for the Android home movement frame: geometry must be cached,
+// and the bubble must not force synchronous layout while the character walks.
+const homePage = fs.readFileSync(path.join(__dirname, '..', '..', 'android', 'app', 'src', 'main', 'assets', 'home', 'index.html'), 'utf8');
+const block = re => (homePage.match(re) || [])[1] || '';
+const stepBlock = block(/function step\(dt\) \{([\s\S]*?)\n  \}/);
+const bubbleBlock = block(/function syncHomeBubble\(\) \{([\s\S]*?)\n  \}/);
+const doorBlock = block(/function doorPoint\(\) \{([\s\S]*?)\n  \}/);
+assert.ok(stepBlock && !/(clientWidth|clientHeight|getBoundingClientRect)/.test(stepBlock), 'walking step uses cached stage dimensions');
+assert.ok(bubbleBlock && !/(getBoundingClientRect|offsetWidth|offsetHeight|clientWidth|clientHeight)/.test(bubbleBlock), 'walking bubble sync avoids forced layout reads');
+assert.ok(doorBlock && !/(clientWidth|clientHeight|getBoundingClientRect)/.test(doorBlock), 'door geometry uses cached stage dimensions');
+assert.ok(homePage.includes('stageSize.width = W;') && homePage.includes('stageSize.height = H;'), 'stage dimensions refresh outside the animation frame');
+
 console.log('knowledge-reader: PASS');
