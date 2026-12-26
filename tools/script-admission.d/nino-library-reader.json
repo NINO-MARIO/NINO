@@ -4,7 +4,7 @@
   "entries": [
     {
       "path": "js/knowledge-reader.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Add NINO Library Reader presentation with Grid, Single and Continuous modes and local resume state.",
       "rationale": "The existing knowledge-page store remains the source of truth; this isolated extension adds the reader UX without replacing trusted storage or introducing remote assets.",
       "reuse_check": "Reuses window.ninoPages.store(), ninoLib.fs, existing shelf entry points, Markdown page files, and the repository Playwright harness; no second storage engine or CDN.",
