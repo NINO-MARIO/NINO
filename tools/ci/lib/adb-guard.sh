@@ -112,6 +112,21 @@ nino_adb_wait_for_device() {
   return 124
 }
 
+
+# Recover only a transient offline emulator transport. Recovery is bounded and
+# must prove the selected emulator is booted before any command is retried.
+nino_adb_recover_offline() {
+  local serial="${ANDROID_SERIAL:-}" state
+  [ -n "$serial" ] || return 1
+  timeout --foreground --signal=TERM --kill-after=1s 5s "$NINO_ADB_BIN" start-server >/dev/null 2>&1 || true
+  timeout --foreground --signal=TERM --kill-after=1s 5s "$NINO_ADB_BIN" reconnect offline >/dev/null 2>&1 || true
+  if ! timeout --foreground --signal=TERM --kill-after=1s 12s "$NINO_ADB_BIN" -s "$serial" wait-for-device >/dev/null 2>&1; then
+    return 1
+  fi
+  state=$(timeout --foreground --signal=TERM --kill-after=1s 8s "$NINO_ADB_BIN" -s "$serial" shell getprop sys.boot_completed 2>/dev/null) || return 1
+  [ "$state" = "1" ]
+}
+
 adb() {
   if nino_adb_is_unavailable; then
     echo "::warning::ADB is unavailable; skipped: adb $*" >&2
@@ -151,6 +166,19 @@ adb() {
         rc=$?
         [ -s "$stderr_file" ] && cat "$stderr_file" >&2
         # Only a timeout or explicit transport diagnostic may disable later ADB calls.
+        if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] &&
+           grep -Eqi "device .*offline" "$stderr_file"; then
+          if nino_adb_recover_offline; then
+            echo "::warning::ADB emulator transport recovered after a transient offline response; retrying Activity inspection" >&2
+            rm -f "$stderr_file"
+            continue
+          fi
+          NINO_ADB_UNAVAILABLE=1
+          printf 'unavailable\nactivity_snapshot_failed\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
+          echo "::error::ADB emulator remained offline after bounded recovery; subsequent calls are suppressed" >&2
+          rm -f "$stderr_file"
+          return "$rc"
+        fi
         if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
            grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
           NINO_ADB_UNAVAILABLE=1
