@@ -33,7 +33,6 @@ function loadPlaywright() {
       window.__launched = [];
       window.NinoHome = {
         openNino() { window.__opened += 1; },
-        openNds() { window.__calls.push('openNds'); },
         openSettings() { window.__calls.push('openSettings'); },
         openStore() { window.__calls.push('openStore'); },
         openAgent(mode) { window.__calls.push('openAgent:' + mode); },
@@ -129,9 +128,7 @@ function loadPlaywright() {
     await sleep(350);
     check('ปุ่มแอปเปิดลิ้นชัก', await page.evaluate(() => window.ninoHomeGrid.drawerOpen()));
     const inDrawer = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(b => b.getAttribute('aria-label')));
-    check('ลิ้นชักมี NDS ร้านแอป ตั้งค่า และแอปที่ติดตั้ง', inDrawer.join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', inDrawer.join(','));
-    await page.locator('#drawer-grid').getByRole('button', { name: 'NDS' }).click();
-    check('แตะ NDS เรียกสะพานเปิดแอป NDS', (await page.evaluate(() => window.__calls.includes('openNds'))));
+    check('ลิ้นชักมีร้านแอป ตั้งค่า และแอปที่ติดตั้ง', inDrawer.join(',') === 'ร้านแอป,ตั้งค่า,เกม', inDrawer.join(','));
     await page.locator('#drawer-grid').getByRole('button', { name: 'เกม' }).click();
     check('แตะแอปในลิ้นชักเรียก launchApp ด้วยชื่อแพ็กเกจ', (await page.evaluate(() => window.__launched.join(','))) === 'com.example.game');
     await page.getByRole('button', { name: 'ปิด' }).click();
