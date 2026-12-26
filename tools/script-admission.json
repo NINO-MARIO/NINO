@@ -3,6 +3,91 @@
   "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
   "entries": [
     {
+      "path": ".github/workflows/nino-task-envelope-intake.yml",
+      "change": "A",
+      "purpose": "Validate repository-native task JSON using trusted base code in a read-only pull_request workflow.",
+      "rationale": "Task input is untrusted data and must not execute candidate-branch code or receive write permissions.",
+      "reuse_check": "Uses pinned checkout/setup actions and the existing trusted-base workflow pattern; no Issue API, comments, labels, or repository write permission.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": ".nino/tasks/README.md",
+      "change": "A",
+      "purpose": "Document the repository-native task submission contract and read-only v1 limits.",
+      "rationale": "Mobile task submission must have a clear repository location and must not depend on GitHub Issues.",
+      "reuse_check": "Points to the canonical policy and schema; adds no second queue or executable template.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
+      "path": "chat.html",
+      "change": "M",
+      "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
+      "rationale": "Missing/misordered scripts silently leave chat on legacy path.",
+      "reuse_check": "Extends existing script chain and Service Worker script-src discovery.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+      "change": "M",
+      "purpose": "Document the split Compose activation, conservative Browserless resource profile, operational tuning and remaining interactive viewport work.",
+      "rationale": "Operators must understand that container health and headless browsing are not equivalent to a fully deployed cloud desktop.",
+      "reuse_check": "Describes the existing Runtime and Browserless service; adds no second browser backend or paid dependency.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md",
+      "change": "A",
+      "purpose": "Document Sandbox and Policy Engine v1 architecture, configuration, risk tiers, operational limits and integration contract.",
+      "rationale": "Operators must distinguish implemented adapters from host prerequisites, microVM requirements and future Runtime/Android wiring.",
+      "reuse_check": "Describes the existing runtime/security modules and does not introduce a second policy or execution implementation.",
+      "tests": [
+        "runtime/security/security.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
+      "change": "A",
+      "purpose": "Document the self-repair supervisor behavior, trust boundaries, restart budget, operational limits and actual deployment prerequisites.",
+      "rationale": "Operators must distinguish in-process recovery from host-level process restart and must know which failures still require human inspection.",
+      "reuse_check": "Describes the single supervisor implementation and existing Runtime recovery mechanisms; adds no duplicate service or paid dependency.",
+      "tests": [
+        "runtime/agent/repair-supervisor.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/RUNTIME_WORKER_POOL.md",
+      "change": "A",
+      "purpose": "Document worker pool architecture, limits, security boundaries, deployment status and transactional requirements for future horizontal scaling.",
+      "rationale": "Operators must distinguish in-process concurrency from multi-process distribution and must not accidentally share the JSON journal across hosts.",
+      "reuse_check": "Documents the existing Runtime implementation and a staged roadmap; adds no runtime dependency.",
+      "tests": [
+        "runtime/agent/worker-pool.test.js",
+        "runtime/agent/worker.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "docs/schemas/nino-task-envelope-v1.schema.json",
+      "change": "A",
+      "purpose": "Define the strict, versioned JSON schema for repository task envelopes.",
+      "rationale": "A versioned schema prevents ambiguous fields, over-scoped tasks, and implicit privilege escalation.",
+      "reuse_check": "Uses standard JSON Schema without introducing a runtime dependency.",
+      "tests": [
+        "tools/task-envelope.test.js"
+      ]
+    },
+    {
       "path": "github-agent.js",
       "change": "M",
       "purpose": "Maintain the Android WebView agent bridge, request routing, guarded repository edits, and owner confirmation boundaries.",
@@ -14,6 +99,20 @@
       "preserves": [],
       "current_capabilities": [
         "GITHUB-AGENT-OWNER-GUARDRAILS"
+      ]
+    },
+    {
+      "path": "house/build.js",
+      "change": "M",
+      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
+      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
+      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
+      "preserves": [
+        "HOUSE-STATUS-BUILDER"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -77,6 +176,20 @@
       ]
     },
     {
+      "path": "house/conversation-bus.js",
+      "change": "M",
+      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
+      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
+      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
       "path": "house/coordination-model.js",
       "change": "M",
       "purpose": "Preserve the bounded House agent/task coordination model and its lease, dependency, and parallel-batch contracts.",
@@ -100,6 +213,20 @@
       ],
       "tests": [
         "house/test.js"
+      ]
+    },
+    {
+      "path": "house/delivery-store.js",
+      "change": "M",
+      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
+      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
+      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
+      "preserves": [
+        "HOUSE-BUS-DELIVERY"
+      ],
+      "tests": [
+        "house/test.js",
+        "tools/test/claude-session-bridge.test.js"
       ]
     },
     {
@@ -153,931 +280,6 @@
       "reuse_check": "Uses the existing House Node assert test style and is wired into the House workflow; no duplicate test harness was introduced.",
       "tests": [
         "house/perspective-log.test.js"
-      ]
-    },
-    {
-      "path": "house/test.js",
-      "change": "M",
-      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.; also runs Council report, live GitHub evidence, and PR stack readiness regression suites.",
-      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions. New stack tests preserve read-only evidence and fail-closed base migration contracts.",
-      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
-      "tests": [
-        "house/test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "HOUSE-TEST-RUNNER-ORCHESTRATION"
-      ]
-    },
-    {
-      "path": "js/lib-health.js",
-      "change": "M",
-      "purpose": "Maintain deterministic WebView library health checks and compatibility reporting for the in-app runtime.",
-      "rationale": "Library-health changes can hide missing assets or compatibility failures; the existing browser contract suite must verify the expected status and fallback behavior.",
-      "reuse_check": "Extended the existing JS health utility and browser tests rather than adding a second health-monitoring subsystem.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "mim/tests/brain-refs-regression-test.js",
-      "change": "A",
-      "purpose": "Verify MiM brain references, uncertainty signaling, and cancellation recovery remain grounded in stored knowledge.",
-      "rationale": "MiM must not fabricate references or convert unknown knowledge into confident answers; cancellation must leave no stale provisional state.",
-      "reuse_check": "Reuses the existing MiM test runner and deterministic engine fixtures; no external LLM or online service is needed.",
-      "tests": [
-        "mim/tests/brain-refs-regression-test.js"
-      ]
-    },
-    {
-      "path": "skill-lib.js",
-      "change": "M",
-      "purpose": "Preserve skill registry lookup, safe loading, and the existing skill-to-tool integration contract.",
-      "rationale": "Skill loading changes can expose unregistered behavior or break the in-app tool registry; browser tests protect the current public contract.",
-      "reuse_check": "Extended the existing skill library and reused the current registry and web test harness; no second plugin or skill loader was added.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "js/archive-library.js",
-      "change": "A",
-      "purpose": "Keep the NINO Knowledge Archive runtime isolated from the protected skill core while providing adaptive indexing, librarian suggestions, continuity, duplicate review, repair planning, and paginated reading.",
-      "rationale": "Archive behavior must remain outside skill-lib.js so the protected Skill core stays byte-identical to main; the module uses the existing ninoLib.fs and dispatch/prompt hooks without creating a second storage or permission system.",
-      "reuse_check": "Reuses the existing Skill runtime filesystem, archive registry schema, chat.html script order, and tools/test/web.test.js harness; no parallel loader, store, or authorization layer is introduced.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "tools/admission-policy.js",
-      "change": "M",
-      "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
-      "rationale": "The existing policy incorrectly made independent-review a required gate for every deep change even though the owner explicitly removed that bottleneck; deterministic security and runtime gates remain mandatory.",
-      "reuse_check": "Updated the existing risk policy in place; no parallel admission classifier or review workflow was introduced.",
-      "tests": [
-        "tools/test/admission-policy.test.js"
-      ]
-    },
-    {
-      "path": "tools/check.js",
-      "change": "M",
-      "purpose": "Keep the trusted static repository gate aligned with file roles, CODEMAP, guardrails, and bridge contracts.",
-      "rationale": "The static gate is part of the repository's trust boundary; regressions here could allow incomplete metadata or unsafe paths to pass admission.",
-      "reuse_check": "Extended the existing checker in place and reused its current validation modules; no parallel static gate was introduced.",
-      "tests": [
-        "tools/check.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "STATIC-GATE-CHECK-JS"
-      ]
-    },
-    {
-      "path": "tools/claude-session-bridge.js",
-      "change": "M",
-      "purpose": "Extend the opt-in Claude Code hook to consume validated House Bus envelopes, persist local delivery metadata, and distinguish output, injection, seen, acknowledgement, and completion.",
-      "rationale": "A session consumer can misroute, skip, or overstate delivery unless task IDs, sequence continuity, receipt order, and local evidence are checked.",
-      "reuse_check": "Extends the existing same-task bridge and existing House bus/delivery store; adds no polling worker, GitHub writer, provider dispatch, or permission path.",
-      "tests": [
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "tools/file-guardrails-check.js",
-      "change": "A",
-      "purpose": "Provide a fail-closed CLI audit and self-test for protected, immutable, critical, generated, and unknown repository paths.",
-      "rationale": "A guardrail report must never be mistaken for owner approval; the CLI and policy self-test ensure unknown or protected paths stop for review.",
-      "reuse_check": "Wraps the existing file-guardrails policy module and is exercised by its own self-test; it does not duplicate the runtime approval flow.",
-      "tests": [
-        "tools/file-guardrails-check.js"
-      ]
-    },
-    {
-      "path": "tools/file-guardrails.js",
-      "change": "M",
-      "purpose": "Keep path normalization and fail-closed guardrail classification aligned with the approved review policy: critical paths require narrow diffs, regression tests, and exact-head diff-review evidence; independent human/AI review is advisory.",
-      "rationale": "The old critical action label incorrectly implied a mandatory independent-review gate, contradicting the merged Adaptive Admission policy. Runtime owner-confirmation and protected/immutable/generated behavior remain unchanged.",
-      "reuse_check": "Provides one shared guardrail module for the existing GitHub agent and CLI audit instead of separate path filters in each mutation command.",
-      "tests": [
-        "tools/check.js",
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "tools/lane-check.py",
-      "change": "M",
-      "purpose": "Validate collaboration lane ownership, shared-path declarations, and overlapping active work.",
-      "rationale": "Uncoordinated edits to CI-owned or shared House paths can overwrite another contributor's work; the lane contract must fail closed on invalid configuration.",
-      "reuse_check": "Extends the existing lanes.json ownership map and uses a built-in self-test; no second ownership registry was created.",
-      "tests": [
-        "tools/lane-check.py"
-      ]
-    },
-    {
-      "path": "tools/merge-guard.js",
-      "change": "M",
-      "purpose": "Require named exact-head checks and reject missing, duplicate, skipped, queued, or failed required evidence before merge.",
-      "rationale": "A generic all-green check count can pass when a required job is absent or skipped; the guard must distinguish required checks from the two explicitly optional PR publication jobs.",
-      "reuse_check": "Hardens the existing merge guard and uses the current GitHub check-run model; no separate merge approval service was introduced.",
-      "tests": [
-        "tools/test/merge-guard.test.js"
-      ]
-    },
-    {
-      "path": "tools/merge-guard.sh",
-      "change": "M",
-      "purpose": "Fetch PR metadata and complete file lists, evaluate exact-head check-runs, and revalidate head/base stability before merge.",
-      "rationale": "A stale SHA or incomplete file list could incorrectly waive Flux-Sim or accept evidence for another PR revision; the shell wrapper fails closed on mismatch.",
-      "reuse_check": "Uses the installed GitHub CLI and existing Node merge-guard logic; no second API client or force-push path was added.",
-      "tests": [
-        "tools/test/merge-guard.test.js"
-      ]
-    },
-    {
-      "path": "tools/script-filter.js",
-      "change": "M",
-      "purpose": "Enforce trusted-base script admission while containing every candidate-worktree file read and preserving trusted historical admission records.",
-      "rationale": "The filter runs in a privileged pull_request_target context; path traversal, symlink following, or admission-ledger deletion could cross trust boundaries or erase provenance.",
-      "reuse_check": "Hardens the existing Script Water Treatment checker by recognizing complete function IIFEs as private scope; adds one read-only pull_request regression workflow, no parser dependency, no privileged token, and no candidate-code execution in pull_request_target.",
-      "tests": [
-        "tools/script-filter.test.js"
-      ]
-    },
-    {
-      "path": "tools/script-filter.test.js",
-      "change": "M",
-      "purpose": "Verify Script Water Treatment path containment, non-symlink reads, trusted admission-history retention, retirement semantics, and existing capability checks.",
-      "rationale": "A trusted-base filter must reject candidate paths outside the worktree and prevent a PR from deleting previously admitted records without an explicit retirement.",
-      "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
-      "tests": [
-        "tools/script-filter.test.js"
-      ]
-    },
-    {
-      "path": "tools/terminal-agent-loop-policy.js",
-      "change": "A",
-      "purpose": "Provide a pure finite-state policy for bounded Terminal Agent candidate repair, exact-SHA evidence, risk-tier promotion, and fail-closed main protection.",
-      "rationale": "Self-repair and promotion must not loop indefinitely, reuse stale checks, or treat missing branch protection as permission to merge; the state machine makes these boundaries deterministic.",
-      "reuse_check": "Reuses the existing Terminal Agent candidate worktree, trusted admission workflow, adaptive admission policy, and Merge Guard; adds no second GitHub client, scheduler, shell facade, or merge executor.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/admission-policy.test.js",
-      "change": "M",
-      "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
-      "rationale": "The required-gate contract must not silently reintroduce the owner's disabled independent-review merge gate.",
-      "reuse_check": "Extended the existing admission-policy test suite and retained its current Node assert harness.",
-      "tests": [
-        "tools/test/admission-policy.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/claude-session-bridge.test.js",
-      "change": "M",
-      "purpose": "Verify same-task hook behavior, structured House Bus parsing, local ledger transitions, task-scoped cursors, seen receipts, and bounded pagination.",
-      "rationale": "The bridge must reject malformed or stale envelopes and keep hook output, injection, acknowledgement, and completion as separate evidence states.",
-      "reuse_check": "Uses the existing Node assert and stubbed-fetch test harness; no live GitHub credentials or network access are required.",
-      "tests": [
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/merge-guard.test.js",
-      "change": "M",
-      "purpose": "Test required and optional check semantics, duplicate/missing runs, stale PR metadata, and path-aware Flux-Sim policy.",
-      "rationale": "Merge authorization logic is security-sensitive; unit tests must prove missing or skipped required evidence cannot pass the guard.",
-      "reuse_check": "Extended the existing merge-guard test file and reused the Node assert harness; no duplicate policy implementation was added.",
-      "tests": [
-        "tools/test/merge-guard.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/pr205-system-registry.test.js",
-      "change": "M",
-      "purpose": "Preserve PR205 historical registry provenance and verify the current Skill manifest/System Map inventory including NINO-ENTP.",
-      "rationale": "The historical manifest blob and ancestral Skill definitions remain independently verifiable while current-main capability evidence proves the live System Map indexes and routes the newly added NINO-ENTP Skill.",
-      "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
-      "tests": [
-        "tools/test/pr205-system-registry.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/terminal-agent-workspace.test.js",
-      "change": "M",
-      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
-      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
-      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js",
-        "tools/test/base-watchdog.test.js",
-        "tools/test/ci-freshness.test.js"
-      ],
-      "preserves": []
-    },
-    {
-      "path": "tools/test/web.test.js",
-      "change": "M",
-      "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
-      "rationale": "WebView and agent runtime regressions can affect repository mutations and message delivery; the existing browser suite remains the integration contract.",
-      "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "NINO-SKILL-LIBRARY-SYSTEM-MAP"
-      ]
-    },
-    {
-      "path": "house/conversation-bus.js",
-      "change": "M",
-      "purpose": "Maintain the existing House envelope, cursor, checkpoint, and monotonic delivery lifecycle contract, including sequence gap and collision rejection.",
-      "rationale": "The session consumer depends on exact per-task sequence continuity and explicit hook-output state; weakening these validators could silently skip or misstate delivery.",
-      "reuse_check": "Extended the existing pure House bus validator in place; reuses the current envelope schema and House test runner without adding a second transport or scheduler.",
-      "preserves": [
-        "HOUSE-BUS-DELIVERY"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "house/delivery-store.js",
-      "change": "M",
-      "purpose": "Maintain the existing append-only hash-chain delivery ledger and bind message sequence to each consumer lifecycle.",
-      "rationale": "Consumer replay and cursor derivation depend on immutable message/consumer/sequence keys and fail-closed recovery of delivery evidence.",
-      "reuse_check": "Extends the existing local ledger in place and reuses the House test harness; no new persistence engine or shared memory store is added.",
-      "preserves": [
-        "HOUSE-BUS-DELIVERY"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/claude-session-bridge.test.js"
-      ]
-    },
-    {
-      "path": "tools/make-now.js",
-      "change": "M",
-      "purpose": "Generate NOW.md with an accurate distinction between the runtime PROT owner-confirmation gate and the separate file-guardrails review classes.",
-      "rationale": "A generated operator map must not label critical test/check paths as owner-protected when github-agent.js only enforces the android/signing/ path; inaccurate labels can create false approval bottlenecks.",
-      "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "preserves": [
-        "NINO-REPO-STATUS-MAP"
-      ]
-    },
-    {
-      "path": "house/build.js",
-      "change": "M",
-      "purpose": "Load the trusted checkout's house/rules.js when the trusted builder runs inside a nested candidate worktree with privileged GitHub/signing credentials; preserve local rules for unprivileged execution.",
-      "rationale": "The generated-metadata workflow copies the trusted builder into candidate/ but its relative require('./rules.js') currently resolves to candidate-controlled code. Pre-register this ancestor capability and its existing regression evidence before the narrow trust-boundary implementation.",
-      "reuse_check": "Reuses the existing trusted checkout, House builder, and House tests; adds no scheduler, memory store, dispatcher, or new workflow.",
-      "preserves": [
-        "HOUSE-STATUS-BUILDER"
-      ],
-      "tests": [
-        "house/test.js",
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council.js",
-      "change": "M",
-      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
-      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
-      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council.test.js",
-      "change": "M",
-      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
-      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
-      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
-      "tests": [
-        "tools/test/web.test.js"
-      ]
-    },
-    {
-      "path": ".github/workflows/nino-task-envelope-intake.yml",
-      "change": "A",
-      "purpose": "Validate repository-native task JSON using trusted base code in a read-only pull_request workflow.",
-      "rationale": "Task input is untrusted data and must not execute candidate-branch code or receive write permissions.",
-      "reuse_check": "Uses pinned checkout/setup actions and the existing trusted-base workflow pattern; no Issue API, comments, labels, or repository write permission.",
-      "tests": [
-        "tools/task-envelope.test.js"
-      ]
-    },
-    {
-      "path": ".nino/tasks/README.md",
-      "change": "A",
-      "purpose": "Document the repository-native task submission contract and read-only v1 limits.",
-      "rationale": "Mobile task submission must have a clear repository location and must not depend on GitHub Issues.",
-      "reuse_check": "Points to the canonical policy and schema; adds no second queue or executable template.",
-      "tests": [
-        "tools/task-envelope.test.js"
-      ]
-    },
-    {
-      "path": "docs/schemas/nino-task-envelope-v1.schema.json",
-      "change": "A",
-      "purpose": "Define the strict, versioned JSON schema for repository task envelopes.",
-      "rationale": "A versioned schema prevents ambiguous fields, over-scoped tasks, and implicit privilege escalation.",
-      "reuse_check": "Uses standard JSON Schema without introducing a runtime dependency.",
-      "tests": [
-        "tools/task-envelope.test.js"
-      ]
-    },
-    {
-      "path": "tools/task-envelope.js",
-      "change": "M",
-      "purpose": "Validate repository task JSON, exact base SHA, path containment, read-only scope, and require every changed PR path to be a task JSON file.",
-      "rationale": "Task input is untrusted data; validation must reject stale bases, malformed schemas, path traversal, secret-like values, and write capability requests.",
-      "reuse_check": "Uses Node built-ins and git argument arrays only; no shell evaluation, external package, Issue API, or candidate script execution.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "tools/task-envelope.test.js",
-      "change": "M",
-      "purpose": "Verify strict task validation, read-only limits, and rejection of mixed-content, deleted-task, or stale-base PR submissions.",
-      "rationale": "The task parser is an admission boundary and needs direct deterministic regression coverage.",
-      "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "mim/engine/70-agent-core.js",
-      "change": "A",
-      "purpose": "Provide the first bounded MiM Agent execution core with typed plans and independently verified allowlisted tools.",
-      "rationale": "Agent execution must reject malformed plans, unauthorized tool calls, timeouts, unverified outputs, and unbounded work before it can be connected to a model or runtime.",
-      "reuse_check": "Reuses the existing MiM Brain Registry, local knowledge engine, and repository Node test conventions; adds no shell execution, eval, provider dependency, or network transport.",
-      "tests": [
-        "mim/tests/engine-tests.js"
-      ]
-    },
-    {
-      "path": "mim/engine/71-knowledge-agent-adapter.js",
-      "change": "A",
-      "purpose": "Expose the existing private KnowledgeStore and RetrievalNode as a read-only local MiM Agent tool.",
-      "rationale": "The Agent must ground its first capability in the user's existing knowledge without changing legacy memory keys, teaching records, or sending private data to a remote service.",
-      "reuse_check": "Wraps the existing KnowledgeStore and RetrievalNode rather than copying their indexes or adding another knowledge database; retrieval stays local and read-only.",
-      "tests": [
-        "mim/tests/engine-tests.js"
-      ]
-    },
-    {
-      "path": "mim/tests/agent-core-test.js",
-      "change": "A",
-      "purpose": "Verify the bounded MiM Agent Core contract and its fail-closed execution behavior.",
-      "rationale": "The first executable Agent layer is a high-impact boundary and requires direct deterministic tests before any model-backed planner or additional tool is connected.",
-      "reuse_check": "Uses Node built-ins and the existing offline test style; no new test framework, external service, or runtime dependency is introduced.",
-      "tests": [
-        "mim/tests/engine-tests.js"
-      ]
-    },
-    {
-      "path": "mim/tests/knowledge-agent-adapter-test.js",
-      "change": "A",
-      "purpose": "Verify the MiM knowledge adapter stays local, read-only, provenance-aware, and independently verifiable.",
-      "rationale": "The adapter touches private user knowledge, so regression coverage must ensure it neither mutates stored knowledge nor reports stale or unsupported retrieval as verified.",
-      "reuse_check": "Uses the existing KnowledgeStore and RetrievalNode contracts with isolated in-memory fixtures; no network or external test dependency is introduced.",
-      "tests": [
-        "mim/tests/engine-tests.js"
-      ]
-    },
-    {
-      "path": "mim/engine/72-workspace.js",
-      "change": "A",
-      "purpose": "Add bounded local-first workspaces with isolated namespaces, revisioned snapshots, optimistic concurrency and one-record atomic persistence.",
-      "rationale": "Agent tasks need project-scoped working state without mixing private long-term memory or allowing partial multi-item updates.",
-      "reuse_check": "Uses the existing MiM browser runtime and localStorage only; introduces no network, shell, server, new dependency or legacy memory migration.",
-      "tests": [
-        "mim/tests/engine-tests.js",
-        "mim/tests/workspace-atomic-test.js"
-      ]
-    },
-    {
-      "path": "mim/engine/73-atomic.js",
-      "change": "A",
-      "purpose": "Add staged atomic transactions over one MiM Workspace record with preview, commit, abort, idempotency and revision conflict handling.",
-      "rationale": "A task that writes several workspace items must publish all validated changes together or publish none, and retries must not duplicate committed changes.",
-      "reuse_check": "Delegates storage and revision enforcement to the Workspace module; does not claim cross-store or external-service atomicity and adds no side-effect tool.",
-      "tests": [
-        "mim/tests/engine-tests.js",
-        "mim/tests/workspace-atomic-test.js"
-      ]
-    },
-    {
-      "path": "runtime/security/policy-engine.js",
-      "change": "A",
-      "purpose": "Provide the versioned capability registry and effect-based R0-R4 policy decision point for Runtime providers.",
-      "rationale": "A single policy contract must evaluate capability, effect, scope and verified approval receipts before execution without deleting general command capability.",
-      "reuse_check": "Uses Node built-ins and is consumed by the sandbox provider integration; no external policy service or dependency is required.",
-      "tests": [
-        "runtime/security/security.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/security/sandbox-provider.js",
-      "change": "A",
-      "purpose": "Execute structured commands or explicit guest-shell scripts in disposable Docker containers with task-root-contained mounts, network isolation and bounded resources.",
-      "rationale": "General command execution must remain available while preventing direct host execution, broad host mounts, default network egress and unbounded resource use.",
-      "reuse_check": "Uses Node built-ins and Docker CLI through spawn with shell:false; does not mount the Docker socket, host root, home directory or credentials.",
-      "tests": [
-        "runtime/security/security.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/security/security.test.js",
-      "change": "A",
-      "purpose": "Verify policy decisions, forged approval rejection, sandbox flags, command input shape, workspace path containment and symlink rejection.",
-      "rationale": "The execution boundary and approval verifier are security-sensitive and require deterministic offline regression coverage.",
-      "reuse_check": "Uses Node assert and temporary directories; no Docker daemon, network, credentials or external test dependency is required.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md",
-      "change": "A",
-      "purpose": "Document Sandbox and Policy Engine v1 architecture, configuration, risk tiers, operational limits and integration contract.",
-      "rationale": "Operators must distinguish implemented adapters from host prerequisites, microVM requirements and future Runtime/Android wiring.",
-      "reuse_check": "Describes the existing runtime/security modules and does not introduce a second policy or execution implementation.",
-      "tests": [
-        "runtime/security/security.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/security/command-handler.js",
-      "change": "A",
-      "purpose": "Bridge registered Runtime command tasks through Policy Engine decisions into the Sandbox Provider using trusted task identity and workspace resolution.",
-      "rationale": "The persistent worker needs a reusable handler adapter so task payloads cannot select host paths, network scope or approval state.",
-      "reuse_check": "Uses injected policy, sandbox and trusted workspace resolver; does not create a second task queue or bypass Runtime leases and AbortSignal.",
-      "tests": [
-        "runtime/security/security.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/runtime-agent.js",
-      "change": "M",
-      "purpose": "Persistent durable task queue with idempotent intake, bounded concurrent worker loops, distinct leases/fencing, retry, recovery and graceful lifecycle.",
-      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state while safely increasing throughput without sharing a journal across processes.",
-      "reuse_check": "Extends the existing Node-built-in store and handler runtime; no duplicate scheduler, queue, or external broker.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/http-adapter.js",
-      "change": "A",
-      "purpose": "Authenticated bounded HTTP intake, status and metrics for the persistent worker.",
-      "rationale": "The command base needs a real authenticated task submission surface.",
-      "reuse_check": "Uses Node HTTP/crypto, loopback default and bounded JSON; no provider authority.",
-      "tests": [
-        "runtime/agent/runtime-server.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/worker.js",
-      "change": "M",
-      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox providers, optional Browserless health, and start a bounded in-process worker pool plus self-repair supervisor.",
-      "rationale": "Providers and worker concurrency are registered in trusted code and never selected from task text; the optional browser service is configured only through protected host environment variables.",
-      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine, Docker Sandbox Provider, durable file store and bounded supervisor; command and Browserless modes remain opt-in.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/github-observer.js",
-      "change": "A",
-      "purpose": "Fixed-scope GET-only GitHub PR, check and main-branch observation handlers.",
-      "rationale": "Repository observation must not grant write or merge permissions.",
-      "reuse_check": "Uses fixed api.github.com paths and optional read-only token; no arbitrary URL or write method.",
-      "tests": [
-        "runtime/agent/github-observer.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/client.js",
-      "change": "A",
-      "purpose": "Bounded authenticated Runtime HTTP client for status, enqueue, task lookup and polling.",
-      "rationale": "Callers need one reusable client with HTTPS enforcement for remote endpoints.",
-      "reuse_check": "Uses structured JSON and never forwards credentials in task payloads.",
-      "tests": [
-        "runtime/agent/runtime-client.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/runtime-agent.test.js",
-      "change": "A",
-      "purpose": "Verify durable queue, idempotency, fencing, recovery, retries and graceful shutdown.",
-      "rationale": "Persistent execution invariants need deterministic offline regression coverage.",
-      "reuse_check": "Uses temporary local files and Node built-ins only.",
-      "tests": [
-        "runtime/agent/runtime-agent.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/runtime-server.test.js",
-      "change": "A",
-      "purpose": "Verify authenticated task intake, request bounds, duplicate handling and task completion.",
-      "rationale": "HTTP trust boundary must be tested independently from queue internals.",
-      "reuse_check": "Uses a temporary loopback server and local state only.",
-      "tests": [
-        "runtime/agent/runtime-server.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/runtime-client.test.js",
-      "change": "A",
-      "purpose": "Verify client SDK authentication, task polling and endpoint validation.",
-      "rationale": "Client request and response lifecycle needs regression coverage.",
-      "reuse_check": "Uses a temporary loopback server and injected local state only.",
-      "tests": [
-        "runtime/agent/runtime-client.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/worker.test.js",
-      "change": "M",
-      "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
-      "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
-      "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/github-observer.test.js",
-      "change": "A",
-      "purpose": "Verify GitHub observer fixed repository scope and GET-only contract.",
-      "rationale": "Read-only integration must not grow an implicit write path.",
-      "reuse_check": "Uses injected fake fetch responses; no external network.",
-      "tests": [
-        "runtime/agent/github-observer.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/deployment.test.js",
-      "change": "M",
-      "purpose": "Verify optional Browserless deployment separation, authentication, resource ceilings, pressure health, security defaults and bounded logging.",
-      "rationale": "Deployment regressions could make Browserless mandatory, unbounded or reachable through a published host port.",
-      "reuse_check": "Static assertions use Node built-ins; no Docker daemon, image pull or external network is required.",
-      "tests": [
-        "house/test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/command-handler.test.js",
-      "change": "A",
-      "purpose": "Verify Runtime -> Policy -> command handler -> sandbox provider contract and task-scoped workspace resolution.",
-      "rationale": "Command capability must be integrated without bypassing durable task lifecycle or policy.",
-      "reuse_check": "Uses a fake sandbox executor for offline integration; real Docker isolation is a separate host test.",
-      "tests": [
-        "runtime/agent/command-handler.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "tools/base-watchdog.js",
-      "change": "A",
-      "purpose": "Provide a read-only CLI reporting main branch protection, scheduled workflow count, exact-head PR check buckets, shared-file collisions and sensitive-path touches.",
-      "rationale": "The command base needs deterministic repository health monitoring without giving the monitor write authority or executing PR-head code.",
-      "reuse_check": "Reuses tools/merge-guard.js and tools/file-guardrails.json; uses GitHub CLI read operations and no mutating commands.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/base-watchdog.test.js",
-      "change": "A",
-      "purpose": "Test Base Watchdog classification, branch-protection alerts, collision matrix, sensitive surfaces, fail-closed validation and read-only invariants.",
-      "rationale": "The watchdog must never label unprotected main or failing PRs as safe and needs offline deterministic coverage.",
-      "reuse_check": "Uses Node assert and existing merge-guard contracts; invoked through the trusted Terminal Agent workspace test entrypoint.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "tools/ci/pr-freshness.js",
-      "change": "A",
-      "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
-      "rationale": "A queued or running workflow can become stale when main advances. This monitor detects base movement and behind/diverged PR heads while preserving trusted-base admission and collaborator branch ownership.",
-      "reuse_check": "Uses Node built-ins and the GitHub REST API with contents:read and pull-requests:read only; reuses GitHub's compare endpoint and does not execute PR-head code or write to branches.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/ci-freshness.test.js",
-      "change": "A",
-      "purpose": "Deterministic regression tests for PR freshness classification: exact base, event-base movement, behind/diverged history, ahead state, and malformed evidence.",
-      "rationale": "The freshness gate must fail closed on stale or malformed evidence and must not label an outdated PR as current.",
-      "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
-      "tests": [
-        "tools/test/terminal-agent-workspace.test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/repair-supervisor.js",
-      "change": "A",
-      "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
-      "rationale": "The persistent command-base worker needs recoverable lifecycle behavior without allowing task payloads to select code, shell commands, paths, network destinations, or destructive repairs.",
-      "reuse_check": "Uses the existing Runtime agent/store APIs and Node built-ins; no new service, dependency, external write capability, task-history deletion, or repository mutation.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/repair-supervisor.test.js",
-      "change": "A",
-      "purpose": "Verify bounded lease recovery, queue diagnostics, offline restart limits, safe shutdown and malformed dependency rejection.",
-      "rationale": "Self-repair can create crash loops or corrupt task lifecycle if it is not bounded and deterministic.",
-      "reuse_check": "Uses injected fake agent/store/timers and Node assert only; no network, Docker daemon, or external dependency.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
-      "change": "A",
-      "purpose": "Document the self-repair supervisor behavior, trust boundaries, restart budget, operational limits and actual deployment prerequisites.",
-      "rationale": "Operators must distinguish in-process recovery from host-level process restart and must know which failures still require human inspection.",
-      "reuse_check": "Describes the single supervisor implementation and existing Runtime recovery mechanisms; adds no duplicate service or paid dependency.",
-      "tests": [
-        "runtime/agent/repair-supervisor.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/worker-pool.test.js",
-      "change": "A",
-      "purpose": "Prove bounded concurrent Runtime worker execution, unique lease owners, durable task completion and graceful shutdown.",
-      "rationale": "Concurrency changes can cause duplicate claims, over-allocation, lost writes or shutdown races; this direct regression test verifies the new pool contract.",
-      "reuse_check": "Uses Node built-ins, temporary local state and deterministic in-process handlers; no network, broker, paid service or external dependency.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "docs/RUNTIME_WORKER_POOL.md",
-      "change": "A",
-      "purpose": "Document worker pool architecture, limits, security boundaries, deployment status and transactional requirements for future horizontal scaling.",
-      "rationale": "Operators must distinguish in-process concurrency from multi-process distribution and must not accidentally share the JSON journal across hosts.",
-      "reuse_check": "Documents the existing Runtime implementation and a staged roadmap; adds no runtime dependency.",
-      "tests": [
-        "runtime/agent/worker-pool.test.js",
-        "runtime/agent/worker.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/browserless-provider.js",
-      "change": "A",
-      "purpose": "Provide an optional authenticated health adapter for the self-hosted Browserless cloud Chromium service.",
-      "rationale": "The command base needs bounded evidence that its isolated browser service is reachable without exposing credentials or allowing task payloads to choose browser endpoints.",
-      "reuse_check": "Uses Node built-in fetch, fixed /active health path, trusted environment configuration and bounded abort timeout; no new package or browser-control authority is added.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/browserless-session-broker.js",
-      "change": "A",
-      "purpose": "Manage bounded owner-bound Browserless Agent WebSocket sessions with a read-only command allowlist, session TTL, capacity limits and graceful cleanup.",
-      "rationale": "The Runtime needs a controlled session lifecycle without granting arbitrary navigation, page interaction, file transfer or network-destination authority to task payloads.",
-      "reuse_check": "Uses Node.js 22 built-in WebSocket and crypto APIs with injected test sockets; no npm dependency, public browser port or additional service.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/browserless-session-broker.test.js",
-      "change": "A",
-      "purpose": "Regression-test the Browserless WebSocket broker's owner binding, bounded capacity, read-only command allowlist, result limits and cleanup behavior.",
-      "rationale": "Session lifecycle and protocol access must remain restricted and deterministic without connecting to a real browser service.",
-      "reuse_check": "Uses injected fake WebSocket events and Node assert only; the trusted House test runner invokes this suite with no network or external service.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/cloud-browser-provider.test.js",
-      "change": "A",
-      "purpose": "Verify Browserless endpoint validation, token authentication, bounded timeout, response handling and secret-safe evidence.",
-      "rationale": "Optional browser-service connectivity is a network boundary and must be deterministic under malformed configuration and failed probes.",
-      "reuse_check": "Uses injected fake fetch and Node assert only; no Docker daemon, external network, secret or browser process is required.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/compose.yaml",
-      "change": "M",
-      "purpose": "Keep the default Runtime Compose stack independently startable while passing optional Browserless endpoint/token configuration only when explicitly supplied.",
-      "rationale": "The optional browser profile must not make the normal Runtime deployment require Browserless credentials or activate browser compute by default.",
-      "reuse_check": "Reuses the existing Runtime service, state volume, loopback-only API publication and default Compose network.",
-      "tests": [
-        "runtime/agent/deployment.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "docs/RUNTIME_CLOUD_BROWSER.md",
-      "change": "M",
-      "purpose": "Document the split Compose activation, conservative Browserless resource profile, operational tuning and remaining interactive viewport work.",
-      "rationale": "Operators must understand that container health and headless browsing are not equivalent to a fully deployed cloud desktop.",
-      "reuse_check": "Describes the existing Runtime and Browserless service; adds no second browser backend or paid dependency.",
-      "tests": [
-        "runtime/agent/deployment.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/compose.cloud-browser.yaml",
-      "change": "A",
-      "purpose": "Define an opt-in self-hosted Browserless Chromium service with bounded CPU, memory, process count, concurrency, queue, session lifetime, pressure health and log rotation.",
-      "rationale": "Chromium can exhaust host resources or expose an unauthenticated browser endpoint unless resource and network boundaries are explicit.",
-      "reuse_check": "Uses the existing Compose project network and Browserless image; no public port, new paid service or runtime npm dependency.",
-      "tests": [
-        "runtime/agent/deployment.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/.env.example",
-      "change": "M",
-      "purpose": "Document optional Browserless credentials and conservative session/concurrency settings without storing live secrets.",
-      "rationale": "Operators need a clear configuration contract while the default Runtime remains usable with Browserless disabled.",
-      "reuse_check": "Uses environment interpolation already supported by Compose and keeps all secrets outside repository source.",
-      "tests": [
-        "runtime/agent/deployment.test.js",
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/audit-log.js",
-      "change": "A",
-      "purpose": "Provide NINO's native bounded append-only runtime LOGS journal with hash-chain verification and sensitive-field minimization.",
-      "rationale": "Runtime lifecycle evidence must survive process restarts and expose tampering without logging credentials, task payloads or browser content.",
-      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
-      "tests": [
-        "runtime/agent/audit-log.test.js"
-      ]
-    },
-    {
-      "path": "runtime/agent/audit-log.test.js",
-      "change": "A",
-      "purpose": "Verify native LOGS append ordering, sensitive-field filtering, bounded queries, restart verification and tamper detection.",
-      "rationale": "The internal audit journal is a foundational observability component and needs deterministic offline integrity regressions.",
-      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
-      "tests": [
-        "runtime/agent/audit-log.test.js"
-      ]
-    },
-    {
-      "path": "mim/engine/53-skills.js",
-      "change": "M",
-      "purpose": "Expose a bounded deterministic arithmetic entrypoint by reusing the existing MiM Skills parser.",
-      "rationale": "Math Brain needs one tested calculation API while preserving legacy arithmetic behavior and explicit numeric error handling.",
-      "reuse_check": "Reuses the existing arithmetic parser in this file; no second parser, evaluator, network call, or personal-memory access is introduced.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js",
-        "mim/tests/skills-test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "MIM-DETERMINISTIC-SKILLS"
-      ]
-    },
-    {
-      "path": "mim/engine/63-adapters.js",
-      "change": "M",
-      "purpose": "Register a local-only Math Brain adapter over the existing deterministic Skills calculation API.",
-      "rationale": "The adapter adds a typed Registry capability and synchronous execution path while preserving the existing Thai Primary, Keyboard, and Fly adapters.",
-      "reuse_check": "Reuses NINO.Skills.calculate and the existing BrainRegistry contract; it introduces no storage, network, personal-memory access, or duplicate arithmetic parser.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js",
-        "mim/tests/loader-order-test.js"
-      ],
-      "preserves": [
-        "MIM-COMPAT-ADAPTERS"
-      ],
-      "current_capabilities": [
-        "MIM-COMPAT-ADAPTERS"
-      ]
-    },
-    {
-      "path": "mim/tests/brain-registry-adapters-test.js",
-      "change": "M",
-      "purpose": "Run YES/NO, classifier, pipeline integration, and dispatcher suites from existing House adapter entrypoint.",
-      "rationale": "New tests must execute in trusted CI.",
-      "reuse_check": "Reuses existing House workflow and Node VM test convention.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "MIM-BRAIN-ADAPTER-TEST-RUNNER"
-      ]
-    },
-    {
-      "path": "mim/tests/math-brain-adapter-test.js",
-      "change": "A",
-      "purpose": "Verify the Math Brain Registry adapter's arithmetic, synchronous path, provenance, input bounds, and abstention behavior.",
-      "rationale": "Deterministic calculation needs direct regression coverage for valid results and all important failure boundaries before it is integrated into chat routing.",
-      "reuse_check": "Uses the repository's existing Node assert and VM conventions, loading the real Skills parser and Registry adapter without network or storage.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": []
-    },
-    {
-      "path": "mim/tests/loader-order-test.js",
-      "change": "M",
-      "purpose": "Assert dependency order and Service Worker discovery for the new specialist modules.",
-      "rationale": "Protects actual runtime loading.",
-      "reuse_check": "Extends existing loader contract; no new loader.",
-      "tests": [
-        "mim/tests/loader-order-test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "MIM-LOADER-ORDER-TEST"
-      ]
-    },
-    {
-      "path": "house/repo-work-council-stack-cli.js",
-      "change": "A",
-      "purpose": "Expose a bounded stdin/stdout entry point for live five-role PR stack readiness reports.",
-      "rationale": "A repeatable CLI lets the Council produce evidence-backed base-readiness reports without relying on manual interpretation or mutating PRs.",
-      "reuse_check": "Reuses the dedicated stack collector and pure evaluator; token is read only from the environment and never emitted.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council-stack-cli.test.js",
-      "change": "A",
-      "purpose": "Test bounded input, blocked outcomes, collection failures and token non-disclosure for the stack CLI.",
-      "rationale": "The CLI must fail closed on invalid requests and evidence failures while never leaking a GitHub token.",
-      "reuse_check": "Uses the existing Node assert style and House test runner; all collector behavior is injected and deterministic.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council-stack-github.js",
-      "change": "A",
-      "purpose": "Collect live PR parent chains, branch heads, compare ancestry and bounded changed-path evidence from GitHub REST.",
-      "rationale": "Stack readiness depends on live PR relationships and exact commit identities; stale or incomplete API evidence must block the decision.",
-      "reuse_check": "Extends the existing read-only Council evidence collector conventions; GET-only, bounded pagination, no GitHub writes or candidate execution.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council-stack.js",
-      "change": "A",
-      "purpose": "Evaluate GitHub pull-request stack ancestry and base-migration readiness with fail-closed exact-SHA gates.",
-      "rationale": "The Council must not infer safe retargeting from CI or mergeability; deterministic ancestry and dependency inclusion checks prevent stale or backward base changes.",
-      "reuse_check": "Pure evaluator only; reuses exact GitHub observations from the dedicated read-only adapter and does not mutate refs.",
-      "tests": [
-        "house/test.js"
-      ]
-    },
-    {
-      "path": "house/repo-work-council-stack.test.js",
-      "change": "A",
-      "purpose": "Cover PR ancestry, exact parent edges, merged dependency inclusion, path evidence and live collector behavior.",
-      "rationale": "Regression tests protect the hard gates against stale parents, open ancestors, backward moves, incomplete evidence and false mergeability assumptions.",
-      "reuse_check": "Uses Node assert and the existing House test runner; no new test framework or network access in mocked API cases.",
-      "tests": [
-        "house/test.js"
       ]
     },
     {
@@ -1141,24 +343,163 @@
       ]
     },
     {
-      "path": "tools/registry-shards.js",
+      "path": "house/repo-work-council-stack-cli.js",
       "change": "A",
-      "purpose": "Load base registries merged with fail-closed, symlink-safe drop-in JSON shards under tools/file-roles.d/ and tools/script-admission.d/.",
-      "rationale": "Live GitHub evidence on main @ 0557f71 showed 25 of 30 open PRs colliding on tools/file-roles.json and 16 of 30 colliding on tools/script-admission.json; shard support removes the trailing-comma merge bottleneck without breaking existing registries.",
-      "reuse_check": "Reused directly by tools/check.js, tools/make-now.js, and tools/script-filter.js with zero external dependencies and no duplicate validation engine.",
+      "purpose": "Expose a bounded stdin/stdout entry point for live five-role PR stack readiness reports.",
+      "rationale": "A repeatable CLI lets the Council produce evidence-backed base-readiness reports without relying on manual interpretation or mutating PRs.",
+      "reuse_check": "Reuses the dedicated stack collector and pure evaluator; token is read only from the environment and never emitted.",
       "tests": [
-        "tools/script-filter.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack-cli.test.js",
+      "change": "A",
+      "purpose": "Test bounded input, blocked outcomes, collection failures and token non-disclosure for the stack CLI.",
+      "rationale": "The CLI must fail closed on invalid requests and evidence failures while never leaking a GitHub token.",
+      "reuse_check": "Uses the existing Node assert style and House test runner; all collector behavior is injected and deterministic.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack-github.js",
+      "change": "A",
+      "purpose": "Collect live PR parent chains, branch heads, compare ancestry and bounded changed-path evidence from GitHub REST.",
+      "rationale": "Stack readiness depends on live PR relationships and exact commit identities; stale or incomplete API evidence must block the decision.",
+      "reuse_check": "Extends the existing read-only Council evidence collector conventions; GET-only, bounded pagination, no GitHub writes or candidate execution.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack.js",
+      "change": "A",
+      "purpose": "Evaluate GitHub pull-request stack ancestry and base-migration readiness with fail-closed exact-SHA gates.",
+      "rationale": "The Council must not infer safe retargeting from CI or mergeability; deterministic ancestry and dependency inclusion checks prevent stale or backward base changes.",
+      "reuse_check": "Pure evaluator only; reuses exact GitHub observations from the dedicated read-only adapter and does not mutate refs.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council-stack.test.js",
+      "change": "A",
+      "purpose": "Cover PR ancestry, exact parent edges, merged dependency inclusion, path evidence and live collector behavior.",
+      "rationale": "Regression tests protect the hard gates against stale parents, open ancestors, backward moves, incomplete evidence and false mergeability assumptions.",
+      "reuse_check": "Uses Node assert and the existing House test runner; no new test framework or network access in mocked API cases.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/repo-work-council.js",
+      "change": "M",
+      "purpose": "Validate the five ordered repository-work Council turns, evidence references, NINO synthesis and bounded continuation decisions.",
+      "rationale": "A durable checkpoint must reject missing or reordered perspectives, stale repository SHAs, unsafe paths and unauthorized privileged next actions.",
+      "reuse_check": "Uses existing House timestamp validation and pure validation patterns; does not call providers, execute commands or mutate GitHub.",
+      "tests": [
         "tools/test/web.test.js"
       ]
     },
     {
-      "path": "tools/test/registry-shards.test.js",
-      "change": "A",
-      "purpose": "Deterministically verify shard loading, sorted merge order, duplicate key/path rejection, schema/baseline checks, symlink blocking, and real-repo compatibility.",
-      "rationale": "The shard loader is part of the static and trusted script-admission path; regressions could allow duplicate keys, overridden entries, or symlink escapes.",
-      "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
+      "path": "house/repo-work-council.test.js",
+      "change": "M",
+      "purpose": "Test the five-character checkpoint schema, turn ordering, cross-review, evidence, stale-SHA and risk-tier continuation rules.",
+      "rationale": "The Council validator needs deterministic fail-closed coverage for malformed checkpoints, secret-bearing text and forbidden merge/deploy/release actions.",
+      "reuse_check": "Uses Node assert and the existing web test workflow entrypoint; no new test framework or execution path is added.",
       "tests": [
-        "tools/script-filter.test.js"
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/test.js",
+      "change": "M",
+      "purpose": "Retain direct regression coverage for House bus envelope, sequence continuity, delivery lifecycle, hash-chain store, coordination, learning campus, mini-agent council, resource models and runtime pool/recovery suites.; also runs Council report, live GitHub evidence, and PR stack readiness regression suites.",
+      "rationale": "The shared runner must preserve existing House capabilities while executing the focused Runtime reliability regressions. New stack tests preserve read-only evidence and fail-closed base migration contracts.",
+      "reuse_check": "Extends the existing runner and invokes focused Node tests; no parallel test framework or duplicate engine.",
+      "tests": [
+        "house/test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "HOUSE-TEST-RUNNER-ORCHESTRATION"
+      ]
+    },
+    {
+      "path": "js/archive-library.js",
+      "change": "A",
+      "purpose": "Expose the existing Knowledge Archive intelligence through a read-only UI API for Adaptive Index, Auto Librarian, continuity, ordered series, duplicate review, and repair planning.",
+      "rationale": "The UI reuses the canonical archive registry and existing indexing/diagnostic functions; it does not create a second book store or mutate books and memberships automatically.",
+      "reuse_check": "Reuses archiveSnapshot, archiveIndex, autoLibrarian, knowledgeContinuity, duplicateIntelligence, archiveRepairPlan and the existing ninoLib.fs store; the new API is read-only.",
+      "tests": [
+        "tools/test/web.test.js",
+        "tools/test/knowledge-reader-browser.test.js"
+      ]
+    },
+    {
+      "path": "js/lib-health.js",
+      "change": "M",
+      "purpose": "Maintain deterministic WebView library health checks and compatibility reporting for the in-app runtime.",
+      "rationale": "Library-health changes can hide missing assets or compatibility failures; the existing browser contract suite must verify the expected status and fallback behavior.",
+      "reuse_check": "Extended the existing JS health utility and browser tests rather than adding a second health-monitoring subsystem.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/53-skills.js",
+      "change": "M",
+      "purpose": "Expose a bounded deterministic arithmetic entrypoint by reusing the existing MiM Skills parser.",
+      "rationale": "Math Brain needs one tested calculation API while preserving legacy arithmetic behavior and explicit numeric error handling.",
+      "reuse_check": "Reuses the existing arithmetic parser in this file; no second parser, evaluator, network call, or personal-memory access is introduced.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/skills-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-DETERMINISTIC-SKILLS"
+      ]
+    },
+    {
+      "path": "mim/engine/63-adapters.js",
+      "change": "M",
+      "purpose": "Register a local-only Math Brain adapter over the existing deterministic Skills calculation API.",
+      "rationale": "The adapter adds a typed Registry capability and synchronous execution path while preserving the existing Thai Primary, Keyboard, and Fly adapters.",
+      "reuse_check": "Reuses NINO.Skills.calculate and the existing BrainRegistry contract; it introduces no storage, network, personal-memory access, or duplicate arithmetic parser.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [
+        "MIM-COMPAT-ADAPTERS"
+      ],
+      "current_capabilities": [
+        "MIM-COMPAT-ADAPTERS"
+      ]
+    },
+    {
+      "path": "mim/engine/69-web-unit.js",
+      "change": "M",
+      "purpose": "Expose a bounded, read-only Web Unit snapshot of registered brain metadata, runtime availability, and capability limits for the in-app Model Room panel.",
+      "rationale": "Users need to inspect which brains and runtime components are present without accidentally invoking a brain, routing a task, running the multi-brain pipeline, executing tools, or accessing personal memory.",
+      "reuse_check": "Reuses BrainRegistry.list and existing Spiking, ModelRoom, MultiBrain, and fallback descriptors. The module only snapshots and freezes metadata; it creates no parallel registry or execution path.",
+      "tests": [
+        "mim/tests/web-unit-test.js",
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/engine/70-agent-core.js",
+      "change": "A",
+      "purpose": "Provide the first bounded MiM Agent execution core with typed plans and independently verified allowlisted tools.",
+      "rationale": "Agent execution must reject malformed plans, unauthorized tool calls, timeouts, unverified outputs, and unbounded work before it can be connected to a model or runtime.",
+      "reuse_check": "Reuses the existing MiM Brain Registry, local knowledge engine, and repository Node test conventions; adds no shell execution, eval, provider dependency, or network transport.",
+      "tests": [
+        "mim/tests/engine-tests.js"
       ]
     },
     {
@@ -1169,6 +510,16 @@
       "reuse_check": "Reuses BrainRegistry; no network, personal memory, provider, or duplicate decision engine.",
       "tests": [
         "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/71-knowledge-agent-adapter.js",
+      "change": "A",
+      "purpose": "Expose the existing private KnowledgeStore and RetrievalNode as a read-only local MiM Agent tool.",
+      "rationale": "The Agent must ground its first capability in the user's existing knowledge without changing legacy memory keys, teaching records, or sending private data to a remote service.",
+      "reuse_check": "Wraps the existing KnowledgeStore and RetrievalNode rather than copying their indexes or adding another knowledge database; retrieval stays local and read-only.",
+      "tests": [
+        "mim/tests/engine-tests.js"
       ]
     },
     {
@@ -1193,88 +544,26 @@
       ]
     },
     {
-      "path": "mim/tests/yes-no-brain-test.js",
+      "path": "mim/engine/72-workspace.js",
       "change": "A",
-      "purpose": "Verify YES/NO/UNKNOWN evidence summaries, malformed inputs, conflicts, bounds, and abstention.",
-      "rationale": "Protects the evidence trust boundary.",
-      "reuse_check": "Existing Node assert and isolated VM Registry harness.",
+      "purpose": "Add bounded local-first workspaces with isolated namespaces, revisioned snapshots, optimistic concurrency and one-record atomic persistence.",
+      "rationale": "Agent tasks need project-scoped working state without mixing private long-term memory or allowing partial multi-item updates.",
+      "reuse_check": "Uses the existing MiM browser runtime and localStorage only; introduces no network, shell, server, new dependency or legacy memory migration.",
       "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
+        "mim/tests/engine-tests.js",
+        "mim/tests/workspace-atomic-test.js"
       ]
     },
     {
-      "path": "mim/tests/task-classifier-test.js",
+      "path": "mim/engine/73-atomic.js",
       "change": "A",
-      "purpose": "Verify exact arithmetic, evidence-required questions, ordinary chat passthrough, and bounds.",
-      "rationale": "Prevents false-positive routing.",
-      "reuse_check": "Existing Node assert and VM conventions.",
+      "purpose": "Add staged atomic transactions over one MiM Workspace record with preview, commit, abort, idempotency and revision conflict handling.",
+      "rationale": "A task that writes several workspace items must publish all validated changes together or publish none, and retries must not duplicate committed changes.",
+      "reuse_check": "Delegates storage and revision enforcement to the Workspace module; does not claim cross-store or external-service atomicity and adds no side-effect tool.",
       "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
+        "mim/tests/engine-tests.js",
+        "mim/tests/workspace-atomic-test.js"
       ]
-    },
-    {
-      "path": "mim/tests/multi-brain-specialist-integration-test.js",
-      "change": "A",
-      "purpose": "Verify Math and YES/NO through real Router -> Model Room with provenance and abstention.",
-      "rationale": "Registry unit tests alone do not prove pipeline integration.",
-      "reuse_check": "Existing offline Node VM pipeline and local adapters.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
-      ]
-    },
-    {
-      "path": "mim/tests/specialist-dispatcher-test.js",
-      "change": "A",
-      "purpose": "Verify Math dispatch, evidence gating, ordinary chat, cancellation, stale-turn suppression, and capacity.",
-      "rationale": "Prevents stale answers and normal-chat interception.",
-      "reuse_check": "Existing Node assert, real local specialists, isolated cancellation VM.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
-      ]
-    },
-    {
-      "path": "chat.html",
-      "change": "M",
-      "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
-      "rationale": "Missing/misordered scripts silently leave chat on legacy path.",
-      "reuse_check": "Extends existing script chain and Service Worker script-src discovery.",
-      "tests": [
-        "mim/tests/loader-order-test.js"
-      ]
-    },
-    {
-      "path": "mim/engine/74-specialist-chat-bridge.js",
-      "change": "A",
-      "purpose": "Install a narrow ChatNode prototype bridge that routes exact local specialist matches into the existing chat.out response path.",
-      "rationale": "Specialist modules must be invoked by the real chat path without modifying protected legacy UI or weakening trusted script admission.",
-      "reuse_check": "Wraps the existing ChatNode.handleLive method once; reuses the existing dispatcher, reply(), and chat.out bus. No network, personal memory, or parallel chat UI.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js",
-        "mim/tests/loader-order-test.js"
-      ]
-    },
-    {
-      "path": "mim/tests/specialist-chat-bridge-test.js",
-      "change": "A",
-      "purpose": "Verify ChatNode specialist interception, math rendering, evidence gating, ordinary chat fallback, stale-turn suppression, and cancellation.",
-      "rationale": "A new bridge must prove it preserves the existing user-facing chat contract and cannot publish stale or unsupported results.",
-      "reuse_check": "Runs in the existing trusted MiM adapter test entrypoint using a minimal isolated VM harness.",
-      "tests": [
-        "mim/tests/brain-registry-adapters-test.js"
-      ]
-    },
-    {
-      "path": "mim/engine/69-web-unit.js",
-      "change": "M",
-      "purpose": "Expose a bounded, read-only Web Unit snapshot of registered brain metadata, runtime availability, and capability limits for the in-app Model Room panel.",
-      "rationale": "Users need to inspect which brains and runtime components are present without accidentally invoking a brain, routing a task, running the multi-brain pipeline, executing tools, or accessing personal memory.",
-      "reuse_check": "Reuses BrainRegistry.list and existing Spiking, ModelRoom, MultiBrain, and fallback descriptors. The module only snapshots and freezes metadata; it creates no parallel registry or execution path.",
-      "tests": [
-        "mim/tests/web-unit-test.js",
-        "mim/tests/loader-order-test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": []
     },
     {
       "path": "mim/engine/74-experimental-body.js",
@@ -1290,6 +579,51 @@
       "current_capabilities": []
     },
     {
+      "path": "mim/engine/74-specialist-chat-bridge.js",
+      "change": "A",
+      "purpose": "Install a narrow ChatNode prototype bridge that routes exact local specialist matches into the existing chat.out response path.",
+      "rationale": "Specialist modules must be invoked by the real chat path without modifying protected legacy UI or weakening trusted script admission.",
+      "reuse_check": "Wraps the existing ChatNode.handleLive method once; reuses the existing dispatcher, reply(), and chat.out bus. No network, personal memory, or parallel chat UI.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js",
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/agent-core-test.js",
+      "change": "A",
+      "purpose": "Verify the bounded MiM Agent Core contract and its fail-closed execution behavior.",
+      "rationale": "The first executable Agent layer is a high-impact boundary and requires direct deterministic tests before any model-backed planner or additional tool is connected.",
+      "reuse_check": "Uses Node built-ins and the existing offline test style; no new test framework, external service, or runtime dependency is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "mim/tests/brain-refs-regression-test.js",
+      "change": "A",
+      "purpose": "Verify MiM brain references, uncertainty signaling, and cancellation recovery remain grounded in stored knowledge.",
+      "rationale": "MiM must not fabricate references or convert unknown knowledge into confident answers; cancellation must leave no stale provisional state.",
+      "reuse_check": "Reuses the existing MiM test runner and deterministic engine fixtures; no external LLM or online service is needed.",
+      "tests": [
+        "mim/tests/brain-refs-regression-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/brain-registry-adapters-test.js",
+      "change": "M",
+      "purpose": "Run YES/NO, classifier, pipeline integration, and dispatcher suites from existing House adapter entrypoint.",
+      "rationale": "New tests must execute in trusted CI.",
+      "reuse_check": "Reuses existing House workflow and Node VM test convention.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-BRAIN-ADAPTER-TEST-RUNNER"
+      ]
+    },
+    {
       "path": "mim/tests/experimental-body.test.js",
       "change": "A",
       "purpose": "Verify Experimental Body quarantine, evidence-gated lifecycle transitions, approval and rollback requirements, retention, sensitive-by-default classification, and zero localStorage access.",
@@ -1302,6 +636,586 @@
       "current_capabilities": []
     },
     {
+      "path": "mim/tests/knowledge-agent-adapter-test.js",
+      "change": "A",
+      "purpose": "Verify the MiM knowledge adapter stays local, read-only, provenance-aware, and independently verifiable.",
+      "rationale": "The adapter touches private user knowledge, so regression coverage must ensure it neither mutates stored knowledge nor reports stale or unsupported retrieval as verified.",
+      "reuse_check": "Uses the existing KnowledgeStore and RetrievalNode contracts with isolated in-memory fixtures; no network or external test dependency is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js"
+      ]
+    },
+    {
+      "path": "mim/tests/loader-order-test.js",
+      "change": "M",
+      "purpose": "Assert dependency order and Service Worker discovery for the new specialist modules.",
+      "rationale": "Protects actual runtime loading.",
+      "reuse_check": "Extends existing loader contract; no new loader.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MIM-LOADER-ORDER-TEST"
+      ]
+    },
+    {
+      "path": "mim/tests/math-brain-adapter-test.js",
+      "change": "A",
+      "purpose": "Verify the Math Brain Registry adapter's arithmetic, synchronous path, provenance, input bounds, and abstention behavior.",
+      "rationale": "Deterministic calculation needs direct regression coverage for valid results and all important failure boundaries before it is integrated into chat routing.",
+      "reuse_check": "Uses the repository's existing Node assert and VM conventions, loading the real Skills parser and Registry adapter without network or storage.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/tests/multi-brain-specialist-integration-test.js",
+      "change": "A",
+      "purpose": "Verify Math and YES/NO through real Router -> Model Room with provenance and abstention.",
+      "rationale": "Registry unit tests alone do not prove pipeline integration.",
+      "reuse_check": "Existing offline Node VM pipeline and local adapters.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-chat-bridge-test.js",
+      "change": "A",
+      "purpose": "Verify ChatNode specialist interception, math rendering, evidence gating, ordinary chat fallback, stale-turn suppression, and cancellation.",
+      "rationale": "A new bridge must prove it preserves the existing user-facing chat contract and cannot publish stale or unsupported results.",
+      "reuse_check": "Runs in the existing trusted MiM adapter test entrypoint using a minimal isolated VM harness.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/specialist-dispatcher-test.js",
+      "change": "A",
+      "purpose": "Verify Math dispatch, evidence gating, ordinary chat, cancellation, stale-turn suppression, and capacity.",
+      "rationale": "Prevents stale answers and normal-chat interception.",
+      "reuse_check": "Existing Node assert, real local specialists, isolated cancellation VM.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/task-classifier-test.js",
+      "change": "A",
+      "purpose": "Verify exact arithmetic, evidence-required questions, ordinary chat passthrough, and bounds.",
+      "rationale": "Prevents false-positive routing.",
+      "reuse_check": "Existing Node assert and VM conventions.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/yes-no-brain-test.js",
+      "change": "A",
+      "purpose": "Verify YES/NO/UNKNOWN evidence summaries, malformed inputs, conflicts, bounds, and abstention.",
+      "rationale": "Protects the evidence trust boundary.",
+      "reuse_check": "Existing Node assert and isolated VM Registry harness.",
+      "tests": [
+        "mim/tests/brain-registry-adapters-test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/.env.example",
+      "change": "M",
+      "purpose": "Document optional Browserless credentials and conservative session/concurrency settings without storing live secrets.",
+      "rationale": "Operators need a clear configuration contract while the default Runtime remains usable with Browserless disabled.",
+      "reuse_check": "Uses environment interpolation already supported by Compose and keeps all secrets outside repository source.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/audit-log.js",
+      "change": "A",
+      "purpose": "Provide NINO's native bounded append-only runtime LOGS journal with hash-chain verification and sensitive-field minimization.",
+      "rationale": "Runtime lifecycle evidence must survive process restarts and expose tampering without logging credentials, task payloads or browser content.",
+      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
+      "tests": [
+        "runtime/agent/audit-log.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/audit-log.test.js",
+      "change": "A",
+      "purpose": "Verify native LOGS append ordering, sensitive-field filtering, bounded queries, restart verification and tamper detection.",
+      "rationale": "The internal audit journal is a foundational observability component and needs deterministic offline integrity regressions.",
+      "reuse_check": "Uses Node.js built-ins and the existing Runtime worker lifecycle; adds no hosted logging service, npm dependency, external broker or second task queue.",
+      "tests": [
+        "runtime/agent/audit-log.test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-provider.js",
+      "change": "A",
+      "purpose": "Provide an optional authenticated health adapter for the self-hosted Browserless cloud Chromium service.",
+      "rationale": "The command base needs bounded evidence that its isolated browser service is reachable without exposing credentials or allowing task payloads to choose browser endpoints.",
+      "reuse_check": "Uses Node built-in fetch, fixed /active health path, trusted environment configuration and bounded abort timeout; no new package or browser-control authority is added.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-session-broker.js",
+      "change": "A",
+      "purpose": "Manage bounded owner-bound Browserless Agent WebSocket sessions with a read-only command allowlist, session TTL, capacity limits and graceful cleanup.",
+      "rationale": "The Runtime needs a controlled session lifecycle without granting arbitrary navigation, page interaction, file transfer or network-destination authority to task payloads.",
+      "reuse_check": "Uses Node.js 22 built-in WebSocket and crypto APIs with injected test sockets; no npm dependency, public browser port or additional service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/browserless-session-broker.test.js",
+      "change": "A",
+      "purpose": "Regression-test the Browserless WebSocket broker's owner binding, bounded capacity, read-only command allowlist, result limits and cleanup behavior.",
+      "rationale": "Session lifecycle and protocol access must remain restricted and deterministic without connecting to a real browser service.",
+      "reuse_check": "Uses injected fake WebSocket events and Node assert only; the trusted House test runner invokes this suite with no network or external service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/client.js",
+      "change": "A",
+      "purpose": "Bounded authenticated Runtime HTTP client for status, enqueue, task lookup and polling.",
+      "rationale": "Callers need one reusable client with HTTPS enforcement for remote endpoints.",
+      "reuse_check": "Uses structured JSON and never forwards credentials in task payloads.",
+      "tests": [
+        "runtime/agent/runtime-client.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/cloud-browser-provider.test.js",
+      "change": "A",
+      "purpose": "Verify Browserless endpoint validation, token authentication, bounded timeout, response handling and secret-safe evidence.",
+      "rationale": "Optional browser-service connectivity is a network boundary and must be deterministic under malformed configuration and failed probes.",
+      "reuse_check": "Uses injected fake fetch and Node assert only; no Docker daemon, external network, secret or browser process is required.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/command-handler.test.js",
+      "change": "A",
+      "purpose": "Verify Runtime -> Policy -> command handler -> sandbox provider contract and task-scoped workspace resolution.",
+      "rationale": "Command capability must be integrated without bypassing durable task lifecycle or policy.",
+      "reuse_check": "Uses a fake sandbox executor for offline integration; real Docker isolation is a separate host test.",
+      "tests": [
+        "runtime/agent/command-handler.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/compose.cloud-browser.yaml",
+      "change": "A",
+      "purpose": "Define an opt-in self-hosted Browserless Chromium service with bounded CPU, memory, process count, concurrency, queue, session lifetime, pressure health and log rotation.",
+      "rationale": "Chromium can exhaust host resources or expose an unauthenticated browser endpoint unless resource and network boundaries are explicit.",
+      "reuse_check": "Uses the existing Compose project network and Browserless image; no public port, new paid service or runtime npm dependency.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/compose.yaml",
+      "change": "M",
+      "purpose": "Keep the default Runtime Compose stack independently startable while passing optional Browserless endpoint/token configuration only when explicitly supplied.",
+      "rationale": "The optional browser profile must not make the normal Runtime deployment require Browserless credentials or activate browser compute by default.",
+      "reuse_check": "Reuses the existing Runtime service, state volume, loopback-only API publication and default Compose network.",
+      "tests": [
+        "runtime/agent/deployment.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/deployment.test.js",
+      "change": "M",
+      "purpose": "Verify optional Browserless deployment separation, authentication, resource ceilings, pressure health, security defaults and bounded logging.",
+      "rationale": "Deployment regressions could make Browserless mandatory, unbounded or reachable through a published host port.",
+      "reuse_check": "Static assertions use Node built-ins; no Docker daemon, image pull or external network is required.",
+      "tests": [
+        "house/test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/github-observer.js",
+      "change": "A",
+      "purpose": "Fixed-scope GET-only GitHub PR, check and main-branch observation handlers.",
+      "rationale": "Repository observation must not grant write or merge permissions.",
+      "reuse_check": "Uses fixed api.github.com paths and optional read-only token; no arbitrary URL or write method.",
+      "tests": [
+        "runtime/agent/github-observer.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/github-observer.test.js",
+      "change": "A",
+      "purpose": "Verify GitHub observer fixed repository scope and GET-only contract.",
+      "rationale": "Read-only integration must not grow an implicit write path.",
+      "reuse_check": "Uses injected fake fetch responses; no external network.",
+      "tests": [
+        "runtime/agent/github-observer.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/http-adapter.js",
+      "change": "A",
+      "purpose": "Authenticated bounded HTTP intake, status and metrics for the persistent worker.",
+      "rationale": "The command base needs a real authenticated task submission surface.",
+      "reuse_check": "Uses Node HTTP/crypto, loopback default and bounded JSON; no provider authority.",
+      "tests": [
+        "runtime/agent/runtime-server.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.js",
+      "change": "A",
+      "purpose": "Run bounded trusted runtime self-repair checks: recover expired leases, inspect queue counts, and restart an unexpectedly offline in-process agent under a rolling restart budget.",
+      "rationale": "The persistent command-base worker needs recoverable lifecycle behavior without allowing task payloads to select code, shell commands, paths, network destinations, or destructive repairs.",
+      "reuse_check": "Uses the existing Runtime agent/store APIs and Node built-ins; no new service, dependency, external write capability, task-history deletion, or repository mutation.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.test.js",
+      "change": "A",
+      "purpose": "Verify bounded lease recovery, queue diagnostics, offline restart limits, safe shutdown and malformed dependency rejection.",
+      "rationale": "Self-repair can create crash loops or corrupt task lifecycle if it is not bounded and deterministic.",
+      "reuse_check": "Uses injected fake agent/store/timers and Node assert only; no network, Docker daemon, or external dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-agent.js",
+      "change": "M",
+      "purpose": "Persistent durable task queue with idempotent intake, bounded concurrent worker loops, distinct leases/fencing, retry, recovery and graceful lifecycle.",
+      "rationale": "The Runtime must preserve task continuity and reject malformed persisted state while safely increasing throughput without sharing a journal across processes.",
+      "reuse_check": "Extends the existing Node-built-in store and handler runtime; no duplicate scheduler, queue, or external broker.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-agent.test.js",
+      "change": "A",
+      "purpose": "Verify durable queue, idempotency, fencing, recovery, retries and graceful shutdown.",
+      "rationale": "Persistent execution invariants need deterministic offline regression coverage.",
+      "reuse_check": "Uses temporary local files and Node built-ins only.",
+      "tests": [
+        "runtime/agent/runtime-agent.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-client.test.js",
+      "change": "A",
+      "purpose": "Verify client SDK authentication, task polling and endpoint validation.",
+      "rationale": "Client request and response lifecycle needs regression coverage.",
+      "reuse_check": "Uses a temporary loopback server and injected local state only.",
+      "tests": [
+        "runtime/agent/runtime-client.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/runtime-server.test.js",
+      "change": "A",
+      "purpose": "Verify authenticated task intake, request bounds, duplicate handling and task completion.",
+      "rationale": "HTTP trust boundary must be tested independently from queue internals.",
+      "reuse_check": "Uses a temporary loopback server and local state only.",
+      "tests": [
+        "runtime/agent/runtime-server.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker-pool.test.js",
+      "change": "A",
+      "purpose": "Prove bounded concurrent Runtime worker execution, unique lease owners, durable task completion and graceful shutdown.",
+      "rationale": "Concurrency changes can cause duplicate claims, over-allocation, lost writes or shutdown races; this direct regression test verifies the new pool contract.",
+      "reuse_check": "Uses Node built-ins, temporary local state and deterministic in-process handlers; no network, broker, paid service or external dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker.js",
+      "change": "M",
+      "purpose": "Register trusted health, read-only GitHub and optional policy-controlled sandbox providers, optional Browserless health, and start a bounded in-process worker pool plus self-repair supervisor.",
+      "rationale": "Providers and worker concurrency are registered in trusted code and never selected from task text; the optional browser service is configured only through protected host environment variables.",
+      "reuse_check": "Reuses Runtime leases/AbortSignal, Policy Engine, Docker Sandbox Provider, durable file store and bounded supervisor; command and Browserless modes remain opt-in.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/worker.test.js",
+      "change": "M",
+      "purpose": "Verify worker process startup, fail-closed token handling, default worker-pool configuration, task execution and restart persistence.",
+      "rationale": "Process-level behavior and the command-base pool configuration are distinct from unit-level queue tests.",
+      "reuse_check": "Spawns only the repository worker on loopback with temporary state and no external service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/security/command-handler.js",
+      "change": "A",
+      "purpose": "Bridge registered Runtime command tasks through Policy Engine decisions into the Sandbox Provider using trusted task identity and workspace resolution.",
+      "rationale": "The persistent worker needs a reusable handler adapter so task payloads cannot select host paths, network scope or approval state.",
+      "reuse_check": "Uses injected policy, sandbox and trusted workspace resolver; does not create a second task queue or bypass Runtime leases and AbortSignal.",
+      "tests": [
+        "runtime/security/security.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/security/policy-engine.js",
+      "change": "A",
+      "purpose": "Provide the versioned capability registry and effect-based R0-R4 policy decision point for Runtime providers.",
+      "rationale": "A single policy contract must evaluate capability, effect, scope and verified approval receipts before execution without deleting general command capability.",
+      "reuse_check": "Uses Node built-ins and is consumed by the sandbox provider integration; no external policy service or dependency is required.",
+      "tests": [
+        "runtime/security/security.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/security/sandbox-provider.js",
+      "change": "A",
+      "purpose": "Execute structured commands or explicit guest-shell scripts in disposable Docker containers with task-root-contained mounts, network isolation and bounded resources.",
+      "rationale": "General command execution must remain available while preventing direct host execution, broad host mounts, default network egress and unbounded resource use.",
+      "reuse_check": "Uses Node built-ins and Docker CLI through spawn with shell:false; does not mount the Docker socket, host root, home directory or credentials.",
+      "tests": [
+        "runtime/security/security.test.js",
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/security/security.test.js",
+      "change": "A",
+      "purpose": "Verify policy decisions, forged approval rejection, sandbox flags, command input shape, workspace path containment and symlink rejection.",
+      "rationale": "The execution boundary and approval verifier are security-sensitive and require deterministic offline regression coverage.",
+      "reuse_check": "Uses Node assert and temporary directories; no Docker daemon, network, credentials or external test dependency is required.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "skill-lib.js",
+      "change": "M",
+      "purpose": "Preserve skill registry lookup, safe loading, and the existing skill-to-tool integration contract.",
+      "rationale": "Skill loading changes can expose unregistered behavior or break the in-app tool registry; browser tests protect the current public contract.",
+      "reuse_check": "Extended the existing skill library and reused the current registry and web test harness; no second plugin or skill loader was added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/admission-policy.js",
+      "change": "M",
+      "purpose": "Keep deep-risk admission gates aligned with the repository owner's policy that independent review is advisory rather than a mandatory merge prerequisite.",
+      "rationale": "The existing policy incorrectly made independent-review a required gate for every deep change even though the owner explicitly removed that bottleneck; deterministic security and runtime gates remain mandatory.",
+      "reuse_check": "Updated the existing risk policy in place; no parallel admission classifier or review workflow was introduced.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
+      "path": "tools/base-watchdog.js",
+      "change": "A",
+      "purpose": "Provide a read-only CLI reporting main branch protection, scheduled workflow count, exact-head PR check buckets, shared-file collisions and sensitive-path touches.",
+      "rationale": "The command base needs deterministic repository health monitoring without giving the monitor write authority or executing PR-head code.",
+      "reuse_check": "Reuses tools/merge-guard.js and tools/file-guardrails.json; uses GitHub CLI read operations and no mutating commands.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/check.js",
+      "change": "M",
+      "purpose": "Keep the trusted static repository gate aligned with file roles, CODEMAP, guardrails, and bridge contracts.",
+      "rationale": "The static gate is part of the repository's trust boundary; regressions here could allow incomplete metadata or unsafe paths to pass admission.",
+      "reuse_check": "Extended the existing checker in place and reused its current validation modules; no parallel static gate was introduced.",
+      "tests": [
+        "tools/check.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "STATIC-GATE-CHECK-JS"
+      ]
+    },
+    {
+      "path": "tools/ci/pr-freshness.js",
+      "change": "A",
+      "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
+      "rationale": "A queued or running workflow can become stale when main advances. This monitor detects base movement and behind/diverged PR heads while preserving trusted-base admission and collaborator branch ownership.",
+      "reuse_check": "Uses Node built-ins and the GitHub REST API with contents:read and pull-requests:read only; reuses GitHub's compare endpoint and does not execute PR-head code or write to branches.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/claude-session-bridge.js",
+      "change": "M",
+      "purpose": "Extend the opt-in Claude Code hook to consume validated House Bus envelopes, persist local delivery metadata, and distinguish output, injection, seen, acknowledgement, and completion.",
+      "rationale": "A session consumer can misroute, skip, or overstate delivery unless task IDs, sequence continuity, receipt order, and local evidence are checked.",
+      "reuse_check": "Extends the existing same-task bridge and existing House bus/delivery store; adds no polling worker, GitHub writer, provider dispatch, or permission path.",
+      "tests": [
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
+      "path": "tools/file-guardrails-check.js",
+      "change": "A",
+      "purpose": "Provide a fail-closed CLI audit and self-test for protected, immutable, critical, generated, and unknown repository paths.",
+      "rationale": "A guardrail report must never be mistaken for owner approval; the CLI and policy self-test ensure unknown or protected paths stop for review.",
+      "reuse_check": "Wraps the existing file-guardrails policy module and is exercised by its own self-test; it does not duplicate the runtime approval flow.",
+      "tests": [
+        "tools/file-guardrails-check.js"
+      ]
+    },
+    {
+      "path": "tools/file-guardrails.js",
+      "change": "M",
+      "purpose": "Keep path normalization and fail-closed guardrail classification aligned with the approved review policy: critical paths require narrow diffs, regression tests, and exact-head diff-review evidence; independent human/AI review is advisory.",
+      "rationale": "The old critical action label incorrectly implied a mandatory independent-review gate, contradicting the merged Adaptive Admission policy. Runtime owner-confirmation and protected/immutable/generated behavior remain unchanged.",
+      "reuse_check": "Provides one shared guardrail module for the existing GitHub agent and CLI audit instead of separate path filters in each mutation command.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/lane-check.py",
+      "change": "M",
+      "purpose": "Validate collaboration lane ownership, shared-path declarations, and overlapping active work.",
+      "rationale": "Uncoordinated edits to CI-owned or shared House paths can overwrite another contributor's work; the lane contract must fail closed on invalid configuration.",
+      "reuse_check": "Extends the existing lanes.json ownership map and uses a built-in self-test; no second ownership registry was created.",
+      "tests": [
+        "tools/lane-check.py"
+      ]
+    },
+    {
+      "path": "tools/make-now.js",
+      "change": "M",
+      "purpose": "Generate NOW.md with an accurate distinction between the runtime PROT owner-confirmation gate and the separate file-guardrails review classes.",
+      "rationale": "A generated operator map must not label critical test/check paths as owner-protected when github-agent.js only enforces the android/signing/ path; inaccurate labels can create false approval bottlenecks.",
+      "reuse_check": "Reuses the existing github-agent.js PROT source and tools/file-guardrails.json policy; introduces no new authorization or approval mechanism.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [
+        "NINO-REPO-STATUS-MAP"
+      ]
+    },
+    {
+      "path": "tools/merge-guard.js",
+      "change": "M",
+      "purpose": "Require named exact-head checks and reject missing, duplicate, skipped, queued, or failed required evidence before merge.",
+      "rationale": "A generic all-green check count can pass when a required job is absent or skipped; the guard must distinguish required checks from the two explicitly optional PR publication jobs.",
+      "reuse_check": "Hardens the existing merge guard and uses the current GitHub check-run model; no separate merge approval service was introduced.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/merge-guard.sh",
+      "change": "M",
+      "purpose": "Fetch PR metadata and complete file lists, evaluate exact-head check-runs, and revalidate head/base stability before merge.",
+      "rationale": "A stale SHA or incomplete file list could incorrectly waive Flux-Sim or accept evidence for another PR revision; the shell wrapper fails closed on mismatch.",
+      "reuse_check": "Uses the installed GitHub CLI and existing Node merge-guard logic; no second API client or force-push path was added.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/registry-shards.js",
+      "change": "A",
+      "purpose": "Load base registries merged with fail-closed, symlink-safe drop-in JSON shards under tools/file-roles.d/ and tools/script-admission.d/.",
+      "rationale": "Live GitHub evidence on main @ 0557f71 showed 25 of 30 open PRs colliding on tools/file-roles.json and 16 of 30 colliding on tools/script-admission.json; shard support removes the trailing-comma merge bottleneck without breaking existing registries.",
+      "reuse_check": "Reused directly by tools/check.js, tools/make-now.js, and tools/script-filter.js with zero external dependencies and no duplicate validation engine.",
+      "tests": [
+        "tools/script-filter.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/script-filter.js",
+      "change": "M",
+      "purpose": "Enforce trusted-base script admission while containing every candidate-worktree file read and preserving trusted historical admission records.",
+      "rationale": "The filter runs in a privileged pull_request_target context; path traversal, symlink following, or admission-ledger deletion could cross trust boundaries or erase provenance.",
+      "reuse_check": "Hardens the existing Script Water Treatment checker by recognizing complete function IIFEs as private scope; adds one read-only pull_request regression workflow, no parser dependency, no privileged token, and no candidate-code execution in pull_request_target.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/script-filter.test.js",
+      "change": "M",
+      "purpose": "Verify Script Water Treatment path containment, non-symlink reads, trusted admission-history retention, retirement semantics, and existing capability checks.",
+      "rationale": "A trusted-base filter must reject candidate paths outside the worktree and prevent a PR from deleting previously admitted records without an explicit retirement.",
+      "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/task-envelope.js",
+      "change": "M",
+      "purpose": "Validate repository task JSON, exact base SHA, path containment, read-only scope, and require every changed PR path to be a task JSON file.",
+      "rationale": "Task input is untrusted data; validation must reject stale bases, malformed schemas, path traversal, secret-like values, and write capability requests.",
+      "reuse_check": "Uses Node built-ins and git argument arrays only; no shell evaluation, external package, Issue API, or candidate script execution.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/task-envelope.test.js",
+      "change": "M",
+      "purpose": "Verify strict task validation, read-only limits, and rejection of mixed-content, deleted-task, or stale-base PR submissions.",
+      "rationale": "The task parser is an admission boundary and needs direct deterministic regression coverage.",
+      "reuse_check": "Uses the repository's existing Node assert conventions and is wired into the trusted Terminal Agent workspace regression entrypoint.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/terminal-agent-loop-policy.js",
+      "change": "A",
+      "purpose": "Provide a pure finite-state policy for bounded Terminal Agent candidate repair, exact-SHA evidence, risk-tier promotion, and fail-closed main protection.",
+      "rationale": "Self-repair and promotion must not loop indefinitely, reuse stale checks, or treat missing branch protection as permission to merge; the state machine makes these boundaries deterministic.",
+      "reuse_check": "Reuses the existing Terminal Agent candidate worktree, trusted admission workflow, adaptive admission policy, and Merge Guard; adds no second GitHub client, scheduler, shell facade, or merge executor.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/admission-policy.test.js",
+      "change": "M",
+      "purpose": "Verify deep-risk evidence still requires security and runtime checks while not requiring an independent-review gate.",
+      "rationale": "The required-gate contract must not silently reintroduce the owner's disabled independent-review merge gate.",
+      "reuse_check": "Extended the existing admission-policy test suite and retained its current Node assert harness.",
+      "tests": [
+        "tools/test/admission-policy.test.js"
+      ]
+    },
+    {
       "path": "tools/test/android-ci-trigger.test.js",
       "change": "M",
       "purpose": "Verify Android CI trigger classification and the mandatory APK build planner while keeping web-only paths outside the Android pipeline classifier.",
@@ -1312,6 +1226,93 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/test/base-watchdog.test.js",
+      "change": "A",
+      "purpose": "Test Base Watchdog classification, branch-protection alerts, collision matrix, sensitive surfaces, fail-closed validation and read-only invariants.",
+      "rationale": "The watchdog must never label unprotected main or failing PRs as safe and needs offline deterministic coverage.",
+      "reuse_check": "Uses Node assert and existing merge-guard contracts; invoked through the trusted Terminal Agent workspace test entrypoint.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/ci-freshness.test.js",
+      "change": "A",
+      "purpose": "Deterministic regression tests for PR freshness classification: exact base, event-base movement, behind/diverged history, ahead state, and malformed evidence.",
+      "rationale": "The freshness gate must fail closed on stale or malformed evidence and must not label an outdated PR as current.",
+      "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/claude-session-bridge.test.js",
+      "change": "M",
+      "purpose": "Verify same-task hook behavior, structured House Bus parsing, local ledger transitions, task-scoped cursors, seen receipts, and bounded pagination.",
+      "rationale": "The bridge must reject malformed or stale envelopes and keep hook output, injection, acknowledgement, and completion as separate evidence states.",
+      "reuse_check": "Uses the existing Node assert and stubbed-fetch test harness; no live GitHub credentials or network access are required.",
+      "tests": [
+        "tools/test/claude-session-bridge.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/merge-guard.test.js",
+      "change": "M",
+      "purpose": "Test required and optional check semantics, duplicate/missing runs, stale PR metadata, and path-aware Flux-Sim policy.",
+      "rationale": "Merge authorization logic is security-sensitive; unit tests must prove missing or skipped required evidence cannot pass the guard.",
+      "reuse_check": "Extended the existing merge-guard test file and reused the Node assert harness; no duplicate policy implementation was added.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/pr205-system-registry.test.js",
+      "change": "M",
+      "purpose": "Preserve PR205 historical registry provenance and verify the current Skill manifest/System Map inventory including NINO-ENTP.",
+      "rationale": "The historical manifest blob and ancestral Skill definitions remain independently verifiable while current-main capability evidence proves the live System Map indexes and routes the newly added NINO-ENTP Skill.",
+      "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
+      "tests": [
+        "tools/test/pr205-system-registry.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/registry-shards.test.js",
+      "change": "A",
+      "purpose": "Deterministically verify shard loading, sorted merge order, duplicate key/path rejection, schema/baseline checks, symlink blocking, and real-repo compatibility.",
+      "rationale": "The shard loader is part of the static and trusted script-admission path; regressions could allow duplicate keys, overridden entries, or symlink escapes.",
+      "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
+      "tests": [
+        "tools/script-filter.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/terminal-agent-workspace.test.js",
+      "change": "M",
+      "purpose": "Verify candidate worktree safety and the bounded candidate-loop lifecycle, retry ceiling, exact-SHA checks, and promotion blockers.",
+      "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
+      "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
+      "tests": [
+        "tools/test/terminal-agent-workspace.test.js",
+        "tools/test/base-watchdog.test.js",
+        "tools/test/ci-freshness.test.js"
+      ],
+      "preserves": []
+    },
+    {
+      "path": "tools/test/web.test.js",
+      "change": "M",
+      "purpose": "Verify WebView bridge contracts, browser runtime behavior, and file-guardrail integration.",
+      "rationale": "WebView and agent runtime regressions can affect repository mutations and message delivery; the existing browser suite remains the integration contract.",
+      "reuse_check": "Extended the existing web test suite and retained its current fixtures; no second browser test framework was introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NINO-SKILL-LIBRARY-SYSTEM-MAP"
+      ]
     }
   ]
 }
