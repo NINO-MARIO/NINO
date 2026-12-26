@@ -479,12 +479,11 @@
       "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
       "name": "NDS room emulator startup, contract validation and local firmware restoration",
       "source_paths": [
-        "games/nds/app.js",
-        "tools/test/nds-core-contract.test.js"
+        "games/nds/app.js"
       ],
       "tests": [
         {
-          "path": "tools/test/nds-core-contract.test.js",
+          "path": "tools/test/nds-room-entrypoint-evidence.test.js",
           "anchors": [
             "NDS room has a single emulator startup path",
             "NDS room validates the emulator contract before activation",
