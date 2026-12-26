@@ -131,7 +131,12 @@ var NDS_PLAYER = (function () {
 
   /* ---------- เสียง ---------- */
   function ensureAudio() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) {
+      if (ac.state === 'suspended') {
+        try { var resumed = ac.resume(); if (resumed && resumed.catch) resumed.catch(function () {}); } catch (e) {}
+      }
+      return;
+    }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
@@ -140,8 +145,13 @@ var NDS_PLAYER = (function () {
       gain.gain.value = settings.volume;
       gain.connect(ac.destination);
       nextAt = 0;
+      if (ac.state === 'suspended') {
+        try { var started = ac.resume(); if (started && started.catch) started.catch(function () {}); } catch (e) {}
+      }
     } catch (e) { ac = null; gain = null; }
   }
+  /* Call synchronously from the cartridge tap, before IndexedDB's async ROM read. */
+  function unlockAudio() { ensureAudio(); }
   function pushAudio(samples) {
     if (!ac || !gain || !samples || !samples.length) return;
     var frames = samples.length >> 1;
@@ -551,7 +561,7 @@ var NDS_PLAYER = (function () {
     }
   }
   return {
-    init: init, start: start, stop: stop, setPaused: setPaused,
+    init: init, start: start, stop: stop, setPaused: setPaused, unlockAudio: unlockAudio,
     beforeFrame: beforeFrame, afterFrame: afterFrame,
     isPaused: function () { return paused; },
     status: function () { return !playing ? 'stopped' : paused ? 'paused' : !ready ? 'loading' : 'running'; },
