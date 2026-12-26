@@ -202,6 +202,17 @@ adb() {
   timeout --foreground --signal=TERM --kill-after=3s "$NINO_ADB_COMMAND_TIMEOUT"s "$NINO_ADB_BIN" "$@" 2>"$stderr_file"
   rc=$?
   if [ -s "$stderr_file" ]; then cat "$stderr_file" >&2; fi
+  # A confirmed offline response may be a transient emulator transport loss.
+  # Recover the transport, but never replay the original command: taps and other
+  # state-changing operations may already have reached the device.
+  if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] &&
+     grep -Eqi "device .*offline" "$stderr_file"; then
+    if nino_adb_recover_offline; then
+      echo "::warning::ADB transport recovered after an offline response; original command remains failed and was not replayed" >&2
+      rm -f "$stderr_file"
+      return "$rc"
+    fi
+  fi
   if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ] ||
      grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
     NINO_ADB_UNAVAILABLE=1
