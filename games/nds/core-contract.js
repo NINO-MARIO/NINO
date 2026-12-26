@@ -4,7 +4,7 @@
 var NDS_CORE = {
   FRAME_BYTES: 256 * 384 * 4,
   /* audioBuffer() คืน Int16Array สเตอริโอแบบสลับช่อง (L,R,L,R...) ที่อัตรา AUDIO_RATE */
-  AUDIO_RATE: 48000,
+  AUDIO_RATE: 32768,
   AUDIO_CHANNELS: 2,
   REQUIRED: ['version', 'loadBios', 'loadRom', 'runFrame', 'framebuffer'],
   OPTIONAL: ['status', 'setKeys', 'audioBuffer', 'reset', 'setTouch', 'saveData', 'loadSaveData', 'skipBios', 'saveState', 'loadState'],
