@@ -1129,15 +1129,13 @@
     {
       "path": "tools/merge-guard.js",
       "change": "M",
-      "purpose": "Require the exact check-run names emitted by current CI, including the consolidated Rust/WASM NDS core and browser matrix.",
-      "rationale": "Retired split core checks and standalone Android APK/local-unit names are no longer emitted; requiring them blocks every otherwise-ready PR. The guard must still fail closed on every current exact-head evidence check.",
-      "reuse_check": "Retains exact-head pagination, latest-rerun ordering, merge-base proof, time-of-check/time-of-use revalidation, and conditional API 34/35 Flux-Sim checks for Android-sensitive changes.",
+      "purpose": "Enforce exact-head required checks, required production APK evidence, non-blocking optional OTA diagnostics, complete Flux-Sim matrix evidence when risk-relevant, and current-base ancestry.",
+      "rationale": "The gate must not turn optional publication jobs into blockers, must not waive required APK or one missing emulator matrix leg, and must prove main is the actual merge ancestor.",
+      "reuse_check": "Extends the existing named-check judge and metadata gate; no second merge service or blanket all-checks-green policy.",
       "tests": [
-        "tools/test/merge-guard.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "MERGE-GUARD-EXACT-HEAD-CHECKS"
+        "tools/test/merge-guard.test.js",
+        "tools/test/web.test.js",
+        "tools/test/base-watchdog.test.js"
       ]
     },
     {
@@ -1268,15 +1266,11 @@
     {
       "path": "tools/test/merge-guard.test.js",
       "change": "M",
-      "purpose": "Pin current workflow check identities and prove missing or failed NDS, CodeQL, browser and trusted-base admission checks still block merge.",
-      "rationale": "The merge guard's regression suite must distinguish current exact check names from retired names without relaxing fail-closed behavior.",
-      "reuse_check": "Extends the existing Node assert suite and preserves rerun ordering, optional diagnostics, ancestry and conditional Flux-Sim coverage.",
+      "purpose": "Verify required versus optional check semantics, APK requirement, complete emulator matrix, exact ancestry, pagination policy, and removal of historical exceptions.",
+      "rationale": "The merge authorization contract is security-sensitive; tests must prove required evidence cannot be skipped while optional diagnostics cannot block unrelated work.",
+      "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate or test framework is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "MERGE-GUARD-EXACT-HEAD-CHECKS"
       ]
     },
     {
