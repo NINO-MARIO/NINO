@@ -299,9 +299,6 @@
         }
         button.onclick = function () { base.openReader(dir); };
     }
-    // Shelf calls this hook after rendering, so Reader integration works regardless of script load order.
-    base.decorateShelfBook = decorateBook;
-
     if (window.ninoShelf && typeof window.ninoShelf.openBook === 'function') {
         var originalOpenBook = window.ninoShelf.openBook;
         window.ninoShelf.openBook = function (dir, focus) {
