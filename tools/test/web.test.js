@@ -162,6 +162,19 @@ c2.ninoSys._hook();
   ok(r3.ok === false && /APK/.test(r3.error), 'native-only tools explain themselves in the browser');
 
   // ---- Skill Intelligence: deterministic suggestions with gate/pointer provenance ----
+  // NDS Rust room entrypoint and player UX contract. These assertions run
+  // before the suite reports its result and exits.
+  const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
+  const ndsHtml = fs.readFileSync(path.join(ROOT, 'games/nds/index.html'), 'utf8');
+  const ndsPlayer = fs.readFileSync(path.join(ROOT, 'games/nds/player.js'), 'utf8');
+  ok(ndsRoom.includes("import('./rust-core/nds_rust.js')"), 'NDS browser adapter imports the Rust WASM module');
+  ok(ndsRoom.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS browser adapter validates the Rust core contract before activation');
+  ok(ndsRoom.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS browser adapter activates the core only after contract validation');
+  ok(ndsHtml.includes('id="screen-top"') && ndsHtml.includes('id="screen-bottom"'), 'NDS room exposes both DS displays');
+  ok(ndsPlayer.includes("touchScreen.addEventListener('pointerdown'"), 'NDS lower display is the real stylus input surface');
+  ok(ndsPlayer.includes('navigator.getGamepads'), 'NDS player accepts standard Gamepad API input');
+  ok(ndsPlayer.includes('core.saveState()') && ndsPlayer.includes('core.loadState'), 'NDS player exposes savestate save and restore');
+  ok(ndsPlayer.includes("settings.screenLayout === 'side'"), 'NDS player supports persistent dual-screen layout');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
@@ -815,13 +828,3 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   process.exit(fail ? 1 : 0);
 })();
 
-
-// Trusted current-main evidence for the existing NDS room entrypoint lifecycle.
-// The script-filter regression workflow already runs this file on every PR.
-{
-  const ndsRoom = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
-  ok(ndsRoom.includes('function startCore(){'), 'NDS room has a single emulator startup path');
-  ok(ndsRoom.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS room validates the emulator contract before activation');
-  ok(ndsRoom.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS room activates the core only after contract validation');
-  ok(ndsRoom.includes('return feedBios();'), 'NDS room restores locally stored firmware after core activation');
-}
