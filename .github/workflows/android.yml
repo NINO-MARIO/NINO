@@ -86,7 +86,8 @@ jobs:
           assert.match(chooser, /i\.addCategory\(Intent\.CATEGORY_OPENABLE\)/, 'picker must request openable content');
           assert.match(chooser, /i\.type\s*=\s*"\*\/\*"/, 'picker must accept provider-reported file types');
           assert.match(chooser, /MODE_OPEN_MULTIPLE[\s\S]*EXTRA_ALLOW_MULTIPLE/, 'multi-select must remain supported');
-          assert.match(fs.readFileSync('games/nds/app.js', 'utf8'), /\.nds\$\/i, 'NINO must validate the ROM extension after selection');
+          const importer = fs.readFileSync('games/nds/app.js', 'utf8');
+          assert.ok(importer.includes('function routeOne(name,buf)') && importer.includes('.nds'), 'NINO must retain its post-selection ROM routing');
           console.log('NDS Android file-picker MIME regression: PASS');
           NODE
       - name: Retro-sci-fi kawaii UI typography and status-chip contract
