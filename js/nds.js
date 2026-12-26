@@ -71,7 +71,12 @@ function dock(){
   anchor.parentNode.insertBefore(b,anchor.nextSibling);
 }
 
-function run(){dock();}
+function run(){
+  dock();
+  try {
+    if (new URLSearchParams(window.location.search).get('open') === 'nds') open();
+  } catch (e) {}
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
 
