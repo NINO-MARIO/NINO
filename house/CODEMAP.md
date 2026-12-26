@@ -42,7 +42,7 @@
 | `js/amongai.js` | หน้าเกม Among AI ในแอป: ปุ่มเปิดบนแถบเครื่องมือ แผนที่ ฟีดเหตุการณ์ และต่อสมองกับโมเดลที่ NINO ตั้งไว้ | 756 | MAX_CALLS, MAX_FAILS, HUMAN_NAME, NAMES, COLOR_KEYS, WIN, WHY, SABO, ACT, DELAY, SKIP, NOTE … (+47) |
 | `js/answer-stream.js` | ตัวรับ event สตรีมคำตอบแยกจาก MiM: ตรวจ request ID ลำดับ ขนาด สถานะ terminal และประกอบ grapheme ไทย | 62 | — |
 | `js/api-guard.js` | ตัวคุมการเรียกเครือข่าย: timeout, retry พร้อมถอยหลัง, ตัวตัดวงจรต่อโฮสต์, รู้สถานะออนไลน์/ออฟไลน์ | 40 | HOSTS, DEF, hostOf, st, isOpen, markFail, markOk, sleep, retryable, guardedFetch, h, ac … (+5) |
-| `js/archive-library.js` | รันไทม์หอสมุดความรู้แยกจาก skill-lib.js: Adaptive Index, Auto Librarian, Continuity, Duplicate Intelligence และแผนซ่อมทะเบียนแบบ read-only | 97 | lib, store, syncStore, norm, slug, ok, bad, title, archiveData, archiveLines, indexFull, CAP_INDEX … (+24) |
+| `js/archive-library.js` | รันไทม์หอสมุดความรู้แยกจาก skill-lib.js: Adaptive Index, Auto Librarian, Continuity, Duplicate Intelligence และแผนซ่อมทะเบียนแบบ read-only | 121 | lib, store, syncStore, norm, slug, ok, bad, title, archiveData, archiveLines, indexFull, CAP_INDEX … (+25) |
 | `js/assoc-recall.js` | การเรียกความจำเชิงสัมพันธ์แบบ hypergraph จากความจำเหตุการณ์เดิม (ฟังก์ชันล้วน ไม่เก็บสถานะเพิ่ม) | 68 | — |
 | `js/auto-route.js` | ตัวเลือกเส้นทางจากเจตนาข้อความ: คำถาม ChatGPT ที่ไม่ระบุเป้าหมาย NINO เข้าโหมดแชต; งานที่ระบุเป้าหมาย NINO เข้าโหมดงาน; ข้อความทั่วไปใช้เส้นทางคุย/ออฟไลน์ | 26 | LS, TASK, CHATGPT_PRODUCT, NINO_TARGET, CHAT_ONLY, localReady, decide, t, prev, s |
 | `js/boot.js` | ลงทะเบียน service worker (เว็บล้วน) + รีโหลดเมื่อมีตัวควบคุมใหม่ | 71 | — |
@@ -119,7 +119,7 @@
 | `js/roleplay.js` | โหมดโรลเพลย์: สนทนา/ฉาก/ภารกิจอ่านอย่างเดียว | 609 | RP_LEVELS, rpLenSpec, runThinking, withThoughts, buildThinkingSystemPrompt, buildRoleplaySystemPrompt, renderRoleplayContent, runRoleplayTurn, regenerateRoleplay, continueRoleplay, deleteRoleplay |
 | `js/rrf-toggle.js` | ปุ่ม RRF วางซ้ายของปุ่มตัวโน้ต (#music-btn) เปิด/ปิด window.ninoRRF ผ่าน flag nino.hybridRRF แทรกก่อนปุ่มตัวโน้ตเท่านั้น ไม่แตะ music.js | 52 | — |
 | `js/scenes.js` | ศูนย์ดาวน์โหลดฉาก: แพ็กสื่อโหลดตามต้องการ/พื้นหลัง ตรวจแฮช เก็บใน Cache Storage แพตช์เฉพาะไฟล์ที่เปลี่ยน | 195 | LS, built, cfg, setCfg, state, save, emit, ghCfg, base, h, r, loadBuilt … (+46) |
-| `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 182 | — |
+| `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 338 | — |
 | `js/site-dl.js` | ดาวน์โหลดเว็บ 168ro.online ไปเก็บในเครื่องแล้วแปลงแต่ละหน้าเป็นไฟล์ HTML หน้าเดียวเพื่อเล่นออฟไลน์ (Cache Storage) | 379 | BASE, ROOT, OLD_CACHE, SITE_DB_NAME, MAX_FILES, busy, lpOf, absOf, resolve, CSS_URL, cssRefs, URL_ATTRS … (+31) |
 | `js/site168.js` | ปุ่มเปิด 168ro.online และหน้าเว็บเต็มจอที่ฝังเว็บจริงในไอเฟรม โหลดครั้งแรกครั้งเดียว ซ่อนแทนการปิด (ดู js/site168.js) | 281 | URL_SITE, LOCAL, CSS, ICON_FULL, ICON_EXIT, root, loaded, WAIT_MS, MSG_FIRST, MSG_FAIL, immersiveOk, $ … (+24) |
 | `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino; wraps GitHub and Shell/tool output as untrusted data before returning it to model context. | 683 | — |
@@ -175,4 +175,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 139 ไฟล์ · 32997 บรรทัด
+รวม 139 ไฟล์ · 33177 บรรทัด
