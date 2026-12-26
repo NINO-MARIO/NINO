@@ -52,7 +52,7 @@ function sha256Hex(buf){
   });
 }
 /* ด่านก่อนเล่น: เฉพาะไฟล์ที่ req=true (ARM7, ARM9) ต้องมี Firmware ไม่บังคับ */
-function biosReady(){return BIOS.every(function(b){return !b.req||S.have[b.k];});}
+function biosReady(){return true; /* Rust core synthesizes the BIOS services it needs. */}
 function biosBySize(size){
   return BIOS.filter(function(b){return b.size===size;})[0]||null;
 }
@@ -71,7 +71,7 @@ function render(){
       +'<label class="btn small">'+(on?'เปลี่ยน':'ใส่ไฟล์')+'<input class="sr" type="file" data-bios="'+b.k+'"></label></div>';
   }).join('');
   var ready=biosReady();
-  $('note').textContent=ready?'ตู้ BIOS พร้อมแล้วค่ะ':'ฉันต้องการ ARM7 BIOS และ ARM9 BIOS ก่อนเล่นนะคะ';
+  $('note').textContent='แกน Rust ใช้ BIOS แบบ HLE ที่เขียนขึ้นใหม่ ไม่จำเป็นต้องใส่ BIOS หรือ Firmware ภายนอกค่ะ';
   var tn=$('testnote');
   if(tn)tn.hidden=!(S.core&&S.coreTest);
   $('shelf').innerHTML=S.roms.length
@@ -108,29 +108,18 @@ function feedBios(){
 }
 
 function startCore(){
-  if(typeof Go!=='function'){S.coreErr='ไม่พบ wasm_exec.js';return Promise.resolve();}
-  var go=new Go();
-  var fetchCore=function(){
-    return fetch('core.wasm',{cache:'no-cache'}).then(function(r){
-      if(!r.ok)throw new Error('ไม่พบ core.wasm');
-      return r;
+  return import('./rust-core/nds_rust.js').then(function(mod){
+    return mod.default().then(function(){
+      var core=new mod.NdsCore();
+      var chk=NDS_CORE.check(core);
+      if(!chk.ok){
+        S.core=null;S.coreTest=false;
+        S.coreErr='แกน Rust ไม่ครบตามสัญญา: ขาด '+chk.missing.join(', ');
+        return;
+      }
+      S.core=core;S.coreTest=false;window.ndsCore=core;
+      return feedBios();
     });
-  };
-  var inst;
-  if(WebAssembly.instantiateStreaming){
-    inst=fetchCore().then(function(r){return WebAssembly.instantiateStreaming(r,go.importObject);}).catch(function(){
-      return fetchCore().then(function(r){return r.arrayBuffer();}).then(function(b){return WebAssembly.instantiate(b,go.importObject);});
-    });
-  }else{
-    inst=fetchCore().then(function(r){return r.arrayBuffer();}).then(function(b){return WebAssembly.instantiate(b,go.importObject);});
-  }
-  return inst.then(function(res){
-    go.run(res.instance).catch(function(e){S.coreErr=String(e&&e.message||e);});
-    if(!window.ndsCore)throw new Error('แกนไม่เริ่มทำงาน');
-    var chk=NDS_CORE.check(window.ndsCore);
-    if(!chk.ok){S.core=null;S.coreTest=false;S.coreErr='แกนไม่ครบตามสัญญา: ขาด '+chk.missing.join(', ');return;}
-    S.core=window.ndsCore;S.coreTest=chk.isTest;
-    return feedBios();
   }).catch(function(e){
     S.core=null;
     S.coreErr=(e&&e.message)?e.message:String(e);
@@ -331,7 +320,7 @@ function closePlay(){
 function play(id){
   var r=S.roms.filter(function(x){return x.id===id;})[0];
   if(!r)return;
-  if(!biosReady()){toast('ใส่ ARM7 BIOS และ ARM9 BIOS ก่อนนะคะ');return;}
+  if(!biosReady()){toast('แกน BIOS ภายในยังไม่พร้อมค่ะ');return;}
   if(!S.core){toast('แกนจำลองยังไม่พร้อม ฉันเปิดให้ไม่ได้ค่ะ');return;}
   get('rom:'+id).then(function(buf){
     if(!buf){toast('ไม่พบข้อมูลของตลับนี้ค่ะ');return;}
