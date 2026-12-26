@@ -48,6 +48,8 @@ assert.equal(core.loadState(state), true, 'full-machine savestate should restore
 const beforeRejectedState = Array.from(core.saveState());
 assert.equal(core.loadState(new Uint8Array([1, 2, 3])), false, 'truncated savestate should be rejected');
 assert.deepEqual(Array.from(core.saveState()), beforeRejectedState, 'rejected savestate must not corrupt the running machine');
+// Loading and rolling back a savestate resets transient audio samples; advance one frame to verify sound resumes.
+core.runFrame();
 const audio = core.audioBuffer();
 assert(audio.length >= 1500 && audio.length <= 1700, `expected one frame of 48 kHz stereo samples, got ${audio.length}`);
 console.log(`Rust WASM smoke passed: ${loaded.title} / ${loaded.code}, two screens, ${audio.length} audio samples, ${save.length} save bytes, ${state.length} state bytes.`);
