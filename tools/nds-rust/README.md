@@ -18,4 +18,4 @@ The upstream project documents successful boot and gameplay through the opening 
 
 Audio is not implemented, so the current browser adapter returns an empty audio buffer; the player reports audio unavailable and disables its volume slider instead of implying that sound is active. Compressed 4×4 textures, toon/highlight shading, shadow volumes, affine and bitmap backgrounds, per-scanline effects, and the real-time clock protocol are incomplete. Some titles will render incorrectly or fail to progress. The current CI build proves compilation and API wiring only; do not claim broad compatibility until named game tests and device runs are recorded.
 
-The legacy Go emulator source and its Go-specific build/detective workflow have been removed. The NDS browser runtime, build pipeline, and maintained emulator source are Rust/WASM only.
+The legacy Go emulator source tree is retained only as an inert historical archive for the protected PR #205 baseline. It is not imported by the NDS page, not called by the web/Android build, not run by CI, and is excluded from the packaged web bundle. The maintained NDS runtime and active build pipeline are Rust/WASM only.
