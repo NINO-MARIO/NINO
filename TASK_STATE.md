@@ -6,24 +6,23 @@
 - Live `main` SHA: `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
 - Open PR inventory: exactly one open PR; no Issue or additional PR was created for this work.
 - Active PR: [#507 — NDS real Rust/WASM player integration and moving ancestral base policy](https://github.com/NINO-MARIO/NINO/pull/507).
-  - Base: `main` at `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
-  - Head: `b57777b3f9ad43d7072b2b7ae6bf62382d68a971`.
-  - GitHub mergeable: `true`; PR remains open and unmerged.
-  - 85 commits, 46 changed files. Consolidate with a squash merge only after all exact-head required checks pass; do not create another PR.
+  - Base: `main`; the live base SHA must be fetched again before every integration decision.
+  - Head SHA is deliberately not pinned in this state file; always fetch the current PR head and its exact-head checks from GitHub.
+  - GitHub reported mergeable=true at the last observation; PR remains open and unmerged.
 - Moving Ancestral Base policy is implemented in the candidate branch:
   - Live `main` is the only operational ancestral base; no historical PR identity or old merge SHA selects a base.
   - PR freshness scans the complete open-PR inventory against live main, verifies PR base SHA, compare base SHA, head SHA, merge-base SHA and behind count, then rechecks main and the inventory for movement during the scan.
-  - Trusted Script Admission resolves its base from live main and uses a live-main capability map. The old registry/tree/skill snapshots are archive-only.
+  - Trusted Script Admission resolves its base from live main and uses a live-main capability map. Old registry/tree/skill snapshots are archive-only.
   - The root admission ledger retains `baseline_commit` temporarily as compatibility metadata because the currently trusted main-side filter still expects it during this transition. The new filter does not use it to select a base or decide ancestry.
   - Repository topology waits for prerequisites to land on main rather than creating persistent child-PR bases. Council stack evaluation permits only `main` as its target.
   - Read-only monitors do not retarget or rewrite branches. A stale lane must be safely reconciled and rechecked; no force-push or Merge Guard bypass.
-- Exact-head checks for `b57777b3f9ad43d7072b2b7ae6bf62382d68a971` are queued/pending at this checkpoint. Required evidence includes Trusted Script Admission, PR Freshness Watchdog, Script Filter regression, Actionlint/zizmor, House, Terminal Agent browser integration, Static checks, Rust/WASM core, Android APK, and NDS browser/security integration. No pending check is a pass.
-- The PR is not ready to merge until every required check on this exact head succeeds and main remains unchanged.
+- Exact-head checks are not inherited from earlier commits. Fetch the current PR head and require every current check to complete successfully before merging. Queued, pending, skipped, cancelled and missing checks are not passes.
 - Latest verified main build: Android APK workflow run #2286 on the live main SHA above succeeded; APK and OTA details are recorded in BUILD_STATE.md.
 - Flux-Sim run #1589 on the same main SHA failed on both API 34 and API 35 during ADB/emulator activity capture. This is a real CI failure, not a pass; details are in BUILD_STATE.md.
 - Physical ARM64 phone installation/upgrade was not performed. Do not infer device success from CI.
 - Host shell/local checkout: NOT_AVAILABLE in this ChatGPT session. GitHub API operations must not be described as local terminal execution.
-- Next safe action: wait for the exact-head PR #507 checks, inspect failures, fix on the same branch, re-fetch live main and the complete open-PR inventory, then squash-merge only after all required gates pass.
+- Next safe action: fetch the current exact PR #507 head, wait for its checks, inspect failures, fix on the same branch, re-fetch live main and the complete open-PR inventory, then squash-merge only after all required gates pass.
+
 
 ---
 
