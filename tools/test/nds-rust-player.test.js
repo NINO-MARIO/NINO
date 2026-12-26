@@ -12,7 +12,7 @@ function loadPlaywright() {
   }
   throw new Error('playwright is not installed');
 }
-const MIMEA = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
+const MIMEA = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.bin': 'application/octet-stream', '.txt': 'text/plain', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.md': 'text/plain' };
 async function seedRom(page, meta, bytes) {
   const base64 = Buffer.from(bytes).toString('base64');
   await page.evaluate(async ({ meta, base64 }) => {
@@ -73,6 +73,44 @@ const idbKv = (page, key) => page.evaluate((k) => new Promise((res, rej) => {
   };
   r.onerror = () => rej(String(r.error));
 }), key);
+async function testHomeNdsShortcut(browser, base) {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: false });
+  await ctx.route(url => !url.href.startsWith(base), r => r.abort());
+  await ctx.addInitScript(() => {
+    window.__calls = [];
+    window.__launched = [];
+    window.NinoHome = {
+      openNino() {},
+      openNds() { window.__calls.push('openNds'); },
+      openSettings() { window.__calls.push('openSettings'); },
+      openStore() { window.__calls.push('openStore'); },
+      openAgent(mode) { window.__calls.push('openAgent:' + mode); },
+      listApps() { return '[]'; },
+      launchApp(id) { window.__launched.push(id); },
+      termOpen() { window.__calls.push('termOpen'); window.ninoHomeTerminalOpened('t-test'); },
+      termWrite(sid, cmd) {
+        window.__calls.push('termWrite:' + sid + ':' + cmd);
+        window.ninoHomeTerminalOutput('mock: ' + cmd + '\\n');
+        window.ninoHomeTerminalDone();
+      },
+      termKill(sid) { window.__calls.push('termKill:' + sid); }
+    };
+  });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(String(e.message || e)));
+  await page.goto(base + '/android/app/src/main/assets/home/index.html', { waitUntil: 'load' });
+  await sleep(250);
+  await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
+  await page.getByRole('button', { name: /แอป/ }).click();
+  await sleep(350);
+  const drawer = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(b => b.getAttribute('aria-label')));
+  ok(drawer.join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps');
+  await page.locator('#drawer-grid').getByRole('button', { name: 'NDS' }).click();
+  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS home tile calls the native openNds bridge');
+  ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
+  await ctx.close();
+}
+
 async function openRoomWithGame(browser, base, withOptional) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(url => !url.href.startsWith(base), r => r.abort());
@@ -117,6 +155,8 @@ async function openRoomWithGame(browser, base, withOptional) {
   if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
   const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
+    console.log('== 0. Android home NDS app shortcut');
+    await testHomeNdsShortcut(browser, base);
     console.log('== 1. keyboard and virtual buttons send the right bits');
     const a = await openRoomWithGame(browser, base, true);
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
