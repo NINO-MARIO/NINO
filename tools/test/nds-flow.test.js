@@ -73,7 +73,7 @@ async function injectFiles(page, selector, payloads) {
     const core0 = await page.textContent('#core');
     ok(/ยังไม่พร้อม/.test(core0) || /ไม่พบ/.test(core0), `core status shown (${core0})`);
     ok(/HLE BIOS/.test(await page.textContent('#core-info')), 'the room explains that external BIOS files are not required');
-    ok((await page.$('input[data-bios]')).length === 0, 'the Rust room has no obsolete external BIOS upload controls');
+    ok(await page.locator('input[data-bios]').count() === 0, 'the Rust room has no obsolete external BIOS upload controls');
 
     console.log('== 2. insert a cartridge, it appears on the shelf');
     const bad = path.join(require('os').tmpdir(), 'nino-nds-not-a-rom.txt');
