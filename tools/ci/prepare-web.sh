@@ -37,6 +37,13 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
 
 bash "$REPO/tools/ci/build-nds.sh" "$DEST"
 
+# Rust WASM is generated after the source tree is copied; regenerate the shipped
+# offline manifests so both the JS loader and its .wasm payload are precached.
+(
+  cd "$DEST"
+  python3 "$REPO/tools/make-manifests.py" > /dev/null
+)
+
 # identity of this build: the app reads it to know what it is running (and what counts as "newer")
 VERSION=$(sed -n "s/.*NINO_VERSION='\([0-9][0-9.]*\)'.*/\1/p" "$DEST/version.js" | head -1)
 python3 - "$DEST/build-info.json" "$VERSION" <<'PY'
