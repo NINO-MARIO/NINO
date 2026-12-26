@@ -2,6 +2,7 @@
    รายการระบบรองรับของแกน, ปิดเกมด้วย Escape. ใช้แกนทดสอบ (ไม่ใช่เอนจินจริง). 
    Run: node tools/test/nds-rust-player.test.js */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const { pathToFileURL } = require('url');
 const ROOT = path.resolve(__dirname, '..', '..');
 let pass = 0, fail = 0;
 function ok(c, name) { if (c) pass++; else { fail++; console.log('  FAIL: ' + name); } }
@@ -75,7 +76,7 @@ const idbKv = (page, key) => page.evaluate((k) => new Promise((res, rej) => {
 }), key);
 async function testHomeNdsShortcut(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: false });
-  await ctx.route(url => !url.href.startsWith(base), r => r.abort());
+  await ctx.route(url => !url.href.startsWith('file:') && !url.href.startsWith('data:'), r => r.abort());
   await ctx.addInitScript(() => {
     window.__calls = [];
     window.__launched = [];
@@ -98,13 +99,14 @@ async function testHomeNdsShortcut(browser, base) {
   });
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(String(e.message || e)));
-  await page.goto(base + '/android/app/src/main/assets/home/index.html', { waitUntil: 'load' });
+  const homeUrl = pathToFileURL(path.join(ROOT, 'android/app/src/main/assets/home/index.html')).href;
+  await page.goto(homeUrl, { waitUntil: 'load' });
   await sleep(250);
   await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
   await page.getByRole('button', { name: /แอป/ }).click();
   await sleep(350);
-  const drawer = await page.locator('#drawer-grid button').allTextContents();
-  ok(drawer.map(x => x.trim()).join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps');
+  const drawer = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(b => b.getAttribute('aria-label')));
+  ok(drawer.join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps (' + drawer.join(',') + ')');
   await page.locator('#drawer-grid').getByRole('button', { name: 'NDS' }).click();
   ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS home tile calls the native openNds bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
