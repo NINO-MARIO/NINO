@@ -98,3 +98,7 @@
 #play:fullscreen .np-screen-pair{width:min(calc(100vw - 64px),min(70vh,520px))}
 #play:fullscreen .np-screen-pair.np-layout-side{width:min(calc(100vw - 80px),min(88vw,820px))}
 #play:fullscreen .np-console{width:min(100%,520px)}
+
+.np-screen-pair{position:relative}
+#np-stylus-cursor{position:absolute;z-index:5;width:14px;height:14px;border:2px solid #8be9ff;border-radius:50%;box-shadow:0 0 0 2px rgba(5,13,24,.85),0 0 12px rgba(99,220,255,.8);pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .08s ease}
+#np-stylus-cursor.on{opacity:1}
