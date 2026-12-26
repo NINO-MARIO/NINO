@@ -108,6 +108,11 @@ check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths d
   assert.strictEqual(judge(allRequired()).ok, true);
   assert.ok(FLUX_SIM.includes('Build sim APK'));
 });
+check('read-only watchdog metadata is distinct from merge authorization', () => {
+  const monitorOnly = { state: 'open', draft: false, changed_files: 2, behind_by: 0 };
+  assert.strictEqual(require('../merge-guard.js').judgePullRequestMetadata(monitorOnly).ok, true);
+  assert.strictEqual(judgePullRequest(monitorOnly).ok, false, 'monitor metadata cannot prove merge ancestry');
+});
 check('base must be main', () => {
   assert.strictEqual(judgeBase('main').ok, true);
   assert.strictEqual(judgeBase('feature').ok, false);
