@@ -232,6 +232,71 @@ function evaluateBaseMigration(input) {
   };
 }
 
+
+/**
+ * Reconcile every active PR against the live moving main base.
+ * PR identity is descriptive only: no historical PR number or fixed ancestor is policy.
+ * This is a read-only classifier; it never retargets or rewrites branches.
+ */
+function reconcileMovingAncestralBase(input) {
+  if (!input || typeof input !== 'object') fail('moving-base input is required');
+  fullSha(input.currentMainSha, 'currentMainSha');
+  if (input.previousMainSha != null) fullSha(input.previousMainSha, 'previousMainSha');
+  if (!Array.isArray(input.pullRequests)) fail('pullRequests must be an array');
+  const mainMoved = input.previousMainSha != null && input.previousMainSha !== input.currentMainSha;
+  const seen = new Set();
+  const pullRequests = input.pullRequests.map(pr => {
+    if (!pr || typeof pr.id !== 'string' || !pr.id.trim()) fail('each PR needs a stable descriptive id');
+    if (seen.has(pr.id)) fail('duplicate PR id: ' + pr.id);
+    seen.add(pr.id);
+    if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.id + ': baseRef is required');
+    fullSha(pr.baseSha, pr.id + '.baseSha');
+    fullSha(pr.headSha, pr.id + '.headSha');
+    if (pr.mergeBaseSha != null) fullSha(pr.mergeBaseSha, pr.id + '.mergeBaseSha');
+    if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.id + '.behindBy must be a non-negative integer');
+    const blockers = [];
+    let state = 'current_ancestry';
+    let action = 'revalidate_exact_head_checks';
+    if (pr.baseRef !== 'main') {
+      state = 'base_mismatch';
+      action = 'plan_retarget_to_live_main';
+      blockers.push('PR does not target the moving main base');
+    } else if (pr.baseSha !== input.currentMainSha) {
+      state = 'stale_base_snapshot';
+      action = 'refresh_live_pr_and_main_snapshot';
+      blockers.push('PR base snapshot does not match current main');
+    } else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha) {
+      state = 'ancestry_stale';
+      action = 'integrate_current_main_then_rerun_evidence';
+      blockers.push('PR head does not descend from the exact current main base');
+    }
+    const requiresEvidenceRefresh = mainMoved || state !== 'current_ancestry';
+    return {
+      id: pr.id,
+      state,
+      action,
+      blockers,
+      baseRef: pr.baseRef,
+      baseSha: pr.baseSha,
+      headSha: pr.headSha,
+      mergeBaseSha: pr.mergeBaseSha || null,
+      behindBy: pr.behindBy,
+      requiresEvidenceRefresh,
+      mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved,
+    };
+  });
+  return {
+    ok: pullRequests.every(pr => pr.state === 'current_ancestry') && !mainMoved,
+    currentMainSha: input.currentMainSha,
+    previousMainSha: input.previousMainSha || null,
+    mainMoved,
+    invalidateAllPriorEvidence: mainMoved,
+    pullRequests,
+    policy: 'main is the moving ancestral base; no fixed historical PR identity is authoritative',
+    mutationAllowed: false,
+  };
+}
+
 function scheduleIndependentLanes(items, topology) {
   if (!topology || !Array.isArray(topology.placements)) fail('a topology plan is required');
   const byId = new Map(items.map(item => [item.id, item]));
@@ -254,4 +319,4 @@ function scheduleIndependentLanes(items, topology) {
   return { runnable: runnable.sort(), waiting, blocked: blocked.sort() };
 }
 
-module.exports = { planRepositoryTopology, evaluateBaseMigration, scheduleIndependentLanes, cleanPath, overlaps };
+module.exports = { planRepositoryTopology, evaluateBaseMigration, reconcileMovingAncestralBase, scheduleIndependentLanes, cleanPath, overlaps };
