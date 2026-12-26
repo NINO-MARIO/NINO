@@ -72,8 +72,11 @@ function judge(checkRuns, options = {}) {
     grouped.get(name).push(run);
   }
 
+  const recognized = new Set([...required, ...OPTIONAL_CHECKS]);
+  if (!requireTrustedPrScriptAdmission) recognized.add(TRUSTED_PR_SCRIPT_ADMISSION);
   const latest = new Map();
   for (const [name, runs] of grouped) {
+    if (!recognized.has(name)) continue;
     const selected = latestRunForName(runs, name, problems);
     if (selected) latest.set(name, selected);
   }
