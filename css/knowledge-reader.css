@@ -1,7 +1,7 @@
 /* NINO Library Reader — first-party local UI; no CDN, remote fonts or remote assets. */
 #nino-pages.kp-reader-over{position:fixed;inset:0;z-index:2147483646;display:flex;justify-content:center;align-items:stretch;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);overflow:hidden;color:#eef2ff;background:radial-gradient(100% 55% at 50% -8%,rgba(109,94,190,.28),transparent 72%),linear-gradient(155deg,#11172a 0%,#090e1b 58%,#080b15 100%);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;box-sizing:border-box}
 #nino-pages.kp-reader-over *{box-sizing:border-box}
-#nino-pages.kp-reader-over .kp-shell{width:min(100%,820px);height:100%;min-height:0;display:flex;flex-direction:column;gap:12px}
+#nino-pages.kp-reader-over .kp-shell{width:min(100%,1280px);height:100%;min-height:0;display:flex;flex-direction:column;gap:12px}
 #nino-pages.kp-reader-over .kp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px 2px}
 #nino-pages.kp-reader-over .kp-head small{display:block;color:#91a0c4;font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.2em}
 #nino-pages.kp-reader-over .kp-title{margin:3px 0 4px;color:#f5f4ff;font-size:clamp(18px,5vw,25px);font-weight:750;line-height:1.25;overflow-wrap:anywhere}
