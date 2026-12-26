@@ -518,6 +518,46 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
+    },
+    {
+      "id": "NDS-WEB-AND-WASM-BUILD-PATH",
+      "name": "NDS web packaging and WebAssembly build pipeline",
+      "source_paths": [
+        "tools/ci/build-nds.sh",
+        "tools/ci/prepare-web.sh"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS build script compiles the real webcore to WebAssembly",
+            "web packaging invokes the canonical NDS build step"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main assertions pin the existing Go webcore build and shared web-packaging call path. They do not certify the candidate Rust build implementation, output compatibility or Android device runtime."
+    },
+    {
+      "id": "NDS-CORE-CONTRACT-TEST",
+      "name": "NDS core contract regression test and workflow wiring",
+      "source_paths": [
+        "tools/test/nds-core-contract.test.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS core-contract regression is wired into the browser workflow"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main assertions pin the existing core-contract browser test and its workflow registration. They do not certify the candidate Rust core implementation or commercial-game compatibility."
     }
   ],
   "coverage_gaps": [

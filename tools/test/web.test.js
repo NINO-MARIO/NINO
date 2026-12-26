@@ -174,6 +174,14 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes("touchPad.addEventListener('pointerdown'"), 'NDS player exposes a pointer-driven touchpad');
   ok(ndsPlayer.includes('core.saveState()') && ndsPlayer.includes('core.loadState'), 'NDS player exposes savestate save and restore');
   ok(ndsPlayer.includes('core.setTouch(touchDown ? touchX : 0, touchDown ? touchY : 0, touchDown)'), 'NDS player forwards stylus coordinates to the emulator core');
+  // Trusted current-main evidence for the NDS build chain and core-contract test entrypoint.
+  const ndsBuildScript = fs.readFileSync(path.join(ROOT, 'tools/ci/build-nds.sh'), 'utf8');
+  const ndsPrepareScript = fs.readFileSync(path.join(ROOT, 'tools/ci/prepare-web.sh'), 'utf8');
+  const ndsCoreTest = fs.readFileSync(path.join(ROOT, 'tools/test/nds-core-contract.test.js'), 'utf8');
+  const ndsWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
+  ok(ndsBuildScript.includes('GOOS=js GOARCH=wasm') && ndsBuildScript.includes('./webcore'), 'NDS build script compiles the real webcore to WebAssembly');
+  ok(ndsPrepareScript.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"'), 'web packaging invokes the canonical NDS build step');
+  ok(ndsCoreTest.includes('NDS_CORE.check') && ndsWorkflow.includes('tools/test/nds-core-contract.test.js'), 'NDS core-contract regression is wired into the browser workflow');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
