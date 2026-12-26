@@ -1147,6 +1147,10 @@
         "tools/test/merge-guard.test.js",
         "tools/test/web.test.js",
         "tools/test/base-watchdog.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MERGE-GUARD-EXACT-HEAD-CHECKS"
       ]
     },
     {
@@ -1282,6 +1286,10 @@
       "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate or test framework is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "MERGE-GUARD-EXACT-HEAD-CHECKS"
       ]
     },
     {
