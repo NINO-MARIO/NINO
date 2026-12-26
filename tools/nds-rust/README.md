@@ -1,6 +1,6 @@
 # NINO Rust NDS core
 
-This directory contains the Rust NDS emulator core and its WebAssembly adapter. The emulation source is based on **x0cero/nds** by 0arch under MIT; see `LICENSE-MIT` and `THIRD_PARTY_NOTICES.md`. NINO-specific changes provide the browser adapter, direct ROM boot, dual-screen RGBA output, touch/key input, and backup-save/savestate bridges.
+This directory contains the Rust NDS emulator core and its WebAssembly adapter. The emulation source is based on **x0cero/nds** by 0arch under MIT; see `LICENSE-MIT` and `THIRD_PARTY_NOTICES.md`. NINO-specific changes provide the browser adapter, direct ROM boot, dual-screen RGBA output, lower-screen stylus input, key/gamepad input, cartridge backup-save and savestate bridges.
 
 ## Build
 
@@ -12,10 +12,10 @@ No commercial ROMs, Nintendo BIOS images, or firmware images are included. The R
 
 ## Implemented baseline
 
-The upstream core documents successful boot and gameplay through the opening sequence into the 3D overworld of its target title, dual ARM cores, dual-engine 2D video, 3D geometry/rasterization, touchscreen, cartridge saves, and savestates. This is a real emulator core, not a UI-only test stub.
+The upstream core documents successful boot and gameplay through the opening sequence into the 3D overworld of its target title, dual ARM cores, dual-engine 2D video, 3D geometry/rasterization, touchscreen, cartridge saves, and savestates. This is a real emulator core, not a UI-only test stub. The NINO player presents both 256×192 displays independently with stacked/side-by-side layout, direct stylus input on the lower screen, virtual DS controls, remappable keyboard, Gamepad API, pause/reset/fullscreen/screenshot, FPS, automatic cartridge-save persistence and manual savestate controls. No external BIOS or firmware is required by the HLE path.
 
 ## Known compatibility limits
 
-Audio is not implemented, so the current browser adapter returns an empty audio buffer. Compressed 4×4 textures, toon/highlight shading, shadow volumes, affine and bitmap backgrounds, per-scanline effects, and the real-time clock protocol are incomplete. Some titles will render incorrectly or fail to progress. The current CI build proves compilation and API wiring only; do not claim broad compatibility until named game tests and device runs are recorded.
+Audio is not implemented, so the current browser adapter returns an empty audio buffer; the player reports audio unavailable and disables its volume slider instead of implying that sound is active. Compressed 4×4 textures, toon/highlight shading, shadow volumes, affine and bitmap backgrounds, per-scanline effects, and the real-time clock protocol are incomplete. Some titles will render incorrectly or fail to progress. The current CI build proves compilation and API wiring only; do not claim broad compatibility until named game tests and device runs are recorded.
 
 The legacy Go source tree is retained temporarily for audit/history, but the NDS page and NDS packaging script select the Rust/WASM core only.
