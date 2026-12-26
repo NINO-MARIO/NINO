@@ -17,21 +17,6 @@
       ]
     },
     {
-      "path": "games/nds/core-contract.js",
-      "change": "M",
-      "purpose": "Align the NDS browser audio contract with dsemu's real 48 kHz interleaved stereo output.",
-      "rationale": "The existing player must interpret the active Rust engine's sample rate correctly so audio playback speed and pitch are not misconfigured.",
-      "reuse_check": "Keeps the single NDS_CORE contract and existing NDS_PLAYER Web Audio pipeline; no parallel audio scheduler or browser audio engine is added.",
-      "tests": [
-        "tools/test/nds-rust-contract.test.js",
-        "tools/test/nds-rust-player.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "NDS-CORE-CONTRACT"
-      ]
-    },
-    {
       "path": "games/nds/player.js",
       "change": "M",
       "purpose": "Complete NDS player input, screen-layout, audio-availability and save-state UX using the existing NDS_PLAYER contract.",
@@ -43,22 +28,6 @@
       "preserves": [],
       "current_capabilities": [
         "NDS-PLAYER-INPUT-SAVE-LIFECYCLE"
-      ]
-    },
-    {
-      "path": "js/nds.js",
-      "change": "M",
-      "purpose": "Allow the existing NDS overlay to open from the built-in Android home-app shortcut while preserving its original web shortcut and back handling.",
-      "rationale": "NDS must be reachable as a home app without replacing the existing player page, duplicating the emulator, or breaking the legacy in-app entrypoint.",
-      "reuse_check": "Reuses the single NDS overlay, iframe room, and ninoOutlaw back hook; Android navigation passes one query flag into the existing chat page.",
-      "tests": [
-        "tools/test/home-grid.test.js",
-        "tools/test/nds-rust-player.test.js",
-        "tools/test/web.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": [
-        "NDS-ROOM-ENTRYPOINT-LIFECYCLE"
       ]
     },
     {
@@ -150,18 +119,6 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-rust-import.test.js",
-      "change": "A",
-      "purpose": "Verify Rust HLE cartridge import with multi-file selection, drag-and-drop, ZIP extraction and invalid-file rejection.",
-      "rationale": "The retired Go-era import regression requires external BIOS controls that Rust HLE removes; preserve equivalent cartridge-import coverage in a dedicated Rust suite.",
-      "reuse_check": "Reuses the existing NDS Playwright workflow, local static server, synthetic cartridge fixture and ZIP fixture format; no new browser runner or emulator implementation.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": []
-    },
-    {
       "path": "tools/test/nds-rust-optional-firmware.test.js",
       "change": "A",
       "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware.",
@@ -191,6 +148,18 @@
       "purpose": "Run the Rust player browser playtest with a synthetic NDS fixture and visible input feedback.",
       "rationale": "Exercises the complete UI path with a test core; the separate Rust WASM smoke test verifies the actual emulator engine.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-rust-import.test.js",
+      "change": "A",
+      "purpose": "Verify Rust HLE cartridge import with multi-file selection, drag-and-drop, ZIP extraction and invalid-file rejection.",
+      "rationale": "The retired Go-era import regression requires external BIOS controls that Rust HLE removes; preserve equivalent cartridge-import coverage in a dedicated Rust suite.",
+      "reuse_check": "Reuses the existing NDS Playwright workflow, local static server, synthetic cartridge fixture and ZIP fixture format; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
