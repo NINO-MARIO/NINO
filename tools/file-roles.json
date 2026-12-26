@@ -709,5 +709,12 @@
   "tools/test/nds-rust-playtest.test.js": "Playwright playtest for the Rust NDS player UI using the synthetic cartridge and input-visualization test core.",
   "tools/test/nds-rust-import.test.js": "Rust HLE NDS import regression: multi-file selection, drag-and-drop, ZIP extraction, undersized-file rejection and no external BIOS upload.",
   "house/capability-test-map.json": "Trusted live-main capability-to-regression evidence map; refreshed with current main and not pinned to a historical PR or commit.",
-  "tools/script-admission.d/moving-main-base.json": "Sharded trusted script-admission entries for the moving-main topology reconciler and its regression tests."
+  "tools/script-admission.d/moving-main-base.json": "Sharded trusted script-admission entries for the moving-main topology reconciler and its regression tests.",
+  "docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md": "Provider-neutral GVSI status protocol: evidence-first live inspection, XML/SVG rendering, lifecycle, cleanup and NINO repository rules",
+  "schemas/status-evidence.schema.json": "JSON Schema for normalized status observations and their source/revision provenance",
+  "schemas/status-model.schema.json": "JSON Schema for evidence-bound dashboard cards and explicit status states",
+  "skills/system/repo-self/visual-situational-intelligence/Skill.md": "Universal AI/Agent skill for the Thai สเตตัส trigger and evidence-first SVG situational dashboard",
+  "skills/system/repo-self/visual-situational-intelligence/notebook.md": "Verified learning notes and implementation history for GVSI",
+  "tools/status-engine.js": "Ephemeral evidence-bound status workspace, safe XML/SVG renderer, validator and display-gated cleanup engine",
+  "tools/test/status-engine.test.js": "Regression tests for GVSI evidence binding, SVG security and safe temporary workspace cleanup"
 }
