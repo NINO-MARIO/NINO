@@ -158,3 +158,22 @@ Merge Guard is a narrow integrity and risk control, not a general project-manage
 10. **Preserve the security boundary.** These rules do not authorize bypassing branch protection, weakening required security checks, changing permissions, or merging without the creator's applicable authorization. Remove a redundant blocker only after proving that the protected invariant remains enforced elsewhere.
 
 **Guard decision rule:** Block only when a current, relevant, required safety or integrity invariant is violated or cannot be verified. Otherwise report advisory information without turning it into a merge prerequisite. The guard must not decide whether the user's product goal is complete; that is established separately through integrated outcome evidence.
+
+
+## 14. Current Merge Guard audit findings
+
+This section records observed implementation gaps. It is an audit result, not a claim that the existing Merge Guard has already been corrected.
+
+1. **Trusted-check identity mismatch.** The guard's trusted-admission constant currently names `Script Filter regression tests`, while the active trusted workflow publishes a distinct check named `Trusted-base PR script admission`. The script-filter regression check and trusted-base admission check are separate controls; one must not stand in for the other.
+2. **Android APK is misclassified as optional.** The active Android workflow schedules an APK job for pull requests, but the guard currently classifies that check as optional. A missing APK check can therefore escape the mandatory list even though the workflow intends to build it.
+3. **Optional-check semantics are ambiguous.** Optional publication/diagnostic checks may be absent or skipped, but the current implementation can still block when an optional check is pending or fails. This is "optional to appear, mandatory if present", not genuinely advisory behavior. Promote a check to a conditional requirement only through an explicit, current path/risk rule.
+4. **Flux-Sim matrix completeness is not proven.** The current guard derives required matrix names from check-runs that happen to be present. If one expected API leg is missing, the remaining observed leg can be mistaken for the complete matrix. The path-sensitive rule must require the expected API 34 and API 35 checks explicitly.
+5. **Check-run pagination is incomplete.** The shell wrapper requests at most one page of check-runs. Its count comparison fails closed when the total exceeds the returned page, but that converts a normal large check history into a hard blocker instead of reading every page.
+6. **Unrelated check churn can restart the gate.** The current stability signature includes every check-run, including optional and unknown diagnostics. A rerun of an unrelated diagnostic can invalidate otherwise unchanged required evidence.
+7. **Historical one-off exception remains in the implementation.** A fixed, individual pull-request bootstrap exception is embedded in the shell guard. Historical exceptions must not become permanent merge policy or be copied into new work.
+
+**Controls to preserve:** exact PR head and base SHA binding, current-base ancestry/freshness, changed-file inventory verification, a final metadata recheck, and fail-closed handling when required evidence is genuinely missing or ambiguous. These controls protect real integration invariants and should not be removed to make the gate appear faster.
+
+**Separate admission boundary:** Trusted-base Script Water Treatment is independent of Merge Guard. It quarantines executable-script changes without the required admission and capability evidence. That result must not be misreported as a Merge Guard failure, and its trusted evidence must not be bypassed or self-approved by candidate content.
+
+**Implementation status:** this policy PR records the audit and the required behavior. It does not claim that the existing guard code has been updated. The attempted guard edits touched legacy scripts without the required trusted capability mapping, so those edits were not retained. Correct the guard through its valid trusted admission path; do not weaken the admission gate or use this document as permission to bypass it.
