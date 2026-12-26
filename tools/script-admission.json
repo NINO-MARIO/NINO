@@ -1235,10 +1235,11 @@
     {
       "path": "tools/test/base-watchdog.test.js",
       "change": "A",
-      "purpose": "Test Base Watchdog classification, branch-protection alerts, collision matrix, sensitive surfaces, fail-closed validation and read-only invariants.",
-      "rationale": "The watchdog must never label unprotected main or failing PRs as safe and needs offline deterministic coverage.",
-      "reuse_check": "Uses Node assert and existing merge-guard contracts; invoked through the trusted Terminal Agent workspace test entrypoint.",
+      "purpose": "Test Base Watchdog classification, required APK handling, optional diagnostics, branch-protection alerts, collision matrix, sensitive surfaces and read-only invariants.",
+      "rationale": "The watchdog must never label a skipped production APK as healthy; only optional OTA diagnostics may be skipped without blocking its check-health classification.",
+      "reuse_check": "Uses Node assert and the shared merge-guard contract; no duplicate check classifier or write-capable path is introduced.",
       "tests": [
+        "tools/test/base-watchdog.test.js",
         "tools/test/terminal-agent-workspace.test.js"
       ]
     },
