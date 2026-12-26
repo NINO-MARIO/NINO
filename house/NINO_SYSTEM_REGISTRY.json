@@ -3,16 +3,17 @@
   "kind": "nino-permanent-system-registry",
   "repository": "NINO-MARIO/NINO",
   "snapshot": {
-    "current_main_commit": "4a1007f9b5a610e099318694daa0c63b9b4894e2",
+    "current_main_commit": "0856f585e49a36917e1ba92c633a76fbe981bfb4",
     "current_main_ref": "main",
     "ancestor_pr": 205,
     "ancestor_merge_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
     "ancestor_tree_sha": "1411a64818a30b03f76e4046d2ce08611d40d972",
     "ancestor_file_count": 2349,
     "pr205_changed_path_count": 77,
-    "main_delta_path_count": 49,
-    "main_delta_added_count": 33,
-    "main_delta_modified_count": 16
+    "main_delta_path_count": 448,
+    "main_delta_added_count": 309,
+    "main_delta_modified_count": 135,
+    "main_delta_deleted_count": 4
   },
   "preservation": {
     "archive_ref": "archive/pr205-immutable-ancestor",
@@ -447,6 +448,42 @@
       ]
     },
     {
+      "id": "NDS-CORE-CONTRACT",
+      "name": "NDS browser core API and audio-rate contract",
+      "source_paths": [
+        "games/nds/core-contract.js"
+      ],
+      "test_paths": [
+        "tools/test/nds-rust-contract.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main contract tests cover core readiness and required API validation. Candidate regression adds the exact dsemu 48 kHz audio-rate assertion; this capability does not certify commercial-ROM compatibility or audio fidelity on a physical device."
+    },
+    {
+      "id": "NDS-GO-BUILD-HELPER",
+      "name": "NDS legacy core build helper baseline",
+      "source_paths": [
+        "tools/ci/build-nds.sh"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Candidate assertions pin the Rust replacement builder and removal of the legacy Go source tree. They do not certify commercial-ROM compatibility, audio or physical Android behavior."
+    },
+    {
+      "id": "NDS-PLAYER-INPUT-SAVE-LIFECYCLE",
+      "name": "NDS player input, Gamepad, stylus and savestate lifecycle",
+      "source_paths": [
+        "games/nds/player.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
+    },
+    {
       "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
       "name": "NDS room emulator startup, contract validation and local HLE setup lifecycle",
       "source_paths": [
@@ -457,6 +494,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main browser tests pin the room startup path, emulator contract gate and local setup behavior. They do not certify candidate emulator internals, commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
+    },
+    {
+      "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
+      "name": "NDS web packaging build handoff baseline",
+      "source_paths": [
+        "tools/ci/prepare-web.sh"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
     },
     {
       "id": "NINO-REPO-STATUS-MAP",
@@ -493,50 +542,86 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors verify that tools/check.js enforces file-role coverage, duplicate-description detection, file-guardrails policy checks, and aggregate pass/fail reporting. They do not prove runtime behavior, unexercised branches, or server-side branch protection."
-    },
-    {
-      "id": "NDS-PLAYER-INPUT-SAVE-LIFECYCLE",
-      "name": "NDS player input, Gamepad, stylus and savestate lifecycle",
-      "source_paths": [
-        "games/nds/player.js"
-      ],
-      "test_paths": [
-        "tools/test/web.test.js"
-      ],
-      "evidence_level": "current-main-direct",
-      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
-    },
-    {
-      "id": "NDS-GO-BUILD-HELPER",
-      "name": "NDS legacy core build helper baseline",
-      "source_paths": [
-        "tools/ci/build-nds.sh"
-      ],
-      "test_paths": [
-        "tools/test/web.test.js"
-      ],
-      "evidence_level": "current-main-direct",
-      "limits": "Candidate assertions pin the Rust replacement builder and removal of the legacy Go source tree. They do not certify commercial-ROM compatibility, audio or physical Android behavior."
-    },
-    {
-      "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
-      "name": "NDS web packaging build handoff baseline",
-      "source_paths": [
-        "tools/ci/prepare-web.sh"
-      ],
-      "test_paths": [
-        "tools/test/web.test.js"
-      ],
-      "evidence_level": "current-main-direct",
-      "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
     }
   ],
   "main_delta": [
     {
+      "path": ".agents/skills/nino-skill-evolution/SKILL.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "14905981a860af045fc857a6c5ed8753855c3d60"
+    },
+    {
+      "path": ".github/workflows/android-sim.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "24c58069242e52e280789419304d1e8d6f139258",
+      "current_main_blob_sha": "7bb4e3a34268e83d79fba513b41a3eb3a1ffee9f"
+    },
+    {
+      "path": ".github/workflows/android.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "d8ebd1fb776aa96e4ffd81e7bf33ea5962f0ba6f",
+      "current_main_blob_sha": "40ca446aeee8015948200a93d6934c7ba26f37d5"
+    },
+    {
+      "path": ".github/workflows/autonomous-command-authority.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c51508af4ffba1000002de93d15d52ab0bd825fb"
+    },
+    {
+      "path": ".github/workflows/codeql-required.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e51036032dbdb6efebb0e22f1d720d4c91eaf99b"
+    },
+    {
       "path": ".github/workflows/house-notify.yml",
       "status": "modified",
       "ancestor_blob_sha": "eae582338d709a3b2d60191353bec23771da5fe6",
-      "current_main_blob_sha": "15ffd70f2ed5f4b0d94a294bc25ad6432df6ab6a"
+      "current_main_blob_sha": "f637f4c47d6a6cf15dc71c26875db67565e4edd7"
+    },
+    {
+      "path": ".github/workflows/nds-room-tests.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127",
+      "current_main_blob_sha": "cd161b2a3e82069580d2fe94976ab9ec2a8e00cd"
+    },
+    {
+      "path": ".github/workflows/nds-wasm.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "1eeca431443a122b581702d6d5ac151701598877",
+      "current_main_blob_sha": "5287d49586e309c5454ca1ab1c7842eea5476453"
+    },
+    {
+      "path": ".github/workflows/nino-task-envelope-intake.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "fa82bd2912690003aa46020fb90c86418a76e9c2"
+    },
+    {
+      "path": ".github/workflows/pr-freshness-watchdog.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d00d10c18ac5802678fc3d97e1dc174fce3687a5"
+    },
+    {
+      "path": ".github/workflows/pr-script-water-treatment.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8e7e09c9c6fc0cca2ce9955e22484f2ba5d484d5"
+    },
+    {
+      "path": ".github/workflows/runtime-agent.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7d992c3687074b61e6f9d11fa76096c1df50e5f1"
+    },
+    {
+      "path": ".github/workflows/script-filter-regression.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5ea03ca0c526fb4f3a5c16bfee45f3d147972c96"
     },
     {
       "path": ".github/workflows/terminal-agent-candidate-admission.yml",
@@ -548,13 +633,169 @@
       "path": ".github/workflows/terminal-agent-generated-metadata.yml",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "9529d45002975761907ad1b15519786ccafc77f8"
+      "current_main_blob_sha": "b780ccbcdc64a2b203e111459a7f5f78905207c6"
+    },
+    {
+      "path": ".github/workflows/unpack-zip.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "a65accff1b5e3b06afc60c072866a0f5ae89049e",
+      "current_main_blob_sha": "4ef77d502d203199eb8232fc1cf96826c9cfd1db"
+    },
+    {
+      "path": ".github/workflows/workflow-quality.yml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e5f61777525c8177564b81102fb5feeddbbace6f"
+    },
+    {
+      "path": ".gitignore",
+      "status": "modified",
+      "ancestor_blob_sha": "b4d640d388d714d1fcf5611481d635bb671f8cf3",
+      "current_main_blob_sha": "438fc9171f36696af8fdd654cb210d6b9701fdb3"
+    },
+    {
+      "path": ".nino/reports/README.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "18d3c97c143457ea4d7f29eec9d2a3934124c2b7"
+    },
+    {
+      "path": ".nino/tasks/README.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7e43b24d052bf8520bafab938924d096706d040d"
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "23db6aec9e680174f46ab13999e905d03ad0ca15"
     },
     {
       "path": "ai/manifest.json",
       "status": "modified",
       "ancestor_blob_sha": "3d16039cba3803cd826d696aeb8a83ebe97c67cd",
-      "current_main_blob_sha": "d890c523b957cde104389d87132883c1b6d9cf8a"
+      "current_main_blob_sha": "fd89cb09406a06d39046f84428547e8f28d5031e"
+    },
+    {
+      "path": "android/app/build.gradle.kts",
+      "status": "modified",
+      "ancestor_blob_sha": "70b4b8fa2ab99d8d97a8e7005a408dde30e37335",
+      "current_main_blob_sha": "f7cb185beb6cec7f1915ec7514fba2a851737075"
+    },
+    {
+      "path": "android/app/src/main/assets/home/index.html",
+      "status": "modified",
+      "ancestor_blob_sha": "9cf5d25d127a1e6eccd6d783d6118308179c42f0",
+      "current_main_blob_sha": "3698636cc0ca9a66d558ae26a3950685397dce23"
+    },
+    {
+      "path": "android/app/src/main/assets/settings/index.html",
+      "status": "modified",
+      "ancestor_blob_sha": "1821e22aa2adbfc3b32951416c56dd9e4b747b90",
+      "current_main_blob_sha": "f1c5146f5cd7b654b3643b299c7698a26b7c821c"
+    },
+    {
+      "path": "android/app/src/main/assets/store/index.html",
+      "status": "modified",
+      "ancestor_blob_sha": "ad23e74724d01a52703f2e04b00876170f0673a4",
+      "current_main_blob_sha": "175dcee99657bb50834df6d6f96412dacbad90c5"
+    },
+    {
+      "path": "android/app/src/main/assets/ui/command-atelier.css",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "14e1c1784f1f6a957be8df37e02a04708ec42ba3"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/BridgeLlmCancellationRegistry.kt",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8a14add1165c6174c843f13d3298728cc6586d69"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/HomeActivity.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "7370569d82f516134b42e5ffc65e77c04476406d",
+      "current_main_blob_sha": "4b57b3d74b904b80860760c0d24ffc5236d7bc4f"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/MainActivity.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "99176b8bf18860a0e63263ba7963fdd9d4092833",
+      "current_main_blob_sha": "3e149fa78c90794adba0efe4d720eda78cacda60"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/NativeBridge.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "9a99a67145107b7d7eb638aed0ef40105a938054",
+      "current_main_blob_sha": "b46c0842db456ebc3dba2496d0703b474e41e4e5"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/NativeModelLoadState.kt",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "86834501d51a2cd8f92451068f27075e6cd98e03"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/NinoApp.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "57c4bb2267d7a26f88ef48b68932511bec578cce",
+      "current_main_blob_sha": "5548ee47fb37782ff89ba68ea243b5e36e0cbda2"
+    },
+    {
+      "path": "android/app/src/main/java/app/nino/NinoLlm.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "d01f9fc8ac8b32bff9038c777aafdd15a63882dc",
+      "current_main_blob_sha": "99c48d60e34e24998ba05dd4515e41201a2232ea"
+    },
+    {
+      "path": "android/app/src/sim/java/app/nino/SimHomeActivity.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "f7f674dabda5c7f835f17a200d2aff2ba394b3f4",
+      "current_main_blob_sha": "28f0f653c933b304afcae1ff6f34b9f76e7e26b2"
+    },
+    {
+      "path": "android/app/src/test/java/app/nino/BridgeRequestRegistryTest.kt",
+      "status": "modified",
+      "ancestor_blob_sha": "56cb5483745524a137906feab6b333ed59d07aa4",
+      "current_main_blob_sha": "9840bfa515f81a3d3c5726d29d658e01d56a56b8"
+    },
+    {
+      "path": "android/app/src/test/java/app/nino/NativeModelLoadStateTest.kt",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3b427b972e1a7f240ed764463527b0b00ad55ff0"
+    },
+    {
+      "path": "android/ci/android.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "d8ebd1fb776aa96e4ffd81e7bf33ea5962f0ba6f",
+      "current_main_blob_sha": "40ca446aeee8015948200a93d6934c7ba26f37d5"
+    },
+    {
+      "path": "android/ci/nds-room-tests.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127",
+      "current_main_blob_sha": "cd161b2a3e82069580d2fe94976ab9ec2a8e00cd"
+    },
+    {
+      "path": "android/ci/nds-wasm.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "1eeca431443a122b581702d6d5ac151701598877",
+      "current_main_blob_sha": "5287d49586e309c5454ca1ab1c7842eea5476453"
+    },
+    {
+      "path": "android/ci/unpack-zip.yml",
+      "status": "modified",
+      "ancestor_blob_sha": "a65accff1b5e3b06afc60c072866a0f5ae89049e",
+      "current_main_blob_sha": "4ef77d502d203199eb8232fc1cf96826c9cfd1db"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5ebee432db1ad38b40484a1ba5d3823d44425f5b"
     },
     {
       "path": "assets/repo-cafe/engineering-loop.svg",
@@ -563,16 +804,136 @@
       "current_main_blob_sha": "73210713934d2ba20b47cd25d166f8f7e8851413"
     },
     {
+      "path": "assets/repo-cafe/file_00000000050482078bd390f796310097.png",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "395a97b0938426d146e69f1cb61da3debd05b56c"
+    },
+    {
+      "path": "assets/repo-cafe/file_0000000058248211876a506232a55ee2.png",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f2e618fc3bbc4b577f73044c70fdb7e67fdea8ac"
+    },
+    {
+      "path": "assets/repo-cafe/file_00000000a69c8207b58f694118a72f4f.png",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b174cc8e80a498831612bab463f8c4b1af0696b6"
+    },
+    {
+      "path": "assets/repo-cafe/nino-project-dashboard.svg",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8cec2125041d0817e38117c60c0dc1cacc2a4090"
+    },
+    {
       "path": "assets/repo-cafe/welcome-banner.svg",
       "status": "added",
       "ancestor_blob_sha": null,
       "current_main_blob_sha": "60769ec58e20935b60fc868834349b9683c9655d"
     },
     {
+      "path": "BUILD_STATE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b4aefd5d1f802c8fcb0ea060ac47e761b73d4e54"
+    },
+    {
       "path": "chat.html",
       "status": "modified",
       "ancestor_blob_sha": "acbefa1d6900ba07b842b6d3b7ac9d258f81f08f",
-      "current_main_blob_sha": "772a98f0c2feb51e048f58914b7a1a531a4ba542"
+      "current_main_blob_sha": "8eaa460d061975a51c1fbdece13327a368c2e063"
+    },
+    {
+      "path": "css/knowledge-reader.css",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7047aef05631405d3c0085ddfeb3113b66c177f0"
+    },
+    {
+      "path": "datasets/nino-specialist-routing-v1.jsonl",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9c2bd5ec5f79e62c9fceff7175ddf69188812f22"
+    },
+    {
+      "path": "DECISIONS.md",
+      "status": "modified",
+      "ancestor_blob_sha": "0294ab92d3b84e6573d8e3b723a0a93ce0a02cf3",
+      "current_main_blob_sha": "0f4fd9789556bfb4ebd2d854a0b23e4aa5b38709"
+    },
+    {
+      "path": "docs/AGENT_INPUT_SECURITY_MODEL.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a526b4f35a03f64c4a30d8b8c1e6ca774b35372f"
+    },
+    {
+      "path": "docs/ALLIED_AI_RECEIPT_AIRA.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "44601a896c73e13cc5c91fe7b4f07352a57cb6a9"
+    },
+    {
+      "path": "docs/AUTONOMOUS_COMMAND_AUTHORITY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6015bbfc71b3661fbe316c7c7b24c528b329edfa"
+    },
+    {
+      "path": "docs/AUTONOMOUS_ENGINEERING_CONVEYOR.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "68980c5d835beb031722440062c3a4fd96189e60"
+    },
+    {
+      "path": "docs/BASE_WATCHDOG.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d5b4e4279d8bf6f4d5a490782342a32ce4414bcc"
+    },
+    {
+      "path": "docs/CAPABILITY_COMPLETE_RUNTIME_SAFETY_ARCHITECTURE_TH.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "012053dacd4be24b4809d527d43bfac504f3ad99"
+    },
+    {
+      "path": "docs/CAPABILITY_PRESERVATION_AND_CONTINUOUS_ADVANCEMENT_POLICY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "88ae369f981575bff9785ef56ec5cd49e64191a9"
+    },
+    {
+      "path": "docs/CHATGPT_DECISION_RULES.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f76ec4c81eed2189d6836b38596f4d39e8d6886a"
+    },
+    {
+      "path": "docs/CHATGPT_STRUCTURAL_OPERATOR_CONTRACT.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f894d6b26ea9c08c4d8028593962479eeeba8ae6"
+    },
+    {
+      "path": "docs/CHATGPT_TOOLS_LANE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "602111d2bf6e05725623dc02fba9a5c6d9ca1c36"
+    },
+    {
+      "path": "docs/CI_EXTENDED_TOOLCHAIN.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0f823a44f94a98114698ab9c42d266062aedf9b4"
+    },
+    {
+      "path": "docs/CI_RESILIENCE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "acee95adf826d9f34fb85a9652e84d08ca6b5b67"
     },
     {
       "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
@@ -581,28 +942,322 @@
       "current_main_blob_sha": "c92972ccb9029018f66c176629ec3e7029276d20"
     },
     {
+      "path": "docs/CLAUDE_HOUSE_LANE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "eccab945c2cd7dbc1066b2a4f033b9368955117b"
+    },
+    {
+      "path": "docs/CLONE_THINKING_COUNCIL_ARCHITECTURE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3794341dd55fe083a359f8fb2390c28f39dff4f4"
+    },
+    {
+      "path": "docs/CLONE_THINKING_COUNCIL_VISUAL_DIRECTION.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "645d9aa38f2bcd40f418f2dba7087904430391ee"
+    },
+    {
+      "path": "docs/CONVEYOR_ANTI_BOTTLENECK.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0931e2879a176305eb49e6b3723479e4af8c7ce5"
+    },
+    {
+      "path": "docs/COUNCIL_CANONICAL_VISUAL_IDENTITY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "52f281485988cee892c6ae8a6ef1ceea6eb0e9d5"
+    },
+    {
+      "path": "docs/COUNCIL_STACK_READINESS.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "641304608322aa77ff5bf4ce85a6e657bf87ae65"
+    },
+    {
+      "path": "docs/CREATOR_INTENT_PROTOCOL.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6ba6f55a202220822c6e8d5cd837c6e96018fb08"
+    },
+    {
       "path": "docs/ENGINEERING_RESEARCH_PLAYBOOK.md",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "dc39321341d9ebd896a3ccf27ced672266cc2ee1"
+      "current_main_blob_sha": "d80146f4ff96c0028e0601b1d228949055ed6c23"
+    },
+    {
+      "path": "docs/FILE_GUARDRAILS.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "33101f6bdeef95ccc0474643d4b41dc317c1d653"
+    },
+    {
+      "path": "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a5b12045edb32217780f6e45d912e7c059d84047"
+    },
+    {
+      "path": "docs/GITHUB_STACK_EVIDENCE_RECONCILER.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c3305c150937f9eb8d3ccb3ef261b976ee99466b"
+    },
+    {
+      "path": "docs/GITHUB_TOPICS_RESEARCH_AND_NINO_ADOPTION.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "41e5dc609dc4e11425326eaba18dc277682e944f"
+    },
+    {
+      "path": "docs/GITHUB_WORKFLOW_DELIVERY_POLICY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7a9c5570f9a63b642884d6e41dff126afcb489fc"
+    },
+    {
+      "path": "docs/GITHUB_WORKFLOW_QUALITY_PLAYBOOK.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "021d35b5bf174579dc956376259d480658101824"
+    },
+    {
+      "path": "docs/MIM_AGENT_EVOLUTION_ARCHITECTURE_TH.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7737951e631f86b217b398a11db6bb7fceee5752"
+    },
+    {
+      "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
+      "status": "modified",
+      "ancestor_blob_sha": "0520737b49d19c868f706c541dd8a4b627aba905",
+      "current_main_blob_sha": "1f76461ca9e8027d91a531389576522a8a5e2684"
+    },
+    {
+      "path": "docs/MULTI_BRAIN_AUDIT.md",
+      "status": "modified",
+      "ancestor_blob_sha": "8e756e547efd1563b8d660890346e91dbffe14dc",
+      "current_main_blob_sha": "91968a1b51317c2733e0471d854158851e455235"
+    },
+    {
+      "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
+      "status": "modified",
+      "ancestor_blob_sha": "763b1ca17a674d39070d02f8197d6e4d0a589a54",
+      "current_main_blob_sha": "4bc275eeb792577c9b4f25a91a3ef0b7043ec141"
     },
     {
       "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "a9b368508c5b51b3f6f99fbfcd25b64937a32563"
+      "current_main_blob_sha": "f1c20ed522676df6575986bc9f6eb349e850f178"
+    },
+    {
+      "path": "docs/NINO_ALLIED_AI_ACCESSION_PROTOCOL.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "695102061599cff7cd13e3d39e6b42a8fe0fac3d"
+    },
+    {
+      "path": "docs/NINO_ALLIED_AI_COEXISTENCE_HANDBOOK.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "59b16bf8b9b245e04118c5e7368ac2b92fa4f5c2"
     },
     {
       "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "d204511195b7a17bcda63724fa9a7ffe4bce2571"
+      "current_main_blob_sha": "07a472750631871959508151d3d21d9050802912"
+    },
+    {
+      "path": "docs/NINO_AUTOMATION_EVIDENCE_LEDGER.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1b45b2becafc750bb24b81ccd3626f0e106ee2d6"
+    },
+    {
+      "path": "docs/NINO_AUTONOMOUS_CANDIDATE_LOOP.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3a46cdf15ab59138f9342402b13a8df4eaf0c30f"
+    },
+    {
+      "path": "docs/NINO_CHATGPT_SOLO_COLLABORATION_EVOLUTION_PLAN.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "392da7250c1038bc54261d4fa3929ed073bd9f97"
+    },
+    {
+      "path": "docs/NINO_COGNITIVE_OPERATING_LAYER.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0b0559abcf79956f529ec7b54aa99321b4ef4ece"
+    },
+    {
+      "path": "docs/NINO_DAILY_AUTONOMOUS_DEVELOPMENT.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6d375d9af5f646ade3c654758bd2d64330d38c7e"
     },
     {
       "path": "docs/NINO_DOT_AGENT_INTEGRATION.md",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "019b4c55e014a566a2aed2ab378fa82c2a0ed219"
+      "current_main_blob_sha": "9732243b0f7941a2b0cb174ee48065ea787ca57d"
+    },
+    {
+      "path": "docs/NINO_KNOWLEDGE_ARCHIVE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "cb214f5a99fedbd08e328a440d20420175fc7018"
+    },
+    {
+      "path": "docs/NINO_OPERATOR_START_HERE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e11a7085ff9d7c2347f2cb6bfe48290ddc275954"
+    },
+    {
+      "path": "docs/NINO_PHASE0_REALITY_MAP.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d948ce5b8208e77698c40beb068d88880864674f"
+    },
+    {
+      "path": "docs/NINO_PROJECT_INTELLIGENCE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "40bf44dd769b058b239f857e0f55d75d8d97ae1d"
+    },
+    {
+      "path": "docs/NINO_RETRO_SCI_FI_KAWAII_UI.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5679c685aa4f5040b3a52a59a2875c66714be4f2"
+    },
+    {
+      "path": "docs/NINO_TERMINAL_AGENT_REPOSITORY_TASK_POLICY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ac5865750681a13742188ee205325d323ae86907"
+    },
+    {
+      "path": "docs/NINO_TOOL_CAPABILITY_CATALOG.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b024a7843cd6a95506b57a9afda45a4c660f2bc3"
+    },
+    {
+      "path": "docs/NINO_TRAINING_DATA_CHANGELOG.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b551e4cc92fc13042776c377132d4057223e5639"
+    },
+    {
+      "path": "docs/NINO_TRAINING_DATA_FOUNDATION.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "529959f5f062c3d10d7c2cf7624a409f8ee51bcc"
+    },
+    {
+      "path": "docs/PR_CONSOLIDATION_LEDGER.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4d63a0b355182541eb19de6fe66a01b88481c7f2"
+    },
+    {
+      "path": "docs/PR_LANE_GOVERNANCE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9710ac5986c4b5cdfa1681484d1dd8fbf5bd92f7"
+    },
+    {
+      "path": "docs/PR205_PERMANENT_IDENTITY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1f67b6f5c37d64a9d701bf29fe1a94aabe7ad751"
+    },
+    {
+      "path": "docs/REPOSCOUT_OPERATOR_GUIDE.md",
+      "status": "modified",
+      "ancestor_blob_sha": "8385d18d06799c364780c42485d687db5b30d607",
+      "current_main_blob_sha": "3c44e9b005b7c42354b127502b52f3723a589620"
+    },
+    {
+      "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
+      "status": "modified",
+      "ancestor_blob_sha": "8a1d57b6c6f4f4dfb02954d595ff74905e9bec8a",
+      "current_main_blob_sha": "1b93a39d90e5a5d9f31dd1b7004c961e62504c10"
+    },
+    {
+      "path": "docs/REPOSITORY_CONVEYOR_EXECUTION_GUARD.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8d6191f5fe59c6b1ae1d2b861190eb5a013095af"
+    },
+    {
+      "path": "docs/REPOSITORY_CONVEYOR_TOPOLOGY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "31b9647a5e0788207ef59409882d3095611f04ff"
+    },
+    {
+      "path": "docs/REPOSITORY_SECURITY_BASELINE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d528de4bcb6be5f74447f281844c21e8e7ae34a5"
+    },
+    {
+      "path": "docs/REPOSITORY_SESSION_CONTINUITY_PROTOCOL.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3ab152c9709b0cc8df39c37c7411c33f40872857"
+    },
+    {
+      "path": "docs/RUNTIME_CLOUD_BROWSER.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "dfd57794f91ff3149476909a730f5961e65b6300"
+    },
+    {
+      "path": "docs/RUNTIME_SANDBOX_POLICY_ENGINE_TH.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "bb9fd63fd861ea73c6bc9da17dc343c37524be38"
+    },
+    {
+      "path": "docs/RUNTIME_SELF_REPAIR_SUPERVISOR.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "53a00f7a80d9906e325a895a1af1ce7c3165bcab"
+    },
+    {
+      "path": "docs/RUNTIME_WORKER_POOL.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b822809f4ab7dcf253de75216a12fba271dfcd32"
+    },
+    {
+      "path": "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8f0b468f2f5ff77fee65310c069e0bdbe8184bb0"
+    },
+    {
+      "path": "docs/schemas/nino-automation-report-v1.schema.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1969daf4d0a5d306313deb9bde3b1eafac435ce8"
+    },
+    {
+      "path": "docs/schemas/nino-task-envelope-v1.schema.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ef011bf21f1866a1cd1d8a163dfc92a720115508"
     },
     {
       "path": "docs/SCRIPT_WATER_TREATMENT.md",
@@ -611,34 +1266,520 @@
       "current_main_blob_sha": "69901f7b52141f9ea0e7882e9e613d06b66e956b"
     },
     {
+      "path": "docs/SELF_BOTTLENECK_ENGINE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "cbd06912d096c798e90986eb7fd651545c7969fa"
+    },
+    {
+      "path": "docs/SKILL_LIBRARY_HEALTH.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "decdaba0e94450573d40cfd0ee7849f746c200e2"
+    },
+    {
       "path": "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "c0336253825cf96ba363f0a941a00bacfd2b13b0"
+      "current_main_blob_sha": "1dc53e8479fea8bef7d80758df8c929d9ae926d4"
+    },
+    {
+      "path": "docs/TERMINAL_AGENT_WORKSPACE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a8df8e74571b32cf2f39333cba97af27424070bb"
+    },
+    {
+      "path": "docs/TRUSTED_PR_ADMISSION_BOOTSTRAP_AND_CAPABILITY_PRESERVATION.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d6e9798408b0f2a75d21c4cf06921a6a56828a2a"
+    },
+    {
+      "path": "docs/WORKER_COORDINATION_V1.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ff956597845fcdd4c75db5782710be8014b43c49"
+    },
+    {
+      "path": "games/nds/app.js",
+      "status": "modified",
+      "ancestor_blob_sha": "5c9190a5436683baffe64a00ec1d05441b2112ec",
+      "current_main_blob_sha": "f6fcb4a2610260db97f6e38578a03db45eff520e"
+    },
+    {
+      "path": "games/nds/bios-free/drastic_bios_arm7.bin",
+      "status": "deleted",
+      "ancestor_blob_sha": "adffb53a43f521994acc7ab2fcea00ba4692f269",
+      "current_main_blob_sha": null
+    },
+    {
+      "path": "games/nds/bios-free/drastic_bios_arm9.bin",
+      "status": "deleted",
+      "ancestor_blob_sha": "95c330d0b3c981b9b127c65fef5917d828fb7681",
+      "current_main_blob_sha": null
+    },
+    {
+      "path": "games/nds/bios-free/LICENSE.txt",
+      "status": "deleted",
+      "ancestor_blob_sha": "6f8445ca50dd8b94933ad04218067b6da655a603",
+      "current_main_blob_sha": null
+    },
+    {
+      "path": "games/nds/bios-hashes.json",
+      "status": "deleted",
+      "ancestor_blob_sha": "6deea1e4186fec3b082329aaaa1b47f9377b794a",
+      "current_main_blob_sha": null
+    },
+    {
+      "path": "games/nds/CORE-CONTRACT.md",
+      "status": "modified",
+      "ancestor_blob_sha": "88613746aa30f4cd210246aa9fbe047763c4ca79",
+      "current_main_blob_sha": "2043f720233e81774edc7db4c7285649a48bd1d5"
+    },
+    {
+      "path": "games/nds/index.html",
+      "status": "modified",
+      "ancestor_blob_sha": "ddbceef864a8c00d4b680c76040944e7ff7fd6be",
+      "current_main_blob_sha": "7ca7b169c9bcbbdffa6c61775c1d7f8eed37b2f1"
+    },
+    {
+      "path": "games/nds/native-save.js",
+      "status": "modified",
+      "ancestor_blob_sha": "fcd90135f628258551bd437d75aab5d3cde0e86e",
+      "current_main_blob_sha": "9bc53cfbfc6b5101490748e58fa4c5150cf82d68"
+    },
+    {
+      "path": "games/nds/NOTICE.txt",
+      "status": "modified",
+      "ancestor_blob_sha": "4fff6875e19dcf8030eaed317490002206c189c2",
+      "current_main_blob_sha": "993ab0aeb9ca8c193f5805c97ec9cf4724a09ba7"
+    },
+    {
+      "path": "games/nds/player.css",
+      "status": "modified",
+      "ancestor_blob_sha": "f5b31a773249b674fa11f914b81c1feb481242fa",
+      "current_main_blob_sha": "ae696c6e444fb259569b157213f3f120e154ee98"
+    },
+    {
+      "path": "games/nds/player.js",
+      "status": "modified",
+      "ancestor_blob_sha": "13695afe9a8394a9fa6eceb1b5ae740415e19105",
+      "current_main_blob_sha": "e8a783bb2425904099b62c6c05146e11997e7c8d"
+    },
+    {
+      "path": "games/outlaw/assets/index-BVQB7jwx.css",
+      "status": "modified",
+      "ancestor_blob_sha": "87c1e57a6ca2c0766c6f1f18c3a980889063b959",
+      "current_main_blob_sha": "1360bce0ac425dd258af963ef293cbf7ff1bf370"
+    },
+    {
+      "path": "games/zombie-warehouse/index.html",
+      "status": "modified",
+      "ancestor_blob_sha": "eed76984481e0add31c3a72dc1e254cf8ea513b0",
+      "current_main_blob_sha": "2d4ae884e52efe75db6d000a08260dadbdcb9779"
+    },
+    {
+      "path": "github-agent.js",
+      "status": "modified",
+      "ancestor_blob_sha": "f6d82103c8b878885e50c167b61aff411a6bddb6",
+      "current_main_blob_sha": "3c137459f12a5df45483c90dc93eaec725d0b735"
+    },
+    {
+      "path": "HANDOFF.md",
+      "status": "modified",
+      "ancestor_blob_sha": "388f61278d36b2ddcbfd06b0c4d60f0d240a53cf",
+      "current_main_blob_sha": "a2d386be2d196d834753821a4fd66d5a6a65e8c5"
     },
     {
       "path": "home.json",
       "status": "modified",
       "ancestor_blob_sha": "5e2c4507184f89eb743b7056d0cc3b08df08f1e3",
-      "current_main_blob_sha": "508b1526534208dc864da20424d7f6e095f14721"
+      "current_main_blob_sha": "c66f6c66460a001e77cfcc017b797fa3cefac143"
+    },
+    {
+      "path": "house/CAPABILITIES.md",
+      "status": "modified",
+      "ancestor_blob_sha": "296355e5a780cc5d41d85b388b41ca62751cfcb7",
+      "current_main_blob_sha": "041a6e82e1e7a56b74e6d9d362b9fac8d5712c29"
+    },
+    {
+      "path": "house/CHATGPT_CONTINUITY_LOG.md",
+      "status": "modified",
+      "ancestor_blob_sha": "792dabc27918e3c7ccdad2ae77d04f48294e7c9b",
+      "current_main_blob_sha": "28f15e523634425b5c92a28a03f40e1213bab191"
+    },
+    {
+      "path": "house/clone-thinking-adapter.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "fdfed5d0a55a9f5faadcdd7a34444888fcab02df"
+    },
+    {
+      "path": "house/clone-thinking-adapter.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "2e75153460ed47ecd44f94c3c9f9e10443098e2a"
+    },
+    {
+      "path": "house/clone-thinking-bus-adapter.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f5cd4a2430cfb10259af3175b83ecca182fc2e8f"
+    },
+    {
+      "path": "house/clone-thinking-bus-adapter.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "2d7cdb8371447941dbec4c9c9baff7552c142afb"
+    },
+    {
+      "path": "house/clone-thinking-personas.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9aef4c375ec1f1d575ce00f4d8ff081ce2ae9a2b"
+    },
+    {
+      "path": "house/clone-thinking-personas.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c0b1e55eafdf1fcaeddc714a0a47e026c48ee384"
+    },
+    {
+      "path": "house/CODEMAP.md",
+      "status": "modified",
+      "ancestor_blob_sha": "9c8304e25959e40453459f4a460b3c7333e89e06",
+      "current_main_blob_sha": "6881a0292f6755f58b1c130357abfc5efb847fc9"
+    },
+    {
+      "path": "house/CONVERSATION_BUS.md",
+      "status": "modified",
+      "ancestor_blob_sha": "81924445188863232dd193cf3bd78e4871b20ff4",
+      "current_main_blob_sha": "6d5c96e568a15fb79fed770c5101f045f8ef6259"
+    },
+    {
+      "path": "house/conversation-bus.js",
+      "status": "modified",
+      "ancestor_blob_sha": "7c2c76428cba9d3b0a622359f375b398d7d9751d",
+      "current_main_blob_sha": "c0663e06e0eaf1d3e5d3de76b301038ab2f87962"
+    },
+    {
+      "path": "house/coordination-model.js",
+      "status": "modified",
+      "ancestor_blob_sha": "5a1753dadded31d359b051fd5a027327233d8170",
+      "current_main_blob_sha": "a7bbccb4f4ee4c0c555ddb3dd9ac307029361b68"
+    },
+    {
+      "path": "house/coordinator.js",
+      "status": "modified",
+      "ancestor_blob_sha": "98214062daa39733f6349a07ef9026e60ceffd18",
+      "current_main_blob_sha": "447f76ec6b294f34071a0d4d2b3a04d8ac1cb26a"
+    },
+    {
+      "path": "house/council-visual-registry.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a3baf848bd982d1acc7e569cd9539aacb2932ec8"
+    },
+    {
+      "path": "house/delivery-store.js",
+      "status": "modified",
+      "ancestor_blob_sha": "aa6b120236eff5722e746488fdd7c06ab2ff99bf",
+      "current_main_blob_sha": "ea091699a325a977adb12e8e95a5881d6ee73f52"
+    },
+    {
+      "path": "house/guest-admission-model.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8f50ca35f701b101155c3b75860da99720d8c235"
+    },
+    {
+      "path": "house/guest-admission-model.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4ad405739b6cd3e191981deaecafecd1cebb8352"
+    },
+    {
+      "path": "house/HONEY-ROOM.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b4dcc2d9f6fbedaac7f4c71cae7294244edf8249"
+    },
+    {
+      "path": "house/learning-campus-model.js",
+      "status": "modified",
+      "ancestor_blob_sha": "ba2758d326374c6828f6b6225d117841608b7b80",
+      "current_main_blob_sha": "9864be61f8c0369a8b66a306e6138d6707f8969d"
+    },
+    {
+      "path": "house/NINO_SYSTEM_REGISTRY.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4d18c50935b745f8559b2d9562075739514519dd"
+    },
+    {
+      "path": "house/NINO-DEATH-CODE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0b92549f7fc9e20e3594c8ca1a5dbc7dd875dd8c"
+    },
+    {
+      "path": "house/perspective-log.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "29e6e6a6b0005a9fce0a37eb23404351612d7d04"
+    },
+    {
+      "path": "house/perspective-log.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "74d4c42319d696c92a52606af7c9b3656dc05231"
     },
     {
       "path": "house/pr205-capability-test-map.json",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "8de859bb4764f9903b5fb13d9decfd8d04f09b50"
+      "current_main_blob_sha": "51536c7c30b3ec668bde713719fc11b537c25935"
     },
     {
       "path": "house/PR205-CAPABILITY-TEST-MAP.md",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "f3e8e1d662ebeabaaa9efe4f4d8eb64f452d8f0c"
+      "current_main_blob_sha": "bb63645e290c3f33e8f5826a37ad3b17bcf500f3"
+    },
+    {
+      "path": "house/README.md",
+      "status": "modified",
+      "ancestor_blob_sha": "eb329df4b76c621ccb255b38774872728631694a",
+      "current_main_blob_sha": "a4fbcb7a88f751b7947585a605cf17b4580f95cd"
+    },
+    {
+      "path": "house/repo-work-council-cli.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7d5ecc2734659748e7346d45cc9ee7384de5bfef"
+    },
+    {
+      "path": "house/repo-work-council-cli.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0025cc717e57ddada162768522b6e984be687252"
+    },
+    {
+      "path": "house/repo-work-council-github-evidence.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "12d2f3152615c0ad0e9a44060f5ad293000b1b41"
+    },
+    {
+      "path": "house/repo-work-council-github-evidence.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "bc859078602828608c2d4053de210bcdf73bc9e5"
+    },
+    {
+      "path": "house/repo-work-council-report.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ee55ad2d1c5a0b7b8f42fe735c500a5dacc6efae"
+    },
+    {
+      "path": "house/repo-work-council-report.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "de6e44d91c0a4513b566b8649cbda29edcd77805"
+    },
+    {
+      "path": "house/repo-work-council-stack-cli.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "484c8215612e2b595b2332a1ccea5d0f4c38c084"
+    },
+    {
+      "path": "house/repo-work-council-stack-cli.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "34651ab470bb1174ee606446603b21ad7e398123"
+    },
+    {
+      "path": "house/repo-work-council-stack-github.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ae78a5014ec634a1714f9a77e92aa2f8a2520829"
+    },
+    {
+      "path": "house/repo-work-council-stack.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b36f25a82bd2909d55a58b150cf3910ce00a3081"
+    },
+    {
+      "path": "house/repo-work-council-stack.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "53ecd778a29a18c07ff4f7fb0c6b3d8d87c6c62b"
+    },
+    {
+      "path": "house/repo-work-council.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d086d0f93185abf22b7cd08c7e60ee809040f33b"
+    },
+    {
+      "path": "house/repo-work-council.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "909a69b11058e6f19ca4450d65494f28c3291f58"
     },
     {
       "path": "house/state.json",
       "status": "modified",
       "ancestor_blob_sha": "38eacf3bc6a5c71a23a86ab08475adaa304a1a00",
       "current_main_blob_sha": "e66cf38c062f4b62fa8fb9d7b5cbb72ab6498398"
+    },
+    {
+      "path": "house/test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "c501a2b921841da655aa2a071f64ecb72ebc582b",
+      "current_main_blob_sha": "778296b319d5f93d84ec07c36a3286665e91d21e"
+    },
+    {
+      "path": "index.html",
+      "status": "modified",
+      "ancestor_blob_sha": "97f85f523f0dbf3043e3673415fa41e4a16e56bd",
+      "current_main_blob_sha": "c831136137c3580592d16575d822718a951474fe"
+    },
+    {
+      "path": "js/answer-stream.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e7373c442f47c9916e42d64c4c1f4a3cc331b201"
+    },
+    {
+      "path": "js/archive-library.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "70aaf55fb80234ee48ff01cb38512087073c015b"
+    },
+    {
+      "path": "js/auto-route.js",
+      "status": "modified",
+      "ancestor_blob_sha": "001841cf7f220d086aa13dafe785916291145358",
+      "current_main_blob_sha": "eccdb9f60e4304207a3b02983424cdfa4051f6b4"
+    },
+    {
+      "path": "js/focus-chat.js",
+      "status": "modified",
+      "ancestor_blob_sha": "2d2a5063ad524485e29bc1fb53d691ccacdcbde1",
+      "current_main_blob_sha": "d3cf4990714b99f65ec64a1f9174f8a13c0fbbc4"
+    },
+    {
+      "path": "js/knowledge-reader.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "7d8377c047cb9e57ca6eb960a356884868e05f76"
+    },
+    {
+      "path": "js/lib-health.js",
+      "status": "modified",
+      "ancestor_blob_sha": "72b39c5ec2012306679298d845600ecaedadcb9e",
+      "current_main_blob_sha": "3816b251ca0e1e8d12a59cfe3cc7ee3243e9e8de"
+    },
+    {
+      "path": "js/llm-hub.js",
+      "status": "modified",
+      "ancestor_blob_sha": "85aa6bf74a31fecae8d388ee217da5334b95efcc",
+      "current_main_blob_sha": "f04e81963ffa1e52d70760ababeeb37ebdf40947"
+    },
+    {
+      "path": "js/llm-providers.js",
+      "status": "modified",
+      "ancestor_blob_sha": "92d9cc683f76b868049da3f1d9fcbae6fa9d9762",
+      "current_main_blob_sha": "9fc5578e59f03e4e857f57f633ee66ba43183914"
+    },
+    {
+      "path": "js/local-llm.js",
+      "status": "modified",
+      "ancestor_blob_sha": "d9be78f8428845d6ac69ea7f2e0f5e3190a03b21",
+      "current_main_blob_sha": "5c980d62a0c8cca871427cb30318420e93e42f10"
+    },
+    {
+      "path": "js/native-bridge.js",
+      "status": "modified",
+      "ancestor_blob_sha": "7e7b530f0c4646169122eb71a5b1f9a5a062e710",
+      "current_main_blob_sha": "8be061487c31ee93d2c5c35acf0ec2a3032769fc"
+    },
+    {
+      "path": "js/orchestrator-tools.js",
+      "status": "modified",
+      "ancestor_blob_sha": "6945ed119ce2698bc438821895f0de17f57c12be",
+      "current_main_blob_sha": "e4da969f41945f2553197a0fcf45eadcab58e90a"
+    },
+    {
+      "path": "js/shelf.js",
+      "status": "modified",
+      "ancestor_blob_sha": "ade0b76b108e48558b64cf200ea5df4b50fc2e73",
+      "current_main_blob_sha": "fa4d77aeea33acd7d089685bd2ac29c66271f411"
+    },
+    {
+      "path": "js/term.js",
+      "status": "modified",
+      "ancestor_blob_sha": "b1cac5c5d196fdbc2b090a0d04ec16bf6766ac6a",
+      "current_main_blob_sha": "75e0060d1c2e0dde9dad1de9def57843556c0c49"
+    },
+    {
+      "path": "js/ui-render.js",
+      "status": "modified",
+      "ancestor_blob_sha": "c14862513120f9b9db48d4a9dd4d0770c4db2276",
+      "current_main_blob_sha": "20c24969efc76346bd5d2c074c7c6bde2c616e7a"
+    },
+    {
+      "path": "llms.txt",
+      "status": "modified",
+      "ancestor_blob_sha": "66603afe0563ab7bb685bf72ec0fd6d95bba3c3d",
+      "current_main_blob_sha": "54dfba760d7050e3082a3cc868894a6557557eb3"
+    },
+    {
+      "path": "manifest.json",
+      "status": "modified",
+      "ancestor_blob_sha": "20abcce2c7679e1d4c55847f0a8093f337709d09",
+      "current_main_blob_sha": "2a990561e4d5f8649446e209cfd452c0ab9b6ebe"
+    },
+    {
+      "path": "mim/engine/02-brain-registry.js",
+      "status": "modified",
+      "ancestor_blob_sha": "e50678d5dc6c2f11f322e97bd0c42d706d2d9400",
+      "current_main_blob_sha": "12a4dbfcd269e129b503187f6c60062ee7853eef"
+    },
+    {
+      "path": "mim/engine/37-thinker.js",
+      "status": "modified",
+      "ancestor_blob_sha": "a6583c80808000346a6fd873195b77e5d84c2ecd",
+      "current_main_blob_sha": "1529608bfb9d7abe4ec4fea95f17ecab0f65fa5e"
+    },
+    {
+      "path": "mim/engine/50-chat.js",
+      "status": "modified",
+      "ancestor_blob_sha": "edd31a6ee8246a967a21c8c7a4b76e050504308a",
+      "current_main_blob_sha": "6ac8243fdf1b6e6c65a3d98b63fbd6779dc061e8"
+    },
+    {
+      "path": "mim/engine/53-skills.js",
+      "status": "modified",
+      "ancestor_blob_sha": "80836e755ca9cccfbcf7c5b1130b4f2279997a20",
+      "current_main_blob_sha": "2eb12b6e37c552d267431c5391e63a0cfb987c92"
+    },
+    {
+      "path": "mim/engine/61-spiking.js",
+      "status": "modified",
+      "ancestor_blob_sha": "1b1831f58ee939a3b2443279ca530b87b805224d",
+      "current_main_blob_sha": "38078a88e961edc183670919c9a79b24f6fa0956"
+    },
+    {
+      "path": "mim/engine/63-adapters.js",
+      "status": "modified",
+      "ancestor_blob_sha": "0f08e3c6b07142ddb985d87c08f145c86a1cda5b",
+      "current_main_blob_sha": "2c487badb77cf6318d18933eb6074f162f4f8dbb"
     },
     {
       "path": "mim/engine/64-brain-router.js",
@@ -665,10 +1806,118 @@
       "current_main_blob_sha": "f0596ffff188197302dea629cf61525a849c6526"
     },
     {
+      "path": "mim/engine/68-primary-fallback.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e3bfa626733323ef477d95f161128c3ab4a11811"
+    },
+    {
+      "path": "mim/engine/69-web-unit.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d5d4b4fd355bfee35c265aff3b25065cc00012e8"
+    },
+    {
+      "path": "mim/engine/70-agent-core.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a24f4998e1b8b7821ebdb288f21acc2d092d82cb"
+    },
+    {
+      "path": "mim/engine/70-yes-no-brain.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5b8d4beab143799ac8f35d92d1b65d4f978c6af3"
+    },
+    {
+      "path": "mim/engine/71-knowledge-agent-adapter.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a4709a94c0a6852039463c3a8b6842ada1778121"
+    },
+    {
+      "path": "mim/engine/71-task-classifier.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d7a1ce8b3f4b6ad2835f4498b881511bb2aaddf9"
+    },
+    {
+      "path": "mim/engine/72-specialist-dispatcher.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "cb0bbb245cb1d74a156fd3199e3d75b367e52626"
+    },
+    {
+      "path": "mim/engine/72-workspace.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1dd38e8d7a393afb76939e5674a996dfe3664893"
+    },
+    {
+      "path": "mim/engine/73-atomic.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3166b2d9632ccf19df944f031f4804f2d4c66ddf"
+    },
+    {
+      "path": "mim/engine/74-experimental-body.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "03035745cda0bf65375461cea0baa05a1f46c204"
+    },
+    {
+      "path": "mim/engine/74-specialist-chat-bridge.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "aee261e21c3f5add8e4f9073c91baa755bac0434"
+    },
+    {
+      "path": "mim/MANUAL_TH.md",
+      "status": "modified",
+      "ancestor_blob_sha": "fe8bdc6755799ee1ee4e1539cd2b1f300b85ba56",
+      "current_main_blob_sha": "a46ee6bf81cf87057e1d704fbd7cdc7a328e8052"
+    },
+    {
+      "path": "mim/mim.css",
+      "status": "modified",
+      "ancestor_blob_sha": "c8708a2e0d9bec2bdea296364d04e0b33617e37f",
+      "current_main_blob_sha": "2a891047854235c8279cd31fbdabb0f305bfea8b"
+    },
+    {
+      "path": "mim/mim.js",
+      "status": "modified",
+      "ancestor_blob_sha": "a54458cd2cef09fcede3ec951f2055354a4f2dab",
+      "current_main_blob_sha": "db9a9fe61e77af5122e99c5b7a0d7cce0e27c834"
+    },
+    {
       "path": "mim/RESEARCH_SOURCES_TH.md",
       "status": "added",
       "ancestor_blob_sha": null,
       "current_main_blob_sha": "fac4ae98246458bdf6db504ac79ba4a2d71e4f63"
+    },
+    {
+      "path": "mim/tests/agent-core-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a875abfcca989535e12f8e9adda318ff194d9b90"
+    },
+    {
+      "path": "mim/tests/brain-refs-regression-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "693983a2d3e9c3198ce8185bd4b41acc0a45b8a6"
+    },
+    {
+      "path": "mim/tests/brain-registry-adapters-test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "5308084157fd415aafefb26e744d85f721dcfa70",
+      "current_main_blob_sha": "b8706c47c35bd3042e334075160cb0fe2ada04ab"
+    },
+    {
+      "path": "mim/tests/brain-registry-test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "c102869dbfd726926d0ada934263e706f730bd5e",
+      "current_main_blob_sha": "2487cc0f6257622d693e8a7ec3d024f632bac5ed"
     },
     {
       "path": "mim/tests/brain-router-test.js",
@@ -689,16 +1938,46 @@
       "current_main_blob_sha": "d620bcf724c51e7fbde3bb5d94a17e82415e6e5e"
     },
     {
+      "path": "mim/tests/experimental-body.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "430817c87d94e352d9b79978f8c1a7a89b353b15"
+    },
+    {
       "path": "mim/tests/feedback-ui-test.js",
       "status": "modified",
       "ancestor_blob_sha": "69836d726e722f4f0e3c045cf07438b4fe36602d",
       "current_main_blob_sha": "9333d3c4ff5fd08c55df094cfc07266654084155"
     },
     {
+      "path": "mim/tests/fly-brain-adapter-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "19fe99e57e5bc42d3b790479b6ccf05b3b1df29b"
+    },
+    {
+      "path": "mim/tests/knowledge-agent-adapter-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c2ea6879842ae673bf0dfb96631553031b4f5257"
+    },
+    {
       "path": "mim/tests/loader-order-test.js",
       "status": "modified",
       "ancestor_blob_sha": "5a59245c99e51403dc4901c05738311285c8a0c6",
-      "current_main_blob_sha": "3f2a7005242821feabbb99449402c2d298aff25f"
+      "current_main_blob_sha": "d8562c677f61abdc81d6860b4cad561b0bbed1f2"
+    },
+    {
+      "path": "mim/tests/math-brain-adapter-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "22fb295dc84bb2f365e99250c9d1767865794f7d"
+    },
+    {
+      "path": "mim/tests/mim-e2e-browser-test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "941ff822a8968c456dd59c227eb546bb35602457",
+      "current_main_blob_sha": "a21697dd7ab9d19775b3e11dec47a2e0e5b019a6"
     },
     {
       "path": "mim/tests/model-room-test.js",
@@ -713,10 +1992,70 @@
       "current_main_blob_sha": "43a196acf6d1ebc729ffa1e9a674357520ec8650"
     },
     {
+      "path": "mim/tests/multi-brain-specialist-integration-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d1b6e5801465c998e264aff0c5723cf294d6dfd9"
+    },
+    {
+      "path": "mim/tests/primary-fallback-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "11657b78dc681ce246ae4afb5589c6f920fced37"
+    },
+    {
+      "path": "mim/tests/specialist-chat-bridge-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "35a7c662e10be4c98acddd4c31f52f4581d41522"
+    },
+    {
+      "path": "mim/tests/specialist-dispatcher-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ebd320509ae2b4561bd0b79e5afa367d17ae756a"
+    },
+    {
+      "path": "mim/tests/spiking-test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "9dd5fc9eea9c7fb9d6e913e1dfdcd7586b4e37c0",
+      "current_main_blob_sha": "23780a901f30b865c4e8ccd3acb80fe37673da3c"
+    },
+    {
+      "path": "mim/tests/task-classifier-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "02fadb1bc20431b9bf706804258212f002f0e066"
+    },
+    {
+      "path": "mim/tests/thinker-fly-registry-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "63827f9b6809b78651ff7e570e9d5f877172c9c3"
+    },
+    {
       "path": "mim/tests/tool-brain-test.js",
       "status": "added",
       "ancestor_blob_sha": null,
       "current_main_blob_sha": "4b5a5c2308dd7c89abccb4d33af15e065c7d9db5"
+    },
+    {
+      "path": "mim/tests/web-unit-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c751f941c2a9e56ce1ff3d190cc390d33bda1ccc"
+    },
+    {
+      "path": "mim/tests/workspace-atomic-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "101b5d5a38287db22b19cf67851da82f86623427"
+    },
+    {
+      "path": "mim/tests/yes-no-brain-test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c765247dc01adca9813b42ba0b68f94e1fa832f2"
     },
     {
       "path": "mim/TRUSTED_TOOL_GATE_AUDIT_TH.md",
@@ -728,13 +2067,217 @@
       "path": "NOW.md",
       "status": "modified",
       "ancestor_blob_sha": "c62427f185135a27368f30b5faa661de92498f98",
-      "current_main_blob_sha": "eac073d4d70f2f7bf5d28d88bfac12ea4307bb50"
+      "current_main_blob_sha": "35ffec76f0ad21c031f704cab55d0324b0a6d7aa"
+    },
+    {
+      "path": "PROJECT_MAP.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4dd57a8bb70c3b5972313af06391c43164eb8005"
     },
     {
       "path": "README.md",
       "status": "modified",
       "ancestor_blob_sha": "17d4e497cdfb1feca960401eb4ac2448ff825347",
-      "current_main_blob_sha": "16f3986ccf7dd11a22ffed5b41142976a89b7d8b"
+      "current_main_blob_sha": "f6205fb444c5f9e7aed690c912e5021923141b22"
+    },
+    {
+      "path": "runtime/agent/.dockerignore",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f6b551b87a74ea982f9b8d0bb7dd3dae1364ece0"
+    },
+    {
+      "path": "runtime/agent/.env.example",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ed5e0fb38bcd4a712522738eead9bd25db83dab8"
+    },
+    {
+      "path": "runtime/agent/audit-log.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d039cd8e3e500bb791ff0e1adb9d948647871300"
+    },
+    {
+      "path": "runtime/agent/audit-log.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8bb6c51d44452c98fc441c4cc3c479dcd19eb551"
+    },
+    {
+      "path": "runtime/agent/browserless-provider.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "32caa62593fa30fe8aa39d58653b4d96139fabe8"
+    },
+    {
+      "path": "runtime/agent/browserless-session-broker.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5269de7285c04beca0962be5140699efc2d61215"
+    },
+    {
+      "path": "runtime/agent/browserless-session-broker.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "2096370c1da42e8463b639a21e0364307ea459ec"
+    },
+    {
+      "path": "runtime/agent/client.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d0a055af9e8791fe63f5449fb31c89c9b7524d32"
+    },
+    {
+      "path": "runtime/agent/cloud-browser-provider.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1d45d4d9915f4bb3abd102d8fad4e98925bc2d9a"
+    },
+    {
+      "path": "runtime/agent/command-handler.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4a8a7f6db2170e094ef91e1de08f4eb460bff8b9"
+    },
+    {
+      "path": "runtime/agent/compose.cloud-browser.yaml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "fe8ea33d29880aebf02c6299a053ca9423fcb095"
+    },
+    {
+      "path": "runtime/agent/compose.yaml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "870f55e518f8cc6dd9209a9c9f3d8a5e59a70260"
+    },
+    {
+      "path": "runtime/agent/deployment.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c656d99abb11d4259ebdf49514f6a949455b17c7"
+    },
+    {
+      "path": "runtime/agent/Dockerfile",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e0b2bbecdaca4a7b3aa720f42a2087aab5dfe00f"
+    },
+    {
+      "path": "runtime/agent/github-observer.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "355a0fdc61bb95aa40dd7957e8b856f3cbe0e667"
+    },
+    {
+      "path": "runtime/agent/github-observer.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1219c00eb0bc526a6a7eb8d2a13a3c9311dce5e2"
+    },
+    {
+      "path": "runtime/agent/http-adapter.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "46475a1ee1e7090449378d58d458c9db7f9324af"
+    },
+    {
+      "path": "runtime/agent/nino-runtime.service",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6d9836051e61b9aa305f6c24d3b60a40b26bc061"
+    },
+    {
+      "path": "runtime/agent/README.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6f462ec12f6a11b1264e1ecd0c663771fda9bbc9"
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4f1a5c6a483ef5bd636fab5ec6f03abfde7da55a"
+    },
+    {
+      "path": "runtime/agent/repair-supervisor.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "420eafce9205bc99a4aeb7acb017f048c5cf5311"
+    },
+    {
+      "path": "runtime/agent/runtime-agent.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "32a267aef34fb0c37961d897162a2dd6ab552d8c"
+    },
+    {
+      "path": "runtime/agent/runtime-agent.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6e87dd06ced3025e0ef349d4bb21c304d5fc9ea1"
+    },
+    {
+      "path": "runtime/agent/runtime-client.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8da9e388e3a95e3f75d5e2ac619998f7b75c94cc"
+    },
+    {
+      "path": "runtime/agent/runtime-server.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "97355f742e948cfd30624f37d4df8d669a7fa0a8"
+    },
+    {
+      "path": "runtime/agent/worker-pool.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c54832cd03dd0c423130f0661f3ab6e08f2bc20f"
+    },
+    {
+      "path": "runtime/agent/worker.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "13a650a8dd270bf3f940a89f1a27370872eb4fee"
+    },
+    {
+      "path": "runtime/agent/worker.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8ecfced594fd080cea050087093427ac12e4e9c1"
+    },
+    {
+      "path": "runtime/security/command-handler.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c00205f4d6fa2b8dc2a1db81ef90738a3dec0f01"
+    },
+    {
+      "path": "runtime/security/policy-engine.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5f39685bda3506ee96c6e34c9fcc9f44f67bd072"
+    },
+    {
+      "path": "runtime/security/sandbox-provider.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e4220d8f3876ce2fc6c230c08f430218d56ed863"
+    },
+    {
+      "path": "runtime/security/security.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "42d49e94539066a9b4009e2842c8cb73bf2f9508"
+    },
+    {
+      "path": "SECURITY.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e215ed2ea5c062022682e2d88b7e0b832f104c44"
     },
     {
       "path": "services/nino-team-gateway/README.md",
@@ -743,16 +2286,388 @@
       "current_main_blob_sha": "86d278d2fa6ed62317cfcd370a9ee75b27f7bacd"
     },
     {
+      "path": "skill-lib.js",
+      "status": "modified",
+      "ancestor_blob_sha": "3366f0d26c6c4fe6142366d33f3356a9dc51132b",
+      "current_main_blob_sha": "39a7e61d4cb16469680f418f7fbeff390c99e638"
+    },
+    {
+      "path": "SKILLS.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b7d22d507bd4c6ebe49de4764d0cb3f17b1616ac"
+    },
+    {
+      "path": "skills/_archive.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8fec12b9da6a1ad511c1ea401cfcaaec416ba154"
+    },
+    {
+      "path": "skills/_gates.md",
+      "status": "modified",
+      "ancestor_blob_sha": "743d3b07d9ff535c5cd5bb22ecf270eae76f4653",
+      "current_main_blob_sha": "f13d7cae6f303686b1a786911b74f50947bc075e"
+    },
+    {
+      "path": "skills/_overwrite.json",
+      "status": "modified",
+      "ancestor_blob_sha": "0c41e6668fa6b8e7b69c230e4b2ef3c26ab674cf",
+      "current_main_blob_sha": "4c0705cd3ad009c28fbcc131fc8513e25f6daf69"
+    },
+    {
+      "path": "skills/code/analysis/reuse-first/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "effd20a53d0e72f9bf47a57990eb453fa70104fe",
+      "current_main_blob_sha": "0454f34f90c905424ba138be0cf2b64794737120"
+    },
+    {
+      "path": "skills/code/analysis/structural-understanding/docs.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "25b4b9c5f8c9c6e1ed0b6c4717e17a2603aa6983"
+    },
+    {
+      "path": "skills/code/analysis/structural-understanding/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "37a1d05a6946c5345e82cd1a6d2e6f6d0cd3b597"
+    },
+    {
+      "path": "skills/code/analysis/structural-understanding/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f1c3feed70d5f42114381c5599a5946fc1ff0743"
+    },
+    {
+      "path": "skills/code/review/security-review/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "c82fdb10a406dc854d1f6787357606416abd14ae",
+      "current_main_blob_sha": "9fed11f21dc5551e9620405b13fb57c6f44514be"
+    },
+    {
+      "path": "skills/code/review/verify-loop/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "d3ab7301ff302bf7aa9cccc644c1d05d93fcb4a0",
+      "current_main_blob_sha": "9a76b04fe92cfee789d79374c76d0ac1cdcd472c"
+    },
+    {
+      "path": "skills/library/keep/library-audit/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "3566b367ca0749e9ed1344b8ac0c62a131c7768f",
+      "current_main_blob_sha": "8305cc5bcd43695472ef2e7e955ac6ef8ae75c51"
+    },
+    {
+      "path": "skills/library/keep/notebook-keeping/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "6b367afc93a71ea216358a2fc4d7a3c87b19bc84",
+      "current_main_blob_sha": "376d577db9a8b18cf72de17514169efee875aeb7"
+    },
+    {
+      "path": "skills/library/keep/pointer-audit/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "99a3b5f887208790708b02655dde260fd7ca5051",
+      "current_main_blob_sha": "434c6748c486cf7d35f2e42bd1589d24e15e7996"
+    },
+    {
+      "path": "skills/library/keep/skill-evolution/docs.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "99a66b0d03f0a3e95fa917ce195b0f22adc85164"
+    },
+    {
+      "path": "skills/library/keep/skill-evolution/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c53aee4020d5cc160d68274014ce7bed9d167804"
+    },
+    {
+      "path": "skills/library/keep/skill-evolution/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "87a7f9db5c20841d980f45f0bda80d32d957be71"
+    },
+    {
+      "path": "skills/manifest.json",
+      "status": "modified",
+      "ancestor_blob_sha": "53294f1f5f6bb31731bfb31e1c9a44c9902161ce",
+      "current_main_blob_sha": "66c40b155ea381e3eff8d54c96cb571c63f62dcb"
+    },
+    {
+      "path": "skills/system/repo-self/allied-ai-accession/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8be105ae81e38c5e870096b55e47ddf04e15e80e"
+    },
+    {
+      "path": "skills/system/repo-self/allied-ai-accession/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ffef7a51096e41ff819ba75c4a1dfc16213928d3"
+    },
+    {
+      "path": "skills/system/repo-self/autonomous-conveyor/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9f1a27f53ec1c5a54d17ab9b73a1ba644607566b"
+    },
+    {
+      "path": "skills/system/repo-self/autonomous-conveyor/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "00d99b0a1d0805b04f68c01b481e448d42f75b3d"
+    },
+    {
+      "path": "skills/system/repo-self/github-commander/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "2cc869a36d2c833c64e30a1f76024ced387c8eb7",
+      "current_main_blob_sha": "dccd618a8069e9506f3e2be156da2805e77e8fb5"
+    },
+    {
+      "path": "skills/system/repo-self/github-commander/Skill.md",
+      "status": "modified",
+      "ancestor_blob_sha": "856f5e93be8dab9a0dee200f5a1b002149471d0b",
+      "current_main_blob_sha": "fffab8b91f04fe7d70962b1f5c88c1c2a4d89623"
+    },
+    {
+      "path": "skills/system/repo-self/github-ops/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "5f0176552233ef403bcf8674443a3c925d65fecc",
+      "current_main_blob_sha": "0116b9640e85a69dfc449bea44396de7c7cfc2e6"
+    },
+    {
+      "path": "skills/system/repo-self/github-ops/Skill.md",
+      "status": "modified",
+      "ancestor_blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822",
+      "current_main_blob_sha": "33b4a889cde81da40dd4581846f91be5f3127b86"
+    },
+    {
+      "path": "skills/system/repo-self/nino-entp/docs.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9238cf7736162df95d9c3aba9244d1fd46fb1403"
+    },
+    {
+      "path": "skills/system/repo-self/nino-entp/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "97af2a9e04cbd65c5eb543322d1c5f226f4b9798"
+    },
+    {
+      "path": "skills/system/repo-self/nino-entp/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4882f051ea12ce962277df004ad837ae67869216"
+    },
+    {
+      "path": "skills/system/repo-self/reposcout-engine/notebook.md",
+      "status": "modified",
+      "ancestor_blob_sha": "bdadd39287fd160be170170717bb2c503456c0d1",
+      "current_main_blob_sha": "a2294d01ba87aa42b354c34da9178cd68a1efcd8"
+    },
+    {
+      "path": "skills/system/repo-self/reposcout-engine/Skill.md",
+      "status": "modified",
+      "ancestor_blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
+      "current_main_blob_sha": "a13503f52636751dfee5d168fc4cde5ac6f38a21"
+    },
+    {
+      "path": "skills/system/repo-self/session-continuity/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a50dad774ed54d0c4b73bc728f5361ef0e4aeaca"
+    },
+    {
+      "path": "skills/system/repo-self/session-continuity/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e84b422bde27a0d98a68e1cf6c8f231c998073ac"
+    },
+    {
+      "path": "skills/system/repo-self/tool-intelligence/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "bbc3e8e74cc90930b52d76a73a8383dd5381fca4"
+    },
+    {
+      "path": "skills/system/repo-self/tool-intelligence/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ea160de0c08ad8cc093e4805464fb1d247b7d8d9"
+    },
+    {
+      "path": "skills/system/repo-self/workflow-quality/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d4a2429c7979c0fd07e1bb8b482362e07cd33b5a"
+    },
+    {
+      "path": "skills/system/repo-self/workflow-quality/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6e45ab374ee7a1c914d80fb6aff378ad9eac2175"
+    },
+    {
+      "path": "skills/work/comms/visual-technical-report/docs.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ad9d69a2545fc18a33f9fd8394c3bab786eb7dcd"
+    },
+    {
+      "path": "skills/work/comms/visual-technical-report/notebook.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "27dcc588c37f6cec37a416f4fd05b339872c95f8"
+    },
+    {
+      "path": "skills/work/comms/visual-technical-report/Skill.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3b072f4c1c942665ce5d6fbf0cdba8e7fd791c69"
+    },
+    {
+      "path": "style.css",
+      "status": "modified",
+      "ancestor_blob_sha": "1d3d961cd0aab38136e96e190d90058441708874",
+      "current_main_blob_sha": "dcd6d767f6f221ad9890c83c727e9a00c128a58f"
+    },
+    {
+      "path": "TASK_STATE.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c6280868d4a7b0d20d5496bdfd184d5030ea3640"
+    },
+    {
       "path": "tools/admission-policy.js",
       "status": "added",
       "ancestor_blob_sha": null,
       "current_main_blob_sha": "659d4f8491fa46d82fdf0796334bbd5f716c249d"
     },
     {
+      "path": "tools/agent-input-trust-policy.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b44f4d1b67fd6a7f1b7361cab4326d5d729a6eb3"
+    },
+    {
+      "path": "tools/autonomous-command-authority.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "2cb750999d83eef86ea0bda82b9f90aa979ac1af"
+    },
+    {
+      "path": "tools/autonomous-operation-ledger-postgres.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8ac385a42233506c203fba8c575c15d82452262f"
+    },
+    {
+      "path": "tools/base-watchdog.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ece7ac4239296bbd7f83da254334a69221ec3376"
+    },
+    {
+      "path": "tools/baselines/pr205-skill-manifest.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "53294f1f5f6bb31731bfb31e1c9a44c9902161ce"
+    },
+    {
       "path": "tools/baselines/pr205-tree.json",
       "status": "added",
       "ancestor_blob_sha": null,
       "current_main_blob_sha": "e4545387b611fdacb44766f8ac462a6257b46206"
+    },
+    {
+      "path": "tools/check.js",
+      "status": "modified",
+      "ancestor_blob_sha": "871e2e84ab64f5315061f7e801ff34182730ac8d",
+      "current_main_blob_sha": "ea890603ae683302974fd54e1de3313d81945597"
+    },
+    {
+      "path": "tools/ci-gate.sh",
+      "status": "modified",
+      "ancestor_blob_sha": "13dca9239b5b5ec282d2e0db9c40329d00e120ef",
+      "current_main_blob_sha": "620be3815ea974555c16455745e303775d684de3"
+    },
+    {
+      "path": "tools/ci/build-nds.sh",
+      "status": "modified",
+      "ancestor_blob_sha": "c554c3722e1f5384f129471bc463a5267bbdf887",
+      "current_main_blob_sha": "df00242204dff8b677c3136c23859249127f29ab"
+    },
+    {
+      "path": "tools/ci/lib/adb-guard.sh",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0e24d250debb459c3c33fc748acc108aee50fe38"
+    },
+    {
+      "path": "tools/ci/pr-freshness.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9a34a79eaa0997655c22b514ec3fb964c7710e49"
+    },
+    {
+      "path": "tools/ci/prepare-web.sh",
+      "status": "modified",
+      "ancestor_blob_sha": "dcab573ea0e5ca9fd81f9c621683ce28ed6f1f10",
+      "current_main_blob_sha": "52a29255f0c80311aec65fe8bf7a17e3c176820c"
+    },
+    {
+      "path": "tools/ci/sim-test.sh",
+      "status": "modified",
+      "ancestor_blob_sha": "06b2d05c310ad4fe824f9e5a96080dbf7f53a7d4",
+      "current_main_blob_sha": "26f8f0337fd2f2a28ded753b7277bfab2316bd5f"
+    },
+    {
+      "path": "tools/claude-session-bridge.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "6a08824519c285310a502a336d475b7326808518"
+    },
+    {
+      "path": "tools/dependency-impact.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "58cdc98deb073584ac5b8afcd48dd8567afcdc9c"
+    },
+    {
+      "path": "tools/file-guardrails-check.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ba8329cbf4f78a8f34afcdcd3e0a3aa530200228"
+    },
+    {
+      "path": "tools/file-guardrails.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1d9bf1744b1f8a73210ab877ef19304f4404799c"
+    },
+    {
+      "path": "tools/file-guardrails.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "79a66001bc1679957ec3e003dc8f3f93ec96d551"
+    },
+    {
+      "path": "tools/file-roles.d/flux-sim-adb-guard.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ab1b00bd2a9bcdf44a3e882f518bd4025c1301b9"
+    },
+    {
+      "path": "tools/file-roles.d/immutable-ancestor-terminology.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1c85445c1d4fba158c549f796561a9f663387218"
+    },
+    {
+      "path": "tools/file-roles.d/README.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a8038627bdc77a9a4b487006aede789c49abc41b"
     },
     {
       "path": "tools/file-roles.json",
@@ -764,37 +2679,253 @@
       "path": "tools/gen-codemap.js",
       "status": "modified",
       "ancestor_blob_sha": "6ff2958c648bb32fc324af0d971e9c35a18b2f78",
-      "current_main_blob_sha": "7a428ce8d9a895f13900802044c0a0f9515ad6fc"
+      "current_main_blob_sha": "931a2c612728b42ce8f85a3db5b4bdb92ac78e61"
+    },
+    {
+      "path": "tools/github-pr-mutation-adapter.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "116356d0ddfa94c9c759290ef4430d4cb5f56d12"
+    },
+    {
+      "path": "tools/github-stack-evidence.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "fa69cc9f50b2e991dd9a75a92d06760b5f65fe17"
+    },
+    {
+      "path": "tools/lane-check.py",
+      "status": "modified",
+      "ancestor_blob_sha": "c6f451deac686ed7a86a8ae0312cace0c63b9a70",
+      "current_main_blob_sha": "b2d3b92fdde7ed7a81d7e00fe3d2ecd4a63a9eaf"
+    },
+    {
+      "path": "tools/lanes.json",
+      "status": "modified",
+      "ancestor_blob_sha": "584105d68b3f347dfa10354743d4c6eb5f4ce65c",
+      "current_main_blob_sha": "f0558a4b5581c015b067a6fc0f2177058edf4147"
+    },
+    {
+      "path": "tools/make-now.js",
+      "status": "modified",
+      "ancestor_blob_sha": "3cfabd9b04b309063e551b49243e8aecbbaa9f94",
+      "current_main_blob_sha": "77b1be567eede745f8768823aba9640260a9d93c"
     },
     {
       "path": "tools/merge-guard.js",
       "status": "modified",
       "ancestor_blob_sha": "a62236b878e47c74c9567ce82a2787c9edfcf886",
-      "current_main_blob_sha": "1b329a15b3dd6165c504b9a581f47bc2e9cac70f"
+      "current_main_blob_sha": "cbe730a169d786c009e258daea096d3a7b6b1a1a"
     },
     {
       "path": "tools/merge-guard.sh",
       "status": "modified",
       "ancestor_blob_sha": "18354faa281fb62ad03ec908ba539a681e2ca170",
-      "current_main_blob_sha": "fbafe85e22657a4fee9507967a3f4e88b3d7e3c0"
+      "current_main_blob_sha": "e1910b1560ee00552ae5846c1c282fd671c3a4dd"
+    },
+    {
+      "path": "tools/nds-core/README.md",
+      "status": "modified",
+      "ancestor_blob_sha": "db60f42deb61796a9df199cf548b69363e7643d8",
+      "current_main_blob_sha": "c6ab074e6e27f015af3e10bd39563379ed589bb0"
+    },
+    {
+      "path": "tools/nds-rust/build-web.sh",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "dcc91ef3a11bc65c845a099567bbd33fbe44595d"
+    },
+    {
+      "path": "tools/nds-rust/Cargo.toml",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "49413c80692fe20607f3e502aa68a4e338fdd691"
+    },
+    {
+      "path": "tools/nds-rust/LICENSE-MIT",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "02c0bf950c44e79f12cc4c19872fb4e44a079d17"
+    },
+    {
+      "path": "tools/nds-rust/README.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "bb7ba8ab9085f53ae16cf0cd596154fe7f24190a"
+    },
+    {
+      "path": "tools/nds-rust/src/bus.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "bdb06eb217bca7449c562705f8bc355e10d57224"
+    },
+    {
+      "path": "tools/nds-rust/src/cpu.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "2e746b95b630fea9c81b0297c097a21cb1d534bd"
+    },
+    {
+      "path": "tools/nds-rust/src/gpu3d.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e0572b4280c230234503c9884d79a1fa3d27ce3b"
+    },
+    {
+      "path": "tools/nds-rust/src/key1.bin",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "adedf40738e7e1c3f51074156b2537565a6e0b7b"
+    },
+    {
+      "path": "tools/nds-rust/src/key1.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a4e1a1e46a86b4b0017f4f8a657db08e59cc3a36"
+    },
+    {
+      "path": "tools/nds-rust/src/lib.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "2752b76ea2492cc150292f70e8f053149d379785"
+    },
+    {
+      "path": "tools/nds-rust/src/ppu.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e9dd7c5f9f83890bf974da2c7a27ef992d0bf103"
+    },
+    {
+      "path": "tools/nds-rust/src/render3d.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a27d4edbe42b6ee9d203135040edbf1fa3368331"
+    },
+    {
+      "path": "tools/nds-rust/src/state.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1442ed936d4a28d4d3ad9aeb5e0ca933b29bb6e8"
+    },
+    {
+      "path": "tools/nds-rust/src/wasm.rs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "af2fa2a9d3c877f2e7772dc9e1201040b5a23483"
+    },
+    {
+      "path": "tools/nds-rust/THIRD_PARTY_NOTICES.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "551118d35f830ce2d9765de5748d2d815bf31198"
+    },
+    {
+      "path": "tools/nds-rust/wasm-smoke.mjs",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e993820a253b15fc954cbbcc8a2871149501069a"
+    },
+    {
+      "path": "tools/operator-decision-engine.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a2a121c26d7251bbf0e6e00ae4ac9f9726107bb2"
+    },
+    {
+      "path": "tools/registry-shards.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "c0dafd9f0f3645c002c8679b09bde6096fa654d6"
+    },
+    {
+      "path": "tools/repo-bottleneck-engine.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f88b57ee96e770d01eebc37a79c0dfa042a8614a"
+    },
+    {
+      "path": "tools/repo-conveyor-execution-guard.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "bb6e207e710c5e6bcfa187b9562d98d90ce33c12"
+    },
+    {
+      "path": "tools/repo-conveyor-topology.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "923239164a60f28fae1acc2f85c80a3fdf66926c"
+    },
+    {
+      "path": "tools/script-admission.d/flux-sim-adb-guard.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ea41405fd662e31280b93fd0f63195ac90a0bd23"
+    },
+    {
+      "path": "tools/script-admission.d/immutable-ancestor-terminology.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4ea71ac92f1f5c5d48d3415f4c673cf9afcc8d6a"
+    },
+    {
+      "path": "tools/script-admission.d/nds-rust-core.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ee8cab094f3ba52231068b13b665c9a8a9d1ad49"
+    },
+    {
+      "path": "tools/script-admission.d/nino-library-reader.json",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "a1e0872d35ced0fd47dbbfb02951117f6cedaa77"
+    },
+    {
+      "path": "tools/script-admission.d/README.md",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8ea93d3bf06751b55282834066bc643ccad1160a"
     },
     {
       "path": "tools/script-admission.json",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "8ae6cfe0889c2056b3fd5251fdf5323c7a843cdc"
+      "current_main_blob_sha": "830ca868958f3b0da3ca7c2b2ff70a3a6e6ec8a5"
     },
     {
       "path": "tools/script-filter.js",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "393a75787b452417eb4cd88c42bee5f76906210a"
+      "current_main_blob_sha": "a1e44bd4f15b598f492ee3e3f1fac95ddb95c624"
     },
     {
       "path": "tools/script-filter.test.js",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "55049e9ddb868ea3a166286af7e928d2269c0b67"
+      "current_main_blob_sha": "4558f7ed2dab7d5b94539d9df9345ff51c25143c"
+    },
+    {
+      "path": "tools/sql/autonomous-operation-ledger.sql",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "0d4a570e1656c56cdc0db02c17320708a9c0b924"
+    },
+    {
+      "path": "tools/task-envelope.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "b4eb0b37a6cb5334bc4d14a941843ed0c9e4a33d"
+    },
+    {
+      "path": "tools/task-envelope.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d2c37a2f6bd439b0071efa11e14144ad5cc74c1d"
+    },
+    {
+      "path": "tools/terminal-agent-loop-policy.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4f50ccc3526e103ef4dd995ea5e633ce09268f0c"
     },
     {
       "path": "tools/terminal-agent-workspace.sh",
@@ -806,25 +2937,301 @@
       "path": "tools/test/admission-policy.test.js",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "3f942c2cdcaf75a44b155ca0a3f60bc3a968fe7f"
+      "current_main_blob_sha": "6bc6d5dd5a8845d997032daf63d59f2b5e94e86e"
+    },
+    {
+      "path": "tools/test/agent-input-trust-policy.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "36dd7b288960900cf0ae94f6bf8079785449fe7f"
+    },
+    {
+      "path": "tools/test/android-ci-trigger.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "fedbb6e923504d921b3bc809b0719da0ecaa7de8"
+    },
+    {
+      "path": "tools/test/answer-stream.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e0448b3075ab820bac93af05b2d236d9d768fedf"
+    },
+    {
+      "path": "tools/test/apk-compat.test.sh",
+      "status": "modified",
+      "ancestor_blob_sha": "367ad46077f31304d4597e9b62bed246ecddb12d",
+      "current_main_blob_sha": "5312b64eec9599e894c742a0365bbeb9b78812f5"
+    },
+    {
+      "path": "tools/test/autonomous-command-authority.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1b4e2e7fda576e75c50d47d13f62088c7b38a601"
+    },
+    {
+      "path": "tools/test/autonomous-operation-ledger-postgres.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "aa48232c6e5fd48b9a4c00453f2cb6f21cc5871b"
+    },
+    {
+      "path": "tools/test/base-watchdog.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "37a480379ab885894d4a76cc7e5b0c1e86602511"
+    },
+    {
+      "path": "tools/test/ci-freshness.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "231c654b6ba4dc8344be3b3e7c4843c66492f91b"
+    },
+    {
+      "path": "tools/test/claude-session-bridge.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "38a586d278d312bf298f16ef940ad53371803efc"
+    },
+    {
+      "path": "tools/test/dependency-impact.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4d470b21636bad35b3711be98ffad598bd36c2e7"
+    },
+    {
+      "path": "tools/test/gh-branch.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "febf2714bd91d43e15cfa30fd875b9faec368b90",
+      "current_main_blob_sha": "ceaca40251012ce57a09239d3e98d05b4b493856"
+    },
+    {
+      "path": "tools/test/github-agent-write-target.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3eef77c468fa80cb963c5ed23d44e9cdd2c61013"
+    },
+    {
+      "path": "tools/test/github-pr-mutation-adapter.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9c43021f0bc16af0b8e9634946eb4e3505601a19"
+    },
+    {
+      "path": "tools/test/github-stack-evidence.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "3d2834f975fc311e360656d5bab12361567c9335"
+    },
+    {
+      "path": "tools/test/knowledge-reader-browser.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "9369d803117afb4415ed2716475260b953f7317e"
+    },
+    {
+      "path": "tools/test/knowledge-reader.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "5568010df5b14c334595abc7beaee95f346c9209"
+    },
+    {
+      "path": "tools/test/lib-health.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "cfeebb4c317f7e42b8e52081304a7bb33be48351"
+    },
+    {
+      "path": "tools/test/llm-native.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "0884987c01489dc930171d175b34b61c82f001f0",
+      "current_main_blob_sha": "0384e24b6f7d8d072e1484d2f69d12d7a50a49ba"
     },
     {
       "path": "tools/test/merge-guard.test.js",
       "status": "modified",
       "ancestor_blob_sha": "f53ab706b3c25c0178ad0e4c2c276a57e7c2289d",
-      "current_main_blob_sha": "042beb63ea7399252523a8470d54384037a531a3"
+      "current_main_blob_sha": "38018976e17558adc64aec4e28d3b8a5e4fb73ed"
+    },
+    {
+      "path": "tools/test/native-mock.js",
+      "status": "modified",
+      "ancestor_blob_sha": "93cd53a90061fd0019c33f5ebd2bc127156fc0af",
+      "current_main_blob_sha": "458922061b63eb5747ef3a8ac904645e70a63d34"
+    },
+    {
+      "path": "tools/test/nds-core-contract.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "12d70d59631f4f09edb254e6145303a4f956b436",
+      "current_main_blob_sha": "579073b082c256c795a9d9198bf09fabc7c9ea2d"
+    },
+    {
+      "path": "tools/test/nds-flow.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "e297c5a8ea328e0679c6d01cdc35023bc99182d6",
+      "current_main_blob_sha": "e444c5331bfe43fb5175920a532b1ddc9b95cd33"
+    },
+    {
+      "path": "tools/test/nds-freebios.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "d1750c2785396e7889fb00920f0d555f098892d8",
+      "current_main_blob_sha": "ca32b3596153a3751ddfba4d2e381983052680d6"
+    },
+    {
+      "path": "tools/test/nds-import.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "5d953715a680be369e1fe81c87d16ca3dd6e9cff",
+      "current_main_blob_sha": "439dd4b4a1cb9d533a6617b3a9aa5e11346b47f0"
+    },
+    {
+      "path": "tools/test/nds-library.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "cb4b0715dbd4b355c2dbc8c39e4d2585a0c70f6d",
+      "current_main_blob_sha": "d6f7da48062b2034133d4c609d84ec4760d912f0"
+    },
+    {
+      "path": "tools/test/nds-optional-firmware.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "d5102ff24e291d4368da5cb90fc01cde6480f896",
+      "current_main_blob_sha": "3bdc93be0bb2ec62d658e011458cdd55051ae956"
+    },
+    {
+      "path": "tools/test/nds-player.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "000ffd2079442436b4f424146db85f0e808c253a",
+      "current_main_blob_sha": "5c5cbfd2975a65634a652c33c3300c08bd74d7bf"
+    },
+    {
+      "path": "tools/test/nds-playtest.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "587da62096593cc9d6424e178705d3922f07b646",
+      "current_main_blob_sha": "351dfb1ea577f324c0d7b60342c97cca71f9a5ad"
+    },
+    {
+      "path": "tools/test/nds-rust-contract.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "d8062b387bab4df95d67ad83dcd04c3b0b5359ea"
+    },
+    {
+      "path": "tools/test/nds-rust-flow.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "f17eaf7551518e386bec9ea2d65963b5a414fb60"
+    },
+    {
+      "path": "tools/test/nds-rust-hle.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "fefc72df6814250391c5c4db7bbd02598137e5f0"
+    },
+    {
+      "path": "tools/test/nds-rust-import.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "614e46c642c8624badcad29916d48b25b1d747de"
+    },
+    {
+      "path": "tools/test/nds-rust-optional-firmware.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "8cae93c756d901272232c5f27eb82934002e28e1"
+    },
+    {
+      "path": "tools/test/nds-rust-player.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "95e81cb7098afcc826def463721b215cf8b6efc9"
+    },
+    {
+      "path": "tools/test/nds-rust-playtest.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "751ce464cd954d192da3a65fe67850d281128775"
+    },
+    {
+      "path": "tools/test/operator-decision-engine.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "ac6ea5351b0ca8a3a0d7cadd755f2a5e24e3371b"
+    },
+    {
+      "path": "tools/test/pr205-system-registry.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "be1206c0179482cd3f403253ad275ca414d26826"
+    },
+    {
+      "path": "tools/test/registry-shards.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "4e006218b65b90239f499fa0b70f976ea89012f5"
+    },
+    {
+      "path": "tools/test/repo-bottleneck-engine.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1e99ebab250d43b4eb8815bb34d527bbfe3e7042"
+    },
+    {
+      "path": "tools/test/repo-conveyor-execution-guard.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "1d88f8dd013df80fe5209dbfb3f7a2c018422344"
+    },
+    {
+      "path": "tools/test/repo-conveyor-topology.test.js",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "99e99f9afa7c575ab9532fa50d3499d4d1a7deea"
+    },
+    {
+      "path": "tools/test/sim-test-adb-guard.test.sh",
+      "status": "added",
+      "ancestor_blob_sha": null,
+      "current_main_blob_sha": "e87a343d98206c8ff11e07a3116cb31065557403"
+    },
+    {
+      "path": "tools/test/term-agent-github.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "433864f8fe07ef830de25b758ad12b68ec105f03",
+      "current_main_blob_sha": "2259a4fe6da2def1cdf69f143e34a6d98bf7c1bc"
+    },
+    {
+      "path": "tools/test/term-agent.test.js",
+      "status": "modified",
+      "ancestor_blob_sha": "61c744820094b3756beaa8aa4ba0883562abdbe2",
+      "current_main_blob_sha": "b47d38755eceb59019e59c983a1899e1314cbf09"
     },
     {
       "path": "tools/test/terminal-agent-workspace.test.js",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "1f4c35b6f1efca1efffe35d2dadb996215e07052"
+      "current_main_blob_sha": "21b9fa13649799ea189b60da02cfe90ae4176017"
     },
     {
       "path": "tools/test/web.test.js",
       "status": "modified",
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
       "current_main_blob_sha": "3069dcdbd207cde95fc1cee14341bd25aa158dc5"
+    },
+    {
+      "path": "tools/TESTS.md",
+      "status": "modified",
+      "ancestor_blob_sha": "4fc3c9e48fbe7c5be338a293717141fbb2e56136",
+      "current_main_blob_sha": "cfccf86d2b865f4f5cbabc2ab69ce973ecf243ad"
+    },
+    {
+      "path": "tools/verify-all.sh",
+      "status": "modified",
+      "ancestor_blob_sha": "ba2995cf0f00544556886564511275f94947ba90",
+      "current_main_blob_sha": "30bade62f9dfb508c67c1a783ee7aef2b5dfee69"
+    },
+    {
+      "path": "version.js",
+      "status": "modified",
+      "ancestor_blob_sha": "f93881fa0d1a643075096aba6bcf4c36fc6965dd",
+      "current_main_blob_sha": "243c48fcb2dd32ed79b689f560407ca3603f2ef6"
     }
   ],
   "files": [
@@ -852,8 +3259,8 @@
       "mode": "100644",
       "size_bytes": 5879,
       "ancestor_blob_sha": "24c58069242e52e280789419304d1e8d6f139258",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "24c58069242e52e280789419304d1e8d6f139258"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "7bb4e3a34268e83d79fba513b41a3eb3a1ffee9f"
     },
     {
       "path": ".github/workflows/android.yml",
@@ -861,8 +3268,8 @@
       "mode": "100644",
       "size_bytes": 18974,
       "ancestor_blob_sha": "d8ebd1fb776aa96e4ffd81e7bf33ea5962f0ba6f",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d8ebd1fb776aa96e4ffd81e7bf33ea5962f0ba6f"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "40ca446aeee8015948200a93d6934c7ba26f37d5"
     },
     {
       "path": ".github/workflows/house-notify.yml",
@@ -871,7 +3278,7 @@
       "size_bytes": 5872,
       "ancestor_blob_sha": "eae582338d709a3b2d60191353bec23771da5fe6",
       "current_main_status": "modified",
-      "current_main_blob_sha": "15ffd70f2ed5f4b0d94a294bc25ad6432df6ab6a"
+      "current_main_blob_sha": "f637f4c47d6a6cf15dc71c26875db67565e4edd7"
     },
     {
       "path": ".github/workflows/model-release.yml",
@@ -888,7 +3295,7 @@
       "mode": "100644",
       "size_bytes": 2330,
       "ancestor_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127",
-      "current_main_status": "unchanged",
+      "current_main_status": "modified",
       "current_main_blob_sha": "cd161b2a3e82069580d2fe94976ab9ec2a8e00cd"
     },
     {
@@ -897,8 +3304,8 @@
       "mode": "100644",
       "size_bytes": 6633,
       "ancestor_blob_sha": "1eeca431443a122b581702d6d5ac151701598877",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "1eeca431443a122b581702d6d5ac151701598877"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "5287d49586e309c5454ca1ab1c7842eea5476453"
     },
     {
       "path": ".github/workflows/unpack-zip.yml",
@@ -906,8 +3313,8 @@
       "mode": "100644",
       "size_bytes": 7726,
       "ancestor_blob_sha": "a65accff1b5e3b06afc60c072866a0f5ae89049e",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "a65accff1b5e3b06afc60c072866a0f5ae89049e"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "4ef77d502d203199eb8232fc1cf96826c9cfd1db"
     },
     {
       "path": ".github/workflows/อ่านก่อน.txt",
@@ -924,8 +3331,8 @@
       "mode": "100644",
       "size_bytes": 812,
       "ancestor_blob_sha": "b4d640d388d714d1fcf5611481d635bb671f8cf3",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "b4d640d388d714d1fcf5611481d635bb671f8cf3"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "438fc9171f36696af8fdd654cb210d6b9701fdb3"
     },
     {
       "path": ".nojekyll",
@@ -943,7 +3350,7 @@
       "size_bytes": 27144,
       "ancestor_blob_sha": "3d16039cba3803cd826d696aeb8a83ebe97c67cd",
       "current_main_status": "modified",
-      "current_main_blob_sha": "d890c523b957cde104389d87132883c1b6d9cf8a"
+      "current_main_blob_sha": "fd89cb09406a06d39046f84428547e8f28d5031e"
     },
     {
       "path": "ai/README.md",
@@ -969,8 +3376,8 @@
       "mode": "100644",
       "size_bytes": 3961,
       "ancestor_blob_sha": "70b4b8fa2ab99d8d97a8e7005a408dde30e37335",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "70b4b8fa2ab99d8d97a8e7005a408dde30e37335"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "f7cb185beb6cec7f1915ec7514fba2a851737075"
     },
     {
       "path": "android/app/src/main/AndroidManifest.xml",
@@ -1041,8 +3448,8 @@
       "mode": "100644",
       "size_bytes": 88908,
       "ancestor_blob_sha": "9cf5d25d127a1e6eccd6d783d6118308179c42f0",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "9cf5d25d127a1e6eccd6d783d6118308179c42f0"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "3698636cc0ca9a66d558ae26a3950685397dce23"
     },
     {
       "path": "android/app/src/main/assets/home/room/door-strip-8.webp",
@@ -1356,8 +3763,8 @@
       "mode": "100644",
       "size_bytes": 13921,
       "ancestor_blob_sha": "1821e22aa2adbfc3b32951416c56dd9e4b747b90",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "1821e22aa2adbfc3b32951416c56dd9e4b747b90"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "f1c5146f5cd7b654b3643b299c7698a26b7c821c"
     },
     {
       "path": "android/app/src/main/assets/store/index.html",
@@ -1365,8 +3772,8 @@
       "mode": "100644",
       "size_bytes": 7383,
       "ancestor_blob_sha": "ad23e74724d01a52703f2e04b00876170f0673a4",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "ad23e74724d01a52703f2e04b00876170f0673a4"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "175dcee99657bb50834df6d6f96412dacbad90c5"
     },
     {
       "path": "android/app/src/main/java/app/nino/ActiveLlmGeneration.kt",
@@ -1527,8 +3934,8 @@
       "mode": "100644",
       "size_bytes": 25003,
       "ancestor_blob_sha": "7370569d82f516134b42e5ffc65e77c04476406d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "7370569d82f516134b42e5ffc65e77c04476406d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "4b57b3d74b904b80860760c0d24ffc5236d7bc4f"
     },
     {
       "path": "android/app/src/main/java/app/nino/LiveAssets.kt",
@@ -1554,8 +3961,8 @@
       "mode": "100644",
       "size_bytes": 23616,
       "ancestor_blob_sha": "99176b8bf18860a0e63263ba7963fdd9d4092833",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "99176b8bf18860a0e63263ba7963fdd9d4092833"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "3e149fa78c90794adba0efe4d720eda78cacda60"
     },
     {
       "path": "android/app/src/main/java/app/nino/NativeBridge.kt",
@@ -1563,8 +3970,8 @@
       "mode": "100644",
       "size_bytes": 39796,
       "ancestor_blob_sha": "9a99a67145107b7d7eb638aed0ef40105a938054",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "9a99a67145107b7d7eb638aed0ef40105a938054"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "b46c0842db456ebc3dba2496d0703b474e41e4e5"
     },
     {
       "path": "android/app/src/main/java/app/nino/NinoApp.kt",
@@ -1572,8 +3979,8 @@
       "mode": "100644",
       "size_bytes": 3782,
       "ancestor_blob_sha": "57c4bb2267d7a26f88ef48b68932511bec578cce",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "57c4bb2267d7a26f88ef48b68932511bec578cce"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "5548ee47fb37782ff89ba68ea243b5e36e0cbda2"
     },
     {
       "path": "android/app/src/main/java/app/nino/NinoLlm.kt",
@@ -1581,8 +3988,8 @@
       "mode": "100644",
       "size_bytes": 15579,
       "ancestor_blob_sha": "d01f9fc8ac8b32bff9038c777aafdd15a63882dc",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d01f9fc8ac8b32bff9038c777aafdd15a63882dc"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "99c48d60e34e24998ba05dd4515e41201a2232ea"
     },
     {
       "path": "android/app/src/main/java/app/nino/PlaybackService.kt",
@@ -1680,8 +4087,8 @@
       "mode": "100644",
       "size_bytes": 3537,
       "ancestor_blob_sha": "f7f674dabda5c7f835f17a200d2aff2ba394b3f4",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "f7f674dabda5c7f835f17a200d2aff2ba394b3f4"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "28f0f653c933b304afcae1ff6f34b9f76e7e26b2"
     },
     {
       "path": "android/app/src/sim/res/drawable/sim_wallpaper.xml",
@@ -1707,8 +4114,8 @@
       "mode": "100644",
       "size_bytes": 3507,
       "ancestor_blob_sha": "56cb5483745524a137906feab6b333ed59d07aa4",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "56cb5483745524a137906feab6b333ed59d07aa4"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "9840bfa515f81a3d3c5726d29d658e01d56a56b8"
     },
     {
       "path": "android/app/src/test/java/app/nino/NativeVaultPolicyTest.kt",
@@ -1752,8 +4159,8 @@
       "mode": "100644",
       "size_bytes": 18974,
       "ancestor_blob_sha": "d8ebd1fb776aa96e4ffd81e7bf33ea5962f0ba6f",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d8ebd1fb776aa96e4ffd81e7bf33ea5962f0ba6f"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "40ca446aeee8015948200a93d6934c7ba26f37d5"
     },
     {
       "path": "android/ci/nds-room-tests.yml",
@@ -1761,7 +4168,7 @@
       "mode": "100644",
       "size_bytes": 2330,
       "ancestor_blob_sha": "157b0c1a8821a99c2fae5a9b608b9c7fa0fb4127",
-      "current_main_status": "unchanged",
+      "current_main_status": "modified",
       "current_main_blob_sha": "cd161b2a3e82069580d2fe94976ab9ec2a8e00cd"
     },
     {
@@ -1770,8 +4177,8 @@
       "mode": "100644",
       "size_bytes": 6633,
       "ancestor_blob_sha": "1eeca431443a122b581702d6d5ac151701598877",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "1eeca431443a122b581702d6d5ac151701598877"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "5287d49586e309c5454ca1ab1c7842eea5476453"
     },
     {
       "path": "android/ci/unpack-zip.yml",
@@ -1779,8 +4186,8 @@
       "mode": "100644",
       "size_bytes": 7726,
       "ancestor_blob_sha": "a65accff1b5e3b06afc60c072866a0f5ae89049e",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "a65accff1b5e3b06afc60c072866a0f5ae89049e"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "4ef77d502d203199eb8232fc1cf96826c9cfd1db"
     },
     {
       "path": "android/core-tests/Javac.java",
@@ -2068,7 +4475,7 @@
       "size_bytes": 48486,
       "ancestor_blob_sha": "acbefa1d6900ba07b842b6d3b7ac9d258f81f08f",
       "current_main_status": "modified",
-      "current_main_blob_sha": "772a98f0c2feb51e048f58914b7a1a531a4ba542"
+      "current_main_blob_sha": "8eaa460d061975a51c1fbdece13327a368c2e063"
     },
     {
       "path": "code-brain.js",
@@ -2094,8 +4501,8 @@
       "mode": "100644",
       "size_bytes": 92279,
       "ancestor_blob_sha": "0294ab92d3b84e6573d8e3b723a0a93ce0a02cf3",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "0294ab92d3b84e6573d8e3b723a0a93ce0a02cf3"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "0f4fd9789556bfb4ebd2d854a0b23e4aa5b38709"
     },
     {
       "path": "docs/ANDROID_ARM64_CANCELLATION_TEST.md",
@@ -2130,8 +4537,8 @@
       "mode": "100644",
       "size_bytes": 22341,
       "ancestor_blob_sha": "0520737b49d19c868f706c541dd8a4b627aba905",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "0520737b49d19c868f706c541dd8a4b627aba905"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "1f76461ca9e8027d91a531389576522a8a5e2684"
     },
     {
       "path": "docs/MULTI_BRAIN_AUDIT.md",
@@ -2139,8 +4546,8 @@
       "mode": "100644",
       "size_bytes": 104695,
       "ancestor_blob_sha": "8e756e547efd1563b8d660890346e91dbffe14dc",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "8e756e547efd1563b8d660890346e91dbffe14dc"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "91968a1b51317c2733e0471d854158851e455235"
     },
     {
       "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
@@ -2148,8 +4555,8 @@
       "mode": "100644",
       "size_bytes": 28677,
       "ancestor_blob_sha": "763b1ca17a674d39070d02f8197d6e4d0a589a54",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "763b1ca17a674d39070d02f8197d6e4d0a589a54"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "4bc275eeb792577c9b4f25a91a3ef0b7043ec141"
     },
     {
       "path": "docs/plans/NINO-process-plan.md",
@@ -2175,8 +4582,8 @@
       "mode": "100644",
       "size_bytes": 7608,
       "ancestor_blob_sha": "8385d18d06799c364780c42485d687db5b30d607",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "8385d18d06799c364780c42485d687db5b30d607"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "3c44e9b005b7c42354b127502b52f3723a589620"
     },
     {
       "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
@@ -2184,8 +4591,8 @@
       "mode": "100644",
       "size_bytes": 16137,
       "ancestor_blob_sha": "8a1d57b6c6f4f4dfb02954d595ff74905e9bec8a",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "8a1d57b6c6f4f4dfb02954d595ff74905e9bec8a"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "1b93a39d90e5a5d9f31dd1b7004c961e62504c10"
     },
     {
       "path": "games/nds/app.js",
@@ -2193,8 +4600,8 @@
       "mode": "100644",
       "size_bytes": 24795,
       "ancestor_blob_sha": "5c9190a5436683baffe64a00ec1d05441b2112ec",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "5c9190a5436683baffe64a00ec1d05441b2112ec"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "f6fcb4a2610260db97f6e38578a03db45eff520e"
     },
     {
       "path": "games/nds/bios-free/drastic_bios_arm7.bin",
@@ -2202,8 +4609,8 @@
       "mode": "100644",
       "size_bytes": 16384,
       "ancestor_blob_sha": "adffb53a43f521994acc7ab2fcea00ba4692f269",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "adffb53a43f521994acc7ab2fcea00ba4692f269"
+      "current_main_status": "deleted",
+      "current_main_blob_sha": null
     },
     {
       "path": "games/nds/bios-free/drastic_bios_arm9.bin",
@@ -2211,8 +4618,8 @@
       "mode": "100644",
       "size_bytes": 4096,
       "ancestor_blob_sha": "95c330d0b3c981b9b127c65fef5917d828fb7681",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "95c330d0b3c981b9b127c65fef5917d828fb7681"
+      "current_main_status": "deleted",
+      "current_main_blob_sha": null
     },
     {
       "path": "games/nds/bios-free/LICENSE.txt",
@@ -2220,8 +4627,8 @@
       "mode": "100644",
       "size_bytes": 1431,
       "ancestor_blob_sha": "6f8445ca50dd8b94933ad04218067b6da655a603",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "6f8445ca50dd8b94933ad04218067b6da655a603"
+      "current_main_status": "deleted",
+      "current_main_blob_sha": null
     },
     {
       "path": "games/nds/bios-hashes.json",
@@ -2229,8 +4636,8 @@
       "mode": "100644",
       "size_bytes": 469,
       "ancestor_blob_sha": "6deea1e4186fec3b082329aaaa1b47f9377b794a",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "6deea1e4186fec3b082329aaaa1b47f9377b794a"
+      "current_main_status": "deleted",
+      "current_main_blob_sha": null
     },
     {
       "path": "games/nds/core-contract.js",
@@ -2247,8 +4654,8 @@
       "mode": "100644",
       "size_bytes": 6859,
       "ancestor_blob_sha": "88613746aa30f4cd210246aa9fbe047763c4ca79",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "88613746aa30f4cd210246aa9fbe047763c4ca79"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2043f720233e81774edc7db4c7285649a48bd1d5"
     },
     {
       "path": "games/nds/fonts/fusion10-th.woff2",
@@ -2283,8 +4690,8 @@
       "mode": "100644",
       "size_bytes": 8391,
       "ancestor_blob_sha": "ddbceef864a8c00d4b680c76040944e7ff7fd6be",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "ddbceef864a8c00d4b680c76040944e7ff7fd6be"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "7ca7b169c9bcbbdffa6c61775c1d7f8eed37b2f1"
     },
     {
       "path": "games/nds/native-save.js",
@@ -2292,8 +4699,8 @@
       "mode": "100644",
       "size_bytes": 2320,
       "ancestor_blob_sha": "fcd90135f628258551bd437d75aab5d3cde0e86e",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "fcd90135f628258551bd437d75aab5d3cde0e86e"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "9bc53cfbfc6b5101490748e58fa4c5150cf82d68"
     },
     {
       "path": "games/nds/NOTICE.txt",
@@ -2301,8 +4708,8 @@
       "mode": "100644",
       "size_bytes": 1853,
       "ancestor_blob_sha": "4fff6875e19dcf8030eaed317490002206c189c2",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "4fff6875e19dcf8030eaed317490002206c189c2"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "993ab0aeb9ca8c193f5805c97ec9cf4724a09ba7"
     },
     {
       "path": "games/nds/player.css",
@@ -2310,8 +4717,8 @@
       "mode": "100644",
       "size_bytes": 8257,
       "ancestor_blob_sha": "f5b31a773249b674fa11f914b81c1feb481242fa",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "f5b31a773249b674fa11f914b81c1feb481242fa"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "ae696c6e444fb259569b157213f3f120e154ee98"
     },
     {
       "path": "games/nds/player.js",
@@ -2319,8 +4726,8 @@
       "mode": "100644",
       "size_bytes": 27088,
       "ancestor_blob_sha": "13695afe9a8394a9fa6eceb1b5ae740415e19105",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "13695afe9a8394a9fa6eceb1b5ae740415e19105"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "e8a783bb2425904099b62c6c05146e11997e7c8d"
     },
     {
       "path": "games/outlaw/assets/boot.pack",
@@ -11139,8 +13546,8 @@
       "mode": "100644",
       "size_bytes": 23981,
       "ancestor_blob_sha": "87c1e57a6ca2c0766c6f1f18c3a980889063b959",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "87c1e57a6ca2c0766c6f1f18c3a980889063b959"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "1360bce0ac425dd258af963ef293cbf7ff1bf370"
     },
     {
       "path": "games/outlaw/assets/index-x-7a43tV-19.mjs",
@@ -15207,8 +17614,8 @@
       "mode": "100644",
       "size_bytes": 183847,
       "ancestor_blob_sha": "eed76984481e0add31c3a72dc1e254cf8ea513b0",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "eed76984481e0add31c3a72dc1e254cf8ea513b0"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2d4ae884e52efe75db6d000a08260dadbdcb9779"
     },
     {
       "path": "games/zombie-warehouse/offline-files.json",
@@ -15225,8 +17632,8 @@
       "mode": "100644",
       "size_bytes": 84989,
       "ancestor_blob_sha": "f6d82103c8b878885e50c167b61aff411a6bddb6",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "f6d82103c8b878885e50c167b61aff411a6bddb6"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "3c137459f12a5df45483c90dc93eaec725d0b735"
     },
     {
       "path": "HANDOFF.md",
@@ -15234,8 +17641,8 @@
       "mode": "100644",
       "size_bytes": 183271,
       "ancestor_blob_sha": "388f61278d36b2ddcbfd06b0c4d60f0d240a53cf",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "388f61278d36b2ddcbfd06b0c4d60f0d240a53cf"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a2d386be2d196d834753821a4fd66d5a6a65e8c5"
     },
     {
       "path": "home.json",
@@ -15244,7 +17651,7 @@
       "size_bytes": 7284,
       "ancestor_blob_sha": "5e2c4507184f89eb743b7056d0cc3b08df08f1e3",
       "current_main_status": "modified",
-      "current_main_blob_sha": "508b1526534208dc864da20424d7f6e095f14721"
+      "current_main_blob_sha": "c66f6c66460a001e77cfcc017b797fa3cefac143"
     },
     {
       "path": "house/agent-resource-model.js",
@@ -15288,8 +17695,8 @@
       "mode": "100644",
       "size_bytes": 23201,
       "ancestor_blob_sha": "296355e5a780cc5d41d85b388b41ca62751cfcb7",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "296355e5a780cc5d41d85b388b41ca62751cfcb7"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "041a6e82e1e7a56b74e6d9d362b9fac8d5712c29"
     },
     {
       "path": "house/CHATGPT_CONTINUITY_LOG.md",
@@ -15297,8 +17704,8 @@
       "mode": "100644",
       "size_bytes": 12951,
       "ancestor_blob_sha": "792dabc27918e3c7ccdad2ae77d04f48294e7c9b",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "792dabc27918e3c7ccdad2ae77d04f48294e7c9b"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "28f15e523634425b5c92a28a03f40e1213bab191"
     },
     {
       "path": "house/CODEMAP.md",
@@ -15306,8 +17713,8 @@
       "mode": "100644",
       "size_bytes": 46406,
       "ancestor_blob_sha": "9c8304e25959e40453459f4a460b3c7333e89e06",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "9c8304e25959e40453459f4a460b3c7333e89e06"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "6881a0292f6755f58b1c130357abfc5efb847fc9"
     },
     {
       "path": "house/connector.json",
@@ -15324,8 +17731,8 @@
       "mode": "100644",
       "size_bytes": 19726,
       "ancestor_blob_sha": "81924445188863232dd193cf3bd78e4871b20ff4",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "81924445188863232dd193cf3bd78e4871b20ff4"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "6d5c96e568a15fb79fed770c5101f045f8ef6259"
     },
     {
       "path": "house/conversation-bus.js",
@@ -15333,8 +17740,8 @@
       "mode": "100644",
       "size_bytes": 11441,
       "ancestor_blob_sha": "7c2c76428cba9d3b0a622359f375b398d7d9751d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "7c2c76428cba9d3b0a622359f375b398d7d9751d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "c0663e06e0eaf1d3e5d3de76b301038ab2f87962"
     },
     {
       "path": "house/coordination-model.js",
@@ -15342,8 +17749,8 @@
       "mode": "100644",
       "size_bytes": 7870,
       "ancestor_blob_sha": "5a1753dadded31d359b051fd5a027327233d8170",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "5a1753dadded31d359b051fd5a027327233d8170"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a7bbccb4f4ee4c0c555ddb3dd9ac307029361b68"
     },
     {
       "path": "house/coordinator.js",
@@ -15351,8 +17758,8 @@
       "mode": "100644",
       "size_bytes": 7629,
       "ancestor_blob_sha": "98214062daa39733f6349a07ef9026e60ceffd18",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "98214062daa39733f6349a07ef9026e60ceffd18"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "447f76ec6b294f34071a0d4d2b3a04d8ac1cb26a"
     },
     {
       "path": "house/delivery-store.js",
@@ -15360,8 +17767,8 @@
       "mode": "100644",
       "size_bytes": 5497,
       "ancestor_blob_sha": "aa6b120236eff5722e746488fdd7c06ab2ff99bf",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "aa6b120236eff5722e746488fdd7c06ab2ff99bf"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "ea091699a325a977adb12e8e95a5881d6ee73f52"
     },
     {
       "path": "house/DEVICE-CHECK.md",
@@ -15387,8 +17794,8 @@
       "mode": "100644",
       "size_bytes": 18908,
       "ancestor_blob_sha": "ba2758d326374c6828f6b6225d117841608b7b80",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "ba2758d326374c6828f6b6225d117841608b7b80"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "9864be61f8c0369a8b66a306e6138d6707f8969d"
     },
     {
       "path": "house/LEARNING-CAMPUS.md",
@@ -15414,8 +17821,8 @@
       "mode": "100644",
       "size_bytes": 8804,
       "ancestor_blob_sha": "eb329df4b76c621ccb255b38774872728631694a",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "eb329df4b76c621ccb255b38774872728631694a"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a4fbcb7a88f751b7947585a605cf17b4580f95cd"
     },
     {
       "path": "house/rules.js",
@@ -15441,8 +17848,8 @@
       "mode": "100644",
       "size_bytes": 62510,
       "ancestor_blob_sha": "c501a2b921841da655aa2a071f64ecb72ebc582b",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c501a2b921841da655aa2a071f64ecb72ebc582b"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "778296b319d5f93d84ec07c36a3286665e91d21e"
     },
     {
       "path": "icons/icon-192.png",
@@ -15468,8 +17875,8 @@
       "mode": "100644",
       "size_bytes": 1497,
       "ancestor_blob_sha": "97f85f523f0dbf3043e3673415fa41e4a16e56bd",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "97f85f523f0dbf3043e3673415fa41e4a16e56bd"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "c831136137c3580592d16575d822718a951474fe"
     },
     {
       "path": "js/agent-launch.js",
@@ -15540,8 +17947,8 @@
       "mode": "100644",
       "size_bytes": 1367,
       "ancestor_blob_sha": "001841cf7f220d086aa13dafe785916291145358",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "001841cf7f220d086aa13dafe785916291145358"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "eccdb9f60e4304207a3b02983424cdfa4051f6b4"
     },
     {
       "path": "js/boot.js",
@@ -15774,8 +18181,8 @@
       "mode": "100644",
       "size_bytes": 7512,
       "ancestor_blob_sha": "2d2a5063ad524485e29bc1fb53d691ccacdcbde1",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "2d2a5063ad524485e29bc1fb53d691ccacdcbde1"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "d3cf4990714b99f65ec64a1f9174f8a13c0fbbc4"
     },
     {
       "path": "js/fonts.js",
@@ -15918,8 +18325,8 @@
       "mode": "100644",
       "size_bytes": 15469,
       "ancestor_blob_sha": "72b39c5ec2012306679298d845600ecaedadcb9e",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "72b39c5ec2012306679298d845600ecaedadcb9e"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "3816b251ca0e1e8d12a59cfe3cc7ee3243e9e8de"
     },
     {
       "path": "js/llm-hub.js",
@@ -15927,8 +18334,8 @@
       "mode": "100644",
       "size_bytes": 31593,
       "ancestor_blob_sha": "85aa6bf74a31fecae8d388ee217da5334b95efcc",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "85aa6bf74a31fecae8d388ee217da5334b95efcc"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "f04e81963ffa1e52d70760ababeeb37ebdf40947"
     },
     {
       "path": "js/llm-providers.js",
@@ -15936,8 +18343,8 @@
       "mode": "100644",
       "size_bytes": 58497,
       "ancestor_blob_sha": "92d9cc683f76b868049da3f1d9fcbae6fa9d9762",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "92d9cc683f76b868049da3f1d9fcbae6fa9d9762"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "9fc5578e59f03e4e857f57f633ee66ba43183914"
     },
     {
       "path": "js/llm-roster-ui.js",
@@ -15963,8 +18370,8 @@
       "mode": "100644",
       "size_bytes": 53963,
       "ancestor_blob_sha": "d9be78f8428845d6ac69ea7f2e0f5e3190a03b21",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d9be78f8428845d6ac69ea7f2e0f5e3190a03b21"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "5c980d62a0c8cca871427cb30318420e93e42f10"
     },
     {
       "path": "js/loop-guard.js",
@@ -16053,8 +18460,8 @@
       "mode": "100644",
       "size_bytes": 4723,
       "ancestor_blob_sha": "7e7b530f0c4646169122eb71a5b1f9a5a062e710",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "7e7b530f0c4646169122eb71a5b1f9a5a062e710"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "8be061487c31ee93d2c5c35acf0ec2a3032769fc"
     },
     {
       "path": "js/native-catalog.js",
@@ -16125,8 +18532,8 @@
       "mode": "100644",
       "size_bytes": 28675,
       "ancestor_blob_sha": "6945ed119ce2698bc438821895f0de17f57c12be",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "6945ed119ce2698bc438821895f0de17f57c12be"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "e4da969f41945f2553197a0fcf45eadcab58e90a"
     },
     {
       "path": "js/ota.js",
@@ -16206,8 +18613,8 @@
       "mode": "100644",
       "size_bytes": 14171,
       "ancestor_blob_sha": "ade0b76b108e48558b64cf200ea5df4b50fc2e73",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "ade0b76b108e48558b64cf200ea5df4b50fc2e73"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "fa4d77aeea33acd7d089685bd2ac29c66271f411"
     },
     {
       "path": "js/site-dl.js",
@@ -16233,8 +18640,8 @@
       "mode": "100644",
       "size_bytes": 59190,
       "ancestor_blob_sha": "b1cac5c5d196fdbc2b090a0d04ec16bf6766ac6a",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "b1cac5c5d196fdbc2b090a0d04ec16bf6766ac6a"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "75e0060d1c2e0dde9dad1de9def57843556c0c49"
     },
     {
       "path": "js/thought-filter.js",
@@ -16278,8 +18685,8 @@
       "mode": "100644",
       "size_bytes": 33844,
       "ancestor_blob_sha": "c14862513120f9b9db48d4a9dd4d0770c4db2276",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c14862513120f9b9db48d4a9dd4d0770c4db2276"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "20c24969efc76346bd5d2c074c7c6bde2c616e7a"
     },
     {
       "path": "js/ui-tools.js",
@@ -16350,8 +18757,8 @@
       "mode": "100644",
       "size_bytes": 1562,
       "ancestor_blob_sha": "66603afe0563ab7bb685bf72ec0fd6d95bba3c3d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "66603afe0563ab7bb685bf72ec0fd6d95bba3c3d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "54dfba760d7050e3082a3cc868894a6557557eb3"
     },
     {
       "path": "local-ai/bridge.js",
@@ -16413,8 +18820,8 @@
       "mode": "100644",
       "size_bytes": 537,
       "ancestor_blob_sha": "20abcce2c7679e1d4c55847f0a8093f337709d09",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "20abcce2c7679e1d4c55847f0a8093f337709d09"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2a990561e4d5f8649446e209cfd452c0ab9b6ebe"
     },
     {
       "path": "mim/charlm-infer.js",
@@ -16530,8 +18937,8 @@
       "mode": "100644",
       "size_bytes": 10678,
       "ancestor_blob_sha": "e50678d5dc6c2f11f322e97bd0c42d706d2d9400",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "e50678d5dc6c2f11f322e97bd0c42d706d2d9400"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "12a4dbfcd269e129b503187f6c60062ee7853eef"
     },
     {
       "path": "mim/engine/05-seed.js",
@@ -16638,8 +19045,8 @@
       "mode": "100644",
       "size_bytes": 72208,
       "ancestor_blob_sha": "a6583c80808000346a6fd873195b77e5d84c2ecd",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "a6583c80808000346a6fd873195b77e5d84c2ecd"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "1529608bfb9d7abe4ec4fea95f17ecab0f65fa5e"
     },
     {
       "path": "mim/engine/38-profile.js",
@@ -16719,8 +19126,8 @@
       "mode": "100644",
       "size_bytes": 42108,
       "ancestor_blob_sha": "edd31a6ee8246a967a21c8c7a4b76e050504308a",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "edd31a6ee8246a967a21c8c7a4b76e050504308a"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "6ac8243fdf1b6e6c65a3d98b63fbd6779dc061e8"
     },
     {
       "path": "mim/engine/52-coin.js",
@@ -16737,8 +19144,8 @@
       "mode": "100644",
       "size_bytes": 12872,
       "ancestor_blob_sha": "80836e755ca9cccfbcf7c5b1130b4f2279997a20",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "80836e755ca9cccfbcf7c5b1130b4f2279997a20"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2eb12b6e37c552d267431c5391e63a0cfb987c92"
     },
     {
       "path": "mim/engine/54-webcand.js",
@@ -16818,8 +19225,8 @@
       "mode": "100644",
       "size_bytes": 10134,
       "ancestor_blob_sha": "1b1831f58ee939a3b2443279ca530b87b805224d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "1b1831f58ee939a3b2443279ca530b87b805224d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "38078a88e961edc183670919c9a79b24f6fa0956"
     },
     {
       "path": "mim/engine/63-adapters.js",
@@ -16827,8 +19234,8 @@
       "mode": "100644",
       "size_bytes": 2460,
       "ancestor_blob_sha": "0f08e3c6b07142ddb985d87c08f145c86a1cda5b",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "0f08e3c6b07142ddb985d87c08f145c86a1cda5b"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2c487badb77cf6318d18933eb6074f162f4f8dbb"
     },
     {
       "path": "mim/MANUAL_TH.md",
@@ -16836,8 +19243,8 @@
       "mode": "100644",
       "size_bytes": 116662,
       "ancestor_blob_sha": "fe8bdc6755799ee1ee4e1539cd2b1f300b85ba56",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "fe8bdc6755799ee1ee4e1539cd2b1f300b85ba56"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a46ee6bf81cf87057e1d704fbd7cdc7a328e8052"
     },
     {
       "path": "mim/mim.css",
@@ -16845,8 +19252,8 @@
       "mode": "100644",
       "size_bytes": 15301,
       "ancestor_blob_sha": "c8708a2e0d9bec2bdea296364d04e0b33617e37f",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c8708a2e0d9bec2bdea296364d04e0b33617e37f"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2a891047854235c8279cd31fbdabb0f305bfea8b"
     },
     {
       "path": "mim/mim.js",
@@ -16854,8 +19261,8 @@
       "mode": "100644",
       "size_bytes": 55582,
       "ancestor_blob_sha": "a54458cd2cef09fcede3ec951f2055354a4f2dab",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "a54458cd2cef09fcede3ec951f2055354a4f2dab"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "db9a9fe61e77af5122e99c5b7a0d7cce0e27c834"
     },
     {
       "path": "mim/mixlm-infer.js",
@@ -16935,8 +19342,8 @@
       "mode": "100644",
       "size_bytes": 4899,
       "ancestor_blob_sha": "5308084157fd415aafefb26e744d85f721dcfa70",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "5308084157fd415aafefb26e744d85f721dcfa70"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "b8706c47c35bd3042e334075160cb0fe2ada04ab"
     },
     {
       "path": "mim/tests/brain-registry-test.js",
@@ -16944,8 +19351,8 @@
       "mode": "100644",
       "size_bytes": 10300,
       "ancestor_blob_sha": "c102869dbfd726926d0ada934263e706f730bd5e",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c102869dbfd726926d0ada934263e706f730bd5e"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2487cc0f6257622d693e8a7ec3d024f632bac5ed"
     },
     {
       "path": "mim/tests/breadth-test.js",
@@ -17170,7 +19577,7 @@
       "size_bytes": 3333,
       "ancestor_blob_sha": "5a59245c99e51403dc4901c05738311285c8a0c6",
       "current_main_status": "modified",
-      "current_main_blob_sha": "3f2a7005242821feabbb99449402c2d298aff25f"
+      "current_main_blob_sha": "d8562c677f61abdc81d6860b4cad561b0bbed1f2"
     },
     {
       "path": "mim/tests/memory-tools-test.js",
@@ -17196,8 +19603,8 @@
       "mode": "100644",
       "size_bytes": 7224,
       "ancestor_blob_sha": "941ff822a8968c456dd59c227eb546bb35602457",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "941ff822a8968c456dd59c227eb546bb35602457"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a21697dd7ab9d19775b3e11dec47a2e0e5b019a6"
     },
     {
       "path": "mim/tests/mim-popup.test.js",
@@ -17313,8 +19720,8 @@
       "mode": "100644",
       "size_bytes": 7933,
       "ancestor_blob_sha": "9dd5fc9eea9c7fb9d6e913e1dfdcd7586b4e37c0",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "9dd5fc9eea9c7fb9d6e913e1dfdcd7586b4e37c0"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "23780a901f30b865c4e8ccd3acb80fe37673da3c"
     },
     {
       "path": "mim/tests/suggest-engine-test.js",
@@ -17422,7 +19829,7 @@
       "size_bytes": 48619,
       "ancestor_blob_sha": "c62427f185135a27368f30b5faa661de92498f98",
       "current_main_status": "modified",
-      "current_main_blob_sha": "eac073d4d70f2f7bf5d28d88bfac12ea4307bb50"
+      "current_main_blob_sha": "35ffec76f0ad21c031f704cab55d0324b0a6d7aa"
     },
     {
       "path": "packs/manifest.json",
@@ -17485,7 +19892,7 @@
       "size_bytes": 10323,
       "ancestor_blob_sha": "17d4e497cdfb1feca960401eb4ac2448ff825347",
       "current_main_status": "modified",
-      "current_main_blob_sha": "16f3986ccf7dd11a22ffed5b41142976a89b7d8b"
+      "current_main_blob_sha": "f6205fb444c5f9e7aed690c912e5021923141b22"
     },
     {
       "path": "render.yaml",
@@ -17682,8 +20089,8 @@
       "mode": "100644",
       "size_bytes": 15078,
       "ancestor_blob_sha": "3366f0d26c6c4fe6142366d33f3356a9dc51132b",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "3366f0d26c6c4fe6142366d33f3356a9dc51132b"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "39a7e61d4cb16469680f418f7fbeff390c99e638"
     },
     {
       "path": "Skill.md",
@@ -17700,8 +20107,8 @@
       "mode": "100644",
       "size_bytes": 4698,
       "ancestor_blob_sha": "743d3b07d9ff535c5cd5bb22ecf270eae76f4653",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "743d3b07d9ff535c5cd5bb22ecf270eae76f4653"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "f13d7cae6f303686b1a786911b74f50947bc075e"
     },
     {
       "path": "skills/_overwrite.json",
@@ -17709,8 +20116,8 @@
       "mode": "100644",
       "size_bytes": 1183,
       "ancestor_blob_sha": "0c41e6668fa6b8e7b69c230e4b2ef3c26ab674cf",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "0c41e6668fa6b8e7b69c230e4b2ef3c26ab674cf"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "4c0705cd3ad009c28fbcc131fc8513e25f6daf69"
     },
     {
       "path": "skills/code/_title.md",
@@ -17781,8 +20188,8 @@
       "mode": "100644",
       "size_bytes": 107,
       "ancestor_blob_sha": "effd20a53d0e72f9bf47a57990eb453fa70104fe",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "effd20a53d0e72f9bf47a57990eb453fa70104fe"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "0454f34f90c905424ba138be0cf2b64794737120"
     },
     {
       "path": "skills/code/analysis/reuse-first/Skill.md",
@@ -18024,8 +20431,8 @@
       "mode": "100644",
       "size_bytes": 205,
       "ancestor_blob_sha": "c82fdb10a406dc854d1f6787357606416abd14ae",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c82fdb10a406dc854d1f6787357606416abd14ae"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "9fed11f21dc5551e9620405b13fb57c6f44514be"
     },
     {
       "path": "skills/code/review/security-review/Skill.md",
@@ -18060,8 +20467,8 @@
       "mode": "100644",
       "size_bytes": 187,
       "ancestor_blob_sha": "d3ab7301ff302bf7aa9cccc644c1d05d93fcb4a0",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d3ab7301ff302bf7aa9cccc644c1d05d93fcb4a0"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "9a76b04fe92cfee789d79374c76d0ac1cdcd472c"
     },
     {
       "path": "skills/code/review/verify-loop/Skill.md",
@@ -18303,8 +20710,8 @@
       "mode": "100644",
       "size_bytes": 44,
       "ancestor_blob_sha": "3566b367ca0749e9ed1344b8ac0c62a131c7768f",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "3566b367ca0749e9ed1344b8ac0c62a131c7768f"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "8305cc5bcd43695472ef2e7e955ac6ef8ae75c51"
     },
     {
       "path": "skills/library/keep/library-audit/scripts/audit_library.js",
@@ -18330,8 +20737,8 @@
       "mode": "100644",
       "size_bytes": 47,
       "ancestor_blob_sha": "6b367afc93a71ea216358a2fc4d7a3c87b19bc84",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "6b367afc93a71ea216358a2fc4d7a3c87b19bc84"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "376d577db9a8b18cf72de17514169efee875aeb7"
     },
     {
       "path": "skills/library/keep/notebook-keeping/Skill.md",
@@ -18357,8 +20764,8 @@
       "mode": "100644",
       "size_bytes": 1037,
       "ancestor_blob_sha": "99a3b5f887208790708b02655dde260fd7ca5051",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "99a3b5f887208790708b02655dde260fd7ca5051"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "434c6748c486cf7d35f2e42bd1589d24e15e7996"
     },
     {
       "path": "skills/library/keep/pointer-audit/Skill.md",
@@ -18411,8 +20818,8 @@
       "mode": "100644",
       "size_bytes": 5310,
       "ancestor_blob_sha": "53294f1f5f6bb31731bfb31e1c9a44c9902161ce",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "53294f1f5f6bb31731bfb31e1c9a44c9902161ce"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "66c40b155ea381e3eff8d54c96cb571c63f62dcb"
     },
     {
       "path": "skills/system/_title.md",
@@ -18618,8 +21025,8 @@
       "mode": "100644",
       "size_bytes": 903,
       "ancestor_blob_sha": "2cc869a36d2c833c64e30a1f76024ced387c8eb7",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "2cc869a36d2c833c64e30a1f76024ced387c8eb7"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "dccd618a8069e9506f3e2be156da2805e77e8fb5"
     },
     {
       "path": "skills/system/repo-self/github-commander/Skill.md",
@@ -18627,8 +21034,8 @@
       "mode": "100644",
       "size_bytes": 4616,
       "ancestor_blob_sha": "856f5e93be8dab9a0dee200f5a1b002149471d0b",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "856f5e93be8dab9a0dee200f5a1b002149471d0b"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "fffab8b91f04fe7d70962b1f5c88c1c2a4d89623"
     },
     {
       "path": "skills/system/repo-self/github-ops/notebook.md",
@@ -18636,8 +21043,8 @@
       "mode": "100644",
       "size_bytes": 53,
       "ancestor_blob_sha": "5f0176552233ef403bcf8674443a3c925d65fecc",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "5f0176552233ef403bcf8674443a3c925d65fecc"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "0116b9640e85a69dfc449bea44396de7c7cfc2e6"
     },
     {
       "path": "skills/system/repo-self/github-ops/Skill.md",
@@ -18645,8 +21052,8 @@
       "mode": "100644",
       "size_bytes": 477,
       "ancestor_blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "643ca5d65d2ec53c1f7916039ebf28e169828822"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "33b4a889cde81da40dd4581846f91be5f3127b86"
     },
     {
       "path": "skills/system/repo-self/home-inspect/notebook.md",
@@ -18672,8 +21079,8 @@
       "mode": "100644",
       "size_bytes": 7667,
       "ancestor_blob_sha": "bdadd39287fd160be170170717bb2c503456c0d1",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "bdadd39287fd160be170170717bb2c503456c0d1"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a2294d01ba87aa42b354c34da9178cd68a1efcd8"
     },
     {
       "path": "skills/system/repo-self/reposcout-engine/Skill.md",
@@ -18681,8 +21088,8 @@
       "mode": "100644",
       "size_bytes": 8756,
       "ancestor_blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "6700e11fb5039432c7df148b6e7a0b8d6406cb00"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "a13503f52636751dfee5d168fc4cde5ac6f38a21"
     },
     {
       "path": "skills/system/repo-self/self-fix/notebook.md",
@@ -18780,8 +21187,8 @@
       "mode": "100644",
       "size_bytes": 58897,
       "ancestor_blob_sha": "1d3d961cd0aab38136e96e190d90058441708874",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "1d3d961cd0aab38136e96e190d90058441708874"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "dcd6d767f6f221ad9890c83c727e9a00c128a58f"
     },
     {
       "path": "third_party/among-us-ai/LICENSE",
@@ -18852,8 +21259,8 @@
       "mode": "100644",
       "size_bytes": 31312,
       "ancestor_blob_sha": "871e2e84ab64f5315061f7e801ff34182730ac8d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "871e2e84ab64f5315061f7e801ff34182730ac8d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "ea890603ae683302974fd54e1de3313d81945597"
     },
     {
       "path": "tools/ci-gate.sh",
@@ -18861,8 +21268,8 @@
       "mode": "100755",
       "size_bytes": 4032,
       "ancestor_blob_sha": "13dca9239b5b5ec282d2e0db9c40329d00e120ef",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "13dca9239b5b5ec282d2e0db9c40329d00e120ef"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "620be3815ea974555c16455745e303775d684de3"
     },
     {
       "path": "tools/ci/build-nds.sh",
@@ -18870,8 +21277,8 @@
       "mode": "100755",
       "size_bytes": 2926,
       "ancestor_blob_sha": "c554c3722e1f5384f129471bc463a5267bbdf887",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c554c3722e1f5384f129471bc463a5267bbdf887"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "df00242204dff8b677c3136c23859249127f29ab"
     },
     {
       "path": "tools/ci/build-sim-copy.js",
@@ -18924,8 +21331,8 @@
       "mode": "100644",
       "size_bytes": 3429,
       "ancestor_blob_sha": "dcab573ea0e5ca9fd81f9c621683ce28ed6f1f10",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "dcab573ea0e5ca9fd81f9c621683ce28ed6f1f10"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "52a29255f0c80311aec65fe8bf7a17e3c176820c"
     },
     {
       "path": "tools/ci/publish-release.sh",
@@ -18969,8 +21376,8 @@
       "mode": "100755",
       "size_bytes": 8883,
       "ancestor_blob_sha": "06b2d05c310ad4fe824f9e5a96080dbf7f53a7d4",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "06b2d05c310ad4fe824f9e5a96080dbf7f53a7d4"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "26f8f0337fd2f2a28ded753b7277bfab2316bd5f"
     },
     {
       "path": "tools/claude-proxy/README.md",
@@ -19006,7 +21413,7 @@
       "size_bytes": 5735,
       "ancestor_blob_sha": "6ff2958c648bb32fc324af0d971e9c35a18b2f78",
       "current_main_status": "modified",
-      "current_main_blob_sha": "7a428ce8d9a895f13900802044c0a0f9515ad6fc"
+      "current_main_blob_sha": "931a2c612728b42ce8f85a3db5b4bdb92ac78e61"
     },
     {
       "path": "tools/lane-check.py",
@@ -19014,8 +21421,8 @@
       "mode": "100644",
       "size_bytes": 2591,
       "ancestor_blob_sha": "c6f451deac686ed7a86a8ae0312cace0c63b9a70",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "c6f451deac686ed7a86a8ae0312cace0c63b9a70"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "b2d3b92fdde7ed7a81d7e00fe3d2ecd4a63a9eaf"
     },
     {
       "path": "tools/lanes.json",
@@ -19023,8 +21430,8 @@
       "mode": "100644",
       "size_bytes": 845,
       "ancestor_blob_sha": "584105d68b3f347dfa10354743d4c6eb5f4ce65c",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "584105d68b3f347dfa10354743d4c6eb5f4ce65c"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "f0558a4b5581c015b067a6fc0f2177058edf4147"
     },
     {
       "path": "tools/lessons/check-ledger.js",
@@ -19104,8 +21511,8 @@
       "mode": "100644",
       "size_bytes": 14058,
       "ancestor_blob_sha": "3cfabd9b04b309063e551b49243e8aecbbaa9f94",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "3cfabd9b04b309063e551b49243e8aecbbaa9f94"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "77b1be567eede745f8768823aba9640260a9d93c"
     },
     {
       "path": "tools/make-packs.py",
@@ -19123,7 +21530,7 @@
       "size_bytes": 1977,
       "ancestor_blob_sha": "a62236b878e47c74c9567ce82a2787c9edfcf886",
       "current_main_status": "modified",
-      "current_main_blob_sha": "1b329a15b3dd6165c504b9a581f47bc2e9cac70f"
+      "current_main_blob_sha": "cbe730a169d786c009e258daea096d3a7b6b1a1a"
     },
     {
       "path": "tools/merge-guard.sh",
@@ -19132,7 +21539,7 @@
       "size_bytes": 585,
       "ancestor_blob_sha": "18354faa281fb62ad03ec908ba539a681e2ca170",
       "current_main_status": "modified",
-      "current_main_blob_sha": "fbafe85e22657a4fee9507967a3f4e88b3d7e3c0"
+      "current_main_blob_sha": "e1910b1560ee00552ae5846c1c282fd671c3a4dd"
     },
     {
       "path": "tools/mirror-168ro.sh",
@@ -20553,8 +22960,8 @@
       "mode": "100644",
       "size_bytes": 3025,
       "ancestor_blob_sha": "db60f42deb61796a9df199cf548b69363e7643d8",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "db60f42deb61796a9df199cf548b69363e7643d8"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "c6ab074e6e27f015af3e10bd39563379ed589bb0"
     },
     {
       "path": "tools/nds-core/RESEARCH.md",
@@ -20742,8 +23149,8 @@
       "mode": "100755",
       "size_bytes": 1698,
       "ancestor_blob_sha": "367ad46077f31304d4597e9b62bed246ecddb12d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "367ad46077f31304d4597e9b62bed246ecddb12d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "5312b64eec9599e894c742a0365bbeb9b78812f5"
     },
     {
       "path": "tools/test/assoc-recall.test.js",
@@ -21030,8 +23437,8 @@
       "mode": "100644",
       "size_bytes": 4276,
       "ancestor_blob_sha": "febf2714bd91d43e15cfa30fd875b9faec368b90",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "febf2714bd91d43e15cfa30fd875b9faec368b90"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "ceaca40251012ce57a09239d3e98d05b4b493856"
     },
     {
       "path": "tools/test/harness.js",
@@ -21300,8 +23707,8 @@
       "mode": "100644",
       "size_bytes": 8287,
       "ancestor_blob_sha": "0884987c01489dc930171d175b34b61c82f001f0",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "0884987c01489dc930171d175b34b61c82f001f0"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "0384e24b6f7d8d072e1484d2f69d12d7a50a49ba"
     },
     {
       "path": "tools/test/llm-pool.test.js",
@@ -21373,7 +23780,7 @@
       "size_bytes": 1599,
       "ancestor_blob_sha": "f53ab706b3c25c0178ad0e4c2c276a57e7c2289d",
       "current_main_status": "modified",
-      "current_main_blob_sha": "042beb63ea7399252523a8470d54384037a531a3"
+      "current_main_blob_sha": "38018976e17558adc64aec4e28d3b8a5e4fb73ed"
     },
     {
       "path": "tools/test/mim-web-lookup.test.js",
@@ -21507,8 +23914,8 @@
       "mode": "100644",
       "size_bytes": 10857,
       "ancestor_blob_sha": "93cd53a90061fd0019c33f5ebd2bc127156fc0af",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "93cd53a90061fd0019c33f5ebd2bc127156fc0af"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "458922061b63eb5747ef3a8ac904645e70a63d34"
     },
     {
       "path": "tools/test/native-ram-warn-test.js",
@@ -21525,8 +23932,8 @@
       "mode": "100644",
       "size_bytes": 5590,
       "ancestor_blob_sha": "12d70d59631f4f09edb254e6145303a4f956b436",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "12d70d59631f4f09edb254e6145303a4f956b436"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "579073b082c256c795a9d9198bf09fabc7c9ea2d"
     },
     {
       "path": "tools/test/nds-flow.test.js",
@@ -21534,8 +23941,8 @@
       "mode": "100644",
       "size_bytes": 8760,
       "ancestor_blob_sha": "e297c5a8ea328e0679c6d01cdc35023bc99182d6",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "e297c5a8ea328e0679c6d01cdc35023bc99182d6"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "e444c5331bfe43fb5175920a532b1ddc9b95cd33"
     },
     {
       "path": "tools/test/nds-freebios.test.js",
@@ -21543,8 +23950,8 @@
       "mode": "100644",
       "size_bytes": 5795,
       "ancestor_blob_sha": "d1750c2785396e7889fb00920f0d555f098892d8",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d1750c2785396e7889fb00920f0d555f098892d8"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "ca32b3596153a3751ddfba4d2e381983052680d6"
     },
     {
       "path": "tools/test/nds-import.test.js",
@@ -21552,8 +23959,8 @@
       "mode": "100644",
       "size_bytes": 8844,
       "ancestor_blob_sha": "5d953715a680be369e1fe81c87d16ca3dd6e9cff",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "5d953715a680be369e1fe81c87d16ca3dd6e9cff"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "439dd4b4a1cb9d533a6617b3a9aa5e11346b47f0"
     },
     {
       "path": "tools/test/nds-library.test.js",
@@ -21561,8 +23968,8 @@
       "mode": "100644",
       "size_bytes": 8122,
       "ancestor_blob_sha": "cb4b0715dbd4b355c2dbc8c39e4d2585a0c70f6d",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "cb4b0715dbd4b355c2dbc8c39e4d2585a0c70f6d"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "d6f7da48062b2034133d4c609d84ec4760d912f0"
     },
     {
       "path": "tools/test/nds-optional-firmware.test.js",
@@ -21570,8 +23977,8 @@
       "mode": "100644",
       "size_bytes": 4336,
       "ancestor_blob_sha": "d5102ff24e291d4368da5cb90fc01cde6480f896",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "d5102ff24e291d4368da5cb90fc01cde6480f896"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "3bdc93be0bb2ec62d658e011458cdd55051ae956"
     },
     {
       "path": "tools/test/nds-player.test.js",
@@ -21579,8 +23986,8 @@
       "mode": "100644",
       "size_bytes": 20669,
       "ancestor_blob_sha": "000ffd2079442436b4f424146db85f0e808c253a",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "000ffd2079442436b4f424146db85f0e808c253a"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "5c5cbfd2975a65634a652c33c3300c08bd74d7bf"
     },
     {
       "path": "tools/test/nds-playtest.test.js",
@@ -21588,8 +23995,8 @@
       "mode": "100644",
       "size_bytes": 9241,
       "ancestor_blob_sha": "587da62096593cc9d6424e178705d3922f07b646",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "587da62096593cc9d6424e178705d3922f07b646"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "351dfb1ea577f324c0d7b60342c97cca71f9a5ad"
     },
     {
       "path": "tools/test/nino-proxy-gemini.test.js",
@@ -21867,8 +24274,8 @@
       "mode": "100644",
       "size_bytes": 48444,
       "ancestor_blob_sha": "433864f8fe07ef830de25b758ad12b68ec105f03",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "433864f8fe07ef830de25b758ad12b68ec105f03"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "2259a4fe6da2def1cdf69f143e34a6d98bf7c1bc"
     },
     {
       "path": "tools/test/term-agent.test.js",
@@ -21876,8 +24283,8 @@
       "mode": "100644",
       "size_bytes": 11553,
       "ancestor_blob_sha": "61c744820094b3756beaa8aa4ba0883562abdbe2",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "61c744820094b3756beaa8aa4ba0883562abdbe2"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "b47d38755eceb59019e59c983a1899e1314cbf09"
     },
     {
       "path": "tools/test/thought-filter.test.js",
@@ -21921,8 +24328,8 @@
       "mode": "100644",
       "size_bytes": 14916,
       "ancestor_blob_sha": "4fc3c9e48fbe7c5be338a293717141fbb2e56136",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "4fc3c9e48fbe7c5be338a293717141fbb2e56136"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "cfccf86d2b865f4f5cbabc2ab69ce973ecf243ad"
     },
     {
       "path": "tools/verify-all.sh",
@@ -21930,8 +24337,8 @@
       "mode": "100644",
       "size_bytes": 34115,
       "ancestor_blob_sha": "ba2995cf0f00544556886564511275f94947ba90",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "ba2995cf0f00544556886564511275f94947ba90"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "30bade62f9dfb508c67c1a783ee7aef2b5dfee69"
     },
     {
       "path": "tools/worklog.csv",
@@ -21966,8 +24373,8 @@
       "mode": "100644",
       "size_bytes": 562,
       "ancestor_blob_sha": "f93881fa0d1a643075096aba6bcf4c36fc6965dd",
-      "current_main_status": "unchanged",
-      "current_main_blob_sha": "f93881fa0d1a643075096aba6bcf4c36fc6965dd"
+      "current_main_status": "modified",
+      "current_main_blob_sha": "243c48fcb2dd32ed79b689f560407ca3603f2ef6"
     }
   ],
   "pr274_integration": {
