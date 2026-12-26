@@ -1,6 +1,6 @@
 # Archived Go NDS core
 
-<badge>Historical archive — not used by the NDS app</badge>
+**Historical archive — not used by the NDS app.**
 
 This directory is retained only as historical source material for the protected PR #205 baseline. It is **not** the maintained NDS emulator.
 
