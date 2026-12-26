@@ -112,7 +112,7 @@
                     h += '<button class="kp-card" data-page="' + n + '"><small>PAGE ' + String(n).padStart(2, '0') +
                         '</small><b>' + esc(head.replace(/^#+\s*/, '').slice(0, 55)) + '</b><span>' + esc(excerpt(t)) + '</span></button>';
                 }
-                if (c < MAX_PAGES) h += '<button class="kp-card kp-card-add" data-act="add"><b>＋</b><span>สร้างหน้าใหม่</span></button>';
+                if (c > 0 && c < MAX_PAGES) h += '<button class="kp-card kp-card-add" data-act="add"><b>＋</b><span>สร้างหน้าใหม่</span></button>';
                 return h + '</div>' + (!c ? '<div class="kp-empty"><b>เล่มนี้ยังไม่มีหน้า</b><button class="kp-primary" data-act="add">สร้างหน้าแรก</button></div>' : '');
             }
             if (mode === 'continuous') {
