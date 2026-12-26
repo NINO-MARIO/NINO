@@ -53,12 +53,12 @@ The PostgreSQL adapter is implemented and covered by deterministic adapter tests
 Implementation: `tools/github-pr-mutation-adapter.js`.
 Tests: `tools/test/github-pr-mutation-adapter.test.js`.
 
-The adapter forwards the expected head SHA to the GitHub PR merge operation, which supports an expected-head precondition. `executePrMerge` additionally requires fresh exact-head CI evidence, review evidence tied to the same head SHA, verified dependencies, a scoped Routine delegation, a durable ledger claim and post-merge verification of the actual merge SHA. Failed/pending pre-merge evidence is persisted to the recheck queue for refresh.
+The adapter forwards the expected head SHA to the GitHub PR merge operation, which supports an expected-head precondition. `executePrMerge` additionally requires fresh exact-head CI evidence, verified dependencies, a scoped Routine delegation, a durable ledger claim and post-merge verification of the actual merge SHA. Reviewer approvals are not an unconditional agent-side prerequisite: the GitHub merge endpoint enforces the active target-branch ruleset and classic branch protection, so a target branch with zero required approvals does not acquire a synthetic approval queue. If GitHub rejects a merge because a real review requirement is unsatisfied, the adapter returns an unconfirmed result and the ledger is not completed. Failed/pending pre-merge evidence is persisted to the recheck queue for refresh.
 
 The adapter explicitly marks PR base retarget as **not** supporting atomic expected-head protection. This preserves a real capability distinction: exact-head merge is implementable through the merge endpoint, while safe atomic base migration remains unavailable through the current PR update API.
 
 
-The automatic merge executor also requires GitHub to report `mergeable === true`; null/unknown and false states are not accepted. Check evidence, review evidence and dependency evidence must all be explicitly tied to the exact PR head SHA before mutation.
+The automatic merge executor also requires GitHub to report `mergeable === true`; null/unknown and false states are not accepted. Check and dependency evidence must be explicitly tied to the exact PR head SHA before mutation. Review requirements are enforced by the target branch's actual GitHub rules; never let a caller-supplied false flag waive a server-required review.
 
 
 ## Trusted delegation provenance

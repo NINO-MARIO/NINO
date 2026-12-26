@@ -113,12 +113,42 @@ assert.equal(decideLedgerReplay({ operationKey: 'x', requestFingerprint: 'f', st
     policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', baseBranch: 'main', now: 1000,
     ownerVerified: true, evidenceFresh: true, prNumber: 42,
     expectedHeadSha: 'a'.repeat(40), operationKey: 'merge-42', requestFingerprint: 'merge-fp',
-    reviewApproved: true, reviewEvidenceHeadSha: 'a'.repeat(40),
     dependenciesVerified: true, dependenciesEvidenceHeadSha: 'a'.repeat(40),
   }, { ledger: mergeLedger, github: mergeGithub });
   assert.equal(merged.state, 'succeeded');
   assert.equal(mergeCalls, 1);
   assert.equal(ledgerCompleted, true);
+
+  // No synthetic reviewer approval is required by this executor. GitHub remains
+  // authoritative: when branch protection/rulesets reject a merge, the result
+  // must stay unconfirmed and must not complete the durable ledger operation.
+  let rejectedMergeCalls = 0;
+  const rejectedLedger = {
+    claim: async () => ({ state: 'claimed', revision: 5 }),
+    complete: async () => { throw new Error('rejected merge must not complete ledger'); },
+    fail: async () => ({ state: 'failed' }),
+    get: async () => null,
+    enqueueRecheck: async () => ({ queued: true }),
+  };
+  const rejectedGithub = {
+    getPullRequest: async () => ({
+      state: 'open', draft: false, mergeable: true, baseBranch: 'main', headSha: 'a'.repeat(40),
+      checksHeadSha: 'a'.repeat(40), checks: [{ status: 'completed', conclusion: 'success' }],
+    }),
+    mergePullRequest: async () => {
+      rejectedMergeCalls += 1;
+      return { merged: false, message: 'Branch protection requires review' };
+    },
+  };
+  rejectedGithub.mergePullRequest.supportsExpectedHeadSha = true;
+  const rejected = await executePrMerge({
+    policy: basePolicy, authorityVerifier, repository: 'NINO-MARIO/NINO', baseBranch: 'main', now: 1000,
+    ownerVerified: true, evidenceFresh: true, prNumber: 43,
+    expectedHeadSha: 'a'.repeat(40), operationKey: 'merge-43', requestFingerprint: 'merge-fp-2',
+    dependenciesVerified: true, dependenciesEvidenceHeadSha: 'a'.repeat(40),
+  }, { ledger: rejectedLedger, github: rejectedGithub });
+  assert.equal(rejected.state, 'merge_unconfirmed');
+  assert.equal(rejectedMergeCalls, 1);
 
   process.stdout.write('autonomous-command-authority: ok\\n');
 })().catch(error => { process.stderr.write(String(error.stack || error) + '\\n'); process.exitCode = 1; });

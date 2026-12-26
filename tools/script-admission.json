@@ -1337,6 +1337,26 @@
       "current_capabilities": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
       ]
+    },
+    {
+      "path": "tools/autonomous-command-authority.js",
+      "change": "M",
+      "purpose": "Execute exact-head PR merges under scoped owner delegation, durable idempotency, required CI evidence, GitHub mergeability and verified post-merge state without inventing review requirements.",
+      "rationale": "An unconditional reviewer approval gate can deadlock repositories whose active target ruleset requires zero approvals; GitHub itself remains responsible for enforcing any configured approval requirement during the merge mutation.",
+      "reuse_check": "Reuses the existing authority resolver, durable operation ledger, exact-head GitHub merge adapter and post-action verifier; does not add a parallel merge path or permit caller-supplied approval bypass.",
+      "tests": [
+        "tools/test/autonomous-command-authority.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/autonomous-command-authority.test.js",
+      "change": "M",
+      "purpose": "Verify exact-head delegated merge success without synthetic reviewer approval and fail-closed handling when GitHub rejects a mutation under branch protection.",
+      "rationale": "The authority contract must distinguish repository-required approvals from an agent-invented queue, while preserving GitHub as the final enforcement boundary and refusing to complete the ledger for an unconfirmed merge.",
+      "reuse_check": "Extends the existing deterministic authority test and runs in the current autonomous-command-authority workflow; no new test framework or workflow is added.",
+      "tests": [
+        "tools/test/autonomous-command-authority.test.js"
+      ]
     }
   ]
 }
