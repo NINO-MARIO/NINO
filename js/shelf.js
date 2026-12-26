@@ -159,6 +159,8 @@
             '<section class="sh-examwrap"><div class="sh-h4 big">ผลสอบตอนเรียน</div>' + examHtml(ex, dir) + '</section>' +
             '<footer class="sh-foot"><button type="button" class="sh-btn" id="sh-kp">คลังความรู้ (' + (window.ninoPages ? window.ninoPages.count(dir) : 0) + ' หน้า)</button><button type="button" class="sh-btn danger" id="sh-del">ลบเล่มนี้</button></footer>' +
             '</div>';
+        // If the Reader module loaded first, attach its sibling button now; no global DOM observer is needed.
+        if (window.ninoPages && typeof window.ninoPages.decorateShelfBook === 'function') window.ninoPages.decorateShelfBook(dir);
         b.querySelector('#sh-back').onclick = closeBook;
         b.querySelector('#sh-kp').onclick = function () { if (window.ninoPages) window.ninoPages.open(dir); };
         b.querySelector('#sh-savenb').onclick = function () { F.write(dir + 'notebook.md', b.querySelector('#sh-nb').value); msg('บันทึกสมุดจดแล้ว'); };
