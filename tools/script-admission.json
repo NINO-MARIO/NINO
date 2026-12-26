@@ -1074,10 +1074,10 @@
     },
     {
       "path": "tools/ci/pr-freshness.js",
-      "change": "A",
-      "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
-      "rationale": "A queued or running workflow can become stale when main advances. This monitor detects base movement and behind/diverged PR heads while preserving trusted-base admission and collaborator branch ownership.",
-      "reuse_check": "Uses Node built-ins and the GitHub REST API with contents:read and pull-requests:read only; reuses GitHub's compare endpoint and does not execute PR-head code or write to branches.",
+      "change": "M",
+      "purpose": "Read-only PR freshness monitor enumerating every open PR and comparing each head to the live main ref and exact merge-base SHA.",
+      "rationale": "A PR must never remain anchored to a retired feature parent or stale main snapshot after main advances; this monitor reports every mismatch without mutating branches.",
+      "reuse_check": "Reuses GitHub REST compare and branch endpoints with read-only permissions; runs trusted code from main and never executes PR-head code.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
@@ -1164,10 +1164,10 @@
     },
     {
       "path": "tools/registry-shards.js",
-      "change": "A",
-      "purpose": "Load base registries merged with fail-closed, symlink-safe drop-in JSON shards under tools/file-roles.d/ and tools/script-admission.d/.",
-      "rationale": "Live GitHub evidence on main @ 0557f71 showed 25 of 30 open PRs colliding on tools/file-roles.json and 16 of 30 colliding on tools/script-admission.json; shard support removes the trailing-comma merge bottleneck without breaking existing registries.",
-      "reuse_check": "Reused directly by tools/check.js, tools/make-now.js, and tools/script-filter.js with zero external dependencies and no duplicate validation engine.",
+      "change": "M",
+      "purpose": "Load fail-closed, symlink-safe registry shards whose policy base is the live main ref rather than a fixed historical commit.",
+      "rationale": "Parallel admissions must remain possible without pinning every shard to an obsolete ancestor SHA; duplicate paths and unsafe files still fail closed.",
+      "reuse_check": "Reuses the existing registry loader and JSON schema; preserves duplicate detection, path safety, and shard ordering.",
       "tests": [
         "tools/script-filter.test.js",
         "tools/test/web.test.js"
@@ -1176,9 +1176,9 @@
     {
       "path": "tools/script-filter.js",
       "change": "M",
-      "purpose": "Enforce trusted-base script admission while containing every candidate-worktree file read and preserving trusted historical admission records.",
-      "rationale": "The filter runs in a privileged pull_request_target context; path traversal, symlink following, or admission-ledger deletion could cross trust boundaries or erase provenance.",
-      "reuse_check": "Hardens the existing Script Water Treatment checker by recognizing complete function IIFEs as private scope; adds one read-only pull_request regression workflow, no parser dependency, no privileged token, and no candidate-code execution in pull_request_target.",
+      "purpose": "Enforce trusted script admission against the exact live main ref, using current-main capability evidence and safe candidate-worktree reads.",
+      "rationale": "A fixed historical tree/PR snapshot must not block forward development; the security boundary must still require trusted admission records, direct regression evidence, exact ancestry, and fail-closed path handling.",
+      "reuse_check": "Reuses the existing Script Filter, registry-shard loader, capability tests, duplicate scanner, and trusted pull_request_target workflow; no alternate admission path is introduced.",
       "tests": [
         "tools/script-filter.test.js"
       ]
@@ -1186,9 +1186,9 @@
     {
       "path": "tools/script-filter.test.js",
       "change": "M",
-      "purpose": "Verify Script Water Treatment path containment, non-symlink reads, trusted admission-history retention, retirement semantics, and existing capability checks.",
-      "rationale": "A trusted-base filter must reject candidate paths outside the worktree and prevent a PR from deleting previously admitted records without an explicit retirement.",
-      "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
+      "purpose": "Verify live-main base resolution, trusted capability-map isolation, admission retention, safe path handling, duplicate detection, and fail-closed evidence.",
+      "rationale": "The Script Filter must move with main without allowing candidate code to replace trusted policies or tests.",
+      "reuse_check": "Extends the existing Script Filter regression suite and includes the registry-shard contract tests.",
       "tests": [
         "tools/script-filter.test.js"
       ]
@@ -1258,10 +1258,10 @@
     },
     {
       "path": "tools/test/ci-freshness.test.js",
-      "change": "A",
-      "purpose": "Deterministic regression tests for PR freshness classification: exact base, event-base movement, behind/diverged history, ahead state, and malformed evidence.",
-      "rationale": "The freshness gate must fail closed on stale or malformed evidence and must not label an outdated PR as current.",
-      "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
+      "change": "M",
+      "purpose": "Verify moving-main freshness, non-main base rejection, exact merge-base ancestry, main movement, and fail-closed malformed evidence.",
+      "rationale": "The trusted base monitor must reject historical feature bases and stale ancestry even when behind counts alone appear current.",
+      "reuse_check": "Extends the existing freshness regression suite and is loaded by the trusted Terminal Agent workspace test entrypoint.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
@@ -1293,19 +1293,19 @@
     {
       "path": "tools/test/pr205-system-registry.test.js",
       "change": "M",
-      "purpose": "Preserve PR205 historical registry provenance and verify the current Skill manifest/System Map inventory including NINO-ENTP.",
-      "rationale": "The historical manifest blob and ancestral Skill definitions remain independently verifiable while current-main capability evidence proves the live System Map indexes and routes the newly added NINO-ENTP Skill.",
-      "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
+      "purpose": "Verify the preserved historical registry archive and its current Skill/System Map overlay without granting the archive authority over live main or Merge eligibility.",
+      "rationale": "Historical provenance remains auditable, while stale ancestor metadata must never become an active base-selection or merge gate.",
+      "reuse_check": "Retains the existing archive integrity test and runs it through the trusted Terminal Agent workspace regression entrypoint.",
       "tests": [
-        "tools/test/pr205-system-registry.test.js"
+        "tools/test/terminal-agent-workspace.test.js"
       ]
     },
     {
       "path": "tools/test/registry-shards.test.js",
-      "change": "A",
-      "purpose": "Deterministically verify shard loading, sorted merge order, duplicate key/path rejection, schema/baseline checks, symlink blocking, and real-repo compatibility.",
-      "rationale": "The shard loader is part of the static and trusted script-admission path; regressions could allow duplicate keys, overridden entries, or symlink escapes.",
-      "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
+      "change": "M",
+      "purpose": "Verify sharded file-role and script-admission registries follow live main and reject mismatched base policies, duplicate paths, and symlinks.",
+      "rationale": "The sharded admission ledger must not preserve a fixed historical base as a hidden merge dependency.",
+      "reuse_check": "Extends the existing deterministic registry loader tests and is invoked by the trusted Script Filter regression suite.",
       "tests": [
         "tools/script-filter.test.js"
       ]
