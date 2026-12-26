@@ -60,6 +60,7 @@ function judge(checkRuns, options = {}) {
   const fluxNames = [...new Set(checkRuns.filter(run => typeof run?.name === 'string' && (run.name === FLUX_SIM || run.name.startsWith(FLUX_SIM + ' ('))).map(run => run.name))];
   if (requireFluxSim) required.push(...(fluxNames.length ? fluxNames : [FLUX_SIM]));
   const optional = new Set(OPTIONAL_CHECKS);
+  if (!requireTrustedPrScriptAdmission) optional.add(TRUSTED_PR_SCRIPT_ADMISSION);
   const grouped = new Map();
 
   for (const run of checkRuns) {
