@@ -14,7 +14,7 @@ The active browser emulator is the pinned safe-Rust `dsemu-core` engine, adapted
 
 ## Runtime capabilities
 
-The adapter also exports active-high `setKeys(mask)`, lower-screen `setTouch(x,y,down)`, `audioBuffer()` as interleaved stereo `Int16Array` samples at 48,000 Hz, `saveData()`, `loadSaveData(bytes)`, `saveState()`, `loadState(bytes)`, `reset()`, `status()`, and the compatibility shim `skipBios(on)`.
+The adapter also exports active-high `setKeys(mask)`, lower-screen `setTouch(x,y,down)`, `audioBuffer()` as interleaved stereo `Int16Array` samples at 48,000 Hz. The shared contract's legacy default is 32,768 Hz; after the Rust core passes validation, `games/nds/app.js` sets `NDS_CORE.AUDIO_RATE = 48000` before exposing the core to the player, so the existing Web Audio pipeline uses the dsemu rate.  `saveData()`, `loadSaveData(bytes)`, `saveState()`, `loadState(bytes)`, `reset()`, `status()`, and the compatibility shim `skipBios(on)`.
 
 NINO's existing player remains responsible for the library, import/export, controls, layouts, screenshots, pause/resume, autosave and savestate UI. Audio samples are queued through the existing Web Audio player path. The dsemu core's save chip is cartridge-specific; games without battery-backed save memory may correctly return an empty save payload.
 
