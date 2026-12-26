@@ -8,11 +8,13 @@ on:
   push:
     paths:
       - 'tools/nds-core/**'
+      - 'tools/nds-rust/**'
       - 'games/nds/**'
       - '.github/workflows/nds-wasm.yml'
   pull_request:
     paths:
       - 'tools/nds-core/**'
+      - 'tools/nds-rust/**'
       - 'games/nds/**'
   workflow_dispatch: {}
   # เรียกใช้จาก workflow หลักได้ (uses: ./.github/workflows/nds-wasm.yml)
@@ -65,6 +67,28 @@ jobs:
   # Report only (never fails the workflow): compiles every engine package for wasm
   # and records which ones build and the exact compiler errors of the ones that do not.
   # This list drives the next decoupling steps (SDL2/cgo, termui, JIT, asm).
+
+  rust-core:
+    name: Rust NDS core (native + WebAssembly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Rust WebAssembly target
+        run: rustup target add wasm32-unknown-unknown
+      - name: Run Rust core tests
+        run: cargo test --manifest-path tools/nds-rust/Cargo.toml
+      - name: Build the Rust core for WebAssembly
+        run: cargo build --manifest-path tools/nds-rust/Cargo.toml --target wasm32-unknown-unknown --release --lib
+      - name: Bind the Rust core to the browser
+        run: |
+          cargo install wasm-bindgen-cli --version 0.2.105 --locked
+          mkdir -p "$RUNNER_TEMP/nds-rust"
+          wasm-bindgen --target web --no-typescript --out-dir "$RUNNER_TEMP/nds-rust" --out-name nds_rust tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm
+          test -s "$RUNNER_TEMP/nds-rust/nds_rust.js"
+          test -s "$RUNNER_TEMP/nds-rust/nds_rust_bg.wasm"
+          file "$RUNNER_TEMP/nds-rust/nds_rust_bg.wasm"
+
   probe-engine:
     runs-on: ubuntu-latest
     continue-on-error: true
