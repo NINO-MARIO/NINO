@@ -119,10 +119,10 @@ check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths d
 check('any observed NDS workflow result requires the complete browser and real-core matrix', () => {
   assert.strictEqual(NDS_REQUIRED_CHECKS.length, 6);
   assert.strictEqual(judge(allRequired()).ok, true, 'unrelated change must not inherit NDS browser checks');
-  const partial = allRequired().concat([run(NDS_BROWSER_CHECKS[0], 'completed', 'success')]);
+  const partial = allRequired().concat([run(NDS_REQUIRED_CHECKS[0], 'completed', 'success')]);
   assert.strictEqual(judge(partial).ok, false, 'a single observed NDS check must not hide missing matrix results');
   assert.strictEqual(judge(allRequired(false, true)).ok, true);
-  for (const name of NDS_BROWSER_CHECKS) {
+  for (const name of NDS_REQUIRED_CHECKS) {
     assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
     assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
   }
@@ -162,15 +162,12 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(shell.includes('merge_base_commit.sha'));
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
-  assert.ok(shell.includes('--mergeable="$MERGEABLE"'));
-  assert.ok(shell.includes('--require-nds-browser="$REQUIRE_NDS_BROWSER"'));
-  assert.ok(shell.includes('games/nds/*'));
-  assert.ok(NDS_BROWSER_CHECKS.includes('NDS real Rust core browser integration (Chromium)'));
-  const fluxStart = shell.indexOf('case "$path" in');
-  const fluxEnd = shell.indexOf('esac', fluxStart);
-  assert.ok(fluxStart >= 0 && fluxEnd > fluxStart);
-  assert.ok(!shell.slice(fluxStart, fluxEnd).includes('js/*|'), 'broad JS paths must not make Flux-Sim mandatory');
-  assert.ok(shell.slice(fluxEnd).includes('js/*|'), 'NDS workflow paths must mirror its JS trigger');
+  assert.ok(!shell.includes('--mergeable='), 'preserve the trusted ancestor shell interface; live mergeability is reconciled from the PR resource');
+  assert.ok(!shell.includes('--require-nds-browser='), 'NDS matrix admission is inferred by the shared judge from exact-head check identities');
+  assert.ok(!shell.includes('games/nds/*'), 'do not expand an unmapped ancestor shell script');
+  assert.ok(NDS_REQUIRED_CHECKS.includes('NDS real Rust core browser integration (Chromium)'));
+  assert.ok(NDS_REQUIRED_CHECKS.includes('NDS CodeQL (java-kotlin)'));
+  assert.ok(NDS_REQUIRED_CHECKS.includes('Trivy filesystem security analysis'));
 });
 // Run the existing downstream consumer regression from this already trusted test entrypoint.
 require('./base-watchdog.test.js');
