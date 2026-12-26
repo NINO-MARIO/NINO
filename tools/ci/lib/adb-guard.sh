@@ -210,6 +210,7 @@ adb() {
     if nino_adb_recover_offline; then
       echo "::warning::ADB transport recovered after an offline response; original command remains failed and was not replayed" >&2
       rm -f "$stderr_file"
+      [ "$rc" -ne 0 ] || rc=1
       return "$rc"
     fi
   fi
