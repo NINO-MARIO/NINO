@@ -13,6 +13,10 @@
         "tools/test/nds-flow.test.js",
         "tools/test/nds-playtest.test.js",
         "tools/test/nds-player.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [
+        "NDS-ROOM-ENTRYPOINT-CONTRACT"
       ]
     }
   ]
