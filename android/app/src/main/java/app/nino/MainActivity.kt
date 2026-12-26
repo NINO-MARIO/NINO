@@ -418,8 +418,10 @@ class MainActivity : Activity(), BridgeHost {
                 i.addCategory(Intent.CATEGORY_OPENABLE)
                 i.type = "*/*"
                 if (params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                val types = params.acceptTypes?.filter { it.contains('/') }
-                if (!types.isNullOrEmpty()) i.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+                // WebView acceptTypes can describe extensions as MIME guesses that disagree with
+                // DocumentsProvider MIME metadata. Do not pass those guesses to Android's picker:
+                // it can grey out valid .nds/.zip files before NINO can validate their extensions.
+                // The web import pipeline performs the authoritative extension/content checks.
                 return try {
                     startActivityForResult(Intent.createChooser(i, null), REQ_FILE)
                     true
