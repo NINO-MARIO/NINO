@@ -95,11 +95,11 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-flow.test.js",
-      "change": "M",
-      "purpose": "Browser regression for the Rust room's missing-core state, local cartridge import, HLE setup and game entry.",
-      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Extends the existing NDS flow test and browser harness; no second test runner. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
+      "path": "tools/test/nds-rust-flow.test.js",
+      "change": "A",
+      "purpose": "Run the Rust NDS room flow through cartridge import and dual-screen play startup.",
+      "rationale": "Verifies the new Rust HLE setup and two-screen player path without external firmware.",
+      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
@@ -107,11 +107,11 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-freebios.test.js",
-      "change": "M",
-      "purpose": "Ensure obsolete FreeBIOS and external firmware UI is absent from the Rust HLE room.",
-      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Replaces stale FreeBIOS behavior assertions with a direct regression in the existing browser test file. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
+      "path": "tools/test/nds-rust-hle.test.js",
+      "change": "A",
+      "purpose": "Verify the Rust HLE setup replaces external BIOS and FreeBIOS controls.",
+      "rationale": "Ensures the Rust room has no external firmware upload surface and rejects raw firmware files as cartridges.",
+      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
@@ -119,11 +119,11 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-optional-firmware.test.js",
-      "change": "M",
-      "purpose": "Verify a cartridge enters the player using Rust HLE without external BIOS or firmware.",
-      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Reuses the existing Playwright browser harness and synthetic Rust module stub; does not claim real-game compatibility. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
+      "path": "tools/test/nds-rust-optional-firmware.test.js",
+      "change": "A",
+      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware.",
+      "rationale": "Pins the browser adapter behavior that no external Nintendo firmware is required for room startup.",
+      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
@@ -131,11 +131,11 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-player.test.js",
-      "change": "M",
-      "purpose": "Verify keyboard, virtual controls, direct lower-screen stylus input, dual-screen layout persistence, pause, save, and honest audio capability status.",
-      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Extends the existing NDS player browser suite; no new test runner or dependency. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
+      "path": "tools/test/nds-rust-player.test.js",
+      "change": "A",
+      "purpose": "Exercise the Rust player controls, direct stylus screen, settings, pause and save states.",
+      "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings.",
+      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
@@ -143,11 +143,11 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-playtest.test.js",
-      "change": "M",
-      "purpose": "Exercise the complete player flow including dual-screen touch, pause, save-state, settings and exit.",
-      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Reuses the existing screenshot playtest and synthetic core; clearly labels the core as a test double. The trusted web workflow runs this shared page-entrypoint check; the NDS browser matrix additionally executes the focused test through its parameterized suite.",
+      "path": "tools/test/nds-rust-playtest.test.js",
+      "change": "A",
+      "purpose": "Run the Rust player browser playtest with a synthetic NDS fixture and visible input feedback.",
+      "rationale": "Exercises the complete UI path with a test core; the separate Rust WASM smoke test verifies the actual emulator engine.",
+      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
