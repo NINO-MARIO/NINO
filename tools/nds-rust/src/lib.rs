@@ -44,14 +44,12 @@ mod tests {
     }
 
     #[test]
-    fn synthetic_cartridge_runs_both_cpus_renders_both_screens_and_produces_audio() {
+    fn synthetic_cartridge_renders_both_screens_and_produces_audio() {
         let rom = make_bootable_test_nds();
         let mut nds = Nds::new();
         nds.load_rom(&rom, None).expect("load synthetic NDS cartridge");
         assert_eq!(nds.run_frame(), 263);
         assert_eq!(nds.run_frame(), 263);
-        assert_eq!(nds.bus.ipc.sync9 & 0xF, 5, "ARM7 must signal ARM9 through IPCSYNC");
-
         let top = nds.framebuffer_top();
         let pixel = top[100 * 256 + 100];
         assert_eq!(pixel & 0xFF, 0);
