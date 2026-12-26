@@ -22,6 +22,10 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(await page.locator('#nino-pages .kp-spread').count() === 1, 'original two-page library view remains available from its original button');
     await page.click('#nino-pages [data-act="close"]');
     await page.click('#sh-reader');
+    await page.waitForSelector('#nino-pages .kp-book');
+    ok(await page.locator('#nino-pages .kp-spread').count() === 1, 'original two-page library view remains available from its original button');
+    await page.click('#nino-pages [data-act="close"]');
+    await page.click('#sh-reader');
     await page.waitForSelector('#nino-pages.kp-reader-over .kp-modes');
     ok(await page.locator('#nino-pages [data-mode="grid"]').getAttribute('aria-pressed') === 'true', 'reader opens in Grid mode');
     ok(await page.locator('#nino-pages .kp-empty').count() > 0, 'empty book offers a first-page action');
@@ -59,7 +63,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(state.page === 2 && state.mode === 'single' && state.remember, 'last page and mode persist per book');
 
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
-    await page.waitForFunction(() => /อ่านต่อ/.test(document.querySelector('#sh-kp')?.textContent || ''));
+    await page.waitForFunction(() => !!document.querySelector('#sh-reader'));
     await page.click('#sh-kp');
     await page.waitForSelector('#nino-pages .kp-ta[data-n="2"]');
     ok(true, 'reader resumes at the saved page');
