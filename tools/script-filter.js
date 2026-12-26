@@ -205,6 +205,8 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  const legacy=mapped.filter(x=>!x.origin),current=mapped.filter(x=>x.origin==='current-main-extension'||x.origin==='live-main');
  const unsupported=mapped.filter(x=>x.origin&&!['current-main-extension','live-main'].includes(x.origin));
  if(unsupported.length)return bad('trusted capability map has an unsupported origin for '+changed.path);
+ if(entry.preserves!==undefined&&!Array.isArray(entry.preserves))return bad('preserves must be an array: '+changed.path);
+ if(entry.current_capabilities!==undefined&&!Array.isArray(entry.current_capabilities))return bad('current_capabilities must be an array: '+changed.path);
  const declaredLegacy=Array.isArray(entry.preserves)?entry.preserves:[];
  const declaredCurrent=Array.isArray(entry.current_capabilities)?entry.current_capabilities:[];
  const declared=[...declaredLegacy,...declaredCurrent];
