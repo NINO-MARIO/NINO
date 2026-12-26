@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
-const [modulePath, wasmPath, romPath] = process.argv.slice(2);
-assert(modulePath && wasmPath && romPath, 'usage: node wasm-smoke.mjs MODULE WASM ROM');
-const { default: init, NdsCore } = await import(pathToFileURL(path.resolve(modulePath)).href);
-await init({ module_or_path: new Uint8Array(await readFile(wasmPath)) });
+const [modulePath, romPath] = process.argv.slice(2);
+assert(modulePath && romPath, 'usage: node wasm-smoke.mjs NODE_MODULE ROM');
+const require = createRequire(import.meta.url);
+const { NdsCore } = require(path.resolve(modulePath));
+assert.equal(typeof NdsCore, 'function', 'Node WASM binding must export NdsCore');
 const core = new NdsCore();
 const rom = new Uint8Array(await readFile(romPath));
 const loaded = core.loadRom(rom);
