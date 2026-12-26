@@ -196,9 +196,11 @@ async function openRoomWithGame(browser, base, withOptional) {
       await sleep(120);
       const t1 = await c.page.evaluate(() => window.__touch);
       ok(t1 && t1[2] === 1 && Math.abs(t1[0] - 128) <= 3 && Math.abs(t1[1] - 96) <= 3, `touch centre maps to about (128, 96): ${JSON.stringify(t1)}`);
+      ok(await c.page.$eval('#np-stylus-cursor', el => el.classList.contains('on')), 'stylus indicator appears while touching the lower screen');
       await c.page.mouse.up();
       await sleep(120);
       ok((await c.page.evaluate(() => window.__touch))[2] === 0, 'releasing the lower screen clears the stylus touch');
+      ok(await c.page.$eval('#np-stylus-cursor', el => !el.classList.contains('on')), 'stylus indicator hides after release');
       // pause saves the game
       await c.page.click('#np-pause');
       await sleep(300);
