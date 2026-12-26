@@ -474,6 +474,28 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors verify package applicationId, minimum SDK, and required arm64-v8a ABI checks, including rejection cases. They do not prove emulator boot, app runtime behavior, or ADB transport reliability."
+    },
+    {
+      "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
+      "name": "NDS room emulator startup, contract validation and local firmware restoration",
+      "source_paths": [
+        "games/nds/app.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS room has a single emulator startup path",
+            "NDS room validates the emulator contract before activation",
+            "NDS room activates the core only after contract validation",
+            "NDS room restores locally stored firmware after core activation"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted main tests pin the current NDS room startup, contract gate and local firmware restore path. They do not certify any candidate emulator implementation, complete commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
     }
   ],
   "coverage_gaps": [

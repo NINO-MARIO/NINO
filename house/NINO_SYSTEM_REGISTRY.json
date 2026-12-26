@@ -121,6 +121,18 @@
       "limits": "JVM unit tests cover synchronization contracts; device/JNI runtime behavior requires separate Android device validation."
     },
     {
+      "id": "APK-COMPAT-TEST-SUITE",
+      "name": "APK compatibility metadata gate regression suite",
+      "source_paths": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "test_paths": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors verify package applicationId, minimum SDK, and required arm64-v8a ABI checks, including rejection cases. They do not prove emulator boot, app runtime behavior, or ADB transport reliability."
+    },
+    {
       "id": "GITHUB-AGENT-OWNER-GUARDRAILS",
       "name": "GitHub Agent owner-confirmation and guarded repository mutation boundary",
       "source_paths": [
@@ -205,6 +217,18 @@
         "house/test.js"
       ],
       "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
+    },
+    {
+      "id": "HOUSE-TEST-RUNNER-ORCHESTRATION",
+      "name": "House regression test runner orchestration and fail-visible result aggregation",
+      "source_paths": [
+        "house/test.js"
+      ],
+      "test_paths": [
+        "house/test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors prove the established House test runner includes core regression suites and emits an aggregate pass count. They do not prove every future suite is registered, every asynchronous test is awaited, or any external runtime was exercised."
     },
     {
       "id": "MIM-BRAIN-ADAPTER-TEST-RUNNER",
@@ -423,6 +447,18 @@
       ]
     },
     {
+      "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
+      "name": "NDS room emulator startup, contract validation and local HLE setup lifecycle",
+      "source_paths": [
+        "games/nds/app.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main browser tests pin the room startup path, emulator contract gate and local setup behavior. They do not certify candidate emulator internals, commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
+    },
+    {
       "id": "NINO-REPO-STATUS-MAP",
       "name": "Deterministic generated NOW repository status map and file/skill inventory",
       "evidence_level": "ancestor-map-direct",
@@ -447,18 +483,6 @@
       "limits": "Current-main extension: verifies that all current manifest Skill books appear in the System Map; separate from the immutable PR #205 ancestor capability snapshot."
     },
     {
-      "id": "HOUSE-TEST-RUNNER-ORCHESTRATION",
-      "name": "House regression test runner orchestration and fail-visible result aggregation",
-      "source_paths": [
-        "house/test.js"
-      ],
-      "test_paths": [
-        "house/test.js"
-      ],
-      "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main anchors prove the established House test runner includes core regression suites and emits an aggregate pass count. They do not prove every future suite is registered, every asynchronous test is awaited, or any external runtime was exercised."
-    },
-    {
       "id": "STATIC-GATE-CHECK-JS",
       "name": "Static repository gate checking file roles, duplicate descriptions, guardrails, and aggregate pass count",
       "source_paths": [
@@ -469,18 +493,6 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors verify that tools/check.js enforces file-role coverage, duplicate-description detection, file-guardrails policy checks, and aggregate pass/fail reporting. They do not prove runtime behavior, unexercised branches, or server-side branch protection."
-    },
-    {
-      "id": "APK-COMPAT-TEST-SUITE",
-      "name": "APK compatibility metadata gate regression suite",
-      "source_paths": [
-        "tools/test/apk-compat.test.sh"
-      ],
-      "test_paths": [
-        "tools/test/apk-compat.test.sh"
-      ],
-      "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main anchors verify package applicationId, minimum SDK, and required arm64-v8a ABI checks, including rejection cases. They do not prove emulator boot, app runtime behavior, or ADB transport reliability."
     }
   ],
   "main_delta": [
