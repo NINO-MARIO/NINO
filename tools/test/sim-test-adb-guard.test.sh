@@ -230,12 +230,12 @@ grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "va
 # the original (potentially state-changing) command is never replayed.
 cat > "$TMP/adb-command-recover" <<SH
 #!/usr/bin/env bash
-printf '%s\\n' "\$*" >> "$TMP/command-recover-log"
+printf '%s\n' "\$*" >> "$TMP/command-recover-log"
 if [ "\$1" = "start-server" ] || [ "\$1" = "reconnect" ]; then exit 0; fi
 if [ "\$1" = "-s" ] && [ "\$3" = "wait-for-device" ]; then exit 0; fi
 if [ "\$1" = "-s" ] && [ "\$3" = "shell" ] && [ "\$4" = "getprop" ]; then echo 1; exit 0; fi
 if [ "\$1 \$2 \$3" = "shell input tap" ]; then echo "adb: device offline" >&2; exit 1; fi
-if [ "\$1" = "devices" ]; then printf 'List of devices attached\\nemulator-5554 device\\n'; exit 0; fi
+if [ "\$1" = "devices" ]; then printf 'List of devices attached\nemulator-5554 device\n'; exit 0; fi
 echo "unexpected fake ADB command: \$*" >&2
 exit 2
 SH
