@@ -273,6 +273,16 @@ var NDS_PLAYER = (function () {
     var shotBtn = el('button', 'np-btn', 'ถ่ายรูป');
     shotBtn.type = 'button';
     shotBtn.addEventListener('click', screenshot);
+    var fullBtn = el('button', 'np-btn', 'เต็มจอ');
+    fullBtn.type = 'button'; fullBtn.id = 'np-fullscreen';
+    fullBtn.addEventListener('click', function () {
+      if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen().catch(function () {}); return; }
+      if (host.requestFullscreen) host.requestFullscreen().catch(function () { io.toast('เปิดเต็มจอไม่ได้ในหน้าต่างนี้ค่ะ'); });
+      else io.toast('เบราว์เซอร์นี้ยังไม่รองรับเต็มจอค่ะ');
+    });
+    document.addEventListener('fullscreenchange', function () {
+      fullBtn.textContent = document.fullscreenElement ? 'ออกเต็มจอ' : 'เต็มจอ';
+    });
     var setBtn = el('button', 'np-btn', 'ตั้งค่า');
     setBtn.type = 'button';
     var stSaveBtn = el('button', 'np-btn', 'บันทึกสถานะ');
@@ -304,7 +314,7 @@ var NDS_PLAYER = (function () {
         io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
       }
     });
-    bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
+    bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(fullBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
 
     /* เค้าโครงตาม DS: กากบาทซ้าย, ปุ่มหน้า X บน Y ซ้าย A ขวา B ล่าง, L/R มุมบน, Start/Select กลาง */
     var shoulder = el('div', 'np-shoulder');
@@ -402,7 +412,7 @@ var NDS_PLAYER = (function () {
     document.addEventListener('keydown', captureBind, true);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', releaseAll);
+    window.addEventListener('blur', function () { releaseAll(); touchDown = false; touchPointerId = null; if (core && typeof core.setTouch === 'function') core.setTouch(0, 0, false); });
     applySettings();
   }
   /* ลูกศรทิศทาง (SVG คงที่ ไม่รับข้อความจากภายนอก) */
@@ -443,7 +453,7 @@ var NDS_PLAYER = (function () {
     if (core && typeof core.loadSaveData === 'function' && romKey && io.get) {
       ready = false;
       io.get(romKey).then(function (bytes) {
-        if (bytes && bytes.length) core.loadSaveData(new Uint8Array(bytes));
+        if (bytes && bytes.length && core.loadSaveData(new Uint8Array(bytes)) === false) io.toast('เซฟเดิมไม่เข้ากับแกนรุ่นนี้ค่ะ');
         ready = true;
       }).catch(function () { ready = true; });
     }
