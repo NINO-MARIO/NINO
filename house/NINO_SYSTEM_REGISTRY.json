@@ -232,6 +232,19 @@
       "limits": "Trusted current-main anchors prove the established House test runner includes core regression suites and emits an aggregate pass count. They do not prove every future suite is registered, every asynchronous test is awaited, or any external runtime was exercised."
     },
     {
+      "id": "MERGE-GUARD-EXACT-HEAD-CHECKS",
+      "name": "Exact-head merge guard current workflow check map",
+      "source_paths": [
+        "tools/merge-guard.js",
+        "tools/test/merge-guard.test.js"
+      ],
+      "test_paths": [
+        "tools/test/merge-guard.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "The guard requires exact names emitted by current workflows, the combined native/WASM NDS core job, the three NDS browser suites, both CodeQL languages and trusted-base script admission. Flux-Sim API 34/35 remain conditional on Android-sensitive paths. It does not require retired job names or a nonexistent standalone Android APK/local-unit check."
+    },
+    {
       "id": "MIM-BRAIN-ADAPTER-TEST-RUNNER",
       "name": "Current-main Brain Registry adapter test entrypoint",
       "source_paths": [
