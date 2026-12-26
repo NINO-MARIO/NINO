@@ -1,17 +1,30 @@
 #!/usr/bin/env node
 'use strict';
 const fs = require('node:fs');
-// Read-only PR freshness monitor. Safe for pull_request_target: it reads PR metadata only.
-function assessPullRequest({ eventBaseSha = null, liveBaseSha, comparison }) {
-  if (!/^[0-9a-f]{40}$/i.test(String(liveBaseSha || ''))) throw new Error('live base SHA is missing or malformed');
+// Read-only moving-base monitor. Every active PR is compared to the live main ref;
+// historical PR identities and feature-branch parents are never authoritative.
+function assessPullRequest({ eventBaseRef = 'main', eventBaseSha = null, liveBaseSha, comparison }) {
+  if (!/^[0-9a-f]{40}$/i.test(String(liveBaseSha || ''))) throw new Error('live main SHA is missing or malformed');
   const reasons = [];
-  if (eventBaseSha && eventBaseSha !== liveBaseSha) reasons.push('base branch moved after the PR event was created');
+  if (eventBaseRef !== 'main') reasons.push('PR base is not the moving main ref');
+  if (eventBaseSha && eventBaseSha !== liveBaseSha) reasons.push('main moved after the PR event was created');
   if (!comparison || !['ahead','behind','identical','diverged'].includes(comparison.status)) throw new Error('GitHub compare response is missing or malformed');
   const behindBy = Number(comparison.behind_by);
   if (!Number.isInteger(behindBy) || behindBy < 0) throw new Error('GitHub compare response has an invalid behind_by value');
-  if (behindBy > 0) reasons.push('PR head is behind the current base by ' + behindBy + ' commit(s)');
-  if (comparison.status === 'diverged') reasons.push('PR head and current base have diverged');
-  return { stale: reasons.length > 0, reasons, behindBy, status: comparison.status };
+  if (behindBy > 0) reasons.push('PR head is behind live main by ' + behindBy + ' commit(s)');
+  if (comparison.status === 'diverged') reasons.push('PR head and live main have diverged');
+  const mergeBaseSha = comparison.merge_base_commit && comparison.merge_base_commit.sha;
+  if (!/^[0-9a-f]{40}$/i.test(String(mergeBaseSha || ''))) throw new Error('GitHub compare response has no verifiable merge-base SHA');
+  if (mergeBaseSha !== liveBaseSha) reasons.push('PR head does not descend from the exact live main SHA');
+  return {
+    stale: reasons.length > 0,
+    reasons,
+    behindBy,
+    status: comparison.status,
+    mergeBaseSha,
+    baseRef: eventBaseRef,
+    liveBaseSha,
+  };
 }
 function apiUrl(repo, path) { return 'https://api.github.com/repos/' + repo + '/' + path; }
 async function githubJson(url, token) {
@@ -20,51 +33,66 @@ async function githubJson(url, token) {
   return response.json();
 }
 function writeSummary(markdown) { if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n'); }
-async function compareRefs(repo, baseRef, headSha, token) {
-  return githubJson(apiUrl(repo,'compare/'+encodeURIComponent(baseRef)+'...'+encodeURIComponent(headSha)),token);
+async function compareToMain(repo, headSha, token) {
+  return githubJson(apiUrl(repo,'compare/main...'+encodeURIComponent(headSha)),token);
+}
+async function listAllOpenPullRequests(repo, token) {
+  const all = [];
+  for (let page = 1; ; page += 1) {
+    const batch = await githubJson(apiUrl(repo,'pulls?state=open&per_page=100&page='+page),token);
+    if (!Array.isArray(batch)) throw new Error('GitHub open-PR page is malformed');
+    all.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return all;
 }
 async function run() {
   const repo=process.env.GH_REPO, token=process.env.GH_TOKEN, eventName=process.env.GH_EVENT_NAME, eventPath=process.env.GH_EVENT_PATH;
   if(!repo||!token||!eventName||!eventPath) throw new Error('Required GitHub Actions environment is missing');
   const event=JSON.parse(fs.readFileSync(eventPath,'utf8'));
+  const main=await githubJson(apiUrl(repo,'branches/main'),token);
+  const liveMainSha=main.commit&&main.commit.sha;
+  if(!/^[0-9a-f]{40}$/i.test(String(liveMainSha||''))) throw new Error('Live main ref did not return a valid commit SHA');
   if(eventName==='pull_request_target') {
     const pr=event.pull_request;
     if(!pr||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
-    const baseRef=pr.base.ref;
-    const [branch,comparison]=await Promise.all([
-      githubJson(apiUrl(repo,'branches/'+encodeURIComponent(baseRef)),token),
-      compareRefs(repo,baseRef,pr.head.sha,token)
-    ]);
-    const result=assessPullRequest({eventBaseSha:pr.base.sha,liveBaseSha:branch.commit&&branch.commit.sha,comparison});
+    const comparison=await compareToMain(repo,pr.head.sha,token);
+    const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
     const lines=[
-      result.stale?'## ⚠️ PR base freshness: action required':'## ✅ PR base freshness: current',
-      '- PR: #'+pr.number,'- Base: `'+baseRef+'`','- Event base SHA: `'+pr.base.sha+'`',
-      '- Current base SHA: `'+branch.commit.sha+'`','- Compare: `'+result.status+'` (behind by '+result.behindBy+')',
-      ...(result.reasons.length?result.reasons.map(x=>'- **'+x+'**'):['- PR is current against the live base.']),
-      '',result.stale?'Refresh the branch through its owning work lane, resolve conflicts, push a new head, and rerun checks. This monitor never rebases, force-pushes, or merges.':'No branch refresh is required at this checkpoint.'
+      result.stale?'## PR base freshness: action required':'## PR base freshness: current',
+      '- PR: #'+pr.number,'- Event base: `'+pr.base.ref+'`','- Authoritative base: `main`',
+      '- Event base SHA: `'+pr.base.sha+'`','- Current main SHA: `'+liveMainSha+'`',
+      '- Compare main...head: `'+result.status+'` (behind by '+result.behindBy+')',
+      '- Merge-base SHA: `'+result.mergeBaseSha+'`',
+      ...(result.reasons.length?result.reasons.map(x=>'- **'+x+'**'):['- PR descends from the live main base.']),
+      '',result.stale?'Refresh/retarget through the owning work lane, resolve conflicts, push a new head, and rerun checks. This monitor never rebases, force-pushes, retargets, or merges.':'No base refresh is required at this checkpoint.'
     ];
     writeSummary(lines.join('\n'));
     if(result.stale){console.error('::error title=PR base is stale::'+result.reasons.join('; '));process.exitCode=1;}
     return;
   }
-  const prs=await githubJson(apiUrl(repo,'pulls?state=open&per_page=100'),token);
-  const baseCache=new Map(), rows=[];
+  const prs=await listAllOpenPullRequests(repo,token), rows=[];
   for(const pr of prs){
     const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
-    if(!baseRef||!headSha) continue;
-    if(!baseCache.has(baseRef)) baseCache.set(baseRef,githubJson(apiUrl(repo,'branches/'+encodeURIComponent(baseRef)),token));
-    const branch=await baseCache.get(baseRef), comparison=await compareRefs(repo,baseRef,headSha,token);
-    const result=assessPullRequest({liveBaseSha:branch.commit&&branch.commit.sha,comparison});
-    rows.push({number:pr.number,baseRef,behindBy:result.behindBy,stale:result.stale,reasons:result.reasons});
+    if(!baseRef||!headSha) throw new Error('Open PR inventory contains an incomplete base/head record');
+    const comparison=await compareToMain(repo,headSha,token);
+    const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
+    rows.push({number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons});
   }
-  const stale=rows.filter(x=>x.stale), lines=['## NINO CI freshness scan','- Open PRs inspected: '+rows.length,'- Current: '+(rows.length-stale.length),'- Needs refresh: '+stale.length,''];
+  const stale=rows.filter(x=>x.stale), lines=[
+    '## NINO moving ancestral base scan',
+    '- Authoritative base: `main` @ `'+liveMainSha+'`',
+    '- Open PRs inspected: '+rows.length,
+    '- Current against live main: '+(rows.length-stale.length),
+    '- Needs base migration/refresh: '+stale.length,''
+  ];
   if(stale.length){
-    lines.push('| PR | Base | Behind | Reason |','|---:|---|---:|---|');
-    for(const pr of stale) lines.push('| #'+pr.number+' | '+pr.baseRef+' | '+pr.behindBy+' | '+pr.reasons.join('; ')+' |');
-    lines.push('','This scan is advisory and does not modify branches. Refresh each PR through its owning work lane.');
-    console.log('::warning::'+stale.length+' open PR(s) need a base refresh.');
-  } else lines.push('All inspected open PRs are current with their base branches.');
+    lines.push('| PR | Existing base | Behind live main | Merge-base | Reason |','|---:|---|---:|---|---|');
+    for(const pr of stale) lines.push('| #'+pr.number+' | '+pr.baseRef+' | '+pr.behindBy+' | `'+pr.mergeBaseSha+'` | '+pr.reasons.join('; ')+' |');
+    lines.push('','This scan is read-only. No PR is allowed to retain a retired ancestor as its permanent base. Reconcile each lane to live main; do not force-push or bypass checks.');
+    console.log('::warning::'+stale.length+' open PR(s) are not reconciled with live main.');
+  } else lines.push('All inspected open PRs descend from the live main base.');
   writeSummary(lines.join('\n'));
 }
-if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## ❌ CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
-module.exports={assessPullRequest};
+if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
+module.exports={assessPullRequest,listAllOpenPullRequests};
