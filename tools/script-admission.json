@@ -1074,16 +1074,6 @@
       ]
     },
     {
-      "path": "tools/ci/lib/adb-guard.sh",
-      "change": "M",
-      "purpose": "Recover the emulator runner's literal closed ADB transport for later diagnostics without replaying state-changing commands.",
-      "rationale": "Flux-Sim logs showed the exact `error: closed` diagnostic, which the current transport classifier did not recognize and which disabled all subsequent UI inspection.",
-      "reuse_check": "Extends the existing bounded ADB recovery and persistent state guard; the existing wrapper remains the single command path and never replays a tap.",
-      "tests": [
-        "tools/test/sim-test-adb-guard.test.sh"
-      ]
-    },
-    {
       "path": "tools/ci/pr-freshness.js",
       "change": "A",
       "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
@@ -1303,16 +1293,6 @@
       ]
     },
     {
-      "path": "tools/test/nds-rust-playtest.test.js",
-      "change": "M",
-      "purpose": "Drive the NDS player UI with the built real Rust/WASM core and the committed deterministic homebrew fixture.",
-      "rationale": "The prior painter stub reported UI wiring but could not prove that keyboard input, stylus, rendering, audio buffers, or persistence reached the Rust emulator.",
-      "reuse_check": "Reuses the existing Playwright browser harness, NDS room, wasm-bindgen build script, committed self-test ROM, and existing player UI without introducing another emulator.",
-      "tests": [
-        "tools/nds-rust/wasm-smoke.mjs"
-      ]
-    },
-    {
       "path": "tools/test/pr205-system-registry.test.js",
       "change": "M",
       "purpose": "Preserve PR205 historical registry provenance and verify the current Skill manifest/System Map inventory including NINO-ENTP.",
@@ -1330,16 +1310,6 @@
       "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
       "tests": [
         "tools/script-filter.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/sim-test-adb-guard.test.sh",
-      "change": "M",
-      "purpose": "Add a regression case for the emulator runner's exact error: closed ADB diagnostic and single-shot tap behavior.",
-      "rationale": "The previous guard tests covered offline and no-device messages but not the actual closed transport emitted by the failed API 34/35 runs.",
-      "reuse_check": "Extends the existing fake-ADB contract suite and reuses its temporary fake executable, state file, and recovery assertions.",
-      "tests": [
-        "tools/test/sim-test-adb-guard.test.sh"
       ]
     },
     {

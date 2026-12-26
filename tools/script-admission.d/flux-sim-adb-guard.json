@@ -5,8 +5,8 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "M",
-      "purpose": "Bound ADB calls with a dedicated short timeout for read-only Activity snapshots, recover recognized transient transport errors through bounded reconnect and boot verification, and preserve original diagnostics in simulator artifacts.",
-      "rationale": "Transport errors include offline, not-found, no-devices, daemon-connect, connection-reset and closed-transport responses. Recover these within a bounded window; retry only read-only Activity inspection, never replay state-changing commands, and fail closed if recovery cannot verify boot readiness.",
+      "purpose": "Bound ADB calls, recover recognized transient transport errors including the emulator runner's literal `error: closed` response, and preserve diagnostics without replaying state-changing commands.",
+      "rationale": "Flux-Sim API 34/35 logs showed `error: closed`, which was missing from the guard's transport classifier. Recovery remains bounded, verifies the emulator is booted, retries only read-only Activity inspection, never replays a tap, and fails closed when recovery cannot be verified.",
       "reuse_check": "Extends the existing ADB guard, shared state file, SIM_OUT artifact directory and fake-ADB regression suite; no new emulator framework or external dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -31,9 +31,9 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Verify bounded boot readiness, recovery from multiple transient ADB transport diagnostics, read-only Activity timeout/retry, diagnostic persistence, fail-closed cleanup and non-replay of state-changing commands.",
-      "rationale": "Covers both literal device-offline and generic no-devices transport failures, ensuring bounded recovery and safe read-only retry while preserving original errors and never replaying taps.",
-      "reuse_check": "Runs through the existing Android APK compatibility test entrypoint with fake ADB executables and temporary state; no real emulator or new test framework is required.",
+      "purpose": "Verify bounded boot readiness and recovery from transient ADB transport diagnostics including literal `error: closed`, read-only Activity retry, diagnostic persistence, fail-closed cleanup and non-replay of state-changing commands.",
+      "rationale": "Adds the exact API 34/35 `error: closed` regression and proves a failed tap is attempted exactly once while the recovered connection remains usable for later diagnostics.",
+      "reuse_check": "Runs through the existing Android APK compatibility test entrypoint; fake ADB executables and temporary state verify recovery without a real emulator or new framework.",
       "tests": [
         "tools/test/apk-compat.test.sh"
       ],
