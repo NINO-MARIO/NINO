@@ -50,6 +50,7 @@ class MainActivity : Activity(), BridgeHost {
         /** เปิดจากปุ่ม NINO บนหน้าโฮม: ข้ามวิดีโออินโทรและเปิดแชตเลย */
         const val EXTRA_SKIP_INTRO = "app.nino.SKIP_INTRO"
         const val EXTRA_AGENT_MODE = "app.nino.AGENT_MODE"
+        const val EXTRA_OPEN_NDS = "app.nino.OPEN_NDS"
 
         /** ลิงก์ที่ชี้กลับหน้าโฮม: เว็บส่ง nino://home แล้วกิจกรรมนี้ปิดตัวลงและกลับไปหน้าโฮม */
         const val HOME_LINK = "nino://home"
@@ -525,10 +526,11 @@ class MainActivity : Activity(), BridgeHost {
     private fun startUrl(): String =
         if (intent?.getBooleanExtra(EXTRA_SKIP_INTRO, false) == true) {
             val mode = intent?.getStringExtra(EXTRA_AGENT_MODE)
-            if (mode == "terminal" || mode == "code")
-                "$ORIGIN/app/chat.html?agent=$mode"
-            else
-                "$ORIGIN/app/chat.html"
+            when {
+                mode == "terminal" || mode == "code" -> "$ORIGIN/app/chat.html?agent=$mode"
+                intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true -> "$ORIGIN/app/chat.html?open=nds"
+                else -> "$ORIGIN/app/chat.html"
+            }
         } else START
 
     override fun onBackPressed() {
