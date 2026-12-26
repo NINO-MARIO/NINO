@@ -76,6 +76,7 @@ class MainActivity : Activity(), BridgeHost {
     private lateinit var apk: ApkUpdater
     private lateinit var snaps: Snap
     private var web: WebView? = null
+    private var openNdsOnNextPageLoad = false
     private var nativeBridge: NativeBridge? = null
     private var chooser: ValueCallback<Array<Uri>>? = null
     private var pendingAudio: ((Uri?) -> Unit)? = null
@@ -116,6 +117,7 @@ class MainActivity : Activity(), BridgeHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openNdsOnNextPageLoad = intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true
         vault = Vault(this)
         consent = Consent(this)
         apk = ApkUpdater(this, app.log)
@@ -363,6 +365,17 @@ class MainActivity : Activity(), BridgeHost {
                 return true
             }
 
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                if (openNdsOnNextPageLoad && url == "$ORIGIN/app/chat.html") {
+                    openNdsOnNextPageLoad = false
+                    view.evaluateJavascript(
+                        "(function(){var n=window.ninoNds;if(n&&typeof n.open==='function'){n.open();return true;}return false;})()",
+                        null
+                    )
+                }
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (!request.isForMainFrame) return
                 app.log.incr("webview.main_frame_errors")
@@ -528,7 +541,7 @@ class MainActivity : Activity(), BridgeHost {
             val mode = intent?.getStringExtra(EXTRA_AGENT_MODE)
             when {
                 mode == "terminal" || mode == "code" -> "$ORIGIN/app/chat.html?agent=$mode"
-                intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true -> "$ORIGIN/app/chat.html?open=nds"
+                intent?.getBooleanExtra(EXTRA_OPEN_NDS, false) == true -> "$ORIGIN/app/chat.html"
                 else -> "$ORIGIN/app/chat.html"
             }
         } else START
