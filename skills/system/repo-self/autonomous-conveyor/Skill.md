@@ -166,6 +166,19 @@ Before any authorized write or branch operation, compose with \`tools/repo-conve
 These helpers are pure policy primitives. They do not provide persistence, distributed consensus, cryptographic tamper evidence, lease renewal service, or GitHub
 mutation. A production adapter must supply durable atomic storage, authorization, compare-and-swap semantics, and audit retention before claiming those guarantees.
 
+## Moving Ancestral Base — owner policy effective immediately
+
+The live `main` ref is the only moving ancestral base for ordinary PR integration. A historical PR number, old parent branch, or remembered merge SHA is never a permanent base selector or a policy exception.
+
+- Do not pin a base to a historical PR identity. Resolve the current `main` ref and full SHA from GitHub at session start and immediately before every integration decision.
+- Every active PR must be reconciled against that live base after `main` moves. Use the pure `reconcileMovingAncestralBase({ previousMainSha, currentMainSha, pullRequests })` function in `tools/repo-conveyor-topology.js`; do not create a parallel classifier.
+- The input inventory must cover all open PRs and include each PR's stable descriptive identity, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
+- A PR targeting a historical feature base is `base_mismatch`; plan a verified move to live `main`. A PR whose base snapshot is stale is `stale_base_snapshot`. A PR whose head does not descend from the exact live main SHA is `ancestry_stale`. None is merge-ready.
+- When `main` SHA changes, invalidate all prior PR check, review, diff, admission, and Merge Guard evidence for every active PR, even if a PR's ancestry still matches. Re-fetch and revalidate on the new exact base/head.
+- Preserve useful work and source history. Never force-push, rewrite main, discard a branch, or silently leave a child attached to a retired parent. Recompute dependencies and shared-path collisions; if the GitHub base-update API lacks atomic expected-head protection, report the capability gap and do not pretend a read-then-write retarget is safe.
+- After any approved integration/base transition, verify every remaining open PR's base ref/SHA, merge-base, behind count, dependency edges, and exact-head checks. No downstream lane may retain a dependency on a retired base.
+- The classifier is read-only and never authorizes a merge or mutation. Normal branch rules, exact-head gates, review policy, topology, authority, and post-action verification remain mandatory.
+
 ## Native versus manual stacked PR evidence
 Before describing or scheduling a PR as a GitHub-native stack, inspect its live pull-request REST resource with `tools/github-stack-evidence.js`:
 - `native_stack` requires an object-valued GitHub `stack` field in the fetched PR resource.
