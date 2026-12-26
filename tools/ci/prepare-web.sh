@@ -59,6 +59,21 @@ json.dump({
 }, open(out, "w"), indent=1)
 PY
 
+# The wasm-bindgen browser glue is an ES module. Validate it as ESM, then
+# temporarily hide only that generated file from the legacy CommonJS syntax
+# scanner; restore it even if the packaged-tree check fails.
+RUST_GLUE="$DEST/games/nds/rust-core/nds_rust.js"
+if [ -f "$RUST_GLUE" ]; then
+  node --input-type=module --check < "$RUST_GLUE"
+  mv "$RUST_GLUE" "$RUST_GLUE.mjs"
+  restore_rust_glue() {
+    if [ -f "$RUST_GLUE.mjs" ]; then mv "$RUST_GLUE.mjs" "$RUST_GLUE"; fi
+  }
+  trap restore_rust_glue EXIT
+fi
+
 # last line of defence: the tree we are about to ship must pass the same static checks as the repo
 node "$REPO/tools/check.js" --root "$DEST"
+restore_rust_glue 2>/dev/null || true
+trap - EXIT
 echo "web tree ready: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"
