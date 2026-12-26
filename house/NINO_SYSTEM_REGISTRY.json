@@ -878,7 +878,7 @@
       "path": "tools/test/web.test.js",
       "status": "modified",
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
-      "current_main_blob_sha": "7349deb89c1953f6e4a1572ee1b123fed2baed64"
+      "current_main_blob_sha": "0e51d684069682883ceb74e0c26ed27b8983f508"
     }
   ],
   "files": [
@@ -21958,7 +21958,7 @@
       "size_bytes": 43884,
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
       "current_main_status": "modified",
-      "current_main_blob_sha": "7349deb89c1953f6e4a1572ee1b123fed2baed64"
+      "current_main_blob_sha": "0e51d684069682883ceb74e0c26ed27b8983f508"
     },
     {
       "path": "tools/test/zombie-launcher.test.js",
