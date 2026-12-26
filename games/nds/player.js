@@ -387,7 +387,7 @@ var NDS_PLAYER = (function () {
     help.appendChild(el('div', '', 'วิธีเล่น: ลูกศร = ทิศทาง, X = A, Z = B, S = X, A = Y, Enter = เริ่ม, Backspace = เลือก'));
     help.appendChild(el('div', '', 'จอยเกมมาตรฐานใช้ได้ทันที และแตะจอล่างเพื่อสัมผัสได้เลย'));
     help.appendChild(el('div', '', 'เซฟจะถูกบันทึกอัตโนมัติ เมื่อแกนรองรับการบันทึกเซฟ'));
-    help.appendChild(el('div', '', 'BIOS ทดแทนฟรี: FreeBIOS (BSD-2) เขียนโดย Gilead Kutnick ลิขสิทธิ์ 2013'));
+    help.appendChild(el('div', '', 'แกน Rust ใช้ HLE BIOS ภายใน ไม่ต้องเตรียมไฟล์ BIOS หรือ Firmware เพิ่ม'));
     set.appendChild(help);
     set.appendChild(el('div', '', 'ปุ่มคีย์บอร์ด (กดปุ่มที่ต้องการเปลี่ยน)'));
     var bindBox = el('div', 'np-binds'); bindBox.id = 'np-binds';
