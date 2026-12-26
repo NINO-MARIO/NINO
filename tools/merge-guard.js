@@ -7,18 +7,20 @@ const FLUX_SIM_VARIANTS = Object.freeze([
   FLUX_SIM + ' (API 34)',
   FLUX_SIM + ' (API 35)',
 ]);
-const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
+const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const REQUIRED_CHECKS = Object.freeze([
   'house',
   'Terminal Agent browser integration',
   'Static checks and tests',
   'CodeQL (javascript-typescript)',
+  'NDS CodeQL (java-kotlin)',
+  'Script Filter regression tests',
   TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
-  'Android local unit tests (PR only)',
-  'nds-core / probe-engine',
-  'nds-core / build-wasm',
-  'Android APK',
+  'nds-core / Rust NDS core (native tests + WebAssembly)',
+  'NDS browser suite (chromium)',
+  'NDS browser suite (firefox)',
+  'NDS browser suite (webkit)',
 ]);
 const OPTIONAL_CHECKS = new Set(['OTA web bundle']);
 const OPTIONAL_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
