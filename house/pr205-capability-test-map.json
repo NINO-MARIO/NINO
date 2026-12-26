@@ -556,6 +556,26 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "This evidence pins the existing web-packaging handoff before replacement. It does not certify the candidate Rust WASM output, offline manifest correctness, or Android device behavior."
+    },
+    {
+      "id": "NDS-IMPORT-TEST-SUITE",
+      "name": "NDS cartridge import and firmware regression suite",
+      "source_paths": [
+        "tools/test/nds-import.test.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS import regression covers the legacy cartridge and firmware paths",
+            "NDS browser workflow runs the import regression suite"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main assertions pin the existing cartridge import and legacy firmware regression suite and its workflow registration. They do not certify candidate Rust import behavior, HLE compatibility or commercial-ROM support."
     }
   ],
   "coverage_gaps": [

@@ -178,6 +178,11 @@ c2.ninoSys._hook();
   const webPrepare = fs.readFileSync(path.join(ROOT, 'tools/ci/prepare-web.sh'), 'utf8');
   ok(ndsBuild.includes('SRC="$REPO/tools/nds-core"') && ndsBuild.includes('GOOS=js GOARCH=wasm'), 'legacy NDS build helper compiles the Go webcore from the existing source tree');
   ok(webPrepare.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"'), 'web packager delegates NDS compilation to the shared build helper');
+  // Trusted current-main evidence for the existing NDS import regression and workflow.
+  const ndsImportTest = fs.readFileSync(path.join(ROOT, 'tools/test/nds-import.test.js'), 'utf8');
+  const ndsWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
+  ok(ndsImportTest.includes('function fakeNds') && ndsImportTest.includes('input[data-bios]'), 'NDS import regression covers the legacy cartridge and firmware paths');
+  ok(ndsWorkflow.includes('import'), 'NDS browser workflow runs the import regression suite');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');

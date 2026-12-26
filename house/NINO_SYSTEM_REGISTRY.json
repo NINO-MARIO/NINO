@@ -529,6 +529,18 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "This evidence pins the existing web-packaging handoff before replacement. It does not certify the candidate Rust WASM output, offline manifest correctness, or Android device behavior."
+    },
+    {
+      "id": "NDS-IMPORT-TEST-SUITE",
+      "name": "NDS cartridge import and firmware regression suite",
+      "source_paths": [
+        "tools/test/nds-import.test.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main assertions pin the existing cartridge import and legacy firmware regression suite and its workflow registration. They do not certify candidate Rust import behavior, HLE compatibility or commercial-ROM support."
     }
   ],
   "main_delta": [
@@ -626,7 +638,7 @@
       "path": "house/pr205-capability-test-map.json",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "8de859bb4764f9903b5fb13d9decfd8d04f09b50"
+      "current_main_blob_sha": "e147a70f61dbd31e17e4450cb923ce79c512964a"
     },
     {
       "path": "house/PR205-CAPABILITY-TEST-MAP.md",
@@ -824,7 +836,7 @@
       "path": "tools/test/web.test.js",
       "status": "modified",
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
-      "current_main_blob_sha": "bc2401cb89c05f2299ad441da51aad1b7b73ac98"
+      "current_main_blob_sha": "7d90d72ed39d2321cc132ae45f7a89c14c0f97a2"
     }
   ],
   "files": [
@@ -21904,7 +21916,7 @@
       "size_bytes": 43884,
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
       "current_main_status": "modified",
-      "current_main_blob_sha": "bc2401cb89c05f2299ad441da51aad1b7b73ac98"
+      "current_main_blob_sha": "7d90d72ed39d2321cc132ae45f7a89c14c0f97a2"
     },
     {
       "path": "tools/test/zombie-launcher.test.js",
