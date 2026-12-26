@@ -363,30 +363,30 @@
     },
     {
       "path": "house/repo-work-council-stack-github.js",
-      "change": "A",
-      "purpose": "Collect live PR parent chains, branch heads, compare ancestry and bounded changed-path evidence from GitHub REST.",
-      "rationale": "Stack readiness depends on live PR relationships and exact commit identities; stale or incomplete API evidence must block the decision.",
-      "reuse_check": "Extends the existing read-only Council evidence collector conventions; GET-only, bounded pagination, no GitHub writes or candidate execution.",
+      "change": "M",
+      "purpose": "Collect live PR parent chains, branch heads, exact comparisons, and changed-path evidence specifically against the live main target.",
+      "rationale": "The Council must identify temporary parent dependencies while refusing any requested ancestral target other than the moving main ref.",
+      "reuse_check": "Extends the existing GET-only GitHub REST adapter with bounded pagination and exact-SHA checks; no GitHub writes or candidate execution.",
       "tests": [
         "house/test.js"
       ]
     },
     {
       "path": "house/repo-work-council-stack.js",
-      "change": "A",
-      "purpose": "Evaluate GitHub pull-request stack ancestry and base-migration readiness with fail-closed exact-SHA gates.",
-      "rationale": "The Council must not infer safe retargeting from CI or mergeability; deterministic ancestry and dependency inclusion checks prevent stale or backward base changes.",
-      "reuse_check": "Pure evaluator only; reuses exact GitHub observations from the dedicated read-only adapter and does not mutate refs.",
+      "change": "M",
+      "purpose": "Evaluate PR dependency ancestry and safe migration readiness with live main as the only allowed ancestral target.",
+      "rationale": "Temporary parent chains may be inspected to preserve work, but no active PR may retain a retired feature branch as its permanent target after main advances.",
+      "reuse_check": "Retains the pure read-only evaluator and exact GitHub observations; no branch mutation, force-push, or separate merge path is introduced.",
       "tests": [
         "house/test.js"
       ]
     },
     {
       "path": "house/repo-work-council-stack.test.js",
-      "change": "A",
-      "purpose": "Cover PR ancestry, exact parent edges, merged dependency inclusion, path evidence and live collector behavior.",
-      "rationale": "Regression tests protect the hard gates against stale parents, open ancestors, backward moves, incomplete evidence and false mergeability assumptions.",
-      "reuse_check": "Uses Node assert and the existing House test runner; no new test framework or network access in mocked API cases.",
+      "change": "M",
+      "purpose": "Cover exact PR ancestry, temporary parent edges, merged dependency inclusion, and rejection of retired feature branches as ancestral targets.",
+      "rationale": "Regression coverage prevents a historical feature branch from remaining a long-lived base after the live main ref moves.",
+      "reuse_check": "Extends the existing deterministic House stack tests and mock GitHub adapter; no new test framework or network access.",
       "tests": [
         "house/test.js"
       ]
