@@ -1,6 +1,8 @@
 // Tests for the exact-head PR merge gate (no GitHub network calls).
 'use strict';
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const {
   REQUIRED_CHECKS, FLUX_SIM, FLUX_SIM_REQUIRED, TRUSTED_PR_SCRIPT_ADMISSION,
   OPTIONAL_CHECKS, judge, relevantCheckSnapshot, judgeBase, judgePullRequest
@@ -11,6 +13,8 @@ const run = (name, status = 'completed', conclusion = 'success', started_at = '2
   ({ name, status, conclusion, ...(started_at ? { started_at } : {}), ...(id !== undefined ? { id } : {}) });
 const allRequired = () => REQUIRED_CHECKS.map(name => run(name));
 const withFlux = () => [...allRequired(), ...FLUX_SIM_REQUIRED.map(name => run(name))];
+const guardShell = fs.readFileSync(path.join(__dirname, '..', 'merge-guard.sh'), 'utf8');
+const fluxWorkflow = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'android-sim.yml'), 'utf8');
 
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
@@ -117,4 +121,33 @@ check('PR must be open, ready, changed, and up-to-date', () => {
   assert.strictEqual(judgePullRequest({ state: 'open', draft: false, changed_files: 0, behind_by: 0 }).ok, false);
   assert.strictEqual(judgePullRequest({ state: 'open', draft: false, changed_files: 2, behind_by: 1 }).ok, false);
 });
+
+check('check-run retrieval paginates without a global-count race gate', () => {
+  assert.ok(guardShell.includes('--paginate --slurp'));
+  assert.ok(!guardShell.includes('TOTAL_CHECKS'));
+  assert.ok(!guardShell.includes('LATEST_TOTAL'));
+});
+check('Flux-Sim path rules stay aligned with the active workflow triggers', () => {
+  const triggerPaths = [
+    ['android/**', 'android/*'], ['js/**', 'js/*'], ['github-agent.js', 'github-agent.js'],
+    ['chat.html', 'chat.html'], ['index.html', 'index.html'], ['mim/**', 'mim/*'],
+    ['tools/ci/prepare-web.sh', 'tools/ci/prepare-web.sh'],
+    ['tools/ci/sim-test.sh', 'tools/ci/sim-test.sh'],
+    ['tools/ci/lib/adb-guard.sh', 'tools/ci/lib/adb-guard.sh'],
+    ['tools/test/sim-test-adb-guard.test.sh', 'tools/test/sim-test-adb-guard.test.sh'],
+    ['tools/ci/check-apk-compat.sh', 'tools/ci/check-apk-compat.sh'],
+    ['tools/test/apk-compat.test.sh', 'tools/test/apk-compat.test.sh'],
+    ['.github/workflows/android-sim.yml', '.github/workflows/android-sim.yml']
+  ];
+  for (const [workflowPath, guardPattern] of triggerPaths) {
+    assert.ok(fluxWorkflow.includes(workflowPath), 'workflow trigger missing ' + workflowPath);
+    assert.ok(guardShell.includes(guardPattern), 'Merge Guard path rule missing ' + guardPattern);
+  }
+});
+check('Merge Guard contains no historical PR-specific bootstrap bypass', () => {
+  assert.ok(!guardShell.includes('291'));
+  assert.ok(!guardShell.includes('requireTrustedPrScriptAdmission'));
+  assert.ok(REQUIRED_CHECKS.includes(TRUSTED_PR_SCRIPT_ADMISSION));
+});
+
 console.log('PASS ' + passed + ' merge-guard test groups');
