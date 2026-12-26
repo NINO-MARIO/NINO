@@ -21,6 +21,10 @@
 | `python3 tools/make-packs.py --check` | 1 | ไฟล์ packs ตรงกับโค้ด |
 | `bash tools/ci-gate.sh` | 32 ขั้น | ประตูที่ GitHub รันหลัง unpack: ไฟล์ที่ต้องมี, check, NOW, packs, เทสต์ node ทั้งหมด (รวมตัดพื้นหลัง GrabCut และเทสต์มิ้ม) |
 
+### GVSI — Visual Situational Intelligence (Node, no browser)
+
+`node tools/test/status-engine.test.js` checks source-to-observation binding, rejection of unknown evidence IDs, XML escaping, SVG active-content rejection, display-confirmed cleanup, preservation of the minimal cleanup audit, and retention of evidence when display is not confirmed. It does not test provider connectivity or prove that an external AI runtime is installed.
+
 ## 3. ประตูเต็ม (ใช้เบราว์เซอร์)
 
 `bash tools/verify-all.sh` รันประมาณ 70 ขั้น แบ่งเป็นกลุ่มดังนี้
