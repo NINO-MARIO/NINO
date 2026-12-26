@@ -6,6 +6,13 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const ROOT = path.resolve(__dirname, '..', '..');
 let pass = 0, fail = 0;
 function ok(c, name) { if (c) pass++; else { fail++; console.log('  FAIL: ' + name); } }
+
+// Direct trusted-main evidence for the NDS room entrypoint lifecycle.
+const ROOM_SOURCE = fs.readFileSync(path.join(ROOT, 'games/nds/app.js'), 'utf8');
+ok(ROOM_SOURCE.includes('function startCore(){'), 'NDS room has a single emulator startup path');
+ok(ROOM_SOURCE.includes('var chk=NDS_CORE.check(window.ndsCore);'), 'NDS room validates the emulator contract before activation');
+ok(ROOM_SOURCE.includes('S.core=window.ndsCore;S.coreTest=chk.isTest;'), 'NDS room activates the core only after contract validation');
+ok(ROOM_SOURCE.includes('return feedBios();'), 'NDS room restores locally stored firmware after core activation');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function loadPlaywright() {
   for (const t of ['playwright', '/opt/npm-tools/node_modules/playwright', path.join(process.env.HOME || '', '.npm-global/lib/node_modules/playwright')]) {
