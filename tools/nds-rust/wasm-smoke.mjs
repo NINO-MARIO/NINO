@@ -17,7 +17,7 @@ const rom = romPath ? new Uint8Array(fs.readFileSync(path.resolve(romPath))) : g
 assert.deepEqual(rom, generatedRom, 'committed self-test ROM must match its deterministic source generator');
 const loaded = core.loadRom(rom);
 assert.equal(loaded.ok, true, loaded.msg || 'Rust core rejected the generated NINO self-test cartridge');
-const cleanTitle = loaded.title.replace(/\\0/g, '').trim();
+const cleanTitle = loaded.title.replace(/\0/g, '').trim();
 assert.equal(cleanTitle, 'NINO TEST', 'generated cartridge title must survive header parsing');
 assert.equal(loaded.code, 'NST1', 'generated cartridge code must survive header parsing');
 assert.equal(typeof core.setKeys, 'function', 'Rust WASM core must expose key injection');
