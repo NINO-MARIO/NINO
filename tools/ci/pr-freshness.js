@@ -1,32 +1,45 @@
 #!/usr/bin/env node
 'use strict';
 const fs = require('node:fs');
+const { reconcileMovingAncestralBase } = require('../repo-conveyor-topology.js');
 const MAX_PR_PAGES = 20;
 const COMPARE_CONCURRENCY = 5;
 // Read-only moving-base monitor. Every active PR is compared to the live main ref;
 // historical PR identities and feature-branch parents are never authoritative.
-function assessPullRequest({ eventBaseRef = 'main', eventBaseSha = null, liveBaseSha, comparison }) {
+function assessPullRequest({ eventBaseRef = 'main', eventBaseSha = null, eventHeadSha = null, liveBaseSha, comparison }) {
   if (!/^[0-9a-f]{40}$/i.test(String(liveBaseSha || ''))) throw new Error('live main SHA is missing or malformed');
-  const reasons = [];
-  if (eventBaseRef !== 'main') reasons.push('PR base is not the moving main ref');
-  if (eventBaseSha && eventBaseSha !== liveBaseSha) reasons.push('main moved after the PR event was created');
   if (!comparison || !['ahead','behind','identical','diverged'].includes(comparison.status)) throw new Error('GitHub compare response is missing or malformed');
   const behindBy = Number(comparison.behind_by);
   if (!Number.isInteger(behindBy) || behindBy < 0) throw new Error('GitHub compare response has an invalid behind_by value');
-  if (behindBy > 0) reasons.push('PR head is behind live main by ' + behindBy + ' commit(s)');
-  if (comparison.status === 'diverged') reasons.push('PR head and live main have diverged');
   const compareBaseSha = comparison.base_commit && comparison.base_commit.sha;
-  if (!/^[0-9a-f]{40}$/i.test(String(compareBaseSha || ''))) throw new Error('GitHub compare response has no verifiable base SHA');
-  if (compareBaseSha !== liveBaseSha) reasons.push('GitHub comparison did not use the exact live main SHA');
   const mergeBaseSha = comparison.merge_base_commit && comparison.merge_base_commit.sha;
+  const headSha = comparison.head_commit && comparison.head_commit.sha;
+  if (!/^[0-9a-f]{40}$/i.test(String(compareBaseSha || ''))) throw new Error('GitHub compare response has no verifiable base SHA');
   if (!/^[0-9a-f]{40}$/i.test(String(mergeBaseSha || ''))) throw new Error('GitHub compare response has no verifiable merge-base SHA');
-  if (mergeBaseSha !== liveBaseSha) reasons.push('PR head does not descend from the exact live main SHA');
+  if (!/^[0-9a-f]{40}$/i.test(String(headSha || ''))) throw new Error('GitHub compare response has no verifiable head SHA');
+  if (eventHeadSha && eventHeadSha !== headSha) throw new Error('GitHub compare response does not match the exact requested PR head SHA');
+  const reconciliation = reconcileMovingAncestralBase({
+    currentMainSha: liveBaseSha,
+    pullRequests: [{
+      id: 'observed-open-pr',
+      baseRef: eventBaseRef,
+      baseSha: eventBaseSha || liveBaseSha,
+      headSha,
+      mergeBaseSha,
+      compareBaseSha,
+      compareStatus: comparison.status,
+      behindBy,
+    }],
+  });
+  const item = reconciliation.pullRequests[0];
   return {
-    stale: reasons.length > 0,
-    reasons,
+    stale: !item.mergeEligibleFromAncestry,
+    reasons: item.blockers,
     behindBy,
     status: comparison.status,
+    state: item.state,
     mergeBaseSha,
+    compareBaseSha,
     baseRef: eventBaseRef,
     liveBaseSha,
   };
@@ -74,7 +87,7 @@ async function run() {
     const pr=event.pull_request;
     if(!pr||!Number.isSafeInteger(pr.number)||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
     const comparison=await compareToMain(repo,pr.head.sha,token);
-    const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
+    const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,eventHeadSha:pr.head.sha,liveBaseSha,comparison});
     const [latestMainSha,latestPr]=await Promise.all([
       readLiveMainSha(repo,token),githubJson(apiUrl(repo,'pulls/'+pr.number),token)
     ]);
@@ -102,7 +115,7 @@ async function run() {
       const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
       if(!Number.isSafeInteger(pr.number)||!baseRef||!pr.base.sha||!headSha||!/^[0-9a-f]{40}$/i.test(pr.base.sha)||!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('Open PR inventory contains an incomplete base/head identity');
       const comparison=await compareToMain(repo,headSha,token);
-      const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
+      const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,eventHeadSha:headSha,liveBaseSha,comparison});
       return {number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons};
     }));
     rows.push(...assessed);
