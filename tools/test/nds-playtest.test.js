@@ -7,6 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.PLAYTEST_OUT || path.join(os.tmpdir(), 'playtest');
 const CART = path.join(__dirname, 'fixtures', 'nino-test.nds');
+const FREE = (f) => path.join(ROOT, 'games', 'nds', 'bios-free', f);
 let pass = 0, fail = 0;
 function ok(c, name) { if (c) pass++; else { fail++; console.log('  FAIL: ' + name); } }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -52,7 +53,7 @@ function server() {
     fs.createReadStream(f).pipe(res);
   });
 }
-/* แกนทดสอบที่วาดภาพ (ส่งเป็นข้อความ JS ใน Rust/WASM stub) */
+/* แกนทดสอบที่วาดภาพ (ส่งเป็นข้อความ JS ใน Go stub) */
 const PAINT_CORE = `(function(){
   var W=256,H=384,fb=new Uint8ClampedArray(W*H*4),mask=0,touch=[0,0,0],frames=0;
   var KEYS=[['L',0,8,9],['R',44,8,8],['UP',8,40,6],['DOWN',8,72,7],['LEFT',-8,56,5],['RIGHT',24,56,4],
@@ -79,7 +80,7 @@ const PAINT_CORE = `(function(){
     saveData:function(){var a=new Uint8Array(256);a[0]=frames&255;return a;},
     loadSaveData:function(b){window.__loadedSave=b.length;},
     saveState:function(){return new Uint8Array([frames&255,1,2,3]);},
-    loadState:function(b){window.__loadedState=b.length;return true;}
+    loadState:function(b){window.__loadedState=b.length;}
   };
 })()`;
 
@@ -96,8 +97,9 @@ const PAINT_CORE = `(function(){
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-    await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
-      'export default async function init(){}; export class NdsCore { constructor(){ Object.assign(this, ' + PAINT_CORE + '); } }' }));
+    await ctx.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
+      'window.Go=function(){this.importObject={};this.run=function(){window.ndsCore=' + PAINT_CORE + ';return Promise.resolve();};};' }));
+    await ctx.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', e => errs.push(String(e.message || e)));
@@ -107,8 +109,9 @@ const PAINT_CORE = `(function(){
     await sleep(1000);
     await shot(page, 'playtest-01-empty-room');
 
-    console.log('== 2. the player adds the test cartridge; HLE needs no external BIOS');
-    ok(/HLE BIOS/.test(await page.textContent('#core-info')), 'external BIOS is not required');
+    console.log('== 2. the player taps the free BIOS button, then adds the test cartridge');
+    await page.click('#usefree');
+    await sleep(1200);
     const cartData = fs.readFileSync(CART);
     await seedRom(page, { id: 'playtest', title: 'NINO TEST', code: 'NTST', size: cartData.length, name: 'nino-test.nds' }, cartData);
     const shelf = await page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
@@ -133,8 +136,8 @@ const PAINT_CORE = `(function(){
     await sleep(200);
 
     console.log('== 5. the player touches the bottom screen');
-    await page.locator('#screen-bottom').scrollIntoViewIfNeeded();
-    const box = await page.locator('#screen-bottom').boundingBox();
+    await page.evaluate(() => document.getElementById('np-touch').scrollIntoView());
+    const box = await page.locator('#np-touch').boundingBox();
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5);
     await page.mouse.down();
     await sleep(300);
