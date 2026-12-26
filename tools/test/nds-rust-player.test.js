@@ -76,7 +76,24 @@ const idbKv = (page, key) => page.evaluate((k) => new Promise((res, rej) => {
 async function openRoomWithGame(browser, base, withOptional) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-  await ctx.addInitScript(() => { window.__pad = null; navigator.getGamepads = () => (window.__pad ? [window.__pad] : []); });
+  await ctx.addInitScript(() => {
+    window.__pad = null;
+    navigator.getGamepads = () => (window.__pad ? [window.__pad] : []);
+    window.__clickGesture = false;
+    document.addEventListener('click', () => {
+      window.__clickGesture = true;
+      setTimeout(() => { window.__clickGesture = false; }, 0);
+    }, true);
+    const NativeAudioContext = window.AudioContext || window.webkitAudioContext;
+    if (NativeAudioContext) {
+      const WrappedAudioContext = function () {
+        window.__audioCreatedDuringClick = window.__clickGesture;
+        return new NativeAudioContext();
+      };
+      WrappedAudioContext.prototype = NativeAudioContext.prototype;
+      window.AudioContext = WrappedAudioContext;
+    }
+  });
   await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
     'export default async function init(){}; export class NdsCore { constructor(){ Object.assign(this, (' + testCore(withOptional) + ')); } }' }));
   const page = await ctx.newPage();
@@ -103,6 +120,7 @@ async function openRoomWithGame(browser, base, withOptional) {
     console.log('== 1. keyboard and virtual buttons send the right bits');
     const a = await openRoomWithGame(browser, base, true);
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
+    ok(await a.page.evaluate(() => window.__audioCreatedDuringClick === true), 'Web Audio is unlocked synchronously during the cartridge tap');
     ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
     ok(await a.page.isVisible('#screen-top') && await a.page.isVisible('#screen-bottom'), 'both DS screens are visible');
     await a.page.keyboard.down('ArrowRight');
