@@ -1,16 +1,29 @@
-// Tests for the exact-head PR merge gate (no GitHub network calls).
+// Tests for exact-head merge readiness, optional diagnostics, and ancestry proof.
 'use strict';
 const assert = require('assert');
-const { REQUIRED_CHECKS, FLUX_SIM, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest } = require('../merge-guard.js');
+const fs = require('fs');
+const path = require('path');
+const {
+  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS,
+  TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
+} = require('../merge-guard.js');
+
 let nextRunId = 1;
-const run = (name, status = 'completed', conclusion = 'success', started_at = '2026-12-21T16:00:00Z', id = nextRunId++) => ({ name, status, conclusion, ...(started_at ? {started_at} : {}), ...(id !== undefined ? {id} : {}) });
-const allRequired = (requireFluxSim = false, requireTrusted = true) =>
-  [...REQUIRED_CHECKS.filter(name => requireTrusted || name !== TRUSTED_PR_SCRIPT_ADMISSION).map(name => run(name)), ...(requireFluxSim ? [run(FLUX_SIM)] : [])];
+const run = (name, status, conclusion, started_at, id) => ({
+  name: name,
+  status: status || 'completed',
+  conclusion: conclusion === undefined ? 'success' : conclusion,
+  ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
+  ...(id === undefined ? { id: nextRunId++ } : (id !== null ? { id: id } : {}))
+});
+const allRequired = (withFlux) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : []);
+const baseSha = 'a'.repeat(40);
+const validPR = { state: 'open', draft: false, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
 
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
 
-check('all required exact-head checks success', () => {
+check('all required exact-head checks succeed', () => {
   assert.strictEqual(judge(allRequired()).ok, true);
 });
 check('empty or missing check-runs fail closed', () => {
@@ -18,10 +31,16 @@ check('empty or missing check-runs fail closed', () => {
   assert.strictEqual(judge(null).ok, false);
 });
 check('unnamed check-run is malformed and fails closed', () => {
-  assert.strictEqual(judge([...allRequired(), {status:'completed',conclusion:'success'}]).ok, false);
+  assert.strictEqual(judge(allRequired().concat([{ status: 'completed', conclusion: 'success' }])).ok, false);
 });
 check('a missing required check fails', () => {
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
+});
+check('Android APK is a required check, not an optional publication check', () => {
+  assert.ok(REQUIRED_CHECKS.includes('Android APK'));
+  assert.ok(!OPTIONAL_CHECKS.has('Android APK'));
+  assert.strictEqual(judge(allRequired().filter(x => x.name !== 'Android APK')).ok, false);
+  assert.strictEqual(judge(allRequired().map(x => x.name === 'Android APK' ? run(x.name, 'completed', 'failure') : x)).ok, false);
 });
 check('newest rerun supersedes older check-runs; latest success passes', () => {
   const runs = allRequired();
@@ -29,7 +48,7 @@ check('newest rerun supersedes older check-runs; latest success passes', () => {
   runs.push(run('house', 'completed', 'success', '2026-12-21T17:01:00Z', 11));
   assert.strictEqual(judge(runs).ok, true);
 });
-check('latest in-progress rerun blocks older success', () => {
+check('latest in-progress required rerun blocks older success', () => {
   const runs = allRequired();
   runs.push(run('house', 'completed', 'success', '2026-12-21T17:00:00Z', 10));
   runs.push(run('house', 'in_progress', null, '2026-12-21T17:01:00Z', 11));
@@ -53,51 +72,63 @@ check('queued and in-progress required checks fail', () => {
     assert.strictEqual(judge(runs).ok, false, status);
   }
 });
-check('only explicit APK and OTA optional checks may be skipped', () => {
-  const runs = [...allRequired(), run('Android APK', 'completed', 'skipped'), run('OTA web bundle', 'completed', 'neutral')];
-  assert.strictEqual(judge(runs).ok, true);
+check('optional OTA absence, pending, skipped, neutral and failure never block', () => {
+  assert.strictEqual(judge(allRequired()).ok, true);
+  for (const candidate of [
+    run('OTA web bundle', 'in_progress', null),
+    run('OTA web bundle', 'completed', 'skipped'),
+    run('OTA web bundle', 'completed', 'neutral'),
+    run('OTA web bundle', 'completed', 'failure'),
+    run('OTA web bundle', 'completed', 'cancelled')
+  ]) assert.strictEqual(judge(allRequired().concat([candidate])).ok, true, candidate.status + '/' + candidate.conclusion);
 });
-check('optional APK/OTA failure still fails', () => {
-  const runs = [...allRequired(), run('Android APK', 'completed', 'failure')];
-  assert.strictEqual(judge(runs).ok, false);
+check('ambiguous optional reruns remain advisory', () => {
+  const ambiguous = [
+    run('OTA web bundle', 'completed', 'success', '2026-12-21T17:00:00Z', null),
+    run('OTA web bundle', 'in_progress', null, '2026-12-21T17:00:00Z', null)
+  ];
+  const result = judge(allRequired().concat(ambiguous));
+  assert.strictEqual(result.ok, true);
+  assert.ok(result.advisories.length > 0);
 });
-check('unknown checks are advisory regardless of failure, skip, or running state', () => {
-  for (const [status, conclusion] of [['completed','failure'], ['completed','skipped'], ['completed','neutral'], ['in_progress',null]]) {
-    assert.strictEqual(judge([...allRequired(), run('New diagnostic check', status, conclusion)]).ok, true);
+check('unknown diagnostics remain advisory', () => {
+  for (const [status, conclusion] of [['completed', 'failure'], ['completed', 'skipped'], ['completed', 'neutral'], ['in_progress', null]]) {
+    assert.strictEqual(judge(allRequired().concat([run('New diagnostic check', status, conclusion)])).ok, true);
   }
 });
-check('ambiguous reruns of unknown advisory checks do not become blockers', () => {
-  const unknown = [
-    run('Unknown telemetry', 'completed', 'failure', '2026-12-21T17:00:00Z', null),
-    run('Unknown telemetry', 'in_progress', null, '2026-12-21T17:00:00Z', null),
-  ];
-  assert.strictEqual(judge([...allRequired(), ...unknown]).ok, true);
+check('Script Filter admission is always required; no historical bootstrap bypass', () => {
+  assert.ok(REQUIRED_CHECKS.includes(TRUSTED_PR_SCRIPT_ADMISSION));
+  assert.strictEqual(judge(allRequired().filter(x => x.name !== TRUSTED_PR_SCRIPT_ADMISSION)).ok, false);
+  assert.strictEqual(judge(allRequired().map(x => x.name === TRUSTED_PR_SCRIPT_ADMISSION ? run(x.name, 'completed', 'skipped') : x)).ok, false);
 });
-check('trusted PR Script Water Treatment is required after bootstrap', () => {
+check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths demand it', () => {
+  assert.strictEqual(judge(allRequired().concat([run(FLUX_SIM_VARIANTS[0])]), { requireFluxSim: true }).ok, false);
+  assert.strictEqual(judge(allRequired(true), { requireFluxSim: true }).ok, true);
+  assert.strictEqual(judge(allRequired(true).map(x => FLUX_SIM_VARIANTS.includes(x.name) ? run(x.name, 'completed', 'failure') : x), { requireFluxSim: true }).ok, false);
   assert.strictEqual(judge(allRequired()).ok, true);
-  assert.strictEqual(judge(allRequired(true, false)).ok, false);
-  assert.strictEqual(judge(allRequired(true, false), {requireTrustedPrScriptAdmission:false}).ok, true);
-  assert.strictEqual(judge([...allRequired(true, false), run(TRUSTED_PR_SCRIPT_ADMISSION, 'completed', 'skipped')], {requireTrustedPrScriptAdmission:false}).ok, false);
-});
-check('Flux-Sim API variants are advisory by default and conditionally blocking', () => {
-  const api34 = 'Build sim APK and run on emulator (API 34)';
-  const api35 = 'Build sim APK and run on emulator (API 35)';
-  const failedSim = [...allRequired(), run(api34, 'completed', 'failure'), run(api35, 'completed', 'failure')];
-  assert.strictEqual(judge(failedSim).ok, true);
-  assert.strictEqual(judge(failedSim, { requireFluxSim: true }).ok, false);
-  assert.strictEqual(judge([...allRequired(), run(api34, 'completed', 'success'), run(api35, 'completed', 'success')], { requireFluxSim: true }).ok, true);
-  assert.strictEqual(judge(allRequired(), { requireFluxSim: true }).ok, false);
+  assert.ok(FLUX_SIM.includes('Build sim APK'));
 });
 check('base must be main', () => {
   assert.strictEqual(judgeBase('main').ok, true);
   assert.strictEqual(judgeBase('feature').ok, false);
   assert.strictEqual(judgeBase('').ok, false);
 });
-check('PR must be open, ready, changed, and up-to-date', () => {
-  assert.strictEqual(judgePullRequest({state:'open',draft:false,changed_files:2,behind_by:0}).ok, true);
-  assert.strictEqual(judgePullRequest({state:'closed',draft:false,changed_files:2,behind_by:0}).ok, false);
-  assert.strictEqual(judgePullRequest({state:'open',draft:true,changed_files:2,behind_by:0}).ok, false);
-  assert.strictEqual(judgePullRequest({state:'open',draft:false,changed_files:0,behind_by:0}).ok, false);
-  assert.strictEqual(judgePullRequest({state:'open',draft:false,changed_files:2,behind_by:1}).ok, false);
+check('PR must be open, ready, changed, current, and based on its exact merge ancestor', () => {
+  assert.strictEqual(judgePullRequest(validPR).ok, true);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { state: 'closed' })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { draft: true })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { changed_files: 0 })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { behind_by: 1 })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { ahead_by: 0 })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { merge_base_sha: 'b'.repeat(40) })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { base_sha: null })).ok, false);
+});
+check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR-number bypass', () => {
+  const shell = fs.readFileSync(path.join(__dirname, '../merge-guard.sh'), 'utf8');
+  assert.ok(shell.includes('--paginate --slurp'));
+  assert.ok(shell.includes('merge_base_commit.sha'));
+  assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
+  assert.ok(!shell.includes('PR" = "291'));
+  assert.ok(!shell.includes('js/*|'));
 });
 console.log('PASS ' + passed + ' merge-guard test groups');
