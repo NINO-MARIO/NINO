@@ -83,11 +83,11 @@
       "current_capabilities": []
     },
     {
-      "path": "tools/test/nds-core-contract.test.js",
-      "change": "M",
-      "purpose": "Verify the NDS room adapter rejects incomplete cores and accepts the Rust emulator contract.",
-      "rationale": "The browser integration now depends on the Rust/WASM adapter and must not silently fall back to a fake or incomplete core.",
-      "reuse_check": "Extends the existing NDS core contract test and reuses the shared web regression workflow; no new test runner or emulator implementation.",
+      "path": "tools/test/nds-rust-contract.test.js",
+      "change": "A",
+      "purpose": "Verify the Rust NDS browser adapter rejects incomplete cores and accepts the Rust emulator contract.",
+      "rationale": "Keep the PR #205 ancestor contract fixture unchanged for trusted script admission while giving the Rust runtime its own dedicated contract regression.",
+      "reuse_check": "Uses the existing Playwright harness and shared NDS browser workflow; no new test runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
       ],
