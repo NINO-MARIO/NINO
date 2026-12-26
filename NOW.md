@@ -237,5 +237,5 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 - system/android: android-native
 - system/budget-plan: compact-at-boundary, plan-and-budget, prompt-cache, qwenchance
 - system/local-ai: local-brain
-- system/repo-self: careful-mode, github-commander, github-ops, home-inspect, reposcout-engine, self-fix, self-upgrade
+- system/repo-self: careful-mode, gideon-mirror-entp, github-commander, github-ops, home-inspect, nino-entp, reposcout-engine, self-fix, self-upgrade
 - work/comms: management-talk
