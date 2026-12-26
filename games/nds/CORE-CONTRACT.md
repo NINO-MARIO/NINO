@@ -1,27 +1,27 @@
 # NDS core contract (Rust/WASM ↔ browser room)
 
-The active browser emulator is the Rust core built from `tools/nds-rust`. The room loads `games/nds/rust-core/nds_rust.js` and its paired `nds_rust_bg.wasm`; it does not load a Go runtime.
+The active browser emulator is the pinned safe-Rust `dsemu-core` engine, adapted by `tools/nds-rust/src/wasm.rs`. The browser loads `games/nds/rust-core/nds_rust.js` and its paired `nds_rust_bg.wasm`; no Go runtime or external Nintendo BIOS/Firmware is used.
 
 ## Required exports
 
 | Export | Type | Purpose |
 |---|---|---|
-| `version` | string property | Core build identity |
-| `loadBios(name, bytes)` | function | Compatibility shim; Rust HLE BIOS means external BIOS is not required |
+| `version` | string property | Core build identity (`nino-dsemu-0.1.2`) |
+| `loadBios(name, bytes)` | function | Compatibility shim; dsemu generates its FreeBIOS replacement in Rust |
 | `loadRom(bytes)` | function | Validates and loads a user-provided NDS cartridge |
-| `runFrame()` | function | Advances both CPUs and renders one frame |
+| `runFrame()` | function | Advances the dual-CPU DS machine by one frame |
 | `framebuffer()` | function | Returns RGBA bytes for two 256×192 screens stacked vertically |
 
-## Optional exports
+## Runtime capabilities
 
-`status`, `setKeys(mask)`, `audioBuffer()`, `reset()`, `setTouch(x,y,down)`, `saveData()`, `loadSaveData(bytes)`, `saveState()`, `loadState(bytes)`, and `skipBios(on)`.
+The adapter also exports active-high `setKeys(mask)`, lower-screen `setTouch(x,y,down)`, `audioBuffer()` as interleaved stereo `Int16Array` samples at 48,000 Hz, `saveData()`, `loadSaveData(bytes)`, `saveState()`, `loadState(bytes)`, `reset()`, `status()`, and the compatibility shim `skipBios(on)`.
 
-The Rust core currently returns an empty audio buffer. The UI reports audio as unavailable and disables the volume control rather than implying that sound works. External BIOS/Firmware uploads are not needed by this HLE implementation; the obsolete BIOS cabinet and FreeBIOS action are removed.
+NINO's existing player remains responsible for the library, import/export, controls, layouts, screenshots, pause/resume, autosave and savestate UI. Audio samples are queued through the existing Web Audio player path. The dsemu core's save chip is cartridge-specific; games without battery-backed save memory may correctly return an empty save payload.
 
-## Input
+## Input and display
 
-`setKeys(mask)` uses active-high KEYINPUT bits: A=0, B=1, SELECT=2, START=3, RIGHT=4, LEFT=5, UP=6, DOWN=7, R=8, L=9, X=10, Y=11. `setTouch` receives lower-screen coordinates (x 0..255, y 0..191). The browser splits the canonical 256×384 framebuffer into two independent 256×192 canvases; the player can stack them or place them side by side. Pointer input on the lower canvas is the real stylus surface. Virtual DS buttons, remappable keyboard controls, and standard Gamepad API input feed the same key mask.
+NINO's key mask is active-high and is converted to the DS active-low KEYINPUT mask at the adapter boundary. The lower-screen stylus coordinates are clamped to x=0..255 and y=0..191; releasing the pointer calls the core's stylus-release API. The canonical framebuffer remains two stacked 256×192 screens, which the current player can display stacked or side by side.
 
 ## Compatibility and validation
 
-The core has a working ROM-load/frame-render/input/save API path, but broad gameplay compatibility is not yet verified in NINO. Audio output is absent and some 2D/3D effects and texture formats are incomplete. The player UI includes pause/resume, reset, fullscreen, screenshot, FPS display, saved control/layout preferences, cartridge save-RAM autosave, and explicit savestate save/load. Passing the API contract or compiling WASM is not proof that a commercial title plays correctly. Keep compatibility claims tied to named ROM test results; physical-device validation must be recorded separately.
+The upstream dsemu 0.1.2 status documents both ARM CPUs, 2D/3D software rendering, the 16-channel SPU, Slot-1 save hardware, SPI/touch/RTC, and versioned savestates. It also documents gaps: no live host microphone capture, no local/online Wi-Fi, no DSi extensions, no Slot-2 GBA and no NAND-save cartridge support. The upstream compatibility database's "lasted" state is not equivalent to "playable"; NINO must report only its own named-ROM test evidence. CI smoke tests use the repository's synthetic homebrew test cartridge, not commercial ROMs. Physical Android device performance and compatibility remain unverified until tested on-device.
