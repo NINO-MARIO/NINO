@@ -51,169 +51,149 @@
             if (c >= MAX_PAGES) return fail('คลังความรู้เต็มแล้ว ' + MAX_PAGES + ' หน้า');
             return write(d, c + 1, '');
         }
-        return { MAX_PAGES: MAX_PAGES, PAGE_MAX: PAGE_MAX, bookOk: bookOk, pathOf: pathOf, count: count, read: read, write: write, add: add };
+        function readState(dir) {
+            var d = bookOk(dir), fallback = { page: 1, mode: 'grid', remember: true };
+            if (!d) return fallback;
+            try {
+                var x = JSON.parse(String(F.read(d + 'reader-state.json') || '{}'));
+                var mode = ['grid', 'single', 'continuous'].indexOf(x.mode) >= 0 ? x.mode : 'grid';
+                var remember = x.remember !== false;
+                var page = isInt(x.page) && x.page >= 1 && x.page <= MAX_PAGES ? x.page : 1;
+                return { page: remember ? Math.min(page, Math.max(1, count(d) + 1)) : 1, mode: mode, remember: remember };
+            } catch (_) { return fallback; }
+        }
+        function writeState(dir, value) {
+            var d = bookOk(dir);
+            if (!d) return fail('ไม่พบเล่มนี้ในห้องสมุด');
+            value = value || {};
+            var mode = ['grid', 'single', 'continuous'].indexOf(value.mode) >= 0 ? value.mode : 'grid';
+            var remember = value.remember !== false;
+            var page = isInt(value.page) && value.page >= 1 && value.page <= MAX_PAGES ? value.page : 1;
+            var saved = { schema: 1, page: remember ? Math.min(page, Math.max(1, count(d) + 1)) : 1, mode: mode, remember: remember };
+            var raw = JSON.stringify(saved);
+            F.write(d + 'reader-state.json', raw);
+            if (String(F.read(d + 'reader-state.json')) !== raw) return fail('บันทึกตำแหน่งอ่านไม่สำเร็จ อาจเพราะพื้นที่เก็บในเครื่องเต็ม');
+            return { ok: true, state: saved };
+        }
+        return { MAX_PAGES: MAX_PAGES, PAGE_MAX: PAGE_MAX, bookOk: bookOk, pathOf: pathOf, count: count, read: read, write: write, add: add, readState: readState, writeState: writeState };
     }
 
-    /* ---------- หน้าจอ: หนังสือกางสองหน้า ---------- */
-    var CSS = '.kp-over{position:fixed;inset:0;z-index:2147483200;background:#120E18;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}' +
-        '.kp-book{width:100%;max-width:760px;max-height:100%;display:flex;flex-direction:column;gap:8px;color:#E9E2EE;font:13px/1.5 system-ui,sans-serif}' +
-        '.kp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
-        '.kp-title{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-        '.kp-meta{color:#A79BB3;font-size:12px}' +
-        '.kp-btn{background:#272030;color:#E9E2EE;border:1px solid #3A3145;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}' +
-        '.kp-btn:hover{border-color:#F28AB2}' +
-        '.kp-spread{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 28px;box-sizing:border-box;isolation:isolate}' +
-        '.kp-sheet{position:relative;background:#F5EEDF;color:#2A2230;border-radius:4px 10px 10px 4px;padding:10px 12px 12px;min-height:58vh;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;flex-direction:column;min-width:0}' +
-        '.kp-sheet.kp-r{border-radius:10px 4px 4px 10px;background:#FBF6EA}' +
-        '.kp-pno{font-size:11px;color:#7A6E86;margin-bottom:4px;text-align:center}' +
-        '.kp-ta{flex:1;width:100%;min-height:44vh;border:0;background:transparent;color:inherit;font:13px/1.6 system-ui,sans-serif;resize:none;outline:none;box-sizing:border-box}' +
-        '.kp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#7A6E86;font-size:12px;text-align:center}' +
-        '.kp-new{background:#2A2230;color:#F5EEDF;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}' +
-        '.kp-arrow{position:absolute;top:calc(50% - 36px);width:24px;height:72px;border:1px solid #3A3145;border-radius:10px;background:#272030;color:#F28AB2;font-size:22px;line-height:1;cursor:pointer;z-index:5;padding:0}' +
-        '.kp-arrow.l{left:2px}.kp-arrow.r{right:2px}' +
-        '.kp-arrow:disabled{opacity:.25;cursor:default}' +
-        '.kp-arrow:not(:disabled):hover{border-color:#F28AB2}' +
-        '.kp-status{min-height:16px;font-size:12px;color:#A79BB3}' +
-        '.kp-status.err{color:#F26D78}' +
-        '@keyframes kp-turn{0%{transform:scaleX(1);opacity:1}45%{transform:scaleX(.94);opacity:.6}100%{transform:scaleX(1);opacity:1}}' +
-        '@keyframes kp-turnb{0%{transform:scaleX(1);opacity:1}45%{transform:scaleX(.94);opacity:.6}100%{transform:scaleX(1);opacity:1}}' +
-        '.kp-spread.kp-next{animation:kp-turn .42s ease-in-out}' +
-        '.kp-spread.kp-prev{animation:kp-turnb .42s ease-in-out}' +
-        '@media (prefers-reduced-motion:reduce){.kp-spread.kp-next,.kp-spread.kp-prev{animation:none}}';
 
-    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
     function ui(F) {
-        var S = api(F);
-        var dir = null, s = 1, dirty = false, timer = null;
-
-        function injectCss() {
-            if (document.getElementById('kp-css')) return;
-            var st = document.createElement('style');
-            st.id = 'kp-css';
-            st.textContent = CSS;
-            document.head.appendChild(st);
-        }
+        var S = api(F), dir = null, page = 1, mode = 'grid', remember = true, timer = null;
         function overlay() {
             var o = document.getElementById('nino-pages');
             if (o) o.remove();
-            o = document.createElement('div');
-            o.id = 'nino-pages';
-            o.className = 'kp-over';
-            o.addEventListener('click', onClick);
-            document.body.appendChild(o);
-            return o;
+            o = document.createElement('div'); o.id = 'nino-pages'; o.className = 'kp-over';
+            o.addEventListener('click', click); o.addEventListener('input', input); o.addEventListener('focusout', blur, true); o.addEventListener('change', change); o.addEventListener('scroll', scroll, true);
+            document.body.appendChild(o); return o;
         }
-        function status(msg, bad) {
-            var el = document.getElementById('kp-status');
-            if (!el) return;
-            el.textContent = msg || '';
-            el.className = 'kp-status' + (bad ? ' err' : '');
-            clearTimeout(timer);
-            if (msg && !bad) timer = setTimeout(function () { if (el.textContent === msg) el.textContent = ''; }, 2000);
+        function title() { return String(F.read(dir + 'Skill.md') || dir).split('\n')[0].replace(/^#\s*/, '').trim(); }
+        function status(s, bad) {
+            var e = document.getElementById('kp-status'); if (!e) return;
+            e.textContent = s || ''; e.className = 'kp-status' + (bad ? ' is-error' : '');
         }
-        function saveCurrent() {
-            var ta = document.querySelectorAll('#nino-pages .kp-ta');
-            var ok = true;
-            ta.forEach(function (t) {
-                if (!dirty || t.getAttribute('data-dirty') !== '1') return;
-                var n = Number(t.getAttribute('data-n'));
-                var r = S.write(dir, n, t.value);
-                if (!r.ok) { status(r.error, true); ok = false; } else t.setAttribute('data-dirty', '0');
+        function progress() { S.writeState(dir, { page: page, mode: mode, remember: remember }); }
+        function save() {
+            var o = document.getElementById('nino-pages'), good = true; if (!o) return true;
+            o.querySelectorAll('.kp-ta[data-dirty="1"]').forEach(function (t) {
+                var r = S.write(dir, Number(t.dataset.n), t.value);
+                if (!r.ok) { status(r.error, true); good = false; } else t.dataset.dirty = '0';
             });
-            if (ok) { dirty = false; if (ta.length) status('บันทึกแล้ว'); }
-            return ok;
+            return good;
         }
-        function sheet(n, c, right) {
-            var cls = 'kp-sheet' + (right ? ' kp-r' : '');
-            if (n > MAX_PAGES) return '<div class="' + cls + '"><div class="kp-empty">คลังเต็มแล้ว</div></div>';
+        function excerpt(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 110) || 'ยังไม่มีข้อความในหน้านี้'; }
+        function editor(n, c) {
+            if (n > c) return '<section class="kp-page kp-empty-page"><div class="kp-kicker">PAGE ' + n + '</div><div class="kp-empty"><b>พร้อมเพิ่มหน้าใหม่</b><button class="kp-primary" data-act="add">＋ สร้างหน้า ' + n + '</button></div></section>';
             var r = S.read(dir, n);
-            var head = '<div class="kp-pno">หน้า ' + n + ' / ' + MAX_PAGES + '</div>';
-            if (r.exists) {
-                return '<div class="' + cls + '">' + head +
-                    '<textarea class="kp-ta" data-n="' + n + '" data-dirty="0" aria-label="เนื้อหาหน้า ' + n + '" spellcheck="false">' + esc(r.text) + '</textarea></div>';
+            return '<section class="kp-page"><div class="kp-kicker"><span>READING PAGE</span><span>' + n + ' / ' + c + '</span></div><textarea class="kp-ta" data-n="' + n + '" data-dirty="0" spellcheck="false" aria-label="เนื้อหาหน้า ' + n + '">' + esc(r.text) + '</textarea><div class="kp-page-foot">บันทึกอัตโนมัติ · ' + r.text.length + ' ตัวอักษร</div></section>';
+        }
+        function content(c) {
+            if (mode === 'grid') {
+                var h = '<div class="kp-grid">';
+                for (var n = 1; n <= c; n++) {
+                    var t = S.read(dir, n).text, head = String(t).split('\n').filter(Boolean)[0] || ('หน้า ' + n);
+                    h += '<button class="kp-card" data-page="' + n + '"><small>PAGE ' + String(n).padStart(2, '0') + '</small><b>' + esc(head.replace(/^#+\s*/, '').slice(0, 55)) + '</b><span>' + esc(excerpt(t)) + '</span></button>';
+                }
+                if (c < MAX_PAGES) h += '<button class="kp-card kp-card-add" data-act="add"><b>＋</b><span>สร้างหน้าใหม่</span></button>';
+                return h + '</div>' + (!c ? '<div class="kp-empty"><b>เล่มนี้ยังไม่มีหน้า</b><button class="kp-primary" data-act="add">สร้างหน้าแรก</button></div>' : '');
             }
-            if (n === c + 1) {
-                return '<div class="' + cls + '">' + head + '<div class="kp-empty"><div>หน้านี้ยังว่าง</div><button type="button" class="kp-new" data-act="add">+ สร้างหน้า ' + n + '</button></div></div>';
+            if (mode === 'continuous') {
+                var all = '<div class="kp-continuous">';
+                if (!c) all += editor(1, 0);
+                else {
+                    for (var i = 1; i <= c; i++) all += editor(i, c);
+                    if (c < MAX_PAGES) all += editor(c + 1, c);
+                }
+                return all + '</div>';
             }
-            return '<div class="' + cls + '">' + head + '<div class="kp-empty">ยังไม่มีหน้านี้</div></div>';
+            return '<div class="kp-single"><button class="kp-nav" data-act="prev"' + (page <= 1 ? ' disabled' : '') + '>‹</button>' + editor(page, c) + '<button class="kp-nav" data-act="next"' + (page >= Math.min(c + 1, MAX_PAGES) ? ' disabled' : '') + '>›</button></div>';
         }
-        function render(turn) {
-            var o = overlay();
-            var c = S.count(dir);
-            var name = dir.split('/').filter(Boolean).pop();
-            var leftN = s, rightN = s + 1;
-            var canPrev = s > 1;
-            var canNext = s + 2 <= Math.min(c + 1, MAX_PAGES);
-            o.innerHTML = '<div class="kp-book" role="dialog" aria-label="คลังความรู้ ' + esc(name) + '">' +
-                '<div class="kp-head"><div><div class="kp-title">คลังความรู้ · ' + esc(name) + '</div><div class="kp-meta">' + c + ' หน้า · ดูหน้า ' + leftN + '–' + rightN + ' · กดลูกศรเพื่อพลิก</div></div>' +
-                '<button type="button" class="kp-btn" data-act="close">ปิด</button></div>' +
-                '<div class="kp-spread' + (turn ? ' ' + turn : '') + '" id="kp-spread">' +
-                '<button type="button" class="kp-arrow l" data-act="prev" aria-label="หน้าก่อนหน้า"' + (canPrev ? '' : ' disabled') + '>‹</button>' +
-                sheet(leftN, c, false) + sheet(rightN, c, true) +
-                '<button type="button" class="kp-arrow r" data-act="next" aria-label="หน้าถัดไป"' + (canNext ? '' : ' disabled') + '>›</button>' +
-                '</div>' +
-                '<div id="kp-status" class="kp-status" role="status" aria-live="polite"></div></div>';
-            var ta = o.querySelectorAll('.kp-ta');
-            ta.forEach(function (t) {
-                t.addEventListener('input', function () { t.setAttribute('data-dirty', '1'); dirty = true; });
-                t.addEventListener('blur', function () { saveCurrent(); });
-            });
+        function render() {
+            var o = overlay(), c = S.count(dir), pct = c ? Math.round(Math.min(page, c) / c * 100) : 0;
+            var modes = [['grid', '▦', 'Grid'], ['single', '▣', 'Single'], ['continuous', '≋', 'Continuous']];
+            var buttons = modes.map(function (m) { return '<button class="kp-mode' + (mode === m[0] ? ' active' : '') + '" data-mode="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + ' ' + m[2] + '</button>'; }).join('');
+            o.innerHTML = '<main class="kp-shell" role="dialog" aria-modal="true"><header class="kp-head"><div><small>NINO KNOWLEDGE ARCHIVE</small><h1 class="kp-title">' + esc(title()) + '</h1><div class="kp-meta">' + c + ' หน้า · หน้า ' + Math.min(page, c + 1) + ' · ' + pct + '%</div></div><button class="kp-close" data-act="close" aria-label="ปิด">×</button></header>' +
+                '<div class="kp-progress"><i style="width:' + pct + '%"></i></div><div class="kp-toolbar"><div class="kp-modes">' + buttons + '</div><div class="kp-tools"><label><input type="checkbox" data-act="remember"' + (remember ? ' checked' : '') + '> จำตำแหน่งอ่าน</label><button data-act="clear" class="kp-link">ล้างตำแหน่ง</button></div></div>' +
+                '<div class="kp-content" id="kp-content">' + content(c) + '</div><footer class="kp-footer"><span id="kp-status" class="kp-status">เก็บในห้องสมุดของเครื่องนี้</span><div><button class="kp-link" data-act="toc">สารบัญ</button><button class="kp-primary" data-act="next">หน้าถัดไป →</button></div></footer></main>';
         }
-        function flip(to, turn) {
-            if (!saveCurrent()) return;
-            s = to;
-            render(turn);
+        function move(n) { if (!save()) return; page = Math.max(1, Math.min(n, Math.min(S.count(dir) + 1, MAX_PAGES))); progress(); render(); }
+        function add() {
+            if (!save()) return;
+            var r = S.add(dir); if (!r.ok) return status(r.error, true);
+            page = r.n; mode = 'single'; progress(); render(); status('สร้างหน้า ' + r.n + ' แล้ว');
         }
-
-        function onClick(e) {
-            var a = e.target.closest('[data-act]');
-            if (!a || a.disabled) return;
-            var act = a.getAttribute('data-act');
-            if (act === 'close') return close();
-            if (act === 'prev') return flip(Math.max(1, s - 2), 'kp-prev');
-            if (act === 'next') return flip(s + 2, 'kp-next');
-            if (act === 'add') {
-                var r = S.add(dir);
-                if (!r.ok) return status(r.error, true);
-                render('');
-                status('สร้างหน้า ' + r.count + ' แล้ว');
+        function click(e) {
+            var m = e.target.closest('[data-mode]'); if (m) { if (save()) { mode = m.dataset.mode; progress(); render(); } return; }
+            var card = e.target.closest('[data-page]'); if (card) { page = Number(card.dataset.page); mode = 'single'; progress(); render(); return; }
+            var a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
+            switch (a.dataset.act) {
+                case 'close': save(); progress(); document.getElementById('nino-pages').remove(); document.removeEventListener('keydown', key); break;
+                case 'add': add(); break;
+                case 'prev': move(page - 1); break;
+                case 'next': move(page >= S.count(dir) + 1 ? 1 : page + 1); break;
+                case 'toc': if (save()) { mode = 'grid'; progress(); render(); } break;
+                case 'read': mode = 'single'; page = Math.min(page, S.count(dir) + 1); progress(); render(); break;
+                case 'clear': page = 1; progress(); render(); status('ล้างตำแหน่งอ่านแล้ว'); break;
             }
         }
-        function onKey(e) {
-            if (!document.getElementById('nino-pages')) { document.removeEventListener('keydown', onKey); return; }
-            if (e.key === 'Escape') return close();
-            if (e.target && e.target.tagName === 'TEXTAREA') return;
-            if (e.key === 'ArrowLeft') { var p = document.querySelector('#nino-pages [data-act="prev"]'); if (p && !p.disabled) flip(Math.max(1, s - 2), 'kp-prev'); }
-            if (e.key === 'ArrowRight') { var q = document.querySelector('#nino-pages [data-act="next"]'); if (q && !q.disabled) flip(s + 2, 'kp-next'); }
+        function input(e) {
+            var t = e.target.closest && e.target.closest('.kp-ta'); if (!t) return;
+            t.dataset.dirty = '1'; clearTimeout(timer); timer = setTimeout(function () { if (save()) status('บันทึกแล้ว'); }, 600);
         }
-        function close() {
-            saveCurrent();
-            var o = document.getElementById('nino-pages');
-            if (o) o.remove();
-            document.removeEventListener('keydown', onKey);
+        function blur(e) { if (e.target && e.target.classList && e.target.classList.contains('kp-ta')) save(); }
+        function scroll(e) {
+            if (mode !== 'continuous' || !e.target || e.target.id !== 'kp-content') return;
+            var sections = e.target.querySelectorAll('[data-n]'), best = page, distance = Infinity;
+            sections.forEach(function (ta) { var d = Math.abs(ta.getBoundingClientRect().top - 110); if (d < distance) { distance = d; best = Number(ta.dataset.n); } });
+            if (best !== page) { page = best; clearTimeout(timer); timer = setTimeout(progress, 650); }
+        }
+        function key(e) {
+            if (!document.getElementById('nino-pages')) { document.removeEventListener('keydown', key); return; }
+            if (e.key === 'Escape') { save(); progress(); document.getElementById('nino-pages').remove(); document.removeEventListener('keydown', key); }
+            if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+            if (mode === 'single' && e.key === 'ArrowLeft') move(page - 1);
+            if (mode === 'single' && e.key === 'ArrowRight') move(page + 1);
+        }
+        function change(e) {
+            if (e.target && e.target.matches('input[data-act="remember"]')) { remember = e.target.checked; progress(); status(remember ? 'เปิดการจำตำแหน่งอ่าน' : 'ปิดการจำตำแหน่งอ่าน'); }
         }
         function open(bookDir) {
             if (!S.bookOk(bookDir)) return;
-            injectCss();
-            dir = S.bookOk(bookDir);
-            s = 1; dirty = false;
-            render('');
-            document.addEventListener('keydown', onKey);
+            dir = S.bookOk(bookDir); var saved = S.readState(dir);
+            page = saved.remember ? saved.page : 1; mode = saved.mode; remember = saved.remember;
+            render(); document.addEventListener('keydown', key);
         }
-        return { open: open, close: close };
+        return { open: open };
     }
-
     var view = null;
     function F() { return window.ninoLib && window.ninoLib.fs; }
     var api_ = { api: api, MAX_PAGES: MAX_PAGES, PAGE_MAX: PAGE_MAX };
     api_.store = function () { return api(F()); };
     api_.count = function (dir) { return F() ? api(F()).count(dir) : 0; };
-    api_.open = function (dir) {
-        if (typeof document === 'undefined' || !F()) return;
-        if (!view) view = ui(F());
-        view.open(dir);
-    };
-    api_.close = function () { if (view) view.close(); };
+    api_.getState = function (dir) { return F() ? api(F()).readState(dir) : { page: 1, mode: 'grid', remember: true }; };
+    api_.open = function (dir) { if (typeof document !== 'undefined' && F()) { if (!view) view = ui(F()); view.open(dir); } };
     window.ninoPages = api_;
 })();
