@@ -49,6 +49,11 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     await page.click('#nino-pages [data-mode="continuous"]');
     await page.waitForSelector('#nino-pages .kp-continuous');
     ok(await page.locator('#nino-pages .kp-continuous .kp-ta').count() === 2, 'Continuous shows all existing pages in one scrollable view');
+    await page.selectOption('#nino-pages select[data-act="columns"]', '2');
+    await page.selectOption('#nino-pages select[data-act="maxWidth"]', '720');
+    await page.waitForFunction(() => { const e = document.querySelector('#kp-content'); return e && e.dataset.columns === '2' && e.dataset.width === '720'; });
+    const readerPrefs = await page.evaluate(b => window.ninoPages.getState(b), BOOK);
+    ok(readerPrefs.columns === 2 && readerPrefs.maxWidth === '720', 'two-column and max-width preferences persist per book');
 
     await page.click('#nino-pages [data-mode="single"]');
     await page.click('#nino-pages .kp-single [data-act="next"]');
@@ -57,6 +62,7 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(await page.locator('#nino-pages').count() === 0, 'Escape closes the reader');
     const state = await page.evaluate(b => window.ninoPages.getState(b), BOOK);
     ok(state.page === 2 && state.mode === 'single' && state.remember, 'last page and mode persist per book');
+    ok(state.columns === 2 && state.maxWidth === '720', 'layout preferences survive mode changes and reader close');
 
     await page.evaluate(b => window.ninoShelf.openBook(b, 'skill'), BOOK);
     await page.waitForFunction(() => !!document.querySelector('#sh-reader'));
