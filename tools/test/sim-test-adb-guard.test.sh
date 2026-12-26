@@ -166,6 +166,35 @@ grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed Acti
 adb devices >/dev/null || { echo "ADB transport was not usable after an inspection-only command error"; exit 1; }
 if (nino_adb_guard_cleanup); then echo "cleanup accepted a failed Activity inspection"; exit 1; fi
 
+# A transient offline emulator is reconnected within a bounded window and
+# the Activity inspection is retried only after boot readiness is proven.
+cat > "$TMP/adb-activity-recover" <<SH
+#!/usr/bin/env bash
+if [ "$1" = "start-server" ] || [ "$1" = "reconnect" ]; then exit 0; fi
+if [ "$1" = "-s" ] && [ "$3" = "wait-for-device" ]; then exit 0; fi
+if [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "getprop" ]; then echo 1; exit 0; fi
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  count=\$(cat "$TMP/recover-count" 2>/dev/null || echo 0)
+  count=\$((count + 1))
+  printf '%s' "\$count" > "$TMP/recover-count"
+  if [ "\$count" -eq 1 ]; then echo "adb: device offline" >&2; exit 1; fi
+  printf 'topResumedActivity=app.nino/.HomeActivity\\n'
+  exit 0
+fi
+echo "unexpected fake ADB command: $*" >&2
+exit 2
+SH
+chmod +x "$TMP/adb-activity-recover"
+NINO_ADB_BIN="$TMP/adb-activity-recover"
+ANDROID_SERIAL=emulator-5554
+nino_adb_guard_init
+ACT_OUT="$(adb shell dumpsys activity activities)"
+[ "$(cat "$TMP/recover-count")" -eq 2 ] || { echo "offline Activity inspection was not retried after recovery"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recovered offline transport remained unavailable"; exit 1; }
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "recovered Activity snapshot was not returned"; exit 1; }
+nino_adb_guard_cleanup
+unset ANDROID_SERIAL
+
 # An explicit transport diagnostic during an Activity snapshot still disables ADB.
 cat > "$TMP/adb-activity-offline" <<'SH'
 #!/usr/bin/env bash
