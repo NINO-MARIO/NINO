@@ -229,7 +229,7 @@
             var series = e.target.closest('[data-ka-series]');
             if (series) { seriesId = series.getAttribute('data-ka-series'); tab = 'series'; o.querySelectorAll('[data-ka-tab]').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-ka-tab') === tab); }); renderBody(); return; }
             var openButton = e.target.closest('[data-ka-open]');
-            if (openButton) { var dir = openButton.getAttribute('data-ka-open'); o.remove(); openBook(dir, 'skill'); return; }
+            if (openButton) { var dir = openButton.getAttribute('data-ka-open'); o.remove(); if (window.ninoShelf && typeof window.ninoShelf.openBook === 'function') window.ninoShelf.openBook(dir, 'skill'); else openBook(dir, 'skill'); return; }
             var readerButton = e.target.closest('[data-ka-reader]');
             if (readerButton) { var readerDir = readerButton.getAttribute('data-ka-reader'); o.remove(); if (window.ninoPages) window.ninoPages.openReader(readerDir); else openBook(readerDir, 'skill'); return; }
             var continuityButton = e.target.closest('[data-ka-continuity]');
