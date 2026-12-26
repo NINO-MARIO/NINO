@@ -93,10 +93,41 @@ nino_adb_guard_init
 OUTPUT="$(adb version | od -An -tx1 | tr -d ' \n')"
 [ "$OUTPUT" = "00ff" ] || { echo "binary stdout was not preserved: $OUTPUT"; exit 1; }
 
-# Activity snapshots fail closed across command substitutions.
+# A transient empty Activity snapshot is retried and can recover without poisoning transport.
+cat > "$TMP/adb-activity-transient" <<SH
+#!/usr/bin/env bash
+if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
+  count=\$(cat "$TMP/activity-count" 2>/dev/null || echo 0)
+  count=\$((count + 1))
+  printf '%s' "\$count" > "$TMP/activity-count"
+  if [ "\$count" -eq 1 ]; then
+    printf 'activity transition in progress\\n'
+  else
+    printf 'topResumedActivity=app.nino/.HomeActivity\\n'
+  fi
+else
+  printf 'List of devices attached\\nemulator-5554 device\\n'
+fi
+SH
+chmod +x "$TMP/adb-activity-transient"
+NINO_ADB_BIN="$TMP/adb-activity-transient"
+nino_adb_guard_init
+ACT_OUT="$(adb shell dumpsys activity activities)"
+[ "$(cat "$TMP/activity-count")" -eq 2 ] || { echo "transient Activity snapshot was not retried exactly once"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recovered Activity snapshot poisoned ADB transport"; exit 1; }
+! grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "recovered Activity snapshot retained a failure marker"; exit 1; }
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "recovered Activity snapshot was not returned"; exit 1; }
+nino_adb_guard_cleanup
+
+# An incomplete Activity snapshot is an inspection failure, not a transport failure.
+# A later ADB command must still run so the simulator can retry during Activity transitions.
 cat > "$TMP/adb-activity-empty" <<'SH'
 #!/usr/bin/env bash
-printf 'activity manager response unavailable\n'
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  printf 'activity manager response unavailable\\n'
+else
+  printf 'List of devices attached\\nemulator-5554 device\\n'
+fi
 SH
 chmod +x "$TMP/adb-activity-empty"
 NINO_ADB_BIN="$TMP/adb-activity-empty"
@@ -105,17 +136,22 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   echo "empty activity snapshot unexpectedly passed"
   exit 1
 fi
-grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot failure was not persisted"; exit 1; }
 ! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "empty snapshot fabricated a resumed activity"; exit 1; }
-grep -Fv activity_snapshot_failed "$NINO_ADB_STATE_FILE" > "$TMP/state-clean"
-mv "$TMP/state-clean" "$NINO_ADB_STATE_FILE"
-nino_adb_guard_cleanup
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "empty activity snapshot incorrectly disabled ADB transport"; exit 1; }
+grep -Fxq available "$NINO_ADB_STATE_FILE" || { echo "empty activity snapshot changed transport state"; exit 1; }
+grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "empty activity inspection failure was not retained for final validation"; exit 1; }
+adb devices >/dev/null || { echo "ADB transport was not usable after an incomplete Activity snapshot"; exit 1; }
+if (nino_adb_guard_cleanup); then echo "cleanup accepted an unverified Activity snapshot"; exit 1; fi
 
+# A non-transport command error also remains an inspection-only failure.
 cat > "$TMP/adb-activity-error" <<'SH'
 #!/usr/bin/env bash
-printf 'topResumedActivity=app.nino/.MainActivity\n'
-echo 'transport error' >&2
-exit 1
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  printf 'topResumedActivity=app.nino/.MainActivity\\n'
+  echo 'activity inspection failed' >&2
+  exit 1
+fi
+printf 'List of devices attached\\nemulator-5554 device\\n'
 SH
 chmod +x "$TMP/adb-activity-error"
 NINO_ADB_BIN="$TMP/adb-activity-error"
@@ -124,11 +160,60 @@ if ACT_OUT="$(adb shell dumpsys activity activities 2>&1)"; then
   echo "failed activity snapshot unexpectedly passed"
   exit 1
 fi
-grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed activity snapshot failure was not persisted"; exit 1; }
 ! grep -q 'topResumedActivity=' <<< "$ACT_OUT" || { echo "failed command leaked an untrusted partial activity snapshot"; exit 1; }
-grep -Fv activity_snapshot_failed "$NINO_ADB_STATE_FILE" > "$TMP/state-clean"
-mv "$TMP/state-clean" "$NINO_ADB_STATE_FILE"
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "inspection-only command error incorrectly disabled ADB transport"; exit 1; }
+grep -Fxq activity_snapshot_failed "$NINO_ADB_STATE_FILE" || { echo "failed Activity inspection was not retained for final validation"; exit 1; }
+adb devices >/dev/null || { echo "ADB transport was not usable after an inspection-only command error"; exit 1; }
+if (nino_adb_guard_cleanup); then echo "cleanup accepted a failed Activity inspection"; exit 1; fi
+
+# A transient offline emulator is reconnected within a bounded window and
+# the Activity inspection is retried only after boot readiness is proven.
+cat > "$TMP/adb-activity-recover" <<SH
+#!/usr/bin/env bash
+if [ "\$1" = "start-server" ] || [ "\$1" = "reconnect" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "wait-for-device" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "shell" ] && [ "\$4" = "getprop" ]; then echo 1; exit 0; fi
+if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
+  count=\$(cat "$TMP/recover-count" 2>/dev/null || echo 0)
+  count=\$((count + 1))
+  printf '%s' "\$count" > "$TMP/recover-count"
+  if [ "\$count" -eq 1 ]; then echo "adb: device offline" >&2; exit 1; fi
+  printf 'topResumedActivity=app.nino/.HomeActivity\\n'
+  exit 0
+fi
+echo "unexpected fake ADB command: \$*" >&2
+exit 2
+SH
+chmod +x "$TMP/adb-activity-recover"
+NINO_ADB_BIN="$TMP/adb-activity-recover"
+ANDROID_SERIAL=emulator-5554
+nino_adb_guard_init
+ACT_OUT="$(adb shell dumpsys activity activities)"
+[ "$(cat "$TMP/recover-count")" -eq 2 ] || { echo "offline Activity inspection was not retried after recovery"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recovered offline transport remained unavailable"; exit 1; }
+grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "recovered Activity snapshot was not returned"; exit 1; }
 nino_adb_guard_cleanup
+unset ANDROID_SERIAL
+
+# An explicit transport diagnostic during an Activity snapshot still disables ADB.
+cat > "$TMP/adb-activity-offline" <<'SH'
+#!/usr/bin/env bash
+if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+  echo "adb: device offline" >&2
+  exit 1
+fi
+printf 'List of devices attached\\nemulator-5554 device\\n'
+SH
+chmod +x "$TMP/adb-activity-offline"
+NINO_ADB_BIN="$TMP/adb-activity-offline"
+nino_adb_guard_init
+if adb shell dumpsys activity activities; then
+  echo "offline Activity snapshot unexpectedly passed"
+  exit 1
+fi
+[ "$NINO_ADB_UNAVAILABLE" -eq 1 ] || { echo "explicit Activity transport failure did not disable ADB"; exit 1; }
+if adb devices; then echo "ADB command ran after explicit transport failure"; exit 1; fi
+if (nino_adb_guard_cleanup); then echo "cleanup accepted an unavailable Activity transport"; exit 1; fi
 
 cat > "$TMP/adb-activity-ok" <<'SH'
 #!/usr/bin/env bash
@@ -140,6 +225,31 @@ nino_adb_guard_init
 ACT_OUT="$(adb shell dumpsys activity activities)"
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "valid activity snapshot poisoned the simulator result"; exit 1; }
 grep -q 'topResumedActivity=app.nino/.HomeActivity' <<< "$ACT_OUT" || { echo "valid activity snapshot was not preserved"; exit 1; }
+
+# A generic command's explicit offline response can recover transport, but
+# the original (potentially state-changing) command is never replayed.
+cat > "$TMP/adb-command-recover" <<SH
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$TMP/command-recover-log"
+if [ "\$1" = "start-server" ] || [ "\$1" = "reconnect" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "wait-for-device" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "shell" ] && [ "\$4" = "getprop" ]; then echo 1; exit 0; fi
+if [ "\$1 \$2 \$3" = "shell input tap" ]; then echo "adb: device offline" >&2; exit 1; fi
+if [ "\$1" = "devices" ]; then printf 'List of devices attached\nemulator-5554 device\n'; exit 0; fi
+echo "unexpected fake ADB command: \$*" >&2
+exit 2
+SH
+chmod +x "$TMP/adb-command-recover"
+NINO_ADB_BIN="$TMP/adb-command-recover"
+ANDROID_SERIAL=emulator-5554
+export ANDROID_SERIAL
+nino_adb_guard_init
+if adb shell input tap 31 94; then echo "offline tap unexpectedly passed"; exit 1; fi
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recoverable offline command poisoned transport"; exit 1; }
+[ "$(grep -Fxc "shell input tap 31 94" "$TMP/command-recover-log")" -eq 1 ] || { echo "state-changing command was replayed"; exit 1; }
+adb devices >/dev/null || { echo "transport was not usable after bounded offline recovery"; exit 1; }
+nino_adb_guard_cleanup
+unset ANDROID_SERIAL
 
 # A disconnected emulator is recorded once; subsequent commands are skipped.
 cat > "$TMP/adb-offline" <<SH

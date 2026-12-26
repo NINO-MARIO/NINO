@@ -4,9 +4,9 @@
   "entries": [
     {
       "path": "tools/ci/lib/adb-guard.sh",
-      "change": "A",
-      "purpose": "Wait for emulator boot completion within a fixed deadline, bound every ADB command, preserve binary stdout, and persist fail-closed activity-snapshot failures until cleanup.",
-      "rationale": "A failed or empty dumpsys response must not be interpreted as proof that MainActivity left the foreground. The shared ADB wrapper writes an activity_snapshot_failed marker to shared state; the trusted cleanup trap converts it into a failing workflow exit.",
+      "change": "M",
+      "purpose": "Bound ADB calls, separate transport availability from Activity inspection completeness, and recover transient emulator-offline responses only after bounded reconnect and boot-readiness verification.",
+      "rationale": "Flux-Sim logs showed transient Activity inspection gaps and emulator-offline responses suppressing later taps/UI evidence. Activity inspection retries boundedly; an offline emulator gets one bounded reconnect/wait-for-device/boot-complete recovery before retry. Persistent transport failure remains fail-closed, and unresolved Activity evidence still fails cleanup.",
       "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
       "tests": [
         "tools/test/apk-compat.test.sh"
@@ -30,9 +30,9 @@
     },
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
-      "change": "A",
-      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, and persistent fail-closed handling of empty or failed activity snapshots.",
-      "rationale": "The focused fake-ADB regression proves that empty output and partial output from a failed dumpsys command persist a failure marker that forces the existing workflow cleanup trap to fail.",
+      "change": "M",
+      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, separation of Activity inspection failures from transport state, and bounded recovery from transient emulator-offline responses.",
+      "rationale": "Fake-ADB regression proves transient empty snapshots and a recoverable device-offline response can retry without poisoning transport; persistent empty/generic inspection failures retain a marker and fail cleanup closed; unrecoverable device-offline diagnostics still disable ADB and suppress later commands.",
       "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
       "tests": [
         "tools/test/apk-compat.test.sh"

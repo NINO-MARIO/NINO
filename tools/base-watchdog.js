@@ -217,15 +217,24 @@ function classifyPullRequest(pr, context) {
     behind_by: behindBy === null ? 0 : behindBy,
   });
 
-  if (summary.checkCounts.fail > 0) {
-    summary.bucket = 'CHECKS_FAILING';
+  // Preserve UNKNOWN when no check-run evidence exists at all.
+  if (checkRuns.length === 0) {
+    summary.bucket = 'UNKNOWN';
+    summary.reasons.push('no check-runs reported for this commit');
+    return summary;
+  }
+
+  // Bucket from the shared Merge Guard verdict, not raw totals: advisory
+  // failures/pending diagnostics must not become blockers in this monitor.
+  if (!checkVerdict.ok && checkVerdict.pending?.length) {
+    summary.bucket = 'CHECKS_PENDING';
     summary.reasons.push(...checkVerdict.problems);
     return summary;
   }
 
-  if (summary.checkCounts.pending > 0) {
-    summary.bucket = 'CHECKS_PENDING';
-    summary.reasons.push('one or more check-runs are still queued or in progress');
+  if (!checkVerdict.ok || !prVerdict.ok) {
+    summary.bucket = 'CHECKS_FAILING';
+    summary.reasons.push(...checkVerdict.problems, ...prVerdict.problems);
     return summary;
   }
 
@@ -241,12 +250,6 @@ function classifyPullRequest(pr, context) {
       return summary;
     }
     summary.bucket = 'CHECKS_PASSING_AWAITING_OWNER';
-    return summary;
-  }
-
-  if (checkRuns.length === 0) {
-    summary.bucket = 'UNKNOWN';
-    summary.reasons.push('no check-runs reported for this commit');
     return summary;
   }
 

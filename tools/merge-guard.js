@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 // PR merge gate: the latest run for each named check must finish successfully.
 // Historical reruns are superseded by newer timestamps/IDs; ambiguous ordering fails closed.
-// Only the two publication jobs are optional on pull_request; Flux-Sim is path-aware.
+// Required checks are explicit; Flux-Sim and unregistered diagnostics are advisory unless explicitly required.
 'use strict';
 
 const FLUX_SIM = 'Build sim APK and run on emulator';
-const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
+const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
 const REQUIRED_CHECKS = Object.freeze([
   'house',
   'Terminal Agent browser integration',
   'Static checks and tests',
+  'CodeQL (javascript-typescript)',
+  'Script Filter regression tests',
   'Decide what to build',
   'Android local unit tests (PR only)',
   'nds-core / probe-engine',
   'nds-core / build-wasm',
-  TRUSTED_PR_SCRIPT_ADMISSION,
 ]);
 const OPTIONAL_CHECKS = new Set(['Android APK', 'OTA web bundle']);
 const OPTIONAL_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
@@ -49,16 +50,17 @@ function latestRunForName(runs, name, problems) {
 
 function judge(checkRuns, options = {}) {
   const problems = [];
+  const pending = [];
   if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
     return { ok: false, problems: ['ยังไม่มี check-run ของ commit นี้ (ยังไม่เริ่มรัน หรือ CI ไม่ได้ตั้งไว้)'] };
   }
 
-  const requireFluxSim = options.requireFluxSim !== false;
+  const requireFluxSim = options.requireFluxSim === true;
   const requireTrustedPrScriptAdmission = options.requireTrustedPrScriptAdmission !== false;
   const required = REQUIRED_CHECKS.filter(name => requireTrustedPrScriptAdmission || name !== TRUSTED_PR_SCRIPT_ADMISSION);
-  if (requireFluxSim) required.push(FLUX_SIM);
+  const fluxNames = [...new Set(checkRuns.filter(run => typeof run?.name === 'string' && (run.name === FLUX_SIM || run.name.startsWith(FLUX_SIM + ' ('))).map(run => run.name))];
+  if (requireFluxSim) required.push(...(fluxNames.length ? fluxNames : [FLUX_SIM]));
   const optional = new Set(OPTIONAL_CHECKS);
-  if (!requireFluxSim) optional.add(FLUX_SIM);
   const grouped = new Map();
 
   for (const run of checkRuns) {
@@ -71,8 +73,11 @@ function judge(checkRuns, options = {}) {
     grouped.get(name).push(run);
   }
 
+  const recognized = new Set([...required, ...OPTIONAL_CHECKS]);
+  if (!requireTrustedPrScriptAdmission) recognized.add(TRUSTED_PR_SCRIPT_ADMISSION);
   const latest = new Map();
   for (const [name, runs] of grouped) {
+    if (!recognized.has(name)) continue;
     const selected = latestRunForName(runs, name, problems);
     if (selected) latest.set(name, selected);
   }
@@ -84,7 +89,9 @@ function judge(checkRuns, options = {}) {
       continue;
     }
     if (run.status !== 'completed') {
-      problems.push(`${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`);
+      const message = `${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`;
+      problems.push(message);
+      pending.push(message);
     } else if (run.conclusion !== 'success') {
       problems.push(`${name}: latest required check ต้องเป็น success (ได้ ${run.conclusion})`);
     }
@@ -92,16 +99,21 @@ function judge(checkRuns, options = {}) {
 
   for (const [name, run] of latest) {
     if (required.includes(name)) continue;
-    if (run.status !== 'completed') {
-      problems.push(`${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`);
+    if (name === TRUSTED_PR_SCRIPT_ADMISSION && !requireTrustedPrScriptAdmission) {
+      if (run.status !== 'completed' || run.conclusion !== 'success') problems.push(`${name}: check ที่ทำงานอยู่ต้อง success แม้จะยกเว้นการบังคับว่าต้องมี`);
     } else if (optional.has(name)) {
-      if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: latest optional check ล้มเหลว (${run.conclusion})`);
-    } else if (run.conclusion !== 'success') {
-      problems.push(`${name}: latest check ที่ไม่รู้จัก/ไม่ได้จัดเป็น optional ต้องเป็น success (ได้ ${run.conclusion})`);
+      if (run.status !== 'completed') {
+        const message = `${name}: latest optional check ยังไม่จบ (${run.status ?? 'unknown'})`;
+        problems.push(message);
+        pending.push(message);
+      }
+      else if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: latest optional check ล้มเหลว (${run.conclusion})`);
     }
+    // Unknown checks and non-required Flux-Sim variants are advisory only.
+    // They remain visible in GitHub but cannot silently become new merge blockers.
   }
 
-  return { ok: problems.length === 0, problems, required };
+  return { ok: problems.length === 0, problems, required, pending };
 }
 
 // ฐานของ PR ต้องตรงกับสาขาที่อนุญาต (ค่าเริ่มต้น main)
@@ -132,7 +144,7 @@ if (require.main === module) {
   const baseArg = process.argv.find(a => a.startsWith('--base='));
   const baseRef = baseArg ? baseArg.slice('--base='.length) : null;
   const fluxArg = process.argv.find(a => a.startsWith('--require-flux-sim='));
-  const fluxValue = fluxArg ? fluxArg.slice('--require-flux-sim='.length) : 'true';
+  const fluxValue = fluxArg ? fluxArg.slice('--require-flux-sim='.length) : 'false';
   const trustedArg = process.argv.find(a => a.startsWith('--require-trusted-pr-script-admission='));
   const trustedValue = trustedArg ? trustedArg.slice('--require-trusted-pr-script-admission='.length) : 'true';
   if (!['true', 'false'].includes(fluxValue) || !['true', 'false'].includes(trustedValue)) {

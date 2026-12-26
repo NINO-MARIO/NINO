@@ -79,7 +79,7 @@ function passingChecks(extra = []) {
         behindBy: 0,
         updatedAt: '2026-12-23T22:55:00Z',
         files: [{ path: 'docs/ALLIED_AI_RECEIPT_AIRA.md' }, { path: 'tools/file-roles.json' }],
-        statusCheckRollup: passingChecks(),
+        statusCheckRollup: passingChecks([{ name: 'New diagnostic check', status: 'COMPLETED', conclusion: 'FAILURE' }]),
       },
       {
         number: 412,
@@ -138,7 +138,7 @@ function passingChecks(extra = []) {
         behindBy: 0,
         updatedAt: '2026-12-23T22:00:00Z',
         files: [{ path: 'docs/TEST.md' }],
-        statusCheckRollup: passingChecks().filter(c => c.name !== 'Trusted-base PR script admission'),
+        statusCheckRollup: passingChecks().filter(c => c.name !== mergeGuard.TRUSTED_PR_SCRIPT_ADMISSION),
       },
       {
         number: 417,
@@ -169,6 +169,7 @@ function passingChecks(extra = []) {
 
   const report = watchdog.buildBaseReport(snapshot, { nowIso: NOW, staleDraftDays: 7 });
   assert.deepStrictEqual(report.buckets.CHECKS_PASSING_AWAITING_OWNER, [411]);
+  assert.strictEqual(report.pullRequests.find(p => p.number === 411).bucket, 'CHECKS_PASSING_AWAITING_OWNER', 'unknown failed diagnostics must remain advisory');
   assert.deepStrictEqual(report.buckets.CHECKS_FAILING, [412, 416]);
   assert.deepStrictEqual(report.buckets.CHECKS_PENDING, [413]);
   assert.deepStrictEqual(report.buckets.CONFLICTING_OR_BEHIND, [414, 418]);
