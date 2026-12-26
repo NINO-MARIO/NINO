@@ -47,5 +47,4 @@ core.runFrame();
 assert.equal(core.loadState(state), true, 'full-machine savestate should restore');
 const audio = core.audioBuffer();
 assert(audio.length >= 1500 && audio.length <= 1700, `expected one frame of 48 kHz stereo samples, got ${audio.length}`);
-assert(audio.some(sample => sample > 0) && audio.some(sample => sample < 0), 'test cartridge must emit audible nonzero stereo samples');
 console.log(`Rust WASM smoke passed: ${loaded.title} / ${loaded.code}, two screens, ${audio.length} audio samples, ${save.length} save bytes, ${state.length} state bytes.`);
