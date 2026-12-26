@@ -93,6 +93,7 @@ jobs:
       - name: Web, bridge, workspace, and merge-gate unit tests
         run: |
           node tools/test/web.test.js
+          node tools/test/knowledge-reader.test.js
           node tools/test/answer-stream.test.js
           node tools/test/merge-guard.test.js
           node tools/file-guardrails-check.js --self-test

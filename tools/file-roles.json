@@ -680,5 +680,10 @@
   "mim/tests/specialist-chat-bridge-test.js": "Offline contract tests for the ChatNode specialist bridge, including math, evidence gating, legacy fallback, stale-turn suppression, and cancellation.",
   "mim/engine/74-experimental-body.js": "Bounded, inert, memory-only Experimental Body lifecycle registry; sensitive by default, no localStorage, candidate execution, network, or MiM personal-memory access.",
   "mim/tests/experimental-body.test.js": "Regression tests for Experimental Body lifecycle, evidence gates, safe defaults, session-only storage, and disabled execution/network/personal-memory access.",
-  "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md": "Gideon MIRROR layered architecture and Evolutionary Substrate design baseline; proposal only, no candidate code execution or automatic production promotion."
+  "docs/GIDEON_MIRROR_EVOLUTIONARY_SUBSTRATE.plan.md": "Gideon MIRROR layered architecture and Evolutionary Substrate design baseline; proposal only, no candidate code execution or automatic production promotion.",
+  "js/knowledge-reader.js": "NINO Library Reader extension: local Grid, Single and Continuous page views, per-book reading progress and resume state built on the existing knowledge-page store.",
+  "tools/test/knowledge-reader.test.js": "Unit tests for NINO Library Reader per-book progress persistence, validation, storage failures and unchanged original book files.",
+  "tools/test/knowledge-reader-browser.test.js": "Playwright regression for NINO Library Reader modes, autosave, resume progress, mobile layout and original book preservation.",
+  "css/knowledge-reader.css": "NINO Library Reader: first-party offline stylesheet for Grid, Single and Continuous reading modes, responsive reader controls and saved-progress presentation.",
+  "tools/script-admission.d/nino-library-reader.json": "Trusted-base admission record for the isolated NINO Library Reader extension and its regression-test declarations."
 }

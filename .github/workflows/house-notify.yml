@@ -135,6 +135,8 @@ jobs:
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
       - name: Install Chromium
         run: playwright install --with-deps chromium
+      - name: NINO Library Reader browser regression
+        run: node tools/test/knowledge-reader-browser.test.js
       - name: Diagnose generated CODEMAP drift
         run: |
           node tools/gen-codemap.js > "$RUNNER_TEMP/CODEMAP.generated.md"

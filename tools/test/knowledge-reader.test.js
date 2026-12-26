@@ -1,0 +1,48 @@
+// Unit tests for the NINO Library Reader's isolated per-book progress file.
+const assert = require('assert');
+const vm = require('vm');
+const fs = require('fs');
+const path = require('path');
+const source = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'knowledge-reader.js'), 'utf8');
+const BOOK = 'skills/code/debug/debug-loop/';
+const files = new Map();
+const F = {
+  read: key => files.has(key) ? files.get(key) : undefined,
+  write: (key, value) => { if (!F.dropWrites) files.set(key, String(value)); },
+  dropWrites: false
+};
+F.write(BOOK + 'Skill.md', '# Debug Loop');
+const S = {
+  MAX_PAGES: 100,
+  bookOk: dir => {
+    dir = String(dir || '');
+    if (dir && !dir.endsWith('/')) dir += '/';
+    return /^skills\/[^/]+\/[^/]+\/[^/]+\/$/.test(dir) && F.read(dir + 'Skill.md') != null ? dir : null;
+  },
+  count: dir => { let n = 0; while (n < 100 && F.read(dir + 'pages/' + String(n + 1).padStart(3, '0') + '.md') != null) n++; return n; },
+  pathOf: (dir, n) => dir + 'pages/' + String(n).padStart(3, '0') + '.md',
+  read: (dir, n) => ({ ok: true, n, text: F.read(dir + 'pages/' + String(n).padStart(3, '0') + '.md') || '' }),
+  write: (dir, n, text) => { F.write(dir + 'pages/' + String(n).padStart(3, '0') + '.md', text); return { ok: F.read(dir + 'pages/' + String(n).padStart(3, '0') + '.md') === text }; },
+  add: dir => { const n = S.count(dir) + 1; return S.write(dir, n, ''); }
+};
+const window = { ninoLib: { fs: F }, ninoPages: { store: () => S, count: dir => S.count(dir) }, ninoShelf: null };
+const context = { window, document: undefined, console, Math, Number, String, Object, Array, isFinite, MutationObserver: undefined };
+vm.createContext(context);
+vm.runInContext(source, context, { filename: 'js/knowledge-reader.js' });
+const P = window.ninoPages;
+
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true }));
+assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true }), 'progress clamps to the next available page');
+S.add(BOOK); S.add(BOOK); S.add(BOOK);
+assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'single', remember: true }).ok, true);
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true }));
+P.saveState(BOOK, { page: 2, mode: 'continuous', remember: false });
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false }));
+P.saveState(BOOK, { page: 2, mode: 'unsupported', remember: true });
+assert.strictEqual(P.getState(BOOK).mode, 'grid', 'unsupported modes fall back to Grid');
+F.dropWrites = true;
+assert.strictEqual(P.saveState(BOOK, { page: 2, mode: 'single', remember: true }).ok, false, 'failed writes are reported');
+assert.strictEqual(P.saveState('skills/missing/book/dir/', { page: 1 }).ok, false, 'unknown book paths are rejected');
+assert.strictEqual(F.read(BOOK + 'Skill.md'), '# Debug Loop', 'the original Skill.md is never changed');
+console.log('knowledge-reader: PASS');

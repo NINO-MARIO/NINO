@@ -75,6 +75,32 @@ android {
     }
 }
 
+/*
+ * The production APK embeds the same first-party web tree that is published as OTA.
+ * Verify the Library Reader stylesheet is present in that embedded tree whenever the
+ * CI packaging step has prepared it; local native-only builds without a web tree remain valid.
+ */
+val verifyNinoReaderAssets by tasks.registering {
+    doLast {
+        val webRoot = file("src/main/assets/web")
+        if (webRoot.exists()) {
+            val readerCss = file("src/main/assets/web/css/knowledge-reader.css")
+            val chatHtml = file("src/main/assets/web/chat.html")
+            check(readerCss.isFile && readerCss.length() >= 1024L) {
+                "NINO Library Reader stylesheet is missing from the embedded web assets"
+            }
+            check(chatHtml.isFile && chatHtml.readText().contains("./css/knowledge-reader.css")) {
+                "NINO chat.html does not load the bundled Library Reader stylesheet"
+            }
+        } else {
+            logger.lifecycle("Embedded web tree not present; skipping packaged reader asset verification for local build")
+        }
+    }
+}
+tasks.named("preBuild").configure {
+    dependsOn(verifyNinoReaderAssets)
+}
+
 dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation("androidx.webkit:webkit:1.11.0")
