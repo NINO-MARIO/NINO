@@ -81,7 +81,7 @@
 | `js/intro-lobby.js` | หน้าล็อบบี้เปิดแอป: กดเข้า แล้วเล่นคลิป intro สองคลิปตามลำดับ แล้วเข้าแอปพร้อมแสงไซไฟและปุ่มกระพริบทีละครั้ง มีกดข้าม ลดการเคลื่อนไหวจะข้าม และคลิปเสียหายจะเข้าแอปทันที | 148 | — |
 | `js/keep-awake.js` | ให้จอไม่ดับระหว่าง NINO กำลังเขียนคำตอบ (Screen Wake Lock) ซ้อนได้ ปล่อยเมื่อเสร็จ ยกเลิกเมื่อแอปไปพื้นหลังแล้วขอใหม่เมื่อกลับมา | 44 | — |
 | `js/knowledge-pages.js` | คลังความรู้ของแต่ละเล่ม: หน้า 1–100 เป็นไฟล์ pages/NNN.md ในโฟลเดอร์เล่ม หน้าเรียงต่อเนื่อง ตรวจการเขียนทุกครั้ง มีหน้าหนังสือกางสองหน้า ลูกศรที่ขอบ พลิกพร้อมแอนิเมชัน | 219 | — |
-| `js/knowledge-reader.js` | NINO Library Reader extension: local Grid, Single and Continuous page views, per-book reading progress and resume state built on the existing knowledge-page store. | 249 | — |
+| `js/knowledge-reader.js` | NINO Library Reader extension: local Grid, Single and Continuous page views, per-book reading progress and resume state built on the existing knowledge-page store. | 282 | — |
 | `js/knowledge-search.js` | ดัชนีค้นคลังความรู้ทุกเล่ม (เฟส C): BM25 คำทั้งหน้า และ trigram หัวหน้า รวมด้วย RRF แคชทีละหน้า ประกอบดัชนีเฉพาะเมื่อหน้าเปลี่ยน ตัดคำเป็นช่วงให้หน้าจอไม่ค้าง ผลไม่เกิน 5 และข้อความตัวอย่างไม่เกิน 160 | 151 | — |
 | `js/knowledge-tools.js` | เครื่องมือ knowledge_read และ knowledge_write ให้ AI ใช้ได้ทั้งแอป มีเพดานอ่าน 3000 และเขียน 6000 ตัวอักษร บล็อกพรอมต์คงที่ขนาดเล็ก และผู้เขียนหลังห้องเรียนที่เขียนเป็นเสียงของตัวละคร ผ่าน JSON {text} | 227 | — |
 | `js/knowledge.js` | ชั้นความรู้แบบ ADTRA: ไฟล์ที่ผู้ใช้สอนเองเก็บในห้องสมุด (skills/lab/knowledge/) ค้นด้วย BM25 เป็นช่วงข้อความ ให้ตัวค้นวิจัยใช้เป็นแหล่งชื่อ "ชั้นความรู้" | 93 | — |
@@ -119,7 +119,7 @@
 | `js/roleplay.js` | โหมดโรลเพลย์: สนทนา/ฉาก/ภารกิจอ่านอย่างเดียว | 609 | RP_LEVELS, rpLenSpec, runThinking, withThoughts, buildThinkingSystemPrompt, buildRoleplaySystemPrompt, renderRoleplayContent, runRoleplayTurn, regenerateRoleplay, continueRoleplay, deleteRoleplay |
 | `js/rrf-toggle.js` | ปุ่ม RRF วางซ้ายของปุ่มตัวโน้ต (#music-btn) เปิด/ปิด window.ninoRRF ผ่าน flag nino.hybridRRF แทรกก่อนปุ่มตัวโน้ตเท่านั้น ไม่แตะ music.js | 52 | — |
 | `js/scenes.js` | ศูนย์ดาวน์โหลดฉาก: แพ็กสื่อโหลดตามต้องการ/พื้นหลัง ตรวจแฮช เก็บใน Cache Storage แพตช์เฉพาะไฟล์ที่เปลี่ยน | 195 | LS, built, cfg, setCfg, state, save, emit, ghCfg, base, h, r, loadBuilt … (+46) |
-| `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 186 | — |
+| `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 182 | — |
 | `js/site-dl.js` | ดาวน์โหลดเว็บ 168ro.online ไปเก็บในเครื่องแล้วแปลงแต่ละหน้าเป็นไฟล์ HTML หน้าเดียวเพื่อเล่นออฟไลน์ (Cache Storage) | 379 | BASE, ROOT, OLD_CACHE, SITE_DB_NAME, MAX_FILES, busy, lpOf, absOf, resolve, CSS_URL, cssRefs, URL_ATTRS … (+31) |
 | `js/site168.js` | ปุ่มเปิด 168ro.online และหน้าเว็บเต็มจอที่ฝังเว็บจริงในไอเฟรม โหลดครั้งแรกครั้งเดียว ซ่อนแทนการปิด (ดู js/site168.js) | 281 | URL_SITE, LOCAL, CSS, ICON_FULL, ICON_EXIT, root, loaded, WAIT_MS, MSG_FIRST, MSG_FAIL, immersiveOk, $ … (+24) |
 | `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino; wraps GitHub and Shell/tool output as untrusted data before returning it to model context. | 683 | — |
