@@ -518,6 +518,44 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
+    },
+    {
+      "id": "NDS-GO-BUILD-HELPER",
+      "name": "NDS legacy core build helper baseline",
+      "source_paths": [
+        "tools/ci/build-nds.sh"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "legacy NDS build helper compiles the Go webcore from the existing source tree"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "This evidence pins the existing main-branch Go build helper before replacement. It does not certify the replacement Rust build, commercial-ROM compatibility, audio, or Android device behavior."
+    },
+    {
+      "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
+      "name": "NDS web packaging build handoff baseline",
+      "source_paths": [
+        "tools/ci/prepare-web.sh"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "web packager delegates NDS compilation to the shared build helper"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "This evidence pins the existing web-packaging handoff before replacement. It does not certify the candidate Rust WASM output, offline manifest correctness, or Android device behavior."
     }
   ],
   "coverage_gaps": [
