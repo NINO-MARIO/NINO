@@ -20,7 +20,7 @@ fi
 REQUIRE_FLUX_SIM=false
 while IFS= read -r path; do
   case "$path" in
-    android/*|js/*|github-agent.js|chat.html|index.html|mim/*|tools/ci/prepare-web.sh|tools/ci/sim-test.sh|tools/ci/check-apk-compat.sh|tools/test/apk-compat.test.sh|.github/workflows/android-sim.yml)
+    android/*|js/*|github-agent.js|chat.html|index.html|mim/*|tools/ci/prepare-web.sh|tools/ci/sim-test.sh|tools/ci/check-apk-compat.sh|tools/test/apk-compat.test.sh|tools/ci/lib/adb-guard.sh|tools/test/sim-test-adb-guard.test.sh|.github/workflows/android-sim.yml)
       REQUIRE_FLUX_SIM=true ;;
   esac
 done <<< "$FILES"
