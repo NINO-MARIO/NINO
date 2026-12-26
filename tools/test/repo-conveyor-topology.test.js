@@ -20,7 +20,9 @@ const plan = planRepositoryTopology([
 ]);
 assert.strictEqual(plan.ok, true);
 assert.deepStrictEqual(plan.order, ['core', 'docs', 'readme', 'runtime-tests', 'same-feature-a', 'same-feature-b']);
-assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').strategy, 'stack');
+assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').strategy, 'dependency_wait');
+assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').base, 'main');
+assert(plan.placements.every(x => x.base === 'main'), 'all planned PRs retain the moving main base');
 assert.strictEqual(plan.placements.find(x => x.id === 'readme').strategy, 'serialize');
 assert.strictEqual(plan.placements.find(x => x.id === 'same-feature-a').strategy, 'fold_candidate');
 assert.strictEqual(plan.collisions.length, 1);
@@ -33,6 +35,22 @@ const schedule = scheduleIndependentLanes([
   { id: 'a', state: 'ready' }, { id: 'b', state: 'ready' },
 ], independent);
 assert.deepStrictEqual(schedule.runnable, ['a', 'b']);
+const dependencyPlan = planRepositoryTopology([
+  { id: 'parent', paths: ['src/parent.js'], dependsOn: [] },
+  { id: 'child', paths: ['src/child.js'], dependsOn: ['parent'] },
+]);
+assert.strictEqual(dependencyPlan.placements.find(x => x.id === 'child').strategy, 'dependency_wait');
+assert.strictEqual(dependencyPlan.placements.find(x => x.id === 'child').base, 'main');
+const waitingForParent = scheduleIndependentLanes([
+  { id: 'parent', state: 'ready' }, { id: 'child', state: 'ready' },
+], dependencyPlan);
+assert.deepStrictEqual(waitingForParent.runnable, ['parent']);
+assert.strictEqual(waitingForParent.waiting[0].id, 'child');
+const parentLanded = scheduleIndependentLanes([
+  { id: 'parent', state: 'merged' }, { id: 'child', state: 'ready' },
+], dependencyPlan);
+assert.deepStrictEqual(parentLanded.runnable, ['child']);
+
 
 const missing = planRepositoryTopology([
   { id: 'child', paths: ['src/child.js'], dependsOn: ['missing-parent'] },
