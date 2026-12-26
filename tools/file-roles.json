@@ -705,5 +705,6 @@
   "tools/test/nds-rust-hle.test.js": "Playwright regression ensuring the Rust HLE room has no external BIOS or FreeBIOS upload path.",
   "tools/test/nds-rust-optional-firmware.test.js": "Playwright regression proving the Rust HLE browser adapter starts a cartridge without external firmware.",
   "tools/test/nds-rust-player.test.js": "Playwright regression for Rust NDS dual-display stylus input, Gamepad, keyboard, settings, pause and savestates.",
-  "tools/test/nds-rust-playtest.test.js": "Playwright playtest for the Rust NDS player UI using the synthetic cartridge and input-visualization test core."
+  "tools/test/nds-rust-playtest.test.js": "Playwright playtest for the Rust NDS player UI using the synthetic cartridge and input-visualization test core.",
+  "tools/test/nds-rust-import.test.js": "Rust HLE NDS import regression: multi-file selection, drag-and-drop, ZIP extraction, undersized-file rejection and no external BIOS upload."
 }

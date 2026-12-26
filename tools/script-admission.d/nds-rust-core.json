@@ -153,6 +153,18 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-rust-import.test.js",
+      "change": "A",
+      "purpose": "Verify Rust HLE cartridge import with multi-file selection, drag-and-drop, ZIP extraction and invalid-file rejection.",
+      "rationale": "The retired Go-era import regression requires external BIOS controls that Rust HLE removes; preserve equivalent cartridge-import coverage in a dedicated Rust suite.",
+      "reuse_check": "Reuses the existing NDS Playwright workflow, local static server, synthetic cartridge fixture and ZIP fixture format; no new browser runner or emulator implementation.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
