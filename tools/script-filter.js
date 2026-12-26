@@ -3,8 +3,6 @@ const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process')
 const {loadFileRoles,loadScriptAdmissions}=require('./registry-shards.js');
 const ADMISSION='tools/script-admission.json';
 const CAPABILITY_MAP='house/capability-test-map.json';
-// One-time trusted-base compatibility source for the live-main map transition; never a PR base or ancestry anchor.
-const LEGACY_CAPABILITY_MAP='house/pr205-capability-test-map.json';
 const SCRIPT=/\.(js|mjs|cjs|py|sh|ps1|bat|cmd)$/i;
 const SKIP=/^(third_party|tools\/nds-core|node_modules|\.git)\//;
 function bad(m){return {ok:false,errors:[m]};}
@@ -193,14 +191,12 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  const evidenceRoot=trustedRoot||root;
  let evidenceReal;
  try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('trusted evidence root cannot be resolved: '+e.message);}
- let mapFile=resolveRepoFile(evidenceRoot,CAPABILITY_MAP,evidenceReal),mapSource=CAPABILITY_MAP;
- if(!mapFile.ok&&mapFile.missing){mapFile=resolveRepoFile(evidenceRoot,LEGACY_CAPABILITY_MAP,evidenceReal);mapSource=LEGACY_CAPABILITY_MAP;}
- if(!mapFile.ok)return bad('trusted live-main capability evidence is missing or unsafe: '+mapFile.reason);
+ const mapFile=resolveRepoFile(evidenceRoot,CAPABILITY_MAP,evidenceReal);
+ if(!mapFile.ok)return bad('trusted live-main capability map is missing or unsafe: '+mapFile.reason);
  let matrix;
- try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse trusted capability evidence: '+e.message);}
+ try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse trusted live-main capability map: '+e.message);}
  const liveMap=matrix&&matrix.kind==='nino-live-main-capability-map'&&matrix.base_ref==='main'&&matrix.policy&&matrix.policy.live_main_authoritative===true;
- const transitionMap=matrix&&mapSource===LEGACY_CAPABILITY_MAP&&matrix.kind==='pr205-capability-test-map'&&Array.isArray(matrix.capabilities);
- if(!matrix||matrix.schema_version!==1||(!liveMap&&!transitionMap)||!Array.isArray(matrix.capabilities))return bad('trusted live-main capability map schema/policy invalid');
+ if(!matrix||matrix.schema_version!==1||!liveMap||!Array.isArray(matrix.capabilities))return bad('trusted live-main capability map schema/policy invalid');
  const mapped=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
  const legacy=mapped.filter(x=>!x.origin),current=mapped.filter(x=>x.origin==='current-main-extension'||x.origin==='live-main');
  const unsupported=mapped.filter(x=>x.origin&&!['current-main-extension','live-main'].includes(x.origin));
