@@ -54,7 +54,7 @@ function testCore(withOptional) {
     ? `,setKeys:function(m){window.__mask=m;},audioBuffer:function(){window.__audioCalls=(window.__audioCalls||0)+1;var a=new Int16Array(2*546);for(var i=0;i<a.length;i++)a[i]=Math.round(Math.sin(i/12)*6000);return a;},reset:function(){window.__resets=(window.__resets||0)+1;}`
     : '';
   /* ฟังก์ชันเสริมชุดเซฟและจอสัมผัส */
-  const state = withOptional ? `,saveState:function(){window.__stateSaves=(window.__stateSaves||0)+1;return new Uint8Array([9,8,7,6]);},loadState:function(b){window.__stateLoaded=Array.from(b);}` : '';
+  const state = withOptional ? `,saveState:function(){window.__stateSaves=(window.__stateSaves||0)+1;return new Uint8Array([9,8,7,6]);},loadState:function(b){window.__stateLoaded=Array.from(b);return true;}` : '';
   const save = withOptional
     ? `,setTouch:function(x,y,d){window.__touch=[x,y,d?1:0];},saveData:function(){window.__saveCalls=(window.__saveCalls||0)+1;var a=new Uint8Array(512);a[0]=(window.__frames||0)&255;a[1]=7;return a;},loadSaveData:function(b){window.__loaded=[b[0],b[1],b.length];}`
     : '';
@@ -102,7 +102,7 @@ async function openRoomWithGame(browser, base, withOptional) {
   if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
   const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
-    console.log('== 1. keyboard and touch pad send the right bits');
+    console.log('== 1. keyboard and virtual buttons send the right bits');
     const a = await openRoomWithGame(browser, base, true);
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
     await a.page.keyboard.down('ArrowRight');
@@ -155,6 +155,8 @@ async function openRoomWithGame(browser, base, withOptional) {
     await a.page.click('button:has-text("ตั้งค่า")');
     await sleep(200);
     await a.page.evaluate(() => { const v = document.getElementById('np-volume'); v.value = '0.3'; v.dispatchEvent(new Event('input')); });
+    await a.page.selectOption('#np-screen-layout', 'side');
+    ok(await a.page.$eval('#np-screen-pair', el => el.classList.contains('np-layout-side')), 'dual screens switch to side-by-side layout');
     const supp = await a.page.textContent('#np-support');
     ok(/setKeys.*มี/.test(supp) && /audioBuffer.*มี/.test(supp) && /reset.*มี/.test(supp), 'support list shows the three optional functions as present');
     await a.page.reload({ waitUntil: 'load' });
@@ -164,6 +166,7 @@ async function openRoomWithGame(browser, base, withOptional) {
     await a.page.click('button:has-text("ตั้งค่า")');
     await sleep(200);
     ok((await a.page.inputValue('#np-volume')) === '0.3', 'volume 0.3 is remembered after reload');
+    ok((await a.page.inputValue('#np-screen-layout')) === 'side', 'side-by-side dual-screen layout is remembered after reload');
 
     console.log('== 5. reset calls the core, Escape closes and clears the keys');
     await a.page.click('#np-reset');
@@ -183,11 +186,11 @@ async function openRoomWithGame(browser, base, withOptional) {
       const c = await openRoomWithGame(browser, base, true);
       c.page.on('dialog', d => d.accept());
       await sleep(1200);
-      // touch screen: the centre of the pad is about (128, 96)
+      // touch screen: tapping the lower DS display maps to (128, 96)
       await c.page.evaluate(() => document.getElementById('toast').classList.remove('on'));
-      await c.page.locator('#np-touch').scrollIntoViewIfNeeded();
+      await c.page.locator('#screen-bottom').scrollIntoViewIfNeeded();
       await sleep(150);
-      const box = await c.page.locator('#np-touch').boundingBox();
+      const box = await c.page.locator('#screen-bottom').boundingBox();
       await c.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await c.page.mouse.down();
       await sleep(120);
@@ -195,7 +198,7 @@ async function openRoomWithGame(browser, base, withOptional) {
       ok(t1 && t1[2] === 1 && Math.abs(t1[0] - 128) <= 3 && Math.abs(t1[1] - 96) <= 3, `touch centre maps to about (128, 96): ${JSON.stringify(t1)}`);
       await c.page.mouse.up();
       await sleep(120);
-      ok((await c.page.evaluate(() => window.__touch))[2] === 0, 'releasing the touch pad clears the touch');
+      ok((await c.page.evaluate(() => window.__touch))[2] === 0, 'releasing the lower screen clears the stylus touch');
       // pause saves the game
       await c.page.click('#np-pause');
       await sleep(300);
