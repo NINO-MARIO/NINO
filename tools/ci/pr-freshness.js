@@ -99,7 +99,10 @@ async function run() {
       result.stale?'## PR base freshness: action required':'## PR base freshness: current',
       '- PR: #'+pr.number,'- Event base: `'+pr.base.ref+'`','- Authoritative base: `main`',
       '- Event base SHA: `'+pr.base.sha+'`','- Current main SHA: `'+liveMainSha+'`',
+      '- PR base SHA: `'+pr.base.sha+'`',
+      '- Compare base SHA: `'+result.compareBaseSha+'`',
       '- Compare main...head: `'+result.status+'` (behind by '+result.behindBy+')',
+      '- Ancestry classification: `'+result.state+'`',
       '- Merge-base SHA: `'+result.mergeBaseSha+'`',
       ...(result.reasons.length?result.reasons.map(x=>'- **'+x+'**'):['- PR descends from the live main base.']),
       '',result.stale?'Refresh/retarget through the owning work lane, resolve conflicts, push a new head, and rerun checks. This monitor never rebases, force-pushes, retargets, or merges.':'No base refresh is required at this checkpoint.'
@@ -116,7 +119,7 @@ async function run() {
       if(!Number.isSafeInteger(pr.number)||!baseRef||!pr.base.sha||!headSha||!/^[0-9a-f]{40}$/i.test(pr.base.sha)||!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('Open PR inventory contains an incomplete base/head identity');
       const comparison=await compareToMain(repo,headSha,token);
       const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,eventHeadSha:headSha,liveBaseSha,comparison});
-      return {number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons};
+      return {number:pr.number,baseRef,baseSha:pr.base.sha,compareBaseSha:result.compareBaseSha,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons};
     }));
     rows.push(...assessed);
   }
@@ -134,8 +137,8 @@ async function run() {
     '- Needs base migration/refresh: '+stale.length,''
   ];
   if(stale.length){
-    lines.push('| PR | Existing base | Behind live main | Merge-base | Reason |','|---:|---|---:|---|---|');
-    for(const pr of stale) lines.push('| #'+pr.number+' | '+pr.baseRef+' | '+pr.behindBy+' | `'+pr.mergeBaseSha+'` | '+pr.reasons.join('; ')+' |');
+    lines.push('| PR | Existing base | PR base SHA | Compare base SHA | Behind | Merge-base SHA | Reason |','|---:|---|---|---|---:|---|---|');
+    for(const pr of stale) lines.push('| #'+pr.number+' | '+pr.baseRef+' | `'+pr.baseSha+'` | `'+pr.compareBaseSha+'` | '+pr.behindBy+' | `'+pr.mergeBaseSha+'` | '+pr.reasons.join('; ')+' |');
     lines.push('','This scan is read-only. No PR is allowed to retain a retired ancestor as its permanent base. Reconcile each lane to live main; do not force-push or bypass checks.');
     console.log('::warning::'+stale.length+' open PR(s) are not reconciled with live main.');
   } else lines.push('All inspected open PRs descend from the live main base.');
