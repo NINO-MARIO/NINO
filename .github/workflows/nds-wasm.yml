@@ -33,9 +33,12 @@ jobs:
       - name: Bind the Rust core to the browser
         run: |
           cargo install wasm-bindgen-cli --version 0.2.105 --locked
-          mkdir -p "$RUNNER_TEMP/nds-rust"
-          wasm-bindgen --target web --no-typescript --out-dir "$RUNNER_TEMP/nds-rust" --out-name nds_rust tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm
-          test -s "$RUNNER_TEMP/nds-rust/nds_rust.js"
-          test -s "$RUNNER_TEMP/nds-rust/nds_rust_bg.wasm"
+          mkdir -p "$RUNNER_TEMP/nds-rust-web" "$RUNNER_TEMP/nds-rust-node"
+          wasm-bindgen --target web --no-typescript --out-dir "$RUNNER_TEMP/nds-rust-web" --out-name nds_rust tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm
+          wasm-bindgen --target nodejs --no-typescript --out-dir "$RUNNER_TEMP/nds-rust-node" --out-name nds_rust tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm
+          test -s "$RUNNER_TEMP/nds-rust-web/nds_rust.js"
+          test -s "$RUNNER_TEMP/nds-rust-web/nds_rust_bg.wasm"
+          test -s "$RUNNER_TEMP/nds-rust-node/nds_rust.js"
+          test -s "$RUNNER_TEMP/nds-rust-node/nds_rust_bg.wasm"
       - name: Boot the repository NDS test cartridge in the Rust WASM core
-        run: node tools/nds-rust/wasm-smoke.mjs "$RUNNER_TEMP/nds-rust/nds_rust.js" tools/nds-rust/target/wasm32-unknown-unknown/release/nds_rust_core.wasm tools/test/fixtures/nino-test.nds
+        run: node tools/nds-rust/wasm-smoke.mjs "$RUNNER_TEMP/nds-rust-node/nds_rust.js" tools/test/fixtures/nino-test.nds
