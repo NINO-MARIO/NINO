@@ -144,10 +144,10 @@
     },
     {
       "path": "tools/test/nds-rust-playtest.test.js",
-      "change": "A",
-      "purpose": "Run the Rust player browser playtest with a synthetic NDS fixture and visible input feedback.",
-      "rationale": "Exercises the complete UI path with a test core; the separate Rust WASM smoke test verifies the actual emulator engine.",
-      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
+      "change": "M",
+      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM emulator and the existing NDS player UI; verify keyboard-to-ARM9 framebuffer response, stylus forwarding, audio-buffer consumption, save/savestate persistence, pause/resume and both display layouts.",
+      "rationale": "The former painter test core only demonstrated UI wiring. The blocking Chromium job now builds the maintained Rust/WASM core and launches the same committed homebrew diagnostic cartridge through the real player; this remains synthetic 2D/controls evidence, not commercial-game compatibility or physical-device acceptance.",
+      "reuse_check": "Reuses the existing Playwright NDS room harness, shared library/player UI, wasm-bindgen build script, current Rust core and committed self-test ROM; no parallel emulator or ROM library is introduced.",
       "tests": [
         "tools/test/web.test.js"
       ],

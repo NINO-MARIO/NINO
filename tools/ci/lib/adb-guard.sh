@@ -110,7 +110,7 @@ nino_adb_wait_for_device() {
       return 0
     fi
     if [ -s "$stderr_file" ] &&
-       ! grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file" &&
+       ! grep -Eqi "(^|[[:space:]])error: closed([[:space:]]|$)|device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file" &&
        [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then
       cat "$stderr_file" >&2
       rm -f "$stderr_file"
@@ -206,7 +206,7 @@ adb() {
           return "$rc"
         fi
         local transport_detail
-        if grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+        if grep -Eqi "(^|[[:space:]])error: closed([[:space:]]|$)|device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
           transport_detail="$(tr '\n' ' ' < "$stderr_file" | cut -c1-400)"
           if nino_adb_recover_offline; then
             nino_adb_log "::warning::ADB transport recovered after a transient Activity inspection transport error; retrying read-only snapshot. Detail: $transport_detail"
@@ -239,7 +239,7 @@ adb() {
   # reached the device even when ADB reports a transport failure.
   local transport_detail
   if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] &&
-     grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+     grep -Eqi "(^|[[:space:]])error: closed([[:space:]]|$)|device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
     transport_detail="$(tr '\n' ' ' < "$stderr_file" | cut -c1-400)"
     if nino_adb_recover_offline; then
       nino_adb_log "::warning::ADB transport recovered after a transport error; original command remains failed and was not replayed. Detail: $transport_detail"

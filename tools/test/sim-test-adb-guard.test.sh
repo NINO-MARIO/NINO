@@ -330,6 +330,32 @@ adb devices >/dev/null || { echo "transport was not usable after bounded offline
 nino_adb_guard_cleanup
 unset ANDROID_SERIAL
 
+# The Android runner sometimes closes its ADB transport with the literal "error: closed".
+# Recover the connection for later diagnostics, but never replay the original input tap.
+cat > "$TMP/adb-command-closed-recover" <<SH
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$TMP/closed-command-log"
+if [ "\$1" = "start-server" ] || [ "\$1" = "reconnect" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "wait-for-device" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "shell" ] && [ "\$4" = "getprop" ]; then echo 1; exit 0; fi
+if [ "\$1 \$2 \$3" = "shell input tap" ]; then echo "error: closed" >&2; exit 1; fi
+if [ "\$1" = "devices" ]; then printf 'List of devices attached\nemulator-5554 device\n'; exit 0; fi
+echo "unexpected fake ADB command: \$*" >&2
+exit 2
+SH
+chmod +x "$TMP/adb-command-closed-recover"
+NINO_ADB_BIN="$TMP/adb-command-closed-recover"
+ANDROID_SERIAL=emulator-5554
+export ANDROID_SERIAL
+nino_adb_guard_init
+if adb shell input tap 31 94; then echo "closed-transport tap unexpectedly passed"; exit 1; fi
+[ "$(grep -Fxc "shell input tap 31 94" "$TMP/closed-command-log")" -eq 1 ] || { echo "closed-transport tap was replayed"; exit 1; }
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recoverable error: closed transport remained unavailable"; exit 1; }
+grep -q 'transport recovered after a transport error' "$SIM_OUT/adb-guard.log" || { echo "error: closed did not trigger bounded ADB recovery"; exit 1; }
+adb devices >/dev/null || { echo "ADB transport was not usable after error: closed recovery"; exit 1; }
+nino_adb_guard_cleanup
+unset ANDROID_SERIAL
+
 # A disconnected emulator is recorded once; subsequent commands are skipped.
 cat > "$TMP/adb-offline" <<SH
 #!/usr/bin/env bash
