@@ -183,6 +183,22 @@ c2.ninoSys._hook();
   const ndsWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
   ok(ndsImportTest.includes('function fakeNds') && ndsImportTest.includes('input[data-bios]'), 'NDS import regression covers the legacy cartridge and firmware paths');
   ok(ndsWorkflow.includes('import'), 'NDS browser workflow runs the import regression suite');
+  // Trusted current-main evidence for the legacy NDS Go toolchain before its Rust replacement.
+  const legacyNdsScripts = [
+    'tools/nds-core/build-wasm.sh',
+    'tools/nds-core/build-webcore.sh',
+    'tools/nds-core/detective.py',
+    'tools/nds-core/gofront/check.py',
+    'tools/nds-core/gofront/lexer.py',
+    'tools/nds-core/gofront/parser.py',
+    'tools/nds-core/gofront/resolve.py',
+    'tools/nds-core/prepare-js-deps.sh',
+    'tools/nds-core/probe-report.py'
+  ];
+  const legacyCoreTest = fs.readFileSync(path.join(ROOT, 'tools/test/nds-core-contract.test.js'), 'utf8');
+  const legacyNdsWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
+  ok(legacyNdsScripts.every(p => fs.existsSync(path.join(ROOT, p))), 'legacy NDS Go core toolchain files exist before replacement');
+  ok(legacyCoreTest.includes('NDS_CORE.check') && legacyNdsWorkflow.includes('core-contract'), 'legacy NDS core-contract test is wired into the browser workflow');
   console.log('== skill intelligence candidates');
   {
 const chatArchiveOrder = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');

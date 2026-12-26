@@ -541,6 +541,27 @@
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main assertions pin the existing cartridge import and legacy firmware regression suite and its workflow registration. They do not certify candidate Rust import behavior, HLE compatibility or commercial-ROM support."
+    },
+    {
+      "id": "NDS-GO-CORE-TOOLCHAIN-BASELINE",
+      "name": "Legacy NDS Go core toolchain and contract-test baseline",
+      "source_paths": [
+        "tools/nds-core/build-wasm.sh",
+        "tools/nds-core/build-webcore.sh",
+        "tools/nds-core/detective.py",
+        "tools/nds-core/gofront/check.py",
+        "tools/nds-core/gofront/lexer.py",
+        "tools/nds-core/gofront/parser.py",
+        "tools/nds-core/gofront/resolve.py",
+        "tools/nds-core/prepare-js-deps.sh",
+        "tools/nds-core/probe-report.py",
+        "tools/test/nds-core-contract.test.js"
+      ],
+      "test_paths": [
+        "tools/test/web.test.js"
+      ],
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main assertions pin the legacy Go toolchain files and contract-test workflow before retirement. They do not certify the candidate Rust replacement, emulator correctness or commercial-ROM compatibility."
     }
   ],
   "main_delta": [
@@ -638,7 +659,7 @@
       "path": "house/pr205-capability-test-map.json",
       "status": "added",
       "ancestor_blob_sha": null,
-      "current_main_blob_sha": "e147a70f61dbd31e17e4450cb923ce79c512964a"
+      "current_main_blob_sha": "cf8341986466e0fa67bc9472f84de6914511b587"
     },
     {
       "path": "house/PR205-CAPABILITY-TEST-MAP.md",
@@ -836,7 +857,7 @@
       "path": "tools/test/web.test.js",
       "status": "modified",
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
-      "current_main_blob_sha": "7d90d72ed39d2321cc132ae45f7a89c14c0f97a2"
+      "current_main_blob_sha": "0e51d684069682883ceb74e0c26ed27b8983f508"
     }
   ],
   "files": [
@@ -21916,7 +21937,7 @@
       "size_bytes": 43884,
       "ancestor_blob_sha": "5b2fed219a4566131f46092dd5bf11780e43294f",
       "current_main_status": "modified",
-      "current_main_blob_sha": "7d90d72ed39d2321cc132ae45f7a89c14c0f97a2"
+      "current_main_blob_sha": "0e51d684069682883ceb74e0c26ed27b8983f508"
     },
     {
       "path": "tools/test/zombie-launcher.test.js",
