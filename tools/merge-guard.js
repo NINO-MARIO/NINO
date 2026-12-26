@@ -50,6 +50,7 @@ function latestRunForName(runs, name, problems) {
 
 function judge(checkRuns, options = {}) {
   const problems = [];
+  const pending = [];
   if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
     return { ok: false, problems: ['ยังไม่มี check-run ของ commit นี้ (ยังไม่เริ่มรัน หรือ CI ไม่ได้ตั้งไว้)'] };
   }
@@ -88,7 +89,9 @@ function judge(checkRuns, options = {}) {
       continue;
     }
     if (run.status !== 'completed') {
-      problems.push(`${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`);
+      const message = `${name}: latest check-run ยังไม่จบ (${run.status ?? 'unknown'})`;
+      problems.push(message);
+      pending.push(message);
     } else if (run.conclusion !== 'success') {
       problems.push(`${name}: latest required check ต้องเป็น success (ได้ ${run.conclusion})`);
     }
@@ -99,14 +102,18 @@ function judge(checkRuns, options = {}) {
     if (name === TRUSTED_PR_SCRIPT_ADMISSION && !requireTrustedPrScriptAdmission) {
       if (run.status !== 'completed' || run.conclusion !== 'success') problems.push(`${name}: check ที่ทำงานอยู่ต้อง success แม้จะยกเว้นการบังคับว่าต้องมี`);
     } else if (optional.has(name)) {
-      if (run.status !== 'completed') problems.push(`${name}: latest optional check ยังไม่จบ (${run.status ?? 'unknown'})`);
+      if (run.status !== 'completed') {
+        const message = `${name}: latest optional check ยังไม่จบ (${run.status ?? 'unknown'})`;
+        problems.push(message);
+        pending.push(message);
+      }
       else if (!OPTIONAL_CONCLUSIONS.has(run.conclusion)) problems.push(`${name}: latest optional check ล้มเหลว (${run.conclusion})`);
     }
     // Unknown checks and non-required Flux-Sim variants are advisory only.
     // They remain visible in GitHub but cannot silently become new merge blockers.
   }
 
-  return { ok: problems.length === 0, problems, required };
+  return { ok: problems.length === 0, problems, required, pending };
 }
 
 // ฐานของ PR ต้องตรงกับสาขาที่อนุญาต (ค่าเริ่มต้น main)
