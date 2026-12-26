@@ -53,10 +53,13 @@
       "reuse_check": "Reuses the single NDS overlay, iframe room, and ninoOutlaw back hook; Android navigation passes one query flag into the existing chat page.",
       "tests": [
         "tools/test/home-grid.test.js",
-        "tools/test/nds-rust-player.test.js"
+        "tools/test/nds-rust-player.test.js",
+        "tools/test/web.test.js"
       ],
       "preserves": [],
-      "current_capabilities": []
+      "current_capabilities": [
+        "NDS-ROOM-ENTRYPOINT-LIFECYCLE"
+      ]
     },
     {
       "path": "tools/ci/build-nds.sh",
