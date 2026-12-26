@@ -30,8 +30,9 @@ const MISSING_FB = FULL.replace(/,framebuffer:function\(\)\{return new Uint8Arra
 async function roomWithCore(browser, base, coreExpr) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-  await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
-    'export default async function init(){}; export class NdsCore { constructor(){ Object.assign(this, (' + coreExpr + ')); } }' }));
+  await ctx.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
+    'window.Go=function(){this.importObject={};this.run=function(){window.ndsCore=(' + coreExpr + ');return Promise.resolve();};};' }));
+  await ctx.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e)));
@@ -49,7 +50,7 @@ async function roomWithCore(browser, base, coreExpr) {
   if (!browserType) throw new Error('Unsupported NINO_BROWSER: ' + engineName);
   const browser = await browserType.launch(engineName === 'chromium' ? { args: ['--no-sandbox'] } : {});
   try {
-    console.log('== 1. the Rust/WASM browser contract check');
+    console.log('== 1. the contract check');
     {
       const { ctx, page, errs } = await roomWithCore(browser, base, FULL);
       const r = await page.evaluate(() => ({
