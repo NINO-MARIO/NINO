@@ -342,11 +342,11 @@ var NDS_PLAYER = (function () {
     var touchScreen = $('screen-bottom');
     if (touchScreen) {
       touchScreen.addEventListener('pointerdown', function (e) {
-        e.preventDefault(); touchDown = true; touchPointerId = e.pointerId; moveTouch(e, touchScreen);
+        e.preventDefault(); touchDown = true; touchPointerId = e.pointerId; moveTouch(e, touchScreen); var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.add('on');
         try { touchScreen.setPointerCapture(e.pointerId); } catch (err) { /* capture may be unavailable in an embedded browser */ }
       });
       touchScreen.addEventListener('pointermove', function (e) { if (touchDown && (touchPointerId === null || e.pointerId === touchPointerId)) moveTouch(e, touchScreen); });
-      var releaseTouch = function (e) { if (touchPointerId !== null && e && e.pointerId !== touchPointerId) return; touchDown = false; touchPointerId = null; };
+      var releaseTouch = function (e) { if (touchPointerId !== null && e && e.pointerId !== touchPointerId) return; touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on'); };
       touchScreen.addEventListener('pointerup', releaseTouch);
       touchScreen.addEventListener('pointercancel', releaseTouch);
       touchScreen.addEventListener('lostpointercapture', releaseTouch);
@@ -412,7 +412,7 @@ var NDS_PLAYER = (function () {
     document.addEventListener('keydown', captureBind, true);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
-    window.addEventListener('blur', function () { releaseAll(); touchDown = false; touchPointerId = null; if (core && typeof core.setTouch === 'function') core.setTouch(0, 0, false); });
+    window.addEventListener('blur', function () { releaseAll(); touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on'); if (core && typeof core.setTouch === 'function') core.setTouch(0, 0, false); });
     applySettings();
   }
   /* ลูกศรทิศทาง (SVG คงที่ ไม่รับข้อความจากภายนอก) */
@@ -479,7 +479,7 @@ var NDS_PLAYER = (function () {
     releaseAll();
     clearInterval(saveTimer); saveTimer = 0;
     flushSave();
-    touchDown = false; touchPointerId = null;
+    touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on');
     if (ac && ac.state === 'running') ac.suspend();
     if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
     if (typeof core === 'object' && core && typeof core.setTouch === 'function') core.setTouch(0, 0, false);
@@ -489,7 +489,7 @@ var NDS_PLAYER = (function () {
     paused = !!value;
     if (paused) {
       releaseAll();
-      touchDown = false; touchPointerId = null;
+      touchDown = false; touchPointerId = null; var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.remove('on');
       flushSave();
       if (ac && ac.state === 'running') ac.suspend();
       if (typeof core === 'object' && core && typeof core.setKeys === 'function') core.setKeys(0);
@@ -529,6 +529,8 @@ var NDS_PLAYER = (function () {
     var y = Math.round((e.clientY - r.top) / r.height * 191);
     touchX = Math.max(0, Math.min(255, x));
     touchY = Math.max(0, Math.min(191, y));
+    var pair = $('np-screen-pair'), cursor = $('np-stylus-cursor');
+    if (pair && cursor) { var pr = pair.getBoundingClientRect(); cursor.style.left = (e.clientX - pr.left) + 'px'; cursor.style.top = (e.clientY - pr.top) + 'px'; }
   }
   /* เรียกก่อน runFrame: ส่งสถานะปุ่มให้แกน */
   function beforeFrame() {
