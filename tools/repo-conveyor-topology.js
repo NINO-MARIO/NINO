@@ -113,9 +113,9 @@ function planRepositoryTopology(items) {
     let base = 'main';
     let reason = 'independent concern with no shared-path collision';
     if (parents.length) {
-      strategy = parents.length === 1 ? 'stack' : 'integration_branch_candidate';
-      base = parents.length === 1 ? 'dependency:' + parents[0] : 'lowest_common_prerequisite_required';
-      reason = 'explicit dependency requires parent-first integration';
+      strategy = parents.length === 1 ? 'dependency_wait' : 'integration_wait';
+      base = 'main';
+      reason = 'prerequisites must land on the moving main base before dependent work proceeds; persistent stacked PR bases are forbidden';
     } else if (itemCollisions.length) {
       strategy = 'serialize';
       reason = 'shared path ownership requires a write reservation and ordered integration';
@@ -165,8 +165,8 @@ function planRepositoryTopology(items) {
     blockedItems,
     semantics: {
       parallel: 'independent branches may progress concurrently',
-      stack: 'dependent work is based on its prerequisite branch',
-      integration_branch_candidate: 'multiple prerequisites need an explicitly constructed common integration base',
+      dependency_wait: 'dependent work waits for its prerequisite to land on live main; its PR base remains main',
+      integration_wait: 'multiple prerequisites must land on live main before dependent work proceeds; no permanent integration-parent PR is created',
       serialize: 'shared paths are reserved and writes are ordered',
       fold_candidate: 'suggested consolidation only; review the combined diff before creating one PR',
     },
@@ -308,10 +308,18 @@ function scheduleIndependentLanes(items, topology) {
     const placement = placementById.get(item.id);
     if (!placement || topology.blockedItems.includes(item.id) || item.state === 'blocked') {
       blocked.push(item.id);
-    } else if (item.state === 'ready' && placement.strategy !== 'serialize') {
-      runnable.push(item.id);
+      continue;
+    }
+    const pendingDependencies = (placement.dependencies || []).filter(id => {
+      const dependency = byId.get(id);
+      return !dependency || !['done', 'merged', 'completed'].includes(dependency.state);
+    });
+    if (item.state === 'ready' && pendingDependencies.length) {
+      waiting.push({ id: item.id, reason: 'wait for prerequisites to land on live main: ' + pendingDependencies.join(', ') });
     } else if (item.state === 'ready' && placement.strategy === 'serialize') {
       waiting.push({ id: item.id, reason: 'shared-path reservation must be acquired before writing' });
+    } else if (item.state === 'ready') {
+      runnable.push(item.id);
     } else {
       waiting.push({ id: item.id, reason: 'work item is not ready' });
     }
