@@ -56,29 +56,6 @@
       "limits": "JVM unit tests cover synchronization contracts; device/JNI runtime behavior requires separate Android device validation."
     },
     {
-      "id": "APK-COMPAT-TEST-SUITE",
-      "name": "APK compatibility metadata gate regression suite",
-      "source_paths": [
-        "tools/test/apk-compat.test.sh"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/apk-compat.test.sh",
-          "anchors": [
-            "run_ok \"$TMP/good.apk\"",
-            "FAKE_PACKAGE=wrong run_fail \"$TMP/good.apk\"",
-            "FAKE_MIN_SDK=31 run_fail \"$TMP/good.apk\"",
-            "run_fail \"$TMP/wrong-abi.apk\"",
-            "APK compatibility checker tests passed"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main anchors verify package applicationId, minimum SDK, and required arm64-v8a ABI checks, including rejection cases. They do not prove emulator boot, app runtime behavior, or ADB transport reliability."
-    },
-    {
       "id": "GITHUB-AGENT-OWNER-GUARDRAILS",
       "name": "GitHub Agent owner-confirmation and guarded repository mutation boundary",
       "source_paths": [
@@ -229,50 +206,6 @@
       ],
       "status": "direct",
       "limits": "Trusted-base House tests exercise inbox/transcript parsing, newest transcript selection, and state assembly; they do not prove live GitHub API behavior or the privileged candidate-worktree trust boundary."
-    },
-    {
-      "id": "HOUSE-TEST-RUNNER-ORCHESTRATION",
-      "name": "House regression test runner orchestration and fail-visible result aggregation",
-      "source_paths": [
-        "house/test.js"
-      ],
-      "tests": [
-        {
-          "path": "house/test.js",
-          "anchors": [
-            "require('./perspective-log.test.js')",
-            "require('./guest-admission-model.test.js')",
-            "console.log('PASS ' + passed + ' checks');"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main anchors prove the established House test runner includes its core regression suites and emits an aggregate pass count. They do not prove that every future suite is registered, that all asynchronous tests are awaited, or that an external runtime was exercised."
-    },
-    {
-      "id": "MERGE-GUARD-EXACT-HEAD-CHECKS",
-      "name": "Exact-head merge guard current workflow check map",
-      "source_paths": [
-        "tools/merge-guard.js",
-        "tools/test/merge-guard.test.js"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/merge-guard.test.js",
-          "anchors": [
-            "all required exact-head checks succeed",
-            "a missing required check fails",
-            "Script Filter admission is always required; no historical bootstrap bypass",
-            "Flux-Sim requires the complete API 34 and API 35 matrix when risk paths demand it"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "The guard requires exact names emitted by current workflows, the combined native/WASM NDS core job, the three NDS browser suites, both CodeQL languages and trusted-base script admission. Flux-Sim API 34/35 remain conditional on Android-sensitive paths. It does not require retired job names or a nonexistent standalone Android APK/local-unit check."
     },
     {
       "id": "MIM-BRAIN-ADAPTER-TEST-RUNNER",
@@ -437,113 +370,6 @@
       "limits": "The ancestor tests directly exercise the local graph-to-chat path, answer/fallback behavior, evidence references, step ordering, and live cancellation. They do not prove provider integration, browser scheduling under every lifecycle, or all production/device paths."
     },
     {
-      "id": "NDS-CORE-CONTRACT",
-      "name": "NDS browser core API and audio-rate contract",
-      "source_paths": [
-        "games/nds/core-contract.js"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/nds-rust-contract.test.js",
-          "anchors": [
-            "a complete core passes the contract",
-            "no core fails the contract"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Trusted current-main contract tests cover core readiness and required API validation. Candidate regression adds the exact dsemu 48 kHz audio-rate assertion; this capability does not certify commercial-ROM compatibility or audio fidelity on a physical device."
-    },
-    {
-      "id": "NDS-GO-BUILD-HELPER",
-      "name": "NDS legacy core build helper baseline",
-      "source_paths": [
-        "tools/ci/build-nds.sh"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/web.test.js",
-          "anchors": [
-            "NDS build helper selects the Rust WASM builder"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Candidate assertions pin the Rust replacement builder and removal of the legacy Go source tree. They do not certify commercial-ROM compatibility, audio or physical Android behavior."
-    },
-    {
-      "id": "NDS-PLAYER-INPUT-SAVE-LIFECYCLE",
-      "name": "NDS player input, Gamepad, stylus and savestate lifecycle",
-      "source_paths": [
-        "games/nds/player.js"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/web.test.js",
-          "anchors": [
-            "NDS lower display is the real stylus input surface",
-            "NDS player accepts standard Gamepad API input",
-            "NDS player exposes savestate save and restore",
-            "NDS player supports persistent dual-screen layout"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
-    },
-    {
-      "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
-      "name": "NDS room and overlay entrypoint lifecycle",
-      "source_paths": [
-        "games/nds/app.js",
-        "js/nds.js"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/web.test.js",
-          "anchors": [
-            "NDS browser adapter imports the Rust WASM module",
-            "NDS browser adapter validates the newly constructed Rust core",
-            "NDS browser adapter exposes the core only after contract validation",
-            "NDS room exposes both DS displays",
-            "NDS lower display is the real stylus input surface",
-            "NDS player accepts standard Gamepad API input",
-            "NDS player exposes savestate save and restore",
-            "NDS player supports persistent dual-screen layout"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Trusted main tests pin the NDS room startup, Rust core contract, dual-screen controls and player lifecycle. The overlay script is the single entrypoint wrapper for this room; candidate home-shortcut behavior is additionally checked by the home-grid regression. These tests do not certify commercial-game compatibility, audio fidelity or Android device performance."
-    },
-    {
-      "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
-      "name": "NDS web packaging build handoff baseline",
-      "source_paths": [
-        "tools/ci/prepare-web.sh"
-      ],
-      "tests": [
-        {
-          "path": "tools/test/web.test.js",
-          "anchors": [
-            "web packager builds Rust WASM and regenerates offline manifests"
-          ]
-        }
-      ],
-      "status": "direct",
-      "origin": "current-main-extension",
-      "evidence_level": "current-main-direct",
-      "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
-    },
-    {
       "id": "NINO-REPO-STATUS-MAP",
       "name": "Deterministic generated NOW repository status map and file/skill inventory",
       "source_paths": [
@@ -584,6 +410,27 @@
       "limits": "Direct tests verify live manifest-to-System-Map inventory and the NINO-ENTP route edge; they do not prove runtime skill activation for every task."
     },
     {
+      "id": "HOUSE-TEST-RUNNER-ORCHESTRATION",
+      "name": "House regression test runner orchestration and fail-visible result aggregation",
+      "source_paths": [
+        "house/test.js"
+      ],
+      "tests": [
+        {
+          "path": "house/test.js",
+          "anchors": [
+            "require('./perspective-log.test.js')",
+            "require('./guest-admission-model.test.js')",
+            "console.log('PASS ' + passed + ' checks');"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors prove the established House test runner includes its core regression suites and emits an aggregate pass count. They do not prove that every future suite is registered, that all asynchronous tests are awaited, or that an external runtime was exercised."
+    },
+    {
       "id": "STATIC-GATE-CHECK-JS",
       "name": "Static repository gate checking file roles, duplicate descriptions, guardrails, and aggregate pass count",
       "source_paths": [
@@ -604,6 +451,115 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main anchors verify that tools/check.js enforces file-role coverage, duplicate-description detection, file-guardrails policy checks, and aggregate pass/fail reporting. They do not prove runtime behavior, unexercised branches, or server-side branch protection."
+    },
+    {
+      "id": "APK-COMPAT-TEST-SUITE",
+      "name": "APK compatibility metadata gate regression suite",
+      "source_paths": [
+        "tools/test/apk-compat.test.sh"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/apk-compat.test.sh",
+          "anchors": [
+            "run_ok \"$TMP/good.apk\"",
+            "FAKE_PACKAGE=wrong run_fail \"$TMP/good.apk\"",
+            "FAKE_MIN_SDK=31 run_fail \"$TMP/good.apk\"",
+            "run_fail \"$TMP/wrong-abi.apk\"",
+            "APK compatibility checker tests passed"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted current-main anchors verify package applicationId, minimum SDK, and required arm64-v8a ABI checks, including rejection cases. They do not prove emulator boot, app runtime behavior, or ADB transport reliability."
+    },
+    {
+      "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
+      "name": "NDS room emulator startup, contract validation and local firmware restoration",
+      "source_paths": [
+        "games/nds/app.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS browser adapter imports the Rust WASM module",
+            "NDS browser adapter validates the newly constructed Rust core",
+            "NDS browser adapter exposes the core only after contract validation",
+            "NDS room exposes both DS displays",
+            "NDS lower display is the real stylus input surface",
+            "NDS player accepts standard Gamepad API input",
+            "NDS player exposes savestate save and restore",
+            "NDS player supports persistent dual-screen layout"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Trusted main tests pin the current NDS room startup, contract gate and local firmware restore path. They do not certify any candidate emulator implementation, complete commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
+    },
+    {
+      "id": "NDS-PLAYER-INPUT-SAVE-LIFECYCLE",
+      "name": "NDS player input, Gamepad, stylus and savestate lifecycle",
+      "source_paths": [
+        "games/nds/player.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS lower display is the real stylus input surface",
+            "NDS player accepts standard Gamepad API input",
+            "NDS player exposes savestate save and restore",
+            "NDS player supports persistent dual-screen layout"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
+    },
+    {
+      "id": "NDS-GO-BUILD-HELPER",
+      "name": "NDS legacy core build helper baseline",
+      "source_paths": [
+        "tools/ci/build-nds.sh"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS build helper selects the Rust WASM builder"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Candidate assertions pin the Rust replacement builder and removal of the legacy Go source tree. They do not certify commercial-ROM compatibility, audio or physical Android behavior."
+    },
+    {
+      "id": "NDS-WEB-PACKAGER-ENTRYPOINT",
+      "name": "NDS web packaging build handoff baseline",
+      "source_paths": [
+        "tools/ci/prepare-web.sh"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "web packager builds Rust WASM and regenerates offline manifests"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Candidate assertions pin the Rust WASM packaging and offline manifest handoff. They do not certify OTA publication or physical Android behavior."
     }
   ],
   "coverage_gaps": [
