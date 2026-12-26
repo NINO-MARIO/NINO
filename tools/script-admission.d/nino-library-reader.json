@@ -31,6 +31,16 @@
       "tests": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "tools/test/home-turn-drag.test.js",
+      "change": "M",
+      "purpose": "Protect the Android home walking loop from forced synchronous layout reads during animation frames.",
+      "rationale": "The regression check prevents future per-frame geometry reads from reintroducing stutter while preserving joystick movement and direction changes.",
+      "reuse_check": "Extends the existing Playwright home interaction test and current Node test runner; no new browser package, runtime dependency, or second movement engine.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
