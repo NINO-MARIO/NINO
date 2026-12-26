@@ -67,7 +67,7 @@ async function run() {
   if(!/^[0-9a-f]{40}$/i.test(String(liveMainSha||''))) throw new Error('Live main ref did not return a valid commit SHA');
   if(eventName==='pull_request_target') {
     const pr=event.pull_request;
-    if(!pr||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
+    if(!pr||!Number.isSafeInteger(pr.number)||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
     const comparison=await compareToMain(repo,pr.head.sha,token);
     const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
     const [latestMainSha,latestPr]=await Promise.all([
@@ -93,7 +93,7 @@ async function run() {
   const prs=await listAllOpenPullRequests(repo,token), initialInventory=inventoryFingerprint(prs), rows=[];
   for(const pr of prs){
     const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
-    if(!baseRef||!headSha) throw new Error('Open PR inventory contains an incomplete base/head record');
+    if(!Number.isSafeInteger(pr.number)||!baseRef||!pr.base.sha||!headSha||!/^[0-9a-f]{40}$/i.test(pr.base.sha)||!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('Open PR inventory contains an incomplete base/head identity');
     const comparison=await compareToMain(repo,headSha,token);
     const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,liveBaseSha,comparison});
     rows.push({number:pr.number,baseRef,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons});
