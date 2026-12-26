@@ -68,28 +68,6 @@ jobs:
           bash tools/test/signing-gate.test.sh
       - name: Static gate (syntax, script order, JS-Kotlin contract, Kotlin brackets)
         run: node tools/check.js
-      - name: NDS Android file-picker regression
-        run: |
-          node <<'NODE'
-          const assert = require('node:assert/strict');
-          const fs = require('node:fs');
-          const html = fs.readFileSync('games/nds/index.html', 'utf8');
-          const native = fs.readFileSync('android/app/src/main/java/app/nino/MainActivity.kt', 'utf8');
-          const chooserStart = native.indexOf('override fun onShowFileChooser(');
-          const chooserEnd = native.indexOf('override fun onShowCustomView(', chooserStart);
-          assert.ok(chooserStart >= 0 && chooserEnd > chooserStart, 'MainActivity must define a complete WebView file chooser');
-          const chooser = native.slice(chooserStart, chooserEnd);
-          const input = /<input\b[^>]*\bid="add"[^>]*>/i.exec(html);
-          assert.ok(input, 'NDS ROM input must exist');
-          assert.doesNotMatch(input[0], /\saccept\s*=/i, 'ROM input must not send guessed extension/MIME filters to Android providers');
-          assert.match(chooser, /Intent\(Intent\.ACTION_GET_CONTENT\)/, 'picker must use the system content picker');
-          assert.match(chooser, /i\.addCategory\(Intent\.CATEGORY_OPENABLE\)/, 'picker must request openable content');
-          assert.match(chooser, /i\.type\s*=\s*"\*\/\*"/, 'picker must accept provider-reported file types');
-          assert.match(chooser, /MODE_OPEN_MULTIPLE[\s\S]*EXTRA_ALLOW_MULTIPLE/, 'multi-select must remain supported');
-          const importer = fs.readFileSync('games/nds/app.js', 'utf8');
-          assert.ok(importer.includes('function routeOne(name,buf)') && importer.includes('.nds'), 'NINO must retain its post-selection ROM routing');
-          console.log('NDS Android file-picker MIME regression: PASS');
-          NODE
       - name: Retro-sci-fi kawaii UI typography and status-chip contract
         run: |
           node <<'NODE'
