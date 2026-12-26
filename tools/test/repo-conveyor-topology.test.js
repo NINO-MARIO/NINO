@@ -4,6 +4,7 @@ const assert = require('assert');
 const {
   planRepositoryTopology,
   evaluateBaseMigration,
+  reconcileMovingAncestralBase,
   scheduleIndependentLanes,
   cleanPath,
   overlaps,
@@ -91,5 +92,49 @@ const unchanged = evaluateBaseMigration({
   targetBaseSha: shaA,
 });
 assert.strictEqual(unchanged.decision, 'keep_base');
+
+
+const movingMain = 'd'.repeat(40), priorMain = 'a'.repeat(40), liveHead = 'e'.repeat(40);
+const movedBase = reconcileMovingAncestralBase({
+  previousMainSha: priorMain,
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'active-work-a', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
+    { id: 'active-work-b', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: priorMain, behindBy: 2 },
+  ],
+});
+assert.strictEqual(movedBase.mainMoved, true);
+assert.strictEqual(movedBase.invalidateAllPriorEvidence, true);
+assert.strictEqual(movedBase.pullRequests[0].state, 'current_ancestry');
+assert.strictEqual(movedBase.pullRequests[0].requiresEvidenceRefresh, true);
+assert.strictEqual(movedBase.pullRequests[0].mergeEligibleFromAncestry, false);
+assert.strictEqual(movedBase.pullRequests[1].state, 'ancestry_stale');
+assert.strictEqual(movedBase.pullRequests[1].action, 'integrate_current_main_then_rerun_evidence');
+assert.strictEqual(movedBase.mutationAllowed, false);
+
+const stableBase = reconcileMovingAncestralBase({
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'active-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
+  ],
+});
+assert.strictEqual(stableBase.ok, true);
+assert.strictEqual(stableBase.pullRequests[0].mergeEligibleFromAncestry, true);
+
+const historicalBase = reconcileMovingAncestralBase({
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'legacy-parent-chain', baseRef: 'legacy-feature', baseSha: priorMain, headSha: liveHead, mergeBaseSha: priorMain, behindBy: 0 },
+  ],
+});
+assert.strictEqual(historicalBase.ok, false);
+assert.strictEqual(historicalBase.pullRequests[0].state, 'base_mismatch');
+assert.strictEqual(historicalBase.pullRequests[0].action, 'plan_retarget_to_live_main');
+
+assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: 'short', pullRequests: [] }), /full 40-character/);
+assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [
+  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
+  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, behindBy: 0 },
+]}), /duplicate PR id/);
 
 console.log('repo-conveyor-topology: topology, migration, collision and lane assertions passed');
