@@ -1,7 +1,9 @@
 diff --git a/.github/workflows/android-sim.yml b/.github/workflows/android-sim.yml
 --- a/.github/workflows/android-sim.yml
 +++ b/.github/workflows/android-sim.yml
-@@
+@@ -113,14 +113,16 @@
+       - name: รันบน emulator (API ${{ matrix.api-level }}, x86_64)
+         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
          with:
            api-level: ${{ matrix.api-level }}
            arch: x86_64
