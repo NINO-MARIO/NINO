@@ -36,15 +36,16 @@ assert.strictEqual(P.open, originalOpen, 'the original two-page library API is p
 assert.strictEqual(P.close, originalClose, 'the original library close API is preserved');
 assert.strictEqual(typeof P.openReader, 'function', 'the new Reader has a separate entry point');
 
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'grid', remember: true, spacing: 'comfortable' }));
 assert.strictEqual(P.saveState(BOOK, { page: 8, mode: 'continuous', remember: true }).ok, true);
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true }), 'progress clamps to the next available page');
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: true, spacing: 'comfortable' }), 'progress clamps to the next available page');
 S.add(BOOK); S.add(BOOK); S.add(BOOK);
 assert.strictEqual(P.saveState(BOOK, { page: 3, mode: 'single', remember: true }).ok, true);
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true }));
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 3, mode: 'single', remember: true, spacing: 'comfortable' }));
 P.saveState(BOOK, { page: 2, mode: 'continuous', remember: false });
-assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false }));
-P.saveState(BOOK, { page: 2, mode: 'unsupported', remember: true });
+assert.strictEqual(JSON.stringify(P.getState(BOOK)), JSON.stringify({ page: 1, mode: 'continuous', remember: false, spacing: 'comfortable' }));
+P.saveState(BOOK, { page: 2, mode: 'unsupported', remember: true, spacing: 'compact' });
+assert.strictEqual(P.getState(BOOK).spacing, 'compact', 'continuous spacing preference persists');
 assert.strictEqual(P.getState(BOOK).mode, 'grid', 'unsupported modes fall back to Grid');
 F.dropWrites = true;
 assert.strictEqual(P.saveState(BOOK, { page: 2, mode: 'single', remember: true }).ok, false, 'failed writes are reported');
