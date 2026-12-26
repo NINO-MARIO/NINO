@@ -450,11 +450,10 @@
       "id": "NDS-ROOM-ENTRYPOINT-LIFECYCLE",
       "name": "NDS room emulator startup, contract validation and local HLE setup lifecycle",
       "source_paths": [
-        "games/nds/app.js",
-        "tools/test/nds-core-contract.test.js"
+        "games/nds/app.js"
       ],
       "test_paths": [
-        "tools/test/nds-core-contract.test.js"
+        "tools/test/nds-room-entrypoint-evidence.test.js"
       ],
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main browser tests pin the room startup path, emulator contract gate and local setup behavior. They do not certify candidate emulator internals, commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
