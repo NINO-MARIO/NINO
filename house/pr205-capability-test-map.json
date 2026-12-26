@@ -483,7 +483,7 @@
       ],
       "tests": [
         {
-          "path": "tools/test/nds-room-entrypoint-evidence.test.js",
+          "path": "tools/test/web.test.js",
           "anchors": [
             "NDS room has a single emulator startup path",
             "NDS room validates the emulator contract before activation",
