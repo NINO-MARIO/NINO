@@ -8,11 +8,13 @@ const FLUX_SIM_VARIANTS = Object.freeze([
   FLUX_SIM + ' (API 35)',
 ]);
 const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
-const NDS_BROWSER_CHECKS = Object.freeze([
+const NDS_REQUIRED_CHECKS = Object.freeze([
   'NDS browser suite (chromium)',
   'NDS browser suite (firefox)',
   'NDS browser suite (webkit)',
   'NDS real Rust core browser integration (Chromium)',
+  'NDS CodeQL (java-kotlin)',
+  'Trivy filesystem security analysis',
 ]);
 const REQUIRED_CHECKS = Object.freeze([
   'house',
@@ -66,8 +68,8 @@ function judge(checkRuns, options) {
   // The existing NDS workflow is path-filtered. When any one of its distinctive
   // exact-head checks is present, require the complete browser + real-core matrix.
   const ndsWorkflowObserved = Array.isArray(checkRuns) && checkRuns.some(run =>
-    run && NDS_BROWSER_CHECKS.includes(run.name));
-  if (options.requireNdsBrowser === true || ndsWorkflowObserved) required.push.apply(required, NDS_BROWSER_CHECKS);
+    run && NDS_REQUIRED_CHECKS.includes(run.name));
+  if (options.requireNdsBrowser === true || ndsWorkflowObserved) required.push.apply(required, NDS_REQUIRED_CHECKS);
   if (!Array.isArray(checkRuns) || checkRuns.length === 0) {
     return { ok: false, problems: ['No check-runs exist for this exact commit'], pending: [], advisories: [], required: required };
   }
@@ -157,7 +159,7 @@ module.exports = {
   OPTIONAL_CHECKS: OPTIONAL_CHECKS,
   FLUX_SIM: FLUX_SIM,
   FLUX_SIM_VARIANTS: FLUX_SIM_VARIANTS,
-  NDS_BROWSER_CHECKS: NDS_BROWSER_CHECKS,
+  NDS_REQUIRED_CHECKS: NDS_REQUIRED_CHECKS,
   TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
   judge: judge,
   judgeBase: judgeBase,

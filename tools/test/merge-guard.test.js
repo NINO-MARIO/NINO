@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const {
-  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_BROWSER_CHECKS,
+  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS,
   TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
 } = require('../merge-guard.js');
 
@@ -16,7 +16,7 @@ const run = (name, status, conclusion, started_at, id) => ({
   ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
   ...(id === undefined ? { id: nextRunId++ } : (id !== null ? { id: id } : {}))
 });
-const allRequired = (withFlux, withNdsBrowser) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : [], withNdsBrowser ? NDS_BROWSER_CHECKS.map(name => run(name)) : []);
+const allRequired = (withFlux, withNdsBrowser) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : [], withNdsBrowser ? NDS_REQUIRED_CHECKS.map(name => run(name)) : []);
 const baseSha = 'a'.repeat(40);
 const validPR = { state: 'open', draft: false, mergeable: true, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
 
@@ -117,7 +117,7 @@ check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths d
   assert.ok(FLUX_SIM.includes('Build sim APK'));
 });
 check('any observed NDS workflow result requires the complete browser and real-core matrix', () => {
-  assert.strictEqual(NDS_BROWSER_CHECKS.length, 4);
+  assert.strictEqual(NDS_REQUIRED_CHECKS.length, 6);
   assert.strictEqual(judge(allRequired()).ok, true, 'unrelated change must not inherit NDS browser checks');
   const partial = allRequired().concat([run(NDS_BROWSER_CHECKS[0], 'completed', 'success')]);
   assert.strictEqual(judge(partial).ok, false, 'a single observed NDS check must not hide missing matrix results');
