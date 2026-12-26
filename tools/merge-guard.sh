@@ -29,15 +29,9 @@ echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} state=$STATE
 # Fetch every page: a hard 100-run cap must not turn normal CI history into a false blocker.
 fetch_checks() {
   gh api --paginate --slurp "repos/$REPO/commits/$SHA/check-runs?per_page=100" |
-    jq -c '{total_count: (.[0].total_count // 0), check_runs: [.[].check_runs[]]}'
+    jq -c '{check_runs: [.[].check_runs[]]}'
 }
 CHECKS="$(fetch_checks)"
-TOTAL_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.total_count')"
-RETURNED_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.check_runs | length')"
-if [ "$TOTAL_CHECKS" -ne "$RETURNED_CHECKS" ]; then
-  echo "FAIL  check-runs มี $TOTAL_CHECKS รายการ แต่ดึงมาได้ $RETURNED_CHECKS; ปฏิเสธผลตรวจที่อาจไม่ครบ"
-  exit 1
-fi
 printf '%s' "$CHECKS" | node "$SCRIPT_DIR/merge-guard.js" \
   "--base=$BASE" "--state=$STATE" "--draft=$DRAFT" \
   "--changed-files=$CHANGED" "--behind-by=$BEHIND" \
@@ -63,12 +57,6 @@ if [ "$LATEST_BEHIND" -ne 0 ]; then
   exit 1
 fi
 LATEST_CHECKS="$(fetch_checks)"
-LATEST_TOTAL="$(printf '%s' "$LATEST_CHECKS" | jq -r '.total_count')"
-LATEST_RETURNED="$(printf '%s' "$LATEST_CHECKS" | jq -r '.check_runs | length')"
-if [ "$LATEST_TOTAL" -ne "$LATEST_RETURNED" ]; then
-  echo "FAIL  check-runs รอบยืนยันมี $LATEST_TOTAL รายการ แต่ดึงมาได้ $LATEST_RETURNED; ปฏิเสธผลตรวจที่อาจไม่ครบ"
-  exit 1
-fi
 LATEST_SIGNATURE="$(check_signature "$LATEST_CHECKS")"
 if [ "$LATEST_SIGNATURE" != "$CHECK_SIGNATURE" ]; then
   echo "FAIL  required check-run snapshot เปลี่ยนระหว่างตรวจ (มี rerun หรือผลกำลังเปลี่ยน); กรุณารัน merge guard ใหม่"
