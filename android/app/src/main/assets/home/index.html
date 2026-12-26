@@ -499,11 +499,16 @@
   }
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
-  var DRAWER_SYSTEM = [
-    { id: 'nds', label: 'NDS', kind: 'nds' },
+  // Show NDS as a native home app only when Android provides its launch bridge.
+  // Browser-only home previews keep the original drawer contents.
+  var DRAWER_SYSTEM = [];
+  if (window.NinoHome && typeof window.NinoHome.openNds === 'function') {
+    DRAWER_SYSTEM.push({ id: 'nds', label: 'NDS', kind: 'nds' });
+  }
+  DRAWER_SYSTEM.push(
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
     { id: 'settings', label: 'ตั้งค่า', kind: 'settings' }
-  ];
+  );
   var DOCK = [
     { id: 'dock-chat', label: 'แชท', kind: 'nino' },
     { id: 'dock-agent', label: 'เอเจนต์', kind: 'agent' },
