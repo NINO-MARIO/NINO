@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PR merge gate: the latest run for each named check must finish successfully.
 // Historical reruns are superseded by newer timestamps/IDs; ambiguous ordering fails closed.
-// Required checks are explicit; Flux-Sim and unregistered diagnostics are advisory unless explicitly required.
+// Required checks are explicit; Android APK is mandatory, Flux-Sim is path-sensitive, and OTA/unknown diagnostics are advisory.
 'use strict';
 
 const FLUX_SIM = 'Build sim APK and run on emulator';
@@ -174,7 +174,7 @@ if (require.main === module) {
       behind_by: behindArg && /^\d+$/.test(behindArg.slice('--behind-by='.length)) ? Number(behindArg.slice('--behind-by='.length)) : null,
     });
     if (checks.ok && base.ok && pr.ok) {
-      console.log(`PASS required checks (${checks.required.length}) success · optional APK/OTA may be skipped · PR=open · draft=false · changed_files>0 · behind_by=0 · base=${baseRef}`);
+      console.log(`PASS required checks (${checks.required.length}) success · optional OTA diagnostics do not gate merges · PR=open · draft=false · changed_files>0 · behind_by=0 · base=${baseRef}`);
       process.exit(0);
     }
     for (const p of [...checks.problems, ...base.problems, ...pr.problems]) console.log('FAIL  ' + p);
