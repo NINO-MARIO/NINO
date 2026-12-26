@@ -140,7 +140,7 @@ These rules operate through the existing Creator Intent Protocol, repository own
 
 ## 12. Identifier and reference hygiene
 
-New engineering instructions must be self-contained and unambiguous. Do not use historical PR/Issue numbers, old URLs, stale branch names, obsolete tags, or sequence numbers as prerequisites for understanding or executing work. Do not write instructions such as "continue PR X", "follow Issue Y", or "use the old link". Describe the desired behavior and point to the current in-repository source by stable path or symbol. A newly opened change must explain its own purpose, scope, acceptance evidence, and current base without relying on another change's identifier.
+New engineering instructions must be self-contained and unambiguous. Do not use historical PR/Issue numbers, old URLs, stale branch names, obsolete tags, or sequence numbers as prerequisites for understanding or executing work. Do not require external or historical identifiers to resume work. Describe the desired behavior and point to the current in-repository source by stable path or symbol. A newly opened change must explain its own purpose, scope, acceptance evidence, and current base without relying on another change's identifier.
 
 ## 13. Merge Guard must protect integration without becoming a workflow bottleneck
 
