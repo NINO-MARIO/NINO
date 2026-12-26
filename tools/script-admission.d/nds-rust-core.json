@@ -18,6 +18,78 @@
       "current_capabilities": [
         "NDS-ROOM-ENTRYPOINT-CONTRACT"
       ]
+    },
+    {
+      "path": "games/nds/player.js",
+      "change": "M",
+      "purpose": "Complete NDS player input, screen-layout, audio-availability and save-state UX using the existing NDS_PLAYER contract.",
+      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
+      "reuse_check": "Reuses the single player module and the existing core contract; no parallel input, audio, or save runtime.",
+      "tests": [
+        "tools/test/nds-player.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-flow.test.js",
+      "change": "M",
+      "purpose": "Browser regression for the Rust room's missing-core state, local cartridge import, HLE setup and game entry.",
+      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
+      "reuse_check": "Extends the existing NDS flow test and browser harness; no second test runner.",
+      "tests": [
+        "tools/test/nds-flow.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-freebios.test.js",
+      "change": "M",
+      "purpose": "Ensure obsolete FreeBIOS and external firmware UI is absent from the Rust HLE room.",
+      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
+      "reuse_check": "Replaces stale FreeBIOS behavior assertions with a direct regression in the existing browser test file.",
+      "tests": [
+        "tools/test/nds-freebios.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-optional-firmware.test.js",
+      "change": "M",
+      "purpose": "Verify a cartridge enters the player using Rust HLE without external BIOS or firmware.",
+      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
+      "reuse_check": "Reuses the existing Playwright browser harness and synthetic Rust module stub; does not claim real-game compatibility.",
+      "tests": [
+        "tools/test/nds-optional-firmware.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-player.test.js",
+      "change": "M",
+      "purpose": "Verify keyboard, virtual controls, direct lower-screen stylus input, dual-screen layout persistence, pause, save, and honest audio capability status.",
+      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
+      "reuse_check": "Extends the existing NDS player browser suite; no new test runner or dependency.",
+      "tests": [
+        "tools/test/nds-player.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/nds-playtest.test.js",
+      "change": "M",
+      "purpose": "Exercise the complete player flow including dual-screen touch, pause, save-state, settings and exit.",
+      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
+      "reuse_check": "Reuses the existing screenshot playtest and synthetic core; clearly labels the core as a test double.",
+      "tests": [
+        "tools/test/nds-playtest.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
