@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "kind": "nino-permanent-system-registry",
+  "kind": "nino-historical-system-registry-archive",
   "repository": "NINO-MARIO/NINO",
   "snapshot": {
     "current_main_commit": "0856f585e49a36917e1ba92c633a76fbe981bfb4",
@@ -24670,5 +24670,14 @@
       "evidence_level": "current-main-direct",
       "limits": "Trusted current-main regression anchors cover exact-head required/optional check classification and current-base ancestry. This is additive current-main evidence and does not modify the immutable historical source snapshot."
     }
-  ]
+  ],
+  "status": "archive-only",
+  "operational_policy": {
+    "base_ref": "main",
+    "base_resolution": "resolve the live main ref and SHA at every repository session and integration decision",
+    "historical_ancestor_authoritative": false,
+    "stale_historical_snapshot_blocks_merge": false,
+    "main_sha_change": "invalidate prior evidence for every open PR and reconcile all active PRs against the new live main SHA",
+    "mutation": "archive is read-only provenance; it never retargets branches or authorizes merge"
+  }
 }
