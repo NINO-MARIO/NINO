@@ -175,7 +175,7 @@ function loadScriptAdmissions(repoRoot) {
   for (const shardRel of shards) {
     const data = readJsonFile(repoRoot, shardRel, rootReal);
     if (!isPlainObject(data) || data.schema_version !== 1 || data.policy_base_ref !== 'main' || !Array.isArray(data.entries)) {
-      throw new Error('registry-shards: admission shard must be {schema_version:1, entries:[...]}: ' + shardRel);
+      throw new Error('registry-shards: admission shard must be {schema_version:1, policy_base_ref:main, entries:[...]}: ' + shardRel);
     }
     for (const entry of data.entries) {
       if (!isPlainObject(entry) || !isSafeRepoPath(entry.path, false)) {
