@@ -74,14 +74,15 @@
 ถ้าแก้โค้ดหน้าเว็บหรือ JS ของแอปด้วย ให้รัน `bash tools/test-zip.sh --full <ซิป>` เพิ่มด้วย
 ประตูใหม่จะเพิ่มได้ต่อเมื่อความพลาดแบบเดิมเกิดซ้ำ (ดูบันทึกใน tools/lessons/ledger.json)
 
-## 6. ทะเบียนตัวตนและระบบบรรพบุรุษ PR #205
+## 6. ฐานบรรพบุรุษแบบเคลื่อนที่ (Moving Ancestral Base)
 
-| คำสั่ง | ทำอะไร |
-|---|---|
-| `node tools/test/pr205-system-registry.test.js` | ตรวจ 2,349 ancestral paths, blob SHA, 49-path main delta, capability records และ Git blob SHA ของ Skill.md ทั้ง 39 เล่ม |
-| `node mim/tests/primary-fallback-test.js` | ตรวจ fallback จาก Multi-Brain ไปยังตารางภาษาไทยในเครื่อง: local-only, อ้างแหล่งข้อมูล, abstain เมื่อไม่รู้ และไม่ให้สิทธิ์เรียกเครื่องมือ |
+- `node tools/test/repo-conveyor-topology.test.js` ตรวจ dependency topology, base migration preconditions และการประเมิน PR ทุกตัวเทียบกับ `main` SHA ปัจจุบัน
+- ฐานอ้างอิงเชิงปฏิบัติการคือ Git ref `main` ที่อ่านสดเท่านั้น ไม่มีเลข PR, merge commit หรือ tree snapshot ในอดีตเป็นฐานถาวร
+- เมื่อ `main` เปลี่ยน SHA ต้องทำให้หลักฐานเดิมของ PR ที่ยังเปิดอยู่หมดอายุ แล้วประเมิน base ref/SHA, head SHA, merge-base, behind count, dependency และ changed paths ใหม่ทั้งหมด
+- PR ที่ยังอิง feature branch เก่าต้องถูกจัดเป็น `base_mismatch`; PR ที่ตาม main ไม่ทันเป็น `ancestry_stale`; ห้าม Merge จนกว่าจะย้าย/ปรับ branch อย่างปลอดภัยและตรวจ exact-head ใหม่
+- `house/NINO_SYSTEM_REGISTRY.json`, `tools/baselines/*` และเอกสารทะเบียนบรรพบุรุษเก่าเก็บไว้เป็น **historical archive / provenance only** ไม่ใช่ Merge Gate, ไม่ใช่ source of truth ปัจจุบัน และห้ามใช้ snapshot SHA เก่าเป็นเงื่อนไขขวางการพัฒนา
+- การเก็บข้อมูลประวัติศาสตร์ไม่ให้อำนาจบังคับให้ PR ใหม่สืบทอดฐานเก่า; การย้ายฐานจริงยังต้องรักษาประวัติและไม่ force-push/rewrite main
 
-ทะเบียนฉบับเต็มอยู่ที่ `house/NINO_SYSTEM_REGISTRY.json` โดยอ้าง main snapshot SHA `4a1007f9b5a610e099318694daa0c63b9b4894e2` และ PR #205 ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba` ชุดทดสอบเดียวกันตรวจว่า Brain Router, Model Room, Multi-Brain Pipeline และ Tool Brain ถูกโหลดจาก `chat.html` ตามลำดับที่ทดสอบไว้ และ Tool Brain ยังคงเป็น proposal-only ไม่มี execution authority.
 
 ## Retro-sci-fi kawaii UI
 
