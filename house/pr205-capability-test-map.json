@@ -500,6 +500,28 @@
       "origin": "current-main-extension",
       "evidence_level": "current-main-direct",
       "limits": "Trusted main tests pin the current NDS room startup, contract gate and local firmware restore path. They do not certify any candidate emulator implementation, complete commercial-game compatibility, audio fidelity, Android device behavior or future UI changes."
+    },
+    {
+      "id": "NDS-PLAYER-INPUT-SAVE-LIFECYCLE",
+      "name": "NDS player input, Gamepad, stylus and savestate lifecycle",
+      "source_paths": [
+        "games/nds/player.js"
+      ],
+      "tests": [
+        {
+          "path": "tools/test/web.test.js",
+          "anchors": [
+            "NDS lower display is the real stylus input surface",
+            "NDS player accepts standard Gamepad API input",
+            "NDS player exposes savestate save and restore",
+            "NDS player supports persistent dual-screen layout"
+          ]
+        }
+      ],
+      "status": "direct",
+      "origin": "current-main-extension",
+      "evidence_level": "current-main-direct",
+      "limits": "Direct trusted-main assertions pin the existing player input, pointer-touch, gamepad, save-state and stylus forwarding paths. They do not certify the candidate Rust core, new dual-display layout, commercial-ROM compatibility, audio fidelity or Android device behavior."
     }
   ],
   "coverage_gaps": [
