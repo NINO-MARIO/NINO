@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..', '..');
+const native = fs.readFileSync(path.join(root, 'android/app/src/main/java/app/nino/MainActivity.kt'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'games/nds/index.html'), 'utf8');
+const start = native.indexOf('override fun onShowFileChooser(');
+const end = native.indexOf('override fun onShowCustomView(', start);
+assert.ok(start >= 0 && end > start, 'MainActivity must define a complete WebView file chooser');
+const chooser = native.slice(start, end);
+assert.match(chooser, /Intent\(Intent\.ACTION_GET_CONTENT\)/, 'picker must use the system content picker');
+assert.match(chooser, /i\.addCategory\(Intent\.CATEGORY_OPENABLE\)/, 'picker must request openable content');
+assert.match(chooser, /i\.type\s*=\s*"\*\/\*"/, 'picker must accept provider-reported file types');
+assert.doesNotMatch(chooser, /EXTRA_MIME_TYPES/, 'guessed MIME filters must not grey out valid NDS files');
+assert.match(chooser, /MODE_OPEN_MULTIPLE[\s\S]*EXTRA_ALLOW_MULTIPLE/, 'multi-select must remain supported');
+assert.match(html, /accept="\.nds,\.zip,application\/octet-stream,application\/zip"/, 'NDS UI must continue advertising supported ROM and ZIP extensions');
+console.log('NDS Android file-picker MIME regression: PASS');
