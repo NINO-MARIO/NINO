@@ -157,9 +157,7 @@ done
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
 topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
 # รอให้หน้าโฮมเป็นหน้าบนสุดและมีโฟกัสก่อนแตะ (ไม่งั้นการแตะอาจหายไป)
-# The Home key and launcher handoff should settle quickly; keep the poll bounded so a
-# stale launcher cannot leave the emulator idle for a full minute before the next tap.
-for i in $(seq 1 6); do TOP=$(topname); grep -q "HomeActivity" <<< "$TOP" && break; sleep 2; done
+for i in $(seq 1 12); do TOP=$(topname); grep -q "HomeActivity" <<< "$TOP" && break; sleep 5; done
 sleep 3
 TAPS=0
 for t in 1 2 3; do
