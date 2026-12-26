@@ -36,11 +36,24 @@ check('unnamed check-run is malformed and fails closed', () => {
 check('a missing required check fails', () => {
   assert.strictEqual(judge(allRequired().filter(x => x.name !== 'house')).ok, false);
 });
-check('Android APK is a required check, not an optional publication check', () => {
-  assert.ok(REQUIRED_CHECKS.includes('Android APK'));
-  assert.ok(!OPTIONAL_CHECKS.has('Android APK'));
-  assert.strictEqual(judge(allRequired().filter(x => x.name !== 'Android APK')).ok, false);
-  assert.strictEqual(judge(allRequired().map(x => x.name === 'Android APK' ? run(x.name, 'completed', 'failure') : x)).ok, false);
+check('required checks match the current exact workflow names and reject retired names', () => {
+  const current = [
+    'NDS CodeQL (java-kotlin)',
+    'Script Filter regression tests',
+    'Trusted-base PR script admission',
+    'nds-core / Rust NDS core (native tests + WebAssembly)',
+    'NDS browser suite (chromium)',
+    'NDS browser suite (firefox)',
+    'NDS browser suite (webkit)'
+  ];
+  for (const name of current) assert.ok(REQUIRED_CHECKS.includes(name), name);
+  for (const retired of ['Android local unit tests (PR only)', 'nds-core / probe-engine', 'nds-core / build-wasm', 'Android APK']) {
+    assert.ok(!REQUIRED_CHECKS.includes(retired), retired + ' is not emitted by current CI');
+  }
+  for (const name of current) {
+    assert.strictEqual(judge(allRequired().filter(x => x.name !== name)).ok, false, name + ' must be required');
+    assert.strictEqual(judge(allRequired().map(x => x.name === name ? run(x.name, 'completed', 'failure') : x)).ok, false, name + ' failure must block');
+  }
 });
 check('newest rerun supersedes older check-runs; latest success passes', () => {
   const runs = allRequired();
@@ -96,10 +109,14 @@ check('unknown diagnostics remain advisory', () => {
     assert.strictEqual(judge(allRequired().concat([run('New diagnostic check', status, conclusion)])).ok, true);
   }
 });
-check('Script Filter admission is always required; no historical bootstrap bypass', () => {
+check('trusted-base admission and Script Filter regression are both required', () => {
+  assert.strictEqual(TRUSTED_PR_SCRIPT_ADMISSION, 'Trusted-base PR script admission');
+  assert.ok(REQUIRED_CHECKS.includes('Script Filter regression tests'));
   assert.ok(REQUIRED_CHECKS.includes(TRUSTED_PR_SCRIPT_ADMISSION));
-  assert.strictEqual(judge(allRequired().filter(x => x.name !== TRUSTED_PR_SCRIPT_ADMISSION)).ok, false);
-  assert.strictEqual(judge(allRequired().map(x => x.name === TRUSTED_PR_SCRIPT_ADMISSION ? run(x.name, 'completed', 'skipped') : x)).ok, false);
+  for (const name of ['Script Filter regression tests', TRUSTED_PR_SCRIPT_ADMISSION]) {
+    assert.strictEqual(judge(allRequired().filter(x => x.name !== name)).ok, false, name);
+    assert.strictEqual(judge(allRequired().map(x => x.name === name ? run(x.name, 'completed', 'skipped') : x)).ok, false, name);
+  }
 });
 check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths demand it', () => {
   assert.strictEqual(judge(allRequired().concat([run(FLUX_SIM_VARIANTS[0])]), { requireFluxSim: true }).ok, false);
