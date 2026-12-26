@@ -293,6 +293,12 @@ function tick(t){
     }
   }
   S.ctx.putImageData(S.img,0,0);
+  /* Keep the emulator framebuffer canonical (256x384) for captures and split it
+     into independently touchable DS screens for responsive presentation. */
+  if(S.topCtx&&S.bottomCtx){
+    S.topCtx.drawImage(S.ctx.canvas,0,0,W,H/2,0,0,W,H/2);
+    S.bottomCtx.drawImage(S.ctx.canvas,0,H/2,W,H/2,0,0,W,H/2);
+  }
   S.raf=requestAnimationFrame(tick);
 }
 
@@ -464,6 +470,9 @@ function init(){
   cv.width=W;cv.height=H;
   S.ctx=cv.getContext('2d');
   S.img=S.ctx.createImageData(W,H);
+  var top=$('screen-top'),bottom=$('screen-bottom');
+  S.topCtx=top&&top.getContext('2d');
+  S.bottomCtx=bottom&&bottom.getContext('2d');
   bind();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   Promise.all([loadRoms(),loadHave(),loadKnown(),NDS_PLAYER.init({get:get,put:put,toast:toast})]).then(function(){render();return startCore();}).then(function(){render();}).catch(function(e){
