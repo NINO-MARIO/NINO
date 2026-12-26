@@ -170,10 +170,10 @@ if (nino_adb_guard_cleanup); then echo "cleanup accepted a failed Activity inspe
 # the Activity inspection is retried only after boot readiness is proven.
 cat > "$TMP/adb-activity-recover" <<SH
 #!/usr/bin/env bash
-if [ "$1" = "start-server" ] || [ "$1" = "reconnect" ]; then exit 0; fi
-if [ "$1" = "-s" ] && [ "$3" = "wait-for-device" ]; then exit 0; fi
-if [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "getprop" ]; then echo 1; exit 0; fi
-if [ "$1 $2 $3 $4" = "shell dumpsys activity activities" ]; then
+if [ "\$1" = "start-server" ] || [ "\$1" = "reconnect" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "wait-for-device" ]; then exit 0; fi
+if [ "\$1" = "-s" ] && [ "\$3" = "shell" ] && [ "\$4" = "getprop" ]; then echo 1; exit 0; fi
+if [ "\$1 \$2 \$3 \$4" = "shell dumpsys activity activities" ]; then
   count=\$(cat "$TMP/recover-count" 2>/dev/null || echo 0)
   count=\$((count + 1))
   printf '%s' "\$count" > "$TMP/recover-count"
