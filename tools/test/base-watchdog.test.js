@@ -138,7 +138,7 @@ function passingChecks(extra = []) {
         behindBy: 0,
         updatedAt: '2026-12-23T22:00:00Z',
         files: [{ path: 'docs/TEST.md' }],
-        statusCheckRollup: passingChecks().filter(c => c.name !== 'Trusted-base PR script admission'),
+        statusCheckRollup: passingChecks().filter(c => c.name !== mergeGuard.TRUSTED_PR_SCRIPT_ADMISSION),
       },
       {
         number: 417,
