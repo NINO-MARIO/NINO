@@ -35,7 +35,7 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
   fi
 ) || echo "::warning::tailwind step failed, keeping the CDN"
 
-bash "$REPO/tools/ci/build-nds.sh" "$DEST" || echo "::warning::ขั้นแกน NDS ล้ม ระบบอื่นยังบิลด์ต่อ"
+bash "$REPO/tools/ci/build-nds.sh" "$DEST"
 
 # identity of this build: the app reads it to know what it is running (and what counts as "newer")
 VERSION=$(sed -n "s/.*NINO_VERSION='\([0-9][0-9.]*\)'.*/\1/p" "$DEST/version.js" | head -1)
