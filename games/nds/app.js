@@ -213,6 +213,8 @@ function play(id){
   var r=S.roms.filter(function(x){return x.id===id;})[0];
   if(!r)return;
   if(!S.core){toast('แกนจำลองยังไม่พร้อม ฉันเปิดให้ไม่ได้ค่ะ');return;}
+  // Unlock Web Audio in the original tap gesture, before the asynchronous IndexedDB read.
+  if(NDS_PLAYER&&typeof NDS_PLAYER.unlockAudio==='function')NDS_PLAYER.unlockAudio();
   get('rom:'+id).then(function(buf){
     if(!buf){toast('ไม่พบข้อมูลของตลับนี้ค่ะ');return;}
     var res=S.core.loadRom(new Uint8Array(buf));
