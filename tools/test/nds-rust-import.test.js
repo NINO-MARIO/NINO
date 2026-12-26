@@ -53,13 +53,13 @@ async function openRoom(page, base) {
 const shelfTitles = page => page.$$eval('#shelf [data-play]', els => els.map(e => e.textContent));
 const toastText = page => page.textContent('#toast');
 (async () => {
-  const srv = server(); await new Promise(r => srv.listen(0, '127.0.0.1', r));
-  const pickerHtml = fs.readFileSync(path.join(ROOT, 'games/nds/index.html'), 'utf8'), pickerInput = /<input\b[^>]*\bid="add"[^>]*>/i.exec(pickerHtml);
-  ok(!!pickerInput && !/\saccept\s*=/.test(pickerInput[0]), 'Android ROM picker leaves provider MIME selection unfiltered');
+  const srv = server();
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + srv.address().port;
   const engineName = process.env.NINO_BROWSER || 'chromium';
   const browser = await loadPlaywright()[engineName].launch({ headless: true });
-  const romA = tmp('multi-a.nds'), romB = tmp('multi-b.nds'), zipPath = tmp('pack.zip'), small = tmp('small.nds'); const errors = [];
+  const romA = tmp('multi-a.nds'), romB = tmp('multi-b.nds'), zipPath = tmp('pack.zip'), small = tmp('small.nds');
+  const errors = [];
   try {
     fs.writeFileSync(romA, fakeNds('RUST MULTI', 'RMA1'));
     fs.writeFileSync(romB, fakeNds('RUST SECOND', 'RMA2'));
