@@ -14,23 +14,34 @@
       ]
     },
     {
+      "path": "js/shelf.js",
+      "change": "M",
+      "purpose": "Add a separate Knowledge Archive UI inside the existing NINO bookshelf for collections, ordered series, search, Auto Librarian, continuity and read-only diagnostics.",
+      "rationale": "The Archive is a sibling view, not a replacement for the existing shelf or two-page book view; it reuses the existing archive registry and book-opening path.",
+      "reuse_check": "Reuses window.ninoArchive, window.ninoShelf, the canonical _archive.json registry, the existing Reader and the existing pixel-shelf design system; no duplicate database, loader or mutation path.",
+      "tests": [
+        "tools/test/knowledge-reader-browser.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/knowledge-reader-browser.test.js",
+      "change": "M",
+      "purpose": "Exercise the mobile Library Reader and the separate Knowledge Archive UI, including collections, ordered series, Auto Librarian, diagnostics, favorites, reading modes, autosave and resume.",
+      "rationale": "Browser tests prove the archive features are visible from the existing bookshelf, preserve the existing book view, and keep suggestions/diagnostics read-only.",
+      "reuse_check": "Uses the existing tools/test/harness.js Playwright harness and the bundled local Reader stylesheet; no new browser dependency or remote asset.",
+      "tests": [
+        "tools/test/knowledge-reader-browser.test.js",
+        "tools/test/knowledge-reader.test.js"
+      ]
+    },
+    {
       "path": "tools/test/knowledge-reader.test.js",
       "change": "M",
       "purpose": "Verify per-book reader progress, Grid/Single/Continuous preferences, local favorites, last-read timestamps, legacy state migration and write-failure handling.",
       "rationale": "Reader state is user data. Regression tests ensure schema extension preserves existing reading preferences, handles older files safely, and never alters the original Skill.md or notebook.",
       "reuse_check": "Uses the existing Node vm and fake ninoLib.fs harness and the current Android static-test workflow; no new test framework or storage implementation.",
       "tests": [
-        "tools/test/knowledge-reader.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/knowledge-reader-browser.test.js",
-      "change": "M",
-      "purpose": "Exercise the Library Reader's mobile browser flows, including book favorites, expanded details, reading modes, autosave and resume.",
-      "rationale": "A mobile-sized browser test checks that the new Reader controls remain usable alongside the original two-page book view and that page content survives reload.",
-      "reuse_check": "Uses the existing tools/test/harness.js Playwright harness and the bundled local Reader stylesheet; no new browser dependency or remote asset.",
-      "tests": [
-        "tools/test/knowledge-reader-browser.test.js",
         "tools/test/knowledge-reader.test.js"
       ]
     }
