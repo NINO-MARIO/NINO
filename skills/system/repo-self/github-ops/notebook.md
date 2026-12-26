@@ -111,3 +111,10 @@
   narrow root cause without weakening admission, permissions, Merge Guard, or existing automation. Verify a fresh exact-head run after repair.
 - Evidence from this change: PR #467 was merged as `f6857beda548c52bf16bea2e03f11a1381715d03`; its exact-head run had 22 completed Check Runs, 20 success and two optional
   publication checks skipped. This is evidence for that documentation PR only, not proof that future PRs are automatically recovered.
+
+
+## 2026-12-26 — Mandatory command-center identity and priority reporting
+- At session entry, verify live repository identity/default branch/main SHA, actual branch and PR base/head ancestry, changed paths/overlap, workspace reality, and available tools/permissions. Re-fetch refs before writes; stale chat context is not authority.
+- GitHub API access, host shell, Actions, browser, emulator, and physical device are distinct capabilities. Mark unavailable surfaces explicitly instead of inferring them.
+- Report active work by P0 safety/security/data/authority, P1 primary mission blockers, P2 correctness/reliability/integration, and P3 optional improvements. Attach exact SHA/run evidence and separate passed, failed, running, skipped, cancelled, and unknown.
+- For NDS file selection, Android picker MIME filtering is upstream of WebView import; verify picker contract, WebView file flow, ZIP/ROM routing, IndexedDB persistence, Rust load, and actual device evidence as separate stages.
