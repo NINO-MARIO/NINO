@@ -5,9 +5,9 @@
     {
       "path": "tools/ci/lib/adb-guard.sh",
       "change": "M",
-      "purpose": "Bound ADB calls, separate transport availability from Activity inspection completeness, and recover transient emulator-offline responses only after bounded reconnect and boot-readiness verification.",
-      "rationale": "Flux-Sim logs showed transient Activity inspection gaps and emulator-offline responses suppressing later taps/UI evidence. Activity inspection retries boundedly; an offline emulator gets one bounded reconnect/wait-for-device/boot-complete recovery before retry. Persistent transport failure remains fail-closed, and unresolved Activity evidence still fails cleanup.",
-      "reuse_check": "Uses the runner-provided adb and coreutils timeout. Its focused guard regression is invoked by the existing main-trusted tools/test/apk-compat.test.sh workflow entrypoint, so the PR does not self-authorize a new workflow/test path.",
+      "purpose": "Bound ADB calls while separating read-only Activity snapshot timeouts from confirmed transport loss; recover transient offline states and preserve diagnostics in simulator artifacts.",
+      "rationale": "A slow dumpsys snapshot is not proof that the emulator transport is dead. Keep bounded retries available, clear temporary inspection failure only after a later trustworthy snapshot, and continue to suppress commands after confirmed disconnect without replaying state-changing operations.",
+      "reuse_check": "Extends the existing ADB guard, shared state file, SIM_OUT artifact directory and fake-ADB regression suite; no new emulator framework or external dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"
       ],
@@ -31,9 +31,9 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Exercise bounded boot readiness, ADB timeout/disconnect handling, binary stdout preservation, separation of Activity inspection failures from transport state, and bounded recovery from transient emulator-offline responses.",
-      "rationale": "Fake-ADB regression proves transient empty snapshots and a recoverable device-offline response can retry without poisoning transport; persistent empty/generic inspection failures retain a marker and fail cleanup closed; unrecoverable device-offline diagnostics still disable ADB and suppress later commands.",
-      "reuse_check": "Uses temporary fake ADB executables, coreutils timeout, and the existing main-trusted tools/test/apk-compat.test.sh entrypoint; it does not access a real device or require additional permissions.",
+      "purpose": "Verify bounded boot readiness, transient offline recovery, read-only Activity snapshot retries/timeouts, diagnostic persistence, fail-closed cleanup and non-replay of state-changing commands.",
+      "rationale": "Covers the distinction between an incomplete read-only Activity snapshot and a confirmed ADB transport failure, including recovery after a suppressed-stderr timeout.",
+      "reuse_check": "Runs through the existing Android APK compatibility test entrypoint with fake ADB executables and temporary state; no real emulator or new test framework is required.",
       "tests": [
         "tools/test/apk-compat.test.sh"
       ],
