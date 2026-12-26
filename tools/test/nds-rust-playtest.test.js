@@ -1,7 +1,6 @@
-/* ปฏิบัติการเล่นทดสอบ (playtest): ทำตามผู้เล่นทีละขั้นบนเบราว์เซอร์จริง และแคปหน้าจอทุกขั้น.
-   แกนที่ใช้เป็น "แกนทดสอบที่วาดภาพ": วาดปุ่มที่กดให้สว่าง วาดจุดสัมผัสบนจอล่าง และแถบเฟรม
-   เพื่อให้เห็นว่าอินพุตไปถึงแกนจริง. นี่ไม่ใช่อีมูเลเตอร์ และไม่ได้ยืนยันว่าเกมบูตได้.
-   ไฟล์ตลับทดสอบ: tools/test/fixtures/nino-test.nds (header ถูกต้อง, ARM ทำจอพื้นหลังเป็นสีแดง)
+/* Playwright UI-wiring playtest follows the player with screenshots using a painter stub.
+   The stub is NOT the emulator and does NOT prove ARM execution or game compatibility.
+   nino-test.nds is only an import/display fixture for this stub-only browser test.
    Run: node tools/test/nds-rust-playtest.test.js   (แคปหน้าจอไว้ที่ PLAYTEST_OUT หรือ /tmp/playtest) */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.resolve(__dirname, '..', '..');
