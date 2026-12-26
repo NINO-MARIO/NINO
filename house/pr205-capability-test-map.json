@@ -485,10 +485,14 @@
         {
           "path": "tools/test/web.test.js",
           "anchors": [
-            "NDS room has a single emulator startup path",
-            "NDS room validates the emulator contract before activation",
-            "NDS room activates the core only after contract validation",
-            "NDS room restores locally stored firmware after core activation"
+            "NDS browser adapter imports the Rust WASM module",
+            "NDS browser adapter validates the Rust core contract before activation",
+            "NDS browser adapter activates the core only after contract validation",
+            "NDS room exposes both DS displays",
+            "NDS lower display is the real stylus input surface",
+            "NDS player accepts standard Gamepad API input",
+            "NDS player exposes savestate save and restore",
+            "NDS player supports persistent dual-screen layout"
           ]
         }
       ],
