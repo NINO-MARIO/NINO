@@ -14,7 +14,7 @@
     },
     {
       "path": "tools/test/knowledge-reader.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Verify per-book reader progress validation, persistence, reset behavior and storage failure handling.",
       "rationale": "The progress file is user state; deterministic tests ensure invalid paths and failed writes are reported and original book files remain unchanged.",
       "reuse_check": "Uses Node vm and the existing fake ninoLib.fs pattern; no new test framework, dependency, or storage implementation.",
@@ -24,7 +24,7 @@
     },
     {
       "path": "tools/test/knowledge-reader-browser.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Verify the reader's Grid, Single and Continuous user flows in a real mobile-sized browser context.",
       "rationale": "Browser coverage validates navigation, editing, autosave, resume state, offline local CSS, mobile overflow and preservation of original book files.",
       "reuse_check": "Uses the existing tools/test/harness.js Playwright server and the trusted Chromium workflow; adds no browser package or external service.",
