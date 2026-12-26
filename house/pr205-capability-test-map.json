@@ -486,8 +486,8 @@
           "path": "tools/test/web.test.js",
           "anchors": [
             "NDS browser adapter imports the Rust WASM module",
-            "NDS browser adapter validates the Rust core contract before activation",
-            "NDS browser adapter activates the core only after contract validation",
+            "NDS browser adapter validates the newly constructed Rust core",
+            "NDS browser adapter exposes the core only after contract validation",
             "NDS room exposes both DS displays",
             "NDS lower display is the real stylus input surface",
             "NDS player accepts standard Gamepad API input",
