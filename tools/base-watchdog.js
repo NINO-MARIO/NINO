@@ -217,15 +217,17 @@ function classifyPullRequest(pr, context) {
     behind_by: behindBy === null ? 0 : behindBy,
   });
 
-  if (summary.checkCounts.fail > 0) {
-    summary.bucket = 'CHECKS_FAILING';
+  // Bucket from the shared Merge Guard verdict, not raw totals: advisory
+  // failures/pending diagnostics must not become blockers in this monitor.
+  if (!checkVerdict.ok && checkVerdict.pending?.length) {
+    summary.bucket = 'CHECKS_PENDING';
     summary.reasons.push(...checkVerdict.problems);
     return summary;
   }
 
-  if (summary.checkCounts.pending > 0) {
-    summary.bucket = 'CHECKS_PENDING';
-    summary.reasons.push('one or more check-runs are still queued or in progress');
+  if (!checkVerdict.ok || !prVerdict.ok) {
+    summary.bucket = 'CHECKS_FAILING';
+    summary.reasons.push(...checkVerdict.problems, ...prVerdict.problems);
     return summary;
   }
 
