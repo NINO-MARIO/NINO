@@ -214,6 +214,7 @@
             if (o) o.remove();
             document.removeEventListener('keydown', key);
             clearTimeout(timer);
+            decorateBook(dir);
         }
         function open(bookDir) {
             if (!S.bookOk(bookDir)) return;
@@ -256,9 +257,5 @@
     if (window.ninoShelf && typeof window.ninoShelf.openBook === 'function') {
         var originalOpenBook = window.ninoShelf.openBook;
         window.ninoShelf.openBook = function (dir, focus) { var result = originalOpenBook.apply(this, arguments); decorateBook(dir); return result; };
-    }
-    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) {
-        var observer = new MutationObserver(function () { decorateBook(); });
-        observer.observe(document.body, { childList: true, subtree: true });
     }
 })();
