@@ -298,6 +298,7 @@ async function testRefreshRatePacing(browser, base) {
     ok((await a.page.evaluate(() => window.__resets || 0)) === 1, 'reset button calls core.reset once');
     await a.page.keyboard.down('KeyZ');
     await sleep(120);
+    await a.page.click('button:has-text("ตั้งค่า")');
     await a.page.click('#np-exit-game');
     await sleep(200);
     ok(!(await a.page.$eval('#play', el => el.classList.contains('on'))), 'Escape closes the game');
@@ -367,7 +368,7 @@ async function testRefreshRatePacing(browser, base) {
       await c.ctx.close();
     }
 
-    console.log('== 6c. keyboard remap: rebind, cancel, remember, reset');
+    console.log('== 6c. keyboard remap: rebind, visible cancel, remember, reset');
     {
       const c = await openRoomWithGame(browser, base, true);
       await c.page.click('button:has-text("ตั้งค่า")');
@@ -386,9 +387,9 @@ async function testRefreshRatePacing(browser, base) {
       ok(((await c.page.evaluate(() => window.__mask)) & 1) === 0, 'the old key no longer sends A');
       await c.page.keyboard.up('KeyX');
       await c.page.click('[data-bind="B"]');
-      await c.page.keyboard.press('Escape');
+      await c.page.click('#np-bind-cancel');
       await sleep(150);
-      ok((await c.page.textContent('[data-bind="B"]')) === 'KeyZ', 'Escape cancels the rebind');
+      ok((await c.page.textContent('[data-bind="B"]')) === 'KeyZ', 'the visible cancel button cancels the rebind');
       await c.page.reload({ waitUntil: 'load' });
       await sleep(900);
       await c.page.click('#shelf [data-play]');

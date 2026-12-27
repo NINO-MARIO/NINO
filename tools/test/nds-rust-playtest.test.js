@@ -59,7 +59,7 @@ try{
  if (!stickBox) throw new Error('virtual thumbstick hit zone is missing');
  const sx = stickBox.x + stickBox.width * .52, sy = stickBox.y + stickBox.height * .52;
  const rightBit = await page.evaluate(() => NDS_PLAYER.BITS.RIGHT);
- await page.evaluate(() => { const core=window.ndsCore; if(typeof core.setKeys!=='function') throw new Error('Rust core has no setKeys input'); const send=core.setKeys.bind(core); window.__ndsObservedMasks=[]; core.setKeys=function(mask){window.__ndsObservedMasks.push(mask); return send(mask);}; });
+ await page.evaluate(() => { const player=window.NDS_PLAYER, before=player.beforeFrame.bind(player); window.__ndsObservedMasks=[]; player.beforeFrame=function(){window.__ndsObservedMasks.push(player.mask()); return before();}; });
  await page.mouse.move(sx,sy); await page.mouse.down(); await page.mouse.move(sx+55,sy,{steps:6});
  await page.waitForFunction(bit=>window.__ndsObservedMasks.some(mask=>mask & (1<<bit)),rightBit,{timeout:8000});
  check(await stick.evaluate(x=>x.classList.contains('active')),'finger-following joystick becomes active on touch');

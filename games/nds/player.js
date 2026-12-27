@@ -303,6 +303,12 @@ var NDS_PLAYER = (function () {
       row.appendChild(btn);
       box.appendChild(row);
     });
+    if (waitingFor) {
+      var cancel = el('button', 'np-btn np-bind-cancel', 'ยกเลิกการเปลี่ยนปุ่ม');
+      cancel.type = 'button'; cancel.id = 'np-bind-cancel';
+      cancel.addEventListener('click', function () { waitingFor = null; renderBinds(); });
+      box.appendChild(cancel);
+    }
   }
   /* ตอนรอปุ่มใหม่: แป้นที่กดจะถูกผูกกับการกระทำนั้น (Escape ยกเลิก); ถ้าแป้นนั้นเคยผูกอยู่ จะถูกย้ายมา */
   function captureBind(e) {
