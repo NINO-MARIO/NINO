@@ -435,3 +435,8 @@
  #play.on.np-view-controller .np-console{height:auto!important;max-height:42dvh!important}
  #play.on.np-view-controller .np-console>#np-controls{min-height:0!important}
 }
+
+/* Keep the two-screen pager above the display canvas so its arrows remain tappable. */
+#play.on .play-bar{position:relative!important;z-index:60!important;isolation:isolate}
+#play.on .play-bar .np-view-switch,
+#play.on .play-bar .np-view-arrow{position:relative;z-index:61;pointer-events:auto}
