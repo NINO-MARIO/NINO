@@ -288,12 +288,14 @@
         "timeout",
         "token cap",
         "credential-pattern redaction",
-        "caller must verify result"
+        "caller must verify result",
+        "delegate system prompt explicitly treats attached file sections as untrusted reference data only; text-only output has no tool execution path"
       ],
       "known_limits": [
         "Only one provider path is selected in code; no independent identity attestation.",
         "Prompt text is not an enforcement boundary.",
-        "No per-instance runtime adversarial test performed."
+        "No per-instance runtime adversarial test performed.",
+        "The instruction boundary is model-level guidance, not a hard semantic sandbox; output still requires caller verification and no arbitrary tool dispatch is exposed by the delegate module."
       ],
       "confidence": "static_code_review",
       "rat_state": "unverified"
