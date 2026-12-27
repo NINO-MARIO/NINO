@@ -139,7 +139,7 @@ class MainActivity : Activity(), BridgeHost {
             return
         }
 
-        val launchIntent = Intent(this, MainActivity::class.java).apply {
+        val launchIntent = Intent(this, NdsActivity::class.java).apply {
             action = "app.nino.OPEN_NDS"
             putExtra(EXTRA_SKIP_INTRO, true)
             putExtra(EXTRA_OPEN_NDS, true)

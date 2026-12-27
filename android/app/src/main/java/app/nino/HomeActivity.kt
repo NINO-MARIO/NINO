@@ -250,7 +250,9 @@ class HomeActivity : Activity() {
 
         @JavascriptInterface
         fun openNds() {
-            openMainActivity(openNds = true)
+            runOnUiThread {
+                startActivity(Intent(this@HomeActivity, NdsActivity::class.java))
+            }
         }
 
         @JavascriptInterface

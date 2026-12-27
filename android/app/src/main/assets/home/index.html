@@ -508,7 +508,7 @@
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
   var SYSTEM_NDS = { id: 'nds', label: 'NDS', kind: 'nds' };
-  var HAS_NDS_HOME_APP = !!(window.NinoHome && typeof window.NinoHome.openNds === 'function');
+  // NDS is a first-class Home app; its native activity is always registered in this build.
   // NDS stays visible beside the NINO home icon; it is never hidden in the collapsed quick dock.
   var DRAWER_SYSTEM = [
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
@@ -1316,12 +1316,10 @@
     var nino = document.getElementById('nino-slot');
     nino.textContent = '';
     nino.appendChild(tileEl(SYSTEM_NINO));
-    if (HAS_NDS_HOME_APP) {
-      var ndsShortcut = tileEl(SYSTEM_NDS);
-      ndsShortcut.id = 'home-nds-shortcut';
-      ndsShortcut.classList.add('nds-shortcut');
-      nino.appendChild(ndsShortcut);
-    }
+    var ndsShortcut = tileEl(SYSTEM_NDS);
+    ndsShortcut.id = 'home-nds-shortcut';
+    ndsShortcut.classList.add('nds-shortcut');
+    nino.appendChild(ndsShortcut);
     var dock = document.getElementById('dock');
     dock.textContent = '';
     DOCK.forEach(function (item) {

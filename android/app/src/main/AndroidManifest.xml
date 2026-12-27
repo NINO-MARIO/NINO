@@ -54,6 +54,13 @@
 
         <!-- แอปตั้งค่า NINO (H2c): แอปจริงในลิ้นชักแอป ชื่อไม่ซ้ำกับการตั้งค่าของระบบ -->
         <activity
+            android:name=".NdsActivity"
+            android:exported="true"
+            android:label="NDS"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode" />
+            
+    <activity
             android:name=".SettingsActivity"
             android:exported="true"
             android:label="NINO ตั้งค่า"
