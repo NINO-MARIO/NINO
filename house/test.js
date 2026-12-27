@@ -267,12 +267,13 @@ check('markdown: แสดงแมลงและหนอนที่ยัง
   const md = build.markdown({ alerts: [], issueLedger: {
     active_bugs: [{ type: 'bug', id: 'BUG-1', status: 'fix_in_progress', summary: 'Preview not connected' }, { type: 'bug', id: 'BUG-2', status: 'open', summary: '<img src=x> [injected](https://example.invalid)' }],
     active_worms: [{ type: 'worm', id: 'WORM-1', status: 'investigating', summary: 'External handoff gap' }],
-    resolved_bugs: [{ type: 'bug', id: 'BUG-0', summary: 'Old defect', revision: 'abc123' }],
+    resolved_bugs: [{ type: 'bug', id: 'BUG-0', summary: 'Old defect', resolved_at: '2026-12-27', revision: 'abc123' }],
     resolved_worms: []
   } });
   assert.ok(md.includes('[BUG] BUG-1'));
   assert.ok(md.includes('[WORM] WORM-1'));
   assert.ok(md.includes('~~[BUG] BUG-0 — Old defect~~'));
+  assert.ok(md.includes('2026-12-27'));
   assert.ok(md.includes('revision abc123'));
   assert.ok(!md.includes('<img'));
   assert.ok(md.includes('\\[injected\\]'));
