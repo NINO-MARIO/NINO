@@ -27,6 +27,7 @@ jobs:
         run: node house/status-dashboard-viewer.test.js
       - name: Validate issue ledger schema
         run: |
+          node - <<'NODE'
           const fs = require('fs');
           const x = JSON.parse(fs.readFileSync('house/bugs-worms.json', 'utf8'));
           const lists = [x.active_bugs, x.active_worms, x.resolved_bugs, x.resolved_worms];
@@ -38,6 +39,7 @@ jobs:
           if (x.active_bugs.some(v => v.type !== 'bug') || x.resolved_bugs.some(v => v.type !== 'bug') ||
               x.active_worms.some(v => v.type !== 'worm') || x.resolved_worms.some(v => v.type !== 'worm')) throw new Error('Ledger type/collection mismatch');
           console.log('PASS bug/worm ledger schema and active/resolved type separation');
+          NODE
       - name: Generate and parse SVG
         run: |
           node - <<'NODE'
