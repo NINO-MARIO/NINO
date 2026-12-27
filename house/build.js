@@ -278,10 +278,10 @@ function markdown(state) {
     lines.push('Active: แมลง ' + bugCount + ' · หนอน ' + wormCount + ' · Resolved ' + resolvedCount);
     lines.push('แหล่งบันทึก: house/bugs-worms.json · house/BUGS-WORMS.md');
     ledger.active_bugs.concat(ledger.active_worms).forEach(item => {
-      lines.push('- **[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + item.id + '** (' + markdownText(item.status) + ') — ' + markdownText(item.summary));
+      lines.push('- **[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + '** (' + markdownText(item.status) + ') — ' + markdownText(item.summary));
     });
     ledger.resolved_bugs.concat(ledger.resolved_worms).forEach(item => {
-      lines.push('- ~~[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + item.id + ' — ' + item.summary + '~~ (resolved; revision ' + (item.revision || 'not recorded') + ')');
+      lines.push('- ~~[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + ' — ' + markdownText(item.summary) + '~~ (resolved; revision ' + markdownText(item.revision || 'not recorded') + ')');
     });
     if (!bugCount && !wormCount && !resolvedCount) lines.push('- ทะเบียนยังไม่มีรายการ; ไม่ได้แปลว่าไม่มีปัญหา');
   } else {
