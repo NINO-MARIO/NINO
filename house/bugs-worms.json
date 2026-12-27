@@ -133,6 +133,39 @@
       "revision": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
       "owner": "agent-security-and-provenance",
       "next_step": "Execute regression-cases.json against every active runtime instance, bind results to immutable instance/config fingerprints, and wire spam classification at the real search-result ingestion path."
+    },
+    {
+      "id": "WORM-HOUSE-RUNTIME-OBSERVABILITY-001",
+      "type": "worm",
+      "summary": "House status can appear complete while it has no authenticated live-agent registry; the checked-in state snapshot is stale and does not enumerate active runtime instances.",
+      "status": "confirmed",
+      "severity": "high",
+      "location": "house/build.js; house/rules.js; house/state.json; house/ARCHITECTURE.md; Render runtime observability",
+      "evidence": [
+        {
+          "kind": "repository_snapshot",
+          "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+          "detail": "house/state.json generatedAt is 2026-12-20T23:17:01.317Z and contains no runtimeAgents/agent registry. house/build.js reads only latest Claude transcript usage metadata and Git/GitHub status; it does not collect process/provider heartbeats."
+        },
+        {
+          "kind": "architecture_contract",
+          "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+          "detail": "house/ARCHITECTURE.md states coordinator is a pure read-only projection and does not poll local sessions or dispatch tasks."
+        },
+        {
+          "kind": "ci_evidence",
+          "run_id": 52051260332,
+          "job_id": 160942612427,
+          "detail": "House CI passed 332 assertions; these validate code/contract behavior, not live production runtime identities."
+        },
+        {
+          "kind": "render_observation",
+          "detail": "Render workspace inventory showed nino-proxy-oregon as a model proxy, not an agent runtime. Log retrieval returned HTTP 503 and service metrics were empty, so request/actor attribution is unavailable."
+        }
+      ],
+      "revision": "5d0d23035d86e19edd730e75fc602f1320209361",
+      "owner": "house-runtime-observability",
+      "next_step": "Connect authenticated privacy-safe heartbeat collection for every real runtime instance; verify identity, capabilities, last-seen time and egress before classifying any actor."
     }
   ],
   "resolved_bugs": [],
