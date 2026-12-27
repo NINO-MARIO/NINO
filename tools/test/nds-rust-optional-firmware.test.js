@@ -25,7 +25,11 @@ function fakeNds(){const b=Buffer.alloc(0x400);b.write('HLE BOOT',0,'ascii');b.w
   await page.click('#shelf [data-play]');await sleep(500);
   ok(await page.$eval('#play',e=>e.classList.contains('on')),'game opens without external BIOS or firmware');
   ok((await page.evaluate(()=>window.__biosCalls||0))===0,'room does not attempt to load external BIOS files');
-  ok(await page.isVisible('#screen-top')&&await page.isVisible('#screen-bottom'),'both DS screens are rendered');
+  ok(await page.isVisible('#screen-top')&&!await page.isVisible('#screen-bottom'),'Page 1 shows only the main game display beside its controller');
+  await page.click('#np-view-next');
+  ok(await page.isVisible('#screen-bottom')&&!await page.isVisible('#screen-top'),'Page 2 switches to the separate full-screen touch display');
+  await page.click('#np-view-prev');
+  ok(await page.isVisible('#screen-top')&&!await page.isVisible('#screen-bottom'),'Page 1 restores the controller display without restarting the game');
   ok(errors.length===0,'no browser errors ('+errors.slice(0,2).join(' | ')+')');
   await ctx.close();
  }finally{await browser.close();srv.close();}
