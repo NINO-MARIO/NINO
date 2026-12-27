@@ -47,6 +47,15 @@ try{
  check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-layout-side')),'side-by-side dual-screen layout applies');
  await page.locator('#np-screen-layout').selectOption('stacked');
  check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-layout-stacked')),'stacked dual-screen layout applies');
+ await page.click('#np-view-screen1');
+ check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-view-screen1')) && await page.locator('#screen-bottom').evaluate(x=>getComputedStyle(x).display==='none'),'Full Screen 1 shows only the main display');
+ await page.click('#np-view-screen2');
+ check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-view-screen2')) && await page.locator('#screen-top').evaluate(x=>getComputedStyle(x).display==='none'),'Full Screen 2 shows the touch display');
+ const fullTouch = await page.locator('#screen-bottom').boundingBox();
+ const touchHit = await page.evaluate(({x,y})=>{const el=document.elementFromPoint(x,y);return el&&el.id;},{x:fullTouch.x+fullTouch.width*.5,y:fullTouch.y+fullTouch.height*.5});
+ check(touchHit==='screen-bottom','Full Screen 2 keeps the touch canvas unobstructed by controls');
+ await page.click('#np-view-dual');
+ check(await page.locator('#screen-top').isVisible() && await page.locator('#screen-bottom').isVisible(),'dual-screen view restores both displays');
  await page.locator('#np-control-mode').selectOption('stick');
  await page.locator('#np-stick-autohide').check();
  await page.locator('#np-graphics-mode').selectOption('performance');

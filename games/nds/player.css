@@ -106,12 +106,14 @@
 
 /* Full-screen landscape play: screens on the left, reachable controls on the right. */
 .np-screen-canvas.np-smooth{image-rendering:auto}
+#np-controls{position:relative}
 #play.np-control-stick #np-dpad{display:none}
+#play.np-control-stick #np-face{margin-left:auto}
 #play.np-control-dpad .np-stick-zone{display:none}
 .np-stick-zone{
-  position:absolute;z-index:40;left:0;top:112px;bottom:auto;pointer-events:auto;
-  width:min(43vw,260px);height:min(27vh,220px);
-  display:none;touch-action:none;user-select:none;-webkit-user-select:none;
+  position:absolute;z-index:40;left:0;top:0;bottom:0;right:auto;
+  width:52%;height:100%;display:none;pointer-events:auto;
+  touch-action:none;user-select:none;-webkit-user-select:none;
 }
 #play.np-control-stick .np-stick-zone{display:block}
 .np-stick-base{
@@ -177,8 +179,8 @@
     position:absolute;z-index:30;top:44px;right:10px;width:min(420px,56vw);
     max-height:calc(100% - 54px);overflow:auto;margin:0;
   }
-  /* The thumbstick overlays only the left/top DS display; the lower stylus screen stays clear. */
-  #play.on .np-stick-zone{left:0;top:auto;bottom:0;width:min(28vw,245px);height:min(45vh,230px)}
+  /* The stick occupies the D-pad half of the console, never either DS display. */
+  #play.on .np-stick-zone{left:0;top:0;bottom:0;width:52%;height:100%}
 }
 @media (orientation:portrait){
   #play.on:fullscreen::after{
@@ -190,8 +192,8 @@
   }
 }
 @media (orientation:portrait){
-  /* Keep the virtual stick on the upper display; the lower touchscreen remains usable. */
-  #play.on .np-stick-zone{left:0;top:112px;bottom:auto;width:min(44vw,190px);height:min(27vh,180px)}
+  /* The touch screen stays clear; the stick is confined to the D-pad slot. */
+  #play.on .np-stick-zone{left:0;top:0;bottom:0;width:52%;height:100%}
 }
 @media (max-height:420px) and (orientation:landscape){
   #play.on{grid-template-columns:minmax(0,1fr) minmax(205px,29vw);gap:4px}
@@ -200,3 +202,53 @@
   #play.on .np-btn{min-height:29px}
 }
 @media(prefers-reduced-motion:reduce){.np-stick-base{transition:none}}
+
+
+/* NINO DS view deck: both displays, upper screen focus, or touch-screen focus. */
+#np-screen-pair.np-view-screen1 #screen-bottom,
+#np-screen-pair.np-view-screen2 #screen-top{display:none!important}
+#np-screen-pair.np-view-screen1,
+#np-screen-pair.np-view-screen2{
+  width:100%;height:100%;min-height:0;flex:1;
+  align-items:center;justify-content:center;
+}
+#np-screen-pair.np-view-screen1 .np-screen-canvas,
+#np-screen-pair.np-view-screen2 .np-screen-canvas{
+  width:auto;height:min(72dvh,460px);max-width:100%;
+  aspect-ratio:4/3;object-fit:contain;flex:0 1 auto;
+}
+#play:fullscreen #np-screen-pair.np-view-screen1 .np-screen-canvas,
+#play:fullscreen #np-screen-pair.np-view-screen2 .np-screen-canvas{
+  height:min(76dvh,560px);max-width:100%;
+}
+#play.on .np-screen-pair.np-view-screen1,
+#play.on .np-screen-pair.np-view-screen2{margin:0}
+.play-bar .np-view-switch{
+  flex:none;display:inline-flex;align-items:center;gap:3px;
+  padding:3px;border:1px solid rgba(242,138,178,.35);
+  border-radius:999px;background:rgba(16,12,23,.94);
+  box-shadow:inset 0 1px rgba(255,255,255,.06);
+}
+.play-bar .np-view-btn{
+  min-width:38px;min-height:29px;padding:3px 9px;
+  border:1px solid transparent;border-radius:999px;
+  background:transparent;color:#b8adbf;
+  font:inherit;font-size:11px;line-height:1.2;letter-spacing:0;
+  cursor:pointer;touch-action:manipulation;
+}
+.play-bar .np-view-btn.is-active,
+.play-bar .np-view-btn[aria-pressed="true"]{
+  color:#211723;background:linear-gradient(135deg,#ffc4dc,#a6ecff);
+  border-color:#ffe8f2;box-shadow:0 2px 8px rgba(242,138,178,.22);
+}
+.play-bar .np-view-btn:focus-visible{
+  outline:2px solid #a6ecff;outline-offset:2px;
+}
+@media(max-width:420px){
+  .play-bar .np-view-switch{gap:1px;padding:2px}
+  .play-bar .np-view-btn{min-width:31px;padding:3px 6px;font-size:10px}
+  #fps{min-width:48px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .play-bar .np-view-btn{transition:none}
+}
