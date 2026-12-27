@@ -75,7 +75,7 @@ function renderDashboard(model, options) {
   const metricRows = Math.max(1, metrics.length);
   const findingRows = Math.max(1, findings.length);
   const evidenceRows = Math.max(1, evidence.length);
-  const height = Math.max(300, 180 + metricRows * rowHeight + findingRows * rowHeight + evidenceRows * 34);
+  const height = Math.max(300, 260 + metricRows * rowHeight + findingRows * rowHeight + evidenceRows * 34);
   const esc = escapeXml;
   const text = (x, y, value, size, color, weight) =>
     '<text x="' + x + '" y="' + y + '" font-family="Inter,Arial,sans-serif" font-size="' + size +
