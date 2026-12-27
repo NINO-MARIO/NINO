@@ -77,7 +77,7 @@ try{
  await page.setViewportSize({width:390,height:844});
  check(/จอสัมผัส.*มี/.test(await page.locator('#np-support').innerText()),'settings report actual stylus API');
  await page.screenshot({path:path.join(OUT,'real-rust-player.png'),fullPage:true});
- await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('on'),null,{timeout:5000});
+ await page.click('#np-exit-game');await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('on'),null,{timeout:5000});
  check(errs.length===0,'no browser exceptions or Rust WASM asset errors: '+errs.join(' | '));
 }finally{await ctx.close();await browser.close();srv.close();}
 console.log('Real Rust/WASM NDS UI: '+passes+' assertions passed.');

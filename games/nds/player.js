@@ -348,6 +348,10 @@ var NDS_PLAYER = (function () {
     var shotBtn = el('button', 'np-btn', 'ถ่ายรูป');
     shotBtn.type = 'button';
     shotBtn.addEventListener('click', screenshot);
+    var exitBtn = el('button', 'np-btn np-exit-game', 'กลับห้องสมุด');
+    exitBtn.type = 'button'; exitBtn.id = 'np-exit-game';
+    exitBtn.setAttribute('aria-label', 'กลับห้องสมุด NDS');
+    exitBtn.addEventListener('click', function () { if (typeof window.ndsBack === 'function') window.ndsBack(); });
     var fullBtn = el('button', 'np-btn', 'เต็มจอ');
     fullBtn.type = 'button'; fullBtn.id = 'np-fullscreen';
     fullBtn.addEventListener('click', function () { toggleGameFullscreen(host); });
@@ -386,7 +390,7 @@ var NDS_PLAYER = (function () {
         io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
       }
     });
-    bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(fullBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
+    bar.appendChild(exitBtn); bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(fullBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
 
     /* เค้าโครงตาม DS: กากบาทซ้าย, ปุ่มหน้า X บน Y ซ้าย A ขวา B ล่าง, L/R มุมบน, Start/Select กลาง */
     var shoulder = el('div', 'np-shoulder');

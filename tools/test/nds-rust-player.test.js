@@ -1,5 +1,5 @@
 /* ตัวเล่นเกม NDS: ปุ่มคีย์บอร์ด/สัมผัส, หยุดชั่วคราว, เสียง, รูปถ่าย, การตั้งค่าที่จำไว้,
-   รายการระบบรองรับของแกน, ปิดเกมด้วย Escape. ใช้แกนทดสอบ (ไม่ใช่เอนจินจริง). 
+   รายการระบบรองรับของแกน, ปิดเกมด้วยปุ่มกลับห้องสมุด. ใช้แกนทดสอบ (ไม่ใช่เอนจินจริง). 
    Run: node tools/test/nds-rust-player.test.js */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { pathToFileURL } = require('url');
@@ -103,12 +103,11 @@ async function testHomeNdsShortcut(browser, base) {
   await page.goto(homeUrl, { waitUntil: 'load' });
   await sleep(250);
   await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
-  await page.getByRole('button', { name: /แอป/ }).click();
-  await sleep(350);
-  const drawer = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(b => b.getAttribute('aria-label')));
-  ok(drawer.join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps (' + drawer.join(',') + ')');
-  await page.locator('#drawer-grid').getByRole('button', { name: 'NDS' }).click();
-  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS home tile calls the native openNds bridge');
+  const homeNds = page.locator('#dock-nds');
+  ok(await homeNds.count() === 1, 'Android home dock exposes NDS as a pinned app');
+  ok(await page.locator('#drawer-grid [data-app="nds"]').count() === 0, 'NDS is not duplicated in the app drawer');
+  await homeNds.click();
+  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS dock app calls the native openNds bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
   await ctx.close();
 }
@@ -296,7 +295,7 @@ async function testRefreshRatePacing(browser, base) {
     ok((await a.page.evaluate(() => window.__resets || 0)) === 1, 'reset button calls core.reset once');
     await a.page.keyboard.down('KeyZ');
     await sleep(120);
-    await a.page.keyboard.press('Escape');
+    await a.page.click('#np-exit-game');
     await sleep(200);
     ok(!(await a.page.$eval('#play', el => el.classList.contains('on'))), 'Escape closes the game');
     ok((await a.page.evaluate(() => window.__mask)) === 0, 'closing clears the keys sent to the core');
@@ -337,7 +336,7 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(900);
       const loaded = await c.page.evaluate(() => window.__loaded);
       ok(loaded && saved && loaded[0] === saved[0] && loaded[1] === 7 && loaded[2] === 512, `save loaded after reload (${JSON.stringify(loaded)})`);
-      await c.page.keyboard.press('Escape');
+      await c.page.click('#np-exit-game');
       await sleep(200);
       const removedId = await c.page.getAttribute('#shelf [data-play]', 'data-play');
       await c.page.click('#shelf [data-del]');
