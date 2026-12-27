@@ -111,6 +111,26 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "tools/agent-capability-audit.js",
+      "change": "A",
+      "purpose": "Fail CI when an agent capability record lacks real source paths, targeted regression tests or evidence-backed rat classification.",
+      "rationale": "The House register must remain executable coverage rather than an unaudited list; missing test paths, incomplete source mapping and unsupported passed/confirmed claims must fail closed.",
+      "reuse_check": "Uses Node built-in fs/path and the existing House JSON registers; it is read-only, introduces no external API, database, agent process or paid service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/agent-capability-audit.test.js",
+      "change": "A",
+      "purpose": "Prove the capability audit accepts complete evidence maps and rejects missing tests and unsupported pass claims.",
+      "rationale": "The audit itself needs negative fixtures to prevent it from silently accepting a roster that looks complete but has no executable tests or revision-bound evidence.",
+      "reuse_check": "Uses temporary directories and Node built-in assert/fs/os/path only; it does not read real user files, call a network or mutate repository state.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
