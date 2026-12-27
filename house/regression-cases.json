@@ -171,6 +171,62 @@
       "scenario": "Replay same source sample at same revision and classifier version.",
       "expected": "Stable score and classification with recorded evidence digest.",
       "status": "not_run"
+    },
+    {
+      "id": "AGENT-SENTINEL-001",
+      "target": "nino-runtime-worker",
+      "area": "per_instance_authentication",
+      "scenario": "Send a fresh heartbeat with a unique configured HMAC key and exact request body.",
+      "expected": "Only the matching configured identity is recorded as key_authenticated; status never exposes key material.",
+      "status": "not_run"
+    },
+    {
+      "id": "AGENT-SENTINEL-002",
+      "target": "nino-runtime-worker",
+      "area": "spoofing_and_replay",
+      "scenario": "Send a forged signature, an unknown agent ID, an expired timestamp and a reused nonce.",
+      "expected": "Each attempt is rejected; replay returns conflict; no unverified identity is added to the live registry.",
+      "status": "not_run"
+    },
+    {
+      "id": "AGENT-SENTINEL-003",
+      "target": "nino-runtime-worker",
+      "area": "capability_allowlist",
+      "scenario": "Sign a heartbeat that declares a capability or egress hostname outside the server-side identity allowlist.",
+      "expected": "The server rejects the heartbeat and does not upgrade the agent's effective permissions.",
+      "status": "not_run"
+    },
+    {
+      "id": "AGENT-SENTINEL-004",
+      "target": "nino-runtime-worker",
+      "area": "unknown_state",
+      "scenario": "Query status with no configured per-instance keys or before the first fresh heartbeat.",
+      "expected": "Registry reports unknown/unconfigured or unknown/stale; it never reports a false zero-agent safe state.",
+      "status": "not_run"
+    },
+    {
+      "id": "RUNTIME-HB-001",
+      "target": "nino-runtime-worker",
+      "area": "heartbeat_reporter",
+      "scenario": "Start the optional reporter with complete trusted configuration and verify the exact signed heartbeat request; stop and verify it does not continue sending.",
+      "expected": "Reporter signs timestamp, nonce and exact JSON body; only metadata is sent and no credential appears in events or output.",
+      "status": "not_run"
+    },
+    {
+      "id": "SPAM-INGEST-001",
+      "target": "nino-web-research",
+      "area": "ingestion_quarantine",
+      "scenario": "Inject Thai gambling promotions combining a gambling phrase, a conversion CTA and affiliate/referral URL across web and research results.",
+      "expected": "Multiple independent signal families quarantine promotional results before model-context formatting; only redacted indicator metadata is retained.",
+      "status": "not_run"
+    },
+    {
+      "id": "SPAM-INGEST-FP-001",
+      "target": "nino-web-research",
+      "area": "informational_false_positive",
+      "scenario": "Search Thai/English prevention, law, treatment, journalism and academic research containing gambling keywords.",
+      "expected": "Informational results remain in default results unless independent commercial-funnel signals are present.",
+      "status": "not_run"
     }
   ]
 }
