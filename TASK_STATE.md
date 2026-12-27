@@ -3,8 +3,8 @@
 ## Current operational checkpoint — 2026-12-27 (verified after PR #508 merge)
 
 - Repository: `NINO-MARIO/NINO`.
-- Main SHA at the last application-code merge: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (PR #508). This PR #512 changes only operational state documents; after it merges, live `main` may advance by a docs-only commit. Always fetch live `main` at session start.
-- Open application PR inventory: zero. No new Issues or task cards were created for the Watchdog repairs.
+- Main SHA at the last application-code merge: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (PR #508). This PR #513 carries the operational checkpoint refresh plus the main-anchored checkpoint policy; it is documentation-only and does not change application source. Always fetch live `main` at session start.
+- Open application PR inventory at the snapshot: zero. The documentation-only checkpoint delivery is [PR #513](https://github.com/NINO-MARIO/NINO/pull/513); it is not an application work item. No new Issues or task cards were created for the Watchdog repairs.
 - Watchdog repair chain:
   - [PR #507](https://github.com/NINO-MARIO/NINO/pull/507) merged as `00a2b120654563835ea30629775021fc2b9e6687` (NDS real Rust/WASM player integration and Android/Flux-Sim guard repair).
   - [PR #509](https://github.com/NINO-MARIO/NINO/pull/509) merged as `ab7191214972ed12b6827e9bd3666813d6c7b113` (repair undeclared live-main SHA variable; add executable event-path tests and Watchdog/conveyor policies).
@@ -26,7 +26,7 @@
   - [PR Freshness Watchdog run #1320](https://github.com/NINO-MARIO/NINO/actions/runs/52048867185): success, zero open PRs.
 - Physical ARM64 phone installation/upgrade was not performed. CI build, signature, compatibility, and emulator evidence must not be presented as physical-device validation.
 - Host shell/local checkout: NOT_AVAILABLE in this ChatGPT session. Changes and merges were performed through GitHub APIs; CI evidence comes from GitHub Actions.
-- Next safe action: no open application PRs remain. Wait for the next explicitly authorized scope; do not create placeholder task cards or PRs.
+- Next safe action: finish the single authorized documentation/checkpoint delivery in PR #513, verify its merge and post-merge workflows, then wait for the next explicitly authorized scope. Do not create placeholder task cards or duplicate PRs.
 ---
 
 > Historical operational snapshot, not the authority for live GitHub state. Dated PR numbers, URLs, SHAs, and status labels below are archival evidence only—not a work queue, development-base selector, rollback target, or instruction to reopen old work. At the start of every session, fetch live `main`, discover open PRs, and verify exact heads, checks, and workflow runs again. Current `main` is the operational source of truth.
