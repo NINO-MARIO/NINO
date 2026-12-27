@@ -592,7 +592,7 @@
 #play.on .np-bar .np-fan-open .np-fan-petal{transform-origin:16px 16px;transform:scale(1)}
 #play.on .np-bar .np-needle-spin{animation:np-needle-turn .68s cubic-bezier(.2,.8,.2,1)}
 @keyframes np-needle-turn{to{transform:rotate(1080deg)}}
-#play.on .np-bar.is-collapsed{width:72px;right:auto}
+#play.on .np-bar.is-collapsed{width:82px;right:auto}
 #play.on .np-bar.is-collapsed .np-bar-items{flex:0 0 0;max-width:0;opacity:0;transform:translateX(-22px);visibility:hidden}
 #play.on .np-bar.is-collapsed .np-menu-toggle svg{transform:rotate(180deg)}
 #play.on .np-bar .np-menu-toggle svg{width:31px;height:31px;transition:transform .38s cubic-bezier(.2,.85,.25,1)}
