@@ -47,7 +47,7 @@ var NDS_PLAYER = (function () {
     var start = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">';
     var end = '</svg>';
     var icons = {
-      menu: '<path d="M5 8h22M5 16h22M5 24h22"/><path d="M10 4 5 8l5 4M22 20l5 4-5 4"/>',
+      tape: '<path d="M4 10h21l-5-5m5 5-5 5M28 22H7l5-5m-5 5 5 5"/><path d="M8 7h4m8 10h4"/>',
       swap: '<path d="M4 10h23l-5-5M28 22H5l5 5"/><path d="m22 5 5 5-5 5M10 17l-5 5 5 5"/>',
       save: '<path d="M5 3h19l5 5v21H3V3z"/><path d="M9 3v9h14V3M9 29V18h14v11"/><path d="M12 22h8"/>',
       load: '<path d="M16 3v17m-7-7 7 7 7-7"/><path d="M5 21v7h22v-7"/>',
@@ -56,7 +56,7 @@ var NDS_PLAYER = (function () {
       camera: '<path d="M4 10h6l2-4h8l2 4h6v17H4z"/><circle cx="16" cy="18" r="6"/><circle cx="16" cy="18" r="2"/>',
       fan: '<path class="np-fan-petal" d="M16 15C10 13 9 5 14 4c4-1 5 5 2 11z"/><path class="np-fan-petal" d="M17 16c2-6 10-7 11-2 1 4-5 5-11 2z"/><path class="np-fan-petal" d="M16 17c6 2 7 10 2 11-4 1-5-5-2-11z"/><path class="np-fan-petal" d="M15 16C13 22 5 23 4 18c-1-4 5-5 11-2z"/><circle cx="16" cy="16" r="3"/>',
       gear: '<path d="M13 3h6l1 4 3 1 3-2 3 5-3 3v4l3 3-3 5-4-2-3 1-1 4h-6l-1-4-3-1-3 2-3-5 3-3v-4l-3-3 3-5 4 2 3-1z"/><circle cx="16" cy="16" r="5"/>',
-      reset: '<circle cx="16" cy="17" r="11"/><path d="M16 7V3l5 3-5 3M16 17l6-7"/><circle cx="16" cy="17" r="2"/>',
+      reset: '<circle cx="16" cy="17" r="11"/><path d="M16 7V3l5 3-5 3"/><path class="np-reset-needle" d="M16 17l6-7"/><circle cx="16" cy="17" r="2"/>',
       monitor: '<rect x="3" y="5" width="26" height="19" rx="3"/><path d="M11 29h10M16 24v5"/>'
     };
     return start + (icons[name] || icons.monitor) + end;
@@ -138,6 +138,8 @@ var NDS_PLAYER = (function () {
     if (menuToggle) { menuToggle.setAttribute('aria-expanded', settings.toolbarExpanded ? 'true' : 'false'); menuToggle.title = settings.toolbarExpanded ? 'พับแถบเครื่องมือ' : 'กางแถบเครื่องมือ'; }
     var screenSwap = $('np-screen-swap');
     if (screenSwap) { screenSwap.setAttribute('aria-label', topIsMain ? 'สลับไปจอสัมผัส' : 'สลับไปจอบน'); screenSwap.title = topIsMain ? 'สลับไปจอสัมผัส' : 'สลับไปจอบน'; }
+    var inputMode = $('np-control-toggle');
+    if (inputMode) { var usingStick = settings.controlMode === 'stick'; inputMode.setAttribute('aria-pressed', usingStick ? 'true' : 'false'); inputMode.title = usingStick ? 'เปลี่ยนเป็น D-pad' : 'เปลี่ยนเป็นจอยสติ๊ก'; inputMode.classList.toggle('np-selected', usingStick); }
     var screenHint = $('np-screen-hint');
     if (screenHint) screenHint.textContent = settings.screenView === 'controller'
       ? 'หน้า 1 · จอเกมพร้อมจอยสติ๊กและปุ่มควบคุมในหน้าจอเดียวกัน'
@@ -433,7 +435,7 @@ var NDS_PLAYER = (function () {
     }
 
     var bar = el('div', 'np-bar'); bar.id = 'np-toolbar';
-    var menuBtn = iconButton('np-menu-toggle', 'กางหรือพับแถบเครื่องมือ', iconSvg('menu'), 'np-menu-toggle');
+    var menuBtn = iconButton('np-menu-toggle', 'กางหรือพับแถบเครื่องมือ', iconSvg('tape'), 'np-menu-toggle');
     menuBtn.setAttribute('aria-expanded', settings.toolbarExpanded ? 'true' : 'false');
     menuBtn.addEventListener('click', function () { settings.toolbarExpanded = !settings.toolbarExpanded; applySettings(); saveSettings(); });
     bar.appendChild(menuBtn);
@@ -477,6 +479,8 @@ var NDS_PLAYER = (function () {
       updateFullscreenButton(host);
       if (document.fullscreenElement !== host) unlockLandscape();
     });
+    var modeBtn = iconButton('np-control-toggle', 'เปลี่ยนโหมดควบคุม', iconSvg('stick'));
+    modeBtn.addEventListener('click', function () { settings.controlMode = settings.controlMode === 'dpad' ? 'stick' : 'dpad'; applySettings(); saveSettings(); });
     var setBtn = iconButton('np-settings', 'ตั้งค่า', iconSvg('gear'));
     var resetBtn = iconButton('np-reset', 'รีเซ็ตเครื่อง', iconSvg('reset'));
     resetBtn.addEventListener('click', function () {
@@ -486,7 +490,7 @@ var NDS_PLAYER = (function () {
         flushSave().then(function () { core.reset(); io.toast('รีเซ็ตเครื่องแล้วค่ะ'); });
       } else io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
     });
-    [swapBtn, stSaveBtn, stLoadBtn, playBtn, pauseBtn, shotBtn, fullBtn, setBtn, resetBtn].forEach(function (b) { items.appendChild(b); });
+    [swapBtn, stSaveBtn, stLoadBtn, playBtn, pauseBtn, shotBtn, modeBtn, setBtn, resetBtn, fullBtn].forEach(function (b) { items.appendChild(b); });
     bar.appendChild(items);
 
     /* เค้าโครงตาม DS: กากบาทซ้าย, ปุ่มหน้า X บน Y ซ้าย A ขวา B ล่าง, L/R มุมบน, Start/Select กลาง */
