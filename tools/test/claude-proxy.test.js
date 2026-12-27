@@ -24,11 +24,12 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
     });
     const upPort = await listen(upstream);
     const agentSecret = 'per-instance-agent-secret-for-ci-only-0000000000000000';
-    const proxy = createServer({ apiKey: 'SERVER-KEY', token: 'PROXY-TOKEN', upstream: 'http://127.0.0.1:' + upPort + '/v1/messages', agentRegistry: { 'worker-alpha': { secret: agentSecret, provider: 'nino-runtime', allowed_models: ['node-task-worker'], allowed_capabilities: ['runtime.health', 'tools.read'], allowed_context_classes: ['task-metadata'], allowed_egress_hosts: ['api.example.test'] } } });
+    const proxy = createServer({ apiKey: 'SERVER-KEY', token: 'PROXY-TOKEN', statusToken: 'STATUS-ONLY-TOKEN', upstream: 'http://127.0.0.1:' + upPort + '/v1/messages', agentRegistry: { 'worker-alpha': { secret: agentSecret, provider: 'nino-runtime', allowed_models: ['node-task-worker'], allowed_capabilities: ['runtime.health', 'tools.read'], allowed_context_classes: ['task-metadata'], allowed_egress_hosts: ['api.example.test'] } } });
     const port = await listen(proxy);
     const base = 'http://127.0.0.1:' + port;
     const good = { model: 'claude-haiku-5-5', max_tokens: 99999, system: 'ระบบ', temperature: 3, messages: [{ role: 'user', content: 'hi' }], tools: [{ name: 'x' }] };
     const auth = { 'Content-Type': 'application/json', 'Authorization': 'Bearer PROXY-TOKEN' };
+    const statusAuth = { 'Authorization': 'Bearer STATUS-ONLY-TOKEN' };
     try {
         const h = await fetch(base + '/healthz');
         ok(h.status === 200, 'healthz answers without a token');
@@ -69,9 +70,11 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
         ok(up.body.system === 'ระบบ' && up.body.model === 'claude-haiku-5-5', 'system and model pass through');
 
         const statusDenied = await fetch(base + '/v1/agents/status');
-        ok(statusDenied.status === 401, 'agent registry status requires the operator token');
+        ok(statusDenied.status === 401, 'agent registry status rejects requests without the status token');
+        const proxyTokenDenied = await fetch(base + '/v1/agents/status', { headers: auth });
+        ok(proxyTokenDenied.status === 401, 'ordinary model proxy token cannot read agent inventory');
 
-        const statusBefore = await fetch(base + '/v1/agents/status', { headers: auth });
+        const statusBefore = await fetch(base + '/v1/agents/status', { headers: statusAuth });
         const beforeJson = await statusBefore.json();
         ok(statusBefore.status === 200 && beforeJson.registry.status === 'unknown' &&
             beforeJson.registry.configured_agent_count === 1 && beforeJson.registry.live_configured_agent_count === 0,
@@ -99,7 +102,7 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
         const replay = await fetch(base + '/v1/agents/heartbeat', { method: 'POST', headers: heartbeatHeaders, body: heartbeatBody });
         ok(replay.status === 409, 'replayed heartbeat nonce is rejected');
 
-        const statusAfter = await fetch(base + '/v1/agents/status', { headers: auth });
+        const statusAfter = await fetch(base + '/v1/agents/status', { headers: statusAuth });
         const afterJson = await statusAfter.json();
         const liveAgent = afterJson.registry.agents.find(x => x.agent_id === 'worker-alpha');
         ok(afterJson.registry.status === 'partial' && afterJson.registry.live_configured_agent_count === 1 &&
