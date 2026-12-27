@@ -153,6 +153,16 @@ function parseInbox(text) {
   });
   return { open, done: done.length };
 }
+function readIssueLedger() {
+  const file = path.join(__dirname, 'bugs-worms.json');
+  try {
+    const ledger = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const keys = ['active_bugs', 'active_worms', 'resolved_bugs', 'resolved_worms'];
+    if (!ledger || ledger.schema_version !== 1 || keys.some(k => !Array.isArray(ledger[k]))) return null;
+    return ledger;
+  } catch (_) { return null; }
+}
+
 function collectInbox() {
   const file = path.join(__dirname, 'inbox.md');
   if (!fs.existsSync(file)) return null;
@@ -242,16 +252,41 @@ function buildState(facts) {
       takenAt: facts.gh.takenAt || null, openPulls: facts.gh.openPulls, mainRuns: latestPerWorkflow(facts.gh.mainRuns) } : null,
     inbox: facts.inbox,
     context: facts.context,
+    issueLedger: readIssueLedger(),
   };
 }
 
 // ---------- ผลลัพธ์ที่มนุษย์อ่าน ----------
 const SEV_LABEL = { high: 'สูง', med: 'กลาง', low: 'ต่ำ', info: 'ข้อมูล' };
+function markdownText(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/[\\*_{}\[\]()#+.!|~]/g, ch => '\\' + ch)
+    .replace(/`/g, ch => '\\' + ch);
+}
+
 function markdown(state) {
   const lines = ['### บ้านของ Claude: สถานะรีโป'];
   if (state.sources) lines.push('_แหล่งข้อมูล: git ' + state.sources.git + ' · ls-remote ' + state.sources.lsRemote + ' · GitHub ' + state.sources.github + '_');
   if (!state.alerts.length) lines.push('ไม่มีการแจ้งเตือน');
   state.alerts.forEach(a => lines.push('- **[' + SEV_LABEL[a.sev] + '] ' + a.title + '**' + (a.detail ? ' ' + a.detail : '')));
+  const ledger = state.issueLedger;
+  if (ledger) {
+    const bugCount = ledger.active_bugs.length, wormCount = ledger.active_worms.length;
+    const resolvedCount = ledger.resolved_bugs.length + ledger.resolved_worms.length;
+    lines.push('', '### แมลง–หนอน (ทะเบียนร่วม)');
+    lines.push('Active: แมลง ' + bugCount + ' · หนอน ' + wormCount + ' · Resolved ' + resolvedCount);
+    lines.push('แหล่งบันทึก: house/bugs-worms.json · house/BUGS-WORMS.md');
+    ledger.active_bugs.concat(ledger.active_worms).forEach(item => {
+      lines.push('- **[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + '** (' + markdownText(item.status) + ') — ' + markdownText(item.summary));
+    });
+    ledger.resolved_bugs.concat(ledger.resolved_worms).forEach(item => {
+      lines.push('- ~~[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + ' — ' + markdownText(item.summary) + '~~ (resolved; revision ' + markdownText(item.resolved_at || 'date not recorded') + '; revision ' + markdownText(item.revision || 'not recorded') + ')');
+    });
+    if (!bugCount && !wormCount && !resolvedCount) lines.push('- ทะเบียนยังไม่มีรายการ; ไม่ได้แปลว่าไม่มีปัญหา');
+  } else {
+    lines.push('', '### แมลง–หนอน (ทะเบียนร่วม)', 'อ่านทะเบียนไม่ได้หรือไม่มีไฟล์ house/bugs-worms.json; ห้ามสรุปว่าไม่มีปัญหา');
+  }
   return lines.join('\n');
 }
 

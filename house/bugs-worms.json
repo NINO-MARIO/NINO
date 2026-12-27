@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-27",
+  "definitions": {
+    "bug": "A reproducible defect with an observable incorrect result.",
+    "worm": "A latent or systemic weakness, hidden assumption, cross-component interaction, or edge case that can produce future defects."
+  },
+  "record_schema": {
+    "required": [
+      "id",
+      "type",
+      "summary",
+      "status",
+      "severity",
+      "location",
+      "evidence",
+      "revision",
+      "owner",
+      "next_step"
+    ],
+    "type": [
+      "bug",
+      "worm"
+    ],
+    "status": [
+      "open",
+      "investigating",
+      "confirmed",
+      "fix_in_progress",
+      "resolved",
+      "duplicate",
+      "wont_fix"
+    ],
+    "resolved_required": [
+      "resolved_at",
+      "revision",
+      "evidence"
+    ]
+  },
+  "active_bugs": [
+    {
+      "id": "BUG-STATUS-001",
+      "type": "bug",
+      "summary": "Status response can expose SVG source as a code block without showing the rendered dashboard preview.",
+      "status": "fix_in_progress",
+      "severity": "high",
+      "location": "Status reporting presentation; house/status-dashboard-viewer.html",
+      "evidence": [
+        {
+          "kind": "user_observation",
+          "detail": "The user reported that the status response still showed a code block instead of the expected rendered view."
+        },
+        {
+          "kind": "implementation",
+          "url": "https://github.com/NINO-MARIO/NINO/pull/508"
+        }
+      ],
+      "revision": "d619a74903120bc2396823f60afbe8534072e0a2",
+      "owner": "status-reporting",
+      "next_step": "Verify the browser preview on the final exact-head revision and integrate the viewer into the actual status response path."
+    },
+    {
+      "id": "BUG-ANDROID-001",
+      "type": "bug",
+      "summary": "Flux-Sim Android emulator jobs fail to produce the required post-tap UI snapshot after ADB transport instability.",
+      "status": "confirmed",
+      "severity": "high",
+      "location": ".github/workflows/android-sim.yml; tools/ci/lib/adb-guard.sh; tools/ci/sim-test.sh",
+      "evidence": [
+        {
+          "kind": "workflow_failure",
+          "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037"
+        },
+        {
+          "kind": "api_35_job",
+          "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037/job/160690848863"
+        },
+        {
+          "kind": "api_34_job",
+          "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037/job/160690849149"
+        },
+        {
+          "kind": "observed_errors",
+          "detail": "ADB reports device offline/error: closed; sim-out/ui-after-tap.xml is missing; snapshot guard correctly fails closed."
+        }
+      ],
+      "revision": "7ba3939646470e1137e26e385ec20fa9c52cbf58",
+      "owner": "android-emulator-ci",
+      "next_step": "Investigate emulator/ADB transport instability and snapshot sequencing; preserve fail-closed behavior until a real snapshot is obtained."
+    }
+  ],
+  "active_worms": [
+    {
+      "id": "WORM-STATUS-001",
+      "type": "worm",
+      "summary": "External AI handoffs lacked a canonical machine-readable bug/worm ledger discoverable from the repository entry point.",
+      "status": "fix_in_progress",
+      "severity": "medium",
+      "location": "llms.txt; house/BUGS-WORMS.md; house/bugs-worms.json",
+      "evidence": [
+        {
+          "kind": "repository_change",
+          "url": "https://github.com/NINO-MARIO/NINO/pull/508"
+        },
+        {
+          "kind": "revision",
+          "sha": "d619a74903120bc2396823f60afbe8534072e0a2"
+        }
+      ],
+      "revision": "d619a74903120bc2396823f60afbe8534072e0a2",
+      "owner": "cross-agent-continuity",
+      "next_step": "Verify that an external AI can discover and correctly interpret the ledger after the policy and files are merged to main."
+    }
+  ],
+  "resolved_bugs": [],
+  "resolved_worms": []
+}
