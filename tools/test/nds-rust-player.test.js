@@ -285,6 +285,9 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.$eval('#np-screen-pair', el => el.classList.contains('np-view-screen2')), 'settings can select full screen 2');
     ok(await a.page.locator('#screen-top').evaluate(el => getComputedStyle(el).display === 'none') && await a.page.locator('#screen-bottom').isVisible(), 'full screen 2 expands the stylus display');
     ok(await a.page.locator('#np-view-screen2').getAttribute('aria-pressed') === 'true', 'screen 2 quick switch is visibly selected');
+    /* The settings sheet is modal-like and covers the game canvas; close it before stylus hit-testing. */
+    await a.page.click('button:has-text("ตั้งค่า")');
+    await sleep(120);
     const touchBox = await a.page.locator('#screen-bottom').boundingBox();
     const touchX = touchBox.x + touchBox.width * .75, touchY = touchBox.y + touchBox.height * .75;
     await a.page.mouse.move(touchX, touchY); await a.page.mouse.down();
