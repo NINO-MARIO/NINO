@@ -38,7 +38,7 @@ The Node runtime worker sends a heartbeat only when all three protected environm
 - `NINO_RUNTIME_AGENT_ID`: exact per-instance ID present in the server registry.
 - `NINO_AGENT_REGISTRY_KEY`: the matching per-instance secret.
 
-Optional `NINO_AGENT_EGRESS_HOSTS` is a JSON array of hostnames and must remain within the server-side allowlist. `NINO_AGENT_HEARTBEAT_INTERVAL_MS` defaults to 30000 (allowed 10000–300000). If the three required variables are only partly set, the worker fails startup rather than silently pretending to be registered. With none configured, it records `runtime.agent_registry: unconfigured` and continues without claiming visibility.
+The reporter always declares `api.github.com` (the existing read-only GitHub handler) and the configured heartbeat-registry host as egress destinations; when Browserless is configured, its hostname is also included. Optional `NINO_AGENT_EGRESS_HOSTS` adds further hostnames. The resulting set must match the server-side allowlist; do not omit a destination merely to make the heartbeat pass. `NINO_AGENT_HEARTBEAT_INTERVAL_MS` defaults to 30000 (allowed 10000–300000). If the three required variables are only partly set, the worker fails startup rather than silently pretending to be registered. With none configured, it records `runtime.agent_registry: unconfigured` and continues without claiming visibility.
 
 The reporter sends only metadata. It does not send task text, conversation contents, credentials, provider API keys, memory, or user data.
 
