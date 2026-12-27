@@ -252,3 +252,17 @@
 @media(prefers-reduced-motion:reduce){
   .play-bar .np-view-btn{transition:none}
 }
+
+
+/* Keep single-screen focus larger than the paired layout rules above. */
+#play.on .np-screen-pair.np-view-screen1 .np-screen-canvas,
+#play.on .np-screen-pair.np-view-screen2 .np-screen-canvas{
+  width:auto;height:min(72dvh,460px);max-width:100%;
+  max-height:calc(100dvh - 92px);aspect-ratio:4/3;object-fit:contain;
+}
+#play:fullscreen #np-screen-pair.np-view-screen1 .np-screen-canvas,
+#play:fullscreen #np-screen-pair.np-view-screen2 .np-screen-canvas{
+  height:min(76dvh,560px);max-height:calc(100dvh - 88px);max-width:100%;
+}
+/* Leave comfortable space between the virtual stick hit area and ABXY buttons. */
+#play.on .np-stick-zone{width:44%}
