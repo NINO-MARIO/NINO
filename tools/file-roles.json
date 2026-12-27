@@ -717,5 +717,6 @@
   "skills/system/repo-self/visual-situational-intelligence/notebook.md": "Verified learning notes and implementation history for GVSI",
   "tools/status-engine.js": "Ephemeral evidence-bound status workspace, safe XML/SVG renderer, validator and display-gated cleanup engine",
   "tools/test/status-engine.test.js": "Regression tests for GVSI evidence binding, SVG security and safe temporary workspace cleanup",
-  "docs/PR_FRESHNESS_WATCHDOG_POLICY.md": "Operating policy for read-only PR freshness evidence, event-path regression requirements, fail-closed drift handling, and protected merge recovery."
+  "docs/PR_FRESHNESS_WATCHDOG_POLICY.md": "Operating policy for read-only PR freshness evidence, event-path regression requirements, fail-closed drift handling, and protected merge recovery.",
+  "tools/file-roles.d/status-observability-ledger.json": "File-role shard describing the status observability ledger additions and SVG dashboard generator admission"
 }

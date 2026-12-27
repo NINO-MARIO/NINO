@@ -2,6 +2,9 @@
 
 แอป Android (WebView + Kotlin) ผู้ช่วยภาษาไทยที่แก้แอปตัวเองได้ + โรลเพลย์ + ห้องเรียน · ออนไลน์/ออฟไลน์ · ฉากโหลดตามต้องการ (ศูนย์ดาวน์โหลดฉาก) · v1.0.0 Gen 2 · เริ่มอ่านที่ HANDOFF.md
 
+## AI status / คำสั่ง “สเตตัส”
+เมื่อ AI ได้รับคำว่า “สเตตัส” ให้เริ่มจาก [llms.txt](llms.txt) แล้วอ่าน [AGENTS.md](AGENTS.md), [ทะเบียนแมลง–หนอน](house/BUGS-WORMS.md) และ [JSON ledger](house/bugs-worms.json) แยก Active Bugs, Active Worms และ Resolved ให้ชัดเจน ตรวจ main/PR/CI สดก่อนสรุป เพราะ ledger เป็นหลักฐาน checkpoint ไม่ใช่สถานะ GitHub สด
+
 ## ตัวแบกหลักของโปรเจกต์ NINO
 
 ![simple 1bit pixel art artificial intelligence icon. brain and chipset](https://images.openai.com/static-rsc-4/UJpdrRcjN9NTxG2uLOb4EDfStYP0Noq5DrEQFGMFuaJAUuNZ75-hE1y0AlKOC9PhH3yQVhd4ViVA5J6Y8qv4BIqzRH8m5UdQwoLDHUIktJSjJaAWiG8_aoI57kJUI2rkQaryGHUus5voiCDel-OlkIIFbvXkQwx5XvrGg51SYR6XGBQ5igvmDFGPTGm1DX32?purpose=fullsize)

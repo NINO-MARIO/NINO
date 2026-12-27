@@ -15,6 +15,8 @@ const coordinator = require('./coordinator.js');
 const campus = require('./learning-campus-model.js');
 const miniAgent = require('./mini-agent-protocol.js');
 const agentResources = require('./agent-resource-model.js');
+require('./status-dashboard-svg.test.js');
+require('./status-dashboard-viewer.test.js');
 
 let passed = 0;
 function check(name, fn) {
@@ -259,6 +261,29 @@ check('markdown: แสดงป้ายความรุนแรงภาษ
 });
 check('markdown: ไม่มีการแจ้งเตือนแสดงข้อความว่าง', () => {
   assert.ok(build.markdown({ alerts: [] }).indexOf('ไม่มีการแจ้งเตือน') >= 0);
+});
+
+check('markdown: แสดงแมลงและหนอนที่ยัง active แยกประเภท พร้อมขีดฆ่ารายการ resolved', () => {
+  const md = build.markdown({ alerts: [], issueLedger: {
+    active_bugs: [{ type: 'bug', id: 'BUG-1', status: 'fix_in_progress', summary: 'Preview not connected' }, { type: 'bug', id: 'BUG-2', status: 'open', summary: '<img src=x> [injected](https://example.invalid)' }],
+    active_worms: [{ type: 'worm', id: 'WORM-1', status: 'investigating', summary: 'External handoff gap' }],
+    resolved_bugs: [{ type: 'bug', id: 'BUG-0', summary: 'Old defect', resolved_at: '2026-12-27', revision: 'abc123' }],
+    resolved_worms: []
+  } });
+  assert.ok(md.includes('[BUG] BUG-1'));
+  assert.ok(md.includes('[WORM] WORM-1'));
+  assert.ok(md.includes('~~[BUG] BUG-0 — Old defect~~'));
+  assert.ok(md.includes('2026-12-27'));
+  assert.ok(md.includes('revision abc123'));
+  assert.ok(!md.includes('<img'));
+  assert.ok(md.includes('\\[injected\\]'));
+});
+
+check('buildState: โหลดทะเบียนแมลง–หนอนจริงจากไฟล์รีโป', () => {
+  const state = build.buildState(facts());
+  assert.ok(state.issueLedger && Array.isArray(state.issueLedger.active_bugs));
+  assert.ok(state.issueLedger.active_bugs.some(x => x.id === 'BUG-STATUS-001'));
+  assert.ok(state.issueLedger.active_worms.some(x => x.id === 'WORM-STATUS-001'));
 });
 
 // ---------- git ls-remote ----------
