@@ -179,6 +179,16 @@
       "id": "SRC-AGENT-BROWSER-TESTS-001",
       "path": "tools/test/agent-online-test.js; tools/test/agent-chat-wiring-test.js; tools/test/llm-native-multi.test.js",
       "claim": "Existing browser regression suites are invoked from the Browser integration workflow to test outbound host policy, chat context injection and native model roster display."
+    },
+    {
+      "id": "SRC-AGENT-CAPABILITY-AUDIT-001",
+      "path": "tools/agent-capability-audit.js",
+      "claim": "Read-only House validator that requires each agent component to have a real source path, evidence index binding, targeted regression case and existing test path; rejects unsupported passed or confirmed claims without revision-bound evidence."
+    },
+    {
+      "id": "SRC-AGENT-CAPABILITY-AUDIT-TEST-001",
+      "path": "tools/agent-capability-audit.test.js",
+      "claim": "Negative fixtures demonstrate rejection of missing test files and status passed without exact tested SHA and evidence reference."
     }
   ],
   "limitations": [
