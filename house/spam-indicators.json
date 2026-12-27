@@ -8,7 +8,7 @@
     "low_confidence_spam",
     "suspected_spam",
     "gambling_promotion",
-    "confirmed_spam",
+    "high_confidence_spam",
     "unknown"
   ],
   "indicators": [
@@ -113,14 +113,15 @@
       "clean": "0-2",
       "low_confidence_spam": "3-4",
       "suspected_spam": "5-6 with at least two independent indicator families; quarantine from default result context",
-      "confirmed_spam": "7-10 with at least two independent indicator families; deterministic filter may classify this, but a human/source-level incident is not confirmed without provenance review"
+      "high_confidence_spam": "7-10 with at least two independent signal families; this is classifier confidence only, not a confirmed incident without source-level provenance."
     },
     "actions": {
       "clean": "Allow; preserve source attribution.",
       "low_confidence_spam": "Keep visible; this implementation does not hide low-confidence single-family matches.",
       "suspected_spam": "Quarantine from user-facing results pending source review; retain redacted evidence.",
-      "confirmed_spam": "Suppress from default results and record evidence; allow explicit safety/research review when user asks."
-    }
+      "high_confidence_spam": "Quarantine from default results; a human/source-level incident remains unconfirmed until provenance and impact are independently verified."
+    },
+    "evidence_rule": "Only a source-level record with independently retained provenance and reproducible impact may be marked confirmed in the incident ledger. The deterministic classifier never emits a confirmed incident label."
   },
   "false_positive_protections": [
     "Anti-gambling education, prevention, treatment, legal analysis, journalism, research, and user-requested criticism must not be classified as gambling promotion solely because they mention gambling terms.",
