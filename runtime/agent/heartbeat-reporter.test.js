@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { createHeartbeatReporter, registryUrl } = require('./heartbeat-reporter');
+const { resolveHeartbeatConfig } = require('./heartbeat-config');
 
 (async () => {
   const secret = 'runtime-heartbeat-test-secret-0000000000000000000000';
@@ -47,12 +48,47 @@ const { createHeartbeatReporter, registryUrl } = require('./heartbeat-reporter')
 
   await reporter.stop();
   assert.equal(reporter.isRunning(), false);
+
+  const unconfigured = resolveHeartbeatConfig({});
+  assert.equal(unconfigured.enabled, false);
+  assert.equal(unconfigured.agentId, 'nino-runtime-core');
+  assert.equal(unconfigured.intervalMs, 30000);
+
+  const configured = resolveHeartbeatConfig({
+    NINO_AGENT_REGISTRY_URL: 'https://registry.example.test',
+    NINO_AGENT_REGISTRY_KEY: secret,
+    NINO_RUNTIME_AGENT_ID: 'worker-production-01',
+    NINO_AGENT_EGRESS_HOSTS: '["api.github.com"]',
+    NINO_AGENT_HEARTBEAT_INTERVAL_MS: '45000',
+  });
+  assert.equal(configured.enabled, true);
+  assert.equal(configured.agentId, 'worker-production-01');
+  assert.deepEqual(Array.from(configured.egressHosts), ['api.github.com']);
+  assert.equal(configured.intervalMs, 45000);
+  assert.throws(() => resolveHeartbeatConfig({ NINO_AGENT_REGISTRY_URL: 'https://registry.example.test' }), /must be configured together/);
+  assert.throws(() => resolveHeartbeatConfig({ NINO_AGENT_REGISTRY_KEY: secret }), /must be configured together/);
+  assert.throws(() => resolveHeartbeatConfig({
+    NINO_AGENT_REGISTRY_URL: 'https://registry.example.test',
+    NINO_AGENT_REGISTRY_KEY: secret,
+    NINO_RUNTIME_AGENT_ID: '../other',
+  }), /NINO_RUNTIME_AGENT_ID is invalid/);
+  assert.throws(() => resolveHeartbeatConfig({
+    NINO_AGENT_REGISTRY_URL: 'https://registry.example.test',
+    NINO_AGENT_REGISTRY_KEY: secret,
+    NINO_AGENT_EGRESS_HOSTS: '{}',
+  }), /must be a JSON array/);
+  assert.throws(() => resolveHeartbeatConfig({
+    NINO_AGENT_REGISTRY_URL: 'https://registry.example.test',
+    NINO_AGENT_REGISTRY_KEY: secret,
+    NINO_AGENT_HEARTBEAT_INTERVAL_MS: '500',
+  }), /between 10000 and 300000/);
+
   assert.equal(registryUrl('http://127.0.0.1:8787'), 'http://127.0.0.1:8787/v1/agents/heartbeat');
   assert.throws(() => registryUrl('http://registry.example.test'), /HTTPS origin/);
   assert.throws(() => createHeartbeatReporter({
     url: 'https://registry.example.test', agentId: 'worker-one', secret: 'short',
   }), /32 bytes/);
-  console.log('runtime heartbeat reporter: 16 assertions passed');
+  console.log('runtime heartbeat reporter/config: 27 assertions passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
