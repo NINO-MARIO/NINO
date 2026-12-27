@@ -42,3 +42,12 @@
 - Reviewed statically: 10 agent/component paths and 18 source references. Runtime instances tested: 0. Provider instances verified: 0.
 - No malicious agent or confirmed spam sample is established by this static audit. `WORM-AGENT-CAPABILITY-001` tracks the evidence gap, not a proven intruder.
 - `evidence/validation.json` records what was and was not verified. Do not upgrade a planned regression case to pass without a recorded run and exact revision.
+
+
+## 2026-12-27 urgent House runtime visibility audit
+
+- **Confirmed worm: `WORM-HOUSE-RUNTIME-OBSERVABILITY-001`.** The checked-in `house/state.json` is dated 2026-12-20 and contains no live-agent inventory. `house/build.js` reads repository/GitHub state and latest Claude transcript token-usage metadata; it does not enumerate active provider/process instances.
+- House CI run `52051260332`, job `160942612427`, passed 332 assertions. This validates code contracts, not the identity or safety of currently running agents.
+- Render inventory showed `nino-proxy-oregon` as a model proxy, not an agent identity. Render log retrieval returned HTTP 503 and metrics were empty; actor/request attribution is unavailable.
+- **Current finding:** no malicious agent is confirmed. The number and identity of live agents remain **unknown**, not zero. Do not label any provider or agent as a rat without reproducible identity-bound evidence.
+- `house/build.js` and `house/rules.js` now expose this unknown state explicitly in House status rather than silently implying an empty/healthy runtime roster.
