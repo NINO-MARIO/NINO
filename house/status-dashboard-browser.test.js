@@ -28,6 +28,15 @@ async function runStatusDashboardBrowserTest(){
   assert.match(await page.locator('#svg-source').innerText(),/Browser verification/);
   assert.ok((await image.evaluate(i=>i.naturalWidth))>0,'uploaded model must render as an image');
 
+  const ledger={schema_version:1,updated_on:'2026-12-27',active_bugs:[{id:'BUG-TEST-1',type:'bug',status:'fix_in_progress',summary:'Preview rendering issue',evidence:[{kind:'test',url:'https://github.com/example/repo/actions/runs/1'}]}],active_worms:[{id:'WORM-TEST-1',type:'worm',status:'investigating',summary:'External AI handoff gap',evidence:[]}],resolved_bugs:[{id:'BUG-OLD-1',type:'bug',status:'resolved',summary:'Resolved regression',revision:'abc123',evidence:[]}],resolved_worms:[]};
+  await page.locator('#model-file').setInputFiles({name:'bugs-worms.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(ledger))});
+  await page.waitForFunction(()=>document.querySelector('#message').textContent.includes('Preview rendered'));
+  const ledgerSource=await page.locator('#svg-source').innerText();
+  assert.match(ledgerSource,/NINO Bugs &amp; Worms/,'ledger JSON must map to a named bug/worm dashboard');
+  assert.match(ledgerSource,/BUG-TEST-1/,'active bugs must be visible');
+  assert.match(ledgerSource,/WORM-TEST-1/,'active worms must be visible');
+  assert.match(ledgerSource,/BUG-OLD-1/,'resolved history must remain visible');
+
   const downloadPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'บันทึกไฟล์ SVG'}).click();
   const download=await downloadPromise;
