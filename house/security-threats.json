@@ -219,7 +219,9 @@
         "invalid per-instance HMAC",
         "stale or replayed nonce",
         "unknown agent_id",
-        "capability or egress claim outside configured allowlist"
+        "capability or egress claim outside configured allowlist",
+        "provider/model identity mismatch",
+        "context-class claim outside allowlist"
       ],
       "controls": [
         "unique per-instance secrets stored only in protected host environments",
@@ -227,7 +229,9 @@
         "60-second clock window and five-minute nonce replay cache",
         "server-enforced per-instance capability and egress allowlists",
         "operator-only status endpoint",
-        "unknown when no keys or fresh heartbeat are configured"
+        "unknown when no keys or fresh heartbeat are configured",
+        "bind each instance key to an expected provider and one or more allowed models",
+        "enforce allowlists for context classes as well as capabilities and egress"
       ],
       "incident_status": "control_implemented_pending_runtime_provisioning"
     }
