@@ -7,7 +7,7 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const {
   REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS,
-  TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
+  SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
 } = require('../merge-guard.js');
 
 let nextRunId = 1;
@@ -106,10 +106,13 @@ check('unknown diagnostics remain advisory', () => {
     assert.strictEqual(judge(allRequired().concat([run('New diagnostic check', status, conclusion)])).ok, true);
   }
 });
-check('Script Filter admission is always required; no historical bootstrap bypass', () => {
+check('trusted-base admission and Script Filter regression are separate required checks', () => {
+  assert.ok(REQUIRED_CHECKS.includes(SCRIPT_FILTER_REGRESSION));
   assert.ok(REQUIRED_CHECKS.includes(TRUSTED_PR_SCRIPT_ADMISSION));
-  assert.strictEqual(judge(allRequired().filter(x => x.name !== TRUSTED_PR_SCRIPT_ADMISSION)).ok, false);
-  assert.strictEqual(judge(allRequired().map(x => x.name === TRUSTED_PR_SCRIPT_ADMISSION ? run(x.name, 'completed', 'skipped') : x)).ok, false);
+  for (const name of [SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION]) {
+    assert.strictEqual(judge(allRequired().filter(x => x.name !== name)).ok, false, name + ' missing');
+    assert.strictEqual(judge(allRequired().map(x => x.name === name ? run(x.name, 'completed', 'skipped') : x)).ok, false, name + ' skipped');
+  }
 });
 check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths demand it', () => {
   assert.strictEqual(judge(allRequired().concat([run(FLUX_SIM_VARIANTS[0])]), { requireFluxSim: true }).ok, false);
