@@ -51,3 +51,10 @@
 - Render inventory showed `nino-proxy-oregon` as a model proxy, not an agent identity. Render log retrieval returned HTTP 503 and metrics were empty; actor/request attribution is unavailable.
 - **Current finding:** no malicious agent is confirmed. The number and identity of live agents remain **unknown**, not zero. Do not label any provider or agent as a rat without reproducible identity-bound evidence.
 - `house/build.js` and `house/rules.js` now expose this unknown state explicitly in House status rather than silently implying an empty/healthy runtime roster.
+
+
+## Doraemon scanner policy
+
+- `doraemon/` is the shared evidence-led scanner policy and registry layer. It extends the existing threat, spam and regression registers rather than replacing them.
+- Current implementation status: policy/configuration files added; autonomous live scanning and automatic quarantine enforcement are **not implemented** by this addition.
+- Live agent identity and count remain **UNKNOWN** until authenticated per-instance telemetry is connected. Empty Doraemon evidence files are not proof that no suspicious activity exists.
