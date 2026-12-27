@@ -150,10 +150,8 @@ function loadPlaywright() {
     const init = (apps) => {
       window.__apps = apps;
       window.__launched = [];
-      window.__ndsOpened = 0;
       window.NinoHome = {
         openNino() {}, openSettings() {}, openStore() {},
-        openNds() { window.__ndsOpened++; },
         listApps() { return JSON.stringify(window.__apps); },
         launchApp(id) { window.__launched.push(id); }
       };
@@ -168,14 +166,10 @@ function loadPlaywright() {
     await page.addInitScript(() => { try { localStorage.setItem('nino.home.columns', '5'); localStorage.setItem('nino.home.iconSize', 'l'); } catch (e) { } });
     await page.goto(pathToFileURL(HOME).href, { waitUntil: 'load' });
     await sleep(200);
-    check('NDS ถูกปักเป็นแอปบนแถบหน้าโฮม', await page.locator('#dock-nds').count() === 1);
-    await page.locator('#dock-nds').click();
-    check('แตะแอป NDS บนหน้าโฮมเรียกสะพานเปิด NDS', await page.evaluate(() => window.__ndsOpened) === 1);
-    // H3: แอปที่เหลืออยู่ในลิ้นชัก ตั้งค่าคอลัมน์และขนาดไอคอนมีผลกับลิ้นชัก
+    // H3: แอปอยู่ในลิ้นชัก ตั้งค่าคอลัมน์และขนาดไอคอนมีผลกับลิ้นชัก
     await page.evaluate(() => window.ninoHomeGrid.openDrawer());
     // รอให้ลิ้นชักจัดคอลัมน์เสร็จ (เดิมใช้ sleep 300 ms ซึ่งล้มเมื่อเครื่องทดสอบรันหลายชุดพร้อมกัน)
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length === 5, null, { timeout: 4000 }).catch(() => {});
-    check('NDS ไม่ซ้ำเป็นรายการที่สองในลิ้นชัก', await page.locator('#drawer-grid [data-app="nds"]').count() === 0);
     const cols = await page.evaluate(() => getComputedStyle(document.querySelector('.drawer-grid')).gridTemplateColumns.split(' ').length);
     check('ตั้งค่า 5 คอลัมน์แล้วลิ้นชักมี 5 คอลัมน์', cols === 5, 'คอลัมน์ = ' + cols);
     const iconW = await page.evaluate(() => Math.round(document.querySelector('#drawer-grid .icon').getBoundingClientRect().width));

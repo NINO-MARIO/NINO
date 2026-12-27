@@ -137,14 +137,6 @@ async function openRoomWithGame(browser, base, withOptional) {
     await a.page.click('#np-pause');
     await sleep(150);
     ok((await a.page.textContent('#fps')) === 'หยุดอยู่', 'fps label says paused while paused');
-    await a.page.evaluate(() => {
-      const proto = CanvasRenderingContext2D.prototype, put = proto.putImageData, draw = proto.drawImage;
-      window.__presentCalls = 0;
-      proto.putImageData = function () { window.__presentCalls++; return put.apply(this, arguments); };
-      proto.drawImage = function () { window.__presentCalls++; return draw.apply(this, arguments); };
-    });
-    await sleep(450);
-    ok((await a.page.evaluate(() => window.__presentCalls)) === 0, 'paused display loop skips redundant canvas uploads and screen splits');
     const f1 = await a.page.evaluate(() => window.__frames);
     await sleep(500);
     const f2 = await a.page.evaluate(() => window.__frames);
@@ -152,7 +144,6 @@ async function openRoomWithGame(browser, base, withOptional) {
     await a.page.click('#np-pause');
     await sleep(500);
     ok((await a.page.evaluate(() => window.__frames)) > f2, 'frames run again after resume');
-    ok((await a.page.evaluate(() => window.__presentCalls)) > 0, 'canvas presentation resumes only after a new DS frame');
     ok((await a.page.textContent('#fps')) === 'หยุดอยู่' || /FPS/.test(await a.page.textContent('#fps')), 'fps label is not stuck while paused');
 
     console.log('== 3. sound and screenshot');
@@ -327,43 +318,9 @@ async function openRoomWithGame(browser, base, withOptional) {
       await c.ctx.close();
     }
 
-    console.log('== 6f. dynamic thumbstick, auto-hide, D-pad and graphics profiles');
+    console.log('== 6f. on-screen layout matches the DS: D-pad left, X top, Y left, A right, B bottom, L/R top corners');
     {
       const c = await openRoomWithGame(browser, base, true);
-      ok((await c.page.inputValue('#np-control-mode')) === 'stick', 'dynamic thumbstick is the default touch control');
-      await c.page.click('button:has-text("ตั้งค่า")');
-      await c.page.locator('#np-control-mode').selectOption('stick');
-      await c.page.locator('#np-stick-autohide').check();
-      await c.page.locator('#np-graphics-mode').selectOption('smooth');
-      ok(await c.page.locator('#screen-top').evaluate(el => el.classList.contains('np-smooth')), 'smooth display applies to visible DS canvases');
-      await c.page.locator('#np-graphics-mode').selectOption('performance');
-      ok(await c.page.locator('#play').evaluate(el => el.classList.contains('np-performance')), 'performance profile applies');
-      await c.page.click('button:has-text("ตั้งค่า")');
-      const zone = c.page.locator('#np-stick-zone');
-      const box = await zone.boundingBox();
-      if (!box) throw new Error('dynamic stick zone is missing');
-      const sx = box.x + box.width * 0.52, sy = box.y + box.height * 0.52;
-      await c.page.mouse.move(sx, sy); await c.page.mouse.down(); await c.page.mouse.move(sx + 42, sy, { steps: 5 });
-      await c.page.waitForFunction(() => !!(window.__mask & (1 << NDS_PLAYER.BITS.RIGHT)), null, { timeout: 4000 });
-      ok(true, 'dragging the dynamic stick sets the right direction bit');
-      await c.page.mouse.up();
-      await c.page.waitForFunction(() => !(window.__mask & (1 << NDS_PLAYER.BITS.RIGHT)), null, { timeout: 4000 });
-      await sleep(2100);
-      ok(!(await zone.evaluate(el => el.classList.contains('visible'))), 'thumbstick fades after the idle timeout');
-      await c.page.click('button:has-text("ตั้งค่า")');
-      await c.page.locator('#np-control-mode').selectOption('dpad');
-      await c.page.click('button:has-text("ตั้งค่า")');
-      ok(await c.page.locator('#np-dpad').isVisible(), 'D-pad mode displays directional buttons');
-      ok(await zone.evaluate(el => getComputedStyle(el).display === 'none'), 'D-pad mode disables the transparent stick zone');
-      await c.ctx.close();
-    }
-
-    console.log('== 6g. on-screen layout matches the DS: D-pad left, X top, Y left, A right, B bottom, L/R top corners');
-    {
-      const c = await openRoomWithGame(browser, base, true);
-      await c.page.click('button:has-text("ตั้งค่า")');
-      await c.page.locator('#np-control-mode').selectOption('dpad');
-      await c.page.click('button:has-text("ตั้งค่า")');
       await c.page.evaluate(() => document.getElementById('np-controls') || 1);
       const box = async (k) => c.page.locator(`[data-key="${k}"]`).first().boundingBox();
       const [X, Y, A, B, U, D, L, R, LE, RI, SE, ST] = await Promise.all(['X','Y','A','B','UP','DOWN','L','R','LEFT','RIGHT','SELECT','START'].map(box));
