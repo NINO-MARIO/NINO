@@ -35,7 +35,7 @@ Each running instance must have a distinct key. The proxy reloads the registry a
 The Node runtime worker sends a heartbeat only when all three protected environment variables are present:
 
 - `NINO_AGENT_REGISTRY_URL`: HTTPS origin of the proxy, e.g. `https://nino-proxy-oregon.onrender.com`.
-- `NINO_AGENT_ID`: exact per-instance ID present in the server registry.
+- `NINO_RUNTIME_AGENT_ID`: exact per-instance ID present in the server registry.
 - `NINO_AGENT_REGISTRY_KEY`: the matching per-instance secret.
 
 Optional `NINO_AGENT_EGRESS_HOSTS` is a JSON array of hostnames and must remain within the server-side allowlist. `NINO_AGENT_HEARTBEAT_INTERVAL_MS` defaults to 30000 (allowed 10000–300000). If the three required variables are only partly set, the worker fails startup rather than silently pretending to be registered. With none configured, it records `runtime.agent_registry: unconfigured` and continues without claiming visibility.
