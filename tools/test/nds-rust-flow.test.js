@@ -41,7 +41,12 @@ async function injectFiles(page, selector, payloads) {
       const binary = atob(item.base64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      transfer.items.add(new File([bytes], item.name, { type: item.type || 'application/octet-stream' }));
+      const file = new File([], item.name, { type: item.type || 'application/octet-stream' });
+      const payload = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      /* WebKit hosted runners can reject Blob reads from synthetic DataTransfer files.
+         Supply the exact in-memory bytes through the same File API used by the app. */
+      Object.defineProperty(file, 'arrayBuffer', { configurable: true, value: () => Promise.resolve(payload.slice(0)) });
+      transfer.items.add(file);
     }
     input.value = ''; // allow a second selection after the prior invalid-file event
     input.files = transfer.files;
