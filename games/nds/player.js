@@ -81,6 +81,10 @@ var NDS_PLAYER = (function () {
       pair.classList.toggle('np-view-controller', settings.screenView === 'controller');
       pair.classList.toggle('np-view-touch', settings.screenView === 'touch');
     }
+    /* Keep the render loop's active page explicit; CSS visibility alone is not the source of truth. */
+    var topCanvas = $('screen-top'), bottomCanvas = $('screen-bottom');
+    if (topCanvas) topCanvas.setAttribute('data-nds-active', settings.screenView === 'controller' ? 'true' : 'false');
+    if (bottomCanvas) bottomCanvas.setAttribute('data-nds-active', settings.screenView === 'touch' ? 'true' : 'false');
     var viewHost = $('play');
     if (viewHost) {
       viewHost.classList.toggle('np-view-controller', settings.screenView === 'controller');
