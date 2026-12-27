@@ -226,6 +226,9 @@ function collectFacts(mode) {
     git: isCi && g ? Object.assign({}, g, { upstream: null, ahead: null }) : g,
     handoff: g ? { lastCommitDate: g.handoffLastCommit } : null,
     gh: gh, sources: sources,
+    // No authenticated live-agent registry is connected to this House runtime.
+    // An empty entries array is NOT evidence that there are zero active agents.
+    runtimeAgents: { status: 'unknown', evidenceVerified: false, source: 'no-live-runtime-registry', observedAt: now, activeAgentCount: null, entries: [], reason: 'This snapshot does not collect live process/provider heartbeats.' },
     inbox: isCi ? null : collectInbox(),
     context: isCi ? null : collectContext(),
   };
@@ -252,6 +255,7 @@ function buildState(facts) {
       takenAt: facts.gh.takenAt || null, openPulls: facts.gh.openPulls, mainRuns: latestPerWorkflow(facts.gh.mainRuns) } : null,
     inbox: facts.inbox,
     context: facts.context,
+    runtimeAgents: facts.runtimeAgents || { status: 'unknown', evidenceVerified: false, source: 'no-live-runtime-registry', observedAt: facts.now || null, activeAgentCount: null, entries: [], reason: 'No authenticated live-agent registry was supplied to House.' },
     issueLedger: readIssueLedger(),
   };
 }
@@ -270,6 +274,17 @@ function markdown(state) {
   if (state.sources) lines.push('_แหล่งข้อมูล: git ' + state.sources.git + ' · ls-remote ' + state.sources.lsRemote + ' · GitHub ' + state.sources.github + '_');
   if (!state.alerts.length) lines.push('ไม่มีการแจ้งเตือน');
   state.alerts.forEach(a => lines.push('- **[' + SEV_LABEL[a.sev] + '] ' + a.title + '**' + (a.detail ? ' ' + a.detail : '')));
+  const runtime = state.runtimeAgents;
+  lines.push('', '### Agent Runtime');
+  if (!runtime || runtime.status !== 'observed' || runtime.evidenceVerified !== true) {
+    lines.push('- **[UNKNOWN]** ยังยืนยันรายชื่อและจำนวน Agent ที่กำลังทำงานจริงไม่ได้');
+    lines.push('- จำนวน Agent ที่ active: ไม่ทราบ (ห้ามตีความเป็น 0)');
+    lines.push('- แหล่งข้อมูล: ' + String(runtime && runtime.source || 'no-live-runtime-registry'));
+    if (runtime && runtime.reason) lines.push('- ข้อจำกัด: ' + String(runtime.reason));
+  } else {
+    lines.push('- **[OBSERVED]** ตรวจ snapshot ที่ยืนยันหลักฐานแล้ว ณ ' + String(runtime.observedAt || 'เวลาไม่ระบุ'));
+    lines.push('- จำนวน Agent ที่ active: ' + String(runtime.activeAgentCount));
+  }
   const ledger = state.issueLedger;
   if (ledger) {
     const bugCount = ledger.active_bugs.length, wormCount = ledger.active_worms.length;
