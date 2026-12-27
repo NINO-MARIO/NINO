@@ -94,3 +94,8 @@ A subsequent status may compare with a previous snapshot only if that snapshot i
 - Cleanup runs only after confirmed display, deletes only the generated session data, and leaves a minimal audit result.
 - Failure paths preserve evidence for bounded recovery.
 - Status remains read-only and creates no Issues/PRs/tasks.
+
+
+## Checkpoint synchronization for repository status
+
+For NINO, use [the Main-Anchored Checkpoint Synchronization Policy](../../../../docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md). Fetch live main and the complete open-PR inventory at report time; record the full `snapshot_main_sha` and UTC `observed_at`; re-fetch volatile sources before display. A checkpoint SHA is historical evidence, never a base selector. If main moves during capture, rebuild the snapshot or mark it stale/partial. Keep application source, docs-only checkpoint commits, and build artifact source revisions distinct.
