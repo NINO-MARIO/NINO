@@ -139,7 +139,7 @@
       "rationale": "Keep the heartbeat identity bound to the actual runtime worker ID and prevent partial configuration, missing GitHub/registry egress, or under-reported optional Browserless egress.",
       "reuse_check": "Pure Node configuration helper used by the existing runtime worker and existing heartbeat reporter; no new service, database, dependency or background process.",
       "tests": [
-        "runtime/agent/heartbeat-reporter.test.js"
+        "house/test.js"
       ]
     }
   ]
