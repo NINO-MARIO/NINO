@@ -3,7 +3,7 @@
 ## Current operational checkpoint — 2026-12-27 (verified after PR #510 merge)
 
 - Repository: `NINO-MARIO/NINO`.
-- Live `main` SHA: `f769287f75c501dcfc094b456ad4fe583f1b296a`.
+- Main SHA at the last application-code merge: `f769287f75c501dcfc094b456ad4fe583f1b296a`. This PR #511 changes only these state documents; after it merges, live `main` may advance by a docs-only commit. Always fetch live `main` at session start rather than treating a stored SHA as current.
 - Open PR inventory: exactly one open PR, #508. No Issues or task cards were created for the Watchdog repairs.
 - Watchdog repair chain:
   - [PR #507](https://github.com/NINO-MARIO/NINO/pull/507) merged as `00a2b120654563835ea30629775021fc2b9e6687` (NDS real Rust/WASM player integration and Android/Flux-Sim guard repair).
