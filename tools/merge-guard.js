@@ -7,7 +7,8 @@ const FLUX_SIM_VARIANTS = Object.freeze([
   FLUX_SIM + ' (API 34)',
   FLUX_SIM + ' (API 35)',
 ]);
-const TRUSTED_PR_SCRIPT_ADMISSION = 'Script Filter regression tests';
+const SCRIPT_FILTER_REGRESSION = 'Script Filter regression tests';
+const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const NDS_REQUIRED_CHECKS = Object.freeze([
   'NDS browser suite (chromium)',
   'NDS browser suite (firefox)',
@@ -21,6 +22,7 @@ const REQUIRED_CHECKS = Object.freeze([
   'Terminal Agent browser integration',
   'Static checks and tests',
   'CodeQL (javascript-typescript)',
+  SCRIPT_FILTER_REGRESSION,
   TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
   'Android local unit tests (PR only)',
@@ -160,6 +162,7 @@ module.exports = {
   FLUX_SIM: FLUX_SIM,
   FLUX_SIM_VARIANTS: FLUX_SIM_VARIANTS,
   NDS_REQUIRED_CHECKS: NDS_REQUIRED_CHECKS,
+  SCRIPT_FILTER_REGRESSION: SCRIPT_FILTER_REGRESSION,
   TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
   judge: judge,
   judgeBase: judgeBase,
