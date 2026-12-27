@@ -110,7 +110,7 @@
     {
       "id": "VAL-AGENT-CAPABILITY-AUDIT",
       "status": "implemented_pending_ci",
-      "method": "New read-only tools/agent-capability-audit.js validates every agent's source paths, evidence-index bindings, targeted regression cases and existing test files; it rejects passed cases without tested_sha/evidence_ref and confirmed agents without reproducible evidence. House CI invokes its negative-fixture tests."
+      "method": "New read-only tools/agent-capability-audit.js validates every agent's source paths, rejects symlinked/external files, requires evidence-index bindings and targeted existing tests, enforces valid 40-character SHA plus evidence references for passed cases, and requires matching passed tests for confirmed/cleared rat states. Negative fixtures cover missing tests, invalid SHA and symlink source. Exact-head CI remains pending."
     },
     {
       "id": "VAL-STATUS-TOKEN-ISOLATION",
