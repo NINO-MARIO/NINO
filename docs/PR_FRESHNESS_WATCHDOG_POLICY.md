@@ -6,7 +6,7 @@ The watchdog is a read-only drift detector. It answers whether open pull request
 ## Evidence protocol
 1. Read the live `main` branch and validate its full 40-character commit SHA.
 2. Enumerate every open PR using bounded pagination. Hitting the page limit, receiving malformed data, or seeing an incomplete page is a failed scan.
-3. For each PR, compare the exact observed head SHA against live `main`. Validate compare status, non-negative integer `behind_by`, compare base SHA, merge-base SHA, and exact head SHA. Use the shared repository-topology reconciliation rules; do not infer ancestry from PR numbers, historical base branches, or event payloads.
+3. For each PR, call the Compare endpoint with the exact observed head SHA in the URL. Validate compare status, non-negative integer `behind_by`, compare base SHA, and merge-base SHA. Bind the requested URL head SHA to the PR snapshot; GitHub's Compare REST response has no top-level `head_commit` field, so do not invent or require one. Use the shared repository-topology reconciliation rules; do not infer ancestry from PR numbers, historical base branches, or event payloads.
 4. Re-read live `main` and the complete open-PR inventory after comparisons. If either changed, discard the entire scan and fail; never publish a partial result as current.
 5. For `pull_request_target`, validate the event PR number/base/head, compare that exact head, then re-fetch the same PR and `main`. Any identity movement invalidates the result. For `push`, `schedule`, and `workflow_dispatch`, scan the complete open-PR inventory.
 6. Keep the report explicit about current, stale, skipped, unknown, and failed states. API errors, malformed SHA values, missing compare fields, and unknown ancestry fail closed with an actionable diagnostic.
@@ -14,7 +14,8 @@ The watchdog is a read-only drift detector. It answers whether open pull request
 ## Regression requirements
 - Test the pure ancestry assessor for exact-main ancestry, behind/diverged histories, stale compare bases, wrong merge bases, retired base refs, and malformed evidence.
 - Test the executable `run()` entrypoint for `pull_request_target` and non-PR event paths (`push`, `schedule`, and `workflow_dispatch`). This catches environment wiring and dispatch errors that helper-only tests cannot see.
-- Mock GitHub API responses; tests must not require network access, repository credentials, or mutate refs.
+- Mock GitHub API responses using the actual Compare REST response shape (`base_commit`, `merge_base_commit`, `status`, `behind_by`, `commits`; no `head_commit`); tests must not require network access, repository credentials, or mutate refs.
+- Include a non-PR inventory test with at least one open PR so the post-merge push path exercises the Compare endpoint and complete-inventory recheck.
 - Run the watchdog regression suite in the required Static checks and tests workflow before merge.
 
 ## Merge and recovery contract

@@ -6,7 +6,7 @@ const path=require('node:path');
 const {assessPullRequest,run}=require('../ci/pr-freshness.js');
 let passed=0;function check(name,fn){fn();passed++;console.log('ok   '+name);}
 const sha=n=>String(n).padStart(40,'0');
-const compare=(status,behind,mergeBase,base=sha(1))=>({status,behind_by:behind,base_commit:{sha:base},merge_base_commit:{sha:mergeBase},head_commit:{sha:sha(3)}});
+const compare=(status,behind,mergeBase,base=sha(1))=>({status,behind_by:behind,base_commit:{sha:base},merge_base_commit:{sha:mergeBase},requested_head_sha:sha(3),commits:[]});
 check('PR on main with exact live ancestry passes',()=>assert.equal(assessPullRequest({eventBaseRef:'main',eventBaseSha:sha(1),liveBaseSha:sha(1),comparison:compare('ahead',0,sha(1))}).stale,false));
 check('main moved after event invalidates freshness',()=>{const r=assessPullRequest({eventBaseRef:'main',eventBaseSha:sha(1),liveBaseSha:sha(2),comparison:compare('ahead',0,sha(2),sha(2))});assert.equal(r.stale,true);assert.match(r.reasons.join(' '),/base snapshot does not match current main/);});
 check('PR based on a retired feature branch is flagged even when head contains live main',()=>{const r=assessPullRequest({eventBaseRef:'legacy-parent',eventBaseSha:sha(1),liveBaseSha:sha(2),comparison:compare('ahead',0,sha(2))});assert.equal(r.stale,true);assert.match(r.reasons.join(' '),/does not target the moving main base/);});
@@ -15,13 +15,14 @@ check('diverged history is detected',()=>assert.equal(assessPullRequest({liveBas
 check('head ahead of live main is current only when merge-base equals main',()=>assert.equal(assessPullRequest({liveBaseSha:sha(1),comparison:compare('ahead',0,sha(1))}).stale,false));
 check('comparison against a stale base SHA is detected',()=>{const r=assessPullRequest({liveBaseSha:sha(1),comparison:compare('ahead',0,sha(1),sha(2))});assert.equal(r.stale,true);assert.match(r.reasons.join(' '),/did not use the exact current main SHA/);});
 check('wrong merge-base is detected even when behind count is zero',()=>{const r=assessPullRequest({liveBaseSha:sha(1),comparison:compare('ahead',0,sha(2))});assert.equal(r.stale,true);assert.match(r.reasons.join(' '),/does not descend from the exact current main base/);});
+check('compare request must bind the exact PR head SHA',()=>assert.throws(()=>assessPullRequest({eventHeadSha:sha(4),liveBaseSha:sha(1),comparison:compare('ahead',0,sha(1))}),/exact PR head SHA/));
 check('malformed live main SHA fails closed',()=>assert.throws(()=>assessPullRequest({liveBaseSha:'bad',comparison:compare('ahead',0,sha(1))}),/SHA/));
-check('missing or malformed compare data fails closed',()=>{assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:null}),/compare response/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:compare('behind',-1,sha(1))}),/behind_by/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,merge_base_commit:{sha:sha(1)}}}),/base SHA/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,base_commit:{sha:sha(1)}}}),/merge-base SHA/);});
+check('missing or malformed compare data fails closed',()=>{assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:null}),/compare response/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:compare('behind',-1,sha(1))}),/behind_by/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,merge_base_commit:{sha:sha(1)},requested_head_sha:sha(3)}}),/base SHA/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,base_commit:{sha:sha(1)},requested_head_sha:sha(3)}}),/merge-base SHA/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,base_commit:{sha:sha(1)},merge_base_commit:{sha:sha(1)}}}),/exact head SHA/);});
 console.log('Moving-main PR freshness watchdog tests: '+passed+' passed');
 
 const mainSha=sha(10), headSha=sha(11);
 function mockResponse(body){return {ok:true,status:200,json:async()=>body};}
-async function exerciseEntrypoint(eventName,event,expectedCalls){
+async function exerciseEntrypoint(eventName,event,expectedCalls,openPrs=[]){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nino-freshness-'));
   const eventPath=path.join(dir,'event.json'), summaryPath=path.join(dir,'summary.md');
   fs.writeFileSync(eventPath,JSON.stringify(event));
@@ -32,8 +33,8 @@ async function exerciseEntrypoint(eventName,event,expectedCalls){
   global.fetch=async url=>{
     const value=String(url);calls.push(value);
     if(value.endsWith('/branches/main')) return mockResponse({commit:{sha:mainSha}});
-    if(value.includes('/compare/main...')) return mockResponse({status:'ahead',behind_by:0,base_commit:{sha:mainSha},merge_base_commit:{sha:mainSha},head_commit:{sha:headSha}});
-    if(value.includes('/pulls?state=open&per_page=100&page=')) return mockResponse([]);
+    if(value.includes('/compare/main...')) return mockResponse(eventName==='pull_request_target'?{status:'ahead',behind_by:0,base_commit:{sha:mainSha},merge_base_commit:{sha:mainSha},commits:[]}:{status:'diverged',behind_by:1,base_commit:{sha:mainSha},merge_base_commit:{sha:sha(9)},commits:[]});
+    if(value.includes('/pulls?state=open&per_page=100&page=')) return mockResponse(openPrs);
     if(value.endsWith('/pulls/42')) return mockResponse({number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}});
     throw new Error('Unexpected GitHub API request: '+value);
   };
@@ -45,6 +46,7 @@ async function exerciseEntrypoint(eventName,event,expectedCalls){
     assert.equal(calls.length,expectedCalls,'unexpected API call count for '+eventName);
     const summary=fs.readFileSync(summaryPath,'utf8');
     if(eventName==='pull_request_target') assert.match(summary,/PR base freshness: current/);
+    else if(openPrs.length) {assert.match(summary,/Open PRs inspected: 1/);assert.match(summary,/Needs base migration\/refresh: 1/);}
     else assert.match(summary,/Open PRs inspected: 0/);
   }finally{
     global.fetch=originalFetch;console.log=originalLog;console.warn=originalWarn;console.error=originalError;
@@ -53,7 +55,7 @@ async function exerciseEntrypoint(eventName,event,expectedCalls){
   }
 }
 (async()=>{
-  await exerciseEntrypoint('push',{ref:'refs/heads/main',after:mainSha},4);
+  await exerciseEntrypoint('push',{ref:'refs/heads/main',after:mainSha},5,[{number:42,state:'open',base:{ref:'main',sha:sha(9)},head:{sha:headSha}}]);
   await exerciseEntrypoint('schedule',{schedule:'17 3 * * *'},4);
   await exerciseEntrypoint('workflow_dispatch',{inputs:{}},4);
   await exerciseEntrypoint('pull_request_target',{pull_request:{number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}}},4);
