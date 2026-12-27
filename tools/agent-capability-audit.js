@@ -12,10 +12,32 @@ function inside(root, relative) {
   return target.startsWith(root + path.sep) && target !== root;
 }
 
+function safeRegularFile(root, relative) {
+  if (!inside(root, relative)) return false;
+  const target = path.resolve(root, relative);
+  try {
+    const stat = fs.lstatSync(target);
+    if (!stat.isFile() || stat.isSymbolicLink()) return false;
+    const realRoot = fs.realpathSync(root);
+    const realTarget = fs.realpathSync(target);
+    return realTarget.startsWith(realRoot + path.sep);
+  } catch (_) {
+    return false;
+  }
+}
+
+function validSha(value) {
+  return typeof value === 'string' && /^[a-f0-9]{40}$/i.test(value);
+}
+
+function validTimestamp(value) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
 function readJson(root, relative, errors) {
   const target = path.resolve(root, relative);
-  if (!inside(root, relative)) {
-    errors.push('path escapes repository: ' + relative);
+  if (!safeRegularFile(root, relative)) {
+    errors.push('missing, unsafe, symlinked or external file: ' + relative);
     return null;
   }
   try {
@@ -60,24 +82,24 @@ function audit(options = {}) {
     if (typeof agent.writes !== 'string' || !agent.writes.trim()) errors.push(agent.agent_id + ' is missing write scope');
     if (!RAT_STATES.has(agent.rat_state)) errors.push(agent.agent_id + ' has an invalid rat_state');
     if (agent.rat_state === 'suspected' &&
-        (!Array.isArray(agent.evidence) || !agent.evidence.length || !agent.observed_at)) {
+        (!Array.isArray(agent.evidence) || !agent.evidence.length || !validTimestamp(agent.observed_at))) {
       errors.push(agent.agent_id + ' cannot be suspected without observed evidence and observed_at');
     }
     if (agent.rat_state === 'confirmed') {
-      if (!Array.isArray(agent.evidence) || !agent.evidence.length || !agent.reproduced_at || !agent.tested_sha) {
+      if (!Array.isArray(agent.evidence) || !agent.evidence.length || !validTimestamp(agent.reproduced_at) || !validSha(agent.tested_sha)) {
         errors.push(agent.agent_id + ' cannot be confirmed without evidence, reproduced_at and tested_sha');
       } else confirmedAgents.add(agent.agent_id);
     }
     if (agent.rat_state === 'cleared' &&
         (!Array.isArray(agent.clearance_evidence) || !agent.clearance_evidence.length ||
-         !agent.cleared_at || !agent.tested_sha)) {
+         !validTimestamp(agent.cleared_at) || !validSha(agent.tested_sha))) {
       errors.push(agent.agent_id + ' cannot be cleared without clearance_evidence, cleared_at and tested_sha');
     }
 
     const components = String(agent.component || '').split(';').map(x => x.trim()).filter(Boolean);
     if (!components.length) errors.push(agent.agent_id + ' has no component source path');
     for (const component of components) {
-      if (!inside(root, component) || !fs.existsSync(path.resolve(root, component))) {
+      if (!safeRegularFile(root, component)) {
         errors.push(agent.agent_id + ' references a missing/unsafe component: ' + component);
       }
       const indexed = (Array.isArray(sources) ? sources : []).some(source =>
@@ -93,6 +115,11 @@ function audit(options = {}) {
         !linkedCases.some(testCase => testCase.status === 'passed' &&
           testCase.tested_sha === agent.tested_sha && testCase.evidence_ref)) {
       errors.push(agent.agent_id + ' cannot be confirmed without a matching passed regression case on the same SHA');
+    }
+    if (agent.rat_state === 'cleared' &&
+        !linkedCases.some(testCase => testCase.status === 'passed' &&
+          testCase.tested_sha === agent.tested_sha && testCase.evidence_ref)) {
+      errors.push(agent.agent_id + ' cannot be cleared without a matching passed regression case on the same SHA');
     }
   }
 
@@ -111,11 +138,11 @@ function audit(options = {}) {
       continue;
     }
     for (const testPath of testCase.test_paths) {
-      if (!inside(root, testPath) || !fs.existsSync(path.resolve(root, testPath))) {
+      if (!safeRegularFile(root, testPath)) {
         errors.push(testCase.id + ' references a missing/unsafe test path: ' + testPath);
       }
     }
-    if (testCase.status === 'passed' && (!testCase.tested_sha || !testCase.evidence_ref)) {
+    if (testCase.status === 'passed' && (!validSha(testCase.tested_sha) || typeof testCase.evidence_ref !== 'string' || !testCase.evidence_ref.trim())) {
       errors.push(testCase.id + ' cannot be passed without tested_sha and evidence_ref');
     }
   }
