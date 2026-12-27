@@ -80,7 +80,7 @@
     var quarantine = familyCount >= 2 && score >= 5;
     var category = 'clean';
     if (quarantine && gambling && (promo || cta || affiliate)) category = 'gambling_promotion';
-    else if (quarantine && score >= 7) category = 'confirmed_spam';
+    else if (quarantine && score >= 7) category = 'high_confidence_spam';
     else if (quarantine) category = 'suspected_spam';
     else if (familyCount || score) category = 'low_confidence_spam';
 
@@ -95,7 +95,7 @@
 
   function filter(items, query) {
     var kept = [], quarantined = [], counts = {
-      checked: 0, kept: 0, quarantined: 0, gambling_promotion: 0, confirmed_spam: 0, suspected_spam: 0
+      checked: 0, kept: 0, quarantined: 0, gambling_promotion: 0, high_confidence_spam: 0, suspected_spam: 0
     };
     (Array.isArray(items) ? items : []).forEach(function (item) {
       counts.checked += 1;
@@ -104,7 +104,7 @@
         quarantined.push({ source: String(item && item.src || '').slice(0, 60), category: result.category, score: result.score, families: result.families });
         counts.quarantined += 1;
         if (result.category === 'gambling_promotion') counts.gambling_promotion += 1;
-        if (result.category === 'confirmed_spam') counts.confirmed_spam += 1;
+        if (result.category === 'high_confidence_spam') counts.high_confidence_spam += 1;
         if (result.category === 'suspected_spam') counts.suspected_spam += 1;
       } else {
         kept.push(item);
