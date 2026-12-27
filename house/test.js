@@ -16,6 +16,7 @@ const campus = require('./learning-campus-model.js');
 const miniAgent = require('./mini-agent-protocol.js');
 const agentResources = require('./agent-resource-model.js');
 require('./status-dashboard-svg.test.js');
+require('./status-dashboard-viewer.test.js');
 
 let passed = 0;
 function check(name, fn) {
