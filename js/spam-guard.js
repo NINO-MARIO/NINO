@@ -3,12 +3,12 @@
 
   var GAMBLING = [
     'เครดิตฟรี', 'เว็บพนัน', 'พนันออนไลน์', 'คาสิโน', 'บาคาร่า', 'สล็อต', 'แทงบอลออนไลน์',
-    'เดิมพันกีฬา', 'แทงหวย', 'หวยออนไลน์', 'แทงบอล', 'รับโบนัสฝากแรก', 'casino', 'gambling',
+    'เดิมพันกีฬา', 'แทงหวย', 'หวยออนไลน์', 'แทงบอล', 'casino', 'gambling',
     'sportsbook', 'betting', 'slot machine', 'free bets', 'online betting'
   ];
   var PROMO = [
     'รับเครดิตฟรี', 'เครดิตฟรีทันที', 'โบนัสฝากแรก', 'โบนัสสมาชิกใหม่', 'ฝากแรก', 'ฝากถอน',
-    'รับโบนัส', 'โบนัสฟรี', 'เครดิตฟรี', 'free credit', 'no deposit bonus', 'welcome bonus',
+    'รับโบนัส', 'โบนัสฟรี', 'free credit', 'no deposit bonus', 'welcome bonus',
     'deposit bonus', 'claim bonus', 'win big', 'guaranteed win'
   ];
   var CTA = [
