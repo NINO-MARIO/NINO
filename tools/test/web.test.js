@@ -857,6 +857,47 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   require('../../house/clone-thinking-bus-adapter.test.js');
   require('../../house/repo-work-council.test.js');
 
+  console.log('== spam and gambling promotion guard');
+  {
+    const guard = require(path.join(ROOT, 'js/spam-guard.js'));
+    const singleKeyword = guard.classify({ src: 'DuckDuckGo', title: 'เครดิตฟรี', text: 'คำอธิบายทั่วไป', url: 'https://example.org/info' }, 'ค้นข้อมูล');
+    ok(singleKeyword.quarantine === false, 'one gambling-adjacent phrase is not sufficient to quarantine');
+    const promo = guard.classify({
+      src: 'DuckDuckGo', title: 'เว็บพนัน รับเครดิตฟรี โบนัสฝากแรก',
+      text: 'สมัครเลย คลิกที่นี่ ฝากเงินวันนี้', url: 'https://promo.example.invalid/?aff_id=123'
+    }, 'ค้นหา');
+    ok(promo.category === 'gambling_promotion' && promo.quarantine === true,
+      'multi-family gambling promotion with CTA and affiliate link is quarantined');
+    const research = guard.classify({
+      src: 'Wikipedia', title: 'รายงานวิจัยปัญหาการพนันออนไลน์',
+      text: 'การป้องกัน ผลกระทบทางสาธารณสุข และแนวทางบำบัดผู้มีปัญหาการพนัน',
+      url: 'https://example.org/research'
+    }, 'วิจัยการป้องกันการพนัน');
+    ok(research.quarantine === false && research.educational_context === true,
+      'anti-gambling and public-health research is preserved');
+    const ordinary = guard.classify({
+      src: 'Example', title: 'คู่มือความปลอดภัยเว็บ',
+      text: 'บทความให้ความรู้ ไม่มีลิงก์สมัครหรือคำชักชวน', url: 'https://example.org'
+    }, 'ความปลอดภัย');
+    ok(ordinary.quarantine === false, 'ordinary informational result is preserved');
+    const filtered = guard.filter([
+      { src: 'A', title: 'คาสิโน สมัครเลย', text: 'ฝากเงิน รับโบนัส', url: 'https://casino.example.invalid/?ref=abc' },
+      { src: 'B', title: 'กฎหมายป้องกันการพนัน', text: 'รายงานเพื่อการศึกษา', url: 'https://law.example.org' }
+    ], 'ข่าวกฎหมาย');
+    ok(filtered.items.length === 1 && filtered.quarantined.length === 1 &&
+      filtered.items[0].src === 'B', 'filter returns only safe items and a redacted quarantine record');
+    ok(JSON.stringify(filtered.quarantined).indexOf('casino.example') < 0,
+      'quarantine telemetry does not expose the suspicious destination URL');
+  }
+
+  console.log('== shared spam guard is loaded before the web search pipeline');
+  {
+    const html = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+    ok(html.indexOf('./js/spam-guard.js') >= 0 &&
+      html.indexOf('./js/spam-guard.js') < html.indexOf('./js/web-search.js'),
+      'chat loads the spam guard before the web search consumer');
+  }
+
   console.log('\npassed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);
 })();
