@@ -53,6 +53,35 @@
       "revision": "d619a74903120bc2396823f60afbe8534072e0a2",
       "owner": "status-reporting",
       "next_step": "Verify the browser preview on the final exact-head revision and integrate the viewer into the actual status response path."
+    },
+    {
+      "id": "BUG-ANDROID-001",
+      "type": "bug",
+      "summary": "Flux-Sim Android emulator jobs fail to produce the required post-tap UI snapshot after ADB transport instability.",
+      "status": "confirmed",
+      "severity": "high",
+      "location": ".github/workflows/android-sim.yml; tools/ci/lib/adb-guard.sh; tools/ci/sim-test.sh",
+      "evidence": [
+        {
+          "kind": "workflow_failure",
+          "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037"
+        },
+        {
+          "kind": "api_35_job",
+          "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037/job/160690848863"
+        },
+        {
+          "kind": "api_34_job",
+          "url": "https://github.com/NINO-MARIO/NINO/actions/runs/51972650037/job/160690849149"
+        },
+        {
+          "kind": "observed_errors",
+          "detail": "ADB reports device offline/error: closed; sim-out/ui-after-tap.xml is missing; snapshot guard correctly fails closed."
+        }
+      ],
+      "revision": "7ba3939646470e1137e26e385ec20fa9c52cbf58",
+      "owner": "android-emulator-ci",
+      "next_step": "Investigate emulator/ADB transport instability and snapshot sequencing; preserve fail-closed behavior until a real snapshot is obtained."
     }
   ],
   "active_worms": [
