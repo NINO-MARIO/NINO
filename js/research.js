@@ -11,9 +11,12 @@ if(window.ninoWeb){try{web=await window.ninoWeb.search(q,{deep:true,wiki:false,p
 var rs=await Promise.all([se(q).catch(function(e){errs.push(e.message);return[];})]);
 out=web.slice();rs.forEach(function(a){out=out.concat(a);});
 if(window.ninoWeb&&window.ninoWeb.localHits){try{out=out.concat(window.ninoWeb.localHits(q));}catch(e){errs.push('ฐานข้อมูลภายใน/ห้องสมุด: '+String(e&&e.message||e).slice(0,140));}}
+var screening=window.ninoSpamGuard?window.ninoSpamGuard.filter(out,q):{items:out,quarantined:[],counts:{checked:out.length,kept:out.length,quarantined:0}};
+out=screening.items;
+if(screening.counts.quarantined)errs.push('กักกันผลค้นหาที่มีสัญญาณสแปมหรือโฆษณา '+screening.counts.quarantined+' รายการ');
 var google=!!(web&&web.google);
 if(!google)errs.push('ไม่มีแหล่งจาก Google (ใช้คีย์ Gemini หรือใส่ cx/API Key ที่ปุ่ม G) ผลจึงมาจาก DuckDuckGo ห้องสมุดและฐานข้อมูลภายในเป็นหลัก อาจตื้น');
-return{srcs:out,errs:errs,google:google};}
+return{srcs:out,errs:errs,google:google,screening:screening.counts,quarantined:screening.quarantined};}
 var SYS='คุณคือนักวิจัยสูตรโค้ดดิง ใช้ "แหล่งข้อมูล" ที่ให้เท่านั้น ห้ามใช้ความรู้นอกแหล่ง ทุกข้อใน steps และ cautions ต้องมี "quote" = ข้อความคัดลอกตรงตัวจากแหล่ง (ไม่เกิน 160 ตัวอักษร ห้ามแปล ห้ามเรียบเรียงใหม่) และ "src" = เลข [n] ของแหล่งนั้น ถ้าหาข้อความรองรับไม่ได้ให้ตัดข้อนั้นทิ้ง ไม่ต้องเดา ตัวอย่างโค้ด example ใส่เฉพาะโค้ดที่อยู่ในแหล่งตรงตัว ถ้าไม่มีให้เป็น "" ตอบ JSON เดียว: {"name":"ชื่ออังกฤษตัวเล็ก-ขีดกลาง","desc":"คำอธิบายสั้น 1 บรรทัดภาษาไทย","steps":[{"text":"ขั้นตอนภาษาไทย","quote":"คัดลอกตรงตัวจากแหล่ง","src":1}],"example":{"code":"โค้ดจากแหล่ง","src":1},"cautions":[{"text":"ข้อควรระวังภาษาไทย","quote":"คัดลอกตรงตัวจากแหล่ง","src":1}],"sources":["URL ที่ใช้จริง คัดลอกจากแหล่งข้อมูลเท่านั้น"]}';
 
 function prompt(t,s){return 'หัวข้อ: '+t+'\n\n'+s.map(function(x,i){return '['+(i+1)+'] '+x.src+' — '+x.title+'\nURL: '+x.url+'\n'+x.text;}).join('\n\n');}
