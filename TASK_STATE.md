@@ -1,34 +1,37 @@
 # NINO Task State
 
-## Current operational checkpoint — 2026-12-27 (verified after PR #510 merge)
+## Current operational checkpoint — 2026-12-27 (captured from live main)
 
 - Repository: `NINO-MARIO/NINO`.
-- Main SHA at the last application-code merge: `f769287f75c501dcfc094b456ad4fe583f1b296a`. This PR #511 changes only these state documents; after it merges, live `main` may advance by a docs-only commit. Always fetch live `main` at session start rather than treating a stored SHA as current.
-- Open PR inventory: exactly one open PR, #508. No Issues or task cards were created for the Watchdog repairs.
-- Watchdog repair chain:
-  - [PR #507](https://github.com/NINO-MARIO/NINO/pull/507) merged as `00a2b120654563835ea30629775021fc2b9e6687` (NDS real Rust/WASM player integration and Android/Flux-Sim guard repair).
-  - [PR #509](https://github.com/NINO-MARIO/NINO/pull/509) merged as `ab7191214972ed12b6827e9bd3666813d6c7b113` (repair undeclared live-main SHA variable; add executable event-path tests and Watchdog/conveyor policies).
-  - [PR #510](https://github.com/NINO-MARIO/NINO/pull/510) merged as `f769287f75c501dcfc094b456ad4fe583f1b296a` (align the Watchdog with the actual GitHub Compare REST response; bind exact head SHA through the compare URL and PR snapshot).
-- Current Watchdog behavior is verified on live `main`:
-  - [PR Freshness Watchdog run #1311](https://github.com/NINO-MARIO/NINO/actions/runs/52047101043) completed successfully on the live main SHA.
-  - It scanned the complete open-PR inventory and emitted one warning for PR #508; the scan itself did not fail.
-  - GitHub Compare REST has no top-level `head_commit`; the Watchdog no longer assumes that field.
-  - Regression suite: 11 ancestry/evidence cases plus 4 executable event paths (`pull_request_target`, `push`, `schedule`, `workflow_dispatch`). The push-path fixture includes an open PR and verifies the final inventory recheck.
-  - The Watchdog is read-only. It never rebases, retargets, force-pushes, approves, closes, or merges PRs.
-- Remaining open PR:
-  - [PR #508 — status observability ledger](https://github.com/NINO-MARIO/NINO/pull/508), head `aa721f4a11b370f1d5f50ce9638546bd50ca96ed`, targets `main`.
-  - Its recorded base SHA is `7ba3939646470e1137e26e385ec20fa9c52cbf58`; live compare against current main reports `diverged`, ahead 69 / behind 3, merge-base `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
-  - PR #508 was not modified, rebased, retargeted, or merged during this work. It requires its own owning-lane reconciliation before any merge decision.
-- Post-merge verification on `main`:
-  - [NINO Android APK run #2452](https://github.com/NINO-MARIO/NINO/actions/runs/52047101005): success (Static checks, NDS core, OTA web bundle, Android APK).
-  - [Required CodeQL run #649](https://github.com/NINO-MARIO/NINO/actions/runs/52047100988): success.
-  - [House / Terminal Agent run #3404](https://github.com/NINO-MARIO/NINO/actions/runs/52047101034): success.
-  - [PR Freshness Watchdog run #1311](https://github.com/NINO-MARIO/NINO/actions/runs/52047101043): success, with the single stale-PR warning above.
-- Physical ARM64 phone installation/upgrade was not performed. CI build, signature, compatibility, and emulator evidence must not be presented as physical-device validation.
-- Host shell/local checkout: NOT_AVAILABLE in this ChatGPT session. Changes and merges were performed through the GitHub API; CI evidence comes from GitHub Actions.
-- Next safe action: keep PR #508 unchanged until its own scope is authorized; if resumed, reconcile it to live main, rerun exact-head checks, and use the active Merge Guard.
+- `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.
+- `observed_at`: `2026-12-27T03:12:56Z` (GitHub Actions run #2459 latest observed update; repository refs and PR inventory re-fetched immediately before this checkpoint).
+- Authority: live `refs/heads/main`; historical snapshots below are archival only. See [Main-Anchored Checkpoint Synchronization Policy](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md).
+- Open PR inventory at capture: **0 open PRs**. The checkpoint-policy branch/PR created to deliver this update is a separate documentation delta and is not part of the pre-change inventory.
+- Recent merges:
+  - [PR #508](https://github.com/NINO-MARIO/NINO/pull/508) merged at 2026-12-27T03:10:55Z; merge commit `8c5ba2879d821e28f1700e7fb44543582aa64b3e`. It includes the GVSI status policy, four-view reporting contract, bug/worm ledger, viewer/source separation, and retirement of Independent Review as a routine merge gate.
+  - [PR #511](https://github.com/NINO-MARIO/NINO/pull/511) merged at 2026-12-27T03:06:33Z; merge commit `6c01181dd7b767ca0bae77eab8aee0c3f3a762bd`. It refreshed TASK_STATE and BUILD_STATE after the Watchdog repair chain.
+  - PR #507, #509, and #510 are also merged; see the historical chain below for their purposes and SHAs.
+- Verified repository state:
+  - Live main ref resolved to `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.
+  - Open PR API inventory returned an empty list (0 open PRs).
+  - The PR #508 merge commit compares identical to live main (ahead 0 / behind 0).
+  - Independent Review is not a required approval queue; automated exact-head checks, security scans, provenance, ancestry/freshness, and Merge Guard remain in force.
+- Current active delivery state:
+  - PR #508 and #511 are closed as merged; no unrelated open PR was observed at capture.
+  - Post-merge workflows on main SHA `8c5ba2879d821e28f1700e7fb44543582aa64b3e`: CodeQL, Browser/Security/Service Lab, House/Terminal Agent, and GitHub Workflow Quality completed successfully; PR Freshness Watchdog completed successfully.
+  - NINO Android APK run [#2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365) is still in progress at capture. Static checks, NDS Rust native/WASM tests/build, OTA bundle signing/verification/publication, Android local unit tests, APK build, APK validation, and artifact upload steps had succeeded; the final release-publication step was still in progress. Do not call the run complete or claim the APK release published until the workflow finishes.
+- Known ledger items still require independent evidence before closure:
+  - `BUG-STATUS-001`: status response path still needs actual end-to-end rendered-preview verification; a standalone viewer test is not proof of the ChatGPT/GIDEON response path.
+  - `BUG-ANDROID-001`: remains confirmed in the ledger; do not mark resolved merely because adjacent ADB/Flux-Sim guard work merged.
+  - `WORM-STATUS-001`: repository discovery links are now on main, but external-AI discovery and interpretation have not been independently demonstrated; keep open until verified.
+- Physical ARM64 phone installation/upgrade: NOT PERFORMED. CI build, signing, compatibility, and emulator evidence are not physical-device evidence.
+- Host shell/local checkout in this ChatGPT session: NOT_AVAILABLE; repository reads/writes used GitHub API and build evidence came from GitHub Actions.
+- Next actions, ordered by impact:
+  1. Confirm run #2459 completes and verify the published APK release/asset against its exact source SHA and digest.
+  2. Merge this focused checkpoint-policy update only after exact-head CI and Merge Guard pass; then re-fetch main and verify its merge commit.
+  3. Continue end-to-end verification of the four-view ChatGPT/GIDEON dashboard and cross-agent ledger discovery before closing their ledger entries.
 ---
-
+ 
 > Historical operational snapshot, not the authority for live GitHub state. Dated PR numbers, URLs, SHAs, and status labels below are archival evidence only—not a work queue, development-base selector, rollback target, or instruction to reopen old work. At the start of every session, fetch live `main`, discover open PRs, and verify exact heads, checks, and workflow runs again. Current `main` is the operational source of truth.
 
 ## Snapshot
