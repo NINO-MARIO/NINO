@@ -362,3 +362,15 @@
   }
   #play.on.np-view-controller .np-btn { min-height:26px; padding:3px 6px; }
 }
+
+
+/* Final mobile-console geometry: align shoulder keys with the two control columns. */
+#play.on .np-console .np-shoulder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(4px,1vw,12px);width:100%;margin:0;}
+#play.on .np-console .np-shoulder [data-key="L"]{grid-column:1;justify-self:start;width:100%;min-width:0;}
+#play.on .np-console .np-shoulder [data-key="R"]{grid-column:2;justify-self:end;width:100%;min-width:0;}
+#play.on .np-console #np-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-content:stretch;gap:clamp(4px,1vw,12px);width:100%;min-width:0;}
+#play.on .np-console #np-dpad{grid-column:1;justify-self:start;width:min(100%,150px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
+#play.on .np-console #np-face{grid-column:2;justify-self:end;width:min(100%,150px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
+#play.on .np-console #np-mid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:8px;width:100%;margin:0;}
+#play.on .np-console #np-mid .np-btn{width:100%;min-width:0;max-width:132px;}
+@media(max-width:380px){#play.on .np-console #np-dpad,#play.on .np-console #np-face{width:min(100%,132px)}}
