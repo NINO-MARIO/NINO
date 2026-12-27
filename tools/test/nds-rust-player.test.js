@@ -347,6 +347,9 @@ async function testRefreshRatePacing(browser, base) {
       const c = await openRoomWithGame(browser, base, true);
       c.page.on('dialog', d => d.accept());
       await sleep(1200);
+      // Page 2 is the exclusive touchscreen page; switch without restarting the emulator.
+      await c.page.click('#np-view-next');
+      ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('.np-console').evaluate(x => getComputedStyle(x).display === 'none'), 'Page 2 exposes only the lower touchscreen');
       // touch screen: tapping the lower DS display maps to (128, 96)
       await c.page.evaluate(() => document.getElementById('toast').classList.remove('on'));
       await c.page.locator('#screen-bottom').scrollIntoViewIfNeeded();
@@ -362,6 +365,8 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(120);
       ok((await c.page.evaluate(() => window.__touch))[2] === 0, 'releasing the lower screen clears the stylus touch');
       ok(await c.page.$eval('#np-stylus-cursor', el => !el.classList.contains('on')), 'stylus indicator hides after release');
+      await c.page.click('#np-view-prev');
+      ok(await c.page.locator('#screen-top').isVisible() && await c.page.locator('.np-console').isVisible(), 'returning to Page 1 restores the controller without restarting the game');
       // pause saves the game
       await c.page.click('#np-pause');
       await sleep(300);
