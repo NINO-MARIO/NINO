@@ -87,7 +87,7 @@ This is in-process recovery only: it cannot revive a host or Node process that h
 
 ## Per-instance Agent Sentinel heartbeat (opt-in)
 
-The worker can publish metadata-only heartbeats to the existing NINO proxy registry. It is disabled unless all three trusted host variables are set: `NINO_AGENT_REGISTRY_URL` (HTTPS proxy origin), `NINO_AGENT_ID` (unique identity provisioned on the server), and `NINO_AGENT_REGISTRY_KEY` (unique secret of at least 32 bytes). If only some are set, startup fails; if none are set, the worker logs `runtime.agent_registry: unconfigured` and does not claim to be visible.
+The worker can publish metadata-only heartbeats to the existing NINO proxy registry. It is disabled unless both trusted host variables are set: `NINO_AGENT_REGISTRY_URL` (HTTPS proxy origin) and `NINO_AGENT_REGISTRY_KEY` (unique secret of at least 32 bytes). The heartbeat uses the same identity as `NINO_RUNTIME_AGENT_ID` (default `nino-runtime-core`); the server registry must provision that exact ID. If only one heartbeat variable is set, startup fails; if neither is set, the worker logs `runtime.agent_registry: unconfigured` and does not claim to be visible.
 
 Optional `NINO_AGENT_EGRESS_HOSTS` is a JSON array constrained by the proxy's per-agent allowlist. Heartbeats are signed with HMAC-SHA256, contain only worker/provider/model labels, the actual registered handler names and declared context/egress classes, and repeat every 30 seconds by default. Never set these secrets in a browser or task payload. The server-side secret registry belongs only in the proxy host's protected environment as `NINO_AGENT_REGISTRY_JSON`.
 
