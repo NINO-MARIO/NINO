@@ -519,7 +519,9 @@ async function testRefreshRatePacing(browser, base) {
       // มุมคือขอบ: ขอบซ้ายของ L ตรงขอบซ้ายของ LEFT และขอบขวาของ R ตรงขอบขวาของ A
       ok(L.x <= LE.x + 4 && R.x + R.width >= A.x + A.width - 4, 'L is the left corner and R the right corner (edges)');
       ok(cx(SE) < cx(ST) && Math.abs(cy(SE) - cy(ST)) < 4 && cy(SE) > cy(B), 'Select and Start sit together below the face buttons');
-      ok(cx(LE) < cx(X) && cx(X) < cx(RI) + 200, 'the D-pad is on the left half and the face buttons on the right half');
+      const viewportWidth = await c.page.evaluate(() => document.documentElement.clientWidth);
+      ok(cx(U) < viewportWidth / 2 && cx(X) > viewportWidth / 2,
+        'the D-pad is in the left half and the face-button cluster is in the right half');
       await c.page.screenshot({ path: path.join(os.tmpdir(), 'layout-check.png'), fullPage: false });
       await c.ctx.close();
     }
