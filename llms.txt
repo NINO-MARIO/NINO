@@ -14,6 +14,13 @@
 - [README](README.md) · [CHANGES](CHANGES.md) · [DECISIONS](DECISIONS.md)
 - [จุดเข้าหน้าเว็บ](index.html)
 
+## สถานะและทะเบียนแมลง–หนอน
+- เมื่อผู้ใช้พิมพ์ “สเตตัส” ให้ตรวจสถานะ GitHub สดและอ่านทะเบียนข้อบกพร่องร่วมก่อนรายงาน
+- [BUGS-WORMS.md — คำจำกัดความและกฎปิดรายการ](house/BUGS-WORMS.md)
+- [bugs-worms.json — ทะเบียนเครื่องอ่านสำหรับ AI ทุกค่าย](house/bugs-worms.json)
+- [Status Dashboard Viewer — แยกภาพ Preview กับ SVG Source](house/status-dashboard-viewer.html)
+- [SVG Reporting Contract](docs/FLEXIBLE_SVG_STATUS_REPORTING.md)
+
 ## ข้อตกลง
 - อ่านอย่างเดียว: ไม่มี API เขียนไฟล์บนที่อยู่นี้ การแก้ไขต้องผ่านเจ้าของ (GitHub) เท่านั้น
 - ไฟล์ดิบอยู่ที่ <base>/<path> ตาม manifest
