@@ -201,6 +201,7 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes("iconButton('np-menu-toggle'") && ndsPlayer.includes("settings.toolbarExpanded"), 'NDS dock uses a persisted retractable toolbar switch');
   ok(ndsCss.includes('#play.on{') && ndsCss.includes('height:100dvh!important;') && ndsCss.includes('aspect-ratio:4/3!important;'), 'NDS play surface fills the viewport and keeps native screen proportions');
   ok(ndsCss.includes('#play.on #np-dpad::before') && ndsCss.includes('#play.on #np-dpad::after') && ndsCss.includes('width:clamp(104px,14vw,150px)!important;'), 'NDS reference D-pad is one connected cross and side controls stay compact');
+  ok(ndsCss.includes('.np-preview-toggle svg{width:25px;height:25px;fill:none!important;stroke:currentColor;'), 'START-adjacent display toggle uses an outlined monitor icon, not a filled square');
   ok(ndsPlayer.includes("iconSvg('tape'") && ndsPlayer.includes("iconButton('np-control-toggle'") && ndsPlayer.includes("iconSvg('stick'") && ndsPlayer.includes('np-reset-needle'), 'NDS dock uses the tape retract, flower mode switch and spinning reset needle');
   ok(ndsRoom.includes('function displayContext(canvas)') && ndsRoom.includes("{alpha:false,desynchronized:true}") && ndsRoom.includes("if(st==='paused'){S.raf=0;return;}"), 'NDS uses a low-latency canvas hint and stops idle animation frames while paused');
   ok(ndsPlayer.includes("iconButton('np-play'") && ndsPlayer.includes("iconButton('np-pause'"), 'NDS play and pause are distinct controls');
