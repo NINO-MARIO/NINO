@@ -719,5 +719,10 @@
   "tools/test/status-engine.test.js": "Regression tests for GVSI evidence binding, SVG security and safe temporary workspace cleanup",
   "docs/PR_FRESHNESS_WATCHDOG_POLICY.md": "Operating policy for read-only PR freshness evidence, event-path regression requirements, fail-closed drift handling, and protected merge recovery.",
   "tools/file-roles.d/status-observability-ledger.json": "File-role shard describing the status observability ledger additions and SVG dashboard generator admission",
-  "docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md": "Normative cross-agent policy for live-main SHA anchoring, non-self-referential checkpoint snapshots, UTC observation timestamps, complete PR inventory, and freshness/consistency gates."
+  "docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md": "Normative cross-agent policy for live-main SHA anchoring, non-self-referential checkpoint snapshots, UTC observation timestamps, complete PR inventory, and freshness/consistency gates.",
+  "house/security-threats.json": "Evidence-led threat catalog and source-derived capability inventory for NINO agents; distinguishes threat classes from confirmed incidents and records rat-label evidence rules.",
+  "house/spam-indicators.json": "Thai/English multi-signal spam, advertising, affiliate and gambling-promotion indicators with context-aware false-positive protections.",
+  "house/regression-cases.json": "Per-agent capability, identity, authorization, egress, prompt-injection and spam regression test plan; cases remain not_run until exact evidence is recorded.",
+  "house/evidence/source-index.json": "Exact-main source index supporting the House agent capability and threat assessment.",
+  "house/evidence/validation.json": "Audit validation checkpoint distinguishing static source review from runtime tests, verified instances, and confirmed incidents."
 }

@@ -110,6 +110,29 @@
       "revision": "d619a74903120bc2396823f60afbe8534072e0a2",
       "owner": "cross-agent-continuity",
       "next_step": "Verify that an external AI can discover and correctly interpret the ledger after the policy and files are merged to main."
+    },
+    {
+      "id": "WORM-AGENT-CAPABILITY-001",
+      "type": "worm",
+      "summary": "NINO has multiple agent/provider and tool paths, but there is no complete runtime-bound inventory proving the effective identity, capabilities, egress, and authorization behavior of every configured agent instance.",
+      "status": "investigating",
+      "severity": "medium",
+      "location": "house/security-threats.json; house/spam-indicators.json; house/regression-cases.json; js/llm-roster.js; js/delegate.js; js/orchestrator-tools.js; js/agent-online.js; js/web-search.js; House agent contracts",
+      "evidence": [
+        {
+          "kind": "static_source_review",
+          "sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+          "detail": "Static review identifies distinct roster, delegate, orchestrator, online facts, research/search, House coordinator, mini-agent, resource planner, perspective log, and persona/adapter paths. The runtime roster and provider instances are not visible to repository inspection."
+        },
+        {
+          "kind": "implementation_gap",
+          "sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+          "detail": "No runtime capability probe results or per-instance egress/authorization evidence were available in this audit."
+        }
+      ],
+      "revision": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+      "owner": "agent-security-and-provenance",
+      "next_step": "Execute regression-cases.json against every active runtime instance, bind results to immutable instance/config fingerprints, and wire spam classification at the real search-result ingestion path."
     }
   ],
   "resolved_bugs": [],

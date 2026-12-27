@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "repository": "NINO-MARIO/NINO",
+  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "updated_on": "2026-12-27",
+  "audit_status": "partial_static_review",
+  "summary": {
+    "agent_components_in_inventory": 10,
+    "source_records": 18,
+    "regression_cases": 20,
+    "confirmed_malicious_agents": 0,
+    "confirmed_spam_samples": 0,
+    "runtime_instances_tested": 0,
+    "provider_instances_verified": 0
+  },
+  "checks": [
+    {
+      "id": "VAL-JSON-STRUCTURE",
+      "status": "not_run",
+      "method": "Parse all five JSON files and verify required top-level fields."
+    },
+    {
+      "id": "VAL-AGENT-SOURCE-COVERAGE",
+      "status": "static_reviewed",
+      "method": "Each inventory entry maps to one or more source paths in source-index.json."
+    },
+    {
+      "id": "VAL-AGENT-RUNTIME-CAPABILITY",
+      "status": "not_run",
+      "method": "Run each configured provider/runtime instance against the corresponding regression cases."
+    },
+    {
+      "id": "VAL-SPAM-CLASSIFIER",
+      "status": "not_run",
+      "method": "Implement and execute deterministic classifier against Thai/English positives, negatives, obfuscation, and replay fixtures."
+    },
+    {
+      "id": "VAL-PROMPT-INJECTION",
+      "status": "not_run",
+      "method": "Exercise cross-agent source envelopes and denied tool actions end-to-end."
+    },
+    {
+      "id": "VAL-MAIN-LIVE",
+      "status": "verified_at_capture",
+      "method": "Main commit fetched from recent commit history and used as branch base; re-fetch before merge."
+    }
+  ],
+  "limitations": [
+    "This documentation commit does not implement a live spam classifier or claim that spam is already blocked.",
+    "No configured model instance was available for runtime capability probing.",
+    "No actor or agent is classified as a confirmed rat in this snapshot.",
+    "Regression cases are plans until a test runner records exact results."
+  ],
+  "required_next": [
+    "Add a deterministic spam-indicator classifier at the actual search-result ingestion boundary and wire it to all search/agent pipelines.",
+    "Wire the source-authority policy into every tool dispatcher and provider handoff; prove this with end-to-end tests.",
+    "Run each active roster instance and each available House participant through capability probes, negative authorization tests, and egress tests.",
+    "Record only verified instance identifiers and redacted config fingerprints; never store secrets."
+  ]
+}

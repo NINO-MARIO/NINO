@@ -28,3 +28,13 @@
 - [bugs-worms.json — ทะเบียนเครื่องอ่านสำหรับ AI ทุกค่าย](house/bugs-worms.json)
 - [Status Dashboard Viewer — แยกภาพ Preview กับ SVG Source](house/status-dashboard-viewer.html)
 - [SVG Reporting Contract](docs/FLEXIBLE_SVG_STATUS_REPORTING.md)
+
+
+## Agent security, capability, spam and gambling-promotion register
+- [house/BUGS-WORMS.md](house/BUGS-WORMS.md) — shared bug/worm definitions, evidence lifecycle, and rat-label rules.
+- [house/bugs-worms.json](house/bugs-worms.json) — machine-readable active/resolved bug and worm ledger.
+- [house/security-threats.json](house/security-threats.json) — threat catalog and source-derived capability inventory for every identified agent component.
+- [house/spam-indicators.json](house/spam-indicators.json) — Thai/English multi-signal spam, affiliate, advertising, and gambling-promotion indicators with false-positive safeguards.
+- [house/regression-cases.json](house/regression-cases.json) — per-agent capability and adversarial regression cases; check status before claiming coverage.
+- [house/evidence/source-index.json](house/evidence/source-index.json) — source paths and exact snapshot revision supporting the audit.
+- [house/evidence/validation.json](house/evidence/validation.json) — what was statically reviewed, runtime-tested, verified, or remains unknown.

@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "repository": "NINO-MARIO/NINO",
+  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "observed_at": "2026-12-27T03:30:00Z",
+  "collection_method": "GitHub source fetch and static code inspection; timestamps are the audit observation window, not source author timestamps.",
+  "sources": [
+    {
+      "id": "SRC-AGENTS-001",
+      "path": "AGENTS.md",
+      "claim": "Cross-agent authority and untrusted content policy; updated to link this threat register."
+    },
+    {
+      "id": "SRC-TRUST-001",
+      "path": "tools/agent-input-trust-policy.js",
+      "claim": "Input source kinds, instruction authority, action/path gates, and evidence integrity helper; not proven wired into every caller."
+    },
+    {
+      "id": "SRC-ROSTER-001",
+      "path": "js/llm-roster.js",
+      "claim": "Dynamic provider roster, roles, fallback, fanout, ping, local logging and publicOnly data class."
+    },
+    {
+      "id": "SRC-DELEGATE-001",
+      "path": "js/delegate.js",
+      "claim": "9arm delegate bounded to text output, up to eight editor-context files, timeout and caller verification."
+    },
+    {
+      "id": "SRC-ORCH-001",
+      "path": "js/orchestrator-core.js",
+      "claim": "Multi-step orchestrator and tool loop."
+    },
+    {
+      "id": "SRC-TOOLS-001",
+      "path": "js/orchestrator-tools.js",
+      "claim": "Tool dispatcher, GitHub routing, web fetch and Worker-based run_js containment."
+    },
+    {
+      "id": "SRC-ONLINE-001",
+      "path": "js/agent-online.js",
+      "claim": "HTTPS host allowlist and weather/currency/wiki/place fact retrieval."
+    },
+    {
+      "id": "SRC-SEARCH-001",
+      "path": "js/web-search.js",
+      "claim": "External search provider adapters and local knowledge search."
+    },
+    {
+      "id": "SRC-RESEARCH-001",
+      "path": "js/research.js",
+      "claim": "Source-grounded research draft generation and quote validation."
+    },
+    {
+      "id": "SRC-KNOWLEDGE-001",
+      "path": "js/knowledge-search.js",
+      "claim": "Local knowledge retrieval and ranking."
+    },
+    {
+      "id": "SRC-HOUSE-COORD-001",
+      "path": "house/coordinator.js",
+      "claim": "Read-only House snapshot projection, readiness, dependency and conflict reporting."
+    },
+    {
+      "id": "SRC-HOUSE-GRAPH-001",
+      "path": "house/coordination-model.js",
+      "claim": "Agent/task/lease schema and task graph contracts; no dispatch."
+    },
+    {
+      "id": "SRC-HOUSE-MINI-001",
+      "path": "house/mini-agent-protocol.js",
+      "claim": "Pure participant identity, role, context, turn and session contract validation."
+    },
+    {
+      "id": "SRC-HOUSE-RESOURCE-001",
+      "path": "house/agent-resource-model.js",
+      "claim": "Read-only resource validation and advisory allocation; no reservation or dispatch."
+    },
+    {
+      "id": "SRC-HOUSE-PERSPECTIVE-001",
+      "path": "house/perspective-log.js",
+      "claim": "In-process perspective/call-budget helper; advisory only."
+    },
+    {
+      "id": "SRC-COUNCIL-001",
+      "path": "house/clone-thinking-personas.js",
+      "claim": "Five role/persona definitions; definitions alone do not prove active provider sessions."
+    },
+    {
+      "id": "SRC-COUNCIL-ADAPTER-001",
+      "path": "house/clone-thinking-adapter.js",
+      "claim": "Maps verified participant cards to personas without creating provider sessions or tool authority."
+    },
+    {
+      "id": "SRC-LEDGER-001",
+      "path": "house/bugs-worms.json",
+      "claim": "Existing active bug/worm evidence register retained and extended with capability audit gap."
+    }
+  ],
+  "limitations": [
+    "No runtime configuration, localStorage values, API keys, live network traces, active session identities, or process inventory were collected.",
+    "The code search connector returned no excerpts for broad agent/spam queries; inventory was built from direct file reads and repository file-role metadata, not a successful exhaustive semantic search.",
+    "Source inspection does not prove that every documented guard is invoked at every call site."
+  ]
+}
