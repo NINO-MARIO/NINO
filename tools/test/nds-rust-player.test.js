@@ -389,7 +389,8 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(900);
       const loaded = await c.page.evaluate(() => window.__loaded);
       ok(loaded && saved && loaded[0] === saved[0] && loaded[1] === 7 && loaded[2] === 512, `save loaded after reload (${JSON.stringify(loaded)})`);
-      await c.page.click('#np-exit-game');
+      await c.page.click('#np-settings');
+       await c.page.click('#np-exit-game');
       await sleep(200);
       const removedId = await c.page.getAttribute('#shelf [data-play]', 'data-play');
       await c.page.click('#shelf [data-del]');
