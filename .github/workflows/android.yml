@@ -16,7 +16,7 @@ on:
         options: [both, web, apk]
         default: both
   push:
-    branches: [main, master]
+    branches: [main, master, work/nds-fullscreen-app-20261227]
     # Keep OTA publishing enabled for web/source changes; the planner below decides whether an APK is also needed.
     # Zip-only uploads, signing material, and unrelated workflow files do not start this workflow.
     paths:

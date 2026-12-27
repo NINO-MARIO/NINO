@@ -6,7 +6,7 @@ name: NINO Browser, Security and Service Lab
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/nds-fullscreen-app-20261227]
     paths:
       - 'games/nds/**'
       - 'tools/test/nds-*.test.js'
