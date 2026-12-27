@@ -230,6 +230,10 @@ async function testRefreshRatePacing(browser, base) {
     await a.page.click('#np-menu-toggle');
     ok(await a.page.locator('#np-toolbar').evaluate(x=>!x.classList.contains('is-collapsed')),'left dock switch extends the complete toolbar again');
     ok(await a.page.isVisible('#screen-top') && await a.page.isVisible('#screen-bottom') && await a.page.isVisible('.np-console'), 'controller view shows the main display, opposite-screen preview and controls');
+    await a.page.click('#np-control-toggle');
+    ok((await a.page.evaluate(() => NDS_PLAYER.settings().controlMode)) === 'stick', 'flower icon switches from D-pad to the optional joystick mode');
+    await a.page.click('#np-control-toggle');
+    ok((await a.page.evaluate(() => NDS_PLAYER.settings().controlMode)) === 'dpad', 'flower icon switches back to the reference D-pad mode');
     await a.page.keyboard.down('ArrowRight');
     await a.page.keyboard.down('KeyX');
     await sleep(200);
@@ -502,7 +506,13 @@ async function testRefreshRatePacing(browser, base) {
       await c.page.click('#np-settings');
       await c.page.evaluate(() => document.getElementById('np-controls') || 1);
       const box = async (k) => c.page.locator(`[data-key="${k}"]`).first().boundingBox();
+      await c.page.setViewportSize({ width: 844, height: 390 });
       const [X, Y, A, B, U, D, L, R, LE, RI, SE, ST] = await Promise.all(['X','Y','A','B','UP','DOWN','L','R','LEFT','RIGHT','SELECT','START'].map(box));
+      const viewport = await c.page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+      const mainScreen = await c.page.locator('#screen-top').boundingBox();
+      const dpadBox = await c.page.locator('#np-dpad').boundingBox();
+      const faceBox = await c.page.locator('#np-face').boundingBox();
+      const cross = await c.page.evaluate(() => getComputedStyle(document.querySelector('#np-dpad'), '::before').display !== 'none' && getComputedStyle(document.querySelector('#np-dpad'), '::after').display !== 'none');
       const cx = (b) => b.x + b.width / 2, cy = (b) => b.y + b.height / 2;
       const layoutDiag = await c.page.evaluate(() => Object.fromEntries(['play','np-console','np-shoulder','np-controls','np-dpad','np-face','np-mid'].map(id => { const e=document.getElementById(id)||document.querySelector('.'+id); if(!e)return [id,null]; const r=e.getBoundingClientRect(),s=getComputedStyle(e); return [id,{x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,position:s.position,grid:s.gridTemplateColumns}]; })));
       console.log('NDS_LAYOUT_DIAG '+JSON.stringify({layoutDiag,L,R,U,D,A,B,LE,RI,SE,ST}));
@@ -517,6 +527,10 @@ async function testRefreshRatePacing(browser, base) {
       ok(cx(SE) < cx(ST) && Math.abs(cy(SE) - cy(ST)) < 4 && cy(SE) > cy(B), 'Select and Start sit together below the face buttons');
       const dpadCenter = (cx(LE) + cx(RI)) / 2, faceCenter = (cx(X) + cx(Y) + cx(A) + cx(B)) / 4;
        ok(dpadCenter < faceCenter, 'the D-pad cluster is left of the face-button cluster');
+      ok(L.width < viewport.width * .22 && R.width < viewport.width * .22, 'L and R are compact shoulder buttons, not half-screen bars');
+      ok(mainScreen && mainScreen.width > viewport.width * .55 && Math.abs(mainScreen.width / mainScreen.height - 4 / 3) < .025, 'main DS display uses the available landscape height while preserving native 4:3');
+      ok(dpadBox && faceBox && dpadBox.x + dpadBox.width <= mainScreen.x + 1 && faceBox.x >= mainScreen.x + mainScreen.width - 1, 'side controls sit outside the main screen hitbox without covering game pixels');
+      ok(cross, 'D-pad uses one connected cross plate instead of four detached arrow buttons');
       await c.page.screenshot({ path: path.join(os.tmpdir(), 'layout-check.png'), fullPage: false });
       await c.ctx.close();
     }
