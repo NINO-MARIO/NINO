@@ -1,0 +1,4 @@
+{
+  "js/spam-guard.js": "NFKC-normalized multi-signal spam, affiliate and gambling-promotion classifier applied before search/research model-context injection.",
+  "tools/claude-proxy/agent-sentinel.js": "Per-instance HMAC heartbeat registry with timestamp freshness, anti-replay, configured capability/egress allowlists and redacted status."
+}
