@@ -5,6 +5,7 @@
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (the source SHA for the latest main-triggered build observed here).
 - `observed_at`: `2026-12-27T03:12:56Z`.
+- Checkpoint delivery: [PR #512](https://github.com/NINO-MARIO/NINO/pull/512), documentation-only; it does not change the application build source SHA.
 - Workflow: [NINO Android APK · run #2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365); event `push`; head SHA `8c5ba2879d821e28f1700e7fb44543582aa64b3e`; **in progress at capture**.
 - Completed successfully in run #2459: Build Planner, Static checks and tests, NDS Rust native tests + WebAssembly build/self-test, OTA bundle signing/verification/publication, Android local unit tests, APK build, APK validation/metadata, and artifact upload.
 - Still in progress at capture: final GitHub Release publication step. Therefore the Android APK has been built and validated and its Actions artifact uploaded, but release publication was not yet confirmed. Do not claim `nino-latest` advanced until the workflow completes and the release is verified.
