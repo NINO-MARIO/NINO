@@ -4,7 +4,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 
-(async()=>{
+async function runStatusDashboardBrowserTest(){
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:900}});
@@ -35,4 +35,6 @@ const {chromium}=require('playwright');
   assert.deepEqual(errors,[]);
   console.log('PASS browser-rendered SVG preview, isolated source tab, JSON load, and SVG download');
  }finally{await browser.close();}
-})().catch(error=>{console.error(error);process.exitCode=1;});
+}
+if(require.main===module)runStatusDashboardBrowserTest().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports=runStatusDashboardBrowserTest;
