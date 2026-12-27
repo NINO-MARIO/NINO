@@ -737,11 +737,6 @@
  align-items:center!important;justify-items:center!important;gap:9px!important;
  margin:0!important;padding:0!important;
 }
-#play.on.np-view-touch .np-console>.np-shoulder,
-#play.on.np-view-touch .np-console>#np-controls,
-#play.on.np-view-touch .np-console>#np-mid,
-#play.on.np-view-touch .np-console>#np-controls>#np-face,
-#play.on.np-view-touch .np-console>#np-controls>#np-dpad{display:initial!important}
 #play.on.np-view-touch .np-console>#np-controls{display:block!important}
 #play.on.np-view-touch .np-console>#np-controls>#np-face,
 #play.on.np-view-touch .np-console>#np-controls>#np-dpad{display:grid!important}
@@ -768,3 +763,11 @@
   width:min(360px,70vw)!important;grid-template-columns:1fr 1.12fr 48px!important;gap:6px!important;
  }
 }
+
+/* Keep the chosen input mode authoritative in both main-display positions. */
+#play.on.np-control-stick.np-view-controller .np-console>#np-controls>#np-dpad,
+#play.on.np-control-stick.np-view-touch .np-console>#np-controls>#np-dpad{display:none!important}
+#play.on.np-control-dpad.np-view-controller .np-console>#np-controls>#np-dpad,
+#play.on.np-control-dpad.np-view-touch .np-console>#np-controls>#np-dpad{display:grid!important}
+#play.on.np-control-stick.np-view-touch .np-console>#np-controls>#np-stick-zone{display:block!important}
+#play.on.np-control-dpad.np-view-touch .np-console>#np-controls>#np-stick-zone{display:none!important}
