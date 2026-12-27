@@ -2,7 +2,7 @@ name: Status Observability Ledger CI
 on:
   push:
     branches: [feat/status-observability-ledger]
-    paths: ['house/status-dashboard-svg.js','house/status-dashboard-svg.test.js','house/status-dashboard-viewer.html','house/status-dashboard-viewer.test.js','house/status-dashboard-browser.test.js','house/bugs-worms.json','house/BUGS-WORMS.md','AGENTS.md','llms.txt','tools/file-roles.json','tools/file-roles.d/status-observability-ledger.json','tools/script-admission.d/status-observability-ledger.json','.github/workflows/status-observability-ledger.yml']
+    paths: ['house/status-dashboard-svg.js','house/status-dashboard-svg.test.js','house/status-dashboard-viewer.html','house/status-dashboard-viewer.test.js','house/status-dashboard-browser.test.js','house/build.js','house/test.js','house/bugs-worms.json','house/BUGS-WORMS.md','AGENTS.md','llms.txt','tools/file-roles.json','tools/file-roles.d/status-observability-ledger.json','tools/script-admission.d/status-observability-ledger.json','.github/workflows/status-observability-ledger.yml']
   pull_request:
     branches: [main]
     paths: ['house/status-dashboard-svg.js','house/status-dashboard-svg.test.js','house/status-dashboard-viewer.html','house/status-dashboard-viewer.test.js','house/status-dashboard-browser.test.js','house/bugs-worms.json','house/BUGS-WORMS.md','AGENTS.md','llms.txt','tools/file-roles.json','tools/file-roles.d/status-observability-ledger.json','tools/script-admission.d/status-observability-ledger.json','.github/workflows/status-observability-ledger.yml']
