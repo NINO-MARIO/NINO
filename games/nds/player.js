@@ -483,7 +483,7 @@ var NDS_PLAYER = (function () {
     smBox.addEventListener('change', function () { settings.graphics = smBox.checked ? 'smooth' : 'performance'; settings.smooth = smBox.checked; var mode = $('np-graphics-mode'); if (mode) mode.value = settings.graphics; applySettings(); saveSettings(); });
     smLabel.appendChild(smBox); set.appendChild(smLabel);
     var help = el('div', 'np-help');
-    help.appendChild(el('div', '', 'จอยสติ๊กติดตามใช้แตะที่มุมควบคุมแล้วลาก ส่วนปุ่มลูกศรเลือกได้ในการตั้งค่า'));
+    help.appendChild(el('div', '', 'วิธีเล่น: จอยสติ๊กติดตามใช้แตะที่มุมควบคุมแล้วลาก ส่วนปุ่มลูกศรเลือกได้ในการตั้งค่า'));
     help.appendChild(el('div', '', 'จอยเกมมาตรฐานและคีย์บอร์ดยังใช้ได้ พร้อมแตะจอล่างเพื่อใช้ปากกา DS'));
     help.appendChild(el('div', '', 'เซฟจะถูกบันทึกอัตโนมัติ เมื่อแกนรองรับการบันทึกเซฟ'));
     help.appendChild(el('div', '', 'แกน Rust ใช้ HLE BIOS ภายใน ไม่ต้องเตรียมไฟล์ BIOS หรือ Firmware เพิ่ม'));

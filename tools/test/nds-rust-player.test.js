@@ -449,6 +449,9 @@ async function testRefreshRatePacing(browser, base) {
     console.log('== 6f. on-screen layout matches the DS: D-pad left, X top, Y left, A right, B bottom, L/R top corners');
     {
       const c = await openRoomWithGame(browser, base, true);
+      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.locator('#np-control-mode').selectOption('dpad');
+      await c.page.click('button:has-text("ตั้งค่า")');
       await c.page.evaluate(() => document.getElementById('np-controls') || 1);
       const box = async (k) => c.page.locator(`[data-key="${k}"]`).first().boundingBox();
       const [X, Y, A, B, U, D, L, R, LE, RI, SE, ST] = await Promise.all(['X','Y','A','B','UP','DOWN','L','R','LEFT','RIGHT','SELECT','START'].map(box));
