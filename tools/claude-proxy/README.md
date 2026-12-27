@@ -47,7 +47,7 @@ proxy นี้ทำให้แอป NINO ใช้ Claude เป็น API �
 
 - ดูขั้นตอนและข้อจำกัดที่ [docs/AGENT_SENTINEL.md](../../docs/AGENT_SENTINEL.md)
 - ตั้ง `NINO_AGENT_REGISTRY_JSON` ใน Environment ของ proxy เท่านั้น เป็น JSON map ที่มี secret เฉพาะ instance, `allowed_capabilities` และ `allowed_egress_hosts`; ห้าม commit หรือใส่ใน browser/localStorage
-- `POST /v1/agents/heartbeat` รับ HMAC ที่ลงนามด้วย per-instance key; `GET /v1/agents/status` ต้องใช้ `Authorization: Bearer <PROXY_TOKEN>`
+- `POST /v1/agents/heartbeat` รับ HMAC ที่ลงนามด้วย per-instance key; `GET /v1/agents/status` ต้องใช้ token ผู้ดูแลเฉพาะ `Authorization: Bearer <NINO_AGENT_STATUS_TOKEN>` ซึ่งต้องไม่ใช้ค่าเดียวกับ `PROXY_TOKEN`
 - Registry จะเป็น `unknown` หากไม่มี key/heartbeat และแสดงเฉพาะ identity ที่ provision ไว้; HMAC ไม่ใช่ remote attestation และ capability ยังคงเป็น self-report ที่ถูกจำกัดด้วย allowlist
 
 ## ข้อควรระวัง
