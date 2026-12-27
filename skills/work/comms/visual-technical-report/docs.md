@@ -41,3 +41,12 @@ flowchart LR
 
 ## ภาพในบทสนทนากับผู้สร้าง
 เมื่อมีรายงานสถานะหรือการอธิบายเชิงเทคนิค ให้แนบภาพ/diagram ที่สัมพันธ์กับประเด็นทุกครั้งที่ระบบรองรับ หากเป็นคำตอบสั้นที่ไม่มีโครงสร้างหรือหลักฐานให้แสดง ให้ใช้ visual summary แบบย่อที่ไม่แต่งข้อมูล หากสร้างภาพไม่ได้ ให้ใช้ diagram text และแจ้งตรงๆ
+
+
+## SVG source and preview are both first-class outputs
+- Prefer `both` when the client can render SVG and the source is useful to the maintainer: show the preview and a separate complete `svg` fenced code block.
+- If the client cannot render SVG, use the complete SVG source in a fenced `svg` code block as the functional fallback; do not mislabel source as a rendered image.
+- Keep a single validated model as the source for both outputs. Never hand-maintain separate preview and source versions.
+- Validate XML escaping, allowed URL schemes, explicit status labels, and evidence references before display.
+- Distinguish source generated, preview rendered, and file saved; each requires its own confirmation.
+- See [Flexible SVG Status Reporting](FLEXIBLE_SVG_STATUS_REPORTING.md) and `house/status-dashboard-svg.js`.
