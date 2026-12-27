@@ -357,7 +357,7 @@ async function testRefreshRatePacing(browser, base) {
       if(!(await c.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')))) await c.page.click('#np-screen-swap');
       // Page 2 is the exclusive touchscreen page; switch without restarting the emulator.
       await c.page.click('#np-screen-swap');
-      ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('.np-console').evaluate(x => getComputedStyle(x).display === 'none'), 'Page 2 exposes only the lower touchscreen');
+      ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('#screen-top').isVisible() && await c.page.locator('.np-console').isVisible(), 'lower touchscreen is the main display while the upper screen and controls remain available');
       // touch screen: tapping the lower DS display maps to (128, 96)
       await c.page.evaluate(() => document.getElementById('toast').classList.remove('on'));
       await c.page.locator('#screen-bottom').scrollIntoViewIfNeeded();
@@ -410,7 +410,7 @@ async function testRefreshRatePacing(browser, base) {
       await c.page.evaluate(() => { window.__pad = null; });
       await sleep(200);
       ok((await c.page.evaluate(() => window.__mask)) === 0, 'unplugging the pad clears its buttons');
-      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.click('#np-settings');
       await sleep(200);
       ok(/เสียงพร้อมใช้งาน/.test(await c.page.textContent('#np-set')), 'settings show that the test core returned audio samples');
       ok(/วิธีเล่น/.test(await c.page.textContent('#np-set')), 'how-to-play text is shown in the settings');
@@ -420,7 +420,7 @@ async function testRefreshRatePacing(browser, base) {
     console.log('== 6c. keyboard remap: rebind, visible cancel, remember, reset');
     {
       const c = await openRoomWithGame(browser, base, true);
-      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.click('#np-settings');
       await sleep(150);
       await c.page.click('[data-bind="A"]');
       await c.page.keyboard.press('KeyJ');
@@ -443,7 +443,7 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(900);
       await c.page.click('#shelf [data-play]');
       await sleep(700);
-      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.click('#np-settings');
       await sleep(150);
       ok((await c.page.textContent('[data-bind="A"]')) === 'KeyJ', 'the rebind is remembered after a reload');
       await c.page.click('#np-binds-reset');
@@ -488,7 +488,7 @@ async function testRefreshRatePacing(browser, base) {
       });
       let downloads = 0;
       c.page.on('download', () => { downloads++; });
-      await c.page.click('button:has-text("ถ่ายรูป")');
+      await c.page.click('#np-screenshot');
       await sleep(500);
       const calls = await c.page.evaluate(() => window.__calls);
       ok(calls.length === 1 && calls[0].op === 'saveFile' && /^NINO-DS-.*\.png$/.test(calls[0].name) && calls[0].mime === 'image/png', `screenshot is saved through the app (${JSON.stringify(calls)})`);
@@ -499,9 +499,9 @@ async function testRefreshRatePacing(browser, base) {
     console.log('== 6f. on-screen layout matches the DS: D-pad left, X top, Y left, A right, B bottom, L/R top corners');
     {
       const c = await openRoomWithGame(browser, base, true);
-      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.click('#np-settings');
       await c.page.locator('#np-control-mode').selectOption('dpad');
-      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.click('#np-settings');
       await c.page.evaluate(() => document.getElementById('np-controls') || 1);
       const box = async (k) => c.page.locator(`[data-key="${k}"]`).first().boundingBox();
       const [X, Y, A, B, U, D, L, R, LE, RI, SE, ST] = await Promise.all(['X','Y','A','B','UP','DOWN','L','R','LEFT','RIGHT','SELECT','START'].map(box));
@@ -542,7 +542,7 @@ async function testRefreshRatePacing(browser, base) {
     console.log('== 6. a core without the optional functions still plays');
     const b = await openRoomWithGame(browser, base, false);
     ok(await b.page.$eval('#play', el => el.classList.contains('on')), 'game page opens without optional functions');
-    await b.page.click('button:has-text("ตั้งค่า")');
+    await b.page.click('#np-settings');
     await sleep(200);
     const sb = await b.page.textContent('#np-support');
     ok(/setKeys.*ยังไม่มี/.test(sb) && /audioBuffer.*ยังไม่มี/.test(sb), 'support list reports the missing functions honestly');
