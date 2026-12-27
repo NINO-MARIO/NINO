@@ -38,6 +38,7 @@ try{
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]&&x[0]>=0&&x[0]<=255&&x[1]>=0&&x[1]<=191),null,{timeout:8000});await page.mouse.up();
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]===false),null,{timeout:8000});
  check(true,'stylus down/release reaches actual Rust setTouch API');
+ await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};});
  await page.click('#np-view-prev');
  check(await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'return to controller Page 1 without resetting the running Rust emulator');
  await page.waitForTimeout(180);
