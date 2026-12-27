@@ -67,6 +67,7 @@ var NDS_PLAYER = (function () {
   function loadSettings() {
     if (!io.get) return Promise.resolve();
     return io.get('nds:settings').then(function (v) {
+      var migrateControlMode = !v || v.controlModeVersion !== 2;
       if (v && typeof v === 'object') {
         if (typeof v.volume === 'number') settings.volume = Math.max(0, Math.min(1, v.volume));
         if (typeof v.showFps === 'boolean') settings.showFps = v.showFps;
@@ -77,12 +78,8 @@ var NDS_PLAYER = (function () {
         settings.screenView = (v.screenView === 'touch' || v.screenView === 'screen2') ? 'touch' : 'controller';
         if (typeof v.showPreview === 'boolean') settings.showPreview = v.showPreview;
         if (typeof v.toolbarExpanded === 'boolean') settings.toolbarExpanded = v.toolbarExpanded;
-        /* Migrate installations that saved the older stick-first layout to the approved D-pad reference once. */
-        if (v.controlModeVersion === 2) {
-          if (v.controlMode === 'stick' || v.controlMode === 'dpad') settings.controlMode = v.controlMode;
-        } else {
-          settings.controlMode = 'dpad';
-        }
+        /* Only versioned preferences from the new UI may override its D-pad-first default. */
+        if (!migrateControlMode && (v.controlMode === 'stick' || v.controlMode === 'dpad')) settings.controlMode = v.controlMode;
         if (typeof v.stickAutoHide === 'boolean') settings.stickAutoHide = v.stickAutoHide;
         if (v.binds && typeof v.binds === 'object') {
           Object.keys(DEFAULT_BINDS).forEach(function (k) {
@@ -90,8 +87,7 @@ var NDS_PLAYER = (function () {
           });
         }
       }
-    }).then(function (v) {
-      if (!v || v.controlModeVersion !== 2) saveSettings();
+      if (migrateControlMode) { settings.controlMode = 'dpad'; saveSettings(); }
     }).catch(function () {});
   }
   function saveSettings() {
