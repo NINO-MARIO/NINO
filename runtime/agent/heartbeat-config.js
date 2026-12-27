@@ -13,13 +13,26 @@ function resolveHeartbeatConfig(env = process.env) {
     : 'nino-runtime-core';
   if (!AGENT_ID.test(agentId)) throw new Error('NINO_RUNTIME_AGENT_ID is invalid');
 
-  let egressHosts = [];
+  const egressHosts = new Set(['api.github.com']);
+  for (const origin of [url, env.NINO_RUNTIME_BROWSERLESS_URL || '']) {
+    if (!origin) continue;
+    let parsed;
+    try { parsed = new URL(origin); }
+    catch (_) { throw new Error('heartbeat and Browserless endpoints must be valid URLs'); }
+    if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+        parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      throw new Error('heartbeat and Browserless endpoints must be HTTP(S) origins without credentials, path, query or fragment');
+    }
+    egressHosts.add(parsed.hostname.toLowerCase());
+  }
   if (env.NINO_AGENT_EGRESS_HOSTS) {
-    try { egressHosts = JSON.parse(env.NINO_AGENT_EGRESS_HOSTS); }
+    let additional;
+    try { additional = JSON.parse(env.NINO_AGENT_EGRESS_HOSTS); }
     catch (_) { throw new Error('NINO_AGENT_EGRESS_HOSTS must be a JSON array'); }
-    if (!Array.isArray(egressHosts) || egressHosts.some(x => typeof x !== 'string' || !x.trim())) {
+    if (!Array.isArray(additional) || additional.some(x => typeof x !== 'string' || !x.trim())) {
       throw new Error('NINO_AGENT_EGRESS_HOSTS must be a JSON array of host names');
     }
+    additional.forEach(host => egressHosts.add(host.trim().toLowerCase()));
   }
 
   const intervalMs = Number(env.NINO_AGENT_HEARTBEAT_INTERVAL_MS || 30000);
@@ -32,7 +45,7 @@ function resolveHeartbeatConfig(env = process.env) {
     url,
     agentId,
     secret,
-    egressHosts: Object.freeze(egressHosts.slice()),
+    egressHosts: Object.freeze(Array.from(egressHosts).sort()),
     intervalMs,
   });
 }
