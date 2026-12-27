@@ -38,19 +38,6 @@
       ],
       "preserves": [],
       "current_capabilities": []
-    },
-    {
-      "path": "tools/ci/sim-test.sh",
-      "change": "M",
-      "purpose": "Run Flux-Sim Android UI validation with single-dispatch taps, read-only activity polling, and fail-closed handling of lost ADB transport.",
-      "rationale": "The previous flow replayed a state-changing icon tap up to three times when activity state lagged and counted failed dispatches as attempts. The revised flow sends the tap once, polls read-only activity state, and marks dependent assertions unverified when ADB becomes unavailable.",
-      "reuse_check": "Reuses the existing Flux-Sim workflow, shared ADB guard state, SIM_OUT evidence artifacts, and fake-ADB regression suite; adds no emulator framework, transport, or external dependency.",
-      "tests": [
-        "tools/test/apk-compat.test.sh",
-        "tools/test/sim-test-adb-guard.test.sh"
-      ],
-      "preserves": [],
-      "current_capabilities": []
     }
   ],
   "policy_base_ref": "main"
