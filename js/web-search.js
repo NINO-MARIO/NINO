@@ -144,7 +144,11 @@ var rs=await Promise.all(jobs);
 var seen={},out=[];
 rs.forEach(function(a){a.slice(0,opt.perSource||6).forEach(function(x){var k=(x.url||x.title)+'|'+x.src;if(!seen[k]&&(x.text||x.url)){seen[k]=1;out.push(x);}});});
 out=out.slice(0,10);
+var screening=window.ninoSpamGuard?window.ninoSpamGuard.filter(out,q):{items:out,quarantined:[],counts:{checked:out.length,kept:out.length,quarantined:0}};
+out=screening.items;
 out.errs=errs;
+out.screening=screening.counts;
+out.quarantined=screening.quarantined;
 out.google=out.some(function(x){return x.src==='Google';});
 return out;
 }
@@ -169,10 +173,12 @@ opt=opt||{};
 var chat=!!opt.chat;
 if(!on())return null;
 var kb=internal(text);
+var localScreen=window.ninoSpamGuard?window.ninoSpamGuard.filter(kb,text):{items:kb,quarantined:[],counts:{checked:kb.length,kept:kb.length,quarantined:0}};
+kb=localScreen.items;
 /* ไม่ต้องค้นเน็ต (ออฟไลน์ หรือไม่เข้าเงื่อนไข) ก็ยังใช้ฐานความรู้ภายในได้ถ้ามีผลตรง */
 if(!G().online()||(chat?!(substantive(text)&&chatNeeds(text)):!wants(text))){
 if(!kb.length)return null;
-pending={q:text,at:Date.now(),srcs:kb,text:format(kb),errs:[],google:false};
+pending={q:text,at:Date.now(),srcs:kb,text:format(kb),errs:[],google:false,spam:{local:localScreen.counts,quarantined:localScreen.quarantined}};
 document.dispatchEvent(new CustomEvent('nino:web-used',{detail:{n:kb.length}}));
 return pending;
 }
@@ -183,7 +189,7 @@ try{
 var rs=await Promise.race([search(text,{wiki:false}),new Promise(function(r){setTimeout(function(){errs.push('การค้นใช้เวลานานเกิน '+overall/1000+' วินาที');r([]);},overall);})]);
 errs=errs.concat((rs&&rs.errs)||[]);
 var srcs=kb.slice(0,2).concat(rs||[]).slice(0,8);
-pending={q:text,at:Date.now(),srcs:srcs,text:format(srcs),errs:errs,google:!!(rs&&rs.google)};
+pending={q:text,at:Date.now(),srcs:srcs,text:format(srcs),errs:errs,google:!!(rs&&rs.google),spam:{local:localScreen.counts,online:rs&&rs.screening||null,quarantined:(localScreen.quarantined||[]).concat(rs&&rs.quarantined||[])}};
 document.dispatchEvent(new CustomEvent('nino:web-used',{detail:{n:srcs.length}}));
 }catch(e){pending={q:text,at:Date.now(),srcs:[],text:'',errs:[String(e&&e.message||e).slice(0,140)],google:false};}
 return pending;

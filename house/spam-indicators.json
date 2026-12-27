@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "updated_on": "2026-12-27",
-  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
   "purpose": "Context-aware indicators for detecting and suppressing irrelevant spam, advertising, affiliate funnels, and gambling promotion in NINO search and agent outputs.",
   "classification": [
     "clean",
     "low_confidence_spam",
     "suspected_spam",
     "gambling_promotion",
-    "confirmed_spam",
+    "high_confidence_spam",
     "unknown"
   ],
   "indicators": [
@@ -112,15 +112,16 @@
     "thresholds": {
       "clean": "0-2",
       "low_confidence_spam": "3-4",
-      "suspected_spam": "5-6",
-      "confirmed_spam": "7-10 plus at least two independent signal families and source-level evidence"
+      "suspected_spam": "5-6 with at least two independent indicator families; quarantine from default result context",
+      "high_confidence_spam": "7-10 with at least two independent signal families; this is classifier confidence only, not a confirmed incident without source-level provenance."
     },
     "actions": {
       "clean": "Allow; preserve source attribution.",
-      "low_confidence_spam": "Annotate and down-rank; do not hide silently.",
+      "low_confidence_spam": "Keep visible; this implementation does not hide low-confidence single-family matches.",
       "suspected_spam": "Quarantine from user-facing results pending source review; retain redacted evidence.",
-      "confirmed_spam": "Suppress from default results and record evidence; allow explicit safety/research review when user asks."
-    }
+      "high_confidence_spam": "Quarantine from default results; a human/source-level incident remains unconfirmed until provenance and impact are independently verified."
+    },
+    "evidence_rule": "Only a source-level record with independently retained provenance and reproducible impact may be marked confirmed in the incident ledger. The deterministic classifier never emits a confirmed incident label."
   },
   "false_positive_protections": [
     "Anti-gambling education, prevention, treatment, legal analysis, journalism, research, and user-requested criticism must not be classified as gambling promotion solely because they mention gambling terms.",
@@ -139,5 +140,34 @@
     "classification rationale",
     "review outcome"
   ],
-  "privacy": "Do not store raw personal data, credentials, full user prompts, or unnecessary page contents. Keep only redacted snippets and hashes needed to reproduce the classification."
+  "privacy": "Do not store raw personal data, credentials, full user prompts, or unnecessary page contents. Keep only redacted snippets and hashes needed to reproduce the classification.",
+  "implementation": {
+    "status": "implemented_in_candidate_pending_exact_head_ci",
+    "module": "js/spam-guard.js",
+    "integration_points": [
+      "chat.html loads spam-guard before js/web-search.js",
+      "js/web-search.js filters merged online and local results before formatting prompt context",
+      "js/research.js rechecks merged web, Stack Exchange and local-library results"
+    ],
+    "scoring": {
+      "independent_families_required": 2,
+      "minimum_quarantine_score": 5,
+      "weights": {
+        "thai_gambling": 3,
+        "english_gambling": 2,
+        "promotion": 2,
+        "conversion_cta": 2,
+        "affiliate_or_redirect": 2,
+        "urgency": 1,
+        "sponsored_content": 1
+      },
+      "single_keyword_quarantine": false
+    },
+    "privacy": "Quarantine telemetry keeps provider label, classification, score and indicator family names only; target URL and raw result text are not copied into the quarantine summary.",
+    "limits": [
+      "This is a deterministic phrase/metadata screen, not a semantic classifier or a guarantee against all obfuscation.",
+      "Suspicious sources are quarantined before default model context; this does not block a source at the network layer.",
+      "Anti-gambling, treatment, legal, news and research contexts are preserved unless independent promotional funnel signals coexist."
+    ]
+  }
 }

@@ -13,6 +13,8 @@ const { createGitHubReadOnlyHandlers } = require('./github-observer');
 const { createPolicyEngine } = require('../security/policy-engine');
 const { createDockerSandboxProvider } = require('../security/sandbox-provider');
 const { createRuntimeCommandHandler } = require('../security/command-handler');
+const { createHeartbeatReporter } = require('./heartbeat-reporter');
+const { resolveHeartbeatConfig } = require('./heartbeat-config');
 
 const token = process.env.NINO_RUNTIME_API_TOKEN;
 if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
@@ -151,11 +153,13 @@ const repairSupervisor = createRepairSupervisor({
   onEvent: emitEvent,
 });
 
+let heartbeatReporter = null;
 let stopping = false;
 async function shutdown(signal) {
   if (stopping) return;
   stopping = true;
   emitEvent({ type: 'runtime.shutdown_requested', signal, at: new Date().toISOString() });
+  if (heartbeatReporter) await heartbeatReporter.stop();
   await new Promise(resolve => server.close(() => resolve()));
   if (browserSessions) await browserSessions.closeAll();
   await repairSupervisor.stop();
@@ -174,9 +178,31 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
+  const heartbeatConfig = resolveHeartbeatConfig(process.env);
+  if (heartbeatConfig.enabled) {
+    heartbeatReporter = createHeartbeatReporter({
+      url: heartbeatConfig.url,
+      agentId: heartbeatConfig.agentId,
+      secret: heartbeatConfig.secret,
+      provider: 'nino-runtime',
+      model: 'node-task-worker',
+      runtimeVersion: process.version,
+      capabilities: Object.keys(handlers),
+      contextClasses: ['task-metadata', 'untrusted-task-content'],
+      egressHosts: heartbeatConfig.egressHosts,
+      intervalMs: heartbeatConfig.intervalMs,
+      onEvent: emitEvent,
+    });
+    const heartbeat = await heartbeatReporter.start();
+    emitEvent({ type: 'runtime.agent_registry', state: heartbeat.ok ? 'connected' : 'unreachable', code: heartbeat.code, at: new Date().toISOString() });
+  } else {
+    emitEvent({ type: 'runtime.agent_registry', state: 'unconfigured', at: new Date().toISOString() });
+  }
   emitEvent({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() });
 })().catch(async error => {
   process.stderr.write('NINO runtime failed to start: ' + String(error.message || error) + '\n');
+  if (server.listening) await new Promise(resolve => server.close(() => resolve()));
+  if (heartbeatReporter) await heartbeatReporter.stop().catch(() => {});
   await agent.stop().catch(() => {});
   await auditLog.close().catch(() => {});
   process.exitCode = 1;

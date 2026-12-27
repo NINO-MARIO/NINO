@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "tools/gen-codemap.js",
+      "change": "M",
+      "purpose": "Generate deterministic CODEMAP and source-evidenced dependency graph using the merged sharded file-role registry.",
+      "rationale": "CODEMAP must resolve the same authoritative role map as runtime checks; otherwise new sharded roles render as unknown and the exact-head static gate fails.",
+      "reuse_check": "Uses the existing symlink-safe tools/registry-shards.js loader for both Markdown and graph paths; no second registry parser or parallel metadata store.",
+      "tests": [
+        "house/test.js"
+      ]
+    }
+  ]
+}

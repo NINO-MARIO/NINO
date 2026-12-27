@@ -15,6 +15,7 @@
    ไม่บันทึกเนื้อหาคำขอหรือคีย์ลงล็อก บันทึกแค่สถานะ โมเดล และเวลา */
 const http = require('http');
 const crypto = require('crypto');
+const { createAgentSentinel } = require('./agent-sentinel');
 
 // แหล่ง: platform.claude.com/docs/en/api/messages (POST /v1/messages) ตรวจแล้ว
 const UPSTREAM = process.env.ANTHROPIC_UPSTREAM || 'https://api.anthropic.com/v1/messages';
@@ -28,7 +29,7 @@ const MAX_TOKENS_CAP = Number(process.env.MAX_TOKENS_CAP) || 8192;
 const MAX_BODY = 1024 * 1024; // 1 MB
 const CORS = {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-goog-api-key',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-goog-api-key, x-nino-agent-id, x-nino-agent-time, x-nino-agent-nonce, x-nino-agent-signature',
     'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
     'Access-Control-Max-Age': '600'
 };
@@ -135,10 +136,12 @@ function createServer(opts = {}) {
     const apiKey = opts.apiKey !== undefined ? opts.apiKey : process.env.ANTHROPIC_API_KEY;
     const geminiKey = opts.geminiKey !== undefined ? opts.geminiKey : process.env.GEMINI_API_KEY;
     const token = opts.token !== undefined ? opts.token : process.env.PROXY_TOKEN;
+    const statusToken = opts.statusToken !== undefined ? opts.statusToken : process.env.NINO_AGENT_STATUS_TOKEN;
     const upstream = opts.upstream || UPSTREAM;
     const geminiBase = opts.geminiUpstream || GEMINI_UPSTREAM;
     if (!token)
         throw new Error('ต้องตั้ง PROXY_TOKEN');
+    const agentSentinel = createAgentSentinel({ registry: opts.agentRegistry });
 
     return http.createServer(async (req, res) => {
         const started = Date.now();
@@ -152,6 +155,30 @@ function createServer(opts = {}) {
             }
             if (req.method === 'GET' && path === '/healthz')
                 return sendJson(res, 200, { ok: true });
+            if (path === '/v1/agents/status') {
+                if (req.method !== 'GET') return sendJson(res, 405, { error: 'method not allowed' });
+                if (!statusToken) return sendJson(res, 503, { error: 'agent_status_auth_not_configured' });
+                if (!authorized(req, statusToken)) return sendJson(res, 401, { error: 'unauthorized' });
+                return sendJson(res, 200, { ok: true, registry: agentSentinel.snapshot() });
+            }
+            if (path === '/v1/agents/heartbeat') {
+                if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' });
+                if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
+                    return sendJson(res, 415, { error: 'content-type must be application/json' });
+                }
+                let rawBody;
+                try { rawBody = await readBody(req); }
+                catch (e) {
+                    return sendJson(res, e.status === 413 ? 413 : 400, { error: e.status === 413 ? 'body too large' : 'bad body' });
+                }
+                const result = agentSentinel.acceptHeartbeat(req.headers, rawBody);
+                if (!result.ok) {
+                    log({ status: result.status, route: 'agent-heartbeat', code: result.code });
+                    return sendJson(res, result.status, { error: result.code });
+                }
+                log({ status: result.status, route: 'agent-heartbeat', code: result.code });
+                return sendJson(res, result.status, { ok: true, code: result.code, expires_at: result.expires_at });
+            }
             if (/^\/v1(beta)?\/models(\/|$)/.test(path))
                 return await handleGemini(req, res, url, token, geminiKey, log, geminiBase);
             if (path !== '/v1/messages')

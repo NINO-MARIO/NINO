@@ -31,6 +31,8 @@
 
 
 ## Agent security, capability, spam and gambling-promotion register
+- [docs/AGENT_SENTINEL.md](docs/AGENT_SENTINEL.md) — per-instance HMAC heartbeat registry, key provisioning, TTL/replay handling, and evidence limits.
+- [js/spam-guard.js](js/spam-guard.js) — multi-signal spam/gambling-promotion quarantine used by web search and research ingestion.
 - [house/BUGS-WORMS.md](house/BUGS-WORMS.md) — shared bug/worm definitions, evidence lifecycle, and rat-label rules.
 - [house/bugs-worms.json](house/bugs-worms.json) — machine-readable active/resolved bug and worm ledger.
 - [house/security-threats.json](house/security-threats.json) — threat catalog and source-derived capability inventory for every identified agent component.
@@ -38,3 +40,12 @@
 - [house/regression-cases.json](house/regression-cases.json) — per-agent capability and adversarial regression cases; check status before claiming coverage.
 - [house/evidence/source-index.json](house/evidence/source-index.json) — source paths and exact snapshot revision supporting the audit.
 - [house/evidence/validation.json](house/evidence/validation.json) — what was statically reviewed, runtime-tested, verified, or remains unknown.
+- [tools/agent-capability-audit.js](tools/agent-capability-audit.js) — fail-closed validation of agent source mappings, executable regression coverage and evidence-qualified rat labels; repository validation only, not live process discovery.
+
+
+## Doraemon — evidence-led House scanner
+- [house/doraemon/DORAEMON.md](house/doraemon/DORAEMON.md) — scanner operating contract, evidence lifecycle and known limits.
+- [house/doraemon/agent-registry.json](house/doraemon/agent-registry.json) — static component inventory; live runtime inventory remains UNKNOWN.
+- [house/doraemon/scan-policies.json](house/doraemon/scan-policies.json) and [house/doraemon/detection-rules.json](house/doraemon/detection-rules.json) — read-only scope and multi-signal classification rules.
+- [house/doraemon/quarantine-policy.json](house/doraemon/quarantine-policy.json) — preserve-first quarantine policy for untrusted content and evidence references.
+- [house/doraemon/evidence/scan-events.jsonl](house/doraemon/evidence/scan-events.jsonl) and [house/doraemon/evidence/findings.json](house/doraemon/evidence/findings.json) — redacted scan and finding ledgers; empty does not mean clean.

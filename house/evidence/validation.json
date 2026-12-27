@@ -1,60 +1,232 @@
 {
   "schema_version": 1,
   "repository": "NINO-MARIO/NINO",
-  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
   "updated_on": "2026-12-27",
-  "audit_status": "partial_static_review",
+  "audit_status": "detection_controls_implemented_runtime_inventory_unconfigured",
   "summary": {
-    "agent_components_in_inventory": 10,
-    "source_records": 18,
-    "regression_cases": 20,
+    "agent_components_in_inventory": 11,
+    "source_records": 45,
+    "regression_cases": 30,
     "confirmed_malicious_agents": 0,
     "confirmed_spam_samples": 0,
     "runtime_instances_tested": 0,
-    "provider_instances_verified": 0
+    "provider_instances_verified": 0,
+    "live_agent_inventory": "unknown",
+    "render_services_observed": 8,
+    "dedicated_agent_runtime_services_observed": 0,
+    "doraemon_policy_files": 7,
+    "doraemon_runtime_scans": 0
   },
   "checks": [
     {
       "id": "VAL-JSON-STRUCTURE",
-      "status": "not_run",
-      "method": "Parse all five JSON files and verify required top-level fields."
+      "status": "pass",
+      "method": "All House JSON registers were successfully parsed during the candidate update; exact-head CI remains the final repository validation."
     },
     {
       "id": "VAL-AGENT-SOURCE-COVERAGE",
       "status": "static_reviewed",
-      "method": "Each inventory entry maps to one or more source paths in source-index.json."
+      "method": "Eleven agent/component records are mapped to source paths, including the persistent runtime worker; static source inspection does not prove live instances."
+    },
+    {
+      "id": "VAL-AGENT-SENTINEL-CODE",
+      "status": "implemented_pending_ci",
+      "method": "Candidate adds per-instance HMAC-SHA256 heartbeat, timestamp freshness, nonce replay defense, exact provider/model binding, server-side capability/context/egress allowlists, a separate operator status token, and an opt-in reporter whose identity is the actual runtime agent ID."
     },
     {
       "id": "VAL-AGENT-RUNTIME-CAPABILITY",
-      "status": "not_run",
-      "method": "Run each configured provider/runtime instance against the corresponding regression cases."
+      "status": "not_configured",
+      "method": "Render proxy environment-variable names do not include NINO_AGENT_REGISTRY_JSON; the workspace contains no dedicated NINO Runtime Worker service. No runtime/provider heartbeat or capability probe was observed; count remains UNKNOWN."
     },
     {
-      "id": "VAL-SPAM-CLASSIFIER",
-      "status": "not_run",
-      "method": "Implement and execute deterministic classifier against Thai/English positives, negatives, obfuscation, and replay fixtures."
+      "id": "VAL-AGENT-SENTINEL-TESTS",
+      "status": "pending_ci",
+      "method": "Candidate tests valid HMAC, forged signature, replay, capability overclaim, provider/model mismatch, context-class overclaim, status-token isolation, reporter signing/shutdown, paired configuration, runtime identity binding and derived known egress destinations. Exact-head CI remains pending."
     },
     {
-      "id": "VAL-PROMPT-INJECTION",
-      "status": "not_run",
-      "method": "Exercise cross-agent source envelopes and denied tool actions end-to-end."
+      "id": "VAL-SPAM-INGESTION",
+      "status": "implemented_pending_ci",
+      "method": "Candidate adds js/spam-guard.js and wires it into web-search and the merged research pipeline before prompt formatting. Multi-family promotion signals are quarantined; anti-gambling informational context is preserved. CI execution remains pending."
+    },
+    {
+      "id": "VAL-SPAM-FALSE-POSITIVE",
+      "status": "pending_ci",
+      "method": "Candidate adds regression cases for a single keyword and Thai anti-gambling research preservation; exact-head web test execution is pending."
+    },
+    {
+      "id": "VAL-HOUSE-CI",
+      "status": "pass",
+      "method": "Baseline main run 52051260332 / House job 160942612427 completed 332 assertions with zero failures. This is baseline evidence, not execution of the new candidate tests."
+    },
+    {
+      "id": "VAL-HOUSE-STATE-FRESHNESS",
+      "status": "fail",
+      "method": "Checked-in house/state.json remains a stale generated snapshot and does not enumerate live agents; no live process count can be inferred."
+    },
+    {
+      "id": "VAL-RENDER-LOGS",
+      "status": "unavailable",
+      "method": "Read-only log queries for nino-proxy-oregon and nino-browser-api in the current audit window returned no request records; no actor attribution is available."
+    },
+    {
+      "id": "VAL-RENDER-METRICS",
+      "status": "partial_unavailable",
+      "method": "Proxy had CPU/memory samples from two instance identifiers, but HTTP request-count and instance-count series were empty. Browser API metrics were empty. Instance IDs/CPU samples do not identify agents or prove intrusion."
+    },
+    {
+      "id": "VAL-RENDER-PROXY",
+      "status": "observed",
+      "method": "Render workspace contains nino-proxy-oregon, connected to NINO main and configured with the existing Node proxy command. Presence alone is not an agent identity or intrusion signal."
+    },
+    {
+      "id": "VAL-RENDER-REGISTRY-CONFIG",
+      "status": "not_configured",
+      "method": "Render environment-variable names for nino-proxy-oregon were inspected without reading values; NINO_AGENT_REGISTRY_JSON was absent. No secrets were changed."
+    },
+    {
+      "id": "VAL-RENDER-WORKER",
+      "status": "not_present",
+      "method": "The inspected workspace lists eight services but no NINO Runtime Worker or background-worker service. The opt-in reporter therefore has no observed production sender."
     },
     {
       "id": "VAL-MAIN-LIVE",
-      "status": "verified_at_capture",
-      "method": "Main commit fetched from recent commit history and used as branch base; re-fetch before merge."
+      "status": "verified",
+      "method": "Live main SHA at the start of this candidate audit was fetched as 5d0d23035d86e19edd730e75fc602f1320209361."
+    },
+    {
+      "id": "VAL-DELEGATE-BOUNDARY",
+      "status": "implemented_pending_ci",
+      "method": "Candidate strengthens js/delegate.js system prompt to treat attached file contents as untrusted reference data; no new tool execution or mutation ability is exposed. Deterministic VM test is added and invoked by House CI. This is prompt-level guidance, not a hard semantic sandbox."
+    },
+    {
+      "id": "VAL-AGENT-TEST-COVERAGE",
+      "status": "pending_ci",
+      "method": "House CI now invokes offline/mock LLM roster, model-pool and model-search suites plus the new delegate and heartbeat/proxy regressions. Browser integration job invokes outbound-host policy, chat-wiring and native-model roster suites. Exact-head execution is not yet confirmed."
+    },
+    {
+      "id": "VAL-SENTINEL-CLAIM-BINDING",
+      "status": "implemented_pending_ci",
+      "method": "Server-side registry now binds each per-instance key to an expected provider, allowed model list, capability list, context-class list and egress-host list. A signed but mismatched provider/model or context claim is rejected."
+    },
+    {
+      "id": "VAL-AGENT-CAPABILITY-AUDIT",
+      "status": "implemented_pending_ci",
+      "method": "New read-only tools/agent-capability-audit.js validates every agent's source paths, rejects symlinked/external files, requires evidence-index bindings and targeted existing tests, enforces valid 40-character SHA plus evidence references for passed cases, and requires matching passed tests for confirmed/cleared rat states. Negative fixtures cover missing tests, invalid SHA and symlink source. Exact-head CI remains pending."
+    },
+    {
+      "id": "VAL-STATUS-TOKEN-ISOLATION",
+      "status": "implemented_pending_ci",
+      "method": "Agent inventory GET now requires a separate NINO_AGENT_STATUS_TOKEN and refuses the ordinary PROXY_TOKEN. Proxy HTTP regressions test no-auth rejection, shared-proxy-token rejection and dedicated status-token acceptance; exact-head CI pending."
+    },
+    {
+      "id": "VAL-SPAM-CONFIDENCE-LABEL",
+      "status": "implemented_pending_ci",
+      "method": "Deterministic classifier now emits high_confidence_spam rather than confirmed_spam. The source-level incident ledger remains the only place a confirmed finding can be recorded after provenance and independent review. Regression added; exact-head CI pending."
+    },
+    {
+      "id": "VAL-RUNTIME-IDENTITY-EGRESS",
+      "status": "implemented_pending_ci",
+      "method": "A pure heartbeat-config resolver now derives the reported ID from NINO_RUNTIME_AGENT_ID (the worker's own identity) and ensures the GitHub API, registry host, optional Browserless and explicitly configured egress destinations are not silently omitted. Existing runtime heartbeat tests cover this resolver."
+    },
+    {
+      "id": "VAL-DORAEMON-REGISTER",
+      "status": "static_added_pending_ci",
+      "method": "Seven Doraemon files (five JSON documents, one Markdown policy and one empty JSONL event stream) are present; all five JSON documents parsed successfully on read-back. Exact-head House CI remains pending."
+    },
+    {
+      "id": "VAL-DORAEMON-LIVE-SCAN",
+      "status": "not_run",
+      "method": "No live runtime scan was executed. The component registry is static; runtime inventory and findings remain UNKNOWN until authorized authenticated telemetry is available."
+    },
+    {
+      "id": "VAL-DORAEMON-QUARANTINE",
+      "status": "policy_only",
+      "method": "Quarantine policy describes preserving and isolating untrusted content/event references; no new runtime quarantine enforcement is claimed by this documentation/configuration addition."
     }
   ],
   "limitations": [
-    "This documentation commit does not implement a live spam classifier or claim that spam is already blocked.",
-    "No configured model instance was available for runtime capability probing.",
-    "No actor or agent is classified as a confirmed rat in this snapshot.",
-    "Regression cases are plans until a test runner records exact results."
+    "No local process list, active browser/app runtime, localStorage provider roster, provider API keys, or live model session metadata was accessible.",
+    "No per-instance NINO_AGENT_REGISTRY_JSON keys are configured on the observed Render proxy service; the audit read key names only and did not access secret values.",
+    "No NINO Runtime Worker service was deployed in the inspected Render workspace; the reporter is opt-in source code but is not currently sending live heartbeats.",
+    "The existing Render proxy logs returned no request records in the audit window; request/agent attribution therefore remains unavailable.",
+    "CPU/memory samples and two Render instance identifiers are infrastructure telemetry, not proof of two AI agents or an intrusion.",
+    "The registry is limited to explicitly provisioned per-instance keys; app-local LLM providers, Claude sessions and delegate instances are not auto-enrolled.",
+    "HMAC authenticates possession of a provisioned key, not source revision, executable integrity, process attestation or truthfulness of capability self-report.",
+    "No malicious agent or live spam sample is confirmed. This is not evidence that none exist.",
+    "The 332 baseline House CI assertions validate prior code contracts only, not live-agent identity or absence.",
+    "Doraemon currently adds policy, static component inventory and evidence schemas only; no autonomous scanner, scheduler, live agent discovery or quarantine enforcement was implemented in this change."
   ],
   "required_next": [
-    "Add a deterministic spam-indicator classifier at the actual search-result ingestion boundary and wire it to all search/agent pipelines.",
-    "Wire the source-authority policy into every tool dispatcher and provider handoff; prove this with end-to-end tests.",
-    "Run each active roster instance and each available House participant through capability probes, negative authorization tests, and egress tests.",
-    "Record only verified instance identifiers and redacted config fingerprints; never store secrets."
+    "Validate Doraemon JSON files and evidence schemas in the existing House CI; only then consider wiring the policies into the existing scanner/ingestion path without creating a parallel runtime.",
+    "Run the new proxy sentinel, runtime reporter, web-search and research regression suites on the exact current PR head and bind every result to that SHA.",
+    "After merge, provision a unique random key for each real hosted instance in protected Render environment settings; never reuse PROXY_TOKEN or commit keys.",
+    "Run or host the existing NINO Runtime Worker with NINO_AGENT_REGISTRY_URL, NINO_AGENT_ID and NINO_AGENT_REGISTRY_KEY so the registry has a real heartbeat sender.",
+    "Provide equivalent per-instance reporters for app-local LLM roster entries, external Claude sessions and delegated providers before claiming those populations are covered.",
+    "Run positive and negative per-instance capability probes; only verified, reproducible boundary violations can become confirmed rat findings.",
+    "Restore request log visibility and add request correlation/identity only after a per-instance credential is authenticated.",
+    "Keep the active-agent count UNKNOWN until fresh signed heartbeats arrive; never substitute a static source inventory for live runtime evidence."
+  ],
+  "audit_observations": [
+    {
+      "id": "OBS-HOUSE-STATE-STALE",
+      "source": "house/state.json",
+      "observed": "generatedAt 2026-12-20T23:17:01.317Z",
+      "meaning": "Snapshot is stale and does not enumerate active agents; active count is unknown, not zero."
+    },
+    {
+      "id": "OBS-HOUSE-BUILD-SCOPE",
+      "source": "house/build.js",
+      "observed": "collects Git/GitHub state and latest Claude transcript token-usage metadata",
+      "meaning": "This builder is not itself a live process/provider monitor."
+    },
+    {
+      "id": "OBS-RENDER-SERVICES",
+      "source": "Render workspace tea-dc4k5inf3r2c73bmd370",
+      "observed": "eight services; no dedicated NINO Runtime Worker",
+      "meaning": "Existing proxy service is present, but there is no observed hosted NINO worker sending per-instance heartbeats."
+    },
+    {
+      "id": "OBS-RENDER-REGISTRY-ENV",
+      "source": "nino-proxy-oregon environment variable names",
+      "observed": "NINO_AGENT_REGISTRY_JSON absent",
+      "meaning": "The sentinel cannot identify configured instances on this service until protected per-instance registry keys are provisioned."
+    },
+    {
+      "id": "OBS-RENDER-LOGS",
+      "source": "Render log API",
+      "observed": "no request records returned for nino-proxy-oregon and nino-browser-api in the audit window",
+      "meaning": "Request/actor attribution could not be performed."
+    },
+    {
+      "id": "OBS-RENDER-METRICS",
+      "source": "Render metrics API",
+      "observed": "proxy CPU/memory samples present; request and instance-count series empty; browser API series empty",
+      "meaning": "No agent count or traffic anomaly conclusion can be drawn from this data."
+    },
+    {
+      "id": "OBS-SENTINEL-CANDIDATE",
+      "source": "tools/claude-proxy/agent-sentinel.js; runtime/agent/heartbeat-reporter.js",
+      "observed": "candidate implementation with HMAC identity, anti-replay, TTL and allowlist contract",
+      "meaning": "Code added; exact-head CI and production key provisioning remain outstanding."
+    },
+    {
+      "id": "OBS-SPAM-GUARD-CANDIDATE",
+      "source": "js/spam-guard.js; js/web-search.js; js/research.js",
+      "observed": "candidate filter integrated at search and research ingestion",
+      "meaning": "Code added; exact-head CI and live source samples remain outstanding."
+    },
+    {
+      "id": "OBS-DELEGATE-PROMPT-BOUNDARY",
+      "source": "js/delegate.js; tools/test/delegate.test.js",
+      "observed": "attached file contents now declared untrusted reference data; regression checks key denial, bounded files, output cleanup, no file mutation and dispatcher pass-through",
+      "meaning": "Mitigates prompt-injection ambiguity in the delegate lane but is not cryptographic isolation or proof of model compliance."
+    },
+    {
+      "id": "OBS-AGENT-CAPABILITY-TEST-MATRIX",
+      "source": "house/regression-cases.json; house/test.js; .github/workflows/house-notify.yml",
+      "observed": "all 27 threat regression cases have explicit test_paths; several provider and browser test suites are now connected to CI",
+      "meaning": "Declared coverage mapping is present; do not mark cases passed until exact-head CI succeeds."
+    }
   ]
 }

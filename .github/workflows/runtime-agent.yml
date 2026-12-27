@@ -44,6 +44,7 @@ jobs:
           node runtime/agent/repair-supervisor.test.js
           node runtime/agent/deployment.test.js
           node runtime/agent/worker.test.js
+          node runtime/agent/heartbeat-reporter.test.js
       - name: Build the hardened Runtime image
         run: docker build --pull -f runtime/agent/Dockerfile -t nino-runtime:ci .
       - name: Verify Node WebSocket support in the image

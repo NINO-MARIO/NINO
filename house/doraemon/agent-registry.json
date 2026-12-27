@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "registry_kind": "repository_component_inventory",
+  "live_runtime_inventory": "unknown",
+  "observed_at": null,
+  "source_revision": null,
+  "coverage_complete": false,
+  "entries": [
+    {
+      "id": "AGENT-ROSTER",
+      "name": "NINO provider roster",
+      "source_paths": ["js/llm-roster.js"],
+      "identity_status": "repository_component_only",
+      "runtime_status": "unknown",
+      "capabilities_status": "must_be_verified_per_instance",
+      "notes": "A source registry is not proof of an active provider session."
+    },
+    {
+      "id": "AGENT-DELEGATE",
+      "name": "NINO delegate",
+      "source_paths": ["js/delegate.js"],
+      "identity_status": "repository_component_only",
+      "runtime_status": "unknown",
+      "capabilities_status": "bounded_text_output_contract",
+      "notes": "Prompt-level constraints are not a hardened execution sandbox."
+    },
+    {
+      "id": "AGENT-ORCHESTRATOR",
+      "name": "NINO orchestrator tools",
+      "source_paths": ["js/orchestrator-core.js", "js/orchestrator-tools.js"],
+      "identity_status": "repository_component_only",
+      "runtime_status": "unknown",
+      "capabilities_status": "must_be_verified_per_call_path",
+      "notes": "Worker containment must not be described as OS/process isolation."
+    },
+    {
+      "id": "AGENT-RUNTIME-WORKER",
+      "name": "NINO runtime worker",
+      "source_paths": ["runtime/agent/worker.js", "runtime/agent/heartbeat-reporter.js"],
+      "identity_status": "per_instance_hmac_when_configured",
+      "runtime_status": "unknown_until_fresh_authenticated_heartbeat",
+      "capabilities_status": "server_allowlist_plus_runtime_evidence",
+      "notes": "Opt-in heartbeat coverage is incomplete and does not attest binary integrity."
+    }
+  ],
+  "identity_policy": {
+    "names_are_not_identity_proof": true,
+    "missing_heartbeat_means": "unknown",
+    "confirmed_malicious_actor_requires": [
+      "independently_verified_runtime_identity",
+      "reproducible_boundary_violation",
+      "demonstrated_impact",
+      "revision_bound_evidence"
+    ]
+  }
+}

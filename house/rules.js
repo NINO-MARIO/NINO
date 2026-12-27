@@ -109,10 +109,17 @@
     return [alert('gh-unavailable', 'info', 'อ่านข้อมูล GitHub ไม่ได้', String(f.gh.error || '').slice(0, 200))];
   }
 
+  // Missing runtime evidence must remain visible; it is not an empty or healthy roster.
+  function runtimeInventoryUnknown(f) {
+    var r = f.runtimeAgents;
+    if (r && r.status === 'observed' && r.evidenceVerified === true && r.observedAt && Array.isArray(r.entries) && Number.isInteger(r.activeAgentCount)) return [];
+    return [alert('runtime-agents-unknown', 'med', 'ยังยืนยัน Agent ที่กำลังทำงานจริงในฐานบัญชาการไม่ได้', 'ไม่มี live registry/heartbeat ที่ยืนยันตัวตนและจำนวน instance; Unknown ไม่ใช่ 0 และไม่ใช่หลักฐานว่าปลอดภัย')];
+  }
+
   function evaluate(facts) {
     var now = facts.now || new Date().toISOString();
     var out = [].concat(
-      ciRed(facts), ciRunning(facts), prStale(facts, now), unpushed(facts), handoffStale(facts),
+      runtimeInventoryUnknown(facts), ciRed(facts), ciRunning(facts), prStale(facts, now), unpushed(facts), handoffStale(facts),
       inboxOpen(facts), contextHigh(facts), ghUnavailable(facts), connectorStale(facts, now));
     out.sort(function (a, b) { return RANK[a.sev] - RANK[b.sev] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
     return out;

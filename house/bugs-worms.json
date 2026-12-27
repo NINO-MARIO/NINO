@@ -114,9 +114,9 @@
     {
       "id": "WORM-AGENT-CAPABILITY-001",
       "type": "worm",
-      "summary": "NINO has multiple agent/provider and tool paths, but there is no complete runtime-bound inventory proving the effective identity, capabilities, egress, and authorization behavior of every configured agent instance.",
+      "summary": "NINO has multiple agent/provider and tool paths, but no complete runtime-bound inventory proves effective identity, capabilities, egress, and authorization for every configured instance; the orchestrator run_js path is a Web Worker containment measure, not a hardened security sandbox.",
       "status": "investigating",
-      "severity": "medium",
+      "severity": "high",
       "location": "house/security-threats.json; house/spam-indicators.json; house/regression-cases.json; js/llm-roster.js; js/delegate.js; js/orchestrator-tools.js; js/agent-online.js; js/web-search.js; House agent contracts",
       "evidence": [
         {
@@ -128,11 +128,50 @@
           "kind": "implementation_gap",
           "sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
           "detail": "No runtime capability probe results or per-instance egress/authorization evidence were available in this audit."
+        },
+        {
+          "kind": "static_source_review",
+          "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+          "path": "js/orchestrator-tools.js",
+          "detail": "The run_js implementation removes selected APIs inside a Web Worker, then evaluates model-provided source with new Function. The Worker is terminated on timeout, but this is not a hardened isolation boundary or independent process/OS sandbox. No evidence of exploitation or unauthorized use was observed."
         }
       ],
-      "revision": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+      "revision": "5d0d23035d86e19edd730e75fc602f1320209361",
       "owner": "agent-security-and-provenance",
-      "next_step": "Execute regression-cases.json against every active runtime instance, bind results to immutable instance/config fingerprints, and wire spam classification at the real search-result ingestion path."
+      "next_step": "Keep live instance inventory UNKNOWN until authenticated per-instance heartbeat and provider adapters are provisioned. Separately review whether run_js should be restricted to a purpose-built interpreter or hardened isolated runtime; add adversarial boundary tests before describing it as a sandbox."
+    },
+    {
+      "id": "WORM-HOUSE-RUNTIME-OBSERVABILITY-001",
+      "type": "worm",
+      "summary": "House status can appear complete while it has no authenticated live-agent registry; the checked-in state snapshot is stale and does not enumerate active runtime instances.",
+      "status": "confirmed",
+      "severity": "high",
+      "location": "house/build.js; house/rules.js; house/state.json; house/ARCHITECTURE.md; Render runtime observability",
+      "evidence": [
+        {
+          "kind": "repository_snapshot",
+          "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+          "detail": "house/state.json generatedAt is 2026-12-20T23:17:01.317Z and contains no runtimeAgents/agent registry. house/build.js reads only latest Claude transcript usage metadata and Git/GitHub status; it does not collect process/provider heartbeats."
+        },
+        {
+          "kind": "architecture_contract",
+          "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+          "detail": "house/ARCHITECTURE.md states coordinator is a pure read-only projection and does not poll local sessions or dispatch tasks."
+        },
+        {
+          "kind": "ci_evidence",
+          "run_id": 52051260332,
+          "job_id": 160942612427,
+          "detail": "House CI passed 332 assertions; these validate code/contract behavior, not live production runtime identities."
+        },
+        {
+          "kind": "render_observation",
+          "detail": "Render workspace inventory showed nino-proxy-oregon as a model proxy, not an agent runtime. Log retrieval returned HTTP 503 and service metrics were empty, so request/actor attribution is unavailable."
+        }
+      ],
+      "revision": "5d0d23035d86e19edd730e75fc602f1320209361",
+      "owner": "house-runtime-observability",
+      "next_step": "Connect authenticated privacy-safe heartbeat collection for every real runtime instance; verify identity, capabilities, last-seen time and egress before classifying any actor."
     }
   ],
   "resolved_bugs": [],

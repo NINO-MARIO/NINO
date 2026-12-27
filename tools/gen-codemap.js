@@ -8,6 +8,7 @@
    ด่าน tools/check.js เทียบไฟล์กับผลนี้ทุกครั้ง จึงต้องสร้างใหม่ทุกครั้งที่โค้ดเปลี่ยน */
 'use strict';
 const fs = require('fs'), path = require('path');
+const registryShards = require('./registry-shards.js');
 const ROOT_DEFAULT = path.resolve(__dirname, '..');
 const MAX_NAMES = 12;
 const JS_RE = /^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)|^(?:var|let|const)\s+([A-Za-z_$][\w$]*)/gm;
@@ -102,7 +103,7 @@ function laneFor(lanes, file) {
 }
 
 function buildGraph(root) {
-  const roles = JSON.parse(fs.readFileSync(path.join(root, 'tools/file-roles.json'), 'utf8'));
+  const roles = registryShards.loadFileRoles(root);
   const laneDoc = JSON.parse(fs.readFileSync(path.join(root, 'tools/lanes.json'), 'utf8'));
   const lanes = laneDoc.lanes || laneDoc;
   const skillPaths = JSON.parse(fs.readFileSync(path.join(root, 'skills/manifest.json'), 'utf8'));
@@ -307,7 +308,7 @@ function buildGraph(root) {
   return {
     schema_version: 1,
     generated_by: 'tools/gen-codemap.js --json',
-    sources: ['chat.html', 'index.html', 'tools/file-roles.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
+    sources: ['chat.html', 'index.html', 'tools/file-roles.json', 'tools/file-roles.d/*.json', 'tools/lanes.json', 'skills/manifest.json', 'skills/_gates.md', 'skill-lib.js', 'js/lib-health.js'].sort(),
     nodes, edges,
     limitations: [
       'Static CommonJS require(), ESM import/export, unique Kotlin imports, and HTML script references are source evidence, not proof of runtime execution; dynamic imports, reflection, dependency injection, and runtime call graphs are not inferred.',
@@ -386,11 +387,11 @@ function computeImpact(graph, changedPaths) {
 }
 
 function build(root) {
-  const roles = JSON.parse(fs.readFileSync(path.join(root, 'tools/file-roles.json'), 'utf8'));
+  const roles = registryShards.loadFileRoles(root);
   const groups = collect(root);
   const out = [
     '# แผนที่โค้ด (สร้างอัตโนมัติ — ห้ามแก้มือ)', '',
-    'สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`', '',
+    'สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json` และ `tools/file-roles.d/*.json`', '',
   ];
 
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

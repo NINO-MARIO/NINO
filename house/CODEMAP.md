@@ -1,6 +1,6 @@
 # แผนที่โค้ด (สร้างอัตโนมัติ — ห้ามแก้มือ)
 
-สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`
+สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json` และ `tools/file-roles.d/*.json`
 
 ## ลำดับโหลดใน index.html — 7 รายการ
 
@@ -31,7 +31,7 @@
 | `update-notifier.js` | แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน | 96 | RUNNING, FAST_MS, bar, $, say, parseVer, fetchLatest, isNative, otaLabel, busy, refreshNow, hide … (+17) |
 | `version.js` | เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์) | 9 | — |
 
-## js/ (ชั้นแอป) — 97 ไฟล์
+## js/ (ชั้นแอป) — 98 ไฟล์
 
 | ไฟล์ | บทบาท | บรรทัด | ชื่อระดับบนสุด |
 |---|---|---:|---|
@@ -67,7 +67,7 @@
 | `js/cutout-editor.js` | หน้าตัดรูปก่อนส่ง เปิดจากปุ่มกรรไกรในถาดรูป: ลากกรอบ แตะเก็บ/ตัดออก ตัดเลย ใช้รูปนี้ (ทดสอบด้วย tools/test/cutout-ui-test.js) | 348 | — |
 | `js/cutout-worker.js` | เวิร์กเกอร์ของการตัดรูป รัน GrabCut นอกหน้าหลักไม่ให้หน้าจอค้าง (ถูก precache ใน service-worker.js) | 22 | — |
 | `js/dateManager.js` | DateUtils: อ่านเวลาเขต Asia/Bangkok, สร้างบรรทัดเวลาให้โมเดล และ history.log แบบวนทับใน localStorage | 72 | — |
-| `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ | 130 | — |
+| `js/delegate.js` | เครื่องมือ delegate: ฝากงานเล็กให้โมเดลถูก (9arm) พร้อมเพดานบริบทและตัวกันความลับ | 131 | — |
 | `js/drawer-orbit.js` | เมนูโหนดแนว Sci-fi ใน >_ (ปุ่มรูปเมนู): วงโคจร 3 มิติของปุ่มลิ้นชัก สไลด์ออก/กลับ | 249 | — |
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป | 142 | — |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น | 20 | CSYS, plain, rosterHas, chatMemBlock, chatMemUpdate, txt, chatTurn, cs, paintStream, onStreamEvent, onChunk, or |
@@ -115,13 +115,14 @@
 | `js/outlaw.js` | ปุ่ม Outlaw บนแถบเครื่องมือและหน้าเกมเต็มจอที่ฝังเกมในไอเฟรม (ดู skills/lab/games/outlaw) | 175 | SRC, CSS, ICON_FULL, ICON_EXIT, root, WAIT_MS, MSG_LOAD, MSG_FAIL, immersiveOk, check, $, css … (+17) |
 | `js/prompt-cache.js` | จัดพรอมต์โหมดโค้ดให้ส่วนนิ่งอยู่บน ส่วนที่เปลี่ยนทุกรอบอยู่ท้าย (แคชพรีฟิกซ์) + นับการล้างแคช/โทเคนที่ผู้ให้บริการรายงาน เครื่องมือ cache_report + `nino cache` | 127 | — |
 | `js/quality.js` | ด่านตรวจคำตอบ: นับอักษรต่างสคริปต์ ตรวจภาษาผิด คำซ้ำ น้ำเสียงหุ่นยนต์ และคำสั่งหลุด แล้วขัดคำตอบก่อนส่ง (ไม่ยิงเครือข่าย) | 153 | SCRIPTS, HOME, count, stripCode, scriptCounts, foreignScripts, cleanLeaks, repeats, garbage, TABLE_ASK, strayTable, BOILERPLATE … (+3) |
-| `js/research.js` | ค้น Wikipedia/Stack Overflow แบบมีโควต้า (ใช้ในห้องเรียน) | 36 | rf, today, quota, plain, se, search, out, rs, google, SYS, prompt, llm … (+14) |
+| `js/research.js` | ค้น Wikipedia/Stack Overflow แบบมีโควต้า (ใช้ในห้องเรียน) | 39 | rf, today, quota, plain, se, search, out, rs, screening, google, SYS, prompt … (+15) |
 | `js/roleplay.js` | โหมดโรลเพลย์: สนทนา/ฉาก/ภารกิจอ่านอย่างเดียว | 609 | RP_LEVELS, rpLenSpec, runThinking, withThoughts, buildThinkingSystemPrompt, buildRoleplaySystemPrompt, renderRoleplayContent, runRoleplayTurn, regenerateRoleplay, continueRoleplay, deleteRoleplay |
 | `js/rrf-toggle.js` | ปุ่ม RRF วางซ้ายของปุ่มตัวโน้ต (#music-btn) เปิด/ปิด window.ninoRRF ผ่าน flag nino.hybridRRF แทรกก่อนปุ่มตัวโน้ตเท่านั้น ไม่แตะ music.js | 52 | — |
 | `js/scenes.js` | ศูนย์ดาวน์โหลดฉาก: แพ็กสื่อโหลดตามต้องการ/พื้นหลัง ตรวจแฮช เก็บใน Cache Storage แพตช์เฉพาะไฟล์ที่เปลี่ยน | 195 | LS, built, cfg, setCfg, state, save, emit, ghCfg, base, h, r, loadBuilt … (+46) |
 | `js/shelf.js` | ห้องสมุดแบบชั้นหนังสือ: หมวดเป็นผนัง ชั้นเป็นแผ่นไม้ เล่มกับสมุดจดวางคู่กัน เปิดเล่มเห็นหน้าสกิล สมุดจด และผลสอบ | 338 | — |
 | `js/site-dl.js` | ดาวน์โหลดเว็บ 168ro.online ไปเก็บในเครื่องแล้วแปลงแต่ละหน้าเป็นไฟล์ HTML หน้าเดียวเพื่อเล่นออฟไลน์ (Cache Storage) | 379 | BASE, ROOT, OLD_CACHE, SITE_DB_NAME, MAX_FILES, busy, lpOf, absOf, resolve, CSS_URL, cssRefs, URL_ATTRS … (+31) |
 | `js/site168.js` | ปุ่มเปิด 168ro.online และหน้าเว็บเต็มจอที่ฝังเว็บจริงในไอเฟรม โหลดครั้งแรกครั้งเดียว ซ่อนแทนการปิด (ดู js/site168.js) | 281 | URL_SITE, LOCAL, CSS, ICON_FULL, ICON_EXIT, root, loaded, WAIT_MS, MSG_FIRST, MSG_FAIL, immersiveOk, $ … (+24) |
+| `js/spam-guard.js` | NFKC-normalized multi-signal spam, affiliate and gambling-promotion classifier applied before search/research model-context injection. | 119 | — |
 | `js/term.js` | เทอร์มินัลจริงบนมือถือ (เชลล์เนทีฟ) + คำสั่ง nino; wraps GitHub and Shell/tool output as untrusted data before returning it to model context. | 683 | — |
 | `js/thought-filter.js` | ตัวกรองบันทึกความคิดแบบกฎ (ฟังก์ชันล้วน) แสดงธงใน LOGS คิด ไม่เรียกโมเดล | 51 | — |
 | `js/threads.js` | หัวข้อแชท: แต่ละแชทมีข้อความ ประวัติ LLM ไฟล์ และตัวละครของตัวเอง ตั้งชื่อจากบริบท เปิด เปลี่ยนชื่อ ลบ และคืนแชทที่ใช้งานอยู่หลังรีโหลด | 281 | schedule |
@@ -130,7 +131,7 @@
 | `js/ui-render.js` | วาดแชท/ข้อความ/เช็กลิสต์/แบนเนอร์/ toast และแถบงบ | 601 | chatContainer, quickReplyContainer, budgetProgressBar, budgetTokenText, sessionPhaseBadge, memoryDrawer, escapeHtml, ninoHardRefresh, sensoryCueState, updateSensoryBanner, stripSensoryCueForDisplay, requestSensoryCueFallback … (+32) |
 | `js/ui-tools.js` | หน้าต่างเครื่องมือ UI: นำเข้าไฟล์ นำเข้า/ส่งออกความจำ ตั้งค่า ค้น/แทนที่ | 187 | handleMemoryExport, exportNative, handleMemoryImport, openSettings, toggleProviderFields, saveSettings, bind, claudeAddOption |
 | `js/video-surface.js` | ศูนย์กลางวิดีโอ (ninoVideo): ซ่อนคลิปจนกว่าเฟรมแรกพร้อม และดักจับ <video> ทุกตัวใน DOM | 93 | — |
-| `js/web-search.js` | ค้นเว็บ (เปิด/ปิดได้) ใช้ในแชทและห้องเรียน: Wikipedia, DuckDuckGo, Stack Overflow, Google ผ่าน Gemini; เครื่องมือ web_search | 309 | LS, pending, CAP, cap, on, setOn, G, get, plain, isThai, wiki, h … (+91) |
+| `js/web-search.js` | ค้นเว็บ (เปิด/ปิดได้) ใช้ในแชทและห้องเรียน: Wikipedia, DuckDuckGo, Stack Overflow, Google ผ่าน Gemini; เครื่องมือ web_search | 315 | LS, pending, CAP, cap, on, setOn, G, get, plain, isThai, wiki, h … (+93) |
 | `js/zombie.js` | ปุ่มเปิด Zombie Warehouse และหน้าเกมเต็มจอในไอเฟรม ใช้สำเนาในแอปก่อน ไม่มีก็เปิดเว็บจริง (ดู js/zombie.js) | 204 | URL_SITE, LOCAL, WAIT_MS, PROBE_MS, MSG_FIRST, MSG_FAIL, CSS, ICON_FULL, ICON_EXIT, ICON_DOCK, root, loaded … (+21) |
 
 ## mim/ (มิ้ม ไม่รวมไฟล์น้ำหนัก) — 7 ไฟล์
@@ -175,4 +176,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 139 ไฟล์ · 33199 บรรทัด
+รวม 140 ไฟล์ · 33328 บรรทัด

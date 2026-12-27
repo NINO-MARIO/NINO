@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "updated_at": null,
+  "findings": [],
+  "interpretation": {
+    "empty_list_means": "no_findings_recorded_in_this_ledger",
+    "does_not_mean": ["no_suspicious_activity_exists", "all_agents_are_verified", "runtime_inventory_is_complete"]
+  }
+}

@@ -137,6 +137,11 @@ jobs:
         run: playwright install --with-deps chromium
       - name: NINO Library Reader browser regression
         run: node tools/test/knowledge-reader-browser.test.js
+      - name: Agent capability and outbound-boundary browser regressions
+        run: |
+          node tools/test/agent-online-test.js
+          node tools/test/agent-chat-wiring-test.js
+          node tools/test/llm-native-multi.test.js
       - name: Diagnose generated CODEMAP drift
         run: |
           node tools/gen-codemap.js > "$RUNNER_TEMP/CODEMAP.generated.md"
@@ -164,6 +169,7 @@ jobs:
           node tools/test/provider-endpoint-policy.test.js
           node tools/test/claude-api.test.js
           node tools/test/gemini-proxy.test.js
+          node tools/test/claude-proxy.test.js
       - name: Provider credential vault browser tests
         run: |
           node tools/test/key-vault-gemini-test.js
