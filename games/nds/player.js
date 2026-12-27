@@ -13,6 +13,7 @@ var NDS_PLAYER = (function () {
   };
   var binds = copyBinds(DEFAULT_BINDS);       /* การกระทำ -> รหัสแป้น (ตั้งค่าได้) */
   var waitingFor = null;                       /* การกระทำที่กำลังรอให้กดปุ่มใหม่ */
+  /* D-pad is the visual default from the approved reference; stick remains selectable in settings. */
   var DEFAULTS = { volume: 0.6, showFps: true, smooth: false, screenView: 'controller', showPreview: true, toolbarExpanded: true, controlMode: 'dpad', stickAutoHide: true, graphics: 'performance' };
   /* จอยเกมตามมาตรฐาน Gamepad API (ปุ่มล่างของจอยเกมคือ B ของ DS) */
   var PAD_MAP = { 0: 'B', 1: 'A', 2: 'Y', 3: 'X', 4: 'L', 5: 'R', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' };
