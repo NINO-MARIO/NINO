@@ -66,12 +66,12 @@ check('does not accept non-object models', () => {
 
 check('removes XML-invalid control characters from all user text', () => {
   const model = Object.assign({}, valid, {
-    title: 'safe\\u0001title',
-    findings: [{ label: 'check\\u0007label', status: 'passed', detail: 'detail\\u001ftext' }],
+    title: 'safe\u0001title',
+    findings: [{ label: 'check\u0007label', status: 'passed', detail: 'detail\u001ftext' }],
   });
   const result = dashboard.renderDashboard(model);
   assert.strictEqual(result.ok, true);
-  assert.ok(!/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]/.test(result.svg));
+  assert.ok(!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(result.svg));
   assert.ok(result.svg.includes('safetitle'));
   assert.ok(result.svg.includes('checklabel'));
 });
