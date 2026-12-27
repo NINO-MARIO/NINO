@@ -5,7 +5,25 @@ var CSS='#nds-root{position:fixed;inset:0;z-index:2147483070;background:#14111a;
 +'#nds-root .nds-bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#1d1824;border-bottom:2px solid #3a3145;font-size:14px;color:#e9e2ee}'
 +'#nds-root .nds-bar button{background:#272030;border:1px solid #3a3145;color:#fbf7fd;border-radius:8px;padding:6px 12px;min-height:36px}'
 +'#nds-root iframe{flex:1;width:100%;min-height:0;border:0;background:#14111a}';
-var root=null,frame=null,ext=null;
+var root=null,frame=null,ext=null,immersiveDesired=false,immersiveRequest=0;
+
+function setNativeImmersive(on){
+  immersiveDesired=!!on;
+  var token=++immersiveRequest;
+  var native=window.ninoNative;
+  if(!native||typeof native.call!=='function')return;
+  function apply(info){
+    if(token!==immersiveRequest||immersiveDesired!==!!on)return;
+    var level=Number(native.bridgeLevel||(info&&info.bridge)||0);
+    if(level<3)return;
+    try{
+      var request=native.call('immersive',{on:!!on});
+      if(request&&typeof request.catch==='function')request.catch(function(){});
+    }catch(e){}
+  }
+  if(Number(native.bridgeLevel||0)>=3){apply({});return;}
+  if(typeof native.info==='function')native.info().then(apply).catch(function(){});
+}
 
 function css(){
   if(document.getElementById('nds-css'))return;
@@ -36,6 +54,7 @@ function open(){
   ensure();
   if(!frame.getAttribute('src')||frame.getAttribute('src')==='about:blank')frame.setAttribute('src',SRC);
   root.classList.add('on');
+  setNativeImmersive(true);
   var m=window.ninoMusic;
   if(m&&typeof m.pauseForGame==='function')m.pauseForGame();
 }
@@ -43,6 +62,7 @@ function open(){
 function close(){
   if(!root)return;
   root.classList.remove('on');
+  setNativeImmersive(false);
   if(frame)frame.setAttribute('src','about:blank');
   var m=window.ninoMusic;
   if(m&&typeof m.resumeAfterGame==='function')m.resumeAfterGame();
