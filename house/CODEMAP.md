@@ -1,6 +1,6 @@
 # แผนที่โค้ด (สร้างอัตโนมัติ — ห้ามแก้มือ)
 
-สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json`
+สร้างด้วย `node tools/gen-codemap.js --write` · ด่าน `tools/check.js` เทียบทุกครั้ง · บทบาทมาจาก `tools/file-roles.json` และ `tools/file-roles.d/*.json`
 
 ## ลำดับโหลดใน index.html — 7 รายการ
 
