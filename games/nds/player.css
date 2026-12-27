@@ -319,7 +319,6 @@
 #play.on #np-bar-items .np-tool svg{
  width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
 }
-#play.on #np-screen-swap{color:#e4d8ff!important}
 #play.on #np-state-save{color:#92dcff!important}
 #play.on #np-state-load{color:#8fe7b1!important}
 #play.on #np-play{color:#b8f3c9!important}
@@ -403,4 +402,17 @@
 @media(prefers-reduced-motion:reduce){
  #play.on #np-toolbar,#play.on #np-bar-items,#play.on #np-menu-toggle svg{transition:none!important}
  #play.on .np-needle-spin .np-reset-needle{animation:none!important}
+}
+
+/* Maximize the native 4:3 game display within the real viewport, without stretching it. */
+#play.on #np-screen-pair .np-screen-canvas{
+ width:min(100vw,calc(100dvh * 1.333333))!important;
+}
+/* The same left dock handle retracts SELECT, START and preview with the dock. */
+#play.on .np-console>#np-mid{
+ transition:opacity .2s ease,transform .34s cubic-bezier(.2,.82,.22,1),visibility .2s linear!important;
+}
+#play.on.np-toolbar-collapsed .np-console>#np-mid{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translate(-50%,14px)!important;
 }

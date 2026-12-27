@@ -76,7 +76,18 @@ const idbKv = (page, key) => page.evaluate((k) => new Promise((res, rej) => {
 async function openRoomWithGame(browser, base, withOptional) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(url => !url.href.startsWith(base), r => r.abort());
-  await ctx.addInitScript(() => { window.__pad = null; navigator.getGamepads = () => (window.__pad ? [window.__pad] : []); });
+  await ctx.addInitScript(() => {
+    window.__pad = null;
+    navigator.getGamepads = () => (window.__pad ? [window.__pad] : []);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && AC.prototype && typeof AC.prototype.createBuffer === 'function') {
+      const createBuffer = AC.prototype.createBuffer;
+      AC.prototype.createBuffer = function () {
+        window.__audioBufferCreates = (window.__audioBufferCreates || 0) + 1;
+        return createBuffer.apply(this, arguments);
+      };
+    }
+  });
   await ctx.route('**/wasm_exec.js', r => r.fulfill({ contentType: 'text/javascript', body:
     'window.Go=function(){this.importObject={};this.run=function(){window.ndsCore=(' + testCore(withOptional) + ');return Promise.resolve();};};' }));
   await ctx.route('**/core.wasm', r => r.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]) }));
@@ -106,6 +117,20 @@ async function openRoomWithGame(browser, base, withOptional) {
     console.log('== 1. keyboard and touch pad send the right bits');
     const a = await openRoomWithGame(browser, base, true);
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
+    ok(await a.page.$('#np-screen-swap') === null, 'redundant screen-swap button is absent');
+    ok(await a.page.$('#np-view-switch') === null, 'redundant screen-arrow strip is absent');
+    await a.page.click('#np-menu-toggle');
+    await sleep(100);
+    const centerCollapsed = await a.page.$eval('#np-mid', el => getComputedStyle(el).visibility === 'hidden');
+    ok(centerCollapsed, 'collapsing the bottom handle also hides SELECT, START and preview');
+    await a.page.click('#np-menu-toggle');
+    await sleep(100);
+    await a.page.click('#screen-bottom', { position: { x: 24, y: 24 } });
+    await sleep(100);
+    ok(await a.page.$eval('#play', el => el.classList.contains('np-view-touch')), 'tapping the small opposite display switches to touch view');
+    await a.page.click('#screen-top', { position: { x: 24, y: 24 } });
+    await sleep(100);
+    ok(await a.page.$eval('#play', el => el.classList.contains('np-view-controller')), 'tapping the opposite display switches back to controller view');
     await a.page.keyboard.down('ArrowRight');
     await a.page.keyboard.down('KeyX');
     await sleep(200);
@@ -149,6 +174,11 @@ async function openRoomWithGame(browser, base, withOptional) {
     console.log('== 3. sound and screenshot');
     ok((await a.page.evaluate(() => window.__audioCalls || 0)) > 0, 'core audio is pulled every frame');
     ok((await a.page.evaluate(() => NDS_PLAYER.audioState())) !== 'none', 'audio context was created on play');
+    const audioStats = await a.page.evaluate(() => ({
+      frames: window.__audioCalls || 0,
+      buffers: window.__audioBufferCreates || 0
+    }));
+    ok(audioStats.frames > audioStats.buffers, 'Web Audio buffers are allocated less often than the audio pull count (' + audioStats.buffers + '/' + audioStats.frames + ')');
     const [dl] = await Promise.all([a.page.waitForEvent('download'), a.page.click('button:has-text("ถ่ายรูป")')]);
     ok(dl.suggestedFilename().startsWith('NINO-DS-') && dl.suggestedFilename().endsWith('.png'), `screenshot downloads as ${dl.suggestedFilename()}`);
 
