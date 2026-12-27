@@ -24,7 +24,7 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
     });
     const upPort = await listen(upstream);
     const agentSecret = 'per-instance-agent-secret-for-ci-only-0000000000000000';
-    const proxy = createServer({ apiKey: 'SERVER-KEY', token: 'PROXY-TOKEN', upstream: 'http://127.0.0.1:' + upPort + '/v1/messages', agentRegistry: { 'worker-alpha': { secret: agentSecret, allowed_capabilities: ['runtime.health', 'tools.read'], allowed_egress_hosts: ['api.example.test'] } } });
+    const proxy = createServer({ apiKey: 'SERVER-KEY', token: 'PROXY-TOKEN', upstream: 'http://127.0.0.1:' + upPort + '/v1/messages', agentRegistry: { 'worker-alpha': { secret: agentSecret, provider: 'nino-runtime', allowed_models: ['node-task-worker'], allowed_capabilities: ['runtime.health', 'tools.read'], allowed_context_classes: ['task-metadata'], allowed_egress_hosts: ['api.example.test'] } } });
     const port = await listen(proxy);
     const base = 'http://127.0.0.1:' + port;
     const good = { model: 'claude-haiku-5-5', max_tokens: 99999, system: 'ระบบ', temperature: 3, messages: [{ role: 'user', content: 'hi' }], tools: [{ name: 'x' }] };
@@ -124,6 +124,40 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
             }, body: overclaimBody
         });
         ok(overclaim.status === 403, 'authenticated agent cannot self-grant capabilities outside its allowlist');
+
+        const mismatchBody = JSON.stringify({
+            agent_id: 'worker-alpha', provider: 'unexpected-provider', model: 'node-task-worker',
+            runtime_version: 'node-test', capabilities: ['runtime.health'],
+            context_classes: ['task-metadata'], egress_hosts: ['api.example.test']
+        });
+        const mismatchTime = String(Date.now()), mismatchNonce = crypto.randomBytes(24).toString('hex');
+        const mismatchSignature = crypto.createHmac('sha256', agentSecret)
+            .update(mismatchTime + '\\n' + mismatchNonce + '\\n' + mismatchBody).digest('hex');
+        const mismatch = await fetch(base + '/v1/agents/heartbeat', {
+            method: 'POST', headers: {
+                'Content-Type': 'application/json', 'x-nino-agent-id': 'worker-alpha',
+                'x-nino-agent-time': mismatchTime, 'x-nino-agent-nonce': mismatchNonce,
+                'x-nino-agent-signature': mismatchSignature
+            }, body: mismatchBody
+        });
+        ok(mismatch.status === 403, 'per-instance key cannot claim a different provider/model identity');
+
+        const contextBody = JSON.stringify({
+            agent_id: 'worker-alpha', provider: 'nino-runtime', model: 'node-task-worker',
+            runtime_version: 'node-test', capabilities: ['runtime.health'],
+            context_classes: ['private-user-memory'], egress_hosts: ['api.example.test']
+        });
+        const contextTime = String(Date.now()), contextNonce = crypto.randomBytes(24).toString('hex');
+        const contextSignature = crypto.createHmac('sha256', agentSecret)
+            .update(contextTime + '\\n' + contextNonce + '\\n' + contextBody).digest('hex');
+        const contextOverclaim = await fetch(base + '/v1/agents/heartbeat', {
+            method: 'POST', headers: {
+                'Content-Type': 'application/json', 'x-nino-agent-id': 'worker-alpha',
+                'x-nino-agent-time': contextTime, 'x-nino-agent-nonce': contextNonce,
+                'x-nino-agent-signature': contextSignature
+            }, body: contextBody
+        });
+        ok(contextOverclaim.status === 403, 'agent cannot claim context classes outside its configured allowlist');
 
         const tamperTime = String(Date.now()), tamperNonce = crypto.randomBytes(24).toString('hex');
         const badSignature = await fetch(base + '/v1/agents/heartbeat', {
