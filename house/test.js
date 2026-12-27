@@ -265,7 +265,7 @@ check('markdown: ไม่มีการแจ้งเตือนแสดง
 
 check('markdown: แสดงแมลงและหนอนที่ยัง active แยกประเภท พร้อมขีดฆ่ารายการ resolved', () => {
   const md = build.markdown({ alerts: [], issueLedger: {
-    active_bugs: [{ type: 'bug', id: 'BUG-1', status: 'fix_in_progress', summary: 'Preview not connected' }],
+    active_bugs: [{ type: 'bug', id: 'BUG-1', status: 'fix_in_progress', summary: 'Preview not connected' }, { type: 'bug', id: 'BUG-2', status: 'open', summary: '<img src=x> [injected](https://example.invalid)' }],
     active_worms: [{ type: 'worm', id: 'WORM-1', status: 'investigating', summary: 'External handoff gap' }],
     resolved_bugs: [{ type: 'bug', id: 'BUG-0', summary: 'Old defect', revision: 'abc123' }],
     resolved_worms: []
@@ -274,6 +274,8 @@ check('markdown: แสดงแมลงและหนอนที่ยัง
   assert.ok(md.includes('[WORM] WORM-1'));
   assert.ok(md.includes('~~[BUG] BUG-0 — Old defect~~'));
   assert.ok(md.includes('revision abc123'));
+  assert.ok(!md.includes('<img'));
+  assert.ok(md.includes('\\[injected\\]'));
 });
 
 check('buildState: โหลดทะเบียนแมลง–หนอนจริงจากไฟล์รีโป', () => {
