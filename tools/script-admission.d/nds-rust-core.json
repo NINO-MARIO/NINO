@@ -5,10 +5,11 @@
       "path": "games/nds/app.js",
       "change": "M",
       "purpose": "Replace the NDS room's Go runtime with the Rust/WASM core and integrate the complete dual-screen gameplay surface.",
-      "rationale": "The NDS room now uses Rust HLE boot, two independently rendered DS screens, direct lower-screen stylus input, virtual/key/gamepad controls, pause/reset/fullscreen, save RAM and savestate flows.",
+      "rationale": "Reuses the single Rust emulator framebuffer and existing player canvases. Render the selected main display and only the enabled opposite-screen preview; when the preview is hidden, its canvas is not uploaded, preserving the reduced-work path.",
       "reuse_check": "Reuses the existing NDS_CORE contract, single NDS_PLAYER controller, IndexedDB cartridge library, native save bridge, and existing room entrypoint; no parallel emulator or ROM store is added. The trusted web workflow pins the existing page entrypoint; the NDS browser matrix additionally executes the focused Rust-room suites through its parameterized suite.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/web.test.js",
+        "tools/test/nds-rust-playtest.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -18,17 +19,34 @@
     {
       "path": "games/nds/player.js",
       "change": "M",
-      "purpose": "Implement two independent NDS fullscreen pages: game plus joystick/buttons, then touchscreen alone, switched with left/right arrows.",
-      "rationale": "Controller and stylus experiences must never be combined in one page. Switching releases active stylus input, dismisses settings, and retains the same emulator session and savestate.",
+      "purpose": "Implement the NDS reference controller UI: shoulder buttons at the top corners, D-pad and ABXY overlays, SELECT/START with adjacent preview toggle, screen swapping, and icon-based retractable utility dock.",
+      "rationale": "Reuse the existing NDS_PLAYER, Rust/WASM core, two real display canvases, settings store, input contract, savestates and library. The selected display stays primary while the opposite display can be shown as a compact preview; hiding it disables its canvas painting. The dock expands and retracts from one persistent left-hand control.",
       "reuse_check": "Reuses the existing NDS_PLAYER core contract, player, canvases, console controls and indexed settings; no parallel UI or emulator is introduced.",
       "tests": [
         "tools/test/web.test.js",
-        "tools/test/nds-rust-playtest.test.js"
+        "tools/test/nds-rust-player.test.js",
+        "tools/test/nds-rust-playtest.test.js",
+        "tools/test/nds-rust-flow.test.js",
+        "tools/test/nds-rust-optional-firmware.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
         "NDS-PLAYER-INPUT-SAVE-LIFECYCLE"
       ]
+    },
+    {
+      "path": "games/nds/player.css",
+      "change": "M",
+      "purpose": "Style the owner-approved NDS landscape reference UI: pastel-purple controller buttons, small reciprocal preview under R, central SELECT/START/display controls, and a single retractable full-width dock.",
+      "rationale": "Uses the existing NDS fullscreen host, screen canvases, console buttons and toolbar. CSS only controls presentation and visibility; player state and canvas work remain owned by NDS_PLAYER and the Rust renderer.",
+      "reuse_check": "Extends the existing player stylesheet rather than adding a second screen, toolbar, design system or rendering layer.",
+      "tests": [
+        "tools/test/web.test.js",
+        "tools/test/nds-rust-player.test.js",
+        "tools/test/nds-rust-playtest.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     },
     {
       "path": "tools/ci/build-nds.sh",
@@ -133,7 +151,7 @@
     {
       "path": "tools/test/nds-rust-player.test.js",
       "change": "M",
-      "purpose": "Exercise the Rust player controls, direct stylus screen, settings, pause and save states. Tests the exclusive fullscreen controller/touch pages in the correct input mode.",
+      "purpose": "Playwright regression for the NDS reference UI: reciprocal dual-screen preview, visibility toggle, retracting toolbar, gamepad/keyboard/touch controls, pause/resume, screenshot, settings, and savestates.",
       "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings. Stylus input is tested only after switching to the separate touch page; tests switch back without resetting the emulator.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
@@ -145,7 +163,7 @@
     {
       "path": "tools/test/nds-rust-playtest.test.js",
       "change": "M",
-      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM emulator and the existing NDS player UI; verify keyboard-to-ARM9 framebuffer response, stylus forwarding, audio-buffer consumption, save/savestate persistence, pause/resume and both display layouts. Tests the exclusive fullscreen controller/touch pages in the correct input mode.",
+      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM core and verify both displays, preview suppression, screen swapping, stylus input, audio, save RAM, savestates and pause/resume.",
       "rationale": "The former painter test core only demonstrated UI wiring. The blocking Chromium job now builds the maintained Rust/WASM core and launches the same committed homebrew diagnostic cartridge through the real player; this remains synthetic 2D/controls evidence, not commercial-game compatibility or physical-device acceptance. Stylus input is tested only after switching to the separate touch page; tests switch back without resetting the emulator.",
       "reuse_check": "Reuses the existing Playwright NDS room harness, shared library/player UI, wasm-bindgen build script, current Rust core and committed self-test ROM; no parallel emulator or ROM library is introduced.",
       "tests": [
