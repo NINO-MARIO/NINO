@@ -5,13 +5,13 @@ This document describes the opt-in per-instance registry served by the existing 
 ## Endpoints
 
 - `POST /v1/agents/heartbeat`: accepts an HMAC-SHA256 signed heartbeat using a unique secret for one configured instance. The heartbeat contains a stable agent ID, provider/model labels, runtime version, self-reported capabilities, context classes and egress hosts.
-- `GET /v1/agents/status`: requires the existing operator `Authorization: Bearer <PROXY_TOKEN>` and returns the configured identities, fresh heartbeat state and allowlist status. It never returns secrets, signatures, nonces, request bodies or IP addresses.
+- `GET /v1/agents/status`: requires a dedicated operator-only `Authorization: Bearer <NINO_AGENT_STATUS_TOKEN>` and returns configured identities, fresh heartbeat state and allowlist status. It never accepts the ordinary model `PROXY_TOKEN` for inventory access and never returns secrets, signatures, nonces, request bodies or IP addresses.
 
 Heartbeat headers are `x-nino-agent-id`, `x-nino-agent-time` (Unix milliseconds), `x-nino-agent-nonce` (random hex), and `x-nino-agent-signature` (hex HMAC-SHA256 of `timestamp + newline + nonce + newline + raw JSON body`). The server enforces a 60-second clock window, rejects replayed nonces for five minutes, and expires heartbeat freshness after 90 seconds. Provider labels and model names must match the instance's configured provider/model allowlists; capabilities, context classes and egress hosts must also remain within that identity's allowlists.
 
 ## Server configuration
 
-Set `NINO_AGENT_REGISTRY_JSON` only in the proxy's protected environment settings (for example, Render service `nino-proxy-oregon`). Do not commit this value, place it in app/browser storage, print it in logs, or paste it into a repository file.
+Set `NINO_AGENT_REGISTRY_JSON` and a separate high-entropy `NINO_AGENT_STATUS_TOKEN` only in the proxy's protected environment settings (for example, Render service `nino-proxy-oregon`). Never reuse `PROXY_TOKEN` as the status token. Do not commit this value, place it in app/browser storage, print it in logs, or paste it into a repository file.
 
 Shape (placeholder only; replace every secret with a separate random value of at least 32 bytes):
 
