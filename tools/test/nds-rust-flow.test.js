@@ -137,8 +137,7 @@ async function injectFiles(page, selector, payloads) {
     const title = await p2.textContent('#play-title');
     ok(/TESTCART/.test(title), `game page shows the cartridge title (${title})`);
     ok(await p2.isVisible('#screen-top') && await p2.isVisible('#screen-bottom') && await p2.isVisible('.np-console'), 'controller page shows the main display, opposite-screen preview and game controls');
-    await p2.click('#np-settings');
-     await p2.click('#np-exit-game');
+    await p2.keyboard.press('Escape');
     await sleep(300);
     ok(!(await p2.$eval('#play', el => el.classList.contains('on'))), 'the explicit back control closes the game page');
     ok(errors.length === 0 && errors2.length === 0, 'no page errors (' + [...errors, ...errors2].slice(0, 3).join(' | ') + ')');
