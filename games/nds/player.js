@@ -745,6 +745,10 @@ var NDS_PLAYER = (function () {
     var pb = $('np-pause'), playButton = $('np-play');
     if (pb) { pb.classList.toggle('np-on', paused); pb.setAttribute('aria-pressed', paused ? 'true' : 'false'); }
     if (playButton) { playButton.classList.toggle('np-on', !paused); playButton.setAttribute('aria-pressed', !paused ? 'true' : 'false'); }
+    if (!paused) {
+      if (ac && ac.state === 'suspended') { var resumed = ac.resume(); if (resumed && typeof resumed.catch === 'function') resumed.catch(function () {}); }
+      window.dispatchEvent(new Event('nds:resume'));
+    }
     if (notify && io.toast) io.toast(paused ? 'พักเกมไว้แล้วค่ะ' : 'เล่นต่อเลยค่ะ');
   }
   window.addEventListener('nino:background', function () { setPaused(true, false); });
