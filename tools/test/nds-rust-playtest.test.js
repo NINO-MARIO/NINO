@@ -112,7 +112,33 @@ try{
  await page.click('button:has-text("ตั้งค่า")');
  check(await page.locator('#np-dpad').isVisible(),'D-pad mode restores the fixed directional controls');
  await page.setViewportSize({width:844,height:390});
- check(await page.locator('#play').evaluate(x=>getComputedStyle(x).gridTemplateColumns.split(' ').length>=2),'landscape controller page reserves a dedicated controls column');
+ const landscapeOverlay = await page.evaluate(() => {
+   const host = document.querySelector('#play').getBoundingClientRect();
+   const panel = document.querySelector('.np-console');
+   const panelRect = panel.getBoundingClientRect();
+   const panelStyle = getComputedStyle(panel);
+   const left = document.querySelector('#np-dpad').getBoundingClientRect();
+   const right = document.querySelector('#np-face').getBoundingClientRect();
+   return {
+     host: {x:host.x,y:host.y,w:host.width,h:host.height},
+     panel: {x:panelRect.x,y:panelRect.y,w:panelRect.width,h:panelRect.height},
+     background: panelStyle.backgroundColor,
+     position: panelStyle.position,
+     pointerEvents: panelStyle.pointerEvents,
+     dpadCenter: left.x + left.width / 2,
+     faceCenter: right.x + right.width / 2,
+     midpoint: host.width / 2
+   };
+ });
+ check(landscapeOverlay.position==='absolute' &&
+   landscapeOverlay.panel.x<=1 &&
+   Math.abs(landscapeOverlay.panel.w-landscapeOverlay.host.w)<=2 &&
+   landscapeOverlay.background==='rgba(0, 0, 0, 0)' &&
+   landscapeOverlay.pointerEvents==='none',
+   'landscape controls are a transparent overlay covering the fullscreen game viewport: '+JSON.stringify(landscapeOverlay));
+ check(landscapeOverlay.dpadCenter<landscapeOverlay.midpoint &&
+   landscapeOverlay.faceCenter>landscapeOverlay.midpoint,
+   'landscape D-pad stays on the left and ABXY stays on the right: '+JSON.stringify(landscapeOverlay));
  await page.setViewportSize({width:390,height:844});
  await page.click('#np-view-next');
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('.np-console').evaluate(x=>getComputedStyle(x).display==='none'),'portrait Page 2 stays separate and controller-free');
