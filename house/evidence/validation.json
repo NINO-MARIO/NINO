@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "repository": "NINO-MARIO/NINO",
-  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
   "updated_on": "2026-12-27",
-  "audit_status": "partial_static_review",
+  "audit_status": "runtime_visibility_gap_confirmed",
   "summary": {
     "agent_components_in_inventory": 10,
     "source_records": 18,
@@ -11,50 +11,102 @@
     "confirmed_malicious_agents": 0,
     "confirmed_spam_samples": 0,
     "runtime_instances_tested": 0,
-    "provider_instances_verified": 0
+    "provider_instances_verified": 0,
+    "live_agent_inventory": "unknown",
+    "render_services_observed": 8,
+    "dedicated_agent_runtime_services_observed": 0
   },
   "checks": [
     {
       "id": "VAL-JSON-STRUCTURE",
-      "status": "not_run",
-      "method": "Parse all five JSON files and verify required top-level fields."
+      "status": "pass",
+      "method": "All five House JSON registers parsed successfully from main after PR #514 merge."
     },
     {
       "id": "VAL-AGENT-SOURCE-COVERAGE",
       "status": "static_reviewed",
-      "method": "Each inventory entry maps to one or more source paths in source-index.json."
+      "method": "Ten agent/component paths mapped to source references; does not prove runtime instances exist or are enabled."
     },
     {
       "id": "VAL-AGENT-RUNTIME-CAPABILITY",
-      "status": "not_run",
-      "method": "Run each configured provider/runtime instance against the corresponding regression cases."
+      "status": "blocked",
+      "method": "No authenticated live-agent registry, local runtime process view, or configured provider roster was available; all 20 regression cases remain not_run."
     },
     {
-      "id": "VAL-SPAM-CLASSIFIER",
-      "status": "not_run",
-      "method": "Implement and execute deterministic classifier against Thai/English positives, negatives, obfuscation, and replay fixtures."
+      "id": "VAL-HOUSE-CI",
+      "status": "pass",
+      "method": "GitHub Actions push run 52051260332, House job 160942612427: 332 assertions passed, 0 failed. Code/contract tests only."
     },
     {
-      "id": "VAL-PROMPT-INJECTION",
-      "status": "not_run",
-      "method": "Exercise cross-agent source envelopes and denied tool actions end-to-end."
+      "id": "VAL-HOUSE-STATE-FRESHNESS",
+      "status": "fail",
+      "method": "Checked-in house/state.json generatedAt is 2026-12-20T23:17:01.317Z and has no runtime agent inventory; latest checked main is 5d0d23035d86e19edd730e75fc602f1320209361."
+    },
+    {
+      "id": "VAL-RENDER-LOGS",
+      "status": "unavailable",
+      "method": "Render log query returned HTTP 503; no request-level actor attribution obtained."
+    },
+    {
+      "id": "VAL-RENDER-METRICS",
+      "status": "unavailable",
+      "method": "Render metrics returned empty data arrays for HTTP requests, latency, CPU, memory, and instance count."
+    },
+    {
+      "id": "VAL-RENDER-PROXY",
+      "status": "observed",
+      "method": "Render workspace contains nino-proxy-oregon on NINO main as a model API proxy; presence alone is not an agent identity or intrusion signal."
     },
     {
       "id": "VAL-MAIN-LIVE",
-      "status": "verified_at_capture",
-      "method": "Main commit fetched from recent commit history and used as branch base; re-fetch before merge."
+      "status": "verified",
+      "method": "Live main SHA fetched as 5d0d23035d86e19edd730e75fc602f1320209361."
     }
   ],
   "limitations": [
-    "This documentation commit does not implement a live spam classifier or claim that spam is already blocked.",
-    "No configured model instance was available for runtime capability probing.",
-    "No actor or agent is classified as a confirmed rat in this snapshot.",
-    "Regression cases are plans until a test runner records exact results."
+    "No local process list, active browser/app runtime, localStorage provider roster, API key values, or active model session metadata was accessible.",
+    "No authenticated live-agent heartbeat registry is connected to House; active agent count is unknown, not zero.",
+    "Render log retrieval was unavailable (HTTP 503) and metrics returned empty arrays; no actor/request attribution is possible.",
+    "No agent is confirmed malicious and no confirmed spam sample is recorded. This is not evidence that none exist.",
+    "The 332 House CI assertions validate code contracts only, not active production agent identity."
   ],
   "required_next": [
-    "Add a deterministic spam-indicator classifier at the actual search-result ingestion boundary and wire it to all search/agent pipelines.",
-    "Wire the source-authority policy into every tool dispatcher and provider handoff; prove this with end-to-end tests.",
-    "Run each active roster instance and each available House participant through capability probes, negative authorization tests, and egress tests.",
-    "Record only verified instance identifiers and redacted config fingerprints; never store secrets."
+    "Connect authenticated privacy-safe heartbeat collection for every real runtime instance, including NINO app providers, Claude sessions, delegates, and hosted workers.",
+    "Record stable runtime/session identity, provider/model fingerprint, effective capabilities, context classes, egress policy, last heartbeat, and revocation state.",
+    "Run per-instance positive and negative capability probes; never label an agent confirmed malicious without reproducible boundary-violation evidence.",
+    "Restore Render log observability and obtain request attribution before making any claim about proxy misuse.",
+    "Implement and wire spam/gambling-promotion classification at the real search-result ingestion boundary; retain anti-gambling education, legal, journalism, and research content."
+  ],
+  "audit_observations": [
+    {
+      "id": "OBS-HOUSE-STATE-STALE",
+      "source": "house/state.json",
+      "observed": "generatedAt 2026-12-20T23:17:01.317Z",
+      "meaning": "Snapshot is stale and does not enumerate active agents; active count is unknown, not zero."
+    },
+    {
+      "id": "OBS-HOUSE-BUILD-SCOPE",
+      "source": "house/build.js",
+      "observed": "collects Git/GitHub state and only newest Claude transcript token-usage metadata",
+      "meaning": "Not a live process/provider agent monitor."
+    },
+    {
+      "id": "OBS-HOUSE-CI",
+      "source": "GitHub Actions run 52051260332 / job 160942612427",
+      "observed": "332 assertions passed, 0 failed",
+      "meaning": "Code-contract evidence only, not live-agent identity or absence."
+    },
+    {
+      "id": "OBS-RENDER-LOGS",
+      "source": "Render log API",
+      "observed": "HTTP 503",
+      "meaning": "Request/actor attribution could not be performed."
+    },
+    {
+      "id": "OBS-RENDER-METRICS",
+      "source": "Render metrics",
+      "observed": "empty data arrays",
+      "meaning": "No traffic anomaly conclusion can be drawn."
+    }
   ]
 }
