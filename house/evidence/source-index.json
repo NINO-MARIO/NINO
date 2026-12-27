@@ -189,6 +189,11 @@
       "id": "SRC-AGENT-CAPABILITY-AUDIT-TEST-001",
       "path": "tools/agent-capability-audit.test.js",
       "claim": "Negative fixtures demonstrate rejection of missing test files and status passed without exact tested SHA and evidence reference."
+    },
+    {
+      "id": "SRC-RUNTIME-HB-CONFIG-001",
+      "path": "runtime/agent/heartbeat-config.js",
+      "claim": "Resolves opt-in heartbeat config from the actual runtime agent identity, enforces paired URL/key configuration and derives known egress hosts for GitHub API, registry and optional Browserless plus explicit extras."
     }
   ],
   "limitations": [
