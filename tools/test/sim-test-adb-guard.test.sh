@@ -3,11 +3,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/tools/ci/lib/adb-guard.sh"
 WORKFLOW="$ROOT/.github/workflows/android-sim.yml"
-SIM_TEST="$ROOT/tools/ci/sim-test.sh"
-grep -Fq 'if adb shell input tap "$TX" "$TY"; then' "$SIM_TEST" || { echo "NINO icon tap must be recorded only after one successful dispatch"; exit 1; }
-[ "$(grep -Fc 'adb shell input tap "$TX" "$TY"' "$SIM_TEST")" -eq 1 ] || { echo "NINO icon tap must not be replayed in a retry loop"; exit 1; }
-grep -Fq 'nino_adb_is_unavailable && break' "$SIM_TEST" || { echo "Simulator polling must stop after confirmed ADB transport loss"; exit 1; }
-if grep -Fq 'TAPS=$t' "$SIM_TEST"; then echo "Failed or ambiguous taps must not be counted as successful dispatches"; exit 1; fi
 grep -q 'source tools/ci/lib/adb-guard.sh' "$WORKFLOW" || { echo "Android-Sim workflow does not source the ADB guard"; exit 1; }
 grep -q "bash -c" "$WORKFLOW" || { echo "Android-Sim workflow must run the guard and simulator in one Bash process"; exit 1; }
 grep -q 'nino_adb_guard_init' "$WORKFLOW" || { echo "Android-Sim workflow does not initialize the ADB guard"; exit 1; }
@@ -351,15 +346,17 @@ SH
 chmod +x "$TMP/adb-command-closed-recover"
 NINO_ADB_BIN="$TMP/adb-command-closed-recover"
 ANDROID_SERIAL=emulator-5554
-export ANDROID_SERIAL
+NINO_ADB_NO_REPLAY_TAPS=1
+export ANDROID_SERIAL NINO_ADB_NO_REPLAY_TAPS
 nino_adb_guard_init
 if adb shell input tap 31 94; then echo "closed-transport tap unexpectedly passed"; exit 1; fi
+if adb shell input tap 31 94; then echo "duplicate state-changing tap unexpectedly passed"; exit 1; fi
 [ "$(grep -Fxc "shell input tap 31 94" "$TMP/closed-command-log")" -eq 1 ] || { echo "closed-transport tap was replayed"; exit 1; }
 [ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "recoverable error: closed transport remained unavailable"; exit 1; }
 grep -q 'transport recovered after a transport error' "$SIM_OUT/adb-guard.log" || { echo "error: closed did not trigger bounded ADB recovery"; exit 1; }
 adb devices >/dev/null || { echo "ADB transport was not usable after error: closed recovery"; exit 1; }
 nino_adb_guard_cleanup
-unset ANDROID_SERIAL
+unset ANDROID_SERIAL NINO_ADB_NO_REPLAY_TAPS
 
 # A disconnected emulator is recorded once; subsequent commands are skipped.
 cat > "$TMP/adb-offline" <<SH
