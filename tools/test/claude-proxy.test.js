@@ -132,7 +132,7 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
         });
         const mismatchTime = String(Date.now()), mismatchNonce = crypto.randomBytes(24).toString('hex');
         const mismatchSignature = crypto.createHmac('sha256', agentSecret)
-            .update(mismatchTime + '\\n' + mismatchNonce + '\\n' + mismatchBody).digest('hex');
+            .update(mismatchTime + '\n' + mismatchNonce + '\n' + mismatchBody).digest('hex');
         const mismatch = await fetch(base + '/v1/agents/heartbeat', {
             method: 'POST', headers: {
                 'Content-Type': 'application/json', 'x-nino-agent-id': 'worker-alpha',
@@ -149,7 +149,7 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
         });
         const contextTime = String(Date.now()), contextNonce = crypto.randomBytes(24).toString('hex');
         const contextSignature = crypto.createHmac('sha256', agentSecret)
-            .update(contextTime + '\\n' + contextNonce + '\\n' + contextBody).digest('hex');
+            .update(contextTime + '\n' + contextNonce + '\n' + contextBody).digest('hex');
         const contextOverclaim = await fetch(base + '/v1/agents/heartbeat', {
             method: 'POST', headers: {
                 'Content-Type': 'application/json', 'x-nino-agent-id': 'worker-alpha',
