@@ -500,6 +500,8 @@ async function testRefreshRatePacing(browser, base) {
       const box = async (k) => c.page.locator(`[data-key="${k}"]`).first().boundingBox();
       const [X, Y, A, B, U, D, L, R, LE, RI, SE, ST] = await Promise.all(['X','Y','A','B','UP','DOWN','L','R','LEFT','RIGHT','SELECT','START'].map(box));
       const cx = (b) => b.x + b.width / 2, cy = (b) => b.y + b.height / 2;
+      const layoutDiag = await c.page.evaluate(() => Object.fromEntries(['play','np-console','np-shoulder','np-controls','np-dpad','np-face','np-mid'].map(id => { const e=document.getElementById(id)||document.querySelector('.'+id); if(!e)return [id,null]; const r=e.getBoundingClientRect(),s=getComputedStyle(e); return [id,{x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,position:s.position,grid:s.gridTemplateColumns}]; })));
+      console.log('NDS_LAYOUT_DIAG '+JSON.stringify({layoutDiag,L,R,U,D,A,B,LE,RI,SE,ST}));
       ok(cy(X) < cy(Y) - 10 && Math.abs(cx(X) - cx(B)) < 4 && cy(X) < cy(B), 'X is above, B is below, and they share a column');
       ok(Math.abs(cy(Y) - cy(A)) < 4 && cx(Y) < cx(A) - 20, 'Y is left of A on the same row');
       ok(cx(A) > cx(X) && cx(Y) < cx(X), 'face buttons form a diamond around the centre column');
