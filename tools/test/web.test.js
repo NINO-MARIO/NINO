@@ -868,6 +868,13 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     }, 'ค้นหา');
     ok(promo.category === 'gambling_promotion' && promo.quarantine === true,
       'multi-family gambling promotion with CTA and affiliate link is quarantined');
+    const highConfidence = guard.classify({
+      src: 'AdNetwork', title: 'Sponsored bonus offer',
+      text: 'Exclusive offer. Claim bonus now, click here, sign up, limited time only. Affiliate partner.',
+      url: 'https://promo.example.invalid/?aff_id=234'
+    }, 'product information');
+    ok(highConfidence.category === 'high_confidence_spam' && highConfidence.quarantine === true,
+      'high classifier score is not mislabeled as a confirmed source-level incident');
     const research = guard.classify({
       src: 'Wikipedia', title: 'รายงานวิจัยปัญหาการพนันออนไลน์',
       text: 'การป้องกัน ผลกระทบทางสาธารณสุข และแนวทางบำบัดผู้มีปัญหาการพนัน',
