@@ -894,8 +894,9 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   {
     const html = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
     ok(html.indexOf('./js/spam-guard.js') >= 0 &&
+      html.indexOf('./js/spam-guard.js') < html.indexOf('./js/research.js') &&
       html.indexOf('./js/spam-guard.js') < html.indexOf('./js/web-search.js'),
-      'chat loads the spam guard before the web search consumer');
+      'chat loads the spam guard before research and web-search consumers');
   }
 
   console.log('\npassed ' + pass + ', failed ' + fail);
