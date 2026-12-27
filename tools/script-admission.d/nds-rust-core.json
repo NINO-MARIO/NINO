@@ -120,9 +120,9 @@
     },
     {
       "path": "tools/test/nds-rust-optional-firmware.test.js",
-      "change": "A",
-      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware.",
-      "rationale": "Pins the browser adapter behavior that no external Nintendo firmware is required for room startup.",
+      "change": "M",
+      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware and preserves the exclusive controller/touch fullscreen pages.",
+      "rationale": "Pins the no-external-firmware startup behavior and ensures each page displays only its intended canvas without restarting the game.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
