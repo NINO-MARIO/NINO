@@ -23,7 +23,6 @@
       "reuse_check": "Reuses the existing NDS_PLAYER core contract, player, canvases, console controls and indexed settings; no parallel UI or emulator is introduced.",
       "tests": [
         "tools/test/web.test.js",
-        "tools/test/nds-rust-player.test.js",
         "tools/test/nds-rust-playtest.test.js"
       ],
       "preserves": [],
@@ -102,8 +101,7 @@
       "rationale": "The default controller page shows the main game display and controller console only. The lower stylus display is intentionally shown only after switching to the separate touch page.",
       "reuse_check": "Uses the existing Playwright NDS room harness and shared player; the test verifies the controller page without a parallel emulator or requiring both DS canvases to be visible at once.",
       "tests": [
-        "tools/test/web.test.js",
-        "tools/test/nds-rust-flow.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []

@@ -228,7 +228,7 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
     ok(await a.page.evaluate(() => window.__audioCreatedDuringClick === true), 'Web Audio is unlocked synchronously during the cartridge tap');
     ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
-    ok(await a.page.isVisible('#screen-top') && await a.page.isVisible('#screen-bottom'), 'both DS screens are visible');
+    ok(await a.page.isVisible('#screen-top') && !(await a.page.isVisible('#screen-bottom')) && await a.page.isVisible('.np-console'), 'controller page shows the main game with joystick/buttons while the touchscreen stays separate');
     await a.page.keyboard.down('ArrowRight');
     await a.page.keyboard.down('KeyX');
     await sleep(200);
