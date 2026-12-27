@@ -31,6 +31,8 @@
 
 
 ## Agent security, capability, spam and gambling-promotion register
+- [docs/AGENT_SENTINEL.md](docs/AGENT_SENTINEL.md) — per-instance HMAC heartbeat registry, key provisioning, TTL/replay handling, and evidence limits.
+- [js/spam-guard.js](js/spam-guard.js) — multi-signal spam/gambling-promotion quarantine used by web search and research ingestion.
 - [house/BUGS-WORMS.md](house/BUGS-WORMS.md) — shared bug/worm definitions, evidence lifecycle, and rat-label rules.
 - [house/bugs-worms.json](house/bugs-worms.json) — machine-readable active/resolved bug and worm ledger.
 - [house/security-threats.json](house/security-threats.json) — threat catalog and source-derived capability inventory for every identified agent component.
