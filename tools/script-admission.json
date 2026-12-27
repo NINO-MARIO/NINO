@@ -1356,6 +1356,26 @@
       "tests": [
         "tools/test/autonomous-command-authority.test.js"
       ]
+    },
+    {
+      "path": "tools/status-engine.js",
+      "change": "A",
+      "purpose": "Create evidence-bound status sessions, validate source and observation references, redact secrets, render safe XML/SVG dashboards, and retain a minimal lifecycle audit after display-gated cleanup.",
+      "rationale": "The shared Gideon status protocol needs one deterministic implementation for evidence, causal relationships, rendering, and privacy-safe lifecycle handling without relying on image generation or a second status store.",
+      "reuse_check": "Uses Node built-ins, the existing temporary filesystem boundary, the repository's JSON schemas, and the current status-session directory contract; adds no runtime package, network service, or parallel evidence database.",
+      "tests": [
+        "tools/test/status-engine.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/status-engine.test.js",
+      "change": "A",
+      "purpose": "Verify status-session evidence binding, secret redaction, XML escaping, SVG safety, display-gated cleanup, and retained audit records.",
+      "rationale": "The new status renderer and ephemeral evidence lifecycle are security-sensitive; deterministic tests must prove invalid evidence is rejected and private evidence is not discarded before display confirmation.",
+      "reuse_check": "Uses node:assert/strict and temporary directories with no network or third-party test framework; is invoked by the existing Android Static checks workflow.",
+      "tests": [
+        "tools/test/status-engine.test.js"
+      ]
     }
   ],
   "policy_base_ref": "main",
