@@ -42,6 +42,7 @@ jobs:
             seen.add(item.id);
             if (index < 2 && item.status === 'resolved') throw new Error('Resolved item must leave active collections: ' + item.id);
             if (index >= 2 && item.status !== 'resolved') throw new Error('Resolved collections require resolved status: ' + item.id);
+            if (index >= 2) for (const key of x.record_schema.resolved_required) if (!item[key]) throw new Error('Resolved record missing ' + key + ': ' + item.id);
           }
           if (x.active_bugs.some(v => v.type !== 'bug') || x.resolved_bugs.some(v => v.type !== 'bug') ||
               x.active_worms.some(v => v.type !== 'worm') || x.resolved_worms.some(v => v.type !== 'worm')) throw new Error('Ledger type/collection mismatch');
