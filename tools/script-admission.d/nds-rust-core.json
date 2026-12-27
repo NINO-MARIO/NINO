@@ -95,7 +95,7 @@
     },
     {
       "path": "tools/test/nds-rust-flow.test.js",
-      "change": "A",
+      "change": "M",
       "purpose": "Run the Rust NDS room flow through cartridge import and dual-screen play startup.",
       "rationale": "Verifies the new Rust HLE setup and two-screen player path without external firmware.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
