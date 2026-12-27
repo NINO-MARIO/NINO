@@ -1,0 +1,10 @@
+{
+  "house/status-dashboard-svg.js": "Shared deterministic SVG source generator for Node and browser preview rendering",
+  "house/status-dashboard-viewer.html": "Standalone status viewer with distinct rendered preview, SVG source, and download views",
+  "house/bugs-worms.json": "Machine-readable cross-agent active and resolved bug/worm ledger",
+  "house/BUGS-WORMS.md": "Cross-agent bug and worm lifecycle, evidence, and closure policy",
+  "docs/FLEXIBLE_SVG_STATUS_REPORTING.md": "Contract for separate SVG preview, source, file output, and evidence boundaries",
+  "house/status-dashboard-svg.test.js": "Node regression tests for SVG generation, sanitization, and validation",
+  "house/status-dashboard-viewer.test.js": "Static regression tests for distinct SVG preview/source controls and safe DOM rendering",
+  ".github/workflows/status-observability-ledger.yml": "Focused read-only validation for SVG generation, viewer separation, and XML well-formedness"
+}
