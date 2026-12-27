@@ -646,3 +646,16 @@
  #play.on .np-bar-items{gap:3px}
  #play.on .np-bar .np-tool{min-width:28px}
 }
+
+/* Final fit: keep the preview under R without colliding with the action cluster. */
+#play.on .np-console #np-dpad,
+#play.on .np-console #np-face{top:56%;width:clamp(96px,13vw,132px)}
+#play.on.np-view-controller #np-screen-pair #screen-bottom.np-preview-screen,
+#play.on.np-view-touch #np-screen-pair #screen-top.np-preview-screen{width:clamp(96px,12vw,168px);max-width:18vw}
+#play.on .np-bar>.np-menu-toggle{flex:0 0 52px;min-width:52px}
+@media(orientation:portrait){
+ #play.on.np-view-controller #np-screen-pair #screen-bottom.np-preview-screen,
+ #play.on.np-view-touch #np-screen-pair #screen-top.np-preview-screen{width:clamp(92px,22vw,132px);max-width:28vw}
+ #play.on .np-bar>.np-menu-toggle{flex:0 0 42px;min-width:42px}
+ #play.on .np-console #np-dpad,#play.on .np-console #np-face{top:70%;width:clamp(84px,22vw,112px)}
+}
