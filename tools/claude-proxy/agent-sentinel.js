@@ -38,12 +38,22 @@ function normalizeRegistry(input) {
     if (typeof value.secret !== 'string' || Buffer.byteLength(value.secret, 'utf8') < 32) {
       throw new TypeError('each registered agent secret must contain at least 32 bytes');
     }
+    if (typeof value.provider !== 'string' || !LABEL.test(value.provider)) {
+      throw new TypeError('each registered agent must bind an expected provider label');
+    }
+    const allowedModels = boundedStrings(value.allowed_models, LABEL, 16);
     const capabilities = boundedStrings(value.allowed_capabilities || [], LABEL, 64);
+    const contextClasses = boundedStrings(value.allowed_context_classes || [], LABEL, 16);
     const egressHosts = boundedStrings(value.allowed_egress_hosts || [], HOST, 64);
-    if (!capabilities || !egressHosts) throw new TypeError('agent capability or egress allowlist is malformed');
+    if (!allowedModels || allowedModels.length === 0 || !capabilities || !contextClasses || !egressHosts) {
+      throw new TypeError('agent model, capability, context or egress allowlist is malformed');
+    }
     entries.set(agentId, Object.freeze({
       secret: value.secret,
+      provider: value.provider,
+      allowedModels: new Set(allowedModels),
       allowedCapabilities: new Set(capabilities),
+      allowedContextClasses: new Set(contextClasses),
       allowedEgressHosts: new Set(egressHosts.map(x => x.toLowerCase())),
     }));
   }
@@ -125,7 +135,11 @@ function createAgentSentinel(options = {}) {
     if (!capabilities || !contextClasses || !egressHosts) {
       return { ok: false, status: 400, code: 'heartbeat_claims_invalid' };
     }
+    if (body.provider !== configured.provider || !configured.allowedModels.has(body.model)) {
+      return { ok: false, status: 403, code: 'heartbeat_provider_model_mismatch' };
+    }
     if (capabilities.some(item => !configured.allowedCapabilities.has(item)) ||
+        contextClasses.some(item => !configured.allowedContextClasses.has(item)) ||
         egressHosts.some(item => !configured.allowedEgressHosts.has(item.toLowerCase()))) {
       return { ok: false, status: 403, code: 'heartbeat_claim_exceeds_allowlist' };
     }
