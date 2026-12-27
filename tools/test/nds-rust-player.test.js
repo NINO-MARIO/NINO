@@ -106,6 +106,9 @@ async function testHomeNdsShortcut(browser, base) {
   const homeNds = page.locator('#dock-nds');
   ok(await homeNds.count() === 1, 'Android home dock exposes NDS as a pinned app');
   ok(await page.locator('#drawer-grid [data-app="nds"]').count() === 0, 'NDS is not duplicated in the app drawer');
+  // The existing quick dock is intentionally collapsed by default; reveal it via its visible handle.
+  await page.locator('#dock-pull').click();
+  await homeNds.waitFor({ state: 'visible', timeout: 3000 });
   await homeNds.click();
   ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS dock app calls the native openNds bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
