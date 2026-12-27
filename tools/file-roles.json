@@ -724,5 +724,13 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
+  "house/doraemon/DORAEMON.md": "Doraemon evidence-led House scanner contract, lifecycle, scope limits and links to existing security registers.",
+  "house/doraemon/agent-registry.json": "Static repository-component inventory for Doraemon; live runtime identity and coverage remain unknown.",
+  "house/doraemon/scan-policies.json": "Doraemon read-only scan scope, evidence, privacy, authorization and prohibited-action policies.",
+  "house/doraemon/detection-rules.json": "Doraemon multi-signal detection rules with strict identity-bound confirmation requirements.",
+  "house/doraemon/quarantine-policy.json": "Doraemon preserve-first quarantine lifecycle for untrusted content and event references.",
+  "house/doraemon/evidence/scan-events.jsonl": "Append-only redacted Doraemon scan observations; empty stream is not evidence of a clean environment.",
+  "house/doraemon/evidence/findings.json": "Machine-readable Doraemon findings ledger with explicit empty-ledger semantics.",
+  "js/spam-guard.js": "Shared Thai/English multi-signal spam and gambling-promotion classifier used at search and research ingestion boundaries."
 }
