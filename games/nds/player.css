@@ -636,3 +636,13 @@
  #play.on .np-bar,#play.on .np-bar-items,#play.on .np-menu-toggle svg{transition:none!important}
  #play.on .np-bar .np-needle-spin{animation:none!important}
 }
+
+/* The hidden-preview rule is deliberately as specific as the page-specific visible rule. */
+#play.on.np-preview-hidden #np-screen-pair #screen-bottom.np-preview-screen,
+#play.on.np-preview-hidden #np-screen-pair #screen-top.np-preview-screen{display:none!important}
+@media(orientation:portrait){
+ #play.on .np-bar{gap:4px}
+ #play.on .np-bar .np-menu-toggle{flex-basis:42px;width:42px;min-width:42px}
+ #play.on .np-bar-items{gap:3px}
+ #play.on .np-bar .np-tool{min-width:28px}
+}
