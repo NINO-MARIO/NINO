@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "NINO-MARIO/NINO",
-  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
   "observed_at": "2026-12-27T03:30:00Z",
   "collection_method": "GitHub source fetch and static code inspection; timestamps are the audit observation window, not source author timestamps.",
   "sources": [
@@ -94,11 +94,37 @@
       "id": "SRC-LEDGER-001",
       "path": "house/bugs-worms.json",
       "claim": "Existing active bug/worm evidence register retained and extended with capability audit gap."
+    },
+    {
+      "id": "SRC-HOUSE-BUILD-001",
+      "path": "house/build.js",
+      "claim": "House collector reads repository/GitHub state and latest Claude transcript token usage only; it does not collect a live runtime-agent registry."
+    },
+    {
+      "id": "SRC-HOUSE-RULES-001",
+      "path": "house/rules.js",
+      "claim": "Pure alert rules now emit a warning when authenticated runtime-agent evidence is absent."
+    },
+    {
+      "id": "SRC-HOUSE-STATE-001",
+      "path": "house/state.json",
+      "claim": "Checked-in snapshot generated 2026-12-20; contains no active-agent inventory and is not current runtime evidence."
+    },
+    {
+      "id": "SRC-HOUSE-CI-001",
+      "path": "GitHub Actions run 52051260332 job 160942612427",
+      "claim": "House CI completed with 332 assertions passing; code-contract evidence only."
+    },
+    {
+      "id": "SRC-RENDER-OBS-001",
+      "path": "Render workspace service inventory",
+      "claim": "Provider proxy observed; Render log query unavailable (503) and metrics empty, so no actor attribution possible."
     }
   ],
   "limitations": [
     "No runtime configuration, localStorage values, API keys, live network traces, active session identities, or process inventory were collected.",
     "The code search connector returned no excerpts for broad agent/spam queries; inventory was built from direct file reads and repository file-role metadata, not a successful exhaustive semantic search.",
     "Source inspection does not prove that every documented guard is invoked at every call site."
-  ]
+  ],
+  "updated_on": "2026-12-27"
 }
