@@ -52,7 +52,7 @@ const { createHeartbeatReporter, registryUrl } = require('./heartbeat-reporter')
   assert.throws(() => createHeartbeatReporter({
     url: 'https://registry.example.test', agentId: 'worker-one', secret: 'short',
   }), /32 bytes/);
-  console.log('runtime heartbeat reporter: 13 assertions passed');
+  console.log('runtime heartbeat reporter: 16 assertions passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
