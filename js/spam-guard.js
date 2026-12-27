@@ -54,14 +54,13 @@
     if (!item || typeof item !== 'object') return { category: 'unknown', score: 0, families: [] };
     var title = text(item.title), body = text(item.text), url = text(item.url);
     var content = title + ' ' + body + ' ' + url;
-    var queryText = text(query);
     var gambling = containsAny(content, GAMBLING);
     var promo = containsAny(content, PROMO);
     var cta = containsAny(content, CTA);
     var affiliate = containsAny(content, AFFILIATE) || affiliateUrl(item.url || '');
     var urgency = containsAny(content, URGENCY);
     var sponsored = containsAny(content, SPONSORED);
-    var educational = containsAny(content + ' ' + queryText, EDUCATIONAL);
+    var educational = containsAny(content, EDUCATIONAL);
     var families = [];
     var score = 0;
     if (gambling) { families.push('gambling'); score += containsAny(content, ['คาสิโน', 'บาคาร่า', 'สล็อต', 'เว็บพนัน', 'พนันออนไลน์', 'แทงบอลออนไลน์', 'แทงบอล', 'แทงหวย', 'หวยออนไลน์']) ? 3 : 2; }
