@@ -355,7 +355,7 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(1200);
       // Each game run shares saved player preferences; normalize to Page 1 first.
       if(!(await c.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')))) await c.page.click('#np-screen-swap');
-      // Page 2 is the exclusive touchscreen page; switch without restarting the emulator.
+      // Promote the lower display while preserving the upper-screen preview and controller overlay.
       await c.page.click('#np-screen-swap');
       ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('#screen-top').isVisible() && await c.page.locator('.np-console').isVisible(), 'lower touchscreen is the main display while the upper screen and controls remain available');
       // touch screen: tapping the lower DS display maps to (128, 96)
