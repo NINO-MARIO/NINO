@@ -210,6 +210,26 @@
         "audit log with redacted provenance"
       ],
       "incident_status": "confirmed_observability_gap_not_a_confirmed_intruder"
+    },
+    {
+      "id": "THREAT-AGENT-HEARTBEAT-SPOOF-001",
+      "category": "agent_identity_spoofing",
+      "description": "An unregistered or impersonating runtime attempts to appear as a configured NINO agent, replay an old heartbeat, or claim capabilities outside its server-side allowlist.",
+      "signals": [
+        "invalid per-instance HMAC",
+        "stale or replayed nonce",
+        "unknown agent_id",
+        "capability or egress claim outside configured allowlist"
+      ],
+      "controls": [
+        "unique per-instance secrets stored only in protected host environments",
+        "HMAC-SHA256 over timestamp, nonce and exact raw body",
+        "60-second clock window and five-minute nonce replay cache",
+        "server-enforced per-instance capability and egress allowlists",
+        "operator-only status endpoint",
+        "unknown when no keys or fresh heartbeat are configured"
+      ],
+      "incident_status": "control_implemented_pending_runtime_provisioning"
     }
   ],
   "agent_capability_inventory": [
@@ -492,6 +512,42 @@
         "Persona labels do not prove provider participation, identity, or actual multi-agent execution."
       ],
       "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "nino-runtime-worker",
+      "component": "runtime/agent/worker.js; runtime/agent/heartbeat-reporter.js",
+      "identity": "Persistent Node task worker. It reports only when a unique NINO_AGENT_ID and per-instance key are provisioned in its trusted host environment.",
+      "capabilities": [
+        "runtime health check",
+        "read-only GitHub observation",
+        "optional Docker-sandbox command handler when separately enabled",
+        "declared handler inventory heartbeat"
+      ],
+      "network": "Local runtime API; optional HTTPS heartbeat to configured NINO proxy registry; outbound capabilities vary with configured handlers.",
+      "tools": [
+        "runtime.health-check",
+        "runtime.logs.status",
+        "runtime.logs.query",
+        "runtime.github.*",
+        "optional runtime.command.execute"
+      ],
+      "writes": "Durable task journal; optional task-scoped Docker sandbox writes when explicitly enabled. Heartbeat sends metadata only.",
+      "controls": [
+        "NINO_RUNTIME_API_TOKEN required",
+        "command capability disabled unless explicitly configured and Docker probes pass",
+        "unique per-instance HMAC key",
+        "server-side capability and egress allowlists",
+        "90-second heartbeat TTL",
+        "no secrets or task payloads sent in heartbeat"
+      ],
+      "known_limits": [
+        "No NINO Runtime Worker service was present in the inspected Render workspace.",
+        "No per-instance registry keys have been provisioned in this change.",
+        "HMAC authenticates possession of a configured key, not runtime binary integrity or truthfulness of self-reported capabilities.",
+        "App-local LLM roster and external Claude/delegate sessions are not automatically enrolled."
+      ],
+      "confidence": "source_review_and_unit_contracts_pending_ci",
       "rat_state": "unverified"
     }
   ],
