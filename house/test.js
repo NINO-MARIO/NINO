@@ -1115,6 +1115,16 @@ for (const runtimeTest of [
 
 
 
+for (const testFile of [
+  'tools/test/llm-roster.test.js',
+  'tools/test/llm-pool.test.js',
+  'tools/test/llm-search.test.js',
+]) {
+  require('node:child_process').execFileSync(process.execPath, [
+    require('node:path').join(__dirname, '..', testFile),
+  ], { stdio: 'inherit' });
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 require('./perspective-log.test.js');
 require('./guest-admission-model.test.js');
