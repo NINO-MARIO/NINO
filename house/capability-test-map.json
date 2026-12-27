@@ -489,7 +489,7 @@
             "NDS lower display is the real stylus input surface",
             "NDS player accepts standard Gamepad API input",
             "NDS player exposes savestate save and restore",
-            "NDS player supports persistent dual-screen layout"
+            "NDS exposes exactly two persisted pages: controller and touch"
           ]
         }
       ],
@@ -511,7 +511,7 @@
             "NDS lower display is the real stylus input surface",
             "NDS player accepts standard Gamepad API input",
             "NDS player exposes savestate save and restore",
-            "NDS player supports persistent dual-screen layout"
+            "NDS exposes exactly two persisted pages: controller and touch"
           ]
         }
       ],
