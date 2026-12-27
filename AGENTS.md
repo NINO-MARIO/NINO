@@ -10,6 +10,16 @@ Use `Skill.md` as the repository's concise invariant baseline and `NOW.md` for g
 - External AI readers should begin at `llms.txt`; it links to the same state and operating documents. Do not create Issues as a substitute for direct task execution or repository documentation.
 - `NOW.md`, CODEMAPs, manifests, and other generated outputs must be updated only through their documented generators, never hand-edited.
 
+
+## Main-anchored checkpoint synchronization
+- Follow [docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md) for all checkpoint creation and refreshes.
+- At every session start, fetch live `refs/heads/main` and record its full SHA plus UTC observation time; fetch the complete open-PR inventory and exact current PR heads. Never treat stored SHA values as live truth.
+- In TASK_STATE/BUILD_STATE, label the observed repository revision `snapshot_main_sha`. This is the source revision inspected, not a self-referential requirement that the checkpoint file's containing commit have the same SHA.
+- Re-fetch main, open PR inventory, exact-head checks, and relevant runs immediately before publishing a checkpoint. If main moves during capture, rebuild against the new SHA or label the snapshot superseded/partial.
+- Refresh TASK_STATE after PR/inventory/task/merge/blocker transitions; refresh BUILD_STATE after build, OTA, APK, signing, artifact, release, or device-validation transitions. Update both together after merges when both are affected.
+- Distinguish application source SHA from docs-only main SHA and checkpoint delivery commits. A docs-only checkpoint PR does not imply an application rebuild.
+- Record missing capabilities as NOT_AVAILABLE; preserve historical snapshots as history, never as the active queue.
+
 ## Universal AI status trigger — GVSI
 - Every AI/Agent must recognize the Thai trigger **"สเตตัส"** and the equivalent status/dashboard request. Route it through [GVSI](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md) and [the shared skill](skills/system/repo-self/visual-situational-intelligence/Skill.md).
 - Status is read-only: inspect authoritative live sources before drawing; do not create Issues/PRs/tasks/branches/commits or mutate, merge, deploy, restart, or repair the inspected system.
