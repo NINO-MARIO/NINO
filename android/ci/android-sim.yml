@@ -117,6 +117,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           script: |
             bash -c 'source tools/ci/lib/adb-guard.sh && nino_adb_guard_init && trap nino_adb_guard_cleanup EXIT && nino_adb_wait_for_device && set +e && source tools/ci/sim-test.sh'
         env:
@@ -124,6 +125,7 @@ jobs:
           ADB_COMMAND_TIMEOUT: "60"
           ADB_BOOT_TIMEOUT: "90"
           ANDROID_SERIAL: "emulator-5554"
+          NINO_ADB_NO_REPLAY_TAPS: "1"
       - name: เก็บผลและภาพหน้าจอ
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
