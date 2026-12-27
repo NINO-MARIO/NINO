@@ -221,7 +221,8 @@
         "unknown agent_id",
         "capability or egress claim outside configured allowlist",
         "provider/model identity mismatch",
-        "context-class claim outside allowlist"
+        "context-class claim outside allowlist",
+        "attempt to read agent inventory using a non-operator model proxy credential"
       ],
       "controls": [
         "unique per-instance secrets stored only in protected host environments",
@@ -231,7 +232,8 @@
         "operator-only status endpoint",
         "unknown when no keys or fresh heartbeat are configured",
         "bind each instance key to an expected provider and one or more allowed models",
-        "enforce allowlists for context classes as well as capabilities and egress"
+        "enforce allowlists for context classes as well as capabilities and egress",
+        "separate operator-only NINO_AGENT_STATUS_TOKEN; the ordinary model PROXY_TOKEN cannot read the live inventory"
       ],
       "incident_status": "control_implemented_pending_runtime_provisioning"
     }
