@@ -4,7 +4,7 @@
 
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.
-- `observed_at`: `2026-12-27T03:12:56Z` (GitHub Actions run #2459 latest observed update; repository refs and PR inventory re-fetched immediately before this checkpoint).
+- `observed_at`: `2026-12-27T03:16:41Z` (run #2459 completion; main and PR inventory snapshot remains anchored to source SHA below).
 - Checkpoint delivery: [PR #512](https://github.com/NINO-MARIO/NINO/pull/512), documentation-only; its merge commit is recorded only after GitHub confirms the merge.
 - Authority: live `refs/heads/main`; historical snapshots below are archival only. See [Main-Anchored Checkpoint Synchronization Policy](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md).
 - Open PR inventory at capture: **0 open PRs**. The checkpoint-policy branch/PR created to deliver this update is a separate documentation delta and is not part of the pre-change inventory.
@@ -19,8 +19,8 @@
   - Independent Review is not a required approval queue; automated exact-head checks, security scans, provenance, ancestry/freshness, and Merge Guard remain in force.
 - Current active delivery state:
   - PR #508 and #511 are closed as merged; no unrelated open PR was observed at capture.
-  - Post-merge workflows on main SHA `8c5ba2879d821e28f1700e7fb44543582aa64b3e`: CodeQL, Browser/Security/Service Lab, House/Terminal Agent, and GitHub Workflow Quality completed successfully; PR Freshness Watchdog completed successfully.
-  - NINO Android APK run [#2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365) is still in progress at capture. Static checks, NDS Rust native/WASM tests/build, OTA bundle signing/verification/publication, Android local unit tests, APK build, APK validation, and artifact upload steps had succeeded; the final release-publication step was still in progress. Do not call the run complete or claim the APK release published until the workflow finishes.
+  - Post-merge workflows on main SHA `8c5ba2879d821e28f1700e7fb44543582aa64b3e`: CodeQL, Browser/Security/Service Lab, House/Terminal Agent, GitHub Workflow Quality, and PR Freshness Watchdog completed successfully.
+  - NINO Android APK run [#2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365) completed successfully. Static checks, NDS Rust native/WASM tests/build, OTA bundle signing/verification/publication, Android local unit tests, APK build, APK validation, artifact upload, and release publication all succeeded.
 - Known ledger items still require independent evidence before closure:
   - `BUG-STATUS-001`: status response path still needs actual end-to-end rendered-preview verification; a standalone viewer test is not proof of the ChatGPT/GIDEON response path.
   - `BUG-ANDROID-001`: remains confirmed in the ledger; do not mark resolved merely because adjacent ADB/Flux-Sim guard work merged.
