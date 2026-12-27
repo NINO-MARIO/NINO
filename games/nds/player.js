@@ -28,7 +28,7 @@ var NDS_PLAYER = (function () {
   var ac = null, gain = null, nextAt = 0, audioCalls = 0, audioAvailable = false;
   /* Reuse one queue; avoid one AudioBuffer/BufferSource allocation per DS frame. */
   var audioPending = new Int16Array(8192), audioPendingLength = 0;
-  var AUDIO_BATCH_SAMPLES = 4096;
+  var AUDIO_BATCH_SAMPLES = 3072;
   var romKey = null, curId = null, ready = true, saveTimer = 0, lastSum = -1;   /* เซฟของเกม: คีย์ IndexedDB และสถานะการโหลด */
   var touchDown = false, touchX = 0, touchY = 0, touchPointerId = null;                  /* จอสัมผัส (จอล่าง 256x192) */
   var padHeld = {};                                               /* ปุ่มจากจอยเกมในเฟรมนี้ */

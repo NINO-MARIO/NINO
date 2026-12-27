@@ -27,9 +27,6 @@ import android.widget.TextView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.content.pm.ShortcutInfoCompat
-import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.drawable.IconCompat
 import androidx.webkit.WebViewAssetLoader
 import app.nino.core.Shell
 import org.json.JSONArray
@@ -454,47 +451,6 @@ class HomeActivity : Activity() {
     }
 
 
-    /**
-     * Offer a separate NDS icon on the Android launcher's home screen.
-     * The launcher asks the user to approve pinning; the existing NINO home tile stays intact.
-     */
-    private fun requestNdsHomeShortcut() {
-        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) return
-        val prefs = getSharedPreferences("nino-home-shortcuts", Context.MODE_PRIVATE)
-        if (prefs.getBoolean("nds_pin_request_sent", false)) return
-
-        val alreadyPinned = try {
-            ShortcutManagerCompat.getShortcuts(this, ShortcutManagerCompat.FLAG_MATCH_PINNED)
-                .any { it.id == "nino-nds" }
-        } catch (_: Exception) {
-            false
-        }
-        if (alreadyPinned) {
-            prefs.edit().putBoolean("nds_pin_request_sent", true).apply()
-            return
-        }
-
-        val launchIntent = Intent(this, MainActivity::class.java).apply {
-            action = "app.nino.OPEN_NDS"
-            putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
-            putExtra(MainActivity.EXTRA_OPEN_NDS, true)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        val shortcut = ShortcutInfoCompat.Builder(this, "nino-nds")
-            .setShortLabel("NDS")
-            .setLongLabel("NINO DS")
-            .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
-            .setIntent(launchIntent)
-            .build()
-
-        val requestSubmitted = try {
-            ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)
-        } catch (_: Exception) {
-            false
-        }
-        if (requestSubmitted) prefs.edit().putBoolean("nds_pin_request_sent", true).apply()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         t0 = SystemClock.uptimeMillis()
@@ -526,7 +482,6 @@ class HomeActivity : Activity() {
         homeRoot = root
         setContentView(root)
         attachHomeWebView()
-        ui.postDelayed({ requestNdsHomeShortcut() }, 1200L)
         diag("HomeActivity เริ่ม \${elapsed()}")
     }
 

@@ -352,7 +352,6 @@
 #play.on .np-set[hidden]{display:none!important}
 #play.on .np-set label{display:flex;gap:10px;align-items:center;justify-content:space-between}
 #play.on .np-set select{background:#33294d;color:#f5efff;border:1px solid #8b78c2;border-radius:10px}
-#play.on #np-exit-game{width:100%;margin-top:12px;border-radius:12px}
 #play.on .np-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(orientation:portrait){
  #play.on #np-screen-pair .np-screen-canvas{

@@ -184,7 +184,7 @@ c2.ninoSys._hook();
   ok(ndsOverlay.includes("setNativeImmersive(true)") && ndsOverlay.includes("setNativeImmersive(false)") && ndsOverlay.includes("native.call('immersive'"), 'opening NDS hides native system bars and closing it restores them');
   ok(ndsOverlay.includes('nds-playing') && ndsOverlay.includes('MutationObserver'), 'NDS removes the outer library header while the game occupies the app viewport');
   ok(ndsHomeActivity.includes('fun openNds()') && ndsHomeActivity.includes('openMainActivity(openNds = true)'), 'NINO home tile launches NDS through MainActivity');
-  ok(ndsHomeActivity.includes('ShortcutManagerCompat.requestPinShortcut') && ndsHomeActivity.includes('MainActivity.EXTRA_OPEN_NDS') && ndsHomeActivity.includes('"nino-nds"'), 'Android launcher receives a user-approved NDS home-screen shortcut request');
+  ok(mainActivity.includes('ShortcutManagerCompat.requestPinShortcut') && mainActivity.includes('EXTRA_OPEN_NDS') && mainActivity.includes('"nino-nds"'), 'normal NINO app launch requests an Android home-screen shortcut with user approval');
   ok(ndsRoom.includes("import('./rust-core/nds_rust.js')"), 'NDS browser adapter imports the Rust WASM module');
   const validateCore = ndsRoom.indexOf('var chk=NDS_CORE.check(core);');
   const setAudioRate = ndsRoom.indexOf('NDS_CORE.AUDIO_RATE = 48000;');
