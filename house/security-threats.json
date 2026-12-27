@@ -524,7 +524,7 @@
     },
     {
       "agent_id": "nino-runtime-worker",
-      "component": "runtime/agent/worker.js; runtime/agent/heartbeat-reporter.js",
+      "component": "runtime/agent/worker.js; runtime/agent/heartbeat-config.js; runtime/agent/heartbeat-reporter.js",
       "identity": "Persistent Node task worker. It reports only when a unique NINO_AGENT_ID and per-instance key are provisioned in its trusted host environment.",
       "capabilities": [
         "runtime health check",
@@ -547,7 +547,9 @@
         "unique per-instance HMAC key",
         "server-side capability and egress allowlists",
         "90-second heartbeat TTL",
-        "no secrets or task payloads sent in heartbeat"
+        "no secrets or task payloads sent in heartbeat",
+        "heartbeat identity is derived from the runtime's own NINO_RUNTIME_AGENT_ID, not a separate alias",
+        "heartbeat egress includes the GitHub API and registry host plus Browserless when configured; extra egress is explicit"
       ],
       "known_limits": [
         "No NINO Runtime Worker service was present in the inspected Render workspace.",
