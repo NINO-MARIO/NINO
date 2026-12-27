@@ -257,4 +257,5 @@ check('merge-guard CLI rejects incomplete exact-head check-run pagination', () =
 
 // Run the existing downstream consumer regression from this already trusted test entrypoint.
 require('./base-watchdog.test.js');
+require('./status-engine.test.js');
 console.log('PASS ' + passed + ' merge-guard test groups');
