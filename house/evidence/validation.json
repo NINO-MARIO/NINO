@@ -30,7 +30,7 @@
     {
       "id": "VAL-AGENT-SENTINEL-CODE",
       "status": "implemented_pending_ci",
-      "method": "Candidate adds per-instance HMAC-SHA256 heartbeat, timestamp freshness, nonce replay defense, server-side capability/egress allowlists, operator-only status, and metadata-only opt-in runtime reporter."
+      "method": "Candidate adds per-instance HMAC-SHA256 heartbeat, timestamp freshness, nonce replay defense, exact provider/model binding, server-side capability/context/egress allowlists, operator-only status, and metadata-only opt-in runtime reporter."
     },
     {
       "id": "VAL-AGENT-RUNTIME-CAPABILITY",
@@ -40,7 +40,7 @@
     {
       "id": "VAL-AGENT-SENTINEL-TESTS",
       "status": "pending_ci",
-      "method": "Candidate adds tests for valid HMAC, forged signature, replay, capability overclaim, status privacy, reporter signing and shutdown. Do not mark pass until these execute on the exact current PR head."
+      "method": "Candidate tests valid HMAC, forged signature, replay, capability overclaim, provider/model mismatch, context-class overclaim, status privacy, and reporter signing/shutdown. Exact-head execution remains pending."
     },
     {
       "id": "VAL-SPAM-INGESTION",
@@ -101,6 +101,11 @@
       "id": "VAL-AGENT-TEST-COVERAGE",
       "status": "pending_ci",
       "method": "House CI now invokes offline/mock LLM roster, model-pool and model-search suites plus the new delegate and heartbeat/proxy regressions. Browser integration job invokes outbound-host policy, chat-wiring and native-model roster suites. Exact-head execution is not yet confirmed."
+    },
+    {
+      "id": "VAL-SENTINEL-CLAIM-BINDING",
+      "status": "implemented_pending_ci",
+      "method": "Server-side registry now binds each per-instance key to an expected provider, allowed model list, capability list, context-class list and egress-host list. A signed but mismatched provider/model or context claim is rejected."
     }
   ],
   "limitations": [
