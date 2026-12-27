@@ -20,7 +20,7 @@ async function seedRom(page,rom){const encoded=Buffer.from(rom).toString('base64
    `export default async function init(){}; export class NdsCore { constructor(){this.version='HLE-TEST';this.loadBios=function(){window.__biosCalls=(window.__biosCalls||0)+1;return{ok:true};};this.loadRom=function(b){return{ok:true,title:'HLE BOOT',code:'HLE1',size:b.length};};this.runFrame=function(){};this.framebuffer=function(){return new Uint8Array(256*384*4);};this.setKeys=function(){};this.setTouch=function(){};this.audioBuffer=function(){return new Int16Array(0);};this.saveData=function(){return new Uint8Array(0);};this.loadSaveData=function(){return true;};this.saveState=function(){return new Uint8Array([1,2,3]);};this.loadState=function(){return true;};this.reset=function(){};} }`}));
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e.message||e)));
   await page.goto(base+'/games/nds/index.html',{waitUntil:'load'});await sleep(1000);
-  await seedRom(page,fakeNds());await sleep(700);
+  await seedRom(page,fakeNds());await page.reload({waitUntil:'load'});await sleep(1000);
   ok(/HLE-TEST/.test(await page.textContent('#core')),'Rust core stub reports ready');
   ok((await page.$$('input[data-bios]')).length===0,'no BIOS inputs are required');
   await page.click('#shelf [data-play]');await sleep(500);
