@@ -189,8 +189,8 @@ function tick(t){
       S.img.data.set(S.core.framebuffer());
       /* Upload and split only when the DS core produced a new emulated frame. */
       S.ctx.putImageData(S.img,0,0);
-      /* Draw only the active DS page. The hidden canvas is not painted, saving
-         one full canvas upload per emulated frame on the exclusive two-page UI. */
+      /* Draw the main display and, when enabled, its opposite-screen preview.
+         A hidden preview is marked inactive so it receives no canvas upload. */
       if(S.topCtx&&S.topCanvas&&S.topCanvas.getAttribute('data-nds-active')==='true'){
         S.topCtx.drawImage(S.ctx.canvas,0,0,W,H/2,0,0,W,H/2);
       }
