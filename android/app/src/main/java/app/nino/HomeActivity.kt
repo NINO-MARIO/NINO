@@ -148,7 +148,7 @@ class HomeActivity : Activity() {
 
     private fun openNdsActivity() {
         cancelHomeLlmJobs()
-        val launch: () -> Unit = {
+        val launch = Runnable {
             if (!terminalDestroyed) startActivity(Intent(this@HomeActivity, NdsActivity::class.java))
         }
         try {
