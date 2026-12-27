@@ -1143,6 +1143,7 @@ require('../tools/test/agent-input-trust-policy.test.js');
 require('../tools/test/github-agent-write-target.test.js');
 require('../tools/test/repo-bottleneck-engine.test.js');
 require('../tools/test/operator-decision-engine.test.js');
+require('../tools/test/registry-shards.test.js');
 
 const githubEvidenceSuite = require('./repo-work-council-github-evidence.test.js');
 Promise.resolve(githubEvidenceSuite)
