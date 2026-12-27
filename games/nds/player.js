@@ -77,7 +77,12 @@ var NDS_PLAYER = (function () {
         settings.screenView = (v.screenView === 'touch' || v.screenView === 'screen2') ? 'touch' : 'controller';
         if (typeof v.showPreview === 'boolean') settings.showPreview = v.showPreview;
         if (typeof v.toolbarExpanded === 'boolean') settings.toolbarExpanded = v.toolbarExpanded;
-        if (v.controlMode === 'stick' || v.controlMode === 'dpad') settings.controlMode = v.controlMode;
+        /* Migrate installations that saved the older stick-first layout to the approved D-pad reference once. */
+        if (v.controlModeVersion === 2) {
+          if (v.controlMode === 'stick' || v.controlMode === 'dpad') settings.controlMode = v.controlMode;
+        } else {
+          settings.controlMode = 'dpad';
+        }
         if (typeof v.stickAutoHide === 'boolean') settings.stickAutoHide = v.stickAutoHide;
         if (v.binds && typeof v.binds === 'object') {
           Object.keys(DEFAULT_BINDS).forEach(function (k) {
@@ -85,10 +90,12 @@ var NDS_PLAYER = (function () {
           });
         }
       }
+    }).then(function (v) {
+      if (!v || v.controlModeVersion !== 2) saveSettings();
     }).catch(function () {});
   }
   function saveSettings() {
-    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, showPreview: settings.showPreview, toolbarExpanded: settings.toolbarExpanded, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, binds: copyBinds(binds) }).catch(function () {});
+    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, showPreview: settings.showPreview, toolbarExpanded: settings.toolbarExpanded, controlModeVersion: 2, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, binds: copyBinds(binds) }).catch(function () {});
   }
   function setScreenView(view) {
     if (view !== 'controller' && view !== 'touch') return;
