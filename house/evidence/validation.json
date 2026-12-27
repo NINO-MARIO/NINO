@@ -6,7 +6,7 @@
   "audit_status": "detection_controls_implemented_runtime_inventory_unconfigured",
   "summary": {
     "agent_components_in_inventory": 11,
-    "source_records": 31,
+    "source_records": 35,
     "regression_cases": 27,
     "confirmed_malicious_agents": 0,
     "confirmed_spam_samples": 0,
@@ -91,6 +91,16 @@
       "id": "VAL-MAIN-LIVE",
       "status": "verified",
       "method": "Live main SHA at the start of this candidate audit was fetched as 5d0d23035d86e19edd730e75fc602f1320209361."
+    },
+    {
+      "id": "VAL-DELEGATE-BOUNDARY",
+      "status": "implemented_pending_ci",
+      "method": "Candidate strengthens js/delegate.js system prompt to treat attached file contents as untrusted reference data; no new tool execution or mutation ability is exposed. Deterministic VM test is added and invoked by House CI. This is prompt-level guidance, not a hard semantic sandbox."
+    },
+    {
+      "id": "VAL-AGENT-TEST-COVERAGE",
+      "status": "pending_ci",
+      "method": "House CI now invokes offline/mock LLM roster, model-pool and model-search suites plus the new delegate and heartbeat/proxy regressions. Browser integration job invokes outbound-host policy, chat-wiring and native-model roster suites. Exact-head execution is not yet confirmed."
     }
   ],
   "limitations": [
@@ -161,6 +171,18 @@
       "source": "js/spam-guard.js; js/web-search.js; js/research.js",
       "observed": "candidate filter integrated at search and research ingestion",
       "meaning": "Code added; exact-head CI and live source samples remain outstanding."
+    },
+    {
+      "id": "OBS-DELEGATE-PROMPT-BOUNDARY",
+      "source": "js/delegate.js; tools/test/delegate.test.js",
+      "observed": "attached file contents now declared untrusted reference data; regression checks key denial, bounded files, output cleanup, no file mutation and dispatcher pass-through",
+      "meaning": "Mitigates prompt-injection ambiguity in the delegate lane but is not cryptographic isolation or proof of model compliance."
+    },
+    {
+      "id": "OBS-AGENT-CAPABILITY-TEST-MATRIX",
+      "source": "house/regression-cases.json; house/test.js; .github/workflows/house-notify.yml",
+      "observed": "all 27 threat regression cases have explicit test_paths; several provider and browser test suites are now connected to CI",
+      "meaning": "Declared coverage mapping is present; do not mark cases passed until exact-head CI succeeds."
     }
   ]
 }
