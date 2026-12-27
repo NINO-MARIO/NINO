@@ -20,14 +20,11 @@
       "path": "games/nds/player.js",
       "change": "M",
       "purpose": "Implement the NDS reference controller UI: shoulder buttons at the top corners, D-pad and ABXY overlays, SELECT/START with adjacent preview toggle, screen swapping, and icon-based retractable utility dock.",
-      "rationale": "Reuse the existing NDS_PLAYER, Rust/WASM core, two real display canvases, settings store, input contract, savestates and library. The selected display stays primary while the opposite display can be shown as a compact preview; hiding it disables its canvas painting. The dock expands and retracts from one persistent left-hand control.",
+      "rationale": "The real Rust/WASM playtest explicitly verifies the main/preview display pair, preview suppression, main-screen switching, stylus input, existing controls, save RAM, savestates and pause/resume. The shared browser matrix also continues running the full rust-player, rust-flow and rust-optional-firmware suites.",
       "reuse_check": "Reuses the existing NDS_PLAYER core contract, player, canvases, console controls and indexed settings; no parallel UI or emulator is introduced.",
       "tests": [
         "tools/test/web.test.js",
-        "tools/test/nds-rust-player.test.js",
-        "tools/test/nds-rust-playtest.test.js",
-        "tools/test/nds-rust-flow.test.js",
-        "tools/test/nds-rust-optional-firmware.test.js"
+        "tools/test/nds-rust-playtest.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -38,11 +35,10 @@
       "path": "games/nds/player.css",
       "change": "M",
       "purpose": "Style the owner-approved NDS landscape reference UI: pastel-purple controller buttons, small reciprocal preview under R, central SELECT/START/display controls, and a single retractable full-width dock.",
-      "rationale": "Uses the existing NDS fullscreen host, screen canvases, console buttons and toolbar. CSS only controls presentation and visibility; player state and canvas work remain owned by NDS_PLAYER and the Rust renderer.",
+      "rationale": "The explicitly invoked real Rust/WASM playtest checks the rendered controller layout in landscape and portrait, reciprocal preview visibility and touch input; the full NDS browser matrix continues executing the additional player, flow and optional-firmware suites.",
       "reuse_check": "Extends the existing player stylesheet rather than adding a second screen, toolbar, design system or rendering layer.",
       "tests": [
         "tools/test/web.test.js",
-        "tools/test/nds-rust-player.test.js",
         "tools/test/nds-rust-playtest.test.js"
       ],
       "preserves": [],
