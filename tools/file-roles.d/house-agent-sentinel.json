@@ -5,5 +5,6 @@
   "tools/script-admission.d/house-agent-sentinel.json": "Script Water Treatment admission shard for the new spam guard, proxy sentinel and runtime heartbeat code paths.",
   "tools/file-roles.d/house-agent-sentinel.json": "File-role shard registering the new security implementation, runtime documentation and admission metadata.",
   "tools/agent-capability-audit.js": "Read-only validator for the House agent source inventory, targeted regression coverage, evidence index and evidence-backed rat labels.",
-  "tools/agent-capability-audit.test.js": "Negative-fixture tests for the agent capability audit, including missing source/test paths and unsupported passed claims."
+  "tools/agent-capability-audit.test.js": "Negative-fixture tests for the agent capability audit, including missing source/test paths and unsupported passed claims.",
+  "runtime/agent/heartbeat-config.js": "Validates opt-in per-instance heartbeat configuration and binds the reported identity to NINO_RUNTIME_AGENT_ID while deriving known egress hosts."
 }
