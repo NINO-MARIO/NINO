@@ -13,10 +13,11 @@ var NDS_PLAYER = (function () {
   };
   var binds = copyBinds(DEFAULT_BINDS);       /* การกระทำ -> รหัสแป้น (ตั้งค่าได้) */
   var waitingFor = null;                       /* การกระทำที่กำลังรอให้กดปุ่มใหม่ */
-  var DEFAULTS = { volume: 0.6, showFps: true, smooth: false, screenView: 'controller', controlMode: 'stick', stickAutoHide: true, graphics: 'performance' };
+  /* D-pad is the visual default from the approved reference; stick remains selectable in settings. */
+  var DEFAULTS = { volume: 0.6, showFps: true, smooth: false, screenView: 'controller', showPreview: true, toolbarExpanded: true, controlMode: 'dpad', stickAutoHide: true, graphics: 'performance' };
   /* จอยเกมตามมาตรฐาน Gamepad API (ปุ่มล่างของจอยเกมคือ B ของ DS) */
   var PAD_MAP = { 0: 'B', 1: 'A', 2: 'Y', 3: 'X', 4: 'L', 5: 'R', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' };
-  var settings = { volume: DEFAULTS.volume, showFps: DEFAULTS.showFps, smooth: DEFAULTS.smooth, screenView: DEFAULTS.screenView, controlMode: DEFAULTS.controlMode, stickAutoHide: DEFAULTS.stickAutoHide, graphics: DEFAULTS.graphics };
+  var settings = { volume: DEFAULTS.volume, showFps: DEFAULTS.showFps, smooth: DEFAULTS.smooth, screenView: DEFAULTS.screenView, showPreview: DEFAULTS.showPreview, toolbarExpanded: DEFAULTS.toolbarExpanded, controlMode: DEFAULTS.controlMode, stickAutoHide: DEFAULTS.stickAutoHide, graphics: DEFAULTS.graphics };
   var io = { get: null, put: null, toast: function () {} };
   var built = false, playing = false, paused = false;
   var held = {};              /* ชื่อปุ่ม -> จำนวนแหล่งที่กดอยู่ (คีย์บอร์ดและสัมผัส) */
@@ -36,6 +37,30 @@ var NDS_PLAYER = (function () {
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  function iconButton(id, label, markup, extraClass) {
+    var b = el('button', 'np-btn np-tool' + (extraClass ? ' ' + extraClass : ''));
+    b.type = 'button'; b.id = id; b.setAttribute('aria-label', label); b.title = label;
+    b.innerHTML = markup;
+    return b;
+  }
+  function iconSvg(name) {
+    var start = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">';
+    var end = '</svg>';
+    var icons = {
+      menu: '<path d="M5 8h22M5 16h22M5 24h22"/><path d="M10 4 5 8l5 4M22 20l5 4-5 4"/>',
+      swap: '<path d="M4 10h23l-5-5M28 22H5l5 5"/><path d="m22 5 5 5-5 5M10 17l-5 5 5 5"/>',
+      save: '<path d="M5 3h19l5 5v21H3V3z"/><path d="M9 3v9h14V3M9 29V18h14v11"/><path d="M12 22h8"/>',
+      load: '<path d="M16 3v17m-7-7 7 7 7-7"/><path d="M5 21v7h22v-7"/>',
+      play: '<path d="M9 5v22l18-11z"/>',
+      pause: '<path d="M8 5h6v22H8zM19 5h6v22h-6z"/>',
+      camera: '<path d="M4 10h6l2-4h8l2 4h6v17H4z"/><circle cx="16" cy="18" r="6"/><circle cx="16" cy="18" r="2"/>',
+      fan: '<path class="np-fan-petal" d="M16 15C10 13 9 5 14 4c4-1 5 5 2 11z"/><path class="np-fan-petal" d="M17 16c2-6 10-7 11-2 1 4-5 5-11 2z"/><path class="np-fan-petal" d="M16 17c6 2 7 10 2 11-4 1-5-5-2-11z"/><path class="np-fan-petal" d="M15 16C13 22 5 23 4 18c-1-4 5-5 11-2z"/><circle cx="16" cy="16" r="3"/>',
+      gear: '<path d="M13 3h6l1 4 3 1 3-2 3 5-3 3v4l3 3-3 5-4-2-3 1-1 4h-6l-1-4-3-1-3 2-3-5 3-3v-4l-3-3 3-5 4 2 3-1z"/><circle cx="16" cy="16" r="5"/>',
+      reset: '<circle cx="16" cy="17" r="11"/><path d="M16 7V3l5 3-5 3M16 17l6-7"/><circle cx="16" cy="17" r="2"/>',
+      monitor: '<rect x="3" y="5" width="26" height="19" rx="3"/><path d="M11 29h10M16 24v5"/>'
+    };
+    return start + (icons[name] || icons.monitor) + end;
+  }
 
   /* ---------- การตั้งค่า (เก็บไว้ในเครื่อง) ---------- */
   function loadSettings() {
@@ -49,6 +74,8 @@ var NDS_PLAYER = (function () {
         else if (typeof v.smooth === 'boolean') settings.graphics = v.smooth ? 'smooth' : 'balanced';
         /* Migrate legacy saved values into one of the two separate pages. */
         settings.screenView = (v.screenView === 'touch' || v.screenView === 'screen2') ? 'touch' : 'controller';
+        if (typeof v.showPreview === 'boolean') settings.showPreview = v.showPreview;
+        if (typeof v.toolbarExpanded === 'boolean') settings.toolbarExpanded = v.toolbarExpanded;
         if (v.controlMode === 'stick' || v.controlMode === 'dpad') settings.controlMode = v.controlMode;
         if (typeof v.stickAutoHide === 'boolean') settings.stickAutoHide = v.stickAutoHide;
         if (v.binds && typeof v.binds === 'object') {
@@ -60,7 +87,7 @@ var NDS_PLAYER = (function () {
     }).catch(function () {});
   }
   function saveSettings() {
-    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, binds: copyBinds(binds) }).catch(function () {});
+    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, showPreview: settings.showPreview, toolbarExpanded: settings.toolbarExpanded, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, binds: copyBinds(binds) }).catch(function () {});
   }
   function setScreenView(view) {
     if (view !== 'controller' && view !== 'touch') return;
@@ -81,10 +108,19 @@ var NDS_PLAYER = (function () {
       pair.classList.toggle('np-view-controller', settings.screenView === 'controller');
       pair.classList.toggle('np-view-touch', settings.screenView === 'touch');
     }
-    /* Keep the render loop's active page explicit; CSS visibility alone is not the source of truth. */
+    /* Paint the selected display plus its opposite preview; hiding the preview also stops its canvas uploads. */
     var topCanvas = $('screen-top'), bottomCanvas = $('screen-bottom');
-    if (topCanvas) topCanvas.setAttribute('data-nds-active', settings.screenView === 'controller' ? 'true' : 'false');
-    if (bottomCanvas) bottomCanvas.setAttribute('data-nds-active', settings.screenView === 'touch' ? 'true' : 'false');
+    var topIsMain = settings.screenView === 'controller';
+    if (topCanvas) {
+      topCanvas.classList.toggle('np-main-screen', topIsMain);
+      topCanvas.classList.toggle('np-preview-screen', !topIsMain);
+      topCanvas.setAttribute('data-nds-active', topIsMain || settings.showPreview ? 'true' : 'false');
+    }
+    if (bottomCanvas) {
+      bottomCanvas.classList.toggle('np-main-screen', !topIsMain);
+      bottomCanvas.classList.toggle('np-preview-screen', topIsMain);
+      bottomCanvas.setAttribute('data-nds-active', !topIsMain || settings.showPreview ? 'true' : 'false');
+    }
     var viewHost = $('play');
     if (viewHost) {
       viewHost.classList.toggle('np-view-controller', settings.screenView === 'controller');
@@ -94,7 +130,14 @@ var NDS_PLAYER = (function () {
     if (prev) { prev.disabled = settings.screenView === 'controller'; prev.setAttribute('aria-disabled', prev.disabled ? 'true' : 'false'); }
     if (next) { next.disabled = settings.screenView === 'touch'; next.setAttribute('aria-disabled', next.disabled ? 'true' : 'false'); }
     var viewLabel = $('np-view-label');
-    if (viewLabel) viewLabel.textContent = settings.screenView === 'controller' ? '1 / 2 · จอจอยสติ๊ก' : '2 / 2 · จอสัมผัส';
+    if (viewLabel) viewLabel.textContent = settings.screenView === 'controller' ? 'จอหลัก: จอบน' : 'จอหลัก: จอล่าง';
+    var previewToggle = $('np-preview-toggle');
+    if (previewToggle) { previewToggle.setAttribute('aria-pressed', settings.showPreview ? 'true' : 'false'); previewToggle.title = settings.showPreview ? 'ซ่อนจอแสดงผลย่อ' : 'แสดงจอแสดงผลย่อ'; previewToggle.classList.toggle('np-selected', settings.showPreview); }
+    var toolbar = $('np-toolbar'), menuToggle = $('np-menu-toggle');
+    if (toolbar) toolbar.classList.toggle('is-collapsed', !settings.toolbarExpanded);
+    if (menuToggle) { menuToggle.setAttribute('aria-expanded', settings.toolbarExpanded ? 'true' : 'false'); menuToggle.title = settings.toolbarExpanded ? 'พับแถบเครื่องมือ' : 'กางแถบเครื่องมือ'; }
+    var screenSwap = $('np-screen-swap');
+    if (screenSwap) { screenSwap.setAttribute('aria-label', topIsMain ? 'สลับไปจอสัมผัส' : 'สลับไปจอบน'); screenSwap.title = topIsMain ? 'สลับไปจอสัมผัส' : 'สลับไปจอบน'; }
     var screenHint = $('np-screen-hint');
     if (screenHint) screenHint.textContent = settings.screenView === 'controller'
       ? 'หน้า 1 · จอเกมพร้อมจอยสติ๊กและปุ่มควบคุมในหน้าจอเดียวกัน'
@@ -105,6 +148,7 @@ var NDS_PLAYER = (function () {
       host.classList.toggle('np-control-dpad', settings.controlMode === 'dpad');
       host.classList.toggle('np-performance', settings.graphics === 'performance');
       host.classList.toggle('np-smooth', settings.graphics === 'smooth');
+      host.classList.toggle('np-preview-hidden', !settings.showPreview);
     }
     var canvases = document.querySelectorAll('.np-screen-canvas');
     for (var i = 0; i < canvases.length; i++) canvases[i].classList.toggle('np-smooth', settings.graphics === 'smooth');
@@ -388,30 +432,15 @@ var NDS_PLAYER = (function () {
       tvFrame.appendChild(tvKnobs);
     }
 
-    var bar = el('div', 'np-bar');
-    var pauseBtn = el('button', 'np-btn', 'หยุดชั่วคราว');
-    pauseBtn.type = 'button'; pauseBtn.id = 'np-pause';
-    pauseBtn.addEventListener('click', function () {
-      setPaused(!paused, true);
-    });
-    var shotBtn = el('button', 'np-btn', 'ถ่ายรูป');
-    shotBtn.type = 'button';
-    shotBtn.addEventListener('click', screenshot);
-    var exitBtn = el('button', 'np-btn np-exit-game', 'กลับห้องสมุด');
-    exitBtn.type = 'button'; exitBtn.id = 'np-exit-game';
-    exitBtn.setAttribute('aria-label', 'กลับห้องสมุด NDS');
-    exitBtn.addEventListener('click', function () { if (typeof window.ndsBack === 'function') window.ndsBack(); });
-    var fullBtn = el('button', 'np-btn', 'เต็มจอ');
-    fullBtn.type = 'button'; fullBtn.id = 'np-fullscreen';
-    fullBtn.addEventListener('click', function () { toggleGameFullscreen(host); });
-    document.addEventListener('fullscreenchange', function () {
-      fullBtn.textContent = document.fullscreenElement === host ? 'ออกเต็มจอ' : 'เต็มจอ';
-      if (document.fullscreenElement !== host) unlockLandscape();
-    });
-    var setBtn = el('button', 'np-btn', 'ตั้งค่า');
-    setBtn.type = 'button';
-    var stSaveBtn = el('button', 'np-btn', 'บันทึกสถานะ');
-    stSaveBtn.type = 'button'; stSaveBtn.id = 'np-state-save';
+    var bar = el('div', 'np-bar'); bar.id = 'np-toolbar';
+    var menuBtn = iconButton('np-menu-toggle', 'กางหรือพับแถบเครื่องมือ', iconSvg('menu'), 'np-menu-toggle');
+    menuBtn.setAttribute('aria-expanded', settings.toolbarExpanded ? 'true' : 'false');
+    menuBtn.addEventListener('click', function () { settings.toolbarExpanded = !settings.toolbarExpanded; applySettings(); saveSettings(); });
+    bar.appendChild(menuBtn);
+    var items = el('div', 'np-bar-items'); items.id = 'np-bar-items';
+    var swapBtn = iconButton('np-screen-swap', 'สลับจอหลัก', iconSvg('swap'));
+    swapBtn.addEventListener('click', function () { setScreenView(settings.screenView === 'controller' ? 'touch' : 'controller'); });
+    var stSaveBtn = iconButton('np-state-save', 'บันทึกสถานะ', iconSvg('save'));
     stSaveBtn.addEventListener('click', function () {
       if (!core || typeof core.saveState !== 'function' || !curId) return;
       var bytes = core.saveState();
@@ -419,8 +448,7 @@ var NDS_PLAYER = (function () {
       io.put('state:' + curId, new Uint8Array(bytes)).then(function () { io.toast('บันทึกสถานะแล้วค่ะ'); })
         .catch(function () { io.toast('บันทึกสถานะไม่สำเร็จ'); });
     });
-    var stLoadBtn = el('button', 'np-btn', 'โหลดสถานะ');
-    stLoadBtn.type = 'button'; stLoadBtn.id = 'np-state-load';
+    var stLoadBtn = iconButton('np-state-load', 'โหลดสถานะ', iconSvg('load'));
     stLoadBtn.addEventListener('click', function () {
       if (!core || typeof core.loadState !== 'function' || !curId) return;
       io.get('state:' + curId).then(function (b) {
@@ -429,21 +457,41 @@ var NDS_PLAYER = (function () {
         io.toast(restored ? 'โหลดสถานะแล้วค่ะ' : 'ไฟล์สถานะไม่ถูกต้องหรือไม่เข้ากับแกนนี้ค่ะ');
       }).catch(function () { io.toast('โหลดสถานะไม่สำเร็จ'); });
     });
-    bar.appendChild(stSaveBtn); bar.appendChild(stLoadBtn);
-    var resetBtn = el('button', 'np-btn', 'รีเซ็ต');
-    resetBtn.type = 'button'; resetBtn.id = 'np-reset';
+    var playBtn = iconButton('np-play', 'เล่นต่อ', iconSvg('play'));
+    playBtn.addEventListener('click', function () { setPaused(false, true); });
+    var pauseBtn = iconButton('np-pause', 'หยุดชั่วคราว', iconSvg('pause'));
+    pauseBtn.addEventListener('click', function () { setPaused(true, true); });
+    var shotBtn = iconButton('np-screenshot', 'ถ่ายภาพหน้าจอ', iconSvg('camera'));
+    shotBtn.addEventListener('click', screenshot);
+    var fullBtn = iconButton('np-fullscreen', 'เปิดเต็มจอ', iconSvg('fan'));
+    fullBtn.addEventListener('click', function () { toggleGameFullscreen(host); updateFullscreenButton(host); });
+    function updateFullscreenButton(target) {
+      var active = !!(document.fullscreenElement && document.fullscreenElement === target);
+      fullBtn.classList.toggle('np-fan-open', active);
+      fullBtn.classList.toggle('np-fan-folded', !active);
+      fullBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      fullBtn.title = active ? 'พับใบพัด / ออกจากเต็มจอ' : 'กางใบพัด / เต็มจอ';
+      fullBtn.setAttribute('aria-label', fullBtn.title);
+    }
+    document.addEventListener('fullscreenchange', function () {
+      updateFullscreenButton(host);
+      if (document.fullscreenElement !== host) unlockLandscape();
+    });
+    var setBtn = iconButton('np-settings', 'ตั้งค่า', iconSvg('gear'));
+    var resetBtn = iconButton('np-reset', 'รีเซ็ตเครื่อง', iconSvg('reset'));
     resetBtn.addEventListener('click', function () {
+      var needle = resetBtn.querySelector('svg');
+      if (needle) { needle.classList.remove('np-needle-spin'); void needle.getBoundingClientRect(); needle.classList.add('np-needle-spin'); window.setTimeout(function () { needle.classList.remove('np-needle-spin'); }, 720); }
       if (core && typeof core.reset === 'function') {
         flushSave().then(function () { core.reset(); io.toast('รีเซ็ตเครื่องแล้วค่ะ'); });
-      } else {
-        io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
-      }
+      } else io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
     });
-    bar.appendChild(exitBtn); bar.appendChild(pauseBtn); bar.appendChild(shotBtn); bar.appendChild(fullBtn); bar.appendChild(setBtn); bar.appendChild(resetBtn);
+    [swapBtn, stSaveBtn, stLoadBtn, playBtn, pauseBtn, shotBtn, fullBtn, setBtn, resetBtn].forEach(function (b) { items.appendChild(b); });
+    bar.appendChild(items);
 
     /* เค้าโครงตาม DS: กากบาทซ้าย, ปุ่มหน้า X บน Y ซ้าย A ขวา B ล่าง, L/R มุมบน, Start/Select กลาง */
     var shoulder = el('div', 'np-shoulder');
-    shoulder.appendChild(touchBtn('L', 'L')); shoulder.appendChild(touchBtn('R', 'R'));
+    shoulder.appendChild(touchBtn('L', '<span class="np-shoulder-arrow">‹</span><span>L</span>')); shoulder.appendChild(touchBtn('R', '<span>R</span><span class="np-shoulder-arrow">›</span>'));
     var console_ = el('div', 'np-console');
     console_.classList.add('np-kawaii');
     var controls = el('div', 'np-controls'); controls.id = 'np-controls';
@@ -460,6 +508,10 @@ var NDS_PLAYER = (function () {
     console_.appendChild(controls);
     var mid = el('div', 'np-mid'); mid.id = 'np-mid';
     mid.appendChild(touchBtn('SELECT', 'SELECT')); mid.appendChild(touchBtn('START', 'START'));
+    var previewBtn = iconButton('np-preview-toggle', 'ซ่อนจอแสดงผลย่อ', iconSvg('monitor'), 'np-preview-toggle');
+    previewBtn.setAttribute('aria-pressed', settings.showPreview ? 'true' : 'false');
+    previewBtn.addEventListener('click', function () { settings.showPreview = !settings.showPreview; applySettings(); saveSettings(); });
+    mid.appendChild(previewBtn);
     console_.appendChild(mid);
     host.appendChild(console_);
     host.appendChild(bar);
@@ -473,6 +525,7 @@ var NDS_PLAYER = (function () {
     var touchScreen = $('screen-bottom');
     if (touchScreen) {
       touchScreen.addEventListener('pointerdown', function (e) {
+        if (settings.screenView !== 'touch') { e.preventDefault(); setScreenView('touch'); return; }
         e.preventDefault(); touchDown = true; touchPointerId = e.pointerId; moveTouch(e, touchScreen); var cursor = $('np-stylus-cursor'); if (cursor) cursor.classList.add('on');
         try { touchScreen.setPointerCapture(e.pointerId); } catch (err) { /* capture may be unavailable in an embedded browser */ }
       });
@@ -482,6 +535,8 @@ var NDS_PLAYER = (function () {
       touchScreen.addEventListener('pointercancel', releaseTouch);
       touchScreen.addEventListener('lostpointercapture', releaseTouch);
     }
+    var topScreen = $('screen-top');
+    if (topScreen) topScreen.addEventListener('pointerdown', function (e) { if (settings.screenView !== 'controller') { e.preventDefault(); setScreenView('controller'); } });
     var set = el('div', 'np-set');
     set.id = 'np-set';
     set.hidden = true;
@@ -541,11 +596,17 @@ var NDS_PLAYER = (function () {
       io.toast('คืนค่าปุ่มเดิมแล้วค่ะ');
     });
     set.appendChild(resetBinds);
+    var exitBtn = el('button', 'np-btn np-exit-game', 'กลับห้องสมุด');
+    exitBtn.type = 'button'; exitBtn.id = 'np-exit-game';
+    exitBtn.setAttribute('aria-label', 'กลับห้องสมุด NDS');
+    exitBtn.addEventListener('click', function () { if (typeof window.ndsBack === 'function') window.ndsBack(); });
+    set.appendChild(exitBtn);
     set.appendChild(el('div', '', 'ระบบรองรับของแกนนี้'));
     var list = el('ul'); list.id = 'np-support';
     set.appendChild(list);
     host.appendChild(set);
     setBtn.addEventListener('click', function () { set.hidden = !set.hidden; refreshSupport(); });
+    updateFullscreenButton(host);
     window.addEventListener('resize', applySettings);
 
     /* ปุ่มคีย์บอร์ดและปุ่มสัมผัส */
@@ -605,8 +666,9 @@ var NDS_PLAYER = (function () {
     playing = true;
     paused = false;
     releaseAll();
-    var pb = $('np-pause');
-    if (pb) { pb.textContent = 'หยุดชั่วคราว'; pb.classList.remove('np-on'); }
+    var pb = $('np-pause'), playButton = $('np-play');
+    if (pb) { pb.classList.remove('np-on'); pb.setAttribute('aria-pressed', 'false'); }
+    if (playButton) { playButton.classList.add('np-on'); playButton.setAttribute('aria-pressed', 'true'); }
     var canState = !!(core && curId);
     var s1 = $('np-state-save'), s2 = $('np-state-load');
     if (s1) { s1.disabled = !(canState && typeof core.saveState === 'function'); s1.title = s1.disabled ? 'แกนนี้ยังไม่รองรับการบันทึกสถานะ' : ''; }
@@ -673,11 +735,9 @@ var NDS_PLAYER = (function () {
       if (typeof core === 'object' && core && typeof core.setTouch === 'function') core.setTouch(0, 0, false);
     } else {
     }
-    var pb = $('np-pause');
-    if (pb) {
-      pb.textContent = paused ? 'เล่นต่อ' : 'หยุดชั่วคราว';
-      pb.classList.toggle('np-on', paused);
-    }
+    var pb = $('np-pause'), playButton = $('np-play');
+    if (pb) { pb.classList.toggle('np-on', paused); pb.setAttribute('aria-pressed', paused ? 'true' : 'false'); }
+    if (playButton) { playButton.classList.toggle('np-on', !paused); playButton.setAttribute('aria-pressed', !paused ? 'true' : 'false'); }
     if (notify && io.toast) io.toast(paused ? 'พักเกมไว้แล้วค่ะ' : 'เล่นต่อเลยค่ะ');
   }
   window.addEventListener('nino:background', function () { setPaused(true, false); });
@@ -737,7 +797,7 @@ var NDS_PLAYER = (function () {
     audioState: function () { return ac ? ac.state : 'none'; },
     audioCalls: function () { return audioCalls; },
     mask: mask,
-    settings: function () { return { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, audioAvailable: audioAvailable }; },
+    settings: function () { return { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, showPreview: settings.showPreview, toolbarExpanded: settings.toolbarExpanded, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, audioAvailable: audioAvailable }; },
     enterFullscreenFromGesture: enterFullscreenFromGesture,
     leaveGameFullscreen: leaveGameFullscreen,
     BITS: BITS
