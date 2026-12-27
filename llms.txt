@@ -40,3 +40,4 @@
 - [house/regression-cases.json](house/regression-cases.json) — per-agent capability and adversarial regression cases; check status before claiming coverage.
 - [house/evidence/source-index.json](house/evidence/source-index.json) — source paths and exact snapshot revision supporting the audit.
 - [house/evidence/validation.json](house/evidence/validation.json) — what was statically reviewed, runtime-tested, verified, or remains unknown.
+- [tools/agent-capability-audit.js](tools/agent-capability-audit.js) — fail-closed validation of agent source mappings, executable regression coverage and evidence-qualified rat labels; repository validation only, not live process discovery.
