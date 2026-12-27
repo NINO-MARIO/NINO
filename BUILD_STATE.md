@@ -4,18 +4,21 @@
 
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (the source SHA for the latest main-triggered build observed here).
-- `observed_at`: `2026-12-27T03:12:56Z`.
+- `observed_at`: `2026-12-27T03:16:41Z` (workflow completion).
 - Checkpoint delivery: [PR #512](https://github.com/NINO-MARIO/NINO/pull/512), documentation-only; it does not change the application build source SHA.
-- Workflow: [NINO Android APK · run #2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365); event `push`; head SHA `8c5ba2879d821e28f1700e7fb44543582aa64b3e`; **in progress at capture**.
-- Completed successfully in run #2459: Build Planner, Static checks and tests, NDS Rust native tests + WebAssembly build/self-test, OTA bundle signing/verification/publication, Android local unit tests, APK build, APK validation/metadata, and artifact upload.
-- Still in progress at capture: final GitHub Release publication step. Therefore the Android APK has been built and validated and its Actions artifact uploaded, but release publication was not yet confirmed. Do not claim `nino-latest` advanced until the workflow completes and the release is verified.
+- Workflow: [NINO Android APK · run #2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365); event `push`; head SHA `8c5ba2879d821e28f1700e7fb44543582aa64b3e`; **completed successfully**.
+- Completed successfully in run #2459: Build Planner, Static checks and tests, NDS Rust native tests + WebAssembly build/self-test, OTA bundle signing/verification/publication, Android local unit tests, APK build, APK validation/metadata, artifact upload, and final GitHub Release publication.
+- Verified release: [nino-latest](https://github.com/NINO-MARIO/NINO/releases/tag/nino-latest), version `1.0.1`, run `2459`, source commit `8c5ba28`.
+- APK asset: [NINO.apk](https://github.com/NINO-MARIO/NINO/releases/download/nino-latest/NINO.apk), 65,338,367 bytes; SHA-256 `f3f51049191fc4cf615f615a1d2ebc48a7bfdbe017ff412960af61e3454e9f9d`.
+- APK metadata asset `apk.json`: 513 bytes; SHA-256 `bb0385cfa9b524d6219f4dae05429897246ec98b047d6cfe4994d012c6256f33`.
+- OTA Actions artifact `NINO-web-bundle`: 34,477,563 bytes; artifact archive SHA-256 `e4f1a6a7aaafc62fb1fafcd62e0ac6fea93735ada1206fd8d0801c266f29ba08`.
 - Other post-merge workflows on this exact main SHA:
   - [NINO Required CodeQL](https://github.com/NINO-MARIO/NINO/actions/runs/52048867300): success.
   - [NINO Browser, Security and Service Lab](https://github.com/NINO-MARIO/NINO/actions/runs/52048867252): success, including Trivy filesystem analysis and browser suites.
   - [บ้านของ Claude: แจ้งเตือนสถานะรีโป](https://github.com/NINO-MARIO/NINO/actions/runs/52048867260): success, including House and Terminal Agent browser integration.
   - [NINO GitHub Workflow Quality](https://github.com/NINO-MARIO/NINO/actions/runs/52048867177): success.
   - [PR Freshness Watchdog](https://github.com/NINO-MARIO/NINO/actions/runs/52048867185): success.
-- OTA web bundle: run #2459 reports signing, verification, and release-publication steps completed successfully. The final artifact/release identity must still be re-read from GitHub before quoting asset names, sizes, or digests.
+- OTA web bundle: run #2459 reports signing, verification, and release-publication steps completed successfully. The release and artifact metadata above were re-read from GitHub after run completion.
 - Physical-device validation: NOT PERFORMED. No physical ARM64 phone install/upgrade evidence was captured.
 - The checkpoint-policy PR is documentation-only and must not be described as an application rebuild. Its merge SHA will be a docs revision; it does not retroactively change the application source SHA above.
 ---
