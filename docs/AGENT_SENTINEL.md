@@ -7,7 +7,7 @@ This document describes the opt-in per-instance registry served by the existing 
 - `POST /v1/agents/heartbeat`: accepts an HMAC-SHA256 signed heartbeat using a unique secret for one configured instance. The heartbeat contains a stable agent ID, provider/model labels, runtime version, self-reported capabilities, context classes and egress hosts.
 - `GET /v1/agents/status`: requires the existing operator `Authorization: Bearer <PROXY_TOKEN>` and returns the configured identities, fresh heartbeat state and allowlist status. It never returns secrets, signatures, nonces, request bodies or IP addresses.
 
-Heartbeat headers are `x-nino-agent-id`, `x-nino-agent-time` (Unix milliseconds), `x-nino-agent-nonce` (random hex), and `x-nino-agent-signature` (hex HMAC-SHA256 of `timestamp + newline + nonce + newline + raw JSON body`). The server enforces a 60-second clock window, rejects replayed nonces for five minutes, and expires heartbeat freshness after 90 seconds. The server accepts only capabilities and egress hosts in that identity's configured allowlists.
+Heartbeat headers are `x-nino-agent-id`, `x-nino-agent-time` (Unix milliseconds), `x-nino-agent-nonce` (random hex), and `x-nino-agent-signature` (hex HMAC-SHA256 of `timestamp + newline + nonce + newline + raw JSON body`). The server enforces a 60-second clock window, rejects replayed nonces for five minutes, and expires heartbeat freshness after 90 seconds. Provider labels and model names must match the instance's configured provider/model allowlists; capabilities, context classes and egress hosts must also remain within that identity's allowlists.
 
 ## Server configuration
 
@@ -19,7 +19,10 @@ Shape (placeholder only; replace every secret with a separate random value of at
 {
   "nino-runtime-worker-01": {
     "secret": "REPLACE_WITH_A_UNIQUE_RANDOM_SECRET_AT_LEAST_32_BYTES",
+    "provider": "nino-runtime",
+    "allowed_models": ["node-task-worker"],
     "allowed_capabilities": ["runtime.health-check", "runtime.logs.status"],
+    "allowed_context_classes": ["task-metadata", "untrusted-task-content"],
     "allowed_egress_hosts": []
   }
 }
