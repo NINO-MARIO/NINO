@@ -1,6 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {assessPullRequest}=require('../ci/pr-freshness.js');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {assessPullRequest,run}=require('../ci/pr-freshness.js');
 let passed=0;function check(name,fn){fn();passed++;console.log('ok   '+name);}
 const sha=n=>String(n).padStart(40,'0');
 const compare=(status,behind,mergeBase,base=sha(1))=>({status,behind_by:behind,base_commit:{sha:base},merge_base_commit:{sha:mergeBase},head_commit:{sha:sha(3)}});
@@ -15,3 +18,44 @@ check('wrong merge-base is detected even when behind count is zero',()=>{const r
 check('malformed live main SHA fails closed',()=>assert.throws(()=>assessPullRequest({liveBaseSha:'bad',comparison:compare('ahead',0,sha(1))}),/SHA/));
 check('missing or malformed compare data fails closed',()=>{assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:null}),/compare response/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:compare('behind',-1,sha(1))}),/behind_by/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,merge_base_commit:{sha:sha(1)}}}),/base SHA/);assert.throws(()=>assessPullRequest({liveBaseSha:sha(1),comparison:{status:'ahead',behind_by:0,base_commit:{sha:sha(1)}}}),/merge-base SHA/);});
 console.log('Moving-main PR freshness watchdog tests: '+passed+' passed');
+
+const mainSha=sha(10), headSha=sha(11);
+function mockResponse(body){return {ok:true,status:200,json:async()=>body};}
+async function exerciseEntrypoint(eventName,event,expectedCalls){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nino-freshness-'));
+  const eventPath=path.join(dir,'event.json'), summaryPath=path.join(dir,'summary.md');
+  fs.writeFileSync(eventPath,JSON.stringify(event));
+  const keys=['GH_REPO','GH_TOKEN','GH_EVENT_NAME','GH_EVENT_PATH','GITHUB_STEP_SUMMARY'];
+  const saved=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  const originalFetch=global.fetch, originalLog=console.log, originalWarn=console.warn, originalError=console.error;
+  const calls=[];
+  global.fetch=async url=>{
+    const value=String(url);calls.push(value);
+    if(value.endsWith('/branches/main')) return mockResponse({commit:{sha:mainSha}});
+    if(value.includes('/compare/main...')) return mockResponse({status:'ahead',behind_by:0,base_commit:{sha:mainSha},merge_base_commit:{sha:mainSha},head_commit:{sha:headSha}});
+    if(value.includes('/pulls?state=open&per_page=100&page=')) return mockResponse([]);
+    if(value.endsWith('/pulls/42')) return mockResponse({number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}});
+    throw new Error('Unexpected GitHub API request: '+value);
+  };
+  process.env.GH_REPO='NINO-MARIO/NINO';process.env.GH_TOKEN='test-token';
+  process.env.GH_EVENT_NAME=eventName;process.env.GH_EVENT_PATH=eventPath;process.env.GITHUB_STEP_SUMMARY=summaryPath;
+  console.log=()=>{};console.warn=()=>{};console.error=()=>{};
+  try{
+    await run();
+    assert.equal(calls.length,expectedCalls,'unexpected API call count for '+eventName);
+    const summary=fs.readFileSync(summaryPath,'utf8');
+    if(eventName==='pull_request_target') assert.match(summary,/PR base freshness: current/);
+    else assert.match(summary,/Open PRs inspected: 0/);
+  }finally{
+    global.fetch=originalFetch;console.log=originalLog;console.warn=originalWarn;console.error=originalError;
+    for(const [key,value] of Object.entries(saved)){if(value===undefined) delete process.env[key];else process.env[key]=value;}
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
+}
+(async()=>{
+  await exerciseEntrypoint('push',{ref:'refs/heads/main',after:mainSha},4);
+  await exerciseEntrypoint('schedule',{schedule:'17 3 * * *'},4);
+  await exerciseEntrypoint('workflow_dispatch',{inputs:{}},4);
+  await exerciseEntrypoint('pull_request_target',{pull_request:{number:42,base:{ref:'main',sha:mainSha},head:{sha:headSha}}},4);
+  console.log('PR freshness watchdog executable entrypoint tests: 4 event paths passed');
+})().catch(error=>{console.error(error);process.exitCode=1;});

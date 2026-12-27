@@ -87,7 +87,7 @@ async function run() {
     const pr=event.pull_request;
     if(!pr||!Number.isSafeInteger(pr.number)||!pr.base||!pr.head) throw new Error('pull_request_target payload is incomplete');
     const comparison=await compareToMain(repo,pr.head.sha,token);
-    const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,eventHeadSha:pr.head.sha,liveBaseSha,comparison});
+    const result=assessPullRequest({eventBaseRef:pr.base.ref,eventBaseSha:pr.base.sha,eventHeadSha:pr.head.sha,liveBaseSha:liveMainSha,comparison});
     const [latestMainSha,latestPr]=await Promise.all([
       readLiveMainSha(repo,token),githubJson(apiUrl(repo,'pulls/'+pr.number),token)
     ]);
@@ -118,7 +118,7 @@ async function run() {
       const baseRef=pr.base&&pr.base.ref, headSha=pr.head&&pr.head.sha;
       if(!Number.isSafeInteger(pr.number)||!baseRef||!pr.base.sha||!headSha||!/^[0-9a-f]{40}$/i.test(pr.base.sha)||!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error('Open PR inventory contains an incomplete base/head identity');
       const comparison=await compareToMain(repo,headSha,token);
-      const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,eventHeadSha:headSha,liveBaseSha,comparison});
+      const result=assessPullRequest({eventBaseRef:baseRef,eventBaseSha:pr.base.sha,eventHeadSha:headSha,liveBaseSha:liveMainSha,comparison});
       return {number:pr.number,baseRef,baseSha:pr.base.sha,compareBaseSha:result.compareBaseSha,behindBy:result.behindBy,mergeBaseSha:result.mergeBaseSha,stale:result.stale,reasons:result.reasons};
     }));
     rows.push(...assessed);
@@ -145,4 +145,4 @@ async function run() {
   writeSummary(lines.join('\n'));
 }
 if(require.main===module) run().catch(error=>{console.error('::error title=CI freshness monitor failed::'+error.message);writeSummary('## CI freshness monitor could not complete\n'+error.message);process.exitCode=1;});
-module.exports={assessPullRequest,listAllOpenPullRequests};
+module.exports={assessPullRequest,listAllOpenPullRequests,run};
