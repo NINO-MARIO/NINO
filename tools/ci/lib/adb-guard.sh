@@ -189,7 +189,7 @@ adb() {
       nino_adb_log "::warning::Duplicate state-changing tap suppressed; the original dispatch is never replayed ($4,$5)"
       return 125
     fi
-    printf '%s\\n' "$tap_key" >> "$NINO_ADB_TAP_LEDGER_FILE" || {
+    printf '%s\n' "$tap_key" >> "$NINO_ADB_TAP_LEDGER_FILE" || {
       nino_adb_log "::error::Could not persist tap replay guard; refusing the tap"
       return 125
     }
