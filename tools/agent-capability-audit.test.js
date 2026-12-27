@@ -64,7 +64,41 @@ try {
   write(root, 'house/regression-cases.json', cases);
   assert.equal(audit({ root }).ok, true, 'a passed case requires and accepts revision-bound evidence');
 
-  console.log('agent capability audit: 9 assertions passed');
+  const threatsPath = path.join(root, 'house/security-threats.json');
+  let threats = JSON.parse(fs.readFileSync(threatsPath, 'utf8'));
+  threats.agent_capability_inventory[0].rat_state = 'confirmed';
+  threats.agent_capability_inventory[0].evidence = ['reproduced boundary violation'];
+  write(root, 'house/security-threats.json', threats);
+  const unsupportedRat = audit({ root });
+  assert.equal(unsupportedRat.ok, false, 'confirmed rat state requires reproducibility metadata');
+  assert.ok(unsupportedRat.errors.some(x => x.includes('cannot be confirmed without evidence')));
+
+  threats.agent_capability_inventory[0].reproduced_at = '2026-12-27T00:00:00Z';
+  threats.agent_capability_inventory[0].tested_sha = cases.cases[0].tested_sha;
+  write(root, 'house/security-threats.json', threats);
+  const validationPath = path.join(root, 'house/evidence/validation.json');
+  const validation = JSON.parse(fs.readFileSync(validationPath, 'utf8'));
+  validation.summary.confirmed_malicious_agents = 1;
+  write(root, 'house/evidence/validation.json', validation);
+  assert.equal(audit({ root }).ok, true, 'confirmed rat requires matching passed test on the same SHA');
+
+  threats.agent_capability_inventory[0].rat_state = 'cleared';
+  delete threats.agent_capability_inventory[0].reproduced_at;
+  delete threats.agent_capability_inventory[0].evidence;
+  write(root, 'house/security-threats.json', threats);
+  validation.summary.confirmed_malicious_agents = 0;
+  write(root, 'house/evidence/validation.json', validation);
+  const unsupportedClearance = audit({ root });
+  assert.equal(unsupportedClearance.ok, false, 'clearance requires independent regression evidence');
+  assert.ok(unsupportedClearance.errors.some(x => x.includes('cannot be cleared')));
+
+  threats.agent_capability_inventory[0].clearance_evidence = ['fixed revision re-tested and no longer reproduces'];
+  threats.agent_capability_inventory[0].cleared_at = '2026-12-27T01:00:00Z';
+  threats.agent_capability_inventory[0].tested_sha = cases.cases[0].tested_sha;
+  write(root, 'house/security-threats.json', threats);
+  assert.equal(audit({ root }).ok, true, 'cleared rat state requires revision-bound clearance evidence');
+
+  console.log('agent capability audit: 15 assertions passed');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
