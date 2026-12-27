@@ -44,7 +44,7 @@ status-session/
 
 ## PR freshness watchdog invariants
 - The watchdog is read-only. It detects drift and reports evidence; it never rebases, retargets, force-pushes, closes, or merges PRs.
-- Every scan must read one live `main` SHA, compare each exact PR head against that SHA, validate compare-base SHA, merge-base SHA, head SHA, compare status and behind count, then re-read live `main` and the complete open-PR inventory. Any movement or incomplete pagination invalidates the entire scan.
+- Every scan must read one live `main` SHA, call the Compare endpoint with each exact PR head SHA in the URL, bind that requested SHA to the PR snapshot, validate compare-base SHA, merge-base SHA, compare status and behind count, then re-read live `main` and the complete open-PR inventory. GitHub Compare REST responses do not expose a top-level `head_commit`; never require one. Any movement or incomplete pagination invalidates the entire scan.
 - `pull_request_target` must validate the event PR identity and then re-fetch that PR plus live `main`; push, schedule, and manual events must scan the complete open-PR inventory. Event payload SHAs are observations, never authoritative moving-base selectors.
 - Test the executable `run()` path for both PR and non-PR event branches. Pure helper tests alone are insufficient because environment wiring and event dispatch can fail before the helper runs.
 - Keep the watchdog's output fail-closed and actionable. API errors, malformed identities, unknown ancestry, pagination limits, and concurrent movement must fail the job, not produce a partial-green report.

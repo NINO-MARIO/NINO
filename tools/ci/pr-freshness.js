@@ -13,11 +13,11 @@ function assessPullRequest({ eventBaseRef = 'main', eventBaseSha = null, eventHe
   if (!Number.isInteger(behindBy) || behindBy < 0) throw new Error('GitHub compare response has an invalid behind_by value');
   const compareBaseSha = comparison.base_commit && comparison.base_commit.sha;
   const mergeBaseSha = comparison.merge_base_commit && comparison.merge_base_commit.sha;
-  const headSha = comparison.head_commit && comparison.head_commit.sha;
+  const headSha = comparison.requested_head_sha;
   if (!/^[0-9a-f]{40}$/i.test(String(compareBaseSha || ''))) throw new Error('GitHub compare response has no verifiable base SHA');
   if (!/^[0-9a-f]{40}$/i.test(String(mergeBaseSha || ''))) throw new Error('GitHub compare response has no verifiable merge-base SHA');
-  if (!/^[0-9a-f]{40}$/i.test(String(headSha || ''))) throw new Error('GitHub compare response has no verifiable head SHA');
-  if (eventHeadSha && eventHeadSha !== headSha) throw new Error('GitHub compare response does not match the exact requested PR head SHA');
+  if (!/^[0-9a-f]{40}$/i.test(String(headSha || ''))) throw new Error('GitHub compare request is not bound to a verifiable exact head SHA');
+  if (eventHeadSha && eventHeadSha !== headSha) throw new Error('GitHub compare request does not match the exact PR head SHA from the PR snapshot');
   const reconciliation = reconcileMovingAncestralBase({
     currentMainSha: liveBaseSha,
     pullRequests: [{
@@ -52,7 +52,11 @@ async function githubJson(url, token) {
 }
 function writeSummary(markdown) { if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n'); }
 async function compareToMain(repo, headSha, token) {
-  return githubJson(apiUrl(repo,'compare/main...'+encodeURIComponent(headSha)),token);
+  if(!/^[0-9a-f]{40}$/i.test(String(headSha||''))) throw new Error('Requested PR head SHA is malformed');
+  const comparison=await githubJson(apiUrl(repo,'compare/main...'+encodeURIComponent(headSha)),token);
+  // GitHub's Compare REST response has base_commit and merge_base_commit, but no top-level head_commit.
+  // The requested head is anchored by the exact SHA in the compare URL and the caller's PR snapshot.
+  return Object.assign({},comparison,{requested_head_sha:headSha});
 }
 async function readLiveMainSha(repo,token) {
   const branch=await githubJson(apiUrl(repo,'branches/main'),token);
