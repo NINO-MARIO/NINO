@@ -6,7 +6,7 @@
   "audit_status": "detection_controls_implemented_runtime_inventory_unconfigured",
   "summary": {
     "agent_components_in_inventory": 11,
-    "source_records": 38,
+    "source_records": 45,
     "regression_cases": 30,
     "confirmed_malicious_agents": 0,
     "confirmed_spam_samples": 0,
@@ -132,7 +132,7 @@
     {
       "id": "VAL-DORAEMON-REGISTER",
       "status": "static_added_pending_ci",
-      "method": "Seven Doraemon policy, registry and evidence files are present in the candidate branch; exact-head JSON/schema validation and House CI remain pending."
+      "method": "Seven Doraemon files (five JSON documents, one Markdown policy and one empty JSONL event stream) are present; all five JSON documents parsed successfully on read-back. Exact-head House CI remains pending."
     },
     {
       "id": "VAL-DORAEMON-LIVE-SCAN",
