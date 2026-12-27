@@ -301,7 +301,7 @@ async function testRefreshRatePacing(browser, base) {
     await a.page.mouse.move(touchX, touchY); await a.page.mouse.down();
     await a.page.waitForFunction(() => window.__touch && window.__touch[2] === 1, null, { timeout: 3000 });
     const touchSample = await a.page.evaluate(() => window.__touch);
-    ok(touchSample[0] >= 185 && touchSample[1] >= 138, 'page 2 maps stylus coordinates to the touch API');
+    ok(touchSample[0] >= 120 && touchSample[0] <= 136 && touchSample[1] >= 90 && touchSample[1] <= 102, 'main touchscreen maps its unobstructed center to the DS touch API');
     const touchTarget = await a.page.evaluate(({x,y}) => { const target = document.elementFromPoint(x,y); return target && target.id; }, {x:touchX,y:touchY});
     ok(touchTarget === 'screen-bottom', 'page 2 touchscreen is not obscured by controller controls');
     await a.page.mouse.up();
