@@ -1,0 +1,43 @@
+name: Status Observability Ledger CI
+on:
+  push:
+    branches: [feat/status-observability-ledger]
+    paths: ['house/status-dashboard-svg.js','house/status-dashboard-svg.test.js','house/status-dashboard-viewer.html','house/status-dashboard-viewer.test.js','house/bugs-worms.json','house/BUGS-WORMS.md','tools/file-roles.d/status-observability-ledger.json','.github/workflows/status-observability-ledger.yml']
+  pull_request:
+    branches: [main]
+    paths: ['house/status-dashboard-svg.js','house/status-dashboard-svg.test.js','house/status-dashboard-viewer.html','house/status-dashboard-viewer.test.js','house/bugs-worms.json','house/BUGS-WORMS.md','tools/file-roles.d/status-observability-ledger.json','.github/workflows/status-observability-ledger.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: status-observability-\${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: SVG generator regression
+        run: node house/status-dashboard-svg.test.js
+      - name: SVG viewer separation regression
+        run: node house/status-dashboard-viewer.test.js
+      - name: Validate issue ledger schema
+        run: node -e "const x=require('./house/bugs-worms.json'); if(x.schema_version!==1 || !Array.isArray(x.active) || !Array.isArray(x.resolved)) process.exit(1)"
+      - name: Generate and parse SVG
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const { renderDashboard } = require('./house/status-dashboard-svg.js');
+          const result = renderDashboard({ title: 'Status CI', revision: process.env.GITHUB_SHA,
+            metrics: [{ label: 'Generator', status: 'passed' }],
+            findings: [{ label: 'Preview/source separation', status: 'verified' }],
+            evidence: [{ label: 'Exact workflow revision', status: 'verified',
+              url: 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/commit/' + process.env.GITHUB_SHA }] });
+          if (!result.ok) throw new Error(result.errors.join(','));
+          fs.writeFileSync(process.env.RUNNER_TEMP + '/status.svg', result.svg);
+          NODE
+          python3 -c "import os,xml.etree.ElementTree as ET; r=ET.parse(os.environ['RUNNER_TEMP']+'/status.svg').getroot(); assert r.tag=='{http://www.w3.org/2000/svg}svg'"
