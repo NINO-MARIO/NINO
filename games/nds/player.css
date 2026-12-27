@@ -246,7 +246,7 @@
 #play.on #np-face [data-key=B]{background:linear-gradient(145deg,#ffda86,#df8a20)!important;box-shadow:0 5px 0 #98591b,inset 0 2px #ffffff8a!important}
 #play.on #np-face .np-btn:active{transform:translateY(3px) scale(.96)!important;filter:brightness(1.08)}
 
-/* SELECT, START and the small second-screen visibility switch sit as one group. */
+/* SELECT, START and fullscreen form the three-button center group; the eye sits on the small preview. */
 #play.on .np-console>#np-mid{
  position:absolute!important;left:50%!important;right:auto!important;
  bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important;
@@ -267,15 +267,26 @@
 }
 #play.on .np-console>#np-mid [data-key="SELECT"]{transform:translateX(-5px)!important}
 #play.on .np-console>#np-mid [data-key="START"]{transform:none!important}
-#play.on .np-console>#np-mid .np-preview-toggle{
+#play.on .np-console>#np-mid .np-fullscreen-toggle{
  display:flex!important;width:48px!important;height:42px!important;min-width:48px!important;min-height:42px!important;
  padding:5px!important;align-items:center!important;justify-content:center!important;
  border:2px solid #b19ae9!important;border-radius:14px!important;
  color:#fff!important;background:linear-gradient(180deg,#967ed3,#61478f)!important;
  box-shadow:0 4px 0 #45316f,inset 0 1px #ffffff8a!important;
 }
-#play.on .np-preview-toggle svg{width:25px;height:25px;fill:none!important;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#play.on .np-preview-toggle.np-selected{border-color:#eee7ff!important;box-shadow:0 0 0 2px #fff,0 4px 0 #45316f,0 0 12px #b69bf5aa!important}
+#play.on .np-fullscreen-toggle svg{width:25px;height:25px;fill:none!important;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#play.on .np-fullscreen-toggle.np-fullscreen-active{border-color:#eee7ff!important;box-shadow:0 0 0 2px #fff,0 4px 0 #45316f,0 0 12px #b69bf5aa!important}
+#play.on .np-console>.np-preview-toggle{
+ position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 49px)!important;right:5px!important;
+ display:flex!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+ padding:5px!important;align-items:center!important;justify-content:center!important;
+ border:2px solid #b19ae9!important;border-radius:50%!important;
+ color:#fff!important;background:linear-gradient(180deg,#967ed3,#61478f)!important;
+ box-shadow:0 3px 0 #45316f,inset 0 1px #ffffff8a!important;
+ pointer-events:auto!important;z-index:45!important;
+}
+#play.on .np-preview-toggle svg{width:24px;height:24px;fill:none!important;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#play.on .np-preview-toggle.np-selected{border-color:#eee7ff!important;box-shadow:0 0 0 2px #fff,0 3px 0 #45316f,0 0 12px #b69bf5aa!important}
 #play.on .np-console .np-stick-zone{
  position:absolute!important;left:0!important;top:0!important;bottom:0!important;width:48%!important;height:100%!important;
  pointer-events:auto!important;touch-action:none;z-index:24!important;
@@ -388,7 +399,7 @@
  }
  #play.on .np-console>#np-mid [data-key="SELECT"],
  #play.on .np-console>#np-mid [data-key="START"]{height:38px!important;min-height:38px!important;font-size:11px!important}
- #play.on .np-console>#np-mid .np-preview-toggle{width:44px!important;min-width:44px!important;height:38px!important;min-height:38px!important}
+ #play.on .np-console>#np-mid .np-fullscreen-toggle{width:44px!important;min-width:44px!important;height:38px!important;min-height:38px!important}
  #play.on #np-toolbar{left:5px!important;right:5px!important;width:calc(100% - 10px)!important;height:56px!important;padding:4px!important;gap:3px!important}
  #play.on #np-menu-toggle{flex-basis:39px!important;width:39px!important;min-width:39px!important;max-width:39px!important;height:42px!important;min-height:42px!important}
  #play.on #np-bar-items{gap:2px!important}

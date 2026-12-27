@@ -241,6 +241,8 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
     ok(await a.page.evaluate(() => window.__audioCreatedDuringClick === true), 'Web Audio is unlocked synchronously during the cartridge tap');
     ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
+    ok(await a.page.locator('#np-fullscreen').evaluate(x => x.parentElement.id === 'np-mid'), 'fullscreen control is grouped with SELECT and START in the center');
+    ok(await a.page.locator('#np-preview-toggle').evaluate(x => x.parentElement.classList.contains('np-console')), 'preview eye button is pinned to the small display overlay');
     await a.page.click('#np-menu-toggle');
     ok(await a.page.locator('#np-toolbar').evaluate(x=>x.classList.contains('is-collapsed')),'left dock switch retracts the complete toolbar');
     await a.page.click('#np-menu-toggle');

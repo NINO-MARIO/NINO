@@ -71,7 +71,8 @@ try{
  check(viewport.game.x>0 && viewport.game.y>0 && viewport.game.w/viewport.game.h>1.32 && viewport.game.w/viewport.game.h<1.35 && viewport.game.x+viewport.game.w<=viewport.w+1 && viewport.game.y+viewport.game.h<=viewport.h+1 && viewport.controls.x>=0 && viewport.controls.x+viewport.controls.w<=viewport.w+1,'main DS canvas keeps its 4:3 ratio inside the full-screen controller overlay');
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')) && await page.locator('#screen-top').isVisible(),'Page 1 shows the main game display in fullscreen landscape');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').isVisible(),'Page 1 keeps the opposite touchscreen visible as a preview beside the controls');
- check(await page.locator('#np-preview-toggle').getAttribute('aria-pressed')==='true' && await page.locator('#np-screen-swap').count()===0,'preview visibility control remains while redundant screen-swap button is removed');
+ check(await page.locator('#np-preview-toggle').getAttribute('aria-pressed')==='true' && await page.locator('#np-preview-toggle').isVisible() && await page.locator('#np-preview-toggle').evaluate(x=>x.parentElement.classList.contains('np-console')),'eye control is attached to the small preview and can hide or restore it');
+ check(await page.locator('#np-mid #np-fullscreen').isVisible() && await page.locator('#np-mid').locator('button').count()===3 && await page.locator('#np-screen-swap').count()===0,'SELECT, START and fullscreen are the three center controls; redundant screen-swap button is absent');
  await page.screenshot({path:path.join(OUT,'01-controller-page.png'),fullPage:true});
  await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('#screen-top').isVisible(),'screen swap makes the lower touchscreen main and keeps the upper preview');

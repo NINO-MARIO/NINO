@@ -475,14 +475,13 @@ var NDS_PLAYER = (function () {
     pauseBtn.addEventListener('click', function () { setPaused(true, true); });
     var shotBtn = iconButton('np-screenshot', 'ถ่ายภาพหน้าจอ', iconSvg('camera'));
     shotBtn.addEventListener('click', screenshot);
-    var fullBtn = iconButton('np-fullscreen', 'เปิดเต็มจอ', iconSvg('fan'));
+    var fullBtn = iconButton('np-fullscreen', 'เปิดเต็มจอ', iconSvg('fullscreen'), 'np-fullscreen-toggle');
     fullBtn.addEventListener('click', function () { toggleGameFullscreen(host); updateFullscreenButton(host); });
     function updateFullscreenButton(target) {
       var active = !!(document.fullscreenElement && document.fullscreenElement === target);
-      fullBtn.classList.toggle('np-fan-open', active);
-      fullBtn.classList.toggle('np-fan-folded', !active);
+      fullBtn.classList.toggle('np-fullscreen-active', active);
       fullBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      fullBtn.title = active ? 'พับใบพัด / ออกจากเต็มจอ' : 'กางใบพัด / เต็มจอ';
+      fullBtn.title = active ? 'ออกจากเต็มจอ' : 'เปิดเต็มจอ';
       fullBtn.setAttribute('aria-label', fullBtn.title);
     }
     document.addEventListener('fullscreenchange', function () {
@@ -500,7 +499,7 @@ var NDS_PLAYER = (function () {
         flushSave().then(function () { core.reset(); io.toast('รีเซ็ตเครื่องแล้วค่ะ'); });
       } else io.toast('แกนนี้ยังรีเซ็ตไม่ได้ค่ะ');
     });
-    [stSaveBtn, stLoadBtn, playBtn, pauseBtn, shotBtn, modeBtn, setBtn, resetBtn, fullBtn].forEach(function (b) { items.appendChild(b); });
+    [stSaveBtn, stLoadBtn, playBtn, pauseBtn, shotBtn, modeBtn, setBtn, resetBtn].forEach(function (b) { items.appendChild(b); });
     bar.appendChild(items);
 
     /* เค้าโครงตาม DS: กากบาทซ้าย, ปุ่มหน้า X บน Y ซ้าย A ขวา B ล่าง, L/R มุมบน, Start/Select กลาง */
@@ -522,11 +521,12 @@ var NDS_PLAYER = (function () {
     console_.appendChild(controls);
     var mid = el('div', 'np-mid'); mid.id = 'np-mid';
     mid.appendChild(touchBtn('SELECT', 'SELECT')); mid.appendChild(touchBtn('START', 'START'));
-    var previewBtn = iconButton('np-preview-toggle', 'ซ่อนจอแสดงผลย่อ', iconSvg('monitor'), 'np-preview-toggle');
+    var previewBtn = iconButton('np-preview-toggle', 'ซ่อนจอแสดงผลย่อ', iconSvg('eye'), 'np-preview-toggle');
     previewBtn.setAttribute('aria-pressed', settings.showPreview ? 'true' : 'false');
     previewBtn.addEventListener('click', function () { settings.showPreview = !settings.showPreview; applySettings(); saveSettings(); });
-    mid.appendChild(previewBtn);
+    mid.appendChild(fullBtn);
     console_.appendChild(mid);
+    console_.appendChild(previewBtn);
     host.appendChild(console_);
     host.appendChild(bar);
     var stickZone = el('div', 'np-stick-zone'); stickZone.id = 'np-stick-zone';
