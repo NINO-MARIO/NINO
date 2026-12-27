@@ -47,6 +47,10 @@ try{
  await page.locator('#np-control-mode').selectOption('stick');
  await page.click('button:has-text("ตั้งค่า")');
  await page.setViewportSize({width:844,height:390});
+
+ const viewport = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, r: (() => { const r=document.querySelector('#play').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), game: (() => { const r=document.querySelector('#screen-top').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), controls: (() => { const r=document.querySelector('.np-console').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() }));
+ check(viewport.r.x===0 && viewport.r.y===0 && Math.abs(viewport.r.w-viewport.w)<=1 && Math.abs(viewport.r.h-viewport.h)<=1,'Page 1 player host covers the entire landscape viewport: '+JSON.stringify(viewport.r));
+ check(viewport.game.x>=0 && viewport.game.y>=0 && viewport.game.x+viewport.game.w<=viewport.w+1 && viewport.game.y+viewport.game.h<=viewport.h+1 && viewport.controls.x>=0 && viewport.controls.x+viewport.controls.w<=viewport.w+1,'Page 1 game display and joystick/button panel both stay inside the fullscreen viewport');
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')) && await page.locator('#screen-top').isVisible(),'Page 1 shows the main game display in fullscreen landscape');
  check(await page.locator('#screen-bottom').evaluate(x=>getComputedStyle(x).display==='none') && await page.locator('.np-console').isVisible(),'Page 1 contains joystick and ABXY controls while the touch screen is hidden');
  check(await page.locator('#np-view-prev').isDisabled() && await page.locator('#np-view-next').isEnabled(),'right arrow advances from Page 1 to Page 2');
