@@ -80,9 +80,13 @@ async function openRoomWithGame(browser, base, withOptional) {
     window.__pad = null;
     navigator.getGamepads = () => (window.__pad ? [window.__pad] : []);
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC && AC.prototype && typeof AC.prototype.createBuffer === 'function') {
-      const createBuffer = AC.prototype.createBuffer;
-      AC.prototype.createBuffer = function () {
+    let audioProto = AC && AC.prototype;
+    while (audioProto && typeof audioProto.createBuffer !== 'function') {
+      audioProto = Object.getPrototypeOf(audioProto);
+    }
+    if (audioProto) {
+      const createBuffer = audioProto.createBuffer;
+      audioProto.createBuffer = function () {
         window.__audioBufferCreates = (window.__audioBufferCreates || 0) + 1;
         return createBuffer.apply(this, arguments);
       };
