@@ -25,6 +25,7 @@ try{
  await color(page,'green');await page.keyboard.down('x');await color(page,'red');await page.keyboard.up('x');await color(page,'green');
  await page.keyboard.down('ArrowRight');await color(page,'blue');await page.keyboard.up('ArrowRight');await color(page,'green');
  check(await page.locator('#screen-top').evaluate(c=>{const p=c.getContext('2d').getImageData(100,100,1,1).data;return p[3]===255&&p[0]<12&&p[1]>240&&p[2]<12;}),'real framebuffer reaches visible top-screen canvas');
+ if(!(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')))) await page.click('#np-view-prev');
  await page.click('#np-view-next');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').evaluate(x=>getComputedStyle(x).display==='none'),'touch input is tested on the separate Page 2 only');
  await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(){if(this.canvas.id==='screen-top')window.__ndsPagePaints.top++;if(this.canvas.id==='screen-bottom')window.__ndsPagePaints.bottom++;return draw.apply(this,arguments);};});

@@ -347,6 +347,8 @@ async function testRefreshRatePacing(browser, base) {
       const c = await openRoomWithGame(browser, base, true);
       c.page.on('dialog', d => d.accept());
       await sleep(1200);
+      // Each game run shares saved player preferences; normalize to Page 1 first.
+      if(!(await c.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')))) await c.page.click('#np-view-prev');
       // Page 2 is the exclusive touchscreen page; switch without restarting the emulator.
       await c.page.click('#np-view-next');
       ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('.np-console').evaluate(x => getComputedStyle(x).display === 'none'), 'Page 2 exposes only the lower touchscreen');
