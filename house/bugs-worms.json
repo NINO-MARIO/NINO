@@ -5,7 +5,35 @@
     "bug": "A reproducible defect with an observable incorrect result.",
     "worm": "A latent or systemic weakness, hidden assumption, cross-component interaction, or edge case that can produce future defects."
   },
-  "lifecycle": ["open", "investigating", "confirmed", "fix_in_progress", "resolved", "duplicate", "wont_fix"],
-  "active": [],
-  "resolved": []
+  "record_schema": {
+    "required": [
+      "id",
+      "type",
+      "summary",
+      "status",
+      "severity",
+      "location",
+      "evidence",
+      "revision",
+      "owner",
+      "next_step"
+    ],
+    "type": [
+      "bug",
+      "worm"
+    ],
+    "status": [
+      "open",
+      "investigating",
+      "confirmed",
+      "fix_in_progress",
+      "resolved",
+      "duplicate",
+      "wont_fix"
+    ]
+  },
+  "active_bugs": [],
+  "active_worms": [],
+  "resolved_bugs": [],
+  "resolved_worms": []
 }
