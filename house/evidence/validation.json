@@ -14,7 +14,9 @@
     "provider_instances_verified": 0,
     "live_agent_inventory": "unknown",
     "render_services_observed": 8,
-    "dedicated_agent_runtime_services_observed": 0
+    "dedicated_agent_runtime_services_observed": 0,
+    "doraemon_policy_files": 7,
+    "doraemon_runtime_scans": 0
   },
   "checks": [
     {
@@ -126,6 +128,21 @@
       "id": "VAL-RUNTIME-IDENTITY-EGRESS",
       "status": "implemented_pending_ci",
       "method": "A pure heartbeat-config resolver now derives the reported ID from NINO_RUNTIME_AGENT_ID (the worker's own identity) and ensures the GitHub API, registry host, optional Browserless and explicitly configured egress destinations are not silently omitted. Existing runtime heartbeat tests cover this resolver."
+    },
+    {
+      "id": "VAL-DORAEMON-REGISTER",
+      "status": "static_added_pending_ci",
+      "method": "Seven Doraemon policy, registry and evidence files are present in the candidate branch; exact-head JSON/schema validation and House CI remain pending."
+    },
+    {
+      "id": "VAL-DORAEMON-LIVE-SCAN",
+      "status": "not_run",
+      "method": "No live runtime scan was executed. The component registry is static; runtime inventory and findings remain UNKNOWN until authorized authenticated telemetry is available."
+    },
+    {
+      "id": "VAL-DORAEMON-QUARANTINE",
+      "status": "policy_only",
+      "method": "Quarantine policy describes preserving and isolating untrusted content/event references; no new runtime quarantine enforcement is claimed by this documentation/configuration addition."
     }
   ],
   "limitations": [
@@ -137,9 +154,11 @@
     "The registry is limited to explicitly provisioned per-instance keys; app-local LLM providers, Claude sessions and delegate instances are not auto-enrolled.",
     "HMAC authenticates possession of a provisioned key, not source revision, executable integrity, process attestation or truthfulness of capability self-report.",
     "No malicious agent or live spam sample is confirmed. This is not evidence that none exist.",
-    "The 332 baseline House CI assertions validate prior code contracts only, not live-agent identity or absence."
+    "The 332 baseline House CI assertions validate prior code contracts only, not live-agent identity or absence.",
+    "Doraemon currently adds policy, static component inventory and evidence schemas only; no autonomous scanner, scheduler, live agent discovery or quarantine enforcement was implemented in this change."
   ],
   "required_next": [
+    "Validate Doraemon JSON files and evidence schemas in the existing House CI; only then consider wiring the policies into the existing scanner/ingestion path without creating a parallel runtime.",
     "Run the new proxy sentinel, runtime reporter, web-search and research regression suites on the exact current PR head and bind every result to that SHA.",
     "After merge, provision a unique random key for each real hosted instance in protected Render environment settings; never reuse PROXY_TOKEN or commit keys.",
     "Run or host the existing NINO Runtime Worker with NINO_AGENT_REGISTRY_URL, NINO_AGENT_ID and NINO_AGENT_REGISTRY_KEY so the registry has a real heartbeat sender.",
