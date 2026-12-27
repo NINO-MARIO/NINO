@@ -187,7 +187,7 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
   if (configuredHeartbeatFields !== 0 && configuredHeartbeatFields !== 2) {
     throw new Error('NINO_AGENT_REGISTRY_URL and NINO_AGENT_REGISTRY_KEY must be configured together');
   }
-  if (configuredHeartbeatFields === 3) {
+  if (configuredHeartbeatFields === 2) {
     let egressHosts = [];
     try {
       egressHosts = process.env.NINO_AGENT_EGRESS_HOSTS ? JSON.parse(process.env.NINO_AGENT_EGRESS_HOSTS) : [];
