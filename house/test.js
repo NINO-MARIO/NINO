@@ -29,7 +29,7 @@ const daysAgo = n => new Date(Date.parse(NOW) - n * 86400000).toISOString();
 const ids = list => list.map(a => a.id);
 
 function facts(over) {
-  return Object.assign({ now: NOW, mode: 'local', git: null, handoff: null, gh: null, inbox: null, context: null }, over || {});
+  return Object.assign({ now: NOW, mode: 'local', git: null, handoff: null, gh: null, inbox: null, context: null, runtimeAgents: { status: 'observed', evidenceVerified: true, source: 'test-fixture', observedAt: NOW, activeAgentCount: 0, entries: [] } }, over || {});
 }
 const gitOk = over => Object.assign({ branch: 'main', upstream: 'origin/main', ahead: 0, head: { sha: 'abc1234', date: NOW, subject: 's' }, recent: [] }, over || {});
 const ghOk = (runs, pulls) => ({ ok: true, repo: 'o/r', mainRuns: runs || [], openPulls: pulls || [] });
@@ -180,6 +180,17 @@ check('gh-unavailable: ไม่แจ้งเมื่ออ่านได้
   assert.deepStrictEqual(ids(rules.evaluate(facts({ gh: ghOk() }))), []);
 });
 
+check('runtime inventory: missing live evidence is UNKNOWN, never an empty/safe roster', () => {
+  const a = rules.evaluate(facts({ runtimeAgents: { status: 'unknown', evidenceVerified: false, source: 'no-live-runtime-registry', activeAgentCount: null, entries: [] } }));
+  assert.deepStrictEqual(ids(a), ['runtime-agents-unknown']);
+  assert.strictEqual(a[0].sev, 'med');
+  assert.ok(a[0].detail.indexOf('Unknown ไม่ใช่ 0') >= 0);
+});
+check('runtime inventory: only an evidence-verified snapshot clears the unknown alert', () => {
+  assert.deepStrictEqual(ids(rules.evaluate(facts({ runtimeAgents: { status: 'observed', evidenceVerified: true, source: 'signed-runtime-snapshot', observedAt: NOW, activeAgentCount: 0, entries: [] } }))), []);
+  assert.deepStrictEqual(ids(rules.evaluate(facts({ runtimeAgents: { status: 'observed', evidenceVerified: false, source: 'unsigned', observedAt: NOW, activeAgentCount: 0, entries: [] } }))), ['runtime-agents-unknown']);
+});
+
 // ---------- การจัดลำดับและค่าว่าง ----------
 check('ลำดับ: สูงก่อน แล้วกลาง ต่ำ ข้อมูล', () => {
   const a = rules.evaluate(facts({
@@ -253,7 +264,8 @@ check('buildState: โครงสร้างครบและ mainRuns เห
   }));
   assert.strictEqual(s.gh.mainRuns.length, 1);
   assert.strictEqual(s.gh.mainRuns[0].createdAt, NOW);
-  ['generatedAt', 'mode', 'alerts', 'git', 'gh', 'inbox', 'context'].forEach(k => assert.ok(k in s, k));
+  ['generatedAt', 'mode', 'alerts', 'git', 'gh', 'inbox', 'context', 'runtimeAgents'].forEach(k => assert.ok(k in s, k));
+  assert.strictEqual(s.runtimeAgents.status, 'observed');
 });
 check('markdown: แสดงป้ายความรุนแรงภาษาไทยและข้อความแจ้งเตือน', () => {
   const md = build.markdown({ alerts: [{ id: 'ci-red', sev: 'high', title: 'CI ล้ม', detail: '' }] });
@@ -261,6 +273,12 @@ check('markdown: แสดงป้ายความรุนแรงภาษ
 });
 check('markdown: ไม่มีการแจ้งเตือนแสดงข้อความว่าง', () => {
   assert.ok(build.markdown({ alerts: [] }).indexOf('ไม่มีการแจ้งเตือน') >= 0);
+});
+check('markdown: unknown runtime inventory is visible and never rendered as zero agents', () => {
+  const md = build.markdown({ alerts: [], runtimeAgents: { status: 'unknown', evidenceVerified: false, source: 'no-live-runtime-registry', activeAgentCount: null, entries: [], reason: 'No authenticated live snapshot' } });
+  assert.ok(md.includes('[UNKNOWN]'));
+  assert.ok(md.includes('จำนวน Agent ที่ active: ไม่ทราบ'));
+  assert.ok(!md.includes('จำนวน Agent ที่ active: 0'));
 });
 
 check('markdown: แสดงแมลงและหนอนที่ยัง active แยกประเภท พร้อมขีดฆ่ารายการ resolved', () => {
