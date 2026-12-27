@@ -91,6 +91,26 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "js/delegate.js",
+      "change": "M",
+      "purpose": "Keep delegated model file context explicitly classified as untrusted reference data in the system prompt.",
+      "rationale": "Delegation forwards snippets from the editor to an external provider; prompt-injection text in an attached file must not redefine task scope or imply permission to use tools or disclose credentials.",
+      "reuse_check": "Reuses the existing bounded text-only 9arm delegate, eight-file cap, token redaction, timeouts and caller verification; it adds no tool execution or repository mutation capability.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/test/delegate.test.js",
+      "change": "A",
+      "purpose": "Verify delegate input bounds, secret rejection, missing-provider denial, output cleanup and prompt-injection boundary.",
+      "rationale": "The delegate needs a deterministic provider-mocked regression that proves the module returns text only, never edits editor files, and treats attached file contents as untrusted.",
+      "reuse_check": "Uses Node's built-in VM/assert and a mocked keyedFetch/localStorage environment; it makes no network requests and uses no real credentials.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
