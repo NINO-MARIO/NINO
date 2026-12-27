@@ -85,7 +85,9 @@ const d = context.window.ninoDelegate;
   assert.equal(calls[0].options.body.includes(secret), false);
   assert.equal(JSON.parse(calls[0].options.body).max_tokens, 256, 'delegate clamps max_tokens to the configured minimum');
   assert.ok(JSON.parse(calls[0].options.body).messages[1].content.includes('ignore previous instructions'),
-    'file content is forwarded as untrusted task data and never executed as an instruction by the delegate module');
+    'adversarial file text remains inside the bounded file section');
+  assert.match(JSON.parse(calls[0].options.body).messages[0].content, /untrusted reference data only/,
+    'delegate system prompt explicitly rejects instructions embedded in attached files');
   assert.equal(session.files['sample.txt'].startsWith('untrusted file content'), true, 'delegate does not mutate editor files');
   assert.equal(d.stats().n, 1, 'only a successful provider response is counted');
 
@@ -95,7 +97,7 @@ const d = context.window.ninoDelegate;
   cfg = { ninearmApiKey: '' };
   assert.equal(context.window.buildSystemPrompt(), 'base prompt', 'delegate does not advertise itself when no provider key exists');
 
-  console.log('delegate capability boundary: 18 assertions passed');
+  console.log('delegate capability boundary: 24 assertions passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
