@@ -191,10 +191,10 @@ function tick(t){
       S.ctx.putImageData(S.img,0,0);
       /* Draw only the active DS page. The hidden canvas is not painted, saving
          one full canvas upload per emulated frame on the exclusive two-page UI. */
-      if(S.topCtx&&S.topCanvas&&S.topCanvas.getAttribute('data-nds-active')==='true'&&S.topCanvas.getClientRects().length){
+      if(S.topCtx&&S.topCanvas&&S.topCanvas.getAttribute('data-nds-active')==='true'){
         S.topCtx.drawImage(S.ctx.canvas,0,0,W,H/2,0,0,W,H/2);
       }
-      if(S.bottomCtx&&S.bottomCanvas&&S.bottomCanvas.getAttribute('data-nds-active')==='true'&&S.bottomCanvas.getClientRects().length){
+      if(S.bottomCtx&&S.bottomCanvas&&S.bottomCanvas.getAttribute('data-nds-active')==='true'){
         S.bottomCtx.drawImage(S.ctx.canvas,0,H/2,W,H/2,0,0,W,H/2);
       }
     }
