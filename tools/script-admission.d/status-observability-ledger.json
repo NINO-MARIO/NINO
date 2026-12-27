@@ -41,6 +41,26 @@
       "tests": [
         ".github/workflows/house-notify.yml"
       ]
+    },
+    {
+      "path": "house/build.js",
+      "change": "M",
+      "purpose": "Include active and resolved bug/worm records in repository status output while escaping untrusted ledger text.",
+      "rationale": "A repository status report must surface the cross-agent ledger so other AIs can see current defects and historical resolutions without mistaking an empty alerts section for a clean repository.",
+      "reuse_check": "Extends the existing House status builder and its existing unit-test runner; does not add network access or alter GitHub permissions.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/test.js",
+      "change": "M",
+      "purpose": "Test ledger inclusion, active bug/worm separation, resolved strike-through, and safe Markdown escaping in the House report.",
+      "rationale": "Pins the behavior that makes issue records visible in the existing status report and prevents repository-controlled ledger text from injecting Markdown or HTML into PR comments.",
+      "reuse_check": "Uses the existing Node assert test runner and requires no new test framework.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
