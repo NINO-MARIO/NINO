@@ -203,7 +203,7 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes("var panel = $('np-set'); if (panel) panel.hidden = true;"), 'switching pages dismisses the settings overlay');
   ok(ndsPlayer.includes('controls.appendChild(stickZone)'), 'NDS joystick touch region is confined to the D-pad control area, away from the stylus canvas');
   ok(ndsPlayer.includes("id = 'np-exit-game'") && ndsPlayer.includes("window.ndsBack()"), 'NDS player exposes a touch-friendly route back to the cartridge library');
-  ok(ndsPlayer.includes("controlMode: 'stick'") && ndsPlayer.includes("controlMode === 'dpad'"), 'NDS touch control offers stick and D-pad modes');
+  ok(ndsPlayer.includes("controlMode: 'dpad'") && ndsPlayer.includes("v.controlMode === 'stick'") && ndsPlayer.includes("v.controlMode === 'dpad'"), 'NDS defaults to the reference D-pad while keeping the optional stick mode');
   ok(ndsPlayer.includes('function bindStick') && ndsPlayer.includes('stickHideTimer'), 'NDS virtual stick follows finger and auto-hides after idle');
   ok(ndsPlayer.includes("orientation.lock('landscape')") && ndsPlayer.includes('requestFullscreen'), 'NDS requests landscape orientation and fullscreen when supported');
   ok(ndsPlayer.includes("settings.graphics === 'performance'") && ndsPlayer.includes("settings.graphics === 'smooth'"), 'NDS exposes selectable presentation quality profiles');
