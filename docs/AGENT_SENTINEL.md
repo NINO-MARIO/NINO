@@ -42,6 +42,12 @@ Optional `NINO_AGENT_EGRESS_HOSTS` is a JSON array of hostnames and must remain 
 
 The reporter sends only metadata. It does not send task text, conversation contents, credentials, provider API keys, memory, or user data.
 
+## Repository-side capability audit
+
+Run `node tools/agent-capability-audit.js` to validate that every registered agent component has existing source paths, matching entries in the evidence source index, at least one targeted regression case, and real test files. The validator also rejects a `passed` case without `tested_sha` plus `evidence_ref`, and rejects a `confirmed` rat label without reproduced evidence and a matching passed case on the same SHA. It does not connect to Render, inspect a device, or discover unconfigured runtime processes.
+
+The full negative-fixture test is `node tools/agent-capability-audit.test.js`; House CI runs it through `house/test.js`.
+
 ## Interpretation and limits
 
 - `key_authenticated` means the sender possessed the unique configured key at heartbeat time. It does **not** attest the host process, binary, source revision, provider session, or honesty of reported fields.
