@@ -104,7 +104,15 @@
   .nino {
     position: absolute; z-index: 4;
     top: calc(var(--bar) + 26px); left: 16px;
+    display: flex; align-items: flex-start; gap: 12px;
   }
+  .nino .nds-shortcut .icon {
+    color: #e5d8ff;
+    border-color: rgba(190, 160, 255, .58);
+    background: linear-gradient(145deg, rgba(105, 79, 165, .92), rgba(36, 28, 65, .96));
+    box-shadow: inset 0 1px rgba(255,255,255,.22), 0 9px 24px rgba(0,0,0,.28), 0 0 18px rgba(175,140,255,.2);
+  }
+  .nino .nds-shortcut .label { color: #eee6ff; }
   .exit-btn {
     position: absolute; z-index: 6; right: 12px; top: calc(var(--bar) + 26px);
     appearance: none; cursor: pointer;
@@ -499,8 +507,9 @@
   }
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
+  var SYSTEM_NDS = { id: 'nds', label: 'NDS', kind: 'nds' };
   var HAS_NDS_HOME_APP = !!(window.NinoHome && typeof window.NinoHome.openNds === 'function');
-  // NDS is pinned to the home dock on the native Android launcher.
+  // NDS stays visible beside the NINO home icon; it is never hidden in the collapsed quick dock.
   var DRAWER_SYSTEM = [
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
     { id: 'settings', label: 'ตั้งค่า', kind: 'settings' }
@@ -508,7 +517,6 @@
   var DOCK = [
     { id: 'dock-chat', label: 'แชท', kind: 'nino' },
     { id: 'dock-agent', label: 'เอเจนต์', kind: 'agent' },
-    HAS_NDS_HOME_APP ? { id: 'dock-nds', label: 'NDS', kind: 'nds' } : { id: 'dock-class', label: 'เรียน', kind: 'soon' },
     { id: 'dock-term', label: 'เทอร์มินัล', kind: 'terminal' },
     { id: 'dock-settings', label: 'ตั้งค่า', kind: 'settings' }
   ];
@@ -1308,6 +1316,12 @@
     var nino = document.getElementById('nino-slot');
     nino.textContent = '';
     nino.appendChild(tileEl(SYSTEM_NINO));
+    if (HAS_NDS_HOME_APP) {
+      var ndsShortcut = tileEl(SYSTEM_NDS);
+      ndsShortcut.id = 'home-nds-shortcut';
+      ndsShortcut.classList.add('nds-shortcut');
+      nino.appendChild(ndsShortcut);
+    }
     var dock = document.getElementById('dock');
     dock.textContent = '';
     DOCK.forEach(function (item) {

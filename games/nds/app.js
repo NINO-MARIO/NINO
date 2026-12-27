@@ -6,6 +6,17 @@ var SPINE=['#f28ab2','#7fe7ff','#8fd3b0','#f2c275','#c9a8f5','#f26d78','#79c0ff'
 var NDS_FRAME_MS=1000/59.826098, NDS_MAX_FRAME_STEPS=3;
 var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,topCanvas:null,bottomCanvas:null,playId:null,frameAt:null,frameDebt:0,opening:false,openToken:0};
 function $(i){return document.getElementById(i);}
+/* Low-latency opaque contexts are optional hints; browsers that ignore them still use the same 2D path. */
+function displayContext(canvas){
+  if(!canvas)return null;
+  var ctx=null;
+  try{ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});}catch(e){}
+  if(!ctx){try{ctx=canvas.getContext('2d');}catch(e){}}
+  if(ctx)ctx.imageSmoothingEnabled=false;
+  return ctx;
+}
+function ensureFrameLoop(){if(S.playId&&!S.raf)S.raf=requestAnimationFrame(tick);}
+window.addEventListener('nds:resume',ensureFrameLoop);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
 function mb(n){return (n/1048576).toFixed(n>=10485760?0:1);}
@@ -206,6 +217,7 @@ function tick(t){
       $('fps').textContent='FPS '+S.fps;
     }
   }
+  if(st==='paused'){S.raf=0;return;}
   S.raf=requestAnimationFrame(tick);
 }
 
@@ -383,12 +395,13 @@ window.ndsBack=function(){return closePlay();};
 function init(){
   var cv=$('screen');
   cv.width=W;cv.height=H;
-  S.ctx=cv.getContext('2d');
+  S.ctx=displayContext(cv);
+  if(!S.ctx)throw new Error('Canvas 2D is unavailable');
   S.img=S.ctx.createImageData(W,H);
   var top=$('screen-top'),bottom=$('screen-bottom');
   S.topCanvas=top;S.bottomCanvas=bottom;
-  S.topCtx=top&&top.getContext('2d');
-  S.bottomCtx=bottom&&bottom.getContext('2d');
+  S.topCtx=displayContext(top);
+  S.bottomCtx=displayContext(bottom);
   bind();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   Promise.all([loadRoms(),NDS_PLAYER.init({get:get,put:put,toast:toast})]).then(function(){render();return startCore();}).then(function(){render();}).catch(function(e){
