@@ -37,7 +37,7 @@ function renderStatusSvg(model){
 function createStatusSession(options={}){
  const tempRoot=path.resolve(options.tempRoot||os.tmpdir()),rawSources=options.sources||[],rawObservations=options.observations||[],rawModel=options.statusModel||{title:'GIDEON STATUS',summary:'No status data supplied',items:[]};
  validateInputs(rawSources,rawObservations,rawModel);const sources=safeSources(rawSources),observations=safeObservations(rawObservations),model=safeModel(rawModel),graph=safeGraph(options.causalGraph);validateInputs(sources,observations,model);fs.mkdirSync(tempRoot,{recursive:true});assert(!fs.lstatSync(tempRoot).isSymbolicLink(),'tempRoot cannot be symlink');
- const work=fs.mkdtempSync(path.join(tempRoot,'nino-status-')),dir=path.join(work,'status-session');for(const n of ['evidence','model','render','lifecycle'])fs.mkdirSync(path.join(dir,n));
+ const work=fs.mkdtempSync(path.join(tempRoot,'nino-status-')),dir=path.join(work,'status-session');fs.mkdirSync(dir);for(const n of ['evidence','model','render','lifecycle'])fs.mkdirSync(path.join(dir,n));
  const sessionId=crypto.randomUUID(),createdAt=new Date().toISOString();
  writeJson(path.join(dir,'session-manifest.json'),{schema_version:1,session_id:sessionId,created_at:createdAt,state:'evidence_ready',source_count:sources.length,evidence_count:observations.length,retention:'ephemeral_until_displayed'});
  fs.writeFileSync(path.join(dir,'evidence','observations.jsonl'),observations.map(x=>JSON.stringify(x)).join('\n')+(observations.length?'\n':''),{encoding:'utf8',flag:'wx'});
