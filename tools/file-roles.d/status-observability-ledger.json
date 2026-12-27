@@ -6,5 +6,6 @@
   "docs/FLEXIBLE_SVG_STATUS_REPORTING.md": "Contract for separate SVG preview, source, file output, and evidence boundaries",
   "house/status-dashboard-svg.test.js": "Node regression tests for SVG generation, sanitization, and validation",
   "house/status-dashboard-viewer.test.js": "Static regression tests for distinct SVG preview/source controls and safe DOM rendering",
-  ".github/workflows/status-observability-ledger.yml": "Focused read-only validation for SVG generation, viewer separation, and XML well-formedness"
+  ".github/workflows/status-observability-ledger.yml": "Focused read-only validation for SVG generation, viewer separation, and XML well-formedness",
+  "tools/script-admission.d/status-observability-ledger.json": "Trusted Script Admission record for the pure SVG status dashboard generator"
 }
