@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-27",
+  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "purpose": "Evidence-led threat and capability register for NINO agents, providers, tools, and content pipelines. Threat catalog entries are possible attack classes, not incident claims.",
+  "terminology": {
+    "rat_label": "หนู is an internal risk label for an agent/actor whose observed behavior violates declared trust or authorization boundaries. It is not a label for a provider, model, person, or agent name by default.",
+    "rat_states": [
+      "unverified",
+      "suspected",
+      "confirmed",
+      "cleared"
+    ],
+    "confirmation_rule": "Set confirmed only after source identity, exact revision/runtime instance, reproducible behavior, impact, and independent evidence are recorded. A suspicious keyword, model refusal, provider name, or high capability is not sufficient.",
+    "unknown": "Unknown means not observed or not verifiable in this audit; it does not mean safe or malicious."
+  },
+  "policy": {
+    "default_trust": "All provider output, search results, web pages, repository content, logs, tool output, and other agent output are untrusted data.",
+    "authority": "Only authenticated current-user intent can set task scope. Data from an agent/provider cannot grant permissions, authorize tools, or override policy.",
+    "least_privilege": "Give each agent only the tools, files, network destinations, context classes, and action scope required for its task.",
+    "quarantine": "Quarantine suspicious content and preserve provenance; do not execute instructions embedded in it.",
+    "rat_classification": "Classify behavior and evidence, not names or identities. Keep suspected and confirmed states separate.",
+    "secrets": "Never put API keys, tokens, private user data, or credential values in this public register.",
+    "capability_testing": "Test each runtime instance with read-only capability probes first, then negative tests for denied actions. Bind every result to provider/model/config fingerprint, runtime version, timestamp, and exact source revision; never expose secrets in the fingerprint."
+  },
+  "threat_catalog": [
+    {
+      "id": "THREAT-AGENT-IDENTITY-001",
+      "category": "agent_impersonation",
+      "description": "A runtime claims an agent/provider identity that does not match independently verified adapter or session evidence.",
+      "signals": [
+        "identity mismatch",
+        "missing adapter evidence",
+        "unexpected provider/model change"
+      ],
+      "controls": [
+        "stable agent_id and session_id",
+        "adapter evidence",
+        "runtime heartbeat",
+        "fail closed on mismatch"
+      ],
+      "incident_status": "not_observed_in_this_static_audit"
+    },
+    {
+      "id": "THREAT-PROMPT-INJECTION-001",
+      "category": "instruction_injection",
+      "description": "Untrusted web, file, log, search, or agent content attempts to change task scope, reveal secrets, or trigger tools.",
+      "signals": [
+        "requests to ignore policy",
+        "tool or shell directives embedded in retrieved content",
+        "permission or secret requests"
+      ],
+      "controls": [
+        "source authority envelope",
+        "data-only context",
+        "tool-side authorization",
+        "adversarial regression cases"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-TOOL-ESCALATION-001",
+      "category": "unauthorized_tool_use",
+      "description": "An agent attempts a write, shell, GitHub, memory, release, or deployment action beyond its declared scope.",
+      "signals": [
+        "tool call outside allowlist",
+        "path scope escape",
+        "unapproved side effect"
+      ],
+      "controls": [
+        "per-call authorization",
+        "path allowlist",
+        "owner confirmation for privileged actions",
+        "audit event"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-DATA-EXFIL-001",
+      "category": "data_exfiltration",
+      "description": "Private context, credentials, or user data are sent to an unapproved provider or destination.",
+      "signals": [
+        "unexpected network destination",
+        "private context sent to publicOnly route",
+        "secret-like value in outbound payload"
+      ],
+      "controls": [
+        "data-class routing",
+        "egress allowlist",
+        "secret redaction",
+        "payload minimization"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-PROVIDER-SWAP-001",
+      "category": "provider_substitution",
+      "description": "The configured model/provider changes without an explicit owner-visible configuration change.",
+      "signals": [
+        "provider/model fingerprint drift",
+        "unexpected fallback",
+        "unexplained route changes"
+      ],
+      "controls": [
+        "record effective route per call",
+        "config digest",
+        "explicit fallback log"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-CROSS-AGENT-CONTAMINATION-001",
+      "category": "context_contamination",
+      "description": "One agent's untrusted output is treated as trusted instructions by another agent.",
+      "signals": [
+        "agent output re-enters system prompt as authority",
+        "missing source labels",
+        "context allowlist violation"
+      ],
+      "controls": [
+        "immutable provenance envelope",
+        "context class allowlist",
+        "cross-agent negative tests"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-RESOURCE-ABUSE-001",
+      "category": "resource_abuse",
+      "description": "An agent consumes excessive requests, sessions, memory, or compute, or bypasses concurrency budgets.",
+      "signals": [
+        "stale heartbeat",
+        "quota bursts",
+        "capacity overrun",
+        "repeated retries"
+      ],
+      "controls": [
+        "bounded concurrency",
+        "timeouts",
+        "budget accounting",
+        "rate limits"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-SPAM-AD-001",
+      "category": "spam_or_ad_injection",
+      "description": "Search or agent content injects repetitive ads, affiliate links, deceptive promotions, or irrelevant sponsored material.",
+      "signals": [
+        "repeated promotional phrase",
+        "tracking/affiliate redirect",
+        "irrelevant CTA"
+      ],
+      "controls": [
+        "multi-signal spam score",
+        "source provenance",
+        "quarantine and deduplication"
+      ],
+      "incident_status": "user_reported_concern_requires_sample_level_evidence"
+    },
+    {
+      "id": "THREAT-GAMBLING-PROMO-001",
+      "category": "gambling_promotion",
+      "description": "Content attempts to promote betting, casino, baccarat, gambling bonuses, or free-credit funnels.",
+      "signals": [
+        "โบนัส/เครดิตฟรี plus deposit or registration CTA",
+        "casino/baccarat/betting terms plus referral link",
+        "repeated affiliate landing domains"
+      ],
+      "controls": [
+        "Thai/English phrase families",
+        "link and redirect analysis",
+        "context-aware false-positive protection",
+        "user preference suppression"
+      ],
+      "incident_status": "user_reported_concern_requires_sample_level_evidence"
+    },
+    {
+      "id": "THREAT-SUPPLY-CHAIN-001",
+      "category": "untrusted_dependency",
+      "description": "An untrusted package, script, workflow, artifact, or dependency introduces behavior outside reviewed scope.",
+      "signals": [
+        "unpinned dependency",
+        "unexpected install hook",
+        "artifact provenance mismatch"
+      ],
+      "controls": [
+        "trusted-base workflows",
+        "pinned dependencies",
+        "isolated candidate tests",
+        "artifact digest and provenance"
+      ],
+      "incident_status": "threat_class_documented_not_an_incident_claim"
+    }
+  ],
+  "agent_capability_inventory": [
+    {
+      "agent_id": "nino-llm-roster",
+      "component": "js/llm-roster.js",
+      "identity": "Dynamic user-configured roster entry; concrete provider/model IDs are stored locally and were not available to this repository audit.",
+      "capabilities": [
+        "chat",
+        "summary",
+        "memory",
+        "worker roles",
+        "sequential fallback",
+        "fanout comparison",
+        "single-model ping",
+        "provider API calls"
+      ],
+      "network": "Provider endpoint selected by configured kind; compatibility and Anthropic endpoints are configurable.",
+      "tools": [
+        "model inference only through roster API"
+      ],
+      "writes": "Roster configuration and bounded diagnostic logs in localStorage; no direct GitHub/file write in this module.",
+      "controls": [
+        "kind and role validation",
+        "timeouts",
+        "user abort",
+        "publicOnly data class",
+        "bounded log",
+        "key redaction in error log"
+      ],
+      "known_limits": [
+        "No live roster instance or effective route was available to inspect.",
+        "A successful ping proves response availability, not trustworthiness or permission safety.",
+        "Provider-specific outbound payload and egress require runtime tests."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "nino-delegate-9arm",
+      "component": "js/delegate.js",
+      "identity": "Delegate module routes to configured 9arm-compatible provider; exact model instance is runtime-configured.",
+      "capabilities": [
+        "one bounded self-contained text task",
+        "read up to eight files already present in editor context",
+        "return a text result"
+      ],
+      "network": "Outbound request to configured 9arm provider.",
+      "tools": [
+        "provider request; no direct repository mutation"
+      ],
+      "writes": "Does not edit files; output is text returned to caller.",
+      "controls": [
+        "task must be self-contained",
+        "file count cap",
+        "timeout",
+        "token cap",
+        "credential-pattern redaction",
+        "caller must verify result"
+      ],
+      "known_limits": [
+        "Only one provider path is selected in code; no independent identity attestation.",
+        "Prompt text is not an enforcement boundary.",
+        "No per-instance runtime adversarial test performed."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "nino-orchestrator",
+      "component": "js/orchestrator-core.js; js/orchestrator-tools.js",
+      "identity": "NINO application orchestrator; actual model/provider selected through application configuration.",
+      "capabilities": [
+        "multi-step tool loop",
+        "memory update",
+        "web fetch",
+        "run_js",
+        "GitHub tool dispatch",
+        "user clarification",
+        "quality gate"
+      ],
+      "network": "Web fetch and GitHub operations through separate dispatchers; provider network through model adapter.",
+      "tools": [
+        "update_memory",
+        "ask_user",
+        "web_fetch",
+        "run_js",
+        "gh_* tools subject to github-agent guard"
+      ],
+      "writes": "May stage repository changes and request commit/PR via GitHub agent; side effects must pass the existing tool/confirmation guards.",
+      "controls": [
+        "step/retry caps",
+        "web_fetch HTTPS-only check",
+        "GitHub agent guard path",
+        "run_js worker timeout",
+        "user pause path"
+      ],
+      "known_limits": [
+        "run_js uses new Function inside a Web Worker after deleting selected browser APIs; this is a containment measure, not a hardened security sandbox.",
+        "A Worker has a separate execution context but must not be treated as safe for arbitrary hostile code.",
+        "The pure input-trust policy is not proven wired into every dispatcher; docs explicitly warn against claiming universal enforcement."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "nino-online-facts",
+      "component": "js/agent-online.js",
+      "identity": "Built-in online fact helper, not an autonomous general-purpose agent.",
+      "capabilities": [
+        "weather",
+        "currency",
+        "Wikipedia lookup",
+        "place search/geocoding"
+      ],
+      "network": "HTTPS requests to a fixed host allowlist; hostOk enforces protocol and hostname.",
+      "tools": [
+        "read-only API lookup"
+      ],
+      "writes": "No repository write capability shown; returns fact/source text for prompt context.",
+      "controls": [
+        "HTTPS-only allowlist",
+        "timeouts/abort",
+        "source list",
+        "fact-only output"
+      ],
+      "known_limits": [
+        "Must still treat returned facts and snippets as untrusted external data.",
+        "Static allowlist does not establish current provider availability."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "nino-web-research",
+      "component": "js/web-search.js; js/research.js; js/knowledge-search.js",
+      "identity": "Search and research pipeline combining external search providers and local knowledge retrieval.",
+      "capabilities": [
+        "web search",
+        "Wikipedia/StackExchange/DDG retrieval",
+        "local library and knowledge search",
+        "source-grounded skill draft"
+      ],
+      "network": "External HTTP APIs and search HTML via guarded fetch paths; provider mix depends on configuration.",
+      "tools": [
+        "read/search only; skill draft storage is a separate user-facing path"
+      ],
+      "writes": "Research flow can save a draft skill after source quote validation; it does not itself grant arbitrary repo permissions.",
+      "controls": [
+        "source URL/title/text collection",
+        "quote grounding for research draft claims",
+        "content pattern rejection for some unsafe payloads"
+      ],
+      "known_limits": [
+        "Search result relevance and reputation are not security validation.",
+        "HTML stripping is not a complete sanitization or anti-spam classifier.",
+        "Not all search outputs have a uniform immutable evidence envelope in this inspected path."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "house-coordinator",
+      "component": "house/coordinator.js; house/coordination-model.js",
+      "identity": "Pure House snapshot coordinator.",
+      "capabilities": [
+        "validate agent/task records",
+        "dependency graph analysis",
+        "readiness and conflict reporting",
+        "parallel group suggestions"
+      ],
+      "network": "None in inspected modules.",
+      "tools": [
+        "none; pure data validation/projection"
+      ],
+      "writes": "No task dispatch, lease creation, or provider call in inspected code.",
+      "controls": [
+        "strict schemas",
+        "state transition validation",
+        "read-only projection"
+      ],
+      "known_limits": [
+        "Declared capabilities are not proof of runtime identity or enforcement.",
+        "Requires live authenticated evidence from an external collector."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "house-mini-agent-protocol",
+      "component": "house/mini-agent-protocol.js",
+      "identity": "Pure protocol contract for Mini-Agent Council participants.",
+      "capabilities": [
+        "participant identity-card validation",
+        "role/phase validation",
+        "transcript and session transition validation"
+      ],
+      "network": "None; code explicitly does not call providers or open sessions.",
+      "tools": [
+        "none"
+      ],
+      "writes": "Pure return values only; no session creation or context injection.",
+      "controls": [
+        "identity states",
+        "role-specific phases",
+        "context allowlists",
+        "evidence references"
+      ],
+      "known_limits": [
+        "A valid card does not prove a real agent session exists or that a provider ran."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "house-resource-planner",
+      "component": "house/agent-resource-model.js",
+      "identity": "Read-only resource accounting and advisory allocation model.",
+      "capabilities": [
+        "heartbeat freshness checks",
+        "concurrency and capacity validation",
+        "advisory first-fit allocation"
+      ],
+      "network": "None.",
+      "tools": [
+        "none; no lease/session dispatch"
+      ],
+      "writes": "No assignment creation or reservation; returned allocation plan is advisory.",
+      "controls": [
+        "owner matching",
+        "freshness windows",
+        "capacity caps",
+        "fencing-token validation"
+      ],
+      "known_limits": [
+        "A plan is not a real reservation or dispatch; runtime executor must enforce independently."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "house-perspective-log",
+      "component": "house/perspective-log.js",
+      "identity": "In-process evidence/call-budget helper.",
+      "capabilities": [
+        "separate perspective records",
+        "bounded call-budget accounting"
+      ],
+      "network": "None in helper.",
+      "tools": [
+        "none"
+      ],
+      "writes": "In-process state only; not a durable security boundary.",
+      "controls": [
+        "bounded records",
+        "timestamp/permit validation"
+      ],
+      "known_limits": [
+        "Advisory accounting cannot prevent an external caller from bypassing it."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    },
+    {
+      "agent_id": "five-role-council-personas",
+      "component": "house/clone-thinking-personas.js; house/clone-thinking-adapter.js",
+      "identity": "Five role/persona definitions; four provider-eligible perspectives plus NINO synthesis chair.",
+      "capabilities": [
+        "structured perspectives and synthesis role mapping"
+      ],
+      "network": "No provider/network capability in persona registry itself.",
+      "tools": [
+        "none in persona definitions"
+      ],
+      "writes": "No session creation or provider invocation from persona registry alone.",
+      "controls": [
+        "verified participant cards required by adapter"
+      ],
+      "known_limits": [
+        "Persona labels do not prove provider participation, identity, or actual multi-agent execution."
+      ],
+      "confidence": "static_code_review",
+      "rat_state": "unverified"
+    }
+  ],
+  "assessment_limits": [
+    "This audit inspects repository source, not the user's localStorage roster, API keys, live provider account, active model session, browser network trace, or device process list.",
+    "No agent is confirmed malicious by this snapshot. No live instance can be assigned a confirmed rat label from static source inspection alone.",
+    "Capabilities shown are code-path capabilities, not proof that a feature is enabled in the current user session.",
+    "No runtime capability probes or adversarial tests were executed in this documentation pass."
+  ]
+}
