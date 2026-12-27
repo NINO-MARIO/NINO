@@ -3,7 +3,7 @@
   "repository": "NINO-MARIO/NINO",
   "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
   "observed_at": "2026-12-27T03:56:00Z",
-  "collection_method": "GitHub source fetch/static code review on the exact candidate branch plus read-only Render workspace, service, environment-variable-name, log and metrics inspection. Secret values, request bodies and user data were not collected.",
+  "collection_method": "GitHub source fetch/static code review on the exact candidate branch plus read-only Render workspace, service, environment-variable-name, log and metrics inspection. Secret values, request bodies and user data were not collected. Doraemon policy and registry files were added to the existing security candidate; no live runtime scan was performed.",
   "sources": [
     {
       "id": "SRC-AGENTS-001",
@@ -194,6 +194,41 @@
       "id": "SRC-RUNTIME-HB-CONFIG-001",
       "path": "runtime/agent/heartbeat-config.js",
       "claim": "Resolves opt-in heartbeat config from the actual runtime agent identity, enforces paired URL/key configuration and derives known egress hosts for GitHub API, registry and optional Browserless plus explicit extras."
+    },
+    {
+      "id": "SRC-DORAEMON-DOC-001",
+      "path": "house/doraemon/DORAEMON.md",
+      "claim": "Evidence-led scanner contract, finding lifecycle, scope limits and integration with existing House registers."
+    },
+    {
+      "id": "SRC-DORAEMON-REGISTRY-001",
+      "path": "house/doraemon/agent-registry.json",
+      "claim": "Static repository-component inventory; explicitly marks live runtime inventory unknown and coverage incomplete."
+    },
+    {
+      "id": "SRC-DORAEMON-POLICY-001",
+      "path": "house/doraemon/scan-policies.json",
+      "claim": "Read-only scan scope, evidence requirements, privacy controls and prohibited actions."
+    },
+    {
+      "id": "SRC-DORAEMON-RULES-001",
+      "path": "house/doraemon/detection-rules.json",
+      "claim": "Multi-signal detection rules and strict confirmation gate for identity-bound findings."
+    },
+    {
+      "id": "SRC-DORAEMON-QUARANTINE-001",
+      "path": "house/doraemon/quarantine-policy.json",
+      "claim": "Content/event quarantine lifecycle that preserves provenance and forbids heuristic identity bans."
+    },
+    {
+      "id": "SRC-DORAEMON-EVENTS-001",
+      "path": "house/doraemon/evidence/scan-events.jsonl",
+      "claim": "Append-only redacted scan observation stream; currently empty and not evidence of a clean environment."
+    },
+    {
+      "id": "SRC-DORAEMON-FINDINGS-001",
+      "path": "house/doraemon/evidence/findings.json",
+      "claim": "Machine-readable finding ledger with explicit semantics for an empty findings list."
     }
   ],
   "limitations": [
