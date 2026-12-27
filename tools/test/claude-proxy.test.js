@@ -85,7 +85,7 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
         const heartbeatTime = String(Date.now());
         const heartbeatNonce = crypto.randomBytes(24).toString('hex');
         const heartbeatSignature = crypto.createHmac('sha256', agentSecret)
-            .update(heartbeatTime + '\\n' + heartbeatNonce + '\\n' + heartbeatBody).digest('hex');
+            .update(heartbeatTime + '\n' + heartbeatNonce + '\n' + heartbeatBody).digest('hex');
         const heartbeatHeaders = {
             'Content-Type': 'application/json', 'x-nino-agent-id': 'worker-alpha',
             'x-nino-agent-time': heartbeatTime, 'x-nino-agent-nonce': heartbeatNonce,
@@ -115,7 +115,7 @@ function listen(srv) { return new Promise(r => srv.listen(0, '127.0.0.1', () => 
         });
         const overclaimTime = String(Date.now()), overclaimNonce = crypto.randomBytes(24).toString('hex');
         const overclaimSignature = crypto.createHmac('sha256', agentSecret)
-            .update(overclaimTime + '\\n' + overclaimNonce + '\\n' + overclaimBody).digest('hex');
+            .update(overclaimTime + '\n' + overclaimNonce + '\n' + overclaimBody).digest('hex');
         const overclaim = await fetch(base + '/v1/agents/heartbeat', {
             method: 'POST', headers: {
                 'Content-Type': 'application/json', 'x-nino-agent-id': 'worker-alpha',
