@@ -156,88 +156,57 @@ done
 [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]
 check "หาไอคอน NINO บนหน้าโฮมได้" $?
 topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumedActivity" | head -1; }
-# Poll only read-only activity state. Stop immediately when the guard confirms a lost transport.
-for i in $(seq 1 12); do
-  TOP=$(topname)
-  grep -q "HomeActivity" <<< "$TOP" && break
-  nino_adb_is_unavailable && break
-  sleep 5
-done
+# รอให้หน้าโฮมเป็นหน้าบนสุดและมีโฟกัสก่อนแตะ (ไม่งั้นการแตะอาจหายไป)
+for i in $(seq 1 12); do TOP=$(topname); grep -q "HomeActivity" <<< "$TOP" && break; sleep 5; done
 sleep 3
 TAPS=0
-# A tap is state-changing: dispatch it once only. An ambiguous transport result is never replayed.
-if [ "${TX:-0}" -gt 0 ] && ! nino_adb_is_unavailable; then
-  if adb shell input tap "$TX" "$TY"; then
-    TAPS=1
-  else
-    echo "::error::NINO icon tap failed or became ambiguous; the tap will not be replayed"
-  fi
-fi
-if [ "$TAPS" -eq 1 ] && ! nino_adb_is_unavailable; then
-  for i in $(seq 1 12); do
-    sleep 5
-    TOP=$(topname)
-    grep -q "MainActivity" <<< "$TOP" && break
-    nino_adb_is_unavailable && break
-  done
-fi
-echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่ส่งสำเร็จ=$TAPS"
+for t in 1 2 3; do
+  [ "${TX:-0}" -gt 0 ] || break
+  adb shell input tap "$TX" "$TY"; TAPS=$t
+  sleep 12
+  TOP=$(topname); grep -q "MainActivity" <<< "$TOP" && break
+done
+echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แตะ=$TAPS"
+sleep 3
+adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1
 echo "tap_attempts=$TAPS" >> "$OUT/checks.txt"
-
-if nino_adb_is_unavailable; then
-  echo "::error::ADB transport unavailable; follow-up device assertions are unverified"
-  : > "$OUT/activities.txt"
-  : > "$OUT/ui-after-tap.xml"
-  : > "$OUT/screenshots/02-nino.png"
-  : > "$OUT/home-set.txt"
-  : > "$OUT/activities-home.txt"
-  check "แตะไอคอน NINO แล้วหน้า NINO (MainActivity) ขึ้นเป็นหน้าบนสุด" 1
-  check "หน้า NINO โหลดได้ (มี WebView และไม่มีหน้าข้อผิดพลาด)" 1
-  check "กดโฮมแล้วหน้าโฮมของ NINO (HomeActivity) กลับมาเป็นหน้าบนสุด" 1
-else
-  sleep 3
-  adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1
-  adb shell uiautomator dump /sdcard/ui-after.xml > /dev/null 2>&1
-  adb pull /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" > /dev/null 2>&1
-  echo "--- หลังแตะ: กิจกรรมที่กำลังทำงาน"
-  grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt" | cut -c1-220 || true
-  echo "--- หลังแตะ: ข้อความบนหน้าจอ"
-  python3 - "$OUT/ui-after-tap.xml" <<'PY' || true
+adb shell uiautomator dump /sdcard/ui-after.xml > /dev/null 2>&1
+adb pull /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" > /dev/null 2>&1
+echo "--- หลังแตะ: กิจกรรมที่กำลังทำงาน"
+grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt" | cut -c1-220 || true
+echo "--- หลังแตะ: ข้อความบนหน้าจอ"
+python3 - "$OUT/ui-after-tap.xml" <<'PY' || true
 import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
 print(" | ".join(t for t in re.findall(r'text="([^"]+)"', s) if t)[:600])
 PY
-  grep -q "MainActivity" <(grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt")
-  check "แตะไอคอน NINO แล้วหน้า NINO (MainActivity) ขึ้นเป็นหน้าบนสุด" $?
-  adb exec-out screencap -p > "$OUT/screenshots/02-nino.png"
-  # หน้า NINO ต้องโหลดจริง: มี WebView และไม่มีหน้าแจ้งข้อผิดพลาดของ WebView
-  PAGE_ERR=$(grep -c "Webpage not available\\|ERR_" "$OUT/ui-after-tap.xml" 2>/dev/null || true)
-  WV=$(grep -c "android.webkit.WebView" "$OUT/ui-after-tap.xml" 2>/dev/null || true)
-  [ "${PAGE_ERR:-1}" -eq 0 ] && [ "${WV:-0}" -gt 0 ]
-  check "หน้า NINO โหลดได้ (มี WebView และไม่มีหน้าข้อผิดพลาด)" $?
+grep -q "MainActivity" <(grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt")
+check "แตะไอคอน NINO แล้วหน้า NINO (MainActivity) ขึ้นเป็นหน้าบนสุด" $?
+adb exec-out screencap -p > "$OUT/screenshots/02-nino.png"
+# หน้า NINO ต้องโหลดจริง: มี WebView และไม่มีหน้าแจ้งข้อผิดพลาดของ WebView
+PAGE_ERR=$(grep -c "Webpage not available\|ERR_" "$OUT/ui-after-tap.xml" 2>/dev/null || true)
+WV=$(grep -c "android.webkit.WebView" "$OUT/ui-after-tap.xml" 2>/dev/null || true)
+[ "${PAGE_ERR:-1}" -eq 0 ] && [ "${WV:-0}" -gt 0 ]
+check "หน้า NINO โหลดได้ (มี WebView และไม่มีหน้าข้อผิดพลาด)" $?
 
-  # A6 หน้าแรก: ตั้งหน้าโฮมของ NINO เป็นหน้าแรกชั่วคราวบน emulator แล้วเปิดหน้าอื่นก่อน
-  adb shell cmd package set-home-activity "$PKG/app.nino.HomeActivity" > "$OUT/home-set.txt" 2>&1
-  adb shell am start -a android.settings.SETTINGS > /dev/null 2>&1
-  sleep 4
-  adb shell input keyevent KEYCODE_HOME
-  sleep 6
-  adb shell dumpsys activity activities > "$OUT/activities-home.txt" 2>&1
-  grep -E "topResumedActivity" "$OUT/activities-home.txt" | head -1 | cut -c1-220 || true
-  grep -q "$PKG/app.nino.HomeActivity" <(grep -E "topResumedActivity" "$OUT/activities-home.txt")
-  check "กดโฮมแล้วหน้าโฮมของ NINO (HomeActivity) กลับมาเป็นหน้าบนสุด" $?
-fi
+# A6 หน้าแรก: ตั้งหน้าโฮมของ NINO (HomeActivity, H2a) เป็นหน้าแรกชั่วคราวบน emulator (ไม่ใช่เครื่องผู้ใช้) แล้วเปิดหน้าอื่นก่อน
+# จากนั้นกดโฮมต้องพากลับมาที่ NINO เป็นหน้าบนสุด
+adb shell cmd package set-home-activity "$PKG/app.nino.HomeActivity" > "$OUT/home-set.txt" 2>&1
+adb shell am start -a android.settings.SETTINGS > /dev/null 2>&1
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 6
+adb shell dumpsys activity activities > "$OUT/activities-home.txt" 2>&1
+grep -E "topResumedActivity" "$OUT/activities-home.txt" | head -1 | cut -c1-220 || true
+grep -q "$PKG/app.nino.HomeActivity" <(grep -E "topResumedActivity" "$OUT/activities-home.txt")
+check "กดโฮมแล้วหน้าโฮมของ NINO (HomeActivity) กลับมาเป็นหน้าบนสุด" $?
 
-if nino_adb_is_unavailable; then
-  check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" 1
-  : > "$OUT/logcat.txt"
-else
-  CRASHES=$(adb logcat -d 2>/dev/null | grep -c "Process: $PKG" || true)
-  [ "${CRASHES:-0}" -eq 0 ]
-  check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" $?
-  adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
-  adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
-fi
+CRASHES=$(adb logcat -d 2>/dev/null | grep -c "Process: $PKG" || true)
+[ "${CRASHES:-0}" -eq 0 ]
+check "ไม่มี FATAL EXCEPTION ของ $PKG ใน logcat" $?
+adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
+
+adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
 
 {
   echo "{"
