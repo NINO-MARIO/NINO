@@ -1357,6 +1357,18 @@
         "tools/test/autonomous-command-authority.test.js"
       ]
     }
+    ,
+    {
+      "path": "tools/ci-gate.sh",
+      "change": "M",
+      "purpose": "Run the repository's non-browser CI gate, including strict structure validation, GVSI evidence and SVG regression, dependency checks, generated-file consistency, ledger validation, and merge-guard tests.",
+      "rationale": "This trusted CI entrypoint is modified alongside the GVSI and merge-gate work; its executable scope must be explicitly admitted and tied to the regression suites it invokes.",
+      "reuse_check": "Extends the existing non-browser CI gate and invokes existing Node and Python test scripts; adds no alternate test runner, execution service, or privileged workflow.",
+      "tests": [
+        "tools/test/status-engine.test.js",
+        "tools/test/merge-guard.test.js"
+      ]
+    }
   ],
   "policy_base_ref": "main",
   "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba"
