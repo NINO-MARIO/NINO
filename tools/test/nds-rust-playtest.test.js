@@ -41,8 +41,9 @@ try{
  await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};});
  await page.click('#np-view-prev');
  check(await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'return to controller Page 1 without resetting the running Rust emulator');
- await page.waitForTimeout(180);
- check(await page.evaluate(()=>window.__ndsPagePaints.top>0&&window.__ndsPagePaints.bottom===0),'controller page paints only the visible upper display to reduce canvas work');
+ await page.waitForTimeout(300);
+ const controllerPaint=await page.evaluate(()=>({paints:window.__ndsPagePaints,view:window.NDS_PLAYER.settings().screenView,status:window.NDS_PLAYER.status(),topActive:document.querySelector('#screen-top').getAttribute('data-nds-active'),bottomActive:document.querySelector('#screen-bottom').getAttribute('data-nds-active'),topRects:document.querySelector('#screen-top').getClientRects().length,bottomRects:document.querySelector('#screen-bottom').getClientRects().length}));
+ check(controllerPaint.paints.top>0&&controllerPaint.paints.bottom===0,'controller page paints only the visible upper display to reduce canvas work: '+JSON.stringify(controllerPaint));
  const a=await page.evaluate(()=>({len:window.ndsCore.audioBuffer().length,stereo:window.ndsCore.audioBuffer().length%2===0,calls:window.NDS_PLAYER.audioCalls()}));
  check(a.len>=1500&&a.len<=1700&&a.stereo,'Rust core returns expected 48 kHz stereo buffer; fixture is silent');
  check(a.calls>0,'player consumes actual Rust audio buffers');
