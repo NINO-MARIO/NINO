@@ -291,6 +291,8 @@ async function testRefreshRatePacing(browser, base) {
     await sleep(200);
     ok((await a.page.inputValue('#np-volume')) === '0.3', 'volume 0.3 is remembered after reload');
     ok((await a.page.inputValue('#np-screen-layout')) === 'side', 'side-by-side dual-screen layout is remembered after reload');
+    await a.page.click('button:has-text("ตั้งค่า")');
+    await sleep(120);
 
     console.log('== 5. reset calls the core, Escape closes and clears the keys');
     await a.page.click('#np-reset');

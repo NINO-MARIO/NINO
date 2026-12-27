@@ -109,7 +109,7 @@
 #play.np-control-stick #np-dpad{display:none}
 #play.np-control-dpad .np-stick-zone{display:none}
 .np-stick-zone{
-  position:absolute;z-index:16;left:0;top:112px;bottom:auto;
+  position:absolute;z-index:40;left:0;top:112px;bottom:auto;pointer-events:auto;
   width:min(43vw,260px);height:min(27vh,220px);
   display:none;touch-action:none;user-select:none;-webkit-user-select:none;
 }
