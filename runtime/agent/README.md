@@ -85,6 +85,14 @@ This is in-process recovery only: it cannot revive a host or Node process that h
 - The worker does not automatically promote code, merge PRs, rewrite branches, or access online providers. When command capability is explicitly enabled, commands execute inside a disposable Docker guest with network disabled, read-only root, task-scoped workspace, non-root UID, dropped capabilities, no-new-privileges, default seccomp, and bounded resources. Docker shares the host kernel and is not a microVM; do not use this backend as a multi-tenant hostile-code boundary.
 - Before public network exposure, configure a strong secret, explicit host binding, TLS termination, network restrictions, audit retention, and a reviewed authorization model. The adapter includes bearer authentication, a 32 KiB request limit, a per-IP request cap, no CORS, and loopback binding by default.
 
+## Per-instance Agent Sentinel heartbeat (opt-in)
+
+The worker can publish metadata-only heartbeats to the existing NINO proxy registry. It is disabled unless all three trusted host variables are set: `NINO_AGENT_REGISTRY_URL` (HTTPS proxy origin), `NINO_AGENT_ID` (unique identity provisioned on the server), and `NINO_AGENT_REGISTRY_KEY` (unique secret of at least 32 bytes). If only some are set, startup fails; if none are set, the worker logs `runtime.agent_registry: unconfigured` and does not claim to be visible.
+
+Optional `NINO_AGENT_EGRESS_HOSTS` is a JSON array constrained by the proxy's per-agent allowlist. Heartbeats are signed with HMAC-SHA256, contain only worker/provider/model labels, the actual registered handler names and declared context/egress classes, and repeat every 30 seconds by default. Never set these secrets in a browser or task payload. The server-side secret registry belongs only in the proxy host's protected environment as `NINO_AGENT_REGISTRY_JSON`.
+
+See [Agent Sentinel policy and API semantics](../../docs/AGENT_SENTINEL.md). The status endpoint distinguishes key-authenticated presence from process attestation. It covers only IDs whose unique keys were explicitly provisioned; it does not automatically enroll app-local LLM providers or external sessions. The Render workspace inspected during this audit did not contain a deployed NINO Runtime Worker, so repository support must not be mistaken for an active heartbeat source.
+
 ## Validation
 
 Run:
