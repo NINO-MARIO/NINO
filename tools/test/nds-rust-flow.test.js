@@ -35,23 +35,12 @@ function fakeNds(title, code) {
 
 // Inject synthetic files through the DOM change handler so browser-native picker filters do not vary by engine.
 async function injectFiles(page, selector, payloads) {
-  await page.$eval(selector, (input, files) => {
-    const transfer = new DataTransfer();
-    for (const item of files) {
-      const binary = atob(item.base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      const file = new File([], item.name, { type: item.type || 'application/octet-stream' });
-      const payload = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-      /* WebKit hosted runners can reject Blob reads from synthetic DataTransfer files.
-         Supply the exact in-memory bytes through the same File API used by the app. */
-      Object.defineProperty(file, 'arrayBuffer', { configurable: true, value: () => Promise.resolve(payload.slice(0)) });
-      transfer.items.add(file);
-    }
-    input.value = ''; // allow a second selection after the prior invalid-file event
-    input.files = transfer.files;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  }, payloads);
+  const files = payloads.map(item => ({
+    name: item.name,
+    mimeType: item.type || 'application/octet-stream',
+    buffer: Buffer.from(item.base64, 'base64')
+  }));
+  await page.locator(selector).setInputFiles(files);
 }
 
 (async () => {
