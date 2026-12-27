@@ -23,7 +23,7 @@
     {
       "id": "SRC-DELEGATE-001",
       "path": "js/delegate.js",
-      "claim": "9arm delegate bounded to text output, up to eight editor-context files, timeout and caller verification."
+      "claim": "js/delegate.js forwards bounded text tasks only to the optional 9arm provider, blocks credential-shaped prompts, enforces file/context/token limits, and now labels attached file sections as untrusted reference data; caller must still verify results."
     },
     {
       "id": "SRC-ORCH-001",
@@ -159,6 +159,26 @@
       "id": "SRC-SENTINEL-DOC-001",
       "path": "docs/AGENT_SENTINEL.md",
       "claim": "Secret provisioning, endpoint contract, TTL/replay rules, identity versus self-reported capability, incomplete coverage and known deployment gaps."
+    },
+    {
+      "id": "SRC-DELEGATE-BOUNDARY-001",
+      "path": "js/delegate.js",
+      "claim": "Delegate system instruction now declares attached file sections untrusted reference data that cannot redefine task scope, override system instructions, request secrets or grant tool permissions; module remains text-only and caller-verified."
+    },
+    {
+      "id": "SRC-DELEGATE-TEST-001",
+      "path": "tools/test/delegate.test.js",
+      "claim": "Deterministic VM regression covers missing task/provider, file-count and missing-file bounds, credential-shaped prompt rejection, prompt-injection boundary, max-token floor, provider call scope, response cleanup, stats, and no mutation of editor files."
+    },
+    {
+      "id": "SRC-AGENT-CAPABILITY-TESTS-001",
+      "path": "tools/test/llm-roster.test.js; tools/test/llm-pool.test.js; tools/test/llm-search.test.js",
+      "claim": "Existing offline/mock regression suites are now invoked by House CI to exercise model roster, provider failover/pool and model discovery behaviour."
+    },
+    {
+      "id": "SRC-AGENT-BROWSER-TESTS-001",
+      "path": "tools/test/agent-online-test.js; tools/test/agent-chat-wiring-test.js; tools/test/llm-native-multi.test.js",
+      "claim": "Existing browser regression suites are invoked from the Browser integration workflow to test outbound host policy, chat context injection and native model roster display."
     }
   ],
   "limitations": [
