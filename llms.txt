@@ -4,6 +4,7 @@
 ## เริ่มอ่านที่นี่
 - [NOW.md — สถานะจริงของโปรเจกต์ (แผนที่ไฟล์ ไฟล์ป้องกัน เครื่องมือ สกิล) สร้างจากโค้ดอัตโนมัติ อ่านก่อน](NOW.md)
 - [AGENTS.md — ข้อตกลงเริ่มงานและความปลอดภัยสำหรับ AI/Agent ทุกตัว](AGENTS.md)
+- [Main-Anchored Checkpoint Synchronization Policy — SHA anchoring, refresh triggers, and freshness gate](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md)
 - [TASK_STATE.md — checkpoint ปฏิบัติการล่าสุดอยู่บนสุด; ประวัติด้านล่างเป็นข้อมูลย้อนหลัง](TASK_STATE.md)
 - [BUILD_STATE.md — หลักฐาน Build/OTA/APK ล่าสุดอยู่บนสุด; แยก CI ออกจากการทดสอบบนมือถือจริง](BUILD_STATE.md)
 - [HANDOFF.md — วิธีส่งต่องานและ router ไปยังเอกสารเฉพาะระบบ](HANDOFF.md)

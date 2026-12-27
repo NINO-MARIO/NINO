@@ -1,32 +1,34 @@
 # NINO Task State
 
-## Current operational checkpoint — 2026-12-27 (verified after PR #510 merge)
+## Current operational checkpoint — 2026-12-27 (verified after PR #508 merge)
 
 - Repository: `NINO-MARIO/NINO`.
-- Main SHA at the last application-code merge: `f769287f75c501dcfc094b456ad4fe583f1b296a`. This PR #511 changes only these state documents; after it merges, live `main` may advance by a docs-only commit. Always fetch live `main` at session start rather than treating a stored SHA as current.
-- Open PR inventory: exactly one open PR, #508. No Issues or task cards were created for the Watchdog repairs.
+- `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.
+- `observed_at`: `2026-12-27T03:22:54.485Z` (UTC).
+- Main SHA at the last application-code merge: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (PR #508). This PR #513 carries the operational checkpoint refresh plus the main-anchored checkpoint policy; it is documentation-only and does not change application source. Always fetch live `main` at session start.
+- Open PR inventory at snapshot time: 1 — [PR #513](https://github.com/NINO-MARIO/NINO/pull/513), open, non-draft, base `main` at `8c5ba2879d821e28f1700e7fb44543582aa64b3e`, observed head `6ad19fd141bd8991768cbb48d0d821bf83efc2f8`; it is a documentation-only checkpoint delivery, not an application work item. At `observed_at`, exact-head checks were in progress/rerunning after policy synchronization; re-fetch live checks before merge. Open application PR inventory: zero. No new Issues or task cards were created.
 - Watchdog repair chain:
   - [PR #507](https://github.com/NINO-MARIO/NINO/pull/507) merged as `00a2b120654563835ea30629775021fc2b9e6687` (NDS real Rust/WASM player integration and Android/Flux-Sim guard repair).
   - [PR #509](https://github.com/NINO-MARIO/NINO/pull/509) merged as `ab7191214972ed12b6827e9bd3666813d6c7b113` (repair undeclared live-main SHA variable; add executable event-path tests and Watchdog/conveyor policies).
-  - [PR #510](https://github.com/NINO-MARIO/NINO/pull/510) merged as `f769287f75c501dcfc094b456ad4fe583f1b296a` (align the Watchdog with the actual GitHub Compare REST response; bind exact head SHA through the compare URL and PR snapshot).
+  - [PR #510](https://github.com/NINO-MARIO/NINO/pull/510) merged as `f769287f75c501dcfc094b456ad4fe583f1b296a` (align Watchdog with actual GitHub Compare REST response; bind exact head SHA through compare URL and PR snapshot).
+  - [PR #511](https://github.com/NINO-MARIO/NINO/pull/511) merged as `6c01181dd7b767ca0bae77eab8aee0c3f3a762bd` (state-only continuity refresh).
+  - [PR #508](https://github.com/NINO-MARIO/NINO/pull/508) was subsequently merged by repository owner `NINO-MARIO` at 2026-12-27T03:10:55Z as `8c5ba2879d821e28f1700e7fb44543582aa64b3e`. This assistant did not merge PR #508. It delivered the status dashboard preview, machine-readable bug/worm ledger, browser regression coverage, and associated policies.
 - Current Watchdog behavior is verified on live `main`:
-  - [PR Freshness Watchdog run #1311](https://github.com/NINO-MARIO/NINO/actions/runs/52047101043) completed successfully on the live main SHA.
-  - It scanned the complete open-PR inventory and emitted one warning for PR #508; the scan itself did not fail.
-  - GitHub Compare REST has no top-level `head_commit`; the Watchdog no longer assumes that field.
+  - [PR Freshness Watchdog run #1320](https://github.com/NINO-MARIO/NINO/actions/runs/52048867185) completed successfully on `8c5ba287`.
+  - It scanned the complete open-PR inventory and found zero open PRs; no stale-PR warning remained.
+  - GitHub Compare REST has no top-level `head_commit`; the Watchdog binds the requested head SHA through the exact compare URL and the PR snapshot.
   - Regression suite: 11 ancestry/evidence cases plus 4 executable event paths (`pull_request_target`, `push`, `schedule`, `workflow_dispatch`). The push-path fixture includes an open PR and verifies the final inventory recheck.
   - The Watchdog is read-only. It never rebases, retargets, force-pushes, approves, closes, or merges PRs.
-- Remaining open PR:
-  - [PR #508 — status observability ledger](https://github.com/NINO-MARIO/NINO/pull/508), head `aa721f4a11b370f1d5f50ce9638546bd50ca96ed`, targets `main`.
-  - Its recorded base SHA is `7ba3939646470e1137e26e385ec20fa9c52cbf58`; live compare against current main reports `diverged`, ahead 69 / behind 3, merge-base `7ba3939646470e1137e26e385ec20fa9c52cbf58`.
-  - PR #508 was not modified, rebased, retargeted, or merged during this work. It requires its own owning-lane reconciliation before any merge decision.
-- Post-merge verification on `main`:
-  - [NINO Android APK run #2452](https://github.com/NINO-MARIO/NINO/actions/runs/52047101005): success (Static checks, NDS core, OTA web bundle, Android APK).
-  - [Required CodeQL run #649](https://github.com/NINO-MARIO/NINO/actions/runs/52047100988): success.
-  - [House / Terminal Agent run #3404](https://github.com/NINO-MARIO/NINO/actions/runs/52047101034): success.
-  - [PR Freshness Watchdog run #1311](https://github.com/NINO-MARIO/NINO/actions/runs/52047101043): success, with the single stale-PR warning above.
+- Post-merge verification on the last application-code merge SHA:
+  - [NINO Android APK run #2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365): success (Static checks, NDS core, OTA web bundle, Android APK).
+  - [Required CodeQL run #656](https://github.com/NINO-MARIO/NINO/actions/runs/52048867300): success.
+  - [NDS Browser, Security and Service Lab run #747](https://github.com/NINO-MARIO/NINO/actions/runs/52048867252): success (Chromium, Firefox, WebKit, real Rust core browser integration, NDS CodeQL, Trivy, Docker service-container).
+  - [Workflow Quality run #473](https://github.com/NINO-MARIO/NINO/actions/runs/52048867177): success.
+  - [House / Terminal Agent run #3411](https://github.com/NINO-MARIO/NINO/actions/runs/52048867260): success.
+  - [PR Freshness Watchdog run #1320](https://github.com/NINO-MARIO/NINO/actions/runs/52048867185): success, zero open PRs.
 - Physical ARM64 phone installation/upgrade was not performed. CI build, signature, compatibility, and emulator evidence must not be presented as physical-device validation.
-- Host shell/local checkout: NOT_AVAILABLE in this ChatGPT session. Changes and merges were performed through the GitHub API; CI evidence comes from GitHub Actions.
-- Next safe action: keep PR #508 unchanged until its own scope is authorized; if resumed, reconcile it to live main, rerun exact-head checks, and use the active Merge Guard.
+- Host shell/local checkout: NOT_AVAILABLE in this ChatGPT session. Changes and merges were performed through GitHub APIs; CI evidence comes from GitHub Actions.
+- Next safe action: finish the single authorized documentation/checkpoint delivery in PR #513, verify its merge and post-merge workflows, then wait for the next explicitly authorized scope. Do not create placeholder task cards or duplicate PRs.
 ---
 
 > Historical operational snapshot, not the authority for live GitHub state. Dated PR numbers, URLs, SHAs, and status labels below are archival evidence only—not a work queue, development-base selector, rollback target, or instruction to reopen old work. At the start of every session, fetch live `main`, discover open PRs, and verify exact heads, checks, and workflow runs again. Current `main` is the operational source of truth.
