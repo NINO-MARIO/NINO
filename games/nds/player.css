@@ -240,3 +240,125 @@
  #play.on.np-view-touch #screen-bottom{height:min(76vh,calc(100vw * .75));max-height:76vh;height:min(76dvh,calc(100vw * .75));max-height:76dvh}
 }
 @media(max-height:420px) and (orientation:landscape){#play.on.np-view-controller #screen-top{height:min(calc(100vh - 88px),calc((100vw - 29vw - 55px)*.75));height:min(calc(100dvh - 88px),calc((100vw - 29vw - 55px)*.75))}#play.on.np-view-touch #screen-bottom{height:min(calc(100vh - 70px),calc(100vw * .75));height:min(calc(100dvh - 70px),calc(100vw * .75))}}
+
+
+/* NINO true fullscreen pages: one viewport, one display mode at a time.
+   Keep the controller beside the game inside the same landscape viewport. */
+@media (orientation:landscape) {
+  #play.on.np-view-controller,
+  #play.on.np-view-touch {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    min-width:0;
+    min-height:0;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+  #play.on.np-view-controller {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(208px,29vw);
+    grid-template-rows:minmax(30px,auto) minmax(0,1fr) auto;
+    gap:clamp(3px,0.8vw,9px);
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    align-items:stretch;
+  }
+  #play.on.np-view-controller .play-bar {
+    grid-column:1/-1; grid-row:1; min-width:0; min-height:30px;
+    margin:0; padding:2px 8px; overflow:hidden;
+  }
+  #play.on.np-view-controller .np-tv {
+    grid-column:1; grid-row:2; width:100%; height:100%;
+    min-width:0; min-height:0; margin:0; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; border:0; border-radius:0; background:transparent; box-shadow:none;
+  }
+  #play.on.np-view-controller .np-screen-pair {
+    width:100%; height:100%; max-width:100%; max-height:100%;
+    min-width:0; min-height:0; margin:0; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:0;
+  }
+  #play.on.np-view-controller #screen-top {
+    display:block!important;
+    width:auto; height:auto;
+    max-width:100%; max-height:calc(100dvh - 76px);
+    aspect-ratio:4/3; object-fit:contain;
+    flex:0 1 auto;
+  }
+  #play.on.np-view-controller .np-console {
+    grid-column:2; grid-row:2; display:flex;
+    width:100%; height:100%; max-width:none; max-height:100%;
+    min-width:0; min-height:0; margin:0;
+    padding:clamp(5px,1.2vh,12px) clamp(6px,1vw,12px);
+    justify-content:center; align-items:stretch; gap:clamp(3px,0.8vh,8px);
+    overflow:hidden;
+  }
+  #play.on.np-view-controller .np-controls { min-height:0; flex:1 1 auto; }
+  #play.on.np-view-controller .np-grid3 {
+    grid-template-columns:repeat(3,min(8.2vh, min(7.4vw,40px)));
+    grid-template-rows:repeat(3,min(8.2vh, min(7.4vw,40px)));
+  }
+  #play.on.np-view-controller .np-bar {
+    grid-column:1/-1; grid-row:3; width:100%; max-width:none;
+    margin:0; padding:2px 4px; gap:4px; justify-content:center;
+  }
+  #play.on.np-view-controller .np-bar .np-btn {
+    min-height:28px; padding:3px 7px; font-size:10px;
+  }
+  #play.on.np-view-controller .np-stick-zone {
+    left:0; top:0; bottom:0; width:52%; height:100%;
+  }
+
+  #play.on.np-view-touch {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(30px,auto) minmax(0,1fr);
+    gap:0; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  }
+  #play.on.np-view-touch .play-bar {
+    grid-column:1; grid-row:1; min-width:0; min-height:30px;
+    margin:0; padding:2px 8px;
+  }
+  #play.on.np-view-touch .np-tv {
+    grid-column:1; grid-row:2; display:flex;
+    width:100%; height:100%; max-width:none; max-height:none;
+    min-width:0; min-height:0; margin:0; padding:0;
+    align-items:center; justify-content:center; overflow:hidden;
+    border:0; border-radius:0; background:transparent; box-shadow:none;
+  }
+  #play.on.np-view-touch .np-screen-pair {
+    display:flex; width:100%; height:100%; max-width:100%; max-height:100%;
+    min-width:0; min-height:0; margin:0; padding:0;
+    align-items:center; justify-content:center;
+  }
+  #play.on.np-view-touch #screen-bottom {
+    display:block!important; width:auto; height:auto;
+    max-width:100%; max-height:100%;
+    aspect-ratio:4/3; object-fit:contain; touch-action:none;
+    flex:0 1 auto;
+  }
+  #play.on.np-view-touch .np-console,
+  #play.on.np-view-touch .np-bar,
+  #play.on.np-view-touch .np-stick-zone,
+  #play.on.np-view-touch #np-dpad,
+  #play.on.np-view-touch #np-face,
+  #play.on.np-view-touch .np-shoulder,
+  #play.on.np-view-touch #np-mid,
+  #play.on.np-view-touch .np-screen-hint { display:none!important; }
+}
+@media (max-height:420px) and (orientation:landscape) {
+  #play.on.np-view-controller { grid-template-columns:minmax(0,1fr) minmax(190px,27vw); }
+  #play.on.np-view-controller .np-console { padding:3px 5px; gap:2px; }
+  #play.on.np-view-controller .np-grid3 {
+    grid-template-columns:repeat(3,min(7.2vh,32px));
+    grid-template-rows:repeat(3,min(7.2vh,32px));
+  }
+  #play.on.np-view-controller .np-btn { min-height:26px; padding:3px 6px; }
+}
