@@ -177,14 +177,15 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
+  const runtimeAgentId = process.env.NINO_RUNTIME_AGENT_ID || 'nino-runtime-core';
   const heartbeatConfig = {
     url: process.env.NINO_AGENT_REGISTRY_URL || '',
-    agentId: process.env.NINO_AGENT_ID || '',
+    agentId: runtimeAgentId,
     secret: process.env.NINO_AGENT_REGISTRY_KEY || '',
   };
-  const configuredHeartbeatFields = Object.values(heartbeatConfig).filter(Boolean).length;
-  if (configuredHeartbeatFields !== 0 && configuredHeartbeatFields !== 3) {
-    throw new Error('NINO_AGENT_REGISTRY_URL, NINO_AGENT_ID and NINO_AGENT_REGISTRY_KEY must be configured together');
+  const configuredHeartbeatFields = [heartbeatConfig.url, heartbeatConfig.secret].filter(Boolean).length;
+  if (configuredHeartbeatFields !== 0 && configuredHeartbeatFields !== 2) {
+    throw new Error('NINO_AGENT_REGISTRY_URL and NINO_AGENT_REGISTRY_KEY must be configured together');
   }
   if (configuredHeartbeatFields === 3) {
     let egressHosts = [];
