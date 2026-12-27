@@ -321,6 +321,17 @@
       "test_paths": [
         "tools/agent-capability-audit.test.js"
       ]
+    },
+    {
+      "id": "AGENT-SENTINEL-005",
+      "target": "nino-runtime-worker",
+      "area": "operator_status_authorization",
+      "scenario": "Query the agent inventory endpoint without credentials and with the ordinary shared model PROXY_TOKEN, then with the dedicated NINO_AGENT_STATUS_TOKEN.",
+      "expected": "No credential and the model PROXY_TOKEN are rejected; only the separately configured operator status token can view inventory metadata.",
+      "status": "not_run",
+      "test_paths": [
+        "tools/test/claude-proxy.test.js"
+      ]
     }
   ]
 }
