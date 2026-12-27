@@ -15,7 +15,7 @@ The watchdog is a read-only drift detector. It answers whether open pull request
 - Test the pure ancestry assessor for exact-main ancestry, behind/diverged histories, stale compare bases, wrong merge bases, retired base refs, and malformed evidence.
 - Test the executable `run()` entrypoint for `pull_request_target` and non-PR event paths (`push`, `schedule`, and `workflow_dispatch`). This catches environment wiring and dispatch errors that helper-only tests cannot see.
 - Mock GitHub API responses; tests must not require network access, repository credentials, or mutate refs.
-- Run both watchdog test files in the required Static checks and tests workflow before merge.
+- Run the watchdog regression suite in the required Static checks and tests workflow before merge.
 
 ## Merge and recovery contract
 - A green watchdog check does not grant merge permission. Merge readiness is separately determined by the active `protect-main` ruleset, all required checks on the exact current PR head, review-thread policy, clean ancestry, and expected-head merge precondition.
