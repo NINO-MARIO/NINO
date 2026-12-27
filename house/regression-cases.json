@@ -261,7 +261,7 @@
       "target": "nino-runtime-worker",
       "area": "capability_allowlist",
       "scenario": "Sign a heartbeat that declares a capability or egress hostname outside the server-side identity allowlist.",
-      "expected": "The server rejects the heartbeat and does not upgrade the agent's effective permissions.",
+      "expected": "The server rejects any signed provider/model, capability, context-class or egress claim outside that instance's exact configured allowlists.",
       "status": "not_run",
       "test_paths": [
         "tools/test/claude-proxy.test.js"
