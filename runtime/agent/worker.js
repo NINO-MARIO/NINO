@@ -14,6 +14,7 @@ const { createPolicyEngine } = require('../security/policy-engine');
 const { createDockerSandboxProvider } = require('../security/sandbox-provider');
 const { createRuntimeCommandHandler } = require('../security/command-handler');
 const { createHeartbeatReporter } = require('./heartbeat-reporter');
+const { resolveHeartbeatConfig } = require('./heartbeat-config');
 
 const token = process.env.NINO_RUNTIME_API_TOKEN;
 if (typeof token !== 'string' || Buffer.byteLength(token, 'utf8') < 32) {
@@ -177,23 +178,8 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
     server.once('error', reject);
     server.listen(port, host, resolve);
   });
-  const runtimeAgentId = process.env.NINO_RUNTIME_AGENT_ID || 'nino-runtime-core';
-  const heartbeatConfig = {
-    url: process.env.NINO_AGENT_REGISTRY_URL || '',
-    agentId: runtimeAgentId,
-    secret: process.env.NINO_AGENT_REGISTRY_KEY || '',
-  };
-  const configuredHeartbeatFields = [heartbeatConfig.url, heartbeatConfig.secret].filter(Boolean).length;
-  if (configuredHeartbeatFields !== 0 && configuredHeartbeatFields !== 2) {
-    throw new Error('NINO_AGENT_REGISTRY_URL and NINO_AGENT_REGISTRY_KEY must be configured together');
-  }
-  if (configuredHeartbeatFields === 2) {
-    let egressHosts = [];
-    try {
-      egressHosts = process.env.NINO_AGENT_EGRESS_HOSTS ? JSON.parse(process.env.NINO_AGENT_EGRESS_HOSTS) : [];
-    } catch (_) {
-      throw new Error('NINO_AGENT_EGRESS_HOSTS must be a JSON array');
-    }
+  const heartbeatConfig = resolveHeartbeatConfig(process.env);
+  if (heartbeatConfig.enabled) {
     heartbeatReporter = createHeartbeatReporter({
       url: heartbeatConfig.url,
       agentId: heartbeatConfig.agentId,
@@ -203,8 +189,8 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
       runtimeVersion: process.version,
       capabilities: Object.keys(handlers),
       contextClasses: ['task-metadata', 'untrusted-task-content'],
-      egressHosts,
-      intervalMs: Number(process.env.NINO_AGENT_HEARTBEAT_INTERVAL_MS || 30000),
+      egressHosts: heartbeatConfig.egressHosts,
+      intervalMs: heartbeatConfig.intervalMs,
       onEvent: emitEvent,
     });
     const heartbeat = await heartbeatReporter.start();
