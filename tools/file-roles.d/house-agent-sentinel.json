@@ -1,4 +1,7 @@
 {
   "js/spam-guard.js": "NFKC-normalized multi-signal spam, affiliate and gambling-promotion classifier applied before search/research model-context injection.",
-  "tools/claude-proxy/agent-sentinel.js": "Per-instance HMAC heartbeat registry with timestamp freshness, anti-replay, configured capability/egress allowlists and redacted status."
+  "tools/claude-proxy/agent-sentinel.js": "Per-instance HMAC heartbeat registry with timestamp freshness, anti-replay, configured capability/egress allowlists and redacted status.",
+  "docs/AGENT_SENTINEL.md": "Operational contract for per-instance identity, HMAC heartbeat enrollment, protected key setup, capability semantics and sentinel coverage limits.",
+  "tools/script-admission.d/house-agent-sentinel.json": "Script Water Treatment admission shard for the new spam guard, proxy sentinel and runtime heartbeat code paths.",
+  "tools/file-roles.d/house-agent-sentinel.json": "File-role shard registering the new security implementation, runtime documentation and admission metadata."
 }
