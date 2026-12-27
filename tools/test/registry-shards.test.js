@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const shards = require('../registry-shards.js');
+const codemap = require('../gen-codemap.js');
 
 
 function makeTempRepo() {
@@ -176,4 +177,31 @@ function makeTempRepo() {
   assert.ok(ad.entries.length > 0);
 }
 
-console.log('PASS registry-shards regression suite (5 groups)');
+// 6. CODEMAP and source graph consume the same merged, symlink-safe role registry.
+{
+  const dir = makeTempRepo();
+  fs.mkdirSync(path.join(dir, 'tools', 'file-roles.d'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'js'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'mim'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'house'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'android', 'app', 'src', 'main', 'java'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'skills'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'tools', 'file-roles.d', 'codemap.json'), JSON.stringify({
+    'js/sharded.js': 'role from a file-role shard',
+  }));
+  fs.writeFileSync(path.join(dir, 'tools', 'lanes.json'), JSON.stringify({ lanes: {} }));
+  fs.writeFileSync(path.join(dir, 'skills', 'manifest.json'), JSON.stringify([]));
+  fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><script src="js/sharded.js"></script>');
+  fs.writeFileSync(path.join(dir, 'js', 'sharded.js'), 'const shardedRoleFixture = true;\\n');
+  const markdown = codemap.build(dir);
+  assert.ok(markdown.includes('| `js/sharded.js` | role from a file-role shard |'),
+    'CODEMAP must resolve roles from sharded registries');
+  const graph = codemap.buildGraph(dir);
+  const node = graph.nodes.find(item => item.path === 'js/sharded.js');
+  assert.ok(node, 'source graph must include the fixture JavaScript file');
+  assert.strictEqual(node.role, 'role from a file-role shard',
+    'source graph must resolve roles from sharded registries');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+console.log('PASS registry-shards regression suite (6 groups)');
