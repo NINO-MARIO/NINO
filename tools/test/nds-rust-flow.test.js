@@ -35,18 +35,12 @@ function fakeNds(title, code) {
 
 // Inject synthetic files through the DOM change handler so browser-native picker filters do not vary by engine.
 async function injectFiles(page, selector, payloads) {
-  await page.$eval(selector, (input, files) => {
-    const transfer = new DataTransfer();
-    for (const item of files) {
-      const binary = atob(item.base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      transfer.items.add(new File([bytes], item.name, { type: item.type || 'application/octet-stream' }));
-    }
-    input.value = ''; // allow a second selection after the prior invalid-file event
-    input.files = transfer.files;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  }, payloads);
+  const files = payloads.map(item => ({
+    name: item.name,
+    mimeType: item.type || 'application/octet-stream',
+    buffer: Buffer.from(item.base64, 'base64')
+  }));
+  await page.locator(selector).setInputFiles(files);
 }
 
 (async () => {
@@ -121,7 +115,7 @@ async function injectFiles(page, selector, payloads) {
     ok(!(await page.$eval('#play', el => el.classList.contains('on'))), 'game page still closed');
     await ctx.close();
 
-    console.log('== 6. with a TEST core stub, the click opens the game page and Escape closes it');
+    console.log('== 6. with a TEST core stub, the click opens the game page and the touch-friendly back control closes it');
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx2.route(url => !url.href.startsWith(base), r => r.abort());
     // Rust module stand-in: it proves browser wiring only; it is not an emulator.
@@ -142,10 +136,10 @@ async function injectFiles(page, selector, payloads) {
     ok(playOpen, 'clicking the cartridge opens the game page');
     const title = await p2.textContent('#play-title');
     ok(/TESTCART/.test(title), `game page shows the cartridge title (${title})`);
-    ok(await p2.isVisible('#screen-top') && await p2.isVisible('#screen-bottom'), 'both DS screens are visible');
-    await p2.keyboard.press('Escape');
+    ok(await p2.isVisible('#screen-top') && !await p2.isVisible('#screen-bottom') && await p2.isVisible('.np-console'), 'controller page shows the main game with joystick/buttons and keeps the touchscreen on its separate page');
+    await p2.click('#np-exit-game');
     await sleep(300);
-    ok(!(await p2.$eval('#play', el => el.classList.contains('on'))), 'Escape closes the game page');
+    ok(!(await p2.$eval('#play', el => el.classList.contains('on'))), 'the explicit back control closes the game page');
     ok(errors.length === 0 && errors2.length === 0, 'no page errors (' + [...errors, ...errors2].slice(0, 3).join(' | ') + ')');
     await ctx2.close();
   } finally {

@@ -1,5 +1,5 @@
 /* ตัวเล่นเกม NDS: ปุ่มคีย์บอร์ด/สัมผัส, หยุดชั่วคราว, เสียง, รูปถ่าย, การตั้งค่าที่จำไว้,
-   รายการระบบรองรับของแกน, ปิดเกมด้วย Escape. ใช้แกนทดสอบ (ไม่ใช่เอนจินจริง). 
+   รายการระบบรองรับของแกน, ปิดเกมด้วยปุ่มกลับห้องสมุด. ใช้แกนทดสอบ (ไม่ใช่เอนจินจริง). 
    Run: node tools/test/nds-rust-player.test.js */
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { pathToFileURL } = require('url');
@@ -103,12 +103,14 @@ async function testHomeNdsShortcut(browser, base) {
   await page.goto(homeUrl, { waitUntil: 'load' });
   await sleep(250);
   await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
-  await page.getByRole('button', { name: /แอป/ }).click();
-  await sleep(350);
-  const drawer = await page.evaluate(() => [...document.querySelectorAll('#drawer-grid .tile')].map(b => b.getAttribute('aria-label')));
-  ok(drawer.join(',') === 'NDS,ร้านแอป,ตั้งค่า,เกม', 'Android home drawer exposes NDS beside the existing system apps (' + drawer.join(',') + ')');
-  await page.locator('#drawer-grid').getByRole('button', { name: 'NDS' }).click();
-  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS home tile calls the native openNds bridge');
+  const homeNds = page.locator('#dock-nds');
+  ok(await homeNds.count() === 1, 'Android home dock exposes NDS as a pinned app');
+  ok(await page.locator('#drawer-grid [data-app="nds"]').count() === 0, 'NDS is not duplicated in the app drawer');
+  // The existing quick dock is intentionally collapsed by default; reveal it via its visible handle.
+  await page.locator('#dock-pull').click();
+  await homeNds.waitFor({ state: 'visible', timeout: 3000 });
+  await homeNds.click();
+  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS dock app calls the native openNds bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
   await ctx.close();
 }
@@ -226,7 +228,7 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
     ok(await a.page.evaluate(() => window.__audioCreatedDuringClick === true), 'Web Audio is unlocked synchronously during the cartridge tap');
     ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
-    ok(await a.page.isVisible('#screen-top') && await a.page.isVisible('#screen-bottom'), 'both DS screens are visible');
+    ok(await a.page.isVisible('#screen-top') && !(await a.page.isVisible('#screen-bottom')) && await a.page.isVisible('.np-console'), 'controller page shows the main game with joystick/buttons while the touchscreen stays separate');
     await a.page.keyboard.down('ArrowRight');
     await a.page.keyboard.down('KeyX');
     await sleep(200);
@@ -277,8 +279,27 @@ async function testRefreshRatePacing(browser, base) {
     await a.page.click('button:has-text("ตั้งค่า")');
     await sleep(200);
     await a.page.evaluate(() => { const v = document.getElementById('np-volume'); v.value = '0.3'; v.dispatchEvent(new Event('input')); });
-    await a.page.selectOption('#np-screen-layout', 'side');
-    ok(await a.page.$eval('#np-screen-pair', el => el.classList.contains('np-layout-side')), 'dual screens switch to side-by-side layout');
+    await a.page.click('button:has-text("ตั้งค่า")');
+    await sleep(120);
+    ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')) && await a.page.locator('#screen-top').isVisible(), 'page 1 is fullscreen with the main game display');
+    ok(await a.page.locator('#screen-bottom').evaluate(el => getComputedStyle(el).display === 'none') && await a.page.locator('.np-console').isVisible(), 'page 1 contains joystick and ABXY controls, but hides the touch display');
+    ok(await a.page.locator('#np-view-prev').isDisabled() && await a.page.locator('#np-view-next').isEnabled(), 'right arrow advances to page 2');
+    await a.page.click('#np-view-next');
+    ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-touch')) && await a.page.locator('#screen-top').evaluate(el => getComputedStyle(el).display === 'none'), 'page 2 is a separate touch fullscreen page');
+    ok(await a.page.locator('#screen-bottom').isVisible() && await a.page.locator('.np-console').evaluate(el => getComputedStyle(el).display === 'none'), 'page 2 contains only the touchscreen and no controller overlay');
+    ok(await a.page.locator('.np-bar').evaluate(el => getComputedStyle(el).display === 'none'), 'page 2 hides the secondary controller toolbar');
+    ok(await a.page.locator('#np-view-label').textContent() === '2 / 2 · จอสัมผัส', 'page label identifies screen 2 of 2');
+    const touchBox = await a.page.locator('#screen-bottom').boundingBox();
+    const touchX = touchBox.x + touchBox.width * .75, touchY = touchBox.y + touchBox.height * .75;
+    await a.page.mouse.move(touchX, touchY); await a.page.mouse.down();
+    await a.page.waitForFunction(() => window.__touch && window.__touch[2] === 1, null, { timeout: 3000 });
+    const touchSample = await a.page.evaluate(() => window.__touch);
+    ok(touchSample[0] >= 185 && touchSample[1] >= 138, 'page 2 maps stylus coordinates to the touch API');
+    const touchTarget = await a.page.evaluate(({x,y}) => { const target = document.elementFromPoint(x,y); return target && target.id; }, {x:touchX,y:touchY});
+    ok(touchTarget === 'screen-bottom', 'page 2 touchscreen is not obscured by controller controls');
+    await a.page.mouse.up();
+    await a.page.click('#np-view-prev');
+    ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')) && await a.page.locator('.np-console').isVisible(), 'left arrow returns to the controller page');
     const supp = await a.page.textContent('#np-support');
     ok(/setKeys.*มี/.test(supp) && /audioBuffer.*มี/.test(supp) && /reset.*มี/.test(supp), 'support list shows the three optional functions as present');
     await a.page.reload({ waitUntil: 'load' });
@@ -288,7 +309,24 @@ async function testRefreshRatePacing(browser, base) {
     await a.page.click('button:has-text("ตั้งค่า")');
     await sleep(200);
     ok((await a.page.inputValue('#np-volume')) === '0.3', 'volume 0.3 is remembered after reload');
-    ok((await a.page.inputValue('#np-screen-layout')) === 'side', 'side-by-side dual-screen layout is remembered after reload');
+    await a.page.reload({ waitUntil: 'load' });
+    await sleep(1000);
+    await a.page.click('#shelf [data-play]');
+    await sleep(700);
+    await a.page.click('button:has-text("ตั้งค่า")');
+    await sleep(200);
+    ok((await a.page.inputValue('#np-volume')) === '0.3', 'volume 0.3 is remembered after reload');
+    await a.page.click('button:has-text("ตั้งค่า")');
+    await sleep(120);
+    await a.page.click('#np-view-next');
+    await sleep(180);
+    await a.page.reload({ waitUntil: 'load' });
+    await sleep(1000);
+    await a.page.click('#shelf [data-play]');
+    await sleep(700);
+    ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-touch')), 'the independent touchscreen page is remembered after reload');
+    ok(await a.page.locator('.np-console').evaluate(el => getComputedStyle(el).display === 'none') && await a.page.locator('.np-bar').evaluate(el => getComputedStyle(el).display === 'none'), 'saved page 2 restores without any controller overlay');
+    await a.page.click('#np-view-prev');
 
     console.log('== 5. reset calls the core, Escape closes and clears the keys');
     await a.page.click('#np-reset');
@@ -296,9 +334,10 @@ async function testRefreshRatePacing(browser, base) {
     ok((await a.page.evaluate(() => window.__resets || 0)) === 1, 'reset button calls core.reset once');
     await a.page.keyboard.down('KeyZ');
     await sleep(120);
-    await a.page.keyboard.press('Escape');
+    await a.page.click('button:has-text("ตั้งค่า")');
+    await a.page.click('#np-exit-game');
     await sleep(200);
-    ok(!(await a.page.$eval('#play', el => el.classList.contains('on'))), 'Escape closes the game');
+    ok(!(await a.page.$eval('#play', el => el.classList.contains('on'))), 'the exit button closes the game');
     ok((await a.page.evaluate(() => window.__mask)) === 0, 'closing clears the keys sent to the core');
     ok(a.errs.length === 0, 'no page errors (' + a.errs.slice(0, 2).join(' | ') + ')');
     await a.ctx.close();
@@ -308,6 +347,11 @@ async function testRefreshRatePacing(browser, base) {
       const c = await openRoomWithGame(browser, base, true);
       c.page.on('dialog', d => d.accept());
       await sleep(1200);
+      // Each game run shares saved player preferences; normalize to Page 1 first.
+      if(!(await c.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')))) await c.page.click('#np-view-prev');
+      // Page 2 is the exclusive touchscreen page; switch without restarting the emulator.
+      await c.page.click('#np-view-next');
+      ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('.np-console').evaluate(x => getComputedStyle(x).display === 'none'), 'Page 2 exposes only the lower touchscreen');
       // touch screen: tapping the lower DS display maps to (128, 96)
       await c.page.evaluate(() => document.getElementById('toast').classList.remove('on'));
       await c.page.locator('#screen-bottom').scrollIntoViewIfNeeded();
@@ -323,6 +367,8 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(120);
       ok((await c.page.evaluate(() => window.__touch))[2] === 0, 'releasing the lower screen clears the stylus touch');
       ok(await c.page.$eval('#np-stylus-cursor', el => !el.classList.contains('on')), 'stylus indicator hides after release');
+      await c.page.click('#np-view-prev');
+      ok(await c.page.locator('#screen-top').isVisible() && await c.page.locator('.np-console').isVisible(), 'returning to Page 1 restores the controller without restarting the game');
       // pause saves the game
       await c.page.click('#np-pause');
       await sleep(300);
@@ -337,7 +383,7 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(900);
       const loaded = await c.page.evaluate(() => window.__loaded);
       ok(loaded && saved && loaded[0] === saved[0] && loaded[1] === 7 && loaded[2] === 512, `save loaded after reload (${JSON.stringify(loaded)})`);
-      await c.page.keyboard.press('Escape');
+      await c.page.click('#np-exit-game');
       await sleep(200);
       const removedId = await c.page.getAttribute('#shelf [data-play]', 'data-play');
       await c.page.click('#shelf [data-del]');
@@ -365,7 +411,7 @@ async function testRefreshRatePacing(browser, base) {
       await c.ctx.close();
     }
 
-    console.log('== 6c. keyboard remap: rebind, cancel, remember, reset');
+    console.log('== 6c. keyboard remap: rebind, visible cancel, remember, reset');
     {
       const c = await openRoomWithGame(browser, base, true);
       await c.page.click('button:has-text("ตั้งค่า")');
@@ -384,9 +430,9 @@ async function testRefreshRatePacing(browser, base) {
       ok(((await c.page.evaluate(() => window.__mask)) & 1) === 0, 'the old key no longer sends A');
       await c.page.keyboard.up('KeyX');
       await c.page.click('[data-bind="B"]');
-      await c.page.keyboard.press('Escape');
+      await c.page.click('#np-bind-cancel');
       await sleep(150);
-      ok((await c.page.textContent('[data-bind="B"]')) === 'KeyZ', 'Escape cancels the rebind');
+      ok((await c.page.textContent('[data-bind="B"]')) === 'KeyZ', 'the visible cancel button cancels the rebind');
       await c.page.reload({ waitUntil: 'load' });
       await sleep(900);
       await c.page.click('#shelf [data-play]');
@@ -447,10 +493,15 @@ async function testRefreshRatePacing(browser, base) {
     console.log('== 6f. on-screen layout matches the DS: D-pad left, X top, Y left, A right, B bottom, L/R top corners');
     {
       const c = await openRoomWithGame(browser, base, true);
+      await c.page.click('button:has-text("ตั้งค่า")');
+      await c.page.locator('#np-control-mode').selectOption('dpad');
+      await c.page.click('button:has-text("ตั้งค่า")');
       await c.page.evaluate(() => document.getElementById('np-controls') || 1);
       const box = async (k) => c.page.locator(`[data-key="${k}"]`).first().boundingBox();
       const [X, Y, A, B, U, D, L, R, LE, RI, SE, ST] = await Promise.all(['X','Y','A','B','UP','DOWN','L','R','LEFT','RIGHT','SELECT','START'].map(box));
       const cx = (b) => b.x + b.width / 2, cy = (b) => b.y + b.height / 2;
+      const layoutDiag = await c.page.evaluate(() => Object.fromEntries(['play','np-console','np-shoulder','np-controls','np-dpad','np-face','np-mid'].map(id => { const e=document.getElementById(id)||document.querySelector('.'+id); if(!e)return [id,null]; const r=e.getBoundingClientRect(),s=getComputedStyle(e); return [id,{x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,position:s.position,grid:s.gridTemplateColumns}]; })));
+      console.log('NDS_LAYOUT_DIAG '+JSON.stringify({layoutDiag,L,R,U,D,A,B,LE,RI,SE,ST}));
       ok(cy(X) < cy(Y) - 10 && Math.abs(cx(X) - cx(B)) < 4 && cy(X) < cy(B), 'X is above, B is below, and they share a column');
       ok(Math.abs(cy(Y) - cy(A)) < 4 && cx(Y) < cx(A) - 20, 'Y is left of A on the same row');
       ok(cx(A) > cx(X) && cx(Y) < cx(X), 'face buttons form a diamond around the centre column');

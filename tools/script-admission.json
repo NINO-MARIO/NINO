@@ -449,11 +449,10 @@
     {
       "path": "js/nds.js",
       "change": "M",
-      "purpose": "Open the existing NDS overlay directly when the Android home-app shortcut launches chat.html?open=nds, while preserving the existing toolbar entry.",
-      "rationale": "The NDS home tile must reach the existing emulator room without creating a second player, changing the library, or bypassing the established back/close lifecycle.",
-      "reuse_check": "Reuses the single NDS overlay, iframe room, existing ninoOutlaw back hook and NDS_NATIVE bridge; the query flag only selects the already-existing room.",
+      "purpose": "Launch the single existing NDS overlay from the native home-dock app and remove the duplicate chat-toolbar shortcut.",
+      "rationale": "NDS must be reachable from the launcher home screen without a second toolbar entry, emulator instance, ROM store, or change to the existing close/back lifecycle.",
+      "reuse_check": "Routes the home-dock shortcut through the existing NinoHome.openNds bridge to MainActivity and the single NDS overlay/iframe; the already trusted web contract suite checks the bridge, dock placement, duplicate removal and fullscreen iframe permission.",
       "tests": [
-        "tools/test/home-grid.test.js",
         "tools/test/web.test.js"
       ]
     },

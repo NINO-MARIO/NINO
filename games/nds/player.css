@@ -102,3 +102,345 @@
 .np-screen-pair{position:relative}
 #np-stylus-cursor{position:absolute;z-index:5;width:14px;height:14px;border:2px solid #8be9ff;border-radius:50%;box-shadow:0 0 0 2px rgba(5,13,24,.85),0 0 12px rgba(99,220,255,.8);pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .08s ease}
 #np-stylus-cursor.on{opacity:1}
+
+
+/* Full-screen landscape play: screens on the left, reachable controls on the right. */
+.np-screen-canvas.np-smooth{image-rendering:auto}
+#np-controls{position:relative}
+#play.np-control-stick #np-dpad{display:none}
+#play.np-control-stick #np-face{margin-left:auto}
+#play.np-control-dpad .np-stick-zone{display:none}
+.np-stick-zone{
+  position:absolute;z-index:40;left:0;top:0;bottom:0;right:auto;
+  width:52%;height:100%;display:none;pointer-events:auto;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+#play.np-control-stick .np-stick-zone{display:block}
+.np-stick-base{
+  position:absolute;left:56px;top:56px;width:116px;height:116px;
+  border:1px solid rgba(130,225,255,.58);border-radius:50%;
+  background:radial-gradient(circle,rgba(100,170,210,.18),rgba(5,14,28,.58));
+  box-shadow:inset 0 0 18px rgba(120,225,255,.14),0 0 18px rgba(20,100,150,.12);
+  opacity:0;transform:translate(-50%,-50%);transition:opacity .22s ease;
+  pointer-events:none;
+}
+.np-stick-zone.visible .np-stick-base{opacity:.88}
+.np-stick-zone.active .np-stick-base{opacity:1;border-color:#8deaff}
+.np-stick-knob{
+  position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;
+  border:1px solid rgba(225,250,255,.88);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#e6fbff,#61b8d8 62%,#1c5878);
+  box-shadow:0 5px 14px rgba(0,0,0,.38),0 0 20px rgba(96,220,255,.35);
+  pointer-events:none;will-change:transform;
+}
+.np-graphics-hint{margin:5px 0 9px;color:#a8c8dc;font-size:12px;line-height:1.45}
+#play.np-performance .np-tv canvas{box-shadow:0 0 0 2px rgba(225,247,255,.75)}
+#play.np-performance .np-console{box-shadow:inset 0 1px rgba(255,255,255,.05)}
+#play.np-performance .np-btn{box-shadow:0 2px 0 #050b14}
+#play.np-performance .np-tv::before,
+#play.np-performance .np-tv::after{display:none}
+
+@media (orientation:landscape){
+  #play.on{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,30vw);
+    grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;justify-items:stretch;
+    gap:6px;padding:calc(env(safe-area-inset-top,0px) + 5px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 5px) calc(env(safe-area-inset-left,0px) + 10px);
+    overflow:hidden;max-width:none;
+  }
+  #play.on .play-bar{grid-column:1/-1;grid-row:1;width:100%;max-width:none;min-height:34px;margin:0;padding:3px 10px}
+  #play.on .np-tv{
+    grid-column:1;grid-row:2;width:100%;max-width:none;height:100%;min-height:0;
+    display:flex;align-items:center;justify-content:center;margin:0;padding:0;
+    border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;
+  }
+  #play.on .np-tv canvas{margin:0;border-radius:9px;box-shadow:0 0 0 2px rgba(233,248,255,.8),0 0 0 5px rgba(65,170,205,.3)}
+  #play.on .np-tv::before,#play.on .np-tv::after,#play.on .np-tv-knobs{display:none}
+  #play.on .np-screen-pair{width:100%;max-width:100%;margin:0;gap:6px;justify-content:center;flex-direction:row}
+  #play.on .np-screen-pair.np-layout-stacked{flex-direction:column}
+  #play.on .np-screen-pair .np-screen-canvas{width:calc(50% - 3px);max-width:calc(50% - 3px);height:auto;max-height:calc(100vh - 92px)}
+  #play.on .np-screen-pair.np-layout-stacked .np-screen-canvas{width:min(100%,43vh);max-width:100%}
+  #play.on .np-screen-hint{display:none}
+  #play.on .np-console{
+    grid-column:2;grid-row:2;width:100%;height:100%;max-height:calc(100vh - 88px);
+    min-height:0;margin:0;padding:8px 10px;display:flex;flex-direction:column;
+    justify-content:center;gap:7px;align-self:center;
+  }
+  #play.on .np-label{margin:0}
+  #play.on .np-shoulder{margin:0;gap:8px}
+  #play.on .np-shoulder .np-btn{min-width:0;flex:1;min-height:32px}
+  #play.on .np-controls{margin:0;gap:6px;justify-content:space-around;align-items:center;flex:1}
+  #play.on .np-grid3{grid-template-columns:repeat(3,min(8.5vh,40px));grid-template-rows:repeat(3,min(8.5vh,40px));gap:3px}
+  #play.on .np-face .np-btn{min-width:0;min-height:0;padding:0;font-size:17px}
+  #play.on .np-mid{margin:0;gap:6px}
+  #play.on .np-mid .np-btn{min-width:0;flex:1;min-height:27px}
+  #play.on .np-bar{grid-column:1/-1;grid-row:3;width:100%;max-width:none;margin:0;padding:0;gap:4px;flex-wrap:wrap}
+  #play.on .np-bar .np-btn{min-height:30px;padding:4px 8px;font-size:10px}
+  #play.on .np-set:not([hidden]){
+    position:absolute;z-index:30;top:44px;right:10px;width:min(420px,56vw);
+    max-height:calc(100% - 54px);overflow:auto;margin:0;
+  }
+  /* The stick occupies the D-pad half of the console, never either DS display. */
+  #play.on .np-stick-zone{left:0;top:0;bottom:0;width:52%;height:100%}
+}
+@media (orientation:portrait){
+  #play.on:fullscreen::after{
+    content:"หมุนอุปกรณ์เป็นแนวนอนเพื่อเล่นเต็มพื้นที่";
+    position:absolute;z-index:18;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);
+    transform:translateX(-50%);max-width:88vw;padding:7px 13px;border-radius:999px;
+    color:#e9f8ff;background:rgba(5,15,28,.82);border:1px solid rgba(117,229,255,.38);
+    font:12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;
+  }
+}
+@media (orientation:portrait){
+  /* The touch screen stays clear; the stick is confined to the D-pad slot. */
+  #play.on .np-stick-zone{left:0;top:0;bottom:0;width:52%;height:100%}
+}
+@media (max-height:420px) and (orientation:landscape){
+  #play.on{grid-template-columns:minmax(0,1fr) minmax(205px,29vw);gap:4px}
+  #play.on .np-console{padding:5px 7px;gap:4px}
+  #play.on .np-grid3{grid-template-columns:repeat(3,min(7.5vh,34px));grid-template-rows:repeat(3,min(7.5vh,34px))}
+  #play.on .np-btn{min-height:29px}
+}
+@media(prefers-reduced-motion:reduce){.np-stick-base{transition:none}}
+
+
+
+
+/* Strict two-page fullscreen player: Page 1 = game + controls; Page 2 = touch only. */
+#np-screen-pair.np-view-controller #screen-bottom,
+#np-screen-pair.np-view-touch #screen-top{display:none!important}
+#np-screen-pair.np-view-controller,
+#np-screen-pair.np-view-touch{display:flex;width:100%;height:100%;min-width:0;min-height:0;align-items:center;justify-content:center;gap:0}
+#play.on.np-view-controller .np-tv{grid-column:1;grid-row:2;min-width:0;min-height:0}
+#play.on.np-view-controller .np-console{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;grid-column:2;grid-row:2}
+#play.on.np-view-controller #screen-top{display:block!important;width:auto;height:min(calc(100vh - 102px),calc((100vw - 30vw - 64px)*.75));max-height:calc(100vh - 102px);max-width:100%;aspect-ratio:4/3;object-fit:contain;flex:0 1 auto;height:min(calc(100dvh - 102px),calc((100vw - 30vw - 64px)*.75));max-height:calc(100dvh - 102px)}
+#play.on.np-view-controller .np-screen-pair{height:100%;width:100%}
+#play.on.np-view-touch{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#play.on.np-view-touch .np-tv{grid-column:1/-1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;max-width:none}
+#play.on.np-view-touch .np-console,#play.on.np-view-touch .np-bar{display:none!important}
+#play.on.np-view-touch .np-screen-pair{width:100%;height:100%;max-width:100%;max-height:100%;align-items:center;justify-content:center;flex-direction:row}
+#play.on.np-view-touch #screen-bottom{display:block!important;width:auto;height:min(calc(100vh - 70px),calc(100vw * .75));max-height:calc(100vh - 70px);max-width:100%;aspect-ratio:4/3;object-fit:contain;flex:0 1 auto;touch-action:none;height:min(calc(100dvh - 70px),calc(100vw * .75));max-height:calc(100dvh - 70px)}
+#play.on.np-view-touch .np-stick-zone,#play.on.np-view-touch #np-dpad,#play.on.np-view-touch #np-face,#play.on.np-view-touch .np-shoulder,#play.on.np-view-touch #np-mid{display:none!important}
+.play-bar .np-view-switch{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:150px;padding:2px 6px;border:1px solid rgba(242,138,178,.4);border-radius:999px;background:rgba(16,12,23,.94);box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.play-bar .np-view-arrow{width:34px;height:30px;min-height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(117,229,255,.34);border-radius:999px;background:linear-gradient(180deg,#243b58,#13243a);color:#c8f4ff;font:700 22px/1 system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
+.play-bar .np-view-arrow:disabled{opacity:.28;cursor:default;filter:saturate(.35)}
+.play-bar .np-view-arrow:not(:disabled):active{transform:translateY(1px);background:#365a77}
+.play-bar .np-view-label{min-width:90px;text-align:center;color:#ffe2ef;font:600 11px/1.3 system-ui,sans-serif;white-space:nowrap}
+#play.on.np-view-touch .np-screen-hint{display:none}
+#play.on .np-stick-zone{width:44%}
+@media(orientation:landscape){#play.on.np-view-controller{grid-template-columns:minmax(0,1fr) minmax(220px,30vw)}#play.on.np-view-controller .np-tv{grid-column:1;grid-row:2}#play.on.np-view-touch{grid-template-columns:minmax(0,1fr)}#play.on.np-view-touch .np-tv{grid-column:1;grid-row:2}}
+@media(orientation:portrait){
+ #play.on.np-view-controller,#play.on.np-view-touch{display:grid;grid-template-columns:minmax(0,1fr)}
+ #play.on.np-view-controller{grid-template-rows:auto minmax(0,1fr) auto auto}
+ #play.on.np-view-controller .np-bar{grid-column:1/-1;grid-row:4}
+ #play.on.np-view-touch{grid-template-rows:auto minmax(0,1fr) auto}
+ #play.on.np-view-touch .np-tv{grid-column:1;grid-row:2}
+ #play.on.np-view-controller .np-console{grid-column:1/-1;grid-row:3;width:100%;height:auto;max-height:42vh}
+ #play.on.np-view-controller #screen-top{height:min(48vh,calc(100vw * .75));max-width:100%;max-height:48vh;height:min(48dvh,calc(100vw * .75));max-height:48dvh}
+ #play.on.np-view-touch #screen-bottom{height:min(76vh,calc(100vw * .75));max-height:76vh;height:min(76dvh,calc(100vw * .75));max-height:76dvh}
+}
+@media(max-height:420px) and (orientation:landscape){#play.on.np-view-controller #screen-top{height:min(calc(100vh - 88px),calc((100vw - 29vw - 55px)*.75));height:min(calc(100dvh - 88px),calc((100vw - 29vw - 55px)*.75))}#play.on.np-view-touch #screen-bottom{height:min(calc(100vh - 70px),calc(100vw * .75));height:min(calc(100dvh - 70px),calc(100vw * .75))}}
+
+
+/* NINO true fullscreen pages: one viewport, one display mode at a time.
+   Keep the controller beside the game inside the same landscape viewport. */
+@media (orientation:landscape) {
+  #play.on.np-view-controller,
+  #play.on.np-view-touch {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    min-width:0;
+    min-height:0;
+    max-width:none;
+    max-height:none;
+    margin:0;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+  #play.on.np-view-controller {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(208px,29vw);
+    grid-template-rows:minmax(30px,auto) minmax(0,1fr) auto;
+    gap:clamp(3px,0.8vw,9px);
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    align-items:stretch;
+  }
+  #play.on.np-view-controller .play-bar {
+    grid-column:1/-1; grid-row:1; min-width:0; min-height:30px;
+    margin:0; padding:2px 8px; overflow:hidden;
+  }
+  #play.on.np-view-controller .np-tv {
+    grid-column:1; grid-row:2; width:100%; height:100%;
+    min-width:0; min-height:0; margin:0; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; border:0; border-radius:0; background:transparent; box-shadow:none;
+  }
+  #play.on.np-view-controller .np-screen-pair {
+    width:100%; height:100%; max-width:100%; max-height:100%;
+    min-width:0; min-height:0; margin:0; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:0;
+  }
+  #play.on.np-view-controller #screen-top {
+    display:block!important;
+    width:100%; height:100%; min-width:0; min-height:0;
+    max-width:none; max-height:none; box-sizing:border-box;
+    aspect-ratio:auto; object-fit:fill;
+    flex:1 1 100%;
+  }
+  #play.on.np-view-controller .np-console {
+    grid-column:2; grid-row:2; display:flex;
+    width:100%; height:100%; max-width:none; max-height:100%;
+    min-width:0; min-height:0; margin:0;
+    padding:clamp(5px,1.2vh,12px) clamp(6px,1vw,12px);
+    justify-content:center; align-items:stretch; gap:clamp(3px,0.8vh,8px);
+    overflow:hidden;
+  }
+  #play.on.np-view-controller .np-controls { min-height:0; flex:1 1 auto; }
+  #play.on.np-view-controller .np-grid3 {
+    grid-template-columns:repeat(3,min(8.2vh, min(7.4vw,40px)));
+    grid-template-rows:repeat(3,min(8.2vh, min(7.4vw,40px)));
+  }
+  #play.on.np-view-controller .np-bar {
+    grid-column:1/-1; grid-row:3; width:100%; max-width:none;
+    margin:0; padding:2px 4px; gap:4px; justify-content:center;
+  }
+  #play.on.np-view-controller .np-bar .np-btn {
+    min-height:28px; padding:3px 7px; font-size:10px;
+  }
+  #play.on.np-view-controller .np-stick-zone {
+    left:0; top:0; bottom:0; width:52%; height:100%;
+  }
+
+  #play.on.np-view-touch {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(30px,auto) minmax(0,1fr);
+    gap:0; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  }
+  #play.on.np-view-touch .play-bar {
+    grid-column:1; grid-row:1; min-width:0; min-height:30px;
+    margin:0; padding:2px 8px;
+  }
+  #play.on.np-view-touch .np-tv {
+    grid-column:1; grid-row:2; display:flex;
+    width:100%; height:100%; max-width:none; max-height:none;
+    min-width:0; min-height:0; margin:0; padding:0;
+    align-items:center; justify-content:center; overflow:hidden;
+    border:0; border-radius:0; background:transparent; box-shadow:none;
+  }
+  #play.on.np-view-touch .np-screen-pair {
+    display:flex; width:100%; height:100%; max-width:100%; max-height:100%;
+    min-width:0; min-height:0; margin:0; padding:0;
+    align-items:center; justify-content:center;
+  }
+  #play.on.np-view-touch #screen-bottom {
+    display:block!important; width:100%; height:100%; min-width:0; min-height:0;
+    max-width:none; max-height:none; box-sizing:border-box;
+    aspect-ratio:auto; object-fit:fill; touch-action:none;
+    flex:1 1 100%;
+  }
+  #play.on.np-view-touch .np-console,
+  #play.on.np-view-touch .np-bar,
+  #play.on.np-view-touch .np-stick-zone,
+  #play.on.np-view-touch #np-dpad,
+  #play.on.np-view-touch #np-face,
+  #play.on.np-view-touch .np-shoulder,
+  #play.on.np-view-touch #np-mid,
+  #play.on.np-view-touch .np-screen-hint { display:none!important; }
+}
+@media (max-height:420px) and (orientation:landscape) {
+  #play.on.np-view-controller { grid-template-columns:minmax(0,1fr) minmax(190px,27vw); }
+  #play.on.np-view-controller .np-console { padding:3px 5px; gap:2px; }
+  #play.on.np-view-controller .np-grid3 {
+    grid-template-columns:repeat(3,min(7.2vh,32px));
+    grid-template-rows:repeat(3,min(7.2vh,32px));
+  }
+  #play.on.np-view-controller .np-btn { min-height:26px; padding:3px 6px; }
+}
+
+
+/* Final mobile-console geometry: align shoulder keys with the two control columns. */
+#play.on .np-console .np-shoulder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(4px,1vw,12px);width:100%;margin:0;}
+#play.on .np-console .np-shoulder [data-key="L"]{grid-column:1;justify-self:start;width:100%;min-width:0;}
+#play.on .np-console .np-shoulder [data-key="R"]{grid-column:2;justify-self:end;width:100%;min-width:0;}
+#play.on .np-console #np-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-content:stretch;gap:clamp(4px,1vw,12px);width:100%;min-width:0;}
+#play.on .np-console #np-dpad{grid-column:1;justify-self:start;width:min(100%,150px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
+#play.on .np-console #np-face{grid-column:2;justify-self:end;width:min(100%,150px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
+#play.on .np-console #np-mid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:8px;width:100%;margin:0;}
+#play.on .np-console #np-mid .np-btn{width:100%;min-width:0;max-width:132px;}
+@media(max-width:380px){#play.on .np-console #np-dpad,#play.on .np-console #np-face{width:min(100%,132px)}}
+
+
+/* Final layout correction: the controller is a vertical stack, with the two
+   control clusters occupying the left/right columns and utility keys below. */
+#play.on.np-view-controller .np-console{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#play.on.np-view-controller .np-console>.np-label,
+#play.on.np-view-controller .np-console>.np-shoulder,
+#play.on.np-view-controller .np-console>#np-controls,
+#play.on.np-view-controller .np-console>#np-mid{
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  align-self:stretch!important;
+}
+#play.on.np-view-controller .np-console>#np-controls{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  justify-content:space-between!important;
+  align-items:center!important;
+  gap:clamp(6px,1.5vw,16px)!important;
+}
+#play.on.np-view-controller .np-console>#np-controls>#np-dpad{
+  grid-column:1!important;justify-self:start!important;
+  width:min(100%,150px)!important;aspect-ratio:1!important;
+}
+#play.on.np-view-controller .np-console>#np-controls>#np-face{
+  grid-column:2!important;justify-self:end!important;
+  width:min(100%,150px)!important;aspect-ratio:1!important;
+}
+#play.on.np-view-controller .np-console>#np-controls>.np-stick-zone{
+  position:absolute!important;inset:0 auto 0 0!important;width:48%!important;height:100%!important;
+}
+#play.on.np-view-controller .np-console>#np-mid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  justify-items:center!important;gap:clamp(8px,2vw,18px)!important;
+  margin:0!important;
+}
+#play.on.np-view-controller .np-console>#np-mid .np-btn{
+  width:min(100%,132px)!important;min-width:0!important;
+}
+#play.on.np-view-controller .np-console>.np-shoulder{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:clamp(6px,1.5vw,16px)!important;
+}
+#play.on.np-view-controller .np-console>.np-shoulder [data-key="L"]{grid-column:1!important;justify-self:start!important;width:100%!important}
+#play.on.np-view-controller .np-console>.np-shoulder [data-key="R"]{grid-column:2!important;justify-self:end!important;width:100%!important}
+@media(orientation:landscape){
+ #play.on.np-view-controller .np-console{height:100%!important;max-height:100%!important}
+ #play.on.np-view-controller .np-console>#np-controls{flex:1 1 auto!important;min-height:0!important}
+}
+@media(orientation:portrait){
+ #play.on.np-view-controller .np-console{height:auto!important;max-height:42dvh!important}
+ #play.on.np-view-controller .np-console>#np-controls{min-height:0!important}
+}
+
+/* Keep the two-screen pager above the display canvas so its arrows remain tappable. */
+#play.on .play-bar{position:relative!important;z-index:60!important;isolation:isolate}
+#play.on .play-bar .np-view-switch,
+#play.on .play-bar .np-view-arrow{position:relative;z-index:61;pointer-events:auto}
+
+/* The settings drawer must never sit above its own toolbar toggle. */
+#play.on .np-bar{position:relative!important;z-index:45!important;isolation:isolate}
+#play.on .np-bar .np-btn{position:relative;z-index:46}

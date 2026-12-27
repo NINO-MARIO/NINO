@@ -4,7 +4,7 @@ var W=256,H=384,DB='nds-library',ST='kv',MAX_ZIP=64*1024*1024;
 var SPINE=['#f28ab2','#7fe7ff','#8fd3b0','#f2c275','#c9a8f5','#f26d78','#79c0ff'];
 /* Nintendo DS runs at ~59.826 Hz; do not tie emulation speed to a 90/120 Hz display. */
 var NDS_FRAME_MS=1000/59.826098, NDS_MAX_FRAME_STEPS=3;
-var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,playId:null,frameAt:null,frameDebt:0};
+var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,topCanvas:null,bottomCanvas:null,playId:null,frameAt:null,frameDebt:0,opening:false,openToken:0};
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
@@ -185,7 +185,19 @@ function tick(t){
     }
     /* Drop excess backlog after a slow/hidden frame; never accelerate to catch up. */
     if(stepped===NDS_MAX_FRAME_STEPS&&S.frameDebt>=NDS_FRAME_MS)S.frameDebt%=NDS_FRAME_MS;
-    if(stepped)S.img.data.set(S.core.framebuffer());
+    if(stepped){
+      S.img.data.set(S.core.framebuffer());
+      /* Upload and split only when the DS core produced a new emulated frame. */
+      S.ctx.putImageData(S.img,0,0);
+      /* Draw only the active DS page. The hidden canvas is not painted, saving
+         one full canvas upload per emulated frame on the exclusive two-page UI. */
+      if(S.topCtx&&S.topCanvas&&S.topCanvas.getAttribute('data-nds-active')==='true'){
+        S.topCtx.drawImage(S.ctx.canvas,0,0,W,H/2,0,0,W,H/2);
+      }
+      if(S.bottomCtx&&S.bottomCanvas&&S.bottomCanvas.getAttribute('data-nds-active')==='true'){
+        S.bottomCtx.drawImage(S.ctx.canvas,0,H/2,W,H/2,0,0,W,H/2);
+      }
+    }
     S.fpsN+=stepped;
     if(!S.fpsAt)S.fpsAt=t;
     if(t-S.fpsAt>=1000){
@@ -194,17 +206,11 @@ function tick(t){
       $('fps').textContent='FPS '+S.fps;
     }
   }
-  S.ctx.putImageData(S.img,0,0);
-  /* Keep the emulator framebuffer canonical (256x384) for captures and split it
-     into independently touchable DS screens for responsive presentation. */
-  if(S.topCtx&&S.bottomCtx){
-    S.topCtx.drawImage(S.ctx.canvas,0,0,W,H/2,0,0,W,H/2);
-    S.bottomCtx.drawImage(S.ctx.canvas,0,H/2,W,H/2,0,0,W,H/2);
-  }
   S.raf=requestAnimationFrame(tick);
 }
 
 function openPlay(r){
+  S.opening=false;
   S.playId=r.id;
   $('play-title').textContent=r.title;
   $('fps').textContent='FPS --';
@@ -217,6 +223,7 @@ function openPlay(r){
 
 function closePlay(){
   if(!$('play').classList.contains('on'))return false;
+  S.openToken++;S.opening=false;
   cancelAnimationFrame(S.raf);
   S.raf=0;S.frameAt=null;S.frameDebt=0;
   $('play').classList.remove('on');
@@ -227,15 +234,24 @@ function closePlay(){
 
 function play(id){
   var r=S.roms.filter(function(x){return x.id===id;})[0];
-  if(!r)return;
+  if(!r || S.opening)return;
   if(!S.core){toast('แกนจำลองยังไม่พร้อม ฉันเปิดให้ไม่ได้ค่ะ');return;}
-  // Unlock Web Audio in the original tap gesture, before the asynchronous IndexedDB read.
+  S.opening=true;
+  var token=++S.openToken;
+  // Request fullscreen and unlock audio synchronously in the original game-card tap.
   if(NDS_PLAYER&&typeof NDS_PLAYER.unlockAudio==='function')NDS_PLAYER.unlockAudio();
+  if(NDS_PLAYER&&typeof NDS_PLAYER.enterFullscreenFromGesture==='function')NDS_PLAYER.enterFullscreenFromGesture();
+  else $('play').classList.add('on');
   get('rom:'+id).then(function(buf){
-    if(!buf){toast('ไม่พบข้อมูลของตลับนี้ค่ะ');return;}
+    if(token!==S.openToken)return;
+    if(!buf){S.opening=false;closePlay();toast('ไม่พบข้อมูลของตลับนี้ค่ะ');return;}
     var res=S.core.loadRom(new Uint8Array(buf));
-    if(!res.ok){toast(res.msg);return;}
+    if(!res.ok){S.opening=false;closePlay();toast(res.msg);return;}
     openPlay(r);
+  }).catch(function(e){
+    if(token!==S.openToken)return;
+    S.opening=false;closePlay();
+    toast('อ่านตลับไม่สำเร็จ: '+(e&&e.message?e.message:'เกิดข้อผิดพลาด'));
   });
 }
 
@@ -370,6 +386,7 @@ function init(){
   S.ctx=cv.getContext('2d');
   S.img=S.ctx.createImageData(W,H);
   var top=$('screen-top'),bottom=$('screen-bottom');
+  S.topCanvas=top;S.bottomCanvas=bottom;
   S.topCtx=top&&top.getContext('2d');
   S.bottomCtx=bottom&&bottom.getContext('2d');
   bind();

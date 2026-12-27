@@ -18,11 +18,12 @@
     {
       "path": "games/nds/player.js",
       "change": "M",
-      "purpose": "Complete NDS player input, screen-layout, audio-availability and save-state UX using the existing NDS_PLAYER contract.",
-      "rationale": "The Rust-only NDS room must remain directly testable after the BIOS cabinet is removed and the lower display becomes the real stylus input surface.",
-      "reuse_check": "Reuses the single player module and the existing core contract; no parallel input, audio, or save runtime. The trusted web workflow verifies the existing room script entrypoint; the NDS browser matrix additionally executes the focused player suite through its parameterized suite.",
+      "purpose": "Implement two independent NDS fullscreen pages: game plus joystick/buttons, then touchscreen alone, switched with left/right arrows.",
+      "rationale": "Controller and stylus experiences must never be combined in one page. Switching releases active stylus input, dismisses settings, and retains the same emulator session and savestate.",
+      "reuse_check": "Reuses the existing NDS_PLAYER core contract, player, canvases, console controls and indexed settings; no parallel UI or emulator is introduced.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/web.test.js",
+        "tools/test/nds-rust-playtest.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -95,10 +96,10 @@
     },
     {
       "path": "tools/test/nds-rust-flow.test.js",
-      "change": "A",
-      "purpose": "Run the Rust NDS room flow through cartridge import and dual-screen play startup.",
-      "rationale": "Verifies the new Rust HLE setup and two-screen player path without external firmware.",
-      "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
+      "change": "M",
+      "purpose": "Exercise the Rust NDS room flow through cartridge import and the exclusive fullscreen controller page; verify the touchscreen remains a separate page.",
+      "rationale": "The default controller page shows the main game display and controller console only. The lower stylus display is intentionally shown only after switching to the separate touch page.",
+      "reuse_check": "Uses the existing Playwright NDS room harness and shared player; the test verifies the controller page without a parallel emulator or requiring both DS canvases to be visible at once.",
       "tests": [
         "tools/test/web.test.js"
       ],
@@ -119,9 +120,9 @@
     },
     {
       "path": "tools/test/nds-rust-optional-firmware.test.js",
-      "change": "A",
-      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware.",
-      "rationale": "Pins the browser adapter behavior that no external Nintendo firmware is required for room startup.",
+      "change": "M",
+      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware and preserves the exclusive controller/touch fullscreen pages.",
+      "rationale": "Pins the no-external-firmware startup behavior and ensures each page displays only its intended canvas without restarting the game.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
@@ -132,8 +133,8 @@
     {
       "path": "tools/test/nds-rust-player.test.js",
       "change": "M",
-      "purpose": "Exercise the Rust player controls, direct stylus screen, settings, pause and save states.",
-      "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings.",
+      "purpose": "Exercise the Rust player controls, direct stylus screen, settings, pause and save states. Tests the exclusive fullscreen controller/touch pages in the correct input mode.",
+      "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings. Stylus input is tested only after switching to the separate touch page; tests switch back without resetting the emulator.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
@@ -144,8 +145,8 @@
     {
       "path": "tools/test/nds-rust-playtest.test.js",
       "change": "M",
-      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM emulator and the existing NDS player UI; verify keyboard-to-ARM9 framebuffer response, stylus forwarding, audio-buffer consumption, save/savestate persistence, pause/resume and both display layouts.",
-      "rationale": "The former painter test core only demonstrated UI wiring. The blocking Chromium job now builds the maintained Rust/WASM core and launches the same committed homebrew diagnostic cartridge through the real player; this remains synthetic 2D/controls evidence, not commercial-game compatibility or physical-device acceptance.",
+      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM emulator and the existing NDS player UI; verify keyboard-to-ARM9 framebuffer response, stylus forwarding, audio-buffer consumption, save/savestate persistence, pause/resume and both display layouts. Tests the exclusive fullscreen controller/touch pages in the correct input mode.",
+      "rationale": "The former painter test core only demonstrated UI wiring. The blocking Chromium job now builds the maintained Rust/WASM core and launches the same committed homebrew diagnostic cartridge through the real player; this remains synthetic 2D/controls evidence, not commercial-game compatibility or physical-device acceptance. Stylus input is tested only after switching to the separate touch page; tests switch back without resetting the emulator.",
       "reuse_check": "Reuses the existing Playwright NDS room harness, shared library/player UI, wasm-bindgen build script, current Rust core and committed self-test ROM; no parallel emulator or ROM library is introduced.",
       "tests": [
         "tools/test/web.test.js"
