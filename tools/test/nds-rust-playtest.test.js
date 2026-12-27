@@ -47,6 +47,7 @@ try{
  check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-layout-side')),'side-by-side dual-screen layout applies');
  await page.locator('#np-screen-layout').selectOption('stacked');
  check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-layout-stacked')),'stacked dual-screen layout applies');
+ await page.click('button:has-text("ตั้งค่า")');
  await page.click('#np-view-screen1');
  check(await page.locator('#np-screen-pair').evaluate(x=>x.classList.contains('np-view-screen1')) && await page.locator('#screen-bottom').evaluate(x=>getComputedStyle(x).display==='none'),'Full Screen 1 shows only the main display');
  await page.click('#np-view-screen2');
@@ -56,6 +57,7 @@ try{
  check(touchHit==='screen-bottom','Full Screen 2 keeps the touch canvas unobstructed by controls');
  await page.click('#np-view-dual');
  check(await page.locator('#screen-top').isVisible() && await page.locator('#screen-bottom').isVisible(),'dual-screen view restores both displays');
+ await page.click('button:has-text("ตั้งค่า")');
  await page.locator('#np-control-mode').selectOption('stick');
  await page.locator('#np-stick-autohide').check();
  await page.locator('#np-graphics-mode').selectOption('performance');
