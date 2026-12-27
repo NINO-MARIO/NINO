@@ -137,6 +137,16 @@ async function openRoomWithGame(browser, base, withOptional) {
       };
       WrappedAudioContext.prototype = NativeAudioContext.prototype;
       window.AudioContext = WrappedAudioContext;
+      // Count AudioBuffer creation across inherited Web Audio prototypes to guard against per-pull churn.
+      let audioProto = WrappedAudioContext.prototype;
+      while (audioProto && typeof audioProto.createBuffer !== 'function') audioProto = Object.getPrototypeOf(audioProto);
+      if (audioProto) {
+        const createBuffer = audioProto.createBuffer;
+        audioProto.createBuffer = function () {
+          window.__audioBufferCreates = (window.__audioBufferCreates || 0) + 1;
+          return createBuffer.apply(this, arguments);
+        };
+      }
     }
   });
   await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
@@ -282,6 +292,12 @@ async function testRefreshRatePacing(browser, base) {
 
     console.log('== 3. sound and screenshot');
     ok((await a.page.evaluate(() => window.__audioCalls || 0)) > 0, 'core audio is pulled every frame');
+    const audioStats = await a.page.evaluate(() => ({
+      pulls: window.__audioCalls || 0,
+      buffers: window.__audioBufferCreates || 0
+    }));
+    ok(audioStats.pulls > audioStats.buffers,
+      'batched audio allocates Web Audio buffers less often than core pulls (' + audioStats.buffers + '/' + audioStats.pulls + ')');
     ok((await a.page.evaluate(() => NDS_PLAYER.audioState())) !== 'none', 'audio context was created on play');
     const [dl] = await Promise.all([a.page.waitForEvent('download'), a.page.click('#np-screenshot')]);
     ok(dl.suggestedFilename().startsWith('NINO-DS-') && dl.suggestedFilename().endsWith('.png'), `screenshot downloads as ${dl.suggestedFilename()}`);

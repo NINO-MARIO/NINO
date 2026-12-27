@@ -179,19 +179,6 @@
       ],
       "preserves": [],
       "current_capabilities": []
-    },
-    {
-      "path": "tools/test/nds-player.test.js",
-      "change": "M",
-      "purpose": "Regress the NDS player controls and verify the obsolete screen-swap toolbar button is absent while audio buffers are batched.",
-      "rationale": "Preserves browser coverage for the user's requested control removal and lower-allocation audio path without relying on unverified real-device frame-rate claims.",
-      "reuse_check": "Extends the existing Playwright fake-core suite and reuses the NDS_PLAYER harness; no additional emulator, audio backend or browser framework is introduced.",
-      "tests": [
-        "tools/test/nds-player.test.js",
-        "tools/test/web.test.js"
-      ],
-      "preserves": [],
-      "current_capabilities": []
     }
   ],
   "policy_base_ref": "main"
