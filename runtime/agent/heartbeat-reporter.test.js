@@ -63,8 +63,16 @@ const { resolveHeartbeatConfig } = require('./heartbeat-config');
   });
   assert.equal(configured.enabled, true);
   assert.equal(configured.agentId, 'worker-production-01');
-  assert.deepEqual(Array.from(configured.egressHosts), ['api.github.com']);
+  assert.deepEqual(Array.from(configured.egressHosts), ['api.github.com', 'registry.example.test']);
   assert.equal(configured.intervalMs, 45000);
+  const browserlessConfig = resolveHeartbeatConfig({
+    NINO_AGENT_REGISTRY_URL: 'https://registry.example.test',
+    NINO_AGENT_REGISTRY_KEY: secret,
+    NINO_RUNTIME_BROWSERLESS_URL: 'https://browserless.example.test',
+  });
+  assert.deepEqual(Array.from(browserlessConfig.egressHosts), [
+    'api.github.com', 'browserless.example.test', 'registry.example.test'
+  ]);
   assert.throws(() => resolveHeartbeatConfig({ NINO_AGENT_REGISTRY_URL: 'https://registry.example.test' }), /must be configured together/);
   assert.throws(() => resolveHeartbeatConfig({ NINO_AGENT_REGISTRY_KEY: secret }), /must be configured together/);
   assert.throws(() => resolveHeartbeatConfig({
@@ -88,7 +96,7 @@ const { resolveHeartbeatConfig } = require('./heartbeat-config');
   assert.throws(() => createHeartbeatReporter({
     url: 'https://registry.example.test', agentId: 'worker-one', secret: 'short',
   }), /32 bytes/);
-  console.log('runtime heartbeat reporter/config: 27 assertions passed');
+  console.log('runtime heartbeat reporter/config: 31 assertions passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
