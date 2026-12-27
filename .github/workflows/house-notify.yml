@@ -33,6 +33,8 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
+      - name: Flexible SVG status dashboard generator regression tests
+        run: node house/status-dashboard-svg.test.js
       - name: Perspective Log and call-budget regression tests
         run: node house/perspective-log.test.js
       - name: Honey Room admission model regression tests
