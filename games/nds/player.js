@@ -147,6 +147,7 @@ var NDS_PLAYER = (function () {
       host.classList.toggle('np-control-dpad', settings.controlMode === 'dpad');
       host.classList.toggle('np-performance', settings.graphics === 'performance');
       host.classList.toggle('np-smooth', settings.graphics === 'smooth');
+      host.classList.toggle('np-preview-hidden', !settings.showPreview);
     }
     var canvases = document.querySelectorAll('.np-screen-canvas');
     for (var i = 0; i < canvases.length; i++) canvases[i].classList.toggle('np-smooth', settings.graphics === 'smooth');
