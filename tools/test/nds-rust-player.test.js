@@ -518,7 +518,8 @@ async function testRefreshRatePacing(browser, base) {
       // มุมคือขอบ: ขอบซ้ายของ L ตรงขอบซ้ายของ LEFT และขอบขวาของ R ตรงขอบขวาของ A
       ok(L.x <= LE.x + 4 && R.x + R.width >= A.x + A.width - 4, 'L is the left corner and R the right corner (edges)');
       ok(cx(SE) < cx(ST) && Math.abs(cy(SE) - cy(ST)) < 4 && cy(SE) > cy(B), 'Select and Start sit together below the face buttons');
-      ok(cx(LE) < cx(X) && cx(X) < cx(RI) + 200, 'the D-pad is on the left half and the face buttons on the right half');
+      const dpadCenter = (cx(LE) + cx(RI)) / 2, faceCenter = (cx(X) + cx(Y) + cx(A) + cx(B)) / 4;
+       ok(dpadCenter < faceCenter, 'the D-pad cluster is left of the face-button cluster');
       await c.page.screenshot({ path: path.join(os.tmpdir(), 'layout-check.png'), fullPage: false });
       await c.ctx.close();
     }
@@ -535,8 +536,8 @@ async function testRefreshRatePacing(browser, base) {
       ok((await c.page.evaluate(() => window.__mask)) === 0, 'background pause releases all held buttons');
       await c.page.evaluate(() => window.dispatchEvent(new Event('nino:foreground')));
       ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'paused', 'foreground does not unexpectedly resume gameplay');
-      await c.page.click('#np-pause');
-      ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'running', 'player resumes only after explicit user input');
+      await c.page.click('#np-play');
+      ok((await c.page.evaluate(() => NDS_PLAYER.status())) === 'running', 'player resumes only after the explicit Play control is pressed');
       await c.ctx.close();
     }
 
