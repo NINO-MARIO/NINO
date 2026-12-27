@@ -297,7 +297,7 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.locator('.np-console').isVisible() && await a.page.locator('.np-bar').isVisible(), 'controller controls and utility dock remain available with either main screen');
     ok(await a.page.locator('#np-view-label').textContent() === 'จอหลัก: จอล่าง', 'view label identifies the lower display as main');
     const touchBox = await a.page.locator('#screen-bottom').boundingBox();
-    const touchX = touchBox.x + touchBox.width * .75, touchY = touchBox.y + touchBox.height * .75;
+    const touchX = touchBox.x + touchBox.width * .5, touchY = touchBox.y + touchBox.height * .5;
     await a.page.mouse.move(touchX, touchY); await a.page.mouse.down();
     await a.page.waitForFunction(() => window.__touch && window.__touch[2] === 1, null, { timeout: 3000 });
     const touchSample = await a.page.evaluate(() => window.__touch);
