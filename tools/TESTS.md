@@ -21,6 +21,12 @@
 | `python3 tools/make-packs.py --check` | 1 | ไฟล์ packs ตรงกับโค้ด |
 | `bash tools/ci-gate.sh` | 32 ขั้น | ประตูที่ GitHub รันหลัง unpack: ไฟล์ที่ต้องมี, check, NOW, packs, เทสต์ node ทั้งหมด (รวมตัดพื้นหลัง GrabCut และเทสต์มิ้ม) |
 
+| `node tools/agent-capability-audit.js` | read-only inventory audit | ตรวจว่าเอเจนต์ทุกตัวมี source path จริง, source-index binding, regression target และ test path ที่มีอยู่; ปฏิเสธการติดป้าย passed/confirmed โดยไม่มี SHA และ evidence reference. ไม่ได้ตรวจ process ออนไลน์ |
+
+### Agent capability and threat regression (Node, no browser)
+
+`node house/test.js` now also runs the offline/mock LLM roster, model-pool and model-search tests; delegate boundary tests; proxy HMAC heartbeat, replay and allowlist tests; runtime heartbeat reporter tests; and the agent-capability-audit negative fixtures. The browser integration workflow additionally runs outbound-host, chat-context wiring and native-model roster regressions. These validate repository code paths, not live provider sessions.
+
 ### GVSI — Visual Situational Intelligence (Node, no browser)
 
 `node tools/test/status-engine.test.js` checks source-to-observation binding, rejection of unknown evidence IDs, XML escaping, SVG active-content rejection, display-confirmed cleanup, preservation of the minimal cleanup audit, and retention of evidence when display is not confirmed. It does not test provider connectivity or prove that an external AI runtime is installed.
