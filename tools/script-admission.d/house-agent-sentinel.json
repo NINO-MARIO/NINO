@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "house/rules.js",
+      "change": "M",
+      "purpose": "Expose live runtime agent inventory as unknown until an authenticated fresh heartbeat exists.",
+      "rationale": "A missing heartbeat must not be reported as zero agents or a clean security state; the House builder needs explicit unknown semantics.",
+      "reuse_check": "Extends the existing House rules used by the status builder and its existing House regression runner; no second state store or agent queue is added.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "js/spam-guard.js",
+      "change": "A",
+      "purpose": "Classify Thai and English spam, affiliate funnels and gambling promotion using independent signal families.",
+      "rationale": "Search results must be screened before model-context formatting while preserving factual anti-gambling education, law, journalism and research.",
+      "reuse_check": "Uses the existing web/research result objects and built-in browser APIs; no network dependency, third-party package or separate search provider is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/web-search.js",
+      "change": "M",
+      "purpose": "Filter external and local search results before preparing snippets for the NINO model context.",
+      "rationale": "The existing search adapters aggregate untrusted provider content; filtering must run after merge so a source cannot bypass moderation via another provider.",
+      "reuse_check": "Reuses existing source result objects, search adapters and window.ninoSpamGuard; no duplicate fetch pipeline or external API is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/research.js",
+      "change": "M",
+      "purpose": "Apply the shared spam and gambling-promotion guard to the full merged classroom research source set.",
+      "rationale": "Research combines web, Stack Exchange and local knowledge sources; every source family must be screened before results are returned for prompt construction.",
+      "reuse_check": "Reuses the shared search guard and existing source merge/quote validation; no extra model call or search provider is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/claude-proxy/agent-sentinel.js",
+      "change": "A",
+      "purpose": "Authenticate per-instance agent heartbeat metadata with HMAC, freshness, anti-replay and capability allowlists.",
+      "rationale": "The shared proxy token does not identify individual runtime instances; a unique configured key per agent is required for actor attribution and unknown-state reporting.",
+      "reuse_check": "Uses Node built-in crypto and bounded in-memory state behind the existing proxy; no database, external identity service or paid runtime is added.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/claude-proxy/server.js",
+      "change": "M",
+      "purpose": "Expose operator-authenticated agent status and signed per-instance heartbeat endpoints on the existing Claude/Gemini proxy.",
+      "rationale": "The proxy is the only observed deployed NINO backend suitable for receiving individual heartbeats without provisioning another service.",
+      "reuse_check": "Extends the existing Node HTTP server, CORS and Bearer authorization helpers; it adds no new service, port, database or endpoint that exposes secrets.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/test/claude-proxy.test.js",
+      "change": "M",
+      "purpose": "Exercise per-instance authentication, replay protection, capability allowlists and redacted agent status through the proxy HTTP interface.",
+      "rationale": "Unit-level helpers alone cannot prove that request routing, authentication headers and server responses enforce the Sentinel contract.",
+      "reuse_check": "Extends the existing Node built-in HTTP fixture and mocked upstream test; no external API or real credential is used.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/heartbeat-reporter.js",
+      "change": "A",
+      "purpose": "Send opt-in signed metadata-only heartbeats from a single trusted persistent runtime worker instance.",
+      "rationale": "The server registry is not useful until a real worker can identify itself with a unique protected key and renew a bounded freshness lease.",
+      "reuse_check": "Uses the existing Node runtime and native crypto/fetch APIs; disabled without complete configuration and does not create a new worker, queue or paid service.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "runtime/agent/heartbeat-reporter.test.js",
+      "change": "A",
+      "purpose": "Verify the reporter's exact HMAC payload, identity headers, safe metadata and stop behavior without network access.",
+      "rationale": "A standalone deterministic test proves request signing and lifecycle behavior before any production key is provisioned.",
+      "reuse_check": "Uses Node built-in assert and an injected fetch stub; it contacts no external endpoint and needs no secrets.",
+      "tests": [
+        "house/test.js"
+      ]
+    }
+  ]
+}
