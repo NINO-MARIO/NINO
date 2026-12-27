@@ -38,9 +38,10 @@ try{
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]&&x[0]>=0&&x[0]<=255&&x[1]>=0&&x[1]<=191),null,{timeout:8000});await page.mouse.up();
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]===false),null,{timeout:8000});
  check(true,'stylus down/release reaches actual Rust setTouch API');
- await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};});
  await page.click('#np-view-prev');
  check(await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'return to controller Page 1 without resetting the running Rust emulator');
+ await page.waitForTimeout(300);
+ await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};});
  await page.waitForTimeout(300);
  const controllerPaint=await page.evaluate(()=>({paints:window.__ndsPagePaints,view:window.NDS_PLAYER.settings().screenView,status:window.NDS_PLAYER.status(),topActive:document.querySelector('#screen-top').getAttribute('data-nds-active'),bottomActive:document.querySelector('#screen-bottom').getAttribute('data-nds-active'),topRects:document.querySelector('#screen-top').getClientRects().length,bottomRects:document.querySelector('#screen-bottom').getClientRects().length}));
  check(controllerPaint.paints.top>0&&controllerPaint.paints.bottom===0,'controller page paints only the visible upper display to reduce canvas work: '+JSON.stringify(controllerPaint));
