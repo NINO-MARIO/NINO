@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "updated_on": "2026-12-27",
-  "snapshot_main_sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+  "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
   "purpose": "Evidence-led threat and capability register for NINO agents, providers, tools, and content pipelines. Threat catalog entries are possible attack classes, not incident claims.",
   "terminology": {
     "rat_label": "หนู is an internal risk label for an agent/actor whose observed behavior violates declared trust or authorization boundaries. It is not a label for a provider, model, person, or agent name by default.",
@@ -191,6 +191,25 @@
         "artifact digest and provenance"
       ],
       "incident_status": "threat_class_documented_not_an_incident_claim"
+    },
+    {
+      "id": "THREAT-RUNTIME-VISIBILITY-001",
+      "category": "runtime_inventory_blind_spot",
+      "description": "House cannot enumerate active agent instances or verify current identity and capabilities because no authenticated live-agent registry/heartbeat source is connected.",
+      "signals": [
+        "stale house/state.json",
+        "missing runtimeAgents snapshot",
+        "missing authenticated heartbeat",
+        "provider request logs unavailable"
+      ],
+      "controls": [
+        "authenticated per-instance heartbeat",
+        "stable runtime/session IDs",
+        "capability grant snapshot",
+        "freshness expiry",
+        "audit log with redacted provenance"
+      ],
+      "incident_status": "confirmed_observability_gap_not_a_confirmed_intruder"
     }
   ],
   "agent_capability_inventory": [
@@ -480,6 +499,7 @@
     "This audit inspects repository source, not the user's localStorage roster, API keys, live provider account, active model session, browser network trace, or device process list.",
     "No agent is confirmed malicious by this snapshot. No live instance can be assigned a confirmed rat label from static source inspection alone.",
     "Capabilities shown are code-path capabilities, not proof that a feature is enabled in the current user session.",
-    "No runtime capability probes or adversarial tests were executed in this documentation pass."
+    "No runtime capability probes or adversarial tests were executed in this documentation pass.",
+    "2026-12-27 live audit: House CI passed 332 assertions, but no live runtime inventory was available. Render log retrieval returned HTTP 503 and metrics were empty. No agent is confirmed malicious; absence of runtime evidence prevents a reliable absence claim."
   ]
 }
