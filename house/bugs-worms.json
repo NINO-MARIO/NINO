@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-27",
+  "definitions": {
+    "bug": "A reproducible defect with an observable incorrect result.",
+    "worm": "A latent or systemic weakness, hidden assumption, cross-component interaction, or edge case that can produce future defects."
+  },
+  "lifecycle": ["open", "investigating", "confirmed", "fix_in_progress", "resolved", "duplicate", "wont_fix"],
+  "active": [],
+  "resolved": []
+}
