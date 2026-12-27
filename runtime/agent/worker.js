@@ -214,6 +214,8 @@ process.once('SIGTERM', () => shutdown('SIGTERM').catch(error => { process.stder
   emitEvent({ type: 'runtime.listening', host, port, state_path: statePath, at: new Date().toISOString() });
 })().catch(async error => {
   process.stderr.write('NINO runtime failed to start: ' + String(error.message || error) + '\n');
+  if (server.listening) await new Promise(resolve => server.close(() => resolve()));
+  if (heartbeatReporter) await heartbeatReporter.stop().catch(() => {});
   await agent.stop().catch(() => {});
   await auditLog.close().catch(() => {});
   process.exitCode = 1;
