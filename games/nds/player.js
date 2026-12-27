@@ -671,6 +671,7 @@ var NDS_PLAYER = (function () {
     playing = true;
     paused = false;
     releaseAll();
+    window.dispatchEvent(new Event('nds:resume'));
     var pb = $('np-pause'), playButton = $('np-play');
     if (pb) { pb.classList.remove('np-on'); pb.setAttribute('aria-pressed', 'false'); }
     if (playButton) { playButton.classList.add('np-on'); playButton.setAttribute('aria-pressed', 'true'); }
@@ -680,6 +681,7 @@ var NDS_PLAYER = (function () {
     if (s2) { s2.disabled = !(canState && typeof core.loadState === 'function'); s2.title = s2.disabled ? 'แกนนี้ยังไม่รองรับการโหลดสถานะ' : ''; }
     audioAvailable = false;
     applySettings();
+    if (playing && !paused) window.dispatchEvent(new Event('nds:resume'));
   }
   function unlockLandscape() {
     try { var orientation = window.screen && window.screen.orientation; if (orientation && typeof orientation.unlock === 'function') orientation.unlock(); } catch (e) {}
