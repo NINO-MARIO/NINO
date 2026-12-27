@@ -9,7 +9,7 @@ The SVG generator is shared by Node and browser through house/status-dashboard-s
 - File view: download the same generated source as nino-status-dashboard.svg.
 - All three are derived from one validated model and one SVG string. No separately maintained visual/source copies.
 
-Open house/status-dashboard-viewer.html with house/status-dashboard-svg.js beside it. Load a JSON model through the file picker. The preview tab must show the image; the source tab must show copyable XML. A blank model intentionally shows an empty dashboard, not invented live status.
+Open house/status-dashboard-viewer.html with house/status-dashboard-svg.js beside it. The file picker accepts either a status model or the canonical house/bugs-worms.json ledger directly; bug and worm records are mapped into separate, labeled dashboard rows, including struck-through resolved history in the source/report views. The preview tab must show the image; the source tab must show copyable XML. A blank model intentionally shows an empty dashboard, not invented live status.
 
 ## Evidence boundary
 
@@ -17,4 +17,4 @@ The generator formats supplied data; it does not query GitHub or verify claims. 
 
 ## Regression
 
-Run node house/status-dashboard-svg.test.js and node house/status-dashboard-viewer.test.js. CI also parses a generated SVG as XML.
+Run node house/status-dashboard-svg.test.js and node house/status-dashboard-viewer.test.js. The trusted Playwright browser regression additionally loads bugs-worms.json and proves that BUG/WORM records appear in the actual rendered SVG image, while source and download remain separate. CI also parses a generated SVG as XML.
