@@ -6,7 +6,7 @@
   "audit_status": "detection_controls_implemented_runtime_inventory_unconfigured",
   "summary": {
     "agent_components_in_inventory": 11,
-    "source_records": 37,
+    "source_records": 38,
     "regression_cases": 30,
     "confirmed_malicious_agents": 0,
     "confirmed_spam_samples": 0,
@@ -30,7 +30,7 @@
     {
       "id": "VAL-AGENT-SENTINEL-CODE",
       "status": "implemented_pending_ci",
-      "method": "Candidate adds per-instance HMAC-SHA256 heartbeat, timestamp freshness, nonce replay defense, exact provider/model binding, server-side capability/context/egress allowlists, operator-only status, and metadata-only opt-in runtime reporter."
+      "method": "Candidate adds per-instance HMAC-SHA256 heartbeat, timestamp freshness, nonce replay defense, exact provider/model binding, server-side capability/context/egress allowlists, a separate operator status token, and an opt-in reporter whose identity is the actual runtime agent ID."
     },
     {
       "id": "VAL-AGENT-RUNTIME-CAPABILITY",
@@ -40,7 +40,7 @@
     {
       "id": "VAL-AGENT-SENTINEL-TESTS",
       "status": "pending_ci",
-      "method": "Candidate tests valid HMAC, forged signature, replay, capability overclaim, provider/model mismatch, context-class overclaim, status privacy, and reporter signing/shutdown. Exact-head execution remains pending."
+      "method": "Candidate tests valid HMAC, forged signature, replay, capability overclaim, provider/model mismatch, context-class overclaim, status-token isolation, reporter signing/shutdown, paired configuration, runtime identity binding and derived known egress destinations. Exact-head CI remains pending."
     },
     {
       "id": "VAL-SPAM-INGESTION",
@@ -121,6 +121,11 @@
       "id": "VAL-SPAM-CONFIDENCE-LABEL",
       "status": "implemented_pending_ci",
       "method": "Deterministic classifier now emits high_confidence_spam rather than confirmed_spam. The source-level incident ledger remains the only place a confirmed finding can be recorded after provenance and independent review. Regression added; exact-head CI pending."
+    },
+    {
+      "id": "VAL-RUNTIME-IDENTITY-EGRESS",
+      "status": "implemented_pending_ci",
+      "method": "A pure heartbeat-config resolver now derives the reported ID from NINO_RUNTIME_AGENT_ID (the worker's own identity) and ensures the GitHub API, registry host, optional Browserless and explicitly configured egress destinations are not silently omitted. Existing runtime heartbeat tests cover this resolver."
     }
   ],
   "limitations": [
