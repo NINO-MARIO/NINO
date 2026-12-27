@@ -192,7 +192,7 @@ function makeTempRepo() {
   fs.writeFileSync(path.join(dir, 'tools', 'lanes.json'), JSON.stringify({ lanes: {} }));
   fs.writeFileSync(path.join(dir, 'skills', 'manifest.json'), JSON.stringify([]));
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><script src="js/sharded.js"></script>');
-  fs.writeFileSync(path.join(dir, 'js', 'sharded.js'), 'const shardedRoleFixture = true;\\n');
+  fs.writeFileSync(path.join(dir, 'js', 'sharded.js'), 'const shardedRoleFixture = true;');
   const markdown = codemap.build(dir);
   assert.ok(markdown.includes('| `js/sharded.js` | role from a file-role shard |'),
     'CODEMAP must resolve roles from sharded registries');
