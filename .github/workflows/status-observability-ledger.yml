@@ -33,12 +33,19 @@ jobs:
           const lists = [x.active_bugs, x.active_worms, x.resolved_bugs, x.resolved_worms];
           const required = x.record_schema.required;
           if (x.schema_version !== 1 || lists.some(v => !Array.isArray(v))) throw new Error('Invalid ledger collections');
-          for (const list of lists) for (const item of list) {
-            for (const key of required) if (item[key] === undefined || item[key] === null) throw new Error('Missing ' + key + ' on ' + item.id);
+          const seen = new Set();
+          for (let index = 0; index < lists.length; index++) for (const item of lists[index]) {
+            for (const key of required) if (item[key] === undefined || item[key] === null || item[key] === '') throw new Error('Missing ' + key + ' on ' + item.id);
+            if (!x.record_schema.status.includes(item.status)) throw new Error('Unsupported status on ' + item.id);
+            if (!Array.isArray(item.evidence) || item.evidence.length === 0) throw new Error('Evidence required on ' + item.id);
+            if (seen.has(item.id)) throw new Error('Duplicate ledger ID: ' + item.id);
+            seen.add(item.id);
+            if (index < 2 && item.status === 'resolved') throw new Error('Resolved item must leave active collections: ' + item.id);
+            if (index >= 2 && item.status !== 'resolved') throw new Error('Resolved collections require resolved status: ' + item.id);
           }
           if (x.active_bugs.some(v => v.type !== 'bug') || x.resolved_bugs.some(v => v.type !== 'bug') ||
               x.active_worms.some(v => v.type !== 'worm') || x.resolved_worms.some(v => v.type !== 'worm')) throw new Error('Ledger type/collection mismatch');
-          console.log('PASS bug/worm ledger schema and active/resolved type separation');
+          console.log('PASS bug/worm schema, evidence, unique IDs, and active/resolved lifecycle');
           NODE
       - name: Generate and parse SVG
         run: |
