@@ -49,4 +49,4 @@ flowchart LR
 - Keep a single validated model as the source for both outputs. Never hand-maintain separate preview and source versions.
 - Validate XML escaping, allowed URL schemes, explicit status labels, and evidence references before display.
 - Distinguish source generated, preview rendered, and file saved; each requires its own confirmation.
-- See [Flexible SVG Status Reporting](FLEXIBLE_SVG_STATUS_REPORTING.md) and `house/status-dashboard-svg.js`.
+- See [Flexible SVG Status Reporting](../../../../docs/FLEXIBLE_SVG_STATUS_REPORTING.md) and `../../../../house/status-dashboard-svg.js`.
