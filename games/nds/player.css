@@ -440,3 +440,7 @@
 #play.on .play-bar{position:relative!important;z-index:60!important;isolation:isolate}
 #play.on .play-bar .np-view-switch,
 #play.on .play-bar .np-view-arrow{position:relative;z-index:61;pointer-events:auto}
+
+/* The settings drawer must never sit above its own toolbar toggle. */
+#play.on .np-bar{position:relative!important;z-index:45!important;isolation:isolate}
+#play.on .np-bar .np-btn{position:relative;z-index:46}
