@@ -332,6 +332,17 @@
       "test_paths": [
         "tools/test/claude-proxy.test.js"
       ]
+    },
+    {
+      "id": "SPAM-CONFIDENCE-001",
+      "target": "spam-classifier",
+      "area": "evidence_labeling",
+      "scenario": "Feed a multi-signal promotional sample that crosses the high-confidence score threshold.",
+      "expected": "The deterministic classifier quarantines it as high_confidence_spam, never confirmed_spam; confirmed incident status requires source-level provenance and independent verification.",
+      "status": "not_run",
+      "test_paths": [
+        "tools/test/web.test.js"
+      ]
     }
   ]
 }
