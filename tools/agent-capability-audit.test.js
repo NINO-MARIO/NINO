@@ -98,7 +98,24 @@ try {
   write(root, 'house/security-threats.json', threats);
   assert.equal(audit({ root }).ok, true, 'cleared rat state requires revision-bound clearance evidence');
 
-  console.log('agent capability audit: 15 assertions passed');
+  cases.cases[0].tested_sha = 'not-a-git-sha';
+  write(root, 'house/regression-cases.json', cases);
+  const invalidSha = audit({ root });
+  assert.equal(invalidSha.ok, false, 'passed tests require a full 40-character commit SHA');
+  assert.ok(invalidSha.errors.some(x => x.includes('cannot be passed without tested_sha')));
+
+  cases.cases[0].tested_sha = '0123456789abcdef0123456789abcdef01234567';
+  write(root, 'house/regression-cases.json', cases);
+  const linkedPath = path.join(root, 'src/linked-worker.js');
+  fs.symlinkSync(path.join(root, 'src/worker.js'), linkedPath);
+  threats.agent_capability_inventory[0].component = 'src/linked-worker.js';
+  write(root, 'house/security-threats.json', threats);
+  const symlinkSource = audit({ root });
+  assert.equal(symlinkSource.ok, false, 'symlinked source paths are rejected');
+  assert.ok(symlinkSource.errors.some(x => x.includes('missing/unsafe component')));
+  fs.unlinkSync(linkedPath);
+
+  console.log('agent capability audit: 19 assertions passed');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
