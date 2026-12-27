@@ -5,6 +5,7 @@
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.
 - `observed_at`: `2026-12-27T03:12:56Z` (GitHub Actions run #2459 latest observed update; repository refs and PR inventory re-fetched immediately before this checkpoint).
+- Checkpoint delivery: [PR #512](https://github.com/NINO-MARIO/NINO/pull/512), documentation-only; its merge commit is recorded only after GitHub confirms the merge.
 - Authority: live `refs/heads/main`; historical snapshots below are archival only. See [Main-Anchored Checkpoint Synchronization Policy](docs/MAIN_ANCHORED_CHECKPOINT_POLICY.md).
 - Open PR inventory at capture: **0 open PRs**. The checkpoint-policy branch/PR created to deliver this update is a separate documentation delta and is not part of the pre-change inventory.
 - Recent merges:
