@@ -57,7 +57,7 @@ var NDS_PLAYER = (function () {
       fan: '<path class="np-fan-petal" d="M16 15C10 13 9 5 14 4c4-1 5 5 2 11z"/><path class="np-fan-petal" d="M17 16c2-6 10-7 11-2 1 4-5 5-11 2z"/><path class="np-fan-petal" d="M16 17c6 2 7 10 2 11-4 1-5-5-2-11z"/><path class="np-fan-petal" d="M15 16C13 22 5 23 4 18c-1-4 5-5 11-2z"/><circle cx="16" cy="16" r="3"/>',
       gear: '<path d="M13 3h6l1 4 3 1 3-2 3 5-3 3v4l3 3-3 5-4-2-3 1-1 4h-6l-1-4-3-1-3 2-3-5 3-3v-4l-3-3 3-5 4 2 3-1z"/><circle cx="16" cy="16" r="5"/>',
       reset: '<circle cx="16" cy="17" r="11"/><path d="M16 7V3l5 3-5 3"/><path class="np-reset-needle" d="M16 17l6-7"/><circle cx="16" cy="17" r="2"/>',
-      stick: '<path d="M16 3c-4 0-5 5 0 10 5-5 4-10 0-10zM29 16c0-4-5-5-10 0 5 5 10 4 10 0zM16 29c4 0 5-5 0-10-5 5-4 10 0 10zM3 16c0 4 5 5 10 0-5-5-10-4-10 0z"/><circle cx="16" cy="16" r="3"/>';
+      stick: '<path d="M16 3c-4 0-5 5 0 10 5-5 4-10 0-10zM29 16c0-4-5-5-10 0 5 5 10 4 10 0zM16 29c4 0 5-5 0-10-5 5-4 10 0 10zM3 16c0 4 5 5 10 0-5-5-10-4-10 0z"/><circle cx="16" cy="16" r="3"/>',
       monitor: '<rect x="3" y="5" width="26" height="19" rx="3"/><path d="M11 29h10M16 24v5"/>'
     };
     return start + (icons[name] || icons.monitor) + end;
