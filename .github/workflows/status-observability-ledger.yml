@@ -26,7 +26,7 @@ jobs:
       - name: SVG viewer separation regression
         run: node house/status-dashboard-viewer.test.js
       - name: Validate issue ledger schema
-        run: node -e "const x=require('./house/bugs-worms.json'); if(x.schema_version!==1 || !Array.isArray(x.active) || !Array.isArray(x.resolved)) process.exit(1)"
+        run: node -e "const x=require('./house/bugs-worms.json'); if(x.schema_version!==1 || !Array.isArray(x.active_bugs) || !Array.isArray(x.active_worms) || !Array.isArray(x.resolved_bugs) || !Array.isArray(x.resolved_worms)) process.exit(1)"
       - name: Generate and parse SVG
         run: |
           node - <<'NODE'
