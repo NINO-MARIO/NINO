@@ -172,8 +172,8 @@
  gap:10px!important;pointer-events:none!important;z-index:35!important;
 }
 #play.on .np-console>.np-shoulder .np-btn{
- display:flex!important;flex:0 0 clamp(94px,13vw,158px)!important;
- width:clamp(94px,13vw,158px)!important;min-width:0!important;max-width:clamp(94px,13vw,158px)!important;
+ display:flex!important;flex:0 0 clamp(88px,12vw,140px)!important;
+ width:clamp(88px,12vw,140px)!important;min-width:0!important;max-width:clamp(88px,12vw,140px)!important;
  height:clamp(34px,5.5vh,46px)!important;min-height:0!important;max-height:46px!important;
  padding:4px 12px!important;gap:9px!important;align-items:center!important;justify-content:center!important;
  border:2px solid #b5a0ed!important;border-radius:999px!important;color:#fff!important;
@@ -193,7 +193,7 @@
 #play.on .np-console>#np-controls>#np-dpad,
 #play.on .np-console>#np-controls>#np-face{
  position:absolute!important;top:53%!important;left:auto!important;right:auto!important;
- width:clamp(138px,19vw,190px)!important;height:auto!important;aspect-ratio:1!important;
+ width:clamp(104px,14vw,150px)!important;height:auto!important;aspect-ratio:1!important;
  margin:0!important;padding:0!important;
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
  grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:0!important;
