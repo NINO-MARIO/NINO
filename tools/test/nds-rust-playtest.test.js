@@ -25,6 +25,8 @@ try{
  await color(page,'green');await page.keyboard.down('x');await color(page,'red');await page.keyboard.up('x');await color(page,'green');
  await page.keyboard.down('ArrowRight');await color(page,'blue');await page.keyboard.up('ArrowRight');await color(page,'green');
  check(await page.locator('#screen-top').evaluate(c=>{const p=c.getContext('2d').getImageData(100,100,1,1).data;return p[3]===255&&p[0]<12&&p[1]>240&&p[2]<12;}),'real framebuffer reaches visible top-screen canvas');
+ await page.click('#np-view-next');
+ check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').evaluate(x=>getComputedStyle(x).display==='none'),'touch input is tested on the separate Page 2 only');
  await page.locator('#screen-bottom').scrollIntoViewIfNeeded();
  await page.evaluate(()=>{const c=window.ndsCore,send=c.setTouch.bind(c);window.__rustTouchCalls=[];c.setTouch=function(x,y,d){window.__rustTouchCalls.push([x,y,d]);return send(x,y,d);};});
  const b=await page.locator('#screen-bottom').boundingBox();if(!b)throw new Error('bottom screen is not visible');
@@ -32,6 +34,8 @@ try{
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]&&x[0]>=0&&x[0]<=255&&x[1]>=0&&x[1]<=191),null,{timeout:8000});await page.mouse.up();
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]===false),null,{timeout:8000});
  check(true,'stylus down/release reaches actual Rust setTouch API');
+ await page.click('#np-view-prev');
+ check(await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'return to controller Page 1 without resetting the running Rust emulator');
  const a=await page.evaluate(()=>({len:window.ndsCore.audioBuffer().length,stereo:window.ndsCore.audioBuffer().length%2===0,calls:window.NDS_PLAYER.audioCalls()}));
  check(a.len>=1500&&a.len<=1700&&a.stereo,'Rust core returns expected 48 kHz stereo buffer; fixture is silent');
  check(a.calls>0,'player consumes actual Rust audio buffers');
