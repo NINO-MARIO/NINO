@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: status-observability-\${{ github.ref }}
+  group: status-observability-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   validate:
