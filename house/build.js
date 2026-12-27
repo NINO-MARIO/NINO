@@ -281,7 +281,7 @@ function markdown(state) {
       lines.push('- **[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + '** (' + markdownText(item.status) + ') — ' + markdownText(item.summary));
     });
     ledger.resolved_bugs.concat(ledger.resolved_worms).forEach(item => {
-      lines.push('- ~~[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + ' — ' + markdownText(item.summary) + '~~ (resolved; revision ' + markdownText(item.revision || 'not recorded') + ')');
+      lines.push('- ~~[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + markdownText(item.id) + ' — ' + markdownText(item.summary) + '~~ (resolved; revision ' + markdownText(item.resolved_at || 'date not recorded') + '; revision ' + markdownText(item.revision || 'not recorded') + ')');
     });
     if (!bugCount && !wormCount && !resolvedCount) lines.push('- ทะเบียนยังไม่มีรายการ; ไม่ได้แปลว่าไม่มีปัญหา');
   } else {
