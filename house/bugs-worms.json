@@ -136,7 +136,7 @@
           "detail": "The run_js implementation removes selected APIs inside a Web Worker, then evaluates model-provided source with new Function. The Worker is terminated on timeout, but this is not a hardened isolation boundary or independent process/OS sandbox. No evidence of exploitation or unauthorized use was observed."
         }
       ],
-      "revision": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
+      "revision": "5d0d23035d86e19edd730e75fc602f1320209361",
       "owner": "agent-security-and-provenance",
       "next_step": "Keep live instance inventory UNKNOWN until authenticated per-instance heartbeat and provider adapters are provisioned. Separately review whether run_js should be restricted to a purpose-built interpreter or hardened isolated runtime; add adversarial boundary tests before describing it as a sandbox."
     },
