@@ -3,8 +3,10 @@
 ## Current operational checkpoint — 2026-12-27 (verified after PR #508 merge)
 
 - Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.
+- `observed_at`: `2026-12-27T03:22:54.485Z` (UTC).
 - Main SHA at the last application-code merge: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (PR #508). This PR #513 carries the operational checkpoint refresh plus the main-anchored checkpoint policy; it is documentation-only and does not change application source. Always fetch live `main` at session start.
-- Open application PR inventory at the snapshot: zero. The documentation-only checkpoint delivery is [PR #513](https://github.com/NINO-MARIO/NINO/pull/513); it is not an application work item. No new Issues or task cards were created for the Watchdog repairs.
+- Open PR inventory at snapshot time: 1 — [PR #513](https://github.com/NINO-MARIO/NINO/pull/513), open, non-draft, base `main` at `8c5ba2879d821e28f1700e7fb44543582aa64b3e`, observed head `6ad19fd141bd8991768cbb48d0d821bf83efc2f8`; it is a documentation-only checkpoint delivery, not an application work item. At `observed_at`, exact-head checks were in progress/rerunning after policy synchronization; re-fetch live checks before merge. Open application PR inventory: zero. No new Issues or task cards were created.
 - Watchdog repair chain:
   - [PR #507](https://github.com/NINO-MARIO/NINO/pull/507) merged as `00a2b120654563835ea30629775021fc2b9e6687` (NDS real Rust/WASM player integration and Android/Flux-Sim guard repair).
   - [PR #509](https://github.com/NINO-MARIO/NINO/pull/509) merged as `ab7191214972ed12b6827e9bd3666813d6c7b113` (repair undeclared live-main SHA variable; add executable event-path tests and Watchdog/conveyor policies).
