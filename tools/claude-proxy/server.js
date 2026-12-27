@@ -136,6 +136,7 @@ function createServer(opts = {}) {
     const apiKey = opts.apiKey !== undefined ? opts.apiKey : process.env.ANTHROPIC_API_KEY;
     const geminiKey = opts.geminiKey !== undefined ? opts.geminiKey : process.env.GEMINI_API_KEY;
     const token = opts.token !== undefined ? opts.token : process.env.PROXY_TOKEN;
+    const statusToken = opts.statusToken !== undefined ? opts.statusToken : process.env.NINO_AGENT_STATUS_TOKEN;
     const upstream = opts.upstream || UPSTREAM;
     const geminiBase = opts.geminiUpstream || GEMINI_UPSTREAM;
     if (!token)
@@ -156,7 +157,8 @@ function createServer(opts = {}) {
                 return sendJson(res, 200, { ok: true });
             if (path === '/v1/agents/status') {
                 if (req.method !== 'GET') return sendJson(res, 405, { error: 'method not allowed' });
-                if (!authorized(req, token)) return sendJson(res, 401, { error: 'unauthorized' });
+                if (!statusToken) return sendJson(res, 503, { error: 'agent_status_auth_not_configured' });
+                if (!authorized(req, statusToken)) return sendJson(res, 401, { error: 'unauthorized' });
                 return sendJson(res, 200, { ok: true, registry: agentSentinel.snapshot() });
             }
             if (path === '/v1/agents/heartbeat') {
