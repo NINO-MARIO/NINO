@@ -61,9 +61,8 @@ try{
  await page.click('#np-state-load');await page.waitForFunction(()=>/โหลดสถานะแล้ว/.test(document.querySelector('#toast').textContent),null,{timeout:10000});
  await page.click('#np-pause');await page.waitForFunction(()=>document.querySelector('#fps').textContent==='หยุดอยู่',null,{timeout:5000});
  await page.click('#np-play');await page.waitForFunction(()=>window.NDS_PLAYER.status()==='running',null,{timeout:5000});
- await page.click('#np-settings');
- await page.locator('#np-control-mode').selectOption('stick');
- await page.click('#np-settings');
+ check(await page.locator('#play').evaluate(x=>x.classList.contains('np-control-dpad')),'reference layout starts with D-pad mode');
+ check(await page.locator('#np-dpad').evaluate(x=>getComputedStyle(x).opacity==='1'),'D-pad remains fully visible in the default controller page');
  await page.setViewportSize({width:844,height:390});
 
  const viewport = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, r: (() => { const r=document.querySelector('#play').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), tv: (() => { const r=document.querySelector('.np-tv').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), game: (() => { const r=document.querySelector('#screen-top').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), controls: (() => { const r=document.querySelector('.np-console').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() }));
