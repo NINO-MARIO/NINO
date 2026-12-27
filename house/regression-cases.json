@@ -310,6 +310,17 @@
       "test_paths": [
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "id": "HOUSE-CAPABILITY-AUDIT-001",
+      "target": "house-agent-capability-audit",
+      "area": "inventory_integrity",
+      "scenario": "Validate the House agent inventory, source index, regression test paths, and evidence status before reporting coverage.",
+      "expected": "The audit accepts complete source/test bindings but rejects missing test paths, source gaps, and passed or confirmed statuses without revision-bound evidence.",
+      "status": "not_run",
+      "test_paths": [
+        "tools/agent-capability-audit.test.js"
+      ]
     }
   ]
 }
