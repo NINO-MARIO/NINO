@@ -31,6 +31,16 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "house/status-dashboard-browser.test.js",
+      "change": "A",
+      "purpose": "Verify the actual Chromium-rendered SVG preview, separate source tab, JSON model loading, and downloadable SVG artifact.",
+      "rationale": "Static HTML assertions cannot prove the image is actually rendered by a browser; this integration test verifies naturalWidth, view visibility, source text, and download behavior.",
+      "reuse_check": "Uses the repository's existing Playwright installation in the browser CI job; no new dependency or application runtime permission.",
+      "tests": [
+        ".github/workflows/house-notify.yml"
+      ]
     }
   ]
 }
