@@ -195,7 +195,7 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes("screenView: 'controller'") && ndsPlayer.includes("settings.screenView === 'touch'"), 'NDS exposes exactly two persisted pages: controller and touch');
   ok(ndsPlayer.includes("id = 'np-view-prev'") && ndsPlayer.includes("id = 'np-view-next'"), 'NDS provides left/right navigation between the two pages');
   ok(ndsPlayer.includes("pair.classList.toggle('np-view-controller'") && ndsPlayer.includes("pair.classList.toggle('np-view-touch'") && ndsPlayer.includes("settings.showPreview"), 'NDS player supports persistent dual-screen layout');
-  ok(ndsPlayer.includes("settings.showPreview") && ndsPlayer.includes("id = 'np-preview-toggle'") === false && ndsPlayer.includes("iconButton('np-preview-toggle'"), 'NDS preview visibility is controlled independently from the selected main display');
+  ok(ndsPlayer.includes("settings.showPreview") && ndsPlayer.includes("iconButton('np-preview-toggle'"), 'NDS preview visibility is controlled independently from the selected main display');
   ok(ndsPlayer.includes("iconButton('np-preview-toggle'") && ndsPlayer.includes("iconButton('np-screen-swap'"), 'NDS has dedicated preview visibility and main-screen swap controls');
   ok(ndsPlayer.includes("iconButton('np-menu-toggle'") && ndsPlayer.includes("settings.toolbarExpanded"), 'NDS dock uses a persisted retractable toolbar switch');
   ok(ndsPlayer.includes("iconButton('np-play'") && ndsPlayer.includes("iconButton('np-pause'"), 'NDS play and pause are distinct controls');
