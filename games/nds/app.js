@@ -4,7 +4,7 @@ var W=256,H=384,DB='nds-library',ST='kv',MAX_ZIP=64*1024*1024;
 var SPINE=['#f28ab2','#7fe7ff','#8fd3b0','#f2c275','#c9a8f5','#f26d78','#79c0ff'];
 /* Nintendo DS runs at ~59.826 Hz; do not tie emulation speed to a 90/120 Hz display. */
 var NDS_FRAME_MS=1000/59.826098, NDS_MAX_FRAME_STEPS=3;
-var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,playId:null,frameAt:null,frameDebt:0,opening:false,openToken:0};
+var S={roms:[],core:null,coreErr:'',raf:0,fpsAt:0,fpsN:0,fps:0,ctx:null,img:null,topCtx:null,bottomCtx:null,topCanvas:null,bottomCanvas:null,playId:null,frameAt:null,frameDebt:0,opening:false,openToken:0};
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
@@ -189,8 +189,12 @@ function tick(t){
       S.img.data.set(S.core.framebuffer());
       /* Upload and split only when the DS core produced a new emulated frame. */
       S.ctx.putImageData(S.img,0,0);
-      if(S.topCtx&&S.bottomCtx){
+      /* Draw only the active DS page. The hidden canvas is not painted, saving
+         one full canvas upload per emulated frame on the exclusive two-page UI. */
+      if(S.topCtx&&S.topCanvas&&S.topCanvas.getClientRects().length){
         S.topCtx.drawImage(S.ctx.canvas,0,0,W,H/2,0,0,W,H/2);
+      }
+      if(S.bottomCtx&&S.bottomCanvas&&S.bottomCanvas.getClientRects().length){
         S.bottomCtx.drawImage(S.ctx.canvas,0,H/2,W,H/2,0,0,W,H/2);
       }
     }
@@ -382,6 +386,7 @@ function init(){
   S.ctx=cv.getContext('2d');
   S.img=S.ctx.createImageData(W,H);
   var top=$('screen-top'),bottom=$('screen-bottom');
+  S.topCanvas=top;S.bottomCanvas=bottom;
   S.topCtx=top&&top.getContext('2d');
   S.bottomCtx=bottom&&bottom.getContext('2d');
   bind();
