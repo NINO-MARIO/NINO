@@ -26,11 +26,11 @@ async function seedRom(page,rom){const encoded=Buffer.from(rom).toString('base64
   await page.click('#shelf [data-play]');await sleep(500);
   ok(await page.$eval('#play',e=>e.classList.contains('on')),'game opens without external BIOS or firmware');
   ok((await page.evaluate(()=>window.__biosCalls||0))===0,'room does not attempt to load external BIOS files');
-  ok(await page.isVisible('#screen-top')&&!await page.isVisible('#screen-bottom'),'Page 1 shows only the main game display beside its controller');
-  await page.click('#np-view-next');
-  ok(await page.isVisible('#screen-bottom')&&!await page.isVisible('#screen-top'),'Page 2 switches to the separate full-screen touch display');
-  await page.click('#np-view-prev');
-  ok(await page.isVisible('#screen-top')&&!await page.isVisible('#screen-bottom'),'Page 1 restores the controller display without restarting the game');
+  ok(await page.isVisible('#screen-top')&&await page.isVisible('#screen-bottom'),'main game display and reciprocal preview are both visible');
+  await page.click('#np-screen-swap');
+  ok(await page.isVisible('#screen-bottom')&&await page.isVisible('#screen-top')&&await page.locator('#screen-bottom').evaluate(x=>x.classList.contains('np-main-screen')),'screen swap promotes the lower touchscreen while keeping the upper preview');
+  await page.click('#np-screen-swap');
+  ok(await page.isVisible('#screen-top')&&await page.isVisible('#screen-bottom')&&await page.locator('#screen-top').evaluate(x=>x.classList.contains('np-main-screen')),'screen swap restores the upper display without restarting the game');
   ok(errors.length===0,'no browser errors ('+errors.slice(0,2).join(' | ')+')');
   await ctx.close();
  }finally{await browser.close();srv.close();}
