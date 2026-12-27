@@ -34,7 +34,7 @@ try{
  await page.click('#np-preview-toggle');
  check(await page.locator('#screen-bottom').evaluate(c=>c.getAttribute('data-nds-active')==='false'&&getComputedStyle(c).display==='none'),'hiding the preview disables its canvas painting');
  await page.click('#np-preview-toggle');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#screen-bottom').isVisible()&&await page.locator('#screen-top').isVisible()&&await page.locator('#screen-bottom').evaluate(c=>c.classList.contains('np-main-screen')),'screen swap promotes the lower touchscreen while keeping the upper preview');
  await page.locator('#screen-bottom').scrollIntoViewIfNeeded();
  await page.evaluate(()=>{const c=window.ndsCore,send=c.setTouch.bind(c);window.__rustTouchCalls=[];c.setTouch=function(x,y,d){window.__rustTouchCalls.push([x,y,d]);return send(x,y,d);};});
@@ -43,7 +43,7 @@ try{
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]&&x[0]>=0&&x[0]<=255&&x[1]>=0&&x[1]<=191),null,{timeout:8000});await page.mouse.up();
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]===false),null,{timeout:8000});
  check(true,'stylus down/release reaches actual Rust setTouch API');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#screen-top').isVisible()&&await page.locator('.np-console').isVisible(),'screen swap returns to the upper display without resetting the running Rust emulator');
  await page.waitForTimeout(300);
  await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};});
@@ -73,7 +73,7 @@ try{
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').isVisible(),'Page 1 keeps the opposite touchscreen visible as a preview beside the controls');
  check(await page.locator('#np-preview-toggle').getAttribute('aria-pressed')==='true' && await page.locator('#np-screen-swap').count()===0,'preview visibility control remains while redundant screen-swap button is removed');
  await page.screenshot({path:path.join(OUT,'01-controller-page.png'),fullPage:true});
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('#screen-top').isVisible(),'screen swap makes the lower touchscreen main and keeps the upper preview');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').isVisible(),'touchscreen main mode keeps the game controls and retractable dock available');
  const touchFill=await page.evaluate(()=>{const c=document.querySelector('#screen-bottom').getBoundingClientRect();return Math.abs(c.width/c.height-4/3)<.02 && c.width>200 && c.height>140;});
@@ -83,7 +83,7 @@ try{
  const fullTouch = await page.locator('#screen-bottom').boundingBox();
  const touchHit = await page.evaluate(({x,y})=>{const el=document.elementFromPoint(x,y);return el&&el.id;},{x:fullTouch.x+fullTouch.width*.5,y:fullTouch.y+fullTouch.height*.5});
  check(touchHit==='screen-bottom','Page 2 touchscreen is unobstructed and responds to the stylus');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')) && await page.locator('.np-console').isVisible() && await page.locator('#screen-bottom').isVisible(),'screen swap returns to the upper main display with its reciprocal preview');
  await page.screenshot({path:path.join(OUT,'03-controller-return.png'),fullPage:true});
  await page.click('#np-settings');
@@ -120,9 +120,9 @@ try{
  const controlSides=await page.evaluate(()=>{const a=document.querySelector('#np-dpad').getBoundingClientRect(),b=document.querySelector('#np-face').getBoundingClientRect();return a.x+a.width<b.x;});
  check(controlSides,'landscape layout keeps D-pad on the left and ABXY on the right');
  await page.setViewportSize({width:390,height:844});
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('#screen-bottom').isVisible() && await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'portrait touchscreen main mode retains the preview and touch controls');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(/จอสัมผัส.*มี/.test(await page.locator('#np-support').innerText()),'settings report actual stylus API');
  await page.screenshot({path:path.join(OUT,'real-rust-player.png'),fullPage:true});
  await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('on'),null,{timeout:5000});

@@ -347,9 +347,9 @@ async function testRefreshRatePacing(browser, base) {
     ok((await a.page.evaluate(() => window.__resets || 0)) === 1, 'reset button calls core.reset once');
     await a.page.keyboard.down('KeyZ');
     await sleep(120);
-    await a.page.keyboard.press('Escape');
+    const backHandled = await a.page.evaluate(() => window.ndsBack());
     await sleep(200);
-    ok(!(await a.page.$eval('#play', el => el.classList.contains('on'))), 'the exit button closes the game');
+    ok(backHandled === true && !(await a.page.$eval('#play', el => el.classList.contains('on'))), 'native back bridge closes the game');
     ok((await a.page.evaluate(() => window.__mask)) === 0, 'closing clears the keys sent to the core');
     ok(a.errs.length === 0, 'no page errors (' + a.errs.slice(0, 2).join(' | ') + ')');
     await a.ctx.close();
@@ -395,11 +395,12 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(900);
       const loaded = await c.page.evaluate(() => window.__loaded);
       ok(loaded && saved && loaded[0] === saved[0] && loaded[1] === 7 && loaded[2] === 512, `save loaded after reload (${JSON.stringify(loaded)})`);
-      await c.page.keyboard.press('Escape');
+      const cBackHandled = await c.page.evaluate(() => window.ndsBack());
       await sleep(200);
       const removedId = await c.page.getAttribute('#shelf [data-play]', 'data-play');
       await c.page.click('#shelf [data-del]');
       await sleep(700);
+      ok(cBackHandled === true, 'native back bridge closes the game before cartridge removal');
       ok((await idbKv(c.page, 'save:' + removedId)) === undefined, 'the removed cartridge save is deleted');
       ok((await idbKv(c.page, 'rom:' + removedId)) === undefined, 'the removed cartridge itself is deleted');
       ok(c.errs.length === 0, 'no page errors in the save and touch flow (' + c.errs.slice(0, 2).join(' | ') + ')');
