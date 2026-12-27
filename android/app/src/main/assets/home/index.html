@@ -499,16 +499,15 @@
   }
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
-  var HAS_NDS_HOME_APP = !!(window.NinoHome && typeof window.NinoHome.openNds === 'function');
-  // NDS is pinned to the home dock on the native Android launcher.
+  // First-party apps belong in the app column, not the quick dock.
   var DRAWER_SYSTEM = [
+    { id: 'nds', label: 'NDS', kind: 'nds' },
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
     { id: 'settings', label: 'ตั้งค่า', kind: 'settings' }
   ];
   var DOCK = [
     { id: 'dock-chat', label: 'แชท', kind: 'nino' },
     { id: 'dock-agent', label: 'เอเจนต์', kind: 'agent' },
-    HAS_NDS_HOME_APP ? { id: 'dock-nds', label: 'NDS', kind: 'nds' } : { id: 'dock-class', label: 'เรียน', kind: 'soon' },
     { id: 'dock-term', label: 'เทอร์มินัล', kind: 'terminal' },
     { id: 'dock-settings', label: 'ตั้งค่า', kind: 'settings' }
   ];

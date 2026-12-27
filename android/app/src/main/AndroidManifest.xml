@@ -52,6 +52,18 @@
             </intent-filter>
         </activity>
 
+        <!-- NDS is a standalone launcher app and also appears in NINO Home's app column. -->
+        <activity
+            android:name=".NdsActivity"
+            android:exported="true"
+            android:label="NINO NDS"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- แอปตั้งค่า NINO (H2c): แอปจริงในลิ้นชักแอป ชื่อไม่ซ้ำกับการตั้งค่าของระบบ -->
         <activity
             android:name=".SettingsActivity"

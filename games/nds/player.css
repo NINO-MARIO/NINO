@@ -1,446 +1,57 @@
-/* ตัวเล่น NDS: สไตล์ทั้งหมดของห้องเล่น (แยกจาก player.js เดิมที่ฉีดด้วยสตริง) */
-.np-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
-.np-btn{position:relative;font-family:Fusion10,monospace;font-size:11px;line-height:12px;letter-spacing:1px;color:#e9e2ee;background:linear-gradient(#2a2233,#1d1824);border:2px solid #3a3145;box-shadow:0 3px 0 #0a0810,inset 0 1px 0 #ffffff14;padding:6px 10px;min-height:34px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;justify-content:center}
-.np-btn:active,.np-btn.np-on{transform:translateY(2px);box-shadow:0 1px 0 #0a0810,0 0 12px #f28ab2aa;border-color:#f28ab2;color:#fbf7fd}
-.np-btn[disabled]{opacity:.45}
-.np-console{position:relative;width:min(100%,400px);margin:10px auto 4px;padding:14px 12px 12px;background:linear-gradient(180deg,#221b2c,#16111e);border:2px solid #3a3145;box-shadow:0 0 0 1px #0a0810,0 0 22px #f28ab21f,inset 0 0 26px #0a0810}
-.np-console:before,.np-console:after{content:"";position:absolute;width:14px;height:14px;border-color:#f28ab2;border-style:solid;pointer-events:none}
-.np-console:before{left:-2px;top:-2px;border-width:2px 0 0 2px}
-.np-console:after{right:-2px;bottom:-2px;border-width:0 2px 2px 0}
-.np-label{font-size:10px;letter-spacing:.24em;color:#f28ab2;text-align:center;margin:0 0 6px;text-transform:uppercase}
-.np-shoulder{display:flex;justify-content:space-between;width:100%;margin:0 0 8px}
-.np-shoulder .np-btn{min-width:86px;min-height:28px;border-radius:0 0 10px 10px;color:#8fd3b0;border-color:#2e4a3f}
-.np-controls{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
-.np-grid3{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:3px}
-.np-grid3 > div{width:100%;height:100%}
-@media (max-width:340px){.np-grid3{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
-.np-console{padding:12px 8px 10px}
-}
-#np-dpad .np-btn{width:100%;height:100%;min-width:0;padding:0;border-radius:4px;color:#f28ab2}
-#np-dpad > div:first-child, #np-dpad > div:nth-child(3), #np-dpad > div:nth-child(7), #np-dpad > div:nth-child(9){visibility:hidden}
-#np-face .np-btn{width:100%;height:100%;min-width:0;padding:0;border-radius:50%;font-size:14px}
-#np-face [data-key=A]{color:#fbf7fd}
-#np-face [data-key=B]{color:#fbf7fd}
-.np-mid{display:flex;justify-content:center;gap:12px;margin:10px 0 2px}
-.np-mid .np-btn{min-width:84px;min-height:24px;font-size:10px;border-radius:12px;color:#a79bb3;background:#14111a;border-color:#3a3145}
-.np-mid .np-btn:active,.np-mid .np-btn.np-on{color:#fbf7fd}
-.np-set{background:#1d1824;border:2px solid #3a3145;box-shadow:0 0 0 1px #0a0810;padding:12px;max-width:420px;margin:12px auto;color:#e9e2ee}
-.np-set label{display:flex;align-items:center;gap:10px;margin:8px 0}
-.np-set ul{margin:6px 0 0;padding-left:18px;font-size:13px}
-#screen.np-smooth{image-rendering:auto}
-#play{overflow-y:auto;overflow-x:hidden;justify-content:flex-start;-webkit-overflow-scrolling:touch}
-#screen{height:min(46vh,560px);width:auto;max-width:100%}
-.np-touchpad{position:relative;width:min(256px,80vw);aspect-ratio:4/3;margin:10px auto;border:2px solid #8fd3b0;box-shadow:0 0 0 1px #0a0810,0 0 14px #8fd3b01f;background-color:#0c0910;background-image:linear-gradient(#8fd3b014 1px,transparent 1px),linear-gradient(90deg,#8fd3b014 1px,transparent 1px);background-size:16px 16px;color:#8fd3b0;display:flex;align-items:center;justify-content:center;font-family:Fusion10,monospace;font-size:11px;letter-spacing:1px;touch-action:none;user-select:none;-webkit-user-select:none}
-.np-touchpad span{pointer-events:none}
-
-/* สไตล์คาวาอี้ของจอยสติ๊กเท่านั้น: พื้นครีมชมพู ปุ่มมน พาเลตสีพาสเทล ไม่กระทบแถบปุ่มด้านล่าง */
-.np-kawaii{text-align:center;background:radial-gradient(circle,#ffd6e8 1.2px,transparent 1.8px) 0 0/16px 16px,linear-gradient(180deg,#fff7fb,#ffe6f1);border:3px solid #ffb8d6;border-radius:32px;box-shadow:0 6px 0 #f3a6c6,0 14px 26px #f28ab22e;padding:16px 14px 16px;color:#7a4a6a}
-.np-kawaii:before,.np-kawaii:after{display:none}
-.np-kawaii .np-label{display:inline-block;margin:0 0 12px;padding:4px 16px;border-radius:999px;background:#ffd6e8;color:#b5487a;font-family:ui-rounded,"Trebuchet MS",sans-serif;font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:none;box-shadow:0 3px 0 #f3a6c6}
-.np-kawaii .np-btn{font-family:ui-rounded,"Trebuchet MS",sans-serif;font-weight:700;letter-spacing:0;color:#7a4a6a;background:#fff;border:3px solid #ffc2dc;border-radius:20px;box-shadow:0 4px 0 #f0a2c2;text-shadow:none}
-.np-kawaii .np-btn:active,.np-kawaii .np-btn.np-on{transform:translateY(3px);box-shadow:0 1px 0 #f0a2c2;border-color:#ff8fb8;background:#ffeef6;color:#7a4a6a}
-.np-kawaii #np-dpad .np-btn{border-radius:20px;color:#ff7eb3;font-size:18px}
-.np-kawaii #np-face .np-btn{border-radius:50%;font-size:20px;color:#fff;border:3px solid #ffffffb3;text-shadow:0 2px 0 #00000026}
-.np-kawaii #np-face [data-key=A]{background:#ff8fb1;box-shadow:0 5px 0 #d96a90}
-.np-kawaii #np-face [data-key=B]{background:#ffc766;box-shadow:0 5px 0 #d99a3c}
-.np-kawaii #np-face [data-key=X]{background:#8fcfff;box-shadow:0 5px 0 #5fa6d9}
-.np-kawaii #np-face [data-key=Y]{background:#9fe6b5;box-shadow:0 5px 0 #6cb98a}
-.np-kawaii #np-face .np-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6a7a;filter:brightness(1.05)}
-.np-kawaii .np-shoulder .np-btn{min-width:104px;min-height:32px;border-radius:999px;background:#e9e0ff;color:#5b3f9e;border-color:#c3b1ff;box-shadow:0 4px 0 #b49ef0;font-size:16px}
-.np-kawaii .np-shoulder .np-btn:active,.np-kawaii .np-shoulder .np-btn.np-on{background:#d8c9ff;border-color:#9f86ee;box-shadow:0 1px 0 #b49ef0}
-.np-kawaii .np-mid .np-btn{min-width:96px;min-height:30px;border-radius:999px;background:#fff;color:#b5487a;border-color:#ffc2dc;box-shadow:0 3px 0 #f0a2c2;font-size:13px}
-.np-kawaii .np-mid .np-btn:active,.np-kawaii .np-mid .np-btn.np-on{background:#ffeef6;color:#b5487a;transform:translateY(2px);box-shadow:0 1px 0 #f0a2c2}
-@media (max-width:380px){.np-kawaii .np-grid3{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
-}
-@media (max-width:340px){.np-kawaii .np-grid3{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px)}
-.np-kawaii #np-dpad .np-btn{font-size:15px}
-.np-kawaii #np-face .np-btn{font-size:16px}
-}
-
-/* จอทีวีอ้วนกลมคาวาอี้: กรอบมน ลูกบิดสองข้าง ช่องลำโพง และแววสะท้อนบนจอ (เฉพาะกรอบจอของหน้าเล่น) */
-.np-tv{position:relative;border:none;width:fit-content;max-width:100%;margin:8px auto 14px;padding:22px 16px 46px;border-radius:52px 52px 44px 44px;background:linear-gradient(180deg,#ffeaf5,#ffc4de);box-shadow:0 8px 0 #eb97ba,0 18px 30px #f28ab240,inset 0 3px 0 #ffffff,inset 0 -6px 0 #f7a9cb}
-.np-tv canvas{display:block;margin:0 auto;max-width:100%;border-radius:30px;background:#000;box-shadow:0 0 0 5px #fff7fb,0 0 0 8px #ffb3d1}
-.np-tv #screen{width:min(calc(100vw - 84px),360px);height:auto;max-width:none}
-.np-tv::before,.np-tv::after{content:"";position:absolute;left:16px;right:16px;top:22px;bottom:46px;border-radius:30px;pointer-events:none}
-.np-tv::before{background:radial-gradient(ellipse at 28% 16%,rgba(255,255,255,.16),transparent 46%)}
-.np-tv::after{background:repeating-linear-gradient(to bottom,rgba(120,40,90,.07) 0 1px,transparent 1px 3px)}
-.np-tv-knobs{position:absolute;left:0;right:0;bottom:8px;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;pointer-events:none}
-.np-knob{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#ffd6e8 60%,#f3a6c6);border:2px solid #ffb8d6;box-shadow:0 3px 0 #e693b8}
-.np-grill{width:64px;height:12px;border-radius:8px;background:repeating-linear-gradient(90deg,#f7a9cb 0 6px,transparent 6px 12px)}
-
-/* NINO arcade console v2 — keeps the original pixel controls and input hitboxes. */
-.np-console{width:min(100%,460px);padding:16px 14px 14px;background:linear-gradient(155deg,#1a2940,#0b1424 72%);border:1px solid rgba(117,229,255,.42);border-radius:18px;box-shadow:0 18px 44px #0009,inset 0 1px #ffffff16,0 0 24px rgba(117,229,255,.08)}
-.np-console:before,.np-console:after{border-color:#75e5ff}.np-label{color:#9beeff;letter-spacing:.2em;text-shadow:0 0 10px #75e5ff55}
-.np-btn{font-size:12px;line-height:1.25;letter-spacing:.06em;color:#edf8ff;background:linear-gradient(180deg,#243b58,#13243a);border:1px solid rgba(117,229,255,.32);border-radius:10px;box-shadow:0 3px 0 #050b14,inset 0 1px #ffffff17;min-height:42px;padding:9px 12px;touch-action:manipulation}
-.np-btn:active,.np-btn.np-on{transform:translateY(2px);background:linear-gradient(180deg,#245c78,#173a58);box-shadow:0 1px 0 #050b14,0 0 16px #75e5ff55;border-color:#75e5ff;color:#fff}
-.np-shoulder .np-btn{border-radius:10px;color:#a6eddb;border-color:#3b8b83;min-height:38px}.np-grid3{gap:5px}#np-dpad .np-btn{border-radius:10px;color:#9ceeff}
-#np-face .np-btn{border-radius:50%;min-width:46px;min-height:46px;border-color:rgba(255,154,203,.45);background:linear-gradient(145deg,#53324f,#29213d)}
-.np-btn:focus-visible{outline:2px solid #a8f2ff;outline-offset:3px}
-@media(max-height:560px){.np-console{padding:9px 10px}.np-btn{min-height:36px;padding:6px 9px}}@media(prefers-reduced-motion:reduce){.np-btn{transition:none!important}}
-
-
-/* Dual-screen presentation: each DS display is a real 4:3 canvas.
-   The lower display itself is the stylus surface; no detached fake touchpad. */
-#screen[hidden]{display:none!important}
-.np-screen-pair{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(calc(100vw - 84px),360px);max-width:100%;margin:0 auto}
-.np-screen-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
-.np-screen-canvas:focus-visible{outline:3px solid #75e5ff;outline-offset:4px}
-.np-screen-pair.np-layout-side{flex-direction:row;width:min(calc(100vw - 100px),560px);gap:8px}
-.np-screen-pair.np-layout-side .np-screen-canvas{width:calc(50% - 4px);flex:1 1 0;min-width:0}
-.np-screen-hint{max-width:520px;margin:0 auto 4px;text-align:center;color:#a9ddec;font-size:12px;line-height:1.5}
-.np-set select{min-height:38px;max-width:100%;padding:6px 10px;color:#edf8ff;background:#13243a;border:1px solid #3b7891;border-radius:8px;font:inherit}
-.np-set input:disabled{opacity:.45}
-.np-audio-hint{margin:4px 0 10px;color:#f2c275;font-size:12px;line-height:1.5}
-@media(max-width:380px){.np-screen-pair.np-layout-side{width:calc(100vw - 76px);gap:5px}}
-@media(max-height:560px){.np-screen-pair{width:min(calc(100vw - 84px),260px)}.np-screen-pair.np-layout-side{width:min(calc(100vw - 84px),440px)}}
-
-#play:fullscreen{width:100vw;height:100vh;max-width:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 10px);background:radial-gradient(ellipse at 50% 20%,#1a2940,#050b14 75%)}
-#play:fullscreen .np-screen-pair{width:min(calc(100vw - 64px),min(70vh,520px))}
-#play:fullscreen .np-screen-pair.np-layout-side{width:min(calc(100vw - 80px),min(88vw,820px))}
-#play:fullscreen .np-console{width:min(100%,520px)}
-
-.np-screen-pair{position:relative}
-#np-stylus-cursor{position:absolute;z-index:5;width:14px;height:14px;border:2px solid #8be9ff;border-radius:50%;box-shadow:0 0 0 2px rgba(5,13,24,.85),0 0 12px rgba(99,220,255,.8);pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .08s ease}
-#np-stylus-cursor.on{opacity:1}
-
-
-/* Full-screen landscape play: screens on the left, reachable controls on the right. */
+/* Full-screen NDS game with controller buttons floating over the game image. */
+#play{position:fixed;inset:0;z-index:50;display:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;overflow:hidden;max-width:none;padding:0;background:#050b14;color:#edf8ff;overscroll-behavior:contain}
+#play.on{display:grid}#play[hidden],#screen[hidden]{display:none!important}
+.play-bar{grid-column:1;grid-row:1;position:relative;z-index:70;display:flex;align-items:center;gap:8px;width:100%;max-width:none;min-height:38px;padding:4px 10px;background:linear-gradient(180deg,rgba(8,15,28,.97),rgba(8,15,28,.82));border-bottom:1px solid rgba(117,229,255,.22)}
+.play-bar b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f4f8ff;font:600 13px/1.3 system-ui,sans-serif}
+#fps{flex:none;min-width:52px;color:#8fd3b0;font:600 11px/1.2 ui-monospace,monospace;text-align:right}#fps[hidden]{display:none!important}
+.np-view-switch{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:118px;padding:2px 5px;border:1px solid rgba(242,138,178,.3);border-radius:999px;background:rgba(16,22,36,.92)}
+.np-view-arrow{width:30px;height:28px;min-height:28px;padding:0;flex:none;border:1px solid rgba(117,229,255,.4);border-radius:999px;background:#1b3450;color:#dff8ff;font:700 20px/1 system-ui,sans-serif;touch-action:manipulation}
+.np-view-arrow:disabled{opacity:.28}.np-view-label{min-width:75px;color:#ffe2ef;text-align:center;font:600 10px/1.25 system-ui,sans-serif;white-space:nowrap}
+#np-frame,.np-tv{position:relative;grid-column:1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;background:#000;box-shadow:none;contain:layout paint}
+#np-frame::after,.np-tv::before,.np-tv::after,.np-tv-knobs{display:none!important}
+.np-screen-pair{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;margin:0;gap:0}
+.np-screen-pair.np-layout-stacked{flex-direction:row}
+.np-screen-canvas{display:block;flex:0 1 auto;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:fill;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
 .np-screen-canvas.np-smooth{image-rendering:auto}
-#np-controls{position:relative}
-#play.np-control-stick #np-dpad{display:none}
-#play.np-control-stick #np-face{margin-left:auto}
-#play.np-control-dpad .np-stick-zone{display:none}
-.np-stick-zone{
-  position:absolute;z-index:40;left:0;top:0;bottom:0;right:auto;
-  width:52%;height:100%;display:none;pointer-events:auto;
-  touch-action:none;user-select:none;-webkit-user-select:none;
-}
-#play.np-control-stick .np-stick-zone{display:block}
-.np-stick-base{
-  position:absolute;left:56px;top:56px;width:116px;height:116px;
-  border:1px solid rgba(130,225,255,.58);border-radius:50%;
-  background:radial-gradient(circle,rgba(100,170,210,.18),rgba(5,14,28,.58));
-  box-shadow:inset 0 0 18px rgba(120,225,255,.14),0 0 18px rgba(20,100,150,.12);
-  opacity:0;transform:translate(-50%,-50%);transition:opacity .22s ease;
-  pointer-events:none;
-}
-.np-stick-zone.visible .np-stick-base{opacity:.88}
-.np-stick-zone.active .np-stick-base{opacity:1;border-color:#8deaff}
-.np-stick-knob{
-  position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;
-  border:1px solid rgba(225,250,255,.88);border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,#e6fbff,#61b8d8 62%,#1c5878);
-  box-shadow:0 5px 14px rgba(0,0,0,.38),0 0 20px rgba(96,220,255,.35);
-  pointer-events:none;will-change:transform;
-}
-.np-graphics-hint{margin:5px 0 9px;color:#a8c8dc;font-size:12px;line-height:1.45}
-#play.np-performance .np-tv canvas{box-shadow:0 0 0 2px rgba(225,247,255,.75)}
-#play.np-performance .np-console{box-shadow:inset 0 1px rgba(255,255,255,.05)}
-#play.np-performance .np-btn{box-shadow:0 2px 0 #050b14}
-#play.np-performance .np-tv::before,
-#play.np-performance .np-tv::after{display:none}
-
-@media (orientation:landscape){
-  #play.on{
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,30vw);
-    grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;justify-items:stretch;
-    gap:6px;padding:calc(env(safe-area-inset-top,0px) + 5px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 5px) calc(env(safe-area-inset-left,0px) + 10px);
-    overflow:hidden;max-width:none;
-  }
-  #play.on .play-bar{grid-column:1/-1;grid-row:1;width:100%;max-width:none;min-height:34px;margin:0;padding:3px 10px}
-  #play.on .np-tv{
-    grid-column:1;grid-row:2;width:100%;max-width:none;height:100%;min-height:0;
-    display:flex;align-items:center;justify-content:center;margin:0;padding:0;
-    border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;
-  }
-  #play.on .np-tv canvas{margin:0;border-radius:9px;box-shadow:0 0 0 2px rgba(233,248,255,.8),0 0 0 5px rgba(65,170,205,.3)}
-  #play.on .np-tv::before,#play.on .np-tv::after,#play.on .np-tv-knobs{display:none}
-  #play.on .np-screen-pair{width:100%;max-width:100%;margin:0;gap:6px;justify-content:center;flex-direction:row}
-  #play.on .np-screen-pair.np-layout-stacked{flex-direction:column}
-  #play.on .np-screen-pair .np-screen-canvas{width:calc(50% - 3px);max-width:calc(50% - 3px);height:auto;max-height:calc(100vh - 92px)}
-  #play.on .np-screen-pair.np-layout-stacked .np-screen-canvas{width:min(100%,43vh);max-width:100%}
-  #play.on .np-screen-hint{display:none}
-  #play.on .np-console{
-    grid-column:2;grid-row:2;width:100%;height:100%;max-height:calc(100vh - 88px);
-    min-height:0;margin:0;padding:8px 10px;display:flex;flex-direction:column;
-    justify-content:center;gap:7px;align-self:center;
-  }
-  #play.on .np-label{margin:0}
-  #play.on .np-shoulder{margin:0;gap:8px}
-  #play.on .np-shoulder .np-btn{min-width:0;flex:1;min-height:32px}
-  #play.on .np-controls{margin:0;gap:6px;justify-content:space-around;align-items:center;flex:1}
-  #play.on .np-grid3{grid-template-columns:repeat(3,min(8.5vh,40px));grid-template-rows:repeat(3,min(8.5vh,40px));gap:3px}
-  #play.on .np-face .np-btn{min-width:0;min-height:0;padding:0;font-size:17px}
-  #play.on .np-mid{margin:0;gap:6px}
-  #play.on .np-mid .np-btn{min-width:0;flex:1;min-height:27px}
-  #play.on .np-bar{grid-column:1/-1;grid-row:3;width:100%;max-width:none;margin:0;padding:0;gap:4px;flex-wrap:wrap}
-  #play.on .np-bar .np-btn{min-height:30px;padding:4px 8px;font-size:10px}
-  #play.on .np-set:not([hidden]){
-    position:absolute;z-index:30;top:44px;right:10px;width:min(420px,56vw);
-    max-height:calc(100% - 54px);overflow:auto;margin:0;
-  }
-  /* The stick occupies the D-pad half of the console, never either DS display. */
-  #play.on .np-stick-zone{left:0;top:0;bottom:0;width:52%;height:100%}
-}
-@media (orientation:portrait){
-  #play.on:fullscreen::after{
-    content:"หมุนอุปกรณ์เป็นแนวนอนเพื่อเล่นเต็มพื้นที่";
-    position:absolute;z-index:18;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);
-    transform:translateX(-50%);max-width:88vw;padding:7px 13px;border-radius:999px;
-    color:#e9f8ff;background:rgba(5,15,28,.82);border:1px solid rgba(117,229,255,.38);
-    font:12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;
-  }
-}
-@media (orientation:portrait){
-  /* The touch screen stays clear; the stick is confined to the D-pad slot. */
-  #play.on .np-stick-zone{left:0;top:0;bottom:0;width:52%;height:100%}
-}
-@media (max-height:420px) and (orientation:landscape){
-  #play.on{grid-template-columns:minmax(0,1fr) minmax(205px,29vw);gap:4px}
-  #play.on .np-console{padding:5px 7px;gap:4px}
-  #play.on .np-grid3{grid-template-columns:repeat(3,min(7.5vh,34px));grid-template-rows:repeat(3,min(7.5vh,34px))}
-  #play.on .np-btn{min-height:29px}
-}
-@media(prefers-reduced-motion:reduce){.np-stick-base{transition:none}}
-
-
-
-
-/* Strict two-page fullscreen player: Page 1 = game + controls; Page 2 = touch only. */
-#np-screen-pair.np-view-controller #screen-bottom,
-#np-screen-pair.np-view-touch #screen-top{display:none!important}
-#np-screen-pair.np-view-controller,
-#np-screen-pair.np-view-touch{display:flex;width:100%;height:100%;min-width:0;min-height:0;align-items:center;justify-content:center;gap:0}
-#play.on.np-view-controller .np-tv{grid-column:1;grid-row:2;min-width:0;min-height:0}
-#play.on.np-view-controller .np-console{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;grid-column:2;grid-row:2}
-#play.on.np-view-controller #screen-top{display:block!important;width:auto;height:min(calc(100vh - 102px),calc((100vw - 30vw - 64px)*.75));max-height:calc(100vh - 102px);max-width:100%;aspect-ratio:4/3;object-fit:contain;flex:0 1 auto;height:min(calc(100dvh - 102px),calc((100vw - 30vw - 64px)*.75));max-height:calc(100dvh - 102px)}
-#play.on.np-view-controller .np-screen-pair{height:100%;width:100%}
-#play.on.np-view-touch{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-#play.on.np-view-touch .np-tv{grid-column:1/-1;grid-row:2;width:100%;height:100%;min-width:0;min-height:0;max-width:none}
-#play.on.np-view-touch .np-console,#play.on.np-view-touch .np-bar{display:none!important}
-#play.on.np-view-touch .np-screen-pair{width:100%;height:100%;max-width:100%;max-height:100%;align-items:center;justify-content:center;flex-direction:row}
-#play.on.np-view-touch #screen-bottom{display:block!important;width:auto;height:min(calc(100vh - 70px),calc(100vw * .75));max-height:calc(100vh - 70px);max-width:100%;aspect-ratio:4/3;object-fit:contain;flex:0 1 auto;touch-action:none;height:min(calc(100dvh - 70px),calc(100vw * .75));max-height:calc(100dvh - 70px)}
-#play.on.np-view-touch .np-stick-zone,#play.on.np-view-touch #np-dpad,#play.on.np-view-touch #np-face,#play.on.np-view-touch .np-shoulder,#play.on.np-view-touch #np-mid{display:none!important}
-.play-bar .np-view-switch{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:150px;padding:2px 6px;border:1px solid rgba(242,138,178,.4);border-radius:999px;background:rgba(16,12,23,.94);box-shadow:inset 0 1px rgba(255,255,255,.06)}
-.play-bar .np-view-arrow{width:34px;height:30px;min-height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(117,229,255,.34);border-radius:999px;background:linear-gradient(180deg,#243b58,#13243a);color:#c8f4ff;font:700 22px/1 system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
-.play-bar .np-view-arrow:disabled{opacity:.28;cursor:default;filter:saturate(.35)}
-.play-bar .np-view-arrow:not(:disabled):active{transform:translateY(1px);background:#365a77}
-.play-bar .np-view-label{min-width:90px;text-align:center;color:#ffe2ef;font:600 11px/1.3 system-ui,sans-serif;white-space:nowrap}
-#play.on.np-view-touch .np-screen-hint{display:none}
-#play.on .np-stick-zone{width:44%}
-@media(orientation:landscape){#play.on.np-view-controller{grid-template-columns:minmax(0,1fr) minmax(220px,30vw)}#play.on.np-view-controller .np-tv{grid-column:1;grid-row:2}#play.on.np-view-touch{grid-template-columns:minmax(0,1fr)}#play.on.np-view-touch .np-tv{grid-column:1;grid-row:2}}
-@media(orientation:portrait){
- #play.on.np-view-controller,#play.on.np-view-touch{display:grid;grid-template-columns:minmax(0,1fr)}
- #play.on.np-view-controller{grid-template-rows:auto minmax(0,1fr) auto auto}
- #play.on.np-view-controller .np-bar{grid-column:1/-1;grid-row:4}
- #play.on.np-view-touch{grid-template-rows:auto minmax(0,1fr) auto}
- #play.on.np-view-touch .np-tv{grid-column:1;grid-row:2}
- #play.on.np-view-controller .np-console{grid-column:1/-1;grid-row:3;width:100%;height:auto;max-height:42vh}
- #play.on.np-view-controller #screen-top{height:min(48vh,calc(100vw * .75));max-width:100%;max-height:48vh;height:min(48dvh,calc(100vw * .75));max-height:48dvh}
- #play.on.np-view-touch #screen-bottom{height:min(76vh,calc(100vw * .75));max-height:76vh;height:min(76dvh,calc(100vw * .75));max-height:76dvh}
-}
-@media(max-height:420px) and (orientation:landscape){#play.on.np-view-controller #screen-top{height:min(calc(100vh - 88px),calc((100vw - 29vw - 55px)*.75));height:min(calc(100dvh - 88px),calc((100vw - 29vw - 55px)*.75))}#play.on.np-view-touch #screen-bottom{height:min(calc(100vh - 70px),calc(100vw * .75));height:min(calc(100dvh - 70px),calc(100vw * .75))}}
-
-
-/* NINO true fullscreen pages: one viewport, one display mode at a time.
-   Keep the controller beside the game inside the same landscape viewport. */
-@media (orientation:landscape) {
-  #play.on.np-view-controller,
-  #play.on.np-view-touch {
-    position:fixed;
-    inset:0;
-    z-index:100;
-    width:100vw;
-    height:100vh;
-    height:100dvh;
-    min-width:0;
-    min-height:0;
-    max-width:none;
-    max-height:none;
-    margin:0;
-    box-sizing:border-box;
-    overflow:hidden;
-  }
-  #play.on.np-view-controller {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(208px,29vw);
-    grid-template-rows:minmax(30px,auto) minmax(0,1fr) auto;
-    gap:clamp(3px,0.8vw,9px);
-    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
-    align-items:stretch;
-  }
-  #play.on.np-view-controller .play-bar {
-    grid-column:1/-1; grid-row:1; min-width:0; min-height:30px;
-    margin:0; padding:2px 8px; overflow:hidden;
-  }
-  #play.on.np-view-controller .np-tv {
-    grid-column:1; grid-row:2; width:100%; height:100%;
-    min-width:0; min-height:0; margin:0; padding:0;
-    display:flex; align-items:center; justify-content:center;
-    overflow:hidden; border:0; border-radius:0; background:transparent; box-shadow:none;
-  }
-  #play.on.np-view-controller .np-screen-pair {
-    width:100%; height:100%; max-width:100%; max-height:100%;
-    min-width:0; min-height:0; margin:0; padding:0;
-    display:flex; align-items:center; justify-content:center;
-    flex-direction:column; gap:0;
-  }
-  #play.on.np-view-controller #screen-top {
-    display:block!important;
-    width:100%; height:100%; min-width:0; min-height:0;
-    max-width:none; max-height:none; box-sizing:border-box;
-    aspect-ratio:auto; object-fit:fill;
-    flex:1 1 100%;
-  }
-  #play.on.np-view-controller .np-console {
-    grid-column:2; grid-row:2; display:flex;
-    width:100%; height:100%; max-width:none; max-height:100%;
-    min-width:0; min-height:0; margin:0;
-    padding:clamp(5px,1.2vh,12px) clamp(6px,1vw,12px);
-    justify-content:center; align-items:stretch; gap:clamp(3px,0.8vh,8px);
-    overflow:hidden;
-  }
-  #play.on.np-view-controller .np-controls { min-height:0; flex:1 1 auto; }
-  #play.on.np-view-controller .np-grid3 {
-    grid-template-columns:repeat(3,min(8.2vh, min(7.4vw,40px)));
-    grid-template-rows:repeat(3,min(8.2vh, min(7.4vw,40px)));
-  }
-  #play.on.np-view-controller .np-bar {
-    grid-column:1/-1; grid-row:3; width:100%; max-width:none;
-    margin:0; padding:2px 4px; gap:4px; justify-content:center;
-  }
-  #play.on.np-view-controller .np-bar .np-btn {
-    min-height:28px; padding:3px 7px; font-size:10px;
-  }
-  #play.on.np-view-controller .np-stick-zone {
-    left:0; top:0; bottom:0; width:52%; height:100%;
-  }
-
-  #play.on.np-view-touch {
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(30px,auto) minmax(0,1fr);
-    gap:0; padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
-  }
-  #play.on.np-view-touch .play-bar {
-    grid-column:1; grid-row:1; min-width:0; min-height:30px;
-    margin:0; padding:2px 8px;
-  }
-  #play.on.np-view-touch .np-tv {
-    grid-column:1; grid-row:2; display:flex;
-    width:100%; height:100%; max-width:none; max-height:none;
-    min-width:0; min-height:0; margin:0; padding:0;
-    align-items:center; justify-content:center; overflow:hidden;
-    border:0; border-radius:0; background:transparent; box-shadow:none;
-  }
-  #play.on.np-view-touch .np-screen-pair {
-    display:flex; width:100%; height:100%; max-width:100%; max-height:100%;
-    min-width:0; min-height:0; margin:0; padding:0;
-    align-items:center; justify-content:center;
-  }
-  #play.on.np-view-touch #screen-bottom {
-    display:block!important; width:100%; height:100%; min-width:0; min-height:0;
-    max-width:none; max-height:none; box-sizing:border-box;
-    aspect-ratio:auto; object-fit:fill; touch-action:none;
-    flex:1 1 100%;
-  }
-  #play.on.np-view-touch .np-console,
-  #play.on.np-view-touch .np-bar,
-  #play.on.np-view-touch .np-stick-zone,
-  #play.on.np-view-touch #np-dpad,
-  #play.on.np-view-touch #np-face,
-  #play.on.np-view-touch .np-shoulder,
-  #play.on.np-view-touch #np-mid,
-  #play.on.np-view-touch .np-screen-hint { display:none!important; }
-}
-@media (max-height:420px) and (orientation:landscape) {
-  #play.on.np-view-controller { grid-template-columns:minmax(0,1fr) minmax(190px,27vw); }
-  #play.on.np-view-controller .np-console { padding:3px 5px; gap:2px; }
-  #play.on.np-view-controller .np-grid3 {
-    grid-template-columns:repeat(3,min(7.2vh,32px));
-    grid-template-rows:repeat(3,min(7.2vh,32px));
-  }
-  #play.on.np-view-controller .np-btn { min-height:26px; padding:3px 6px; }
-}
-
-
-/* Final mobile-console geometry: align shoulder keys with the two control columns. */
-#play.on .np-console .np-shoulder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(4px,1vw,12px);width:100%;margin:0;}
-#play.on .np-console .np-shoulder [data-key="L"]{grid-column:1;justify-self:start;width:100%;min-width:0;}
-#play.on .np-console .np-shoulder [data-key="R"]{grid-column:2;justify-self:end;width:100%;min-width:0;}
-#play.on .np-console #np-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-content:stretch;gap:clamp(4px,1vw,12px);width:100%;min-width:0;}
-#play.on .np-console #np-dpad{grid-column:1;justify-self:start;width:min(100%,150px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
-#play.on .np-console #np-face{grid-column:2;justify-self:end;width:min(100%,150px);aspect-ratio:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
-#play.on .np-console #np-mid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:8px;width:100%;margin:0;}
-#play.on .np-console #np-mid .np-btn{width:100%;min-width:0;max-width:132px;}
-@media(max-width:380px){#play.on .np-console #np-dpad,#play.on .np-console #np-face{width:min(100%,132px)}}
-
-
-/* Final layout correction: the controller is a vertical stack, with the two
-   control clusters occupying the left/right columns and utility keys below. */
-#play.on.np-view-controller .np-console{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  justify-content:center!important;
-  width:100%!important;
-  min-width:0!important;
-}
-#play.on.np-view-controller .np-console>.np-label,
-#play.on.np-view-controller .np-console>.np-shoulder,
-#play.on.np-view-controller .np-console>#np-controls,
-#play.on.np-view-controller .np-console>#np-mid{
-  flex:0 0 auto!important;
-  width:100%!important;
-  min-width:0!important;
-  align-self:stretch!important;
-}
-#play.on.np-view-controller .np-console>#np-controls{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-  justify-content:space-between!important;
-  align-items:center!important;
-  gap:clamp(6px,1.5vw,16px)!important;
-}
-#play.on.np-view-controller .np-console>#np-controls>#np-dpad{
-  grid-column:1!important;justify-self:start!important;
-  width:min(100%,150px)!important;aspect-ratio:1!important;
-}
-#play.on.np-view-controller .np-console>#np-controls>#np-face{
-  grid-column:2!important;justify-self:end!important;
-  width:min(100%,150px)!important;aspect-ratio:1!important;
-}
-#play.on.np-view-controller .np-console>#np-controls>.np-stick-zone{
-  position:absolute!important;inset:0 auto 0 0!important;width:48%!important;height:100%!important;
-}
-#play.on.np-view-controller .np-console>#np-mid{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  justify-items:center!important;gap:clamp(8px,2vw,18px)!important;
-  margin:0!important;
-}
-#play.on.np-view-controller .np-console>#np-mid .np-btn{
-  width:min(100%,132px)!important;min-width:0!important;
-}
-#play.on.np-view-controller .np-console>.np-shoulder{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:clamp(6px,1.5vw,16px)!important;
-}
-#play.on.np-view-controller .np-console>.np-shoulder [data-key="L"]{grid-column:1!important;justify-self:start!important;width:100%!important}
-#play.on.np-view-controller .np-console>.np-shoulder [data-key="R"]{grid-column:2!important;justify-self:end!important;width:100%!important}
-@media(orientation:landscape){
- #play.on.np-view-controller .np-console{height:100%!important;max-height:100%!important}
- #play.on.np-view-controller .np-console>#np-controls{flex:1 1 auto!important;min-height:0!important}
-}
-@media(orientation:portrait){
- #play.on.np-view-controller .np-console{height:auto!important;max-height:42dvh!important}
- #play.on.np-view-controller .np-console>#np-controls{min-height:0!important}
-}
-
-/* Keep the two-screen pager above the display canvas so its arrows remain tappable. */
-#play.on .play-bar{position:relative!important;z-index:60!important;isolation:isolate}
-#play.on .play-bar .np-view-switch,
-#play.on .play-bar .np-view-arrow{position:relative;z-index:61;pointer-events:auto}
-
-/* The settings drawer must never sit above its own toolbar toggle. */
-#play.on .np-bar{position:relative!important;z-index:45!important;isolation:isolate}
-#play.on .np-bar .np-btn{position:relative;z-index:46}
+.np-screen-pair.np-view-controller #screen-bottom,.np-screen-pair.np-view-touch #screen-top{display:none!important}
+.np-screen-pair.np-view-controller #screen-top,.np-screen-pair.np-view-touch #screen-bottom{display:block!important}
+#np-stylus-cursor{position:absolute;z-index:8;width:14px;height:14px;border:2px solid #8be9ff;border-radius:50%;box-shadow:0 0 0 2px rgba(5,13,24,.85),0 0 12px rgba(99,220,255,.8);pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .08s ease}
+#np-stylus-cursor.on{opacity:1}.np-screen-hint,#testnote{display:none!important}
+#play.on .np-console{position:absolute;z-index:30;inset:42px 0 50px;width:100%;height:auto;max-width:none;max-height:none;min-width:0;min-height:0;margin:0;padding:0;overflow:visible;display:block;pointer-events:none;border:0;border-radius:0;background:transparent;box-shadow:none;contain:layout paint}
+.np-console::before,.np-console::after{display:none!important}.np-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#np-controls,.np-controls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.np-shoulder{position:absolute;z-index:5;top:7px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;pointer-events:none}
+.np-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:6px 12px;border:1px solid rgba(255,255,255,.48);border-radius:999px;background:rgba(15,25,43,.68);color:#f7fbff;box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.14);font:700 12px/1.2 system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;pointer-events:auto}
+.np-btn:active,.np-btn.np-on{transform:translateY(1px);filter:brightness(1.16);box-shadow:0 1px 4px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.18)}
+.np-btn:focus-visible{outline:2px solid #a8f2ff;outline-offset:3px}.np-btn:disabled{opacity:.42}
+.np-shoulder .np-btn{width:clamp(54px,11vw,94px);min-height:30px;border-color:rgba(195,177,255,.7);background:rgba(77,62,127,.75);color:#f3ecff;font-size:12px}
+.np-grid3{position:absolute;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;width:clamp(112px,18vh,164px);height:clamp(112px,18vh,164px);pointer-events:auto}.np-grid3>div{width:100%;height:100%}
+#np-dpad{left:clamp(14px,3vw,34px);bottom:clamp(22px,5vh,46px)}
+#np-dpad .np-btn{width:100%;height:100%;padding:0;border-radius:13px;border-color:rgba(143,207,255,.55);background:rgba(38,76,112,.76);color:#e9f8ff;font-size:18px}
+#np-dpad>div:first-child,#np-dpad>div:nth-child(3),#np-dpad>div:nth-child(7),#np-dpad>div:nth-child(9){visibility:hidden}
+#np-face{right:clamp(14px,3vw,34px);bottom:clamp(22px,5vh,46px)}
+#np-face .np-btn{width:100%;height:100%;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);color:#fff;font-size:clamp(17px,3vh,23px);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#np-face [data-key="A"]{background:rgba(232,91,142,.92);border-color:#ffc2dc}#np-face [data-key="B"]{background:rgba(220,157,58,.94);border-color:#ffe0a0}
+#np-face [data-key="X"]{background:rgba(82,162,220,.94);border-color:#c5e9ff}#np-face [data-key="Y"]{background:rgba(89,179,127,.94);border-color:#c7f3d5}
+.np-mid{position:absolute;z-index:6;left:50%;bottom:3px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;width:min(46vw,230px);margin:0;pointer-events:auto}
+.np-mid .np-btn{min-width:0;width:50%;min-height:28px;padding:4px 8px;border-color:rgba(255,194,220,.7);background:rgba(30,24,48,.82);color:#ffe6f1;font-size:10px}
+.np-stick-zone{position:absolute;z-index:3;left:0;top:38%;bottom:0;width:47%;height:62%;display:none;overflow:hidden;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#play.np-control-stick .np-stick-zone{display:block}#play.np-control-stick #np-dpad{display:none}#play.np-control-dpad .np-stick-zone{display:none!important}
+.np-stick-base{position:absolute;left:clamp(62px,9vw,90px);top:calc(100% - 86px);width:clamp(82px,14vh,116px);height:clamp(82px,14vh,116px);border:1px solid rgba(194,237,255,.72);border-radius:50%;background:radial-gradient(circle,rgba(93,183,225,.28),rgba(5,14,28,.58));box-shadow:inset 0 0 16px rgba(120,225,255,.16),0 4px 14px rgba(0,0,0,.24);opacity:.84;transform:translate(-50%,-50%);transition:opacity .12s ease;pointer-events:none}
+.np-stick-zone.visible .np-stick-base{opacity:.86}.np-stick-zone.active .np-stick-base{opacity:1;border-color:#a3edff}
+.np-stick-knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border:1px solid rgba(225,250,255,.9);border-radius:50%;background:radial-gradient(circle at 32% 28%,#e6fbff,#61b8d8 62%,#1c5878);box-shadow:0 4px 12px rgba(0,0,0,.34),0 0 16px rgba(96,220,255,.26);pointer-events:none;will-change:transform}
+#play.on .np-bar{position:absolute;z-index:75;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);transform:translateX(-50%);display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:4px;width:min(calc(100vw - 20px),620px);max-width:calc(100vw - 20px);margin:0;padding:3px 5px;overflow-x:auto;overflow-y:hidden;border:1px solid rgba(117,229,255,.2);border-radius:12px;background:rgba(5,12,24,.72);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#play.on .np-bar::-webkit-scrollbar{display:none}#play.on .np-bar .np-btn{flex:none;min-height:27px;padding:4px 8px;border-radius:9px;border-color:rgba(117,229,255,.28);background:rgba(25,47,70,.9);font-size:10px;white-space:nowrap}
+.np-set{position:absolute;z-index:80;top:44px;right:10px;width:min(90vw,380px);max-height:68%;overflow:auto;margin:0;padding:12px;border:1px solid rgba(117,229,255,.4);border-radius:14px;background:rgba(11,20,36,.97);color:#edf8ff;box-shadow:0 12px 32px rgba(0,0,0,.46);font:13px/1.5 system-ui,"Noto Sans Thai",sans-serif}
+.np-set label{display:flex;align-items:center;gap:10px;margin:8px 0}.np-set select{min-height:36px;max-width:100%;padding:6px 10px;color:#edf8ff;background:#13243a;border:1px solid #3b7891;border-radius:8px;font:inherit}
+.np-set input:disabled{opacity:.45}.np-set ul{margin:6px 0 0;padding-left:18px;font-size:12px}.np-audio-hint,.np-graphics-hint{margin:5px 0 9px;color:#a8c8dc;font-size:12px;line-height:1.45}
+#play.np-performance .np-tv canvas{image-rendering:pixelated}#play.np-smooth .np-screen-canvas{image-rendering:auto}
+#play.on .play-bar{contain:layout paint}#play.on .np-console,#play.on .np-bar{touch-action:manipulation}
+#play.on .play-bar .np-view-switch,#play.on .play-bar .np-view-arrow{position:relative;z-index:71;pointer-events:auto}
+#play.on.np-view-touch{grid-template-rows:auto minmax(0,1fr)}#play.on.np-view-touch .np-screen-pair{width:100%;height:100%}
+#play.on.np-view-touch #screen-bottom{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:fill;touch-action:none}
+#play.on.np-view-touch .np-console,#play.on.np-view-touch .np-bar,#play.on.np-view-touch .np-set,#play.on.np-view-touch .np-screen-hint{display:none!important}
+#play.on.np-view-controller #screen-top{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;object-fit:fill}
+@media(max-width:420px){.play-bar{gap:5px;padding-left:7px;padding-right:7px}.play-bar b{font-size:11px}.np-view-switch{min-width:108px;gap:3px}.np-view-label{min-width:68px;font-size:9px}#np-dpad{left:10px}#np-face{right:10px}.np-mid{width:min(48vw,190px)}}
+@media(max-height:460px){#play.on .np-console{inset:36px 0 43px}.np-grid3{width:clamp(92px,20vh,128px);height:clamp(92px,20vh,128px)}#np-face,#np-dpad{bottom:clamp(12px,4vh,24px)}.np-stick-base{width:82px;height:82px}.np-stick-knob{width:38px;height:38px;margin:-19px 0 0 -19px}#play.on .np-bar{bottom:3px}}
+@media(prefers-reduced-motion:reduce){.np-btn,.np-stick-base,#np-stylus-cursor{transition:none!important}}

@@ -12,6 +12,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'NDS Pixel','Noto Sans Thai','Sarabun','Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}
+@media(max-width:420px){.top{gap:8px}.top .core{display:none}.top .btn{padding:0 9px;min-height:34px;font-size:12px}}
 h1,h2{margin:0;font-weight:400;letter-spacing:.5px}
 h1{font-size:22px;color:var(--bright);text-shadow:3px 3px 0 var(--shadow)}
 h2{font-size:17px;color:var(--accent);text-shadow:2px 2px 0 var(--shadow)}
@@ -56,6 +57,7 @@ p{margin:0}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,140%);max-width:92vw;background:var(--card2);border:2px solid var(--accent);box-shadow:4px 4px 0 var(--shadow);color:var(--bright);padding:10px 14px;font-size:13px;line-height:1.5;z-index:60;transition:transform .2s;pointer-events:none}
 .toast.on{transform:translate(-50%,0)}
 </style>
+<link rel="stylesheet" href="player.css" data-np-css>
 </head>
 <body>
 <header class="top">
@@ -69,6 +71,7 @@ p{margin:0}
     <p>ตลับเกมของคุณ เก็บไว้ในเครื่องนี้</p>
   </div>
   <span id="core" class="core no">กำลังเปิดแกน...</span>
+  <button class="btn small" type="button" onclick="location.href='nino://home'" aria-label="กลับหน้าโฮม">หน้าโฮม</button>
 </header>
 
 <section class="panel" id="core-info">

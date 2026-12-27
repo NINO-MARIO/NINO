@@ -124,7 +124,7 @@ class HomeActivity : Activity() {
         }
     }
 
-    private fun openMainActivity(agentMode: String? = null, openNds: Boolean = false) {
+    private fun openMainActivity(agentMode: String? = null) {
         cancelHomeLlmJobs()
         try {
             llmExecutor.execute {
@@ -134,7 +134,6 @@ class HomeActivity : Activity() {
                         val intent = Intent(this@HomeActivity, MainActivity::class.java)
                             .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
                         if (agentMode != null) intent.putExtra(MainActivity.EXTRA_AGENT_MODE, agentMode)
-                        if (openNds) intent.putExtra(MainActivity.EXTRA_OPEN_NDS, true)
                         startActivity(intent)
                     }
                 }
@@ -143,8 +142,22 @@ class HomeActivity : Activity() {
             val intent = Intent(this@HomeActivity, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_SKIP_INTRO, true)
             if (agentMode != null) intent.putExtra(MainActivity.EXTRA_AGENT_MODE, agentMode)
-            if (openNds) intent.putExtra(MainActivity.EXTRA_OPEN_NDS, true)
-            runOnUiThread { startActivity(intent) }
+            runOnUiThread { if (!terminalDestroyed) startActivity(intent) }
+        }
+    }
+
+    private fun openNdsActivity() {
+        cancelHomeLlmJobs()
+        val launch: () -> Unit = {
+            if (!terminalDestroyed) startActivity(Intent(this@HomeActivity, NdsActivity::class.java))
+        }
+        try {
+            llmExecutor.execute {
+                try { NinoApp.instance.unloadLlmIfInitialized() } catch (_: Throwable) { }
+                ui.post(launch)
+            }
+        } catch (_: Exception) {
+            runOnUiThread(launch)
         }
     }
 
@@ -250,7 +263,7 @@ class HomeActivity : Activity() {
 
         @JavascriptInterface
         fun openNds() {
-            openMainActivity(openNds = true)
+            openNdsActivity()
         }
 
         @JavascriptInterface

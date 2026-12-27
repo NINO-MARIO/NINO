@@ -103,14 +103,13 @@ async function testHomeNdsShortcut(browser, base) {
   await page.goto(homeUrl, { waitUntil: 'load' });
   await sleep(250);
   await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
-  const homeNds = page.locator('#dock-nds');
-  ok(await homeNds.count() === 1, 'Android home dock exposes NDS as a pinned app');
-  ok(await page.locator('#drawer-grid [data-app="nds"]').count() === 0, 'NDS is not duplicated in the app drawer');
-  // The existing quick dock is intentionally collapsed by default; reveal it via its visible handle.
-  await page.locator('#dock-pull').click();
+  const homeNds = page.locator('#drawer-grid [data-app="nds"]');
+  ok(await homeNds.count() === 1, 'NDS is in the Home app column');
+  ok(await page.locator('#dock [data-app="nds"]').count() === 0, 'NDS is not duplicated in the quick dock');
+  await page.locator('#drawer-open').click();
   await homeNds.waitFor({ state: 'visible', timeout: 3000 });
   await homeNds.click();
-  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS dock app calls the native openNds bridge');
+  ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS tile calls its separate native app bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
   await ctx.close();
 }
@@ -228,6 +227,15 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
     ok(await a.page.evaluate(() => window.__audioCreatedDuringClick === true), 'Web Audio is unlocked synchronously during the cartridge tap');
     ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
+    const overlay = await a.page.evaluate(() => {
+      const game=document.getElementById('screen-top').getBoundingClientRect();
+      const controls=document.querySelector('.np-console'), r=controls.getBoundingClientRect(), s=getComputedStyle(controls);
+      return {game:{x:game.x,y:game.y,w:game.width,h:game.height},overlay:{x:r.x,y:r.y,w:r.width,h:r.height},background:s.backgroundColor,pointerEvents:s.pointerEvents};
+    });
+    ok(Math.abs(overlay.overlay.x-overlay.game.x)<2&&Math.abs(overlay.overlay.w-overlay.game.w)<2&&
+       overlay.overlay.y<overlay.game.y+overlay.game.h*.25&&overlay.overlay.y+overlay.overlay.h>overlay.game.y+overlay.game.h*.75&&
+       overlay.background==='rgba(0, 0, 0, 0)'&&overlay.pointerEvents==='none',
+       'game display fills the area with transparent controls layered over it');
     ok(await a.page.isVisible('#screen-top') && !(await a.page.isVisible('#screen-bottom')) && await a.page.isVisible('.np-console'), 'controller page shows the main game with joystick/buttons while the touchscreen stays separate');
     await a.page.keyboard.down('ArrowRight');
     await a.page.keyboard.down('KeyX');

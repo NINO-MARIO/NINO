@@ -13,7 +13,7 @@ var NDS_PLAYER = (function () {
   };
   var binds = copyBinds(DEFAULT_BINDS);       /* การกระทำ -> รหัสแป้น (ตั้งค่าได้) */
   var waitingFor = null;                       /* การกระทำที่กำลังรอให้กดปุ่มใหม่ */
-  var DEFAULTS = { volume: 0.6, showFps: true, smooth: false, screenView: 'controller', controlMode: 'stick', stickAutoHide: true, graphics: 'performance' };
+  var DEFAULTS = { volume: 0.6, showFps: true, smooth: false, screenView: 'controller', controlMode: 'stick', stickAutoHide: false, graphics: 'performance' };
   /* จอยเกมตามมาตรฐาน Gamepad API (ปุ่มล่างของจอยเกมคือ B ของ DS) */
   var PAD_MAP = { 0: 'B', 1: 'A', 2: 'Y', 3: 'X', 4: 'L', 5: 'R', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' };
   var settings = { volume: DEFAULTS.volume, showFps: DEFAULTS.showFps, smooth: DEFAULTS.smooth, screenView: DEFAULTS.screenView, controlMode: DEFAULTS.controlMode, stickAutoHide: DEFAULTS.stickAutoHide, graphics: DEFAULTS.graphics };
@@ -50,7 +50,7 @@ var NDS_PLAYER = (function () {
         /* Migrate legacy saved values into one of the two separate pages. */
         settings.screenView = (v.screenView === 'touch' || v.screenView === 'screen2') ? 'touch' : 'controller';
         if (v.controlMode === 'stick' || v.controlMode === 'dpad') settings.controlMode = v.controlMode;
-        if (typeof v.stickAutoHide === 'boolean') settings.stickAutoHide = v.stickAutoHide;
+        settings.stickAutoHide = v.stickAutoHideChoice === true && typeof v.stickAutoHide === 'boolean' ? v.stickAutoHide : false;
         if (v.binds && typeof v.binds === 'object') {
           Object.keys(DEFAULT_BINDS).forEach(function (k) {
             if (typeof v.binds[k] === 'string') binds[k] = v.binds[k];
@@ -60,7 +60,7 @@ var NDS_PLAYER = (function () {
     }).catch(function () {});
   }
   function saveSettings() {
-    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, binds: copyBinds(binds) }).catch(function () {});
+    if (io.put) io.put('nds:settings', { volume: settings.volume, showFps: settings.showFps, smooth: settings.graphics === 'smooth', graphics: settings.graphics, screenView: settings.screenView, controlMode: settings.controlMode, stickAutoHide: settings.stickAutoHide, stickAutoHideChoice: true, binds: copyBinds(binds) }).catch(function () {});
   }
   function setScreenView(view) {
     if (view !== 'controller' && view !== 'touch') return;
