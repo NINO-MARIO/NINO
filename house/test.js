@@ -1119,6 +1119,7 @@ for (const testFile of [
   'tools/test/llm-roster.test.js',
   'tools/test/llm-pool.test.js',
   'tools/test/llm-search.test.js',
+  'tools/test/delegate.test.js',
 ]) {
   require('node:child_process').execFileSync(process.execPath, [
     require('node:path').join(__dirname, '..', testFile),
