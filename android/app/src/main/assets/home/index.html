@@ -499,20 +499,16 @@
   }
 
   var SYSTEM_NINO = { id: 'nino', label: 'NINO', kind: 'nino' };
-  // Show NDS as a native home app only when Android provides its launch bridge.
-  // Browser-only home previews keep the original drawer contents.
-  var DRAWER_SYSTEM = [];
-  if (window.NinoHome && typeof window.NinoHome.openNds === 'function') {
-    DRAWER_SYSTEM.push({ id: 'nds', label: 'NDS', kind: 'nds' });
-  }
-  DRAWER_SYSTEM.push(
+  var HAS_NDS_HOME_APP = !!(window.NinoHome && typeof window.NinoHome.openNds === 'function');
+  // NDS is pinned to the home dock on the native Android launcher.
+  var DRAWER_SYSTEM = [
     { id: 'store', label: 'ร้านแอป', kind: 'store' },
     { id: 'settings', label: 'ตั้งค่า', kind: 'settings' }
-  );
+  ];
   var DOCK = [
     { id: 'dock-chat', label: 'แชท', kind: 'nino' },
     { id: 'dock-agent', label: 'เอเจนต์', kind: 'agent' },
-    { id: 'dock-class', label: 'เรียน', kind: 'soon' },
+    HAS_NDS_HOME_APP ? { id: 'dock-nds', label: 'NDS', kind: 'nds' } : { id: 'dock-class', label: 'เรียน', kind: 'soon' },
     { id: 'dock-term', label: 'เทอร์มินัล', kind: 'terminal' },
     { id: 'dock-settings', label: 'ตั้งค่า', kind: 'settings' }
   ];
@@ -736,7 +732,7 @@
     var ic = document.createElement('span');
     ic.className = 'icon';
     ic.setAttribute('aria-hidden', 'true');
-    ic.textContent = item.label.charAt(0);
+    ic.textContent = item.kind === 'nds' ? 'DS' : item.label.charAt(0);
     var lb = document.createElement('span');
     lb.className = 'label';
     lb.textContent = item.label;

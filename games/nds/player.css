@@ -102,3 +102,101 @@
 .np-screen-pair{position:relative}
 #np-stylus-cursor{position:absolute;z-index:5;width:14px;height:14px;border:2px solid #8be9ff;border-radius:50%;box-shadow:0 0 0 2px rgba(5,13,24,.85),0 0 12px rgba(99,220,255,.8);pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .08s ease}
 #np-stylus-cursor.on{opacity:1}
+
+
+/* Full-screen landscape play: screens on the left, reachable controls on the right. */
+.np-screen-canvas.np-smooth{image-rendering:auto}
+#play.np-control-stick #np-dpad{display:none}
+#play.np-control-dpad .np-stick-zone{display:none}
+.np-stick-zone{
+  position:absolute;z-index:16;left:0;top:112px;bottom:auto;
+  width:min(43vw,260px);height:min(27vh,220px);
+  display:none;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+#play.np-control-stick .np-stick-zone{display:block}
+.np-stick-base{
+  position:absolute;left:56px;top:56px;width:116px;height:116px;
+  border:1px solid rgba(130,225,255,.58);border-radius:50%;
+  background:radial-gradient(circle,rgba(100,170,210,.18),rgba(5,14,28,.58));
+  box-shadow:inset 0 0 18px rgba(120,225,255,.14),0 0 18px rgba(20,100,150,.12);
+  opacity:0;transform:translate(-50%,-50%);transition:opacity .22s ease;
+  pointer-events:none;
+}
+.np-stick-zone.visible .np-stick-base{opacity:.88}
+.np-stick-zone.active .np-stick-base{opacity:1;border-color:#8deaff}
+.np-stick-knob{
+  position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;
+  border:1px solid rgba(225,250,255,.88);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#e6fbff,#61b8d8 62%,#1c5878);
+  box-shadow:0 5px 14px rgba(0,0,0,.38),0 0 20px rgba(96,220,255,.35);
+  pointer-events:none;will-change:transform;
+}
+.np-graphics-hint{margin:5px 0 9px;color:#a8c8dc;font-size:12px;line-height:1.45}
+#play.np-performance .np-tv canvas{box-shadow:0 0 0 2px rgba(225,247,255,.75)}
+#play.np-performance .np-console{box-shadow:inset 0 1px rgba(255,255,255,.05)}
+#play.np-performance .np-btn{box-shadow:0 2px 0 #050b14}
+#play.np-performance .np-tv::before,
+#play.np-performance .np-tv::after{display:none}
+
+@media (orientation:landscape){
+  #play.on{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,30vw);
+    grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;justify-items:stretch;
+    gap:6px;padding:calc(env(safe-area-inset-top,0px) + 5px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 5px) calc(env(safe-area-inset-left,0px) + 10px);
+    overflow:hidden;max-width:none;
+  }
+  #play.on .play-bar{grid-column:1/-1;grid-row:1;width:100%;max-width:none;min-height:34px;margin:0;padding:3px 10px}
+  #play.on .np-tv{
+    grid-column:1;grid-row:2;width:100%;max-width:none;height:100%;min-height:0;
+    display:flex;align-items:center;justify-content:center;margin:0;padding:0;
+    border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;
+  }
+  #play.on .np-tv canvas{margin:0;border-radius:9px;box-shadow:0 0 0 2px rgba(233,248,255,.8),0 0 0 5px rgba(65,170,205,.3)}
+  #play.on .np-tv::before,#play.on .np-tv::after,#play.on .np-tv-knobs{display:none}
+  #play.on .np-screen-pair{width:100%;max-width:100%;margin:0;gap:6px;justify-content:center;flex-direction:row}
+  #play.on .np-screen-pair.np-layout-stacked{flex-direction:column}
+  #play.on .np-screen-pair .np-screen-canvas{width:calc(50% - 3px);max-width:calc(50% - 3px);height:auto;max-height:calc(100vh - 92px)}
+  #play.on .np-screen-pair.np-layout-stacked .np-screen-canvas{width:min(100%,43vh);max-width:100%}
+  #play.on .np-screen-hint{display:none}
+  #play.on .np-console{
+    grid-column:2;grid-row:2;width:100%;height:100%;max-height:calc(100vh - 88px);
+    min-height:0;margin:0;padding:8px 10px;display:flex;flex-direction:column;
+    justify-content:center;gap:7px;align-self:center;
+  }
+  #play.on .np-label{margin:0}
+  #play.on .np-shoulder{margin:0;gap:8px}
+  #play.on .np-shoulder .np-btn{min-width:0;flex:1;min-height:32px}
+  #play.on .np-controls{margin:0;gap:6px;justify-content:space-around;align-items:center;flex:1}
+  #play.on .np-grid3{grid-template-columns:repeat(3,min(8.5vh,40px));grid-template-rows:repeat(3,min(8.5vh,40px));gap:3px}
+  #play.on .np-face .np-btn{min-width:0;min-height:0;padding:0;font-size:17px}
+  #play.on .np-mid{margin:0;gap:6px}
+  #play.on .np-mid .np-btn{min-width:0;flex:1;min-height:27px}
+  #play.on .np-bar{grid-column:1/-1;grid-row:3;width:100%;max-width:none;margin:0;padding:0;gap:4px;flex-wrap:wrap}
+  #play.on .np-bar .np-btn{min-height:30px;padding:4px 8px;font-size:10px}
+  #play.on .np-set:not([hidden]){
+    position:absolute;z-index:30;top:44px;right:10px;width:min(420px,56vw);
+    max-height:calc(100% - 54px);overflow:auto;margin:0;
+  }
+  /* The thumbstick overlays only the left/top DS display; the lower stylus screen stays clear. */
+  #play.on .np-stick-zone{left:0;top:auto;bottom:0;width:min(28vw,245px);height:min(45vh,230px)}
+}
+@media (orientation:portrait){
+  #play.on:fullscreen::after{
+    content:"หมุนอุปกรณ์เป็นแนวนอนเพื่อเล่นเต็มพื้นที่";
+    position:absolute;z-index:18;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 9px);
+    transform:translateX(-50%);max-width:88vw;padding:7px 13px;border-radius:999px;
+    color:#e9f8ff;background:rgba(5,15,28,.82);border:1px solid rgba(117,229,255,.38);
+    font:12px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;
+  }
+}
+@media (orientation:portrait){
+  /* Keep the virtual stick on the upper display; the lower touchscreen remains usable. */
+  #play.on .np-stick-zone{left:0;top:112px;bottom:auto;width:min(44vw,190px);height:min(27vh,180px)}
+}
+@media (max-height:420px) and (orientation:landscape){
+  #play.on{grid-template-columns:minmax(0,1fr) minmax(205px,29vw);gap:4px}
+  #play.on .np-console{padding:5px 7px;gap:4px}
+  #play.on .np-grid3{grid-template-columns:repeat(3,min(7.5vh,34px));grid-template-rows:repeat(3,min(7.5vh,34px))}
+  #play.on .np-btn{min-height:29px}
+}
+@media(prefers-reduced-motion:reduce){.np-stick-base{transition:none}}
