@@ -7,7 +7,7 @@
     'sportsbook', 'betting', 'slot machine', 'free bets', 'online betting'
   ];
   var PROMO = [
-    'รับเครดิตฟรี', 'เครดิตฟรีทันที', 'โบนัสฝากแรก', 'โบนัสสมาชิกใหม่', 'ฝากแรก', 'ฝากถอน',
+    'รับเครดิตฟรี', 'เครดิตฟรีทันที', 'เครดิตฟรี', 'โบนัสฝากแรก', 'โบนัสสมาชิกใหม่', 'ฝากแรก', 'ฝากถอน',
     'รับโบนัส', 'โบนัสฟรี', 'free credit', 'no deposit bonus', 'welcome bonus',
     'deposit bonus', 'claim bonus', 'win big', 'guaranteed win'
   ];
@@ -39,9 +39,6 @@
   function containsAny(haystack, terms) {
     return terms.some(function (term) { return haystack.indexOf(text(term)) >= 0; });
   }
-  function hostOf(value) {
-    try { return new URL(String(value)).hostname.toLowerCase(); } catch (_) { return ''; }
-  }
   function affiliateUrl(value) {
     try {
       var u = new URL(String(value));
@@ -67,10 +64,10 @@
     var educational = containsAny(content + ' ' + queryText, EDUCATIONAL);
     var families = [];
     var score = 0;
-    if (gambling) { families.push('gambling'); score += 3; }
+    if (gambling) { families.push('gambling'); score += containsAny(content, ['คาสิโน', 'บาคาร่า', 'สล็อต', 'เว็บพนัน', 'พนันออนไลน์', 'แทงบอลออนไลน์', 'แทงบอล', 'แทงหวย', 'หวยออนไลน์']) ? 3 : 2; }
     if (promo) { families.push('promotion'); score += 2; }
     if (cta) { families.push('call_to_action'); score += 2; }
-    if (affiliate) { families.push('affiliate_or_redirect'); score += 3; }
+    if (affiliate) { families.push('affiliate_or_redirect'); score += 2; }
     if (urgency) { families.push('urgency'); score += 1; }
     if (sponsored) { families.push('sponsored_content'); score += 1; }
 
