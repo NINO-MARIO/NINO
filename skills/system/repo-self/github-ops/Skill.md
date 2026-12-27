@@ -38,6 +38,17 @@ Before any mutation or status claim, establish where the operator is actually st
 
 If the base-camp identity, branch, SHA, path ownership, or capability is unknown or contradictory, allow read-only investigation but block the affected write/promotion. Record the exact missing evidence; do not invent a local checkout or silently switch repositories.
 
+## Moving Ancestral Base — live-main reconciliation
+
+The owner policy uses the live `main` ref as a moving ancestral base. Never select or preserve a historical PR number as a permanent ancestor/base anchor.
+
+- At bootstrap, enumerate the complete open-PR inventory and fetch live `main` SHA plus every PR's base ref/SHA, head SHA, compare merge-base SHA, behind count, dependencies, and changed paths.
+- Run `reconcileMovingAncestralBase` from `tools/repo-conveyor-topology.js` against that inventory. Missing pages, incomplete compare data, or an unknown PR identity make the inventory incomplete; do not infer a clean migration.
+- Re-run reconciliation whenever live `main` changes and immediately before any merge/base decision. A main SHA change invalidates all prior exact-head evidence across active PRs.
+- PRs targeting an obsolete feature base must be planned for migration to live `main`; PRs behind or lacking exact ancestry must be refreshed and fully rechecked. Do not leave downstream PRs stacked on a retired base.
+- Retargeting remains blocked if the available API cannot enforce an atomic expected-head/base precondition. Preserve source branches and work; no force-push, history rewrite, silent close, or destructive cleanup.
+- After a base move or merge, inspect the entire remaining open-PR inventory again and prove that no active PR retains a dependency on a retired base. Continue independent lanes while one lane awaits safe migration.
+
 ## Situation report — priority ordered
 Every session start and material state transition gets a compact situation report, ordered by impact:
 - **P0 — safety/security/data/authority:** active exposure, destructive risk, permission boundary, data loss.

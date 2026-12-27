@@ -82,6 +82,12 @@ delegated routine merges and repository policy does not require one.
 ## Merge execution
 - Re-fetch PR metadata, base/head SHAs, changed files, reviews, review threads, required check runs/jobs and repository rules immediately before the merge.
 - Run the trusted Merge Guard using its current interface and exact-head check evidence when available; inspect its source/tests before interpreting the result.
+- Execute `bash tools/merge-guard.sh <PR>` from a trusted checkout immediately before merge. Running its unit tests or reading a green badge is not the same as executing the CLI. If shell/GitHub CLI access is unavailable, record `mergeGuard=UNKNOWN` and do not claim the CLI passed.
+- The trusted ancestor shell wrapper is intentionally kept stable until its source-path capability receives a trusted-main capability-map entry. NDS check completeness is inferred by the shared judge when any check from the existing path-filtered NDS workflow is observed; Chromium, Firefox, WebKit, real-Rust integration, Java/Kotlin CodeQL and Trivy must then pass. Docker service connectivity remains an independent CI diagnostic, not a gameplay/merge prerequisite.
+- The CLI is an operator-side preflight, not a GitHub server-side rule. Server enforcement exists only when matching status contexts are configured in an active ruleset/branch protection; report those controls separately and never assume the CLI is automatically invoked.
+- The existing shell wrapper does not fetch GitHub's `mergeable` field. Fetch the live PR resource separately immediately before merge and require `mergeable === true`; never infer that missing mergeability evidence means true.
+- Derive review requirements from the active target-branch ruleset and live review threads. Do not invent a reviewer approval gate when the configured approving-review count is zero; do not skip approvals when the actual rule requires them.
+- In the autonomous PR merge executor, do not require a caller-provided `reviewApproved` flag independently of repository policy. Keep owner-scoped delegation, exact-head CI, dependency evidence, mergeability, idempotency and post-merge verification; let GitHub's merge endpoint enforce the actual active review rule. A rejected/unconfirmed server merge is never a success and must not complete the durable ledger.
 - Prefer squash for one coherent deliverable when allowed; otherwise use the repository's configured method that preserves intended history.
 - Call the GitHub merge operation with `expected_head_sha` equal to the just-verified head. A head race must reject the merge; reconcile and restart the gate.
 - Never call a merge tool before eligibility is proven. Never use merge API to bypass the repository's trusted admission or branch rules.
@@ -131,7 +137,7 @@ Compose with \`tools/repo-conveyor-topology.js\` before creating or retargeting 
 - Run \`planRepositoryTopology(items)\` to identify parent-first order, cycles, missing dependencies, shared-path collisions, fold candidates, stacks, parallel lanes and
   serialized lanes.
 - **Fold** only when tasks share an explicit concern, both are marked foldable, and no shared-path collision exists; review the combined diff as one coherent unit.
-- **Stack** when a task explicitly depends on one prerequisite; target the prerequisite branch and keep the PR focused on its layer.
+- **Dependency staging is temporary, not a permanent PR base.** Record prerequisite edges in the DAG; the authoritative PR base remains live `main`. If a short-lived integration workspace must consume an unmerged prerequisite, do not leave a long-lived child PR pinned to that branch. Once the prerequisite lands, reconcile the child against the new live `main`, rebuild/rebase without force-push, and rerun all evidence. If safe migration cannot be proven, keep that lane waiting rather than preserving a retired ancestor.
 - **Integration branch** when multiple prerequisites exist; identify and verify a real common base before creating it. Never guess.
 - **Parallel** independent work when paths do not overlap. **Serialize** writes when paths are identical or one path is a directory ancestor of another.
 - Run \`evaluateBaseMigration(input)\` before proposing a base move. Require full source/base SHAs, GitHub compare merge-base equal to the requested target base, verified
@@ -159,6 +165,19 @@ Before any authorized write or branch operation, compose with \`tools/repo-conve
 
 These helpers are pure policy primitives. They do not provide persistence, distributed consensus, cryptographic tamper evidence, lease renewal service, or GitHub
 mutation. A production adapter must supply durable atomic storage, authorization, compare-and-swap semantics, and audit retention before claiming those guarantees.
+
+## Moving Ancestral Base — owner policy effective immediately
+
+The live `main` ref is the only moving ancestral base for ordinary PR integration. A historical PR number, old parent branch, or remembered merge SHA is never a permanent base selector or a policy exception.
+
+- Do not pin a base to a historical PR identity. Resolve the current `main` ref and full SHA from GitHub at session start and immediately before every integration decision.
+- Every active PR must be reconciled against that live base after `main` moves. Use the pure `reconcileMovingAncestralBase({ previousMainSha, currentMainSha, pullRequests })` function in `tools/repo-conveyor-topology.js`; do not create a parallel classifier.
+- The input inventory must cover all open PRs and include each PR's stable descriptive identity, base ref/SHA, head SHA, GitHub compare merge-base SHA, and behind count. Missing, truncated, or contradictory inventory is UNKNOWN and blocks only the affected integration lane.
+- A PR targeting a historical feature base is `base_mismatch`; plan a verified move to live `main`. A PR whose base snapshot is stale is `stale_base_snapshot`. A PR whose head does not descend from the exact live main SHA is `ancestry_stale`. None is merge-ready.
+- When `main` SHA changes, invalidate all prior PR check, review, diff, admission, and Merge Guard evidence for every active PR, even if a PR's ancestry still matches. Re-fetch and revalidate on the new exact base/head.
+- Preserve useful work and source history. Never force-push, rewrite main, discard a branch, or silently leave a child attached to a retired parent. Recompute dependencies and shared-path collisions; if the GitHub base-update API lacks atomic expected-head protection, report the capability gap and do not pretend a read-then-write retarget is safe.
+- After any approved integration/base transition, verify every remaining open PR's base ref/SHA, merge-base, behind count, dependency edges, and exact-head checks. No downstream lane may retain a dependency on a retired base.
+- The classifier is read-only and never authorizes a merge or mutation. Normal branch rules, exact-head gates, review policy, topology, authority, and post-action verification remain mandatory.
 
 ## Native versus manual stacked PR evidence
 Before describing or scheduling a PR as a GitHub-native stack, inspect its live pull-request REST resource with `tools/github-stack-evidence.js`:

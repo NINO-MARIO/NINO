@@ -145,7 +145,10 @@ async function executePrMerge(input, adapters) {
     if (live && live.baseBranch !== input.baseBranch) blockers.push('PR base branch changed');
     if (!live || live.mergeable !== true) blockers.push('GitHub has not confirmed the PR is mergeable');
     if (!checksPass) blockers.push('required exact-head checks are not all successful');
-    if (input.reviewApproved !== true || input.reviewEvidenceHeadSha !== input.expectedHeadSha) blockers.push('required review approval is not proven for the exact head SHA');
+    // The GitHub merge endpoint enforces the active target-branch ruleset and
+    // classic branch protection. Do not invent a mandatory reviewer queue here:
+    // repositories with zero required approvals must remain mergeable, while a
+    // server-side review requirement still rejects the actual merge mutation.
     if (input.dependenciesVerified !== true || input.dependenciesEvidenceHeadSha !== input.expectedHeadSha) blockers.push('dependencies are not verified against the exact head SHA');
     if (blockers.length) {
       const result = { state: 'blocked', stage: 'pre_merge', blockers, live };

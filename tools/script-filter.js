@@ -1,12 +1,8 @@
 'use strict';
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
 const {loadFileRoles,loadScriptAdmissions}=require('./registry-shards.js');
-const BASELINE_COMMIT='f562900cbbc67c802f9220d23c72e933d97a62ba';
-const BASELINE_TREE='1411a64818a30b03f76e4046d2ce08611d40d972';
-const BASELINE_COUNT=2349;
-const SNAPSHOT='tools/baselines/pr205-tree.json';
 const ADMISSION='tools/script-admission.json';
-const CAPABILITY_MAP='house/pr205-capability-test-map.json';
+const CAPABILITY_MAP='house/capability-test-map.json';
 const SCRIPT=/\.(js|mjs|cjs|py|sh|ps1|bat|cmd)$/i;
 const SKIP=/^(third_party|tools\/nds-core|node_modules|\.git)\//;
 function bad(m){return {ok:false,errors:[m]};}
@@ -58,28 +54,19 @@ function normalizeLocalScriptSrc(raw) {
  return {path:source};
 }
 function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});if(r.error)throw r.error;if(r.status!==0)throw new Error((r.stderr||r.stdout||'git failed').trim());return r.stdout;}
-function validateSnapshot(s){
- if(!s||s.schema_version!==1||s.kind!=='immutable-git-tree-snapshot'||s.repository!=='NINO-MARIO/NINO')return bad('snapshot schema/repository invalid');
- if(!s.ancestor||s.ancestor.pull_request!==205||s.ancestor.merge_commit!==BASELINE_COMMIT||s.ancestor.tree_sha!==BASELINE_TREE)return bad('PR #205 commit/tree identity mismatch');
- if(!Array.isArray(s.files)||s.file_count!==BASELINE_COUNT||s.files.length!==BASELINE_COUNT)return bad('PR #205 snapshot file count mismatch');
- let prev='';const seen=new Set();
- for(const e of s.files){if(!e||!safeRepoRelativePath(e.path))return bad('unsafe snapshot path');
- if(!/^[0-9a-f]{40}$/.test(e.sha||'')||!/^[0-9]{6}$/.test(e.mode||''))return bad('invalid Git object entry: '+e.path);
- if(seen.has(e.path))return bad('duplicate snapshot path: '+e.path);
- if(prev&&prev.localeCompare(e.path)>0)return bad('snapshot paths are not sorted');prev=e.path;seen.add(e.path);}
- return {ok:true,errors:[],value:{count:seen.size}};
-}
-function verifyGitSnapshot(root,s){
- const v=validateSnapshot(s);if(!v.ok)return v;
+function verifyLiveMainBase(root,base,workflowRoot){
  try{
-  const tree=git(root,['rev-parse',BASELINE_COMMIT+'^{tree}']).trim();if(tree!==BASELINE_TREE)return bad('PR #205 commit resolves to a different tree');
-  const archive=git(root,['rev-parse','refs/remotes/origin/archive/pr205-ancestor']).trim();if(archive!==BASELINE_COMMIT)return bad('archive/pr205-ancestor moved or is missing');
-  const rows=git(root,['ls-tree','-r','-z',BASELINE_COMMIT]).split('\0').filter(Boolean);
-  const actual=rows.map(row=>{const t=row.indexOf('\t'),m=row.slice(0,t).split(' ');return {mode:m[0],type:m[1],sha:m[2],path:row.slice(t+1)};}).filter(x=>x.type==='blob').map(x=>({path:x.path,mode:x.mode,sha:x.sha})).sort((a,b)=>a.path.localeCompare(b.path));
-  if(actual.length!==s.files.length)return bad('Git tree file count differs from snapshot');
-  for(let i=0;i<actual.length;i++)if(actual[i].path!==s.files[i].path||actual[i].mode!==s.files[i].mode||actual[i].sha!==s.files[i].sha)return bad('Git tree differs from snapshot at '+s.files[i].path);
-  return {ok:true,errors:[],value:{tree:tree,files:actual.length}};
- }catch(e){return bad('cannot verify PR #205 Git tree: '+e.message);}
+  const requested=git(root,['rev-parse','--verify',String(base||'origin/main')+'^{commit}']).trim();
+  const liveMain=git(root,['rev-parse','--verify','refs/remotes/origin/main^{commit}']).trim();
+  if(!/^[0-9a-f]{40}$/i.test(requested)||!/^[0-9a-f]{40}$/i.test(liveMain))return bad('live main base SHA is malformed');
+  if(requested!==liveMain)return bad('requested base is not the current live main SHA');
+  if(workflowRoot){
+   const trustedHead=git(workflowRoot,['rev-parse','--verify','HEAD^{commit}']).trim();
+   if(trustedHead!==liveMain)return bad('trusted workflow checkout is not the exact live main commit');
+  }
+  git(root,['merge-base','--is-ancestor',liveMain,'HEAD']);
+  return {ok:true,errors:[],value:{ref:'main',sha:liveMain}};
+ }catch(e){return bad('cannot prove exact live-main ancestry: '+e.message);}
 }
 function parseNameStatus(raw){const p=raw.split('\0').filter(Boolean),out=[];for(let i=0;i<p.length;){const s=p[i++],f=p[i++];if(!f)break;out.push({status:s[0],path:f});}return out;}
 function tokens(src,ext){
@@ -205,31 +192,36 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
  let evidenceReal;
  try{evidenceReal=fs.realpathSync(evidenceRoot);}catch(e){return bad('trusted evidence root cannot be resolved: '+e.message);}
  const mapFile=resolveRepoFile(evidenceRoot,CAPABILITY_MAP,evidenceReal);
- if(!mapFile.ok)return bad('cannot read trusted PR #205 capability map: '+mapFile.reason);
+ if(!mapFile.ok)return bad('trusted live-main capability map is missing or unsafe: '+mapFile.reason);
  let matrix;
- try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse trusted capability map: '+e.message);}
- if(!matrix||matrix.schema_version!==1||matrix.kind!=='pr205-capability-test-map'||!matrix.ancestor||matrix.ancestor.pull_request!==205||matrix.ancestor.merge_commit!==BASELINE_COMMIT||!Array.isArray(matrix.capabilities))return bad('capability map schema/ancestor invalid');
+ try{matrix=JSON.parse(fs.readFileSync(mapFile.path,'utf8'));}catch(e){return bad('cannot parse trusted live-main capability map: '+e.message);}
+ const liveMap=matrix&&matrix.kind==='nino-live-main-capability-map'&&matrix.base_ref==='main'&&matrix.policy&&matrix.policy.live_main_authoritative===true;
+ if(!matrix||matrix.schema_version!==1||!liveMap||!Array.isArray(matrix.capabilities))return bad('trusted live-main capability map schema/policy invalid');
  const mapped=matrix.capabilities.filter(x=>x&&Array.isArray(x.source_paths)&&x.source_paths.includes(changed.path));
- if(!mapped.length)return bad('no trusted PR #205 capability or current-main extension for changed ancestor script: '+changed.path);
- const unsupported=mapped.filter(x=>x.origin&&x.origin!=='current-main-extension');
- if(unsupported.length)return bad('capability map has an unsupported origin for '+changed.path);
- const ancestor=mapped.filter(x=>!x.origin);
- const current=mapped.filter(x=>x.origin==='current-main-extension');
- if(ancestor.some(x=>x.status!=='direct'))return bad('mapped PR #205 capability lacks direct regression coverage; ancestor script remains quarantined: '+changed.path);
- if(current.some(x=>x.status!=='direct'||x.evidence_level!=='current-main-direct'))return bad('current-main extension lacks direct trusted regression coverage: '+changed.path);
- const ancestorIds=ancestor.map(x=>x.id).sort(),currentIds=current.map(x=>x.id).sort();
+ const legacy=mapped.filter(x=>!x.origin),current=mapped.filter(x=>x.origin==='current-main-extension'||x.origin==='live-main');
+ const unsupported=mapped.filter(x=>x.origin&&!['current-main-extension','live-main'].includes(x.origin));
+ if(unsupported.length)return bad('trusted capability map has an unsupported origin for '+changed.path);
+ if(entry.preserves!==undefined&&!Array.isArray(entry.preserves))return bad('preserves must be an array: '+changed.path);
+ if(entry.current_capabilities!==undefined&&!Array.isArray(entry.current_capabilities))return bad('current_capabilities must be an array: '+changed.path);
+ const declaredLegacy=Array.isArray(entry.preserves)?entry.preserves:[];
+ const declaredCurrent=Array.isArray(entry.current_capabilities)?entry.current_capabilities:[];
+ const declared=[...declaredLegacy,...declaredCurrent];
+ if(declared.some(x=>typeof x!=='string'||!x)||new Set(declared).size!==declared.length)return bad('capability declarations must be unique non-empty IDs: '+changed.path);
+ if(!mapped.length){
+  if(declared.length)return bad('script declares capabilities absent from the trusted live-main map: '+changed.path);
+  return {ok:true,errors:[],value:{capabilities:[],tests:[]}};
+ }
+ if(mapped.some(x=>x.status!=='direct'))return bad('mapped live-main capability lacks direct regression coverage; script remains quarantined: '+changed.path);
+ if(current.some(x=>x.evidence_level!=='current-main-direct'&&x.evidence_level!=='live-main-direct'))return bad('live-main capability extension lacks direct trusted regression coverage: '+changed.path);
+ const expectedLegacy=legacy.map(x=>x.id).sort(),expectedCurrent=current.map(x=>x.id).sort();
  const validIds=ids=>ids.every(x=>typeof x==='string'&&x)&&new Set(ids).size===ids.length;
- if(!validIds(ancestorIds)||!validIds(currentIds)||new Set(ancestorIds.concat(currentIds)).size!==ancestorIds.length+currentIds.length)return bad('capability map contains invalid or duplicate IDs');
- if(!Array.isArray(entry.preserves)||entry.preserves.some(x=>typeof x!=='string')||new Set(entry.preserves).size!==entry.preserves.length)return bad('PR #205-derived script must declare unique stable capability IDs: '+changed.path);
- const actualPreserves=entry.preserves.slice().sort();
- if(JSON.stringify(actualPreserves)!==JSON.stringify(ancestorIds))return bad('preserves must exactly match PR #205 ancestor capability IDs for '+changed.path+' (expected '+ancestorIds.join(', ')+')');
- const declaredCurrent=entry.current_capabilities===undefined?[]:entry.current_capabilities;
- if(!Array.isArray(declaredCurrent)||declaredCurrent.some(x=>typeof x!=='string')||new Set(declaredCurrent).size!==declaredCurrent.length)return bad('current_capabilities must contain unique current-main extension IDs: '+changed.path);
- const actualCurrent=declaredCurrent.slice().sort();
- if(JSON.stringify(actualCurrent)!==JSON.stringify(currentIds))return bad('current_capabilities must exactly match trusted current-main extension IDs for '+changed.path+' (expected '+currentIds.join(', ')+')');
+ if(!validIds(expectedLegacy)||!validIds(expectedCurrent)||new Set(expectedLegacy.concat(expectedCurrent)).size!==expectedLegacy.length+expectedCurrent.length)return bad('trusted capability map contains invalid or duplicate IDs');
+ if(JSON.stringify(declaredLegacy.slice().sort())!==JSON.stringify(expectedLegacy))return bad('preserves must exactly match live-main capability IDs for '+changed.path+' (expected '+expectedLegacy.join(', ')+')');
+ if(JSON.stringify(declaredCurrent.slice().sort())!==JSON.stringify(expectedCurrent))return bad('current_capabilities must exactly match live-main extension IDs for '+changed.path+' (expected '+expectedCurrent.join(', ')+')');
+ const expected=expectedLegacy.concat(expectedCurrent).sort();
  const requiredTests=new Set();
  for(const cap of mapped){
-  if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped capability has no regression test evidence: '+cap.id);
+  if(!Array.isArray(cap.tests)||!cap.tests.length)return bad('mapped live-main capability has no regression test evidence: '+cap.id);
   for(const test of cap.tests){
    if(!test||typeof test.path!=='string'||!safeRepoRelativePath(test.path)||!Array.isArray(test.anchors)||!test.anchors.length)return bad('capability test evidence is malformed: '+cap.id);
    requiredTests.add(test.path);
@@ -239,9 +231,9 @@ function validateCapabilityPreservation(root,changed,entry,trustedRoot){
    for(const anchor of test.anchors)if(typeof anchor!=='string'||!anchor||!source.includes(anchor))return bad('mapped capability test anchor missing: '+cap.id+' -> '+test.path+' -> '+anchor);
   }
  }
- const declared=new Set(Array.isArray(entry.tests)?entry.tests:[]);
- for(const t of requiredTests)if(!declared.has(t))return bad('admission omits mapped capability regression test '+t+' for '+changed.path);
- return {ok:true,errors:[],value:{capabilities:ancestorIds,currentCapabilities:currentIds,tests:[...requiredTests]}};
+ const declaredTests=new Set(Array.isArray(entry.tests)?entry.tests:[]);
+ for(const testPath of requiredTests)if(!declaredTests.has(testPath))return bad('admission omits mapped capability regression test '+testPath+' for '+changed.path);
+ return {ok:true,errors:[],value:{capabilities:expected,tests:[...requiredTests]}};
 }
 function stableJson(value){
  if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';
@@ -249,7 +241,7 @@ function stableJson(value){
  return JSON.stringify(value);
 }
 function validateAdmissions(root,changed,ad,roles,workflowRoot){
- if(!ad||ad.schema_version!==1||ad.baseline_commit!==BASELINE_COMMIT||!Array.isArray(ad.entries))return bad('script-admission.json schema/baseline invalid');
+ if(!ad||ad.schema_version!==1||ad.policy_base_ref!=='main'||!Array.isArray(ad.entries))return bad('script-admission.json must target the moving main ref');
  if(!roles||typeof roles!=='object'||Array.isArray(roles))return bad('file-roles.json schema invalid');
  let rootReal;
  try{rootReal=fs.realpathSync(root);}catch(e){return bad('candidate root cannot be resolved: '+e.message);}
@@ -258,12 +250,6 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
   if(!e||!safeRepoRelativePath(e.path)||map.has(e.path))return bad('duplicate/invalid admission path');
   map.set(e.path,e);
  }
- const snapshotFile=resolveRepoFile(root,SNAPSHOT,rootReal);
- if(!snapshotFile.ok)return bad('candidate PR #205 snapshot is missing or unsafe: '+snapshotFile.reason);
- let snapshot;
- try{snapshot=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return bad('candidate PR #205 snapshot cannot be parsed: '+e.message);}
- if(!snapshot||!Array.isArray(snapshot.files)||snapshot.files.some(x=>!x||!safeRepoRelativePath(x.path)))return bad('candidate PR #205 snapshot schema/path invalid');
- const ancestorPaths=new Set(snapshot.files.map(x=>x.path));
  const scripts=changed.filter(x=>SCRIPT.test(x.path));
  const currentScriptPaths=new Set(scripts.map(x=>x.path));
  let evidenceRoot=workflowRoot||root,evidenceReal;
@@ -283,58 +269,56 @@ function validateAdmissions(root,changed,ad,roles,workflowRoot){
   if(!trustedLedgerFile.ok)return bad('trusted-base script admission ledger is missing or unsafe: '+trustedLedgerFile.reason);
   let trustedLedger;
   try{trustedLedger=loadScriptAdmissions(workflowRoot);}catch(e){return bad('trusted-base script admission ledger cannot be parsed: '+e.message);}
-  if(!trustedLedger||trustedLedger.schema_version!==1||trustedLedger.baseline_commit!==BASELINE_COMMIT||!Array.isArray(trustedLedger.entries))return bad('trusted-base script admission ledger schema/baseline invalid');
+  if(!trustedLedger||trustedLedger.schema_version!==1||trustedLedger.policy_base_ref!=='main'||!Array.isArray(trustedLedger.entries))return bad('trusted-base script admission ledger must target the moving main ref');
   const trustedPaths=new Set();
   for(const entry of trustedLedger.entries){
    if(!entry||!safeRepoRelativePath(entry.path)||trustedPaths.has(entry.path))return bad('trusted-base script admission ledger has duplicate/invalid paths');
    trustedPaths.add(entry.path);
    const candidateEntry=map.get(entry.path);
-   if(!candidateEntry)return bad('historical admission record removed from candidate ledger: '+entry.path);
-   if(!currentScriptPaths.has(entry.path)&&stableJson(candidateEntry)!==stableJson(entry))return bad('unchanged historical admission record was modified: '+entry.path);
+   if(!candidateEntry)return bad('trusted-base admission record removed from candidate ledger: '+entry.path);
+   if(!currentScriptPaths.has(entry.path)&&stableJson(candidateEntry)!==stableJson(entry))return bad('unchanged trusted-base admission record was modified: '+entry.path);
   }
  }
- for(const c of scripts){
-  if(!safeRepoRelativePath(c.path))return bad('changed script path is unsafe: '+c.path);
-  const e=map.get(c.path);
-  if(!e)return bad('script quarantined: missing admission record for '+c.path);
-  if(e.change!==c.status)return bad('admission status mismatch: '+c.path);
-  if(c.status==='D'){
-   if(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40)return bad('deleting a script requires a detailed retirement reason: '+c.path);
-   const removed=resolveRepoFile(root,c.path,rootReal);
-   if(removed.ok)return bad('deleted script still exists in the candidate worktree: '+c.path);
-   if(!removed.missing)return bad('deleted script path is unsafe: '+c.path+' ('+removed.reason+')');
+ for(const item of scripts){
+  if(!safeRepoRelativePath(item.path))return bad('changed script path is unsafe: '+item.path);
+  const entry=map.get(item.path);
+  if(!entry)return bad('script quarantined: missing admission record for '+item.path);
+  if(entry.change!==item.status)return bad('admission status mismatch: '+item.path);
+  if(item.status==='D'){
+   if(typeof entry.retirement_reason!=='string'||entry.retirement_reason.trim().length<40)return bad('deleting a script requires a detailed retirement reason: '+item.path);
+   const removed=resolveRepoFile(root,item.path,rootReal);
+   if(removed.ok)return bad('deleted script still exists in the candidate worktree: '+item.path);
+   if(!removed.missing)return bad('deleted script path is unsafe: '+item.path+' ('+removed.reason+')');
   }
-  if(c.status!=='D'){
-   const candidate=resolveRepoFile(root,c.path,rootReal);
-   if(!candidate.ok)return bad('changed script is missing or unsafe: '+c.path+' ('+candidate.reason+')');
+  if(item.status!=='D'){
+   const candidate=resolveRepoFile(root,item.path,rootReal);
+   if(!candidate.ok)return bad('changed script is missing or unsafe: '+item.path+' ('+candidate.reason+')');
   }
-  if(ancestorPaths.has(c.path)){
-   const preserved=validateCapabilityPreservation(root,c,e,workflowRoot);
-   if(!preserved.ok)return preserved;
-  }
-  if(typeof e.purpose!=='string'||e.purpose.trim().length<20)return bad('purpose missing/short: '+c.path);
-  if(typeof e.rationale!=='string'||e.rationale.trim().length<30)return bad('rationale missing/short: '+c.path);
-  if(typeof e.reuse_check!=='string'||e.reuse_check.trim().length<30)return bad('reuse check missing/short: '+c.path);
-  if(!Array.isArray(e.tests)||!e.tests.length)return bad('regression tests required: '+c.path);
-  for(const testPath of e.tests){
+  const capability=validateCapabilityPreservation(root,item,entry,workflowRoot);
+  if(!capability.ok)return capability;
+  if(typeof entry.purpose!=='string'||entry.purpose.trim().length<20)return bad('purpose missing/short: '+item.path);
+  if(typeof entry.rationale!=='string'||entry.rationale.trim().length<30)return bad('rationale missing/short: '+item.path);
+  if(typeof entry.reuse_check!=='string'||entry.reuse_check.trim().length<30)return bad('reuse check missing/short: '+item.path);
+  if(!Array.isArray(entry.tests)||!entry.tests.length)return bad('regression tests required: '+item.path);
+  for(const testPath of entry.tests){
    if(!safeRepoRelativePath(testPath))return bad('unsafe regression test path: '+testPath);
    const testFile=resolveRepoFile(root,testPath,rootReal);
    if(!testFile.ok)return bad('regression test is missing or unsafe: '+testPath+' ('+testFile.reason+')');
    if(!workflowFiles.some(w=>w.includes(testPath)))return bad('regression test is not wired into a trusted GitHub Actions workflow: '+testPath);
   }
-  if(c.status!=='D'&&(typeof roleFor(roles,c.path)!=='string'||roleFor(roles,c.path).trim().length<8))return bad('script lacks meaningful file role: '+c.path);
+  if(item.status!=='D'&&(typeof roleFor(roles,item.path)!=='string'||roleFor(roles,item.path).trim().length<8))return bad('script lacks meaningful file role: '+item.path);
  }
- for(const [k,e] of map){
-  if(scripts.some(x=>x.path===k))continue;
-  if(e.change==='D'){
-   if(typeof e.retirement_reason!=='string'||e.retirement_reason.trim().length<40)return bad('historical retirement record lacks a detailed reason: '+k);
-   const retired=resolveRepoFile(root,k,rootReal);
-   if(retired.ok)return bad('retired admission record still points to an existing file: '+k);
-   if(!retired.missing)return bad('retired admission path is unsafe: '+k+' ('+retired.reason+')');
+ for(const [key,entry] of map){
+  if(scripts.some(x=>x.path===key))continue;
+  if(entry.change==='D'){
+   if(typeof entry.retirement_reason!=='string'||entry.retirement_reason.trim().length<40)return bad('historical retirement record lacks a detailed reason: '+key);
+   const retired=resolveRepoFile(root,key,rootReal);
+   if(retired.ok)return bad('retired admission record still points to an existing file: '+key);
+   if(!retired.missing)return bad('retired admission path is unsafe: '+key+' ('+retired.reason+')');
    continue;
   }
-  const historical=resolveRepoFile(root,k,rootReal);
-  if(!historical.ok)return bad('historical admission record points to a missing or unsafe script: '+k+' ('+historical.reason+')');
+  const historical=resolveRepoFile(root,key,rootReal);
+  if(!historical.ok)return bad('historical admission record points to a missing or unsafe script: '+key+' ('+historical.reason+')');
  }
  return {ok:true,errors:[],value:{scripts:scripts.length}};
 }
@@ -367,17 +351,13 @@ function inspectDuplicates(root,changed){
 function run(root,base,workflowRoot){
  const errors=[];
  let rootReal;
- try{rootReal=fs.realpathSync(root);}catch(e){return {ok:false,errors:['candidate root cannot be resolved: '+e.message],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
- const snapshotFile=resolveRepoFile(root,SNAPSHOT,rootReal);
- if(!snapshotFile.ok)return {ok:false,errors:['candidate snapshot is missing or unsafe: '+snapshotFile.reason],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};
- let snap;
- try{snap=JSON.parse(fs.readFileSync(snapshotFile.path,'utf8'));}catch(e){return {ok:false,errors:['candidate snapshot cannot be parsed: '+e.message],baseline:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
- const baseResult=verifyGitSnapshot(root,snap);
+ try{rootReal=fs.realpathSync(root);}catch(e){return {ok:false,errors:['candidate root cannot be resolved: '+e.message],base:null,changed:0,scripts:null,duplicate:null,globalDeclarations:null};}
+ const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||'origin/main';
+ const baseResult=verifyLiveMainBase(root,ref,workflowRoot);
  if(!baseResult.ok)errors.push(...baseResult.errors);
- const ref=base||process.env.NINO_SCRIPT_FILTER_BASE||(process.env.GITHUB_BASE_REF?'origin/'+process.env.GITHUB_BASE_REF:'origin/main');
  let changed=[];
  try{git(root,['rev-parse','--verify',ref+'^{commit}']);changed=parseNameStatus(git(root,['diff','--name-status','--no-renames','-z',ref+'...HEAD']));}
- catch(e){errors.push('cannot determine exact diff against '+ref+': '+e.message);}
+ catch(e){errors.push('cannot determine exact diff against live main '+ref+': '+e.message);}
  const admissionFile=resolveRepoFile(root,ADMISSION,rootReal);
  const rolesFile=resolveRepoFile(root,'tools/file-roles.json',rootReal);
  let ad=null,roles=null;
@@ -389,10 +369,10 @@ function run(root,base,workflowRoot){
  if(!admission.ok)errors.push(...admission.errors);
  const duplicate=inspectDuplicates(root,changed);if(!duplicate.ok)errors.push(...duplicate.errors);
  const globals=findGlobalCollisions(root,changed);if(!globals.ok)errors.push(...globals.errors);
- return {ok:errors.length===0,errors:errors,baseline:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null,globalDeclarations:globals.value||null};
+ return {ok:errors.length===0,errors:errors,base:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null,globalDeclarations:globals.value||null};
 }
-module.exports={BASELINE_COMMIT,BASELINE_TREE,BASELINE_COUNT,validateSnapshot,verifyGitSnapshot,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,resolveRepoFile,resolveRepoDir,normalizeLocalScriptSrc,run};
+module.exports={verifyLiveMainBase,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,resolveRepoFile,resolveRepoDir,normalizeLocalScriptSrc,run};
 if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),trustedArg=process.argv.find(x=>x.startsWith('--trusted-workflow-root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),trustedRoot=trustedArg?path.resolve(trustedArg.slice(24)):null,r=run(root,a?a.slice(7):null,trustedRoot);
- console.log('== NINO Script Water Treatment ==');console.log('PR #205 baseline: '+(r.baseline?'verified ('+r.baseline.files+' files)':'NOT VERIFIED'));
+ console.log('== NINO Script Water Treatment ==');console.log('Live main base: '+(r.base?r.base.sha+' (verified)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
  for(const e of r.errors)console.log('  FAIL '+e);if(!r.ok)process.exitCode=1;else console.log('PASS — no unadmitted or high-confidence duplicate scripts');}

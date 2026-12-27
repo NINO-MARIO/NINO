@@ -113,9 +113,9 @@ function planRepositoryTopology(items) {
     let base = 'main';
     let reason = 'independent concern with no shared-path collision';
     if (parents.length) {
-      strategy = parents.length === 1 ? 'stack' : 'integration_branch_candidate';
-      base = parents.length === 1 ? 'dependency:' + parents[0] : 'lowest_common_prerequisite_required';
-      reason = 'explicit dependency requires parent-first integration';
+      strategy = parents.length === 1 ? 'dependency_wait' : 'integration_wait';
+      base = 'main';
+      reason = 'prerequisites must land on the moving main base before dependent work proceeds; persistent stacked PR bases are forbidden';
     } else if (itemCollisions.length) {
       strategy = 'serialize';
       reason = 'shared path ownership requires a write reservation and ordered integration';
@@ -165,8 +165,8 @@ function planRepositoryTopology(items) {
     blockedItems,
     semantics: {
       parallel: 'independent branches may progress concurrently',
-      stack: 'dependent work is based on its prerequisite branch',
-      integration_branch_candidate: 'multiple prerequisites need an explicitly constructed common integration base',
+      dependency_wait: 'dependent work waits for its prerequisite to land on live main; its PR base remains main',
+      integration_wait: 'multiple prerequisites must land on live main before dependent work proceeds; no permanent integration-parent PR is created',
       serialize: 'shared paths are reserved and writes are ordered',
       fold_candidate: 'suggested consolidation only; review the combined diff before creating one PR',
     },
@@ -232,6 +232,79 @@ function evaluateBaseMigration(input) {
   };
 }
 
+
+/**
+ * Reconcile every active PR against the live moving main base.
+ * PR identity is descriptive only: no historical PR number or fixed ancestor is policy.
+ * This is a read-only classifier; it never retargets or rewrites branches.
+ */
+function reconcileMovingAncestralBase(input) {
+  if (!input || typeof input !== 'object') fail('moving-base input is required');
+  fullSha(input.currentMainSha, 'currentMainSha');
+  if (input.previousMainSha != null) fullSha(input.previousMainSha, 'previousMainSha');
+  if (!Array.isArray(input.pullRequests)) fail('pullRequests must be an array');
+  const mainMoved = input.previousMainSha != null && input.previousMainSha !== input.currentMainSha;
+  const seen = new Set();
+  const pullRequests = input.pullRequests.map(pr => {
+    if (!pr || typeof pr.id !== 'string' || !pr.id.trim()) fail('each PR needs a stable descriptive id');
+    if (seen.has(pr.id)) fail('duplicate PR id: ' + pr.id);
+    seen.add(pr.id);
+    if (typeof pr.baseRef !== 'string' || !pr.baseRef.trim()) fail(pr.id + ': baseRef is required');
+    fullSha(pr.baseSha, pr.id + '.baseSha');
+    fullSha(pr.headSha, pr.id + '.headSha');
+    fullSha(pr.mergeBaseSha, pr.id + '.mergeBaseSha');
+    fullSha(pr.compareBaseSha, pr.id + '.compareBaseSha');
+    if (!['ahead', 'behind', 'identical', 'diverged'].includes(pr.compareStatus)) fail(pr.id + '.compareStatus is invalid');
+    if (!Number.isInteger(pr.behindBy) || pr.behindBy < 0) fail(pr.id + '.behindBy must be a non-negative integer');
+    const blockers = [];
+    let state = 'current_ancestry';
+    let action = 'revalidate_exact_head_checks';
+    if (pr.baseRef !== 'main') {
+      state = 'base_mismatch';
+      action = 'plan_retarget_to_live_main';
+      blockers.push('PR does not target the moving main base');
+    } else if (pr.compareBaseSha !== input.currentMainSha) {
+      state = 'compare_base_stale';
+      action = 'repeat_compare_against_live_main';
+      blockers.push('GitHub comparison did not use the exact current main SHA');
+    } else if (pr.baseSha !== input.currentMainSha) {
+      state = 'stale_base_snapshot';
+      action = 'refresh_live_pr_and_main_snapshot';
+      blockers.push('PR base snapshot does not match current main');
+    } else if (pr.behindBy !== 0 || pr.mergeBaseSha !== input.currentMainSha || pr.compareStatus === 'diverged' || pr.compareStatus === 'behind') {
+      state = 'ancestry_stale';
+      action = 'integrate_current_main_then_rerun_evidence';
+      blockers.push('PR head does not descend from the exact current main base');
+    }
+    const requiresEvidenceRefresh = mainMoved || state !== 'current_ancestry';
+    return {
+      id: pr.id,
+      state,
+      action,
+      blockers,
+      baseRef: pr.baseRef,
+      baseSha: pr.baseSha,
+      headSha: pr.headSha,
+      mergeBaseSha: pr.mergeBaseSha,
+      compareBaseSha: pr.compareBaseSha,
+      compareStatus: pr.compareStatus,
+      behindBy: pr.behindBy,
+      requiresEvidenceRefresh,
+      mergeEligibleFromAncestry: state === 'current_ancestry' && !mainMoved,
+    };
+  });
+  return {
+    ok: pullRequests.every(pr => pr.state === 'current_ancestry') && !mainMoved,
+    currentMainSha: input.currentMainSha,
+    previousMainSha: input.previousMainSha || null,
+    mainMoved,
+    invalidateAllPriorEvidence: mainMoved,
+    pullRequests,
+    policy: 'main is the moving ancestral base; no fixed historical PR identity is authoritative',
+    mutationAllowed: false,
+  };
+}
+
 function scheduleIndependentLanes(items, topology) {
   if (!topology || !Array.isArray(topology.placements)) fail('a topology plan is required');
   const byId = new Map(items.map(item => [item.id, item]));
@@ -243,10 +316,18 @@ function scheduleIndependentLanes(items, topology) {
     const placement = placementById.get(item.id);
     if (!placement || topology.blockedItems.includes(item.id) || item.state === 'blocked') {
       blocked.push(item.id);
-    } else if (item.state === 'ready' && placement.strategy !== 'serialize') {
-      runnable.push(item.id);
+      continue;
+    }
+    const pendingDependencies = (placement.dependencies || []).filter(id => {
+      const dependency = byId.get(id);
+      return !dependency || !['done', 'merged', 'completed'].includes(dependency.state);
+    });
+    if (item.state === 'ready' && pendingDependencies.length) {
+      waiting.push({ id: item.id, reason: 'wait for prerequisites to land on live main: ' + pendingDependencies.join(', ') });
     } else if (item.state === 'ready' && placement.strategy === 'serialize') {
       waiting.push({ id: item.id, reason: 'shared-path reservation must be acquired before writing' });
+    } else if (item.state === 'ready') {
+      runnable.push(item.id);
     } else {
       waiting.push({ id: item.id, reason: 'work item is not ready' });
     }
@@ -254,4 +335,4 @@ function scheduleIndependentLanes(items, topology) {
   return { runnable: runnable.sort(), waiting, blocked: blocked.sort() };
 }
 
-module.exports = { planRepositoryTopology, evaluateBaseMigration, scheduleIndependentLanes, cleanPath, overlaps };
+module.exports = { planRepositoryTopology, evaluateBaseMigration, reconcileMovingAncestralBase, scheduleIndependentLanes, cleanPath, overlaps };

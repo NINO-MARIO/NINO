@@ -4,6 +4,7 @@ const assert = require('assert');
 const {
   planRepositoryTopology,
   evaluateBaseMigration,
+  reconcileMovingAncestralBase,
   scheduleIndependentLanes,
   cleanPath,
   overlaps,
@@ -19,7 +20,9 @@ const plan = planRepositoryTopology([
 ]);
 assert.strictEqual(plan.ok, true);
 assert.deepStrictEqual(plan.order, ['core', 'docs', 'readme', 'runtime-tests', 'same-feature-a', 'same-feature-b']);
-assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').strategy, 'stack');
+assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').strategy, 'dependency_wait');
+assert.strictEqual(plan.placements.find(x => x.id === 'runtime-tests').base, 'main');
+assert(plan.placements.every(x => x.base === 'main'), 'all planned PRs retain the moving main base');
 assert.strictEqual(plan.placements.find(x => x.id === 'readme').strategy, 'serialize');
 assert.strictEqual(plan.placements.find(x => x.id === 'same-feature-a').strategy, 'fold_candidate');
 assert.strictEqual(plan.collisions.length, 1);
@@ -32,6 +35,22 @@ const schedule = scheduleIndependentLanes([
   { id: 'a', state: 'ready' }, { id: 'b', state: 'ready' },
 ], independent);
 assert.deepStrictEqual(schedule.runnable, ['a', 'b']);
+const dependencyPlan = planRepositoryTopology([
+  { id: 'parent', paths: ['src/parent.js'], dependsOn: [] },
+  { id: 'child', paths: ['src/child.js'], dependsOn: ['parent'] },
+]);
+assert.strictEqual(dependencyPlan.placements.find(x => x.id === 'child').strategy, 'dependency_wait');
+assert.strictEqual(dependencyPlan.placements.find(x => x.id === 'child').base, 'main');
+const waitingForParent = scheduleIndependentLanes([
+  { id: 'parent', state: 'ready' }, { id: 'child', state: 'ready' },
+], dependencyPlan);
+assert.deepStrictEqual(waitingForParent.runnable, ['parent']);
+assert.strictEqual(waitingForParent.waiting[0].id, 'child');
+const parentLanded = scheduleIndependentLanes([
+  { id: 'parent', state: 'merged' }, { id: 'child', state: 'ready' },
+], dependencyPlan);
+assert.deepStrictEqual(parentLanded.runnable, ['child']);
+
 
 const missing = planRepositoryTopology([
   { id: 'child', paths: ['src/child.js'], dependsOn: ['missing-parent'] },
@@ -91,5 +110,58 @@ const unchanged = evaluateBaseMigration({
   targetBaseSha: shaA,
 });
 assert.strictEqual(unchanged.decision, 'keep_base');
+
+
+const movingMain = 'd'.repeat(40), priorMain = 'a'.repeat(40), liveHead = 'e'.repeat(40);
+const movedBase = reconcileMovingAncestralBase({
+  previousMainSha: priorMain,
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'active-work-a', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+    { id: 'active-work-b', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'behind', behindBy: 2 },
+  ],
+});
+assert.strictEqual(movedBase.mainMoved, true);
+assert.strictEqual(movedBase.invalidateAllPriorEvidence, true);
+assert.strictEqual(movedBase.pullRequests[0].state, 'current_ancestry');
+assert.strictEqual(movedBase.pullRequests[0].requiresEvidenceRefresh, true);
+assert.strictEqual(movedBase.pullRequests[0].mergeEligibleFromAncestry, false);
+assert.strictEqual(movedBase.pullRequests[1].state, 'ancestry_stale');
+assert.strictEqual(movedBase.pullRequests[1].action, 'integrate_current_main_then_rerun_evidence');
+assert.strictEqual(movedBase.mutationAllowed, false);
+
+const stableBase = reconcileMovingAncestralBase({
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'active-work', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+  ],
+});
+assert.strictEqual(stableBase.ok, true);
+assert.strictEqual(stableBase.pullRequests[0].mergeEligibleFromAncestry, true);
+
+const historicalBase = reconcileMovingAncestralBase({
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'legacy-parent-chain', baseRef: 'legacy-feature', baseSha: priorMain, headSha: liveHead, mergeBaseSha: priorMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+  ],
+});
+assert.strictEqual(historicalBase.ok, false);
+assert.strictEqual(historicalBase.pullRequests[0].state, 'base_mismatch');
+assert.strictEqual(historicalBase.pullRequests[0].action, 'plan_retarget_to_live_main');
+const staleCompareBase = reconcileMovingAncestralBase({
+  currentMainSha: movingMain,
+  pullRequests: [
+    { id: 'stale-compare', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: priorMain, compareStatus: 'ahead', behindBy: 0 },
+  ],
+});
+assert.strictEqual(staleCompareBase.pullRequests[0].state, 'compare_base_stale');
+assert.strictEqual(staleCompareBase.ok, false);
+
+
+assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: 'short', pullRequests: [] }), /full 40-character/);
+assert.throws(() => reconcileMovingAncestralBase({ currentMainSha: movingMain, pullRequests: [
+  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+  { id: 'duplicate', baseRef: 'main', baseSha: movingMain, headSha: liveHead, mergeBaseSha: movingMain, compareBaseSha: movingMain, compareStatus: 'ahead', behindBy: 0 },
+]}), /duplicate PR id/);
 
 console.log('repo-conveyor-topology: topology, migration, collision and lane assertions passed');

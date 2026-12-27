@@ -1,4 +1,4 @@
-// NINO | PR205 permanent system registry integrity tests
+// NINO | Historical system registry archive integrity tests
 'use strict';
 const assert = require('assert');
 const crypto = require('crypto');
@@ -15,7 +15,11 @@ const gitBlobSha = p => {
   return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + bytes.length), Buffer.from([0]), bytes])).digest('hex');
 };
 
-assert.strictEqual(registry.kind, 'nino-permanent-system-registry');
+assert.strictEqual(registry.kind, 'nino-historical-system-registry-archive');
+assert.strictEqual(registry.status, 'archive-only');
+assert.strictEqual(registry.operational_policy.base_ref, 'main');
+assert.strictEqual(registry.operational_policy.historical_ancestor_authoritative, false);
+assert.strictEqual(registry.operational_policy.stale_historical_snapshot_blocks_merge, false);
 assert.strictEqual(registry.snapshot.ancestor_merge_commit, 'f562900cbbc67c802f9220d23c72e933d97a62ba');
 assert.strictEqual(registry.snapshot.ancestor_tree_sha, baseline.ancestor.tree_sha);
 assert.strictEqual(registry.snapshot.ancestor_file_count, baseline.file_count);
@@ -136,4 +140,4 @@ for (const skill of registry.skill_inventory.skills) {
   assert.strictEqual(ancestral.ancestor_blob_sha, skill.blob_sha, skill.path + ' ancestor SHA mismatch');
   if (!skill.current_blob_sha) assert.strictEqual(ancestral.current_main_blob_sha, skill.blob_sha, skill.path + ' unexpectedly changed on main snapshot');
 }
-console.log('PR205 system registry: ' + registry.files.length + ' ancestral files, ' + registry.main_delta.length + ' current-main delta paths, and ' + registry.capabilities.length + ' capability records verified.');
+console.log('Historical system registry archive: ' + registry.files.length + ' preserved files, ' + registry.main_delta.length + ' archived delta paths, and ' + registry.capabilities.length + ' capability records verified; archive has no authority over live main or Merge eligibility.');

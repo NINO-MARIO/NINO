@@ -21,6 +21,10 @@
 | `python3 tools/make-packs.py --check` | 1 | ไฟล์ packs ตรงกับโค้ด |
 | `bash tools/ci-gate.sh` | 32 ขั้น | ประตูที่ GitHub รันหลัง unpack: ไฟล์ที่ต้องมี, check, NOW, packs, เทสต์ node ทั้งหมด (รวมตัดพื้นหลัง GrabCut และเทสต์มิ้ม) |
 
+### GVSI — Visual Situational Intelligence (Node, no browser)
+
+`node tools/test/status-engine.test.js` checks source-to-observation binding, rejection of unknown evidence IDs, XML escaping, SVG active-content rejection, display-confirmed cleanup, preservation of the minimal cleanup audit, and retention of evidence when display is not confirmed. It does not test provider connectivity or prove that an external AI runtime is installed.
+
 ## 3. ประตูเต็ม (ใช้เบราว์เซอร์)
 
 `bash tools/verify-all.sh` รันประมาณ 70 ขั้น แบ่งเป็นกลุ่มดังนี้
@@ -29,7 +33,7 @@
 - **วันที่:** date-utils.test.js (เวลาจริงในพรอมต์และเครื่องมือ now)
 - **เบราว์เซอร์ทั่วไป:** browser, offline (service worker, ตัดเน็ตแล้วเปิดได้), หน้าแชต, เมนูวงโคจร, เพลง, เลเวลอัป, ศูนย์ LLM, Terminal Agent อ่าน Repository ผ่าน GitHub API แบบ read-only (จำลอง API/Gemini, อ่านบรรทัดยาวต่อ, เก็บคำเตือนเมื่อ trim history, แยก GH/RUN, ปฏิเสธ fallback เมื่อไม่มี GitHub config และบล็อก RUN-only fallback ในงาน Repository, ตรวจ delimiter ใน template interpolation รวม nested template literals, ตรวจ JavaScript syntax ของ script-compatible .js/.cjs และข้าม parser เมื่อพบ ES module import/export รวมคำขอภาษาไทยที่ระบุ NINO/โค้ด, ทดสอบ retry เมื่อเครือข่ายสะดุดและแจ้งข้อผิดพลาดเมื่อ retry ไม่สำเร็จ, ตรวจ Android GitHub Token migration เข้า Native Vault โดยไม่ผ่าน JavaScript fetch options, ตรวจ cache refresh เมื่อ branch HEAD เปลี่ยน, แจ้ง GitHub Blob 404 โดยไม่ fallback ไป Shell, redacts GitHub/provider tokens, Google/OpenAI API keys, Bearer tokens, JWTs และ PEM keys ก่อนแสดงผลหรือส่ง Gemini; ครอบคลุม Shell output/errors, command echo/history, agent logs และ Gemini history; มี regression ตรวจ credential ที่ผู้ใช้พิมพ์เองด้วย)
 - **โมเดลในเครื่องและ Local AI:** local-llm, local-llm-download, llm-page (หน้า LLM ของคอนโซล: ปุ่มใช้งาน ตรวจระบบ ส่งทดลองไม่ค้าง API จำลอง), local-code-guard, llm-native (Android bridge จำลอง)
-- **NDS (เกมคอนโซล):** ห้อง, นำเข้า, เฟิร์มแวร์เป็นทางเลือก, FreeBIOS, player, คลังตลับ, playtest, detective และ gofront (python); Rust WASM smoke executes the committed `nino-self-test.nds` with the actual Rust core and checks ARM9 KEYINPUT-to-pixel behavior for A/RIGHT/release, framebuffer, stylus API, stereo-buffer contract, save/savestate rollback, malformed-ROM safety, and non-gating frame timing. `nds-rust-playtest` remains a separate painter-stub UI-wiring test, not emulator/gameplay evidence.
+- **NDS (เกมคอนโซล):** ห้อง, นำเข้า, เฟิร์มแวร์เป็นทางเลือก, FreeBIOS, player, คลังตลับ, detective และ gofront (python); Rust WASM smoke executes the committed `nino-self-test.nds` with the actual Rust core and checks ARM9 KEYINPUT-to-pixel behavior for A/RIGHT/release, framebuffer, stylus API, stereo-buffer contract, save/savestate rollback, malformed-ROM safety, and non-gating frame timing. The required Chromium `nds-rust-playtest` builds the actual Rust/WASM core and drives the real player UI, checking framebuffer input response, stylus forwarding, audio-buffer consumption, IndexedDB save/state persistence, pause/resume, and both screen layouts. Hosted CI does not prove audible speaker output or physical-phone performance, and the synthetic cartridge is not commercial-game compatibility evidence.
 - **มิ้ม (ผู้ช่วยความรู้):** engine-tests (53 เคส), charlm-infer (โมเดลตัวอักษรใน JS ตรงกับ Python ทุกตำแหน่ง ไม่มีเครือข่าย), clustlm-infer (โมเดลระดับกลุ่มอักขระใน JS ตรงกับ Python ทุกตำแหน่ง ไม่มีเครือข่าย), ngramlm-infer (โมเดลนับจำนวนใน JS ตรงกับ Python ทุกตำแหน่ง ไม่มีเครือข่าย), transformer-mix (Transformer ตัวอักษรและส่วนผสมกับนับจำนวนใน JS ตรงกับ Python ทุกแถว ดัชนีอักษรตรงกัน ไม่มีอิโมจิ เวลาพิมพ์สด), brain-refs (การอ้างอิงและขั้นตอนคิดต่อคำตอบ ไม่ส่งต่อโมเดลภายนอก โมเดลเลือกเฉพาะกลุ่มที่ผ่านเกณฑ์เดิม), spell-pairs (คู่คำผิด-คำถูกของตัวสะกดคำ: กรองแล้วไม่แก้คำที่ถูก), known-words (ตัวกรองคำจริง: ไม่มีผลลบลวง), typofix-chat (แก้คำพิมพ์ในเส้นทางตอบ), suggest-engine (สมองแถบคำแนะนำ), mim-e2e-browser (เดินตามผู้ใช้จริงในเบราว์เซอร์: ตัวละครเมฆ SVG ที่เขียนเอง, กะพริบตาอัตโนมัติ, เปลี่ยนสี/สีหน้าแบบเรียลไทม์ด้วย allowlist, ปฏิเสธ CSS ที่ไม่อนุญาต, สอน ถามคำพิมพ์ผิด และแถบแก้คำผิด), charlm-suggest-popup (คำแนะนำพิมพ์ต่อในป็อปอัพ: ปิดเป็นค่าเริ่มต้น), spell-test (ตัวสะกดคำ: เกณฑ์ไม่เดา), nextword-test (คู่คำถัดไปแบบถอยไปใช้ความถี่), mim-assist-popup-test (แถบช่วยพิมพ์และ LOG ใต้คำตอบ), play-test, gaps, nadia (ไม่ใช้เครือข่าย), learn, chat-behavior, followup, adapt, feedback และ UI, memory-tools, selfstudy, eval-retrieval --gate (กันตอบผิด)
 - **ตัดพื้นหลังรูป (GrabCut):** cutout-core (ทดสอบอัลกอริทึม 18 เคส รวมความเร็ว) และ cutout-ui (ปุ่มกรรไกรในถาดรูป ตัดจริงในเบราว์เซอร์ 13 การตรวจ)
 - **โมเดลที่เปิดพร้อมกัน:** llm-roster (node: การตรวจ การเลือกตามบทบาท ลองตัวถัดไป ไม่รั่วคีย์ ยกเลิก หมดเวลา เรียกพร้อมกัน สตรีม 54 เคส) และ llm-roster-ui (browser: ฟอร์ม ประวัติการเรียก แชตจริงผ่านทะเบียน แบบสตรีม ไม่มีการเลื่อนแนวนอนบนมือถือ 19 การตรวจ)
@@ -74,14 +78,17 @@
 ถ้าแก้โค้ดหน้าเว็บหรือ JS ของแอปด้วย ให้รัน `bash tools/test-zip.sh --full <ซิป>` เพิ่มด้วย
 ประตูใหม่จะเพิ่มได้ต่อเมื่อความพลาดแบบเดิมเกิดซ้ำ (ดูบันทึกใน tools/lessons/ledger.json)
 
-## 6. ทะเบียนตัวตนและระบบบรรพบุรุษ PR #205
+## 6. ฐานบรรพบุรุษแบบเคลื่อนที่ (Moving Ancestral Base)
 
-| คำสั่ง | ทำอะไร |
-|---|---|
-| `node tools/test/pr205-system-registry.test.js` | ตรวจ 2,349 ancestral paths, blob SHA, 49-path main delta, capability records และ Git blob SHA ของ Skill.md ทั้ง 39 เล่ม |
-| `node mim/tests/primary-fallback-test.js` | ตรวจ fallback จาก Multi-Brain ไปยังตารางภาษาไทยในเครื่อง: local-only, อ้างแหล่งข้อมูล, abstain เมื่อไม่รู้ และไม่ให้สิทธิ์เรียกเครื่องมือ |
+- `node tools/test/repo-conveyor-topology.test.js` ตรวจ dependency topology, base migration preconditions และการประเมิน PR ทุกตัวเทียบกับ `main` SHA ปัจจุบัน
+- `node tools/test/ci-freshness.test.js` ตรวจ workflow freshness contract: ทุก PR ต้องเทียบกับ live `main`, ต้องมี merge-base SHA ตรงกับ Main, ตรวจ PR ที่ตั้งฐานเป็น feature branch และปฏิเสธข้อมูล ancestry ที่ไม่ครบ
+- `house/test.js` ตรวจ Council stack migration ว่า target ต้องเป็น `main`; dependency planner ให้รอ prerequisite เข้าสู่ `main` แทนการสร้าง PR ลูกที่ผูกฐานถาวรกับ PR พ่อ
+- ฐานอ้างอิงเชิงปฏิบัติการคือ Git ref `main` ที่อ่านสดเท่านั้น ไม่มีเลข PR, merge commit หรือ tree snapshot ในอดีตเป็นฐานถาวร
+- เมื่อ `main` เปลี่ยน SHA ต้องทำให้หลักฐานเดิมของ PR ที่ยังเปิดอยู่หมดอายุ แล้วประเมิน base ref/SHA, head SHA, merge-base, behind count, dependency และ changed paths ใหม่ทั้งหมด
+- PR ที่ยังอิง feature branch เก่าต้องถูกจัดเป็น `base_mismatch`; PR ที่ตาม main ไม่ทันเป็น `ancestry_stale`; ห้าม Merge จนกว่าจะย้าย/ปรับ branch อย่างปลอดภัยและตรวจ exact-head ใหม่
+- `house/NINO_SYSTEM_REGISTRY.json`, `tools/baselines/*` และเอกสารทะเบียนบรรพบุรุษเก่าเก็บไว้เป็น **historical archive / provenance only** ไม่ใช่ Merge Gate, ไม่ใช่ source of truth ปัจจุบัน และห้ามใช้ snapshot SHA เก่าเป็นเงื่อนไขขวางการพัฒนา
+- การเก็บข้อมูลประวัติศาสตร์ไม่ให้อำนาจบังคับให้ PR ใหม่สืบทอดฐานเก่า; การย้ายฐานจริงยังต้องรักษาประวัติและไม่ force-push/rewrite main
 
-ทะเบียนฉบับเต็มอยู่ที่ `house/NINO_SYSTEM_REGISTRY.json` โดยอ้าง main snapshot SHA `4a1007f9b5a610e099318694daa0c63b9b4894e2` และ PR #205 ancestor `f562900cbbc67c802f9220d23c72e933d97a62ba` ชุดทดสอบเดียวกันตรวจว่า Brain Router, Model Room, Multi-Brain Pipeline และ Tool Brain ถูกโหลดจาก `chat.html` ตามลำดับที่ทดสอบไว้ และ Tool Brain ยังคงเป็น proposal-only ไม่มี execution authority.
 
 ## Retro-sci-fi kawaii UI
 

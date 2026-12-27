@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nino-mario.github.io/NINO/schemas/status-evidence.schema.json",
+  "title": "NINO Status Evidence Observation",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "observation_id",
+    "source_id",
+    "observed_at",
+    "status",
+    "subject",
+    "summary"
+  ],
+  "properties": {
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "Verified",
+        "Stale",
+        "Partial",
+        "Unknown",
+        "Failed"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

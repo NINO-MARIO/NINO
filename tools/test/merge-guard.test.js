@@ -3,9 +3,11 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const { spawnSync } = require('child_process');
 const {
-  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS,
-  TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
+  REQUIRED_CHECKS, OPTIONAL_CHECKS, FLUX_SIM, FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS,
+  SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION, judge, judgeBase, judgePullRequest
 } = require('../merge-guard.js');
 
 let nextRunId = 1;
@@ -16,9 +18,9 @@ const run = (name, status, conclusion, started_at, id) => ({
   ...(started_at === undefined ? { started_at: '2026-12-21T16:00:00Z' } : (started_at ? { started_at: started_at } : {})),
   ...(id === undefined ? { id: nextRunId++ } : (id !== null ? { id: id } : {}))
 });
-const allRequired = (withFlux) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : []);
+const allRequired = (withFlux, withNdsBrowser) => REQUIRED_CHECKS.map(name => run(name)).concat(withFlux ? FLUX_SIM_VARIANTS.map(name => run(name)) : [], withNdsBrowser ? NDS_REQUIRED_CHECKS.map(name => run(name)) : []);
 const baseSha = 'a'.repeat(40);
-const validPR = { state: 'open', draft: false, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
+const validPR = { state: 'open', draft: false, mergeable: true, changed_files: 2, ahead_by: 3, behind_by: 0, base_sha: baseSha, merge_base_sha: baseSha };
 
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log('ok   ' + name); }
@@ -104,10 +106,13 @@ check('unknown diagnostics remain advisory', () => {
     assert.strictEqual(judge(allRequired().concat([run('New diagnostic check', status, conclusion)])).ok, true);
   }
 });
-check('Script Filter admission is always required; no historical bootstrap bypass', () => {
+check('trusted-base admission and Script Filter regression are separate required checks', () => {
+  assert.ok(REQUIRED_CHECKS.includes(SCRIPT_FILTER_REGRESSION));
   assert.ok(REQUIRED_CHECKS.includes(TRUSTED_PR_SCRIPT_ADMISSION));
-  assert.strictEqual(judge(allRequired().filter(x => x.name !== TRUSTED_PR_SCRIPT_ADMISSION)).ok, false);
-  assert.strictEqual(judge(allRequired().map(x => x.name === TRUSTED_PR_SCRIPT_ADMISSION ? run(x.name, 'completed', 'skipped') : x)).ok, false);
+  for (const name of [SCRIPT_FILTER_REGRESSION, TRUSTED_PR_SCRIPT_ADMISSION]) {
+    assert.strictEqual(judge(allRequired().filter(x => x.name !== name)).ok, false, name + ' missing');
+    assert.strictEqual(judge(allRequired().map(x => x.name === name ? run(x.name, 'completed', 'skipped') : x)).ok, false, name + ' skipped');
+  }
 });
 check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths demand it', () => {
   assert.strictEqual(judge(allRequired().concat([run(FLUX_SIM_VARIANTS[0])]), { requireFluxSim: true }).ok, false);
@@ -115,6 +120,26 @@ check('Flux-Sim requires the complete API 34 and API 35 matrix when risk paths d
   assert.strictEqual(judge(allRequired(true).map(x => FLUX_SIM_VARIANTS.includes(x.name) ? run(x.name, 'completed', 'failure') : x), { requireFluxSim: true }).ok, false);
   assert.strictEqual(judge(allRequired()).ok, true);
   assert.ok(FLUX_SIM.includes('Build sim APK'));
+});
+check('any observed NDS workflow result requires the complete browser and real-core matrix', () => {
+  assert.strictEqual(NDS_REQUIRED_CHECKS.length, 6);
+  assert.strictEqual(judge(allRequired()).ok, true, 'unrelated change must not inherit NDS browser checks');
+  const partial = allRequired().concat([run(NDS_REQUIRED_CHECKS[0], 'completed', 'success')]);
+  assert.strictEqual(judge(partial).ok, false, 'a single observed NDS check must not hide missing matrix results');
+  assert.strictEqual(judge(allRequired(false, true)).ok, true);
+  for (const name of NDS_REQUIRED_CHECKS) {
+    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
+    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
+  }
+});
+check('explicit false or unknown GitHub mergeability is rejected when supplied', () => {
+  assert.strictEqual(judgePullRequest(validPR).ok, true);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: true })).ok, true);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: false })).ok, false);
+  assert.strictEqual(judgePullRequest(Object.assign({}, validPR, { mergeable: null })).ok, false);
+  const legacy = Object.assign({}, validPR);
+  delete legacy.mergeable;
+  assert.strictEqual(judgePullRequest(legacy).ok, true, 'legacy metadata callers must not invent mergeability; operator must fetch the live PR field separately');
 });
 check('read-only watchdog metadata is distinct from merge authorization', () => {
   const monitorOnly = { state: 'open', draft: false, changed_files: 2, behind_by: 0 };
@@ -142,6 +167,98 @@ check('shell wrapper paginates exact-head checks, proves ancestry, and has no PR
   assert.ok(shell.includes('merge_base_commit.sha'));
   assert.ok(shell.includes('--merge-base-sha="$MERGE_BASE_SHA"'));
   assert.ok(!shell.includes('PR" = "291'));
-  assert.ok(!shell.includes('js/*|'));
+  assert.ok(!shell.includes('--mergeable='), 'preserve the trusted ancestor shell interface; live mergeability is reconciled from the PR resource');
+  assert.ok(!shell.includes('--require-nds-browser='), 'NDS matrix admission is inferred by the shared judge from exact-head check identities');
+  assert.ok(!shell.includes('games/nds/*'), 'do not expand an unmapped ancestor shell script');
+  assert.ok(NDS_REQUIRED_CHECKS.includes('NDS real Rust core browser integration (Chromium)'));
+  assert.ok(NDS_REQUIRED_CHECKS.includes('NDS CodeQL (java-kotlin)'));
+  assert.ok(NDS_REQUIRED_CHECKS.includes('Trivy filesystem security analysis'));
 });
+
+function runMergeGuardCliFixture(options) {
+  options = options || {};
+  const root = path.resolve(__dirname, '../..');
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-merge-guard-cli-'));
+  const files = ['android/app/src/main/AndroidManifest.xml', 'games/nds/player.js'];
+  const names = REQUIRED_CHECKS.concat(FLUX_SIM_VARIANTS, NDS_REQUIRED_CHECKS);
+  const checkRuns = names.map((name, index) => ({
+    id: index + 1,
+    name,
+    status: 'completed',
+    conclusion: options.failedCheck === name ? 'failure' : 'success',
+    started_at: '2026-12-27T00:00:00Z'
+  }));
+  const fixture = {
+    state: 'open',
+    draft: 'false',
+    changed_files: files.length,
+    base: 'main',
+    base_sha: 'a'.repeat(40),
+    head_sha: 'b'.repeat(40),
+    ahead_by: 14,
+    behind_by: 0,
+    merge_base_sha: 'a'.repeat(40),
+    files,
+    total_count: checkRuns.length + (options.truncated ? 1 : 0),
+    check_runs: checkRuns
+  };
+  const fixturePath = path.join(temp, 'fixture.json');
+  const ghPath = path.join(temp, 'gh');
+  fs.writeFileSync(fixturePath, JSON.stringify(fixture));
+  fs.writeFileSync(ghPath, String.raw`#!/usr/bin/env node
+'use strict';
+const fs = require('fs');
+const f = JSON.parse(fs.readFileSync(process.env.NINO_MERGE_GUARD_FIXTURE, 'utf8'));
+const args = process.argv.slice(2).join(' ');
+if (args.includes('/pulls/507/files')) {
+  process.stdout.write(f.files.join('\n') + '\n');
+} else if (args.includes('/pulls/507')) {
+  process.stdout.write([f.state, f.draft, String(f.changed_files), f.base, f.base_sha, f.head_sha].join('\t') + '\n');
+} else if (args.includes('/compare/')) {
+  process.stdout.write([String(f.ahead_by), String(f.behind_by), f.merge_base_sha].join('\t') + '\n');
+} else if (args.includes('/check-runs')) {
+  process.stdout.write(JSON.stringify([{ total_count: f.total_count, check_runs: f.check_runs }]));
+} else {
+  process.stderr.write('unexpected fake gh invocation: ' + args + '\n');
+  process.exit(2);
+}
+`);
+  fs.chmodSync(ghPath, 0o755);
+  try {
+    return spawnSync('bash', [path.join(root, 'tools/merge-guard.sh'), '507'], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 20000,
+      env: Object.assign({}, process.env, {
+        PATH: temp + path.delimiter + process.env.PATH,
+        NINO_MERGE_GUARD_FIXTURE: fixturePath,
+        REPO: 'NINO-MARIO/NINO'
+      })
+    });
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+check('merge-guard CLI executes the full path-sensitive Flux-Sim and NDS matrix', () => {
+  const result = runMergeGuardCliFixture();
+  assert.strictEqual(result.error, undefined, String(result.error || ''));
+  assert.strictEqual(result.status, 0, (result.stdout || '') + (result.stderr || ''));
+  assert.ok((result.stdout || '').includes('PASS required checks'));
+  assert.ok((result.stdout || '').includes('PR metadata, current-base ancestry and every exact-head check-run stayed unchanged'));
+});
+check('merge-guard CLI rejects a failed API 35 check', () => {
+  const result = runMergeGuardCliFixture({ failedCheck: FLUX_SIM_VARIANTS[1] });
+  assert.notStrictEqual(result.status, 0);
+  assert.ok(((result.stdout || '') + (result.stderr || '')).includes(FLUX_SIM_VARIANTS[1] + ': latest required check must be success'));
+});
+check('merge-guard CLI rejects incomplete exact-head check-run pagination', () => {
+  const result = runMergeGuardCliFixture({ truncated: true });
+  assert.notStrictEqual(result.status, 0);
+  assert.ok(((result.stdout || '') + (result.stderr || '')).includes('check-run pagination incomplete'));
+});
+
+// Run the existing downstream consumer regression from this already trusted test entrypoint.
+require('./base-watchdog.test.js');
+require('./status-engine.test.js');
 console.log('PASS ' + passed + ' merge-guard test groups');

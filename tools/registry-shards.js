@@ -155,7 +155,7 @@ function loadFileRoles(repoRoot) {
 function loadScriptAdmissions(repoRoot) {
   const rootReal = fs.realpathSync(repoRoot);
   const base = readJsonFile(repoRoot, SCRIPT_ADMISSION_BASE, rootReal);
-  if (!isPlainObject(base) || base.schema_version !== 1 || typeof base.baseline_commit !== 'string' || !Array.isArray(base.entries)) {
+  if (!isPlainObject(base) || base.schema_version !== 1 || base.policy_base_ref !== 'main' || !Array.isArray(base.entries)) {
     throw new Error('registry-shards: ' + SCRIPT_ADMISSION_BASE + ' schema invalid');
   }
   const entries = [];
@@ -174,11 +174,8 @@ function loadScriptAdmissions(repoRoot) {
   const shards = listShardFiles(repoRoot, SCRIPT_ADMISSION_DIR);
   for (const shardRel of shards) {
     const data = readJsonFile(repoRoot, shardRel, rootReal);
-    if (!isPlainObject(data) || data.schema_version !== 1 || !Array.isArray(data.entries)) {
-      throw new Error('registry-shards: admission shard must be {schema_version:1, entries:[...]}: ' + shardRel);
-    }
-    if (Object.prototype.hasOwnProperty.call(data, 'baseline_commit') && data.baseline_commit !== base.baseline_commit) {
-      throw new Error('registry-shards: baseline_commit mismatch in ' + shardRel);
+    if (!isPlainObject(data) || data.schema_version !== 1 || data.policy_base_ref !== 'main' || !Array.isArray(data.entries)) {
+      throw new Error('registry-shards: admission shard must be {schema_version:1, policy_base_ref:main, entries:[...]}: ' + shardRel);
     }
     for (const entry of data.entries) {
       if (!isPlainObject(entry) || !isSafeRepoPath(entry.path, false)) {
@@ -194,7 +191,7 @@ function loadScriptAdmissions(repoRoot) {
 
   return {
     schema_version: 1,
-    baseline_commit: base.baseline_commit,
+    policy_base_ref: base.policy_base_ref,
     entries,
   };
 }

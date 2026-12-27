@@ -1,6 +1,5 @@
 {
   "schema_version": 1,
-  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba",
   "entries": [
     {
       "path": ".github/workflows/nino-task-envelope-intake.yml",
@@ -364,30 +363,30 @@
     },
     {
       "path": "house/repo-work-council-stack-github.js",
-      "change": "A",
-      "purpose": "Collect live PR parent chains, branch heads, compare ancestry and bounded changed-path evidence from GitHub REST.",
-      "rationale": "Stack readiness depends on live PR relationships and exact commit identities; stale or incomplete API evidence must block the decision.",
-      "reuse_check": "Extends the existing read-only Council evidence collector conventions; GET-only, bounded pagination, no GitHub writes or candidate execution.",
+      "change": "M",
+      "purpose": "Collect live PR parent chains, branch heads, exact comparisons, and changed-path evidence specifically against the live main target.",
+      "rationale": "The Council must identify temporary parent dependencies while refusing any requested ancestral target other than the moving main ref.",
+      "reuse_check": "Extends the existing GET-only GitHub REST adapter with bounded pagination and exact-SHA checks; no GitHub writes or candidate execution.",
       "tests": [
         "house/test.js"
       ]
     },
     {
       "path": "house/repo-work-council-stack.js",
-      "change": "A",
-      "purpose": "Evaluate GitHub pull-request stack ancestry and base-migration readiness with fail-closed exact-SHA gates.",
-      "rationale": "The Council must not infer safe retargeting from CI or mergeability; deterministic ancestry and dependency inclusion checks prevent stale or backward base changes.",
-      "reuse_check": "Pure evaluator only; reuses exact GitHub observations from the dedicated read-only adapter and does not mutate refs.",
+      "change": "M",
+      "purpose": "Evaluate PR dependency ancestry and safe migration readiness with live main as the only allowed ancestral target.",
+      "rationale": "Temporary parent chains may be inspected to preserve work, but no active PR may retain a retired feature branch as its permanent target after main advances.",
+      "reuse_check": "Retains the pure read-only evaluator and exact GitHub observations; no branch mutation, force-push, or separate merge path is introduced.",
       "tests": [
         "house/test.js"
       ]
     },
     {
       "path": "house/repo-work-council-stack.test.js",
-      "change": "A",
-      "purpose": "Cover PR ancestry, exact parent edges, merged dependency inclusion, path evidence and live collector behavior.",
-      "rationale": "Regression tests protect the hard gates against stale parents, open ancestors, backward moves, incomplete evidence and false mergeability assumptions.",
-      "reuse_check": "Uses Node assert and the existing House test runner; no new test framework or network access in mocked API cases.",
+      "change": "M",
+      "purpose": "Cover exact PR ancestry, temporary parent edges, merged dependency inclusion, and rejection of retired feature branches as ancestral targets.",
+      "rationale": "Regression coverage prevents a historical feature branch from remaining a long-lived base after the live main ref moves.",
+      "reuse_check": "Extends the existing deterministic House stack tests and mock GitHub adapter; no new test framework or network access.",
       "tests": [
         "house/test.js"
       ]
@@ -1075,10 +1074,10 @@
     },
     {
       "path": "tools/ci/pr-freshness.js",
-      "change": "A",
-      "purpose": "Read-only GitHub PR freshness monitor: compare event base SHA, live base branch, and PR head ancestry; report actionable drift without mutating branches.",
-      "rationale": "A queued or running workflow can become stale when main advances. This monitor detects base movement and behind/diverged PR heads while preserving trusted-base admission and collaborator branch ownership.",
-      "reuse_check": "Uses Node built-ins and the GitHub REST API with contents:read and pull-requests:read only; reuses GitHub's compare endpoint and does not execute PR-head code or write to branches.",
+      "change": "M",
+      "purpose": "Read-only PR freshness monitor enumerating every open PR and comparing each head to the live main ref and exact merge-base SHA.",
+      "rationale": "A PR must never remain anchored to a retired feature parent or stale main snapshot after main advances; this monitor reports every mismatch without mutating branches.",
+      "reuse_check": "Reuses GitHub REST compare and branch endpoints with read-only permissions; runs trusted code from main and never executes PR-head code.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
@@ -1140,13 +1139,12 @@
     {
       "path": "tools/merge-guard.js",
       "change": "M",
-      "purpose": "Enforce exact-head required checks, required production APK evidence, non-blocking optional OTA diagnostics, complete Flux-Sim matrix evidence when risk-relevant, and current-base ancestry.",
-      "rationale": "The gate must not turn optional publication jobs into blockers, must not waive required APK or one missing emulator matrix leg, and must prove main is the actual merge ancestor.",
-      "reuse_check": "Extends the existing named-check judge and metadata gate; no second merge service or blanket all-checks-green policy.",
+      "purpose": "Enforce exact-head checks, explicit GitHub mergeability, risk-specific Flux-Sim and NDS browser matrices, and current-base ancestry.",
+      "rationale": "A change must not merge with missing NDS browser/player evidence or an unknown GitHub mergeability result; unrelated paths must not inherit those risk-specific gates.",
+      "reuse_check": "Extends the existing named-check judge and current path-aware Flux-Sim/NDS requirements; the already trusted merge-guard regression entrypoint also runs the downstream Base Watchdog consumer suite, so no second gate or test runner is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js",
-        "tools/test/web.test.js",
-        "tools/test/base-watchdog.test.js"
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
@@ -1166,10 +1164,10 @@
     },
     {
       "path": "tools/registry-shards.js",
-      "change": "A",
-      "purpose": "Load base registries merged with fail-closed, symlink-safe drop-in JSON shards under tools/file-roles.d/ and tools/script-admission.d/.",
-      "rationale": "Live GitHub evidence on main @ 0557f71 showed 25 of 30 open PRs colliding on tools/file-roles.json and 16 of 30 colliding on tools/script-admission.json; shard support removes the trailing-comma merge bottleneck without breaking existing registries.",
-      "reuse_check": "Reused directly by tools/check.js, tools/make-now.js, and tools/script-filter.js with zero external dependencies and no duplicate validation engine.",
+      "change": "M",
+      "purpose": "Load fail-closed, symlink-safe registry shards whose policy base is the live main ref rather than a fixed historical commit.",
+      "rationale": "Parallel admissions must remain possible without pinning every shard to an obsolete ancestor SHA; duplicate paths and unsafe files still fail closed.",
+      "reuse_check": "Reuses the existing registry loader and JSON schema; preserves duplicate detection, path safety, and shard ordering.",
       "tests": [
         "tools/script-filter.test.js",
         "tools/test/web.test.js"
@@ -1178,9 +1176,9 @@
     {
       "path": "tools/script-filter.js",
       "change": "M",
-      "purpose": "Enforce trusted-base script admission while containing every candidate-worktree file read and preserving trusted historical admission records.",
-      "rationale": "The filter runs in a privileged pull_request_target context; path traversal, symlink following, or admission-ledger deletion could cross trust boundaries or erase provenance.",
-      "reuse_check": "Hardens the existing Script Water Treatment checker by recognizing complete function IIFEs as private scope; adds one read-only pull_request regression workflow, no parser dependency, no privileged token, and no candidate-code execution in pull_request_target.",
+      "purpose": "Enforce trusted script admission against the exact live main ref, using current-main capability evidence and safe candidate-worktree reads.",
+      "rationale": "A fixed historical tree/PR snapshot must not block forward development; the security boundary must still require trusted admission records, direct regression evidence, exact ancestry, and fail-closed path handling.",
+      "reuse_check": "Reuses the existing Script Filter, registry-shard loader, capability tests, duplicate scanner, and trusted pull_request_target workflow; no alternate admission path is introduced.",
       "tests": [
         "tools/script-filter.test.js"
       ]
@@ -1188,9 +1186,9 @@
     {
       "path": "tools/script-filter.test.js",
       "change": "M",
-      "purpose": "Verify Script Water Treatment path containment, non-symlink reads, trusted admission-history retention, retirement semantics, and existing capability checks.",
-      "rationale": "A trusted-base filter must reject candidate paths outside the worktree and prevent a PR from deleting previously admitted records without an explicit retirement.",
-      "reuse_check": "Extends the existing Node assert regression file and keeps the current House workflow test entrypoint; no new test framework or workflow was added.",
+      "purpose": "Verify live-main base resolution, trusted capability-map isolation, admission retention, safe path handling, duplicate detection, and fail-closed evidence.",
+      "rationale": "The Script Filter must move with main without allowing candidate code to replace trusted policies or tests.",
+      "reuse_check": "Extends the existing Script Filter regression suite and includes the registry-shard contract tests.",
       "tests": [
         "tools/script-filter.test.js"
       ]
@@ -1260,10 +1258,10 @@
     },
     {
       "path": "tools/test/ci-freshness.test.js",
-      "change": "A",
-      "purpose": "Deterministic regression tests for PR freshness classification: exact base, event-base movement, behind/diverged history, ahead state, and malformed evidence.",
-      "rationale": "The freshness gate must fail closed on stale or malformed evidence and must not label an outdated PR as current.",
-      "reuse_check": "Uses node:assert/strict and is loaded by the existing terminal-agent-workspace regression entrypoint already wired into trusted CI; no external service or dependency.",
+      "change": "M",
+      "purpose": "Verify moving-main freshness, non-main base rejection, exact merge-base ancestry, main movement, and fail-closed malformed evidence.",
+      "rationale": "The trusted base monitor must reject historical feature bases and stale ancestry even when behind counts alone appear current.",
+      "reuse_check": "Extends the existing freshness regression suite and is loaded by the trusted Terminal Agent workspace test entrypoint.",
       "tests": [
         "tools/test/terminal-agent-workspace.test.js"
       ]
@@ -1281,9 +1279,9 @@
     {
       "path": "tools/test/merge-guard.test.js",
       "change": "M",
-      "purpose": "Verify required versus optional check semantics, APK requirement, complete emulator matrix, exact ancestry, pagination policy, and removal of historical exceptions.",
-      "rationale": "The merge authorization contract is security-sensitive; tests must prove required evidence cannot be skipped while optional diagnostics cannot block unrelated work.",
-      "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate or test framework is introduced.",
+      "purpose": "Verify exact-head required/optional checks, APK and Android/NDS risk matrices, explicit mergeability, exact ancestry, pagination policy and removal of historical exceptions.",
+      "rationale": "The merge authorization contract is safety-critical; regressions must prove a missing/pending/failed NDS check or unknown mergeability cannot pass while unrelated paths do not acquire unnecessary emulator/browser blockers.",
+      "reuse_check": "Extends the existing Node assert suite and inspects the single existing shell wrapper; no duplicate gate, workflow, or test framework is introduced.",
       "tests": [
         "tools/test/merge-guard.test.js"
       ],
@@ -1295,19 +1293,19 @@
     {
       "path": "tools/test/pr205-system-registry.test.js",
       "change": "M",
-      "purpose": "Preserve PR205 historical registry provenance and verify the current Skill manifest/System Map inventory including NINO-ENTP.",
-      "rationale": "The historical manifest blob and ancestral Skill definitions remain independently verifiable while current-main capability evidence proves the live System Map indexes and routes the newly added NINO-ENTP Skill.",
-      "reuse_check": "Extends the existing PR205 registry regression test and verifies exact historical blob provenance plus the separate current-main overlay; no new test framework is added.",
+      "purpose": "Verify the preserved historical registry archive and its current Skill/System Map overlay without granting the archive authority over live main or Merge eligibility.",
+      "rationale": "Historical provenance remains auditable, while stale ancestor metadata must never become an active base-selection or merge gate.",
+      "reuse_check": "Retains the existing archive integrity test and runs it through the trusted Terminal Agent workspace regression entrypoint.",
       "tests": [
-        "tools/test/pr205-system-registry.test.js"
+        "tools/test/terminal-agent-workspace.test.js"
       ]
     },
     {
       "path": "tools/test/registry-shards.test.js",
-      "change": "A",
-      "purpose": "Deterministically verify shard loading, sorted merge order, duplicate key/path rejection, schema/baseline checks, symlink blocking, and real-repo compatibility.",
-      "rationale": "The shard loader is part of the static and trusted script-admission path; regressions could allow duplicate keys, overridden entries, or symlink escapes.",
-      "reuse_check": "Uses Node assert and temp directories with zero network access; references existing workflow-wired tools/script-filter.test.js so trusted-base admission passes without editing owner-controlled workflows.",
+      "change": "M",
+      "purpose": "Verify sharded file-role and script-admission registries follow live main and reject mismatched base policies, duplicate paths, and symlinks.",
+      "rationale": "The sharded admission ledger must not preserve a fixed historical base as a hidden merge dependency.",
+      "reuse_check": "Extends the existing deterministic registry loader tests and is invoked by the trusted Script Filter regression suite.",
       "tests": [
         "tools/script-filter.test.js"
       ]
@@ -1319,9 +1317,7 @@
       "rationale": "The candidate loop is a security-sensitive promotion policy; regressions must prove stale/skipped evidence and missing main protection cannot authorize promotion.",
       "reuse_check": "Extends the existing test file already invoked by the trusted candidate-admission workflow instead of creating a second test runner or changing owner-upload-controlled workflow YAML.",
       "tests": [
-        "tools/test/terminal-agent-workspace.test.js",
-        "tools/test/base-watchdog.test.js",
-        "tools/test/ci-freshness.test.js"
+        "tools/test/terminal-agent-workspace.test.js"
       ],
       "preserves": []
     },
@@ -1338,6 +1334,48 @@
       "current_capabilities": [
         "NINO-SKILL-LIBRARY-SYSTEM-MAP"
       ]
+    },
+    {
+      "path": "tools/autonomous-command-authority.js",
+      "change": "M",
+      "purpose": "Execute exact-head PR merges under scoped owner delegation, durable idempotency, required CI evidence, GitHub mergeability and verified post-merge state without inventing review requirements.",
+      "rationale": "An unconditional reviewer approval gate can deadlock repositories whose active target ruleset requires zero approvals; GitHub itself remains responsible for enforcing any configured approval requirement during the merge mutation.",
+      "reuse_check": "Reuses the existing authority resolver, durable operation ledger, exact-head GitHub merge adapter and post-action verifier; does not add a parallel merge path or permit caller-supplied approval bypass.",
+      "tests": [
+        "tools/test/autonomous-command-authority.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/autonomous-command-authority.test.js",
+      "change": "M",
+      "purpose": "Verify exact-head delegated merge success without synthetic reviewer approval and fail-closed handling when GitHub rejects a mutation under branch protection.",
+      "rationale": "The authority contract must distinguish repository-required approvals from an agent-invented queue, while preserving GitHub as the final enforcement boundary and refusing to complete the ledger for an unconfirmed merge.",
+      "reuse_check": "Extends the existing deterministic authority test and runs in the current autonomous-command-authority workflow; no new test framework or workflow is added.",
+      "tests": [
+        "tools/test/autonomous-command-authority.test.js"
+      ]
+    },
+    {
+      "path": "tools/status-engine.js",
+      "change": "A",
+      "purpose": "Create evidence-bound status sessions, validate source and observation references, redact secrets, render safe XML/SVG dashboards, and retain a minimal lifecycle audit after display-gated cleanup.",
+      "rationale": "The shared Gideon status protocol needs one deterministic implementation for evidence, causal relationships, rendering, and privacy-safe lifecycle handling without relying on image generation or a second status store.",
+      "reuse_check": "Uses Node built-ins, the existing temporary filesystem boundary, the repository's JSON schemas, and the current status-session directory contract; adds no runtime package, network service, or parallel evidence database.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/status-engine.test.js",
+      "change": "A",
+      "purpose": "Verify status-session evidence binding, secret redaction, XML escaping, SVG safety, display-gated cleanup, and retained audit records.",
+      "rationale": "The new status renderer and ephemeral evidence lifecycle are security-sensitive; deterministic tests must prove invalid evidence is rejected and private evidence is not discarded before display confirmation.",
+      "reuse_check": "Uses node:assert/strict and temporary directories with no network or third-party test framework; is invoked by the existing Android Static checks workflow.",
+      "tests": [
+        "tools/test/merge-guard.test.js"
+      ]
     }
-  ]
+  ],
+  "policy_base_ref": "main",
+  "baseline_commit": "f562900cbbc67c802f9220d23c72e933d97a62ba"
 }

@@ -1,0 +1,96 @@
+# visual-situational-intelligence
+Provider-neutral, evidence-first status inspection and XML/SVG situational dashboards for every AI/Agent.
+
+**Purpose:** A provider-neutral, evidence-first protocol for turning a live situation into a verifiable visual dashboard. This is a shared operating contract for ChatGPT, Claude, Gemini, NINO agents, and other AI agents that can read repository instructions. It does not imply that every provider has the same tools or runtime.
+
+## Trigger and precedence
+
+Activate this protocol when the user says **"สเตตัส"**, **"status"**, **"status dashboard"**, or clearly requests a current situation report.
+
+- Treat the trigger as a read-only inspection and visualization request.
+- Do not create Issues, PRs, branches, commits, or task cards merely to report status.
+- Do not mutate the inspected system, merge, deploy, restart, or repair anything as part of status.
+- Follow higher-priority safety, privacy, authorization, and repository policies. This skill never grants tool access or permission.
+- If a source or renderer is unavailable, report the exact limitation. Never simulate a live inspection or claim an SVG was rendered when only source text was produced.
+
+## Universal workspace contract
+
+Every participating agent must recognize and understand this exact workspace layout. The directory is a temporary runtime workspace, not a permanent repository folder:
+
+\`\`\`text
+status-session/
+├── session-manifest.json
+├── evidence/
+│   ├── observations.jsonl
+│   ├── source-index.json
+│   └── validation.json
+├── model/
+│   ├── status-model.json
+│   └── causal-graph.json
+├── render/
+│   ├── dashboard.svg
+│   └── render-report.json
+└── lifecycle/
+    ├── cleanup-policy.json
+    └── cleanup-result.json
+\`\`\`
+
+The canonical schema and implementation are:
+- \`schemas/status-evidence.schema.json\`
+- \`schemas/status-model.schema.json\`
+- \`tools/status-engine.js\`
+- \`tools/test/status-engine.test.js\`
+
+## Execution protocol
+
+1. **Identify the command center.** Verify repository/project identity, current branch/base/head, available tools, permissions, runtime, and whether a real workspace exists. Mark unavailable capabilities as \`NOT_AVAILABLE\`; do not infer them from memory.
+2. **Inspect before drawing.** Fetch live sources appropriate to the current task. For repository work, inspect live \`main\`, open PR inventory, exact current PR heads, base ancestry, checks/workflow runs, reviews, active task/build checkpoints, and relevant failures. For another domain, inspect only its authoritative connected sources.
+3. **Capture evidence, not raw dumps.** Normalize observations into \`observations.jsonl\`. Each observation identifies its source, timestamp, status, subject, summary, revision, and evidence reference. Record source metadata in \`source-index.json\`; record validation limits in \`validation.json\`. Do not store credentials, tokens, private keys, full unredacted logs, or unrelated personal data.
+4. **Build the status model.** Every displayed item must map to one or more observation IDs unless its status is \`Unknown\`. Do not invent totals, timestamps, checks, causes, or completion percentages. Keep facts, inferences, hypotheses, and forecasts distinguishable.
+5. **Analyze the situation.** Detect changes only when a prior verified snapshot exists. Map causal relations with evidence links and label unproven edges as hypotheses. Find stale sources, blind spots, anomalies, risks, and the actual bottleneck. Do not confuse correlation with causation.
+6. **Choose the visual form.** Prefer a compact overview, then expose timeline, dependency/causal graph, risk, and diagnostics when supported by evidence. Use responsive, accessible SVG written as XML/code. Do not call ImageGen or consume image-generation quota.
+7. **Validate before display.** Validate model references, SVG structure, XML escaping, and the absence of scripts, event handlers, external resources, \`foreignObject\`, embedded active content, or unsafe links. Compare every rendered value to the status model and its evidence. If validation fails, do not present it as verified.
+8. **Display and report.** Present the SVG/dashboard plus a concise report: command center, inspection time, verified facts, changes, blockers ordered by impact, unknowns, stale sources, confidence limits, and next safe action. Summarize evidence and decisions; never reveal private chain-of-thought.
+9. **Clean up only after display confirmation.** After the dashboard has actually been displayed or the host confirms delivery, remove the temporary \`evidence/\`, \`model/\`, and \`render/\` directories. Preserve only a redacted \`session-manifest.json\`, \`cleanup-policy.json\`, and \`cleanup-result.json\` audit record. If display is not confirmed, rendering fails, or evidence validation fails, do not delete the evidence needed for recovery; apply the bounded retention policy of the host runtime.
+10. **Verify cleanup.** Record which directories were removed, completion time, and the dashboard digest—not the deleted evidence contents. Never delete outside the generated \`nino-status-*/status-session\` workspace. Refuse symlink/path traversal targets.
+
+## Status semantics
+
+- \`Verified\`: freshly checked against an authoritative source.
+- \`Stale\`: once observed, but freshness requirements are no longer met.
+- \`Partial\`: some required evidence is available, but coverage is incomplete.
+- \`Unknown\`: not checked, inaccessible, or unsupported. Unknown is never success.
+- \`Failed\`: an actual check or operation returned a failure.
+
+Do not collapse source freshness, evidence coverage, and conclusion confidence into one score. Label estimates and predictions explicitly; never present them as facts.
+
+## Evidence and causal rules
+
+Use the chain \`Source → Observation → Validation → Interpretation → Visualization\`. Preserve exact revision IDs and timestamps where available. A changed source revision invalidates derived conclusions that depend on it. Missing pages, truncated API responses, absent checks, inaccessible logs, or incomplete source inventories must be visible as blind spots. A causal edge must be tagged \`observed\`, \`inferred\`, or \`hypothesis\`; only observed edges backed by evidence may be described as confirmed causes.
+
+## SVG and renderer security
+
+- Escape all text as XML; never concatenate untrusted strings into markup or attributes.
+- Generate SVG from a constrained model, not raw HTML or arbitrary SVG supplied by an external source.
+- No scripts, event handlers, external images/fonts, external hrefs, \`javascript:\`, \`foreignObject\`, DTD/entities, or CSS \`url()\`.
+- Keep source data and visual presentation separate. Repair presentation code only; never alter evidence to make a chart look correct.
+- If no SVG-capable renderer exists, return the validated SVG source as code and explicitly say it has not been rendered.
+
+## Lifecycle and privacy
+
+The workspace is ephemeral by default. Do not persist raw observations after confirmed display unless a separate, explicit retention policy requires it. Keep only the minimum redacted audit metadata needed to prove cleanup occurred. If cleanup cannot be confirmed, report that honestly. The renderer's cleanup function is not a substitute for OS-level temporary-directory retention or host lifecycle controls.
+
+## Differential and learning
+
+A subsequent status may compare with a previous snapshot only if that snapshot is present, authorized for retention, and bound to its source revisions. Otherwise label the report as a first observation. Learn from renderer failures and false positives through tests and skill notes, but never learn permissions, expand scope, or change the evidence to fit a desired result.
+
+## Acceptance criteria
+
+- The trigger routes all agents to this protocol and the exact workspace tree above.
+- Live inspection occurs before any drawing.
+- Every non-Unknown visual item maps to validated evidence.
+- SVG is generated as code without ImageGen and passes safety validation.
+- Unknown, stale, partial, and failed states remain distinct.
+- Cleanup runs only after confirmed display, deletes only the generated session data, and leaves a minimal audit result.
+- Failure paths preserve evidence for bounded recovery.
+- Status remains read-only and creates no Issues/PRs/tasks.

@@ -15,3 +15,9 @@ Reusable observations only. Record exact SHA and run IDs in task state or PR evi
 
 A successful static-analysis process and a clean finding set are different claims. In baseline mode, preserve annotations and logs, triage findings, and only then propose
 a blocking policy. Do not auto-ignore findings to improve the check color.
+
+## Android Emulator failure triage
+
+- A successful `sys.boot_completed=1` followed by ColorBuffer/texture errors and ADB `error: closed` is evidence to investigate the renderer/transport path first; increasing the boot deadline is not a root-cause fix.
+- Confirm that the intended renderer option appears in the actual emulator command in the latest exact-head job log. A patch file, owner-upload instruction, or byte-identical mirror does not prove the protected workflow is using it.
+- Keep the canonical workflow source and its repository mirror distinct: update the mirror only when the owner has updated the protected source, and verify byte equality afterward.

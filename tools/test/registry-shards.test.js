@@ -6,7 +6,6 @@ const os = require('os');
 const path = require('path');
 const shards = require('../registry-shards.js');
 
-const BASE_COMMIT = 'f562900cbbc67c802f9220d23c72e933d97a62ba';
 
 function makeTempRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nino-shards-'));
@@ -16,7 +15,7 @@ function makeTempRepo() {
   }, null, 2));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.json'), JSON.stringify({
     schema_version: 1,
-    baseline_commit: BASE_COMMIT,
+    policy_base_ref: 'main',
     entries: [
       {
         path: 'tools/check.js',
@@ -39,7 +38,7 @@ function makeTempRepo() {
   assert.deepStrictEqual({ ...baseRoles }, { 'README.md': 'root readme' });
   const ad = shards.loadScriptAdmissions(dir);
   assert.strictEqual(ad.schema_version, 1);
-  assert.strictEqual(ad.baseline_commit, BASE_COMMIT);
+  assert.strictEqual(ad.policy_base_ref, 'main');
   assert.strictEqual(ad.entries.length, 1);
   fs.rmSync(dir, { recursive: true, force: true });
 }
@@ -64,11 +63,12 @@ function makeTempRepo() {
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'README.md'), 'ignore me');
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'pr-a.json'), JSON.stringify({
     schema_version: 1,
-    baseline_commit: BASE_COMMIT,
+    policy_base_ref: 'main',
     entries: [{ path: 'a.js', change: 'A' }],
   }));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'pr-b.json'), JSON.stringify({
     schema_version: 1,
+    policy_base_ref: 'main',
     entries: [{ path: 'b.js', change: 'A' }],
   }));
   const ad = shards.loadScriptAdmissions(dir);
@@ -112,12 +112,14 @@ function makeTempRepo() {
   fs.mkdirSync(path.join(dir, 'tools', 'script-admission.d'));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'unsafe.json'), JSON.stringify({
     schema_version: 1,
+    policy_base_ref: 'main',
     entries: [{ path: '../escape.js', change: 'A' }],
   }));
   assert.throws(() => shards.loadScriptAdmissions(dir), /unsafe entry path/);
   fs.unlinkSync(path.join(dir, 'tools', 'script-admission.d', 'unsafe.json'));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'dup.json'), JSON.stringify({
     schema_version: 1,
+    policy_base_ref: 'main',
     entries: [{ path: 'tools/check.js', change: 'M' }],
   }));
   assert.throws(() => shards.loadScriptAdmissions(dir), /duplicate admission path/);
@@ -125,10 +127,10 @@ function makeTempRepo() {
   fs.unlinkSync(path.join(dir, 'tools', 'script-admission.d', 'dup.json'));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'bad-base.json'), JSON.stringify({
     schema_version: 1,
-    baseline_commit: '0000000000000000000000000000000000000000',
+    policy_base_ref: 'retired-feature',
     entries: [],
   }));
-  assert.throws(() => shards.loadScriptAdmissions(dir), /baseline_commit mismatch/);
+  assert.throws(() => shards.loadScriptAdmissions(dir), /policy_base_ref/);
 
   fs.unlinkSync(path.join(dir, 'tools', 'script-admission.d', 'bad-base.json'));
   fs.writeFileSync(path.join(dir, 'tools', 'script-admission.d', 'bad-ver.json'), JSON.stringify({
@@ -170,7 +172,7 @@ function makeTempRepo() {
   assert.ok(typeof roles['README.md'] === 'string');
   const ad = shards.loadScriptAdmissions(repoRoot);
   assert.strictEqual(ad.schema_version, 1);
-  assert.strictEqual(ad.baseline_commit, BASE_COMMIT);
+  assert.strictEqual(ad.policy_base_ref, 'main');
   assert.ok(ad.entries.length > 0);
 }
 

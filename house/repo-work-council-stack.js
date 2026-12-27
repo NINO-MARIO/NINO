@@ -27,6 +27,7 @@ function validateSnapshot(snapshot) {
   if (!text(snapshot.repository, 200) || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(snapshot.repository)) errors.push('repository is invalid');
   if (!Number.isSafeInteger(snapshot.root_pr_number) || snapshot.root_pr_number < 1) errors.push('root_pr_number is invalid');
   if (!text(snapshot.target_base_ref, 200) || !fullSha(snapshot.target_base_sha)) errors.push('target base ref/SHA is invalid');
+  if (snapshot.target_base_ref !== 'main') errors.push('the moving ancestral base must be the live main ref');
   if (!text(snapshot.observed_at, 64) || !Number.isFinite(Date.parse(snapshot.observed_at))) errors.push('observed_at is invalid');
   if (typeof snapshot.lineage_complete !== 'boolean') errors.push('lineage_complete must be boolean');
   if (!Array.isArray(snapshot.lineage_issues) || snapshot.lineage_issues.length > 60 ||

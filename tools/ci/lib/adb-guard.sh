@@ -21,6 +21,10 @@ nino_adb_guard_cleanup() {
     rm -f "$NINO_ADB_STATE_FILE"
     unset NINO_ADB_STATE_FILE
   fi
+  if [ -n "${NINO_ADB_TAP_LEDGER_FILE:-}" ]; then
+    rm -f "$NINO_ADB_TAP_LEDGER_FILE"
+    unset NINO_ADB_TAP_LEDGER_FILE
+  fi
   if [ "$activity_failed" -eq 1 ]; then
     nino_adb_log "::error::An ADB activity snapshot was unavailable; refusing a false simulator handoff pass"
     exit 1
@@ -36,6 +40,11 @@ nino_adb_guard_init() {
   printf 'available\n' > "$NINO_ADB_STATE_FILE" || {
     nino_adb_guard_cleanup
     echo "::error::Could not initialize ADB guard state file" >&2
+    return 1
+  }
+  NINO_ADB_TAP_LEDGER_FILE="$(mktemp "${TMPDIR:-/tmp}/nino-adb-taps.XXXXXX")" || {
+    nino_adb_guard_cleanup
+    echo "::error::Could not create ADB tap replay ledger" >&2
     return 1
   }
 
@@ -110,7 +119,7 @@ nino_adb_wait_for_device() {
       return 0
     fi
     if [ -s "$stderr_file" ] &&
-       ! grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file" &&
+       ! grep -Eqi "(^|[[:space:]])error: closed([[:space:]]|$)|device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file" &&
        [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then
       cat "$stderr_file" >&2
       rm -f "$stderr_file"
@@ -168,7 +177,23 @@ adb() {
     echo "::error::ADB executable is unavailable" >&2
     return 127
   fi
-  local stderr_file rc snapshot
+  local stderr_file rc snapshot tap_key
+  if [ "${NINO_ADB_NO_REPLAY_TAPS:-0}" = "1" ] && [ "$#" -ge 5 ] &&
+     [ "$1" = "shell" ] && [ "$2" = "input" ] && [ "$3" = "tap" ]; then
+    if [ -z "${NINO_ADB_TAP_LEDGER_FILE:-}" ] || [ ! -f "$NINO_ADB_TAP_LEDGER_FILE" ]; then
+      nino_adb_log "::error::Tap replay protection is enabled but its ledger is unavailable; refusing the tap"
+      return 125
+    fi
+    tap_key="tap:$4:$5"
+    if grep -Fxq "$tap_key" "$NINO_ADB_TAP_LEDGER_FILE"; then
+      nino_adb_log "::warning::Duplicate state-changing tap suppressed; the original dispatch is never replayed ($4,$5)"
+      return 125
+    fi
+    printf '%s\n' "$tap_key" >> "$NINO_ADB_TAP_LEDGER_FILE" || {
+      nino_adb_log "::error::Could not persist tap replay guard; refusing the tap"
+      return 125
+    }
+  fi
   stderr_file=$(mktemp) || return 125
   if [ "$#" -ge 4 ] && [ "$1" = "shell" ] && [ "$2" = "dumpsys" ] &&
      [ "$3" = "activity" ] && [ "$4" = "activities" ]; then
@@ -206,7 +231,7 @@ adb() {
           return "$rc"
         fi
         local transport_detail
-        if grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+        if grep -Eqi "(^|[[:space:]])error: closed([[:space:]]|$)|device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
           transport_detail="$(tr '\n' ' ' < "$stderr_file" | cut -c1-400)"
           if nino_adb_recover_offline; then
             nino_adb_log "::warning::ADB transport recovered after a transient Activity inspection transport error; retrying read-only snapshot. Detail: $transport_detail"
@@ -239,7 +264,7 @@ adb() {
   # reached the device even when ADB reports a transport failure.
   local transport_detail
   if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] &&
-     grep -Eqi "device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
+     grep -Eqi "(^|[[:space:]])error: closed([[:space:]]|$)|device .*(not found|offline)|no devices/emulators found|cannot connect to daemon|connection reset|transport.*closed" "$stderr_file"; then
     transport_detail="$(tr '\n' ' ' < "$stderr_file" | cut -c1-400)"
     if nino_adb_recover_offline; then
       nino_adb_log "::warning::ADB transport recovered after a transport error; original command remains failed and was not replayed. Detail: $transport_detail"

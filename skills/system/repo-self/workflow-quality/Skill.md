@@ -76,6 +76,14 @@ The dedicated workflow:
 
 Do not add the tools to the Android app runtime or install them globally on every CI job. They are repository/CI quality tools, not NINO production dependencies.
 
+## Android emulator renderer and protected workflow mirror
+
+When diagnosing Flux-Sim, read the full runner log and identify whether the emulator reached `sys.boot_completed=1` before the failure:
+- If boot completed and later logs show graphics-buffer/texture errors followed by ADB `error: closed`, treat this as a renderer/transport failure hypothesis, not a boot-timeout failure. Do not extend boot timeouts without evidence that boot itself is late.
+- A renderer patch should be minimal and should be validated from the actual emulator launch command in the new job log (for example, confirm the intended `-gpu software` argument is present). A patch file or mirrored copy is not proof that the protected workflow has adopted it.
+- Keep `android/ci/android-sim.yml` byte-for-byte identical to the protected `.github/workflows/android-sim.yml`. Where repository policy reserves `.github/workflows/**` for owner upload, prepare the smallest patch under `android/ci/`, but do not edit the protected source through an alternate API path or report the patch as active.
+- Preserve existing ADB/boot bounds unless a new failure trace specifically implicates the corresponding timeout. A timeout increase cannot repair a renderer crash after successful boot.
+
 ## Findings and failure interpretation
 
 - **Actionlint syntax/contract error:** inspect the exact file and line; fix the workflow definition, then rerun Actionlint.

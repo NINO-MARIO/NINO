@@ -1,5 +1,11 @@
 # NINO Immutable Historical Ancestor — Capability Provenance and System Registry
 
+> **สถานะ ณ 2026-12-27 — HISTORICAL ARCHIVE ONLY (นโยบายเดิมถูกยกเลิกแล้ว)**  
+> เอกสารนี้และ snapshot/registry ที่อ้างถึงเก็บไว้เพื่อ provenance และการตรวจสอบย้อนหลังเท่านั้น ไม่ใช่ฐานบรรพบุรุษปัจจุบัน ไม่ใช่ Merge Gate และไม่มีสิทธิ์ตรึงการพัฒนาไว้กับ PR, merge commit, tree SHA หรือ branch ในอดีต  
+> ฐานบรรพบุรุษเชิงปฏิบัติการคือ ref `main` ที่อ่านสดเสมอ เมื่อ `main` เคลื่อน ทุก PR ที่ยังเปิดอยู่ต้องถูกประเมินใหม่ตาม SHA ล่าสุด และหลักฐานเดิมต้องหมดอายุ  
+> ห้ามใช้ archive นี้บังคับให้ PR ลูกหลานคงอยู่บนฐานเก่า ห้าม force-push หรือ rewrite ประวัติ และห้ามลบข้อมูลประวัติศาสตร์โดยไม่มีการตรวจสอบความจำเป็น
+
+
 **Status:** Canonical preservation and integration charter  
 **Repository:** `NINO-MARIO/NINO`  
 **Immutable historical-ancestor commit:** `f562900cbbc67c802f9220d23c72e933d97a62ba`  

@@ -359,5 +359,14 @@ await check('live collector blocks a source PR that changes during collection', 
   assert(result.report.synthesis.blockers.includes('PR ancestor lineage is incomplete'));
   assert(result.report.synthesis.blockers.some(x => x.includes('PR #20 changed during evidence collection')));
 });
+await check('rejects a retired feature branch as the requested ancestral target', async () => {
+  const s = snapshot({ target_base_ref: 'retired-parent' });
+  assert(stack.validateSnapshot(s).errors.includes('the moving ancestral base must be the live main ref'));
+  const result = await github.collectStackSnapshot({
+    repository: 'NINO-MARIO/NINO', pull_request_number: 20, target_base_ref: 'retired-parent',
+  }, { fetch: async () => { throw new Error('must not fetch for a retired target'); } });
+  assert.strictEqual(result.ok, false);
+  assert(result.errors.some(x => x.includes('live main target_base_ref')));
+});
 console.log('PASS ' + passed + ' Council PR stack assertions');
 })();
