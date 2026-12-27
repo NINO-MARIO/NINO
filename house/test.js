@@ -263,6 +263,26 @@ check('markdown: ไม่มีการแจ้งเตือนแสดง
   assert.ok(build.markdown({ alerts: [] }).indexOf('ไม่มีการแจ้งเตือน') >= 0);
 });
 
+check('markdown: แสดงแมลงและหนอนที่ยัง active แยกประเภท พร้อมขีดฆ่ารายการ resolved', () => {
+  const md = build.markdown({ alerts: [], issueLedger: {
+    active_bugs: [{ type: 'bug', id: 'BUG-1', status: 'fix_in_progress', summary: 'Preview not connected' }],
+    active_worms: [{ type: 'worm', id: 'WORM-1', status: 'investigating', summary: 'External handoff gap' }],
+    resolved_bugs: [{ type: 'bug', id: 'BUG-0', summary: 'Old defect', revision: 'abc123' }],
+    resolved_worms: []
+  } });
+  assert.ok(md.includes('[BUG] BUG-1'));
+  assert.ok(md.includes('[WORM] WORM-1'));
+  assert.ok(md.includes('~~[BUG] BUG-0 — Old defect~~'));
+  assert.ok(md.includes('revision abc123'));
+});
+
+check('buildState: โหลดทะเบียนแมลง–หนอนจริงจากไฟล์รีโป', () => {
+  const state = build.buildState(facts());
+  assert.ok(state.issueLedger && Array.isArray(state.issueLedger.active_bugs));
+  assert.ok(state.issueLedger.active_bugs.some(x => x.id === 'BUG-STATUS-001'));
+  assert.ok(state.issueLedger.active_worms.some(x => x.id === 'WORM-STATUS-001'));
+});
+
 // ---------- git ls-remote ----------
 check('parsePullRefs: ดึงเลข PR จาก refs/pull/<N>/head เรียงและไม่ซ้ำ', () => {
   const t = 'aaa\trefs/pull/12/head\nbbb\trefs/pull/3/head\nccc\trefs/pull/12/head\nddd\trefs/heads/main\n';
