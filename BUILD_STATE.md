@@ -3,7 +3,7 @@
 ## Latest verified application-source build — 2026-12-27 (PR #508 merge)
 
 - Repository: `NINO-MARIO/NINO`.
-- Application build source SHA: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (PR #508, the last application-code merge). This PR #512 changes only operational state documents; after it merges, live `main` may advance by a docs-only commit. Fetch live `main` for the current branch SHA.
+- Application build source SHA: `8c5ba2879d821e28f1700e7fb44543582aa64b3e` (PR #508, the last application-code merge). PR #513 contains the operational checkpoint refresh and main-anchored policy documentation only; it does not change application build inputs. Fetch live `main` for the current branch SHA.
 - Workflow: [NINO Android APK · run #2459](https://github.com/NINO-MARIO/NINO/actions/runs/52048867365) — completed successfully.
 - Build Planner: `web=true`, `apk=true`; both deliverables were built and verified.
 - Static checks and tests: success. NDS Rust native/WASM core build: success.
