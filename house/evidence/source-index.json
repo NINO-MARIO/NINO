@@ -128,7 +128,7 @@
     {
       "id": "SRC-AGENT-SENTINEL-001",
       "path": "tools/claude-proxy/agent-sentinel.js",
-      "claim": "Per-instance HMAC heartbeat authentication, timestamp freshness, nonce replay rejection, configured capability/egress allowlists, and unknown-state reporting."
+      "claim": "Per-instance HMAC heartbeat authentication, timestamp freshness, nonce replay rejection, exact provider/model identity binding, server-side capability/context/egress allowlists, and unknown-state reporting."
     },
     {
       "id": "SRC-PROXY-HEARTBEAT-001",
