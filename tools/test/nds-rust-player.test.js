@@ -103,12 +103,9 @@ async function testHomeNdsShortcut(browser, base) {
   await page.goto(homeUrl, { waitUntil: 'load' });
   await sleep(250);
   await page.evaluate(() => window.ninoHomeGrid.setApps([{ id: 'com.example.game', label: 'เกม' }]));
-  const homeNds = page.locator('#dock-nds');
-  ok(await homeNds.count() === 1, 'Android home dock exposes NDS as a pinned app');
-  ok(await page.locator('#drawer-grid [data-app="nds"]').count() === 0, 'NDS is not duplicated in the app drawer');
-  // The existing quick dock is intentionally collapsed by default; reveal it via its visible handle.
-  await page.locator('#dock-pull').click();
-  await homeNds.waitFor({ state: 'visible', timeout: 3000 });
+  const homeNds = page.locator('#home-nds-shortcut');
+  ok(await homeNds.count() === 1 && await homeNds.isVisible(), 'Android home screen shows NDS as a permanently visible pinned app');
+  ok(await page.locator('#dock [data-app="nds"]').count() === 0 && await page.locator('#drawer-grid [data-app="nds"]').count() === 0, 'NDS has one visible home shortcut instead of a hidden dock or drawer duplicate');
   await homeNds.click();
   ok(await page.evaluate(() => window.__calls.includes('openNds')), 'NDS dock app calls the native openNds bridge');
   ok(errors.length === 0, 'NDS home launcher produces no page errors (' + errors.slice(0, 2).join(' | ') + ')');
