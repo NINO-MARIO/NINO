@@ -135,8 +135,8 @@
     {
       "path": "tools/test/nds-rust-optional-firmware.test.js",
       "change": "M",
-      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware and preserves the exclusive controller/touch fullscreen pages.",
-      "rationale": "Pins the no-external-firmware startup behavior and ensures each page displays only its intended canvas without restarting the game.",
+      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware and verifies tap-to-switch between the two displays.",
+      "rationale": "Pins no-external-firmware startup behavior and checks that users can promote either DS display by tapping the opposite small preview, without a redundant screen-swap button or restarting the emulator.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
