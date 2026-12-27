@@ -875,6 +875,13 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
     }, 'วิจัยการป้องกันการพนัน');
     ok(research.quarantine === false && research.educational_context === true,
       'anti-gambling and public-health research is preserved');
+    const queryEvasion = guard.classify({
+      src: 'Unknown', title: 'Casino welcome bonus',
+      text: 'Sign up now, deposit today, claim your free casino credits',
+      url: 'https://promo.example.invalid/?aff_id=123'
+    }, 'academic research about gambling prevention');
+    ok(queryEvasion.quarantine === true && queryEvasion.category === 'gambling_promotion',
+      'educational wording in the query cannot whitelist an unrelated promotional result');
     const ordinary = guard.classify({
       src: 'Example', title: 'คู่มือความปลอดภัยเว็บ',
       text: 'บทความให้ความรู้ ไม่มีลิงก์สมัครหรือคำชักชวน', url: 'https://example.org'
