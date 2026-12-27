@@ -30,6 +30,11 @@
       "resolved",
       "duplicate",
       "wont_fix"
+    ],
+    "resolved_required": [
+      "resolved_at",
+      "revision",
+      "evidence"
     ]
   },
   "active_bugs": [
