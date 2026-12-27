@@ -7,7 +7,7 @@
   "summary": {
     "agent_components_in_inventory": 11,
     "source_records": 37,
-    "regression_cases": 28,
+    "regression_cases": 29,
     "confirmed_malicious_agents": 0,
     "confirmed_spam_samples": 0,
     "runtime_instances_tested": 0,
@@ -111,6 +111,11 @@
       "id": "VAL-AGENT-CAPABILITY-AUDIT",
       "status": "implemented_pending_ci",
       "method": "New read-only tools/agent-capability-audit.js validates every agent's source paths, evidence-index bindings, targeted regression cases and existing test files; it rejects passed cases without tested_sha/evidence_ref and confirmed agents without reproducible evidence. House CI invokes its negative-fixture tests."
+    },
+    {
+      "id": "VAL-STATUS-TOKEN-ISOLATION",
+      "status": "implemented_pending_ci",
+      "method": "Agent inventory GET now requires a separate NINO_AGENT_STATUS_TOKEN and refuses the ordinary PROXY_TOKEN. Proxy HTTP regressions test no-auth rejection, shared-proxy-token rejection and dedicated status-token acceptance; exact-head CI pending."
     }
   ],
   "limitations": [
