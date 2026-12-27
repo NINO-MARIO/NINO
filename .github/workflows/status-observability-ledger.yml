@@ -26,7 +26,18 @@ jobs:
       - name: SVG viewer separation regression
         run: node house/status-dashboard-viewer.test.js
       - name: Validate issue ledger schema
-        run: node -e "const x=require('./house/bugs-worms.json'); if(x.schema_version!==1 || !Array.isArray(x.active_bugs) || !Array.isArray(x.active_worms) || !Array.isArray(x.resolved_bugs) || !Array.isArray(x.resolved_worms)) process.exit(1)"
+        run: |
+          const fs = require('fs');
+          const x = JSON.parse(fs.readFileSync('house/bugs-worms.json', 'utf8'));
+          const lists = [x.active_bugs, x.active_worms, x.resolved_bugs, x.resolved_worms];
+          const required = x.record_schema.required;
+          if (x.schema_version !== 1 || lists.some(v => !Array.isArray(v))) throw new Error('Invalid ledger collections');
+          for (const list of lists) for (const item of list) {
+            for (const key of required) if (item[key] === undefined || item[key] === null) throw new Error('Missing ' + key + ' on ' + item.id);
+          }
+          if (x.active_bugs.some(v => v.type !== 'bug') || x.resolved_bugs.some(v => v.type !== 'bug') ||
+              x.active_worms.some(v => v.type !== 'worm') || x.resolved_worms.some(v => v.type !== 'worm')) throw new Error('Ledger type/collection mismatch');
+          console.log('PASS bug/worm ledger schema and active/resolved type separation');
       - name: Generate and parse SVG
         run: |
           node - <<'NODE'
