@@ -35,7 +35,7 @@
       "path": "games/nds/player.css",
       "change": "M",
       "purpose": "Style the owner-approved NDS landscape reference UI: pastel-purple controller buttons, small reciprocal preview under R, central SELECT/START/display controls, and a single retractable full-width dock.",
-      "rationale": "The real Rust/WASM playtest checks the rendered controller layout in landscape and portrait, reciprocal preview visibility, tap-to-switch geometry and stylus input; the full NDS browser matrix continues running the additional player, flow and optional-firmware suites.",
+      "rationale": "The explicitly invoked real Rust/WASM playtest checks the rendered controller layout in landscape and portrait, reciprocal preview visibility and touch input; the full NDS browser matrix continues executing the additional player, flow and optional-firmware suites.",
       "reuse_check": "Extends the existing player stylesheet rather than adding a second screen, toolbar, design system or rendering layer.",
       "tests": [
         "tools/test/web.test.js",
