@@ -96,7 +96,7 @@ const { resolveHeartbeatConfig } = require('./heartbeat-config');
   assert.throws(() => createHeartbeatReporter({
     url: 'https://registry.example.test', agentId: 'worker-one', secret: 'short',
   }), /32 bytes/);
-  console.log('runtime heartbeat reporter/config: 31 assertions passed');
+  console.log('runtime heartbeat reporter/config: 29 assertions passed');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
