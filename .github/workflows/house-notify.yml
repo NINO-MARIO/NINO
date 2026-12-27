@@ -137,6 +137,8 @@ jobs:
         run: playwright install --with-deps chromium
       - name: NINO Library Reader browser regression
         run: node tools/test/knowledge-reader-browser.test.js
+      - name: Status Dashboard real browser render regression
+        run: node house/status-dashboard-browser.test.js
       - name: Diagnose generated CODEMAP drift
         run: |
           node tools/gen-codemap.js > "$RUNNER_TEMP/CODEMAP.generated.md"
