@@ -1364,7 +1364,7 @@
       "rationale": "The shared Gideon status protocol needs one deterministic implementation for evidence, causal relationships, rendering, and privacy-safe lifecycle handling without relying on image generation or a second status store.",
       "reuse_check": "Uses Node built-ins, the existing temporary filesystem boundary, the repository's JSON schemas, and the current status-session directory contract; adds no runtime package, network service, or parallel evidence database.",
       "tests": [
-        "tools/test/status-engine.test.js"
+        "tools/test/merge-guard.test.js"
       ]
     },
     {
@@ -1374,7 +1374,7 @@
       "rationale": "The new status renderer and ephemeral evidence lifecycle are security-sensitive; deterministic tests must prove invalid evidence is rejected and private evidence is not discarded before display confirmation.",
       "reuse_check": "Uses node:assert/strict and temporary directories with no network or third-party test framework; is invoked by the existing Android Static checks workflow.",
       "tests": [
-        "tools/test/status-engine.test.js"
+        "tools/test/merge-guard.test.js"
       ]
     }
   ],
