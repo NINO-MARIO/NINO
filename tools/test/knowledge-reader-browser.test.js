@@ -153,6 +153,8 @@ function ok(c, m) { if (c) pass++; else { fail++; console.log('  FAIL: ' + m); }
     ok(h.errors.length === 0, 'no browser errors: ' + h.errors.slice(0, 2).join(' | '));
   } catch (e) { fail++; console.log('  FAIL: ' + (e && e.message || e)); }
   finally { await h.close(); }
+  try { await require('../../house/status-dashboard-browser.test.js')(); }
+  catch (e) { fail++; console.log('  FAIL status dashboard browser: ' + (e && e.message || e)); }
   console.log('knowledge-reader-browser: ' + pass + ' ผ่าน, ' + fail + ' ไม่ผ่าน');
   if (fail) process.exit(1);
 })();
