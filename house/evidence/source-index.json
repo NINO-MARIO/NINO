@@ -183,7 +183,7 @@
     {
       "id": "SRC-AGENT-CAPABILITY-AUDIT-001",
       "path": "tools/agent-capability-audit.js",
-      "claim": "Read-only House validator that requires each agent component to have a real source path, evidence index binding, targeted regression case and existing test path; rejects unsupported passed or confirmed claims without revision-bound evidence."
+      "claim": "Read-only House validator that requires each agent component to be a regular non-symlink source file, a matching evidence-index binding, a targeted regression case and existing regular non-symlink test files; rejects passed/confirmed/cleared states without valid 40-character revision-bound evidence."
     },
     {
       "id": "SRC-AGENT-CAPABILITY-AUDIT-TEST-001",
