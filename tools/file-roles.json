@@ -708,6 +708,5 @@
   "tools/test/nds-rust-player.test.js": "Playwright regression for Rust NDS dual-display stylus input, Gamepad, keyboard, settings, pause and savestates.",
   "tools/test/nds-rust-playtest.test.js": "Playwright playtest for the Rust NDS player UI using the synthetic cartridge and input-visualization test core.",
   "tools/test/nds-rust-import.test.js": "Rust HLE NDS import regression: multi-file selection, drag-and-drop, ZIP extraction, undersized-file rejection and no external BIOS upload.",
-  "tools/file-roles.d/status-observability-ledger.json": "File-role shard describing the status observability ledger additions and SVG dashboard generator admission",
-  "house/status-dashboard-browser.test.js": "Playwright integration test proving real SVG image rendering, separate source view, JSON input, and SVG download"
+  "tools/file-roles.d/status-observability-ledger.json": "File-role shard describing the status observability ledger additions and SVG dashboard generator admission"
 }
