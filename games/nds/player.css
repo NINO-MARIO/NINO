@@ -199,18 +199,24 @@
  grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:0!important;
  transform:translateY(-50%)!important;pointer-events:none!important;
 }
-#play.on .np-console>#np-controls>#np-dpad{left:14px!important;right:auto!important}
+#play.on .np-console>#np-controls>#np-dpad{
+ left:14px!important;right:auto!important;
+ border:3px solid #a98de7!important;border-radius:50%!important;
+ background:radial-gradient(circle at 34% 27%,#f0eaff 0%,#d1c0ff 62%,#b39ae9 100%)!important;
+ box-shadow:0 5px 0 #745ba9,inset 0 2px 6px #ffffffb8!important;
+ padding:8px!important;overflow:visible!important;
+}
 #play.on .np-console>#np-controls>#np-face{right:14px!important;left:auto!important}
 #play.on #np-dpad::before,#play.on #np-dpad::after{
  content:"";position:absolute;z-index:0;pointer-events:none;
- background:linear-gradient(145deg,#a18be0,#7358b7);
- border:2px solid #d5c8ff;box-shadow:0 4px 0 #4a347c,inset 0 2px #ffffff68;
+ background:linear-gradient(145deg,#7863bf,#4e368e);
+ border:2px solid #48327f;box-shadow:0 4px 0 #372568,inset 0 2px 5px #ffffff5c;
 }
 #play.on #np-dpad::before{
- left:33.333%;top:0;width:33.333%;height:100%;border-radius:14px;
+ left:33.333%;top:8%;width:33.333%;height:84%;border-radius:14px;
 }
 #play.on #np-dpad::after{
- left:0;top:33.333%;width:100%;height:33.333%;border-radius:14px;
+ left:8%;top:33.333%;width:84%;height:33.333%;border-radius:14px;
 }
 #play.on #np-dpad>div{position:relative;z-index:1;display:flex;align-items:center;justify-content:center}
 #play.on #np-dpad>div:first-child,
