@@ -91,3 +91,8 @@ Do not treat queued, skipped, cancelled, missing, or stale checks as passed. Dis
 - Skill: \`skills/system/repo-self/visual-situational-intelligence/Skill.md\`
 
 The engine enforces source-to-observation references, evidence IDs on non-Unknown cards, XML escaping, SVG active-content rejection, display-gated cleanup, and minimal audit retention. It does not fetch GitHub or other provider data itself; provider adapters/agents must supply authenticated observations from tools actually available in that session.
+
+
+## Checkpoint synchronization
+
+For NINO repository reports, apply [Main-Anchored Checkpoint Synchronization Policy](MAIN_ANCHORED_CHECKPOINT_POLICY.md). The current `main` SHA and complete open-PR inventory must be fetched live at capture time. State-file SHAs are dated observations, not live selectors. Record `snapshot_main_sha` and UTC `observed_at`; re-fetch volatile refs before final display. If main moves during collection, rebuild or mark the snapshot stale/partial. Never conflate application source SHA, docs-only checkpoint commits, or build/release source revisions.
