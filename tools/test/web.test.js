@@ -211,7 +211,7 @@ c2.ninoSys._hook();
   ok(ndsPlayer.includes('controls.appendChild(stickZone)'), 'NDS joystick touch region is confined to the D-pad control area, away from the stylus canvas');
   ok(ndsPlayer.includes("id = 'np-exit-game'") && ndsPlayer.includes("window.ndsBack()"), 'NDS player exposes a touch-friendly route back to the cartridge library');
   ok(ndsPlayer.includes("controlMode: 'dpad'") && ndsPlayer.includes("v.controlMode === 'stick'") && ndsPlayer.includes("v.controlMode === 'dpad'"), 'NDS defaults to the reference D-pad while keeping the optional stick mode');
-  ok(ndsPlayer.includes('v.controlModeVersion === 2') && ndsPlayer.includes("settings.controlMode = 'dpad'") && ndsPlayer.includes('controlModeVersion: 2'), 'NDS upgrades older saved stick-first preferences to D-pad once and preserves future user choice');
+  ok(ndsPlayer.includes('var migrateControlMode = !v || v.controlModeVersion !== 2') && ndsPlayer.includes("if (migrateControlMode) { settings.controlMode = 'dpad'; saveSettings(); }") && ndsPlayer.includes('controlModeVersion: 2'), 'NDS upgrades older saved stick-first preferences to D-pad once and preserves future user choice');
   ok(ndsPlayer.includes('function bindStick') && ndsPlayer.includes('stickHideTimer'), 'NDS virtual stick follows finger and auto-hides after idle');
   ok(ndsPlayer.includes("orientation.lock('landscape')") && ndsPlayer.includes('requestFullscreen'), 'NDS requests landscape orientation and fullscreen when supported');
   ok(ndsPlayer.includes("settings.graphics === 'performance'") && ndsPlayer.includes("settings.graphics === 'smooth'"), 'NDS exposes selectable presentation quality profiles');
