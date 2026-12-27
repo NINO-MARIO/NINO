@@ -114,9 +114,9 @@
     {
       "id": "WORM-AGENT-CAPABILITY-001",
       "type": "worm",
-      "summary": "NINO has multiple agent/provider and tool paths, but there is no complete runtime-bound inventory proving the effective identity, capabilities, egress, and authorization behavior of every configured agent instance.",
+      "summary": "NINO has multiple agent/provider and tool paths, but no complete runtime-bound inventory proves effective identity, capabilities, egress, and authorization for every configured instance; the orchestrator run_js path is a Web Worker containment measure, not a hardened security sandbox.",
       "status": "investigating",
-      "severity": "medium",
+      "severity": "high",
       "location": "house/security-threats.json; house/spam-indicators.json; house/regression-cases.json; js/llm-roster.js; js/delegate.js; js/orchestrator-tools.js; js/agent-online.js; js/web-search.js; House agent contracts",
       "evidence": [
         {
@@ -128,11 +128,17 @@
           "kind": "implementation_gap",
           "sha": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
           "detail": "No runtime capability probe results or per-instance egress/authorization evidence were available in this audit."
+        },
+        {
+          "kind": "static_source_review",
+          "sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+          "path": "js/orchestrator-tools.js",
+          "detail": "The run_js implementation removes selected APIs inside a Web Worker, then evaluates model-provided source with new Function. The Worker is terminated on timeout, but this is not a hardened isolation boundary or independent process/OS sandbox. No evidence of exploitation or unauthorized use was observed."
         }
       ],
       "revision": "33afc70a53fdc8ebb3ca7645efdfb7447b9aa01a",
       "owner": "agent-security-and-provenance",
-      "next_step": "Execute regression-cases.json against every active runtime instance, bind results to immutable instance/config fingerprints, and wire spam classification at the real search-result ingestion path."
+      "next_step": "Keep live instance inventory UNKNOWN until authenticated per-instance heartbeat and provider adapters are provisioned. Separately review whether run_js should be restricted to a purpose-built interpreter or hardened isolated runtime; add adversarial boundary tests before describing it as a sandbox."
     },
     {
       "id": "WORM-HOUSE-RUNTIME-OBSERVABILITY-001",
