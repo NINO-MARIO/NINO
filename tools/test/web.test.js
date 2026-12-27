@@ -181,6 +181,7 @@ c2.ninoSys._hook();
   ok(drawerStart >= 0 && drawerEnd > drawerStart && !drawerSystem.includes("kind: 'nds'"), 'NDS is not duplicated in the system drawer');
   ok(!ndsOverlay.includes('btn-nds') && !ndsOverlay.includes('function dock()'), 'NDS is no longer injected as a duplicate chat-toolbar button');
   ok(ndsOverlay.includes("frame.allow='fullscreen'") && ndsOverlay.includes("frame.setAttribute('allowfullscreen','')"), 'existing NDS iframe is allowed to request fullscreen');
+  ok(ndsOverlay.includes("setNativeImmersive(true)") && ndsOverlay.includes("setNativeImmersive(false)") && ndsOverlay.includes("native.call('immersive'"), 'opening NDS hides native system bars and closing it restores them');
   ok(ndsHomeActivity.includes('fun openNds()') && ndsHomeActivity.includes('openMainActivity(openNds = true)'), 'Android home bridge launches NDS through MainActivity');
   ok(ndsRoom.includes("import('./rust-core/nds_rust.js')"), 'NDS browser adapter imports the Rust WASM module');
   const validateCore = ndsRoom.indexOf('var chk=NDS_CORE.check(core);');
