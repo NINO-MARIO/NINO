@@ -76,6 +76,8 @@ status-session/
 
 
 ## Agent capability and spam-threat register
+- Use [docs/AGENT_SENTINEL.md](docs/AGENT_SENTINEL.md) for the per-instance HMAC heartbeat protocol, protected key provisioning, status semantics, and explicit coverage limits.
+- The Sentinel is opt-in. No configured per-instance keys means live agent inventory remains UNKNOWN; never equate missing heartbeats with zero agents or safety.
 - Before routing work to an agent, consult [house/security-threats.json](house/security-threats.json) and verify the effective runtime identity, capabilities, tools, context classes, and egress for that session. A declared role is not permission.
 - Use [house/regression-cases.json](house/regression-cases.json) to test every active agent instance, including negative tests for denied actions, prompt injection, provider substitution, data-class leaks, and unauthorized egress. Mark a case passed only with exact runtime/revision evidence.
 - Use [house/spam-indicators.json](house/spam-indicators.json) for multi-signal detection of spam, ads, affiliate funnels, and gambling promotion. A keyword alone is never sufficient to label confirmed spam; preserve anti-gambling safety, legal, news, and research content.
