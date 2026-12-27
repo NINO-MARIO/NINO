@@ -27,6 +27,9 @@ try{
  check(await page.locator('#screen-top').evaluate(c=>{const p=c.getContext('2d').getImageData(100,100,1,1).data;return p[3]===255&&p[0]<12&&p[1]>240&&p[2]<12;}),'real framebuffer reaches visible top-screen canvas');
  await page.click('#np-view-next');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').evaluate(x=>getComputedStyle(x).display==='none'),'touch input is tested on the separate Page 2 only');
+ await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(){if(this.canvas.id==='screen-top')window.__ndsPagePaints.top++;if(this.canvas.id==='screen-bottom')window.__ndsPagePaints.bottom++;return draw.apply(this,arguments);};});
+ await page.waitForTimeout(180);
+ check(await page.evaluate(()=>window.__ndsPagePaints.bottom>0&&window.__ndsPagePaints.top===0),'touch page paints only the visible lower display to reduce canvas work');
  await page.locator('#screen-bottom').scrollIntoViewIfNeeded();
  await page.evaluate(()=>{const c=window.ndsCore,send=c.setTouch.bind(c);window.__rustTouchCalls=[];c.setTouch=function(x,y,d){window.__rustTouchCalls.push([x,y,d]);return send(x,y,d);};});
  const b=await page.locator('#screen-bottom').boundingBox();if(!b)throw new Error('bottom screen is not visible');
@@ -36,6 +39,8 @@ try{
  check(true,'stylus down/release reaches actual Rust setTouch API');
  await page.click('#np-view-prev');
  check(await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'return to controller Page 1 without resetting the running Rust emulator');
+ await page.waitForTimeout(180);
+ check(await page.evaluate(()=>window.__ndsPagePaints.top>0&&window.__ndsPagePaints.bottom===0),'controller page paints only the visible upper display to reduce canvas work');
  const a=await page.evaluate(()=>({len:window.ndsCore.audioBuffer().length,stereo:window.ndsCore.audioBuffer().length%2===0,calls:window.NDS_PLAYER.audioCalls()}));
  check(a.len>=1500&&a.len<=1700&&a.stereo,'Rust core returns expected 48 kHz stereo buffer; fixture is silent');
  check(a.calls>0,'player consumes actual Rust audio buffers');
