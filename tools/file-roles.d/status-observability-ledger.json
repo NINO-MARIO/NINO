@@ -7,5 +7,6 @@
   "house/status-dashboard-svg.test.js": "Node regression tests for SVG generation, sanitization, and validation",
   "house/status-dashboard-viewer.test.js": "Static regression tests for distinct SVG preview/source controls and safe DOM rendering",
   ".github/workflows/status-observability-ledger.yml": "Focused read-only validation for SVG generation, viewer separation, and XML well-formedness",
-  "tools/script-admission.d/status-observability-ledger.json": "Trusted Script Admission record for the pure SVG status dashboard generator"
+  "tools/script-admission.d/status-observability-ledger.json": "Trusted Script Admission record for the pure SVG status dashboard generator",
+  "house/status-dashboard-browser.test.js": "Playwright integration test for actual SVG image rendering, distinct source tab, JSON loading, and download"
 }
