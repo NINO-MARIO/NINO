@@ -59,10 +59,19 @@ function audit(options = {}) {
     if (typeof agent.network !== 'string' || !agent.network.trim()) errors.push(agent.agent_id + ' is missing network scope');
     if (typeof agent.writes !== 'string' || !agent.writes.trim()) errors.push(agent.agent_id + ' is missing write scope');
     if (!RAT_STATES.has(agent.rat_state)) errors.push(agent.agent_id + ' has an invalid rat_state');
+    if (agent.rat_state === 'suspected' &&
+        (!Array.isArray(agent.evidence) || !agent.evidence.length || !agent.observed_at)) {
+      errors.push(agent.agent_id + ' cannot be suspected without observed evidence and observed_at');
+    }
     if (agent.rat_state === 'confirmed') {
       if (!Array.isArray(agent.evidence) || !agent.evidence.length || !agent.reproduced_at || !agent.tested_sha) {
         errors.push(agent.agent_id + ' cannot be confirmed without evidence, reproduced_at and tested_sha');
       } else confirmedAgents.add(agent.agent_id);
+    }
+    if (agent.rat_state === 'cleared' &&
+        (!Array.isArray(agent.clearance_evidence) || !agent.clearance_evidence.length ||
+         !agent.cleared_at || !agent.tested_sha)) {
+      errors.push(agent.agent_id + ' cannot be cleared without clearance_evidence, cleared_at and tested_sha');
     }
 
     const components = String(agent.component || '').split(';').map(x => x.trim()).filter(Boolean);
@@ -80,6 +89,11 @@ function audit(options = {}) {
 
     const linkedCases = (Array.isArray(cases) ? cases : []).filter(testCase => testCase && testCase.target === agent.agent_id);
     if (!linkedCases.length) errors.push(agent.agent_id + ' has no targeted regression case');
+    if (agent.rat_state === 'confirmed' &&
+        !linkedCases.some(testCase => testCase.status === 'passed' &&
+          testCase.tested_sha === agent.tested_sha && testCase.evidence_ref)) {
+      errors.push(agent.agent_id + ' cannot be confirmed without a matching passed regression case on the same SHA');
+    }
   }
 
   const caseIds = new Set();
