@@ -57,9 +57,9 @@ try{
  await page.click('button:has-text("ตั้งค่า")');
  await page.setViewportSize({width:844,height:390});
 
- const viewport = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, r: (() => { const r=document.querySelector('#play').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), game: (() => { const r=document.querySelector('#screen-top').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), controls: (() => { const r=document.querySelector('.np-console').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() }));
+ const viewport = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, r: (() => { const r=document.querySelector('#play').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), tv: (() => { const r=document.querySelector('.np-tv').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), game: (() => { const r=document.querySelector('#screen-top').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), controls: (() => { const r=document.querySelector('.np-console').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() }));
  check(viewport.r.x===0 && viewport.r.y===0 && Math.abs(viewport.r.w-viewport.w)<=1 && Math.abs(viewport.r.h-viewport.h)<=1,'Page 1 player host covers the entire landscape viewport: '+JSON.stringify(viewport.r));
- check(viewport.game.x>=0 && viewport.game.y>=0 && viewport.game.x+viewport.game.w<=viewport.w+1 && viewport.game.y+viewport.game.h<=viewport.h+1 && viewport.controls.x>=0 && viewport.controls.x+viewport.controls.w<=viewport.w+1,'Page 1 game display and joystick/button panel both stay inside the fullscreen viewport');
+ check(viewport.game.x>=viewport.tv.x-1 && viewport.game.y>=viewport.tv.y-1 && Math.abs(viewport.game.w-viewport.tv.w)<=2 && Math.abs(viewport.game.h-viewport.tv.h)<=2 && viewport.controls.x>=0 && viewport.controls.x+viewport.controls.w<=viewport.w+1,'Page 1 game canvas fills its display region and joystick/button panel stays inside the fullscreen viewport');
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')) && await page.locator('#screen-top').isVisible(),'Page 1 shows the main game display in fullscreen landscape');
  check(await page.locator('#screen-bottom').evaluate(x=>getComputedStyle(x).display==='none') && await page.locator('.np-console').isVisible(),'Page 1 contains joystick and ABXY controls while the touch screen is hidden');
  check(await page.locator('#np-view-prev').isDisabled() && await page.locator('#np-view-next').isEnabled(),'right arrow advances from Page 1 to Page 2');
@@ -67,6 +67,8 @@ try{
  await page.click('#np-view-next');
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('#screen-top').evaluate(x=>getComputedStyle(x).display==='none'),'Page 2 is a separate touch-only fullscreen page');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').evaluate(x=>getComputedStyle(x).display==='none'),'Page 2 hides all joystick and controller buttons');
+ const touchFill=await page.evaluate(()=>{const c=document.querySelector('#screen-bottom').getBoundingClientRect(),p=document.querySelector('.np-tv').getBoundingClientRect();return Math.abs(c.x-p.x)<=1&&Math.abs(c.y-p.y)<=1&&Math.abs(c.width-p.width)<=2&&Math.abs(c.height-p.height)<=2;});
+ check(touchFill,'Page 2 touch canvas fills the entire separate fullscreen display area');
  check(await page.locator('.np-bar').evaluate(x=>getComputedStyle(x).display==='none'),'Page 2 hides the secondary controller toolbar');
  await page.screenshot({path:path.join(OUT,'02-touch-page.png'),fullPage:true});
  const fullTouch = await page.locator('#screen-bottom').boundingBox();
