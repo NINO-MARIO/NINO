@@ -258,6 +258,11 @@ function buildState(facts) {
 
 // ---------- ผลลัพธ์ที่มนุษย์อ่าน ----------
 const SEV_LABEL = { high: 'สูง', med: 'กลาง', low: 'ต่ำ', info: 'ข้อมูล' };
+function markdownText(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/[\\\x60*_{}\[\]()#+.!|~]/g, '\\const SEV_LABEL = { high: 'สูง', med: 'กลาง', low: 'ต่ำ', info: 'ข้อมูล' };');
+}
 function markdown(state) {
   const lines = ['### บ้านของ Claude: สถานะรีโป'];
   if (state.sources) lines.push('_แหล่งข้อมูล: git ' + state.sources.git + ' · ls-remote ' + state.sources.lsRemote + ' · GitHub ' + state.sources.github + '_');
@@ -271,7 +276,7 @@ function markdown(state) {
     lines.push('Active: แมลง ' + bugCount + ' · หนอน ' + wormCount + ' · Resolved ' + resolvedCount);
     lines.push('แหล่งบันทึก: house/bugs-worms.json · house/BUGS-WORMS.md');
     ledger.active_bugs.concat(ledger.active_worms).forEach(item => {
-      lines.push('- **[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + item.id + '** (' + item.status + ') — ' + item.summary);
+      lines.push('- **[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + item.id + '** (' + markdownText(item.status) + ') — ' + markdownText(item.summary));
     });
     ledger.resolved_bugs.concat(ledger.resolved_worms).forEach(item => {
       lines.push('- ~~[' + (item.type === 'bug' ? 'BUG' : 'WORM') + '] ' + item.id + ' — ' + item.summary + '~~ (resolved; revision ' + (item.revision || 'not recorded') + ')');
