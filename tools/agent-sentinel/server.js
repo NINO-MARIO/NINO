@@ -81,7 +81,7 @@ function createServer(options = {}) {
             }
             if (route === '/v1/agents/heartbeat') {
                 if (req.method !== 'POST') return sendJson(res, 405, { error: 'method not allowed' });
-                if (!/^application\\/json(?:\\s*;|$)/i.test(req.headers['content-type'] || '')) {
+                if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
                     return sendJson(res, 415, { error: 'content-type must be application/json' });
                 }
                 let rawBody;
