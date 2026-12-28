@@ -1,19 +1,27 @@
 'use strict';
-/* Provider URL allowlist must match NativeBridge.allowsVaultTarget exactly.
+/* Provider URL allowlist is pinned to the Native Vault destinations.
    No network or real credentials are used. Run: node tools/test/provider-endpoint-policy.test.js */
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const store = new Map();
+const listeners = new Map();
+const deletedVaultEntries = [];
 const localStorage = {
     getItem: key => store.has(key) ? store.get(key) : null,
     setItem: (key, value) => store.set(key, String(value)),
     removeItem: key => store.delete(key)
 };
+localStorage.setItem('nino-config-v3', JSON.stringify({
+    provider: 'gemini-proxy', apiKey: '',
+    claudeProxyUrl: 'https://retired.example', claudeProxyToken: 'old-claude-token',
+    claudeModel: 'old-model', gpUrl: 'https://retired.example', gpToken: 'old-gemini-token',
+    gpModel: 'old-model', gpModels: ['old-model'], gpBad: ['old-model']
+}));
 const ctx = {
-    window: { addEventListener() {} }, localStorage, URL, console,
-    Promise, Date, JSON, Math, Set, Map, Array, Object, Number, String, Error
+    window: { addEventListener: (name, handler) => listeners.set(name, handler), ninoNative: null },
+    localStorage, URL, console, Promise, Date, JSON, Math, Set, Map, Array, Object, Number, String, Error
 };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8'), ctx, { filename: 'js/config.js' });
@@ -24,37 +32,36 @@ function check(name, condition, detail) {
     else { fail++; console.log('FAIL ' + name + (detail ? ' :: ' + detail : '')); }
 }
 function valid(field, url, canonical) {
-    const r = run(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`);
-    const parsed = JSON.parse(r);
+    const parsed = JSON.parse(run(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`));
     check(field + ' accepts approved URL ' + url, parsed.ok && parsed.url === canonical, JSON.stringify(parsed));
 }
 function denied(field, url) {
-    const r = run(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`);
-    const parsed = JSON.parse(r);
+    const parsed = JSON.parse(run(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`));
     check(field + ' rejects ' + url, !parsed.ok && !!parsed.message, JSON.stringify(parsed));
 }
-valid('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com', 'https://nino-proxy-oregon.onrender.com');
-valid('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com/', 'https://nino-proxy-oregon.onrender.com');
-valid('gpUrl', 'https://nino-proxy-oregon.onrender.com/', 'https://nino-proxy-oregon.onrender.com');
+const migrated = JSON.parse(run('JSON.stringify(getCfg())'));
+const saved = JSON.parse(localStorage.getItem('nino-config-v3'));
+check('retired provider falls back to direct Gemini', migrated.provider === 'gemini');
+check('retired proxy endpoint fields are removed', !('claudeProxyUrl' in migrated) && !('gpUrl' in migrated));
+check('retired proxy tokens are removed from saved settings', !('claudeProxyToken' in saved) && !('gpToken' in saved));
+check('current Gemini key remains untouched', migrated.apiKey === '');
+check('retired provider unlock state is removed', !localStorage.getItem('nino.claude.unlocked'));
 valid('ninearmBaseUrl', 'https://gateway.9arm.co/v1/', 'https://gateway.9arm.co/v1');
-denied('claudeProxyUrl', 'http://nino-proxy-oregon.onrender.com');
-denied('claudeProxyUrl', 'https://attacker.example');
-denied('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com.attacker.example');
-denied('claudeProxyUrl', 'https://user:pass@nino-proxy-oregon.onrender.com');
-denied('claudeProxyUrl', 'https://nino-proxy-oregon.onrender.com:8443');
-denied('gpUrl', 'https://nino-proxy-oregon.onrender.com/?key=leak');
-denied('gpUrl', 'https://nino-proxy-oregon.onrender.com/#fragment');
-denied('gpUrl', 'https://nino-proxy-oregon.onrender.com/v1');
+denied('ninearmBaseUrl', 'http://gateway.9arm.co/v1');
 denied('ninearmBaseUrl', 'https://gateway.9arm.co/');
 denied('ninearmBaseUrl', 'https://gateway.9arm.co/v2');
 denied('ninearmBaseUrl', 'https://other.example/v1');
 const before = localStorage.getItem('nino-config-v3');
 let blocked = false;
-try { run(`setCfg({ ...getCfg(), gpUrl: 'https://attacker.example', gpToken: 'TEST-ONLY' })`); }
-catch (_) { blocked = true; }
-check('setCfg rejects a changed unapproved endpoint before persisting', blocked && localStorage.getItem('nino-config-v3') === before);
-const old = 'https://nino-claude-proxy.onrender.com';
-localStorage.setItem('nino-config-v3', JSON.stringify({ gpUrl: old }));
-check('legacy removed proxy host reads as the current approved host', run('getCfg().gpUrl') === 'https://nino-proxy-oregon.onrender.com');
+try { run(`setCfg({ ...getCfg(), ninearmBaseUrl: 'https://attacker.example/v1' })`); } catch (_) { blocked = true; }
+check('unapproved 9arm URL is rejected before settings persistence', blocked && localStorage.getItem('nino-config-v3') === before);
+ctx.window.ninoNative = {
+    keyVault: true, bridgeLevel: 9,
+    vaultDel: name => { deletedVaultEntries.push(name); return Promise.resolve(); }
+};
+const ready = listeners.get('ninoKeyVault');
+check('Native Vault-ready migration listener is registered', typeof ready === 'function');
+if (ready) ready();
+check('retired proxy secrets are deleted from Native Vault', deletedVaultEntries.sort().join(',') === 'claude_proxy_token,gp_token', deletedVaultEntries.join(','));
 console.log('provider-endpoint-policy: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

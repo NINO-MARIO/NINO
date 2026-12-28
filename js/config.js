@@ -3,17 +3,11 @@ const CFG_KEY = 'nino-config-v3';
 const DB_NAME = 'NINO_v3';
 const DB_VER = 1;
 const DEFAULT_CFG = {
-    apiKey: '', preferredModel: '', model: '', modelList: [], temperature: 0.7, roleplayTemperature: 1.0, maxTokens: 900000, provider: 'gemini', ninearmApiKey: '', ninearmBaseUrl: 'https://gateway.9arm.co/v1', ninearmModel: 'qwen3.8-27b-fp8', ninearmTemperature: 0.7, claudeProxyUrl: '', claudeProxyToken: '', claudeModel: 'claude-haiku-5-5', gpUrl: 'https://nino-proxy-oregon.onrender.com', gpToken: '', gpModel: '', gpModels: [], gpBad: [], rpLength: 'xlong', visionMode: 'auto', imgTtlMin: 30 // แหล่ง: ยังไม่ได้ตรวจ
+    apiKey: '', preferredModel: '', model: '', modelList: [], temperature: 0.7, roleplayTemperature: 1.0, maxTokens: 900000, provider: 'gemini', ninearmApiKey: '', ninearmBaseUrl: 'https://gateway.9arm.co/v1', ninearmModel: 'qwen3.8-27b-fp8', ninearmTemperature: 0.7, rpLength: 'xlong', visionMode: 'auto', imgTtlMin: 30 // แหล่ง: ยังไม่ได้ตรวจ
 };
-
-// proxy เครื่องเดิมในสิงคโปร์ถูกลบแล้ว ค่าที่บันทึกไว้จึงถูกอ่านเป็น URL ใหม่ (Oregon)
-const DEAD_PROXY_URL = 'https://nino-claude-proxy.onrender.com';
-const LIVE_PROXY_URL = 'https://nino-proxy-oregon.onrender.com';
 
 // ปลายทางที่ Native Vault อนุญาต: ต้องตรง HTTPS host และ base path แบบ exact เท่านั้น
 const PROVIDER_ENDPOINTS = {
-    claudeProxyUrl: { origin: LIVE_PROXY_URL, path: '' },
-    gpUrl: { origin: LIVE_PROXY_URL, path: '' },
     ninearmBaseUrl: { origin: 'https://gateway.9arm.co', path: '/v1' }, // แหล่ง: ยังไม่ได้ตรวจ
 };
 function validateProviderEndpoint(field, value) {
@@ -46,9 +40,8 @@ function getCfg() {
         const c = Object.assign({}, DEFAULT_CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
         if (!Array.isArray(c.modelList) || !c.modelList.length)
             c.modelList = [...DEFAULT_CFG.modelList];
-        for (const k of ['claudeProxyUrl', 'gpUrl'])
-            if (String(c[k] || '').replace(/\/+$/, '') === DEAD_PROXY_URL)
-                c[k] = LIVE_PROXY_URL;
+        for (const k of RETIRED_PROXY_CONFIG_FIELDS) delete c[k];
+        if (c.provider === 'claude' || c.provider === 'gemini-proxy') c.provider = 'gemini';
         return c;
     }
     catch {
@@ -56,13 +49,48 @@ function getCfg() {
     }
 }
 
+// Remove settings and credentials belonging to the retired Claude/Gemini proxy service.
+const RETIRED_PROXY_CONFIG_FIELDS = [
+    'claudeProxyUrl', 'claudeProxyToken', 'claudeModel',
+    'gpUrl', 'gpToken', 'gpModel', 'gpModels', 'gpBad'
+];
+const RETIRED_PROXY_VAULT_FIELDS = ['claude_proxy_token', 'gp_token'];
+function pruneRetiredProxySettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+        let changed = false;
+        for (const key of RETIRED_PROXY_CONFIG_FIELDS) {
+            if (Object.prototype.hasOwnProperty.call(saved, key)) {
+                delete saved[key];
+                changed = true;
+            }
+        }
+        if (saved.provider === 'claude' || saved.provider === 'gemini-proxy') {
+            saved.provider = 'gemini';
+            changed = true;
+        }
+        if (changed) localStorage.setItem(CFG_KEY, JSON.stringify(saved));
+    } catch (_) { /* A malformed settings record is handled by getCfg defaults. */ }
+    try { localStorage.removeItem('nino.claude.unlocked'); } catch (_) { }
+}
+function pruneRetiredProxyVaultCredentials() {
+    const native = window.ninoNative;
+    if (!native || !native.keyVault || typeof native.vaultDel !== 'function') return;
+    for (const name of RETIRED_PROXY_VAULT_FIELDS) {
+        try {
+            const result = native.vaultDel(name);
+            if (result && typeof result.catch === 'function') result.catch(() => { });
+        } catch (_) { /* A retired secret must not block active providers. */ }
+    }
+}
+pruneRetiredProxySettings();
+
 // คีย์ Gemini อยู่ในตู้นิรภัยของเครื่อง (bridge 8) เมื่อค่าใน cfg เป็นตัวแทนนี้ ค่าจริงไม่ถูกเก็บใน localStorage
 const KEY_PH = '••••(ตู้นิรภัย)';
 // รหัสที่เก็บในตู้นิรภัยของเครื่อง: ชื่อในตู้ และเวอร์ชัน bridge ขั้นต่ำที่รองรับ
 const VAULT_FIELDS = [
     { field: 'apiKey', vault: 'gemini_key', min: 8 },
-    { field: 'claudeProxyToken', vault: 'claude_proxy_token', min: 8 },
-    { field: 'gpToken', vault: 'gp_token', min: 9 },
     { field: 'ninearmApiKey', vault: 'ninearm_key', min: 8 },
 ];
 function setCfg(c) {
@@ -70,9 +98,9 @@ function setCfg(c) {
     const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
     const previous = getCfg();
     // ตรวจเฉพาะ endpoint ที่กำลังเปลี่ยนหรือ provider ที่เพิ่งถูกเลือก เพื่อไม่ให้ URL เก่าที่ไม่ได้ใช้ขวางการตั้งค่าอื่น
-    const endpointFields = ['claudeProxyUrl', 'gpUrl', 'ninearmBaseUrl'];
+    const endpointFields = ['ninearmBaseUrl'];
     for (const field of endpointFields) {
-        const activeProvider = field === 'claudeProxyUrl' ? 'claude' : field === 'gpUrl' ? 'gemini-proxy' : '9arm';
+        const activeProvider = '9arm';
         if (next[field] !== previous[field] || (next.provider !== previous.provider && next.provider === activeProvider)) {
             if (String(next[field] || '').trim())
                 assertProviderEndpoint(field, next[field]);
@@ -102,33 +130,6 @@ function setCfg(c) {
     // Do not replace a real key with its placeholder until every required vault operation succeeds.
     return writes.reduce((p, write) => p.then(write), Promise.resolve()).then(persist);
 }
-// ส่งคำขอที่ต้องใช้รหัส: ถ้ารหัสอยู่ในตู้ (PH) เนทีฟใส่รหัสเองตาม how, ถ้าไม่ใช่ก็ส่งตามเดิม
-// how: { vault, bearer: true } | { vault, header: 'x-...' } | { vault, query: 'key' }
-function keyedFetch(url, opts, value, how) {
-    const o = Object.assign({}, opts || {});
-    const h = Object.assign({}, o.headers || {});
-    delete h['Authorization'];
-    delete h['x-goog-api-key'];
-    if (value === KEY_PH) {
-        const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
-        if (!(window.ninoNative && window.ninoNative.keyVault && window.ninoFetch) || (how.query && lvl < 9))
-            return Promise.reject(new Error('รหัสอยู่ในตู้นิรภัยของแอป แต่ bridge ยังไม่พร้อม ลองเปิดแอปใหม่'));
-        o.headers = h;
-        o.authVault = how.vault;
-        if (how.header)
-            o.authHeader = how.header;
-        if (how.query)
-            o.authQuery = how.query;
-        return window.ninoFetch(url, o);
-    }
-    if (how.bearer)
-        h['Authorization'] = 'Bearer ' + value;
-    else if (how.header)
-        h[how.header] = value;
-    o.headers = h;
-    const u = how.query ? url + (url.indexOf('?') >= 0 ? '&' : '?') + encodeURIComponent(how.query) + '=' + encodeURIComponent(value) : url;
-    return fetch(u, o);
-}
 // ใส่ header คีย์ Gemini: คีย์ตัวแทนให้เนทีฟใส่ header เอง คีย์จริงไม่ผ่าน JS
 function geminiOpts(key, opts) {
     const o = Object.assign({}, opts || {});
@@ -155,6 +156,8 @@ function geminiFetch(url, opts, key) {
 }
 // เมื่อเปิดแอปแล้วรู้ว่ารองรับตู้นิรภัย ย้ายคีย์เดิมที่ค้างใน localStorage เข้าตู้
 window.addEventListener('ninoKeyVault', () => {
+    pruneRetiredProxySettings();
+    pruneRetiredProxyVaultCredentials();
     try {
         const c = getCfg();
         if (VAULT_FIELDS.some(f => c[f.field] && c[f.field] !== KEY_PH))
@@ -170,15 +173,15 @@ function isCompat(p) {
 }
 
 function providerHasKey(c) {
-    return c.provider === 'local' ? !!c.localApiKey : c.provider === 'claude' ? !!(c.claudeProxyUrl && c.claudeProxyToken) : c.provider === 'gemini-proxy' ? !!(c.gpUrl && c.gpToken && (c.gpModels || []).length) : c.provider === '9arm' ? !!c.ninearmApiKey : !!c.apiKey;
+    return c.provider === 'local' ? !!c.localApiKey : c.provider === '9arm' ? !!c.ninearmApiKey : !!c.apiKey;
 }
 
 function providerLabel(p) {
-    return p === 'local' ? 'Local AI' : p === 'claude' ? 'Claude' : p === 'gemini-proxy' ? 'Gemini (proxy)' : p === '9arm' ? '9arm' : 'Gemini';
+    return p === 'local' ? 'Local AI' : p === '9arm' ? '9arm' : 'Gemini';
 }
 
 function activeModelName(c) {
-    return c.provider === 'local' ? 'local:' + (c.localModel || '') : c.provider === 'claude' ? (c.claudeModel || 'claude-haiku-5-5') : c.provider === 'gemini-proxy' ? (c.gpModel || (c.gpModels || [])[0] || 'ยังไม่มีโมเดล') : c.provider === '9arm' ? (c.ninearmModel || 'qwen') : c.model;
+    return c.provider === 'local' ? 'local:' + (c.localModel || '') : c.provider === '9arm' ? (c.ninearmModel || 'qwen') : c.model;
 }
 
 function compatProfile(c) {

@@ -1,6 +1,6 @@
 # Flux-Sim H1 (ตัวเลือก A): Render static site สองแห่ง คนละ origin
 # nino-sim-shell = เปลือกตัวจำลอง, nino-sim-copy = สำเนาทดสอบ (ไม่มีคีย์จริง ไม่มีข้อมูลจริง)
-# ไม่มีการแตะ zombie-warehouse หรือ nino-proxy-oregon
+# Blueprint นี้เปิดเฉพาะ static test shells ของ Flux-Sim
 services:
   - type: web
     name: nino-sim-shell

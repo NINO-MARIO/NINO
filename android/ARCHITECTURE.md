@@ -141,12 +141,10 @@ builtin ──activate──X (pending) ──หน้าเว็บเรี�
 | `github_token` | `api.github.com` | `Authorization: Bearer` |
 | `gemini_key` | `generativelanguage.googleapis.com` | `x-goog-api-key` |
 | `ninearm_key` | `gateway.9arm.co` | `Authorization: Bearer` |
-| `gp_token` | `nino-proxy-oregon.onrender.com` | query `key` |
-| `claude_proxy_token` | `nino-proxy-oregon.onrender.com` | `Authorization: Bearer` |
 
-- host อื่น, credential ที่ไม่ลงทะเบียน, header/query ที่ไม่ตรงนโยบาย และ redirect ถูกปฏิเสธ; คีย์ที่หายหรืออ่านไม่ได้จะ fail closed พร้อม error แทนการส่งคำขอแบบไม่มี credential
+- host อื่น, credential ที่ไม่ลงทะเบียน, header ที่ไม่ตรงนโยบาย และ redirect ถูกปฏิเสธ; คีย์ที่หายหรืออ่านไม่ได้จะ fail closed พร้อม error แทนการส่งคำขอแบบไม่มี credential
 - การเขียน/ลบ Vault ใช้ `SharedPreferences.commit()` และส่งข้อผิดพลาดกลับถึงเว็บ; `setCfg` จะบันทึก placeholder หลังการเขียนสำเร็จเท่านั้น หากล้มเหลว config เดิมยังคงอยู่
-- ข้อแลกเปลี่ยน: URL proxy แบบกำหนด host เองจะใช้ credential ใน Vault ไม่ได้ ต้องใช้ host ที่ระบุในตารางนี้
+- ข้อมูลรับรองเก่าของ Claude/Gemini proxy ถูกยกเลิกและลบจาก Vault เมื่อ Native Vault พร้อมใช้งาน; เส้นทางปัจจุบันใช้ Gemini API โดยตรงหรือ 9arm เท่านั้น
 
 Browser tests ใช้ Native Bridge จำลองเพื่อตรวจการไหลของคีย์ ส่วน Kotlin policy tests และ Flux-Sim Android Emulator ตรวจนโยบาย/การคอมไพล์ฝั่ง native; ยังไม่ได้ทดสอบการเรียก API ภายนอกด้วยคีย์จริงบนอุปกรณ์ผู้ใช้
 

@@ -8,8 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NativeVaultPolicyTest {
-    private fun allowed(name: String, url: String, header: String = "", query: String = "") =
-        NativeBridge.allowsVaultTarget(name, URL(url), header, query)
+    private fun allowed(name: String, url: String, header: String = "") =
+        NativeBridge.allowsVaultTarget(name, URL(url), header)
 
     @Test
     fun githubTokenIsBoundToExactHttpsApiOrigin() {
@@ -23,9 +23,8 @@ class NativeVaultPolicyTest {
     }
 
     @Test
-    fun githubTokenCannotBeMovedToAnotherHeaderOrQuery() {
+    fun githubTokenCannotBeMovedToAnotherHeader() {
         assertFalse(allowed("github_token", "https://api.github.com/repos/example/NINO", header = "x-goog-api-key"))
-        assertFalse(allowed("github_token", "https://api.github.com/repos/example/NINO", query = "key"))
         assertTrue(allowed("github_token", "https://api.github.com/repos/example/NINO"))
     }
 
@@ -49,26 +48,14 @@ class NativeVaultPolicyTest {
         assertFalse(allowed("ninearm_key", "https://gateway.9arm.co.attacker.example/v1"))
         assertFalse(allowed("ninearm_key", "https://gateway.9arm.co@attacker.example/v1"))
         assertFalse(allowed("ninearm_key", "https://gateway.9arm.co/v1", header = "x-api-key"))
-        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co/v1", query = "key"))
     }
 
     @Test
-    fun proxyTokensAreBoundToPinnedOriginAndTheirAuthChannel() {
-        val proxy = "https://nino-proxy-oregon.onrender.com/v1/messages"
-        assertTrue(allowed("claude_proxy_token", proxy))
-        assertFalse(allowed("claude_proxy_token", proxy, header = "x-goog-api-key"))
-        assertFalse(allowed("claude_proxy_token", proxy, query = "key"))
-        assertFalse(allowed("claude_proxy_token", "https://nino-proxy-oregon.onrender.com.attacker.example/v1/messages"))
-        assertFalse(allowed("claude_proxy_token", "http://nino-proxy-oregon.onrender.com/v1/messages"))
-
-        val geminiProxy = "https://nino-proxy-oregon.onrender.com/v1beta/models"
-        assertTrue(allowed("gp_token", geminiProxy, query = "key"))
-        assertTrue(allowed("gp_token", geminiProxy, query = "KEY"))
-        assertFalse(allowed("gp_token", geminiProxy))
-        assertFalse(allowed("gp_token", geminiProxy, header = "Authorization"))
-        assertFalse(allowed("gp_token", geminiProxy, query = "token"))
-        assertFalse(allowed("gp_token", "https://nino-proxy-oregon.onrender.com.attacker.example/v1beta/models", query = "key"))
-        assertFalse(allowed("gp_token", "https://nino-proxy-oregon.onrender.com:444/v1beta/models", query = "key"))
+    fun retiredProxyCredentialsAreUnregisteredAndDenied() {
+        assertFalse(allowed("claude_proxy_token", "https://api.anthropic.com/v1/messages"))
+        assertFalse(allowed("gp_token", "https://generativelanguage.googleapis.com/v1beta/models"))
+        assertNull(NativeBridge.vaultCredentialLabel("claude_proxy_token"))
+        assertNull(NativeBridge.vaultCredentialLabel("gp_token"))
     }
 
     @Test
@@ -76,8 +63,6 @@ class NativeVaultPolicyTest {
         assertEquals("GitHub Token", NativeBridge.vaultCredentialLabel("github_token"))
         assertEquals("Gemini API key", NativeBridge.vaultCredentialLabel("gemini_key"))
         assertEquals("9arm API key", NativeBridge.vaultCredentialLabel("ninearm_key"))
-        assertEquals("Gemini proxy token", NativeBridge.vaultCredentialLabel("gp_token"))
-        assertEquals("Claude proxy token", NativeBridge.vaultCredentialLabel("claude_proxy_token"))
         assertNull(NativeBridge.vaultCredentialLabel("unregistered_secret"))
     }
 
@@ -111,10 +96,9 @@ class NativeVaultPolicyTest {
     }
 
     @Test
-    fun geminiKeyCannotBeMovedToAnotherHeaderOrQuery() {
+    fun geminiKeyCannotBeMovedToAnotherHeader() {
         assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models"))
         assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", header = "Authorization"))
-        assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", query = "key"))
         assertTrue(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", header = "x-goog-api-key"))
     }
 }
