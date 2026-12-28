@@ -57,12 +57,13 @@
     },
     {
       "path": "tools/ci/build-mim.sh",
-      "change": "A",
-      "purpose": "Expose the MiM Rust/WASM build through the existing shared Android and OTA web preparation script.",
-      "rationale": "The APK and OTA package must contain the same locally compiled MiM Rust assets and regenerated offline cache manifest.",
-      "reuse_check": "Delegates to the single tools/mim-rust/build-web.sh builder and existing tools/ci/prepare-web.sh; no second package pipeline.",
+      "change": "M",
+      "purpose": "Expose the MiM Rust/WASM and Blood/WASM builds through the existing shared Android and OTA web preparation script.",
+      "rationale": "The APK and OTA package must contain the same locally compiled MiM Rust lexicon and Blood arithmetic preflight, with regenerated offline cache metadata.",
+      "reuse_check": "Delegates Rust to the single tools/mim-rust/build-web.sh builder and appends the pinned Blood builder in the same tools/ci/prepare-web.sh path; no second package pipeline.",
       "tests": [
-        "tools/test/web.test.js"
+        "tools/test/web.test.js",
+        "tools/test/mim-blood-wasm.test.mjs"
       ],
       "preserves": [],
       "current_capabilities": []
@@ -82,10 +83,11 @@
     {
       "path": "service-worker.js",
       "change": "M",
-      "purpose": "Pre-cache the packaged MiM Rust JavaScript binding and WebAssembly binary so the local Rust lexicon is available after an offline-first install or OTA update.",
-      "rationale": "The Rust binding is dynamically imported and the WASM binary is fetched by that binding; neither is a script tag, so the service worker must explicitly include both assets in its install cache.",
-      "reuse_check": "Extends the existing BASE_ASSETS list and existing service-worker install cache; does not create another cache, worker, or online dependency.",
+      "purpose": "Pre-cache the packaged MiM Rust bindings and both Rust and Blood WebAssembly binaries so local MiM capabilities remain available after an offline-first install or OTA update.",
+      "rationale": "The Rust and Blood bindings are dynamically loaded and their WASM binaries are local assets; the Service Worker must include them explicitly in its install cache.",
+      "reuse_check": "Extends the existing BASE_ASSETS list and install cache; does not create another cache, worker, or online dependency.",
       "tests": [
+        "mim/tests/loader-order-test.js",
         "tools/test/web.test.js"
       ],
       "preserves": [],
