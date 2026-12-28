@@ -24,9 +24,9 @@ priv fn parse_number(data: [u8], start: u64) -> Option<u64> {
         whole += 1
         cursor += 1
     }
-    let mut_cursor: u64 = cursor
-    if mut_cursor < data.len() && data[mut_cursor] == '.' {
-        mut_cursor += 1
+    let decimal_end: u64 = cursor
+    if decimal_end < data.len() && data[decimal_end] == '.' {
+        decimal_end += 1
         while mut_cursor < data.len() && digit(data[mut_cursor]) {
             fraction += 1
             mut_cursor += 1
@@ -34,7 +34,7 @@ priv fn parse_number(data: [u8], start: u64) -> Option<u64> {
         if fraction == 0 { return .None }
     }
     if whole == 0 { return .None }
-    .Some(skip_spaces(data, mut_cursor))
+    .Some(skip_spaces(data, decimal_end))
 }
 
 priv fn ascii_operator(c: u8) -> bool {
@@ -46,7 +46,7 @@ pub fn math_candidate(data: [u8]) -> u32 {
     let .Some(left_end) = parse_number(data, 0) else { return 0 }
     if left_end >= data.len() || !ascii_operator(data[left_end]) { return 0 }
     let .Some(right_end) = parse_number(data, left_end + 1) else { return 0 }
-    let mut at: u64 = skip_spaces(data, right_end)
+    let at: u64 = skip_spaces(data, right_end)
     if at < data.len() && data[at] == '=' {
         at = skip_spaces(data, at + 1)
     }
