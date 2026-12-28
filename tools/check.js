@@ -34,7 +34,10 @@ section('Native / Bridge / CI: reject invisible Unicode controls');
     /^local-ai\/bridge\.js$/.test(f) ||
     /^\.github\/workflows\/.*\.ya?ml$/.test(f) ||
     /^android\/ci\/.*\.ya?ml$/.test(f) ||
-    /^tools\/(?:check|script-filter|status-engine)\.js$/.test(f) ||
+    /^tools\/(?:check|script-filter(?:\.test)?|status-engine|file-guardrails-check)\.js$/.test(f) ||
+    /^tools\/ci-gate\.sh$/.test(f) ||
+    /^tools\/test\/(?:status-engine|ci-freshness)\.test\.js$/.test(f) ||
+    /^house\/status-dashboard-svg(?:\.test)?\.js$/.test(f)
     /^tools\/ci\/.*\.(?:js|sh|py)$/.test(f) ||
     /^house\/status-dashboard-svg\.js$/.test(f)
   );

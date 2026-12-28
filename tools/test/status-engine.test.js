@@ -5,7 +5,7 @@ const dashboard=require('../../house/status-dashboard-svg.js');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-status-test-')),at='2026-12-27T12:00:00.000Z';
 const source={source_id:'github-main',kind:'github',locator:'https://api.example.test/main?access_token=supersecret123',observed_at:at,revision:'abc123'};
 const observation={observation_id:'main-sha',source_id:'github-main',observed_at:at,status:'Verified',subject:'main',summary:'Live main ref was read with Bearer abcdefghijklmnop',revision:'abc123',evidence_ref:'github:refs/heads/main'};
-const model={title:'GIDEON\u202e STATUS',summary:'Evidence-backed sample.',items:[{id:'main',label:'Ma\u200bin <script>alert(1)</script>',status:'Verified',detail:'Current\u2060 main ref is available. 👩‍💻',evidence_ids:['main-sha']}]};
+const model={title:'GIDEON\u202e STATUS',summary:'Evidence-backed sample.',items:[{id:'main',label:'Ma\u200bin <script>alert(1)</script>',status:'Verified',detail:'Current\u2060 main ref is available. 👩\u200D💻',evidence_ids:['main-sha']}]};
 try{
  assert.equal(validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>').valid,false);
  assert.equal(validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>').valid,true);
