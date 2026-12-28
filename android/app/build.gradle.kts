@@ -203,6 +203,11 @@ val buildRustHttp by tasks.registering(Exec::class) {
     )
 }
 
-tasks.matching { it.name == "mergeReleaseNativeLibs" }.configureEach {
+// The generated JNI folder is an output of buildRustHttp. Gradle first
+// snapshots it in mergeReleaseJniLibFolders, so that task must also depend on
+// the producer (depending only on mergeReleaseNativeLibs is too late).
+tasks.matching {
+    it.name == "mergeReleaseJniLibFolders" || it.name == "mergeReleaseNativeLibs"
+}.configureEach {
     dependsOn(buildRustHttp)
 }
