@@ -8,6 +8,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicBoolean
 
 class BridgeRequestRegistryTest {
     @Test
@@ -53,6 +54,57 @@ class BridgeRequestRegistryTest {
         assertFalse(registry.release("npage-2", oldOwner))
         assertTrue(registry.isActive("npage-2"))
         assertTrue(registry.release("npage-2", newOwner))
+    }
+
+    @Test
+    fun requestCancellationIsReservedBeforeWorkerScheduling() {
+        val registry = BridgeRequestRegistry()
+        val owner = Any()
+        val token = AtomicBoolean(false)
+
+        assertTrue(registry.reserve("http-before-start", owner, token))
+        assertTrue(registry.cancellation("http-before-start") === token)
+        assertFalse(token.get())
+
+        // A cancel message can arrive before the queued HTTP worker has registered
+        // its HttpURLConnection. The request-owned token is already visible.
+        assertTrue(registry.cancel("http-before-start"))
+        assertTrue(token.get())
+        assertTrue(registry.isActive("http-before-start"))
+        assertTrue(registry.release("http-before-start", owner))
+        assertFalse(registry.cancel("http-before-start"))
+    }
+
+    @Test
+    fun staleCancellationOwnerCannotCancelReusedRequestId() {
+        val registry = BridgeRequestRegistry()
+        val firstOwner = Any()
+        val firstToken = AtomicBoolean(false)
+        assertTrue(registry.reserve("reused-http-id", firstOwner, firstToken))
+        assertTrue(registry.release("reused-http-id", firstOwner))
+
+        val nextOwner = Any()
+        val nextToken = AtomicBoolean(false)
+        assertTrue(registry.reserve("reused-http-id", nextOwner, nextToken))
+        assertFalse(registry.release("reused-http-id", firstOwner))
+        assertTrue(registry.cancel("reused-http-id"))
+        assertTrue(nextToken.get())
+        assertFalse(firstToken.get())
+        assertTrue(registry.release("reused-http-id", nextOwner))
+    }
+
+    @Test
+    fun disposeCancellationMarksEveryActiveRequestToken() {
+        val registry = BridgeRequestRegistry()
+        val first = AtomicBoolean(false)
+        val second = AtomicBoolean(false)
+        assertTrue(registry.reserve("dispose-http", Any(), first))
+        assertTrue(registry.reserve("dispose-llm", Any(), second))
+
+        registry.cancelAll()
+
+        assertTrue(first.get())
+        assertTrue(second.get())
     }
 
     @Test

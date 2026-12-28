@@ -149,7 +149,6 @@ class NativeBridge(
     )
     private val ui = Handler(Looper.getMainLooper())
     private val jobs = ConcurrentHashMap<String, HttpURLConnection>()
-    private val cancels = ConcurrentHashMap<String, AtomicBoolean>()
     // Keep LLM-owned requests separate so disposing an idle bridge never initializes the model.
     private val llmCancels = BridgeLlmCancellationRegistry()
     private val requestRegistry = BridgeRequestRegistry()
@@ -164,13 +163,12 @@ class NativeBridge(
     /** Stop work owned by this bridge before its WebView is destroyed or replaced. */
     fun dispose() {
         if (!disposed.compareAndSet(false, true)) return
+        requestRegistry.cancelAll()
         jobs.values.forEach { connection -> try { connection.disconnect() } catch (_: Exception) {} }
         jobs.clear()
-        cancels.values.forEach { it.set(true) }
         llmCancels.snapshot().forEach { (id, flag) ->
             try { llm.cancelGeneration(id, flag) } catch (_: Throwable) {}
         }
-        cancels.clear()
         llmCancels.clear()
         pool.shutdownNow()
     }
@@ -195,7 +193,8 @@ class NativeBridge(
             return
         }
         val requestOwner = Any()
-        if (!requestRegistry.reserve(id, requestOwner)) {
+        val requestCancellation = AtomicBoolean(false)
+        if (!requestRegistry.reserve(id, requestOwner, requestCancellation)) {
             // A duplicate ID cannot be replied to safely: the original JS callback
             // is keyed by that same ID and would consume the duplicate's error.
             app.log.incr("bridge.duplicate_request_id")
@@ -239,12 +238,12 @@ class NativeBridge(
                 vault.delete(m.optString("name"))
                 send(done())
             }
-            "http" -> pool.execute { http(m, id, send) }
+            "http" -> asyncCancelable(send, id, op) { flag -> http(m, id, send, flag) }
             "cancel" -> {
                 val t = m.optString("target")
+                requestRegistry.cancel(t)
                 jobs.remove(t)?.disconnect()
                 llmCancels.cancel(t) { requestId, flag -> llm.cancelGeneration(requestId, flag) }
-                cancels[t]?.set(true)
                 send(done())
             }
 
@@ -523,7 +522,7 @@ class NativeBridge(
 
     // ---------- helpers ----------
 
-    /** Schedule cancellable work and release ownership even when the bounded queue rejects it. */
+    /** Schedule work with the cancellation token reserved before dispatch reaches a worker. */
     private fun asyncCancelable(
         send: (JSONObject) -> Unit,
         id: String,
@@ -532,30 +531,28 @@ class NativeBridge(
         block: (AtomicBoolean) -> JSONObject
     ) {
         if (disposed.get()) throw RejectedExecutionException("bridge disposed")
-        val flag = AtomicBoolean(false)
-        cancels[id] = flag
+        val flag = requestRegistry.cancellation(id)
+            ?: throw IllegalStateException("request cancellation owner missing: $id")
+        if (flag.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
         if (llmOperation && !llmCancels.register(id, flag)) {
-            cancels.remove(id, flag)
             throw IllegalStateException("duplicate LLM cancellation owner: $id")
         }
-        // Close the race where dispose() starts between the initial check and registration.
+        // Close the race where dispose() starts between request reservation and queue submission.
         if (disposed.get()) {
             flag.set(true)
-            cancels.remove(id, flag)
             if (llmOperation) llmCancels.release(id, flag)
             throw RejectedExecutionException("bridge disposed")
         }
         try {
             async(send, tag) {
                 try {
+                    if (flag.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
                     block(flag)
                 } finally {
-                    cancels.remove(id, flag)
                     if (llmOperation) llmCancels.release(id, flag)
                 }
             }
         } catch (e: RejectedExecutionException) {
-            cancels.remove(id, flag)
             if (llmOperation) llmCancels.release(id, flag)
             throw e
         }
@@ -749,15 +746,23 @@ class NativeBridge(
         }
     }
 
-    private fun http(m: JSONObject, id: String, send: (JSONObject) -> Unit) {
+    private fun http(
+        m: JSONObject,
+        id: String,
+        send: (JSONObject) -> Unit,
+        cancellation: AtomicBoolean
+    ): JSONObject {
         var c: HttpURLConnection? = null
         var vaultAuthUsed = false
         app.log.incr("net.requests")
         try {
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
             var url = URL(m.getString("url"))
             if (!allowed(url)) {
-                send(JSONObject().put("error", "นโยบายความปลอดภัยบล็อกที่อยู่นี้ (http อนุญาตเฉพาะเครื่องนี้/เครือข่ายในบ้าน)"))
-                return
+                throw BridgeError(
+                    "นโยบายความปลอดภัยบล็อกที่อยู่นี้ (http อนุญาตเฉพาะเครื่องนี้/เครือข่ายในบ้าน)",
+                    "host_blocked"
+                )
             }
             val aq = m.optString("authQuery")
             val av = m.optString("authVault")
@@ -781,57 +786,72 @@ class NativeBridge(
                     url = URL(url.toString() + sep + URLEncoder.encode(aq, "UTF-8") + "=" + URLEncoder.encode(sec, "UTF-8"))
                 }
             }
-            c = url.openConnection() as HttpURLConnection
-            c.instanceFollowRedirects = false
-            c.connectTimeout = 15000
-            c.readTimeout = 90000
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            val connection = url.openConnection() as HttpURLConnection
+            c = connection
+            // Register before any blocking connection or body operation. Cancellation can now
+            // always find the connection; the token check closes cancel-before-registration.
+            jobs[id] = connection
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            connection.instanceFollowRedirects = false
+            connection.connectTimeout = 15000
+            connection.readTimeout = 90000
             val method = m.optString("method", "GET").uppercase()
-            c.requestMethod = method
+            connection.requestMethod = method
             val hs = m.optJSONObject("headers")
             if (hs != null) {
                 val names = hs.keys()
                 while (names.hasNext()) {
                     val k = names.next()
-                    if (!k.equals("host", true) && !k.equals("authorization", true) && !(ah.isNotEmpty() && k.equals(ah, true))) c.setRequestProperty(k, hs.getString(k))
+                    if (!k.equals("host", true) && !k.equals("authorization", true) && !(ah.isNotEmpty() && k.equals(ah, true))) {
+                        connection.setRequestProperty(k, hs.getString(k))
+                    }
                 }
             }
             if (av.isNotEmpty()) {
                 if (ah.isEmpty()) {
-                    if (credential != null && aq.isEmpty()) c.setRequestProperty("Authorization", "Bearer $credential")
+                    if (credential != null && aq.isEmpty()) connection.setRequestProperty("Authorization", "Bearer $credential")
                 } else {
                     if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
-                    if (credential != null) c.setRequestProperty(ah, credential)
+                    if (credential != null) connection.setRequestProperty(ah, credential)
                 }
             }
             val body = m.optString("body", "")
             if (body.isNotEmpty() && method != "GET" && method != "HEAD") {
-                c.doOutput = true
-                c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                connection.doOutput = true
+                connection.outputStream.use {
+                    if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+                    it.write(body.toByteArray(Charsets.UTF_8))
+                }
             }
-            jobs[id] = c
-            val code = c.responseCode
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            val code = connection.responseCode
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
             send(JSONObject().put("status", code).put("ok", code in 200..299))
-            val stream = if (code in 200..299) c.inputStream else c.errorStream
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             // Error bodies from authenticated gateways may echo request URLs or auth details.
             if (stream != null && shouldForwardHttpBody(code, vaultAuthUsed)) {
-                InputStreamReader(stream, Charsets.UTF_8).use { r ->
+                InputStreamReader(stream, Charsets.UTF_8).use { reader ->
                     val buf = CharArray(4096)
                     while (true) {
-                        val n = r.read(buf)
-                        if (n < 0) break
-                        app.log.incr("net.chars", n.toLong())
-                        send(JSONObject().put("chunk", String(buf, 0, n)))
+                        if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+                        val count = reader.read(buf)
+                        if (count < 0) break
+                        app.log.incr("net.chars", count.toLong())
+                        send(JSONObject().put("chunk", String(buf, 0, count)))
                     }
                 }
             }
-            send(JSONObject().put("done", true))
+            JSONObject()
         } catch (e: Exception) {
             app.log.incr("net.errors")
-            val msg = safeHttpErrorMessage(e.message, vaultAuthUsed)
-            send(JSONObject().put("error", msg))
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            if (e is BridgeError) throw e
+            throw BridgeError(safeHttpErrorMessage(e.message, vaultAuthUsed), "http_error")
         } finally {
-            jobs.remove(id)
-            c?.disconnect()
+            val connection = c
+            if (connection != null) jobs.remove(id, connection)
+            connection?.disconnect()
         }
     }
 }
