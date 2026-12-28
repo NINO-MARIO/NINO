@@ -33,7 +33,7 @@ function valid(field, url, canonical) {
     check(field + ' accepts approved URL ' + url, parsed.ok && parsed.url === canonical, JSON.stringify(parsed));
 }
 function denied(field, url) {
-    const parsed = JSON.parse(run(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`));
+    const parsed = JSON.parse(evaluate(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`));
     check(field + ' rejects retired or unapproved endpoint ' + url, !parsed.ok && !!parsed.message, JSON.stringify(parsed));
 }
 
@@ -46,7 +46,7 @@ function denied(field, url) {
 
     const before = localStorage.getItem('nino-config-v3');
     let blocked = false;
-    try { run(`setCfg({ ...getCfg(), ninearmBaseUrl: 'https://attacker.example' })`); }
+    try { evaluate(`setCfg({ ...getCfg(), ninearmBaseUrl: 'https://attacker.example' })`); }
     catch (_) { blocked = true; }
     check('setCfg rejects a changed unapproved 9arm endpoint before persistence', blocked && localStorage.getItem('nino-config-v3') === before);
 
@@ -74,7 +74,7 @@ function denied(field, url) {
     check('retired developer-unlock marker is removed', localStorage.getItem('nino.claude.unlocked') === null);
 
     localStorage.setItem('nino-config-v3', JSON.stringify({ provider: 'claude', apiKey: 'KEEP-GEMINI-KEY', claudeProxyToken: 'RETIRED-TEST' }));
-    migrated = JSON.parse(run('JSON.stringify(getCfg())'));
+    migrated = JSON.parse(evaluate('JSON.stringify(getCfg())'));
     check('legacy Claude provider also falls back to direct Gemini', migrated.provider === 'gemini' && migrated.apiKey === 'KEEP-GEMINI-KEY');
 
     const removed = [];
