@@ -8,6 +8,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = read('chat.html');
 const sw = read('service-worker.js');
+const mimRuntime = read('mim/mim.js');
+assert.ok(mimRuntime.includes('state.rustReady = true;') && mimRuntime.includes('loader.load()'), 'MiM starts the local Rust loader during first open');
+assert.ok(!mimRuntime.includes('return state.rustPromise;'), 'MiM boot must not block on optional Rust WASM initialization');
 
 const srcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)]
   .map(m => m[1])
@@ -34,6 +37,8 @@ const at = file => {
 const before = (a, b) => assert.ok(at(a) < at(b), a + ' must load before ' + b);
 
 before('mim/engine/00-core.js', 'mim/engine/02-brain-registry.js');
+before('mim/engine/00-core.js', 'mim/rust-core-loader.js');
+before('mim/rust-core-loader.js', 'mim/engine/35-lexicon.js');
 before('mim/engine/02-brain-registry.js', 'mim/engine/10-text.js');
 before('mim/engine/10-text.js', 'mim/engine/20-store.js');
 before('mim/engine/20-store.js', 'mim/engine/30-retrieval.js');

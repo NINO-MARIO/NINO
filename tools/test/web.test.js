@@ -229,6 +229,8 @@ c2.ninoSys._hook();
   ok(webPrepare.includes('bash "$REPO/tools/ci/build-nds.sh" "$DEST"') && webPrepare.includes('make-manifests.py') && webPrepare.includes('RUST_GLUE'), 'web packager builds Rust WASM and regenerates offline manifests');
   ok(rustBuild.includes('cargo build') && rustBuild.includes('wasm-bindgen'), 'Rust WASM builder compiles and binds the emulator');
   ok(wasmSmoke.includes('core.runFrame()') && wasmSmoke.includes('core.saveState()') && wasmSmoke.includes('core.framebuffer()'), 'Rust WASM smoke covers frame, savestate and framebuffer output');
+  const serviceWorkerText = fs.readFileSync(path.join(ROOT, 'service-worker.js'), 'utf8');
+  ok(serviceWorkerText.includes('./mim/rust-core/mim_rust.mjs') && serviceWorkerText.includes('./mim/rust-core/mim_rust_bg.wasm'), 'offline service worker precaches the packaged MiM Rust loader and WASM binary');
   ok(fs.existsSync(path.join(ROOT, 'tools/nds-core/ndsemu.go')) && !ndsBuild.includes('tools/nds-core'), 'legacy Go NDS source remains archival and is not built');
   const ndsRoomWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/nds-room-tests.yml'), 'utf8');
   ok(!ndsRoomWorkflow.includes('tools/nds-core') && !ndsRoomWorkflow.includes('gofront'), 'NDS CI no longer runs the legacy Go detective');

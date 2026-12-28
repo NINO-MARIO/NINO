@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "mim/engine/35-lexicon.js",
+      "change": "M",
+      "purpose": "Route the existing MiM Thai lexicon Viterbi scoring through the optional local Rust/WASM core while retaining JavaScript fallback.",
+      "rationale": "This is the existing tokenization engine and must preserve Thai combining-mark boundaries, learned word frequencies, unknown-token merging, and identical output when WASM is unavailable.",
+      "reuse_check": "Reuses the existing MiM Lexicon API, Unicode fineEnds boundary logic, current NINO Rust/WASM build workflow, and Android shared web preparation path; no second tokenizer or network service is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/mim.js",
+      "change": "M",
+      "purpose": "Initialize MiM through its existing boot path after the optional Rust/WASM lexicon loader resolves, without delaying the NINO home screen.",
+      "rationale": "MiM must keep its current UI, request flow, private local knowledge, and JavaScript fallback while its first-open initialization becomes asynchronous.",
+      "reuse_check": "Extends the existing single MiM boot and open lifecycle; reuses the existing NINO engine namespace and keeps memory storage, providers, and UI outside the Rust lexicon.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/rust-core-loader.js",
+      "change": "A",
+      "purpose": "Provide a memoized local loader for the compiled MiM Rust/WebAssembly lexicon runtime.",
+      "rationale": "The Rust runtime must initialize only when MiM opens, load only packaged local assets, and fail safely to the existing JavaScript implementation.",
+      "reuse_check": "Uses the existing WebView module loader, packaged WASM asset path, shared OTA/APK preparation process, and JavaScript fallback; adds no remote code loader or personal-memory access.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/tests/rust-lexicon-parity-test.mjs",
+      "change": "A",
+      "purpose": "Compare the compiled Rust/WASM lexicon against the existing JavaScript implementation across Thai, mixed-script, Unicode, and learning cases.",
+      "rationale": "A parity test is required to prevent the Rust migration from silently changing token boundaries, known-word choices, learned entries, or output round-tripping.",
+      "reuse_check": "Uses the existing Node test runtime, the existing MiM JavaScript lexicon as the reference, and the shared Rust/WASM toolchain; no additional test framework or remote service.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/ci/build-mim.sh",
+      "change": "A",
+      "purpose": "Expose the MiM Rust/WASM build through the existing shared Android and OTA web preparation script.",
+      "rationale": "The APK and OTA package must contain the same locally compiled MiM Rust assets and regenerated offline cache manifest.",
+      "reuse_check": "Delegates to the single tools/mim-rust/build-web.sh builder and existing tools/ci/prepare-web.sh; no second package pipeline.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/mim-rust/build-web.sh",
+      "change": "A",
+      "purpose": "Compile the maintained MiM Rust crate to WebAssembly and generate its local browser binding files.",
+      "rationale": "A deterministic, reproducible build step is needed so CI and Android packaging use the same Rust implementation and pinned wasm-bindgen interface.",
+      "reuse_check": "Uses the existing Rust toolchain, pinned wasm-bindgen version, and existing NINO WASM preparation conventions; no duplicate Rust crate or network runtime loader.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "service-worker.js",
+      "change": "M",
+      "purpose": "Pre-cache the packaged MiM Rust JavaScript binding and WebAssembly binary so the local Rust lexicon is available after an offline-first install or OTA update.",
+      "rationale": "The Rust binding is dynamically imported and the WASM binary is fetched by that binding; neither is a script tag, so the service worker must explicitly include both assets in its install cache.",
+      "reuse_check": "Extends the existing BASE_ASSETS list and existing service-worker install cache; does not create another cache, worker, or online dependency.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    }
+  ]
+}

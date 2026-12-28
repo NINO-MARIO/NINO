@@ -37,6 +37,8 @@
 
   const MAX_WORD = 30;
   const UNK_COST = 12;
+  // Conservative crossover from hosted Node/WASM benchmarks; short chunks stay on JS.
+  const RUST_MIN_CHUNK_UTF16 = 100;
   // กลุ่มอักขระ: ลำดับตัวเลขหรืออักษรละติน, อักษรหนึ่งตัวพร้อมเครื่องหมายกำกับ, ตัวเลขไทย, เครื่องหมายอื่นทีละตัว
   // Thai preposed vowels attach to the following consonant; postposed dependent vowel signs
   // (including sara am) and combining marks stay with their consonant base.
@@ -51,6 +53,23 @@
     for (const m of s.matchAll(FINE_RE)) { const e = m.index + m[0].length; for (let k = m.index; k < e; k++) ends[k] = e; }
     return ends;
   }
+  function rustCodePointEnds(s, utf16Ends) {
+    const chars = Array.from(s);
+    const boundary = new Uint32Array(s.length + 1);
+    let offset = 0;
+    for (let i = 0; i < chars.length; i++) {
+      offset += chars[i].length;
+      boundary[offset] = i + 1;
+    }
+    const ends = new Uint32Array(chars.length);
+    offset = 0;
+    for (let i = 0; i < chars.length; i++) {
+      ends[i] = boundary[utf16Ends[offset]] || i + 1;
+      offset += chars[i].length;
+    }
+    return ends;
+  }
+
   function clusterEnds(s) {
     const ends = new Array(s.length);
     for (const m of s.matchAll(CLUSTER_RE)) {
@@ -76,6 +95,8 @@
       this.total = 0;
       this.maxLen = 1;
       this.prefixes = new Set(); // ทุกคำนำหน้าของคำในคลัง ใช้ตัดการค้นหาที่ไม่มีทางเจอคำ (ผลลัพธ์เหมือนเดิม)
+      this.rust = null;
+      this.rustFailed = false;
       for (const w of words || []) this.add(w);
     }
 
@@ -85,11 +106,26 @@
       const k = n || 1;
       if (!w || w.length > MAX_WORD) return false;
       const prev = this.freq.get(w) || 0;
+      if (this.rust) { try { this.rust.add(w, k); } catch (_) { this.rust = null; this.rustFailed = true; } }
       this.freq.set(w, prev + k);
       this.total += k;
       if (w.length > this.maxLen) this.maxLen = w.length;
       if (prev === 0) for (let j = 1; j <= w.length; j++) this.prefixes.add(w.slice(0, j));
       return prev === 0;
+    }
+
+    _ensureRust() {
+      if (this.rust || this.rustFailed) return this.rust;
+      if (!NINO.RustCore || typeof NINO.RustCore.createLexicon !== 'function') return null;
+      try {
+        const rust = NINO.RustCore.createLexicon();
+        for (const [word, frequency] of this.freq) rust.add(word, frequency);
+        this.rust = rust;
+        return rust;
+      } catch (_) {
+        this.rustFailed = true;
+        return null;
+      }
     }
 
     has(w) {
@@ -105,6 +141,13 @@
       const n = s.length;
       if (!n) return [];
       const ends = fineEnds(s);
+      if (n >= RUST_MIN_CHUNK_UTF16) {
+        const rust = this._ensureRust();
+        if (rust) {
+          try { return Array.from(rust.segment_chunk(s, rustCodePointEnds(s, ends))); }
+          catch (_) { this.rust = null; this.rustFailed = true; }
+        }
+      }
       const best = new Float64Array(n + 1).fill(Infinity);
       const back = new Array(n + 1).fill(null);
       best[0] = 0;
