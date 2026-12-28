@@ -87,6 +87,8 @@ jobs:
           rm -rf android/app/src/main/assets/web
           mkdir -p android/app/src/main/assets
           cp -r "$RUNNER_TEMP/web" android/app/src/main/assets/web
+      - name: ทดสอบ ADB guard และ bounded transport recovery
+        run: bash tools/test/sim-test-adb-guard.test.sh
       - name: ทดสอบ Native Vault host policy
         run: gradle -p android testSimUnitTest --stacktrace --console=plain
       - name: สร้าง APK ของ sim และ debug สำหรับติดตั้งจริง
