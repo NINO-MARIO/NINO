@@ -269,11 +269,7 @@ fn notify_response(
 }
 
 #[cfg(target_os = "android")]
-fn notify_chunk(
-    vm: &JavaVM,
-    sink: &Global<JObject<'static>>,
-    bytes: &[u8],
-) -> Result<(), String> {
+fn notify_chunk(vm: &JavaVM, sink: &Global<JObject<'static>>, bytes: &[u8]) -> Result<(), String> {
     vm.attach_current_thread(|env| -> jni::errors::Result<()> {
         let byte_array = env.byte_array_from_slice(bytes)?;
         let byte_object = JObject::from(byte_array);
