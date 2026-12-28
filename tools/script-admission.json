@@ -538,7 +538,7 @@
       "rationale": "False-positive specialist routing must not intercept ordinary chat or manufacture evidence; Blood must not change Thai operator handling or replace the existing JavaScript fallback.",
       "reuse_check": "Pure local classifier reuses existing Math and YES/NO adapters; Blood only supplies a bounded preflight hint and has no storage/network access.",
       "tests": [
-        "mim/tests/task-classifier-test.js",
+        "mim/tests/brain-registry-adapters-test.js",
         "mim/tests/loader-order-test.js",
         "tools/test/web.test.js"
       ]

@@ -10,6 +10,27 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = read('chat.html');
 const sw = read('service-worker.js');
 const mimRuntime = read('mim/mim.js');
+
+const classifierContext = {
+  NINO: { BloodCore: { isAsciiMathCandidate: value => value === '7/2' } }
+};
+vm.runInNewContext(read('mim/engine/71-task-classifier.js'), classifierContext, {
+  filename: 'mim/engine/71-task-classifier.js'
+});
+const TaskClassifier = classifierContext.NINO.TaskClassifier;
+assert.strictEqual(TaskClassifier.classify('ช่วยคำนวณ 12 × 3 เท่าไหร่').task, 'math.calculate',
+  'Thai arithmetic keeps the JavaScript classifier path');
+assert.strictEqual(TaskClassifier.classify('7/2').task, 'math.calculate',
+  'Blood may provide a positive ASCII arithmetic preflight hint');
+const factual = TaskClassifier.classify('ข่าวนี้จริงไหม');
+assert.strictEqual(factual.kind, 'evidence_required', 'factual yes/no questions require evidence');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(factual.input.evidence)), [],
+  'an evidence-required route must not invent evidence');
+assert.strictEqual(TaskClassifier.classify('คุณเป็น AI ใช่ไหม').kind, 'chat',
+  'generic yes/no chat remains ordinary chat');
+assert.strictEqual(TaskClassifier.classify('ฉันชอบเลข 12 และ 3').kind, 'chat',
+  'ambiguous numbers must not trigger specialist routing');
+
 const warmupAt = mimRuntime.indexOf('function warmRustCore()');
 const bootAt = mimRuntime.indexOf('function boot() {');
 const retryGuardAt = mimRuntime.indexOf('if (state.booted) return Promise.resolve(true);', bootAt);
