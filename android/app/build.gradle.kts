@@ -15,6 +15,7 @@ val ninoName: String = (project.findProperty("ninoVersionName") as String?)
 
 android {
     namespace = "app.nino"
+    // One APK: compile against API 35 while keeping targetSdk 34 behavior for API 34/35 devices.
     compileSdk = 35
     ndkVersion = "27.2.12479018"
 
