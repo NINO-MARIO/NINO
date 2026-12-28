@@ -410,6 +410,17 @@
   @media(max-height:620px){:root{--hero-h:148px}.home-chat{gap:5px;padding:7px}.act{width:44px;height:44px}}
   @media(prefers-reduced-motion:reduce){.hero,.room,.dock,.drawer,.home-chat-bubble{transition:none!important}.gate{animation:none!important}}
 
+
+  /* Touch-device GPU budget: keep the same Command Atelier colors while avoiding full-screen blur/drop-shadow passes. */
+  @media (hover:none) and (pointer:coarse) {
+    .drawer,.hud {
+      -webkit-backdrop-filter:none!important;
+      backdrop-filter:none!important;
+    }
+    .drawer { background:rgba(6,11,24,.98)!important; }
+    .hud { background:rgba(5,15,28,.94)!important; }
+    .hero,.door.open { filter:none!important; }
+  }
 </style>
 <link rel="stylesheet" href="../ui/command-atelier.css">
 </head>
