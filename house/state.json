@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:29:35.951Z",
+  "generatedAt": "2026-12-28T09:32:16.606Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -31,12 +31,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "f1a7f19",
-      "fullSha": "f1a7f195635916b5d6b0ef074365065b64e4328f",
-      "date": "2026-12-28T16:28:16+07:00",
-      "subject": "Fix Agent Sentinel content-type validation"
+      "sha": "b5ecb98",
+      "fullSha": "b5ecb989422ffb7994c422989d36e56a0c0d057c",
+      "date": "2026-12-28T16:31:05+07:00",
+      "subject": "Refresh generated metadata before candidate validation"
     },
     "recent": [
+      {
+        "sha": "b5ecb989",
+        "date": "2026-12-28T16:31:05+07:00",
+        "subject": "Refresh generated metadata before candidate validation"
+      },
+      {
+        "sha": "34088bb7",
+        "date": "2026-12-28T09:29:37Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "f1a7f195",
         "date": "2026-12-28T16:28:16+07:00",
@@ -50,16 +60,6 @@
       {
         "sha": "5070a4d7",
         "date": "2026-12-28T09:21:28Z",
-        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
-      },
-      {
-        "sha": "cfe29799",
-        "date": "2026-12-28T16:20:35+07:00",
-        "subject": "Admit proxy retirement and run focused provider regressions"
-      },
-      {
-        "sha": "5a61a121",
-        "date": "2026-12-28T09:14:51Z",
         "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
       }
     ],
@@ -93,8 +93,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "9f73718",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52266340478",
-        "createdAt": "2026-12-28T09:28:59Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52266845114",
+        "createdAt": "2026-12-28T09:31:58Z"
       },
       {
         "name": "NINO Required CodeQL",
@@ -161,7 +161,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2026-12-28T09:29:35.951Z",
+    "observedAt": "2026-12-28T09:32:16.606Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."
