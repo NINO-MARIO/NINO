@@ -20,11 +20,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 class LlmError(val code: String) : Exception(code)
 
 /**
- * On-device chat model, run by llama.cpp inside libadtra_inference.so.
- * Only one model is allowed: its release tag, file, size and sha256 are pinned here, and a download is accepted
- * only when the size and hash match. The file is an asset of the GitHub release TAG (built by
- * .github/workflows/model-release.yml from Nanthasit/sakthai-coder-1.5b at revision ORIGIN_REVISION).
- * Native calls are serialized by [lock]; request-scoped cancellation is coordinated by generation ownership.
+ * On-device chat models, run by the existing llama.cpp binary inside libadtra_inference.so.
+ * Each accepted model is catalogued with a pinned release tag, file, size and SHA-256.
+ * Downloads are owned by LlmDownloadService; native inference remains serialized by [lock].
+ * Generation cancellation is request-scoped and coordinated by the existing generation owner.
  */
 class NinoLlm(private val ctx: Context) {
     companion object {
@@ -54,15 +53,17 @@ class NinoLlm(private val ctx: Context) {
         /** โมเดลหนึ่งตัวที่แอปรับได้: ไฟล์ Release, ขนาด, sha256 และสถาปัตยกรรม (ตรงกับ tools/model-release.json) */
         data class Spec(
             val id: String, val tag: String, val file: String, val bytes: Long,
-            val sha256: String, val arch: String, val fileType: Int
+            val sha256: String, val arch: String, val fileType: Int,
+            val name: String = id, val quant: String = "unknown", val license: String = "Apache-2.0"
         )
 
-        /** โมเดลทั้งหมดที่ปล่อยเป็น Release ของรีโป รุ่นแรก ค่าเริ่มต้นคือ DEFAULT_MODEL_ID */
+        /** Native models are pinned to NINO release assets; the UI reads this one source of truth. */
         val SPECS: Map<String, Spec> = listOf(
-            Spec(MODEL_ID, TAG, FILE, BYTES, SHA256, ARCH, FILE_TYPE),
+            Spec(MODEL_ID, TAG, FILE, BYTES, SHA256, ARCH, FILE_TYPE, "SakThai Coder 1.5B", "Q4_K_M", "Apache-2.0"),
             Spec(
                 "native:qwen3-0.6b:q8_0", "model-qwen3-0.6b-q8_0", "Qwen3-0.6B-Q8_0.gguf", 639446688L,
-                "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031", "qwen3", 7
+                "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031", "qwen3", 7,
+                "Qwen3 0.6B", "Q8_0", "Apache-2.0"
             ),
         ).associateBy { it.id }
     }
@@ -77,6 +78,13 @@ class NinoLlm(private val ctx: Context) {
 
     fun isInstalled(spec: Spec = SPECS.getValue(DEFAULT_MODEL_ID)): Boolean = modelFile(spec).let { it.isFile && it.length() == spec.bytes }
 
+    /** Verify the pinned artifact before treating a size-matched file as ready for inference. */
+    fun isVerifiedInstalled(spec: Spec = SPECS.getValue(DEFAULT_MODEL_ID)): Boolean {
+        val file = modelFile(spec)
+        if (!file.isFile || file.length() != spec.bytes) return false
+        return try { hashHex(file) == spec.sha256 } catch (_: Exception) { false }
+    }
+
     private fun specOf(id: String): Spec = SPECS[id] ?: throw LlmError("UNKNOWN_MODEL")
 
     /** Whether the bundled library loads on this device. */
@@ -87,14 +95,35 @@ class NinoLlm(private val ctx: Context) {
         false
     }
 
-    fun status(): JSONObject = JSONObject()
-        .put("model", DEFAULT_MODEL_ID)
-        .put("installed", isInstalled())
-        .put("loaded", modelLoadState.loaded)
-        .put("loadedModel", modelLoadState.loadedId)
-        .put("bytes", BYTES)
-        .put("models", JSONArray(SPECS.values.map { JSONObject().put("id", it.id).put("installed", isInstalled(it)).put("bytes", it.bytes) }))
-        .put("libraryOk", libraryOk())
+    fun status(): JSONObject {
+        val modelDir = File(ctx.filesDir, "llm")
+        val models = JSONArray(SPECS.values.map { spec ->
+            JSONObject()
+                .put("id", spec.id)
+                .put("name", spec.name)
+                .put("installed", isInstalled(spec))
+                .put("loaded", modelLoadState.isLoadedFor(spec.id))
+                .put("bytes", spec.bytes)
+                .put("estimatedRamBytes", (spec.bytes.toDouble() * 1.5 + 448.0 * 1024.0 * 1024.0).toLong())
+                .put("quant", spec.quant)
+                .put("license", spec.license)
+                .put("arch", spec.arch)
+        })
+        val download = LlmDownloadService.snapshot(ctx)
+        val defaultSpec = SPECS.getValue(DEFAULT_MODEL_ID)
+        val used = modelDir.listFiles()?.filter { it.isFile }?.sumOf { it.length() } ?: 0L
+        return JSONObject()
+            .put("model", DEFAULT_MODEL_ID)
+            .put("installed", isInstalled(defaultSpec))
+            .put("loaded", modelLoadState.loaded)
+            .put("loadedModel", modelLoadState.loadedId)
+            .put("bytes", defaultSpec.bytes)
+            .put("models", models)
+            .put("storageUsed", used)
+            .put("storageFree", modelDir.parentFile?.usableSpace ?: ctx.filesDir.usableSpace)
+            .put("download", download)
+            .put("libraryOk", libraryOk())
+    }
 
     /**
      * Only the release asset of this repo's TAG may be fetched. GitHub answers that URL with a redirect to its
@@ -149,6 +178,12 @@ class NinoLlm(private val ctx: Context) {
         }
     }
 
+    private fun hashHex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        hashInto(file, digest)
+        return digest.digest().joinToString("") { String.format("%02x", it.toInt() and 0xff) }
+    }
+
     /**
      * Downloads the pinned file to a .part file, checks size and sha256, then moves it into place.
      * The .part file is kept when the connection drops or the user cancels, so the next call resumes it with a
@@ -157,11 +192,16 @@ class NinoLlm(private val ctx: Context) {
     @Synchronized
     fun download(model: String, cancel: AtomicBoolean, onProgress: (Int) -> Unit) {
         val spec = specOf(model)
-        if (isInstalled(spec)) {
-            onProgress(100)
-            return
-        }
         val target = modelFile(spec)
+        if (isInstalled(spec)) {
+            val existingHash = hashHex(target)
+            if (existingHash == spec.sha256) {
+                onProgress(100)
+                return
+            }
+            // Never trust a file just because its byte length matches the catalog.
+            target.delete()
+        }
         val dir = target.parentFile ?: throw LlmError("STORAGE")
         dir.mkdirs()
         val part = File(dir, "${spec.file}.part")
@@ -229,6 +269,11 @@ class NinoLlm(private val ctx: Context) {
     fun load(model: String, guard: Boolean = true): Boolean {
         val spec = specOf(model)
         if (!isInstalled(spec)) throw LlmError("NOT_INSTALLED")
+        // Validate the pinned artifact before passing any path to JNI.
+        if (hashHex(modelFile(spec)) != spec.sha256) {
+            modelFile(spec).delete()
+            throw LlmError("CHECKSUM")
+        }
         val low = !guard && lowMemory(spec)
         synchronized(lock) {
             if (handle == 0L) handle = NativeLlama.create()
@@ -322,6 +367,23 @@ class NinoLlm(private val ctx: Context) {
             val h = handle
             if (h != 0L) NativeLlama.cancel(h)
         }
+    }
+
+    /** Remove only a catalogued model from the app-private model directory. */
+    @Synchronized
+    fun delete(model: String): Boolean {
+        val spec = specOf(model)
+        val transfer = LlmDownloadService.snapshot(ctx)
+        if (transfer.optString("model") == model && transfer.optString("state") in setOf("queued", "downloading")) {
+            throw LlmError("BUSY")
+        }
+        if (modelLoadState.isLoadedFor(model)) unload()
+        val target = modelFile(spec)
+        val part = File(target.parentFile, "${spec.file}.part")
+        val removedTarget = !target.exists() || target.delete()
+        val removedPart = !part.exists() || part.delete()
+        if (!removedTarget || !removedPart) throw LlmError("STORAGE")
+        return removedTarget || removedPart
     }
 
     fun unload() {
