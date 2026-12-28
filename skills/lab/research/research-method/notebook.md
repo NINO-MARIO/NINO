@@ -1,1 +1,0 @@
-# สมุดจดของ research-method
