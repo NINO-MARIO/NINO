@@ -154,12 +154,11 @@ configurations.configureEach {
 }
 
 
+val nativeHttpDir = rootProject.file("native-http")
+
 val rustlsCargoMetadata = providers.exec {
-    workingDir = rootProject.projectDir.parentFile
-    commandLine(
-        "cargo", "metadata", "--format-version", "1",
-        "--manifest-path", "android/native-http/Cargo.toml"
-    )
+    workingDir = nativeHttpDir
+    commandLine("cargo", "metadata", "--format-version", "1")
 }.standardOutput.asText
 
 val verifyRustlsAndroidDependency by tasks.registering {
@@ -185,17 +184,22 @@ val rustHttpJniLibs = layout.buildDirectory.dir("generated/rust-jniLibs/main")
 android.sourceSets.getByName("main").jniLibs.srcDir(rustHttpJniLibs)
 
 val buildRustHttp by tasks.registering(Exec::class) {
-    val repoRoot = rootProject.projectDir.parentFile
-    val manifest = rootProject.file("native-http/Cargo.toml")
-    inputs.files(fileTree(rootProject.file("native-http")))
+    val manifest = nativeHttpDir.resolve("Cargo.toml")
+    inputs.files(fileTree(nativeHttpDir))
     outputs.dir(rustHttpJniLibs)
-    workingDir = manifest.parentFile
+    workingDir = nativeHttpDir
     dependsOn(verifyRustlsAndroidDependency)
-    doFirst { rustHttpJniLibs.get().asFile.mkdirs() }
+    doFirst {
+        check(manifest.isFile) { "Rust HTTP Cargo.toml is missing: $manifest" }
+        check(nativeHttpDir.resolve("Cargo.lock").isFile) {
+            "Rust HTTP Cargo.lock is missing; generate it before building the Android release APK."
+        }
+        rustHttpJniLibs.get().asFile.mkdirs()
+    }
     commandLine(
         "cargo", "ndk", "-t", "arm64-v8a",
         "-o", rustHttpJniLibs.get().asFile.absolutePath,
-        "build", "--release", "--locked", "--manifest-path", manifest.absolutePath
+        "build", "--release", "--locked"
     )
 }
 
