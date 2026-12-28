@@ -37,7 +37,15 @@ if [ "$FILE_COUNT" -ne "$CHANGED" ]; then
   exit 1
 fi
 
-echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} merge_base=${MERGE_BASE_SHA:0:10} ahead_by=$AHEAD behind_by=$BEHIND changed_files=$CHANGED emulator_matrix=not_required"
+REQUIRE_FLUX_SIM=false
+while IFS= read -r path; do
+  case "$path" in
+    android/*|js/*|mim/*|chat.html|index.html|github-agent.js|.github/workflows/android-sim.yml|tools/ci/prepare-web.sh|tools/ci/sim-test.sh|tools/ci/check-apk-compat.sh|tools/test/apk-compat.test.sh|tools/ci/lib/adb-guard.sh)
+      REQUIRE_FLUX_SIM=true ;;
+  esac
+done <<< "$FILES"
+
+echo "PR #$PR head=${SHA:0:10} base=$BASE base_sha=${BASE_SHA:0:10} merge_base=${MERGE_BASE_SHA:0:10} ahead_by=$AHEAD behind_by=$BEHIND changed_files=$CHANGED flux_sim_required=$REQUIRE_FLUX_SIM"
 
 CHECKS="$(read_checks)"
 TOTAL_CHECKS="$(printf '%s' "$CHECKS" | jq -r '.total_count')"
@@ -49,7 +57,7 @@ fi
 node tools/merge-guard.js --base="$BASE" --state="$STATE" --draft="$DRAFT" \
   --changed-files="$CHANGED" --ahead-by="$AHEAD" --behind-by="$BEHIND" \
   --base-sha="$BASE_SHA" --merge-base-sha="$MERGE_BASE_SHA" \
-  <<< "$CHECKS"
+  --require-flux-sim="$REQUIRE_FLUX_SIM" <<< "$CHECKS"
 
 # Close the time-of-check/time-of-use window: PR metadata, ancestry and all check-runs must stay fixed.
 LATEST_META="$(read_meta)"
