@@ -1,6 +1,6 @@
 # PR Lane Governance
 
-Status: **specified; enforcement and runtime routing are planned**.
+Status: **specified; agent-level default-branch write denial is active; runtime lane routing and GitHub protection are separate controls**.
 
 ## 1. Purpose
 
