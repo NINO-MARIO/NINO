@@ -27,7 +27,9 @@
     if (!source || source.length > MAX_TEXT) return result('chat', null, 'EMPTY_OR_OVERSIZED_INPUT');
 
     const expression = source.replace(MATH_PREFIX, '').trim();
-    if (MATH_PATTERN.test(expression)) {
+    const bloodMathCandidate = NINO.BloodCore && typeof NINO.BloodCore.isAsciiMathCandidate === 'function' &&
+      NINO.BloodCore.isAsciiMathCandidate(expression);
+    if (bloodMathCandidate || MATH_PATTERN.test(expression)) {
       return result('specialist', 'math.calculate', 'EXACT_ARITHMETIC_PATTERN', {
         requiresEvidence: false,
         input: { expression: expression }
