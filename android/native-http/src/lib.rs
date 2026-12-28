@@ -258,7 +258,7 @@ fn notify_response(
 ) -> Result<(), String> {
     vm.attach_current_thread(|env| -> jni::errors::Result<()> {
         env.call_method(
-            sink.as_ref(),
+            sink.as_obj(),
             jni_str!("onResponse"),
             jni_sig!("(I)V"),
             &[JValue::Int(status)],
@@ -274,7 +274,7 @@ fn notify_chunk(vm: &JavaVM, sink: &Global<JObject<'static>>, bytes: &[u8]) -> R
         let byte_array = env.byte_array_from_slice(bytes)?;
         let byte_object = JObject::from(byte_array);
         env.call_method(
-            sink.as_ref(),
+            sink.as_obj(),
             jni_str!("onChunk"),
             jni_sig!("([B)V"),
             &[JValue::Object(&byte_object)],
@@ -373,6 +373,7 @@ mod android_jni {
         errors::ThrowRuntimeExAndDefault,
         jni_mangle,
         objects::{JByteArray, JObject, JString},
+        sys::jboolean,
         EnvUnowned,
     };
 
@@ -381,14 +382,14 @@ mod android_jni {
         mut unowned_env: EnvUnowned<'local>,
         _this: JObject<'local>,
         context: JObject<'local>,
-    ) -> bool {
+    ) -> jboolean {
         unowned_env
-            .with_env(|env| -> jni::errors::Result<bool> {
+            .with_env(|env| -> jni::errors::Result<jboolean> {
                 let vm = env.get_java_vm()?;
                 rustls_platform_verifier::android::init_with_env(env, context)?;
                 JAVA_VM.get_or_init(|| Arc::new(vm));
                 READY.store(true, Ordering::Release);
-                Ok(true)
+                Ok(1)
             })
             .resolve::<ThrowRuntimeExAndDefault>()
     }
@@ -400,9 +401,9 @@ mod android_jni {
         request_id: JString<'local>,
     ) -> jboolean {
         unowned_env
-            .with_env(|env| -> jni::errors::Result<bool> {
+            .with_env(|env| -> jni::errors::Result<jboolean> {
                 let id = env.get_string(&request_id)?.to_string();
-                Ok(register_request(&id))
+                Ok(if register_request(&id) { 1 } else { 0 })
             })
             .resolve::<ThrowRuntimeExAndDefault>()
     }
