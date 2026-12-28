@@ -21,6 +21,8 @@ assert.ok(mimRuntime.includes('loader.load()'), 'MiM uses the local Rust loader 
 const loaderSource = read('mim/rust-core-loader.js');
 assert.ok(loaderSource.includes('nino-retry=') && loaderSource.includes('retry += 1;'), 'failed module imports use a fresh URL on retry');
 assert.ok(sw.includes("path.indexOf('/mim/rust-core/')>=0") && sw.includes('ignoreSearch:true'), 'query-busted Rust modules resolve to the same offline precache entry');
+assert.ok(sw.includes("path.indexOf('/mim/blood-core/')>=0"), 'Blood module paths share the local WASM cache policy');
+assert.ok(sw.includes("'./mim/blood-core/mim_blood.wasm'"), 'Blood WASM is included in the offline base cache');
 
 const srcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)]
   .map(m => m[1])
@@ -49,6 +51,8 @@ const before = (a, b) => assert.ok(at(a) < at(b), a + ' must load before ' + b);
 before('mim/engine/00-core.js', 'mim/engine/02-brain-registry.js');
 before('mim/engine/00-core.js', 'mim/rust-core-loader.js');
 before('mim/rust-core-loader.js', 'mim/engine/35-lexicon.js');
+before('mim/rust-core-loader.js', 'mim/blood-core-loader.js');
+before('mim/blood-core-loader.js', 'mim/engine/71-task-classifier.js');
 before('mim/engine/02-brain-registry.js', 'mim/engine/10-text.js');
 before('mim/engine/10-text.js', 'mim/engine/20-store.js');
 before('mim/engine/20-store.js', 'mim/engine/30-retrieval.js');
