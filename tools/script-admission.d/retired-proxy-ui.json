@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "app.js",
+      "change": "M",
+      "purpose": "Remove event handlers and provider routing for the retired Claude/Gemini proxy service from the main application entrypoint.",
+      "rationale": "The hosted proxy service has been deleted, so retaining unlock, model discovery, connection-test, endpoint-save and startup-retest handlers leaves the application with dead UI bindings and calls to unavailable providers. The direct Gemini, 9arm and local provider initialization paths remain active.",
+      "reuse_check": "Reuses the existing wireEvents, getCfg/setCfg, 9arm endpoint validation and shared ensureModelPool startup path. Only the retired proxy handlers and provider-specific branching are removed; no replacement event system, provider registry, settings store or HTTP transport is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    }
+  ]
+}
