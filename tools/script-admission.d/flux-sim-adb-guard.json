@@ -30,9 +30,9 @@
     {
       "path": "tools/test/sim-test-adb-guard.test.sh",
       "change": "M",
-      "purpose": "Verify bounded boot readiness and recovery from transient ADB transport diagnostics including literal `error: closed`, read-only Activity retry, diagnostic persistence, fail-closed cleanup and non-replay of state-changing commands.",
-      "rationale": "Adds the exact API 34/35 `error: closed` regression and proves a failed tap is attempted exactly once while the recovered connection remains usable for later diagnostics.",
-      "reuse_check": "Runs through the existing Android APK compatibility test entrypoint; fake ADB executables and temporary state verify recovery without a real emulator or new framework.",
+      "purpose": "Unit-test the isolated ADB guard's bounded recovery, output preservation, and fail-closed transport state using fake adb executables only.",
+      "rationale": "The helper remains available for optional local Flux-Sim maintenance, but the production APK PR no longer launches an emulator or requires API 34/35 test jobs.",
+      "reuse_check": "Reuses the existing tools/ci/lib/adb-guard.sh helper and the existing APK compatibility test entrypoint; no real device, emulator, network, or new test framework is used.",
       "tests": [
         "tools/test/apk-compat.test.sh"
       ],
