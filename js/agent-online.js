@@ -101,7 +101,7 @@
     if (/อากาศ|weather|ฝนตก|temperature|อุณหภูมิ/i.test(s)) return 'weather';
     if (/ค่าเงิน|อัตราแลกเปลี่ยน|exchange rate|แลกเป็น|usd|eur|jpy|บาทเป็น|ดอลลาร์/i.test(s)) return 'money';
     if (/อยู่ที่ไหน|อยู่ตรงไหน|where is|location of/i.test(s)) return 'place';
-    if (/ค้นเว็บ|ค้นข้อมูล|ค้นวิกิ|วิกิพีเดีย|wikipedia|ค้นประวัติ|search the web|look up online/i.test(s)) return 'wiki';
+    if (/ค้นเว็บ|ค้นข้อมูล|ค้นวิกิ|วิกิพีเดีย|wikipedia|ค้นประวัติ|search the web|look up online|คืออะไร|คือใคร|เป็นใคร|หมายถึงอะไร|what is|who is|who was|history of|tell me about/i.test(s)) return 'wiki';
     return '';
   }
 

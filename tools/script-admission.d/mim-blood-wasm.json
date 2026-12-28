@@ -9,7 +9,7 @@
       "rationale": "The product must compile Blood from reviewed source, verify the compiler release checksum and module ABI, and package one identical module into the Android APK and OTA bundle.",
       "reuse_check": "Extends the existing tools/ci/build-mim.sh and tools/ci/prepare-web.sh shared pipeline; uses the upstream pinned Blood installer and the existing Node test runner without creating another release workflow.",
       "tests": [
-        "tools/test/mim-blood-wasm.test.mjs",
+        "mim/tests/loader-order-test.js",
         "tools/test/web.test.js"
       ]
     },
@@ -20,7 +20,7 @@
       "rationale": "A malformed or capability-bearing WASM module must not be included in a product bundle; the test checks both accepted and rejected input shapes.",
       "reuse_check": "Uses Node's built-in WebAssembly API and assert module already used by repository tests; adds no test framework or runtime dependency.",
       "tests": [
-        "tools/test/mim-blood-wasm.test.mjs"
+        "mim/tests/loader-order-test.js"
       ]
     },
     {

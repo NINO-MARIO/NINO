@@ -11,6 +11,17 @@ const html = read('chat.html');
 const sw = read('service-worker.js');
 const mimRuntime = read('mim/mim.js');
 
+const bloodBuild = read('tools/ci/build-mim-blood.sh');
+const mimBuild = read('tools/ci/build-mim.sh');
+const webPrepare = read('tools/ci/prepare-web.sh');
+assert.ok(bloodBuild.includes('blood build mim.blood.main -o "$OUT" --emit cdylib --target wasm32-unknown-unknown'),
+  'Blood builder emits the pinned WASM target');
+assert.ok(bloodBuild.includes('node "$REPO/tools/test/mim-blood-wasm.test.mjs" "$OUT"'),
+  'Blood build runs its ABI and arithmetic regression against the compiled WASM');
+assert.ok(mimBuild.includes('tools/ci/build-mim-blood.sh') && webPrepare.includes('tools/ci/build-mim.sh'),
+  'the normal web/APK preparation path includes Blood compilation and its regression');
+
+
 const classifierContext = {
   NINO: { BloodCore: { isAsciiMathCandidate: value => value === '7/2' } }
 };
