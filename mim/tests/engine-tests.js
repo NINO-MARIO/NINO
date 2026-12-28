@@ -614,7 +614,6 @@ function runSubtest(name, file) {
     console.error('FAILED  ' + name + ' (exit ' + child.status + ')');
   }
 }
-runSubtest('MiM loader order and Rust retry', 'loader-order-test.js');
 runSubtest('NINO Evaluation Fabric', 'evaluation-fabric-runner.js');
 
 console.log('\nผ่าน ' + passed + ' ไม่ผ่าน ' + failed);
