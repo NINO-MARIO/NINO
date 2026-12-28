@@ -8,6 +8,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = read('chat.html');
 const sw = read('service-worker.js');
+const mimRuntime = read('mim/mim.js');
+assert.ok(mimRuntime.includes('state.rustReady = true;') && mimRuntime.includes('loader.load()'), 'MiM starts the local Rust loader during first open');
+assert.ok(!mimRuntime.includes('return state.rustPromise;'), 'MiM boot must not block on optional Rust WASM initialization');
 
 const srcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)]
   .map(m => m[1])

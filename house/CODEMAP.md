@@ -140,7 +140,7 @@
 |---|---|---:|---|
 | `mim/charlm-infer.js` | โมเดลตัวอักษรใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามของมิ้มเท่านั้น ไม่ใช้ตอบคำถาม กรองอิโมจิและสัญลักษณ์ (ทดสอบด้วย mim/tests/charlm-infer-test.js) | 132 | — |
 | `mim/clustlm-infer.js` | โมเดลระดับกลุ่มอักขระใน JS ทายกลุ่มถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น | 163 | — |
-| `mim/mim.js` | มิ้ม: ระบบความรู้ส่วนตัวที่ผู้ใช้สอนเอง ทำงานออฟไลน์ ไม่ใช่โมเดลภาษาและไม่เรียกเครือข่าย ดูคู่มือ mim/MANUAL_TH.md | 1552 | — |
+| `mim/mim.js` | มิ้ม: ระบบความรู้ส่วนตัวที่ผู้ใช้สอนเอง ทำงานออฟไลน์ ไม่ใช่โมเดลภาษาและไม่เรียกเครือข่าย ดูคู่มือ mim/MANUAL_TH.md | 1547 | — |
 | `mim/mixlm-infer.js` | ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python | 84 | — |
 | `mim/nadia.js` | มิ้ม: ระบบความรู้ส่วนตัวที่ผู้ใช้สอนเอง ทำงานออฟไลน์ ไม่ใช่โมเดลภาษาและไม่เรียกเครือข่าย ดูคู่มือ mim/MANUAL_TH.md | 158 | — |
 | `mim/ngramlm-infer.js` | โมเดลนับจำนวนใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น | 115 | — |
@@ -178,4 +178,4 @@
 
 `apk.check` · `apk.install` · `app.reload` · `app.restart` · `audio.add` · `audio.ctl` · `audio.list` · `audio.play` · `audio.state` · `cancel` · `claude_proxy_token` · `gemini_key` · `github_token` · `gp_token` · `http` · `immersive` · `info` · `keepAlive` · `llm.chat` · `llm.download` · `llm.load` · `llm.status` · `llm.unload` · `log.add` · `log.clearCrash` · `log.crash` · `log.export` · `log.tail` · `metrics` · `ninearm_key` · `ota.activate` · `ota.fail` · `ota.healthy` · `ota.install` · `ota.latest` · `ota.pin` · `ota.probe` · `ota.remote` · `ota.remove` · `ota.state` · `ota.step` · `saveFile` · `snap.del` · `snap.list` · `snap.take` · `term.attach` · `term.exec` · `term.kill` · `term.list` · `term.open` · `term.write` · `vault.del` · `vault.has` · `vault.set`
 
-รวม 142 ไฟล์ · 33620 บรรทัด
+รวม 142 ไฟล์ · 33615 บรรทัด

@@ -577,16 +577,11 @@
   function boot() {
     if (state.booted) return Promise.resolve(true);
     if (!state.rustReady) {
+      state.rustReady = true;
       const loader = E() && E().RustCoreLoader;
       if (loader && typeof loader.load === 'function') {
-        if (!state.rustPromise) {
-          state.rustPromise = Promise.resolve().then(() => loader.load()).catch(() => null).then(() => {
-            state.rustReady = true; state.rustPromise = null; return boot();
-          });
-        }
-        return state.rustPromise;
+        state.rustPromise = Promise.resolve().then(() => loader.load()).catch(() => null).finally(() => { state.rustPromise = null; });
       }
-      state.rustReady = true;
     }
     const N = E();
     const bus = new N.Bus();
