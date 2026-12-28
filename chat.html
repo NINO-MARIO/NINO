@@ -146,22 +146,8 @@
 <div style="background:#1D1824;border:1px solid #3A3145;border-radius:12px;max-width:440px;width:100%;padding:20px;color:#E9E2EE;font-family:monospace;font-size:12px;max-height:90vh;overflow-y:auto;">
 <h3 id="settings-title" style="color:#FBF7FD;font-size:14px;margin:0 0 12px 0;">ตั้งค่า NINO — LLM Provider</h3>
 <label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">Provider</span><select id="cfg-provider" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;"><option value="gemini">Google Gemini</option><option value="9arm">9arm AI Passport (OpenAI-compatible)</option></select></label>
-<div id="cfg-claude-unlock-row" style="margin-bottom:10px;"><label style="display:block;margin-bottom:4px;color:#A79BB3;font-size:11px;">รหัสนักพัฒนา</label><div style="display:flex;gap:6px;"><input id="cfg-claude-code" type="password" inputmode="numeric" autocomplete="off" style="flex:1;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;"><button id="cfg-claude-unlock" type="button" style="padding:6px 10px;background:#3A3145;color:#FBF7FD;border:none;border-radius:6px;cursor:pointer;">ปลดล็อก</button></div><div id="claude-unlock-status" style="color:#A79BB3;font-size:11px;padding:4px;"></div></div>
-<div id="cfg-claude-fields" style="display:none;">
-<label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">Claude proxy URL</span><input id="cfg-claude-url" type="url" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;" placeholder="https://nino-proxy-oregon.onrender.com"></label><div style="color:#F0C674;font-size:10px;margin:-4px 0 8px;">เพื่อความปลอดภัย ใช้ได้เฉพาะ https://nino-proxy-oregon.onrender.com เท่านั้น</div>
-<label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">รหัส proxy</span><input id="cfg-claude-token" type="password" autocomplete="off" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;"></label>
-<label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">โมเดล</span><input id="cfg-claude-model" type="text" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;" placeholder="claude-haiku-5-5"></label>
-<button id="cfg-claude-test" type="button" style="width:100%;padding:8px;background:#B388F0;color:white;border:none;border-radius:6px;cursor:pointer;margin-bottom:8px;">ทดสอบการเชื่อมต่อ</button>
-<div id="claude-status" style="color:#A79BB3;font-size:11px;padding:4px;">—</div>
-</div>
-<div id="cfg-gp-fields" style="display:none;">
-<label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">Gemini proxy URL</span><input id="cfg-gp-url" type="url" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;" placeholder="https://nino-proxy-oregon.onrender.com"></label><div style="color:#F0C674;font-size:10px;margin:-4px 0 8px;">เพื่อความปลอดภัย ใช้ได้เฉพาะ https://nino-proxy-oregon.onrender.com เท่านั้น</div>
-<label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">รหัส proxy (ค่าเดียวกับ PROXY_TOKEN)</span><input id="cfg-gp-token" type="password" autocomplete="off" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;"></label>
-<label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">โมเดลที่ต้องการก่อน (ไม่บังคับ)</span><input id="cfg-gp-model" type="text" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;" placeholder="เว้นว่างให้ระบบเลือก"></label>
-<button id="cfg-gp-discover" type="button" style="width:100%;padding:8px;background:#B388F0;color:white;border:none;border-radius:6px;cursor:pointer;margin-bottom:8px;">ค้นหาและทดสอบโมเดล</button>
-<div id="gp-status" style="color:#A79BB3;font-size:11px;padding:4px;">—</div>
-<div id="gp-board" style="max-height:260px;overflow-y:auto;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;margin-bottom:10px;"></div>
-</div>
+
+
 <div id="cfg-gemini-fields">
 <label style="display:block;margin-bottom:8px;"><span style="display:block;margin-bottom:4px;color:#A79BB3;">Gemini API Key</span><input id="cfg-api-key" type="password" style="width:100%;background:#14111A;border:1px solid #3A3145;border-radius:6px;padding:6px;color:#FBF7FD;outline:none;" placeholder="AIza..."></label>
 <button id="cfg-discover" style="width:100%;padding:8px;background:#1F6FEB;color:white;border:none;border-radius:6px;cursor:pointer;margin-bottom:8px;">ค้นหา + ทดสอบโมเดล (สร้าง Pool)</button>
@@ -216,8 +202,6 @@
 <script src="./js/context-manager.js" defer></script>
 <script src="./js/memory.js" defer></script>
 <script src="./js/llm-providers.js" defer></script>
-<script src="./js/claude-api.js" defer></script>
-<script src="./js/gemini-proxy.js" defer></script>
 <script src="./js/memory-guard.js" defer></script>
 <script src="./js/agent-offline.js" defer></script>
 <script src="./js/agent-online.js" defer></script>

@@ -79,14 +79,6 @@ function openSettings() {
     document.getElementById('cfg-9arm-base').value = cfg.ninearmBaseUrl || 'https://gateway.9arm.co/v1'; // แหล่ง: ยังไม่ได้ตรวจ
     document.getElementById('cfg-9arm-model').value = cfg.ninearmModel || 'qwen3.8-27b-fp8';
     document.getElementById('cfg-9arm-temp').value = cfg.ninearmTemperature != null ? cfg.ninearmTemperature : 0.7;
-    document.getElementById('cfg-claude-url').value = cfg.claudeProxyUrl || '';
-    document.getElementById('cfg-claude-token').value = cfg.claudeProxyToken || '';
-    document.getElementById('cfg-claude-model').value = cfg.claudeModel || 'claude-haiku-5-5';
-    if (claudeIsUnlocked())
-        claudeAddOption();
-    gpLoadFields();
-    if (claudeIsUnlocked())
-        gpAddOption();
     {
         const e1 = document.getElementById('cfg-rp-length'), e2 = document.getElementById('cfg-vision-mode'), e3 = document.getElementById('cfg-img-ttl');
         if (e1)
@@ -108,10 +100,6 @@ function openSettings() {
 function toggleProviderFields(provider) {
     const g = document.getElementById('cfg-gemini-fields');
     const n = document.getElementById('cfg-9arm-fields');
-    const c = document.getElementById('cfg-claude-fields');
-    if (c)
-        c.style.display = provider === 'claude' ? '' : 'none';
-    gpToggle(provider);
     if (g)
         g.style.display = provider === 'gemini' ? '' : 'none';
     if (n)
@@ -137,12 +125,6 @@ async function saveSettings() {
     cfg.ninearmTemperature = parseFloat(document.getElementById('cfg-9arm-temp').value);
     if (isNaN(cfg.ninearmTemperature))
         cfg.ninearmTemperature = 0.7;
-    cfg.gpUrl = (document.getElementById('cfg-gp-url').value || '').trim();
-    cfg.gpToken = (document.getElementById('cfg-gp-token').value || '').trim();
-    cfg.gpModel = (document.getElementById('cfg-gp-model').value || '').trim();
-    cfg.claudeProxyUrl = (document.getElementById('cfg-claude-url').value || '').trim();
-    cfg.claudeProxyToken = (document.getElementById('cfg-claude-token').value || '').trim();
-    cfg.claudeModel = (document.getElementById('cfg-claude-model').value || '').trim() || 'claude-haiku-5-5';
     {
         const e1 = document.getElementById('cfg-rp-length'), e2 = document.getElementById('cfg-vision-mode'), e3 = document.getElementById('cfg-img-ttl');
         if (e1)
@@ -174,14 +156,4 @@ function bind(id, ev, fn) {
     const el = document.getElementById(id);
     if (el)
         el.addEventListener(ev, fn);
-}
-
-function claudeAddOption() {
-    const sel = document.getElementById('cfg-provider');
-    if (!sel || sel.querySelector('option[value="claude"]'))
-        return;
-    const o = document.createElement('option');
-    o.value = 'claude';
-    o.textContent = 'Claude (ผ่าน proxy)';
-    sel.appendChild(o);
 }

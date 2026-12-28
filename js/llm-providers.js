@@ -467,8 +467,6 @@ async function compatGenerate({ systemInstruction, contents, jsonMode = false, o
 
 async function healthCheck() {
     const cfg = getCfg();
-    if (cfg.provider === 'claude' || cfg.provider === 'gemini-proxy')
-        return providerHasKey(cfg);
     if (isCompat(cfg.provider)) {
         if (!providerHasKey(cfg))
             return false;
@@ -515,7 +513,7 @@ async function listGeminiModels(apiKey) {
 // โมเดลที่ผ่านแล้วไม่ถูกเรียกซ้ำ และไม่มีการเขียนทับรายการที่บันทึกไว้
 async function ensureModelPool() {
     const cfg = getCfg();
-    if (isCompat(cfg.provider) || cfg.provider === 'gemini-proxy' || !cfg.apiKey)
+    if (isCompat(cfg.provider) || !cfg.apiKey)
         return;
     if (_bgSearchKey === cfg.apiKey)
         return;
@@ -540,10 +538,6 @@ async function geminiGenerate({ systemInstruction, contents, jsonMode = false, o
     const cfg = getCfg();
     if (isCompat(cfg.provider))
         return compatGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal, temperature });
-    if (cfg.provider === 'claude')
-        return claudeGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal, temperature });
-    if (cfg.provider === 'gemini-proxy')
-        return gpGenerate({ systemInstruction, contents, jsonMode, onChunk, onTokenUsage, signal, temperature });
     if (!cfg.apiKey) {
         // ไม่มี API Key: ใช้โมเดลในเครื่องถ้าเปิดไว้ (แชตโค้ดและโรลเพลย์เท่านั้น ผู้เรียกที่ส่ง noLocal จะไม่ใช้)
         const L = window.NINOLocalLLM;
