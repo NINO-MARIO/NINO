@@ -1,6 +1,7 @@
 package app.nino
 
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Owns request IDs for the lifetime of a native bridge operation.
@@ -9,14 +10,31 @@ import java.util.concurrent.ConcurrentHashMap
  * reply under the same ID because the existing JavaScript callback would own it.
  */
 internal class BridgeRequestRegistry {
-    private val owners = ConcurrentHashMap<String, Any>()
+    private data class RequestOwner(val identity: Any, val cancellation: AtomicBoolean?)
+    private val owners = ConcurrentHashMap<String, RequestOwner>()
 
-    fun reserve(id: String, owner: Any): Boolean {
+    fun reserve(id: String, owner: Any, cancellation: AtomicBoolean? = null): Boolean {
         if (!isValidId(id)) return false
-        return owners.putIfAbsent(id, owner) == null
+        return owners.putIfAbsent(id, RequestOwner(owner, cancellation)) == null
     }
 
-    fun release(id: String, owner: Any): Boolean = owners.remove(id, owner)
+    fun cancellation(id: String): AtomicBoolean? = owners[id]?.cancellation
+
+    fun cancel(id: String): Boolean {
+        val flag = owners[id]?.cancellation ?: return false
+        flag.set(true)
+        return true
+    }
+
+    fun cancelAll() {
+        owners.values.forEach { it.cancellation?.set(true) }
+    }
+
+    fun release(id: String, owner: Any): Boolean {
+        val current = owners[id] ?: return false
+        if (current.identity !== owner) return false
+        return owners.remove(id, current)
+    }
 
     fun isActive(id: String): Boolean = owners.containsKey(id)
 
