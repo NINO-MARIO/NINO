@@ -8,8 +8,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NativeVaultPolicyTest {
-    private fun allowed(name: String, url: String, header: String = "") =
-        NativeBridge.allowsVaultTarget(name, URL(url), header)
+    private fun allowed(name: String, url: String, header: String = "", query: String = "") =
+        NativeBridge.allowsVaultTarget(name, URL(url), header, query)
 
     @Test
     fun githubTokenIsBoundToExactHttpsApiOrigin() {
@@ -23,8 +23,9 @@ class NativeVaultPolicyTest {
     }
 
     @Test
-    fun githubTokenCannotBeMovedToAnotherHeader() {
+    fun githubTokenCannotBeMovedToAnotherHeaderOrQuery() {
         assertFalse(allowed("github_token", "https://api.github.com/repos/example/NINO", header = "x-goog-api-key"))
+        assertFalse(allowed("github_token", "https://api.github.com/repos/example/NINO", query = "access_token"))
         assertTrue(allowed("github_token", "https://api.github.com/repos/example/NINO"))
     }
 
@@ -48,6 +49,7 @@ class NativeVaultPolicyTest {
         assertFalse(allowed("ninearm_key", "https://gateway.9arm.co.attacker.example/v1"))
         assertFalse(allowed("ninearm_key", "https://gateway.9arm.co@attacker.example/v1"))
         assertFalse(allowed("ninearm_key", "https://gateway.9arm.co/v1", header = "x-api-key"))
+        assertFalse(allowed("ninearm_key", "https://gateway.9arm.co/v1", query = "key"))
     }
 
     @Test
@@ -96,9 +98,10 @@ class NativeVaultPolicyTest {
     }
 
     @Test
-    fun geminiKeyCannotBeMovedToAnotherHeader() {
+    fun geminiKeyCannotBeMovedToAnotherHeaderOrQuery() {
         assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models"))
         assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", header = "Authorization"))
+        assertFalse(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", header = "x-goog-api-key", query = "key"))
         assertTrue(allowed("gemini_key", "https://generativelanguage.googleapis.com/v1beta/models", header = "x-goog-api-key"))
     }
 }

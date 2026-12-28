@@ -86,7 +86,7 @@ class NativeBridge(
         const val BRIDGE_API = 9
         /** header ที่เนทีฟเติมค่าจากตู้นิรภัยได้ (นอกรายการนี้ไม่รับ) */
         val AUTH_HEADERS = setOf("x-goog-api-key")
-        internal fun allowsVaultTarget(name: String, url: URL, authHeader: String): Boolean {
+        internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
             val secureOrigin = url.protocol.equals("https", true) &&
                 (url.port == -1 || url.port == 443) &&
                 url.userInfo == null
@@ -94,12 +94,15 @@ class NativeBridge(
                 "github_token" -> secureOrigin &&
                     url.host.equals("api.github.com", true) &&
                     authHeader.isEmpty() &&
+                    authQuery.isEmpty()
                 "gemini_key" -> secureOrigin &&
                     url.host.equals("generativelanguage.googleapis.com", true) &&
                     authHeader.equals("x-goog-api-key", true) &&
+                    authQuery.isEmpty()
                 "ninearm_key" -> secureOrigin &&
                     url.host.equals("gateway.9arm.co", true) &&
                     authHeader.isEmpty() &&
+                    authQuery.isEmpty()
                 // Unknown/future vault entries are denied until an explicit host policy is added.
                 else -> false
             }
@@ -793,7 +796,8 @@ class NativeBridge(
             }
             val av = m.optString("authVault")
             val ah = m.optString("authHeader")
-            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah)) {
+            val aq = m.optString("authQuery")
+            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
                 throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
             }
             if (av.isNotEmpty() && !Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
@@ -923,7 +927,8 @@ class NativeBridge(
             }
             val av = m.optString("authVault")
             val ah = m.optString("authHeader")
-            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah)) {
+            val aq = m.optString("authQuery")
+            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
                 throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
             }
             if (av.isNotEmpty() && !Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
