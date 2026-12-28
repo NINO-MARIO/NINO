@@ -199,6 +199,6 @@ val buildRustHttp by tasks.registering(Exec::class) {
     )
 }
 
-tasks.named("mergeReleaseNativeLibs").configure {
+tasks.matching { it.name == "mergeReleaseNativeLibs" }.configureEach {
     dependsOn(buildRustHttp)
 }

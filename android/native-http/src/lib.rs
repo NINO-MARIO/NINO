@@ -6,16 +6,26 @@ use std::{
 };
 
 use futures_util::StreamExt;
-use reqwest::{header::{HeaderName, HeaderValue}, redirect::Policy, Client, Method, Url};
+use reqwest::{
+    header::{HeaderName, HeaderValue},
+    redirect::Policy,
+    Client, Method, Url,
+};
 use serde_json::Value;
-use tokio::{net::lookup_host, runtime::{Builder, Runtime}};
+use tokio::{
+    net::lookup_host,
+    runtime::{Builder, Runtime},
+};
 use tokio_util::sync::CancellationToken;
 
 #[cfg(target_os = "android")]
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(target_os = "android")]
-use jni::{objects::{GlobalRef, JObject, JValue}, vm::JavaVM};
+use jni::{
+    objects::{GlobalRef, JObject, JValue},
+    vm::JavaVM,
+};
 
 const MAX_CHUNK_BYTES: usize = 8 * 1024;
 const DEFAULT_MAX_RESPONSE_BYTES: u64 = 32 * 1024 * 1024;
@@ -75,7 +85,9 @@ fn validate_url(url: &Url) -> Result<(), String> {
 
 async fn client_for(url: &Url) -> Result<Client, String> {
     validate_url(url)?;
-    let host = url.host_str().ok_or_else(|| "URL host is missing".to_owned())?;
+    let host = url
+        .host_str()
+        .ok_or_else(|| "URL host is missing".to_owned())?;
     if url.scheme() == "https" {
         return cached_client("https:system".to_owned(), None);
     }
@@ -85,7 +97,11 @@ async fn client_for(url: &Url) -> Result<Client, String> {
         .await
         .map_err(|error| format!("HTTP host lookup failed: {error}"))?
         .collect();
-    if addresses.is_empty() || addresses.iter().any(|address| !is_local_address(address.ip())) {
+    if addresses.is_empty()
+        || addresses
+            .iter()
+            .any(|address| !is_local_address(address.ip()))
+    {
         return Err("plain HTTP is limited to loopback and private-network addresses".to_owned());
     }
 
@@ -94,15 +110,16 @@ async fn client_for(url: &Url) -> Result<Client, String> {
     normalized.dedup();
     let key = format!(
         "http:{host}:{port}:{}",
-        normalized.iter().map(ToString::to_string).collect::<Vec<_>>().join(",")
+        normalized
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(",")
     );
     cached_client(key, Some((host.to_owned(), normalized)))
 }
 
-fn cached_client(
-    key: String,
-    pinned: Option<(String, Vec<SocketAddr>)>,
-) -> Result<Client, String> {
+fn cached_client(key: String, pinned: Option<(String, Vec<SocketAddr>)>) -> Result<Client, String> {
     if let Some(client) = client_map()
         .lock()
         .map_err(|_| "HTTP client cache is unavailable".to_owned())?
@@ -120,9 +137,7 @@ fn cached_client(
 
     if let Some((host, addresses)) = pinned {
         // Private-network HTTP must never leak through a configured system proxy.
-        builder = builder
-            .no_proxy()
-            .resolve_to_addrs(&host, &addresses);
+        builder = builder.no_proxy().resolve_to_addrs(&host, &addresses);
     }
 
     let client = builder
@@ -140,9 +155,9 @@ fn cached_client(
 fn register_request(id: &str) -> bool {
     if id.is_empty()
         || id.len() > 128
-        || !id.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-')
-        })
+        || !id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-'))
     {
         return false;
     }
@@ -199,8 +214,8 @@ fn parse_headers(raw: &str) -> Result<Vec<(HeaderName, HeaderValue)>, String> {
     if raw.len() > 64 * 1024 {
         return Err("request headers exceed the configured size limit".to_owned());
     }
-    let value: Value = serde_json::from_str(raw)
-        .map_err(|_| "request headers are not valid JSON".to_owned())?;
+    let value: Value =
+        serde_json::from_str(raw).map_err(|_| "request headers are not valid JSON".to_owned())?;
     let object = value
         .as_object()
         .ok_or_else(|| "request headers must be an object".to_owned())?;
@@ -213,8 +228,12 @@ fn parse_headers(raw: &str) -> Result<Vec<(HeaderName, HeaderValue)>, String> {
         let lower = name.to_ascii_lowercase();
         if matches!(
             lower.as_str(),
-            "host" | "connection" | "transfer-encoding" | "content-length" |
-            "proxy-authorization" | "proxy-connection"
+            "host"
+                | "connection"
+                | "transfer-encoding"
+                | "content-length"
+                | "proxy-authorization"
+                | "proxy-connection"
         ) {
             continue;
         }
@@ -223,27 +242,18 @@ fn parse_headers(raw: &str) -> Result<Vec<(HeaderName, HeaderValue)>, String> {
             .ok_or_else(|| format!("header {name} must be a string"))?;
         let header_name = HeaderName::from_bytes(name.as_bytes())
             .map_err(|_| format!("invalid header name: {name}"))?;
-        let header_value = HeaderValue::from_str(text)
-            .map_err(|_| format!("invalid value for header: {name}"))?;
+        let header_value =
+            HeaderValue::from_str(text).map_err(|_| format!("invalid value for header: {name}"))?;
         headers.push((header_name, header_value));
     }
     Ok(headers)
 }
 
 #[cfg(target_os = "android")]
-fn notify_response(
-    vm: &JavaVM,
-    sink: &GlobalRef,
-    status: i32,
-) -> Result<(), String> {
+fn notify_response(vm: &JavaVM, sink: &GlobalRef, status: i32) -> Result<(), String> {
     vm.attach_current_thread(|env| {
         env.with_local_frame(4, |env| {
-            env.call_method(
-                sink.as_obj(),
-                "onResponse",
-                "(I)V",
-                &[JValue::Int(status)],
-            )?;
+            env.call_method(sink.as_obj(), "onResponse", "(I)V", &[JValue::Int(status)])?;
             Ok::<(), jni::errors::Error>(())
         })
     })
@@ -251,11 +261,7 @@ fn notify_response(
 }
 
 #[cfg(target_os = "android")]
-fn notify_chunk(
-    vm: &JavaVM,
-    sink: &GlobalRef,
-    bytes: &[u8],
-) -> Result<(), String> {
+fn notify_chunk(vm: &JavaVM, sink: &GlobalRef, bytes: &[u8]) -> Result<(), String> {
     vm.attach_current_thread(|env| {
         env.with_local_frame(4, |env| {
             let byte_array = env.byte_array_from_slice(bytes)?;
@@ -320,7 +326,10 @@ async fn perform_request(
         result = request.send() => result.map_err(|error| error.to_string())?,
     };
 
-    if response.content_length().is_some_and(|length| length > max_bytes) {
+    if response
+        .content_length()
+        .is_some_and(|length| length > max_bytes)
+    {
         return Err("response exceeds the configured size limit".to_owned());
     }
 
@@ -436,7 +445,10 @@ mod android_jni {
                 let id = env.get_string(&request_id)?.to_string_lossy().into_owned();
                 let url = env.get_string(&url)?.to_string_lossy().into_owned();
                 let method = env.get_string(&method)?.to_string_lossy().into_owned();
-                let headers_json = env.get_string(&headers_json)?.to_string_lossy().into_owned();
+                let headers_json = env
+                    .get_string(&headers_json)?
+                    .to_string_lossy()
+                    .into_owned();
                 let body = env.convert_byte_array(&body)?;
                 if body.len() > 8 * 1024 * 1024 {
                     return env.new_string("request body exceeds the configured size limit");
@@ -448,11 +460,17 @@ mod android_jni {
                     return env.new_string("Rust HTTP JVM is not initialized");
                 };
                 let sink = env.new_global_ref(&sink)?;
-                let state = token_map().lock().ok().and_then(|tokens| tokens.get(&id).cloned());
+                let state = token_map()
+                    .lock()
+                    .ok()
+                    .and_then(|tokens| tokens.get(&id).cloned());
                 let Some(state) = state else {
                     return env.new_string("cancelled");
                 };
-                let _guard = RequestGuard { id: id.clone(), state: state.clone() };
+                let _guard = RequestGuard {
+                    id: id.clone(),
+                    state: state.clone(),
+                };
                 let token = state.cancellation.clone();
                 let max_bytes = if max_bytes <= 0 {
                     DEFAULT_MAX_RESPONSE_BYTES
@@ -464,24 +482,23 @@ mod android_jni {
                 } else {
                     timeout_ms as u64
                 };
-                let result = runtime()
-                    .and_then(|rt| {
-                        rt.block_on(async move {
-                            tokio::spawn(perform_request(
-                                url,
-                                method,
-                                headers_json,
-                                body,
-                                max_bytes,
-                                timeout_ms,
-                                token,
-                                vm,
-                                sink,
-                            ))
-                            .await
-                            .map_err(|error| format!("Rust HTTP task failed: {error}"))?
-                        })
-                    });
+                let result = runtime().and_then(|rt| {
+                    rt.block_on(async move {
+                        tokio::spawn(perform_request(
+                            url,
+                            method,
+                            headers_json,
+                            body,
+                            max_bytes,
+                            timeout_ms,
+                            token,
+                            vm,
+                            sink,
+                        ))
+                        .await
+                        .map_err(|error| format!("Rust HTTP task failed: {error}"))?
+                    })
+                });
                 env.new_string(result.err().unwrap_or_default())
             })
             .resolve::<ThrowRuntimeExAndDefault>()
@@ -525,7 +542,12 @@ mod tests {
     #[test]
     fn stale_request_guard_cannot_remove_a_replacement_request() {
         assert!(register_request("bridge.reused"));
-        let first_state = token_map().lock().unwrap().get("bridge.reused").unwrap().clone();
+        let first_state = token_map()
+            .lock()
+            .unwrap()
+            .get("bridge.reused")
+            .unwrap()
+            .clone();
         let first_guard = RequestGuard {
             id: "bridge.reused".to_owned(),
             state: first_state,
@@ -533,10 +555,20 @@ mod tests {
 
         cancel_request("bridge.reused");
         assert!(register_request("bridge.reused"));
-        let replacement = token_map().lock().unwrap().get("bridge.reused").unwrap().clone();
+        let replacement = token_map()
+            .lock()
+            .unwrap()
+            .get("bridge.reused")
+            .unwrap()
+            .clone();
 
         drop(first_guard);
-        let current = token_map().lock().unwrap().get("bridge.reused").unwrap().clone();
+        let current = token_map()
+            .lock()
+            .unwrap()
+            .get("bridge.reused")
+            .unwrap()
+            .clone();
         assert!(Arc::ptr_eq(&current, &replacement));
         cancel_request("bridge.reused");
     }
