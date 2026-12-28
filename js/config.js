@@ -55,30 +55,12 @@ const RETIRED_PROXY_CONFIG_FIELDS = [
     'gpUrl', 'gpToken', 'gpModel', 'gpModels', 'gpBad'
 ];
 const RETIRED_PROXY_VAULT_FIELDS = ['claude_proxy_token', 'gp_token'];
-function pruneRetiredProxySettings() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
-        let changed = false;
-        for (const key of RETIRED_PROXY_CONFIG_FIELDS) {
-            if (Object.prototype.hasOwnProperty.call(saved, key)) {
-                delete saved[key];
-                changed = true;
-            }
-        }
-        if (saved.provider === 'claude' || saved.provider === 'gemini-proxy') {
-            saved.provider = 'gemini';
-            changed = true;
-        }
-        // Do not rewrite the whole config while active provider keys are still awaiting Native Vault migration.
-        const pendingProviderSecrets = ['apiKey', 'ninearmApiKey'].some((field) => {
-            const value = saved[field];
-            return typeof value === 'string' && value.length > 0 && value !== '••••(ตู้นิรภัย)';
-        });
-        if (changed && !pendingProviderSecrets) localStorage.setItem(CFG_KEY, JSON.stringify(saved));
-    } catch (_) { /* A malformed settings record is handled by getCfg defaults. */ }
+// The old Claude proxy unlock flag is no longer used. Retired config fields are
+// filtered by getCfg() and persisted only through setCfg() after Native Vault is ready.
+function clearRetiredProxyUnlockState() {
     try { localStorage.removeItem('nino.claude.unlocked'); } catch (_) { }
 }
+clearRetiredProxyUnlockState();
 function pruneRetiredProxyVaultCredentials() {
     const native = window.ninoNative;
     if (!native || !native.keyVault || typeof native.vaultDel !== 'function') return;
@@ -89,7 +71,6 @@ function pruneRetiredProxyVaultCredentials() {
         } catch (_) { /* A retired secret must not block active providers. */ }
     }
 }
-pruneRetiredProxySettings();
 
 // คีย์ Gemini อยู่ในตู้นิรภัยของเครื่อง (bridge 8) เมื่อค่าใน cfg เป็นตัวแทนนี้ ค่าจริงไม่ถูกเก็บใน localStorage
 const KEY_PH = '••••(ตู้นิรภัย)';
@@ -198,12 +179,12 @@ function geminiFetch(url, opts, key) {
 }
 // เมื่อเปิดแอปแล้วรู้ว่ารองรับตู้นิรภัย ย้ายคีย์เดิมที่ค้างใน localStorage เข้าตู้
 window.addEventListener('ninoKeyVault', () => {
-    pruneRetiredProxySettings();
     pruneRetiredProxyVaultCredentials();
     try {
+        // getCfg() strips retired proxy fields. Always persist the sanitized config
+        // after Vault readiness so active provider keys are migrated before storage.
         const c = getCfg();
-        if (VAULT_FIELDS.some(f => c[f.field] && c[f.field] !== KEY_PH))
-            Promise.resolve(setCfg(c)).catch(e => window.dispatchEvent(new CustomEvent('ninoVaultError', { detail: String(e && e.message || e) })));
+        Promise.resolve(setCfg(c)).catch(e => window.dispatchEvent(new CustomEvent('ninoVaultError', { detail: String(e && e.message || e) })));
     } catch (e) {
         window.dispatchEvent(new CustomEvent('ninoVaultError', { detail: String(e && e.message || e) }));
     }
