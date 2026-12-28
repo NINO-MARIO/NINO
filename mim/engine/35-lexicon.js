@@ -52,10 +52,20 @@
     return ends;
   }
   function rustCodePointEnds(s, utf16Ends) {
-    const chars = Array.from(s), boundary = new Map([[0, 0]]), starts = [];
+    const chars = Array.from(s);
+    const boundary = new Uint32Array(s.length + 1);
     let offset = 0;
-    chars.forEach((ch, i) => { starts.push(offset); offset += ch.length; boundary.set(offset, i + 1); });
-    return Uint32Array.from(starts.map((start, i) => boundary.get(utf16Ends[start]) || i + 1));
+    for (let i = 0; i < chars.length; i++) {
+      offset += chars[i].length;
+      boundary[offset] = i + 1;
+    }
+    const ends = new Uint32Array(chars.length);
+    offset = 0;
+    for (let i = 0; i < chars.length; i++) {
+      ends[i] = boundary[utf16Ends[offset]] || i + 1;
+      offset += chars[i].length;
+    }
+    return ends;
   }
 
   function clusterEnds(s) {
