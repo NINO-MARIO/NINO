@@ -153,3 +153,98 @@ This note supplements the historical snapshot and the earlier continuation above
 - Issue #250 remains open for the distinct server-side `main` ruleset/promotion-governance gap. The PR-level trusted Check Runs loop is operational. Runner benchmarking is optional and not a PR admission prerequisite.
 
 Do not use this continuation note as live CI evidence. Re-fetch current PR heads, base SHAs, changed-file lists, check-runs, and branch/ruleset state before any merge or promotion.
+
+
+---
+
+## Draft inventory snapshot — 2026-12-29
+
+**Purpose:** preserve the historical Draft records discovered during the 2026-12-29 consolidation audit. This is an archival inventory, not a task queue and not a statement that every item should be merged. Re-fetch live GitHub metadata, ancestry, changed paths, and current-tree content before acting on any row.
+
+- Search result: 75 Draft PR records in `NINO-MARIO/NINO` at 2026-12-28T23:29:54.384Z.
+- State at capture: 1 open Draft (#529), 74 closed Drafts; #387 is verified merged. The remaining closed records must not be presumed merged or lost.
+- Live `main` at audit: `36d94b617542641770b5264bcc19ed0d756ccd1c`.
+- Current integration: PR #528 is the existing non-Draft integration point for Blood WASM + Native LLM. The 12 changed paths in #529 are represented in #528; #528 adds additional SHA-256 verification in the Android model lifecycle files. The PR histories are not the same ancestry: #529's head is not an ancestor of #528, so do not merge #529 independently or close it until the final tree and exact-head validation are confirmed.
+- Verified historical examples:
+  - #387 is merged.
+  - #482 is closed-unmerged, but its head commit is an ancestor of current `main` (compare reports 0 commits ahead / 514 behind); its content may have arrived through another delivery, so check current tree before classifying it as still active.
+  - Several older Draft branches are deeply stale and manually stacked. Examples #391–#398 are based on other feature branches; their heads are hundreds of commits behind current `main` and have independent commits. Do not merge those branch tips wholesale.
+  - The closed Drafts are retained as audit records. This inventory does not authorize reopening, deleting, cherry-picking, or merging any of them.
+
+| PR | Draft title | State at capture |
+|---|---|---|
+| [#529](https://github.com/NINO-MARIO/NINO/pull/529) | feat(android): add native LLM library and background downloads | Open Draft |
+| [#482](https://github.com/NINO-MARIO/NINO/pull/482) | Improve NINO knowledge archive search and integrity checks | Closed Draft |
+| [#471](https://github.com/NINO-MARIO/NINO/pull/471) | fix(ci): bound Flux-Sim ADB calls after emulator disconnect | Closed Draft |
+| [#470](https://github.com/NINO-MARIO/NINO/pull/470) | docs(state): refresh live PR and build evidence after PR 468 | Closed Draft |
+| [#469](https://github.com/NINO-MARIO/NINO/pull/469) | test(ci): establish trusted script-admission baseline for PR 464 | Closed Draft |
+| [#464](https://github.com/NINO-MARIO/NINO/pull/464) | chore: fix manifest drift (#363), move Issues into repo archive, revert version to 1.0.0 | Closed Draft |
+| [#451](https://github.com/NINO-MARIO/NINO/pull/451) | feat(house): add read-only NINO Data Observatory | Closed Draft |
+| [#450](https://github.com/NINO-MARIO/NINO/pull/450) | test: guard Skill.md path references against checker false positives | Closed Draft |
+| [#448](https://github.com/NINO-MARIO/NINO/pull/448) | feat(runtime): enforce Browserless control-plane origin policy | Closed Draft |
+| [#443](https://github.com/NINO-MARIO/NINO/pull/443) | feat(ci): add documentation impact and workflow failure reporting | Closed Draft |
+| [#442](https://github.com/NINO-MARIO/NINO/pull/442) | feat(multi-brain): add current-main deterministic Math Brain adapter | Closed Draft |
+| [#420](https://github.com/NINO-MARIO/NINO/pull/420) | docs(runtime): preserve full capabilities with layered safety | Closed Draft |
+| [#419](https://github.com/NINO-MARIO/NINO/pull/419) | docs: preserve full runtime capabilities with layered safety | Closed Draft |
+| [#415](https://github.com/NINO-MARIO/NINO/pull/415) | feat(runtime): add persistent command-base agent core | Closed Draft |
+| [#414](https://github.com/NINO-MARIO/NINO/pull/414) | ci: add PR freshness watchdog and recovery guard | Closed Draft |
+| [#413](https://github.com/NINO-MARIO/NINO/pull/413) | docs: refresh Multi-Brain audit on current CI base | Closed Draft |
+| [#409](https://github.com/NINO-MARIO/NINO/pull/409) | feat(operator): consolidate Terminal Agent and GitHub engineering conveyor | Closed Draft |
+| [#398](https://github.com/NINO-MARIO/NINO/pull/398) | feat(conveyor): add self-bottleneck detection and safe autonomy policy | Closed Draft |
+| [#397](https://github.com/NINO-MARIO/NINO/pull/397) | feat(security): isolate Terminal Agent external data from task authority | Closed Draft |
+| [#396](https://github.com/NINO-MARIO/NINO/pull/396) | fix(security): prevent direct default-branch commits from the app GitHub Agent | Closed Draft |
+| [#395](https://github.com/NINO-MARIO/NINO/pull/395) | feat(security): establish AI input trust and Terminal Agent action boundaries | Closed Draft |
+| [#394](https://github.com/NINO-MARIO/NINO/pull/394) | feat(conveyor): distinguish native GitHub stacks from manual PR chains | Closed Draft |
+| [#393](https://github.com/NINO-MARIO/NINO/pull/393) | feat(operator): add conveyor execution fencing and idempotent recovery | Closed Draft |
+| [#392](https://github.com/NINO-MARIO/NINO/pull/392) | feat(operator): add multi-mechanism repository topology planner | Closed Draft |
+| [#391](https://github.com/NINO-MARIO/NINO/pull/391) | feat(operator): add cross-session repository continuity system | Closed Draft |
+| [#389](https://github.com/NINO-MARIO/NINO/pull/389) | test: consolidate trusted cache and session baseline evidence | Closed Draft |
+| [#387](https://github.com/NINO-MARIO/NINO/pull/387) | data: establish governed synthetic routing corpus v1 | Merged |
+| [#386](https://github.com/NINO-MARIO/NINO/pull/386) | feat: add conservative local specialist dispatcher | Closed Draft |
+| [#383](https://github.com/NINO-MARIO/NINO/pull/383) | feat: add evidence-based YES NO UNKNOWN Brain | Closed Draft |
+| [#382](https://github.com/NINO-MARIO/NINO/pull/382) | feat: add deterministic local Math Brain adapter | Closed Draft |
+| [#381](https://github.com/NINO-MARIO/NINO/pull/381) | docs: refresh Multi-Brain runtime audit and next implementation slice | Closed Draft |
+| [#380](https://github.com/NINO-MARIO/NINO/pull/380) | feat(language): add Vaelthir creator language mode | Closed Draft |
+| [#362](https://github.com/NINO-MARIO/NINO/pull/362) | feat(worker): implement durable read-only background task intake | Closed Draft |
+| [#360](https://github.com/NINO-MARIO/NINO/pull/360) | docs(worker): decide no-cost durable background worker architecture | Closed Draft |
+| [#350](https://github.com/NINO-MARIO/NINO/pull/350) | fix(orchestrator): prevent duplicate tool execution after interrupted sessions | Closed Draft |
+| [#308](https://github.com/NINO-MARIO/NINO/pull/308) | docs: define bounded Clone Thinking Council architecture | Closed Draft |
+| [#294](https://github.com/NINO-MARIO/NINO/pull/294) | fix(ci): provide PR base SHA to trusted admission step | Closed Draft |
+| [#293](https://github.com/NINO-MARIO/NINO/pull/293) | docs(admission): correct trusted boundary and scheduler status | Closed Draft |
+| [#292](https://github.com/NINO-MARIO/NINO/pull/292) | feat(admission): bootstrap trusted scheduler from current main | Closed Draft |
+| [#266](https://github.com/NINO-MARIO/NINO/pull/266) | feat(android): add secure OpenAI Responses API provider | Closed Draft |
+| [#265](https://github.com/NINO-MARIO/NINO/pull/265) | fix(android): prevent duplicate native chat work across WebView restarts | Closed Draft |
+| [#264](https://github.com/NINO-MARIO/NINO/pull/264) | docs(security): define trusted admission gate boundary | Closed Draft |
+| [#263](https://github.com/NINO-MARIO/NINO/pull/263) | fix(ci): summarize APK metadata in a subsequent step | Closed Draft |
+| [#262](https://github.com/NINO-MARIO/NINO/pull/262) | feat(admission): bootstrap trusted parallel scheduler without activation | Closed Draft |
+| [#261](https://github.com/NINO-MARIO/NINO/pull/261) | feat(admission): activate trusted parallel post-metadata gates | Closed Draft |
+| [#260](https://github.com/NINO-MARIO/NINO/pull/260) | test(admission): integrate scheduler suite into existing trusted test harness | Closed Draft |
+| [#259](https://github.com/NINO-MARIO/NINO/pull/259) | fix(admission): reject symlinked evidence output paths | Closed Draft |
+| [#258](https://github.com/NINO-MARIO/NINO/pull/258) | fix(admission): canonicalize scheduler evidence output paths | Closed Draft |
+| [#257](https://github.com/NINO-MARIO/NINO/pull/257) | fix(admission): verify clean worktrees around parallel gates | Closed Draft |
+| [#256](https://github.com/NINO-MARIO/NINO/pull/256) | feat: harden parallel admission scheduler and evidence accounting | Closed Draft |
+| [#255](https://github.com/NINO-MARIO/NINO/pull/255) | ci: wire admission scheduler regression suite into trusted candidate workflow | Closed Draft |
+| [#254](https://github.com/NINO-MARIO/NINO/pull/254) | docs: add NINO architecture and integration map | Closed Draft |
+| [#252](https://github.com/NINO-MARIO/NINO/pull/252) | [Draft] Add NINO DEATH CODE charter and README entry | Closed Draft |
+| [#249](https://github.com/NINO-MARIO/NINO/pull/249) | feat(collaboration): add opt-in Claude Code same-task inbox bridge | Closed Draft |
+| [#246](https://github.com/NINO-MARIO/NINO/pull/246) | feat: add fail-closed file guardrails and safe integration checks | Closed Draft |
+| [#245](https://github.com/NINO-MARIO/NINO/pull/245) | fix(collab): restore same-task collaboration guard | Closed Draft |
+| [#228](https://github.com/NINO-MARIO/NINO/pull/228) | docs(house): define Worker Coordination v1 contract | Closed Draft |
+| [#225](https://github.com/NINO-MARIO/NINO/pull/225) | feat(skills): add evidence-backed skill candidate matching | Closed Draft |
+| [#221](https://github.com/NINO-MARIO/NINO/pull/221) | feat: add deterministic machine-readable NINO System Map | Closed Draft |
+| [#220](https://github.com/NINO-MARIO/NINO/pull/220) | fix(ci): repair Android APK metadata summary step | Closed Draft |
+| [#218](https://github.com/NINO-MARIO/NINO/pull/218) | docs: connect RepoScout to NINO intelligence fabric phase 1 | Closed Draft |
+| [#217](https://github.com/NINO-MARIO/NINO/pull/217) | docs: define Claude.ai-first NINO Team Remote MCP gateway | Closed Draft |
+| [#216](https://github.com/NINO-MARIO/NINO/pull/216) | docs: correct current Multi-Brain runtime reachability audit | Closed Draft |
+| [#214](https://github.com/NINO-MARIO/NINO/pull/214) | fix(house): enforce context package evidence consistency | Closed Draft |
+| [#213](https://github.com/NINO-MARIO/NINO/pull/213) | feat(house): add in-process perspective log and call-budget primitive | Closed Draft |
+| [#212](https://github.com/NINO-MARIO/NINO/pull/212) | docs: preserve ChatGPT review checkpoint for perspective budget | Closed Draft |
+| [#201](https://github.com/NINO-MARIO/NINO/pull/201) | house: show queued and running main CI status | Closed Draft |
+| [#199](https://github.com/NINO-MARIO/NINO/pull/199) | Add GitHub Commander skill for evidence-based PR coordination | Closed Draft |
+| [#196](https://github.com/NINO-MARIO/NINO/pull/196) | fix(ci): build a genuinely installable NINO debug APK | Closed Draft |
+| [#194](https://github.com/NINO-MARIO/NINO/pull/194) | docs(android): add physical ARM64 cancellation test checklist | Closed Draft |
+| [#193](https://github.com/NINO-MARIO/NINO/pull/193) | feat: integrate NINO Multi-Brain and native request safety | Closed Draft |
+| [#192](https://github.com/NINO-MARIO/NINO/pull/192) | fix(android): enforce unique in-flight native bridge request IDs | Closed Draft |
+| [#191](https://github.com/NINO-MARIO/NINO/pull/191) | fix: harden native bridge request id ownership | Closed Draft |
+| [#177](https://github.com/NINO-MARIO/NINO/pull/177) | security: bound GitHub grep regex complexity (rebased) | Closed Draft |
+| [#176](https://github.com/NINO-MARIO/NINO/pull/176) | security: bound GitHub grep regex complexity | Closed Draft |

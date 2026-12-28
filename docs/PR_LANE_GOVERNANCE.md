@@ -110,3 +110,19 @@ Use the canonical [Capability Preservation & Continuous Advancement Policy](CAPA
 - A report that names a next action must be followed by that action in the same session unless a concrete blocker exists; then continue independent safe work.
 
 These rules reduce coordination overhead; they do not weaken isolation, review, branch protection, or CI requirements.
+
+
+## 9. Owner-directed consolidated delivery mode
+
+When the repository owner explicitly requests a consolidated delivery batch:
+
+- Treat the freshly fetched live `main` SHA as the only development baseline. Record the full SHA and observation time before any write; a chat summary, Draft branch, old checkpoint, or remembered PR is never a substitute.
+- Reuse the existing compatible integration PR/branch when one exists and its base is current. Extend that single delivery unit for related work instead of creating a PR or Draft for every subsystem, file group, or incremental fix.
+- A single integration PR may span technical lanes only when the changes serve one coherent owner-requested outcome, share the same acceptance boundary, and can be verified together. Split only when independent ownership, security authority, deployment/release timing, or incompatible validation genuinely requires isolation.
+- Do not create placeholder Drafts. Do not create a new PR merely to report progress or move a small subtask. Keep the integration branch current with live `main` and rerun exact-head checks after every head change.
+- Inventory every existing open and closed Draft before deciding what to port. A closed Draft is not proof that its content was merged, abandoned, or obsolete. Verify the PR's `merged` field, commit ancestry, current-tree content, and any replacement implementation. Preserve its history and useful unique work until that review is complete.
+- Never merge an old Draft branch wholesale when its base is stale or stacked on another feature branch. Port only still-valid, non-duplicated changes onto the current-main integration branch, then test the resulting combined behavior.
+- **Direct commits to `main` remain prohibited by §3 and by the canonical Terminal Agent policy.** This consolidated mode changes the number of delivery units, not the branch-protection or authorization boundary. Only the repository owner may revise that policy and the actual GitHub protection settings; no agent may bypass them.
+- Do not close or delete an existing Draft merely because its content was copied. Close it only after exact content/ancestry verification and an authorized disposition.
+
+This mode is the default interpretation of an explicit request to consolidate work without creating new PRs or Drafts. It preserves one integration point while keeping `main` authoritative.
