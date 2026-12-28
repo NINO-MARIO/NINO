@@ -22,14 +22,14 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8'), ctx, { filename: 'js/config.js' });
-const run = source => vm.runInContext(source, ctx);
+const evaluate = source => vm.runInContext(source, ctx);
 let pass = 0, fail = 0;
 function check(name, condition, detail) {
     if (condition) pass++;
     else { fail++; console.log('FAIL ' + name + (detail ? ' :: ' + detail : '')); }
 }
 function valid(field, url, canonical) {
-    const parsed = JSON.parse(run(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`));
+    const parsed = JSON.parse(evaluate(`JSON.stringify(validateProviderEndpoint(${JSON.stringify(field)}, ${JSON.stringify(url)}))`));
     check(field + ' accepts approved URL ' + url, parsed.ok && parsed.url === canonical, JSON.stringify(parsed));
 }
 function denied(field, url) {
@@ -37,7 +37,6 @@ function denied(field, url) {
     check(field + ' rejects retired or unapproved endpoint ' + url, !parsed.ok && !!parsed.message, JSON.stringify(parsed));
 }
 
-(async () => {
     valid('ninearmBaseUrl', 'https://gateway.9arm.co/v1/', 'https://gateway.9arm.co/v1');
     denied('ninearmBaseUrl', 'https://gateway.9arm.co/');
     denied('ninearmBaseUrl', 'https://gateway.9arm.co/v2');
@@ -65,7 +64,7 @@ function denied(field, url) {
         gpBad: ['old-model']
     }));
     localStorage.setItem('nino.claude.unlocked', '1');
-    let migrated = JSON.parse(run('JSON.stringify(getCfg())'));
+    let migrated = JSON.parse(evaluate('JSON.stringify(getCfg())'));
     const legacyFields = ['claudeProxyUrl', 'claudeProxyToken', 'claudeModel', 'gpUrl', 'gpToken', 'gpModel', 'gpModels', 'gpBad'];
     check('legacy Gemini-proxy provider migrates to direct Gemini', migrated.provider === 'gemini');
     check('direct Gemini key and 9arm endpoint survive migration', migrated.apiKey === 'GEMINI-MIGRATION-TEST-KEY' && migrated.ninearmBaseUrl === 'https://gateway.9arm.co/v1');
