@@ -248,3 +248,30 @@ Do not use this continuation note as live CI evidence. Re-fetch current PR heads
 | [#191](https://github.com/NINO-MARIO/NINO/pull/191) | fix: harden native bridge request id ownership | Closed Draft |
 | [#177](https://github.com/NINO-MARIO/NINO/pull/177) | security: bound GitHub grep regex complexity (rebased) | Closed Draft |
 | [#176](https://github.com/NINO-MARIO/NINO/pull/176) | security: bound GitHub grep regex complexity | Closed Draft |
+
+
+## Live Draft inventory checkpoint — 2026-12-29 (UTC+7)
+
+This section supersedes any older status labels above for the Drafts listed here. It is a point-in-time inventory, not permission to merge stale branches wholesale. Current development remains based on live `main`; the single consolidation delivery unit is PR #528. No new PR or Draft was created for this batch.
+
+| PR | Current GitHub state | Capability / disposition in this batch |
+|---|---|---|
+| #529 | Open · Draft · unmerged | Native LLM Library. Its Android and JS implementation files plus admission-policy entries were copied into #528 and compared against the source branch. Keep the source Draft open as provenance until #528 is merged and its final tree is verified; do not merge #529 separately. |
+| #482 | Closed · Draft · unmerged | Knowledge archive search/integrity. Not imported wholesale; requires current-main content-level deduplication before any port. |
+| #471 | Closed · Draft · unmerged | Flux-Sim ADB disconnect guard. Preserve as historical source; do not restore emulator workflows or API 34/35 merge gates against the owner's instruction. Review only non-emulator safety fixes for relevance. |
+| #470 | Closed · Draft · unmerged | Generated state/status snapshot. Do not copy stale generated files; regenerate from current sources if a current snapshot is needed. |
+| #469 | Closed · Draft · unmerged | Trusted script-admission baseline. Compare against the current trusted-base admission workflow and port only missing tests or policy improvements. |
+| #464 | Closed · Draft · unmerged | Manifest drift / repository archive. Reconcile each change with current generated manifests and archive state; do not copy generated snapshots. |
+| #451 | Closed · Draft · unmerged | Read-only Data Observatory. Review whether its capability is already present or superseded before porting. |
+| #450 | Closed · Draft · unmerged | Skill.md path-reference regression guard. Review for unique test coverage; port only if current checker lacks it. |
+| #448 | Closed · Draft · unmerged | Browserless control-plane origin policy. Security-sensitive; compare against current egress/origin enforcement before any port. |
+| #443 | Closed · Draft · unmerged | Documentation impact / workflow failure reporting. Review current CI reporting before porting to avoid duplicate workflows. |
+| #442 | Closed · Draft · unmerged | Deterministic Math Brain adapter. Compare with current Math Brain and specialist-dispatch implementation; port only unique behavior and tests. |
+
+### Inventory invariants
+
+- Count at this checkpoint: **11 Draft PRs** — 1 open Draft (#529) and 10 closed-unmerged Drafts.
+- None of the 10 closed Drafts is considered merged merely because a similar feature exists. Each requires file/content and ancestry evidence before final disposition.
+- #529's source content has been integrated into the #528 working tree, but the source PR's commit ancestry is not part of #528. This is an intentional provenance hold, not a forgotten item.
+- The remaining 10 Drafts are queued for selective content-level review against live `main`; this checkpoint prevents them from disappearing from the consolidation plan.
+- Never force-push, delete branches, reopen Drafts, or close #529 as a substitute for verification.
