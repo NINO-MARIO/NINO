@@ -77,6 +77,18 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "service-worker.js",
+      "change": "M",
+      "purpose": "Pre-cache the packaged MiM Rust JavaScript binding and WebAssembly binary so the local Rust lexicon is available after an offline-first install or OTA update.",
+      "rationale": "The Rust binding is dynamically imported and the WASM binary is fetched by that binding; neither is a script tag, so the service worker must explicitly include both assets in its install cache.",
+      "reuse_check": "Extends the existing BASE_ASSETS list and existing service-worker install cache; does not create another cache, worker, or online dependency.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
