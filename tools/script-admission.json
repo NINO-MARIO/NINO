@@ -1376,6 +1376,50 @@
       "tests": [
         "tools/test/merge-guard.test.js"
       ]
+    },
+    {
+      "path": "js/local-llm.js",
+      "change": "M",
+      "purpose": "Add ADTRA-derived runtime failure classification and explicit native model compatibility states to NINO's existing local LLM path.",
+      "rationale": "A downloadable model is not proof of runtime compatibility; classify memory, device-loss and context failures without replacing the existing llama.cpp backend.",
+      "reuse_check": "Extends the existing local LLM error path and model status API; does not add a second inference runtime or model catalog.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/ui-input.js",
+      "change": "M",
+      "purpose": "Connect the already-ported ADTRA brain memory and teaching intents to actual user chat input.",
+      "rationale": "The brain module was loaded but its onUserText handler was not called, so remember/teach intents remained dormant.",
+      "reuse_check": "Calls the existing ninoBrain singleton once at the chat input boundary; does not add another memory store or alter roleplay routing.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/orchestrator-core.js",
+      "change": "M",
+      "purpose": "Inject relevant local brain memories and deterministic offline calculator/date/unit facts into the existing orchestrator system prompt.",
+      "rationale": "The ADTRA-derived brain and offline agent modules were present but their promptBlock outputs were not connected to the live orchestration path.",
+      "reuse_check": "Uses the existing ninoBrain and ninoAgentOffline singletons; does not add new tools, network requests, or duplicate retrieval stores.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/agent-online.js",
+      "change": "M",
+      "purpose": "Activate the existing ADTRA-derived allowlisted online fact tools only for current weather, currency, place and explicit web/wiki lookup intents, and retain source URLs in prompt context.",
+      "rationale": "The online agent was loaded but never called by the live orchestrator; broad generic 'what is' questions must not silently send arbitrary text to external services.",
+      "reuse_check": "Reuses the existing five-host allowlist, nine-second timeout and source records; no new provider, host, credential or network backend.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
     }
   ],
   "policy_base_ref": "main",
