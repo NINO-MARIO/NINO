@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:32:16.606Z",
+  "generatedAt": "2026-12-28T09:34:37.795Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -31,12 +31,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "b5ecb98",
-      "fullSha": "b5ecb989422ffb7994c422989d36e56a0c0d057c",
-      "date": "2026-12-28T16:31:05+07:00",
-      "subject": "Refresh generated metadata before candidate validation"
+      "sha": "4c68901",
+      "fullSha": "4c68901320744ad86ced411eadeb57b2099bbb4a",
+      "date": "2026-12-28T16:33:31+07:00",
+      "subject": "Fix provider regression test runner export"
     },
     "recent": [
+      {
+        "sha": "4c689013",
+        "date": "2026-12-28T16:33:31+07:00",
+        "subject": "Fix provider regression test runner export"
+      },
+      {
+        "sha": "e321db79",
+        "date": "2026-12-28T09:32:19Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "b5ecb989",
         "date": "2026-12-28T16:31:05+07:00",
@@ -51,16 +61,6 @@
         "sha": "f1a7f195",
         "date": "2026-12-28T16:28:16+07:00",
         "subject": "Fix Agent Sentinel content-type validation"
-      },
-      {
-        "sha": "14ac1f2b",
-        "date": "2026-12-28T16:27:02+07:00",
-        "subject": "Separate Agent Sentinel from retired LLM proxy"
-      },
-      {
-        "sha": "5070a4d7",
-        "date": "2026-12-28T09:21:28Z",
-        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
       }
     ],
     "remote": {
@@ -93,8 +93,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "9f73718",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52266845114",
-        "createdAt": "2026-12-28T09:31:58Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52267226716",
+        "createdAt": "2026-12-28T09:34:19Z"
       },
       {
         "name": "NINO Required CodeQL",
@@ -161,7 +161,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2026-12-28T09:32:16.606Z",
+    "observedAt": "2026-12-28T09:34:37.795Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."
