@@ -128,8 +128,8 @@ check('any observed NDS workflow result requires the complete browser and real-c
   assert.strictEqual(judge(partial).ok, false, 'a single observed NDS check must not hide missing matrix results');
   assert.strictEqual(judge(allRequired(true)).ok, true);
   for (const name of NDS_REQUIRED_CHECKS) {
-    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
-    assert.strictEqual(judge(allRequired(false, true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
+    assert.strictEqual(judge(allRequired(true).map(x => x.name === name ? run(name, 'completed', 'failure') : x)).ok, false, name);
+    assert.strictEqual(judge(allRequired(true).map(x => x.name === name ? run(name, 'in_progress', null) : x)).ok, false, name + ' pending');
   }
 });
 check('explicit false or unknown GitHub mergeability is rejected when supplied', () => {
