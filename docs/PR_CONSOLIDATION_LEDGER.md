@@ -250,28 +250,36 @@ Do not use this continuation note as live CI evidence. Re-fetch current PR heads
 | [#176](https://github.com/NINO-MARIO/NINO/pull/176) | security: bound GitHub grep regex complexity | Closed Draft |
 
 
-## Live Draft inventory checkpoint — 2026-12-29 (UTC+7)
+## Complete Draft inventory checkpoint — 2026-12-29 (UTC+7)
 
-This section supersedes any older status labels above for the Drafts listed here. It is a point-in-time inventory, not permission to merge stale branches wholesale. Current development remains based on live `main`; the single consolidation delivery unit is PR #528. No new PR or Draft was created for this batch.
+**Full remote pagination completed:** GitHub closed-PR pages 1–6 were read (510 records total; final page contained 10), and open PRs were read separately. This replaces the earlier incomplete 11-item checkpoint.
 
-| PR | Current GitHub state | Capability / disposition in this batch |
-|---|---|---|
-| #529 | Open · Draft · unmerged | Native LLM Library. Its Android and JS implementation files plus admission-policy entries were copied into #528 and compared against the source branch. Keep the source Draft open as provenance until #528 is merged and its final tree is verified; do not merge #529 separately. |
-| #482 | Closed · Draft · unmerged | Knowledge archive search/integrity. Not imported wholesale; requires current-main content-level deduplication before any port. |
-| #471 | Closed · Draft · unmerged | Flux-Sim ADB disconnect guard. Preserve as historical source; do not restore emulator workflows or API 34/35 merge gates against the owner's instruction. Review only non-emulator safety fixes for relevance. |
-| #470 | Closed · Draft · unmerged | Generated state/status snapshot. Do not copy stale generated files; regenerate from current sources if a current snapshot is needed. |
-| #469 | Closed · Draft · unmerged | Trusted script-admission baseline. Compare against the current trusted-base admission workflow and port only missing tests or policy improvements. |
-| #464 | Closed · Draft · unmerged | Manifest drift / repository archive. Reconcile each change with current generated manifests and archive state; do not copy generated snapshots. |
-| #451 | Closed · Draft · unmerged | Read-only Data Observatory. Review whether its capability is already present or superseded before porting. |
-| #450 | Closed · Draft · unmerged | Skill.md path-reference regression guard. Review for unique test coverage; port only if current checker lacks it. |
-| #448 | Closed · Draft · unmerged | Browserless control-plane origin policy. Security-sensitive; compare against current egress/origin enforcement before any port. |
-| #443 | Closed · Draft · unmerged | Documentation impact / workflow failure reporting. Review current CI reporting before porting to avoid duplicate workflows. |
-| #442 | Closed · Draft · unmerged | Deterministic Math Brain adapter. Compare with current Math Brain and specialist-dispatch implementation; port only unique behavior and tests. |
+- **75 Draft PRs found in total:** 74 closed Draft PRs plus 1 currently open Draft.
+- **73 closed-unmerged Drafts:** preserve as historical source material; none is automatically approved for wholesale merge.
+- **1 closed-and-merged Draft:** #387; verify by its actual merge record, not by this ledger.
+- **1 open Draft:** #529 (Native LLM Library), whose relevant source files are already represented in the #528 integration tree; keep it open as provenance until #528 has been merged and verified.
+- The only active non-Draft PR at this checkpoint is #528, the single consolidated delivery unit.
 
-### Inventory invariants
+### Complete PR-number index
 
-- Count at this checkpoint: **11 Draft PRs** — 1 open Draft (#529) and 10 closed-unmerged Drafts.
-- None of the 10 closed Drafts is considered merged merely because a similar feature exists. Each requires file/content and ancestry evidence before final disposition.
-- #529's source content has been integrated into the #528 working tree, but the source PR's commit ancestry is not part of #528. This is an intentional provenance hold, not a forgotten item.
-- The remaining 10 Drafts are queued for selective content-level review against live `main`; this checkpoint prevents them from disappearing from the consolidation plan.
-- Never force-push, delete branches, reopen Drafts, or close #529 as a substitute for verification.
+| Disposition | PR numbers |
+|---|---|
+| Open Draft; source content represented in #528, ancestry not merged | **#529** |
+| Closed Draft, unmerged; still requires content-level reconciliation against live `main` | **#482, #471, #470, #469, #464, #451, #450, #448, #443, #442, #420, #419, #415, #414, #413, #409, #398, #397, #396, #395, #394, #393, #392, #391, #389, #386, #383, #382, #381, #380, #362, #360, #350, #308, #294, #293, #292, #266, #265, #264, #263, #262, #261, #260, #259, #258, #257, #256, #255, #254, #252, #249, #246, #245, #228, #225, #221, #220, #218, #217, #216, #214, #213, #212, #201, #199, #196, #194, #193, #192, #191, #177, #176** |
+| Closed Draft, merged | **#387** |
+
+### Consolidation rules for every indexed Draft
+
+1. Start from the live `main` SHA; never use an old Draft head as the development base.
+2. Inspect the PR's complete changed-file list, patch, commit ancestry, and current-main implementation. Classify each capability as already present, partially present, unique and still valid, obsolete, or unsafe.
+3. Port only verified unique changes into PR #528. Do not merge stale branch histories or recreate a sub-PR/Draft.
+4. Keep historical source PRs and branches intact until the port is verified. Do not close, delete, or force-push as a substitute for review.
+5. After each coherent port, run relevant regressions and the full exact-head CI. A copied file is not proof of behavior.
+6. If a Draft requires a separate security authority, incompatible release boundary, or independent owner approval, record that exception instead of silently bundling it.
+
+### Current delivery evidence
+
+- Integration PR: [#528](https://github.com/NINO-MARIO/NINO/pull/528), base `main`, non-Draft.
+- Open source Draft: [#529](https://github.com/NINO-MARIO/NINO/pull/529), not separately mergeable until #528's final integrated tree is accepted.
+- No new PR or Draft was created for this batch.
+- The 73 closed-unmerged Drafts remain an explicit reconciliation backlog; this inventory prevents them from being mistaken as forgotten or already integrated.
