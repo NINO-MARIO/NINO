@@ -14,6 +14,32 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "mim/mim.js",
+      "change": "M",
+      "purpose": "Initialize MiM through its existing boot path after the optional Rust/WASM lexicon loader resolves, without delaying the NINO home screen.",
+      "rationale": "MiM must keep its current UI, request flow, private local knowledge, and JavaScript fallback while its first-open initialization becomes asynchronous.",
+      "reuse_check": "Extends the existing single MiM boot and open lifecycle; reuses the existing NINO engine namespace and keeps memory storage, providers, and UI outside the Rust lexicon.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "mim/rust-core-loader.js",
+      "change": "A",
+      "purpose": "Provide a memoized local loader for the compiled MiM Rust/WebAssembly lexicon runtime.",
+      "rationale": "The Rust runtime must initialize only when MiM opens, load only packaged local assets, and fail safely to the existing JavaScript implementation.",
+      "reuse_check": "Uses the existing WebView module loader, packaged WASM asset path, shared OTA/APK preparation process, and JavaScript fallback; adds no remote code loader or personal-memory access.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
