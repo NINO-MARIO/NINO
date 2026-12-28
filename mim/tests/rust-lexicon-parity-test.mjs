@@ -35,9 +35,9 @@ for(const sample of samples)assert.deepEqual(project(accelerated.segment(sample)
 assert.ok(accelerated.rust,'100+ code-point chunks should initialize the Rust lexicon');
 const median=xs=>xs.slice().sort((a,b)=>a-b)[Math.floor(xs.length/2)];
 function measure(lex,sample,rounds){const start=performance.now();for(let i=0;i<rounds;i++)lex.segment(sample);return performance.now()-start;}
-function compare(sample,rounds){const j=[],r=[];for(let i=0;i<5;i++){j.push(measure(baseline,sample,rounds));r.push(measure(accelerated,sample,rounds));}const jm=median(j),rm=median(r);return {js:jm,rust:rm,speedup:rm?jm/rm:0};}
+function compare(sample,rounds){const j=[],r=[];for(let i=0;i<5;i++){j.push(measure(baseline,sample,rounds));r.push(measure(accelerated,sample,rounds));}const jm=median(j),rm=median(r);return {js:jm,routed:rm,ratio:rm?jm/rm:0};}
 const short=compare(cases[0],500);
 const buckets=samples.map((sample)=>({codePoints:Array.from(sample).length,...compare(sample,80)}));
-console.log('MiM lexicon parity passed: '+cases.length+' short/mixed strings + '+lengths.length+' increasing long-input buckets + 3 learning cycles.');
-console.log('Node/WASM hosted benchmark (short sample): JS '+short.js.toFixed(2)+' ms; Rust/WASM '+short.rust.toFixed(2)+' ms; speedup '+short.speedup.toFixed(2)+'x.');
-for(const bucket of buckets)console.log('Node/WASM hosted benchmark ('+bucket.codePoints+' code points x 80): JS '+bucket.js.toFixed(2)+' ms; Rust/WASM '+bucket.rust.toFixed(2)+' ms; speedup '+bucket.speedup.toFixed(2)+'x.');
+console.log('MiM lexicon parity passed: '+cases.length+' short/mixed strings + '+lengths.length+' increasing long-input buckets + 3 learning cycles; lazy Rust routing verified.');
+console.log('Node runtime-path benchmark (short sample; JavaScript selected): JS '+short.js.toFixed(2)+' ms; routed '+short.routed.toFixed(2)+' ms; ratio '+short.ratio.toFixed(2)+'x.');
+for(const bucket of buckets){const selected=bucket.codePoints>=100?'Rust/WASM':'JavaScript';console.log('Node runtime-path benchmark ('+bucket.codePoints+' code points; '+selected+' selected x 80): JS '+bucket.js.toFixed(2)+' ms; routed '+bucket.routed.toFixed(2)+' ms; ratio '+bucket.ratio.toFixed(2)+'x.');}
