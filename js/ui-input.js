@@ -108,6 +108,11 @@ async function handleUserSend() {
     if (imgMeta)
         userMsg.image = imgMeta;
     session.messages.push(userMsg);
+    // ADTRA brain.js was already ported; connect its explicit memory/teaching intents to real chat input.
+    if (window.ninoBrain && typeof window.ninoBrain.onUserText === 'function') {
+        try { window.ninoBrain.onUserText(txt); }
+        catch (e) { if (window.ninoObs) ninoObs.log('W', 'brain', 'บันทึกความจำในเครื่องไม่สำเร็จ'); }
+    }
     if (_activeStreamController && !_activeStreamController.signal.aborted && window.ninoObs)
         ninoObs.log('W', 'chat', 'ส่งข้อความใหม่ทั้งที่คำขอเดิมยังค้าง (ไม่ได้ยกเลิกคำขอเดิม)');
     _activeStreamController = new AbortController();
