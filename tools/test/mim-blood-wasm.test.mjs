@@ -31,7 +31,7 @@ function candidate(text) {
 for (const value of ['12 + 3', '-1.5 * 2', '3/4', '8x9', '5 - -2', '1+2=?']) {
   assert.equal(candidate(value), true, `expected arithmetic candidate: ${value}`);
 }
-for (const value of ['', '1+', 'a+2', '1 + 2 + 3', '1..2 + 3', '1 + 2xyz', '1 +']) {
+for (const value of ['', '1+', 'a+2', '1 + 2 + 3', '1..2 + 3', '1 + 2xyz', '1 +', '+1+2']) {
   assert.equal(candidate(value), false, `expected non-candidate: ${value}`);
 }
 assert.equal(candidate('1'.repeat(257)), false, 'oversized input must be rejected');
