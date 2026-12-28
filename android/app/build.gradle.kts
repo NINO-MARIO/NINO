@@ -15,7 +15,7 @@ val ninoName: String = (project.findProperty("ninoVersionName") as String?)
 
 android {
     namespace = "app.nino"
-    compileSdk = 34
+    compileSdk = 35
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
