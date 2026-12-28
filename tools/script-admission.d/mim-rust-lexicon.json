@@ -40,6 +40,43 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "mim/tests/rust-lexicon-parity-test.mjs",
+      "change": "A",
+      "purpose": "Compare the compiled Rust/WASM lexicon against the existing JavaScript implementation across Thai, mixed-script, Unicode, and learning cases.",
+      "rationale": "A parity test is required to prevent the Rust migration from silently changing token boundaries, known-word choices, learned entries, or output round-tripping.",
+      "reuse_check": "Uses the existing Node test runtime, the existing MiM JavaScript lexicon as the reference, and the shared Rust/WASM toolchain; no additional test framework or remote service.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/ci/build-mim.sh",
+      "change": "A",
+      "purpose": "Expose the MiM Rust/WASM build through the existing shared Android and OTA web preparation script.",
+      "rationale": "The APK and OTA package must contain the same locally compiled MiM Rust assets and regenerated offline cache manifest.",
+      "reuse_check": "Delegates to the single tools/mim-rust/build-web.sh builder and existing tools/ci/prepare-web.sh; no second package pipeline.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/mim-rust/build-web.sh",
+      "change": "A",
+      "purpose": "Compile the maintained MiM Rust crate to WebAssembly and generate its local browser binding files.",
+      "rationale": "A deterministic, reproducible build step is needed so CI and Android packaging use the same Rust implementation and pinned wasm-bindgen interface.",
+      "reuse_check": "Uses the existing Rust toolchain, pinned wasm-bindgen version, and existing NINO WASM preparation conventions; no duplicate Rust crate or network runtime loader.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
     }
   ]
 }
