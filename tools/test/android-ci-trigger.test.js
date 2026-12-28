@@ -24,7 +24,7 @@ const shouldBuild = [
   'android/ci/android.yml',
   '.github/workflows/android.yml',
   'tools/ci/build-apk.sh',
-  'tools/ci/sim-test.sh',
+  'tools/ci/build-mim-blood.sh',
   'tools/ci-gate.sh',
   'tools/check.js',
   'tools/test/apk-compat.test.sh',
