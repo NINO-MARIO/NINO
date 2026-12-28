@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:14:49.427Z",
+  "generatedAt": "2026-12-28T09:21:26.883Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -31,12 +31,22 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "b955797",
-      "fullSha": "b95579708fa86c151723ee6accb8ddab0bd6ce71",
-      "date": "2026-12-28T16:13:49+07:00",
-      "subject": "Preserve shared Native Vault credential transport for 9arm"
+      "sha": "cfe2979",
+      "fullSha": "cfe297999148a8e84ef5a25d4597d69ede0da405",
+      "date": "2026-12-28T16:20:35+07:00",
+      "subject": "Admit proxy retirement and run focused provider regressions"
     },
     "recent": [
+      {
+        "sha": "cfe29799",
+        "date": "2026-12-28T16:20:35+07:00",
+        "subject": "Admit proxy retirement and run focused provider regressions"
+      },
+      {
+        "sha": "5a61a121",
+        "date": "2026-12-28T09:14:51Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "b9557970",
         "date": "2026-12-28T16:13:49+07:00",
@@ -51,16 +61,6 @@
         "sha": "b2262433",
         "date": "2026-12-28T09:11:36Z",
         "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
-      },
-      {
-        "sha": "9f73718e",
-        "date": "2026-12-28T14:55:41+07:00",
-        "subject": "fix(android): close HTTP cancellation registration race (#526)"
-      },
-      {
-        "sha": "7d8ff9c1",
-        "date": "2026-12-28T13:56:06+07:00",
-        "subject": "Merge pull request #525 from NINO-MARIO/docs/post-merge-checkpoint-pr524-2026-12-28"
       }
     ],
     "remote": {
@@ -93,8 +93,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "9f73718",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52263955728",
-        "createdAt": "2026-12-28T09:14:32Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52265062722",
+        "createdAt": "2026-12-28T09:21:11Z"
       },
       {
         "name": "NINO Required CodeQL",
@@ -170,7 +170,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2026-12-28T09:14:49.427Z",
+    "observedAt": "2026-12-28T09:21:26.883Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."
