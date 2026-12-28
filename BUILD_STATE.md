@@ -1,6 +1,38 @@
+## Latest verified application-source build — 2026-12-28 (PR #524 merge)
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `f38e31a93905deb97eee5c22afe6f20ef83e7b5e`; `observed_at`: `2026-12-28T06:50:07.075Z` (UTC).
+- Application/source SHA: `f38e31a93905deb97eee5c22afe6f20ef83e7b5e` (PR #524 merge commit).
+- Workflow: [NINO Android APK · run #2734](https://github.com/NINO-MARIO/NINO/actions/runs/52241410092) — event `push`, head SHA `f38e31a93905deb97eee5c22afe6f20ef83e7b5e`, completed **success**.
+- Build Planner: `web=true`, `apk=true`; both deliverables were built, verified, and published.
+- Static checks and tests: **success**. MiM native Rust tests and Rust/WASM build/parity passed; NDS Rust/WASM build and browser integration passed.
+- OTA web bundle: signed, phone-equivalent verification passed, and published as prerelease [`web-f38e31a`](https://github.com/NINO-MARIO/NINO/releases/tag/web-f38e31a).
+  - [`web-bundle.zip`](https://github.com/NINO-MARIO/NINO/releases/download/web-f38e31a/web-bundle.zip) — 34,849,683 bytes; SHA-256 `20bcc38efe89089db458f79cde3ec42215ca5844e96e022db50826cfa94bd167`.
+  - [`bundle.json`](https://github.com/NINO-MARIO/NINO/releases/download/web-f38e31a/bundle.json) — 421 bytes; SHA-256 `33eb9e9f9aadd5267479e094ec24476ae514489b625714415c0b6f5bdf263de7`.
+  - [`bundle.json.sig`](https://github.com/NINO-MARIO/NINO/releases/download/web-f38e31a/bundle.json.sig) — 512 bytes; SHA-256 `e98e1c455dbd449b255137f4b865289d3b17aef164a7ae57829d2d0837a41c48`.
+  - Actions artifact `NINO-web-bundle`, ID `18028017472`, 34,578,812 bytes; this is the Actions artifact ZIP size, not the standalone web-bundle ZIP size.
+- Android APK: **success**, including web asset embedding, shared Rust/WASM build and parity, signing-key restore/requirement, Android local unit tests, release build, APK compatibility/signer validation, metadata generation, artifact upload, and publication.
+  - Immutable prerelease: [`apk-2734`](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2734).
+  - Direct APK: [`NINO.apk`](https://github.com/NINO-MARIO/NINO/releases/download/apk-2734/NINO.apk) — 65,442,200 bytes; SHA-256 `4ea690ea66bd678b471492b257e164d50afe11bb448ed52bc45698ec0a53234e`.
+  - Metadata asset: [`apk.json`](https://github.com/NINO-MARIO/NINO/releases/download/apk-2734/apk.json) — 513 bytes; SHA-256 `ee217ec6d81f32da68bf9be75575724582d6ef186b2202c27366a98a95d906fb`.
+  - Actions artifact `NINO-apk`, ID `18027838784`, 60,913,457 bytes; this is the Actions artifact ZIP size, not the direct APK size.
+  - The separate PR-only Android local-unit-test check was skipped on this push event; the APK workflow's own Android local-unit-test step succeeded.
+- Post-merge workflows on this exact source SHA:
+  - [NINO Android APK run #2734](https://github.com/NINO-MARIO/NINO/actions/runs/52241410092): success; OTA and APK published.
+  - [Required CodeQL run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410109): success.
+  - [NINO Browser, Security and Service Lab](https://github.com/NINO-MARIO/NINO/actions/runs/52241410191): success.
+  - [House / Terminal Agent run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410200): success.
+  - [PR Freshness Watchdog run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410162): success; zero open PRs.
+  - [Flux-Sim run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410146): success; API 34 and API 35 emulator runtime tests and screenshot collection succeeded.
+- Emulator validation: API 34 and API 35, x86_64, **success**. Physical-device validation: **NOT PERFORMED**. CI/emulator success does not prove installation or upgrade on a physical ARM64 phone, data preservation, or real-device behavior.
+
+## How every AI/agent must interpret build status
+
+--- 
+
 # NINO Build State
 
-## Latest verified application-source build — 2026-12-28 (PR #522 merge)
+## Historical verified application-source build — 2026-12-28 (PR #522 merge)
 
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `f54a36ec6d0023790af65104031063e2fcd700d6`; `observed_at`: `2026-12-28T05:49:04.277Z` (UTC).
