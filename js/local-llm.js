@@ -123,7 +123,28 @@
   }
   function nativeCall(op, params, onEv) { return window.ninoNative.call(op, Object.assign({ model: activeNativeId() }, params || {}), onEv); }
   function memoryGuardOn() { return window.ninoMemoryGuard && typeof window.ninoMemoryGuard.enabled === 'function' ? !!window.ninoMemoryGuard.enabled() : true; }
-  function nativeFriendly(e) { var c = e && e.message; return c && NATIVE_ERRORS[c] ? NATIVE_ERRORS[c] : friendly(e); }
+  // ADTRA compatibility logic, adapted for NINO's existing native llama.cpp backend.
+  // A model being downloadable is not proof that it can run; runtime evidence stays separate.
+  function runtimeFailure(value) {
+    var message = String(value && value.message != null ? value.message : value || '');
+    if (value && value.code) return String(value.code);
+    if (/out[ _]of[ _]memory|bad_alloc|\boom\b|allocation fail|failed to allocate|memory access out of bounds|aborted\(/i.test(message)) return 'OUT_OF_MEMORY';
+    if (/device.*lost|lost.*device/i.test(message)) return 'DEVICE_LOST';
+    if (/context_overflow|context length|context is too small/i.test(message)) return 'CONTEXT_OVERFLOW';
+    return '';
+  }
+  function compatibilityState(reason, backend, ready, active) {
+    var unsupported = ['BACKEND_UNSUPPORTED', 'PC_ONLY', 'MODEL_EXCEEDS_DEVICE_RAM', 'MEMORY_BUDGET', 'WASM_MEMORY_LIMIT'];
+    if (active) return { state: active, reason: reason || '', backend: backend || '' };
+    if (unsupported.indexOf(reason) >= 0) return { state: 'UNSUPPORTED', reason: reason, backend: backend || '' };
+    if (reason) return { state: 'UNTESTED', reason: reason, backend: backend || '' };
+    return { state: ready ? 'READY_TO_TEST' : 'UNKNOWN', reason: '', backend: backend || '' };
+  }
+  function nativeFriendly(e) {
+    var c = runtimeFailure(e) || (e && e.message);
+    var mapped = { OUT_OF_MEMORY: 'หน่วยความจำไม่พอสำหรับโมเดลนี้', DEVICE_LOST: 'ระบบประมวลผลของอุปกรณ์หยุดตอบสนอง ลองปิดโมเดลแล้วเปิดใหม่', CONTEXT_OVERFLOW: 'ข้อความยาวเกินบริบทที่โมเดลรองรับ' };
+    return mapped[c] || (c && NATIVE_ERRORS[c] ? NATIVE_ERRORS[c] : friendly(e));
+  }
 
   var KEY_MODEL = 'nino.llm.model'; // รหัสโมเดลที่เลือก ไม่มีหรือไม่รู้จัก = ตัวแรก
   function findModel(id) { for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === id) return MODELS[i]; return null; }
@@ -252,7 +273,8 @@
     return {
       state: state, progress: progress, error: lastError,
       consented: consented(), interrupted: interrupted(), model: MODEL, mode: mode(),
-      models: MODELS, memoryReason: memoryReason()
+      models: MODELS, memoryReason: memoryReason(),
+      compatibility: compatibilityState(runtimeFailure(lastError) || (state === 'error' ? lastError : ''), MODEL && MODEL.backend || 'web', state === 'ready', state === 'ready' ? 'READY' : (state === 'downloading' ? 'DOWNLOADING' : ''))
     };
   }
   function isReady() { return state === 'ready' && !!wl; }
@@ -785,6 +807,8 @@
     load: load,
     generate: generate,
     speedLog: speedLog,
+    runtimeFailure: runtimeFailure,
+    compatibility: function () { return compatibilityState(runtimeFailure(lastError) || (state === 'error' ? lastError : ''), MODEL && MODEL.backend || 'web', state === 'ready', state === 'downloading' ? 'DOWNLOADING' : ''); },
     checkCode: checkCode,
     CODE_RULES: CODE_RULES,
     forget: forget,
