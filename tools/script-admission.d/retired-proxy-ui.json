@@ -5,9 +5,134 @@
     {
       "path": "app.js",
       "change": "M",
-      "purpose": "Remove event handlers and provider routing for the retired Claude/Gemini proxy service from the main application entrypoint.",
-      "rationale": "The hosted proxy service has been deleted, so retaining unlock, model discovery, connection-test, endpoint-save and startup-retest handlers leaves the application with dead UI bindings and calls to unavailable providers. The direct Gemini, 9arm and local provider initialization paths remain active.",
-      "reuse_check": "Reuses the existing wireEvents, getCfg/setCfg, 9arm endpoint validation and shared ensureModelPool startup path. Only the retired proxy handlers and provider-specific branching are removed; no replacement event system, provider registry, settings store or HTTP transport is introduced.",
+      "purpose": "Remove the retired Claude and Gemini proxy unlock, model discovery, endpoint save and retry handlers from the application entrypoint.",
+      "rationale": "The hosted proxy service has been deleted. Keeping its handlers leaves dead UI bindings and requests to a nonexistent service; direct Gemini, 9arm and local provider startup remain active.",
+      "reuse_check": "Reuses the existing wireEvents, getCfg/setCfg, 9arm endpoint validation and ensureModelPool startup path. No new provider registry, event system or request transport is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "js/claude-api.js",
+      "change": "D",
+      "purpose": "Retire the Claude proxy API client after decommissioning its hosted service.",
+      "rationale": "This module implements only the removed Claude proxy route and is no longer loaded by the app or referenced by the provider dispatcher. Keeping it would preserve an unsupported and confusing provider path.",
+      "reuse_check": "The active provider engine already uses the shared direct Gemini, 9arm and local paths; there is no replacement Claude proxy client or duplicate network layer.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [],
+      "retirement_reason": "Intentional removal: the only implementation/tests for the retired hosted Claude/Gemini proxy service are no longer used by the app; direct Gemini, 9arm and local providers remain."
+    },
+    {
+      "path": "js/config.js",
+      "change": "M",
+      "purpose": "Remove deprecated proxy configuration fields and credential mappings while preserving supported provider settings.",
+      "rationale": "Persisted app settings can still contain removed proxy URLs, model lists and token aliases. Migration prunes only those retired fields and secrets while leaving current direct Gemini and 9arm credentials untouched.",
+      "reuse_check": "Reuses the current config store, migration flow and Native Vault bridge. Existing direct Gemini, 9arm and local settings remain the authoritative provider configuration.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "js/gemini-proxy.js",
+      "change": "D",
+      "purpose": "Retire the Gemini proxy API client after decommissioning its hosted service.",
+      "rationale": "This module implements only the removed Gemini proxy route and is no longer loaded by the app. Direct Google Gemini API access remains the supported Google provider path.",
+      "reuse_check": "Reuses the existing direct Gemini provider implementation and model picker; no second Gemini transport is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [],
+      "retirement_reason": "Intentional removal: the only implementation/tests for the retired hosted Claude/Gemini proxy service are no longer used by the app; direct Gemini, 9arm and local providers remain."
+    },
+    {
+      "path": "js/llm-providers.js",
+      "change": "M",
+      "purpose": "Remove dispatch branches that route generation to the retired Claude and Gemini proxy clients.",
+      "rationale": "The hosted proxy service no longer exists, so retaining dispatch branches causes failed or ambiguous provider routing. The existing direct Gemini, 9arm and local provider implementations remain available.",
+      "reuse_check": "Reuses existing direct Gemini and OpenAI-compatible 9arm/local generation functions and the shared provider health path; no parallel dispatch layer is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "js/model-picker.js",
+      "change": "M",
+      "purpose": "Remove the retired Gemini proxy from model-pool selection.",
+      "rationale": "Proxy model discovery is no longer supported after the hosted proxy was decommissioned. Direct Gemini model discovery remains active and the 9arm/local model paths are unchanged.",
+      "reuse_check": "Reuses the existing model picker and direct Gemini pool; no duplicate model discovery service or settings schema is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "js/native-bridge.js",
+      "change": "M",
+      "purpose": "Stop sending the legacy authQuery field in Native Bridge HTTP request metadata.",
+      "rationale": "Credentials must not be injected into URLs. The native bridge now rejects non-empty legacy query-auth metadata and accepts only the registered provider header channels.",
+      "reuse_check": "Reuses the current Native Bridge request shape and Native Vault allowlist; no alternate credential channel or transport is created.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    },
+    {
+      "path": "tools/test/claude-api.test.js",
+      "change": "D",
+      "purpose": "Remove tests that exercise only the retired Claude proxy client and its deleted service contract.",
+      "rationale": "The client is no longer part of the app, so tests for its old endpoint and behavior would preserve a dead integration. Shared provider and Native Vault regression coverage remains.",
+      "reuse_check": "Uses the existing app-level web test and current Native Vault policy suite for the retained application paths; no retired proxy test harness is kept.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [],
+      "retirement_reason": "Intentional removal: the only implementation/tests for the retired hosted Claude/Gemini proxy service are no longer used by the app; direct Gemini, 9arm and local providers remain."
+    },
+    {
+      "path": "tools/test/gemini-proxy.test.js",
+      "change": "D",
+      "purpose": "Remove tests that exercise only the retired Gemini proxy client and its deleted endpoint.",
+      "rationale": "Direct Google Gemini is retained and the proxy-specific client is gone; keeping these tests would anchor CI to an unavailable service implementation.",
+      "reuse_check": "Reuses current provider configuration and app-level regression coverage for direct Gemini, 9arm and local flows.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [],
+      "retirement_reason": "Intentional removal: the only implementation/tests for the retired hosted Claude/Gemini proxy service are no longer used by the app; direct Gemini, 9arm and local providers remain."
+    },
+    {
+      "path": "tools/test/key-vault-claude-gp-test.js",
+      "change": "D",
+      "purpose": "Remove legacy Vault tests for Claude and Gemini proxy credential aliases that are no longer registered.",
+      "rationale": "The proxy credential names are intentionally unregistered and deleted during migration. NativeVaultPolicyTest now covers supported GitHub, direct Gemini and 9arm keys and rejects query-auth injection.",
+      "reuse_check": "Reuses the consolidated Android Native Vault policy test suite instead of preserving duplicate proxy-only credential tests.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": [],
+      "retirement_reason": "Intentional removal: the only implementation/tests for the retired hosted Claude/Gemini proxy service are no longer used by the app; direct Gemini, 9arm and local providers remain."
+    },
+    {
+      "path": "tools/test/provider-endpoint-policy.test.js",
+      "change": "M",
+      "purpose": "Add regression checks for retired provider settings migration and Native Vault credential cleanup.",
+      "rationale": "Removing proxy paths must not break direct Gemini or 9arm settings and must remove only obsolete credential aliases. The test covers settings migration, approved endpoint restrictions and Vault deletion without real secrets or network access.",
+      "reuse_check": "Uses the existing config module with in-memory localStorage and a fake Native Vault bridge, keeping the test deterministic and independent of external services.",
       "tests": [
         "tools/test/web.test.js"
       ],
