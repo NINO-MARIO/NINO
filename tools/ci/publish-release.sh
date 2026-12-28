@@ -20,17 +20,18 @@ echo "published $TAG"
 # pointer: only move forward, so a slow older run can never overwrite a newer one
 if gh release view web-latest >/dev/null 2>&1; then
   ASSETS=$(gh release view web-latest --json assets -q '.assets[].name')
-else
-  # A transient API/auth failure must not become CUR=0; create succeeds only when the release is genuinely absent.
-  gh release create web-latest --title "NINO web (ล่าสุด)" --notes "ตัวชี้ไปยังเวอร์ชันเว็บล่าสุด (ไฟล์เล็ก ๆ ที่แอปอ่านเอง)" --prerelease
-  ASSETS=""
-fi
-CUR=0
-if printf '%s\\n' "$ASSETS" | grep -Fxq 'latest.json'; then
+  if ! printf '%s\n' "$ASSETS" | grep -Fxq 'latest.json'; then
+    echo "::error::existing web-latest release has no latest.json pointer; refusing to assume an empty pointer" >&2
+    exit 1
+  fi
   CUR=$(gh release download web-latest -p latest.json -O - | python3 -c 'import sys,json;print(int(json.load(sys.stdin).get("run",0)))') || {
     echo "::error::refusing to move web-latest without a readable current pointer" >&2
     exit 1
   }
+else
+  # A transient API/auth failure cannot move the pointer: creation fails if the release already exists.
+  gh release create web-latest --title "NINO web (ล่าสุด)" --notes "ตัวชี้ไปยังเวอร์ชันเว็บล่าสุด (ไฟล์เล็ก ๆ ที่แอปอ่านเอง)" --prerelease
+  CUR=0
 fi
 if [ "$CUR" -lt "$RUN" ]; then
   gh release upload web-latest "$D/latest.json" --clobber

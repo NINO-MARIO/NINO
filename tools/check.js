@@ -38,13 +38,15 @@ section('Native / Bridge / CI: reject invisible Unicode controls');
     /^tools\/ci\/.*\.(?:js|sh|py)$/.test(f) ||
     /^house\/status-dashboard-svg\.js$/.test(f)
   );
-  const invisible = /[\\p{Cf}\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F\\u034F\\u115F\\u1160\\u17B4\\u17B5\\u2800\\u3164\\uFFA0]/gu;
+  const invisible = /[\p{Cf}\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u034F\u115F\u1160\u17B4\u17B5\u2800\u3164\uFFA0]/gu;
   const hits = [];
+  if (!invisible.test('\u200B')) fail('Unicode detector self-test failed: U+200B was not detected'); else ok();
+  invisible.lastIndex = 0;
   for (const f of guarded) {
     const src = rd(f);
     let match;
     while ((match = invisible.exec(src)) !== null) {
-      const line = src.slice(0, match.index).split('\\n').length;
+      const line = src.slice(0, match.index).split('\n').length;
       const cp = match[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
       hits.push(f + ':' + line + ' U+' + cp);
       if (hits.length >= 20) break;
@@ -60,7 +62,7 @@ section('CI integrity: Rust glue restoration and OTA pointer must fail closed');
   const prepare = rd('tools/ci/prepare-web.sh');
   if (prepare.includes('restore_rust_glue 2>/dev/null || true') || !prepare.includes('if [ ! -f "$RUST_GLUE" ] || [ -e "$RUST_GLUE.mjs" ]; then')) fail('prepare-web.sh must report Rust/WASM glue restore failure instead of suppressing it'); else ok();
   const release = rd('tools/ci/publish-release.sh');
-  if (release.includes('|| echo 0') || !release.includes('refusing to move web-latest without a readable current pointer')) fail('publish-release.sh must fail closed when an existing latest.json pointer cannot be read'); else ok();
+  if (release.includes('|| echo 0') || !release.includes('refusing to move web-latest without a readable current pointer') || !release.includes('existing web-latest release has no latest.json pointer; refusing to assume an empty pointer')) fail('publish-release.sh must fail closed when an existing latest.json pointer is missing or unreadable'); else ok();
 }
 
 section('JavaScript syntax');
