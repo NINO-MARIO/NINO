@@ -128,7 +128,7 @@
   function runtimeFailure(value) {
     var message = String(value && value.message != null ? value.message : value || '');
     if (value && value.code) return String(value.code);
-    if (/out[ _]of[ _]memory|bad_alloc|\\boom\\b|allocation fail|failed to allocate|memory access out of bounds|aborted\\(/i.test(message)) return 'OUT_OF_MEMORY';
+    if (/out[ _]of[ _]memory|bad_alloc|\boom\b|allocation fail|failed to allocate|memory access out of bounds|aborted\(/i.test(message)) return 'OUT_OF_MEMORY';
     if (/device.*lost|lost.*device/i.test(message)) return 'DEVICE_LOST';
     if (/context_overflow|context length|context is too small/i.test(message)) return 'CONTEXT_OVERFLOW';
     return '';
