@@ -250,7 +250,9 @@ class HomeActivity : Activity() {
 
         @JavascriptInterface
         fun openNds() {
-            openMainActivity(openNds = true)
+            runOnUiThread {
+                startActivity(Intent(this@HomeActivity, NdsActivity::class.java))
+            }
         }
 
         @JavascriptInterface
@@ -449,6 +451,7 @@ class HomeActivity : Activity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
     }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

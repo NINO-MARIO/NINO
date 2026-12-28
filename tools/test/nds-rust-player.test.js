@@ -7,6 +7,12 @@ const ROOT = path.resolve(__dirname, '..', '..');
 let pass = 0, fail = 0;
 function ok(c, name) { if (c) pass++; else { fail++; console.log('  FAIL: ' + name); } }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function tapScreenSwitch(page) {
+  const toTouch = await page.locator('#play').evaluate(el => !el.classList.contains('np-view-touch'));
+  await page.click(toTouch ? '#screen-bottom' : '#screen-top');
+  await page.waitForFunction(wantTouch => document.querySelector('#play').classList.contains(wantTouch ? 'np-view-touch' : 'np-view-controller'), toTouch, { timeout: 5000 });
+}
 function loadPlaywright() {
   for (const t of ['playwright', '/opt/npm-tools/node_modules/playwright', path.join(process.env.HOME || '', '.npm-global/lib/node_modules/playwright')]) {
     try { return require(t); } catch (e) { /* next */ }
@@ -131,6 +137,16 @@ async function openRoomWithGame(browser, base, withOptional) {
       };
       WrappedAudioContext.prototype = NativeAudioContext.prototype;
       window.AudioContext = WrappedAudioContext;
+      // Count AudioBuffer creation across inherited Web Audio prototypes to guard against per-pull churn.
+      let audioProto = WrappedAudioContext.prototype;
+      while (audioProto && typeof audioProto.createBuffer !== 'function') audioProto = Object.getPrototypeOf(audioProto);
+      if (audioProto) {
+        const createBuffer = audioProto.createBuffer;
+        audioProto.createBuffer = function () {
+          window.__audioBufferCreates = (window.__audioBufferCreates || 0) + 1;
+          return createBuffer.apply(this, arguments);
+        };
+      }
     }
   });
   await ctx.route('**/rust-core/nds_rust.js', r => r.fulfill({ contentType: 'text/javascript', body:
@@ -225,6 +241,8 @@ async function testRefreshRatePacing(browser, base) {
     ok(await a.page.$eval('#play', el => el.classList.contains('on')), 'game page opens');
     ok(await a.page.evaluate(() => window.__audioCreatedDuringClick === true), 'Web Audio is unlocked synchronously during the cartridge tap');
     ok(await a.page.isVisible('#np-fullscreen'), 'fullscreen gameplay control is available');
+    ok(await a.page.locator('#np-fullscreen').evaluate(x => x.parentElement.id === 'np-mid'), 'fullscreen control is grouped with SELECT and START in the center');
+    ok(await a.page.locator('#np-preview-toggle').evaluate(x => x.parentElement.classList.contains('np-console')), 'preview eye button is pinned to the small display overlay');
     await a.page.click('#np-menu-toggle');
     ok(await a.page.locator('#np-toolbar').evaluate(x=>x.classList.contains('is-collapsed')),'left dock switch retracts the complete toolbar');
     await a.page.click('#np-menu-toggle');
@@ -276,6 +294,12 @@ async function testRefreshRatePacing(browser, base) {
 
     console.log('== 3. sound and screenshot');
     ok((await a.page.evaluate(() => window.__audioCalls || 0)) > 0, 'core audio is pulled every frame');
+    const audioStats = await a.page.evaluate(() => ({
+      pulls: window.__audioCalls || 0,
+      buffers: window.__audioBufferCreates || 0
+    }));
+    ok(audioStats.pulls > audioStats.buffers,
+      'batched audio allocates Web Audio buffers less often than core pulls (' + audioStats.buffers + '/' + audioStats.pulls + ')');
     ok((await a.page.evaluate(() => NDS_PLAYER.audioState())) !== 'none', 'audio context was created on play');
     const [dl] = await Promise.all([a.page.waitForEvent('download'), a.page.click('#np-screenshot')]);
     ok(dl.suggestedFilename().startsWith('NINO-DS-') && dl.suggestedFilename().endsWith('.png'), `screenshot downloads as ${dl.suggestedFilename()}`);
@@ -292,10 +316,10 @@ async function testRefreshRatePacing(browser, base) {
     await a.page.click('#np-preview-toggle');
     ok(await a.page.locator('#screen-bottom').evaluate(el => getComputedStyle(el).display === 'none' && el.getAttribute('data-nds-active') === 'false'), 'display button hides the preview and stops its canvas rendering');
     await a.page.click('#np-preview-toggle');
-    await a.page.click('#np-screen-swap');
+    await tapScreenSwitch(a.page);
     ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-touch')) && await a.page.locator('#screen-bottom').isVisible() && await a.page.locator('#screen-top').isVisible(), 'screen swap promotes the lower display and keeps the upper preview visible');
     ok(await a.page.locator('.np-console').isVisible() && await a.page.locator('.np-bar').isVisible(), 'controller controls and utility dock remain available with either main screen');
-    ok(await a.page.locator('#np-view-label').textContent() === 'จอหลัก: จอล่าง', 'view label identifies the lower display as main');
+    ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-touch')), 'tapping the lower display makes it the main screen');
     const touchBox = await a.page.locator('#screen-bottom').boundingBox();
     const touchX = touchBox.x + touchBox.width * .5, touchY = touchBox.y + touchBox.height * .5;
     await a.page.mouse.move(touchX, touchY); await a.page.mouse.down();
@@ -305,7 +329,7 @@ async function testRefreshRatePacing(browser, base) {
     const touchTarget = await a.page.evaluate(({x,y}) => { const target = document.elementFromPoint(x,y); return target && target.id; }, {x:touchX,y:touchY});
     ok(touchTarget === 'screen-bottom', 'page 2 touchscreen is not obscured by controller controls');
     await a.page.mouse.up();
-    await a.page.click('#np-screen-swap');
+    await tapScreenSwitch(a.page);
     ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')) && await a.page.locator('.np-console').isVisible(), 'left arrow returns to the controller page');
     const supp = await a.page.textContent('#np-support');
     ok(/setKeys.*มี/.test(supp) && /audioBuffer.*มี/.test(supp) && /reset.*มี/.test(supp), 'support list shows the three optional functions as present');
@@ -325,7 +349,7 @@ async function testRefreshRatePacing(browser, base) {
     ok((await a.page.inputValue('#np-volume')) === '0.3', 'volume 0.3 is remembered after reload');
     await a.page.click('#np-settings');
     await sleep(120);
-    await a.page.click('#np-screen-swap');
+    await tapScreenSwitch(a.page);
     await sleep(180);
     await a.page.reload({ waitUntil: 'load' });
     await sleep(1000);
@@ -333,7 +357,7 @@ async function testRefreshRatePacing(browser, base) {
     await sleep(700);
     ok(await a.page.locator('#play').evaluate(el => el.classList.contains('np-view-touch')), 'the lower display remains selected after reload');
     ok(await a.page.locator('#screen-bottom').isVisible() && await a.page.locator('#screen-top').isVisible() && await a.page.locator('.np-console').isVisible() && await a.page.locator('.np-bar').isVisible(), 'saved lower-display mode restores its preview and controller dock');
-    await a.page.click('#np-screen-swap');
+    await tapScreenSwitch(a.page);
 
     console.log('== 5. reset calls the core, Escape closes and clears the keys');
     await a.page.click('#np-reset');
@@ -341,10 +365,9 @@ async function testRefreshRatePacing(browser, base) {
     ok((await a.page.evaluate(() => window.__resets || 0)) === 1, 'reset button calls core.reset once');
     await a.page.keyboard.down('KeyZ');
     await sleep(120);
-    await a.page.click('#np-settings');
-    await a.page.click('#np-exit-game');
+    const backHandled = await a.page.evaluate(() => window.ndsBack());
     await sleep(200);
-    ok(!(await a.page.$eval('#play', el => el.classList.contains('on'))), 'the exit button closes the game');
+    ok(backHandled === true && !(await a.page.$eval('#play', el => el.classList.contains('on'))), 'native back bridge closes the game');
     ok((await a.page.evaluate(() => window.__mask)) === 0, 'closing clears the keys sent to the core');
     ok(a.errs.length === 0, 'no page errors (' + a.errs.slice(0, 2).join(' | ') + ')');
     await a.ctx.close();
@@ -355,9 +378,9 @@ async function testRefreshRatePacing(browser, base) {
       c.page.on('dialog', d => d.accept());
       await sleep(1200);
       // Each game run shares saved player preferences; normalize to Page 1 first.
-      if(!(await c.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')))) await c.page.click('#np-screen-swap');
+      if(!(await c.page.locator('#play').evaluate(el => el.classList.contains('np-view-controller')))) await tapScreenSwitch(c.page);
       // Promote the lower display while preserving the upper-screen preview and controller overlay.
-      await c.page.click('#np-screen-swap');
+      await tapScreenSwitch(c.page);
       ok(await c.page.locator('#screen-bottom').isVisible() && await c.page.locator('#screen-top').isVisible() && await c.page.locator('.np-console').isVisible(), 'lower touchscreen is the main display while the upper screen and controls remain available');
       // touch screen: tapping the lower DS display maps to (128, 96)
       await c.page.evaluate(() => document.getElementById('toast').classList.remove('on'));
@@ -374,7 +397,7 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(120);
       ok((await c.page.evaluate(() => window.__touch))[2] === 0, 'releasing the lower screen clears the stylus touch');
       ok(await c.page.$eval('#np-stylus-cursor', el => !el.classList.contains('on')), 'stylus indicator hides after release');
-      await c.page.click('#np-screen-swap');
+      await tapScreenSwitch(c.page);
       ok(await c.page.locator('#screen-top').isVisible() && await c.page.locator('.np-console').isVisible(), 'returning to Page 1 restores the controller without restarting the game');
       // pause saves the game
       await c.page.click('#np-pause');
@@ -390,9 +413,9 @@ async function testRefreshRatePacing(browser, base) {
       await sleep(900);
       const loaded = await c.page.evaluate(() => window.__loaded);
       ok(loaded && saved && loaded[0] === saved[0] && loaded[1] === 7 && loaded[2] === 512, `save loaded after reload (${JSON.stringify(loaded)})`);
-      await c.page.click('#np-settings');
-       await c.page.click('#np-exit-game');
+      const cBackHandled = await c.page.evaluate(() => window.ndsBack());
       await sleep(200);
+      ok(cBackHandled === true, 'native back bridge closes the game before cartridge removal');
       const removedId = await c.page.getAttribute('#shelf [data-play]', 'data-play');
       await c.page.click('#shelf [data-del]');
       await sleep(700);

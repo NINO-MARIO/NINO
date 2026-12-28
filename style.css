@@ -1491,3 +1491,26 @@ a{color:var(--n-cyan)}
  #nino-archive-library .ka-volume{grid-template-columns:30px minmax(0,1fr);}
  #nino-archive-library .ka-volume button{grid-column:2;justify-self:start;}
 }
+
+
+/* Command Atelier mobile runtime: keep the purple/cyan design while reducing compositing and broad style invalidation. */
+@media (hover:none) and (pointer:coarse) {
+  #app-header,.drawer-backdrop,#logs-panel,#nf-sheet>div:first-child {
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  #app-header {
+    background:linear-gradient(135deg,rgba(23,27,53,.99),rgba(11,18,34,.99))!important;
+  }
+  .drawer-backdrop { background:rgba(3,6,17,.92)!important; }
+  #logs-panel { background:rgba(5,9,22,.99)!important; }
+}
+.btn-tactile {
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease,transform .14s ease;
+}
+.model-item {
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+#status-dot {
+  transition:background-color .16s ease,box-shadow .16s ease;
+}

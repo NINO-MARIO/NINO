@@ -19,9 +19,9 @@
     {
       "path": "games/nds/player.js",
       "change": "M",
-      "purpose": "Implement the NDS reference controller UI: shoulder buttons at the top corners, D-pad and ABXY overlays, SELECT/START with adjacent preview toggle, screen swapping, and icon-based retractable utility dock.",
-      "rationale": "The real Rust/WASM playtest explicitly verifies the main/preview display pair, preview suppression, main-screen switching, stylus input, existing controls, save RAM, savestates and pause/resume. The shared browser matrix also continues running the full rust-player, rust-flow and rust-optional-firmware suites.",
-      "reuse_check": "Reuses the existing NDS_PLAYER core contract, player, canvases, console controls and indexed settings; no parallel UI or emulator is introduced.",
+      "purpose": "Implement the NDS controller UI: shoulder buttons at the top corners, D-pad and ABXY overlays, SELECT/START with adjacent preview toggle, tap-to-switch main displays, and icon-based retractable utility dock.",
+      "rationale": "The real Rust/WASM playtest verifies the main/preview display pair, preview suppression, switching by tapping the small opposite display, stylus input, existing controls, save RAM, savestates and pause/resume. The shared browser matrix also continues running the complete rust-player, rust-flow and rust-optional-firmware suites.",
+      "reuse_check": "Reuses the existing NDS_PLAYER core contract, player, canvases, console controls and indexed settings; no redundant screen-swap button, parallel UI or emulator is introduced.",
       "tests": [
         "tools/test/web.test.js",
         "tools/test/nds-rust-playtest.test.js"
@@ -135,8 +135,8 @@
     {
       "path": "tools/test/nds-rust-optional-firmware.test.js",
       "change": "M",
-      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware and preserves the exclusive controller/touch fullscreen pages.",
-      "rationale": "Pins the no-external-firmware startup behavior and ensures each page displays only its intended canvas without restarting the game.",
+      "purpose": "Verify Rust HLE starts a cartridge without external BIOS or firmware and verifies tap-to-switch between the two displays.",
+      "rationale": "Pins no-external-firmware startup behavior and checks that users can promote either DS display by tapping the opposite small preview, without a redundant screen-swap button or restarting the emulator.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
@@ -147,8 +147,8 @@
     {
       "path": "tools/test/nds-rust-player.test.js",
       "change": "M",
-      "purpose": "Playwright regression for the NDS reference UI: reciprocal dual-screen preview, visibility toggle, retracting toolbar, gamepad/keyboard/touch controls, pause/resume, screenshot, settings, and savestates.",
-      "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings. Stylus input is tested only after switching to the separate touch page; tests switch back without resetting the emulator.",
+      "purpose": "Playwright regression for the NDS reference UI: tap-to-switch displays, preview visibility, retracting toolbar, gamepad/keyboard/touch controls, pause/resume, screenshot, settings, and savestates.",
+      "rationale": "Verifies the dual-display UI sends keyboard, Gamepad and stylus input to the Rust adapter and persists player settings. Tapping the opposite screen changes the main display without adding a toolbar switch control.",
       "reuse_check": "Uses the existing Playwright browser matrix and shared NDS room harness; no new browser runner or emulator implementation.",
       "tests": [
         "tools/test/web.test.js"
@@ -159,8 +159,8 @@
     {
       "path": "tools/test/nds-rust-playtest.test.js",
       "change": "M",
-      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM core and verify both displays, preview suppression, screen swapping, stylus input, audio, save RAM, savestates and pause/resume.",
-      "rationale": "The former painter test core only demonstrated UI wiring. The blocking Chromium job now builds the maintained Rust/WASM core and launches the same committed homebrew diagnostic cartridge through the real player; this remains synthetic 2D/controls evidence, not commercial-game compatibility or physical-device acceptance. Stylus input is tested only after switching to the separate touch page; tests switch back without resetting the emulator.",
+      "purpose": "Run the committed synthetic NDS homebrew fixture through the actual Rust/WASM core and verify both displays, preview suppression, tap-to-switch, stylus input, audio, save RAM, savestates and pause/resume.",
+      "rationale": "The blocking Chromium job builds the maintained Rust/WASM core and launches the committed diagnostic cartridge through the real player; evidence is limited to this synthetic test cartridge and browser integration. Tap interactions verify screen changes without a redundant screen-swap button.",
       "reuse_check": "Reuses the existing Playwright NDS room harness, shared library/player UI, wasm-bindgen build script, current Rust core and committed self-test ROM; no parallel emulator or ROM library is introduced.",
       "tests": [
         "tools/test/web.test.js"

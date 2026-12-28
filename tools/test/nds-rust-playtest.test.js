@@ -7,6 +7,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 function loadPlaywright(){for(const n of ['playwright','/opt/npm-tools/node_modules/playwright',path.join(process.env.HOME||'','.npm-global/lib/node_modules/playwright')]){try{return require(n);}catch(_){}}throw new Error('Playwright missing');}
 function server(){return http.createServer((req,res)=>{let p;try{p=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch(_){res.writeHead(400);return res.end('bad path');}const rel=p==='/'?'index.html':p.replace(/^\/+/,'');const file=path.resolve(ROOT,rel),r=path.relative(ROOT,file);if(!r||r==='..'||r.startsWith('..'+path.sep)||path.isAbsolute(r)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end('not found');}res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);});}
 async function seedRom(page,rom){const encoded=Buffer.from(rom).toString('base64');await page.evaluate(async b64=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('nds-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});await new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite'),s=tx.objectStore('kv'),raw=atob(b64),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);s.put([{id:'playtest',title:'NINO TEST',code:'NST1',size:bytes.length,name:'nino-self-test.nds'}],'roms');s.put(bytes.buffer,'rom:playtest');tx.oncomplete=()=>{db.close();ok();};tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error);});},encoded);await page.reload({waitUntil:'load'});}
+async function tapScreenSwitch(page){const toTouch=await page.locator('#play').evaluate(x=>!x.classList.contains('np-view-touch'));await page.click(toTouch?'#screen-bottom':'#screen-top');await page.waitForFunction(w=>document.querySelector('#play').classList.contains(w?'np-view-touch':'np-view-controller'),toTouch,{timeout:5000});}
 async function storedSize(page,key){return page.evaluate(async k=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('nds-library',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});const v=await new Promise((ok,no)=>{const r=db.transaction('kv','readonly').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error);});db.close();return v?(v.byteLength||v.length||0):0;},key);}
 async function color(page,want){await page.waitForFunction(c=>{const b=window.ndsCore.framebuffer(),i=(100*256+100)*4,p=b.slice(i,i+4);if(p[3]!==255)return false;if(c==='green')return p[0]<12&&p[1]>240&&p[2]<12;if(c==='red')return p[0]>240&&p[1]<12&&p[2]<12;return p[0]<12&&p[1]<12&&p[2]>240;},want,{timeout:12000});}
 (async()=>{assert(fs.existsSync(ROM),'committed NINO self-test ROM is required');fs.mkdirSync(OUT,{recursive:true});const srv=server();await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const base='http://127.0.0.1:'+srv.address().port,browserName=process.env.NINO_BROWSER||'chromium',type=loadPlaywright()[browserName];if(!type)throw new Error('Unsupported browser '+browserName);const browser=await type.launch(browserName==='chromium'?{args:['--no-sandbox']}:{}),ctx=await browser.newContext({viewport:{width:390,height:844}});await ctx.route(u=>!u.href.startsWith(base),r=>r.abort());const page=await ctx.newPage(),errs=[];let passes=0;const check=(v,n)=>{assert(v,n);passes++;console.log('PASS '+n);};page.on('pageerror',e=>errs.push(String(e.message||e)));page.on('requestfailed',r=>{if(r.url().includes('/rust-core/'))errs.push('Rust core request failed '+r.url());});
@@ -25,7 +26,7 @@ try{
  await color(page,'green');await page.keyboard.down('x');await color(page,'red');await page.keyboard.up('x');await color(page,'green');
  await page.keyboard.down('ArrowRight');await color(page,'blue');await page.keyboard.up('ArrowRight');await color(page,'green');
  check(await page.locator('#screen-top').evaluate(c=>{const p=c.getContext('2d').getImageData(100,100,1,1).data;return p[3]===255&&p[0]<12&&p[1]>240&&p[2]<12;}),'real framebuffer reaches visible top-screen canvas');
- if(!(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')))) await page.click('#np-screen-swap');
+ if(!(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')))) await tapScreenSwitch(page);
  check(await page.locator('#screen-top').isVisible()&&await page.locator('#screen-bottom').isVisible()&&await page.locator('.np-console').isVisible(),'controller view shows the main display and reciprocal preview');
  await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(){if(this.canvas.id==='screen-top')window.__ndsPagePaints.top++;if(this.canvas.id==='screen-bottom')window.__ndsPagePaints.bottom++;return draw.apply(this,arguments);};});
  await page.waitForTimeout(180);
@@ -33,7 +34,7 @@ try{
  await page.click('#np-preview-toggle');
  check(await page.locator('#screen-bottom').evaluate(c=>c.getAttribute('data-nds-active')==='false'&&getComputedStyle(c).display==='none'),'hiding the preview disables its canvas painting');
  await page.click('#np-preview-toggle');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#screen-bottom').isVisible()&&await page.locator('#screen-top').isVisible()&&await page.locator('#screen-bottom').evaluate(c=>c.classList.contains('np-main-screen')),'screen swap promotes the lower touchscreen while keeping the upper preview');
  await page.locator('#screen-bottom').scrollIntoViewIfNeeded();
  await page.evaluate(()=>{const c=window.ndsCore,send=c.setTouch.bind(c);window.__rustTouchCalls=[];c.setTouch=function(x,y,d){window.__rustTouchCalls.push([x,y,d]);return send(x,y,d);};});
@@ -42,7 +43,7 @@ try{
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]&&x[0]>=0&&x[0]<=255&&x[1]>=0&&x[1]<=191),null,{timeout:8000});await page.mouse.up();
  await page.waitForFunction(()=>window.__rustTouchCalls.some(x=>x[2]===false),null,{timeout:8000});
  check(true,'stylus down/release reaches actual Rust setTouch API');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#screen-top').isVisible()&&await page.locator('.np-console').isVisible(),'screen swap returns to the upper display without resetting the running Rust emulator');
  await page.waitForTimeout(300);
  await page.evaluate(()=>{window.__ndsPagePaints={top:0,bottom:0};});
@@ -60,9 +61,9 @@ try{
  await page.click('#np-state-load');await page.waitForFunction(()=>/โหลดสถานะแล้ว/.test(document.querySelector('#toast').textContent),null,{timeout:10000});
  await page.click('#np-pause');await page.waitForFunction(()=>document.querySelector('#fps').textContent==='หยุดอยู่',null,{timeout:5000});
  await page.click('#np-play');await page.waitForFunction(()=>window.NDS_PLAYER.status()==='running',null,{timeout:5000});
- await page.click('#np-settings');
- await page.locator('#np-control-mode').selectOption('stick');
- await page.click('#np-settings');
+ check(await page.locator('#play').evaluate(x=>x.classList.contains('np-control-dpad')),'reference layout starts with D-pad mode');
+ check(await page.locator('#np-dpad').evaluate(x=>getComputedStyle(x).opacity==='1'),'D-pad remains fully visible in the default controller page');
+ check(await page.locator('#np-dpad').evaluate(x=>getComputedStyle(x).borderRadius==='50%'),'D-pad has the circular bezel from the approved reference image');
  await page.setViewportSize({width:844,height:390});
 
  const viewport = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, r: (() => { const r=document.querySelector('#play').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), tv: (() => { const r=document.querySelector('.np-tv').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), game: (() => { const r=document.querySelector('#screen-top').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })(), controls: (() => { const r=document.querySelector('.np-console').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; })() }));
@@ -70,9 +71,10 @@ try{
  check(viewport.game.x>0 && viewport.game.y>0 && viewport.game.w/viewport.game.h>1.32 && viewport.game.w/viewport.game.h<1.35 && viewport.game.x+viewport.game.w<=viewport.w+1 && viewport.game.y+viewport.game.h<=viewport.h+1 && viewport.controls.x>=0 && viewport.controls.x+viewport.controls.w<=viewport.w+1,'main DS canvas keeps its 4:3 ratio inside the full-screen controller overlay');
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')) && await page.locator('#screen-top').isVisible(),'Page 1 shows the main game display in fullscreen landscape');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').isVisible(),'Page 1 keeps the opposite touchscreen visible as a preview beside the controls');
- check(await page.locator('#np-preview-toggle').getAttribute('aria-pressed')==='true' && await page.locator('#np-screen-swap').isEnabled(),'preview toggle and main-screen swap controls are available');
+ check(await page.locator('#np-preview-toggle').getAttribute('aria-pressed')==='true' && await page.locator('#np-preview-toggle').isVisible() && await page.locator('#np-preview-toggle').evaluate(x=>x.parentElement.classList.contains('np-console')),'eye control is attached to the small preview and can hide or restore it');
+ check(await page.locator('#np-mid #np-fullscreen').isVisible() && await page.locator('#np-mid').locator('button').count()===3 && await page.locator('#np-screen-swap').count()===0,'SELECT, START and fullscreen are the three center controls; redundant screen-swap button is absent');
  await page.screenshot({path:path.join(OUT,'01-controller-page.png'),fullPage:true});
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('#screen-top').isVisible(),'screen swap makes the lower touchscreen main and keeps the upper preview');
  check(await page.locator('#screen-bottom').isVisible() && await page.locator('.np-console').isVisible(),'touchscreen main mode keeps the game controls and retractable dock available');
  const touchFill=await page.evaluate(()=>{const c=document.querySelector('#screen-bottom').getBoundingClientRect();return Math.abs(c.width/c.height-4/3)<.02 && c.width>200 && c.height>140;});
@@ -82,7 +84,7 @@ try{
  const fullTouch = await page.locator('#screen-bottom').boundingBox();
  const touchHit = await page.evaluate(({x,y})=>{const el=document.elementFromPoint(x,y);return el&&el.id;},{x:fullTouch.x+fullTouch.width*.5,y:fullTouch.y+fullTouch.height*.5});
  check(touchHit==='screen-bottom','Page 2 touchscreen is unobstructed and responds to the stylus');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-controller')) && await page.locator('.np-console').isVisible() && await page.locator('#screen-bottom').isVisible(),'screen swap returns to the upper main display with its reciprocal preview');
  await page.screenshot({path:path.join(OUT,'03-controller-return.png'),fullPage:true});
  await page.click('#np-settings');
@@ -119,12 +121,14 @@ try{
  const controlSides=await page.evaluate(()=>{const a=document.querySelector('#np-dpad').getBoundingClientRect(),b=document.querySelector('#np-face').getBoundingClientRect();return a.x+a.width<b.x;});
  check(controlSides,'landscape layout keeps D-pad on the left and ABXY on the right');
  await page.setViewportSize({width:390,height:844});
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(await page.locator('#play').evaluate(x=>x.classList.contains('np-view-touch')) && await page.locator('#screen-bottom').isVisible() && await page.locator('#screen-top').isVisible() && await page.locator('.np-console').isVisible(),'portrait touchscreen main mode retains the preview and touch controls');
- await page.click('#np-screen-swap');
+ await tapScreenSwitch(page);
  check(/จอสัมผัส.*มี/.test(await page.locator('#np-support').innerText()),'settings report actual stylus API');
  await page.screenshot({path:path.join(OUT,'real-rust-player.png'),fullPage:true});
- await page.click('#np-settings');await page.click('#np-exit-game');await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('on'),null,{timeout:5000});
+ const backHandled=await page.evaluate(()=>window.ndsBack());
+ check(backHandled===true,'native back bridge closes the real Rust player without a redundant toolbar button');
+ await page.waitForFunction(()=>!document.querySelector('#play').classList.contains('on'),null,{timeout:5000});
  check(errs.length===0,'no browser exceptions or Rust WASM asset errors: '+errs.join(' | '));
 }finally{await ctx.close();await browser.close();srv.close();}
 console.log('Real Rust/WASM NDS UI: '+passes+' assertions passed.');
