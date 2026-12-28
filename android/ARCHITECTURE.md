@@ -182,3 +182,15 @@ Browser tests ใช้ Native Bridge จำลองเพื่อตรวจ
 
 ## 14. ฉากและแพ็ก (Gen 2)
 สื่อหนักไม่อยู่ในบันเดิล OTA/APK (`tools/ci/prepare-web.sh` ตัด `packs/` ออก) แอปโหลดจาก `packs/manifest.json` ของรีโปที่ตั้งไว้ (เว็บ = ./packs/ · APK = raw.githubusercontent.com ตามค่าปุ่ม GH) เก็บใน Cache Storage ชื่อ `nino-packs` ตรวจ sha256 ทีละไฟล์ ใช้ออฟไลน์ได้เมื่อโหลดครบ · เวอร์ชันแพ็กคือแฮชของเนื้อไฟล์ จึงแพตช์เฉพาะไฟล์ที่เปลี่ยนโดยไม่ต้องอัปเดตแอป · ยังไม่มีคำสั่งเนทีฟสำหรับเก็บแพ็ก (ใช้ Cache Storage ของ WebView) ถ้าต้องการพื้นที่เก็บใหญ่ขึ้นให้เพิ่ม op ใน NativeBridge ตามข้อ 13
+
+## 15. Rust HTTP transport (production APK)
+
+Production release builds use `android/native-http` (`reqwest` 0.13, Rustls and Tokio) behind `RustHttpTransport.kt`. The Android bridge retains Vault ownership and host/credential policy in Kotlin, while Rust handles the network client, DNS pinning for private HTTP, TLS, cancellation and bounded response streaming.
+
+- HTTPS uses Rustls with `rustls-platform-verifier`; Android startup initializes it through the JVM and the official Kotlin verifier component. Certificate and hostname verification are never disabled.
+- Plain HTTP is accepted only when every resolved address is loopback, link-local or private. The resolved addresses are pinned into the client, and local HTTP bypasses proxy configuration.
+- Redirects are disabled. Request bodies, header count/size, response bytes and timeouts have explicit bounds. Request cancellation covers DNS lookup, connection, response and streaming.
+- Each streamed chunk waits for the Android UI bridge to accept it, preventing an unbounded Handler queue. JNI callbacks use local frames so local references are released after each chunk.
+- Debug builds and Flux-Sim keep the existing Java/Kotlin transport fallback. OTA/APK Fetcher paths remain on the existing Java Fetcher until they are migrated through the same core in a later stage.
+
+The production Android workflow builds only `arm64-v8a` native output and verifies `lib/arm64-v8a/libnino_http.so` is packaged in the APK. The Android system trust store is initialized before any Rust HTTPS request is issued.

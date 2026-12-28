@@ -739,5 +739,9 @@
   "mim/tests/rust-lexicon-parity-test.mjs": "Node/WebAssembly parity tests and comparative benchmark for the MiM Rust Thai lexicon against the JavaScript reference.",
   "tools/mim-rust/": "Reproducible build source for the MiM Rust WebAssembly core, called by the existing OTA/APK preparation pipeline.",
   "tools/ci/build-mim.sh": "Builds the MiM Rust/WASM lexicon into the prepared OTA/APK web tree.",
-  "tools/script-admission.d/mim-rust-lexicon.json": "Admission shard for the MiM Rust/WASM migration; records script-change rationale and trusted regression evidence."
+  "tools/script-admission.d/mim-rust-lexicon.json": "Admission shard for the MiM Rust/WASM migration; records script-change rationale and trusted regression evidence.",
+  "android/app/src/main/java/app/nino/RustHttpTransport.kt": "Kotlin/JNI adapter for the production Rust HTTP transport with incremental UTF-8 streaming.",
+  "android/app/src/test/java/app/nino/RustHttpUtf8DecoderTest.kt": "JUnit regression tests for incremental UTF-8 decoding across arbitrary stream chunk boundaries.",
+  "android/native-http/Cargo.toml": "Pinned Rust crate manifest for NINO's Android HTTP transport.",
+  "android/native-http/src/lib.rs": "Rust reqwest transport with Android system TLS verification, request cancellation with stale-token protection, private-address DNS pinning, request/response bounds and backpressure-aware streaming."
 }

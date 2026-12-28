@@ -16,6 +16,7 @@ val ninoName: String = (project.findProperty("ninoVersionName") as String?)
 android {
     namespace = "app.nino"
     compileSdk = 34
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "app.nino"
@@ -26,6 +27,7 @@ android {
         buildConfigField("String", "NINO_REPO", "\"$ninoRepo\"")
         // false ในแอปจริง; build type "sim" ตั้งเป็น true (Flux-Sim: ปิด OTA เพื่อให้ผลทดสอบซ้ำได้)
         buildConfigField("boolean", "SIM", "false")
+        buildConfigField("boolean", "RUST_HTTP", "false")
         manifestPlaceholders["launcherCategory"] = "android.intent.category.LAUNCHER"
         // หมวดหน้าแรก: ประกาศ HOME เพื่อให้ NINO ปรากฏเป็นตัวเลือกหน้าแรก (ผู้ใช้เลือกเองบนเครื่อง ไม่ตั้งอัตโนมัติ)
         manifestPlaceholders["homeCategory"] = "android.intent.category.HOME"
@@ -50,6 +52,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            buildConfigField("boolean", "RUST_HTTP", "true")
             signingConfig = signingConfigs.findByName("nino")
         }
         // Flux-Sim: แอปแยกที่ติดตั้งคู่กับแอปจริงได้ (applicationId ต่างกัน = ที่เก็บข้อมูลคนละชุด)
@@ -102,6 +105,7 @@ tasks.named("preBuild").configure {
 }
 
 dependencies {
+    releaseImplementation("org.rustls:rustls-platform-verifier")
     testImplementation("junit:junit:4.13.2")
     implementation("androidx.webkit:webkit:1.11.0")
     // WindowCompat / WindowInsetsControllerCompat: hide the system bars while the game is open (MainActivity.syncImmersive)
@@ -109,4 +113,92 @@ dependencies {
     // Media3: เล่นเพลงไฟล์ในเครื่องเบื้องหลัง (PlaybackService, LocalAudio)
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
+}
+
+
+// Rust native transport is packaged only in the production APK. Debug and Flux-Sim
+// deliberately keep the Java transport fallback so local JVM/emulator workflows stay usable.
+abstract class RustlsPlatformVerifierVersion : ValueSource<String, RustlsPlatformVerifierVersion.Params> {
+    interface Params : ValueSourceParameters {
+        val lockFile: RegularFileProperty
+    }
+
+    override fun obtain(): String {
+        val lockFile = parameters.lockFile.get().asFile
+        check(lockFile.isFile) {
+            "Cargo.lock is missing. Run cargo generate-lockfile --manifest-path android/native-http/Cargo.toml before assembleRelease."
+        }
+        val lines = lockFile.readLines()
+        val index = lines.indexOfFirst { it.trim() == "name = \"rustls-platform-verifier-android\"" }
+        check(index >= 0) { "rustls-platform-verifier-android is missing from Cargo.lock" }
+        return lines.drop(index + 1)
+            .firstOrNull { it.trimStart().startsWith("version = ") }
+            ?.substringAfter('"')
+            ?.substringBefore('"')
+            ?.takeIf { it.isNotBlank() }
+            ?: error("Could not read the Android rustls-platform-verifier version from Cargo.lock")
+    }
+}
+
+val rustlsPlatformVerifierVersion = providers.of(RustlsPlatformVerifierVersion::class.java) {
+    parameters.lockFile.set(rootProject.layout.projectDirectory.file("native-http/Cargo.lock"))
+}
+
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.rustls" && requested.name == "rustls-platform-verifier") {
+            useVersion(rustlsPlatformVerifierVersion.get())
+            because("the Kotlin verifier artifact must match rustls-platform-verifier-android in Cargo.lock")
+        }
+    }
+}
+
+
+val rustlsCargoMetadata = providers.exec {
+    workingDir = rootProject.projectDir.parentFile
+    commandLine(
+        "cargo", "metadata", "--format-version", "1",
+        "--manifest-path", "android/native-http/Cargo.toml"
+    )
+}.standardOutput.asText
+
+val verifyRustlsAndroidDependency by tasks.registering {
+    inputs.file(rootProject.file("native-http/Cargo.toml"))
+    inputs.file(rootProject.file("native-http/Cargo.lock"))
+    doLast {
+        val metadata = groovy.json.JsonSlurper().parseText(rustlsCargoMetadata.get()) as Map<*, *>
+        val packages = metadata["packages"] as? List<*> ?: error("cargo metadata returned no package list")
+        val shim = packages.filterIsInstance<Map<*, *>>()
+            .firstOrNull { it["name"] == "rustls-platform-verifier-android" }
+            ?: error("Cargo did not resolve rustls-platform-verifier-android")
+        val shimVersion = shim["version"] as? String ?: error("Cargo shim version missing")
+        val lockVersion = rustlsPlatformVerifierVersion.get()
+        check(shimVersion == lockVersion) {
+            "Cargo metadata shim version $shimVersion does not match Cargo.lock version $lockVersion"
+        }
+        val manifest = File(shim["manifest_path"] as? String ?: error("Cargo shim manifest path missing"))
+        check(manifest.isFile) { "Cargo shim manifest does not exist: $manifest" }
+    }
+}
+
+val rustHttpJniLibs = layout.buildDirectory.dir("generated/rust-jniLibs/main")
+android.sourceSets.getByName("main").jniLibs.srcDir(rustHttpJniLibs)
+
+val buildRustHttp by tasks.registering(Exec::class) {
+    val repoRoot = rootProject.projectDir.parentFile
+    val manifest = rootProject.file("native-http/Cargo.toml")
+    inputs.files(fileTree(rootProject.file("native-http")))
+    outputs.dir(rustHttpJniLibs)
+    workingDir = repoRoot
+    dependsOn(verifyRustlsAndroidDependency)
+    doFirst { rustHttpJniLibs.get().asFile.mkdirs() }
+    commandLine(
+        "cargo", "ndk", "-t", "arm64-v8a",
+        "-o", rustHttpJniLibs.get().asFile.absolutePath,
+        "build", "--release", "--locked", "--manifest-path", manifest.absolutePath
+    )
+}
+
+tasks.named("mergeReleaseNativeLibs").configure {
+    dependsOn(buildRustHttp)
 }

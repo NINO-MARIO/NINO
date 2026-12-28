@@ -36,3 +36,8 @@
 - **เฟส 4** ตัวแทนแยกบทบาท: *ผู้ช่วยโค้ด* (เขียน/วิเคราะห์โค้ด), *บรรณารักษ์-นักวิจัย* (จัดเอกสารในห้องสมุด, ค้นสูตร/สมการใหม่ จดลงสมุด) คุยกันผ่านตัวกลางข้อความเดียว
 - **เฟส 5** วงจรพัฒนาตัวเอง: ทำแล้วใน 1.0.0 สำหรับหน้าเว็บ (OTA) และ APK (ตรวจลายเซ็นก่อนเสนอติดตั้ง Android ไม่ให้แอปเขียน APK ตัวเองทับตรงๆ นี่คือวิธีที่ปลอดภัย) ที่เหลือ: Linux userland (proot) และรีโป private
 - **"จิตใจ" ของ NINO** ทำเป็นโมดูลที่ตรวจสอบได้: ไฟล์ค่านิยม/บุคลิก, ความทรงจำระยะยาว, สมุดบันทึก ที่แยกจากโค้ด แก้ได้ผ่านด่านรหัสผ่านเท่านั้น
+
+## Rust HTTP transport (production)
+Production release APKs now package `libnino_http.so`, built from `android/native-http` with `reqwest` + Rustls. The Kotlin bridge still owns Vault credentials and authorization policy; the Rust client owns network I/O, private-network DNS pinning, cancellation and bounded streaming. Android system certificate verification is initialized at app startup. Debug/Flux-Sim retain the Java fallback. OTA/APK downloading remains on the existing Java Fetcher for now.
+
+For a local release build, install Rust stable, the Android NDK and `cargo-ndk`, then generate the lockfile once with `cargo generate-lockfile --manifest-path android/native-http/Cargo.toml` before running Gradle.

@@ -299,13 +299,24 @@ jobs:
           echo "== SDK step: sdk=$SDK sdkmanager=${SDKM:-NOT FOUND}"
           if [ -n "$SDKM" ]; then
             yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
-            "$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" 2>&1 | tail -n 15 || true
+            "$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018" 2>&1 | tail -n 20 || true
           fi
-          if [ ! -d "$SDK/platforms/android-34" ] || [ ! -d "$SDK/build-tools/34.0.0" ]; then
+          if [ ! -d "$SDK/platforms/android-34" ] || [ ! -d "$SDK/build-tools/34.0.0" ] || [ ! -d "$SDK/ndk/27.2.12479018" ]; then
             echo "::error::ไม่มี platforms/android-34 หรือ build-tools/34.0.0 ใน SDK หลังพยายามติดตั้งแล้ว (ดูข้อความ sdkmanager ด้านบน)"
             exit 1
           fi
-          echo "SDK ready: platform 34 and build-tools 34.0.0"
+          echo "SDK ready: platform 34, build-tools 34.0.0 and NDK 27.2.12479018"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+          if [ ! -s android/native-http/Cargo.lock ]; then
+            cargo generate-lockfile --manifest-path android/native-http/Cargo.toml
+          fi
+          cargo fmt --manifest-path android/native-http/Cargo.toml -- --check
+          cargo test --locked --manifest-path android/native-http/Cargo.toml
+
 
       - name: Prepare the web files and embed them as the built-in UI
         run: |
@@ -372,9 +383,22 @@ jobs:
             echo "::error::มีไลบรารี native นอก arm64-v8a: $BAD"
             exit 1
           fi
+          if ! printf '%s\n' "$NATIVE" | grep -qx 'lib/arm64-v8a/libnino_http.so'; then
+            echo "::error::production APK is missing the Rust HTTP transport library"
+            exit 1
+          fi
       
       # Values written to GITHUB_ENV by the compatibility checker and this step
       # become available in the following step, not in the current shell.
+      - name: Upload resolved Rust HTTP Cargo.lock
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nino-rust-http-cargo-lock
+          path: android/native-http/Cargo.lock
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Summarize verified APK metadata
         run: |
           {
