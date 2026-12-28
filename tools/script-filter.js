@@ -65,13 +65,13 @@ function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',m
 function verifyLiveMainBase(root,base,workflowRoot){
  try{
   const requested=git(root,['rev-parse','--verify',String(base||'origin/main')+'^{commit}']).trim();
-  const liveMain=git(root,['rev-parse','--verify','refs/remotes/origin/main^{commit}']).trim();
+  // In trusted CI mode, the separate checkout is the live-main authority.
+  // The candidate checkout may not have refs/remotes/origin/main because it was checked out by immutable SHA.
+  const liveMain=workflowRoot
+   ?git(workflowRoot,['rev-parse','--verify','HEAD^{commit}']).trim()
+   :git(root,['rev-parse','--verify','refs/remotes/origin/main^{commit}']).trim();
   if(!/^[0-9a-f]{40}$/i.test(requested)||!/^[0-9a-f]{40}$/i.test(liveMain))return bad('live main base SHA is malformed');
   if(requested!==liveMain)return bad('requested base is not the current live main SHA');
-  if(workflowRoot){
-   const trustedHead=git(workflowRoot,['rev-parse','--verify','HEAD^{commit}']).trim();
-   if(trustedHead!==liveMain)return bad('trusted workflow checkout is not the exact live main commit');
-  }
   git(root,['merge-base','--is-ancestor',liveMain,'HEAD']);
   return {ok:true,errors:[],value:{ref:'main',sha:liveMain}};
  }catch(e){return bad('cannot prove exact live-main ancestry: '+e.message);}

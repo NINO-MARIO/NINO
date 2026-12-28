@@ -26,6 +26,43 @@ function walk(dir, out = []) {
 const files = walk('.');
 const section = s => console.log('== ' + s);
 
+section('Native / Bridge / CI: reject invisible Unicode controls');
+{
+  const guarded = files.filter(f =>
+    /^android\/app\/src\/.*\.(?:kt|java|kts|xml|c|cc|cpp|h|hpp|rs)$/.test(f) ||
+    /^js\/(?:native-bridge|native-catalog|image-bridge)\.js$/.test(f) ||
+    /^local-ai\/bridge\.js$/.test(f) ||
+    /^\.github\/workflows\/.*\.ya?ml$/.test(f) ||
+    /^android\/ci\/.*\.ya?ml$/.test(f) ||
+    /^tools\/(?:check|script-filter|status-engine)\.js$/.test(f) ||
+    /^tools\/ci\/.*\.(?:js|sh|py)$/.test(f) ||
+    /^house\/status-dashboard-svg\.js$/.test(f)
+  );
+  const invisible = /[\\p{Cf}\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F\\u034F\\u115F\\u1160\\u17B4\\u17B5\\u2800\\u3164\\uFFA0]/gu;
+  const hits = [];
+  for (const f of guarded) {
+    const src = rd(f);
+    let match;
+    while ((match = invisible.exec(src)) !== null) {
+      const line = src.slice(0, match.index).split('\\n').length;
+      const cp = match[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+      hits.push(f + ':' + line + ' U+' + cp);
+      if (hits.length >= 20) break;
+    }
+    invisible.lastIndex = 0;
+    if (hits.length >= 20) break;
+  }
+  if (hits.length) fail('invisible Unicode/control characters in Native/Bridge/CI sources: ' + hits.join(', ')); else ok();
+}
+
+section('CI integrity: Rust glue restoration and OTA pointer must fail closed');
+{
+  const prepare = rd('tools/ci/prepare-web.sh');
+  if (prepare.includes('restore_rust_glue 2>/dev/null || true') || !prepare.includes('if [ ! -f "$RUST_GLUE" ] || [ -e "$RUST_GLUE.mjs" ]; then')) fail('prepare-web.sh must report Rust/WASM glue restore failure instead of suppressing it'); else ok();
+  const release = rd('tools/ci/publish-release.sh');
+  if (release.includes('|| echo 0') || !release.includes('refusing to move web-latest without a readable current pointer')) fail('publish-release.sh must fail closed when an existing latest.json pointer cannot be read'); else ok();
+}
+
 section('JavaScript syntax');
 for (const f of files.filter(f => f.endsWith('.js') && !f.startsWith('android'))) {
   try { const src = rd(f); new vm.Script(/(^|\/)scripts\//.test(f) ? '(function(){' + src + '\n})' : src, { filename: f }); ok(); } catch (e) { fail(f + ': ' + e.message); }
