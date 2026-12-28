@@ -283,3 +283,22 @@ Do not use this continuation note as live CI evidence. Re-fetch current PR heads
 - Open source Draft: [#529](https://github.com/NINO-MARIO/NINO/pull/529), not separately mergeable until #528's final integrated tree is accepted.
 - No new PR or Draft was created for this batch.
 - The 73 closed-unmerged Drafts remain an explicit reconciliation backlog; this inventory prevents them from being mistaken as forgotten or already integrated.
+
+
+## Tree-level reconciliation evidence — 2026-12-29
+
+These checks compare complete recursive Git trees to the exact `main` checkpoint `36d94b617542641770b5264bcc19ed0d756ccd1c`. They are content-presence checks, not a claim that every historical commit was merged.
+
+| Historical source | Tree comparison result | Decision |
+|---|---|---|
+| #471 | 9 paths absent from main; 146 existing paths had different blobs; 123 current-main paths were absent from the stale branch | Do not merge the stale branch. The 9 absent paths are the old Claude/Gemini provider proxy files/tests and NDS BIOS binary/license assets; they are not part of this consolidation. |
+| #308 | Same 9 absent paths; 162 existing paths differ; 288 main paths are absent from the old branch | No wholesale port. The branch is substantially behind and its remaining unique paths are the same provider-proxy / BIOS set. |
+| #266 | Same 9 absent paths; 176 existing paths differ; 342 main paths are absent from the old branch | The OpenAI/provider proposal is not a missing runtime implementation. Keep provider activation deferred pending consent, secret handling, and billing review; do not import legacy proxy code or BIOS binaries. |
+| #255 | Same 9 absent paths; 175 existing paths differ; 342 main paths are absent from the old branch | Scheduler-era snapshot is stale relative to main; do not import its old tree wholesale. |
+| #386 | Core MiM/Math/YES-NO/Task Classifier/Dispatcher paths are already present in main; the only absent paths are the same 9 provider-proxy / BIOS files | Do not duplicate specialist brain implementations. Retain current-main versions and the current regression path. |
+| #415 | Current main already contains the runtime-agent paths from this branch; only the same 9 provider-proxy / BIOS paths are absent | Durable runtime implementation is present in main; no duplicate service import is needed. |
+| #409 | Branch is 717 commits behind main at its merge base; 176 paths differ/add and 191 current-main paths are absent from the old branch | It is a stale stacked umbrella, not a safe merge base. Main contains evolved versions of the conveyor, Council, trust-policy, workflow and NDS code. Do not replace them with older snapshots. |
+
+The repeated nine-path set is: `games/nds/bios-free/LICENSE.txt`, the two `drastic_bios_*.bin` files, `games/nds/bios-hashes.json`, `js/claude-api.js`, `js/gemini-proxy.js`, and their three provider tests. These are deliberately not imported into #528.
+
+This tree audit proves why "merge every Draft branch" is the wrong operation: most branches are stale snapshots of capabilities that already exist in evolved form on main. The remaining work is to reconcile any genuinely unique, owner-approved content—not to replay old commit histories.
