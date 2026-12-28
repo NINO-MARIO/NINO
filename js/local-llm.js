@@ -274,7 +274,7 @@
       state: state, progress: progress, error: lastError,
       consented: consented(), interrupted: interrupted(), model: MODEL, mode: mode(),
       models: MODELS, memoryReason: memoryReason(),
-      compatibility: compatibilityState(runtimeFailure(lastError) || (state === 'error' ? lastError : ''), MODEL && MODEL.backend || 'web', state === 'ready', state === 'downloading' ? 'DOWNLOADING' : '')
+      compatibility: compatibilityState(runtimeFailure(lastError) || (state === 'error' ? lastError : ''), MODEL && MODEL.backend || 'web', state === 'ready', state === 'ready' ? 'READY' : (state === 'downloading' ? 'DOWNLOADING' : ''))
     };
   }
   function isReady() { return state === 'ready' && !!wl; }
