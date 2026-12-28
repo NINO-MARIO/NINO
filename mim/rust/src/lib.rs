@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 #[cfg(target_arch = "wasm32")]
 use js_sys::{Array, Object, Reflect, Uint32Array};
 #[cfg(target_arch = "wasm32")]
@@ -9,14 +9,19 @@ const UNKNOWN_COST: f64 = 12.0;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Token { word: String, known: bool }
-#[derive(Clone)]
-struct Back { from: usize, word: String, known: bool }
+#[derive(Clone, Copy)]
+struct Back { from: usize, known: bool }
+#[derive(Default)]
+struct TrieNode {
+    children: HashMap<char, usize>,
+    frequency: Option<f64>,
+}
 #[derive(Default)]
 struct CoreLexicon {
     frequencies: HashMap<String, f64>,
+    nodes: Vec<TrieNode>,
     total: f64,
     max_len_utf16: usize,
-    prefixes: HashSet<String>,
 }
 impl CoreLexicon {
     fn add(&mut self, raw: &str, weight: f64) -> bool {
@@ -25,56 +30,85 @@ impl CoreLexicon {
         if word.is_empty() || word_len > MAX_WORD_UTF16 { return false; }
         let amount = if weight == 0.0 || weight.is_nan() { 1.0 } else { weight };
         let previous = self.frequencies.get(word).copied().unwrap_or(0.0);
-        self.frequencies.insert(word.to_owned(), previous + amount);
+        let next = previous + amount;
+        self.frequencies.insert(word.to_owned(), next);
         self.total += amount;
         self.max_len_utf16 = self.max_len_utf16.max(word_len);
-        if previous == 0.0 {
-            for (index, character) in word.char_indices() {
-                self.prefixes.insert(word[..index + character.len_utf8()].to_owned());
-            }
+
+        if self.nodes.is_empty() { self.nodes.push(TrieNode::default()); }
+        let mut node = 0usize;
+        for character in word.chars() {
+            let child = if let Some(index) = self.nodes[node].children.get(&character) {
+                *index
+            } else {
+                let index = self.nodes.len();
+                self.nodes.push(TrieNode::default());
+                self.nodes[node].children.insert(character, index);
+                index
+            };
+            node = child;
         }
+        self.nodes[node].frequency = Some(next);
         previous == 0.0
     }
+
     fn segment_chunk(&self, input: &str, ends: &[u32]) -> Vec<Token> {
         let chars: Vec<char> = input.chars().collect();
         let count = chars.len();
         if count == 0 { return Vec::new(); }
+
+        let mut byte_offsets = Vec::with_capacity(count + 1);
+        byte_offsets.push(0usize);
+        for character in &chars {
+            let next = byte_offsets.last().copied().unwrap_or(0) + character.len_utf8();
+            byte_offsets.push(next);
+        }
+
         let mut best = vec![f64::INFINITY; count + 1];
         let mut back: Vec<Option<Back>> = vec![None; count + 1];
         best[0] = 0.0;
         let log_total = self.total.ln();
+
         for start in 0..count {
             if !best[start].is_finite() { continue; }
-            let mut word = String::new();
+            let mut node = 0usize;
             for length in 1..=self.max_len_utf16.min(count - start) {
-                word.push(chars[start + length - 1]);
-                if !self.prefixes.contains(&word) { break; }
+                let character = chars[start + length - 1];
+                let Some(next_node) = self.nodes.get(node)
+                    .and_then(|entry| entry.children.get(&character)).copied()
+                else { break; };
+                node = next_node;
                 let end = start + length;
-                if ends.get(end - 1).copied().unwrap_or(end as u32) as usize != end { continue; }
-                if let Some(frequency) = self.frequencies.get(&word) {
+                if ends.get(end - 1).copied().unwrap_or(end as u32) as usize != end {
+                    continue;
+                }
+                if let Some(frequency) = self.nodes[node].frequency {
                     let cost = best[start] + (log_total - frequency.ln());
                     if cost < best[end] {
                         best[end] = cost;
-                        back[end] = Some(Back { from: start, word: word.clone(), known: true });
+                        back[end] = Some(Back { from: start, known: true });
                     }
                 }
             }
+
             let end = ends.get(start).copied().unwrap_or((start + 1) as u32) as usize;
             if end > start && end <= count {
                 let unknown = best[start] + UNKNOWN_COST;
                 if unknown < best[end] {
-                    let word: String = chars[start..end].iter().collect();
                     best[end] = unknown;
-                    back[end] = Some(Back { from: start, word, known: false });
+                    back[end] = Some(Back { from: start, known: false });
                 }
             }
         }
+
         let mut tokens = Vec::new();
         let mut position = count;
         while position > 0 {
-            let Some(item) = back[position].as_ref() else { break; };
-            tokens.push(Token { word: item.word.clone(), known: item.known });
-            position = item.from;
+            let Some(item) = back[position] else { break; };
+            let from = item.from;
+            let word = input[byte_offsets[from]..byte_offsets[position]].to_owned();
+            tokens.push(Token { word, known: item.known });
+            position = from;
         }
         tokens.reverse();
         merge_unknown(tokens)
@@ -115,6 +149,7 @@ mod tests {
     use super::{CoreLexicon, Token};
     fn words(items: Vec<Token>) -> Vec<(String, bool)> { items.into_iter().map(|t| (t.word,t.known)).collect() }
     fn boundaries(input: &str) -> Vec<u32> { (1..=input.chars().count()).map(|x|x as u32).collect() }
+
     #[test]
     fn known_words() {
         let mut lex=CoreLexicon::default();
@@ -153,5 +188,13 @@ mod tests {
         let mut lex=CoreLexicon::default();
         assert!(!lex.add("  ",1.0));assert!(!lex.add("ก".repeat(31).as_str(),1.0));
         assert!(lex.add("ไทย",1.0));assert!(lex.frequencies.contains_key("ไทย"));
+    }
+    #[test]
+    fn trie_reuses_prefixes_and_updates_frequency() {
+        let mut lex=CoreLexicon::default();
+        assert!(lex.add("ภาษา",1.0));
+        assert!(lex.add("ภาษาไทย",1.0));
+        assert!(!lex.add("ภาษา",3.0));
+        assert_eq!(lex.nodes[4].frequency,Some(5.0));
     }
 }
