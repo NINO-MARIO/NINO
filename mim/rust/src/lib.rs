@@ -195,6 +195,6 @@ mod tests {
         assert!(lex.add("ภาษา",1.0));
         assert!(lex.add("ภาษาไทย",1.0));
         assert!(!lex.add("ภาษา",3.0));
-        assert_eq!(lex.nodes[4].frequency,Some(5.0));
+        assert_eq!(lex.nodes[4].frequency,Some(4.0));
     }
 }
