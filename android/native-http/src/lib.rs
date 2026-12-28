@@ -389,7 +389,7 @@ mod android_jni {
                 rustls_platform_verifier::android::init_with_env(env, context)?;
                 JAVA_VM.get_or_init(|| Arc::new(vm));
                 READY.store(true, Ordering::Release);
-                Ok(1)
+                Ok(true)
             })
             .resolve::<ThrowRuntimeExAndDefault>()
     }
@@ -403,7 +403,7 @@ mod android_jni {
         unowned_env
             .with_env(|env| -> jni::errors::Result<jboolean> {
                 let id = env.get_string(&request_id)?.to_string();
-                Ok(if register_request(&id) { 1 } else { 0 })
+                Ok(register_request(&id))
             })
             .resolve::<ThrowRuntimeExAndDefault>()
     }
@@ -483,22 +483,21 @@ mod android_jni {
                 } else {
                     timeout_ms as u64
                 };
+                // The JNI global reference in the response sink is thread-bound.
+                // Drive this future on the calling JNI thread instead of tokio::spawn,
+                // which requires a Send future and is not needed for this bounded request.
                 let result = runtime().and_then(|rt| {
-                    rt.block_on(async move {
-                        tokio::spawn(perform_request(
-                            url,
-                            method,
-                            headers_json,
-                            body,
-                            max_bytes,
-                            timeout_ms,
-                            token,
-                            vm,
-                            sink,
-                        ))
-                        .await
-                        .map_err(|error| format!("Rust HTTP task failed: {error}"))?
-                    })
+                    rt.block_on(perform_request(
+                        url,
+                        method,
+                        headers_json,
+                        body,
+                        max_bytes,
+                        timeout_ms,
+                        token,
+                        vm,
+                        sink,
+                    ))
                 });
                 env.new_string(result.err().unwrap_or_default())
             })
