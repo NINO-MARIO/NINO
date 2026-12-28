@@ -59,7 +59,7 @@ function ensure(){
     +'<input id="s168-file" type="file" accept="application/json,.json" style="display:none">'
     +'<button id="s168-close" type="button" aria-label="ซ่อนเว็บ">ปิด</button></span></div>'
     +'<div class="s168-stage"><div class="s168-msg" id="s168-msg">'+MSG_FIRST+'</div>'
-    +'<iframe id="s168-frame" title="168ro.online" allow="fullscreen; autoplay; clipboard-write"></iframe></div>'
+    +'<iframe id="s168-frame" title="168ro.online" sandbox="allow-scripts" referrerpolicy="no-referrer" allow="fullscreen; autoplay"></iframe></div>'
     +'<button id="s168-exit" type="button" class="s168-exit" aria-label="ออกจากเต็มจอ" title="ออกจากเต็มจอ">'+ICON_EXIT+'</button>';
   document.body.appendChild(root);
   frame=$('s168-frame');
@@ -133,7 +133,7 @@ function startFrame(){
     }
     return pickSrc().then(function(src){
       setNote(src===LOCAL?'เปิดจากสำเนาที่มากับแอป':'ยังไม่มีสำเนา กดโหลดเพื่อเก็บไว้ใช้ออฟไลน์');
-      frame.removeAttribute('sandbox');
+      frame.setAttribute('sandbox','allow-scripts allow-forms allow-popups');
       frame.setAttribute('src',src);
       watch=setTimeout(check,WAIT_MS);
     });

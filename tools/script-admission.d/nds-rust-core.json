@@ -61,9 +61,9 @@
     {
       "path": "tools/ci/prepare-web.sh",
       "change": "M",
-      "purpose": "Prepare the shared web bundle and include the generated Rust NDS WASM package and offline manifest entries.",
-      "rationale": "The Android APK and OTA bundle share this preparation path and must ship the same Rust core assets and complete offline cache manifest.",
-      "reuse_check": "Extends the existing web preparation script and existing manifest generator; no duplicate packaging path.",
+      "purpose": "Prepare the shared web bundle, build Tailwind only from a pinned binary whose SHA-256 is verified before execution, and fail packaging rather than fall back to a runtime CDN.",
+      "rationale": "The Android APK and OTA bundle share this path. The previous downloader executed the GitHub release binary after curl without integrity verification and continued with a remote CDN when download or CSS generation failed.",
+      "reuse_check": "Extends the existing web preparation script and manifest generator, using runner-provided curl and sha256sum; no duplicate packaging path, dependency manager or service.",
       "tests": [
         "tools/test/web.test.js"
       ],
@@ -179,6 +179,26 @@
       ],
       "preserves": [],
       "current_capabilities": []
+    },
+    {
+      "path": "tools/mirror-168ro.sh",
+      "change": "M",
+      "purpose": "Mirror only the exact HTTPS 168ro host with redirects disabled, a bounded size and fail-closed replacement semantics.",
+      "rationale": "The previous SITE override could redirect the mirror to arbitrary hosts and swallowed wget failures, potentially replacing the previous copy with a partial result.",
+      "reuse_check": "Retains the existing wget mirror flow and atomic temporary directory; no additional downloader or external service is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/mirror-zombie.sh",
+      "change": "M",
+      "purpose": "Mirror only the exact HTTPS Zombie Warehouse host with redirects disabled, a bounded size and fail-closed replacement semantics.",
+      "rationale": "The previous SITE override could redirect the mirror to arbitrary hosts and swallowed wget failures, potentially replacing the previous copy with a partial result.",
+      "reuse_check": "Retains the existing wget mirror flow and atomic temporary directory; no additional downloader or external service is added.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
     }
   ],
   "policy_base_ref": "main"

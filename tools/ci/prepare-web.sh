@@ -14,27 +14,41 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
 [ -f "$DEST/index.html" ] || { echo "::error::index.html is missing from the web tree"; exit 1; }
 [ -f "$DEST/chat.html" ] || { echo "::error::chat.html is missing from the web tree"; exit 1; }
 
-# Tailwind: build the CSS once at CI time so the app never needs the CDN (best effort, keeps the CDN tag on failure)
+# Tailwind is a pinned build-time dependency. A failed download, checksum or CSS build aborts packaging;
+# never ship a runtime CDN fallback. The SHA-256 is independently pinned from the
+# cashapp/hermit-packages manifest for this exact upstream release asset.
 (
+  set -euo pipefail
   cd "$DEST"
-  TW="${RUNNER_TEMP:-/tmp}/tailwindcss"
-  if curl -sSfL -o "$TW" https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64; then
-    chmod +x "$TW"
-    printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > "${RUNNER_TEMP:-/tmp}/in.css"
-    "$TW" -i "${RUNNER_TEMP:-/tmp}/in.css" -o tailwind.css --minify --content "./index.html,./chat.html,./*.js,./js/**/*.js,./local-ai/*.js" || true
-    SIZE=$( [ -f tailwind.css ] && wc -c < tailwind.css || echo 0 )
-    if [ "$SIZE" -gt 10000 ]; then
-      sed -i 's#<script src="https://cdn.tailwindcss.com"></script>#<link rel="stylesheet" href="./tailwind.css">#' index.html chat.html
-      if grep -q 'cdn.tailwindcss.com' index.html chat.html; then echo "::warning::CDN tag not replaced"; else echo "Tailwind CSS built ($SIZE bytes), CDN removed"; fi
-    else
-      rm -f tailwind.css
-      echo "::warning::Tailwind build failed or too small, keeping the CDN"
-    fi
-  else
-    echo "::warning::could not download the Tailwind binary, keeping the CDN"
+  TW_DIR="${RUNNER_TEMP:-/tmp}/nino-tailwind"
+  mkdir -p "$TW_DIR"
+  TW="$TW_DIR/tailwindcss-3.4.17-linux-x64"
+  TW_TMP="${TW}.part"
+  TW_URL="https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-x64"
+  TW_SHA256="7d24f7fa191d2193b78cd5f5a42a6093e14409521908529f42d80b11fde1f1d4"
+  trap 'rm -f "$TW_TMP"' EXIT
+  curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+    --retry 2 --retry-all-errors --max-filesize 60000000 --output "$TW_TMP" "$TW_URL"
+  printf '%s  %s\n' "$TW_SHA256" "$TW_TMP" | sha256sum --check --status || {
+    echo "::error::Tailwind binary SHA-256 mismatch; refusing to execute downloaded content"
+    exit 1
+  }
+  mv "$TW_TMP" "$TW"
+  chmod 0555 "$TW"
+  printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > "${RUNNER_TEMP:-/tmp}/in.css"
+  "$TW" -i "${RUNNER_TEMP:-/tmp}/in.css" -o tailwind.css --minify --content "./index.html,./chat.html,./*.js,./js/**/*.js,./local-ai/*.js"
+  SIZE=$(wc -c < tailwind.css)
+  [ "$SIZE" -gt 10000 ] || {
+    echo "::error::Tailwind CSS output is missing or unexpectedly small; refusing CDN fallback"
+    exit 1
+  }
+  sed -i 's#<script src="https://cdn.tailwindcss.com"></script>#<link rel="stylesheet" href="./tailwind.css">#' index.html chat.html
+  if grep -q 'cdn.tailwindcss.com' index.html chat.html; then
+    echo "::error::runtime Tailwind CDN reference remains in the packaged web tree"
+    exit 1
   fi
-) || echo "::warning::tailwind step failed, keeping the CDN"
-
+  echo "Tailwind CSS built and remote script removed ($SIZE bytes)"
+)
 bash "$REPO/tools/ci/build-nds.sh" "$DEST"
 bash "$REPO/tools/ci/build-mim.sh" "$DEST"
 

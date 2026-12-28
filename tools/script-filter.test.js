@@ -16,6 +16,10 @@ assert.strictEqual(f.verifyLiveMainBase(liveRoot,'1'.repeat(40),liveRoot).ok,fal
 assert.strictEqual(f.verifyLiveMainBase(liveRoot,liveSha,null).ok,true,'the live main ref can be verified without a separate workflow root');
 fs.rmSync(liveRoot,{recursive:true,force:true});
 assert.strictEqual(f.normalizeLocalScriptSrc('https://cdn.example.test/app.js').external,true);
+assert.strictEqual(f.approvedExternalScript('https://cdn.tailwindcss.com'),true,'the exact existing Tailwind CDN dependency is explicitly allowlisted');
+assert.strictEqual(f.approvedExternalScript('http://cdn.tailwindcss.com'),false,'remote scripts must use HTTPS');
+assert.strictEqual(f.approvedExternalScript('https://cdn.tailwindcss.com.evil.example/payload.js'),false,'lookalike hosts must be rejected');
+assert.strictEqual(f.approvedExternalScript('https://evil.example/payload.js'),false,'unknown remote script hosts must be rejected');
 assert.strictEqual(f.normalizeLocalScriptSrc('/tools/app.js').path,'tools/app.js');
 assert.ok(f.normalizeLocalScriptSrc('../outside.js').error);
 assert.deepStrictEqual(f.parseNameStatus('A\0new.js\0M\0old.py\0D\0gone.sh\0'),[{status:'A',path:'new.js'},{status:'M',path:'old.py'},{status:'D',path:'gone.sh'}]);
@@ -56,6 +60,12 @@ fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function sharedPageSymbo
 assert.strictEqual(f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]).ok,false,'page-global redeclaration must be rejected');
 fs.writeFileSync(path.join(root,'tools/new-worker.js'),'function distinctPageSymbol(){ return 2; }');
 assert.strictEqual(f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]).ok,true,'distinct page-global declaration must pass');
+fs.writeFileSync(path.join(root,'index.html'),'<script src="https://evil.example/payload.js"></script><script src="tools/new-worker.js"></script>');
+const unapprovedRemote=f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]);
+assert.strictEqual(unapprovedRemote.ok,false,'unapproved external scripts must be rejected');
+assert.ok(unapprovedRemote.errors.some(x=>x.includes('unapproved external script src')));
+fs.writeFileSync(path.join(root,'index.html'),'<script src="https://cdn.tailwindcss.com"></script><script src="tools/new-worker.js"></script>');
+assert.strictEqual(f.findGlobalCollisions(root,[{status:'A',path:'tools/new-worker.js'}]).ok,true,'the exact existing Tailwind CDN dependency remains explicitly admitted');
 fs.writeFileSync(path.join(root,'index.html'),'<script src="tools/new-worker.js"></script>');
 fs.writeFileSync(path.join(root,'chat.html'),'<script src="tools/existing.js"></script>');
 fs.writeFileSync(path.join(root,'tools/existing.js'),'function distinctPageSymbol(){ return 1; }');

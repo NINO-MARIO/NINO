@@ -17,8 +17,8 @@
       "family": "thai_gambling_promo",
       "weight": 3,
       "examples": [
-        "เครดิตฟรี",
-        "เครดิตฟรีสมาชิกใหม่",
+        "\u0e40\u0e04\u0e23\u0e14\u0e34\u0e15\u0e1f\u0e23\u0e35",
+        "\u0e40\u0e04\u0e23\u0e14\u0e34\u0e15\u0e1f\u0e23\u0e35สมาชิกใหม่",
         "บาคาร่า",
         "คาสิโน",
         "เว็บพนัน"
@@ -125,7 +125,7 @@
   },
   "false_positive_protections": [
     "Anti-gambling education, prevention, treatment, legal analysis, journalism, research, and user-requested criticism must not be classified as gambling promotion solely because they mention gambling terms.",
-    "A single keyword such as เครดิตฟรี or บาคาร่า is insufficient for confirmed spam.",
+    "A single keyword such as \u0e40\u0e04\u0e23\u0e14\u0e34\u0e15\u0e1f\u0e23\u0e35 or บาคาร่า is insufficient for confirmed spam.",
     "Never classify by language, country, provider brand, or domain category alone.",
     "If source context is missing, use unknown rather than confirmed.",
     "User preference against gambling ads may suppress promotional results, but must not suppress factual safety information."

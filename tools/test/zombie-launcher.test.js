@@ -70,6 +70,8 @@ async function openGame(page) {
 
     const src1 = await openGame(s.page);
     ok(src1 === LIVE, 'live down and no bundled copy: frame opens the live site (got ' + src1 + ')');
+    const remoteSandbox = await s.page.locator('#zw-frame').getAttribute('sandbox');
+    ok(remoteSandbox === 'allow-scripts allow-forms allow-popups', 'remote game frame remains sandboxed without same-origin access');
     await s.page.keyboard.press('Escape');
     await s.page.waitForTimeout(100);
     ok(!(await s.page.evaluate(() => document.getElementById('zombie-root').classList.contains('on'))), 'Escape hides the game');
@@ -87,6 +89,8 @@ async function openGame(page) {
     s = await openApp(browser, base, 'down', true);
     const src4 = await openGame(s.page);
     ok(src4 === LOCAL, 'live down with a bundled copy: frame opens the bundled copy (got ' + src4 + ')');
+    const localSandbox = await s.page.locator('#zw-frame').getAttribute('sandbox');
+    ok(localSandbox === 'allow-scripts allow-forms allow-popups', 'bundled game copy remains sandboxed too');
     await s.c.close();
 
     // 7: every asset the bundled copy names is in the repo

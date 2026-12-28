@@ -15,14 +15,14 @@ cd "$(dirname "$0")/.."
 
 SITE="${SITE:-https://zombie-warehouse.onrender.com/}"
 DEST="games/zombie-warehouse"
-HOST=$(echo "$SITE" | sed -E 's#^https?://([^/:]+).*#\1#')
+HOST="zombie-warehouse.onrender.com"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 ARGS=(
   --recursive --level=5 --page-requisites --convert-links --adjust-extension
   --no-parent --restrict-file-names=windows
-  --domains="$HOST" --wait=0.3 --random-wait --timeout=30 --tries=2
+  --domains="$HOST" --https-only --max-redirect=0 --quota=250m --wait=0.3 --random-wait --timeout=30 --tries=2
   --directory-prefix="$TMP" --no-verbose
 )
 if [ -n "${COOKIES:-}" ]; then
@@ -30,8 +30,15 @@ if [ -n "${COOKIES:-}" ]; then
   ARGS+=(--load-cookies "$COOKIES")
 fi
 
+case "$SITE" in
+  "https://zombie-warehouse.onrender.com/"|"https://zombie-warehouse.onrender.com/"*) ;;
+  *) echo "::error::SITE must stay on the exact HTTPS host zombie-warehouse.onrender.com"; exit 1 ;;
+esac
 echo "กำลังดาวน์โหลด $SITE ..."
-wget "${ARGS[@]}" "$SITE" || echo "(บางไฟล์โหลดไม่ได้ ดูข้อความด้านบน ถ้าหน้าหลักโหลดได้ ก็ยังใช้งานได้)"
+if ! wget "${ARGS[@]}" "$SITE"; then
+  echo "::error::download failed; existing mirror remains untouched"
+  exit 1
+fi
 
 # wget ตั้งชื่อโฟลเดอร์ตามโฮสต์ (มีพอร์ตจะเปลี่ยนเป็น + ) จึงหาโฟลเดอร์ที่สร้างขึ้นจริง
 SRC=$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -1)

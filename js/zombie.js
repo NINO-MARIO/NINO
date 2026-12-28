@@ -61,7 +61,7 @@ function ensure(){
     +'<a class="zw-link" href="'+URL_SITE+'" target="_blank" rel="noopener noreferrer">เปิดในเบราว์เซอร์</a>'
     +'<button id="zw-close" type="button" aria-label="ซ่อนเกม">ปิด</button></span></div>'
     +'<div class="zw-stage"><div class="zw-msg" id="zw-msg">'+MSG_FIRST+'</div>'
-    +'<iframe id="zw-frame" title="Zombie Warehouse" allow="fullscreen; autoplay; clipboard-write"></iframe></div>'
+    +'<iframe id="zw-frame" title="Zombie Warehouse" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer" allow="fullscreen; autoplay"></iframe></div>'
     +'<button id="zw-exit" type="button" class="zw-exit" aria-label="ออกจากเต็มจอ" title="ออกจากเต็มจอ">'+ICON_EXIT+'</button>';
   document.body.appendChild(root);
   frame=$('zw-frame');

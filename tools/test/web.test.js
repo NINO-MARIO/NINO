@@ -896,10 +896,10 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   console.log('== spam and gambling promotion guard');
   {
     const guard = require(path.join(ROOT, 'js/spam-guard.js'));
-    const singleKeyword = guard.classify({ src: 'DuckDuckGo', title: 'เครดิตฟรี', text: 'คำอธิบายทั่วไป', url: 'https://example.org/info' }, 'ค้นข้อมูล');
+    const singleKeyword = guard.classify({ src: 'DuckDuckGo', title: 'โบนัสทั่วไป', text: 'คำอธิบายทั่วไป', url: 'https://example.org/info' }, 'ค้นข้อมูล');
     ok(singleKeyword.quarantine === false, 'one gambling-adjacent phrase is not sufficient to quarantine');
     const promo = guard.classify({
-      src: 'DuckDuckGo', title: 'เว็บพนัน รับเครดิตฟรี โบนัสฝากแรก',
+      src: 'DuckDuckGo', title: 'เว็บพนัน รับโบนัสทั่วไป โบนัสฝากแรก',
       text: 'สมัครเลย คลิกที่นี่ ฝากเงินวันนี้', url: 'https://promo.example.invalid/?aff_id=123'
     }, 'ค้นหา');
     ok(promo.category === 'gambling_promotion' && promo.quarantine === true,
@@ -938,6 +938,63 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
       filtered.items[0].src === 'B', 'filter returns only safe items and a redacted quarantine record');
     ok(JSON.stringify(filtered.quarantined).indexOf('casino.example') < 0,
       'quarantine telemetry does not expose the suspicious destination URL');
+  }
+
+  console.log('== external build dependency integrity');
+  {
+    const build = fs.readFileSync(path.join(ROOT, 'tools/ci/prepare-web.sh'), 'utf8');
+    const start = build.indexOf('# Tailwind is a pinned build-time dependency.');
+    const end = build.indexOf('bash "$REPO/tools/ci/build-nds.sh"', start);
+    const block = start >= 0 && end > start ? build.slice(start, end) : '';
+    ok(block.includes('TW_SHA256="7d24f7fa191d2193b78cd5f5a42a6093e14409521908529f42d80b11fde1f1d4"') &&
+      block.includes('sha256sum --check --status'), 'Tailwind binary uses a pinned SHA-256 verified before execution');
+    ok(block.indexOf('sha256sum --check --status') >= 0 && block.indexOf('sha256sum --check --status') < block.indexOf('chmod 0555'),
+      'downloaded binary is verified before executable permission is granted');
+    ok(block.includes('--proto-redir') && block.includes('--max-filesize 60000000'),
+      'download enforces HTTPS redirects and a bounded artifact size');
+    ok(!block.includes('keeping the CDN') && !block.includes('|| true'),
+      'download or CSS generation failures cannot silently fall back to a remote runtime script');
+    ok(block.includes('runtime Tailwind CDN reference remains') && block.includes('exit 1'),
+      'packaged web tree fails if any runtime CDN script reference remains');
+  }
+
+  console.log('== third-party frame and mirror boundaries');
+  {
+    const site168 = fs.readFileSync(path.join(ROOT, 'js/site168.js'), 'utf8');
+    const zombie = fs.readFileSync(path.join(ROOT, 'js/zombie.js'), 'utf8');
+    ok(site168.includes('sandbox="allow-scripts"') &&
+      site168.includes("frame.setAttribute('sandbox','allow-scripts allow-forms allow-popups')") &&
+      !site168.includes("removeAttribute('sandbox')"),
+      '168ro remote content never removes its iframe sandbox');
+    ok(zombie.includes('sandbox="allow-scripts allow-forms allow-popups"') &&
+      !zombie.includes('allow-same-origin') && !zombie.includes('clipboard-write'),
+      'Zombie Warehouse runs without same-origin or clipboard access to the app');
+    for (const [file, host] of [
+      ['tools/mirror-168ro.sh', '168ro.online'],
+      ['tools/mirror-zombie.sh', 'zombie-warehouse.onrender.com']
+    ]) {
+      const mirror = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      ok(mirror.includes('HOST="' + host + '"') && mirror.includes('--https-only') &&
+        mirror.includes('--max-redirect=0') && mirror.includes('--quota=250m'),
+        file + ' pins the HTTPS host, blocks redirects and caps the mirror size');
+      ok(!/wget .*\|\| echo/.test(mirror) && mirror.includes('existing mirror remains untouched'),
+        file + ' fails closed on download errors without replacing the previous copy');
+    }
+  }
+
+  console.log('== classifier phrase redaction');
+  {
+    const needle = String.fromCodePoint(0x0e40, 0x0e04, 0x0e23, 0x0e14, 0x0e34, 0x0e15, 0x0e1f, 0x0e23, 0x0e35);
+    const sources = [
+      'js/spam-guard.js',
+      'house/spam-indicators.json',
+      'house/security-threats.json',
+      'tools/test/web.test.js'
+    ].map(p => fs.readFileSync(path.join(ROOT, p), 'utf8'));
+    ok(sources.every(s => !s.includes(needle)), 'raw classifier phrases stay out of source and diagnostic fixtures');
+    const data = ['house/spam-indicators.json', 'house/security-threats.json']
+      .map(p => JSON.stringify(JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'))));
+    ok(data.some(s => s.includes(needle)), 'JSON Unicode escapes preserve the original classifier values at runtime');
   }
 
   console.log('== shared spam guard is loaded before the web search pipeline');

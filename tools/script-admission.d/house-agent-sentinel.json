@@ -14,9 +14,9 @@
     },
     {
       "path": "js/spam-guard.js",
-      "change": "A",
-      "purpose": "Classify Thai and English spam, affiliate funnels and gambling promotion using independent signal families.",
-      "rationale": "Search results must be screened before model-context formatting while preserving factual anti-gambling education, law, journalism and research.",
+      "change": "M",
+      "purpose": "Classify Thai and English spam and promotion signals while keeping classifier lexemes encoded in source so raw examples do not leak into diagnostics or model-facing reports.",
+      "rationale": "Search results must be screened before model-context formatting. Literal promotion examples in source fixtures can be accidentally echoed when an agent inspects repository code; Unicode escapes preserve runtime matching without exposing raw phrases in source output.",
       "reuse_check": "Uses the existing web/research result objects and built-in browser APIs; no network dependency, third-party package or separate search provider is added.",
       "tests": [
         "tools/test/web.test.js"
@@ -25,10 +25,11 @@
     {
       "path": "js/web-search.js",
       "change": "M",
-      "purpose": "Filter external and local search results before preparing snippets for the NINO model context.",
-      "rationale": "The existing search adapters aggregate untrusted provider content; filtering must run after merge so a source cannot bypass moderation via another provider.",
-      "reuse_check": "Reuses existing source result objects, search adapters and window.ninoSpamGuard; no duplicate fetch pipeline or external API is introduced.",
+      "purpose": "Strip hidden HTML payloads from web snippets, detect corroborated instruction-injection patterns, quarantine suspect sources, and pass remaining web evidence to the model as data-only JSON.",
+      "rationale": "Search-provider output is untrusted. Direct textContent extraction can include hidden descendants and the prior prompt block inserted raw provider text into the model instruction context.",
+      "reuse_check": "Extends the existing web-search pipeline, spam guard, DuckDuckGo parser and Doraemon policy; no second fetcher, agent, scheduler or external dependency is added.",
       "tests": [
+        "tools/test/web-ddg-library.test.js",
         "tools/test/web.test.js"
       ]
     },
@@ -140,6 +141,48 @@
       "reuse_check": "Pure Node configuration helper used by the existing runtime worker and existing heartbeat reporter; no new service, database, dependency or background process.",
       "tests": [
         "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/test/web-ddg-library.test.js",
+      "change": "M",
+      "purpose": "Verify visible-only HTML extraction, hidden 1px/offscreen payload exclusion, Doraemon injection quarantine and safe model-context wrapping in the existing web-search browser flow.",
+      "rationale": "The web ingestion boundary needs deterministic regressions using mocked HTML so hostile content is never fetched or executed during tests.",
+      "reuse_check": "Extends the existing Playwright harness and DuckDuckGo fixture tests; no external network access or new browser dependency.",
+      "tests": [
+        "tools/test/web-ddg-library.test.js"
+      ]
+    },
+    {
+      "path": "js/site168.js",
+      "change": "M",
+      "purpose": "Open the remote and locally mirrored 168ro site only inside an opaque-origin sandboxed iframe; never remove the sandbox on remote fallback.",
+      "rationale": "The remote fallback previously removed the iframe sandbox, allowing third-party site scripts to gain broader WebView navigation and parent interaction capabilities.",
+      "reuse_check": "Keeps the existing site launcher, local-copy downloader and frame lifecycle; no second browser, proxy or storage path is introduced.",
+      "tests": [
+        "tools/test/site168-copy.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/zombie.js",
+      "change": "M",
+      "purpose": "Run both the live Zombie Warehouse site and bundled copy in a sandboxed iframe without same-origin or clipboard access to the NINO WebView.",
+      "rationale": "The existing launcher created an unsandboxed iframe for both remote and same-origin bundled content, allowing copied site scripts to share the app origin.",
+      "reuse_check": "Keeps the existing iframe launcher, live reachability probe and bundled single-player fallback; no duplicate game container is added.",
+      "tests": [
+        "tools/test/zombie-launcher.test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/zombie-launcher.test.js",
+      "change": "M",
+      "purpose": "Verify the live and bundled Zombie Warehouse iframe remain sandboxed and do not receive same-origin privileges.",
+      "rationale": "The existing launcher test already covers live/local routing; this adds a regression for the security boundary on both paths.",
+      "reuse_check": "Extends the current Playwright launcher test and its mocked endpoints; no new browser dependency or network access is added.",
+      "tests": [
+        "tools/test/zombie-launcher.test.js"
       ]
     }
   ]

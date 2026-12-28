@@ -44,7 +44,8 @@ function resolveRepoDir(root,repoPath,rootReal) {
 }
 function normalizeLocalScriptSrc(raw) {
  const value=String(raw||'').trim();
- if(/^https?:\/\//i.test(value)||value.startsWith('//'))return {external:true};
+ if(/^https?:\/\//i.test(value))return {external:true,url:value};
+ if(value.startsWith('//'))return {external:true,url:'https:'+value};
  if(/^[a-z][a-z0-9+.-]*:/i.test(value))return {error:'unsupported script src scheme'};
  let source=value.split(/[?#]/)[0];
  try{source=decodeURIComponent(source);}catch(_){return {error:'invalid percent-encoding in script src'};}
@@ -52,6 +53,13 @@ function normalizeLocalScriptSrc(raw) {
  if(source.startsWith('./'))source=source.slice(2);
  if(!source||source.includes('\\')||source.split('/').some(part=>part===''||part==='.'||part==='..'))return {error:'unsafe local script src path'};
  return {path:source};
+}
+function approvedExternalScript(raw){
+ try{
+  const u=new URL(String(raw||''));
+  return u.protocol==='https:'&&u.hostname.toLowerCase()==='cdn.tailwindcss.com'&&
+   (u.port===''||u.port==='443')&&u.pathname==='/'&&!u.search&&!u.hash&&!u.username&&!u.password;
+ }catch(_){return false;}
 }
 function git(root,args){const r=spawnSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024});if(r.error)throw r.error;if(r.status!==0)throw new Error((r.stderr||r.stdout||'git failed').trim());return r.stdout;}
 function verifyLiveMainBase(root,base,workflowRoot){
@@ -162,7 +170,10 @@ function findGlobalCollisions(root,changed){
   const html=fs.readFileSync(pageFile.path,'utf8'),re=/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;let m;
   while((m=re.exec(html))){
    const normalized=normalizeLocalScriptSrc(m[1]);
-   if(normalized.external)continue;
+   if(normalized.external){
+    if(!approvedExternalScript(normalized.url))errors.push('unapproved external script src in '+page+': '+normalized.url);
+    continue;
+   }
    if(normalized.error){errors.push('unsafe script src path in '+page+': '+m[1]+' ('+normalized.error+')');continue;}
    const script=resolveRepoFile(root,normalized.path,rootReal);
    if(script.missing)continue;
@@ -371,7 +382,7 @@ function run(root,base,workflowRoot){
  const globals=findGlobalCollisions(root,changed);if(!globals.ok)errors.push(...globals.errors);
  return {ok:errors.length===0,errors:errors,base:baseResult.value||null,changed:changed.length,scripts:admission.value?admission.value.scripts:null,duplicate:duplicate.value||null,globalDeclarations:globals.value||null};
 }
-module.exports={verifyLiveMainBase,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,resolveRepoFile,resolveRepoDir,normalizeLocalScriptSrc,run};
+module.exports={verifyLiveMainBase,parseNameStatus,tokens,compare,validateAdmissions,inspectDuplicates,topLevelNames,findGlobalCollisions,roleFor,resolveRepoFile,resolveRepoDir,normalizeLocalScriptSrc,approvedExternalScript,run};
 if(require.main===module){const a=process.argv.find(x=>x.startsWith('--base=')),rootArg=process.argv.find(x=>x.startsWith('--root=')),trustedArg=process.argv.find(x=>x.startsWith('--trusted-workflow-root=')),root=rootArg?path.resolve(rootArg.slice(7)):path.resolve(__dirname,'..'),trustedRoot=trustedArg?path.resolve(trustedArg.slice(24)):null,r=run(root,a?a.slice(7):null,trustedRoot);
  console.log('== NINO Script Water Treatment ==');console.log('Live main base: '+(r.base?r.base.sha+' (verified)':'NOT VERIFIED'));
  console.log('Changed files: '+r.changed+'; changed scripts: '+r.scripts);if(r.duplicate)console.log('Duplicate scan pairs: '+r.duplicate.compared);
