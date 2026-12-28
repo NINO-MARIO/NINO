@@ -64,7 +64,7 @@ class LlmDownloadService : Service() {
         fun start(context: Context, model: String): Boolean {
             if (!NinoLlm.SPECS.containsKey(model)) return false
             val running = activeCancel
-            if (running != null && !running.get()) return activeModel == model
+            if (running != null) return !running.get() && activeModel == model
             val state = snapshot(context)
             val spec = NinoLlm.SPECS.getValue(model)
             if (NinoApp.instance.llm.isInstalled(spec)) {
@@ -185,10 +185,10 @@ class LlmDownloadService : Service() {
             return START_NOT_STICKY
         }
         val existing = activeCancel
-        if (existing != null && !existing.get()) {
-            if (activeModel == requested) return START_REDELIVER_INTENT
-            writeState(this, "error", requested, 0, "BUSY")
-            stopSelf(startId)
+        if (existing != null) {
+            // A cancelled worker may still be unwinding. Do not start a second task until its
+            // finally block releases its own token; this prevents the old task clearing new state.
+            if (!existing.get() && activeModel == requested) return START_REDELIVER_INTENT
             return START_NOT_STICKY
         }
 
@@ -216,9 +216,11 @@ class LlmDownloadService : Service() {
             } catch (_: Throwable) {
                 writeState(this, "error", requested, snapshot(this).optInt("progress", 0), "DOWNLOAD_HTTP")
             } finally {
-                activeCancel = null
-                activeModel = null
-                cancelToken = null
+                if (activeCancel === token) {
+                    activeCancel = null
+                    activeModel = null
+                }
+                if (cancelToken === token) cancelToken = null
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf(this.startId)
             }
@@ -257,7 +259,13 @@ class LlmDownloadService : Service() {
     override fun onDestroy() {
         // Do not mark the persisted transfer cancelled here: Android may recreate a redelivered
         // service, and NinoLlm resumes from its app-private .part file.
-        cancelToken?.set(true)
+        val token = cancelToken
+        token?.set(true)
+        if (activeCancel === token) {
+            activeCancel = null
+            activeModel = null
+        }
+        cancelToken = null
         executor.shutdownNow()
         super.onDestroy()
     }
