@@ -1,6 +1,36 @@
+## Current operational checkpoint — 2026-12-28 (verified after PR #524 merge)
+
+- Repository: `NINO-MARIO/NINO`, branch `main`.
+- `snapshot_main_sha`: `f38e31a93905deb97eee5c22afe6f20ef83e7b5e`.
+- `observed_at`: `2026-12-28T06:50:07.075Z` (UTC).
+- PR #524, **fix(mim): normalize unsafe lexicon frequency weights**, merged at `2026-12-28T06:41:00Z` as `f38e31a93905deb97eee5c22afe6f20ef83e7b5e`. Live `main` was re-read and verified to point to the exact merge commit.
+- Open-PR inventory: **0**. Open Issues created for this delivery: **0**. This checkpoint is one consolidated documentation update for the merge/build evidence; it is not a new application work item.
+- Consolidated application change (PR #524; four files):
+  - The existing MiM JavaScript and Rust/WASM lexicons now accept only positive, finite numeric frequency weights; invalid values use the existing default weight of 1.
+  - Both implementations cap accepted weights at JavaScript's maximum safe integer so the two paths remain consistent.
+  - Existing Rust/WASM parity coverage now exercises zero, negative values, NaN, positive/negative infinity, numeric strings, oversized values, valid weights, and a representative Thai phrase through the JavaScript fallback and real Rust/WASM implementation.
+  - Existing Lexicon API, Thai Unicode boundaries, Viterbi behavior, lazy Rust routing, JavaScript fallback, and local-only memory boundary are preserved. No new runtime, workflow, dependency, or task queue was introduced.
+- Exact post-merge verification on `f38e31a93905deb97eee5c22afe6f20ef83e7b5e`:
+  - [NINO Android APK · run #2734](https://github.com/NINO-MARIO/NINO/actions/runs/52241410092): **success**; production APK workflow, signing/compatibility checks, and the APK job's Android local unit tests passed.
+  - [Required CodeQL · run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410109): **success**.
+  - [NINO Browser, Security and Service Lab · run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410191): **success**; Chromium, Firefox, WebKit, real NDS Rust/WASM browser integration, CodeQL Java/Kotlin, Docker service connectivity, and Trivy passed.
+  - [House / Terminal Agent · run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410200): **success**.
+  - [PR Freshness Watchdog · run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410162): **success**; open-PR inventory remained zero.
+  - [Flux-Sim · run](https://github.com/NINO-MARIO/NINO/actions/runs/52241410146): **success**; Android Emulator API 34 and API 35 runtime tests and screenshot collection passed.
+  - Exact merge-commit check snapshot: 19 check-runs returned out of 19; all applicable required checks succeeded. The separate PR-only Android unit-test check was skipped on this push event; the APK job's own Android local unit-test step ran and passed.
+- Published outputs from the same merge commit:
+  - APK prerelease: [`apk-2734`](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2734), [direct `NINO.apk`](https://github.com/NINO-MARIO/NINO/releases/download/apk-2734/NINO.apk), 65,442,200 bytes; SHA-256 `4ea690ea66bd678b471492b257e164d50afe11bb448ed52bc45698ec0a53234e`.
+  - OTA web prerelease: [`web-f38e31a`](https://github.com/NINO-MARIO/NINO/releases/tag/web-f38e31a), [`web-bundle.zip`](https://github.com/NINO-MARIO/NINO/releases/download/web-f38e31a/web-bundle.zip), 34,849,683 bytes; SHA-256 `20bcc38efe89089db458f79cde3ec42215ca5844e96e022db50826cfa94bd167`. Bundle signature was published and the workflow's phone-equivalent verification passed.
+- Emulator validation: API 34 and API 35, x86_64, **success**. Physical ARM64 phone installation/upgrade: **NOT PERFORMED**; emulator evidence is not physical-device validation.
+- Host shell/local checkout in this ChatGPT session: `NOT_AVAILABLE`; repository edits and integration used GitHub operations, while test/build evidence came from GitHub Actions.
+- Scope boundary: this change hardens MiM's existing lexicon frequency handling; it does **not** claim that every Brain Router, Memory, Task Queue, UI, or Android Bridge subsystem has been migrated to Rust.
+- Next safe action: install/upgrade the published APK on a physical ARM64 phone and verify app startup, MiM persistence, and normal use. Keep that device result separate from CI/emulator evidence. Do not create placeholder tasks or split this completed change into additional application PRs.
+
+---
+
 # NINO Task State
 
-## Current operational checkpoint — 2026-12-28 (verified after PR #522 merge)
+## Historical operational checkpoint — 2026-12-28 (verified after PR #522 merge)
 
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `f54a36ec6d0023790af65104031063e2fcd700d6`.
