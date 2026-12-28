@@ -143,6 +143,27 @@ test('Lexicon แบ่งประโยคไทยที่รู้จัก
   assert.strictEqual(JSON.stringify(words), JSON.stringify(['ฉัน', 'ชอบ', 'กิน', 'ข้าว']));
 });
 
+test('Lexicon normalizes invalid frequency weights without corrupting scores', () => {
+  const lx = new Lexicon([]);
+  const cases = [
+    ['zero', 0, 1],
+    ['negative', -2, 1],
+    ['nan', NaN, 1],
+    ['positive-infinity', Infinity, 1],
+    ['numeric-string', '7', 1],
+    ['oversized', Number.MAX_VALUE, Number.MAX_SAFE_INTEGER],
+    ['valid', 3, 3]
+  ];
+  for (const [word, weight, expected] of cases) {
+    assert.strictEqual(lx.add(word, weight), true);
+    assert.strictEqual(lx.freq.get(word), expected, word);
+  }
+  assert.ok(Number.isFinite(lx.total), 'frequency total must remain finite');
+  assert.ok(lx.total > 0, 'frequency total must remain positive');
+  assert.strictEqual(lx.segment('zero')[0].known, true);
+  assert.strictEqual(lx.segment('valid')[0].known, true);
+});
+
 test('Lexicon ไม่ตัดสระและวรรณยุกต์ออกจากพยัญชนะ (กลุ่มอักขระ)', () => {
   const lx = new Lexicon([]);
   const tokens = lx.segment('ห้องน้ำ');

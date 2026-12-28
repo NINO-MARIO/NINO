@@ -5,6 +5,7 @@ use js_sys::{Array, Object, Reflect, Uint32Array};
 use wasm_bindgen::prelude::*;
 
 const MAX_WORD_UTF16: usize = 30;
+const MAX_FREQUENCY: f64 = 9_007_199_254_740_991.0;
 const UNKNOWN_COST: f64 = 12.0;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,7 +29,11 @@ impl CoreLexicon {
         let word = raw.trim();
         let word_len = word.encode_utf16().count();
         if word.is_empty() || word_len > MAX_WORD_UTF16 { return false; }
-        let amount = if weight == 0.0 || weight.is_nan() { 1.0 } else { weight };
+        let amount = if weight.is_finite() && weight > 0.0 {
+            weight.min(MAX_FREQUENCY)
+        } else {
+            1.0
+        };
         let previous = self.frequencies.get(word).copied().unwrap_or(0.0);
         let next = previous + amount;
         self.frequencies.insert(word.to_owned(), next);
@@ -189,6 +194,29 @@ mod tests {
         assert!(!lex.add("  ",1.0));assert!(!lex.add("ก".repeat(31).as_str(),1.0));
         assert!(lex.add("ไทย",1.0));assert!(lex.frequencies.contains_key("ไทย"));
     }
+    #[test]
+    fn invalid_frequency_weights_are_normalized_without_poisoning_scores() {
+        let mut lex = CoreLexicon::default();
+        for (word, weight) in [
+            ("zero", 0.0),
+            ("negative", -2.0),
+            ("nan", f64::NAN),
+            ("positive-infinity", f64::INFINITY),
+            ("negative-infinity", f64::NEG_INFINITY),
+        ] {
+            assert!(lex.add(word, weight));
+            assert_eq!(lex.frequencies.get(word), Some(&1.0));
+        }
+        assert!(lex.add("oversized", f64::MAX));
+        assert_eq!(lex.frequencies.get("oversized"), Some(&MAX_FREQUENCY));
+        assert!(lex.add("valid", 3.0));
+        assert_eq!(lex.frequencies.get("valid"), Some(&3.0));
+        assert!(lex.total.is_finite());
+        assert!(lex.total > 0.0);
+        let result = words(lex.segment_chunk("zero", &[1, 2, 3, 4]));
+        assert_eq!(result, vec![("zero".into(), true)]);
+    }
+
     #[test]
     fn trie_reuses_prefixes_and_updates_frequency() {
         let mut lex=CoreLexicon::default();

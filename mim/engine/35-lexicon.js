@@ -103,7 +103,9 @@
     // คืน true ถ้าเป็นคำใหม่
     add(w, n) {
       w = String(w ?? '').trim();
-      const k = n || 1;
+      const k = Number.isFinite(n) && n > 0
+        ? Math.min(n, Number.MAX_SAFE_INTEGER)
+        : 1;
       if (!w || w.length > MAX_WORD) return false;
       const prev = this.freq.get(w) || 0;
       if (this.rust) { try { this.rust.add(w, k); } catch (_) { this.rust = null; this.rustFailed = true; } }
