@@ -738,5 +738,6 @@
   "mim/rust-core-loader.js": "Lazy local loader for MiM Rust WebAssembly; no network or personal-memory access, with JavaScript fallback.",
   "mim/tests/rust-lexicon-parity-test.mjs": "Node/WebAssembly parity tests and comparative benchmark for the MiM Rust Thai lexicon against the JavaScript reference.",
   "tools/mim-rust/": "Reproducible build source for the MiM Rust WebAssembly core, called by the existing OTA/APK preparation pipeline.",
-  "tools/ci/build-mim.sh": "Builds the MiM Rust/WASM lexicon into the prepared OTA/APK web tree."
+  "tools/ci/build-mim.sh": "Builds the MiM Rust/WASM lexicon into the prepared OTA/APK web tree.",
+  "tools/script-admission.d/mim-rust-lexicon.json": "Admission shard for the MiM Rust/WASM migration; records script-change rationale and trusted regression evidence."
 }
