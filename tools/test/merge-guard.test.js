@@ -29,7 +29,7 @@ check('all required exact-head checks succeed', () => {
   assert.strictEqual(judge(allRequired()).ok, true);
 });
 check('NDS Rust core requires the single current workflow check name', () => {
-  const current = 'nds-core / Rust NDS core (native tests + WebAssembly)';
+  const current = 'nds-core / Rust cores (native tests + WebAssembly)';
   assert.ok(REQUIRED_CHECKS.includes(current));
   assert.ok(!REQUIRED_CHECKS.includes('nds-core / probe-engine'));
   assert.ok(!REQUIRED_CHECKS.includes('nds-core / build-wasm'));
