@@ -1160,7 +1160,7 @@ Promise.resolve(githubEvidenceSuite)
       ], { stdio: 'inherit' });
     }
     require('node:child_process').execFileSync(process.execPath, [
-      require('node:path').join(__dirname, '..', 'tools', 'test', 'claude-proxy.test.js'),
+      require('node:path').join(__dirname, '..', 'tools', 'test', 'agent-sentinel-server.test.js'),
     ], { stdio: 'inherit' });
     console.log('PASS ' + passed + ' checks');
   }).catch(error => {

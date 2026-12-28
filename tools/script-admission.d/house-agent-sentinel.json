@@ -45,33 +45,36 @@
     },
     {
       "path": "tools/claude-proxy/agent-sentinel.js",
-      "change": "A",
-      "purpose": "Authenticate per-instance agent heartbeat metadata with HMAC, freshness, anti-replay and capability allowlists.",
-      "rationale": "The shared proxy token does not identify individual runtime instances; a unique configured key per agent is required for actor attribution and unknown-state reporting.",
-      "reuse_check": "Uses Node built-in crypto and bounded in-memory state behind the existing proxy; no database, external identity service or paid runtime is added.",
+      "change": "D",
+      "purpose": "Retire the old Claude-proxy-named path for the per-instance HMAC heartbeat registry, moved to the standalone Agent Sentinel module.",
+      "rationale": "The identity registry remains useful but must not remain coupled by path or ownership to the removed LLM provider proxy.",
+      "reuse_check": "The exact existing sentinel implementation is moved without replacing its HMAC, replay, freshness, or allowlist behavior.",
       "tests": [
         "house/test.js"
-      ]
+      ],
+      "retirement_reason": "The Claude/Gemini API proxy and its Render service were retired. Agent Sentinel is retained as a standalone, opt-in component at the new tools/agent-sentinel path, so this old proxy-coupled path is no longer used."
     },
     {
       "path": "tools/claude-proxy/server.js",
-      "change": "M",
-      "purpose": "Expose operator-authenticated agent status and signed per-instance heartbeat endpoints on the existing Claude/Gemini proxy.",
-      "rationale": "The proxy is the only observed deployed NINO backend suitable for receiving individual heartbeats without provisioning another service.",
-      "reuse_check": "Extends the existing Node HTTP server, CORS and Bearer authorization helpers; it adds no new service, port, database or endpoint that exposes secrets.",
+      "change": "D",
+      "purpose": "Retire the combined Claude/Gemini proxy web server; its independent Agent Sentinel endpoints are moved into a dedicated standalone server.",
+      "rationale": "Provider API forwarding depended on the deleted Render service, while the signed heartbeat registry remains separately testable without Claude/Gemini API routes.",
+      "reuse_check": "Reuses the existing HMAC registry module and HTTP test conventions in a small dedicated server; no proxy keys or upstream provider fetchers remain.",
       "tests": [
         "house/test.js"
-      ]
+      ],
+      "retirement_reason": "The Claude/Gemini API proxy and its Render service were retired. Agent Sentinel is retained as a standalone, opt-in component at the new tools/agent-sentinel path, so this old proxy-coupled path is no longer used."
     },
     {
       "path": "tools/test/claude-proxy.test.js",
-      "change": "M",
-      "purpose": "Exercise per-instance authentication, replay protection, capability allowlists and redacted agent status through the proxy HTTP interface.",
-      "rationale": "Unit-level helpers alone cannot prove that request routing, authentication headers and server responses enforce the Sentinel contract.",
-      "reuse_check": "Extends the existing Node built-in HTTP fixture and mocked upstream test; no external API or real credential is used.",
+      "change": "D",
+      "purpose": "Retire the mixed Claude-proxy and Agent Sentinel integration test, whose sentinel coverage is moved to the standalone registry-server test.",
+      "rationale": "A test named for the removed provider proxy must not keep that retired server contract in House CI; sentinel authentication and lifecycle coverage must remain.",
+      "reuse_check": "The new test reuses the original authenticated-heartbeat scenarios without Anthropic/Gemini upstream fixtures or provider proxy calls.",
       "tests": [
         "house/test.js"
-      ]
+      ],
+      "retirement_reason": "The Claude/Gemini API proxy and its Render service were retired. Agent Sentinel is retained as a standalone, opt-in component at the new tools/agent-sentinel path, so this old proxy-coupled path is no longer used."
     },
     {
       "path": "runtime/agent/heartbeat-reporter.js",
@@ -183,6 +186,36 @@
       "reuse_check": "Extends the current Playwright launcher test and its mocked endpoints; no new browser dependency or network access is added.",
       "tests": [
         "tools/test/zombie-launcher.test.js"
+      ]
+    },
+    {
+      "path": "tools/agent-sentinel/agent-sentinel.js",
+      "change": "A",
+      "purpose": "Authenticate per-instance agent heartbeat metadata with HMAC, freshness, anti-replay and capability allowlists independently of any LLM provider.",
+      "rationale": "The runtime needs a reusable identity and capability registry without depending on a Claude/Gemini API proxy or a shared provider token.",
+      "reuse_check": "Moves the existing Node crypto implementation unchanged into a neutral Agent Sentinel module; no database, external identity service or paid runtime is added.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/agent-sentinel/server.js",
+      "change": "A",
+      "purpose": "Expose only health, operator-authenticated agent status and signed per-instance heartbeat endpoints for a separately deployed optional registry.",
+      "rationale": "Separating heartbeat registration from model APIs prevents the retired provider proxy from being a required runtime dependency and removes all provider-key forwarding routes.",
+      "reuse_check": "Uses Node built-in HTTP and the existing Agent Sentinel validator; it has no Anthropic/Gemini upstream, PROXY_TOKEN or provider API key.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/test/agent-sentinel-server.test.js",
+      "change": "A",
+      "purpose": "Verify the standalone Agent Sentinel HTTP boundary, signed heartbeat lifecycle, anti-replay, identity and capability allowlists.",
+      "rationale": "The moved registry server must retain direct security regression coverage while proving that retired model-proxy endpoints are no longer exposed.",
+      "reuse_check": "Uses Node built-in HTTP, crypto and mocked in-process identities only; it contacts no external service and uses no real credentials.",
+      "tests": [
+        "house/test.js"
       ]
     }
   ]

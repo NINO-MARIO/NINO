@@ -1467,44 +1467,11 @@
       "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
     },
     {
-      "path": "tools/claude-proxy/agent-sentinel.js",
-      "change": "D",
-      "purpose": "Remove the agent-sentinel module used only by the retired Claude and Gemini proxy server.",
-      "rationale": "The module was imported only by the retired server entrypoint and has no remaining application consumer.",
-      "reuse_check": "The House Bus and same-task Claude session bridge remain separate systems and are not removed.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
-    },
-    {
-      "path": "tools/claude-proxy/server.js",
-      "change": "D",
-      "purpose": "Remove the Render web-server entrypoint that exposed Claude and Gemini endpoints behind a proxy token.",
-      "rationale": "The corresponding Render service has been deleted and available request logs contained no API requests.",
-      "reuse_check": "No replacement proxy service or queue is created; active providers use their existing direct adapters.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
-    },
-    {
       "path": "tools/test/claude-api.test.js",
       "change": "D",
       "purpose": "Remove tests for the retired Claude-through-proxy client adapter.",
       "rationale": "The adapter is removed, so its proxy-only request contract is no longer part of NINO's supported runtime.",
       "reuse_check": "Provider migration and surviving direct transports are covered by provider-endpoint-policy and the existing web lane.",
-      "tests": [
-        "tools/test/web.test.js"
-      ],
-      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
-    },
-    {
-      "path": "tools/test/claude-proxy.test.js",
-      "change": "D",
-      "purpose": "Remove server tests for the deleted Claude and Gemini Render proxy.",
-      "rationale": "The server implementation is removed and no production service remains to exercise this test suite.",
-      "reuse_check": "The runtime agent and same-task Claude session bridge tests are kept; only the proxy server test is retired.",
       "tests": [
         "tools/test/web.test.js"
       ],

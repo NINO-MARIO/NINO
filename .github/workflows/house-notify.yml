@@ -160,16 +160,11 @@ jobs:
         run: node mim/tests/feedback-ui-test.js
       - name: MiM cloud character and live appearance browser integration
         run: node mim/tests/mim-e2e-browser-test.js
-      - name: Provider endpoint and API regression tests
-        run: |
-          node tools/test/provider-endpoint-policy.test.js
-          node tools/test/claude-api.test.js
-          node tools/test/gemini-proxy.test.js
-          node tools/test/claude-proxy.test.js
+      - name: Direct provider endpoint regression tests
+        run: node tools/test/provider-endpoint-policy.test.js
       - name: Provider credential vault browser tests
         run: |
           node tools/test/key-vault-gemini-test.js
-          node tools/test/key-vault-claude-gp-test.js
           node tools/test/key-vault-ninearm-test.js
       - name: Terminal Agent shell safety tests
         run: node tools/test/term-agent.test.js

@@ -1,17 +1,17 @@
 # NINO Agent Sentinel — identity, heartbeat and capability evidence
 
-This document describes the opt-in per-instance registry served by the existing NINO Claude/Gemini proxy. It is a visibility and admission signal, not proof that an agent's process or model is trustworthy.
+This document describes NINO's standalone, opt-in per-instance Agent Sentinel registry. It is separate from all LLM provider APIs and is a visibility/admission signal, not proof that an agent's process or model is trustworthy.
 
 ## Endpoints
 
 - `POST /v1/agents/heartbeat`: accepts an HMAC-SHA256 signed heartbeat using a unique secret for one configured instance. The heartbeat contains a stable agent ID, provider/model labels, runtime version, self-reported capabilities, context classes and egress hosts.
-- `GET /v1/agents/status`: requires a dedicated operator-only `Authorization: Bearer <NINO_AGENT_STATUS_TOKEN>` and returns configured identities, fresh heartbeat state and allowlist status. It never accepts the ordinary model `PROXY_TOKEN` for inventory access and never returns secrets, signatures, nonces, request bodies or IP addresses.
+- `GET /v1/agents/status`: requires an operator-only `Authorization: Bearer <NINO_AGENT_STATUS_TOKEN>` and returns configured identities, fresh heartbeat state and allowlist status. It never returns secrets, signatures, nonces, request bodies or IP addresses.
 
 Heartbeat headers are `x-nino-agent-id`, `x-nino-agent-time` (Unix milliseconds), `x-nino-agent-nonce` (random hex), and `x-nino-agent-signature` (hex HMAC-SHA256 of `timestamp + newline + nonce + newline + raw JSON body`). The server enforces a 60-second clock window, rejects replayed nonces for five minutes, and expires heartbeat freshness after 90 seconds. Provider labels and model names must match the instance's configured provider/model allowlists; capabilities, context classes and egress hosts must also remain within that identity's allowlists.
 
 ## Server configuration
 
-Set `NINO_AGENT_REGISTRY_JSON` and a separate high-entropy `NINO_AGENT_STATUS_TOKEN` only in the proxy's protected environment settings (for example, Render service `nino-proxy-oregon`). Never reuse `PROXY_TOKEN` as the status token. Do not commit this value, place it in app/browser storage, print it in logs, or paste it into a repository file.
+Set `NINO_AGENT_REGISTRY_JSON` and a separate high-entropy `NINO_AGENT_STATUS_TOKEN` only in the protected environment settings of a dedicated Agent Sentinel host. Do not reuse an LLM provider token as the status token. Do not commit these values, place them in app/browser storage, print them in logs, or paste them into repository files.
 
 Shape (placeholder only; replace every secret with a separate random value of at least 32 bytes):
 
@@ -28,13 +28,13 @@ Shape (placeholder only; replace every secret with a separate random value of at
 }
 ```
 
-Each running instance must have a distinct key. The proxy reloads the registry at process startup; changing the environment value requires the hosting platform's normal redeploy/restart process. Never use the shared `PROXY_TOKEN` as an instance key: that token cannot distinguish agents.
+Each running instance must have a distinct key. The standalone Sentinel server loads the registry at process startup; changing the environment value requires the hosting platform's normal redeploy/restart process. Never share an instance key between agents.
 
 ## Runtime worker configuration
 
 The Node runtime worker sends a heartbeat only when all three protected environment variables are present:
 
-- `NINO_AGENT_REGISTRY_URL`: HTTPS origin of the proxy, e.g. `https://nino-proxy-oregon.onrender.com`.
+- `NINO_AGENT_REGISTRY_URL`: HTTPS origin of the dedicated registry host, e.g. `https://agent-registry.example.invalid`.
 - `NINO_RUNTIME_AGENT_ID`: exact per-instance ID present in the server registry.
 - `NINO_AGENT_REGISTRY_KEY`: the matching per-instance secret.
 
@@ -53,10 +53,10 @@ The full negative-fixture test is `node tools/agent-capability-audit.test.js`; H
 - `key_authenticated` means the sender possessed the unique configured key at heartbeat time. It does **not** attest the host process, binary, source revision, provider session, or honesty of reported fields.
 - `within_configured_allowlist_self_report` means the reported capabilities/egress are a subset of the configured allowlist. It is not a successful live capability probe.
 - Registry scope is `configured_per_instance_keys_only`; `inventory_complete` is always false. Unknown/unconfigured instances are invisible. No heartbeat is not proof of safety or malice.
-- The in-memory registry resets after proxy restart and becomes unknown until fresh signed heartbeats arrive.
+- The in-memory registry resets after a Sentinel server restart and becomes unknown until fresh signed heartbeats arrive.
 - A suspected boundary violation requires a reproducible denied/unauthorized action plus independently verified runtime identity, impact and revision-bound evidence before it may be labelled confirmed.
 - User-configured browser LLM providers, local models, external Claude sessions and delegate instances are not automatically enrolled by this server-side worker reporter. Each must be provisioned with its own protected per-instance key and an appropriate reporter/adapter before it can appear in the registry.
-- No per-instance registry keys have been provisioned by this code change. Until protected server/runtime configuration is supplied, the production status endpoint will honestly report `unknown / unconfigured`.
+- No per-instance registry keys or replacement Sentinel service are provisioned by this cleanup. The previous Render proxy service was deleted and is not replaced; runtime heartbeat reporting stays disabled unless protected registry settings are configured.
 
 ## Spam and gambling content
 
