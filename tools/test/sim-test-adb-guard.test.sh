@@ -394,4 +394,35 @@ ELAPSED=$((SECONDS - START))
 STATE_FILE="$NINO_ADB_STATE_FILE"
 nino_adb_guard_cleanup
 [ ! -e "$STATE_FILE" ] || { echo "ADB guard state file was not cleaned up"; exit 1; }
+# A timed-out UI command can recover transport for later diagnostics, but is never replayed.
+cat > "$TMP/adb-timeout-recover" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$NINO_ADB_FAKE_LOG"
+case "$*" in
+  "shell uiautomator dump /sdcard/ui-home.xml") exec sleep 10 ;;
+  "start-server"|"reconnect offline") exit 0 ;;
+  "-s emulator-5554 wait-for-device") exit 0 ;;
+  "-s emulator-5554 shell getprop sys.boot_completed") echo 1; exit 0 ;;
+  "devices") printf 'List of devices attached\nemulator-5554 device\n'; exit 0 ;;
+esac
+echo "unexpected fake ADB command: $*" >&2
+exit 2
+SH
+chmod +x "$TMP/adb-timeout-recover"
+NINO_ADB_BIN="$TMP/adb-timeout-recover"
+NINO_ADB_FAKE_LOG="$TMP/timeout-recover-log"
+ADB_COMMAND_TIMEOUT=1
+ANDROID_SERIAL=emulator-5554
+export NINO_ADB_BIN NINO_ADB_FAKE_LOG ADB_COMMAND_TIMEOUT ANDROID_SERIAL
+nino_adb_guard_init
+if adb shell uiautomator dump /sdcard/ui-home.xml; then
+  echo "timed-out UI command unexpectedly passed"
+  exit 1
+fi
+[ "$NINO_ADB_UNAVAILABLE" -eq 0 ] || { echo "bounded timeout recovery disabled a responsive emulator"; exit 1; }
+[ "$(grep -Fxc "shell uiautomator dump /sdcard/ui-home.xml" "$NINO_ADB_FAKE_LOG")" -eq 1 ] || { echo "timed-out UI command was replayed"; exit 1; }
+adb devices >/dev/null || { echo "ADB diagnostics did not resume after timeout recovery"; exit 1; }
+nino_adb_guard_cleanup
+unset ANDROID_SERIAL NINO_ADB_FAKE_LOG
+
 echo "Flux-Sim ADB guard tests: PASS"

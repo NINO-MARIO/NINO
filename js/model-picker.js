@@ -200,7 +200,7 @@
         });
         sh.appendChild(pl);
 
-        if (provider !== 'gemini' && provider !== 'gemini-proxy')
+        if (provider !== 'gemini')
             sh.appendChild(el('div', 'np-note', 'รายการนี้เป็นโมเดลของ Gemini: ถ้า Provider ปัจจุบันเป็น ' + provider + ' การเปลี่ยนค่าจะมีผลเมื่อกลับมาใช้ Gemini'));
         if (notice) sh.appendChild(el('div', 'np-note', notice));
         sh.appendChild(btn('ปิด', function () { sh.classList.remove('open'); }, 'm-close'));

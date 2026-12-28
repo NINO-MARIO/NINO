@@ -28,9 +28,9 @@ import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
-import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.RejectedExecutionException
@@ -83,12 +83,9 @@ class NativeBridge(
          *     keepAlive is now a no-op. Same rule: feature-detect >= 7.
          */
         // 8 = http ตั้ง authHeader ได้ เนทีฟเติมคีย์จากตู้นิรภัยเอง คีย์ไม่ต้องไปถึง JS
-        // 9 = http ตั้ง authQuery ได้ เนทีฟใส่รหัสในพารามิเตอร์ URL จากตู้นิรภัย (รหัสไม่ถึง JS)
         const val BRIDGE_API = 9
         /** header ที่เนทีฟเติมค่าจากตู้นิรภัยได้ (นอกรายการนี้ไม่รับ) */
         val AUTH_HEADERS = setOf("x-goog-api-key")
-        /** พารามิเตอร์ URL ที่เนทีฟเติมค่าจากตู้นิรภัยได้ */
-        val AUTH_QUERY = setOf("key")
         internal fun allowsVaultTarget(name: String, url: URL, authHeader: String, authQuery: String): Boolean {
             val secureOrigin = url.protocol.equals("https", true) &&
                 (url.port == -1 || url.port == 443) &&
@@ -106,11 +103,6 @@ class NativeBridge(
                     url.host.equals("gateway.9arm.co", true) &&
                     authHeader.isEmpty() &&
                     authQuery.isEmpty()
-                "gp_token", "claude_proxy_token" -> secureOrigin &&
-                    url.host.equals("nino-proxy-oregon.onrender.com", true) &&
-                    authHeader.isEmpty() &&
-                    (name != "gp_token" || authQuery.equals("key", true)) &&
-                    (name != "claude_proxy_token" || authQuery.isEmpty())
                 // Unknown/future vault entries are denied until an explicit host policy is added.
                 else -> false
             }
@@ -130,8 +122,6 @@ class NativeBridge(
             "github_token" -> "GitHub Token"
             "gemini_key" -> "Gemini API key"
             "ninearm_key" -> "9arm API key"
-            "gp_token" -> "Gemini proxy token"
-            "claude_proxy_token" -> "Claude proxy token"
             else -> null
         }
         /** Largest base64 payload accepted by saveFile (about 16 MB of file data). */
@@ -164,6 +154,7 @@ class NativeBridge(
     fun dispose() {
         if (!disposed.compareAndSet(false, true)) return
         requestRegistry.cancelAll()
+        RustHttpTransport.cancelAll()
         jobs.values.forEach { connection -> try { connection.disconnect() } catch (_: Exception) {} }
         jobs.clear()
         llmCancels.snapshot().forEach { (id, flag) ->
@@ -203,12 +194,37 @@ class NativeBridge(
         val send: (JSONObject) -> Unit = { o ->
             o.put("id", id)
             val terminal = o.optBoolean("done") || o.has("error")
+            val streamedChunk = o.has("chunk")
+            val delivered = if (streamedChunk) CountDownLatch(1) else null
             val s = o.toString()
-            ui.post {
-                if (!disposed.get()) {
-                    try { replyProxy.postMessage(s) } catch (_: Exception) {}
+            val queued = ui.post {
+                try {
+                    if (!disposed.get()) {
+                        try { replyProxy.postMessage(s) } catch (_: Exception) {}
+                    }
+                } finally {
+                    delivered?.countDown()
+                    if (terminal) requestRegistry.release(id, requestOwner)
+                }
+            }
+            if (!queued) {
+                delivered?.countDown()
+                if (streamedChunk) {
+                    requestCancellation.set(true)
+                    RustHttpTransport.cancel(id)
                 }
                 if (terminal) requestRegistry.release(id, requestOwner)
+            } else if (delivered != null) {
+                try {
+                    if (!delivered.await(15, TimeUnit.SECONDS)) {
+                        requestCancellation.set(true)
+                        RustHttpTransport.cancel(id)
+                    }
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    requestCancellation.set(true)
+                    RustHttpTransport.cancel(id)
+                }
             }
         }
         try {
@@ -243,6 +259,7 @@ class NativeBridge(
                 val t = m.optString("target")
                 requestRegistry.cancel(t)
                 jobs.remove(t)?.disconnect()
+                RustHttpTransport.cancel(t)
                 llmCancels.cancel(t) { requestId, flag -> llm.cancelGeneration(requestId, flag) }
                 send(done())
             }
@@ -752,21 +769,34 @@ class NativeBridge(
         send: (JSONObject) -> Unit,
         cancellation: AtomicBoolean
     ): JSONObject {
-        var c: HttpURLConnection? = null
+        return if (RustHttpTransport.isReady) {
+            httpRust(m, id, send, cancellation)
+        } else {
+            httpLegacy(m, id, send, cancellation)
+        }
+    }
+
+    private fun httpRust(
+        m: JSONObject,
+        id: String,
+        send: (JSONObject) -> Unit,
+        cancellation: AtomicBoolean
+    ): JSONObject {
         var vaultAuthUsed = false
+        var responseCode = 0
+        val decoder = RustHttpUtf8Decoder()
         app.log.incr("net.requests")
         try {
             if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
-            var url = URL(m.getString("url"))
-            if (!allowed(url)) {
-                throw BridgeError(
-                    "นโยบายความปลอดภัยบล็อกที่อยู่นี้ (http อนุญาตเฉพาะเครื่องนี้/เครือข่ายในบ้าน)",
-                    "host_blocked"
-                )
+            val rawUrl = m.getString("url")
+            if (rawUrl.length > 8 * 1024) throw BridgeError("URL ยาวเกินขนาดที่อนุญาต", "request_too_large")
+            val url = URL(rawUrl)
+            if (url.protocol != "https" && url.protocol != "http") {
+                throw BridgeError("รองรับเฉพาะ HTTPS และ HTTP ในเครือข่ายส่วนตัว", "host_blocked")
             }
-            val aq = m.optString("authQuery")
             val av = m.optString("authVault")
             val ah = m.optString("authHeader")
+            val aq = m.optString("authQuery")
             if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
                 throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
             }
@@ -777,14 +807,136 @@ class NativeBridge(
             if (credentialLabel != null && credential.isNullOrEmpty()) {
                 throw BridgeError("ไม่พบ $credentialLabel ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
             }
-            if (aq.isNotEmpty()) {
-                val qv = av
-                if (!AUTH_QUERY.contains(aq.lowercase()) || !Vault.validName(qv)) throw IllegalArgumentException("authQuery ไม่รองรับ")
-                val sec = credential
-                if (sec != null) {
-                    val sep = if (url.query.isNullOrEmpty()) "?" else "&"
-                    url = URL(url.toString() + sep + URLEncoder.encode(aq, "UTF-8") + "=" + URLEncoder.encode(sec, "UTF-8"))
+            val method = m.optString("method", "GET").uppercase()
+            val headers = JSONObject()
+            val supplied = m.optJSONObject("headers")
+            if (supplied != null) {
+                val names = supplied.keys()
+                while (names.hasNext()) {
+                    val name = names.next()
+                    if (!name.equals("host", true) &&
+                        !name.equals("authorization", true) &&
+                        !(ah.isNotEmpty() && name.equals(ah, true))
+                    ) {
+                        headers.put(name, supplied.getString(name))
+                    }
                 }
+            }
+            if (av.isNotEmpty()) {
+                if (ah.isEmpty()) {
+                    if (credential != null) headers.put("Authorization", "Bearer $credential")
+                } else {
+                    if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
+                    if (credential != null) headers.put(ah, credential)
+                }
+            }
+
+            val bodyText = m.optString("body", "")
+            val body = if (bodyText.isNotEmpty() && method != "GET" && method != "HEAD") {
+                bodyText.toByteArray(Charsets.UTF_8)
+            } else {
+                ByteArray(0)
+            }
+            if (body.size > 8 * 1024 * 1024) {
+                throw BridgeError("เนื้อหาคำขอมีขนาดเกิน 8 MiB", "request_too_large")
+            }
+            if (headers.length() > 64 || headers.toString().toByteArray(Charsets.UTF_8).size > 64 * 1024) {
+                throw BridgeError("ส่วนหัวคำขอมีขนาดเกินขีดจำกัด", "request_headers_too_large")
+            }
+
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            if (!RustHttpTransport.register(id)) {
+                throw BridgeError("ไม่สามารถลงทะเบียน HTTP request ได้", "http_registration")
+            }
+            if (cancellation.get()) {
+                RustHttpTransport.cancel(id)
+                throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            }
+
+            val sink = object : RustHttpSink {
+                override fun onResponse(status: Int) {
+                    responseCode = status
+                    send(JSONObject().put("status", status).put("ok", status in 200..299))
+                }
+
+                override fun onChunk(bytes: ByteArray) {
+                    if (cancellation.get()) return
+                    if (!shouldForwardHttpBody(responseCode, vaultAuthUsed)) return
+                    val chunk = decoder.push(bytes)
+                    if (chunk.isNotEmpty()) {
+                        app.log.incr("net.chars", chunk.length.toLong())
+                        send(JSONObject().put("chunk", chunk))
+                    }
+                }
+            }
+
+            val error = RustHttpTransport.request(
+                id,
+                url.toString(),
+                method,
+                headers.toString(),
+                body,
+                32L * 1024L * 1024L,
+                90_000L,
+                sink
+            )
+            if (cancellation.get() || error == "cancelled") {
+                throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            }
+            if (error.isNotEmpty()) {
+                throw BridgeError(safeHttpErrorMessage(error, vaultAuthUsed), "http_error")
+            }
+            if (responseCode == 0) throw BridgeError("ไม่ได้รับ HTTP response", "http_error")
+            if (shouldForwardHttpBody(responseCode, vaultAuthUsed)) {
+                val tail = decoder.finish()
+                if (tail.isNotEmpty()) {
+                    app.log.incr("net.chars", tail.length.toLong())
+                    send(JSONObject().put("chunk", tail))
+                }
+            }
+            return JSONObject()
+        } catch (e: BridgeError) {
+            app.log.incr("net.errors")
+            throw e
+        } catch (e: Exception) {
+            app.log.incr("net.errors")
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            throw BridgeError(safeHttpErrorMessage(e.message, vaultAuthUsed), "http_error")
+        } finally {
+            RustHttpTransport.cancel(id)
+        }
+    }
+
+    private fun httpLegacy(
+        m: JSONObject,
+        id: String,
+        send: (JSONObject) -> Unit,
+        cancellation: AtomicBoolean
+    ): JSONObject {
+        var c: HttpURLConnection? = null
+        var vaultAuthUsed = false
+        app.log.incr("net.requests")
+        try {
+            if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
+            val url = URL(m.getString("url"))
+            if (!allowed(url)) {
+                throw BridgeError(
+                    "นโยบายความปลอดภัยบล็อกที่อยู่นี้ (http อนุญาตเฉพาะเครื่องนี้/เครือข่ายในบ้าน)",
+                    "host_blocked"
+                )
+            }
+            val av = m.optString("authVault")
+            val ah = m.optString("authHeader")
+            val aq = m.optString("authQuery")
+            if (av.isNotEmpty() && !allowsVaultTarget(av, url, ah, aq)) {
+                throw BridgeError("รหัสในตู้นิรภัยถูกจำกัดให้ใช้กับ HTTPS host และช่องทางยืนยันตัวตนของผู้ให้บริการที่กำหนดเท่านั้น", "vault-host-denied")
+            }
+            if (av.isNotEmpty() && !Vault.validName(av)) throw IllegalArgumentException("authVault ไม่ถูกต้อง")
+            val credential = if (av.isNotEmpty()) vault.get(av) else null
+            vaultAuthUsed = av.isNotEmpty() && !credential.isNullOrEmpty()
+            val credentialLabel = vaultCredentialLabel(av)
+            if (credentialLabel != null && credential.isNullOrEmpty()) {
+                throw BridgeError("ไม่พบ $credentialLabel ในตู้นิรภัย กรุณาบันทึกรหัสใหม่", "vault-missing")
             }
             if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
             val connection = url.openConnection() as HttpURLConnection
@@ -810,7 +962,7 @@ class NativeBridge(
             }
             if (av.isNotEmpty()) {
                 if (ah.isEmpty()) {
-                    if (credential != null && aq.isEmpty()) connection.setRequestProperty("Authorization", "Bearer $credential")
+                    if (credential != null) connection.setRequestProperty("Authorization", "Bearer $credential")
                 } else {
                     if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
                     if (credential != null) connection.setRequestProperty(ah, credential)

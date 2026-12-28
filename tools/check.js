@@ -60,11 +60,14 @@ section('Native / Bridge / CI: reject invisible Unicode controls');
 }
 
 section('CI integrity: Rust glue restoration and OTA pointer must fail closed');
-{
+if (exists('tools/ci/prepare-web.sh') && exists('tools/ci/publish-release.sh')) {
+  // These scripts are repository-only and intentionally absent from the packaged web tree.
   const prepare = rd('tools/ci/prepare-web.sh');
   if (prepare.includes('restore_rust_glue 2>/dev/null || true') || !prepare.includes('if [ ! -f "$RUST_GLUE" ] || [ -e "$RUST_GLUE.mjs" ]; then')) fail('prepare-web.sh must report Rust/WASM glue restore failure instead of suppressing it'); else ok();
   const release = rd('tools/ci/publish-release.sh');
   if (release.includes('|| echo 0') || !release.includes('refusing to move web-latest without a readable current pointer') || !release.includes('existing web-latest release has no latest.json pointer; refusing to assume an empty pointer')) fail('publish-release.sh must fail closed when an existing latest.json pointer is missing or unreadable'); else ok();
+} else {
+  console.log('  (skipped: packaged web tree intentionally excludes repository-only CI scripts)');
 }
 
 section('JavaScript syntax');

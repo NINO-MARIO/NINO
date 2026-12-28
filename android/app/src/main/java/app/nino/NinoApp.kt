@@ -39,6 +39,10 @@ class NinoApp : Application() {
         instance = this
         log = RingLog(File(filesDir, "logs"), 2000, 512 * 1024L, 4)
         log.log(RingLog.I, "app", "start v${versionName()} sdk=${Build.VERSION.SDK_INT} ${Build.MANUFACTURER} ${Build.MODEL}")
+        if (BuildConfig.RUST_HTTP) {
+            val ready = RustHttpTransport.initialize(applicationContext)
+            log.log(if (ready) RingLog.I else RingLog.W, "net", "Rust HTTP transport ${if (ready) "ready" else "unavailable; Java fallback active"}")
+        }
         store = try {
             BundleStore(File(filesDir, "ota"), 12)
         } catch (e: Exception) {

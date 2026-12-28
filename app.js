@@ -138,57 +138,6 @@ function wireEvents() {
         if (!tools || !btn) return;
         btn.setAttribute('aria-expanded', String(tools.classList.toggle('more-open')));
     });
-    bind('cfg-claude-unlock', 'click', () => {
-        const st = document.getElementById('claude-unlock-status');
-        const ok = claudeTryUnlock(document.getElementById('cfg-claude-code').value);
-        if (ok) {
-            claudeAddOption();
-            gpAddOption();
-            document.getElementById('cfg-claude-code').value = '';
-        }
-        if (st)
-            st.textContent = ok ? 'ปลดล็อกแล้ว' : 'รหัสไม่ถูกต้อง';
-    });
-    bind('cfg-gp-discover', 'click', async () => {
-        try {
-            await gpDiscoverUI();
-        }
-        catch (_) { }
-    });
-    bind('cfg-claude-test', 'click', async () => {
-        const st = document.getElementById('claude-status');
-        const cfg = getCfg();
-        cfg.claudeProxyUrl = (document.getElementById('cfg-claude-url').value || '').trim();
-        cfg.claudeProxyToken = (document.getElementById('cfg-claude-token').value || '').trim();
-        cfg.claudeModel = (document.getElementById('cfg-claude-model').value || '').trim() || 'claude-haiku-5-5';
-        try {
-            cfg.claudeProxyUrl = assertProviderEndpoint('claudeProxyUrl', cfg.claudeProxyUrl);
-            await setCfg(cfg);
-        } catch (e) {
-            if (st) {
-                st.style.color = '#F26D78';
-                st.textContent = '✗ บันทึกคีย์ลงตู้นิรภัยไม่สำเร็จ: ' + (e.message || 'ผิดพลาด');
-            }
-            return;
-        }
-        if (st) {
-            st.style.color = '#A79BB3';
-            st.textContent = 'กำลังทดสอบ...';
-        }
-        try {
-            const reply = await claudeGenerate({ systemInstruction: 'ตอบสั้นๆ', contents: [{ role: 'user', parts: [{ text: 'ตอบว่า ok' }] }] });
-            if (st) {
-                st.style.color = '#8FD3B0';
-                st.textContent = '✓ เชื่อมต่อได้ (' + cfg.claudeModel + ') · ' + reply.slice(0, 40);
-            }
-        }
-        catch (e) {
-            if (st) {
-                st.style.color = '#F26D78';
-                st.textContent = '✗ ' + (e.message || 'ล้มเหลว');
-            }
-        }
-    });
     bind('cfg-trash-empty', 'click', async () => {
         if (window.ninoTrash) {
             await window.ninoTrash.clean();
@@ -197,7 +146,7 @@ function wireEvents() {
     });
     bind('cfg-save', 'click', async () => {
         const provider = document.getElementById('cfg-provider').value;
-        const target = provider === 'claude' ? ['claudeProxyUrl', 'cfg-claude-url'] : provider === 'gemini-proxy' ? ['gpUrl', 'cfg-gp-url'] : provider === '9arm' ? ['ninearmBaseUrl', 'cfg-9arm-base'] : null;
+        const target = provider === '9arm' ? ['ninearmBaseUrl', 'cfg-9arm-base'] : null;
         if (target) {
             const value = (document.getElementById(target[1]).value || '').trim();
             if (value) {
@@ -403,10 +352,7 @@ async function init() {
             try {
                 const ok = await healthCheck();
                 if (ok) {
-                    if (getCfg().provider === 'gemini-proxy')
-                        await gpRetestRed();
-                    else
-                        await ensureModelPool();
+                    await ensureModelPool();
                 }
             }
             catch (_) { }

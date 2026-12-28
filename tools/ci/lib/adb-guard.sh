@@ -280,9 +280,17 @@ adb() {
     return "$rc"
   fi
   if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+    # The original command may already have reached Android. Never replay it;
+    # recover only the transport so later diagnostics can still run.
+    if nino_adb_recover_offline; then
+      nino_adb_log "::warning::ADB command timed out; bounded recovery restored transport for subsequent calls; original command was not replayed"
+      rm -f "$stderr_file"
+      [ "$rc" -ne 0 ] || rc=1
+      return "$rc"
+    fi
     NINO_ADB_UNAVAILABLE=1
     printf 'unavailable\n' > "$NINO_ADB_STATE_FILE" 2>/dev/null || true
-    nino_adb_log "::error::ADB command timed out; subsequent ADB calls are suppressed to preserve diagnostics"
+    nino_adb_log "::error::ADB command timed out and bounded transport recovery failed; subsequent ADB calls are suppressed"
     [ "$rc" -ne 0 ] || rc=1
   fi
   rm -f "$stderr_file"
