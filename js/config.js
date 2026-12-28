@@ -111,6 +111,34 @@ function setCfg(c) {
     // Do not replace a real key with its placeholder until every required vault operation succeeds.
     return writes.reduce((p, write) => p.then(write), Promise.resolve()).then(persist);
 }
+// Native Vault-aware credential transport shared by provider adapters (including 9arm).
+// how: { vault, bearer: true } | { vault, header: 'x-...' } | { vault, query: 'key' }
+function keyedFetch(url, opts, value, how) {
+    const o = Object.assign({}, opts || {});
+    const h = Object.assign({}, o.headers || {});
+    delete h['Authorization'];
+    delete h['x-goog-api-key'];
+    if (value === KEY_PH) {
+        const lvl = (window.ninoNative && window.ninoNative.bridgeLevel) || 0;
+        if (!(window.ninoNative && window.ninoNative.keyVault && window.ninoFetch) || (how.query && lvl < 9))
+            return Promise.reject(new Error('รหัสอยู่ในตู้นิรภัยของแอป แต่ bridge ยังไม่พร้อม ลองเปิดแอปใหม่'));
+        o.headers = h;
+        o.authVault = how.vault;
+        if (how.header)
+            o.authHeader = how.header;
+        if (how.query)
+            o.authQuery = how.query;
+        return window.ninoFetch(url, o);
+    }
+    if (how.bearer)
+        h['Authorization'] = 'Bearer ' + value;
+    else if (how.header)
+        h[how.header] = value;
+    o.headers = h;
+    const u = how.query ? url + (url.indexOf('?') >= 0 ? '&' : '?') + encodeURIComponent(how.query) + '=' + encodeURIComponent(value) : url;
+    return fetch(u, o);
+}
+
 // ใส่ header คีย์ Gemini: คีย์ตัวแทนให้เนทีฟใส่ header เอง คีย์จริงไม่ผ่าน JS
 function geminiOpts(key, opts) {
     const o = Object.assign({}, opts || {});
