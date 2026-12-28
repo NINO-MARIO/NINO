@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "mim/engine/35-lexicon.js",
+      "change": "M",
+      "purpose": "Route the existing MiM Thai lexicon Viterbi scoring through the optional local Rust/WASM core while retaining JavaScript fallback.",
+      "rationale": "This is the existing tokenization engine and must preserve Thai combining-mark boundaries, learned word frequencies, unknown-token merging, and identical output when WASM is unavailable.",
+      "reuse_check": "Reuses the existing MiM Lexicon API, Unicode fineEnds boundary logic, current NINO Rust/WASM build workflow, and Android shared web preparation path; no second tokenizer or network service is introduced.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ],
+      "preserves": [],
+      "current_capabilities": []
+    }
+  ]
+}

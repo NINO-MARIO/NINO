@@ -51,13 +51,6 @@
     for (const m of s.matchAll(FINE_RE)) { const e = m.index + m[0].length; for (let k = m.index; k < e; k++) ends[k] = e; }
     return ends;
   }
-  function rustCodePointEnds(s, utf16Ends) {
-    const chars = Array.from(s), boundary = new Map([[0, 0]]), starts = [];
-    let offset = 0;
-    chars.forEach((ch, i) => { starts.push(offset); offset += ch.length; boundary.set(offset, i + 1); });
-    return Uint32Array.from(starts.map((start, i) => boundary.get(utf16Ends[start]) || i + 1));
-  }
-
   function clusterEnds(s) {
     const ends = new Array(s.length);
     for (const m of s.matchAll(CLUSTER_RE)) {
@@ -83,8 +76,6 @@
       this.total = 0;
       this.maxLen = 1;
       this.prefixes = new Set(); // ทุกคำนำหน้าของคำในคลัง ใช้ตัดการค้นหาที่ไม่มีทางเจอคำ (ผลลัพธ์เหมือนเดิม)
-      this.rust = null;
-      try { if (NINO.RustCore && typeof NINO.RustCore.createLexicon === 'function') this.rust = NINO.RustCore.createLexicon(); } catch (_) {}
       for (const w of words || []) this.add(w);
     }
 
@@ -94,7 +85,6 @@
       const k = n || 1;
       if (!w || w.length > MAX_WORD) return false;
       const prev = this.freq.get(w) || 0;
-      if (this.rust) { try { this.rust.add(w, k); } catch (_) { this.rust = null; } }
       this.freq.set(w, prev + k);
       this.total += k;
       if (w.length > this.maxLen) this.maxLen = w.length;
@@ -115,10 +105,6 @@
       const n = s.length;
       if (!n) return [];
       const ends = fineEnds(s);
-      if (this.rust) {
-        try { return Array.from(this.rust.segment_chunk(s, rustCodePointEnds(s, ends))); }
-        catch (_) { this.rust = null; }
-      }
       const best = new Float64Array(n + 1).fill(Infinity);
       const back = new Array(n + 1).fill(null);
       best[0] = 0;

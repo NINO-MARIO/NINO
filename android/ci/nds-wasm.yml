@@ -1,6 +1,7 @@
-name: NDS and MiM Rust cores (WebAssembly)
+name: NDS Rust core (WebAssembly)
 
 on:
+  # Called once by the Android build workflow; avoid a duplicate standalone build.
   workflow_call: {}
 
 permissions:
@@ -8,20 +9,18 @@ permissions:
 
 jobs:
   rust-core:
-    name: Rust cores (native tests + WebAssembly)
+    name: Rust NDS core (native tests + WebAssembly)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Rust WebAssembly target
         run: rustup target add wasm32-unknown-unknown
-      - name: Run NDS Rust core tests
+      - name: Run Rust core tests
         run: cargo test --manifest-path tools/nds-rust/Cargo.toml
-      - name: Build the NDS Rust core for WebAssembly
+      - name: Build the Rust core for WebAssembly
         run: cargo build --manifest-path tools/nds-rust/Cargo.toml --target wasm32-unknown-unknown --release --lib
-      - name: Run MiM Rust lexicon core tests
-        run: cargo test --manifest-path mim/rust/Cargo.toml
-      - name: Bind the NDS Rust core to the browser
+      - name: Bind the Rust core to the browser
         run: |
           cargo install wasm-bindgen-cli --version 0.2.105 --locked
           mkdir -p "$RUNNER_TEMP/nds-rust-web" "$RUNNER_TEMP/nds-rust-node"
@@ -31,12 +30,5 @@ jobs:
           test -s "$RUNNER_TEMP/nds-rust-web/nds_rust_bg.wasm"
           test -s "$RUNNER_TEMP/nds-rust-node/nds_rust.js"
           test -s "$RUNNER_TEMP/nds-rust-node/nds_rust_bg.wasm"
-      - name: Build MiM Rust WebAssembly and compare with the JavaScript reference
-        run: |
-          set -euo pipefail
-          trap 'rm -rf mim/rust-core' EXIT
-          bash tools/ci/build-mim.sh "$GITHUB_WORKSPACE"
-          node mim/tests/loader-order-test.js
-          node mim/tests/rust-lexicon-parity-test.mjs
       - name: Boot the NINO homebrew self-test cartridge in the Rust WASM core
         run: node tools/nds-rust/wasm-smoke.mjs "$RUNNER_TEMP/nds-rust-node/nds_rust.js" tools/test/fixtures/nino-self-test.nds
