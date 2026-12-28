@@ -62,8 +62,8 @@
       "rationale": "The APK and OTA package must contain the same locally compiled MiM Rust lexicon and Blood arithmetic preflight, with regenerated offline cache metadata.",
       "reuse_check": "Delegates Rust to the single tools/mim-rust/build-web.sh builder and appends the pinned Blood builder in the same tools/ci/prepare-web.sh path; no second package pipeline.",
       "tests": [
-        "tools/test/web.test.js",
-        "tools/test/mim-blood-wasm.test.mjs"
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": []
