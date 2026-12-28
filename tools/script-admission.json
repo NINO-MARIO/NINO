@@ -24,11 +24,12 @@
     {
       "path": "chat.html",
       "change": "M",
-      "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
-      "rationale": "Missing/misordered scripts silently leave chat on legacy path.",
-      "reuse_check": "Extends existing script chain and Service Worker script-src discovery.",
+      "purpose": "Load the YES/NO, Task Classifier, Dispatcher, and optional local Blood core loader in the correct order before MiM boot.",
+      "rationale": "Missing or misordered scripts can silently leave chat on the legacy path; the Blood loader must start asynchronously without blocking chat and be available before specialist routing when ready.",
+      "reuse_check": "Extends the existing script chain and Service Worker script-src discovery; keeps the existing Rust loader and JavaScript fallbacks.",
       "tests": [
-        "mim/tests/loader-order-test.js"
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -533,13 +534,14 @@
     },
     {
       "path": "mim/engine/71-task-classifier.js",
-      "change": "A",
-      "purpose": "Conservatively classify exact arithmetic and evidence-required factual yes/no questions.",
-      "rationale": "False-positive specialist routing must not intercept ordinary chat or manufacture evidence.",
-      "reuse_check": "Pure local classifier reuses existing Math and YES/NO adapters; no storage/network access.",
+      "change": "M",
+      "purpose": "Conservatively route exact arithmetic and evidence-required factual yes/no questions, using Blood only as an optional bounded positive fast-path for ASCII arithmetic.",
+      "rationale": "False-positive specialist routing must not intercept ordinary chat or manufacture evidence; Blood must not change Thai operator handling or replace the existing JavaScript fallback.",
+      "reuse_check": "Pure local classifier reuses existing Math and YES/NO adapters; Blood only supplies a bounded preflight hint and has no storage/network access.",
       "tests": [
-        "mim/tests/brain-registry-adapters-test.js",
-        "mim/tests/loader-order-test.js"
+        "mim/tests/task-classifier-test.js",
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
       ]
     },
     {
@@ -657,11 +659,12 @@
     {
       "path": "mim/tests/loader-order-test.js",
       "change": "M",
-      "purpose": "Assert dependency order and Service Worker discovery for the new specialist modules.",
-      "rationale": "Protects actual runtime loading.",
-      "reuse_check": "Extends existing loader contract; no new loader.",
+      "purpose": "Assert dependency order, Blood loader placement, and Service Worker discovery for all specialist modules.",
+      "rationale": "Protects actual runtime loading and offline availability of the compiled Blood module.",
+      "reuse_check": "Extends the existing loader contract; no new loader or test framework.",
       "tests": [
-        "mim/tests/loader-order-test.js"
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
       ],
       "preserves": [],
       "current_capabilities": [
