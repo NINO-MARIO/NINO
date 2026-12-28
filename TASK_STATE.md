@@ -1,6 +1,35 @@
 # NINO Task State
 
-## Current operational checkpoint — 2026-12-27 (verified after PR #508 merge)
+## Current operational checkpoint — 2026-12-28 (verified after PR #522 merge)
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `f54a36ec6d0023790af65104031063e2fcd700d6`.
+- `observed_at`: `2026-12-28T05:49:04.277Z` (UTC).
+- PR #522, **Fix MiM Rust Core retry and build verification**, merged at `2026-12-28T05:39:34Z` as `f54a36ec6d0023790af65104031063e2fcd700d6`. Live `main` was re-read and verified to point to this exact merge commit.
+- Open-PR inventory at snapshot time: **0**. No open Issues or application PRs were created for this delivery. This operational checkpoint is being delivered as one docs-only branch, `docs/post-merge-checkpoint-2026-12-28`, to keep task/build evidence synchronized; it is not another application work item.
+- Consolidated application delivery (PR #522):
+  - MiM Rust/WASM loader now retries after transient import or initialization failure, including a cache-busted local module URL.
+  - MiM warm-up retries on later opens, shares an in-flight promise, and marks Rust ready only after a runtime loads successfully. JavaScript fallback remains available.
+  - Service Worker ignores retry query strings for the local MiM Rust precache paths, preserving offline resolution.
+  - Executable regression coverage exercises loader recovery, MiM warm-up state, and Service Worker cache matching; Android CI runs the loader test directly.
+  - Shared web/APK preparation now gates packaging on Rust native unit tests and JavaScript/Rust-WASM lexicon parity.
+  - Merge Guard's expected Rust workflow check name now matches GitHub's exact emitted check identity; its regression test passed.
+- Post-merge verification on exact `main` SHA `f54a36ec6d0023790af65104031063e2fcd700d6`:
+  - NINO Android APK workflow [run #2721](https://github.com/NINO-MARIO/NINO/actions/runs/52233285731): **success**; OTA and production APK both built and published.
+  - Rust native tests, NDS WASM build, MiM WASM build/parity and NDS browser integration: **success**.
+  - Static checks, House, Terminal Agent browser integration, CodeQL JavaScript/TypeScript and Java/Kotlin, Trivy, Chromium/Firefox/WebKit, Docker service connectivity, Actionlint/zizmor, Workflow Quality and PR Freshness Watchdog: **success**.
+  - [Flux-Sim run](https://github.com/NINO-MARIO/NINO/actions/runs/52233285804): API 34 and API 35 Android emulator runtime tests and screenshot collection: **success**.
+- Published outputs from the same merge commit:
+  - Production APK release: [`apk-2721`](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2721), [direct `NINO.apk`](https://github.com/NINO-MARIO/NINO/releases/download/apk-2721/NINO.apk), 65,439,328 bytes; SHA-256 `b42be18a13c8ca70870e0488e8699bbb6f62804d5f08cd08e866b023fd2e649f`.
+  - OTA web release: [`web-f54a36e`](https://github.com/NINO-MARIO/NINO/releases/tag/web-f54a36e), `web-bundle.zip` 34,846,825 bytes; SHA-256 `bda3c86236d9cabb30b8897906df5b2c753b4352f46bf8b4d20399a8fedb8f91`. Bundle signature asset was published and the workflow's phone-equivalent bundle verification passed.
+- Physical ARM64 phone installation/upgrade: **NOT PERFORMED**. API 34/35 evidence is from x86_64 Android emulators; it is not physical-device validation.
+- Host shell/local checkout in this ChatGPT session: `NOT_AVAILABLE`; changes and merge were performed through GitHub tools, while build/test evidence came from GitHub Actions.
+- Scope boundary: this delivery hardens MiM's existing Rust/WASM lexicon integration and the shared packaging gates. It does **not** claim that every Brain Router, Memory, Task Queue, UI or Android Bridge subsystem has been migrated to Rust.
+- Next safe action: preserve this checkpoint and wait for the next explicitly authorized application scope. Do not create placeholder tasks or split follow-up application work into extra PRs.
+
+---
+
+## Historical operational checkpoint — 2026-12-27 (verified after PR #508 merge)
 
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`.

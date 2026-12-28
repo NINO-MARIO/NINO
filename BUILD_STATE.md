@@ -1,6 +1,39 @@
 # NINO Build State
 
-## Latest verified application-source build — 2026-12-27 (PR #508 merge)
+## Latest verified application-source build — 2026-12-28 (PR #522 merge)
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `f54a36ec6d0023790af65104031063e2fcd700d6`; `observed_at`: `2026-12-28T05:49:04.277Z` (UTC).
+- Application build source SHA: `f54a36ec6d0023790af65104031063e2fcd700d6` (PR #522 merge commit).
+- Workflow: [NINO Android APK · run #2721](https://github.com/NINO-MARIO/NINO/actions/runs/52233285731) — event `push`, head SHA `f54a36ec6d0023790af65104031063e2fcd700d6`, completed successfully.
+- Build Planner: `web=true`, `apk=true`; both deliverables were built and verified.
+- Static checks and tests: success.
+- Rust/WASM: native Rust tests, NDS Rust/WASM build and browser bind, MiM Rust/WASM build, JavaScript↔Rust lexicon parity, and NDS Rust browser integration: success.
+- OTA web bundle: signed, phone-equivalent verification passed, and published as [`web-f54a36e`](https://github.com/NINO-MARIO/NINO/releases/tag/web-f54a36e).
+  - [`web-bundle.zip`](https://github.com/NINO-MARIO/NINO/releases/download/web-f54a36e/web-bundle.zip) — 34,846,825 bytes; SHA-256 `bda3c86236d9cabb30b8897906df5b2c753b4352f46bf8b4d20399a8fedb8f91`.
+  - [`bundle.json`](https://github.com/NINO-MARIO/NINO/releases/download/web-f54a36e/bundle.json) — 391 bytes; SHA-256 `507f22104ffb0303a6b8aee5d6d65c18113447e7e424b63b75ae6accb0cdaae6`.
+  - [`bundle.json.sig`](https://github.com/NINO-MARIO/NINO/releases/download/web-f54a36e/bundle.json.sig) — 512 bytes; SHA-256 `56abaa6e53ee41c64c1213817b4be7bbf9de13eb43db891ee9c10c1cae870c3c`.
+  - Actions artifact `NINO-web-bundle`, ID `18025337066`, 34,575,776 bytes; artifact ZIP SHA-256 `1c4a29efbd3058f7fa82f01ae1bda4fa5c012f1ba9fd6bf4bb0918c40e908a7d`. This is the Actions artifact ZIP digest, not the standalone web-bundle ZIP digest.
+- Android APK: success, including web asset embedding, signing-key restore/requirement, Android local unit tests, release build, APK compatibility/signer validation, metadata generation, artifact upload, and release publication.
+  - Immutable release: [`apk-2721`](https://github.com/NINO-MARIO/NINO/releases/tag/apk-2721).
+  - Direct APK: [`NINO.apk`](https://github.com/NINO-MARIO/NINO/releases/download/apk-2721/NINO.apk) — 65,439,328 bytes; SHA-256 `b42be18a13c8ca70870e0488e8699bbb6f62804d5f08cd08e866b023fd2e649f`.
+  - Metadata asset: [`apk.json`](https://github.com/NINO-MARIO/NINO/releases/download/apk-2721/apk.json) — 513 bytes; SHA-256 `e29681697a0cceeaa79b2cb6b8d51fec5d699cabc9227fb1be668dac0fa75f8a`.
+  - Actions artifact `NINO-apk`, ID `18024323358`, 60,910,658 bytes; artifact ZIP SHA-256 `0e479aea610f019bb25b264cacdc4244badd84f757f8bc312e3b07901f15b178`. This is the Actions artifact ZIP digest, not the APK file digest.
+  - The PR-only Android local-unit-test check was skipped on the post-merge push; the APK job's own Android local-unit-test step ran and passed.
+- Post-merge workflows on this exact source SHA:
+  - [NINO Android APK run #2721](https://github.com/NINO-MARIO/NINO/actions/runs/52233285731): success.
+  - [Required CodeQL run](https://github.com/NINO-MARIO/NINO/actions/runs/52233285697): success.
+  - [NDS Browser, Security and Service Lab](https://github.com/NINO-MARIO/NINO/actions/runs/52233285780): success.
+  - [Workflow Quality](https://github.com/NINO-MARIO/NINO/actions/runs/52233285747): success.
+  - [House / Terminal Agent](https://github.com/NINO-MARIO/NINO/actions/runs/52233285692): success.
+  - [PR Freshness Watchdog](https://github.com/NINO-MARIO/NINO/actions/runs/52233285741): success; zero open application PRs.
+  - [Flux-Sim](https://github.com/NINO-MARIO/NINO/actions/runs/52233285804): API 34 and API 35 emulator jobs completed successfully, including runtime checks and screenshot collection.
+- Emulator validation: API 34 and API 35, x86_64, success. Physical-device validation: **NOT PERFORMED**. CI/emulator success does not prove installation or upgrade on a physical ARM64 phone, data preservation, or real-device behavior.
+## How every AI/agent must interpret build status
+
+---
+
+## Historical verified application-source build — 2026-12-27 (PR #508 merge)
 
 - Repository: `NINO-MARIO/NINO`.
 - `snapshot_main_sha`: `8c5ba2879d821e28f1700e7fb44543582aa64b3e`; `observed_at`: `2026-12-27T03:22:54.485Z` (UTC).
