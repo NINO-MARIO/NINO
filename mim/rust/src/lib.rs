@@ -214,6 +214,7 @@ mod tests {
         assert!(lex.total.is_finite());
         assert!(lex.total > 0.0);
         let text = "ทดสอบระบบ";
+        assert!(lex.add(text, MAX_FREQUENCY));
         let result = words(lex.segment_chunk(text, &boundaries(text)));
         assert_eq!(result, vec![(text.into(), true)]);
     }
