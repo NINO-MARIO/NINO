@@ -26,7 +26,7 @@ const REQUIRED_CHECKS = Object.freeze([
   TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
   'Android local unit tests (PR only)',
-  'nds-core / Rust NDS core (native tests + WebAssembly)',
+  'nds-core / Rust cores (native tests + WebAssembly)',
   'Android APK',
 ]);
 const OPTIONAL_CHECKS = new Set(['OTA web bundle']);
