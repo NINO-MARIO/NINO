@@ -70,7 +70,12 @@ function pruneRetiredProxySettings() {
             saved.provider = 'gemini';
             changed = true;
         }
-        if (changed) localStorage.setItem(CFG_KEY, JSON.stringify(saved));
+        // Do not rewrite the whole config while active provider keys are still awaiting Native Vault migration.
+        const pendingProviderSecrets = ['apiKey', 'ninearmApiKey'].some((field) => {
+            const value = saved[field];
+            return typeof value === 'string' && value.length > 0 && value !== '••••(ตู้นิรภัย)';
+        });
+        if (changed && !pendingProviderSecrets) localStorage.setItem(CFG_KEY, JSON.stringify(saved));
     } catch (_) { /* A malformed settings record is handled by getCfg defaults. */ }
     try { localStorage.removeItem('nino.claude.unlocked'); } catch (_) { }
 }

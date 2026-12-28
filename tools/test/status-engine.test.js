@@ -1,10 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {createStatusSession,renderStatusSession,cleanupStatusSession,validateSvg}=require('../status-engine');
+const dashboard=require('../../house/status-dashboard-svg.js');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'nino-status-test-')),at='2026-12-27T12:00:00.000Z';
 const source={source_id:'github-main',kind:'github',locator:'https://api.example.test/main?access_token=supersecret123',observed_at:at,revision:'abc123'};
 const observation={observation_id:'main-sha',source_id:'github-main',observed_at:at,status:'Verified',subject:'main',summary:'Live main ref was read with Bearer abcdefghijklmnop',revision:'abc123',evidence_ref:'github:refs/heads/main'};
-const model={title:'GIDEON STATUS',summary:'Evidence-backed sample.',items:[{id:'main',label:'Main <script>alert(1)</script>',status:'Verified',detail:'Current main ref is available.',evidence_ids:['main-sha']}]};
+const model={title:'GIDEON\u202e STATUS',summary:'Evidence-backed sample.',items:[{id:'main',label:'Ma\u200bin <script>alert(1)</script>',status:'Verified',detail:'Current\u2060 main ref is available. 👩\u200D💻',evidence_ids:['main-sha']}]};
 try{
  assert.equal(validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>').valid,false);
  assert.equal(validateSvg('<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>').valid,true);
@@ -12,7 +13,8 @@ try{
  const s=createStatusSession({tempRoot:root,sources:[source],observations:[observation],statusModel:model,causalGraph:{nodes:[{id:'main'}],edges:[]}});
  const stored=fs.readFileSync(path.join(s.sessionDir,'evidence','observations.jsonl'),'utf8')+fs.readFileSync(path.join(s.sessionDir,'evidence','source-index.json'),'utf8');assert.equal(stored.includes('supersecret123'),false);assert.equal(stored.includes('abcdefghijklmnop'),false);
  const r=renderStatusSession(s.sessionDir);
- assert.equal(r.report.image_generation_used,false);assert.match(r.svg,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);assert.equal(validateSvg(r.svg).valid,true);
+ assert.equal(r.report.image_generation_used,false);assert.match(r.svg,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);assert.equal(validateSvg(r.svg).valid,true);assert.ok(r.svg.includes('GIDEON STATUS'));assert.ok(r.svg.includes('Main &lt;script&gt;'));assert.ok(!/[\u202e\u200b\u2060\u034f]/u.test(r.svg),'status session must strip bidi, zero-width, word-joiner and combining grapheme controls');assert.ok(r.svg.includes('👩\u200D💻'),'status sanitizer must preserve ZWJ in legitimate emoji sequences');
+ const cleanDashboard=dashboard.renderDashboard({title:'NI\u202eNO\u200b status',metrics:[{label:'CI\u2060 gate',status:'passed',detail:'verified\u034f status'}]});assert.equal(cleanDashboard.ok,true);assert.ok(cleanDashboard.svg.includes('NINO status'));assert.ok(cleanDashboard.svg.includes('CI gate'));assert.ok(!/[\u202e\u200b\u2060\u034f]/u.test(cleanDashboard.svg),'CI dashboard must strip invisible formatting characters');
  assert.equal(cleanupStatusSession({sessionDir:s.sessionDir,tempRoot:root,displayed:false}).cleaned,false);assert.equal(fs.existsSync(path.join(s.sessionDir,'evidence','observations.jsonl')),true);
  const c=cleanupStatusSession({sessionDir:s.sessionDir,tempRoot:root,displayed:true});assert.equal(c.cleaned,true);assert.deepEqual(c.result.deleted_directories,['evidence','model','render']);
  for(const n of ['evidence','model','render'])assert.equal(fs.existsSync(path.join(s.sessionDir,n)),false);

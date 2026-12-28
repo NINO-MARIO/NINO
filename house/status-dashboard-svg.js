@@ -2,7 +2,7 @@
 (function attach(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.NINOStatusDashboard=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const ALLOWED_STATUS=new Set(['verified','passed','failed','blocked','running','unknown','proposed']),MAX_ITEMS=24,MAX_TEXT=240;
 function isObject(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
-function cleanText(v,f){return typeof v==='string'?v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').slice(0,MAX_TEXT):(f||'');}
+function cleanText(v,f){return typeof v==='string'?v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g,'').replace(/\p{Cf}/gu,ch=>ch==='\u200C'||ch==='\u200D'?ch:'').replace(/[\u034f\u115f\u1160\u17b4\u17b5\u2800\u3164\uffa0]/gu,'').slice(0,MAX_TEXT):(f||'');}
 function escapeXml(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
 function safeUrl(v){if(typeof v!=='string'||v.length>2048)return null;try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:null;}catch(_){return null;}}
 function normalizeItem(i,k){if(!isObject(i))return null;const label=cleanText(i.label||i.name,''),status=typeof i.status==='string'?i.status:'unknown';if(!label||!ALLOWED_STATUS.has(status))return null;return{label,status,detail:cleanText(i.detail||i.claim||''),href:safeUrl(i.url||i.href),kind:k};}

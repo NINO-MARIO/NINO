@@ -91,6 +91,12 @@ fi
 
 # last line of defence: the tree we are about to ship must pass the same static checks as the repo
 node "$REPO/tools/check.js" --root "$DEST"
-restore_rust_glue 2>/dev/null || true
-trap - EXIT
+if [ -f "$RUST_GLUE.mjs" ]; then
+  restore_rust_glue
+  if [ ! -f "$RUST_GLUE" ] || [ -e "$RUST_GLUE.mjs" ]; then
+    echo "::error::Could not restore the generated Rust/WASM browser glue; refusing to package an incomplete web tree" >&2
+    exit 1
+  fi
+  trap - EXIT
+fi
 echo "web tree ready: $(find "$DEST" -type f | wc -l) files, $(du -sh "$DEST" | cut -f1)"
