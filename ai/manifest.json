@@ -131,8 +131,8 @@
   },
   {
    "path": "docs/AGENT_SENTINEL.md",
-   "bytes": 6415,
-   "sha": "fc425d856fe68fb3"
+   "bytes": 6395,
+   "sha": "87d1d7fc08885300"
   },
   {
    "path": "docs/ALLIED_AI_RECEIPT_AIRA.md",
@@ -921,8 +921,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 14531,
-   "sha": "2a9c6c6ddbb4e8b9"
+   "bytes": 14173,
+   "sha": "afb525f71715ab5a"
   },
   {
    "path": "house/status-dashboard-browser.test.js",
@@ -951,8 +951,8 @@
   },
   {
    "path": "house/test.js",
-   "bytes": 73278,
-   "sha": "3d99dfd1bf82a6dd"
+   "bytes": 73287,
+   "sha": "acd0bf5a6cb3b2dd"
   },
   {
    "path": "index.html",
