@@ -2,6 +2,8 @@
 # Build MiM's bounded Blood WASM preflight into the same web tree used by OTA and the APK.
 set -euo pipefail
 DEST="${1:?destination web root}"
+mkdir -p "$DEST"
+DEST="$(cd "$DEST" && pwd)"
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 VERSION="0.0.25"
 INSTALLER_COMMIT="427981f4d5a53da52eaa1f70b75170bd23c2de46"
