@@ -1,7 +1,6 @@
 {
   ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้",
   ".github/": "workflow ของ GitHub Actions (แก้ผ่านแอปไม่ได้ ต้องอัปโหลดเอง; สำเนาอยู่ที่ android/ci/)",
-  ".github/workflows/android-sim.yml": "Android API 34/35 emulator matrix: builds test-only APKs and records emulator evidence separately per API level",
   ".github/workflows/autonomous-command-authority.yml": "Focused Node 20 syntax and regression workflow for autonomous authority and durable ledger adapters",
   ".github/workflows/house-notify.yml": "แจ้งเตือนสถานะรีโปที่ PR และ push ไป main: อ่านอย่างเดียว คอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง ไม่มี timer",
   ".github/workflows/model-release.yml": "เวิร์กโฟลว์ปล่อยโมเดลด้วยมือ (workflow_dispatch) ค่าเริ่มต้นเป็นโหมดทดสอบ",
