@@ -23,7 +23,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 #[cfg(target_os = "android")]
 use jni::{
-    objects::{GlobalRef, JObject, JValue},
+    jni_sig, jni_str,
+    objects::{Global, JObject, JValue},
     vm::JavaVM,
 };
 
@@ -250,30 +251,39 @@ fn parse_headers(raw: &str) -> Result<Vec<(HeaderName, HeaderValue)>, String> {
 }
 
 #[cfg(target_os = "android")]
-fn notify_response(vm: &JavaVM, sink: &GlobalRef, status: i32) -> Result<(), String> {
-    vm.attach_current_thread(|env| {
-        env.with_local_frame(4, |env| {
-            env.call_method(sink.as_obj(), "onResponse", "(I)V", &[JValue::Int(status)])?;
-            Ok::<(), jni::errors::Error>(())
-        })
+fn notify_response(
+    vm: &JavaVM,
+    sink: &Global<JObject<'static>>,
+    status: i32,
+) -> Result<(), String> {
+    vm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        env.call_method(
+            sink.as_ref(),
+            jni_str!("onResponse"),
+            jni_sig!("(I)V"),
+            &[JValue::Int(status)],
+        )?;
+        Ok(())
     })
     .map_err(|error| error.to_string())
 }
 
 #[cfg(target_os = "android")]
-fn notify_chunk(vm: &JavaVM, sink: &GlobalRef, bytes: &[u8]) -> Result<(), String> {
-    vm.attach_current_thread(|env| {
-        env.with_local_frame(4, |env| {
-            let byte_array = env.byte_array_from_slice(bytes)?;
-            let byte_object = JObject::from(byte_array);
-            env.call_method(
-                sink.as_obj(),
-                "onChunk",
-                "([B)V",
-                &[JValue::Object(&byte_object)],
-            )?;
-            Ok::<(), jni::errors::Error>(())
-        })
+fn notify_chunk(
+    vm: &JavaVM,
+    sink: &Global<JObject<'static>>,
+    bytes: &[u8],
+) -> Result<(), String> {
+    vm.attach_current_thread(|env| -> jni::errors::Result<()> {
+        let byte_array = env.byte_array_from_slice(bytes)?;
+        let byte_object = JObject::from(byte_array);
+        env.call_method(
+            sink.as_ref(),
+            jni_str!("onChunk"),
+            jni_sig!("([B)V"),
+            &[JValue::Object(&byte_object)],
+        )?;
+        Ok(())
     })
     .map_err(|error| error.to_string())
 }
@@ -288,7 +298,7 @@ async fn perform_request(
     timeout_ms: u64,
     token: CancellationToken,
     vm: Arc<JavaVM>,
-    sink: GlobalRef,
+    sink: Global<JObject<'static>>,
 ) -> Result<(), String> {
     const MAX_REQUEST_BYTES: usize = 8 * 1024 * 1024;
     if body.len() > MAX_REQUEST_BYTES {
@@ -367,7 +377,6 @@ mod android_jni {
         errors::ThrowRuntimeExAndDefault,
         jni_mangle,
         objects::{JByteArray, JObject, JString},
-        sys::jboolean,
         EnvUnowned,
     };
 
@@ -376,20 +385,16 @@ mod android_jni {
         mut unowned_env: EnvUnowned<'local>,
         _this: JObject<'local>,
         context: JObject<'local>,
-    ) -> jboolean {
-        let initialized = unowned_env.with_env(|env| {
-            let vm = env.get_java_vm()?;
-            rustls_platform_verifier::android::init_with_env(env, context)?;
-            JAVA_VM.get_or_init(|| Arc::new(vm));
-            Ok::<(), jni::errors::Error>(())
-        });
-        match initialized {
-            Ok(Ok(())) => {
+    ) -> bool {
+        unowned_env
+            .with_env(|env| -> jni::errors::Result<bool> {
+                let vm = env.get_java_vm()?;
+                rustls_platform_verifier::android::init_with_env(env, context)?;
+                JAVA_VM.get_or_init(|| Arc::new(vm));
                 READY.store(true, Ordering::Release);
-                1
-            }
-            _ => 0,
-        }
+                Ok(true)
+            })
+            .resolve::<ThrowRuntimeExAndDefault>()
     }
 
     #[jni_mangle("app.nino.RustHttpTransport")]
@@ -399,9 +404,9 @@ mod android_jni {
         request_id: JString<'local>,
     ) -> jboolean {
         unowned_env
-            .with_env(|env| {
-                let id = env.get_string(&request_id)?.to_string_lossy().into_owned();
-                Ok::<jboolean, jni::errors::Error>(if register_request(&id) { 1 } else { 0 })
+            .with_env(|env| -> jni::errors::Result<bool> {
+                let id = env.get_string(&request_id)?.to_string();
+                Ok(register_request(&id))
             })
             .resolve::<ThrowRuntimeExAndDefault>()
     }
@@ -412,11 +417,13 @@ mod android_jni {
         _this: JObject<'local>,
         request_id: JString<'local>,
     ) {
-        let _ = unowned_env.with_env(|env| {
-            let id = env.get_string(&request_id)?.to_string_lossy().into_owned();
-            cancel_request(&id);
-            Ok::<(), jni::errors::Error>(())
-        });
+        unowned_env
+            .with_env(|env| -> jni::errors::Result<()> {
+                let id = env.get_string(&request_id)?.to_string();
+                cancel_request(&id);
+                Ok(())
+            })
+            .resolve::<ThrowRuntimeExAndDefault>();
     }
 
     #[jni_mangle("app.nino.RustHttpTransport")]
@@ -442,13 +449,10 @@ mod android_jni {
     ) -> JString<'local> {
         unowned_env
             .with_env(|env| {
-                let id = env.get_string(&request_id)?.to_string_lossy().into_owned();
-                let url = env.get_string(&url)?.to_string_lossy().into_owned();
-                let method = env.get_string(&method)?.to_string_lossy().into_owned();
-                let headers_json = env
-                    .get_string(&headers_json)?
-                    .to_string_lossy()
-                    .into_owned();
+                let id = env.get_string(&request_id)?.to_string();
+                let url = env.get_string(&url)?.to_string();
+                let method = env.get_string(&method)?.to_string();
+                let headers_json = env.get_string(&headers_json)?.to_string();
                 let body = env.convert_byte_array(&body)?;
                 if body.len() > 8 * 1024 * 1024 {
                     return env.new_string("request body exceeds the configured size limit");
@@ -459,7 +463,7 @@ mod android_jni {
                 let Some(vm) = JAVA_VM.get().cloned() else {
                     return env.new_string("Rust HTTP JVM is not initialized");
                 };
-                let sink = env.new_global_ref(&sink)?;
+                let sink: Global<JObject<'static>> = env.new_global_ref(&sink)?;
                 let state = token_map()
                     .lock()
                     .ok()
