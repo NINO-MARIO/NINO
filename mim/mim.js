@@ -573,16 +573,22 @@
     $('mim-file').addEventListener('change', importText);
   }
 
-  // เครื่องยนต์เริ่มทำงานตอนเปิดครั้งแรก เพื่อไม่ให้หน้าแรกของแอปช้าลง
+  // เริ่ม Rust แบบไม่บล็อก UI และลองใหม่ในครั้งถัดไปที่เปิดมิ้มเมื่อโหลดล้มเหลว
+  function warmRustCore() {
+    if (state.rustReady) return Promise.resolve(true);
+    if (state.rustPromise) return state.rustPromise;
+    const loader = E() && E().RustCoreLoader;
+    if (!loader || typeof loader.load !== 'function') return Promise.resolve(null);
+    state.rustPromise = Promise.resolve().then(() => loader.load()).then(runtime => {
+      state.rustReady = !!runtime;
+      return runtime;
+    }, () => null).finally(() => { state.rustPromise = null; });
+    return state.rustPromise;
+  }
+
   function boot() {
+    warmRustCore();
     if (state.booted) return Promise.resolve(true);
-    if (!state.rustReady) {
-      state.rustReady = true;
-      const loader = E() && E().RustCoreLoader;
-      if (loader && typeof loader.load === 'function') {
-        state.rustPromise = Promise.resolve().then(() => loader.load()).catch(() => null).finally(() => { state.rustPromise = null; });
-      }
-    }
     const N = E();
     const bus = new N.Bus();
     const graph = new N.Graph();

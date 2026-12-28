@@ -50,7 +50,9 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
   echo "Tailwind CSS built and remote script removed ($SIZE bytes)"
 )
 bash "$REPO/tools/ci/build-nds.sh" "$DEST"
+cargo test --manifest-path "$REPO/mim/rust/Cargo.toml"
 bash "$REPO/tools/ci/build-mim.sh" "$DEST"
+node "$DEST/mim/tests/rust-lexicon-parity-test.mjs"
 
 # Rust WASM is generated after the source tree is copied; regenerate the shipped
 # offline manifests so both the JS loader and its .wasm payload are precached.

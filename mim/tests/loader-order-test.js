@@ -4,13 +4,23 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = read('chat.html');
 const sw = read('service-worker.js');
 const mimRuntime = read('mim/mim.js');
-assert.ok(mimRuntime.includes('state.rustReady = true;') && mimRuntime.includes('loader.load()'), 'MiM starts the local Rust loader during first open');
-assert.ok(!mimRuntime.includes('return state.rustPromise;'), 'MiM boot must not block on optional Rust WASM initialization');
+const warmupAt = mimRuntime.indexOf('function warmRustCore()');
+const bootAt = mimRuntime.indexOf('function boot() {');
+const retryGuardAt = mimRuntime.indexOf('if (state.booted) return Promise.resolve(true);', bootAt);
+const warmupCallAt = mimRuntime.indexOf('warmRustCore();', bootAt);
+assert.ok(warmupAt >= 0 && bootAt > warmupAt, 'MiM has a shared Rust warmup function');
+assert.ok(warmupCallAt >= bootAt && retryGuardAt > warmupCallAt, 'Rust warmup runs even when MiM engine is already booted');
+assert.ok(mimRuntime.includes('state.rustReady = !!runtime;'), 'Rust is marked ready only after a runtime loads successfully');
+assert.ok(mimRuntime.includes('loader.load()'), 'MiM uses the local Rust loader without blocking engine boot');
+const loaderSource = read('mim/rust-core-loader.js');
+assert.ok(loaderSource.includes('nino-retry=') && loaderSource.includes('retry += 1;'), 'failed module imports use a fresh URL on retry');
+assert.ok(sw.includes("path.indexOf('/mim/rust-core/')>=0") && sw.includes('ignoreSearch:true'), 'query-busted Rust modules resolve to the same offline precache entry');
 
 const srcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)]
   .map(m => m[1])
@@ -92,3 +102,66 @@ for (const file of [
 ]) assert.ok(fs.existsSync(path.join(ROOT, file)), 'lazy model-weight file missing: ' + file);
 
 console.log('MiM loader order: ' + engineFiles.length + ' engine modules referenced; script paths and critical dependency order passed.');
+async function verifyMiMWarmupRetry() {
+  const match = mimRuntime.match(/function warmRustCore\(\) \{[\s\S]*?\n  \}/);
+  assert.ok(match, 'MiM warm-up function can be extracted for behavioral testing');
+  let calls = 0;
+  const runtime = { version: 'test-runtime' };
+  const state = { rustReady: false, rustPromise: null };
+  const context = {
+    state,
+    E: () => ({ RustCoreLoader: {
+      load: () => Promise.resolve(++calls === 1 ? null : runtime)
+    } })
+  };
+  const warmRustCore = vm.runInNewContext('(' + match[0] + ')', context);
+  assert.strictEqual(await warmRustCore(), null, 'first warm-up failure remains optional');
+  assert.strictEqual(state.rustReady, false, 'failed warm-up must not mark Rust ready');
+  assert.strictEqual(state.rustPromise, null, 'failed warm-up releases the shared promise');
+  assert.strictEqual(await warmRustCore(), runtime, 'next warm-up retries and recovers');
+  assert.strictEqual(state.rustReady, true, 'only a loaded runtime marks Rust ready');
+  assert.strictEqual(await warmRustCore(), true, 'subsequent calls reuse the ready state');
+  assert.strictEqual(calls, 2, 'warm-up performs one retry, not repeated loads after success');
+}
+async function verifyRustServiceWorkerRetryCache() {
+  const match = sw.match(/^function gameLookup\(req\)\{[^\n]*\}/m);
+  assert.ok(match, 'Service Worker cache lookup helper exists');
+  const gameLookup = vm.runInNewContext('(' + match[0] + ')', { URL });
+  const lookup = gameLookup({ url: 'https://nino.invalid/mim/rust-core/mim_rust.mjs?nino-retry=1' });
+  assert.ok(lookup && lookup.ignoreSearch === true, 'retry URL resolves to the precached Rust module');
+  assert.strictEqual(gameLookup({ url: 'https://nino.invalid/js/app.js' }), undefined,
+    'unrelated assets keep their normal cache matching behavior');
+}
+async function verifyRustLoaderRetry() {
+  const tempRoot = fs.mkdtempSync(path.join(require('os').tmpdir(), 'nino-rust-loader-'));
+  const loaderPath = path.join(tempRoot, 'rust-core-loader.js');
+  const wasmDir = path.join(tempRoot, 'mim', 'rust-core');
+  fs.writeFileSync(loaderPath, read('mim/rust-core-loader.js'));
+  const previousNino = globalThis.NINO;
+  try {
+    globalThis.NINO = {};
+    delete require.cache[loaderPath];
+    require(loaderPath);
+    const loader = globalThis.NINO.RustCoreLoader;
+    assert.ok(loader && typeof loader.load === 'function', 'Rust loader API is available');
+    assert.strictEqual(await loader.load(), null, 'missing WASM module should use the optional fallback');
+
+    fs.mkdirSync(wasmDir, { recursive: true });
+    fs.writeFileSync(path.join(wasmDir, 'mim_rust.mjs'),
+      'export default async function init() {}\nexport class RustLexicon {}\n');
+    const runtime = await loader.load();
+    assert.ok(runtime && runtime.version === '0.1.0', 'a later load retries after the missing module is restored');
+    assert.ok(runtime.createLexicon() instanceof Object, 'successful retry exposes a usable Rust lexicon factory');
+    assert.strictEqual(await loader.load(), runtime, 'successful runtime is cached');
+  } finally {
+    if (previousNino === undefined) delete globalThis.NINO;
+    else globalThis.NINO = previousNino;
+    delete require.cache[loaderPath];
+    fs.rmSync(tempRoot, { recursive: true, force: true });
+  }
+}
+Promise.all([verifyRustLoaderRetry(), verifyMiMWarmupRetry(), verifyRustServiceWorkerRetryCache()]).then(
+  () => console.log('MiM Rust retry: loader recovery, warm-up state, and offline Service Worker cache path passed.'),
+  error => { console.error(error); process.exitCode = 1; }
+);
+
