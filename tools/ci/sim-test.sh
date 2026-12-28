@@ -108,11 +108,16 @@ sleep 6
 # Android 15 may show a system immersive-mode confirmation over the launcher.
 # Dismiss only that exact system overlay before inspecting the NINO launcher icon.
 for _overlay in 1 2 3; do
+  rm -f "$OUT/ui-overlay.xml"
   adb shell uiautomator dump /sdcard/ui-overlay.xml > /dev/null 2>&1
   adb pull /sdcard/ui-overlay.xml "$OUT/ui-overlay.xml" > /dev/null 2>&1
   read -r OX OY < <(python3 - "$OUT/ui-overlay.xml" <<'PY'
 import re, sys
-s = open(sys.argv[1], encoding="utf-8").read()
+try:
+    s = open(sys.argv[1], encoding="utf-8").read()
+except OSError:
+    print("0 0")
+    raise SystemExit(0)
 if 'Viewing full screen' not in s or 'Got it' not in s:
     print("0 0")
 else:
@@ -136,11 +141,16 @@ done
 # หาไอคอน NINO จาก uiautomator แล้วแตะกลางไอคอน
 TX=0; TY=0
 for _dump in 1 2 3; do
+rm -f "$OUT/ui-home.xml"
 adb shell uiautomator dump /sdcard/ui-home.xml > /dev/null 2>&1
 adb pull /sdcard/ui-home.xml "$OUT/ui-home.xml" > /dev/null 2>&1
 read -r TX TY < <(python3 - "$OUT/ui-home.xml" <<'PY'
 import re, sys
-s = open(sys.argv[1], encoding="utf-8").read()
+try:
+    s = open(sys.argv[1], encoding="utf-8").read()
+except OSError:
+    print("0 0")
+    raise SystemExit(0)
 m = re.search(r'text="NINO"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s) \
     or re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"[^>]*text="NINO"', s)
 if not m:
@@ -170,6 +180,7 @@ echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แ�
 sleep 3
 adb shell dumpsys activity activities > "$OUT/activities.txt" 2>&1
 echo "tap_attempts=$TAPS" >> "$OUT/checks.txt"
+rm -f "$OUT/ui-after-tap.xml"
 adb shell uiautomator dump /sdcard/ui-after.xml > /dev/null 2>&1
 adb pull /sdcard/ui-after.xml "$OUT/ui-after-tap.xml" > /dev/null 2>&1
 echo "--- หลังแตะ: กิจกรรมที่กำลังทำงาน"
@@ -177,7 +188,11 @@ grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt" | cut -c1-22
 echo "--- หลังแตะ: ข้อความบนหน้าจอ"
 python3 - "$OUT/ui-after-tap.xml" <<'PY' || true
 import re, sys
-s = open(sys.argv[1], encoding="utf-8").read()
+try:
+    s = open(sys.argv[1], encoding="utf-8").read()
+except OSError:
+    print("UI hierarchy snapshot unavailable")
+    raise SystemExit(0)
 print(" | ".join(t for t in re.findall(r'text="([^"]+)"', s) if t)[:600])
 PY
 grep -q "MainActivity" <(grep -E "mResumedActivity|topResumedActivity" "$OUT/activities.txt")
