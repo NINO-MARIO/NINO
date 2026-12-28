@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "tools/ci/build-mim-blood.sh",
+      "change": "A",
+      "purpose": "Build MiM's pinned Blood arithmetic preflight as a local freestanding WebAssembly module during shared OTA and APK preparation.",
+      "rationale": "The product must compile Blood from reviewed source, verify the compiler release checksum and module ABI, and package one identical module into the Android APK and OTA bundle.",
+      "reuse_check": "Extends the existing tools/ci/build-mim.sh and tools/ci/prepare-web.sh shared pipeline; uses the upstream pinned Blood installer and the existing Node test runner without creating another release workflow.",
+      "tests": [
+        "tools/test/mim-blood-wasm.test.mjs",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/ci/build-mim.sh",
+      "change": "M",
+      "purpose": "Add the Blood module build to the existing shared MiM asset preparation entrypoint.",
+      "rationale": "Both OTA and production APK packaging must use the same MiM Blood binary and avoid independent build pipelines.",
+      "reuse_check": "Keeps the existing Rust/WASM build-web script as the single Rust build path and appends one Blood build to the same shared entrypoint.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/mim-blood-wasm.test.mjs",
+      "change": "A",
+      "purpose": "Validate the generated MiM Blood WASM ABI, no-import boundary, allocator contract, and bounded arithmetic preflight.",
+      "rationale": "A malformed or capability-bearing WASM module must not be included in a product bundle; the test checks both accepted and rejected input shapes.",
+      "reuse_check": "Uses Node's built-in WebAssembly API and assert module already used by repository tests; adds no test framework or runtime dependency.",
+      "tests": [
+        "tools/test/mim-blood-wasm.test.mjs"
+      ]
+    },
+    {
+      "path": "mim/blood-core-loader.js",
+      "change": "A",
+      "purpose": "Load the packaged local Blood WASM module and expose an optional synchronous arithmetic preflight to MiM.",
+      "rationale": "MiM needs to use Blood in its real task-routing path while preserving offline operation and the existing JavaScript fallback when WASM is unavailable.",
+      "reuse_check": "Follows the existing mim/rust-core-loader.js lifecycle and Service Worker local asset policy; does not add a network model, storage layer, or native bridge.",
+      "tests": [
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/engine/71-task-classifier.js",
+      "change": "M",
+      "purpose": "Use the optional Blood preflight for unambiguous ASCII arithmetic candidates before the existing JavaScript specialist-routing fallback.",
+      "rationale": "This integrates the compiled Blood module into actual MiM work without changing Thai operator recognition, answer calculation, evidence policy, or existing fallback behavior.",
+      "reuse_check": "Reuses the existing TaskClassifier and math.calculate specialist; Blood is only a bounded positive routing hint and never replaces the established JavaScript rules.",
+      "tests": [
+        "mim/tests/engine-tests.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "chat.html",
+      "change": "M",
+      "purpose": "Load the local Blood core loader before MiM's task classifier in the existing chat script chain.",
+      "rationale": "The optional WASM runtime must be initialized in the same ordered script pipeline as the current MiM brains without blocking chat startup.",
+      "reuse_check": "Adds one script to the existing chat.html chain and reuses the Service Worker's script discovery and base asset cache.",
+      "tests": [
+        "mim/tests/loader-order-test.js"
+      ]
+    },
+    {
+      "path": "service-worker.js",
+      "change": "M",
+      "purpose": "Precache the local Blood WASM binary and apply the existing local module cache matching policy to Blood assets.",
+      "rationale": "The MiM Blood preflight must remain available offline after install or OTA update; a network-only WASM fetch would break the app's offline-first contract.",
+      "reuse_check": "Extends the existing BASE_ASSETS list and gameLookup helper; does not add a new cache, worker, or online fallback.",
+      "tests": [
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "mim/tests/loader-order-test.js",
+      "change": "M",
+      "purpose": "Verify Blood loader ordering, script presence, and offline precache registration alongside the existing MiM Rust loader checks.",
+      "rationale": "The new runtime must load before the task classifier and its WASM asset must remain in the Service Worker cache.",
+      "reuse_check": "Extends the existing MiM loader-order regression test and reuses the current web test workflow.",
+      "tests": [
+        "mim/tests/loader-order-test.js",
+        "tools/test/web.test.js"
+      ]
+    }
+  ]
+}
