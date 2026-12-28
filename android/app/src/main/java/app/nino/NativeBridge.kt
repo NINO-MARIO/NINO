@@ -820,7 +820,7 @@ class NativeBridge(
             }
             if (av.isNotEmpty()) {
                 if (ah.isEmpty()) {
-                    if (credential != null && aq.isEmpty()) headers.put("Authorization", "Bearer $credential")
+                    if (credential != null) headers.put("Authorization", "Bearer $credential")
                 } else {
                     if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
                     if (credential != null) headers.put(ah, credential)
@@ -957,7 +957,7 @@ class NativeBridge(
             }
             if (av.isNotEmpty()) {
                 if (ah.isEmpty()) {
-                    if (credential != null && aq.isEmpty()) connection.setRequestProperty("Authorization", "Bearer $credential")
+                    if (credential != null) connection.setRequestProperty("Authorization", "Bearer $credential")
                 } else {
                     if (!AUTH_HEADERS.contains(ah.lowercase())) throw IllegalArgumentException("authHeader ไม่รองรับ")
                     if (credential != null) connection.setRequestProperty(ah, credential)
