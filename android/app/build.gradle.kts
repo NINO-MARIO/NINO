@@ -189,7 +189,7 @@ val buildRustHttp by tasks.registering(Exec::class) {
     val manifest = rootProject.file("native-http/Cargo.toml")
     inputs.files(fileTree(rootProject.file("native-http")))
     outputs.dir(rustHttpJniLibs)
-    workingDir = repoRoot
+    workingDir = manifest.parentFile
     dependsOn(verifyRustlsAndroidDependency)
     doFirst { rustHttpJniLibs.get().asFile.mkdirs() }
     commandLine(
