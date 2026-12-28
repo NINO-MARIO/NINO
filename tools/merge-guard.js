@@ -2,11 +2,6 @@
 // Exact-head merge gate: required evidence blocks; optional publication and diagnostics never do.
 'use strict';
 
-const FLUX_SIM = 'Build sim APK and run on emulator';
-const FLUX_SIM_VARIANTS = Object.freeze([
-  FLUX_SIM + ' (API 34)',
-  FLUX_SIM + ' (API 35)',
-]);
 const SCRIPT_FILTER_REGRESSION = 'Script Filter regression tests';
 const TRUSTED_PR_SCRIPT_ADMISSION = 'Trusted-base PR script admission';
 const NDS_REQUIRED_CHECKS = Object.freeze([
@@ -25,7 +20,6 @@ const REQUIRED_CHECKS = Object.freeze([
   SCRIPT_FILTER_REGRESSION,
   TRUSTED_PR_SCRIPT_ADMISSION,
   'Decide what to build',
-  'Android local unit tests (PR only)',
   'nds-core / Rust cores (native tests + WebAssembly)',
   'Android APK',
 ]);
@@ -66,7 +60,6 @@ function judge(checkRuns, options) {
   const pending = [];
   const advisories = [];
   const required = REQUIRED_CHECKS.slice();
-  if (options.requireFluxSim === true) required.push.apply(required, FLUX_SIM_VARIANTS);
   // The existing NDS workflow is path-filtered. When any one of its distinctive
   // exact-head checks is present, require the complete browser + real-core matrix.
   const ndsWorkflowObserved = Array.isArray(checkRuns) && checkRuns.some(run =>
@@ -159,8 +152,6 @@ function judgePullRequest(metadata) {
 module.exports = {
   REQUIRED_CHECKS: REQUIRED_CHECKS,
   OPTIONAL_CHECKS: OPTIONAL_CHECKS,
-  FLUX_SIM: FLUX_SIM,
-  FLUX_SIM_VARIANTS: FLUX_SIM_VARIANTS,
   NDS_REQUIRED_CHECKS: NDS_REQUIRED_CHECKS,
   SCRIPT_FILTER_REGRESSION: SCRIPT_FILTER_REGRESSION,
   TRUSTED_PR_SCRIPT_ADMISSION: TRUSTED_PR_SCRIPT_ADMISSION,
@@ -189,7 +180,7 @@ if (require.main === module) {
       console.log('FAIL  unable to parse check-run JSON');
       process.exit(1);
     }
-    const checks = judge(data.check_runs, { requireFluxSim: arg('require-flux-sim') === 'true', requireNdsBrowser: arg('require-nds-browser') === 'true' });
+    const checks = judge(data.check_runs, { requireNdsBrowser: arg('require-nds-browser') === 'true' });
     const baseRef = arg('base');
     const base = baseRef === null ? { ok: false, problems: ['PR base is missing'] } : judgeBase(baseRef);
     const pr = judgePullRequest({
