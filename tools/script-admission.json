@@ -24,12 +24,11 @@
     {
       "path": "chat.html",
       "change": "M",
-      "purpose": "Load the YES/NO, Task Classifier, Dispatcher, and optional local Blood core loader in the correct order before MiM boot.",
-      "rationale": "Missing or misordered scripts can silently leave chat on the legacy path; the Blood loader must start asynchronously without blocking chat and be available before specialist routing when ready.",
-      "reuse_check": "Extends the existing script chain and Service Worker script-src discovery; keeps the existing Rust loader and JavaScript fallbacks.",
+      "purpose": "Load YES/NO, Task Classifier, and Dispatcher after the Multi-Brain pipeline before MiM boot.",
+      "rationale": "Missing/misordered scripts silently leave chat on legacy path.",
+      "reuse_check": "Extends existing script chain and Service Worker script-src discovery.",
       "tests": [
-        "mim/tests/loader-order-test.js",
-        "tools/test/web.test.js"
+        "mim/tests/loader-order-test.js"
       ]
     },
     {
