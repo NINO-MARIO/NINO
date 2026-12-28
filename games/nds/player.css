@@ -420,8 +420,8 @@
  #play.on .np-needle-spin .np-reset-needle{animation:none!important}
 }
 
-/* Maximize the native 4:3 game display within the real viewport, without stretching it. */
-#play.on #np-screen-pair .np-screen-canvas{
+/* Maximize only the active native 4:3 game display within the full viewport, without stretching it. */
+#play.on #np-screen-pair .np-screen-canvas.np-main-screen{
  width:min(100vw,calc(100dvh * 1.333333))!important;
 }
 /* The same left dock handle retracts SELECT, START and preview with the dock. */
