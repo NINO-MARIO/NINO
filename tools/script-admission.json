@@ -1406,6 +1406,17 @@
         "tools/check.js",
         "tools/test/web.test.js"
       ]
+    },
+    {
+      "path": "js/agent-online.js",
+      "change": "M",
+      "purpose": "Activate the existing ADTRA-derived allowlisted online fact tools only for current weather, currency, place and explicit web/wiki lookup intents, and retain source URLs in prompt context.",
+      "rationale": "The online agent was loaded but never called by the live orchestrator; broad generic 'what is' questions must not silently send arbitrary text to external services.",
+      "reuse_check": "Reuses the existing five-host allowlist, nine-second timeout and source records; no new provider, host, credential or network backend.",
+      "tests": [
+        "tools/check.js",
+        "tools/test/web.test.js"
+      ]
     }
   ],
   "policy_base_ref": "main",
