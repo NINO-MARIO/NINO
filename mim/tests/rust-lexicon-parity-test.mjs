@@ -22,12 +22,15 @@ for(const text of ['ทดสอบระบบ','เรียนรู้ภา
  assert.deepEqual(rustLearn.learn(text),jsLearn.learn(text),'learn mismatch '+text);
  assert.deepEqual(project(rustLearn.segment(text)),project(jsLearn.segment(text)),'post-learn mismatch '+text);
 }
-const longText='ฉันชอบกินข้าวและอ่านหนังสือภาษาไทยNINOระบบRustWASM'.repeat(12);
-assert.deepEqual(project(accelerated.segment(longText)),project(baseline.segment(longText)),'long-input parity mismatch');
+const baseChunk='ฉันชอบกินข้าวและอ่านหนังสือภาษาไทยNINOระบบRustWASM';
+const lengths=[1,2,4,8,12];
+const samples=lengths.map(multiplier=>baseChunk.repeat(multiplier));
+for(const sample of samples)assert.deepEqual(project(accelerated.segment(sample)),project(baseline.segment(sample)),'length-bucket parity mismatch '+Array.from(sample).length);
 const median=xs=>xs.slice().sort((a,b)=>a-b)[Math.floor(xs.length/2)];
-function measure(lex,samples,rounds){const start=performance.now();for(let i=0;i<rounds;i++)for(const text of samples)lex.segment(text);return performance.now()-start;}
-function compare(samples,rounds){const j=[],r=[];for(let i=0;i<5;i++){j.push(measure(baseline,samples,rounds));r.push(measure(accelerated,samples,rounds));}const jm=median(j),rm=median(r);return {js:jm,rust:rm,speedup:rm?jm/rm:0};}
-const short=compare(cases,500),long=compare([longText],120);
-console.log('MiM lexicon parity passed: '+cases.length+' short/mixed strings + one long input + 3 learning cycles.');
-console.log('Node/WASM hosted benchmark (short/mixed): JS '+short.js.toFixed(2)+' ms; Rust/WASM '+short.rust.toFixed(2)+' ms; speedup '+short.speedup.toFixed(2)+'x.');
-console.log('Node/WASM hosted benchmark (long single chunk, '+Array.from(longText).length+' code points x 120): JS '+long.js.toFixed(2)+' ms; Rust/WASM '+long.rust.toFixed(2)+' ms; speedup '+long.speedup.toFixed(2)+'x.');
+function measure(lex,sample,rounds){const start=performance.now();for(let i=0;i<rounds;i++)lex.segment(sample);return performance.now()-start;}
+function compare(sample,rounds){const j=[],r=[];for(let i=0;i<5;i++){j.push(measure(baseline,sample,rounds));r.push(measure(accelerated,sample,rounds));}const jm=median(j),rm=median(r);return {js:jm,rust:rm,speedup:rm?jm/rm:0};}
+const short=compare(cases[0],500);
+const buckets=samples.map((sample)=>({codePoints:Array.from(sample).length,...compare(sample,80)}));
+console.log('MiM lexicon parity passed: '+cases.length+' short/mixed strings + '+lengths.length+' increasing long-input buckets + 3 learning cycles.');
+console.log('Node/WASM hosted benchmark (short sample): JS '+short.js.toFixed(2)+' ms; Rust/WASM '+short.rust.toFixed(2)+' ms; speedup '+short.speedup.toFixed(2)+'x.');
+for(const bucket of buckets)console.log('Node/WASM hosted benchmark ('+bucket.codePoints+' code points x 80): JS '+bucket.js.toFixed(2)+' ms; Rust/WASM '+bucket.rust.toFixed(2)+' ms; speedup '+bucket.speedup.toFixed(2)+'x.');
