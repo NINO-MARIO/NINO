@@ -16,7 +16,7 @@ priv fn skip_spaces(data: [u8], start: u64) -> u64 {
 priv fn parse_number(data: [u8], start: u64) -> Option<u64> {
     let at: u64 = skip_spaces(data, start)
     if at >= data.len() { return .None }
-    let signed_at = if data[at] == '+' || data[at] == '-' { at + 1 } else { at }
+    let signed_at = if data[at] == '-' { at + 1 } else { at }
     let whole: u64 = 0
     let fraction: u64 = 0
     let cursor: u64 = signed_at
