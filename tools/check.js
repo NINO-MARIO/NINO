@@ -37,9 +37,8 @@ section('Native / Bridge / CI: reject invisible Unicode controls');
     /^tools\/(?:check|script-filter(?:\.test)?|status-engine|file-guardrails-check)\.js$/.test(f) ||
     /^tools\/ci-gate\.sh$/.test(f) ||
     /^tools\/test\/(?:status-engine|ci-freshness)\.test\.js$/.test(f) ||
-    /^house\/status-dashboard-svg(?:\.test)?\.js$/.test(f)
-    /^tools\/ci\/.*\.(?:js|sh|py)$/.test(f) ||
-    /^house\/status-dashboard-svg\.js$/.test(f)
+    /^house\/status-dashboard-svg(?:\.test)?\.js$/.test(f) ||
+    /^tools\/ci\/.*\.(?:js|sh|py)$/.test(f)
   );
   const invisible = /[\p{Cf}\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u034F\u115F\u1160\u17B4\u17B5\u2800\u3164\uFFA0]/gu;
   const hits = [];
