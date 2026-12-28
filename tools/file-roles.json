@@ -590,6 +590,7 @@
   "tools/script-admission.d/moving-main-base.json": "Sharded trusted script-admission entries for the moving-main topology reconciler and its regression tests.",
   "tools/script-admission.d/nds-rust-core.json": "Admission record for the NDS browser loader migration from the legacy Go runtime to the Rust WebAssembly core.",
   "tools/script-admission.d/nino-library-reader.json": "Trusted-base admission record for the isolated NINO Library Reader extension and its regression-test declarations.",
+  "tools/script-admission.d/retired-proxy-ui.json": "Admission record for removing the retired Claude/Gemini proxy UI and dead provider handlers while preserving direct provider paths.",
   "tools/script-admission.d/README.md": "Documentation for live-main script-admission shards and duplicate-safe parallel contributions.",
   "tools/script-admission.json": "Candidate-scoped admission records for changed scripts: purpose, necessity, reuse checks, regression tests, and preserved ancestor capabilities",
   "tools/script-filter.js": "Trusted-base Script Water Treatment resolving exact live-main ancestry and current-main capability evidence; never pins PR or historical commit identity as the base.",
