@@ -130,6 +130,43 @@ function setCfg(c) {
     // Do not replace a real key with its placeholder until every required vault operation succeeds.
     return writes.reduce((p, write) => p.then(write), Promise.resolve()).then(persist);
 }
+// Credential transport retained for the active 9arm provider after retired proxy clients were removed.
+// Never forwards a vault placeholder as a literal Authorization header.
+function keyedFetch(url, opts, value, how) {
+    if (!how || how.vault !== 'ninearm_key' || how.bearer !== true)
+        return Promise.reject(new Error('ปลายทาง credential ไม่อยู่ในรายการที่อนุญาต'));
+    let target;
+    try { target = new URL(String(url)); }
+    catch (_) { return Promise.reject(new Error('URL ของ 9arm ไม่ถูกต้อง')); }
+    if (target.protocol !== 'https:' || target.origin !== 'https://gateway.9arm.co' ||
+        !target.pathname.startsWith('/v1/') || target.username || target.password || target.hash) {
+        return Promise.reject(new Error('ปลายทาง 9arm ถูกปฏิเสธตามนโยบายความปลอดภัย'));
+    }
+    const request = Object.assign({}, opts || {});
+    const headers = Object.assign({}, request.headers || {});
+    // Callers cannot smuggle an Authorization or Gemini credential through the ordinary header map.
+    for (const name of Object.keys(headers)) {
+        if (/^(authorization|x-goog-api-key)$/i.test(name)) delete headers[name];
+    }
+    request.headers = headers;
+    if (value === KEY_PH) {
+        const native = window.ninoNative;
+        if (!(native && native.keyVault && Number(native.bridgeLevel) >= 8 && window.ninoFetch))
+            return Promise.reject(new Error('รหัส 9arm อยู่ในตู้นิรภัย แต่ Native Vault ยังไม่พร้อม'));
+        request.authVault = 'ninearm_key';
+        delete request.authHeader;
+        delete request.authQuery;
+        return window.ninoFetch(target.toString(), request);
+    }
+    if (typeof value !== 'string' || !value)
+        return Promise.reject(new Error('ไม่พบรหัส 9arm ในตู้นิรภัย'));
+    headers.Authorization = 'Bearer ' + value;
+    delete request.authVault;
+    delete request.authHeader;
+    delete request.authQuery;
+    return fetch(target.toString(), request);
+}
+
 // ใส่ header คีย์ Gemini: คีย์ตัวแทนให้เนทีฟใส่ header เอง คีย์จริงไม่ผ่าน JS
 function geminiOpts(key, opts) {
     const o = Object.assign({}, opts || {});
