@@ -151,7 +151,7 @@ impl RustLexicon {
 }
 #[cfg(test)]
 mod tests {
-    use super::{CoreLexicon, Token};
+    use super::{CoreLexicon, Token, MAX_FREQUENCY};
     fn words(items: Vec<Token>) -> Vec<(String, bool)> { items.into_iter().map(|t| (t.word,t.known)).collect() }
     fn boundaries(input: &str) -> Vec<u32> { (1..=input.chars().count()).map(|x|x as u32).collect() }
 
