@@ -144,7 +144,7 @@
 | `mim/mixlm-infer.js` | ส่วนผสมความน่าจะเป็นของ Transformer กับนับจำนวน (0.4 : 0.6) สำหรับขั้นแรกของแถบคำแนะนำ ตรงกับ complete_mix ใน Python | 84 | — |
 | `mim/nadia.js` | มิ้ม: ระบบความรู้ส่วนตัวที่ผู้ใช้สอนเอง ทำงานออฟไลน์ ไม่ใช่โมเดลภาษาและไม่เรียกเครือข่าย ดูคู่มือ mim/MANUAL_TH.md | 158 | — |
 | `mim/ngramlm-infer.js` | โมเดลนับจำนวนใน JS ทายตัวอักษรถัดไปแบบออฟไลน์ ใช้เติมคำในช่องถามเท่านั้น | 115 | — |
-| `mim/rust-core-loader.js` | Lazy local loader for MiM Rust WebAssembly; no network or personal-memory access, with JavaScript fallback. | 20 | — |
+| `mim/rust-core-loader.js` | Lazy local loader for MiM Rust WebAssembly; no network or personal-memory access, with JavaScript fallback. | 21 | — |
 | `mim/transformer-infer.js` | Transformer ตัวอักษรใน JS (causal attention, layernorm, gelu) ออฟไลน์ ใช้เติมคำต่อเท่านั้น ไม่ใช้ตอบคำถาม ตรงกับ Python ทดสอบด้วย mim/tests/transformer-mix-test.js | 255 | — |
 
 ## Kotlin (Android) — 22 ไฟล์
