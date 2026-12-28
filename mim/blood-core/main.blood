@@ -27,9 +27,9 @@ priv fn parse_number(data: [u8], start: u64) -> Option<u64> {
     let decimal_end: u64 = cursor
     if decimal_end < data.len() && data[decimal_end] == '.' {
         decimal_end += 1
-        while mut_cursor < data.len() && digit(data[mut_cursor]) {
+        while decimal_end < data.len() && digit(data[decimal_end]) {
             fraction += 1
-            mut_cursor += 1
+            decimal_end += 1
         }
         if fraction == 0 { return .None }
     }
