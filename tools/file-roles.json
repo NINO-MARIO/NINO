@@ -741,11 +741,5 @@
   "tools/worklog.csv": "บันทึกจำนวนรอบแก้ซ้ำและเวลาต่องาน ใช้วัดว่าการปรับแผนได้ผลหรือไม่",
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
-  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
-  "mim/blood-core/package.blood": "Pinned Blood package manifest for MiM's freestanding WebAssembly preflight.",
-  "mim/blood-core/main.blood": "Bounded Blood arithmetic-shape preflight exported to the MiM WebAssembly runtime.",
-  "mim/blood-core/README.md": "Architecture, capability limits, and production boundary for MiM's Blood module.",
-  "mim/blood-core-loader.js": "Optional MiM Blood WASM loader; verifies a no-import module and exposes a bounded arithmetic preflight with JavaScript fallback.",
-  "tools/ci/build-mim-blood.sh": "Downloads the pinned Blood compiler with checksum verification, builds MiM WASM, and verifies its ABI before packaging.",
-  "tools/test/mim-blood-wasm.test.mjs": "Runtime ABI and bounded arithmetic-candidate regression checks for the generated MiM Blood WASM."
+  "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)"
 }
