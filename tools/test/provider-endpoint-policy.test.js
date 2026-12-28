@@ -40,10 +40,11 @@ function denied(field, url) {
     check(field + ' rejects ' + url, !parsed.ok && !!parsed.message, JSON.stringify(parsed));
 }
 const migrated = JSON.parse(run('JSON.stringify(getCfg())'));
-const saved = JSON.parse(localStorage.getItem('nino-config-v3'));
+const beforeVaultReady = JSON.parse(localStorage.getItem('nino-config-v3'));
 check('retired provider falls back to direct Gemini', migrated.provider === 'gemini');
-check('retired proxy endpoint fields are removed', !('claudeProxyUrl' in migrated) && !('gpUrl' in migrated));
-check('retired proxy tokens are removed from saved settings', !('claudeProxyToken' in saved) && !('gpToken' in saved));
+check('retired proxy endpoint fields are removed from runtime config', !('claudeProxyUrl' in migrated) && !('gpUrl' in migrated));
+check('retired proxy tokens are filtered from runtime config before Vault readiness', !('claudeProxyToken' in migrated) && !('gpToken' in migrated));
+check('raw legacy settings are not rewritten before Vault readiness', beforeVaultReady.claudeProxyToken === 'old-claude-token' && beforeVaultReady.gpToken === 'old-gemini-token');
 check('current Gemini key remains untouched', migrated.apiKey === '');
 check('retired provider unlock state is removed', !localStorage.getItem('nino.claude.unlocked'));
 valid('ninearmBaseUrl', 'https://gateway.9arm.co/v1/', 'https://gateway.9arm.co/v1');
@@ -62,6 +63,10 @@ ctx.window.ninoNative = {
 const ready = listeners.get('ninoKeyVault');
 check('Native Vault-ready migration listener is registered', typeof ready === 'function');
 if (ready) ready();
+const cleanedSettings = JSON.parse(localStorage.getItem('nino-config-v3'));
+check('retired proxy tokens are removed from saved settings only after Vault readiness', !('claudeProxyToken' in cleanedSettings) && !('gpToken' in cleanedSettings));
+check('retired proxy endpoints are removed from saved settings after Vault readiness', !('claudeProxyUrl' in cleanedSettings) && !('gpUrl' in cleanedSettings));
+check('legacy provider is normalized in saved settings after Vault readiness', cleanedSettings.provider === 'gemini');
 check('retired proxy secrets are deleted from Native Vault', deletedVaultEntries.sort().join(',') === 'claude_proxy_token,gp_token', deletedVaultEntries.join(','));
 console.log('provider-endpoint-policy: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
