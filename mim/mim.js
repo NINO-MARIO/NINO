@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const state = { root: null, booted: false, open: false, chat: null, bus: null, store: null, agentRuntime: null, workspaceStore: null, atomicCoordinator: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
+  const state = { root: null, booted: false, rustReady: false, rustPromise: null, open: false, chat: null, bus: null, store: null, agentRuntime: null, workspaceStore: null, atomicCoordinator: null, lastQ: '', teachOpen: false, chatRequestSeq: 0, appearance: 'cloud', cloud: { blinkTimer: 0, blinkEndTimer: 0, moodTimer: 0, magneticTimer: 0, moveTimer: 0, settleTimer: 0, targetIndex: -1, previousTargetIndex: -1 } };
 
   const APPEARANCE_KEY = 'nino_mim_appearance_v1';
   const APPEARANCES = {
@@ -575,7 +575,19 @@
 
   // เครื่องยนต์เริ่มทำงานตอนเปิดครั้งแรก เพื่อไม่ให้หน้าแรกของแอปช้าลง
   function boot() {
-    if (state.booted) return;
+    if (state.booted) return Promise.resolve(true);
+    if (!state.rustReady) {
+      const loader = E() && E().RustCoreLoader;
+      if (loader && typeof loader.load === 'function') {
+        if (!state.rustPromise) {
+          state.rustPromise = Promise.resolve().then(() => loader.load()).catch(() => null).then(() => {
+            state.rustReady = true; state.rustPromise = null; return boot();
+          });
+        }
+        return state.rustPromise;
+      }
+      state.rustReady = true;
+    }
     const N = E();
     const bus = new N.Bus();
     const graph = new N.Graph();
@@ -708,6 +720,7 @@
     state.booted = true;
 
     bubble('nino', 'สวัสดีค่ะ นี่คือมิ้ม ระบบตอบคำถามที่ทำงานในเครื่องของคุณ ใช้โมเดลตัวอักษรที่เขียนเองช่วยเลือกคำตอบและเติมคำ ไม่เรียกบริการภายนอก ถ้าอยากสอนฉัน กดปุ่มคำถาม พิมพ์คำถาม แล้วกดคำตอบค่ะ ถ้าอยากให้พี่นาเดียร์ช่วยตอบด้วย กดปุ่มนาเดียร์ได้ค่ะ', '', null, 'mim');
+    return Promise.resolve(true);
   }
 
   // ร่างคำตอบของคำถามที่มิ้มตอบไม่ได้ด้วยโมเดลในเครื่อง ถ้าโมเดลไม่พร้อมหรือไม่แน่ใจ คืน null
@@ -1253,7 +1266,12 @@
   function send() {
     const input = $('mim-input');
     const text = input.value.trim();
-    if (!text || !state.booted) return;
+    if (!text) return;
+    if (!state.booted) {
+      const ready = boot();
+      if (ready && typeof ready.then === 'function') ready.then(() => { if (state.open && input.value.trim() === text) send(); }).catch(() => {});
+      return;
+    }
     if (!weightsDone) { waitWeightsThen(send); return; }
     input.value = '';
     hideSuggest();
@@ -1364,7 +1382,8 @@
     build();
     loadFonts();
     ensureWeights().then(function () { if (state.open) refreshQa(); }, function () {});
-    boot();
+    const ready = boot();
+    if (ready && typeof ready.then === 'function') ready.then(() => { if (state.open) { refreshBar(); refreshQa(); } }).catch(() => {});
     state.root.hidden = false;
     state.open = true;
     setCloudMood('idle');

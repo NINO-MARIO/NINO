@@ -1,0 +1,157 @@
+use std::collections::{HashMap, HashSet};
+#[cfg(target_arch = "wasm32")]
+use js_sys::{Array, Object, Reflect, Uint32Array};
+#[cfg(target_arch = "wasm32")]
+use wasm_bindgen::prelude::*;
+
+const MAX_WORD_UTF16: usize = 30;
+const UNKNOWN_COST: f64 = 12.0;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Token { word: String, known: bool }
+#[derive(Clone)]
+struct Back { from: usize, word: String, known: bool }
+#[derive(Default)]
+struct CoreLexicon {
+    frequencies: HashMap<String, f64>,
+    total: f64,
+    max_len_utf16: usize,
+    prefixes: HashSet<String>,
+}
+impl CoreLexicon {
+    fn add(&mut self, raw: &str, weight: f64) -> bool {
+        let word = raw.trim();
+        let word_len = word.encode_utf16().count();
+        if word.is_empty() || word_len > MAX_WORD_UTF16 { return false; }
+        let amount = if weight == 0.0 || weight.is_nan() { 1.0 } else { weight };
+        let previous = self.frequencies.get(word).copied().unwrap_or(0.0);
+        self.frequencies.insert(word.to_owned(), previous + amount);
+        self.total += amount;
+        self.max_len_utf16 = self.max_len_utf16.max(word_len);
+        if previous == 0.0 {
+            for (index, character) in word.char_indices() {
+                self.prefixes.insert(word[..index + character.len_utf8()].to_owned());
+            }
+        }
+        previous == 0.0
+    }
+    fn segment_chunk(&self, input: &str, ends: &[u32]) -> Vec<Token> {
+        let chars: Vec<char> = input.chars().collect();
+        let count = chars.len();
+        if count == 0 { return Vec::new(); }
+        let mut best = vec![f64::INFINITY; count + 1];
+        let mut back: Vec<Option<Back>> = vec![None; count + 1];
+        best[0] = 0.0;
+        let log_total = self.total.ln();
+        for start in 0..count {
+            if !best[start].is_finite() { continue; }
+            let mut word = String::new();
+            for length in 1..=self.max_len_utf16.min(count - start) {
+                word.push(chars[start + length - 1]);
+                if !self.prefixes.contains(&word) { break; }
+                let end = start + length;
+                if ends.get(end - 1).copied().unwrap_or(end as u32) as usize != end { continue; }
+                if let Some(frequency) = self.frequencies.get(&word) {
+                    let cost = best[start] + (log_total - frequency.ln());
+                    if cost < best[end] {
+                        best[end] = cost;
+                        back[end] = Some(Back { from: start, word: word.clone(), known: true });
+                    }
+                }
+            }
+            let end = ends.get(start).copied().unwrap_or((start + 1) as u32) as usize;
+            if end > start && end <= count {
+                let unknown = best[start] + UNKNOWN_COST;
+                if unknown < best[end] {
+                    let word: String = chars[start..end].iter().collect();
+                    best[end] = unknown;
+                    back[end] = Some(Back { from: start, word, known: false });
+                }
+            }
+        }
+        let mut tokens = Vec::new();
+        let mut position = count;
+        while position > 0 {
+            let Some(item) = back[position].as_ref() else { break; };
+            tokens.push(Token { word: item.word.clone(), known: item.known });
+            position = item.from;
+        }
+        tokens.reverse();
+        merge_unknown(tokens)
+    }
+}
+fn merge_unknown(pieces: Vec<Token>) -> Vec<Token> {
+    let mut merged: Vec<Token> = Vec::with_capacity(pieces.len());
+    for piece in pieces {
+        if !piece.known && merged.last().is_some_and(|last| !last.known) {
+            if let Some(last) = merged.last_mut() { last.word.push_str(&piece.word); }
+        } else { merged.push(piece); }
+    }
+    merged
+}
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub struct RustLexicon { core: CoreLexicon }
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+impl RustLexicon {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> RustLexicon { RustLexicon { core: CoreLexicon::default() } }
+    pub fn add(&mut self, word: &str, weight: f64) -> bool { self.core.add(word, weight) }
+    pub fn has(&self, word: &str) -> bool { self.core.frequencies.contains_key(word) }
+    pub fn segment_chunk(&self, input: &str, ends: Uint32Array) -> Array {
+        let output = Array::new();
+        for token in self.core.segment_chunk(input, &ends.to_vec()) {
+            let item = Object::new();
+            let _ = Reflect::set(&item, &JsValue::from_str("w"), &JsValue::from_str(&token.word));
+            let _ = Reflect::set(&item, &JsValue::from_str("known"), &JsValue::from_bool(token.known));
+            output.push(&item);
+        }
+        output
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::{CoreLexicon, Token};
+    fn words(items: Vec<Token>) -> Vec<(String, bool)> { items.into_iter().map(|t| (t.word,t.known)).collect() }
+    fn boundaries(input: &str) -> Vec<u32> { (1..=input.chars().count()).map(|x|x as u32).collect() }
+    #[test]
+    fn known_words() {
+        let mut lex=CoreLexicon::default();
+        for w in ["ฉัน","ชอบ","กิน","ข้าว"] { lex.add(w,1.0); }
+        let text="ฉันชอบกินข้าว";
+        assert_eq!(words(lex.segment_chunk(text,&boundaries(text))), vec![("ฉัน".into(),true),("ชอบ".into(),true),("กิน".into(),true),("ข้าว".into(),true)]);
+    }
+    #[test]
+    fn adjacent_unknowns_merge() {
+        let lex=CoreLexicon::default(); let text="กระต่ายปักกิ่ง";
+        assert_eq!(words(lex.segment_chunk(text,&boundaries(text))),vec![("กระต่ายปักกิ่ง".into(),false)]);
+    }
+    #[test]
+    fn dictionary_frequency_is_preserved() {
+        let mut lex=CoreLexicon::default();
+        lex.add("ก",1000.0);lex.add("่า",1000.0);lex.add("ก่า",1.0);
+        assert_eq!(words(lex.segment_chunk("ก่า",&[2,2,3])),vec![("ก่า".into(),true)]);
+    }
+    #[test]
+    fn supplied_unicode_boundaries_are_honored() {
+        let mut lex=CoreLexicon::default();
+        lex.add("ก",1000.0);lex.add("่้",1000.0);lex.add("ก่้",1.0);
+        assert_eq!(words(lex.segment_chunk("ก่้",&[3,3,3])),vec![("ก่้".into(),true)]);
+    }
+    #[test]
+    fn preserves_round_trip() {
+        let lex=CoreLexicon::default();
+        for text in ["เก่ง","กำ","ภาษาไทย,","NINOรุ่น2","เอกสารไทย123ABC!","a𠮷b"] {
+            let result=lex.segment_chunk(text,&boundaries(text));
+            let joined:String=result.iter().map(|t|t.word.as_str()).collect();
+            assert_eq!(joined,text);
+        }
+    }
+    #[test]
+    fn rejects_empty_and_oversized_words() {
+        let mut lex=CoreLexicon::default();
+        assert!(!lex.add("  ",1.0));assert!(!lex.add("ก".repeat(31).as_str(),1.0));
+        assert!(lex.add("ไทย",1.0));assert!(lex.frequencies.contains_key("ไทย"));
+    }
+}
