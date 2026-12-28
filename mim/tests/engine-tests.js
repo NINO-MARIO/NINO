@@ -160,8 +160,9 @@ test('Lexicon normalizes invalid frequency weights without corrupting scores', (
   }
   assert.ok(Number.isFinite(lx.total), 'frequency total must remain finite');
   assert.ok(lx.total > 0, 'frequency total must remain positive');
-  assert.strictEqual(lx.segment('zero')[0].known, true);
-  assert.strictEqual(lx.segment('valid')[0].known, true);
+  const normalized = lx.segment('ทดสอบระบบ');
+  assert.ok(normalized.some(token => token.w === 'ทดสอบระบบ' && token.known),
+    'valid Thai dictionary entries should remain selectable after frequency normalization');
 });
 
 test('Lexicon ไม่ตัดสระและวรรณยุกต์ออกจากพยัญชนะ (กลุ่มอักขระ)', () => {

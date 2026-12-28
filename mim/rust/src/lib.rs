@@ -213,8 +213,9 @@ mod tests {
         assert_eq!(lex.frequencies.get("valid"), Some(&3.0));
         assert!(lex.total.is_finite());
         assert!(lex.total > 0.0);
-        let result = words(lex.segment_chunk("zero", &[1, 2, 3, 4]));
-        assert_eq!(result, vec![("zero".into(), true)]);
+        let text = "ทดสอบระบบ";
+        let result = words(lex.segment_chunk(text, &boundaries(text)));
+        assert_eq!(result, vec![(text.into(), true)]);
     }
 
     #[test]
