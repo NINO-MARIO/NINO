@@ -1,0 +1,19 @@
+[package]
+name = "nino-mim-rust"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Rust/WASM Viterbi lexicon engine for NINO MiM"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.105"
+js-sys = "=0.3.82"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

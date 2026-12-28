@@ -36,6 +36,7 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
 ) || echo "::warning::tailwind step failed, keeping the CDN"
 
 bash "$REPO/tools/ci/build-nds.sh" "$DEST"
+bash "$REPO/tools/ci/build-mim.sh" "$DEST"
 
 # Rust WASM is generated after the source tree is copied; regenerate the shipped
 # offline manifests so both the JS loader and its .wasm payload are precached.
