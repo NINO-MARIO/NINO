@@ -132,11 +132,16 @@ function buildSystemPrompt() {
     const currentSize = (session.files[session.currentFile] || '').length;
     const target = session.ambitionTarget || 0;
     const tier = getContextTier(currentSize);
+    const queryText = session.memory.lastQuery || '';
+    const brainContext = window.ninoBrain && typeof window.ninoBrain.promptBlock === 'function' ? window.ninoBrain.promptBlock(queryText) : '';
+    const offlineToolContext = window.ninoAgentOffline && typeof window.ninoAgentOffline.promptBlock === 'function' ? window.ninoAgentOffline.promptBlock(queryText) : '';
     const toolNames = '"update_memory"|"ask_user"|"web_fetch"|"web_search"|"run_js"|"self_upgrade"';
     const purpose = 'MODE: APP. Your main job is to edit the real NINO app that is running (repo files through gh_* and the home/ tools), verify with self_diagnose, then tell the user to Build.';
     return `${identityBlock('code')}
 Thai-first collaborative engineering partner. Reply in Thai, no emoji; stay precise and concise.
 ${purpose}
+${brainContext}
+${offlineToolContext}
 ${window.ninoHud ? window.ninoHud.spec('code') : ''}
 ## OUTPUT — STRICT JSON ONLY
 {
