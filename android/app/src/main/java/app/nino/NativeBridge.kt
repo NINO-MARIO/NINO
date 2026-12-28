@@ -842,7 +842,7 @@ class NativeBridge(
                     }
                 }
             }
-            JSONObject()
+            return JSONObject()
         } catch (e: Exception) {
             app.log.incr("net.errors")
             if (cancellation.get()) throw BridgeError("คำขอถูกยกเลิก", "cancelled")
