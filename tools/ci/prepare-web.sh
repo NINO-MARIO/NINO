@@ -42,7 +42,7 @@ tar -cf - --exclude=./android --exclude=./.git --exclude=./.github --exclude=./t
     echo "::error::Tailwind CSS output is missing or unexpectedly small; refusing CDN fallback"
     exit 1
   }
-  sed -i 's#<script src="https://cdn.tailwindcss.com"></script>#<link rel="stylesheet" href="./tailwind.css">#' index.html chat.html
+  sed -E -i 's#<script[[:space:]]+src="https://cdn\\.tailwindcss\\.com"[^>]*></script>#<link rel="stylesheet" href="./tailwind.css">#g' index.html chat.html
   if grep -q 'cdn.tailwindcss.com' index.html chat.html; then
     echo "::error::runtime Tailwind CDN reference remains in the packaged web tree"
     exit 1

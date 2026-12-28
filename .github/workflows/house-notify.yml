@@ -152,12 +152,8 @@ jobs:
         run: |
           node tools/make-now.js
           python3 tools/make-manifests.py
-      - name: Static gate
-        run: node tools/check.js
-      - name: Web unit tests
-        run: |
-          node tools/test/web.test.js
-          node tools/test/llm-native.test.js
+      # Static gate and web unit tests run in android.yml on the same main push/PR.
+      # Keep this job focused on its distinct browser integration coverage.
       - name: OTA reboot and LEVEL UP browser regression
         run: node tools/test/level-up.test.js
       - name: MiM feedback UI browser integration
