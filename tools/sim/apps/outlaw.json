@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "id": "outlaw",
+  "name": "Outlaw",
+  "path": "games/outlaw/index.html",
+  "icon": "block",
+  "accent": "cyan",
+  "ops": [
+    "state",
+    "native",
+    "read-state",
+    "tap",
+    "type",
+    "back",
+    "home",
+    "screenshot",
+    "kill"
+  ],
+  "offline": true
+}

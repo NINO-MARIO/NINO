@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หนังสือวาดประตู NINO 4×2</title>
+<style>
+  body { margin:0; background:#070d1a; color:#cfe8f5; font-family:sans-serif; padding:16px; }
+  button { background:#1b3f66; color:#e6f7ff; border:1px solid #4fd1ff; border-radius:8px; padding:10px 16px; font-size:15px; }
+  .sheet { margin-top:12px; } .sheet svg { width:100%; height:auto; display:block; }
+  p, li { font-size:14px; color:#8fb3c9; line-height:1.6; }
+</style></head>
+<body>
+<h2>หนังสือวาดประตู NINO (4×2 เฟรม)</h2>
+<ol>
+  <li>แก้ภาพในเฟรมทีละช่อง ช่องอ่านซ้ายไปขวา บนลงล่าง</li>
+  <li>เฟรม 1 คือประตูปิดสนิท ใช้เป็นภาพตอนยังไม่กดสวิตช์</li>
+  <li>เฟรม 8 คือเปิดสุด ใช้ตอนกดสวิตช์และโหลดครบ</li>
+  <li>ห้ามใส่เส้นกริดในภาพ และห้ามใส่ตัวอักษรหรือโลโก้</li>
+  <li>กดปุ่มด้านล่างเพื่อส่งออกชีตเป็น PNG ทั้งชุด</li>
+</ol>
+<button id="dl" type="button">ส่งออกชีต 8 เฟรม (PNG)</button>
+<div class="sheet" id="sheet"><svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520" shape-rendering="crispEdges"><g transform="translate(0,0)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 1</text></g><g transform="translate(200,0)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 2</text></g><g transform="translate(400,0)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 3</text></g><g transform="translate(600,0)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 4</text></g><g transform="translate(0,260)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 5</text></g><g transform="translate(200,260)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 6</text></g><g transform="translate(400,260)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 7</text></g><g transform="translate(600,260)"><rect x="10" y="10" width="180" height="240" fill="#2a3f5c"/><rect x="40" y="40" width="120" height="180" fill="#050b18"/><text x="100" y="250" text-anchor="middle" font-size="12" fill="#5c7fa3">เฟรม 8</text></g></svg></div>
+<script>
+document.getElementById('dl').addEventListener('click', function () {
+  const svgEl = document.querySelector('#sheet svg');
+  const xml = new XMLSerializer().serializeToString(svgEl);
+  const w = svgEl.viewBox.baseVal.width, h = svgEl.viewBox.baseVal.height;
+  const img = new Image();
+  img.onload = function () {
+    const c = document.createElement('canvas'); c.width = w*2; c.height = h*2;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(function (blob) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'nino-door-4x2.png'; a.click();
+    }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+});
+</script></body></html>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- วอลเปเปอร์ของ Flux-Sim: ไล่สีน้ำเงินดำ (ไม่ใช้รูปแรสเตอร์) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#02040a"
+        android:centerColor="#0a1a2c"
+        android:endColor="#05070d" />
+</shape>

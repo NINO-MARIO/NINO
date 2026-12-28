@@ -1,0 +1,1613 @@
+{
+ "name": "NINO",
+ "version": "1.0.0",
+ "readOnly": true,
+ "note": "อ่านอย่างเดียว ไม่มีคีย์/โทเคนในไฟล์เหล่านี้ · sha = sha256 16 ตัวแรก · สร้างโดย tools-make-manifests.py",
+ "files": [
+  {
+   "path": "CHANGES.md",
+   "bytes": 148978,
+   "sha": "c19ef410e168a821"
+  },
+  {
+   "path": "DECISIONS.md",
+   "bytes": 92279,
+   "sha": "b31bcd5b4bbbc1ba"
+  },
+  {
+   "path": "HANDOFF.md",
+   "bytes": 183271,
+   "sha": "24fcb7c637db07f9"
+  },
+  {
+   "path": "NOW.md",
+   "bytes": 49532,
+   "sha": "71ceac20c45c9a16"
+  },
+  {
+   "path": "README.md",
+   "bytes": 18999,
+   "sha": "ed378189cc81846b"
+  },
+  {
+   "path": "Readme.html",
+   "bytes": 163,
+   "sha": "7de7e35a1eca7c48"
+  },
+  {
+   "path": "Skill.md",
+   "bytes": 12908,
+   "sha": "6f61573dd1f024a6"
+  },
+  {
+   "path": "app.js",
+   "bytes": 17431,
+   "sha": "5745dfbe8680a4b8"
+  },
+  {
+   "path": "assetlinks.json",
+   "bytes": 326,
+   "sha": "04d38e7ab27fc89e"
+  },
+  {
+   "path": "assets/classroom/_pack.json",
+   "bytes": 227,
+   "sha": "a637fd8d07862cd5"
+  },
+  {
+   "path": "assets/scenes.json",
+   "bytes": 1070,
+   "sha": "efc7b69416dc43c4"
+  },
+  {
+   "path": "chat.html",
+   "bytes": 50015,
+   "sha": "37b20a375ef57bc6"
+  },
+  {
+   "path": "code-brain.js",
+   "bytes": 3837,
+   "sha": "35c5c1c637261d6c"
+  },
+  {
+   "path": "docs/ANDROID_ARM64_CANCELLATION_TEST.md",
+   "bytes": 3819,
+   "sha": "3888408353146129"
+  },
+  {
+   "path": "docs/CLAUDE_AI_REMOTE_MCP.md",
+   "bytes": 9737,
+   "sha": "0395119bfda4f829"
+  },
+  {
+   "path": "docs/MULTI_BRAIN_ARCHITECTURE.md",
+   "bytes": 41296,
+   "sha": "390ef6c86f19744d"
+  },
+  {
+   "path": "docs/MULTI_BRAIN_AUDIT.md",
+   "bytes": 104695,
+   "sha": "4704daad473b4922"
+  },
+  {
+   "path": "docs/MULTI_BRAIN_STREAMING_PROTOCOL.md",
+   "bytes": 28877,
+   "sha": "457606e4a5b643ed"
+  },
+  {
+   "path": "docs/NINO_ADAPTIVE_ADMISSION_GATE.md",
+   "bytes": 7144,
+   "sha": "1fbd22d080ad6842"
+  },
+  {
+   "path": "docs/NINO_ARCHITECTURE_INTEGRATION_MAP.md",
+   "bytes": 20474,
+   "sha": "5a6ec6f322b07eab"
+  },
+  {
+   "path": "docs/NINO_KNOWLEDGE_ARCHIVE.md",
+   "bytes": 19610,
+   "sha": "55d3f386d006fdbd"
+  },
+  {
+   "path": "docs/REPOSCOUT_AUDIT_2026-12-20.md",
+   "bytes": 11187,
+   "sha": "4ad6fe1a7e1107b3"
+  },
+  {
+   "path": "docs/REPOSCOUT_OPERATOR_GUIDE.md",
+   "bytes": 7608,
+   "sha": "7ea775d93e492c1c"
+  },
+  {
+   "path": "docs/REPOSCOUT_SHARED_TOOLING_PLAN.md",
+   "bytes": 16137,
+   "sha": "04b9390e25143a46"
+  },
+  {
+   "path": "docs/SCRIPT_WATER_TREATMENT.md",
+   "bytes": 5614,
+   "sha": "c9f022866d4624b4"
+  },
+  {
+   "path": "docs/TERMINAL_AGENT_ADMISSION_PIPELINE.md",
+   "bytes": 5889,
+   "sha": "1b11d2d2e413d928"
+  },
+  {
+   "path": "docs/art/door-drawing-book.html",
+   "bytes": 4485,
+   "sha": "d8cf21921c6be7f8"
+  },
+  {
+   "path": "docs/plans/NINO-process-plan.md",
+   "bytes": 10162,
+   "sha": "7343e357fc0519f4"
+  },
+  {
+   "path": "games/nds/CORE-CONTRACT.md",
+   "bytes": 6859,
+   "sha": "638073e6d7b2668f"
+  },
+  {
+   "path": "games/nds/app.js",
+   "bytes": 24795,
+   "sha": "31a9b4e00b6fcf4b"
+  },
+  {
+   "path": "games/nds/bios-hashes.json",
+   "bytes": 469,
+   "sha": "0963e6ba50bad1dd"
+  },
+  {
+   "path": "games/nds/core-contract.js",
+   "bytes": 1858,
+   "sha": "3f2b4439b7ab53b0"
+  },
+  {
+   "path": "games/nds/index.html",
+   "bytes": 8391,
+   "sha": "7f0962cf620dd14e"
+  },
+  {
+   "path": "games/nds/native-save.js",
+   "bytes": 2320,
+   "sha": "97121031f06e2f66"
+  },
+  {
+   "path": "games/nds/player.css",
+   "bytes": 8257,
+   "sha": "354e42f4461adf8b"
+  },
+  {
+   "path": "games/nds/player.js",
+   "bytes": 27088,
+   "sha": "9d3a67aec26b9621"
+  },
+  {
+   "path": "games/outlaw/assets/boot.pack.json",
+   "bytes": 44270,
+   "sha": "58d55a57aab4bbce"
+  },
+  {
+   "path": "games/outlaw/assets/index-BVQB7jwx.css",
+   "bytes": 23981,
+   "sha": "70265f3875d16850"
+  },
+  {
+   "path": "games/outlaw/assets/manifest.json",
+   "bytes": 33889,
+   "sha": "b0ce4b6b528ed0e4"
+  },
+  {
+   "path": "games/outlaw/assets/mapart/meta.json",
+   "bytes": 103,
+   "sha": "d3a72a5eedfd1ad9"
+  },
+  {
+   "path": "games/outlaw/index.html",
+   "bytes": 1688,
+   "sha": "a6b9eda2fcd92f7e"
+  },
+  {
+   "path": "games/zombie-warehouse/index.html",
+   "bytes": 183847,
+   "sha": "621c16ca7d66d57f"
+  },
+  {
+   "path": "github-agent.js",
+   "bytes": 84989,
+   "sha": "826c75f6f7046535"
+  },
+  {
+   "path": "house/ARCHITECTURE.md",
+   "bytes": 15853,
+   "sha": "ae17e7a360a3c7c7"
+  },
+  {
+   "path": "house/CAPABILITIES-LOCKED.md",
+   "bytes": 22533,
+   "sha": "d26027751e83fd76"
+  },
+  {
+   "path": "house/CAPABILITIES.md",
+   "bytes": 23201,
+   "sha": "f7786fab6c006b46"
+  },
+  {
+   "path": "house/CHATGPT_CONTINUITY_LOG.md",
+   "bytes": 12951,
+   "sha": "25fb69aca90bf7f3"
+  },
+  {
+   "path": "house/CODEMAP.md",
+   "bytes": 48078,
+   "sha": "1742dcede06422bb"
+  },
+  {
+   "path": "house/CONVERSATION_BUS.md",
+   "bytes": 19726,
+   "sha": "6934fe94a81985b0"
+  },
+  {
+   "path": "house/DEVICE-CHECK.md",
+   "bytes": 5889,
+   "sha": "dca468f131e35cd4"
+  },
+  {
+   "path": "house/LEARNING-CAMPUS.md",
+   "bytes": 15450,
+   "sha": "87b07025ffed36d9"
+  },
+  {
+   "path": "house/PR205-CAPABILITY-TEST-MAP.md",
+   "bytes": 4220,
+   "sha": "231f1d8e3831068e"
+  },
+  {
+   "path": "house/README.md",
+   "bytes": 8804,
+   "sha": "a6b00b67ae1eb95b"
+  },
+  {
+   "path": "house/agent-resource-model.js",
+   "bytes": 14791,
+   "sha": "8d5767109f73c1df"
+  },
+  {
+   "path": "house/build.js",
+   "bytes": 14700,
+   "sha": "3dd407b5b35b94eb"
+  },
+  {
+   "path": "house/connector.json",
+   "bytes": 891,
+   "sha": "ca4427ed87c5581b"
+  },
+  {
+   "path": "house/conversation-bus.js",
+   "bytes": 11441,
+   "sha": "0d244e41e7fe0b7a"
+  },
+  {
+   "path": "house/coordination-model.js",
+   "bytes": 7870,
+   "sha": "e51a22415aa6a7ff"
+  },
+  {
+   "path": "house/coordinator.js",
+   "bytes": 7629,
+   "sha": "e02af9ce4c138f9b"
+  },
+  {
+   "path": "house/delivery-store.js",
+   "bytes": 5497,
+   "sha": "96ede7a65152bb2b"
+  },
+  {
+   "path": "house/inbox.md",
+   "bytes": 1159,
+   "sha": "240bc1917be97261"
+  },
+  {
+   "path": "house/learning-campus-model.js",
+   "bytes": 18908,
+   "sha": "5aa1207d042bcf10"
+  },
+  {
+   "path": "house/mini-agent-protocol.js",
+   "bytes": 16028,
+   "sha": "6b261d08db2daefb"
+  },
+  {
+   "path": "house/pr205-capability-test-map.json",
+   "bytes": 13646,
+   "sha": "6af1ff6a751cbe77"
+  },
+  {
+   "path": "house/rules.js",
+   "bytes": 8324,
+   "sha": "7d1cc9831083cb89"
+  },
+  {
+   "path": "house/state.json",
+   "bytes": 6822,
+   "sha": "b0a04a1692733f01"
+  },
+  {
+   "path": "house/test.js",
+   "bytes": 62510,
+   "sha": "92cebd51af0250d5"
+  },
+  {
+   "path": "index.html",
+   "bytes": 1497,
+   "sha": "4e8ddbbcab05b9dc"
+  },
+  {
+   "path": "js/agent-launch.js",
+   "bytes": 1052,
+   "sha": "860a698f48d84df7"
+  },
+  {
+   "path": "js/agent-offline.js",
+   "bytes": 12685,
+   "sha": "0d8672ce691d8459"
+  },
+  {
+   "path": "js/agent-online.js",
+   "bytes": 10277,
+   "sha": "54a047200dd02a36"
+  },
+  {
+   "path": "js/amongai-core.js",
+   "bytes": 88551,
+   "sha": "a7146b34c346be1d"
+  },
+  {
+   "path": "js/amongai.js",
+   "bytes": 35704,
+   "sha": "9fada2c8bb01c0f9"
+  },
+  {
+   "path": "js/answer-stream.js",
+   "bytes": 3743,
+   "sha": "8209f5ccb71fa566"
+  },
+  {
+   "path": "js/api-guard.js",
+   "bytes": 2978,
+   "sha": "5e894c6b13d529f2"
+  },
+  {
+   "path": "js/archive-library.js",
+   "bytes": 33080,
+   "sha": "e001a0feeb3dbb9e"
+  },
+  {
+   "path": "js/assoc-recall.js",
+   "bytes": 3643,
+   "sha": "26a32f145e53d968"
+  },
+  {
+   "path": "js/auto-route.js",
+   "bytes": 1367,
+   "sha": "47809344d6c31967"
+  },
+  {
+   "path": "js/boot.js",
+   "bytes": 3072,
+   "sha": "2b142468ec4b0f75"
+  },
+  {
+   "path": "js/brain.js",
+   "bytes": 10363,
+   "sha": "19ab9004b877052e"
+  },
+  {
+   "path": "js/button-fx.js",
+   "bytes": 2853,
+   "sha": "9862acda209124dc"
+  },
+  {
+   "path": "js/cg-library.js",
+   "bytes": 17936,
+   "sha": "69dbebcf264a75ab"
+  },
+  {
+   "path": "js/cg-pick.js",
+   "bytes": 3662,
+   "sha": "1b0b9a2d0f12815f"
+  },
+  {
+   "path": "js/characters.js",
+   "bytes": 13099,
+   "sha": "db74e02207ebce57"
+  },
+  {
+   "path": "js/chat-card.js",
+   "bytes": 6070,
+   "sha": "899e817de47aff86"
+  },
+  {
+   "path": "js/chat-layout.js",
+   "bytes": 4139,
+   "sha": "f5113f305b67a50e"
+  },
+  {
+   "path": "js/chat-memory.js",
+   "bytes": 10640,
+   "sha": "407493cd367fe3af"
+  },
+  {
+   "path": "js/classroom.js",
+   "bytes": 19352,
+   "sha": "ce08bf5127750ea1"
+  },
+  {
+   "path": "js/claude-api.js",
+   "bytes": 5821,
+   "sha": "8ac2d980939479fa"
+  },
+  {
+   "path": "js/code-fast.js",
+   "bytes": 11275,
+   "sha": "ad4cca40e8dd1935"
+  },
+  {
+   "path": "js/code-utils.js",
+   "bytes": 16912,
+   "sha": "85e32055e3a1aab2"
+  },
+  {
+   "path": "js/config.js",
+   "bytes": 12277,
+   "sha": "246b1221f1bc96b0"
+  },
+  {
+   "path": "js/connector.js",
+   "bytes": 1827,
+   "sha": "343103e5e7661cb0"
+  },
+  {
+   "path": "js/console-ui.js",
+   "bytes": 74721,
+   "sha": "b1906694a1eda809"
+  },
+  {
+   "path": "js/context-manager.js",
+   "bytes": 1818,
+   "sha": "fe67ea86190de96e"
+  },
+  {
+   "path": "js/continuation.js",
+   "bytes": 2720,
+   "sha": "b93e79cd2e870627"
+  },
+  {
+   "path": "js/cutout-core.js",
+   "bytes": 27936,
+   "sha": "e884ff3a455e2cd3"
+  },
+  {
+   "path": "js/cutout-editor.js",
+   "bytes": 15383,
+   "sha": "c5a9d0ac7d0d83df"
+  },
+  {
+   "path": "js/cutout-worker.js",
+   "bytes": 897,
+   "sha": "4155f03a8c9a573c"
+  },
+  {
+   "path": "js/dateManager.js",
+   "bytes": 3891,
+   "sha": "4a08c6fe0f365a34"
+  },
+  {
+   "path": "js/delegate.js",
+   "bytes": 8482,
+   "sha": "ec87dddfc688e6f6"
+  },
+  {
+   "path": "js/drawer-orbit.js",
+   "bytes": 12745,
+   "sha": "304815f833795245"
+  },
+  {
+   "path": "js/duck-panel.js",
+   "bytes": 6434,
+   "sha": "3fe827817ac7e831"
+  },
+  {
+   "path": "js/focus-chat.js",
+   "bytes": 8295,
+   "sha": "782648b58f2e9049"
+  },
+  {
+   "path": "js/fonts.js",
+   "bytes": 4894,
+   "sha": "7f189b47f3e93428"
+  },
+  {
+   "path": "js/gemini-proxy.js",
+   "bytes": 14903,
+   "sha": "b529953e53a6cf96"
+  },
+  {
+   "path": "js/godview.js",
+   "bytes": 14680,
+   "sha": "d19b08d2ef396cef"
+  },
+  {
+   "path": "js/home-check.js",
+   "bytes": 11343,
+   "sha": "b1078ffded5a20e5"
+  },
+  {
+   "path": "js/hud-card.js",
+   "bytes": 36074,
+   "sha": "7ce77734a9572662"
+  },
+  {
+   "path": "js/hybrid-rrf.js",
+   "bytes": 9757,
+   "sha": "f8483b954b29bcbd"
+  },
+  {
+   "path": "js/image-bridge.js",
+   "bytes": 34464,
+   "sha": "a32ca91c0ff2e2ef"
+  },
+  {
+   "path": "js/intro-lobby.js",
+   "bytes": 9507,
+   "sha": "a8dff0142876d22d"
+  },
+  {
+   "path": "js/keep-awake.js",
+   "bytes": 1996,
+   "sha": "1b17c149b1346ab5"
+  },
+  {
+   "path": "js/knowledge-pages.js",
+   "bytes": 13986,
+   "sha": "7728db8e9781b6e1"
+  },
+  {
+   "path": "js/knowledge-search.js",
+   "bytes": 7907,
+   "sha": "c82fb7dee74bc135"
+  },
+  {
+   "path": "js/knowledge-tools.js",
+   "bytes": 15053,
+   "sha": "ac1257fab4ce66ed"
+  },
+  {
+   "path": "js/knowledge.js",
+   "bytes": 5453,
+   "sha": "45bac97ea8f18f2e"
+  },
+  {
+   "path": "js/learn.js",
+   "bytes": 11117,
+   "sha": "3704238f70e34dac"
+  },
+  {
+   "path": "js/level-up.js",
+   "bytes": 12135,
+   "sha": "c7f430dca4c46959"
+  },
+  {
+   "path": "js/lib-health.js",
+   "bytes": 15469,
+   "sha": "8b06cd8d6dd0ed16"
+  },
+  {
+   "path": "js/llm-hub.js",
+   "bytes": 31631,
+   "sha": "e30c1af29e773a9f"
+  },
+  {
+   "path": "js/llm-providers.js",
+   "bytes": 58534,
+   "sha": "a536c7b5b09b6a5b"
+  },
+  {
+   "path": "js/llm-roster-ui.js",
+   "bytes": 11858,
+   "sha": "d6b6f51a91deae61"
+  },
+  {
+   "path": "js/llm-roster.js",
+   "bytes": 35875,
+   "sha": "ba9b0a2270b97db3"
+  },
+  {
+   "path": "js/local-llm.js",
+   "bytes": 57230,
+   "sha": "496abb03ce096d20"
+  },
+  {
+   "path": "js/loop-guard.js",
+   "bytes": 856,
+   "sha": "126c1c126562b5bf"
+  },
+  {
+   "path": "js/memory-guard.js",
+   "bytes": 2432,
+   "sha": "e6c01ebe327a3c08"
+  },
+  {
+   "path": "js/memory.js",
+   "bytes": 18691,
+   "sha": "45c842cf0155b5a3"
+  },
+  {
+   "path": "js/model-picker.js",
+   "bytes": 18129,
+   "sha": "afae25cbd725338e"
+  },
+  {
+   "path": "js/modes-session.js",
+   "bytes": 29223,
+   "sha": "fc89f0b6f58394c0"
+  },
+  {
+   "path": "js/mood.js",
+   "bytes": 2101,
+   "sha": "3ce7f606fce57f8e"
+  },
+  {
+   "path": "js/music-boost.js",
+   "bytes": 26544,
+   "sha": "4029a178536bfee9"
+  },
+  {
+   "path": "js/music-library.js",
+   "bytes": 4671,
+   "sha": "5c47a2f8e5d20ad5"
+  },
+  {
+   "path": "js/music.js",
+   "bytes": 36263,
+   "sha": "b30c90b17958cb26"
+  },
+  {
+   "path": "js/native-bridge.js",
+   "bytes": 4738,
+   "sha": "944a7c845601e261"
+  },
+  {
+   "path": "js/native-catalog.js",
+   "bytes": 14803,
+   "sha": "44bef1b12fdc90df"
+  },
+  {
+   "path": "js/nds.js",
+   "bytes": 3428,
+   "sha": "52cc9002b3c384dc"
+  },
+  {
+   "path": "js/nino-sys.js",
+   "bytes": 24603,
+   "sha": "40c0c7bd5b7e0667"
+  },
+  {
+   "path": "js/no-emoji.js",
+   "bytes": 747,
+   "sha": "37fcaceb84e25c50"
+  },
+  {
+   "path": "js/notes.js",
+   "bytes": 19709,
+   "sha": "f503706811d99b8b"
+  },
+  {
+   "path": "js/obs.js",
+   "bytes": 5354,
+   "sha": "a33c11832e191cdb"
+  },
+  {
+   "path": "js/orchestrator-core.js",
+   "bytes": 25652,
+   "sha": "f40e654397b959da"
+  },
+  {
+   "path": "js/orchestrator-tools.js",
+   "bytes": 28675,
+   "sha": "6128ca1f7995fb05"
+  },
+  {
+   "path": "js/ota.js",
+   "bytes": 7515,
+   "sha": "fe052fb1c7b85d7b"
+  },
+  {
+   "path": "js/outlaw.js",
+   "bytes": 10738,
+   "sha": "55086fb8a7df0796"
+  },
+  {
+   "path": "js/prompt-cache.js",
+   "bytes": 10252,
+   "sha": "df50a7c29e4c571e"
+  },
+  {
+   "path": "js/quality.js",
+   "bytes": 8757,
+   "sha": "c571591f165a3325"
+  },
+  {
+   "path": "js/research.js",
+   "bytes": 13183,
+   "sha": "e278320a57c756ff"
+  },
+  {
+   "path": "js/roleplay.js",
+   "bytes": 36429,
+   "sha": "da82de9da6229b33"
+  },
+  {
+   "path": "js/rrf-toggle.js",
+   "bytes": 2463,
+   "sha": "a84d90b4e1a866a3"
+  },
+  {
+   "path": "js/scenes.js",
+   "bytes": 13791,
+   "sha": "ecf58351a79ec50d"
+  },
+  {
+   "path": "js/shelf.js",
+   "bytes": 14171,
+   "sha": "538a978e55a7e389"
+  },
+  {
+   "path": "js/site-dl.js",
+   "bytes": 16994,
+   "sha": "83766713ad8b70ff"
+  },
+  {
+   "path": "js/site168.js",
+   "bytes": 15136,
+   "sha": "4078f19f7aa110b6"
+  },
+  {
+   "path": "js/term.js",
+   "bytes": 59190,
+   "sha": "c277f2958f95fc0d"
+  },
+  {
+   "path": "js/thought-filter.js",
+   "bytes": 3188,
+   "sha": "76d8ed0c128204c0"
+  },
+  {
+   "path": "js/threads.js",
+   "bytes": 15079,
+   "sha": "36b60f5093ae712d"
+  },
+  {
+   "path": "js/ui-dock.js",
+   "bytes": 1746,
+   "sha": "d45f16d9d6a494c8"
+  },
+  {
+   "path": "js/ui-input.js",
+   "bytes": 13544,
+   "sha": "912ac0e7e9a94901"
+  },
+  {
+   "path": "js/ui-render.js",
+   "bytes": 33994,
+   "sha": "83c6ac4764b298a7"
+  },
+  {
+   "path": "js/ui-tools.js",
+   "bytes": 9378,
+   "sha": "5f1b3e39c34d92d5"
+  },
+  {
+   "path": "js/video-surface.js",
+   "bytes": 3334,
+   "sha": "5192718346186c0b"
+  },
+  {
+   "path": "js/web-search.js",
+   "bytes": 25986,
+   "sha": "709d0eccaf9795fe"
+  },
+  {
+   "path": "js/zombie.js",
+   "bytes": 11575,
+   "sha": "465e5b31e4e5fe18"
+  },
+  {
+   "path": "local-ai/bridge.js",
+   "bytes": 6336,
+   "sha": "45f4ebe73ea9c3bd"
+  },
+  {
+   "path": "local-ai/endpoint.js",
+   "bytes": 6774,
+   "sha": "3bd9db4d92bd5884"
+  },
+  {
+   "path": "local-ai/health.js",
+   "bytes": 1401,
+   "sha": "e3cb0545ab92ca23"
+  },
+  {
+   "path": "local-ai/key.js",
+   "bytes": 2400,
+   "sha": "967517fcfa5182da"
+  },
+  {
+   "path": "local-ai/ui.js",
+   "bytes": 11098,
+   "sha": "0bf173e55b8cff90"
+  },
+  {
+   "path": "lock.js",
+   "bytes": 3281,
+   "sha": "74114806edbe5780"
+  },
+  {
+   "path": "manifest.json",
+   "bytes": 537,
+   "sha": "67ccbf3d48a54a93"
+  },
+  {
+   "path": "mim/MANUAL_TH.md",
+   "bytes": 116662,
+   "sha": "96c41de4117236a3"
+  },
+  {
+   "path": "mim/RESEARCH_SOURCES_TH.md",
+   "bytes": 21926,
+   "sha": "95be1fadf3b82786"
+  },
+  {
+   "path": "mim/TRUSTED_TOOL_GATE_AUDIT_TH.md",
+   "bytes": 12854,
+   "sha": "ba3602d139a74b1d"
+  },
+  {
+   "path": "mim/charlm-infer.js",
+   "bytes": 5910,
+   "sha": "5984c672a304bc1f"
+  },
+  {
+   "path": "mim/charlm-weights.js",
+   "bytes": 65907,
+   "sha": "637560dcfa874925"
+  },
+  {
+   "path": "mim/clustlm-infer.js",
+   "bytes": 6889,
+   "sha": "7f67d5920feb5fd1"
+  },
+  {
+   "path": "mim/clustlm-weights.js",
+   "bytes": 526681,
+   "sha": "d317670ad54dbd6a"
+  },
+  {
+   "path": "mim/data/aliases-th.js",
+   "bytes": 1217,
+   "sha": "691b88ec773f562d"
+  },
+  {
+   "path": "mim/data/flybrain-neuropil.js",
+   "bytes": 3038,
+   "sha": "720165ec95543c8a"
+  },
+  {
+   "path": "mim/data/known-words-th.js",
+   "bytes": 88947,
+   "sha": "e1e07d18602f9e47"
+  },
+  {
+   "path": "mim/data/pack-th.js",
+   "bytes": 20205,
+   "sha": "56851f8121ab2990"
+  },
+  {
+   "path": "mim/data/sources-th.js",
+   "bytes": 4076,
+   "sha": "fafaa3ea7d836ddb"
+  },
+  {
+   "path": "mim/data/spell-pairs-th.js",
+   "bytes": 41070,
+   "sha": "2c1ebcd95fb27ff4"
+  },
+  {
+   "path": "mim/data/thai-primary.js",
+   "bytes": 9273,
+   "sha": "2401289f50eb46af"
+  },
+  {
+   "path": "mim/engine/00-core.js",
+   "bytes": 2800,
+   "sha": "ea1a119aabb86596"
+  },
+  {
+   "path": "mim/engine/02-brain-registry.js",
+   "bytes": 10678,
+   "sha": "6fac63cec7f6db9e"
+  },
+  {
+   "path": "mim/engine/05-seed.js",
+   "bytes": 5473,
+   "sha": "9e5518c64ff35e69"
+  },
+  {
+   "path": "mim/engine/10-text.js",
+   "bytes": 3500,
+   "sha": "f7935d644707d61b"
+  },
+  {
+   "path": "mim/engine/12-romanize.js",
+   "bytes": 7173,
+   "sha": "2a25ec228630e23f"
+  },
+  {
+   "path": "mim/engine/20-store.js",
+   "bytes": 20009,
+   "sha": "549642166d315f78"
+  },
+  {
+   "path": "mim/engine/30-retrieval.js",
+   "bytes": 4700,
+   "sha": "f1a97aac5d2ed499"
+  },
+  {
+   "path": "mim/engine/31-calibrate.js",
+   "bytes": 4976,
+   "sha": "f42e4f395c918262"
+  },
+  {
+   "path": "mim/engine/32-intent.js",
+   "bytes": 23764,
+   "sha": "129c1c03b8aa8b0b"
+  },
+  {
+   "path": "mim/engine/33-links.js",
+   "bytes": 10828,
+   "sha": "283cb2b15f590e36"
+  },
+  {
+   "path": "mim/engine/34-aliases.js",
+   "bytes": 1242,
+   "sha": "7668800c1de25562"
+  },
+  {
+   "path": "mim/engine/35-lexicon.js",
+   "bytes": 11876,
+   "sha": "11f5b19bed74c8ca"
+  },
+  {
+   "path": "mim/engine/36-graph.js",
+   "bytes": 6304,
+   "sha": "8fd3fb79eb5fbc3b"
+  },
+  {
+   "path": "mim/engine/37-thinker.js",
+   "bytes": 72208,
+   "sha": "cac932b8650244fd"
+  },
+  {
+   "path": "mim/engine/38-profile.js",
+   "bytes": 1894,
+   "sha": "93f9c50d6b44c244"
+  },
+  {
+   "path": "mim/engine/39-learn.js",
+   "bytes": 5825,
+   "sha": "6f13b28e5b40d9cf"
+  },
+  {
+   "path": "mim/engine/40-language.js",
+   "bytes": 4517,
+   "sha": "b15da940b5f73939"
+  },
+  {
+   "path": "mim/engine/45-manners.js",
+   "bytes": 2332,
+   "sha": "bfebe68a813bc43c"
+  },
+  {
+   "path": "mim/engine/46-textpipe.js",
+   "bytes": 5667,
+   "sha": "fd0fd4d8e87e1e87"
+  },
+  {
+   "path": "mim/engine/47-compose.js",
+   "bytes": 11118,
+   "sha": "df0a7cc607075d8e"
+  },
+  {
+   "path": "mim/engine/48-selfstudy.js",
+   "bytes": 9466,
+   "sha": "f34a30b5f526b9b2"
+  },
+  {
+   "path": "mim/engine/49-sources.js",
+   "bytes": 8829,
+   "sha": "0eee1d8aa9f86909"
+  },
+  {
+   "path": "mim/engine/50-chat.js",
+   "bytes": 42108,
+   "sha": "fc1c7c678553003c"
+  },
+  {
+   "path": "mim/engine/52-coin.js",
+   "bytes": 5314,
+   "sha": "4a6f4ee6dc2e1355"
+  },
+  {
+   "path": "mim/engine/53-skills.js",
+   "bytes": 12872,
+   "sha": "f26abdd7b5b3b0f1"
+  },
+  {
+   "path": "mim/engine/54-webcand.js",
+   "bytes": 5838,
+   "sha": "1019fce47723ac6f"
+  },
+  {
+   "path": "mim/engine/55-spell.js",
+   "bytes": 7470,
+   "sha": "f032c5da4b7eba5e"
+  },
+  {
+   "path": "mim/engine/56-nextword.js",
+   "bytes": 3089,
+   "sha": "3a6619276a0ac8b1"
+  },
+  {
+   "path": "mim/engine/57-primary.js",
+   "bytes": 3421,
+   "sha": "a7912b86e378d4f7"
+  },
+  {
+   "path": "mim/engine/58-feedback-log.js",
+   "bytes": 3400,
+   "sha": "c47176dfe6a49c55"
+  },
+  {
+   "path": "mim/engine/58-suggest.js",
+   "bytes": 4901,
+   "sha": "af6e46a88cf1ffa7"
+  },
+  {
+   "path": "mim/engine/59-brain-stats.js",
+   "bytes": 2843,
+   "sha": "1b7463890501b196"
+  },
+  {
+   "path": "mim/engine/60-brain-policy.js",
+   "bytes": 10248,
+   "sha": "c673e52c6d547195"
+  },
+  {
+   "path": "mim/engine/61-spiking.js",
+   "bytes": 10134,
+   "sha": "98da29cf79b45d34"
+  },
+  {
+   "path": "mim/engine/63-adapters.js",
+   "bytes": 2460,
+   "sha": "da8d4538f5c79315"
+  },
+  {
+   "path": "mim/engine/64-brain-router.js",
+   "bytes": 4093,
+   "sha": "eced41de8d82ca31"
+  },
+  {
+   "path": "mim/engine/65-model-room.js",
+   "bytes": 4749,
+   "sha": "e481a63424d276b1"
+  },
+  {
+   "path": "mim/engine/66-multi-brain-pipeline.js",
+   "bytes": 2623,
+   "sha": "9114df807dfc0d04"
+  },
+  {
+   "path": "mim/engine/67-tool-brain.js",
+   "bytes": 13706,
+   "sha": "f7a80a193ddd2dfa"
+  },
+  {
+   "path": "mim/engine/70-yes-no-brain.js",
+   "bytes": 3560,
+   "sha": "e037ad81c877beec"
+  },
+  {
+   "path": "mim/engine/71-task-classifier.js",
+   "bytes": 2876,
+   "sha": "ad073f96085a4121"
+  },
+  {
+   "path": "mim/engine/72-specialist-dispatcher.js",
+   "bytes": 6409,
+   "sha": "7724b0f5b7dd72a4"
+  },
+  {
+   "path": "mim/engine/74-specialist-chat-bridge.js",
+   "bytes": 7686,
+   "sha": "0ad498a76003786f"
+  },
+  {
+   "path": "mim/mim.css",
+   "bytes": 15301,
+   "sha": "f96a2fb035ef5d0c"
+  },
+  {
+   "path": "mim/mim.js",
+   "bytes": 86226,
+   "sha": "faccb44b433e4ddd"
+  },
+  {
+   "path": "mim/mixlm-infer.js",
+   "bytes": 4293,
+   "sha": "9cc926fdf82e11e4"
+  },
+  {
+   "path": "mim/nadia.js",
+   "bytes": 8861,
+   "sha": "8ba18329fddda182"
+  },
+  {
+   "path": "mim/neuropil-map.html",
+   "bytes": 5520,
+   "sha": "de9f7031b5865578"
+  },
+  {
+   "path": "mim/ngramlm-infer.js",
+   "bytes": 5125,
+   "sha": "7b6e6652e26a6f16"
+  },
+  {
+   "path": "mim/ngramlm-weights.js",
+   "bytes": 755949,
+   "sha": "27bb66660d1739d8"
+  },
+  {
+   "path": "mim/tests/adapt-test.js",
+   "bytes": 7534,
+   "sha": "ffca437c8ca1fa9b"
+  },
+  {
+   "path": "mim/tests/brain-policy-test.js",
+   "bytes": 7289,
+   "sha": "526d73717802e704"
+  },
+  {
+   "path": "mim/tests/brain-refs-test.js",
+   "bytes": 15142,
+   "sha": "51a900df802b8554"
+  },
+  {
+   "path": "mim/tests/brain-registry-adapters-test.js",
+   "bytes": 5236,
+   "sha": "26ce813abe1decdf"
+  },
+  {
+   "path": "mim/tests/brain-registry-test.js",
+   "bytes": 10300,
+   "sha": "f1df569d7a504c6e"
+  },
+  {
+   "path": "mim/tests/brain-router-test.js",
+   "bytes": 5866,
+   "sha": "18c78a95572159e0"
+  },
+  {
+   "path": "mim/tests/breadth-test.js",
+   "bytes": 9401,
+   "sha": "1229d737bc4a7877"
+  },
+  {
+   "path": "mim/tests/charlm-infer-test.js",
+   "bytes": 5497,
+   "sha": "a7fb7caa10731e12"
+  },
+  {
+   "path": "mim/tests/charlm-suggest-popup-test.js",
+   "bytes": 4323,
+   "sha": "69672b7f4c71a130"
+  },
+  {
+   "path": "mim/tests/chat-behavior-test.js",
+   "bytes": 14174,
+   "sha": "456a523eb930b4fd"
+  },
+  {
+   "path": "mim/tests/chat-session.js",
+   "bytes": 5848,
+   "sha": "5372d93ab2c010f5"
+  },
+  {
+   "path": "mim/tests/clustlm-infer-test.js",
+   "bytes": 5338,
+   "sha": "e0483393d346bbbc"
+  },
+  {
+   "path": "mim/tests/coin-test.js",
+   "bytes": 7156,
+   "sha": "0704834260e84103"
+  },
+  {
+   "path": "mim/tests/engine-tests.js",
+   "bytes": 35296,
+   "sha": "58ded6e9cc4907de"
+  },
+  {
+   "path": "mim/tests/eval-retrieval.js",
+   "bytes": 22195,
+   "sha": "d65bf0628261215b"
+  },
+  {
+   "path": "mim/tests/evaluation-fabric-runner.js",
+   "bytes": 3972,
+   "sha": "52ac2d79e2fcc2a7"
+  },
+  {
+   "path": "mim/tests/feedback-log-test.js",
+   "bytes": 4813,
+   "sha": "9cfc481ea4dd4fa9"
+  },
+  {
+   "path": "mim/tests/feedback-test.js",
+   "bytes": 10170,
+   "sha": "6b6b3d7c37894672"
+  },
+  {
+   "path": "mim/tests/feedback-ui-test.js",
+   "bytes": 9360,
+   "sha": "de92f85e75543039"
+  },
+  {
+   "path": "mim/tests/fixtures/charlm-expected.json",
+   "bytes": 7104,
+   "sha": "f601c3fc30edd83e"
+  },
+  {
+   "path": "mim/tests/fixtures/clustlm-expected.json",
+   "bytes": 5203,
+   "sha": "e9c7538234bc1cef"
+  },
+  {
+   "path": "mim/tests/fixtures/ngramlm-expected.json",
+   "bytes": 29914,
+   "sha": "7cf59fc3778c79cd"
+  },
+  {
+   "path": "mim/tests/fixtures/transformer-big-fixture.json",
+   "bytes": 27336,
+   "sha": "e02293fd5474ae56"
+  },
+  {
+   "path": "mim/tests/fixtures/transformer-expected.json",
+   "bytes": 96283,
+   "sha": "33a0a76ecd46f15e"
+  },
+  {
+   "path": "mim/tests/flybrain-stats-test.js",
+   "bytes": 3176,
+   "sha": "bebf34e836db2b28"
+  },
+  {
+   "path": "mim/tests/followup-eval.js",
+   "bytes": 13500,
+   "sha": "49de89d0c137f3fb"
+  },
+  {
+   "path": "mim/tests/gaps-test.js",
+   "bytes": 4024,
+   "sha": "a1ce0322dd3fdb04"
+  },
+  {
+   "path": "mim/tests/known-words-test.js",
+   "bytes": 4145,
+   "sha": "9404ef58e3934f5b"
+  },
+  {
+   "path": "mim/tests/lazy-weights-test.js",
+   "bytes": 5060,
+   "sha": "f5de8b6e8b305dbb"
+  },
+  {
+   "path": "mim/tests/learn-test.js",
+   "bytes": 11620,
+   "sha": "8bf074b1b8ff18c7"
+  },
+  {
+   "path": "mim/tests/lexicon-segmentation-test.js",
+   "bytes": 5489,
+   "sha": "c69eae65270c1068"
+  },
+  {
+   "path": "mim/tests/loader-order-test.js",
+   "bytes": 5329,
+   "sha": "038147784285bd00"
+  },
+  {
+   "path": "mim/tests/memory-tools-test.js",
+   "bytes": 8689,
+   "sha": "e2e9b4081dd82721"
+  },
+  {
+   "path": "mim/tests/mim-assist-popup-test.js",
+   "bytes": 5758,
+   "sha": "4edfa5263e78f668"
+  },
+  {
+   "path": "mim/tests/mim-e2e-browser-test.js",
+   "bytes": 22906,
+   "sha": "22876142c0057a45"
+  },
+  {
+   "path": "mim/tests/mim-popup.test.js",
+   "bytes": 13409,
+   "sha": "043f40747220e8eb"
+  },
+  {
+   "path": "mim/tests/model-room-test.js",
+   "bytes": 4663,
+   "sha": "2790262e0e39f53d"
+  },
+  {
+   "path": "mim/tests/multi-brain-pipeline-test.js",
+   "bytes": 4398,
+   "sha": "53fd6879ba4ef5db"
+  },
+  {
+   "path": "mim/tests/multi-brain-specialist-integration-test.js",
+   "bytes": 4169,
+   "sha": "56a943bdf02c2798"
+  },
+  {
+   "path": "mim/tests/nadia-test.js",
+   "bytes": 8694,
+   "sha": "4050ef327e700681"
+  },
+  {
+   "path": "mim/tests/neuropil-map-test.js",
+   "bytes": 2192,
+   "sha": "90c0cc8a19c2b758"
+  },
+  {
+   "path": "mim/tests/nextword-test.js",
+   "bytes": 3853,
+   "sha": "c9aff4b7564a0465"
+  },
+  {
+   "path": "mim/tests/ngramlm-infer-test.js",
+   "bytes": 3674,
+   "sha": "f2b6d404b8c21c2a"
+  },
+  {
+   "path": "mim/tests/play-test.js",
+   "bytes": 7414,
+   "sha": "05a748ecc0929bd9"
+  },
+  {
+   "path": "mim/tests/primary-test.js",
+   "bytes": 3107,
+   "sha": "3f941c9b78dad7ae"
+  },
+  {
+   "path": "mim/tests/selfstudy-test.js",
+   "bytes": 12184,
+   "sha": "6e1e677a6a3e52e2"
+  },
+  {
+   "path": "mim/tests/skills-test.js",
+   "bytes": 9471,
+   "sha": "0c69997fd466e350"
+  },
+  {
+   "path": "mim/tests/sources-test.js",
+   "bytes": 11905,
+   "sha": "fba58239ed4187b4"
+  },
+  {
+   "path": "mim/tests/specialist-chat-bridge-test.js",
+   "bytes": 4203,
+   "sha": "0dc6b4fe115fd912"
+  },
+  {
+   "path": "mim/tests/specialist-dispatcher-test.js",
+   "bytes": 5839,
+   "sha": "bcbe239bc7008e3c"
+  },
+  {
+   "path": "mim/tests/spell-pairs-test.js",
+   "bytes": 3130,
+   "sha": "e17b9ec6418aa71a"
+  },
+  {
+   "path": "mim/tests/spell-test.js",
+   "bytes": 8835,
+   "sha": "77c9d515e43cf445"
+  },
+  {
+   "path": "mim/tests/spiking-test.js",
+   "bytes": 7933,
+   "sha": "6a98fc34ac56c27b"
+  },
+  {
+   "path": "mim/tests/suggest-engine-test.js",
+   "bytes": 3472,
+   "sha": "12d274ea09b0da8c"
+  },
+  {
+   "path": "mim/tests/task-classifier-test.js",
+   "bytes": 2211,
+   "sha": "cc58d254a8699f04"
+  },
+  {
+   "path": "mim/tests/to-top-test.js",
+   "bytes": 4851,
+   "sha": "de7d3f6c91b046a4"
+  },
+  {
+   "path": "mim/tests/tool-brain-test.js",
+   "bytes": 16874,
+   "sha": "dcae16bb747f163b"
+  },
+  {
+   "path": "mim/tests/transformer-big-test.js",
+   "bytes": 4209,
+   "sha": "0e12705238157834"
+  },
+  {
+   "path": "mim/tests/transformer-mix-test.js",
+   "bytes": 8021,
+   "sha": "d5ddb37673fdb954"
+  },
+  {
+   "path": "mim/tests/typofix-chat-test.js",
+   "bytes": 4015,
+   "sha": "b7bfddcb18f48620"
+  },
+  {
+   "path": "mim/tests/webcand-test.js",
+   "bytes": 11133,
+   "sha": "6e5d32a32a32531b"
+  },
+  {
+   "path": "mim/tests/yes-no-brain-test.js",
+   "bytes": 4836,
+   "sha": "c5a59d0c124b2e0c"
+  },
+  {
+   "path": "mim/transformer-big-weights.js",
+   "bytes": 380664,
+   "sha": "6c543a1a109492b2"
+  },
+  {
+   "path": "mim/transformer-infer.js",
+   "bytes": 13748,
+   "sha": "6eb5863cdc4258ed"
+  },
+  {
+   "path": "mim/transformer-weights.js",
+   "bytes": 82638,
+   "sha": "f7d3e70d0e50f46d"
+  },
+  {
+   "path": "nino-agent.js",
+   "bytes": 17277,
+   "sha": "19426ce362dced83"
+  },
+  {
+   "path": "nino-home.js",
+   "bytes": 17359,
+   "sha": "9643494340be808d"
+  },
+  {
+   "path": "packs/manifest.json",
+   "bytes": 31,
+   "sha": "cd0f36cb9aa93dfe"
+  },
+  {
+   "path": "patches/github-agent-bugs.md",
+   "bytes": 248,
+   "sha": "6982015044f10f09"
+  },
+  {
+   "path": "patches/system-selffix.md",
+   "bytes": 227,
+   "sha": "3016d21d9cacb275"
+  },
+  {
+   "path": "patches/thai-llm-patch.md",
+   "bytes": 221,
+   "sha": "cdbcd03a5c5f44a0"
+  },
+  {
+   "path": "plans/FLUXSIM-PLAN.md",
+   "bytes": 95774,
+   "sha": "6811887956490440"
+  },
+  {
+   "path": "research/llm/README.md",
+   "bytes": 11462,
+   "sha": "3571a08e6d4b5af6"
+  },
+  {
+   "path": "revive.js",
+   "bytes": 2713,
+   "sha": "16b3c9dc9b3e9078"
+  },
+  {
+   "path": "roleplay-callback.js",
+   "bytes": 3099,
+   "sha": "9bbd8be021e40d57"
+  },
+  {
+   "path": "self-upgrade.js",
+   "bytes": 12020,
+   "sha": "9b81a992d474dfa8"
+  },
+  {
+   "path": "service-worker.js",
+   "bytes": 4531,
+   "sha": "e5e896029ae871a2"
+  },
+  {
+   "path": "services/nino-team-gateway/README.md",
+   "bytes": 936,
+   "sha": "12bffdad0c980296"
+  },
+  {
+   "path": "skill-lib.js",
+   "bytes": 15078,
+   "sha": "098aab6bdeaf62e0"
+  },
+  {
+   "path": "style.css",
+   "bytes": 58897,
+   "sha": "61c8a9a737acb309"
+  },
+  {
+   "path": "third_party/pythainlp-words/NOTICE.md",
+   "bytes": 869,
+   "sha": "b14efce218b93714"
+  },
+  {
+   "path": "third_party/thaieditbench/NOTICE.md",
+   "bytes": 1451,
+   "sha": "656922cb2196dd48"
+  },
+  {
+   "path": "third_party/wllama/NOTICE.md",
+   "bytes": 781,
+   "sha": "d42c5e066b24a639"
+  },
+  {
+   "path": "trash.js",
+   "bytes": 4817,
+   "sha": "4172e2f730279a82"
+  },
+  {
+   "path": "update-notifier.js",
+   "bytes": 6216,
+   "sha": "a7c179b4b0749b19"
+  },
+  {
+   "path": "version.js",
+   "bytes": 562,
+   "sha": "1dbf9ba16f360b39"
+  }
+ ]
+}

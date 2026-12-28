@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "note": "รายการโมเดลที่ปล่อยเป็น GitHub Release asset ของรีโปนี้ (ใช้โดย .github/workflows/model-release.yml และ NinoLlm.kt) ค่า sha256 และขนาดต้องตรงกับไฟล์ที่ดาวน์โหลดจาก Hugging Face ที่ revision นี้ทุกครั้ง",
+  "models": [
+    {
+      "id": "native_sakthai_coder15_q4km",
+      "tag": "model-sakthai-coder-1.5b-q4km",
+      "repo": "Nanthasit/sakthai-coder-1.5b",
+      "revision": "948ff67096a06702d3ef5e747fc04f506bef6231",
+      "file": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "source_file": null,
+      "bytes": 1117320768,
+      "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+      "license": "apache-2.0"
+    },
+    {
+      "id": "native:qwen3-0.6b:q8_0",
+      "tag": "model-qwen3-0.6b-q8_0",
+      "repo": "Qwen/Qwen3-0.6B-GGUF",
+      "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+      "file": "Qwen3-0.6B-Q8_0.gguf",
+      "source_file": "Qwen3-0.6B-Q8_0.gguf",
+      "bytes": 639446688,
+      "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+      "license": "Apache-2.0"
+    }
+  ]
+}

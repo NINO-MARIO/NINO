@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.nino/
+*.lock
+*.tmp
+state.json
+state.json.*

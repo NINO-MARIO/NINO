@@ -1,0 +1,177 @@
+name: "บ้านของ Claude: แจ้งเตือนสถานะรีโป"
+
+# อ่านอย่างเดียว: รันตาม PR และ push ไป main เท่านั้น (ไม่มี schedule และไม่มี timer)
+# ผลลัพธ์ลง GITHUB_STEP_SUMMARY และคอมเมนต์ PR หนึ่งอันที่อัปเดตทับตัวเอง
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: house-notify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  house:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: เทสต์กฎของบ้าน
+        run: node house/test.js
+      - name: Perspective Log and call-budget regression tests
+        run: node house/perspective-log.test.js
+      - name: Honey Room admission model regression tests
+        run: node house/guest-admission-model.test.js
+      - name: Lane collaboration contract self-test
+        run: python3 -I tools/lane-check.py --self-test
+      - name: Script Water Treatment regression tests
+        run: node tools/script-filter.test.js
+      - name: Brain Registry contract tests (offline)
+        run: node mim/tests/brain-registry-test.js
+      - name: Brain Registry legacy adapter tests (offline)
+        run: node mim/tests/brain-registry-adapters-test.js
+      - name: Fly / Spiking Brain adapter contract tests (offline)
+        run: node mim/tests/fly-brain-adapter-test.js
+      - name: Thinker Fly Registry integration test (offline)
+        run: node mim/tests/thinker-fly-registry-test.js
+      - name: Web Unit read-only snapshot regression test
+        run: node mim/tests/web-unit-test.js
+      - name: MiM runtime loader order test
+        run: node mim/tests/loader-order-test.js
+      - name: MiM uncertainty and cancellation recovery regressions
+        run: node mim/tests/brain-refs-regression-test.js
+      - name: Android CI trigger planner regression test
+        run: node tools/test/android-ci-trigger.test.js
+      - name: PR #205 permanent system registry integrity
+        run: node tools/test/pr205-system-registry.test.js
+      - name: Session continuity and forward-evolution regression
+        run: node tools/test/dependency-impact.test.js
+      - name: Thai lexicon segmentation boundary regression tests (offline)
+        run: node mim/tests/lexicon-segmentation-test.js
+      - name: Keyboard Brain specialist regression tests (offline)
+        run: |
+          node mim/tests/spell-test.js
+          node mim/tests/typofix-chat-test.js
+          node mim/tests/nextword-test.js
+          node mim/tests/suggest-engine-test.js
+      - name: MiM specialist unit and integration tests (offline)
+        run: |
+          node mim/tests/brain-router-test.js
+          node mim/tests/model-room-test.js
+          node mim/tests/multi-brain-pipeline-test.js
+          node mim/tests/tool-brain-test.js
+          node mim/tests/primary-fallback-test.js
+          node mim/tests/brain-policy-test.js
+          node mim/tests/feedback-log-test.js
+          node mim/tests/feedback-test.js
+          node mim/tests/flybrain-stats-test.js
+          node mim/tests/primary-test.js
+          node mim/tests/skills-test.js
+          node mim/tests/spiking-test.js
+
+
+      - name: รวมสถานะจาก GitHub
+        id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node house/build.js --ci > "$RUNNER_TEMP/house.md"
+          cat "$RUNNER_TEMP/house.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "path=$RUNNER_TEMP/house.md" >> "$GITHUB_OUTPUT"
+
+      - name: คอมเมนต์ PR (อัปเดตอันเดิม ไม่สร้างซ้ำ)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          REPORT: ${{ steps.report.outputs.path }}
+        run: |
+          set -euo pipefail
+          MARK='<!-- house-notify -->'
+          BODY="$RUNNER_TEMP/house-comment.md"
+          { echo "$MARK"; cat "$REPORT"; } > "$BODY"
+          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | head -1 || true)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$BODY" > /dev/null
+          fi
+
+  terminal-agent-browser:
+    name: Terminal Agent browser integration
+    # ตรวจซ้ำทั้ง PR และทุก push เข้า main เพื่อไม่ให้การเปลี่ยนแปลงหลัง merge ข้าม Browser integration tests
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: none
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Install pinned Playwright
+        run: |
+          npm install --global playwright@1.56.1
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Install Chromium
+        run: playwright install --with-deps chromium
+      - name: NINO Library Reader browser regression
+        run: node tools/test/knowledge-reader-browser.test.js
+      - name: Agent capability and outbound-boundary browser regressions
+        run: |
+          node tools/test/agent-online-test.js
+          node tools/test/agent-chat-wiring-test.js
+          node tools/test/llm-native-multi.test.js
+      - name: Diagnose generated CODEMAP drift
+        run: |
+          node tools/gen-codemap.js > "$RUNNER_TEMP/CODEMAP.generated.md"
+          if ! cmp -s house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md"; then
+            diff -u house/CODEMAP.md "$RUNNER_TEMP/CODEMAP.generated.md" || true
+          fi
+      - name: Refresh generated NOW and manifests before strict/browser tests
+        run: |
+          node tools/make-now.js
+          python3 tools/make-manifests.py
+      # Static gate and web unit tests run in android.yml on the same main push/PR.
+      # Keep this job focused on its distinct browser integration coverage.
+      - name: OTA reboot and LEVEL UP browser regression
+        run: node tools/test/level-up.test.js
+      - name: MiM feedback UI browser integration
+        run: node mim/tests/feedback-ui-test.js
+      - name: MiM cloud character and live appearance browser integration
+        run: node mim/tests/mim-e2e-browser-test.js
+      - name: Provider endpoint and API regression tests
+        run: |
+          node tools/test/provider-endpoint-policy.test.js
+          node tools/test/claude-api.test.js
+          node tools/test/gemini-proxy.test.js
+          node tools/test/claude-proxy.test.js
+      - name: Provider credential vault browser tests
+        run: |
+          node tools/test/key-vault-gemini-test.js
+          node tools/test/key-vault-claude-gp-test.js
+          node tools/test/key-vault-ninearm-test.js
+      - name: Terminal Agent shell safety tests
+        run: node tools/test/term-agent.test.js
+      - name: Terminal Agent GitHub read-only integration tests
+        run: node tools/test/term-agent-github.test.js

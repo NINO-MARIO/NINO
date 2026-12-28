@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1180" viewBox="0 0 1600 1180" role="img" aria-labelledby="title desc">
+<title id="title">NINO Project Mission Dashboard</title>
+<desc id="desc">A project dashboard explaining NINO as a modular AI platform that combines useful capabilities through clear boundaries, shared knowledge, coordination, verification, and privacy-aware deployment. It distinguishes existing foundations from evolving integrations and long-term directions.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0c1428"/><stop offset="1" stop-color="#241536"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff9acb"/><stop offset="1" stop-color="#c58aff"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#79efff"/><stop offset="1" stop-color="#729dff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ .h{font-family:system-ui,'Noto Sans Thai',sans-serif;font-weight:800;fill:#fff}
+ .t{font-family:system-ui,'Noto Sans Thai',sans-serif;fill:#e4ecfb}
+ .muted{font-family:system-ui,'Noto Sans Thai',sans-serif;fill:#aabbd8}
+ .pink{fill:#ffc1e2}.cyan{fill:#9befff}.green{fill:#a8efc1}
+ .card{fill:#17243d;stroke:#405575;stroke-width:2}
+ .line{stroke:#6eddf6;stroke-width:3;fill:none;opacity:.75}
+ </style>
+</defs>
+<rect width="1600" height="1180" rx="32" fill="url(#bg)"/>
+<g opacity=".13" stroke="#79cfff" stroke-width="1"><path d="M0 150H1600M0 1020H1600M120 0V1180M1480 0V1180"/><path d="M0 300H1600M0 600H1600M0 900H1600" stroke-dasharray="5 12"/></g>
+<text x="800" y="72" class="h" font-size="42" text-anchor="middle">NINO · PROJECT MISSION</text>
+<text x="800" y="116" class="pink" font-family="system-ui,'Noto Sans Thai',sans-serif" font-size="25" font-weight="700" text-anchor="middle">A modular intelligence platform — connected, useful, understandable, and verifiable</text>
+<text x="800" y="155" class="muted" font-size="18" text-anchor="middle">เป้าหมาย: รวมจุดแข็งของ AI เครื่องมือ และระบบเดิม ให้ทำงานร่วมกันโดยไม่สร้างความซ้ำซ้อน</text>
+
+<!-- Identity -->
+<rect x="70" y="195" width="1460" height="150" rx="24" fill="#1b2945" stroke="url(#pink)" stroke-width="3"/>
+<circle cx="170" cy="270" r="48" fill="#2b2348" stroke="#ff9acb" stroke-width="3" filter="url(#glow)"/>
+<path d="M170 230L188 253L170 276L152 253Z M152 288L170 276L188 288L170 310Z" fill="none" stroke="#ffb4dc" stroke-width="4"/>
+<text x="250" y="245" class="h" font-size="29">WHAT IS NINO?</text>
+<text x="250" y="283" class="t" font-size="22">NINO คือแพลตฟอร์มผู้ช่วยอัจฉริยะแบบโมดูลาร์ ที่เชื่อม AI หลายแบบ ความรู้ เครื่องมือ และประสบการณ์ใช้งาน</text>
+<text x="250" y="316" class="muted" font-size="18">ไม่ใช่โมเดลเดียว ไม่ใช่กองฟีเจอร์ และไม่จำเป็นต้องให้ทุกส่วนใช้เทคโนโลยีเดียวกัน</text>
+<rect x="1135" y="222" width="350" height="96" rx="16" fill="#2b2147" stroke="#bd8aff" stroke-width="2"/>
+<text x="1310" y="258" class="pink" font-size="22" font-weight="800" text-anchor="middle">GIDEON</text>
+<text x="1310" y="286" class="t" font-size="17" text-anchor="middle">AI collaborator / coordinator</text>
+<text x="1310" y="308" class="muted" font-size="14" text-anchor="middle">บทบาทผู้ช่วย ไม่ใช่ชื่อแทนทุกองค์ประกอบ</text>
+
+<!-- Mission pillars -->
+<text x="80" y="405" class="h" font-size="27">THE CAPABILITY ECOSYSTEM · ระบบความสามารถที่ทำงานร่วมกัน</text>
+<g>
+ <rect x="70" y="435" width="465" height="160" rx="20" class="card"/>
+ <text x="100" y="475" class="cyan" font-size="23" font-weight="800">01 · THINK &amp; COORDINATE</text>
+ <text x="100" y="513" class="t" font-size="19">ประสานสมองและโมเดลหลายชนิด</text>
+ <text x="100" y="544" class="muted" font-size="17">เลือกผู้ช่วยตามงาน แบ่งบทบาท ส่งต่อบริบท</text>
+ <text x="100" y="570" class="muted" font-size="17">และรวมผลด้วยหลักฐาน ไม่ใช่ความรู้สึก</text>
+
+ <rect x="567" y="435" width="465" height="160" rx="20" class="card"/>
+ <text x="597" y="475" class="pink" font-size="23" font-weight="800">02 · KNOWLEDGE &amp; LEARNING</text>
+ <text x="597" y="513" class="t" font-size="19">หอสมุดความรู้และห้องเรียน</text>
+ <text x="597" y="544" class="muted" font-size="17">จัดหมวด แบ่งเล่ม เชื่อมโยงหัวข้อ</text>
+ <text x="597" y="570" class="muted" font-size="17">ค้นคืน รักษาบริบท และลดข้อมูลซ้ำ</text>
+
+ <rect x="1064" y="435" width="466" height="160" rx="20" class="card"/>
+ <text x="1094" y="475" class="cyan" font-size="23" font-weight="800">03 · CREATE &amp; BUILD</text>
+ <text x="1094" y="513" class="t" font-size="19">สร้างสรรค์ วิจัย และพัฒนาระบบ</text>
+ <text x="1094" y="544" class="muted" font-size="17">ช่วยวางแผน เขียนโค้ด วิเคราะห์</text>
+ <text x="1094" y="570" class="muted" font-size="17">ตรวจสอบ และต่อยอดของเดิมอย่างมีเหตุผล</text>
+
+ <rect x="70" y="620" width="465" height="160" rx="20" class="card"/>
+ <text x="100" y="660" class="pink" font-size="23" font-weight="800">04 · EXPERIENCE &amp; ACCESS</text>
+ <text x="100" y="698" class="t" font-size="19">ประสบการณ์ใช้งานที่เข้าถึงง่าย</text>
+ <text x="100" y="729" class="muted" font-size="17">UI, Browser, Web Unit, Android และแอปเดิม</text>
+ <text x="100" y="755" class="muted" font-size="17">เชื่อมต่อผ่านขอบเขตที่ชัดเจน</text>
+
+ <rect x="567" y="620" width="465" height="160" rx="20" class="card"/>
+ <text x="597" y="660" class="cyan" font-size="23" font-weight="800">05 · PERSONAL &amp; OFFLINE</text>
+ <text x="597" y="698" class="t" font-size="19">แนวทางผู้ช่วยส่วนตัวและการทำงานออฟไลน์</text>
+ <text x="597" y="729" class="muted" font-size="17">พัฒนา Mirror ส่วนบุคคลอย่างเป็นส่วนตัว</text>
+ <text x="597" y="755" class="muted" font-size="17">โดยแยกข้อมูลและสิทธิ์ของแต่ละผู้ใช้</text>
+
+ <rect x="1064" y="620" width="466" height="160" rx="20" class="card"/>
+ <text x="1094" y="660" class="pink" font-size="23" font-weight="800">06 · TRUST &amp; SAFETY</text>
+ <text x="1094" y="698" class="t" font-size="19">ความปลอดภัย ความเป็นส่วนตัว และความน่าเชื่อถือ</text>
+ <text x="1094" y="729" class="muted" font-size="17">สิทธิ์ชัดเจน ป้องกันคำสั่งเสี่ยง บันทึก LOGS</text>
+ <text x="1094" y="755" class="muted" font-size="17">ตรวจผลจริง แยกสิ่งที่ทำแล้วกับสิ่งที่ยังไม่ทำ</text>
+</g>
+
+<!-- Status lanes -->
+<text x="80" y="845" class="h" font-size="27">DELIVERY PATH · แยกสถานะให้ตรงกับความจริง</text>
+<g>
+ <rect x="70" y="875" width="465" height="112" rx="18" fill="#15372f" stroke="#6fd6a0" stroke-width="2"/>
+ <text x="100" y="915" class="green" font-size="22" font-weight="800">FOUNDATION · มีฐานอยู่แล้ว</text>
+ <text x="100" y="949" class="t" font-size="17">แอป/เว็บ, สคริปต์ JS, Android, Skills,</text>
+ <text x="100" y="974" class="t" font-size="17">เอกสารระบบ, LOGS และชุดตรวจสอบบางส่วน</text>
+
+ <rect x="567" y="875" width="465" height="112" rx="18" fill="#342944" stroke="#c28cff" stroke-width="2"/>
+ <text x="597" y="915" class="pink" font-size="22" font-weight="800">INTEGRATION · กำลังต่อยอด</text>
+ <text x="597" y="949" class="t" font-size="17">เชื่อมสมอง จัดการความรู้ ปรับปรุงดัชนี</text>
+ <text x="597" y="974" class="t" font-size="17">ลดความซ้ำซ้อน และทำให้การส่งต่องานชัดเจน</text>
+
+ <rect x="1064" y="875" width="466" height="112" rx="18" fill="#192b48" stroke="#76cfff" stroke-width="2"/>
+ <text x="1094" y="915" class="cyan" font-size="22" font-weight="800">DIRECTION · เป้าหมายระยะยาว</text>
+ <text x="1094" y="949" class="t" font-size="17">Personal Mirror, multi-brain orchestration,</text>
+ <text x="1094" y="974" class="t" font-size="17">offline continuity และประสบการณ์ข้ามอุปกรณ์</text>
+</g>
+
+<!-- Architecture principles -->
+<rect x="70" y="1020" width="1460" height="112" rx="20" fill="#111e36" stroke="#52688b" stroke-width="2"/>
+<text x="100" y="1058" class="h" font-size="22">ENGINEERING RULES · หลักการที่ป้องกันระบบพันกัน</text>
+<text x="100" y="1092" class="t" font-size="17">Rust = safe, predictable core  ·  JavaScript = Web/UI/coordination  ·  WASM = selective bridge  ·  Stable IDs = permanent identity  ·  Single Source of Truth = one authoritative owner</text>
+<text x="800" y="1160" class="muted" font-size="17" text-anchor="middle">Build what is useful · Reuse what works · Connect only where it adds value · Verify before claiming success</text>
+</svg>

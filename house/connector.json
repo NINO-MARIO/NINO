@@ -1,0 +1,22 @@
+{
+  "takenAt": "2026-12-09T10:07:36.000Z",
+  "repo": "NINO-MARIO/NINO",
+  "source": "github connector (mcp__github__list_pull_requests, state=open)",
+  "openPulls": [
+    {
+      "number": 26,
+      "title": "มิ้ม: ตัวตรวจคำระหว่างสุ่ม สับเปลี่ยนคำขณะสตรีม ความพยายามซ้ำ และประวัติร่าง",
+      "createdAt": "2026-12-09T03:34:22Z",
+      "url": "https://github.com/NINO-MARIO/NINO/pull/26",
+      "draft": false
+    },
+    {
+      "number": 24,
+      "title": "มิ้ม: สตรีมจริงระหว่างคิด ร่างดิบสด และปุ่มหยุด",
+      "createdAt": "2026-12-08T23:39:29Z",
+      "url": "https://github.com/NINO-MARIO/NINO/pull/24",
+      "draft": false
+    }
+  ],
+  "mainRuns": []
+}

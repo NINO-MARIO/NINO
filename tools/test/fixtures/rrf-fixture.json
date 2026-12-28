@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {"q": "reuse code ก่อนเขียนใหม่", "want": "reuse-first"},
+    {"q": "debug วนซ้ำ", "want": "debug-loop"},
+    {"q": "post mortem หลังเกิดเหตุ", "want": "post-mortem"},
+    {"q": "security review โค้ด", "want": "security-review"},
+    {"q": "mobile UI แก้ไข", "want": "ui-fix-mobile"},
+    {"q": "tdd test ก่อนเขียนโค้ด", "want": "tdd-loop"},
+    {"q": "silent failure catch", "want": "silent-failure-hunter"},
+    {"q": "plan and budget งบประมาณ", "want": "plan-and-budget"},
+    {"q": "prompt cache", "want": "prompt-cache"},
+    {"q": "compact context ตอนถึงขอบเขต", "want": "compact-at-boundary"},
+    {"q": "github ops issue pr", "want": "github-ops"},
+    {"q": "self upgrade", "want": "self-upgrade"},
+    {"q": "library audit ตรวจไลบรารี", "want": "library-audit"},
+    {"q": "notebook จดบันทึก", "want": "notebook-keeping"},
+    {"q": "เขียน skill ใหม่ skill-writer", "want": "skill-writer"},
+    {"q": "ภาษาไทย thai text", "want": "thai-text"},
+    {"q": "amongai เกม", "want": "amongai"},
+    {"q": "outlaw เกมตะวันตก", "want": "outlaw"},
+    {"q": "management talk คุยกับหัวหน้า", "want": "management-talk"},
+    {"q": "decision record ทบทวนการตัดสินใจ", "want": "decision-record"},
+    {"q": "fast edit แก้ไขเร็ว", "want": "fast-edit"},
+    {"q": "careful mode", "want": "careful-mode"},
+    {"q": "android native", "want": "android-native"},
+    {"q": "สวัสดี", "want": null}
+  ]
+}

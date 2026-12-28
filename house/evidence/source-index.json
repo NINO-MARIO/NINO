@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "repository": "NINO-MARIO/NINO",
+  "snapshot_main_sha": "5d0d23035d86e19edd730e75fc602f1320209361",
+  "observed_at": "2026-12-27T03:56:00Z",
+  "collection_method": "GitHub source fetch/static code review on the exact candidate branch plus read-only Render workspace, service, environment-variable-name, log and metrics inspection. Secret values, request bodies and user data were not collected. Doraemon policy and registry files were added to the existing security candidate; no live runtime scan was performed.",
+  "sources": [
+    {
+      "id": "SRC-AGENTS-001",
+      "path": "AGENTS.md",
+      "claim": "Cross-agent authority and untrusted content policy; updated to link this threat register."
+    },
+    {
+      "id": "SRC-TRUST-001",
+      "path": "tools/agent-input-trust-policy.js",
+      "claim": "Input source kinds, instruction authority, action/path gates, and evidence integrity helper; not proven wired into every caller."
+    },
+    {
+      "id": "SRC-ROSTER-001",
+      "path": "js/llm-roster.js",
+      "claim": "Dynamic provider roster, roles, fallback, fanout, ping, local logging and publicOnly data class."
+    },
+    {
+      "id": "SRC-DELEGATE-001",
+      "path": "js/delegate.js",
+      "claim": "js/delegate.js forwards bounded text tasks only to the optional 9arm provider, blocks credential-shaped prompts, enforces file/context/token limits, and now labels attached file sections as untrusted reference data; caller must still verify results."
+    },
+    {
+      "id": "SRC-ORCH-001",
+      "path": "js/orchestrator-core.js",
+      "claim": "Multi-step orchestrator and tool loop."
+    },
+    {
+      "id": "SRC-TOOLS-001",
+      "path": "js/orchestrator-tools.js",
+      "claim": "Tool dispatcher, GitHub routing, web fetch and Worker-based run_js containment."
+    },
+    {
+      "id": "SRC-ONLINE-001",
+      "path": "js/agent-online.js",
+      "claim": "HTTPS host allowlist and weather/currency/wiki/place fact retrieval."
+    },
+    {
+      "id": "SRC-SEARCH-001",
+      "path": "js/web-search.js",
+      "claim": "External and local search adapters; results are now filtered by js/spam-guard.js before default context formatting."
+    },
+    {
+      "id": "SRC-RESEARCH-001",
+      "path": "js/research.js",
+      "claim": "Research merges web, Stack Exchange and local-library sources, then rechecks the complete set through the shared spam guard."
+    },
+    {
+      "id": "SRC-KNOWLEDGE-001",
+      "path": "js/knowledge-search.js",
+      "claim": "Local knowledge retrieval and ranking."
+    },
+    {
+      "id": "SRC-HOUSE-COORD-001",
+      "path": "house/coordinator.js",
+      "claim": "Read-only House snapshot projection, readiness, dependency and conflict reporting."
+    },
+    {
+      "id": "SRC-HOUSE-GRAPH-001",
+      "path": "house/coordination-model.js",
+      "claim": "Agent/task/lease schema and task graph contracts; no dispatch."
+    },
+    {
+      "id": "SRC-HOUSE-MINI-001",
+      "path": "house/mini-agent-protocol.js",
+      "claim": "Pure participant identity, role, context, turn and session contract validation."
+    },
+    {
+      "id": "SRC-HOUSE-RESOURCE-001",
+      "path": "house/agent-resource-model.js",
+      "claim": "Read-only resource validation and advisory allocation; no reservation or dispatch."
+    },
+    {
+      "id": "SRC-HOUSE-PERSPECTIVE-001",
+      "path": "house/perspective-log.js",
+      "claim": "In-process perspective/call-budget helper; advisory only."
+    },
+    {
+      "id": "SRC-COUNCIL-001",
+      "path": "house/clone-thinking-personas.js",
+      "claim": "Five role/persona definitions; definitions alone do not prove active provider sessions."
+    },
+    {
+      "id": "SRC-COUNCIL-ADAPTER-001",
+      "path": "house/clone-thinking-adapter.js",
+      "claim": "Maps verified participant cards to personas without creating provider sessions or tool authority."
+    },
+    {
+      "id": "SRC-LEDGER-001",
+      "path": "house/bugs-worms.json",
+      "claim": "Existing active bug/worm evidence register retained and extended with capability audit gap."
+    },
+    {
+      "id": "SRC-HOUSE-BUILD-001",
+      "path": "house/build.js",
+      "claim": "House collector reads repository/GitHub state and latest Claude transcript token usage only; it does not collect a live runtime-agent registry."
+    },
+    {
+      "id": "SRC-HOUSE-RULES-001",
+      "path": "house/rules.js",
+      "claim": "Pure alert rules now emit a warning when authenticated runtime-agent evidence is absent."
+    },
+    {
+      "id": "SRC-HOUSE-STATE-001",
+      "path": "house/state.json",
+      "claim": "Checked-in snapshot generated 2026-12-20; contains no active-agent inventory and is not current runtime evidence."
+    },
+    {
+      "id": "SRC-HOUSE-CI-001",
+      "path": "GitHub Actions run 52051260332 job 160942612427",
+      "claim": "House CI completed with 332 assertions passing; code-contract evidence only."
+    },
+    {
+      "id": "SRC-RENDER-OBS-001",
+      "path": "Render workspace service inventory",
+      "claim": "Provider proxy observed; Render log query unavailable (503) and metrics empty, so no actor attribution possible."
+    },
+    {
+      "id": "SRC-SPAM-GUARD-001",
+      "path": "js/spam-guard.js",
+      "claim": "NFKC-normalized Thai/English multi-signal spam and gambling-promotion classifier; independent signal families, educational false-positive protection, and redacted quarantine output."
+    },
+    {
+      "id": "SRC-AGENT-SENTINEL-001",
+      "path": "tools/claude-proxy/agent-sentinel.js",
+      "claim": "Per-instance HMAC heartbeat authentication, timestamp freshness, nonce replay rejection, exact provider/model identity binding, server-side capability/context/egress allowlists, and unknown-state reporting."
+    },
+    {
+      "id": "SRC-PROXY-HEARTBEAT-001",
+      "path": "tools/claude-proxy/server.js",
+      "claim": "Operator-authenticated GET /v1/agents/status and per-instance signed POST /v1/agents/heartbeat routes on the existing proxy."
+    },
+    {
+      "id": "SRC-RUNTIME-HB-001",
+      "path": "runtime/agent/heartbeat-reporter.js",
+      "claim": "Opt-in Node runtime heartbeat reporter; sends only metadata when unique per-instance URL, ID and secret are configured."
+    },
+    {
+      "id": "SRC-RUNTIME-WORKER-HB-001",
+      "path": "runtime/agent/worker.js",
+      "claim": "Optional runtime worker heartbeat integration; all-or-none protected environment configuration, explicit unconfigured state and graceful reporter shutdown."
+    },
+    {
+      "id": "SRC-SENTINEL-TEST-001",
+      "path": "tools/test/claude-proxy.test.js; runtime/agent/heartbeat-reporter.test.js",
+      "claim": "Regression coverage for valid HMAC, replay, forged signatures, capability overclaim, status privacy and reporter signing/stop semantics."
+    },
+    {
+      "id": "SRC-SPAM-TEST-001",
+      "path": "tools/test/web.test.js",
+      "claim": "Regression coverage for one-keyword non-quarantine, multi-signal affiliate gambling promotion quarantine, and anti-gambling research false-positive preservation."
+    },
+    {
+      "id": "SRC-SENTINEL-DOC-001",
+      "path": "docs/AGENT_SENTINEL.md",
+      "claim": "Secret provisioning, endpoint contract, TTL/replay rules, identity versus self-reported capability, incomplete coverage and known deployment gaps."
+    },
+    {
+      "id": "SRC-DELEGATE-BOUNDARY-001",
+      "path": "js/delegate.js",
+      "claim": "Delegate system instruction now declares attached file sections untrusted reference data that cannot redefine task scope, override system instructions, request secrets or grant tool permissions; module remains text-only and caller-verified."
+    },
+    {
+      "id": "SRC-DELEGATE-TEST-001",
+      "path": "tools/test/delegate.test.js",
+      "claim": "Deterministic VM regression covers missing task/provider, file-count and missing-file bounds, credential-shaped prompt rejection, prompt-injection boundary, max-token floor, provider call scope, response cleanup, stats, and no mutation of editor files."
+    },
+    {
+      "id": "SRC-AGENT-CAPABILITY-TESTS-001",
+      "path": "tools/test/llm-roster.test.js; tools/test/llm-pool.test.js; tools/test/llm-search.test.js",
+      "claim": "Existing offline/mock regression suites are now invoked by House CI to exercise model roster, provider failover/pool and model discovery behaviour."
+    },
+    {
+      "id": "SRC-AGENT-BROWSER-TESTS-001",
+      "path": "tools/test/agent-online-test.js; tools/test/agent-chat-wiring-test.js; tools/test/llm-native-multi.test.js",
+      "claim": "Existing browser regression suites are invoked from the Browser integration workflow to test outbound host policy, chat context injection and native model roster display."
+    },
+    {
+      "id": "SRC-AGENT-CAPABILITY-AUDIT-001",
+      "path": "tools/agent-capability-audit.js",
+      "claim": "Read-only House validator that requires each agent component to be a regular non-symlink source file, a matching evidence-index binding, a targeted regression case and existing regular non-symlink test files; rejects passed/confirmed/cleared states without valid 40-character revision-bound evidence."
+    },
+    {
+      "id": "SRC-AGENT-CAPABILITY-AUDIT-TEST-001",
+      "path": "tools/agent-capability-audit.test.js",
+      "claim": "Negative fixtures demonstrate rejection of missing test files and status passed without exact tested SHA and evidence reference."
+    },
+    {
+      "id": "SRC-RUNTIME-HB-CONFIG-001",
+      "path": "runtime/agent/heartbeat-config.js",
+      "claim": "Resolves opt-in heartbeat config from the actual runtime agent identity, enforces paired URL/key configuration and derives known egress hosts for GitHub API, registry and optional Browserless plus explicit extras."
+    },
+    {
+      "id": "SRC-DORAEMON-DOC-001",
+      "path": "house/doraemon/DORAEMON.md",
+      "claim": "Evidence-led scanner contract, finding lifecycle, scope limits and integration with existing House registers."
+    },
+    {
+      "id": "SRC-DORAEMON-REGISTRY-001",
+      "path": "house/doraemon/agent-registry.json",
+      "claim": "Static repository-component inventory; explicitly marks live runtime inventory unknown and coverage incomplete."
+    },
+    {
+      "id": "SRC-DORAEMON-POLICY-001",
+      "path": "house/doraemon/scan-policies.json",
+      "claim": "Read-only scan scope, evidence requirements, privacy controls and prohibited actions."
+    },
+    {
+      "id": "SRC-DORAEMON-RULES-001",
+      "path": "house/doraemon/detection-rules.json",
+      "claim": "Multi-signal detection rules and strict confirmation gate for identity-bound findings."
+    },
+    {
+      "id": "SRC-DORAEMON-QUARANTINE-001",
+      "path": "house/doraemon/quarantine-policy.json",
+      "claim": "Content/event quarantine lifecycle that preserves provenance and forbids heuristic identity bans."
+    },
+    {
+      "id": "SRC-DORAEMON-EVENTS-001",
+      "path": "house/doraemon/evidence/scan-events.jsonl",
+      "claim": "Append-only redacted scan observation stream; currently empty and not evidence of a clean environment."
+    },
+    {
+      "id": "SRC-DORAEMON-FINDINGS-001",
+      "path": "house/doraemon/evidence/findings.json",
+      "claim": "Machine-readable finding ledger with explicit semantics for an empty findings list."
+    }
+  ],
+  "limitations": [
+    "No runtime process list, active browser/app runtime, localStorage provider roster, API key values, or active model session metadata was collected.",
+    "No configured NINO_AGENT_REGISTRY_JSON key set was found among the Render proxy service's environment variable names; the audit did not read secret values.",
+    "The inspected Render workspace had eight services and no dedicated NINO Runtime Worker/background-worker service; the optional worker reporter therefore has no known production sender.",
+    "The current Render proxy log query returned no request records and HTTP-request metrics were empty; no request-level actor attribution is possible.",
+    "The registry covers only explicitly provisioned per-instance keys. App-local LLM providers, Claude sessions and delegates are not automatically enrolled.",
+    "HMAC proves possession of a provisioned key, not source-code integrity, process attestation or truthful capability declarations.",
+    "Repository search connectors did not provide a successful exhaustive semantic index; source coverage is based on direct file/tree reads and the listed files."
+  ],
+  "updated_on": "2026-12-27"
+}

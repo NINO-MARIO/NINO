@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "default": "review-required",
+  "principles": {
+    "fail_closed": true,
+    "never_auto_approve": true,
+    "preserve_existing_behavior": true,
+    "unknown_paths_require_review": true,
+    "generated_files_are_not_hand_edited": true
+  },
+  "protected_paths": [
+    "android/signing/"
+  ],
+  "immutable_paths": [
+    "house/CAPABILITIES-LOCKED.md"
+  ],
+  "critical_paths": [
+    ".github/workflows/nds-wasm.yml",
+    "android/ci/nds-wasm.yml",
+    "docs/FILE_GUARDRAILS.md",
+    "docs/SAME_TASK_CLAUDE_CODE_BRIDGE.md",
+    "github-agent.js",
+    "house/conversation-bus.js",
+    "house/coordination-model.js",
+    "house/coordinator.js",
+    "house/delivery-store.js",
+    "house/learning-campus-model.js",
+    "house/mini-agent-protocol.js",
+    "house/perspective-log.js",
+    "house/perspective-log.test.js",
+    "house/test.js",
+    "js/lib-health.js",
+    "mim/engine/35-lexicon.js",
+    "mim/mim.js",
+    "mim/rust-core-loader.js",
+    "mim/rust/Cargo.toml",
+    "mim/rust/src/lib.rs",
+    "mim/tests/rust-lexicon-parity-test.mjs",
+    "nino-agent.js",
+    "tools/check.js",
+    "tools/ci/build-mim.sh",
+    "tools/ci/prepare-web.sh",
+    "tools/claude-session-bridge.js",
+    "tools/file-guardrails-check.js",
+    "tools/file-guardrails.js",
+    "tools/file-guardrails.json",
+    "tools/file-roles.json",
+    "tools/lane-check.py",
+    "tools/lanes.json",
+    "tools/merge-guard.js",
+    "tools/merge-guard.sh",
+    "tools/mim-rust/build-web.sh",
+    "tools/test/claude-session-bridge.test.js",
+    "tools/test/web.test.js"
+  ],
+  "generated_paths": [
+    "NOW.md",
+    "home.json",
+    "ai/manifest.json",
+    "house/state.json",
+    "house/CODEMAP.md"
+  ],
+  "review_rules": {
+    "protected": "Block automated edits; use the existing owner-confirmation gate. This policy does not grant approval.",
+    "immutable": "Never edit, delete, rename, or regenerate from AI automation.",
+    "critical": "Require a narrow diff, regression tests, and exact-head diff-review evidence. Independent human or AI review may be requested as advisory input, but is not a mandatory merge gate.",
+    "generated": "Regenerate only after source changes are settled, using the repository's generator.",
+    "unknown": "Stop and inspect ownership, consumers, and dependencies before editing."
+  }
+}
