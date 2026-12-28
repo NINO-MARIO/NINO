@@ -57,6 +57,7 @@ jobs:
         working-directory: candidate
         run: |
           set -euo pipefail
+          git fetch --depth=1 --no-tags origin refs/heads/main:refs/remotes/origin/main
           git fetch --depth=1 --no-tags origin f562900cbbc67c802f9220d23c72e933d97a62ba
           git fetch --depth=1 --no-tags origin refs/heads/archive/pr205-ancestor:refs/remotes/origin/archive/pr205-ancestor
           test "$(git rev-parse refs/remotes/origin/archive/pr205-ancestor)" = "f562900cbbc67c802f9220d23c72e933d97a62ba"
@@ -79,6 +80,7 @@ jobs:
           node candidate/tools/script-filter.test.js
           node candidate/tools/test/admission-policy.test.js
           node candidate/tools/test/terminal-agent-workspace.test.js
+          node candidate/tools/test/web.test.js
 
       - name: Run trusted-base Script Water Treatment against candidate
         run: |

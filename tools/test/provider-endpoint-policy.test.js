@@ -4,6 +4,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
+async function run() {
 const store = new Map();
 const localStorage = {
     getItem: key => store.has(key) ? store.get(key) : null,
@@ -87,9 +88,37 @@ function denied(field, url) {
     check('startup purge deletes both retired proxy credentials from Native Vault',
         removed.includes('claude_proxy_token') && removed.includes('gp_token'), JSON.stringify(removed));
 
+    const html = fs.readFileSync(path.join(ROOT, 'chat.html'), 'utf8');
+    const ui = fs.readFileSync(path.join(ROOT, 'js/ui-tools.js'), 'utf8');
+    const providers = fs.readFileSync(path.join(ROOT, 'js/llm-providers.js'), 'utf8');
+    const picker = fs.readFileSync(path.join(ROOT, 'js/model-picker.js'), 'utf8');
+    const config = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
+    const ci = fs.readFileSync(path.join(ROOT, 'tools/ci-gate.sh'), 'utf8');
+    const verify = fs.readFileSync(path.join(ROOT, 'tools/verify-all.sh'), 'utf8');
+    check('settings UI no longer exposes retired Claude/Gemini proxy controls', !/cfg-claude|cfg-gp-fields|Claude proxy URL|Gemini proxy URL/.test(html));
+    check('chat no longer loads retired proxy adapters', !/js\\/claude-api\\.js|js\\/gemini-proxy\\.js/.test(html));
+    check('provider routing no longer calls retired proxy adapters', !/claudeGenerate|gpGenerate|gemini-proxy/.test(providers));
+    check('settings code no longer references retired proxy controls', !/claudeIsUnlocked|claudeProxy|gpUrl|gpToken|gpToggle|cfg-gp/.test(ui));
+    check('model picker no longer recognizes the proxy provider', !/gemini-proxy/.test(picker));
+    check('direct Gemini transport remains enabled', config.includes('function geminiFetch') && providers.includes('geminiFetch('));
+    check('shared Native Vault credential transport remains available to 9arm', config.includes('function keyedFetch') && providers.includes('keyedFetch('));
+    check('CI lists no deleted proxy-only test suites', !/claude-api|claude-proxy|gemini-proxy|nino-proxy-gemini|key-vault-claude-gp/.test(ci + '\\n' + verify));
+    const retiredFiles = [
+        'js/claude-api.js', 'js/gemini-proxy.js',
+        'tools/claude-proxy/README.md', 'tools/claude-proxy/agent-sentinel.js', 'tools/claude-proxy/server.js',
+        'tools/test/claude-api.test.js', 'tools/test/claude-proxy.test.js', 'tools/test/gemini-proxy.test.js',
+        'tools/test/nino-proxy-gemini.test.js', 'tools/test/key-vault-claude-gp-test.js'
+    ];
+    check('retired proxy implementation and dedicated tests are removed', retiredFiles.every(file => !fs.existsSync(path.join(ROOT, file))));
     console.log('provider-endpoint-policy: ' + pass + ' passed, ' + fail + ' failed');
-    process.exit(fail ? 1 : 0);
-})().catch(error => {
-    console.error(error && error.stack || error);
-    process.exit(1);
-});
+    if (fail) throw new Error('provider endpoint policy regression failed: ' + fail);
+    return { pass, fail };
+}
+
+module.exports = { run };
+if (require.main === module) {
+    run().catch(error => {
+        console.error(error && error.stack || error);
+        process.exitCode = 1;
+    });
+}

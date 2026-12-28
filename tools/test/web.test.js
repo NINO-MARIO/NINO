@@ -886,6 +886,7 @@ ok(!skillManifest.includes('js/archive-library.js') && homeManifest.includes('js
   }
 
   await require('./claude-session-bridge.test.js').run();
+  await require('./provider-endpoint-policy.test.js').run();
 
   // Repository-work Council contracts run in the existing trusted browser test lane.
   require('../../house/clone-thinking-personas.test.js');

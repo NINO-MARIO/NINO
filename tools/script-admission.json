@@ -1373,6 +1373,175 @@
       "tests": [
         "tools/test/merge-guard.test.js"
       ]
+    },
+    {
+      "path": "js/config.js",
+      "change": "M",
+      "purpose": "Keep provider configuration, endpoint validation and legacy-setting cleanup in one canonical client config module.",
+      "rationale": "Legacy proxy configuration must not survive upgrades or block unrelated Gemini and 9arm configuration.",
+      "reuse_check": "Reuses the existing config store, endpoint policy, Gemini transport and native Vault instead of adding a second provider settings layer.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/llm-providers.js",
+      "change": "M",
+      "purpose": "Route chat generation through the remaining direct Gemini, 9arm and local provider adapters.",
+      "rationale": "Provider dispatch must match visible settings and must not keep a route to a deleted external service.",
+      "reuse_check": "Retains the existing provider router and model pool while deleting only adapters that depended on the removed proxy.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/ui-tools.js",
+      "change": "M",
+      "purpose": "Keep settings form load and save aligned with the supported provider set.",
+      "rationale": "Stale hidden controls can reintroduce deleted endpoints or leave settings code calling missing modules.",
+      "reuse_check": "Reuses the existing settings modal and save flow; removes only controls and state belonging to retired proxy adapters.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/model-picker.js",
+      "change": "M",
+      "purpose": "Keep the model picker scoped to the supported direct Gemini model pool.",
+      "rationale": "Model UI must not advertise a provider whose transport no longer exists.",
+      "reuse_check": "Reuses the existing model picker and leaves the direct Gemini model pool unchanged.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/provider-endpoint-policy.test.js",
+      "change": "M",
+      "purpose": "Verify provider allowlisting, legacy settings migration, vault cleanup and supported-provider integrity.",
+      "rationale": "Proxy removal must not break direct Gemini or 9arm credentials and must erase stale endpoint settings.",
+      "reuse_check": "Exercises the existing config module in a network-free VM and is called by the established web test lane.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/ci-gate.sh",
+      "change": "M",
+      "purpose": "Keep the non-browser test gate limited to suites that still exist and supported provider policy checks.",
+      "rationale": "A retired proxy must not remain a required test dependency or cause CI to call removed test files.",
+      "reuse_check": "Reuses the current shell gate and its test loop; no new gate or runner is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "tools/verify-all.sh",
+      "change": "M",
+      "purpose": "Keep comprehensive verification consistent with the supported Native Vault providers.",
+      "rationale": "The deleted proxy-token test must not remain in the manual/browser verification lane.",
+      "reuse_check": "Leaves direct Gemini and 9arm Vault tests in place and removes only the combined retired-proxy test.",
+      "tests": [
+        "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "js/claude-api.js",
+      "change": "D",
+      "purpose": "Retire the Claude API adapter that forwarded model calls through the deleted NINO Render proxy.",
+      "rationale": "The Render service was deleted and no successful upstream API use was evidenced; retaining this adapter would leave a dead provider path.",
+      "reuse_check": "No direct Claude adapter is introduced; the app keeps its existing direct Gemini, 9arm and local-provider routes.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "js/gemini-proxy.js",
+      "change": "D",
+      "purpose": "Retire the Gemini discovery and generation adapter that targeted the deleted NINO Render proxy.",
+      "rationale": "The old proxy endpoint no longer exists, so its discovery and model-state logic cannot provide a working API.",
+      "reuse_check": "Direct Gemini continues through geminiFetch and its existing native Vault header handling.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/claude-proxy/agent-sentinel.js",
+      "change": "D",
+      "purpose": "Remove the agent-sentinel module used only by the retired Claude and Gemini proxy server.",
+      "rationale": "The module was imported only by the retired server entrypoint and has no remaining application consumer.",
+      "reuse_check": "The House Bus and same-task Claude session bridge remain separate systems and are not removed.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/claude-proxy/server.js",
+      "change": "D",
+      "purpose": "Remove the Render web-server entrypoint that exposed Claude and Gemini endpoints behind a proxy token.",
+      "rationale": "The corresponding Render service has been deleted and available request logs contained no API requests.",
+      "reuse_check": "No replacement proxy service or queue is created; active providers use their existing direct adapters.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/test/claude-api.test.js",
+      "change": "D",
+      "purpose": "Remove tests for the retired Claude-through-proxy client adapter.",
+      "rationale": "The adapter is removed, so its proxy-only request contract is no longer part of NINO's supported runtime.",
+      "reuse_check": "Provider migration and surviving direct transports are covered by provider-endpoint-policy and the existing web lane.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/test/claude-proxy.test.js",
+      "change": "D",
+      "purpose": "Remove server tests for the deleted Claude and Gemini Render proxy.",
+      "rationale": "The server implementation is removed and no production service remains to exercise this test suite.",
+      "reuse_check": "The runtime agent and same-task Claude session bridge tests are kept; only the proxy server test is retired.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/test/gemini-proxy.test.js",
+      "change": "D",
+      "purpose": "Remove proxy-specific Gemini discovery and generation test cases.",
+      "rationale": "Direct Gemini now uses its existing provider transport and does not depend on the deleted NINO proxy.",
+      "reuse_check": "Direct Gemini API and Native Vault behavior remain covered by the existing Gemini Vault and web tests.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/test/nino-proxy-gemini.test.js",
+      "change": "D",
+      "purpose": "Remove tests that assumed the deleted Render proxy served Gemini endpoints.",
+      "rationale": "The service is gone and the app no longer exposes the Gemini-proxy provider.",
+      "reuse_check": "Existing direct Gemini tests remain; no replacement proxy or endpoint is introduced.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
+    },
+    {
+      "path": "tools/test/key-vault-claude-gp-test.js",
+      "change": "D",
+      "purpose": "Remove the combined Native Vault test for retired Claude and Gemini proxy tokens.",
+      "rationale": "The two proxy credentials are deleted during migration and are no longer valid application credentials.",
+      "reuse_check": "Direct Gemini and 9arm Vault tests remain independently enabled and are not removed.",
+      "tests": [
+        "tools/test/web.test.js"
+      ],
+      "retirement_reason": "Retired because the NINO Render proxy service was deleted, no successful API requests were evidenced in the available logs, and the app now routes through supported direct Gemini, 9arm or local adapters. Keeping this path would preserve a dead or confusing endpoint."
     }
   ],
   "policy_base_ref": "main",
