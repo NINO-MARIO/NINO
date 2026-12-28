@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:11:33.714Z",
+  "generatedAt": "2026-12-28T09:14:49.427Z",
   "mode": "local",
   "sources": {
     "git": "local",
@@ -31,12 +31,27 @@
     "upstream": null,
     "ahead": null,
     "head": {
-      "sha": "9f73718",
-      "fullSha": "9f73718e044b464a1636a40fa9d030791976ceef",
-      "date": "2026-12-28T14:55:41+07:00",
-      "subject": "fix(android): close HTTP cancellation registration race (#526)"
+      "sha": "b955797",
+      "fullSha": "b95579708fa86c151723ee6accb8ddab0bd6ce71",
+      "date": "2026-12-28T16:13:49+07:00",
+      "subject": "Preserve shared Native Vault credential transport for 9arm"
     },
     "recent": [
+      {
+        "sha": "b9557970",
+        "date": "2026-12-28T16:13:49+07:00",
+        "subject": "Preserve shared Native Vault credential transport for 9arm"
+      },
+      {
+        "sha": "5703acd3",
+        "date": "2026-12-28T16:13:00+07:00",
+        "subject": "Remove retired Render proxy providers and migrate legacy settings"
+      },
+      {
+        "sha": "b2262433",
+        "date": "2026-12-28T09:11:36Z",
+        "subject": "chore: refresh trusted generated metadata for Terminal Agent candidate"
+      },
       {
         "sha": "9f73718e",
         "date": "2026-12-28T14:55:41+07:00",
@@ -46,21 +61,6 @@
         "sha": "7d8ff9c1",
         "date": "2026-12-28T13:56:06+07:00",
         "subject": "Merge pull request #525 from NINO-MARIO/docs/post-merge-checkpoint-pr524-2026-12-28"
-      },
-      {
-        "sha": "41befbd8",
-        "date": "2026-12-28T13:50:18+07:00",
-        "subject": "docs(state): checkpoint PR 524 merge and verified releases"
-      },
-      {
-        "sha": "f38e31a9",
-        "date": "2026-12-28T13:40:59+07:00",
-        "subject": "Merge pull request #524 from NINO-MARIO/fix/mim-lexicon-frequency-safety-2026-12-28"
-      },
-      {
-        "sha": "4973a585",
-        "date": "2026-12-28T13:32:17+07:00",
-        "subject": "test(mim): balance Thai fixture frequency in lexicon test"
       }
     ],
     "remote": {
@@ -93,8 +93,8 @@
         "conclusion": "",
         "status": "in_progress",
         "headSha": "9f73718",
-        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52263434298",
-        "createdAt": "2026-12-28T09:11:14Z"
+        "url": "https://github.com/NINO-MARIO/NINO/actions/runs/52263955728",
+        "createdAt": "2026-12-28T09:14:32Z"
       },
       {
         "name": "NINO Required CodeQL",
@@ -170,7 +170,7 @@
     "status": "unknown",
     "evidenceVerified": false,
     "source": "no-live-runtime-registry",
-    "observedAt": "2026-12-28T09:11:33.714Z",
+    "observedAt": "2026-12-28T09:14:49.427Z",
     "activeAgentCount": null,
     "entries": [],
     "reason": "This snapshot does not collect live process/provider heartbeats."

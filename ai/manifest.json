@@ -51,8 +51,8 @@
   },
   {
    "path": "NOW.md",
-   "bytes": 57790,
-   "sha": "4c874cc83c12c318"
+   "bytes": 57377,
+   "sha": "a549977c8cccb53b"
   },
   {
    "path": "PROJECT_MAP.md",
@@ -111,8 +111,8 @@
   },
   {
    "path": "chat.html",
-   "bytes": 50332,
-   "sha": "f2d5105471eb525e"
+   "bytes": 46033,
+   "sha": "6d19e9271affff73"
   },
   {
    "path": "code-brain.js",
@@ -921,8 +921,8 @@
   },
   {
    "path": "house/state.json",
-   "bytes": 14565,
-   "sha": "dddde3c4680d7577"
+   "bytes": 14551,
+   "sha": "afd7ab7cad4fb8a6"
   },
   {
    "path": "house/status-dashboard-browser.test.js",
@@ -1060,11 +1060,6 @@
    "sha": "ce08bf5127750ea1"
   },
   {
-   "path": "js/claude-api.js",
-   "bytes": 5821,
-   "sha": "8ac2d980939479fa"
-  },
-  {
    "path": "js/code-fast.js",
    "bytes": 11275,
    "sha": "ad4cca40e8dd1935"
@@ -1076,8 +1071,8 @@
   },
   {
    "path": "js/config.js",
-   "bytes": 12277,
-   "sha": "246b1221f1bc96b0"
+   "bytes": 11848,
+   "sha": "c8356b6eba35abe8"
   },
   {
    "path": "js/connector.js",
@@ -1143,11 +1138,6 @@
    "path": "js/fonts.js",
    "bytes": 4894,
    "sha": "7f189b47f3e93428"
-  },
-  {
-   "path": "js/gemini-proxy.js",
-   "bytes": 14903,
-   "sha": "b529953e53a6cf96"
   },
   {
    "path": "js/godview.js",
@@ -1231,8 +1221,8 @@
   },
   {
    "path": "js/llm-providers.js",
-   "bytes": 58534,
-   "sha": "a536c7b5b09b6a5b"
+   "bytes": 58085,
+   "sha": "86026f5ac014bbf9"
   },
   {
    "path": "js/llm-roster-ui.js",
@@ -1266,8 +1256,8 @@
   },
   {
    "path": "js/model-picker.js",
-   "bytes": 18129,
-   "sha": "afae25cbd725338e"
+   "bytes": 18098,
+   "sha": "3b58647aabc0cdc9"
   },
   {
    "path": "js/modes-session.js",
@@ -1431,8 +1421,8 @@
   },
   {
    "path": "js/ui-tools.js",
-   "bytes": 9378,
-   "sha": "5f1b3e39c34d92d5"
+   "bytes": 7994,
+   "sha": "1730aec98efad85a"
   },
   {
    "path": "js/video-surface.js",

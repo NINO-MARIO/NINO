@@ -96,7 +96,6 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `js/chat-layout.js` | ปุ่มโหมดหน้าจอ (มือถือ/เต็มจอ/เดสก์ท็อป) และความกว้างบับเบิลแชทบอท |
 | `js/chat-memory.js` | ความจำระยะยาวของแชต: ย่อข้อความเก่าเป็นสรุป (กฎทุกครั้ง + โมเดลทุก 8 ข้อความ) ส่งไปกับ system prompt (ทดสอบด้วย tools/test/chat-memory.test.js) |
 | `js/classroom.js` | ห้องเรียน NINO: ฉากวิดีโอวนลูป + วิจัยสูตรโค้ดเป็นร่างสกิล |
-| `js/claude-api.js` | Claude เป็น API ของ NINO ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก แปลงข้อความ เรียก /v1/messages |
 | `js/code-fast.js` | ทางลัดแก้โค้ด: edit_batch outline read_range grep_files undo multi progress_check + แผนที่โค้ดในพรอมต์ |
 | `js/code-utils.js` | ตัวช่วยโค้ด: สแกนสัญลักษณ์ ตรวจไวยากรณ์ แทนที่ฟังก์ชัน |
 | `js/config.js` | ค่าตั้งแอป + โปรไฟล์ผู้ให้บริการ (Gemini/9arm/Local) + getCfg/compatProfile |
@@ -113,7 +112,6 @@ path ที่ตรงกับ PROT ใน github-agent.js ต้องใช�
 | `js/duck-panel.js` | แผงค้นด้วย DuckDuckGo คู่กับปุ่ม G: เปิดคำค้นในกรอบหรือนอกแอป ค้นและดูผลด้วย ddgHtml ส่งผลให้ NINO สรุป |
 | `js/focus-chat.js` | โหมดโฟกัสคุย (C/L) ใช้พรอมต์คุยสั้น |
 | `js/fonts.js` | ตัวเลือกฟอนต์ |
-| `js/gemini-proxy.js` | Gemini ผ่าน proxy ของเจ้าของ: ซ่อนจนปลดล็อก Pool เขียว/แดง แยกจาก Gemini เดิม |
 | `js/godview.js` | ภาพหน้าจอจริงก่อน/หลัง + เทียบ DOM เพื่อให้ AI เห็นผล |
 | `js/home-check.js` | ตรวจสุขภาพ 'บ้าน' (ขนาด/แฮช/ไวยากรณ์/ชื่อซ้ำ) + ลิงก์ให้ AI ภายนอก |
 | `js/hud-card.js` | การ์ด HUD ของ NINO (แม่แบบ HTML ของผู้ใช้): โมเดลส่งช่องข้อมูล ระบบวาดการ์ดและหุ้มค่า · ปุ่มตัวเลือกกดส่งต่อ · สัญญาณหยุดเอง [[END]] / stop:true · คำสั่งรูปแบบตอบ (spec) ของโรลเพลย์และโค้ด |
