@@ -96,7 +96,7 @@ function denied(field, url) {
     const ci = fs.readFileSync(path.join(ROOT, 'tools/ci-gate.sh'), 'utf8');
     const verify = fs.readFileSync(path.join(ROOT, 'tools/verify-all.sh'), 'utf8');
     check('settings UI no longer exposes retired Claude/Gemini proxy controls', !/cfg-claude|cfg-gp-fields|Claude proxy URL|Gemini proxy URL/.test(html));
-    check('chat no longer loads retired proxy adapters', !/js\\/claude-api\\.js|js\\/gemini-proxy\\.js/.test(html));
+    check('chat no longer loads retired proxy adapters', !html.includes('./js/claude-api.js') && !html.includes('./js/gemini-proxy.js'));
     check('provider routing no longer calls retired proxy adapters', !/claudeGenerate|gpGenerate|gemini-proxy/.test(providers));
     check('settings code no longer references retired proxy controls', !/claudeIsUnlocked|claudeProxy|gpUrl|gpToken|gpToggle|cfg-gp/.test(ui));
     check('model picker no longer recognizes the proxy provider', !/gemini-proxy/.test(picker));

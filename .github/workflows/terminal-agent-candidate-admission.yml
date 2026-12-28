@@ -67,6 +67,22 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Refresh generated candidate state before unit tests
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          cmp house/build.js ../trusted/house/build.js
+          cmp tools/make-now.js ../trusted/tools/make-now.js
+          cmp tools/make-manifests.py ../trusted/tools/make-manifests.py
+          cmp tools/gen-codemap.js ../trusted/tools/gen-codemap.js
+          cp ../trusted/house/build.js house/build.js
+          node house/build.js --write
+          node ../trusted/tools/make-now.js --root "$GITHUB_WORKSPACE/candidate"
+          cp ../trusted/tools/make-manifests.py tools/make-manifests.py
+          python3 tools/make-manifests.py
+          cp ../trusted/tools/gen-codemap.js tools/gen-codemap.js
+          node tools/gen-codemap.js --write
+
       - name: Check candidate syntax
         run: |
           set -euo pipefail
@@ -102,6 +118,7 @@ jobs:
           cmp tools/make-now.js ../trusted/tools/make-now.js
           cmp tools/make-manifests.py ../trusted/tools/make-manifests.py
           cmp house/build.js ../trusted/house/build.js
+          cmp tools/gen-codemap.js ../trusted/tools/gen-codemap.js
           for p in NOW.md home.json skills/manifest.json ai/manifest.json house/state.json ai house skills games games/outlaw games/168ro games/zombie-warehouse; do
             if [ -L "$p" ]; then echo "::error::Refusing symlink in generated metadata path: $p"; exit 1; fi
           done
@@ -110,9 +127,11 @@ jobs:
           node ../trusted/tools/make-now.js --root "$GITHUB_WORKSPACE/candidate"
           cp ../trusted/tools/make-manifests.py tools/make-manifests.py
           python3 tools/make-manifests.py
+          cp ../trusted/tools/gen-codemap.js tools/gen-codemap.js
+          node tools/gen-codemap.js --write
           mkdir -p "$RUNNER_TEMP/nino-generated"
           changed=false
-          for f in NOW.md home.json skills/manifest.json ai/manifest.json games/outlaw/offline-files.json games/168ro/offline-files.json games/zombie-warehouse/offline-files.json house/state.json; do
+          for f in NOW.md home.json house/CODEMAP.md skills/manifest.json ai/manifest.json games/outlaw/offline-files.json games/168ro/offline-files.json games/zombie-warehouse/offline-files.json house/state.json; do
             if ! git diff --quiet -- "$f"; then
               mkdir -p "$RUNNER_TEMP/nino-generated/$(dirname "$f")"
               cp "$f" "$RUNNER_TEMP/nino-generated/$f"
