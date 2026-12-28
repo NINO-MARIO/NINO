@@ -44,10 +44,10 @@
     },
     {
       "path": "mim/tests/rust-lexicon-parity-test.mjs",
-      "change": "A",
-      "purpose": "Compare the compiled Rust/WASM lexicon against the existing JavaScript implementation across Thai, mixed-script, Unicode, and learning cases.",
-      "rationale": "A parity test is required to prevent the Rust migration from silently changing token boundaries, known-word choices, learned entries, or output round-tripping.",
-      "reuse_check": "Uses the existing Node test runtime, the existing MiM JavaScript lexicon as the reference, and the shared Rust/WASM toolchain; no additional test framework or remote service.",
+      "change": "M",
+      "purpose": "Compare the compiled Rust/WASM lexicon against the JavaScript reference across Thai, mixed-script, Unicode, learning and invalid-frequency cases.",
+      "rationale": "Parity coverage must catch tokenization, learning, Unicode-boundary, frequency-normalization and JavaScript/Rust divergence before the shared APK/OTA build can ship.",
+      "reuse_check": "Reuses the existing Node/WebAssembly parity runner, existing JavaScript reference, local Rust crate, and the same preparation workflow; no second tokenizer or external service is introduced.",
       "tests": [
         "mim/tests/engine-tests.js",
         "tools/test/web.test.js"

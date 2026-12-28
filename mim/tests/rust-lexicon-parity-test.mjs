@@ -17,6 +17,32 @@ const accelerated=new NINO.Lexicon(NINO.BASE_WORDS);
 assert.equal(accelerated.rust,null,'Rust lexicon instance must be deferred until a long chunk needs it');
 const cases=['ฉันชอบกินข้าว','ฉันชอบแมว','ภาษาไทย','กระต่ายปักกิ่ง','เก่งมาก','ก่้','กำลังทำงาน','NINOรุ่น2','เอกสารไทย123ABC!','คำถามภาษาไทยไม่มีช่องว่าง','คำตอบที่มีเครื่องหมายวรรคตอน, และตัวเลข 12345','abc123def ไทย 42','สวัสดีค่ะ ขอบคุณมาก','คําถามภาษาไทย','🧩ภาษาไทย𠮷','a𠮷b'];
 const project=xs=>Array.from(xs,x=>[x.w,x.known]);
+const weightCases=[
+ ['zero',0,1],
+ ['negative',-2,1],
+ ['nan',NaN,1],
+ ['positive-infinity',Infinity,1],
+ ['negative-infinity',-Infinity,1],
+ ['numeric-string','7',1],
+ ['oversized',Number.MAX_VALUE,Number.MAX_SAFE_INTEGER],
+ ['ทดสอบระบบ',3,3]
+];
+const jsWeightReference=new JsLexicon([]);
+jsWeightReference.rustFailed=true; // keep the reference on the pure JavaScript path
+const rustWeightTest=new JsLexicon([]);
+for(const [word,weight,expected] of weightCases){
+ assert.equal(jsWeightReference.add(word,weight),true);
+ assert.equal(rustWeightTest.add(word,weight),true);
+ assert.equal(jsWeightReference.freq.get(word),expected,word);
+ assert.equal(rustWeightTest.freq.get(word),expected,word);
+}
+assert.ok(Number.isFinite(jsWeightReference.total));
+assert.ok(Number.isFinite(rustWeightTest.total));
+const longThai='ทดสอบระบบ'.repeat(12);
+assert.deepEqual(project(rustWeightTest.segment(longThai)),project(jsWeightReference.segment(longThai)),
+ 'Rust and JavaScript must agree after invalid frequency normalization');
+assert.ok(rustWeightTest.rust,'long Thai input must exercise the real Rust/WASM implementation');
+console.log('MiM invalid frequency parity passed: zero, negative, NaN, infinities, numeric strings, oversized and valid weights.');
 for(const text of cases)assert.deepEqual(project(accelerated.segment(text)),project(baseline.segment(text)),'parity mismatch '+JSON.stringify(text));
 assert.equal(accelerated.rust,null,'short and mixed messages must stay on the JavaScript path');
 const jsLearn=new JsLexicon(NINO.BASE_WORDS),rustLearn=new NINO.Lexicon(NINO.BASE_WORDS);
