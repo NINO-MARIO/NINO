@@ -71,3 +71,8 @@ node tools/test/repo-intelligence-collector.test.js
 
 ## Security
 The collector uses GET requests only. It never creates comments, Issues, PRs, branches, commits, releases, deployments, or settings changes. Tokens are read from the environment and are not written to snapshots. Keep workflow permissions read-only.
+
+
+## Cross-AI consumption
+
+The canonical consumer path is the latest successful run of this workflow on `main`, with its head SHA matching the live default branch. Download its unexpired `nino-repository-intelligence-{run_id}-{run_attempt}` Actions artifact and read `repo-intelligence.md` plus `repo-intelligence.json`. Any AI provider with authenticated GitHub Actions read access can consume the same snapshot; PR-run artifacts are not canonical. Artifacts expire after 14 days, so unavailable or SHA-mismatched evidence is reported as Unknown/Stale, never replaced with a guessed current status. The Thai aliases `รายงานความคืบหน้า` and `สเตตัส` only retrieve this report and never mutate the repository.
