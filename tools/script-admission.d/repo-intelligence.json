@@ -4,20 +4,20 @@
   "entries": [
     {
       "path": "tools/repo-intelligence-collector.js",
-      "change": "A",
-      "purpose": "Collect authenticated GitHub repository evidence and render a bounded, read-only status snapshot.",
-      "rationale": "Repository status needs current branch, PR, workflow, artifact, release, and security evidence with exact SHA binding and explicit Unknown states.",
-      "reuse_check": "Uses the existing GitHub REST API, Node fetch, GVSI evidence semantics, and current GitHub Actions workflow rather than adding a second agent runtime.",
+      "change": "M",
+      "purpose": "Collect authenticated GitHub repository evidence and render a bounded, read-only status snapshot, including a redacted recent repository-event ledger and the latest trigger event.",
+      "rationale": "Repository status needs current branch, PR, workflow, artifact, release, security and recent event evidence with exact SHA binding, privacy-safe activity metadata and explicit Partial/Unknown states.",
+      "reuse_check": "Extends the existing GitHub REST API collector and Node fetch with the public Events API; stores event IDs/state/revision/actor only, never comment bodies or raw issue text. Reuses the current GitHub Actions workflow and introduces no second runtime.",
       "tests": [
         "tools/script-filter.test.js"
       ]
     },
     {
       "path": "tools/test/repo-intelligence-collector.test.js",
-      "change": "A",
-      "purpose": "Verify exact-SHA binding, issue filtering, access-denied semantics, and read-only collector behavior.",
-      "rationale": "The collector must prove that incomplete permissions are not misreported as zero and that PR checks stay attached to the current head SHA.",
-      "reuse_check": "Uses the repository's existing Node assert convention and is executed through the already trusted Script Filter regression entrypoint.",
+      "change": "M",
+      "purpose": "Verify exact-SHA binding, issue filtering, access-denied semantics, redacted repository event history, event persistence, bounded-history Partial semantics, and read-only collector behavior.",
+      "rationale": "The collector must prove that incomplete permissions or bounded event history are not misreported as complete, raw comments are not persisted, and PR checks stay attached to the current head SHA.",
+      "reuse_check": "Uses the repository's existing Node assert convention and is executed by the existing Repository Intelligence workflow and trusted Script Filter regression entrypoint.",
       "tests": [
         "tools/script-filter.test.js"
       ]
