@@ -32,28 +32,6 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      # Optional, repository-scoped read-only GitHub App token.
-      # Until the App ID variable is configured, the collector safely falls
-      # back to the workflow's read-only GITHUB_TOKEN.
-      - name: Create repository intelligence GitHub App token
-        id: repository-intelligence-token
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.NINO_REPO_INTELLIGENCE_APP_ID != ''
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          app-id: ${{ vars.NINO_REPO_INTELLIGENCE_APP_ID }}
-          private-key: ${{ secrets.NINO_REPO_INTELLIGENCE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: NINO
-          permission-actions: read
-          permission-administration: read
-          permission-checks: read
-          permission-contents: read
-          permission-issues: read
-          permission-pull-requests: read
-          permission-secret-scanning-alerts: read
-          permission-security-events: read
-          permission-statuses: read
-          permission-vulnerability-alerts: read
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
@@ -67,30 +45,3 @@ jobs:
           node tools/test/repo-intelligence-collector.test.js
           node tools/test/repo-intelligence-dashboard.test.js
           node house/status-dashboard-viewer.test.js
-      - name: Collect live GitHub evidence
-        env:
-          GITHUB_TOKEN: ${{ steps.repository-intelligence-token.outputs.token || github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_API_URL: ${{ github.api_url }}
-          NINO_AGENT_STATUS_URL: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.NINO_AGENT_STATUS_URL || '' }}
-          NINO_AGENT_STATUS_TOKEN: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.NINO_AGENT_STATUS_TOKEN || '' }}
-        run: node tools/repo-intelligence-collector.js
-      - name: Require a stable main snapshot before publishing the canonical artifact
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          EXPECTED_MAIN_SHA: ${{ github.sha }}
-        run: |
-          node -e "const fs=require('node:fs'); const s=JSON.parse(fs.readFileSync('repo-intelligence.json','utf8')); const expected=process.env.EXPECTED_MAIN_SHA; if(!s.main_consistency?.stable || s.snapshot_main_sha!==expected || s.main_consistency.confirmed_main_sha!==expected) { console.error('Refusing to publish a non-current main snapshot:', JSON.stringify({expected,initial:s.snapshot_main_sha,confirmed:s.main_consistency?.confirmed_main_sha,status:s.main_consistency?.status})); process.exit(1); }"
-      - name: Generate self-contained visual dashboard from the exact evidence snapshot
-        run: node tools/repo-intelligence-dashboard.js repo-intelligence.json
-      - name: Upload immutable status snapshot
-        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
-        with:
-          name: nino-repository-intelligence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            repo-intelligence.json
-            repo-intelligence.md
-            repo-intelligence-dashboard.html
-            repo-intelligence-dashboard.svg
-          if-no-files-found: error
-          retention-days: 14
