@@ -42,6 +42,7 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.ok(!workflowRunBlock.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to the House consumer');
   assert.match(workflow, /check_run:\\n    types: \\[created, completed, rerequested, requested_action\\]/, 'external check-run activity must be observed from creation through completion');
   assert.ok(workflow.includes("github.event.check_run.name != 'NINO Realtime Status Bot'"), 'Doraemon must ignore its own check run');
+  assert.ok(workflow.includes("github.event.workflow_run.name != 'NINO Realtime Status Bot'"), 'Doraemon must ignore its own workflow completion');
   for (const name of ['house', 'Terminal Agent browser integration', 'บ้านของ Claude — รายงานจากโดราเอมอน']) {
     assert.ok(workflow.includes("github.event.check_run.name != '" + name + "'"), 'Doraemon must ignore House check run ' + name + ' to prevent feedback loops');
   }
