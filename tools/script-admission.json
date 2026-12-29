@@ -1358,22 +1358,22 @@
     },
     {
       "path": "tools/status-engine.js",
-      "change": "A",
-      "purpose": "Create evidence-bound status sessions, validate source and observation references, redact secrets, render safe XML/SVG dashboards, and retain a minimal lifecycle audit after display-gated cleanup.",
-      "rationale": "The shared Gideon status protocol needs one deterministic implementation for evidence, causal relationships, rendering, and privacy-safe lifecycle handling without relying on image generation or a second status store.",
-      "reuse_check": "Uses Node built-ins, the existing temporary filesystem boundary, the repository's JSON schemas, and the current status-session directory contract; adds no runtime package, network service, or parallel evidence database.",
+      "change": "M",
+      "purpose": "Extend the evidence-bound GVSI workspace to validate, sanitize, persist and render optional visualization models.",
+      "rationale": "The generic evidence session renderer must share the same safe visual components as the repository dashboard rather than maintaining a separate drawing implementation.",
+      "reuse_check": "Reuses the local SVG visualization library and existing evidence validation/cleanup lifecycle; no network, new provider, or external resource.",
       "tests": [
-        "tools/test/merge-guard.test.js"
+        "tools/test/status-engine.test.js"
       ]
     },
     {
       "path": "tools/test/status-engine.test.js",
-      "change": "A",
-      "purpose": "Verify status-session evidence binding, secret redaction, XML escaping, SVG safety, display-gated cleanup, and retained audit records.",
-      "rationale": "The new status renderer and ephemeral evidence lifecycle are security-sensitive; deterministic tests must prove invalid evidence is rejected and private evidence is not discarded before display confirmation.",
-      "reuse_check": "Uses node:assert/strict and temporary directories with no network or third-party test framework; is invoked by the existing Android Static checks workflow.",
+      "change": "M",
+      "purpose": "Verify GVSI visualization model validation, rendering and evidence-session lifecycle compatibility.",
+      "rationale": "The status engine's new visualization path must be tested against its real evidence workspace and SVG security validator.",
+      "reuse_check": "Uses the existing Node assert suite and is wired into the existing Repository Intelligence Tests workflow.",
       "tests": [
-        "tools/test/merge-guard.test.js"
+        "tools/test/status-engine.test.js"
       ]
     },
     {
@@ -1418,6 +1418,76 @@
       "tests": [
         "tools/check.js",
         "tools/test/web.test.js"
+      ]
+    },
+    {
+      "path": "house/svg-visualization.js",
+      "change": "A",
+      "purpose": "Provide reusable bounded SVG rendering primitives for progress rings, charts, dependency maps and fixed-palette pixel grids.",
+      "rationale": "The existing status renderer supports only flat status rows; shared visual components enable richer dashboards without a second data collector or renderer host.",
+      "reuse_check": "Uses the existing Node/browser SVG path, built-in XML escaping and a fixed palette; accepts bounded data only and introduces no network, DOM mutation, credentials or dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/svg-visualization.test.js",
+      "change": "A",
+      "purpose": "Regression-test the shared SVG visualization primitives, geometry bounds, hostile text handling and reduced-motion behavior.",
+      "rationale": "Every new visualization type needs executable safety and boundary coverage before it can be used by status reports.",
+      "reuse_check": "Uses the existing Node assert convention and is loaded by the canonical House test suite; no test framework or dependency is added.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/status-dashboard-svg.js",
+      "change": "M",
+      "purpose": "Integrate optional reusable visualization panels into the existing evidence-aware dashboard and derive coverage/check charts from the canonical repository snapshot.",
+      "rationale": "The status view needs visual summaries while preserving its existing metrics, findings, evidence links and Unknown semantics.",
+      "reuse_check": "Extends the existing renderer in place and consumes only the pure local visualization module; no second collector, producer, or external host.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/status-dashboard-svg.test.js",
+      "change": "M",
+      "purpose": "Verify visualization integration, invalid-model rejection and backward compatibility of the existing dashboard renderer.",
+      "rationale": "The shared renderer must reject malformed visualization models while preserving existing status and evidence rendering behavior.",
+      "reuse_check": "Extends the existing deterministic SVG regression suite and loads the visualization tests through the same House entrypoint.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "house/status-dashboard-viewer.test.js",
+      "change": "M",
+      "purpose": "Verify the browser viewer loads the shared visualization library alongside the existing dashboard renderer.",
+      "rationale": "The viewer and self-contained report must use the same component implementation to prevent divergent previews.",
+      "reuse_check": "Uses existing static viewer assertions and the House test runner; no new browser framework or dependency.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/repo-intelligence-dashboard.js",
+      "change": "M",
+      "purpose": "Embed the shared visualization library into the existing self-contained Repository Intelligence HTML bundle.",
+      "rationale": "Bundled dashboards must render the exact same components as the viewer without runtime script requests or a second source copy.",
+      "reuse_check": "Extends the existing single-snapshot bundle builder and embeds the checked-in pure renderer; no remote scripts, hosting, credentials or network fetches.",
+      "tests": [
+        "tools/test/repo-intelligence-dashboard.test.js"
+      ]
+    },
+    {
+      "path": "tools/test/repo-intelligence-dashboard.test.js",
+      "change": "M",
+      "purpose": "Verify Repository Intelligence data produces evidence coverage and check-outcome visuals in the self-contained bundle.",
+      "rationale": "The canonical report artifact must prove that embedded preview, source and downloadable SVG all include the new visual components.",
+      "reuse_check": "Extends the existing Node bundle regression and runs in the existing Repository Intelligence Tests workflow.",
+      "tests": [
+        "tools/test/repo-intelligence-dashboard.test.js"
       ]
     }
   ],
