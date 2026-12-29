@@ -7,7 +7,7 @@ on:
     types: [opened, synchronize, reopened, edited, closed]
   workflow_run:
     workflows: [NINO Android APK, NINO Repository Intelligence, NINO Required CodeQL, PR Freshness Watchdog]
-    types: [in_progress, completed]
+    types: [completed]
   status: {}
   issues:
     types: [opened, edited, closed, reopened, labeled, assigned]
