@@ -34,6 +34,21 @@ check('snapshot older than five minutes is STALE', () => {
   const data = fixture({ observed_at: '2026-12-29T08:00:00.000Z' });
   assert.strictEqual(classifySnapshot(data, sha, now).status, 'STALE');
 });
+check('a fresh successful scan keeps an unchanged activity log LIVE', () => {
+  const data = fixture({ observed_at: '2026-12-29T07:00:00.000Z' });
+  const scan = { status: 'completed', conclusion: 'success', updated_at: '2026-12-29T08:11:30.000Z' };
+  const result = classifySnapshot(data, sha, now, scan);
+  assert.strictEqual(result.status, 'LIVE');
+  assert.strictEqual(result.scanAt, '2026-12-29T08:11:30.000Z');
+});
+check('failed or unavailable latest scan is UNKNOWN even if an older scan succeeded', () => {
+  assert.strictEqual(classifySnapshot(fixture(), sha, now, { status: 'completed', conclusion: 'failure', updated_at: '2026-12-29T08:11:30Z' }).status, 'UNKNOWN');
+  assert.strictEqual(classifySnapshot(fixture(), sha, now, { status: 'unavailable' }).status, 'UNKNOWN');
+});
+check('last successful inspection beyond five minutes is STALE', () => {
+  const scan = { status: 'completed', conclusion: 'success', updated_at: '2026-12-29T08:00:00.000Z' };
+  assert.strictEqual(classifySnapshot(fixture(), sha, now, scan).status, 'STALE');
+});
 check('missing feed or live Main verification is UNKNOWN, not zero', () => {
   assert.strictEqual(classifySnapshot(null, sha, now).status, 'UNKNOWN');
   assert.strictEqual(classifySnapshot(fixture(), null, now).status, 'UNKNOWN');
