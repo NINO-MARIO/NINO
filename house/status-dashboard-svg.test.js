@@ -12,4 +12,5 @@ check('removes XML-invalid control characters from text',()=>{const r=dashboard.
 check('renders validated reusable visualization panels',()=>{const r=dashboard.renderDashboard({...valid,visualizations:[{type:'progress-ring',title:'Coverage',value:65},{type:'bar-chart',title:'Checks',data:[{label:'Pass',value:4},{label:'Fail',value:1}]}]});assert.equal(r.ok,true);assert.ok(r.svg.includes('VISUAL INTELLIGENCE'));assert.ok(r.svg.includes('Coverage'));assert.ok(r.svg.includes('Checks'));});
 check('rejects invalid visualization models before rendering',()=>{assert.equal(dashboard.renderDashboard({...valid,visualizations:[{type:'progress-ring',title:'Bad',value:140}]}).ok,false);});
 require('./svg-visualization.test.js');
+require('../tools/test/status-engine.test.js');
 console.log('PASS '+count+' status dashboard SVG checks');
