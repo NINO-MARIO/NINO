@@ -1,3 +1,30 @@
+## Latest verified application-source build — 2026-12-29 (PR #535 merge)
+
+- Repository: `NINO-MARIO/NINO`.
+- `snapshot_main_sha`: `17c1f36259b64596c3828531e6c3dbd13200f879`; `observed_at`: `2026-12-29T12:58:00Z` (UTC).
+- Application/source SHA: `17c1f36259b64596c3828531e6c3dbd13200f879` (PR #535 merge commit).
+- Workflow: [NINO Android APK · run #3064](https://github.com/NINO-MARIO/NINO/actions/runs/52523156176) — event `push`, head SHA `17c1f36259b64596c3828531e6c3dbd13200f879`, completed **success**.
+- Build Planner and deliverables: OTA web bundle **success/published**; Android APK **success/published**. All five jobs in this workflow completed successfully.
+- Static checks and tests: **success**. NDS Rust native tests, NDS WebAssembly build/browser binding, MiM Rust lexicon tests and JS↔Rust/WASM parity passed.
+- OTA web prerelease: [`web-17c1f36`](https://github.com/NINO-MARIO/NINO/releases/tag/web-17c1f36), target commit `17c1f36259b64596c3828531e6c3dbd13200f879`.
+  - [`web-bundle.zip`](https://github.com/NINO-MARIO/NINO/releases/download/web-17c1f36/web-bundle.zip) — 34,917,903 bytes; SHA-256 `99ea04405792f2175c950be5c289599a592f38bcda6d4f99b612ee44b2696215`.
+  - [`bundle.json`](https://github.com/NINO-MARIO/NINO/releases/download/web-17c1f36/bundle.json) — 416 bytes; SHA-256 `7724271cfe6136853489c0cae3202f0481bbba60ead2d88e868775d0a529602f`.
+  - [`bundle.json.sig`](https://github.com/NINO-MARIO/NINO/releases/download/web-17c1f36/bundle.json.sig) — 512 bytes; SHA-256 `fad7df0de7aa0885da91c9122787b670a7f8583b704b40245e674bc3094657e4`.
+- Android APK prerelease: [`apk-3064`](https://github.com/NINO-MARIO/NINO/releases/tag/apk-3064), target commit `17c1f36259b64596c3828531e6c3dbd13200f879`.
+  - [`NINO.apk`](https://github.com/NINO-MARIO/NINO/releases/download/apk-3064/NINO.apk) — 70,291,987 bytes; SHA-256 `3367ff8c4f2279f18e02078ee7b12c22080c14fea829499044a3bac23ea31dad`.
+  - [`apk.json`](https://github.com/NINO-MARIO/NINO/releases/download/apk-3064/apk.json) — 514 bytes; SHA-256 `ca7039e5842490f7139bce44fe1d276fdc6bf464f420183e59163bcf788cb77b`.
+- Other post-merge workflow outcomes on the same source SHA:
+  - [Browser, Security and Service Lab · run #1106](https://github.com/NINO-MARIO/NINO/actions/runs/52523155257): **success** (Chromium, Firefox, WebKit, real Rust-core browser integration, Java/Kotlin CodeQL, Docker service connectivity, Trivy).
+  - [Required CodeQL · run #1234](https://github.com/NINO-MARIO/NINO/actions/runs/52523155806): **success**.
+  - [Repository Intelligence Tests · run #255](https://github.com/NINO-MARIO/NINO/actions/runs/52523155600): **success**.
+  - [House / Doraemon · run #4900](https://github.com/NINO-MARIO/NINO/actions/runs/52523155362): **success**.
+  - [PR Freshness Watchdog · run #2090](https://github.com/NINO-MARIO/NINO/actions/runs/52523156106): **success**.
+  - Duplicate `NINO Realtime Status Bot` push run `52523155348`: **cancelled**, not a pass. The Doraemon report job in the House run succeeded.
+- Emulator validation: **NOT RUN / not evidenced** for this exact source SHA in the inspected push-run inventory. Physical ARM64 device install/upgrade: **NOT PERFORMED**. CI build/signing/publication does not establish real-device installation or upgrade behavior.
+- Build output status: both releases are GitHub **prereleases**, not stable releases.
+- Host shell/local checkout: **NOT_AVAILABLE** in this session. Build/test evidence came from GitHub Actions; release names, assets, sizes and SHA-256 digests were checked against GitHub release metadata.
+- This is an application-source build checkpoint. The follow-up documentation-only checkpoint PR does not imply a new application build.
+
 ## Latest verified application-source build — 2026-12-28 (PR #524 merge)
 
 - Repository: `NINO-MARIO/NINO`.
