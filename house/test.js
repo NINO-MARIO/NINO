@@ -41,11 +41,8 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.ok(!workflowRunBlock.includes('- NINO Realtime Status Bot'), 'Doraemon must not subscribe to its own completion event');
   assert.ok(!workflowRunBlock.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to the House consumer');
   assert.match(workflow, /check_run:\\n    types: \\[created, completed, rerequested, requested_action\\]/, 'external check-run activity must be observed from creation through completion');
-  assert.ok(workflow.includes("github.event.check_run.name != 'NINO Realtime Status Bot'"), 'Doraemon must ignore its own check run');
   assert.ok(workflow.includes("github.event.workflow_run.name != 'NINO Realtime Status Bot'"), 'Doraemon must ignore its own workflow completion');
-  for (const name of ['house', 'Terminal Agent browser integration', 'บ้านของ Claude — รายงานจากโดราเอมอน']) {
-    assert.ok(workflow.includes("github.event.check_run.name != '" + name + "'"), 'Doraemon must ignore House check run ' + name + ' to prevent feedback loops');
-  }
+  assert.ok(workflow.includes("github.event.check_run.app.slug != 'github-actions'"), 'Doraemon must ignore Actions-owned check runs; workflow_run is the canonical workflow lifecycle source');
   assert.strictEqual((workflowRunBlock.match(/^\\s+- /gm) || []).length, 20, 'Doraemon must subscribe to all 20 non-House, non-Doraemon workflows');
   assert.match(workflow, /branch_protection_rule: \\{\\}/, 'branch protection changes must be observed');
   assert.match(workflow, /pull_request_review:\n    types: \[submitted, edited, dismissed\]/, 'review decisions must be recorded');
