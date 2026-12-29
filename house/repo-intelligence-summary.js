@@ -3,6 +3,7 @@
 
 const FEED_URL = 'https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json';
 const MAIN_REF_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/git/ref/heads/main';
+const PULLS_URL = 'https://api.github.com/repos/NINO-MARIO/NINO/pulls?state=open&per_page=100';
 const MAX_AGE_MS = 5 * 60 * 1000;
 const MAX_FUTURE_SKEW_MS = 60 * 1000;
 
@@ -40,7 +41,52 @@ function classifySnapshot(data, liveMainSha, nowMs) {
   if (ageMs > MAX_AGE_MS) return { status: 'STALE', reason: 'Feed is older than the five-minute freshness window.', ageMs };
   return { status: 'LIVE', reason: 'Feed matches live Main and is within the freshness window.', ageMs };
 }
-function formatSummary(data, verdict) {
+function validSha(value) {
+  return /^[0-9a-f]{40}$/.test(String(value || ''));
+}
+function reconcilePrInventory(feedPrs, livePulls, feedStatus) {
+  const byNumber = Object.create(null);
+  if (!Array.isArray(feedPrs) || !Array.isArray(livePulls)) {
+    return { status: 'UNKNOWN', byNumber };
+  }
+  const liveByNumber = new Map();
+  let unknown = feedStatus !== 'Verified';
+  for (const live of livePulls) {
+    if (!live || !Number.isInteger(Number(live.number)) || !live.head || !validSha(live.head.sha)) {
+      unknown = true;
+      continue;
+    }
+    liveByNumber.set(String(live.number), live);
+  }
+  const feedSeen = new Set();
+  let mismatch = false;
+  for (const pr of feedPrs) {
+    if (!pr || !Number.isInteger(Number(pr.number)) || !validSha(pr.head_sha)) {
+      unknown = true;
+      continue;
+    }
+    const key = String(pr.number);
+    feedSeen.add(key);
+    const live = liveByNumber.get(key);
+    if (!live) {
+      byNumber[key] = { status: 'NOT OPEN OR UNKNOWN', liveHead: null };
+      mismatch = true;
+    } else if (pr.head_sha !== live.head.sha) {
+      byNumber[key] = { status: 'STALE HEAD', liveHead: live.head.sha };
+      mismatch = true;
+    } else {
+      byNumber[key] = { status: 'CURRENT', liveHead: live.head.sha };
+    }
+  }
+  for (const [key, live] of liveByNumber) {
+    if (!feedSeen.has(key)) {
+      byNumber[key] = { status: 'MISSING FROM FEED', liveHead: live.head.sha };
+      mismatch = true;
+    }
+  }
+  return { status: mismatch ? 'OUT OF SYNC' : unknown ? 'UNKNOWN' : 'VERIFIED', byNumber };
+}
+function formatSummary(data, verdict, livePulls) {
   const lines = [
     '### โดราเอมอน · Repository Intelligence',
     '_แหล่งข้อมูล: NINO Realtime Status Bot → Live Feed; รายงานนี้ถูกรวมอยู่ใน House Summary เดิม ไม่ใช่ระบบแจ้งเตือนชุดใหม่_',
@@ -59,17 +105,27 @@ function formatSummary(data, verdict) {
     (Number.isFinite(coverage.total_domains) ? coverage.total_domains : 'Unknown') + ' domains');
   const prs = data.pull_requests || {};
   const prItems = Array.isArray(prs.data) ? prs.data : null;
-  lines.push('- **Open PR inventory:** ' + markdownText(prs.status || 'Unknown') + ' · ' +
+  const prReconciliation = reconcilePrInventory(prItems, livePulls, prs.status);
+  lines.push('- **Open PR inventory (feed):** ' + markdownText(prs.status || 'Unknown') + ' · ' +
     (prs.status === 'Verified' && Array.isArray(prItems) ? prItems.length : 'Unknown') + ' รายการ');
+  lines.push('- **Live PR head reconciliation:** ' + prReconciliation.status + ' (เทียบด้วย PR head SHA ไม่ใช่เลข PR อย่างเดียว)');
   if (Array.isArray(prItems)) prItems.slice(0, 10).forEach(pr => {
+    if (!pr || typeof pr !== 'object') {
+      lines.push('- **PR entry:** UNKNOWN — invalid feed record');
+      return;
+    }
+    const live = prReconciliation.byNumber[String(pr.number)] || { status: 'UNKNOWN', liveHead: null };
     const checks = pr.exact_head_checks || {};
     const link = safeUrl(pr.url);
     const title = '#' + markdownText(pr.number, 12) + ' ' + markdownText(pr.title, 180);
-    const checkText = markdownText(checks.status || 'Unknown') +
-      (Number.isFinite(checks.failed) ? ' · failed ' + checks.failed : '') +
-      (Number.isFinite(checks.incomplete) ? ' · incomplete ' + checks.incomplete : '');
+    const checkText = live.status === 'CURRENT'
+      ? markdownText(checks.status || 'Unknown') +
+        (Number.isFinite(checks.failed) ? ' · failed ' + checks.failed : '') +
+        (Number.isFinite(checks.incomplete) ? ' · incomplete ' + checks.incomplete : '')
+      : 'NOT CURRENT — live head verification ' + live.status;
     lines.push('- ' + (link ? '[' + title + '](' + link + ')' : title) +
-      ' — exact-head checks: **' + checkText + '** · head ' + clean(pr.head_sha || 'Unknown', 64));
+      ' — head: **' + live.status + '** · exact-head checks: **' + checkText + '** · feed head ' +
+      clean(pr.head_sha || 'Unknown', 64) + ' · live head ' + clean(live.liveHead || 'Unknown', 64));
   });
   const runs = data.workflow_runs && data.workflow_runs.data && data.workflow_runs.data.items;
   if (Array.isArray(runs)) {
@@ -101,16 +157,21 @@ async function fetchJson(url, token) {
 }
 async function main() {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
-  const results = await Promise.allSettled([fetchJson(FEED_URL, ''), fetchJson(MAIN_REF_URL, token)]);
+  const results = await Promise.allSettled([
+    fetchJson(FEED_URL, ''),
+    fetchJson(MAIN_REF_URL, token),
+    fetchJson(PULLS_URL, token),
+  ]);
   const feed = results[0].status === 'fulfilled' ? results[0].value : null;
   const mainRef = results[1].status === 'fulfilled' ? results[1].value : null;
+  const livePulls = results[2].status === 'fulfilled' ? results[2].value : null;
   const liveMainSha = mainRef && mainRef.object && mainRef.object.sha;
   const verdict = classifySnapshot(feed, liveMainSha, Date.now());
   if (results[0].status === 'rejected') verdict.reason = 'Live Feed unavailable: ' + clean(results[0].reason && results[0].reason.message);
   else if (results[1].status === 'rejected') verdict.reason = 'Live Main verification unavailable: ' + clean(results[1].reason && results[1].reason.message);
-  process.stdout.write(formatSummary(feed, verdict) + '\n');
+  process.stdout.write(formatSummary(feed, verdict, livePulls) + '\n');
 }
 if (require.main === module) main().catch(error => {
-  process.stdout.write(formatSummary(null, { status: 'UNKNOWN', reason: clean(error.message) }) + '\n');
+  process.stdout.write(formatSummary(null, { status: 'UNKNOWN', reason: clean(error.message) }, null) + '\n');
 });
-module.exports = { classifySnapshot, formatSummary, MAX_AGE_MS, MAX_FUTURE_SKEW_MS };
+module.exports = { classifySnapshot, formatSummary, reconcilePrInventory, MAX_AGE_MS, MAX_FUTURE_SKEW_MS };
