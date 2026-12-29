@@ -48,8 +48,29 @@ async function runStatusDashboardBrowserTest(){
   await page.getByRole('button',{name:'บันทึกไฟล์ SVG'}).click();
   const download=await downloadPromise;
   assert.equal(download.suggestedFilename(),'nino-status-dashboard.svg');
+
+  const {buildRepositoryIntelligenceDashboard}=require('../tools/repo-intelligence-dashboard.js');
+  const fs=require('node:fs'),os=require('node:os');
+  const bundleDir=fs.mkdtempSync(path.join(os.tmpdir(),'nino-repo-dashboard-'));
+  try{
+   const snapshot={schema_version:1,repository:{full_name:'NINO-MARIO/NINO',html_url:'https://github.com/NINO-MARIO/NINO'},observed_at:'2026-12-29T04:45:00Z',snapshot_main_sha:'a'.repeat(40),main_consistency:{status:'Verified',stable:true},coverage:{completeness:'Partial',verified_domains:13,total_domains:19},domains:{pull_requests:{status:'Verified',count:1}},pull_requests:{status:'Verified',data:[{number:531,title:'Repository Intelligence',url:'https://github.com/NINO-MARIO/NINO/pull/531',ancestry:{status:'ahead',ahead_by:73,behind_by:0},exact_head_checks:{status:'In progress',total:21}}]},main_checks:{status:'Verified',check_runs:[{name:'CI',status:'completed',conclusion:'success',html_url:'https://github.com/NINO-MARIO/NINO/actions/runs/1'}]},workflow_runs:{status:'Verified',data:{items:[]}},local_ledgers:{bugs_worms:{active:[{id:'BUG-STATUS-001',type:'bug',status:'fix_in_progress',summary:'Dashboard integration'}]}},agent_runtime:{status:'Unknown',live_configured_agent_count:null,active_count:null,inventory_complete:false}};
+   const generated=buildRepositoryIntelligenceDashboard(snapshot,{outputDir:bundleDir});
+   const generatedPage=await browser.newPage({viewport:{width:1280,height:900}});
+   await generatedPage.goto(pathToFileURL(generated.htmlPath).href);
+   await generatedPage.waitForFunction(()=>{const i=document.querySelector('#svg-image');return i&&i.complete&&i.naturalWidth>0&&document.querySelector('#message').textContent.includes('Preview rendered');});
+   assert.ok(await generatedPage.locator('#preview-view').isVisible(),'bundled report opens directly on the rendered dashboard');
+   assert.ok(!(await generatedPage.locator('#source-view').isVisible()),'SVG source remains in its separate tab');
+   const bundledSource=await generatedPage.locator('#svg-source').innerText();
+   assert.match(bundledSource,/NINO-MARIO\/NINO Repository Intelligence/);
+   assert.match(bundledSource,/BUG-STATUS-001/);
+   assert.match(bundledSource,/Agent Runtime/);
+   assert.ok((await generatedPage.locator('#svg-image').evaluate(i=>i.naturalWidth))>0);
+   assert.ok(fs.existsSync(generated.svgPath));
+   await generatedPage.close();
+  }finally{fs.rmSync(bundleDir,{recursive:true,force:true});}
+
   assert.deepEqual(errors,[]);
-  console.log('PASS browser-rendered SVG preview, isolated source tab, JSON load, and SVG download');
+  console.log('PASS browser-rendered SVG preview, isolated source tab, JSON load, self-contained Repository Intelligence dashboard and SVG download');
  }finally{await browser.close();}
 }
 if(require.main===module)runStatusDashboardBrowserTest().catch(error=>{console.error(error);process.exitCode=1;});

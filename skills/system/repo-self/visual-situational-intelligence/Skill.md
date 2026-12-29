@@ -48,9 +48,9 @@ The canonical schema and implementation are:
 3. **Capture evidence, not raw dumps.** Normalize observations into \`observations.jsonl\`. Each observation identifies its source, timestamp, status, subject, summary, revision, and evidence reference. Record source metadata in \`source-index.json\`; record validation limits in \`validation.json\`. Do not store credentials, tokens, private keys, full unredacted logs, or unrelated personal data.
 4. **Build the status model.** Every displayed item must map to one or more observation IDs unless its status is \`Unknown\`. Do not invent totals, timestamps, checks, causes, or completion percentages. Keep facts, inferences, hypotheses, and forecasts distinguishable.
 5. **Analyze the situation.** Detect changes only when a prior verified snapshot exists. Map causal relations with evidence links and label unproven edges as hypotheses. Find stale sources, blind spots, anomalies, risks, and the actual bottleneck. Do not confuse correlation with causation.
-6. **Choose the visual form.** Prefer a compact overview, then expose timeline, dependency/causal graph, risk, and diagnostics when supported by evidence. Use responsive, accessible SVG written as XML/code. Do not call ImageGen or consume image-generation quota.
+6. **Choose the visual form.** Prefer a compact overview, then expose timeline, dependency/causal graph, risk, and diagnostics when supported by evidence. Use the repository's constrained responsive SVG renderer. For Repository Intelligence JSON, use the bundled self-contained `repo-intelligence-dashboard.html` from the same Actions artifact; it must open directly on the rendered image and keep SVG source in a separate tab. Do not call ImageGen or consume image-generation quota.
 7. **Validate before display.** Validate model references, SVG structure, XML escaping, and the absence of scripts, event handlers, external resources, \`foreignObject\`, embedded active content, or unsafe links. Compare every rendered value to the status model and its evidence. If validation fails, do not present it as verified.
-8. **Display and report.** Present the SVG/dashboard plus a concise report: command center, inspection time, verified facts, changes, blockers ordered by impact, unknowns, stale sources, confidence limits, and next safe action. Summarize evidence and decisions; never reveal private chain-of-thought.
+8. **Display and report.** Present a genuinely rendered image/dashboard when the host supports it, plus a concise report: command center, inspection time, verified facts, changes, blockers ordered by impact, unknowns, stale sources, confidence limits, and next safe action. When the chat host cannot render or attach SVG, do not paste SVG source as a code block by default: link the exact self-contained HTML dashboard from the report artifact and state that the preview must be opened there. Provide SVG source only when explicitly requested. Summarize evidence and decisions; never reveal private chain-of-thought.
 9. **Clean up only after display confirmation.** After the dashboard has actually been displayed or the host confirms delivery, remove the temporary \`evidence/\`, \`model/\`, and \`render/\` directories. Preserve only a redacted \`session-manifest.json\`, \`cleanup-policy.json\`, and \`cleanup-result.json\` audit record. If display is not confirmed, rendering fails, or evidence validation fails, do not delete the evidence needed for recovery; apply the bounded retention policy of the host runtime.
 10. **Verify cleanup.** Record which directories were removed, completion time, and the dashboard digest—not the deleted evidence contents. Never delete outside the generated \`nino-status-*/status-session\` workspace. Refuse symlink/path traversal targets.
 
@@ -74,7 +74,7 @@ Use the chain \`Source → Observation → Validation → Interpretation → Vis
 - Generate SVG from a constrained model, not raw HTML or arbitrary SVG supplied by an external source.
 - No scripts, event handlers, external images/fonts, external hrefs, \`javascript:\`, \`foreignObject\`, DTD/entities, or CSS \`url()\`.
 - Keep source data and visual presentation separate. Repair presentation code only; never alter evidence to make a chart look correct.
-- If no SVG-capable renderer exists, return the validated SVG source as code and explicitly say it has not been rendered.
+- If no SVG-capable renderer exists, do not present raw SVG as a code block by default. Return the concise text report and a direct link to the self-contained HTML dashboard in the same report artifact; say that the preview is available by opening that HTML. Return source code only when explicitly requested.
 
 ## Lifecycle and privacy
 
@@ -90,6 +90,8 @@ A subsequent status may compare with a previous snapshot only if that snapshot i
 - Live inspection occurs before any drawing.
 - Every non-Unknown visual item maps to validated evidence.
 - SVG is generated as code without ImageGen and passes safety validation.
+- Repository Intelligence artifacts include a self-contained HTML dashboard that opens directly on the rendered preview, with SVG source in a separate tab.
+- Chat hosts without SVG display support provide the dashboard HTML link instead of dumping SVG source into a code block.
 - Unknown, stale, partial, and failed states remain distinct.
 - Cleanup runs only after confirmed display, deletes only the generated session data, and leaves a minimal audit result.
 - Failure paths preserve evidence for bounded recovery.
