@@ -36,7 +36,15 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(testJob, /permissions:\n      contents: read/, 'PR test job must be read-only');
   assert.match(workflow, /pull_request_target:/, 'privileged publisher must use the base-branch workflow event');
   assert.match(workflow, /pull_request_target:\n    types: \[opened, synchronize, reopened, edited, closed\]/, 'publisher must refresh the PR entrypoint after close/merge');
-  assert.match(workflow, /workflow_run:\n    workflows: \[NINO Realtime Status Bot\]\n    types: \[completed\]/, 'House Summary must refresh after the existing Doraemon producer publishes');
+  assert.match(workflow, /workflow_run:\n    workflows:\n(?:      - .+\n)+    types: \[completed\]/, 'Doraemon must subscribe to the complete workflow inventory');
+  assert.ok(workflow.includes('NINO Realtime Status Bot') === false, 'Doraemon must not subscribe to its own completion event');
+  assert.ok(workflow.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป') === false, 'Doraemon must not subscribe to the House consumer');
+  assert.match(workflow, /pull_request_review:\n    types: \[submitted, edited, dismissed\]/, 'review decisions must be recorded');
+  assert.match(workflow, /pull_request_review_comment:\n    types: \[created, edited, deleted\]/, 'review discussion activity must be recorded');
+  assert.match(workflow, /push:\n    branches-ignore: \[nino-live-status\]/, 'development branch pushes must be observed without a feed self-trigger loop');
+  for (const name of ['NINO Android APK', 'NINO Required CodeQL', 'NINO Repository Intelligence', 'NINO Browser, Security and Service Lab', 'NDS and MiM Rust cores (WebAssembly)', 'Script Filter Regression', 'Status Observability Ledger CI', 'NINO GitHub Workflow Quality']) {
+    assert.ok(workflow.includes('- ' + name), 'Doraemon workflow inventory is missing ' + name);
+  }
   assert.match(testJob, /github.event_name != 'workflow_run'/, 'feed-completion refresh must not rerun PR-controlled tests');
   assert.match(publisher, /github.event_name == 'workflow_run'/, 'trusted House publisher must consume Doraemon completion events');
   assert.match(workflow, /group: house-notify-\$\{\{ github.event_name \}\}/, 'PR tests and trusted publisher must not cancel each other');
