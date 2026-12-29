@@ -20,7 +20,7 @@ class WorkspaceTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "input.txt"
             source.write_bytes(("ภาษาไทย\r\n" * 100).encode("utf-8"))
-            args = type("Args", (), {"name": "thai-v1", "input": str(source), "root": str(root / "out")})()
+            args = type("Args", (), {"name": "thai-v1", "input": str(source), "root": str(root / "out"), "license": "creator-owned", "provenance": "Creator-provided local corpus"})()
             self.assertEqual(WORKSPACE.prepare(args), 0)
             manifest = json.loads((root / "out/datasets/thai-v1/manifest.json").read_text(encoding="utf-8"))
             corpus = (root / "out/datasets/thai-v1/corpus.txt").read_bytes()
