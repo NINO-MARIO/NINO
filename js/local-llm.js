@@ -240,6 +240,7 @@
   }
   function friendly(e) {
     var t = String((e && e.message) || e || '');
+    if (/CHECKSUM_UNAVAILABLE/.test(t)) return 'อุปกรณ์นี้ไม่มี Web Crypto สำหรับตรวจ SHA-256 จึงไม่โหลดโมเดลที่ยังยืนยันความถูกต้องไม่ได้';
     if (/CHECKSUM/.test(t)) return 'ไฟล์โมเดลไม่ผ่านการตรวจ SHA-256 ระบบลบสำเนาที่ผิดและจะไม่โหลดมาใช้งาน';
     if (/MODEL_SIZE/.test(t)) return 'ไฟล์โมเดลมีขนาดเกินงบที่กำหนด จึงไม่โหลดเข้า MiM';
     if (/memory|OOM|allocation|RangeError|out of/i.test(t)) return 'หน่วยความจำไม่พอสำหรับโมเดลนี้';
@@ -660,7 +661,8 @@
       messages: messages,
       max_tokens: Math.min(MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : MAX_OUT_TOKENS),
       temperature: a.temperature != null ? Number(a.temperature) : 0.7,
-      top_p: 0.9
+      top_p: 0.9,
+      abortSignal: a.signal
     }), genTimeoutMs, abandonRunner);
     if (a.signal && a.signal.aborted) throw abortErr();
     lastUsage = (res && res.usage) || null; // ถ้าตัวรันให้จำนวนโทเคนมา ใช้ค่านั้น
