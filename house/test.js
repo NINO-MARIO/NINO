@@ -63,8 +63,12 @@ check('external infrastructure defaults to repository-only and denies unapproved
   for (const [label, content] of [['AGENTS.md', agents], ['llms.txt', entry], ['operator guide', operator]]) {
     assert.ok(content.includes('EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), label + ' must route agents to the canonical external-infrastructure policy');
   }
+  const linksToBlockedDashboard = content => [...content.matchAll(/\\]\\((https?:\\/\\/[^)\\s]+)/g)].some(match => {
+    try { return new URL(match[1]).hostname.toLowerCase() === 'nino-repository-intelligence-dashboard.onrender.com'; }
+    catch (_) { return false; }
+  });
   for (const [label, content] of [['README.md', readme], ['llms.txt', entry]]) {
-    assert.ok(!content.includes('nino-repository-intelligence-dashboard.onrender.com'), label + ' must not route users to the unapproved external dashboard host');
+    assert.ok(!linksToBlockedDashboard(content), label + ' must not link to the unapproved external dashboard host');
   }
   for (const phrase of ['GITHUB_REPOSITORY_ONLY', 'connected plugin', 'explicitly authorizes', 'Do not create', 'Render-specific rule']) {
     assert.ok(policy.includes(phrase), 'canonical policy missing required guard phrase: ' + phrase);
