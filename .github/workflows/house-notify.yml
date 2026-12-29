@@ -41,8 +41,7 @@ jobs:
 
       - name: เทสต์กฎของบ้าน
         run: node house/test.js
-      - name: Doraemon meaningful-activity regression
-        run: node tools/status-change-detector.test.js
+      # house/test.js already loads status-change-detector.test.js; run it once in the canonical suite.
       - name: Perspective Log and call-budget regression tests
         run: node house/perspective-log.test.js
       - name: Honey Room admission model regression tests
