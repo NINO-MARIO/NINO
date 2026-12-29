@@ -180,7 +180,11 @@
     const text = String(raw == null ? '' : raw).trim();
     if (!text) return legacyHandleLive.call(this, raw);
     const dispatcher = NINO.SpecialistDispatcher;
-    if (!dispatcher || typeof dispatcher.dispatch !== 'function') return localLanguageReply(this, text, this._specialistBridgeTurn || 0);
+    if (!dispatcher || typeof dispatcher.dispatch !== 'function') {
+      const fallbackTurn = (this._specialistBridgeTurn || 0) + 1;
+      this._specialistBridgeTurn = fallbackTurn;
+      return localLanguageReply(this, text, fallbackTurn);
+    }
     if (!this._specialistBridgeId) this._specialistBridgeId = 'mim-chat-' + (++instanceSequence);
     if (this._languageAbort) { try { this._languageAbort.abort(); } catch (_) { /* already closed */ } }
     const turn = (this._specialistBridgeTurn || 0) + 1;
