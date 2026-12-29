@@ -58,7 +58,7 @@ async function main(){
  const result=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,ledger:{active_bugs:[{}],active_worms:[],resolved_bugs:[],resolved_worms:[]},taskState:'present',buildState:'present'});
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
  assert.equal(result.snapshot.event_activity,null,'test collection without an event must not invent activity');
- assert.equal(result.snapshot.repository_events.status,'Verified');
+ assert.equal(result.snapshot.repository_events.status,'Partial','the bounded GitHub Events API window must never be labelled a complete event archive');
  assert.equal(result.snapshot.repository_events.data.items[0].event_id,'evt-1');
  assert.equal(Object.prototype.hasOwnProperty.call(result.snapshot.repository_events.data.items[0],'body'),false);
  const eventResult=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,eventActivity:commentEvent});
