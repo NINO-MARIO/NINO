@@ -110,6 +110,76 @@ class WorkspaceTests(unittest.TestCase):
                 WORKSPACE.prepare_dialogue(args)
             self.assertEqual(first_hashes, {name: spec["sha256"] for name, spec in manifest["splits"].items()})
 
+    def test_prepare_dialogue_requires_approved_teacher_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "teacher-dialogues.jsonl"
+            rows = []
+            for index in range(10):
+                rows.append(json.dumps({
+                    "messages": [
+                        {"role": "user", "content": "Teacher prompt %d" % index},
+                        {"role": "assistant", "content": "Verified answer %d" % index}
+                    ],
+                    "metadata": {
+                        "source_type": "teacher_synthetic",
+                        "teacher_provider": "OpenAI",
+                        "teacher_model": "GPT-6",
+                        "prompt_template_version": "mim-teacher-v1",
+                        "generated_at": "2026-12-30T00:00:00Z",
+                        "rubric_version": "mim-constitution-v1",
+                        "validation_status": "approved",
+                        "validation_method": "human_review",
+                        "trace_kind": "public_work_trace"
+                    }
+                }, ensure_ascii=False))
+            source.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            args = type("Args", (), {
+                "name": "teacher-v1", "input": str(source), "root": str(root / "out"),
+                "license": "creator-owned", "provenance": "Creator-reviewed teacher demonstrations",
+                "exclude_private_data": True
+            })()
+            self.assertEqual(WORKSPACE.prepare_dialogue(args), 0)
+            manifest = json.loads((root / "out/datasets/teacher-v1/manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["source_types"]["teacher_synthetic"], 10)
+            self.assertEqual(len(manifest["example_provenance"]), 10)
+            self.assertEqual(manifest["example_provenance"][0]["teacher_model"], "GPT-6")
+            self.assertEqual(manifest["example_provenance"][0]["validation_status"], "approved")
+            self.assertNotIn("Teacher prompt", json.dumps(manifest))
+
+    def test_prepare_dialogue_rejects_unapproved_teacher_and_private_reasoning_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "teacher-dialogues.jsonl"
+            rows = []
+            for index in range(10):
+                rows.append(json.dumps({
+                    "messages": [
+                        {"role": "user", "content": "Question %d" % index},
+                        {"role": "assistant", "content": "Answer %d" % index}
+                    ],
+                    "metadata": {
+                        "source_type": "teacher_synthetic",
+                        "teacher_provider": "OpenAI",
+                        "teacher_model": "GPT-6",
+                        "prompt_template_version": "mim-teacher-v1",
+                        "generated_at": "2026-12-30T00:00:00Z",
+                        "rubric_version": "mim-constitution-v1",
+                        "validation_status": "needs_review",
+                        "validation_method": "human_review",
+                        "private_cot": "must never be stored"
+                    }
+                }, ensure_ascii=False))
+            source.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            args = type("Args", (), {
+                "name": "teacher-v1", "input": str(source), "root": str(root / "out"),
+                "license": "creator-owned", "provenance": "Unreviewed teacher data",
+                "exclude_private_data": True
+            })()
+            with self.assertRaisesRegex(ValueError, "private or hidden chain-of-thought"):
+                WORKSPACE.prepare_dialogue(args)
+            self.assertFalse((root / "out/datasets/teacher-v1").exists())
+
     def test_prepare_dialogue_requires_private_data_exclusion_attestation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
