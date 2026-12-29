@@ -6,6 +6,7 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited, closed]
   workflow_run:
+    workflows: [NINO Android APK, NINO Repository Intelligence, NINO Required CodeQL, PR Freshness Watchdog, NINO GitHub Workflow Quality]
     types: [requested, in_progress, completed]
   status: {}
   check_run:
