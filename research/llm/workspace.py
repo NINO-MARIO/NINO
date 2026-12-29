@@ -285,8 +285,12 @@ def train_dialogue(args):
     root = Path(args.root).expanduser().resolve()
     dataset_dir = root / "datasets" / dataset_id
     manifest = read_json(dataset_dir / "manifest.json")
-    if manifest.get("schema") != "nino-mim-dialogue-dataset-v1":
+    if manifest.get("schema") != "nino-mim-dialogue-dataset-v1" or manifest.get("dataset_id") != dataset_id:
         raise ValueError("dataset is not a prepared dialogue dataset")
+    if not str(manifest.get("source_license") or "").strip() or not str(manifest.get("source_provenance") or "").strip():
+        raise ValueError("dialogue dataset license and provenance are required")
+    if manifest.get("private_data_policy") != "local-only; private memory, chat transcripts, credentials, device identifiers, and personal files are excluded":
+        raise ValueError("dialogue dataset private-data exclusion policy is missing or altered")
     splits = {}
     for split_name in ("train", "validation", "test"):
         spec = manifest.get("splits", {}).get(split_name) or {}
@@ -389,6 +393,9 @@ def train_dialogue(args):
             remove_unused_columns=False
         )
         trainer = Trainer(model=model, args=training, train_dataset=train_data, eval_dataset=validation_data, data_collator=collator, processing_class=tokenizer)
+        # LoRA starts with a zero-initialized B matrix, so this is the untouched base-model
+        # baseline on the held-out split. It is measured before any optimizer step.
+        baseline_test_metrics = trainer.evaluate(test_data, metric_key_prefix="baseline_test")
         trainer.train()
         validation_metrics = trainer.evaluate(validation_data, metric_key_prefix="validation")
         test_metrics = trainer.evaluate(test_data, metric_key_prefix="test")
@@ -397,7 +404,7 @@ def train_dialogue(args):
         tokenizer.save_pretrained(str(adapter_dir))
         run_state["status"] = "completed"
         run_state["finished_at"] = datetime.now(timezone.utc).isoformat()
-        run_state["metrics"] = {"validation": validation_metrics, "held_out_test": test_metrics}
+        run_state["metrics"] = {"base_model_held_out_test": baseline_test_metrics, "validation": validation_metrics, "fine_tuned_held_out_test": test_metrics}
         run_state["trainable_parameters"] = sum(parameter.numel() for parameter in trainer.model.parameters() if parameter.requires_grad)
         run_state["outputs"] = sorted(str(path.relative_to(run_dir)) for path in run_dir.rglob("*") if path.is_file())
         write_json(run_manifest, run_state)
@@ -410,6 +417,148 @@ def train_dialogue(args):
         write_json(run_manifest, run_state)
         raise
 
+
+
+
+def tree_digest(directory):
+    root = Path(directory)
+    records = []
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise ValueError("adapter directory contains a symlink")
+        if path.is_file():
+            relative = path.relative_to(root).as_posix().encode("utf-8")
+            records.append(len(relative).to_bytes(4, "big") + relative + bytes.fromhex(digest(path.read_bytes())))
+    return digest(b"".join(records))
+
+
+def validate_llama_cpp_checkout(args):
+    llama_root = Path(args.llama_cpp).expanduser().resolve(strict=True)
+    if not llama_root.is_dir():
+        raise ValueError("llama.cpp path must be a directory")
+    converter = llama_root / "convert_hf_to_gguf.py"
+    quantizer = Path(args.llama_quantize).expanduser().resolve(strict=True)
+    if converter.is_symlink() or not converter.is_file():
+        raise ValueError("pinned llama.cpp checkout is missing convert_hf_to_gguf.py")
+    if quantizer.is_symlink() or not quantizer.is_file():
+        raise ValueError("llama-quantize must be a regular file")
+    try:
+        quantizer.relative_to(llama_root)
+    except ValueError as exc:
+        raise ValueError("llama-quantize must come from the pinned llama.cpp checkout") from exc
+    if not re.fullmatch(r"[0-9a-f]{40}", args.llama_cpp_revision):
+        raise ValueError("llama.cpp revision must be a full 40-character commit SHA")
+    actual_revision = subprocess.run(
+        ["git", "-C", str(llama_root), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True
+    ).stdout.strip()
+    if actual_revision != args.llama_cpp_revision:
+        raise ValueError("llama.cpp checkout does not match the requested immutable revision")
+    dirty = subprocess.run(
+        ["git", "-C", str(llama_root), "status", "--porcelain", "--untracked-files=all"],
+        check=True, capture_output=True, text=True
+    ).stdout.strip()
+    if dirty:
+        raise ValueError("llama.cpp checkout must be clean before exporting a model")
+    return llama_root, converter, quantizer
+
+
+def export_dialogue(args):
+    run_id = checked_name(args.run_id, "fine-tuning run id")
+    export_id = checked_name(args.export_id, "model export id")
+    run_dir = Path(args.root).expanduser().resolve() / "runs" / run_id
+    run_manifest = read_json(run_dir / "run.json")
+    if run_manifest.get("schema") != "nino-mim-sft-run-v1" or run_manifest.get("status") != "completed":
+        raise ValueError("only a completed LoRA training run can be exported")
+    base_model_id = run_manifest.get("base_model")
+    base_revision = run_manifest.get("base_revision")
+    if not isinstance(base_model_id, str) or not base_model_id.strip() or not re.fullmatch(r"[0-9a-f]{40}", str(base_revision or "")):
+        raise ValueError("training run does not contain a pinned base model identity")
+    adapter_dir = run_dir / "adapter"
+    adapter_config_path = adapter_dir / "adapter_config.json"
+    if not adapter_dir.is_dir() or not adapter_config_path.is_file():
+        raise ValueError("completed training run is missing its saved LoRA adapter")
+    adapter_config = read_json(adapter_config_path)
+    if adapter_config.get("base_model_name_or_path") != base_model_id:
+        raise ValueError("LoRA adapter base model does not match the training run")
+    llama_root, converter, quantizer = validate_llama_cpp_checkout(args)
+    quant_type = str(args.quant_type).upper()
+    allowed_quant_types = {
+        "Q2_K", "Q3_K_S", "Q3_K_M", "Q4_0", "Q4_K_S", "Q4_K_M",
+        "Q5_K_S", "Q5_K_M", "Q6_K", "Q8_0", "IQ2_XXS", "IQ2_XS",
+        "IQ3_XXS", "IQ3_S", "IQ4_NL", "IQ4_XS"
+    }
+    if quant_type not in allowed_quant_types:
+        raise ValueError("unsupported GGUF quantization type")
+    export_root = run_dir / "exports"
+    export_dir = export_root / export_id
+    if export_dir.exists():
+        raise FileExistsError("model exports are immutable; choose a new export id")
+    export_dir.mkdir(parents=True, exist_ok=False)
+    merged_dir = export_dir / "merged-hf"
+    fp16_path = export_dir / "model-f16.gguf"
+    output_path = export_dir / ("mim-" + export_id + "-" + quant_type.lower() + ".gguf")
+    export_manifest_path = export_dir / "export.json"
+    state = {
+        "schema": "nino-mim-gguf-export-v1",
+        "export_id": export_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "status": "running",
+        "run_id": run_id,
+        "base_model": base_model_id,
+        "base_revision": base_revision,
+        "adapter_sha256": tree_digest(adapter_dir),
+        "llama_cpp_revision": args.llama_cpp_revision,
+        "quantization": quant_type,
+        "outputs": []
+    }
+    write_json(export_manifest_path, state)
+    try:
+        try:
+            import torch
+            from peft import PeftModel
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError("GGUF export requires optional torch, transformers, and peft packages") from exc
+        dtype = torch.float16
+        tokenizer = AutoTokenizer.from_pretrained(base_model_id, revision=base_revision)
+        base_model = AutoModelForCausalLM.from_pretrained(
+            base_model_id, revision=base_revision, torch_dtype=dtype, low_cpu_mem_usage=True
+        )
+        peft_model = PeftModel.from_pretrained(base_model, str(adapter_dir), is_trainable=False)
+        merged_model = peft_model.merge_and_unload(safe_merge=True)
+        merged_model.save_pretrained(str(merged_dir), safe_serialization=True, max_shard_size=args.max_shard_size)
+        tokenizer.save_pretrained(str(merged_dir))
+        subprocess.run(
+            [sys.executable, str(converter), str(merged_dir), "--outfile", str(fp16_path), "--outtype", "f16"],
+            check=True, cwd=str(llama_root)
+        )
+        if not fp16_path.is_file() or fp16_path.stat().st_size <= 0:
+            raise RuntimeError("llama.cpp conversion did not produce a valid F16 GGUF")
+        subprocess.run(
+            [str(quantizer), str(fp16_path), str(output_path), quant_type],
+            check=True, cwd=str(llama_root)
+        )
+        if not output_path.is_file() or output_path.stat().st_size <= 0:
+            raise RuntimeError("llama-quantize did not produce a valid GGUF artifact")
+        state["status"] = "completed"
+        state["finished_at"] = datetime.now(timezone.utc).isoformat()
+        state["artifact"] = output_path.name
+        state["artifact_bytes"] = output_path.stat().st_size
+        state["artifact_sha256"] = digest(output_path.read_bytes())
+        state["outputs"] = [output_path.name]
+        write_json(export_manifest_path, state)
+        import shutil
+        shutil.rmtree(merged_dir, ignore_errors=True)
+        fp16_path.unlink(missing_ok=True)
+        print(json.dumps(state, ensure_ascii=False, indent=2))
+        return 0
+    except Exception as exc:
+        state["status"] = "failed"
+        state["error"] = (type(exc).__name__ + ": " + str(exc))[:500]
+        state["finished_at"] = datetime.now(timezone.utc).isoformat()
+        write_json(export_manifest_path, state)
+        raise
 
 
 def parser():
@@ -460,6 +609,15 @@ def parser():
     td.add_argument("--lr", type=float, default=2e-4)
     td.add_argument("--seed", type=int, default=42)
     td.set_defaults(func=train_dialogue)
+    ex = sub.add_parser("export-dialogue", help="merge a completed LoRA adapter and convert it to a pinned llama.cpp GGUF")
+    ex.add_argument("--run-id", required=True)
+    ex.add_argument("--export-id", required=True)
+    ex.add_argument("--llama-cpp", required=True, help="clean local llama.cpp checkout")
+    ex.add_argument("--llama-cpp-revision", required=True, help="full 40-character immutable llama.cpp commit SHA")
+    ex.add_argument("--llama-quantize", required=True, help="llama-quantize binary inside that checkout")
+    ex.add_argument("--quant-type", default="Q4_K_M")
+    ex.add_argument("--max-shard-size", default="2GB")
+    ex.set_defaults(func=export_dialogue)
     return p
 
 
