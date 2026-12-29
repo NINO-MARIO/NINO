@@ -1,9 +1,9 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-29T07:45:26.460Z
-- Main SHA: 4b3119e150c821c3a40dee7c8bc9fde152a9208c
-- Main consistency: **Verified** (initial 4b3119e150c821c3a40dee7c8bc9fde152a9208c; rechecked 4b3119e150c821c3a40dee7c8bc9fde152a9208c)
+- Observed UTC: 2026-12-29T07:46:21.084Z
+- Main SHA: 9a1b5b47002d769cd3b00c1157bceab53c49b34a
+- Main consistency: **Verified** (initial 9a1b5b47002d769cd3b00c1157bceab53c49b34a; rechecked 9a1b5b47002d769cd3b00c1157bceab53c49b34a)
 - Coverage: **Partial**
 
 ## Domain coverage
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 8 |
+| main_checks | **Verified** | 9 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
 | agent_runtime | **Unknown** — Agent Sentinel status endpoint and operator credential are not configured. | — |
@@ -47,29 +47,31 @@
 
 ## Recent workflow job details
 
-- Run #52475473121 NINO Realtime Status Bot [4b3119e]: queued/pending
-- Run #52475471614 NINO Realtime Status Bot [4b3119e]: queued/pending
-- Run #52475463744 NINO Realtime Status Bot [4b3119e]: pending/pending
-- Run #52475461848 NINO Realtime Status Bot [4b3119e]: completed/cancelled
-- Run #52475460610 NINO Realtime Status Bot [4b3119e]: completed/cancelled
-- Run #52475458981 NINO Realtime Status Bot [4b3119e]: completed/cancelled
-- Run #52475458455 NINO Realtime Status Bot [4b3119e]: completed/cancelled
-- Run #52475457148 NINO Realtime Status Bot [4b3119e]: completed/cancelled
-- Run #52475449819 บ้านของ Claude: แจ้งเตือนสถานะรีโป [4b3119e]: queued/pending
-- Run #52475449766 NINO Realtime Status Bot [4b3119e]: completed/cancelled
-- Run #52475449705 NINO Required CodeQL [4b3119e]: in_progress/pending
-- Run #52475449703 NINO Repository Intelligence [4b3119e]: in_progress/pending
-- Run #52475449701 PR Freshness Watchdog [4b3119e]: in_progress/pending
-- Run #52475449698 NINO Android APK [4b3119e]: in_progress/pending
-- Run #52475441951 PR Freshness Watchdog [deb8377]: completed/cancelled; non-success jobs: PR base freshness and drift scan=cancelled
-- Run #52475441939 NINO Android APK [deb8377]: queued/pending
-- Run #52475441871 NINO Repository Intelligence [deb8377]: completed/cancelled; non-success jobs: Collect evidence and publish repository status=cancelled
-- Run #52475441846 NINO Realtime Status Bot [deb8377]: in_progress/pending
-- Run #52475441837 บ้านของ Claude: แจ้งเตือนสถานะรีโป [deb8377]: completed/cancelled; non-success jobs: house=cancelled, Terminal Agent browser integration=cancelled
-- Run #52475441804 NINO Required CodeQL [deb8377]: completed/cancelled; non-success jobs: CodeQL (javascript-typescript)=cancelled
+- Run #52475584790 NINO Realtime Status Bot [9a1b5b4]: pending/pending
+- Run #52475567044 NINO Realtime Status Bot [9a1b5b4]: in_progress/pending
+- Run #52475563139 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52475562800 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52475555989 NINO Android APK [9a1b5b4]: in_progress/pending
+- Run #52475555931 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
+- Run #52475555919 NINO Repository Intelligence [9a1b5b4]: in_progress/pending
+- Run #52475555858 NINO Required CodeQL [9a1b5b4]: in_progress/pending
+- Run #52475555842 PR Freshness Watchdog [9a1b5b4]: completed/success
+- Run #52475555757 บ้านของ Claude: แจ้งเตือนสถานะรีโป [9a1b5b4]: in_progress/pending
+- Run #52475548829 NINO GitHub Workflow Quality [0273224]: in_progress/pending
+- Run #52475548776 บ้านของ Claude: แจ้งเตือนสถานะรีโป [0273224]: completed/cancelled
+- Run #52475548766 NINO Repository Intelligence [0273224]: completed/cancelled; non-success jobs: Collect evidence and publish repository status=cancelled
+- Run #52475548689 PR Freshness Watchdog [0273224]: completed/cancelled; non-success jobs: PR base freshness and drift scan=cancelled
+- Run #52475548664 NINO Required CodeQL [0273224]: completed/cancelled
+- Run #52475548627 NINO Realtime Status Bot [0273224]: completed/cancelled
+- Run #52475526054 NINO Realtime Status Bot [4b3119e]: completed/cancelled
+- Run #52475499371 NINO Realtime Status Bot [4b3119e]: completed/failure; non-success jobs: NINO Realtime Status Bot=failure
+- Run #52475488696 NINO Realtime Status Bot [4b3119e]: completed/cancelled
+- Run #52475478893 NINO Realtime Status Bot [4b3119e]: completed/cancelled
+- Artifact nino-repository-intelligence-52475449703-1; 354199 bytes; expired=false; digest sha256:f6af307a8f507eaff7feff8359ecde75a20d8f895ffe4c9575ad6a78ee26e9d3
 - Artifact NINO-web-bundle; 34602712 bytes; expired=false; digest sha256:dba669afb180451eaf3ebb9fbda6e0a83b38cb87638297c3d90b0f625cd9f15c
 - Artifact NINO-apk; 63261473 bytes; expired=false; digest sha256:2299bdef53fb54f41524f2eebf33a54871b0ef4d3d4c5834329f503a00f7c97e
 - Artifact nino-live-status-52472252663-1; 112458 bytes; expired=false; digest sha256:7d9ecb3b59ae9114c64b7c1228efdef6d930220d729ddd95b66a385291953923
+- Artifact nino-live-status-52475441846-1; 134764 bytes; expired=false; digest sha256:aa3d9c57de9939c2509ed3404a989bc2edccc3da8d3bb93a7444aaeddbc74c91
 - Artifact nino-repository-intelligence-52471801563-1; 305340 bytes; expired=false; digest sha256:adfbabed862fb7c8709f1c7d43e3bbe4127c851b8c68d25972dc465b95005ecc
 - Artifact NINO-web-bundle; 34602229 bytes; expired=false; digest sha256:75f593d00da69963644597e9577199820bc72a0f801655df406e0be790729e52
 - Artifact nino-live-status-52472348124-1; 115177 bytes; expired=false; digest sha256:b27b986853105038e5afdeb881b8729dc7cfe0bc1fe831310a5a9fd453514274
@@ -85,8 +87,6 @@
 - Artifact nino-repository-intelligence-52472021333-1; 304142 bytes; expired=false; digest sha256:e9a553bd014df0658fd0f3476ab758e59ae03a43be12b98c16cd8c37767cd9ef
 - Artifact NINO-web-bundle; 34602776 bytes; expired=false; digest sha256:7b21b3dec1ffb208397a2600cac16f3113b38a5750c56dd27b9249c272b65bb1
 - Artifact nino-live-status-52472011458-1; 114235 bytes; expired=false; digest sha256:7bd8b48eee95eb4e9b0fff24d70773efc57f5e2e5a50be355bdfaefbf4436aa2
-- Artifact nino-live-status-52473448519-1; 115796 bytes; expired=false; digest sha256:24720464dfbbc73f16de72ea767ebcfdaa8d0de959e1197c9c423f64f7aadd5d
-- Artifact nino-live-status-52472495283-1; 115767 bytes; expired=false; digest sha256:6355ee0112f5edb75043974a28e878106744862f7ffdd475dc6f90c5b2960e2f
 - Release web-fe98300 NINO web v1.0.1 · run 2875; published 2026-12-29T05:47:03Z; assets 3
 - Release web-d6e97d9 NINO web v1.0.1 · run 2851; published 2026-12-29T03:26:35Z; assets 3
 - Release web-d3e2e1c NINO web v1.0.1 · run 2872; published 2026-12-29T05:09:57Z; assets 3
@@ -97,14 +97,15 @@
 - Release web-399a182 NINO web v1.0.1 · run 2816; published 2026-12-29T01:56:58Z; assets 3
 - Release web-2b01688 NINO web v1.0.1 · run 2879; published 2026-12-29T06:38:29Z; assets 3
 - Release web-0d61635 NINO web v1.0.1 · run 2878; published 2026-12-29T06:38:37Z; assets 3
-- Main check Collect evidence and publish repository status: in_progress / pending
-- Main check CodeQL (javascript-typescript): in_progress / pending
-- Main check house: queued / pending
 - Main check Terminal Agent browser integration: in_progress / pending
-- Main check PR base freshness and drift scan: in_progress / pending
+- Main check house: in_progress / pending
+- Main check CodeQL (javascript-typescript): in_progress / pending
+- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check Collect evidence and publish repository status: in_progress / pending
+- Main check PR base freshness and drift scan: completed / success
 - Main check nds-core / Rust cores (native tests + WebAssembly): in_progress / pending
-- Main check Decide what to build: in_progress / pending
 - Main check Static checks and tests: in_progress / pending
+- Main check Decide what to build: completed / success
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
@@ -116,7 +117,7 @@
 - [worm/high] WORM-HOUSE-RUNTIME-OBSERVABILITY-001 (confirmed): House status can appear complete while it has no authenticated live-agent registry; the checked-in state snapshot is stale and does not enumerate active runtime instances. Next: Connect authenticated privacy-safe heartbeat collection for every real runtime instance; verify identity, capabilities, last-seen time and egress before classifying any actor.
 - Agent runtime inventory: **Unknown**; configured keys Unknown; fresh key-authenticated instances Unknown; complete inventory: **No**; active total: **Unknown**.
 - Agent Sentinel: Agent Sentinel status endpoint and operator credential are not configured.
-- Main snapshot consistency: **Verified** — final read 4b3119e150c821c3a40dee7c8bc9fde152a9208c.
+- Main snapshot consistency: **Verified** — final read 9a1b5b47002d769cd3b00c1157bceab53c49b34a.
 
 ## Blind spots
 - protection is inaccessible or unavailable; count/state is Unknown, not zero.
