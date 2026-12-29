@@ -118,11 +118,11 @@ check('API 34/35 emulator diagnostics are not required for the production APK me
   const diagnostics = ['Build sim APK and run on emulator (API 34)', 'Build sim APK and run on emulator (API 35)']
     .map(name => run(name, 'completed', 'failure'));
   assert.strictEqual(judge(allRequired().concat(diagnostics)).ok, true);
-  assert.ok(REQUIRED_CHECKS.includes('Android local unit tests (PR only)'),
-    'local Android unit tests remain required; only API 34/35 emulator diagnostics are optional');
+  assert.ok(!REQUIRED_CHECKS.includes('Android local unit tests (PR only)'),
+    'local Android unit tests are a mandatory step inside the Android APK job, not a standalone check-run');
   assert.ok(REQUIRED_CHECKS.includes('Android APK'));
-  assert.strictEqual(judge(allRequired().filter(x => x.name !== 'Android local unit tests (PR only)')).ok, false,
-    'missing Android local unit tests must block');
+  assert.strictEqual(judge(allRequired().filter(x => x.name !== 'Android APK')).ok, false,
+    'missing Android APK (which includes the local unit test step) must block');
 });
 check('any observed NDS workflow result requires the complete browser and real-core matrix', () => {
   assert.strictEqual(NDS_REQUIRED_CHECKS.length, 6);
