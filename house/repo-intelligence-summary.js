@@ -10,7 +10,11 @@ function clean(value, limit) {
   return String(value == null ? '' : value).replace(/[\r\n]+/g, ' ').replace(/[|<>]/g, ' ').trim().slice(0, limit || 240);
 }
 function markdownText(value, limit) {
-  return clean(value, limit).replace(/[\\*_{}\\[\\]()#+.!|~>-]/g, '\\\\function safeUrl(value) {').replace(/\\u0060/g, '\\\\`');
+  return clean(value, limit)
+    .replace(/[\\*_{}\[\]()#+.!|~>-]/g, '\\$&')
+    .replace(/\u0060/g, '\\`');
+}
+function safeUrl(value) {').replace(/\\u0060/g, '\\\\`');
 }
 function safeUrl(value) {
   try {
