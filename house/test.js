@@ -47,8 +47,8 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(publisher, /LIVE_PR_HEAD_SHA/, 'publisher must verify the exact current PR head');
   assert.ok(publisher.includes('if [ "${{ github.event_name }}" = "pull_request_target" ]; then'), 'report collection must verify PR head on the trusted event');
   assert.match(publisher, /ทางเข้า Agent/, 'report must expose the canonical agent entrypoint');
-  assert.match(publisher, /AGENTS\\.md/, 'agent entrypoint must link the repository instructions');
-  assert.match(publisher, /actions\\/workflows\\/house-notify\\.yml/, 'agent entrypoint must link the canonical House Summary workflow');
+  assert.ok(publisher.includes('AGENTS.md'), 'agent entrypoint must link the repository instructions');
+  assert.ok(publisher.includes('actions/workflows/house-notify.yml'), 'agent entrypoint must link the canonical House Summary workflow');
   const doraemonWorkflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'realtime-status-bot.yml'), 'utf8');
   assert.ok(!doraemonWorkflow.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to House completion and create a workflow loop');
   assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
