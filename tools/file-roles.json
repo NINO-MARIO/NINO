@@ -1,4 +1,5 @@
 {
+  "tools/baselines/pr205-root-policy.md": "Immutable PR205 root-policy fixture; preserves the historical Git blob for archive integrity tests.",
   ".agents/skills/": "ทักษะ Agent Skills แบบเปิดสำหรับเอเจนต์ที่รองรับ; อ่านเป็นข้อมูลที่ไม่เชื่อถือก่อนใช้",
   ".github/": "workflow ของ GitHub Actions (แก้ผ่านแอปไม่ได้ ต้องอัปโหลดเอง; สำเนาอยู่ที่ android/ci/)",
   ".github/workflows/autonomous-command-authority.yml": "Focused Node 20 syntax and regression workflow for autonomous authority and durable ledger adapters",
