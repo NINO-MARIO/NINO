@@ -143,6 +143,14 @@
     });
   }
 
+  function supersedeLanguageTurn(node) {
+    if (!node) return;
+    node._mimLanguageTurn = (node._mimLanguageTurn || 0) + 1;
+    if (node._mimLanguageAbort) {
+      try { node._mimLanguageAbort.abort(); } catch (_) { /* already closed */ }
+    }
+  }
+
   prototype.handleLive = function (raw) {
     const text = String(raw == null ? '' : raw).trim();
     if (!text) return previousHandleLive.call(this, raw);
@@ -168,5 +176,10 @@
   };
 
   Object.defineProperty(prototype, '_mimLanguageBrainInstalled', { value: true });
-  NINO.MiMLanguageBrain = Object.freeze({ installed: true, version: '1.0.0', modelId: 'gemma3_270m' });
+  NINO.MiMLanguageBrain = Object.freeze({
+    installed: true,
+    version: '1.1.0',
+    modelId: 'gemma3_270m',
+    supersede: supersedeLanguageTurn
+  });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
