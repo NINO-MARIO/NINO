@@ -179,9 +179,19 @@
   function abortErr() { var e = new Error('ยกเลิกการตอบแล้ว'); e.name = 'AbortError'; return e; }
   function mb(bytes) { return Math.round(bytes / 1000000); }
 
-  function consented() {
-    try { return localStorage.getItem(KEY_CONSENT) === MODEL.id; } catch (e) { return false; }
+  function consentedFor(id) {
+    try { return localStorage.getItem(KEY_CONSENT) === id; } catch (e) { return false; }
   }
+  function consented() { return consentedFor(MODEL.id); }
+  function interruptedFor(id) {
+    try {
+      var s = ss(), raw = s && s.getItem(KEY_INTERRUPTED);
+      if (!raw) return false;
+      var marker = JSON.parse(raw);
+      return !!(marker && marker.id === id);
+    } catch (e) { return false; }
+  }
+  function canAutoLoadFor(id) { return consentedFor(id) && !interruptedFor(id) && !memoryReason(); }
   function setConsent(v) {
     try { if (v) localStorage.setItem(KEY_CONSENT, MODEL.id); else localStorage.removeItem(KEY_CONSENT); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ }
   }
@@ -840,6 +850,8 @@
     enabled: enabled,
     interrupted: interrupted,
     canAutoLoad: canAutoLoad,
+    canAutoLoadFor: canAutoLoadFor,
+    consentedFor: consentedFor,
     ensureReady: function (userConfirmed) {
       if (isReady()) return Promise.resolve(true);
       if (userConfirmed === true) { setConsent(true); clearInterrupted(); }
