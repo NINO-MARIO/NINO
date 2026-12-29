@@ -113,6 +113,28 @@ class WorkspaceTests(unittest.TestCase):
                 WORKSPACE.prepare_dialogue(args)
             self.assertEqual(first_hashes, {name: spec["sha256"] for name, spec in manifest["splits"].items()})
 
+    def test_prepare_dialogue_requires_explicit_source_type(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "dialogues.jsonl"
+            rows = []
+            for index in range(10):
+                rows.append(json.dumps({
+                    "messages": [
+                        {"role": "user", "content": "Question %d" % index},
+                        {"role": "assistant", "content": "Answer %d" % index}
+                    ]
+                }))
+            source.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            args = type("Args", (), {
+                "name": "unattributed-v1", "input": str(source), "root": str(root / "out"),
+                "license": "creator-owned", "provenance": "Unattributed examples",
+                "exclude_private_data": True
+            })()
+            with self.assertRaisesRegex(ValueError, "unsupported source_type"):
+                WORKSPACE.prepare_dialogue(args)
+            self.assertFalse((root / "out/datasets/unattributed-v1").exists())
+
     def test_prepare_dialogue_requires_approved_teacher_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
