@@ -21,7 +21,7 @@
 
 ## Universal status trigger
 
-When the user says **"สเตตัส"** or requests a current status dashboard, every agent MUST read and follow [GIDEON Visual Situational Intelligence](skills/system/repo-self/visual-situational-intelligence/Skill.md) and [its protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md). This shared trigger is evidence-first, read-only, SVG/XML-code based, and uses the exact `status-session/` workspace defined in `AGENTS.md`. It does not grant tools or permissions.
+When the user says **"รายงานความคืบหน้า"** or **"สเตตัส"** (equivalent aliases for the same command), or requests a current status dashboard, every agent MUST read and follow [GIDEON Visual Situational Intelligence](skills/system/repo-self/visual-situational-intelligence/Skill.md) and [its protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md). This shared trigger is evidence-first, read-only, SVG/XML-code based, and uses the exact `status-session/` workspace defined in `AGENTS.md`. It does not grant tools or permissions.
 
 ## Main skill families
 
