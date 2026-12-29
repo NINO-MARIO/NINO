@@ -7,6 +7,10 @@ if ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/wo
   echo "Flux-Sim workflow must bind ANDROID_SERIAL to the explicit emulator port for bounded ADB recovery" >&2
   exit 1
 fi
+if ! grep -A 12 -F '      - name: Run Flux-Sim on Android API' "$ROOT/.github/workflows/android-sim.yml" | grep -Fq '          emulator-options: -no-window -gpu software'; then
+  echo "Flux-Sim must use the supported software renderer rather than deprecated swiftshader_indirect" >&2
+  exit 1
+fi
 source "$ROOT/tools/ci/lib/adb-guard.sh"
 # These tests use only fake adb executables; no emulator or Android API matrix is launched.
 TMP="$(mktemp -d)"
