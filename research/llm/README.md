@@ -6,6 +6,20 @@
 ส่วนที่ส่งเข้าแอปแล้ว: `ngramlm.py` (นับจำนวน), `transformer.py` (Transformer ตัวอักษร) และ `charlm.py` ผ่านสคริปต์ export
 ใช้เติมคำต่อในแถบคำแนะนำพิมพ์ของมิ้มแบบออฟไลน์เท่านั้น ไม่ใช้ตอบคำถาม ไฟล์ที่เหลือเป็นงานวิจัยล้วน
 
+## MiM local training workspace
+
+A reproducible local workspace is available in `workspace.py`. It freezes an explicitly supplied UTF-8 corpus as an immutable, checksum-verified dataset version, runs the existing NumPy character Transformer, and records a run manifest and log outside the repository by default.
+
+```sh
+python3 research/llm/workspace.py prepare --input /path/to/approved-corpus.txt --name thai-dialogue-v1
+python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai-exp-001
+python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai-exp-001 --resume --steps 8000
+```
+
+Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Dataset versions cannot be overwritten. A training run verifies the dataset SHA-256 and refuses a resume if its dataset/model configuration changes or the requested step count moves backwards. Checkpoints are the existing NumPy trainer's resumable research checkpoints.
+
+**Important limit:** this workspace trains the current character-level research Transformer and evaluates bits/character. It does not yet train an instruction-following conversational LLM, does not create a production GGUF/ONNX export, and does not by itself connect trained weights to MiM chat inference. Those require a suitable dialogue corpus, tokenizer, conversational architecture/objective, held-out dialogue evaluation, and a verified inference/export adapter. Never use private MiM memory or chat history as a training corpus.
+
 ## ไฟล์
 - `charlm.py`: โมเดลระดับตัวอักษร (MLP แบบ Bengio) backprop เขียนเอง Adam ควอนไทซ์ int8 รายคอลัมน์ การสุ่มตัวอย่าง
 - `test_charlm.py`: gradient check (ผลต่างสัมพัทธ์ < 1e-5), ค่าเริ่มต้นใกล้ log(V), เรียนรู้รูปแบบซ้ำได้, int8 ผิดไม่เกินครึ่งขั้น, การสุ่มกำหนดได้
