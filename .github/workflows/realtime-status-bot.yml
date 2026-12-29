@@ -1,0 +1,112 @@
+name: NINO Realtime Status Bot
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, closed]
+  workflow_run:
+    types: [requested, in_progress, completed]
+  status: {}
+  check_run:
+    types: [created, rerequested, completed]
+  issues:
+    types: [opened, edited, closed, reopened, labeled, assigned]
+  issue_comment:
+    types: [created, edited]
+  deployment_status: {}
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  actions: read
+  checks: read
+  contents: write
+  issues: read
+  pull-requests: read
+  statuses: read
+  security-events: read
+
+concurrency:
+  group: nino-live-status-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: NINO Realtime Status Bot
+    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot') && (github.event_name != 'check_run' || github.event.check_run.name != 'NINO Realtime Status Bot') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Always execute trusted main-branch code. In particular, pull_request_target
+      # must never check out or execute the contributor's PR head.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+      - name: Validate collector and dashboard contracts
+        run: |
+          node tools/test/repo-intelligence-collector.test.js
+          node tools/test/repo-intelligence-dashboard.test.js
+      - name: Collect current GitHub evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          NINO_AGENT_STATUS_URL: ${{ vars.NINO_AGENT_STATUS_URL }}
+          NINO_AGENT_STATUS_TOKEN: ${{ secrets.NINO_AGENT_STATUS_TOKEN }}
+        run: node tools/repo-intelligence-collector.js
+      - name: Refuse to publish a stale or unstable Main snapshot
+        env:
+          EXPECTED_MAIN_SHA: ${{ github.event.repository.default_branch == 'main' && github.event.repository.pushed_at || '' }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const snapshot = JSON.parse(fs.readFileSync('repo-intelligence.json', 'utf8'));
+          const sha = snapshot.snapshot_main_sha;
+          const confirmed = snapshot.main_consistency && snapshot.main_consistency.confirmed_main_sha;
+          if (!/^[0-9a-f]{40}$/.test(sha || '') || !snapshot.main_consistency.stable || confirmed !== sha) {
+            throw new Error('Refusing to publish an unstable Main snapshot: ' + JSON.stringify({
+              initial: sha || null,
+              confirmed: confirmed || null,
+              status: snapshot.main_consistency && snapshot.main_consistency.status || 'Unknown'
+            }));
+          }
+          console.log('Verified current Main snapshot ' + sha + ' observed at ' + snapshot.observed_at);
+          NODE
+      - name: Upload immutable evidence for audit
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4
+        with:
+          name: nino-live-status-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            repo-intelligence.json
+            repo-intelligence.md
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish the latest machine and human reports to the live status branch
+        env:
+          LIVE_STATUS_BRANCH: nino-live-status
+        run: |
+          set -euo pipefail
+          snapshot_dir="$RUNNER_TEMP/nino-live-status"
+          mkdir -p "$snapshot_dir"
+          cp repo-intelligence.json "$snapshot_dir/repo-intelligence.json"
+          cp repo-intelligence.md "$snapshot_dir/repo-intelligence.md"
+          git fetch --no-tags origin "$LIVE_STATUS_BRANCH"
+          git checkout --force -B "$LIVE_STATUS_BRANCH" "origin/$LIVE_STATUS_BRANCH"
+          cp "$snapshot_dir/repo-intelligence.json" ./repo-intelligence.json
+          cp "$snapshot_dir/repo-intelligence.md" ./repo-intelligence.md
+          git add repo-intelligence.json repo-intelligence.md
+          if git diff --cached --quiet; then
+            echo "Live status is unchanged; no branch commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "status: refresh live repository intelligence"
+          git push origin "HEAD:$LIVE_STATUS_BRANCH"
