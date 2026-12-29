@@ -151,10 +151,10 @@ jobs:
           fi
           {
             printf 'รายงานจาก โดราเอมอน:\n\n'
-            printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
             if [ -n "$PR_HEAD_SHA" ]; then
               printf 'PR: [#%s](https://github.com/%s/pull/%s) · Head SHA: `%s`\n' "$PR" "$REPO" "$PR" "$LIVE_PR_HEAD_SHA"
             fi
+            printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
             printf '\n### ทางเข้า Agent\n'
             printf '%s\n' '- [Repository Main](https://github.com/NINO-MARIO/NINO/tree/main)'
             printf '%s\n' '- [Agent Instructions](https://github.com/NINO-MARIO/NINO/blob/main/AGENTS.md)'
@@ -212,8 +212,8 @@ jobs:
             {
               echo "$MARK"
               printf 'รายงานจาก โดราเอมอน:\n\n'
-              printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
               printf 'PR: [#%s](https://github.com/%s/pull/%s) · Head SHA: `%s`\n' "$PR_NUMBER" "$REPO" "$PR_NUMBER" "$LIVE_PR_HEAD_SHA"
+              printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
               printf '\n### ทางเข้า Agent\n'
               printf '%s\n' '- [Repository Main](https://github.com/NINO-MARIO/NINO/tree/main)'
               printf '%s\n' '- [Agent Instructions](https://github.com/NINO-MARIO/NINO/blob/main/AGENTS.md)'
