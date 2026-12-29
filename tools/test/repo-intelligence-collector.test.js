@@ -8,7 +8,7 @@ async function main(){
  '/git/ref/heads/main':{object:{sha:mainSha}},
  '':{full_name:repo,default_branch:'main',visibility:'public',html_url:'https://github.com/'+repo},
  '/branches?per_page=100':[{name:'main'}],
- '/pulls?state=open&sort=updated&direction=desc&per_page=100':[{number:3,title:'PR sample',html_url:'https://github.com/'+repo+'/pull/3',state:'open',draft:false,base:{ref:'main',sha:mainSha},head:{ref:'feature',sha:headSha}}],
+ '/pulls?state=open&sort=updated&direction=desc&per_page=100':[{number:3,title:'PR | sample \\ injection',html_url:'https://github.com/'+repo+'/pull/3',state:'open',draft:false,base:{ref:'main',sha:mainSha},head:{ref:'feature',sha:headSha}}],
  '/issues?state=open&sort=updated&direction=desc&per_page=100':[{number:4,title:'Issue',html_url:'https://github.com/'+repo+'/issues/4',labels:[],assignees:[]},{number:3,pull_request:{url:'x'}}],
  '/actions/workflows?per_page=100':{workflows:[{id:1,name:'CI'}]},
  '/actions/runs?per_page=100':{workflow_runs:[]},
@@ -30,6 +30,7 @@ async function main(){
  const result=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,ledger:{active_bugs:[{}],active_worms:[],resolved_bugs:[],resolved_worms:[]},taskState:'present',buildState:'present'});
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
  assert.equal(result.snapshot.pull_requests.data[0].head_sha,headSha);
+ assert.ok(result.markdown.includes('PR \\| sample \\\\ injection'),'Markdown fields must escape pipes and backslashes');
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.status,'Observed');
  assert.equal(result.snapshot.pull_requests.data[0].ancestry.behind_by,0);
  assert.equal(result.snapshot.issues.data.items.length,1,'PRs must not be counted as Issues');
