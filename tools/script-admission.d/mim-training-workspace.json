@@ -23,26 +23,6 @@
       ]
     },
     {
-      "path": "tools/test/llm-native.test.js",
-      "change": "M",
-      "purpose": "Keep the existing Android/native LLM integration contract aligned with the new versioned compact Gemma model identity while preserving native bridge model-selection expectations.",
-      "rationale": "Changing the Gemma quantization must invalidate prior model-specific consent and cache identity without breaking existing Android native model discovery and lifecycle tests.",
-      "reuse_check": "Updates the existing Playwright browser integration test and reuses the native bridge mock; no new test framework or external model download is introduced.",
-      "tests": [
-        "tools/test/llm-native.test.js"
-      ]
-    },
-    {
-      "path": "tools/test/llm-hub.test.js",
-      "change": "M",
-      "purpose": "Keep the local model hub's explicit consent fixture aligned with the versioned Gemma IQ3 candidate ID.",
-      "rationale": "A quantization change must use a new model identity so prior consent for a different artifact is not silently reused; test fixtures must enforce the same contract.",
-      "reuse_check": "Updates the existing LLM Hub browser test only; no new dependencies or model download.",
-      "tests": [
-        "tools/test/llm-hub.test.js"
-      ]
-    },
-    {
       "path": "mim/engine/73-language-brain-bridge.js",
       "change": "A",
       "purpose": "Make the verified local conversational LLM the primary generator for ordinary MiM chat, with model-specific first-run consent, automatic cache provisioning, bounded recent-turn context, cancellation, and stale-turn suppression.",
