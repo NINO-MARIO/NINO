@@ -11,6 +11,16 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "house/repo-intelligence-summary.test.js",
+      "change": "A",
+      "purpose": "Exercise the Doraemon House Summary consumer's repository identity, Main SHA consistency, freshness and Unknown-state rules.",
+      "rationale": "The status integration must never present stale or mismatched evidence as current and must preserve Unknown rather than treating missing runtime data as zero.",
+      "reuse_check": "Uses Node built-in assert and the existing House test runner; no new framework, network fixture or runtime dependency.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
