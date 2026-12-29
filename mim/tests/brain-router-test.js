@@ -52,6 +52,14 @@ async function main() {
   assert.strictEqual(bounded.results.length, 3);
   assert.deepStrictEqual(Array.from(bounded.omittedBrainIds), []);
 
+  const fractionalMinimum = await Router.route(request, { maxBrains: 0.5 });
+  assert.strictEqual(fractionalMinimum.results.length, 1,
+    'a positive fractional fan-out limit must still invoke at least one available brain');
+  assert.deepStrictEqual(Array.from(fractionalMinimum.candidateBrainIds), ['alpha.brain']);
+  const tinyPositiveMinimum = await Router.route(request, { maxBrains: 0.01 });
+  assert.strictEqual(tinyPositiveMinimum.results.length, 1,
+    'a tiny positive fan-out limit must not silently disable routing');
+
   const preCancelled = R.createCancelToken();
   preCancelled.cancel('test-stop');
   const cancelled = await Router.route(request, { cancelToken: preCancelled });
