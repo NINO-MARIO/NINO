@@ -20,6 +20,31 @@ For up to 50 open PRs it separately reads:
 
 It also reads the Bugs & Worms ledger and detects TASK_STATE.md / BUILD_STATE.md presence in the checked-out workspace.
 
+## Optional least-privilege GitHub App adapter
+
+The workflow supports an optional repository-scoped GitHub App installation token. It falls back to the workflow's read-only GITHUB_TOKEN until the repository variable is configured.
+
+Configure only when the repository owner is ready to create and install a dedicated GitHub App:
+1. Create a GitHub App owned by the account that owns NINO and install it on **NINO only**.
+2. Grant these repository permissions at **Read-only**:
+   - Actions
+   - Administration (needed for branch-protection/ruleset visibility)
+   - Checks
+   - Contents
+   - Dependabot alerts (GitHub App permission exposed as vulnerability alerts)
+   - Issues
+   - Pull requests
+   - Secret scanning alerts
+   - Code scanning alerts (GitHub App permission exposed as security events)
+   - Commit statuses
+3. Set repository Actions variable `NINO_REPO_INTELLIGENCE_APP_ID` to the App ID.
+4. Set repository Actions secret `NINO_REPO_INTELLIGENCE_APP_PRIVATE_KEY` to the App private key using GitHub's secure settings UI. Never paste the key into chat, source files, PR comments, logs, or artifacts.
+5. Re-run the Repository Intelligence workflow and confirm each previously Unknown security/admin domain changes to Verified only when the API actually returns data.
+
+The workflow pins `actions/create-github-app-token` to the immutable v3.5.0 commit, scopes the minted token to the current owner and the single repository `NINO`, and requests only read permissions. The token is short-lived and revoked by the action's post-job cleanup. Do not grant Contents write, Administration write, Actions write, Secrets access, or workflow-write permission. The adapter does not change repository settings or enable security products; it only reads endpoints already available to the installed App and account.
+
+If the App is not installed, the permissions are not approved, or either variable/secret is absent, do not claim expanded coverage. The existing GITHUB_TOKEN path remains the default until the App ID variable is set. An incorrectly configured App may cause its token step to fail; fix the App configuration rather than broadening permissions.
+
 ## Evidence semantics
 - Verified: retrieved successfully from the authoritative API.
 - Unknown: permission denied, feature unavailable, endpoint not found, or no runtime proof. Unknown is not zero and is not success.
