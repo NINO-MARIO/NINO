@@ -1,14 +1,14 @@
 # NINO research | โมเดลภาษาที่เราสร้างเอง
 
 เป้าหมายของโฟลเดอร์วิจัยนี้: เรียนรู้และทดสอบโมเดลภาษาเล็กที่เขียนเอง ส่วน MiM สำหรับบทสนทนาจริงแยกไปใช้โมเดล instruction-tuned ที่ผ่านการตรวจสอบและเชื่อมกับ runtime ในเครื่อง
-โค้ดทั้งหมดเป็น numpy ล้วน (เครื่องนี้ไม่มี torch และติดตั้งแพ็กเกจไม่ได้)
+งานวิจัยตัวอักษรเดิมใช้ NumPy ล้วน ส่วนเส้นทาง MiM LoRA/ส่งออก GGUF เป็นเครื่องมือเสริมที่ต้องติดตั้ง PyTorch, Transformers, PEFT และเครื่องมือ llama.cpp แยกต่างหาก
 
 ส่วนที่เคยส่งเข้าแอปแล้ว: `ngramlm.py` (นับจำนวน), `transformer.py` (Transformer ตัวอักษร) และ `charlm.py` ผ่านสคริปต์ export
 ทั้งหมดเป็นเส้นทางแนะนำคำพิมพ์แบบ legacy ที่เก็บไว้เพื่อความเข้ากันได้ ไม่ใช่สมองสนทนาหลักของ MiM และไม่ควรขยายเป็นระบบช่วยสะกดฝั่งผู้ใช้อีก ไฟล์ที่เหลือเป็นงานวิจัยล้วน
 
 ## MiM local training workspace
 
-A reproducible local workspace is available in `workspace.py`. It keeps the original NumPy character Transformer as a separate research experiment and adds an optional **real instruction-LLM LoRA fine-tuning path**. All datasets, checkpoints, adapters, and logs stay outside the repository by default.
+A reproducible local workspace is available in `workspace.py`. It keeps the original NumPy character Transformer as a separate research experiment and adds an optional **real instruction-LLM LoRA fine-tuning path**. All datasets, checkpoints, adapters, GGUF exports, and logs stay outside the repository by default.
 
 ### Character-model research (not MiM chat training)
 
