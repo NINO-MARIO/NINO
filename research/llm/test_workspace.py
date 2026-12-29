@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -140,6 +141,77 @@ class WorkspaceTests(unittest.TestCase):
             })()
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
                 WORKSPACE.train_dialogue(args)
+
+
+    def test_train_dialogue_rejects_tampered_private_data_policy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dataset = root / "datasets/dialogue-v1"
+            dataset.mkdir(parents=True)
+            (dataset / "manifest.json").write_text(json.dumps({
+                "schema": "nino-mim-dialogue-dataset-v1",
+                "dataset_id": "dialogue-v1",
+                "source_license": "creator-owned",
+                "source_provenance": "Synthetic test fixture",
+                "private_data_policy": "not-attested",
+                "splits": {}
+            }), encoding="utf-8")
+            args = type("Args", (), {
+                "dataset": "dialogue-v1", "run_id": "sft-v1", "root": str(root),
+                "revision": "a" * 40, "model": "google/gemma-3-270m-it",
+                "max_length": 1024, "epochs": 1, "batch": 1, "grad_accum": 1,
+                "lr": 0.0002, "seed": 42
+            })()
+            with self.assertRaisesRegex(ValueError, "private-data exclusion policy"):
+                WORKSPACE.train_dialogue(args)
+            self.assertFalse((root / "runs/sft-v1").exists())
+
+    def test_export_dialogue_refuses_incomplete_run_before_toolchain_access(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run_dir = root / "runs/sft-v1"
+            run_dir.mkdir(parents=True)
+            (run_dir / "run.json").write_text(json.dumps({
+                "schema": "nino-mim-sft-run-v1", "status": "running"
+            }), encoding="utf-8")
+            args = type("Args", (), {
+                "root": str(root), "run_id": "sft-v1", "export_id": "gguf-v1",
+                "llama_cpp": str(root / "missing"), "llama_cpp_revision": "bad",
+                "llama_quantize": str(root / "missing-quantizer"), "quant_type": "Q4_K_M",
+                "max_shard_size": "2GB"
+            })()
+            with self.assertRaisesRegex(ValueError, "completed LoRA"):
+                WORKSPACE.export_dialogue(args)
+
+    def test_llama_cpp_export_requires_exact_clean_pinned_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "llama.cpp"
+            root.mkdir()
+            (root / "convert_hf_to_gguf.py").write_text("# pinned converter fixture\\n", encoding="utf-8")
+            quantizer = root / "build" / "bin" / "llama-quantize"
+            quantizer.parent.mkdir(parents=True)
+            quantizer.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            quantizer.chmod(0o755)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "MiM test"], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "fixture"], check=True)
+            revision = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                check=True, capture_output=True, text=True
+            ).stdout.strip()
+            args = type("Args", (), {
+                "llama_cpp": str(root), "llama_cpp_revision": revision,
+                "llama_quantize": str(quantizer)
+            })()
+            resolved, converter, binary = WORKSPACE.validate_llama_cpp_checkout(args)
+            self.assertEqual(resolved, root.resolve())
+            self.assertEqual(converter, root / "convert_hf_to_gguf.py")
+            self.assertEqual(binary, quantizer.resolve())
+            (root / "untracked.txt").write_text("dirty", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "clean"):
+                WORKSPACE.validate_llama_cpp_checkout(args)
 
 
 if __name__ == "__main__":
