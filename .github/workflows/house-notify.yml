@@ -11,6 +11,9 @@ on:
     types: [opened, synchronize, reopened, edited, closed]
   push:
     branches: [main]
+  workflow_run:
+    workflows: [NINO Realtime Status Bot]
+    types: [completed]
   workflow_dispatch: {}
 
 permissions:
@@ -22,7 +25,7 @@ concurrency:
 
 jobs:
   house:
-    if: github.event_name != 'pull_request_target'
+    if: github.event_name != 'pull_request_target' && github.event_name != 'workflow_run'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -93,7 +96,7 @@ jobs:
 
   house-report:
     name: บ้านของ Claude — รายงานจากโดราเอมอน
-    if: github.event_name == 'pull_request_target' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request_target' || github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
