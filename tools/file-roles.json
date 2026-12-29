@@ -750,5 +750,6 @@
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "mim/LLM_FIRST_ARCHITECTURE_TH.md": "MiM LLM-first architecture and additive model-training/inference delivery contract; preserves legacy knowledge and specialist systems while defining the user-created offline conversational LLM as the primary Language Brain.",
   "research/llm/workspace.py": "Local reproducible MiM NumPy language-model training workspace; freezes immutable corpus versions, verifies checksums, records runs, and resumes only matching checkpoints; artifacts remain outside the repository.",
-  "research/llm/test_workspace.py": "Contract tests for MiM training workspace dataset immutability, UTF-8 validation, checksum enforcement, and truthful run-state recording."
+  "research/llm/test_workspace.py": "Contract tests for MiM training workspace dataset immutability, UTF-8 validation, checksum enforcement, and truthful run-state recording.",
+  "tools/script-admission.d/mim-training-workspace.json": "Trusted-main script admission shard for MiM local research training workspace and its focused integrity tests."
 }
