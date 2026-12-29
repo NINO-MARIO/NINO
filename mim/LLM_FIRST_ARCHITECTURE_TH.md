@@ -1,14 +1,43 @@
-# MiM — LLM-first architecture and training workspace
+# MiM — LLM-first architecture and embedded model delivery
 
-Status: architecture contract and implementation sequence. This document does not claim that a conversational model has already been trained or embedded.
+Status: implementation contract. This document distinguishes existing code from work not yet verified.
 
 ## 1. Creator direction
 
-MiM is to become a genuine offline personal conversational LLM system. The LLM being developed by the creator is the primary Language Brain. MiM must not be represented as a rule-based knowledge manager, a retrieval-only chatbot, or a wrapper around an unrelated ready-made model.
+MiM is to become a genuine offline personal conversational LLM system. A real language model must generate ordinary chat replies; a router, retrieval store, rule engine, or autocomplete model is not a substitute.
 
-This direction is additive. Existing systems that were built under earlier interpretations remain in the repository and are not removed or rewritten merely because the target has changed. New orchestration must coexist with them, preserve stored user data, and migrate behavior only after replacement paths are proven.
+The creator accepts a suitable pretrained base such as Gemma, or a model fine-tuned with carefully prepared examples, provided the result is capable, usable, transparent about its base, and can run locally. The long-term goal remains a creator-directed MiM model, not a misleading rebrand of an unrelated model.
 
-## 2. Target runtime topology
+This direction is additive. Preserve existing code, local records, and user data. Do not delete or rewrite the old teach/spelling paths merely because the product direction changes. Stop making those paths the primary user experience only after the LLM route is proven and migration-safe.
+
+## 2. Product requirements
+
+- **No manual model handling:** users should not have to find a model file, choose a quantization, open a developer console, or press a separate download control. MiM should prepare the selected model automatically.
+- **First-run consent:** before any model bytes are transferred, show the model identity, approximate download size, source/license, storage requirement, and network requirement. A user may decline or cancel.
+- **Persistent cache:** verify the artifact before activation, reuse it on later launches, and do not download it again unless missing, corrupt, or deliberately updated.
+- **Offline after setup:** after a successful verified load, ordinary MiM inference must work with network access disabled.
+- **Size target:** aim for a model artifact no larger than 200 MB. Treat this as a strong optimization target, not a reason to ship a model that fails dialogue quality tests. Report model bytes, runtime bytes, and peak RAM separately. If a larger model is materially more useful, show the measured trade-off rather than silently lowering quality.
+- **Hardware adaptation:** use the available supported CPU/GPU backend; CPU must remain a valid fallback. Never claim GPU acceleration unless runtime telemetry confirms it.
+- **Real model:** do not relabel character-level autocomplete, n-gram, retrieval, or rule-based logic as a conversational LLM.
+
+“Embedded” means the model is integrated into MiM's normal first-run and launch lifecycle. It may be packaged with the app or provisioned automatically in the background after consent; the user must not have to manage a separate model download. If the weights are not included in the installer, an initial network transfer is still technically required.
+
+## 3. Candidate model and size/quality trade-off
+
+The repository already lists Gemma 3 270M IT QAT GGUF, UD-IQ2_XXS, at approximately 180 MB in `js/local-llm.js`. This is a viable **size-budget baseline**, not yet an approved quality winner.
+
+- Source: `unsloth/gemma-3-270m-it-qat-GGUF`
+- Pinned candidate revision: `2381883e0c83694f8c61ade1c15072854e40208b`
+- Candidate file: `gemma-3-270m-it-qat-UD-IQ2_XXS.gguf`
+- Published SHA-256: `593b31007a702bae75bb71d59de41ad3a4bbf7236df327870c24540d860a2fa4`
+- Approximate artifact size: 180 MB; exact byte count must be read from the artifact metadata before adding a release manifest.
+- License: Gemma Terms of Use; acceptance and redistribution conditions must be checked before packaging or redistributing.
+
+The same 270M family has higher-quality 4-bit files around 241–253 MB. That exceeds the 200 MB target but may be preferable if evaluation shows a meaningful improvement. Google describes 270M as efficient and fine-tunable, while warning it is not intended for complex conversational use. Therefore, test Thai dialogue, instruction following, coherence, refusal/abstention, and latency before promoting it to MiM's default.
+
+Do not choose solely by parameter count or file size. Compare at least the best under-200-MB candidate against a higher-quality reference. A tiny model that cannot hold a coherent conversation does not satisfy the product requirement.
+
+## 4. Runtime topology
 
 ```text
 User message
@@ -16,109 +45,82 @@ User message
 MiM Chat / Turn Controller
     |
 Brain Router
-    +--> Primary Language Brain (creator's trained LLM; local/offline)
+    +--> Primary Language Brain (real local conversational LLM)
     +--> Math Brain (deterministic specialist)
-    +--> YES/NO Brain (trained specialist; YES / NO / UNKNOWN)
-    +--> Fly / Spiking Brain (specialist signal or pattern work)
-    +--> Memory Context (private, local, opt-in, bounded)
+    +--> YES/NO Brain (YES / NO / UNKNOWN; evidence-bounded)
+    +--> Fly / Spiking Brain (bounded specialist)
+    +--> Private Memory Context (local, opt-in, bounded)
     |
 Answer Validator
     |
-Language Output / streaming
-    |
-MiM Chat UI
+MiM Chat UI / output stream
 ```
 
-The router selects and coordinates specialists; it is not itself the language model. Specialist results remain attributable and cannot silently replace the primary LLM. The Answer Validator checks structure, provenance, unsupported claims, and task-specific constraints before output.
+The LLM is the primary generator for ordinary conversation. The router only selects work; it is not the LLM. Specialists contribute bounded results and provenance. The Answer Validator may reject or request revision, but must not invent evidence.
 
-## 3. Separate the three planes
+## 5. Rust and Blood roles
+
+- **Rust:** native execution/runtime layer for performance-sensitive work, including model/runtime bridges, bounded concurrency, downloads, and platform integration where the existing architecture supports it.
+- **Blood:** verification and invariant layer for state transitions, permissions, lifecycle, conformance, differential checks, and reliability properties.
+- **LLM:** the conversational model. Rust and Blood are programming languages and platform technologies, not languages to train the LLM on.
+
+Do not replace Rust with Blood, do not treat Blood as a conversational brain, and do not force every specialist into one implementation language. Preserve existing Rust and Blood work and integrate them through explicit interfaces.
+
+## 6. Separate training, inference, and private memory
 
 ### Training plane
 
-Owns datasets, tokenizer/vocabulary, model configuration, training runs, checkpoints, evaluation reports, and export artifacts. Training is an explicit development workflow; it must not run unexpectedly while a user is chatting.
+Owns licensed datasets, tokenizer/version, model configuration, fine-tuning runs, checkpoints, evaluation reports, and export artifacts. Training is an explicit development workflow and must never run unexpectedly during a user's chat.
+
+Prefer adapting a suitable instruction-tuned base model over training a conversational LLM from random initialization under the current compute and data constraints. Use supervised fine-tuning or parameter-efficient adapters where technically supported. Synthetic examples produced by an AI teacher are candidate training data, not automatically correct labels; they need filtering, deduplication, provenance, and held-out evaluation.
+
+Keep the existing NumPy character Transformer as a reproducible research exercise. It is not the production conversational trainer.
 
 ### Inference plane
 
-Owns model discovery, consent-aware first download where needed, integrity verification, loading, generation, cancellation, memory budgeting, and offline operation. Once the model is cached and verified, inference must not require a network connection.
+Owns model discovery, first-run consent, automatic provisioning, integrity verification, loading, generation, cancellation, memory budgeting, and offline operation. Use the repository's existing model-download owner; do not add direct network fetches inside `mim/`.
+
+The lifecycle must distinguish `not-configured`, `awaiting-consent`, `downloading`, `downloaded-unverified`, `verified`, `loaded`, `generating`, `failed`, and `unsupported`. A model being listed, downloaded, or cached is not proof that it can load or generate.
 
 ### Personal memory plane
 
-Owns private user memory and any user-controlled local context. It is separate from training datasets and model weights. Do not upload personal memory, chat transcripts, credentials, device identifiers, or private files into repository datasets, CI logs, public artifacts, or general model training.
+Private user memory and chat history remain separate from model weights and training datasets. Do not upload private MiM memory, chat transcripts, credentials, device identifiers, or private files into repository datasets, CI logs, public artifacts, or general model training. Context supplied to the model must be bounded and local by default.
 
-## 4. Model lifecycle contract
+## 7. Existing repository evidence
 
-1. Discover the configured MiM model manifest and compatible runtime.
-2. If the creator's model artifact is not present, explain the required size, source, license, and network transfer; ask for consent before the first download.
-3. Download only through the repository's existing approved model-download owner. Do not add direct network fetches inside `mim/`.
-4. Verify the complete artifact against a pinned SHA-256 and manifest metadata before making it loadable.
-5. Load through the supported browser or Android native backend; report unsupported hardware/runtime honestly.
-6. Cache the verified artifact persistently. Subsequent launches should detect and reuse it without asking the user to download it again.
-7. Inference after successful caching must work offline. Network fallback is disabled unless separately enabled by the user.
-8. On corruption, incompatible format, memory exhaustion, cancellation, or missing weights, fail closed and preserve the previous working model.
+- `js/local-llm.js` already owns GGUF model loading and caching. It lists the approximately 180 MB Gemma 3 270M IT candidate, but its current comments and wiring exclude MiM. It currently requires an explicit confirmation in the NINO Console and is not the MiM primary chat path.
+- The browser GGUF path uses the repository's bundled wllama runtime. Its actual Gemma-on-device behavior and artifact integrity path must be verified before MiM relies on it.
+- Android's native model path is owned by `NinoLlm.kt` and `LlmDownloadService.kt`, with pinned SHA-256 verification. Its currently catalogued models are substantially larger than 200 MB; do not add Gemma to this native catalog until the GGUF architecture, quantization type, exact byte count, and native runtime support are verified.
+- MiM's ordinary chat currently falls through to the legacy knowledge engine after specialist classification. The specialist bridge handles Math and evidence-bounded YES/NO; it does not yet call a conversational LLM for ordinary chat.
+- `mim/engine/40-language.js` is a character n-gram adapter, not a conversational model.
+- `research/llm/` contains NumPy research implementations and a reproducible workspace around a character-level Transformer. These experiments do not establish instruction-following dialogue training or production export.
+- Legacy teach, self-study, spelling, and knowledge paths remain in source and may contain user data. Do not erase them. They must not remain the primary ordinary-chat experience after the new LLM path is proven.
 
-A model being listed, downloadable, or cached is not proof that it can load or generate. Report these states separately: `not-configured`, `not-downloaded`, `downloaded-unverified`, `verified`, `loaded`, `generating`, `failed`, and `unsupported`.
+## 8. Integration sequence
 
-## 5. Training workspace contract
+1. Preserve the current PR #540 training-workspace work and correct its architecture contract to this Rust/Blood and model-size direction.
+2. Reuse the existing `NINOLocalLLM` downloader/cache owner; expose a narrow MiM adapter rather than adding a second downloader.
+3. Load the local model module on the MiM page without downloading weights at page load.
+4. On the first MiM chat, present one clear first-run consent prompt; after consent, automatically provision and load the selected model. On later launches, silently reuse only the previously consented, verified cache.
+5. Route ordinary chat through the local Language Brain. Preserve the existing specialist path for Math and YES/NO, with explicit request ownership, cancellation, and stale-turn suppression.
+6. Keep the model's system prompt and output validation appropriate for MiM; do not leak NINO code-mode rules into ordinary conversation.
+7. Add tests for consent, automatic resume, offline reload, missing/corrupt model, cancellation, context bounds, Thai dialogue, and ordinary-chat routing. Do not claim streaming if the backend only returns a completed response.
+8. Build a reproducible fine-tuning pipeline using a licensed Gemma base or another selected model, then compare exported candidates against the under-200-MB baseline.
+9. Promote a candidate only after real model-load and dialogue-evaluation evidence on supported Android/browser targets. Keep the previous working path reversible and preserve user data.
 
-A real training run must be reproducible and produce durable evidence:
+## 9. Acceptance criteria
 
-- Dataset manifest: immutable version, source/license/provenance, language coverage, deduplication report, and train/validation/test split.
-- Tokenizer: versioned vocabulary and deterministic encode/decode tests. Character-level research models remain experiments, not assumed production tokenizers.
-- Model config: architecture, parameter count, context length, precision, seed, and runtime requirements.
-- Trainer: actual forward/loss/backward/optimizer steps; no simulated progress bars or fake checkpoints.
-- Checkpoints: resumable optimizer/model state, step, seed, dataset fingerprint, and config fingerprint.
-- Evaluation: held-out loss/perplexity plus task evaluations for Thai/English dialogue, instruction following, factual abstention, context retention, and regression tests.
-- Export: a documented inference format with tokenizer, model config, weights, checksum, and compatibility metadata.
-- Promotion gate: a model cannot become MiM's primary Language Brain until export, load, generation, offline, cancellation, and regression gates pass.
+MiM is complete only when all of these are demonstrated against an exact repository revision and a real model artifact:
 
-Pretraining, supervised fine-tuning, and specialist training are distinct run types and must not be conflated. A routing dataset is not a language-model corpus. A model-generated answer is not automatically a gold label.
+- Ordinary chat is generated by a real conversational LLM through MiM's primary route.
+- Users do not need to locate, choose, or manually download model files.
+- First-run transfer is explained and consented; later launches reuse the verified cache.
+- The selected model artifact is at or below 200 MB, or a documented quality evaluation justifies a measured exception.
+- A fresh installation can provision the model, load it, and answer a Thai conversation; subsequent inference works offline.
+- The model's source, license, revision, quantization, SHA-256, exact byte count, and runtime compatibility are pinned.
+- CPU fallback works; GPU use is claimed only when confirmed.
+- Math and YES/NO specialists remain independent and evidence-bounded; personal memory is not silently shared with training or tools.
+- Cancellation, low-memory, corrupt artifact, retry, and reload tests pass.
+- Existing user data remains intact and no private chat content is silently uploaded or overwritten.
 
-## 6. Specialist model contracts
-
-- **Language Brain:** creator-developed conversational LLM; primary generator.
-- **Math Brain:** retain deterministic arithmetic as the trusted baseline; learned math models may propose but must not override verified calculation.
-- **YES/NO Brain:** separate trained decision model with exactly three outcomes: YES, NO, UNKNOWN. Missing, conflicting, malformed, or insufficient evidence must produce UNKNOWN. A model verdict is not source authentication.
-- **Fly / Spiking Brain:** separate specialist with a bounded input/output contract; do not force its representation into the Language Brain.
-- **Answer Validator:** independent validation stage. It may reject or request revision; it must not fabricate supporting evidence.
-
-All specialists use a shared versioned request/response envelope with request ID, task, model/version, status, value, evidence/provenance, cancellation, and bounded metrics. No shared personal memory by default.
-
-## 7. Ruch and Blood language support
-
-The architecture reserves tokenizer, parser/codec, dataset adapters, and model adapters for both Ruch and Blood. Their actual syntax, semantics, compiler/runtime, and intended role must be sourced from their authoritative specifications before implementation. Do not silently reinterpret Ruch as Rust or Blood as a replacement for the LLM.
-
-Blood's existing verification role remains useful for invariants, state transitions, conformance, lifecycle, and differential checks. It is not treated as a conversational model or as a replacement for Rust's existing runtime responsibilities.
-
-## 8. Current repository evidence and limits
-
-- `research/llm/` contains NumPy research implementations, including autodiff and configurable Transformer training. Existing notes describe small, domain-limited corpora and character-level experiments. These are valuable foundations but are not yet a production conversational LLM.
-- Existing character, cluster, n-gram, and transformer weights in `mim/` serve autocomplete/research paths; they must not be relabeled as a chat model.
-- `js/local-llm.js` owns existing GGUF download/runtime paths. Its currently documented model choices are external models and are not the creator's own trained weights.
-- Existing Brain Registry, Router, Model Room, Specialist Dispatcher, YES/NO Brain, and specialist chat bridge provide partial orchestration contracts. They do not yet prove that the primary chat path invokes a creator-trained LLM.
-- Legacy user-taught knowledge, spelling assistance, and learning UI exist. This document does not authorize deleting their code or stored data. The new LLM-first path must be implemented alongside them first; any later UI retirement must preserve data and be explicitly migration-safe.
-
-## 9. Delivery sequence
-
-1. **Inventory and freeze compatibility:** identify every MiM entry point, legacy data key, chat route, model API, native bridge, loader order, and test. Do not modify private user data.
-2. **Training workspace:** create versioned dataset/config/run/checkpoint/evaluation/export contracts and connect the real NumPy trainer where appropriate. Mark limitations of available compute and corpus.
-3. **Model interface:** define a provider-neutral local Language Brain API with streaming, cancellation, bounded context, structured errors, and capability reporting.
-4. **Inference integration:** connect the creator's exported artifact to the existing approved download/cache owner and supported inference backend; do not claim integration before a real artifact exists.
-5. **MiM primary route:** add an additive LLM-first route. Keep specialists as supporting brains and preserve legacy fallback during staged rollout.
-6. **Validator and evaluation:** test routing, Thai/English dialogue, hallucination/UNKNOWN behavior, context limits, cancellation, privacy, model corruption, and offline reload.
-7. **Cutover:** only after end-to-end evidence, make the creator's LLM the default Language Brain. Keep a reversible compatibility path and never erase legacy knowledge.
-
-## 10. Acceptance criteria
-
-The work is complete only when all of the following are demonstrated against an exact repository revision and a real model artifact:
-
-- A model produced by the creator's training pipeline has a reproducible dataset/config/checkpoint lineage.
-- Exported weights and tokenizer load through MiM's real inference backend.
-- A fresh install asks for consent before a first network download; subsequent launches reuse the verified cache.
-- After first successful download, MiM can generate a conversational answer with network disabled.
-- The primary chat route actually calls this model and streams its output.
-- Math, YES/NO, and Fly specialists can be invoked independently without leaking private memory.
-- The validator can reject malformed or unsupported outputs and preserve UNKNOWN.
-- Cancellation, low-memory, corrupted artifact, retry, and reload tests pass.
-- Existing user-taught data remains intact and is not silently uploaded or overwritten.
-
-Until these criteria pass, status must remain partial or planned rather than complete.
+Until these gates pass, report the work as partial. A design document, model catalogue entry, or mocked test is not proof of a working embedded conversational model.
