@@ -56,6 +56,17 @@ async function main(){
  assert.equal(failedResult.snapshot.pull_requests.data[0].exact_head_checks.failed,1);
  const denied=await attempt(async()=>{const e=new Error('forbidden');e.status=403;throw e;});
  assert.equal(denied.status,'Unknown','permission denial must not be represented as zero');
+ const hiddenFetch=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;
+  if(key==='/commits/'+mainSha+'/status'||key==='/commits/'+mainSha+'/check-runs?per_page=100'||key==='/commits/'+headSha+'/status'||key==='/commits/'+headSha+'/check-runs?per_page=100')return response({message:'denied'},403);
+  return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);
+ };
+ const hidden=await collect({repository:repo,api:'https://api.test',token:'test',fetch:hiddenFetch});
+ assert.equal(hidden.snapshot.domains.main_checks.status,'Unknown');
+ assert.equal(hidden.snapshot.main_checks.check_runs,null,'unreadable Main checks must not appear as an empty check list');
+ assert.equal(hidden.snapshot.main_checks.statuses,null,'unreadable commit statuses must not appear as an empty list');
+ assert.equal(hidden.snapshot.pull_requests.data[0].exact_head_checks.check_runs,null);
+ assert.equal(hidden.snapshot.pull_requests.data[0].exact_head_checks.statuses,null);
+ assert.equal(hidden.snapshot.pull_requests.data[0].exact_head_checks.coverage,'Partial');
  const noRegistry=await collectAgentRuntime({url:'',token:''});
  assert.equal(noRegistry.status,'Unknown');
  assert.equal(noRegistry.active_count,null,'unconfigured Sentinel must never become an inferred zero-agent inventory');
