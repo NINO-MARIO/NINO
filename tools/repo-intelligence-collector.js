@@ -13,7 +13,89 @@ function client(o={}) {
  async function pages(url,cap=MAX){let items=[],next=url,n=0;while(next&&n<cap){const x=await request(next),b=x.body;items.push(...(Array.isArray(b)?b:(b.items||b.workflow_runs||b.artifacts||b.workflows||b.jobs||[])));const m=x.link.match(/<([^>]+)>;\s*rel="next"/);next=m?m[1]:null;n++;}return{items,complete:!next,pages:n};}
  return{get,pages,api};
 }
-async function attempt(fn){try{return status('Verified',await fn());}catch(e){return status(e.status===403||e.status===404?'Unknown':'Failed',null,clean(e));}}
+async function attempt(fn){try{return status('Verified',await fn());}catch(e){return status(e.status===401||e.status===403||e.status===404?'Unknown':'Failed',null,clean(e));}}
+
+function runtimeText(value,max=120){
+ if(typeof value!=='string')return null;
+ return value.replace(/[\u0000-\u001f\u007f-\u009f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
+}
+function runtimeList(value,max){
+ if(!Array.isArray(value))return[];
+ return value.filter(x=>typeof x==='string').slice(0,max).map(x=>runtimeText(x,120)).filter(Boolean);
+}
+async function collectAgentRuntime(options={}){
+ const urlText=typeof options.url==='string'?options.url.trim():'';
+ const token=typeof options.token==='string'?options.token:'';
+ const unknown=(reason,access='Unknown')=>({
+  status:'Unknown',registry_access_status:access,configured_agent_count:null,
+  registered_agent_records:null,live_configured_agent_count:null,unconfirmed_configured_agent_count:null,
+  active_count:null,inventory_complete:false,inventory_scope:'unknown',
+  source:'optional-agent-sentinel-status-endpoint',observed_at:null,agents:[],detail:reason
+ });
+ if(!urlText&&!token)return unknown('Agent Sentinel status endpoint and operator credential are not configured.');
+ if(!urlText||!token)return unknown('Agent Sentinel status endpoint and operator credential must be configured together.');
+ let base;
+ try{
+  base=new URL(urlText);
+  if(base.protocol!=='https:'||base.username||base.password||base.pathname!=='/'||base.search||base.hash)
+   return unknown('Agent Sentinel status URL must be an HTTPS origin without credentials, path, query or fragment.');
+ }catch(_){return unknown('Agent Sentinel status URL is invalid.');}
+ const fetcher=options.fetch||global.fetch;
+ if(typeof fetcher!=='function')return unknown('Fetch is unavailable for Agent Sentinel status inspection.');
+ const controller=new AbortController(),timeoutMs=options.timeoutMs===undefined?8000:options.timeoutMs;
+ if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1000||timeoutMs>30000)return unknown('Agent Sentinel timeout is outside the allowed range.');
+ const timer=setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetcher(new URL('/v1/agents/status',base.origin),{
+   method:'GET',headers:{Accept:'application/json',Authorization:'Bearer '+token},signal:controller.signal
+  });
+  if(!response.ok)return unknown('Agent Sentinel status endpoint returned HTTP '+response.status+'.');
+  const raw=await response.text();
+  if(Buffer.byteLength(raw,'utf8')>65536)return unknown('Agent Sentinel response exceeded 64 KiB.');
+  let body;
+  try{body=JSON.parse(raw);}catch(_){return unknown('Agent Sentinel returned invalid JSON.');}
+  const registry=body&&body.registry;
+  if(!registry||typeof registry!=='object'||Array.isArray(registry)||!Array.isArray(registry.agents))
+   return unknown('Agent Sentinel response does not match the expected registry schema.');
+  const agents=registry.agents.slice(0,256).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).map(x=>({
+   agent_id:runtimeText(x.agent_id,64),
+   status:x.status==='live'?'live':'unknown',
+   identity_status:x.status==='live'&&x.identity_status==='key_authenticated'?'key_authenticated':null,
+   capability_status:x.status==='live'&&x.capability_status==='within_configured_allowlist_self_report'?'within_configured_allowlist_self_report':null,
+   provider:runtimeText(x.provider,80),
+   model:runtimeText(x.model,80),
+   runtime_version:runtimeText(x.runtime_version,80),
+   capabilities:runtimeList(x.capabilities,64),
+   context_classes:runtimeList(x.context_classes,16),
+   egress_hosts:runtimeList(x.egress_hosts,64),
+   received_at:runtimeText(x.received_at,40),
+   expires_at:runtimeText(x.expires_at,40),
+   reason:runtimeText(x.reason,160)
+  }));
+  const claimedConfigured=Number.isSafeInteger(registry.configured_agent_count)&&registry.configured_agent_count>=0?registry.configured_agent_count:null;
+  const live=agents.filter(x=>x.status==='live').length;
+  const complete=false;
+  const listComplete=claimedConfigured===null||claimedConfigured===agents.length;
+  return{
+   status:live>0?'Partial':'Unknown',
+   registry_access_status:'Verified',
+   configured_agent_count:claimedConfigured,
+   registered_agent_records:agents.length,
+   live_configured_agent_count:live,
+   unconfirmed_configured_agent_count:Math.max(0,agents.length-live),
+   active_count:null,
+   inventory_complete:complete,
+   inventory_scope:runtimeText(registry.inventory_scope,80)||'configured_per_instance_keys_only',
+   observed_at:runtimeText(registry.observed_at,40),
+   list_complete:listComplete,
+   source:'optional-agent-sentinel-status-endpoint',
+   note:'A live heartbeat proves possession of a configured per-instance key. Runtime integrity and capability claims are not independently attested; unconfigured agents remain invisible.',
+   agents
+  };
+ }catch(error){
+  return unknown(controller.signal.aborted?'Agent Sentinel status request timed out.':'Agent Sentinel status endpoint is unreachable.');
+ }finally{clearTimeout(timer);}
+}
 async function collect(o={}){
  const repo=o.repository||REPO;if(!repo.includes('/'))throw Error('GITHUB_REPOSITORY must be owner/name');
  const c=client(o),root=c.api+'/repos/'+repo,observed=stamp(),limitations=[];
@@ -76,6 +158,15 @@ async function collect(o={}){
   }));
   d.runs=status(d.runs.status,{...d.runs.data,items:withJobs,observed_total:d.runs.data.items.length,detail_limit:20},d.runs.detail);
  }
+ const agentRuntime=await collectAgentRuntime({
+  url:o.agentStatusUrl===undefined?process.env.NINO_AGENT_STATUS_URL:o.agentStatusUrl,
+  token:o.agentStatusToken===undefined?process.env.NINO_AGENT_STATUS_TOKEN:o.agentStatusToken,
+  fetch:o.agentFetch
+ });
+ const finalRef=await attempt(()=>c.get(root+'/git/ref/heads/main'));
+ const finalSha=finalRef.data&&finalRef.data.object&&finalRef.data.object.sha||null;
+ const mainConsistency={status:sha&&finalSha===sha?'Verified':sha&&finalSha?'Stale':'Unknown',stable:!!sha&&sha===finalSha,initial_main_sha:sha,confirmed_main_sha:finalSha,confirmed_at:stamp()};
+ if(!mainConsistency.stable)limitations.push(mainConsistency.status==='Stale'?'Main moved during collection; this snapshot is not canonical.':'Main SHA could not be re-confirmed after collection.');
  const ledger=o.ledger||null,bugs=ledger?{active_count:(ledger.active_bugs||[]).length+(ledger.active_worms||[]).length,resolved_count:(ledger.resolved_bugs||[]).length+(ledger.resolved_worms||[]).length,updated_on:ledger.updated_on||null,active:(ledger.active_bugs||[]).concat(ledger.active_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,severity:x.severity,summary:x.summary,next_step:x.next_step})),resolved:(ledger.resolved_bugs||[]).concat(ledger.resolved_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,resolved_at:x.resolved_at,summary:x.summary}))}:null;
  for(const k of ['rulesets','protection','code_scanning','dependabot','secret_scanning'])if(d[k].status!=='Verified')limitations.push(k+' is inaccessible or unavailable; count/state is Unknown, not zero.');
  for(const k of ['runs','artifacts','releases'])if(d[k].data&&!d[k].data.complete)limitations.push(k+' list capped at three pages.');
@@ -84,17 +175,19 @@ async function collect(o={}){
  add('repository',meta,meta.data?1:null);add('main',ref,sha?1:null);
  for(const k of keys)add(k==='pulls'?'pull_requests':k,d[k],d[k].data?(k==='runs'&&d[k].data.observed_total!==undefined?d[k].data.observed_total:(Array.isArray(d[k].data)?d[k].data.length:(Array.isArray(d[k].data.items)?d[k].data.items.length:1))):null);
  add('bugs_worms',status(bugs?'Verified':'Unknown',bugs),bugs?bugs.active_count:null);
+ add('main_consistency',status(mainConsistency.status,mainConsistency),mainConsistency.stable?1:null);
+ add('agent_runtime',status(agentRuntime.status,agentRuntime,agentRuntime.detail),agentRuntime.configured_agent_count);
  const vals=Object.values(domains),verified=vals.filter(x=>x.status==='Verified').length;
  const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.0.0',mode:'read-only'},
  repository:meta.data?{full_name:meta.data.full_name,default_branch:meta.data.default_branch,visibility:meta.data.visibility,html_url:meta.data.html_url}:{full_name:repo},
- observed_at:observed,snapshot_main_sha:sha,coverage:{completeness:verified===vals.length?'Complete':verified?'Partial':'Unknown',verified_domains:verified,total_domains:vals.length,limitations},
+ observed_at:observed,snapshot_main_sha:sha,main_consistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
  domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,
  branch_protection:d.protection,security:{code_scanning:d.code_scanning,dependabot_alerts:d.dependabot,secret_scanning_alerts:d.secret_scanning},
  main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data&&d.main_checks.data.check_runs||[],statuses:d.main_status.data&&d.main_status.data.statuses||[]},
  local_ledgers:{bugs_worms:bugs,task_state:o.taskState?'Present':'Unknown',build_state:o.buildState?'Present':'Unknown',task_state_preview:o.taskState?String(o.taskState).split(/\r?\n/).slice(0,50).join('\n'):null,build_state_preview:o.buildState?String(o.buildState).split(/\r?\n/).slice(0,50).join('\n'):null},
- agent_runtime:{status:'Unknown',active_count:null,source:'no-authenticated-live-heartbeat',detail:'Configured agents are not proof of active processes.'}};
+ agent_runtime:agentRuntime};
  const esc=x=>String(x==null?'—':x).replace(/\\/g,'\\\\').replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
- const lines=['# NINO Repository Intelligence','', '- Repository: '+esc(snap.repository.full_name),'- Observed UTC: '+observed,'- Main SHA: '+(sha||'Unknown'),'- Coverage: **'+snap.coverage.completeness+'**','',
+ const lines=['# NINO Repository Intelligence','', '- Repository: '+esc(snap.repository.full_name),'- Observed UTC: '+observed,'- Main SHA: '+(sha||'Unknown'),'- Main consistency: **'+mainConsistency.status+'** (initial '+(sha||'Unknown')+'; rechecked '+(finalSha||'Unknown')+')','- Coverage: **'+snap.coverage.completeness+'**','',
  '## Domain coverage','','| Domain | Status | Count |','|---|---|---:|'];
  for(const [k,v] of Object.entries(domains))lines.push('| '+k+' | **'+v.status+'**'+(v.detail?' — '+esc(v.detail):'')+' | '+(v.count==null?'—':v.count)+' |');
  lines.push('','## Open pull requests','');
@@ -111,11 +204,14 @@ async function collect(o={}){
  if(snap.main_checks.check_runs.length)for(const check of snap.main_checks.check_runs)lines.push('- Main check '+esc(check.name)+': '+esc(check.status)+' / '+esc(check.conclusion||'pending'));
  lines.push('','## Bugs, checkpoints, runtime','- Bugs & Worms: '+(bugs?bugs.active_count+' active / '+bugs.resolved_count+' resolved':'Unknown'),'- TASK_STATE.md: '+(o.taskState?'Present':'Unknown')+'; BUILD_STATE.md: '+(o.buildState?'Present':'Unknown'),
  ...(bugs?bugs.active.map(b=>'- ['+b.type+'/'+b.severity+'] '+b.id+' ('+b.status+'): '+esc(b.summary)+' Next: '+esc(b.next_step)):[]),
- '- Agent runtime: **Unknown** — no authenticated heartbeat registry.','',
+ '- Agent runtime inventory: **'+agentRuntime.status+'**; configured keys '+(agentRuntime.configured_agent_count==null?'Unknown':agentRuntime.configured_agent_count)+'; fresh key-authenticated instances '+(agentRuntime.live_configured_agent_count==null?'Unknown':agentRuntime.live_configured_agent_count)+'; complete inventory: **No**; active total: **Unknown**.',
+ ...(agentRuntime.agents||[]).map(a=>'- Runtime '+esc(a.agent_id||'unidentified')+': '+a.status+'; identity '+esc(a.identity_status||'not authenticated')+'; capabilities '+(a.capabilities.join(', ')||'not reported')+'; expiry '+esc(a.expires_at||'Unknown')),
+ ...(agentRuntime.detail?['- Agent Sentinel: '+esc(agentRuntime.detail)]:[]),
+ '- Main snapshot consistency: **'+mainConsistency.status+'** — final read '+(finalSha||'Unknown')+'.','',
  '## Blind spots');for(const x of limitations)lines.push('- '+esc(x));
  lines.push('','## Guarantees','- All collection uses GET requests only.','- Exact-head checks are queried by the current PR head SHA.','- Inaccessible data is Unknown, not zero.','- No Issues, PRs, comments, commits, releases, settings, or deployments are changed.');
  return{snapshot:snap,markdown:lines.join('\n')+'\n'};
 }
 async function main(){const fs=require('node:fs');let ledger=null,task=null,build=null;try{ledger=JSON.parse(fs.readFileSync('house/bugs-worms.json','utf8'));}catch(_){}try{task=fs.readFileSync('TASK_STATE.md','utf8');}catch(_){}try{build=fs.readFileSync('BUILD_STATE.md','utf8');}catch(_){}const r=await collect({ledger,taskState:task,buildState:build});fs.writeFileSync('repo-intelligence.json',JSON.stringify(r.snapshot,null,2)+'\n');fs.writeFileSync('repo-intelligence.md',r.markdown);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,r.markdown);process.stdout.write(r.markdown);}
 if(require.main===module)main().catch(e=>{process.stderr.write(clean(e)+'\n');process.exitCode=1;});
-module.exports={collect,client,attempt};
+module.exports={collect,client,attempt,collectAgentRuntime};

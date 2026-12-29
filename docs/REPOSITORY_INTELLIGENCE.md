@@ -5,7 +5,7 @@ A read-only GitHub evidence collector that supplements GVSI and the existing Hou
 
 ## Architecture
 - Collector: tools/repo-intelligence-collector.js
-- Snapshot: repo-intelligence.json, bound to observed_at and the live main SHA
+- Snapshot: repo-intelligence.json, bound to observed_at and the live main SHA; the collector re-reads `main` after collection and marks a moving/unconfirmed branch as `Stale`/`Unknown`.
 - Human report: repo-intelligence.md, published to GitHub Actions Step Summary and as an artifact
 - Scheduler: .github/workflows/repo-intelligence.yml, triggered by main pushes, PR updates, manual dispatch, and every six hours
 
@@ -47,10 +47,18 @@ If the App is not installed, the permissions are not approved, or either variabl
 
 ## Evidence semantics
 - Verified: retrieved successfully from the authoritative API.
-- Unknown: permission denied, feature unavailable, endpoint not found, or no runtime proof. Unknown is not zero and is not success.
+- Unknown: permission denied, feature unavailable, endpoint not found, missing credentials, or no runtime proof. Unknown is not zero and is not success.
 - Failed: an actual collection operation failed for a reason other than expected access or availability limits.
-- Partial: collection completed with explicit caps or incomplete pagination.
-- Stale: reserved for a future freshness policy; the collector does not label a fresh API response stale.
+- Partial: collection completed with explicit caps, incomplete pagination, or a bounded Agent Sentinel view.
+- Stale: the `main` ref moved during collection or no longer matches the expected event SHA; a canonical artifact is not published from that run.
+
+The main-ref consistency check is repeated after data collection. For push, schedule, and manual runs on `main`, the workflow also requires the report's initial and confirmed SHA to equal `GITHUB_SHA` before uploading the canonical artifact. PR artifacts remain diagnostic only.
+
+## Agent Sentinel integration (optional)
+
+The collector reuses the existing `tools/claude-proxy/agent-sentinel.js` protocol and `runtime/agent/heartbeat-reporter.js`; it does not create a second heartbeat system. To connect an already-operated Sentinel endpoint, configure the repository Actions variable `NINO_AGENT_STATUS_URL` with its HTTPS origin and the repository Actions secret `NINO_AGENT_STATUS_TOKEN` with the dedicated operator-only status token. The workflow sends only an authenticated `GET /v1/agents/status`. The token is never included in JSON, Markdown, logs, or artifacts. Leave both unset when there is no live registry service; the report then says `Unknown`.
+
+A `live` record means the configured instance sent a recent HMAC heartbeat using its unique key. It does not prove process integrity, binary/source attestation, truthful capabilities, or the presence of unconfigured agents. Capabilities remain self-reported within the server allowlist. `active_count` deliberately remains `null` because the configured-key roster is not a complete runtime inventory. A status endpoint being absent, unreachable, or unauthorized is `Unknown`, never zero.
 
 A missing check inventory remains Unknown. An exact-head report never substitutes an older run or a synthetic merge ref.
 
@@ -59,7 +67,7 @@ A missing check inventory remains Unknown. An exact-head report never substitute
 - Recent workflow runs, artifacts, releases, and security alert inventories are capped at three pages.
 - PR enrichment is capped at 50 open PRs to bound API use.
 - Ruleset, branch protection, and security APIs can be unavailable because of token permissions or product entitlements. The report shows Unknown rather than an invented zero.
-- GitHub repository APIs cannot prove that external ChatGPT, Claude, Gemini, Render, or local agent processes are alive. Agent runtime remains Unknown until an authenticated heartbeat registry exists.
+- GitHub repository APIs cannot prove that external ChatGPT, Claude, Gemini, Render, or local agent processes are alive. Agent runtime remains Unknown unless the optional authenticated Agent Sentinel status endpoint is reachable; even then it covers configured per-instance keys only, not every provider/session.
 - Artifact presence does not prove that an APK is production-ready. Signing provenance, source SHA, release identity, and physical-device validation remain separate evidence gates.
 
 ## Run

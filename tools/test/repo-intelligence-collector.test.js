@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {collect,attempt}=require('../repo-intelligence-collector');
+const {collect,attempt,collectAgentRuntime}=require('../repo-intelligence-collector');
 function response(body,status=200,link=''){return{ok:status>=200&&status<300,status,headers:{get:n=>n.toLowerCase()==='link'?link:null},json:async()=>body};}
 async function main(){
  const repo='NINO-MARIO/NINO',mainSha='a'.repeat(40),headSha='b'.repeat(40),calls=[];
@@ -29,6 +29,9 @@ async function main(){
  const fake=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;calls.push(key);return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);};
  const result=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,ledger:{active_bugs:[{}],active_worms:[],resolved_bugs:[],resolved_worms:[]},taskState:'present',buildState:'present'});
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
+ assert.equal(result.snapshot.main_consistency.status,'Verified','main SHA must be re-read after all evidence collection');
+ assert.equal(result.snapshot.main_consistency.confirmed_main_sha,mainSha);
+ assert.equal(result.snapshot.agent_runtime.status,'Unknown');
  assert.equal(result.snapshot.pull_requests.data[0].head_sha,headSha);
  assert.equal(result.snapshot.pull_requests.data[0].base_sha,mainSha,'default-branch PR ancestry must use the freshly observed main SHA, not stale PR metadata');
  assert.ok(result.markdown.includes('PR \\| sample \\\\ injection'),'Markdown fields must escape pipes and backslashes');
@@ -49,6 +52,40 @@ async function main(){
  assert.equal(failedResult.snapshot.pull_requests.data[0].exact_head_checks.failed,1);
  const denied=await attempt(async()=>{const e=new Error('forbidden');e.status=403;throw e;});
  assert.equal(denied.status,'Unknown','permission denial must not be represented as zero');
- console.log('repo-intelligence collector: exact SHA, PR enrichment, issue filtering, read-only behavior and Unknown semantics passed');
+ const noRegistry=await collectAgentRuntime({url:'',token:''});
+ assert.equal(noRegistry.status,'Unknown');
+ assert.equal(noRegistry.active_count,null,'unconfigured Sentinel must never become an inferred zero-agent inventory');
+ const statusToken='agent-status-test-token-012345678901234567890';
+ const registryRequests=[];
+ const registry=await collectAgentRuntime({url:'https://sentinel.example.test',token:statusToken,fetch:async(url,options)=>{
+  registryRequests.push({url:String(url),options});
+  return{ok:true,status:200,text:async()=>JSON.stringify({ok:true,registry:{status:'partial',configured_agent_count:2,live_configured_agent_count:1,inventory_scope:'configured_per_instance_keys_only',inventory_complete:false,observed_at:'2026-12-29T03:00:00.000Z',agents:[
+   {agent_id:'nino-runtime-one',status:'live',identity_status:'key_authenticated',capability_status:'within_configured_allowlist_self_report',provider:'nino-runtime',model:'node-task-worker',runtime_version:'node-test',capabilities:['runtime.health-check'],context_classes:['task-metadata'],egress_hosts:['api.github.com'],received_at:'2026-12-29T03:00:00.000Z',expires_at:'2026-12-29T03:01:30.000Z'},
+   {agent_id:'nino-runtime-two',status:'unknown',reason:'No fresh authenticated heartbeat.'}
+  ]}})};
+ }});
+ assert.equal(registry.registry_access_status,'Verified');
+ assert.equal(registry.status,'Partial');
+ assert.equal(registry.configured_agent_count,2);
+ assert.equal(registry.live_configured_agent_count,1);
+ assert.equal(registry.active_count,null,'configured keys are not a complete runtime inventory');
+ assert.equal(registry.agents[0].identity_status,'key_authenticated');
+ assert.equal(registry.agents[0].capability_status,'within_configured_allowlist_self_report');
+ assert.equal(registryRequests[0].options.method,'GET');
+ assert.equal(registryRequests[0].url,'https://sentinel.example.test/v1/agents/status');
+ assert.equal(registryRequests[0].options.headers.Authorization,'Bearer '+statusToken);
+ assert.ok(!JSON.stringify(registry).includes(statusToken),'operator credential must never enter the report');
+ const unauthorized=await collectAgentRuntime({url:'https://sentinel.example.test',token:statusToken,fetch:async()=>({ok:false,status:401,text:async()=>''})});
+ assert.equal(unauthorized.status,'Unknown','unauthenticated Sentinel access must remain Unknown');
+ let mainReads=0;
+ const movedFetch=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;
+  if(key==='/git/ref/heads/main'){mainReads++;return response({object:{sha:mainReads===1?mainSha:'d'.repeat(40)}});}
+  return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);
+ };
+ const moved=await collect({repository:repo,api:'https://api.test',token:'test',fetch:movedFetch});
+ assert.equal(moved.snapshot.main_consistency.status,'Stale','a moving main branch invalidates the snapshot');
+ assert.equal(moved.snapshot.coverage.completeness,'Partial');
+ assert.ok(moved.markdown.includes('Main consistency: **Stale**'));
+ console.log('repo-intelligence collector: exact SHA, race detection, Agent Sentinel metadata, PR enrichment, read-only behavior and Unknown semantics passed');
 }
 main().catch(e=>{process.stderr.write(e.stack+'\n');process.exitCode=1;});
