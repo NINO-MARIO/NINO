@@ -84,7 +84,23 @@ async function main() {
   assert.strictEqual(staleLanguage.node.replies.length, 1, 'stale language generation cannot overwrite the latest turn');
   assert.strictEqual(staleLanguage.node.replies[0].text, 'คำตอบใหม่');
 
-  console.log('MiM Language Brain Bridge: Math/YES-NO evidence gates, local LLM-first ordinary chat, first-run consent, stale-turn, and cancel contracts passed.');
+  const crossPending = [];
+  const crossLLM = Object.assign({}, ordinaryLLM, {
+    generate: options => new Promise(resolve => crossPending.push({ options, resolve }))
+  });
+  const crossBrain = harness(text => Promise.resolve(
+    text.includes('คำนวณ') ? mathOutcome('3 × 3 เท่ากับ 9 ค่ะ', 9) : { status: 'chat' }
+  ), crossLLM);
+  const oldLanguageTurn = crossBrain.node.handleLive('ช่วยเล่าเรื่องสั้น');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const newMathTurn = crossBrain.node.handleLive('ช่วยคำนวณ 3 × 3');
+  await newMathTurn;
+  crossPending[0].resolve('คำตอบสนทนาที่เก่ากว่า'); await oldLanguageTurn;
+  assert.strictEqual(crossBrain.node.replies.length, 1, 'a newer specialist turn invalidates an in-flight language generation');
+  assert.ok(crossBrain.node.replies[0].text.includes('9'), 'the specialist result owns the latest turn');
+  assert.ok(crossBrain.node.replies[0].meta.includes('Math Brain'));
+
+  console.log('MiM Language Brain Bridge: Math/YES-NO evidence gates, local LLM-first ordinary chat, first-run consent, cross-brain stale-turn, and cancel contracts passed.');
   const pending = [];
   const stale = harness((text, opts) => new Promise(resolve => pending.push({ text, opts, resolve })));
   const first = stale.node.handleLive('ช่วยคำนวณ 1 + 1'), second = stale.node.handleLive('ช่วยคำนวณ 2 + 2');
