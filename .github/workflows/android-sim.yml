@@ -88,7 +88,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu software -noaudio -no-boot-anim -no-snapshot
           script: bash tools/ci/sim-test.sh
 
       - name: Upload Flux-Sim evidence
