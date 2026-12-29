@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-12-27",
+  "updated_on": "2026-12-29",
   "definitions": {
     "bug": "A reproducible defect with an observable incorrect result.",
     "worm": "A latent or systemic weakness, hidden assumption, cross-component interaction, or edge case that can produce future defects."
@@ -94,7 +94,7 @@
       "id": "WORM-STATUS-001",
       "type": "worm",
       "summary": "External AI handoffs lacked a canonical machine-readable bug/worm ledger discoverable from the repository entry point.",
-      "status": "fix_in_progress",
+      "status": "investigating",
       "severity": "medium",
       "location": "llms.txt; house/BUGS-WORMS.md; house/bugs-worms.json",
       "evidence": [
@@ -105,11 +105,16 @@
         {
           "kind": "revision",
           "sha": "d619a74903120bc2396823f60afbe8534072e0a2"
+        },
+        {
+          "kind": "public_cross_client_discovery_smoke_test",
+          "sha": "8b4c8dbe6ac29d76cf26b1332c6789ead11945bd",
+          "detail": "An unauthenticated exact-SHA fetch of llms.txt, this JSON ledger, and the universal status policy succeeded; the repository entry point linked the canonical files and the machine-readable schema parsed. This proves public retrieval, not interpretation by an independent AI provider."
         }
       ],
-      "revision": "d619a74903120bc2396823f60afbe8534072e0a2",
+      "revision": "8b4c8dbe6ac29d76cf26b1332c6789ead11945bd",
       "owner": "cross-agent-continuity",
-      "next_step": "Verify that an external AI can discover and correctly interpret the ledger after the policy and files are merged to main."
+      "next_step": "Run an independently operated AI/provider handoff against the exact-SHA llms.txt entry point; verify it retrieves and correctly interprets the ledger and preserves read-only status semantics. Do not mark resolved based on HTTP retrieval alone."
     },
     {
       "id": "WORM-AGENT-CAPABILITY-001",
