@@ -52,7 +52,7 @@ check('House Summary includes PR exact-head failures and preserves Unknown runti
   assert.ok(md.includes('โดราเอมอน'));
   assert.ok(md.includes('LIVE'));
   assert.ok(md.includes('exact-head checks: **Failed · failed 4 · incomplete 2**'));
-  assert.ok(md.includes('Agent Runtime: Unknown'));
+  assert.ok(md.includes('Agent Runtime:** Unknown'));
   assert.ok(md.includes('active count: Unknown (Unknown ไม่ใช่ 0)'));
   assert.ok(md.includes('13/19 domains'));
   assert.ok(md.includes('protection Unknown, not zero'));
