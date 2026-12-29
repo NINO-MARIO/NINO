@@ -171,8 +171,247 @@ def train(args):
     return result.returncode
 
 
+
+def read_dialogue_split(path, expected_sha):
+    raw = path.read_bytes()
+    if digest(raw) != expected_sha:
+        raise ValueError("dialogue split checksum mismatch; refusing to train")
+    rows = []
+    for line_no, line in enumerate(raw.decode("utf-8").splitlines(), 1):
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError("invalid JSONL at line %d" % line_no) from exc
+        rows.append(row)
+    return rows
+
+
+def prepare_dialogue(args):
+    name = checked_name(args.name, "dialogue dataset name")
+    license_name = str(args.license).strip()
+    provenance = str(args.provenance).strip()
+    if not license_name or len(license_name) > 120 or not provenance or len(provenance) > 500:
+        raise ValueError("license and provenance are required and must stay within their length limits")
+    if not args.exclude_private_data:
+        raise ValueError("explicitly confirm that private memory, chat transcripts, credentials, and personal files are excluded")
+    source = Path(args.input).expanduser().resolve(strict=True)
+    if not source.is_file():
+        raise ValueError("dialogue input must be a regular file")
+    try:
+        source_text = source.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("dialogue dataset must be UTF-8 JSONL") from exc
+    rows = []
+    seen = set()
+    for line_no, line in enumerate(source_text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError("invalid JSONL at line %d" % line_no) from exc
+        messages = row.get("messages") if isinstance(row, dict) else None
+        if not isinstance(messages, list) or len(messages) < 2 or len(messages) > 32:
+            raise ValueError("line %d must contain 2 to 32 messages" % line_no)
+        normalized = []
+        expected_role = "user"
+        for index, message in enumerate(messages):
+            if not isinstance(message, dict) or message.get("role") not in ("system", "user", "assistant"):
+                raise ValueError("line %d contains an unsupported message role" % line_no)
+            role = message["role"]
+            text_value = message.get("content")
+            if not isinstance(text_value, str) or not text_value.strip() or len(text_value) > 8192:
+                raise ValueError("line %d contains empty or oversized message content" % line_no)
+            if index == 0 and role == "system":
+                normalized.append({"role": role, "content": text_value.strip()})
+                continue
+            if role != expected_role:
+                raise ValueError("line %d must alternate user and assistant turns" % line_no)
+            normalized.append({"role": role, "content": text_value.strip()})
+            expected_role = "assistant" if role == "user" else "user"
+        if normalized[-1]["role"] != "assistant" or not any(x["role"] == "user" for x in normalized):
+            raise ValueError("line %d must end with an assistant response" % line_no)
+        canonical = json.dumps({"messages": normalized}, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        key = digest(canonical.encode("utf-8"))
+        if key not in seen:
+            seen.add(key)
+            rows.append((key, canonical))
+    if len(rows) < 10:
+        raise ValueError("at least 10 unique dialogue examples are required for train/validation/test splits")
+    rows.sort(key=lambda item: item[0])
+    train_end = max(1, int(len(rows) * 0.8))
+    validation_end = max(train_end + 1, int(len(rows) * 0.9))
+    validation_end = min(validation_end, len(rows) - 1)
+    splits = {
+        "train": rows[:train_end],
+        "validation": rows[train_end:validation_end],
+        "test": rows[validation_end:]
+    }
+    root = Path(args.root).expanduser().resolve()
+    target = root / "datasets" / name
+    if target.exists():
+        raise FileExistsError("dataset versions are immutable; choose a new version name")
+    target.mkdir(parents=True, exist_ok=False)
+    files = {}
+    for split_name, split_rows in splits.items():
+        payload = "".join(row + "\n" for _, row in split_rows).encode("utf-8")
+        (target / (split_name + ".jsonl")).write_bytes(payload)
+        files[split_name] = {"file": split_name + ".jsonl", "sha256": digest(payload), "examples": len(split_rows)}
+    manifest = {
+        "schema": "nino-mim-dialogue-dataset-v1",
+        "dataset_id": name,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "format": "chat-messages-jsonl",
+        "source_license": license_name,
+        "source_provenance": provenance,
+        "source_filename_recorded": False,
+        "source_sha256": digest(source_text.encode("utf-8")),
+        "unique_examples": len(rows),
+        "splits": files,
+        "split_method": "deterministic SHA-256 order; 80/10/10",
+        "private_data_policy": "local-only; private memory, chat transcripts, credentials, device identifiers, and personal files are excluded",
+        "training_policy": "only assistant response tokens are optimized; user and system prompt tokens are masked"
+    }
+    write_json(target / "manifest.json", manifest)
+    print(json.dumps(manifest, ensure_ascii=False, indent=2))
+    return 0
+
+
+def train_dialogue(args):
+    dataset_id = checked_name(args.dataset, "dialogue dataset id")
+    run_id = checked_name(args.run_id, "fine-tuning run id")
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        raise ValueError("model revision must be a full 40-character commit SHA")
+    root = Path(args.root).expanduser().resolve()
+    dataset_dir = root / "datasets" / dataset_id
+    manifest = read_json(dataset_dir / "manifest.json")
+    if manifest.get("schema") != "nino-mim-dialogue-dataset-v1":
+        raise ValueError("dataset is not a prepared dialogue dataset")
+    splits = {}
+    for split_name in ("train", "validation", "test"):
+        spec = manifest.get("splits", {}).get(split_name) or {}
+        split_path = dataset_dir / spec.get("file", "")
+        splits[split_name] = read_dialogue_split(split_path, spec.get("sha256", ""))
+        if len(splits[split_name]) != spec.get("examples") or not splits[split_name]:
+            raise ValueError("dialogue split count mismatch or empty split")
+    run_dir = root / "runs" / run_id
+    if run_dir.exists():
+        raise FileExistsError("fine-tuning runs are immutable; choose a new run id")
+    run_dir.mkdir(parents=True, exist_ok=False)
+    run_state = {
+        "schema": "nino-mim-sft-run-v1",
+        "run_id": run_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "status": "running",
+        "dataset_id": dataset_id,
+        "dataset_manifest_sha256": digest((dataset_dir / "manifest.json").read_bytes()),
+        "base_model": args.model,
+        "base_revision": args.revision,
+        "method": "LoRA supervised fine-tuning",
+        "config": {"max_length": args.max_length, "epochs": args.epochs, "learning_rate": args.lr, "batch_size": args.batch, "gradient_accumulation": args.grad_accum, "seed": args.seed},
+        "private_data_policy": manifest.get("private_data_policy"),
+        "outputs": []
+    }
+    run_manifest = run_dir / "run.json"
+    write_json(run_manifest, run_state)
+    try:
+        try:
+            import torch
+            from peft import LoraConfig, TaskType, get_peft_model
+            from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForSeq2Seq, Trainer, TrainingArguments
+        except ImportError as exc:
+            raise RuntimeError("dialogue fine-tuning requires optional torch, transformers, accelerate, and peft packages") from exc
+        if args.max_length < 128 or args.max_length > 8192 or args.epochs <= 0 or args.batch <= 0 or args.grad_accum <= 0 or args.lr <= 0:
+            raise ValueError("invalid fine-tuning dimensions or optimizer settings")
+        torch.manual_seed(args.seed)
+        use_cuda = torch.cuda.is_available()
+        dtype = torch.bfloat16 if use_cuda and torch.cuda.is_bf16_supported() else (torch.float16 if use_cuda else torch.float32)
+        tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+        if not getattr(tokenizer, "chat_template", None):
+            raise ValueError("base tokenizer has no chat template; refusing unsafe message serialization")
+        if tokenizer.pad_token_id is None:
+            tokenizer.pad_token = tokenizer.eos_token
+        model = AutoModelForCausalLM.from_pretrained(args.model, revision=args.revision, torch_dtype=dtype, low_cpu_mem_usage=True)
+        model.config.use_cache = False
+        model.gradient_checkpointing_enable()
+        if hasattr(model, "enable_input_require_grads"):
+            model.enable_input_require_grads()
+        lora = LoraConfig(task_type=TaskType.CAUSAL_LM, r=8, lora_alpha=16, lora_dropout=0.05, target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"], bias="none")
+        model = get_peft_model(model, lora)
+
+        class DialogueDataset(torch.utils.data.Dataset):
+            def __init__(self, examples):
+                self.items = []
+                for example in examples:
+                    messages = example["messages"]
+                    full_ids = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=False)
+                    prompt_ids = tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True)
+                    if full_ids[:len(prompt_ids)] != prompt_ids:
+                        raise ValueError("tokenizer chat template does not preserve prompt prefix; refusing to train on user tokens")
+                    if len(full_ids) > args.max_length or len(full_ids) <= len(prompt_ids):
+                        raise ValueError("dialogue example exceeds max length or has no assistant target")
+                    labels = [-100] * len(prompt_ids) + full_ids[len(prompt_ids):]
+                    self.items.append({"input_ids": full_ids, "attention_mask": [1] * len(full_ids), "labels": labels})
+            def __len__(self):
+                return len(self.items)
+            def __getitem__(self, index):
+                return self.items[index]
+
+        train_data = DialogueDataset(splits["train"])
+        validation_data = DialogueDataset(splits["validation"])
+        test_data = DialogueDataset(splits["test"])
+        collator = DataCollatorForSeq2Seq(tokenizer=tokenizer, model=model, padding=True, label_pad_token_id=-100, pad_to_multiple_of=8 if use_cuda else None)
+        training = TrainingArguments(
+            output_dir=str(run_dir / "checkpoints"),
+            num_train_epochs=args.epochs,
+            per_device_train_batch_size=args.batch,
+            per_device_eval_batch_size=args.batch,
+            gradient_accumulation_steps=args.grad_accum,
+            learning_rate=args.lr,
+            weight_decay=0.01,
+            warmup_ratio=0.03,
+            lr_scheduler_type="cosine",
+            eval_strategy="epoch",
+            save_strategy="epoch",
+            load_best_model_at_end=True,
+            metric_for_best_model="eval_loss",
+            greater_is_better=False,
+            save_total_limit=2,
+            logging_steps=10,
+            report_to="none",
+            seed=args.seed,
+            data_seed=args.seed,
+            fp16=bool(use_cuda and dtype == torch.float16),
+            bf16=bool(use_cuda and dtype == torch.bfloat16),
+            gradient_checkpointing=True,
+            remove_unused_columns=False
+        )
+        trainer = Trainer(model=model, args=training, train_dataset=train_data, eval_dataset=validation_data, data_collator=collator, processing_class=tokenizer)
+        trainer.train()
+        validation_metrics = trainer.evaluate(validation_data, metric_key_prefix="validation")
+        test_metrics = trainer.evaluate(test_data, metric_key_prefix="test")
+        adapter_dir = run_dir / "adapter"
+        trainer.model.save_pretrained(str(adapter_dir), safe_serialization=True)
+        tokenizer.save_pretrained(str(adapter_dir))
+        run_state["status"] = "completed"
+        run_state["finished_at"] = datetime.now(timezone.utc).isoformat()
+        run_state["metrics"] = {"validation": validation_metrics, "held_out_test": test_metrics}
+        run_state["trainable_parameters"] = sum(parameter.numel() for parameter in trainer.model.parameters() if parameter.requires_grad)
+        run_state["outputs"] = sorted(str(path.relative_to(run_dir)) for path in run_dir.rglob("*") if path.is_file())
+        write_json(run_manifest, run_state)
+        print(json.dumps({"run_id": run_id, "status": run_state["status"], "metrics": run_state["metrics"], "adapter": str(adapter_dir)}, ensure_ascii=False, indent=2))
+        return 0
+    except Exception as exc:
+        run_state["status"] = "failed"
+        run_state["error"] = (type(exc).__name__ + ": " + str(exc))[:500]
+        run_state["finished_at"] = datetime.now(timezone.utc).isoformat()
+        write_json(run_manifest, run_state)
+        raise
+
+
+
 def parser():
-    p = argparse.ArgumentParser(description="MiM local research training workspace (NumPy character Transformer)")
+    p = argparse.ArgumentParser(description="MiM local research workspace: NumPy experiments and optional Gemma LoRA dialogue fine-tuning")
     p.add_argument("--root", default=str(DEFAULT_ROOT), help="artifact root outside the repository")
     sub = p.add_subparsers(dest="command", required=True)
     d = sub.add_parser("prepare", help="freeze a UTF-8 corpus as an immutable dataset version")
@@ -200,6 +439,25 @@ def parser():
     t.add_argument("--patience", type=int, default=4)
     t.add_argument("--ckpt-every", type=int, default=500)
     t.set_defaults(func=train)
+    pd = sub.add_parser("prepare-dialogue", help="freeze licensed chat-message JSONL into deterministic train/validation/test splits")
+    pd.add_argument("--input", required=True)
+    pd.add_argument("--name", required=True)
+    pd.add_argument("--license", required=True)
+    pd.add_argument("--provenance", required=True)
+    pd.add_argument("--exclude-private-data", action="store_true", help="attest that private memory, chat transcripts, credentials, and personal files are excluded")
+    pd.set_defaults(func=prepare_dialogue)
+    td = sub.add_parser("train-dialogue", help="LoRA fine-tune a pinned instruction-tuned causal LLM; optional ML packages required")
+    td.add_argument("--dataset", required=True)
+    td.add_argument("--run-id", required=True)
+    td.add_argument("--model", default="google/gemma-3-270m-it")
+    td.add_argument("--revision", required=True, help="full 40-character immutable model commit SHA")
+    td.add_argument("--max-length", type=int, default=1024)
+    td.add_argument("--epochs", type=int, default=3)
+    td.add_argument("--batch", type=int, default=1)
+    td.add_argument("--grad-accum", type=int, default=8)
+    td.add_argument("--lr", type=float, default=2e-4)
+    td.add_argument("--seed", type=int, default=42)
+    td.set_defaults(func=train_dialogue)
     return p
 
 
