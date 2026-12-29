@@ -59,7 +59,7 @@ check('House Summary includes PR exact-head failures and preserves Unknown runti
 });
 check('missing feed renders an explicit UNKNOWN section', () => {
   const md = formatSummary(null, { status: 'UNKNOWN', reason: 'HTTP 404' });
-  assert.ok(md.includes('สถานะ Feed: **UNKNOWN**'));
+  assert.ok(md.includes('**สถานะ Feed:** UNKNOWN'));
   assert.ok(md.includes('ไม่มีข้อมูลที่อ่านได้'));
 });
 console.log('PASS Doraemon House Summary integration tests');
