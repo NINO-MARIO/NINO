@@ -24,6 +24,8 @@ The canonical producer is **NINO Realtime Status Bot** at .github/workflows/real
 4. If the live branch feed is unavailable or stale, use the newest successful canonical artifact from .github/workflows/repo-intelligence.yml only as a clearly labelled fallback. Select a run on branch main whose head_sha equals live main, then its unexpired nino-repository-intelligence-{run_id}-{run_attempt} artifact. Never substitute a PR artifact or an older snapshot as current.
 5. If neither feed nor a matching artifact is accessible, report Unknown and explain the missing permission, run, or feed. Never infer zero from unavailable evidence.
 
+The collector paginates the large run, artifact, and release histories up to five pages by default (100 records per page); operators can set `NINO_STATUS_HISTORY_PAGE_CAP` from 3 through 20 to widen or narrow this bounded scan. The exact cap and domains are recorded in each snapshot's `pagination_policy`, and capped inventories remain `Partial` rather than being presented as complete.
+
 The dashboard polls the live branch feed every 15 seconds and shows the bot's observation timestamp and Main SHA. This is event-driven near-real-time reporting with a five-minute fallback refresh, not a continuous socket stream; GitHub Actions scheduling, queueing, and API latency can delay updates.
 
 This retrieval is read-only. The bot's scheduled/event-triggered producer independently writes only the dedicated status branch and audit artifact; typing either Thai command only reads status and MUST NOT trigger a workflow, commit, deployment, or Runtime command.
