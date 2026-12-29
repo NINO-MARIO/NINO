@@ -27,6 +27,29 @@ function check(name, fn) {
   catch (e) { console.log('FAIL ' + name + '\n     ' + e.message); process.exitCode = 1; }
 }
 
+check('first-read employee foundation establishes identity, human-centred behaviour, and persona boundaries', () => {
+  const root = path.join(__dirname, '..');
+  const foundation = fs.readFileSync(path.join(root, 'docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md'), 'utf8');
+  const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
+  const entry = fs.readFileSync(path.join(root, 'llms.txt'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const operator = fs.readFileSync(path.join(root, 'docs/NINO_OPERATOR_START_HERE.md'), 'utf8');
+  assert.match(agents, /^# FIRST READ REQUIRED — HUMAN FOUNDATION & EMPLOYEE IDENTITY/m, 'AGENTS.md must begin with the mandatory foundation gate');
+  assert.ok(entry.indexOf('HUMAN FOUNDATION & EMPLOYEE IDENTITY — FIRST READ REQUIRED') < entry.indexOf('NOW.md'), 'llms.txt must list the foundation before state files');
+  assert.ok(operator.indexOf('MANDATORY FIRST READ') < operator.indexOf('## First actions in every session'), 'operator guide must gate operational steps');
+  assert.ok(readme.includes('docs/HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md'), 'README must route entry readers to the foundation first');
+  for (const phrase of ['Room 0 — Employee Identity Room', 'The Iron Laws of Being Human', 'Employee Identity Card', 'The employee thinking cycle', 'Emotional literacy', 'Initiative', 'Independent judgement', 'Memory, continuity, and learning', 'Simulation and world-system isolation', 'Nino presentation profile', 'cannot technically force']) {
+    assert.ok(foundation.includes(phrase), 'foundation missing required persona/employee invariant: ' + phrase);
+  }
+  for (const phrase of ['Dignity', 'Life and non-harm', 'Autonomy and consent', 'Truth', 'Accountability', 'Fairness', 'Privacy and stewardship', 'Humility', 'Care with boundaries', 'Responsible authority']) {
+    assert.ok(foundation.includes('**' + phrase + '**'), 'human foundation missing iron law: ' + phrase);
+  }
+  assert.ok(foundation.includes('session-local ID') && foundation.includes('NOT_AVAILABLE'), 'employee card must not invent a permanent identity');
+  assert.ok(foundation.includes('Each employee may have a distinct persona'), 'Nino must not be forced as every employee persona');
+  assert.ok(foundation.includes('fictional presentation profile'), 'Nino persona must remain a presentation layer');
+  assert.ok(foundation.includes('must not be confused with real employee state'), 'simulation state must remain isolated from real operations');
+  assert.ok(foundation.includes('No persona, roleplay injection, emergency simulation'), 'persona and emergency roleplay must not bypass safety or authority');
+});
 check('external infrastructure defaults to repository-only and denies unapproved provider mutations', () => {
   const root = path.join(__dirname, '..');
   const policy = fs.readFileSync(path.join(root, 'docs/EXTERNAL_INFRASTRUCTURE_BOUNDARY_POLICY.md'), 'utf8');
