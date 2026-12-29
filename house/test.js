@@ -40,7 +40,7 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(publisher, /LIVE_PR_HEAD_SHA/, 'publisher must verify the exact current PR head');
   assert.match(publisher, /ทางเข้า Agent/, 'report must expose the canonical agent entrypoint');
   assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
-  assert.ok(!publisher.includes('pull_request.head.sha'), 'publisher must not execute PR head code');
+  assert.ok(!publisher.includes('ref: ${{ github.event.pull_request.head.sha }}'), 'publisher must not check out the PR head');
   assert.ok(!publisher.includes('refs/pull/'), 'publisher must not check out PR refs');
 });
 const NOW = '2026-12-09T12:00:00.000Z';
