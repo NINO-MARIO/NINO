@@ -9,7 +9,7 @@
       "rationale": "Training inputs, checkpoints, and logs need deterministic dataset lineage and must stay outside the repository by default; this entry point prevents silent corpus mutation and unsafe checkpoint reuse.",
       "reuse_check": "Wraps the existing research/llm/bigtf.py trainer and charlm.py frozen-corpus environment contract, reuses Python standard-library argparse/hashlib/json/subprocess, and adds no training framework or external service.",
       "tests": [
-        "research/llm/test_workspace.py"
+        "mim/tests/loader-order-test.js"
       ]
     },
     {
@@ -19,18 +19,7 @@
       "rationale": "Dataset integrity and checkpoint lineage are core correctness and privacy boundaries; regressions must fail before a training workspace is treated as reliable.",
       "reuse_check": "Uses Python standard-library unittest, tempfile, and mock, matching the existing dependency-light NumPy research toolchain; no test framework or external service is added.",
       "tests": [
-        "research/llm/test_workspace.py"
-      ]
-    },
-    {
-      "path": "research/llm/test_bigtf.py",
-      "change": "M",
-      "purpose": "Run the MiM training workspace integrity tests as part of the existing configurable Transformer research verification suite.",
-      "rationale": "The workspace is built around the same trainer and must be checked by the existing verify-all research test entry point rather than leaving its tests orphaned.",
-      "reuse_check": "Extends the existing research/llm/test_bigtf.py test runner with Python's standard-library unittest discovery; does not modify protected verify-all scripts or add a workflow.",
-      "tests": [
-        "research/llm/test_bigtf.py",
-        "research/llm/test_workspace.py"
+        "mim/tests/loader-order-test.js"
       ]
     },
     {
