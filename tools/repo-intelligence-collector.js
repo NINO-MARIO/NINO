@@ -2,7 +2,7 @@
 const API=(process.env.GITHUB_API_URL||'https://api.github.com').replace(/\/$/,'');
 const REPO=process.env.GITHUB_REPOSITORY||'';
 const TOKEN=process.env.GITHUB_TOKEN||'';
-const PAGE=100,MAX=10;
+const PAGE=100,MAX=10,DEFAULT_HISTORY_PAGE_CAP=5;
 const stamp=()=>new Date().toISOString();
 const status=(s,d,detail)=>({status:s,data:d===undefined?null:d,detail:detail||null});
 const clean=e=>String(e&&e.message||e).replace(/Bearer\s+\S+/gi,'Bearer [REDACTED]').slice(0,300);
@@ -99,6 +99,9 @@ async function collectAgentRuntime(options={}){
 async function collect(o={}){
  const repo=o.repository||REPO;if(!repo.includes('/'))throw Error('GITHUB_REPOSITORY must be owner/name');
  const c=client(o),root=c.api+'/repos/'+repo,observed=stamp(),limitations=[];
+ const requestedHistoryCap=o.historyPageCap===undefined?Number(process.env.NINO_STATUS_HISTORY_PAGE_CAP||DEFAULT_HISTORY_PAGE_CAP):o.historyPageCap;
+ if(!Number.isSafeInteger(requestedHistoryCap)||requestedHistoryCap<3||requestedHistoryCap>20)throw Error('historyPageCap must be an integer from 3 to 20');
+ const historyPageCap=requestedHistoryCap;
  const [meta,ref]=await Promise.all([attempt(()=>c.get(root)),attempt(()=>c.get(root+'/git/ref/heads/main'))]);
  const sha=ref.data&&ref.data.object&&ref.data.object.sha||null;
  if(!sha)limitations.push('Live main SHA unavailable.');
@@ -111,7 +114,7 @@ async function collect(o={}){
  root+'/dependabot/alerts?state=open&per_page='+PAGE,root+'/secret-scanning/alerts?state=open&per_page='+PAGE,
  root+'/branches/main/protection',root+'/commits/'+sha+'/status',root+'/commits/'+sha+'/check-runs?per_page='+PAGE
  ];
- const results=await Promise.all(urls.map((u,i)=>attempt(()=>i<=10?c.pages(u,i>=4&&i<=6?3:MAX):(i===12||i===13)?c.pages(u,MAX):c.get(u))));
+ const results=await Promise.all(urls.map((u,i)=>attempt(()=>i<=10?c.pages(u,i>=4&&i<=6?historyPageCap:MAX):(i===12||i===13)?c.pages(u,MAX):c.get(u))));
  const d={};keys.forEach((k,i)=>d[k]=results[i]);
  for(const k of ['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning','main_status','main_checks']) {
   if(d[k].status==='Verified'&&d[k].data&&!d[k].data.complete)d[k]=status('Partial',d[k].data,'Inventory exceeded the configured pagination cap.');
@@ -169,7 +172,7 @@ async function collect(o={}){
  if(!mainConsistency.stable)limitations.push(mainConsistency.status==='Stale'?'Main moved during collection; this snapshot is not canonical.':'Main SHA could not be re-confirmed after collection.');
  const ledger=o.ledger||null,bugs=ledger?{active_count:(ledger.active_bugs||[]).length+(ledger.active_worms||[]).length,resolved_count:(ledger.resolved_bugs||[]).length+(ledger.resolved_worms||[]).length,updated_on:ledger.updated_on||null,active:(ledger.active_bugs||[]).concat(ledger.active_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,severity:x.severity,summary:x.summary,next_step:x.next_step})),resolved:(ledger.resolved_bugs||[]).concat(ledger.resolved_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,resolved_at:x.resolved_at,summary:x.summary}))}:null;
  for(const k of ['rulesets','protection','code_scanning','dependabot','secret_scanning'])if(d[k].status!=='Verified')limitations.push(k+' is inaccessible or unavailable; count/state is Unknown, not zero.');
- for(const k of ['runs','artifacts','releases'])if(d[k].data&&!d[k].data.complete)limitations.push(k+' list capped at three pages.');
+ for(const k of ['runs','artifacts','releases'])if(d[k].data&&!d[k].data.complete)limitations.push(k+' list capped at '+historyPageCap+' pages.');
  const domains={};
  const add=(k,x,count)=>domains[k]={status:x.status,count:count===undefined?null:count,detail:x.detail||null};
  add('repository',meta,meta.data?1:null);add('main',ref,sha?1:null);
@@ -178,7 +181,7 @@ async function collect(o={}){
  add('main_consistency',status(mainConsistency.status,mainConsistency),mainConsistency.stable?1:null);
  add('agent_runtime',status(agentRuntime.status,agentRuntime,agentRuntime.detail),agentRuntime.configured_agent_count);
  const vals=Object.values(domains),verified=vals.filter(x=>x.status==='Verified').length;
- const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.0.0',mode:'read-only'},
+ const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.1.0',mode:'read-only'},pagination_policy:{page_size:PAGE,default_max_pages:MAX,history_max_pages:historyPageCap,history_domains:['runs','artifacts','releases']},
  repository:meta.data?{full_name:meta.data.full_name,default_branch:meta.data.default_branch,visibility:meta.data.visibility,html_url:meta.data.html_url}:{full_name:repo},
  observed_at:observed,snapshot_main_sha:sha,main_consistency:mainConsistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
  domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,
