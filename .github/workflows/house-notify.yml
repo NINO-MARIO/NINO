@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: house-notify-${{ github.ref }}
@@ -20,6 +19,8 @@ concurrency:
 
 jobs:
   house:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -85,18 +86,51 @@ jobs:
           node mim/tests/spiking-test.js
 
 
-      - name: รวมสถานะจาก GitHub
+
+  house-report:
+    name: บ้านของ Claude — รายงานจากโดราเอมอน
+    needs: house
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Trusted publisher: execute Main only; never checkout or execute PR head code.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '20'
+
+      - name: สร้างรายงานจาก Main ล่าสุดและยืนยันว่า Main ไม่เคลื่อนระหว่างเก็บข้อมูล
         id: report
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          git fetch --no-tags origin main
+          git checkout --force --detach origin/main
+          REPORT_MAIN_SHA="$(git rev-parse HEAD)"
           node house/build.js --ci > "$RUNNER_TEMP/house.md"
-          # Append the existing Doraemon producer's verified live snapshot to this House report.
-          # Feed/API failures are rendered as UNKNOWN by the read-only consumer; they do not erase House evidence.
-          node house/repo-intelligence-summary.js >> "$RUNNER_TEMP/house.md"
-          cat "$RUNNER_TEMP/house.md" >> "$GITHUB_STEP_SUMMARY"
-          echo "path=$RUNNER_TEMP/house.md" >> "$GITHUB_OUTPUT"
+          if [ -f house/repo-intelligence-summary.js ]; then
+            node house/repo-intelligence-summary.js >> "$RUNNER_TEMP/house.md"
+          fi
+          LIVE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          if [ -z "$LIVE_MAIN_SHA" ] || [ "$REPORT_MAIN_SHA" != "$LIVE_MAIN_SHA" ]; then
+            echo "Main moved during House report collection; refusing to publish a mixed snapshot."
+            echo "report_main=$REPORT_MAIN_SHA live_main=${LIVE_MAIN_SHA:-unknown}"
+            exit 1
+          fi
+          {
+            printf 'รายงานจาก โดราเอมอน:\n\n'
+            cat "$RUNNER_TEMP/house.md"
+          } > "$RUNNER_TEMP/house-comment.md"
+          cat "$RUNNER_TEMP/house-comment.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "path=$RUNNER_TEMP/house-comment.md" >> "$GITHUB_OUTPUT"
 
       - name: คอมเมนต์ PR (อัปเดตอันเดิม ไม่สร้างซ้ำ)
         if: github.event_name == 'pull_request'
@@ -109,9 +143,9 @@ jobs:
         run: |
           set -euo pipefail
           MARK='<!-- house-notify -->'
-          BODY="$RUNNER_TEMP/house-comment.md"
+          BODY="$RUNNER_TEMP/house-comment-with-marker.md"
           { echo "$MARK"; cat "$REPORT"; } > "$BODY"
-          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- house-notify -->")) | .id' | head -1 || true)
+          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '[.[] | select(.body | startswith("<!-- house-notify -->"))] | sort_by(.created_at) | last | .id' | head -1 || true)
           if [ -n "$ID" ]; then
             gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@"$BODY" > /dev/null
           else
