@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "policy_base_ref": "main",
+  "entries": [
+    {
+      "path": "research/llm/workspace.py",
+      "change": "A",
+      "purpose": "Provide a local reproducible MiM research training workspace that freezes immutable corpus versions, verifies SHA-256 integrity, invokes the existing NumPy Transformer trainer, and records resumable run state.",
+      "rationale": "Training inputs, checkpoints, and logs need deterministic dataset lineage and must stay outside the repository by default; this entry point prevents silent corpus mutation and unsafe checkpoint reuse.",
+      "reuse_check": "Wraps the existing research/llm/bigtf.py trainer and charlm.py frozen-corpus environment contract, reuses Python standard-library argparse/hashlib/json/subprocess, and adds no training framework or external service.",
+      "tests": [
+        "research/llm/test_workspace.py"
+      ]
+    },
+    {
+      "path": "research/llm/test_workspace.py",
+      "change": "A",
+      "purpose": "Test MiM training workspace corpus immutability, UTF-8 validation, dataset checksum enforcement, and truthful training-run state recording.",
+      "rationale": "Dataset integrity and checkpoint lineage are core correctness and privacy boundaries; regressions must fail before a training workspace is treated as reliable.",
+      "reuse_check": "Uses Python standard-library unittest, tempfile, and mock, matching the existing dependency-light NumPy research toolchain; no test framework or external service is added.",
+      "tests": [
+        "research/llm/test_workspace.py"
+      ]
+    }
+  ]
+}
