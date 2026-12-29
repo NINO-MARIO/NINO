@@ -73,6 +73,9 @@
     const dispatcher = NINO.SpecialistDispatcher;
     if (!dispatcher || typeof dispatcher.dispatch !== 'function') return legacyHandleLive.call(this, raw);
     if (!this._specialistBridgeId) this._specialistBridgeId = 'mim-chat-' + (++instanceSequence);
+    if (NINO.MiMLanguageBrain && typeof NINO.MiMLanguageBrain.supersede === 'function') {
+      NINO.MiMLanguageBrain.supersede(this);
+    }
     const turn = (this._specialistBridgeTurn || 0) + 1;
     this._specialistBridgeTurn = turn;
     const requestId = this._specialistBridgeId + '-' + turn;
