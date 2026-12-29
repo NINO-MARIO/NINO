@@ -20,7 +20,7 @@ const NATIVE_ID = 'native_qwen25_05b_q4km';
     await sleep(1500);
     ok(await P.evaluate(() => NINOLocalLLM.status().models.length === 3), 'bridge 2 (web): three web models, no native model');
     ok(await P.evaluate(() => !NINOLocalLLM.MODELS.some(m => m.backend === 'native')), 'bridge 2 (web): native model not listed');
-    ok(await P.evaluate(() => NINOLocalLLM.MODEL.id === 'gemma3_270m'), 'bridge 2 (web): default stays Gemma');
+    ok(await P.evaluate(() => NINOLocalLLM.MODEL.id === 'gemma3_270m_iq3xxs'), 'bridge 2 (web): default stays Gemma');
     ok(await P.evaluate(() => !(window.ninoNative && window.ninoNative.llm)), 'bridge 2: llm flag not set');
     await h.close();
   }
