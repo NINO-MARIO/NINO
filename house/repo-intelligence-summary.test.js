@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('assert');
-const { classifySnapshot, formatSummary, MAX_AGE_MS } = require('./repo-intelligence-summary.js');
+const { classifySnapshot, formatSummary, latestCompletedScan, MAX_AGE_MS } = require('./repo-intelligence-summary.js');
 
 const now = Date.parse('2026-12-29T08:12:00.000Z');
 const sha = '9a1b5b47002d769cd3b00c1157bceab53c49b34a';
