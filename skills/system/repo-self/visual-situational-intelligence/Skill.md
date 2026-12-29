@@ -5,7 +5,7 @@ Provider-neutral, evidence-first status inspection and XML/SVG situational dashb
 
 ## Trigger and precedence
 
-Activate this protocol when the user says **"สเตตัส"**, **"status"**, **"status dashboard"**, or clearly requests a current situation report.
+Activate this protocol when the user says **"รายงานความคืบหน้า"**, **"สเตตัส"**, **"status"**, **"progress report"**, **"status dashboard"**, or clearly requests a current situation report.
 
 - Treat the trigger as a read-only inspection and visualization request.
 - Do not create Issues, PRs, branches, commits, or task cards merely to report status.
