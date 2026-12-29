@@ -10,7 +10,7 @@ function client(o={}) {
  const fetcher=o.fetch||global.fetch,api=o.api||API,token=o.token===undefined?TOKEN:o.token;
  async function request(url){const r=await fetcher(url,{method:'GET',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(token?{Authorization:'Bearer '+token}:{})}});if(!r.ok){const e=new Error('GitHub API '+r.status+' '+url);e.status=r.status;throw e;}return{body:await r.json(),link:r.headers&&r.headers.get('link')||''};}
  async function get(url){return(await request(url)).body;}
- async function pages(url,cap=MAX){let items=[],next=url,n=0;while(next&&n<cap){const x=await request(next),b=x.body;items.push(...(Array.isArray(b)?b:(b.items||b.workflow_runs||b.artifacts||b.workflows||[])));const m=x.link.match(/<([^>]+)>;\s*rel="next"/);next=m?m[1]:null;n++;}return{items,complete:!next,pages:n};}
+ async function pages(url,cap=MAX){let items=[],next=url,n=0;while(next&&n<cap){const x=await request(next),b=x.body;items.push(...(Array.isArray(b)?b:(b.items||b.workflow_runs||b.artifacts||b.workflows||b.jobs||[])));const m=x.link.match(/<([^>]+)>;\s*rel="next"/);next=m?m[1]:null;n++;}return{items,complete:!next,pages:n};}
  return{get,pages,api};
 }
 async function attempt(fn){try{return status('Verified',await fn());}catch(e){return status(e.status===403||e.status===404?'Unknown':'Failed',null,clean(e));}}
@@ -69,13 +69,13 @@ async function collect(o={}){
   }));
   d.runs=status(d.runs.status,{...d.runs.data,items:withJobs,observed_total:d.runs.data.items.length,detail_limit:20},d.runs.detail);
  }
- const ledger=o.ledger||null,bugs=ledger?{active_count:(ledger.active_bugs||[]).length+(ledger.active_worms||[]).length,resolved_count:(ledger.resolved_bugs||[]).length+(ledger.resolved_worms||[]).length,updated_on:ledger.updated_on||null}:null;
+ const ledger=o.ledger||null,bugs=ledger?{active_count:(ledger.active_bugs||[]).length+(ledger.active_worms||[]).length,resolved_count:(ledger.resolved_bugs||[]).length+(ledger.resolved_worms||[]).length,updated_on:ledger.updated_on||null,active:(ledger.active_bugs||[]).concat(ledger.active_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,severity:x.severity,summary:x.summary,next_step:x.next_step})),resolved:(ledger.resolved_bugs||[]).concat(ledger.resolved_worms||[]).map(x=>({id:x.id,type:x.type,status:x.status,resolved_at:x.resolved_at,summary:x.summary}))}:null;
  for(const k of ['rulesets','protection','code_scanning','dependabot','secret_scanning'])if(d[k].status!=='Verified')limitations.push(k+' is inaccessible or unavailable; count/state is Unknown, not zero.');
  for(const k of ['runs','artifacts','releases'])if(d[k].data&&!d[k].data.complete)limitations.push(k+' list capped at three pages.');
  const domains={};
  const add=(k,x,count)=>domains[k]={status:x.status,count:count===undefined?null:count,detail:x.detail||null};
  add('repository',meta,meta.data?1:null);add('main',ref,sha?1:null);
- for(const k of keys)add(k,d[k],d[k].data?(Array.isArray(d[k].data.items)?d[k].data.items.length:1):null);
+ for(const k of keys)add(k,d[k],d[k].data?(k==='runs'&&d[k].data.observed_total!==undefined?d[k].data.observed_total:(Array.isArray(d[k].data.items)?d[k].data.items.length:1)):null);
  add('bugs_worms',status(bugs?'Verified':'Unknown',bugs),bugs?bugs.active_count:null);
  const vals=Object.values(domains),verified=vals.filter(x=>x.status==='Verified').length;
  const snap={schema_version:1,collector:{name:'nino-repository-intelligence',version:'1.0.0',mode:'read-only'},
@@ -84,7 +84,7 @@ async function collect(o={}){
  domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,
  branch_protection:d.protection,security:{code_scanning:d.code_scanning,dependabot_alerts:d.dependabot,secret_scanning_alerts:d.secret_scanning},
  main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data&&d.main_checks.data.check_runs||[],statuses:d.main_status.data&&d.main_status.data.statuses||[]},
- local_ledgers:{bugs_worms:bugs,task_state:o.taskState?'Present':'Unknown',build_state:o.buildState?'Present':'Unknown'},
+ local_ledgers:{bugs_worms:bugs,task_state:o.taskState?'Present':'Unknown',build_state:o.buildState?'Present':'Unknown',task_state_preview:o.taskState?String(o.taskState).split(/\\r?\\n/).slice(0,50).join('\\n'):null,build_state_preview:o.buildState?String(o.buildState).split(/\\r?\\n/).slice(0,50).join('\\n'):null},
  agent_runtime:{status:'Unknown',active_count:null,source:'no-authenticated-live-heartbeat',detail:'Configured agents are not proof of active processes.'}};
  const esc=x=>String(x==null?'—':x).replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
  const lines=['# NINO Repository Intelligence','', '- Repository: '+esc(snap.repository.full_name),'- Observed UTC: '+observed,'- Main SHA: '+(sha||'Unknown'),'- Coverage: **'+snap.coverage.completeness+'**','',
