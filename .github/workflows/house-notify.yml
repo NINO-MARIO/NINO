@@ -50,6 +50,8 @@ jobs:
         run: python3 -I tools/lane-check.py --self-test
       - name: Script Water Treatment regression tests
         run: node tools/script-filter.test.js
+      - name: PR freshness adaptive policy regression tests
+        run: node tools/test/ci-freshness.test.js
       - name: Brain Registry contract tests (offline)
         run: node mim/tests/brain-registry-test.js
       - name: Brain Registry legacy adapter tests (offline)
