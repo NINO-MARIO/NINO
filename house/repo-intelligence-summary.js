@@ -58,7 +58,7 @@ function formatSummary(data, verdict) {
     (Number.isFinite(coverage.verified_domains) ? coverage.verified_domains : 'Unknown') + '/' +
     (Number.isFinite(coverage.total_domains) ? coverage.total_domains : 'Unknown') + ' domains');
   const prs = data.pull_requests || {};
-  const prItems = prs.data || [];
+  const prItems = Array.isArray(prs.data) ? prs.data : null;
   lines.push('- **Open PR inventory:** ' + markdownText(prs.status || 'Unknown') + ' · ' +
     (prs.status === 'Verified' && Array.isArray(prItems) ? prItems.length : 'Unknown') + ' รายการ');
   if (Array.isArray(prItems)) prItems.slice(0, 10).forEach(pr => {
