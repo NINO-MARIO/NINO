@@ -5,6 +5,9 @@ set -uo pipefail
 # Route every ADB command through the bounded, no-replay transport guard.
 # This keeps a transient disconnect from turning an uncertain tap into a false pass.
 source "$(dirname "$0")/lib/adb-guard.sh"
+# TCG can make read-only Activity snapshots slower; keep this bounded by the guard's 60s maximum.
+ADB_ACTIVITY_TIMEOUT=30
+export ADB_ACTIVITY_TIMEOUT
 nino_adb_guard_init
 trap nino_adb_guard_cleanup EXIT
 if ! nino_adb_wait_for_device; then
@@ -29,8 +32,11 @@ echo "APK: $APK"
 adb logcat -c
 # The 68MB sim APK can take several minutes to install on the software-emulated TCG device.
 # The guard permits a 300s command-scoped bound only for adb install; other ADB calls retain the session default.
+INSTALL_STARTED=$SECONDS
 NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 INSTALL_RC=$?
+INSTALL_ELAPSED=$((SECONDS - INSTALL_STARTED))
+printf 'elapsed_seconds=%s\n' "$INSTALL_ELAPSED" > "$OUT/install-metadata.txt"
 check "ติดตั้ง $PKG สำเร็จ" "$INSTALL_RC"
 if [ "$INSTALL_RC" -ne 0 ]; then
   echo "::error::Flux-Sim APK installation failed; skipping UI assertions"
@@ -47,11 +53,18 @@ else
 fi
 
 # Flux-Sim home: ตรวจว่าหน้า launcher ใหม่แสดงข้อมูลจำลองครบและเปิด NINO ได้จริง
-adb shell am start -W -n "$PKG/app.nino.SimHomeActivity" > "$OUT/sim-home-launch.txt" 2>&1
-grep -q "Status: ok" "$OUT/sim-home-launch.txt"
-check "เปิด Flux-Sim home ได้" $?
+NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.SimHomeActivity" > "$OUT/sim-home-launch.txt" 2>&1
+SIM_HOME_RC=$?
+if [ "$SIM_HOME_RC" -eq 0 ] && grep -q "Status: ok" "$OUT/sim-home-launch.txt"; then
+  check "เปิด Flux-Sim home ได้" 0
+else
+  check "เปิด Flux-Sim home ได้" 1
+  echo "::error::Flux-Sim home launch failed or timed out; skipping UI assertions"
+  head -20 "$OUT/sim-home-launch.txt" 2>/dev/null || true
+  exit 1
+fi
 sleep 3
-adb shell uiautomator dump /sdcard/ui-sim-home.xml > /dev/null 2>&1
+NINO_ADB_COMMAND_TIMEOUT=60 NINO_ADB_COMMAND_TIMEOUT=60 adb shell uiautomator dump /sdcard/ui-sim-home.xml > /dev/null 2>&1
 adb pull /sdcard/ui-sim-home.xml "$OUT/ui-sim-home.xml" > /dev/null 2>&1
 python3 - "$OUT/ui-sim-home.xml" <<'PY'
 import re, sys
@@ -94,30 +107,31 @@ for _try in 1 2 3 4 5 6; do
 done
 check "แตะการ์ด NINO จากหน้า Sim แล้วเข้าสู่แอป NINO ได้" "$SIM_OPEN"
 
-# เปิดหน้า NINO (MainActivity) ตรงๆ: มี LAUNCHER หลายตัว (ตั้งค่า, ร้านแอป) จึงไม่ใช้ monkey
-# อีมูเลเตอร์เพิ่งบูตเสร็จอาจยังไม่รับคำสั่ง จึงลองซ้ำได้ไม่เกิน 3 ครั้ง
-# -W รอจนระบบรายงานผล (Status: ok) เก็บผลทุกรอบไว้ตรวจย้อนหลังใน launch-N.txt
-for _try in 1 2 3; do
-  adb shell am start -W -n "$PKG/app.nino.MainActivity" > "$OUT/launch-$_try.txt" 2>&1
-  cat "$OUT/launch-$_try.txt" >> "$OUT/launch.txt"
-  grep -q "Status: ok" "$OUT/launch-$_try.txt" && break
-  sleep 10
-done
-# วินิจฉัย: พิมพ์ผล am start และเหตุการณ์ของ ActivityManager ลงล็อก (ไฟล์ใน sim-out ดาวน์โหลดไม่ได้จากภายนอก)
-echo "--- am start ครั้งสุดท้าย:"; head -20 "$OUT/launch-$_try.txt" 2>/dev/null
-echo "--- ActivityManager/เหตุการณ์ของ $PKG:"; adb logcat -d 2>/dev/null | grep -i "$PKG" | grep -i "start\|crash\|died\|finish\|denied\|error\|kill" | tail -25 | cut -c1-220
-echo "--- ps ของ nino:"; adb shell ps -A 2>/dev/null | grep -i nino | head -5
-# การเปิดแอปสำเร็จ: am start -W ต้องตอบ Status: ok (ลองซ้ำได้สูงสุด 3 ครั้งด้านบน)
-grep -q "Status: ok" "$OUT/launch-$_try.txt" 2>/dev/null
-check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" $?
+# Launch MainActivity once with a bounded wait. A timeout is uncertain, so never replay this state-changing start.
+NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.MainActivity" > "$OUT/launch.txt" 2>&1
+LAUNCH_RC=$?
+if [ "$LAUNCH_RC" -eq 0 ] && grep -q "Status: ok" "$OUT/launch.txt"; then
+  check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" 0
+else
+  check "เปิด $PKG/MainActivity สำเร็จ (am start -W ตอบ Status: ok)" 1
+  echo "::error::MainActivity launch failed or timed out; refusing to replay an uncertain Activity start"
+  head -20 "$OUT/launch.txt" 2>/dev/null || true
+  exit 1
+fi
 
-# CI ปิดแอนิเมชัน ทำให้ WebView เปิดการลดการเคลื่อนไหว อินโทรจึงข้ามไปหน้าโฮมทันทีตามที่ออกแบบ
-# (MainActivity จะปิดตัวเมื่อรับ nino://home) จึงเช็กว่าการข้ามเกิดจริง คือ MainActivity ไม่อยู่บนสุด
-sleep 5
-ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
-TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
-if grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then HANDOFF=1; else HANDOFF=0; fi
-check "อินโทรข้ามไปหน้าโฮมตามการลดการเคลื่อนไหว (MainActivity ไม่อยู่บนสุด)" $HANDOFF
+# Emulator animations remain enabled; poll the real resumed Activity for up to 20s.
+HANDOFF=1
+for _try in 1 2 3 4 5 6 7 8 9 10; do
+  ACT_OUT=$(adb shell dumpsys activity activities 2>&1)
+  TOP_NOW=$(grep "topResumedActivity" <<< "$ACT_OUT" | head -1)
+  echo "รอหน้าโฮมหลังเปิด NINO (ครั้งที่ $_try): $TOP_NOW"
+  if [ -n "$TOP_NOW" ] && ! grep -q "$PKG/app.nino.MainActivity" <<< "$TOP_NOW"; then
+    HANDOFF=0
+    break
+  fi
+  sleep 2
+done
+check "อินโทรส่งต่อไปหน้าโฮมหลังแอนิเมชันเสร็จ (MainActivity ไม่อยู่บนสุด)" "$HANDOFF"
 
 sleep 20
 
@@ -152,6 +166,11 @@ PY
   if [ "${OX:-0}" -gt 0 ] && [ "${OY:-0}" -gt 0 ]; then
     echo "ปิด Android immersive confirmation overlay ที่ x=$OX y=$OY"
     adb shell input tap "$OX" "$OY"
+    OVERLAY_TAP_RC=$?
+    if [ "$OVERLAY_TAP_RC" -ne 0 ]; then
+      echo "::warning::Overlay tap result uncertain; refusing to replay it"
+      break
+    fi
     sleep 2
   else
     break
@@ -184,11 +203,19 @@ topname() { adb shell dumpsys activity activities 2>/dev/null | grep "topResumed
 for i in $(seq 1 12); do TOP=$(topname); grep -q "HomeActivity" <<< "$TOP" && break; sleep 5; done
 sleep 3
 TAPS=0
-for t in 1 2 3; do
-  [ "${TX:-0}" -gt 0 ] || break
-  adb shell input tap "$TX" "$TY"; TAPS=$t
-  sleep 12
-  TOP=$(topname); grep -q "MainActivity" <<< "$TOP" && break
+TAP_RC=1
+if [ "${TX:-0}" -gt 0 ] && [ "${TY:-0}" -gt 0 ]; then
+  adb shell input tap "$TX" "$TY"
+  TAP_RC=$?
+  TAPS=1
+fi
+if [ "$TAP_RC" -eq 0 ]; then TAP_OK=0; else TAP_OK=1; fi
+check "ส่งคำสั่งแตะไอคอน NINO เพียงครั้งเดียวสำเร็จ" "$TAP_OK"
+# Observe the result of that single tap; never issue another tap after an uncertain result.
+for i in $(seq 1 12); do
+  TOP=$(topname)
+  grep -q "MainActivity" <<< "$TOP" && break
+  sleep 5
 done
 echo "แตะที่ x=$TX y=$TY จำนวนครั้งที่แตะ=$TAPS"
 sleep 3

@@ -12,6 +12,10 @@ if ! grep -Fxq '          ANDROID_I_WANT_MY_TCG: "yes"' <<< "$RUNNER_CONFIG" || 
   echo "Linux software CPU emulation must explicitly opt in to TCG when the runner disables hardware acceleration" >&2
   exit 1
 fi
+if ! grep -Fxq '          disable-animations: false' <<< "$RUNNER_CONFIG"; then
+  echo "Flux-Sim must skip the runner's unguarded animation ADB calls and let the guarded test poll Activity handoff" >&2
+  exit 1
+fi
 if ! grep -Fxq '          emulator-boot-timeout: 1500' <<< "$RUNNER_CONFIG"; then
   echo "Flux-Sim must allow a bounded 25-minute boot window for software CPU emulation" >&2
   exit 1
@@ -27,6 +31,21 @@ if ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=300 adb install -r "$APK"' "$SIM_TEST_SO
 fi
 if ! grep -Fq 'adb shell pm path "$PKG" > "$OUT/package-path.txt" 2>&1' "$SIM_TEST_SOURCE" || ! grep -Fq "grep -q '^package:'" "$SIM_TEST_SOURCE"; then
   echo "Flux-Sim must verify Package Manager sees the installed package before launching Activities" >&2
+  exit 1
+fi
+if ! grep -Fq 'elapsed_seconds=%s' "$SIM_TEST_SOURCE" || ! grep -Fq 'install-metadata.txt' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must record the bounded APK installation duration in its evidence artifact" >&2
+  exit 1
+fi
+if ! grep -Fq 'ADB_ACTIVITY_TIMEOUT=30' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.SimHomeActivity"' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=120 adb shell am start -W -n "$PKG/app.nino.MainActivity"' "$SIM_TEST_SOURCE" ||
+   ! grep -Fq 'NINO_ADB_COMMAND_TIMEOUT=60 adb shell uiautomator dump' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must use bounded TCG-aware Activity and UI-inspection timeouts" >&2
+  exit 1
+fi
+if grep -Fq 'launch-$_try.txt' "$SIM_TEST_SOURCE" || grep -Fq 'for t in 1 2 3; do' "$SIM_TEST_SOURCE"; then
+  echo "Flux-Sim must not replay an Activity launch or NINO tap after an uncertain ADB result" >&2
   exit 1
 fi
 source "$ROOT/tools/ci/lib/adb-guard.sh"

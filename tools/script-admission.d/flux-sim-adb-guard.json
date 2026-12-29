@@ -42,8 +42,8 @@
     {
       "path": "tools/ci/sim-test.sh",
       "change": "M",
-      "purpose": "Install the isolated Flux-Sim APK with a bounded install-only timeout, verify Package Manager sees the package, and capture launcher/NINO UI evidence.",
-      "rationale": "API 34/35 artifacts show TCG boot succeeds but the 68MB APK install exceeded the previous 120s command bound; the new 300s exception is limited to adb install and UI checks fail fast if the package is not installed.",
+      "purpose": "Install the isolated Flux-Sim APK with bounded install-only timeout, record installation duration, verify Package Manager sees the package, use bounded Activity/UI inspection waits without replaying uncertain launches or taps, and capture UI evidence.",
+      "rationale": "API 34/35 artifacts show the 68MB APK installs within the 300s install-only bound, while SimHome's am start -W exceeds the 20s default on TCG. The script gives Activity starts a bounded 120s window, records install duration, verifies package state, disables the runner's unguarded animation setup, and never retries uncertain state-changing launches or taps.",
       "reuse_check": "Reuses the existing adb-guard, sim-out artifact contract, Android emulator workflow, and apk-compat regression entrypoint; no new emulator framework or dependency.",
       "tests": [
         "tools/test/apk-compat.test.sh"

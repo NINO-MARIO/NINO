@@ -63,7 +63,12 @@ function ok(c, n) { if (c) pass++; else { fail++; console.log('  FAIL: ' + n); }
       cloud.getAttribute('data-magnet-motion') === 'false';
   }, null, { timeout: 5000 });
   ok(true, 'แรงแม่เหล็กและการเคลื่อนที่กลับสู่สถานะสมดุลหลังการเปลี่ยนอารมณ์');
-  await P.waitForFunction(() => !!document.getElementById('mim-cloud').getAttribute('data-magnet-target'), null, { timeout: 5200 });
+  await P.waitForFunction(() => {
+    const cloud = document.getElementById('mim-cloud');
+    return cloud &&
+      !!cloud.getAttribute('data-magnet-target') &&
+      cloud.getAttribute('data-magnet-motion') === 'true';
+  }, null, { timeout: 5200 });
   const autonomousMagnet = await P.evaluate(() => {
     const cloud = document.getElementById('mim-cloud');
     const state = window.NINO_MIM.getCloudState();
