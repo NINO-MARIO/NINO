@@ -1128,6 +1128,7 @@ for (const testFile of [
 }
 
 fs.rmSync(tmp, { recursive: true, force: true });
+require('./repo-intelligence-summary.test.js');
 require('./perspective-log.test.js');
 require('./guest-admission-model.test.js');
 require('./clone-thinking-personas.test.js');
