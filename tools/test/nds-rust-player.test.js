@@ -160,6 +160,17 @@ async function openRoomWithGame(browser, base, withOptional) {
   await seedRom(page, { id: 'playtest', title: 'PLAYTEST', code: 'PLTS', size: hdr.length, name: 'nino-player-test.nds' }, hdr);
   await page.click('#shelf [data-play]');
   await sleep(700);
+  await page.waitForFunction(() => {
+    const link = document.querySelector('link[data-np-atelier]');
+    return !!(link && link.sheet);
+  }, null, { timeout: 4000 });
+  const atelier = await page.evaluate(() => ({
+    accent: getComputedStyle(document.documentElement).getPropertyValue('--atelier-pink').trim(),
+    pixelMode: getComputedStyle(document.querySelector('#screen-top')).imageRendering
+  }));
+  ok(atelier.accent === '#ff9fc8', 'Pixel Atelier skin is loaded in the gameplay view');
+  ok(atelier.pixelMode.includes('pixelated') || atelier.pixelMode.includes('crisp-edges'),
+    'DS framebuffer stays crisp and pixel-perfect');
   return { ctx, page, errs };
 }
 
