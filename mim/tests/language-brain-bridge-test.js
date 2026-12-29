@@ -9,6 +9,7 @@ const languageSource = fs.readFileSync(path.join(ROOT, 'mim/engine/73-language-b
 const source = fs.readFileSync(path.join(ROOT, 'mim/engine/74-specialist-chat-bridge.js'), 'utf8');
 function harness(dispatch, localLLM, confirm) {
   const handlers = new Map();
+  const streamEvents = [];
   const bus = {
     on(topic, fn) { if (!handlers.has(topic)) handlers.set(topic, []); handlers.get(topic).push(fn); return () => handlers.set(topic, (handlers.get(topic) || []).filter(x => x !== fn)); },
     emit(topic, value) { (handlers.get(topic) || []).slice().forEach(fn => fn(value)); }
@@ -19,11 +20,12 @@ function harness(dispatch, localLLM, confirm) {
     reply(kind, text, meta) { this.replies.push({ kind, text, meta }); this.turns.push({ asked: this._asked || '', kind, text }); }
     recentTurns() { return this.turns.slice(); }
   }
+  bus.on('chat.llm.stream', event => streamEvents.push(event));
   const ctx = { NINO: { ChatNode, SpecialistDispatcher: { dispatch: dispatch || (() => Promise.resolve({ status: 'chat' })), cancel: () => true } }, NINOLocalLLM: localLLM, confirm: confirm || (() => true), AbortController, Promise, Map, Set, Object, Array, Number, String };
   ctx.globalThis = ctx; vm.createContext(ctx);
   vm.runInContext(languageSource, ctx, { filename: '73-language-brain-bridge.js' });
   vm.runInContext(source, ctx, { filename: '74-specialist-chat-bridge.js' });
-  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO };
+  return { node: new ctx.NINO.ChatNode(), bus, NINO: ctx.NINO, streamEvents };
 }
 function mathOutcome(text, result) {
   return { status: 'completed', result: { status: 'single_result', task: 'math.calculate', provenance: { invokedBrainIds: ['math.calculate'] }, modelRoom: { results: [{ status: 'ok', value: { result, text }, evidence: [{ sourceId: 'mim/engine/53-skills.js', type: 'deterministic-parser' }] }] } } };
@@ -51,6 +53,28 @@ async function main() {
   assert.strictEqual(ordinary.node.replies[0].text, 'คำตอบจาก MiM');
   assert.strictEqual(ordinaryCalls[0].purpose, 'mim', 'MiM uses the conversation-purpose prompt path');
   assert.strictEqual(ordinaryCalls[0].contents[ordinaryCalls[0].contents.length - 1].parts[0].text, 'สวัสดี');
+
+  const streamLLM = Object.assign({}, ordinaryLLM, {
+    generate: async options => {
+      const id = 'mim-stream-test';
+      const events = [
+        { requestId: id, seq: 1, type: 'answer.start', payload: { source: 'local-native', mode: 'provisional' } },
+        { requestId: id, seq: 2, type: 'answer.chunk', payload: { text: 'สวัส' } },
+        { requestId: id, seq: 3, type: 'answer.chunk', payload: { text: 'ดี' } },
+        { requestId: id, seq: 4, type: 'answer.replace', payload: { text: 'สวัสดี', reason: 'validated-final' } },
+        { requestId: id, seq: 5, type: 'answer.complete', payload: { finishReason: 'stop' } }
+      ];
+      events.forEach(event => options.onStreamEvent(event));
+      return 'สวัสดี';
+    }
+  });
+  const streamed = harness(() => Promise.resolve({ status: 'chat' }), streamLLM);
+  await streamed.node.handleLive('ทดสอบสตรีมจริง');
+  assert.strictEqual(streamed.streamEvents.length, 5, 'real model stream events reach the chat bus');
+  assert.strictEqual(streamed.streamEvents[0].type, 'answer.start');
+  assert.strictEqual(streamed.streamEvents[1].payload.text, 'สวัส');
+  assert.strictEqual(streamed.streamEvents[4].type, 'answer.complete');
+  assert.strictEqual(streamed.node.replies[0].text, 'สวัสดี', 'validated final answer remains the canonical chat reply');
 
   let confirmed = 0, ensureArg = null;
   const firstRunLLM = Object.assign({}, ordinaryLLM, {
