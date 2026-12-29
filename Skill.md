@@ -62,5 +62,5 @@ rev: 3.1.0 — กติกาที่ไม่เปลี่ยนเท่�
 - ไม่มีงบจำกัด: วัดความคืบหน้าเป็น % (งาน/บริบท) · ติดวนซ้ำระบบหยุดให้เองและถามผู้ใช้ · แก้โค้ดหลายจุดด้วย edit_batch ในรอบเดียว
 
 
-## Universal NINO status command (mandatory)
-The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
+## สถานะ
+`รายงานความคืบหน้า` / `สเตตัส` → [นโยบายรายงานกลาง](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md) (read-only)
