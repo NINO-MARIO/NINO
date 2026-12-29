@@ -42,17 +42,12 @@
       return Promise.resolve();
     }
     const compactModel = Array.isArray(llm.MODELS) ? llm.MODELS.find(item => item && item.id === 'gemma3_270m_iq3xxs') : null;
-    if (compactModel && llm.MODEL && llm.MODEL.id !== compactModel.id) {
-      if (typeof llm.setModel !== 'function' || llm.setModel(compactModel.id) !== true) {
-        node._asked = text;
-        node.reply('error', 'MiM ยังเปลี่ยนไปใช้โมเดลขนาดเล็กตามงบพื้นที่ไม่ได้ กรุณารอให้การโหลดโมเดลปัจจุบันจบก่อน', 'MiM Language Brain · model switch blocked');
-        setMiMStatus('รอเปลี่ยนโมเดล');
-        return Promise.resolve();
-      }
-    }
     const model = compactModel || llm.MODEL || {};
-    const auto = typeof llm.canAutoLoad === 'function' && llm.canAutoLoad();
-    let approved = auto || (typeof llm.isReady === 'function' && llm.isReady());
+    const currentReady = !!(llm.MODEL && model.id === llm.MODEL.id && typeof llm.isReady === 'function' && llm.isReady());
+    const auto = compactModel && typeof llm.canAutoLoadFor === 'function'
+      ? llm.canAutoLoadFor(compactModel.id)
+      : (typeof llm.canAutoLoad === 'function' && llm.canAutoLoad());
+    let approved = auto || currentReady;
     if (!approved) {
       const mb = model.bytes ? Math.round(model.bytes / 1000000) : 0;
       const message = 'MiM ต้องเตรียมโมเดลสนทนาในเครื่องครั้งแรก' +
@@ -68,6 +63,14 @@
         return Promise.resolve();
       }
       approved = true;
+    }
+    if (compactModel && llm.MODEL && llm.MODEL.id !== compactModel.id) {
+      if (typeof llm.setModel !== 'function' || llm.setModel(compactModel.id) !== true) {
+        node._asked = text;
+        node.reply('error', 'MiM ยังเปลี่ยนไปใช้โมเดลขนาดเล็กตามงบพื้นที่ไม่ได้ กรุณารอให้การโหลดโมเดลปัจจุบันจบก่อน', 'MiM Language Brain · model switch blocked');
+        setMiMStatus('รอเปลี่ยนโมเดล');
+        return Promise.resolve();
+      }
     }
     const Abort = root.AbortController || (typeof AbortController !== 'undefined' ? AbortController : null);
     if (!Abort) {
