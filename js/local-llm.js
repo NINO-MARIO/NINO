@@ -617,7 +617,7 @@
     if (a.longOut && raw > cap) throw new Error('ข้อความยาวเกินบริบทของโมเดลในเครื่อง');
     var messages = toMessages(sysText, a.contents, Math.min(a.maxPrompt || MAX_PROMPT_CHARS, cap));
     if (!messages.length) throw new Error('ไม่มีข้อความให้ตอบ');
-    var text = '', emitter = null, filter = null, validationFailed = false;
+    var text = '', emitter = null, filter = null, validationFailed = false, earlyChunks = [];
     var p = nativeCall('llm.chat', {
       messages: messages,
       maxTokens: Math.min(a.longOut ? LONG_OUT_TOKENS : MAX_OUT_TOKENS, a.maxTokens > 0 ? a.maxTokens : (a.longOut ? LONG_OUT_TOKENS : MAX_OUT_TOKENS)),
@@ -627,11 +627,16 @@
       if (typeof m.chunk !== 'string') return;
       text += m.chunk;
       if (filter) filter.push(m.chunk);
+      else earlyChunks.push(m.chunk);
     });
     emitter = streamEmitter(a.onStreamEvent, p && p.requestId);
-    if (emitter) filter = thinkStreamFilter(function (chunk) {
-      emitter.send('answer.chunk', { text: chunk });
-    });
+    if (emitter) {
+      filter = thinkStreamFilter(function (chunk) {
+        emitter.send('answer.chunk', { text: chunk });
+      });
+      earlyChunks.forEach(function (chunk) { filter.push(chunk); });
+    }
+    earlyChunks = [];
     if (a.signal) a.signal.addEventListener('abort', function () { p.cancel(); });
     var res = null;
     try {
