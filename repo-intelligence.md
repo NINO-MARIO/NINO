@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-29T09:46:54.406Z
+- Observed UTC: 2026-12-29T09:47:20.519Z
 - Main SHA: 9a1b5b47002d769cd3b00c1157bceab53c49b34a
 - Main consistency: **Verified** (initial 9a1b5b47002d769cd3b00c1157bceab53c49b34a; rechecked 9a1b5b47002d769cd3b00c1157bceab53c49b34a)
 - Coverage: **Partial**
@@ -25,14 +25,14 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 108 |
+| main_checks | **Verified** | 109 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
 | agent_runtime | **Unknown** — Agent Sentinel status endpoint and operator credential are not configured. | — |
 
 ## Open pull requests
 
-- **#532 fix(status): unify Doraemon feed with House Summary** — main → nino/status-feed-freshness-guard; head 91a04069b30f7d2402772294fe14103ba08836f7; ancestry ahead (154 ahead / 0 behind); exact-head checks **In progress** (13); reviews 0. https://github.com/NINO-MARIO/NINO/pull/532
+- **#532 fix(status): unify Doraemon feed with House Summary** — main → nino/status-feed-freshness-guard; head 91a04069b30f7d2402772294fe14103ba08836f7; ancestry ahead (154 ahead / 0 behind); exact-head checks **Failed** (13); reviews 0. https://github.com/NINO-MARIO/NINO/pull/532
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
@@ -47,14 +47,14 @@
 
 ## Recent workflow job details
 
-- Run #52494283829 NINO Realtime Status Bot [9a1b5b4]: pending/pending
-- Run #52494267704 NINO Realtime Status Bot [9a1b5b4]: in_progress/pending
+- Run #52494283829 NINO Realtime Status Bot [9a1b5b4]: in_progress/pending
+- Run #52494267704 NINO Realtime Status Bot [9a1b5b4]: completed/success
 - Run #52494263615 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
 - Run #52494241514 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
 - Run #52494240003 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
 - Run #52494227951 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
 - Run #52494222423 NINO Realtime Status Bot [9a1b5b4]: completed/cancelled
-- Run #52494221073 บ้านของ Claude: แจ้งเตือนสถานะรีโป [91a0406]: in_progress/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
+- Run #52494221073 บ้านของ Claude: แจ้งเตือนสถานะรีโป [91a0406]: in_progress/pending; non-success jobs: house=failure, บ้านของ Claude — รายงานจากโดราเอมอน=skipped
 - Run #52494221032 Script Filter Regression [91a0406]: in_progress/pending
 - Run #52494221009 NINO Android APK [91a0406]: in_progress/pending
 - Run #52494220972 Status Observability Ledger CI [91a0406]: completed/success
@@ -62,7 +62,7 @@
 - Run #52494220879 NINO Required CodeQL [91a0406]: in_progress/pending
 - Run #52494220877 PR Freshness Watchdog [91a0406]: completed/success
 - Run #52494220876 NINO GitHub Workflow Quality [91a0406]: completed/success
-- Run #52494220873 Trusted PR Script Water Treatment [91a0406]: in_progress/pending
+- Run #52494220873 Trusted PR Script Water Treatment [91a0406]: completed/success
 - Run #52494220855 NINO Realtime Status Bot [91a0406]: completed/cancelled
 - Run #52494218468 NINO Realtime Status Bot [91a0406]: completed/cancelled
 - Run #52494214578 PR Freshness Watchdog [00707ed]: completed/cancelled; non-success jobs: PR base freshness and drift scan=cancelled
@@ -98,6 +98,7 @@
 - Release web-399a182 NINO web v1.0.1 · run 2816; published 2026-12-29T01:56:58Z; assets 3
 - Release web-2b01688 NINO web v1.0.1 · run 2879; published 2026-12-29T06:38:29Z; assets 3
 - Main check NINO Realtime Status Bot: in_progress / pending
+- Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
 - Main check NINO Realtime Status Bot: completed / success
