@@ -37,6 +37,8 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(publisher, /pull-requests: write/, 'only publisher may write PR comments');
   assert.match(publisher, /ref: main/, 'publisher must check out trusted Main');
   assert.match(publisher, /git ls-remote origin refs\/heads\/main/, 'publisher must verify Main stayed stable');
+  assert.match(publisher, /LIVE_PR_HEAD_SHA/, 'publisher must verify the exact current PR head');
+  assert.match(publisher, /ทางเข้า Agent/, 'report must expose the canonical agent entrypoint');
   assert.match(publisher, /รายงานจาก โดราเอมอน:/, 'visible report prefix must be exact');
   assert.ok(!publisher.includes('pull_request.head.sha'), 'publisher must not execute PR head code');
   assert.ok(!publisher.includes('refs/pull/'), 'publisher must not check out PR refs');
