@@ -749,7 +749,7 @@
   "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
   "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine",
   "mim/LLM_FIRST_ARCHITECTURE_TH.md": "MiM LLM-first architecture and additive model-training/inference delivery contract; preserves legacy knowledge and specialist systems while defining the user-created offline conversational LLM as the primary Language Brain.",
-  "research/llm/workspace.py": "Local reproducible MiM NumPy language-model training workspace; freezes immutable corpus versions, verifies checksums, records runs, and resumes only matching checkpoints; artifacts remain outside the repository.",
+  "research/llm/workspace.py": "Local MiM dialogue training workspace: licensed immutable dataset splits, checksum-verified LoRA fine-tuning, base/held-out evaluation, and pinned merge-to-GGUF export; artifacts stay outside the repository.",
   "research/llm/test_workspace.py": "Contract tests for MiM training workspace dataset immutability, UTF-8 validation, checksum enforcement, and truthful run-state recording.",
   "tools/script-admission.d/mim-training-workspace.json": "Trusted-main script admission shard for MiM local research training workspace and its focused integrity tests.",
   "mim/engine/73-language-brain-bridge.js": "Primary ordinary-chat adapter that provisions and verifies the compact local GGUF model, then generates MiM responses with consent, bounded context, cancellation, and stale-turn protection.",
