@@ -1,6 +1,6 @@
 # NINO Operator Start Here
 
-> **MANDATORY FIRST READ:** Before following this operator guide or any other NINO policy, every AI/agent must read [Human Foundation & Employee Identity Policy](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full and establish its session-local employee card.
+> **MANDATORY FIRST READ:** Before following this operator guide or any other NINO policy, every AI/agent must read [Human Foundation & Employee Identity Policy](HUMAN_FOUNDATION_AND_EMPLOYEE_ID_POLICY.md) in full and establish its session-local employee card, Persona Profile, and Role Contract.
 
 **Purpose:** A short session-entry guide for ChatGPT and other authorized collaborators. This is an index and operating procedure, not a substitute for live repository evidence.
 
