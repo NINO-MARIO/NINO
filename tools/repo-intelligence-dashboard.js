@@ -20,7 +20,7 @@ function buildRepositoryIntelligenceDashboard(snapshot,options={}){
  const encoded=Buffer.from(JSON.stringify(snapshot),'utf8').toString('base64');
  const bootstrap='<script>window.NINO_REPO_INTELLIGENCE=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("'+encoded+'"),c=>c.charCodeAt(0))));</script>';
  html=html.replace(scriptTag,'<script>'+library+'</script>'+bootstrap);
- const boot='else render(window.NINO_REPO_INTELLIGENCE||empty);';
+ const boot='else {render(window.NINO_REPO_INTELLIGENCE||empty);';
  if(!html.includes(boot))throw new Error('Viewer does not support automatic repository snapshot loading.');
  const htmlPath=path.join(outputDir,'repo-intelligence-dashboard.html');
  const svgPath=path.join(outputDir,'repo-intelligence-dashboard.svg');
