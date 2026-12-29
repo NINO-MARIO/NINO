@@ -91,3 +91,7 @@ status-session/
 - Read [house/doraemon/DORAEMON.md](house/doraemon/DORAEMON.md) and its registry, scan policies, detection rules and quarantine policy before interpreting suspicious activity.
 - Doraemon is currently an evidence-led policy/registry layer, not a live autonomous scanner. Its static agent inventory is not a live process list; runtime coverage remains UNKNOWN until authenticated telemetry is available.
 - Use `house/doraemon/evidence/scan-events.jsonl` and `findings.json` as redacted evidence ledgers. Empty ledgers do not mean the environment is clean. Never label an actor confirmed without the identity, reproduction, impact and exact-revision evidence gates.
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
