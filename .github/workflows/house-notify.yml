@@ -6,6 +6,9 @@ name: "บ้านของ Claude: แจ้งเตือนสถานะ�
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # Trusted publisher event: workflow definition comes from the base branch.
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   workflow_dispatch: {}
@@ -14,11 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: house-notify-${{ github.ref }}
+  group: house-notify-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   house:
+    if: github.event_name != 'pull_request_target'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -89,7 +93,7 @@ jobs:
 
   house-report:
     name: บ้านของ Claude — รายงานจากโดราเอมอน
-    needs: house
+    if: github.event_name == 'pull_request_target' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -157,7 +161,7 @@ jobs:
           echo "pr_head_sha=$LIVE_PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
 
       - name: คอมเมนต์ PR (อัปเดตอันเดิม ไม่สร้างซ้ำ)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request_target'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
