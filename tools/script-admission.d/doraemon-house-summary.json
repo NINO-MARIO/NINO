@@ -5,8 +5,8 @@
     {
       "path": "house/repo-intelligence-summary.js",
       "change": "A",
-      "purpose": "Append the existing Doraemon live repository-intelligence feed to the canonical House Summary without creating another notifier.",
-      "rationale": "The House report must verify the Bot snapshot against live Main and its freshness while preserving Unknown, Partial and stale evidence semantics.",
+      "purpose": "Append the existing Doraemon live repository-intelligence feed to the canonical House Summary and independently reconcile feed PR heads against current GitHub PR heads, without creating another notifier.",
+      "rationale": "The House report must verify the Bot snapshot against live Main, its freshness, and each exact current PR head; stale PR check results must never be presented as current, and Unknown must not become zero.",
       "reuse_check": "Reuses the existing Realtime Status Bot feed, House Job Summary, updatable House PR comment and built-in Node fetch; introduces no scheduler, producer, credentials or write path.",
       "tests": [
         "house/test.js"
@@ -15,8 +15,8 @@
     {
       "path": "house/repo-intelligence-summary.test.js",
       "change": "A",
-      "purpose": "Exercise the Doraemon House Summary consumer's repository identity, Main SHA consistency, freshness and Unknown-state rules.",
-      "rationale": "The status integration must never present stale or mismatched evidence as current and must preserve Unknown rather than treating missing runtime data as zero.",
+      "purpose": "Exercise the Doraemon House Summary consumer's repository identity, Main SHA consistency, freshness, live PR head matching, stale-check suppression and Unknown-state rules.",
+      "rationale": "The status integration must never present stale or mismatched Main or PR-head evidence as current and must preserve Unknown rather than treating missing data as zero.",
       "reuse_check": "Uses Node built-in assert and the existing House test runner; no new framework, network fixture or runtime dependency.",
       "tests": [
         "house/test.js"
