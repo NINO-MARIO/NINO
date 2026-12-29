@@ -21,7 +21,7 @@
   // ขนาดเป็นค่าประมาณจากหน้าไฟล์ของ Hugging Face (ไม่ใช่จำนวนไบต์แน่นอน)
   var MODELS = [
     {
-      id: 'gemma3_270m', name: 'Gemma 3 270M IT QAT (IQ3_XXS)',
+      id: 'gemma3_270m_iq3xxs', name: 'Gemma 3 270M IT QAT (IQ3_XXS)',
       repo: 'unsloth/gemma-3-270m-it-qat-GGUF', file: 'gemma-3-270m-it-qat-UD-IQ3_XXS.gguf',
       revision: '2381883e0c83694f8c61ade1c15072854e40208b',
       sha256: '6e27702216951e83da3b93a795f2ba5bb15b7dda0adb40980b7218a788a360ee',
@@ -186,7 +186,7 @@
     try { if (v) localStorage.setItem(KEY_CONSENT, MODEL.id); else localStorage.removeItem(KEY_CONSENT); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ }
   }
 
-  // โหมดการใช้โมเดล: โหมด 2 (plain) เป็นค่าเริ่มต้น โหมด 1 (mim) ต้องเลือกเองเท่านั้น
+  // โหมดการใช้โมเดล: plain เปิดใช้งานเป็นค่าเริ่มต้น; off ปิดการใช้โมเดล
   function mode() {
     try { var v = localStorage.getItem(KEY_MODE); if (MODES.indexOf(v) >= 0) return v; } catch (e) { /* ไม่มีที่เก็บ */ }
     return 'plain';
@@ -449,7 +449,9 @@
         await cache.delete(url);
         throw new Error('CHECKSUM_UNAVAILABLE');
       }
-      var digest = await window.crypto.subtle.digest('SHA-256', await cached.arrayBuffer());
+      var modelBytes = await cached.arrayBuffer();
+      var digest = await window.crypto.subtle.digest('SHA-256', modelBytes);
+      modelBytes = null; cached = null;
       var actualHash = Array.prototype.map.call(new Uint8Array(digest), function (b) {
         return b.toString(16).padStart(2, '0');
       }).join('');
@@ -458,7 +460,9 @@
         throw new Error('CHECKSUM');
       }
       if (myGen !== gen) throw abortErr();
+      clearTimeout(stallTimer); stallTimer = null;
       var threads = self.crossOriginIsolated ? undefined : 1;
+      armStall(myGen);
       await Promise.race([w.loadModelFromUrl(url, {
         n_ctx: 2048, n_threads: threads, signal: mine.ac.signal
       }), stalledP]);
