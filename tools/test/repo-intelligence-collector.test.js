@@ -51,6 +51,9 @@ async function main(){
  const result=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,ledger:{active_bugs:[{}],active_worms:[],resolved_bugs:[],resolved_worms:[]},taskState:'present',buildState:'present'});
  assert.equal(result.snapshot.snapshot_main_sha,mainSha);
  assert.equal(result.snapshot.event_activity,null,'test collection without an event must not invent activity');
+ const eventResult=await collect({repository:repo,api:'https://api.test',token:'test',fetch:fake,eventActivity:commentEvent});
+ assert.deepEqual(eventResult.snapshot.event_activity,commentEvent,'sanitized event activity must be included in the machine-readable snapshot');
+
  assert.equal(result.snapshot.main_consistency.status,'Verified','main SHA must be re-read after all evidence collection');
  assert.equal(result.snapshot.main_consistency.confirmed_main_sha,mainSha);
  assert.equal(result.snapshot.agent_runtime.status,'Unknown');
