@@ -111,7 +111,7 @@ async function run() {
       return;
     }
     const lines=[
-      result.stale?'## PR base freshness: action required':'## PR base freshness: current',
+      result.stale?'## PR base freshness: attention recommended':(result.state==='comparison_unstable'?'## PR base freshness: deferred':'## PR base freshness: current'),
       '- PR: #'+pr.number,'- Event base: `'+pr.base.ref+'`','- Authoritative base: `main`',
       '- Event base SHA: `'+pr.base.sha+'`','- Current main SHA: `'+liveMainSha+'`',
       '- PR base SHA: `'+pr.base.sha+'`',
@@ -151,7 +151,7 @@ async function run() {
     '## NINO moving ancestral base scan',
     '- Authoritative base: `main` @ `'+liveMainSha+'`',
     '- Open PRs inspected: '+rows.length,
-    '- Current against live main: '+(rows.length-stale.length),
+    '- Current / no-diff: '+rows.filter(row=>row.state==='current'||row.state==='no_diff').length,
     '- Needs base migration/refresh: '+stale.length,''
   ];
   if(stale.length){
