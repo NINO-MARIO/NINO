@@ -2,6 +2,15 @@
 # Flux-Sim (ระยะ A4): ติดตั้ง app.nino.sim บน emulator แล้วตรวจว่าแอปเปิดขึ้น ไม่มี crash และเก็บภาพหน้าจอ
 # รันโดย reactivecircus/android-emulator-runner หลัง emulator บูตเสร็จ ผลอยู่ใน $OUT/result.json
 set -uo pipefail
+# Route every ADB command through the bounded, no-replay transport guard.
+# This keeps a transient disconnect from turning an uncertain tap into a false pass.
+source "$(dirname "$0")/lib/adb-guard.sh"
+nino_adb_guard_init
+trap nino_adb_guard_cleanup EXIT
+if ! nino_adb_wait_for_device; then
+  echo "::error::Flux-Sim emulator did not become ready; refusing to run UI checks"
+  exit 1
+fi
 OUT="${SIM_OUT:-sim-out}"
 PKG="app.nino.sim"
 mkdir -p "$OUT/screenshots"
@@ -17,7 +26,6 @@ APK=$(find android/app/build/outputs/apk/sim -name '*.apk' 2>/dev/null | head -n
 if [ -z "$APK" ]; then echo "ไม่พบ APK ของ sim"; exit 1; fi
 echo "APK: $APK"
 
-adb wait-for-device
 adb logcat -c
 adb install -r "$APK" > "$OUT/install.txt" 2>&1
 check "ติดตั้ง $PKG สำเร็จ" $?
