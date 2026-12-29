@@ -70,14 +70,14 @@ check('House Summary includes PR exact-head failures and preserves Unknown runti
 check('PR exact-head checks are current only when the live PR head SHA matches', () => {
   const data = fixture();
   const md = formatSummary(data, classifySnapshot(data, sha, now), livePulls());
-  assert.ok(md.includes('Live PR head reconciliation: VERIFIED'));
+  assert.ok(md.includes('Live PR head reconciliation:** VERIFIED'));
   assert.ok(md.includes('head: **CURRENT**'));
   assert.ok(md.includes('exact-head checks: **Failed · failed 4 · incomplete 2**'));
 });
 check('stale PR head suppresses old exact-head check results', () => {
   const data = fixture();
   const md = formatSummary(data, classifySnapshot(data, sha, now), livePulls(532, 'b'.repeat(40)));
-  assert.ok(md.includes('Live PR head reconciliation: OUT OF SYNC'));
+  assert.ok(md.includes('Live PR head reconciliation:** OUT OF SYNC'));
   assert.ok(md.includes('head: **STALE HEAD**'));
   assert.ok(md.includes('NOT CURRENT — live head verification STALE HEAD'));
   assert.ok(!md.includes('Failed · failed 4 · incomplete 2'));
@@ -85,14 +85,14 @@ check('stale PR head suppresses old exact-head check results', () => {
 check('unavailable live PR inventory never presents feed checks as current', () => {
   const data = fixture();
   const md = formatSummary(data, classifySnapshot(data, sha, now), null);
-  assert.ok(md.includes('Live PR head reconciliation: UNKNOWN'));
+  assert.ok(md.includes('Live PR head reconciliation:** UNKNOWN'));
   assert.ok(md.includes('NOT CURRENT — live head verification UNKNOWN'));
   assert.ok(!md.includes('Failed · failed 4 · incomplete 2'));
 });
 check('live PR verification failure is reported explicitly', () => {
   const data = fixture();
   const md = formatSummary(data, classifySnapshot(data, sha, now), null, 'HTTP 403');
-  assert.ok(md.includes('Live PR head reconciliation: UNKNOWN — Live PR head verification unavailable: HTTP 403'));
+  assert.ok(md.includes('Live PR head reconciliation:** UNKNOWN — Live PR head verification unavailable: HTTP 403'));
 });
 
 check('missing feed renders an explicit UNKNOWN section', () => {
