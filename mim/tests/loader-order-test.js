@@ -107,6 +107,7 @@ before('mim/engine/69-web-unit.js', 'mim/engine/74-experimental-body.js');
 before('mim/engine/73-atomic.js', 'mim/engine/73-language-brain-bridge.js');
 before('js/local-llm.js', 'mim/engine/73-language-brain-bridge.js');
 before('mim/engine/73-language-brain-bridge.js', 'mim/engine/74-experimental-body.js');
+before('mim/engine/73-language-brain-bridge.js', 'mim/engine/74-specialist-chat-bridge.js');
 before('mim/engine/74-experimental-body.js', 'mim/engine/74-specialist-chat-bridge.js');
 before('mim/engine/70-yes-no-brain.js', 'mim/engine/71-task-classifier.js');
 before('mim/engine/71-task-classifier.js', 'mim/engine/72-specialist-dispatcher.js');
@@ -133,6 +134,7 @@ assert.ok(swAssets.has('mim/engine/74-experimental-body.js'), 'Experimental Body
 assert.ok(swAssets.has('mim/engine/70-yes-no-brain.js'), 'YES/NO Brain is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/71-task-classifier.js'), 'Task Classifier is in the chat script asset set');
 assert.ok(swAssets.has('mim/engine/72-specialist-dispatcher.js'), 'Specialist Dispatcher is in the chat script asset set');
+assert.ok(swAssets.has('mim/engine/73-language-brain-bridge.js'), 'local Language Brain is in the chat script asset set');
 
 // The large model weights are intentionally lazy-loaded by MiM on first open, not at app startup.
 for (const file of [
