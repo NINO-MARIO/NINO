@@ -110,6 +110,9 @@ jobs:
         id: report
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
@@ -125,13 +128,33 @@ jobs:
             echo "report_main=$REPORT_MAIN_SHA live_main=${LIVE_MAIN_SHA:-unknown}"
             exit 1
           fi
+          LIVE_PR_HEAD_SHA=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            LIVE_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')"
+            if [ -z "$LIVE_PR_HEAD_SHA" ] || [ "$LIVE_PR_HEAD_SHA" != "$PR_HEAD_SHA" ]; then
+              echo "PR head moved during House report collection; refusing to publish a stale entrypoint."
+              echo "event_head=$PR_HEAD_SHA live_head=${LIVE_PR_HEAD_SHA:-unknown}"
+              exit 1
+            fi
+          fi
           {
             printf 'รายงานจาก โดราเอมอน:\n\n'
-            printf 'Main SHA: `%s`\n\n' "$REPORT_MAIN_SHA"
+            printf 'Main SHA: `%s`\n' "$REPORT_MAIN_SHA"
+            if [ -n "$PR_HEAD_SHA" ]; then
+              printf 'PR: [#%s](https://github.com/%s/pull/%s) · Head SHA: `%s`\n' "$PR" "$REPO" "$PR" "$LIVE_PR_HEAD_SHA"
+            fi
+            printf '\n### ทางเข้า Agent\n'
+            printf '%s\n' '- [Repository Main](https://github.com/NINO-MARIO/NINO/tree/main)'
+            printf '%s\n' '- [Universal Status Command Policy](https://github.com/NINO-MARIO/NINO/blob/main/docs/UNIVERSAL_STATUS_COMMAND_POLICY.md)'
+            printf '%s\n' '- [House Architecture](https://github.com/NINO-MARIO/NINO/blob/main/house/ARCHITECTURE.md)'
+            printf '%s\n' '- [Doraemon Live Feed](https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json)'
+            printf '\n'
             cat "$RUNNER_TEMP/house.md"
           } > "$RUNNER_TEMP/house-comment.md"
           cat "$RUNNER_TEMP/house-comment.md" >> "$GITHUB_STEP_SUMMARY"
           echo "path=$RUNNER_TEMP/house-comment.md" >> "$GITHUB_OUTPUT"
+          echo "main_sha=$REPORT_MAIN_SHA" >> "$GITHUB_OUTPUT"
+          echo "pr_head_sha=$LIVE_PR_HEAD_SHA" >> "$GITHUB_OUTPUT"
 
       - name: คอมเมนต์ PR (อัปเดตอันเดิม ไม่สร้างซ้ำ)
         if: github.event_name == 'pull_request'
@@ -139,10 +162,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ steps.report.outputs.pr_head_sha }}
+          REPORT_MAIN_SHA: ${{ steps.report.outputs.main_sha }}
           REPO: ${{ github.repository }}
           REPORT: ${{ steps.report.outputs.path }}
         run: |
           set -euo pipefail
+          LIVE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          LIVE_PR_HEAD_SHA="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')"
+          if [ "$LIVE_MAIN_SHA" != "$REPORT_MAIN_SHA" ] || [ "$LIVE_PR_HEAD_SHA" != "$PR_HEAD_SHA" ]; then
+            echo "Main or PR head moved before comment publication; leaving the existing comment untouched."
+            exit 1
+          fi
           MARK='<!-- house-notify -->'
           BODY="$RUNNER_TEMP/house-comment-with-marker.md"
           { echo "$MARK"; cat "$REPORT"; } > "$BODY"
