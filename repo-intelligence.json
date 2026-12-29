@@ -11,14 +11,14 @@
     "visibility": "public",
     "html_url": "https://github.com/NINO-MARIO/NINO"
   },
-  "observed_at": "2026-12-29T07:24:31.799Z",
+  "observed_at": "2026-12-29T07:24:53.050Z",
   "snapshot_main_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
   "main_consistency": {
     "status": "Verified",
     "stable": true,
     "initial_main_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
     "confirmed_main_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
-    "confirmed_at": "2026-12-29T07:24:36.926Z"
+    "confirmed_at": "2026-12-29T07:24:57.625Z"
   },
   "coverage": {
     "completeness": "Partial",
@@ -110,7 +110,7 @@
     },
     "main_checks": {
       "status": "Verified",
-      "count": 13,
+      "count": 14,
       "detail": null
     },
     "bugs_worms": {
@@ -4318,8 +4318,8 @@
         {
           "name": "nino-live-status",
           "commit": {
-            "sha": "514fe61e34fb40883271bd63016c3cba3acee14f",
-            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/514fe61e34fb40883271bd63016c3cba3acee14f"
+            "sha": "860d37226438d340c90a67102a27c92e93a62fa2",
+            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/860d37226438d340c90a67102a27c92e93a62fa2"
           },
           "protected": false
         },
@@ -4910,17 +4910,27 @@
           "head_branch": "main",
           "head_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
           "event": "workflow_run",
-          "status": "pending",
+          "status": "in_progress",
           "conclusion": null,
           "created_at": "2026-12-29T07:24:30Z",
-          "updated_at": "2026-12-29T07:24:31Z",
+          "updated_at": "2026-12-29T07:24:46Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472495283",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
           "jobs": {
             "status": "Verified",
-            "total": 0,
-            "items": []
+            "total": 1,
+            "items": [
+              {
+                "id": 162327378559,
+                "name": "NINO Realtime Status Bot",
+                "status": "in_progress",
+                "conclusion": null,
+                "started_at": "2026-12-29T07:24:46Z",
+                "completed_at": null,
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472495283/job/162327378559"
+              }
+            ]
           }
         },
         {
@@ -4950,10 +4960,10 @@
           "head_branch": "main",
           "head_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
           "event": "workflow_run",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T07:24:21Z",
-          "updated_at": "2026-12-29T07:24:24Z",
+          "updated_at": "2026-12-29T07:24:44Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472473827",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -4964,10 +4974,10 @@
               {
                 "id": 162327203361,
                 "name": "NINO Realtime Status Bot",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T07:24:23Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T07:24:43Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472473827/job/162327203361"
               }
             ]
@@ -5598,6 +5608,26 @@
             "head_repository_id": 1485586388,
             "head_branch": "main",
             "head_sha": "f340627ff16a5edbe6bfe02d6a4d9d2f159e1662"
+          }
+        },
+        {
+          "id": 18124296794,
+          "node_id": "MDg6QXJ0aWZhY3QxODEyNDI5Njc5NA==",
+          "name": "nino-live-status-52472473827-1",
+          "size_in_bytes": 115627,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18124296794",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18124296794/zip",
+          "expired": false,
+          "digest": "sha256:956924a3cf5904e9d833099a8f265bb7caf9193e06fb4c6bb2fcb9f13eee8907",
+          "created_at": "2026-12-29T07:24:37Z",
+          "updated_at": "2026-12-29T07:24:37Z",
+          "expires_at": "2027-01-12T07:24:37Z",
+          "workflow_run": {
+            "id": 52472473827,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "main",
+            "head_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636"
           }
         },
         {
@@ -11418,26 +11448,6 @@
             "head_repository_id": 1485586388,
             "head_branch": "internal/rust-core-integration",
             "head_sha": "2e4f009be0a210adca2b359f974f2fb4b13e76f2"
-          }
-        },
-        {
-          "id": 18023559197,
-          "node_id": "MDg6QXJ0aWZhY3QxODAyMzU1OTE5Nw==",
-          "name": "NINO-apk",
-          "size_in_bytes": 60910637,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18023559197",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18023559197/zip",
-          "expired": false,
-          "digest": "sha256:4f7ed20d1cbdb9bc96172416aee50b1f7eb0818639517487fb8bcab82b28cf00",
-          "created_at": "2026-12-28T05:24:37Z",
-          "updated_at": "2026-12-28T05:24:37Z",
-          "expires_at": "2027-03-28T05:19:30Z",
-          "workflow_run": {
-            "id": 52230638514,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "internal/rust-core-integration",
-            "head_sha": "b2f0e64d1f09d8a0e1948e69a540a25d32c5d44d"
           }
         }
       ],
@@ -17805,7 +17815,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -17862,7 +17872,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -17919,7 +17929,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -17978,7 +17988,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18037,7 +18047,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18096,7 +18106,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18155,7 +18165,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18214,7 +18224,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18273,7 +18283,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18332,7 +18342,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18389,7 +18399,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18446,7 +18456,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18503,7 +18513,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18560,7 +18570,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18617,7 +18627,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18674,7 +18684,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18731,7 +18741,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18788,7 +18798,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18845,7 +18855,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18902,7 +18912,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -18959,7 +18969,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19016,7 +19026,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19073,7 +19083,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19130,7 +19140,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19187,7 +19197,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19244,7 +19254,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19301,7 +19311,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19358,7 +19368,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19415,7 +19425,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19472,7 +19482,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19529,7 +19539,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19586,7 +19596,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19643,7 +19653,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19700,7 +19710,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19757,7 +19767,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19814,7 +19824,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19871,7 +19881,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19928,7 +19938,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -19985,7 +19995,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -20042,7 +20052,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -20098,7 +20108,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string, which is used as a regular expression here, has an unescaped '.' before 'gstatic.com', so it might match more hosts than expected."
               },
@@ -20154,7 +20164,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string, which is used as a regular expression here, has an unescaped '.' before 'googleapis.com', so it might match more hosts than expected."
               },
@@ -20210,7 +20220,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string, which is used as a regular expression here, has an unescaped '.' before 'tailwindcss.com', so it might match more hosts than expected."
               },
@@ -20266,7 +20276,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20324,7 +20334,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20382,7 +20392,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20440,7 +20450,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20498,7 +20508,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'example.org' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20556,7 +20566,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20614,7 +20624,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20672,7 +20682,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'gstatic.com' may be preceded by an arbitrary host name."
               },
@@ -20730,7 +20740,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'googleapis.com' may be preceded by an arbitrary host name."
               },
@@ -20788,7 +20798,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'programmablesearchengine.google.com' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20846,7 +20856,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://example.org/c' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20904,7 +20914,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://example.org/a' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -20962,7 +20972,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -21022,7 +21032,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string may still contain <script, which may cause an HTML element injection vulnerability."
               },
@@ -21080,7 +21090,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string may still contain <script, which may cause an HTML element injection vulnerability."
               },
@@ -21138,7 +21148,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string may still contain <style, which may cause an HTML element injection vulnerability."
               },
@@ -21196,7 +21206,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string may still contain <script, which may cause an HTML element injection vulnerability."
               },
@@ -21254,7 +21264,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This string may still contain <style, which may cause an HTML element injection vulnerability."
               },
@@ -21315,7 +21325,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This regular expression does not match script end tags like </script >."
               },
@@ -21376,7 +21386,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This regular expression does not match script end tags like </script >."
               },
@@ -21437,7 +21447,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This regular expression does not match script end tags like </script >."
               },
@@ -21495,7 +21505,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -21555,7 +21565,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -21613,7 +21623,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -21671,7 +21681,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -21728,7 +21738,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This replacement may produce '&' characters that are double-unescaped here."
               },
@@ -21784,7 +21794,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -21840,7 +21850,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -21896,7 +21906,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -21952,7 +21962,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -22008,7 +22018,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -22064,7 +22074,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -22119,7 +22129,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "Invocation of method with user-controlled name may dispatch to unexpected target and cause an exception."
               },
@@ -22175,7 +22185,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This replaces '> <' with itself."
               },
@@ -22231,7 +22241,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "2b016880119730330bb008d86b757707a0dcae0c",
+              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
               "message": {
                 "text": "This part of the regular expression may cause exponential backtracking on strings containing many repetitions of '55555'."
               },
@@ -22386,6 +22396,121 @@
     "status": "Verified",
     "check_runs": [
       {
+        "id": 162327378559,
+        "name": "NINO Realtime Status Bot",
+        "node_id": "CR_kwDOWIw_1M8AAAAly3c6fw",
+        "head_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+        "external_id": "d004e56f-288d-53e6-84ca-99fe1d7a429e",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162327378559",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472495283/job/162327378559",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472495283/job/162327378559",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-29T07:24:46Z",
+        "completed_at": null,
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162327378559/annotations"
+        },
+        "check_suite": {
+          "id": 141895223603
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
         "id": 162327203361,
         "name": "NINO Realtime Status Bot",
         "node_id": "CR_kwDOWIw_1M8AAAAly3SOIQ",
@@ -22394,15 +22519,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162327203361",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472473827/job/162327203361",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52472473827/job/162327203361",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T07:24:23Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T07:24:43Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 1,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162327203361/annotations"
         },
         "check_suite": {
