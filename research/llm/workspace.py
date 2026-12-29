@@ -226,7 +226,7 @@ def prepare_dialogue(args):
         }
         if set(metadata) - allowed_metadata:
             raise ValueError("line %d contains unsupported provenance metadata fields" % line_no)
-        source_type = metadata.get("source_type", "creator_authored")
+        source_type = metadata.get("source_type")
         if source_type not in ("teacher_synthetic", "creator_authored", "licensed_public", "verified_task"):
             raise ValueError("line %d has an unsupported source_type" % line_no)
         safe_metadata = {"source_type": source_type}
