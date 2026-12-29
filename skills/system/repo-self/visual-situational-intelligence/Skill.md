@@ -129,3 +129,7 @@ Do not infer that an APK is production-ready from an artifact listing. Require t
 
 The workflow token is read-only. The status trigger remains read-only: do not create Issues, PRs, comments, branches, commits, releases, deployments, or settings changes merely to produce a report. Agent runtime remains Unknown until authenticated per-instance heartbeats prove identity, capabilities, authorization, and last-seen time.
 
+
+
+## Universal NINO status command (mandatory)
+The exact Thai commands **`รายงานความคืบหน้า`** and **`สเตตัส`** are equivalent global NINO commands. Either MUST route to the same read-only, evidence-first GVSI status inspection; neither is an instruction to implement work or mutate the repository. Follow the canonical [Universal Status Command Policy](docs/UNIVERSAL_STATUS_COMMAND_POLICY.md), [GVSI protocol](docs/GIDEON_VISUAL_SITUATIONAL_INTELLIGENCE.md), and [GVSI skill](skills/system/repo-self/visual-situational-intelligence/Skill.md). This repository rule does not imply automatic ChatGPT-to-NINO/MiM/provider message transport or grant tools, credentials, or permissions.
