@@ -74,6 +74,16 @@
       "tests": [
         "mim/tests/loader-order-test.js"
       ]
+    },
+    {
+      "path": "tools/test/llm-native.test.js",
+      "change": "M",
+      "purpose": "Keep the existing Android/native LLM integration contract aligned with the new versioned compact Gemma model identity while preserving native bridge model-selection expectations.",
+      "rationale": "Changing the Gemma quantization must invalidate prior model-specific consent and cache identity without breaking existing Android native model discovery and lifecycle tests.",
+      "reuse_check": "Updates the existing Playwright browser integration test and reuses the native bridge mock; no new test framework or external model download is introduced.",
+      "tests": [
+        "tools/test/llm-native.test.js"
+      ]
     }
   ]
 }
