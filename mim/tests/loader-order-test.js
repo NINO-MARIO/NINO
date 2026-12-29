@@ -208,7 +208,13 @@ async function verifySpecialistChatBridge() {
   if (result.stderr) process.stderr.write(result.stderr);
   assert.strictEqual(result.status, 0, 'local Language Brain and specialist bridge regression test must pass');
 }
-Promise.all([verifyRustLoaderRetry(), verifyMiMWarmupRetry(), verifyRustServiceWorkerRetryCache(), verifySpecialistChatBridge()]).then(
+async function verifyResearchWorkspace() {
+  const result = spawnSync('python3', ['-I', '-B', path.join(ROOT, 'research/llm/test_workspace.py')], { cwd: ROOT, encoding: 'utf8' });
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  assert.strictEqual(result.status, 0, 'local training workspace integrity tests must pass');
+}
+Promise.all([verifyRustLoaderRetry(), verifyMiMWarmupRetry(), verifyRustServiceWorkerRetryCache(), verifySpecialistChatBridge(), verifyResearchWorkspace()]).then(
   () => console.log('MiM Rust retry and local Language Brain: loader recovery, warm-up, offline cache, and specialist routing passed.'),
   error => { console.error(error); process.exitCode = 1; }
 );
