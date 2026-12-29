@@ -53,6 +53,8 @@ jobs:
         run: |
           node tools/test/repo-intelligence-collector.test.js
           node tools/test/repo-intelligence-dashboard.test.js
+          node tools/status-change-detector.test.js
+          node house/repo-intelligence-summary.test.js
           node house/status-dashboard-viewer.test.js
       - name: Collect current GitHub evidence
         env:
@@ -84,7 +86,7 @@ jobs:
           LIVE_STATUS_BRANCH: nino-live-status
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "$LIVE_STATUS_BRANCH" || true
+          git fetch --no-tags origin "$LIVE_STATUS_BRANCH"
           previous="$RUNNER_TEMP/previous-repo-intelligence.json"
           if git cat-file -e "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" 2>/dev/null; then
             git show "origin/$LIVE_STATUS_BRANCH:repo-intelligence.json" > "$previous"
