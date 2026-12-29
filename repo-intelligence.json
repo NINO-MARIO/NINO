@@ -21,14 +21,14 @@
     "visibility": "public",
     "html_url": "https://github.com/NINO-MARIO/NINO"
   },
-  "observed_at": "2026-12-29T07:46:49.553Z",
+  "observed_at": "2026-12-29T07:49:24.968Z",
   "snapshot_main_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
   "main_consistency": {
     "status": "Verified",
     "stable": true,
     "initial_main_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
     "confirmed_main_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
-    "confirmed_at": "2026-12-29T07:46:57.539Z"
+    "confirmed_at": "2026-12-29T07:49:32.172Z"
   },
   "coverage": {
     "completeness": "Partial",
@@ -120,7 +120,7 @@
     },
     "main_checks": {
       "status": "Verified",
-      "count": 10,
+      "count": 13,
       "detail": null
     },
     "bugs_worms": {
@@ -4328,8 +4328,8 @@
         {
           "name": "nino-live-status",
           "commit": {
-            "sha": "9db1c4e34c67e65fdebf0b5c53ad8c792c67ce35",
-            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/9db1c4e34c67e65fdebf0b5c53ad8c792c67ce35"
+            "sha": "7820a87460f2f86050c1a6b7f9e701ce09882b60",
+            "url": "https://api.github.com/repos/NINO-MARIO/NINO/commits/7820a87460f2f86050c1a6b7f9e701ce09882b60"
           },
           "protected": false
         },
@@ -4914,7 +4914,7 @@
     "data": {
       "items": [
         {
-          "id": 52475629192,
+          "id": 52476007441,
           "name": "NINO Realtime Status Bot",
           "workflow_id": 472627180,
           "head_branch": "main",
@@ -4922,8 +4922,38 @@
           "event": "workflow_run",
           "status": "in_progress",
           "conclusion": null,
+          "created_at": "2026-12-29T07:49:14Z",
+          "updated_at": "2026-12-29T07:49:17Z",
+          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52476007441",
+          "run_attempt": 1,
+          "actor": "NINO-MARIO",
+          "jobs": {
+            "status": "Verified",
+            "total": 1,
+            "items": [
+              {
+                "id": 162338794389,
+                "name": "NINO Realtime Status Bot",
+                "status": "in_progress",
+                "conclusion": null,
+                "started_at": "2026-12-29T07:49:16Z",
+                "completed_at": null,
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52476007441/job/162338794389"
+              }
+            ]
+          }
+        },
+        {
+          "id": 52475629192,
+          "name": "NINO Realtime Status Bot",
+          "workflow_id": 472627180,
+          "head_branch": "main",
+          "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+          "event": "workflow_run",
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T07:46:32Z",
-          "updated_at": "2026-12-29T07:46:41Z",
+          "updated_at": "2026-12-29T07:47:07Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475629192",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -4934,10 +4964,10 @@
               {
                 "id": 162337586577,
                 "name": "NINO Realtime Status Bot",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T07:46:40Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T07:47:07Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475629192/job/162337586577"
               }
             ]
@@ -5063,13 +5093,13 @@
           "status": "in_progress",
           "conclusion": null,
           "created_at": "2026-12-29T07:46:01Z",
-          "updated_at": "2026-12-29T07:46:16Z",
+          "updated_at": "2026-12-29T07:47:40Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
           "jobs": {
             "status": "Verified",
-            "total": 3,
+            "total": 5,
             "items": [
               {
                 "id": 162337300320,
@@ -5083,20 +5113,38 @@
               {
                 "id": 162337300656,
                 "name": "Static checks and tests",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T07:46:08Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T07:47:16Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300656"
               },
               {
                 "id": 162337300781,
                 "name": "nds-core / Rust cores (native tests + WebAssembly)",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-29T07:46:08Z",
+                "completed_at": "2026-12-29T07:48:39Z",
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300781"
+              },
+              {
+                "id": 162337884806,
+                "name": "OTA web bundle",
                 "status": "in_progress",
                 "conclusion": null,
-                "started_at": "2026-12-29T07:46:08Z",
+                "started_at": "2026-12-29T07:47:23Z",
                 "completed_at": null,
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300781"
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337884806"
+              },
+              {
+                "id": 162337885827,
+                "name": "Android APK",
+                "status": "in_progress",
+                "conclusion": null,
+                "started_at": "2026-12-29T07:47:40Z",
+                "completed_at": null,
+                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337885827"
               }
             ]
           }
@@ -5158,10 +5206,10 @@
           "head_branch": "main",
           "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
           "event": "push",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T07:46:01Z",
-          "updated_at": "2026-12-29T07:46:14Z",
+          "updated_at": "2026-12-29T07:49:12Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555858",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -5172,10 +5220,10 @@
               {
                 "id": 162337379727,
                 "name": "CodeQL (javascript-typescript)",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T07:46:13Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T07:49:11Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555858/job/162337379727"
               }
             ]
@@ -5218,10 +5266,10 @@
           "head_branch": "main",
           "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
           "event": "push",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "created_at": "2026-12-29T07:46:01Z",
-          "updated_at": "2026-12-29T07:46:18Z",
+          "updated_at": "2026-12-29T07:48:37Z",
           "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555757",
           "run_attempt": 1,
           "actor": "NINO-MARIO",
@@ -5241,10 +5289,10 @@
               {
                 "id": 162337381171,
                 "name": "Terminal Agent browser integration",
-                "status": "in_progress",
-                "conclusion": null,
+                "status": "completed",
+                "conclusion": "success",
                 "started_at": "2026-12-29T07:46:13Z",
-                "completed_at": null,
+                "completed_at": "2026-12-29T07:48:36Z",
                 "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555757/job/162337381171"
               }
             ]
@@ -5419,36 +5467,6 @@
             "total": 0,
             "items": []
           }
-        },
-        {
-          "id": 52475499371,
-          "name": "NINO Realtime Status Bot",
-          "workflow_id": 472627180,
-          "head_branch": "main",
-          "head_sha": "4b3119e150c821c3a40dee7c8bc9fde152a9208c",
-          "event": "workflow_run",
-          "status": "completed",
-          "conclusion": "failure",
-          "created_at": "2026-12-29T07:45:37Z",
-          "updated_at": "2026-12-29T07:46:07Z",
-          "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475499371",
-          "run_attempt": 1,
-          "actor": "NINO-MARIO",
-          "jobs": {
-            "status": "Verified",
-            "total": 1,
-            "items": [
-              {
-                "id": 162337166652,
-                "name": "NINO Realtime Status Bot",
-                "status": "completed",
-                "conclusion": "failure",
-                "started_at": "2026-12-29T07:45:47Z",
-                "completed_at": "2026-12-29T07:46:07Z",
-                "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475499371/job/162337166652"
-              }
-            ]
-          }
         }
       ],
       "complete": false,
@@ -5462,6 +5480,46 @@
     "status": "Partial",
     "data": {
       "items": [
+        {
+          "id": 18126415095,
+          "node_id": "MDg6QXJ0aWZhY3QxODEyNjQxNTA5NQ==",
+          "name": "NINO-web-bundle",
+          "size_in_bytes": 34602987,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18126415095",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18126415095/zip",
+          "expired": false,
+          "digest": "sha256:44280c7a209d1a8a9c8870f61e36c26334dd340b518a885e3af6c0b800a406e2",
+          "created_at": "2026-12-29T07:49:18Z",
+          "updated_at": "2026-12-29T07:49:18Z",
+          "expires_at": "2027-01-05T07:49:16Z",
+          "workflow_run": {
+            "id": 52475441939,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "main",
+            "head_sha": "deb8377ea57b38d6227c480c5ff7742212837c5d"
+          }
+        },
+        {
+          "id": 18125855965,
+          "node_id": "MDg6QXJ0aWZhY3QxODEyNTg1NTk2NQ==",
+          "name": "nino-live-status-52475629192-1",
+          "size_in_bytes": 135259,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18125855965",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18125855965/zip",
+          "expired": false,
+          "digest": "sha256:32a122947f5b636ab51dfdadeea66ac616a8db386967642862fb8e2a8ef80b8b",
+          "created_at": "2026-12-29T07:46:58Z",
+          "updated_at": "2026-12-29T07:46:58Z",
+          "expires_at": "2027-01-12T07:46:57Z",
+          "workflow_run": {
+            "id": 52475629192,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "main",
+            "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a"
+          }
+        },
         {
           "id": 18125806778,
           "node_id": "MDg6QXJ0aWZhY3QxODEyNTgwNjc3OA==",
@@ -7400,6 +7458,26 @@
             "head_repository_id": 1485586388,
             "head_branch": "feat/repository-intelligence-20261229",
             "head_sha": "40adcc6e640d53cd64c9c979528c2a0f45e38e30"
+          }
+        },
+        {
+          "id": 18109746371,
+          "node_id": "MDg6QXJ0aWZhY3QxODEwOTc0NjM3MQ==",
+          "name": "nino-rust-http-cargo-lock",
+          "size_in_bytes": 10249,
+          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18109746371",
+          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/18109746371/zip",
+          "expired": false,
+          "digest": "sha256:fda3ea9363675db398bdfcc2325f2db651015f13f2d80d417ecc8b3c0863cf97",
+          "created_at": "2026-12-29T02:52:59Z",
+          "updated_at": "2026-12-29T02:52:59Z",
+          "expires_at": "2027-01-05T02:52:58Z",
+          "workflow_run": {
+            "id": 52436043306,
+            "repository_id": 1485586388,
+            "head_repository_id": 1485586388,
+            "head_branch": "feat/repository-intelligence-20261229",
+            "head_sha": "88422574c2a960d4809b84d58c9d4f71643d370e"
           }
         },
         {
@@ -15401,66 +15479,6 @@
             "head_branch": "feat/nds-landscape-mobile-player",
             "head_sha": "1c69ffd48279df28407f53aab668929511253cca"
           }
-        },
-        {
-          "id": 17964364960,
-          "node_id": "MDg6QXJ0aWZhY3QxNzk2NDM2NDk2MA==",
-          "name": "NINO-ci-apks-test-only-api-34",
-          "size_in_bytes": 187621243,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17964364960",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17964364960/zip",
-          "expired": false,
-          "digest": "sha256:3263a6351c68678b3812b220904bc3b3f0c14c86b7867bb8c57ebc673977c81e",
-          "created_at": "2026-12-27T08:32:02Z",
-          "updated_at": "2026-12-27T08:32:02Z",
-          "expires_at": "2027-01-03T08:31:56Z",
-          "workflow_run": {
-            "id": 52081420157,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "feat/nds-landscape-mobile-player",
-            "head_sha": "8e9c32c32b65fc2dcc70788d57ddf12fc2e67e99"
-          }
-        },
-        {
-          "id": 17964169217,
-          "node_id": "MDg6QXJ0aWZhY3QxNzk2NDE2OTIxNw==",
-          "name": "NINO-ci-apks-test-only-api-34",
-          "size_in_bytes": 187621280,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17964169217",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17964169217/zip",
-          "expired": false,
-          "digest": "sha256:415cc755b81727afc54514ada494c288543d1aa314b395b2e90412cbb4383177",
-          "created_at": "2026-12-27T08:24:43Z",
-          "updated_at": "2026-12-27T08:24:43Z",
-          "expires_at": "2027-01-03T08:24:38Z",
-          "workflow_run": {
-            "id": 52080786993,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "feat/nds-landscape-mobile-player",
-            "head_sha": "1c69ffd48279df28407f53aab668929511253cca"
-          }
-        },
-        {
-          "id": 17963789680,
-          "node_id": "MDg6QXJ0aWZhY3QxNzk2Mzc4OTY4MA==",
-          "name": "NINO-apk",
-          "size_in_bytes": 60863294,
-          "url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17963789680",
-          "archive_download_url": "https://api.github.com/repos/NINO-MARIO/NINO/actions/artifacts/17963789680/zip",
-          "expired": false,
-          "digest": "sha256:e50492695d87628308f2d2ef43554f48b8dba8da9997bd7a28a3181258961a70",
-          "created_at": "2026-12-27T08:31:24Z",
-          "updated_at": "2026-12-27T08:31:24Z",
-          "expires_at": "2027-03-27T08:27:44Z",
-          "workflow_run": {
-            "id": 52081420098,
-            "repository_id": 1485586388,
-            "head_repository_id": 1485586388,
-            "head_branch": "feat/nds-landscape-mobile-player",
-            "head_sha": "8e9c32c32b65fc2dcc70788d57ddf12fc2e67e99"
-          }
         }
       ],
       "complete": false,
@@ -21827,7 +21845,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -21884,7 +21902,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -21941,7 +21959,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22000,7 +22018,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22059,7 +22077,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22118,7 +22136,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22177,7 +22195,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22236,7 +22254,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22295,7 +22313,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22354,7 +22372,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22411,7 +22429,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22468,7 +22486,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22525,7 +22543,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22582,7 +22600,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22639,7 +22657,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22696,7 +22714,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22753,7 +22771,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22810,7 +22828,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22867,7 +22885,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22924,7 +22942,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -22981,7 +22999,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23038,7 +23056,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23095,7 +23113,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23152,7 +23170,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23209,7 +23227,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23266,7 +23284,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23323,7 +23341,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23380,7 +23398,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23437,7 +23455,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23494,7 +23512,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23551,7 +23569,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23608,7 +23626,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23665,7 +23683,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23722,7 +23740,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23779,7 +23797,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23836,7 +23854,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23893,7 +23911,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -23950,7 +23968,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -24007,7 +24025,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -24064,7 +24082,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This stores sensitive data returned by a call to getElementById as clear text.\nThis stores sensitive data returned by an access to secret as clear text."
               },
@@ -24120,7 +24138,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string, which is used as a regular expression here, has an unescaped '.' before 'gstatic.com', so it might match more hosts than expected."
               },
@@ -24176,7 +24194,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string, which is used as a regular expression here, has an unescaped '.' before 'googleapis.com', so it might match more hosts than expected."
               },
@@ -24232,7 +24250,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string, which is used as a regular expression here, has an unescaped '.' before 'tailwindcss.com', so it might match more hosts than expected."
               },
@@ -24288,7 +24306,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24346,7 +24364,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24404,7 +24422,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24462,7 +24480,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24520,7 +24538,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'example.org' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24578,7 +24596,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24636,7 +24654,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24694,7 +24712,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'gstatic.com' may be preceded by an arbitrary host name."
               },
@@ -24752,7 +24770,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'googleapis.com' may be preceded by an arbitrary host name."
               },
@@ -24810,7 +24828,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'programmablesearchengine.google.com' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24868,7 +24886,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://example.org/c' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24926,7 +24944,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://example.org/a' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -24984,7 +25002,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "'https://www.example.org/arsenic-rivers' can be anywhere in the URL, and arbitrary hosts may come before or after it."
               },
@@ -25044,7 +25062,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string may still contain <script, which may cause an HTML element injection vulnerability."
               },
@@ -25102,7 +25120,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string may still contain <script, which may cause an HTML element injection vulnerability."
               },
@@ -25160,7 +25178,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string may still contain <style, which may cause an HTML element injection vulnerability."
               },
@@ -25218,7 +25236,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string may still contain <script, which may cause an HTML element injection vulnerability."
               },
@@ -25276,7 +25294,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This string may still contain <style, which may cause an HTML element injection vulnerability."
               },
@@ -25337,7 +25355,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This regular expression does not match script end tags like </script >."
               },
@@ -25398,7 +25416,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This regular expression does not match script end tags like </script >."
               },
@@ -25459,7 +25477,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This regular expression does not match script end tags like </script >."
               },
@@ -25517,7 +25535,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -25577,7 +25595,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -25635,7 +25653,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -25693,7 +25711,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This does not escape backslash characters in the input."
               },
@@ -25750,7 +25768,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This replacement may produce '&' characters that are double-unescaped here."
               },
@@ -25806,7 +25824,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -25862,7 +25880,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -25918,7 +25936,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -25974,7 +25992,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -26030,7 +26048,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -26086,7 +26104,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "DOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters.\nDOM text is reinterpreted as HTML without escaping meta-characters."
               },
@@ -26141,7 +26159,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "Invocation of method with user-controlled name may dispatch to unexpected target and cause an exception."
               },
@@ -26197,7 +26215,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This replaces '> <' with itself."
               },
@@ -26253,7 +26271,7 @@
               "environment": "{}",
               "category": "/language:javascript-typescript",
               "state": "open",
-              "commit_sha": "7d1222aaebac0585ddbbdad9674052b578b3a636",
+              "commit_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
               "message": {
                 "text": "This part of the regular expression may cause exponential backtracking on strings containing many repetitions of '55555'."
               },
@@ -26408,6 +26426,351 @@
     "status": "Verified",
     "check_runs": [
       {
+        "id": 162338794389,
+        "name": "NINO Realtime Status Bot",
+        "node_id": "CR_kwDOWIw_1M8AAAAlzCVrlQ",
+        "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+        "external_id": "f22cd98e-0368-55bd-8cd7-e1d9506c8da1",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162338794389",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52476007441/job/162338794389",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52476007441/job/162338794389",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-29T07:49:16Z",
+        "completed_at": null,
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162338794389/annotations"
+        },
+        "check_suite": {
+          "id": 141904921570
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
+        "id": 162337885827,
+        "name": "Android APK",
+        "node_id": "CR_kwDOWIw_1M8AAAAlzBeOgw",
+        "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+        "external_id": "337294dc-7456-5d56-95ef-b3e8c9241e33",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337885827",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337885827",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337885827",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-29T07:47:40Z",
+        "completed_at": null,
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337885827/annotations"
+        },
+        "check_suite": {
+          "id": 141903665074
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
+        "id": 162337884806,
+        "name": "OTA web bundle",
+        "node_id": "CR_kwDOWIw_1M8AAAAlzBeKhg",
+        "head_sha": "9a1b5b47002d769cd3b00c1157bceab53c49b34a",
+        "external_id": "68dd9490-faf9-54fa-9232-272592c6be93",
+        "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337884806",
+        "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337884806",
+        "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337884806",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-29T07:47:23Z",
+        "completed_at": null,
+        "output": {
+          "title": null,
+          "summary": null,
+          "text": null,
+          "annotations_count": 0,
+          "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337884806/annotations"
+        },
+        "check_suite": {
+          "id": 141903665074
+        },
+        "app": {
+          "id": 15368,
+          "client_id": "Iv1.05c79e9ad1f6bdfa",
+          "slug": "github-actions",
+          "node_id": "MDM6QXBwMTUzNjg=",
+          "owner": {
+            "login": "github",
+            "id": 9919,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+            "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/github",
+            "html_url": "https://github.com/github",
+            "followers_url": "https://api.github.com/users/github/followers",
+            "following_url": "https://api.github.com/users/github/following{/other_user}",
+            "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+            "organizations_url": "https://api.github.com/users/github/orgs",
+            "repos_url": "https://api.github.com/users/github/repos",
+            "events_url": "https://api.github.com/users/github/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/github/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "name": "GitHub Actions",
+          "description": "Automate your workflow from idea to production",
+          "external_url": "https://help.github.com/en/actions",
+          "html_url": "https://github.com/apps/github-actions",
+          "created_at": "2018-07-30T09:30:17Z",
+          "updated_at": "2026-06-18T16:17:48Z",
+          "permissions": {
+            "actions": "write",
+            "administration": "read",
+            "artifact_metadata": "write",
+            "attestations": "write",
+            "checks": "write",
+            "code_quality": "write",
+            "contents": "write",
+            "copilot_requests": "write",
+            "deployments": "write",
+            "discussions": "write",
+            "drives": "write",
+            "issues": "write",
+            "merge_queues": "write",
+            "metadata": "read",
+            "models": "read",
+            "packages": "write",
+            "pages": "write",
+            "pull_requests": "write",
+            "repository_hooks": "write",
+            "repository_projects": "write",
+            "security_events": "write",
+            "statuses": "write",
+            "vulnerability_alerts": "read"
+          },
+          "events": [
+            "branch_protection_rule",
+            "check_run",
+            "check_suite",
+            "create",
+            "delete",
+            "deployment",
+            "deployment_status",
+            "discussion",
+            "discussion_comment",
+            "fork",
+            "gollum",
+            "issues",
+            "issue_comment",
+            "label",
+            "merge_group",
+            "milestone",
+            "page_build",
+            "public",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "registry_package",
+            "release",
+            "repository",
+            "repository_dispatch",
+            "status",
+            "watch",
+            "workflow_dispatch",
+            "workflow_run"
+          ]
+        },
+        "pull_requests": []
+      },
+      {
         "id": 162337586577,
         "name": "NINO Realtime Status Bot",
         "node_id": "CR_kwDOWIw_1M8AAAAlzBL9kQ",
@@ -26416,15 +26779,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337586577",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475629192/job/162337586577",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475629192/job/162337586577",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T07:46:40Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T07:47:07Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 1,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337586577/annotations"
         },
         "check_suite": {
@@ -26531,15 +26894,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337381171",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555757/job/162337381171",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555757/job/162337381171",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T07:46:13Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T07:48:36Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 1,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337381171/annotations"
         },
         "check_suite": {
@@ -26761,15 +27124,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337379727",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555858/job/162337379727",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555858/job/162337379727",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T07:46:13Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T07:49:11Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 1,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337379727/annotations"
         },
         "check_suite": {
@@ -27221,15 +27584,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337300781",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300781",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300781",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T07:46:08Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T07:48:39Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 1,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337300781/annotations"
         },
         "check_suite": {
@@ -27336,15 +27699,15 @@
         "url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337300656",
         "html_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300656",
         "details_url": "https://github.com/NINO-MARIO/NINO/actions/runs/52475555989/job/162337300656",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "started_at": "2026-12-29T07:46:08Z",
-        "completed_at": null,
+        "completed_at": "2026-12-29T07:47:16Z",
         "output": {
           "title": null,
           "summary": null,
           "text": null,
-          "annotations_count": 0,
+          "annotations_count": 28,
           "annotations_url": "https://api.github.com/repos/NINO-MARIO/NINO/check-runs/162337300656/annotations"
         },
         "check_suite": {
