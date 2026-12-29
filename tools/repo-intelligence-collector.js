@@ -91,12 +91,16 @@ async function collect(o={}){
  '## Domain coverage','','| Domain | Status | Count |','|---|---|---:|'];
  for(const [k,v] of Object.entries(domains))lines.push('| '+k+' | **'+v.status+'**'+(v.detail?' — '+esc(v.detail):'')+' | '+(v.count==null?'—':v.count)+' |');
  lines.push('','## Open pull requests','');
- if(d.pulls.status!=='Verified')lines.push('- Inventory unavailable; not interpreted as zero.');
+ if(d.pulls.status!=='Verified'&&d.pulls.status!=='Partial')lines.push('- Inventory unavailable; not interpreted as zero.');
  else if(!d.pulls.data.length)lines.push('- No open PRs observed.');
  else for(const p of d.pulls.data)lines.push('- **#'+p.number+' '+esc(p.title)+'** — '+p.base+' → '+p.head+'; head '+(p.head_sha||'Unknown')+'; ancestry '+p.ancestry.status+' ('+(p.ancestry.ahead_by??'—')+' ahead / '+(p.ancestry.behind_by??'—')+' behind); exact-head checks **'+p.exact_head_checks.status+'** ('+p.exact_head_checks.total+'); reviews '+p.reviews.total+'. '+(p.url||''));
- lines.push('','## Issues and delivery','- Open issues excluding PRs: '+(d.issues.status==='Verified'?d.issues.data.items.length:'Unknown'));
+ lines.push('','## Issues and delivery','- Open issues excluding PRs: '+((d.issues.status==='Verified'||d.issues.status==='Partial')?d.issues.data.items.length+' ('+d.issues.status+')':'Unknown'));
  for(const k of ['runs','artifacts','releases','rulesets','protection','code_scanning','dependabot','secret_scanning'])lines.push('- '+k+': **'+d[k].status+'**'+(domains[k].count==null?'':' ('+domains[k].count+')'));
- lines.push('','## Bugs, checkpoints, runtime','- Bugs & Worms: '+(bugs?bugs.active_count+' active / '+bugs.resolved_count+' resolved':'Unknown'),'- TASK_STATE.md: '+(o.taskState?'Present':'Unknown')+'; BUILD_STATE.md: '+(o.buildState?'Present':'Unknown'),'- Agent runtime: **Unknown** — no authenticated heartbeat registry.','',
+ lines.push('','## Recent workflow job details','');
+ if(d.runs.data&&d.runs.data.items)for(const run of d.runs.data.items.slice(0,20)){const jobs=run.jobs&&run.jobs.items||[];const bad=jobs.filter(j=>j.conclusion&&j.conclusion!=='success');if(bad.length)lines.push('- Run #'+run.id+' '+esc(run.name)+': '+bad.map(j=>esc(j.name)+'='+esc(j.conclusion)).join(', '));}
+ lines.push('','## Bugs, checkpoints, runtime','- Bugs & Worms: '+(bugs?bugs.active_count+' active / '+bugs.resolved_count+' resolved':'Unknown'),'- TASK_STATE.md: '+(o.taskState?'Present':'Unknown')+'; BUILD_STATE.md: '+(o.buildState?'Present':'Unknown'),
+ ...(bugs?bugs.active.map(b=>'- ['+b.type+'/'+b.severity+'] '+b.id+' ('+b.status+'): '+esc(b.summary)+' Next: '+esc(b.next_step)):[]),
+ '- Agent runtime: **Unknown** — no authenticated heartbeat registry.','',
  '## Blind spots');for(const x of limitations)lines.push('- '+esc(x));
  lines.push('','## Guarantees','- All collection uses GET requests only.','- Exact-head checks are queried by the current PR head SHA.','- Inaccessible data is Unknown, not zero.','- No Issues, PRs, comments, commits, releases, settings, or deployments are changed.');
  return{snapshot:snap,markdown:lines.join('\n')+'\n'};
