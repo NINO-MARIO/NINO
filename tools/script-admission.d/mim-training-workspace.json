@@ -5,9 +5,9 @@
     {
       "path": "research/llm/workspace.py",
       "change": "A",
-      "purpose": "Provide a local reproducible MiM research training workspace that freezes immutable corpus versions, verifies SHA-256 integrity, invokes the existing NumPy Transformer trainer, and records resumable run state.",
-      "rationale": "Training inputs, checkpoints, and logs need deterministic dataset lineage and must stay outside the repository by default; this entry point prevents silent corpus mutation and unsafe checkpoint reuse.",
-      "reuse_check": "Wraps the existing research/llm/bigtf.py trainer and charlm.py frozen-corpus environment contract, reuses Python standard-library argparse/hashlib/json/subprocess, and adds no training framework or external service.",
+      "purpose": "Provide a local reproducible MiM training workspace for immutable research corpora and licensed dialogue datasets, checksum-verified splits, optional pinned-base LoRA supervised fine-tuning, held-out evaluation, and the existing NumPy research trainer.",
+      "rationale": "Training inputs, checkpoints, adapters, and logs stay outside the repository by default; deterministic split lineage, model revision pinning, assistant-only loss masking, and private-data exclusion prevent unsafe or misleading fine-tuning.",
+      "reuse_check": "Retains the existing Python standard-library workspace and NumPy trainer; the optional dialogue path imports torch, transformers, accelerate, and peft only when explicitly invoked and does not add runtime dependencies to NINO or any external service.",
       "tests": [
         "mim/tests/loader-order-test.js"
       ]
