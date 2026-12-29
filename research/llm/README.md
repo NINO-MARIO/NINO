@@ -1,6 +1,6 @@
 # NINO research | โมเดลภาษาที่เราสร้างเอง
 
-เป้าหมาย: เรียนรู้และทดสอบได้จริงว่าโมเดลภาษาเล็กที่เขียนเองทำอะไรได้บ้าง โดยไม่พึ่งโมเดลสำเร็จรูปภาษาอังกฤษ
+เป้าหมายของโฟลเดอร์วิจัยนี้: เรียนรู้และทดสอบโมเดลภาษาเล็กที่เขียนเอง ส่วน MiM สำหรับบทสนทนาจริงแยกไปใช้โมเดล instruction-tuned ที่ผ่านการตรวจสอบและเชื่อมกับ runtime ในเครื่อง
 โค้ดทั้งหมดเป็น numpy ล้วน (เครื่องนี้ไม่มี torch และติดตั้งแพ็กเกจไม่ได้)
 
 ส่วนที่ส่งเข้าแอปแล้ว: `ngramlm.py` (นับจำนวน), `transformer.py` (Transformer ตัวอักษร) และ `charlm.py` ผ่านสคริปต์ export
@@ -18,7 +18,7 @@ python3 research/llm/workspace.py train --dataset thai-dialogue-v1 --run-id thai
 
 Run the workspace contract tests with `python3 -I research/llm/test_workspace.py`. Set `NINO_RESEARCH_OUT` or pass `--root` to choose the artifact directory. Corpus license and non-sensitive provenance are required and recorded; source filenames and absolute paths are not recorded. Dataset versions cannot be overwritten. A training run verifies the dataset SHA-256 and refuses a resume if its dataset/model configuration changes or the requested step count moves backwards. Checkpoints are the existing NumPy trainer's resumable research checkpoints.
 
-**Important limit:** this workspace trains the current character-level research Transformer and evaluates bits/character. It does not yet train an instruction-following conversational LLM, does not create a production GGUF/ONNX export, and does not by itself connect trained weights to MiM chat inference. Those require a suitable dialogue corpus, tokenizer, conversational architecture/objective, held-out dialogue evaluation, and a verified inference/export adapter. Never use private MiM memory or chat history as a training corpus.
+**Important limit:** this workspace trains only the current character-level research Transformer and evaluates bits/character. It does not train an instruction-following conversational LLM and does not create a production GGUF/ONNX export. The separate MiM runtime path in `js/local-llm.js` and `mim/engine/74-specialist-chat-bridge.js` now uses a pinned Gemma candidate for ordinary chat, but that model is pretrained, not trained by this workspace, and still needs real-device and Thai-dialogue quality validation. A genuine MiM fine-tuning pipeline requires a suitable licensed base checkpoint, an accepted model license, a curated dialogue corpus, tokenizer compatibility, held-out dialogue evaluation, and a verified export adapter. Never use private MiM memory or chat history as a training corpus.
 
 ## ไฟล์
 - `charlm.py`: โมเดลระดับตัวอักษร (MLP แบบ Bengio) backprop เขียนเอง Adam ควอนไทซ์ int8 รายคอลัมน์ การสุ่มตัวอย่าง
