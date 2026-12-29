@@ -41,7 +41,16 @@
       setMiMStatus('โมเดลถูกปิด');
       return Promise.resolve();
     }
-    const model = llm.MODEL || {};
+    const compactModel = Array.isArray(llm.MODELS) ? llm.MODELS.find(item => item && item.id === 'gemma3_270m_iq3xxs') : null;
+    if (compactModel && llm.MODEL && llm.MODEL.id !== compactModel.id) {
+      if (typeof llm.setModel !== 'function' || llm.setModel(compactModel.id) !== true) {
+        node._asked = text;
+        node.reply('error', 'MiM ยังเปลี่ยนไปใช้โมเดลขนาดเล็กตามงบพื้นที่ไม่ได้ กรุณารอให้การโหลดโมเดลปัจจุบันจบก่อน', 'MiM Language Brain · model switch blocked');
+        setMiMStatus('รอเปลี่ยนโมเดล');
+        return Promise.resolve();
+      }
+    }
+    const model = compactModel || llm.MODEL || {};
     const auto = typeof llm.canAutoLoad === 'function' && llm.canAutoLoad();
     let approved = auto || (typeof llm.isReady === 'function' && llm.isReady());
     if (!approved) {
