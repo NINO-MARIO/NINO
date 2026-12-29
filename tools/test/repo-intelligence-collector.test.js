@@ -6,7 +6,7 @@ async function main(){
  const repo='NINO-MARIO/NINO',mainSha='a'.repeat(40),headSha='b'.repeat(40),calls=[];
  const data={
  '/git/ref/heads/main':{object:{sha:mainSha}},
- '/':{full_name:repo,default_branch:'main',visibility:'public',html_url:'https://github.com/'+repo},
+ '':{full_name:repo,default_branch:'main',visibility:'public',html_url:'https://github.com/'+repo},
  '/branches?per_page=100':[{name:'main'}],
  '/pulls?state=open&sort=updated&direction=desc&per_page=100':[{number:3,title:'PR sample',html_url:'https://github.com/'+repo+'/pull/3',state:'open',draft:false,base:{ref:'main',sha:mainSha},head:{ref:'feature',sha:headSha}}],
  '/issues?state=open&sort=updated&direction=desc&per_page=100':[{number:4,title:'Issue',html_url:'https://github.com/'+repo+'/issues/4',labels:[],assignees:[]},{number:3,pull_request:{url:'x'}}],
