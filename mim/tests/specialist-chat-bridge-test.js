@@ -73,9 +73,9 @@ async function main() {
   });
   const staleLanguage = harness(() => Promise.resolve({ status: 'chat' }), staleLLM);
   const firstLanguage = staleLanguage.node.handleLive('คำถามเก่า');
-  await Promise.resolve(); await Promise.resolve();
+  await new Promise(resolve => setTimeout(resolve, 0));
   const secondLanguage = staleLanguage.node.handleLive('คำถามใหม่');
-  await Promise.resolve(); await Promise.resolve();
+  await new Promise(resolve => setTimeout(resolve, 0));
   pendingAnswers[1].resolve('คำตอบใหม่'); await secondLanguage;
   pendingAnswers[0].resolve('คำตอบเก่า'); await firstLanguage;
   assert.strictEqual(staleLanguage.node.replies.length, 1, 'stale language generation cannot overwrite the latest turn');
