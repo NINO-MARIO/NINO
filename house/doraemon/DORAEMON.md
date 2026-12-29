@@ -1,6 +1,13 @@
-# Doraemon — House Security Scanner
+# Doraemon — House Bot Identity and Security Policy
 
-Doraemon is the evidence-led detection and containment policy for House. It extends the existing Bugs–Worms, security-threat, spam-indicator and regression registers; it does not replace them.
+**Doraemon is the repository's GitHub Actions reporting identity**: the existing `github-actions[bot]` publishes the canonical House status report using the visible prefix `รายงานจาก โดราเอมอน:`. The NINO Realtime Status Bot is the evidence producer; the existing House workflow is the single human-readable report surface and PR entrypoint. This identity does not imply that a separate always-on agent or model session is running.
+
+This document defines the associated **House Security Scanner policy subsystem**. It is not a second reporting bot and the presence of these policies or registries does not prove that a live scan engine has executed. Keep the responsibilities distinct:
+- **Doraemon Repository Intelligence:** collects and publishes revision-bound repository status evidence.
+- **Doraemon Security Scanner:** defines read-only detection, evidence, quarantine and finding-lifecycle rules.
+- **House Summary:** combines the status feed with House's existing repository and runtime observations in one report.
+
+The security policy extends the existing Bugs–Worms, security-threat, spam-indicator and regression registers; it does not replace them.
 
 ## Operating contract
 
