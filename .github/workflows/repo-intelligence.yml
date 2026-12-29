@@ -17,7 +17,6 @@ permissions:
   checks: read
   statuses: read
   security-events: read
-  vulnerability-alerts: read
 
 concurrency:
   group: repo-intelligence-${{ github.event.pull_request.number || github.ref }}
