@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   collect:
-    name: Collect evidence and publish repository status
+    name: Run repository intelligence regression tests
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
