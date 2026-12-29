@@ -85,7 +85,7 @@ export class Wllama {
   ok(await P.evaluate(() => !window.__loadCalls), 'model route without consent: no download');
 
   // E) โหมดโมเดล ยินยอมแล้ว: โหลดตามต้องการและตอบ
-  await P.evaluate(() => localStorage.setItem('nino.llm.consent', 'gemma3_270m'));
+  await P.evaluate(() => localStorage.setItem('nino.llm.consent', 'gemma3_270m_iq3xxs'));
   r = await gen({ contents: [{ role: 'user', parts: [{ text: 'สวัสดี' }] }] });
   ok(r === 'ok:ตอบจากโมเดลในเครื่อง', 'model route with consent answers after on-demand load, got ' + r);
   ok(await P.evaluate(() => window.__loadCalls === 1 && NINOLocalLLM.status().state === 'ready'), 'loaded exactly once');
