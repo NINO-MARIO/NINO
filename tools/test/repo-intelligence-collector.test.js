@@ -1,9 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {collect,attempt,collectAgentRuntime,buildEventActivity}=require('../repo-intelligence-collector');
+const {collect,attempt,collectAgentRuntime,buildEventActivity,resolveEventActivity}=require('../repo-intelligence-collector');
 function response(body,status=200,link=''){return{ok:status>=200&&status<300,status,headers:{get:n=>n.toLowerCase()==='link'?link:null},json:async()=>body};}
 async function main(){
  const repo='NINO-MARIO/NINO',mainSha='a'.repeat(40),headSha='b'.repeat(40),calls=[];
+ const previousEvent={type:'push',after:'f'.repeat(40)};
+ assert.deepEqual(resolveEventActivity(null,{event_activity:previousEvent}),previousEvent,'scheduled no-change scans must retain the last meaningful event');
+ const newEvent={type:'issue_comment',comment_id:88};
+ assert.equal(resolveEventActivity(newEvent,{event_activity:previousEvent}),newEvent,'a new event must replace the prior event observation');
+ assert.equal(resolveEventActivity(null,null),null,'first scan without an event must remain Unknown');
  const commentEvent=buildEventActivity('issue_comment',{action:'edited',sender:{login:'reviewer'},issue:{id:10,number:4},comment:{id:88,body:'must never be copied into the feed',updated_at:'2026-12-29T03:04:05Z'}});
  assert.equal(commentEvent.type,'issue_comment');
  assert.equal(commentEvent.number,4);
