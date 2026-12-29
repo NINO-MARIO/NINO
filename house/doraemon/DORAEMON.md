@@ -1,6 +1,7 @@
 # Doraemon — House Bot Identity and Security Policy
 
 **Doraemon is the repository's GitHub Actions reporting identity**: the existing `github-actions[bot]` publishes the canonical House status report using the visible prefix `รายงานจาก โดราเอมอน:`. The NINO Realtime Status Bot is the evidence producer; the existing House workflow is the single human-readable report surface and PR entrypoint. This identity does not imply that a separate always-on agent or model session is running.
+The House Job Summary refreshes from the existing producer's `workflow_run` completion event, so feed publication fans out into the same report without adding a second timer. The existing marked PR comment is updated in place on PR lifecycle events; it links agents to Main, the status policy, House architecture and the live feed.
 
 This document defines the associated **House Security Scanner policy subsystem**. It is not a second reporting bot and the presence of these policies or registries does not prove that a live scan engine has executed. Keep the responsibilities distinct:
 - **Doraemon Repository Intelligence:** collects and publishes revision-bound repository status evidence.
