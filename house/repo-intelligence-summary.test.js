@@ -1,0 +1,65 @@
+'use strict';
+const assert = require('assert');
+const { classifySnapshot, formatSummary, MAX_AGE_MS } = require('./repo-intelligence-summary.js');
+
+const now = Date.parse('2026-12-29T08:12:00.000Z');
+const sha = '9a1b5b47002d769cd3b00c1157bceab53c49b34a';
+function fixture(overrides) {
+  return Object.assign({
+    schema_version: 1,
+    repository: { full_name: 'NINO-MARIO/NINO' },
+    observed_at: '2026-12-29T08:11:12.000Z',
+    snapshot_main_sha: sha,
+    main_consistency: { stable: true, confirmed_main_sha: sha },
+    coverage: { completeness: 'Partial', verified_domains: 13, total_domains: 19, limitations: ['protection Unknown, not zero'] },
+    pull_requests: { status: 'Verified', data: [{ number: 532, title: 'status integration', url: 'https://github.com/NINO-MARIO/NINO/pull/532', head_sha: 'a'.repeat(40), exact_head_checks: { status: 'Failed', failed: 4, incomplete: 2 } }] },
+    workflow_runs: { status: 'Partial', data: { items: [{ name: 'NINO Realtime Status Bot', head_branch: 'main', status: 'completed', conclusion: 'success', html_url: 'https://github.com/NINO-MARIO/NINO/actions/runs/123', created_at: '2026-12-29T08:10:00Z' }] } },
+    agent_runtime: { status: 'Unknown', active_count: null },
+  }, overrides || {});
+}
+function check(name, fn) { fn(); console.log('ok   Doraemon House Summary: ' + name); }
+
+check('LIVE requires stable internal snapshot, exact live Main SHA, and fresh timestamp', () => {
+  const result = classifySnapshot(fixture(), sha, now);
+  assert.strictEqual(result.status, 'LIVE');
+  assert.ok(result.ageMs >= 0 && result.ageMs < MAX_AGE_MS);
+});
+check('Main SHA mismatch is OUT OF SYNC', () => {
+  assert.strictEqual(classifySnapshot(fixture(), 'b'.repeat(40), now).status, 'OUT OF SYNC');
+});
+check('snapshot older than five minutes is STALE', () => {
+  const data = fixture({ observed_at: '2026-12-29T08:00:00.000Z' });
+  assert.strictEqual(classifySnapshot(data, sha, now).status, 'STALE');
+});
+check('missing feed or live Main verification is UNKNOWN, not zero', () => {
+  assert.strictEqual(classifySnapshot(null, sha, now).status, 'UNKNOWN');
+  assert.strictEqual(classifySnapshot(fixture(), null, now).status, 'UNKNOWN');
+});
+check('unstable Main snapshot is UNKNOWN', () => {
+  const data = fixture({ main_consistency: { stable: false, confirmed_main_sha: sha } });
+  assert.strictEqual(classifySnapshot(data, sha, now).status, 'UNKNOWN');
+});
+check('invalid or far-future timestamp is UNKNOWN', () => {
+  assert.strictEqual(classifySnapshot(fixture({ observed_at: 'not-a-date' }), sha, now).status, 'UNKNOWN');
+  assert.strictEqual(classifySnapshot(fixture({ observed_at: '2026-12-29T09:00:00.000Z' }), sha, now).status, 'UNKNOWN');
+});
+check('wrong repository identity is UNKNOWN', () => {
+  const data = fixture({ repository: { full_name: 'someone/else' } });
+  assert.strictEqual(classifySnapshot(data, sha, now).status, 'UNKNOWN');
+});
+check('House Summary includes PR exact-head failures and preserves Unknown runtime semantics', () => {
+  const md = formatSummary(fixture(), classifySnapshot(fixture(), sha, now));
+  assert.ok(md.includes('โดราเอมอน'));
+  assert.ok(md.includes('LIVE'));
+  assert.ok(md.includes('exact-head checks: **Failed · failed 4 · incomplete 2**'));
+  assert.ok(md.includes('Agent Runtime: Unknown'));
+  assert.ok(md.includes('active count: Unknown (Unknown ไม่ใช่ 0)'));
+  assert.ok(md.includes('13/19 domains'));
+  assert.ok(md.includes('protection Unknown, not zero'));
+});
+check('missing feed renders an explicit UNKNOWN section', () => {
+  const md = formatSummary(null, { status: 'UNKNOWN', reason: 'HTTP 404' });
+  assert.ok(md.includes('สถานะ Feed: **UNKNOWN**'));
+  assert.ok(md.includes('ไม่มีข้อมูลที่อ่านได้'));
+});
+console.log('PASS Doraemon House Summary integration tests');
