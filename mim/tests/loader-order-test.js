@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { spawnSync } = require('child_process');
 const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -201,8 +202,14 @@ async function verifyRustLoaderRetry() {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   }
 }
-Promise.all([verifyRustLoaderRetry(), verifyMiMWarmupRetry(), verifyRustServiceWorkerRetryCache()]).then(
-  () => console.log('MiM Rust retry: loader recovery, warm-up state, and offline Service Worker cache path passed.'),
+async function verifySpecialistChatBridge() {
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'specialist-chat-bridge-test.js')], { encoding: 'utf8' });
+  if (result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  assert.strictEqual(result.status, 0, 'local Language Brain and specialist bridge regression test must pass');
+}
+Promise.all([verifyRustLoaderRetry(), verifyMiMWarmupRetry(), verifyRustServiceWorkerRetryCache(), verifySpecialistChatBridge()]).then(
+  () => console.log('MiM Rust retry and local Language Brain: loader recovery, warm-up, offline cache, and specialist routing passed.'),
   error => { console.error(error); process.exitCode = 1; }
 );
 
