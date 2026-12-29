@@ -1,7 +1,7 @@
 # NINO Repository Intelligence
 
 - Repository: NINO-MARIO/NINO
-- Observed UTC: 2026-12-29T13:54:01.057Z
+- Observed UTC: 2026-12-29T13:54:30.727Z
 - Main SHA: 85f50860a6b2d0321cda6578f1160b59a9afbaca
 - Main consistency: **Verified** (initial 85f50860a6b2d0321cda6578f1160b59a9afbaca; rechecked 85f50860a6b2d0321cda6578f1160b59a9afbaca)
 - Coverage: **Partial**
@@ -25,7 +25,7 @@
 | secret_scanning | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/secret-scanning/alerts?state=open&per_page=100 | — |
 | protection | **Unknown** — GitHub API 403 https://api.github.com/repos/NINO-MARIO/NINO/branches/main/protection | — |
 | main_status | **Verified** | 0 |
-| main_checks | **Verified** | 52 |
+| main_checks | **Verified** | 62 |
 | events | **Partial** — GitHub Events API exposes only a bounded recent-event window (maximum 300 records), not a complete archive. | 264 |
 | bugs_worms | **Verified** | 5 |
 | main_consistency | **Verified** | 1 |
@@ -33,7 +33,7 @@
 
 ## Open pull requests
 
-- **#537 fix(gvsi): define ChatGPT four-view response contract** — main → fix/gvsi-chat-host-four-view-contract-2026-12-29; head 060b284a8fe9a6638c7e062d5ead8701aa838d06; ancestry ahead (2 ahead / 0 behind); exact-head checks **In progress** (13); reviews 0. https://github.com/NINO-MARIO/NINO/pull/537
+- **#537 fix(gvsi): define ChatGPT four-view response contract** — main → fix/gvsi-chat-host-four-view-contract-2026-12-29; head 060b284a8fe9a6638c7e062d5ead8701aa838d06; ancestry ahead (2 ahead / 0 behind); exact-head checks **In progress** (15); reviews 0. https://github.com/NINO-MARIO/NINO/pull/537
 
 ## Issues and delivery
 - Open issues excluding PRs: 0 (Verified)
@@ -49,11 +49,15 @@
 
 ## Recent workflow job details
 
-- Run #52535218582 NINO Realtime Status Bot [85f5086]: pending/pending
+- Run #52535269182 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: queued/pending; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
+- Run #52535247172 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #52535237329 NINO Realtime Status Bot [85f5086]: in_progress/pending
+- Run #52535227278 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
+- Run #52535218582 NINO Realtime Status Bot [85f5086]: completed/cancelled
 - Run #52535211017 NINO Realtime Status Bot [85f5086]: completed/cancelled
-- Run #52535186188 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: in_progress/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
+- Run #52535186188 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, house=skipped, Terminal Agent browser integration=skipped
 - Run #52535138334 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
-- Run #52535129055 NINO Realtime Status Bot [85f5086]: in_progress/pending
+- Run #52535129055 NINO Realtime Status Bot [85f5086]: completed/success
 - Run #52535122676 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: completed/cancelled; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=cancelled, Terminal Agent browser integration=skipped, house=skipped
 - Run #52535112643 NINO Realtime Status Bot [85f5086]: completed/cancelled
 - Run #52535109660 บ้านของ Claude: แจ้งเตือนสถานะรีโป [85f5086]: completed/cancelled
@@ -64,12 +68,9 @@
 - Run #52535040804 NINO Realtime Status Bot [060b284]: completed/cancelled
 - Run #52535040740 บ้านของ Claude: แจ้งเตือนสถานะรีโป [060b284]: completed/success; non-success jobs: Terminal Agent browser integration=skipped, house=skipped
 - Run #52535040624 Trusted PR Script Water Treatment [060b284]: completed/success
-- Run #52535040598 NINO Required CodeQL [060b284]: in_progress/pending
-- Run #52535040590 บ้านของ Claude: แจ้งเตือนสถานะรีโป [060b284]: in_progress/pending; non-success jobs: บ้านของ Claude — รายงานจากโดราเอมอน=skipped
-- Run #52535040579 Script Filter Regression [060b284]: completed/success
-- Run #52535040578 NINO Android APK [060b284]: in_progress/pending
-- Run #52535040571 NINO Repository Intelligence Tests [060b284]: completed/success
+- Run #52535040598 NINO Required CodeQL [060b284]: completed/success
 - Artifact nino-live-status-52534914108-1; 156735 bytes; expired=false; digest sha256:0da34a574ed937e633218b83b28007215e6c4887323d021d7e6f442e55ab6678
+- Artifact nino-live-status-52535129055-1; 162779 bytes; expired=false; digest sha256:2b2bd2507d69bbada22c34012ce9755aa784c6142b961a3033c36bbdb8974926
 - Artifact nino-live-status-52535000869-1; 160995 bytes; expired=false; digest sha256:a9241b892957049a069cebced43caf2defa764f08ceb82901aecdb0d657ed17d
 - Artifact nino-live-status-52528860581-1; 156287 bytes; expired=false; digest sha256:a598980ba3049b2cb392d2211e9401af0398535dc1d043214bf7cf7075e100ad
 - Artifact nino-live-status-52535099847-1; 161347 bytes; expired=false; digest sha256:bd4bbd862fab53e0123b4ee1e254d147787f9d0a411d349c339c8a04174ab0bb
@@ -88,7 +89,6 @@
 - Artifact nino-live-status-52527440891-1; 153450 bytes; expired=false; digest sha256:2e311887f89f317a710563be66585d841598ba8417d4e3b0c9798f92cbad1a20
 - Artifact nino-live-status-52523534603-1; 156038 bytes; expired=false; digest sha256:55195017f78306e6d262c57ec31fb5b566f0ff3b1d9a01ac86becaedf8fbeb76
 - Artifact nino-live-status-52526390827-1; 168723 bytes; expired=false; digest sha256:608b9687e62ab1b5f8791d71db4e14a5f6470c3b747290144355a835966bf0b7
-- Artifact nino-live-status-52527886153-1; 155875 bytes; expired=false; digest sha256:2083b8cf5c51c153d5b3f99229e9a6e7e19f74c140b019e3eb0eee275bb2ca90
 - Release web-fe98300 NINO web v1.0.1 · run 2875; published 2026-12-29T05:47:03Z; assets 3
 - Release web-fdf9fcf NINO web v1.0.1 · run 3062; published 2026-12-29T12:27:10Z; assets 3
 - Release web-d6e97d9 NINO web v1.0.1 · run 2851; published 2026-12-29T03:26:35Z; assets 3
@@ -99,10 +99,20 @@
 - Release web-7d1222a NINO web v1.0.1 · run 2885; published 2026-12-29T07:26:46Z; assets 3
 - Release web-73ec3a5 NINO web v1.0.1 · run 2877; published 2026-12-29T06:06:22Z; assets 3
 - Release web-6aacf30 NINO web v1.0.1 · run 2884; published 2026-12-29T07:26:54Z; assets 3
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: queued / pending
+- Main check NINO Realtime Status Bot: in_progress / pending
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check house: completed / skipped
-- Main check บ้านของ Claude — รายงานจากโดราเอมอน: in_progress / pending
-- Main check NINO Realtime Status Bot: in_progress / pending
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check house: completed / skipped
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check Terminal Agent browser integration: completed / skipped
+- Main check house: completed / skipped
+- Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
+- Main check NINO Realtime Status Bot: completed / success
 - Main check house: completed / skipped
 - Main check Terminal Agent browser integration: completed / skipped
 - Main check บ้านของ Claude — รายงานจากโดราเอมอน: completed / cancelled
@@ -186,7 +196,7 @@
 - PushEvent  · github-actions[bot] · refs/heads/nino-live-status · 2026-12-29T12:13:54Z
 
 ## Latest event observation
-- workflow_run / completed; actor NINO-MARIO; resource 52535040571; revision 2026-12-29T13:53:26Z
+- workflow_run / completed; actor NINO-MARIO; resource 52535040598; revision 2026-12-29T13:54:03Z
 
 ## Bugs, checkpoints, runtime
 - Bugs & Worms: 5 active / 0 resolved
