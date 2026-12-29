@@ -37,11 +37,15 @@ async function main(){
  assert.ok(result.markdown.includes('PR \\| sample \\\\ injection'),'Markdown fields must escape pipes and backslashes');
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.status,'In progress','a newer in-progress attempt supersedes an older failure');
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.failed,0);
+ assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.pagination_complete,true);
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.incomplete,1);
  assert.equal(result.snapshot.pull_requests.data[0].exact_head_checks.check_runs.length,2,'only the latest run per check name/app is reported');
  assert.equal(result.snapshot.pull_requests.data[0].ancestry.behind_by,0);
  assert.equal(result.snapshot.issues.data.items.length,1,'PRs must not be counted as Issues');
  assert.equal(result.snapshot.local_ledgers.bugs_worms.active_count,1);
+ assert.equal(result.snapshot.main_checks.check_runs.length,1);
+ assert.equal(result.snapshot.main_checks.statuses.length,1);
+ assert.equal(result.snapshot.main_checks.pagination_complete,true);
  assert.equal(result.snapshot.agent_runtime.status,'Unknown');
  assert.match(result.markdown,/read-only|GET requests/i);
  assert.ok(calls.every(x=>!/POST|PATCH|DELETE/.test(x)));
@@ -82,6 +86,14 @@ async function main(){
   if(key==='/git/ref/heads/main'){mainReads++;return response({object:{sha:mainReads===1?mainSha:'d'.repeat(40)}});}
   return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);
  };
+ const pagedFetch=async url=>{const u=new URL(url),key=u.pathname.replace('/repos/'+repo,'')+u.search;
+  if(key==='/commits/'+headSha+'/check-runs?per_page=100')return response(data[key],200,'<https://api.test/repos/'+repo+'/commits/'+headSha+'/check-runs?per_page=100&page=2>; rel="next"');
+  if(key==='/commits/'+headSha+'/check-runs?per_page=100&page=2')return response({check_runs:[{name:'CI-extra',app:{id:2},status:'completed',conclusion:'success',created_at:'2026-12-29T02:00:00Z'}]});
+  return Object.prototype.hasOwnProperty.call(data,key)?response(data[key]):response({message:'denied'},403);
+ };
+ const paged=await collect({repository:repo,api:'https://api.test',token:'test',fetch:pagedFetch});
+ assert.equal(paged.snapshot.pull_requests.data[0].exact_head_checks.check_runs.length,3,'check runs from linked pages must all be included before latest-attempt grouping');
+ assert.equal(paged.snapshot.pull_requests.data[0].exact_head_checks.pagination_complete,true);
  const moved=await collect({repository:repo,api:'https://api.test',token:'test',fetch:movedFetch});
  assert.equal(moved.snapshot.main_consistency.status,'Stale','a moving main branch invalidates the snapshot');
  assert.equal(moved.snapshot.coverage.completeness,'Partial');

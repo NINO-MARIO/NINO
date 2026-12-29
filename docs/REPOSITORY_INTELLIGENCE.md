@@ -15,7 +15,7 @@ The collector reads repository metadata, branches, open PRs, open Issues (exclud
 For up to 50 open PRs it separately reads:
 - Current base/head refs and full SHAs.
 - GitHub compare result for base...head (ahead/behind and merge base).
-- Check-runs and commit statuses for the exact current head SHA.
+- Paginated Check Runs and commit statuses for the exact current head SHA (up to ten pages each); a reached cap is explicitly `Partial`.
 - Review submissions and latest review state per reviewer.
 
 It also reads the Bugs & Worms ledger and detects TASK_STATE.md / BUILD_STATE.md presence in the checked-out workspace.
@@ -64,6 +64,7 @@ A missing check inventory remains Unknown. An exact-head report never substitute
 
 ## Limits and blind spots
 - Branch, PR, and Issue inventories paginate up to ten pages.
+- Main and per-PR Check Runs and commit statuses paginate up to ten pages per SHA; truncated check evidence is never labeled complete.
 - Recent workflow runs, artifacts, releases, and security alert inventories are capped at three pages.
 - PR enrichment is capped at 50 open PRs to bound API use.
 - Ruleset, branch protection, and security APIs can be unavailable because of token permissions or product entitlements. The report shows Unknown rather than an invented zero.

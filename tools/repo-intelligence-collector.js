@@ -10,7 +10,7 @@ function client(o={}) {
  const fetcher=o.fetch||global.fetch,api=o.api||API,token=o.token===undefined?TOKEN:o.token;
  async function request(url){const r=await fetcher(url,{method:'GET',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(token?{Authorization:'Bearer '+token}:{})}});if(!r.ok){const e=new Error('GitHub API '+r.status+' '+url);e.status=r.status;throw e;}return{body:await r.json(),link:r.headers&&r.headers.get('link')||''};}
  async function get(url){return(await request(url)).body;}
- async function pages(url,cap=MAX){let items=[],next=url,n=0;while(next&&n<cap){const x=await request(next),b=x.body;items.push(...(Array.isArray(b)?b:(b.items||b.workflow_runs||b.artifacts||b.workflows||b.jobs||[])));const m=x.link.match(/<([^>]+)>;\s*rel="next"/);next=m?m[1]:null;n++;}return{items,complete:!next,pages:n};}
+ async function pages(url,cap=MAX){let items=[],next=url,n=0;while(next&&n<cap){const x=await request(next),b=x.body;items.push(...(Array.isArray(b)?b:(b.items||b.workflow_runs||b.artifacts||b.workflows||b.jobs||b.check_runs||b.statuses||[])));const m=x.link.match(/<([^>]+)>;\s*rel="next"/);next=m?m[1]:null;n++;}return{items,complete:!next,pages:n};}
  return{get,pages,api};
 }
 async function attempt(fn){try{return status('Verified',await fn());}catch(e){return status(e.status===401||e.status===403||e.status===404?'Unknown':'Failed',null,clean(e));}}
@@ -82,7 +82,7 @@ async function collectAgentRuntime(options={}){
    configured_agent_count:claimedConfigured,
    registered_agent_records:agents.length,
    live_configured_agent_count:live,
-   unconfirmed_configured_agent_count:Math.max(0,agents.length-live),
+   unconfirmed_configured_agent_count:Math.max(0,(claimedConfigured===null?agents.length:claimedConfigured)-live),
    active_count:null,
    inventory_complete:complete,
    inventory_scope:runtimeText(registry.inventory_scope,80)||'configured_per_instance_keys_only',
@@ -111,9 +111,9 @@ async function collect(o={}){
  root+'/dependabot/alerts?state=open&per_page='+PAGE,root+'/secret-scanning/alerts?state=open&per_page='+PAGE,
  root+'/branches/main/protection',root+'/commits/'+sha+'/status',root+'/commits/'+sha+'/check-runs?per_page='+PAGE
  ];
- const results=await Promise.all(urls.map((u,i)=>attempt(()=>i===0||i===1||i===2||i===3||i===4||i===5||i===6||i===7||i===8||i===9||i===10?c.pages(u,i>=4&&i<=6?3:MAX):c.get(u))));
+ const results=await Promise.all(urls.map((u,i)=>attempt(()=>i<=10?c.pages(u,i>=4&&i<=6?3:MAX):(i===12||i===13)?c.pages(u,MAX):c.get(u))));
  const d={};keys.forEach((k,i)=>d[k]=results[i]);
- for(const k of ['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning']) {
+ for(const k of ['branches','pulls','issues','workflows','runs','artifacts','releases','rulesets','code_scanning','dependabot','secret_scanning','main_status','main_checks']) {
   if(d[k].status==='Verified'&&d[k].data&&!d[k].data.complete)d[k]=status('Partial',d[k].data,'Inventory exceeded the configured pagination cap.');
  }
  if(d.issues.status==='Verified'||d.issues.status==='Partial')d.issues=status(d.issues.data.complete?'Verified':'Partial',{...d.issues.data,items:d.issues.data.items.filter(x=>!x.pull_request)},d.issues.data.complete?null:'Issue inventory capped.');
@@ -124,15 +124,15 @@ async function collect(o={}){
    const baseSha=p.base&&p.base.ref===((meta.data&&meta.data.default_branch)||'main')&&sha?sha:p.base&&p.base.sha;
    const [cmp,checks,commitStatus,reviews]=await Promise.all([
     attempt(()=>c.get(root+'/compare/'+encodeURIComponent(baseSha)+'...'+encodeURIComponent(h))),
-    attempt(()=>c.get(root+'/commits/'+encodeURIComponent(h)+'/check-runs?per_page='+PAGE)),
-    attempt(()=>c.get(root+'/commits/'+encodeURIComponent(h)+'/status')),
+    attempt(()=>c.pages(root+'/commits/'+encodeURIComponent(h)+'/check-runs?per_page='+PAGE,MAX)),
+    attempt(()=>c.pages(root+'/commits/'+encodeURIComponent(h)+'/status',MAX)),
     attempt(()=>c.pages(root+'/pulls/'+p.number+'/reviews?per_page='+PAGE))
    ]);
-   const cr=checks.data&&checks.data.check_runs||[],ss=commitStatus.data&&commitStatus.data.statuses||[];
+   const cr=checks.data&&checks.data.items||[],ss=commitStatus.data&&commitStatus.data.items||[];
    const newest=(items,keyOf,dateOf)=>{const map=new Map();for(const item of items){const key=keyOf(item),time=Date.parse(dateOf(item)||'')||0,old=map.get(key);if(!old||time>=old.time)map.set(key,{item,time});}return Array.from(map.values()).map(x=>x.item);};
    const currentCr=newest(cr,x=>(x.name||'')+':'+String(x.app&&(x.app.id||x.app.slug)||''),x=>x.created_at||x.started_at||x.completed_at);
    const currentSs=newest(ss,x=>x.context||'',x=>x.updated_at||x.created_at);
-   const checkCoverage=checks.status==='Verified'&&commitStatus.status==='Verified'?'Verified':'Partial';
+   const checkCoverage=checks.status==='Verified'&&commitStatus.status==='Verified'&&checks.data.complete&&commitStatus.data.complete?'Verified':'Partial';
    const states=currentCr.map(x=>x.conclusion||x.status).concat(currentSs.map(x=>x.state));
    const failStates=['failure','error','timed_out','action_required'];
    const incompleteStates=['cancelled','skipped','neutral'];
@@ -143,7 +143,7 @@ async function collect(o={}){
    for(const x of rv)if(x.user&&x.user.login&&(!latest[x.user.login]||String(x.submitted_at)>String(latest[x.user.login].submitted_at)))latest[x.user.login]=x;
    return{number:p.number,title:p.title,url:p.html_url,state:p.state,draft:p.draft,base:p.base.ref,base_sha:baseSha,head:p.head.ref,head_sha:h,updated_at:p.updated_at,mergeable:p.mergeable,mergeable_state:p.mergeable_state,
     ancestry:cmp.data?{status:cmp.data.status,ahead_by:cmp.data.ahead_by,behind_by:cmp.data.behind_by,merge_base_sha:cmp.data.merge_base_commit&&cmp.data.merge_base_commit.sha}:{status:'Unknown',detail:cmp.detail},
-    exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':incomplete||checkCoverage==='Partial'?'Partial':states.length?'Observed':'Unknown',coverage:checkCoverage,total:states.length,failed:states.filter(x=>failStates.includes(String(x).toLowerCase())).length,incomplete:states.filter(x=>incompleteStates.includes(String(x).toLowerCase())).length,check_runs:currentCr,statuses:currentSs},
+    exact_head_checks:{head_sha:h,status:fail?'Failed':pending?'In progress':incomplete||checkCoverage==='Partial'?'Partial':states.length?'Observed':'Unknown',coverage:checkCoverage,pagination_complete:checkCoverage==='Verified',check_runs_total:cr.length,statuses_total:ss.length,total:states.length,failed:states.filter(x=>failStates.includes(String(x).toLowerCase())).length,incomplete:states.filter(x=>incompleteStates.includes(String(x).toLowerCase())).length,check_runs:currentCr,statuses:currentSs},
     reviews:{status:reviews.status,total:reviews.status==='Verified'?rv.length:null,latest_by_reviewer:Object.values(latest).map(x=>({reviewer:x.user.login,state:x.state,submitted_at:x.submitted_at})),approved:Object.values(latest).some(x=>x.state==='APPROVED'),changes_requested:Object.values(latest).some(x=>x.state==='CHANGES_REQUESTED')}};
   }));
   d.pulls=status(d.pulls.data.complete?'Verified':'Partial',enriched,d.pulls.data.complete?null:'PR inventory capped.');
@@ -183,7 +183,7 @@ async function collect(o={}){
  observed_at:observed,snapshot_main_sha:sha,main_consistency,coverage:{completeness:mainConsistency.stable?(verified===vals.length?'Complete':verified?'Partial':'Unknown'):'Partial',verified_domains:verified,total_domains:vals.length,limitations},
  domains,pull_requests:d.pulls,issues:d.issues,branches:d.branches,workflows:d.workflows,workflow_runs:d.runs,artifacts:d.artifacts,releases:d.releases,rulesets:d.rulesets,
  branch_protection:d.protection,security:{code_scanning:d.code_scanning,dependabot_alerts:d.dependabot,secret_scanning_alerts:d.secret_scanning},
- main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data&&d.main_checks.data.check_runs||[],statuses:d.main_status.data&&d.main_status.data.statuses||[]},
+ main_checks:{head_sha:sha,status:d.main_checks.status,check_runs:d.main_checks.data&&d.main_checks.data.items||[],statuses:d.main_status.data&&d.main_status.data.items||[],pagination_complete:!!(d.main_checks.data&&d.main_checks.data.complete&&d.main_status.data&&d.main_status.data.complete)},
  local_ledgers:{bugs_worms:bugs,task_state:o.taskState?'Present':'Unknown',build_state:o.buildState?'Present':'Unknown',task_state_preview:o.taskState?String(o.taskState).split(/\r?\n/).slice(0,50).join('\n'):null,build_state_preview:o.buildState?String(o.buildState).split(/\r?\n/).slice(0,50).join('\n'):null},
  agent_runtime:agentRuntime};
  const esc=x=>String(x==null?'—':x).replace(/\\/g,'\\\\').replace(/\|/g,'\\|').replace(/\r?\n/g,' ');
