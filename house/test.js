@@ -39,20 +39,20 @@ check('House workflow isolates PR tests from the trusted Doraemon report publish
   assert.match(workflow, /workflow_run:\n    workflows: \[NINO Realtime Status Bot\]\n    types: \[completed\]/, 'House must consume only the canonical Doraemon producer completion');
   const doraemonWorkflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'realtime-status-bot.yml'), 'utf8');
   assert.match(doraemonWorkflow, /workflow_run:\n    workflows:\n(?:      - .+\n)+    types: \[completed\]/, 'Doraemon must subscribe to the complete workflow inventory');
-  const workflowRunBlock = doraemonWorkflow.split('  workflow_run:\\n')[1].split('\\n  pull_request_review:')[0];
+  const workflowRunBlock = doraemonWorkflow.split('  workflow_run:\n')[1].split('\n  pull_request_review:')[0];
   assert.ok(!workflowRunBlock.includes('- NINO Realtime Status Bot'), 'Doraemon must not subscribe to its own completion event');
   assert.ok(!workflowRunBlock.includes('บ้านของ Claude: แจ้งเตือนสถานะรีโป'), 'Doraemon must not subscribe to the House consumer');
-  assert.strictEqual((workflowRunBlock.match(/^\\s+- /gm) || []).length, 20, 'Doraemon must subscribe to all 20 non-House, non-Doraemon workflows');
-  assert.match(doraemonWorkflow, /pull_request_target:\\n    types: \\[opened, synchronize, reopened, edited, closed, ready_for_review, converted_to_draft, review_requested, review_request_removed\\]/, 'PR draft/reviewer lifecycle changes must be observed');
-  assert.match(doraemonWorkflow, /issues:\\n    types: \\[opened, edited, deleted, transferred, pinned, unpinned, closed, reopened, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned, locked, unlocked\\]/, 'issue lifecycle and metadata changes must be observed');
-  assert.match(doraemonWorkflow, /issue_comment:\\n    types: \\[created, edited, deleted\\]/, 'issue comment lifecycle changes must be observed');
-  assert.match(doraemonWorkflow, /check_run:\\n    types: \\[created, completed, rerequested, requested_action\\]/, 'external check-run activity must be observed from creation through completion');
+  assert.strictEqual((workflowRunBlock.match(/^\s+- /gm) || []).length, 20, 'Doraemon must subscribe to all 20 non-House, non-Doraemon workflows');
+  assert.match(doraemonWorkflow, /pull_request_target:\n    types: \[opened, synchronize, reopened, edited, closed, ready_for_review, converted_to_draft, review_requested, review_request_removed\]/, 'PR draft/reviewer lifecycle changes must be observed');
+  assert.match(doraemonWorkflow, /issues:\n    types: \[opened, edited, deleted, transferred, pinned, unpinned, closed, reopened, labeled, unlabeled, assigned, unassigned, milestoned, demilestoned, locked, unlocked\]/, 'issue lifecycle and metadata changes must be observed');
+  assert.match(doraemonWorkflow, /issue_comment:\n    types: \[created, edited, deleted\]/, 'issue comment lifecycle changes must be observed');
+  assert.match(doraemonWorkflow, /check_run:\n    types: \[created, completed, rerequested, requested_action\]/, 'external check-run activity must be observed from creation through completion');
   assert.ok(doraemonWorkflow.includes("github.event.workflow_run.name != 'NINO Realtime Status Bot'"), 'Doraemon must ignore its own workflow completion');
   assert.ok(doraemonWorkflow.includes("github.event.check_run.app.slug != 'github-actions'"), 'Doraemon must ignore Actions-owned check runs; workflow_run is the canonical workflow lifecycle source');
-  assert.match(doraemonWorkflow, /branch_protection_rule: \\{\\}/, 'branch protection changes must be observed');
-  assert.match(doraemonWorkflow, /pull_request_review:\\n    types: \\[submitted, edited, dismissed\\]/, 'review decisions must be recorded');
-  assert.match(doraemonWorkflow, /pull_request_review_comment:\\n    types: \\[created, edited, deleted\\]/, 'review discussion activity must be recorded');
-  assert.match(doraemonWorkflow, /push:\\n    branches-ignore: \\[nino-live-status\\]/, 'development branch pushes must be observed without a feed self-trigger loop');
+  assert.match(doraemonWorkflow, /branch_protection_rule: \{\}/, 'branch protection changes must be observed');
+  assert.match(doraemonWorkflow, /pull_request_review:\n    types: \[submitted, edited, dismissed\]/, 'review decisions must be recorded');
+  assert.match(doraemonWorkflow, /pull_request_review_comment:\n    types: \[created, edited, deleted\]/, 'review discussion activity must be recorded');
+  assert.match(doraemonWorkflow, /push:\n    branches-ignore: \[nino-live-status\]/, 'development branch pushes must be observed without a feed self-trigger loop');
   for (const name of ['NINO Android APK', 'NINO Required CodeQL', 'NINO Repository Intelligence Tests', 'NINO Browser, Security and Service Lab', 'NDS and MiM Rust cores (WebAssembly)', 'Script Filter Regression', 'Status Observability Ledger CI', 'NINO GitHub Workflow Quality']) {
     assert.ok(doraemonWorkflow.includes('- ' + name), 'Doraemon workflow inventory is missing ' + name);
   }
