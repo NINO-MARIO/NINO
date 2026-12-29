@@ -433,15 +433,21 @@ def tree_digest(directory):
 
 
 def validate_llama_cpp_checkout(args):
-    llama_root = Path(args.llama_cpp).expanduser().resolve(strict=True)
+    llama_input = Path(args.llama_cpp).expanduser()
+    if llama_input.is_symlink():
+        raise ValueError("llama.cpp checkout must not be a symlink")
+    llama_root = llama_input.resolve(strict=True)
     if not llama_root.is_dir():
         raise ValueError("llama.cpp path must be a directory")
     converter = llama_root / "convert_hf_to_gguf.py"
-    quantizer = Path(args.llama_quantize).expanduser().resolve(strict=True)
+    quantizer_input = Path(args.llama_quantize).expanduser()
+    if quantizer_input.is_symlink():
+        raise ValueError("llama-quantize must not be a symlink")
+    quantizer = quantizer_input.resolve(strict=True)
     if converter.is_symlink() or not converter.is_file():
         raise ValueError("pinned llama.cpp checkout is missing convert_hf_to_gguf.py")
-    if quantizer.is_symlink() or not quantizer.is_file():
-        raise ValueError("llama-quantize must be a regular file")
+    if not quantizer.is_file() or not os.access(quantizer, os.X_OK):
+        raise ValueError("llama-quantize must be a regular executable file")
     try:
         quantizer.relative_to(llama_root)
     except ValueError as exc:
@@ -541,7 +547,9 @@ def export_dialogue(args):
         )
         if not output_path.is_file() or output_path.stat().st_size <= 0:
             raise RuntimeError("llama-quantize did not produce a valid GGUF artifact")
-        state["status"] = "completed"
+        state["status"] = "exported_unverified"
+        state["activation_eligible"] = False
+        state["runtime_validation"] = "not_performed"
         state["finished_at"] = datetime.now(timezone.utc).isoformat()
         state["artifact"] = output_path.name
         state["artifact_bytes"] = output_path.stat().st_size
