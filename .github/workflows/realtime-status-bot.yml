@@ -27,9 +27,10 @@ permissions:
   statuses: read
   security-events: read
 
+# A repository status snapshot is replaceable: newer events supersede queued/stale collectors.
 concurrency:
   group: nino-live-status-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
