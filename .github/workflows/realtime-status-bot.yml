@@ -32,6 +32,9 @@ on:
     types: [completed]
   pull_request_review:
     types: [submitted, edited, dismissed]
+  check_run:
+    types: [completed, rerequested, requested_action]
+  branch_protection_rule: {}
   pull_request_review_comment:
     types: [created, edited, deleted]
   status: {}
@@ -66,7 +69,7 @@ concurrency:
 jobs:
   publish:
     name: NINO Realtime Status Bot
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot' }}
+    if: ${{ (github.event_name != 'workflow_run' || github.event.workflow_run.name != 'NINO Realtime Status Bot') && (github.event_name != 'check_run' || github.event.check_run.name != 'NINO Realtime Status Bot') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
