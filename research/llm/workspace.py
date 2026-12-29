@@ -95,7 +95,8 @@ def train(args):
         raise ValueError("dataset checksum mismatch; refusing to train")
     run_dir = root / "runs" / run_id
     run_manifest_path = run_dir / "run.json"
-    checkpoint = run_dir / "checkpoint.npz"
+    tag = "d%d_l%d_h%d_f%d_c%d_tr%d%s" % (args.d, args.layers, args.heads, args.ff, args.ctx, round(args.train_end * 100), ("_s%d" % args.seed) if args.seed else "")
+    checkpoint = run_dir / ("ckpt_%s.npz" % tag)
     config = {
         "dataset_id": dataset_id,
         "dataset_sha256": manifest["sha256"],
@@ -115,8 +116,12 @@ def train(args):
         if not args.resume:
             raise FileExistsError("run already exists; use a new run id or --resume")
         previous = read_json(run_manifest_path)
-        if previous.get("config") != config:
-            raise ValueError("resume config or dataset fingerprint differs from the original run")
+        previous_config = dict(previous.get("config") or {})
+        requested_config = dict(config)
+        previous_steps = previous_config.pop("steps", None)
+        requested_steps = requested_config.pop("steps", None)
+        if previous_config != requested_config or not isinstance(previous_steps, int) or not isinstance(requested_steps, int) or requested_steps < previous_steps:
+            raise ValueError("resume config or dataset fingerprint differs, or requested steps move backwards")
         if not checkpoint.is_file():
             raise FileNotFoundError("no resumable checkpoint exists for this run")
     else:
@@ -151,6 +156,7 @@ def train(args):
     outputs = sorted(p.name for p in run_dir.iterdir() if p.is_file())
     state = read_json(run_manifest_path)
     state["updated_at"] = datetime.now(timezone.utc).isoformat()
+    state["config"]["steps"] = args.steps
     state["status"] = "completed" if result.returncode == 0 else "failed"
     state["exit_code"] = result.returncode
     state["outputs"] = outputs
