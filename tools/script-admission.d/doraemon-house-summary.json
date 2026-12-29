@@ -21,6 +21,26 @@
       "tests": [
         "house/test.js"
       ]
+    },
+    {
+      "path": "tools/status-change-detector.js",
+      "change": "A",
+      "purpose": "Compare successive Doraemon repository snapshots and suppress writes when only observation timestamps or the bot's own workflow runs changed.",
+      "rationale": "The CCTV collector must record meaningful repository movement without producing repetitive feed commits and audit artifacts for no-change scans.",
+      "reuse_check": "Uses Node built-in JSON and filesystem APIs; compares the existing feed and introduces no network access, credentials, scheduler, or write capability.",
+      "tests": [
+        "house/test.js"
+      ]
+    },
+    {
+      "path": "tools/status-change-detector.test.js",
+      "change": "A",
+      "purpose": "Regression-test no-change deduplication and detection of Main SHA, PR head/check, external workflow, and inventory changes.",
+      "rationale": "The activity filter must ignore only volatile observation metadata and the producer's own runs while preserving real repository changes.",
+      "reuse_check": "Uses Node built-in assert and structuredClone; runs in the existing House test suite without dependencies.",
+      "tests": [
+        "house/test.js"
+      ]
     }
   ]
 }
