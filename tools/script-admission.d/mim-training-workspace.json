@@ -84,6 +84,16 @@
       "tests": [
         "tools/test/llm-native.test.js"
       ]
+    },
+    {
+      "path": "tools/test/llm-hub.test.js",
+      "change": "M",
+      "purpose": "Keep the local model hub's explicit consent fixture aligned with the versioned Gemma IQ3 candidate ID.",
+      "rationale": "A quantization change must use a new model identity so prior consent for a different artifact is not silently reused; test fixtures must enforce the same contract.",
+      "reuse_check": "Updates the existing LLM Hub browser test only; no new dependencies or model download.",
+      "tests": [
+        "tools/test/llm-hub.test.js"
+      ]
     }
   ]
 }
