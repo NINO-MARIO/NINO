@@ -54,6 +54,22 @@ The canonical schema and implementation are:
 9. **Clean up only after display confirmation.** After the dashboard has actually been displayed or the host confirms delivery, remove the temporary \`evidence/\`, \`model/\`, and \`render/\` directories. Preserve only a redacted \`session-manifest.json\`, \`cleanup-policy.json\`, and \`cleanup-result.json\` audit record. If display is not confirmed, rendering fails, or evidence validation fails, do not delete the evidence needed for recovery; apply the bounded retention policy of the host runtime.
 10. **Verify cleanup.** Record which directories were removed, completion time, and the dashboard digest—not the deleted evidence contents. Never delete outside the generated \`nino-status-*/status-session\` workspace. Refuse symlink/path traversal targets.
 
+### Chat-host rendering adapter — ChatGPT/GIDEON
+
+The repository SVG/HTML viewer and the chat host are separate presentation surfaces. A successful repository renderer test does not prove that a ChatGPT response displayed the dashboard.
+
+When the active host is ChatGPT and its native interactive response controls are available:
+- Render four real, stateful view controls named **ภาพรวม**, **หลักฐาน**, **ความเชื่อมโยง**, and **วงจรงาน**.
+- Selecting a control must replace the visible panel with that view; decorative or inert controls do not satisfy the contract.
+- **ภาพรวม** shows the live revision, top-level status, and highest-impact blockers.
+- **หลักฐาน** shows exact source links, observation times, revisions, and check outcomes.
+- **ความเชื่อมโยง** shows evidence-backed dependencies and causal links; label unproven relationships as hypotheses.
+- **วงจรงาน** shows the verified sequence of work, checks, merge, and post-merge validation, distinguishing skipped, missing, and unknown states from success.
+- Keep every displayed claim bound to the current evidence snapshot. Do not imply that a chat control opens or renders the repository SVG unless that behavior was actually verified.
+- Do not paste raw SVG source as a substitute for the interactive report. If native controls are unavailable, state that limitation and provide the exact self-contained HTML artifact link when one is available.
+
+This adapter is a host-level response contract. It does not claim that `house/status-dashboard-viewer.html` implements the same four views; that viewer's Preview/Source tabs are a separate artifact-inspection interface.
+
 ## Status semantics
 
 - \`Verified\`: freshly checked against an authoritative source.
@@ -92,6 +108,7 @@ A subsequent status may compare with a previous snapshot only if that snapshot i
 - SVG is generated as code without ImageGen and passes safety validation.
 - Repository Intelligence artifacts include a self-contained HTML dashboard that opens directly on the rendered preview, with SVG source in a separate tab.
 - Chat hosts without SVG display support provide the dashboard HTML link instead of dumping SVG source into a code block.
+- ChatGPT/GIDEON uses four real stateful host controls—ภาพรวม, หลักฐาน, ความเชื่อมโยง, วงจรงาน—or reports that this host capability is unavailable; repository SVG success is not chat-display proof.
 - Unknown, stale, partial, and failed states remain distinct.
 - Cleanup runs only after confirmed display, deletes only the generated session data, and leaves a minimal audit result.
 - Failure paths preserve evidence for bounded recovery.
