@@ -152,7 +152,10 @@ jobs:
             fi
             printf '\n### ทางเข้า Agent\n'
             printf '%s\n' '- [Repository Main](https://github.com/NINO-MARIO/NINO/tree/main)'
+            printf '%s\n' '- [Agent Instructions](https://github.com/NINO-MARIO/NINO/blob/main/AGENTS.md)'
+            printf '%s\n' '- [NINO Operator Start Here](https://github.com/NINO-MARIO/NINO/blob/main/docs/NINO_OPERATOR_START_HERE.md)'
             printf '%s\n' '- [Universal Status Command Policy](https://github.com/NINO-MARIO/NINO/blob/main/docs/UNIVERSAL_STATUS_COMMAND_POLICY.md)'
+            printf '%s\n' '- [House Summary workflow](https://github.com/NINO-MARIO/NINO/actions/workflows/house-notify.yml)'
             printf '%s\n' '- [House Architecture](https://github.com/NINO-MARIO/NINO/blob/main/house/ARCHITECTURE.md)'
             printf '%s\n' '- [Doraemon Live Feed](https://raw.githubusercontent.com/NINO-MARIO/NINO/nino-live-status/repo-intelligence.json)'
             printf '\n'
