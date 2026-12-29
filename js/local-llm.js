@@ -295,10 +295,12 @@
   // โหลดเองได้เฉพาะเมื่อยินยอมแล้ว ไม่มีเหตุขัดข้อง และรอบก่อนไม่ได้ค้างกลางคัน
   function canAutoLoad() { return consented() && !interrupted() && !memoryReason(); }
 
-  function armStall(myGen) {
+  function armStall(myGen, phase) {
     clearTimeout(stallTimer);
     stallTimer = setTimeout(function () {
-      var text = 'ดาวน์โหลดค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองใหม่เมื่อสัญญาณดีขึ้น';
+      var text = phase === 'loading'
+        ? 'โหลดโมเดลเข้า runtime ค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองปิดแล้วเริ่มใหม่'
+        : 'ดาวน์โหลดโมเดลค้างเกิน ' + Math.round(stallMs / 1000) + ' วินาที ลองใหม่เมื่อสัญญาณดีขึ้น';
       stalledGen = myGen;
       fail(myGen, text);
       if (myGen === gen) cancelDownload(); // ยกเลิกงานจริง ไม่ปล่อยให้ทำต่อเบื้องหลัง
@@ -472,7 +474,7 @@
       if (myGen !== gen) throw abortErr();
       clearTimeout(stallTimer); stallTimer = null;
       var threads = self.crossOriginIsolated ? undefined : 1;
-      armStall(myGen);
+      armStall(myGen, 'loading');
       await Promise.race([w.loadModelFromUrl(url, {
         n_ctx: 2048, n_threads: threads, signal: mine.ac.signal
       }), stalledP]);
