@@ -742,5 +742,8 @@
   "trash.js": "ถังขยะรูปภาพ (IndexedDB) ลบอัตโนมัติตามเวลา",
   "update-notifier.js": "แบนเนอร์แจ้งรีเฟรช / ตรวจเวอร์ชันใหม่ / ป้ายเวอร์ชัน",
   "version.js": "เลขเวอร์ชัน + รุ่นกำเนิด (NINO_GEN) + build + changelog ย่อ (bump อัตโนมัติเมื่อ AI commit ไฟล์รันไทม์)",
-  "tools/script-admission.d/mim-blood-wasm.json": "Sharded script-admission records for the pinned MiM Blood WASM build, local loader, and ABI verification."
+  "tools/script-admission.d/mim-blood-wasm.json": "Sharded script-admission records for the pinned MiM Blood WASM build, local loader, and ABI verification.",
+  "house/svg-visualization.js": "Reusable, bounded SVG primitives for evidence dashboards: rings, charts, system maps and fixed-palette pixel grids",
+  "house/svg-visualization.test.js": "Regression tests for SVG visualization geometry, bounds, sanitization and reduced-motion behavior",
+  "docs/SVG_VISUALIZATION_ENGINE.md": "Architecture, data contract, supported components and security boundary for the reusable SVG visualization engine"
 }
